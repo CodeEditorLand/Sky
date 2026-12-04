@@ -60,10 +60,9 @@ _"The editor UI consumes `Wind`'s `Effect`-`TS` services. State flows from
 
 ## Overview 📋
 
-`Sky` is the declarative **UI component layer** of the `Land` Code
-Editor. Built with the `Astro` framework, `Sky` renders the editor
-interface inside the `Tauri` WebView alongside `Wind`. The editor
-interface comprises:
+`Sky` is the declarative **UI component layer** of the `Land` Code Editor. Built
+with the `Astro` framework, `Sky` renders the editor interface inside the
+`Tauri` WebView alongside `Wind`. The editor interface comprises:
 
 - Editor
 - Side bar
@@ -71,9 +70,8 @@ interface comprises:
 - Status bar
 - Panels
 
-`Sky` operates within the `Tauri` WebView and consumes state and services
-from the `Wind` service layer to display and manage the editor's visual
-presentation.
+`Sky` operates within the `Tauri` WebView and consumes state and services from
+the `Wind` service layer to display and manage the editor's visual presentation.
 
 `Sky` loads `VS Code`'s core `workbench` from `@codeeditorland/output` and
 surrounds it with `Astro` pages, a `Tauri` event bridge (`SkyBridge`), and a
@@ -88,9 +86,9 @@ imports that prevent unused variants from entering `Vite`'s module graph.
    visual fidelity inside a `Tauri` WebView, supporting themes, icons, and
    extension-provided UI contributions.
 2. **Bridge Events Bi-Directionally** - Route ~100 `sky://` event channels
-   between `Mountain` (Rust backend) and the `workbench` (JavaScript
-   frontend) through `SkyBridge`, enabling real-time command dispatch, status
-   updates, and UI state synchronization.
+   between `Mountain` (Rust backend) and the `workbench` (JavaScript frontend)
+   through `SkyBridge`, enabling real-time command dispatch, status updates, and
+   UI state synchronization.
 3. **Support Multiple Workbench Variants** - Provide Browser (A1),
    Mountain-backed (A2, recommended), and Electron (A3) variants from a single
    codebase, selected at build time via environment variables with conditional
@@ -117,25 +115,25 @@ Electron, Bundled) selected at build time via environment variables. Conditional
 dynamic imports in `index.astro` ensure only the active variant enters `Vite`'s
 module graph.
 
-| Variant | Description |
-| -------- | -------- |
-| **A1: Browser/BrowserProxy** | Browser workbench with optional service proxy |
-| **A2: Mountain (recommended)** | Browser workbench with Mountain-backed providers via full IPC chain |
-| **A3: Electron** | Electron workbench with WKWebView polyfills (`requestIdleCallback`, `queryLocalFonts`, `__name`, Blob patch) |
-| **Bundled** | Pre-compiled Vite/Rollup chunks under `Target/Static/Bundled/<Variant>/` |
+| Variant                        | Description                                                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| **A1: Browser/BrowserProxy**   | Browser workbench with optional service proxy                                                                |
+| **A2: Mountain (recommended)** | Browser workbench with Mountain-backed providers via full IPC chain                                          |
+| **A3: Electron**               | Electron workbench with WKWebView polyfills (`requestIdleCallback`, `queryLocalFonts`, `__name`, Blob patch) |
+| **Bundled**                    | Pre-compiled Vite/Rollup chunks under `Target/Static/Bundled/<Variant>/`                                     |
 
 **SkyBridge Event Router** - A ~1,000-line event router subscribing to ~100
-`sky://` channels from `Mountain`, with submodules for commands,
-status bar, output channels, diagnostics, SCM, debug, search, notifications, and
-more. Bi-directional communication via `Tauri` `invoke` + `listen`.
+`sky://` channels from `Mountain`, with submodules for commands, status bar,
+output channels, diagnostics, SCM, debug, search, notifications, and more.
+Bi-directional communication via `Tauri` `invoke` + `listen`.
 
 **Astro Component Islands** - Pages (`index.astro`, `Mountain.astro`,
 `Electron.astro`, `BrowserProxy.astro`, etc.) serve as route entry points, with
 workbench implementations as composable `Astro` components that hydrate
 selectively.
 
-**Deep Wind Integration** - Consumes `Wind`'s `Effect`-`TS` service
-layer directly. The `Wind/Preload.ts` shim sets up the `ipcRenderer` bridge and
+**Deep Wind Integration** - Consumes `Wind`'s `Effect`-`TS` service layer
+directly. The `Wind/Preload.ts` shim sets up the `ipcRenderer` bridge and
 `window.vscode` namespace before the `workbench` loads.
 
 **WKWebView Polyfills** - The Electron (A3) variant includes polyfills for
@@ -159,13 +157,13 @@ graph LR
 
 ## Core Architecture Principles 🏗️
 
-| Principle | Description | Key Components |
-| -------- | -------- | -------- |
-| **Compatibility** | High-fidelity `VS Code` UI rendering to maximize compatibility with extensions and workflows | `Workbench/*`, `Workbench/BrowserProxy/*`, `Workbench/Electron/*`, `@codeeditorland/output` |
-| **Modularity** | Pages, workbenches, and layouts organized into distinct, cohesive modules with conditional imports | `pages/*`, `Workbench/*`, `Function/*` |
-| **Performance** | `Astro` static generation and selective hydration minimize JavaScript payload; compressed output | `Astro` build system, Component Islands, `@playform/compress` |
-| **Integration** | Seamless connection with `Wind` services and `Mountain` backend through `Tauri` events and IPC | `SkyBridge`, `Bootstrap`, `Tauri` event listeners |
-| **Maintainability** | UI state driven by `Wind` services for predictable data flow; clear boundary between rendering and logic | Service consumption pattern, Event-driven updates |
+| Principle           | Description                                                                                              | Key Components                                                                              |
+| ------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Compatibility**   | High-fidelity `VS Code` UI rendering to maximize compatibility with extensions and workflows             | `Workbench/*`, `Workbench/BrowserProxy/*`, `Workbench/Electron/*`, `@codeeditorland/output` |
+| **Modularity**      | Pages, workbenches, and layouts organized into distinct, cohesive modules with conditional imports       | `pages/*`, `Workbench/*`, `Function/*`                                                      |
+| **Performance**     | `Astro` static generation and selective hydration minimize JavaScript payload; compressed output         | `Astro` build system, Component Islands, `@playform/compress`                               |
+| **Integration**     | Seamless connection with `Wind` services and `Mountain` backend through `Tauri` events and IPC           | `SkyBridge`, `Bootstrap`, `Tauri` event listeners                                           |
+| **Maintainability** | UI state driven by `Wind` services for predictable data flow; clear boundary between rendering and logic | Service consumption pattern, Event-driven updates                                           |
 
 ```mermaid
 graph LR
@@ -241,37 +239,37 @@ graph LR
 
 **Connection paths:**
 
-| Path | Protocol | Use Case |
-| -------- | -------- | -------- |
+| Path                                | Protocol                           | Use Case                                       |
+| ----------------------------------- | ---------------------------------- | ---------------------------------------------- |
 | `Sky` -> `Mountain` via `SkyBridge` | `Tauri` `sky://` events + `invoke` | Command dispatch, UI state sync, notifications |
-| `Sky` -> `@codeeditorland/output` | Static import / dynamic `import()` | Load `VS Code` `workbench.js` bundles |
-| `Sky` -> `Wind` | Direct `Effect`-`TS` service calls | Consume service layer state and effects |
-| `Wind` -> `Mountain` | `Tauri` `invoke` | IPC command invocation |
-| `Mountain` -> `Sky` | `Tauri` emit `sky://` | Backend-to-frontend events |
-| `workbench` -> `SkyBridge` | `window.__celBridge` object | Forward workbench requests to Mountain |
+| `Sky` -> `@codeeditorland/output`   | Static import / dynamic `import()` | Load `VS Code` `workbench.js` bundles          |
+| `Sky` -> `Wind`                     | Direct `Effect`-`TS` service calls | Consume service layer state and effects        |
+| `Wind` -> `Mountain`                | `Tauri` `invoke`                   | IPC command invocation                         |
+| `Mountain` -> `Sky`                 | `Tauri` emit `sky://`              | Backend-to-frontend events                     |
+| `workbench` -> `SkyBridge`          | `window.__celBridge` object        | Forward workbench requests to Mountain         |
 
 ---
 
 ## Key Components 🧩
 
-| Component | Path | Description |
-| -------- | -------- | -------- |
-| index.astro | `Source/pages/index.astro` | Dynamic workbench entry point driven by environment variables |
-| Mountain.astro | `Source/pages/Mountain.astro` | A2 (recommended) Mountain-backed provider page |
-| Electron.astro | `Source/pages/Electron.astro` | A3 electron variant with polyfills |
-| BrowserProxy.astro | `Source/pages/BrowserProxy.astro` | A1 browser workbench with service proxy |
-| Bundled Pages | `Source/pages/Bundled/` | Pre-compiled variant entry pages (Browser, Electron, Sessions, Workbench) |
-| SkyBridge | `Source/Function/Sky/Bridge.ts` | ~1,000-line event router subscribing to ~100 `sky://` channels from Mountain |
-| SkyBridge Submodules | `Source/Function/Sky/Bridge/` | Per-channel routers: Commands, Statusbar, Output, Diagnostics, SCM, Debug, Search, Notifications, etc. |
-| Electron Workbench | `Source/Workbench/Electron/` | A3 variant: Bootstrap, WKWebView polyfills, Workbench loader, SkyBridge, OTELBridge, Traceparent bridge |
-| BrowserProxy Workbench | `Source/Workbench/BrowserProxy/` | A1 variant: Bootstrap, Services/Proxy, Workbench loader, Wind preload |
-| Mountain Workbench | `Source/Workbench/Mountain.astro` | A2 variant: Workbench loader with phase advance |
-| Bundled Workbench | `Source/Workbench/Bundled/` | Pre-compiled variants: Browser, Electron, Sessions, Workbench entries |
-| astro.config.ts | `Source/astro.config.ts` | ~2,000-line `Astro` + `Vite` configuration orchestrating the build pipeline |
-| Base Layout | `Source/Function/Markup/Base.astro` | Shared page layout with Content Security Policy |
-| Build Utilities | `Source/Function/Build/VS/Code.ts` | Build pipeline utilities |
-| Debug | `Source/Function/Debug.ts` | Build context logging |
-| env.d.ts | `Source/env.d.ts` | `TypeScript` environment declarations |
+| Component              | Path                                | Description                                                                                             |
+| ---------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| index.astro            | `Source/pages/index.astro`          | Dynamic workbench entry point driven by environment variables                                           |
+| Mountain.astro         | `Source/pages/Mountain.astro`       | A2 (recommended) Mountain-backed provider page                                                          |
+| Electron.astro         | `Source/pages/Electron.astro`       | A3 electron variant with polyfills                                                                      |
+| BrowserProxy.astro     | `Source/pages/BrowserProxy.astro`   | A1 browser workbench with service proxy                                                                 |
+| Bundled Pages          | `Source/pages/Bundled/`             | Pre-compiled variant entry pages (Browser, Electron, Sessions, Workbench)                               |
+| SkyBridge              | `Source/Function/Sky/Bridge.ts`     | ~1,000-line event router subscribing to ~100 `sky://` channels from Mountain                            |
+| SkyBridge Submodules   | `Source/Function/Sky/Bridge/`       | Per-channel routers: Commands, Statusbar, Output, Diagnostics, SCM, Debug, Search, Notifications, etc.  |
+| Electron Workbench     | `Source/Workbench/Electron/`        | A3 variant: Bootstrap, WKWebView polyfills, Workbench loader, SkyBridge, OTELBridge, Traceparent bridge |
+| BrowserProxy Workbench | `Source/Workbench/BrowserProxy/`    | A1 variant: Bootstrap, Services/Proxy, Workbench loader, Wind preload                                   |
+| Mountain Workbench     | `Source/Workbench/Mountain.astro`   | A2 variant: Workbench loader with phase advance                                                         |
+| Bundled Workbench      | `Source/Workbench/Bundled/`         | Pre-compiled variants: Browser, Electron, Sessions, Workbench entries                                   |
+| astro.config.ts        | `Source/astro.config.ts`            | ~2,000-line `Astro` + `Vite` configuration orchestrating the build pipeline                             |
+| Base Layout            | `Source/Function/Markup/Base.astro` | Shared page layout with Content Security Policy                                                         |
+| Build Utilities        | `Source/Function/Build/VS/Code.ts`  | Build pipeline utilities                                                                                |
+| Debug                  | `Source/Function/Debug.ts`          | Build context logging                                                                                   |
+| env.d.ts               | `Source/env.d.ts`                   | `TypeScript` environment declarations                                                                   |
 
 ```mermaid
 graph TB
@@ -372,12 +370,12 @@ graph TB
 `Wind`'s `Effect`-`TS` services. It connects the user interface to the
 `Mountain` backend through `Tauri`'s IPC and event system.
 
-| Role | Description |
-| -------- | -------- |
-| **Depends on** | `Wind` (service layer), `@codeeditorland/output` (`VS Code` workbench bundles), `Mountain` (backend via `Tauri` IPC) |
-| **Consumed by** | End users (the editor UI) |
-| **Protocol** | `Tauri` IPC (`invoke` + `listen`), `sky://` `Tauri` events |
-| **Correlated Element** | `Cocoon` (extension host, runs in the same `Tauri` WebView) |
+| Role                   | Description                                                                                                          |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| **Depends on**         | `Wind` (service layer), `@codeeditorland/output` (`VS Code` workbench bundles), `Mountain` (backend via `Tauri` IPC) |
+| **Consumed by**        | End users (the editor UI)                                                                                            |
+| **Protocol**           | `Tauri` IPC (`invoke` + `listen`), `sky://` `Tauri` events                                                           |
+| **Correlated Element** | `Cocoon` (extension host, runs in the same `Tauri` WebView)                                                          |
 
 `Sky` communicates with `Mountain` via `SkyBridge`'s `sky://` `Tauri` event
 channels and `Wind`'s `invoke` IPC. It loads `VS Code`'s `workbench.js` from
@@ -420,20 +418,20 @@ pnpm add @codeeditorland/sky
 
 **Key Dependencies:**
 
-| Package | Purpose |
-| -------- | -------- |
-| `astro` | UI framework (v7.x) |
-| `@codeeditorland/wind` | `Wind` `Effect`-`TS` service layer |
-| `@codeeditorland/common` | `Common` Rust core bindings and IPC type definitions |
-| `@codeeditorland/output` | `Output` `VS Code` output bundle and transform plugins |
-| `@codeeditorland/worker` | `Worker` Web worker implementations |
-| `@codeeditorland/cocoon` | `Cocoon` service layer |
-| `@playform/build` | Build pipeline integration |
-| `@playform/compress` | Post-build HTML/CSS/JS compression |
-| `@playform/inline` | Inline critical assets |
-| `vite` | Module bundler (v8.x) |
-| `vite-plugin-top-level-await` | Top-level `await` support for the `Vite` pipeline |
-| `typescript` | Type checking (v6.x) |
+| Package                       | Purpose                                                |
+| ----------------------------- | ------------------------------------------------------ |
+| `astro`                       | UI framework (v7.x)                                    |
+| `@codeeditorland/wind`        | `Wind` `Effect`-`TS` service layer                     |
+| `@codeeditorland/common`      | `Common` Rust core bindings and IPC type definitions   |
+| `@codeeditorland/output`      | `Output` `VS Code` output bundle and transform plugins |
+| `@codeeditorland/worker`      | `Worker` Web worker implementations                    |
+| `@codeeditorland/cocoon`      | `Cocoon` service layer                                 |
+| `@playform/build`             | Build pipeline integration                             |
+| `@playform/compress`          | Post-build HTML/CSS/JS compression                     |
+| `@playform/inline`            | Inline critical assets                                 |
+| `vite`                        | Module bundler (v8.x)                                  |
+| `vite-plugin-top-level-await` | Top-level `await` support for the `Vite` pipeline      |
+| `typescript`                  | Type checking (v6.x)                                   |
 
 ### Usage 💻
 
@@ -485,14 +483,14 @@ flowchart TD
 
 `Sky` enforces security at multiple layers:
 
-| Layer | Mechanism |
-| -------- | -------- |
-| **Content Security Policy** | Strict CSP enforced via `Base.astro` layout, limiting script sources and inline execution |
-| **Protocol Boundary** | `sky://` event channels segregate UI and backend communication; no direct DOM access from Rust |
-| **WKWebView Sandbox** | macOS WebView process isolation with no filesystem or network access beyond `Tauri` grants |
-| **Dependency Integrity** | All npm packages pinned via `pnpm-lock.yaml`; `pnpm audit` runs in CI |
-| **Astro Build** | Static generation eliminates server-side rendering attack surface; no runtime `Node.js` in production |
-| **Tauri CSP** | `Tauri`'s built-in Content Security Policy headers restrict WebView capabilities |
+| Layer                       | Mechanism                                                                                             |
+| --------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Content Security Policy** | Strict CSP enforced via `Base.astro` layout, limiting script sources and inline execution             |
+| **Protocol Boundary**       | `sky://` event channels segregate UI and backend communication; no direct DOM access from Rust        |
+| **WKWebView Sandbox**       | macOS WebView process isolation with no filesystem or network access beyond `Tauri` grants            |
+| **Dependency Integrity**    | All npm packages pinned via `pnpm-lock.yaml`; `pnpm audit` runs in CI                                 |
+| **Astro Build**             | Static generation eliminates server-side rendering attack surface; no runtime `Node.js` in production |
+| **Tauri CSP**               | `Tauri`'s built-in Content Security Policy headers restrict WebView capabilities                      |
 
 ```mermaid
 graph TB
@@ -509,15 +507,15 @@ graph TB
 
 `Sky` is designed to be compatible with:
 
-| Target | Integration |
-| -------- | -------- |
-| **Wind** | Consumes `Effect`-`TS` service layer directly within the same `Tauri` WebView |
-| **Mountain** | Connects via `SkyBridge` `sky://` `Tauri` events and `invoke` IPC |
-| **Cocoon** | Shares the `Tauri` WebView; correlated frontend element for extension hosting |
-| **Output** | Loads `VS Code` `workbench.js` and `web.main.js` bundles from `@codeeditorland/output` |
-| **Worker** | Integrates service worker for caching, offline support, and dynamic CSS loading |
+| Target                 | Integration                                                                                    |
+| ---------------------- | ---------------------------------------------------------------------------------------------- |
+| **Wind**               | Consumes `Effect`-`TS` service layer directly within the same `Tauri` WebView                  |
+| **Mountain**           | Connects via `SkyBridge` `sky://` `Tauri` events and `invoke` IPC                              |
+| **Cocoon**             | Shares the `Tauri` WebView; correlated frontend element for extension hosting                  |
+| **Output**             | Loads `VS Code` `workbench.js` and `web.main.js` bundles from `@codeeditorland/output`         |
+| **Worker**             | Integrates service worker for caching, offline support, and dynamic CSS loading                |
 | **VS Code Extensions** | Renders extension-contributed UI (webviews, status bar items, tree views) with native fidelity |
-| **Tauri v2** | Built against `Tauri` v2 API for window management and IPC |
+| **Tauri v2**           | Built against `Tauri` v2 API for window management and IPC                                     |
 
 ```mermaid
 graph LR
@@ -565,9 +563,9 @@ for a history of changes.
 
 ## Funding & Acknowledgements 📖
 
-`Land` is proud to be an open-source endeavor. Our journey is
-significantly supported by the organizations and projects that believe in the
-future of open-source software.
+`Land` is proud to be an open-source endeavor. Our journey is significantly
+supported by the organizations and projects that believe in the future of
+open-source software.
 
 This project is funded through
 [NGI0 Commons Fund](https://NLnet.NL/commonsfund), a fund established by
@@ -633,16 +631,16 @@ This project is funded through
 - [Architecture Overview](https://Editor.Land/Doc/architecture) - Internal
   module structure
 - [Why Tauri](https://Editor.Land/Doc/why-tauri) - Design rationale for Tauri
-- [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) - Complete
-  documentation index
-- [Wind](https://github.com/CodeEditorLand/Wind) - Service layer that
-  `Sky` consumes
-- [Cocoon](https://github.com/CodeEditorLand/Cocoon) - Extension host
-  sidecar (correlated frontend element)
-- [Worker](https://github.com/CodeEditorLand/Worker) - Service worker
-  for caching and offline support
-- [Mountain](https://github.com/CodeEditorLand/Mountain) - Native
-  desktop shell and backend
+- [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) -
+  Complete documentation index
+- [Wind](https://github.com/CodeEditorLand/Wind) - Service layer that `Sky`
+  consumes
+- [Cocoon](https://github.com/CodeEditorLand/Cocoon) - Extension host sidecar
+  (correlated frontend element)
+- [Worker](https://github.com/CodeEditorLand/Worker) - Service worker for
+  caching and offline support
+- [Mountain](https://github.com/CodeEditorLand/Mountain) - Native desktop shell
+  and backend
 
 ---
 

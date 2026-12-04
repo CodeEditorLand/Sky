@@ -67,7 +67,9 @@ const ID_PREFIX = "sky";
  */
 export type InvokeLike = <T = unknown>(
 	Command: string,
+
 	Args?: Record<string, unknown>,
+
 	Options?: unknown,
 ) => Promise<T>;
 
@@ -77,6 +79,7 @@ export type InvokeLike = <T = unknown>(
  */
 export type InvokeFn = (
 	Command: string,
+
 	Args?: Record<string, unknown>,
 ) => Promise<unknown>;
 
@@ -113,7 +116,9 @@ const _Salt = ((): string => {
 
 		crypto.getRandomValues(Bytes);
 
-		return Array.from(Bytes, (B) => B.toString(16).padStart(2, "0")).join("");
+		return Array.from(Bytes, (B) => B.toString(16).padStart(2, "0")).join(
+			"",
+		);
 	} catch {
 		return Math.random().toString(16).slice(2, 10);
 	}
@@ -125,7 +130,6 @@ const _Salt = ((): string => {
  * keyed by this string and a monotonic id makes a log line readable.
  */
 export function NextCorrelationId(): string {
-
 	_Counter += 1;
 
 	return `${ID_PREFIX}-${_Salt}-${_Counter}`;
@@ -133,13 +137,11 @@ export function NextCorrelationId(): string {
 
 /** The typed rejection a cancelled request produces. */
 export class CancelledError extends Error {
-
 	readonly CorrelationId: string;
 
 	readonly Reason: string;
 
 	constructor(CorrelationId: string, Reason: string) {
-
 		super(`IPC request ${CorrelationId} cancelled (${Reason})`);
 
 		this.name = "CancelledError";
@@ -159,10 +161,11 @@ export class CancelledError extends Error {
  */
 export function EmitCancel(
 	Invoke: InvokeFn,
+
 	CorrelationId: string,
+
 	Reason: string,
 ): void {
-
 	try {
 		void Invoke(CANCEL_COMMAND, {
 			message: {
@@ -196,10 +199,11 @@ export function EmitCancel(
  * (`RenderDevLog`, `ResolveUIRequest`, ...) pass through untouched.
  */
 export function CorrelateInvoke(Base: InvokeLike): InvokeLike {
-
-	return async <T,>(
+	return async <T>(
 		Command: string,
+
 		Args?: Record<string, unknown>,
+
 		Options?: unknown,
 	): Promise<T> => {
 		if (Command !== REQUEST_COMMAND) {
@@ -214,7 +218,9 @@ export function CorrelateInvoke(Base: InvokeLike): InvokeLike {
 
 		return Base<T>(
 			Command,
+
 			{ ...(Args ?? {}), correlationId: NextCorrelationId() },
+
 			Options,
 		);
 	};
@@ -238,11 +244,13 @@ type Outcome<T> = { Ok: true; Value: T } | { Ok: false; Error: unknown };
  */
 export async function RequestWithCorrelation<T>(
 	Invoke: InvokeFn,
+
 	Method: string,
+
 	Params: unknown[],
+
 	Options: Cancellation = {},
 ): Promise<T> {
-
 	const CorrelationId = NextCorrelationId();
 
 	let Settled = false;
@@ -263,7 +271,10 @@ export async function RequestWithCorrelation<T>(
 
 			EmitCancel(Invoke, CorrelationId, Reason);
 
-			Resolve({ Ok: false, Error: new CancelledError(CorrelationId, Reason) });
+			Resolve({
+				Ok: false,
+				Error: new CancelledError(CorrelationId, Reason),
+			});
 		};
 	});
 

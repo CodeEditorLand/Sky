@@ -308,8 +308,7 @@ const Worker = `/Worker.js?BASE_REMOTE=${encodeURIComponent(Astro.url.origin)}`;
 		is:inline
 		type="module"
 		define:vars={{ Worker: Bust(Worker) }}
-		slot="Head"
-	>
+		slot="Head">
 		// @ts-expect-error
 		window._WORKER = Worker;
 	</script>
@@ -327,77 +326,66 @@ const Worker = `/Worker.js?BASE_REMOTE=${encodeURIComponent(Astro.url.origin)}`;
 	</script>
 
 	<!-- Worker Scripts -->
-	{
-		Bundle ? (
-			<Fragment>
-				<script>
-					import "@codeeditorland/worker/Target/Worker/CSS/Load.js";
-					import "@codeeditorland/worker/Target/Worker/Policy.js";
-					import "@codeeditorland/worker/Target/Worker/Register.js";
-				</script>
+	{Bundle ? (
+		<Fragment>
+			<script>
+				import "@codeeditorland/worker/Target/Worker/CSS/Load.js";
+				import "@codeeditorland/worker/Target/Worker/Policy.js";
+				import "@codeeditorland/worker/Target/Worker/Register.js";
+			</script>
 
-				{BundledVariant === "electron" && BundledElectronWorkbench ? (
-					<BundledElectronWorkbench />
-				) : BundledVariant === "browser" && BundledBrowserWorkbench ? (
-					<BundledBrowserWorkbench />
-				) : BundledVariant === "sessions" &&
-				  BundledSessionsWorkbench ? (
-					<BundledSessionsWorkbench />
-				) : BundledVariant === "workbench" &&
-				  BundledWorkbenchWorkbench ? (
-					<BundledWorkbenchWorkbench />
-				) : WorkbenchType === "Electron" ? (
-					<ElectronWorkbench />
-				) : WorkbenchType === "Mountain" ? (
-					<MountainWorkbench />
-				) : WorkbenchType === "BrowserProxy" ? (
-					<BrowserProxyWorkbench />
-				) : WorkbenchType === "Browser" ? (
-					<BrowserWorkbench />
-				) : (
-					<DefaultWorkbench />
-				)}
-			</Fragment>
-		) : (
-			<Fragment>
+			{BundledVariant === "electron" && BundledElectronWorkbench ? (
+				<BundledElectronWorkbench />
+			) : BundledVariant === "browser" && BundledBrowserWorkbench ? (
+				<BundledBrowserWorkbench />
+			) : BundledVariant === "sessions" && BundledSessionsWorkbench ? (
+				<BundledSessionsWorkbench />
+			) : BundledVariant === "workbench" && BundledWorkbenchWorkbench ? (
+				<BundledWorkbenchWorkbench />
+			) : WorkbenchType === "Electron" ? (
+				<ElectronWorkbench />
+			) : WorkbenchType === "Mountain" ? (
+				<MountainWorkbench />
+			) : WorkbenchType === "BrowserProxy" ? (
+				<BrowserProxyWorkbench />
+			) : WorkbenchType === "Browser" ? (
+				<BrowserWorkbench />
+			) : (
+				<DefaultWorkbench />
+			)}
+		</Fragment>
+	) : (
+		<Fragment>
+			<script
+				is:inline
+				type="module"
+				src={Bust("/Worker/CSS/Load.js")}
+				defer
+			/>
+			<script is:inline type="module" src={Bust("/Worker/Policy.js")} />
+			<script
+				is:inline
+				type="module"
+				src={Bust("/Worker/Register.js")}
+				defer
+			/>
+			{WorkbenchType === "Electron" ? (
+				<ElectronWorkbench />
+			) : WorkbenchType === "Mountain" ? (
+				<MountainWorkbench />
+			) : WorkbenchType === "BrowserProxy" ? (
+				<BrowserProxyWorkbench />
+			) : WorkbenchType === "Browser" ? (
 				<script
 					is:inline
 					type="module"
-					src={Bust("/Worker/CSS/Load.js")}
-					defer
+					src={Bust(
+						"/Static/Application/vs/code/browser/workbench/workbench.js",
+					)}
 				/>
-
-				<script
-					is:inline
-					type="module"
-					src={Bust("/Worker/Policy.js")}
-				/>
-
-				<script
-					is:inline
-					type="module"
-					src={Bust("/Worker/Register.js")}
-					defer
-				/>
-
-				{WorkbenchType === "Electron" ? (
-					<ElectronWorkbench />
-				) : WorkbenchType === "Mountain" ? (
-					<MountainWorkbench />
-				) : WorkbenchType === "BrowserProxy" ? (
-					<BrowserProxyWorkbench />
-				) : WorkbenchType === "Browser" ? (
-					<script
-						is:inline
-						type="module"
-						src={Bust(
-							"/Static/Application/vs/code/browser/workbench/workbench.js",
-						)}
-					/>
-				) : (
-					<DefaultWorkbench />
-				)}
-			</Fragment>
-		)
-	}
+			) : (
+				<DefaultWorkbench />
+			)}
+		</Fragment>
+	)}
 </Layout>

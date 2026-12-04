@@ -1,28 +1,28 @@
 {
 	"name": "@codeeditorland/sky",
 	"version": "0.0.1",
-	"private": true,
 	"description": "Sky 🌌",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/CodeEditorLand/Sky.git"
+	},
+	"homepage": "https://GitHub.Com/CodeEditorLand/Sky?tab=readme-ov-file",
+	"bugs": {
+		"url": "https://GitHub.Com/CodeEditorLand/Sky/issues"
+	},
+	"author": {
+		"name": "Source 🖋️ Open 👐🏻",
+		"email": "Source/Open@Editor.Land",
+		"url": "https://Editor.Land"
+	},
+	"license": "SEE LICENSE IN LICENSE",
+	"private": true,
 	"keywords": [
 		"astro",
 		"sky",
 		"codeeditorland",
 		"playform"
 	],
-	"homepage": "https://GitHub.Com/CodeEditorLand/Sky?tab=readme-ov-file",
-	"bugs": {
-		"url": "https://GitHub.Com/CodeEditorLand/Sky/issues"
-	},
-	"repository": {
-		"type": "git",
-		"url": "git+https://github.com/CodeEditorLand/Sky.git"
-	},
-	"license": "SEE LICENSE IN LICENSE",
-	"author": {
-		"name": "Source 🖋️ Open 👐🏻",
-		"email": "Source/Open@Editor.Land",
-		"url": "https://Editor.Land"
-	},
 	"scripts": {
 		"Run": "astro dev --host",
 		"prepublishOnly": "cross-env NODE_OPTIONS=--max-old-space-size=16384 astro build"

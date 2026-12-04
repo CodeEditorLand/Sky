@@ -195,8 +195,7 @@ const Worker = `/Worker.js?BASE_REMOTE=${encodeURIComponent(Astro.url.origin)}`;
 		is:inline
 		type="module"
 		define:vars={{ Worker: Bust(Worker) }}
-		slot="Head"
-	>
+		slot="Head">
 		// @ts-expect-error
 		window._WORKER = Worker;
 	</script>
@@ -208,41 +207,32 @@ const Worker = `/Worker.js?BASE_REMOTE=${encodeURIComponent(Astro.url.origin)}`;
 	</script>
 
 	<!-- Worker Scripts -->
-	{
-		Bundle ? (
-			<Fragment>
-				<script>
-					import "@codeeditorland/worker/Target/Worker/CSS/Load.js";
-					import "@codeeditorland/worker/Target/Worker/Policy.js";
-					import "@codeeditorland/worker/Target/Worker/Register.js";
-				</script>
+	{Bundle ? (
+		<Fragment>
+			<script>
+				import "@codeeditorland/worker/Target/Worker/CSS/Load.js";
+				import "@codeeditorland/worker/Target/Worker/Policy.js";
+				import "@codeeditorland/worker/Target/Worker/Register.js";
+			</script>
 
-				<BrowserProxyWorkbench />
-			</Fragment>
-		) : (
-			<Fragment>
-				<script
-					is:inline
-					type="module"
-					src={Bust("/Worker/CSS/Load.js")}
-					defer
-				/>
-
-				<script
-					is:inline
-					type="module"
-					src={Bust("/Worker/Policy.js")}
-				/>
-
-				<script
-					is:inline
-					type="module"
-					src={Bust("/Worker/Register.js")}
-					defer
-				/>
-
-				<BrowserProxyWorkbench />
-			</Fragment>
-		)
-	}
+			<BrowserProxyWorkbench />
+		</Fragment>
+	) : (
+		<Fragment>
+			<script
+				is:inline
+				type="module"
+				src={Bust("/Worker/CSS/Load.js")}
+				defer
+			/>
+			<script is:inline type="module" src={Bust("/Worker/Policy.js")} />
+			<script
+				is:inline
+				type="module"
+				src={Bust("/Worker/Register.js")}
+				defer
+			/>
+			<BrowserProxyWorkbench />
+		</Fragment>
+	)}
 </Layout>

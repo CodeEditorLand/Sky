@@ -131,8 +131,7 @@ const Disable =
 		})();
 	</script>
 
-	{
-		/*
+	{/*
 	  Single boot-chain `<script>` with a build-time conditional. Vite
 	  substitutes `import.meta.env.Disable` with the literal string at
 	  build time (per `astro.config.ts` `define` block), so the `if`
@@ -149,8 +148,7 @@ const Disable =
 	  workbench.js reads `globalThis.process`, `window.vscode`, the
 	  Electron-style IPC shim, etc. at module-eval time and crashes
 	  without them. They are NOT skippable.
-	*/
-	}
+	*/}
 	<script type="module">
 		await import("../../Electron/Wind/Preload.js");
 		await import("../../Electron/Polyfills.js");

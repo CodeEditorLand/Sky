@@ -49,13 +49,13 @@ graph TB
 - It loads the `VS Code` workbench from `@codeeditorland/output`.
 - It bridges `Tauri` events to the workbench through `SkyBridge`.
 
-| Attribute | Value |
-| -------- | -------- |
-| Language | `TypeScript` (`Astro` v6, `Vite` v8) |
-| Framework | `Astro` + `Vite` |
-| IPC | `Tauri` events (via `SkyBridge`) |
+| Attribute    | Value                                                                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language     | `TypeScript` (`Astro` v6, `Vite` v8)                                                                                                         |
+| Framework    | `Astro` + `Vite`                                                                                                                             |
+| IPC          | `Tauri` events (via `SkyBridge`)                                                                                                             |
 | Dependencies | `@codeeditorland/wind`, `@codeeditorland/output`, `@codeeditorland/cocoon`, `@codeeditorland/worker`, `@xterm/xterm`, `astro`, `vite`, `zod` |
-| Consumes | `Wind` (services), `Output` (bundles), `Worker` (service worker) |
+| Consumes     | `Wind` (services), `Output` (bundles), `Worker` (service worker)                                                                             |
 
 ```mermaid
 graph LR
@@ -89,21 +89,21 @@ graph LR
 
 ### Module Map 🗺️
 
-| Path | Purpose |
-| -------- | -------- |
-| `Source/pages/index.astro` | Main entry page |
-| `Source/pages/Mountain.astro` | Mountain workbench variant |
-| `Source/pages/Browser.astro` | Browser workbench variant |
-| `Source/pages/Electron.astro` | Electron workbench variant |
-| `Source/pages/Isolation.astro` | Isolation mode variant |
-| `Source/Workbench/Mountain.astro` | Mountain workbench component |
-| `Source/Workbench/Browser.astro` | Browser workbench component |
-| `Source/Workbench/Electron/` | Electron workbench component |
-| `Source/Workbench/Bundled/` | Pre-compiled workbench chunks |
-| `Source/Function/SkyBridge.ts` | Tauri event routing bridge |
-| `Source/Function/Debug.ts` | Debug utilities |
-| `Source/Function/Shared.ts` | Shared UI utilities |
-| `Source/Function/Build/` | Build-time compilation helpers |
+| Path                              | Purpose                        |
+| --------------------------------- | ------------------------------ |
+| `Source/pages/index.astro`        | Main entry page                |
+| `Source/pages/Mountain.astro`     | Mountain workbench variant     |
+| `Source/pages/Browser.astro`      | Browser workbench variant      |
+| `Source/pages/Electron.astro`     | Electron workbench variant     |
+| `Source/pages/Isolation.astro`    | Isolation mode variant         |
+| `Source/Workbench/Mountain.astro` | Mountain workbench component   |
+| `Source/Workbench/Browser.astro`  | Browser workbench component    |
+| `Source/Workbench/Electron/`      | Electron workbench component   |
+| `Source/Workbench/Bundled/`       | Pre-compiled workbench chunks  |
+| `Source/Function/SkyBridge.ts`    | Tauri event routing bridge     |
+| `Source/Function/Debug.ts`        | Debug utilities                |
+| `Source/Function/Shared.ts`       | Shared UI utilities            |
+| `Source/Function/Build/`          | Build-time compilation helpers |
 
 ```mermaid
 graph TB
@@ -141,14 +141,14 @@ const WorkbenchComponent =
 
 ### Pages Overview 🗺️
 
-| Page | Workbench | Purpose |
-| -------- | -------- | -------- |
-| `index.astro` | Dynamic | Default entry point, delegates to workbench selector |
-| `Mountain.astro` | Mountain | Production workbench for `Tauri` runtime |
-| `Browser.astro` | Browser | Development workbench with limited native features |
-| `Electron.astro` | Electron | Maximum `VS Code` compatibility variant |
-| `BrowserProxy.astro` | Browser | Proxy-mode workbench |
-| `Isolation.astro` | Isolation | Minimal workbench for testing |
+| Page                 | Workbench | Purpose                                              |
+| -------------------- | --------- | ---------------------------------------------------- |
+| `index.astro`        | Dynamic   | Default entry point, delegates to workbench selector |
+| `Mountain.astro`     | Mountain  | Production workbench for `Tauri` runtime             |
+| `Browser.astro`      | Browser   | Development workbench with limited native features   |
+| `Electron.astro`     | Electron  | Maximum `VS Code` compatibility variant              |
+| `BrowserProxy.astro` | Browser   | Proxy-mode workbench                                 |
+| `Isolation.astro`    | Isolation | Minimal workbench for testing                        |
 
 ```mermaid
 graph LR
@@ -166,14 +166,14 @@ graph LR
 
 `Sky` supports multiple workbench variants compiled through `Vite`/`Rollup`:
 
-| Variant | Astro Page | Feature Coverage | Build Profile |
-| -------- | -------- | -------- | -------- |
-| **Mountain** | `Mountain.astro` | 80-90% | `debug-mountain` |
-| **Browser** | `Browser.astro` | 70-80% | `debug` |
-| **Electron** | `Electron.astro` | 95%+ | `debug-electron` |
-| **Default** | `Default.astro` | Base workbench | `debug-workbench-bundled` |
-| **BrowserProxy** | `BrowserProxy.astro` | 70-80% | `debug-browser` |
-| **NLS** | `NLS.astro` | Natural language search | (experimental) |
+| Variant          | Astro Page           | Feature Coverage        | Build Profile             |
+| ---------------- | -------------------- | ----------------------- | ------------------------- |
+| **Mountain**     | `Mountain.astro`     | 80-90%                  | `debug-mountain`          |
+| **Browser**      | `Browser.astro`      | 70-80%                  | `debug`                   |
+| **Electron**     | `Electron.astro`     | 95%+                    | `debug-electron`          |
+| **Default**      | `Default.astro`      | Base workbench          | `debug-workbench-bundled` |
+| **BrowserProxy** | `BrowserProxy.astro` | 70-80%                  | `debug-browser`           |
+| **NLS**          | `NLS.astro`          | Natural language search | (experimental)            |
 
 ### Variant Selection ⚙️
 
@@ -204,18 +204,18 @@ graph LR
 ## SkyBridge 🌐
 
 `SkyBridge` (`Source/Function/SkyBridge.ts`, ~2900 lines) is the runtime event
-routing bridge between `Tauri`'s IPC system and the `VS Code` workbench's internal
-message channel system.
+routing bridge between `Tauri`'s IPC system and the `VS Code` workbench's
+internal message channel system.
 
 ### Event Translation Table 🌐
 
-| Tauri Event | VS Code Workbench Channel | Direction |
-| -------- | -------- | -------- |
+| Tauri Event                     | VS Code Workbench Channel  | Direction             |
+| ------------------------------- | -------------------------- | --------------------- |
 | `mountain:configurationChanged` | `onDidChangeConfiguration` | Mountain -> Workbench |
-| `mountain:extensionsChanged` | `onDidChangeExtensions` | Mountain -> Workbench |
-| `mountain:themeChanged` | `onDidChangeColorTheme` | Mountain -> Workbench |
-| `mountain:fileChanged` | FileSystem watcher events | Mountain -> Workbench |
-| `cocoon:commandExecuted` | Extension command result | Cocoon -> Workbench |
+| `mountain:extensionsChanged`    | `onDidChangeExtensions`    | Mountain -> Workbench |
+| `mountain:themeChanged`         | `onDidChangeColorTheme`    | Mountain -> Workbench |
+| `mountain:fileChanged`          | FileSystem watcher events  | Mountain -> Workbench |
+| `cocoon:commandExecuted`        | Extension command result   | Cocoon -> Workbench   |
 
 ### Bridge Architecture 🌐
 
@@ -344,10 +344,10 @@ graph TB
 
 ## Shim Compatibility ⚙️
 
-| Low-Level Shim | Coverage Shim |
-| -------- | -------- |
+| Low-Level Shim                | Coverage Shim                   |
+| ----------------------------- | ------------------------------- |
 | Tier: `TierShim=Own\|Preempt` | Tier: `TierShim=Proxy\|Replace` |
-| Engine prototype hooks | Service routing + audit |
+| Engine prototype hooks        | Service routing + audit         |
 
 > This Element supports the `Land` deep-shim interception system. Gated behind
 > `TierShim` env var (default: `None` - zero overhead).

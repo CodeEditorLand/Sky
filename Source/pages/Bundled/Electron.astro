@@ -33,6 +33,4 @@ const BundledElectronLayout = BundledList.includes("electron")
 	: null;
 ---
 
-<Layout>
-	{BundledElectronLayout ? <BundledElectronLayout /> : null}
-</Layout>
+<Layout>{BundledElectronLayout ? <BundledElectronLayout /> : null}</Layout>

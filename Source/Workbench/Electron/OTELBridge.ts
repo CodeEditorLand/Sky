@@ -45,7 +45,6 @@ const ConfiguredPipe =
 const Pipe =
 	typeof (window as any).__TAURI_INTERNALS__ !== "undefined"
 		? `${ConfiguredPipe.replace(/\/$/, "")}/v1/traces`
-
 		: "/v1/traces";
 
 const BatchIntervalMs = 2000;
@@ -55,7 +54,6 @@ const TraceId = Array.from(crypto.getRandomValues(new Uint8Array(16)))
 	.join("");
 
 interface PendingSpan {
-
 	Name: string;
 
 	StartTimeUnixNano: string;
@@ -82,7 +80,6 @@ const HrTimeNano = (Ms: number): string =>
 	(BigInt(Math.floor(Ms)) * 1000000n).toString();
 
 const ScheduleFlush = (): void => {
-
 	if (FlushTimer) return;
 
 	// Don't re-arm once we know the collector is unreachable - stops the
@@ -93,7 +90,6 @@ const ScheduleFlush = (): void => {
 };
 
 const Flush = (): void => {
-
 	FlushTimer = null;
 
 	if (Batch.length === 0) return;
@@ -136,8 +132,7 @@ const Flush = (): void => {
 							const IsError = S.Name.includes("error");
 
 							const DetailObj = S.Detail as
-								| Record<string, unknown>
-								| undefined;
+								Record<string, unknown> | undefined;
 
 							const Attributes = S.Detail
 								? Object.entries(S.Detail).map(([K, V]) => ({
@@ -150,7 +145,6 @@ const Flush = (): void => {
 											),
 										},
 									}))
-
 								: [];
 
 							const Events = IsError
@@ -195,7 +189,6 @@ const Flush = (): void => {
 												DetailObj?.message || "",
 											).slice(0, 200),
 										}
-
 									: { code: 1 },
 							};
 						}),
@@ -253,7 +246,6 @@ const Observer = new PerformanceObserver((List) => {
 });
 
 if (import.meta.env.DEV && OTLPPipeEnabled) {
-
 	Observer.observe({ type: "mark", buffered: true });
 
 	Observer.observe({ type: "measure", buffered: true });

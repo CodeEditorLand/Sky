@@ -20,6 +20,11 @@
  * `cel:workbench-ready` event fired by ExposeWorkbenchAccessor.
  */
 
+import {
+	RequestWithCorrelation,
+	type CancellationTokenLike,
+} from "./Correlation.js";
+
 interface CelUri {
 
 	readonly scheme: string;
@@ -282,7 +287,7 @@ export default async (Dependencies: {
 
 			OnProgress?: (Item: unknown) => void,
 
-			_Token?: unknown,
+			Token?: unknown,
 		) => {
 			const Pattern = String(Query?.contentPattern?.pattern ?? "");
 
@@ -305,9 +310,13 @@ export default async (Dependencies: {
 			const MaxResults = Number(Query?.maxResults ?? 1000);
 
 			try {
-				const Raw = (await Invoke("MountainIPCInvoke", {
-					method: "search:findInFiles",
-					params: [
+				// `search:findInFiles` is the longest-running request the Sky
+				// tier sends; a query the user retypes must cancel the one it
+				// replaces, so the provider's token is forwarded.
+				const Raw = (await RequestWithCorrelation(
+					Invoke,
+					"search:findInFiles",
+					[
 						Pattern,
 						IsRegex,
 						IsCaseSensitive,
@@ -316,7 +325,8 @@ export default async (Dependencies: {
 						Exclude,
 						MaxResults,
 					],
-				})) as any[];
+					{ Token: Token as CancellationTokenLike | undefined },
+				)) as any[];
 
 				const Results: any[] = [];
 
@@ -372,7 +382,7 @@ export default async (Dependencies: {
 			}
 		},
 
-		fileSearch: async (Query: any, _Token?: unknown) => {
+		fileSearch: async (Query: any, Token?: unknown) => {
 			// IFileQuery.filePattern is the user's typed filename
 			// fragment (e.g. "set" matches "settings.ts"). Mountain's
 			// `search:findFiles` takes a glob, so wrap the fragment
@@ -396,10 +406,12 @@ export default async (Dependencies: {
 				// `MaxResults` into the exclude slot which the
 				// glob-extractor then ignores, leaving max defaulted
 				// to 10000 instead of the requested cap.
-				const Files = (await Invoke("MountainIPCInvoke", {
-					method: "search:findFiles",
-					params: [Glob, null, MaxResults],
-				})) as string[];
+				const Files = (await RequestWithCorrelation(
+					Invoke,
+					"search:findFiles",
+					[Glob, null, MaxResults],
+					{ Token: Token as CancellationTokenLike | undefined },
+				)) as string[];
 
 				const Results = (Files ?? []).map((Uri) => ({
 					resource: MakeFileUri(

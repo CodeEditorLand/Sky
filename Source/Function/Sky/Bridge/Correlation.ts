@@ -1,0 +1,356 @@
+/**
+ * @module Bridge/Correlation
+ *
+ * Sender half of IPC cancellation for the Sky tier: every outbound
+ * `MountainIPCInvoke` carries a `correlationId`, and a caller that walks away
+ * from a request sends a `Cancel` envelope naming that same id and is rejected
+ * with `CancelledError` instead of being resolved with whatever Mountain
+ * eventually returns.
+ *
+ * ## Wire shape - request
+ *
+ * ```jsonc
+ * // invoke args of the Tauri command `MountainIPCInvoke`
+ * { "method": "search:findInFiles", "params": [ ... ], "correlationId": "sky-1a2b3c4d-17" }
+ * ```
+ *
+ * `correlationId` sits NEXT TO `method` / `params`, never inside `params`, so a
+ * handler that reads the positional argument array never sees it. Rust side:
+ * `IPC/Common/MessageType/IPCCommand.rs` (`Enum::Cancel { CorrelationId }`,
+ * `Struct::Kind`) and `IPC/Common/MessageType/IPCMessage.rs`
+ * (`Struct::CorrelationId`). The envelope reader
+ * `IPC/TauriIPCServer/ReceiveMessage.rs::CorrelationIdOf` accepts the key as
+ * `CorrelationId`, `correlationId` or `correlation_id`; this module always
+ * emits `correlationId`, which is the spelling Tauri's command deserialiser
+ * maps onto a `correlation_id` parameter.
+ *
+ * ## Wire shape - cancel
+ *
+ * ```jsonc
+ * // invoke args of the Tauri command `MountainIPCReceiveMessage`
+ * { "message": {
+ *     "channel": "sky",
+ *     "data": { "CorrelationId": "sky-1a2b3c4d-17", "Kind": "Cancel",
+ *               "Type": "cancel", "Reason": "aborted" },
+ *     "sender": "sky",
+ *     "timestamp": 1700000000000
+ * } }
+ * ```
+ *
+ * `Kind: "Cancel"` is what `IsCancelMessage` matches first; `Type: "cancel"` is
+ * the second accepted spelling and is sent alongside it so either detector
+ * fires. `channel` is non-empty because Mountain scopes its cancel/settle
+ * tombstones by `(channel, correlationId)`.
+ *
+ * ## Mirror
+ *
+ * This module mirrors `Wind/Source/Service/Correlation.ts`. Sky consumes Wind's
+ * built `Target/`, not its `Source/`, so the two tiers cannot share one file;
+ * the wire constants and both envelopes must be changed together.
+ */
+
+/** Tauri command that carries a request. */
+const REQUEST_COMMAND = "MountainIPCInvoke";
+
+/** Tauri command that carries an envelope, including a cancel. */
+const CANCEL_COMMAND = "MountainIPCReceiveMessage";
+
+/** Channel stamped on a cancel envelope - scopes Mountain's tombstone registry. */
+const CANCEL_CHANNEL = "sky";
+
+/** Prefix on every id this tier mints. */
+const ID_PREFIX = "sky";
+
+/**
+ * Tauri invoke signature, generic preserved so `invoke<void>(...)` at the call
+ * sites keeps type-checking after the wrapper is applied.
+ */
+export type InvokeLike = <T = unknown>(
+	Command: string,
+	Args?: Record<string, unknown>,
+	Options?: unknown,
+) => Promise<T>;
+
+/**
+ * Tauri invoke signature as the bridge modules declare it - no type parameter,
+ * so a call site that only forwards `Invoke` type-checks against it.
+ */
+export type InvokeFn = (
+	Command: string,
+	Args?: Record<string, unknown>,
+) => Promise<unknown>;
+
+/**
+ * Structural mirror of VS Code's `CancellationToken`, so this module does not
+ * import the workbench to name the type. The search provider receives one.
+ */
+export type CancellationTokenLike = {
+	readonly isCancellationRequested?: boolean;
+
+	onCancellationRequested?: (
+		Listener: (Event?: unknown) => void,
+	) => { dispose(): void } | undefined;
+};
+
+/** Where a caller's abandonment can come from. */
+export type Cancellation = {
+	readonly Signal?: AbortSignal;
+
+	readonly Token?: CancellationTokenLike;
+
+	readonly TimeoutMs?: number;
+};
+
+let _Counter = 0;
+
+/**
+ * Per-document salt. A reload resets the counter, and a stale cancel from the
+ * previous document could otherwise name a fresh request's id.
+ */
+const _Salt = ((): string => {
+	try {
+		const Bytes = new Uint8Array(4);
+
+		crypto.getRandomValues(Bytes);
+
+		return Array.from(Bytes, (B) => B.toString(16).padStart(2, "0")).join("");
+	} catch {
+		return Math.random().toString(16).slice(2, 10);
+	}
+})();
+
+/**
+ * Mint the next correlation id: monotonic within the document, salted per
+ * document. A counter - not a UUID - because Mountain's registry is a set
+ * keyed by this string and a monotonic id makes a log line readable.
+ */
+export function NextCorrelationId(): string {
+
+	_Counter += 1;
+
+	return `${ID_PREFIX}-${_Salt}-${_Counter}`;
+}
+
+/** The typed rejection a cancelled request produces. */
+export class CancelledError extends Error {
+
+	readonly CorrelationId: string;
+
+	readonly Reason: string;
+
+	constructor(CorrelationId: string, Reason: string) {
+
+		super(`IPC request ${CorrelationId} cancelled (${Reason})`);
+
+		this.name = "CancelledError";
+
+		this.CorrelationId = CorrelationId;
+
+		this.Reason = Reason;
+	}
+}
+
+/**
+ * Send a `Cancel` envelope for `CorrelationId`.
+ *
+ * Fire-and-forget on purpose: a cancel must never delay the rejection it
+ * accompanies, and a host without the Tauri invoke channel has nothing to
+ * cancel.
+ */
+export function EmitCancel(
+	Invoke: InvokeFn,
+	CorrelationId: string,
+	Reason: string,
+): void {
+
+	try {
+		void Invoke(CANCEL_COMMAND, {
+			message: {
+				channel: CANCEL_CHANNEL,
+
+				data: {
+					CorrelationId,
+
+					Kind: "Cancel",
+
+					Type: "cancel",
+
+					Reason,
+				},
+
+				sender: CANCEL_CHANNEL,
+
+				timestamp: Date.now(),
+			},
+		}).catch(() => {});
+	} catch {}
+}
+
+/**
+ * Wrap a Tauri `invoke` so every `MountainIPCInvoke` call carries a correlation
+ * id. One wrap covers every bridge module, because `Bridge.ts` hands this same
+ * function to all of them as `Invoke`.
+ *
+ * An id already present in the arguments is left alone: a caller that minted
+ * one (to cancel it later) keeps ownership of it. Non-Mountain commands
+ * (`RenderDevLog`, `ResolveUIRequest`, ...) pass through untouched.
+ */
+export function CorrelateInvoke(Base: InvokeLike): InvokeLike {
+
+	return async <T,>(
+		Command: string,
+		Args?: Record<string, unknown>,
+		Options?: unknown,
+	): Promise<T> => {
+		if (Command !== REQUEST_COMMAND) {
+			return Base<T>(Command, Args, Options);
+		}
+
+		const Existing = Args?.correlationId;
+
+		if (typeof Existing === "string" && Existing.length > 0) {
+			return Base<T>(Command, Args, Options);
+		}
+
+		return Base<T>(
+			Command,
+			{ ...(Args ?? {}), correlationId: NextCorrelationId() },
+			Options,
+		);
+	};
+}
+
+type Outcome<T> = { Ok: true; Value: T } | { Ok: false; Error: unknown };
+
+/**
+ * Send one request under a fresh correlation id, and cancel it if the caller
+ * walks away.
+ *
+ * - `Signal` (AbortSignal) and `Token` (VS Code-style cancellation token) are
+ *   both watched; whichever fires first wins.
+ * - `TimeoutMs` takes the same path, so a hung Mountain handler cancels
+ *   instead of leaving the caller pending forever.
+ * - A caller that is ALREADY cancelled sends nothing: there is no in-flight
+ *   request for Mountain to stop, so the promise rejects without a cancel
+ *   envelope.
+ * - The returned promise never resolves after a cancel - the losing branch is
+ *   folded into an outcome value, so no rejection is left unhandled.
+ */
+export async function RequestWithCorrelation<T>(
+	Invoke: InvokeFn,
+	Method: string,
+	Params: unknown[],
+	Options: Cancellation = {},
+): Promise<T> {
+
+	const CorrelationId = NextCorrelationId();
+
+	let Settled = false;
+
+	let Detach: (() => void) | undefined;
+
+	let Timer: ReturnType<typeof setTimeout> | undefined;
+
+	let Fire: ((Reason: string) => void) | undefined;
+
+	let PreCancelled: string | undefined;
+
+	const Abandoned = new Promise<Outcome<T>>((Resolve) => {
+		Fire = (Reason: string) => {
+			if (Settled) return;
+
+			Settled = true;
+
+			EmitCancel(Invoke, CorrelationId, Reason);
+
+			Resolve({ Ok: false, Error: new CancelledError(CorrelationId, Reason) });
+		};
+	});
+
+	const OnAbort = (): void => Fire?.("aborted");
+
+	if (Options.Signal) {
+		const Signal = Options.Signal;
+
+		if (Signal.aborted) {
+			PreCancelled = "aborted";
+		} else {
+			Signal.addEventListener("abort", OnAbort, { once: true });
+
+			Detach = () => Signal.removeEventListener("abort", OnAbort);
+		}
+	}
+
+	if (PreCancelled === undefined && Options.Token) {
+		const Token = Options.Token;
+
+		if (Token.isCancellationRequested) {
+			PreCancelled = "cancelled";
+		} else if (typeof Token.onCancellationRequested === "function") {
+			const Subscription = Token.onCancellationRequested(OnAbort);
+
+			const PreviousDetach = Detach;
+
+			Detach = () => {
+				PreviousDetach?.();
+
+				Subscription?.dispose?.();
+			};
+		}
+	}
+
+	if (PreCancelled === undefined) {
+		const TimeoutMs = Options.TimeoutMs;
+
+		if (typeof TimeoutMs === "number" && TimeoutMs > 0) {
+			Timer = setTimeout(() => Fire?.("timeout"), TimeoutMs);
+		}
+	}
+
+	// Nothing left the process, so there is nothing to cancel downstream.
+	if (PreCancelled !== undefined) {
+		Detach?.();
+
+		throw new CancelledError(CorrelationId, PreCancelled);
+	}
+
+	let Pending: Promise<Outcome<T>>;
+
+	try {
+		// `correlationId` is a sibling of `method`/`params`: Tauri deserialises
+		// command arguments by name, so the handler's positional `params` array
+		// is untouched and the field is available to the Rust side as a fourth
+		// (optional) argument.
+		Pending = Invoke(REQUEST_COMMAND, {
+			method: Method,
+
+			params: Params,
+
+			correlationId: CorrelationId,
+		}).then(
+			(Value) => ({ Ok: true as const, Value: Value as T }),
+
+			(Error: unknown) => ({ Ok: false as const, Error }),
+		);
+	} catch (Error) {
+		Settled = true;
+
+		if (Timer !== undefined) clearTimeout(Timer);
+
+		Detach?.();
+
+		throw Error;
+	}
+
+	const SettledOutcome = await Promise.race([Pending, Abandoned]);
+
+	Settled = true;
+
+	if (Timer !== undefined) clearTimeout(Timer);
+
+	Detach?.();
+
+	if (!SettledOutcome.Ok) throw SettledOutcome.Error;
+
+	return SettledOutcome.Value;
+}

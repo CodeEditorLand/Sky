@@ -51,7 +51,7 @@ import { External, Host, Link, On } from "./Source/Function/Debug";
 // BUNDLED-WORKBENCH INPUTS
 // -----------------------------------------------------------------------------
 // Read by the release-*-bundled / debug-*-bundled profiles in
-// `Maintain/{Release,Debug}/Build.sh`. The `Pack` env var is a
+// `Maintain build`. The `Pack` env var is a
 // space-separated list of workbench variants. Each variant maps to a
 // Rollup input entry pointing at its `Source/Workbench/Bundled/<Variant>/
 // Entry.ts`, which in turn `await import()`s the matching VS Code
@@ -403,7 +403,7 @@ export default defineConfig({
 								"TauriMainProcessService.js",
 							),
 						},
-						// Forwarded from Maintain/Release/Build.sh which
+						// Forwarded from `Maintain build`, which
 						// exports `PROFILE=release-electron` (or similar).
 						// Switches CSS handling: `release-*` profiles inline
 						// CSS bytes at build time via `InlineCSSImport`;

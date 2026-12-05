@@ -34,7 +34,7 @@ const BrowserProxy = process.env["BrowserProxy"] === "true";
 // active workbench has a matching variant in `Pack`,
 // render the Vite/Astro-bundled Layout instead of the dynamic-import
 // path. Both env vars are set by the release-*-bundled / debug-*-
-// bundled profiles in `Maintain build`.
+// bundled profiles in `Maintain Build`.
 const BundledBoot = process.env["Boot"] === "true";
 const BundledList = (process.env["Pack"] ?? "")
 	.split(/\s+/)

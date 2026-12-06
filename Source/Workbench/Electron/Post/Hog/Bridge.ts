@@ -53,7 +53,7 @@ const PostHogBatchWindowMs = Number((import.meta.env as any).Buffer ?? "3000");
 
 const PostHogBatchMax = Number((import.meta.env as any).Batch ?? "20");
 
-const PostHogDistinctIdSeed =
+const PostHogDistinctIDSeed =
 	((import.meta.env as any).Brand as string | undefined) ?? "";
 
 const GetOrCreateSkyIdentifier = (): string => {
@@ -134,8 +134,8 @@ const LoadPostHog = async (): Promise<any> => {
 							),
 						},
 						bootstrap: {
-							distinctID: PostHogDistinctIdSeed
-								? PostHogDistinctIdSeed
+							distinctID: PostHogDistinctIDSeed
+								? PostHogDistinctIDSeed
 								: GetOrCreateSkyIdentifier(),
 						},
 						loaded: (Instance: any) => {

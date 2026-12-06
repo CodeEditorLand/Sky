@@ -1132,6 +1132,7 @@ export default defineConfig({
 
 						HTMLString = HTMLString.replace(
 							"</head>",
+
 							`${Links}</head>`,
 						);
 

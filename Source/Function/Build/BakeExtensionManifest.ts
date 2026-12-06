@@ -59,14 +59,14 @@ const LoadNLS = async (ExtPath: string): Promise<NLSMap> => {
 
 		return Object.fromEntries(
 			Object.entries(Parsed).flatMap(([K, V]) => {
-				const Msg =
+				const Message =
 					typeof V === "string"
 						? V
 						: typeof (V as { message?: unknown })?.message === "string"
 							? (V as { message: string }).message
 							: null;
 
-				return Msg !== null ? [[K, Msg]] : [];
+				return Message !== null ? [[K, Message]] : [];
 			}),
 		);
 	} catch {

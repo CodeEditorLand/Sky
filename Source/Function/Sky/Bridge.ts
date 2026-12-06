@@ -190,10 +190,10 @@ interface CelTreeView {
  * `vs/base/common/uri.js` in the renderer bundle and is exposed on
  * `__CEL_SERVICES__.URI` by `ExposeWorkbenchAccessor`.
  */
-interface CelUriCtor {
-	file(path: string): CelUri;
+interface CelURICtor {
+	file(path: string): CelURI;
 
-	parse(value: string, strict?: boolean): CelUri;
+	parse(value: string, strict?: boolean): CelURI;
 
 	from(components: {
 		scheme: string;
@@ -205,12 +205,12 @@ interface CelUriCtor {
 		query?: string;
 
 		fragment?: string;
-	}): CelUri;
+	}): CelURI;
 
-	revive(value: unknown): CelUri;
+	revive(value: unknown): CelURI;
 }
 
-interface CelUri {
+interface CelURI {
 	readonly scheme: string;
 
 	readonly authority: string;
@@ -233,7 +233,7 @@ interface CelUri {
 		query?: string;
 
 		fragment?: string;
-	}): CelUri;
+	}): CelURI;
 
 	toString(skipEncoding?: boolean): string;
 
@@ -253,7 +253,7 @@ interface CelServices {
 
 	TreeViewByViewId?: (viewId: string) => CelTreeView | null;
 
-	URI?: CelUriCtor;
+	URI?: CelURICtor;
 }
 
 function GetServices(): CelServices | null {
@@ -464,11 +464,11 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// Hydrate the extracted DOM-bridge factories concurrently. Progress
 	// returns a closure-bound bag, Notification a single function; the
 	// local symbol names stay identical to the pre-extraction shape so
-	// every downstream call site reads unchanged. `ApplyHtmlToWebview`
+	// every downstream call site reads unchanged. `ApplyHTMLToWebview`
 	// is needed by `InstallWebview`; the module also stashes itself on
 	// `globalThis.__CEL_WEBVIEW_APPLY_HTML__` so the webview resolve
 	// callback (which runs later, inside the workbench) can still find it.
-	const [Progress, ShowNotification, Build, Output, ApplyHtmlToWebview] =
+	const [Progress, ShowNotification, Build, Output, ApplyHTMLToWebview] =
 		await Promise.all([
 			(async () => (await import("./Bridge/Progress.js")).default())(),
 
@@ -485,7 +485,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 				))(),
 
 			(async () =>
-				(await import("./Bridge/ApplyHtmlToWebview.js")).default)(),
+				(await import("./Bridge/ApplyHTMLToWebview.js")).default)(),
 		]);
 
 	const ShowProgress = Progress.Show;
@@ -863,7 +863,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		RunInstaller("InstallWebview", async () =>
 			(await import("./Bridge/InstallWebview.js")).default({
 				Register,
-				ApplyHtmlToWebview,
+				ApplyHTMLToWebview,
 				Invoke: invoke,
 			}),
 		),
@@ -916,9 +916,9 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// Sky opens the view and scrolls to the element.
 	await Register("sky://tree-view/reveal", (Payload: any) => {
 		try {
-			const ViewId = Payload?.viewId ?? "";
+			const ViewID = Payload?.viewId ?? "";
 
-			if (!ViewId) return;
+			if (!ViewID) return;
 
 			const Services = GetServices();
 
@@ -927,7 +927,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 
 			if (ViewsService?.openView) {
 				void ViewsService.openView(
-					ViewId,
+					ViewID,
 
 					!!Payload?.options?.focus,
 				).catch(() => {});
@@ -953,15 +953,15 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// resolution is best-effort across the marshalling).
 	await Register("sky://tree-view/refresh", (Payload: any) => {
 		try {
-			const ViewId = Payload?.viewId ?? "";
+			const ViewID = Payload?.viewId ?? "";
 
-			if (!ViewId) return;
+			if (!ViewID) return;
 
 			const Services = GetServices();
 
 			const ResolveTreeView = (Services as any)?.TreeViewByViewId;
 
-			const TreeView = ResolveTreeView?.(ViewId);
+			const TreeView = ResolveTreeView?.(ViewID);
 
 			if (TreeView && typeof TreeView.refresh === "function") {
 				try {

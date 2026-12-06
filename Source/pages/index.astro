@@ -99,7 +99,7 @@ const BundledVariant =
 		: null);
 
 // Determine embedder identifier
-const EmbedderId = Electron || Mountain ? "desktop" : "browser";
+const EmbedderID = Electron || Mountain ? "desktop" : "browser";
 
 const Worker = `/Worker.js?BASE_REMOTE=${encodeURIComponent(Astro.url.origin)}`;
 ---
@@ -252,7 +252,7 @@ const Worker = `/Worker.js?BASE_REMOTE=${encodeURIComponent(Astro.url.origin)}`;
 			enableWorkspaceTrust: false,
 			settingsSyncOptions: { enabled: false },
 			productConfiguration: {
-				embedderIdentifier: EmbedderId,
+				embedderIdentifier: EmbedderID,
 				nameShort: "FIDDEE",
 				nameLong: "FIDDEE",
 				applicationName: "fiddee",

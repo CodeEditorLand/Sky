@@ -127,7 +127,7 @@ export const Build = (): string => {
 
 	const TraceId = CurrentContext?.TraceId ?? RandomHex(16);
 
-	const SpanId = RandomHex(8);
+	const SpanID = RandomHex(8);
 
 	return `${VERSION}-${TraceId}-${SpanId}-01`;
 };

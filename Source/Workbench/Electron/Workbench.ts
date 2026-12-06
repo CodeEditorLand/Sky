@@ -97,10 +97,10 @@ if (typeof (globalThis as any).__name !== "function") {
 try {
 	performance.mark("land:workbench:start");
 
-	const WorkbenchUrl =
+	const WorkbenchURL =
 		"/Static/Application/vs/code/electron-browser/workbench/workbench.js";
 
-	await import(/* @vite-ignore */ WorkbenchUrl);
+	await import(/* @vite-ignore */ WorkbenchURL);
 
 	performance.mark("land:workbench:imported");
 

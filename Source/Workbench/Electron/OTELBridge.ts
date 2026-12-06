@@ -49,7 +49,7 @@ const Pipe =
 
 const BatchIntervalMs = 2000;
 
-const TraceId = Array.from(crypto.getRandomValues(new Uint8Array(16)))
+const TraceID = Array.from(crypto.getRandomValues(new Uint8Array(16)))
 	.map((B) => B.toString(16).padStart(2, "0"))
 	.join("");
 
@@ -71,7 +71,7 @@ let FlushTimer: ReturnType<typeof setTimeout> | null = null;
 
 let CollectorAvailable: boolean | null = null;
 
-const MakeSpanId = (): string =>
+const MakeSpanID = (): string =>
 	Array.from(crypto.getRandomValues(new Uint8Array(8)))
 		.map((B) => B.toString(16).padStart(2, "0"))
 		.join("");
@@ -174,7 +174,7 @@ const Flush = (): void => {
 								: [];
 
 							return {
-								traceId: TraceId,
+								traceId: TraceID,
 								spanId: S.SpanId,
 								name: S.Name,
 								kind: 1,
@@ -233,7 +233,7 @@ const Observer = new PerformanceObserver((List) => {
 			Name: Entry.name,
 			StartTimeUnixNano: HrTimeNano(Now),
 			EndTimeUnixNano: HrTimeNano(Now + Duration),
-			SpanId: MakeSpanId(),
+			SpanId: MakeSpanID(),
 			Detail:
 				(Entry as any).detail &&
 				typeof (Entry as any).detail === "object"

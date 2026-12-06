@@ -365,7 +365,9 @@ export default async (Dependencies: {
 		const Handle: string | number =
 			Payload?.handle != null ? Payload.handle : "";
 
-		const HTMLString: string = String(Payload?.html ?? Payload?.value ?? "");
+		const HTMLString: string = String(
+			Payload?.html ?? Payload?.value ?? "",
+		);
 
 		document.dispatchEvent(
 			new CustomEvent("cel:webview:set-html", { detail: Payload }),
@@ -415,7 +417,9 @@ export default async (Dependencies: {
 				/nonce="[^"]+"/g,
 				'nonce="…"',
 			);
-			const ScriptMatch = HTMLString.match(/<script[^>]+src=["']([^"']+)["']/);
+			const ScriptMatch = HTMLString.match(
+				/<script[^>]+src=["']([^"']+)["']/,
+			);
 			Invoke("MountainIPCInvoke", {
 				method: "diagnostic:log",
 				params: [

@@ -1130,7 +1130,10 @@ export default defineConfig({
 							)
 							.join("");
 
-						HTMLString = HTMLString.replace("</head>", `${Links}</head>`);
+						HTMLString = HTMLString.replace(
+							"</head>",
+							`${Links}</head>`,
+						);
 
 						await writeFile(PagePath, HTMLString, "utf8");
 

@@ -140,9 +140,9 @@ export default async (Dependencies: {
 
 			const ToRemove = Existing.filter((Bp: any) => {
 				return Breakpoints.some((B: any) => {
-					const UriStr = B?.location?.uri ?? B?.uri ?? "";
+					const URIStr = B?.location?.uri ?? B?.uri ?? "";
 
-					return Bp.uri?.toString?.() === UriStr;
+					return Bp.uri?.toString?.() === URIStr;
 				});
 			});
 

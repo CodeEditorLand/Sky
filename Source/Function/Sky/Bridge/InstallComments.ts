@@ -54,10 +54,10 @@ const ForwardToWorkbench = (Method: string, Args: any[]): void => {
 	if (!Svc) return;
 
 	try {
-		const Fn = Svc[Method];
+		const MethodName = Svc[Method];
 
-		if (typeof Fn === "function") {
-			Fn.apply(Svc, Args);
+		if (typeof MethodName === "function") {
+			MethodName.apply(Svc, Args);
 		}
 	} catch {
 		/* swallow - service method may not exist or shape may differ */

@@ -91,7 +91,7 @@ export default async (Dependencies: {
 
 					const Level = SeverityEnum[Severity.toLowerCase()] ?? 1;
 
-					const RequestId = RawPayload.RequestIdentifier;
+					const RequestID = RawPayload.RequestIdentifier;
 
 					let Resolved = false;
 
@@ -106,7 +106,7 @@ export default async (Dependencies: {
 							window.clearTimeout(FallbackTimer);
 						}
 
-						void ResolveUiRequest(RequestId, Title);
+						void ResolveUiRequest(RequestID, Title);
 					};
 
 					NotificationSvc.notify({
@@ -417,7 +417,7 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 			const Actions: Array<{ title: string }> =
 				Payload?.Actions ?? Payload?.actions ?? [];
 
-			const RequestId = RequestIdentifier;
+			const RequestID = RequestIdentifier;
 
 			let Resolved = false;
 
@@ -432,7 +432,7 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 					window.clearTimeout(FallbackTimer);
 				}
 
-				void ResolveUiRequest(RequestId, Picked);
+				void ResolveUiRequest(RequestID, Picked);
 			};
 
 			if (Actions.length === 0) {

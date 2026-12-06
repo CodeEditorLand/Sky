@@ -92,11 +92,11 @@ export default async (Dependencies: {
 		) {
 			try {
 				// Build VS Code resource text edit array for IBulkEditService.
-				const ExtractUriForBulk = (Raw: any): any => {
+				const ExtractURIForBulk = (Raw: any): any => {
 					if (!Raw) return null;
 
 					// Try to hydrate into a real URI using workbench's URI ctor.
-					const UriCtor =
+					const URICtor =
 						Services?.URI ?? (globalThis as any).__cel_URI;
 
 					const Scheme = Raw._scheme ?? Raw.scheme ?? "file";
@@ -105,8 +105,8 @@ export default async (Dependencies: {
 
 					const Path = Raw._path ?? Raw.path ?? "";
 
-					if (UriCtor?.from)
-						return UriCtor.from({
+					if (URICtor?.from)
+						return URICtor.from({
 							scheme: Scheme,
 							authority: Authority,
 							path: Path,
@@ -118,7 +118,7 @@ export default async (Dependencies: {
 				const ResourceEdits = Entries.filter(
 					(E: any) => E?.resource || E?.uri,
 				).map((E: any) => ({
-					resource: ExtractUriForBulk(E.resource ?? E.uri),
+					resource: ExtractURIForBulk(E.resource ?? E.uri),
 					edits: (E.edits ?? E.textEdits ?? []) as any[],
 				}));
 
@@ -133,7 +133,7 @@ export default async (Dependencies: {
 		// Direct model path: find Monaco model by URI, execute edits.
 		const ModelService = Services?.Models ?? Services?.ModelService;
 
-		const ExtractUriString = (Raw: any): string | null => {
+		const ExtractURIString = (Raw: any): string | null => {
 			if (!Raw) return null;
 
 			if (typeof Raw === "string") return Raw;
@@ -162,26 +162,26 @@ export default async (Dependencies: {
 
 		// Handle VS Code 0-based ranges (_start._line from extHostTypes)
 		// and already-1-based Monaco ranges (startLineNumber).
-		const ExtL2 = (Val: any, Fb: number): number =>
-			typeof Val?._line === "number"
-				? Val._line + 1
-				: typeof Val?.line === "number"
-					? Val.line + 1
+		const ExtL2 = (Value: any, Fb: number): number =>
+			typeof Value?._line === "number"
+				? Value._line + 1
+				: typeof Value?.line === "number"
+					? Value.line + 1
 					: Fb;
 
-		const ExtC2 = (Val: any, Fb: number): number =>
-			typeof Val?._character === "number"
-				? Val._character + 1
-				: typeof Val?.character === "number"
-					? Val.character + 1
+		const ExtC2 = (Value: any, Fb: number): number =>
+			typeof Value?._character === "number"
+				? Value._character + 1
+				: typeof Value?.character === "number"
+					? Value.character + 1
 					: Fb;
 
 		let Applied = false;
 
 		for (const Entry of Entries) {
-			const UriStr =
-				ExtractUriString(Entry?.resource) ??
-				ExtractUriString(Entry?.uri);
+			const URIStr =
+				ExtractURIString(Entry?.resource) ??
+				ExtractURIString(Entry?.uri);
 
 			const TextEdits: any[] = Array.isArray(Entry?.edits)
 				? Entry.edits
@@ -189,13 +189,13 @@ export default async (Dependencies: {
 					? Entry.textEdits
 					: [];
 
-			if (!UriStr || !TextEdits.length) continue;
+			if (!URIStr || !TextEdits.length) continue;
 
 			try {
 				const Model =
 					ModelService?.getModel?.({
-						toString: () => UriStr,
-					}) ?? ModelService?.getModel?.(UriStr);
+						toString: () => URIStr,
+					}) ?? ModelService?.getModel?.(URIStr);
 
 				if (!Model) continue;
 
@@ -306,7 +306,7 @@ export default async (Dependencies: {
 		"sky://workspace/save",
 
 		async ({ RequestIdentifier, Payload }: any) => {
-			const UriArg =
+			const URIArg =
 				Payload?.external ??
 				Payload?.toString?.() ??
 				(typeof Payload === "string" ? Payload : null);
@@ -317,9 +317,9 @@ export default async (Dependencies: {
 				const TextFileService =
 					Services?.TextFileService ?? Services?.textFileService;
 
-				if (TextFileService && UriArg) {
+				if (TextFileService && URIArg) {
 					await TextFileService.save({
-						toString: () => UriArg,
+						toString: () => URIArg,
 					} as any);
 				} else {
 					const Wb = GetWorkbench();
@@ -335,7 +335,7 @@ export default async (Dependencies: {
 			}
 
 			if (RequestIdentifier) {
-				void ResolveUiRequest(RequestIdentifier, UriArg ?? null);
+				void ResolveUiRequest(RequestIdentifier, URIArg ?? null);
 			}
 		},
 	);
@@ -368,7 +368,7 @@ export default async (Dependencies: {
 		"sky://workspace/saveAs",
 
 		async ({ RequestIdentifier, Payload }: any) => {
-			const UriArg =
+			const URIArg =
 				Payload?.external ??
 				Payload?.toString?.() ??
 				(typeof Payload === "string" ? Payload : null);
@@ -386,7 +386,7 @@ export default async (Dependencies: {
 			}
 
 			if (RequestIdentifier) {
-				void ResolveUiRequest(RequestIdentifier, UriArg ?? null);
+				void ResolveUiRequest(RequestIdentifier, URIArg ?? null);
 			}
 		},
 	);
@@ -413,7 +413,7 @@ export default async (Dependencies: {
 					edits: unknown[];
 				}> = [];
 
-				const NormalizeUri = (Raw: unknown): unknown => {
+				const NormalizeURI = (Raw: unknown): unknown => {
 					if (!Raw) return Raw;
 
 					if (typeof Raw === "string") return Raw;
@@ -444,7 +444,7 @@ export default async (Dependencies: {
 
 						if (Type === 2) {
 							// Text edit: normalize TextEdit from extHostTypes format
-							const Uri = NormalizeUri(E.uri);
+							const Uri = NormalizeURI(E.uri);
 
 							const RawEdit = E.edit ?? E.textEdit;
 
@@ -493,7 +493,7 @@ export default async (Dependencies: {
 									text: NewText,
 								};
 
-								const UriKey =
+								const URIKey =
 									typeof Uri === "string"
 										? Uri
 										: JSON.stringify(Uri);
@@ -504,7 +504,7 @@ export default async (Dependencies: {
 											? X.resource
 											: JSON.stringify(X.resource);
 
-									return XKey === UriKey;
+									return XKey === URIKey;
 								});
 
 								if (Entry) {
@@ -530,7 +530,7 @@ export default async (Dependencies: {
 
 						if (Resource && Edits.length > 0) {
 							NormalizedEdits.push({
-								resource: NormalizeUri(Resource),
+								resource: NormalizeURI(Resource),
 								edits: Edits,
 							});
 						}
@@ -583,25 +583,25 @@ export default async (Dependencies: {
 								!FileOp.to);
 
 						if (IsCreate) {
-							const TargetUri =
+							const TargetURI =
 								FileOp.uri ?? FileOp.newUri ?? FileOp.to;
 
-							if (TargetUri) {
+							if (TargetURI) {
 								await Invoke("MountainIPCInvoke", {
 									method: "file:writeFile",
-									params: [TargetUri, ""],
+									params: [TargetURI, ""],
 								}).catch(() => {});
 							}
 						} else if (IsRename) {
-							const FromUri = FileOp.oldUri ?? FileOp.from;
+							const FromURI = FileOp.oldUri ?? FileOp.from;
 
 							const ToUri = FileOp.newUri ?? FileOp.to;
 
-							if (FromUri && ToUri) {
+							if (FromURI && ToUri) {
 								await Invoke("MountainIPCInvoke", {
 									method: "file:rename",
 									params: [
-										FromUri,
+										FromURI,
 										ToUri,
 										{
 											overwrite:
@@ -612,14 +612,14 @@ export default async (Dependencies: {
 								}).catch(() => {});
 							}
 						} else if (IsDelete) {
-							const TargetUri =
+							const TargetURI =
 								FileOp.uri ?? FileOp.oldUri ?? FileOp.from;
 
-							if (TargetUri) {
+							if (TargetURI) {
 								await Invoke("MountainIPCInvoke", {
 									method: "file:delete",
 									params: [
-										TargetUri,
+										TargetURI,
 										{
 											recursive:
 												FileOp.options?.recursive ??
@@ -659,7 +659,7 @@ export default async (Dependencies: {
 
 		const Payload = RawPayload?.Payload ?? RawPayload;
 
-		const UriValue =
+		const URIValue =
 			Payload?.[0]?.uri ?? Payload?.uri ?? Payload?.[0] ?? null;
 
 		const ViewColumn =
@@ -671,11 +671,11 @@ export default async (Dependencies: {
 		try {
 			const Wb = GetWorkbench();
 
-			if (Wb && UriValue) {
+			if (Wb && URIValue) {
 				await Wb.commands.executeCommand(
 					"vscode.open",
 
-					BuildOpenArg(UriValue),
+					BuildOpenArg(URIValue),
 
 					ViewColumn,
 				);
@@ -683,7 +683,7 @@ export default async (Dependencies: {
 
 			if (RequestIdentifier) {
 				void ResolveUiRequest(RequestIdentifier, {
-					uri: UriValue,
+					uri: URIValue,
 					viewColumn: ViewColumn,
 				});
 			}
@@ -731,9 +731,9 @@ export default async (Dependencies: {
 				? Payload.args
 				: [];
 
-		const LeftUri = Args[0] ?? null;
+		const LeftURI = Args[0] ?? null;
 
-		const RightUri = Args[1] ?? null;
+		const RightURI = Args[1] ?? null;
 
 		const Title = typeof Args[2] === "string" ? Args[2] : undefined;
 
@@ -747,13 +747,13 @@ export default async (Dependencies: {
 		try {
 			const Wb = GetWorkbench();
 
-			if (Wb && LeftUri != null && RightUri != null) {
+			if (Wb && LeftURI != null && RightURI != null) {
 				await Wb.commands.executeCommand(
 					"vscode.diff",
 
-					BuildOpenArg(LeftUri),
+					BuildOpenArg(LeftURI),
 
-					BuildOpenArg(RightUri),
+					BuildOpenArg(RightURI),
 
 					Title,
 

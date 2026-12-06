@@ -17,7 +17,7 @@
 export default (
 	ParkedView: any,
 
-	Html: string,
+	HTMLString: string,
 ): "method" | "setter" | "skipped" => {
 	if (!ParkedView?.webview) {
 		return "skipped";
@@ -25,7 +25,7 @@ export default (
 
 	try {
 		if (typeof ParkedView.webview.setHtml === "function") {
-			ParkedView.webview.setHtml(Html);
+			ParkedView.webview.setHtml(HTMLString);
 
 			return "method";
 		}
@@ -34,7 +34,7 @@ export default (
 	}
 
 	try {
-		ParkedView.webview.html = Html;
+		ParkedView.webview.html = HTMLString;
 
 		return "setter";
 	} catch {

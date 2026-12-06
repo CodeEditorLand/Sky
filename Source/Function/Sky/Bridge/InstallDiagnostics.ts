@@ -119,7 +119,7 @@ export default async (Dependencies: {
 
 				if (!Uri) continue;
 
-				const RealUri =
+				const RealURI =
 					typeof Uri === "string"
 						? URICtor.parse(Uri)
 						: Uri && typeof (Uri as any).with === "function"
@@ -146,7 +146,7 @@ export default async (Dependencies: {
 					};
 				});
 
-				Markers.changeOne(Owner, RealUri, FinalMarkers);
+				Markers.changeOne(Owner, RealURI, FinalMarkers);
 			} catch {
 				// Swallow - one bad entry must not stop the rest.
 			}

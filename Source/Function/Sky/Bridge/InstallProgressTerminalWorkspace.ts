@@ -439,7 +439,7 @@ export default async (Dependencies: {
 			}
 
 			TerminalSvc.onDidChangeActiveInstance((Instance: any) => {
-				const TermId: number | null =
+				const TermID: number | null =
 					typeof Instance?.instanceId === "number"
 						? Instance.instanceId
 						: null;
@@ -452,7 +452,7 @@ export default async (Dependencies: {
 					if (typeof Tauri === "function") {
 						Tauri("MountainIPCInvoke", {
 							method: "localPty:setActive",
-							params: [TermId],
+							params: [TermID],
 						}).catch(() => {});
 					}
 				} catch {

@@ -25,7 +25,7 @@ import {
 	type CancellationTokenLike,
 } from "./Correlation.js";
 
-interface CelUri {
+interface CelURI {
 	readonly scheme: string;
 
 	readonly path: string;
@@ -38,15 +38,15 @@ interface CelUri {
 		authority?: string;
 
 		path?: string;
-	}): CelUri;
+	}): CelURI;
 
 	toString(skipEncoding?: boolean): string;
 }
 
-interface CelUriCtor {
-	file(path: string): CelUri;
+interface CelURICtor {
+	file(path: string): CelURI;
 
-	parse(value: string, strict?: boolean): CelUri;
+	parse(value: string, strict?: boolean): CelURI;
 
 	from(components: {
 		scheme: string;
@@ -54,7 +54,7 @@ interface CelUriCtor {
 		authority?: string;
 
 		path?: string;
-	}): CelUri;
+	}): CelURI;
 }
 
 interface CelSearchService {
@@ -71,7 +71,7 @@ export default async (Dependencies: {
 	GetServices: () => {
 		Search?: CelSearchService;
 
-		URI?: CelUriCtor;
+		URI?: CelURICtor;
 
 		[key: string]: unknown;
 	} | null;
@@ -111,12 +111,12 @@ export default async (Dependencies: {
 	// plus `.toString()`. Returning a raw `URIComponents` POJO
 	// (`{ $mid:1, path, scheme }`) throws
 	// `uri.with is not a function` at the first dedup check.
-	const MakeFileUri = (
+	const MakeFileURI = (
 		FsPath: string,
-	): CelUri | { scheme: string; path: string; fsPath: string } => {
-		const Ctor = GetServices()?.URI;
+	): CelURI | { scheme: string; path: string; fsPath: string } => {
+		const Constructor = GetServices()?.URI;
 
-		if (Ctor) return Ctor.file(FsPath);
+		if (Constructor) return Constructor.file(FsPath);
 
 		// Last-resort fallback when `__CEL_SERVICES__.URI` somehow
 		// missed the patch. The result is a POJO with the right
@@ -157,7 +157,7 @@ export default async (Dependencies: {
 	const MatchFromHit = (Hit: any) => {
 		const Raw = String(Hit?.resource ?? Hit?.uri ?? "");
 
-		const OsPath = Raw.replace(/^file:\/\//, "");
+		const OSPath = Raw.replace(/^file:\/\//, "");
 		type LineHit = {
 			preview: string;
 
@@ -191,7 +191,7 @@ export default async (Dependencies: {
 					},
 				];
 		return {
-			resource: MakeFileUri(OsPath),
+			resource: MakeFileURI(OSPath),
 			results: PerLineMatches.map((M) => {
 				// VS Code's current `ITextSearchMatch` shape (≥1.92):
 				//   {
@@ -419,7 +419,7 @@ export default async (Dependencies: {
 				)) as string[];
 
 				const Results = (Files ?? []).map((Uri) => ({
-					resource: MakeFileUri(
+					resource: MakeFileURI(
 						String(Uri).replace(/^file:\/\//, ""),
 					),
 				}));

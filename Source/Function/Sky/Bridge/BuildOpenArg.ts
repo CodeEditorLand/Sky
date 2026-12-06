@@ -41,7 +41,7 @@ export default (
 
 	Source: unknown,
 ): unknown => {
-	const Ctor = GetServices()?.URI;
+	const Constructor = GetServices()?.URI;
 
 	const ExtractParts = (
 		Value: unknown,
@@ -127,9 +127,9 @@ export default (
 
 	if (!Parts) return Source;
 
-	if (Ctor) {
+	if (Constructor) {
 		try {
-			return Ctor.from({
+			return Constructor.from({
 				scheme: Parts.Scheme,
 				authority: Parts.Authority,
 				path: Parts.Path,

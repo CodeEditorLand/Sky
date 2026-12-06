@@ -73,44 +73,44 @@ export default async (Dependencies: {
 
 		Raw: any,
 	): any | null => {
-		const UriField =
+		const URIField =
 			Raw?.resourceUri ?? Raw?.sourceUri ?? Raw?.uri ?? Raw?.path;
 
-		let SourceUri: any = null;
+		let SourceURI: any = null;
 
-		if (UriField && typeof UriField === "object") {
+		if (URIField && typeof URIField === "object") {
 			// Cocoon's URI hydration may already have produced a
 			// real `URI`-shaped object; if not, reconstruct via
 			// `URI.from`. POJOs with `{scheme,path,...}` work via
 			// `URI.from`, raw strings via `URI.parse`.
-			if (typeof UriField.with === "function") {
-				SourceUri = UriField;
-			} else if (typeof UriField.scheme === "string") {
-				SourceUri = Services.URI.from(UriField);
+			if (typeof URIField.with === "function") {
+				SourceURI = URIField;
+			} else if (typeof URIField.scheme === "string") {
+				SourceURI = Services.URI.from(URIField);
 			} else if (
-				typeof UriField.toString === "function" &&
-				UriField.toString !== Object.prototype.toString
+				typeof URIField.toString === "function" &&
+				URIField.toString !== Object.prototype.toString
 			) {
 				try {
-					SourceUri = Services.URI.parse(UriField.toString());
+					SourceURI = Services.URI.parse(URIField.toString());
 				} catch {
-					SourceUri = null;
+					SourceURI = null;
 				}
 			}
-		} else if (typeof UriField === "string") {
+		} else if (typeof URIField === "string") {
 			try {
-				SourceUri = Services.URI.parse(UriField);
+				SourceURI = Services.URI.parse(URIField);
 			} catch {
-				SourceUri = null;
+				SourceURI = null;
 			}
 		}
 
-		if (!SourceUri) return null;
+		if (!SourceURI) return null;
 
 		const Decorations = Raw?.decorations ?? {};
 
 		return {
-			sourceUri: SourceUri,
+			sourceUri: SourceURI,
 
 			resourceGroup: Group,
 
@@ -146,9 +146,9 @@ export default async (Dependencies: {
 		if (!Services || !Services.SCM || !Services.URI || !Services.Emitter)
 			return;
 
-		const ScmId: string = String(Payload?.scmId ?? Payload?.id ?? "");
+		const ScmID: string = String(Payload?.scmId ?? Payload?.id ?? "");
 
-		if (!ScmId) return;
+		if (!ScmID) return;
 
 		const ScmHandleNumber: number | undefined =
 			typeof Payload?.handle === "number" ? Payload.handle : undefined;
@@ -164,7 +164,7 @@ export default async (Dependencies: {
 		const RegistryKey =
 			ScmHandleNumber !== undefined
 				? `${ScmId}#${ScmHandleNumber}`
-				: ScmId;
+				: ScmID;
 
 		if (ScmShimRegistry.has(RegistryKey)) return;
 
@@ -176,7 +176,7 @@ export default async (Dependencies: {
 		}
 
 		try {
-			const RootUri =
+			const RootURI =
 				typeof Payload?.rootUri === "string" &&
 				Payload.rootUri.length > 0
 					? Services.URI.parse(Payload.rootUri)
@@ -199,13 +199,13 @@ export default async (Dependencies: {
 				// Per-handle URI so co-existing providers don't collide on
 				// the same `cel-scm-input:/git/input` model - the workbench
 				// requires unique model identity per `inputBoxTextModel`.
-				const InputUri = Services.URI.from({
+				const InputURI = Services.URI.from({
 					scheme: "cel-scm-input",
 					path: `/${ScmId}/${ScmHandleNumber ?? "default"}/input`,
 				});
 
 				const Existing = Services.Models.getModel
-					? Services.Models.getModel(InputUri)
+					? Services.Models.getModel(InputURI)
 					: null;
 
 				if (Existing) {
@@ -221,7 +221,7 @@ export default async (Dependencies: {
 
 						LanguageSelection,
 
-						InputUri,
+						InputURI,
 					);
 				}
 			}
@@ -245,9 +245,9 @@ export default async (Dependencies: {
 			// per-repo display label from the rootUri's basename so
 			// `Land/Element/Mountain/.git` shows up as "Mountain", its
 			// submodules as their own folder names, etc.
-			const RawLabel = String(Payload?.label ?? ScmId);
+			const RawLabel = String(Payload?.label ?? ScmID);
 
-			const RootUriPath: string =
+			const RootURIPath: string =
 				typeof Payload?.rootUri === "string"
 					? Payload.rootUri
 					: typeof (Payload?.rootUri as any)?.path === "string"
@@ -256,7 +256,7 @@ export default async (Dependencies: {
 
 			const RootBasename = (() => {
 				try {
-					const Cleaned = RootUriPath.replace(/^file:\/\//, "");
+					const Cleaned = RootURIPath.replace(/^file:\/\//, "");
 					const Trimmed = Cleaned.replace(/\/+$/, "");
 					const Last = Trimmed.split("/").filter(Boolean).pop();
 					return Last && Last.length > 0 ? Last : "";
@@ -314,11 +314,11 @@ export default async (Dependencies: {
 			// input reflects the extension-set template.
 			let CommitTemplateValue = "";
 			const Provider = {
-				id: ScmId,
-				providerId: ScmId,
+				id: ScmID,
+				providerId: ScmID,
 				label: DisplayLabel,
 				name: DisplayLabel,
-				rootUri: RootUri,
+				rootUri: RootURI,
 				get groups() {
 					return ProviderGroupsList;
 				},
@@ -405,8 +405,8 @@ export default async (Dependencies: {
 	};
 
 	const TryUnregisterScmProvider = (Payload: any): void => {
-		const ScmId: string = String(Payload?.scmId ?? Payload?.id ?? "");
-		if (!ScmId) return;
+		const ScmID: string = String(Payload?.scmId ?? Payload?.id ?? "");
+		if (!ScmID) return;
 		const ScmHandleNumber: number | undefined =
 			typeof Payload?.handle === "number" ? Payload.handle : undefined;
 		// Prefer handle-keyed lookup (the multi-repo case) and fall back
@@ -419,9 +419,9 @@ export default async (Dependencies: {
 		) {
 			Entry = ScmShimByHandle.get(ScmHandleNumber);
 			RegistryKey = `${ScmId}#${ScmHandleNumber}`;
-		} else if (ScmShimRegistry.has(ScmId)) {
-			Entry = ScmShimRegistry.get(ScmId);
-			RegistryKey = ScmId;
+		} else if (ScmShimRegistry.has(ScmID)) {
+			Entry = ScmShimRegistry.get(ScmID);
+			RegistryKey = ScmID;
 		}
 		if (!Entry) return;
 		try {
@@ -445,18 +445,18 @@ export default async (Dependencies: {
 			const ByHandle = ScmShimByHandle.get(Handle);
 			if (ByHandle) return ByHandle;
 		}
-		const ScmId = Payload?.scmId ?? Payload?.providerId;
-		if (typeof ScmId === "string") {
+		const ScmID = Payload?.scmId ?? Payload?.providerId;
+		if (typeof ScmID === "string") {
 			// With per-handle keys, `ScmId` alone is ambiguous; a bare
 			// `scmId` lookup only resolves when exactly one provider with
 			// that id is registered.
-			if (ScmShimRegistry.has(ScmId)) {
-				return ScmShimRegistry.get(ScmId) ?? null;
+			if (ScmShimRegistry.has(ScmID)) {
+				return ScmShimRegistry.get(ScmID) ?? null;
 			}
 			let SoleMatch: CelSCMShim | null = null;
 			let Count = 0;
 			for (const [Key, Shim] of ScmShimRegistry) {
-				if (Key === ScmId || Key.startsWith(`${ScmId}#`)) {
+				if (Key === ScmID || Key.startsWith(`${ScmId}#`)) {
 					SoleMatch = Shim;
 
 					Count += 1;
@@ -511,7 +511,7 @@ export default async (Dependencies: {
 
 					const ResourceTreeCtor = Svc?.ResourceTree;
 
-					const ExtUri =
+					const ExtURI =
 						Svc?.UriIdentity?.extUri ??
 						(Svc?.URI ? { isEqual: () => false } : null);
 
@@ -527,7 +527,7 @@ export default async (Dependencies: {
 
 							TreeRoot,
 
-							ExtUri,
+							ExtURI,
 						);
 
 						for (const Resource of Self.resources) {

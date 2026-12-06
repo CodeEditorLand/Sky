@@ -52,11 +52,11 @@ const PhaseRelay: Handler = (Payload: any): void => {
 const SeverityFromString = (Raw: unknown): number => {
 	if (typeof Raw === "number") return Raw;
 
-	const Str = String(Raw ?? "").toLowerCase();
+	const DecodedText = String(Raw ?? "").toLowerCase();
 
-	if (Str === "error") return 3;
+	if (DecodedText === "error") return 3;
 
-	if (Str === "warning" || Str === "warn") return 2;
+	if (DecodedText === "warning" || DecodedText === "warn") return 2;
 
 	return 1;
 };
@@ -161,7 +161,7 @@ const Relays: Array<readonly [string, Handler]> = [
 
 				if (!Uri || !Language) return;
 
-				const ParsedUri =
+				const ParsedURI =
 					Services?.URI && typeof Services.URI.parse === "function"
 						? Services.URI.parse(Uri)
 						: null;
@@ -169,13 +169,13 @@ const Relays: Array<readonly [string, Handler]> = [
 				const Model = (() => {
 					try {
 						if (
-							ParsedUri &&
+							ParsedURI &&
 							typeof Services?.Models?.getModel === "function"
 						)
-							return Services.Models.getModel(ParsedUri);
+							return Services.Models.getModel(ParsedURI);
 
-						if (Monaco?.editor?.getModel && ParsedUri)
-							return Monaco.editor.getModel(ParsedUri);
+						if (Monaco?.editor?.getModel && ParsedURI)
+							return Monaco.editor.getModel(ParsedURI);
 					} catch {}
 
 					return null;
@@ -229,14 +229,14 @@ const Relays: Array<readonly [string, Handler]> = [
 				const MonacoGlobal =
 					(globalThis as any).monaco ?? (window as any).monaco;
 
-				const LanguageId: string =
+				const LanguageID: string =
 					Payload?.language ?? Payload?.languageId ?? "";
 
 				const Config = Payload?.configuration ?? Payload;
 
-				if (MonacoGlobal?.languages && LanguageId && Config) {
+				if (MonacoGlobal?.languages && LanguageID && Config) {
 					MonacoGlobal.languages.setLanguageConfiguration(
-						LanguageId,
+						LanguageID,
 
 						Config,
 					);

@@ -31,11 +31,11 @@ export default async (Dependencies: {
 		Handler: (Payload: any) => void,
 	) => Promise<void>;
 
-	ApplyHtmlToWebview: (view: any, html: string) => string;
+	ApplyHTMLToWebview: (view: any, html: string) => string;
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 }): Promise<void> => {
-	const { Register, ApplyHtmlToWebview, Invoke } = Dependencies;
+	const { Register, ApplyHTMLToWebview, Invoke } = Dependencies;
 
 	// Per-view pending HTML cache. setHtml notifications can race ahead of
 	// the WebviewViewService resolver chain: an extension may set
@@ -46,16 +46,16 @@ export default async (Dependencies: {
 	// or `undefined` and is dropped. Park the html keyed by viewId AND
 	// handle so a late resolve can replay it onto the real workbench
 	// `IOverlayWebview` via `setHtml(html)`.
-	const PendingWebviewHtml = new Map<string, string>();
+	const PendingWebviewHTML = new Map<string, string>();
 
-	const PendingWebviewHtmlByHandle = new Map<string | number, string>();
+	const PendingWebviewHTMLByHandle = new Map<string | number, string>();
 
-	(globalThis as any).__CEL_WEBVIEW_PENDING_HTML__ = PendingWebviewHtml;
+	(globalThis as any).__CEL_WEBVIEW_PENDING_HTML__ = PendingWebviewHTML;
 
 	(globalThis as any).__CEL_WEBVIEW_PENDING_HTML_BY_HANDLE__ =
-		PendingWebviewHtmlByHandle;
+		PendingWebviewHTMLByHandle;
 
-	(globalThis as any).__CEL_WEBVIEW_APPLY_HTML__ = ApplyHtmlToWebview;
+	(globalThis as any).__CEL_WEBVIEW_APPLY_HTML__ = ApplyHTMLToWebview;
 
 	let WebviewCreateFirstLogged = false;
 
@@ -293,7 +293,7 @@ export default async (Dependencies: {
 			// inside `createWebviewPanel`), replay it now so first paint
 			// doesn't miss.
 			try {
-				const Pending = PendingWebviewHtmlByHandle.get(Handle);
+				const Pending = PendingWebviewHTMLByHandle.get(Handle);
 
 				if (Pending) {
 					RealOverlayWebview.setHtml(Pending);
@@ -350,7 +350,7 @@ export default async (Dependencies: {
 	// viewId and apply the html to its real `webview.html` setter so
 	// the panel paints. Falls back to `cel:webview:set-html` DOM event
 	// for any Sky-side observer that wants the raw payload.
-	let WebviewSetHtmlFirstLogged = false;
+	let WebviewSetHTMLFirstLogged = false;
 
 	await Register("sky://webview/set-html", (Payload: any) => {
 		// Mountain's Effect-dispatcher path emits the payload directly
@@ -360,12 +360,12 @@ export default async (Dependencies: {
 		// a view by viewId first (most common), then fall back to a
 		// handle→view registry lookup so panel-mode webviews still get
 		// their html applied.
-		const ViewId: string = String(Payload?.viewId ?? "");
+		const ViewID: string = String(Payload?.viewId ?? "");
 
 		const Handle: string | number =
 			Payload?.handle != null ? Payload.handle : "";
 
-		const Html: string = String(Payload?.html ?? Payload?.value ?? "");
+		const HTMLString: string = String(Payload?.html ?? Payload?.value ?? "");
 
 		document.dispatchEvent(
 			new CustomEvent("cel:webview:set-html", { detail: Payload }),
@@ -379,27 +379,27 @@ export default async (Dependencies: {
 		).__CEL_WEBVIEW_VIEWS_BY_HANDLE__;
 
 		const ParkedView =
-			(ViewId && Registry?.get(ViewId)) ||
+			(ViewID && Registry?.get(ViewID)) ||
 			(Handle !== "" && HandleRegistry?.get(Handle));
 
 		// Always cache so a late resolve can replay - even if a parked
 		// view was found, the resolver may build a fresh proxy on
 		// re-attach and we want the latest html available.
-		if (ViewId) {
-			PendingWebviewHtml.set(ViewId, Html);
+		if (ViewID) {
+			PendingWebviewHTML.set(ViewID, HTMLString);
 		}
 
 		if (Handle !== "") {
-			PendingWebviewHtmlByHandle.set(Handle, Html);
+			PendingWebviewHTMLByHandle.set(Handle, HTMLString);
 		}
 
-		const Applied = ApplyHtmlToWebview(ParkedView, Html);
+		const Applied = ApplyHTMLToWebview(ParkedView, HTMLString);
 
 		// One-time confirmation log for the FIRST set-html that arrives.
 		// Tells us at-a-glance whether the bridge sees the kebab-case
 		// channel + canonicalised payload AND which apply-strategy hit.
-		if (!WebviewSetHtmlFirstLogged) {
-			WebviewSetHtmlFirstLogged = true;
+		if (!WebviewSetHTMLFirstLogged) {
+			WebviewSetHTMLFirstLogged = true;
 
 			// Snapshot the first 320 chars + the first <script src=...>
 			// match so log dissection can tell at-a-glance whether
@@ -411,23 +411,23 @@ export default async (Dependencies: {
 			// React app never mounted, the script src tells us whether
 			// the bundle URL resolves to an extension asset or to a
 			// 404 / sourcemap-probe placeholder.
-			const Snapshot = Html.slice(0, 320).replace(
+			const Snapshot = HTMLString.slice(0, 320).replace(
 				/nonce="[^"]+"/g,
 				'nonce="…"',
 			);
-			const ScriptMatch = Html.match(/<script[^>]+src=["']([^"']+)["']/);
+			const ScriptMatch = HTMLString.match(/<script[^>]+src=["']([^"']+)["']/);
 			Invoke("MountainIPCInvoke", {
 				method: "diagnostic:log",
 				params: [
 					"webview-bridge",
-					`first-set-html viewId=${ViewId} handle=${String(Handle)} htmlLen=${Html.length} parkedViewFound=${!!ParkedView} applied=${Applied} hasRegistry=${!!Registry} hasHandleRegistry=${!!HandleRegistry} scriptSrc=${ScriptMatch?.[1] ?? "<none>"} snapshot=${JSON.stringify(Snapshot)}`,
+					`first-set-html viewId=${ViewId} handle=${String(Handle)} htmlLen=${HTMLString.length} parkedViewFound=${!!ParkedView} applied=${Applied} hasRegistry=${!!Registry} hasHandleRegistry=${!!HandleRegistry} scriptSrc=${ScriptMatch?.[1] ?? "<none>"} snapshot=${JSON.stringify(Snapshot)}`,
 				],
 			}).catch(() => {});
 			// Store globally so the debug server /eval can query it
 			(globalThis as any).__CEL_LAST_SET_HTML_INFO__ = {
-				viewId: ViewId,
+				viewId: ViewID,
 				handle: Handle,
-				htmlLen: Html.length,
+				htmlLen: HTMLString.length,
 				parkedViewFound: !!ParkedView,
 				applied: Applied,
 				hasRegistry: !!Registry,
@@ -438,9 +438,9 @@ export default async (Dependencies: {
 		}
 		// Also store on EVERY set-html (not just first)
 		(globalThis as any).__CEL_LATEST_SET_HTML_INFO__ = {
-			viewId: ViewId,
+			viewId: ViewID,
 			handle: Handle,
-			htmlLen: Html.length,
+			htmlLen: HTMLString.length,
 			parkedViewFound: !!ParkedView,
 			applied: Applied,
 			hasRegistry: !!Registry,
@@ -488,18 +488,18 @@ export default async (Dependencies: {
 	// `null` is the proxy's "explicitly unset" wire form (TS undefined
 	// doesn't survive JSON), so treat null as no-change.
 	await Register("sky://webview/updateView", (Payload: any) => {
-		const ViewId: string = String(Payload?.viewId ?? "");
+		const ViewID: string = String(Payload?.viewId ?? "");
 
 		document.dispatchEvent(
 			new CustomEvent("cel:webview:updateView", { detail: Payload }),
 		);
 
-		if (!ViewId) return;
+		if (!ViewID) return;
 
 		const Registry: Map<string, any> | undefined = (globalThis as any)
 			.__CEL_WEBVIEW_VIEWS__;
 
-		const ParkedView = Registry?.get(ViewId);
+		const ParkedView = Registry?.get(ViewID);
 
 		if (!ParkedView) return;
 
@@ -563,7 +563,7 @@ export default async (Dependencies: {
 	// `cel:webview:post-message` DOM event regardless. Forward into
 	// the parked workbench view's webview when a viewId match exists.
 	await Register("sky://webview/postMessage", (Payload: any) => {
-		const ViewId: string = String(Payload?.viewId ?? "");
+		const ViewID: string = String(Payload?.viewId ?? "");
 
 		const Handle: string | number =
 			Payload?.handle != null ? Payload.handle : "";
@@ -572,7 +572,7 @@ export default async (Dependencies: {
 
 		document.dispatchEvent(
 			new CustomEvent("cel:webview:post-message", {
-				detail: { ...Payload, viewId: ViewId, message: Message },
+				detail: { ...Payload, viewId: ViewID, message: Message },
 			}),
 		);
 
@@ -591,7 +591,7 @@ export default async (Dependencies: {
 		).__CEL_WEBVIEW_VIEWS_BY_HANDLE__;
 
 		const Target =
-			(ViewId && Registry?.get(ViewId)) ||
+			(ViewID && Registry?.get(ViewID)) ||
 			(Handle !== "" && HandleRegistry?.get(Handle));
 
 		const Webview = Target?.webview ?? Target;
@@ -625,7 +625,7 @@ export default async (Dependencies: {
 
 	// Once-per-session diagnostic so we can confirm at-a-glance from
 	// `Mountain.dev.log` that this listener is actually wired into the
-	// bundle, what shape Mountain hands us, and whether ViewId resolves.
+	// bundle, what shape Mountain hands us, and whether ViewID resolves.
 	// Without this the listener was an opaque no-op when something
 	// upstream (gRPC drop, payload-shape drift, missing __CEL_SERVICES__)
 	// silently broke the registration chain. Subsequent emits stay quiet
@@ -638,7 +638,7 @@ export default async (Dependencies: {
 
 		const Handle = Args[0] ?? Payload?.handle;
 
-		const ViewId: string = String(Args[1] ?? Payload?.viewId ?? "");
+		const ViewID: string = String(Args[1] ?? Payload?.viewId ?? "");
 
 		if (!WebviewRegisterViewFirstLogged) {
 			WebviewRegisterViewFirstLogged = true;
@@ -652,7 +652,7 @@ export default async (Dependencies: {
 			}).catch(() => {});
 		}
 
-		if (!ViewId) return;
+		if (!ViewID) return;
 
 		// Defensive: a malformed payload (Mountain emit shape drift,
 		// missing handle, etc.) shouldn't kill the rest of the
@@ -661,7 +661,7 @@ export default async (Dependencies: {
 		// makes the panel work, so isolate failures so one doesn't
 		// cascade into the other.
 		try {
-			WebviewViewResolvers.set(ViewId, Number(Handle));
+			WebviewViewResolvers.set(ViewID, Number(Handle));
 		} catch {
 			/* Map.set on a non-string viewId is unreachable since we
 			 * String()-coerced above, but keep the guard so a future
@@ -673,7 +673,7 @@ export default async (Dependencies: {
 				new CustomEvent("cel:webview:registerView", {
 					detail: {
 						handle: Handle,
-						viewId: ViewId,
+						viewId: ViewID,
 						payload: Payload,
 					},
 				}),
@@ -713,7 +713,7 @@ export default async (Dependencies: {
 			// `_resolvers` reference is on a different instance than the
 			// one the WebviewViewPane uses, which is the only remaining
 			// explanation for register-completes-but-resolver-never-fires.
-			const Disposable = Services.WebviewViews.register(ViewId, {
+			const Disposable = Services.WebviewViews.register(ViewID, {
 				resolve: async (WebviewView: any, _Cancellation: any) => {
 					// Unconditional entry trace - fires the moment the
 					// workbench's WebviewViewService.register / resolve
@@ -751,7 +751,7 @@ export default async (Dependencies: {
 							globalThis as any
 						).__CEL_WEBVIEW_VIEWS__ ??= new Map());
 
-						Registry.set(ViewId, WebviewView);
+						Registry.set(ViewID, WebviewView);
 
 						// Also register by handle so the set-html listener
 						// can fall back to a handle lookup for payloads that
@@ -772,7 +772,7 @@ export default async (Dependencies: {
 						// without the replay the very first iframe content
 						// is dropped and the panel sits at the spinner
 						// even though the chain is wired correctly.
-						const PendingByViewId: Map<string, string> | undefined =
+						const PendingByViewID: Map<string, string> | undefined =
 							(globalThis as any).__CEL_WEBVIEW_PENDING_HTML__;
 
 						const PendingByHandle:
@@ -780,12 +780,12 @@ export default async (Dependencies: {
 							globalThis as any
 						).__CEL_WEBVIEW_PENDING_HTML_BY_HANDLE__;
 
-						const ApplyHtml = (globalThis as any)
+						const ApplyHTML = (globalThis as any)
 							.__CEL_WEBVIEW_APPLY_HTML__ as
 							((view: any, html: string) => string) | undefined;
 
-						const PendingHtml =
-							(ViewId && PendingByViewId?.get(ViewId)) ||
+						const PendingHTML =
+							(ViewID && PendingByViewID?.get(ViewID)) ||
 							(Handle != null &&
 								Handle !== "" &&
 								PendingByHandle?.get(Handle)) ||
@@ -793,8 +793,8 @@ export default async (Dependencies: {
 
 						let ReplayApplied: string | "none" = "none";
 
-						if (PendingHtml && typeof ApplyHtml === "function") {
-							ReplayApplied = ApplyHtml(WebviewView, PendingHtml);
+						if (PendingHTML && typeof ApplyHTML === "function") {
+							ReplayApplied = ApplyHTML(WebviewView, PendingHTML);
 						}
 
 						Invoke("MountainIPCInvoke", {
@@ -837,7 +837,7 @@ export default async (Dependencies: {
 							(Message: unknown) => {
 								Notify("webview.message", {
 									handle: Handle,
-									viewId: ViewId,
+									viewId: ViewID,
 									message: Message,
 								});
 							},
@@ -850,7 +850,7 @@ export default async (Dependencies: {
 						WebviewView.onDidChangeVisibility?.(() => {
 							Notify("webview.viewState", {
 								handle: Handle,
-								viewId: ViewId,
+								viewId: ViewID,
 								visible: !!WebviewView.visible,
 							});
 						});
@@ -870,7 +870,7 @@ export default async (Dependencies: {
 						// resolve callback.
 						Notify("webview.viewState", {
 							handle: Handle,
-							viewId: ViewId,
+							viewId: ViewID,
 							visible: true,
 						});
 					} catch (_e) {
@@ -881,14 +881,14 @@ export default async (Dependencies: {
 						WebviewView.onDispose?.(() => {
 							Notify("webview.dispose", {
 								handle: Handle,
-								viewId: ViewId,
+								viewId: ViewID,
 							});
 
 							const Registry: Map<string, any> | undefined = (
 								globalThis as any
 							).__CEL_WEBVIEW_VIEWS__;
 
-							Registry?.delete(ViewId);
+							Registry?.delete(ViewID);
 						});
 					} catch (_e) {
 						/* swallow */
@@ -918,7 +918,7 @@ export default async (Dependencies: {
 									method: "cocoon:request",
 									params: [
 										"webview.resolveView",
-										{ handle: Handle, viewId: ViewId },
+										{ handle: Handle, viewId: ViewID },
 									],
 								}).catch(() => null),
 
@@ -964,13 +964,13 @@ export default async (Dependencies: {
 			// second pass. We only do this when the pane is already
 			// visible so we don't force-open every collapsed sidebar.
 			try {
-				const Visible = Services?.Views?.isViewVisible?.(ViewId);
+				const Visible = Services?.Views?.isViewVisible?.(ViewID);
 
 				if (
 					Visible &&
 					typeof Services?.Views?.openView === "function"
 				) {
-					Services.Views.openView(ViewId, false)?.catch?.(() => null);
+					Services.Views.openView(ViewID, false)?.catch?.(() => null);
 				}
 			} catch {
 				/* swallow - openView is best-effort */
@@ -991,7 +991,7 @@ export default async (Dependencies: {
 
 					const HasResolver =
 						typeof Resolvers?.has === "function"
-							? Resolvers.has(ViewId)
+							? Resolvers.has(ViewID)
 							: undefined;
 
 					const AwaitingRevival =
@@ -999,7 +999,7 @@ export default async (Dependencies: {
 
 					const HasPending =
 						typeof AwaitingRevival?.has === "function"
-							? AwaitingRevival.has(ViewId)
+							? AwaitingRevival.has(ViewID)
 							: undefined;
 
 					Invoke("MountainIPCInvoke", {
@@ -1059,13 +1059,13 @@ export default async (Dependencies: {
 
 		const Handle = Args[0] ?? Payload?.handle;
 
-		const ViewId: string = String(Args[1] ?? Payload?.viewId ?? "");
+		const ViewID: string = String(Args[1] ?? Payload?.viewId ?? "");
 
-		if (ViewId) WebviewViewResolvers.delete(ViewId);
+		if (ViewID) WebviewViewResolvers.delete(ViewID);
 
 		document.dispatchEvent(
 			new CustomEvent("cel:webview:unregisterView", {
-				detail: { handle: Handle, viewId: ViewId, payload: Payload },
+				detail: { handle: Handle, viewId: ViewID, payload: Payload },
 			}),
 		);
 	});
@@ -1086,15 +1086,15 @@ export default async (Dependencies: {
 		const Handle: string | number =
 			Payload?.handle ?? Payload?.viewId ?? Payload?.args?.[0] ?? "";
 
-		const ViewId: string = String(Payload?.viewId ?? "");
+		const ViewID: string = String(Payload?.viewId ?? "");
 
 		const PreserveFocus: boolean = !!(Payload?.preserveFocus ?? false);
 
 		try {
 			const Services: any = (globalThis as any).__CEL_SERVICES__;
 
-			if (ViewId && Services?.Views) {
-				Services.Views.openView?.(ViewId, !PreserveFocus);
+			if (ViewID && Services?.Views) {
+				Services.Views.openView?.(ViewID, !PreserveFocus);
 			} else {
 				const HandleRegistry: Map<string | number, any> | undefined = (
 					globalThis as any
@@ -1114,24 +1114,24 @@ export default async (Dependencies: {
 	});
 
 	await Register("sky://webview/dispose", (Payload: any) => {
-		const PanelId = Payload?.panelId ?? Payload?.handle ?? "";
+		const PanelID = Payload?.panelId ?? Payload?.handle ?? "";
 
 		document.dispatchEvent(
 			new CustomEvent("cel:webview:dispose", {
-				detail: { panelId: PanelId },
+				detail: { panelId: PanelID },
 			}),
 		);
 
-		if (PanelId === "") return;
+		if (PanelID === "") return;
 
 		// Mountain's emitters carry the handle as either a number or a
 		// string depending on the dispatch path, and the registries were
 		// keyed with whatever shape `sky://webview/create` / the
 		// register-view resolver saw - try every coercion.
-		const HandleKeys: Array<string | number> = [PanelId, String(PanelId)];
+		const HandleKeys: Array<string | number> = [PanelID, String(PanelID)];
 
-		if (Number.isFinite(Number(PanelId))) {
-			HandleKeys.push(Number(PanelId));
+		if (Number.isFinite(Number(PanelID))) {
+			HandleKeys.push(Number(PanelID));
 		}
 
 		try {
@@ -1153,22 +1153,22 @@ export default async (Dependencies: {
 		// viewId on the panel path).
 		try {
 			for (const Key of HandleKeys) {
-				PendingWebviewHtmlByHandle.delete(Key);
+				PendingWebviewHTMLByHandle.delete(Key);
 			}
 
-			const ViewId = String(Payload?.viewId ?? "");
+			const ViewID = String(Payload?.viewId ?? "");
 
-			if (ViewId) {
-				PendingWebviewHtml.delete(ViewId);
+			if (ViewID) {
+				PendingWebviewHTML.delete(ViewID);
 			}
 
 			for (const [
-				ResolverViewId,
+				ResolverViewID,
 
 				ResolverHandle,
 			] of WebviewViewResolvers) {
-				if (ResolverHandle === Number(PanelId)) {
-					PendingWebviewHtml.delete(ResolverViewId);
+				if (ResolverHandle === Number(PanelID)) {
+					PendingWebviewHTML.delete(ResolverViewID);
 				}
 			}
 		} catch {

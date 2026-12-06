@@ -65,12 +65,12 @@ export default async (Dependencies: {
 
 				for (const Ed of Editors) {
 					try {
-						const EditorUri = Ed?.getModel?.()?.uri?.toString?.();
+						const EditorURI = Ed?.getModel?.()?.uri?.toString?.();
 
 						// Full-URI equality only - suffix matching bled
 						// decorations into unrelated editors that merely
 						// share a basename (e.g. every `index.ts`).
-						if (EditorUri !== Uri) {
+						if (EditorURI !== Uri) {
 							continue;
 						}
 
@@ -140,29 +140,29 @@ export default async (Dependencies: {
 
 		for (const Ed of Editors) {
 			try {
-				const EditorUri = Ed?.getModel?.()?.uri?.toString?.();
+				const EditorURI = Ed?.getModel?.()?.uri?.toString?.();
 
 				// Full-URI equality only - suffix matching applied edits
 				// to unrelated editors that merely share a basename.
-				if (EditorUri !== Uri) continue;
+				if (EditorURI !== Uri) continue;
 
 				Matched = true;
 
 				// Convert to Monaco edit operations and apply.
 				// Handles both VS Code 0-based Range (_start._line) and
 				// already-1-based Monaco ranges (startLineNumber).
-				const ExtL = (Val: any, Fb: number): number =>
-					typeof Val?._line === "number"
-						? Val._line + 1
-						: typeof Val?.line === "number"
-							? Val.line + 1
+				const ExtL = (Value: any, Fb: number): number =>
+					typeof Value?._line === "number"
+						? Value._line + 1
+						: typeof Value?.line === "number"
+							? Value.line + 1
 							: Fb;
 
-				const ExtC = (Val: any, Fb: number): number =>
-					typeof Val?._character === "number"
-						? Val._character + 1
-						: typeof Val?.character === "number"
-							? Val.character + 1
+				const ExtC = (Value: any, Fb: number): number =>
+					typeof Value?._character === "number"
+						? Value._character + 1
+						: typeof Value?.character === "number"
+							? Value.character + 1
 							: Fb;
 
 				const Ops = Edits.map((E: any) => {
@@ -219,9 +219,9 @@ export default async (Dependencies: {
 			try {
 				const Groups = (Services as any)?.EditorGroups;
 
-				const Idx = Groups?.activeGroup?.index;
+				const Index = Groups?.activeGroup?.index;
 
-				return typeof Idx === "number" ? Idx + 1 : 1;
+				return typeof Index === "number" ? Index + 1 : 1;
 			} catch {
 				return 1;
 			}
@@ -350,9 +350,9 @@ export default async (Dependencies: {
 
 						if (!Uri) return;
 
-						const Opts = Ed.getOptions?.();
+						const ResolvedOptions = Ed.getOptions?.();
 
-						const TabSize = Opts?.get?.(
+						const TabSize = ResolvedOptions?.get?.(
 							/* EditorOption.tabSize */ undefined,
 						);
 
@@ -534,7 +534,7 @@ export default async (Dependencies: {
 
 					if (!Uri) return;
 
-					const VersionId =
+					const VersionID =
 						E?.model?.textEditorModel?.getVersionId?.() ??
 						undefined;
 
@@ -545,7 +545,7 @@ export default async (Dependencies: {
 								external: Uri,
 								path: Resource?.path,
 								fsPath: Resource?.fsPath,
-								versionId: VersionId,
+								versionId: VersionID,
 							},
 						],
 					}).catch(() => {});
@@ -606,12 +606,12 @@ export default async (Dependencies: {
 
 					const Modified = Control.getModifiedEditor();
 
-					const ModifiedUri =
+					const ModifiedURI =
 						Modified?.getModel?.()?.uri?.toString?.() ?? null;
 
 					const Original = Control.getOriginalEditor?.();
 
-					const OriginalUri =
+					const OriginalURI =
 						Original?.getModel?.()?.uri?.toString?.() ?? null;
 
 					const Emit = () => {
@@ -635,8 +635,8 @@ export default async (Dependencies: {
 								method: "sky:editor:diffInformationChanged",
 								params: [
 									{
-										modifiedUri: ModifiedUri,
-										originalUri: OriginalUri,
+										modifiedUri: ModifiedURI,
+										originalUri: OriginalURI,
 										changes: Changes,
 									},
 								],
@@ -924,11 +924,11 @@ export default async (Dependencies: {
 
 		for (const Ed of Editors) {
 			try {
-				const EdUri = Ed?.getModel?.()?.uri?.toString?.();
+				const EdURI = Ed?.getModel?.()?.uri?.toString?.();
 
 				// Full-URI equality only - suffix matching scrolled
 				// unrelated editors that merely share a basename.
-				if (EdUri !== Uri) continue;
+				if (EdURI !== Uri) continue;
 
 				Matched = true;
 

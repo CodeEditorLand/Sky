@@ -179,9 +179,9 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 	<script type="module">
 		performance.mark("land:mountain:workbench:start");
 		try {
-			const WorkbenchUrl =
+			const WorkbenchURL =
 				"/Static/Application/vs/code/browser/workbench/workbench.js";
-			await import(WorkbenchUrl);
+			await import(WorkbenchURL);
 			performance.mark("land:mountain:workbench:loaded");
 
 			// SkyBridge install is timed after the workbench has a

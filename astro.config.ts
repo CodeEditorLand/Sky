@@ -131,16 +131,16 @@ const InstallExtensionDeps = async (
 
 	PackageJsonRaw: string,
 ): Promise<InstallExtensionDepsOutcome> => {
-	let Pkg: Record<string, unknown>;
+	let Package: Record<string, unknown>;
 
 	try {
-		Pkg = JSON.parse(PackageJsonRaw);
+		Package = JSON.parse(PackageJsonRaw);
 	} catch {
 		return { Installed: 0 };
 	}
 
 	const Dependencies =
-		(Pkg["dependencies"] as Record<string, string> | undefined) ?? {};
+		(Package["dependencies"] as Record<string, string> | undefined) ?? {};
 
 	const DependencyCount = Object.keys(Dependencies).length;
 
@@ -148,7 +148,7 @@ const InstallExtensionDeps = async (
 	// but the compiled browser bundle is missing.
 	let BundleWarning: string | undefined;
 
-	const Browser = Pkg["browser"] as string | undefined;
+	const Browser = Package["browser"] as string | undefined;
 
 	if (Browser) {
 		const BrowserBundle = join(ExtensionDirectory, Browser);
@@ -169,7 +169,7 @@ const InstallExtensionDeps = async (
 		return { Installed: 0, BundleWarning };
 	}
 
-	const InstallOutcome = await RunNpmInstall(ExtensionDirectory);
+	const InstallOutcome = await RunNPMInstall(ExtensionDirectory);
 
 	return {
 		Installed: InstallOutcome ? DependencyCount : 0,
@@ -178,7 +178,7 @@ const InstallExtensionDeps = async (
 	};
 };
 
-const RunNpmInstall = (Cwd: string): Promise<boolean> =>
+const RunNPMInstall = (Cwd: string): Promise<boolean> =>
 	new Promise((ResolvePromise) => {
 		const Child = spawn(
 			"npm",
@@ -931,14 +931,14 @@ export default defineConfig({
 								timestamp: new Date().toISOString(),
 							});
 
-							const Url = new URL(
+							const ParsedURL = new URL(
 								`${process.env["Beam"] ?? "https://eu.i.posthog.com"}/capture/`,
 							);
 
-							const Req = request({
-								hostname: Url.hostname,
-								port: Number(Url.port) || 443,
-								path: Url.pathname,
+							const IncomingRequest = request({
+								hostname: ParsedURL.hostname,
+								port: Number(ParsedURL.port) || 443,
+								path: ParsedURL.pathname,
 								method: "POST",
 								headers: {
 									"Content-Type": "application/json",
@@ -946,11 +946,11 @@ export default defineConfig({
 								},
 							});
 
-							Req.on("error", () => {});
+							IncomingRequest.on("error", () => {});
 
-							Req.write(Body);
+							IncomingRequest.write(Body);
 
-							Req.end();
+							IncomingRequest.end();
 						} catch {}
 					}
 				},
@@ -1052,15 +1052,15 @@ export default defineConfig({
 							continue;
 						}
 
-						let Html = await readFile(PagePath, "utf8");
+						let HTMLString = await readFile(PagePath, "utf8");
 
 						// Idempotence guard for repeated build:done runs.
-						if (Html.includes('rel="modulepreload"')) {
+						if (HTMLString.includes('rel="modulepreload"')) {
 							continue;
 						}
 
 						const Entries = [
-							...Html.matchAll(
+							...HTMLString.matchAll(
 								/<script type="module" src="\/(_astro\/[^"?]+\.js)"/g,
 							),
 						].map((Match) => Match[1]!);
@@ -1130,9 +1130,9 @@ export default defineConfig({
 							)
 							.join("");
 
-						Html = Html.replace("</head>", `${Links}</head>`);
+						HTMLString = HTMLString.replace("</head>", `${Links}</head>`);
 
-						await writeFile(PagePath, Html, "utf8");
+						await writeFile(PagePath, HTMLString, "utf8");
 
 						console.log(
 							`[InjectModulePreload] ${Page}: injected ${Preload.size} modulepreload hint(s).`,
@@ -1325,16 +1325,16 @@ export default defineConfig({
 						//   - package spec: `@codeeditorland/output/Target/
 						//     Microsoft/VSCode/` (lowercase o - exports map)
 						if (BundledActive) {
-							const NormalisedId = Id.replace(/\\/g, "/");
+							const NormalisedID = Id.replace(/\\/g, "/");
 
 							if (
-								NormalisedId.includes(
+								NormalisedID.includes(
 									"/Output/Target/Microsoft/VSCode/",
 								) ||
-								NormalisedId.includes(
+								NormalisedID.includes(
 									"@codeeditorland/output/Target/Microsoft/VSCode/",
 								) ||
-								NormalisedId.includes(
+								NormalisedID.includes(
 									"/output/Target/Microsoft/VSCode/",
 								)
 							) {

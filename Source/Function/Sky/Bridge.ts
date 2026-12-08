@@ -71,6 +71,14 @@ let _CelDispatchLog: (
 // waterfall. The placeholder pair above keeps dispatch sites working
 // (no consumer tracking, no log) until hydration completes.
 const InstallCelDispatchTracking = async (): Promise<void> => {
+	// Consumer-presence tracking patches `document.addEventListener` globally to
+	// answer "did anyone subscribe to this cel:* event?". That is a Probe
+	// instrument, not product behaviour: a Release must not intercept a DOM
+	// method to record observations nobody reads. Returning here also lets Vite
+	// drop the tracking chunk; `_CelDispatchLog` keeps its no-op placeholder and
+	// the fan-out log degrades to `consumer-present=?`.
+	if ((import.meta as { env?: { PROD?: boolean } }).env?.PROD === true) return;
+
 	const Tracking = (await import("./Bridge/CelDispatchTracking.js")).default(
 		invoke,
 	);

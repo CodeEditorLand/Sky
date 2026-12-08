@@ -42,14 +42,15 @@ export default async (Dependencies: {
 					new CustomEvent(DomEvent, { detail: Payload }),
 				);
 			} catch (DispatchError) {
+				// This path previously called an `invoke` that the module never
+				// imported or received, so every dispatch failure died in the
+				// inner catch as a ReferenceError. It also used a plain string,
+				// so `${Channel}` was emitted literally. One diagnostic, no RPC.
 				try {
-					invoke("MountainIPCInvoke", {
-						method: "diagnostic:log",
-						params: [
-							"sky-bridge",
-							"[SkyBridge] FanOut dispatch failed for ${Channel}:",
-						],
-					}).catch(() => {});
+					console.warn(
+						`[SkyBridge] FanOut dispatch failed for ${Channel}:`,
+						DispatchError,
+					);
 				} catch {
 					/* swallow - console may be replaced */
 				}

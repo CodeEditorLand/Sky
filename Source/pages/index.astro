@@ -317,6 +317,7 @@ const Worker = "/Worker.js";
 		// which records the port the site was built with (9999) - not the port
 		// the app is actually served on at runtime, so the worker fetched from
 		// a dead server and nothing loaded. Read it from the page instead.
+		// @ts-ignore
 		const Separator = Worker.includes("?") ? "&" : "?";
 
 		// @ts-expect-error

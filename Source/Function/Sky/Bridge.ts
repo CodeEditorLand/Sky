@@ -500,6 +500,14 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 
 	GetOrCreateChannel = Output.GetOrCreate;
 
+	// Channels and installers that failed to come up. The replay drain at the
+	// end of this function must not run against an incomplete consumer set:
+	// replaying into a partial bridge delivers events to listeners that were
+	// never installed, and reports success while doing it.
+	const FailedChannels: string[] = [];
+
+	const FailedInstallers: string[] = [];
+
 	const Register = async (
 		Channel: string,
 
@@ -535,7 +543,8 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			// Tauri's `listen()` can reject if the IPC bridge is torn
 			// down mid-install (e.g. window closing during boot). Log
 			// and continue - the rest of the bridge install must
-			// still complete so other channels work.
+			// still complete so other channels work. The failure is
+			// recorded so the replay gate can refuse an incomplete set.
 			invoke("MountainIPCInvoke", {
 				method: "diagnostic:log",
 				params: [
@@ -543,6 +552,8 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 					`failed to register listener for ${Channel}: ${RegisterError instanceof Error ? RegisterError.message : String(RegisterError)}`,
 				],
 			}).catch(() => {});
+
+			FailedChannels.push(Channel);
 		}
 	};
 
@@ -589,6 +600,8 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 					`installer ${Name} failed: ${InstallError instanceof Error ? InstallError.message : String(InstallError)}`,
 				],
 			}).catch(() => {});
+
+			FailedInstallers.push(Name);
 		}
 	};
 
@@ -1006,7 +1019,22 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	}
 
 	// Replay drain - implementation in `Bridge/ReplayEvents.ts`.
-	await (await import("./Bridge/ReplayEvents.js")).default(invoke);
+	//
+	// Only a complete bridge replays. A channel that failed to register or an
+	// installer that threw leaves the consumer set partial, and replaying into
+	// it delivers buffered events to listeners that were never installed while
+	// reporting a successful boot.
+	if (FailedChannels.length > 0 || FailedInstallers.length > 0) {
+		invoke("MountainIPCInvoke", {
+			method: "diagnostic:log",
+			params: [
+				"sky-bridge",
+				`replay skipped: incomplete bridge (channels: ${FailedChannels.join(", ") || "none"}; installers: ${FailedInstallers.join(", ") || "none"})`,
+			],
+		}).catch(() => {});
+	} else {
+		await (await import("./Bridge/ReplayEvents.js")).default(invoke);
+	}
 }
 
 export default InstallSkyBridge;

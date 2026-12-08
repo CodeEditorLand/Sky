@@ -28,15 +28,6 @@ if (import.meta.env["Render"] === "false") {
 			"land:bootstrap:done",
 		);
 
-		// Wave 7: subscribe to Mountain's extension install/uninstall events
-		// so the sidebar refreshes live after a VSIX install (K2/K3) - no
-		// workbench reload required. Fire-and-forget; the subscriber logs
-		// its own performance.mark on start / error / skipped states.
-		const { default: StartExtensionSubscriber } =
-			await import("./Extension/Change/Subscriber.js");
-
-		void StartExtensionSubscriber();
-
 		// B7-S6: Initialize Mist WebSocket for direct Sky<->Cocoon path.
 		void (async () => {
 			try {

@@ -58,7 +58,6 @@ graph TB
 | `Source/Workbench/Mountain.astro`                | A2 workbench component - loads VSCode UI with Mountain providers             |
 | `Source/Workbench/Browser.astro`                 | A1 workbench component - pure browser workbench                              |
 | `Source/Workbench/BrowserProxy/Layout.astro`     | A1 layout with service proxy bootstrapping                                   |
-| `Source/Workbench/BrowserProxy/Bootstrap.ts`     | Initializes Effect-TS runtime and services for BrowserProxy                  |
 | `Source/Workbench/BrowserProxy/ServicesProxy.ts` | Service proxy implementation                                                 |
 | `Source/Workbench/Electron/Layout.astro`         | A3 layout with Electron polyfill injection                                   |
 | `Source/Workbench/Electron/Polyfills.ts`         | Electron compatibility shims                                                 |

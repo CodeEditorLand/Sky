@@ -131,21 +131,14 @@ const LandDisabled = (() => {
 	return false;
 })();
 
-// Install Wind's `__CEL_WIND__` bridge after `__CEL_SERVICES__` is
-// populated by Output's `ExposeWorkbenchAccessor` transform (which
-// dispatches `cel:services-ready` once the workbench DI container is
-// up). InstallLandWorkbench() is idempotent and dispatches
-// `cel:wind-ready` for downstream subscribers (SkyBridge, Astro
-// components, in-page Wind tasks). Skipped under `Disable=true` so
-// the bisect mode keeps the workbench probe-free.
+// Mist WebSocket start-up after `__CEL_SERVICES__` is populated by Output's
+// `ExposeWorkbenchAccessor` transform (which dispatches `cel:services-ready`
+// once the workbench DI container is up). The Wind `__CEL_WIND__` bridge this
+// used to install was retired with Wind's service migration. Skipped under
+// `Disable=true` so the bisect mode keeps the workbench probe-free.
 if (!LandDisabled) {
 	const Install = () => {
 		void (async () => {
-			const { InstallLandWorkbench } =
-				await import("@codeeditorland/wind/Target/Effect/LandWorkbench/LandWorkbenchGlobal.js");
-
-			InstallLandWorkbench();
-
 			// B7-S6: Initialize Mist WebSocket for direct Sky<->Cocoon path.
 			void (async () => {
 				try {

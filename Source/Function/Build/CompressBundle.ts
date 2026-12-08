@@ -79,6 +79,7 @@ const Walk = async (Root: string): Promise<string[]> => {
 /// that produced it: a file that became too small, or stopped compressing well,
 /// would otherwise keep shipping bytes no consumer can use.
 const Drop = async (Sibling: string): Promise<void> => {
+
 	await Fs.unlink(Sibling).catch(() => {});
 };
 

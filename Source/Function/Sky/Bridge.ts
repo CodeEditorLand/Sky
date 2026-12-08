@@ -77,7 +77,8 @@ const InstallCelDispatchTracking = async (): Promise<void> => {
 	// method to record observations nobody reads. Returning here also lets Vite
 	// drop the tracking chunk; `_CelDispatchLog` keeps its no-op placeholder and
 	// the fan-out log degrades to `consumer-present=?`.
-	if ((import.meta as { env?: { PROD?: boolean } }).env?.PROD === true) return;
+	if ((import.meta as { env?: { PROD?: boolean } }).env?.PROD === true)
+		return;
 
 	const Tracking = (await import("./Bridge/CelDispatchTracking.js")).default(
 		invoke,

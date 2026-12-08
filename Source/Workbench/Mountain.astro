@@ -158,23 +158,6 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 		}
 	</script>
 
-	<!-- Wind Bootstrap -->
-	<script type="module">
-		performance.mark("land:mountain:bootstrap:start");
-		try {
-			const { runBootstrap } =
-				await import("@codeeditorland/wind/Target/Effect/Bootstrap");
-			await runBootstrap({ skipHealthCheck: true, debugMode: true });
-			performance.mark("land:mountain:bootstrap:done");
-		} catch (Error) {
-			console.warn(
-				"[Mountain.astro] Wind bootstrap import failed; workbench continues without Effect services:",
-				Error,
-			);
-			performance.mark("land:mountain:bootstrap:error");
-		}
-	</script>
-
 	<!-- Browser Workbench -->
 	<script type="module">
 		performance.mark("land:mountain:workbench:start");

@@ -16,7 +16,10 @@ import BrowserProxyWorkbench from "../Workbench/BrowserProxy/Layout.astro";
 // Environment detection
 const Bundle = process.env["Bundle"] === "true";
 
-const Worker = `/Worker.js?BASE_REMOTE=${encodeURIComponent(Astro.url.origin)}`;
+// The worker path only. `BASE_REMOTE` is added at runtime, because
+// `Astro.url.origin` is the origin the site was BUILT for, not the port the
+// app is served on.
+const Worker = "/Worker.js";
 ---
 
 <Layout>
@@ -197,7 +200,9 @@ const Worker = `/Worker.js?BASE_REMOTE=${encodeURIComponent(Astro.url.origin)}`;
 		define:vars={{ Worker: Bust(Worker) }}
 		slot="Head">
 		// @ts-expect-error
-		window._WORKER = Worker;
+		const Separator = Worker.includes("?") ? "&" : "?";
+
+		window._WORKER = `${Worker}${Separator}BASE_REMOTE=${encodeURIComponent(window.location.origin)}`;
 	</script>
 
 	<!-- Bootstrap Configuration -->

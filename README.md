@@ -430,7 +430,6 @@ pnpm add @codeeditorland/sky
 | `@playform/compress`          | Post-build HTML/CSS/JS compression                     |
 | `@playform/inline`            | Inline critical assets                                 |
 | `vite`                        | Module bundler (v8.x)                                  |
-| `vite-plugin-top-level-await` | Top-level `await` support for the `Vite` pipeline      |
 | `typescript`                  | Type checking (v6.x)                                   |
 
 ### Usage 💻

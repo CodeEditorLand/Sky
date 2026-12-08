@@ -88,6 +88,34 @@ const BundledOutputDir = "Static/Bundled";
 
 const BundledActive = BundledList.length > 0;
 
+// Astro 7 wraps `vite.build.rollupOptions.external` into an array whose
+// elements must be `string | RegExp`, so the predicate form arrives at
+// rolldown as `external[0]` and is rejected ("Expected (string | RegExp) but
+// received Function"). The predicate is therefore spelled as its equivalent
+// array: a bare string matches the id exactly, a RegExp tests it.
+const External: (string | RegExp)[] = BundledActive
+	? ["vscode"]
+	: [
+			"@codeeditorland/output",
+			"monaco-editor",
+			"@microsoft/1ds-post-js",
+			"@microsoft/1ds-core-js",
+			"@microsoft/1ds-signalr-js",
+			"vscode",
+			/^@codeeditorland\/output\//,
+			/^monaco-editor\//,
+			/^\/vs\//,
+			/^vs\//,
+			/^@codeeditorland\/output\/Target\/Microsoft\/VSCode\/vs\//,
+			/\/base\/common\//,
+			/\/base\/browser\//,
+			/\/base\/node\//,
+			/\/platform\//,
+			/\/workbench\//,
+			/\/@codeeditorland\/output\/Target\/Microsoft\/VSCode\/vs\//,
+			/\\@codeeditorland\\output\\Target\\Microsoft\\VSCode\\vs\\/,
+		];
+
 const BundledInputs: Record<string, string> = {};
 
 for (const Variant of BundledList) {
@@ -1339,53 +1367,7 @@ export default defineConfig({
 						return "no-external";
 					},
 				},
-				// Single function - Rollup requires external to be either an
-				// array of strings/RegExps OR a function. A mixed array
-				// (strings + function) causes the function to be ignored.
-				// All prefix checks are consolidated here.
-				external: (id: string) => {
-					if (BundledActive) {
-						// In bundled mode Rollup walks @codeeditorland/output so
-						// it can extract CSS and dedup chunks. Only the bare
-						// "vscode" specifier (used inside VS Code's own modules)
-						// stays external.
-						return id === "vscode";
-					}
-
-					// Non-bundled: output, monaco, telemetry, and all VS Code
-					// internal paths are served as pre-built files at runtime.
-					if (
-						id === "@codeeditorland/output" ||
-						id.startsWith("@codeeditorland/output/") ||
-						id === "monaco-editor" ||
-						id.startsWith("monaco-editor/") ||
-						id === "@microsoft/1ds-post-js" ||
-						id === "@microsoft/1ds-core-js" ||
-						id === "@microsoft/1ds-signalr-js"
-					) {
-						return true;
-					}
-
-					return (
-						id.startsWith("/vs/") ||
-						id.includes("/base/common/") ||
-						id.includes("/base/browser/") ||
-						id.includes("/base/node/") ||
-						id.includes("/platform/") ||
-						id.includes("/workbench/") ||
-						id.startsWith(
-							"@codeeditorland/output/Target/Microsoft/VSCode/vs/",
-						) ||
-						id.includes(
-							"/@codeeditorland/output/Target/Microsoft/VSCode/vs/",
-						) ||
-						id.includes(
-							"\\@codeeditorland\\output\\Target\\Microsoft\\VSCode\\vs\\",
-						) ||
-						id.startsWith("vs/") ||
-						id === "vscode"
-					);
-				},
+				external: External,
 				output: {
 					// Preserve dynamic URL imports in VSCode worker files
 					hoistTransitiveImports: false,

@@ -29,8 +29,13 @@ import TelemetryBridge from "../TelemetryBridge.astro";
 
 	<!-- Sequential: Preload → Polyfills → Bootstrap → Workbench → SkyBridge -->
 	<script type="module">
-		// 1. Wind Preload - must complete first (sets window.vscode)
-		await import("./Wind/Preload.js");
+		// 1. Wind Preload - must complete first (sets window.vscode).
+		// The module exports `Ready` rather than awaiting at top level: a
+		// module with top-level await is emitted as a zero-byte chunk, so the
+		// install never ran and `window.vscode` stayed undefined.
+		const { Ready } = await import("./Wind/Preload.js");
+
+		await Ready;
 
 		// 2. Electron API Polyfills - depends on Wind process globals
 		await import("./Polyfills.js");

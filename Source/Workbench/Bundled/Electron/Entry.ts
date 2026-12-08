@@ -181,7 +181,26 @@ if (!LandDisabled) {
 	else window.addEventListener("cel:services-ready", Install, { once: true });
 }
 
-if (!LandDisabled) {
+// Observation gate. The command-catalogue smoke test and the auto-diagnose
+// probe are instruments, not product behaviour: a Release must not import
+// them, and Vite substitutes `import.meta.env.PROD` at build time so both
+// dynamic imports disappear from the bundle.
+//
+// The test is written as "positively known to be Release" rather than
+// "not known to be development": if this module is ever bundled by something
+// that does not define `import.meta.env`, the instruments keep running as they
+// do today instead of being silently lost in every build.
+const Release = (() => {
+	try {
+		return (import.meta as { env?: { PROD?: boolean } }).env?.PROD === true;
+	} catch {
+		return false;
+	}
+})();
+
+if (Release) {
+	// Nothing: no smoke harness, no auto-diagnose probe.
+} else if (!LandDisabled) {
 	void (async () => {
 		const { RunCommandCatalogSmokeTest } =
 			await import("../../../Function/SmokeTest/Run/Command/Catalog/Smoke/Test.js");

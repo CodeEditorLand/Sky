@@ -101,7 +101,10 @@ const BundledVariant =
 // Determine embedder identifier
 const EmbedderID = Electron || Mountain ? "desktop" : "browser";
 
-const Worker = `/Worker.js?BASE_REMOTE=${encodeURIComponent(Astro.url.origin)}`;
+// The worker path only. `BASE_REMOTE` is added in the page at runtime, because
+// `Astro.url.origin` here is the origin the site was BUILT for, not the port
+// the app is served on.
+const Worker = "/Worker.js";
 ---
 
 <Layout>
@@ -309,8 +312,15 @@ const Worker = `/Worker.js?BASE_REMOTE=${encodeURIComponent(Astro.url.origin)}`;
 		type="module"
 		define:vars={{ Worker: Bust(Worker) }}
 		slot="Head">
+		// `BASE_REMOTE` is the origin the worker must fetch the application
+		// from. It used to be baked from `Astro.url.origin` at build time,
+		// which records the port the site was built with (9999) - not the port
+		// the app is actually served on at runtime, so the worker fetched from
+		// a dead server and nothing loaded. Read it from the page instead.
+		const Separator = Worker.includes("?") ? "&" : "?";
+
 		// @ts-expect-error
-		window._WORKER = Worker;
+		window._WORKER = `${Worker}${Separator}BASE_REMOTE=${encodeURIComponent(window.location.origin)}`;
 	</script>
 
 	<!-- Bootstrap Configuration -->

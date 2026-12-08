@@ -17,7 +17,7 @@ import { spawn } from "node:child_process";
 import { constants, existsSync } from "node:fs";
 import { cp, readdir, readFile, writeFile } from "node:fs/promises";
 import { request } from "node:https";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import ApplyPlugins from "@codeeditorland/output/Configuration/Plugin/Apply.js";
@@ -174,11 +174,6 @@ const InstallExtensionDeps = async (
 		return { Installed: 0 };
 	}
 
-	const Dependencies =
-		(Package["dependencies"] as Record<string, string> | undefined) ?? {};
-
-	const DependencyCount = Object.keys(Dependencies).length;
-
 	// Surface a warning when a web-worker entrypoint lives in the manifest
 	// but the compiled browser bundle is missing.
 	let BundleWarning: string | undefined;
@@ -193,25 +188,119 @@ const InstallExtensionDeps = async (
 		}
 	}
 
-	if (DependencyCount === 0) {
-		return { Installed: 0, BundleWarning };
+	// A built-in extension's runtime closure is the union of its manifests, not
+	// the root one alone. `html-language-features` declares nothing at its root
+	// and keeps its server dependencies in `server/package.json`, so reading
+	// only the root concluded "no dependencies", skipped the install, and the
+	// language server started with an empty closure - failing at `initialize`
+	// on `ts.ScriptKind.JS` because `require("typescript")` resolved to
+	// undefined.
+	const Manifests = [ExtensionDirectory];
+
+	for (const Entry of await readdir(ExtensionDirectory, {
+		withFileTypes: true,
+	})) {
+		if (!Entry.isDirectory() || Entry.name === "node_modules") continue;
+
+		const Nested = join(ExtensionDirectory, Entry.name);
+
+		if (existsSync(join(Nested, "package.json"))) Manifests.push(Nested);
 	}
 
-	const NodeModulesPath = join(ExtensionDirectory, "node_modules");
+	let Installed = 0;
 
-	if (existsSync(NodeModulesPath)) {
+	for (const Directory of Manifests) {
+		const Raw =
+			Directory === ExtensionDirectory
+				? PackageJsonRaw
+				: await readFile(join(Directory, "package.json"), "utf8").catch(
+						() => null,
+					);
+
+		if (Raw === null) continue;
+
+		let Manifest: Record<string, unknown>;
+
+		try {
+			Manifest = JSON.parse(Raw);
+		} catch {
+			continue;
+		}
+
+		const Count = Object.keys(
+			(Manifest["dependencies"] as Record<string, string> | undefined) ??
+				{},
+		).length;
+
+		if (Count === 0) continue;
+
 		// Already populated - trust the source tree's cached install.
-		return { Installed: 0, BundleWarning };
+		if (existsSync(join(Directory, "node_modules"))) continue;
+
+		const Outcome = await RunNPMInstall(Directory);
+
+		if (Outcome) Installed += Count;
+
+		// A language server's bundle externalises `typescript` - see the
+		// extension's own esbuild config, `external: ['vscode', 'typescript',
+		// 'fs']` - so the shipped server requires it at runtime while no
+		// manifest declares it. Upstream resolves it from the monorepo root;
+		// the app has no root above the extension, so the server starts with
+		// `ts` undefined and throws on `ts.ScriptKind.JS` at `initialize`.
+		if (
+			basename(Directory) === "server" &&
+			!existsSync(join(Directory, "node_modules", "typescript"))
+		) {
+			// Pinned to 5.x: the bundle calls `ts.ScriptKind`, which the
+			// native 6.x/7.x ports no longer export - installing `latest`
+			// produced a module without the symbol and the server still threw
+			// on `ScriptKind.JS`.
+			await RunNPMInstallPackage(Directory, "typescript@5");
+		}
 	}
 
-	const InstallOutcome = await RunNPMInstall(ExtensionDirectory);
-
-	return {
-		Installed: InstallOutcome ? DependencyCount : 0,
-
-		BundleWarning,
-	};
+	return { Installed, BundleWarning };
 };
+
+// Install one package into a directory without touching its manifest. Used for
+// a dependency a shipped bundle requires but no manifest declares - the
+// language servers' externalised `typescript`.
+const RunNPMInstallPackage = (Cwd: string, Name: string): Promise<boolean> =>
+	new Promise((ResolvePromise) => {
+		const Child = spawn(
+			"npm",
+
+			[
+				"install",
+
+				"--no-save",
+
+				"--no-audit",
+
+				"--no-fund",
+
+				"--ignore-scripts",
+
+				"--silent",
+
+				Name,
+			],
+
+			{
+				cwd: Cwd,
+				stdio: ["ignore", "pipe", "pipe"],
+				env: { ...process.env, npm_config_loglevel: "error" },
+			},
+		);
+
+		Child.on("error", () => {
+			ResolvePromise(false);
+		});
+
+		Child.on("close", (Code) => {
+			ResolvePromise(Code === 0);
+		});
+	});
 
 const RunNPMInstall = (Cwd: string): Promise<boolean> =>
 	new Promise((ResolvePromise) => {

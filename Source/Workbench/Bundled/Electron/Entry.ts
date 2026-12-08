@@ -139,44 +139,46 @@ const LandDisabled = (() => {
 // components, in-page Wind tasks). Skipped under `Disable=true` so
 // the bisect mode keeps the workbench probe-free.
 if (!LandDisabled) {
-	window.addEventListener(
-		"cel:services-ready",
+	const Install = () => {
+		void (async () => {
+			const { InstallLandWorkbench } =
+				await import("@codeeditorland/wind/Target/Effect/LandWorkbench/LandWorkbenchGlobal.js");
 
-		() => {
+			InstallLandWorkbench();
+
+			// B7-S6: Initialize Mist WebSocket for direct Sky<->Cocoon path.
 			void (async () => {
-				const { InstallLandWorkbench } =
-					await import("@codeeditorland/wind/Target/Effect/LandWorkbench/LandWorkbenchGlobal.js");
+				try {
+					const { invoke } = await import("@tauri-apps/api/core");
 
-				InstallLandWorkbench();
+					const WsCfg = await invoke<{
+						port: number;
 
-				// B7-S6: Initialize Mist WebSocket for direct Sky<->Cocoon path.
-				void (async () => {
-					try {
-						const { invoke } = await import("@tauri-apps/api/core");
+						secret: string;
+					}>("MountainIPCInvoke", {
+						method: "nativeHost:getWebSocketConfig",
 
-						const WsCfg = await invoke<{
-							port: number;
+						params: [],
+					});
 
-							secret: string;
-						}>("MountainIPCInvoke", {
-							method: "nativeHost:getWebSocketConfig",
+					if (WsCfg?.port && WsCfg.port > 0 && WsCfg.secret) {
+						const { InitializeWebSocket } =
+							await import("@codeeditorland/wind/Target/Service/TauriMainProcessService");
 
-							params: [],
-						});
-
-						if (WsCfg?.port && WsCfg.port > 0 && WsCfg.secret) {
-							const { InitializeWebSocket } =
-								await import("@codeeditorland/wind/Target/Service/TauriMainProcessService");
-
-							InitializeWebSocket(WsCfg.port, WsCfg.secret);
-						}
-					} catch {}
-				})();
+						InitializeWebSocket(WsCfg.port, WsCfg.secret);
+					}
+				} catch {}
 			})();
-		},
+		})();
+	};
 
-		{ once: true },
-	);
+	// `cel:services-ready` is dispatched once, by Output's accessor, after
+	// `__CEL_SERVICES__` is populated. This module may reach this point after
+	// that dispatch - the workbench import above is awaited - so a listener
+	// alone can miss the event and Mist would never initialise. The populated
+	// global is the persistent readiness test; the event is only the wake-up.
+	if ((globalThis as any).__CEL_SERVICES__ !== undefined) Install();
+	else window.addEventListener("cel:services-ready", Install, { once: true });
 }
 
 if (!LandDisabled) {

@@ -21,6 +21,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import ApplyPlugins from "@codeeditorland/output/Configuration/Plugin/Apply.js";
+import { NeedsCopy } from "@codeeditorland/output/Configuration/Plugin/Copy.js";
 import BuildPipeline from "@codeeditorland/output/Configuration/Plugin/Index.js";
 // -----------------------------------------------------------------------------
 // OUTPUT PLUGIN PIPELINE
@@ -835,6 +836,7 @@ export default defineConfig({
 
 										await cp(Source, Dest, {
 											recursive: true,
+											filter: NeedsCopy,
 										});
 
 										Copied++;

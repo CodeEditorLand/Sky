@@ -1159,16 +1159,6 @@ export default defineConfig({
 		clientPrerender: false,
 
 		contentIntellisense: false,
-
-		rustCompiler: true,
-
-		queuedRendering: {
-			enabled: false,
-
-			contentCache: false,
-
-			poolSize: 1000,
-		},
 	},
 
 	vite: {

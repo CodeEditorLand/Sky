@@ -21,10 +21,6 @@ const Compressible = new globalThis.Set([
 
 	".json",
 
-	".map",
-
-	".md",
-
 	".mjs",
 
 	".svg",
@@ -79,6 +75,13 @@ const Walk = async (Root: string): Promise<string[]> => {
 	return Out;
 };
 
+/// Remove a compressed sibling. A stale `.br` must not outlive the condition
+/// that produced it: a file that became too small, or stopped compressing well,
+/// would otherwise keep shipping bytes no consumer can use.
+const Drop = async (Sibling: string): Promise<void> => {
+	await Fs.unlink(Sibling).catch(() => {});
+};
+
 const ProcessFile = async (
 	Path: string,
 ): Promise<{ Wrote: boolean; Original: number; Compressed: number }> => {
@@ -91,11 +94,13 @@ const ProcessFile = async (
 
 	const Stat = await Fs.stat(Path);
 
-	if (Stat.size < MinimumSize)
+	const Sibling = `${Path}.br`;
+
+	if (Stat.size < MinimumSize) {
+		await Drop(Sibling);
 
 		return { Wrote: false, Original: Stat.size, Compressed: 0 };
-
-	const Sibling = `${Path}.br`;
+	}
 
 	const SiblingStat = await Fs.stat(Sibling).catch(() => null);
 
@@ -116,7 +121,8 @@ const ProcessFile = async (
 		},
 	});
 
-	if (1 - Compressed.byteLength / Source.byteLength < MinimumSavingsRatio)
+	if (1 - Compressed.byteLength / Source.byteLength < MinimumSavingsRatio) {
+		await Drop(Sibling);
 
 		return {
 			Wrote: false,
@@ -125,6 +131,7 @@ const ProcessFile = async (
 
 			Compressed: Compressed.byteLength,
 		};
+	}
 
 	await Fs.writeFile(Sibling, Compressed);
 

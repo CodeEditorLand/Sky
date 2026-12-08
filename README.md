@@ -418,19 +418,19 @@ pnpm add @codeeditorland/sky
 
 **Key Dependencies:**
 
-| Package                       | Purpose                                                |
-| ----------------------------- | ------------------------------------------------------ |
-| `astro`                       | UI framework (v7.x)                                    |
-| `@codeeditorland/wind`        | `Wind` `Effect`-`TS` service layer                     |
-| `@codeeditorland/common`      | `Common` Rust core bindings and IPC type definitions   |
-| `@codeeditorland/output`      | `Output` `VS Code` output bundle and transform plugins |
-| `@codeeditorland/worker`      | `Worker` Web worker implementations                    |
-| `@codeeditorland/cocoon`      | `Cocoon` service layer                                 |
-| `@playform/build`             | Build pipeline integration                             |
-| `@playform/compress`          | Post-build HTML/CSS/JS compression                     |
-| `@playform/inline`            | Inline critical assets                                 |
-| `vite`                        | Module bundler (v8.x)                                  |
-| `typescript`                  | Type checking (v6.x)                                   |
+| Package                  | Purpose                                                |
+| ------------------------ | ------------------------------------------------------ |
+| `astro`                  | UI framework (v7.x)                                    |
+| `@codeeditorland/wind`   | `Wind` `Effect`-`TS` service layer                     |
+| `@codeeditorland/common` | `Common` Rust core bindings and IPC type definitions   |
+| `@codeeditorland/output` | `Output` `VS Code` output bundle and transform plugins |
+| `@codeeditorland/worker` | `Worker` Web worker implementations                    |
+| `@codeeditorland/cocoon` | `Cocoon` service layer                                 |
+| `@playform/build`        | Build pipeline integration                             |
+| `@playform/compress`     | Post-build HTML/CSS/JS compression                     |
+| `@playform/inline`       | Inline critical assets                                 |
+| `vite`                   | Module bundler (v8.x)                                  |
+| `typescript`             | Type checking (v6.x)                                   |
 
 ### Usage 💻
 

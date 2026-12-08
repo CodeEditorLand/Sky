@@ -97,11 +97,17 @@ const External: (string | RegExp)[] = BundledActive
 	? ["vscode"]
 	: [
 			"@codeeditorland/output",
+
 			"monaco-editor",
+
 			"@microsoft/1ds-post-js",
+
 			"@microsoft/1ds-core-js",
+
 			"@microsoft/1ds-signalr-js",
+
 			"vscode",
+
 			/^@codeeditorland\/output\//,
 			/^monaco-editor\//,
 			/^\/vs\//,

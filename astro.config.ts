@@ -1364,7 +1364,12 @@ export default defineConfig({
 							}
 						}
 
-						return "no-external";
+						// Rolldown requires this predicate to answer with a
+						// boolean, so Rollup's `"no-external"` default is
+						// spelled `false` here. The two agree for this graph:
+						// nothing outside the bundle imports a module inside
+						// it, which is the only case where they differ.
+						return false;
 					},
 				},
 				external: External,

@@ -1740,15 +1740,12 @@ export default defineConfig({
 			port: 9999,
 		},
 		plugins: [
-			// vite-plugin-top-level-await polyfills top-level await for browsers
-			// that don't support it natively. Disabled in bundled profiles: the
-			// VS Code workbench files are too large for the NAPI Rust binding and
-			// crash with "Failed to convert rust `String` into napi `string`".
-			// WKWebView (Tauri/macOS) supports top-level await natively, so the
-			// polyfill is not needed.
-			...(BundledActive
-				? []
-				: [(await import("vite-plugin-top-level-await")).default()]),
+			// Top-level await is left to the bundler. WKWebView (Tauri/macOS)
+			// supports it natively, and `vite-plugin-top-level-await` - the only
+			// consumer of SWC in this tree - calls `@swc/core`'s `printSync`
+			// with an AST the installed compiler no longer accepts
+			// ("missing field `type`"). Retiring it keeps SWC out of the build
+			// instead of pinning a second compiler to satisfy one plugin.
 
 			// Short-circuit Rollup's walk into Bundled/<Variant> module
 			// graphs the active `Pack` does not select.

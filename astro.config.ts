@@ -14,7 +14,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { constants, existsSync } from "node:fs";
 import { cp, readdir, readFile, writeFile } from "node:fs/promises";
 import { request } from "node:https";
 import { join, resolve } from "node:path";
@@ -837,6 +837,10 @@ export default defineConfig({
 										await cp(Source, Dest, {
 											recursive: true,
 											filter: NeedsCopy,
+											// Clone blocks rather than duplicate them, so the
+											// 94 built-in extensions share storage with the
+											// upstream tree until something writes to them.
+											mode: constants.COPYFILE_FICLONE,
 										});
 
 										Copied++;

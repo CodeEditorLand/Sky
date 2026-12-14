@@ -37,13 +37,13 @@ export function getStaticPaths() {
 
 	// An unknown variant is a build error, not an empty shell: a typo should stop
 	// the build rather than produce a page with no workbench behind it.
-	if (Selected && !(Selected in Shells)) {
+	if (Selected && !(Variants as readonly string[]).includes(Selected)) {
 		throw new Error(
-			`Unknown Variant "${Selected}". Known: ${Object.keys(Shells).join(", ")}`,
+			`Unknown Variant "${Selected}". Known: ${Variants.join(", ")}`,
 		);
 	}
 
-	const Emit = Selected ? [Selected] : Object.keys(Shells);
+	const Emit: readonly string[] = Selected ? [Selected] : Variants;
 
 	return Emit.map((Each) => ({ params: { Variant: Each } }));
 }

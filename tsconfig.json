@@ -10,8 +10,7 @@
 		"moduleResolution": "Bundler",
 		"outDir": "Target",
 		"paths": {
-			"@Function/*": ["../Common/TypeScript/Function/*"],
-			"@codeeditorland/output/*": ["../Output/*"]
+			"@Function/*": ["../Common/TypeScript/Function/*"]
 		},
 		"plugins": [
 			{

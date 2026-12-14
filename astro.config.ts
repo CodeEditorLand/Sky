@@ -23,32 +23,6 @@ import { fileURLToPath } from "node:url";
 import ApplyPlugins from "@codeeditorland/output/Configuration/Plugin/Apply.js";
 import { NeedsCopy } from "@codeeditorland/output/Configuration/Plugin/Copy.js";
 import BuildPipeline from "@codeeditorland/output/Configuration/Plugin/Index.js";
-// Output is a pnpm dependency of this package - `node_modules/@codeeditorland/output`
-// is a link to `Element/Output` - so the tree it publishes is found through the
-// package. A `../Output/Target/...` path would be a second, implicit declaration
-// of where a sibling Element lives: it breaks the moment the workspace layout or
-// the package's location changes, and it bypasses the dependency graph that
-// already states the relationship.
-// The tree Rest produced. Sky reads Rest and nothing else: the state machine is
-// one-directional, so Output's tree is not an input here (and is stale from the
-// moment Rest's `Root` moved). Resolved through the Rest package when it is
-// installed as one; the sibling path is the interim until then.
-const RestTree = (() => {
-	try {
-		return join(
-			dirname(
-				createRequire(import.meta.url).resolve(
-					"@codeeditorland/rest/package.json",
-				),
-			),
-
-			"Target/Server",
-		);
-	} catch {
-		return join(process.cwd(), "../Rest/Target/Server");
-	}
-})();
-
 // -----------------------------------------------------------------------------
 // OUTPUT PLUGIN PIPELINE
 // -----------------------------------------------------------------------------
@@ -71,6 +45,24 @@ import { defineConfig } from "astro/config";
 // IMPORT CONTEXT & TRIGGER DEBUG LOGGING
 // -----------------------------------------------------------------------------
 import { External, Host, Link, On } from "./Source/Function/Debug";
+
+// Output is a pnpm dependency of this package - `node_modules/@codeeditorland/output`
+// is a link to `Element/Output` - so the tree it publishes is found through the
+// package. A `../Output/Target/...` path would be a second, implicit declaration
+// of where a sibling Element lives: it breaks the moment the workspace layout or
+// the package's location changes, and it bypasses the dependency graph that
+// already states the relationship.
+// The derived tree, resolved through the Rest package - never through Output's.
+// The path inside it is the product path, `Target/Microsoft/VSCode`.
+const RestTree = join(
+	dirname(
+		createRequire(import.meta.url).resolve(
+			"@codeeditorland/rest/package.json",
+		),
+	),
+
+	"Target/Microsoft/VSCode",
+);
 
 // -----------------------------------------------------------------------------
 // BUNDLED-WORKBENCH INPUTS
@@ -917,7 +909,10 @@ export default defineConfig({
 				"astro:build:done": async ({ dir }: { dir: URL }) => {
 					const From = join(RestTree, "extensions.manifest.json");
 
-					const To = join(fileURLToPath(dir), "extensions.manifest.json");
+					const To = join(
+						fileURLToPath(dir),
+						"extensions.manifest.json",
+					);
 
 					try {
 						await copyFile(From, To);

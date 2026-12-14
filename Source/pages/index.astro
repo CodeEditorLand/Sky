@@ -24,11 +24,18 @@ import DefaultWorkbench from "../Workbench/Default.astro";
 import ElectronWorkbench from "../Workbench/Electron/Layout.astro";
 import MountainWorkbench from "../Workbench/Mountain.astro";
 
-// Environment detection ONLY
-const Bundle = process.env["Bundle"] === "true";
-const Mountain = process.env["Mountain"] === "true";
-const Electron = process.env["Electron"] === "true";
-const BrowserProxy = process.env["BrowserProxy"] === "true";
+// Environment detection ONLY.
+//
+// `Variant` is the single name a caller uses; the four booleans remain the
+// mechanism the page already had, so nothing that sets them breaks. Naming the
+// build once is the point - four flags that must agree are four chances to
+// disagree, and the app only ever asks for one shell.
+const Variant = (process.env["Variant"] ?? "").toLowerCase();
+const Bundle = process.env["Bundle"] === "true" || Variant === "bundled";
+const Mountain = process.env["Mountain"] === "true" || Variant === "mountain";
+const Electron = process.env["Electron"] === "true" || Variant === "electron";
+const BrowserProxy =
+	process.env["BrowserProxy"] === "true" || Variant === "browserproxy";
 
 // Bundled-workbench gating. When `Boot=true` and the
 // active workbench has a matching variant in `Pack`,

@@ -29,9 +29,25 @@ import BuildPipeline from "@codeeditorland/output/Configuration/Plugin/Index.js"
 // of where a sibling Element lives: it breaks the moment the workspace layout or
 // the package's location changes, and it bypasses the dependency graph that
 // already states the relationship.
-const OutputPackage = dirname(
-	createRequire(import.meta.url).resolve("@codeeditorland/output/package.json"),
-);
+// The tree Rest produced. Sky reads Rest and nothing else: the state machine is
+// one-directional, so Output's tree is not an input here (and is stale from the
+// moment Rest's `Root` moved). Resolved through the Rest package when it is
+// installed as one; the sibling path is the interim until then.
+const RestTree = (() => {
+	try {
+		return join(
+			dirname(
+				createRequire(import.meta.url).resolve(
+					"@codeeditorland/rest/package.json",
+				),
+			),
+
+			"Target/Server",
+		);
+	} catch {
+		return join(process.cwd(), "../Rest/Target/Server");
+	}
+})();
 
 // -----------------------------------------------------------------------------
 // OUTPUT PLUGIN PIPELINE
@@ -248,10 +264,7 @@ export default defineConfig({
 						// `Supplement` re-added from the dependency's raw
 						// `out/vs`. The tree is served in place instead.
 						VSRootFiles: {
-							OutputRoot: join(
-								OutputPackage,
-								"Target/Microsoft/VSCode",
-							),
+							OutputRoot: RestTree,
 							DependencyOutBuild: resolve(
 								process.cwd(),
 
@@ -276,10 +289,7 @@ export default defineConfig({
 						// of generations the way it did when two stages wrote
 						// different sources into it.
 						VSOutput: {
-							From: join(
-								OutputPackage,
-								"Target/Microsoft/VSCode/out/vs",
-							),
+							From: join(RestTree, "out/vs"),
 
 							To: Destination,
 						},
@@ -905,10 +915,7 @@ export default defineConfig({
 			name: "PlaceExtensionManifest",
 			hooks: {
 				"astro:build:done": async ({ dir }: { dir: URL }) => {
-					const From = join(
-						OutputPackage,
-						"Target/Microsoft/VSCode/extensions.manifest.json",
-					);
+					const From = join(RestTree, "extensions.manifest.json");
 
 					const To = join(fileURLToPath(dir), "extensions.manifest.json");
 

@@ -14,7 +14,7 @@
 		"rootDir": ".",
 		"types": ["astro/client", "astro/env"]
 	},
-	"exclude": ["Target", "../Output"],
+	"exclude": ["Target"],
 	"extends": "@playform/build/jsconfig",
 	"include": ["Source", ".astro/types.d.ts"]
 }

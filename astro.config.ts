@@ -1598,12 +1598,17 @@ export default defineConfig({
 
 					if (!FromOutputVSCode) return null;
 
-					// MistWebSocketTransport lives in Configuration/Service, not VS Code tree
+					// MistWebSocketTransport belongs to Wind (its source lives in
+					// `Wind/Source/Service/`), so it is resolved from Wind's own
+					// output. Output carried a duplicate whose compiled copy was
+					// stale - `Configuration/` stopped being built when the esbuild
+					// step left - and resolving that instead meant loading yesterday's
+					// bytes from a package that is retiring.
 					if (Source === "./MistWebSocketTransport.js") {
 						return resolve(
 							process.cwd(),
 
-							"node_modules/@codeeditorland/output/Configuration/Service/Tauri/Main/Process/MistWebSocketTransport.js",
+							"node_modules/@codeeditorland/wind/Target/Service/MistWebSocketTransport.js",
 						);
 					}
 

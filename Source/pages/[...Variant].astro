@@ -1,0 +1,54 @@
+---
+// The variant routes, emitted conditionally.
+//
+// Every variant is preserved as a component under `Source/Shell/`. This route is
+// the only thing that turns them into pages, and `getStaticPaths` decides which
+// ones exist in this build: the one `Variant` names, or all of them when it is
+// unset. Nothing is generated and then removed - a variant that is not selected
+// is never a route in the first place.
+//
+// `/` is `index.astro`, the app's own entry, which selects a workbench layout
+// from the same environment. These routes are the per-variant URLs beside it.
+import Browser from "../Shell/Browser.astro";
+import BrowserProxy from "../Shell/BrowserProxy.astro";
+import Electron from "../Shell/Electron.astro";
+import Mountain from "../Shell/Mountain.astro";
+import BundledBrowser from "../Shell/Bundled/Browser.astro";
+import BundledElectron from "../Shell/Bundled/Electron.astro";
+import BundledSessions from "../Shell/Bundled/Sessions.astro";
+import BundledWorkbench from "../Shell/Bundled/Workbench.astro";
+import WebviewHost from "../Shell/Mountain/WebviewHost.astro";
+
+const Shells: Record<string, any> = {
+	Browser,
+	BrowserProxy,
+	Electron,
+	Mountain,
+	"Bundled/Browser": BundledBrowser,
+	"Bundled/Electron": BundledElectron,
+	"Bundled/Sessions": BundledSessions,
+	"Bundled/Workbench": BundledWorkbench,
+	"Mountain/WebviewHost": WebviewHost,
+};
+
+export function getStaticPaths() {
+	const Selected = process.env.Variant ?? "";
+
+	// An unknown variant is a build error, not an empty shell: a typo should stop
+	// the build rather than produce a page with no workbench behind it.
+	if (Selected && !(Selected in Shells)) {
+		throw new Error(
+			`Unknown Variant "${Selected}". Known: ${Object.keys(Shells).join(", ")}`,
+		);
+	}
+
+	const Emit = Selected ? [Selected] : Object.keys(Shells);
+
+	return Emit.map((Each) => ({ params: { Variant: Each } }));
+}
+
+const { Variant } = Astro.params;
+const Shell = Shells[Variant ?? "Browser"];
+---
+
+<Shell />

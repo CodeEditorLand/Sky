@@ -719,10 +719,6 @@ export default defineConfig({
 		// imports are deliberately excluded - they may be conditional
 		// (sky-debug / telemetry / bundled-workbench megachunks).
 		//
-		// MUST be registered before CompressBundle: both hook
-		// `astro:build:done` (run in registration order) and CompressBundle
-		// bakes `.br` siblings for `.html` - injecting after it would leave
-		// stale compressed pages.
 		{
 			name: "InjectModulePreload",
 			hooks: {

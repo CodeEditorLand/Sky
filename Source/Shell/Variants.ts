@@ -6,14 +6,23 @@
 // component to render. One list, no drift.
 export const Variants = [
 	"Browser",
+
 	"BrowserProxy",
+
 	"Electron",
+
 	"Mountain",
+
 	"Node",
+
 	"Bundled/Browser",
+
 	"Bundled/Electron",
+
 	"Bundled/Sessions",
+
 	"Bundled/Workbench",
+
 	"Mountain/WebviewHost",
 ] as const;
 

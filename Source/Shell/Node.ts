@@ -16,6 +16,7 @@ export const NodeShell = {
 
 	// What the page loads, relative to that base.
 	Entry: "vs/code/browser/workbench/workbench.js",
+
 	Style: "vs/code/browser/workbench/workbench.css",
 
 	// Where Rest must place the rendered page inside the tree.
@@ -26,10 +27,15 @@ export const NodeShell = {
 	// set is declared and checked rather than trusted.
 	Slots: [
 		"WORKBENCH_WEB_BASE_URL",
+
 		"WORKBENCH_WEB_CONFIGURATION",
+
 		"WORKBENCH_NLS_URL",
+
 		"WORKBENCH_NLS_FALLBACK_URL",
+
 		"WORKBENCH_AUTH_SESSION",
+
 		"WORKBENCH_SCRIPT_NONCE",
 	],
 

@@ -258,7 +258,6 @@ export default defineConfig({
 					// and the tree exists, so a missing tree fails at build time
 					// rather than producing an app that cannot boot.
 					{
-
 						const Required = [
 							join(RestTree, "out/vs"),
 							join(RestTree, "extensions"),
@@ -267,12 +266,16 @@ export default defineConfig({
 
 						for (const Each of Required) {
 							if (!existsSync(Each)) {
-								throw new Error("[Projection] Rest tree incomplete: " + Each + " - run Rest server first.");
+								throw new Error(
+									"[Projection] Rest tree incomplete: " +
+										Each +
+										" - run Rest server first.",
+								);
 							}
 						}
+
 						console.log(`[Projection] tree: ${RestTree}`);
 					}
-
 
 					StepMark("pipeline");
 
@@ -852,6 +855,7 @@ export default defineConfig({
 
 					const To = join(
 						fileURLToPath(dir),
+
 						"extensions.manifest.json",
 					);
 

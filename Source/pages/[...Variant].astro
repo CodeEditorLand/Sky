@@ -9,17 +9,17 @@
 //
 // `/` is `index.astro`, the app's own entry, which selects a workbench layout
 // from the same environment. These routes are the per-variant URLs beside it.
-import { Variants } from "../Shell/Variants";
 import Browser from "../Shell/Browser.astro";
 import BrowserProxy from "../Shell/BrowserProxy.astro";
-import Electron from "../Shell/Electron.astro";
-import Mountain from "../Shell/Mountain.astro";
-import Node from "../Shell/Node.astro";
 import BundledBrowser from "../Shell/Bundled/Browser.astro";
 import BundledElectron from "../Shell/Bundled/Electron.astro";
 import BundledSessions from "../Shell/Bundled/Sessions.astro";
 import BundledWorkbench from "../Shell/Bundled/Workbench.astro";
+import Electron from "../Shell/Electron.astro";
+import Mountain from "../Shell/Mountain.astro";
 import WebviewHost from "../Shell/Mountain/WebviewHost.astro";
+import Node from "../Shell/Node.astro";
+import { Variants } from "../Shell/Variants";
 
 const Shells: Record<string, any> = {
 	Browser,

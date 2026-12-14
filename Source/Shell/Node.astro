@@ -32,6 +32,7 @@ const Template = `<!DOCTYPE html>
 				availableLanguages: {},
 				"*": "{{WORKBENCH_NLS_URL}}"
 			};
+			const workbenchNlsFallbackUrl = "{{WORKBENCH_NLS_FALLBACK_URL}}";
 			const workbenchAuthSession = {{WORKBENCH_AUTH_SESSION}};
 
 			performance.mark("code/didLoadWorkbenchMain");

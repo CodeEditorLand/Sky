@@ -51,7 +51,6 @@ const OutputPackage = dirname(
 import type { Plugin as OutputPlugin } from "@codeeditorland/output/Configuration/Plugin/Type.js";
 import { defineConfig } from "astro/config";
 
-import CompressBundle from "./Source/Function/Build/CompressBundle";
 // -----------------------------------------------------------------------------
 // IMPORT CONTEXT & TRIGGER DEBUG LOGGING
 // -----------------------------------------------------------------------------
@@ -896,7 +895,6 @@ export default defineConfig({
 				},
 			},
 		},
-		!On ? CompressBundle : null,
 		// The extension manifest is DERIVED by Rest (`Rest server` writes it into
 		// the tree it built, from the extensions it just placed) and only PLACED
 		// here: `Mountain/Build.rs` bundles `../Sky/Target/extensions.manifest.json`

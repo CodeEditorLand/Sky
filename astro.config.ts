@@ -14,7 +14,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { request } from "node:https";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
@@ -23,6 +23,16 @@ import { fileURLToPath } from "node:url";
 import ApplyPlugins from "@codeeditorland/output/Configuration/Plugin/Apply.js";
 import { NeedsCopy } from "@codeeditorland/output/Configuration/Plugin/Copy.js";
 import BuildPipeline from "@codeeditorland/output/Configuration/Plugin/Index.js";
+// Output is a pnpm dependency of this package - `node_modules/@codeeditorland/output`
+// is a link to `Element/Output` - so the tree it publishes is found through the
+// package. A `../Output/Target/...` path would be a second, implicit declaration
+// of where a sibling Element lives: it breaks the moment the workspace layout or
+// the package's location changes, and it bypasses the dependency graph that
+// already states the relationship.
+const OutputPackage = dirname(
+	createRequire(import.meta.url).resolve("@codeeditorland/output/package.json"),
+);
+
 // -----------------------------------------------------------------------------
 // OUTPUT PLUGIN PIPELINE
 // -----------------------------------------------------------------------------
@@ -41,7 +51,6 @@ import BuildPipeline from "@codeeditorland/output/Configuration/Plugin/Index.js"
 import type { Plugin as OutputPlugin } from "@codeeditorland/output/Configuration/Plugin/Type.js";
 import { defineConfig } from "astro/config";
 
-import BakeExtensionManifest from "./Source/Function/Build/BakeExtensionManifest";
 import CompressBundle from "./Source/Function/Build/CompressBundle";
 // -----------------------------------------------------------------------------
 // IMPORT CONTEXT & TRIGGER DEBUG LOGGING
@@ -187,20 +196,6 @@ export default defineConfig({
 					};
 
 					const TargetDir = fileURLToPath(dir);
-
-					// Output is a pnpm dependency of this package -
-					// `node_modules/@codeeditorland/output` is a link to
-					// `Element/Output` - so the tree it publishes is found
-					// through the package. A `../Output/Target/...` path would
-					// be a second, implicit declaration of where a sibling
-					// Element lives: it breaks the moment the workspace layout
-					// or the package's location changes, and it bypasses the
-					// dependency graph that already states the relationship.
-					const OutputPackage = dirname(
-						createRequire(import.meta.url).resolve(
-							"@codeeditorland/output/package.json",
-						),
-					);
 
 					const Destination = join(
 						TargetDir,
@@ -902,11 +897,37 @@ export default defineConfig({
 			},
 		},
 		!On ? CompressBundle : null,
-		// BakeExtensionManifest runs in both dev and production so Mountain
-		// always gets a warm extension cache (count>0). It has built-in
-		// staleness detection and only rewrites when a package.json changes,
-		// so it adds <10ms to repeated dev builds once the cache is hot.
-		BakeExtensionManifest,
+		// The extension manifest is DERIVED by Rest (`Rest server` writes it into
+		// the tree it built, from the extensions it just placed) and only PLACED
+		// here: `Mountain/Build.rs` bundles `../Sky/Target/extensions.manifest.json`
+		// as a Tauri resource and `LoadFromCache` reads it as the dev cache, so the
+		// file must exist at this target's root.
+		//
+		// Deriving it here is what made the packaged app ship zero built-in
+		// extensions: the baker scanned `<Sky/Target>/Static/Application/extensions`
+		// first, a directory this pipeline never creates, and reported "No
+		// extensions found" while the derived tree held 91.
+		{
+			name: "PlaceExtensionManifest",
+			hooks: {
+				"astro:build:done": async ({ dir }: { dir: URL }) => {
+					const From = join(
+						OutputPackage,
+						"Target/Microsoft/VSCode/extensions.manifest.json",
+					);
+
+					const To = join(fileURLToPath(dir), "extensions.manifest.json");
+
+					try {
+						await copyFile(From, To);
+					} catch {
+						console.warn(
+							`[PlaceExtensionManifest] no derived manifest at ${From} - run \`Rest server\` first.`,
+						);
+					}
+				},
+			},
+		},
 	],
 
 	output: "static",

@@ -20,9 +20,6 @@ import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import ApplyPlugins from "@codeeditorland/output/Configuration/Plugin/Apply.js";
-import { NeedsCopy } from "@codeeditorland/output/Configuration/Plugin/Copy.js";
-import BuildPipeline from "@codeeditorland/output/Configuration/Plugin/Index.js";
 // -----------------------------------------------------------------------------
 // OUTPUT PLUGIN PIPELINE
 // -----------------------------------------------------------------------------
@@ -38,7 +35,6 @@ import BuildPipeline from "@codeeditorland/output/Configuration/Plugin/Index.js"
 // returning one) with a language-agnostic `Transform` / `Copy` payload.
 // The Rest compiler will consume the same modules once its plugin API is
 // wired up - no duplication or rewrite needed.
-import type { Plugin as OutputPlugin } from "@codeeditorland/output/Configuration/Plugin/Type.js";
 import { defineConfig } from "astro/config";
 
 // -----------------------------------------------------------------------------
@@ -244,94 +240,85 @@ export default defineConfig({
 					//             `npm install` were removed. Sky no longer
 					//             owns a payload; the extensions are served in
 					//             place from the dependency's `.build/extensions`.
-					const Pipeline: OutputPlugin[] = BuildPipeline({
-						// No `VSOutput` / `Supplement`: Sky does not keep a
-						// second copy of VS Code. Both stages copy the same
-						// tree into `Static/Application/vs`, and the copy is
-						// additive-only (`NeedsCopy` skips matching files but
-						// `fs.cp` never deletes the ones the source dropped),
-						// so the destination became a union of every
-						// generation built - 250 MB against Output's 118 MB,
-						// the difference being `test/` that Output prunes and
-						// `Supplement` re-added from the dependency's raw
-						// `out/vs`. The tree is served in place instead.
-						VSRootFiles: {
-							OutputRoot: RestTree,
-							DependencyOutBuild: resolve(
-								process.cwd(),
+					// -------------------------------------------------
+					// Projection of Rest's tree - the only stage left
+					// -------------------------------------------------
+					// Sky no longer runs a pipeline of stages borrowed from
+					// Output. It projects the tree Rest derived into its own
+					// target, and nothing else.
+					//
+					// What decided this, measured on the Rest-built tree:
+					//   - every one of the 26 transform stages reported
+					//     `rewritten=0 stubbed=0`; they are inert on this tree,
+					//     because Rest already compiled, carried, stripped and
+					//     bundled it;
+					//   - the `TauriMainProcessService` stage had no source (Wind
+					//     unbuilt, Output's `Configuration/` no longer compiled),
+					//     no destination, and no consumer - nothing in the
+					//     compiled tree names that module - so it could not
+					//     succeed and would be pointless if it did;
+					//   - the four `@codeeditorland/output/Configuration/Plugin/*`
+					//     imports were the last live references to Output's
+					//     machinery, and Output retires.
+					//
+					// `Static/Application` is emptied by Astro each build, so this
+					// is a projection, not an accumulation: the destination cannot
+					// become a union of generations the way the old additive copy
+					// did (250 MB against Output's 118 MB).
+					{
+						const { cp } = await import("node:fs/promises");
 
-								"../../Dependency/Microsoft/Dependency/Editor/out-build",
-							),
-							DependencyOut: resolve(
-								process.cwd(),
+						const Projection: [string, string][] = [
+							// The workbench tree.
+							[join(RestTree, "out/vs"), join(StaticApplicationDir, "vs")],
 
-								"../../Dependency/Microsoft/Dependency/Editor/out",
-							),
-							Destination: StaticApplicationDir,
-						},
-						// The workbench tree Sky ships. Read from Output's
-						// DERIVED tree, never from the dependency's raw
-						// `out/` (which a clean clone does not have) and
-						// never re-derived here: Output's `Rest server`
-						// already compiled, carried the assets, stripped the
-						// CSS imports, bundled the stylesheets and placed the
-						// icon font, so this stage is a pure projection of one
-						// input. `Target/` is Astro's outDir and is emptied
-						// each build, so the destination cannot become a union
-						// of generations the way it did when two stages wrote
-						// different sources into it.
-						VSOutput: {
-							From: join(RestTree, "out/vs"),
+							// Built-in extensions, scanned by the workbench at
+							// `<tree>/extensions` (the code derives that path from
+							// `builtinExtensionsPath = "vs/../../extensions"`).
+							[
+								join(RestTree, "extensions"),
+								join(StaticApplicationDir, "extensions"),
+							],
 
-							To: Destination,
-						},
-						Worker: {
-							From: resolve(
-								process.cwd(),
+							// The descriptors `out/**` reads through `require`.
+							[
+								join(RestTree, "product.json"),
+								join(StaticApplicationDir, "product.json"),
+							],
+							[
+								join(RestTree, "package.json"),
+								join(StaticApplicationDir, "package.json"),
+							],
 
-								"node_modules/@codeeditorland/worker/Target/Worker.js",
-							),
-							To: join(TargetDir, "Worker.js"),
-						},
-						TauriMainProcessService: {
-							OutputService: resolve(
-								process.cwd(),
+							// The manifest Mountain reads. It is Mountain's
+							// artefact, not the workbench's: the workbench scans
+							// `extensions/` and reads each `package.json`.
+							[
+								join(RestTree, "extensions.manifest.json"),
+								join(fileURLToPath(dir), "extensions.manifest.json"),
+							],
 
-								"node_modules/@codeeditorland/output/Configuration/Service/Tauri/Main/Process/Service.js",
-							),
-							WindService: resolve(
-								process.cwd(),
+							// The worker the page asks for by absolute path
+							// (`window._WORKER = /Worker.js?BASE_REMOTE=...`), so it
+							// must sit at the app root, not inside
+							// `Static/Application`. This one is not VS Code source:
+							// it comes from the Worker Element, which stays as-is.
+							[
+								resolve(
+									process.cwd(),
 
-								"node_modules/@codeeditorland/wind/Target/Service/TauriMainProcessService.js",
-							),
-							Destination: join(
-								Destination,
+									"node_modules/@codeeditorland/worker/Target/Worker.js",
+								),
+								join(TargetDir, "Worker.js"),
+							],
+						];
 
-								"platform",
+						for (const [From, To] of Projection) {
+							await cp(From, To, { recursive: true, force: true });
 
-								"ipc",
-
-								"electron-browser",
-
-								"TauriMainProcessService.js",
-							),
-						},
-						// Forwarded from `Maintain Build`, which
-						// exports `PROFILE=release-electron` (or similar).
-						// Switches CSS handling: `release-*` profiles inline
-						// CSS bytes at build time via `InlineCSSImport`;
-						// other profiles use `StripCSSImport` (runtime
-						// `_LOAD_CSS_WORKER`).
-						Profile:
-							process.env["PROFILE"] ?? process.env["Profile"],
-					});
-
-					await ApplyPlugins({
-						Plugins: Pipeline,
-						Roots: [{ Path: StaticApplicationDir, Role: "app" }],
-						Log: (Message) =>
-							console.log(`[CopyVSCode] ${Message}`),
-					});
+							console.log(`[Projection] ${From} -> ${To}`);
+						}
+					}
 
 					StepMark("pipeline");
 

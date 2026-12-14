@@ -1,0 +1,53 @@
+---
+// The node-powered shell.
+//
+// When the product is node-served, the page IS the server's workbench template:
+// `webClientServer.js:423` reads `vs/code/browser/workbench/workbench.html` and
+// renders it with `renderWorkbenchTemplate`, substituting the slots declared in
+// `Node.ts`. This page renders that template from the declaration - the entry,
+// the stylesheet, the base slot and the slot set are data, not literals buried in
+// markup, so they can be tuned and checked.
+//
+// The template is a string rendered with `set:html` because `{{SLOT}}` would
+// otherwise be read as an Astro expression; the braces are data here, not code.
+import { NodeShell } from "./Node";
+
+const Base = `{{${NodeShell.BaseSlot}}}`;
+
+const Template = `<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<link rel="stylesheet" href="${Base}/${NodeShell.Style}" />
+		<script nonce="{{WORKBENCH_SCRIPT_NONCE}}">performance.mark("code/didStartRenderer");</script>
+	</head>
+	<body>
+		<script nonce="{{WORKBENCH_SCRIPT_NONCE}}">
+			globalThis._VSCODE_FILE_ROOT = "${Base}";
+
+			const workbenchWebConfiguration = {{WORKBENCH_WEB_CONFIGURATION}};
+			const workbenchNlsConfig = {
+				availableLanguages: {},
+				"*": "{{WORKBENCH_NLS_URL}}"
+			};
+			const workbenchAuthSession = {{WORKBENCH_AUTH_SESSION}};
+
+			performance.mark("code/didLoadWorkbenchMain");
+		</script>
+		<script type="module" src="${Base}/${NodeShell.Entry}"></script>
+	</body>
+</html>
+`;
+
+// A missing slot is a build error, not a runtime mystery: the server would render
+// a literal `{{NAME}}` and the workbench would never mount.
+for (const Slot of NodeShell.Slots) {
+	if (!Template.includes(`{{${Slot}}}`)) {
+		throw new Error(`Node shell is missing the ${Slot} slot`);
+	}
+}
+---
+
+<Fragment set:html={Template} />

@@ -14,6 +14,7 @@ import Browser from "../Shell/Browser.astro";
 import BrowserProxy from "../Shell/BrowserProxy.astro";
 import Electron from "../Shell/Electron.astro";
 import Mountain from "../Shell/Mountain.astro";
+import Node from "../Shell/Node.astro";
 import BundledBrowser from "../Shell/Bundled/Browser.astro";
 import BundledElectron from "../Shell/Bundled/Electron.astro";
 import BundledSessions from "../Shell/Bundled/Sessions.astro";
@@ -25,6 +26,7 @@ const Shells: Record<string, any> = {
 	BrowserProxy,
 	Electron,
 	Mountain,
+	"Node": Node,
 	"Bundled/Browser": BundledBrowser,
 	"Bundled/Electron": BundledElectron,
 	"Bundled/Sessions": BundledSessions,

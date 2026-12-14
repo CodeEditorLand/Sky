@@ -9,6 +9,7 @@ export const Variants = [
 	"BrowserProxy",
 	"Electron",
 	"Mountain",
+	"Node",
 	"Bundled/Browser",
 	"Bundled/Electron",
 	"Bundled/Sessions",

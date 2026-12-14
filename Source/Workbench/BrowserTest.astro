@@ -1,0 +1,36 @@
+---
+/**
+ * BrowserTest.astro - Browser VSCode Workbench Test Page
+ * Diagnostic: tests browser workbench in Tauri without Electron polyfills.
+ */
+
+import NLS from "./NLS.astro";
+import TelemetryBridge from "./TelemetryBridge.astro";
+---
+
+<Fragment>
+	<NLS />
+	<TelemetryBridge />
+
+	<script type="module">
+		performance.mark("land:browsertest:preload:start");
+		try {
+			const { default: Install } =
+				await import("@codeeditorland/wind/Target/Function/Install/Function/Install");
+			await Install();
+			performance.mark("land:browsertest:preload:done");
+		} catch {
+			performance.mark("land:browsertest:preload:error");
+		}
+	</script>
+
+	<script is:inline type="module">
+		try {
+			performance.mark("land:browsertest:workbench:start");
+			await import("/vs/code/browser/workbench/workbench.js");
+			performance.mark("land:browsertest:workbench:loaded");
+		} catch {
+			performance.mark("land:browsertest:workbench:error");
+		}
+	</script>
+</Fragment>

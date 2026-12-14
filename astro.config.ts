@@ -48,8 +48,7 @@ import { External, Host, Link, On } from "./Source/Function/Debug";
 // of where a sibling Element lives: it breaks the moment the workspace layout or
 // the package's location changes, and it bypasses the dependency graph that
 // already states the relationship.
-// The derived tree, resolved through the Rest package - never through Output's.
-// The path inside it is the product path, `Target/Microsoft/VSCode`.
+// The tree Rest derives, resolved through its package (product path inside).
 const RestTree = join(
 	dirname(
 		createRequire(import.meta.url).resolve(
@@ -241,83 +240,39 @@ export default defineConfig({
 					//             owns a payload; the extensions are served in
 					//             place from the dependency's `.build/extensions`.
 					// -------------------------------------------------
-					// Projection of Rest's tree - the only stage left
+					// No projection: the tree is referenced, not copied
 					// -------------------------------------------------
-					// Sky no longer runs a pipeline of stages borrowed from
-					// Output. It projects the tree Rest derived into its own
-					// target, and nothing else.
+					// The Rest tree is a pnpm dependency (`@codeeditorland/rest`),
+					// so Sky does not copy it anywhere. Copying was the old
+					// shape and it is the reason the destination once became a
+					// union of generations: an additive copy never deletes what
+					// the source dropped.
 					//
-					// What decided this, measured on the Rest-built tree:
-					//   - every one of the 26 transform stages reported
-					//     `rewritten=0 stubbed=0`; they are inert on this tree,
-					//     because Rest already compiled, carried, stripped and
-					//     bundled it;
-					//   - the `TauriMainProcessService` stage had no source (Wind
-					//     unbuilt, Output's `Configuration/` no longer compiled),
-					//     no destination, and no consumer - nothing in the
-					//     compiled tree names that module - so it could not
-					//     succeed and would be pointless if it did;
-					//   - the four `@codeeditorland/output/Configuration/Plugin/*`
-					//     imports were the last live references to Output's
-					//     machinery, and Output retires.
+					// Who references the tree instead:
+					//   - the app: `Mountain/tauri.conf.json` maps
+					//     `../Rest/Target/Microsoft/VSCode/...` into the bundle as
+					//     `Static/Application/...` — a declared resource mapping,
+					//     resolved at package time, not a build-time copy;
+					//   - the server product: `serve.js` serves the tree in place;
+					//   - the bundler: resolves through the same package.
 					//
-					// `Static/Application` is emptied by Astro each build, so this
-					// is a projection, not an accumulation: the destination cannot
-					// become a union of generations the way the old additive copy
-					// did (250 MB against Output's 118 MB).
+					// What is asserted here is only that the dependency resolves
+					// and the tree exists, so a missing tree fails at build time
+					// rather than producing an app that cannot boot.
 					{
-						const { cp } = await import("node:fs/promises");
 
-						const Projection: [string, string][] = [
-							// The workbench tree.
-							[join(RestTree, "out/vs"), join(StaticApplicationDir, "vs")],
-
-							// Built-in extensions, scanned by the workbench at
-							// `<tree>/extensions` (the code derives that path from
-							// `builtinExtensionsPath = "vs/../../extensions"`).
-							[
-								join(RestTree, "extensions"),
-								join(StaticApplicationDir, "extensions"),
-							],
-
-							// The descriptors `out/**` reads through `require`.
-							[
-								join(RestTree, "product.json"),
-								join(StaticApplicationDir, "product.json"),
-							],
-							[
-								join(RestTree, "package.json"),
-								join(StaticApplicationDir, "package.json"),
-							],
-
-							// The manifest Mountain reads. It is Mountain's
-							// artefact, not the workbench's: the workbench scans
-							// `extensions/` and reads each `package.json`.
-							[
-								join(RestTree, "extensions.manifest.json"),
-								join(fileURLToPath(dir), "extensions.manifest.json"),
-							],
-
-							// The worker the page asks for by absolute path
-							// (`window._WORKER = /Worker.js?BASE_REMOTE=...`), so it
-							// must sit at the app root, not inside
-							// `Static/Application`. This one is not VS Code source:
-							// it comes from the Worker Element, which stays as-is.
-							[
-								resolve(
-									process.cwd(),
-
-									"node_modules/@codeeditorland/worker/Target/Worker.js",
-								),
-								join(TargetDir, "Worker.js"),
-							],
+						const Required = [
+							join(RestTree, "out/vs"),
+							join(RestTree, "extensions"),
+							join(RestTree, "extensions.manifest.json"),
 						];
 
-						for (const [From, To] of Projection) {
-							await cp(From, To, { recursive: true, force: true });
-
-							console.log(`[Projection] ${From} -> ${To}`);
+						for (const Each of Required) {
+							if (!existsSync(Each)) {
+								throw new Error("[Projection] Rest tree incomplete: " + Each + " - run Rest server first.");
+							}
 						}
+						console.log(`[Projection] tree: ${RestTree}`);
 					}
 
 					StepMark("pipeline");

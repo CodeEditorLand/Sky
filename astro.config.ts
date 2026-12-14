@@ -16,7 +16,8 @@
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { request } from "node:https";
-import { join, resolve } from "node:path";
+import { createRequire } from "node:module";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import ApplyPlugins from "@codeeditorland/output/Configuration/Plugin/Apply.js";
@@ -187,6 +188,20 @@ export default defineConfig({
 
 					const TargetDir = fileURLToPath(dir);
 
+					// Output is a pnpm dependency of this package -
+					// `node_modules/@codeeditorland/output` is a link to
+					// `Element/Output` - so the tree it publishes is found
+					// through the package. A `../Output/Target/...` path would
+					// be a second, implicit declaration of where a sibling
+					// Element lives: it breaks the moment the workspace layout
+					// or the package's location changes, and it bypasses the
+					// dependency graph that already states the relationship.
+					const OutputPackage = dirname(
+						createRequire(import.meta.url).resolve(
+							"@codeeditorland/output/package.json",
+						),
+					);
+
 					const Destination = join(
 						TargetDir,
 
@@ -239,10 +254,9 @@ export default defineConfig({
 						// `Supplement` re-added from the dependency's raw
 						// `out/vs`. The tree is served in place instead.
 						VSRootFiles: {
-							OutputRoot: resolve(
-								process.cwd(),
-
-								"../Output/Target/Microsoft/VSCode",
+							OutputRoot: join(
+								OutputPackage,
+								"Target/Microsoft/VSCode",
 							),
 							DependencyOutBuild: resolve(
 								process.cwd(),
@@ -256,6 +270,25 @@ export default defineConfig({
 							),
 							Destination: StaticApplicationDir,
 						},
+						// The workbench tree Sky ships. Read from Output's
+						// DERIVED tree, never from the dependency's raw
+						// `out/` (which a clean clone does not have) and
+						// never re-derived here: Output's `Rest server`
+						// already compiled, carried the assets, stripped the
+						// CSS imports, bundled the stylesheets and placed the
+						// icon font, so this stage is a pure projection of one
+						// input. `Target/` is Astro's outDir and is emptied
+						// each build, so the destination cannot become a union
+						// of generations the way it did when two stages wrote
+						// different sources into it.
+						VSOutput: {
+							From: join(
+								OutputPackage,
+								"Target/Microsoft/VSCode/out/vs",
+							),
+
+							To: Destination,
+						},
 						Worker: {
 							From: resolve(
 								process.cwd(),
@@ -263,26 +296,6 @@ export default defineConfig({
 								"node_modules/@codeeditorland/worker/Target/Worker.js",
 							),
 							To: join(TargetDir, "Worker.js"),
-						},
-						NodeModules: {
-							LocalRoot: resolve(process.cwd(), "node_modules"),
-							DependencyRoot: resolve(
-								process.cwd(),
-
-								"../../Dependency/Microsoft/Dependency/Editor/node_modules",
-							),
-							Destination: join(
-								TargetDir,
-
-								"Static/Application/node_modules",
-							),
-						},
-						Addons: {
-							Destination: join(
-								TargetDir,
-
-								"Static/Application/node_modules",
-							),
 						},
 						TauriMainProcessService: {
 							OutputService: resolve(

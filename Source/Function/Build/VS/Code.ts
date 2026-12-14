@@ -19,7 +19,7 @@ import process from "node:process";
  *
  * This should be called during the build process before Vite/Rollup starts.
  * It ensures that:
- * - node_modules/@codeeditorland/output/Target/Microsoft/VSCode/vs/ exists
+ * - node_modules/@codeeditorland/rest/Target/Microsoft/VSCode/vs/ exists
  * - All VSCode workbench files are present with correct relative paths
  *
  * Sources (in order of preference):
@@ -27,7 +27,7 @@ import process from "node:process";
  * 2. Dependency/Microsoft/Dependency/Editor/out/ (from VSCode build)
  *
  * Destination:
- *   node_modules/@codeeditorland/output/Target/Microsoft/VSCode/
+ *   node_modules/@codeeditorland/rest/Target/Microsoft/VSCode/
  *
  * Note: This copies the entire vs/ directory structure to preserve
  *   relative import paths used by VSCode modules.
@@ -35,7 +35,7 @@ import process from "node:process";
 export async function copyVSCodeOutput(): Promise<void> {
 
 	const VSCodeOutput =
-		"node_modules/@codeeditorland/output/Target/Microsoft/VSCode";
+		"node_modules/@codeeditorland/rest/Target/Microsoft/VSCode";
 
 	// Ensure destination directory exists
 	await mkdir(VSCodeOutput, { recursive: true });

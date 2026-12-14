@@ -33,7 +33,7 @@ if (
 
 performance.mark("land:bundled:sessions:start");
 
-await import("@codeeditorland/output/Target/Microsoft/VSCode/vs/sessions/browser/workbench.js");
+await import("@codeeditorland/rest/Target/Microsoft/VSCode/vs/sessions/browser/workbench.js");
 
 performance.mark("land:bundled:sessions:imported");
 

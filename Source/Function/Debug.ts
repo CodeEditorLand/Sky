@@ -7,10 +7,14 @@ export { On } from "./Shared";
 // Compute paths based on current working directory (Sky package root when building)
 const cwd = process.cwd();
 
-// Relative path from Sky package root to workspace root node_modules
-// Sky is at Element/Sky, workspace root is Land/
+// Relative path from Sky package root to the tree Rest produced.
+//
+// This resolved through `@codeeditorland/output` - a component that no longer
+// produces the tree - while `astro.config.ts` resolved the same tree through
+// `@codeeditorland/rest`. Two declarations of one location: a build could pass
+// validation against one and bundle from the other.
 const VSCodeOutputRelative =
-	"../../node_modules/@codeeditorland/output/Target/Microsoft/VSCode";
+	"../../node_modules/@codeeditorland/rest/Target/Microsoft/VSCode";
 
 // Ensure forward slashes for glob patterns
 const toGlob = (p: string) => p.split(/\\/).join("/");
@@ -26,9 +30,9 @@ export const Host =
 // Link: Modules to exclude from Vite optimization
 // Used in optimizeDeps.exclude
 export const Link = [
-	"@codeeditorland/output",
+	"@codeeditorland/rest",
 
-	"@codeeditorland/output/Target/Microsoft/VSCode/vs",
+	"@codeeditorland/rest/Target/Microsoft/VSCode/vs",
 
 	"monaco-editor",
 ];
@@ -37,8 +41,6 @@ export const Link = [
 // Used in rollupOptions.external
 // These are VSCode telemetry dependencies that shouldn't be bundled
 export const External = [
-	"@codeeditorland/output",
-
 	"monaco-editor",
 
 	"@microsoft/1ds-post-js",
@@ -67,12 +69,8 @@ export async function validateVSCodeOutput(): Promise<boolean> {
 
 		const path = await import("node:path");
 
-		// Compute VSCode output path from the Output package
-		const VSCodeOutput = path.join(
-			cwd,
-
-			"../../node_modules/@codeeditorland/output/Target/Microsoft/VSCode",
-		);
+		// Compute the tree path from the package that produces it.
+		const VSCodeOutput = path.join(cwd, VSCodeOutputRelative);
 
 		const VSCodeVS = path.join(VSCodeOutput, "vs");
 

@@ -72,7 +72,7 @@ performance.mark("land:bundled:electron:start");
 // workbench.js's `load()` chain. Pre-importing meant desktop.main.js
 // evaluated before that setup, mode-detected as "web", skipped every
 // Electron registration, and surfaced as ENOPRO file-system errors.
-await import("@codeeditorland/output/Target/Microsoft/VSCode/vs/code/electron-browser/workbench/workbench.js");
+await import("@codeeditorland/rest/Target/Microsoft/VSCode/vs/code/electron-browser/workbench/workbench.js");
 
 performance.mark("land:bundled:electron:imported");
 

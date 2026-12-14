@@ -32,7 +32,7 @@ if (
 
 performance.mark("land:bundled:browser:start");
 
-await import("@codeeditorland/output/Target/Microsoft/VSCode/vs/code/browser/workbench/workbench.js");
+await import("@codeeditorland/rest/Target/Microsoft/VSCode/vs/code/browser/workbench/workbench.js");
 
 performance.mark("land:bundled:browser:imported");
 

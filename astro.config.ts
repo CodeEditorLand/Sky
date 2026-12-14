@@ -108,8 +108,6 @@ const BundledActive = BundledList.length > 0;
 const External: (string | RegExp)[] = BundledActive
 	? ["vscode"]
 	: [
-			"@codeeditorland/output",
-
 			"monaco-editor",
 
 			"@microsoft/1ds-post-js",

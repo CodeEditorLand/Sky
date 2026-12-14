@@ -1041,10 +1041,10 @@ export default defineConfig({
 									"/Output/Target/Microsoft/VSCode/",
 								) ||
 								NormalisedID.includes(
-									"@codeeditorland/output/Target/Microsoft/VSCode/",
+									"@codeeditorland/rest/Target/Microsoft/VSCode/",
 								) ||
 								NormalisedID.includes(
-									"/output/Target/Microsoft/VSCode/",
+									"/rest/Target/Microsoft/VSCode/",
 								)
 							) {
 								return true;
@@ -1573,7 +1573,7 @@ export default defineConfig({
 			//     TauriMainProcessService.js; file was never placed next to it
 			//     in the VS Code tree. Redirect to Output/Configuration/Service/.
 			//
-			//  2. `@codeeditorland/output/Target/Microsoft/VSCode/…` - self-
+			//  2. `@codeeditorland/rest/Target/Microsoft/VSCode/…` - self-
 			//     referential package import from the same injected file.
 			//     Rollup's symlink-resolved importer path breaks the node_modules
 			//     lookup. Convert to an absolute disk path instead.
@@ -1592,7 +1592,7 @@ export default defineConfig({
 							"/Output/Target/Microsoft/VSCode/",
 						) ||
 						ImporterNorm.includes(
-							"/@codeeditorland/output/Target/Microsoft/VSCode/",
+							"/@codeeditorland/rest/Target/Microsoft/VSCode/",
 						);
 
 					if (!FromOutputVSCode) return null;
@@ -1606,10 +1606,10 @@ export default defineConfig({
 						);
 					}
 
-					// Self-referential @codeeditorland/output/Target/Microsoft/VSCode/…
+					// Self-referential @codeeditorland/rest/Target/Microsoft/VSCode/…
 					// imports: strip the package prefix, resolve to disk path
 					const OutputVSCodePrefix =
-						"@codeeditorland/output/Target/Microsoft/VSCode/";
+						"@codeeditorland/rest/Target/Microsoft/VSCode/";
 
 					if (Source.startsWith(OutputVSCodePrefix)) {
 						const RelPath = Source.slice(OutputVSCodePrefix.length);
@@ -1617,7 +1617,7 @@ export default defineConfig({
 						return resolve(
 							process.cwd(),
 
-							`node_modules/@codeeditorland/output/Target/Microsoft/VSCode/${RelPath}`,
+							`node_modules/@codeeditorland/rest/Target/Microsoft/VSCode/${RelPath}`,
 						);
 					}
 

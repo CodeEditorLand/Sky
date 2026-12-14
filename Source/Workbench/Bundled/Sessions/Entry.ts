@@ -2,9 +2,9 @@
  * Bundled Sessions workbench entry - Rollup graph root.
  *
  * Counterpart to Bundled/Electron/Entry.ts targeting the Sessions
- * workbench shape at `vs/sessions/browser/workbench.js`. The Sessions
- * tree is Land-specific (not present in stock VS Code's `out-build`);
- * adjust the import target if the on-disk path differs.
+ * workbench shape at `out/vs/sessions/browser/workbench.js` inside the tree
+ * Rest produced. The path is verified against that tree rather than assumed:
+ * `sessions/browser/workbench.js` is present, so the target is not a guess.
  */
 
 if (
@@ -33,7 +33,7 @@ if (
 
 performance.mark("land:bundled:sessions:start");
 
-await import("@codeeditorland/rest/Target/Microsoft/VSCode/vs/sessions/browser/workbench.js");
+await import("@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/sessions/browser/workbench.js");
 
 performance.mark("land:bundled:sessions:imported");
 

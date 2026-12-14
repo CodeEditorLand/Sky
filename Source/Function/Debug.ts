@@ -14,7 +14,7 @@ const cwd = process.cwd();
 // `@codeeditorland/rest`. Two declarations of one location: a build could pass
 // validation against one and bundle from the other.
 const VSCodeOutputRelative =
-	"../../node_modules/@codeeditorland/rest/Target/Microsoft/VSCode";
+	"../../node_modules/@codeeditorland/rest/Target/Microsoft/VSCode/out";
 
 // Ensure forward slashes for glob patterns
 const toGlob = (p: string) => p.split(/\\/).join("/");
@@ -32,7 +32,7 @@ export const Host =
 export const Link = [
 	"@codeeditorland/rest",
 
-	"@codeeditorland/rest/Target/Microsoft/VSCode/vs",
+	"@codeeditorland/rest/Target/Microsoft/VSCode/out/vs",
 
 	"monaco-editor",
 ];

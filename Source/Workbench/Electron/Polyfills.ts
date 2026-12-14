@@ -13,14 +13,15 @@
  */
 
 try {
-	// The polyfills live in `Element/Output/Source/Polyfill/*`, and this
-	// imports that **source**. It used to import
-	// `@codeeditorland/output/Configuration/Polyfill/*.js` - the output of an
-	// esbuild step that no longer runs, so the path resolved only on a machine
-	// where an old build had left the directory behind and never on a clean
-	// clone. A consumer that imports another component's build product is
-	// reading a file nobody promises to write; a consumer that imports its
-	// source is reading a file the repository holds.
+	// The polyfills are Sky's own: `Source/Function/Polyfill/*`, imported here
+	// by relative path. They used to live in `Element/Output` and be imported as
+	// `@codeeditorland/output/Configuration/Polyfill/*.js` - a directory written
+	// by an esbuild step that no longer runs, so the import resolved only on a
+	// machine where an old build had left it behind and never on a clean clone.
+	//
+	// They polyfill Electron APIs for the webview Sky builds, so they belong to
+	// Sky. A component that loads a payload should own it; importing another
+	// component's build product is reading a file nobody promises to write.
 	//
 	// Telemetry MUST load first - it installs
 	// `globalThis.__LAND_POLYFILL_TELEMETRY__` which the other polyfills

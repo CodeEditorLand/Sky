@@ -14,8 +14,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { spawn } from "node:child_process";
-import { constants, existsSync } from "node:fs";
-import { cp, readdir, readFile, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { request } from "node:https";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -438,18 +438,21 @@ export default defineConfig({
 					//             backfill (Mountain-schema coupled)
 					//   Step 8b - same block as Step 8 (config defaults)
 					//   Step 9  - desktop.main.js checkpoint logging
-					//   Step 13 - built-in extension copy + npm install
-					//             (no esbuild-plugin lifecycle hook
-					//             supports spawning `npm install`)
+					//   Step 13 - retired: the built-in extension copy and its
+					//             `npm install` were removed. Sky no longer
+					//             owns a payload; the extensions are served in
+					//             place from the dependency's `.build/extensions`.
 					const Pipeline: OutputPlugin[] = BuildPipeline({
-						VSOutput: {
-							From: resolve(
-								process.cwd(),
-
-								"../Output/Target/Microsoft/VSCode/vs",
-							),
-							To: Destination,
-						},
+						// No `VSOutput` / `Supplement`: Sky does not keep a
+						// second copy of VS Code. Both stages copy the same
+						// tree into `Static/Application/vs`, and the copy is
+						// additive-only (`NeedsCopy` skips matching files but
+						// `fs.cp` never deletes the ones the source dropped),
+						// so the destination became a union of every
+						// generation built - 250 MB against Output's 118 MB,
+						// the difference being `test/` that Output prunes and
+						// `Supplement` re-added from the dependency's raw
+						// `out/vs`. The tree is served in place instead.
 						VSRootFiles: {
 							OutputRoot: resolve(
 								process.cwd(),
@@ -467,14 +470,6 @@ export default defineConfig({
 								"../../Dependency/Microsoft/Dependency/Editor/out",
 							),
 							Destination: StaticApplicationDir,
-						},
-						Supplement: {
-							From: resolve(
-								process.cwd(),
-
-								"../../Dependency/Microsoft/Dependency/Editor/out/vs",
-							),
-							To: Destination,
 						},
 						Worker: {
 							From: resolve(
@@ -561,9 +556,8 @@ export default defineConfig({
 					//   Step 9  - desktop.main.js perf-mark checkpoints
 					//             (CP1..CP6) - Mountain-specific
 					//             instrumentation.
-					//   Step 13 - built-in extension copy + `npm install`
-					//             spawn - esbuild plugins have no post-
-					//             build external-command hook.
+					//   Step 13 - retired with the extension copy (see the
+					//             `astro:build:done` hook below).
 					// Step 8: When Electron=true, patch workbench.js to surface
 					// errors from the async IIFE. The original code does NOT await
 					// result.main(configuration) and has no unhandledrejection
@@ -841,187 +835,22 @@ export default defineConfig({
 						}
 					}
 
-					// Step 13: Copy built-in extensions.
-					// Primary: .build/extensions/ (compiled via gulp compile-extensions-build)
-					// Fallback: extensions/ (source - themes, snippets, grammars work uncompiled)
-					// Mountain scans Static/Application/extensions/ at startup.
+					// Step 13 retired: Sky no longer copies the built-in
+					// extensions into its own Astro output. The copy was the
+					// second-largest artefact in the build (210 MB) and, like
+					// the `vs` copy, additive-only - `NeedsCopy` skips matching
+					// files but never removes the ones the source dropped, so
+					// the destination was a union of every generation built.
+					// The extensions are served in place from the dependency's
+					// `.build/extensions` instead.
 					//
-					// Atom J2: `debug-electron-minimal` / `release-electron-minimal`
-					// profiles set `Skip=true` so the
-					// shipping bundle excludes every bundled extension. Mountain's
-					// Scanner observes the same flag (Atom J3) and returns early
-					// for the built-in fallback paths, so the runtime matches the
-					// zero-on-disk state.
-					if (process.env["Skip"] === "true") {
-						console.log(
-							"[CopyVSCode] Step 13: Skip=true - skipping built-in extension copy",
-						);
-					} else {
-						const ExtensionsTarget = join(
-							TargetDir,
-
-							"Static/Application/extensions",
-						);
-
-						const ExtensionsSources = [
-							resolve(
-								process.cwd(),
-
-								"../../Dependency/Microsoft/Dependency/Editor/.build/extensions",
-							),
-							resolve(
-								process.cwd(),
-
-								"../../Dependency/Microsoft/Dependency/Editor/extensions",
-							),
-						];
-
-						let ExtensionsCopied = false;
-
-						// Atom S1: auto-install runtime deps into each
-						// copied extension so Cocoon doesn't crash on
-						// `require('byline')` etc. when the source tree
-						// omitted `node_modules/`. Toggle via
-						// `Install=false` for CI
-						// runs that pre-populate the cache.
-						const AutoInstallDeps =
-							process.env["Install"] !== "false";
-
-						const InstallLog: Array<{
-							Name: string;
-
-							Installed: number;
-						}> = [];
-
-						const BundleWarnings: string[] = [];
-
-						for (const ExtensionsSource of ExtensionsSources) {
-							try {
-								const ExtDirs = await readdir(ExtensionsSource);
-
-								let Copied = 0;
-
-								for (const Ext of ExtDirs) {
-									const Source = join(ExtensionsSource, Ext);
-
-									const PkgPath = join(
-										Source,
-
-										"package.json",
-									);
-
-									try {
-										const PkgRaw = await readFile(
-											PkgPath,
-
-											"utf8",
-										);
-
-										const Dest = join(
-											ExtensionsTarget,
-
-											Ext,
-										);
-
-										await cp(Source, Dest, {
-											recursive: true,
-											filter: NeedsCopy,
-											// Clone blocks rather than duplicate them, so the
-											// 94 built-in extensions share storage with the
-											// upstream tree until something writes to them.
-											mode: constants.COPYFILE_FICLONE,
-										});
-
-										Copied++;
-
-										if (AutoInstallDeps) {
-											const Outcome =
-												await InstallExtensionDeps(
-													Dest,
-
-													PkgRaw,
-												);
-
-											if (Outcome.Installed > 0) {
-												InstallLog.push({
-													Name: Ext,
-													Installed:
-														Outcome.Installed,
-												});
-											}
-
-											if (Outcome.BundleWarning) {
-												BundleWarnings.push(
-													`${Ext}: ${Outcome.BundleWarning}`,
-												);
-											}
-										}
-									} catch {
-										// Skip dirs without package.json or broken extensions
-									}
-								}
-
-								if (Copied > 0) {
-									console.log(
-										`[CopyVSCode] Step 13: Copied ${Copied} built-in extensions from ${ExtensionsSource}`,
-									);
-
-									ExtensionsCopied = true;
-
-									break;
-								}
-							} catch {
-								// Source dir not found, try next
-							}
-						}
-
-						if (!ExtensionsCopied) {
-							console.warn(
-								"[CopyVSCode] Step 13: No built-in extensions found",
-							);
-						}
-
-						if (InstallLog.length > 0) {
-							const Total = InstallLog.reduce(
-								(Sum, Item) => Sum + Item.Installed,
-
-								0,
-							);
-
-							console.log(
-								`[CopyVSCode] Step 13: Auto-installed runtime deps for ${InstallLog.length} extension(s), ${Total} packages total`,
-							);
-
-							for (const Item of InstallLog) {
-								console.log(
-									`[CopyVSCode] Step 13:   - ${Item.Name} (${Item.Installed} packages)`,
-								);
-							}
-						}
-
-						if (BundleWarnings.length > 0) {
-							// Missing browser bundles are the normal state when
-							// the Electron profile is the primary target - the
-							// warning only matters when someone is explicitly
-							// working on the browser workbench. Gate behind
-							// `Warn=true` so the
-							// default build output stays clean; opt in by
-							// exporting the flag in the shell or
-							// `.env.Land.Local`. Preserve the call-to-action at
-							// the end so the opt-in output is self-explanatory.
-							if (process.env["Warn"] === "true") {
-								for (const Warning of BundleWarnings) {
-									console.warn(
-										`[CopyVSCode] Step 13: bundle warning - ${Warning}`,
-									);
-								}
-
-								console.warn(
-									`[CopyVSCode] Step 13: run 'npm run compile-web-extensions-build' in Dependency/Microsoft/Dependency/Editor/ to generate missing browser bundles`,
-								);
-							}
-						}
-					}
+					// The per-extension `npm install` that lived here (Atom S1:
+					// runtime deps so Cocoon does not crash on
+					// `require('byline')`) went with it. Reinstating it belongs
+					// with the tree that is actually served, not with a copy
+					// that no longer exists - `Skip=true` still suppresses
+					// built-in extensions at runtime, which Mountain's Scanner
+					// observes independently.
 
 					StepMark("done");
 

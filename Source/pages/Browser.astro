@@ -1,2 +1,249 @@
-<<<CCR:398e4e698a794abf6275af6ba07b350750b56c96|source_code|5000>>>
-[code:0fns 219L]
+---
+/**
+ * Browser.astro - Direct Browser Workbench Entry Point
+ *
+ * This page provides direct access to the Browser workbench without
+ * requiring environment variable configuration.
+ *
+ * Route: /Browser
+ * Workbench: Browser (Web-based VSCode workbench)
+ */
+
+import Layout from "../Function/Markup/Base.astro";
+import { Bust, On } from "../Function/Shared";
+import BrowserWorkbench from "../Workbench/Browser.astro";
+
+// Environment detection
+const Bundle = process.env["Bundle"] === "true";
+
+// The worker path only. `BASE_REMOTE` is added at runtime, because
+// `Astro.url.origin` is the origin the site was BUILT for, not the port the
+// app is served on.
+const Worker = "/Worker.js";
+---
+
+<Layout>
+	<!-- Content Security Policy -->
+	<meta
+		http-equiv="Content-Security-Policy"
+		content={((
+			Configuration: Record<
+				string,
+				string[] | boolean | null | undefined
+			>,
+		): string => {
+			const Policy: string[] = [];
+
+			for (const Directive in Configuration) {
+				if (
+					Object.prototype.hasOwnProperty.call(
+						Configuration,
+						Directive,
+					)
+				) {
+					const Value = Configuration[Directive];
+
+					if (
+						Value === null ||
+						Value === undefined ||
+						Value === false
+					) {
+						continue;
+					}
+
+					if (Value === true) {
+						Policy.push(Directive);
+					} else if (Array.isArray(Value) && Value.length > 0) {
+						Policy.push(`${Directive} ${Value.join(" ")}`);
+					}
+				}
+			}
+
+			return Policy.join("; ");
+		})({
+			"default-src": ["'none'"],
+			"img-src": [
+				"'self'",
+				"data:",
+				"blob:",
+				"vscode-remote-resource:",
+				"vscode-managed-remote-resource:",
+				"vscode-file:",
+				"vscode-webview-resource:",
+				"http://localhost:*",
+				"https://tauri.localhost",
+				"https:",
+			],
+			"manifest-src": [
+				"'self'",
+				"http://localhost:*",
+				"https://tauri.localhost",
+			],
+			"media-src": [
+				"'self'",
+				"http://localhost:*",
+				"https://tauri.localhost",
+			],
+			"frame-src": [
+				"'self'",
+				"vscode-webview:",
+				"vscode-webview.net",
+				"*.vscode-cdn.net",
+				"*.vscode-webview.net",
+				"http://localhost:*",
+				"https://tauri.localhost",
+			],
+			"script-src": [
+				"'self'",
+				"'unsafe-inline'",
+				"'unsafe-eval'",
+				"blob:",
+				"vscode-file:",
+				"vscode-file://vscode-app",
+				"http://localhost:*",
+				"https://tauri.localhost",
+				"https://eu-assets.i.posthog.com",
+			],
+			"style-src": [
+				"'self'",
+				"'unsafe-inline'",
+				"vscode-file:",
+				"http://localhost:*",
+				"https://tauri.localhost",
+			],
+			"connect-src": [
+				"'self'",
+				"blob:",
+				"ipc:",
+				"vscode-file:",
+				"vscode-file://vscode-app",
+				"http://localhost:*",
+				// Loopback IPv4 + IPv6 - covers the OTLP collector
+				// (127.0.0.1:4318) when `Inspect=1` / `OTLPEnabled=true`
+				// fires the exporter.
+				"http://127.0.0.1:*",
+				"https://tauri.localhost",
+				"wss://tauri.localhost",
+				"https:",
+			],
+			"font-src": [
+				"'self'",
+				"vscode-remote-resource:",
+				"vscode-managed-remote-resource:",
+				"http://localhost:*",
+				"https://tauri.localhost",
+			],
+			"trusted-types": [
+				"WorkerApplication",
+				"amdLoader",
+				"cellRendererEditorText",
+				"defaultWorkerFactory",
+				"diffEditorWidget",
+				"diffReview",
+				"domLineBreaksComputer",
+				"dompurify",
+				"editorGhostText",
+				"editorViewLayer",
+				"htmlToMarkdown",
+				"notebookRenderer",
+				"stickyScrollViewLayer",
+				"tokenizeToString",
+				"notebookChatEditController",
+				"richScreenReaderContent",
+				"collapsedCellPreview",
+				"chatDebugTokenizer",
+			],
+			"frame-src": [
+				"'self'",
+				"vscode-webview:",
+				"vscode-webview.net",
+				"*.vscode-cdn.net",
+				"*.vscode-webview.net",
+				"http://localhost:*",
+				"https://tauri.localhost",
+				"https://*.vscode-cdn.net",
+			],
+			"block-all-mixed-content": true,
+			"upgrade-insecure-requests": false,
+		})}
+		slot="Meta"
+	/>
+
+	<!-- VSCode Workbench Configuration -->
+	<meta
+		id="vscode-workbench-web-configuration"
+		data-settings={JSON.stringify({
+			remoteAuthority: "",
+			serverBasePath: "/",
+			connectionToken: "dummy-token",
+			enableWorkspaceTrust: false,
+			settingsSyncOptions: { enabled: false },
+			productConfiguration: {
+				embedderIdentifier: "browser",
+				nameShort: "FIDDEE",
+				nameLong: "FIDDEE",
+				applicationName: "fiddee",
+			},
+			developmentOptions: {
+				logLevel: On ? 2 : 0,
+				enableSmokeTestDriver: On,
+			},
+		})}
+		slot="Meta"
+	/>
+
+	<!-- VSCode Auth Session -->
+	<meta
+		id="vscode-workbench-auth-session"
+		data-settings={JSON.stringify({})}
+		slot="Meta"
+	/>
+
+	<!-- Worker Configuration -->
+	<script
+		is:inline
+		type="module"
+		define:vars={{ Worker: Bust(Worker) }}
+		slot="Head">
+		// @ts-expect-error
+		const Separator = Worker.includes("?") ? "&" : "?";
+
+		window._WORKER = `${Worker}${Separator}BASE_REMOTE=${encodeURIComponent(window.location.origin)}`;
+	</script>
+
+	<!-- Bootstrap Configuration -->
+	<script is:inline type="module" slot="Head" define:vars={{ On }}>
+		// @ts-expect-error
+		globalThis.__BOOTSTRAP_DEBUG__ = On;
+	</script>
+
+	<!-- Worker Scripts -->
+	{Bundle ? (
+		<Fragment>
+			<script>
+				import "@codeeditorland/worker/Target/Worker/CSS/Load.js";
+				import "@codeeditorland/worker/Target/Worker/Policy.js";
+				import "@codeeditorland/worker/Target/Worker/Register.js";
+			</script>
+
+			<BrowserWorkbench />
+		</Fragment>
+	) : (
+		<Fragment>
+			<script
+				is:inline
+				type="module"
+				src={Bust("/Worker/CSS/Load.js")}
+				defer
+			/>
+			<script is:inline type="module" src={Bust("/Worker/Policy.js")} />
+			<script
+				is:inline
+				type="module"
+				src={Bust("/Worker/Register.js")}
+				defer
+			/>
+			<BrowserWorkbench />
+		</Fragment>
+	)}
+</Layout>

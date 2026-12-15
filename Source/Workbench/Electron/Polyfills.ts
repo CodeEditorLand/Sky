@@ -13,7 +13,6 @@
  */
 
 try {
-
 	// The polyfills are Sky's own: `Source/Function/Polyfill/*`, imported here
 	// by relative path. They used to live in `Element/Output` and be imported as
 	// `@codeeditorland/output/Configuration/Polyfill/*.js` - a directory written

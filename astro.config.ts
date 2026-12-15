@@ -14,15 +14,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { existsSync } from "node:fs";
-
 import { copyFile, readFile, writeFile } from "node:fs/promises";
-
 import { request } from "node:https";
-
 import { createRequire } from "node:module";
-
 import { dirname, join, resolve } from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 // -----------------------------------------------------------------------------
@@ -140,7 +135,6 @@ const External: (string | RegExp)[] = BundledActive
 const BundledInputs: Record<string, string> = {};
 
 for (const Variant of BundledList) {
-
 	const Pascal = Variant[0]!.toUpperCase() + Variant.slice(1);
 
 	BundledInputs[`Bundled/${Pascal}/workbench`] = resolve(
@@ -151,7 +145,6 @@ for (const Variant of BundledList) {
 }
 
 if (BundledActive) {
-
 	console.log(
 		`[Sky/Bundled] Active variants: ${BundledList.join(", ")} -> ${BundledOutputDir}/`,
 	);
@@ -188,7 +181,6 @@ export default defineConfig({
 
 		!On
 			? (await import("@playform/compress")).default({ Logger: 1 })
-
 			: null,
 
 		{
@@ -901,6 +893,24 @@ export default defineConfig({
 		// entirely when the flag is false. Defaults to `"true"` so the
 		// Wind layer loads for every profile that doesn't opt out.
 		define: {
+			// Worker's tree is compiled by Rest, which has no `--define` (see
+			// `Element/Worker/Source/prepublishOnly.sh`), so its two injected
+			// identifiers survive into `Worker/Target` and this bundler is what
+			// finally resolves them. Without these, any page chunk that imports
+			// Worker's CSS loader throws `ReferenceError: Can't find variable:
+			// __INCREMENT__` while the module graph evaluates, and the
+			// workbench never boots.
+			//
+			// `Increment` names the build for the service worker's cache, so it
+			// is the Rest tree digest - a function of the source, not of when
+			// the build ran. A fresh ULID per build would invalidate every
+			// cache on every run and make two identical builds differ.
+			__DEV__: JSON.stringify(process.env["NODE_ENV"] !== "production"),
+
+			__INCREMENT__: JSON.stringify(
+				`${process.env["NODE_ENV"] === "production" ? "PRODUCTION" : "DEVELOPMENT"}-${process.env["Increment"] ?? "Unversioned"}`,
+			),
+
 			...Object.fromEntries(
 				Object.entries(process.env)
 					.filter(([Key]) => Key.startsWith("Tier"))

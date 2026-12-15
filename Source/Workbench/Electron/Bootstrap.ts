@@ -33,17 +33,17 @@ if (import.meta.env["Render"] === "false") {
 			try {
 				const { invoke } = await import("@tauri-apps/api/core");
 
-				const WsCfg = await invoke<{ port: number; secret: string }>(
+				const WSCfg = await invoke<{ port: number; secret: string }>(
 					"MountainIPCInvoke",
 
 					{ method: "nativeHost:getWebSocketConfig", params: [] },
 				);
 
-				if (WsCfg?.port && WsCfg.port > 0 && WsCfg.secret) {
+				if (WSCfg?.port && WSCfg.port > 0 && WSCfg.secret) {
 					const { InitializeWebSocket } =
 						await import("@codeeditorland/wind/Target/Service/TauriMainProcessService");
 
-					InitializeWebSocket(WsCfg.port, WsCfg.secret);
+					InitializeWebSocket(WSCfg.port, WSCfg.secret);
 				}
 			} catch {}
 		})();

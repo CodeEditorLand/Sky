@@ -595,14 +595,14 @@ export default async (Dependencies: {
 						} else if (IsRename) {
 							const FromURI = FileOp.oldUri ?? FileOp.from;
 
-							const ToUri = FileOp.newUri ?? FileOp.to;
+							const ToURI = FileOp.newUri ?? FileOp.to;
 
-							if (FromURI && ToUri) {
+							if (FromURI && ToURI) {
 								await Invoke("MountainIPCInvoke", {
 									method: "file:rename",
 									params: [
 										FromURI,
-										ToUri,
+										ToURI,
 										{
 											overwrite:
 												FileOp.options?.overwrite ??

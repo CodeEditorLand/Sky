@@ -61,7 +61,7 @@ let _CelConsumers: { has: (Type: string) => boolean } = {
 };
 
 let _CelDispatchLog: (
-	DomEvent: string,
+	DOMEvent: string,
 
 	HasConsumer: boolean,
 ) => void = () => {};
@@ -829,9 +829,9 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 					SkyEvent.WebviewSetHTML,
 				],
 				Tracking: {
-					HasConsumer: (DomEvent) => _CelConsumers.has(DomEvent),
-					Log: (DomEvent, HasConsumer) =>
-						_CelDispatchLog(DomEvent, HasConsumer),
+					HasConsumer: (DOMEvent) => _CelConsumers.has(DOMEvent),
+					Log: (DOMEvent, HasConsumer) =>
+						_CelDispatchLog(DOMEvent, HasConsumer),
 				},
 			}),
 		),

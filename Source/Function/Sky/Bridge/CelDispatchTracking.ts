@@ -20,9 +20,9 @@ type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 export default (
 	Invoke: Invoke,
 ): {
-	HasConsumer: (DomEvent: string) => boolean;
+	HasConsumer: (DOMEvent: string) => boolean;
 
-	Log: (DomEvent: string, HasConsumer: boolean) => void;
+	Log: (DOMEvent: string, HasConsumer: boolean) => void;
 } => {
 	const Consumers = new Set<string>();
 
@@ -72,9 +72,9 @@ export default (
 	}
 
 	return {
-		HasConsumer: (DomEvent) => Consumers.has(DomEvent),
+		HasConsumer: (DOMEvent) => Consumers.has(DOMEvent),
 
-		Log: (DomEvent, Has) => {
+		Log: (DOMEvent, Has) => {
 			if (!HasDOM) return;
 
 			if (!(globalThis as any).__LAND_TRACE_CEL_DISPATCH__) return;
@@ -84,9 +84,9 @@ export default (
 			try {
 				Invoke("RenderDevLog", {
 					Tag: "cel-dispatch",
-					Message: `[CelDispatch] event=${DomEvent} consumer-present=${Flag}`,
+					Message: `[CelDispatch] event=${DOMEvent} consumer-present=${Flag}`,
 					tag: "cel-dispatch",
-					message: `[CelDispatch] event=${DomEvent} consumer-present=${Flag}`,
+					message: `[CelDispatch] event=${DOMEvent} consumer-present=${Flag}`,
 				}).catch(() => {});
 			} catch {
 				/* swallow */

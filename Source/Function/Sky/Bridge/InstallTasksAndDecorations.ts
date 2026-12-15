@@ -16,16 +16,16 @@
  */
 type Handler = (Payload: any) => void;
 
-const SimpleRelay = (DomEventName: string): Handler => {
+const SimpleRelay = (DOMEventName: string): Handler => {
 	return (Payload: any): void => {
 		document.dispatchEvent(
-			new CustomEvent(DomEventName, { detail: Payload }),
+			new CustomEvent(DOMEventName, { detail: Payload }),
 		);
 	};
 };
 
 const DispatchDecorationBatch = (
-	DomEvent: string,
+	DOMEvent: string,
 
 	Payload: { batch?: unknown[] } | unknown,
 ): void => {
@@ -34,11 +34,11 @@ const DispatchDecorationBatch = (
 	if (Array.isArray(Maybe)) {
 		for (const Entry of Maybe) {
 			document.dispatchEvent(
-				new CustomEvent(DomEvent, { detail: Entry }),
+				new CustomEvent(DOMEvent, { detail: Entry }),
 			);
 		}
 	} else {
-		document.dispatchEvent(new CustomEvent(DomEvent, { detail: Payload }));
+		document.dispatchEvent(new CustomEvent(DOMEvent, { detail: Payload }));
 	}
 };
 

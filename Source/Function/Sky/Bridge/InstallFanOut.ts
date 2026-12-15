@@ -14,12 +14,12 @@
 type Handler = (Payload: any) => void;
 
 type Tracking = {
-	HasConsumer: (DomEvent: string) => boolean;
+	HasConsumer: (DOMEvent: string) => boolean;
 
-	Log: (DomEvent: string, HasConsumer: boolean) => void;
+	Log: (DOMEvent: string, HasConsumer: boolean) => void;
 };
 
-const ChannelToDomEvent = (Channel: string): string =>
+const ChannelToDOMEvent = (Channel: string): string =>
 	Channel.replace(/^sky:\/\//, "cel:").replace(/\//g, ":");
 
 export default async (Dependencies: {
@@ -33,13 +33,13 @@ export default async (Dependencies: {
 
 	for (const Channel of Channels) {
 		await Register(Channel, (Payload: any) => {
-			let DomEvent = "";
+			let DOMEvent = "";
 
 			try {
-				DomEvent = ChannelToDomEvent(Channel);
+				DOMEvent = ChannelToDOMEvent(Channel);
 
 				document.dispatchEvent(
-					new CustomEvent(DomEvent, { detail: Payload }),
+					new CustomEvent(DOMEvent, { detail: Payload }),
 				);
 			} catch (DispatchError) {
 				// This path previously called an `invoke` that the module never
@@ -60,7 +60,7 @@ export default async (Dependencies: {
 			}
 
 			try {
-				Tracking.Log(DomEvent, Tracking.HasConsumer(DomEvent));
+				Tracking.Log(DOMEvent, Tracking.HasConsumer(DOMEvent));
 			} catch {
 				/* dispatch-log failure must not propagate; the event
 				 * itself already fired above */

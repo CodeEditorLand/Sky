@@ -19,10 +19,10 @@
  */
 type Handler = (Payload: any) => void;
 
-const SimpleRelay = (DomEventName: string): Handler => {
+const SimpleRelay = (DOMEventName: string): Handler => {
 	return (Payload: any): void => {
 		document.dispatchEvent(
-			new CustomEvent(DomEventName, { detail: Payload }),
+			new CustomEvent(DOMEventName, { detail: Payload }),
 		);
 	};
 };

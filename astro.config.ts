@@ -14,7 +14,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { existsSync } from "node:fs";
-import { cp, copyFile, readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { request } from "node:https";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
@@ -592,26 +592,6 @@ export default defineConfig({
 
 					StepMark("done");
 
-					// Stage xterm where the desktop workbench looks for it:
-					// `importAMDNodeModule('@xterm/xterm', 'lib/xterm.js')`
-					// resolves under `node_modules.asar/` relative to
-					// `Static/Application/`. The copy goes through a
-					// destination without a `node_modules` component because
-					// Tauri's resource walk skipped a source path that passed
-					// through one.
-					try {
-						await cp(
-							join(
-								dirname(fileURLToPath(import.meta.url)),
-								"../../node_modules/@xterm/xterm",
-							),
-							join(TargetDir, "node_modules.asar/@xterm/xterm"),
-							{ recursive: true },
-						);
-					} catch (Cause) {
-						console.warn("[CopyVSCode] xterm staging failed:", Cause);
-					}
-
 					console.log("[CopyVSCode] ✓ Assets ready in Target/");
 
 					// PostHog build telemetry - debug only, skipped in production
@@ -852,38 +832,6 @@ export default defineConfig({
 
 						console.log(
 							`[InjectModulePreload] ${Page}: injected ${Preload.size} modulepreload hint(s).`,
-						);
-					}
-				},
-			},
-		},
-		// The extension manifest is DERIVED by Rest (`Rest server` writes it into
-		// the tree it built, from the extensions it just placed) and only PLACED
-		// here: `Mountain/Build.rs` bundles `../Sky/Target/extensions.manifest.json`
-		// as a Tauri resource and `LoadFromCache` reads it as the dev cache, so the
-		// file must exist at this target's root.
-		//
-		// Deriving it here is what made the packaged app ship zero built-in
-		// extensions: the baker scanned `<Sky/Target>/Static/Application/extensions`
-		// first, a directory this pipeline never creates, and reported "No
-		// extensions found" while the derived tree held 91.
-		{
-			name: "PlaceExtensionManifest",
-			hooks: {
-				"astro:build:done": async ({ dir }: { dir: URL }) => {
-					const From = join(RestTree, "extensions.manifest.json");
-
-					const To = join(
-						fileURLToPath(dir),
-
-						"extensions.manifest.json",
-					);
-
-					try {
-						await copyFile(From, To);
-					} catch {
-						console.warn(
-							`[PlaceExtensionManifest] no derived manifest at ${From} - run \`Rest server\` first.`,
 						);
 					}
 				},

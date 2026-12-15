@@ -356,10 +356,10 @@ class ChildProcess {
 		new Map();
 
 	// Process ID tracking
-	private _sPid: string;
+	private _sPID: string;
 
 	constructor(spawnId: string) {
-		this._sPid = spawnId;
+		this._sPID = spawnId;
 
 		this.stdin = createMockStream("write");
 
@@ -378,7 +378,7 @@ class ChildProcess {
 	private setupEventListeners(): void {
 		// Listen for spawn events from Tauri
 		const unlistenSpawn = listenToTauri(
-			`child_process:spawn:${this._sPid}`,
+			`child_process:spawn:${this._sPID}`,
 
 			(payload: unknown) => {
 				this.emit("spawn");
@@ -387,7 +387,7 @@ class ChildProcess {
 
 		// Listen for exit events from Tauri
 		const unlistenExit = listenToTauri(
-			`child_process:exit:${this._sPid}`,
+			`child_process:exit:${this._sPID}`,
 
 			(payload: unknown) => {
 				const data = payload as {
@@ -410,7 +410,7 @@ class ChildProcess {
 
 		// Listen for error events from Tauri
 		const unlistenError = listenToTauri(
-			`child_process:error:${this._sPid}`,
+			`child_process:error:${this._sPID}`,
 
 			(payload: unknown) => {
 				this.emit("error", payload);
@@ -419,7 +419,7 @@ class ChildProcess {
 
 		// Listen for stdout data
 		const unlistenStdout = listenToTauri(
-			`child_process:stdout:${this._sPid}`,
+			`child_process:stdout:${this._sPID}`,
 
 			(payload: unknown) => {
 				const data = payload as { data: string | Buffer };
@@ -436,7 +436,7 @@ class ChildProcess {
 
 		// Listen for stderr data
 		const unlistenStderr = listenToTauri(
-			`child_process:stderr:${this._sPid}`,
+			`child_process:stderr:${this._sPID}`,
 
 			(payload: unknown) => {
 				const data = payload as { data: string | Buffer };
@@ -566,7 +566,7 @@ class ChildProcess {
 
 		// Send kill command to Tauri
 		invokeTauri("child_process:kill", {
-			spawn_id: this._sPid,
+			spawn_id: this._sPID,
 			signal,
 		}).catch((Error: unknown) => {
 			(globalThis as any).__LAND_POLYFILL_TELEMETRY__?.On(
@@ -576,7 +576,7 @@ class ChildProcess {
 
 				{
 					Command: "child_process:kill",
-					SpawnId: this._sPid,
+					SpawnId: this._sPID,
 					Signal: signal,
 				},
 			);
@@ -597,7 +597,7 @@ class ChildProcess {
 		options?: { swallowErrors?: boolean },
 	): boolean {
 		invokeTauri("child_process:send", {
-			spawn_id: this._sPid,
+			spawn_id: this._sPID,
 			message,
 		}).catch((Error: unknown) => {
 			(globalThis as any).__LAND_POLYFILL_TELEMETRY__?.On(
@@ -605,7 +605,7 @@ class ChildProcess {
 
 				Error,
 
-				{ Command: "child_process:send", SpawnId: this._sPid },
+				{ Command: "child_process:send", SpawnId: this._sPID },
 			);
 		});
 

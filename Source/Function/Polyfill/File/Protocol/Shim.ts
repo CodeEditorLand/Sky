@@ -170,7 +170,7 @@ const VSCodeFileHandler: ProtocolHandler = {
 					content: Bytes,
 
 					metadata: {
-						mime: inferMimeType(decodedPath),
+						mime: inferMIMEType(decodedPath),
 
 						lastModified: new Date().toISOString(),
 					},
@@ -286,7 +286,7 @@ const VSCodeUserDataHandler: ProtocolHandler = {
 				content: UnwrapReadResult(Raw),
 
 				metadata: {
-					mime: inferMimeType(req.path),
+					mime: inferMIMEType(req.path),
 
 					lastModified: new Date().toISOString(),
 				},
@@ -334,7 +334,7 @@ const VSCodeResourceHandler: ProtocolHandler = {
 				content,
 
 				metadata: {
-					mime: inferMimeType(resourcePath),
+					mime: inferMIMEType(resourcePath),
 				},
 			};
 		} catch (error: unknown) {
@@ -378,7 +378,7 @@ const VSCodeRemoteHandler: ProtocolHandler = {
 				content,
 
 				metadata: {
-					mime: inferMimeType(remotePath),
+					mime: inferMIMEType(remotePath),
 				},
 			};
 		} catch (error: unknown) {
@@ -418,7 +418,7 @@ const FileHandler: ProtocolHandler = {
 				content: UnwrapReadResult(Raw),
 
 				metadata: {
-					mime: inferMimeType(decodedPath),
+					mime: inferMIMEType(decodedPath),
 
 					lastModified: new Date().toISOString(),
 				},
@@ -501,7 +501,7 @@ function parseProtocolURL(url: string): FileSystemRequest {
 /**
  * Infer MIME type from file path
  */
-function inferMimeType(path: string): string {
+function inferMIMEType(path: string): string {
 	const extension = path.split(".").pop()?.toLowerCase();
 
 	const mimeMap: Record<string, string> = {
@@ -685,7 +685,7 @@ export const FileProtocolShim = {
 
 	parseProtocolURL,
 
-	inferMimeType,
+	inferMIMEType,
 };
 
 // Auto-install on import

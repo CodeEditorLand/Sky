@@ -1509,7 +1509,7 @@ export default defineConfig({
 
 			// Plugin to add @vite-ignore comments to VSCode worker dynamic URL imports
 			{
-				name: "ViteIgnoreWorkerUrls",
+				name: "ViteIgnoreWorkerURLs",
 
 				transform(code: string, id: string) {
 					// Only process VSCode worker files

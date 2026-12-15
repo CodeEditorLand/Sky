@@ -36,7 +36,7 @@
 import type {
 	IpcRenderer,
 	IPCRendererEvent,
-} from "@codeeditorland/rest/Target/Microsoft/VSCode/vs/base/parts/sandbox/electron-browser/electronTypes.js";
+} from "@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/base/parts/sandbox/electron-browser/electronTypes.js";
 
 // ============================================================================
 // Types

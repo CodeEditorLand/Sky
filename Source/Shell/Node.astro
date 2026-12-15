@@ -28,11 +28,11 @@ const Template = `<!DOCTYPE html>
 			globalThis._VSCODE_FILE_ROOT = "${Base}";
 
 			const workbenchWebConfiguration = {{WORKBENCH_WEB_CONFIGURATION}};
-			const workbenchNlsConfig = {
+			const workbenchNLSConfig = {
 				availableLanguages: {},
 				"*": "{{WORKBENCH_NLS_URL}}"
 			};
-			const workbenchNlsFallbackUrl = "{{WORKBENCH_NLS_FALLBACK_URL}}";
+			const workbenchNLSFallbackURL = "{{WORKBENCH_NLS_FALLBACK_URL}}";
 			const workbenchAuthSession = {{WORKBENCH_AUTH_SESSION}};
 
 			performance.mark("code/didLoadWorkbenchMain");

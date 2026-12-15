@@ -573,7 +573,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// ResolveUIRequest invocation with the exact same identifier or the
 	// 300s timeout in UserInterfaceProvider fires. Declared here so every
 	// listener below can reference it.
-	const ResolveUiRequest = (
+	const ResolveUIRequest = (
 		RequestIdentifier: string,
 
 		Result: unknown,
@@ -632,7 +632,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 				GetWorkbench,
 				Invoke: invoke,
 				BuildOpenArg,
-				ResolveUiRequest,
+				ResolveUIRequest,
 				GetOrCreateChannel,
 				OutputChannels,
 			}),
@@ -688,7 +688,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 				Register,
 				GetServices,
 				Invoke: invoke,
-				ResolveUiRequest,
+				ResolveUIRequest,
 			}),
 		),
 
@@ -912,7 +912,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			(await import("./Bridge/InstallUiRequests.js")).default({
 				Register,
 				ShowNotification,
-				ResolveUiRequest,
+				ResolveUIRequest,
 			}),
 		),
 	]);

@@ -34,13 +34,13 @@ export default async (Dependencies: {
 		onAction?: (label: string | null) => void,
 	) => void;
 
-	ResolveUiRequest: (
+	ResolveUIRequest: (
 		RequestIdentifier: string,
 
 		Result: unknown,
 	) => Promise<void>;
 }): Promise<void> => {
-	const { Register, ShowNotification, ResolveUiRequest } = Dependencies;
+	const { Register, ShowNotification, ResolveUIRequest } = Dependencies;
 
 	// Atom Q1: Mountain emits this for *every* showMessage call regardless
 	// of whether actions are provided. Two shapes land here:
@@ -67,7 +67,7 @@ export default async (Dependencies: {
 			if (Actions.length === 0) {
 				ShowNotification(Severity, Message, []);
 
-				void ResolveUiRequest(RawPayload.RequestIdentifier, null);
+				void ResolveUIRequest(RawPayload.RequestIdentifier, null);
 
 				return;
 			}
@@ -106,7 +106,7 @@ export default async (Dependencies: {
 							window.clearTimeout(FallbackTimer);
 						}
 
-						void ResolveUiRequest(RequestID, Title);
+						void ResolveUIRequest(RequestID, Title);
 					};
 
 					NotificationSvc.notify({
@@ -166,7 +166,7 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 				}
 			}
 
-			void ResolveUiRequest(RawPayload.RequestIdentifier, Picked);
+			void ResolveUIRequest(RawPayload.RequestIdentifier, Picked);
 
 			return;
 		}
@@ -231,7 +231,7 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 
 						IB.dispose();
 
-						void ResolveUiRequest(RequestIdentifier, Value);
+						void ResolveUIRequest(RequestIdentifier, Value);
 					};
 
 					IB.onDidAccept(() => Resolve(IB.value));
@@ -257,7 +257,7 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 				Options?.Value ?? Options?.value ?? "",
 			);
 
-			void ResolveUiRequest(
+			void ResolveUIRequest(
 				RequestIdentifier,
 
 				Answer === null ? undefined : Answer,
@@ -337,7 +337,7 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 
 						Picker.dispose();
 
-						void ResolveUiRequest(RequestIdentifier, Value);
+						void ResolveUIRequest(RequestIdentifier, Value);
 					};
 
 					Picker.onDidAccept(() => {
@@ -376,7 +376,7 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 					? PickedLabels
 					: (PickedLabels[0] ?? null);
 
-				void ResolveUiRequest(RequestIdentifier, Fallback);
+				void ResolveUIRequest(RequestIdentifier, Fallback);
 			}, 30_000);
 
 			document.addEventListener(
@@ -388,7 +388,7 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 
 					window.clearTimeout(FallbackTimer);
 
-					void ResolveUiRequest(
+					void ResolveUIRequest(
 						RequestIdentifier,
 
 						Event?.detail?.Result ?? null,
@@ -432,7 +432,7 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 					window.clearTimeout(FallbackTimer);
 				}
 
-				void ResolveUiRequest(RequestID, Picked);
+				void ResolveUIRequest(RequestID, Picked);
 			};
 
 			if (Actions.length === 0) {

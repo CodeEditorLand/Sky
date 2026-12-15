@@ -17,7 +17,7 @@
  */
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 
-type ResolveUiRequest = (RequestId: string, Result: unknown) => unknown;
+type ResolveUIRequest = (RequestId: string, Result: unknown) => unknown;
 
 interface CommandsService {
 	executeCommand(Id: string, ...Args: unknown[]): Promise<unknown>;
@@ -48,9 +48,9 @@ export default async (Dependencies: {
 
 	Invoke: Invoke;
 
-	ResolveUiRequest: ResolveUiRequest;
+	ResolveUIRequest: ResolveUIRequest;
 }): Promise<void> => {
-	const { Register, GetServices, Invoke, ResolveUiRequest } = Dependencies;
+	const { Register, GetServices, Invoke, ResolveUIRequest } = Dependencies;
 
 	const RegisteredCommands = new Map<string, { dispose(): void }>();
 
@@ -74,7 +74,7 @@ export default async (Dependencies: {
 			);
 
 			if (RequestIdentifier) {
-				void ResolveUiRequest(RequestIdentifier, Result ?? null);
+				void ResolveUIRequest(RequestIdentifier, Result ?? null);
 			}
 		} catch (Error) {
 			invoke("MountainIPCInvoke", {
@@ -88,7 +88,7 @@ export default async (Dependencies: {
 			}).catch(() => {});
 
 			if (RequestIdentifier) {
-				void ResolveUiRequest(RequestIdentifier, null);
+				void ResolveUIRequest(RequestIdentifier, null);
 			}
 		}
 	});

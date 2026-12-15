@@ -11,7 +11,7 @@
  * screen / empty / not yet installed).
  *
  * `applyEdit` and `showTextDocument` are round-trip request channels
- * (`{ RequestIdentifier, Payload }`); we MUST call `ResolveUiRequest`
+ * (`{ RequestIdentifier, Payload }`); we MUST call `ResolveUIRequest`
  * on completion or the extension's awaited promise hangs for 300s.
  *
  * `sky://editor/diff` is the round-trip channel for `vscode.diff` /
@@ -25,7 +25,7 @@ import { invoke } from "@tauri-apps/api/core";
 
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 
-type ResolveUiRequest = (RequestId: string, Result: unknown) => unknown;
+type ResolveUIRequest = (RequestId: string, Result: unknown) => unknown;
 
 interface Workbench {
 	commands: { executeCommand: (id: string, ...args: unknown[]) => any };
@@ -46,7 +46,7 @@ export default async (Dependencies: {
 
 	BuildOpenArg: (Source: unknown) => unknown;
 
-	ResolveUiRequest: ResolveUiRequest;
+	ResolveUIRequest: ResolveUIRequest;
 
 	GetOrCreateChannel: (Id: string, Name?: string) => string[];
 
@@ -61,7 +61,7 @@ export default async (Dependencies: {
 
 		BuildOpenArg,
 
-		ResolveUiRequest,
+		ResolveUIRequest,
 
 		GetOrCreateChannel,
 
@@ -335,7 +335,7 @@ export default async (Dependencies: {
 			}
 
 			if (RequestIdentifier) {
-				void ResolveUiRequest(RequestIdentifier, URIArg ?? null);
+				void ResolveUIRequest(RequestIdentifier, URIArg ?? null);
 			}
 		},
 	);
@@ -358,7 +358,7 @@ export default async (Dependencies: {
 			}
 
 			if (RequestIdentifier) {
-				void ResolveUiRequest(RequestIdentifier, true);
+				void ResolveUIRequest(RequestIdentifier, true);
 			}
 		},
 	);
@@ -386,7 +386,7 @@ export default async (Dependencies: {
 			}
 
 			if (RequestIdentifier) {
-				void ResolveUiRequest(RequestIdentifier, URIArg ?? null);
+				void ResolveUIRequest(RequestIdentifier, URIArg ?? null);
 			}
 		},
 	);
@@ -542,7 +542,7 @@ export default async (Dependencies: {
 				const ApplyResult = await ApplyEntriesToModels(RawEdits);
 
 				if (ApplyResult.Bulk) {
-					void ResolveUiRequest(RequestIdentifier, true);
+					void ResolveUIRequest(RequestIdentifier, true);
 
 					return;
 				}
@@ -634,7 +634,7 @@ export default async (Dependencies: {
 					}
 				}
 
-				void ResolveUiRequest(
+				void ResolveUIRequest(
 					RequestIdentifier,
 
 					Applied || RawEdits.length === 0 ? true : true,
@@ -649,7 +649,7 @@ export default async (Dependencies: {
 					],
 				}).catch(() => {});
 
-				void ResolveUiRequest(RequestIdentifier, false);
+				void ResolveUIRequest(RequestIdentifier, false);
 			}
 		},
 	);
@@ -682,7 +682,7 @@ export default async (Dependencies: {
 			}
 
 			if (RequestIdentifier) {
-				void ResolveUiRequest(RequestIdentifier, {
+				void ResolveUIRequest(RequestIdentifier, {
 					uri: URIValue,
 					viewColumn: ViewColumn,
 				});
@@ -698,7 +698,7 @@ export default async (Dependencies: {
 			}).catch(() => {});
 
 			if (RequestIdentifier) {
-				void ResolveUiRequest(RequestIdentifier, null);
+				void ResolveUIRequest(RequestIdentifier, null);
 			}
 		}
 	});
@@ -709,7 +709,7 @@ export default async (Dependencies: {
 	//   commands.executeCommand("vscode.diff", leftUri, rightUri, title, opts?)
 	// Mountain serialises all four positional args as a JSON array and
 	// sends them here as a round-trip request (RequestIdentifier +
-	// Payload). We must call ResolveUiRequest on completion so the
+	// Payload). We must call ResolveUIRequest on completion so the
 	// extension's awaited promise resolves.
 	//
 	// Payload shape (array): [leftUri, rightUri, title?, options?]
@@ -762,7 +762,7 @@ export default async (Dependencies: {
 			}
 
 			if (RequestIdentifier) {
-				void ResolveUiRequest(RequestIdentifier, {
+				void ResolveUIRequest(RequestIdentifier, {
 					viewColumn: ViewColumn,
 				});
 			}
@@ -773,7 +773,7 @@ export default async (Dependencies: {
 			}).catch(() => {});
 
 			if (RequestIdentifier) {
-				void ResolveUiRequest(RequestIdentifier, null);
+				void ResolveUIRequest(RequestIdentifier, null);
 			}
 		}
 	});

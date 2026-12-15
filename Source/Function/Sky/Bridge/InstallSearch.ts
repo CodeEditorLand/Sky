@@ -112,18 +112,18 @@ export default async (Dependencies: {
 	// (`{ $mid:1, path, scheme }`) throws
 	// `uri.with is not a function` at the first dedup check.
 	const MakeFileURI = (
-		FsPath: string,
+		FSPath: string,
 	): CelURI | { scheme: string; path: string; fsPath: string } => {
 		const Constructor = GetServices()?.URI;
 
-		if (Constructor) return Constructor.file(FsPath);
+		if (Constructor) return Constructor.file(FSPath);
 
 		// Last-resort fallback when `__CEL_SERVICES__.URI` somehow
 		// missed the patch. The result is a POJO with the right
 		// shape but no `.with()` - the workbench will still throw
 		// on dedup, just gracefully now (no `$mid:1` because that
 		// implies revive should be called and isn't here).
-		return { scheme: "file", path: FsPath, fsPath: FsPath };
+		return { scheme: "file", path: FSPath, fsPath: FSPath };
 	};
 
 	// Translate a raw Mountain hit into the workbench's `IFileMatch`

@@ -40,7 +40,9 @@
 // catches drift against Mountain's Rust `SkyEvent` enum at type-check
 // time (Wind's TS table is the TS mirror of Common/IPC/SkyEvent.rs).
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 import { invoke as TauriInvoke } from "@tauri-apps/api/core";
+
 import { listen } from "@tauri-apps/api/event";
 
 import { CorrelateInvoke } from "./Bridge/Correlation.js";
@@ -57,6 +59,7 @@ const invoke = CorrelateInvoke(TauriInvoke);
 // the dispatch line at line ~1985 reads unchanged; the install
 // function below replaces both with the real bag.
 let _CelConsumers: { has: (Type: string) => boolean } = {
+
 	has: () => false,
 };
 
@@ -71,6 +74,7 @@ let _CelDispatchLog: (
 // waterfall. The placeholder pair above keeps dispatch sites working
 // (no consumer tracking, no log) until hydration completes.
 const InstallCelDispatchTracking = async (): Promise<void> => {
+
 	// Consumer-presence tracking patches `document.addEventListener` globally to
 	// answer "did anyone subscribe to this cel:* event?". That is a Probe
 	// instrument, not product behaviour: a Release must not intercept a DOM
@@ -78,6 +82,7 @@ const InstallCelDispatchTracking = async (): Promise<void> => {
 	// drop the tracking chunk; `_CelDispatchLog` keeps its no-op placeholder and
 	// the fan-out log degrades to `consumer-present=?`.
 	if ((import.meta as { env?: { PROD?: boolean } }).env?.PROD === true)
+
 		return;
 
 	const Tracking = (await import("./Bridge/CelDispatchTracking.js")).default(
@@ -102,12 +107,14 @@ const InstallCelDispatchTracking = async (): Promise<void> => {
  * function safe to call from any module-eval context.
  */
 function GetWorkbench(): {
+
 	commands: {
 		executeCommand(id: string, ...args: unknown[]): Promise<unknown>;
 	};
 
 	env: { openUri(target: unknown): Promise<boolean> };
 } | null {
+
 	try {
 		if (typeof window === "undefined") return null;
 
@@ -124,12 +131,14 @@ function GetWorkbench(): {
 // Method surfaces (`addEntry`, `executeCommand`, `registerCommand`) are
 // stable public API and survive the mangler pass.
 interface CelStatusbarEntryAccessor {
+
 	update(entry: unknown): void;
 
 	dispose(): void;
 }
 
 interface CelStatusbarService {
+
 	addEntry(
 		entry: unknown,
 
@@ -142,10 +151,12 @@ interface CelStatusbarService {
 }
 
 interface CelCommandService {
+
 	executeCommand<T = unknown>(id: string, ...args: unknown[]): Promise<T>;
 }
 
 interface CelCommandRegistry {
+
 	registerCommand(
 		id: string,
 
@@ -154,6 +165,7 @@ interface CelCommandRegistry {
 }
 
 interface CelSearchService {
+
 	// `SearchProviderType`: file=0, text=1, aiText=2. Schema is the URI
 	// scheme the provider answers for - "file" for local workspace content.
 	registerSearchResultProvider(
@@ -169,6 +181,7 @@ interface CelSearchService {
 // actually writes to (`dataProvider`) is typed - the rest is optional
 // read-only metadata the stock pane handles.
 interface CelTreeView {
+
 	dataProvider:
 		| undefined
 		| {
@@ -200,6 +213,7 @@ interface CelTreeView {
  * `__CEL_SERVICES__.URI` by `ExposeWorkbenchAccessor`.
  */
 interface CelURICtor {
+
 	file(path: string): CelURI;
 
 	parse(value: string, strict?: boolean): CelURI;
@@ -220,6 +234,7 @@ interface CelURICtor {
 }
 
 interface CelURI {
+
 	readonly scheme: string;
 
 	readonly authority: string;
@@ -250,6 +265,7 @@ interface CelURI {
 }
 
 interface CelServices {
+
 	Statusbar: CelStatusbarService;
 
 	Commands: CelCommandService;
@@ -266,6 +282,7 @@ interface CelServices {
 }
 
 function GetServices(): CelServices | null {
+
 	// SSR safety: `window` is undefined during Astro's pre-render
 	// pass. Returning `null` lets every caller keep its existing
 	// `if (!Services) return;` early-return contract.
@@ -284,6 +301,7 @@ function GetServices(): CelServices | null {
 // idle time from `_InstallSkyBridgeOnce` so the diagnostics-only chunk
 // stays off the boot waterfall.
 const InstallProbeServices = async (): Promise<void> => {
+
 	const Probe = (await import("./Bridge/ProbeServices.js")).default;
 
 	Probe(() => GetServices() as Record<string, unknown> | null);
@@ -325,6 +343,7 @@ let BuildOpenArg: (Source: unknown) => unknown = (S) => S;
 let OutputChannels = new Map<string, string[]>();
 
 let GetOrCreateChannel: (Id: string, Name?: string) => string[] = (Id) => {
+
 	if (!OutputChannels.has(Id)) OutputChannels.set(Id, []);
 
 	return OutputChannels.get(Id)!;
@@ -387,6 +406,7 @@ let _SkyBridgeInstallPromise: Promise<void> | null = null;
  * with one rebuild after `Disable=` is unset.
  */
 const ResolveLandDisabled = (): boolean => {
+
 	try {
 		const Meta = (import.meta as { env?: Record<string, unknown> }).env;
 
@@ -413,6 +433,7 @@ const ResolveLandDisabled = (): boolean => {
 };
 
 export async function InstallSkyBridge(): Promise<void> {
+
 	if (ResolveLandDisabled()) {
 		try {
 			if (typeof process !== "undefined" && process.stdout) {
@@ -451,6 +472,7 @@ export async function InstallSkyBridge(): Promise<void> {
 }
 
 async function _InstallSkyBridgeOnce(): Promise<void> {
+
 	const Cleanups: Array<() => void> = [];
 
 	// Diagnostics-only modules (consumer tracking + services probe) are

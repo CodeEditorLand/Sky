@@ -26,6 +26,7 @@ import {
 } from "./Correlation.js";
 
 interface CelURI {
+
 	readonly scheme: string;
 
 	readonly path: string;
@@ -44,6 +45,7 @@ interface CelURI {
 }
 
 interface CelURICtor {
+
 	file(path: string): CelURI;
 
 	parse(value: string, strict?: boolean): CelURI;
@@ -58,6 +60,7 @@ interface CelURICtor {
 }
 
 interface CelSearchService {
+
 	registerSearchResultProvider(
 		scheme: string,
 
@@ -78,6 +81,7 @@ export default async (Dependencies: {
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 }): Promise<void> => {
+
 	const { GetServices, Invoke } = Dependencies;
 
 	// Extract the single-folder root URI from a query - Mountain's
@@ -172,10 +176,12 @@ export default async (Dependencies: {
 						Inner?.line_number ?? Inner?.lineNumber ?? 1,
 					),
 					columns: Array.isArray(Inner?.columns)
+
 						? Inner.columns.map((C: any) => ({
 								start: Number(C?.start ?? 0),
 								end: Number(C?.end ?? 0),
 							}))
+
 						: [],
 				}))
 			: // Backwards-compat: also accept a flat per-hit shape
@@ -247,6 +253,7 @@ export default async (Dependencies: {
 									endColumn: C.end,
 								},
 							}))
+
 						: [
 								{
 									source: {

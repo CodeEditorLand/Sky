@@ -14,10 +14,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { existsSync } from "node:fs";
+
 import { copyFile, readFile, writeFile } from "node:fs/promises";
+
 import { request } from "node:https";
+
 import { createRequire } from "node:module";
+
 import { dirname, join, resolve } from "node:path";
+
 import { fileURLToPath } from "node:url";
 
 // -----------------------------------------------------------------------------
@@ -135,6 +140,7 @@ const External: (string | RegExp)[] = BundledActive
 const BundledInputs: Record<string, string> = {};
 
 for (const Variant of BundledList) {
+
 	const Pascal = Variant[0]!.toUpperCase() + Variant.slice(1);
 
 	BundledInputs[`Bundled/${Pascal}/workbench`] = resolve(
@@ -145,6 +151,7 @@ for (const Variant of BundledList) {
 }
 
 if (BundledActive) {
+
 	console.log(
 		`[Sky/Bundled] Active variants: ${BundledList.join(", ")} -> ${BundledOutputDir}/`,
 	);
@@ -181,6 +188,7 @@ export default defineConfig({
 
 		!On
 			? (await import("@playform/compress")).default({ Logger: 1 })
+
 			: null,
 
 		{

@@ -35,7 +35,7 @@ const Shells: Record<string, any> = {
 };
 
 export function getStaticPaths() {
-	const Selected = process.env.Variant ?? "";
+	const Selected = process.env["Variant"] ?? "";
 
 	// An unknown variant is a build error, not an empty shell: a typo should stop
 	// the build rather than produce a page with no workbench behind it.

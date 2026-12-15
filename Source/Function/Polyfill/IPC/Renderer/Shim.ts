@@ -816,11 +816,11 @@ class IPCRendererImpl implements IpcRenderer {
 
 							this.emitMessage(Response);
 						})
-						.catch((Error) => {
+						.catch((Cause) => {
 							const Message =
-								Error instanceof Error
-									? Error.message
-									: String(Error);
+								Cause instanceof Error
+									? Cause.message
+									: String(Cause);
 
 							const Response = BuildIPCMessage(
 								[202, RequestID],

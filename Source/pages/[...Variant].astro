@@ -19,7 +19,7 @@ import Electron from "../Shell/Electron.astro";
 import Mountain from "../Shell/Mountain.astro";
 import WebviewHost from "../Shell/Mountain/WebviewHost.astro";
 import Node from "../Shell/Node.astro";
-import { Variants } from "../Shell/Variants";
+import { Active, Variants } from "../Shell/Variants";
 
 const Shells: Record<string, any> = {
 	Browser,
@@ -35,7 +35,7 @@ const Shells: Record<string, any> = {
 };
 
 export function getStaticPaths() {
-	const Selected = process.env["Variant"] ?? "";
+	const Selected = Active();
 
 	// An unknown variant is a build error, not an empty shell: a typo should stop
 	// the build rather than produce a page with no workbench behind it.
@@ -45,7 +45,16 @@ export function getStaticPaths() {
 		);
 	}
 
-	const Emit: readonly string[] = Selected ? [Selected] : Variants;
+	// Only the variant this build produces is emitted. A bundled build
+	// (`Boot=true`) additionally needs the bundled shells, because the bundled
+	// layouts are their own routes.
+	const Boot = process.env["Boot"] === "true";
+
+	const Emit: readonly string[] = Boot
+		? Variants.filter(
+				(Each) => Each === Selected || Each.startsWith("Bundled/"),
+			)
+		: [Selected];
 
 	return Emit.map((Each) => ({ params: { Variant: Each } }));
 }

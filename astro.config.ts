@@ -14,7 +14,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { existsSync } from "node:fs";
-import { copyFile, readFile, writeFile } from "node:fs/promises";
+import { cp, copyFile, readFile, writeFile } from "node:fs/promises";
 import { request } from "node:https";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
@@ -591,6 +591,26 @@ export default defineConfig({
 					// observes independently.
 
 					StepMark("done");
+
+					// Stage xterm where the desktop workbench looks for it:
+					// `importAMDNodeModule('@xterm/xterm', 'lib/xterm.js')`
+					// resolves under `node_modules.asar/` relative to
+					// `Static/Application/`. The copy goes through a
+					// destination without a `node_modules` component because
+					// Tauri's resource walk skipped a source path that passed
+					// through one.
+					try {
+						await cp(
+							join(
+								dirname(fileURLToPath(import.meta.url)),
+								"../../node_modules/@xterm/xterm",
+							),
+							join(TargetDir, "node_modules.asar/@xterm/xterm"),
+							{ recursive: true },
+						);
+					} catch (Cause) {
+						console.warn("[CopyVSCode] xterm staging failed:", Cause);
+					}
 
 					console.log("[CopyVSCode] ✓ Assets ready in Target/");
 

@@ -19,9 +19,9 @@
  */
 
 export type TraceContext = {
-	readonly TraceId: string;
+	readonly TraceID: string;
 
-	readonly ParentSpanId: string;
+	readonly ParentSpanID: string;
 
 	readonly Sampled: boolean;
 };
@@ -44,9 +44,9 @@ export const Parse = (Header: string): TraceContext | undefined => {
 	const Sampled = Parts[3] === "01";
 
 	return {
-		TraceId: Parts[1]!,
+		TraceID: Parts[1]!,
 
-		ParentSpanId: Parts[2]!,
+		ParentSpanID: Parts[2]!,
 
 		Sampled,
 	};
@@ -110,7 +110,7 @@ export const Clear = (): void => {
 
 /**
  * Build a fresh outgoing traceparent header for Sky → Mountain
- * TauriInvoke calls. Reuses `CurrentContext.TraceId` if present so the
+ * TauriInvoke calls. Reuses `CurrentContext.TraceID` if present so the
  * round-trip stays under one trace; falls back to a new random trace
  * when no parent has registered yet (workbench-initiated action).
  */
@@ -125,11 +125,11 @@ const RandomHex = (Bytes: number): string => {
 export const Build = (): string => {
 	if (!import.meta.env.DEV) return "";
 
-	const TraceId = CurrentContext?.TraceId ?? RandomHex(16);
+	const TraceID = CurrentContext?.TraceID ?? RandomHex(16);
 
 	const SpanID = RandomHex(8);
 
-	return `${VERSION}-${TraceId}-${SpanId}-01`;
+	return `${VERSION}-${TraceID}-${SpanId}-01`;
 };
 
 export default { Parse, ConsumeFromPayload, Current, Clear, Build };

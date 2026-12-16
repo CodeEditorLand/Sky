@@ -23,7 +23,7 @@
 type CelSCMGroupShim = {
 	GroupHandle: string;
 
-	GroupId: string;
+	GroupID: string;
 
 	ResourceStates: any[];
 
@@ -473,15 +473,15 @@ export default async (Dependencies: {
 		const Shim = ResolveScmShim(Payload);
 		if (!Shim) return;
 		const GroupHandle: string = String(Payload?.groupHandle ?? "");
-		const GroupId: string = String(Payload?.groupId ?? "");
-		if (!GroupHandle || !GroupId) return;
+		const GroupID: string = String(Payload?.groupId ?? "");
+		if (!GroupHandle || !GroupID) return;
 		if (Shim.Groups.has(GroupHandle)) return;
 		try {
 			const ChangeEmitter = new Services.Emitter();
 			const ChangeResourcesEmitter = new Services.Emitter();
 			const Group: any = {
-				id: GroupId,
-				label: String(Payload?.label ?? GroupId),
+				id: GroupID,
+				label: String(Payload?.label ?? GroupID),
 				resources: [] as any[],
 				features: { hideWhenEmpty: false },
 				contextValue: undefined,
@@ -571,7 +571,7 @@ export default async (Dependencies: {
 			};
 			const GroupShim: CelSCMGroupShim = {
 				GroupHandle,
-				GroupId,
+				GroupID,
 				ResourceStates: [],
 				Group,
 				ChangeEmitter,
@@ -586,7 +586,7 @@ export default async (Dependencies: {
 
 				if (W?.process?.env?.Trace?.includes?.("cel-scm")) {
 					(W.console || console).warn(
-						`[Sky:CEL-SCM] registerGroup failed for "${GroupId}": ${
+						`[Sky:CEL-SCM] registerGroup failed for "${GroupID}": ${
 							(Error as { message?: string })?.message ??
 							String(Error)
 						}`,
@@ -602,14 +602,14 @@ export default async (Dependencies: {
 		const Shim = ResolveScmShim(Payload);
 		if (!Shim) return;
 		const GroupHandle: string = String(Payload?.groupHandle ?? "");
-		const GroupId: string = String(Payload?.groupId ?? "");
+		const GroupID: string = String(Payload?.groupId ?? "");
 		// Mountain emits both `groupHandle` (canonical) and `groupId`
 		// (split form). Prefer handle lookup; fall back to id-scan.
 		let Group: CelSCMGroupShim | undefined =
 			GroupHandle && Shim.Groups.get(GroupHandle);
-		if (!Group && GroupId) {
+		if (!Group && GroupID) {
 			for (const Candidate of Shim.Groups.values()) {
-				if (Candidate.GroupId === GroupId) {
+				if (Candidate.GroupID === GroupID) {
 					Group = Candidate;
 
 					break;

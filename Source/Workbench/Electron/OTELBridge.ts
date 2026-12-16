@@ -60,7 +60,7 @@ interface PendingSpan {
 
 	EndTimeUnixNano: string;
 
-	SpanId: string;
+	SpanID: string;
 
 	Detail?: Record<string, unknown>;
 }
@@ -175,7 +175,7 @@ const Flush = (): void => {
 
 							return {
 								traceId: TraceID,
-								spanId: S.SpanId,
+								spanId: S.SpanID,
 								name: S.Name,
 								kind: 1,
 								startTimeUnixNano: S.StartTimeUnixNano,
@@ -233,7 +233,7 @@ const Observer = new PerformanceObserver((List) => {
 			Name: Entry.name,
 			StartTimeUnixNano: HrTimeNano(Now),
 			EndTimeUnixNano: HrTimeNano(Now + Duration),
-			SpanId: MakeSpanID(),
+			SpanID: MakeSpanID(),
 			Detail:
 				(Entry as any).detail &&
 				typeof (Entry as any).detail === "object"

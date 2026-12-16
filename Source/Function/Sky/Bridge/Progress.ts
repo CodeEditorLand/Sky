@@ -25,11 +25,11 @@ interface NativeProgressEntry {
 }
 
 export default (): {
-	Show: (Id: string, Title?: string, Cancellable?: boolean) => void;
+	Show: (ID: string, Title?: string, Cancellable?: boolean) => void;
 
-	Update: (Id: string, Message?: string, Increment?: number) => void;
+	Update: (ID: string, Message?: string, Increment?: number) => void;
 
-	Dismiss: (Id: string) => void;
+	Dismiss: (ID: string) => void;
 } => {
 	const ActiveProgress = new Map<string, HTMLElement>();
 
@@ -49,7 +49,7 @@ export default (): {
 	};
 
 	const StartNativeProgress = (
-		Id: string,
+		ID: string,
 
 		Title?: string,
 
@@ -67,7 +67,7 @@ export default (): {
 					// VS Code enum lives in
 					// `vs/platform/progress/common/progress.ts`.
 					location: 15 as ProgressLocation,
-					title: Title ?? "Working…",
+					title: Title ?? "Working...",
 					cancellable: Cancellable === true,
 				},
 
@@ -84,12 +84,12 @@ export default (): {
 							ReportHandle: Report,
 						};
 
-						NativeProgress.set(Id, Entry);
+						NativeProgress.set(ID, Entry);
 
-						const Pending = PendingMessages.get(Id);
+						const Pending = PendingMessages.get(ID);
 
 						if (Pending) {
-							PendingMessages.delete(Id);
+							PendingMessages.delete(ID);
 
 							try {
 								Report.report({
@@ -107,44 +107,44 @@ export default (): {
 		}
 	};
 
-	const DismissDomToast = (Id: string): void => {
-		const El = ActiveProgress.get(Id);
+	const DismissDOMToast = (ID: string): void => {
+		const El = ActiveProgress.get(ID);
 
 		if (El) {
 			El.remove();
 
-			ActiveProgress.delete(Id);
+			ActiveProgress.delete(ID);
 		}
 	};
 
-	const Dismiss = (Id: string): void => {
-		const Native = NativeProgress.get(Id);
+	const Dismiss = (ID: string): void => {
+		const Native = NativeProgress.get(ID);
 
 		if (Native) {
 			try {
 				Native.Resolve();
 			} catch {}
 
-			NativeProgress.delete(Id);
+			NativeProgress.delete(ID);
 		}
 
-		PendingMessages.delete(Id);
+		PendingMessages.delete(ID);
 
-		DismissDomToast(Id);
+		DismissDOMToast(ID);
 	};
 
-	const ShowDomToast = (
-		Id: string,
+	const ShowDOMToast = (
+		ID: string,
 
 		Title?: string,
 
 		Cancellable?: boolean,
 	): void => {
-		if (ActiveProgress.has(Id)) return;
+		if (ActiveProgress.has(ID)) return;
 
 		const El = document.createElement("div");
 
-		El.id = `cel-progress-${CSS.escape(Id)}`;
+		El.id = `cel-progress-${CSS.escape(ID)}`;
 
 		El.className = "cel-progress-toast";
 
@@ -162,7 +162,7 @@ export default (): {
 
 		Label.className = "cel-progress-label";
 
-		Label.textContent = Title ?? "Loading…";
+		Label.textContent = Title ?? "Loading...";
 
 		El.appendChild(Label);
 
@@ -174,7 +174,7 @@ export default (): {
 			CancelBtn.style.cssText =
 				"background:none;border:none;color:#ccc;cursor:pointer;font-size:10px;margin-left:auto;padding:0 2px;";
 
-			CancelBtn.onclick = () => Dismiss(Id);
+			CancelBtn.onclick = () => Dismiss(ID);
 
 			El.appendChild(CancelBtn);
 		}
@@ -192,11 +192,11 @@ export default (): {
 
 		document.body.appendChild(El);
 
-		ActiveProgress.set(Id, El);
+		ActiveProgress.set(ID, El);
 	};
 
-	const UpdateDomToast = (Id: string, Message?: string): void => {
-		const El = ActiveProgress.get(Id);
+	const UpdateDOMToast = (ID: string, Message?: string): void => {
+		const El = ActiveProgress.get(ID);
 
 		if (El && Message) {
 			const Label = El.querySelector(".cel-progress-label");
@@ -205,16 +205,16 @@ export default (): {
 		}
 	};
 
-	const Show = (Id: string, Title?: string, Cancellable?: boolean): void => {
-		if (NativeProgress.has(Id) || ActiveProgress.has(Id)) return;
+	const Show = (ID: string, Title?: string, Cancellable?: boolean): void => {
+		if (NativeProgress.has(ID) || ActiveProgress.has(ID)) return;
 
-		if (StartNativeProgress(Id, Title, Cancellable)) return;
+		if (StartNativeProgress(ID, Title, Cancellable)) return;
 
-		ShowDomToast(Id, Title, Cancellable);
+		ShowDOMToast(ID, Title, Cancellable);
 	};
 
-	const Update = (Id: string, Message?: string, Increment?: number): void => {
-		const Native = NativeProgress.get(Id);
+	const Update = (ID: string, Message?: string, Increment?: number): void => {
+		const Native = NativeProgress.get(ID);
 
 		if (Native?.ReportHandle) {
 			try {
@@ -227,16 +227,16 @@ export default (): {
 			return;
 		}
 
-		if (NativeProgress.has(Id)) {
+		if (NativeProgress.has(ID)) {
 			// Native progress is starting but the Report handle hasn't been
 			// captured yet (in-flight callback). Cache the message so the
 			// upcoming activation can replay it.
-			PendingMessages.set(Id, { message: Message, increment: Increment });
+			PendingMessages.set(ID, { message: Message, increment: Increment });
 
 			return;
 		}
 
-		UpdateDomToast(Id, Message);
+		UpdateDOMToast(ID, Message);
 	};
 
 	return { Show, Update, Dismiss };

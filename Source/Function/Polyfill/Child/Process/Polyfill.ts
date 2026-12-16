@@ -427,8 +427,8 @@ class ChildProcess {
 	// Process ID tracking
 	private _sPID: string;
 
-	constructor(spawnId: string) {
-		this._sPID = spawnId;
+	constructor(spawnID: string) {
+		this._sPID = spawnID;
 
 		this.stdin = createMockStream("write");
 
@@ -731,9 +731,9 @@ function spawn(
 	options?: SpawnOptions,
 ): ChildProcess {
 	// Generate unique spawn ID
-	const spawnId = `spawn_${Date.now()}_${Math.random().toString(36).substring(7)}`;
+	const spawnID = `spawn_${Date.now()}_${Math.random().toString(36).substring(7)}`;
 
-	const proc = new ChildProcess(spawnId);
+	const proc = new ChildProcess(spawnID);
 
 	// Call Mountain to spawn the process
 	invokeTauri<{
@@ -790,9 +790,9 @@ function exec(
 	callback?: (error: Error | null, stdout: string, stderr: string) => void,
 ): ChildProcess {
 	// Generate unique exec ID
-	const execId = `exec_${Date.now()}_${Math.random().toString(36).substring(7)}`;
+	const execID = `exec_${Date.now()}_${Math.random().toString(36).substring(7)}`;
 
-	const proc = new ChildProcess(execId);
+	const proc = new ChildProcess(execID);
 
 	let stdout = "";
 
@@ -895,9 +895,9 @@ function fork(
 	options?: ForkOptions,
 ): ChildProcess {
 	// Generate unique fork ID
-	const forkId = `fork_${Date.now()}_${Math.random().toString(36).substring(7)}`;
+	const forkID = `fork_${Date.now()}_${Math.random().toString(36).substring(7)}`;
 
-	const proc = new ChildProcess(forkId);
+	const proc = new ChildProcess(forkID);
 
 	// For extension hosting, we route to Cocoon
 	const isExtensionHost =

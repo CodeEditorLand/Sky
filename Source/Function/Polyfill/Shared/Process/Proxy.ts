@@ -254,7 +254,7 @@ function createServiceProxy(service: SharedProcessService): ServiceProxy {
 	/**
 	 * Generate correlation ID for request-response pattern
 	 */
-	function generateCorrelationId(): string {
+	function generateCorrelationID(): string {
 		return `${service}_${Date.now()}_${Math.random().toString(36).substring(7)}`;
 	}
 
@@ -320,7 +320,7 @@ function createServiceProxy(service: SharedProcessService): ServiceProxy {
 		 * Invoke a method on the service
 		 */
 		async invoke(method: string, ...args: unknown[]): Promise<unknown> {
-			const correlationId = generateCorrelationId();
+			const correlationId = generateCorrelationID();
 
 			const request: SharedProcessMessage = {
 				service,

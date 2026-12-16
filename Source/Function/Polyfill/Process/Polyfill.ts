@@ -348,7 +348,7 @@ function hrtime(time?: [number, number]): [number, number] {
 /**
  * Last CPU usage snapshot for diff calculation
  */
-let lastCpuUsage: ProcessCPUUsage | null = null;
+let lastCPUUsage: ProcessCPUUsage | null = null;
 
 /**
  * Get process CPU usage
@@ -360,7 +360,7 @@ function cpuUsage(previousValue?: ProcessCPUUsage): ProcessCPUUsage {
 
 	const system = Math.floor(Math.random() * 5000); // Mock system CPU time
 
-	if (previousValue && lastCpuUsage) {
+	if (previousValue && lastCPUUsage) {
 		// Calculate diff from previous value
 		return {
 			user: user - previousValue.user,
@@ -369,7 +369,7 @@ function cpuUsage(previousValue?: ProcessCPUUsage): ProcessCPUUsage {
 		};
 	}
 
-	lastCpuUsage = { user, system };
+	lastCPUUsage = { user, system };
 
 	return { user, system };
 }

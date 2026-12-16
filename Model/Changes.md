@@ -3,9 +3,10 @@
 # Sky - Changes
 
 revision: `working-tree`
-digest: `1c050600621d2f7b8c401e7fe5001d3dd080fe8213b1665426960b699e576c37`
+digest: `198a7feaac400a472098d3a8e6fda510c8f417ba9da1fd4b112439c1621c1287`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
 | `02924bf8737f` | `Element/Sky/Model/Changes.md` | SPIKE-PerElementChanges slice 1: Recipe::Changes filters Change rows by Element/<X>/ prefix; per-Element Model/Changes.md projected for Cocoon/Maintain/Mountain/Sky/Wind; Receipts recipe added (fixes Rest Receipts.md) | `landed` | cargo test -p Store --test Model && cargo test -p Build |
 | `23baa06cae48` | `Element/Sky/Model/Commands.md` | Tuple: Sky Model/Commands.md projection (store project Sky; sky_model_current gate) + REPL route <command> lookup with rail state | `landed` | cargo test -p Build |
+| `2a7949c4d07f` | `Element/Sky/Model/Commands.md` | SPIKE-Phase1Facts slice 5: Every_Extension_Point_Is_Modelled check (source extensionPoint lines vs ExtensionPoint rows at module:line); element projections refreshed after facts rewrites | `landed` | cargo test -p Store --test Model && cargo test -p Build |

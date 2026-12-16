@@ -6,7 +6,7 @@
  * Handles the four Mountain-emitted request channels that require a
  * `ResolveUIRequest` round-trip back to Mountain:
  *
- *   sky://ui/show-message-request         - showInformationMessage / showWarning…
+ *   sky://ui/show-message-request         - showInformationMessage / showWarning...
  *   sky://ui/show-input-box-request       - showInputBox (window.prompt fallback)
  *   sky://ui/show-quick-pick-request      - showQuickPick (DOM event + fallback)
  *   sky://ui/show-message-with-actions-request - showMessage with explicit actions
@@ -21,7 +21,7 @@ export default async (Dependencies: {
 	Register: (
 		Channel: string,
 
-		Handler: (Payload: any) => void,
+		Handler: (Payload: unknown) => void,
 	) => Promise<void>;
 
 	ShowNotification: (
@@ -48,9 +48,11 @@ export default async (Dependencies: {
 	//   Promise/pending: { RequestIdentifier, Payload: { Severity, Message, Options } }
 	// The Promise shape carries a RequestIdentifier; the resolve path mirrors
 	// the quick-pick / input-box flow.
-	await Register("sky://ui/show-message-request", (RawPayload: any) => {
-		if (RawPayload?.RequestIdentifier) {
-			const Inner = RawPayload.Payload ?? {};
+	await Register("sky://ui/show-message-request", (RawPayload: unknown) => {
+		const Raw = RawPayload as ShowMessageRequest | undefined;
+
+		if (Raw?.RequestIdentifier) {
+			const Inner = Raw.Payload ?? {};
 
 			const Severity = Inner?.Severity ?? Inner?.severity ?? "info";
 
@@ -58,24 +60,23 @@ export default async (Dependencies: {
 
 			const Options = Inner?.Options ?? Inner?.options ?? {};
 
-			const Actions: Array<{ title: string }> = Array.isArray(
-				Options?.Actions ?? Options?.actions,
-			)
-				? (Options?.Actions ?? Options?.actions)
+			const RawActions = Options?.Actions ?? Options?.actions;
+
+			const Actions: Array<{ title: string }> = Array.isArray(RawActions)
+				? (RawActions as Array<{ title: string }>)
 				: [];
 
 			if (Actions.length === 0) {
 				ShowNotification(Severity, Message, []);
 
-				void ResolveUIRequest(RawPayload.RequestIdentifier, null);
+				void ResolveUIRequest(Raw.RequestIdentifier, null);
 
 				return;
 			}
 
 			// Prefer INotificationService for proper VS Code notification
 			// toasts with clickable action buttons.
-			const NotificationSvc = (globalThis as any).__CEL_SERVICES__
-				?.Notification;
+			const NotificationSvc = globalThis.__CEL_SERVICES__?.Notification;
 
 			if (
 				NotificationSvc &&
@@ -91,7 +92,7 @@ export default async (Dependencies: {
 
 					const Level = SeverityEnum[Severity.toLowerCase()] ?? 1;
 
-					const RequestID = RawPayload.RequestIdentifier;
+					const RequestID = Raw.RequestIdentifier;
 
 					let Resolved = false;
 
@@ -173,26 +174,32 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 
 		// Legacy passive shape - still used by telemetry / toast channels.
 		ShowNotification(
-			RawPayload?.severity ?? "info",
+			Raw?.severity ?? "info",
 
-			RawPayload?.message ?? "",
+			Raw?.message ?? "",
 
-			RawPayload?.actions,
+			Raw?.actions,
 		);
 	});
 
 	await Register(
 		"sky://ui/show-input-box-request",
 
-		({ RequestIdentifier, Payload }: any) => {
+		(Raw: unknown) => {
+			const { RequestIdentifier, Payload } = Raw as {
+				RequestIdentifier?: string;
+
+				Payload?: Record<string, unknown>;
+			};
+
 			if (!RequestIdentifier) return;
 
-			const Options = Payload ?? {};
+			const Options = (Payload ?? {}) as InputBoxOptions;
 
 			// Prefer IQuickInputService.createInputBox() for a native VS Code
 			// input box experience. Falls back to window.prompt() when the
 			// workbench service isn't available yet.
-			const QI = (globalThis as any).__CEL_SERVICES__?.QuickInput;
+			const QI = globalThis.__CEL_SERVICES__?.QuickInput;
 
 			if (QI && typeof QI.createInputBox === "function") {
 				try {
@@ -268,17 +275,23 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 	await Register(
 		"sky://ui/show-quick-pick-request",
 
-		({ RequestIdentifier, Payload }: any) => {
+		(Raw: unknown) => {
+			const { RequestIdentifier, Payload } = Raw as {
+				RequestIdentifier?: string;
+
+				Payload?: Record<string, unknown>;
+			};
+
 			if (!RequestIdentifier) return;
 
-			const Items = Payload?.Items ?? Payload?.items ?? [];
+			const Items = (Payload?.Items ?? Payload?.items ?? []) as unknown[];
 
-			const Options = Payload?.Options ?? Payload?.options ?? {};
+			const Options = (Payload?.Options ?? Payload?.options ?? {}) as QuickPickOptions;
 
 			// Prefer IQuickInputService.createQuickPick() so the native VS Code
 			// quick-pick widget renders (keyboard nav, fuzzy-match, theming).
 			// Fall back to the existing CustomEvent+DOM path when unavailable.
-			const QI = (globalThis as any).__CEL_SERVICES__?.QuickInput;
+			const QI = globalThis.__CEL_SERVICES__?.QuickInput;
 
 			if (QI && typeof QI.createQuickPick === "function") {
 				try {
@@ -316,15 +329,23 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 
 					// Normalise items to the shape IQuickInputService expects.
 					Picker.items = (Array.isArray(Items) ? Items : []).map(
-						(Item: any) => ({
+						(Item: unknown): QuickPickItemLike => ({
 							label:
 								typeof Item === "string"
 									? Item
-									: (Item?.label ?? ""),
-							description: Item?.description,
-							detail: Item?.detail,
-							picked: !!Item?.picked,
-							alwaysShow: !!Item?.alwaysShow,
+									: String(
+											(Item as { label?: unknown } | undefined)
+												?.label ?? "",
+										),
+							description: (Item as { description?: unknown } | undefined)
+								?.description,
+							detail: (Item as { detail?: unknown } | undefined)
+								?.detail,
+							picked: !!(Item as { picked?: unknown } | undefined)
+								?.picked,
+							alwaysShow: !!(
+								Item as { alwaysShow?: unknown } | undefined
+							)?.alwaysShow,
 						}),
 					);
 
@@ -367,8 +388,13 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 
 			const FallbackTimer = window.setTimeout(() => {
 				const PickedLabels = Array.isArray(Items)
-					? Items.filter((Item: any) => Item?.picked).map(
-							(Item: any) => Item?.label ?? null,
+					? Items.filter(
+							(Item) =>
+								!!(Item as { picked?: unknown } | undefined)?.picked,
+						).map(
+							(Item) =>
+								(Item as { label?: unknown } | undefined)?.label ??
+								null,
 						)
 					: [];
 
@@ -382,16 +408,19 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 			document.addEventListener(
 				"cel:quickpick:resolve",
 
-				(Event: any) => {
-					if (Event?.detail?.RequestIdentifier !== RequestIdentifier)
-						return;
+				(Event: Event) => {
+					const Detail = (Event as CustomEvent).detail as
+						| { RequestIdentifier?: unknown; Result?: unknown }
+						| undefined;
+
+					if (Detail?.RequestIdentifier !== RequestIdentifier) return;
 
 					window.clearTimeout(FallbackTimer);
 
 					void ResolveUIRequest(
 						RequestIdentifier,
 
-						Event?.detail?.Result ?? null,
+						Detail?.Result ?? null,
 					);
 				},
 
@@ -407,15 +436,23 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 	await Register(
 		"sky://ui/show-message-with-actions-request",
 
-		({ RequestIdentifier, Payload }: any) => {
+		(Raw: unknown) => {
+			const { RequestIdentifier, Payload } = Raw as {
+				RequestIdentifier?: string;
+
+				Payload?: Record<string, unknown>;
+			};
+
 			if (!RequestIdentifier) return;
 
-			const Message = Payload?.Message ?? Payload?.message ?? "";
+			const Fields = (Payload ?? {}) as MessageActionPayload;
 
-			const Severity = Payload?.Severity ?? Payload?.severity ?? "info";
+			const Message = Fields.Message ?? Fields.message ?? "";
+
+			const Severity = Fields.Severity ?? Fields.severity ?? "info";
 
 			const Actions: Array<{ title: string }> =
-				Payload?.Actions ?? Payload?.actions ?? [];
+				Fields.Actions ?? Fields.actions ?? [];
 
 			const RequestID = RequestIdentifier;
 
@@ -445,8 +482,7 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 			}
 
 			// Tier 1: INotificationService.notify() with action callbacks.
-			const NotificationSvc = (globalThis as any).__CEL_SERVICES__
-				?.Notification;
+			const NotificationSvc = globalThis.__CEL_SERVICES__?.Notification;
 
 			if (
 				NotificationSvc &&

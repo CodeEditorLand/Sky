@@ -24,7 +24,7 @@ export default async (Dependencies: {
 	Register: (
 		Channel: string,
 
-		Handler: (Payload: any) => void,
+		Handler: (Payload: unknown) => void,
 	) => Promise<void>;
 
 	GetWorkbench: () => Workbench | null;
@@ -68,8 +68,7 @@ export default async (Dependencies: {
 	const NotifyProgressCancel = (Handle: string): void => {
 		try {
 			const Tauri =
-				(globalThis as any).__TAURI__?.core?.invoke ??
-				(globalThis as any).__TAURI__?.invoke;
+				window.__TAURI__?.core?.invoke ?? window.__TAURI__?.invoke;
 
 			if (typeof Tauri !== "function") return;
 
@@ -83,7 +82,7 @@ export default async (Dependencies: {
 	};
 
 	const StartCancellableProgress = (Id: string, Title?: string): boolean => {
-		const Svc = (globalThis as any).__CEL_SERVICES__?.Progress;
+		const Svc = globalThis.__CEL_SERVICES__?.Progress;
 
 		if (typeof Svc?.withProgress !== "function") return false;
 
@@ -156,7 +155,15 @@ export default async (Dependencies: {
 	await Register(
 		"sky://progress/start",
 
-		({ id, title, cancellable }: any) => {
+		(Raw: unknown) => {
+			const { id, title, cancellable } = Raw as {
+				id: string;
+
+				title?: string;
+
+				cancellable?: boolean;
+			};
+
 			if (cancellable === true && StartCancellableProgress(id, title))
 				return;
 
@@ -167,7 +174,15 @@ export default async (Dependencies: {
 	await Register(
 		"sky://progress/update",
 
-		({ id, message, increment }: any) => {
+		(Raw: unknown) => {
+			const { id, message, increment } = Raw as {
+				id: string;
+
+				message?: string;
+
+				increment?: number;
+			};
+
 			const Entry = CancellableProgress.get(id);
 
 			if (Entry) {
@@ -184,7 +199,9 @@ export default async (Dependencies: {
 		},
 	);
 
-	await Register("sky://progress/complete", ({ id }: any) => {
+	await Register("sky://progress/complete", (Raw: unknown) => {
+		const { id } = Raw as { id: string };
+
 		if (EndCancellableProgress(id)) return;
 
 		DismissProgress(id);
@@ -197,7 +214,9 @@ export default async (Dependencies: {
 	// CancellableProgress for update/complete/end dispatch, mirroring the simple helpers.
 	// emitted by Mountain's Wind-IPC progress handlers. Without this handler
 	// Wind-initiated progress bars never dismiss in Sky.
-	await Register("sky://progress/end", ({ id }: any) => {
+	await Register("sky://progress/end", (Raw: unknown) => {
+		const { id } = Raw as { id: string };
+
 		if (EndCancellableProgress(id)) return;
 
 		DismissProgress(id);
@@ -219,17 +238,33 @@ export default async (Dependencies: {
 		TerminalCommand("workbench.action.closePanel"),
 	);
 
-	const TerminalDispatch = (Type: string) => (Detail: any) => {
+	const TerminalDispatch = (Type: string) => (Detail: unknown) => {
 		document.dispatchEvent(new CustomEvent(Type, { detail: Detail }));
 	};
 
-	await Register("sky://terminal/resize", ({ id, cols, rows }: any) =>
-		TerminalDispatch("cel:terminal:resize")({ id, cols, rows }),
-	);
+	await Register("sky://terminal/resize", (Raw: unknown) => {
+		const { id, cols, rows } = Raw as {
+			id: string;
 
-	await Register("sky://terminal/create", ({ id, name, pid }: any) =>
-		TerminalDispatch("cel:terminal:create")({ id, name, pid }),
-	);
+			cols?: number;
+
+			rows?: number;
+		};
+
+		TerminalDispatch("cel:terminal:resize")({ id, cols, rows });
+	});
+
+	await Register("sky://terminal/create", (Raw: unknown) => {
+		const { id, name, pid } = Raw as {
+			id: string;
+
+			name?: string;
+
+			pid?: number;
+		};
+
+		TerminalDispatch("cel:terminal:create")({ id, name, pid });
+	});
 
 	// OSC 633 relay: parse shell integration sequences from terminal data
 	// and forward to Mountain → Cocoon so extensions can read
@@ -267,8 +302,7 @@ export default async (Dependencies: {
 	const NotifyShellOsc = (Id: number, Data: string): void => {
 		try {
 			const Tauri =
-				(globalThis as any).__TAURI__?.core?.invoke ??
-				(globalThis as any).__TAURI__?.invoke;
+				window.__TAURI__?.core?.invoke ?? window.__TAURI__?.invoke;
 
 			if (typeof Tauri !== "function") return;
 
@@ -415,30 +449,34 @@ export default async (Dependencies: {
 		}
 	};
 
-	await Register("sky://terminal/data", ({ id, data }: any) => {
+	await Register("sky://terminal/data", (Raw: unknown) => {
+		const { id, data } = Raw as { id: number; data?: string };
+
 		if (typeof data === "string" && data.includes("\x1b]633;")) {
-			NotifyShellOsc(id as number, data);
+			NotifyShellOsc(id, data);
 		}
 
 		TerminalDispatch("cel:terminal:data")({ id, data });
 	});
 
-	await Register("sky://terminal/exit", ({ id }: any) =>
-		TerminalDispatch("cel:terminal:exit")({ id }),
-	);
+	await Register("sky://terminal/exit", (Raw: unknown) => {
+		const { id } = Raw as { id: number };
+
+		TerminalDispatch("cel:terminal:exit")({ id });
+	});
 
 	// Hook ITerminalService.onDidChangeActiveInstance so the Cocoon
 	// extension host's `vscode.window.activeTerminal` stays accurate when
 	// the user switches between terminal tabs in the UI.
 	const WireActiveTerminalTracking = (): void => {
 		try {
-			const TerminalSvc = (globalThis as any).__CEL_SERVICES__?.Terminal;
+			const TerminalSvc = globalThis.__CEL_SERVICES__?.Terminal;
 
 			if (!TerminalSvc?.onDidChangeActiveInstance) {
 				return;
 			}
 
-			TerminalSvc.onDidChangeActiveInstance((Instance: any) => {
+			TerminalSvc.onDidChangeActiveInstance((Instance) => {
 				const TermID: number | null =
 					typeof Instance?.instanceId === "number"
 						? Instance.instanceId
@@ -446,8 +484,7 @@ export default async (Dependencies: {
 
 				try {
 					const Tauri =
-						(globalThis as any).__TAURI__?.core?.invoke ??
-						(globalThis as any).__TAURI__?.invoke;
+						window.__TAURI__?.core?.invoke ?? window.__TAURI__?.invoke;
 
 					if (typeof Tauri === "function") {
 						Tauri("MountainIPCInvoke", {
@@ -464,7 +501,7 @@ export default async (Dependencies: {
 		}
 	};
 
-	if ((globalThis as any).__CEL_SERVICES__?.Terminal) {
+	if (globalThis.__CEL_SERVICES__?.Terminal) {
 		WireActiveTerminalTracking();
 	} else {
 		window.addEventListener(
@@ -479,7 +516,15 @@ export default async (Dependencies: {
 	await Register(
 		"sky://workspaces/changed",
 
-		({ added, removed, folders }: any) => {
+		(Raw: unknown) => {
+			const { added, removed, folders } = Raw as {
+				added?: unknown;
+
+				removed?: unknown;
+
+				folders?: unknown;
+			};
+
 			document.dispatchEvent(
 				new CustomEvent("cel:workspaces:changed", {
 					detail: { added, removed, folders },

@@ -572,6 +572,7 @@ function installFetchInterception(): void {
 					// Return mock Response object with content
 					return new Response(
 						result.content as unknown as BodyInit | null,
+
 						{
 							status: 200,
 							headers: {

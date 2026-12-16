@@ -25,6 +25,7 @@
 	],
 	"scripts": {
 		"Run": "astro dev --host",
+		"test": "vitest --run",
 		"prepublishOnly": "Increment=\"$(../../Target/debug/Maintain Ask --Element Rest --Kind Tree --Digest)\" && export Increment && ../../Target/debug/store poll ../../Target/Knowledge.redb Rest/Tree && cross-env NODE_OPTIONS=--max-old-space-size=16384 astro build && ../../Target/debug/store publish ../../Target/Knowledge.redb Sky Pages Target \"${Variant:-}\""
 	},
 	"dependencies": {

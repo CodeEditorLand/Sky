@@ -55,6 +55,8 @@ declare global {
 interface PostHogClient {
 	init: (Token: string, Options: Record<string, unknown>) => void;
 
+	register?: (Properties: Record<string, unknown>) => void;
+
 	capture?: (Event: string, Properties?: Record<string, unknown>) => void;
 
 	captureException: (
@@ -113,7 +115,7 @@ const GetOrCreateSkyIdentifier = (): string => {
 	return Generated;
 };
 
-const LoadPostHog = async (): Promise<any> => {
+const LoadPostHog = async (): Promise<PostHogClient | null> => {
 	if (!PostHogEnabled) return null;
 
 	try {
@@ -123,7 +125,7 @@ const LoadPostHog = async (): Promise<any> => {
 			.replace("//eu.i.", "//eu-assets.i.")
 			.replace("//us.i.", "//us-assets.i.");
 
-		return await new Promise((Resolve) => {
+		return await new Promise<PostHogClient | null>((Resolve) => {
 			const Script = document.createElement("script");
 
 			Script.src = `${AssetsHost}/static/array.js`;
@@ -181,7 +183,7 @@ const LoadPostHog = async (): Promise<any> => {
 								? PostHogDistinctIDSeed
 								: GetOrCreateSkyIdentifier(),
 						},
-						loaded: (Instance: any) => {
+						loaded: (Instance: PostHogClient) => {
 							Instance.register({
 								$app: "fiddee",
 								$app_version: "0.0.1",
@@ -379,7 +381,7 @@ const ShouldThrottleException = (Signature: string): boolean => {
 	return false;
 };
 
-const DrainThrottleMetrics = (PH: any): void => {
+const DrainThrottleMetrics = (PH: PostHogClient): void => {
 	if (
 		ThrottleDropped.size === 0 &&
 		ExceptionDropped.size === 0 &&
@@ -438,13 +440,13 @@ const Initialize = async (): Promise<void> => {
 	// Wrap `capture` + `captureException` with the throttle so every
 	// consumer in this module (and anywhere else that uses the
 	// returned `PH` handle) gets the same drop semantics.
-	const PH: any = {
+	const PH: PostHogClient = {
 		...Raw,
 
 		capture: (Name: string, Properties?: Record<string, unknown>) => {
 			if (ShouldThrottle(Name)) return;
 
-			return Raw.capture(Name, Properties);
+			return Raw.capture?.(Name, Properties);
 		},
 
 		captureException: (
@@ -608,7 +610,7 @@ const Initialize = async (): Promise<void> => {
 					$exception_message: Action,
 					$exception_origin: "performance.mark",
 					timestamp_ms: performance.timeOrigin + Entry.startTime,
-					detail: (Entry as any).detail,
+					detail: (Entry as PerformanceEntry & { detail?: unknown }).detail,
 				});
 			} else {
 				BufferMark({
@@ -621,7 +623,7 @@ const Initialize = async (): Promise<void> => {
 						Entry.entryType === "measure"
 							? (Entry as PerformanceMeasure).duration
 							: 0,
-					Detail: (Entry as any).detail,
+					Detail: (Entry as PerformanceEntry & { detail?: unknown }).detail,
 				});
 			}
 		}

@@ -26,40 +26,9 @@
 
 declare global {
 	interface Window {
-		__TAURI__?: {
-			core?: {
-				invoke?: (
-					Command: string,
-					Args?: Record<string, unknown>,
-				) => Promise<unknown>;
-			};
+		__TAURI__?: TauriWindow;
 
-			invoke?: (
-				Command: string,
-				Args?: Record<string, unknown>,
-			) => Promise<unknown>;
-
-			event?: {
-				listen: (
-					Event: string,
-					Callback: (Payload: { payload: unknown }) => void,
-				) => Promise<() => void>;
-			};
-		};
-
-		TAURI?: {
-			invoke?: (
-				Command: string,
-				Args?: Record<string, unknown>,
-			) => Promise<unknown>;
-
-			event?: {
-				listen: (
-					Event: string,
-					Callback: (Payload: { payload: unknown }) => void,
-				) => Promise<() => void>;
-			};
-		};
+		TAURI?: TauriWindow;
 
 		__CHILD_PROCESS_POLYFILL_INSTALLED__?: boolean;
 
@@ -67,7 +36,15 @@ declare global {
 
 		require?: (Id: string) => unknown;
 
-		vscode?: { childProcess?: unknown };
+		vscode?: {
+			childProcess?: unknown;
+
+			process?: unknown;
+
+			sharedProcess?: unknown;
+
+			electron?: unknown;
+		};
 
 		process?: { execPath: string };
 	}
@@ -75,6 +52,45 @@ declare global {
 	var __LAND_POLYFILL_TELEMETRY__:
 		| { On: (Name: string, ...Args: unknown[]) => void }
 		| undefined;
+}
+
+interface TauriWindow {
+	core?: {
+		invoke?: (
+			Command: string,
+			Args?: Record<string, unknown>,
+		) => Promise<unknown>;
+	};
+
+	invoke?: (
+		Command: string,
+		Args?: Record<string, unknown>,
+	) => Promise<unknown>;
+
+	event?: {
+		listen: (
+			Event: string,
+			Callback: (Payload: { payload: unknown }) => void,
+		) => Promise<() => void>;
+	};
+
+	shell?: { open?: (Url: string) => Promise<unknown> };
+
+	dialog?: {
+		open?: (Options?: unknown) => Promise<unknown>;
+
+		save?: (Options?: unknown) => Promise<unknown>;
+
+		message?: (Message: string) => unknown;
+	};
+
+	clipboard?: {
+		writeText?: (Text: string) => Promise<void> | void;
+
+		readText?: () => Promise<string>;
+	};
+
+	window?: { appWindow?: { theme?: "system" | "light" | "dark" } };
 }
 
 /**

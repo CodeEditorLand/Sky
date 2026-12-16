@@ -25,6 +25,14 @@
 // Types
 // ============================================================================
 
+declare global {
+	interface Window {
+		__SHARED_PROCESS_PROXY_INSTALLED__?: boolean;
+
+		__SHARED_PROCESS__?: Record<string, unknown>;
+	}
+}
+
 /**
  * Shared process service type
  */
@@ -103,9 +111,9 @@ async function invokeTauri<T>(
 	try {
 		// Tauri 2.x: core.invoke, Tauri 1.x: invoke
 		const Invoke =
-			(window as any).__TAURI__?.core?.invoke ??
-			(window as any).__TAURI__?.invoke ??
-			(window as any).TAURI?.invoke;
+			window.__TAURI__?.core?.invoke ??
+			window.__TAURI__?.invoke ??
+			window.TAURI?.invoke;
 
 		if (typeof Invoke === "function") {
 			// Colon-prefixed methods (e.g. `file:write`,
@@ -117,13 +125,13 @@ async function invokeTauri<T>(
 			// transparently so this polyfill behaves like the rest of
 			// Wind/Sky/Output.
 			if (command.includes(":")) {
-				return await Invoke("MountainIPCInvoke", {
+				return (await Invoke("MountainIPCInvoke", {
 					method: command,
 					params: args,
-				});
+				})) as T;
 			}
 
-			return await Invoke(command, args);
+			return (await Invoke(command, args)) as T;
 		}
 
 		throw new Error(`Tauri invoke not available for command: ${command}`);
@@ -140,8 +148,8 @@ function listenToTauri(
 
 	handler: (payload: unknown) => void,
 ): () => void {
-	if (typeof (window as any).__TAURI__?.event?.listen === "function") {
-		const unlistenPromise = (window as any).__TAURI__.event
+	if (typeof window.__TAURI__?.event?.listen === "function") {
+		const unlistenPromise = window.__TAURI__.event
 			.listen(event, ({ payload }: { payload: unknown }) => {
 				handler(payload);
 			})
@@ -157,8 +165,8 @@ function listenToTauri(
 		};
 	}
 
-	if (typeof (window as any).TAURI?.event?.listen === "function") {
-		const unlistenPromise = (window as any).TAURI.event
+	if (typeof window.TAURI?.event?.listen === "function") {
+		const unlistenPromise = window.TAURI.event
 			.listen(event, ({ payload }: { payload: unknown }) => {
 				handler(payload);
 			})
@@ -851,11 +859,11 @@ export async function installSharedProcessProxy(): Promise<void> {
 	}
 
 	// Prevent double installation
-	if ((window as any).__SHARED_PROCESS_PROXY_INSTALLED__) {
+	if (window.__SHARED_PROCESS_PROXY_INSTALLED__) {
 		return;
 	}
 
-	(window as any).__SHARED_PROCESS_PROXY_INSTALLED__ = true;
+	window.__SHARED_PROCESS_PROXY_INSTALLED__ = true;
 
 	// Get shared process manager
 	const manager = getSharedProcessManager();
@@ -864,8 +872,8 @@ export async function installSharedProcessProxy(): Promise<void> {
 	await manager.initialize();
 
 	// Attach to window.vscode if available
-	if (typeof (window as any).vscode !== "undefined") {
-		(window as any).vscode.sharedProcess = {
+	if (typeof window.vscode !== "undefined") {
+		window.vscode.sharedProcess = {
 			manager,
 
 			ExtensionHostService,
@@ -881,7 +889,7 @@ export async function installSharedProcessProxy(): Promise<void> {
 	}
 
 	// Make services globally available
-	(window as any).__SHARED_PROCESS__ = {
+	window.__SHARED_PROCESS__ = {
 		manager,
 
 		ExtensionHostService,
@@ -923,7 +931,7 @@ export default {
 // Auto-install on import
 if (typeof window !== "undefined") {
 	installSharedProcessProxy().catch((Error: unknown) => {
-		(globalThis as any).__LAND_POLYFILL_TELEMETRY__?.On(
+		globalThis.__LAND_POLYFILL_TELEMETRY__?.On(
 			"polyfill.install",
 
 			Error,

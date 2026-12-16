@@ -30,6 +30,12 @@
 // Types
 // ============================================================================
 
+declare global {
+	interface Window {
+		__PROCESS_POLYFILL_INSTALLED__?: boolean;
+	}
+}
+
 /**
  * Process versions object
  */
@@ -149,9 +155,9 @@ async function invokeTauri<T>(
 	try {
 		// Tauri 2.x: core.invoke, Tauri 1.x: invoke
 		const Invoke =
-			(window as any).__TAURI__?.core?.invoke ??
-			(window as any).__TAURI__?.invoke ??
-			(window as any).TAURI?.invoke;
+			window.__TAURI__?.core?.invoke ??
+			window.__TAURI__?.invoke ??
+			window.TAURI?.invoke;
 
 		if (typeof Invoke === "function") {
 			// Colon-prefixed methods (e.g. `file:write`,
@@ -163,13 +169,13 @@ async function invokeTauri<T>(
 			// transparently so this polyfill behaves like the rest of
 			// Wind/Sky/Output.
 			if (command.includes(":")) {
-				return await Invoke("MountainIPCInvoke", {
+				return (await Invoke("MountainIPCInvoke", {
 					method: command,
 					params: args,
-				});
+				})) as T;
 			}
 
-			return await Invoke(command, args);
+			return (await Invoke(command, args)) as T;
 		}
 
 		throw new Error(`Tauri invoke not available for command: ${command}`);
@@ -228,7 +234,7 @@ const DEFAULT_PROCESS_CONFIG: ProcessConfig = {
  */
 async function getProcessConfiguration(): Promise<ProcessConfig> {
 	try {
-		if (typeof (window as any).__TAURI__ !== "undefined") {
+		if (typeof window.__TAURI__ !== "undefined") {
 			// Try to get actual process info from Tauri
 			const [execPath, platform, arch, pid] = await Promise.allSettled([
 				invokeTauri<string>("process_get_exec_path", {}),
@@ -779,11 +785,11 @@ export async function installProcessPolyfill(): Promise<void> {
 	}
 
 	// Prevent double installation
-	if ((window as any).__PROCESS_POLYFILL_INSTALLED__) {
+	if (window.__PROCESS_POLYFILL_INSTALLED__) {
 		return;
 	}
 
-	(window as any).__PROCESS_POLYFILL_INSTALLED__ = true;
+	window.__PROCESS_POLYFILL_INSTALLED__ = true;
 
 	// Get process configuration and create instance
 	const proc = await getProcess();
@@ -791,11 +797,11 @@ export async function installProcessPolyfill(): Promise<void> {
 	// Attach to global window for VSCode
 	try {
 		// Make process available globally
-		(window as any).process = proc;
+		window.process = proc;
 
 		// Also attach to window.vscode if available
-		if (typeof (window as any).vscode !== "undefined") {
-			(window as any).vscode.process = proc;
+		if (typeof window.vscode !== "undefined") {
+			window.vscode.process = proc;
 		}
 	} catch (error) {}
 }
@@ -808,18 +814,18 @@ export function installProcessPolyfillSync(): void {
 		return;
 	}
 
-	if ((window as any).__PROCESS_POLYFILL_INSTALLED__) {
+	if (window.__PROCESS_POLYFILL_INSTALLED__) {
 		return;
 	}
 
-	(window as any).__PROCESS_POLYFILL_INSTALLED__ = true;
+	window.__PROCESS_POLYFILL_INSTALLED__ = true;
 
 	const proc = getProcessSync();
 
-	(window as any).process = proc;
+	window.process = proc;
 
-	if (typeof (window as any).vscode !== "undefined") {
-		(window as any).vscode.process = proc;
+	if (typeof window.vscode !== "undefined") {
+		window.vscode.process = proc;
 	}
 }
 
@@ -846,7 +852,7 @@ if (typeof window !== "undefined") {
 		// (it queries Tauri for env / cwd / argv); the sync path uses
 		// window-level defaults. Report the async failure so we can
 		// see when the env-bridge degrades silently.
-		(globalThis as any).__LAND_POLYFILL_TELEMETRY__?.On(
+		globalThis.__LAND_POLYFILL_TELEMETRY__?.On(
 			"polyfill.install",
 
 			Error,

@@ -40,6 +40,18 @@ import type {
 // Types
 // ============================================================================
 
+declare global {
+	interface Window {
+		__IPC_RENDERER__?: IpcRenderer;
+
+		__electron_require__?: (Id: string) => unknown;
+
+		__NATIVE_MODULE_POLYFILL_INSTALLED__?: boolean;
+
+		electron?: unknown;
+	}
+}
+
 /**
  * Electron-like module structure
  */
@@ -219,9 +231,9 @@ async function invokeTauri<T>(
 	try {
 		// Tauri 2.x: core.invoke, Tauri 1.x: invoke
 		const Invoke =
-			(window as any).__TAURI__?.core?.invoke ??
-			(window as any).__TAURI__?.invoke ??
-			(window as any).TAURI?.invoke;
+			window.__TAURI__?.core?.invoke ??
+			window.__TAURI__?.invoke ??
+			window.TAURI?.invoke;
 
 		if (typeof Invoke === "function") {
 			// Colon-prefixed methods (e.g. `file:write`,
@@ -233,13 +245,13 @@ async function invokeTauri<T>(
 			// transparently so this polyfill behaves like the rest of
 			// Wind/Sky/Output.
 			if (command.includes(":")) {
-				return await Invoke("MountainIPCInvoke", {
+				return (await Invoke("MountainIPCInvoke", {
 					method: command,
 					params: args,
-				});
+				})) as T;
 			}
 
-			return await Invoke(command, args);
+			return (await Invoke(command, args)) as T;
 		}
 
 		throw new Error(`Tauri invoke not available for command: ${command}`);
@@ -255,17 +267,7 @@ async function invokeTauri<T>(
 /**
  * Cache for polyfilled modules
  */
-const MODULE_CACHE: Map<
-	string,
-	| ElectronModule
-	| IpcRenderer
-	| WebFrame
-	| Screen
-	| Shell
-	| Dialog
-	| Clipboard
-	| NativeTheme
-> = new Map();
+const MODULE_CACHE: Map<string, unknown> = new Map();
 
 /**
  * Get or create cached module
@@ -277,7 +279,7 @@ function getCachedModule<T>(key: string, factory: () => T): T {
 
 	const module = factory();
 
-	MODULE_CACHE.set(key, module as any);
+	MODULE_CACHE.set(key, module);
 
 	return module;
 }
@@ -439,8 +441,8 @@ function createShell(): Shell {
 			// Use Tauri's shell module
 			try {
 				const shell =
-					(window as any).__TAURI__?.shell ??
-					(window as any).TAURI?.shell;
+					window.__TAURI__?.shell ??
+					window.TAURI?.shell;
 
 				if (typeof shell?.open === "function") {
 					await shell.open(url);
@@ -507,8 +509,8 @@ function createDialog(): Dialog {
 			// Use Tauri's dialog module if available
 			try {
 				const dialog =
-					(window as any).__TAURI__?.dialog ??
-					(window as any).TAURI?.dialog;
+					window.__TAURI__?.dialog ??
+					window.TAURI?.dialog;
 
 				if (typeof dialog?.open === "function") {
 					const selected = await dialog.open(options);
@@ -535,8 +537,8 @@ function createDialog(): Dialog {
 			// Use Tauri's dialog module if available
 			try {
 				const dialog =
-					(window as any).__TAURI__?.dialog ??
-					(window as any).TAURI?.dialog;
+					window.__TAURI__?.dialog ??
+					window.TAURI?.dialog;
 
 				if (typeof dialog?.save === "function") {
 					const filePath = await dialog.save(options);
@@ -555,16 +557,16 @@ function createDialog(): Dialog {
 
 		showMessage(message: string): void {
 			// Could use Tauri alert or browser alert
-			if ((window as any).__TAURI__?.dialog?.message) {
-				(window as any).__TAURI__.dialog.message(message);
+			if (window.__TAURI__?.dialog?.message) {
+				window.__TAURI__.dialog.message(message);
 			} else {
 			}
 		},
 
 		showError(message: string): void {
 			// Could use Tauri alert or browser alert
-			if ((window as any).__TAURI__?.dialog?.message) {
-				(window as any).__TAURI__.dialog.message("Error: " + message);
+			if (window.__TAURI__?.dialog?.message) {
+				window.__TAURI__.dialog.message("Error: " + message);
 			} else {
 			}
 		},
@@ -584,8 +586,8 @@ function createClipboard(): Clipboard {
 			// Use Tauri's clipboard module
 			try {
 				const clipboard =
-					(window as any).__TAURI__?.clipboard ??
-					(window as any).TAURI?.clipboard;
+					window.__TAURI__?.clipboard ??
+					window.TAURI?.clipboard;
 
 				if (typeof clipboard?.writeText === "function") {
 					await clipboard.writeText(text);
@@ -602,8 +604,8 @@ function createClipboard(): Clipboard {
 			// Use Tauri's clipboard module
 			try {
 				const clipboard =
-					(window as any).__TAURI__?.clipboard ??
-					(window as any).TAURI?.clipboard;
+					window.__TAURI__?.clipboard ??
+					window.TAURI?.clipboard;
 
 				if (typeof clipboard?.readText === "function") {
 					return await clipboard.readText();
@@ -647,7 +649,7 @@ function createNativeTheme(): NativeTheme {
 
 		get theme(): "system" | "light" | "dark" {
 			// Try to get from Tauri if available
-			const tauri = (window as any).__TAURI__ ?? (window as any).TAURI;
+			const tauri = window.__TAURI__ ?? window.TAURI;
 
 			if (tauri?.window?.appWindow?.theme) {
 				return tauri.window.appWindow.theme;
@@ -723,7 +725,7 @@ function createElectronModule(): ElectronModule {
 	return {
 		ipcRenderer: getCachedModule("ipcRenderer", () => {
 			// Import from IPCRendererShim
-			const shim = (window as any).__IPC_RENDERER__;
+			const shim = window.__IPC_RENDERER__;
 
 			if (shim) {
 				return shim;
@@ -775,10 +777,10 @@ function installRequireShim(): void {
 	}
 
 	// Store original require
-	const originalRequire = (window as any).require as NodeRequire;
+	const originalRequire = window.require as unknown as NodeRequire;
 
 	// Create shim function
-	(window as any).require = function (id: string): unknown {
+	window.require = function (id: string): unknown {
 		// Intercept electron module
 		if (id === "electron") {
 			return createElectronModule();
@@ -835,7 +837,7 @@ function installRequireShim(): void {
 
 	// Copy properties from original require
 	Object.keys(originalRequire).forEach((key) => {
-		Object.defineProperty((window as any).require, key, {
+		Object.defineProperty(window.require, key, {
 			...(Object.getOwnPropertyDescriptor(
 				originalRequire,
 
@@ -846,7 +848,7 @@ function installRequireShim(): void {
 }
 
 // Also need to install the function on its own for later invocations
-(window as any).__electron_require__ = (id: string) => {
+window.__electron_require__ = (id: string) => {
 	if (id === "electron") {
 		return createElectronModule();
 	}
@@ -905,11 +907,11 @@ export function installNativeModulePolyfill(): void {
 	}
 
 	// Prevent double installation
-	if ((window as any).__NATIVE_MODULE_POLYFILL_INSTALLED__) {
+	if (window.__NATIVE_MODULE_POLYFILL_INSTALLED__) {
 		return;
 	}
 
-	(window as any).__NATIVE_MODULE_POLYFILL_INSTALLED__ = true;
+	window.__NATIVE_MODULE_POLYFILL_INSTALLED__ = true;
 
 	// Install require shim
 	installRequireShim();
@@ -917,11 +919,11 @@ export function installNativeModulePolyfill(): void {
 	// Also make electron directly available on global
 	const electronModule = createElectronModule();
 
-	(window as any).electron = electronModule;
+	window.electron = electronModule;
 
 	// Attach to window.vscode if available
-	if (typeof (window as any).vscode !== "undefined") {
-		(window as any).vscode.electron = electronModule;
+	if (typeof window.vscode !== "undefined") {
+		window.vscode.electron = electronModule;
 	}
 }
 

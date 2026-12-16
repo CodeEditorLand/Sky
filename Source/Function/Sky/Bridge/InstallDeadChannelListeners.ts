@@ -22,6 +22,10 @@ import { invoke } from "@tauri-apps/api/core";
 // for the two surfaces we actually touch (Configuration + Notification)
 // so we stay decoupled from Bridge.ts's internal type without
 // re-importing it.
+declare global {
+	var __CEL_TERMINAL_PIDS__: Map<string, number> | undefined;
+}
+
 interface ServicesProbe {
 	Configuration?: { reloadConfiguration?: () => unknown };
 
@@ -42,12 +46,12 @@ export default async (Dependencies: {
 	Register: (
 		Channel: string,
 
-		Handler: (Payload: any) => void,
+		Handler: (Payload: unknown) => void,
 	) => Promise<void>;
 
 	GetServices: () => ServicesProbe | null;
 
-	SetOrUpdateEntry: (Payload: any) => void;
+	SetOrUpdateEntry: (Payload: unknown) => void;
 }): Promise<void> => {
 	const { Register, GetServices, SetOrUpdateEntry } = Dependencies;
 
@@ -55,7 +59,7 @@ export default async (Dependencies: {
 	// reads `Detail.viewId` and binds a `dataProvider` against the
 	// workbench's `TreeViewByViewId` map - dispatching the event is
 	// the only signal it needs.
-	await Register("sky://tree-view/create", (Payload: any) => {
+	await Register("sky://tree-view/create", (Payload: unknown) => {
 		document.dispatchEvent(
 			new CustomEvent("cel:tree-view:create", { detail: Payload }),
 		);
@@ -65,9 +69,9 @@ export default async (Dependencies: {
 	// per-target cache so downstream `onDidChangeConfiguration`
 	// listeners (editor, themes, extensions) see the new values
 	// without waiting for the next workbench tick.
-	await Register("sky://configuration/changed", (Payload: any) => {
+	await Register("sky://configuration/changed", (Payload: unknown) => {
 		try {
-			const Services = GetServices() as any;
+			const Services = GetServices();
 
 			const Reload = Services?.Configuration?.reloadConfiguration;
 
@@ -129,7 +133,7 @@ export default async (Dependencies: {
 		}
 	};
 
-	await Register("sky://extensions/installed", (Payload: any) => {
+	await Register("sky://extensions/installed", (Payload: unknown) => {
 		RefreshExtensionsView(GetServices());
 
 		document.dispatchEvent(
@@ -137,7 +141,7 @@ export default async (Dependencies: {
 		);
 	});
 
-	await Register("sky://extensions/uninstalled", (Payload: any) => {
+	await Register("sky://extensions/uninstalled", (Payload: unknown) => {
 		RefreshExtensionsView(GetServices());
 
 		document.dispatchEvent(
@@ -150,22 +154,24 @@ export default async (Dependencies: {
 	// instead of dying silently in a DOM-only relay no UI listens
 	// to. Severity follows VS Code's MessageSeverity enum
 	// (1=Info, 2=Warning, 3=Error).
-	await Register("sky://security/incident", (Payload: any) => {
+	await Register("sky://security/incident", (Payload: unknown) => {
 		try {
-			const Services = GetServices() as any;
+			const Services = GetServices();
 
 			const Notification = Services?.Notification;
 
 			if (Notification) {
-				const Type = String(Payload?.type ?? "security");
+				const Fields = Payload as Record<string, unknown> | undefined;
 
-				const Extension = Payload?.ext ?? Payload?.extensionId;
+				const Type = String(Fields?.type ?? "security");
+
+				const Extension = Fields?.ext ?? Fields?.extensionId;
 
 				const Message = Extension
-					? `[${Type}] ${Extension}: ${Payload?.message ?? ""}`
-					: `[${Type}] ${Payload?.message ?? ""}`;
+					? `[${Type}] ${Extension}: ${Fields?.message ?? ""}`
+					: `[${Type}] ${Fields?.message ?? ""}`;
 
-				const Severity = Number(Payload?.severity ?? 2);
+				const Severity = Number(Fields?.severity ?? 2);
 
 				if (Severity >= 3 && typeof Notification.error === "function") {
 					Notification.error(Message);
@@ -192,7 +198,7 @@ export default async (Dependencies: {
 	// `IStatusbarService.addEntry(...)` and stashes the accessor in
 	// the shared `StatusbarAccessors` map - identical to the path
 	// `sky://statusbar/set-entry` already takes.
-	await Register("sky://statusbar/create", (Payload: any) => {
+	await Register("sky://statusbar/create", (Payload: unknown) => {
 		try {
 			SetOrUpdateEntry(Payload);
 		} catch (Error) {
@@ -214,17 +220,17 @@ export default async (Dependencies: {
 	// Terminal pid. Stash the pid in `globalThis.__CEL_TERMINAL_PIDS__`
 	// so synchronous lookups don't have to wait for an async DOM
 	// event round-trip.
-	await Register("sky://terminal/processId", (Payload: any) => {
+	await Register("sky://terminal/processId", (Payload: unknown) => {
 		try {
-			const Land = globalThis as any;
-
 			const Map_ =
-				Land.__CEL_TERMINAL_PIDS__ ??
-				(Land.__CEL_TERMINAL_PIDS__ = new Map<string, number>());
+				globalThis.__CEL_TERMINAL_PIDS__ ??
+				(globalThis.__CEL_TERMINAL_PIDS__ = new Map<string, number>());
 
-			const Id = String(Payload?.id ?? "");
+			const Fields = Payload as Record<string, unknown> | undefined;
 
-			const Pid = Number(Payload?.pid ?? 0);
+			const Id = String(Fields?.id ?? "");
+
+			const Pid = Number(Fields?.pid ?? 0);
 
 			if (Id && Pid > 0) Map_.set(Id, Pid);
 		} catch {
@@ -240,13 +246,13 @@ export default async (Dependencies: {
 	// `IDebugService.adapterManager.registerDebugAdapterDescriptorFactory`
 	// is the workbench API but registering an adapter from Sky
 	// requires a real factory descriptor we don't currently mint.
-	await Register("sky://debug/start", (Payload: any) => {
+	await Register("sky://debug/start", (Payload: unknown) => {
 		document.dispatchEvent(
 			new CustomEvent("cel:debug:start", { detail: Payload }),
 		);
 	});
 
-	await Register("sky://debug/register", (Payload: any) => {
+	await Register("sky://debug/register", (Payload: unknown) => {
 		document.dispatchEvent(
 			new CustomEvent("cel:debug:register", { detail: Payload }),
 		);

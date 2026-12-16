@@ -123,7 +123,7 @@ would build on.
 - **`Source/pages/Application.astro`** (replaces the older `Wind.astro`) and
   `Source/pages/Isolation.astro`.
 - **37 keyboard-layout files** in `Target/Static/Application/keybinding/` (vi,
-  en, ru, de, fr, es, …).
+  en, ru, de, fr, es, ...).
 - **`codicon.CfDBERGQ.ttf`** font (86 KB).
 - **`Application/nls.messages.js`** (~330 lines).
 - **Favicon overhaul**.

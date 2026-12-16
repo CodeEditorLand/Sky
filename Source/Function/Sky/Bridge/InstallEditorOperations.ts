@@ -560,7 +560,7 @@ export default async (Dependencies: {
 
 	// ---- onDidChangeTextEditorDiffInformation ----
 	// When the active editor pane is a diff editor (file vs git index,
-	// vs disk, vs HEAD, …), Monaco's diff widget exposes `onDidUpdateDiff`
+	// vs disk, vs HEAD, ...), Monaco's diff widget exposes `onDidUpdateDiff`
 	// which fires once the diff computation settles. Stock VS Code
 	// re-emits this as `vscode.window.onDidChangeTextEditorDiffInformation`
 	// so extensions surfacing diff-relative annotations (GitLens, Pull

@@ -1008,7 +1008,7 @@ export default defineConfig({
 
 						// VS Code's contribution-point side-effect imports
 						// (`extensions.contribution`, `scm.contribution`,
-						// `files.contribution`, every `*.viewlet.js` …) are
+						// `files.contribution`, every `*.viewlet.js` ...) are
 						// the entire registration mechanism for the workbench
 						// view containers. Rollup's `"no-external"` default
 						// drops imports whose only purpose is the side-
@@ -1562,7 +1562,7 @@ export default defineConfig({
 			//     TauriMainProcessService.js; file was never placed next to it
 			//     in the VS Code tree. Redirect to Output/Configuration/Service/.
 			//
-			//  2. `@codeeditorland/rest/Target/Microsoft/VSCode/…` - self-
+			//  2. `@codeeditorland/rest/Target/Microsoft/VSCode/...` - self-
 			//     referential package import from the same injected file.
 			//     Rollup's symlink-resolved importer path breaks the node_modules
 			//     lookup. Convert to an absolute disk path instead.
@@ -1600,7 +1600,7 @@ export default defineConfig({
 						);
 					}
 
-					// Self-referential @codeeditorland/rest/Target/Microsoft/VSCode/…
+					// Self-referential @codeeditorland/rest/Target/Microsoft/VSCode/...
 					// imports: strip the package prefix, resolve to disk path
 					const OutputVSCodePrefix =
 						"@codeeditorland/rest/Target/Microsoft/VSCode/";

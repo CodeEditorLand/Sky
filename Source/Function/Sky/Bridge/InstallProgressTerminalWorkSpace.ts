@@ -95,7 +95,7 @@ export default async (Dependencies: {
 				{
 					// 15 = ProgressLocation.Notification.
 					location: 15,
-					title: Title ?? "Working…",
+					title: Title ?? "Working...",
 					cancellable: true,
 				},
 

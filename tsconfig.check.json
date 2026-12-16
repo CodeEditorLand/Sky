@@ -4,6 +4,7 @@
 		"composite": false,
 		"incremental": false,
 		"noEmit": true,
+		"checkJs": false,
 		"rootDir": ".",
 		"typeRoots": [
 			"./node_modules/@types",

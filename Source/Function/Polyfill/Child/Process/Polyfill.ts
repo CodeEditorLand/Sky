@@ -1004,13 +1004,13 @@ export function installChildProcessPolyfill(): void {
 	if (typeof window.require === "function") {
 		const existingRequire = window.require;
 
-		window.require = (id: string) => {
+		window.require = ((id: string) => {
 			if (id === "child_process") {
 				return childProcess;
 			}
 
 			return existingRequire(id);
-		};
+		}) as typeof window.require;
 	}
 
 	// Also attach to window.vscode if available

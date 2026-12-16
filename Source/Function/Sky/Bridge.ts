@@ -903,13 +903,13 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		),
 
 		// ---- UI dialogs / notifications ----
-		// Implementation in `Bridge/InstallUiRequests.ts`. Handles
+		// Implementation in `Bridge/InstallUIRequests.ts`. Handles
 		// `sky://ui/show-message-request`,
 		// `sky://ui/show-input-box-request`,
 		// `sky://ui/show-quick-pick-request`,
 		// `sky://ui/show-message-with-actions-request`.
-		RunInstaller("InstallUiRequests", async () =>
-			(await import("./Bridge/InstallUiRequests.js")).default({
+		RunInstaller("InstallUIRequests", async () =>
+			(await import("./Bridge/InstallUIRequests.js")).default({
 				Register,
 				ShowNotification,
 				ResolveUIRequest,

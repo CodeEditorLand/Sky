@@ -1,5 +1,5 @@
 /**
- * @module Bridge/InstallUiRequests
+ * @module Bridge/InstallUIRequests
  *
  * ---- UI dialogs / notifications ----
  *

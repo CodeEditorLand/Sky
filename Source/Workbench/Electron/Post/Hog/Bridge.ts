@@ -20,14 +20,57 @@
  * Errors always sent immediately via captureException.
  */
 
+declare global {
+	interface ImportMetaEnv {
+		readonly Authorize?: string;
+
+		readonly Beam?: string;
+
+		readonly Capture?: string;
+
+		readonly Report?: string;
+
+		readonly Throttle?: string;
+
+		readonly Buffer?: string;
+
+		readonly Batch?: string;
+
+		readonly Brand?: string;
+
+		readonly Replay?: string;
+
+		readonly Ask?: string;
+
+		readonly Cap?: string;
+	}
+
+	interface Window {
+		posthog?: PostHogClient;
+
+		_Catch?: (Error: unknown) => void;
+	}
+}
+
+interface PostHogClient {
+	init: (Token: string, Options: Record<string, unknown>) => void;
+
+	capture?: (Event: string, Properties?: Record<string, unknown>) => void;
+
+	captureException: (
+		Error: unknown,
+		Properties?: Record<string, unknown>,
+	) => void;
+}
+
 // Atom PH1: read configuration from `import.meta.env` injection set by
 // astro.config.ts `vite.define`. Hardcoded fallback keeps a fresh clone
 // working before `.env.Land.PostHog` is sourced.
 const PostHogAPIKey =
-	((import.meta.env as any).Authorize as string | undefined) ?? "";
+	(import.meta.env.Authorize as string | undefined) ?? "";
 
 const PostHogHost =
-	((import.meta.env as any).Beam as string | undefined) ??
+	(import.meta.env.Beam as string | undefined) ??
 	"https://eu.i.posthog.com";
 
 // `Capture=false` is the master telemetry kill switch shared with
@@ -35,26 +78,26 @@ const PostHogHost =
 // flip stops every Sky PostHog + OTLP emit. Distinct from
 // `.env.Land.Diagnostics`'s `Disable` (polyfill / shim kill switch).
 const TelemetryCaptureEnabled =
-	((import.meta.env as any).Capture as string | undefined) !== "false";
+	(import.meta.env.Capture as string | undefined) !== "false";
 
 const PostHogEnabled =
 	TelemetryCaptureEnabled &&
-	((import.meta.env as any).Report as string | undefined) !== "false";
+	(import.meta.env.Report as string | undefined) !== "false";
 
 // Atom PH2: Sky was hitting PostHog's built-in rate limiter (observed as
 // `[PostHog.js] This capture call is ignored due to client rate limiting.`
 // in the webview console). Apply our own rate cap + a larger batch window
 // so we stay under the client-side limit without dropping the error path.
 const PostHogMaxEventsPerSecond = Number(
-	(import.meta.env as any).Throttle ?? "5",
+	import.meta.env.Throttle ?? "5",
 );
 
-const PostHogBatchWindowMs = Number((import.meta.env as any).Buffer ?? "3000");
+const PostHogBatchWindowMs = Number(import.meta.env.Buffer ?? "3000");
 
-const PostHogBatchMax = Number((import.meta.env as any).Batch ?? "20");
+const PostHogBatchMax = Number(import.meta.env.Batch ?? "20");
 
 const PostHogDistinctIDSeed =
-	((import.meta.env as any).Brand as string | undefined) ?? "";
+	(import.meta.env.Brand as string | undefined) ?? "";
 
 const GetOrCreateSkyIdentifier = (): string => {
 	const StorageKey = "land-posthog-id";
@@ -74,7 +117,7 @@ const LoadPostHog = async (): Promise<any> => {
 	if (!PostHogEnabled) return null;
 
 	try {
-		if ((window as any).posthog) return (window as any).posthog;
+		if (window.posthog) return window.posthog;
 
 		const AssetsHost = PostHogHost.replace("://", "://")
 			.replace("//eu.i.", "//eu-assets.i.")
@@ -88,7 +131,7 @@ const LoadPostHog = async (): Promise<any> => {
 			Script.async = true;
 
 			Script.onload = () => {
-				const PH = (window as any).posthog;
+				const PH = window.posthog;
 
 				if (PH) {
 					PH.init(PostHogAPIKey, {
@@ -110,11 +153,11 @@ const LoadPostHog = async (): Promise<any> => {
 						capture_uncaught_errors: false,
 						capture_unhandled_promise_rejections: false,
 						disable_session_recording:
-							(import.meta.env as any).Replay === "true"
+							import.meta.env.Replay === "true"
 								? false
 								: true,
 						disable_surveys:
-							(import.meta.env as any).Ask === "true"
+							import.meta.env.Ask === "true"
 								? false
 								: true,
 						advanced_disable_decide: true,
@@ -234,7 +277,7 @@ const ExceptionThrottleLimitPerSignature = Math.max(1, ThrottleLimitPerName);
 const ExceptionGlobalLimit = Math.max(
 	1,
 
-	Number((import.meta.env as any).Cap ?? "7"),
+	Number(import.meta.env.Cap ?? "7"),
 );
 
 const ThrottleCounters = new Map<string, { Count: number; ResetAt: number }>();
@@ -677,7 +720,7 @@ const Initialize = async (): Promise<void> => {
 	};
 
 	// === VS Code error hook ===
-	(window as any)._Catch = (Error: unknown) => {
+	window._Catch = (Error: unknown) => {
 		const Message =
 			Error instanceof globalThis.Error ? Error.message : String(Error);
 

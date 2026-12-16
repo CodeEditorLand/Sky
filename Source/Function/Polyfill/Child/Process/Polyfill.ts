@@ -24,6 +24,59 @@
 // Types
 // ============================================================================
 
+declare global {
+	interface Window {
+		__TAURI__?: {
+			core?: {
+				invoke?: (
+					Command: string,
+					Args?: Record<string, unknown>,
+				) => Promise<unknown>;
+			};
+
+			invoke?: (
+				Command: string,
+				Args?: Record<string, unknown>,
+			) => Promise<unknown>;
+
+			event?: {
+				listen: (
+					Event: string,
+					Callback: (Payload: { payload: unknown }) => void,
+				) => Promise<() => void>;
+			};
+		};
+
+		TAURI?: {
+			invoke?: (
+				Command: string,
+				Args?: Record<string, unknown>,
+			) => Promise<unknown>;
+
+			event?: {
+				listen: (
+					Event: string,
+					Callback: (Payload: { payload: unknown }) => void,
+				) => Promise<() => void>;
+			};
+		};
+
+		__CHILD_PROCESS_POLYFILL_INSTALLED__?: boolean;
+
+		childProcess?: unknown;
+
+		require?: (Id: string) => unknown;
+
+		vscode?: { childProcess?: unknown };
+
+		process?: { execPath: string };
+	}
+
+	var __LAND_POLYFILL_TELEMETRY__:
+		| { On: (Name: string, ...Args: unknown[]) => void }
+		| undefined;
+}
+
 /**
  * Spawn options
  */
@@ -204,9 +257,9 @@ async function invokeTauri<T>(
 	try {
 		// Tauri 2.x: core.invoke, Tauri 1.x: invoke
 		const Invoke =
-			(window as any).__TAURI__?.core?.invoke ??
-			(window as any).__TAURI__?.invoke ??
-			(window as any).TAURI?.invoke;
+			window.__TAURI__?.core?.invoke ??
+			window.__TAURI__?.invoke ??
+			window.TAURI?.invoke;
 
 		if (typeof Invoke === "function") {
 			// Colon-prefixed methods (e.g. `file:write`,
@@ -218,13 +271,13 @@ async function invokeTauri<T>(
 			// transparently so this polyfill behaves like the rest of
 			// Wind/Sky/Output.
 			if (command.includes(":")) {
-				return await Invoke("MountainIPCInvoke", {
+				return (await Invoke("MountainIPCInvoke", {
 					method: command,
 					params: args,
-				});
+				})) as T;
 			}
 
-			return await Invoke(command, args);
+			return (await Invoke(command, args)) as T;
 		}
 
 		throw new Error(`Tauri invoke not available for command: ${command}`);
@@ -241,8 +294,8 @@ function listenToTauri(
 
 	handler: (payload: unknown) => void,
 ): () => void {
-	if (typeof (window as any).__TAURI__?.event?.listen === "function") {
-		const unlistenPromise = (window as any).__TAURI__.event
+	if (typeof window.__TAURI__?.event?.listen === "function") {
+		const unlistenPromise = window.__TAURI__.event
 			.listen(event, ({ payload }: { payload: unknown }) => {
 				handler(payload);
 			})
@@ -259,8 +312,8 @@ function listenToTauri(
 		};
 	}
 
-	if (typeof (window as any).TAURI?.event?.listen === "function") {
-		const unlistenPromise = (window as any).TAURI.event
+	if (typeof window.TAURI?.event?.listen === "function") {
+		const unlistenPromise = window.TAURI.event
 			.listen(event, ({ payload }: { payload: unknown }) => {
 				handler(payload);
 			})
@@ -569,7 +622,7 @@ class ChildProcess {
 			spawn_id: this._sPID,
 			signal,
 		}).catch((Error: unknown) => {
-			(globalThis as any).__LAND_POLYFILL_TELEMETRY__?.On(
+			globalThis.__LAND_POLYFILL_TELEMETRY__?.On(
 				"ipc.fire-and-forget",
 
 				Error,
@@ -600,7 +653,7 @@ class ChildProcess {
 			spawn_id: this._sPID,
 			message,
 		}).catch((Error: unknown) => {
-			(globalThis as any).__LAND_POLYFILL_TELEMETRY__?.On(
+			globalThis.__LAND_POLYFILL_TELEMETRY__?.On(
 				"ipc.fire-and-forget",
 
 				Error,
@@ -932,20 +985,20 @@ export function installChildProcessPolyfill(): void {
 	}
 
 	// Prevent double installation
-	if ((window as any).__CHILD_PROCESS_POLYFILL_INSTALLED__) {
+	if (window.__CHILD_PROCESS_POLYFILL_INSTALLED__) {
 		return;
 	}
 
-	(window as any).__CHILD_PROCESS_POLYFILL_INSTALLED__ = true;
+	window.__CHILD_PROCESS_POLYFILL_INSTALLED__ = true;
 
 	// Attach module to global (for Node.js compatibility)
-	(window as any).childProcess = childProcess;
+	window.childProcess = childProcess;
 
 	// Extend require shim
-	if (typeof (window as any).require === "function") {
-		const existingRequire = (window as any).require;
+	if (typeof window.require === "function") {
+		const existingRequire = window.require;
 
-		(window as any).require = (id: string) => {
+		window.require = (id: string) => {
 			if (id === "child_process") {
 				return childProcess;
 			}
@@ -955,15 +1008,15 @@ export function installChildProcessPolyfill(): void {
 	}
 
 	// Also attach to window.vscode if available
-	if (typeof (window as any).vscode !== "undefined") {
-		(window as any).vscode.childProcess = childProcess;
+	if (typeof window.vscode !== "undefined") {
+		window.vscode.childProcess = childProcess;
 	}
 }
 
 // Get process from global (for exec path, etc.)
 const process =
-	typeof window !== "undefined" && (window as any).process
-		? (window as any).process
+	typeof window !== "undefined" && window.process
+		? window.process
 		: { execPath: "/usr/local/bin/node" };
 
 // ============================================================================

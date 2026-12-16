@@ -165,19 +165,19 @@ export default async (Dependencies: {
 							// behaviour for most panels). Extensions can override via
 							// `options.retainContextWhenHidden: false`.
 							retainContextWhenHidden:
-								ExtensionOptions.retainContextWhenHidden !==
+								ExtensionOptions["retainContextWhenHidden"] !==
 								false,
 							// `enableFindWidget` defaults to false in upstream VS Code.
 							// Extensions that want the find widget in their webview
 							// can pass `enableFindWidget: true` in options.
 							enableFindWidget: Boolean(
-								ExtensionOptions.enableFindWidget,
+								ExtensionOptions["enableFindWidget"],
 							),
 						},
 						contentOptions: {
 							allowScripts:
-								ExtensionOptions.enableScripts !== false,
-							allowForms: ExtensionOptions.enableForms !== false,
+								ExtensionOptions["enableScripts"] !== false,
+							allowForms: ExtensionOptions["enableForms"] !== false,
 							// localResourceRoots default = no restrictions;
 							// extensions populate this via webview.setOptions
 							// once they've activated. Leaving it undefined
@@ -805,7 +805,7 @@ export default async (Dependencies: {
 							method: "diagnostic:log",
 							params: [
 								"webview-bridge",
-								`resolve viewId=${ViewID} handle=${String(Handle)} hasWebview=${!!WebviewView?.webview} replayApplied=${String(ReplayApplied)} replayLen=${PendingHtml.length}`,
+								`resolve viewId=${ViewID} handle=${String(Handle)} hasWebview=${!!WebviewView?.webview} replayApplied=${String(ReplayApplied)} replayLen=${PendingHTML.length}`,
 							],
 						}).catch(() => {});
 					} catch (_e) {

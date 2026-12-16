@@ -1,5 +1,5 @@
 /**
- * @module Bridge/InstallWebview
+ * @module Bridge/InstallWebView
  *
  * ---- Webview extensions ----
  *
@@ -31,11 +31,11 @@ export default async (Dependencies: {
 		Handler: (Payload: any) => void,
 	) => Promise<void>;
 
-	ApplyHTMLToWebview: (view: any, html: string) => string;
+	ApplyHTMLToWebView: (view: any, html: string) => string;
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 }): Promise<void> => {
-	const { Register, ApplyHTMLToWebview, Invoke } = Dependencies;
+	const { Register, ApplyHTMLToWebView, Invoke } = Dependencies;
 
 	// Per-view pending HTML cache. setHtml notifications can race ahead of
 	// the WebviewViewService resolver chain: an extension may set
@@ -46,18 +46,18 @@ export default async (Dependencies: {
 	// or `undefined` and is dropped. Park the html keyed by viewId AND
 	// handle so a late resolve can replay it onto the real workbench
 	// `IOverlayWebview` via `setHtml(html)`.
-	const PendingWebviewHTML = new Map<string, string>();
+	const PendingWebViewHTML = new Map<string, string>();
 
-	const PendingWebviewHTMLByHandle = new Map<string | number, string>();
+	const PendingWebViewHTMLByHandle = new Map<string | number, string>();
 
-	(globalThis as any).__CEL_WEBVIEW_PENDING_HTML__ = PendingWebviewHTML;
+	(globalThis as any).__CEL_WEBVIEW_PENDING_HTML__ = PendingWebViewHTML;
 
 	(globalThis as any).__CEL_WEBVIEW_PENDING_HTML_BY_HANDLE__ =
-		PendingWebviewHTMLByHandle;
+		PendingWebViewHTMLByHandle;
 
-	(globalThis as any).__CEL_WEBVIEW_APPLY_HTML__ = ApplyHTMLToWebview;
+	(globalThis as any).__CEL_WEBVIEW_APPLY_HTML__ = ApplyHTMLToWebView;
 
-	let WebviewCreateFirstLogged = false;
+	let WebViewCreateFirstLogged = false;
 
 	await Register("sky://webview/create", (Payload: any) => {
 		const Handle =
@@ -293,7 +293,7 @@ export default async (Dependencies: {
 			// inside `createWebviewPanel`), replay it now so first paint
 			// doesn't miss.
 			try {
-				const Pending = PendingWebviewHTMLByHandle.get(Handle);
+				const Pending = PendingWebViewHTMLByHandle.get(Handle);
 
 				if (Pending) {
 					RealOverlayWebview.setHtml(Pending);
@@ -320,8 +320,8 @@ export default async (Dependencies: {
 			});
 		}
 
-		if (!WebviewCreateFirstLogged) {
-			WebviewCreateFirstLogged = true;
+		if (!WebViewCreateFirstLogged) {
+			WebViewCreateFirstLogged = true;
 
 			Invoke("MountainIPCInvoke", {
 				method: "diagnostic:log",
@@ -350,7 +350,7 @@ export default async (Dependencies: {
 	// viewId and apply the html to its real `webview.html` setter so
 	// the panel paints. Falls back to `cel:webview:set-html` DOM event
 	// for any Sky-side observer that wants the raw payload.
-	let WebviewSetHTMLFirstLogged = false;
+	let WebViewSetHTMLFirstLogged = false;
 
 	await Register("sky://webview/set-html", (Payload: any) => {
 		// Mountain's Effect-dispatcher path emits the payload directly
@@ -388,20 +388,20 @@ export default async (Dependencies: {
 		// view was found, the resolver may build a fresh proxy on
 		// re-attach and we want the latest html available.
 		if (ViewID) {
-			PendingWebviewHTML.set(ViewID, HTMLString);
+			PendingWebViewHTML.set(ViewID, HTMLString);
 		}
 
 		if (Handle !== "") {
-			PendingWebviewHTMLByHandle.set(Handle, HTMLString);
+			PendingWebViewHTMLByHandle.set(Handle, HTMLString);
 		}
 
-		const Applied = ApplyHTMLToWebview(ParkedView, HTMLString);
+		const Applied = ApplyHTMLToWebView(ParkedView, HTMLString);
 
 		// One-time confirmation log for the FIRST set-html that arrives.
 		// Tells us at-a-glance whether the bridge sees the kebab-case
 		// channel + canonicalised payload AND which apply-strategy hit.
-		if (!WebviewSetHTMLFirstLogged) {
-			WebviewSetHTMLFirstLogged = true;
+		if (!WebViewSetHTMLFirstLogged) {
+			WebViewSetHTMLFirstLogged = true;
 
 			// Snapshot the first 320 chars + the first <script src=...>
 			// match so log dissection can tell at-a-glance whether
@@ -635,7 +635,7 @@ export default async (Dependencies: {
 	// silently broke the registration chain. Subsequent emits stay quiet
 	// so extension-host re-registration after a hot-reload doesn't spam
 	// the IPC channel.
-	let WebviewRegisterViewFirstLogged = false;
+	let WebViewRegisterViewFirstLogged = false;
 
 	await Register("sky://webview/registerView", (Payload: any) => {
 		const Args = Array.isArray(Payload?.args) ? Payload.args : [];
@@ -644,8 +644,8 @@ export default async (Dependencies: {
 
 		const ViewID: string = String(Args[1] ?? Payload?.viewId ?? "");
 
-		if (!WebviewRegisterViewFirstLogged) {
-			WebviewRegisterViewFirstLogged = true;
+		if (!WebViewRegisterViewFirstLogged) {
+			WebViewRegisterViewFirstLogged = true;
 
 			Invoke("MountainIPCInvoke", {
 				method: "diagnostic:log",
@@ -730,7 +730,7 @@ export default async (Dependencies: {
 							method: "diagnostic:log",
 							params: [
 								"webview-bridge",
-								`resolve-enter viewId=${ViewID} handle=${String(Handle)} hasWebview=${!!WebviewView?.webview}`,
+								`resolve-enter viewId=${ViewID} handle=${String(Handle)} hasWebView=${!!WebviewView?.webview}`,
 							],
 						}).catch(() => {});
 					} catch {
@@ -805,7 +805,7 @@ export default async (Dependencies: {
 							method: "diagnostic:log",
 							params: [
 								"webview-bridge",
-								`resolve viewId=${ViewID} handle=${String(Handle)} hasWebview=${!!WebviewView?.webview} replayApplied=${String(ReplayApplied)} replayLen=${PendingHTML.length}`,
+								`resolve viewId=${ViewID} handle=${String(Handle)} hasWebView=${!!WebviewView?.webview} replayApplied=${String(ReplayApplied)} replayLen=${PendingHTML.length}`,
 							],
 						}).catch(() => {});
 					} catch (_e) {
@@ -1157,13 +1157,13 @@ export default async (Dependencies: {
 		// viewId on the panel path).
 		try {
 			for (const Key of HandleKeys) {
-				PendingWebviewHTMLByHandle.delete(Key);
+				PendingWebViewHTMLByHandle.delete(Key);
 			}
 
 			const ViewID = String(Payload?.viewId ?? "");
 
 			if (ViewID) {
-				PendingWebviewHTML.delete(ViewID);
+				PendingWebViewHTML.delete(ViewID);
 			}
 
 			for (const [
@@ -1172,7 +1172,7 @@ export default async (Dependencies: {
 				ResolverHandle,
 			] of WebviewViewResolvers) {
 				if (ResolverHandle === Number(PanelID)) {
-					PendingWebviewHTML.delete(ResolverViewID);
+					PendingWebViewHTML.delete(ResolverViewID);
 				}
 			}
 		} catch {

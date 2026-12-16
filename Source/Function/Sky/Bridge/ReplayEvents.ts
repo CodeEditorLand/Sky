@@ -13,7 +13,7 @@
  * The Mountain handler iterates state under
  * `runtime.ApplicationState.Feature.{TreeViews, Markers}` and
  * re-emits each entry idempotently
- * (`ScmShimRegistry.has(scmId)` short-circuits any duplicate
+ * (`SCMShimRegistry.has(scmId)` short-circuits any duplicate
  * registration on the Sky side).
  */
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;

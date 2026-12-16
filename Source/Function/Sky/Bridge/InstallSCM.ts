@@ -1,5 +1,5 @@
 /**
- * @module Bridge/InstallScm
+ * @module Bridge/InstallSCM
  *
  * ---- SCM bridge ----
  *
@@ -39,7 +39,7 @@ type CelSCMShim = {
 
 	Repository: any;
 
-	ScmHandle: number | undefined;
+	SCMHandle: number | undefined;
 
 	Groups: Map<string, CelSCMGroupShim>;
 
@@ -55,18 +55,18 @@ export default async (Dependencies: {
 }): Promise<void> => {
 	const { Register } = Dependencies;
 
-	const ScmShimRegistry = new Map<string, CelSCMShim>();
+	const SCMShimRegistry = new Map<string, CelSCMShim>();
 
-	const ScmShimByHandle = new Map<number, CelSCMShim>();
+	const SCMShimByHandle = new Map<number, CelSCMShim>();
 
 	// Build a minimal `ISCMResource` from a Cocoon-side resource state
-	// payload. Cocoon's `ScmNamespace.ts` passes the raw `resourceStates`
+	// payload. Cocoon's `SCMNamespace.ts` passes the raw `resourceStates`
 	// array verbatim from the extension's `sourceControl.resourceStates =
 	// [...]` setter; entries can be either `vscode.SourceControlResourceState`
 	// objects (richer shape with `decorations`/`command`/`contextValue`)
 	// or simple `{ resourceUri }` shapes from older extensions. We pull
 	// `sourceUri` and stash whatever else is present without requiring it.
-	const BuildScmResource = (
+	const BuildSCMResource = (
 		Services: any,
 
 		Group: any,
@@ -140,37 +140,37 @@ export default async (Dependencies: {
 		};
 	};
 
-	const TryRegisterScmProvider = (Payload: any): void => {
+	const TryRegisterSCMProvider = (Payload: any): void => {
 		const Services: any = (globalThis as any).__CEL_SERVICES__;
 
 		if (!Services || !Services.SCM || !Services.URI || !Services.Emitter)
 			return;
 
-		const ScmID: string = String(Payload?.scmId ?? Payload?.id ?? "");
+		const SCMID: string = String(Payload?.scmId ?? Payload?.id ?? "");
 
-		if (!ScmID) return;
+		if (!SCMID) return;
 
-		const ScmHandleNumber: number | undefined =
+		const SCMHandleNumber: number | undefined =
 			typeof Payload?.handle === "number" ? Payload.handle : undefined;
 
 		// Multi-repo workspaces (vscode.git scanning nested submodules under
 		// Land/Dependency/Microsoft) call `createSourceControl` once per
 		// repository, all with `scmId="git"` and a UNIQUE numeric handle.
-		// Keying the shim by `ScmID` alone collapses every repo into a
+		// Keying the shim by `SCMID` alone collapses every repo into a
 		// single workbench provider AND lets the per-handle group registers
 		// pile groups onto that shared provider, producing the visible
 		// "Merge Changes / Untracked / Merge Changes" duplication. Key by
 		// handle when one is supplied so each repo gets its own provider.
 		const RegistryKey =
-			ScmHandleNumber !== undefined
-				? `${ScmID}#${ScmHandleNumber}`
-				: ScmID;
+			SCMHandleNumber !== undefined
+				? `${SCMID}#${SCMHandleNumber}`
+				: SCMID;
 
-		if (ScmShimRegistry.has(RegistryKey)) return;
+		if (SCMShimRegistry.has(RegistryKey)) return;
 
 		if (
-			ScmHandleNumber !== undefined &&
-			ScmShimByHandle.has(ScmHandleNumber)
+			SCMHandleNumber !== undefined &&
+			SCMShimByHandle.has(SCMHandleNumber)
 		) {
 			return;
 		}
@@ -201,7 +201,7 @@ export default async (Dependencies: {
 				// requires unique model identity per `inputBoxTextModel`.
 				const InputURI = Services.URI.from({
 					scheme: "cel-scm-input",
-					path: `/${ScmID}/${ScmHandleNumber ?? "default"}/input`,
+					path: `/${SCMID}/${SCMHandleNumber ?? "default"}/input`,
 				});
 
 				const Existing = Services.Models.getModel
@@ -245,7 +245,7 @@ export default async (Dependencies: {
 			// per-repo display label from the rootUri's basename so
 			// `Land/Element/Mountain/.git` shows up as "Mountain", its
 			// submodules as their own folder names, etc.
-			const RawLabel = String(Payload?.label ?? ScmID);
+			const RawLabel = String(Payload?.label ?? SCMID);
 
 			const RootURIPath: string =
 				typeof Payload?.rootUri === "string"
@@ -314,8 +314,8 @@ export default async (Dependencies: {
 			// input reflects the extension-set template.
 			let CommitTemplateValue = "";
 			const Provider = {
-				id: ScmID,
-				providerId: ScmID,
+				id: SCMID,
+				providerId: SCMID,
 				label: DisplayLabel,
 				name: DisplayLabel,
 				rootUri: RootURI,
@@ -362,13 +362,13 @@ export default async (Dependencies: {
 			const Shim: CelSCMShim = {
 				Provider,
 				Repository,
-				ScmHandle: ScmHandleNumber,
+				SCMHandle: SCMHandleNumber,
 				Groups: new Map(),
 				ResourceGroupsEmitter,
 			};
-			ScmShimRegistry.set(RegistryKey, Shim);
-			if (ScmHandleNumber !== undefined) {
-				ScmShimByHandle.set(ScmHandleNumber, Shim);
+			SCMShimRegistry.set(RegistryKey, Shim);
+			if (SCMHandleNumber !== undefined) {
+				SCMShimByHandle.set(SCMHandleNumber, Shim);
 			}
 			// Keep `ProviderGroupsList` reachable from the shim so
 			// the registerGroup handler can mutate it in place.
@@ -394,7 +394,7 @@ export default async (Dependencies: {
 
 				if (W?.process?.env?.Trace?.includes?.("cel-scm")) {
 					(W.console || console).warn(
-						`[Sky:CEL-SCM] registerSCMProvider failed for "${ScmID}": ${
+						`[Sky:CEL-SCM] registerSCMProvider failed for "${SCMID}": ${
 							(Error as { message?: string })?.message ??
 							String(Error)
 						}`,
@@ -404,59 +404,59 @@ export default async (Dependencies: {
 		}
 	};
 
-	const TryUnregisterScmProvider = (Payload: any): void => {
-		const ScmID: string = String(Payload?.scmId ?? Payload?.id ?? "");
-		if (!ScmID) return;
-		const ScmHandleNumber: number | undefined =
+	const TryUnregisterSCMProvider = (Payload: any): void => {
+		const SCMID: string = String(Payload?.scmId ?? Payload?.id ?? "");
+		if (!SCMID) return;
+		const SCMHandleNumber: number | undefined =
 			typeof Payload?.handle === "number" ? Payload.handle : undefined;
 		// Prefer handle-keyed lookup (the multi-repo case) and fall back
 		// to the bare scmId for unregisters that arrived without a handle.
 		let Entry: CelSCMShim | undefined;
 		let RegistryKey: string | undefined;
 		if (
-			ScmHandleNumber !== undefined &&
-			ScmShimByHandle.has(ScmHandleNumber)
+			SCMHandleNumber !== undefined &&
+			SCMShimByHandle.has(SCMHandleNumber)
 		) {
-			Entry = ScmShimByHandle.get(ScmHandleNumber);
-			RegistryKey = `${ScmID}#${ScmHandleNumber}`;
-		} else if (ScmShimRegistry.has(ScmID)) {
-			Entry = ScmShimRegistry.get(ScmID);
-			RegistryKey = ScmID;
+			Entry = SCMShimByHandle.get(SCMHandleNumber);
+			RegistryKey = `${SCMID}#${SCMHandleNumber}`;
+		} else if (SCMShimRegistry.has(SCMID)) {
+			Entry = SCMShimRegistry.get(SCMID);
+			RegistryKey = SCMID;
 		}
 		if (!Entry) return;
 		try {
 			Entry.Repository?.dispose?.();
 			Entry.Provider?.dispose?.();
 		} catch {}
-		if (RegistryKey) ScmShimRegistry.delete(RegistryKey);
-		if (Entry.ScmHandle !== undefined) {
-			ScmShimByHandle.delete(Entry.ScmHandle);
+		if (RegistryKey) SCMShimRegistry.delete(RegistryKey);
+		if (Entry.SCMHandle !== undefined) {
+			SCMShimByHandle.delete(Entry.SCMHandle);
 		}
 	};
 
 	// Match the wire payload's `scmHandle` (numeric, from
-	// `RegisterScmResourceGroup.rs:78`) against our registry. Each repo
+	// `RegisterSCMResourceGroup.rs:78`) against our registry. Each repo
 	// has a UNIQUE handle, so handle-lookup is the authoritative key in
 	// multi-repo workspaces; the legacy `scmId` fallback covers payloads
 	// that arrived before the producer started emitting handles.
-	const ResolveScmShim = (Payload: any): CelSCMShim | null => {
+	const ResolveSCMShim = (Payload: any): CelSCMShim | null => {
 		const Handle = Payload?.scmHandle;
 		if (typeof Handle === "number") {
-			const ByHandle = ScmShimByHandle.get(Handle);
+			const ByHandle = SCMShimByHandle.get(Handle);
 			if (ByHandle) return ByHandle;
 		}
-		const ScmID = Payload?.scmId ?? Payload?.providerId;
-		if (typeof ScmID === "string") {
-			// With per-handle keys, `ScmID` alone is ambiguous; a bare
+		const SCMID = Payload?.scmId ?? Payload?.providerId;
+		if (typeof SCMID === "string") {
+			// With per-handle keys, `SCMID` alone is ambiguous; a bare
 			// `scmId` lookup only resolves when exactly one provider with
 			// that id is registered.
-			if (ScmShimRegistry.has(ScmID)) {
-				return ScmShimRegistry.get(ScmID) ?? null;
+			if (SCMShimRegistry.has(SCMID)) {
+				return SCMShimRegistry.get(SCMID) ?? null;
 			}
 			let SoleMatch: CelSCMShim | null = null;
 			let Count = 0;
-			for (const [Key, Shim] of ScmShimRegistry) {
-				if (Key === ScmID || Key.startsWith(`${ScmID}#`)) {
+			for (const [Key, Shim] of SCMShimRegistry) {
+				if (Key === SCMID || Key.startsWith(`${SCMID}#`)) {
 					SoleMatch = Shim;
 
 					Count += 1;
@@ -467,10 +467,10 @@ export default async (Dependencies: {
 		return null;
 	};
 
-	const TryRegisterScmGroup = (Payload: any): void => {
+	const TryRegisterSCMGroup = (Payload: any): void => {
 		const Services: any = (globalThis as any).__CEL_SERVICES__;
 		if (!Services || !Services.Emitter || !Services.URI) return;
-		const Shim = ResolveScmShim(Payload);
+		const Shim = ResolveSCMShim(Payload);
 		if (!Shim) return;
 		const GroupHandle: string = String(Payload?.groupHandle ?? "");
 		const GroupID: string = String(Payload?.groupId ?? "");
@@ -596,10 +596,10 @@ export default async (Dependencies: {
 		}
 	};
 
-	const TryUpdateScmGroup = (Payload: any): void => {
+	const TryUpdateSCMGroup = (Payload: any): void => {
 		const Services: any = (globalThis as any).__CEL_SERVICES__;
 		if (!Services || !Services.URI) return;
-		const Shim = ResolveScmShim(Payload);
+		const Shim = ResolveSCMShim(Payload);
 		if (!Shim) return;
 		const GroupHandle: string = String(Payload?.groupHandle ?? "");
 		const GroupID: string = String(Payload?.groupId ?? "");
@@ -622,7 +622,7 @@ export default async (Dependencies: {
 			? Payload.resourceStates
 			: [];
 		const Resources = RawStates.map((Raw: any) =>
-			BuildScmResource(Services, Group!.Group, Raw),
+			BuildSCMResource(Services, Group!.Group, Raw),
 		).filter((R: any): R is any => R !== null);
 		// `splice` updates the live array + fires the panel's
 		// re-render hook in one go. Replacing the contents in
@@ -659,7 +659,7 @@ export default async (Dependencies: {
 			new CustomEvent("cel:scm:register", { detail: Payload }),
 		);
 
-		TryRegisterScmProvider(Payload);
+		TryRegisterSCMProvider(Payload);
 	});
 
 	await Register("sky://scm/registerGroup", (Payload: any) => {
@@ -667,21 +667,21 @@ export default async (Dependencies: {
 			new CustomEvent("cel:scm:registerGroup", { detail: Payload }),
 		);
 
-		TryRegisterScmGroup(Payload);
+		TryRegisterSCMGroup(Payload);
 	});
 	await Register("sky://scm/unregister", (Payload: any) => {
 		document.dispatchEvent(
 			new CustomEvent("cel:scm:unregister", { detail: Payload }),
 		);
 
-		TryUnregisterScmProvider(Payload);
+		TryUnregisterSCMProvider(Payload);
 	});
 	await Register("sky://scm/updateGroup", (Payload: any) => {
 		document.dispatchEvent(
 			new CustomEvent("cel:scm:updateGroup", { detail: Payload }),
 		);
 
-		TryUpdateScmGroup(Payload);
+		TryUpdateSCMGroup(Payload);
 	});
 
 	// `sky://scm/provider/changed` - Mountain emits this when an extension
@@ -694,7 +694,7 @@ export default async (Dependencies: {
 
 		if (Handle === undefined) return;
 
-		const Shim = ScmShimByHandle.get(Handle);
+		const Shim = SCMShimByHandle.get(Handle);
 
 		if (!Shim) return;
 

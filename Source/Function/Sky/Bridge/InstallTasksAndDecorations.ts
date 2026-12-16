@@ -181,6 +181,6 @@ export default async (Dependencies: {
 		);
 	});
 
-	// sky://webview/dispose is handled in InstallWebview.ts with the real
+	// sky://webview/dispose is handled in InstallWebView.ts with the real
 	// panel cleanup. A DOM-relay duplicate here caused double-disposal.
 };

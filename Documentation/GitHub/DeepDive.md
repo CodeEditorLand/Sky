@@ -101,7 +101,7 @@ of channels.
 | `InstallTasksAndDecorations.ts`       | Task and decoration channel relays                                                                                                                                                                                                         |
 | `InstallTreeView.ts`                  | Tree-view `onDidChangeSelection`, `onDidCollapse`, `onDidExpand` CustomEvent forwarding; `sky://tree-view/reveal` → `IViewsService.openView()`                                                                                             |
 | `InstallUIRequests.ts`                | `sky://ui/show-message-request`, QuickPick / InputBox round-trips via `IQuickInputService`                                                                                                                                                 |
-| `InstallWebview.ts`                   | `sky://webview/message`, `sky://webview/dispose`                                                                                                                                                                                           |
+| `InstallWebView.ts`                   | `sky://webview/message`, `sky://webview/dispose`                                                                                                                                                                                           |
 
 ---
 

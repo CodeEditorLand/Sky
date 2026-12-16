@@ -473,11 +473,11 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// Hydrate the extracted DOM-bridge factories concurrently. Progress
 	// returns a closure-bound bag, Notification a single function; the
 	// local symbol names stay identical to the pre-extraction shape so
-	// every downstream call site reads unchanged. `ApplyHTMLToWebview`
-	// is needed by `InstallWebview`; the module also stashes itself on
+	// every downstream call site reads unchanged. `ApplyHTMLToWebView`
+	// is needed by `InstallWebView`; the module also stashes itself on
 	// `globalThis.__CEL_WEBVIEW_APPLY_HTML__` so the webview resolve
 	// callback (which runs later, inside the workbench) can still find it.
-	const [Progress, ShowNotification, Build, Output, ApplyHTMLToWebview] =
+	const [Progress, ShowNotification, Build, Output, ApplyHTMLToWebView] =
 		await Promise.all([
 			(async () => (await import("./Bridge/Progress.js")).default())(),
 
@@ -494,7 +494,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 				))(),
 
 			(async () =>
-				(await import("./Bridge/ApplyHTMLToWebview.js")).default)(),
+				(await import("./Bridge/ApplyHTMLToWebView.js")).default)(),
 		]);
 
 	const ShowProgress = Progress.Show;
@@ -721,9 +721,9 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		// and the `sky-emit` DevLog tag stops reporting "0 listeners" drops -
 		// the `cel:scm:*` CustomEvents fan out for any Sky-side component
 		// that wants to mirror SCM state in its own UI.
-		// Implementation in `Bridge/InstallScm.ts`.
-		RunInstaller("InstallScm", async () =>
-			(await import("./Bridge/InstallScm.js")).default({ Register }),
+		// Implementation in `Bridge/InstallSCM.ts`.
+		RunInstaller("InstallSCM", async () =>
+			(await import("./Bridge/InstallSCM.js")).default({ Register }),
 		),
 
 		// ---- Comments bridge ----
@@ -761,11 +761,11 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		),
 
 		// Progress + Terminal + Workspaces relays - implementation in
-		// `Bridge/InstallProgressTerminalWorkspace.ts`. Most of these are
+		// `Bridge/InstallProgressTerminalWorkSpace.ts`. Most of these are
 		// thin DOM-event re-dispatchers keyed by Mountain's emit channel.
-		RunInstaller("InstallProgressTerminalWorkspace", async () =>
+		RunInstaller("InstallProgressTerminalWorkSpace", async () =>
 			(
-				await import("./Bridge/InstallProgressTerminalWorkspace.js")
+				await import("./Bridge/InstallProgressTerminalWorkSpace.js")
 			).default({
 				Register,
 				GetWorkbench,
@@ -876,16 +876,16 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		),
 
 		// ---- Webview extensions ----
-		// Implementation in `Bridge/InstallWebview.ts`. Covers
+		// Implementation in `Bridge/InstallWebView.ts`. Covers
 		// `sky://webview/create`, `sky://webview/set-html`,
 		// `sky://webview/updateView`, `sky://webview/postMessage`,
 		// `sky://webview/registerView`, `sky://webview/unregisterView`,
 		// `sky://webview/registerCustomEditor`,
 		// `sky://webview/unregisterCustomEditor`.
-		RunInstaller("InstallWebview", async () =>
-			(await import("./Bridge/InstallWebview.js")).default({
+		RunInstaller("InstallWebView", async () =>
+			(await import("./Bridge/InstallWebView.js")).default({
 				Register,
-				ApplyHTMLToWebview,
+				ApplyHTMLToWebView,
 				Invoke: invoke,
 			}),
 		),

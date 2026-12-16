@@ -64,6 +64,7 @@ describe("BuildOpenArg", () => {
 
 		const Result = BuildOpenArg(
 			() => ({ URI: { from: From } }),
+
 			"https://example.com/a",
 		) as { Built: boolean; Parts: Record<string, string> };
 

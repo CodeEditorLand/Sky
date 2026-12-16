@@ -40,26 +40,28 @@ declare global {
 	}
 
 	var __LAND_POLYFILL_TELEMETRY__:
-		| { On: (Name: string, ...Args: unknown[]) => void }
-		| undefined;
+		{ On: (Name: string, ...Args: unknown[]) => void } | undefined;
 }
 
 interface TauriWindow {
 	core?: {
 		invoke?: (
 			Command: string,
+
 			Args?: Record<string, unknown>,
 		) => Promise<unknown>;
 	};
 
 	invoke?: (
 		Command: string,
+
 		Args?: Record<string, unknown>,
 	) => Promise<unknown>;
 
 	event?: {
 		listen: (
 			Event: string,
+
 			Callback: (Payload: { payload: unknown }) => void,
 		) => Promise<() => void>;
 	};

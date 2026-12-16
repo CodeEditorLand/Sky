@@ -484,7 +484,8 @@ export default async (Dependencies: {
 
 				try {
 					const Tauri =
-						window.__TAURI__?.core?.invoke ?? window.__TAURI__?.invoke;
+						window.__TAURI__?.core?.invoke ??
+						window.__TAURI__?.invoke;
 
 					if (typeof Tauri === "function") {
 						Tauri("MountainIPCInvoke", {

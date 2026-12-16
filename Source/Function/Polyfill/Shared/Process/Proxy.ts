@@ -342,10 +342,10 @@ function createServiceProxy(service: SharedProcessService): ServiceProxy {
 
 				// Send request to Tauri
 				invokeTauri(
-				"shared_process:invoke",
+					"shared_process:invoke",
 
-				request as unknown as Record<string, unknown>,
-			).catch((error) => {
+					request as unknown as Record<string, unknown>,
+				).catch((error) => {
 					pendingRequests.delete(correlationId);
 
 					reject(error);

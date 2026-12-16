@@ -61,6 +61,7 @@ interface PostHogClient {
 
 	captureException: (
 		Error: unknown,
+
 		Properties?: Record<string, unknown>,
 	) => void;
 }
@@ -68,12 +69,10 @@ interface PostHogClient {
 // Atom PH1: read configuration from `import.meta.env` injection set by
 // astro.config.ts `vite.define`. Hardcoded fallback keeps a fresh clone
 // working before `.env.Land.PostHog` is sourced.
-const PostHogAPIKey =
-	(import.meta.env.Authorize as string | undefined) ?? "";
+const PostHogAPIKey = (import.meta.env.Authorize as string | undefined) ?? "";
 
 const PostHogHost =
-	(import.meta.env.Beam as string | undefined) ??
-	"https://eu.i.posthog.com";
+	(import.meta.env.Beam as string | undefined) ?? "https://eu.i.posthog.com";
 
 // `Capture=false` is the master telemetry kill switch shared with
 // Mountain / Cocoon. Honored regardless of `Report` so a single env
@@ -90,9 +89,7 @@ const PostHogEnabled =
 // `[PostHog.js] This capture call is ignored due to client rate limiting.`
 // in the webview console). Apply our own rate cap + a larger batch window
 // so we stay under the client-side limit without dropping the error path.
-const PostHogMaxEventsPerSecond = Number(
-	import.meta.env.Throttle ?? "5",
-);
+const PostHogMaxEventsPerSecond = Number(import.meta.env.Throttle ?? "5");
 
 const PostHogBatchWindowMs = Number(import.meta.env.Buffer ?? "3000");
 
@@ -155,13 +152,9 @@ const LoadPostHog = async (): Promise<PostHogClient | null> => {
 						capture_uncaught_errors: false,
 						capture_unhandled_promise_rejections: false,
 						disable_session_recording:
-							import.meta.env.Replay === "true"
-								? false
-								: true,
+							import.meta.env.Replay === "true" ? false : true,
 						disable_surveys:
-							import.meta.env.Ask === "true"
-								? false
-								: true,
+							import.meta.env.Ask === "true" ? false : true,
 						advanced_disable_decide: true,
 						disable_external_dependency_loading: true,
 						persistence: "memory",
@@ -610,7 +603,8 @@ const Initialize = async (): Promise<void> => {
 					$exception_message: Action,
 					$exception_origin: "performance.mark",
 					timestamp_ms: performance.timeOrigin + Entry.startTime,
-					detail: (Entry as PerformanceEntry & { detail?: unknown }).detail,
+					detail: (Entry as PerformanceEntry & { detail?: unknown })
+						.detail,
 				});
 			} else {
 				BufferMark({
@@ -623,7 +617,8 @@ const Initialize = async (): Promise<void> => {
 						Entry.entryType === "measure"
 							? (Entry as PerformanceMeasure).duration
 							: 0,
-					Detail: (Entry as PerformanceEntry & { detail?: unknown }).detail,
+					Detail: (Entry as PerformanceEntry & { detail?: unknown })
+						.detail,
 				});
 			}
 		}
@@ -751,11 +746,7 @@ const Initialize = async (): Promise<void> => {
 		(Event) => {
 			const Target = Event.target as HTMLElement | null;
 
-			if (
-				Target &&
-				(Target as unknown) !== window &&
-				"src" in Target
-			) {
+			if (Target && (Target as unknown) !== window && "src" in Target) {
 				PH.capture("land:resource:error", {
 					$component: "sky",
 					tag: Target.tagName,

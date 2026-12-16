@@ -77,8 +77,7 @@ export default async (Dependencies: {
 
 			if (typeof Reload === "function") {
 				const Result = Reload.call(Config) as
-					| { catch?: (Handler: () => void) => unknown }
-					| undefined;
+					{ catch?: (Handler: () => void) => unknown } | undefined;
 
 				if (Result && typeof Result.catch === "function") {
 					Result.catch(() => {});

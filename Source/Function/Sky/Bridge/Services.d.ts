@@ -15,18 +15,18 @@ interface CelServicesProbe {
 	Progress?: {
 		withProgress?: (
 			Options: { location: number; title: string; cancellable?: boolean },
+
 			Task: (Report: {
 				report(Value: { message?: string; increment?: number }): void;
 			}) => Promise<void>,
+
 			OnCancel?: () => void,
 		) => unknown;
 	};
 
 	Terminal?: {
 		onDidChangeActiveInstance?: (
-			Callback: (
-				Instance: { instanceId?: number } | undefined,
-			) => void,
+			Callback: (Instance: { instanceId?: number } | undefined) => void,
 		) => unknown;
 	};
 }

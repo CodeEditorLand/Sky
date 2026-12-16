@@ -12,6 +12,7 @@ interface IpcRenderer {
 
 	removeListener(
 		Channel: string,
+
 		Listener: (...Args: unknown[]) => void,
 	): void;
 
@@ -405,9 +406,13 @@ function createScreen(): Screen {
 				id: 1,
 
 				bounds: {
-					x: (window.screen as unknown as { availLeft?: number }).availLeft ?? 0,
+					x:
+						(window.screen as unknown as { availLeft?: number })
+							.availLeft ?? 0,
 
-					y: (window.screen as unknown as { availTop?: number }).availTop ?? 0,
+					y:
+						(window.screen as unknown as { availTop?: number })
+							.availTop ?? 0,
 
 					width: window.screen.width,
 
@@ -426,9 +431,13 @@ function createScreen(): Screen {
 					id: 1,
 
 					bounds: {
-						x: (window.screen as unknown as { availLeft?: number }).availLeft ?? 0,
+						x:
+							(window.screen as unknown as { availLeft?: number })
+								.availLeft ?? 0,
 
-						y: (window.screen as unknown as { availTop?: number }).availTop ?? 0,
+						y:
+							(window.screen as unknown as { availTop?: number })
+								.availTop ?? 0,
 
 						width: window.screen.width,
 
@@ -452,9 +461,7 @@ function createShell(): Shell {
 		async openExternal(url: string): Promise<void> {
 			// Use Tauri's shell module
 			try {
-				const shell =
-					window.__TAURI__?.shell ??
-					window.TAURI?.shell;
+				const shell = window.__TAURI__?.shell ?? window.TAURI?.shell;
 
 				if (typeof shell?.open === "function") {
 					await shell.open(url);
@@ -520,9 +527,7 @@ function createDialog(): Dialog {
 		): Promise<{ filePaths: string[]; canceled: boolean }> {
 			// Use Tauri's dialog module if available
 			try {
-				const dialog =
-					window.__TAURI__?.dialog ??
-					window.TAURI?.dialog;
+				const dialog = window.__TAURI__?.dialog ?? window.TAURI?.dialog;
 
 				if (typeof dialog?.open === "function") {
 					const selected = await dialog.open(options);
@@ -548,12 +553,11 @@ function createDialog(): Dialog {
 		): Promise<{ filePath: string | undefined; canceled: boolean }> {
 			// Use Tauri's dialog module if available
 			try {
-				const dialog =
-					window.__TAURI__?.dialog ??
-					window.TAURI?.dialog;
+				const dialog = window.__TAURI__?.dialog ?? window.TAURI?.dialog;
 
 				if (typeof dialog?.save === "function") {
-					const filePath = (await dialog.save(options)) as string | undefined;
+					const filePath = (await dialog.save(options)) as
+						string | undefined;
 
 					return {
 						filePath: filePath ?? undefined,
@@ -598,8 +602,7 @@ function createClipboard(): Clipboard {
 			// Use Tauri's clipboard module
 			try {
 				const clipboard =
-					window.__TAURI__?.clipboard ??
-					window.TAURI?.clipboard;
+					window.__TAURI__?.clipboard ?? window.TAURI?.clipboard;
 
 				if (typeof clipboard?.writeText === "function") {
 					await clipboard.writeText(text);
@@ -616,8 +619,7 @@ function createClipboard(): Clipboard {
 			// Use Tauri's clipboard module
 			try {
 				const clipboard =
-					window.__TAURI__?.clipboard ??
-					window.TAURI?.clipboard;
+					window.__TAURI__?.clipboard ?? window.TAURI?.clipboard;
 
 				if (typeof clipboard?.readText === "function") {
 					return await clipboard.readText();

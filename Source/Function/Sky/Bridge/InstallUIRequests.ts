@@ -148,9 +148,11 @@ export default async (Dependencies: {
 			const First = Actions[0]?.title ?? "";
 
 			if (Actions.length === 1) {
-				if (window.confirm(`${Message}
+				if (
+					window.confirm(`${Message}
 
-(${First})`)) {
+(${First})`)
+				) {
 					Picked = First;
 				}
 			} else {
@@ -284,9 +286,13 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 
 			if (!RequestIdentifier) return;
 
-			const Items = (Payload?.["Items"] ?? Payload?.["items"] ?? []) as unknown[];
+			const Items = (Payload?.["Items"] ??
+				Payload?.["items"] ??
+				[]) as unknown[];
 
-			const Options = (Payload?.["Options"] ?? Payload?.["options"] ?? {}) as QuickPickOptions;
+			const Options = (Payload?.["Options"] ??
+				Payload?.["options"] ??
+				{}) as QuickPickOptions;
 
 			// Prefer IQuickInputService.createQuickPick() so the native VS Code
 			// quick-pick widget renders (keyboard nav, fuzzy-match, theming).
@@ -334,11 +340,15 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 								typeof Item === "string"
 									? Item
 									: String(
-											(Item as { label?: unknown } | undefined)
-												?.label ?? "",
+											(
+												Item as
+													| { label?: unknown }
+													| undefined
+											)?.label ?? "",
 										),
-							description: (Item as { description?: unknown } | undefined)
-								?.description,
+							description: (
+								Item as { description?: unknown } | undefined
+							)?.description,
 							detail: (Item as { detail?: unknown } | undefined)
 								?.detail,
 							picked: !!(Item as { picked?: unknown } | undefined)
@@ -390,11 +400,12 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 				const PickedLabels = Array.isArray(Items)
 					? Items.filter(
 							(Item) =>
-								!!(Item as { picked?: unknown } | undefined)?.picked,
+								!!(Item as { picked?: unknown } | undefined)
+									?.picked,
 						).map(
 							(Item) =>
-								(Item as { label?: unknown } | undefined)?.label ??
-								null,
+								(Item as { label?: unknown } | undefined)
+									?.label ?? null,
 						)
 					: [];
 

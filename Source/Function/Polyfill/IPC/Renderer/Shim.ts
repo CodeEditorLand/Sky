@@ -50,16 +50,19 @@ interface IpcRenderer {
 
 	on(
 		Channel: string,
+
 		Listener: (Event: IPCRendererEvent, ...Args: unknown[]) => void,
 	): this;
 
 	once(
 		Channel: string,
+
 		Listener: (Event: IPCRendererEvent, ...Args: unknown[]) => void,
 	): this;
 
 	removeListener(
 		Channel: string,
+
 		Listener: (Event: IPCRendererEvent, ...Args: unknown[]) => void,
 	): this;
 
@@ -67,7 +70,9 @@ interface IpcRenderer {
 
 	sendTo(
 		Channel: string,
+
 		Args: unknown[],
+
 		Callback: (Reply: unknown) => void,
 	): void;
 

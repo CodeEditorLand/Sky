@@ -570,18 +570,22 @@ function installFetchInterception(): void {
 					}
 
 					// Return mock Response object with content
-					return new Response(result.content as unknown as BodyInit | null, {
-						status: 200,
-						headers: {
-							"Content-Type":
-								result.metadata?.mime ??
-								"application/octet-stream",
-							"Cache-Control": "public, max-age=3600",
-							...(result.metadata?.lastModified && {
-								"Last-Modified": result.metadata.lastModified ?? "",
-							}),
+					return new Response(
+						result.content as unknown as BodyInit | null,
+						{
+							status: 200,
+							headers: {
+								"Content-Type":
+									result.metadata?.mime ??
+									"application/octet-stream",
+								"Cache-Control": "public, max-age=3600",
+								...(result.metadata?.lastModified && {
+									"Last-Modified":
+										result.metadata.lastModified ?? "",
+								}),
+							},
 						},
-					});
+					);
 				}
 			}
 

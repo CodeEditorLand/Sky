@@ -177,7 +177,8 @@ export default async (Dependencies: {
 						contentOptions: {
 							allowScripts:
 								ExtensionOptions["enableScripts"] !== false,
-							allowForms: ExtensionOptions["enableForms"] !== false,
+							allowForms:
+								ExtensionOptions["enableForms"] !== false,
 							// localResourceRoots default = no restrictions;
 							// extensions populate this via webview.setOptions
 							// once they've activated. Leaving it undefined

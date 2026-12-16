@@ -50,7 +50,9 @@ import { CorrelateInvoke } from "./Bridge/Correlation.js";
 // `MountainIPCInvoke` the Sky tier sends - one place instead of twenty call
 // sites. A caller that mints its own id (to cancel it) keeps it; see
 // `Bridge/Correlation.ts`.
-const invoke = CorrelateInvoke(TauriInvoke);
+const invoke = CorrelateInvoke(
+	TauriInvoke as unknown as Parameters<typeof CorrelateInvoke>[0],
+);
 
 // `cel:*` CustomEvent consumer-presence tracking lives in
 // `Bridge/CelDispatchTracking.ts`. Module-level placeholder pair so
@@ -250,6 +252,8 @@ interface CelURI {
 }
 
 interface CelServices {
+	[Key: string]: unknown;
+
 	Statusbar: CelStatusbarService;
 
 	Commands: CelCommandService;

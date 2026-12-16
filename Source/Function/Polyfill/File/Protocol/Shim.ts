@@ -597,7 +597,7 @@ function installFetchInterception(): void {
  * Check if URL needs protocol interception
  */
 function needsInterception(url: string): boolean {
-	const protocol = url.split(":")[0];
+	const protocol = url.split(":")[0] ?? "";
 
 	const interceptedProtocols = [
 		"vscode-file",

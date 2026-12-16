@@ -835,9 +835,9 @@ class IPCRendererImpl implements IpcRenderer {
 			else if (Type === 102) {
 				const _RequestID = HeaderArr[1] as number;
 
-				const _ChannelName = HeaderArr[2] as string;
+				const _ChannelName = String(HeaderArr[2] ?? "");
 
-				const EventName = HeaderArr[3] as string;
+				const EventName = String(HeaderArr[3] ?? "");
 
 				void _RequestID;
 
@@ -947,7 +947,7 @@ class IPCRendererImpl implements IpcRenderer {
 				const AB =
 					Buffer instanceof ArrayBuffer
 						? Buffer
-						: (Buffer as Uint8Array).buffer;
+						: ((Buffer as Uint8Array).buffer as ArrayBuffer);
 
 				this.handleBinaryIPC(AB);
 			}

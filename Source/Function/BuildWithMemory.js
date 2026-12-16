@@ -4,7 +4,7 @@ const { execSync } = require("node:child_process");
 const { join } = require("node:path");
 
 // Set high memory limit
-process.env.NODE_OPTIONS = "--max-old-space-size=32768"; // 32GB
+process.env["NODE_OPTIONS"] = "--max-old-space-size=32768"; // 32GB
 
 console.log("[Build] Starting build with 32GB memory limit...");
 

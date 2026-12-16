@@ -167,8 +167,6 @@ interface ForkOptions {
 
 	windowsHide?: boolean;
 
-	silent?: boolean;
-
 	uid?: number;
 
 	gid?: number;
@@ -954,7 +952,7 @@ function fork(
 			{
 				cwd: options?.cwd,
 				env: options?.env,
-				silent: options?.silent ? "pipe" : "inherit",
+				stdio: options?.silent ? "pipe" : "inherit",
 			},
 		);
 

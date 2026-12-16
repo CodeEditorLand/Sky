@@ -137,16 +137,16 @@ export function NextCorrelationID(): string {
 
 /** The typed rejection a cancelled request produces. */
 export class CancelledError extends Error {
-	readonly CorrelationId: string;
+	readonly CorrelationID: string;
 
 	readonly Reason: string;
 
-	constructor(CorrelationId: string, Reason: string) {
-		super(`IPC request ${CorrelationId} cancelled (${Reason})`);
+	constructor(CorrelationID: string, Reason: string) {
+		super(`IPC request ${CorrelationID} cancelled (${Reason})`);
 
 		this.name = "CancelledError";
 
-		this.CorrelationId = CorrelationId;
+		this.CorrelationID = CorrelationID;
 
 		this.Reason = Reason;
 	}
@@ -162,7 +162,7 @@ export class CancelledError extends Error {
 export function EmitCancel(
 	Invoke: InvokeFn,
 
-	CorrelationId: string,
+	CorrelationID: string,
 
 	Reason: string,
 ): void {
@@ -172,7 +172,7 @@ export function EmitCancel(
 				channel: CANCEL_CHANNEL,
 
 				data: {
-					CorrelationId,
+					CorrelationId: CorrelationID,
 
 					Kind: "Cancel",
 
@@ -251,7 +251,7 @@ export async function RequestWithCorrelation<T>(
 
 	Options: Cancellation = {},
 ): Promise<T> {
-	const CorrelationId = NextCorrelationID();
+	const CorrelationID = NextCorrelationID();
 
 	let Settled = false;
 
@@ -269,11 +269,11 @@ export async function RequestWithCorrelation<T>(
 
 			Settled = true;
 
-			EmitCancel(Invoke, CorrelationId, Reason);
+			EmitCancel(Invoke, CorrelationID, Reason);
 
 			Resolve({
 				Ok: false,
-				Error: new CancelledError(CorrelationId, Reason),
+				Error: new CancelledError(CorrelationID, Reason),
 			});
 		};
 	});
@@ -322,7 +322,7 @@ export async function RequestWithCorrelation<T>(
 	if (PreCancelled !== undefined) {
 		Detach?.();
 
-		throw new CancelledError(CorrelationId, PreCancelled);
+		throw new CancelledError(CorrelationID, PreCancelled);
 	}
 
 	let Pending: Promise<Outcome<T>>;
@@ -337,7 +337,7 @@ export async function RequestWithCorrelation<T>(
 
 			params: Params,
 
-			correlationId: CorrelationId,
+			correlationId: CorrelationID,
 		}).then(
 			(Value) => ({ Ok: true as const, Value: Value as T }),
 

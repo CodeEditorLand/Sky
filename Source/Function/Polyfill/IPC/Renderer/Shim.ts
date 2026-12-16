@@ -1125,7 +1125,7 @@ class IPCRendererImpl implements IpcRenderer {
 	 * Client-side request-reply pattern (sendTo + onReply)
 	 */
 	sendTo(channel: string, args: unknown[], callback: ReplyHandler): void {
-		const requestId = ++this.replyCounter;
+		const requestID = ++this.replyCounter;
 
 		const request: SendToRequest = {
 			channel,
@@ -1137,25 +1137,25 @@ class IPCRendererImpl implements IpcRenderer {
 			timestamp: Date.now(),
 		};
 
-		this.replyHandlers.set(requestId, request);
+		this.replyHandlers.set(requestID, request);
 
 		this.invoke(channel, ...args)
 			.then((response) => {
-				const handler = this.replyHandlers.get(requestId);
+				const handler = this.replyHandlers.get(requestID);
 
 				if (handler) {
 					handler.callback(response);
 
-					this.replyHandlers.delete(requestId);
+					this.replyHandlers.delete(requestID);
 				}
 			})
 			.catch((error) => {
-				const handler = this.replyHandlers.get(requestId);
+				const handler = this.replyHandlers.get(requestID);
 
 				if (handler) {
 					handler.callback({ error: error.message });
 
-					this.replyHandlers.delete(requestId);
+					this.replyHandlers.delete(requestID);
 				}
 			});
 	}

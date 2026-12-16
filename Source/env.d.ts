@@ -64,6 +64,12 @@ declare global {
 			ipcMessagePort: {
 				acquire: () => any;
 			};
+
+			childProcess?: unknown;
+
+			sharedProcess?: unknown;
+
+			electron?: unknown;
 		};
 
 		// Monaco Editor

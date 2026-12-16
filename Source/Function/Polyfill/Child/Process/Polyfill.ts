@@ -36,16 +36,6 @@ declare global {
 
 		require?: (Id: string) => unknown;
 
-		vscode?: {
-			childProcess?: unknown;
-
-			process?: unknown;
-
-			sharedProcess?: unknown;
-
-			electron?: unknown;
-		};
-
 		process?: { execPath: string };
 	}
 

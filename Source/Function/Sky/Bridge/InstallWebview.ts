@@ -40,7 +40,7 @@ export default async (Dependencies: {
 	// Per-view pending HTML cache. setHtml notifications can race ahead of
 	// the WebviewViewService resolver chain: an extension may set
 	// `view.webview.html = "<html>"` inside `resolveWebviewView` before
-	// our resolver callback's `Registry.set(ViewId, WebviewView)` runs,
+	// our resolver callback's `Registry.set(ViewID, WebviewView)` runs,
 	// or before the workbench's pane is body-visible at all. Without a
 	// cache the very first set-html for each view lands on a placeholder
 	// or `undefined` and is dropped. Park the html keyed by viewId AND
@@ -415,7 +415,7 @@ export default async (Dependencies: {
 			// 404 / sourcemap-probe placeholder.
 			const Snapshot = HTMLString.slice(0, 320).replace(
 				/nonce="[^"]+"/g,
-				'nonce="…"',
+				'nonce="..."',
 			);
 			const ScriptMatch = HTMLString.match(
 				/<script[^>]+src=["']([^"']+)["']/,
@@ -424,7 +424,7 @@ export default async (Dependencies: {
 				method: "diagnostic:log",
 				params: [
 					"webview-bridge",
-					`first-set-html viewId=${ViewId} handle=${String(Handle)} htmlLen=${HTMLString.length} parkedViewFound=${!!ParkedView} applied=${Applied} hasRegistry=${!!Registry} hasHandleRegistry=${!!HandleRegistry} scriptSrc=${ScriptMatch?.[1] ?? "<none>"} snapshot=${JSON.stringify(Snapshot)}`,
+					`first-set-html viewId=${ViewID} handle=${String(Handle)} htmlLen=${HTMLString.length} parkedViewFound=${!!ParkedView} applied=${Applied} hasRegistry=${!!Registry} hasHandleRegistry=${!!HandleRegistry} scriptSrc=${ScriptMatch?.[1] ?? "<none>"} snapshot=${JSON.stringify(Snapshot)}`,
 				],
 			}).catch(() => {});
 			// Store globally so the debug server /eval can query it
@@ -615,7 +615,7 @@ export default async (Dependencies: {
 	// `webview.registerView` RPC → Mountain
 	// `Track/Effect/CreateEffectForRequest/Webview.rs:24` matches the
 	// method, emits `sky://webview/registerView` with payload
-	// `{ method, handle, args: [Handle, ViewId] }`. Without a Sky
+	// `{ method, handle, args: [Handle, ViewID] }`. Without a Sky
 	// listener the registration is invisible to the workbench's
 	// `IWebviewViewService` registry, so when the user clicks an
 	// extension's activity-bar icon the panel sits empty - the
@@ -651,7 +651,7 @@ export default async (Dependencies: {
 				method: "diagnostic:log",
 				params: [
 					"webview-bridge",
-					`first-registerView viewId=${ViewId} handle=${String(Handle)} hasArgs=${Array.isArray(Payload?.args)} hasViewIdKey=${typeof Payload?.viewId !== "undefined"} hasServices=${typeof (globalThis as any).__CEL_SERVICES__ === "object"} hasRegister=${typeof (globalThis as any).__CEL_SERVICES__?.WebviewViews?.register === "function"}`,
+					`first-registerView viewId=${ViewID} handle=${String(Handle)} hasArgs=${Array.isArray(Payload?.args)} hasViewIdKey=${typeof Payload?.viewId !== "undefined"} hasServices=${typeof (globalThis as any).__CEL_SERVICES__ === "object"} hasRegister=${typeof (globalThis as any).__CEL_SERVICES__?.WebviewViews?.register === "function"}`,
 				],
 			}).catch(() => {});
 		}
@@ -687,7 +687,7 @@ export default async (Dependencies: {
 				method: "diagnostic:log",
 				params: [
 					"sky-bridge",
-					`webview/registerView CustomEvent dispatch failed for ${ViewId}: ${DispatchError instanceof Error ? DispatchError.message : String(DispatchError)}`,
+					`webview/registerView CustomEvent dispatch failed for ${ViewID}: ${DispatchError instanceof Error ? DispatchError.message : String(DispatchError)}`,
 				],
 			}).catch(() => {});
 		}
@@ -705,7 +705,7 @@ export default async (Dependencies: {
 					method: "diagnostic:log",
 					params: [
 						"webview-bridge",
-						`registerView viewId=${ViewId} handle=${Handle} hasRegister=false`,
+						`registerView viewId=${ViewID} handle=${Handle} hasRegister=false`,
 					],
 				}).catch(() => {});
 
@@ -730,7 +730,7 @@ export default async (Dependencies: {
 							method: "diagnostic:log",
 							params: [
 								"webview-bridge",
-								`resolve-enter viewId=${ViewId} handle=${String(Handle)} hasWebview=${!!WebviewView?.webview}`,
+								`resolve-enter viewId=${ViewID} handle=${String(Handle)} hasWebview=${!!WebviewView?.webview}`,
 							],
 						}).catch(() => {});
 					} catch {
@@ -805,7 +805,7 @@ export default async (Dependencies: {
 							method: "diagnostic:log",
 							params: [
 								"webview-bridge",
-								`resolve viewId=${ViewId} handle=${String(Handle)} hasWebview=${!!WebviewView?.webview} replayApplied=${String(ReplayApplied)} replayLen=${PendingHtml.length}`,
+								`resolve viewId=${ViewID} handle=${String(Handle)} hasWebview=${!!WebviewView?.webview} replayApplied=${String(ReplayApplied)} replayLen=${PendingHtml.length}`,
 							],
 						}).catch(() => {});
 					} catch (_e) {
@@ -933,7 +933,7 @@ export default async (Dependencies: {
 												method: "diagnostic:log",
 												params: [
 													"webview-bridge",
-													`resolveView timeout viewId=${ViewId} handle=${String(Handle)} - resolving anyway; set-html will repaint`,
+													`resolveView timeout viewId=${ViewID} handle=${String(Handle)} - resolving anyway; set-html will repaint`,
 												],
 											}).catch(() => {});
 
@@ -1010,7 +1010,7 @@ export default async (Dependencies: {
 						method: "diagnostic:log",
 						params: [
 							"webview-bridge",
-							`registerView verified viewId=${ViewId} hasResolver=${String(HasResolver)} hasPending=${String(HasPending)} disposable=${typeof Disposable} resolversSize=${Resolvers?.size} awaitingSize=${AwaitingRevival?.size}`,
+							`registerView verified viewId=${ViewID} hasResolver=${String(HasResolver)} hasPending=${String(HasPending)} disposable=${typeof Disposable} resolversSize=${Resolvers?.size} awaitingSize=${AwaitingRevival?.size}`,
 						],
 					}).catch(() => {});
 				} catch (ProbeError) {
@@ -1019,7 +1019,7 @@ export default async (Dependencies: {
 							method: "diagnostic:log",
 							params: [
 								"webview-bridge",
-								`registerView probe-failed viewId=${ViewId} message=${String((ProbeError as any)?.message ?? ProbeError).slice(0, 200)}`,
+								`registerView probe-failed viewId=${ViewID} message=${String((ProbeError as any)?.message ?? ProbeError).slice(0, 200)}`,
 							],
 						}).catch(() => {});
 					} catch {
@@ -1049,7 +1049,7 @@ export default async (Dependencies: {
 					method: "diagnostic:log",
 					params: [
 						"webview-bridge",
-						`registerView ${Kind} viewId=${ViewId} message=${String(Message).slice(0, 200)}`,
+						`registerView ${Kind} viewId=${ViewID} message=${String(Message).slice(0, 200)}`,
 					],
 				}).catch(() => {});
 			} catch {

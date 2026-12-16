@@ -76,14 +76,14 @@ export default async (Dependencies: {
 	const ToTreeItem = (
 		Raw: unknown,
 
-		Fallback: { ViewId: string; ParentHandle: string; Index: number },
+		Fallback: { ViewID: string; ParentHandle: string; Index: number },
 	) => {
 		const Wire = (Raw ?? {}) as Record<string, unknown>;
 
 		const Handle =
 			typeof Wire["handle"] === "string" && Wire["handle"].length > 0
 				? Wire["handle"]
-				: `${Fallback.ViewId}/${Fallback.ParentHandle || "root"}/${Fallback.Index}`;
+				: `${Fallback.ViewID}/${Fallback.ParentHandle || "root"}/${Fallback.Index}`;
 
 		const Label =
 			typeof Wire["label"] === "string"
@@ -144,7 +144,7 @@ export default async (Dependencies: {
 	};
 
 	const ProvideChildren = async (
-		ViewId: string,
+		ViewID: string,
 
 		Element?: { handle?: string },
 	): Promise<unknown[]> => {
@@ -153,7 +153,7 @@ export default async (Dependencies: {
 				method: "tree:getChildren",
 				params: [
 					{
-						viewId: ViewId,
+						viewId: ViewID,
 						treeItemHandle: Element?.handle ?? "",
 					},
 				],
@@ -176,7 +176,7 @@ export default async (Dependencies: {
 				try {
 					Items.push(
 						ToTreeItem(RawItems[Index], {
-							ViewId,
+							ViewID,
 							ParentHandle,
 							Index,
 						}),
@@ -193,7 +193,7 @@ export default async (Dependencies: {
 			document.dispatchEvent(
 				new CustomEvent("cel:tree-view:items", {
 					detail: {
-						viewId: ViewId,
+						viewId: ViewID,
 						parent: ParentHandle,
 						items: Items,
 					},
@@ -204,9 +204,9 @@ export default async (Dependencies: {
 		} catch (Error) {
 			Invoke("RenderDevLog", {
 				Tag: "tree-view",
-				Message: `[TreeView] bridge-error view=${ViewId} err=${String(Error)}`,
+				Message: `[TreeView] bridge-error view=${ViewID} err=${String(Error)}`,
 				tag: "tree-view",
-				message: `[TreeView] bridge-error view=${ViewId} err=${String(Error)}`,
+				message: `[TreeView] bridge-error view=${ViewID} err=${String(Error)}`,
 			}).catch(() => {});
 
 			return [];
@@ -219,7 +219,7 @@ export default async (Dependencies: {
 	// their views activate ~3-5 s into boot, well after the original
 	// 750 ms retry window expired). Each attempt-attach call adds to
 	const AttachToDescriptor = (
-		ViewId: string,
+		ViewID: string,
 
 		TreeView: NonNullable<
 			ReturnType<NonNullable<CelServices["TreeViewByViewId"]>>
@@ -234,7 +234,7 @@ export default async (Dependencies: {
 
 		TreeView.dataProvider = {
 			async getChildren(Element?: { handle?: string }) {
-				const Items = await ProvideChildren(ViewId, Element);
+				const Items = await ProvideChildren(ViewID, Element);
 
 				return Items as any[];
 			},
@@ -247,7 +247,7 @@ export default async (Dependencies: {
 		// event properties.
 		if (typeof (TreeView as any).onDidChangeSelection === "function") {
 			(TreeView as any).onDidChangeSelection((E: any) => {
-				ForwardTreeViewEvent("tree:selectionChanged", ViewId, {
+				ForwardTreeViewEvent("tree:selectionChanged", ViewID, {
 					selection: E?.selection ?? [],
 				});
 			});
@@ -255,7 +255,7 @@ export default async (Dependencies: {
 
 		if (typeof (TreeView as any).onDidCollapseElement === "function") {
 			(TreeView as any).onDidCollapseElement((E: any) => {
-				ForwardTreeViewEvent("tree:collapseElement", ViewId, {
+				ForwardTreeViewEvent("tree:collapseElement", ViewID, {
 					element: E?.element,
 				});
 			});
@@ -263,7 +263,7 @@ export default async (Dependencies: {
 
 		if (typeof (TreeView as any).onDidExpandElement === "function") {
 			(TreeView as any).onDidExpandElement((E: any) => {
-				ForwardTreeViewEvent("tree:expandElement", ViewId, {
+				ForwardTreeViewEvent("tree:expandElement", ViewID, {
 					element: E?.element,
 				});
 			});
@@ -271,23 +271,23 @@ export default async (Dependencies: {
 
 		if (typeof (TreeView as any).onDidChangeVisibility === "function") {
 			(TreeView as any).onDidChangeVisibility((E: any) => {
-				ForwardTreeViewEvent("tree:visibilityChanged", ViewId, {
+				ForwardTreeViewEvent("tree:visibilityChanged", ViewID, {
 					visible: E?.visible ?? false,
 				});
 			});
 		}
 	};
 
-	const AttachDataProvider = (ViewId: string): void => {
+	const AttachDataProvider = (ViewID: string): void => {
 		const Services = GetServices();
 
 		const GetTreeView = Services?.TreeViewByViewId;
 
 		const TreeView =
-			typeof GetTreeView === "function" ? GetTreeView(ViewId) : null;
+			typeof GetTreeView === "function" ? GetTreeView(ViewID) : null;
 
 		if (TreeView) {
-			AttachToDescriptor(ViewId, TreeView);
+			AttachToDescriptor(ViewID, TreeView);
 		}
 	};
 
@@ -296,16 +296,16 @@ export default async (Dependencies: {
 
 		extensionId?: string;
 	}): void => {
-		const ViewId = Entry?.viewId ?? "";
+		const ViewID = Entry?.viewId ?? "";
 
-		if (!ViewId) return;
+		if (!ViewID) return;
 
 		// No eager `ProvideChildren` here: the workbench pulls children
 		// through the attached dataProvider when the pane actually
 		// renders, so priming every registration would issue one
 		// `tree:getChildren` IPC round-trip per view at boot for panes
 		// that may never become visible.
-		AttachDataProvider(ViewId);
+		AttachDataProvider(ViewID);
 	};
 
 	document.addEventListener("cel:tree-view:create", (Event: Event) => {
@@ -342,9 +342,9 @@ export default async (Dependencies: {
 		const Detail = (Event as CustomEvent).detail as
 			{ viewId?: string } | undefined;
 
-		const ViewId = Detail?.viewId ?? "";
+		const ViewID = Detail?.viewId ?? "";
 
-		if (!ViewId) return;
+		if (!ViewID) return;
 
 		// Defensive: `Services?.TreeViewByViewId?.()` itself could
 		// throw (Registry lookup with a freshly disposed view), and
@@ -354,7 +354,7 @@ export default async (Dependencies: {
 		try {
 			const Services = GetServices();
 
-			const TreeView = Services?.TreeViewByViewId?.(ViewId);
+			const TreeView = Services?.TreeViewByViewId?.(ViewID);
 
 			if (TreeView?.refresh) {
 				const RefreshResult = TreeView.refresh();
@@ -400,16 +400,16 @@ export default async (Dependencies: {
 		const Detail = (Event as CustomEvent).detail as
 			{ viewId?: string; handle?: string | number } | undefined;
 
-		const ViewId = Detail?.viewId ?? "";
+		const ViewID = Detail?.viewId ?? "";
 
-		if (!ViewId) return;
+		if (!ViewID) return;
 
 		// Defensive: setter may throw if the workbench already
 		// torn down the view in a parallel disposal race.
 		try {
 			const Services = GetServices();
 
-			const TreeView = Services?.TreeViewByViewId?.(ViewId);
+			const TreeView = Services?.TreeViewByViewId?.(ViewID);
 
 			if (TreeView && TreeView.dataProvider !== undefined) {
 				TreeView.dataProvider = undefined;

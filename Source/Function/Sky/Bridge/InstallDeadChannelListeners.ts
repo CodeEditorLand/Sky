@@ -71,12 +71,14 @@ export default async (Dependencies: {
 	// without waiting for the next workbench tick.
 	await Register("sky://configuration/changed", (Payload: unknown) => {
 		try {
-			const Services = GetServices();
+			const Config = GetServices()?.Configuration;
 
-			const Reload = Services?.Configuration?.reloadConfiguration;
+			const Reload = Config?.reloadConfiguration;
 
 			if (typeof Reload === "function") {
-				const Result = Reload.call(Services.Configuration);
+				const Result = Reload.call(Config) as
+					| { catch?: (Handler: () => void) => unknown }
+					| undefined;
 
 				if (Result && typeof Result.catch === "function") {
 					Result.catch(() => {});
@@ -163,15 +165,15 @@ export default async (Dependencies: {
 			if (Notification) {
 				const Fields = Payload as Record<string, unknown> | undefined;
 
-				const Type = String(Fields?.type ?? "security");
+				const Type = String(Fields?.["type"] ?? "security");
 
-				const Extension = Fields?.ext ?? Fields?.extensionId;
+				const Extension = Fields?.["ext"] ?? Fields?.["extensionId"];
 
 				const Message = Extension
-					? `[${Type}] ${Extension}: ${Fields?.message ?? ""}`
-					: `[${Type}] ${Fields?.message ?? ""}`;
+					? `[${Type}] ${Extension}: ${Fields?.["message"] ?? ""}`
+					: `[${Type}] ${Fields?.["message"] ?? ""}`;
 
-				const Severity = Number(Fields?.severity ?? 2);
+				const Severity = Number(Fields?.["severity"] ?? 2);
 
 				if (Severity >= 3 && typeof Notification.error === "function") {
 					Notification.error(Message);
@@ -228,9 +230,9 @@ export default async (Dependencies: {
 
 			const Fields = Payload as Record<string, unknown> | undefined;
 
-			const ID = String(Fields?.id ?? "");
+			const ID = String(Fields?.["id"] ?? "");
 
-			const PID = Number(Fields?.pid ?? 0);
+			const PID = Number(Fields?.["pid"] ?? 0);
 
 			if (ID && PID > 0) Map_.set(ID, PID);
 		} catch {

@@ -163,7 +163,7 @@ const Flush = (): void => {
 													key: "exception.message",
 													value: {
 														stringValue: String(
-															DetailObj?.message ||
+															DetailObj?.["message"] ||
 																S.Name,
 														).slice(0, 500),
 													},
@@ -186,7 +186,7 @@ const Flush = (): void => {
 									? {
 											code: 2,
 											message: String(
-												DetailObj?.message || "",
+												DetailObj?.["message"] || "",
 											).slice(0, 200),
 										}
 									: { code: 1 },

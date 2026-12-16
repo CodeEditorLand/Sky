@@ -63,10 +63,10 @@ export const Parse = (Header: string): TraceContext | undefined => {
  */
 export const ConsumeFromPayload = <Payload extends Record<string, unknown>>(
 	Payload: Payload | undefined,
-): Payload => {
-	if (!import.meta.env.DEV) return Payload as Payload;
+): Payload | undefined => {
+	if (!import.meta.env.DEV) return Payload;
 
-	if (!Payload || typeof Payload !== "object") return Payload as Payload;
+	if (!Payload || typeof Payload !== "object") return Payload;
 
 	const Header = (Payload as Record<string, unknown>)["_traceparent"];
 
@@ -129,7 +129,7 @@ export const Build = (): string => {
 
 	const SpanID = RandomHex(8);
 
-	return `${VERSION}-${TraceID}-${SpanId}-01`;
+	return `${VERSION}-${TraceID}-${SpanID}-01`;
 };
 
 export default { Parse, ConsumeFromPayload, Current, Clear, Build };

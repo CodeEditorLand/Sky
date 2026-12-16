@@ -156,14 +156,14 @@ export default async (Dependencies: {
 		// Multi-repo workspaces (vscode.git scanning nested submodules under
 		// Land/Dependency/Microsoft) call `createSourceControl` once per
 		// repository, all with `scmId="git"` and a UNIQUE numeric handle.
-		// Keying the shim by `ScmId` alone collapses every repo into a
+		// Keying the shim by `ScmID` alone collapses every repo into a
 		// single workbench provider AND lets the per-handle group registers
 		// pile groups onto that shared provider, producing the visible
 		// "Merge Changes / Untracked / Merge Changes" duplication. Key by
 		// handle when one is supplied so each repo gets its own provider.
 		const RegistryKey =
 			ScmHandleNumber !== undefined
-				? `${ScmId}#${ScmHandleNumber}`
+				? `${ScmID}#${ScmHandleNumber}`
 				: ScmID;
 
 		if (ScmShimRegistry.has(RegistryKey)) return;
@@ -201,7 +201,7 @@ export default async (Dependencies: {
 				// requires unique model identity per `inputBoxTextModel`.
 				const InputURI = Services.URI.from({
 					scheme: "cel-scm-input",
-					path: `/${ScmId}/${ScmHandleNumber ?? "default"}/input`,
+					path: `/${ScmID}/${ScmHandleNumber ?? "default"}/input`,
 				});
 
 				const Existing = Services.Models.getModel
@@ -394,7 +394,7 @@ export default async (Dependencies: {
 
 				if (W?.process?.env?.Trace?.includes?.("cel-scm")) {
 					(W.console || console).warn(
-						`[Sky:CEL-SCM] registerSCMProvider failed for "${ScmId}": ${
+						`[Sky:CEL-SCM] registerSCMProvider failed for "${ScmID}": ${
 							(Error as { message?: string })?.message ??
 							String(Error)
 						}`,
@@ -418,7 +418,7 @@ export default async (Dependencies: {
 			ScmShimByHandle.has(ScmHandleNumber)
 		) {
 			Entry = ScmShimByHandle.get(ScmHandleNumber);
-			RegistryKey = `${ScmId}#${ScmHandleNumber}`;
+			RegistryKey = `${ScmID}#${ScmHandleNumber}`;
 		} else if (ScmShimRegistry.has(ScmID)) {
 			Entry = ScmShimRegistry.get(ScmID);
 			RegistryKey = ScmID;
@@ -447,7 +447,7 @@ export default async (Dependencies: {
 		}
 		const ScmID = Payload?.scmId ?? Payload?.providerId;
 		if (typeof ScmID === "string") {
-			// With per-handle keys, `ScmId` alone is ambiguous; a bare
+			// With per-handle keys, `ScmID` alone is ambiguous; a bare
 			// `scmId` lookup only resolves when exactly one provider with
 			// that id is registered.
 			if (ScmShimRegistry.has(ScmID)) {
@@ -456,7 +456,7 @@ export default async (Dependencies: {
 			let SoleMatch: CelSCMShim | null = null;
 			let Count = 0;
 			for (const [Key, Shim] of ScmShimRegistry) {
-				if (Key === ScmID || Key.startsWith(`${ScmId}#`)) {
+				if (Key === ScmID || Key.startsWith(`${ScmID}#`)) {
 					SoleMatch = Shim;
 
 					Count += 1;
@@ -605,8 +605,9 @@ export default async (Dependencies: {
 		const GroupID: string = String(Payload?.groupId ?? "");
 		// Mountain emits both `groupHandle` (canonical) and `groupId`
 		// (split form). Prefer handle lookup; fall back to id-scan.
-		let Group: CelSCMGroupShim | undefined =
-			GroupHandle && Shim.Groups.get(GroupHandle);
+		let Group: CelSCMGroupShim | undefined = GroupHandle
+			? Shim.Groups.get(GroupHandle)
+			: undefined;
 		if (!Group && GroupID) {
 			for (const Candidate of Shim.Groups.values()) {
 				if (Candidate.GroupID === GroupID) {

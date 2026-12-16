@@ -57,7 +57,7 @@ interface PostHogClient {
 
 	register?: (Properties: Record<string, unknown>) => void;
 
-	capture?: (Event: string, Properties?: Record<string, unknown>) => void;
+	capture: (Event: string, Properties?: Record<string, unknown>) => void;
 
 	captureException: (
 		Error: unknown,
@@ -184,7 +184,7 @@ const LoadPostHog = async (): Promise<PostHogClient | null> => {
 								: GetOrCreateSkyIdentifier(),
 						},
 						loaded: (Instance: PostHogClient) => {
-							Instance.register({
+							Instance.register?.({
 								$app: "fiddee",
 								$app_version: "0.0.1",
 								$build_mode: "debug",
@@ -413,7 +413,7 @@ const DrainThrottleMetrics = (PH: PostHogClient): void => {
 	// Single event per window - counted as one against the
 	// throttle itself, so always safe under the limit.
 	try {
-		PH.capture?.("land:sky:throttle-dropped", {
+		PH.capture("land:sky:throttle-dropped", {
 			$component: "sky",
 			dropped: Summary,
 			dropped_exceptions: ExceptionSummary,
@@ -446,7 +446,7 @@ const Initialize = async (): Promise<void> => {
 		capture: (Name: string, Properties?: Record<string, unknown>) => {
 			if (ShouldThrottle(Name)) return;
 
-			return Raw.capture?.(Name, Properties);
+			return Raw.capture(Name, Properties);
 		},
 
 		captureException: (
@@ -749,9 +749,13 @@ const Initialize = async (): Promise<void> => {
 		"error",
 
 		(Event) => {
-			const Target = Event.target as HTMLElement;
+			const Target = Event.target as HTMLElement | null;
 
-			if (Target && Target !== window && "src" in Target) {
+			if (
+				Target &&
+				(Target as unknown) !== window &&
+				"src" in Target
+			) {
 				PH.capture("land:resource:error", {
 					$component: "sky",
 					tag: Target.tagName,

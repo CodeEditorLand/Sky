@@ -145,13 +145,13 @@ export default async (Dependencies: {
 			// Prompt fallback
 			let Picked: string | null = null;
 
-			if (Actions.length === 1) {
-				if (
-					window.confirm(`${Message}
+			const First = Actions[0]?.title ?? "";
 
-(${Actions[0].title})`)
-				) {
-					Picked = Actions[0].title;
+			if (Actions.length === 1) {
+				if (window.confirm(`${Message}
+
+(${First})`)) {
+					Picked = First;
 				}
 			} else {
 				const Choice = window.prompt(
@@ -159,7 +159,7 @@ export default async (Dependencies: {
 
 Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 
-					Actions[0].title,
+					First,
 				);
 
 				if (Choice && Actions.some((A) => A.title === Choice)) {
@@ -167,7 +167,7 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 				}
 			}
 
-			void ResolveUIRequest(RawPayload.RequestIdentifier, Picked);
+			void ResolveUIRequest(String(Raw?.RequestIdentifier ?? ""), Picked);
 
 			return;
 		}
@@ -284,9 +284,9 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 
 			if (!RequestIdentifier) return;
 
-			const Items = (Payload?.Items ?? Payload?.items ?? []) as unknown[];
+			const Items = (Payload?.["Items"] ?? Payload?.["items"] ?? []) as unknown[];
 
-			const Options = (Payload?.Options ?? Payload?.options ?? {}) as QuickPickOptions;
+			const Options = (Payload?.["Options"] ?? Payload?.["options"] ?? {}) as QuickPickOptions;
 
 			// Prefer IQuickInputService.createQuickPick() so the native VS Code
 			// quick-pick widget renders (keyboard nav, fuzzy-match, theming).

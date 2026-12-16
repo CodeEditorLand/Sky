@@ -430,7 +430,7 @@ async function unlink(path: string): Promise<void> {
  * Remove file or directory (recursive)
  */
 async function rm(path: string, options?: RmOptions): Promise<void> {
-	opts = {
+	const opts = {
 		recursive: false,
 
 		force: false,
@@ -477,7 +477,7 @@ async function copyFile(
 
 	dest: string,
 
-	options?: CopyFileOptions,
+	_options?: CopyFileOptions,
 ): Promise<void> {
 	try {
 		await invokeTauri("file:copy", {

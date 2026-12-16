@@ -77,7 +77,7 @@ export default async (Dependencies: {
 				void ResolveUIRequest(RequestIdentifier, Result ?? null);
 			}
 		} catch (Error) {
-			invoke("MountainIPCInvoke", {
+			Invoke("MountainIPCInvoke", {
 				method: "diagnostic:log",
 				params: [
 					"sky-bridge",
@@ -120,7 +120,7 @@ export default async (Dependencies: {
 
 			RegisteredCommands.set(Id, Disposable);
 		} catch (Error) {
-			invoke("MountainIPCInvoke", {
+			Invoke("MountainIPCInvoke", {
 				method: "diagnostic:log",
 				params: [
 					"sky-bridge",

@@ -64,21 +64,12 @@ interface ProtocolHandler {
 // ============================================================================
 
 /**
- * Interface for Tauri command communication
- */
-interface TauriCommand {
-	cmd: string;
-
-	args?: Record<string, unknown>;
-}
-
-/**
  * Invoke Tauri command with proper error handling
  */
 async function invokeTauri<T>(
 	command: string,
 
-	args: Record<string, unknown> = {},
+	args: unknown = {},
 ): Promise<T> {
 	try {
 		// Tauri 2.x: core.invoke, Tauri 1.x: invoke
@@ -155,7 +146,7 @@ const VSCodeFileHandler: ProtocolHandler = {
 				//
 				// Fix: invoke with positional array args, receive the
 				// `{ buffer: number[] }` envelope, and return a Uint8Array
-				// so `new Response(content, …)` emits the correct bytes.
+				// so `new Response(content, ...)` emits the correct bytes.
 				const Raw = await invokeTauri<
 					| { buffer?: number[] | Uint8Array }
 					| number[]
@@ -195,7 +186,7 @@ const VSCodeFileHandler: ProtocolHandler = {
 
 /**
  * Unwrap the shape Mountain's `file:read` handler returns into a raw
- * `Uint8Array` suitable for `new Response(bytes, …)`. Shapes accepted
+ * `Uint8Array` suitable for `new Response(bytes, ...)`. Shapes accepted
  * (in priority order):
  *
  *   - `{ buffer: number[] }`       - canonical `handle_file_read_native` output
@@ -273,7 +264,7 @@ const VSCodeUserDataHandler: ProtocolHandler = {
 			// `VSCodeFileHandler` comment for the reasoning. The
 			// user-data tier serves JSON/plain-text more often than
 			// binary, but the same invariant holds: never let a raw
-			// `{ buffer: … }` envelope reach `new Response(…)`.
+			// `{ buffer: ... }` envelope reach `new Response(...)`.
 			const Raw = await invokeTauri<
 				| { buffer?: number[] | Uint8Array }
 				| number[]
@@ -579,7 +570,7 @@ function installFetchInterception(): void {
 					}
 
 					// Return mock Response object with content
-					return new Response(result.content, {
+					return new Response(result.content as unknown as BodyInit | null, {
 						status: 200,
 						headers: {
 							"Content-Type":
@@ -587,7 +578,7 @@ function installFetchInterception(): void {
 								"application/octet-stream",
 							"Cache-Control": "public, max-age=3600",
 							...(result.metadata?.lastModified && {
-								"Last-Modified": result.metadata.lastModified,
+								"Last-Modified": result.metadata.lastModified ?? "",
 							}),
 						},
 					});

@@ -21,6 +21,8 @@ try {
 		const mountainProxy = (window as MountainProxyWindow)[
 			"__MOUNTAIN_PROXY__"
 		];
+
+		void mountainProxy;
 	}, 2000);
 } catch (error: unknown) {}
 

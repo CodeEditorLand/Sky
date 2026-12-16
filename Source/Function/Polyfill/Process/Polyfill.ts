@@ -273,7 +273,7 @@ async function getProcessConfiguration(): Promise<ProcessConfig> {
 function detectChromeVersion(): string {
 	const match = navigator.userAgent.match(/Chrome\/(\d+\.\d+\.\d+\.\d+)/);
 
-	return match ? match[1] : "0.0.0.0";
+	return match?.[1] ?? "0.0.0.0";
 }
 
 /**
@@ -319,8 +319,6 @@ function createVersions(): ProcessVersions {
 // Defer - process may not exist at module evaluation time.
 // Wind Install.ts sets window.vscode.process but not globalThis.process;
 // that happens later when installProcessPolyfill() runs.
-let hrtimeStart: [number, number] = [0, 0];
-
 /**
  * Get high-resolution time in [seconds, nanoseconds]
  * Based on performance.now() for browser compatibility
@@ -513,7 +511,7 @@ class ProcessPolyfill {
 	 * Get current working directory
 	 */
 	cwd(): string {
-		return this.env.HOME ?? this.env.PWD ?? "/";
+		return this.env["HOME"] ?? this.env["PWD"] ?? "/";
 	}
 
 	/**
@@ -529,7 +527,7 @@ class ProcessPolyfill {
 			"process_get_memory_info",
 
 			{},
-		).catch((error) => {
+		).catch(() => {
 			// Return mocked values
 			return {
 				workingSetSize: 100 * 1024 * 1024, // 100MB
@@ -558,7 +556,7 @@ class ProcessPolyfill {
 
 				{},
 			);
-		} catch (error) {
+		} catch {
 			return this.env;
 		}
 	}
@@ -566,7 +564,7 @@ class ProcessPolyfill {
 	/**
 	 * Umask - not supported in browser
 	 */
-	umask(mask?: number): number {
+	umask(_mask?: number): number {
 		return 0o022;
 	}
 
@@ -797,7 +795,7 @@ export async function installProcessPolyfill(): Promise<void> {
 	// Attach to global window for VSCode
 	try {
 		// Make process available globally
-		window.process = proc;
+		window.process = proc as unknown as typeof window.process;
 
 		// Also attach to window.vscode if available
 		if (typeof window.vscode !== "undefined") {
@@ -822,7 +820,7 @@ export function installProcessPolyfillSync(): void {
 
 	const proc = getProcessSync();
 
-	window.process = proc;
+	window.process = proc as unknown as typeof window.process;
 
 	if (typeof window.vscode !== "undefined") {
 		window.vscode.process = proc;

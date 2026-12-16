@@ -33,10 +33,46 @@
 // Imports
 // ============================================================================
 
-import type {
-	IpcRenderer,
-	IPCRendererEvent,
-} from "@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/base/parts/sandbox/electron-browser/electronTypes.js";
+interface IPCRendererEvent {
+	sender: { send: (Channel: string, ...Args: unknown[]) => void };
+
+	senderId: number;
+
+	senderIsMainFrame: boolean;
+
+	ports: unknown[];
+}
+
+interface IpcRenderer {
+	send(Channel: string, ...Args: unknown[]): void;
+
+	sendSync(_Channel: string, ..._Args: unknown[]): unknown;
+
+	on(
+		Channel: string,
+		Listener: (Event: IPCRendererEvent, ...Args: unknown[]) => void,
+	): this;
+
+	once(
+		Channel: string,
+		Listener: (Event: IPCRendererEvent, ...Args: unknown[]) => void,
+	): this;
+
+	removeListener(
+		Channel: string,
+		Listener: (Event: IPCRendererEvent, ...Args: unknown[]) => void,
+	): this;
+
+	removeAllListeners(Channel?: string): this;
+
+	sendTo(
+		Channel: string,
+		Args: unknown[],
+		Callback: (Reply: unknown) => void,
+	): void;
+
+	onReply(Channel: string, Handler: (Reply: unknown) => void): void;
+}
 
 // ============================================================================
 // Types
@@ -354,83 +390,6 @@ function SerializeIPC(Data: unknown): Uint8Array {
 	return Result;
 }
 
-function DeserializeIPC(Buffer: ArrayBuffer): unknown {
-	const View = new Uint8Array(Buffer);
-
-	let Position = 0;
-
-	function ReadVQL(): number {
-		let Value = 0;
-
-		for (let N = 0; ; N += 7) {
-			const Byte = View[Position++];
-
-			Value |= (Byte & 0x7f) << N;
-
-			if (!(Byte & 0x80)) return Value;
-		}
-	}
-
-	function Read(): unknown {
-		const Type = View[Position++];
-
-		switch (Type) {
-			case 0:
-				return undefined;
-
-			case 1: {
-				const Length = ReadVQL();
-
-				const DecodedText = new TextDecoder().decode(
-					View.slice(Position, Position + Length),
-				);
-
-				Position += Length;
-
-				return DecodedText;
-			}
-
-			case 2:
-			case 3: {
-				const Length = ReadVQL();
-
-				const Buf = View.slice(Position, Position + Length);
-
-				Position += Length;
-
-				return Buf;
-			}
-
-			case 4: {
-				const Length = ReadVQL();
-
-				const Arr: unknown[] = [];
-
-				for (let I = 0; I < Length; I++) Arr.push(Read());
-
-				return Arr;
-			}
-
-			case 5: {
-				const Length = ReadVQL();
-
-				const DecodedText = new TextDecoder().decode(
-					View.slice(Position, Position + Length),
-				);
-
-				Position += Length;
-
-				return JSON.parse(DecodedText);
-			}
-
-			case 6:
-				return ReadVQL();
-		}
-	}
-
-	return Read();
-}
-
 /** Build a complete IPC message: serialize(header) + serialize(body) */
 function BuildIPCMessage(Header: unknown, Body: unknown): Uint8Array {
 	const H = SerializeIPC(Header);
@@ -460,7 +419,7 @@ function ParseIPCMessage(Buffer: ArrayBuffer): {
 		let Value = 0;
 
 		for (let N = 0; ; N += 7) {
-			const Byte = View[Position++];
+			const Byte = View[Position++] ?? 0;
 
 			Value |= (Byte & 0x7f) << N;
 
@@ -520,6 +479,9 @@ function ParseIPCMessage(Buffer: ArrayBuffer): {
 
 			case 6:
 				return ReadVQL();
+
+			default:
+				return undefined;
 		}
 	}
 
@@ -783,11 +745,11 @@ class IPCRendererImpl implements IpcRenderer {
 
 			// RequestType.Promise = 100
 			if (Type === 100) {
-				const RequestID = HeaderArr[1] as number;
+				const RequestID = Number(HeaderArr[1] ?? 0);
 
-				const ChannelName = HeaderArr[2] as string;
+				const ChannelName = String(HeaderArr[2] ?? "");
 
-				const MethodName = HeaderArr[3] as string;
+				const MethodName = String(HeaderArr[3] ?? "");
 
 				const TauriCommand = MapChannelMethodToTauri(
 					ChannelName,
@@ -871,11 +833,17 @@ class IPCRendererImpl implements IpcRenderer {
 
 			// RequestType.EventListen = 102
 			else if (Type === 102) {
-				const RequestID = HeaderArr[1] as number;
+				const _RequestID = HeaderArr[1] as number;
 
-				const ChannelName = HeaderArr[2] as string;
+				const _ChannelName = HeaderArr[2] as string;
 
 				const EventName = HeaderArr[3] as string;
+
+				void _RequestID;
+
+				void _ChannelName;
+
+				void EventName;
 
 				// Event subscriptions don't need immediate response.
 				// The server fires EventFire (204) when events occur.

@@ -159,9 +159,9 @@ function listenToTauri(
 			});
 
 		return () => {
-			unlistenPromise.then((unlisten: (() => void) | undefined) =>
-				unlisten?.(),
-			);
+			unlistenPromise.then((unlisten) => {
+				if (typeof unlisten === "function") unlisten();
+			});
 		};
 	}
 
@@ -173,9 +173,9 @@ function listenToTauri(
 			.catch(() => {});
 
 		return () => {
-			unlistenPromise.then((unlisten: (() => void) | undefined) =>
-				unlisten?.(),
-			);
+			unlistenPromise.then((unlisten) => {
+				if (typeof unlisten === "function") unlisten();
+			});
 		};
 	}
 
@@ -225,6 +225,8 @@ function createServiceProxy(service: SharedProcessService): ServiceProxy {
 		},
 	);
 
+	void unlistenResponse;
+
 	// Listen for events from this service
 	const unlistenEvent = listenToTauri(
 		`shared_process:event:${service}`,
@@ -235,6 +237,8 @@ function createServiceProxy(service: SharedProcessService): ServiceProxy {
 			emitEvent(event.event, ...event.args);
 		},
 	);
+
+	void unlistenEvent;
 
 	/**
 	 * Emit event to all listeners
@@ -337,7 +341,11 @@ function createServiceProxy(service: SharedProcessService): ServiceProxy {
 				pendingRequests.set(correlationId, { resolve, reject });
 
 				// Send request to Tauri
-				invokeTauri("shared_process:invoke", request).catch((error) => {
+				invokeTauri(
+				"shared_process:invoke",
+
+				request as unknown as Record<string, unknown>,
+			).catch((error) => {
 					pendingRequests.delete(correlationId);
 
 					reject(error);

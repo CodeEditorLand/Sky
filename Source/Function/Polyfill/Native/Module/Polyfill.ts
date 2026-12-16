@@ -1,10 +1,22 @@
 /**
- * Import VSCode types for compatibility
+ * Minimal IPC renderer surface used by the polyfill.
  */
-import type {
-	IpcRenderer,
-	IPCRendererEvent,
-} from "@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/base/parts/sandbox/electron-browser/electronTypes.js";
+interface IpcRenderer {
+	send(Channel: string, ...Args: unknown[]): void;
+
+	invoke(Channel: string, ...Args: unknown[]): Promise<unknown>;
+
+	on(Channel: string, Listener: (...Args: unknown[]) => void): unknown;
+
+	once(Channel: string, Listener: (...Args: unknown[]) => void): unknown;
+
+	removeListener(
+		Channel: string,
+		Listener: (...Args: unknown[]) => void,
+	): void;
+
+	removeAllListeners(Channel?: string): void;
+}
 
 /**
  * @module NativeModulePolyfill
@@ -116,7 +128,7 @@ interface App {
  * Screen interface (partial)
  */
 interface Screen {
-	getDisplayNearestPoint(point: { x: number; y: number }): {
+	getDisplayNearestPoint(_point: { x: number; y: number }): {
 		id: number;
 
 		bounds: { x: number; y: number; width: number; height: number };
@@ -293,11 +305,11 @@ function getCachedModule<T>(key: string, factory: () => T): T {
  */
 function createWebFrame(): WebFrame {
 	return {
-		setZoomLevel(level: number): void {
+		setZoomLevel(_level: number): void {
 			// This is a no-op in browser as zoom is handled by CSS/transform
 		},
 
-		setZoomFactor(factor: number): void {
+		setZoomFactor(_factor: number): void {
 			// This is a no-op in browser as zoom is handled by CSS/transform
 		},
 
@@ -363,7 +375,7 @@ function createApp(): App {
  */
 function createScreen(): Screen {
 	return {
-		getDisplayNearestPoint(point: { x: number; y: number }): {
+		getDisplayNearestPoint(_point: { x: number; y: number }): {
 			id: number;
 
 			bounds: { x: number; y: number; width: number; height: number };
@@ -393,9 +405,9 @@ function createScreen(): Screen {
 				id: 1,
 
 				bounds: {
-					x: window.screen.availLeft,
+					x: (window.screen as unknown as { availLeft?: number }).availLeft ?? 0,
 
-					y: window.screen.availTop,
+					y: (window.screen as unknown as { availTop?: number }).availTop ?? 0,
 
 					width: window.screen.width,
 
@@ -414,9 +426,9 @@ function createScreen(): Screen {
 					id: 1,
 
 					bounds: {
-						x: window.screen.availLeft,
+						x: (window.screen as unknown as { availLeft?: number }).availLeft ?? 0,
 
-						y: window.screen.availTop,
+						y: (window.screen as unknown as { availTop?: number }).availTop ?? 0,
 
 						width: window.screen.width,
 
@@ -455,14 +467,14 @@ function createShell(): Shell {
 			}
 		},
 
-		async openPath(path: string): Promise<string> {
+		async openPath(_path: string): Promise<string> {
 			// Not supported in browser
 			throw new Error(
 				"Shell.openPath is not supported in browser environment",
 			);
 		},
 
-		async showItemInFolder(path: string): Promise<void> {
+		async showItemInFolder(_path: string): Promise<void> {
 			// Not supported in browser
 			throw new Error(
 				"Shell.showItemInFolder is not supported in browser environment",
@@ -541,7 +553,7 @@ function createDialog(): Dialog {
 					window.TAURI?.dialog;
 
 				if (typeof dialog?.save === "function") {
-					const filePath = await dialog.save(options);
+					const filePath = (await dialog.save(options)) as string | undefined;
 
 					return {
 						filePath: filePath ?? undefined,
@@ -616,12 +628,12 @@ function createClipboard(): Clipboard {
 			return await navigator.clipboard.readText();
 		},
 
-		async writeBuffer(format: string, buffer: Buffer): Promise<void> {
+		async writeBuffer(_format: string, _buffer: Buffer): Promise<void> {
 			// Not fully supported in browser clipboard
 			throw new Error("Clipboard.writeBuffer is not fully supported");
 		},
 
-		async readBuffer(format: string): Promise<Buffer | undefined> {
+		async readBuffer(_format: string): Promise<Buffer | undefined> {
 			// Not fully supported in browser clipboard
 			return undefined;
 		},

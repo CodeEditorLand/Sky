@@ -105,6 +105,8 @@ interface SpawnOptions {
 
 	windowsHide?: boolean;
 
+	silent?: boolean;
+
 	uid?: number;
 
 	gid?: number;
@@ -135,6 +137,8 @@ interface ExecOptions {
 	shell?: string | boolean;
 
 	windowsHide?: boolean;
+
+	silent?: boolean;
 }
 
 /**
@@ -162,6 +166,8 @@ interface ForkOptions {
 	windowsVerbatimArguments?: boolean;
 
 	windowsHide?: boolean;
+
+	silent?: boolean;
 
 	uid?: number;
 
@@ -241,6 +247,8 @@ interface Stream {
 
 	on(event: string, listener: (...args: unknown[]) => void): void;
 
+	emit(event: string, ...args: unknown[]): void;
+
 	removeAllListeners(event?: string): void;
 
 	stdio?: Stream;
@@ -312,9 +320,9 @@ function listenToTauri(
 
 		// Return cleanup function
 		return () => {
-			unlistenPromise.then((unlisten: (() => void) | undefined) =>
-				unlisten?.(),
-			);
+			unlistenPromise.then((unlisten) => {
+				if (typeof unlisten === "function") unlisten();
+			});
 		};
 	}
 
@@ -326,9 +334,9 @@ function listenToTauri(
 			.catch(() => {});
 
 		return () => {
-			unlistenPromise.then((unlisten: (() => void) | undefined) =>
-				unlisten?.(),
-			);
+			unlistenPromise.then((unlisten) => {
+				if (typeof unlisten === "function") unlisten();
+			});
 		};
 	}
 
@@ -342,15 +350,15 @@ function listenToTauri(
 /**
  * Create a mock stream for stdin/stdout/stderr
  */
-function createMockStream(direction: "read" | "write"): Stream {
+function createMockStream(_direction: "read" | "write"): Stream {
 	const listeners: Map<string, Set<(...args: unknown[]) => void>> = new Map();
 
 	return {
-		write(data: string | Buffer): boolean {
+		write(_data: string | Buffer): boolean {
 			return true;
 		},
 
-		end(data?: string | Buffer): void {
+		end(_data?: string | Buffer): void {
 			this.emit("end");
 		},
 
@@ -439,7 +447,7 @@ class ChildProcess {
 		const unlistenSpawn = listenToTauri(
 			`child_process:spawn:${this._sPID}`,
 
-			(payload: unknown) => {
+			(_payload: unknown) => {
 				this.emit("spawn");
 			},
 		);
@@ -593,7 +601,7 @@ class ChildProcess {
 	/**
 	 * Emit event to all listeners
 	 */
-	private emit(event: ChildProcessEvent, ...args: unknown[]): boolean {
+	emit(event: ChildProcessEvent, ...args: unknown[]): boolean {
 		const listeners = this.listeners.get(event);
 
 		if (!listeners || listeners.size === 0) {
@@ -651,9 +659,9 @@ class ChildProcess {
 	send(
 		message: unknown,
 
-		sendHandle?: unknown,
+		_sendHandle?: unknown,
 
-		options?: { swallowErrors?: boolean },
+		_options?: { swallowErrors?: boolean },
 	): boolean {
 		invokeTauri("child_process:send", {
 			spawn_id: this._sPID,
@@ -677,7 +685,7 @@ class ChildProcess {
 	disconnect(): void {
 		this.removeAllListeners();
 
-		this._unlistenFunctions.forEach((unlisten) => unlisten());
+		this.cleanup();
 
 		this.stdin.end();
 	}
@@ -791,20 +799,22 @@ function exec(
 	let error: Error | null = null;
 
 	// Set up output capture
-	proc.stdout.on("data", (data: Buffer) => {
-		stdout += data.toString(options?.encoding ?? "utf8");
+	proc.stdout.on("data", (data: unknown) => {
+		stdout += (data as Buffer).toString(options?.encoding ?? "utf8");
 	});
 
-	proc.stderr.on("data", (data: Buffer) => {
-		stderr += data.toString(options?.encoding ?? "utf8");
+	proc.stderr.on("data", (data: unknown) => {
+		stderr += (data as Buffer).toString(options?.encoding ?? "utf8");
 	});
 
-	proc.on("exit", (code: number | null) => {
-		if (code !== 0) {
+	proc.on("exit", (code: unknown) => {
+		const ExitCode = code as number | null;
+
+		if (ExitCode !== 0) {
 			error = new Error(`Command failed: ${command}\n${stderr}`);
 
 			(error as Error & { code?: number; killed?: boolean }).code =
-				code ?? undefined;
+				ExitCode ?? undefined;
 
 			(error as Error & { killed?: boolean }).killed = proc.killed;
 		}
@@ -859,7 +869,7 @@ function execPromise(
 	options?: ExecOptions,
 ): Promise<{ stdout: string; stderr: string }> {
 	return new Promise((resolve, reject) => {
-		const proc = exec(command, options, (error, stdout, stderr) => {
+		exec(command, options, (error, stdout, stderr) => {
 			if (error) {
 				reject(error);
 			} else {

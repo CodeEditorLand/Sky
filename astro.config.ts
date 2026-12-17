@@ -965,7 +965,7 @@ export default defineConfig({
 					// Preserve all side effects in the worker package so Register.js
 					// SW registration code is not eliminated by Rollup.
 					//
-					// VS Code's modules (under `@codeeditorland/output/Target/
+					// VS Code's modules (under `@codeeditorland/rest/Target/
 					// Microsoft/VSCode/`) are FULL of side-effect static
 					// initialisers - class-static event emitters
 					// (`_onWillInstantiateEditorPane = new Emitter(...)`),
@@ -1403,7 +1403,7 @@ export default defineConfig({
 			//
 			// Each `Workbench/Bundled/<Variant>/Layout.astro` carries a
 			// `<script>` block whose static `await import("./Entry.js")`
-			// pulls a VS Code workbench entry from `@codeeditorland/output`.
+			// pulls a VS Code workbench entry from `@codeeditorland/rest`.
 			// Rollup follows literal-string `await import()` to build a
 			// chunk regardless of any surrounding runtime conditional, so
 			// even pages we never render pull every variant's Entry into

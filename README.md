@@ -157,13 +157,13 @@ graph LR
 
 ## Core Architecture Principles 🏗️
 
-| Principle           | Description                                                                                              | Key Components                                                                              |
-| ------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **Compatibility**   | High-fidelity `VS Code` UI rendering to maximize compatibility with extensions and workflows             | `Workbench/*`, `Workbench/BrowserProxy/*`, `Workbench/Electron/*`, `@codeeditorland/rest`   |
-| **Modularity**      | Pages, workbenches, and layouts organized into distinct, cohesive modules with conditional imports       | `pages/*`, `Workbench/*`, `Function/*`                                                      |
-| **Performance**     | `Astro` static generation and selective hydration minimize JavaScript payload; compressed output         | `Astro` build system, Component Islands, `@playform/compress`                               |
-| **Integration**     | Seamless connection with `Wind` services and `Mountain` backend through `Tauri` events and IPC           | `SkyBridge`, `Bootstrap`, `Tauri` event listeners                                           |
-| **Maintainability** | UI state driven by `Wind` services for predictable data flow; clear boundary between rendering and logic | Service consumption pattern, Event-driven updates                                           |
+| Principle           | Description                                                                                              | Key Components                                                                            |
+| ------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| **Compatibility**   | High-fidelity `VS Code` UI rendering to maximize compatibility with extensions and workflows             | `Workbench/*`, `Workbench/BrowserProxy/*`, `Workbench/Electron/*`, `@codeeditorland/rest` |
+| **Modularity**      | Pages, workbenches, and layouts organized into distinct, cohesive modules with conditional imports       | `pages/*`, `Workbench/*`, `Function/*`                                                    |
+| **Performance**     | `Astro` static generation and selective hydration minimize JavaScript payload; compressed output         | `Astro` build system, Component Islands, `@playform/compress`                             |
+| **Integration**     | Seamless connection with `Wind` services and `Mountain` backend through `Tauri` events and IPC           | `SkyBridge`, `Bootstrap`, `Tauri` event listeners                                         |
+| **Maintainability** | UI state driven by `Wind` services for predictable data flow; clear boundary between rendering and logic | Service consumption pattern, Event-driven updates                                         |
 
 ```mermaid
 graph LR
@@ -370,12 +370,12 @@ graph TB
 `Wind`'s `Effect`-`TS` services. It connects the user interface to the
 `Mountain` backend through `Tauri`'s IPC and event system.
 
-| Role                   | Description                                                                                                          |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Role                   | Description                                                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | **Depends on**         | `Wind` (service layer), `@codeeditorland/rest` (`VS Code` workbench bundles), `Mountain` (backend via `Tauri` IPC) |
-| **Consumed by**        | End users (the editor UI)                                                                                            |
-| **Protocol**           | `Tauri` IPC (`invoke` + `listen`), `sky://` `Tauri` events                                                           |
-| **Correlated Element** | `Cocoon` (extension host, runs in the same `Tauri` WebView)                                                          |
+| **Consumed by**        | End users (the editor UI)                                                                                          |
+| **Protocol**           | `Tauri` IPC (`invoke` + `listen`), `sky://` `Tauri` events                                                         |
+| **Correlated Element** | `Cocoon` (extension host, runs in the same `Tauri` WebView)                                                        |
 
 `Sky` communicates with `Mountain` via `SkyBridge`'s `sky://` `Tauri` event
 channels and `Wind`'s `invoke` IPC. It loads `VS Code`'s `workbench.js` from
@@ -418,19 +418,19 @@ pnpm add @codeeditorland/sky
 
 **Key Dependencies:**
 
-| Package                  | Purpose                                                |
-| ------------------------ | ------------------------------------------------------ |
-| `astro`                  | UI framework (v7.x)                                    |
-| `@codeeditorland/wind`   | `Wind` `Effect`-`TS` service layer                     |
-| `@codeeditorland/common` | `Common` Rust core bindings and IPC type definitions   |
-| `@codeeditorland/rest`   | `Rest` `VS Code` output bundle                        |
-| `@codeeditorland/worker` | `Worker` Web worker implementations                    |
-| `@codeeditorland/cocoon` | `Cocoon` service layer                                 |
-| `@playform/build`        | Build pipeline integration                             |
-| `@playform/compress`     | Post-build HTML/CSS/JS compression                     |
-| `@playform/inline`       | Inline critical assets                                 |
-| `vite`                   | Module bundler (v8.x)                                  |
-| `typescript`             | Type checking (v6.x)                                   |
+| Package                  | Purpose                                              |
+| ------------------------ | ---------------------------------------------------- |
+| `astro`                  | UI framework (v7.x)                                  |
+| `@codeeditorland/wind`   | `Wind` `Effect`-`TS` service layer                   |
+| `@codeeditorland/common` | `Common` Rust core bindings and IPC type definitions |
+| `@codeeditorland/rest`   | `Rest` `VS Code` output bundle                       |
+| `@codeeditorland/worker` | `Worker` Web worker implementations                  |
+| `@codeeditorland/cocoon` | `Cocoon` service layer                               |
+| `@playform/build`        | Build pipeline integration                           |
+| `@playform/compress`     | Post-build HTML/CSS/JS compression                   |
+| `@playform/inline`       | Inline critical assets                               |
+| `vite`                   | Module bundler (v8.x)                                |
+| `typescript`             | Type checking (v6.x)                                 |
 
 ### Usage 💻
 
@@ -511,7 +511,7 @@ graph TB
 | **Wind**               | Consumes `Effect`-`TS` service layer directly within the same `Tauri` WebView                  |
 | **Mountain**           | Connects via `SkyBridge` `sky://` `Tauri` events and `invoke` IPC                              |
 | **Cocoon**             | Shares the `Tauri` WebView; correlated frontend element for extension hosting                  |
-| **Rest**               | Loads `VS Code` `workbench.js` and `web.main.js` bundles from `@codeeditorland/rest`          |
+| **Rest**               | Loads `VS Code` `workbench.js` and `web.main.js` bundles from `@codeeditorland/rest`           |
 | **Worker**             | Integrates service worker for caching, offline support, and dynamic CSS loading                |
 | **VS Code Extensions** | Renders extension-contributed UI (webviews, status bar items, tree views) with native fidelity |
 | **Tauri v2**           | Built against `Tauri` v2 API for window management and IPC                                     |

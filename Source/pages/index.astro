@@ -51,7 +51,7 @@ const BundledList = (process.env["Pack"] ?? "")
 // Conditional Bundled-Layout imports. Each Bundled/<Variant>/Layout.astro
 // emits a `<script>import "./Entry"</script>` block whose static graph
 // `await import()`s a VS Code workbench entry from the
-// `@codeeditorland/output` package. Astro page-level scripts are bundled by
+// `@codeeditorland/rest` package. Astro page-level scripts are bundled by
 // Vite/Rollup at build time regardless of whether the parent component is
 // rendered, so static `import` of all four layouts pulls every variant's
 // VS Code module graph through Rollup - including the Browser variant's

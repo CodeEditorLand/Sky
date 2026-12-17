@@ -11,8 +11,8 @@
  * ## `ITestService` availability
  *
  * The VS Code workbench's `ITestService` is now exposed as
- * `globalThis.__CEL_SERVICES__.TestService` via
- * `Output/Source/Service/CEL/Expose/Accessor.ts`. This bridge:
+ * `globalThis.__CEL_SERVICES__.TestService` via the Rest `Expose` transform
+ * (`ExposeAccessor`). This bridge:
  *  1. Dispatches `cel:tests:*` DOM CustomEvents so any Sky-side
  *     consumer (future Testing viewlet, monaco contribution) can
  *     react.

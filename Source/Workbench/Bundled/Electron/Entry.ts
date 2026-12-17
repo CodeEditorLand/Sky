@@ -9,13 +9,13 @@
  * CSS extraction with hashed filenames, the lot.
  *
  * Import target:
- *   `@codeeditorland/output/Target/Microsoft/VSCode/vs/code/
+ *   `@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/code/
  *    electron-browser/workbench/workbench.js`
  *
  * No package-exports-map indirection: the path is the on-disk path
- * inside the Output package. The same shape works locally
- * (`../../../../../Output/Target/Microsoft/VSCode/vs/.../workbench.js`)
- * once the monorepo waterfall populates Output's Target. Output's
+ * inside the Rest package. The same shape works locally
+ * (`../../../../../Rest/Target/Microsoft/VSCode/out/vs/.../workbench.js`)
+ * once the monorepo waterfall populates Rest's Target. Rest's
  * prepublishOnly runs before Sky's Vite step (Turbo task graph), so
  * Rollup sees real files when it walks the module graph.
  *

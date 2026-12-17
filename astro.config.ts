@@ -21,20 +21,12 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // -----------------------------------------------------------------------------
-// OUTPUT PLUGIN PIPELINE
+// BUILD PIPELINE NOTES
 // -----------------------------------------------------------------------------
-// Every "Step N:" block this file used to run inline now lives as a
-// standalone plugin in `Element/Output/Source/Plugin/`. `BuildPipeline`
-// returns the default ordered array (7 file-copy + 7 text-transform
-// plugins); `ApplyPlugins` walks the configured roots and applies them.
-// The four genuinely Sky-specific patches that could not move (Steps 8 /
-// 8b / 9 / 13 - see banners below) stay inline here, each with a comment
-// linking back to the blocker.
-//
-// Rest compatibility: every plugin is a pure data object (or a factory
-// returning one) with a language-agnostic `Transform` / `Copy` payload.
-// The Rest compiler will consume the same modules once its plugin API is
-// wired up - no duplication or rewrite needed.
+// The old plugin pipeline is retired: the compiled VS Code tree is
+// produced by `Rest server` and served in place. What remains here are the
+// Sky-specific patches (Steps 8 / 8b / 9 - see banners below) and the build
+// plugins that prepare the page shell.
 import { defineConfig } from "astro/config";
 
 // -----------------------------------------------------------------------------
@@ -42,9 +34,9 @@ import { defineConfig } from "astro/config";
 // -----------------------------------------------------------------------------
 import { External, Host, Link, On } from "./Source/Function/Debug";
 
-// Output is a pnpm dependency of this package - `node_modules/@codeeditorland/output`
-// is a link to `Element/Output` - so the tree it publishes is found through the
-// package. A `../Output/Target/...` path would be a second, implicit declaration
+// Rest is a pnpm dependency of this package - `node_modules/@codeeditorland/rest`
+// is a link to `Element/Rest` - so the tree it publishes is found through the
+// package. A `../Rest/Target/...` path would be a second, implicit declaration
 // of where a sibling Element lives: it breaks the moment the workspace layout or
 // the package's location changes, and it bypasses the dependency graph that
 // already states the relationship.
@@ -68,10 +60,9 @@ const RestTree = join(
 // Rollup input entry pointing at its `Source/Workbench/Bundled/<Variant>/
 // Entry.ts`, which in turn `await import()`s the matching VS Code
 // workbench module. Vite's native pipeline handles CSS extraction,
-// chunk dedup, and tree-shake. Output lands under
+// chunk dedup, and tree-shake. Bundled output lands under
 // `Sky/Target/Static/Bundled/<Variant>/workbench-[hash].js`. The
-// existing `Static/Application/` tree (produced by the Output plugin
-// pipeline in `astro:build:done` below) is unchanged.
+// `Static/Application/` tree is mapped from Rest's Target at package time.
 //
 // When `Pack` is empty (every other profile), the bundled-input map is
 // empty and the `vs/**` external rules below stay in effect - existing
@@ -118,18 +109,18 @@ const External: (string | RegExp)[] = BundledActive
 
 			"vscode",
 
-			/^@codeeditorland\/output\//,
+			/^@codeeditorland\/rest\//,
 			/^monaco-editor\//,
 			/^\/vs\//,
 			/^vs\//,
-			/^@codeeditorland\/output\/Target\/Microsoft\/VSCode\/vs\//,
+			/^@codeeditorland\/rest\/Target\/Microsoft\/VSCode\/vs\//,
 			/\/base\/common\//,
 			/\/base\/browser\//,
 			/\/base\/node\//,
 			/\/platform\//,
 			/\/workbench\//,
-			/\/@codeeditorland\/output\/Target\/Microsoft\/VSCode\/vs\//,
-			/\\@codeeditorland\\output\\Target\\Microsoft\\VSCode\\vs\\/,
+			/\/@codeeditorland\/rest\/Target\/Microsoft\/VSCode\/vs\//,
+			/\\@codeeditorland\\rest\\Target\\Microsoft\\VSCode\\vs\\/,
 		];
 
 const BundledInputs: Record<string, string> = {};
@@ -216,19 +207,12 @@ export default defineConfig({
 					);
 
 					// -------------------------------------------------
-					// Delegated pipeline (Steps 1, 1b, 2, 3, 4, 6, 7,
-					// 7b, 10, 11, 11b, 12, 14)
+					// Projection assertion
 					// -------------------------------------------------
-					// Every patch / inject / copy step that used to live
-					// inline below is now a standalone plugin under
-					// `Element/Output/Source/Plugin/`. Sky just feeds the
-					// absolute paths of the tree roots to `BuildPipeline`
-					// and drives it with `ApplyPlugins`. The returned
-					// summary is logged so the per-step counters still
-					// land in the build log (same `[CopyVSCode]` prefix
-					// Sky's old inline code used).
-					//
-					// What stays inline below:
+					// The old delegated patch/copy pipeline is retired; the
+					// Rest tree is referenced, not copied. What remains here is
+					// the assertion that the dependency resolves and the tree
+					// exists, plus the Sky-inline patches below.
 					//   Step 8  - workbench.js error surfacing + config
 					//             backfill (Mountain-schema coupled)
 					//   Step 8b - same block as Step 8 (config defaults)
@@ -280,17 +264,15 @@ export default defineConfig({
 					StepMark("pipeline");
 
 					// -------------------------------------------------
-					// Sky-inline (non-movable) Steps 8, 8b, 9, 13
+					// Sky-inline patches: Steps 8, 8b, 9, 13
 					// -------------------------------------------------
-					// These four steps cannot move into `Output/Plugin/*`
-					// in this pass:
+					// These four steps are Sky-specific:
 					//
 					//   Step 8  - workbench.js error surfacing
 					//   Step 8b - config-backfill with Mountain-specific
 					//             defaults (`colorScheme`, profile URIs,
 					//             `detectedProfiles`, etc.) - requires
-					//             knowledge of Mountain's IPC schema,
-					//             which does not belong in Output.
+					//             knowledge of Mountain's IPC schema.
 					//   Step 9  - desktop.main.js perf-mark checkpoints
 					//             (CP1..CP6) - Mountain-specific
 					//             instrumentation.
@@ -944,12 +926,11 @@ export default defineConfig({
 			// `Disable=true` - master kill-switch. When set, every
 			// Land-specific shim / polyfill / connection attempt is
 			// short-circuited so the workbench loads as close to
-			// upstream VS Code on Tauri as possible (Copy plugins
-			// still produce `Output/Target/`, but no transforms
-			// patch it; SkyBridge skips its ~100 listeners; the
-			// smoke harness skips). Useful for bisecting whether a
-			// regression is in our additions or in upstream / Tauri
-			// / WKWebView itself.
+			// upstream VS Code on Tauri as possible (`Rest server`
+			// still produces its tree, but no transforms patch it;
+			// SkyBridge skips its ~100 listeners; the smoke harness
+			// skips). Useful for bisecting whether a regression is in
+			// our additions or in upstream / Tauri / WKWebView itself.
 			"import.meta.env.Disable": JSON.stringify(
 				process.env["Disable"] ?? "",
 			),
@@ -959,16 +940,14 @@ export default defineConfig({
 		},
 
 		build: {
-			// Never inline assets as `data:` URLs. Output's `StripCSSImport`
-			// transform (now skipped for the bundled tree, see
-			// `Output/Source/ApplyPipeline.ts`) used to rewrite
+			// Never inline assets as `data:` URLs. Rest's CSS-import
+			// strip (`Strip::CSS`) rewrites
 			// `import "./foo.css"` into a `_LOAD_CSS_WORKER(new URL(
 			// "./foo.css", import.meta.url).pathname)` call. Vite would
 			// recognise the `new URL(literal, import.meta.url)` pattern
 			// and inline small assets as `data:text/css;base64,...` URLs,
 			// then the runtime call would strip the `data:` scheme and
-			// fail. Keeping `assetsInlineLimit: 0` defensively even though
-			// the transform path is no longer the primary one.
+			// fail. Keeping `assetsInlineLimit: 0` defensively.
 			assetsInlineLimit: 0,
 			// Fold every CSS module into one bundled file (per entry).
 			// Default Vite behaviour code-splits CSS per dynamic import,
@@ -1018,17 +997,13 @@ export default defineConfig({
 						// `extensions:getInstalled` returns 113 entries.
 						//
 						// Match both shapes Rollup might resolve to:
-						//   - disk path: `/Output/Target/Microsoft/VSCode/`
-						//     (capital O - file walk via `Path:`)
-						//   - package spec: `@codeeditorland/output/Target/
-						//     Microsoft/VSCode/` (lowercase o - exports map)
+						//   - disk path: `/Rest/Target/Microsoft/VSCode/`
+						//   - package spec: `@codeeditorland/rest/Target/
+						//     Microsoft/VSCode/`
 						if (BundledActive) {
 							const NormalisedID = Id.replace(/\\/g, "/");
 
 							if (
-								NormalisedID.includes(
-									"/Output/Target/Microsoft/VSCode/",
-								) ||
 								NormalisedID.includes(
 									"@codeeditorland/rest/Target/Microsoft/VSCode/",
 								) ||
@@ -1438,7 +1413,7 @@ export default defineConfig({
 			// variant's `workbench.js` walks into `workbench.desktop.main.js`
 			// (whose StaticToDynamicImport-rewritten body is then 3000+
 			// literal-string `await import()`s into excluded paths), and
-			// Output's release `out-build/` tree (mangled, telemetry-
+			// the release `out-build/` tree (mangled, telemetry-
 			// stripped) cannot satisfy the unmangled gulp-only imports.
 			//
 			// `resolveId` rewrites the inactive Layout's `./Entry.js`
@@ -1448,10 +1423,9 @@ export default defineConfig({
 			// inactive route. The active variant's real Entry is left
 			// untouched and bundled normally through `BundledInputs`.
 			// Operating at `resolveId` (with `enforce: "pre"`) guarantees
-			// every downstream plugin - Astro's TS loader, OXC mangler,
-			// Output transforms - sees the virtual ID instead of the on-
-			// disk file, regardless of which Vite phase (SSR / client)
-			// is processing the page.
+			// every downstream plugin - Astro's TS loader, OXC mangler -
+			// sees the virtual ID instead of the on-disk file, regardless
+			// of which Vite phase (SSR / client) is processing the page.
 			{
 				name: "BundledEntryStubInactive",
 				enforce: "pre",
@@ -1555,19 +1529,19 @@ export default defineConfig({
 				},
 			},
 
-			// Resolve imports from inside Output's VS Code tree that Rollup
+			// Resolve imports from inside Rest's VS Code tree that Rollup
 			// cannot follow via package specifiers due to symlink cycles:
 			//
 			//  1. `./MistWebSocketTransport.js` - imported by the injected
 			//     TauriMainProcessService.js; file was never placed next to it
-			//     in the VS Code tree. Redirect to Output/Configuration/Service/.
+			//     in the VS Code tree. Resolved from Wind's own output.
 			//
 			//  2. `@codeeditorland/rest/Target/Microsoft/VSCode/...` - self-
 			//     referential package import from the same injected file.
 			//     Rollup's symlink-resolved importer path breaks the node_modules
 			//     lookup. Convert to an absolute disk path instead.
 			{
-				name: "ResolveOutputVSCodeInternals",
+				name: "ResolveRestVSCodeInternals",
 
 				enforce: "pre" as const,
 
@@ -1576,22 +1550,15 @@ export default defineConfig({
 
 					const ImporterNorm = Importer.replace(/\\/g, "/");
 
-					const FromOutputVSCode =
-						ImporterNorm.includes(
-							"/Output/Target/Microsoft/VSCode/",
-						) ||
-						ImporterNorm.includes(
-							"/@codeeditorland/rest/Target/Microsoft/VSCode/",
-						);
+					const FromRestVSCode = ImporterNorm.includes(
+						"/@codeeditorland/rest/Target/Microsoft/VSCode/",
+					);
 
-					if (!FromOutputVSCode) return null;
+					if (!FromRestVSCode) return null;
 
 					// MistWebSocketTransport belongs to Wind (its source lives in
 					// `Wind/Source/Service/`), so it is resolved from Wind's own
-					// output. Output carried a duplicate whose compiled copy was
-					// stale - `Configuration/` stopped being built when the esbuild
-					// step left - and resolving that instead meant loading yesterday's
-					// bytes from a package that is retiring.
+					// output.
 					if (Source === "./MistWebSocketTransport.js") {
 						return resolve(
 							process.cwd(),
@@ -1602,11 +1569,11 @@ export default defineConfig({
 
 					// Self-referential @codeeditorland/rest/Target/Microsoft/VSCode/...
 					// imports: strip the package prefix, resolve to disk path
-					const OutputVSCodePrefix =
+					const RestVSCodePrefix =
 						"@codeeditorland/rest/Target/Microsoft/VSCode/";
 
-					if (Source.startsWith(OutputVSCodePrefix)) {
-						const RelPath = Source.slice(OutputVSCodePrefix.length);
+					if (Source.startsWith(RestVSCodePrefix)) {
+						const RelPath = Source.slice(RestVSCodePrefix.length);
 
 						return resolve(
 							process.cwd(),

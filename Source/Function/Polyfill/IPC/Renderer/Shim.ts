@@ -514,7 +514,7 @@ function ParseIPCMessage(Buffer: ArrayBuffer): {
  * state was not persisted.
  *
  * Kept in lockstep with `Wind/Source/Service/Tauri/Main/Process/Service.ts`
- * and `Output/Source/Service/Tauri/Main/Process/Service.ts` ChannelRouteMap.
+ * ChannelRouteMap.
  */
 function MapChannelMethodToTauri(
 	Channel: string,

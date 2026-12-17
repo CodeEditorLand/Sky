@@ -14,10 +14,7 @@
 
 try {
 	// The polyfills are Sky's own: `Source/Function/Polyfill/*`, imported here
-	// by relative path. They used to live in `Element/Output` and be imported as
-	// `@codeeditorland/output/Configuration/Polyfill/*.js` - a directory written
-	// by an esbuild step that no longer runs, so the import resolved only on a
-	// machine where an old build had left it behind and never on a clean clone.
+	// by relative path.
 	//
 	// They polyfill Electron APIs for the webview Sky builds, so they belong to
 	// Sky. A component that loads a payload should own it; importing another

@@ -9,10 +9,10 @@ const cwd = process.cwd();
 
 // Relative path from Sky package root to the tree Rest produced.
 //
-// This resolved through `@codeeditorland/output` - a component that no longer
-// produces the tree - while `astro.config.ts` resolved the same tree through
-// `@codeeditorland/rest`. Two declarations of one location: a build could pass
-// validation against one and bundle from the other.
+// This resolved through a package that no longer produces the tree, while
+// `astro.config.ts` resolved the same tree through `@codeeditorland/rest`.
+// Two declarations of one location: a build could pass validation against
+// one and bundle from the other.
 const VSCodeOutputRelative =
 	"../../node_modules/@codeeditorland/rest/Target/Microsoft/VSCode/out";
 
@@ -51,7 +51,7 @@ export const External = [
 ];
 
 // Static: Public assets directory (no longer used for VSCode copying)
-// The VSCode output is now accessed directly from node_modules/@codeeditorland/output
+// The VSCode output is now accessed directly from node_modules/@codeeditorland/rest
 export const Static = [
 	{
 		src: toGlob(join(cwd, "Public")),

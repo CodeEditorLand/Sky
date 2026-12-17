@@ -31,10 +31,9 @@
  */
 
 // `__name` shim, WKWebView polyfills (requestIdleCallback, cancelIdle
-// Callback, queryLocalFonts), and Blob worker URL rewrite are now
+// Callback, queryLocalFonts), and Blob worker URL rewrite are
 // injected directly into VS Code's `vs/code/electron-browser/workbench
-// /workbench.js` by Output's `InjectWebViewPolyfills` transform plugin
-// (runs at Output's prepublishOnly tail). Both Sky paths consume the
+// /workbench.js` by the build's transform pass. Both Sky paths consume the
 // same pre-shimmed file, so this Entry only needs to set the VS Code
 // loader globals before kicking off the workbench import.
 //
@@ -54,8 +53,8 @@
 
 performance.mark("land:bundled:electron:start");
 
-// Just load `workbench.js` - its `load()` function (patched by Output's
-// `RewriteWorkbenchBaseURL` transform) does the dynamic import of
+// Just load `workbench.js` - its `load()` function (rewritten by the build's
+// transform pass) does the dynamic import of
 // `workbench.desktop.main.js` itself, AFTER setting up
 // `_VSCODE_FILE_ROOT`, NLS, and the resolved configuration. The
 // transform rewrites the runtime-computed-URL import to a literal-
@@ -95,8 +94,8 @@ performance.measure(
 // harness body itself only runs when explicitly enabled).
 //
 // The smoke run is fired *after* the workbench import settles so
-// `__CEL_WORKBENCH__` and `__CEL_SERVICES__` are populated by
-// `Output/ExposeWorkbenchAccessor` before the harness probes them.
+// `__CEL_WORKBENCH__` and `__CEL_SERVICES__` are populated by the accessor
+// before the harness probes them.
 // We wait one macrotask (`setTimeout(_, 0)`) for any synchronous
 // post-import service registration to finish.
 // Master "disable Land customisations" gate. When `Disable=true` is
@@ -131,8 +130,8 @@ const LandDisabled = (() => {
 	return false;
 })();
 
-// Mist WebSocket start-up after `__CEL_SERVICES__` is populated by Output's
-// `ExposeWorkbenchAccessor` transform (which dispatches `cel:services-ready`
+// Mist WebSocket start-up after `__CEL_SERVICES__` is populated by the
+// accessor transform (which dispatches `cel:services-ready`
 // once the workbench DI container is up). The Wind `__CEL_WIND__` bridge this
 // used to install was retired with Wind's service migration. Skipped under
 // `Disable=true` so the bisect mode keeps the workbench probe-free.
@@ -165,7 +164,7 @@ if (!LandDisabled) {
 		})();
 	};
 
-	// `cel:services-ready` is dispatched once, by Output's accessor, after
+	// `cel:services-ready` is dispatched once, by the accessor transform, after
 	// `__CEL_SERVICES__` is populated. This module may reach this point after
 	// that dispatch - the workbench import above is awaited - so a listener
 	// alone can miss the event and Mist would never initialise. The populated

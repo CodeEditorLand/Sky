@@ -10,7 +10,6 @@
 // `out/vs/code/browser/workbench/workbench.html`, the file `webClientServer.js:423`
 // renders. One description, two consumers.
 export const NodeShell = {
-
 	// The route the server serves the tree from. `webClientServer.js` fills
 	// `{{WORKBENCH_WEB_BASE_URL}}` with it; the page must not know the value.
 	BaseSlot: "WORKBENCH_WEB_BASE_URL",

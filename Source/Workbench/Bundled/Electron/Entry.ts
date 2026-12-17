@@ -136,7 +136,6 @@ const LandDisabled = (() => {
 // used to install was retired with Wind's service migration. Skipped under
 // `Disable=true` so the bisect mode keeps the workbench probe-free.
 if (!LandDisabled) {
-
 	const Install = () => {
 		void (async () => {
 			// B7-S6: Initialize Mist WebSocket for direct Sky<->Cocoon path.
@@ -171,7 +170,6 @@ if (!LandDisabled) {
 	// alone can miss the event and Mist would never initialise. The populated
 	// global is the persistent readiness test; the event is only the wake-up.
 	if ((globalThis as any).__CEL_SERVICES__ !== undefined) Install();
-
 	else window.addEventListener("cel:services-ready", Install, { once: true });
 }
 
@@ -193,10 +191,8 @@ const Release = (() => {
 })();
 
 if (Release) {
-
 	// Nothing: no smoke harness, no auto-diagnose probe.
 } else if (!LandDisabled) {
-
 	void (async () => {
 		const { RunCommandCatalogSmokeTest } =
 			await import("../../../Function/SmokeTest/Run/Command/Catalog/Smoke/Test.js");
@@ -206,7 +202,6 @@ if (Release) {
 		await RunCommandCatalogSmokeTest();
 	})();
 } else {
-
 	// Under `Disable=true` we skip the smoke harness but install the
 	// hands-off auto-diagnose probe instead. It logs to console which
 	// editor instance has focus, classifies it (chat input / file

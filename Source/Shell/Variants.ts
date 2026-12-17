@@ -34,7 +34,6 @@ export type Variant = (typeof Variants)[number];
 // set the page defaults to Browser - the same default `index.astro` renders.
 // Without this, an unset `Variant` emitted every variant page on every build.
 export function Active(): string {
-
 	const Explicit = (process.env["Variant"] ?? "").trim();
 
 	if (Explicit) {

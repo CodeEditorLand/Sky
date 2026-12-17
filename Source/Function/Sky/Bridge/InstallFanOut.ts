@@ -14,6 +14,7 @@
 type Handler = (Payload: any) => void;
 
 type Tracking = {
+
 	HasConsumer: (DOMEvent: string) => boolean;
 
 	Log: (DOMEvent: string, HasConsumer: boolean) => void;

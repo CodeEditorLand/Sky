@@ -23,10 +23,12 @@ import { invoke } from "@tauri-apps/api/core";
 // so we stay decoupled from Bridge.ts's internal type without
 // re-importing it.
 declare global {
+
 	var __CEL_TERMINAL_PIDS__: Map<string, number> | undefined;
 }
 
 interface ServicesProbe {
+
 	Configuration?: { reloadConfiguration?: () => unknown };
 
 	Notification?: {
@@ -53,6 +55,7 @@ export default async (Dependencies: {
 
 	SetOrUpdateEntry: (Payload: unknown) => void;
 }): Promise<void> => {
+
 	const { Register, GetServices, SetOrUpdateEntry } = Dependencies;
 
 	// Tree-view create. The DOM handler at `Bridge.ts ~line 2620`

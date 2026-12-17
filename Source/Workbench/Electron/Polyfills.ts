@@ -13,6 +13,7 @@
  */
 
 try {
+
 	// The polyfills are Sky's own: `Source/Function/Polyfill/*`, imported here
 	// by relative path.
 	//

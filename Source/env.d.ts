@@ -3,6 +3,11 @@
 
 // Global window properties for the application
 declare global {
+	/** Telemetry hook installed by `Function/Polyfill/Telemetry.ts`. */
+	var __LAND_POLYFILL_TELEMETRY__:
+		| { On: (Name: string, ...Args: unknown[]) => void }
+		| undefined;
+
 	/** Tauri 2.x bridge surface (`core.invoke`, events, shell, dialog, clipboard). */
 	interface TauriWindow {
 		core?: {

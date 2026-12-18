@@ -13,7 +13,7 @@
  * build context logging to `Element/Sky/Source/Function/Debug.ts`.
  *--------------------------------------------------------------------------------------------*/
 
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { request } from "node:https";
@@ -195,10 +195,17 @@ export default defineConfig({
 					// carrying an inline copy.
 					const LandRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
+					// Pick the newest built binary: a stale release build beside a
+					// fresh debug build would run an older verb surface.
 					const Maintain = [
 						join(LandRoot, "Target/release/Maintain"),
 						join(LandRoot, "Target/debug/Maintain"),
-					].find((Each) => existsSync(Each));
+					]
+						.filter((Each) => existsSync(Each))
+						.sort(
+							(A, B) =>
+								statSync(B).mtimeMs - statSync(A).mtimeMs,
+						)[0];
 
 					if (Maintain) {
 						try {

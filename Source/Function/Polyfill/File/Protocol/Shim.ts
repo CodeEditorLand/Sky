@@ -15,6 +15,8 @@
  * @phase 1 of Approach A3 implementation
  */
 
+import { Claim } from "../../Claim.js";
+
 // ============================================================================
 // Types
 // ============================================================================
@@ -628,16 +630,9 @@ function needsInterception(url: string): boolean {
  * Initialize the File Protocol Shim
  */
 export function installFileProtocolShim(): void {
-	if (typeof window === "undefined") {
+	if (!Claim("__FILE_PROTOCOL_SHIM_INSTALLED__")) {
 		return;
 	}
-
-	// Prevent double installation
-	if ((window as any).__FILE_PROTOCOL_SHIM_INSTALLED__) {
-		return;
-	}
-
-	(window as any).__FILE_PROTOCOL_SHIM_INSTALLED__ = true;
 
 	// Install fetch interception
 	installFetchInterception();

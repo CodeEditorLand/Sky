@@ -33,6 +33,7 @@
 // Imports
 // ============================================================================
 
+import { Claim } from "../../Claim.js";
 import { ChannelEventBridge } from "@codeeditorland/wind/Target/IPC/ChannelEvent.js";
 import { ResolveRoute } from "@codeeditorland/wind/Target/IPC/ChannelRoute.js";
 import { StubChannels } from "@codeeditorland/wind/Target/IPC/ChannelStub.js";
@@ -1054,21 +1055,9 @@ export function getIPCRenderer(): IpcRenderer {
  * Install the IPC renderer shim into window.vscode.ipcRenderer
  */
 export function installIPCRendererShim(): void {
-	if (typeof window === "undefined") {
+	if (!Claim("__IPC_RENDERER_SHIM_INSTALLED__")) {
 		return;
 	}
-
-	// Prevent double installation
-	if (
-		(window as unknown as { __IPC_RENDERER_SHIM_INSTALLED__?: boolean })
-			.__IPC_RENDERER_SHIM_INSTALLED__
-	) {
-		return;
-	}
-
-	(
-		window as unknown as { __IPC_RENDERER_SHIM_INSTALLED__: boolean }
-	).__IPC_RENDERER_SHIM_INSTALLED__ = true;
 
 	// Create IPC renderer instance
 	const ipcRenderer = getIPCRenderer();

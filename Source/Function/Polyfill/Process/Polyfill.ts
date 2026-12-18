@@ -26,6 +26,8 @@
  * @phase 3 of Approach A3 implementation
  */
 
+import { Claim } from "../Claim.js";
+
 // ============================================================================
 // Types
 // ============================================================================
@@ -840,10 +842,14 @@ export async function installProcessPolyfill(): Promise<void> {
 		return;
 	}
 
-	window.__PROCESS_POLYFILL_INSTALLED__ = true;
-
 	// Get process configuration and create instance
 	const proc = await getProcess();
+
+	// Claim only after the async path succeeded, so the sync fallback can
+	// still install when `getProcess()` throws.
+	if (!Claim("__PROCESS_POLYFILL_INSTALLED__")) {
+		return;
+	}
 
 	// Attach to global window for VSCode
 	try {
@@ -861,15 +867,9 @@ export async function installProcessPolyfill(): Promise<void> {
  * Install process polyfill synchronously
  */
 export function installProcessPolyfillSync(): void {
-	if (typeof window === "undefined") {
+	if (!Claim("__PROCESS_POLYFILL_INSTALLED__")) {
 		return;
 	}
-
-	if (window.__PROCESS_POLYFILL_INSTALLED__) {
-		return;
-	}
-
-	window.__PROCESS_POLYFILL_INSTALLED__ = true;
 
 	const proc = getProcessSync();
 

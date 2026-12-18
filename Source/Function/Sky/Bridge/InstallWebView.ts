@@ -461,7 +461,7 @@ export default async (Dependencies: {
 	// = X` / `view.badge = X` setters fire `webview.updateView`
 	// `webview.setTitle` - extension set webview panel title via
 	// `panel.title = "..."`. Forward to the parked overlay if available.
-	await Register("sky://webview/setTitle", (Payload: any) => {
+	await Register(SkyEvent.WebviewSetTitle, (Payload: any) => {
 		document.dispatchEvent(
 			new CustomEvent("cel:webview:setTitle", { detail: Payload }),
 		);
@@ -484,7 +484,7 @@ export default async (Dependencies: {
 	});
 
 	// `webview.setIconPath` - extension set webview panel icon.
-	await Register("sky://webview/setIconPath", (Payload: any) => {
+	await Register(SkyEvent.WebviewSetIconPath, (Payload: any) => {
 		document.dispatchEvent(
 			new CustomEvent("cel:webview:setIconPath", { detail: Payload }),
 		);
@@ -494,7 +494,7 @@ export default async (Dependencies: {
 	// Apply each non-null field to the parked workbench `WebviewView`.
 	// `null` is the proxy's "explicitly unset" wire form (TS undefined
 	// doesn't survive JSON), so treat null as no-change.
-	await Register("sky://webview/updateView", (Payload: any) => {
+	await Register(SkyEvent.WebviewUpdateView, (Payload: any) => {
 		const ViewID: string = String(Payload?.viewId ?? "");
 
 		document.dispatchEvent(
@@ -527,7 +527,7 @@ export default async (Dependencies: {
 	// and `webview.setOptions` sendRequest (via Webview.rs effect). Both now
 	// emit `sky://webview/setOptions`. Applies `enableScripts`, `enableForms`,
 	// `localResourceRoots` etc. to the parked overlay webview.
-	await Register("sky://webview/setOptions", (Payload: any) => {
+	await Register(SkyEvent.WebviewSetOptions, (Payload: any) => {
 		const Handle: string | number =
 			Payload?.handle ?? Payload?.viewId ?? "";
 
@@ -640,7 +640,7 @@ export default async (Dependencies: {
 	// the IPC channel.
 	let WebViewRegisterViewFirstLogged = false;
 
-	await Register("sky://webview/registerView", (Payload: any) => {
+	await Register(SkyEvent.WebviewRegisterView, (Payload: any) => {
 		const Args = Array.isArray(Payload?.args) ? Payload.args : [];
 
 		const Handle = Args[0] ?? Payload?.handle;
@@ -1061,7 +1061,7 @@ export default async (Dependencies: {
 		}
 	});
 
-	await Register("sky://webview/unregisterView", (Payload: any) => {
+	await Register(SkyEvent.WebviewUnregisterView, (Payload: any) => {
 		const Args = Array.isArray(Payload?.args) ? Payload.args : [];
 
 		const Handle = Args[0] ?? Payload?.handle;
@@ -1085,7 +1085,7 @@ export default async (Dependencies: {
 	// Without it, panels are never cleaned up and stale DOM nodes accumulate.
 	// `webview.reveal` - extension called `panel.reveal(viewColumn, preserveFocus)`.
 	// Bring the webview panel into view via the parked WebviewInput or view service.
-	await Register("sky://webview/reveal", (Payload: any) => {
+	await Register(SkyEvent.WebviewReveal, (Payload: any) => {
 		document.dispatchEvent(
 			new CustomEvent("cel:webview:reveal", { detail: Payload }),
 		);
@@ -1196,7 +1196,7 @@ export default async (Dependencies: {
 	// what makes the viewType discoverable in the editor picker.
 	const CustomEditorCapabilityHandles = new Map<string, any>();
 
-	await Register("sky://webview/registerCustomEditor", (Payload: any) => {
+	await Register(SkyEvent.WebviewRegisterCustomEditor, (Payload: any) => {
 		document.dispatchEvent(
 			new CustomEvent("cel:webview:registerCustomEditor", {
 				detail: Payload,
@@ -1337,7 +1337,7 @@ export default async (Dependencies: {
 		}
 	});
 
-	await Register("sky://webview/unregisterCustomEditor", (Payload: any) => {
+	await Register(SkyEvent.WebviewUnregisterCustomEditor, (Payload: any) => {
 		document.dispatchEvent(
 			new CustomEvent("cel:webview:unregisterCustomEditor", {
 				detail: Payload,

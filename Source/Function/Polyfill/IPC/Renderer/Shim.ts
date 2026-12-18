@@ -125,6 +125,10 @@ interface SendToRequest {
  * ResponseType: Initialize=200, PromiseSuccess=201, PromiseError=202, PromiseErrorObj=203, EventFire=204
  */
 
+const TextEncoderInstance = new TextEncoder();
+
+const TextDecoderInstance = new TextDecoder();
+
 function SerializeIPC(Data: unknown): Uint8Array {
 	const Parts: Uint8Array[] = [];
 
@@ -140,7 +144,7 @@ function SerializeIPC(Data: unknown): Uint8Array {
 		if (Value === undefined) {
 			Parts.push(new Uint8Array([0])); // Undefined
 		} else if (typeof Value === "string") {
-			WriteBytes(1, new TextEncoder().encode(Value)); // String
+			WriteBytes(1, TextEncoderInstance.encode(Value)); // String
 		} else if (ArrayBuffer.isView(Value)) {
 			// Native Buffer (type 2): Uint8Array and friends.
 			WriteBytes(
@@ -170,7 +174,7 @@ function SerializeIPC(Data: unknown): Uint8Array {
 
 			WriteVQL(Value);
 		} else {
-			const Encoded = new TextEncoder().encode(JSON.stringify(Value));
+			const Encoded = TextEncoderInstance.encode(JSON.stringify(Value));
 
 			Parts.push(new Uint8Array([5])); // Object
 
@@ -353,7 +357,7 @@ function ParseIPCMessage(Buffer: ArrayBuffer): {
 			case 1: {
 				const Length = ReadVQL();
 
-				const DecodedText = new TextDecoder().decode(
+				const DecodedText = TextDecoderInstance.decode(
 					View.slice(Position, Position + Length),
 				);
 
@@ -384,7 +388,7 @@ function ParseIPCMessage(Buffer: ArrayBuffer): {
 			case 5: {
 				const Length = ReadVQL();
 
-				const DecodedText = new TextDecoder().decode(
+				const DecodedText = TextDecoderInstance.decode(
 					View.slice(Position, Position + Length),
 				);
 

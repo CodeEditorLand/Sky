@@ -33,6 +33,7 @@
 // Imports
 // ============================================================================
 
+import { ChannelEventBridge } from "@codeeditorland/wind/Target/IPC/ChannelEvent.js";
 import { ResolveRoute } from "@codeeditorland/wind/Target/IPC/ChannelRoute.js";
 
 interface IPCRendererEvent {
@@ -611,6 +612,9 @@ class IPCRendererImpl implements IpcRenderer {
 		Set<WeakRef<(event: IPCRendererEvent, ...args: unknown[]) => void>>
 	>();
 
+	// Track binary-IPC event subscriptions (EventListen request id → release)
+	eventSubscriptions = new Map<number, () => void>();
+
 	/**
 	 * Emit a vscode:message event to registered listeners (loopback)
 	 */
@@ -638,14 +642,15 @@ class IPCRendererImpl implements IpcRenderer {
 
 	/**
 	 * Handle the VS Code binary IPC protocol (loopback responder).
-	 * Parses incoming binary requests and sends back stub responses.
+	 * Parses incoming binary requests and answers them over `vscode:message`.
 	 *
-	 * Three response paths:
-	 * 1. Routable channel (`localFilesystem`, `storage`, `configuration`):
-	 *    invoke Tauri asynchronously, emit PromiseSuccess/PromiseError
-	 *    from the callback with the real result.
-	 * 2. Sync stub with data: emit PromiseSuccess with the stub value.
-	 * 3. Sync stub with `__IPC_ERROR__<msg>` sentinel: emit PromiseError.
+	 * - `Promise` (100): routable channel → `MountainIPCInvoke`; otherwise the
+	 *   sync stub table. Response is `PromiseSuccess` (201) / `PromiseError`
+	 *   (202).
+	 * - `EventListen` (102): subscribe to the channel event's Tauri wire
+	 *   (`ChannelEventBridge`) and emit `EventFire` (204) per payload.
+	 * - `EventDispose` (103): release the subscription.
+	 * - `PromiseCancel` (101): the client drops its handler; nothing to cancel.
 	 */
 	private handleBinaryIPC(Buffer: ArrayBuffer): void {
 		try {
@@ -747,22 +752,90 @@ class IPCRendererImpl implements IpcRenderer {
 
 			// RequestType.EventListen = 102
 			else if (Type === 102) {
-				const _RequestID = HeaderArr[1] as number;
+				const RequestID = Number(HeaderArr[1] ?? 0);
 
-				const _ChannelName = String(HeaderArr[2] ?? "");
+				const ChannelName = String(HeaderArr[2] ?? "");
 
 				const EventName = String(HeaderArr[3] ?? "");
 
-				void _RequestID;
-
-				void _ChannelName;
-
-				void EventName;
-
-				// Event subscriptions don't need immediate response.
-				// The server fires EventFire (204) when events occur.
+				this.subscribeBinaryEvent(RequestID, ChannelName, EventName);
 			}
+
+			// RequestType.EventDispose = 103
+			else if (Type === 103) {
+				const RequestID = Number(HeaderArr[1] ?? 0);
+
+				const Release = this.eventSubscriptions.get(RequestID);
+
+				if (Release) {
+					this.eventSubscriptions.delete(RequestID);
+
+					Release();
+				}
+			}
+
+			// RequestType.PromiseCancel = 101 - the client drops its handler
+			// and ignores the late response; the loopback keeps no in-flight
+			// table to cancel.
 		} catch (Error) {}
+	}
+
+	/**
+	 * Subscribe a binary-IPC `EventListen` request to its Tauri event wire.
+	 *
+	 * The channel-event table is `ChannelEventBridge` (Wind's
+	 * `IPC/ChannelEvent.ts`), the same table `TauriMainProcessService` reads.
+	 * A channel event with no entry has no wire and never fires.
+	 */
+	private subscribeBinaryEvent(
+		RequestID: number,
+
+		ChannelName: string,
+
+		EventName: string,
+	): void {
+		const Wire = ChannelEventBridge[ChannelName]?.[EventName];
+
+		if (!Wire) return;
+
+		let Disposed = false;
+
+		let Unlisten: (() => void) | null = null;
+
+		this.eventSubscriptions.set(RequestID, () => {
+			Disposed = true;
+
+			Unlisten?.();
+
+			Unlisten = null;
+		});
+
+		import("@tauri-apps/api/event")
+			.then(({ listen }) => {
+				if (Disposed) return;
+
+				return listen(Wire.Channel, (TauriEvent: { payload: unknown }) => {
+					const Mapped = Wire.Map
+						? Wire.Map(TauriEvent.payload)
+						: TauriEvent.payload;
+
+					if (Mapped === undefined) return;
+
+					this.emitMessage(BuildIPCMessage([204, RequestID], Mapped));
+				});
+			})
+			.then((Result) => {
+				if (typeof Result !== "function") return;
+
+				if (Disposed) {
+					Result();
+
+					return;
+				}
+
+				Unlisten = Result;
+			})
+			.catch(() => {});
 	}
 
 	/**
@@ -1072,6 +1145,10 @@ class IPCRendererImpl implements IpcRenderer {
 		this.onceListeners.clear();
 
 		this.replyHandlers.clear();
+
+		for (const Release of this.eventSubscriptions.values()) Release();
+
+		this.eventSubscriptions.clear();
 	}
 }
 

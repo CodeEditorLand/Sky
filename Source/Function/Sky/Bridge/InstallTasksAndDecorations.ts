@@ -16,7 +16,7 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
  * `append`, `clear`, `show`, `hide`, `dispose`) - each just routes to
  * the matching `cel:output-channel:<action>` DOM event.
  */
-import { SimpleRelay, type Handler } from "./Relay.js";
+import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
 const DispatchDecorationBatch = (
 	DOMEvent: string,
@@ -32,7 +32,7 @@ const DispatchDecorationBatch = (
 			);
 		}
 	} else {
-		document.dispatchEvent(new CustomEvent(DOMEvent, { detail: Payload }));
+		Relay(DOMEvent, Payload);
 	}
 };
 

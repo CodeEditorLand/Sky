@@ -19,7 +19,7 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
  * `{ phase }` object, or a `{ Phase }` object depending on the
  * effect dispatcher); the consumer always reads `Detail.phase`.
  */
-import { SimpleRelay, type Handler } from "./Relay.js";
+import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
 const PhaseRelay: Handler = (Payload: any): void => {
 	const Phase =
@@ -56,9 +56,7 @@ const SeverityFromString = (Raw: unknown): number => {
 };
 
 const NotificationShowHandler: Handler = (Payload: any): void => {
-	document.dispatchEvent(
-		new CustomEvent("cel:notification:show", { detail: Payload }),
-	);
+	Relay("cel:notification:show", Payload);
 
 	// Drive the live workbench toast directly so extensions that call
 	// `vscode.window.showInformationMessage(...)` without action buttons
@@ -215,9 +213,7 @@ const Relays: Array<readonly [string, Handler]> = [
 		SkyEvent.LanguageConfigure,
 
 		(Payload: any): void => {
-			document.dispatchEvent(
-				new CustomEvent("cel:language:configure", { detail: Payload }),
-			);
+			Relay("cel:language:configure", Payload);
 
 			try {
 				const MonacoGlobal =

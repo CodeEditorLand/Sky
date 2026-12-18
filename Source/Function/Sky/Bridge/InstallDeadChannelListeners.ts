@@ -1,5 +1,5 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-import { SimpleRelay } from "./Relay.js";
+import { Relay, SimpleRelay } from "./Relay.js";
 import { invoke } from "@tauri-apps/api/core";
 
 /**
@@ -88,9 +88,7 @@ export default async (Dependencies: {
 			/* swallow - workbench may not have Configuration yet */
 		}
 
-		document.dispatchEvent(
-			new CustomEvent("cel:configuration:changed", { detail: Payload }),
-		);
+		Relay("cel:configuration:changed", Payload);
 	});
 
 	// Extension lifecycle: install / uninstall.
@@ -138,17 +136,13 @@ export default async (Dependencies: {
 	await Register(SkyEvent.ExtensionsInstalled, (Payload: unknown) => {
 		RefreshExtensionsView(GetServices());
 
-		document.dispatchEvent(
-			new CustomEvent("cel:extensions:installed", { detail: Payload }),
-		);
+		Relay("cel:extensions:installed", Payload);
 	});
 
 	await Register(SkyEvent.ExtensionsUninstalled, (Payload: unknown) => {
 		RefreshExtensionsView(GetServices());
 
-		document.dispatchEvent(
-			new CustomEvent("cel:extensions:uninstalled", { detail: Payload }),
-		);
+		Relay("cel:extensions:uninstalled", Payload);
 	});
 
 	// Security incident. Surface high-severity events via the
@@ -190,9 +184,7 @@ export default async (Dependencies: {
 			/* swallow - never throw from a security listener */
 		}
 
-		document.dispatchEvent(
-			new CustomEvent("cel:security:incident", { detail: Payload }),
-		);
+		Relay("cel:security:incident", Payload);
 	});
 
 	// Statusbar create. Forwards through the install-time
@@ -214,9 +206,7 @@ export default async (Dependencies: {
 			}).catch(() => {});
 		}
 
-		document.dispatchEvent(
-			new CustomEvent("cel:statusbar:create", { detail: Payload }),
-		);
+		Relay("cel:statusbar:create", Payload);
 	});
 
 	// Terminal pid. Stash the pid in `globalThis.__CEL_TERMINAL_PIDS__`
@@ -239,9 +229,7 @@ export default async (Dependencies: {
 			/* swallow */
 		}
 
-		document.dispatchEvent(
-			new CustomEvent("cel:terminal:processId", { detail: Payload }),
-		);
+		Relay("cel:terminal:processId", Payload);
 	});
 
 	// Debug session start + adapter register. DOM relays only -

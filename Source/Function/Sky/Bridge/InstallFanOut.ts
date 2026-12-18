@@ -11,6 +11,8 @@
  * silence the rest of the fan-out (same philosophy as VS Code's
  * per-listener `safeStringify` / Emitter try/catch).
  */
+import { Relay } from "./Relay.js";
+
 type Handler = (Payload: any) => void;
 
 type Tracking = {
@@ -38,9 +40,7 @@ export default async (Dependencies: {
 			try {
 				DOMEvent = ChannelToDOMEvent(Channel);
 
-				document.dispatchEvent(
-					new CustomEvent(DOMEvent, { detail: Payload }),
-				);
+				Relay(DOMEvent, Payload);
 			} catch (DispatchError) {
 				// This path previously called an `invoke` that the module never
 				// imported or received, so every dispatch failure died in the

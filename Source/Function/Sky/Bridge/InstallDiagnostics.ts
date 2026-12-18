@@ -27,6 +27,8 @@
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
+import { ToMountain } from "./Diagnostic.js";
+
 export default async (Dependencies: {
 	Register: (
 		Channel: string,
@@ -100,13 +102,10 @@ export default async (Dependencies: {
 			: [];
 
 		if (!Markers?.changeOne || !URICtor) {
-			Invoke("MountainIPCInvoke", {
-				method: "diagnostic:log",
-				params: [
-					"markers-bridge",
-					`owner=${Owner} uris=${Changed.length} pushable=false markers=${typeof Markers?.changeOne} uri=${!!URICtor}`,
-				],
-			}).catch(() => {});
+			ToMountain(
+				"markers-bridge",
+				`owner=${Owner} uris=${Changed.length} pushable=false markers=${typeof Markers?.changeOne} uri=${!!URICtor}`,
+			);
 
 			return;
 		}

@@ -17,6 +17,8 @@
  */
 import { invoke } from "@tauri-apps/api/core";
 
+import { ToMountain } from "./Diagnostic.js";
+
 type StatusbarEntry = {
 	name: string;
 
@@ -137,15 +139,12 @@ export default async (Dependencies: {
 			try {
 				Existing.update(BuildEntry(Payload));
 			} catch (Error) {
-				invoke("MountainIPCInvoke", {
-					method: "diagnostic:log",
-					params: [
-						"sky-bridge",
-						"[SkyBridge] statusbar update failed",
-						Id,
-						Error,
-					],
-				}).catch(() => {});
+				ToMountain(
+					"sky-bridge",
+					"[SkyBridge] statusbar update failed",
+					Id,
+					Error,
+				);
 			}
 
 			return;
@@ -166,15 +165,12 @@ export default async (Dependencies: {
 
 			StatusbarAccessors.set(Id, Accessor);
 		} catch (Error) {
-			invoke("MountainIPCInvoke", {
-				method: "diagnostic:log",
-				params: [
-					"sky-bridge",
-					"[SkyBridge] statusbar addEntry failed",
-					Id,
-					Error,
-				],
-			}).catch(() => {});
+			ToMountain(
+				"sky-bridge",
+				"[SkyBridge] statusbar addEntry failed",
+				Id,
+				Error,
+			);
 		}
 	};
 

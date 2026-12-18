@@ -17,6 +17,8 @@
  */
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
+import { ToMountain } from "./Diagnostic.js";
+
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 
 type ResolveUIRequest = (RequestId: string, Result: unknown) => unknown;
@@ -79,15 +81,12 @@ export default async (Dependencies: {
 				void ResolveUIRequest(RequestIdentifier, Result ?? null);
 			}
 		} catch (Error) {
-			Invoke("MountainIPCInvoke", {
-				method: "diagnostic:log",
-				params: [
-					"sky-bridge",
-					"[SkyBridge] command execute failed",
-					Id,
-					Error,
-				],
-			}).catch(() => {});
+			ToMountain(
+				"sky-bridge",
+				"[SkyBridge] command execute failed",
+				Id,
+				Error,
+			);
 
 			if (RequestIdentifier) {
 				void ResolveUIRequest(RequestIdentifier, null);
@@ -122,15 +121,12 @@ export default async (Dependencies: {
 
 			RegisteredCommands.set(Id, Disposable);
 		} catch (Error) {
-			Invoke("MountainIPCInvoke", {
-				method: "diagnostic:log",
-				params: [
-					"sky-bridge",
-					"[SkyBridge] command register failed",
-					Id,
-					Error,
-				],
-			}).catch(() => {});
+			ToMountain(
+				"sky-bridge",
+				"[SkyBridge] command register failed",
+				Id,
+				Error,
+			);
 		}
 	};
 

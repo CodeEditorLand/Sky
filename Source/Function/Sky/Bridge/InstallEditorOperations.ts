@@ -10,6 +10,8 @@
  *  - `sky://editor/revealRange`      (editor.revealRange)
  */
 
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 export default async (Dependencies: {
 	Register: (
 		Channel: string,
@@ -39,7 +41,7 @@ export default async (Dependencies: {
 	// ICodeEditorService → find editor by URI →
 	// `editor.setDecorations(key, ranges)`. The payload is
 	// `{ batch: [{ decorationTypeKey, uri, rangesOrOptions }] }`.
-	await Register("sky://decoration/set-ranges", (Payload: any) => {
+	await Register(SkyEvent.DecorationSetRanges, (Payload: any) => {
 		const Services = GetServices();
 
 		const CodeEditorService = (Services as any)?.CodeEditorService;
@@ -123,7 +125,7 @@ export default async (Dependencies: {
 	// ---- editor.edit() text mutations ----
 	// Mountain emits this when an extension calls `editor.edit(cb)`.
 	// Payload: `{ uri, edits: [{range, text}] }`.
-	await Register("sky://editor/apply-text-edits", (Payload: any) => {
+	await Register(SkyEvent.EditorApplyTextEdits, (Payload: any) => {
 		const Services = GetServices();
 
 		const CodeEditorService = (Services as any)?.CodeEditorService;
@@ -903,7 +905,7 @@ export default async (Dependencies: {
 	// endLineNumber, endColumn}, revealType }`.
 	// RevealType enum: 0=Simple, 1=Center, 2=CenterIfOutsideViewport,
 	// 3=NearTop, 4=NearTopIfOutsideViewport
-	await Register("sky://editor/revealRange", (Payload: any) => {
+	await Register(SkyEvent.EditorRevealRange, (Payload: any) => {
 		const Services = GetServices();
 
 		const CodeEditorService = (Services as any)?.CodeEditorService;

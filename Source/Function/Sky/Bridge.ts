@@ -940,7 +940,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// ---- Tree view reveal ----
 	// Extension calls `treeView.reveal(element)` → Mountain emits this →
 	// Sky opens the view and scrolls to the element.
-	await Register("sky://tree-view/reveal", (Payload: any) => {
+	await Register(SkyEvent.TreeViewReveal, (Payload: any) => {
 		try {
 			const ViewID = Payload?.viewId ?? "";
 
@@ -977,7 +977,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// refresh as a graceful fallback when element-by-handle resolution
 	// fails (matches upstream MainThreadTreeView behaviour - element
 	// resolution is best-effort across the marshalling).
-	await Register("sky://tree-view/refresh", (Payload: any) => {
+	await Register(SkyEvent.TreeViewRefresh, (Payload: any) => {
 		try {
 			const ViewID = Payload?.viewId ?? "";
 
@@ -1006,7 +1006,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	});
 
 	// ---- Native ----
-	await Register("sky://native/openExternal", ({ url }: any) => {
+	await Register(SkyEvent.NativeOpenExternal, ({ url }: any) => {
 		if (url) window.open(url, "_blank", "noopener,noreferrer");
 	});
 

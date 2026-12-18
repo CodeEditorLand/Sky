@@ -22,6 +22,8 @@
  * and resolve the round-trip so the extension's awaited promise settles.
  */
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 import { invoke } from "@tauri-apps/api/core";
 
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
@@ -230,7 +232,7 @@ export default async (Dependencies: {
 		return { Bulk: false, Applied };
 	};
 
-	await Register("sky://window/close-requested", async () => {
+	await Register(SkyEvent.WindowCloseRequested, async () => {
 		const Workbench = GetWorkbench();
 
 		const Services: any = (globalThis as any).__CEL_SERVICES__;
@@ -275,7 +277,7 @@ export default async (Dependencies: {
 		}
 	});
 
-	await Register("sky://editor/openDocument", ({ uri, viewColumn }: any) => {
+	await Register(SkyEvent.EditorOpenDocument, ({ uri, viewColumn }: any) => {
 		const Wb = GetWorkbench();
 
 		if (!Wb) return;
@@ -291,7 +293,7 @@ export default async (Dependencies: {
 		);
 	});
 
-	await Register("sky://editor/saveAll", () => {
+	await Register(SkyEvent.EditorSaveAll, () => {
 		const Wb = GetWorkbench();
 
 		if (!Wb) return;
@@ -304,7 +306,7 @@ export default async (Dependencies: {
 	// `workspace.save(uri)` round-trip - saves a specific document URI via
 	// the workbench's ITextFileService and resolves the awaited promise.
 	await Register(
-		"sky://workspace/save",
+		SkyEvent.WorkspaceSave,
 
 		async ({ RequestIdentifier, Payload }: any) => {
 			const URIArg =
@@ -343,7 +345,7 @@ export default async (Dependencies: {
 
 	// `workspace.saveAll()` round-trip - saves all dirty documents.
 	await Register(
-		"sky://workspace/saveAll",
+		SkyEvent.WorkspaceSaveAll,
 
 		async ({ RequestIdentifier }: any) => {
 			try {
@@ -366,7 +368,7 @@ export default async (Dependencies: {
 
 	// `workspace.saveAs(uri)` round-trip - opens save-as dialog.
 	await Register(
-		"sky://workspace/saveAs",
+		SkyEvent.WorkspaceSaveAs,
 
 		async ({ RequestIdentifier, Payload }: any) => {
 			const URIArg =
@@ -397,7 +399,7 @@ export default async (Dependencies: {
 	// each resource's text edits to the matching Monaco text model via
 	// IBulkEditService (if available) or direct model operations.
 	await Register(
-		"sky://workspace/applyEdit",
+		SkyEvent.WorkSpaceApplyEdit,
 
 		async ({ RequestIdentifier, Payload }: any) => {
 			if (!RequestIdentifier) return;
@@ -655,7 +657,7 @@ export default async (Dependencies: {
 		},
 	);
 
-	await Register("sky://window/showTextDocument", async (RawPayload: any) => {
+	await Register(SkyEvent.WindowShowTextDocument, async (RawPayload: any) => {
 		const RequestIdentifier = RawPayload?.RequestIdentifier;
 
 		const Payload = RawPayload?.Payload ?? RawPayload;
@@ -718,7 +720,7 @@ export default async (Dependencies: {
 	//   rightUri - the "after"  side (working-tree or index file URI)
 	//   title    - optional string label for the editor tab
 	//   options  - optional { preview, viewColumn, ... }
-	await Register("sky://editor/diff", async (RawPayload: any) => {
+	await Register(SkyEvent.EditorDiff, async (RawPayload: any) => {
 		const RequestIdentifier = RawPayload?.RequestIdentifier;
 
 		const Payload = RawPayload?.Payload ?? RawPayload;
@@ -781,13 +783,13 @@ export default async (Dependencies: {
 
 	// Fire-and-forget sibling of `sky://workspace/applyEdit` - same
 	// IBulkEditService / direct-model apply path, no round-trip resolve.
-	await Register("sky://editor/applyEdits", async ({ edits }: any) => {
+	await Register(SkyEvent.EditorApplyEdits, async ({ edits }: any) => {
 		if (!Array.isArray(edits) || !edits.length) return;
 
 		await ApplyEntriesToModels(edits);
 	});
 
-	await Register("sky://output/create", (Payload: any) => {
+	await Register(SkyEvent.OutputCreate, (Payload: any) => {
 		// Producers send either `{id, name}` (Mountain `output:create` arm)
 		// or `{handle, name}` (Cocoon `outputChannel.create`). Normalise so
 		// the channel registry keys match what `sky://output/append` looks
@@ -817,7 +819,7 @@ export default async (Dependencies: {
 	// as a fallback snapshot for any bridge that reads it directly,
 	// and swallow errors so an extension that races channel creation
 	// can't crash the bridge.
-	await Register("sky://output/append", (Payload: any) => {
+	await Register(SkyEvent.OutputAppend, (Payload: any) => {
 		// Mountain's emit shape varies across paths: the coalescer flushes
 		// `{channel, value}`, the legacy per-append emit forwards Cocoon's
 		// raw `{handle, name, value}` verbatim, and a small minority of
@@ -851,7 +853,7 @@ export default async (Dependencies: {
 		}).catch(() => {});
 	});
 
-	await Register("sky://output/clear", (Payload: any) => {
+	await Register(SkyEvent.OutputClear, (Payload: any) => {
 		const Channel = String(
 			Payload?.channel ?? Payload?.name ?? Payload?.handle ?? "",
 		);
@@ -873,7 +875,7 @@ export default async (Dependencies: {
 	// clear + append rendered as one paint. We mirror that by calling
 	// `IOutputChannel.replace()` directly and updating the in-memory
 	// snapshot in one step.
-	await Register("sky://output/replace", (Payload: any) => {
+	await Register(SkyEvent.OutputReplace, (Payload: any) => {
 		const Channel = String(
 			Payload?.channel ?? Payload?.name ?? Payload?.handle ?? "",
 		);
@@ -893,7 +895,7 @@ export default async (Dependencies: {
 		}
 	});
 
-	await Register("sky://output/show", (Payload: any) => {
+	await Register(SkyEvent.OutputShow, (Payload: any) => {
 		if (Payload?.visible === false) return;
 
 		const Channel = String(
@@ -938,7 +940,7 @@ export default async (Dependencies: {
 		);
 	});
 
-	await Register("sky://output/dispose", (Payload: any) => {
+	await Register(SkyEvent.OutputDispose, (Payload: any) => {
 		const Channel = String(
 			Payload?.channel ?? Payload?.name ?? Payload?.handle ?? "",
 		);

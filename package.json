@@ -25,7 +25,7 @@
 	],
 	"scripts": {
 		"Run": "astro dev --host",
-		"prepublishOnly": "Maintain=\"${MaintainBinary:-../../Target/debug/Maintain}\"; Store=\"${StoreBinary:-../../Target/debug/store}\"; Increment=\"$(\"$Maintain\" Ask --Element Rest --Kind Tree --Digest)\" && export Increment && \"$Store\" poll ../../Target/Knowledge.redb Rest/Tree && cross-env NODE_OPTIONS=--max-old-space-size=16384 astro build && \"$Store\" publish ../../Target/Knowledge.redb Sky Pages Target \"${Variant:-}\"",
+		"prepublishOnly": "\"${MaintainBinary:-../../Target/debug/Maintain}\" Pages --Variant \"${Variant:-}\"",
 		"test": "vitest --run",
 		"type-check": "tsc --noEmit -p tsconfig.check.json"
 	},

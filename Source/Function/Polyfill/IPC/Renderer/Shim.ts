@@ -148,7 +148,9 @@ function SerializeIPC(Data: unknown): Uint8Array {
 
 				new Uint8Array(
 					Value.buffer,
+
 					Value.byteOffset,
+
 					Value.byteLength,
 				),
 			);
@@ -276,7 +278,9 @@ function ToTauriValue(Value: unknown): unknown {
 			buffer: Array.from(
 				new Uint8Array(
 					Value.buffer,
+
 					Value.byteOffset,
+
 					Value.byteLength,
 				),
 			),

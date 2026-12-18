@@ -21,6 +21,7 @@
  * and forwards them here. We dispatch `vscode.diff` into the workbench
  * and resolve the round-trip so the extension's awaited promise settles.
  */
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 import { invoke } from "@tauri-apps/api/core";
 
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
@@ -588,7 +589,7 @@ export default async (Dependencies: {
 
 							if (TargetURI) {
 								await Invoke("MountainIPCInvoke", {
-									method: "file:writeFile",
+									method: Channel.FileWriteFile,
 									params: [TargetURI, ""],
 								}).catch(() => {});
 							}
@@ -599,7 +600,7 @@ export default async (Dependencies: {
 
 							if (FromURI && ToURI) {
 								await Invoke("MountainIPCInvoke", {
-									method: "file:rename",
+									method: Channel.FileRename,
 									params: [
 										FromURI,
 										ToURI,
@@ -617,7 +618,7 @@ export default async (Dependencies: {
 
 							if (TargetURI) {
 								await Invoke("MountainIPCInvoke", {
-									method: "file:delete",
+									method: Channel.FileDelete,
 									params: [
 										TargetURI,
 										{

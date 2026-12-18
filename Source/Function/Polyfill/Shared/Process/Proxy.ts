@@ -1,3 +1,9 @@
+// ============================================================================
+// Tauri Integration
+// ============================================================================
+
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 /**
  * @module SharedProcessProxy
  *
@@ -96,12 +102,6 @@ interface ServiceProxy {
 	removeAllListeners(event?: string): void;
 }
 
-// ============================================================================
-// Tauri Integration
-// ============================================================================
-
-import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
-
 /**
  * Invoke Tauri command with proper error handling
  */
@@ -135,6 +135,7 @@ async function invokeTauri<T>(
 
 			return (await Invoke(
 				command,
+
 				args as Record<string, unknown>,
 			)) as T;
 		}
@@ -703,7 +704,7 @@ export const UpdateService: ServiceProxy = Object.assign(
 			version?: string;
 		}> {
 			return await invokeTauri<{ available: boolean; version?: string }>(
-				"update:checkForUpdates",
+				Channel.UpdateCheckForUpdates,
 
 				{},
 			);
@@ -714,7 +715,7 @@ export const UpdateService: ServiceProxy = Object.assign(
 		 * Mountain arm: `mod.rs:2203 update:downloadUpdate`.
 		 */
 		async downloadUpdate(): Promise<boolean> {
-			return await invokeTauri<boolean>("update:downloadUpdate", {});
+			return await invokeTauri<boolean>(Channel.UpdateDownloadUpdate, {});
 		},
 
 		/**
@@ -723,7 +724,7 @@ export const UpdateService: ServiceProxy = Object.assign(
 		 * canonical name; Mountain arm: `mod.rs:2204 update:applyUpdate`.
 		 */
 		async installUpdate(): Promise<boolean> {
-			return await invokeTauri<boolean>("update:applyUpdate", {});
+			return await invokeTauri<boolean>(Channel.UpdateApplyUpdate, {});
 		},
 
 		/**
@@ -732,7 +733,7 @@ export const UpdateService: ServiceProxy = Object.assign(
 		 */
 		async getStatus(): Promise<{ state: string; progress: number }> {
 			return await invokeTauri<{ state: string; progress: number }>(
-				"update:_getInitialState",
+				Channel.UpdateGetInitialState,
 
 				{},
 			);

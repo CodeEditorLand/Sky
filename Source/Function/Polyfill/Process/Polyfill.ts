@@ -229,14 +229,17 @@ function versionsFromConfiguration(
 
 	const Node = typeof Raw["node"] === "string" ? Raw["node"] : "unknown";
 
-	const Chrome = typeof Raw["chrome"] === "string" ? Raw["chrome"] : "unknown";
+	const Chrome =
+		typeof Raw["chrome"] === "string" ? Raw["chrome"] : "unknown";
 
 	const Electron =
 		typeof Raw["electron"] === "string" ? Raw["electron"] : "unknown";
 
 	return {
 		node: Node,
+
 		chrome: Chrome,
+
 		electron: Electron,
 	};
 }
@@ -260,11 +263,13 @@ async function getProcessConfiguration(): Promise<ProcessConfig> {
 
 					invokeTauri<Record<string, string>>(
 						"process_get_shell_env",
+
 						{},
 					),
 
 					invokeTauri<Record<string, unknown>>(
 						"mountain_get_workbench_configuration",
+
 						{},
 					),
 				]);
@@ -276,8 +281,7 @@ async function getProcessConfiguration(): Promise<ProcessConfig> {
 
 			const Versions = versionsFromConfiguration(
 				Configuration?.["versions"] as
-					| Record<string, unknown>
-					| undefined,
+					Record<string, unknown> | undefined,
 			);
 
 			const Cwd =
@@ -332,6 +336,7 @@ function createVersions(Provided?: ProcessVersions): ProcessVersions {
 	if (Provided) {
 		return {
 			...Provided,
+
 			chrome:
 				Provided.chrome && Provided.chrome !== "unknown"
 					? Provided.chrome

@@ -1,3 +1,12 @@
+// ============================================================================
+// Module Cache
+// ============================================================================
+
+/**
+ * Cache for polyfilled modules
+ */
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 /**
  * Minimal IPC renderer surface used by the polyfill.
  */
@@ -239,7 +248,7 @@ interface BrowserWindow {
 async function invokeTauri<T>(
 	command: string,
 
-	args: Record<string, unknown> = {},
+	args: unknown = {},
 ): Promise<T> {
 	try {
 		// Tauri 2.x: core.invoke, Tauri 1.x: invoke
@@ -264,7 +273,11 @@ async function invokeTauri<T>(
 				})) as T;
 			}
 
-			return (await Invoke(command, args)) as T;
+			return (await Invoke(
+				command,
+
+				args as Record<string, unknown>,
+			)) as T;
 		}
 
 		throw new Error(`Tauri invoke not available for command: ${command}`);
@@ -273,13 +286,6 @@ async function invokeTauri<T>(
 	}
 }
 
-// ============================================================================
-// Module Cache
-// ============================================================================
-
-/**
- * Cache for polyfilled modules
- */
 const MODULE_CACHE: Map<string, unknown> = new Map();
 
 /**
@@ -490,7 +496,7 @@ function createShell(): Shell {
 
 		async trashItem(path: string): Promise<void> {
 			// Delete item via Mountain
-			await invokeTauri("file:delete", { path });
+			await invokeTauri(Channel.FileDelete, [path]);
 		},
 
 		beep(): void {

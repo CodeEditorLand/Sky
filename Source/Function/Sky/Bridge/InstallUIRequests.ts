@@ -3,13 +3,12 @@
  *
  * ---- UI dialogs / notifications ----
  *
- * Handles the four Mountain-emitted request channels that require a
+ * Handles the three Mountain-emitted request channels that require a
  * `ResolveUIRequest` round-trip back to Mountain:
  *
  *   sky://ui/show-message-request         - showInformationMessage / showWarning...
  *   sky://ui/show-input-box-request       - showInputBox (window.prompt fallback)
  *   sky://ui/show-quick-pick-request      - showQuickPick (DOM event + fallback)
- *   sky://ui/show-message-with-actions-request - showMessage with explicit actions
  *
  * Mountain emits these and then waits on a oneshot keyed by
  * `RequestIdentifier`. We MUST send back a `ResolveUIRequest`
@@ -438,117 +437,6 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 				},
 
 				{ once: true },
-			);
-		},
-	);
-
-	// Message box with explicit actions. Prefer INotificationService so
-	// workbench-rendered toasts with clickable buttons resolve the round-trip.
-	// Falls back to ShowNotification (DOM toast) which now accepts an
-	// OnAction callback, then ultimately to window.confirm/prompt.
-	await Register(
-		"sky://ui/show-message-with-actions-request",
-
-		(Raw: unknown) => {
-			const { RequestIdentifier, Payload } = Raw as {
-				RequestIdentifier?: string;
-
-				Payload?: Record<string, unknown>;
-			};
-
-			if (!RequestIdentifier) return;
-
-			const Fields = (Payload ?? {}) as MessageActionPayload;
-
-			const Message = Fields.Message ?? Fields.message ?? "";
-
-			const Severity = Fields.Severity ?? Fields.severity ?? "info";
-
-			const Actions: Array<{ title: string }> =
-				Fields.Actions ?? Fields.actions ?? [];
-
-			const RequestID = RequestIdentifier;
-
-			let Resolved = false;
-
-			let FallbackTimer: number | undefined;
-
-			const ResolveOnce = (Picked: string | null) => {
-				if (Resolved) return;
-
-				Resolved = true;
-
-				if (FallbackTimer !== undefined) {
-					window.clearTimeout(FallbackTimer);
-				}
-
-				void ResolveUIRequest(RequestID, Picked);
-			};
-
-			if (Actions.length === 0) {
-				// No buttons - just show and resolve null immediately.
-				ShowNotification(Severity, Message, []);
-
-				ResolveOnce(null);
-
-				return;
-			}
-
-			// Tier 1: INotificationService.notify() with action callbacks.
-			const NotificationSvc = globalThis.__CEL_SERVICES__?.Notification;
-
-			if (
-				NotificationSvc &&
-				typeof NotificationSvc.notify === "function"
-			) {
-				try {
-					const SeverityEnum: Record<string, number> = {
-						info: 1,
-						warn: 2,
-						warning: 2,
-						error: 3,
-					};
-
-					const Level = SeverityEnum[Severity.toLowerCase()] ?? 1;
-
-					NotificationSvc.notify({
-						severity: Level,
-						message: Message,
-						actions: {
-							primary: Actions.map((A: { title: string }) => ({
-								id: `cel-mwa-action-${A.title}`,
-								label: A.title,
-								tooltip: A.title,
-								class: undefined,
-								enabled: true,
-								checked: false,
-								run: () => ResolveOnce(A.title),
-							})),
-						},
-					});
-
-					FallbackTimer = window.setTimeout(
-						() => ResolveOnce(null),
-
-						60_000,
-					);
-
-					return;
-				} catch {
-					// Fall through to DOM toast
-				}
-			}
-
-			// Tier 2: DOM toast with OnAction callback so button clicks
-			// still resolve the Mountain oneshot.
-			ShowNotification(
-				Severity,
-
-				Message,
-
-				Actions.map((A) => A.title),
-
-				(Label) => ResolveOnce(Label),
 			);
 		},
 	);

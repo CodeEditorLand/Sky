@@ -23,7 +23,8 @@
  */
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-import { invoke } from "@tauri-apps/api/core";
+
+import { ToMountain } from "./Diagnostic.js";
 
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 
@@ -642,14 +643,11 @@ export default async (Dependencies: {
 					Applied || RawEdits.length === 0 ? true : true,
 				);
 			} catch (Error) {
-				invoke("MountainIPCInvoke", {
-					method: "diagnostic:log",
-					params: [
-						"sky-bridge",
-						"[SkyBridge] applyEdit failed",
-						Error,
-					],
-				}).catch(() => {});
+				ToMountain(
+					"sky-bridge",
+					"[SkyBridge] applyEdit failed",
+					Error,
+				);
 
 				void ResolveUIRequest(RequestIdentifier, false);
 			}
@@ -690,14 +688,11 @@ export default async (Dependencies: {
 				});
 			}
 		} catch (Error) {
-			invoke("MountainIPCInvoke", {
-				method: "diagnostic:log",
-				params: [
-					"sky-bridge",
-					"[SkyBridge] showTextDocument failed",
-					Error,
-				],
-			}).catch(() => {});
+			ToMountain(
+				"sky-bridge",
+				"[SkyBridge] showTextDocument failed",
+				Error,
+			);
 
 			if (RequestIdentifier) {
 				void ResolveUIRequest(RequestIdentifier, null);
@@ -769,10 +764,7 @@ export default async (Dependencies: {
 				});
 			}
 		} catch (Error) {
-			invoke("MountainIPCInvoke", {
-				method: "diagnostic:log",
-				params: ["sky-bridge", "[SkyBridge] vscode.diff failed", Error],
-			}).catch(() => {});
+			ToMountain("sky-bridge", "[SkyBridge] vscode.diff failed", Error);
 
 			if (RequestIdentifier) {
 				void ResolveUIRequest(RequestIdentifier, null);
@@ -843,13 +835,10 @@ export default async (Dependencies: {
 			   snapshot above keeps the bridge consistent */
 		}
 
-		invoke("MountainIPCInvoke", {
-			method: "diagnostic:log",
-			params: [
-				"output",
-				`[SkyBridge] output/append channel=${Channel} len=${Text.length}`,
-			],
-		}).catch(() => {});
+		ToMountain(
+			"output",
+			`[SkyBridge] output/append channel=${Channel} len=${Text.length}`,
+		);
 	});
 
 	await Register(SkyEvent.OutputClear, (Payload: any) => {

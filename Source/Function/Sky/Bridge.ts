@@ -44,6 +44,7 @@ import { invoke as TauriInvoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
 import { CorrelateInvoke } from "./Bridge/Correlation.js";
+import { ToMountain } from "./Bridge/Diagnostic.js";
 
 // Every bridge module below receives this function as its `Invoke`
 // dependency, so wrapping it here puts a correlation id on every
@@ -536,13 +537,10 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			try {
 				Handler(Payload);
 			} catch (HandlerError) {
-				invoke("MountainIPCInvoke", {
-					method: "diagnostic:log",
-					params: [
-						"sky-bridge",
-						`handler for ${Channel} threw: ${HandlerError instanceof Error ? HandlerError.message : String(HandlerError)}`,
-					],
-				}).catch(() => {});
+				ToMountain(
+					"sky-bridge",
+					`handler for ${Channel} threw: ${HandlerError instanceof Error ? HandlerError.message : String(HandlerError)}`,
+				);
 			}
 		};
 
@@ -558,13 +556,10 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			// and continue - the rest of the bridge install must
 			// still complete so other channels work. The failure is
 			// recorded so the replay gate can refuse an incomplete set.
-			invoke("MountainIPCInvoke", {
-				method: "diagnostic:log",
-				params: [
-					"sky-bridge",
-					`failed to register listener for ${Channel}: ${RegisterError instanceof Error ? RegisterError.message : String(RegisterError)}`,
-				],
-			}).catch(() => {});
+			ToMountain(
+				"sky-bridge",
+				`failed to register listener for ${Channel}: ${RegisterError instanceof Error ? RegisterError.message : String(RegisterError)}`,
+			);
 
 			FailedChannels.push(Channel);
 		}
@@ -586,13 +581,10 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			RequestID: RequestIdentifier,
 			Result,
 		}).catch((Error) => {
-			invoke("MountainIPCInvoke", {
-				method: "diagnostic:log",
-				params: [
-					"sky-bridge",
-					`ResolveUIRequest failed reqId=${RequestIdentifier} err=${Error instanceof globalThis.Error ? Error.message : String(Error)}`,
-				],
-			}).catch(() => {});
+			ToMountain(
+				"sky-bridge",
+				`ResolveUIRequest failed reqId=${RequestIdentifier} err=${Error instanceof globalThis.Error ? Error.message : String(Error)}`,
+			);
 		});
 
 	// Installer error isolation: every sub-installer thunk below runs
@@ -606,13 +598,10 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		try {
 			await Run();
 		} catch (InstallError) {
-			invoke("MountainIPCInvoke", {
-				method: "diagnostic:log",
-				params: [
-					"sky-bridge",
-					`installer ${Name} failed: ${InstallError instanceof Error ? InstallError.message : String(InstallError)}`,
-				],
-			}).catch(() => {});
+			ToMountain(
+				"sky-bridge",
+				`installer ${Name} failed: ${InstallError instanceof Error ? InstallError.message : String(InstallError)}`,
+			);
 
 			FailedInstallers.push(Name);
 		}
@@ -1021,13 +1010,10 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// it delivers buffered events to listeners that were never installed while
 	// reporting a successful boot.
 	if (FailedChannels.length > 0 || FailedInstallers.length > 0) {
-		invoke("MountainIPCInvoke", {
-			method: "diagnostic:log",
-			params: [
-				"sky-bridge",
-				`replay skipped: incomplete bridge (channels: ${FailedChannels.join(", ") || "none"}; installers: ${FailedInstallers.join(", ") || "none"})`,
-			],
-		}).catch(() => {});
+		ToMountain(
+			"sky-bridge",
+			`replay skipped: incomplete bridge (channels: ${FailedChannels.join(", ") || "none"}; installers: ${FailedInstallers.join(", ") || "none"})`,
+		);
 	} else {
 		await (await import("./Bridge/ReplayEvents.js")).default(invoke);
 	}

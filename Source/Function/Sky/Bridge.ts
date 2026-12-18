@@ -830,6 +830,16 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			}),
 		),
 
+		// ---- Boot marks request/answer bridge ----
+		// Implementation in `Bridge/InstallBootMarks.ts`. Answers Mountain's
+		// `sky://diagnostic/get-boot-marks` request with the webview's
+		// `performance.mark` entries via `diagnostic:bootMarksResponse`.
+		RunInstaller("InstallBootMarks", async () =>
+			(await import("./Bridge/InstallBootMarks.js")).default({
+				Register,
+			}),
+		),
+
 		// ---- Tree-view data bridge ----
 		// Implementation in `Bridge/InstallTreeView.ts`. Attaches a
 		// `ITreeView.dataProvider` that calls `tree:getChildren` via

@@ -272,6 +272,7 @@ export default async (Dependencies: {
 
 		[
 			SkyEvent.WebviewConfigurationUpdate,
+
 			"cel:webview:configuration-update",
 		],
 

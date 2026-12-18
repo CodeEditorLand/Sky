@@ -15,9 +15,9 @@ export const NodeShell = {
 	BaseSlot: "WORKBENCH_WEB_BASE_URL",
 
 	// What the page loads, relative to that base.
-	Entry: "vs/code/browser/workbench/workbench.js",
+	Entry: "out/vs/code/browser/workbench/workbench.js",
 
-	Style: "vs/code/browser/workbench/workbench.css",
+	Style: "out/vs/code/browser/workbench/workbench.css",
 
 	// Where the `Sky/NodeShell` Placement row places the rendered page
 	// (`Store::Placement::Defaults`) - Maintain's `Place` reducer applies it.

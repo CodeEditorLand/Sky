@@ -25,7 +25,7 @@ const Template = `<!DOCTYPE html>
 	</head>
 	<body>
 		<script nonce="{{WORKBENCH_SCRIPT_NONCE}}">
-			globalThis._VSCODE_FILE_ROOT = "${Base}";
+			globalThis._VSCODE_FILE_ROOT = "${Base}/out/";
 
 			const workbenchWebConfiguration = {{WORKBENCH_WEB_CONFIGURATION}};
 			const workbenchNLSConfig = {

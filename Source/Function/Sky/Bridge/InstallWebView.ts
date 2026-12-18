@@ -569,11 +569,11 @@ export default async (Dependencies: {
 
 		const Message = Payload?.message;
 
-		document.dispatchEvent(
-			new CustomEvent("cel:webview:post-message", {
-				detail: { ...Payload, viewId: ViewID, message: Message },
-			}),
-		);
+		Relay("cel:webview:post-message", {
+			...Payload,
+			viewId: ViewID,
+			message: Message,
+		});
 
 		// Resolution priority: viewId → sidebar `IWebviewViewService` view;
 		// handle → editor-area panel created via `IWebviewWorkbenchService`.
@@ -668,15 +668,11 @@ export default async (Dependencies: {
 		}
 
 		try {
-			document.dispatchEvent(
-				new CustomEvent("cel:webview:registerView", {
-					detail: {
-						handle: Handle,
-						viewId: ViewID,
-						payload: Payload,
-					},
-				}),
-			);
+			Relay("cel:webview:registerView", {
+				handle: Handle,
+				viewId: ViewID,
+				payload: Payload,
+			});
 		} catch (DispatchError) {
 			Invoke("MountainIPCInvoke", {
 				method: "diagnostic:log",
@@ -1058,11 +1054,11 @@ export default async (Dependencies: {
 
 		if (ViewID) WebviewViewResolvers.delete(ViewID);
 
-		document.dispatchEvent(
-			new CustomEvent("cel:webview:unregisterView", {
-				detail: { handle: Handle, viewId: ViewID, payload: Payload },
-			}),
-		);
+		Relay("cel:webview:unregisterView", {
+			handle: Handle,
+			viewId: ViewID,
+			payload: Payload,
+		});
 	});
 
 	// ---- Webview dispose ----
@@ -1109,11 +1105,7 @@ export default async (Dependencies: {
 	await Register(SkyEvent.WebviewDispose, (Payload: any) => {
 		const PanelID = Payload?.panelId ?? Payload?.handle ?? "";
 
-		document.dispatchEvent(
-			new CustomEvent("cel:webview:dispose", {
-				detail: { panelId: PanelID },
-			}),
-		);
+		Relay("cel:webview:dispose", { panelId: PanelID });
 
 		if (PanelID === "") return;
 
@@ -1183,11 +1175,7 @@ export default async (Dependencies: {
 	const CustomEditorCapabilityHandles = new Map<string, any>();
 
 	await Register(SkyEvent.WebviewRegisterCustomEditor, (Payload: any) => {
-		document.dispatchEvent(
-			new CustomEvent("cel:webview:registerCustomEditor", {
-				detail: Payload,
-			}),
-		);
+		Relay("cel:webview:registerCustomEditor", Payload);
 
 		try {
 			const Services: any = (globalThis as any).__CEL_SERVICES__;
@@ -1324,11 +1312,7 @@ export default async (Dependencies: {
 	});
 
 	await Register(SkyEvent.WebviewUnregisterCustomEditor, (Payload: any) => {
-		document.dispatchEvent(
-			new CustomEvent("cel:webview:unregisterCustomEditor", {
-				detail: Payload,
-			}),
-		);
+		Relay("cel:webview:unregisterCustomEditor", Payload);
 
 		try {
 			const Args = Array.isArray(Payload?.args) ? Payload.args : [];

@@ -56,7 +56,7 @@ export default async (Dependencies: {
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 }): Promise<void> => {
-	const { Register, GetServices, Invoke } = Dependencies;
+	const { Register, GetServices } = Dependencies;
 
 	// Revive a marker's relatedInformation[].resource fields from URI strings
 	// to real URI instances so MarkersView's label service can render them.

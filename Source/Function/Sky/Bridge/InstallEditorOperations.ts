@@ -12,6 +12,8 @@
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
+import { ToMountain } from "./Diagnostic.js";
+
 export default async (Dependencies: {
 	Register: (
 		Channel: string,
@@ -108,13 +110,10 @@ export default async (Dependencies: {
 				}
 
 				if (!Matched) {
-					Invoke("MountainIPCInvoke", {
-						method: "diagnostic:log",
-						params: [
-							"sky-bridge",
-							`[SkyBridge] decoration/set-ranges: no editor matches ${Uri}`,
-						],
-					}).catch(() => {});
+					ToMountain(
+						"sky-bridge",
+						`[SkyBridge] decoration/set-ranges: no editor matches ${Uri}`,
+					);
 				}
 			} catch {
 				/* skip bad entry */
@@ -195,13 +194,10 @@ export default async (Dependencies: {
 		}
 
 		if (!Matched) {
-			Invoke("MountainIPCInvoke", {
-				method: "diagnostic:log",
-				params: [
-					"sky-bridge",
-					`[SkyBridge] editor/apply-text-edits: no editor matches ${Uri}`,
-				],
-			}).catch(() => {});
+			ToMountain(
+				"sky-bridge",
+				`[SkyBridge] editor/apply-text-edits: no editor matches ${Uri}`,
+			);
 		}
 	});
 
@@ -954,13 +950,10 @@ export default async (Dependencies: {
 		}
 
 		if (!Matched) {
-			Invoke("MountainIPCInvoke", {
-				method: "diagnostic:log",
-				params: [
-					"sky-bridge",
-					`[SkyBridge] editor/revealRange: no editor matches ${Uri}`,
-				],
-			}).catch(() => {});
+			ToMountain(
+				"sky-bridge",
+				`[SkyBridge] editor/revealRange: no editor matches ${Uri}`,
+			);
 		}
 	});
 };

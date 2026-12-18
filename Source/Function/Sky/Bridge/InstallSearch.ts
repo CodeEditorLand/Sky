@@ -22,6 +22,8 @@
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
+import { ToMountain } from "./Diagnostic.js";
+
 import {
 	RequestWithCorrelation,
 	type CancellationTokenLike,
@@ -351,13 +353,10 @@ export default async (Dependencies: {
 
 							OnProgressCalled++;
 						} catch (ProgressErr) {
-							Invoke("MountainIPCInvoke", {
-								method: "diagnostic:log",
-								params: [
-									"sky-bridge",
-									`OnProgress threw on file ${(Hit as any)?.resource}: ${ProgressErr instanceof Error ? ProgressErr.message : String(ProgressErr)}`,
-								],
-							}).catch(() => {});
+							ToMountain(
+								"sky-bridge",
+								`OnProgress threw on file ${(Hit as any)?.resource}: ${ProgressErr instanceof Error ? ProgressErr.message : String(ProgressErr)}`,
+							);
 						}
 					}
 
@@ -374,13 +373,10 @@ export default async (Dependencies: {
 					limitHit: Results.length >= MaxResults,
 				};
 			} catch (Error) {
-				Invoke("MountainIPCInvoke", {
-					method: "diagnostic:log",
-					params: [
-						"sky-bridge",
-						`textSearch failed: ${Error instanceof globalThis.Error ? Error.message : String(Error)}`,
-					],
-				}).catch(() => {});
+				ToMountain(
+					"sky-bridge",
+					`textSearch failed: ${Error instanceof globalThis.Error ? Error.message : String(Error)}`,
+				);
 
 				return { results: [], messages: [], limitHit: false };
 			}
@@ -434,13 +430,10 @@ export default async (Dependencies: {
 					limitHit: Results.length >= MaxResults,
 				};
 			} catch (Error) {
-				Invoke("MountainIPCInvoke", {
-					method: "diagnostic:log",
-					params: [
-						"sky-bridge",
-						`fileSearch failed: ${Error instanceof globalThis.Error ? Error.message : String(Error)}`,
-					],
-				}).catch(() => {});
+				ToMountain(
+					"sky-bridge",
+					`fileSearch failed: ${Error instanceof globalThis.Error ? Error.message : String(Error)}`,
+				);
 				return { results: [], messages: [], limitHit: false };
 			}
 		},

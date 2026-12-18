@@ -1,6 +1,7 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 import { Relay, SimpleRelay } from "./Relay.js";
-import { invoke } from "@tauri-apps/api/core";
+
+import { ToMountain } from "./Diagnostic.js";
 
 /**
  * Bridges the nine Mountain → Sky channels that the audit at Batch
@@ -196,14 +197,11 @@ export default async (Dependencies: {
 		try {
 			SetOrUpdateEntry(Payload);
 		} catch (Error) {
-			invoke("MountainIPCInvoke", {
-				method: "diagnostic:log",
-				params: [
-					"sky-bridge",
-					"[SkyBridge] statusbar/create failed",
-					Error,
-				],
-			}).catch(() => {});
+			ToMountain(
+				"sky-bridge",
+				"[SkyBridge] statusbar/create failed",
+				Error,
+			);
 		}
 
 		Relay("cel:statusbar:create", Payload);

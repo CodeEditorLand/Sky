@@ -232,35 +232,17 @@ export default defineConfig({
 						);
 					}
 
-					const Destination = join(
-						TargetDir,
-
-						"Static",
-
-						"Application",
-
-						"vs",
-					);
-
-					const StaticApplicationDir = join(
-						TargetDir,
-
-						"Static",
-
-						"Application",
-					);
-
 					// -------------------------------------------------
 					// Projection assertion
 					// -------------------------------------------------
 					// The old delegated patch/copy pipeline is retired; the
 					// Rest tree is referenced, not copied. What remains here is
 					// the assertion that the dependency resolves and the tree
-					// exists, plus the Sky-inline patches below.
-					//   Step 8  - workbench.js error surfacing + config
-					//             backfill (Mountain-schema coupled)
-					//   Step 8b - same block as Step 8 (config defaults)
-					//   Step 9  - desktop.main.js checkpoint logging
+					// exists. Every Sky-inline patch step has retired into the
+					// Rest compile: Step 8 (workbench.js error surfacing,
+					// config backfill, boot marks) -> Rewrite::Boot, Step 9
+					// (desktop.main.js checkpoint logging) ->
+					// Rewrite::Checkpoint.
 					//   Step 13 - retired: the built-in extension copy and its
 					//             `npm install` were removed. Sky no longer
 					//             owns a payload; the extensions are served in
@@ -322,212 +304,9 @@ export default defineConfig({
 					//             instrumentation.
 					//   Step 13 - retired with the extension copy (see the
 					//             `astro:build:done` hook below).
-					// Step 8: When Electron=true, patch workbench.js to surface
-					// errors from the async IIFE. The original code does NOT await
-					// result.main(configuration) and has no unhandledrejection
-					// listener, so all boot errors are silently swallowed.
-					if (process.env["Electron"] === "true") {
-						const WorkbenchJS = join(
-							Destination,
-
-							"code",
-
-							"electron-browser",
-
-							"workbench",
-
-							"workbench.js",
-						);
-
-						try {
-							let Content = await readFile(WorkbenchJS, "utf-8");
-
-							// 8a: Prepend global error listeners - emit performance.mark only
-							// Filter expected: FileNotFound, Canceled, Script error
-							const ErrorListeners = [
-								`window.addEventListener("unhandledrejection",(e)=>{var r=e.reason;if(!r)return;var m=String(r.message||r);if(m.includes("Canceled")||m.includes("FileNotFound")||(r.code&&r.code==="FileNotFound")||m.includes("No such file or directory")||m.includes("Script error"))return;try{performance.mark("land:error:rejection:"+m.slice(0,100))}catch{}});`,
-								`window.addEventListener("error",(e)=>{if(!e.message||e.message==="Script error.")return;try{performance.mark("land:error:global:"+e.message.slice(0,100))}catch{}});`,
-							].join("\n");
-
-							Content = ErrorListeners + "\n" + Content;
-
-							// 8b: Add performance.mark checkpoints inside load()
-							Content = Content.replace(
-								"const configuration2 = await resolveWindowConfiguration()",
-
-								`performance.mark("land:wb:resolveConfig");const configuration2 = await resolveWindowConfiguration()`,
-							);
-
-							// 8b-fix: Ensure profile URIs exist for reviveProfile(),
-							// and backfill every init-data field VS Code assumes is
-							// non-null. Each missing field produced a concrete
-							// PostHog error in the 2026-04-21 report (counts below
-							// from a single boot session):
-							//
-							//   colorScheme           → nativeHostColorSchemeService
-							//                            destructures {highContrast,dark}
-							//                            from the scheme literal (14×)
-							//   detectedProfiles      → terminalPlatformConfiguration
-							//                            .map over the profile list (25×)
-							//   externalTerminal      → .windows / .osx / .linux pane (5×)
-							//   backupPath            → base/common/path rejects undefined (33×)
-							//   perfMarks             → timerService .marks.filter (14×)
-							//   watcher / utilityProcess → destructure .reason (14×)
-							//   colorScheme initial   → same service, initial read (14×)
-							//
-							// Providing neutral defaults here means the workbench
-							// boots cleanly even when Mountain hasn't yet populated
-							// a field; later, when Mountain DOES send a real value
-							// via Tauri IPC, the assignment overwrites our default.
-							Content = Content.replace(
-								"setupNLS(configuration2)",
-
-								[
-									`if(configuration2.profiles){`,
-
-									`const _S="vscode-userdata";`,
-
-									`const _fix=(p)=>{if(!p)return;`,
-
-									`if(!p.location)p.location={scheme:_S,path:"/User/profiles/"+(p.id||"default")};`,
-
-									`if(!p.promptsHome)p.promptsHome={scheme:_S,path:"/User/prompts"};`,
-
-									`if(!p.extensionsResource)p.extensionsResource={scheme:_S,path:"/User/extensions.json"};`,
-
-									`if(!p.mcpResource)p.mcpResource={scheme:_S,path:"/User/mcp.json"};`,
-
-									`};`,
-
-									`_fix(configuration2.profiles.profile);`,
-
-									`if(Array.isArray(configuration2.profiles.all))configuration2.profiles.all.forEach(_fix);`,
-
-									`}`,
-
-									// Backfill colorScheme so nativeHostColorSchemeService's
-									// `initial.highContrast` read (nativeHostColorSchemeService.ts:46)
-									// and the subsequent promise-resolved `update({highContrast,dark})`
-									// never destructure from undefined.
-									`if(!configuration2.colorScheme)configuration2.colorScheme={dark:false,highContrast:false};`,
-
-									// Backfill detectedProfiles so terminalPlatformConfiguration's
-									// .map call doesn't explode on cold boots where the terminal
-									// profile detection hasn't completed yet.
-									`if(!Array.isArray(configuration2.detectedProfiles))configuration2.detectedProfiles=[];`,
-
-									// Backfill external-terminal per-OS config so
-									// externalTerminal.electron-browser doesn't destructure
-									// .windows / .osx / .linux from undefined.
-									`if(!configuration2.externalTerminal)configuration2.externalTerminal={windows:{},osx:{},linux:{}};`,
-
-									// Backfill perfMarks so timerService's marks.filter()
-									// doesn't fire on a missing array.
-									`if(!Array.isArray(configuration2.perfMarks))configuration2.perfMarks=[];`,
-
-									// Backfill an empty backupPath so base/common/path
-									// validators that assume a string get one. Empty
-									// string is also what the browser workbench carries.
-									`if(typeof configuration2.backupPath!=="string")configuration2.backupPath="";`,
-
-									`performance.mark("land:wb:setupNLS");setupNLS(configuration2)`,
-								].join(""),
-							);
-
-							Content = Content.replace(
-								"const result2 = await import(workbenchUrl)",
-
-								`performance.mark("land:wb:importModule");const result2 = await import(workbenchUrl)`,
-							);
-
-							Content = Content.replace(
-								"return { result: result2, configuration: configuration2 }",
-
-								`performance.mark("land:wb:importDone");return { result: result2, configuration: configuration2 }`,
-							);
-
-							// 8c: Wrap result.main(configuration) with try/catch + await,
-							// bookended by Atom H1c diagnostic:log invokes that route to
-							// Mountain.dev.log. Confirms whether each post-nav page reload
-							// enters result.main, what workspace the new page reads, and
-							// how many extensions survive to the workbench registry after
-							// boot completes.
-							Content = Content.replace(
-								"result.main(configuration)",
-
-								[
-									`performance.mark("land:wb:main");`,
-
-									`try{`,
-
-									`const _L=(tag,msg,...extras)=>{try{const I=globalThis.__TAURI__?.core?.invoke??globalThis.__TAURI__?.invoke;if(typeof I==="function")I("MountainIPCInvoke",{method:"diagnostic:log",params:[tag,msg,...extras]});}catch{}};`,
-
-									// Phase advance lives here rather than in a top-
-									// level Astro `<script type="module">` because
-									// Astro/Vite bundles every module block in
-									// Mountain.astro into a single hoisted chunk; one
-									// top-level `await import(WorkbenchUrl)` later in
-									// the chunk stalls everything and defers the
-									// advance calls past Mountain's 8 s / 23 s
-									// fallback timers. This block is injected
-									// verbatim into workbench.js and runs inside its
-									// own async IIFE, so nothing else can block it.
-									// Mountain rejects backwards / same-phase
-									// advances, so a duplicate from Mountain.astro
-									// is safe.
-									`const _A=(phase)=>{try{const I=globalThis.__TAURI__?.core?.invoke??globalThis.__TAURI__?.invoke;if(typeof I==="function")I("MountainIPCInvoke",{method:"lifecycle:advancePhase",params:[phase]}).catch(()=>{performance.mark("land:wb:phase:"+phase+":error");});performance.mark("land:wb:phase:"+phase+":sent");}catch{performance.mark("land:wb:phase:"+phase+":threw");}};`,
-
-									`_L("wb:boot","pre-main href="+location.href+" search="+location.search,{folderUri:configuration?.folderUri??null,workspace:configuration?.workspace??null,windowId:configuration?.windowId??null});`,
-
-									// Phase 3 (Restored): workbench DOM mount +
-									// first paint are imminent. Fire before main()
-									// so Mountain stops its 8 s fallback timer.
-									`_A(3);`,
-
-									`await result.main(configuration);`,
-
-									`performance.mark("land:wb:mainDone");`,
-
-									`_L("wb:boot","post-main completed","reloadCount="+(performance.getEntriesByType?performance.getEntriesByType("navigation")?.length??-1:-1));`,
-
-									// Phase 4 (Eventually): long-tail background
-									// work. Delay lets paint settle before
-									// Mountain schedules anything aggressive.
-									`setTimeout(()=>_A(4),1500);`,
-
-									// `monaco.extensions` was never exposed on the
-									// global in modern VS Code (the workbench keeps
-									// its ExtensionService inside the DI container,
-									// not under `globalThis.monaco`), so the old
-									// ext-registry-probe always reported
-									// `monacoExtensionsApi:false` regardless of
-									// whether extensions actually registered. It was
-									// useful once to rule out "maybe the API is
-									// there"; now it's pure noise in every boot
-									// log. Opt-in via env-driven define in
-									// astro.config.ts if the probe is ever needed
-									// again.
-									`}catch(_e){performance.mark("land:wb:mainError");`,
-
-									`try{const I=globalThis.__TAURI__?.core?.invoke??globalThis.__TAURI__?.invoke;if(typeof I==="function")I("MountainIPCInvoke",{method:"diagnostic:log",params:["wb:boot","main-threw",String(_e?.message||_e),String(_e?.stack||"").slice(0,400)]});}catch{}`,
-
-									`}`,
-								].join(""),
-							);
-
-							await writeFile(WorkbenchJS, Content, "utf-8");
-
-							console.log(
-								"[CopyVSCode] Step 8: Patched workbench.js with error surfacing",
-							);
-						} catch (Error) {
-							console.warn(
-								"[CopyVSCode] Step 8: workbench.js error surfacing failed:",
-
-								Error,
-							);
-						}
-					}
+					// Step 8 retired: the workbench.js error listeners, init-data backfill,
+					// boot marks and the `result.main` try/catch live in Rest's
+					// `Rewrite::Boot`, beside the module that prints the anchors.
 
 					// Step 9 retired: the desktop.main.js boot marks
 					// (CP1..CP6) are inserted by Rest's `Rewrite::Checkpoint`

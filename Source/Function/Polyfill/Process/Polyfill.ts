@@ -138,6 +138,8 @@ interface ProcessConfig {
 	ppid?: number;
 
 	title?: string;
+
+	cwd?: string;
 }
 
 // ============================================================================
@@ -192,25 +194,11 @@ async function invokeTauri<T>(
  * Default process configuration
  */
 const DEFAULT_PROCESS_CONFIG: ProcessConfig = {
-	execPath: "/Applications/CodeEditorLand.app/Contents/MacOS/codeeditorland",
+	execPath: "",
 
 	execArgv: [],
 
 	env: {
-		PATH: "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
-
-		HOME: "/Users/test",
-
-		USER: "test",
-
-		SHELL: "/bin/zsh",
-
-		TMPDIR: "/tmp",
-
-		TMP: "/tmp",
-
-		TEMP: "/tmp",
-
 		NODE_ENV: "production",
 
 		// Tells the Electron workbench to use relative imports
@@ -220,14 +208,38 @@ const DEFAULT_PROCESS_CONFIG: ProcessConfig = {
 		VSCODE_DEV: "true",
 	},
 
-	platform: "darwin",
+	platform: "unknown",
 
-	arch: "arm64",
+	arch: "unknown",
 
 	pid: 1,
 
 	ppid: 0,
 };
+
+/**
+ * Map Mountain's sandbox-configuration versions onto the process versions
+ * shape. The configuration carries the real Node, webview and Mountain
+ * versions (`InitializationData::ConstructSandboxConfiguration`).
+ */
+function versionsFromConfiguration(
+	Raw: Record<string, unknown> | undefined,
+): ProcessVersions | undefined {
+	if (!Raw || typeof Raw !== "object") return undefined;
+
+	const Node = typeof Raw["node"] === "string" ? Raw["node"] : "unknown";
+
+	const Chrome = typeof Raw["chrome"] === "string" ? Raw["chrome"] : "unknown";
+
+	const Electron =
+		typeof Raw["electron"] === "string" ? Raw["electron"] : "unknown";
+
+	return {
+		node: Node,
+		chrome: Chrome,
+		electron: Electron,
+	};
+}
 
 /**
  * Get process configuration from Tauri or use defaults
@@ -236,18 +248,55 @@ async function getProcessConfiguration(): Promise<ProcessConfig> {
 	try {
 		if (typeof window.__TAURI__ !== "undefined") {
 			// Try to get actual process info from Tauri
-			const [execPath, platform, arch, pid] = await Promise.allSettled([
-				invokeTauri<string>("process_get_exec_path", {}),
+			const [execPath, platform, arch, pid, shellEnv, configuration] =
+				await Promise.allSettled([
+					invokeTauri<string>("process_get_exec_path", {}),
 
-				invokeTauri<string>("process_get_platform", {}),
+					invokeTauri<string>("process_get_platform", {}),
 
-				invokeTauri<string>("process_get_arch", {}),
+					invokeTauri<string>("process_get_arch", {}),
 
-				invokeTauri<number>("process_get_pid", {}),
-			]);
+					invokeTauri<number>("process_get_pid", {}),
+
+					invokeTauri<Record<string, string>>(
+						"process_get_shell_env",
+						{},
+					),
+
+					invokeTauri<Record<string, unknown>>(
+						"mountain_get_workbench_configuration",
+						{},
+					),
+				]);
+
+			const Configuration =
+				configuration.status === "fulfilled"
+					? configuration.value
+					: undefined;
+
+			const Versions = versionsFromConfiguration(
+				Configuration?.["versions"] as
+					| Record<string, unknown>
+					| undefined,
+			);
+
+			const Cwd =
+				typeof Configuration?.["VSCODE_CWD"] === "string"
+					? (Configuration["VSCODE_CWD"] as string)
+					: typeof Configuration?.["appRoot"] === "string"
+						? (Configuration["appRoot"] as string)
+						: undefined;
 
 			return {
 				...DEFAULT_PROCESS_CONFIG,
+				...(shellEnv.status === "fulfilled" && {
+					env: {
+						...DEFAULT_PROCESS_CONFIG.env,
+						...shellEnv.value,
+					},
+				}),
+				...(Versions && { version: Versions }),
+				...(Cwd && { cwd: Cwd }),
 				...(execPath.status === "fulfilled" && {
 					execPath: execPath.value,
 				}),
@@ -279,33 +328,23 @@ function detectChromeVersion(): string {
 /**
  * Create versions object
  */
-function createVersions(): ProcessVersions {
-	const chromeVersion = detectChromeVersion();
+function createVersions(Provided?: ProcessVersions): ProcessVersions {
+	if (Provided) {
+		return {
+			...Provided,
+			chrome:
+				Provided.chrome && Provided.chrome !== "unknown"
+					? Provided.chrome
+					: detectChromeVersion(),
+		};
+	}
 
 	return {
-		node: "20.11.0",
+		node: "unknown",
 
-		chrome: chromeVersion,
+		chrome: detectChromeVersion(),
 
-		electron: "31.0.0",
-
-		v8: "12.4.254.20",
-
-		uv: "1.46.1",
-
-		zlib: "1.2.13.1-motley",
-
-		brotli: "1.0.9",
-
-		ares: "1.21.0",
-
-		modules: "127",
-
-		nghttp2: "1.59.0",
-
-		napi: "9",
-
-		openssl: "3.0.13+quic",
+		electron: "unknown",
 	};
 }
 
@@ -349,27 +388,28 @@ function hrtime(time?: [number, number]): [number, number] {
 let lastCPUUsage: ProcessCPUUsage | null = null;
 
 /**
- * Get process CPU usage
+ * Get process CPU usage. The browser exposes no per-process CPU counter, so
+ * the cumulative wall clock (in microseconds) stands in for user time and
+ * system time stays zero; the value is monotonic and diffable like Node's.
  */
 function cpuUsage(previousValue?: ProcessCPUUsage): ProcessCPUUsage {
-	// In a browser environment, we can only approximate CPU usage
-	// This is a simplified implementation
-	const user = Math.floor(Math.random() * 10000); // Mock user CPU time
-
-	const system = Math.floor(Math.random() * 5000); // Mock system CPU time
+	const User = Math.floor(performance.now() * 1000);
 
 	if (previousValue && lastCPUUsage) {
-		// Calculate diff from previous value
-		return {
-			user: user - previousValue.user,
+		const Current = { user: User, system: 0 };
 
-			system: system - previousValue.system,
+		lastCPUUsage = Current;
+
+		return {
+			user: Math.max(0, Current.user - previousValue.user),
+
+			system: 0,
 		};
 	}
 
-	lastCPUUsage = { user, system };
+	lastCPUUsage = { user: User, system: 0 };
 
-	return { user, system };
+	return { user: User, system: 0 };
 }
 
 // ============================================================================
@@ -410,16 +450,23 @@ class ProcessPolyfill {
 
 	private _exited: boolean = false;
 
+	private cwdPath: string | null = null;
+
 	constructor(config: ProcessConfig) {
 		// Initialize core properties
 		this.platform =
-			config.platform ?? DEFAULT_PROCESS_CONFIG.platform ?? "darwin";
+			config.platform ?? DEFAULT_PROCESS_CONFIG.platform ?? "unknown";
 
-		this.arch = config.arch ?? DEFAULT_PROCESS_CONFIG.arch ?? "x64";
+		this.arch = config.arch ?? DEFAULT_PROCESS_CONFIG.arch ?? "unknown";
 
-		this.version = "v20.11.0";
+		this.versions = createVersions(config.version);
 
-		this.versions = createVersions();
+		this.version =
+			this.versions.node !== "unknown"
+				? `v${this.versions.node}`
+				: "v0.0.0";
+
+		this.cwdPath = config.cwd ?? null;
 
 		this.pid = config.pid ?? DEFAULT_PROCESS_CONFIG.pid ?? 1;
 
@@ -511,7 +558,7 @@ class ProcessPolyfill {
 	 * Get current working directory
 	 */
 	cwd(): string {
-		return this.env["HOME"] ?? this.env["PWD"] ?? "/";
+		return this.cwdPath ?? this.env["PWD"] ?? "/";
 	}
 
 	/**
@@ -528,13 +575,14 @@ class ProcessPolyfill {
 
 			{},
 		).catch(() => {
-			// Return mocked values
+			// The host could not report memory; report zeros rather than
+			// inventing a footprint.
 			return {
-				workingSetSize: 100 * 1024 * 1024, // 100MB
-				peakWorkingSetSize: 150 * 1024 * 1024, // 150MB
-				privateBytes: 80 * 1024 * 1024, // 80MB
-				sharedBytes: 20 * 1024 * 1024, // 20MB
-				residentSet: 100 * 1024 * 1024, // 100MB
+				workingSetSize: 0,
+				peakWorkingSetSize: 0,
+				privateBytes: 0,
+				sharedBytes: 0,
+				residentSet: 0,
 			};
 		});
 	}

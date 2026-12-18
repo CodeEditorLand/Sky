@@ -20,6 +20,8 @@
  * `cel:workbench-ready` event fired by ExposeWorkbenchAccessor.
  */
 
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 import {
 	RequestWithCorrelation,
 	type CancellationTokenLike,
@@ -309,7 +311,7 @@ export default async (Dependencies: {
 				const Raw = (await RequestWithCorrelation(
 					Invoke,
 
-					"search:findInFiles",
+					Channel.SearchFindInFiles,
 
 					[
 						Pattern,
@@ -411,7 +413,7 @@ export default async (Dependencies: {
 				const Files = (await RequestWithCorrelation(
 					Invoke,
 
-					"search:findFiles",
+					Channel.SearchFindFiles,
 
 					[Glob, null, MaxResults],
 

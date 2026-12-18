@@ -28,6 +28,8 @@
  * whatever `$refresh` the extension issues next to re-trigger us.
  */
 
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 interface CelTreeView {
 	dataProvider:
 		| undefined
@@ -150,7 +152,7 @@ export default async (Dependencies: {
 	): Promise<unknown[]> => {
 		try {
 			const Response = (await Invoke("MountainIPCInvoke", {
-				method: "tree:getChildren",
+				method: Channel.TreeGetChildren,
 				params: [
 					{
 						viewId: ViewID,
@@ -247,7 +249,7 @@ export default async (Dependencies: {
 		// event properties.
 		if (typeof (TreeView as any).onDidChangeSelection === "function") {
 			(TreeView as any).onDidChangeSelection((E: any) => {
-				ForwardTreeViewEvent("tree:selectionChanged", ViewID, {
+				ForwardTreeViewEvent(Channel.TreeSelectionChanged, ViewID, {
 					selection: E?.selection ?? [],
 				});
 			});
@@ -255,7 +257,7 @@ export default async (Dependencies: {
 
 		if (typeof (TreeView as any).onDidCollapseElement === "function") {
 			(TreeView as any).onDidCollapseElement((E: any) => {
-				ForwardTreeViewEvent("tree:collapseElement", ViewID, {
+				ForwardTreeViewEvent(Channel.TreeCollapseElement, ViewID, {
 					element: E?.element,
 				});
 			});
@@ -263,7 +265,7 @@ export default async (Dependencies: {
 
 		if (typeof (TreeView as any).onDidExpandElement === "function") {
 			(TreeView as any).onDidExpandElement((E: any) => {
-				ForwardTreeViewEvent("tree:expandElement", ViewID, {
+				ForwardTreeViewEvent(Channel.TreeExpandElement, ViewID, {
 					element: E?.element,
 				});
 			});
@@ -271,7 +273,7 @@ export default async (Dependencies: {
 
 		if (typeof (TreeView as any).onDidChangeVisibility === "function") {
 			(TreeView as any).onDidChangeVisibility((E: any) => {
-				ForwardTreeViewEvent("tree:visibilityChanged", ViewID, {
+				ForwardTreeViewEvent(Channel.TreeVisibilityChanged, ViewID, {
 					visible: E?.visible ?? false,
 				});
 			});

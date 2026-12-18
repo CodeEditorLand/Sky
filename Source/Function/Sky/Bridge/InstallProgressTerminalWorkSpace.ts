@@ -15,6 +15,7 @@
  * otherwise sprawl across nine tiny files for no readability gain.
  */
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+import { Relay } from "./Relay.js";
 
 import { TauriInvoke } from "../../Polyfill/Tauri.js";
 
@@ -242,7 +243,7 @@ export default async (Dependencies: {
 	);
 
 	const TerminalDispatch = (Type: string) => (Detail: unknown) => {
-		document.dispatchEvent(new CustomEvent(Type, { detail: Detail }));
+		Relay(Type, Detail);
 	};
 
 	await Register(SkyEvent.TerminalResize, (Raw: unknown) => {

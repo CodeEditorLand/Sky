@@ -19,7 +19,7 @@
  */
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { SimpleRelay, type Handler } from "./Relay.js";
+import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
 const Relays: Array<readonly [string, Handler]> = [
 	[SkyEvent.ExtHostDebugReload, SimpleRelay("cel:exthost:debug-reload")],
@@ -58,11 +58,7 @@ export default async (Dependencies: {
 	// glyphs appear in the Monaco gutter when extensions call
 	// `vscode.debug.addBreakpoints()` / `removeBreakpoints()`.
 	await Register(SkyEvent.DebugAddBreakpoints, (Payload: any) => {
-		document.dispatchEvent(
-			new CustomEvent("cel:debug:addBreakpoints", {
-				detail: Payload,
-			}),
-		);
+		Relay("cel:debug:addBreakpoints", Payload);
 
 		try {
 			const Services = GetServices();
@@ -109,11 +105,7 @@ export default async (Dependencies: {
 	});
 
 	await Register(SkyEvent.DebugRemoveBreakpoints, (Payload: any) => {
-		document.dispatchEvent(
-			new CustomEvent("cel:debug:removeBreakpoints", {
-				detail: Payload,
-			}),
-		);
+		Relay("cel:debug:removeBreakpoints", Payload);
 
 		try {
 			const Services = GetServices();

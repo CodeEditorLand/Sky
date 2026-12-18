@@ -1,4 +1,5 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+import { Relay } from "./Relay.js";
 
 import { ToMountain } from "./Diagnostic.js";
 
@@ -72,11 +73,7 @@ const ForwardToWorkbench = (Method: string, Args: any[]): void => {
  */
 const HandleControllerCreated: Handler = (Payload: any): void => {
 	try {
-		document.dispatchEvent(
-			new CustomEvent("cel:tests:controller-created", {
-				detail: Payload,
-			}),
-		);
+		Relay("cel:tests:controller-created", Payload);
 	} catch {
 		/* swallow */
 	}
@@ -130,11 +127,7 @@ const HandleControllerCreated: Handler = (Payload: any): void => {
  */
 const HandleRunStarted: Handler = (Payload: any): void => {
 	try {
-		document.dispatchEvent(
-			new CustomEvent("cel:tests:run-started", {
-				detail: Payload,
-			}),
-		);
+		Relay("cel:tests:run-started", Payload);
 	} catch {
 		/* swallow */
 	}
@@ -148,11 +141,7 @@ const HandleRunStarted: Handler = (Payload: any): void => {
  */
 const HandleRunEnded: Handler = (Payload: any): void => {
 	try {
-		document.dispatchEvent(
-			new CustomEvent("cel:tests:run-ended", {
-				detail: Payload,
-			}),
-		);
+		Relay("cel:tests:run-ended", Payload);
 	} catch {
 		/* swallow */
 	}
@@ -168,11 +157,7 @@ const HandleRunEnded: Handler = (Payload: any): void => {
  */
 const HandleTestResult: Handler = (Payload: any): void => {
 	try {
-		document.dispatchEvent(
-			new CustomEvent("cel:tests:result", {
-				detail: Payload,
-			}),
-		);
+		Relay("cel:tests:result", Payload);
 	} catch {
 		/* swallow */
 	}

@@ -27,6 +27,8 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 import { Relay, SimpleRelay } from "./Relay.js";
 
+import { TauriInvoke } from "../../Polyfill/Tauri.js";
+
 export default async (Dependencies: {
 	Register: (
 		Channel: string,
@@ -103,9 +105,7 @@ export default async (Dependencies: {
 		// `webview.viewState:<handle>`).
 		const NotifyForPanel = (Method: string, NotifyPayload: any) => {
 			try {
-				const Inv =
-					(globalThis as any).__TAURI__?.core?.invoke ??
-					(globalThis as any).__TAURI__?.invoke;
+				const Inv = TauriInvoke();
 
 				if (typeof Inv !== "function") return;
 
@@ -816,9 +816,7 @@ export default async (Dependencies: {
 					// calls don't paint into a dead view.
 					const Notify = (Method: string, NotifyPayload: any) => {
 						try {
-							const Inv =
-								(globalThis as any).__TAURI__?.core?.invoke ??
-								(globalThis as any).__TAURI__?.invoke;
+							const Inv = TauriInvoke();
 
 							if (typeof Inv !== "function") return;
 
@@ -905,9 +903,7 @@ export default async (Dependencies: {
 					// the view - the parked view repaints when the
 					// extension's `sky://webview/set-html` arrives.
 					try {
-						const Inv =
-							(globalThis as any).__TAURI__?.core?.invoke ??
-							(globalThis as any).__TAURI__?.invoke;
+						const Inv = TauriInvoke();
 
 						if (typeof Inv === "function") {
 							let ResolveViewTimeout: number | undefined;

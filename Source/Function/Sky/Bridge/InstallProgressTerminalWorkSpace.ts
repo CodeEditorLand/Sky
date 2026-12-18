@@ -16,6 +16,8 @@
  */
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
+import { TauriInvoke } from "../../Polyfill/Tauri.js";
+
 type ExecResult = { catch?: (handler: () => unknown) => unknown };
 
 interface Workbench {
@@ -69,8 +71,7 @@ export default async (Dependencies: {
 
 	const NotifyProgressCancel = (Handle: string): void => {
 		try {
-			const Tauri =
-				window.__TAURI__?.core?.invoke ?? window.__TAURI__?.invoke;
+			const Tauri = TauriInvoke();
 
 			if (typeof Tauri !== "function") return;
 
@@ -303,8 +304,7 @@ export default async (Dependencies: {
 
 	const NotifyShellOsc = (Id: number, Data: string): void => {
 		try {
-			const Tauri =
-				window.__TAURI__?.core?.invoke ?? window.__TAURI__?.invoke;
+			const Tauri = TauriInvoke();
 
 			if (typeof Tauri !== "function") return;
 
@@ -485,9 +485,7 @@ export default async (Dependencies: {
 						: null;
 
 				try {
-					const Tauri =
-						window.__TAURI__?.core?.invoke ??
-						window.__TAURI__?.invoke;
+					const Tauri = TauriInvoke();
 
 					if (typeof Tauri === "function") {
 						Tauri("MountainIPCInvoke", {

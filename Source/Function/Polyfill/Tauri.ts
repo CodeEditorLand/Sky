@@ -12,7 +12,14 @@ type InvokeFn = (Command: string, Args?: unknown) => Promise<unknown>;
 export function TauriInvoke(): InvokeFn | undefined {
 	if (typeof window === "undefined") return undefined;
 
+	const Internals = (
+		window as unknown as {
+			__TAURI_INTERNALS__?: { invoke?: InvokeFn };
+		}
+	).__TAURI_INTERNALS__;
+
 	const Invoke =
+		Internals?.invoke ??
 		window.__TAURI__?.core?.invoke ??
 		window.__TAURI__?.invoke ??
 		window.TAURI?.invoke;

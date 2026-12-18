@@ -143,12 +143,15 @@ if (!LandDisabled) {
 				try {
 					const { invoke } = await import("@tauri-apps/api/core");
 
+					const { default: Channel } =
+						await import("@codeeditorland/wind/Target/IPC/Channel.js");
+
 					const WSCfg = await invoke<{
 						port: number;
 
 						secret: string;
 					}>("MountainIPCInvoke", {
-						method: "nativeHost:getWebSocketConfig",
+						method: Channel.NativeHostGetWebSocketConfig,
 
 						params: [],
 					});

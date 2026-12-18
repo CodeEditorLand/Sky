@@ -125,17 +125,30 @@ interface SendToRequest {
 function SerializeIPC(Data: unknown): Uint8Array {
 	const Parts: Uint8Array[] = [];
 
+	function WriteBytes(Type: number, Bytes: Uint8Array): void {
+		Parts.push(new Uint8Array([Type]));
+
+		WriteVQL(Bytes.byteLength);
+
+		Parts.push(Bytes);
+	}
+
 	function Write(Value: unknown): void {
-		if (Value === undefined || Value === null) {
+		if (Value === undefined) {
 			Parts.push(new Uint8Array([0])); // Undefined
 		} else if (typeof Value === "string") {
-			const Encoded = new TextEncoder().encode(Value);
-
-			Parts.push(new Uint8Array([1])); // String
-
-			WriteVQL(Encoded.length);
-
-			Parts.push(Encoded);
+			WriteBytes(1, new TextEncoder().encode(Value)); // String
+		} else if (ArrayBuffer.isView(Value)) {
+			// Native Buffer (type 2): Uint8Array and friends.
+			WriteBytes(
+				2,
+				new Uint8Array(Value.buffer, Value.byteOffset, Value.byteLength),
+			);
+		} else if (Value instanceof ArrayBuffer) {
+			WriteBytes(2, new Uint8Array(Value));
+		} else if (IsVSBuffer(Value)) {
+			// VSBuffer (type 3): the workbench's buffer wrapper.
+			WriteBytes(3, Value.buffer.subarray(0, Value.byteLength));
 		} else if (Array.isArray(Value)) {
 			Parts.push(new Uint8Array([4])); // Array
 
@@ -190,6 +203,90 @@ function SerializeIPC(Data: unknown): Uint8Array {
 	}
 
 	return Result;
+}
+
+/**
+ * Whether a value is a VSBuffer (or a VSBuffer-shaped wrapper): a byte view
+ * with a `byteLength`. `SerializeIPC` writes it as protocol type 3.
+ */
+function IsVSBuffer(
+	Value: unknown,
+): Value is { buffer: Uint8Array; byteLength: number } {
+	if (typeof Value !== "object" || Value === null) return false;
+
+	const Candidate = Value as { buffer?: unknown; byteLength?: unknown };
+
+	return (
+		ArrayBuffer.isView(Candidate.buffer) &&
+		typeof Candidate.byteLength === "number"
+	);
+}
+
+/** A VSBuffer-shaped wrapper over bytes (`SerializeIPC` emits type 3). */
+function BufferValue(Bytes: Uint8Array): {
+	buffer: Uint8Array;
+	byteLength: number;
+} {
+	return { buffer: Bytes, byteLength: Bytes.byteLength };
+}
+
+/**
+ * Reshape a Mountain filesystem result into the wire shape VS Code's
+ * `DiskFileSystemProviderClient` expects:
+ * - `readFile` / `read` returning `{ buffer: number[] }` becomes a bare
+ *   VSBuffer (protocol type 3);
+ * - fd `read` returning `{ buffer, bytesRead }` becomes `[VSBuffer, bytesRead]`.
+ */
+function ShapeBinaryResult(Method: string, Result: unknown): unknown {
+	if (Method !== "readFile" && Method !== "read") return Result;
+
+	if (Result === null || typeof Result !== "object") return Result;
+
+	const Obj = Result as { buffer?: unknown; bytesRead?: unknown };
+
+	if (!Array.isArray(Obj.buffer)) return Result;
+
+	const Wrapped = BufferValue(new Uint8Array(Obj.buffer as number[]));
+
+	if (Method === "read" && typeof Obj.bytesRead === "number") {
+		return [Wrapped, Obj.bytesRead];
+	}
+
+	return Wrapped;
+}
+
+/**
+ * Convert binary values inside one Mountain parameter to the `{buffer:
+ * number[]}` shape Mountain's handlers read (`FileWriteNative`): a binary
+ * frame parsed off the wire is a `Uint8Array`, which JSON cannot carry as
+ * bytes.
+ */
+function ToTauriValue(Value: unknown): unknown {
+	if (ArrayBuffer.isView(Value)) {
+		return {
+			buffer: Array.from(
+				new Uint8Array(Value.buffer, Value.byteOffset, Value.byteLength),
+			),
+		};
+	}
+
+	if (Value instanceof ArrayBuffer) {
+		return { buffer: Array.from(new Uint8Array(Value)) };
+	}
+
+	if (Array.isArray(Value)) return Value.map(ToTauriValue);
+
+	if (Value !== null && typeof Value === "object") {
+		const Out: Record<string, unknown> = {};
+
+		for (const [Key, Each] of Object.entries(Value)) {
+			Out[Key] = ToTauriValue(Each);
+		}
+
+		return Out;
+	}
+
+	return Value;
 }
 
 /** Build a complete IPC message: serialize(header) + serialize(body) */
@@ -346,11 +443,9 @@ function CoerceTauriParameters(
 		return [];
 	}
 
-	if (Array.isArray(Body)) {
-		return Body;
-	}
+	const Args = Array.isArray(Body) ? Body : [Body];
 
-	return [Body];
+	return Args.map(ToTauriValue);
 }
 
 /**
@@ -485,7 +580,7 @@ class IPCRendererImpl implements IpcRenderer {
 							const Response = BuildIPCMessage(
 								[201, RequestID],
 
-								Result,
+								ShapeBinaryResult(MethodName, Result),
 							);
 
 							this.emitMessage(Response);
@@ -983,6 +1078,8 @@ export function installIPCRendererShim(): void {
 // ============================================================================
 
 export { IPCRendererImpl as IPCRendererClass };
+
+export { BuildIPCMessage, ParseIPCMessage, SerializeIPC };
 
 export default {
 	install: installIPCRendererShim,

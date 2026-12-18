@@ -17,6 +17,8 @@
  * `UserInterfaceProvider` fires.
  */
 
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 export default async (Dependencies: {
 	Register: (
 		Channel: string,
@@ -48,7 +50,7 @@ export default async (Dependencies: {
 	//   Promise/pending: { RequestIdentifier, Payload: { Severity, Message, Options } }
 	// The Promise shape carries a RequestIdentifier; the resolve path mirrors
 	// the quick-pick / input-box flow.
-	await Register("sky://ui/show-message-request", (RawPayload: unknown) => {
+	await Register(SkyEvent.UIShowMessageRequest, (RawPayload: unknown) => {
 		const Raw = RawPayload as ShowMessageRequest | undefined;
 
 		if (Raw?.RequestIdentifier) {
@@ -185,7 +187,7 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 	});
 
 	await Register(
-		"sky://ui/show-input-box-request",
+		SkyEvent.UIShowInputBoxRequest,
 
 		(Raw: unknown) => {
 			const { RequestIdentifier, Payload } = Raw as {
@@ -275,7 +277,7 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 	);
 
 	await Register(
-		"sky://ui/show-quick-pick-request",
+		SkyEvent.UIShowQuickPickRequest,
 
 		(Raw: unknown) => {
 			const { RequestIdentifier, Payload } = Raw as {

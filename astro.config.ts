@@ -208,19 +208,17 @@ export default defineConfig({
 						)[0];
 
 					if (Maintain) {
-						try {
-							const Out = execFileSync(Maintain, ["Place"], {
-								cwd: LandRoot,
-								encoding: "utf8",
-							});
+						// A failed placement is a failed build, not a warning: the
+						// declared page would be missing from the served tree.
+						const Out = execFileSync(Maintain, ["Place"], {
+							cwd: LandRoot,
+							encoding: "utf8",
+						});
 
-							console.log(`[Place] ${Out.trim()}`);
-						} catch (Error) {
-							console.warn("[Place] Maintain Place failed:", Error);
-						}
+						console.log(`[Place] ${Out.trim()}`);
 					} else {
-						console.warn(
-							"[Place] Maintain binary not built - run `Maintain Place` after this build to apply the declared placements",
+						throw new Error(
+							"[Place] Maintain binary not built - build Maintain before the Sky build so the declared placements can run",
 						);
 					}
 

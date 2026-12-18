@@ -100,13 +100,15 @@ interface ServiceProxy {
 // Tauri Integration
 // ============================================================================
 
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 /**
  * Invoke Tauri command with proper error handling
  */
 async function invokeTauri<T>(
 	command: string,
 
-	args: Record<string, unknown> = {},
+	args: unknown = {},
 ): Promise<T> {
 	try {
 		// Tauri 2.x: core.invoke, Tauri 1.x: invoke
@@ -131,7 +133,10 @@ async function invokeTauri<T>(
 				})) as T;
 			}
 
-			return (await Invoke(command, args)) as T;
+			return (await Invoke(
+				command,
+				args as Record<string, unknown>,
+			)) as T;
 		}
 
 		throw new Error(`Tauri invoke not available for command: ${command}`);
@@ -619,44 +624,52 @@ export const StorageService: ServiceProxy = Object.assign(
 		 * Get item from storage
 		 */
 		async getItem(key: string): Promise<string | null> {
-			return await invokeTauri<string | null>("storage:get_item", {
-				key,
-			});
+			return await invokeTauri<string | null>(Channel.StorageGet, [key]);
 		},
 
 		/**
 		 * Set item in storage
 		 */
 		async setItem(key: string, value: string): Promise<boolean> {
-			return await invokeTauri<boolean>("storage:set_item", {
-				key,
-				value,
-			});
+			await invokeTauri<null>(Channel.StorageSet, [key, value]);
+
+			return true;
 		},
 
 		/**
 		 * Remove item from storage
 		 */
 		async removeItem(key: string): Promise<boolean> {
-			return await invokeTauri<boolean>("storage:remove_item", { key });
+			await invokeTauri<null>(Channel.StorageDelete, [key]);
+
+			return true;
 		},
 
 		/**
 		 * Get all items in storage
 		 */
 		async getAllItems(): Promise<Record<string, string>> {
-			return await invokeTauri<Record<string, string>>(
-				"storage:get_all_items",
+			const Pairs = await invokeTauri<Array<[string, string]>>(
+				Channel.StorageGetItems,
 
-				{},
+				[],
 			);
+
+			return Object.fromEntries(Pairs ?? []);
 		},
 
 		/**
-		 * Clear all storage
+		 * Clear all storage: read the key set and delete each key through
+		 * Mountain's `storage:delete` (there is no `storage:clear` channel).
 		 */
 		async clear(): Promise<boolean> {
-			return await invokeTauri<boolean>("storage:clear", {});
+			const Keys = await invokeTauri<string[]>(Channel.StorageKeys, []);
+
+			for (const Key of Keys ?? []) {
+				await invokeTauri<null>(Channel.StorageDelete, [Key]);
+			}
+
+			return true;
 		},
 	},
 );

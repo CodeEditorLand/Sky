@@ -591,10 +591,25 @@ class IPCRendererImpl implements IpcRenderer {
 									? Cause.message
 									: String(Cause);
 
+							// `ChannelClient` reads `data.message` / `data.name` /
+							// `data.stack` off a PromiseError response; a bare
+							// string yields `Error("undefined")`.
 							const Response = BuildIPCMessage(
 								[202, RequestID],
 
-								Message,
+								{
+									message: Message,
+
+									name:
+										Cause instanceof Error
+											? Cause.name
+											: "Error",
+
+									stack:
+										Cause instanceof Error && Cause.stack
+											? Cause.stack.split("\n")
+											: undefined,
+								},
 							);
 
 							this.emitMessage(Response);
@@ -618,11 +633,11 @@ class IPCRendererImpl implements IpcRenderer {
 				) {
 					const ErrorMessage = StubResponse.slice(13);
 
-					// PromiseError format: [202, requestId], errorMessage
+					// PromiseError format: [202, requestId], { message, name }
 					const Response = BuildIPCMessage(
 						[202, RequestID],
 
-						ErrorMessage,
+						{ message: ErrorMessage, name: "Error" },
 					);
 
 					setTimeout(() => this.emitMessage(Response), 0);

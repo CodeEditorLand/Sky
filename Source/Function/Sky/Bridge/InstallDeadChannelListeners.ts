@@ -270,7 +270,10 @@ export default async (Dependencies: {
 
 		[SkyEvent.TestPayload, "cel:test:payload"],
 
-		[SkyEvent.WebviewConfigurationUpdate, "cel:webview:configuration-update"],
+		[
+			SkyEvent.WebviewConfigurationUpdate,
+			"cel:webview:configuration-update",
+		],
 
 		[SkyEvent.WebviewKeybindingsUpdate, "cel:webview:keybindings-update"],
 

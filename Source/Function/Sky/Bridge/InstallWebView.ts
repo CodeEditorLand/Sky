@@ -24,6 +24,8 @@
  * service isn't in `__CEL_SERVICES__` yet - see ExposeWorkbenchAccessor).
  */
 
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 export default async (Dependencies: {
 	Register: (
 		Channel: string,
@@ -567,7 +569,7 @@ export default async (Dependencies: {
 	// (registered above for raw extension postMessage) dispatches a
 	// `cel:webview:post-message` DOM event regardless. Forward into
 	// the parked workbench view's webview when a viewId match exists.
-	await Register("sky://webview/postMessage", (Payload: any) => {
+	await Register(SkyEvent.WebviewPostMessage, (Payload: any) => {
 		const ViewID: string = String(Payload?.viewId ?? "");
 
 		const Handle: string | number =

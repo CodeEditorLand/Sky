@@ -13,8 +13,8 @@
  * build context logging to `Element/Sky/Source/Function/Debug.ts`.
  *--------------------------------------------------------------------------------------------*/
 
-import { existsSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { existsSync, statSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { request } from "node:https";
 import { createRequire } from "node:module";
@@ -193,7 +193,10 @@ export default defineConfig({
 					// Rest tree, ...) are declared rows applied by Maintain's
 					// `Place` reducer; the build invokes the verb instead of
 					// carrying an inline copy.
-					const LandRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+					const LandRoot = resolve(
+						dirname(fileURLToPath(import.meta.url)),
+						"../..",
+					);
 
 					// Pick the newest built binary: a stale release build beside a
 					// fresh debug build would run an older verb surface.
@@ -203,8 +206,7 @@ export default defineConfig({
 					]
 						.filter((Each) => existsSync(Each))
 						.sort(
-							(A, B) =>
-								statSync(B).mtimeMs - statSync(A).mtimeMs,
+							(A, B) => statSync(B).mtimeMs - statSync(A).mtimeMs,
 						)[0];
 
 					if (Maintain) {

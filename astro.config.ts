@@ -14,7 +14,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { existsSync } from "node:fs";
-import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { readFile, writeFile } from "node:fs/promises";
 import { request } from "node:https";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
@@ -33,7 +34,6 @@ import { defineConfig } from "astro/config";
 // IMPORT CONTEXT & TRIGGER DEBUG LOGGING
 // -----------------------------------------------------------------------------
 import { External, Host, Link, On } from "./Source/Function/Debug";
-import { NodeShell } from "./Source/Shell/Node";
 
 // Rest is a pnpm dependency of this package - `node_modules/@codeeditorland/rest`
 // is a link to `Element/Rest` - so the tree it publishes is found through the
@@ -189,17 +189,32 @@ export default defineConfig({
 
 					const TargetDir = fileURLToPath(dir);
 
-					// The node-served dispersion: Sky's Node shell is the page
-					// the server renders. Place it where `webClientServer`
-					// reads it (declared once as `NodeShell.Placement`).
-					const NodePage = join(TargetDir, "Node", "index.html");
+					// Build-time placements (Sky's Node shell page into the
+					// Rest tree, ...) are declared rows applied by Maintain's
+					// `Place` reducer; the build invokes the verb instead of
+					// carrying an inline copy.
+					const LandRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
-					if (existsSync(NodePage)) {
-						const At = join(RestTree, NodeShell.Placement);
+					const Maintain = [
+						join(LandRoot, "Target/release/Maintain"),
+						join(LandRoot, "Target/debug/Maintain"),
+					].find((Each) => existsSync(Each));
 
-						await mkdir(dirname(At), { recursive: true });
+					if (Maintain) {
+						try {
+							const Out = execFileSync(Maintain, ["Place"], {
+								cwd: LandRoot,
+								encoding: "utf8",
+							});
 
-						await copyFile(NodePage, At);
+							console.log(`[Place] ${Out.trim()}`);
+						} catch (Error) {
+							console.warn("[Place] Maintain Place failed:", Error);
+						}
+					} else {
+						console.warn(
+							"[Place] Maintain binary not built - run `Maintain Place` after this build to apply the declared placements",
+						);
 					}
 
 					const Destination = join(

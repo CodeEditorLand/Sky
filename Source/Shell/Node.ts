@@ -19,7 +19,8 @@ export const NodeShell = {
 
 	Style: "vs/code/browser/workbench/workbench.css",
 
-	// Where Rest must place the rendered page inside the tree.
+	// Where the `Sky/NodeShell` Placement row places the rendered page
+	// (`Store::Placement::Defaults`) - Maintain's `Place` reducer applies it.
 	Placement: "out/vs/code/browser/workbench/workbench.html",
 
 	// Every slot `renderWorkbenchTemplate` substitutes. A page missing one of

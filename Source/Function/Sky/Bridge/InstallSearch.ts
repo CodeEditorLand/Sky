@@ -83,6 +83,7 @@ export default async (Dependencies: {
 
 	Register?: (
 		Channel: string,
+
 		Handler: (Payload: any) => void,
 	) => Promise<void>;
 }): Promise<void> => {
@@ -279,11 +280,9 @@ export default async (Dependencies: {
 					M.contextBefore.length > 0 || M.contextAfter.length > 0;
 
 				const PreviewText = HasContext
-					? [
-							...M.contextBefore,
-							M.preview,
-							...M.contextAfter,
-						].join("\n")
+					? [...M.contextBefore, M.preview, ...M.contextAfter].join(
+							"\n",
+						)
 					: M.preview;
 
 				const PreviewLine = M.contextBefore.length;

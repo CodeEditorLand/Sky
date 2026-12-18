@@ -42,15 +42,17 @@ const DispatchDecorationBatch = (
 	}
 };
 
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;
 }): Promise<void> => {
 	const { Register } = Dependencies;
 
 	// Tasks
-	await Register("sky://task/execute", SimpleRelay("cel:task:execute"));
+	await Register(SkyEvent.TaskExecute, SimpleRelay("cel:task:execute"));
 
-	await Register("sky://task/terminate", SimpleRelay("cel:task:terminate"));
+	await Register(SkyEvent.TaskTerminate, SimpleRelay("cel:task:terminate"));
 
 	// sky://workspace/applyEdit and sky://window/showTextDocument have real
 	// handlers in InstallEditorAndOutput.ts that wire BulkEditService and
@@ -162,7 +164,7 @@ export default async (Dependencies: {
 	// extension `postMessage` path emits `{ handle, message }` on the
 	// kebab-case channel.
 	await Register(
-		"sky://webview/message",
+		SkyEvent.WebviewMessage,
 
 		({ panelId, method, params }: any) => {
 			document.dispatchEvent(

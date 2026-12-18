@@ -46,6 +46,8 @@ type CelSCMShim = {
 	ResourceGroupsEmitter: any;
 };
 
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 export default async (Dependencies: {
 	Register: (
 		Channel: string,
@@ -654,7 +656,7 @@ export default async (Dependencies: {
 		} catch {}
 	};
 
-	await Register("sky://scm/register", (Payload: any) => {
+	await Register(SkyEvent.SCMRegister, (Payload: any) => {
 		document.dispatchEvent(
 			new CustomEvent("cel:scm:register", { detail: Payload }),
 		);
@@ -662,7 +664,7 @@ export default async (Dependencies: {
 		TryRegisterSCMProvider(Payload);
 	});
 
-	await Register("sky://scm/registerGroup", (Payload: any) => {
+	await Register(SkyEvent.SCMRegisterGroup, (Payload: any) => {
 		document.dispatchEvent(
 			new CustomEvent("cel:scm:registerGroup", { detail: Payload }),
 		);
@@ -676,7 +678,7 @@ export default async (Dependencies: {
 
 		TryUnregisterSCMProvider(Payload);
 	});
-	await Register("sky://scm/updateGroup", (Payload: any) => {
+	await Register(SkyEvent.SCMUpdateGroup, (Payload: any) => {
 		document.dispatchEvent(
 			new CustomEvent("cel:scm:updateGroup", { detail: Payload }),
 		);
@@ -688,7 +690,7 @@ export default async (Dependencies: {
 	// updates `sourceControl.inputBox.value`, `commitTemplate`, or similar
 	// via `$scm:updateSourceControl`. We find the matching shim's InputModel
 	// and apply the new value so the workbench commit input shows the extension-set text.
-	await Register("sky://scm/provider/changed", (Payload: any) => {
+	await Register(SkyEvent.SCMProviderChanged, (Payload: any) => {
 		const Handle: number | undefined =
 			typeof Payload?.handle === "number" ? Payload.handle : undefined;
 

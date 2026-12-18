@@ -35,6 +35,7 @@
 
 import { ChannelEventBridge } from "@codeeditorland/wind/Target/IPC/ChannelEvent.js";
 import { ResolveRoute } from "@codeeditorland/wind/Target/IPC/ChannelRoute.js";
+import { StubChannels } from "@codeeditorland/wind/Target/IPC/ChannelStub.js";
 
 interface IPCRendererEvent {
 	sender: { send: (Channel: string, ...Args: unknown[]) => void };
@@ -644,7 +645,12 @@ class IPCRendererImpl implements IpcRenderer {
 
 	/**
 	 * Get a stub response for a channel method call.
-	 * These stubs allow the workbench to initialize without a real main process.
+	 *
+	 * The table is `StubChannels` (Wind's `IPC/ChannelStub.ts`), the same
+	 * definition `TauriMainProcessService` reads. A channel/method absent from
+	 * the table has no stub and returns `undefined`; the caller then either
+	 * treats the value as absent or the call was routed live via
+	 * `ResolveRoute` and never reaches this table.
 	 */
 	private getStubResponse(
 		Channel: string,
@@ -653,64 +659,21 @@ class IPCRendererImpl implements IpcRenderer {
 
 		_Args: unknown,
 	): unknown {
-		switch (Channel) {
-			case "logger":
-				// LoggerChannelClient: createLogger, log, setVisibility, etc.
-				return undefined;
+		const Stubs = (
+			StubChannels as unknown as Record<
+				string,
+				Record<string, unknown> | undefined
+			>
+		)[Channel];
 
-			case "policy":
-				// PolicyChannelClient: listen, serialize
-				if (Method === "serialize") return {};
-
-				return undefined;
-
-			case "sign":
-				// SignService: sign, createNewMessage, validate
-				return "";
-
-			case "userDataProfiles":
-				// UserDataProfilesService: various profile ops
-				return undefined;
-
-			case "keyboardLayout":
-				// NativeKeyboardLayoutService: getKeyboardLayoutData
-				if (Method === "getKeyboardLayoutData") {
-					return {
-						keyboardLayoutInfo: {
-							model: "pc105",
-
-							layout: "us",
-
-							variant: "",
-
-							options: "",
-
-							rules: "",
-						},
-
-						keyboardMapping: {},
-					};
-				}
-
-				return undefined;
-
-			// `storage` and `configuration` channels: routed live via
-			// `MapChannelMethodToTauri` so the workbench persists UI state
-			// and settings through Mountain instead of an in-memory stub.
-			case "sharedProcess":
-				// SharedProcessService: when, dispose
-				return undefined;
-
-			// NOTE: `localFilesystem`, `storage`, `configuration` used to
-			// return sentinel stubs here. They are now routed live to
-			// Mountain via `MapChannelMethodToTauri` in `handleBinaryIPC`
-			// so the explorer, search, settings, and workspace-storage
-			// paths reach the real filesystem instead of receiving a
-			// synthetic FileNotFound.
-
-			default:
-				return undefined;
+		if (
+			Stubs !== undefined &&
+			Object.prototype.hasOwnProperty.call(Stubs, Method)
+		) {
+			return Stubs[Method];
 		}
+
+		return undefined;
 	}
 
 	/**

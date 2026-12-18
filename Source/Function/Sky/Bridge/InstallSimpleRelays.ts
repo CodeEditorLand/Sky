@@ -98,39 +98,39 @@ const NotificationShowHandler: Handler = (Payload: any): void => {
 };
 
 const Relays: Array<readonly [string, Handler]> = [
-	["sky://notification/show", NotificationShowHandler],
+	[SkyEvent.NotificationShow, NotificationShowHandler],
 
 	[
-		"sky://notification/progress-begin",
+		SkyEvent.NotificationProgressBegin,
 
 		SimpleRelay("cel:notification:progress-begin"),
 	],
 
 	[
-		"sky://notification/progress-update",
+		SkyEvent.NotificationProgressUpdate,
 
 		SimpleRelay("cel:notification:progress-update"),
 	],
 
 	[
-		"sky://notification/progress-end",
+		SkyEvent.NotificationProgressEnd,
 
 		SimpleRelay("cel:notification:progress-end"),
 	],
 
-	["sky://quickpick/show", SimpleRelay("cel:quickpick:show")],
+	[SkyEvent.QuickPickShow, SimpleRelay("cel:quickpick:show")],
 
-	["sky://input-box/show", SimpleRelay("cel:input-box:show")],
+	[SkyEvent.InputBoxShow, SimpleRelay("cel:input-box:show")],
 
-	["sky://dialog/open", SimpleRelay("cel:dialog:open")],
+	[SkyEvent.DialogOpen, SimpleRelay("cel:dialog:open")],
 
-	["sky://dialog/save", SimpleRelay("cel:dialog:save")],
+	[SkyEvent.DialogSave, SimpleRelay("cel:dialog:save")],
 
-	["sky://lifecycle/willShutdown", SimpleRelay("cel:lifecycle:willShutdown")],
+	[SkyEvent.LifecycleWillShutdown, SimpleRelay("cel:lifecycle:willShutdown")],
 
-	["sky://lifecycle/phaseChanged", PhaseRelay],
+	[SkyEvent.LifecyclePhaseChanged, PhaseRelay],
 
-	["sky://statusbar/set-message", SimpleRelay("cel:statusbar:set-message")],
+	[SkyEvent.StatusBarSetMessage, SimpleRelay("cel:statusbar:set-message")],
 
 	// `sky://languages/setDocumentLanguage` - Cocoon called
 	// `vscode.languages.setTextDocumentLanguage(doc, lang)`. Relay as a
@@ -138,7 +138,7 @@ const Relays: Array<readonly [string, Handler]> = [
 	// language directly so highlighting / tokenisation switch in place
 	// without re-opening the file.
 	[
-		"sky://languages/setDocumentLanguage",
+		SkyEvent.LanguagesSetDocumentLanguage,
 
 		(Payload: any): void => {
 			document.dispatchEvent(
@@ -193,7 +193,7 @@ const Relays: Array<readonly [string, Handler]> = [
 	// `sky://tree-view/reveal` - extension called `treeView.reveal(element)`.
 	// Opens and focuses the specified tree view panel in the workbench.
 	[
-		"sky://tree-view/reveal",
+		SkyEvent.TreeViewReveal,
 
 		({ viewId }: any): void => {
 			if (!viewId) return;
@@ -218,7 +218,7 @@ const Relays: Array<readonly [string, Handler]> = [
 	// Relay as DOM event AND directly call Monaco's API so bracket-matching,
 	// auto-indent, and comment-toggling work for the configured language.
 	[
-		"sky://language/configure",
+		SkyEvent.LanguageConfigure,
 
 		(Payload: any): void => {
 			document.dispatchEvent(
@@ -247,6 +247,8 @@ const Relays: Array<readonly [string, Handler]> = [
 		},
 	],
 ];
+
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;

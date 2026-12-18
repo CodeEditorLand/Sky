@@ -25,6 +25,8 @@
  * MainThreadDiagnostics does when diagnostics first arrive.
  */
 
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 export default async (Dependencies: {
 	Register: (
 		Channel: string,
@@ -84,7 +86,7 @@ export default async (Dependencies: {
 		});
 	};
 
-	await Register("sky://diagnostics/changed", (Payload: any) => {
+	await Register(SkyEvent.DiagnosticsChanged, (Payload: any) => {
 		const Services = GetServices();
 
 		const Markers = (Services as any)?.Markers;

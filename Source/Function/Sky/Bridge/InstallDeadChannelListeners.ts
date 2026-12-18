@@ -42,6 +42,8 @@ interface ServicesProbe {
 	};
 }
 
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 export default async (Dependencies: {
 	Register: (
 		Channel: string,
@@ -59,7 +61,7 @@ export default async (Dependencies: {
 	// reads `Detail.viewId` and binds a `dataProvider` against the
 	// workbench's `TreeViewByViewId` map - dispatching the event is
 	// the only signal it needs.
-	await Register("sky://tree-view/create", (Payload: unknown) => {
+	await Register(SkyEvent.TreeViewCreate, (Payload: unknown) => {
 		document.dispatchEvent(
 			new CustomEvent("cel:tree-view:create", { detail: Payload }),
 		);
@@ -69,7 +71,7 @@ export default async (Dependencies: {
 	// per-target cache so downstream `onDidChangeConfiguration`
 	// listeners (editor, themes, extensions) see the new values
 	// without waiting for the next workbench tick.
-	await Register("sky://configuration/changed", (Payload: unknown) => {
+	await Register(SkyEvent.ConfigurationChanged, (Payload: unknown) => {
 		try {
 			const Config = GetServices()?.Configuration;
 
@@ -134,7 +136,7 @@ export default async (Dependencies: {
 		}
 	};
 
-	await Register("sky://extensions/installed", (Payload: unknown) => {
+	await Register(SkyEvent.ExtensionsInstalled, (Payload: unknown) => {
 		RefreshExtensionsView(GetServices());
 
 		document.dispatchEvent(
@@ -142,7 +144,7 @@ export default async (Dependencies: {
 		);
 	});
 
-	await Register("sky://extensions/uninstalled", (Payload: unknown) => {
+	await Register(SkyEvent.ExtensionsUninstalled, (Payload: unknown) => {
 		RefreshExtensionsView(GetServices());
 
 		document.dispatchEvent(
@@ -199,7 +201,7 @@ export default async (Dependencies: {
 	// `IStatusbarService.addEntry(...)` and stashes the accessor in
 	// the shared `StatusbarAccessors` map - identical to the path
 	// `sky://statusbar/set-entry` already takes.
-	await Register("sky://statusbar/create", (Payload: unknown) => {
+	await Register(SkyEvent.StatusBarCreate, (Payload: unknown) => {
 		try {
 			SetOrUpdateEntry(Payload);
 		} catch (Error) {
@@ -221,7 +223,7 @@ export default async (Dependencies: {
 	// Terminal pid. Stash the pid in `globalThis.__CEL_TERMINAL_PIDS__`
 	// so synchronous lookups don't have to wait for an async DOM
 	// event round-trip.
-	await Register("sky://terminal/processId", (Payload: unknown) => {
+	await Register(SkyEvent.TerminalProcessId, (Payload: unknown) => {
 		try {
 			const Map_ =
 				globalThis.__CEL_TERMINAL_PIDS__ ??
@@ -247,13 +249,13 @@ export default async (Dependencies: {
 	// `IDebugService.adapterManager.registerDebugAdapterDescriptorFactory`
 	// is the workbench API but registering an adapter from Sky
 	// requires a real factory descriptor we don't currently mint.
-	await Register("sky://debug/start", (Payload: unknown) => {
+	await Register(SkyEvent.DebugStart, (Payload: unknown) => {
 		document.dispatchEvent(
 			new CustomEvent("cel:debug:start", { detail: Payload }),
 		);
 	});
 
-	await Register("sky://debug/register", (Payload: unknown) => {
+	await Register(SkyEvent.DebugRegister, (Payload: unknown) => {
 		document.dispatchEvent(
 			new CustomEvent("cel:debug:register", { detail: Payload }),
 		);

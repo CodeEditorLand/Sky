@@ -189,6 +189,10 @@ export default async (Dependencies: {
 			lineNumber: number;
 
 			columns: Array<{ start: number; end: number }>;
+
+			contextBefore: string[];
+
+			contextAfter: string[];
 		};
 		const PerLineMatches: LineHit[] = Array.isArray(Hit?.matches)
 			? Hit.matches.map((Inner: any) => ({
@@ -202,6 +206,16 @@ export default async (Dependencies: {
 								end: Number(C?.end ?? 0),
 							}))
 						: [],
+					contextBefore: Array.isArray(Inner?.contextBefore)
+						? Inner.contextBefore.map((Each: unknown) =>
+								String(Each ?? ""),
+							)
+						: [],
+					contextAfter: Array.isArray(Inner?.contextAfter)
+						? Inner.contextAfter.map((Each: unknown) =>
+								String(Each ?? ""),
+							)
+						: [],
 				}))
 			: // Backwards-compat: also accept a flat per-hit shape
 				// `{ uri, lineNumber, preview }` for any future Mountain
@@ -213,6 +227,8 @@ export default async (Dependencies: {
 							Hit?.lineNumber ?? Hit?.line_number ?? 1,
 						),
 						columns: [],
+						contextBefore: [],
+						contextAfter: [],
 					},
 				];
 		return {
@@ -256,6 +272,22 @@ export default async (Dependencies: {
 				// also off-by-one (line and column too high by 1).
 				const SourceLine = Math.max(0, M.lineNumber - 1);
 
+				// Context lines ride above/below the matched line inside
+				// `previewText`; `PreviewLine` is the matched line's 0-based
+				// line within that joined text.
+				const HasContext =
+					M.contextBefore.length > 0 || M.contextAfter.length > 0;
+
+				const PreviewText = HasContext
+					? [
+							...M.contextBefore,
+							M.preview,
+							...M.contextAfter,
+						].join("\n")
+					: M.preview;
+
+				const PreviewLine = M.contextBefore.length;
+
 				const RangeLocations =
 					M.columns.length > 0
 						? M.columns.map((C) => ({
@@ -266,9 +298,9 @@ export default async (Dependencies: {
 									endColumn: C.end,
 								},
 								preview: {
-									startLineNumber: 0,
+									startLineNumber: PreviewLine,
 									startColumn: C.start,
-									endLineNumber: 0,
+									endLineNumber: PreviewLine,
 									endColumn: C.end,
 								},
 							}))
@@ -281,16 +313,16 @@ export default async (Dependencies: {
 										endColumn: M.preview.length,
 									},
 									preview: {
-										startLineNumber: 0,
+										startLineNumber: PreviewLine,
 										startColumn: 0,
-										endLineNumber: 0,
+										endLineNumber: PreviewLine,
 										endColumn: M.preview.length,
 									},
 								},
 							];
 
 				return {
-					previewText: M.preview,
+					previewText: PreviewText,
 					rangeLocations: RangeLocations,
 				};
 			}),
@@ -331,9 +363,15 @@ export default async (Dependencies: {
 				.toString(36)
 				.slice(2)}`;
 
+			// Files already fed to the workbench through a progress batch;
+			// the final loop skips them so a file is never reported twice.
+			const Delivered = new Set<string>();
+
 			if (typeof OnProgress === "function") {
 				ProgressHandlers.set(ClientID, (Files: any[]) => {
 					for (const Hit of Files) {
+						Delivered.add(String(Hit?.resource ?? ""));
+
 						try {
 							OnProgress?.(MatchFromHit(Hit));
 						} catch (ProgressErr) {
@@ -392,7 +430,10 @@ export default async (Dependencies: {
 
 					LineMatchCount += Match.results?.length ?? 0;
 
-					if (HasOnProgress) {
+					if (
+						HasOnProgress &&
+						!Delivered.has(String((Hit as any)?.resource ?? ""))
+					) {
 						try {
 							OnProgress?.(Match);
 

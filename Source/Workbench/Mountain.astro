@@ -30,12 +30,10 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 	     masks real issues and pushes everything gated on phase 3 /
 	     4 out by seconds. -->
 	<script type="module">
+		import { TauriInvoke } from "../Function/Polyfill/Tauri.js";
+
 		performance.mark("land:mountain:phase:script:start");
-		const PhaseInvoke =
-			globalThis.__TAURI_INTERNALS__?.invoke ??
-			globalThis.__TAURI__?.invoke ??
-			globalThis.__TAURI__?.core?.invoke ??
-			null;
+		const PhaseInvoke = TauriInvoke() ?? null;
 		if (!PhaseInvoke) {
 			performance.mark("land:mountain:phase:invoke-unavailable");
 			console.warn(

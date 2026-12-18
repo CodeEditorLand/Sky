@@ -27,6 +27,8 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 import { Relay, SimpleRelay } from "./Relay.js";
 
+import { ToMountain } from "./Diagnostic.js";
+
 import { TauriInvoke } from "../../Polyfill/Tauri.js";
 
 export default async (Dependencies: {
@@ -40,7 +42,7 @@ export default async (Dependencies: {
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 }): Promise<void> => {
-	const { Register, ApplyHTMLToWebView, Invoke } = Dependencies;
+	const { Register, ApplyHTMLToWebView } = Dependencies;
 
 	// Per-view pending HTML cache. setHtml notifications can race ahead of
 	// the WebviewViewService resolver chain: an extension may set
@@ -327,13 +329,10 @@ export default async (Dependencies: {
 		if (!WebViewCreateFirstLogged) {
 			WebViewCreateFirstLogged = true;
 
-			Invoke("MountainIPCInvoke", {
-				method: "diagnostic:log",
-				params: [
-					"webview-bridge",
-					`first-create handle=${String(Handle)} viewType=${ViewType} title=${Title} backedBy=${RealOverlayWebview ? "WebviewInput" : "placeholder"}`,
-				],
-			}).catch(() => {});
+			ToMountain(
+				"webview-bridge",
+				`first-create handle=${String(Handle)} viewType=${ViewType} title=${Title} backedBy=${RealOverlayWebview ? "WebviewInput" : "placeholder"}`,
+			);
 		}
 	});
 
@@ -422,13 +421,10 @@ export default async (Dependencies: {
 			const ScriptMatch = HTMLString.match(
 				/<script[^>]+src=["']([^"']+)["']/,
 			);
-			Invoke("MountainIPCInvoke", {
-				method: "diagnostic:log",
-				params: [
-					"webview-bridge",
-					`first-set-html viewId=${ViewID} handle=${String(Handle)} htmlLen=${HTMLString.length} parkedViewFound=${!!ParkedView} applied=${Applied} hasRegistry=${!!Registry} hasHandleRegistry=${!!HandleRegistry} scriptSrc=${ScriptMatch?.[1] ?? "<none>"} snapshot=${JSON.stringify(Snapshot)}`,
-				],
-			}).catch(() => {});
+			ToMountain(
+				"webview-bridge",
+				`first-set-html viewId=${ViewID} handle=${String(Handle)} htmlLen=${HTMLString.length} parkedViewFound=${!!ParkedView} applied=${Applied} hasRegistry=${!!Registry} hasHandleRegistry=${!!HandleRegistry} scriptSrc=${ScriptMatch?.[1] ?? "<none>"} snapshot=${JSON.stringify(Snapshot)}`,
+			);
 			// Store globally so the debug server /eval can query it
 			(globalThis as any).__CEL_LAST_SET_HTML_INFO__ = {
 				viewId: ViewID,
@@ -642,13 +638,10 @@ export default async (Dependencies: {
 		if (!WebViewRegisterViewFirstLogged) {
 			WebViewRegisterViewFirstLogged = true;
 
-			Invoke("MountainIPCInvoke", {
-				method: "diagnostic:log",
-				params: [
-					"webview-bridge",
-					`first-registerView viewId=${ViewID} handle=${String(Handle)} hasArgs=${Array.isArray(Payload?.args)} hasViewIdKey=${typeof Payload?.viewId !== "undefined"} hasServices=${typeof (globalThis as any).__CEL_SERVICES__ === "object"} hasRegister=${typeof (globalThis as any).__CEL_SERVICES__?.WebviewViews?.register === "function"}`,
-				],
-			}).catch(() => {});
+			ToMountain(
+				"webview-bridge",
+				`first-registerView viewId=${ViewID} handle=${String(Handle)} hasArgs=${Array.isArray(Payload?.args)} hasViewIdKey=${typeof Payload?.viewId !== "undefined"} hasServices=${typeof (globalThis as any).__CEL_SERVICES__ === "object"} hasRegister=${typeof (globalThis as any).__CEL_SERVICES__?.WebviewViews?.register === "function"}`,
+			);
 		}
 
 		if (!ViewID) return;
@@ -674,13 +667,10 @@ export default async (Dependencies: {
 				payload: Payload,
 			});
 		} catch (DispatchError) {
-			Invoke("MountainIPCInvoke", {
-				method: "diagnostic:log",
-				params: [
-					"sky-bridge",
-					`webview/registerView CustomEvent dispatch failed for ${ViewID}: ${DispatchError instanceof Error ? DispatchError.message : String(DispatchError)}`,
-				],
-			}).catch(() => {});
+			ToMountain(
+				"sky-bridge",
+				`webview/registerView CustomEvent dispatch failed for ${ViewID}: ${DispatchError instanceof Error ? DispatchError.message : String(DispatchError)}`,
+			);
 		}
 
 		// Failure-only trace - the original log fired on every
@@ -692,13 +682,10 @@ export default async (Dependencies: {
 			const Services: any = (globalThis as any).__CEL_SERVICES__;
 
 			if (!Services?.WebviewViews?.register) {
-				Invoke("MountainIPCInvoke", {
-					method: "diagnostic:log",
-					params: [
-						"webview-bridge",
-						`registerView viewId=${ViewID} handle=${Handle} hasRegister=false`,
-					],
-				}).catch(() => {});
+				ToMountain(
+					"webview-bridge",
+					`registerView viewId=${ViewID} handle=${Handle} hasRegister=false`,
+				);
 
 				return;
 			}
@@ -717,13 +704,10 @@ export default async (Dependencies: {
 					// "workbench never called us" from "workbench called
 					// us but something inside this callback errored".
 					try {
-						Invoke("MountainIPCInvoke", {
-							method: "diagnostic:log",
-							params: [
-								"webview-bridge",
-								`resolve-enter viewId=${ViewID} handle=${String(Handle)} hasWebView=${!!WebviewView?.webview}`,
-							],
-						}).catch(() => {});
+						ToMountain(
+							"webview-bridge",
+							`resolve-enter viewId=${ViewID} handle=${String(Handle)} hasWebView=${!!WebviewView?.webview}`,
+						);
 					} catch {
 						/* invoke may be unavailable mid-teardown */
 					}
@@ -792,13 +776,10 @@ export default async (Dependencies: {
 							ReplayApplied = ApplyHTML(WebviewView, PendingHTML);
 						}
 
-						Invoke("MountainIPCInvoke", {
-							method: "diagnostic:log",
-							params: [
-								"webview-bridge",
-								`resolve viewId=${ViewID} handle=${String(Handle)} hasWebView=${!!WebviewView?.webview} replayApplied=${String(ReplayApplied)} replayLen=${PendingHTML.length}`,
-							],
-						}).catch(() => {});
+						ToMountain(
+							"webview-bridge",
+							`resolve viewId=${ViewID} handle=${String(Handle)} hasWebView=${!!WebviewView?.webview} replayApplied=${String(ReplayApplied)} replayLen=${PendingHTML.length}`,
+						);
 					} catch (_e) {
 						/* ignore */
 					}
@@ -916,13 +897,10 @@ export default async (Dependencies: {
 								new Promise<void>((TimeoutResolve) => {
 									ResolveViewTimeout = window.setTimeout(
 										() => {
-											Invoke("MountainIPCInvoke", {
-												method: "diagnostic:log",
-												params: [
-													"webview-bridge",
-													`resolveView timeout viewId=${ViewID} handle=${String(Handle)} - resolving anyway; set-html will repaint`,
-												],
-											}).catch(() => {});
+											ToMountain(
+												"webview-bridge",
+												`resolveView timeout viewId=${ViewID} handle=${String(Handle)} - resolving anyway; set-html will repaint`,
+											);
 
 											TimeoutResolve();
 										},
@@ -993,22 +971,16 @@ export default async (Dependencies: {
 							? AwaitingRevival.has(ViewID)
 							: undefined;
 
-					Invoke("MountainIPCInvoke", {
-						method: "diagnostic:log",
-						params: [
-							"webview-bridge",
-							`registerView verified viewId=${ViewID} hasResolver=${String(HasResolver)} hasPending=${String(HasPending)} disposable=${typeof Disposable} resolversSize=${Resolvers?.size} awaitingSize=${AwaitingRevival?.size}`,
-						],
-					}).catch(() => {});
+					ToMountain(
+						"webview-bridge",
+						`registerView verified viewId=${ViewID} hasResolver=${String(HasResolver)} hasPending=${String(HasPending)} disposable=${typeof Disposable} resolversSize=${Resolvers?.size} awaitingSize=${AwaitingRevival?.size}`,
+					);
 				} catch (ProbeError) {
 					try {
-						Invoke("MountainIPCInvoke", {
-							method: "diagnostic:log",
-							params: [
-								"webview-bridge",
-								`registerView probe-failed viewId=${ViewID} message=${String((ProbeError as any)?.message ?? ProbeError).slice(0, 200)}`,
-							],
-						}).catch(() => {});
+						ToMountain(
+							"webview-bridge",
+							`registerView probe-failed viewId=${ViewID} message=${String((ProbeError as any)?.message ?? ProbeError).slice(0, 200)}`,
+						);
 					} catch {
 						/* invoke may be unavailable mid-teardown */
 					}
@@ -1032,13 +1004,10 @@ export default async (Dependencies: {
 					? "dup"
 					: "error";
 
-				Invoke("MountainIPCInvoke", {
-					method: "diagnostic:log",
-					params: [
-						"webview-bridge",
-						`registerView ${Kind} viewId=${ViewID} message=${String(Message).slice(0, 200)}`,
-					],
-				}).catch(() => {});
+				ToMountain(
+					"webview-bridge",
+					`registerView ${Kind} viewId=${ViewID} message=${String(Message).slice(0, 200)}`,
+				);
 			} catch {
 				/* invoke may be unavailable mid-teardown */
 			}

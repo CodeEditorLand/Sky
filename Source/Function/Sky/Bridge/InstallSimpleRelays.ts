@@ -31,11 +31,7 @@ const PhaseRelay: Handler = (Payload: any): void => {
 					? Payload.Phase
 					: 0;
 
-	document.dispatchEvent(
-		new CustomEvent("cel:lifecycle:phaseChanged", {
-			detail: { phase: Phase },
-		}),
-	);
+	Relay("cel:lifecycle:phaseChanged", { phase: Phase });
 };
 
 // Map a Cocoon-side severity string to VS Code's `Severity` enum value
@@ -133,11 +129,7 @@ const Relays: Array<readonly [string, Handler]> = [
 		SkyEvent.LanguagesSetDocumentLanguage,
 
 		(Payload: any): void => {
-			document.dispatchEvent(
-				new CustomEvent("cel:languages:setDocumentLanguage", {
-					detail: Payload,
-				}),
-			);
+			Relay("cel:languages:setDocumentLanguage", Payload);
 
 			try {
 				const Services = (globalThis as any).__CEL_SERVICES__;
@@ -190,9 +182,7 @@ const Relays: Array<readonly [string, Handler]> = [
 		({ viewId }: any): void => {
 			if (!viewId) return;
 
-			document.dispatchEvent(
-				new CustomEvent("cel:tree-view:reveal", { detail: { viewId } }),
-			);
+			Relay("cel:tree-view:reveal", { viewId });
 
 			try {
 				const Views = (globalThis as any).__CEL_SERVICES__?.Views;

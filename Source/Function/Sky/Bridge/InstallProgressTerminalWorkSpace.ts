@@ -527,11 +527,7 @@ export default async (Dependencies: {
 				folders?: unknown;
 			};
 
-			document.dispatchEvent(
-				new CustomEvent("cel:workspaces:changed", {
-					detail: { added, removed, folders },
-				}),
-			);
+			Relay("cel:workspaces:changed", { added, removed, folders });
 		},
 	);
 };

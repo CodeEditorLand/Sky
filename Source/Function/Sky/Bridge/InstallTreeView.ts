@@ -29,6 +29,7 @@
  */
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+import { Relay } from "./Relay.js";
 
 interface CelTreeView {
 	dataProvider:
@@ -192,15 +193,11 @@ export default async (Dependencies: {
 			// Dual-emit: DOM CustomEvent for Sky-side observers
 			// (same shape as the workbench tree renderer sees so
 			// mirror panels don't need a second conversion).
-			document.dispatchEvent(
-				new CustomEvent("cel:tree-view:items", {
-					detail: {
-						viewId: ViewID,
-						parent: ParentHandle,
-						items: Items,
-					},
-				}),
-			);
+			Relay("cel:tree-view:items", {
+				viewId: ViewID,
+				parent: ParentHandle,
+				items: Items,
+			});
 
 			return Items;
 		} catch (Error) {

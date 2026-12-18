@@ -27,9 +27,7 @@ const DispatchDecorationBatch = (
 
 	if (Array.isArray(Maybe)) {
 		for (const Entry of Maybe) {
-			document.dispatchEvent(
-				new CustomEvent(DOMEvent, { detail: Entry }),
-			);
+			Relay(DOMEvent, Entry);
 		}
 	} else {
 		Relay(DOMEvent, Payload);
@@ -159,20 +157,12 @@ export default async (Dependencies: {
 		SkyEvent.WebviewMessage,
 
 		({ panelId, method, params }: any) => {
-			document.dispatchEvent(
-				new CustomEvent("cel:webview:message", {
-					detail: { panelId, method, params },
-				}),
-			);
+			Relay("cel:webview:message", { panelId, method, params });
 		},
 	);
 
 	await Register("sky://webview/post-message", ({ handle, message }: any) => {
-		document.dispatchEvent(
-			new CustomEvent("cel:webview:post-message", {
-				detail: { handle, message },
-			}),
-		);
+		Relay("cel:webview:post-message", { handle, message });
 	});
 
 	// sky://webview/dispose is handled in InstallWebView.ts with the real

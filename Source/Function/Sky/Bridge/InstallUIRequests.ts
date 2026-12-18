@@ -17,6 +17,7 @@
  */
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+import { Relay } from "./Relay.js";
 
 export default async (Dependencies: {
 	Register: (
@@ -391,11 +392,7 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 			}
 
 			// CustomEvent path - existing behaviour
-			document.dispatchEvent(
-				new CustomEvent("cel:quickpick:show", {
-					detail: { RequestIdentifier, Items, Options },
-				}),
-			);
+			Relay("cel:quickpick:show", { RequestIdentifier, Items, Options });
 
 			const FallbackTimer = window.setTimeout(() => {
 				const PickedLabels = Array.isArray(Items)

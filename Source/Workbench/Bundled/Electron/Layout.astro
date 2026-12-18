@@ -62,6 +62,8 @@ const Disable =
 	     is Land lifecycle bookkeeping, not a workbench feature. Mountain
 	     uses it to flip the window from `visible(false)` to visible. -->
 	<script type="module">
+		import { TauriInvoke } from "../../../Function/Polyfill/Tauri.js";
+
 		// Resolve the Tauri invoke handle. Two race conditions are at play:
 		//   1. ES-module script tags can execute BEFORE the Tauri runtime
 		//      has finished injecting `window.__TAURI_INTERNALS__` into the
@@ -81,12 +83,7 @@ const Disable =
 		// first time. Retry instead until either the global appears or
 		// the 5s budget is exhausted, then log the verdict.
 		function ResolveInvoke() {
-			return (
-				globalThis.__TAURI_INTERNALS__?.invoke ??
-				globalThis.__TAURI__?.core?.invoke ??
-				globalThis.__TAURI__?.invoke ??
-				null
-			);
+			return TauriInvoke() ?? null;
 		}
 
 		async function WaitForInvoke(MaxMs = 5000, IntervalMs = 25) {

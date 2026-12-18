@@ -569,7 +569,7 @@ function installFetchInterception(): void {
 						throw result.error;
 					}
 
-					// Return mock Response object with content
+					// Build the Response from the handler result
 					return new Response(
 						result.content as unknown as BodyInit | null,
 
@@ -621,27 +621,6 @@ function needsInterception(url: string): boolean {
 }
 
 // ============================================================================
-// Module Import Interception (if supported by bundler)
-// ============================================================================
-
-/**
- * Create a custom module loader for module imports
- * Note: This depends on the bundler/module system being used
- */
-function installModuleInterception(): void {
-	// This is a placeholder for module import interception
-	// Actual implementation depends on the module system in use
-
-	// For ES modules with import maps or custom resolvers:
-	if (typeof (window as any).__createImport !== "undefined") {
-		// Hook into import resolution (environment-specific)
-	}
-
-	// Note: Full module import interception requires significant
-	// cooperation from the build tooling and module loader
-}
-
-// ============================================================================
 // Installation
 // ============================================================================
 
@@ -662,9 +641,6 @@ export function installFileProtocolShim(): void {
 
 	// Install fetch interception
 	installFetchInterception();
-
-	// Install module import interception
-	installModuleInterception();
 }
 
 // ============================================================================

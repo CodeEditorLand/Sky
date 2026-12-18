@@ -3,7 +3,57 @@
 
 // Global window properties for the application
 declare global {
+	/** Tauri 2.x bridge surface (`core.invoke`, events, shell, dialog, clipboard). */
+	interface TauriWindow {
+		core?: {
+			invoke?: (
+				Command: string,
+
+				Args?: Record<string, unknown>,
+			) => Promise<unknown>;
+		};
+
+		invoke?: (
+			Command: string,
+
+			Args?: Record<string, unknown>,
+		) => Promise<unknown>;
+
+		event?: {
+			listen: (
+				Event: string,
+
+				Callback: (Payload: { payload: unknown }) => void,
+			) => Promise<() => void>;
+		};
+
+		shell?: { open?: (Url: string) => Promise<unknown> };
+
+		dialog?: {
+			open?: (Options?: unknown) => Promise<unknown>;
+
+			save?: (Options?: unknown) => Promise<unknown>;
+
+			message?: (Message: string) => unknown;
+		};
+
+		clipboard?: {
+			writeText?: (Text: string) => Promise<void> | void;
+
+			readText?: () => Promise<string>;
+		};
+
+		window?: {
+			appWindow?: { theme?: "system" | "light" | "dark" };
+		};
+	}
+
 	interface Window {
+		// Tauri 2.x bridge globals
+		__TAURI__?: TauriWindow;
+
+		TAURI?: TauriWindow;
+
 		__TAURI_ISOLATION_HOOK__: (payload: any) => any;
 
 		NLS_LOADED?: boolean;
@@ -64,12 +114,6 @@ declare global {
 			ipcMessagePort: {
 				acquire: () => any;
 			};
-
-			childProcess?: unknown;
-
-			sharedProcess?: unknown;
-
-			electron?: unknown;
 		};
 
 		// Monaco Editor

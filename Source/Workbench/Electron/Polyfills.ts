@@ -1,15 +1,12 @@
 /**
  * electron-polyfills.ts - Electron API polyfills loader for Electron workbench
  *
- * This script loads all 7 Electron API polyfills to make the browser environment
+ * This script loads all 4 Electron API polyfills to make the browser environment
  * act like Electron. These polyfills provide:
  * 1. ProcessPolyfill - Node.js process object
  * 2. FileProtocolShim - vscode-file:// protocol handling
  * 3. FileSystemPolyfill - fs module polyfill
  * 4. IPCRendererShim - Electron IPC communication
- * 5. ChildProcessPolyfill - child_process module
- * 6. NativeModulePolyfill - native module loading
- * 7. SharedProcessProxy - Shared process communication
  */
 
 try {
@@ -34,12 +31,6 @@ try {
 	await import("../../Function/Polyfill/File/System/Polyfill.ts");
 
 	await import("../../Function/Polyfill/IPC/Renderer/Shim.ts");
-
-	await import("../../Function/Polyfill/Child/Process/Polyfill.ts");
-
-	await import("../../Function/Polyfill/Native/Module/Polyfill.ts");
-
-	await import("../../Function/Polyfill/Shared/Process/Proxy.ts");
 } catch (_Error: unknown) {}
 
 export default {};

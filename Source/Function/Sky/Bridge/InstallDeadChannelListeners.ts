@@ -1,4 +1,5 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+import { SimpleRelay } from "./Relay.js";
 import { invoke } from "@tauri-apps/api/core";
 
 /**
@@ -60,11 +61,10 @@ export default async (Dependencies: {
 	// reads `Detail.viewId` and binds a `dataProvider` against the
 	// workbench's `TreeViewByViewId` map - dispatching the event is
 	// the only signal it needs.
-	await Register(SkyEvent.TreeViewCreate, (Payload: unknown) => {
-		document.dispatchEvent(
-			new CustomEvent("cel:tree-view:create", { detail: Payload }),
-		);
-	});
+	await Register(
+		SkyEvent.TreeViewCreate,
+		SimpleRelay("cel:tree-view:create"),
+	);
 
 	// Configuration mutated. Force the workbench to reload its
 	// per-target cache so downstream `onDidChangeConfiguration`
@@ -248,15 +248,13 @@ export default async (Dependencies: {
 	// `IDebugService.adapterManager.registerDebugAdapterDescriptorFactory`
 	// is the workbench API but registering an adapter from Sky
 	// requires a real factory descriptor we don't currently mint.
-	await Register(SkyEvent.DebugStart, (Payload: unknown) => {
-		document.dispatchEvent(
-			new CustomEvent("cel:debug:start", { detail: Payload }),
-		);
-	});
+	await Register(
+		SkyEvent.DebugStart,
+		SimpleRelay("cel:debug:start"),
+	);
 
-	await Register(SkyEvent.DebugRegister, (Payload: unknown) => {
-		document.dispatchEvent(
-			new CustomEvent("cel:debug:register", { detail: Payload }),
-		);
-	});
+	await Register(
+		SkyEvent.DebugRegister,
+		SimpleRelay("cel:debug:register"),
+	);
 };

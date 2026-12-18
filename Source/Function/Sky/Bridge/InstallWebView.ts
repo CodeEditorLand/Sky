@@ -25,6 +25,7 @@
  */
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+import { SimpleRelay } from "./Relay.js";
 
 export default async (Dependencies: {
 	Register: (
@@ -484,11 +485,10 @@ export default async (Dependencies: {
 	});
 
 	// `webview.setIconPath` - extension set webview panel icon.
-	await Register(SkyEvent.WebviewSetIconPath, (Payload: any) => {
-		document.dispatchEvent(
-			new CustomEvent("cel:webview:setIconPath", { detail: Payload }),
-		);
-	});
+	await Register(
+		SkyEvent.WebviewSetIconPath,
+		SimpleRelay("cel:webview:setIconPath"),
+	);
 
 	// notification with `{handle, viewId, title, description, badge}`.
 	// Apply each non-null field to the parked workbench `WebviewView`.

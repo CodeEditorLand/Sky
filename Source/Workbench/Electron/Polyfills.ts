@@ -1,12 +1,25 @@
 /**
  * electron-polyfills.ts - Electron API polyfills loader for Electron workbench
  *
- * This script loads all 3 Electron API polyfills to make the browser environment
- * act like Electron. These polyfills provide:
- * 1. ProcessPolyfill - Node.js process object
- * 2. FileProtocolShim - vscode-file:// protocol handling
- * 3. IPCRendererShim - Electron IPC communication
+ * Loads the Electron API polyfills that make the browser environment act like
+ * Electron. `Polyfills` is the list; `PolyfillCount` is derived from it so no
+ * comment states a number that drifts when the set changes:
+ *   - ProcessPolyfill      Node.js process object
+ *   - FileProtocolShim     vscode-file:// protocol handling
+ *   - IPCRendererShim      Electron IPC communication
  */
+
+/** The polyfill loaders, in install order. Telemetry loads first, separately. */
+export const Polyfills: readonly (() => Promise<unknown>)[] = [
+	() => import("../../Function/Polyfill/Process/Polyfill.ts"),
+
+	() => import("../../Function/Polyfill/File/Protocol/Shim.ts"),
+
+	() => import("../../Function/Polyfill/IPC/Renderer/Shim.ts"),
+];
+
+/** Number of polyfills the loader installs. */
+export const PolyfillCount = Polyfills.length;
 
 try {
 	// The polyfills are Sky's own: `Source/Function/Polyfill/*`, imported here
@@ -23,11 +36,7 @@ try {
 	// no-op'd.
 	await import("../../Function/Polyfill/Telemetry.ts");
 
-	await import("../../Function/Polyfill/Process/Polyfill.ts");
-
-	await import("../../Function/Polyfill/File/Protocol/Shim.ts");
-
-	await import("../../Function/Polyfill/IPC/Renderer/Shim.ts");
+	for (const Load of Polyfills) await Load();
 } catch (_Error: unknown) {}
 
 export default {};

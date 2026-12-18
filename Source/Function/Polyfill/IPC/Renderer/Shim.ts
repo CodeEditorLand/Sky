@@ -353,11 +353,10 @@ function CoerceTauriParameters(
 }
 
 /**
- * Direct `MountainIPCInvoke` call that bypasses `invokeTauri`'s
- * named-record convention. Sends `{ method, params: [...] }` in the
- * shape Mountain's dispatcher expects. Used by the binary IPC bridge
- * where VS Code's ChannelClient has already produced the positional
- * argument list.
+ * Direct `MountainIPCInvoke` call with the positional parameter list
+ * Mountain's dispatcher expects: `{ method, params: [...] }`. Used by the
+ * binary IPC bridge (where VS Code's ChannelClient has already produced the
+ * positional argument list) and by the direct `send`/`invoke` channels.
  */
 async function InvokeMountainRaw<T>(
 	Method: string,

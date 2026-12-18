@@ -44,7 +44,7 @@ const Relays: Array<readonly [string, Handler]> = [
 	// the real handler fired, double-dispatching cel:debug:addBreakpoints
 	// on every Mountain emit.
 
-	["sky://debug/consoleAppend", SimpleRelay("cel:debug:consoleAppend")],
+	[SkyEvent.DebugConsoleAppend, SimpleRelay("cel:debug:consoleAppend")],
 
 	[SkyEvent.DebugDapMessage, SimpleRelay("cel:debug:dap-message")],
 
@@ -65,7 +65,7 @@ export default async (Dependencies: {
 	// Wire breakpoint changes to the workbench's IDebugService so breakpoint
 	// glyphs appear in the Monaco gutter when extensions call
 	// `vscode.debug.addBreakpoints()` / `removeBreakpoints()`.
-	await Register("sky://debug/addBreakpoints", (Payload: any) => {
+	await Register(SkyEvent.DebugAddBreakpoints, (Payload: any) => {
 		document.dispatchEvent(
 			new CustomEvent("cel:debug:addBreakpoints", {
 				detail: Payload,
@@ -116,7 +116,7 @@ export default async (Dependencies: {
 		}
 	});
 
-	await Register("sky://debug/removeBreakpoints", (Payload: any) => {
+	await Register(SkyEvent.DebugRemoveBreakpoints, (Payload: any) => {
 		document.dispatchEvent(
 			new CustomEvent("cel:debug:removeBreakpoints", {
 				detail: Payload,

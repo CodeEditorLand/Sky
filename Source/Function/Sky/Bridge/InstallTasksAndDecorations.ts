@@ -73,7 +73,7 @@ export default async (Dependencies: {
 	// is the standard MainThreadCodeEditors marker so workbench code paths that
 	// inspect the parentTypeKey still recognise these as extension-origin.
 	await Register(
-		"sky://decoration/createTextEditorDecorationType",
+		SkyEvent.DecorationCreateTextEditorDecorationType,
 
 		(Payload: any) => {
 			// Batch may carry many decoration registrations in one tick.
@@ -110,7 +110,7 @@ export default async (Dependencies: {
 	);
 
 	await Register(
-		"sky://decoration/disposeTextEditorDecorationType",
+		SkyEvent.DecorationDisposeTextEditorDecorationType,
 
 		(Payload: any) => {
 			const Entries: any[] = Array.isArray(Payload?.batch)

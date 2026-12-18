@@ -16,15 +16,7 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
  * `append`, `clear`, `show`, `hide`, `dispose`) - each just routes to
  * the matching `cel:output-channel:<action>` DOM event.
  */
-type Handler = (Payload: any) => void;
-
-const SimpleRelay = (DOMEventName: string): Handler => {
-	return (Payload: any): void => {
-		document.dispatchEvent(
-			new CustomEvent(DOMEventName, { detail: Payload }),
-		);
-	};
-};
+import { SimpleRelay, type Handler } from "./Relay.js";
 
 const DispatchDecorationBatch = (
 	DOMEvent: string,

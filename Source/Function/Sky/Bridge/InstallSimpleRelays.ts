@@ -19,15 +19,7 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
  * `{ phase }` object, or a `{ Phase }` object depending on the
  * effect dispatcher); the consumer always reads `Detail.phase`.
  */
-type Handler = (Payload: any) => void;
-
-const SimpleRelay = (DOMEventName: string): Handler => {
-	return (Payload: any): void => {
-		document.dispatchEvent(
-			new CustomEvent(DOMEventName, { detail: Payload }),
-		);
-	};
-};
+import { SimpleRelay, type Handler } from "./Relay.js";
 
 const PhaseRelay: Handler = (Payload: any): void => {
 	const Phase =

@@ -30,6 +30,8 @@ import { fileURLToPath } from "node:url";
 // plugins that prepare the page shell.
 import { defineConfig } from "astro/config";
 
+import { ResolveDefines } from "../Wind/Source/Configuration/Defines";
+
 // -----------------------------------------------------------------------------
 // IMPORT CONTEXT & TRIGGER DEBUG LOGGING
 // -----------------------------------------------------------------------------
@@ -613,16 +615,16 @@ export default defineConfig({
 			// __INCREMENT__` while the module graph evaluates, and the
 			// workbench never boots.
 			//
-			// `Increment` names the build for the service worker's cache, so it
-			// is the Rest tree digest - a function of the source, not of when
-			// the build ran. A fresh ULID per build would invalidate every
-			// cache on every run and make two identical builds differ.
-			__DEV__: JSON.stringify(process.env["NODE_ENV"] !== "production"),
-
-			__INCREMENT__: JSON.stringify(
-				`${process.env["NODE_ENV"] === "production" ? "PRODUCTION" : "DEVELOPMENT"}-${process.env["Increment"] ?? "Unversioned"}`,
-			),
-
+			// The shared vocabulary (`__DEV__`, `__INCREMENT__`, the PostHog
+			// and diagnostic keys) is generated from
+			// `Common/.../Build/Define.rs` (`ResolveDefines`) — the same table
+			// Wind's `TargetConfig` and Cocoon read.
+			...ResolveDefines(process.env),
+			// Tier:*:Resolution 🟢 Primary - mirror every Tier* env var into
+			// `import.meta.env.Tier<Capability>` so Wind's Utility/Tier.ts
+			// sees the same values Cocoon does. The Tier* names are dynamic
+			// (`TierEnvironment.sh` owns the list), so they cannot live in the
+			// static table.
 			...Object.fromEntries(
 				Object.entries(process.env)
 					.filter(([Key]) => Key.startsWith("Tier"))
@@ -631,73 +633,6 @@ export default defineConfig({
 
 						JSON.stringify(Value),
 					]),
-			),
-			"import.meta.env.Render": JSON.stringify(
-				process.env["Render"] ?? "true",
-			),
-			// Atom PH1: mirror `.env.Land.PostHog` into the Sky bundle so
-			// PostHogBridge.ts reads one source of truth. Default key ships
-			// when `.env.Land.PostHog` is absent so a fresh clone still
-			// reports to the Land project.
-			"import.meta.env.Authorize": JSON.stringify(
-				process.env["Authorize"] ?? "",
-			),
-			"import.meta.env.Beam": JSON.stringify(
-				process.env["Beam"] ?? "https://eu.i.posthog.com",
-			),
-			"import.meta.env.Report": JSON.stringify(
-				process.env["Report"] ?? "true",
-			),
-			"import.meta.env.Throttle": JSON.stringify(
-				process.env["Throttle"] ?? "5",
-			),
-			"import.meta.env.Buffer": JSON.stringify(
-				process.env["Buffer"] ?? "3000",
-			),
-			"import.meta.env.Batch": JSON.stringify(
-				process.env["Batch"] ?? "20",
-			),
-			"import.meta.env.Replay": JSON.stringify(
-				process.env["Replay"] ?? "false",
-			),
-			"import.meta.env.Ask": JSON.stringify(
-				process.env["Ask"] ?? "false",
-			),
-			"import.meta.env.Brand": JSON.stringify(process.env["Brand"] ?? ""),
-			// Atom PH7: master telemetry kill switch + OTLP wiring shared
-			// with Mountain / Cocoon. `Capture=false` short-circuits both
-			// PostHog and OTLP in Sky's webview bridge.
-			"import.meta.env.Capture": JSON.stringify(
-				process.env["Capture"] ?? "true",
-			),
-			"import.meta.env.Pipe": JSON.stringify(
-				process.env["Pipe"] ?? "http://127.0.0.1:4318",
-			),
-			"import.meta.env.Emit": JSON.stringify(
-				process.env["Emit"] ?? "true",
-			),
-			"import.meta.env.Trace": JSON.stringify(
-				process.env["Trace"] ?? "all",
-			),
-			// Atom DG1: mirror `.env.Land.Diagnostics` keys consumed
-			// by Sky-side code so build-time gating composes with the
-			// localStorage / URL-query gates without a rebuild.
-			// Add new diagnostic flags to BOTH this block AND
-			// `LandRuntimeKeys` in `TierEnvironment.sh`.
-			"import.meta.env.Smoke": JSON.stringify(process.env["Smoke"] ?? ""),
-			// `Disable=true` - master kill-switch. When set, every
-			// Land-specific shim / polyfill / connection attempt is
-			// short-circuited so the workbench loads as close to
-			// upstream VS Code on Tauri as possible (`Rest server`
-			// still produces its tree, but no transforms patch it;
-			// SkyBridge skips its ~100 listeners; the smoke harness
-			// skips). Useful for bisecting whether a regression is in
-			// our additions or in upstream / Tauri / WKWebView itself.
-			"import.meta.env.Disable": JSON.stringify(
-				process.env["Disable"] ?? "",
-			),
-			"import.meta.env.DisableUIFixes": JSON.stringify(
-				process.env["DisableUIFixes"] ?? "",
 			),
 		},
 

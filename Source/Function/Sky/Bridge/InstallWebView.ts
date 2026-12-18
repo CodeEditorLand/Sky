@@ -61,7 +61,7 @@ export default async (Dependencies: {
 
 	let WebViewCreateFirstLogged = false;
 
-	await Register("sky://webview/create", (Payload: any) => {
+	await Register(SkyEvent.WebviewCreate, (Payload: any) => {
 		const Handle =
 			Payload?.handle != null
 				? Payload.handle
@@ -355,7 +355,7 @@ export default async (Dependencies: {
 	// for any Sky-side observer that wants the raw payload.
 	let WebViewSetHTMLFirstLogged = false;
 
-	await Register("sky://webview/set-html", (Payload: any) => {
+	await Register(SkyEvent.WebviewSetHTML, (Payload: any) => {
 		// Mountain's Effect-dispatcher path emits the payload directly
 		// from Cocoon's `{ handle, viewId, html }` (webview-view path)
 		// or translated `{ method, handle, html, args }` (panel path).
@@ -1120,7 +1120,7 @@ export default async (Dependencies: {
 		}
 	});
 
-	await Register("sky://webview/dispose", (Payload: any) => {
+	await Register(SkyEvent.WebviewDispose, (Payload: any) => {
 		const PanelID = Payload?.panelId ?? Payload?.handle ?? "";
 
 		document.dispatchEvent(

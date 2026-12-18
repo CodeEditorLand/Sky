@@ -33,6 +33,8 @@
 // Imports
 // ============================================================================
 
+import { ResolveRoute } from "@codeeditorland/wind/Target/IPC/ChannelRoute.js";
+
 interface IPCRendererEvent {
 	sender: { send: (Channel: string, ...Args: unknown[]) => void };
 
@@ -513,115 +515,22 @@ function ParseIPCMessage(Buffer: ArrayBuffer): {
  * showed nothing, search never left the workbench, and workspace
  * state was not persisted.
  *
- * Kept in lockstep with `Wind/Source/Service/Tauri/Main/Process/Service.ts`
- * ChannelRouteMap.
+ * Route prefixes come from `ResolveRoute` (Wind's `IPC/ChannelRoute.ts`),
+ * which derives them from the generated `Channel` registry - the same
+ * definition `TauriMainProcessService` uses.
  */
 function MapChannelMethodToTauri(
 	Channel: string,
 
 	Method: string,
 ): string | null {
-	const Prefix = MapChannelToMountainPrefix(Channel);
+	const Prefix = ResolveRoute(Channel);
 
 	if (!Prefix) {
 		return null;
 	}
 
 	return `${Prefix}:${Method}`;
-}
-
-function MapChannelToMountainPrefix(Channel: string): string | null {
-	switch (Channel) {
-		case "localFilesystem":
-		case "localFileSystem":
-			return "file";
-
-		case "storage":
-			return "storage";
-
-		case "configuration":
-			return "configuration";
-
-		case "commands":
-			return "commands";
-
-		case "search":
-			return "search";
-
-		case "workspaces":
-			return "workspaces";
-
-		case "terminal":
-			return "terminal";
-
-		case "textFile":
-			return "textFile";
-
-		case "output":
-			return "output";
-
-		case "notification":
-			return "notification";
-
-		case "progress":
-			return "progress";
-
-		case "quickInput":
-			return "quickInput";
-
-		case "environment":
-			return "environment";
-
-		case "decorations":
-			return "decorations";
-
-		case "workingCopy":
-			return "workingCopy";
-
-		case "label":
-			return "label";
-
-		case "model":
-			return "model";
-
-		case "extensions":
-		case "extensionManagement":
-		case "extensionGallery":
-			return "extensions";
-
-		case "extensionHostStarter":
-			return "extensionHostStarter";
-
-		case "localPty":
-			return "localPty";
-
-		case "nativeHost":
-			return "nativeHost";
-
-		case "themes":
-			return "themes";
-
-		case "keybinding":
-			return "keybinding";
-
-		case "lifecycle":
-			return "lifecycle";
-
-		case "url":
-			return "url";
-
-		case "menubar":
-			return "menubar";
-
-		case "encryption":
-			return "encryption";
-
-		case "localGit":
-			return "git";
-
-		default:
-			return null;
-	}
 }
 
 /**

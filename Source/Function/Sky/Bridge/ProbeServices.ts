@@ -14,6 +14,8 @@
  * and re-walks the view registry at +5s once the
  * extension-points pipeline has flushed.
  */
+import { ToMountain } from "./Diagnostic.js";
+
 const ServiceKeys = [
 	"Statusbar",
 
@@ -53,23 +55,6 @@ const ServiceKeys = [
 
 	"Markers",
 ] as const;
-
-const ToMountain = (Tag: string, Message: string): void => {
-	try {
-		const Inv =
-			(globalThis as any).__TAURI__?.core?.invoke ??
-			(globalThis as any).__TAURI__?.invoke;
-
-		if (typeof Inv === "function") {
-			Inv("MountainIPCInvoke", {
-				method: "diagnostic:log",
-				params: [Tag, Message],
-			}).catch(() => {});
-		}
-	} catch {
-		/* swallow */
-	}
-};
 
 export default (GetServices: () => Record<string, unknown> | null): void => {
 	const Probe = (): void => {

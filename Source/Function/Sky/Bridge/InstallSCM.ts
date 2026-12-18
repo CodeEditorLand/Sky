@@ -1,4 +1,5 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+import { Relay } from "./Relay.js";
 
 /**
  * @module Bridge/InstallSCM
@@ -657,31 +658,23 @@ export default async (Dependencies: {
 	};
 
 	await Register(SkyEvent.SCMRegister, (Payload: any) => {
-		document.dispatchEvent(
-			new CustomEvent("cel:scm:register", { detail: Payload }),
-		);
+		Relay("cel:scm:register", Payload);
 
 		TryRegisterSCMProvider(Payload);
 	});
 
 	await Register(SkyEvent.SCMRegisterGroup, (Payload: any) => {
-		document.dispatchEvent(
-			new CustomEvent("cel:scm:registerGroup", { detail: Payload }),
-		);
+		Relay("cel:scm:registerGroup", Payload);
 
 		TryRegisterSCMGroup(Payload);
 	});
 	await Register(SkyEvent.SCMUnregister, (Payload: any) => {
-		document.dispatchEvent(
-			new CustomEvent("cel:scm:unregister", { detail: Payload }),
-		);
+		Relay("cel:scm:unregister", Payload);
 
 		TryUnregisterSCMProvider(Payload);
 	});
 	await Register(SkyEvent.SCMUpdateGroup, (Payload: any) => {
-		document.dispatchEvent(
-			new CustomEvent("cel:scm:updateGroup", { detail: Payload }),
-		);
+		Relay("cel:scm:updateGroup", Payload);
 
 		TryUpdateSCMGroup(Payload);
 	});

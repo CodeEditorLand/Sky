@@ -25,7 +25,7 @@
  */
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-import { SimpleRelay } from "./Relay.js";
+import { Relay, SimpleRelay } from "./Relay.js";
 
 export default async (Dependencies: {
 	Register: (
@@ -373,9 +373,7 @@ export default async (Dependencies: {
 			Payload?.html ?? Payload?.value ?? "",
 		);
 
-		document.dispatchEvent(
-			new CustomEvent("cel:webview:set-html", { detail: Payload }),
-		);
+		Relay("cel:webview:set-html", Payload);
 
 		const Registry: Map<string, any> | undefined = (globalThis as any)
 			.__CEL_WEBVIEW_VIEWS__;
@@ -463,9 +461,7 @@ export default async (Dependencies: {
 	// `webview.setTitle` - extension set webview panel title via
 	// `panel.title = "..."`. Forward to the parked overlay if available.
 	await Register(SkyEvent.WebviewSetTitle, (Payload: any) => {
-		document.dispatchEvent(
-			new CustomEvent("cel:webview:setTitle", { detail: Payload }),
-		);
+		Relay("cel:webview:setTitle", Payload);
 		const Handle: string | number =
 			Payload?.handle ?? Payload?.viewId ?? "";
 		const Title: string = String(Payload?.title ?? Payload?.value ?? "");
@@ -497,9 +493,7 @@ export default async (Dependencies: {
 	await Register(SkyEvent.WebviewUpdateView, (Payload: any) => {
 		const ViewID: string = String(Payload?.viewId ?? "");
 
-		document.dispatchEvent(
-			new CustomEvent("cel:webview:updateView", { detail: Payload }),
-		);
+		Relay("cel:webview:updateView", Payload);
 
 		if (!ViewID) return;
 
@@ -533,9 +527,7 @@ export default async (Dependencies: {
 
 		const Options = Payload?.options ?? Payload;
 
-		document.dispatchEvent(
-			new CustomEvent("cel:webview:setOptions", { detail: Payload }),
-		);
+		Relay("cel:webview:setOptions", Payload);
 
 		if (!Options) return;
 
@@ -1086,9 +1078,7 @@ export default async (Dependencies: {
 	// `webview.reveal` - extension called `panel.reveal(viewColumn, preserveFocus)`.
 	// Bring the webview panel into view via the parked WebviewInput or view service.
 	await Register(SkyEvent.WebviewReveal, (Payload: any) => {
-		document.dispatchEvent(
-			new CustomEvent("cel:webview:reveal", { detail: Payload }),
-		);
+		Relay("cel:webview:reveal", Payload);
 
 		const Handle: string | number =
 			Payload?.handle ?? Payload?.viewId ?? Payload?.args?.[0] ?? "";

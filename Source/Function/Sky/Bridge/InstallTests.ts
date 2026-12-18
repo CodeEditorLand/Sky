@@ -1,5 +1,7 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
+import { ToMountain } from "./Diagnostic.js";
+
 /**
  * @module Sky/Bridge/InstallTests
  * @description
@@ -60,26 +62,6 @@ const ForwardToWorkbench = (Method: string, Args: any[]): void => {
 		}
 	} catch {
 		/* swallow - service method may not exist or shape may differ */
-	}
-};
-
-/**
- * Log a diagnostic message to Mountain for post-mortem analysis.
- */
-const ToMountain = (Tag: string, Message: string): void => {
-	try {
-		const Inv =
-			(globalThis as any).__TAURI__?.core?.invoke ??
-			(globalThis as any).__TAURI__?.invoke;
-
-		if (typeof Inv === "function") {
-			Inv("MountainIPCInvoke", {
-				method: "diagnostic:log",
-				params: [Tag, Message],
-			}).catch(() => {});
-		}
-	} catch {
-		/* swallow */
 	}
 };
 

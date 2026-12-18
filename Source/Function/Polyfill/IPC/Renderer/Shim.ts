@@ -34,6 +34,7 @@
 // ============================================================================
 
 import { Claim } from "../../Claim.js";
+import { InvokeMountain } from "../../Tauri.js";
 import { ChannelEventBridge } from "@codeeditorland/wind/Target/IPC/ChannelEvent.js";
 import { ResolveRoute } from "@codeeditorland/wind/Target/IPC/ChannelRoute.js";
 import { StubChannels } from "@codeeditorland/wind/Target/IPC/ChannelStub.js";
@@ -460,19 +461,7 @@ async function InvokeMountainRaw<T>(
 
 	Parameters: unknown[],
 ): Promise<T> {
-	const Invoke =
-		(window as any).__TAURI__?.core?.invoke ??
-		(window as any).__TAURI__?.invoke ??
-		(window as any).TAURI?.invoke;
-
-	if (typeof Invoke !== "function") {
-		throw new Error(`Tauri invoke not available for method: ${Method}`);
-	}
-
-	return (await Invoke("MountainIPCInvoke", {
-		method: Method,
-		params: Parameters,
-	})) as T;
+	return await InvokeMountain<T>(Method, Parameters);
 }
 
 // ============================================================================

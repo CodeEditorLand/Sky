@@ -17,6 +17,8 @@
  * future RawDebugSession shim can subscribe and forward without re-
  * implementing DAP framing.
  */
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 type Handler = (Payload: any) => void;
 
 const SimpleRelay = (DOMEventName: string): Handler => {
@@ -28,13 +30,13 @@ const SimpleRelay = (DOMEventName: string): Handler => {
 };
 
 const Relays: Array<readonly [string, Handler]> = [
-	["sky://exthost/debug-reload", SimpleRelay("cel:exthost:debug-reload")],
+	[SkyEvent.ExtHostDebugReload, SimpleRelay("cel:exthost:debug-reload")],
 
-	["sky://exthost/debug-close", SimpleRelay("cel:exthost:debug-close")],
+	[SkyEvent.ExtHostDebugClose, SimpleRelay("cel:exthost:debug-close")],
 
-	["sky://debug/sessionStart", SimpleRelay("cel:debug:sessionStart")],
+	[SkyEvent.DebugSessionStart, SimpleRelay("cel:debug:sessionStart")],
 
-	["sky://debug/sessionEnd", SimpleRelay("cel:debug:sessionEnd")],
+	[SkyEvent.DebugSessionEnd, SimpleRelay("cel:debug:sessionEnd")],
 
 	// sky://debug/addBreakpoints and removeBreakpoints are NOT in the Relays
 	// array: they have dedicated handlers below that wire IDebugService too.
@@ -44,9 +46,9 @@ const Relays: Array<readonly [string, Handler]> = [
 
 	["sky://debug/consoleAppend", SimpleRelay("cel:debug:consoleAppend")],
 
-	["sky://debug/dap-message", SimpleRelay("cel:debug:dap-message")],
+	[SkyEvent.DebugDapMessage, SimpleRelay("cel:debug:dap-message")],
 
-	["sky://customEditor/saved", SimpleRelay("cel:customEditor:saved")],
+	[SkyEvent.CustomEditorSaved, SimpleRelay("cel:customEditor:saved")],
 ];
 
 export default async (Dependencies: {

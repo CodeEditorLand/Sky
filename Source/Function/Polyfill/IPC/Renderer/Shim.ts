@@ -794,7 +794,19 @@ class IPCRendererImpl implements IpcRenderer {
 
 		EventName: string,
 	): void {
-		const Wire = ChannelEventBridge[ChannelName]?.[EventName];
+		const Wire = (
+			ChannelEventBridge as unknown as Record<
+				string,
+				Record<
+					string,
+					{
+						Channel: string;
+
+						Map?: (Payload: unknown) => unknown;
+					}
+				>
+			>
+		)[ChannelName]?.[EventName];
 
 		if (!Wire) return;
 

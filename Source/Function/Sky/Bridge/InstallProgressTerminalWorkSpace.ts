@@ -14,6 +14,8 @@
  * Grouped because each is single-handler-per-channel and would
  * otherwise sprawl across nine tiny files for no readability gain.
  */
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 type ExecResult = { catch?: (handler: () => unknown) => unknown };
 
 interface Workbench {
@@ -153,7 +155,7 @@ export default async (Dependencies: {
 	};
 
 	await Register(
-		"sky://progress/start",
+		SkyEvent.ProgressStart,
 
 		(Raw: unknown) => {
 			const { id, title, cancellable } = Raw as {
@@ -172,7 +174,7 @@ export default async (Dependencies: {
 	);
 
 	await Register(
-		"sky://progress/update",
+		SkyEvent.ProgressUpdate,
 
 		(Raw: unknown) => {
 			const { id, message, increment } = Raw as {
@@ -199,7 +201,7 @@ export default async (Dependencies: {
 		},
 	);
 
-	await Register("sky://progress/complete", (Raw: unknown) => {
+	await Register(SkyEvent.ProgressComplete, (Raw: unknown) => {
 		const { id } = Raw as { id: string };
 
 		if (EndCancellableProgress(id)) return;
@@ -214,7 +216,7 @@ export default async (Dependencies: {
 	// CancellableProgress for update/complete/end dispatch, mirroring the simple helpers.
 	// emitted by Mountain's Wind-IPC progress handlers. Without this handler
 	// Wind-initiated progress bars never dismiss in Sky.
-	await Register("sky://progress/end", (Raw: unknown) => {
+	await Register(SkyEvent.ProgressEnd, (Raw: unknown) => {
 		const { id } = Raw as { id: string };
 
 		if (EndCancellableProgress(id)) return;
@@ -230,11 +232,11 @@ export default async (Dependencies: {
 		Result?.catch?.(() => undefined);
 	};
 
-	await Register("sky://terminal/show", () =>
+	await Register(SkyEvent.TerminalShow, () =>
 		TerminalCommand("workbench.action.terminal.focus"),
 	);
 
-	await Register("sky://terminal/hide", () =>
+	await Register(SkyEvent.TerminalHide, () =>
 		TerminalCommand("workbench.action.closePanel"),
 	);
 
@@ -242,7 +244,7 @@ export default async (Dependencies: {
 		document.dispatchEvent(new CustomEvent(Type, { detail: Detail }));
 	};
 
-	await Register("sky://terminal/resize", (Raw: unknown) => {
+	await Register(SkyEvent.TerminalResize, (Raw: unknown) => {
 		const { id, cols, rows } = Raw as {
 			id: string;
 
@@ -254,7 +256,7 @@ export default async (Dependencies: {
 		TerminalDispatch("cel:terminal:resize")({ id, cols, rows });
 	});
 
-	await Register("sky://terminal/create", (Raw: unknown) => {
+	await Register(SkyEvent.TerminalCreate, (Raw: unknown) => {
 		const { id, name, pid } = Raw as {
 			id: string;
 
@@ -449,7 +451,7 @@ export default async (Dependencies: {
 		}
 	};
 
-	await Register("sky://terminal/data", (Raw: unknown) => {
+	await Register(SkyEvent.TerminalData, (Raw: unknown) => {
 		const { id, data } = Raw as { id: number; data?: string };
 
 		if (typeof data === "string" && data.includes("\x1b]633;")) {
@@ -459,7 +461,7 @@ export default async (Dependencies: {
 		TerminalDispatch("cel:terminal:data")({ id, data });
 	});
 
-	await Register("sky://terminal/exit", (Raw: unknown) => {
+	await Register(SkyEvent.TerminalExit, (Raw: unknown) => {
 		const { id } = Raw as { id: number };
 
 		TerminalDispatch("cel:terminal:exit")({ id });
@@ -515,7 +517,7 @@ export default async (Dependencies: {
 	}
 
 	await Register(
-		"sky://workspaces/changed",
+		SkyEvent.WorkSpacesChanged,
 
 		(Raw: unknown) => {
 			const { added, removed, folders } = Raw as {

@@ -529,75 +529,14 @@ export default defineConfig({
 						}
 					}
 
-					// Step 9: When Electron=true, patch desktop.main.js with
-					// checkpoint logging to trace where initServices() hangs.
-					if (process.env["Electron"] === "true") {
-						const DesktopMainJS = join(
-							Destination,
-
-							"workbench",
-
-							"electron-browser",
-
-							"desktop.main.js",
-						);
-
-						try {
-							let Content = await readFile(
-								DesktopMainJS,
-
-								"utf-8",
-							);
-
-							// Patches use IIFE wrappers (()=>{log;return expr})() for
-							// expression contexts, and statement prepends for statement contexts.
-							// CP5-7 are inside Promise.all([...]) so we log BEFORE the array.
-							const Patches: [string, string][] = [
-								[
-									"new ElectronIPCMainProcessService(this.configuration.windowId)",
-									`(()=>{performance.mark("land:desktop:CP1:MainProcessService");return new ElectronIPCMainProcessService(this.configuration.windowId)})()`,
-								],
-								[
-									"new NativeWorkbenchEnvironmentService(this.configuration, productService)",
-									`(()=>{performance.mark("land:desktop:CP2:EnvironmentService");return new NativeWorkbenchEnvironmentService(this.configuration, productService)})()`,
-								],
-								[
-									"new SharedProcessService(this.configuration.windowId, logService)",
-									`(()=>{performance.mark("land:desktop:CP3:SharedProcessService");return new SharedProcessService(this.configuration.windowId, logService)})()`,
-								],
-								[
-									"new FileService(logService)",
-									`(()=>{performance.mark("land:desktop:CP4:FileService");return new FileService(logService)})()`,
-								],
-								[
-									"const [configurationService, storageService] = await Promise.all([",
-									`performance.mark("land:desktop:CP5:PromiseAll");const [configurationService, storageService] = await Promise.all([`,
-								],
-								[
-									"const workbench = new Workbench(",
-									`performance.mark("land:desktop:CP6:Workbench");const workbench = new Workbench(`,
-								],
-							];
-
-							for (const [Search, Replace] of Patches) {
-								if (Content.includes(Search)) {
-									Content = Content.replace(Search, Replace);
-								}
-							}
-
-							await writeFile(DesktopMainJS, Content, "utf-8");
-
-							console.log(
-								"[CopyVSCode] Step 9: Patched desktop.main.js with checkpoint logging",
-							);
-						} catch (Error) {
-							console.warn(
-								"[CopyVSCode] Step 9: desktop.main.js checkpoint patching failed:",
-
-								Error,
-							);
-						}
-					}
+					// Step 9 retired: the desktop.main.js boot marks
+					// (CP1..CP6) are inserted by Rest's `Rewrite::Checkpoint`
+					// when it compiles `workbench/electron-browser/
+					// desktop.main.js`, so the anchors live beside the module
+					// that prints them. The old post-build string list patched
+					// a Sky copy of `vs/` that this build no longer makes, and
+					// its Promise.all anchor no longer matched the emitted
+					// module.
 
 					// Step 13 retired: Sky no longer copies the built-in
 					// extensions into its own Astro output. The copy was the

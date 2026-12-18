@@ -248,4 +248,42 @@ export default async (Dependencies: {
 
 		SimpleRelay("cel:debug:register"),
 	);
+
+	// Remaining Mountain-emitted channels that had no Sky listener (the
+	// generated `SkyChannels.ts` listed them as emitted-but-unlistened).
+	// Each fans out as a DOM CustomEvent so any shell component or Wind
+	// layer can subscribe; no workbench service call is required.
+	const ExtraRelays: ReadonlyArray<readonly [string, string]> = [
+		[SkyEvent.CommandsExecuted, "cel:commands:executed"],
+
+		[SkyEvent.DebugBreakpointsChanged, "cel:debug:breakpoints-changed"],
+
+		[SkyEvent.DebugStopped, "cel:debug:stopped"],
+
+		[SkyEvent.EditorActiveChanged, "cel:editor:active-changed"],
+
+		[SkyEvent.LanguageServerStatus, "cel:language:server-status"],
+
+		[SkyEvent.StorageChanged, "cel:storage:changed"],
+
+		[SkyEvent.TaskCompleted, "cel:task:completed"],
+
+		[SkyEvent.TestPayload, "cel:test:payload"],
+
+		[SkyEvent.WebviewConfigurationUpdate, "cel:webview:configuration-update"],
+
+		[SkyEvent.WebviewKeybindingsUpdate, "cel:webview:keybindings-update"],
+
+		[SkyEvent.WebviewReady, "cel:webview:ready"],
+
+		[SkyEvent.WebviewThemeUpdate, "cel:webview:theme-update"],
+
+		[SkyEvent.WindowMaximizeChanged, "cel:window:maximize-changed"],
+
+		[SkyEvent.WorkspaceEnter, "cel:workspace:enter"],
+	];
+
+	for (const [Channel, EventName] of ExtraRelays) {
+		await Register(Channel, SimpleRelay(EventName));
+	}
 };

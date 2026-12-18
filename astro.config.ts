@@ -14,7 +14,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { execFileSync } from "node:child_process";
-import { existsSync, statSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { request } from "node:https";
 import { createRequire } from "node:module";
@@ -195,19 +195,27 @@ export default defineConfig({
 					// carrying an inline copy.
 					const LandRoot = resolve(
 						dirname(fileURLToPath(import.meta.url)),
+
 						"../..",
 					);
 
-					// Pick the newest built binary: a stale release build beside a
-					// fresh debug build would run an older verb surface.
-					const Maintain = [
-						join(LandRoot, "Target/release/Maintain"),
-						join(LandRoot, "Target/debug/Maintain"),
-					]
-						.filter((Each) => existsSync(Each))
-						.sort(
-							(A, B) => statSync(B).mtimeMs - statSync(A).mtimeMs,
-						)[0];
+					// The resolved binary travels in the environment from
+					// `Maintain Build` (`Build::Binary::Fn`, profile-ordered).
+					// A standalone build falls back to the same rule - the
+					// profile's target directory first, then the other - never
+					// mtime: a stale release beside a fresh debug build would
+					// otherwise run an older verb surface.
+					const Release = process.env["NODE_ENV"] === "production";
+
+					const Order = Release
+						? ["release", "debug"]
+						: ["debug", "release"];
+
+					const Maintain =
+						process.env["MaintainBinary"] ||
+						Order.map((Kind) =>
+							join(LandRoot, "Target", Kind, "Maintain"),
+						).find((Each) => existsSync(Each));
 
 					if (Maintain) {
 						// A failed placement is a failed build, not a warning: the

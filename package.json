@@ -39,7 +39,7 @@
 		"@playform/inline": "0.1.4",
 		"astro": "7.5.2",
 		"typescript": "7.0.2",
-		"vite": "8.4.3"
+		"vite": "8.4.4"
 	},
 	"devDependencies": {
 		"@astrojs/compiler-rs": "0.6.0",

@@ -67,5 +67,3 @@ export async function InvokeMountain<T>(
 		params: Parameters,
 	})) as T;
 }
-
-export default Invoke;

@@ -24,5 +24,3 @@ export function ToMountain(
 		/* swallow */
 	}
 }
-
-export default ToMountain;

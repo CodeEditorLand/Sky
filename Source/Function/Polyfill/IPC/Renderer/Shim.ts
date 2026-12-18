@@ -87,17 +87,6 @@ interface IpcRenderer {
 // ============================================================================
 
 /**
- * Channel mapping from Electron to Tauri commands
- */
-interface IPCChannelMapping {
-	electronPattern: RegExp;
-
-	tauriCommand: string;
-
-	transform?: (args: unknown[]) => Record<string, unknown>;
-}
-
-/**
  * Reply handler for client-side request-reply pattern
  */
 type ReplyHandler = (response: unknown) => void;
@@ -113,202 +102,6 @@ interface SendToRequest {
 	callback: ReplyHandler;
 
 	timestamp: number;
-}
-
-// ============================================================================
-// Tauri Integration
-// ============================================================================
-
-/**
- * Invoke Tauri command with proper error handling
- */
-async function invokeTauri<T>(
-	command: string,
-
-	args: Record<string, unknown> = {},
-): Promise<T> {
-	try {
-		// Tauri 2.x: core.invoke, Tauri 1.x: invoke
-		const Invoke =
-			(window as any).__TAURI__?.core?.invoke ??
-			(window as any).__TAURI__?.invoke ??
-			(window as any).TAURI?.invoke;
-
-		if (typeof Invoke === "function") {
-			// Colon-prefixed methods (e.g. `file:write`,
-			// `shared_process:invoke`) are not registered as direct Tauri
-			// commands - Rust function names can't contain colons. They
-			// dispatch through Mountain's single `MountainIPCInvoke`
-			// command, which unwraps `params` back into the positional
-			// `Vec<Value>` the internal handlers consume. Route
-			// transparently so this shim behaves like the rest of
-			// Wind/Sky/Output.
-			if (command.includes(":")) {
-				return await Invoke("MountainIPCInvoke", {
-					method: command,
-					params: args,
-				});
-			}
-
-			return await Invoke(command, args);
-		}
-
-		throw new Error(`Tauri invoke not available for command: ${command}`);
-	} catch (error: unknown) {
-		throw error;
-	}
-}
-
-/**
- * Send Tauri command (no response)
- */
-function sendTauri(command: string, args: Record<string, unknown> = {}): void {
-	try {
-		// Tauri 2.x: core.invoke, Tauri 1.x: invoke
-		const Invoke =
-			(window as any).__TAURI__?.core?.invoke ??
-			(window as any).__TAURI__?.invoke ??
-			(window as any).TAURI?.invoke;
-
-		if (typeof Invoke === "function") {
-			// Same colon-prefix routing rule as `invokeTauri` above -
-			// keep the fire-and-forget form symmetric with the awaited
-			// form so both paths reach Mountain consistently.
-			const Call = command.includes(":")
-				? Invoke("MountainIPCInvoke", {
-						method: command,
-						params: args,
-					})
-				: Invoke(command, args);
-
-			Call.catch((Error: unknown) => {
-				(globalThis as any).__LAND_POLYFILL_TELEMETRY__?.On(
-					"ipc.fire-and-forget",
-
-					Error,
-
-					{ Command: command },
-				);
-			});
-		}
-	} catch (Error) {
-		(globalThis as any).__LAND_POLYFILL_TELEMETRY__?.On(
-			"ipc.fire-and-forget",
-
-			Error,
-
-			{ Command: command, Phase: "invoke-resolve" },
-		);
-	}
-}
-
-// ============================================================================
-// IPC Channel Mappings
-// ============================================================================
-
-/**
- * Map Electron IPC channels to Tauri commands
- */
-const IPC_CHANNEL_MAPPINGS: IPCChannelMapping[] = [
-	// Logger service
-	{
-		electronPattern: /^logger:(log|warn|error|info|debug|trace|critical)$/,
-
-		tauriCommand: "logger:log",
-
-		transform: (_args) => ({
-			level: _args[0] as string,
-			message: _args[1] as string,
-			context: _args[2] as Record<string, unknown>,
-		}),
-	},
-
-	// Policy service
-	{
-		electronPattern: /^policy:(get|set|validate|enforce|check)$/,
-
-		tauriCommand: "policy:handle",
-
-		transform: (_args) => ({
-			action: _args[0] as string,
-			data: _args[1] as Record<string, unknown>,
-		}),
-	},
-
-	// Signing service
-	{
-		electronPattern: /^sign:(sign|verify|generate|validate)$/,
-
-		tauriCommand: "sign:handle",
-
-		transform: (_args) => ({
-			action: _args[0] as string,
-			data: _args[1] as string,
-			options: _args[2] as Record<string, unknown>,
-		}),
-	},
-
-	// User data profiles service
-	{
-		electronPattern: /^userDataProfiles:(create|delete|update|get|list)$/,
-
-		tauriCommand: "user_data:handle_profile",
-
-		transform: (_args) => ({
-			action: _args[0] as string,
-			profileId: _args[1] as string,
-			data: _args[2] as Record<string, unknown>,
-		}),
-	},
-
-	// Local file system service
-	{
-		electronPattern:
-			/^localFileSystem:(read|write|delete|exists|stat|readdir)$/,
-
-		tauriCommand: "file:handle",
-
-		transform: (_args) => ({
-			action: _args[0] as string,
-			path: _args[1] as string,
-			data: _args[2] as string | Buffer,
-		}),
-	},
-];
-
-/**
- * Find matching Tauri command for an Electron IPC channel
- */
-function mapElectronChannelToTauri(
-	channel: string,
-): { command: string; args: Record<string, unknown> } | null {
-	for (const mapping of IPC_CHANNEL_MAPPINGS) {
-		if (mapping.electronPattern.test(channel)) {
-			const args = mapping.transform?.([]) ?? {};
-
-			return { command: mapping.tauriCommand, args };
-		}
-	}
-
-	return null;
-}
-
-/**
- * Extract channel-specific arguments for transformation
- */
-function transformChannelArgs(
-	channel: string,
-
-	args: unknown[],
-): Record<string, unknown> {
-	for (const mapping of IPC_CHANNEL_MAPPINGS) {
-		if (mapping.electronPattern.test(channel) && mapping.transform) {
-			return mapping.transform(args);
-		}
-	}
-
-	// Return args as-is if no mapping found
-	return { args };
 }
 
 // ============================================================================
@@ -966,17 +759,19 @@ class IPCRendererImpl implements IpcRenderer {
 			return;
 		}
 
-		// Map Electron channel to Tauri command
-		const mapping = mapElectronChannelToTauri(channel);
+		// Direct Electron-style send: a `prefix:method` channel is already a
+		// Mountain wire; fire-and-forget. A channel without a wire has no
+		// route and is dropped.
+		if (channel.includes(":")) {
+			void InvokeMountainRaw(channel, args).catch((Error: unknown) => {
+				(globalThis as any).__LAND_POLYFILL_TELEMETRY__?.On(
+					"ipc.fire-and-forget",
 
-		if (mapping) {
-			// Use mapped Tauri command with transformed args
-			const tauriArgs = transformChannelArgs(channel, args);
+					Error,
 
-			sendTauri(mapping.command, tauriArgs);
-		} else {
-			// Unmapped non-vscode channel - log warning instead of calling
-			// non-existent ipc:send Tauri command
+					{ Command: channel },
+				);
+			});
 		}
 	}
 
@@ -991,18 +786,11 @@ class IPCRendererImpl implements IpcRenderer {
 	 * Invoke main process and get response
 	 */
 	async invoke<T = unknown>(channel: string, ...args: unknown[]): Promise<T> {
-		// Map Electron channel to Tauri command
-		const mapping = mapElectronChannelToTauri(channel);
+		// Direct Electron-style invoke: a `prefix:method` channel is already a
+		// Mountain wire; a channel without a wire has no route.
+		if (!channel.includes(":")) return undefined as T;
 
-		if (mapping) {
-			const tauriArgs = transformChannelArgs(channel, args);
-
-			return await invokeTauri<T>(mapping.command, tauriArgs);
-		}
-
-		// Unmapped channel - return undefined instead of calling
-		// non-existent ipc:invoke Tauri command
-		return undefined as T;
+		return await InvokeMountainRaw<T>(channel, args);
 	}
 
 	/**

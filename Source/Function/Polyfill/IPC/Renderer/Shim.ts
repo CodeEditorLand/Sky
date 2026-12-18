@@ -814,15 +814,10 @@ class IPCRendererImpl implements IpcRenderer {
 			return;
 		}
 
-		// Known no-op channels - log and drop (no Tauri command exists)
-		if (
-			channel === "vscode:createSharedProcessChannelConnection" ||
-			channel === "vscode:toggleDevTools" ||
-			channel === "vscode:reloadWindow" ||
-			channel === "vscode:reportUnresponsive" ||
-			channel === "vscode:openDevTools" ||
-			channel.startsWith("vscode:")
-		) {
+		// Known no-op channels - drop (no Tauri command exists). Every
+		// Electron `vscode:*` control channel is in this family, so the
+		// namespace predicate is the whole rule.
+		if (channel.startsWith("vscode:")) {
 			return;
 		}
 

@@ -539,6 +539,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			} catch (HandlerError) {
 				ToMountain(
 					"sky-bridge",
+
 					`handler for ${Channel} threw: ${HandlerError instanceof Error ? HandlerError.message : String(HandlerError)}`,
 				);
 			}
@@ -558,6 +559,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			// recorded so the replay gate can refuse an incomplete set.
 			ToMountain(
 				"sky-bridge",
+
 				`failed to register listener for ${Channel}: ${RegisterError instanceof Error ? RegisterError.message : String(RegisterError)}`,
 			);
 
@@ -583,6 +585,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		}).catch((Error) => {
 			ToMountain(
 				"sky-bridge",
+
 				`ResolveUIRequest failed reqId=${RequestIdentifier} err=${Error instanceof globalThis.Error ? Error.message : String(Error)}`,
 			);
 		});
@@ -600,6 +603,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		} catch (InstallError) {
 			ToMountain(
 				"sky-bridge",
+
 				`installer ${Name} failed: ${InstallError instanceof Error ? InstallError.message : String(InstallError)}`,
 			);
 
@@ -1012,6 +1016,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	if (FailedChannels.length > 0 || FailedInstallers.length > 0) {
 		ToMountain(
 			"sky-bridge",
+
 			`replay skipped: incomplete bridge (channels: ${FailedChannels.join(", ") || "none"}; installers: ${FailedInstallers.join(", ") || "none"})`,
 		);
 	} else {

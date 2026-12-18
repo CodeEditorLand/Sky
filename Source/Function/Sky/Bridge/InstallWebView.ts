@@ -25,11 +25,10 @@
  */
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-import { Relay, SimpleRelay } from "./Relay.js";
-
-import { ToMountain } from "./Diagnostic.js";
 
 import { TauriInvoke } from "../../Polyfill/Tauri.js";
+import { ToMountain } from "./Diagnostic.js";
+import { Relay, SimpleRelay } from "./Relay.js";
 
 export default async (Dependencies: {
 	Register: (
@@ -331,6 +330,7 @@ export default async (Dependencies: {
 
 			ToMountain(
 				"webview-bridge",
+
 				`first-create handle=${String(Handle)} viewType=${ViewType} title=${Title} backedBy=${RealOverlayWebview ? "WebviewInput" : "placeholder"}`,
 			);
 		}
@@ -706,6 +706,7 @@ export default async (Dependencies: {
 					try {
 						ToMountain(
 							"webview-bridge",
+
 							`resolve-enter viewId=${ViewID} handle=${String(Handle)} hasWebView=${!!WebviewView?.webview}`,
 						);
 					} catch {
@@ -778,6 +779,7 @@ export default async (Dependencies: {
 
 						ToMountain(
 							"webview-bridge",
+
 							`resolve viewId=${ViewID} handle=${String(Handle)} hasWebView=${!!WebviewView?.webview} replayApplied=${String(ReplayApplied)} replayLen=${PendingHTML.length}`,
 						);
 					} catch (_e) {
@@ -899,6 +901,7 @@ export default async (Dependencies: {
 										() => {
 											ToMountain(
 												"webview-bridge",
+
 												`resolveView timeout viewId=${ViewID} handle=${String(Handle)} - resolving anyway; set-html will repaint`,
 											);
 
@@ -973,12 +976,14 @@ export default async (Dependencies: {
 
 					ToMountain(
 						"webview-bridge",
+
 						`registerView verified viewId=${ViewID} hasResolver=${String(HasResolver)} hasPending=${String(HasPending)} disposable=${typeof Disposable} resolversSize=${Resolvers?.size} awaitingSize=${AwaitingRevival?.size}`,
 					);
 				} catch (ProbeError) {
 					try {
 						ToMountain(
 							"webview-bridge",
+
 							`registerView probe-failed viewId=${ViewID} message=${String((ProbeError as any)?.message ?? ProbeError).slice(0, 200)}`,
 						);
 					} catch {
@@ -1006,6 +1011,7 @@ export default async (Dependencies: {
 
 				ToMountain(
 					"webview-bridge",
+
 					`registerView ${Kind} viewId=${ViewID} message=${String(Message).slice(0, 200)}`,
 				);
 			} catch {

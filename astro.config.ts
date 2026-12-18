@@ -31,7 +31,6 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 
 import { ResolveDefines } from "../Wind/Source/Configuration/Defines";
-
 // -----------------------------------------------------------------------------
 // IMPORT CONTEXT & TRIGGER DEBUG LOGGING
 // -----------------------------------------------------------------------------

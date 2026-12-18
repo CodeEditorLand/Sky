@@ -22,12 +22,11 @@
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
-import { ToMountain } from "./Diagnostic.js";
-
 import {
 	RequestWithCorrelation,
 	type CancellationTokenLike,
 } from "./Correlation.js";
+import { ToMountain } from "./Diagnostic.js";
 
 interface CelURI {
 	readonly scheme: string;
@@ -355,6 +354,7 @@ export default async (Dependencies: {
 						} catch (ProgressErr) {
 							ToMountain(
 								"sky-bridge",
+
 								`OnProgress threw on file ${(Hit as any)?.resource}: ${ProgressErr instanceof Error ? ProgressErr.message : String(ProgressErr)}`,
 							);
 						}
@@ -375,6 +375,7 @@ export default async (Dependencies: {
 			} catch (Error) {
 				ToMountain(
 					"sky-bridge",
+
 					`textSearch failed: ${Error instanceof globalThis.Error ? Error.message : String(Error)}`,
 				);
 
@@ -432,6 +433,7 @@ export default async (Dependencies: {
 			} catch (Error) {
 				ToMountain(
 					"sky-bridge",
+
 					`fileSearch failed: ${Error instanceof globalThis.Error ? Error.message : String(Error)}`,
 				);
 				return { results: [], messages: [], limitHit: false };

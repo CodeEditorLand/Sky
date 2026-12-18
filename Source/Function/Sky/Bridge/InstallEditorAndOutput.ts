@@ -645,7 +645,9 @@ export default async (Dependencies: {
 			} catch (Error) {
 				ToMountain(
 					"sky-bridge",
+
 					"[SkyBridge] applyEdit failed",
+
 					Error,
 				);
 
@@ -690,7 +692,9 @@ export default async (Dependencies: {
 		} catch (Error) {
 			ToMountain(
 				"sky-bridge",
+
 				"[SkyBridge] showTextDocument failed",
+
 				Error,
 			);
 
@@ -837,6 +841,7 @@ export default async (Dependencies: {
 
 		ToMountain(
 			"output",
+
 			`[SkyBridge] output/append channel=${Channel} len=${Text.length}`,
 		);
 	});

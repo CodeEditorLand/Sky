@@ -1,7 +1,7 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-import { Relay } from "./Relay.js";
 
 import { ToMountain } from "./Diagnostic.js";
+import { Relay } from "./Relay.js";
 
 /**
  * @module Sky/Bridge/InstallTests

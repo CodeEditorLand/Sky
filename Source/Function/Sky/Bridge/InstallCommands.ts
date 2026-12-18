@@ -83,8 +83,11 @@ export default async (Dependencies: {
 		} catch (Error) {
 			ToMountain(
 				"sky-bridge",
+
 				"[SkyBridge] command execute failed",
+
 				Id,
+
 				Error,
 			);
 
@@ -123,8 +126,11 @@ export default async (Dependencies: {
 		} catch (Error) {
 			ToMountain(
 				"sky-bridge",
+
 				"[SkyBridge] command register failed",
+
 				Id,
+
 				Error,
 			);
 		}

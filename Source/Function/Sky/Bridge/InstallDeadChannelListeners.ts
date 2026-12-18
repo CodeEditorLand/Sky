@@ -1,7 +1,7 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-import { Relay, SimpleRelay } from "./Relay.js";
 
 import { ToMountain } from "./Diagnostic.js";
+import { Relay, SimpleRelay } from "./Relay.js";
 
 /**
  * Bridges the nine Mountain → Sky channels that the audit at Batch
@@ -64,6 +64,7 @@ export default async (Dependencies: {
 	// the only signal it needs.
 	await Register(
 		SkyEvent.TreeViewCreate,
+
 		SimpleRelay("cel:tree-view:create"),
 	);
 
@@ -199,7 +200,9 @@ export default async (Dependencies: {
 		} catch (Error) {
 			ToMountain(
 				"sky-bridge",
+
 				"[SkyBridge] statusbar/create failed",
+
 				Error,
 			);
 		}
@@ -236,11 +239,13 @@ export default async (Dependencies: {
 	// requires a real factory descriptor we don't currently mint.
 	await Register(
 		SkyEvent.DebugStart,
+
 		SimpleRelay("cel:debug:start"),
 	);
 
 	await Register(
 		SkyEvent.DebugRegister,
+
 		SimpleRelay("cel:debug:register"),
 	);
 };

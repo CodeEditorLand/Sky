@@ -843,16 +843,6 @@ export function installProcessPolyfillSync(): void {
 
 export { ProcessPolyfill };
 
-export default {
-	install: installProcessPolyfill,
-
-	installSync: installProcessPolyfillSync,
-
-	get: getProcess,
-
-	getSync: getProcessSync,
-};
-
 // Auto-install on import (async)
 if (typeof window !== "undefined") {
 	installProcessPolyfill().catch((Error: unknown) => {

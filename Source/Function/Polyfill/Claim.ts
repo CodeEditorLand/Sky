@@ -19,5 +19,3 @@ export function Claim(Key: string): boolean {
 
 	return true;
 }
-
-export default Claim;

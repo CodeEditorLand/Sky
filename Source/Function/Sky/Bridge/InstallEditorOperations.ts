@@ -112,6 +112,7 @@ export default async (Dependencies: {
 				if (!Matched) {
 					ToMountain(
 						"sky-bridge",
+
 						`[SkyBridge] decoration/set-ranges: no editor matches ${Uri}`,
 					);
 				}
@@ -196,6 +197,7 @@ export default async (Dependencies: {
 		if (!Matched) {
 			ToMountain(
 				"sky-bridge",
+
 				`[SkyBridge] editor/apply-text-edits: no editor matches ${Uri}`,
 			);
 		}
@@ -952,6 +954,7 @@ export default async (Dependencies: {
 		if (!Matched) {
 			ToMountain(
 				"sky-bridge",
+
 				`[SkyBridge] editor/revealRange: no editor matches ${Uri}`,
 			);
 		}

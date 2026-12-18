@@ -20,9 +20,7 @@
 export type Handler = (Payload: any) => void;
 
 export const Relay = (DOMEventName: string, Payload: any): void => {
-	document.dispatchEvent(
-		new CustomEvent(DOMEventName, { detail: Payload }),
-	);
+	document.dispatchEvent(new CustomEvent(DOMEventName, { detail: Payload }));
 };
 
 export const SimpleRelay = (DOMEventName: string): Handler => {

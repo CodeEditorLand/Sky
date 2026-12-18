@@ -36,7 +36,7 @@ interface PolyfillTelemetry {
 	) => void;
 }
 
-export default ((): PolyfillTelemetry => {
+(() => {
 	let Handler:
 		| ((
 				Category: string,
@@ -70,4 +70,6 @@ export default ((): PolyfillTelemetry => {
 	}
 
 	return Telemetry;
-})() satisfies PolyfillTelemetry as PolyfillTelemetry;
+})();
+
+export {};

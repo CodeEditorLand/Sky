@@ -139,8 +139,11 @@ export default async (Dependencies: {
 			} catch (Error) {
 				ToMountain(
 					"sky-bridge",
+
 					"[SkyBridge] statusbar update failed",
+
 					Id,
+
 					Error,
 				);
 			}
@@ -165,8 +168,11 @@ export default async (Dependencies: {
 		} catch (Error) {
 			ToMountain(
 				"sky-bridge",
+
 				"[SkyBridge] statusbar addEntry failed",
+
 				Id,
+
 				Error,
 			);
 		}

@@ -33,11 +33,12 @@
 // Imports
 // ============================================================================
 
-import { Claim } from "../../Claim.js";
-import { InvokeMountain } from "../../Tauri.js";
 import { ChannelEventBridge } from "@codeeditorland/wind/Target/IPC/ChannelEvent.js";
 import { ResolveRoute } from "@codeeditorland/wind/Target/IPC/ChannelRoute.js";
 import { StubChannels } from "@codeeditorland/wind/Target/IPC/ChannelStub.js";
+
+import { Claim } from "../../Claim.js";
+import { InvokeMountain } from "../../Tauri.js";
 
 interface IPCRendererEvent {
 	sender: { send: (Channel: string, ...Args: unknown[]) => void };
@@ -144,7 +145,12 @@ function SerializeIPC(Data: unknown): Uint8Array {
 			// Native Buffer (type 2): Uint8Array and friends.
 			WriteBytes(
 				2,
-				new Uint8Array(Value.buffer, Value.byteOffset, Value.byteLength),
+
+				new Uint8Array(
+					Value.buffer,
+					Value.byteOffset,
+					Value.byteLength,
+				),
 			);
 		} else if (Value instanceof ArrayBuffer) {
 			WriteBytes(2, new Uint8Array(Value));
@@ -227,6 +233,7 @@ function IsVSBuffer(
 /** A VSBuffer-shaped wrapper over bytes (`SerializeIPC` emits type 3). */
 function BufferValue(Bytes: Uint8Array): {
 	buffer: Uint8Array;
+
 	byteLength: number;
 } {
 	return { buffer: Bytes, byteLength: Bytes.byteLength };
@@ -267,7 +274,11 @@ function ToTauriValue(Value: unknown): unknown {
 	if (ArrayBuffer.isView(Value)) {
 		return {
 			buffer: Array.from(
-				new Uint8Array(Value.buffer, Value.byteOffset, Value.byteLength),
+				new Uint8Array(
+					Value.buffer,
+					Value.byteOffset,
+					Value.byteLength,
+				),
 			),
 		};
 	}
@@ -721,6 +732,7 @@ class IPCRendererImpl implements IpcRenderer {
 
 				return listen(
 					Wire.Channel,
+
 					(TauriEvent: { payload: unknown }) => {
 						const Mapped = Wire.Map
 							? Wire.Map(TauriEvent.payload)
@@ -1068,12 +1080,6 @@ export function installIPCRendererShim(): void {
 export { IPCRendererImpl as IPCRendererClass };
 
 export { BuildIPCMessage, ParseIPCMessage, SerializeIPC };
-
-export default {
-	install: installIPCRendererShim,
-
-	get: getIPCRenderer,
-};
 
 // Auto-install on import
 if (typeof window !== "undefined") {

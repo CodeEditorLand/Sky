@@ -15,9 +15,9 @@
  * otherwise sprawl across nine tiny files for no readability gain.
  */
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-import { Relay } from "./Relay.js";
 
 import { TauriInvoke } from "../../Polyfill/Tauri.js";
+import { Relay } from "./Relay.js";
 
 type ExecResult = { catch?: (handler: () => unknown) => unknown };
 

@@ -33,6 +33,7 @@ export function TauriInvoke(): InvokeFn | undefined {
  */
 export async function Invoke<T>(
 	Command: string,
+
 	Args: unknown = {},
 ): Promise<T> {
 	const Call = TauriInvoke();
@@ -54,6 +55,7 @@ export async function Invoke<T>(
 /** Invoke one Mountain method with its positional parameter array. */
 export async function InvokeMountain<T>(
 	Method: string,
+
 	Parameters: unknown[],
 ): Promise<T> {
 	const Call = TauriInvoke();

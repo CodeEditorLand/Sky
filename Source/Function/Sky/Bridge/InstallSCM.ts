@@ -1,3 +1,5 @@
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 /**
  * @module Bridge/InstallSCM
  *
@@ -45,8 +47,6 @@ type CelSCMShim = {
 
 	ResourceGroupsEmitter: any;
 };
-
-import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 export default async (Dependencies: {
 	Register: (
@@ -671,7 +671,7 @@ export default async (Dependencies: {
 
 		TryRegisterSCMGroup(Payload);
 	});
-	await Register("sky://scm/unregister", (Payload: any) => {
+	await Register(SkyEvent.SCMUnregister, (Payload: any) => {
 		document.dispatchEvent(
 			new CustomEvent("cel:scm:unregister", { detail: Payload }),
 		);

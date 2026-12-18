@@ -142,7 +142,7 @@ export default async (Dependencies: {
 		}
 	});
 
-	await Register("sky://command/unregister", (Payload: any) => {
+	await Register(SkyEvent.CommandUnregister, (Payload: any) => {
 		const Id = String(Payload?.id ?? Payload?.commandId ?? "");
 
 		if (!Id) return;

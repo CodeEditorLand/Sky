@@ -1,3 +1,5 @@
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 /**
  * Compact installer for the Tasks, Workspace-edit / focus, Editor
  * decorations, Output-channel lifecycle, and webview message relays
@@ -41,8 +43,6 @@ const DispatchDecorationBatch = (
 		document.dispatchEvent(new CustomEvent(DOMEvent, { detail: Payload }));
 	}
 };
-
-import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;

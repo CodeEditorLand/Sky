@@ -619,15 +619,20 @@ class IPCRendererImpl implements IpcRenderer {
 			.then(({ listen }) => {
 				if (Disposed) return;
 
-				return listen(Wire.Channel, (TauriEvent: { payload: unknown }) => {
-					const Mapped = Wire.Map
-						? Wire.Map(TauriEvent.payload)
-						: TauriEvent.payload;
+				return listen(
+					Wire.Channel,
+					(TauriEvent: { payload: unknown }) => {
+						const Mapped = Wire.Map
+							? Wire.Map(TauriEvent.payload)
+							: TauriEvent.payload;
 
-					if (Mapped === undefined) return;
+						if (Mapped === undefined) return;
 
-					this.emitMessage(BuildIPCMessage([204, RequestID], Mapped));
-				});
+						this.emitMessage(
+							BuildIPCMessage([204, RequestID], Mapped),
+						);
+					},
+				);
 			})
 			.then((Result) => {
 				if (typeof Result !== "function") return;

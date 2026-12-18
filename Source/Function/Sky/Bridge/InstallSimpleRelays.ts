@@ -1,3 +1,5 @@
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 /**
  * Compact installer for the long tail of Mountain → Sky channels that
  * map 1:1 to a DOM `cel:*` CustomEvent and have no further routing
@@ -247,8 +249,6 @@ const Relays: Array<readonly [string, Handler]> = [
 		},
 	],
 ];
-
-import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;

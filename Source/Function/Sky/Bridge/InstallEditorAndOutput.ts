@@ -22,7 +22,6 @@
  * and resolve the round-trip so the extension's awaited promise settles.
  */
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
-
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 import { invoke } from "@tauri-apps/api/core";
 

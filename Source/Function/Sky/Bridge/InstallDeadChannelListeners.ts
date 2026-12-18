@@ -1,3 +1,4 @@
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 import { invoke } from "@tauri-apps/api/core";
 
 /**
@@ -41,8 +42,6 @@ interface ServicesProbe {
 		executeCommand?: (CommandId: string, ...Args: unknown[]) => unknown;
 	};
 }
-
-import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 export default async (Dependencies: {
 	Register: (
@@ -157,7 +156,7 @@ export default async (Dependencies: {
 	// instead of dying silently in a DOM-only relay no UI listens
 	// to. Severity follows VS Code's MessageSeverity enum
 	// (1=Info, 2=Warning, 3=Error).
-	await Register("sky://security/incident", (Payload: unknown) => {
+	await Register(SkyEvent.SecurityIncident, (Payload: unknown) => {
 		try {
 			const Services = GetServices();
 

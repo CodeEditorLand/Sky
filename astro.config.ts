@@ -14,7 +14,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { request } from "node:https";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
@@ -33,6 +33,7 @@ import { defineConfig } from "astro/config";
 // IMPORT CONTEXT & TRIGGER DEBUG LOGGING
 // -----------------------------------------------------------------------------
 import { External, Host, Link, On } from "./Source/Function/Debug";
+import { NodeShell } from "./Source/Shell/Node";
 
 // Rest is a pnpm dependency of this package - `node_modules/@codeeditorland/rest`
 // is a link to `Element/Rest` - so the tree it publishes is found through the
@@ -187,6 +188,19 @@ export default defineConfig({
 					};
 
 					const TargetDir = fileURLToPath(dir);
+
+					// The node-served dispersion: Sky's Node shell is the page
+					// the server renders. Place it where `webClientServer`
+					// reads it (declared once as `NodeShell.Placement`).
+					const NodePage = join(TargetDir, "Node", "index.html");
+
+					if (existsSync(NodePage)) {
+						const At = join(RestTree, NodeShell.Placement);
+
+						await mkdir(dirname(At), { recursive: true });
+
+						await copyFile(NodePage, At);
+					}
 
 					const Destination = join(
 						TargetDir,

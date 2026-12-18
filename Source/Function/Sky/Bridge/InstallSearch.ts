@@ -80,8 +80,30 @@ export default async (Dependencies: {
 	} | null;
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
+
+	Register?: (
+		Channel: string,
+		Handler: (Payload: any) => void,
+	) => Promise<void>;
 }): Promise<void> => {
-	const { GetServices, Invoke } = Dependencies;
+	const { GetServices, Invoke, Register } = Dependencies;
+
+	// Progressive search results: Mountain emits `sky://search/progress`
+	// batches keyed by the clientId the caller passed; the handler feeds
+	// them to the workbench's OnProgress while the request is in flight.
+	const ProgressHandlers = new Map<string, (Files: any[]) => void>();
+
+	if (Register) {
+		void Register("sky://search/progress", (Payload: any) => {
+			const Id = String(Payload?.clientId ?? "");
+
+			const Handler = ProgressHandlers.get(Id);
+
+			if (Handler && Array.isArray(Payload?.files)) {
+				Handler(Payload.files);
+			}
+		});
+	}
 
 	// Extract the single-folder root URI from a query - Mountain's
 	// search handlers take the active workspace folder, not a set.
@@ -305,6 +327,26 @@ export default async (Dependencies: {
 
 			const MaxResults = Number(Query?.maxResults ?? 1000);
 
+			const ClientID = `search-${Date.now()}-${Math.random()
+				.toString(36)
+				.slice(2)}`;
+
+			if (typeof OnProgress === "function") {
+				ProgressHandlers.set(ClientID, (Files: any[]) => {
+					for (const Hit of Files) {
+						try {
+							OnProgress?.(MatchFromHit(Hit));
+						} catch (ProgressErr) {
+							ToMountain(
+								"sky-bridge",
+
+								`OnProgress threw on progress file ${Hit?.resource}: ${ProgressErr instanceof Error ? ProgressErr.message : String(ProgressErr)}`,
+							);
+						}
+					}
+				});
+			}
+
 			try {
 				// `search:findInFiles` is the longest-running request the Sky
 				// tier sends; a query the user retypes must cancel the one it
@@ -328,6 +370,10 @@ export default async (Dependencies: {
 						Exclude,
 
 						MaxResults,
+
+						null,
+
+						ClientID,
 					],
 
 					{ Token: Token as CancellationTokenLike | undefined },
@@ -380,6 +426,8 @@ export default async (Dependencies: {
 				);
 
 				return { results: [], messages: [], limitHit: false };
+			} finally {
+				ProgressHandlers.delete(ClientID);
 			}
 		},
 

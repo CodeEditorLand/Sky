@@ -705,6 +705,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			(await import("./Bridge/InstallSearch.js")).default({
 				GetServices,
 				Invoke: invoke,
+				Register,
 			}),
 		),
 

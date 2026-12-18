@@ -15,6 +15,8 @@
  * the remaining positional args via `ResolveUIRequest` so the
  * extension's `$executeContributedCommand` round-trip resolves.
  */
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 
 type ResolveUIRequest = (RequestId: string, Result: unknown) => unknown;
@@ -54,7 +56,7 @@ export default async (Dependencies: {
 
 	const RegisteredCommands = new Map<string, { dispose(): void }>();
 
-	await Register("sky://command/execute", async (RawPayload: any) => {
+	await Register(SkyEvent.CommandExecute, async (RawPayload: any) => {
 		const Services = GetServices();
 
 		if (!Services?.Commands) return;
@@ -132,7 +134,7 @@ export default async (Dependencies: {
 		}
 	};
 
-	await Register("sky://command/register", (Payload: any) => {
+	await Register(SkyEvent.CommandRegister, (Payload: any) => {
 		if (Array.isArray(Payload?.commands)) {
 			for (const Entry of Payload.commands) RegisterOneCommand(Entry);
 		} else {

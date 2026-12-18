@@ -1,3 +1,5 @@
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 /**
  * @module Sky/Bridge/InstallTests
  * @description
@@ -233,11 +235,11 @@ export default async (Dependencies: {
 
 	ProbeTestService();
 
-	await Register("sky://tests/controller-created", HandleControllerCreated);
+	await Register(SkyEvent.TestsControllerCreated, HandleControllerCreated);
 
-	await Register("sky://tests/run-started", HandleRunStarted);
+	await Register(SkyEvent.TestsRunStarted, HandleRunStarted);
 
-	await Register("sky://tests/run-ended", HandleRunEnded);
+	await Register(SkyEvent.TestsRunEnded, HandleRunEnded);
 
-	await Register("sky://tests/result", HandleTestResult);
+	await Register(SkyEvent.TestsResult, HandleTestResult);
 };

@@ -1,26 +1,27 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 /**
- * Compact installer for the long tail of Mountain → Sky channels that
- * map 1:1 to a DOM `cel:*` CustomEvent and have no further routing
- * logic. Splitting each into its own file would multiply tiny 5-line
- * modules without improving readability; grouping them keeps the
- * "no real workbench-service hookup" channels in one place.
+ * # Sky/Source/Function/Sky/Bridge/InstallSimpleRelays.ts: one-line DOM relays for the long tail of Mountain → Sky channels
  *
- * Covers:
- *   - `sky://notification/{show,progress-begin,progress-update,progress-end}`
- *   - `sky://quickpick/show` + `sky://input-box/show` + `sky://dialog/{open,save}`
- *   - `sky://lifecycle/{willShutdown,phaseChanged}`
- *   - `sky://statusbar/set-message`
- *   - `sky://languages/setDocumentLanguage` + `sky://language/configure`
+ * @module Sky/Bridge/InstallSimpleRelays
  *
- * Phase-change extracts a normalised `phase` int from the payload
- * (Mountain has historically emitted phases as a bare number, an
- * `{ phase }` object, or a `{ Phase }` object depending on the
- * effect dispatcher); the consumer always reads `Detail.phase`.
+ * ## Contract
+ *
+ * - `default(<Dependencies>) -> Promise<void>`: registers every channel in `Relays` and awaits each `Register` call.
+ * - `MUST` re-dispatch each payload as a `cel:*` DOM `CustomEvent`; lifecycle phase changes are normalised to `{ phase: <number> }`.
+ * - `NotificationShow` also calls `__CEL_SERVICES__.Notification.notify` with a numeric severity; `LanguagesSetDocumentLanguage` calls `Monaco.editor.setModelLanguage`; `TreeViewReveal` calls `Views.openView`; `LanguageConfigure` calls `Monaco.languages.setLanguageConfiguration`.
+ * - `MUST NOT` throw when `__CEL_SERVICES__`, `monaco` or a workbench service is missing (mechanism: `try`/`catch`).
+ *
+ * ## Limits
+ *
+ * - Does not handle notification actions or progress cancellation.
+ * - Does not guarantee that a DOM listener exists for any `cel:*` event.
+ *
+ * Because: each channel is a thin relay with no routing logic; splitting them into separate modules would multiply trivial files.
  */
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
+/** Normalise the phase payload (number, `{ phase }` or `{ Phase }`) and relay it. */
 const PhaseRelay: Handler = (Payload: any): void => {
 	const Phase =
 		typeof Payload === "number"
@@ -34,11 +35,13 @@ const PhaseRelay: Handler = (Payload: any): void => {
 	Relay("cel:lifecycle:phaseChanged", { phase: Phase });
 };
 
-// Map a Cocoon-side severity string to VS Code's `Severity` enum value
-// (`Ignore=0`, `Info=1`, `Warning=2`, `Error=3`). INotificationService's
-// `notify(notification)` reads the `severity` field as a number; passing a
-// string makes the workbench fall back to `Info` and silently drops the
-// `error`/`warning` styling we want for `showErrorMessage` calls.
+/**
+ * Map a Cocoon-side severity string to VS Code's `Severity` enum value
+ * (`Ignore=0`, `Info=1`, `Warning=2`, `Error=3`). `INotificationService`'s
+ * `notify(notification)` reads the `severity` field as a number; passing a
+ * string makes the workbench fall back to `Info` and drops the
+ * `error`/`warning` styling for `showErrorMessage` calls.
+ */
 const SeverityFromString = (Raw: unknown): number => {
 	if (typeof Raw === "number") return Raw;
 
@@ -51,6 +54,7 @@ const SeverityFromString = (Raw: unknown): number => {
 	return 1;
 };
 
+/** Relay a notification and drive the live workbench toast when possible. */
 const NotificationShowHandler: Handler = (Payload: any): void => {
 	Relay("cel:notification:show", Payload);
 
@@ -85,6 +89,7 @@ const NotificationShowHandler: Handler = (Payload: any): void => {
 	}
 };
 
+/** Channel-to-handler table for the simple relays. */
 const Relays: Array<readonly [string, Handler]> = [
 	[SkyEvent.NotificationShow, NotificationShowHandler],
 
@@ -228,6 +233,9 @@ const Relays: Array<readonly [string, Handler]> = [
 	],
 ];
 
+/**
+ * Register every simple relay channel.
+ */
 export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;
 }): Promise<void> => {

@@ -3,27 +3,26 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 import { Relay } from "./Relay.js";
 
 /**
+ * # Sky/Source/Function/Sky/Bridge/InstallSCM.ts: SCM bridge between Mountain events and the workbench SCM service
+ *
  * @module Bridge/InstallSCM
  *
- * ---- SCM bridge ----
+ * ## Contract
  *
- * Mountain emits `sky://scm/{register,unregister,updateGroup,registerGroup}`
- * when extensions call `vscode.scm.createSourceControl(...)`. The bridge
- * fans them out as DOM CustomEvents so any Sky-side viewlet that wants to
- * mirror SCM state can subscribe to `cel:scm:*` without depending on
- * Tauri's event listener directly.
+ * - `default(<Dependencies>) -> Promise<void>`: registers handlers for `sky://scm/register`, `registerGroup`, `unregister`, `updateGroup` and `provider/changed`.
+ * - `MUST` relay every SCM payload as a DOM `CustomEvent` on `cel:scm:*`.
+ * - When `__CEL_SERVICES__.SCM` is present, registers a shim `ISCMProvider` per repository, keyed by `scmId#handle` when a handle is supplied, and keeps its groups and resources in sync with emitted payloads.
+ * - `MUST NOT` throw when the workbench rejects the shim provider or a service is missing; failures fall back to the DOM relay path (mechanism: `try`/`catch`).
  *
- * In addition, when `__CEL_SERVICES__.SCM` is available (i.e. the stock
- * workbench's `ISCMService` was successfully resolved by the
- * `ExposeWorkbenchAccessor` Output transform), we register the provider
- * against the live workbench service so the SCM viewlet renders natively.
- * The shim provider is intentionally minimal: the workbench expects
- * observable-backed fields and emitter-backed events, but populating them
- * with real values right away would require deeper integration with the
- * extension's resource state. A null-safe fallback keeps the bridge stable
- * even when the services facade is missing or the registration throws.
+ * ## Limits
+ *
+ * - The shim provider is minimal: observables return static or derived values, `resourceTree` is built lazily only when `__CEL_SERVICES__.ResourceTree` exists, and extension resource state is not deeply integrated.
+ * - Does not create a provider when `__CEL_SERVICES__.SCM`, `URI`, `Emitter` or `Models` are absent; those events remain DOM-only.
+ *
+ * Because: the stock workbench SCM viewlet renders natively only when a provider is registered with the live `ISCMService`, while DOM events keep Sky-side consumers decoupled from Tauri.
  */
 
+/** One group tracked inside a shim SCM provider. */
 type CelSCMGroupShim = {
 	GroupHandle: string;
 
@@ -38,6 +37,7 @@ type CelSCMGroupShim = {
 	ChangeResourcesEmitter: any;
 };
 
+/** One shim SCM provider and its repository handle. */
 type CelSCMShim = {
 	Provider: any;
 
@@ -50,6 +50,9 @@ type CelSCMShim = {
 	ResourceGroupsEmitter: any;
 };
 
+/**
+ * Register SCM handlers and wire shim providers into the workbench when available.
+ */
 export default async (Dependencies: {
 	Register: (
 		Channel: string,

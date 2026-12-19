@@ -4,21 +4,21 @@ import { ToMountain } from "./Diagnostic.js";
 import { Relay, SimpleRelay } from "./Relay.js";
 
 /**
- * Bridges the nine Mountain → Sky channels that the audit at Batch
- * 17 caught firing into a void. Each emit was reaching the Tauri
- * event bus but Sky had no `Register("sky://...")` listener, so
- * extension surfaces (tree views, statusbar entries, debug picker,
- * configuration listeners, etc.) silently lost their data.
+ * # Sky/Source/Function/Sky/Bridge/InstallDeadChannelListeners.ts: install Sky listeners for Mountain channels that had no handler
  *
- * Most relays simply re-dispatch the payload as a DOM `CustomEvent`
- * so any workbench React component / Wind orchestration layer can
- * subscribe via `document.addEventListener("cel:<channel>", ...)`.
- * Three of them additionally drive workbench services directly: the
- * configuration relay calls `IConfigurationService.reloadConfiguration`,
- * the security relay calls `INotificationService.error/warn/info`,
- * and the statusbar/create relay calls back into the closure-bound
- * `SetOrUpdateEntry` so the new entry materialises in
- * `IStatusbarService.addEntry`.
+ * @module Sky/Bridge/InstallDeadChannelListeners
+ *
+ * ## Contract
+ *
+ * - `default(<Dependencies>) -> Promise<void>`: registers a handler for every Mountain → Sky channel owned by this module (tree-view create, configuration, extension lifecycle, security, statusbar, terminal pid, debug start/register and the extra DOM relays).
+ * - `MUST` re-dispatch every payload as a DOM `CustomEvent` on its `cel:<channel>` name.
+ * - Configuration changes call `IConfigurationService.reloadConfiguration`; extension install/uninstall executes `workbench.extensions.action.refreshExtension`; security incidents call `INotificationService.error`/`warn`/`info`; statusbar create calls `SetOrUpdateEntry`; terminal pids are stored in `globalThis.__CEL_TERMINAL_PIDS__`.
+ * - `MUST NOT` throw from a listener: service calls are wrapped in `try`/`catch` and swallowed.
+ *
+ * ## Limits
+ *
+ * - Does not mint a debug adapter descriptor factory; debug start/register are DOM relays only.
+ * - Does not wait for workbench services; a call made before a service exists is dropped.
  */
 // `GetServices` returns a heterogenous bag whose actual interface
 // (`CelServices`) is private to Bridge.ts. Use a structural probe
@@ -29,6 +29,7 @@ declare global {
 	var __CEL_TERMINAL_PIDS__: Map<string, number> | undefined;
 }
 
+/** Structural view of the workbench services this bridge probes. */
 interface ServicesProbe {
 	Configuration?: { reloadConfiguration?: () => unknown };
 
@@ -45,6 +46,9 @@ interface ServicesProbe {
 	};
 }
 
+/**
+ * Register the dead-channel listeners and relay their payloads to the DOM.
+ */
 export default async (Dependencies: {
 	Register: (
 		Channel: string,
@@ -58,8 +62,8 @@ export default async (Dependencies: {
 }): Promise<void> => {
 	const { Register, GetServices, SetOrUpdateEntry } = Dependencies;
 
-	// Tree-view create. The DOM handler at `Bridge.ts ~line 2620`
-	// reads `Detail.viewId` and binds a `dataProvider` against the
+	// Tree-view create. The DOM handler in `Bridge.ts` reads
+	// `Detail.viewId` and binds a `dataProvider` against the
 	// workbench's `TreeViewByViewId` map - dispatching the event is
 	// the only signal it needs.
 	await Register(

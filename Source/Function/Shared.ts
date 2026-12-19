@@ -1,29 +1,32 @@
-/*---------------------------------------------------------------------------------------------
- * Sky Shared Utilities
- * --------------------------------------------------------------------------------------------
- * Shared constants and utilities used across Astro components.
+/**
+ * # Sky/Source/Function/Shared.ts: shared Sky constants for Astro components
  *
- * This module provides:
- * - On: Development/debug mode flag
- * - Bust: Cache-busting function for static asset URLs
- *--------------------------------------------------------------------------------------------*/
+ * @module Sky/Shared
+ *
+ * ## Contract
+ *
+ * - `On`: `true` when `NODE_ENV === "development"` or `TAURI_ENV_DEBUG === "true"`.
+ * - `Bust(<Base>) -> <Output>`: returns `<Base>` unchanged when `!On`; otherwise appends `Time=<now>` using `&` when `<Base>` already has a query and `?` otherwise.
+ *
+ * ## Limits
+ *
+ * - `Bust` produces a different URL on every call in development; it does not content-address assets.
+ * - Nothing at this level verifies that the returned URL exists.
+ */
 
 /**
- * "On" represents the active development/debugging state.
- * True if NODE_ENV is 'development' OR TAURI_ENV_DEBUG is set.
+ * Development/debug flag: true when `NODE_ENV` is `development` or
+ * `TAURI_ENV_DEBUG` is `"true"`.
  */
 export const On =
 	process.env["NODE_ENV"] === "development" ||
 	process.env["TAURI_ENV_DEBUG"] === "true";
 
 /**
- * Bust - Cache-busting utility for static asset URLs
- *
- * Appends a timestamp query parameter to URLs to force cache invalidation
- * during development or when needed.
+ * Append a cache-busting `Time` query parameter when `On` is true.
  *
  * @param Base - The base URL or path
- * @returns The URL with a cache-busting timestamp parameter
+ * @returns `Base` unchanged in release builds; otherwise with `Time=<now>`
  *
  * @example
  * Bust("/Static/Application/vs/workbench.js")
@@ -33,7 +36,7 @@ export const Bust = (Base: string): string => {
 	// Cache-busting is a development affordance. A Release build must produce
 	// the same HTML from the same inputs, so the timestamp is omitted and the
 	// URL is returned unchanged. A content-addressed `?Revision=<digest>`
-	// belongs to the artifact manifest (D70/D83), not to a clock read here.
+	// belongs to the artifact manifest, not to a clock read here.
 	if (!On) return Base;
 
 	return `${Base}${Base.includes("?") ? "&" : "?"}Time=${encodeURIComponent(Date.now())}`;

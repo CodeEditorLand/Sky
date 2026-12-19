@@ -4,29 +4,21 @@ import { ToMountain } from "./Diagnostic.js";
 import { Relay } from "./Relay.js";
 
 /**
+ * # Sky/Source/Function/Sky/Bridge/InstallTests.ts: test-controller lifecycle bridge from Mountain to the workbench Testing panel
+ *
  * @module Sky/Bridge/InstallTests
- * @description
- * Receives test-controller lifecycle events from Mountain/Cocoon and relays
- * them to the VS Code workbench Testing panel. When an extension registers a
- * TestController via `vscode.tests.createTestController(id, label)` and
- * creates test runs, Cocoon forwards the lifecycle events to Mountain, which
- * emits `sky://tests/*` Tauri events. This bridge receives those events and
- * publishes them as `cel:tests:*` DOM CustomEvents for workbench consumers.
  *
- * ## `ITestService` availability
+ * ## Contract
  *
- * The VS Code workbench's `ITestService` is now exposed as
- * `globalThis.__CEL_SERVICES__.TestService` via the Rest `Expose` transform
- * (`ExposeAccessor`). This bridge:
- *  1. Dispatches `cel:tests:*` DOM CustomEvents so any Sky-side
- *     consumer (future Testing viewlet, monaco contribution) can
- *     react.
- *  2. Probes `__CEL_SERVICES__?.TestService` and, if found, invokes
- *     native `ITestService` methods (the probe path makes this
- *     forward-compatible - no code change needed once the workbench
- *     plugin exposes the service).
- *  3. Logs via `MountainIPCInvoke` when a service is missing so the gap
- *     is visible in Mountain's dev log.
+ * - `default(<Dependencies>) -> Promise<void>`: probes `ITestService` at install and registers handlers for `sky://tests/controller-created`, `run-started`, `run-ended` and `result`.
+ * - `MUST` relay every payload as a `cel:tests:*` DOM `CustomEvent`.
+ * - When `globalThis.__CEL_SERVICES__.TestService` exists, forwards `registerTestController`, `onTestRunStarted`, `onTestRunEnded` and `onTestResult` calls to it.
+ * - `MUST NOT` throw when the service or a method is missing; failures are swallowed and the gap is logged once through `ToMountain`.
+ *
+ * ## Limits
+ *
+ * - Does not render a Testing panel by itself; without `TestService` the events are DOM-only.
+ * - Does not create or persist test controllers or runs; it mirrors Cocoon's notifications.
  */
 
 type Handler = (Payload: any) => void;

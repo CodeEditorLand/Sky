@@ -1,34 +1,50 @@
-// Path utilities
+/**
+ * # Sky/Source/Function/Debug.ts: shared build-time constants and output validation for Sky
+ *
+ * @module Sky/Debug
+ *
+ * ## Contract
+ *
+ * - `On`: `true` when `NODE_ENV === "development"` or `TAURI_ENV_DEBUG === "true"`.
+ * - `Host`: the `HOST` env value, or `http://localhost:9999` in development, or `undefined`.
+ * - `Link`: module ids excluded from Vite optimization (`@codeeditorland/rest`, its `vs` output, `monaco-editor`).
+ * - `External`: VS Code telemetry dependencies marked external in Rollup.
+ * - `Static`: static-asset copy rows for the `Public` directory.
+ * - `validateVSCodeOutput() -> Promise<boolean>`: resolves whether Rest's `workbench.js` and `browser.js` exist under the package's `Target/Microsoft/VSCode/out`.
+ *
+ * ## Limits
+ *
+ * - `validateVSCodeOutput` checks only two paths; it does not verify the whole Rest tree.
+ * - `Host` stays `undefined` outside development unless `HOST` is set.
+ *
+ * Because: the Rest tree path goes through `@codeeditorland/rest` so validation and bundling share one declaration of where it lives.
+ */
 import { join } from "node:path";
 
-// Re-export On from Shared
+/** Re-export of the shared development/debug flag from `./Shared`. */
 export { On } from "./Shared";
 
-// Compute paths based on current working directory (Sky package root when building)
+/** Working directory; the Sky package root when building. */
 const cwd = process.cwd();
 
-// Relative path from Sky package root to the tree Rest produced.
+// Relative path from the Sky package root to the tree Rest produces.
 //
-// This resolved through a package that no longer produces the tree, while
-// `astro.config.ts` resolved the same tree through `@codeeditorland/rest`.
-// Two declarations of one location: a build could pass validation against
-// one and bundle from the other.
+// Resolved through `@codeeditorland/rest`, the same package
+// `astro.config.ts` uses, so validation and bundling share one location.
 const VSCodeOutputRelative =
 	"../../node_modules/@codeeditorland/rest/Target/Microsoft/VSCode/out";
 
 // Ensure forward slashes for glob patterns
 const toGlob = (p: string) => p.split(/\\/).join("/");
 
-// Host configuration
-// Used for site URL and dev server host
+/** Host for the site URL and dev server; `HOST` env or localhost in development. */
 export const Host =
 	process.env["HOST"] ??
 	(process.env["NODE_ENV"] === "development"
 		? "http://localhost:9999"
 		: undefined);
 
-// Link: Modules to exclude from Vite optimization
-// Used in optimizeDeps.exclude
+/** Modules excluded from Vite optimization (`optimizeDeps.exclude`). */
 export const Link = [
 	"@codeeditorland/rest",
 
@@ -37,9 +53,7 @@ export const Link = [
 	"monaco-editor",
 ];
 
-// External: Modules to mark as external in Rollup (do not bundle)
-// Used in rollupOptions.external
-// These are VSCode telemetry dependencies that shouldn't be bundled
+/** VS Code telemetry modules marked external in Rollup so they are not bundled. */
 export const External = [
 	"monaco-editor",
 
@@ -50,8 +64,7 @@ export const External = [
 	"@microsoft/1ds-signalr-js",
 ];
 
-// Static: Public assets directory (no longer used for VSCode copying)
-// The VSCode output is now accessed directly from node_modules/@codeeditorland/rest
+/** Static-asset copy rows for `Public`; the Rest tree is not copied. */
 export const Static = [
 	{
 		dest: ".",
@@ -62,7 +75,10 @@ export const Static = [
 	},
 ];
 
-// Validate that the expected VSCode files exist
+/**
+ * Check that Rest's compiled `workbench.js` and `browser.js` exist.
+ * Returns `false` and logs the missing path when either is absent.
+ */
 export async function validateVSCodeOutput(): Promise<boolean> {
 	try {
 		const fs = await import("node:fs");

@@ -1,17 +1,24 @@
-/*---------------------------------------------------------------------------------------------
- * Sky Configuration - Wind Package
- * --------------------------------------------------------------------------------------------
- * This is the primary configuration file for the Sky webview frontend (Astro/Vite).
+/**
+ * # Sky/astro.config.ts: Astro/Vite build configuration for the Sky webview frontend
  *
- * Responsibilities:
- * 1. Configure the Astro build framework and integrations (Inline, Compress).
- * 2. Configure the underlying Vite bundler (Rollup options, Minification, Sourcemaps).
- * 3. Define static asset copying rules via `vite-plugin-static-copy` (mapped in Debug.ts).
- * 4. Manage development server settings (HMR, SSL Certificates, Port).
+ * @module Sky/astro.config
  *
- * This configuration delegates all environment resolution, path calculation, and
- * build context logging to `Element/Sky/Source/Function/Debug.ts`.
- *--------------------------------------------------------------------------------------------*/
+ * ## Contract
+ *
+ * - `defineConfig({...})`: exports the Astro config with `outDir` `./Target`, `output` `static`, port 9999, `ResolveDefines`-backed `define` values, and the `CopyVSCodeAssets`, `InjectModulePreload`, `BundledEntryStubInactive`, `ViteIgnoreWorkerURLs`, `ResolveRestVSCodeInternals` and `WindTransitiveVSCodeExternals` plugins.
+ * - `MUST NOT` copy the Rest tree: `RestTree` is resolved through `@codeeditorland/rest/package.json` and only asserted to exist.
+ * - `MUST` run Maintain `Place` in `astro:build:done` and fail the build when the binary or a required Rest path is missing (mechanism: thrown `Error`).
+ * - `Pack` selects bundled-workbench inputs from `Source/Workbench/Bundled/<Variant>/Entry.ts`; an empty `Pack` keeps `vs/**` external.
+ * - `MUST NOT` emit `manualChunks` when `Pack` is active.
+ *
+ * ## Limits
+ *
+ * - Does not build the Rest tree; `Rest server` owns it.
+ * - Does not send build telemetry in production or when `Capture=false` or `Report=false`; send errors are swallowed.
+ * - Does not verify that `dev-server.pem` or `dev-server-key.pem` exist; they are read at config load.
+ *
+ * Because: Astro 7 rejects a function form of `rollupOptions.external`, so the externals are listed explicitly as strings and RegExps.
+ */
 
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -26,8 +33,7 @@ import { fileURLToPath } from "node:url";
 // -----------------------------------------------------------------------------
 // The old plugin pipeline is retired: the compiled VS Code tree is
 // produced by `Rest server` and served in place. What remains here are the
-// Sky-specific patches (Steps 8 / 8b / 9 - see banners below) and the build
-// plugins that prepare the page shell.
+// build plugins that prepare the page shell and run Maintain `Place`.
 import { defineConfig } from "astro/config";
 
 import { ResolveDefines } from "../Wind/Source/Configuration/Defines";
@@ -280,59 +286,25 @@ export default defineConfig({
 					StepMark("pipeline");
 
 					// -------------------------------------------------
-					// Sky-inline patches: Steps 8, 8b, 9, 13
+					// Sky-inline patches: retired
 					// -------------------------------------------------
-					// These four steps are Sky-specific:
-					//
-					//   Step 8  - workbench.js error surfacing
-					//   Step 8b - config-backfill with Mountain-specific
-					//             defaults (`colorScheme`, profile URIs,
-					//             `detectedProfiles`, etc.) - requires
-					//             knowledge of Mountain's IPC schema.
-					//   Step 9  - desktop.main.js perf-mark checkpoints
-					//             (CP1..CP6) - Mountain-specific
-					//             instrumentation.
-					//   Step 13 - retired with the extension copy (see the
-					//             `astro:build:done` hook below).
-					// Step 8 retired: the workbench.js error listeners, init-data backfill,
-					// boot marks and the `result.main` try/catch live in Rest's
-					// `Rewrite::Boot`, beside the module that prints the anchors.
-
-					// Step 9 retired: the desktop.main.js boot marks
-					// (CP1..CP6) are inserted by Rest's `Rewrite::Checkpoint`
-					// when it compiles `workbench/electron-browser/
-					// desktop.main.js`, so the anchors live beside the module
-					// that prints them. The old post-build string list patched
-					// a Sky copy of `vs/` that this build no longer makes, and
-					// its Promise.all anchor no longer matched the emitted
-					// module.
-
-					// Step 13 retired: Sky no longer copies the built-in
-					// extensions into its own Astro output. The copy was the
-					// second-largest artefact in the build (210 MB) and, like
-					// the `vs` copy, additive-only - `NeedsCopy` skips matching
-					// files but never removes the ones the source dropped, so
-					// the destination was a union of every generation built.
-					// The extensions are served in place from the dependency's
-					// `.build/extensions` instead.
-					//
-					// The per-extension `npm install` that lived here (Atom S1:
-					// runtime deps so Cocoon does not crash on
-					// `require('byline')`) went with it. Reinstating it belongs
-					// with the tree that is actually served, not with a copy
-					// that no longer exists - `Skip=true` still suppresses
-					// built-in extensions at runtime, which Mountain's Scanner
-					// observes independently.
+					// Steps 8, 8b, 9 and 13 are retired: Step 8 (workbench.js
+					// error listeners, init-data backfill, boot marks) lives in
+					// Rest's `Rewrite::Boot`; Step 9 (desktop.main.js CP1..CP6
+					// boot marks) lives in Rest's `Rewrite::Checkpoint`; Step
+					// 13 (copying built-in extensions and their per-extension
+					// `npm install`) is gone because the extensions are served
+					// in place from the dependency's `.build/extensions`.
 
 					StepMark("done");
 
 					console.log("[CopyVSCode] ✓ Assets ready in Target/");
 
 					// PostHog build telemetry - debug only, skipped in production
-					// and when `Disable=true` (master kill switch shared with
-					// Mountain / Cocoon). Uses top-level static `request`
-					// import; dynamic imports fail here because the Vite
-					// module runner has been closed by the time
+					// and when `Capture=false` or `Report=false` (kill switches
+					// shared with Mountain / Cocoon). Uses top-level static
+					// `request` import; dynamic imports fail here because the
+					// Vite module runner has been closed by the time
 					// astro:build:done fires.
 					if (
 						process.env["NODE_ENV"] !== "production" &&
@@ -626,8 +598,8 @@ export default defineConfig({
 			// bundled mode the VS Code workbench itself is part of this
 			// Rollup graph (a ~44 MB chunk), so terser would add prohibitive
 			// build time and `drop_console` would strip VS Code's own
-			// logging. Non-bundled builds keep `vs/**` external (see the
-			// `external` fn above), so only Sky-authored chunks are touched.
+			// Non-bundled builds keep `vs/**` external (see the `External`
+			// array above), so only Sky-authored chunks are touched.
 			rollupOptions: {
 				// Bundled-workbench Rollup inputs. When `Pack`
 				// is empty this map is empty and Astro's auto-generated page

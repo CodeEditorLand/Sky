@@ -1,29 +1,31 @@
-// The node-served product's shell, declared as facts.
-//
-// These are the things a node-served page must agree with the server about. They
-// are declared once, here, and read by the page that renders the template - so
-// the entry path, the stylesheet, the base slot and the slot set are configurable
-// and inspectable rather than spelled out inside HTML where only a reader can
-// find them.
-//
-// The same declaration is what Rest's placement needs: it must place this page as
-// `out/vs/code/browser/workbench/workbench.html`, the file `webClientServer.js:423`
-// renders. One description, two consumers.
+/**
+ * # Sky/Source/Shell/Node.ts: facts the node-served workbench shell agrees with the server on
+ *
+ * @module Sky/Shell/Node
+ *
+ * ## Contract
+ *
+ * - `NodeShell`: declares the base slot (`WORKBENCH_WEB_BASE_URL`), entry script, placement path, required template slots, stylesheet and template file.
+ * - `MUST` place the rendered page at `NodeShell.Placement` (`out/vs/code/browser/workbench/workbench.html`), the file `webClientServer.js` renders.
+ * - `NodeShell.Slots` lists every slot `renderWorkbenchTemplate` substitutes; a page missing one renders a literal `{{NAME}}`.
+ * - `NodeShell` is `as const`; the `NodeShell` type is `typeof NodeShell`.
+ *
+ * ## Limits
+ *
+ * - Does not render the page or verify the slots at runtime; the template consumer checks them.
+ * - Does not define server behaviour; Rest's `webClientServer.js` owns it.
+ */
 export const NodeShell = {
-	// The route the server serves the tree from. `webClientServer.js` fills
-	// `{{WORKBENCH_WEB_BASE_URL}}` with it; the page must not know the value.
+	/** The route the server serves the tree from; `webClientServer.js` fills `{{WORKBENCH_WEB_BASE_URL}}` with it. */
 	BaseSlot: "WORKBENCH_WEB_BASE_URL",
 
-	// What the page loads, relative to that base.
+	/** What the page loads, relative to that base. */
 	Entry: "out/vs/code/browser/workbench/workbench.js",
 
-	// Where the `Sky/NodeShell` Placement row places the rendered page
-	// (`Store::Placement::Defaults`) - Maintain's `Place` reducer applies it.
+	/** Where the `Sky/NodeShell` Placement row places the rendered page (`Store::Placement::Defaults`). */
 	Placement: "out/vs/code/browser/workbench/workbench.html",
 
-	// Every slot `renderWorkbenchTemplate` substitutes. A page missing one of
-	// these renders a literal `{{NAME}}` and the workbench never mounts, so the
-	// set is declared and checked rather than trusted.
+	/** Every slot `renderWorkbenchTemplate` substitutes; a missing one renders a literal `{{NAME}}` and the workbench never mounts. */
 	Slots: [
 		"WORKBENCH_WEB_BASE_URL",
 
@@ -38,11 +40,12 @@ export const NodeShell = {
 		"WORKBENCH_SCRIPT_NONCE",
 	],
 
+	/** Stylesheet the page loads, relative to the base. */
 	Style: "out/vs/code/browser/workbench/workbench.css",
 
-	// The file the server reads. Named here so a placement and its consumer
-	// cannot drift apart.
+	/** The file the server reads; named here so a placement and its consumer cannot drift apart. */
 	TemplateFile: "vs/code/browser/workbench/workbench.html",
 } as const;
 
+/** Static type of the `NodeShell` declaration. */
 export type NodeShell = typeof NodeShell;

@@ -1,9 +1,21 @@
-// The variant names, in one place.
-//
-// `getStaticPaths` runs in its own module scope and cannot see a page's
-// frontmatter variables - it can only see imports. So the names live here and
-// both sides read them: the route decides which to emit, the page decides which
-// component to render. One list, no drift.
+/**
+ * # Sky/Source/Shell/Variants.ts: the shell variant names and active-variant selection
+ *
+ * @module Sky/Shell/Variants
+ *
+ * ## Contract
+ *
+ * - `Variants`: the route variant names shared by `getStaticPaths` and the page renderer.
+ * - `Variant`: union of the names in `Variants`.
+ * - `Active() -> string`: returns the explicit `Variant` env value, else the profile flag (`Mountain`, `Electron`, `BrowserProxy`), else `Browser`.
+ *
+ * ## Limits
+ *
+ * - Does not validate an explicit `Variant` value against `Variants`.
+ * - Does not emit routes; `getStaticPaths` consumes the names.
+ *
+ * Because: `getStaticPaths` runs in its own module scope and can only see imports, so the names live in one shared list.
+ */
 export const Variants = [
 	"Browser",
 
@@ -26,13 +38,13 @@ export const Variants = [
 	"Mountain/WebviewHost",
 ] as const;
 
+/** Union of the shell variant names. */
 export type Variant = (typeof Variants)[number];
 
-// The variant this build is producing. `Variant` is the explicit name; when it
-// is unset the profile's workbench flag is the answer (`Maintain Build` sets
-// exactly one of Mountain/Electron/BrowserProxy/Browser), and when neither is
-// set the page defaults to Browser - the same default `index.astro` renders.
-// Without this, an unset `Variant` emitted every variant page on every build.
+/**
+ * Resolve the variant this build is producing: explicit `Variant` env, else the
+ * profile's workbench flag (`Mountain`/`Electron`/`BrowserProxy`), else `Browser`.
+ */
 export function Active(): string {
 	const Explicit = (process.env["Variant"] ?? "").trim();
 

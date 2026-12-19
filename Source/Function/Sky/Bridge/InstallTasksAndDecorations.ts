@@ -1,23 +1,27 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 /**
- * Compact installer for the Tasks, Workspace-edit / focus, Editor
- * decorations, Output-channel lifecycle, and webview message relays
- * - all groups are thin DOM-event re-dispatchers and share the same
- * "Mountain emits → Sky fans out via CustomEvent" shape.
+ * # Sky/Source/Function/Sky/Bridge/InstallTasksAndDecorations.ts: relays for task, decoration, output-channel and webview-message events
  *
- * The decoration relay demultiplexes 16-ms-batched
- * `{ batch: [<payload>, ...] }` payloads
- * (`Vine/Server/Notification/DecorationTypeLifecycle.rs`) back into
- * one event per entry so individual listeners stay simple, and falls
- * back to the bare-payload shape for any non-batched runtime emit.
+ * @module Sky/Bridge/InstallTasksAndDecorations
  *
- * Output-channel lifecycle covers the six-action loop (`create`,
- * `append`, `clear`, `show`, `hide`, `dispose`) - each just routes to
- * the matching `cel:output-channel:<action>` DOM event.
+ * ## Contract
+ *
+ * - `default(<Dependencies>) -> Promise<void>`: registers task execute/terminate relays, editor decoration create/dispose handlers, the six `sky://output-channel/<Action>` relays, and the webview message relays.
+ * - `MUST` fan batched decoration payloads out one event per entry and fall back to the bare payload when no `batch` array is present.
+ * - Decoration create/dispose calls `__CEL_SERVICES__.CodeEditor.registerDecorationType("ext", key, options)` / `removeDecorationType(key)` per entry when available.
+ * - `MUST NOT` register `sky://workspace/applyEdit`, `sky://window/showTextDocument` or `sky://webview/dispose` here; their handlers live in `InstallEditorAndOutput.ts` and `InstallWebView.ts` (mechanism: one owner per channel).
+ *
+ * ## Limits
+ *
+ * - Does not verify that a DOM listener exists for any `cel:*` event.
+ * - Does not manage webview panels or apply edits; it only relays them.
+ *
+ * Because: these channel groups share the same "Mountain emits, Sky fans out via CustomEvent" shape.
  */
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
+/** Relay each entry of a `{ batch }` payload separately, or the payload itself. */
 const DispatchDecorationBatch = (
 	DOMEvent: string,
 
@@ -34,6 +38,9 @@ const DispatchDecorationBatch = (
 	}
 };
 
+/**
+ * Register the task, decoration, output-channel and webview-message relays.
+ */
 export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;
 }): Promise<void> => {

@@ -1,9 +1,17 @@
 /**
+ * # Sky/Test/BuildOpenArg.test.ts: pins URI normalisation for `BuildOpenArg`.
+ *
  * @module BuildOpenArg Tests
- * @description
- * Pins the URI normalisation that crosses Sky → Cocoon → extension: URL
- * strings, filesystem paths, URI-like objects, WorkspaceFolder wrappers, the
- * service constructor path, and pass-through for non-URI values.
+ *
+ * ## Contract
+ *
+ * - Covers a URL string normalised to the POJO shape (`$mid: 1`, `authority`, `fragment`, `path`, `query`, `scheme`), with the service resolver returning `null`.
+ * - Covers a bare path treated as a `file` URI, a URI-like object, a `{ uri }` WorkspaceFolder wrapper, and the service path through `URI.from`.
+ * - Covers pass-through of non-URI values: `null`, `42`, `""` and a plain object are returned by identity.
+ *
+ * ## Limits
+ *
+ * - Does not cover malformed URI strings, service-constructor failures, or `undefined` input.
  */
 
 import { describe, expect, it } from "vitest";

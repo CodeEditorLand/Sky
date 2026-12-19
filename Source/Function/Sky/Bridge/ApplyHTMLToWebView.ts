@@ -1,19 +1,19 @@
 /**
- * Applies an HTML string to a parked workbench `WebviewView` /
- * `WebviewPanel`. Stock VS Code's `IOverlayWebview` exposes
- * `setHtml(html: string): void` as a METHOD - earlier code that
- * assigned to `webview.html = X` silently no-op'd because the
- * workbench-supplied object exposes a method, not a setter, and the
- * iframe stayed blank even when the resolver chain wired up
- * correctly. Try the method first, fall back to the property setter
- * for the panel-mode placeholder shape (set by the
- * `sky://webview/create` listener) which DOES define a setter on
- * `_pendingHtml`.
+ * # Element/Sky/Source/Function/Sky/Bridge/ApplyHTMLToWebView.ts: applies an HTML string to a parked workbench `WebviewView` or `WebviewPanel`.
  *
- * Returns the strategy that succeeded so the diagnostic line
- * `applied=method|setter|skipped` gives log dissection a clear
- * signal whether the real workbench webview received the html.
+ * ## Contract
+ *
+ * - `ApplyHTMLToWebView(<ParkedView>, <HTMLString>) -> "method" | "setter" | "skipped"`: calls `ParkedView.webview.setHtml(<HTMLString>)` when it is a function and returns `"method"`; otherwise assigns `ParkedView.webview.html = <HTMLString>` and returns `"setter"`.
+ * - Refuses to apply when `<ParkedView>` has no `webview`: returns `"skipped"` (mechanism: early return).
+ *
+ * ## Limits
+ *
+ * - Returns `"skipped"` when the setter throws; the caller sees only the strategy string, not the error.
+ * - The property path exists for the panel-mode placeholder shape, which defines a setter on `_pendingHtml`.
+ *
+ * Because: stock VS Code's `IOverlayWebview` exposes `setHtml(html)` as a method, so assigning to `webview.html` is a silent no-op on the real workbench webview.
  */
+/** Apply `<HTMLString>` to `<ParkedView>.webview` and return the strategy that worked. */
 export default (
 	ParkedView: any,
 

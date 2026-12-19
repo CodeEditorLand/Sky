@@ -1,29 +1,24 @@
 /**
+ * # Element/Sky/Source/Function/Polyfill/Process/Polyfill.ts: extended polyfill for Node's `process` in the renderer sandbox.
+ *
  * @module ProcessPolyfill
  *
- * @description
- * Extended polyfill for Node.js process object in the renderer sandbox.
- * Provides comprehensive process information and utilities for the Electron workbench.
+ * ## Contract
  *
- * @feature_set
- * - argv - Command line arguments for workbench
- * - execPath - Application executable path
- * - execArgv - Node.js exec args
- * - env - Environment variables
- * - platform, arch - Platform detection
- * - versions - Node.js, Chrome, Electron versions
- * - pid, ppid - Process IDs
- * - cwd() - Current working directory
- * - hrtime() - High-resolution timer
- * - cpuUsage() - CPU usage
- * - getProcessMemoryInfo() - Memory info
- * - shellEnv() - Shell environment
- * - exit(code) - Process exit
- * - kill(pid, signal) - Kill process
- * - umask(mask) - Umask
- * - on(type, callback) - Event listeners
+ * - `getProcess() -> Promise<ProcessPolyfill>`: returns the singleton, creating it from Tauri-reported configuration (or `DEFAULT_PROCESS_CONFIG` when that fails) on first call.
+ * - `getProcessSync() -> ProcessPolyfill`: returns the singleton, creating it from `DEFAULT_PROCESS_CONFIG` when none exists.
+ * - `installProcessPolyfill() -> Promise<void>`: claims `__PROCESS_POLYFILL_INSTALLED__` after the async configuration succeeds and assigns `window.process` and `window.vscode.process`; a no-op without `window` or after a claim.
+ * - `installProcessPolyfillSync()`: claims the guard and installs a default-configured instance synchronously.
+ * - The instance exposes `argv` (empty), `browser` (`true`), `type` (`"renderer"`), `release`, `features`, `hrtime()`, `cwd()`, `cpuUsage()`, `getProcessMemoryInfo()`, `shellEnv()`, `umask()`, `exit()`, `kill()`, `nextTick()`, `setTitle()`/`getTitle()`, `on`/`once`/`removeListener`/`removeAllListeners`, and the getters `exitCode`, `exited`, `connected` (`true`).
+ * - Refuses to exit: `exit(<Code>)` records the code, emits `exit`, closes `window` when present, then throws `Error("Process cannot exit in browser environment")` (mechanism: `throw`).
+ * - MUST keep `getProcessMemoryInfo()` resolving: a failed Tauri call resolves with all-zero counters.
  *
- * @phase 3 of Approach A3 implementation
+ * ## Limits
+ *
+ * - `cpuUsage` has no real CPU counter: `user` is the cumulative `performance.now()` in microseconds and `system` is always `0`.
+ * - `umask` always returns `0o022`; `kill` returns `true` once the Tauri call is dispatched and ignores its rejection.
+ * - `versions.node`, `versions.chrome` and `versions.electron` fall back to `"unknown"`; `chrome` is detected from `navigator.userAgent` when not provided.
+ * - On import, the async installer falls back to `installProcessPolyfillSync()` and reports `polyfill.install` telemetry when it fails.
  */
 
 import { Claim } from "../Claim.js";
@@ -39,70 +34,85 @@ declare global {
 	}
 }
 
-/**
- * Process versions object
- */
+/** Process versions object: Node, Chrome and Electron strings. */
 interface ProcessVersions {
+	/** Node version. */
 	node: string;
 
+	/** Chrome (webview) version. */
 	chrome: string;
 
+	/** Electron version. */
 	electron: string;
 
+	/** V8 version. */
 	v8?: string;
 
+	/** libuv version. */
 	uv?: string;
 
+	/** zlib version. */
 	zlib?: string;
 
+	/** brotli version. */
 	brotli?: string;
 
+	/** c-ares version. */
 	ares?: string;
 
+	/** Node module ABI version. */
 	modules?: string;
 
+	/** nghttp2 version. */
 	nghttp2?: string;
 
+	/** N-API version. */
 	napi?: string;
 
+	/** OpenSSL version. */
 	openssl?: string;
 }
 
-/**
- * Process CPU usage snapshot
- */
+/** Process CPU usage snapshot. */
 interface ProcessCPUUsage {
+	/** User time in microseconds. */
 	user: number;
 
+	/** System time in microseconds; always `0` in this polyfill. */
 	system: number;
 }
 
-/**
- * Process memory info
- */
+/** Process memory info, as reported by `process_get_memory_info`. */
 interface ProcessMemoryInfo {
+	/** Working set size in bytes. */
 	workingSetSize: number;
 
+	/** Peak working set size in bytes. */
 	peakWorkingSetSize: number;
 
+	/** Private bytes. */
 	privateBytes: number;
 
+	/** Shared bytes. */
 	sharedBytes: number;
 
+	/** Resident set size in bytes. */
 	residentSet: number;
 
+	/** Heap total in bytes. */
 	heapTotal?: number;
 
+	/** Heap used in bytes. */
 	heapUsed?: number;
 
+	/** External memory in bytes. */
 	external?: number;
 
+	/** Array buffer memory in bytes. */
 	arrayBuffers?: number;
 }
 
-/**
- * Process event types
- */
+/** Event names accepted by `on`, `once`, `removeListener` and `removeAllListeners`. */
 type ProcessEventType =
 	| "beforeExit"
 	| "disconnect"
@@ -115,33 +125,39 @@ type ProcessEventType =
 	| "warning"
 	| "worker";
 
-/**
- * Process event listener function
- */
+/** Process event listener function. */
 type ProcessEventListener = (...args: unknown[]) => void;
 
-/**
- * Process configuration
- */
+/** Configuration used to build one `ProcessPolyfill` instance. */
 interface ProcessConfig {
+	/** Application executable path. */
 	execPath?: string;
 
+	/** Node-style exec arguments. */
 	execArgv?: string[];
 
+	/** Environment variables. */
 	env?: Record<string, string>;
 
+	/** Platform identifier. */
 	platform?: string;
 
+	/** Architecture identifier. */
 	arch?: string;
 
+	/** Node, Chrome and Electron versions. */
 	version?: ProcessVersions;
 
+	/** Process id. */
 	pid?: number;
 
+	/** Parent process id. */
 	ppid?: number;
 
+	/** Process title. */
 	title?: string;
 
+	/** Working directory reported by `cwd()`. */
 	cwd?: string;
 }
 
@@ -149,9 +165,7 @@ interface ProcessConfig {
 // Process Configuration
 // ============================================================================
 
-/**
- * Default process configuration
- */
+/** Configuration used when no Tauri-reported configuration is available. */
 const DEFAULT_PROCESS_CONFIG: ProcessConfig = {
 	arch: "unknown",
 
@@ -177,9 +191,9 @@ const DEFAULT_PROCESS_CONFIG: ProcessConfig = {
 };
 
 /**
- * Map Mountain's sandbox-configuration versions onto the process versions
- * shape. The configuration carries the real Node, webview and Mountain
- * versions (`InitializationData::ConstructSandboxConfiguration`).
+ * Map a configuration `versions` record onto `ProcessVersions`; each of
+ * `node`, `chrome` and `electron` defaults to `"unknown"` when absent or not a
+ * string. Returns `undefined` when the record is absent.
  */
 function versionsFromConfiguration(
 	Raw: Record<string, unknown> | undefined,
@@ -204,7 +218,8 @@ function versionsFromConfiguration(
 }
 
 /**
- * Get process configuration from Tauri or use defaults
+ * Query Tauri for the process configuration; falls back to
+ * `DEFAULT_PROCESS_CONFIG` when `window.__TAURI__` is absent or a query throws.
  */
 async function getProcessConfiguration(): Promise<ProcessConfig> {
 	try {
@@ -279,18 +294,14 @@ async function getProcessConfiguration(): Promise<ProcessConfig> {
 // Version Detection
 // ============================================================================
 
-/**
- * Detect Chrome version from user agent
- */
+/** Detect the Chrome version from `navigator.userAgent`, or `"0.0.0.0"`. */
 function detectChromeVersion(): string {
 	const match = navigator.userAgent.match(/Chrome\/(\d+\.\d+\.\d+\.\d+)/);
 
 	return match?.[1] ?? "0.0.0.0";
 }
 
-/**
- * Create versions object
- */
+/** Build a versions object, detecting `chrome` from the user agent when missing or `"unknown"`. */
 function createVersions(Provided?: ProcessVersions): ProcessVersions {
 	if (Provided) {
 		return {
@@ -317,14 +328,7 @@ function createVersions(Provided?: ProcessVersions): ProcessVersions {
 // ============================================================================
 
 /**
- * High-resolution timer state
- */
-// Defer - process may not exist at module evaluation time.
-// Wind Install.ts sets window.vscode.process but not globalThis.process;
-// that happens later when installProcessPolyfill() runs.
-/**
- * Get high-resolution time in [seconds, nanoseconds]
- * Based on performance.now() for browser compatibility
+ * Get high-resolution time in `[seconds, nanoseconds]` from `performance.now()`.
  */
 function hrtime(time?: [number, number]): [number, number] {
 	const now = performance.now() * 1e6; // Convert to nanoseconds
@@ -346,9 +350,7 @@ function hrtime(time?: [number, number]): [number, number] {
 // CPU Usage Tracking
 // ============================================================================
 
-/**
- * Last CPU usage snapshot for diff calculation
- */
+/** Last CPU usage snapshot for diff calculation. */
 let lastCPUUsage: ProcessCPUUsage | null = null;
 
 /**
@@ -384,36 +386,47 @@ function cpuUsage(previousValue?: ProcessCPUUsage): ProcessCPUUsage {
  * ProcessPolyfill class implementing Node.js process object
  */
 class ProcessPolyfill {
-	// Core properties
+	/** Platform identifier. */
 	public readonly platform: string;
 
+	/** Architecture identifier. */
 	public readonly arch: string;
 
+	/** Node version string, `v<versions.node>` or `v0.0.0`. */
 	public readonly version: string;
 
+	/** Node, Chrome and Electron versions. */
 	public readonly versions: ProcessVersions;
 
+	/** Process id. */
 	public readonly pid: number;
 
+	/** Parent process id. */
 	public readonly ppid: number;
 
+	/** Application executable path. */
 	public execPath: string;
 
+	/** Node-style exec arguments. */
 	public execArgv: string[];
 
+	/** Environment variables. */
 	public env: Record<string, string>;
 
+	/** Process title. */
 	public title: string;
 
-	// Event listener storage
+	/** Event listeners by event name. */
 	private listeners: Map<ProcessEventType, Set<ProcessEventListener>> =
 		new Map();
 
-	// Process state
+	/** Exit code recorded by `exit()`, or `null`. */
 	private _exitCode: number | null = null;
 
+	/** Whether `exit()` was called. */
 	private _exited: boolean = false;
 
+	/** Working directory from configuration, or `null`. */
 	private cwdPath: string | null = null;
 
 	constructor(config: ProcessConfig) {
@@ -451,7 +464,8 @@ class ProcessPolyfill {
 	}
 
 	/**
-	 * Set up additional process properties
+	 * Define the non-configurable Node compatibility properties (`argv`,
+	 * `browser`, `type`, `release`, `features`) and assign `hrtime`.
 	 */
 	private setUpProcessProperties(): void {
 		// Process arguments (empty in renderer process)
@@ -519,19 +533,20 @@ class ProcessPolyfill {
 	// ============================================================================
 
 	/**
-	 * Get current working directory
+	 * Get current working directory: the configured path, else `env.PWD`, else `/`.
 	 */
 	cwd(): string {
 		return this.cwdPath ?? this.env["PWD"] ?? "/";
 	}
 
 	/**
-	 * High-resolution timer
+	 * High-resolution timer, in `[seconds, nanoseconds]`.
 	 */
 	hrtime: (time?: [number, number]) => [number, number] = hrtime;
 
 	/**
-	 * Get process memory info (Electron-specific)
+	 * Ask the host for process memory info (Electron-specific); resolves with
+	 * all-zero counters when the Tauri call fails.
 	 */
 	getProcessMemoryInfo(): Promise<ProcessMemoryInfo> {
 		return invokeTauri<ProcessMemoryInfo>(
@@ -552,14 +567,14 @@ class ProcessPolyfill {
 	}
 
 	/**
-	 * Get CPU usage
+	 * Get CPU usage; with `<previousValue>`, returns the delta against it.
 	 */
 	cpuUsage(previousValue?: ProcessCPUUsage): ProcessCPUUsage {
 		return cpuUsage(previousValue);
 	}
 
 	/**
-	 * Get shell environment variables
+	 * Get the shell environment from the host, falling back to `this.env`.
 	 */
 	async shellEnv(): Promise<Record<string, string>> {
 		try {
@@ -574,14 +589,15 @@ class ProcessPolyfill {
 	}
 
 	/**
-	 * Umask - not supported in browser
+	 * Umask: always returns `0o022`; `<mask>` is ignored.
 	 */
 	umask(_mask?: number): number {
 		return 0o022;
 	}
 
 	/**
-	 * Exit the process - not supported in browser
+	 * Record `<code>`, emit `exit`, close `window` when present, then throw
+	 * `Error("Process cannot exit in browser environment")`.
 	 */
 	exit(code?: number): never {
 		this._exitCode = code ?? 0;
@@ -600,7 +616,8 @@ class ProcessPolyfill {
 	}
 
 	/**
-	 * Kill a process
+	 * Ask the host to kill `<pid>`; returns `true` once the Tauri call is
+	 * dispatched, `false` when dispatch throws. The rejection is ignored.
 	 */
 	kill(pid: number, signal?: string | number): boolean {
 		try {
@@ -710,7 +727,8 @@ class ProcessPolyfill {
 	}
 
 	/**
-	 * Emit event to all listeners
+	 * Emit event to all listeners; returns `false` when none are registered.
+	 * A throwing listener is swallowed.
 	 */
 	private emit(event: ProcessEventType, ...args: unknown[]): boolean {
 		const listeners = this.listeners.get(event);
@@ -732,14 +750,17 @@ class ProcessPolyfill {
 	// Getters
 	// ============================================================================
 
+	/** Exit code recorded by `exit()`, or `null`. */
 	get exitCode(): number | null {
 		return this._exitCode;
 	}
 
+	/** Whether `exit()` was called. */
 	get exited(): boolean {
 		return this._exited;
 	}
 
+	/** Always `true`: the renderer process is considered connected. */
 	get connected(): boolean {
 		// In browser renderer process, always "connected"
 		return true;
@@ -750,12 +771,15 @@ class ProcessPolyfill {
 // Singleton Instance
 // ============================================================================
 
+/** The process singleton, created on first request. */
 let processInstance: ProcessPolyfill | null = null;
 
+/** Shared promise for the first configuration query. */
 let processConfigPromise: Promise<ProcessConfig> | null = null;
 
 /**
- * Get or create the process singleton
+ * Get the process singleton, creating it from the Tauri-reported configuration
+ * on first call.
  */
 export async function getProcess(): Promise<ProcessPolyfill> {
 	if (!processInstance) {
@@ -772,7 +796,8 @@ export async function getProcess(): Promise<ProcessPolyfill> {
 }
 
 /**
- * Get process synchronously (may return basic instance)
+ * Get the process singleton synchronously, creating it from
+ * `DEFAULT_PROCESS_CONFIG` when none exists yet.
  */
 export function getProcessSync(): ProcessPolyfill {
 	if (!processInstance) {
@@ -787,7 +812,8 @@ export function getProcessSync(): ProcessPolyfill {
 // ============================================================================
 
 /**
- * Install the process polyfill
+ * Install the process polyfill asynchronously: await the configuration, claim
+ * the guard, then assign `window.process` and `window.vscode.process`.
  */
 export async function installProcessPolyfill(): Promise<void> {
 	if (typeof window === "undefined") {
@@ -821,7 +847,8 @@ export async function installProcessPolyfill(): Promise<void> {
 }
 
 /**
- * Install process polyfill synchronously
+ * Install the process polyfill synchronously from `DEFAULT_PROCESS_CONFIG`,
+ * claiming the guard.
  */
 export function installProcessPolyfillSync(): void {
 	if (!Claim("__PROCESS_POLYFILL_INSTALLED__")) {
@@ -841,6 +868,7 @@ export function installProcessPolyfillSync(): void {
 // Exports
 // ============================================================================
 
+/** The process implementation class, exported for tests and embedding. */
 export { ProcessPolyfill };
 
 // Auto-install on import (async)

@@ -1,32 +1,37 @@
 /**
+ * # Sky/Source/Function/SmokeTest/Auto/Diagnose/Input.ts: hands-off console probe of the active editor input target.
+ *
  * @module Function/SmokeTest/AutoDiagnoseInput
- * @description
- * Hands-off boot-time diagnostic that fires under `Disable=true`. Prints to
- * console (and re-prints on every focus change) which Monaco editor
- * instance is the active input target, what mode it is in (regular file,
- * chat input, search, settings), whether it looks "real" (file open with
- * a backing model) or "stub" (chat input with no session, welcome page,
- * empty group), and whether typing into it should be expected to work.
  *
- * The intent is that you don't have to copy-paste a probe into DevTools
- * any more - boot the binary, look at the console, and the diagnostic
- * tells you whether the editor you're aimed at is even *supposed* to
- * accept text. The most common reason "typing doesn't work" is that
- * the user is typing into VS Code's chat input which silently drops
- * keystrokes when no chat backend is available.
+ * ## Contract
  *
- * Auto-runs only when `import.meta.env.Disable === "true"` (or
- * `localStorage.Disable === "1"`) so a normal Disable-off boot pays
- * zero observable overhead.
+ * - `AutoDiagnoseInput() -> void` (also the default export): returns unless `Disable` is set in `import.meta.env` (`"true"`, `true`, `"1"`) or `localStorage.Disable` is `"1"` or `"true"`; also returns when `document` is undefined.
+ * - Logs a four-step instruction block, then runs `Tick` at 1500 ms (`initial`), at 4000 ms (`post-mount`), on capture-phase `focusin`, and on capture-phase `beforeinput` whose target is an `HTMLTextAreaElement`.
+ * - `Tick` snapshots `document.activeElement` (only an `HTMLTextAreaElement` or a `DIV` qualifies) and reports only when `elementTag`, `placeholder`, `ariaLabel` or `editorGroupEmpty` differs from the previous report.
+ * - Classifies by `aria-placeholder` first (`Describe what to build` or `Ask` -> `chat-input`), then `aria-label` (`Search`/`Find` -> `search-input`, `Setting` -> `settings-input`, `editor`/`not accessible` -> `file-editor`), else `untyped`.
+ * - Reports four `console.info` lines under the tag `[Land/AutoDiagnose]`.
+ *
+ * ## Limits
+ *
+ * - Does not observe typing outcome; `typingExpected` is a prediction from the classification alone.
+ * - Does not re-report a change in `mode`, `textareaValue` or `textareaTabindex` when the four dedup keys are unchanged.
+ * - Registers permanent capture-phase `focusin` and `beforeinput` listeners with no removal path.
+ * - Inspects only the focused element, and only when it is a textarea or a `DIV`; the `beforeinput` line is logged for every textarea input regardless of dedup.
+ * - Does not run unless `Disable` is set, so a normal boot installs nothing.
  */
 
+/** One snapshot of the focused input target and its typing prediction. */
 interface InputDiagnostic {
+	/** Lowercase tag name of the focused element. */
 	readonly elementTag: string;
 
+	/** `aria-placeholder` of the focused element, or `null`. */
 	readonly placeholder: string | null;
 
+	/** `aria-label` of the focused element, or `null`. */
 	readonly ariaLabel: string | null;
 
+	/** Classification derived from the placeholder and label. */
 	readonly mode:
 		| "chat-input"
 		| "file-editor"
@@ -34,19 +39,26 @@ interface InputDiagnostic {
 		| "settings-input"
 		| "untyped";
 
+	/** True when an ancestor `editor-group-container` carries the `empty` class. */
 	readonly editorGroupEmpty: boolean;
 
+	/** Textarea value at snapshot time, or `""` when the target is not a textarea. */
 	readonly textareaValue: string;
 
+	/** `tabIndex` of the target, or `-1` when it is not an `HTMLElement`. */
 	readonly textareaTabIndex: number;
 
+	/** Textarea `readOnly` flag, or `false` when the target is not a textarea. */
 	readonly textareaReadonly: boolean;
 
+	/** Whether typing in this target is expected to work. */
 	readonly typingExpected: boolean;
 
+	/** Human-readable explanation printed with the report. */
 	readonly hint: string;
 }
 
+/** True when `Disable` is set in `import.meta.env` or `localStorage`. */
 const ResolveDisabled = (): boolean => {
 	try {
 		const Meta = (import.meta as { env?: Record<string, unknown> }).env;
@@ -73,6 +85,7 @@ const ResolveDisabled = (): boolean => {
 	return false;
 };
 
+/** Classify a focused element by its placeholder and label and predict whether typing should work. */
 const ClassifyEditor = (
 	El: Element | null,
 ): { mode: InputDiagnostic["mode"]; typingExpected: boolean; hint: string } => {
@@ -142,6 +155,7 @@ const ClassifyEditor = (
 	};
 };
 
+/** Snapshot the focused element; `null` when nothing suitable is focused or `document` is undefined. */
 const Snapshot = (): InputDiagnostic | null => {
 	if (typeof document === "undefined") return null;
 
@@ -195,6 +209,7 @@ const Snapshot = (): InputDiagnostic | null => {
 	};
 };
 
+/** Log one snapshot as four `console.info` lines tagged with the trigger reason. */
 const Report = (Snap: InputDiagnostic, Reason: string): void => {
 	if (typeof console === "undefined") return;
 
@@ -215,6 +230,7 @@ const Report = (Snap: InputDiagnostic, Reason: string): void => {
 	console.info(`${Tag}   ↳ ${Snap.hint}`);
 };
 
+/** Install the auto-diagnose probe when `Disable` is set; no-op otherwise. */
 export const AutoDiagnoseInput = (): void => {
 	if (!ResolveDisabled()) return;
 
@@ -291,4 +307,5 @@ export const AutoDiagnoseInput = (): void => {
 	);
 };
 
+/** Default export: `AutoDiagnoseInput`. */
 export default AutoDiagnoseInput;

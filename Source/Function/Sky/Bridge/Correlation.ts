@@ -1,33 +1,34 @@
 /**
+ * # Element/Sky/Source/Function/Sky/Bridge/Correlation.ts: sender half of IPC cancellation for the Sky tier.
+ *
  * @module Bridge/Correlation
  *
- * Sender half of IPC cancellation for the Sky tier: every outbound
- * `MountainIPCInvoke` carries a `correlationId`, and a caller that walks away
- * from a request sends a `Cancel` envelope naming that same id and is rejected
- * with `CancelledError` instead of being resolved with whatever Mountain
- * eventually returns.
+ * ## Contract
  *
- * ## Wire shape - request
+ * - `CorrelateInvoke(<Base>) -> InvokeLike`: wraps a Tauri `invoke` so every `MountainIPCInvoke` call carries a `correlationId` sibling of `method`/`params`; an existing non-empty string `correlationId` is kept, and any other command passes through untouched.
+ * - `NextCorrelationID() -> string`: mints `sky-<salt>-<counter>`, monotonic within the document and salted per document.
+ * - `RequestWithCorrelation(<Invoke>, <Method>, <Params>, <Options>?) -> Promise<T>`: sends `MountainIPCInvoke({ method, params, correlationId })` and rejects with `CancelledError` when `Signal`, `Token` or `TimeoutMs` fires; the cancel envelope is sent with `EmitCancel`.
+ * - `EmitCancel(<Invoke>, <CorrelationID>, <Reason>) -> void`: fire-and-forget `MountainIPCReceiveMessage` carrying `{ channel: "sky", data: { CorrelationId, Kind: "Cancel", Type: "cancel", Reason } }`.
+ * - MUST NOT put `correlationId` inside `params`: handlers read the positional array and must never see it.
+ * - MUST send nothing when the caller is already cancelled; the promise rejects with `CancelledError` without a cancel envelope.
+ *
+ * ## Limits
+ *
+ * - `EmitCancel` is fire-and-forget: a cancel never delays the rejection, and a failed or absent Tauri invoke is ignored.
+ * - The returned promise never resolves after a cancel; the losing branch is folded into an outcome value so no rejection is left unhandled.
+ * - Cancellation comes only from `Signal`, `Token` or `TimeoutMs`; a caller that abandons a request without one of those leaves it running.
+ *
+ * ## Examples
+ *
+ * Request args of `MountainIPCInvoke`:
  *
  * ```jsonc
- * // invoke args of the Tauri command `MountainIPCInvoke`
  * { "method": "search:findInFiles", "params": [ ... ], "correlationId": "sky-1a2b3c4d-17" }
  * ```
  *
- * `correlationId` sits NEXT TO `method` / `params`, never inside `params`, so a
- * handler that reads the positional argument array never sees it. Rust side:
- * `IPC/Common/MessageType/IPCCommand.rs` (`Enum::Cancel { CorrelationId }`,
- * `Struct::Kind`) and `IPC/Common/MessageType/IPCMessage.rs`
- * (`Struct::CorrelationId`). The envelope reader
- * `IPC/TauriIPCServer/ReceiveMessage.rs::CorrelationIdOf` accepts the key as
- * `CorrelationId`, `correlationId` or `correlation_id`; this module always
- * emits `correlationId`, which is the spelling Tauri's command deserialiser
- * maps onto a `correlation_id` parameter.
- *
- * ## Wire shape - cancel
+ * Cancel args of `MountainIPCReceiveMessage`:
  *
  * ```jsonc
- * // invoke args of the Tauri command `MountainIPCReceiveMessage`
  * { "message": {
  *     "channel": "sky",
  *     "data": { "CorrelationId": "sky-1a2b3c4d-17", "Kind": "Cancel",
@@ -37,16 +38,7 @@
  * } }
  * ```
  *
- * `Kind: "Cancel"` is what `IsCancelMessage` matches first; `Type: "cancel"` is
- * the second accepted spelling and is sent alongside it so either detector
- * fires. `channel` is non-empty because Mountain scopes its cancel/settle
- * tombstones by `(channel, correlationId)`.
- *
- * ## Mirror
- *
- * This module mirrors `Wind/Source/Service/Correlation.ts`. Sky consumes Wind's
- * built `Target/`, not its `Source/`, so the two tiers cannot share one file;
- * the wire constants and both envelopes must be changed together.
+ * Because: this module mirrors `Wind/Source/Service/Correlation.ts`; Sky consumes Wind's built `Target/`, not its `Source/`, so the two tiers cannot share one file and the wire constants and both envelopes must be changed together.
  */
 
 /** Tauri command that carries a request. */
@@ -104,6 +96,7 @@ export type Cancellation = {
 	readonly TimeoutMs?: number;
 };
 
+/** Per-document request counter. */
 let _Counter = 0;
 
 /**
@@ -137,8 +130,10 @@ export function NextCorrelationID(): string {
 
 /** The typed rejection a cancelled request produces. */
 export class CancelledError extends Error {
+	/** The correlation id of the cancelled request. */
 	readonly CorrelationID: string;
 
+	/** Why the request was cancelled (`aborted`, `cancelled`, `timeout`). */
 	readonly Reason: string;
 
 	constructor(CorrelationID: string, Reason: string) {
@@ -226,6 +221,7 @@ export function CorrelateInvoke(Base: InvokeLike): InvokeLike {
 	};
 }
 
+/** The two settled shapes `RequestWithCorrelation` races. */
 type Outcome<T> = { Ok: true; Value: T } | { Ok: false; Error: unknown };
 
 /**

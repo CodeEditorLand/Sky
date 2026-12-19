@@ -1,11 +1,21 @@
 /**
+ * # Element/Sky/Source/Function/Polyfill/Tauri.ts: one accessor for Tauri's `invoke`.
+ *
  * @module Function/Polyfill/Tauri
- * @description
- * One accessor for Tauri's `invoke` (2.x `core.invoke`, 1.x `invoke`, global
- * fallback). Every Sky polyfill that calls a Tauri command reads it from here
- * instead of repeating the lookup chain.
+ *
+ * ## Contract
+ *
+ * - `TauriInvoke() -> InvokeFn | undefined`: returns the first function found among `__TAURI_INTERNALS__.invoke`, `__TAURI__.core.invoke`, `__TAURI__.invoke` and `TAURI.invoke`, or `undefined` when `window` is absent or none is a function.
+ * - `Invoke(<Command>, <Args>?) -> Promise<T>`: calls `<Command>` with `<Args>`, or wraps a `prefix:method` command as `MountainIPCInvoke({ method: <Command>, params: <Args> })`.
+ * - `InvokeMountain(<Method>, <Parameters>) -> Promise<T>`: calls `MountainIPCInvoke({ method: <Method>, params: <Parameters> })`.
+ * - Refuses to invoke without a Tauri runtime: throws `Error("Tauri invoke not available for command: <Command>")` or `Error("Tauri invoke not available for method: <Method>")` (mechanism: the `TauriInvoke()` check).
+ *
+ * ## Limits
+ *
+ * - `Invoke` passes `<Args>` through unchanged: as the argument object for a direct command, as `params` for a Mountain wire.
  */
 
+/** A Tauri invoke function: command name plus optional arguments. */
 type InvokeFn = (Command: string, Args?: unknown) => Promise<unknown>;
 
 /** The live Tauri invoke function, or undefined outside Tauri. */

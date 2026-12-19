@@ -1,12 +1,19 @@
 /**
- * electron-polyfills.ts - Electron API polyfills loader for Electron workbench
+ * # Sky/Source/Workbench/Electron/Polyfills.ts: loads the Electron API polyfills for the Electron workbench.
  *
- * Loads the Electron API polyfills that make the browser environment act like
- * Electron. `Polyfills` is the list; `PolyfillCount` is derived from it so no
- * comment states a number that drifts when the set changes:
- *   - ProcessPolyfill      Node.js process object
- *   - FileProtocolShim     vscode-file:// protocol handling
- *   - IPCRendererShim      Electron IPC communication
+ * ## Contract
+ *
+ * - `Polyfills` lists three lazy loaders in install order: `Source/Function/Polyfill/Process/Polyfill.ts`, `Source/Function/Polyfill/File/Protocol/Shim.ts`, `Source/Function/Polyfill/IPC/Renderer/Shim.ts`.
+ * - `PolyfillCount` is `Polyfills.length`, so it cannot drift from the list.
+ * - Awaits `Source/Function/Polyfill/Telemetry.ts` first, then awaits each loader in order; default-exports `{}`.
+ * - `MUST` load telemetry before the others: it installs `globalThis.__LAND_POLYFILL_TELEMETRY__`, which the other polyfills call through optional chaining.
+ *
+ * ## Limits
+ *
+ * - Swallows the first error from any import: remaining polyfills are not installed and nothing is reported.
+ * - Does not verify that a polyfill actually defined its target global.
+ *
+ * Because: the polyfills belong to Sky's own `Source/Function/Polyfill/*` tree, so they are imported by relative path rather than from another component's build output.
  */
 
 /** The polyfill loaders, in install order. Telemetry loads first, separately. */
@@ -31,7 +38,7 @@ try {
 	//
 	// Telemetry MUST load first - it installs
 	// `globalThis.__LAND_POLYFILL_TELEMETRY__` which the other polyfills
-	// reference from their silent catches. Sky's `PostHogBridge.ts`
+	// reference from their silent catches. `Workbench/Electron/Post/Hog/Bridge.ts`
 	// later wires a real handler via `Set(...)`; before that, calls are
 	// no-op'd.
 	await import("../../Function/Polyfill/Telemetry.ts");

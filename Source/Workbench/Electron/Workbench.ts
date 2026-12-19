@@ -1,9 +1,19 @@
 /**
- * Electron workbench loading script (Approach A3).
- * Zero console.* output. Dev tracing via performance.mark/measure.
+ * # Sky/Source/Workbench/Electron/Workbench.ts: loads the Electron workbench bundle after installing webview polyfills.
  *
- * Loads workbench.js which runs an async IIFE:
- * resolveConfiguration → load(workbench.desktop.main.js) → main(config)
+ * ## Contract
+ *
+ * - Installs `requestIdleCallback` (a `setTimeout` shim using `Options?.timeout ?? 1`), `cancelIdleCallback`, `queryLocalFonts` (resolves `[]`) and `__name` only when each is missing.
+ * - Replaces `globalThis.Blob` with `PatchedBlob`, which for `type === "application/javascript"` blobs whose first part is a string rewrites `vscode-file://vscode-app/Static/Application/out/` and `vscode-file://vscode-app/` to `${window.location.origin}/...` and prepends a `__name` shim; every other blob is passed through to the original constructor.
+ * - Marks `land:workbench:start`, imports `/Static/Application/vs/code/electron-browser/workbench/workbench.js` with `@vite-ignore`, marks `land:workbench:imported` and measures `land:workbench:import`.
+ * - Schedules `land:workbench:check:<Delay>ms` marks at 2000, 5000, 10000 and 20000 ms with `detail.rendered` set from `document.querySelector(".monaco-workbench")`.
+ * - Default-exports `{}`.
+ *
+ * ## Limits
+ *
+ * - Does not write to `console.*`; an import failure only marks `land:workbench:error` and skips the render checks.
+ * - Does not await the render checks or the workbench mount.
+ * - Blob rewriting applies only when the first part is a string and `Options.type` is exactly `application/javascript`; the original `Blob` is not restored.
  */
 
 // WKWebView polyfills: requestIdleCallback, queryLocalFonts, __name.
@@ -48,7 +58,7 @@ if (typeof (globalThis as any).__name !== "function") {
 	};
 }
 
-// Blob patch: inject __name + rewrite vscode-file:// to http://localhost in worker blobs.
+// Blob patch: inject __name + rewrite vscode-file:// URLs to the page origin in worker blobs.
 {
 	const OriginalBlob = globalThis.Blob;
 

@@ -1,10 +1,19 @@
 /**
- * browser-proxy-workbench.ts - VSCode browser workbench loading script for Browser Proxy
+ * # Sky/Source/Workbench/BrowserProxy/Workbench.ts: loads the browser workbench bundle for the BrowserProxy workbench.
  *
- * This script loads the browser VSCode workbench and verifies the initial state
- * after the workbench is loaded.
+ * ## Contract
+ *
+ * - Dynamically imports `WorkbenchURL`, held in a `const` so Rollup cannot resolve it to a literal and inline it.
+ * - Schedules a 2000 ms timer that reads `window.__MOUNTAIN_PROXY__` and discards it.
+ * - Swallows any import error and default-exports `{}`.
+ *
+ * ## Limits
+ *
+ * - Does not verify or log the initial workbench state; the timer callback's value is discarded with `void`.
+ * - Does not retry a failed import or report it.
  */
 
+/** `Window` widened with the optional Mountain proxy handle read after load. */
 interface MountainProxyWindow extends Window {
 	__MOUNTAIN_PROXY__?: unknown;
 }
@@ -16,7 +25,6 @@ try {
 
 	await import(WorkbenchURL);
 
-	// Log initial state after workbench load
 	setTimeout(async () => {
 		const mountainProxy = (window as MountainProxyWindow)[
 			"__MOUNTAIN_PROXY__"

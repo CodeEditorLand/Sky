@@ -1,32 +1,24 @@
 /**
+ * # Element/Sky/Source/Function/Polyfill/IPC/Renderer/Shim.ts: polyfill for Electron's `ipcRenderer` with a VS Code binary-IPC loopback.
+ *
  * @module IPCRendererShim
  *
- * @description
- * Comprehensive polyfill for Electron's ipcRenderer API.
- * Maps Electron IPC channels to Tauri commands for full compatibility.
+ * ## Contract
  *
- * @feature_set
- * - send(channel, ...args) - Send message to main process
- * - sendSync(channel, ...args) - Synchronous send (polyfilled as async with warning)
- * - invoke(channel, ...args) - Invoke main and get response
- * - on(channel, listener) - Register listener
- * - once(channel, listener) - One-time listener
- * - removeListener(channel, listener) - Remove listener
- * - removeAllListeners(channel) - Remove all listeners for channel
- * - sendTo(channel, args, callback) - Client-side request-reply pattern
- * - onReply(channel, handler) - Register reply handler
+ * - `getIPCRenderer() -> IpcRenderer`: returns the single `IPCRendererImpl` instance, creating it on first call.
+ * - `installIPCRendererShim()`: claims `__IPC_RENDERER_SHIM_INSTALLED__`, sets `window.vscode.ipcRenderer` when `window.vscode` exists, and always sets `window.__IPC_RENDERER__`; a second call is a no-op.
+ * - `send(<Channel>, ...<Args>)`: `vscode:hello` answers with Initialize (200); `vscode:message` parses an `ArrayBuffer` or view as binary IPC; any other `vscode:*` channel is dropped; a `prefix:method` channel is forwarded fire-and-forget to `MountainIPCInvoke`.
+ * - `invoke(<Channel>, ...<Args>) -> Promise<T>`: calls `MountainIPCInvoke` for a `prefix:method` channel; any other channel resolves `undefined`.
+ * - `sendSync(<Channel>, ...<Args>) -> undefined`: not synchronous; always returns `undefined`.
+ * - Binary IPC loopback: a `(channel, method)` pair is routed through `ResolveRoute` to `<prefix>:<method>` and invoked with positional params, answering PromiseSuccess (201) / PromiseError (202); a pair with no route falls back to `StubChannels`; EventListen (102) subscribes to `ChannelEventBridge` and emits EventFire (204); EventDispose (103) releases the subscription; PromiseCancel (101) is ignored.
+ * - Refuses to route a channel with no prefix: returns `undefined` or a stub instead of calling an unknown Mountain command (mechanism: the `ResolveRoute` `null` result and the `channel.includes(":")` test).
+ * - MUST serialize a Mountain `readFile`/`read` result as a VSBuffer (protocol type 3), and an fd `read` result as `[VSBuffer, bytesRead]`.
  *
- * @ipc_channel_mapping
- * - logger:* → Mountain logging service
- * - policy:* → Mountain policy service
- * - sign:* → Mountain signing service
- * - userDataProfiles:* → Mountain user data service
- * - localFileSystem:* → Mountain file system service
- * - crashReporter:* → Mountain crash reporting
- * - encryption:* → Mountain encryption service
- * - machineId:* → Mountain machine ID service
+ * ## Limits
  *
- * @phase 2 of Approach A3 implementation
+ * - `registerTauriListener` is a no-op; main-to-renderer events arrive only through the binary-IPC event path.
+ * - `on` listeners are kept in memory; `cleanup()` clears them and releases every event subscription.
+ * - A stub response is emitted on a zero-delay timer, and a throwing listener is swallowed.
  */
 
 // ============================================================================
@@ -40,41 +32,54 @@ import { StubChannels } from "@codeeditorland/wind/Target/IPC/ChannelStub.js";
 import { Claim } from "../../Claim.js";
 import { InvokeMountain } from "../../Tauri.js";
 
+/** The event object an `ipcRenderer` listener receives. */
 interface IPCRendererEvent {
+	/** Send a message back on `<Channel>`. */
 	sender: { send: (Channel: string, ...Args: unknown[]) => void };
 
+	/** Numeric id of the sender. */
 	senderId: number;
 
+	/** Whether the sender is the main frame. */
 	senderIsMainFrame: boolean;
 
+	/** Message ports carried by the event. */
 	ports: unknown[];
 }
 
+/** The subset of Electron's `ipcRenderer` this shim provides. */
 interface IpcRenderer {
+	/** Send a message on `<Channel>`. */
 	send(Channel: string, ...Args: unknown[]): void;
 
+	/** Unsupported synchronous send; returns `undefined`. */
 	sendSync(_Channel: string, ..._Args: unknown[]): unknown;
 
+	/** Register a listener for `<Channel>`. */
 	on(
 		Channel: string,
 
 		Listener: (Event: IPCRendererEvent, ...Args: unknown[]) => void,
 	): this;
 
+	/** Register a listener that is removed after its first call. */
 	once(
 		Channel: string,
 
 		Listener: (Event: IPCRendererEvent, ...Args: unknown[]) => void,
 	): this;
 
+	/** Remove one listener from `<Channel>`. */
 	removeListener(
 		Channel: string,
 
 		Listener: (Event: IPCRendererEvent, ...Args: unknown[]) => void,
 	): this;
 
+	/** Remove every listener for `<Channel>`, or for all channels when omitted. */
 	removeAllListeners(Channel?: string): this;
 
+	/** Invoke `<Channel>` with `<Args>` and pass the reply or `{ error }` to `<Callback>`. */
 	sendTo(
 		Channel: string,
 
@@ -83,6 +88,7 @@ interface IpcRenderer {
 		Callback: (Reply: unknown) => void,
 	): void;
 
+	/** Register a handler for replies on `<Channel>`. */
 	onReply(Channel: string, Handler: (Reply: unknown) => void): void;
 }
 
@@ -95,40 +101,39 @@ interface IpcRenderer {
  */
 type ReplyHandler = (response: unknown) => void;
 
-/**
- * SendTo request with callback
- */
+/** SendTo request with callback */
 interface SendToRequest {
+	/** Channel the request is sent on. */
 	channel: string;
 
+	/** Arguments passed to `invoke`. */
 	args: unknown[];
 
+	/** Called with the reply, or with `{ error }` when the invoke rejects. */
 	callback: ReplyHandler;
 
+	/** When the request was registered. */
 	timestamp: number;
 }
-
-// ============================================================================
-// IPC Renderer Implementation
-// ============================================================================
 
 // ============================================================================
 // VS Code Binary IPC Protocol - Loopback Responder
 // ============================================================================
 
+/** Encoder shared by `SerializeIPC`. */
+const TextEncoderInstance = new TextEncoder();
+
+/** Decoder shared by `ParseIPCMessage`. */
+const TextDecoderInstance = new TextDecoder();
+
 /**
- * Minimal re-implementation of VS Code's serialize/deserialize for IPC messages.
- * Speaks the same binary protocol as ipc.js ChannelServer/ChannelClient.
+ * Serialize one value into VS Code's binary IPC format. Speaks the same
+ * protocol as ipc.js ChannelServer/ChannelClient.
  *
  * DataType enum: Undefined=0, String=1, Buffer=2, VSBuffer=3, Array=4, Object=5, Int=6
  * RequestType: Promise=100, PromiseCancel=101, EventListen=102, EventDispose=103
  * ResponseType: Initialize=200, PromiseSuccess=201, PromiseError=202, PromiseErrorObj=203, EventFire=204
  */
-
-const TextEncoderInstance = new TextEncoder();
-
-const TextDecoderInstance = new TextDecoder();
-
 function SerializeIPC(Data: unknown): Uint8Array {
 	const Parts: Uint8Array[] = [];
 
@@ -492,24 +497,25 @@ async function InvokeMountainRaw<T>(
  * with a built-in binary IPC loopback that speaks VS Code's ChannelClient protocol.
  */
 class IPCRendererImpl implements IpcRenderer {
-	// Track event listeners by channel
+	/** Event listeners by channel. */
 	listeners = new Map<
 		string,
 		Set<(event: IPCRendererEvent, ...args: unknown[]) => void>
 	>();
 
-	// Track reply handlers
+	/** Pending `sendTo` requests by request id. */
 	replyHandlers = new Map<number, SendToRequest>();
 
+	/** Next request id for `sendTo`. */
 	replyCounter = 0;
 
-	// Track once listeners
+	/** Once listeners by channel, held weakly. */
 	onceListeners = new Map<
 		string,
 		Set<WeakRef<(event: IPCRendererEvent, ...args: unknown[]) => void>>
 	>();
 
-	// Track binary-IPC event subscriptions (EventListen request id → release)
+	/** Binary-IPC event subscriptions: EventListen request id to its release. */
 	eventSubscriptions = new Map<number, () => void>();
 
 	/**
@@ -802,7 +808,9 @@ class IPCRendererImpl implements IpcRenderer {
 	}
 
 	/**
-	 * Send message to main process
+	 * Send a message on `<channel>`: answer `vscode:hello`, handle binary IPC on
+	 * `vscode:message`, drop other `vscode:*` channels, and fire-and-forget a
+	 * `prefix:method` channel to `MountainIPCInvoke`.
 	 */
 	send(channel: string, ...args: unknown[]): void {
 		// Handle VS Code binary IPC protocol
@@ -858,7 +866,7 @@ class IPCRendererImpl implements IpcRenderer {
 	}
 
 	/**
-	 * Synchronous send - polyfilled as async with warning
+	 * Synchronous send is not supported; always returns `undefined`.
 	 */
 	sendSync(_channel: string, ..._args: unknown[]): unknown {
 		return undefined;
@@ -1007,15 +1015,14 @@ class IPCRendererImpl implements IpcRenderer {
 	}
 
 	/**
-	 * Helper method to register listener with Tauri
+	 * Placeholder: Tauri listener registration is not implemented and does nothing.
 	 */
 	private registerTauriListener(
 		_channel: string,
 
 		_listener: (event: IPCRendererEvent, ...args: unknown[]) => void,
 	): void {
-		// Note: Full event listener registration requires Tauri event system
-		// This is a placeholder - actual implementation depends on Tauri setup
+		// No-op: main-to-renderer events arrive only through the binary-IPC event path.
 	}
 
 	/**
@@ -1056,7 +1063,8 @@ export function getIPCRenderer(): IpcRenderer {
 // ============================================================================
 
 /**
- * Install the IPC renderer shim into window.vscode.ipcRenderer
+ * Install the IPC renderer into `window.vscode.ipcRenderer` and
+ * `window.__IPC_RENDERER__`; a second call is a no-op.
  */
 export function installIPCRendererShim(): void {
 	if (!Claim("__IPC_RENDERER_SHIM_INSTALLED__")) {
@@ -1085,8 +1093,10 @@ export function installIPCRendererShim(): void {
 // Exports
 // ============================================================================
 
+/** The renderer implementation, exported for tests and embedding. */
 export { IPCRendererImpl as IPCRendererClass };
 
+/** The binary IPC codec, exported for tests and embedding. */
 export { BuildIPCMessage, ParseIPCMessage, SerializeIPC };
 
 // Auto-install on import

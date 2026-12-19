@@ -1,33 +1,40 @@
 /**
- * Command bridge: routes the three `sky://command/{execute,register,
- * unregister}` channels into the workbench's `ICommandService`
- * (execute) and `CommandsRegistry` (register/unregister).
+ * # Element/Sky/Source/Function/Sky/Bridge/InstallCommands.ts: routes `sky://command/{execute,register,unregister}` into the workbench's command services.
  *
- * Register accepts either a single command object `{ id, commandId,
- * kind }` (legacy runtime path) or a batch `{ commands: [...] }` (the
- * extension-boot path - 100+ extensions each register ~10 commands;
- * the per-command emit was saturating Tauri's shared WKWebView IPC
- * channel and keystrokes queued behind 1000+ register events).
+ * ## Contract
  *
- * `CommandsRegistry.registerCommand` passes a `ServicesAccessor` as
- * the first argument; we strip it because extensions running in
- * Cocoon can't consume the workbench-internal accessor, then forward
- * the remaining positional args via `ResolveUIRequest` so the
- * extension's `$executeContributedCommand` round-trip resolves.
+ * - `InstallCommands({ Register, GetServices, Invoke, ResolveUIRequest }) -> Promise<void>`: registers the three command channels.
+ * - `execute`: runs `Services.Commands.executeCommand(<Id>, ...<Args>)` and, when the payload carried a `RequestIdentifier`, answers it with the result (`null` on failure); a missing `Commands` service drops the request.
+ * - `register`: accepts `{ commands: [...] }` or a single `{ id | commandId }` entry; registers each id once through `Services.CommandRegistry.registerCommand`, dropping the leading `ServicesAccessor` argument and answering each call through `Invoke("ResolveUIRequest", { RequestID: "command:<Id>", Result: { args, cid } })`.
+ * - `unregister`: disposes and forgets the registered disposable for `<Id>`.
+ * - MUST ignore a command id that is already registered.
+ *
+ * ## Limits
+ *
+ * - A missing `CommandRegistry` or empty id skips registration; failures are reported with `ToMountain` and do not throw.
+ * - `RegisteredCommands` is per-install state; a second install starts empty.
+ *
+ * Because: batch registration avoids saturating Tauri's shared WKWebView IPC channel, where a per-command emit queued behind 1000+ register events.
  */
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { ToMountain } from "./Diagnostic.js";
 
+/** The invoke shape this installer uses. */
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 
+/** Answer one pending UI request by identifier. */
 type ResolveUIRequest = (RequestId: string, Result: unknown) => unknown;
 
+/** The subset of `ICommandService` this installer calls. */
 interface CommandsService {
+	/** Run command `<Id>` with `<Args>`. */
 	executeCommand(Id: string, ...Args: unknown[]): Promise<unknown>;
 }
 
+/** The subset of `CommandsRegistry` this installer calls. */
 interface CommandRegistry {
+	/** Register a handler under `<Id>`; the returned disposable unregisters it. */
 	registerCommand(
 		Id: string,
 
@@ -35,12 +42,16 @@ interface CommandRegistry {
 	): { dispose(): void };
 }
 
+/** Service handles this installer reads from `__CEL_SERVICES__`. */
 interface ServicesProbe {
+	/** Command service. */
 	Commands?: CommandsService;
 
+	/** Command registry. */
 	CommandRegistry?: CommandRegistry;
 }
 
+/** Register the command execute, register and unregister listeners. */
 export default async (Dependencies: {
 	Register: (
 		Channel: string,
@@ -56,6 +67,7 @@ export default async (Dependencies: {
 }): Promise<void> => {
 	const { Register, GetServices, Invoke, ResolveUIRequest } = Dependencies;
 
+	/** Disposables for the commands registered through this installer. */
 	const RegisteredCommands = new Map<string, { dispose(): void }>();
 
 	await Register(SkyEvent.CommandExecute, async (RawPayload: any) => {

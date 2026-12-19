@@ -1,19 +1,26 @@
 /**
- * Wind preload installation for Electron workbench (A3).
- * Zero console.* output. Tracing via performance.mark().
+ * # Sky/Source/Workbench/Electron/Wind/Preload.ts: Wind preload installation for the Electron workbench.
  *
- * This module must NOT use top-level `await`. A module with top-level await is
- * emitted by the bundler as a **zero-byte chunk**, so `Install()` never ran,
- * `window.vscode` was never installed, and `workbench.js` died on its first
- * `preloadGlobals.process` read - the workbench never mounted while every
- * script still returned 200. Export the promise instead and let the caller
- * await it, which keeps the ordering without the TLA that breaks emission.
+ * ## Contract
+ *
+ * - Marks `land:preload:start` at module load, then exports `Ready`, a promise that runs `Install()`, marks `land:preload:done` and measures `land:preload`.
+ * - `Ready` resolves after a failed `Install()`: the rejection is caught, `land:preload:error` is marked, and the promise still fulfils.
+ * - `MUST NOT` use top-level `await`; the caller awaits `Ready` instead.
+ * - `MUST NOT` write to `console.*`.
+ *
+ * ## Limits
+ *
+ * - Does not report an install failure to the caller; `Ready` never rejects, so the caller cannot tell success from failure.
+ * - Installs nothing until `Ready` is awaited; importing the module alone only marks `land:preload:start`.
+ *
+ * Because: the bundler emits a module with top-level `await` as a zero-byte chunk, which skipped `Install()` and left `window.vscode` undefined so the workbench never mounted.
  */
 
 import Install from "@codeeditorland/wind/Target/Function/Install/Function/Install";
 
 performance.mark("land:preload:start");
 
+/** Resolves after `Install()` settles; a failed install marks `land:preload:error` instead of rejecting. */
 export const Ready: Promise<void> = Promise.resolve()
 	.then(() => Install())
 	.then(() => {
@@ -31,4 +38,5 @@ export const Ready: Promise<void> = Promise.resolve()
 		performance.mark("land:preload:error");
 	});
 
+/** Default export: `Ready`, so a default import can be awaited directly. */
 export default Ready;

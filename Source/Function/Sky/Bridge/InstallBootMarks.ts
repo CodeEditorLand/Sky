@@ -1,27 +1,40 @@
 /**
+ * # Element/Sky/Source/Function/Sky/Bridge/InstallBootMarks.ts: answers Mountain's `sky://diagnostic/get-boot-marks` request with the webview's `performance.mark` entries.
+ *
  * @module Bridge/InstallBootMarks
- * @description
- * Answers Mountain's `sky://diagnostic/get-boot-marks` request with the
- * webview's `performance.mark` entries (boot-phase timings such as `land:*`,
- * TTFB and DOMContentLoaded). The answer travels back as the
- * `diagnostic:bootMarksResponse` wire command (`MountainIPCInvoke`), resolving
- * the oneshot Mountain parked for `diagnostic:getBootMarks`.
+ *
+ * ## Contract
+ *
+ * - `InstallBootMarks({ Register }) -> Promise<void>`: registers `sky://diagnostic/get-boot-marks`; for a payload with a `requestId`, replies with `InvokeMountain("diagnostic:bootMarksResponse", [<RequestId>, <Marks>])`.
+ * - Refuses to answer a payload without `requestId`: returns without sending (mechanism: `if (!RequestId) return`).
+ *
+ * ## Limits
+ *
+ * - Marks are collected once per request from `performance.getEntriesByType("mark")`; a missing `performance` or a throw yields `[]`.
+ * - A failed reply is swallowed; the request times out on the Mountain side.
  */
 
 import { InvokeMountain } from "../../Polyfill/Tauri.js";
 
+/** One `performance.mark` entry in wire shape. */
 type BootMark = {
+	/** Mark name. */
 	name: string;
 
+	/** Entry type (`mark`). */
 	entryType: string;
 
+	/** Start time in milliseconds. */
 	startTime: number;
 
+	/** Duration in milliseconds. */
 	duration: number;
 
+	/** Mark detail, or `null`. */
 	detail: unknown;
 };
 
+/** Collect the webview's `performance.mark` entries, or `[]` when unavailable. */
 const CollectMarks = (): BootMark[] => {
 	try {
 		if (typeof performance === "undefined") return [];
@@ -42,6 +55,7 @@ const CollectMarks = (): BootMark[] => {
 	}
 };
 
+/** Register the boot-marks request listener. */
 export default async ({
 	Register,
 }: {

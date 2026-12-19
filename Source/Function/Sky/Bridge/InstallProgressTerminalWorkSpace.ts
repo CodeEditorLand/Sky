@@ -1,30 +1,42 @@
 /**
- * Compact installer for three thin Mountain → Sky channel families
- * that mostly re-dispatch onto DOM events:
+ * # Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts: installs the progress, terminal and workspace channel handlers.
  *
- *   - `sky://progress/{start,update,complete}` → DOM toasts via the
- *     factory-bound Progress helper.
- *   - `sky://terminal/{show,hide,resize,create,data,exit}` → workbench
- *     command for show/hide; DOM events for the lifecycle / data
- *     stream (xterm panel components subscribe via
- *     `document.addEventListener("cel:terminal:*")`).
- *   - `sky://workspaces/changed` → DOM event so sidebar / breadcrumb /
- *     recent-folders refresh without polling `workspaces:getFolders`.
+ * ## Contract
  *
- * Grouped because each is single-handler-per-channel and would
- * otherwise sprawl across nine tiny files for no readability gain.
+ * - Default export `(Dependencies) -> Promise<void>` taking `Register`, `GetWorkbench`, `ShowProgress`, `UpdateProgress`, `DismissProgress`; awaits `Register` for eleven `SkyEvent` channels: `ProgressStart`, `ProgressUpdate`, `ProgressComplete`, `ProgressEnd`, `TerminalShow`, `TerminalHide`, `TerminalResize`, `TerminalCreate`, `TerminalData`, `TerminalExit` and `WorkSpacesChanged`.
+ * - Progress: a `ProgressStart` with `cancellable === true` goes through `__CEL_SERVICES__.Progress.withProgress({ location: 15, cancellable: true, title })` when available, whose cancel callback sends `cocoon:notify` `progress.cancel` with `{ handle: Id }`; otherwise `ShowProgress` is called. `ProgressUpdate` reports through the tracked `Report` or falls back to `UpdateProgress`; `ProgressComplete` and `ProgressEnd` resolve the tracked entry or fall back to `DismissProgress`.
+ * - Terminal: `TerminalShow` and `TerminalHide` execute `workbench.action.terminal.focus` and `workbench.action.closePanel`; `TerminalResize`, `TerminalCreate`, `TerminalData` and `TerminalExit` relay `cel:terminal:resize` (`{ cols, id, rows }`), `cel:terminal:create` (`{ id, name, pid }`), `cel:terminal:data` (`{ data, id }`) and `cel:terminal:exit` (`{ id }`).
+ * - `TerminalData` whose string contains `\x1b]633;` is scanned for OSC 633 `A`/`B`/`C`/`D`/`E`/`P` sequences and reported through `MountainIPCInvoke` methods `localPty:setShellIntegrationActive`, `localPty:setInteracted`, `localPty:setCwd`, `localPty:shellExecutionStart` and `localPty:shellExecutionEnd`.
+ * - `WorkSpacesChanged` relays `cel:workspaces:changed` with `{ added, folders, removed }`.
+ * - `MUST NOT` let a handler throw: every service access and Tauri call is wrapped and failures are swallowed.
+ * - `MUST` wire `__CEL_SERVICES__.Terminal.onDidChangeActiveInstance` (sending `localPty:setActive` with the instance id or `null`) immediately when the service exists, else once on `cel:services-ready`.
+ *
+ * ## Limits
+ *
+ * - Does not validate payload shapes: fields are read through casts and may be `undefined`.
+ * - Does not unsubscribe `onDidChangeActiveInstance` and does not remove the `cel:services-ready` listener.
+ * - Never resets `IntegrationActivated` or `InteractedTerminals`: both are sticky per terminal id for the page lifetime.
+ * - Does not parse an OSC 633 sequence split across two terminal data chunks; a `633;D` without an exit code reports `-1`.
+ * - Does not retry a failed `MountainIPCInvoke`; the rejected promise is discarded.
+ * - Does not surface a failed `executeCommand`; the result's `catch` is swallowed.
+ *
+ * Because: each channel has one handler and grouping them here avoids sprawling across eleven tiny files.
  */
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { TauriInvoke } from "../../Polyfill/Tauri.js";
 import { Relay } from "./Relay.js";
 
+/** Result of `executeCommand` as seen here: only an optional `catch` is used. */
 type ExecResult = { catch?: (handler: () => unknown) => unknown };
 
+/** Minimal workbench shape needed to run a command by id. */
 interface Workbench {
+	/** Command service; `executeCommand` is the only method used. */
 	commands: { executeCommand: (id: string, ...args: unknown[]) => unknown };
 }
 
+/** Register the progress, terminal and workspace handlers on the shared Sky bridge. */
 export default async (Dependencies: {
 	Register: (
 		Channel: string,
@@ -59,6 +71,7 @@ export default async (Dependencies: {
 	// so update/complete/end route to the same workbench progress, and the
 	// cancel click is forwarded to the extension host as a
 	// `progress.cancel` notification keyed by the start handle.
+	/** Tracked cancellable progress entries keyed by progress id. */
 	const CancellableProgress = new Map<
 		string,
 		{
@@ -70,6 +83,7 @@ export default async (Dependencies: {
 		}
 	>();
 
+	/** Tell the extension host that the user cancelled the progress with this handle. */
 	const NotifyProgressCancel = (Handle: string): void => {
 		try {
 			const Tauri = TauriInvoke();
@@ -85,6 +99,7 @@ export default async (Dependencies: {
 		}
 	};
 
+	/** Open a cancellable workbench notification; `false` when `IProgressService` is unavailable. */
 	const StartCancellableProgress = (Id: string, Title?: string): boolean => {
 		const Svc = globalThis.__CEL_SERVICES__?.Progress;
 
@@ -140,6 +155,7 @@ export default async (Dependencies: {
 		}
 	};
 
+	/** Resolve and drop a tracked cancellable entry; `false` when the id is not tracked. */
 	const EndCancellableProgress = (Id: string): boolean => {
 		const Entry = CancellableProgress.get(Id);
 
@@ -212,10 +228,6 @@ export default async (Dependencies: {
 	});
 
 	// `sky://progress/end` is a separate SkyEvent (SkyEvent::ProgressEnd)
-	// Route cancellable progress through the workbench's `IProgressService.withProgress`
-	// directly so the notification Cancel button triggers a `progress.cancel` notification
-	// to the extension host via Cocoon. Existing cancellable entries are tracked in
-	// CancellableProgress for update/complete/end dispatch, mirroring the simple helpers.
 	// emitted by Mountain's Wind-IPC progress handlers. Without this handler
 	// Wind-initiated progress bars never dismiss in Sky.
 	await Register(SkyEvent.ProgressEnd, (Raw: unknown) => {
@@ -226,6 +238,7 @@ export default async (Dependencies: {
 		DismissProgress(id);
 	});
 
+	/** Execute a workbench command by id, discarding its promise and any rejection. */
 	const TerminalCommand = (Id: string): void => {
 		const Result = GetWorkbench()?.commands.executeCommand(
 			Id,
@@ -242,6 +255,7 @@ export default async (Dependencies: {
 		TerminalCommand("workbench.action.closePanel"),
 	);
 
+	/** Build a handler that relays its payload under the named `cel:*` DOM event. */
 	const TerminalDispatch = (Type: string) => (Detail: unknown) => {
 		Relay(Type, Detail);
 	};
@@ -279,18 +293,23 @@ export default async (Dependencies: {
 	//   OSC 633 ; D[;<exitCode>] = command finished
 	//   OSC 633 ; E ; <commandLine> = explicit command-line capture
 	//   OSC 633 ; P ; cwd=<path>  = current working directory update
+	/** Match OSC 633 `P` with `cwd=`; group 1 is the percent-encoded path. */
 	const OscCwdPattern = /\x1b\]633;P;cwd=([^\x07\x1b]*)\x07/g;
 
+	/** Match OSC 633 `D` with an optional exit code; group 1 is the code when present. */
 	const OscEndPattern = /\x1b\]633;D(?:;(-?\d+))?\x07/g;
 
+	/** Match OSC 633 `E` with the command line; group 1 is the percent-encoded command. */
 	const OscCmdLinePattern = /\x1b\]633;E;([^\x07\x1b]*)\x07/g;
 
 	// Terminals for which we have already notified integration activation.
+	/** Terminal ids that have already reported shell-integration activation. */
 	const IntegrationActivated = new globalThis.Set<number>();
 
 	// Per-terminal in-flight execution snapshot. Holds the most recent
 	// command-line + cwd seen via OSC 633 ; E / ; P so the eventual
 	// OSC 633 ; D can carry full TerminalShellExecution context.
+	/** Most recent command line and cwd per terminal, until the next `D` event. */
 	const InflightExecution = new globalThis.Map<
 		number,
 		{ commandLine: string; cwd: string }
@@ -301,8 +320,10 @@ export default async (Dependencies: {
 	// (command-input-begins) - the shell tells us the user is typing the
 	// next command. We notify Mountain once per terminal and never reset
 	// (matches VS Code's "interaction is sticky" semantics).
+	/** Terminal ids that have already reported `interactedWith=true`. */
 	const InteractedTerminals = new globalThis.Set<number>();
 
+	/** Parse OSC 633 sequences in one terminal data chunk and report them to Mountain; never throws. */
 	const NotifyShellOsc = (Id: number, Data: string): void => {
 		try {
 			const Tauri = TauriInvoke();
@@ -471,6 +492,7 @@ export default async (Dependencies: {
 	// Hook ITerminalService.onDidChangeActiveInstance so the Cocoon
 	// extension host's `vscode.window.activeTerminal` stays accurate when
 	// the user switches between terminal tabs in the UI.
+	/** Subscribe to active-terminal changes so `localPty:setActive` follows tab switches; swallows every error. */
 	const WireActiveTerminalTracking = (): void => {
 		try {
 			const TerminalSvc = globalThis.__CEL_SERVICES__?.Terminal;

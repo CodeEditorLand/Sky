@@ -1,10 +1,16 @@
 /**
+ * # Element/Sky/Source/Function/Polyfill/Claim.ts: one-shot install guard shared by the Electron polyfills.
+ *
  * @module Function/Polyfill/Claim
- * @description
- * One-shot install guard shared by the Electron polyfills: a polyfill claims
- * a `window` key once, so a second import (HMR, double load, sync fallback)
- * is a no-op. Returns `false` when there is no `window` (SSR) or the key is
- * already claimed.
+ *
+ * ## Contract
+ *
+ * - `Claim(<Key>) -> boolean`: marks `<Key>` on `window` as claimed and returns `true`; a second call for the same `<Key>` returns `false`.
+ * - Refuses to claim when there is no `window` (SSR) or `<Key>` is already `true`: returns `false` (mechanism: the `typeof window` check and the `Registry[Key] === true` test).
+ *
+ * ## Limits
+ *
+ * - The guard is a plain `true` property on `window`; any code that sets `<Key>` to `true` claims it.
  */
 
 /** Claim `Key` on `window` for one install. */

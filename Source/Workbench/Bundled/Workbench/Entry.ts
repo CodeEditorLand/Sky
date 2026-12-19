@@ -1,10 +1,17 @@
 /**
- * Bundled base workbench entry - Rollup graph root.
+ * # Sky/Source/Workbench/Bundled/Workbench/Entry.ts: Rollup graph root for the bundled base workbench module.
  *
- * Counterpart to Bundled/Electron/Entry.ts targeting VS Code's base
- * workbench module at `vs/workbench/browser/workbench.js` (the
- * shared contribution-registering module that every concrete
- * workbench - Electron / Browser / Sessions - extends).
+ * ## Contract
+ *
+ * - Defines `globalThis.__name` only when it is not already a function; the polyfill sets `name` via `Object.defineProperty`.
+ * - Fills `globalThis._VSCODE_FILE_ROOT` with the module URL and `globalThis._VSCODE_PRODUCT_JSON` with `{}` only when unset (`??=`).
+ * - Marks `land:bundled:workbench:start`, imports `@codeeditorland/rest/.../out/vs/workbench/browser/workbench.js`, then marks `land:bundled:workbench:imported` and measures `land:bundled:workbench:import`.
+ * - Default-exports `{}`.
+ *
+ * ## Limits
+ *
+ * - Does not await workbench readiness or catch import failure; a rejected import fails the module.
+ * - Does not populate `_VSCODE_PRODUCT_JSON`; an existing value is left untouched.
  */
 
 if (

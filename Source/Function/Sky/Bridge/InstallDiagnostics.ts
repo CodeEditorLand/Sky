@@ -1,34 +1,27 @@
 /**
+ * # Element/Sky/Source/Function/Sky/Bridge/InstallDiagnostics.ts: translates `sky://diagnostics/changed` payloads into `IMarkerService.changeOne` calls.
+ *
  * @module Bridge/InstallDiagnostics
  *
- * ---- Diagnostics → IMarkerService bridge ----
+ * ## Contract
  *
- * Mountain emits `sky://diagnostics/changed` after each `Diagnostic.Set`
- * from Cocoon's `vscode.languages.createDiagnosticCollection().set(...)`.
- * We translate per-URI marker arrays into `IMarkerService.changeOne(owner,
- * URI, markers)` calls. `Markers.changeOne` REPLACES the marker set for
- * that URI under the given owner - matching VS Code's `MainThreadDiagnostics`
- * behaviour where each `set()` call overwrites the previous diagnostic state.
+ * - `InstallDiagnostics({ Register, GetServices, Invoke }) -> Promise<void>`: registers `sky://diagnostics/changed`.
+ * - For each entry in `payload.changedURIs`, calls `Markers.changeOne(<owner>, <URI>, <markers>)`, replacing that URI's marker set under the owner; `<URI>` is parsed from a string, kept when it has `.with`, or built with `URI.from`.
+ * - Revives `relatedInformation[].resource` values with `URI.revive` / `URI.parse` / `URI.from` before storing so the Problems panel can render the links.
+ * - Refuses to push when `Markers.changeOne` or `URI` is absent: reports `owner`, URI count and `pushable=false` through `ToMountain` and returns (mechanism: the `if (!Markers?.changeOne || !URICtor)` guard).
  *
- * ## How VS Code's Problems panel works (do not change this)
+ * ## Limits
  *
- * - `IMarkerService.changeOne()` stores markers and fires `onMarkerChanged`
- * - The Problems panel (`MarkersView`) subscribes to `onMarkerChanged` when
- *   it is visible, and calls `reInitialize()` (bulk-read from IMarkerService)
- *   when it first becomes visible
- * - The status bar badge reads from `IMarkerService.read()` directly
- * - This is ad-hoc and reactive - we never force the panel open
- *
- * The only additional thing we do: if the panel is already open and the
- * persisted `activeFile` filter (stored in Memento across sessions) is on,
- * clear it so all markers are visible. This mirrors what VS Code's own
- * MainThreadDiagnostics does when diagnostics first arrive.
+ * - A malformed entry is swallowed; the rest of `changedURIs` still applies.
+ * - Nothing here opens the Problems panel or changes its `activeFile` filter: markers are only written through `changeOne`, and the panel refreshes from `onMarkerChanged` / `reInitialize()`.
+ * - The `Invoke` dependency is accepted but unused.
  */
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { ToMountain } from "./Diagnostic.js";
 
+/** Register the diagnostics listener that writes markers through `IMarkerService.changeOne`. */
 export default async (Dependencies: {
 	Register: (
 		Channel: string,
@@ -58,8 +51,10 @@ export default async (Dependencies: {
 }): Promise<void> => {
 	const { Register, GetServices } = Dependencies;
 
-	// Revive a marker's relatedInformation[].resource fields from URI strings
-	// to real URI instances so MarkersView's label service can render them.
+	/**
+	 * Revive each `relatedInformation[].resource` into a real URI; an entry
+	 * that cannot be revived is returned unchanged.
+	 */
 	const ReviveRelatedInformation = (
 		RelInfos: unknown[],
 

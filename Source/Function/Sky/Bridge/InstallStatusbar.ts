@@ -1,47 +1,60 @@
 /**
- * Statusbar bridge: routes the four `sky://statusbar/{update,set-entry,
- * dispose,dispose-entry}` channels into the workbench's
- * `IStatusbarService`. Maintains a per-handle accessor map so updates
- * after the initial `addEntry` reuse the same accessor (stock VS Code
- * mutates the entry through the accessor handle, not by re-adding).
+ * # Element/Sky/Source/Function/Sky/Bridge/InstallStatusbar.ts: routes the four `sky://statusbar/*` channels into the workbench's `IStatusbarService`.
  *
- * Alignment mapping follows VS Code's `StatusbarAlignment` enum
- * (LEFT=0, RIGHT=1) - we accept both string and numeric forms because
- * extensions supply whichever their `vscode.d.ts` happened to type.
+ * ## Contract
  *
- * `SetOrUpdateEntry` is also returned so the dead-channel
- * `sky://statusbar/create` listener can call into the same path; that
- * channel previously just dispatched a DOM event without touching
- * `IStatusbarService`, so first-time entries never appeared in the
- * native bar.
+ * - `InstallStatusbar({ Register, GetServices }) -> Promise<{ SetOrUpdateEntry }>`: registers `sky://statusbar/update` and `sky://statusbar/set-entry` on `SetOrUpdateEntry`, and `sky://statusbar/dispose` and `sky://statusbar/dispose-entry` on `DisposeEntry`; returns `SetOrUpdateEntry` for other installers.
+ * - `SetOrUpdateEntry(<Payload>)`: resolves the id from `id`, `handle` or `entryId`; updates the existing accessor, or calls `Statusbar.addEntry(entry, id, alignment, priority)` and stores the accessor; `visible: false` disposes the entry instead.
+ * - `DisposeEntry(<Payload>)`: disposes and forgets the accessor for the id.
+ * - `alignment`: numeric `0`/`1` is kept, `"right"`/`"RIGHT"` maps to `1`, anything else to `0` (LEFT).
+ * - MUST normalize colors to `{ id }` (or a string) so the workbench's `isThemeColor` check accepts them.
+ *
+ * ## Limits
+ *
+ * - A missing `Statusbar` service or empty id is a silent no-op; `addEntry`/`update` throws are reported with `ToMountain`.
+ * - `$(icon)` codicon markers are stripped from `text`; `ariaLabel` falls back to the raw text, then `""`.
  */
 import { ToMountain } from "./Diagnostic.js";
 
+/** One statusbar entry in workbench shape. */
 type StatusbarEntry = {
+	/** Accessible name. */
 	name: string;
 
+	/** Display text, with codicon markers stripped. */
 	text: string;
 
+	/** Tooltip, passed through. */
 	tooltip: unknown;
 
+	/** Command run on click. */
 	command: unknown;
 
+	/** Accessible label. */
 	ariaLabel: string;
 
+	/** Accessible role. */
 	role: unknown;
 
+	/** Background color. */
 	backgroundColor: unknown;
 
+	/** Foreground color. */
 	color: unknown;
 };
 
+/** The accessor returned by `IStatusbarService.addEntry`. */
 interface StatusbarAccessor {
+	/** Replace the entry. */
 	update(Entry: StatusbarEntry): void;
 
+	/** Remove the entry. */
 	dispose(): void;
 }
 
+/** The subset of `IStatusbarService` this installer writes to. */
 interface StatusbarService {
+	/** Add an entry under `<Id>` and return its accessor. */
 	addEntry(
 		Entry: StatusbarEntry,
 
@@ -53,10 +66,13 @@ interface StatusbarService {
 	): StatusbarAccessor;
 }
 
+/** Service handles this installer reads from `__CEL_SERVICES__`. */
 interface ServicesProbe {
+	/** Statusbar service. */
 	Statusbar?: StatusbarService;
 }
 
+/** Register the statusbar listeners and return `SetOrUpdateEntry`. */
 export default async (Dependencies: {
 	Register: (
 		Channel: string,
@@ -68,12 +84,14 @@ export default async (Dependencies: {
 }): Promise<{ SetOrUpdateEntry: (Payload: any) => void }> => {
 	const { Register, GetServices } = Dependencies;
 
+	/** Accessors by entry id, so updates reuse the handle returned by `addEntry`. */
 	const StatusbarAccessors = new Map<string, StatusbarAccessor>();
 
 	// Colors arrive as a plain string, a `ThemeColor`-shaped `{ id }`, or a
 	// serialized instance carrying `_id`. The workbench's `isThemeColor`
 	// check requires a string `id` property, so re-shape before handing
 	// the entry to `IStatusbarService`.
+	/** Normalize a string, `{ id }` or `{ _id }` color to the workbench's shape. */
 	const NormalizeColor = (Raw: any): unknown => {
 		if (typeof Raw === "string") return Raw;
 
@@ -82,6 +100,7 @@ export default async (Dependencies: {
 		return typeof Id === "string" ? { id: Id } : undefined;
 	};
 
+	/** Build the workbench entry from a `sky://statusbar/*` payload. */
 	const BuildEntry = (Payload: any): StatusbarEntry => ({
 		ariaLabel:
 			Payload?.accessibilityInformation?.label ?? Payload?.text ?? "",
@@ -103,6 +122,7 @@ export default async (Dependencies: {
 		tooltip: Payload?.tooltip,
 	});
 
+	/** Map a numeric or string alignment to `0` (LEFT) or `1` (RIGHT). */
 	const AlignmentToNumber = (Raw: any): number => {
 		if (Raw === 0 || Raw === 1) return Raw;
 
@@ -111,6 +131,7 @@ export default async (Dependencies: {
 		return 0;
 	};
 
+	/** Add or update the entry named by the payload; `visible: false` disposes it. */
 	const SetOrUpdateEntry = (Payload: any): void => {
 		const Services = GetServices();
 
@@ -178,6 +199,7 @@ export default async (Dependencies: {
 		}
 	};
 
+	/** Dispose and forget the entry named by the payload. */
 	const DisposeEntry = (Payload: any): void => {
 		const Id = String(
 			Payload?.id ?? Payload?.handle ?? Payload?.entryId ?? "",

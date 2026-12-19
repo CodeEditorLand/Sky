@@ -1,29 +1,41 @@
 /**
- * Progress toast helper bag. Routes `vscode.window.withProgress` through
- * the workbench's `IProgressService` when the service is exposed on
- * `__CEL_SERVICES__.Progress`, which renders the progress strip in the
- * status bar / notification area exactly like stock VS Code.
+ * # Sky/Source/Function/Sky/Bridge/Progress.ts: progress-toast factory backed by `IProgressService` with a DOM fallback.
  *
- * Falls back to a DOM-painted toast in the bottom-right corner when the
- * progress service isn't yet bound (e.g. the workbench is mid-boot and
- * an extension fires `withProgress` before service-accessor exposure).
+ * ## Contract
  *
- * State is closure-captured: a single factory call returns `Show` /
- * `Update` / `Dismiss` sharing the same per-id map. The factory shape
- * (rather than module-level statics) keeps the helper tree-shakable
- * and avoids cross-test bleed if a future test harness mounts the
- * bridge twice.
+ * - Default export `() -> { Show, Update, Dismiss }`; each call creates its own `ActiveProgress`, `NativeProgress` and `PendingMessages` maps keyed by progress `ID`.
+ * - `Show(ID, Title?, Cancellable?) -> void`: no-op when `ID` is already active; otherwise calls `__CEL_SERVICES__.Progress.withProgress({ location: 15, title: Title ?? "Working...", cancellable: Cancellable === true }, ...)`, and paints a fixed-position DOM toast (`cel-progress-<ID>`) when the service or `withProgress` is missing.
+ * - `Update(ID, Message?, Increment?) -> void`: reports through the native `ReportHandle`, caches the value in `PendingMessages` while the native callback has not yet run, else updates the DOM toast label.
+ * - `Dismiss(ID) -> void`: resolves the native `withProgress` promise, drops cached messages and removes the DOM toast.
+ * - `MUST` call `Resolve` on `Dismiss` for a native entry: the promise handed to `withProgress` never settles otherwise and the notification stays open.
+ *
+ * ## Limits
+ *
+ * - Does not share state between factory calls, and does not persist any progress across a reload.
+ * - Does not report `Increment` through the DOM fallback; only the label text changes.
+ * - Does not re-check `__CEL_SERVICES__` for an existing DOM toast: a service bound after `Show` is never adopted.
+ * - Fixes `location` at `15` (Notification); the declared `1` and `10` values are unused.
+ * - Does not remove the injected `cel-spin-style` element on `Dismiss`.
+ *
+ * Because: the factory shape (rather than module-level statics) keeps the helper tree-shakable and avoids cross-test bleed if a test harness mounts the bridge twice.
  */
+
+/** VS Code `ProgressLocation` values: 1 = SourceControl, 10 = Window (status bar), 15 = Notification. */
 type ProgressLocation = 1 | 10 | 15;
 
+/** One native `withProgress` notification, kept until `Dismiss` settles it. */
 interface NativeProgressEntry {
+	/** Settles the promise handed to `withProgress`, which closes the notification. */
 	Resolve: () => void;
 
+	/** `IProgress` handle passed to the callback, present only after the service invokes it. */
 	ReportHandle?: {
+		/** Report a progress message and/or increment to the notification. */
 		report(value: { message?: string; increment?: number }): void;
 	};
 }
 
+/** Create one progress helper bound to its own per-`ID` state maps. */
 export default (): {
 	Show: (ID: string, Title?: string, Cancellable?: boolean) => void;
 

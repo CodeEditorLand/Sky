@@ -1,23 +1,25 @@
 /**
- * Drains Mountain-side state that fired through `sky://*` emits
- * BEFORE any of Sky's listeners installed. Tauri's `app.emit` is
- * fire-and-forget - in the bundled-electron profile, extension
- * activation kicks off ~580 log-lines before the Sky bundle finishes
- * booting, so every `sky://tree-view/create` and `sky://scm/register`
- * emitted during that window is dropped before the `Register(...)`
- * chain installs.
+ * # Sky/Source/Function/Sky/Bridge/ReplayEvents.ts: replays `sky://*` state emitted before Sky's listeners installed.
  *
- * Without this replay, extension-contributed views (gitlens panes,
- * jsdebug trees, SCM provider rows) never bind data providers and the
- * panels stay empty even though the workbench is otherwise healthy.
- * The Mountain handler iterates state under
- * `runtime.ApplicationState.Feature.{TreeViews, Markers}` and
- * re-emits each entry idempotently
- * (`SCMShimRegistry.has(scmId)` short-circuits any duplicate
- * registration on the Sky side).
+ * ## Contract
+ *
+ * - Default export `(Invoke) -> Promise<void>`: invokes `MountainIPCInvoke` with `{ method: "sky:replay-events", params: [] }` and reads the returned counts.
+ * - Reports the replay summary through `RenderDevLog` under tag `sky-emit`, passing both `Message`/`Tag` and `message`/`tag` keys.
+ * - `MUST NOT` throw: a rejected invoke or a missing summary is caught and reported as `replay-events failed: <error>`; log failures are discarded.
+ *
+ * ## Limits
+ *
+ * - Does not re-emit anything itself; the Mountain handler iterates `runtime.ApplicationState.Feature.{TreeViews, Markers}` and re-emits each entry idempotently.
+ * - Missing counts in the returned summary are printed as `0`, so an absent reply is indistinguishable from an empty replay.
+ * - Does not wait for either `RenderDevLog` call to settle.
+ *
+ * Because: Tauri's `app.emit` is fire-and-forget, so `sky://tree-view/create` and `sky://scm/register` emitted while the Sky bundle boots are dropped unless replayed.
  */
+
+/** Invoke one Mountain IPC command and resolve with its reply. */
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 
+/** Counts returned by the `sky:replay-events` command; each field is absent when nothing was replayed. */
 interface ReplaySummary {
 	treeViews?: number;
 

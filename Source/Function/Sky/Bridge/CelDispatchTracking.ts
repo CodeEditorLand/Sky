@@ -1,22 +1,23 @@
 /**
- * Best-effort tracker for which `cel:*` CustomEvents have at least
- * one consumer registered. Patches `Document.prototype.addEventListener`
- * to record any `cel:`-prefixed type on subscribe; the
- * `_CelDispatchLog` log line then reports `consumer-present=true|false`
- * so post-mortem analysis can tell "Mountain emits but no React
- * component subscribed" apart from "Mountain emits but the listener
- * itself errored".
+ * # Element/Sky/Source/Function/Sky/Bridge/CelDispatchTracking.ts: best-effort tracker for which `cel:*` CustomEvents have at least one consumer.
  *
- * Tracking is intentionally fail-soft. WebKit/Safari sometimes treats
- * `Document.prototype.addEventListener` as non-writable; reassigning
- * it throws under strict mode (ES modules are strict by default) and
- * would crash the bundle at load. The `try/catch` degrades to
- * `consumer-present=?` reporting instead of taking down boot. SSR
- * is also bypassed via the `typeof document` guard because Astro
- * imports SkyBridge during pre-render.
+ * ## Contract
+ *
+ * - `CelDispatchTracking(<Invoke>) -> { HasConsumer, Log }`: patches `document.addEventListener` once (guarded by `globalThis.__Track`) to record every `cel:`-prefixed event type, and returns the two readers.
+ * - `HasConsumer(<DOMEvent>) -> boolean`: whether a `cel:*` listener was registered for that event type.
+ * - `Log(<DOMEvent>, <HasConsumer>)`: when `globalThis.__LAND_TRACE_CEL_DISPATCH__` is set and a DOM exists, calls `Invoke("RenderDevLog", ...)` with `consumer-present=<true|false|?>`, where `?` means tracking is inactive; the `Invoke` rejection is swallowed.
+ * - Refuses to track without a DOM: the patch is skipped and `Log` returns early (mechanism: `typeof document` check).
+ *
+ * ## Limits
+ *
+ * - Only `document.addEventListener` is observed; listeners added elsewhere are not counted.
+ * - If defining `addEventListener` throws (WebKit/Safari can make it non-writable), tracking stays inactive and `Log` reports `?` instead of failing.
+ * - `Log` is silent unless `__LAND_TRACE_CEL_DISPATCH__` is truthy.
  */
+/** The invoke shape this tracker uses to report a dispatch line. */
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 
+/** Install the `cel:*` listener tracker and return its readers. */
 export default (
 	Invoke: Invoke,
 ): {

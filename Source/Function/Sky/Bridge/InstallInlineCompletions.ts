@@ -1,21 +1,23 @@
 /**
+ * # Element/Sky/Source/Function/Sky/Bridge/InstallInlineCompletions.ts: registers the Monaco inline-completions provider that forwards ghost-text requests to Mountain.
+ *
  * @module Bridge/InstallInlineCompletions
  *
- * Registers a Land-specific `InlineCompletionsProvider` with Monaco's
- * `ILanguageFeaturesService.inlineCompletionsProvider`. When Monaco requests
- * ghost text (e.g. for GitHub Copilot, Roo inline suggestions), this provider
- * forwards the request to Mountain via `MountainIPCInvoke` → Mountain's
- * `ProvideInlineCompletionItems` gRPC handler → Cocoon's registered providers.
+ * ## Contract
  *
- * B4 (Anchor session) added the full Vine.proto + FeatureMethods pipeline on
- * the Mountain/Cocoon side. This module wires the Sky/Monaco side so the
- * workbench actually calls Mountain when inline completions are needed.
+ * - `InstallInlineCompletions({ GetServices, Invoke }) -> Promise<void>`: registers a provider for `{ exclusive: false, language: "*" }` on `Services.LanguageFeatures.inlineCompletionsProvider`; returns without registering when that service or its `register` is absent.
+ * - `provideInlineCompletions(<Model>, <Position>, <Context>, <Token>)`: invokes `MountainIPCInvoke` with method `language:provideInlineCompletions` and one positional `{ uri, position: { line, character }, context: { triggerKind, selectedSuggestionInfo } }` (0-based line and character); maps `response.items` to `{ insertText, range, command, completeBracketPairs: false }`.
+ * - MUST wrap `insertText` as `{ snippet }` only when the item has `isSnippet === true`; otherwise pass the raw text so `$` and `\` stay literal.
+ * - Refuses a model with no URI: returns `{ items: [] }` (mechanism: `if (!Uri)` guard).
  *
- * Registered for all languages (`*`) via a wildcard selector matching the
- * pattern used by VS Code's own `MainThreadLanguageFeatures` when an extension
- * registers a provider via `vscode.languages.registerInlineCompletionItemProvider`.
+ * ## Limits
+ *
+ * - Any invoke failure resolves `{ items: [] }`; a registration throw is swallowed.
+ * - `freeInlineCompletions`, `handleItemDidShow` and `handlePartialAccept` are no-ops.
+ * - The context is passed through as `triggerKind` (default `0`) and `selectedSuggestionInfo`; the cancellation token is ignored.
  */
 
+/** Register the wildcard inline-completions provider when the service is present. */
 export default async (Dependencies: {
 	GetServices: () => Record<string, unknown> | null;
 
@@ -119,10 +121,12 @@ export default async (Dependencies: {
 				}
 			},
 
+			/** No-op: items are plain objects with no external refs. */
 			freeInlineCompletions(_Completions: unknown) {
 				// No-op: items are plain objects with no external refs.
 			},
 
+			/** No-op: telemetry only. */
 			handleItemDidShow(
 				_Completions: unknown,
 
@@ -133,6 +137,7 @@ export default async (Dependencies: {
 				// No-op: telemetry only.
 			},
 
+			/** No-op. */
 			handlePartialAccept(
 				_Completions: unknown,
 

@@ -1,19 +1,17 @@
 /**
- * Local mirror of Mountain's output-channel registry. Sky listens to
- * the `sky://output/*` event family and accumulates channel content
- * here as a snapshot. The actual Output panel paint now goes through
- * `__CEL_SERVICES__.Output?.getChannel(id)?.append(text)` (the real
- * `IOutputService` exposed in `Service/CEL/Expose/Accessor.ts`) -
- * see `InstallEditorAndOutput.ts`'s `sky://output/append` handler.
- * This map remains as a snapshot any bridge or test can read.
+ * # Element/Sky/Source/Function/Sky/Bridge/OutputChannels.ts: local mirror of Mountain's output-channel registry.
  *
- * Returned bag exposes the underlying map plus a `GetOrCreate`
- * factory that announces channel creation through the workbench
- * `workbench.action.output.show` command (best-effort: the command
- * may not exist before the output panel is registered, in which
- * case the catch-all swallows it). Single factory call per install
- * so all output handlers share one mirror.
+ * ## Contract
+ *
+ * - `OutputChannels(<GetWorkbench>) -> { Channels, GetOrCreate }`: returns a fresh channel map and a factory; `GetOrCreate(<Id>, <Name>?)` creates the buffer for `<Id>` when absent and returns it.
+ * - On creation with a `<Name>`, calls `workbench.action.output.show` when the workbench exists, ignoring a rejection.
+ *
+ * ## Limits
+ *
+ * - The map is a snapshot for bridges and tests; painting the Output panel is done by `InstallEditorAndOutput.ts` through `__CEL_SERVICES__.Output.getChannel(id).append(text)`.
+ * - `workbench.action.output.show` is called without the channel id, and a missing or rejecting command is ignored.
  */
+/** Create the channel mirror and its factory. */
 export default (
 	GetWorkbench: () => {
 		commands: { executeCommand: (id: string) => unknown };
@@ -23,8 +21,10 @@ export default (
 
 	GetOrCreate: (Id: string, Name?: string) => string[];
 } => {
+	/** Channel buffers by id. */
 	const Channels = new Map<string, string[]>();
 
+	/** Return the buffer for `<Id>`, creating it (and announcing it when named) on first use. */
 	const GetOrCreate = (Id: string, Name?: string): string[] => {
 		if (!Channels.has(Id)) {
 			Channels.set(Id, []);

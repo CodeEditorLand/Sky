@@ -1,22 +1,22 @@
 /**
- * Polyfill telemetry hook. Installs `globalThis.__LAND_POLYFILL_TELEMETRY__`
- * so other polyfill modules can route silently-caught failures to a
- * low-cardinality `captureException` call without taking a hard
- * import dependency on PostHog (which loads later, in Sky).
+ * # Element/Sky/Source/Function/Polyfill/Telemetry.ts: the polyfill telemetry hook.
  *
- * Default behaviour pre-init: `On` is a no-op so polyfills that fire
- * during the bootstrap window before Sky's `PostHogBridge` runs don't
- * crash. Sky's bridge calls `Set` once `posthog-js` is ready; from
- * that point on, every silent catch reaches PostHog as a `$exception`
- * with the supplied `Category` label.
+ * ## Contract
  *
- * The `Category` is intentionally a small enum-like string set
- * (`ipc.fire-and-forget`, `ipc.event.listener`, `polyfill.install`,
- * `polyfill.fallback`, ...) so PostHog's per-event-name rate limit
- * can group them. High-cardinality identifiers go in `Detail`.
+ * - Installs `globalThis.__LAND_POLYFILL_TELEMETRY__` with `On` and `Set`; the module exports nothing.
+ * - `On(<Category>, <Error>, <Detail>?)`: forwards to the handler registered by `Set`; a no-op until one is registered, and a throwing handler is swallowed.
+ * - `Set(<Handler>)`: replaces the handler.
+ * - `<Category>` is a low-cardinality label (`ipc.fire-and-forget`, `ipc.event.listener`, `polyfill.install`, `polyfill.fallback`, ...) so PostHog's per-event-name rate limit can group them; high-cardinality identifiers go in `<Detail>`.
+ *
+ * ## Limits
+ *
+ * - No import dependency on PostHog (which loads later, in Sky): the hook is inert until Sky's `PostHogBridge` calls `Set` once `posthog-js` is ready.
+ * - A handler that throws is ignored; the failure is not reported anywhere else.
  */
 
+/** The hook installed on `globalThis`. */
 interface PolyfillTelemetry {
+	/** Report one silently caught failure under a low-cardinality category. */
 	readonly On: (
 		Category: string,
 
@@ -25,6 +25,7 @@ interface PolyfillTelemetry {
 		Detail?: Record<string, unknown>,
 	) => void;
 
+	/** Install the handler `On` forwards to. */
 	readonly Set: (
 		Handler: (
 			Category: string,
@@ -36,6 +37,7 @@ interface PolyfillTelemetry {
 	) => void;
 }
 
+/** Install the hook on `globalThis` with no handler until `Set` is called. */
 (() => {
 	let Handler:
 		| ((

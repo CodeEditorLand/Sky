@@ -1,18 +1,19 @@
 /**
- * DOM-rendered notification toast helper. Stock VS Code routes
- * `vscode.window.showInformationMessage` etc. through
- * `INotificationService` which renders into the workbench's
- * notification center. We attempt that path first via the
- * `workbench.action.showMessages` command; the DOM toast is a
- * resilient fallback so extensions that fire notifications during
- * boot (before `__CEL_SERVICES__.Notification` is wired) still get
- * visible output.
+ * # Element/Sky/Source/Function/Sky/Bridge/Notification.ts: DOM-rendered notification toast helper with a workbench command attempt first.
  *
- * Auto-dismisses after 6 seconds. Action buttons (when supplied)
- * call the optional `OnAction` callback so the Mountain request
- * round-trip can be resolved when `ShowNotification` is used as a
- * fallback for requests that need an action result.
+ * ## Contract
+ *
+ * - `Notification(<GetWorkbench>) -> (<Severity>, <Message>, <Actions>?, <OnAction>?) => void`: calls `workbench.action.showMessages` when the workbench exists, then appends a fixed toast to `document.body`.
+ * - Action buttons call `OnAction(<Label>)` and remove the toast; after 6 seconds the toast is removed and, if no action was taken, `OnAction(null)` is called.
+ * - MUST swallow `OnAction` throws so a button click or timer never throws.
+ *
+ * ## Limits
+ *
+ * - The toast is plain DOM with inline styles; severity only picks the left-border color (`error`, `info`, `warning`, default `info`).
+ * - The `workbench.action.showMessages` call is best-effort: its result is cast to `{ catch? }` and a rejection or missing handler is ignored.
+ * - No toast is deduplicated; each call appends a new element.
  */
+/** Build a toast function bound to `<GetWorkbench>`. */
 export default (
 	GetWorkbench: () => {
 		commands: { executeCommand: (id: string) => unknown };

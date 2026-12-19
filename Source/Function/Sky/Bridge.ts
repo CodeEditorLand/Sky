@@ -1,38 +1,24 @@
 /**
+ * # Element/Sky/Source/Function/Sky/Bridge.ts: installs the `sky://` event bridge from Mountain to the VS Code workbench.
+ *
  * @module Function/SkyBridge
- * @description
- * Tauri event bridge: subscribes to all `sky://` events emitted by Mountain
- * via `AppHandle.emit()` and routes them to the VS Code workbench APIs or
- * direct DOM manipulation.
  *
- * Channel inventory (matches Mountain CocoonService.rs send_mountain_notification):
+ * ## Contract
  *
- *   sky://editor/openDocument    → vscode.open command
- *   sky://editor/saveAll         → workbench.action.files.saveAll command
- *   sky://editor/applyEdits      → workbench.applyEdit command
- *   sky://output/create          → creates a named output channel entry
- *   sky://output/append          → appends text to an output channel
- *   sky://output/clear           → clears an output channel
- *   sky://output/show            → shows the output panel
- *   sky://output/dispose         → removes an output channel
- *   sky://statusbar/update       → IStatusbarService.addEntry / accessor.update
- *   sky://statusbar/set-entry    → alias of /update (fast-text path)
- *   sky://statusbar/dispose      → accessor.dispose
- *   sky://statusbar/dispose-entry → alias of /dispose
- *   sky://statusbar/set-message  → fan-out to cel:statusbar:set-message
- *   sky://command/execute        → ICommandService.executeCommand
- *   sky://command/register       → CommandsRegistry.registerCommand
- *   sky://command/unregister     → disposable.dispose
- *   sky://progress/start         → shows a progress notification
- *   sky://progress/update        → updates progress message/increment
- *   sky://progress/complete      → dismisses the progress notification
- *   sky://terminal/resize        → resizes a terminal panel
- *   sky://terminal/show          → shows a terminal
- *   sky://terminal/hide          → hides a terminal
- *   sky://webview/message        → forwards a message to a webview panel
- *   sky://webview/dispose        → disposes a webview panel
- *   sky://native/openExternal    → opens a URL in the default browser
- *   sky://ui/show-message-request  → shows a dialog/notification
+ * - `InstallSkyBridge() -> Promise<void>`: installs every `sky://*` listener once and resolves when the install (including the replay drain) finishes; concurrent calls share one in-flight promise.
+ * - MUST skip installation and resolve when `Disable` is `"true"`, `true` or `"1"` in `import.meta.env`, or `"1"`/`"true"` in `localStorage`.
+ * - MUST register each channel through `Register`, which wraps the handler in a try/catch, reports a thrown handler with `ToMountain`, and records the channel in `FailedChannels` when `listen()` rejects.
+ * - MUST run each sub-installer through `RunInstaller` so one failure is logged and recorded without stopping the rest.
+ * - MUST skip the replay drain when any channel or installer failed.
+ * - Routes `sky://tree-view/reveal` to `Views.openView`, `sky://tree-view/refresh` to `TreeViewByViewId(...).refresh()`, and `sky://native/open-external` to `window.open(url, "_blank", "noopener,noreferrer")`.
+ * - Sets `window.__CEL_SKY_BRIDGE_CLEANUP__`, which unlistens every registered channel, and calls it on `unload`.
+ * - `invoke` is `CorrelateInvoke(TauriInvoke)`: every Mountain call carries a correlation id.
+ *
+ * ## Limits
+ *
+ * - Event URIs come from Wind's `SkyEvent` table, the TypeScript mirror of Mountain's `SkyEvent` enum; channel-to-handler coverage lives in the sub-installers under `Bridge/`.
+ * - Consumer-presence tracking and the services probe are diagnostics-only: they load at idle time and are skipped in a production build (`import.meta.env.PROD`).
+ * - An exception thrown by a registered handler is reported to Mountain and swallowed; it does not reach the Tauri listener loop.
  */
 
 // Single source of truth for Mountain → Sky event URIs. Importing from
@@ -56,9 +42,9 @@ const invoke = CorrelateInvoke(
 );
 
 // `cel:*` CustomEvent consumer-presence tracking lives in
-// `Bridge/CelDispatchTracking.ts`. Module-level placeholder pair so
-// the dispatch line at line ~1985 reads unchanged; the install
-// function below replaces both with the real bag.
+// `Bridge/CelDispatchTracking.ts`. These placeholders report no consumer
+// and log nothing until `InstallCelDispatchTracking` hydrates them at idle
+// time; the install function below replaces both with the real bag.
 let _CelConsumers: { has: (Type: string) => boolean } = {
 	has: () => false,
 };
@@ -126,13 +112,18 @@ function GetWorkbench(): {
 // DI container has populated every `createDecorator`-registered service.
 // Method surfaces (`addEntry`, `executeCommand`, `registerCommand`) are
 // stable public API and survive the mangler pass.
+/** The statusbar entry accessor the workbench returns from `addEntry`. */
 interface CelStatusbarEntryAccessor {
+	/** Replace the entry. */
 	update(entry: unknown): void;
 
+	/** Remove the entry. */
 	dispose(): void;
 }
 
+/** The subset of `IStatusbarService` the bridge writes to. */
 interface CelStatusbarService {
+	/** Add an entry under `<id>` and return its accessor. */
 	addEntry(
 		entry: unknown,
 
@@ -144,11 +135,15 @@ interface CelStatusbarService {
 	): CelStatusbarEntryAccessor;
 }
 
+/** The subset of `ICommandService` the bridge calls. */
 interface CelCommandService {
+	/** Execute command `<id>` with `<args>`. */
 	executeCommand<T = unknown>(id: string, ...args: unknown[]): Promise<T>;
 }
 
+/** The subset of `CommandsRegistry` the bridge calls. */
 interface CelCommandRegistry {
+	/** Register a command handler; the returned disposable unregisters it. */
 	registerCommand(
 		id: string,
 
@@ -156,9 +151,11 @@ interface CelCommandRegistry {
 	): { dispose(): void };
 }
 
+/** The subset of `ISearchService` the bridge writes to. */
 interface CelSearchService {
 	// `SearchProviderType`: file=0, text=1, aiText=2. Schema is the URI
 	// scheme the provider answers for - "file" for local workspace content.
+	/** Register the provider for `<scheme>` and search provider `<type>`. */
 	registerSearchResultProvider(
 		scheme: string,
 
@@ -171,7 +168,9 @@ interface CelSearchService {
 // `ITreeView` from `vs/workbench/common/views`. Only the shape Sky
 // actually writes to (`dataProvider`) is typed - the rest is optional
 // read-only metadata the stock pane handles.
+/** The subset of `ITreeView` the bridge reads and writes. */
 interface CelTreeView {
+	/** Data provider the bridge attaches to answer `getChildren`. */
 	dataProvider:
 		| undefined
 		| {
@@ -182,12 +181,16 @@ interface CelTreeView {
 				isTreeEmpty?: boolean;
 		  };
 
+	/** View title. */
 	title?: string;
 
+	/** View description. */
 	description?: string | undefined;
 
+	/** Empty-state message. */
 	message?: string | undefined;
 
+	/** Re-render the view. */
 	refresh?(
 		treeItems?: readonly unknown[],
 
@@ -203,10 +206,13 @@ interface CelTreeView {
  * `__CEL_SERVICES__.URI` by `ExposeWorkbenchAccessor`.
  */
 interface CelURICtor {
+	/** Build a `file:` URI for `<path>`. */
 	file(path: string): CelURI;
 
+	/** Parse a URI string. */
 	parse(value: string, strict?: boolean): CelURI;
 
+	/** Build a URI from its components. */
 	from(components: {
 		scheme: string;
 
@@ -219,22 +225,31 @@ interface CelURICtor {
 		fragment?: string;
 	}): CelURI;
 
+	/** Revive a serialized `URIComponents` value. */
 	revive(value: unknown): CelURI;
 }
 
+/** The subset of VS Code's `URI` class the bridge calls. */
 interface CelURI {
+	/** URI scheme. */
 	readonly scheme: string;
 
+	/** URI authority. */
 	readonly authority: string;
 
+	/** URI path. */
 	readonly path: string;
 
+	/** URI query. */
 	readonly query: string;
 
+	/** URI fragment. */
 	readonly fragment: string;
 
+	/** Filesystem path form. */
 	readonly fsPath: string;
 
+	/** Return a copy with the given components replaced. */
 	with(change: {
 		scheme?: string;
 
@@ -247,29 +262,41 @@ interface CelURI {
 		fragment?: string;
 	}): CelURI;
 
+	/** Render as a string. */
 	toString(skipEncoding?: boolean): string;
 
+	/** Serialize to a `URIComponents` value. */
 	toJSON(): unknown;
 }
 
+/** Service handles written to `globalThis.__CEL_SERVICES__` by the workbench accessor. */
 interface CelServices {
+	/** Any other exposed service. */
 	[Key: string]: unknown;
 
+	/** Statusbar service. */
 	Statusbar: CelStatusbarService;
 
+	/** Command service. */
 	Commands: CelCommandService;
 
+	/** Command registry. */
 	CommandRegistry: CelCommandRegistry;
 
+	/** Search service. */
 	Search: CelSearchService;
 
+	/** Views service; only `openView` is read. */
 	Views?: unknown;
 
+	/** Look up a tree view by view id. */
 	TreeViewByViewId?: (viewId: string) => CelTreeView | null;
 
+	/** URI class. */
 	URI?: CelURICtor;
 }
 
+/** Read `window.__CEL_SERVICES__`, or `null` when `window` is absent or nothing is exposed. */
 function GetServices(): CelServices | null {
 	// SSR safety: `window` is undefined during Astro's pre-render
 	// pass. Returning `null` lets every caller keep its existing
@@ -300,13 +327,12 @@ const InstallProbeServices = async (): Promise<void> => {
 //
 // Stock VS Code commands like `vscode.open` accept either a real `URI`
 // instance OR a `URIComponents` POJO with `$mid:1` (the workbench's
-// `URI.revive(...)` lifts those at the boundary). We prefer the real
-// class when available because:
+// `URI.revive(...)` lifts those at the boundary). The real class is
+// preferred when available because:
 //
 //   1. In-process consumers (search dedup Map, command palette quick
 //      pick) call `uri.with(...)` / `uri.toString()` directly without
-//      going through `revive` - same root cause as the search-provider
-//      `uri.with is not a function` bug.
+//      going through `revive`.
 //   2. Round-tripping a real URI through serialisation is loss-free,
 //      while a POJO has to be rebuilt by every consumer.
 //
@@ -318,17 +344,17 @@ const InstallProbeServices = async (): Promise<void> => {
 // `BuildOpenArg` lives in `Bridge/BuildOpenArg.ts`. Bridge.ts hydrates
 // the helper inside `_InstallSkyBridgeOnce` (it requires
 // `__CEL_SERVICES__.URI` which is only populated after the workbench's
-// `web.main.js` runs `ExposeAccessor`). The local symbol below is
-// installed at install-time so existing call sites read unchanged.
+// `web.main.js` runs `ExposeAccessor`). The local symbol below is a
+// pass-through until install-time hydration replaces it.
 let BuildOpenArg: (Source: unknown) => unknown = (S) => S;
 
 // `OutputChannels` map + `GetOrCreateChannel` live in
 // `Bridge/OutputChannels.ts`. Bridge.ts hydrates the helper inside
 // `_InstallSkyBridgeOnce`; the local symbols below are install-time
-// placeholders so the rest of this file's downstream call sites read
-// unchanged.
+// placeholders until hydration replaces them.
 let OutputChannels = new Map<string, string[]>();
 
+/** Return the output channel buffer for `<Id>`, creating it when absent. */
 let GetOrCreateChannel: (Id: string, Name?: string) => string[] = (Id) => {
 	if (!OutputChannels.has(Id)) OutputChannels.set(Id, []);
 
@@ -336,60 +362,35 @@ let GetOrCreateChannel: (Id: string, Name?: string) => string[] = (Id) => {
 };
 
 // ============================================================================
-// Status bar bridge (no-op - stock workbench renders the bar)
+// Status bar bridge (delegated - stock workbench renders the bar)
 // ============================================================================
 //
 // Stock VS Code's workbench owns the `.statusbar` DOM and its
 // `StatusbarService` renders the native items (language mode, line/col,
-// encoding, EOL, etc.). A previous version of this bridge appended a
-// `position:fixed; bottom:0; z-index:9999` fallback bar to document.body,
-// which visually overlayed the native bar and was the reason the default
-// VS Code status bar did not appear. That fallback is removed - the
-// bridge now drops extension-contributed status-bar notifications on the
-// floor until `MainThreadStatusBar.$setEntry` is wired end-to-end into
-// the workbench `IStatusbarService`. Dropping is safe: extensions keep
-// booting, the native bar renders, and the missing per-extension items
-// are recoverable once the real routing lands.
+// encoding, EOL, etc.). No DOM fallback bar is created here: a
+// `position:fixed; bottom:0; z-index:9999` bar overlaid the native one and
+// hid the default VS Code status bar. Extension-contributed items are
+// wired through `IStatusbarService` by `Bridge/InstallStatusbar.ts`.
 
 // Progress + Notification DOM bridges live in `Bridge/Progress.ts` and
 // `Bridge/Notification.ts`. `_InstallSkyBridgeOnce` instantiates the
 // factories and binds the three Progress operations + the single
-// Notification operation into local symbols so the rest of the install
-// reads identically to the pre-extraction shape.
+// Notification operation into local symbols for the sub-installers.
 
 // ============================================================================
 // Main bridge initialisation
 // ============================================================================
 
-/**
- * Install all `sky://` event listeners. Call this AFTER the VS Code
- * workbench has loaded (so `__CEL_WORKBENCH__` is available).
- *
- * **Reentrancy:** the function is idempotent. Multiple calls (Astro
- * view-transition, Tauri webview reload, dev HMR re-import) only attach
- * the listener set once. Without this guard every double-call doubled
- * the Tauri `listen()` registrations, so each Mountain emit fired every
- * `sky://*` handler N times - rendering the same tree view twice,
- * inserting the same marker twice, painting the same webview twice,
- * etc. That looked exactly like "the workbench is loading twice" /
- * "purple overlays / panels not rendering properly" in the renderer.
- */
+/** Whether the bridge has finished installing (or was skipped). */
 let _SkyBridgeInstalled = false;
 
+/** The in-flight install, shared by concurrent callers. */
 let _SkyBridgeInstallPromise: Promise<void> | null = null;
 
 /**
- * Master "disable Land customisations" gate. When the build-time env
- * var `Disable=true` is set (PascalCase, single-word - matches Land's
- * env-var convention in `.env.Land.Diagnostics`), `InstallSkyBridge`
- * short-circuits without registering ANY of the ~100 `sky://*` Tauri-
- * event listeners. Useful for bisecting whether a regression lives in
- * our bridges or upstream / Tauri / WKWebView. Flag arrives via
- * Sky's `astro.config.ts` Vite define (`import.meta.env.Disable`).
- *
- * Code is NOT removed - the rest of `SkyBridge.ts` and
- * `_InstallSkyBridgeOnce` still live in the chunk, ready to re-enable
- * with one rebuild after `Disable=` is unset.
+ * Whether Land's customisations are disabled. True when `Disable` is
+ * `"true"`, `true` or `"1"` in `import.meta.env` (Vite define from Sky's
+ * `astro.config.ts`), or `"1"` / `"true"` in `localStorage`.
  */
 const ResolveLandDisabled = (): boolean => {
 	try {
@@ -417,6 +418,14 @@ const ResolveLandDisabled = (): boolean => {
 	return false;
 };
 
+/**
+ * Install all `sky://` event listeners. Call this after the VS Code
+ * workbench has loaded (so `__CEL_WORKBENCH__` is available).
+ *
+ * Idempotent: multiple calls (Astro view-transition, Tauri webview reload,
+ * dev HMR re-import) attach the listener set once, and concurrent calls
+ * share the in-flight install.
+ */
 export async function InstallSkyBridge(): Promise<void> {
 	if (ResolveLandDisabled()) {
 		try {
@@ -455,6 +464,12 @@ export async function InstallSkyBridge(): Promise<void> {
 	return _SkyBridgeInstallPromise;
 }
 
+/**
+ * One install pass: hydrate the extracted bridge modules, run every
+ * sub-installer through `RunInstaller`, register the tree-view and native
+ * listeners, install the cleanup hook, then replay buffered events when the
+ * bridge is complete.
+ */
 async function _InstallSkyBridgeOnce(): Promise<void> {
 	const Cleanups: Array<() => void> = [];
 
@@ -567,13 +582,11 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		}
 	};
 
-	// Atom Q1: resolve UI requests via Mountain's `ResolveUIRequest` Tauri
-	// command (registered in CommandRegister). Mountain emits
-	// `sky://ui/show-*-request` with shape `{ RequestIdentifier, Payload }`
-	// and waits on a oneshot keyed by RequestIdentifier. We MUST send back a
-	// ResolveUIRequest invocation with the exact same identifier or the
-	// 300s timeout in UserInterfaceProvider fires. Declared here so every
-	// listener below can reference it.
+	// Resolve one UI request via Mountain's `ResolveUIRequest` Tauri command
+	// (registered in CommandRegister). Mountain emits `sky://ui/show-*-request`
+	// with shape `{ RequestIdentifier, Payload }` and waits on a oneshot keyed
+	// by RequestIdentifier; the reply must carry the exact same identifier.
+	// Declared here so every listener below can reference it.
 	const ResolveUIRequest = (
 		RequestIdentifier: string,
 
@@ -661,9 +674,9 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 					await import("./Bridge/InstallStatusbar.js")
 				).default({ GetServices, Register });
 
-				// Batch 17 dead-channel listeners (tree-view, configuration,
-				// extensions, security, statusbar, terminal-pid, debug start +
-				// register). Implementation lives in
+				// Dead-channel listeners (tree-view, configuration, extensions,
+				// security, statusbar, terminal-pid, debug start + register).
+				// Implementation lives in
 				// `Bridge/InstallDeadChannelListeners.ts`; passing the
 				// install-time `Register` + `SetOrUpdateEntry` closures + the
 				// module-level `GetServices` keeps the helper decoupled from
@@ -910,10 +923,10 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 
 	// ---- Inline completions (Copilot / Roo ghost text) ----
 	// Registers a Land InlineCompletionsProvider with Monaco's
-	// ILanguageFeaturesService that forwards requests to Mountain →
-	// Cocoon's registered `vscode.languages.registerInlineCompletionItemProvider`
-	// providers. B4 (Anchor) wired the Mountain/Cocoon gRPC pipeline;
-	// this module wires the Monaco/workbench side.
+	// ILanguageFeaturesService that forwards requests to Mountain, which
+	// forwards to Cocoon's registered
+	// `vscode.languages.registerInlineCompletionItemProvider` providers.
+	// Non-fatal: a failure leaves ghost text unavailable and boot unaffected.
 	void (async () => {
 		try {
 			await (
@@ -926,7 +939,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 
 	// ---- Tree view reveal ----
 	// Extension calls `treeView.reveal(element)` → Mountain emits this →
-	// Sky opens the view and scrolls to the element.
+	// Sky opens the view, focusing it when `options.focus` is set.
 	await Register(SkyEvent.TreeViewReveal, (Payload: any) => {
 		try {
 			const ViewID = Payload?.viewId ?? "";
@@ -957,13 +970,9 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// call its `refresh(element)` method - that triggers a fresh
 	// `getChildren()` round-trip back to the extension.
 	//
-	// Element identity isn't preserved across the IPC boundary, so when
-	// the extension fires `.fire(undefined)` (refresh entire tree) we
-	// can dispatch directly. For element-specific refreshes Mountain has
-	// already serialised the element via TreeItemDTO; we re-issue a full
-	// refresh as a graceful fallback when element-by-handle resolution
-	// fails (matches upstream MainThreadTreeView behaviour - element
-	// resolution is best-effort across the marshalling).
+	// Element identity isn't preserved across the IPC boundary, so the
+	// listener always issues a full refresh (`refresh()` with no element);
+	// element-specific refreshes degrade to that same full refresh.
 	await Register(SkyEvent.TreeViewRefresh, (Payload: any) => {
 		try {
 			const ViewID = Payload?.viewId ?? "";
@@ -1035,4 +1044,5 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	}
 }
 
+/** Default export: the bridge installer. */
 export default InstallSkyBridge;

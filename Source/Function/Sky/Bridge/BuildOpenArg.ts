@@ -1,25 +1,24 @@
 /**
- * Normalises any URI-shaped input that crosses Sky → Cocoon →
- * extension into a `URI` instance the workbench can consume. Stock
- * VS Code's `vscode.env.openExternal(uri)` requires a real `URI`
- * (the workbench's URI class with `.with()` / `.fsPath` / etc); a
- * plain `{ scheme, path }` POJO surfaces as
- * `'xxx is not a function'` deep inside `_openExternal`. We reach
- * for `__CEL_SERVICES__.URI.from()` first and only emit the POJO
- * shape when the service handle isn't yet wired - that fallback is
- * still serialisable to / from the wire so the failure mode is
- * "URI loses its prototype" not "extension crashes".
+ * # Element/Sky/Source/Function/Sky/Bridge/BuildOpenArg.ts: normalises URI-shaped input into a `URI` instance the workbench can consume.
  *
- * Three input shapes are accepted: plain strings (URL or filesystem
- * path), URI-like objects (`{ scheme, path, ... }`), and
- * `WorkspaceFolder`-style nested wrappers (`{ uri: { scheme, ... } }`).
- * Anything else passes through untouched so the caller can route
- * non-URI args to other handlers.
+ * ## Contract
+ *
+ * - `BuildOpenArg(<GetServices>, <Source>) -> <Result>`: returns a real URI built with `__CEL_SERVICES__.URI.from(...)` when that handle exists, a `URIComponents` POJO with `$mid: 1` otherwise, and `<Source>` unchanged when no parts can be extracted.
+ * - Accepts a string (a URL with `://` is parsed with `URL`; any other non-empty string becomes a `file` path), a URI-like object (`scheme`, `path`/`fsPath`, `authority`, `query`, `fragment`), or a workspace-folder wrapper (`{ uri: ... }`).
+ * - MUST prefer `URI.from` over the POJO so in-process consumers can call `.with()` / `.toString()`.
+ *
+ * ## Limits
+ *
+ * - A `URI.from` throw falls through to the POJO; the POJO keeps `$mid: 1` so `URI.revive` can lift it.
+ * - Returns `<Source>` unchanged for `null`, `undefined`, a non-object non-string, an empty string, an unparseable URL, or an object with no path.
+ *
+ * Because: `vscode.env.openExternal(uri)` requires a real `URI`; a plain POJO surfaces as `is not a function` deep inside `_openExternal`.
  */
 // Minimal structural shape - the helper only needs `URI?.from(parts)`,
 // not the full `CelServices` surface. Keeping the type local avoids a
 // circular `import type` from Bridge.ts which still evaluates at
 // compile-time and would couple this module's emit ordering.
+/** Minimal structural shape - the helper only needs `URI?.from(parts)`. */
 interface ServicesProbe {
 	URI?: {
 		from(parts: {
@@ -36,6 +35,7 @@ interface ServicesProbe {
 	};
 }
 
+/** Build a workbench URI from `<Source>` via `GetServices().URI`, or a `$mid: 1` POJO fallback. */
 export default (
 	GetServices: () => ServicesProbe | null,
 

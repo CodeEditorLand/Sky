@@ -1,21 +1,22 @@
 /**
- * One-shot diagnostic probe of `globalThis.__CEL_SERVICES__` shape.
- * The workbench's Output-transform plugin
- * (`ExposeWorkbenchAccessor.ts`) populates each handle inside a
- * `try`-IIFE; a contrib that fails to resolve silently drops to
- * `null`. Without this probe the Sky-side SCM / Debug / CustomEditor
- * bridges no-op without telling anyone why.
+ * # Element/Sky/Source/Function/Sky/Bridge/ProbeServices.ts: one-shot diagnostic probe of the `__CEL_SERVICES__` shape.
  *
- * Logs once to the renderer console AND to Mountain's dev-log via
- * `MountainIPCInvoke` (the per-key shape lands under the `cel-services`
- * tag so log dissection can post-mortem boot failures). Probes a
- * deeper second-level shape on the two leverage keys the current
- * bug-hunt depends on (`WebviewViews.register`, `Markers.changeOne`)
- * and re-walks the view registry at +5s once the
- * extension-points pipeline has flushed.
+ * ## Contract
+ *
+ * - `ProbeServices(<GetServices>) -> void`: runs immediately when `window.__CEL_SERVICES__` exists, otherwise waits once for `cel:services-ready`.
+ * - Logs each key in `ServiceKeys` as `<Key>=null|<typeof>` and the types of `WebviewViews.register` and `Markers.changeOne` through `ToMountain` (tags `sky-bridge` and `cel-services`).
+ * - Reports `__CEL_SERVICES__ missing on probe` when no services are exposed.
+ * - After 5 s, calls `__CEL_SERVICES__.ViewRegistrySnapshot()` and logs `containers`, `views` and samples under the `view-registry` tag.
+ *
+ * ## Limits
+ *
+ * - Nothing is logged to the renderer console; the probe writes only to Mountain's dev-log.
+ * - A missing `ViewRegistrySnapshot` or a throwing snapshot is reported under `view-registry` and not retried.
+ * - Does nothing when `window` is undefined (SSR).
  */
 import { ToMountain } from "./Diagnostic.js";
 
+/** Service keys reported in the shape line. */
 const ServiceKeys = [
 	"Statusbar",
 
@@ -56,6 +57,7 @@ const ServiceKeys = [
 	"Markers",
 ] as const;
 
+/** Probe the services shape once services are ready. */
 export default (GetServices: () => Record<string, unknown> | null): void => {
 	const Probe = (): void => {
 		const S = GetServices();

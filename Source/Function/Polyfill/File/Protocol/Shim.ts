@@ -1,18 +1,23 @@
 /**
+ * # Element/Sky/Source/Function/Polyfill/File/Protocol/Shim.ts: polyfill for VS Code's `vscode-file://` and related protocols.
+ *
  * @module FileProtocolShim
  *
- * @description
- * Polyfill for VSCode's vscode-file:// and related protocols.
- * Intercepts protocol requests and routes them to Mountain file system operations.
+ * ## Contract
  *
- * @protocol_map
- * - vscode-file:// → Mountain file:read/write operations
- * - vscode-userdata:// → Mountain user data service
- * - vscode-resource:// → Extension resources via Cocoon
- * - vscode-remote:// → Remote file system via Cocoon
- * - file:// → Standard file operations
+ * - `installFileProtocolShim()`: claims `__FILE_PROTOCOL_SHIM_INSTALLED__` and replaces `window.fetch` with an interceptor that routes matching URLs to a protocol handler; a second call is a no-op.
+ * - `vscode-file://`: `GET` reads through `file:read` with the decoded path as the first positional argument and returns the bytes as a `Uint8Array`; `PUT`/`POST` and any other method fail and the handler returns the error in the response.
+ * - `vscode-userdata://`: reads `file:user_data_path`, then `file:read` with `<userData>/<path>`; any failure returns empty content with no error.
+ * - `vscode-resource://`: calls `cocoon:get_extension_resource` with `{ extension_id, resource_path }`.
+ * - `vscode-remote://`: calls `cocoon:read_remote_file` with `{ host, path }`.
+ * - `file://`: a `FileHandler` (`file:read`) is registered, but `needsInterception` excludes `file`, so fetch interception never routes it.
+ * - MUST return binary content as a `Uint8Array`; a response body is never a raw object.
  *
- * @phase 1 of Approach A3 implementation
+ * ## Limits
+ *
+ * - `vscode-file://` writes are not implemented.
+ * - Any failure inside the interceptor falls back to the original `window.fetch`; the error is not surfaced to the caller.
+ * - MIME types are inferred from the path extension only, with `application/octet-stream` as the fallback.
  */
 
 import { Claim } from "../../Claim.js";
@@ -22,16 +27,22 @@ import { Invoke as invokeTauri } from "../../Tauri.js";
 // Types
 // ============================================================================
 
+/** A protocol request parsed from a custom URL. */
 interface FileSystemRequest {
+	/** Protocol without its trailing colon (`vscode-file`, `file`). */
 	protocol: string;
 
+	/** Path component with the leading slash removed. */
 	path: string;
 
+	/** Query parameters as string values. */
 	query?: Record<string, string>;
 
+	/** Request headers, when the interceptor passed them. */
 	headers?: Headers;
 }
 
+/** What a protocol handler returns for one request. */
 interface FileSystemResponse {
 	/**
 	 * Body for the synthetic `Response`. `Uint8Array` is the canonical
@@ -43,22 +54,31 @@ interface FileSystemResponse {
 	 */
 	content: Uint8Array | string | Blob | null;
 
+	/** Handler failure; the interceptor throws it and falls back to native fetch. */
 	error?: Error;
 
+	/** Response metadata used to build the `Response` headers. */
 	metadata?: {
+		/** `Content-Type` header value; defaults to `application/octet-stream`. */
 		mime?: string;
 
+		/** Declared for completeness; the interceptor does not emit it. */
 		version?: string;
 
+		/** Declared for completeness; the interceptor does not emit it. */
 		etag?: string;
 
+		/** `Last-Modified` header value. */
 		lastModified?: string;
 	};
 }
 
+/** One protocol's matcher and async handler. */
 interface ProtocolHandler {
+	/** Whether this handler owns `req.protocol`. */
 	matches(req: FileSystemRequest): boolean;
 
+	/** Produce the response for one matching request; a failed read is returned as `error`, not thrown. */
 	handle(req: FileSystemRequest): Promise<FileSystemResponse>;
 }
 
@@ -67,8 +87,7 @@ interface ProtocolHandler {
 // ============================================================================
 
 /**
- * Handle vscode-file:// protocol requests
- * This is Electron's custom file protocol that replaces file://
+ * Handler for `vscode-file://`: reads through `file:read`; writes are refused.
  */
 const VSCodeFileHandler: ProtocolHandler = {
 	matches(req: FileSystemRequest): boolean {
@@ -126,8 +145,7 @@ const VSCodeFileHandler: ProtocolHandler = {
 					},
 				};
 			} else if (method === "PUT" || method === "POST") {
-				// Write file to Mountain
-				// Content should be in the request body
+				// Writes are not implemented on this handler.
 				throw new Error("File write not implemented via GET handler");
 			}
 
@@ -144,20 +162,21 @@ const VSCodeFileHandler: ProtocolHandler = {
 };
 
 /**
- * Unwrap the shape Mountain's `file:read` handler returns into a raw
- * `Uint8Array` suitable for `new Response(bytes, ...)`. Shapes accepted
- * (in priority order):
+ * Unwrap the shape Mountain's `file:read` handler returns into a `Uint8Array`
+ * or string suitable for `new Response(content, ...)`. Shapes accepted, in
+ * the order they are tested:
  *
- *   - `{ buffer: number[] }`       - canonical `handle_file_read_native` output
- *   - `{ buffer: Uint8Array }`     - already-unwrapped envelope
- *   - `number[]`                   - raw byte array (older stub paths)
- *   - `Uint8Array`                 - already a typed array
- *   - `string`                     - legacy text return (text files only)
- *   - `null | undefined`           - treated as empty-file
+ *   - `null | undefined`        - empty `Uint8Array`
+ *   - `string`                  - returned unchanged (legacy text return)
+ *   - `Uint8Array`              - returned unchanged
+ *   - `number[]`                - wrapped in a `Uint8Array`
+ *   - `{ buffer: Uint8Array }`  - `buffer` returned unchanged
+ *   - `{ buffer: number[] }`    - canonical `handle_file_read_native` output, wrapped in a `Uint8Array`
+ *   - anything else             - empty `Uint8Array`
  *
- * Returning a string for a binary file would corrupt the body - callers
- * must handle string-vs-bytes themselves based on the MIME type, or
- * pass a path that we know Mountain returns binary for (WASM, fonts).
+ * A string is passed through as text; Mountain returning a string for a binary
+ * path would corrupt the body, so binary paths (WASM, fonts) rely on the
+ * envelope being bytes.
  */
 function UnwrapReadResult(
 	Raw:
@@ -242,7 +261,7 @@ const VSCodeUserDataHandler: ProtocolHandler = {
 				},
 			};
 		} catch (error: unknown) {
-			// Return empty content for user data files that don't exist yet
+			// Any failure (including a missing file) yields empty content and no error.
 			return {
 				content: "",
 
@@ -270,7 +289,7 @@ const VSCodeResourceHandler: ProtocolHandler = {
 
 			const resourcePath = pathParts.join("/");
 
-			// Request resource from Cocoon via gRPC
+			// Request the resource from Cocoon through the Tauri command
 			const content = await invokeTauri<string>(
 				"cocoon:get_extension_resource",
 
@@ -314,7 +333,7 @@ const VSCodeRemoteHandler: ProtocolHandler = {
 
 			const remotePath = pathParts.join("/");
 
-			// Request file from Cocoon via gRPC
+			// Request the file from Cocoon through the Tauri command
 			const content = await invokeTauri<string>(
 				"cocoon:read_remote_file",
 
@@ -388,6 +407,7 @@ const FileHandler: ProtocolHandler = {
 // Protocol Registry
 // ============================================================================
 
+/** The registered handlers, in lookup order. */
 const PROTOCOL_HANDLERS: ProtocolHandler[] = [
 	VSCodeFileHandler,
 
@@ -445,7 +465,7 @@ function parseProtocolURL(url: string): FileSystemRequest {
 }
 
 // ============================================================================
-//.mime Type Inference
+// MIME Type Inference
 // ============================================================================
 
 /**
@@ -552,6 +572,7 @@ function installFetchInterception(): void {
 			// Fall back to original fetch for non-protocol URLs
 			return originalFetch(input, init);
 		} catch (error) {
+			// Any failure in the intercepted path falls back to native fetch.
 			return originalFetch(input, init);
 		}
 	};
@@ -600,7 +621,7 @@ export function installFileProtocolShim(): void {
 // ============================================================================
 
 /**
- * Export for testing/debugging purposes
+ * Handlers, URL parser, MIME inference and installer, exposed for tests and debugging.
  */
 export const FileProtocolShim = {
 	handlers: PROTOCOL_HANDLERS,

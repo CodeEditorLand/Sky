@@ -1,14 +1,17 @@
 /**
- * browser-proxy-services-proxy.ts - Services proxy initialization for Browser Proxy
+ * # Sky/Source/Workbench/BrowserProxy/Services/Proxy.ts: empty placeholder for the BrowserProxy services proxy layer.
  *
- * This script initializes the Mountain services proxy layer that intercepts
- * VSCode API calls and routes them through Mountain services.
+ * ## Contract
+ *
+ * - Default-exports `{}`; loading the module installs no proxy and defines no global.
+ * - The `try` body contains no statements and `catch` binds `error` without reading it, so the module cannot throw.
+ *
+ * ## Limits
+ *
+ * - Does not intercept `window.vscode` calls and does not forward anything to Mountain; no IPC is performed.
  */
 
-// Initialize the services proxy
 try {
-	// The services proxy will intercept window.vscode API calls
-	// and forward them to Mountain services via IPC
 } catch (error: unknown) {}
 
 export default {};

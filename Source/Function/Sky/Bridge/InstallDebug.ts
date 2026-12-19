@@ -1,26 +1,24 @@
 /**
- * Debug + custom-editor channel relays. The channels in the `Relays`
- * array are pure DOM-event re-dispatchers; the workbench's own
- * `IDebugService` and `ICustomEditorService` already handle the
- * underlying flows through stock VS Code internals. The two
- * breakpoint channels additionally wire `IDebugService` directly.
- * The relays exist so Sky-side observers (debug-toolbar React
- * component, code-lens overlays for breakpoints, gitlens diff
- * overlays for custom-editor save events) can subscribe via
- * `document.addEventListener("cel:debug:*" / "cel:customEditor:*")`
- * without each adding its own Tauri listener.
+ * # Element/Sky/Source/Function/Sky/Bridge/InstallDebug.ts: relays debug and custom-editor channels to `cel:*` DOM events and wires breakpoints to `IDebugService`.
  *
- * `sky://debug/dap-message` carries parsed DAP frames from the
- * adapter's stdout (see Mountain `Environment/DebugProvider.rs`); the
- * workbench's `RawDebugSession` correlates responses by `request_seq`
- * - the relay forwards the raw `{ sessionId, message }` shape so a
- * future RawDebugSession shim can subscribe and forward without re-
- * implementing DAP framing.
+ * ## Contract
+ *
+ * - `InstallDebug({ Register, GetServices }) -> Promise<void>`: registers `Relays` (extension-host debug reload/close, debug session start/end, console append, DAP message, custom-editor saved) as `SimpleRelay` DOM-event re-dispatchers, then registers the two breakpoint channels.
+ * - `sky://debug/addBreakpoints`: dispatches `cel:debug:addBreakpoints` and calls `Services.Debug.addBreakpoints` with workbench `IBreakpoint` shapes (1-based line/column), dropping entries whose URI cannot be parsed.
+ * - `sky://debug/removeBreakpoints`: dispatches `cel:debug:removeBreakpoints` and calls `Services.Debug.removeBreakpoints` with the model breakpoints whose `uri.toString()` matches a payload URI.
+ * - MUST NOT add the breakpoint channels to `Relays`: they have dedicated handlers, and registering both would dispatch the DOM event twice.
+ *
+ * ## Limits
+ *
+ * - A missing `Debug` service, missing method or empty breakpoint list is a silent no-op; failures are swallowed.
+ * - `removeBreakpoints` matches by URI string only, so every breakpoint in that URI is removed together.
+ * - The DAP relay forwards `{ sessionId, message }` unchanged; it does not decode or frame DAP.
  */
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
+/** Pure DOM-event relays registered before the dedicated breakpoint handlers. */
 const Relays: Array<readonly [string, Handler]> = [
 	[SkyEvent.ExtHostDebugReload, SimpleRelay("cel:exthost:debug-reload")],
 
@@ -43,6 +41,7 @@ const Relays: Array<readonly [string, Handler]> = [
 	[SkyEvent.CustomEditorSaved, SimpleRelay("cel:customEditor:saved")],
 ];
 
+/** Register the debug and custom-editor relays plus the breakpoint handlers. */
 export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;
 

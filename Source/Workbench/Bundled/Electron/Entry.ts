@@ -1,33 +1,25 @@
 /**
- * Bundled Electron workbench entry - Rollup graph root.
+ * # Sky/Source/Workbench/Bundled/Electron/Entry.ts: Rollup graph root for the bundled Electron workbench.
  *
- * Sky's astro.config.ts maps `BUNDLED_WORKBENCHES` (set by the
- * release-electron-bundled / debug-electron-bundled profile) to a
- * `vite.build.rollupOptions.input` entry pointing at this file. Rollup
- * follows the static `import` below and pulls every transitive `.js` /
- * `.css` through Vite's native pipeline - tree-shake, chunk dedup,
- * CSS extraction with hashed filenames, the lot.
+ * ## Contract
  *
- * Import target:
- *   `@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/code/
- *    electron-browser/workbench/workbench.js`
+ * - A Rollup input when the `Pack` env list names `electron` (`astro.config.ts`); Rollup follows the static import of `@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/code/electron-browser/workbench/workbench.js` and bundles its transitive `.js`/`.css` through Vite.
+ * - Sets `_VSCODE_FILE_ROOT` to `${window.location.origin}/Static/Application/` and `_VSCODE_PRODUCT_JSON` to `{}` only when unset (`??=`).
+ * - Marks `land:bundled:electron:start`, awaits the workbench import, marks `land:bundled:electron:imported` and measures `land:bundled:electron:import`.
+ * - When not `Release`: imports `RunCommandCatalogSmokeTest` and calls it after one macrotask; under `Disable` it imports and calls `AutoDiagnoseInput` instead.
+ * - When not `LandDisabled`: runs `Install` immediately if `__CEL_SERVICES__` is already defined, else once on `cel:services-ready`; `Install` invokes `MountainIPCInvoke` with `Channel.NativeHostGetWebSocketConfig` and calls `InitializeWebSocket(port, secret)` when `port > 0` and `secret` are present.
+ * - `Disable` is true when `import.meta.env.Disable` is `"true"`, `true` or `"1"`, or `localStorage.getItem("Disable")` is `"1"` or `"true"`; `Release` is true only when `import.meta.env.PROD === true`.
+ * - Default-exports `{}`.
  *
- * No package-exports-map indirection: the path is the on-disk path
- * inside the Rest package. The same shape works locally
- * (`../../../../../Rest/Target/Microsoft/VSCode/out/vs/.../workbench.js`)
- * once the monorepo waterfall populates Rest's Target. Rest's
- * prepublishOnly runs before Sky's Vite step (Turbo task graph), so
- * Rollup sees real files when it walks the module graph.
+ * ## Limits
  *
- * Globals required by VS Code before workbench.js loads:
- *   - `_VSCODE_FILE_ROOT` - origin/path the desktop loader dereferences
- *   - `_VSCODE_PRODUCT_JSON` - product metadata (defaulted empty)
- *   - `__name` - esbuild's name-shim (set by the existing Blob patch
- *     on the non-bundled path; reproduced here for parity)
+ * - Does not set `__name`; the build's transform injects the `__name` shim, WKWebView polyfills and Blob URL rewrite into the workbench file.
+ * - Does not await the smoke test, the auto-diagnose probe or the Mist WebSocket setup; each result is discarded.
+ * - Does not catch an import failure of the workbench: a rejected import fails the module.
+ * - Does not retry `Install` if `cel:services-ready` fired before this module attached and `__CEL_SERVICES__` is still unset.
+ * - Leaves `_VSCODE_FILE_ROOT` untouched when the global is already set.
  *
- * Diagnostic timing marks share the `land:bundled:*` namespace so the
- * benchmarking pass can subtract them from `land:wb:*` for the
- * non-bundled comparison.
+ * Because: `workbench.js`'s `load()` sets the loader globals, NLS and configuration before importing `workbench.desktop.main.js`, so pre-importing `desktop.main.js` made it evaluate before the Electron service registrations were live.
  */
 
 // `__name` shim, WKWebView polyfills (requestIdleCallback, cancelIdle
@@ -83,15 +75,12 @@ performance.measure(
 	"land:bundled:electron:imported",
 );
 
-// Boot-time smoke harness. Walks Wind's generated `CommandCatalog`
-// and asserts each command id is known to the workbench's command
-// service. Opt-in via `?land-smoke=1` query param or
-// `localStorage.LAND_SMOKE_TEST="1"` so a normal run pays zero
-// observable overhead - the deferred await below settles the promise
-// chain so the export still resolves immediately and Vite/Rollup can
-// tree-shake the harness when neither flag is set at build time
-// (the gate runs at runtime so this stays in the chunk, but the
-// harness body itself only runs when explicitly enabled).
+// Boot-time smoke harness. Walks Wind's generated `CommandCatalog` and
+// asserts each command id is known to the workbench's command service. The
+// harness checks its own opt-in gates (`?Smoke=1`, `localStorage.Smoke`, or
+// build-time `Smoke=1`) and returns before loading the catalog when none is
+// set; this module only decides whether the instrument may be imported at
+// all (see `Release` and `LandDisabled` below).
 //
 // The smoke run is fired *after* the workbench import settles so
 // `__CEL_WORKBENCH__` and `__CEL_SERVICES__` are populated by the accessor
@@ -104,6 +93,8 @@ performance.measure(
 // it. Useful for bisecting input regressions: `Disable=true` proves
 // whether typing breakage is upstream / Tauri / WKWebView (still
 // broken under Disable) or in our customisations (works under Disable).
+
+/** True when the `Disable` build flag or `localStorage.Disable` asks for a probe-free workbench. */
 const LandDisabled = (() => {
 	try {
 		const Meta = (import.meta as { env?: Record<string, unknown> }).env;
@@ -136,9 +127,10 @@ const LandDisabled = (() => {
 // used to install was retired with Wind's service migration. Skipped under
 // `Disable=true` so the bisect mode keeps the workbench probe-free.
 if (!LandDisabled) {
+	/** Start the Mist WebSocket once the workbench services are up; invoked at most once. */
 	const Install = () => {
 		void (async () => {
-			// B7-S6: Initialize Mist WebSocket for direct Sky<->Cocoon path.
+			// Initialize the Mist WebSocket for the direct Sky <-> Cocoon path.
 			void (async () => {
 				try {
 					const { invoke } = await import("@tauri-apps/api/core");
@@ -185,6 +177,7 @@ if (!LandDisabled) {
 // "not known to be development": if this module is ever bundled by something
 // that does not define `import.meta.env`, the instruments keep running as they
 // do today instead of being silently lost in every build.
+/** True only when `import.meta.env.PROD === true`; a missing env keeps the instruments enabled. */
 const Release = (() => {
 	try {
 		return (import.meta as { env?: { PROD?: boolean } }).env?.PROD === true;

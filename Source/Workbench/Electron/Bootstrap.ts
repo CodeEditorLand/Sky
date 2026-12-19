@@ -1,15 +1,21 @@
 /**
- * Bootstrap for the Electron workbench (A3).
- * Zero console.* output. Results captured via performance.mark().
+ * # Sky/Source/Workbench/Electron/Bootstrap.ts: startup bootstrap for the Electron workbench.
  *
- * The Wind Effect-TS bootstrap this file used to run was retired with Wind's
- * service migration, so what remains is Sky's own startup: the extension
- * change subscriber and the Mist WebSocket.
+ * ## Contract
  *
- * Atom N2: when `Render` is false at build time, startup is replaced with a
- * single performance-mark so the workbench loads the native VS Code stack with
- * no service layer on top. Vite inlines `import.meta.env.Render` at build
- * time, so tree-shaking removes the rest from production.
+ * - When `import.meta.env["Render"] === "false"`, marks `land:bootstrap:skipped-wind-disabled` and does nothing else.
+ * - Otherwise marks `land:bootstrap:start` and `land:bootstrap:done` and measures `land:bootstrap`.
+ * - Fires a detached async IIFE that invokes `MountainIPCInvoke` with `Channel.NativeHostGetWebSocketConfig` and, when `port > 0` and `secret` are returned, calls `InitializeWebSocket(port, secret)`.
+ * - `MUST NOT` write to `console.*`; failures mark `land:bootstrap:error` (outer `catch`) or are swallowed (IIFE `catch`).
+ * - Default-exports `{}`.
+ *
+ * ## Limits
+ *
+ * - Does not await the Mist WebSocket handshake; the IIFE result is discarded.
+ * - Does not install any Wind or Effect-TS service layer, and registers no extension-change subscriber.
+ * - `import.meta.env.Render` is compared only against the string `"false"`; any other value runs the full path.
+ *
+ * Because: Vite inlines `import.meta.env.Render` at build time, so the skipped branch tree-shakes the startup code out of production builds.
  */
 
 if (import.meta.env["Render"] === "false") {
@@ -28,7 +34,7 @@ if (import.meta.env["Render"] === "false") {
 			"land:bootstrap:done",
 		);
 
-		// B7-S6: Initialize Mist WebSocket for direct Sky<->Cocoon path.
+		// Initialize the Mist WebSocket for the direct Sky <-> Cocoon path.
 		void (async () => {
 			try {
 				const { invoke } = await import("@tauri-apps/api/core");

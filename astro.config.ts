@@ -1277,6 +1277,7 @@ export default defineConfig({
 		resolve: {
 			preserveSymlinks: false,
 		},
+
 		server: {
 			hmr: Host
 				? {

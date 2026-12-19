@@ -170,27 +170,27 @@ export default async (Dependencies: {
 								undefined,
 						},
 						extension: undefined,
-						options: {
-							disableServiceWorker: true,
-							// Default to retaining DOM when hidden (matches upstream
-							// behaviour for most panels). Extensions can override via
-							// `options.retainContextWhenHidden: false`.
-							enableFindWidget: Boolean(
-								ExtensionOptions["enableFindWidget"],
-							),
-							// `enableFindWidget` defaults to false in upstream VS Code.
-							// Extensions that want the find widget in their webview
-							// can pass `enableFindWidget: true` in options.
-							retainContextWhenHidden:
-								ExtensionOptions["retainContextWhenHidden"] !==
-								false,
-						},
 						// `disableServiceWorker: true` matches the
 						// `Patch/Webview/Iframe/Service/Worker.ts` transform
 						// that strips SW registration from `pre/index.html`.
 						// WKWebView in Tauri refuses to register SWs on
 						// `vscode-webview://` so leaving SW enabled stalls
 						// the iframe handshake forever.
+						options: {
+							disableServiceWorker: true,
+							// `enableFindWidget` defaults to false in upstream VS Code.
+							// Extensions that want the find widget in their webview
+							// can pass `enableFindWidget: true` in options.
+							enableFindWidget: Boolean(
+								ExtensionOptions["enableFindWidget"],
+							),
+							// Default to retaining DOM when hidden (matches upstream
+							// behaviour for most panels). Extensions can override via
+							// `options.retainContextWhenHidden: false`.
+							retainContextWhenHidden:
+								ExtensionOptions["retainContextWhenHidden"] !==
+								false,
+						},
 						origin: Origin,
 						providedViewType: ViewType,
 						title: Title,

@@ -17,10 +17,13 @@ export const NodeShell = {
 	// What the page loads, relative to that base.
 	Entry: "out/vs/code/browser/workbench/workbench.js",
 
-	Placement: "out/vs/code/browser/workbench/workbench.html",
-
 	// Where the `Sky/NodeShell` Placement row places the rendered page
 	// (`Store::Placement::Defaults`) - Maintain's `Place` reducer applies it.
+	Placement: "out/vs/code/browser/workbench/workbench.html",
+
+	// Every slot `renderWorkbenchTemplate` substitutes. A page missing one of
+	// these renders a literal `{{NAME}}` and the workbench never mounts, so the
+	// set is declared and checked rather than trusted.
 	Slots: [
 		"WORKBENCH_WEB_BASE_URL",
 
@@ -35,9 +38,6 @@ export const NodeShell = {
 		"WORKBENCH_SCRIPT_NONCE",
 	],
 
-	// Every slot `renderWorkbenchTemplate` substitutes. A page missing one of
-	// these renders a literal `{{NAME}}` and the workbench never mounts, so the
-	// set is declared and checked rather than trusted.
 	Style: "out/vs/code/browser/workbench/workbench.css",
 
 	// The file the server reads. Named here so a placement and its consumer

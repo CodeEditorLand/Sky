@@ -980,6 +980,14 @@ export default defineConfig({
 					},
 		},
 
+		clearScreen: false,
+
+		css: {
+			devSourcemap: On,
+
+			transformer: "postcss",
+		},
+
 		// Tier:*:Resolution 🟢 Primary - mirror every Tier* env var into
 		// `import.meta.env.Tier<Capability>` so Wind's Utility/Tier.ts
 		// sees the same values Cocoon does. Vite substitutes these at
@@ -990,14 +998,6 @@ export default defineConfig({
 		// Electron/BrowserProxy bootstrap can drop the Wind import chain
 		// entirely when the flag is false. Defaults to `"true"` so the
 		// Wind layer loads for every profile that doesn't opt out.
-		clearScreen: false,
-
-		css: {
-			devSourcemap: On,
-
-			transformer: "postcss",
-		},
-
 		define: {
 			// Worker's tree is compiled by Rest, which has no `--define` (see
 			// `Element/Worker/Source/prepublishOnly.sh`), so its two injected

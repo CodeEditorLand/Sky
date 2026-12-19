@@ -98,9 +98,9 @@ export default async (Dependencies: {
 			Svc.withProgress(
 				{
 					// 15 = ProgressLocation.Notification.
+					cancellable: true,
 					location: 15,
 					title: Title ?? "Working...",
-					cancellable: true,
 				},
 
 				(Report: {
@@ -191,7 +191,7 @@ export default async (Dependencies: {
 
 			if (Entry) {
 				try {
-					Entry.Report?.report({ message, increment });
+					Entry.Report?.report({ increment, message });
 				} catch {
 					/* swallow */
 				}
@@ -255,7 +255,7 @@ export default async (Dependencies: {
 			rows?: number;
 		};
 
-		TerminalDispatch("cel:terminal:resize")({ id, cols, rows });
+		TerminalDispatch("cel:terminal:resize")({ cols, id, rows });
 	});
 
 	await Register(SkyEvent.TerminalCreate, (Raw: unknown) => {
@@ -405,9 +405,9 @@ export default async (Dependencies: {
 					method: "localPty:shellExecutionStart",
 					params: [
 						{
-							id: Id,
 							commandLine: Inflight.commandLine,
 							cwd: Inflight.cwd,
+							id: Id,
 						},
 					],
 				}).catch(() => {});
@@ -432,10 +432,10 @@ export default async (Dependencies: {
 					method: "localPty:shellExecutionEnd",
 					params: [
 						{
-							id: Id,
 							commandLine: Inflight.commandLine,
 							cwd: Inflight.cwd,
 							exitCode: Number.isFinite(ExitCode) ? ExitCode : -1,
+							id: Id,
 						},
 					],
 				}).catch(() => {});
@@ -459,7 +459,7 @@ export default async (Dependencies: {
 			NotifyShellOsc(id, data);
 		}
 
-		TerminalDispatch("cel:terminal:data")({ id, data });
+		TerminalDispatch("cel:terminal:data")({ data, id });
 	});
 
 	await Register(SkyEvent.TerminalExit, (Raw: unknown) => {
@@ -527,7 +527,7 @@ export default async (Dependencies: {
 				folders?: unknown;
 			};
 
-			Relay("cel:workspaces:changed", { added, removed, folders });
+			Relay("cel:workspaces:changed", { added, folders, removed });
 		},
 	);
 };

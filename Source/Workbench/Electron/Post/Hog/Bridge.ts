@@ -134,10 +134,14 @@ const LoadPostHog = async (): Promise<PostHogClient | null> => {
 
 				if (PH) {
 					PH.init(PostHogAPIKey, {
+						advanced_disable_decide: true,
 						api_host: PostHogHost,
 						autocapture: false,
-						capture_pageview: false,
-						capture_pageleave: false,
+						bootstrap: {
+							distinctID: PostHogDistinctIDSeed
+								? PostHogDistinctIDSeed
+								: GetOrCreateSkyIdentifier(),
+						},
 						// Atom PH8: posthog-js's built-in exception
 						// autocapture fires `$exception` events from
 						// window.onerror / unhandledrejection without
@@ -149,33 +153,20 @@ const LoadPostHog = async (): Promise<PostHogClient | null> => {
 						// preserve the message + source; turn the
 						// SDK's built-in capture off so it stops
 						// duplicating with null-property events.
+						capture_pageleave: false,
+						capture_pageview: false,
 						capture_uncaught_errors: false,
 						capture_unhandled_promise_rejections: false,
+						disable_external_dependency_loading: true,
 						disable_session_recording:
 							import.meta.env.Replay === "true" ? false : true,
 						disable_surveys:
 							import.meta.env.Ask === "true" ? false : true,
-						advanced_disable_decide: true,
-						disable_external_dependency_loading: true,
-						persistence: "memory",
 						// Atom PH2: reduce client-side rate-limit pressure.
 						// posthog-js enforces a request rate internally;
 						// these settings keep us well below its cap so the
 						// `ignored due to client rate limiting` warning
 						// stops firing.
-						rate_limiting: {
-							events_per_second: PostHogMaxEventsPerSecond,
-							events_burst_limit: Math.max(
-								10,
-
-								PostHogMaxEventsPerSecond * 2,
-							),
-						},
-						bootstrap: {
-							distinctID: PostHogDistinctIDSeed
-								? PostHogDistinctIDSeed
-								: GetOrCreateSkyIdentifier(),
-						},
 						loaded: (Instance: PostHogClient) => {
 							Instance.register?.({
 								$app: "fiddee",
@@ -186,6 +177,15 @@ const LoadPostHog = async (): Promise<PostHogClient | null> => {
 							});
 
 							Resolve(Instance);
+						},
+						persistence: "memory",
+						rate_limiting: {
+							events_burst_limit: Math.max(
+								10,
+
+								PostHogMaxEventsPerSecond * 2,
+							),
+							events_per_second: PostHogMaxEventsPerSecond,
 						},
 					});
 				} else {
@@ -204,25 +204,25 @@ const LoadPostHog = async (): Promise<PostHogClient | null> => {
 
 // Component mapping: mark prefix → PostHog $component value
 const ComponentMap: Record<string, string> = {
-	exthost: "extension-host",
+	boot: "sky",
 
 	cocoon: "cocoon",
 
-	wind: "wind",
+	console: "vscode",
 
-	sky: "sky",
+	exthost: "extension-host",
 
 	ipc: "ipc",
 
-	vscode: "vscode",
-
-	console: "vscode",
-
 	resource: "sky",
 
-	boot: "sky",
-
 	session: "all",
+
+	sky: "sky",
+
+	vscode: "vscode",
+
+	wind: "wind",
 };
 
 interface BufferedMark {
@@ -510,9 +510,9 @@ const Initialize = async (): Promise<void> => {
 					);
 
 		const Properties: Record<string, unknown> = {
-			polyfill_category: Category,
-			$exception_type: `land:polyfill:${Category}`,
 			$exception_origin: "polyfill",
+			$exception_type: `land:polyfill:${Category}`,
+			polyfill_category: Category,
 		};
 
 		if (Detail) {
@@ -546,10 +546,10 @@ const Initialize = async (): Promise<void> => {
 
 			PH.capture(`land:${Component}:marks`, {
 				$component: Component,
-				marks: Chunk,
-				mark_count: Chunk.length,
 				first_mark_ms: Chunk[0]?.TimestampMs,
 				last_mark_ms: Chunk[Chunk.length - 1]?.TimestampMs,
+				mark_count: Chunk.length,
+				marks: Chunk,
 			});
 		}
 	};
@@ -599,34 +599,34 @@ const Initialize = async (): Promise<void> => {
 				// Errors sent immediately with full component context
 				PH.captureException(new Error(Entry.name), {
 					$component: Component,
-					$exception_type: `land:${Category}`,
 					$exception_message: Action,
 					$exception_origin: "performance.mark",
-					timestamp_ms: performance.timeOrigin + Entry.startTime,
+					$exception_type: `land:${Category}`,
 					detail: (Entry as PerformanceEntry & { detail?: unknown })
 						.detail,
+					timestamp_ms: performance.timeOrigin + Entry.startTime,
 				});
 			} else {
 				BufferMark({
-					Name: Entry.name,
-					Component,
-					Category,
 					Action,
-					TimestampMs: performance.timeOrigin + Entry.startTime,
+					Category,
+					Component,
+					Detail: (Entry as PerformanceEntry & { detail?: unknown })
+						.detail,
 					DurationMs:
 						Entry.entryType === "measure"
 							? (Entry as PerformanceMeasure).duration
 							: 0,
-					Detail: (Entry as PerformanceEntry & { detail?: unknown })
-						.detail,
+					Name: Entry.name,
+					TimestampMs: performance.timeOrigin + Entry.startTime,
 				});
 			}
 		}
 	});
 
-	Observer.observe({ type: "mark", buffered: true });
+	Observer.observe({ buffered: true, type: "mark" });
 
-	Observer.observe({ type: "measure", buffered: true });
+	Observer.observe({ buffered: true, type: "measure" });
 
 	addEventListener("visibilitychange", () => {
 		if (document.visibilityState === "hidden") FlushAll();
@@ -638,10 +638,10 @@ const Initialize = async (): Promise<void> => {
 
 		PH.captureException(Event.error || new Error(Event.message), {
 			$component: "vscode",
-			$exception_source: Event.filename,
-			$exception_lineno: Event.lineno,
 			$exception_colno: Event.colno,
+			$exception_lineno: Event.lineno,
 			$exception_origin: "window.onerror",
+			$exception_source: Event.filename,
 		});
 	});
 
@@ -686,14 +686,14 @@ const Initialize = async (): Promise<void> => {
 
 		try {
 			performance.mark("land:console:error", {
-				detail: { message: Message, count: ConsoleErrorCount },
+				detail: { count: ConsoleErrorCount, message: Message },
 			});
 		} catch {}
 
 		PH.captureException(new Error(Message), {
 			$component: "vscode",
-			$exception_origin: "console.error",
 			$exception_count: ConsoleErrorCount,
+			$exception_origin: "console.error",
 		});
 	};
 
@@ -711,7 +711,7 @@ const Initialize = async (): Promise<void> => {
 
 		try {
 			performance.mark("land:console:warn", {
-				detail: { message: Message, count: ConsoleWarnCount },
+				detail: { count: ConsoleWarnCount, message: Message },
 			});
 		} catch {}
 	};
@@ -749,19 +749,19 @@ const Initialize = async (): Promise<void> => {
 			if (Target && (Target as unknown) !== window && "src" in Target) {
 				PH.capture("land:resource:error", {
 					$component: "sky",
-					tag: Target.tagName,
 					src: (Target as HTMLScriptElement).src?.slice(0, 200),
+					tag: Target.tagName,
 				});
 
 				try {
 					performance.mark("land:resource:error", {
 						detail: {
-							tag: Target.tagName,
 							src: (Target as HTMLScriptElement).src?.slice(
 								0,
 
 								200,
 							),
+							tag: Target.tagName,
 						},
 					});
 				} catch {}
@@ -780,8 +780,8 @@ const Initialize = async (): Promise<void> => {
 		if (Navigation) {
 			PH.capture("land:boot:timing", {
 				$component: "sky",
-				dom_interactive_ms: Navigation.domInteractive,
 				dom_complete_ms: Navigation.domComplete,
+				dom_interactive_ms: Navigation.domInteractive,
 				load_event_ms: Navigation.loadEventEnd,
 				ttfb_ms: Navigation.responseStart - Navigation.requestStart,
 			});

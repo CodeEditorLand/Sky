@@ -35,7 +35,7 @@ export default async (Dependencies: {
 	// registered inline completion provider is reachable regardless of
 	// which language is active. VS Code's workbench uses the same pattern
 	// internally for Copilot's `InlineCompletionItem` bridge.
-	const Selector = { language: "*", exclusive: false };
+	const Selector = { exclusive: false, language: "*" };
 
 	try {
 		LanguageFeatures.inlineCompletionsProvider.register(Selector, {
@@ -69,17 +69,17 @@ export default async (Dependencies: {
 						method: "language:provideInlineCompletions",
 						params: [
 							{
-								uri: Uri,
-								position: {
-									line: Line,
-									character: Character,
-								},
 								context: {
-									triggerKind:
-										(_Context as any)?.triggerKind ?? 0,
 									selectedSuggestionInfo: (_Context as any)
 										?.selectedSuggestionInfo,
+									triggerKind:
+										(_Context as any)?.triggerKind ?? 0,
 								},
+								position: {
+									character: Character,
+									line: Line,
+								},
+								uri: Uri,
 							},
 						],
 					})) as { items?: unknown[] } | null | undefined;
@@ -106,10 +106,10 @@ export default async (Dependencies: {
 								: RawText;
 
 						return {
-							insertText: InsertText,
-							range: Item?.range,
 							command: Item?.command,
 							completeBracketPairs: false,
+							insertText: InsertText,
+							range: Item?.range,
 						};
 					});
 

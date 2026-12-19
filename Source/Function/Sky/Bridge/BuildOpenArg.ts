@@ -68,15 +68,15 @@ export default (
 					const Parsed = new URL(Trimmed);
 
 					return {
-						Scheme: Parsed.protocol.replace(/:$/, ""),
-
 						Authority: Parsed.host,
+
+						Fragment: Parsed.hash.replace(/^#/, ""),
 
 						Path: decodeURIComponent(Parsed.pathname),
 
 						Query: Parsed.search.replace(/^\?/, ""),
 
-						Fragment: Parsed.hash.replace(/^#/, ""),
+						Scheme: Parsed.protocol.replace(/:$/, ""),
 					};
 				} catch {
 					return null;
@@ -84,15 +84,15 @@ export default (
 			}
 
 			return {
-				Scheme: "file",
-
 				Authority: "",
+
+				Fragment: "",
 
 				Path: Trimmed,
 
 				Query: "",
 
-				Fragment: "",
+				Scheme: "file",
 			};
 		}
 
@@ -111,15 +111,15 @@ export default (
 		if (!Path) return null;
 
 		return {
-			Scheme,
-
 			Authority: String(Holder["authority"] ?? ""),
+
+			Fragment: String(Holder["fragment"] ?? ""),
 
 			Path,
 
 			Query: String(Holder["query"] ?? ""),
 
-			Fragment: String(Holder["fragment"] ?? ""),
+			Scheme,
 		};
 	};
 
@@ -130,11 +130,11 @@ export default (
 	if (Constructor) {
 		try {
 			return Constructor.from({
-				scheme: Parts.Scheme,
 				authority: Parts.Authority,
+				fragment: Parts.Fragment,
 				path: Parts.Path,
 				query: Parts.Query,
-				fragment: Parts.Fragment,
+				scheme: Parts.Scheme,
 			});
 		} catch {
 			/* fall through to POJO */
@@ -144,14 +144,14 @@ export default (
 	return {
 		$mid: 1,
 
-		scheme: Parts.Scheme,
-
 		authority: Parts.Authority,
+
+		fragment: Parts.Fragment,
 
 		path: Parts.Path,
 
 		query: Parts.Query,
 
-		fragment: Parts.Fragment,
+		scheme: Parts.Scheme,
 	};
 };

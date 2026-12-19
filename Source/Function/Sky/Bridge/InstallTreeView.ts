@@ -122,28 +122,28 @@ export default async (Dependencies: {
 				: undefined;
 
 		return {
-			handle: Handle,
+			accessibilityInformation: Wire["accessibilityInformation"],
 
 			collapsibleState: CollapsibleState,
 
-			label: Label,
+			command: Wire["command"],
+
+			contextValue: ContextValue,
+
+			description: Description,
+
+			handle: Handle,
 
 			icon:
 				typeof Wire["icon"] === "string" && Wire["icon"].length > 0
 					? Wire["icon"]
 					: undefined,
 
-			description: Description,
-
-			tooltip: Tooltip,
+			label: Label,
 
 			resourceUri: Wire["resourceUri"],
 
-			contextValue: ContextValue,
-
-			command: Wire["command"],
-
-			accessibilityInformation: Wire["accessibilityInformation"],
+			tooltip: Tooltip,
 		};
 	};
 
@@ -157,8 +157,8 @@ export default async (Dependencies: {
 				method: Channel.TreeGetChildren,
 				params: [
 					{
-						viewId: ViewID,
 						treeItemHandle: Element?.handle ?? "",
+						viewId: ViewID,
 					},
 				],
 			})) as { items?: unknown[] };
@@ -180,9 +180,9 @@ export default async (Dependencies: {
 				try {
 					Items.push(
 						ToTreeItem(RawItems[Index], {
-							ViewID,
-							ParentHandle,
 							Index,
+							ParentHandle,
+							ViewID,
 						}),
 					);
 				} catch {
@@ -195,18 +195,18 @@ export default async (Dependencies: {
 			// (same shape as the workbench tree renderer sees so
 			// mirror panels don't need a second conversion).
 			Relay("cel:tree-view:items", {
-				viewId: ViewID,
-				parent: ParentHandle,
 				items: Items,
+				parent: ParentHandle,
+				viewId: ViewID,
 			});
 
 			return Items;
 		} catch (Error) {
 			Invoke("RenderDevLog", {
-				Tag: "tree-view",
 				Message: `[TreeView] bridge-error view=${ViewID} err=${String(Error)}`,
-				tag: "tree-view",
+				Tag: "tree-view",
 				message: `[TreeView] bridge-error view=${ViewID} err=${String(Error)}`,
+				tag: "tree-view",
 			}).catch(() => {});
 
 			return [];

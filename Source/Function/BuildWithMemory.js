@@ -15,13 +15,13 @@ const skyDir = join(__dirname, "../..");
 console.log("[Build] Copying VSCode output...");
 
 execSync("node ./Source/Function/CopyVSCode.js", {
-	stdio: "inherit",
 	cwd: skyDir,
+	stdio: "inherit",
 });
 
 // Run astro build using npx to ensure correct PATH
 console.log("[Build] Running astro build...");
 
-execSync("npx astro build", { stdio: "inherit", cwd: skyDir });
+execSync("npx astro build", { cwd: skyDir, stdio: "inherit" });
 
 console.log("[Build] ✓ Build completed successfully");

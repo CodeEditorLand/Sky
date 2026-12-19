@@ -31,11 +31,11 @@ const CollectMarks = (): BootMark[] => {
 		) as PerformanceMark[];
 
 		return Entries.map((Entry) => ({
-			name: Entry.name,
-			entryType: Entry.entryType,
-			startTime: Entry.startTime,
-			duration: Entry.duration,
 			detail: (Entry as unknown as { detail?: unknown }).detail ?? null,
+			duration: Entry.duration,
+			entryType: Entry.entryType,
+			name: Entry.name,
+			startTime: Entry.startTime,
 		}));
 	} catch {
 		return [];

@@ -120,9 +120,9 @@ const VSCodeFileHandler: ProtocolHandler = {
 					content: Bytes,
 
 					metadata: {
-						mime: inferMIMEType(decodedPath),
-
 						lastModified: new Date().toISOString(),
+
+						mime: inferMIMEType(decodedPath),
 					},
 				};
 			} else if (method === "PUT" || method === "POST") {
@@ -236,9 +236,9 @@ const VSCodeUserDataHandler: ProtocolHandler = {
 				content: UnwrapReadResult(Raw),
 
 				metadata: {
-					mime: inferMIMEType(req.path),
-
 					lastModified: new Date().toISOString(),
+
+					mime: inferMIMEType(req.path),
 				},
 			};
 		} catch (error: unknown) {
@@ -368,9 +368,9 @@ const FileHandler: ProtocolHandler = {
 				content: UnwrapReadResult(Raw),
 
 				metadata: {
-					mime: inferMIMEType(decodedPath),
-
 					lastModified: new Date().toISOString(),
+
+					mime: inferMIMEType(decodedPath),
 				},
 			};
 		} catch (error: unknown) {
@@ -433,9 +433,9 @@ function parseProtocolURL(url: string): FileSystemRequest {
 		});
 
 		return {
-			protocol,
-
 			path,
+
+			protocol,
 
 			query,
 		};
@@ -455,35 +455,35 @@ function inferMIMEType(path: string): string {
 	const extension = path.split(".").pop()?.toLowerCase();
 
 	const mimeMap: Record<string, string> = {
+		css: "text/css",
+
+		gif: "image/gif",
+
+		htm: "text/html",
+
+		html: "text/html",
+
+		jpeg: "image/jpeg",
+
+		jpg: "image/jpeg",
+
 		js: "application/javascript",
 
 		json: "application/json",
 
-		ts: "application/typescript",
-
-		html: "text/html",
-
-		htm: "text/html",
-
-		css: "text/css",
-
 		md: "text/markdown",
-
-		txt: "text/plain",
-
-		xml: "application/xml",
 
 		png: "image/png",
 
-		jpg: "image/jpeg",
-
-		jpeg: "image/jpeg",
-
-		gif: "image/gif",
-
 		svg: "image/svg+xml",
 
+		ts: "application/typescript",
+
+		txt: "text/plain",
+
 		wasm: "application/wasm",
+
+		xml: "application/xml",
 	};
 
 	return mimeMap[extension ?? ""] ?? "application/octet-stream";
@@ -533,7 +533,6 @@ function installFetchInterception(): void {
 						result.content as unknown as BodyInit | null,
 
 						{
-							status: 200,
 							headers: {
 								"Content-Type":
 									result.metadata?.mime ??
@@ -544,6 +543,7 @@ function installFetchInterception(): void {
 										result.metadata.lastModified ?? "",
 								}),
 							},
+							status: 200,
 						},
 					);
 				}
@@ -603,13 +603,13 @@ export function installFileProtocolShim(): void {
  * Export for testing/debugging purposes
  */
 export const FileProtocolShim = {
-	install: installFileProtocolShim,
-
 	handlers: PROTOCOL_HANDLERS,
 
-	parseProtocolURL,
-
 	inferMIMEType,
+
+	install: installFileProtocolShim,
+
+	parseProtocolURL,
 };
 
 // Auto-install on import

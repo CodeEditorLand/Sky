@@ -149,7 +149,7 @@ export default async (Dependencies: {
 		// shape but no `.with()` - the workbench will still throw
 		// on dedup, just gracefully now (no `$mid:1` because that
 		// implies revive should be called and isn't here).
-		return { scheme: "file", path: FSPath, fsPath: FSPath };
+		return { fsPath: FSPath, path: FSPath, scheme: "file" };
 	};
 
 	// Translate a raw Mountain hit into the workbench's `IFileMatch`
@@ -197,39 +197,39 @@ export default async (Dependencies: {
 		};
 		const PerLineMatches: LineHit[] = Array.isArray(Hit?.matches)
 			? Hit.matches.map((Inner: any) => ({
-					preview: String(Inner?.preview ?? ""),
-					lineNumber: Number(
-						Inner?.line_number ?? Inner?.lineNumber ?? 1,
-					),
 					columns: Array.isArray(Inner?.columns)
 						? Inner.columns.map((C: any) => ({
-								start: Number(C?.start ?? 0),
 								end: Number(C?.end ?? 0),
+								start: Number(C?.start ?? 0),
 							}))
-						: [],
-					contextBefore: Array.isArray(Inner?.contextBefore)
-						? Inner.contextBefore.map((Each: unknown) =>
-								String(Each ?? ""),
-							)
 						: [],
 					contextAfter: Array.isArray(Inner?.contextAfter)
 						? Inner.contextAfter.map((Each: unknown) =>
 								String(Each ?? ""),
 							)
 						: [],
+					contextBefore: Array.isArray(Inner?.contextBefore)
+						? Inner.contextBefore.map((Each: unknown) =>
+								String(Each ?? ""),
+							)
+						: [],
+					lineNumber: Number(
+						Inner?.line_number ?? Inner?.lineNumber ?? 1,
+					),
+					preview: String(Inner?.preview ?? ""),
 				}))
 			: // Backwards-compat: also accept a flat per-hit shape
 				// `{ uri, lineNumber, preview }` for any future Mountain
 				// path that returns flat hits.
 				[
 					{
-						preview: String(Hit?.preview ?? ""),
+						columns: [],
+						contextAfter: [],
+						contextBefore: [],
 						lineNumber: Number(
 							Hit?.lineNumber ?? Hit?.line_number ?? 1,
 						),
-						columns: [],
-						contextBefore: [],
-						contextAfter: [],
+						preview: String(Hit?.preview ?? ""),
 					},
 				];
 		return {
@@ -290,32 +290,32 @@ export default async (Dependencies: {
 				const RangeLocations =
 					M.columns.length > 0
 						? M.columns.map((C) => ({
-								source: {
-									startLineNumber: SourceLine,
-									startColumn: C.start,
-									endLineNumber: SourceLine,
-									endColumn: C.end,
-								},
 								preview: {
-									startLineNumber: PreviewLine,
-									startColumn: C.start,
-									endLineNumber: PreviewLine,
 									endColumn: C.end,
+									endLineNumber: PreviewLine,
+									startColumn: C.start,
+									startLineNumber: PreviewLine,
+								},
+								source: {
+									endColumn: C.end,
+									endLineNumber: SourceLine,
+									startColumn: C.start,
+									startLineNumber: SourceLine,
 								},
 							}))
 						: [
 								{
-									source: {
-										startLineNumber: SourceLine,
-										startColumn: 0,
-										endLineNumber: SourceLine,
-										endColumn: M.preview.length,
-									},
 									preview: {
-										startLineNumber: PreviewLine,
-										startColumn: 0,
-										endLineNumber: PreviewLine,
 										endColumn: M.preview.length,
+										endLineNumber: PreviewLine,
+										startColumn: 0,
+										startLineNumber: PreviewLine,
+									},
+									source: {
+										endColumn: M.preview.length,
+										endLineNumber: SourceLine,
+										startColumn: 0,
+										startLineNumber: SourceLine,
 									},
 								},
 							];
@@ -329,8 +329,66 @@ export default async (Dependencies: {
 	};
 
 	const Provider = {
-		getAIName: async () => undefined,
+		clearCache: async (_Key: string) => undefined,
 
+		fileSearch: async (Query: any, Token?: unknown) => {
+			// IFileQuery.filePattern is the user's typed filename
+			// fragment (e.g. "set" matches "settings.ts"). Mountain's
+			// `search:findFiles` takes a glob, so wrap the fragment
+			// as `**/<pattern>*` to get prefix-substring matching -
+			// a close approximation to VS Code's fuzzy file matcher.
+			const Raw = String(Query?.filePattern ?? "").trim();
+
+			const FolderRoot = FolderFromQuery(Query);
+
+			const Glob = Raw
+				? `**/*${Raw}*`
+				: (Object.keys(Query?.includePattern ?? {})[0] ?? "**");
+
+			const MaxResults = Number(Query?.maxResults ?? 500);
+
+			try {
+				// Positional contract for `search:findFiles` (see
+				// `Mountain/Source/IPC/WindServiceHandlers/Search.rs::handle_search_find_files`):
+				//   [include, exclude?, max?, useIgnore?, followSymlinks?]
+				// `null` for exclude is required - dropping it shifts
+				// `MaxResults` into the exclude slot which the
+				// glob-extractor then ignores, leaving max defaulted
+				// to 10000 instead of the requested cap.
+				const Files = (await RequestWithCorrelation(
+					Invoke,
+
+					Channel.SearchFindFiles,
+
+					[Glob, null, MaxResults],
+
+					{ Token: Token as CancellationTokenLike | undefined },
+				)) as string[];
+
+				const Results = (Files ?? []).map((Uri) => ({
+					resource: MakeFileURI(
+						String(Uri).replace(/^file:\/\//, ""),
+					),
+				}));
+				// Suppress unused warning - FolderRoot would be used
+				// by a multi-folder fan-out that we don't need yet.
+				void FolderRoot;
+				return {
+					limitHit: Results.length >= MaxResults,
+					messages: [],
+					results: Results,
+				};
+			} catch (Error) {
+				ToMountain(
+					"sky-bridge",
+
+					`fileSearch failed: ${Error instanceof globalThis.Error ? Error.message : String(Error)}`,
+				);
+				return { limitHit: false, messages: [], results: [] };
+			}
+		},
+
+		getAIName: async () => undefined,
 		textSearch: async (
 			Query: any,
 
@@ -341,7 +399,7 @@ export default async (Dependencies: {
 			const Pattern = String(Query?.contentPattern?.pattern ?? "");
 
 			if (!Pattern) {
-				return { results: [], messages: [], limitHit: false };
+				return { limitHit: false, messages: [], results: [] };
 			}
 
 			const IsRegex = Boolean(Query?.contentPattern?.isRegExp);
@@ -454,9 +512,9 @@ export default async (Dependencies: {
 				void OnProgressCalled;
 
 				return {
-					results: Results,
-					messages: [],
 					limitHit: Results.length >= MaxResults,
+					messages: [],
+					results: Results,
 				};
 			} catch (Error) {
 				ToMountain(
@@ -465,69 +523,11 @@ export default async (Dependencies: {
 					`textSearch failed: ${Error instanceof globalThis.Error ? Error.message : String(Error)}`,
 				);
 
-				return { results: [], messages: [], limitHit: false };
+				return { limitHit: false, messages: [], results: [] };
 			} finally {
 				ProgressHandlers.delete(ClientID);
 			}
 		},
-
-		fileSearch: async (Query: any, Token?: unknown) => {
-			// IFileQuery.filePattern is the user's typed filename
-			// fragment (e.g. "set" matches "settings.ts"). Mountain's
-			// `search:findFiles` takes a glob, so wrap the fragment
-			// as `**/<pattern>*` to get prefix-substring matching -
-			// a close approximation to VS Code's fuzzy file matcher.
-			const Raw = String(Query?.filePattern ?? "").trim();
-
-			const FolderRoot = FolderFromQuery(Query);
-
-			const Glob = Raw
-				? `**/*${Raw}*`
-				: (Object.keys(Query?.includePattern ?? {})[0] ?? "**");
-
-			const MaxResults = Number(Query?.maxResults ?? 500);
-
-			try {
-				// Positional contract for `search:findFiles` (see
-				// `Mountain/Source/IPC/WindServiceHandlers/Search.rs::handle_search_find_files`):
-				//   [include, exclude?, max?, useIgnore?, followSymlinks?]
-				// `null` for exclude is required - dropping it shifts
-				// `MaxResults` into the exclude slot which the
-				// glob-extractor then ignores, leaving max defaulted
-				// to 10000 instead of the requested cap.
-				const Files = (await RequestWithCorrelation(
-					Invoke,
-
-					Channel.SearchFindFiles,
-
-					[Glob, null, MaxResults],
-
-					{ Token: Token as CancellationTokenLike | undefined },
-				)) as string[];
-
-				const Results = (Files ?? []).map((Uri) => ({
-					resource: MakeFileURI(
-						String(Uri).replace(/^file:\/\//, ""),
-					),
-				}));
-				// Suppress unused warning - FolderRoot would be used
-				// by a multi-folder fan-out that we don't need yet.
-				void FolderRoot;
-				return {
-					results: Results,
-					messages: [],
-					limitHit: Results.length >= MaxResults,
-				};
-			} catch (Error) {
-				ToMountain(
-					"sky-bridge",
-
-					`fileSearch failed: ${Error instanceof globalThis.Error ? Error.message : String(Error)}`,
-				);
-				return { results: [], messages: [], limitHit: false };
-			}
-		},
-		clearCache: async (_Key: string) => undefined,
 	};
 
 	const RegisterLandSearchProvider = () => {
@@ -538,20 +538,20 @@ export default async (Dependencies: {
 			Services.Search.registerSearchResultProvider("file", 0, Provider); // file
 			Services.Search.registerSearchResultProvider("file", 1, Provider); // text
 			Invoke("RenderDevLog", {
-				Tag: "search",
 				Message:
 					"[SkyBridge] search provider registered (file scheme, types 0+1)",
-				tag: "search",
+				Tag: "search",
 				message:
 					"[SkyBridge] search provider registered (file scheme, types 0+1)",
+				tag: "search",
 			}).catch(() => {});
 			return true;
 		} catch (Error) {
 			Invoke("RenderDevLog", {
-				Tag: "search",
 				Message: `[SkyBridge] registerSearchResultProvider threw: ${String(Error)}`,
-				tag: "search",
+				Tag: "search",
 				message: `[SkyBridge] registerSearchResultProvider threw: ${String(Error)}`,
+				tag: "search",
 			}).catch(() => {});
 			return false;
 		}

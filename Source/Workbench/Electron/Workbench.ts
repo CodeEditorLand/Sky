@@ -40,8 +40,8 @@ if (typeof (window as any).queryLocalFonts !== "function") {
 if (typeof (globalThis as any).__name !== "function") {
 	(globalThis as any).__name = (Target: any, Value: string) => {
 		Object.defineProperty(Target, "name", {
-			value: Value,
 			configurable: true,
+			value: Value,
 		});
 
 		return Target;

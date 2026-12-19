@@ -16,8 +16,8 @@ if (
 		Value: string,
 	) => {
 		Object.defineProperty(Target, "name", {
-			value: Value,
 			configurable: true,
+			value: Value,
 		});
 
 		return Target;

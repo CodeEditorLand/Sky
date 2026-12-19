@@ -74,10 +74,10 @@ const NotificationShowHandler: Handler = (Payload: any): void => {
 		if (!Message) return;
 
 		Svc.notify?.({
-			severity: Severity,
 			message: Message,
-			source: Payload?.source ?? Payload?.extension ?? undefined,
+			severity: Severity,
 			silent: Payload?.silent === true,
+			source: Payload?.source ?? Payload?.extension ?? undefined,
 			sticky: Payload?.sticky === true,
 		});
 	} catch {

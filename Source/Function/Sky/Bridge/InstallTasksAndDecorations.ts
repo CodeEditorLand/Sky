@@ -157,7 +157,7 @@ export default async (Dependencies: {
 		SkyEvent.WebviewMessage,
 
 		({ panelId, method, params }: any) => {
-			Relay("cel:webview:message", { panelId, method, params });
+			Relay("cel:webview:message", { method, panelId, params });
 		},
 	);
 

@@ -197,7 +197,7 @@ const RunOnce = async (): Promise<SmokeTestSummary> => {
 
 	if (Catalog.length === 0) {
 		return {
-			total: 0,
+			elapsedMilliseconds: Math.round(performance.now() - Started),
 
 			known: 0,
 
@@ -205,7 +205,7 @@ const RunOnce = async (): Promise<SmokeTestSummary> => {
 
 			missingIds: [],
 
-			elapsedMilliseconds: Math.round(performance.now() - Started),
+			total: 0,
 		};
 	}
 
@@ -213,7 +213,7 @@ const RunOnce = async (): Promise<SmokeTestSummary> => {
 
 	if (!Host) {
 		return {
-			total: Catalog.length,
+			elapsedMilliseconds: Math.round(performance.now() - Started),
 
 			known: 0,
 
@@ -221,7 +221,7 @@ const RunOnce = async (): Promise<SmokeTestSummary> => {
 
 			missingIds: Catalog.map((entry) => entry.CommandIdentifier),
 
-			elapsedMilliseconds: Math.round(performance.now() - Started),
+			total: Catalog.length,
 		};
 	}
 
@@ -236,7 +236,7 @@ const RunOnce = async (): Promise<SmokeTestSummary> => {
 	}
 
 	return {
-		total: Catalog.length,
+		elapsedMilliseconds: Math.round(performance.now() - Started),
 
 		known: Catalog.length - MissingIds.length,
 
@@ -244,7 +244,7 @@ const RunOnce = async (): Promise<SmokeTestSummary> => {
 
 		missingIds: MissingIds,
 
-		elapsedMilliseconds: Math.round(performance.now() - Started),
+		total: Catalog.length,
 	};
 };
 

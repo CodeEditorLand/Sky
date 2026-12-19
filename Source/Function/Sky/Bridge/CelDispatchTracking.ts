@@ -41,7 +41,6 @@ export default (
 
 			Object.defineProperty(TargetDocument, "addEventListener", {
 				configurable: true,
-				writable: true,
 				value: function PatchedAdd(
 					Type: string,
 
@@ -61,6 +60,7 @@ export default (
 						Options,
 					);
 				},
+				writable: true,
 			});
 
 			(globalThis as any).__Track = true;
@@ -83,10 +83,10 @@ export default (
 
 			try {
 				Invoke("RenderDevLog", {
-					Tag: "cel-dispatch",
 					Message: `[CelDispatch] event=${DOMEvent} consumer-present=${Flag}`,
-					tag: "cel-dispatch",
+					Tag: "cel-dispatch",
 					message: `[CelDispatch] event=${DOMEvent} consumer-present=${Flag}`,
+					tag: "cel-dispatch",
 				}).catch(() => {});
 			} catch {
 				/* swallow */

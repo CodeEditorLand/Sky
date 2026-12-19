@@ -80,19 +80,19 @@ export default async (Dependencies: {
 				);
 
 				return {
-					uri: Uri,
-					lineNumber:
-						B?.location?.range?.start?.line != null
-							? B.location.range.start.line + 1
-							: (B?.lineNumber ?? 1),
 					column:
 						B?.location?.range?.start?.character != null
 							? B.location.range.start.character + 1
 							: undefined,
-					enabled: B?.enabled !== false,
 					condition: B?.condition,
+					enabled: B?.enabled !== false,
 					hitCondition: B?.hitCondition,
+					lineNumber:
+						B?.location?.range?.start?.line != null
+							? B.location.range.start.line + 1
+							: (B?.lineNumber ?? 1),
 					logMessage: B?.logMessage,
+					uri: Uri,
 				};
 			}).filter((B: any) => B.uri);
 

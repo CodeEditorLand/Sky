@@ -110,9 +110,9 @@ export default async (Dependencies: {
 
 					if (URICtor?.from)
 						return URICtor.from({
-							scheme: Scheme,
 							authority: Authority,
 							path: Path,
+							scheme: Scheme,
 						});
 
 					return Raw;
@@ -121,13 +121,13 @@ export default async (Dependencies: {
 				const ResourceEdits = Entries.filter(
 					(E: any) => E?.resource || E?.uri,
 				).map((E: any) => ({
-					resource: ExtractURIForBulk(E.resource ?? E.uri),
 					edits: (E.edits ?? E.textEdits ?? []) as any[],
+					resource: ExtractURIForBulk(E.resource ?? E.uri),
 				}));
 
 				await BulkEdit.apply(ResourceEdits);
 
-				return { Bulk: true, Applied: true };
+				return { Applied: true, Bulk: true };
 			} catch {
 				// Fall through to direct model path.
 			}
@@ -210,14 +210,14 @@ export default async (Dependencies: {
 					const En = R._end ?? R.end ?? {};
 
 					return {
+						forceMoveMarkers: true,
 						range: {
-							startLineNumber: R.startLineNumber ?? ExtL2(S, 1),
-							startColumn: R.startColumn ?? ExtC2(S, 1),
-							endLineNumber: R.endLineNumber ?? ExtL2(En, 1),
 							endColumn: R.endColumn ?? ExtC2(En, 1),
+							endLineNumber: R.endLineNumber ?? ExtL2(En, 1),
+							startColumn: R.startColumn ?? ExtC2(S, 1),
+							startLineNumber: R.startLineNumber ?? ExtL2(S, 1),
 						},
 						text: E.newText ?? E.text ?? "",
-						forceMoveMarkers: true,
 					};
 				});
 
@@ -229,7 +229,7 @@ export default async (Dependencies: {
 			}
 		}
 
-		return { Bulk: false, Applied };
+		return { Applied, Bulk: false };
 	};
 
 	await Register(SkyEvent.WindowCloseRequested, async () => {
@@ -463,11 +463,18 @@ export default async (Dependencies: {
 									"";
 
 								const NormalizedEdit = {
+									newText: NewText,
 									range: RawRange
 										? {
-												startLineNumber:
-													(RawRange._start?._line ??
-														RawRange.start?.line ??
+												endColumn:
+													(RawRange._end
+														?._character ??
+														RawRange.end
+															?.character ??
+														0) + 1,
+												endLineNumber:
+													(RawRange._end?._line ??
+														RawRange.end?.line ??
 														0) + 1,
 												startColumn:
 													(RawRange._start
@@ -475,24 +482,17 @@ export default async (Dependencies: {
 														RawRange.start
 															?.character ??
 														0) + 1,
-												endLineNumber:
-													(RawRange._end?._line ??
-														RawRange.end?.line ??
-														0) + 1,
-												endColumn:
-													(RawRange._end
-														?._character ??
-														RawRange.end
-															?.character ??
+												startLineNumber:
+													(RawRange._start?._line ??
+														RawRange.start?.line ??
 														0) + 1,
 											}
 										: {
-												startLineNumber: 1,
-												startColumn: 1,
-												endLineNumber: 1,
 												endColumn: 1,
+												endLineNumber: 1,
+												startColumn: 1,
+												startLineNumber: 1,
 											},
-									newText: NewText,
 									text: NewText,
 								};
 
@@ -514,8 +514,8 @@ export default async (Dependencies: {
 									Entry.edits.push(NormalizedEdit);
 								} else {
 									NormalizedEdits.push({
-										resource: Uri,
 										edits: [NormalizedEdit],
+										resource: Uri,
 									});
 								}
 							}
@@ -533,8 +533,8 @@ export default async (Dependencies: {
 
 						if (Resource && Edits.length > 0) {
 							NormalizedEdits.push({
-								resource: NormalizeURI(Resource),
 								edits: Edits,
+								resource: NormalizeURI(Resource),
 							});
 						}
 					}

@@ -409,7 +409,7 @@ function ParseIPCMessage(Buffer: ArrayBuffer): {
 
 	const Body = Read();
 
-	return { Header, Body };
+	return { Body, Header };
 }
 
 // ============================================================================
@@ -517,13 +517,13 @@ class IPCRendererImpl implements IpcRenderer {
 	 */
 	private emitMessage(Data: Uint8Array | ArrayBuffer): void {
 		const Event: IPCRendererEvent = {
+			ports: [],
+
 			sender: {} as IPCRendererEvent["sender"],
 
 			senderId: 0,
 
 			senderIsMainFrame: true,
-
-			ports: [],
 		};
 
 		const Listeners = this.listeners.get("vscode:message");
@@ -965,11 +965,11 @@ class IPCRendererImpl implements IpcRenderer {
 		const requestID = ++this.replyCounter;
 
 		const request: SendToRequest = {
-			channel,
-
 			args,
 
 			callback,
+
+			channel,
 
 			timestamp: Date.now(),
 		};

@@ -150,8 +150,6 @@ const Flush = (): void => {
 							const Events = IsError
 								? [
 										{
-											name: "exception",
-											timeUnixNano: S.StartTimeUnixNano,
 											attributes: [
 												{
 													key: "exception.type",
@@ -170,19 +168,20 @@ const Flush = (): void => {
 													},
 												},
 											],
+											name: "exception",
+											timeUnixNano: S.StartTimeUnixNano,
 										},
 									]
 								: [];
 
 							return {
-								traceId: TraceID,
-								spanId: S.SpanID,
-								name: S.Name,
-								kind: 1,
-								startTimeUnixNano: S.StartTimeUnixNano,
-								endTimeUnixNano: S.EndTimeUnixNano,
 								attributes: Attributes,
+								endTimeUnixNano: S.EndTimeUnixNano,
 								events: Events,
+								kind: 1,
+								name: S.Name,
+								spanId: S.SpanID,
+								startTimeUnixNano: S.StartTimeUnixNano,
 								status: IsError
 									? {
 											code: 2,
@@ -191,6 +190,7 @@ const Flush = (): void => {
 											).slice(0, 200),
 										}
 									: { code: 1 },
+								traceId: TraceID,
 							};
 						}),
 					},
@@ -207,9 +207,9 @@ const Flush = (): void => {
 	//     -p 4318:4318 -p 16686:16686 jaegertracing/jaeger:2
 	try {
 		fetch(Pipe, {
-			method: "POST",
 			body: JSON.stringify(Payload),
 			headers: { "Content-Type": "application/json" },
+			method: "POST",
 		}).catch(() => {
 			CollectorAvailable = false;
 		});
@@ -231,15 +231,15 @@ const Observer = new PerformanceObserver((List) => {
 				: 0;
 
 		Batch.push({
-			Name: Entry.name,
-			StartTimeUnixNano: HrTimeNano(Now),
-			EndTimeUnixNano: HrTimeNano(Now + Duration),
-			SpanID: MakeSpanID(),
 			Detail:
 				(Entry as any).detail &&
 				typeof (Entry as any).detail === "object"
 					? (Entry as any).detail
 					: undefined,
+			EndTimeUnixNano: HrTimeNano(Now + Duration),
+			Name: Entry.name,
+			SpanID: MakeSpanID(),
+			StartTimeUnixNano: HrTimeNano(Now),
 		});
 
 		ScheduleFlush();
@@ -247,9 +247,9 @@ const Observer = new PerformanceObserver((List) => {
 });
 
 if (import.meta.env.DEV && OTLPPipeEnabled) {
-	Observer.observe({ type: "mark", buffered: true });
+	Observer.observe({ buffered: true, type: "mark" });
 
-	Observer.observe({ type: "measure", buffered: true });
+	Observer.observe({ buffered: true, type: "measure" });
 
 	// Flush on page unload
 	addEventListener("visibilitychange", () => {

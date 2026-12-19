@@ -175,14 +175,14 @@ export default async (Dependencies: {
 					const En = R._end ?? R.end ?? {};
 
 					return {
+						forceMoveMarkers: true,
 						range: {
-							startLineNumber: R.startLineNumber ?? ExtL(S, 1),
-							startColumn: R.startColumn ?? ExtC(S, 1),
-							endLineNumber: R.endLineNumber ?? ExtL(En, 1),
 							endColumn: R.endColumn ?? ExtC(En, 1),
+							endLineNumber: R.endLineNumber ?? ExtL(En, 1),
+							startColumn: R.startColumn ?? ExtC(S, 1),
+							startLineNumber: R.startLineNumber ?? ExtL(S, 1),
 						},
 						text: E.text ?? E._newText ?? E.newText ?? "",
-						forceMoveMarkers: true,
 					};
 				});
 
@@ -250,8 +250,8 @@ export default async (Dependencies: {
 							method: "sky:editor:activeChanged",
 							params: [
 								{
-									uri: Uri,
 									selections: Sels,
+									uri: Uri,
 									viewColumn: GetViewColumn(),
 								},
 							],
@@ -289,8 +289,8 @@ export default async (Dependencies: {
 							method: "sky:editor:selectionChanged",
 							params: [
 								{
-									uri: Uri,
 									selections: Sels,
+									uri: Uri,
 									viewColumn: GetViewColumn(),
 								},
 							],
@@ -363,19 +363,19 @@ export default async (Dependencies: {
 							method: "sky:editor:optionsChanged",
 							params: [
 								{
-									uri: Uri,
-									viewColumn: GetViewColumn(),
 									options: {
-										tabSize:
-											typeof TabSize === "number"
-												? TabSize
-												: undefined,
+										changedConfiguration: E,
 										insertSpaces:
 											typeof InsertSpaces === "boolean"
 												? InsertSpaces
 												: undefined,
-										changedConfiguration: E,
+										tabSize:
+											typeof TabSize === "number"
+												? TabSize
+												: undefined,
 									},
+									uri: Uri,
+									viewColumn: GetViewColumn(),
 								},
 							],
 						}).catch(() => {});
@@ -428,7 +428,7 @@ export default async (Dependencies: {
 
 				Invoke("MountainIPCInvoke", {
 					method: "sky:model:contentChanged",
-					params: [{ uri: Uri, content: Content, version: Version }],
+					params: [{ content: Content, uri: Uri, version: Version }],
 				}).catch(() => {});
 			};
 
@@ -543,8 +543,8 @@ export default async (Dependencies: {
 						params: [
 							{
 								external: Uri,
-								path: Resource?.path,
 								fsPath: Resource?.fsPath,
+								path: Resource?.path,
 								versionId: VersionID,
 							},
 						],
@@ -635,9 +635,9 @@ export default async (Dependencies: {
 								method: "sky:editor:diffInformationChanged",
 								params: [
 									{
+										changes: Changes,
 										modifiedUri: ModifiedURI,
 										originalUri: OriginalURI,
-										changes: Changes,
 									},
 								],
 							}).catch(() => {});
@@ -935,12 +935,12 @@ export default async (Dependencies: {
 				// Monaco range is 1-based; payload already in Mountain
 				// 1-based form.
 				const MonacoRange = {
-					startLineNumber:
-						R?.startLineNumber ?? (R?.start?.line ?? 0) + 1,
+					endColumn: R?.endColumn ?? (R?.end?.character ?? 0) + 1,
+					endLineNumber: R?.endLineNumber ?? (R?.end?.line ?? 0) + 1,
 					startColumn:
 						R?.startColumn ?? (R?.start?.character ?? 0) + 1,
-					endLineNumber: R?.endLineNumber ?? (R?.end?.line ?? 0) + 1,
-					endColumn: R?.endColumn ?? (R?.end?.character ?? 0) + 1,
+					startLineNumber:
+						R?.startLineNumber ?? (R?.start?.line ?? 0) + 1,
 				};
 
 				Ed.revealRange?.(MonacoRange, RevealType);

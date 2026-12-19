@@ -44,11 +44,11 @@ export const Parse = (Header: string): TraceContext | undefined => {
 	const Sampled = Parts[3] === "01";
 
 	return {
-		TraceID: Parts[1]!,
-
 		ParentSpanID: Parts[2]!,
 
 		Sampled,
+
+		TraceID: Parts[1]!,
 	};
 };
 
@@ -132,4 +132,4 @@ export const Build = (): string => {
 	return `${VERSION}-${TraceID}-${SpanID}-01`;
 };
 
-export default { Parse, ConsumeFromPayload, Current, Clear, Build };
+export default { Build, Clear, ConsumeFromPayload, Current, Parse };

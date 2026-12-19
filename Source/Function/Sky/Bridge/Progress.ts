@@ -66,9 +66,9 @@ export default (): {
 					// notification area). 10 = Window (statusbar). The
 					// VS Code enum lives in
 					// `vs/platform/progress/common/progress.ts`.
+					cancellable: Cancellable === true,
 					location: 15 as ProgressLocation,
 					title: Title ?? "Working...",
-					cancellable: Cancellable === true,
 				},
 
 				(Report: {
@@ -80,8 +80,8 @@ export default (): {
 				}) =>
 					new Promise<void>((Resolve) => {
 						const Entry: NativeProgressEntry = {
-							Resolve,
 							ReportHandle: Report,
+							Resolve,
 						};
 
 						NativeProgress.set(ID, Entry);
@@ -93,8 +93,8 @@ export default (): {
 
 							try {
 								Report.report({
-									message: Pending.message,
 									increment: Pending.increment,
+									message: Pending.message,
 								});
 							} catch {}
 						}
@@ -219,8 +219,8 @@ export default (): {
 		if (Native?.ReportHandle) {
 			try {
 				Native.ReportHandle.report({
-					message: Message,
 					increment: Increment,
+					message: Message,
 				});
 			} catch {}
 
@@ -231,7 +231,7 @@ export default (): {
 			// Native progress is starting but the Report handle hasn't been
 			// captured yet (in-flight callback). Cache the message so the
 			// upcoming activation can replay it.
-			PendingMessages.set(ID, { message: Message, increment: Increment });
+			PendingMessages.set(ID, { increment: Increment, message: Message });
 
 			return;
 		}
@@ -239,5 +239,5 @@ export default (): {
 		UpdateDOMToast(ID, Message);
 	};
 
-	return { Show, Update, Dismiss };
+	return { Dismiss, Show, Update };
 };

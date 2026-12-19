@@ -78,11 +78,11 @@ const ClassifyEditor = (
 ): { mode: InputDiagnostic["mode"]; typingExpected: boolean; hint: string } => {
 	if (!El) {
 		return {
+			hint: "no input target found - click into a file editor first",
+
 			mode: "untyped",
 
 			typingExpected: false,
-
-			hint: "no input target found - click into a file editor first",
 		};
 	}
 
@@ -93,11 +93,11 @@ const ClassifyEditor = (
 		Placeholder.includes("Ask")
 	) {
 		return {
+			hint: "this is the VS Code chat panel input. With Disable=true, Cocoon is off, so the chat backend is unavailable. Typing here is intentionally dropped at the workbench level. Open a real file (Cmd+O) to test typing.",
+
 			mode: "chat-input",
 
 			typingExpected: false,
-
-			hint: "this is the VS Code chat panel input. With Disable=true, Cocoon is off, so the chat backend is unavailable. Typing here is intentionally dropped at the workbench level. Open a real file (Cmd+O) to test typing.",
 		};
 	}
 
@@ -105,40 +105,40 @@ const ClassifyEditor = (
 
 	if (AriaLabel.includes("Search") || AriaLabel.includes("Find")) {
 		return {
+			hint: "search input - typing should work; if it doesn't, the bug is general",
+
 			mode: "search-input",
 
 			typingExpected: true,
-
-			hint: "search input - typing should work; if it doesn't, the bug is general",
 		};
 	}
 
 	if (AriaLabel.includes("Setting")) {
 		return {
+			hint: "settings editor input - typing should work",
+
 			mode: "settings-input",
 
 			typingExpected: true,
-
-			hint: "settings editor input - typing should work",
 		};
 	}
 
 	if (AriaLabel.includes("editor") || AriaLabel.includes("not accessible")) {
 		return {
+			hint: "regular Monaco file editor - typing SHOULD work; if it doesn't, the bug is real",
+
 			mode: "file-editor",
 
 			typingExpected: true,
-
-			hint: "regular Monaco file editor - typing SHOULD work; if it doesn't, the bug is real",
 		};
 	}
 
 	return {
+		hint: "unknown input target",
+
 		mode: "untyped",
 
 		typingExpected: false,
-
-		hint: "unknown input target",
 	};
 };
 
@@ -173,25 +173,25 @@ const Snapshot = (): InputDiagnostic | null => {
 	const Ta = Active instanceof HTMLTextAreaElement ? Active : null;
 
 	return {
-		elementTag: Active.tagName.toLowerCase(),
-
-		placeholder: Active.getAttribute("aria-placeholder"),
-
 		ariaLabel: Active.getAttribute("aria-label"),
-
-		mode: Class.mode,
 
 		editorGroupEmpty: GroupEmpty,
 
-		textareaValue: Ta?.value ?? "",
+		elementTag: Active.tagName.toLowerCase(),
 
-		textareaTabIndex: Active instanceof HTMLElement ? Active.tabIndex : -1,
+		hint: Class.hint,
+
+		mode: Class.mode,
+
+		placeholder: Active.getAttribute("aria-placeholder"),
 
 		textareaReadonly: Ta?.readOnly ?? false,
 
-		typingExpected: Class.typingExpected,
+		textareaTabIndex: Active instanceof HTMLElement ? Active.tabIndex : -1,
 
-		hint: Class.hint,
+		textareaValue: Ta?.value ?? "",
+
+		typingExpected: Class.typingExpected,
 	};
 };
 

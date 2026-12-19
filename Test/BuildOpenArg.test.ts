@@ -17,15 +17,15 @@ describe("BuildOpenArg", () => {
 		).toEqual({
 			$mid: 1,
 
-			scheme: "https",
-
 			authority: "example.com",
+
+			fragment: "frag",
 
 			path: "/a",
 
 			query: "x=1",
 
-			fragment: "frag",
+			scheme: "https",
 		});
 	});
 
@@ -33,26 +33,26 @@ describe("BuildOpenArg", () => {
 		expect(BuildOpenArg(() => null, "/tmp/foo.txt")).toEqual({
 			$mid: 1,
 
-			scheme: "file",
-
 			authority: "",
+
+			fragment: "",
 
 			path: "/tmp/foo.txt",
 
 			query: "",
 
-			fragment: "",
+			scheme: "file",
 		});
 	});
 
 	it("accepts a URI-like object and a WorkspaceFolder wrapper", () => {
 		expect(
-			BuildOpenArg(() => null, { scheme: "file", path: "/a/b" }),
-		).toMatchObject({ scheme: "file", path: "/a/b" });
+			BuildOpenArg(() => null, { path: "/a/b", scheme: "file" }),
+		).toMatchObject({ path: "/a/b", scheme: "file" });
 
 		expect(
-			BuildOpenArg(() => null, { uri: { scheme: "file", path: "/a/c" } }),
-		).toMatchObject({ scheme: "file", path: "/a/c" });
+			BuildOpenArg(() => null, { uri: { path: "/a/c", scheme: "file" } }),
+		).toMatchObject({ path: "/a/c", scheme: "file" });
 	});
 
 	it("uses the service URI constructor when one is wired", () => {

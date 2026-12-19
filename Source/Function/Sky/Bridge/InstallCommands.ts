@@ -117,7 +117,7 @@ export default async (Dependencies: {
 
 					return Invoke("ResolveUIRequest", {
 						RequestID: `command:${Id}`,
-						Result: { cid: Id, args: CallerArguments },
+						Result: { args: CallerArguments, cid: Id },
 					}).catch(() => undefined);
 				},
 			);

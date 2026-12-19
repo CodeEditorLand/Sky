@@ -114,33 +114,33 @@ export default async (Dependencies: {
 		const Decorations = Raw?.decorations ?? {};
 
 		return {
-			sourceUri: SourceURI,
+			command: Raw?.command,
 
-			resourceGroup: Group,
+			contextValue: Raw?.contextValue,
 
 			decorations: {
+				color: Decorations.color,
+
+				faded: Decorations.faded,
+
 				icon: Decorations.iconPath ?? Decorations.icon,
 
 				iconDark: Decorations.iconDarkPath ?? Decorations.iconDark,
 
-				tooltip: Decorations.tooltip,
+				letter: Decorations.letter,
 
 				strikeThrough: Decorations.strikeThrough,
 
-				faded: Decorations.faded,
-
-				letter: Decorations.letter,
-
-				color: Decorations.color,
+				tooltip: Decorations.tooltip,
 			},
 
-			contextValue: Raw?.contextValue,
-
-			command: Raw?.command,
+			multiDiffEditorModifiedUri: Raw?.multiDiffEditorModifiedUri,
 
 			multiDiffEditorOriginalUri: Raw?.multiDiffEditorOriginalUri,
 
-			multiDiffEditorModifiedUri: Raw?.multiDiffEditorModifiedUri,
+			resourceGroup: Group,
+
+			sourceUri: SourceURI,
 		};
 	};
 
@@ -204,8 +204,8 @@ export default async (Dependencies: {
 				// the same `cel-scm-input:/git/input` model - the workbench
 				// requires unique model identity per `inputBoxTextModel`.
 				const InputURI = Services.URI.from({
-					scheme: "cel-scm-input",
 					path: `/${SCMID}/${SCMHandleNumber ?? "default"}/input`,
+					scheme: "cel-scm-input",
 				});
 
 				const Existing = Services.Models.getModel
@@ -292,15 +292,15 @@ export default async (Dependencies: {
 			} => ({
 				get: Read,
 
-				read: Read,
-
-				onDidChange: { dispose: () => {} },
-
 				map: <R>(Transform: (value: T) => R) => {
 					const Lazy = (): R => Transform(Read());
 
 					return { get: Lazy, read: Lazy };
 				},
+
+				onDidChange: { dispose: () => {} },
+
+				read: Read,
 			});
 			const CountObservable = StaticObservable<number>(() => {
 				let Total = 0;
@@ -364,11 +364,11 @@ export default async (Dependencies: {
 			};
 			const Repository = Services.SCM.registerSCMProvider(Provider);
 			const Shim: CelSCMShim = {
+				Groups: new Map(),
 				Provider,
 				Repository,
-				SCMHandle: SCMHandleNumber,
-				Groups: new Map(),
 				ResourceGroupsEmitter,
+				SCMHandle: SCMHandleNumber,
 			};
 			SCMShimRegistry.set(RegistryKey, Shim);
 			if (SCMHandleNumber !== undefined) {
@@ -574,12 +574,12 @@ export default async (Dependencies: {
 				},
 			};
 			const GroupShim: CelSCMGroupShim = {
+				ChangeEmitter,
+				ChangeResourcesEmitter,
+				Group,
 				GroupHandle,
 				GroupID,
 				ResourceStates: [],
-				Group,
-				ChangeEmitter,
-				ChangeResourcesEmitter,
 			};
 			Shim.Groups.set(GroupHandle, GroupShim);
 			(Shim as any).ProviderGroupsList.push(Group);
@@ -711,14 +711,14 @@ export default async (Dependencies: {
 
 					InputModel.applyEdits([
 						{
+							forceMoveMarkers: true,
 							range: {
-								startLineNumber: 1,
-								startColumn: 1,
-								endLineNumber: LineCount,
 								endColumn: LastCol,
+								endLineNumber: LineCount,
+								startColumn: 1,
+								startLineNumber: 1,
 							},
 							text: NewValue,
-							forceMoveMarkers: true,
 						},
 					]);
 				}

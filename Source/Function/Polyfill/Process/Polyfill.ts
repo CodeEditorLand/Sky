@@ -153,9 +153,7 @@ interface ProcessConfig {
  * Default process configuration
  */
 const DEFAULT_PROCESS_CONFIG: ProcessConfig = {
-	execPath: "",
-
-	execArgv: [],
+	arch: "unknown",
 
 	env: {
 		NODE_ENV: "production",
@@ -167,11 +165,13 @@ const DEFAULT_PROCESS_CONFIG: ProcessConfig = {
 		VSCODE_DEV: "true",
 	},
 
-	platform: "unknown",
+	execArgv: [],
 
-	arch: "unknown",
+	execPath: "",
 
 	pid: 1,
+
+	platform: "unknown",
 
 	ppid: 0,
 };
@@ -195,11 +195,11 @@ function versionsFromConfiguration(
 		typeof Raw["electron"] === "string" ? Raw["electron"] : "unknown";
 
 	return {
-		node: Node,
-
 		chrome: Chrome,
 
 		electron: Electron,
+
+		node: Node,
 	};
 }
 
@@ -304,11 +304,11 @@ function createVersions(Provided?: ProcessVersions): ProcessVersions {
 	}
 
 	return {
-		node: "unknown",
-
 		chrome: detectChromeVersion(),
 
 		electron: "unknown",
+
+		node: "unknown",
 	};
 }
 
@@ -360,20 +360,20 @@ function cpuUsage(previousValue?: ProcessCPUUsage): ProcessCPUUsage {
 	const User = Math.floor(performance.now() * 1000);
 
 	if (previousValue && lastCPUUsage) {
-		const Current = { user: User, system: 0 };
+		const Current = { system: 0, user: User };
 
 		lastCPUUsage = Current;
 
 		return {
-			user: Math.max(0, Current.user - previousValue.user),
-
 			system: 0,
+
+			user: Math.max(0, Current.user - previousValue.user),
 		};
 	}
 
-	lastCPUUsage = { user: User, system: 0 };
+	lastCPUUsage = { system: 0, user: User };
 
-	return { user: User, system: 0 };
+	return { system: 0, user: User };
 }
 
 // ============================================================================
@@ -456,58 +456,58 @@ class ProcessPolyfill {
 	private setUpProcessProperties(): void {
 		// Process arguments (empty in renderer process)
 		Object.defineProperty(this, "argv", {
+			configurable: false,
+			enumerable: true,
 			value: [],
 			writable: false,
-			enumerable: true,
-			configurable: false,
 		});
 
 		// Browser property for Node.js compatibility
 		Object.defineProperty(this, "browser", {
+			configurable: false,
+			enumerable: true,
 			value: true,
 			writable: false,
-			enumerable: true,
-			configurable: false,
 		});
 
 		// Type of process
 		Object.defineProperty(this, "type", {
+			configurable: false,
+			enumerable: true,
 			value: "renderer",
 			writable: false,
-			enumerable: true,
-			configurable: false,
 		});
 
 		// Release information
 		Object.defineProperty(this, "release", {
+			configurable: false,
+			enumerable: true,
 			value: {
-				name: "node",
-				sourceUrl:
-					"https://nodejs.org/download/release/v20.11.0/node-v20.11.0.tar.gz",
 				headersUrl:
 					"https://nodejs.org/download/release/v20.11.0/node-v20.11.0-headers.tar.gz",
 				libUrl: "https://nodejs.org/download/release/v20.11.0/node-v20.11.0-darwin-arm64.tar.gz",
+				name: "node",
+				sourceUrl:
+					"https://nodejs.org/download/release/v20.11.0/node-v20.11.0.tar.gz",
 			},
 			writable: false,
-			enumerable: true,
-			configurable: false,
 		});
 
 		// Features
 		Object.defineProperty(this, "features", {
+			configurable: false,
+			enumerable: true,
 			value: {
 				debug: false,
 				inspector: true,
-				uv: true,
 				ipv6: true,
-				tls_alpn: true,
-				tls_sni: true,
-				tls_ocsp: true,
 				tls: true,
+				tls_alpn: true,
+				tls_ocsp: true,
+				tls_sni: true,
+				uv: true,
 			},
 			writable: false,
-			enumerable: true,
-			configurable: false,
 		});
 
 		// Set up hrtime function
@@ -542,11 +542,11 @@ class ProcessPolyfill {
 			// The host could not report memory; report zeros rather than
 			// inventing a footprint.
 			return {
-				workingSetSize: 0,
 				peakWorkingSetSize: 0,
 				privateBytes: 0,
-				sharedBytes: 0,
 				residentSet: 0,
+				sharedBytes: 0,
+				workingSetSize: 0,
 			};
 		});
 	}
@@ -855,7 +855,7 @@ if (typeof window !== "undefined") {
 
 			Error,
 
-			{ Polyfill: "ProcessPolyfill", Phase: "async-fallback-to-sync" },
+			{ Phase: "async-fallback-to-sync", Polyfill: "ProcessPolyfill" },
 		);
 
 		installProcessPolyfillSync();

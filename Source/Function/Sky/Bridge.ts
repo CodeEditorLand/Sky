@@ -625,13 +625,13 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		// lifecycle channels.
 		RunInstaller("InstallEditorAndOutput", async () =>
 			(await import("./Bridge/InstallEditorAndOutput.js")).default({
-				Register,
+				BuildOpenArg,
+				GetOrCreateChannel,
 				GetWorkbench,
 				Invoke: invoke,
-				BuildOpenArg,
-				ResolveUIRequest,
-				GetOrCreateChannel,
 				OutputChannels,
+				Register,
+				ResolveUIRequest,
 			}),
 		),
 
@@ -659,7 +659,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			async () => {
 				const { SetOrUpdateEntry } = await (
 					await import("./Bridge/InstallStatusbar.js")
-				).default({ Register, GetServices });
+				).default({ GetServices, Register });
 
 				// Batch 17 dead-channel listeners (tree-view, configuration,
 				// extensions, security, statusbar, terminal-pid, debug start +
@@ -672,8 +672,8 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 				await (
 					await import("./Bridge/InstallDeadChannelListeners.js")
 				).default({
-					Register,
 					GetServices,
+					Register,
 					SetOrUpdateEntry,
 				});
 			},
@@ -682,9 +682,9 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		// Commands bridge - implementation in `Bridge/InstallCommands.ts`.
 		RunInstaller("InstallCommands", async () =>
 			(await import("./Bridge/InstallCommands.js")).default({
-				Register,
 				GetServices,
 				Invoke: invoke,
+				Register,
 				ResolveUIRequest,
 			}),
 		),
@@ -748,11 +748,11 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			(
 				await import("./Bridge/InstallProgressTerminalWorkSpace.js")
 			).default({
-				Register,
+				DismissProgress,
 				GetWorkbench,
+				Register,
 				ShowProgress,
 				UpdateProgress,
-				DismissProgress,
 			}),
 		),
 
@@ -781,7 +781,6 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		// mirroring Mountain's Rust enum).
 		RunInstaller("InstallFanOut", async () =>
 			(await import("./Bridge/InstallFanOut.js")).default({
-				Register,
 				Channels: [
 					SkyEvent.DiagnosticsChanged,
 					SkyEvent.ThemeChange,
@@ -809,6 +808,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 					SkyEvent.StatusBarSetEntry,
 					SkyEvent.WebviewSetHTML,
 				],
+				Register,
 				Tracking: {
 					HasConsumer: (DOMEvent) => _CelConsumers.has(DOMEvent),
 					Log: (DOMEvent, HasConsumer) =>
@@ -824,9 +824,9 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		// and the Problems panel is populated.
 		RunInstaller("InstallDiagnostics", async () =>
 			(await import("./Bridge/InstallDiagnostics.js")).default({
-				Register,
 				GetServices,
 				Invoke: invoke,
+				Register,
 			}),
 		),
 
@@ -861,8 +861,8 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		// VS Code internals.
 		RunInstaller("InstallDebug", async () =>
 			(await import("./Bridge/InstallDebug.js")).default({
-				Register,
 				GetServices,
+				Register,
 			}),
 		),
 
@@ -875,9 +875,9 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		// `sky://webview/unregisterCustomEditor`.
 		RunInstaller("InstallWebView", async () =>
 			(await import("./Bridge/InstallWebView.js")).default({
-				Register,
 				ApplyHTMLToWebView,
 				Invoke: invoke,
+				Register,
 			}),
 		),
 
@@ -887,9 +887,9 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		// active-editor/selection push, and `sky://editor/revealRange`.
 		RunInstaller("InstallEditorOperations", async () =>
 			(await import("./Bridge/InstallEditorOperations.js")).default({
-				Register,
 				GetServices,
 				Invoke: invoke,
+				Register,
 			}),
 		),
 
@@ -902,8 +902,8 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		RunInstaller("InstallUIRequests", async () =>
 			(await import("./Bridge/InstallUIRequests.js")).default({
 				Register,
-				ShowNotification,
 				ResolveUIRequest,
+				ShowNotification,
 			}),
 		),
 	]);

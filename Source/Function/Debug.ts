@@ -54,11 +54,11 @@ export const External = [
 // The VSCode output is now accessed directly from node_modules/@codeeditorland/rest
 export const Static = [
 	{
-		src: toGlob(join(cwd, "Public")),
-
 		dest: ".",
 
 		options: {},
+
+		src: toGlob(join(cwd, "Public")),
 	},
 ];
 

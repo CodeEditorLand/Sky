@@ -47,17 +47,17 @@ export default async (Invoke: Invoke): Promise<void> => {
 		// param names depending on the dev-log build profile; pass both
 		// for forward/backward compatibility across vendored versions.
 		Invoke("RenderDevLog", {
-			Tag: "sky-emit",
 			Message: `[SkyBridge] replay-events ${Summary}`,
-			tag: "sky-emit",
+			Tag: "sky-emit",
 			message: `[SkyBridge] replay-events ${Summary}`,
+			tag: "sky-emit",
 		}).catch(() => {});
 	} catch (Error) {
 		Invoke("RenderDevLog", {
-			Tag: "sky-emit",
 			Message: `[SkyBridge] replay-events failed: ${String(Error)}`,
-			tag: "sky-emit",
+			Tag: "sky-emit",
 			message: `[SkyBridge] replay-events failed: ${String(Error)}`,
+			tag: "sky-emit",
 		}).catch(() => {});
 	}
 };

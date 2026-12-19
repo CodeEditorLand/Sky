@@ -87,10 +87,10 @@ export default async (Dependencies: {
 			) {
 				try {
 					const SeverityEnum: Record<string, number> = {
+						error: 3,
 						info: 1,
 						warn: 2,
 						warning: 2,
-						error: 3,
 					};
 
 					const Level = SeverityEnum[Severity.toLowerCase()] ?? 1;
@@ -114,19 +114,19 @@ export default async (Dependencies: {
 					};
 
 					NotificationSvc.notify({
-						severity: Level,
-						message: Message,
 						actions: {
 							primary: Actions.map((A: { title: string }) => ({
-								id: `cel-msg-action-${A.title}`,
-								label: A.title,
-								tooltip: A.title,
+								checked: false,
 								class: undefined,
 								enabled: true,
-								checked: false,
+								id: `cel-msg-action-${A.title}`,
+								label: A.title,
 								run: () => ResolveOnce(A.title),
+								tooltip: A.title,
 							})),
 						},
+						message: Message,
+						severity: Level,
 					});
 
 					// Timeout fallback - if the toast is dismissed without
@@ -339,6 +339,14 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 					// Normalise items to the shape IQuickInputService expects.
 					Picker.items = (Array.isArray(Items) ? Items : []).map(
 						(Item: unknown): QuickPickItemLike => ({
+							alwaysShow: !!(
+								Item as { alwaysShow?: unknown } | undefined
+							)?.alwaysShow,
+							description: (
+								Item as { description?: unknown } | undefined
+							)?.description,
+							detail: (Item as { detail?: unknown } | undefined)
+								?.detail,
 							label:
 								typeof Item === "string"
 									? Item
@@ -349,16 +357,8 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 													| undefined
 											)?.label ?? "",
 										),
-							description: (
-								Item as { description?: unknown } | undefined
-							)?.description,
-							detail: (Item as { detail?: unknown } | undefined)
-								?.detail,
 							picked: !!(Item as { picked?: unknown } | undefined)
 								?.picked,
-							alwaysShow: !!(
-								Item as { alwaysShow?: unknown } | undefined
-							)?.alwaysShow,
 						}),
 					);
 
@@ -393,7 +393,7 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 			}
 
 			// CustomEvent path - existing behaviour
-			Relay("cel:quickpick:show", { RequestIdentifier, Items, Options });
+			Relay("cel:quickpick:show", { Items, Options, RequestIdentifier });
 
 			const FallbackTimer = window.setTimeout(() => {
 				const PickedLabels = Array.isArray(Items)

@@ -147,26 +147,16 @@ if (BundledActive) {
 // ASTRO CONFIGURATION
 // -----------------------------------------------------------------------------
 export default defineConfig({
-	srcDir: "./Source",
-
-	publicDir: "./Public",
-
-	outDir: "./Target",
-
-	site: Host,
+	build: {
+		concurrency: 9999,
+	},
 
 	compressHTML: !On,
 
-	prefetch: false,
+	experimental: {
+		clientPrerender: false,
 
-	server: {
-		host: Host,
-
-		port: 9999,
-	},
-
-	build: {
-		concurrency: 9999,
+		contentIntellisense: false,
 	},
 
 	integrations: [
@@ -177,7 +167,6 @@ export default defineConfig({
 			: null,
 
 		{
-			name: "CopyVSCodeAssets",
 			hooks: {
 				"astro:build:done": async ({ dir }) => {
 					const BuildStart = performance.now();
@@ -355,19 +344,19 @@ export default defineConfig({
 								api_key: process.env["Authorize"] || "",
 								event: "land:sky:build:complete",
 								properties: {
-									distinct_id: `land-dev-${process.env["USER"] || "unknown"}`,
 									$app: "fiddee",
-									$component: "sky",
-									$tier: "sky",
 									$build_mode:
 										process.env["NODE_ENV"] ||
 										"development",
+									$component: "sky",
+									$tier: "sky",
+									distinct_id: `land-dev-${process.env["USER"] || "unknown"}`,
 									electron:
 										process.env["Electron"] || "false",
+									steps: StepTimings,
 									total_ms: Math.round(
 										performance.now() - BuildStart,
 									),
-									steps: StepTimings,
 								},
 								timestamp: new Date().toISOString(),
 							});
@@ -377,14 +366,14 @@ export default defineConfig({
 							);
 
 							const IncomingRequest = request({
-								hostname: ParsedURL.hostname,
-								port: Number(ParsedURL.port) || 443,
-								path: ParsedURL.pathname,
-								method: "POST",
 								headers: {
-									"Content-Type": "application/json",
 									"Content-Length": Buffer.byteLength(Body),
+									"Content-Type": "application/json",
 								},
+								hostname: ParsedURL.hostname,
+								method: "POST",
+								path: ParsedURL.pathname,
+								port: Number(ParsedURL.port) || 443,
 							});
 
 							IncomingRequest.on("error", () => {});
@@ -396,6 +385,7 @@ export default defineConfig({
 					}
 				},
 			},
+			name: "CopyVSCodeAssets",
 		},
 		// PERF-23: Astro `prefetch` is off and no `<link rel="modulepreload">`
 		// hints are emitted, so the workbench boot chain (Preload →
@@ -411,7 +401,6 @@ export default defineConfig({
 		// (sky-debug / telemetry / bundled-workbench megachunks).
 		//
 		{
-			name: "InjectModulePreload",
 			hooks: {
 				"astro:build:done": async ({ dir }) => {
 					const TargetDir = fileURLToPath(dir);
@@ -512,9 +501,9 @@ export default defineConfig({
 
 						const Queue: { Path: string; Dynamic: boolean }[] =
 							Entries.map((Entry) => ({
-								Path: Entry,
-
 								Dynamic: true,
+
+								Path: Entry,
 							}));
 
 						while (
@@ -548,9 +537,9 @@ export default defineConfig({
 									Preload.add(Dep);
 
 									Queue.push({
-										Path: Dep,
-
 										Dynamic: false,
+
+										Path: Dep,
 									});
 								}
 							}
@@ -581,60 +570,29 @@ export default defineConfig({
 					}
 				},
 			},
+			name: "InjectModulePreload",
 		},
 	],
 
+	outDir: "./Target",
+
 	output: "static",
 
-	experimental: {
-		clientPrerender: false,
+	prefetch: false,
 
-		contentIntellisense: false,
+	publicDir: "./Public",
+
+	server: {
+		host: Host,
+
+		port: 9999,
 	},
 
+	site: Host,
+
+	srcDir: "./Source",
+
 	vite: {
-		clearScreen: false,
-
-		// Tier:*:Resolution 🟢 Primary - mirror every Tier* env var into
-		// `import.meta.env.Tier<Capability>` so Wind's Utility/Tier.ts
-		// sees the same values Cocoon does. Vite substitutes these at
-		// build time; missing values fall through to Utility/Tier.ts's
-		// PascalCase defaults.
-		//
-		// Atom N2: additionally mirror `Render` so Sky's
-		// Electron/BrowserProxy bootstrap can drop the Wind import chain
-		// entirely when the flag is false. Defaults to `"true"` so the
-		// Wind layer loads for every profile that doesn't opt out.
-		define: {
-			// Worker's tree is compiled by Rest, which has no `--define` (see
-			// `Element/Worker/Source/prepublishOnly.sh`), so its two injected
-			// identifiers survive into `Worker/Target` and this bundler is what
-			// finally resolves them. Without these, any page chunk that imports
-			// Worker's CSS loader throws `ReferenceError: Can't find variable:
-			// __INCREMENT__` while the module graph evaluates, and the
-			// workbench never boots.
-			//
-			// The shared vocabulary (`__DEV__`, `__INCREMENT__`, the PostHog
-			// and diagnostic keys) is generated from
-			// `Common/.../Build/Define.rs` (`ResolveDefines`) — the same table
-			// Wind's `TargetConfig` and Cocoon read.
-			...ResolveDefines(process.env),
-			// Tier:*:Resolution 🟢 Primary - mirror every Tier* env var into
-			// `import.meta.env.Tier<Capability>` so Wind's Utility/Tier.ts
-			// sees the same values Cocoon does. The Tier* names are dynamic
-			// (`TierEnvironment.sh` owns the list), so they cannot live in the
-			// static table.
-			...Object.fromEntries(
-				Object.entries(process.env)
-					.filter(([Key]) => Key.startsWith("Tier"))
-					.map(([Key, Value]) => [
-						`import.meta.env.${Key}`,
-
-						JSON.stringify(Value),
-					]),
-			),
-		},
-
 		build: {
 			// Never inline assets as `data:` URLs. Rest's CSS-import
 			// strip (`Strip::CSS`) rewrites
@@ -652,6 +610,24 @@ export default defineConfig({
 			// from the bundled workbench entry into a single hashed
 			// `*.css` file the runtime loads once.
 			cssCodeSplit: false,
+			cssMinify: false,
+			// Sourcemaps: sibling .map files in dev (On=true) for WKWebView
+			// DevTools usability; disabled in prod to avoid shipping
+			// 3×-larger bundle artifacts. Deliberately `true` and NOT
+			// "hidden": the `//# sourceMappingURL=` comment is what lets
+			// DevTools discover the sibling map through the land:// static
+			// server (which serves .map files); only the vscode-file://
+			// handler 204s .map requests, and that tree is built by esbuild,
+			// not this pipeline.
+			manifest: false,
+			minify: On || BundledActive ? false : "terser",
+			// Minify Sky's own chunks in production with the terser config
+			// below (dev stays readable). Bundled profiles skip minify: in
+			// bundled mode the VS Code workbench itself is part of this
+			// Rollup graph (a ~44 MB chunk), so terser would add prohibitive
+			// build time and `drop_console` would strip VS Code's own
+			// logging. Non-bundled builds keep `vs/**` external (see the
+			// `external` fn above), so only Sky-authored chunks are touched.
 			rollupOptions: {
 				// Bundled-workbench Rollup inputs. When `Pack`
 				// is empty this map is empty and Astro's auto-generated page
@@ -843,25 +819,7 @@ export default defineConfig({
 					},
 				},
 			},
-			// Sourcemaps: sibling .map files in dev (On=true) for WKWebView
-			// DevTools usability; disabled in prod to avoid shipping
-			// 3×-larger bundle artifacts. Deliberately `true` and NOT
-			// "hidden": the `//# sourceMappingURL=` comment is what lets
-			// DevTools discover the sibling map through the land:// static
-			// server (which serves .map files); only the vscode-file://
-			// handler 204s .map requests, and that tree is built by esbuild,
-			// not this pipeline.
 			sourcemap: On ? true : false,
-			manifest: false,
-			// Minify Sky's own chunks in production with the terser config
-			// below (dev stays readable). Bundled profiles skip minify: in
-			// bundled mode the VS Code workbench itself is part of this
-			// Rollup graph (a ~44 MB chunk), so terser would add prohibitive
-			// build time and `drop_console` would strip VS Code's own
-			// logging. Non-bundled builds keep `vs/**` external (see the
-			// `external` fn above), so only Sky-authored chunks are touched.
-			minify: On || BundledActive ? false : "terser",
-			cssMinify: false,
 
 			terserOptions: On
 				? {
@@ -878,6 +836,8 @@ export default defineConfig({
 
 							comments: false,
 
+							ecma: 2020,
+
 							ie8: false,
 
 							indent_level: 4,
@@ -893,8 +853,6 @@ export default defineConfig({
 							max_line_len: 80,
 
 							preamble: "",
-
-							ecma: 2020,
 
 							preserve_annotations: true,
 
@@ -917,8 +875,6 @@ export default defineConfig({
 							wrap_iife: true,
 						},
 
-						sourceMap: true,
-
 						ie8: true,
 
 						keep_classnames: true,
@@ -929,15 +885,17 @@ export default defineConfig({
 
 						module: true,
 
+						sourceMap: true,
+
 						toplevel: true,
 					}
 				: {
 						compress: {
-							passes: 3,
-
 							drop_console: true,
 
 							drop_debugger: true,
+
+							passes: 3,
 
 							pure_funcs: [],
 						},
@@ -952,6 +910,8 @@ export default defineConfig({
 							braces: false,
 
 							comments: false,
+
+							ecma: 2020,
 
 							ie8: false,
 
@@ -968,8 +928,6 @@ export default defineConfig({
 							max_line_len: false,
 
 							preamble: "",
-
-							ecma: 2020,
 
 							preserve_annotations: false,
 
@@ -1022,6 +980,54 @@ export default defineConfig({
 					},
 		},
 
+		// Tier:*:Resolution 🟢 Primary - mirror every Tier* env var into
+		// `import.meta.env.Tier<Capability>` so Wind's Utility/Tier.ts
+		// sees the same values Cocoon does. Vite substitutes these at
+		// build time; missing values fall through to Utility/Tier.ts's
+		// PascalCase defaults.
+		//
+		// Atom N2: additionally mirror `Render` so Sky's
+		// Electron/BrowserProxy bootstrap can drop the Wind import chain
+		// entirely when the flag is false. Defaults to `"true"` so the
+		// Wind layer loads for every profile that doesn't opt out.
+		clearScreen: false,
+
+		css: {
+			devSourcemap: On,
+
+			transformer: "postcss",
+		},
+
+		define: {
+			// Worker's tree is compiled by Rest, which has no `--define` (see
+			// `Element/Worker/Source/prepublishOnly.sh`), so its two injected
+			// identifiers survive into `Worker/Target` and this bundler is what
+			// finally resolves them. Without these, any page chunk that imports
+			// Worker's CSS loader throws `ReferenceError: Can't find variable:
+			// __INCREMENT__` while the module graph evaluates, and the
+			// workbench never boots.
+			//
+			// The shared vocabulary (`__DEV__`, `__INCREMENT__`, the PostHog
+			// and diagnostic keys) is generated from
+			// `Common/.../Build/Define.rs` (`ResolveDefines`) — the same table
+			// Wind's `TargetConfig` and Cocoon read.
+			...ResolveDefines(process.env),
+			// Tier:*:Resolution 🟢 Primary - mirror every Tier* env var into
+			// `import.meta.env.Tier<Capability>` so Wind's Utility/Tier.ts
+			// sees the same values Cocoon does. The Tier* names are dynamic
+			// (`TierEnvironment.sh` owns the list), so they cannot live in the
+			// static table.
+			...Object.fromEntries(
+				Object.entries(process.env)
+					.filter(([Key]) => Key.startsWith("Tier"))
+					.map(([Key, Value]) => [
+						`import.meta.env.${Key}`,
+
+						JSON.stringify(Value),
+					]),
+			),
+		},
+
 		optimizeDeps: {
 			...(On
 				? {
@@ -1030,62 +1036,6 @@ export default defineConfig({
 				: {}),
 		},
 
-		resolve: {
-			preserveSymlinks: false,
-		},
-
-		css: {
-			devSourcemap: On,
-
-			transformer: "postcss",
-		},
-
-		server: {
-			port: 9999,
-
-			host: Host,
-
-			strictPort: true,
-
-			// OTLP proxy - OTELBridge sends to /v1/traces (same-origin),
-			// Vite forwards to the local Jaeger/OTEL collector. No CORS.
-			proxy: {
-				"/v1/traces": {
-					target: "http://localhost:4318",
-
-					changeOrigin: true,
-				},
-			},
-
-			https: {
-				cert: await readFile("./dev-server.pem", {
-					encoding: "utf-8",
-				}),
-
-				key: await readFile("./dev-server-key.pem", {
-					encoding: "utf-8",
-				}),
-			},
-
-			hmr: Host
-				? {
-						protocol: "wss",
-
-						host: Host.replace("http://", "").replace(
-							"https://",
-
-							"",
-						),
-
-						port: 10000,
-					}
-				: false,
-		},
-
-		preview: {
-			host: Host,
-			port: 9999,
-		},
 		plugins: [
 			// Top-level await is left to the bundler. WKWebView (Tauri/macOS)
 			// supports it natively, and `vite-plugin-top-level-await` - the only
@@ -1311,12 +1261,62 @@ export default defineConfig({
 								Source.includes("platform/") ||
 								Source.includes("workbench/")))
 					) {
-						return { id: "\0wind-vscode-stub", external: true };
+						return { external: true, id: "\0wind-vscode-stub" };
 					}
 
 					return null;
 				},
 			},
 		] as any,
+
+		preview: {
+			host: Host,
+			port: 9999,
+		},
+
+		resolve: {
+			preserveSymlinks: false,
+		},
+		server: {
+			hmr: Host
+				? {
+						host: Host.replace("http://", "").replace(
+							"https://",
+
+							"",
+						),
+
+						port: 10000,
+
+						protocol: "wss",
+					}
+				: false,
+
+			host: Host,
+
+			https: {
+				cert: await readFile("./dev-server.pem", {
+					encoding: "utf-8",
+				}),
+
+				key: await readFile("./dev-server-key.pem", {
+					encoding: "utf-8",
+				}),
+			},
+
+			// OTLP proxy - OTELBridge sends to /v1/traces (same-origin),
+			// Vite forwards to the local Jaeger/OTEL collector. No CORS.
+			port: 9999,
+
+			proxy: {
+				"/v1/traces": {
+					changeOrigin: true,
+
+					target: "http://localhost:4318",
+				},
+			},
+
+			strictPort: true,
+		},
 	},
 }) as typeof defineConfig;

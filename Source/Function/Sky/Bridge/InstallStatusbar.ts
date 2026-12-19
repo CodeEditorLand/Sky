@@ -83,24 +83,24 @@ export default async (Dependencies: {
 	};
 
 	const BuildEntry = (Payload: any): StatusbarEntry => ({
+		ariaLabel:
+			Payload?.accessibilityInformation?.label ?? Payload?.text ?? "",
+		backgroundColor: NormalizeColor(Payload?.backgroundColor),
+
+		color: NormalizeColor(Payload?.color),
+
+		command: Payload?.command,
+
 		name: Payload?.name ?? Payload?.extension ?? "extension",
+
+		role: Payload?.accessibilityInformation?.role,
+
 		text: String(Payload?.text ?? "").replace(
 			/\$\([^)]*(?:~spin)?\)\s*/g,
 			"",
 		),
 
 		tooltip: Payload?.tooltip,
-
-		command: Payload?.command,
-
-		ariaLabel:
-			Payload?.accessibilityInformation?.label ?? Payload?.text ?? "",
-
-		role: Payload?.accessibilityInformation?.role,
-
-		backgroundColor: NormalizeColor(Payload?.backgroundColor),
-
-		color: NormalizeColor(Payload?.color),
 	});
 
 	const AlignmentToNumber = (Raw: any): number => {

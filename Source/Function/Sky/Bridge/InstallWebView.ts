@@ -154,35 +154,11 @@ export default async (Dependencies: {
 
 				const WebviewInput = WebviewPanels.openWebview(
 					{
-						origin: Origin,
-						providedViewType: ViewType,
-						title: Title,
-						// `disableServiceWorker: true` matches the
-						// `Patch/Webview/Iframe/Service/Worker.ts` transform
-						// that strips SW registration from `pre/index.html`.
-						// WKWebView in Tauri refuses to register SWs on
-						// `vscode-webview://` so leaving SW enabled stalls
-						// the iframe handshake forever.
-						options: {
-							disableServiceWorker: true,
-							// Default to retaining DOM when hidden (matches upstream
-							// behaviour for most panels). Extensions can override via
-							// `options.retainContextWhenHidden: false`.
-							retainContextWhenHidden:
-								ExtensionOptions["retainContextWhenHidden"] !==
-								false,
-							// `enableFindWidget` defaults to false in upstream VS Code.
-							// Extensions that want the find widget in their webview
-							// can pass `enableFindWidget: true` in options.
-							enableFindWidget: Boolean(
-								ExtensionOptions["enableFindWidget"],
-							),
-						},
 						contentOptions: {
-							allowScripts:
-								ExtensionOptions["enableScripts"] !== false,
 							allowForms:
 								ExtensionOptions["enableForms"] !== false,
+							allowScripts:
+								ExtensionOptions["enableScripts"] !== false,
 							// localResourceRoots default = no restrictions;
 							// extensions populate this via webview.setOptions
 							// once they've activated. Leaving it undefined
@@ -194,6 +170,30 @@ export default async (Dependencies: {
 								undefined,
 						},
 						extension: undefined,
+						options: {
+							disableServiceWorker: true,
+							// Default to retaining DOM when hidden (matches upstream
+							// behaviour for most panels). Extensions can override via
+							// `options.retainContextWhenHidden: false`.
+							enableFindWidget: Boolean(
+								ExtensionOptions["enableFindWidget"],
+							),
+							// `enableFindWidget` defaults to false in upstream VS Code.
+							// Extensions that want the find widget in their webview
+							// can pass `enableFindWidget: true` in options.
+							retainContextWhenHidden:
+								ExtensionOptions["retainContextWhenHidden"] !==
+								false,
+						},
+						// `disableServiceWorker: true` matches the
+						// `Patch/Webview/Iframe/Service/Worker.ts` transform
+						// that strips SW registration from `pre/index.html`.
+						// WKWebView in Tauri refuses to register SWs on
+						// `vscode-webview://` so leaving SW enabled stalls
+						// the iframe handshake forever.
+						origin: Origin,
+						providedViewType: ViewType,
+						title: Title,
 					},
 
 					ViewType,
@@ -218,8 +218,8 @@ export default async (Dependencies: {
 			typeof RealOverlayWebview.setHtml === "function"
 		) {
 			HandleRegistry.set(Handle, {
-				webview: RealOverlayWebview,
 				input: RealWebviewInput,
+				webview: RealOverlayWebview,
 			});
 
 			// Subscribe to the panel webview's events and forward them to
@@ -273,10 +273,10 @@ export default async (Dependencies: {
 							const IsActive = Active === RealWebviewInput;
 
 							NotifyForPanel("webview.viewState", {
-								handle: Handle,
 								active: IsActive,
-								visible: IsActive,
+								handle: Handle,
 								viewColumn: 1,
+								visible: IsActive,
 							});
 						},
 					);
@@ -427,28 +427,28 @@ export default async (Dependencies: {
 			);
 			// Store globally so the debug server /eval can query it
 			(globalThis as any).__CEL_LAST_SET_HTML_INFO__ = {
-				viewId: ViewID,
+				applied: Applied,
 				handle: Handle,
+				hasHandleRegistry: !!HandleRegistry,
+				hasRegistry: !!Registry,
 				htmlLen: HTMLString.length,
 				parkedViewFound: !!ParkedView,
-				applied: Applied,
-				hasRegistry: !!Registry,
-				hasHandleRegistry: !!HandleRegistry,
 				scriptSrc: ScriptMatch?.[1] ?? "<none>",
 				ts: Date.now(),
+				viewId: ViewID,
 			};
 		}
 		// Also store on EVERY set-html (not just first)
 		(globalThis as any).__CEL_LATEST_SET_HTML_INFO__ = {
-			viewId: ViewID,
+			applied: Applied,
 			handle: Handle,
+			hasHandleRegistry: !!HandleRegistry,
+			hasRegistry: !!Registry,
 			htmlLen: HTMLString.length,
 			parkedViewFound: !!ParkedView,
-			applied: Applied,
-			hasRegistry: !!Registry,
-			hasHandleRegistry: !!HandleRegistry,
 			scriptSrc: "<none> (not in scope)",
 			ts: Date.now(),
+			viewId: ViewID,
 		};
 	});
 
@@ -663,8 +663,8 @@ export default async (Dependencies: {
 		try {
 			Relay("cel:webview:registerView", {
 				handle: Handle,
-				viewId: ViewID,
 				payload: Payload,
+				viewId: ViewID,
 			});
 		} catch (DispatchError) {
 			ToMountain(
@@ -813,8 +813,8 @@ export default async (Dependencies: {
 							(Message: unknown) => {
 								Notify("webview.message", {
 									handle: Handle,
-									viewId: ViewID,
 									message: Message,
+									viewId: ViewID,
 								});
 							},
 						);
@@ -1031,8 +1031,8 @@ export default async (Dependencies: {
 
 		Relay("cel:webview:unregisterView", {
 			handle: Handle,
-			viewId: ViewID,
 			payload: Payload,
+			viewId: ViewID,
 		});
 	});
 

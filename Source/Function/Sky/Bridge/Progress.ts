@@ -62,11 +62,11 @@ export default (): {
 		try {
 			Svc.withProgress(
 				{
+					cancellable: Cancellable === true,
 					// 15 = ProgressLocation.Notification (toast in the
 					// notification area). 10 = Window (statusbar). The
 					// VS Code enum lives in
 					// `vs/platform/progress/common/progress.ts`.
-					cancellable: Cancellable === true,
 					location: 15 as ProgressLocation,
 					title: Title ?? "Working...",
 				},

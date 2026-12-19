@@ -97,8 +97,8 @@ export default async (Dependencies: {
 
 			Svc.withProgress(
 				{
-					// 15 = ProgressLocation.Notification.
 					cancellable: true,
+					// 15 = ProgressLocation.Notification.
 					location: 15,
 					title: Title ?? "Working...",
 				},

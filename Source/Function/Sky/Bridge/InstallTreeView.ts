@@ -1,38 +1,29 @@
 /**
+ * # Sky/Source/Function/Sky/Bridge/InstallTreeView.ts: two-way bridge between workbench tree views and Mountain's `tree:getChildren` IPC.
+ *
  * @module Bridge/InstallTreeView
  *
- * ---- Tree-view data bridge ----
+ * ## Contract
  *
- * Two-way wire so extension-registered tree views actually render:
+ * - Default export `(Dependencies) -> Promise<void>` listens for `cel:tree-view:create`, `cel:tree-view:refresh` and `cel:tree-view:dispose` DOM events and attaches or clears `treeView.dataProvider` on `__CEL_SERVICES__.TreeViewByViewId(viewId)`.
+ * - `ProvideChildren(ViewID, Element?)` invokes `MountainIPCInvoke` with `Channel.TreeGetChildren` and `{ treeViewHandle, viewId }`, converts each raw item with `ToTreeItem`, skips malformed items individually, emits `cel:tree-view:items` through `Relay`, and returns the items.
+ * - `AttachToDescriptor` keeps an existing `dataProvider`, otherwise assigns one whose `getChildren` calls `ProvideChildren`, and forwards `onDidChangeSelection`, `onDidCollapseElement`, `onDidExpandElement` and `onDidChangeVisibility` to Mountain via `ForwardTreeViewEvent` when those methods exist.
+ * - `cel:tree-view:create` accepts either a single `{ viewId, extensionId }` or a batch `{ views: [...] }`; `cel:tree-view:refresh` calls `treeView.refresh()` when available; `cel:tree-view:dispose` clears `dataProvider`.
  *
- *  1. **Native data provider attach**: workbench renders a tree view
- *     only when `treeView.dataProvider` is non-undefined. Stock VS
- *     Code sets this in `MainThreadTreeViews.$registerTreeViewDataProvider`
- *     via the ExtHostContext RPC - we don't have that channel yet
- *     (Track A bring-up from the coverage matrix), so we attach a
- *     data provider here that calls `tree:getChildren` via
- *     `MountainIPCInvoke`. `__CEL_SERVICES__.TreeViewByViewId(id)` is
- *     exposed by the Output transform plugin - it returns the same
- *     `ITreeView` the stock mainThread accesses via
- *     `Registry.as(ViewsRegistry).getView(id).treeView`.
+ * ## Limits
  *
- *  2. **CustomEvent fan-out** (existing): the `cel:tree-view:items`
- *     DOM event stays so any Sky/Astro observer (side-panel mirror,
- *     diagnostic inspector) can react without going through the
- *     workbench tree rendering pipeline.
- *
- * If the view is registered BEFORE the tree descriptor is mounted,
- * `TreeViewByViewId` returns null - retry on microtask + rAF (covers
- * both async workbench init and the pane-is-collapsed-so-not-yet-mounted
- * case). After 5 retries spaced 150 ms apart we give up and rely on
- * whatever `$refresh` the extension issues next to re-trigger us.
+ * - Attaches only when `TreeViewByViewId(viewId)` returns a view; there is no retry when a view registers or mounts later.
+ * - `ToTreeItem` keeps `icon` as a string field and passes through extra wire fields; it does not convert icons to `iconPath` or supply a URI.
+ * - Failures in `ProvideChildren` are logged via `RenderDevLog` and return `[]`; event-forwarding errors are swallowed.
  */
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import { Relay } from "./Relay.js";
 
+/** Minimal tree-view descriptor surface resolved from the workbench services. */
 interface CelTreeView {
+	/** Data provider attached to the tree view; the workbench renders only when set. */
 	dataProvider:
 		| undefined
 		| {
@@ -43,12 +34,16 @@ interface CelTreeView {
 				isTreeEmpty?: boolean;
 		  };
 
+	/** Optional view title. */
 	title?: string;
 
+	/** Optional view description. */
 	description?: string | undefined;
 
+	/** Optional empty-state message. */
 	message?: string | undefined;
 
+	/** Requests a refresh of the tree data. */
 	refresh?(
 		treeItems?: readonly unknown[],
 
@@ -56,12 +51,15 @@ interface CelTreeView {
 	): Promise<void>;
 }
 
+/** Workbench services subset used by the tree-view bridge. */
 interface CelServices {
+	/** Looks up the live tree view for `viewId`, or returns `null`. */
 	TreeViewByViewId?: (viewId: string) => CelTreeView | null;
 
 	[key: string]: unknown;
 }
 
+/** Installs the tree-view bridge listeners. */
 export default async (Dependencies: {
 	GetServices: () => CelServices | null;
 
@@ -69,14 +67,8 @@ export default async (Dependencies: {
 }): Promise<void> => {
 	const { GetServices, Invoke } = Dependencies;
 
-	// Map Cocoon's `{handle, label: string, isCollapsed, icon: string}`
-	// wire shape (from `RequestRoutingHandler.$provideTreeChildren`)
-	// into the workbench's `ITreeItem` shape. The fields the tree
-	// renderer actually reads are `handle`, `collapsibleState`, and
-	// `label: { label: string }`. Icons can be promoted to `iconPath`
-	// once Mountain starts returning URI components - keep the
-	// field name `icon` exposed on the extended shape so side-panel
-	// observers can still use it.
+	// Map Cocoon's `{handle, label: string, isCollapsed, icon: string}` wire shape (from `RequestRoutingHandler.$provideTreeChildren`) into the workbench's `ITreeItem` shape. The fields the tree renderer reads are `handle`, `collapsibleState`, and `label: { label: string }`; `icon` stays exposed as a string for side-panel observers.
+	/** Converts one Cocoon tree item wire record into a workbench `ITreeItem`. */
 	const ToTreeItem = (
 		Raw: unknown,
 
@@ -147,6 +139,7 @@ export default async (Dependencies: {
 		};
 	};
 
+	/** Fetches and converts the children of `Element` for `ViewID`, emitting `cel:tree-view:items`. */
 	const ProvideChildren = async (
 		ViewID: string,
 
@@ -213,11 +206,10 @@ export default async (Dependencies: {
 		}
 	};
 
-	// Pending attaches: views whose extension contributes the
-	// `viewsRegistry` registration AFTER our `cel:tree-view:create`
-	// event fires (gitlens, clangd, dependencies all hit this -
-	// their views activate ~3-5 s into boot, well after the original
-	// 750 ms retry window expired). Each attempt-attach call adds to
+	// `cel:tree-view:create` attaches a data provider only when the view is
+	// already resolvable; there is no pending-attach retry for views whose
+	// extension activates later.
+	/** Attaches the data provider and Mountain event forwarders to a resolved tree view. */
 	const AttachToDescriptor = (
 		ViewID: string,
 
@@ -278,6 +270,7 @@ export default async (Dependencies: {
 		}
 	};
 
+	/** Resolves the tree view for `ViewID` and attaches to it when present. */
 	const AttachDataProvider = (ViewID: string): void => {
 		const Services = GetServices();
 
@@ -291,6 +284,7 @@ export default async (Dependencies: {
 		}
 	};
 
+	/** Attaches the provider for a single `cel:tree-view:create` entry. */
 	const HandleTreeViewCreate = (Entry: {
 		viewId?: string;
 
@@ -379,6 +373,7 @@ export default async (Dependencies: {
 	// Tree view interaction events: selection, collapse, expand, visibility.
 	// When the VS Code workbench fires these, forward to Mountain so Cocoon
 	// can fire the corresponding TreeView.onDid* events to extensions.
+	/** Forwards a workbench tree-view interaction event to Mountain over `MountainIPCInvoke`. */
 	const ForwardTreeViewEvent = (
 		channel: string,
 

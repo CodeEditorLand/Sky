@@ -23,6 +23,7 @@ export type SkyChannelName =
 	| "sky://decoration/createTextEditorDecorationType"
 	| "sky://decoration/disposeTextEditorDecorationType"
 	| "sky://decoration/set-ranges"
+	| "sky://diagnostic/get-boot-marks"
 	| "sky://diagnostics/changed"
 	| "sky://dialog/open"
 	| "sky://dialog/save"
@@ -69,6 +70,7 @@ export type SkyChannelName =
 	| "sky://scm/registerGroup"
 	| "sky://scm/unregister"
 	| "sky://scm/updateGroup"
+	| "sky://search/progress"
 	| "sky://security/incident"
 	| "sky://statusbar/create"
 	| "sky://statusbar/dispose"
@@ -165,7 +167,7 @@ export const SkyChannels: ReadonlyArray<{
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Commands/Execute.rs"
 		],
-		"ListenedFromSky": false
+		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://configuration/changed",
@@ -197,7 +199,7 @@ export const SkyChannels: ReadonlyArray<{
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs",
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs"
 		],
-		"ListenedFromSky": false
+		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://debug/consoleAppend",
@@ -258,7 +260,7 @@ export const SkyChannels: ReadonlyArray<{
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
 		],
-		"ListenedFromSky": false
+		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://decoration/createTextEditorDecorationType",
@@ -275,6 +277,11 @@ export const SkyChannels: ReadonlyArray<{
 		"EmittedFrom": [
 			"Element/Vine/Configuration/Source/Server/Notification/SetTextEditorDecorations.rs"
 		],
+		"ListenedFromSky": true
+	},
+	{
+		"Name": "sky://diagnostic/get-boot-marks",
+		"EmittedFrom": [],
 		"ListenedFromSky": true
 	},
 	{
@@ -309,7 +316,7 @@ export const SkyChannels: ReadonlyArray<{
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs"
 		],
-		"ListenedFromSky": false
+		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://editor/apply-text-edits",
@@ -402,7 +409,7 @@ export const SkyChannels: ReadonlyArray<{
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
 		],
-		"ListenedFromSky": false
+		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://languages/setDocumentLanguage",
@@ -564,7 +571,6 @@ export const SkyChannels: ReadonlyArray<{
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Sky.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/SCM/RegisterSCMProvider.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/RegisterSCMProvider.rs",
 			"Element/Vine/Configuration/Source/Server/Notification/RegisterSCMProvider.rs"
 		],
 		"ListenedFromSky": true
@@ -590,6 +596,14 @@ export const SkyChannels: ReadonlyArray<{
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Sky.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/SCM/UpdateSCMGroup.rs",
 			"Element/Vine/Configuration/Source/Server/Notification/UpdateSCMGroup.rs"
+		],
+		"ListenedFromSky": true
+	},
+	{
+		"Name": "sky://search/progress",
+		"EmittedFrom": [
+			"Element/Mountain/Configuration/Source/Environment/SearchProvider.rs",
+			"Element/Mountain/Configuration/Source/Environment/SearchProvider.rs"
 		],
 		"ListenedFromSky": true
 	},
@@ -649,14 +663,14 @@ export const SkyChannels: ReadonlyArray<{
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs",
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Storage/Router.rs"
 		],
-		"ListenedFromSky": false
+		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://task/completed",
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
 		],
-		"ListenedFromSky": false
+		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://task/execute",
@@ -735,7 +749,7 @@ export const SkyChannels: ReadonlyArray<{
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/IPC/SkyEmit.rs"
 		],
-		"ListenedFromSky": false
+		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://test/registered",
@@ -813,7 +827,7 @@ export const SkyChannels: ReadonlyArray<{
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs"
 		],
-		"ListenedFromSky": false
+		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://webview/create",
@@ -836,7 +850,7 @@ export const SkyChannels: ReadonlyArray<{
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs"
 		],
-		"ListenedFromSky": false
+		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://webview/message",
@@ -857,7 +871,7 @@ export const SkyChannels: ReadonlyArray<{
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
 		],
-		"ListenedFromSky": false
+		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://webview/registerCustomEditor",
@@ -902,7 +916,7 @@ export const SkyChannels: ReadonlyArray<{
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs"
 		],
-		"ListenedFromSky": false
+		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://webview/unregisterCustomEditor",
@@ -933,7 +947,7 @@ export const SkyChannels: ReadonlyArray<{
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/OnDidChangeMaximizeState.rs",
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/UnmaximizeWindow.rs"
 		],
-		"ListenedFromSky": false
+		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://window/showTextDocument",
@@ -953,7 +967,7 @@ export const SkyChannels: ReadonlyArray<{
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Workspaces/EnterWorkSpace.rs"
 		],
-		"ListenedFromSky": false
+		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://workspace/save",
@@ -977,4 +991,4 @@ export const SkyChannels: ReadonlyArray<{
 	}
 ] as const;
 
-export const SkyChannelCount = 127;
+export const SkyChannelCount = 129;

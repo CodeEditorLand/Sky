@@ -1,25 +1,27 @@
 /**
+ * # Sky/Source/Function/Sky/Bridge/InstallUIRequests.ts: answers Mountain UI request channels and resolves them back over `ResolveUIRequest`.
+ *
  * @module Bridge/InstallUIRequests
  *
- * ---- UI dialogs / notifications ----
+ * ## Contract
  *
- * Handles the three Mountain-emitted request channels that require a
- * `ResolveUIRequest` round-trip back to Mountain:
+ * - Default export `(Dependencies) -> Promise<void>` registers handlers for `SkyEvent.UIShowMessageRequest`, `SkyEvent.UIShowInputBoxRequest` and `SkyEvent.UIShowQuickPickRequest`.
+ * - Every request carrying a `RequestIdentifier` MUST be answered with `ResolveUIRequest(RequestIdentifier, Result)`; message requests resolve the clicked action title or `null`, input boxes resolve the entered string or `undefined`, quick picks resolve the selected item(s) or `null`.
+ * - Show-message requests with actions prefer `__CEL_SERVICES__.Notification.notify` with a 60 s null fallback, then fall back to `window.confirm`/`window.prompt`; requests without actions call `ShowNotification` and resolve `null`.
+ * - Input-box requests prefer `__CEL_SERVICES__.QuickInput.createInputBox`, then fall back to `window.prompt`; quick-pick requests prefer `createQuickPick`, then fall back to `Relay("cel:quickpick:show", ...)` with a 30 s timer and a `cel:quickpick:resolve` listener.
  *
- *   sky://ui/show-message-request         - showInformationMessage / showWarning...
- *   sky://ui/show-input-box-request       - showInputBox (window.prompt fallback)
- *   sky://ui/show-quick-pick-request      - showQuickPick (DOM event + fallback)
+ * ## Limits
  *
- * Mountain emits these and then waits on a oneshot keyed by
- * `RequestIdentifier`. We MUST send back a `ResolveUIRequest`
- * invocation with the exact same identifier or the 300s timeout in
- * `UserInterfaceProvider` fires.
+ * - The legacy passive show-message shape (`{ severity, message, actions }` without `RequestIdentifier`) only calls `ShowNotification` and sends no resolve.
+ * - `window.confirm`/`window.prompt` and the DOM quick-pick path are blocking/synchronous browser dialogs; the DOM quick-pick resolves from items marked `picked` if no `cel:quickpick:resolve` arrives.
+ * - Service calls are wrapped in `try`/`catch` and fall through to the browser fallback on error.
  */
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { Relay } from "./Relay.js";
 
+/** Installs the UI request handlers on the supplied channels. */
 export default async (Dependencies: {
 	Register: (
 		Channel: string,
@@ -45,7 +47,7 @@ export default async (Dependencies: {
 }): Promise<void> => {
 	const { Register, ShowNotification, ResolveUIRequest } = Dependencies;
 
-	// Atom Q1: Mountain emits this for *every* showMessage call regardless
+	// Mountain emits this for *every* showMessage call regardless
 	// of whether actions are provided. Two shapes land here:
 	//   Legacy/passive : { severity, message, actions }
 	//   Promise/pending: { RequestIdentifier, Payload: { Severity, Message, Options } }
@@ -392,7 +394,7 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 				}
 			}
 
-			// CustomEvent path - existing behaviour
+			// CustomEvent path when IQuickInputService is unavailable.
 			Relay("cel:quickpick:show", { Items, Options, RequestIdentifier });
 
 			const FallbackTimer = window.setTimeout(() => {

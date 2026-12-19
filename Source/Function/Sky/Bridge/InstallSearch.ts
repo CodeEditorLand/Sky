@@ -1,23 +1,23 @@
 /**
+ * # Sky/Source/Function/Sky/Bridge/InstallSearch.ts: registers a Land-native search result provider backed by Mountain search IPC.
+ *
  * @module Bridge/InstallSearch
  *
- * ---- Search result provider (Land-native) ----
+ * ## Contract
  *
- * Stock VS Code web's `RemoteSearchService` constructs a
- * `LocalFileSearchWorkerClient` which calls
- * `HTMLFileSystemProvider.getHandle(folderUri)` to obtain a File System
- * Access API directory handle. Land's filesystem goes through Mountain
- * over Tauri IPC, not the browser's FSA API, so the handle resolve
- * returns `undefined` and the search viewlet silently returns zero
- * results. The fix: register a provider that routes to Mountain's
- * existing `search:findFiles` / `search:findInFiles` handlers via
- * `MountainIPCInvoke`. Registered for the `file` scheme under both
- * SearchProviderType.file (0) and SearchProviderType.text (1) so both
- * the Search viewlet text queries and file-name filter hit it.
+ * - Default export `(Dependencies) -> Promise<void>` registers `Provider` for the `file` scheme under search types `0` (file) and `1` (text) via `__CEL_SERVICES__.Search.registerSearchResultProvider`, then returns.
+ * - `fileSearch` calls `Channel.SearchFindFiles` with `[Glob, null, MaxResults]` through `RequestWithCorrelation` and returns `{ limitHit, messages, results }`; `textSearch` calls `Channel.SearchFindInFiles` with `[Pattern, IsRegex, IsCaseSensitive, IsWordMatch, Include, Exclude, MaxResults, null, ClientID]` and returns file matches shaped as `{ resource, results: [{ previewText, rangeLocations }] }`.
+ * - `textSearch` subscribes to `sky://search/progress` batches keyed by `ClientID`, forwards undelivered files to `OnProgress`, and removes the handler in `finally`.
+ * - `MatchFromHit` accepts Mountain's per-file `{ resource, matches: [{ preview, line_number, columns?, contextBefore?, contextAfter? }] }` shape and maps ranges as 0-based line/column for both `source` and `preview`.
+ * - `MUST` return real `URI` objects (via `__CEL_SERVICES__.URI.file`) so workbench dedup can call `.with()` and `.toString()`.
  *
- * Registration is best-effort - if `__CEL_SERVICES__.Search` isn't
- * populated yet (workbench still booting), wait for the
- * `cel:workbench-ready` event fired by ExposeWorkbenchAccessor.
+ * ## Limits
+ *
+ * - Registration is attempted once at install; when `__CEL_SERVICES__.Search` is not populated it returns `false` and is not retried.
+ * - `FolderFromQuery` extracts only the first folder query and is currently unused; Mountain's file search is called without a folder root.
+ * - `fileSearch` approximates fuzzy matching with a `**/*<pattern>*` glob and uses only the first include/exclude pattern key.
+ * - When `URI` is unavailable, `MakeFileURI` returns a POJO without `.with()`, which the workbench dedup path will reject.
+ * - IPC errors are reported through `ToMountain` and return empty results rather than throwing.
  */
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
@@ -28,13 +28,18 @@ import {
 } from "./Correlation.js";
 import { ToMountain } from "./Diagnostic.js";
 
+/** Minimal URI shape used by the provider. */
 interface CelURI {
+	/** URI scheme, e.g. `file`. */
 	readonly scheme: string;
 
+	/** Path component. */
 	readonly path: string;
 
+	/** Platform filesystem path. */
 	readonly fsPath: string;
 
+	/** Returns a copy with the given components replaced. */
 	with(change: {
 		scheme?: string;
 
@@ -43,14 +48,19 @@ interface CelURI {
 		path?: string;
 	}): CelURI;
 
+	/** Serialises the URI, optionally skipping encoding. */
 	toString(skipEncoding?: boolean): string;
 }
 
+/** URI constructor surface resolved from the workbench services. */
 interface CelURICtor {
+	/** Creates a `file:` URI from a filesystem path. */
 	file(path: string): CelURI;
 
+	/** Parses a URI string. */
 	parse(value: string, strict?: boolean): CelURI;
 
+	/** Builds a URI from components. */
 	from(components: {
 		scheme: string;
 
@@ -60,7 +70,9 @@ interface CelURICtor {
 	}): CelURI;
 }
 
+/** Subset of the workbench search service used for provider registration. */
 interface CelSearchService {
+	/** Registers a result provider for `scheme` and search `type`, returning a disposable. */
 	registerSearchResultProvider(
 		scheme: string,
 
@@ -70,6 +82,7 @@ interface CelSearchService {
 	): { dispose(): void };
 }
 
+/** Installs the search provider once; retries nothing when workbench services are not ready. */
 export default async (Dependencies: {
 	GetServices: () => {
 		Search?: CelSearchService;
@@ -174,12 +187,8 @@ export default async (Dependencies: {
 	//
 	// **Workbench shape**: `IFileMatch` is one entry per file with
 	// `results[]` carrying every per-line match (`preview` + range).
-	// The previous adapter read `Hit.uri` / `Hit.lineNumber` /
-	// `Hit.preview` (flat per-hit shape) - none of those fields
-	// exist in Mountain's response, so every search produced
-	// `resource = MakeFileUri("")` and an empty results array. The
-	// workbench's dedup map saw N "matches in <empty path>" rows
-	// and merged them away to nothing visible.
+	// A flat per-hit fallback (`uri`, `lineNumber`, `preview`) is also
+	// accepted when `matches` is absent.
 	const MatchFromHit = (Hit: any) => {
 		const Raw = String(Hit?.resource ?? Hit?.uri ?? "");
 
@@ -252,11 +261,9 @@ export default async (Dependencies: {
 				// which is why the search panel showed 0 results
 				// despite Mountain returning 2560 line-matches.
 				//
-				// `source`: 1-based line, 1-based column - the
-				// position in the original file that matched.
-				// `preview`: 1-based line=1, 1-based column - the
-				// position WITHIN `previewText` for highlight
-				// underlining.
+				// `source` is the 0-based line/column in the original file
+				// that matched; `preview` is the 0-based line/column
+				// within `previewText` for highlight underlining.
 				//
 				// When Mountain didn't supply columns (older ripgrep
 				// path or zero-width match), produce a single full-
@@ -265,12 +272,7 @@ export default async (Dependencies: {
 				// indexes `_fullPreviewLines[startLineNumber]` directly,
 				// then +1's both axes when constructing the editor
 				// `Range`. So both `source` and `preview` must be
-				// fully 0-based here. Earlier shape was 1-based on the
-				// preview, which made `previewLines[1]` === undefined
-				// for single-line previews and produced
-				// "undefined is not an object (evaluating
-				// 'this._oneLinePreviewText.substring')". Source was
-				// also off-by-one (line and column too high by 1).
+				// fully 0-based here.
 				const SourceLine = Math.max(0, M.lineNumber - 1);
 
 				// Context lines ride above/below the matched line inside

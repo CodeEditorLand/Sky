@@ -1,41 +1,45 @@
 /**
- * Editor + Output bridge: routes the close-window, file-open, save-all,
- * applyEdit, showTextDocument, applyEdits, and diff channels into workbench
- * commands; routes the output channel-lifecycle channels into the
- * local OutputChannels map.
+ * # Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput.ts: bridges editor, workspace, window and output channels to workbench commands and output channels.
  *
- * `sky://window/close-requested` is the macOS Cmd+W handler -
- * Mountain has already `prevent_close()`d the underlying Tauri close,
- * so we try to close the active editor first and fall through to
- * `nativeHost:closeWindow` only if the workbench has no editor (welcome
- * screen / empty / not yet installed).
+ * @module Bridge/InstallEditorAndOutput
  *
- * `applyEdit` and `showTextDocument` are round-trip request channels
- * (`{ RequestIdentifier, Payload }`); we MUST call `ResolveUIRequest`
- * on completion or the extension's awaited promise hangs for 300s.
+ * ## Contract
  *
- * `sky://editor/diff` is the round-trip channel for `vscode.diff` /
- * `$scm:openDiff`. The vscode.git extension calls it when the user
- * clicks a staged or unstaged file in the SCM sidebar; Mountain
- * serialises the positional args `[leftUri, rightUri, title?, options?]`
- * and forwards them here. We dispatch `vscode.diff` into the workbench
- * and resolve the round-trip so the extension's awaited promise settles.
+ * - Registers handlers for `WindowCloseRequested`, `EditorOpenDocument`, `EditorSaveAll`, `WorkspaceSave`, `WorkspaceSaveAll`, `WorkspaceSaveAs`, `WorkSpaceApplyEdit`, `WindowShowTextDocument`, `EditorDiff`, `EditorApplyEdits`, and the `OutputCreate`/`OutputAppend`/`OutputClear`/`OutputReplace`/`OutputShow`/`OutputDispose` channels.
+ * - `WindowCloseRequested` tries `workbench.action.closeActiveEditor` when a workbench exists and the active editor count is not `0`, otherwise invokes `nativeHost:closeWindow`.
+ * - Round-trip channels carrying `RequestIdentifier` MUST call `ResolveUIRequest`: `WorkspaceSave` resolves `URIArg ?? null`, `WorkspaceSaveAll` resolves `true`, `WorkspaceSaveAs` resolves `URIArg ?? null`, `WorkSpaceApplyEdit` resolves `true`/`false`, `WindowShowTextDocument` resolves `{ uri, viewColumn }` or `null`, and `EditorDiff` resolves `{ viewColumn }` or `null`.
+ * - `ApplyEntriesToModels(Entries) -> { Bulk, Applied }` prefers `__CEL_SERVICES__.BulkEdit.apply` for text edits and otherwise applies Monaco model edits through `__CEL_SERVICES__.Models`, converting 0-based VS Code ranges (`_start._line`/`_start._character`) to 1-based Monaco ranges.
+ * - `OutputAppend` appends to the in-memory `OutputChannels` map and forwards to `__CEL_SERVICES__.Output.getChannel(channel).append(text)`; `OutputReplace` and `OutputClear` update the map and call `replace`/`clear` when available; `OutputShow` prefers `Output.showChannel(channel, preserveFocus)` and falls back to `workbench.action.output.show`.
+ *
+ * ## Limits
+ *
+ * - `WorkSpaceApplyEdit` file operations (`_type = 1` or `fileEdits`) are sent fire-and-forget to `Channel.FileWriteFile`/`Channel.FileRename`/`Channel.FileDelete` and their failures are swallowed.
+ * - `WorkSpaceApplyEdit` resolves `true` regardless of whether any model edit applied (`Applied || RawEdits.length === 0 ? true : true`).
+ * - `WorkspaceSaveAs` ignores `URIArg` when invoking `workbench.action.files.saveAs` and only echoes it in the resolve.
+ * - `OutputDispose` removes the in-memory map entry only and does not dispose the live `IOutputService` channel.
+ * - Handler errors are logged through `ToMountain` and swallowed; output service calls are wrapped in `try`/`catch`.
  */
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { ToMountain } from "./Diagnostic.js";
 
+/** Invokes a Mountain IPC command. */
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 
+/** Resolves a pending Mountain UI request by identifier. */
 type ResolveUIRequest = (RequestId: string, Result: unknown) => unknown;
 
+/** Workbench surface used by the editor bridge. */
 interface Workbench {
+	/** Workbench command service. */
 	commands: { executeCommand: (id: string, ...args: unknown[]) => any };
 
+	/** Environment service exposing `openUri`. */
 	env: { openUri(target: unknown): Promise<boolean> };
 }
 
+/** Installs the editor, workspace, window and output channel handlers. */
 export default async (Dependencies: {
 	Register: (
 		Channel: string,
@@ -71,15 +75,16 @@ export default async (Dependencies: {
 		OutputChannels,
 	} = Dependencies;
 
+	/** Swallows rejection from an optional promise-like value. */
 	const SwallowCatch = (Promise: { catch?: (h: () => void) => void }) =>
 		Promise?.catch?.(() => undefined);
 
 	// Shared apply path for `sky://workspace/applyEdit` and
-	// `sky://editor/applyEdits`: IBulkEditService when exposed (handles
-	// rename/create/delete too), direct Monaco model edits as fallback.
-	// Entries carry `{ resource|uri, edits|textEdits }`; ranges may be
-	// VS Code 0-based (`_start._line`) or Monaco 1-based
-	// (`startLineNumber`).
+	// `sky://editor/applyEdits`: IBulkEditService when exposed, direct
+	// Monaco model edits as fallback. Entries carry `{ resource|uri,
+	// edits|textEdits }`; ranges may be VS Code 0-based (`_start._line`)
+	// or Monaco 1-based (`startLineNumber`).
+	/** Applies entry text edits via `BulkEdit.apply` when available, else direct Monaco model edits. */
 	const ApplyEntriesToModels = async (
 		Entries: any[],
 	): Promise<{ Bulk: boolean; Applied: boolean }> => {
@@ -165,6 +170,7 @@ export default async (Dependencies: {
 
 		// Handle VS Code 0-based ranges (_start._line from extHostTypes)
 		// and already-1-based Monaco ranges (startLineNumber).
+		/** Converts a VS Code 0-based line or 1-based Monaco line to 1-based Monaco, falling back to `Fb`. */
 		const ExtL2 = (Value: any, Fb: number): number =>
 			typeof Value?._line === "number"
 				? Value._line + 1
@@ -172,6 +178,7 @@ export default async (Dependencies: {
 					? Value.line + 1
 					: Fb;
 
+		/** Converts a VS Code 0-based character or 1-based Monaco column to 1-based Monaco, falling back to `Fb`. */
 		const ExtC2 = (Value: any, Fb: number): number =>
 			typeof Value?._character === "number"
 				? Value._character + 1
@@ -416,6 +423,7 @@ export default async (Dependencies: {
 					edits: unknown[];
 				}> = [];
 
+				/** Returns the URI unchanged; kept as a hook for future URI normalisation. */
 				const NormalizeURI = (Raw: unknown): unknown => {
 					if (!Raw) return Raw;
 

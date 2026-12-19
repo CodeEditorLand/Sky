@@ -1,27 +1,25 @@
 /**
+ * # Sky/Source/Function/Sky/Bridge/InstallWebView.ts: bridges webview panel, view and custom-editor channels to the workbench webview services.
+ *
  * @module Bridge/InstallWebView
  *
- * ---- Webview extensions ----
+ * ## Contract
  *
- * Covers `sky://webview/create`, `sky://webview/set-html`,
- * `sky://webview/updateView`, `sky://webview/postMessage`,
- * `sky://webview/registerView`, `sky://webview/unregisterView`,
- * `sky://webview/registerCustomEditor`, and
- * `sky://webview/unregisterCustomEditor`.
+ * - Registers handlers for `WebviewCreate`, `WebviewSetHTML`, `WebviewSetTitle`, `WebviewSetIconPath`, `WebviewUpdateView`, `WebviewSetOptions`, `WebviewPostMessage`, `WebviewRegisterView`, `WebviewUnregisterView`, `WebviewReveal`, `WebviewDispose`, `WebviewRegisterCustomEditor` and `WebviewUnregisterCustomEditor`.
+ * - `WebviewCreate` reads `{ handle, viewType, title, options }` or positional `args`, tries `__CEL_SERVICES__.WebviewPanels.openWebview` with origin `webview-panel-${ViewType}`, stores `{ input, webview }` in `__CEL_WEBVIEW_VIEWS_BY_HANDLE__`, wires `onMessage` → `cocoon:notify` `webview.message`, `onWillDispose` → `webview.dispose`, active-editor changes → `webview.viewState`, and replays pending HTML; on failure stores a placeholder `{ _isPlaceholder: true, _pendingHtml }` with `html` getter/setter.
+ * - `WebviewSetHTML` relays `cel:webview:set-html`, caches HTML by viewId and handle in `__CEL_WEBVIEW_PENDING_HTML__`/`__CEL_WEBVIEW_PENDING_HTML_BY_HANDLE__`, and applies it through `ApplyHTMLToWebView` to a parked view; the first set-html logs a snapshot to `ToMountain` and `__CEL_LAST_SET_HTML_INFO__`.
+ * - `WebviewRegisterView` registers a resolver with `__CEL_SERVICES__.WebviewViews.register(ViewID, { resolve })`, parks the resolved `WebviewView` by viewId and handle, replays pending HTML, forwards message/viewState/dispose notifications to Cocoon, and sends `cocoon:request` `webview.resolveView` with a 10 s timeout that always resolves.
+ * - `WebviewRegisterCustomEditor` registers capabilities with `CustomEditor.registerCustomEditorCapabilities` and, when a selector and priority exist, registers glob patterns with `EditorResolver.registerEditor` using `priority.option` and a `createEditorInput` that throws to defer to the built-in factory.
+ * - `MUST` resolve panel/view handles from the payload or positional `args` so Cocoon and Mountain payload shapes both work.
  *
- * `sky://webview/create` - extension called
- * `vscode.window.createWebviewPanel(viewType, title, showOptions, options)`.
- * Cocoon's `WindowNamespace.ts:createWebviewPanel` emits this with
- * payload `{ method: "webview.create", handle, args: [Handle, ViewType,
- * Title, ShowOptions, Options] }` (or canonicalised via Mountain's
- * Effect dispatcher). Without a Sky-side handler, panel-mode
- * webviews (createWebviewPanel) had no parked target and any
- * subsequent `webview.setHtml` arriving for the same handle was
- * silently dropped by the registry lookup. Park a placeholder under
- * the handle so the set-html listener has SOMETHING to find;
- * downstream wiring to a real workbench WebviewPanel via
- * `IWebviewWorkbenchService` is a follow-up batch (the workbench
- * service isn't in `__CEL_SERVICES__` yet - see ExposeWorkbenchAccessor).
+ * ## Limits
+ *
+ * - When `openWebview` is unavailable or throws, the placeholder never paints and only caches `_pendingHtml`.
+ * - `WebviewSetOptions` looks handles up in `__CEL_WEBVIEW_VIEWS__` and `__CEL_WEBVIEW_PANELS__`; `__CEL_WEBVIEW_PANELS__` is not populated by this module.
+ * - `WebviewSetIconPath` only relays the DOM event and does not update a parked panel.
+ * - `WebviewUnregisterCustomEditor` disposes every registered capability because it has no handle-to-viewType index.
+ * - Custom-editor save reverse-RPC is not wired; only capabilities and editor-resolver registration are provided.
+ * - Most handler failures are swallowed; diagnostic output goes through `ToMountain`.
  */
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
@@ -30,6 +28,7 @@ import { TauriInvoke } from "../../Polyfill/Tauri.js";
 import { ToMountain } from "./Diagnostic.js";
 import { Relay, SimpleRelay } from "./Relay.js";
 
+/** Installs the webview panel, webview view and custom-editor handlers. */
 export default async (Dependencies: {
 	Register: (
 		Channel: string,
@@ -52,8 +51,10 @@ export default async (Dependencies: {
 	// or `undefined` and is dropped. Park the html keyed by viewId AND
 	// handle so a late resolve can replay it onto the real workbench
 	// `IOverlayWebview` via `setHtml(html)`.
+	/** Pending webview HTML keyed by viewId. */
 	const PendingWebViewHTML = new Map<string, string>();
 
+	/** Pending webview HTML keyed by panel handle. */
 	const PendingWebViewHTMLByHandle = new Map<string | number, string>();
 
 	(globalThis as any).__CEL_WEBVIEW_PENDING_HTML__ = PendingWebViewHTML;
@@ -63,6 +64,7 @@ export default async (Dependencies: {
 
 	(globalThis as any).__CEL_WEBVIEW_APPLY_HTML__ = ApplyHTMLToWebView;
 
+	/** Whether the first `WebviewCreate` diagnostic has been emitted. */
 	let WebViewCreateFirstLogged = false;
 
 	await Register(SkyEvent.WebviewCreate, (Payload: any) => {
@@ -99,11 +101,11 @@ export default async (Dependencies: {
 		// Forward panel-mode webview events back to the extension via Cocoon's
 		// notification stream. Stock VS Code's MainThreadWebviewPanels owns
 		// this lifecycle directly; in Land that path is replaced by the
-		// Cocoon proxy in CreateWebviewPanel.ts, so we have to push the
-		// workbench events back through `cocoon:notify` keyed by the
-		// handle that Cocoon's proxy emitter listens on
-		// (`webview.message:<handle>` / `webview.dispose:<handle>` /
-		// `webview.viewState:<handle>`).
+		// Cocoon proxy in CreateWebviewPanel.ts, so we push the workbench
+		// events back through `cocoon:notify` with method `webview.message`,
+		// `webview.dispose` or `webview.viewState` and a payload carrying
+		// the panel `handle`.
+		/** Sends a `cocoon:notify` webview event to the extension host, ignoring failures. */
 		const NotifyForPanel = (Method: string, NotifyPayload: any) => {
 			try {
 				const Inv = TauriInvoke();
@@ -307,10 +309,11 @@ export default async (Dependencies: {
 				/* swallow */
 			}
 		} else {
-			// Fallback placeholder. Sky's set-html listener will write
-			// to `_pendingHtml` via the html setter; once a future panel
-			// integration arrives the cached `__CEL_WEBVIEW_PENDING_HTML_BY_HANDLE__`
-			// can be replayed onto the real overlay's `setHtml(html)`.
+			// Fallback placeholder used when openWebview is unavailable.
+			// The set-html listener writes to `_pendingHtml` via the html
+			// setter; cached HTML in `__CEL_WEBVIEW_PENDING_HTML_BY_HANDLE__`
+			// can be replayed onto a real overlay's `setHtml(html)` if one
+			// is created later.
 			HandleRegistry.set(Handle, {
 				webview: {
 					_isPlaceholder: true,
@@ -340,8 +343,7 @@ export default async (Dependencies: {
 	// is the kebab-case `sky://webview/set-html` (see `SkyEvent.ts` for
 	// the single source of truth). The earlier camelCase fan-out over
 	// `setTitle`/`setIconPath`/`setHtml` had no matching Mountain emitter
-	// for the first two and the third is now covered by the main bulk
-	// loop via `SkyEvent.WebviewSetHTML`.
+	// for the first two, and the third is covered by `SkyEvent.WebviewSetHTML`.
 	//
 	// Webview-view html-bridge: when a Cocoon-side
 	// `resolveWebviewView` callback sets `view.webview.html = X`,
@@ -353,6 +355,7 @@ export default async (Dependencies: {
 	// viewId and apply the html to its real `webview.html` setter so
 	// the panel paints. Falls back to `cel:webview:set-html` DOM event
 	// for any Sky-side observer that wants the raw payload.
+	/** Whether the first `WebviewSetHTML` diagnostic has been emitted. */
 	let WebViewSetHTMLFirstLogged = false;
 
 	await Register(SkyEvent.WebviewSetHTML, (Payload: any) => {
@@ -453,7 +456,7 @@ export default async (Dependencies: {
 	});
 
 	// Webview-view metadata: Cocoon `view.title = X` / `view.description
-	// = X` / `view.badge = X` setters fire `webview.updateView`
+	// = X` / `view.badge = X` setters fire `webview.updateView`.
 	// `webview.setTitle` - extension set webview panel title via
 	// `panel.title = "..."`. Forward to the parked overlay if available.
 	await Register(SkyEvent.WebviewSetTitle, (Payload: any) => {
@@ -482,10 +485,11 @@ export default async (Dependencies: {
 		SimpleRelay("cel:webview:setIconPath"),
 	);
 
-	// notification with `{handle, viewId, title, description, badge}`.
-	// Apply each non-null field to the parked workbench `WebviewView`.
-	// `null` is the proxy's "explicitly unset" wire form (TS undefined
-	// doesn't survive JSON), so treat null as no-change.
+	// `webview.updateView` notification with `{handle, viewId, title,
+	// description, badge}`. Apply each non-null field to the parked
+	// workbench `WebviewView`. `null` is the proxy's "explicitly unset"
+	// wire form (TS undefined doesn't survive JSON), so treat null as
+	// no-change.
 	await Register(SkyEvent.WebviewUpdateView, (Payload: any) => {
 		const ViewID: string = String(Payload?.viewId ?? "");
 
@@ -553,10 +557,9 @@ export default async (Dependencies: {
 
 	// Webview-view post-message bridge: Cocoon `view.webview.postMessage(msg)`
 	// fires `webview.postMessage` notification with `{handle, viewId,
-	// message}`. The general `sky://webview/post-message` listener
-	// (registered above for raw extension postMessage) dispatches a
-	// `cel:webview:post-message` DOM event regardless. Forward into
-	// the parked workbench view's webview when a viewId match exists.
+	// message}`. This listener relays a `cel:webview:post-message` DOM
+	// event regardless, then forwards into the parked workbench view's
+	// webview when a viewId or handle match exists.
 	await Register(SkyEvent.WebviewPostMessage, (Payload: any) => {
 		const ViewID: string = String(Payload?.viewId ?? "");
 
@@ -616,6 +619,7 @@ export default async (Dependencies: {
 	// `RequestRoutingHandler.ts:294` which fans out to
 	// `Provider.resolveWebviewView(view, ctx)` and the extension
 	// populates `view.webview.html`.
+	/** Map of registered viewId to its Cocoon handle. */
 	const WebviewViewResolvers = new Map<string, number>();
 
 	// Once-per-session diagnostic so we can confirm at-a-glance from
@@ -626,6 +630,7 @@ export default async (Dependencies: {
 	// silently broke the registration chain. Subsequent emits stay quiet
 	// so extension-host re-registration after a hot-reload doesn't spam
 	// the IPC channel.
+	/** Whether the first `WebviewRegisterView` diagnostic has been emitted. */
 	let WebViewRegisterViewFirstLogged = false;
 
 	await Register(SkyEvent.WebviewRegisterView, (Payload: any) => {
@@ -1036,12 +1041,7 @@ export default async (Dependencies: {
 		});
 	});
 
-	// ---- Webview dispose ----
-	// Mountain emits `sky://webview/dispose` from DisposeWebviewPanel.rs,
-	// WebviewDispose.rs, and WebviewDispose gRPC notification when an
-	// extension calls `panel.dispose()`. This handler was previously in
-	// InstallTasksAndDecorations.ts and was accidentally removed.
-	// Without it, panels are never cleaned up and stale DOM nodes accumulate.
+	// ---- Webview reveal ----
 	// `webview.reveal` - extension called `panel.reveal(viewColumn, preserveFocus)`.
 	// Bring the webview panel into view via the parked WebviewInput or view service.
 	await Register(SkyEvent.WebviewReveal, (Payload: any) => {
@@ -1077,6 +1077,11 @@ export default async (Dependencies: {
 		}
 	});
 
+	// ---- Webview dispose ----
+	// Mountain emits `sky://webview/dispose` from DisposeWebviewPanel.rs,
+	// WebviewDispose.rs, and the WebviewDispose gRPC notification when an
+	// extension calls `panel.dispose()`. Drop the handle registry entry and
+	// pending HTML so stale DOM nodes and cached HTML do not accumulate.
 	await Register(SkyEvent.WebviewDispose, (Payload: any) => {
 		const PanelID = Payload?.panelId ?? Payload?.handle ?? "";
 
@@ -1141,12 +1146,13 @@ export default async (Dependencies: {
 	// `{ method: "webview.registerCustomEditor", handle: <number>,
 	//    args: [Handle, ViewType, Options] }` from
 	// `Track/Effect/CreateEffectForRequest/Webview.rs:42`. We fan out
-	// the CustomEvent for any Sky-side observer, then register the
-	// viewType with the workbench's `ICustomEditorService` so the
-	// "Open With..." menu surfaces it. The save reverse-RPC
+	// the CustomEvent for any Sky-side observer, register the viewType
+	// capabilities with `ICustomEditorService` so the "Open With..." menu
+	// surfaces it, and also register matching globs with
+	// `IEditorResolverService` as a fallback. The save reverse-RPC
 	// (workbench → provider) requires deeper `ICustomEditorModelManager`
-	// wiring and is deferred - the registration capability alone is
-	// what makes the viewType discoverable in the editor picker.
+	// wiring and is deferred.
+	/** Registered custom-editor capability disposables keyed by viewType. */
 	const CustomEditorCapabilityHandles = new Map<string, any>();
 
 	await Register(SkyEvent.WebviewRegisterCustomEditor, (Payload: any) => {

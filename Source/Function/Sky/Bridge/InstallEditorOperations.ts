@@ -1,19 +1,29 @@
 /**
+ * # Sky/Source/Function/Sky/Bridge/InstallEditorOperations.ts: bridges editor decorations, edits, reveals and editor-state events to Mountain IPC.
+ *
  * @module Bridge/InstallEditorOperations
  *
- * ---- Editor operations bridge ----
+ * ## Contract
  *
- * Covers:
- *  - `sky://decoration/set-ranges`   (editor.setDecorations)
- *  - `sky://editor/apply-text-edits` (editor.edit)
- *  - Active editor / selection push  (CodeEditorService events → Mountain IPC)
- *  - `sky://editor/revealRange`      (editor.revealRange)
+ * - Registers `SkyEvent.DecorationSetRanges` (routes each batch entry to matching editors via `setDecorationsByType("ext", key, rangesOrOptions)`, falling back to `setDecorations`), `SkyEvent.EditorApplyTextEdits` (applies `{ uri, edits }` through `executeEdits("extension-host", Ops)`), and `SkyEvent.EditorRevealRange` (calls `revealRange(MonacoRange, RevealType)`).
+ * - Editor lookup MUST use full URI equality; unmatched URIs are reported through `ToMountain`.
+ * - Subscribes `CodeEditorService.onDidChangeActiveCodeEditor` to send `sky:editor:activeChanged`, re-subscribes the active editor's cursor selection (`sky:editor:selectionChanged`), scroll (`sky:editor:visibleRangesChanged`, debounced 60 ms) and options (`sky:editor:optionsChanged`) events, disposing the previous selection listener on each switch.
+ * - Wires `onDidChangeModelContent` on existing and added editors, debounced 300 ms per URI and deduped by model version id, sending `sky:model:contentChanged`; `onCodeEditorRemove` clears pending timers, version bookkeeping and listeners.
+ * - Subscribes `TextFile.files.onDidSave`/`TextFile.onDidSave` to send `textFile:save`, `Editor.onDidActiveEditorChange` to hook diff `onDidUpdateDiff` and send `sky:editor:diffInformationChanged`, `Editor.onDidVisibleEditorsChange` to send `sky:editor:visibleChanged` (deduped), and `EditorGroups` group/tab events to send `sky:editor:tabsChanged` (coalesced 16 ms and deduped) and `sky:editor:viewColumnChanged` on moves.
+ *
+ * ## Limits
+ *
+ * - All workbench event wiring is wrapped in `try`/`catch`; if a service is absent at install time it is not retried.
+ * - Listener errors are swallowed; IPC failures are ignored via `.catch(() => {})`.
+ * - Range conversion accepts both VS Code 0-based (`_start._line`/`_start._character`) and Monaco 1-based (`startLineNumber`/`startColumn`) shapes; missing values default to line/column `1`.
+ * - `sky:editor:optionsChanged` reads `tabSize` via `getOptions().get(undefined)`, so the tab size is only reported if that call returns a number.
  */
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { ToMountain } from "./Diagnostic.js";
 
+/** Installs the editor operations handlers and workbench event subscriptions. */
 export default async (Dependencies: {
 	Register: (
 		Channel: string,
@@ -41,7 +51,7 @@ export default async (Dependencies: {
 	// Mountain emits this when an extension calls
 	// `editor.setDecorations(type, ranges)`. We route each entry to
 	// ICodeEditorService → find editor by URI →
-	// `editor.setDecorations(key, ranges)`. The payload is
+	// `editor.setDecorationsByType("ext", key, ranges)`. The payload is
 	// `{ batch: [{ decorationTypeKey, uri, rangesOrOptions }] }`.
 	await Register(SkyEvent.DecorationSetRanges, (Payload: any) => {
 		const Services = GetServices();
@@ -215,6 +225,7 @@ export default async (Dependencies: {
 		// Resolve the view column (1-based) for the active editor group.
 		// `EditorGroups.activeGroup.index` is 0-based, so we add 1.
 		// Falls back to 1 when the service isn't yet available.
+		/** Resolves the active group's 1-based view column, defaulting to `1`. */
 		const GetViewColumn = (): number => {
 			try {
 				const Groups = (Services as any)?.EditorGroups;
@@ -413,6 +424,7 @@ export default async (Dependencies: {
 			// down in `onCodeEditorRemove` so stale closures stop firing.
 			const ContentDisposables = new Map<unknown, () => void>();
 
+			/** Sends the model content for `Ed` if its version changed since the last flush. */
 			const FlushChanges = (Ed: any) => {
 				const Uri = Ed?.getModel?.()?.uri?.toString?.();
 
@@ -432,6 +444,7 @@ export default async (Dependencies: {
 				}).catch(() => {});
 			};
 
+			/** Wires a debounced content listener onto `Ed` once and stores its disposable. */
 			const SetupEditorListener = (Ed: any) => {
 				if (!Ed || (Ed as any).__celContentListened) return;
 
@@ -578,6 +591,7 @@ export default async (Dependencies: {
 		if (EditorService?.onDidActiveEditorChange) {
 			let DiffDisposable: (() => void) | null = null;
 
+			/** Re-hooks the active diff editor control, tearing down the previous subscription first. */
 			const HookDiff = () => {
 				// Tear down any previous diff subscription so we never
 				// accumulate listeners across editor switches.
@@ -614,6 +628,7 @@ export default async (Dependencies: {
 					const OriginalURI =
 						Original?.getModel?.()?.uri?.toString?.() ?? null;
 
+					/** Sends the current line changes and diff URIs to Mountain. */
 					const Emit = () => {
 						try {
 							// `getLineChanges()` returns the diff hunk
@@ -761,6 +776,7 @@ export default async (Dependencies: {
 
 			let TabsFlushTimer: ReturnType<typeof setTimeout> | null = null;
 
+			/** Builds and sends the current tab-group snapshot if it differs from the last sent one. */
 			const FlushTabsNow = () => {
 				try {
 					const Groups: any[] = EditorGroups.groups ?? [];
@@ -807,6 +823,7 @@ export default async (Dependencies: {
 			// One click fires up to four of the wired events in close
 			// succession - coalesce them into a single flush per frame;
 			// the snapshot dedupe above stays as the second guard.
+			/** Coalesces tab-change events into one `FlushTabsNow` call 16 ms later. */
 			const FlushTabs = () => {
 				if (TabsFlushTimer !== null) clearTimeout(TabsFlushTimer);
 
@@ -835,6 +852,7 @@ export default async (Dependencies: {
 			// `View: Move Editor to Group` command). The group's event
 			// carries `{editor, target?}` - target identifies the
 			// destination group when the move is cross-group.
+			/** Sends the destination view column for an editor moved between groups. */
 			const NotifyViewColumnChange = (
 				MovedEditor: any,
 
@@ -868,6 +886,7 @@ export default async (Dependencies: {
 				}
 			};
 
+			/** Wires tab-change and editor-move listeners onto a group once. */
 			const HookGroup = (G: any) => {
 				try {
 					if (!G || G.__celTabsHooked) return;
@@ -900,7 +919,8 @@ export default async (Dependencies: {
 	// Mountain emits this when an extension calls
 	// `editor.revealRange(range, revealType)`.
 	// Payload: `{ uri, range: {startLineNumber, startColumn,
-	// endLineNumber, endColumn}, revealType }`.
+	// endLineNumber, endColumn}, revealType }`, or a 0-based
+	// `range.start`/`range.end` fallback.
 	// RevealType enum: 0=Simple, 1=Center, 2=CenterIfOutsideViewport,
 	// 3=NearTop, 4=NearTopIfOutsideViewport
 	await Register(SkyEvent.EditorRevealRange, (Payload: any) => {
@@ -932,8 +952,9 @@ export default async (Dependencies: {
 
 				Matched = true;
 
-				// Monaco range is 1-based; payload already in Mountain
-				// 1-based form.
+				// Payload is 1-based when endLineNumber/endColumn are
+				// present; the 0-based `range.end`/`range.start` fallback
+				// is converted by adding 1.
 				const MonacoRange = {
 					endColumn: R?.endColumn ?? (R?.end?.character ?? 0) + 1,
 					endLineNumber: R?.endLineNumber ?? (R?.end?.line ?? 0) + 1,

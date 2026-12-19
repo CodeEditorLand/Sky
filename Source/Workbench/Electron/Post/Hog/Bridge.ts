@@ -1,64 +1,84 @@
 /**
- * PostHog analytics bridge - semantic events by component.
+ * # Sky/Source/Workbench/Electron/Post/Hog/Bridge.ts: development-only PostHog analytics bridge with throttled marks and error capture.
  *
- * Guarded by import.meta.env.DEV - Vite dead-code-eliminates in production.
+ * @module Workbench/Electron/Post/Hog/Bridge
  *
- * Event taxonomy (filterable in PostHog by $component):
- *   land:exthost:*   - Extension host lifecycle, activation, errors
- *   land:cocoon:*    - Cocoon sidecar gRPC, bootstrap, health
- *   land:wind:*      - Wind service layer, Effect-TS bootstrap
- *   land:sky:*       - Sky rendering, Astro, Workbench DOM
- *   land:ipc:*       - IPC channel calls and failures
- *   land:vscode:*    - VS Code workbench internals
- *   land:console:*   - Intercepted console.error/warn
- *   land:resource:*  - Failed script/image/CSS loads
- *   land:boot:*      - Boot timing, navigation performance
- *   land:session:*   - Session start/end
+ * ## Contract
  *
- * All events carry $component for PostHog filtering.
- * Marks are batched per-component (max 10 per flush, 2s window).
- * Errors always sent immediately via captureException.
+ * - Side-effect module: when `import.meta.env.DEV` is true, `Initialize()` runs; it returns immediately in production and when `LoadPostHog()` returns null.
+ * - `PostHogEnabled` is true only when `Capture !== "false"` and `Report !== "false"`; `Capture=false` disables PostHog regardless of `Report`.
+ * - Reads configuration from `import.meta.env`: `Authorize` (API key), `Beam` (host, default `https://eu.i.posthog.com`), `Throttle` (default `5`), `Buffer` (default `3000`), `Batch` (default `20`), `Brand`, `Replay`, `Ask` and `Cap` (default `7`).
+ * - `LoadPostHog` injects `array.js` from the assets host and initialises PostHog with autocapture, pageview, pageleave, uncaught-error and unhandled-rejection capture disabled, memory persistence, and per-name rate limiting.
+ * - Marks from `PerformanceObserver` (`mark` and `measure` entries whose name starts with `land:`) are routed by `ComponentMap` to per-component buffers and flushed in chunks of `Batch` every `Buffer` ms; names containing `error` go immediately to `captureException`.
+ * - `capture` is throttled per event name (`Throttle * 2` per 10 s window); `captureException` is throttled per 200-character message signature and by a global `Cap` limit per 10 s window; dropped counts are reported every 10 s as `land:sky:throttle-dropped`.
+ * - Installs `window.onerror`, `unhandledrejection`, `console.error`/`console.warn` wrappers, `window._Catch`, a capture-phase resource error listener, `load` boot timing and `visibilitychange` session start/end/flush hooks.
+ * - Event taxonomy categories: `exthost`, `cocoon`, `wind`, `sky`, `ipc`, `vscode`, `console`, `resource`, `boot`, `session`; all events carry `$component`.
+ *
+ * ## Limits
+ *
+ * - Development only: production builds skip initialisation, so no analytics, wrappers or listeners are installed.
+ * - Network failure or a missing script resolves `LoadPostHog()` to null and leaves analytics off.
+ * - Throttling drops events by design; dropped counts are aggregated and emitted once per 10 s window.
+ * - `console.error`/`console.warn` wrappers call the original methods first; `console.warn` emits only a `land:console:warn` mark, not a PostHog event.
  */
 
 declare global {
 	interface ImportMetaEnv {
+		/** PostHog project API key. */
 		readonly Authorize?: string;
 
+		/** PostHog ingestion host. */
 		readonly Beam?: string;
 
+		/** Master telemetry kill switch; `"false"` disables all capture. */
 		readonly Capture?: string;
 
+		/** PostHog enable flag; `"false"` disables PostHog. */
 		readonly Report?: string;
 
+		/** Per-name event rate cap per 10 s window. */
 		readonly Throttle?: string;
 
+		/** Per-component mark batch window in milliseconds. */
 		readonly Buffer?: string;
 
+		/** Maximum marks per PostHog batch. */
 		readonly Batch?: string;
 
+		/** Stable distinct-ID seed for the PostHog bootstrap. */
 		readonly Brand?: string;
 
+		/** Enables session recording when `"true"`. */
 		readonly Replay?: string;
 
+		/** Enables surveys when `"true"`. */
 		readonly Ask?: string;
 
+		/** Global exception capture cap per 10 s window. */
 		readonly Cap?: string;
 	}
 
 	interface Window {
+		/** Loaded PostHog client, when the SDK script has initialised. */
 		posthog?: PostHogClient;
 
+		/** VS Code unexpected-error hook that reports to PostHog. */
 		_Catch?: (Error: unknown) => void;
 	}
 }
 
+/** Minimal PostHog client surface used by the bridge. */
 interface PostHogClient {
+	/** Initialises the client with the API token and options. */
 	init: (Token: string, Options: Record<string, unknown>) => void;
 
+	/** Registers super properties on the client. */
 	register?: (Properties: Record<string, unknown>) => void;
 
+	/** Captures one event with optional properties. */
 	capture: (Event: string, Properties?: Record<string, unknown>) => void;
 
+	/** Captures one exception with optional properties. */
 	captureException: (
 		Error: unknown,
 
@@ -66,11 +86,13 @@ interface PostHogClient {
 	) => void;
 }
 
-// Atom PH1: read configuration from `import.meta.env` injection set by
+// Read configuration from `import.meta.env` injection set by
 // astro.config.ts `vite.define`. Hardcoded fallback keeps a fresh clone
 // working before `.env.Land.PostHog` is sourced.
+/** PostHog API key from `import.meta.env.Authorize`, defaulting to empty. */
 const PostHogAPIKey = (import.meta.env.Authorize as string | undefined) ?? "";
 
+/** PostHog host from `import.meta.env.Beam`, defaulting to `https://eu.i.posthog.com`. */
 const PostHogHost =
 	(import.meta.env.Beam as string | undefined) ?? "https://eu.i.posthog.com";
 
@@ -78,26 +100,33 @@ const PostHogHost =
 // Mountain / Cocoon. Honored regardless of `Report` so a single env
 // flip stops every Sky PostHog + OTLP emit. Distinct from
 // `.env.Land.Diagnostics`'s `Disable` (polyfill / shim kill switch).
+/** True unless `Capture` is `"false"`. */
 const TelemetryCaptureEnabled =
 	(import.meta.env.Capture as string | undefined) !== "false";
 
+/** True when telemetry capture and PostHog reporting are both enabled. */
 const PostHogEnabled =
 	TelemetryCaptureEnabled &&
 	(import.meta.env.Report as string | undefined) !== "false";
 
-// Atom PH2: Sky was hitting PostHog's built-in rate limiter (observed as
+// Sky was hitting PostHog's built-in rate limiter (observed as
 // `[PostHog.js] This capture call is ignored due to client rate limiting.`
 // in the webview console). Apply our own rate cap + a larger batch window
 // so we stay under the client-side limit without dropping the error path.
+/** Per-name event rate cap per 10 s window, from `Throttle` (default `5`). */
 const PostHogMaxEventsPerSecond = Number(import.meta.env.Throttle ?? "5");
 
+/** Per-component mark batch window in milliseconds, from `Buffer` (default `3000`). */
 const PostHogBatchWindowMs = Number(import.meta.env.Buffer ?? "3000");
 
+/** Maximum marks per PostHog batch, from `Batch` (default `20`). */
 const PostHogBatchMax = Number(import.meta.env.Batch ?? "20");
 
+/** Stable distinct-ID seed from `Brand`, or empty to generate one. */
 const PostHogDistinctIDSeed =
 	(import.meta.env.Brand as string | undefined) ?? "";
 
+/** Returns the persisted `land-posthog-id` value, generating and storing one on first use. */
 const GetOrCreateSkyIdentifier = (): string => {
 	const StorageKey = "land-posthog-id";
 
@@ -112,6 +141,7 @@ const GetOrCreateSkyIdentifier = (): string => {
 	return Generated;
 };
 
+/** Injects the PostHog SDK script and resolves the initialised client, or `null` when disabled or failed. */
 const LoadPostHog = async (): Promise<PostHogClient | null> => {
 	if (!PostHogEnabled) return null;
 
@@ -142,16 +172,16 @@ const LoadPostHog = async (): Promise<PostHogClient | null> => {
 								? PostHogDistinctIDSeed
 								: GetOrCreateSkyIdentifier(),
 						},
-						// Atom PH8: posthog-js's built-in exception
+						// posthog-js's built-in exception
 						// autocapture fires `$exception` events from
 						// window.onerror / unhandledrejection without
 						// the rich Error stack data, producing the
 						// `$$_posthog_breakdown_null_$$` bucket on the
 						// Exceptions Type Breakdown chart. Sky has its
-						// own typed `land:resource:error` /
-						// `land:error:rejection` handlers below that
-						// preserve the message + source; turn the
-						// SDK's built-in capture off so it stops
+						// own typed `land:resource:error` and
+						// window.onerror/unhandledrejection handlers
+						// below that preserve the message + source; turn
+						// the SDK's built-in capture off so it stops
 						// duplicating with null-property events.
 						capture_pageleave: false,
 						capture_pageview: false,
@@ -162,7 +192,7 @@ const LoadPostHog = async (): Promise<PostHogClient | null> => {
 							import.meta.env.Replay === "true" ? false : true,
 						disable_surveys:
 							import.meta.env.Ask === "true" ? false : true,
-						// Atom PH2: reduce client-side rate-limit pressure.
+						// Reduce client-side rate-limit pressure.
 						// posthog-js enforces a request rate internally;
 						// these settings keep us well below its cap so the
 						// `ignored due to client rate limiting` warning
@@ -203,6 +233,7 @@ const LoadPostHog = async (): Promise<PostHogClient | null> => {
 };
 
 // Component mapping: mark prefix → PostHog $component value
+/** Maps a `land:<category>:*` mark category to its PostHog `$component` value. */
 const ComponentMap: Record<string, string> = {
 	boot: "sky",
 
@@ -225,19 +256,27 @@ const ComponentMap: Record<string, string> = {
 	wind: "wind",
 };
 
+/** One buffered `performance.mark`/`measure` entry awaiting a batched PostHog capture. */
 interface BufferedMark {
+	/** Full mark name, e.g. `land:sky:render`. */
 	Name: string;
 
+	/** PostHog `$component` value. */
 	Component: string;
 
+	/** Second colon-separated segment of the mark name. */
 	Category: string;
 
+	/** Remaining colon-separated segments of the mark name. */
 	Action: string;
 
+	/** Absolute timestamp in milliseconds. */
 	TimestampMs: number;
 
+	/** Measure duration in milliseconds, or `0` for marks. */
 	DurationMs: number;
 
+	/** Optional mark/measure detail payload. */
 	Detail: unknown;
 }
 
@@ -255,10 +294,13 @@ interface BufferedMark {
 // 10 / 10 s cap. Throttle them by a stable signature (first 200 chars
 // of the message) so unique exceptions still reach PostHog while
 // bursts of the *same* exception collapse into one.
+/** Length of every throttle window in milliseconds. */
 const ThrottleWindowMs = 10_000;
 
+/** Per-event-name capture cap per window. */
 const ThrottleLimitPerName = Math.max(1, PostHogMaxEventsPerSecond * 2);
 
+/** Per-signature exception capture cap per window. */
 const ExceptionThrottleLimitPerSignature = Math.max(1, ThrottleLimitPerName);
 
 // Global exception cap. posthog-js's CDN `array.js` enforces a hard
@@ -269,26 +311,35 @@ const ExceptionThrottleLimitPerSignature = Math.max(1, ThrottleLimitPerName);
 // to a value safely below posthog-js's own limit (7/10 s by default),
 // leaving a margin for the `throttle-dropped` summary event and any
 // explicit `PH.capture("land:*")` calls that happen to share the slot.
+/** Global exception capture cap per window, from `Cap` (default `7`). */
 const ExceptionGlobalLimit = Math.max(
 	1,
 
 	Number(import.meta.env.Cap ?? "7"),
 );
 
+/** Per-event-name throttle counters. */
 const ThrottleCounters = new Map<string, { Count: number; ResetAt: number }>();
 
+/** Dropped capture counts per event name since the last drain. */
 const ThrottleDropped = new Map<string, number>();
 
+/** Per-signature exception throttle counters. */
 const ExceptionCounters = new Map<string, { Count: number; ResetAt: number }>();
 
+/** Dropped exception counts per signature since the last drain. */
 const ExceptionDropped = new Map<string, number>();
 
+/** Exception captures used in the current global window. */
 let ExceptionGlobalCount = 0;
 
+/** Reset timestamp for the global exception window. */
 let ExceptionGlobalResetAt = 0;
 
+/** Exception captures dropped by the global cap since the last drain. */
 let ExceptionGlobalDropped = 0;
 
+/** Returns true and records a drop when `Name` exceeds its per-window cap. */
 const ShouldThrottle = (Name: string): boolean => {
 	const Now = Date.now();
 
@@ -318,6 +369,7 @@ const ShouldThrottle = (Name: string): boolean => {
 // message (or the `String(Error)` fallback) so identical errors from
 // different call sites still collapse onto one counter. Avoids stack-trace
 // fingerprinting because addresses / minified names drift between builds.
+/** Builds the 200-character throttle signature for an exception. */
 const ExceptionSignature = (Error: unknown): string => {
 	if (Error && typeof Error === "object" && "message" in Error) {
 		const Message = String((Error as { message: unknown }).message ?? "");
@@ -328,6 +380,7 @@ const ExceptionSignature = (Error: unknown): string => {
 	return String(Error).slice(0, 200) || "unknown";
 };
 
+/** Returns true and records a drop when an exception exceeds the global or per-signature cap. */
 const ShouldThrottleException = (Signature: string): boolean => {
 	const Now = Date.now();
 
@@ -374,6 +427,7 @@ const ShouldThrottleException = (Signature: string): boolean => {
 	return false;
 };
 
+/** Emits one `land:sky:throttle-dropped` summary when any drops are pending and clears the counters. */
 const DrainThrottleMetrics = (PH: PostHogClient): void => {
 	if (
 		ThrottleDropped.size === 0 &&
@@ -417,6 +471,7 @@ const DrainThrottleMetrics = (PH: PostHogClient): void => {
 	} catch {}
 };
 
+/** Initialises PostHog, wraps capture with throttles, and installs observers and error hooks. */
 const Initialize = async (): Promise<void> => {
 	// Belt-and-braces production gate. The single caller below is already
 	// wrapped in `if (import.meta.env.DEV) {...}`, but Vite's tree-shake
@@ -531,6 +586,7 @@ const Initialize = async (): Promise<void> => {
 
 	const MaxPerFlush = PostHogBatchMax;
 
+	/** Flushes a component's buffered marks in chunks of `MaxPerFlush`. */
 	const FlushComponent = (Component: string) => {
 		Timers.delete(Component);
 
@@ -554,12 +610,14 @@ const Initialize = async (): Promise<void> => {
 		}
 	};
 
+	/** Flushes every component buffer. */
 	const FlushAll = () => {
 		for (const Component of Buffers.keys()) {
 			FlushComponent(Component);
 		}
 	};
 
+	/** Appends `Mark` to its component buffer and schedules a flush when none is pending. */
 	const BufferMark = (Mark: BufferedMark) => {
 		const Component = Mark.Component;
 
@@ -806,4 +864,5 @@ if (import.meta.env.DEV) {
 	Initialize().catch(() => {});
 }
 
+/** Empty default export; the module side effect starts analytics in development. */
 export default {};

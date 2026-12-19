@@ -108,6 +108,7 @@ export default async (Dependencies: {
 	const ProgressHandlers = new Map<string, (Files: any[]) => void>();
 
 	if (Register) {
+
 		void Register("sky://search/progress", (Payload: any) => {
 			const Id = String(Payload?.clientId ?? "");
 
@@ -124,6 +125,7 @@ export default async (Dependencies: {
 	// Multi-root queries fan out over each folder; first one wins for
 	// now (Land's scanner is single-root in the debug profile).
 	const FolderFromQuery = (Query: any): string | null => {
+
 		const Folder =
 			Query?.folderQueries?.[0]?.folder ?? Query?.folder ?? null;
 
@@ -153,6 +155,7 @@ export default async (Dependencies: {
 	const MakeFileURI = (
 		FSPath: string,
 	): CelURI | { scheme: string; path: string; fsPath: string } => {
+
 		const Constructor = GetServices()?.URI;
 
 		if (Constructor) return Constructor.file(FSPath);
@@ -190,6 +193,7 @@ export default async (Dependencies: {
 	// A flat per-hit fallback (`uri`, `lineNumber`, `preview`) is also
 	// accepted when `matches` is absent.
 	const MatchFromHit = (Hit: any) => {
+
 		const Raw = String(Hit?.resource ?? Hit?.uri ?? "");
 
 		const OSPath = Raw.replace(/^file:\/\//, "");
@@ -207,20 +211,26 @@ export default async (Dependencies: {
 		const PerLineMatches: LineHit[] = Array.isArray(Hit?.matches)
 			? Hit.matches.map((Inner: any) => ({
 					columns: Array.isArray(Inner?.columns)
+
 						? Inner.columns.map((C: any) => ({
 								end: Number(C?.end ?? 0),
 								start: Number(C?.start ?? 0),
 							}))
+
 						: [],
 					contextAfter: Array.isArray(Inner?.contextAfter)
+
 						? Inner.contextAfter.map((Each: unknown) =>
 								String(Each ?? ""),
 							)
+
 						: [],
 					contextBefore: Array.isArray(Inner?.contextBefore)
+
 						? Inner.contextBefore.map((Each: unknown) =>
 								String(Each ?? ""),
 							)
+
 						: [],
 					lineNumber: Number(
 						Inner?.line_number ?? Inner?.lineNumber ?? 1,
@@ -285,6 +295,7 @@ export default async (Dependencies: {
 					? [...M.contextBefore, M.preview, ...M.contextAfter].join(
 							"\n",
 						)
+
 					: M.preview;
 
 				const PreviewLine = M.contextBefore.length;
@@ -305,6 +316,7 @@ export default async (Dependencies: {
 									startLineNumber: SourceLine,
 								},
 							}))
+
 						: [
 								{
 									preview: {

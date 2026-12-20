@@ -171,9 +171,13 @@ export const ShellTable: Readonly<Record<Variant, ShellRow>> = {
 
 	"Bundled/Browser": Row(
 		"Bundled/Browser",
+
 		"/Bundled/Browser",
+
 		"R40",
+
 		["R40"],
+
 		{
 			Boot: true,
 

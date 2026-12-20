@@ -146,6 +146,7 @@ describe("Sky RouteShell", () => {
 			for (const Id of Row.Routes) {
 				expect(
 					RouteCatalog[Id],
+
 					`${Variant} route ${Id}`,
 				).toBeDefined();
 			}
@@ -412,6 +413,7 @@ describe("Sky RouteShell", () => {
 		expect(
 			BundledVariantFor(
 				"Electron",
+
 				Env({ Boot: "true", Pack: "electron" }),
 			),
 		).toBe("electron");
@@ -419,6 +421,7 @@ describe("Sky RouteShell", () => {
 		expect(
 			BundledVariantFor(
 				"Browser",
+
 				Env({ Boot: "true", Pack: "browser" }),
 			),
 		).toBe("browser");
@@ -426,6 +429,7 @@ describe("Sky RouteShell", () => {
 		expect(
 			BundledVariantFor(
 				"Browser",
+
 				Env({ Boot: "true", Pack: "electron" }),
 			),
 		).toBeNull();
@@ -433,6 +437,7 @@ describe("Sky RouteShell", () => {
 		expect(
 			BundledVariantFor(
 				"BrowserProxy",
+
 				Env({ Boot: "true", Pack: "browser" }),
 			),
 		).toBeNull();
@@ -523,6 +528,7 @@ describe("Sky RouteShell", () => {
 	it("astro.config consumes RouteShell", () => {
 		const Config = fs.readFileSync(
 			path.join(Root, "astro.config.ts"),
+
 			"utf8",
 		);
 

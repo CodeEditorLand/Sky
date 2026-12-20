@@ -18,11 +18,11 @@ export const ProductNameLong: string = "FIDDEE";
 
 /** Filesystem-safe app name (e.g. "fiddee") */
 
-export const ProductApplicationName: string = "fiddee-IWTNMMMMMMS";
+export const ProductApplicationName: string = "fiddee";
 
 /** User data folder name (e.g. ".fiddee") */
 
-export const ProductDataFolderName: string = ".fiddee-IWTNMMMMMMS";
+export const ProductDataFolderName: string = ".fiddee";
 
 /** Semver version string (e.g. "1.118.0") */
 
@@ -38,15 +38,15 @@ export const ProductQuality: string = "development";
 
 /** URL protocol scheme (e.g. "fiddee") */
 
-export const ProductUrlProtocol: string = "fiddee-IWTNMMMMMMS";
+export const ProductUrlProtocol: string = "fiddee";
 
 /** Server application name (e.g. "fiddee-server") */
 
-export const ProductServerApplicationName: string = "fiddee-IWTNMMMMMMS-server";
+export const ProductServerApplicationName: string = "fiddee-server";
 
 /** Embedder identifier (e.g. "fiddee-desktop") */
 
-export const ProductEmbedderIdentifier: string = "fiddee-IWTNMMMMMMS-desktop";
+export const ProductEmbedderIdentifier: string = "fiddee-desktop";
 
 /** macOS bundle identifier (e.g. "fiddee.editor") */
 
@@ -78,14 +78,14 @@ export const ProductConfiguration = {
   "aiConfig": {
     "ariaKey": ""
   },
-  "applicationName": "fiddee-IWTNMMMMMMS",
+  "applicationName": "fiddee",
   "builtInExtensions": [],
   "commit": "dev",
   "darwinBundleIdentifier": "fcd.editor",
-  "dataFolderName": ".fiddee-IWTNMMMMMMS",
+  "dataFolderName": ".fiddee",
   "date": "2026-05-20T03:37:44.863Z",
   "documentationUrl": "https://editor.land",
-  "embedderIdentifier": "fiddee-IWTNMMMMMMS-desktop",
+  "embedderIdentifier": "fiddee-desktop",
   "enableTelemetry": false,
   "extensionEnabledApiProposals": {},
   "extensionsGallery": {
@@ -106,12 +106,12 @@ export const ProductConfiguration = {
   "quality": "development",
   "reportIssueUrl": "https://github.com/codeeditorland/land/issues/new",
   "requestFeatureUrl": "",
-  "serverApplicationName": "fiddee-IWTNMMMMMMS-server",
+  "serverApplicationName": "fiddee-server",
   "serverDataFolderName": ".fcd-server",
-  "sharedDataFolderName": ".fiddee-IWTNMMMMMMS",
+  "sharedDataFolderName": ".fiddee",
   "showTelemetryOptOut": false,
   "twitterUrl": "",
-  "urlProtocol": "fiddee-IWTNMMMMMMS",
+  "urlProtocol": "fiddee",
   "version": "1.118.0",
   "webEndpointUrlTemplate": ""
 } as const;

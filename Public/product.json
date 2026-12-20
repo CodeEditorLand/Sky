@@ -2,14 +2,14 @@
 	"aiConfig": {
 		"ariaKey": ""
 	},
-	"applicationName": "fiddee-IWTNMMMMMMS",
+	"applicationName": "fiddee",
 	"builtInExtensions": [],
 	"commit": "dev",
 	"darwinBundleIdentifier": "fcd.editor",
-	"dataFolderName": ".fiddee-IWTNMMMMMMS",
+	"dataFolderName": ".fiddee",
 	"date": "2026-05-20T03:37:44.863Z",
 	"documentationUrl": "https://editor.land",
-	"embedderIdentifier": "fiddee-IWTNMMMMMMS-desktop",
+	"embedderIdentifier": "fiddee-desktop",
 	"enableTelemetry": false,
 	"extensionEnabledApiProposals": {},
 	"extensionsGallery": {
@@ -30,12 +30,12 @@
 	"quality": "development",
 	"reportIssueUrl": "https://github.com/codeeditorland/land/issues/new",
 	"requestFeatureUrl": "",
-	"serverApplicationName": "fiddee-IWTNMMMMMMS-server",
+	"serverApplicationName": "fiddee-server",
 	"serverDataFolderName": ".fcd-server",
-	"sharedDataFolderName": ".fiddee-IWTNMMMMMMS",
+	"sharedDataFolderName": ".fiddee",
 	"showTelemetryOptOut": false,
 	"twitterUrl": "",
-	"urlProtocol": "fiddee-IWTNMMMMMMS",
+	"urlProtocol": "fiddee",
 	"version": "1.118.0",
 	"webEndpointUrlTemplate": ""
 }

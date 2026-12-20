@@ -6,10 +6,11 @@
  * ## Contract
  *
  * - `defineConfig({...})`: includes only `Test/` test files matching `*.test.ts`.
+ * - Pins the transform tsconfig to `./tsconfig.check.json` so Vite's oxc transform reads the Sky project config instead of failing to resolve the workspace base (`@playform/build/tsconfig`) from the nearest `tsconfig.json`.
  *
  * ## Limits
  *
- * - Nothing at this level: configuration file; Vitest owns the runner and environment.
+ * - Nothing else at this level: configuration file; Vitest owns the runner and environment.
  */
 import { defineConfig } from "vitest/config";
 
@@ -17,4 +18,6 @@ export default defineConfig({
 	test: {
 		include: ["Test/**/*.test.ts"],
 	},
+
+	tsconfig: "./tsconfig.check.json",
 });

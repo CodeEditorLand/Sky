@@ -1,2 +1,3 @@
 import { On } from "./Source/Function/Debug";
-export default { outDir: "./Target", define: { PROBE_ON: String(On) } };
+
+export default { define: { PROBE_ON: String(On) }, outDir: "./Target" };

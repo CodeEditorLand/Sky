@@ -36,6 +36,12 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 
 import { ResolveDefines } from "../Wind/Source/Configuration/Defines";
+import {
+	BundledPages,
+	Canonical,
+	PackForRoute,
+	PackList,
+} from "./Source/Shell/RouteShell";
 // -----------------------------------------------------------------------------
 // IMPORT CONTEXT & TRIGGER DEBUG LOGGING
 // -----------------------------------------------------------------------------
@@ -75,24 +81,44 @@ const RestTree = join(
 // empty and the `vs/**` external rules below stay in effect - existing
 // builds are byte-for-byte identical.
 // -----------------------------------------------------------------------------
-const BundledVariants = [
-	"electron",
+const BundledVariants = Object.keys(BundledPages) as BundledVariant[];
 
-	"browser",
+type BundledVariant = keyof typeof BundledPages;
 
-	"sessions",
+// Pack resolution consumes the Route record through `Shell/RouteShell`: an
+// explicit `Pack` wins (unknown pack names are refused, naming the known
+// packs), else `LandRoute` (a Wind route id or preset) derives the packs from
+// its route shape (`PackForRoute`: electron / browser / workbench), else no
+// bundled tree. An explicit `Variant` is canonicalised/validated here too so an
+// unknown variant fails before any page is built.
+const RequestedPack = PackList();
 
-	"workbench",
-] as const;
+const UnknownPack = RequestedPack.filter(
+	(Name) => !(BundledVariants as readonly string[]).includes(Name),
+);
 
-type BundledVariant = (typeof BundledVariants)[number];
-
-const BundledList = (process.env["Pack"] ?? "")
-	.split(/\s+/)
-	.map((Name) => Name.trim().toLowerCase())
-	.filter((Name): Name is BundledVariant =>
-		(BundledVariants as readonly string[]).includes(Name),
+if (UnknownPack.length > 0) {
+	throw new Error(
+		`Unknown Pack "${UnknownPack.join(", ")}". Known packs: ${BundledVariants.join(", ")}`,
 	);
+}
+
+const ExplicitVariant = (process.env["Variant"] ?? "").trim();
+
+if (ExplicitVariant) {
+	Canonical(ExplicitVariant);
+}
+
+const LandRoute = (process.env["LandRoute"] ?? "").trim();
+
+const DerivedPack =
+	RequestedPack.length === 0 && LandRoute ? PackForRoute(LandRoute) : [];
+
+const BundledList = (
+	RequestedPack.length > 0 ? RequestedPack : DerivedPack
+).filter((Name): Name is BundledVariant =>
+	(BundledVariants as readonly string[]).includes(Name),
+);
 
 const BundledOutputDir = "Static/Bundled";
 

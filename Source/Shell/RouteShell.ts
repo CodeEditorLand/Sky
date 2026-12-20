@@ -22,9 +22,12 @@
  *   Sky shell (`Node`, `Electron`, `Tauri` -> `Mountain`, `Browser` +
  *   `Workbench=Sky` -> `BrowserProxy`, else `Browser`).
  * - `PagesFor(Env?)` returns the page variants a build emits: the selected
- *   variant alone (plus every `Bundled/*` page when `Boot=true`), or for
- *   `LandRoute` the route's shell page plus `Mountain/WebviewHost` for Tauri
- *   routes and the matching bundled page when `Boot=true` and `Pack` lists it.
+ *   variant alone, or for `LandRoute` the route's shell page plus
+ *   `Mountain/WebviewHost` for Tauri routes; `Boot=true` appends every
+ *   `Bundled/*` page on every selection path.
+ * - `PackForRoute(RouteOrId)` derives pack names from a Wind route record
+ *   (`electron`, `browser`, `workbench`) when `Pack` is not set;
+ *   `RouteOfShell(Variant)` returns the shell's representative Wind route id.
  * - `WorkbenchTypeOf`, `EmbedderOf`, `BundledVariantFor`, `BundleOn`,
  *   `PackList` derive the page-level selections (`WorkbenchType`, embedder,
  *   bundled pack, worker-bundle flag) from `ShellTable` and the Wind shape;
@@ -392,26 +395,8 @@ export function PagesFor(Env: NodeJS.ProcessEnv = process.env): Variant[] {
 		if (Base === "Mountain") Pages.push("Mountain/WebviewHost");
 
 		if (Boot) {
-			const Pack = PackList(Env);
-
-			if (
-				Base === "Mountain" &&
-				Route.Workbench === "Bundled" &&
-				Pack.includes("workbench")
-			) {
-				Pages.push("Bundled/Workbench");
-			}
-
-			if (
-				Base === "Browser" &&
-				Route.Workbench === "Bundled" &&
-				Pack.includes("browser")
-			) {
-				Pages.push("Bundled/Browser");
-			}
-
-			if (Base === "Electron" && Pack.includes("electron")) {
-				Pages.push("Bundled/Electron");
+			for (const Each of Bundled) {
+				if (!Pages.includes(Each)) Pages.push(Each);
 			}
 		}
 
@@ -423,6 +408,31 @@ export function PagesFor(Env: NodeJS.ProcessEnv = process.env): Variant[] {
 	return Boot
 		? [Selected, ...Bundled.filter((Each) => Each !== Selected)]
 		: [Selected];
+}
+
+/**
+ * Pack names derived from a Wind route record when `Pack` is not set:
+ * `electron` for Electron shells, `browser` for Browser+Bundled, `workbench`
+ * for Tauri+Bundled, otherwise none.
+ */
+export function PackForRoute(Input: Route | string): PackName[] {
+	const Route =
+		typeof Input === "string" ? ResolveRoute({ LandRoute: Input }) : Input;
+
+	if (Route.Shell === "Electron") return ["electron"];
+
+	if (Route.Workbench !== "Bundled") return [];
+
+	if (Route.Shell === "Browser") return ["browser"];
+
+	if (Route.Shell === "Tauri") return ["workbench"];
+
+	return [];
+}
+
+/** Representative Wind route id of a shell variant (`ShellTable[Variant].RouteId`). */
+export function RouteOfShell(Variant: Variant): string {
+	return ShellTable[Variant].RouteId;
 }
 
 /**

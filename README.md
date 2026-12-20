@@ -138,7 +138,11 @@ workbench layout (`WorkbenchTypeOf`), embedder (`EmbedderOf`) and bundled pack
 (`BundledVariantFor`) derive from the row's Wind route shape. `RouteShell` is
 the only shell module that reads the shell/variant env flags; the pages and
 `Shell/*.astro` import its helpers, and an unknown `Variant` is a build error
-naming the known variants rather than an empty shell.
+naming the known variants rather than an empty shell. `astro.config.ts`
+consumes `RouteShell` too: `BundledVariants` is `BundledPages`, `Pack` is parsed
+by `PackList` (unknown pack names refused naming the known packs), `PackForRoute`
+derives the packs from `LandRoute` when `Pack` is unset, and an explicit
+`Variant` is canonicalised/validated through `Canonical` before any page builds.
 
 | Variant                  | Description                                                                                                   |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------- |

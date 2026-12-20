@@ -26,9 +26,25 @@
  *   known variants.
  * - `PagesFor emits the route's pages`: explicit `Variant` alone (plus every
  *   bundled page with `Boot=true`); `LandRoute` emits the shell page, adds
- *   `Mountain/WebviewHost` for Tauri routes, and adds the matching bundled page
- *   only with `Boot=true` and `Pack` listing it; profile/default selection
- *   follows the same bundled rule.
+ *   `Mountain/WebviewHost` for Tauri routes, and `Boot=true` appends every
+ *   bundled page on every selection path; profile/default selection follows
+ *   the same bundled rule.
+ * - `every R1-R43 family emits valid Sky pages and covers every shell`: for
+ *   each route id, `PagesFor({ LandRoute: id })` is non-empty, duplicate-free,
+ *   contains the shell page from `ShellForRoute` and `Mountain/WebviewHost` for
+ *   Tauri routes; with `Boot=true` it contains every bundled page; the union
+ *   over R1-R43 covers all ten shell variants.
+ * - `PackForRoute derives pack names from the Route record`: R30/R31/R5 ->
+ *   `workbench`, R7 -> `electron`, R40/R18 -> `browser`, R3/R1/R33/R41 -> none;
+ *   `RouteOfShell` equals `ShellTable[Variant].RouteId`.
+ * - `astro.config consumes RouteShell`: the config imports `BundledPages`,
+ *   `Canonical`, `PackForRoute`, `PackList` from `./Source/Shell/RouteShell`
+ *   and carries no hardcoded bundled-variant list or `Pack` env parse.
+ * - `Maintain Pages and Build consume the Route record`: the `Route_Of` table
+ *   in `Maintain/Configuration/Source/Build/Variant.rs` matches
+ *   `ShellTable[Variant].RouteId` for every shell; `Apply_Shell` writes
+ *   `LandRoute`; `Knowledge/Pages.rs` resolves `--Variant` through
+ *   `Route_Env` instead of passing a raw `Variant` env name.
  * - `BundledVariantFor selects pack names only when Boot`: `electron` for
  *   Electron/Mountain layouts, `browser` for Browser, `null` for BrowserProxy/
  *   Node or without Boot or without the pack.
@@ -64,8 +80,10 @@ import {
 	Canonical,
 	EmbedderOf,
 	LegacyEnvMapping,
+	PackForRoute,
 	PackList,
 	PagesFor,
+	RouteOfShell,
 	ShellForRoute,
 	ShellTable,
 	Variants,
@@ -288,19 +306,45 @@ describe("Sky RouteShell", () => {
 			PagesFor(
 				Env({ Boot: "true", LandRoute: "R30", Pack: "workbench electron" }),
 			),
-		).toEqual(["Mountain", "Mountain/WebviewHost", "Bundled/Workbench"]);
+		).toEqual([
+			"Mountain",
+			"Mountain/WebviewHost",
+			"Bundled/Browser",
+			"Bundled/Electron",
+			"Bundled/Sessions",
+			"Bundled/Workbench",
+		]);
 
 		expect(
 			PagesFor(Env({ Boot: "true", LandRoute: "R5", Pack: "electron" })),
-		).toEqual(["Mountain", "Mountain/WebviewHost"]);
+		).toEqual([
+			"Mountain",
+			"Mountain/WebviewHost",
+			"Bundled/Browser",
+			"Bundled/Electron",
+			"Bundled/Sessions",
+			"Bundled/Workbench",
+		]);
 
 		expect(
 			PagesFor(Env({ Boot: "true", LandRoute: "R40", Pack: "browser" })),
-		).toEqual(["Browser", "Bundled/Browser"]);
+		).toEqual([
+			"Browser",
+			"Bundled/Browser",
+			"Bundled/Electron",
+			"Bundled/Sessions",
+			"Bundled/Workbench",
+		]);
 
 		expect(
 			PagesFor(Env({ Boot: "true", LandRoute: "R7", Pack: "electron" })),
-		).toEqual(["Electron", "Bundled/Electron"]);
+		).toEqual([
+			"Electron",
+			"Bundled/Browser",
+			"Bundled/Electron",
+			"Bundled/Sessions",
+			"Bundled/Workbench",
+		]);
 
 		expect(PagesFor(Env({ LandRoute: "R33" }))).toEqual(["Node"]);
 
@@ -342,6 +386,135 @@ describe("Sky RouteShell", () => {
 		expect(BundledVariantFor("Mountain", Env({ Pack: "electron" }))).toBeNull();
 
 		expect(BundledVariantFor("Mountain", Env({ Boot: "true" }))).toBeNull();
+	});
+
+	it("every R1-R43 family emits valid Sky pages and covers every shell", () => {
+		const Covered = new Set<string>();
+
+		for (let Index = 1; Index <= 43; Index += 1) {
+			const Id = `R${Index}`;
+
+			const Pages = PagesFor(Env({ LandRoute: Id }));
+
+			expect(Pages.length, Id).toBeGreaterThan(0);
+
+			expect(new Set(Pages).size, Id).toBe(Pages.length);
+
+			for (const Page of Pages) {
+				expect(Variants, `${Id} page ${Page}`).toContain(Page);
+			}
+
+			expect(Pages, Id).toContain(ShellForRoute(Id));
+
+			if (ResolveRoute({ LandRoute: Id }).Shell === "Tauri") {
+				expect(Pages, Id).toContain("Mountain/WebviewHost");
+			}
+
+			const Booted = PagesFor(Env({ Boot: "true", LandRoute: Id }));
+
+			for (const Bundled of [
+				"Bundled/Browser",
+				"Bundled/Electron",
+				"Bundled/Sessions",
+				"Bundled/Workbench",
+			]) {
+				expect(Booted, `${Id} boot`).toContain(Bundled);
+			}
+
+			for (const Page of [...Pages, ...Booted]) Covered.add(Page);
+		}
+
+		for (const Variant of Variants) {
+			expect(Covered.has(Variant), Variant).toBe(true);
+		}
+	});
+
+	it("PackForRoute derives pack names from the Route record", () => {
+		expect(PackForRoute("R30")).toEqual(["workbench"]);
+
+		expect(PackForRoute("R31")).toEqual(["workbench"]);
+
+		expect(PackForRoute("R5")).toEqual(["workbench"]);
+
+		expect(PackForRoute("R7")).toEqual(["electron"]);
+
+		expect(PackForRoute("R40")).toEqual(["browser"]);
+
+		expect(PackForRoute("R18")).toEqual(["browser"]);
+
+		expect(PackForRoute("R3")).toEqual([]);
+
+		expect(PackForRoute("R1")).toEqual([]);
+
+		expect(PackForRoute("R33")).toEqual([]);
+
+		expect(PackForRoute("R41")).toEqual([]);
+
+		for (const Variant of Variants) {
+			expect(RouteOfShell(Variant), Variant).toBe(ShellTable[Variant].RouteId);
+		}
+	});
+
+	it("astro.config consumes RouteShell", () => {
+		const Config = fs.readFileSync(path.join(Root, "astro.config.ts"), "utf8");
+
+		expect(Config).toMatch(/from "\.\/Source\/Shell\/RouteShell"/);
+
+		expect(Config).toMatch(/BundledPages/);
+
+		expect(Config).toMatch(/PackForRoute/);
+
+		expect(Config).toMatch(/PackList/);
+
+		expect(Config).toMatch(/Canonical/);
+
+		expect(Config).not.toMatch(/const BundledVariants = \[/);
+
+		expect(Config).not.toMatch(/process\.env\["Pack"\]/);
+	});
+
+	it("Maintain Pages and Build consume the Route record", () => {
+		const Rust = fs.readFileSync(
+			path.resolve(
+				Root,
+				"../Maintain/Configuration/Source/Build/Variant.rs",
+			),
+			"utf8",
+		);
+
+		const Table = Rust.match(
+			/pub fn Route_Of\(Shell:&str\) -> &'static str \{[\s\S]*?\n\}/,
+		)?.[0];
+
+		expect(Table, "Route_Of table").toBeDefined();
+
+		const Entries = Array.from(
+			Table!.matchAll(/		"([^"]+)" => "(R\d+)",/g),
+		).map((Match) => [Match[1]!, Match[2]!] as const);
+
+		expect(Entries.length).toBe(Variants.length);
+
+		for (const [Shell, Route] of Entries) {
+			expect(ShellTable[Shell as keyof typeof ShellTable], Shell).toBeDefined();
+
+			expect(ShellTable[Shell as keyof typeof ShellTable].RouteId, Shell).toBe(
+				Route,
+			);
+		}
+
+		expect(Rust).toMatch(/Environment\.insert\("LandRoute"\.to_string\(\), Route_Of\(Shell\)/);
+
+		const Pages = fs.readFileSync(
+			path.resolve(
+				Root,
+				"../Maintain/Configuration/Source/Knowledge/Pages.rs",
+			),
+			"utf8",
+		);
+
+		expect(Pages).toMatch(/Route_Env\(Variant\)/);
+
+		expect(Pages).not.toMatch(/\("Variant", Variant\)/);
 	});
 
 	it("legacy flags and bundled pages stay mapped", () => {

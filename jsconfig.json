@@ -15,6 +15,6 @@
 		"types": ["astro/client", "astro/env"]
 	},
 	"exclude": ["Target"],
-	"extends": "@playform/build/jsconfig",
+	"extends": "@playform/build/jsconfig.json",
 	"include": ["Source", ".astro/types.d.ts"]
 }

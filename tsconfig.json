@@ -24,6 +24,6 @@
 		"composite": true
 	},
 	"exclude": ["Target", "node_modules"],
-	"extends": "@playform/build/tsconfig",
+	"extends": "@playform/build/tsconfig.json",
 	"include": [".astro/types.d.ts", "Source", "astro.config.ts"]
 }

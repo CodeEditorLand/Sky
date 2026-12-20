@@ -221,21 +221,27 @@ describe("Sky RouteShell", () => {
 		const Expected: Record<string, string> = {
 			R1: "Browser",
 
+			R3: "Mountain",
+
+			R5: "Mountain",
+
+			R7: "Electron",
+
+			R8: "BrowserProxy",
+
 			R13: "Node",
 
 			R15: "Browser",
 
-			R18: "Browser",
+			R18: "Mountain",
 
-			R19: "Browser",
+			R19: "Mountain",
 
-			R21: "Browser",
+			R21: "Mountain",
 
-			R22: "Browser",
+			R22: "Mountain",
 
-			R29: "Browser",
-
-			R3: "Mountain",
+			R29: "Mountain",
 
 			R30: "Mountain",
 
@@ -247,13 +253,7 @@ describe("Sky RouteShell", () => {
 
 			R40: "Browser",
 
-			R41: "BrowserProxy",
-
-			R5: "Mountain",
-
-			R7: "Electron",
-
-			R8: "BrowserProxy",
+			R41: "Mountain",
 		};
 
 		for (const [Id, Variant] of Object.entries(Expected)) {
@@ -459,6 +459,14 @@ describe("Sky RouteShell", () => {
 		for (let Index = 1; Index <= 43; Index += 1) {
 			const Id = `R${Index}`;
 
+			if (Id === "R17") {
+				expect(() => PagesFor(Env({ LandRoute: Id })), Id).toThrow(
+					/Workbench=Server requires Transport=ServerWS/,
+				);
+
+				continue;
+			}
+
 			const Pages = PagesFor(Env({ LandRoute: Id }));
 
 			expect(Pages.length, Id).toBeGreaterThan(0);
@@ -502,13 +510,17 @@ describe("Sky RouteShell", () => {
 
 		expect(PackForRoute("R31")).toEqual(["workbench"]);
 
-		expect(PackForRoute("R5")).toEqual(["workbench"]);
+		expect(PackForRoute("R39")).toEqual(["workbench"]);
+
+		expect(PackForRoute("R5")).toEqual([]);
 
 		expect(PackForRoute("R7")).toEqual(["electron"]);
 
 		expect(PackForRoute("R40")).toEqual(["browser"]);
 
-		expect(PackForRoute("R18")).toEqual(["browser"]);
+		expect(PackForRoute("R23")).toEqual(["browser"]);
+
+		expect(PackForRoute("R18")).toEqual([]);
 
 		expect(PackForRoute("R3")).toEqual([]);
 

@@ -149,25 +149,9 @@ const Row = (
 
 /** The Sky shell table: every shell preserved as a mapping onto Wind's Route catalog. */
 export const ShellTable: Readonly<Record<Variant, ShellRow>> = {
-	Browser: Row("Browser", "/Browser", "R19", [
-		"R1",
+	Browser: Row("Browser", "/Browser", "R1", ["R1", "R15", "R23", "R40"]),
 
-		"R15",
-
-		"R18",
-
-		"R19",
-
-		"R21",
-
-		"R22",
-
-		"R29",
-
-		"R40",
-	]),
-
-	BrowserProxy: Row("BrowserProxy", "/BrowserProxy", "R8", ["R8", "R41"]),
+	BrowserProxy: Row("BrowserProxy", "/BrowserProxy", "R8", ["R8"]),
 
 	"Bundled/Browser": Row(
 		"Bundled/Browser",
@@ -176,7 +160,7 @@ export const ShellTable: Readonly<Record<Variant, ShellRow>> = {
 
 		"R40",
 
-		["R40"],
+		["R23", "R40"],
 
 		{
 			Boot: true,
@@ -216,7 +200,7 @@ export const ShellTable: Readonly<Record<Variant, ShellRow>> = {
 
 		"R30",
 
-		["R5", "R14", "R30", "R31", "R39", "R42", "R43"],
+		["R5", "R14", "R30", "R31", "R32", "R39"],
 
 		{ Boot: true, PackName: "workbench" },
 	),
@@ -225,55 +209,37 @@ export const ShellTable: Readonly<Record<Variant, ShellRow>> = {
 
 	Mountain: Row("Mountain", "/Mountain", "R3", [
 		"R2",
-
 		"R3",
-
 		"R4",
-
+		"R5",
 		"R6",
-
 		"R9",
-
 		"R10",
-
 		"R11",
-
 		"R12",
-
+		"R14",
 		"R16",
-
 		"R17",
-
+		"R18",
 		"R20",
-
+		"R21",
+		"R22",
 		"R24",
-
 		"R25",
-
 		"R26",
-
 		"R27",
-
 		"R28",
-
+		"R29",
 		"R30",
-
 		"R31",
-
 		"R32",
-
 		"R35",
-
 		"R36",
-
 		"R37",
-
 		"R38",
-
 		"R39",
-
+		"R41",
 		"R42",
-
 		"R43",
 	]),
 
@@ -485,11 +451,16 @@ export function PackForRoute(Input: Route | string): PackName[] {
 
 	if (Route.Shell === "Electron") return ["electron"];
 
-	if (Route.Workbench !== "Bundled") return [];
+	if (Route.Shell === "Browser" && Route.Workbench === "Bundled") {
+		return ["browser"];
+	}
 
-	if (Route.Shell === "Browser") return ["browser"];
-
-	if (Route.Shell === "Tauri") return ["workbench"];
+	if (
+		Route.Shell === "Tauri" &&
+		(Route.Workbench === "Bundled" || Route.Workbench === "Embedded")
+	) {
+		return ["workbench"];
+	}
 
 	return [];
 }

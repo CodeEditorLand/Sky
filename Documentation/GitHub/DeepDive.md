@@ -19,7 +19,7 @@ graph TB
         Pages["pages/<br/>index / [...Variant] / Isolation"]
         Shells["Shell/Variants.ts<br/>10 shells"]
         Workbenches["Workbench Components<br/>Browser / Default / Mountain / Electron / BrowserProxy"]
-        Functions["Function/<br/>CSP · Sky/Bridge · Polyfill · Generated · Markup"]
+        Functions["Function/<br/>CSP \ Sky/Bridge \ Polyfill \ Generated \ Markup"]
     end
 
     subgraph "Wind - UI Services"

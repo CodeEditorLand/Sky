@@ -151,6 +151,7 @@ export const SkyChannels: ReadonlyArray<{
 		"Name": "sky://command/register",
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Sky.rs",
+			"Element/Vine/Configuration/Source/Server/Notification/RegisterCommand.rs",
 			"Element/Vine/Configuration/Source/Server/Notification/RegisterCommand.rs"
 		],
 		"ListenedFromSky": true
@@ -173,7 +174,6 @@ export const SkyChannels: ReadonlyArray<{
 		"Name": "sky://configuration/changed",
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Configuration/Router.rs",
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/Workspace/UpdateConfiguration.rs",
 			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Configuration.rs"
 		],
@@ -275,6 +275,7 @@ export const SkyChannels: ReadonlyArray<{
 	{
 		"Name": "sky://decoration/set-ranges",
 		"EmittedFrom": [
+			"Element/Vine/Configuration/Source/Server/Notification/SetTextEditorDecorations.rs",
 			"Element/Vine/Configuration/Source/Server/Notification/SetTextEditorDecorations.rs"
 		],
 		"ListenedFromSky": true
@@ -454,6 +455,7 @@ export const SkyChannels: ReadonlyArray<{
 	{
 		"Name": "sky://notification/progress-update",
 		"EmittedFrom": [
+			"Element/Vine/Configuration/Source/Server/Notification/ProgressReport.rs",
 			"Element/Vine/Configuration/Source/Server/Notification/ProgressReport.rs"
 		],
 		"ListenedFromSky": true
@@ -952,8 +954,7 @@ export const SkyChannels: ReadonlyArray<{
 	{
 		"Name": "sky://window/showTextDocument",
 		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/Command/Bootstrap.rs",
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Model/ModelRouter.rs"
+			"Element/Mountain/Configuration/Source/Command/Bootstrap.rs"
 		],
 		"ListenedFromSky": true
 	},

@@ -36,16 +36,16 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 
 import { ResolveDefines } from "../Wind/Source/Configuration/Defines";
+// -----------------------------------------------------------------------------
+// IMPORT CONTEXT & TRIGGER DEBUG LOGGING
+// -----------------------------------------------------------------------------
+import { External, Host, Link, On } from "./Source/Function/Debug";
 import {
 	BundledPages,
 	Canonical,
 	PackForRoute,
 	PackList,
 } from "./Source/Shell/RouteShell";
-// -----------------------------------------------------------------------------
-// IMPORT CONTEXT & TRIGGER DEBUG LOGGING
-// -----------------------------------------------------------------------------
-import { External, Host, Link, On } from "./Source/Function/Debug";
 
 // Rest is a pnpm dependency of this package - `node_modules/@codeeditorland/rest`
 // is a link to `Element/Rest` - so the tree it publishes is found through the

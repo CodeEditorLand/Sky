@@ -70,6 +70,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { ResolveRoute } from "@codeeditorland/wind/Target/Configuration/Route.js";
+import { RouteCatalog } from "@codeeditorland/wind/Target/Configuration/RouteCatalog.js";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -86,12 +88,10 @@ import {
 	RouteOfShell,
 	ShellForRoute,
 	ShellTable,
+	ValidateShellRow,
 	Variants,
 	WorkbenchTypeOf,
 } from "../Source/Shell/RouteShell.js";
-import { ValidateShellRow } from "../Source/Shell/RouteShell.js";
-import { RouteCatalog } from "@codeeditorland/wind/Target/Configuration/RouteCatalog.js";
-import { ResolveRoute } from "@codeeditorland/wind/Target/Configuration/Route.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -108,14 +108,23 @@ describe("Sky RouteShell", () => {
 
 		expect([...Variants]).toEqual([
 			"Browser",
+
 			"BrowserProxy",
+
 			"Electron",
+
 			"Mountain",
+
 			"Node",
+
 			"Bundled/Browser",
+
 			"Bundled/Electron",
+
 			"Bundled/Sessions",
+
 			"Bundled/Workbench",
+
 			"Mountain/WebviewHost",
 		]);
 
@@ -135,7 +144,10 @@ describe("Sky RouteShell", () => {
 			expect(Row.Routes.length, `${Variant} Routes`).toBeGreaterThan(0);
 
 			for (const Id of Row.Routes) {
-				expect(RouteCatalog[Id], `${Variant} route ${Id}`).toBeDefined();
+				expect(
+					RouteCatalog[Id],
+					`${Variant} route ${Id}`,
+				).toBeDefined();
 			}
 
 			expect(ValidateShellRow(Row), Variant).toEqual([]);
@@ -156,6 +168,8 @@ describe("Sky RouteShell", () => {
 		const Layouts: Record<string, string> = {
 			Browser: "Browser",
 
+			BrowserProxy: "BrowserProxy",
+
 			"Bundled/Browser": "Browser",
 
 			"Bundled/Electron": "Electron",
@@ -163,8 +177,6 @@ describe("Sky RouteShell", () => {
 			"Bundled/Sessions": "Browser",
 
 			"Bundled/Workbench": "Electron",
-
-			BrowserProxy: "BrowserProxy",
 
 			Electron: "Electron",
 
@@ -178,6 +190,8 @@ describe("Sky RouteShell", () => {
 		const Embedders: Record<string, string> = {
 			Browser: "browser",
 
+			BrowserProxy: "browser",
+
 			"Bundled/Browser": "browser",
 
 			"Bundled/Electron": "desktop",
@@ -185,8 +199,6 @@ describe("Sky RouteShell", () => {
 			"Bundled/Sessions": "browser",
 
 			"Bundled/Workbench": "desktop",
-
-			BrowserProxy: "browser",
 
 			Electron: "desktop",
 
@@ -208,14 +220,6 @@ describe("Sky RouteShell", () => {
 		const Expected: Record<string, string> = {
 			R1: "Browser",
 
-			R3: "Mountain",
-
-			R5: "Mountain",
-
-			R7: "Electron",
-
-			R8: "BrowserProxy",
-
 			R13: "Node",
 
 			R15: "Browser",
@@ -230,6 +234,8 @@ describe("Sky RouteShell", () => {
 
 			R29: "Browser",
 
+			R3: "Mountain",
+
 			R30: "Mountain",
 
 			R33: "Node",
@@ -241,12 +247,20 @@ describe("Sky RouteShell", () => {
 			R40: "Browser",
 
 			R41: "BrowserProxy",
+
+			R5: "Mountain",
+
+			R7: "Electron",
+
+			R8: "BrowserProxy",
 		};
 
 		for (const [Id, Variant] of Object.entries(Expected)) {
 			expect(ShellForRoute(Id), Id).toBe(Variant);
 
-			expect(ShellForRoute(ResolveRoute({ LandRoute: Id })), Id).toBe(Variant);
+			expect(ShellForRoute(ResolveRoute({ LandRoute: Id })), Id).toBe(
+				Variant,
+			);
 		}
 	});
 
@@ -291,27 +305,41 @@ describe("Sky RouteShell", () => {
 
 		expect(PagesFor(Env({ Boot: "true", Variant: "Mountain" }))).toEqual([
 			"Mountain",
+
 			"Bundled/Browser",
+
 			"Bundled/Electron",
+
 			"Bundled/Sessions",
+
 			"Bundled/Workbench",
 		]);
 
 		expect(PagesFor(Env({ LandRoute: "R30" }))).toEqual([
 			"Mountain",
+
 			"Mountain/WebviewHost",
 		]);
 
 		expect(
 			PagesFor(
-				Env({ Boot: "true", LandRoute: "R30", Pack: "workbench electron" }),
+				Env({
+					Boot: "true",
+					LandRoute: "R30",
+					Pack: "workbench electron",
+				}),
 			),
 		).toEqual([
 			"Mountain",
+
 			"Mountain/WebviewHost",
+
 			"Bundled/Browser",
+
 			"Bundled/Electron",
+
 			"Bundled/Sessions",
+
 			"Bundled/Workbench",
 		]);
 
@@ -319,10 +347,15 @@ describe("Sky RouteShell", () => {
 			PagesFor(Env({ Boot: "true", LandRoute: "R5", Pack: "electron" })),
 		).toEqual([
 			"Mountain",
+
 			"Mountain/WebviewHost",
+
 			"Bundled/Browser",
+
 			"Bundled/Electron",
+
 			"Bundled/Sessions",
+
 			"Bundled/Workbench",
 		]);
 
@@ -330,9 +363,13 @@ describe("Sky RouteShell", () => {
 			PagesFor(Env({ Boot: "true", LandRoute: "R40", Pack: "browser" })),
 		).toEqual([
 			"Browser",
+
 			"Bundled/Browser",
+
 			"Bundled/Electron",
+
 			"Bundled/Sessions",
+
 			"Bundled/Workbench",
 		]);
 
@@ -340,9 +377,13 @@ describe("Sky RouteShell", () => {
 			PagesFor(Env({ Boot: "true", LandRoute: "R7", Pack: "electron" })),
 		).toEqual([
 			"Electron",
+
 			"Bundled/Browser",
+
 			"Bundled/Electron",
+
 			"Bundled/Sessions",
+
 			"Bundled/Workbench",
 		]);
 
@@ -363,27 +404,46 @@ describe("Sky RouteShell", () => {
 		expect(
 			BundledVariantFor(
 				"Mountain",
+
 				Env({ Boot: "true", Pack: "workbench electron" }),
 			),
 		).toBe("electron");
 
 		expect(
-			BundledVariantFor("Electron", Env({ Boot: "true", Pack: "electron" })),
+			BundledVariantFor(
+				"Electron",
+				Env({ Boot: "true", Pack: "electron" }),
+			),
 		).toBe("electron");
 
 		expect(
-			BundledVariantFor("Browser", Env({ Boot: "true", Pack: "browser" })),
+			BundledVariantFor(
+				"Browser",
+				Env({ Boot: "true", Pack: "browser" }),
+			),
 		).toBe("browser");
 
 		expect(
-			BundledVariantFor("Browser", Env({ Boot: "true", Pack: "electron" })),
+			BundledVariantFor(
+				"Browser",
+				Env({ Boot: "true", Pack: "electron" }),
+			),
 		).toBeNull();
 
-		expect(BundledVariantFor("BrowserProxy", Env({ Boot: "true", Pack: "browser" }))).toBeNull();
+		expect(
+			BundledVariantFor(
+				"BrowserProxy",
+				Env({ Boot: "true", Pack: "browser" }),
+			),
+		).toBeNull();
 
-		expect(BundledVariantFor("Node", Env({ Boot: "true", Pack: "browser" }))).toBeNull();
+		expect(
+			BundledVariantFor("Node", Env({ Boot: "true", Pack: "browser" })),
+		).toBeNull();
 
-		expect(BundledVariantFor("Mountain", Env({ Pack: "electron" }))).toBeNull();
+		expect(
+			BundledVariantFor("Mountain", Env({ Pack: "electron" })),
+		).toBeNull();
 
 		expect(BundledVariantFor("Mountain", Env({ Boot: "true" }))).toBeNull();
 	});
@@ -414,8 +474,11 @@ describe("Sky RouteShell", () => {
 
 			for (const Bundled of [
 				"Bundled/Browser",
+
 				"Bundled/Electron",
+
 				"Bundled/Sessions",
+
 				"Bundled/Workbench",
 			]) {
 				expect(Booted, `${Id} boot`).toContain(Bundled);
@@ -451,12 +514,17 @@ describe("Sky RouteShell", () => {
 		expect(PackForRoute("R41")).toEqual([]);
 
 		for (const Variant of Variants) {
-			expect(RouteOfShell(Variant), Variant).toBe(ShellTable[Variant].RouteId);
+			expect(RouteOfShell(Variant), Variant).toBe(
+				ShellTable[Variant].RouteId,
+			);
 		}
 	});
 
 	it("astro.config consumes RouteShell", () => {
-		const Config = fs.readFileSync(path.join(Root, "astro.config.ts"), "utf8");
+		const Config = fs.readFileSync(
+			path.join(Root, "astro.config.ts"),
+			"utf8",
+		);
 
 		expect(Config).toMatch(/from "\.\/Source\/Shell\/RouteShell"/);
 
@@ -477,8 +545,10 @@ describe("Sky RouteShell", () => {
 		const Rust = fs.readFileSync(
 			path.resolve(
 				Root,
+
 				"../Maintain/Configuration/Source/Build/Variant.rs",
 			),
+
 			"utf8",
 		);
 
@@ -495,14 +565,20 @@ describe("Sky RouteShell", () => {
 		expect(Entries.length).toBe(Variants.length);
 
 		for (const [Shell, Route] of Entries) {
-			expect(ShellTable[Shell as keyof typeof ShellTable], Shell).toBeDefined();
+			expect(
+				ShellTable[Shell as keyof typeof ShellTable],
+				Shell,
+			).toBeDefined();
 
-			expect(ShellTable[Shell as keyof typeof ShellTable].RouteId, Shell).toBe(
-				Route,
-			);
+			expect(
+				ShellTable[Shell as keyof typeof ShellTable].RouteId,
+				Shell,
+			).toBe(Route);
 		}
 
-		expect(Rust).toMatch(/Environment\.insert\("LandRoute"\.to_string\(\), Route_Of\(Shell\)/);
+		expect(Rust).toMatch(
+			/Environment\.insert\("LandRoute"\.to_string\(\), Route_Of\(Shell\)/,
+		);
 
 		const Pages = fs.readFileSync(
 			path.resolve(
@@ -601,9 +677,9 @@ describe("Sky RouteShell", () => {
 
 		const Block = Page.match(/const Shells[\s\S]*?\n\};/)?.[0] ?? "";
 
-		const Keys = Array.from(Block.matchAll(/\n\t(?:"([^"]+)"|(\w+))[:,]/g)).map(
-			(Match) => Match[1] ?? Match[2]!,
-		);
+		const Keys = Array.from(
+			Block.matchAll(/\n\t(?:"([^"]+)"|(\w+))[:,]/g),
+		).map((Match) => Match[1] ?? Match[2]!);
 
 		expect(Keys.slice().sort()).toEqual(
 			[...Variants].slice().sort((A, B) => (A < B ? -1 : A > B ? 1 : 0)),

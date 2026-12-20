@@ -86,10 +86,11 @@ a chunk. The shells are components under `Source/Shell/`; the only routes are
 `Source/pages/index.astro` (the app's own entry, whose workbench layout is
 selected through `Shell/RouteShell`), `Source/pages/[...Variant].astro` (one
 page per variant, emitted by `getStaticPaths` from `RouteShell.PagesFor`) and
-`Source/pages/Isolation.astro` (the Tauri isolation hook). `Source/Shell/RouteShell.ts`
-holds the shell table as a mapping onto Wind's single Route manifest
-(`@codeeditorland/wind/Target/Configuration/Route.js` + `RouteCatalog.js`), so
-the route that emits pages and the page that renders a component cannot drift.
+`Source/pages/Isolation.astro` (the Tauri isolation hook).
+`Source/Shell/RouteShell.ts` holds the shell table as a mapping onto Wind's
+single Route manifest (`@codeeditorland/wind/Target/Configuration/Route.js` +
+`RouteCatalog.js`), so the route that emits pages and the page that renders a
+component cannot drift.
 
 `Sky` is engineered to:
 
@@ -138,9 +139,9 @@ workbench layout (`WorkbenchTypeOf`), embedder (`EmbedderOf`) and bundled pack
 (`BundledVariantFor`) derive from the row's Wind route shape. `RouteShell` is
 the only shell module that reads the shell/variant env flags; the pages and
 `Shell/*.astro` import its helpers, and an unknown `Variant` is a build error
-naming the known variants rather than an empty shell. `astro.config.ts`
-consumes `RouteShell` too: `BundledVariants` is `BundledPages`, `Pack` is parsed
-by `PackList` (unknown pack names refused naming the known packs), `PackForRoute`
+naming the known variants rather than an empty shell. `astro.config.ts` consumes
+`RouteShell` too: `BundledVariants` is `BundledPages`, `Pack` is parsed by
+`PackList` (unknown pack names refused naming the known packs), `PackForRoute`
 derives the packs from `LandRoute` when `Pack` is unset, and an explicit
 `Variant` is canonicalised/validated through `Canonical` before any page builds.
 
@@ -231,15 +232,15 @@ the JavaScript payload small; `publicDir` ships `Favicon/`, `Manifest.json` and
 
 ## Core Architecture Principles 🏗️
 
-| Principle                | Description                                                                                                                                                            | Key Components                                                     |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| **Compatibility**        | High-fidelity `VS Code` UI rendering to maximize compatibility with extensions and workflows                                                                           | `Workbench/*`, `Shell/*`, `@codeeditorland/rest`                   |
+| Principle                | Description                                                                                                                                                                                      | Key Components                                                         |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| **Compatibility**        | High-fidelity `VS Code` UI rendering to maximize compatibility with extensions and workflows                                                                                                     | `Workbench/*`, `Shell/*`, `@codeeditorland/rest`                       |
 | **One Route Manifest**   | Shells are components; `ShellTable` in `RouteShell.ts` maps every shell onto Wind's single Route manifest and `PagesFor`/`Active` select pages from it - no duplicate variant list or env copies | `Shell/RouteShell.ts`, `Shell/Variants.ts`, `pages/[...Variant].astro` |
-| **Performance**          | `Astro` static generation and selective hydration minimize JavaScript payload; compressed output                                                                       | `Astro` build system, `@playform/compress`, `@playform/inline`     |
-| **Integration**          | Seamless connection with `Wind` (compatibility layer) and `Mountain` backend through `Tauri` events and IPC; `SkyBridge` is excluded from CI for now (source retained) | `SkyBridge`, `Function/Polyfill/*`, `Tauri` event listeners        |
-| **Maintainability**      | UI state driven by `Wind` services for predictable data flow; clear boundary between rendering and logic                                                               | Service consumption pattern, event-driven updates                  |
-| **Generated Over Typed** | Channel names come from `SkyEvent` (Wind) and the channel inventory is generated; no parallel hand-maintained string table                                             | `SkyChannels.ts`, `SkyEvent`, `Bridge.ts`                          |
-| **Policy Per Page**      | Every shell page owns its CSP; the shared layout owns the skeleton and bootstrap, never the policy                                                                     | `Shell/*.astro`, `pages/index.astro`, `Function/Markup/Base.astro` |
+| **Performance**          | `Astro` static generation and selective hydration minimize JavaScript payload; compressed output                                                                                                 | `Astro` build system, `@playform/compress`, `@playform/inline`         |
+| **Integration**          | Seamless connection with `Wind` (compatibility layer) and `Mountain` backend through `Tauri` events and IPC; `SkyBridge` is excluded from CI for now (source retained)                           | `SkyBridge`, `Function/Polyfill/*`, `Tauri` event listeners            |
+| **Maintainability**      | UI state driven by `Wind` services for predictable data flow; clear boundary between rendering and logic                                                                                         | Service consumption pattern, event-driven updates                      |
+| **Generated Over Typed** | Channel names come from `SkyEvent` (Wind) and the channel inventory is generated; no parallel hand-maintained string table                                                                       | `SkyChannels.ts`, `SkyEvent`, `Bridge.ts`                              |
+| **Policy Per Page**      | Every shell page owns its CSP; the shared layout owns the skeleton and bootstrap, never the policy                                                                                               | `Shell/*.astro`, `pages/index.astro`, `Function/Markup/Base.astro`     |
 
 ---
 
@@ -355,7 +356,7 @@ graph LR
 | Build Script           | `Source/Function/BuildWithMemory.js`                                                                                                                       | Node wrapper that raises the heap limit for the copy/build step                                                                                                                                                                                                                                        |
 | astro.config.ts        | `astro.config.ts`                                                                                                                                          | 1,323-line `Astro` + `Vite` configuration: `outDir`, `publicDir`, port 9999, Inline/Compress, Rest resolution, `astro:build:done` → `Maintain Place`                                                                                                                                                   |
 | Smoke Test             | `Source/Function/SmokeTest/`                                                                                                                               | Smoke test utilities                                                                                                                                                                                                                                                                                   |
-| Tests                  | `Test/BuildOpenArg.test.ts`, `Test/GeneratedSurface.test.ts`, `Test/ContentSecurityPolicy.test.ts`, `Test/Boundary.test.ts`, `Test/RouteShell.test.ts` | `vitest` suite pinning `BuildOpenArg` URI normalisation across Sky → Cocoon → extension, generated surface registry/override defaults, CSP, the product-plane boundary and the `RouteShell` route → shell → page selection                                                                         |
+| Tests                  | `Test/BuildOpenArg.test.ts`, `Test/GeneratedSurface.test.ts`, `Test/ContentSecurityPolicy.test.ts`, `Test/Boundary.test.ts`, `Test/RouteShell.test.ts`     | `vitest` suite pinning `BuildOpenArg` URI normalisation across Sky → Cocoon → extension, generated surface registry/override defaults, CSP, the product-plane boundary and the `RouteShell` route → shell → page selection                                                                             |
 | env.d.ts               | `Source/env.d.ts`                                                                                                                                          | `TypeScript` environment declarations                                                                                                                                                                                                                                                                  |
 | Template               | `Template.rs`                                                                                                                                              | The Element index card (`Land/Element/README.md`) composed with Topcoat's `view!`                                                                                                                                                                                                                      |
 

@@ -171,7 +171,9 @@ describe("Sky product-plane boundary", () => {
 	});
 
 	it("override scaffold imports only the shared generated tree", () => {
-		const Files = Walk(path.join(Root, "Configuration", "Override"), [".ts"]);
+		const Files = Walk(path.join(Root, "Configuration", "Override"), [
+			".ts",
+		]);
 
 		expect(Files.length).toBeGreaterThan(0);
 

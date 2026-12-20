@@ -49,9 +49,9 @@ import {
 	RendererPlan,
 	ResolveRoute,
 	ValidateRoute,
+	type Route,
 } from "@codeeditorland/wind/Target/Configuration/Route.js";
 import { RouteCatalog } from "@codeeditorland/wind/Target/Configuration/RouteCatalog.js";
-import type { Route } from "@codeeditorland/wind/Target/Configuration/Route.js";
 
 /** Shell variant names, in the original `Variants` order. */
 export const Variants = [
@@ -113,15 +113,21 @@ export interface ShellRow {
 
 const Row = (
 	Variant: Variant,
+
 	Page: string,
+
 	RouteId: string,
+
 	Routes: readonly string[],
+
 	Extra: { readonly Boot?: boolean; readonly PackName?: PackName } = {},
 ): ShellRow => {
 	const Entry = RouteCatalog[RouteId];
 
 	if (Entry === undefined) {
-		throw new Error(`RouteShell: unknown Wind route id "${RouteId}" for ${Variant}`);
+		throw new Error(
+			`RouteShell: unknown Wind route id "${RouteId}" for ${Variant}`,
+		);
 	}
 
 	return {
@@ -145,82 +151,135 @@ const Row = (
 export const ShellTable: Readonly<Record<Variant, ShellRow>> = {
 	Browser: Row("Browser", "/Browser", "R19", [
 		"R1",
+
 		"R15",
+
 		"R18",
+
 		"R19",
+
 		"R21",
+
 		"R22",
+
 		"R29",
+
 		"R40",
 	]),
 
-	"Bundled/Browser": Row("Bundled/Browser", "/Bundled/Browser", "R40", ["R40"], {
-		Boot: true,
+	BrowserProxy: Row("BrowserProxy", "/BrowserProxy", "R8", ["R8", "R41"]),
 
-		PackName: "browser",
-	}),
+	"Bundled/Browser": Row(
+		"Bundled/Browser",
+		"/Bundled/Browser",
+		"R40",
+		["R40"],
+		{
+			Boot: true,
+
+			PackName: "browser",
+		},
+	),
 
 	"Bundled/Electron": Row(
 		"Bundled/Electron",
+
 		"/Bundled/Electron",
+
 		"R7",
+
 		["R7"],
+
 		{ Boot: true, PackName: "electron" },
 	),
 
 	"Bundled/Sessions": Row(
 		"Bundled/Sessions",
+
 		"/Bundled/Sessions",
+
 		"R40",
+
 		["R40"],
+
 		{ Boot: true, PackName: "sessions" },
 	),
 
 	"Bundled/Workbench": Row(
 		"Bundled/Workbench",
+
 		"/Bundled/Workbench",
+
 		"R30",
+
 		["R5", "R14", "R30", "R31", "R39", "R42", "R43"],
+
 		{ Boot: true, PackName: "workbench" },
 	),
-
-	BrowserProxy: Row("BrowserProxy", "/BrowserProxy", "R8", ["R8", "R41"]),
 
 	Electron: Row("Electron", "/Electron", "R7", ["R7"]),
 
 	Mountain: Row("Mountain", "/Mountain", "R3", [
 		"R2",
+
 		"R3",
+
 		"R4",
+
 		"R6",
+
 		"R9",
+
 		"R10",
+
 		"R11",
+
 		"R12",
+
 		"R16",
+
 		"R17",
+
 		"R20",
+
 		"R24",
+
 		"R25",
+
 		"R26",
+
 		"R27",
+
 		"R28",
+
 		"R30",
+
 		"R31",
+
 		"R32",
+
 		"R35",
+
 		"R36",
+
 		"R37",
+
 		"R38",
+
 		"R39",
+
 		"R42",
+
 		"R43",
 	]),
 
 	"Mountain/WebviewHost": Row(
 		"Mountain/WebviewHost",
+
 		"/Mountain/WebviewHost",
+
 		"R35",
+
 		["R35", "R36", "R37"],
 	),
 
@@ -248,6 +307,12 @@ export const BundledPages: Readonly<Record<PackName, Variant>> = {
 };
 
 const Aliases: Readonly<Record<string, Variant>> = {
+	browser: "Browser",
+
+	browserproxy: "BrowserProxy",
+
+	bundled: "Bundled/Workbench",
+
 	"bundled/browser": "Bundled/Browser",
 
 	"bundled/electron": "Bundled/Electron",
@@ -256,17 +321,11 @@ const Aliases: Readonly<Record<string, Variant>> = {
 
 	"bundled/workbench": "Bundled/Workbench",
 
-	"mountain/webviewhost": "Mountain/WebviewHost",
-
-	bundled: "Bundled/Workbench",
-
-	browser: "Browser",
-
-	browserproxy: "BrowserProxy",
-
 	electron: "Electron",
 
 	mountain: "Mountain",
+
+	"mountain/webviewhost": "Mountain/WebviewHost",
 
 	node: "Node",
 };
@@ -302,7 +361,8 @@ export function BundleOn(Env: NodeJS.ProcessEnv = process.env): boolean {
 
 /** Workbench layout kind for a shell variant, derived from its Wind route shape. */
 export function LayoutOfShape(Shape: ShellRow["Shape"]): WorkbenchType {
-	if (Shape.Shell === "Electron" || Shape.Shell === "Tauri") return "Electron";
+	if (Shape.Shell === "Electron" || Shape.Shell === "Tauri")
+		return "Electron";
 
 	if (Shape.Shell === "Node") return "Default";
 
@@ -442,6 +502,7 @@ export function RouteOfShell(Variant: Variant): string {
  */
 export function BundledVariantFor(
 	Variant: Variant = Active(),
+
 	Env: NodeJS.ProcessEnv = process.env,
 ): PackName | null {
 	if (Env["Boot"] !== "true") return null;
@@ -459,7 +520,8 @@ export function BundledVariantFor(
 export function ValidateShellRow(Row: ShellRow): string[] {
 	const Entry = RouteCatalog[Row.RouteId];
 
-	if (Entry === undefined) return [`RouteShell: unknown RouteId ${Row.RouteId}`];
+	if (Entry === undefined)
+		return [`RouteShell: unknown RouteId ${Row.RouteId}`];
 
 	const Axes = {
 		Hosts: "Single",
@@ -483,6 +545,7 @@ export function RoutesServedBy(Variant: Variant): readonly string[] {
 
 /** Renderer bridge of a shell's representative Wind route (from `RendererPlan`). */
 export function BridgeOf(Variant: Variant): string {
-	return RendererPlan(ResolveRoute({ LandRoute: ShellTable[Variant].RouteId }))
-		.Bridge;
+	return RendererPlan(
+		ResolveRoute({ LandRoute: ShellTable[Variant].RouteId }),
+	).Bridge;
 }

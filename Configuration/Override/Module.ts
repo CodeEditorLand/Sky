@@ -15,12 +15,12 @@
  * - Scaffold only: no legacy hand table is wrapped yet and no parity fixture
  *   exercises the resolved rows.
  */
-import { FindSurface } from "../Generated/SurfaceTable.js";
+import { FindSurface } from "@codeeditorland/wind/SurfaceTable.js";
 
 import type {
 	SurfaceID,
 	SurfaceRow,
-} from "../Generated/SurfaceTable.js";
+} from "@codeeditorland/wind/SurfaceTable.js";
 
 /** One authored override row keyed by an exact generated surface ID. */
 export interface OverrideRow {

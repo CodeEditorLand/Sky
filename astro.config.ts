@@ -70,8 +70,7 @@ const RestTree = join(
 // (`extends: "playform base tsconfig"`, unresolvable from the plugin package)
 // and fails config load with `Tsconfig not found playform base tsconfig`.
 // Node resolves the published `Target/Function/Integration.js` at runtime.
-const Plugin = (Name: string): Promise<any> =>
-	import(/* @vite-ignore */ Name);
+const Plugin = (Name: string): Promise<any> => import(/* @vite-ignore */ Name);
 
 // -----------------------------------------------------------------------------
 // BUNDLED-WORKBENCH INPUTS
@@ -202,7 +201,9 @@ export default defineConfig({
 	integrations: [
 		!On ? (await Plugin("@playform/inline")).default({ Logger: 1 }) : null,
 
-		!On ? (await Plugin("@playform/compress")).default({ Logger: 1 }) : null,
+		!On
+			? (await Plugin("@playform/compress")).default({ Logger: 1 })
+			: null,
 
 		{
 			hooks: {

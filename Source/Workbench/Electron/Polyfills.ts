@@ -29,7 +29,6 @@ export const Polyfills: readonly (() => Promise<unknown>)[] = [
 export const PolyfillCount = Polyfills.length;
 
 try {
-
 	// The polyfills are Sky's own: `Source/Function/Polyfill/*`, imported here
 	// by relative path.
 	//

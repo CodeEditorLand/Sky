@@ -26,12 +26,10 @@ import {
 	RequestWithCorrelation,
 	type CancellationTokenLike,
 } from "./Correlation.js";
-
 import { ToMountain } from "./Diagnostic.js";
 
 /** Minimal URI shape used by the provider. */
 interface CelURI {
-
 	/** URI scheme, e.g. `file`. */
 	readonly scheme: string;
 
@@ -56,7 +54,6 @@ interface CelURI {
 
 /** URI constructor surface resolved from the workbench services. */
 interface CelURICtor {
-
 	/** Creates a `file:` URI from a filesystem path. */
 	file(path: string): CelURI;
 
@@ -75,7 +72,6 @@ interface CelURICtor {
 
 /** Subset of the workbench search service used for provider registration. */
 interface CelSearchService {
-
 	/** Registers a result provider for `scheme` and search `type`, returning a disposable. */
 	registerSearchResultProvider(
 		scheme: string,
@@ -104,7 +100,6 @@ export default async (Dependencies: {
 		Handler: (Payload: any) => void,
 	) => Promise<void>;
 }): Promise<void> => {
-
 	const { GetServices, Invoke, Register } = Dependencies;
 
 	// Progressive search results: Mountain emits `sky://search/progress`
@@ -212,26 +207,20 @@ export default async (Dependencies: {
 		const PerLineMatches: LineHit[] = Array.isArray(Hit?.matches)
 			? Hit.matches.map((Inner: any) => ({
 					columns: Array.isArray(Inner?.columns)
-
 						? Inner.columns.map((C: any) => ({
 								end: Number(C?.end ?? 0),
 								start: Number(C?.start ?? 0),
 							}))
-
 						: [],
 					contextAfter: Array.isArray(Inner?.contextAfter)
-
 						? Inner.contextAfter.map((Each: unknown) =>
 								String(Each ?? ""),
 							)
-
 						: [],
 					contextBefore: Array.isArray(Inner?.contextBefore)
-
 						? Inner.contextBefore.map((Each: unknown) =>
 								String(Each ?? ""),
 							)
-
 						: [],
 					lineNumber: Number(
 						Inner?.line_number ?? Inner?.lineNumber ?? 1,
@@ -296,7 +285,6 @@ export default async (Dependencies: {
 					? [...M.contextBefore, M.preview, ...M.contextAfter].join(
 							"\n",
 						)
-
 					: M.preview;
 
 				const PreviewLine = M.contextBefore.length;
@@ -317,7 +305,6 @@ export default async (Dependencies: {
 									startLineNumber: SourceLine,
 								},
 							}))
-
 						: [
 								{
 									preview: {

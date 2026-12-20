@@ -22,7 +22,6 @@
  */
 
 import { Claim } from "../Claim.js";
-
 import { Invoke as invokeTauri } from "../Tauri.js";
 
 // ============================================================================
@@ -30,7 +29,6 @@ import { Invoke as invokeTauri } from "../Tauri.js";
 // ============================================================================
 
 declare global {
-
 	interface Window {
 		__PROCESS_POLYFILL_INSTALLED__?: boolean;
 	}
@@ -38,7 +36,6 @@ declare global {
 
 /** Process versions object: Node, Chrome and Electron strings. */
 interface ProcessVersions {
-
 	/** Node version. */
 	node: string;
 
@@ -78,7 +75,6 @@ interface ProcessVersions {
 
 /** Process CPU usage snapshot. */
 interface ProcessCPUUsage {
-
 	/** User time in microseconds. */
 	user: number;
 
@@ -88,7 +84,6 @@ interface ProcessCPUUsage {
 
 /** Process memory info, as reported by `process_get_memory_info`. */
 interface ProcessMemoryInfo {
-
 	/** Working set size in bytes. */
 	workingSetSize: number;
 
@@ -135,7 +130,6 @@ type ProcessEventListener = (...args: unknown[]) => void;
 
 /** Configuration used to build one `ProcessPolyfill` instance. */
 interface ProcessConfig {
-
 	/** Application executable path. */
 	execPath?: string;
 
@@ -173,7 +167,6 @@ interface ProcessConfig {
 
 /** Configuration used when no Tauri-reported configuration is available. */
 const DEFAULT_PROCESS_CONFIG: ProcessConfig = {
-
 	arch: "unknown",
 
 	env: {
@@ -205,7 +198,6 @@ const DEFAULT_PROCESS_CONFIG: ProcessConfig = {
 function versionsFromConfiguration(
 	Raw: Record<string, unknown> | undefined,
 ): ProcessVersions | undefined {
-
 	if (!Raw || typeof Raw !== "object") return undefined;
 
 	const Node = typeof Raw["node"] === "string" ? Raw["node"] : "unknown";
@@ -230,7 +222,6 @@ function versionsFromConfiguration(
  * `DEFAULT_PROCESS_CONFIG` when `window.__TAURI__` is absent or a query throws.
  */
 async function getProcessConfiguration(): Promise<ProcessConfig> {
-
 	try {
 		if (typeof window.__TAURI__ !== "undefined") {
 			// Try to get actual process info from Tauri
@@ -270,10 +261,8 @@ async function getProcessConfiguration(): Promise<ProcessConfig> {
 			const Cwd =
 				typeof Configuration?.["VSCODE_CWD"] === "string"
 					? (Configuration["VSCODE_CWD"] as string)
-
 					: typeof Configuration?.["appRoot"] === "string"
 						? (Configuration["appRoot"] as string)
-
 						: undefined;
 
 			return {
@@ -307,7 +296,6 @@ async function getProcessConfiguration(): Promise<ProcessConfig> {
 
 /** Detect the Chrome version from `navigator.userAgent`, or `"0.0.0.0"`. */
 function detectChromeVersion(): string {
-
 	const match = navigator.userAgent.match(/Chrome\/(\d+\.\d+\.\d+\.\d+)/);
 
 	return match?.[1] ?? "0.0.0.0";
@@ -315,7 +303,6 @@ function detectChromeVersion(): string {
 
 /** Build a versions object, detecting `chrome` from the user agent when missing or `"unknown"`. */
 function createVersions(Provided?: ProcessVersions): ProcessVersions {
-
 	if (Provided) {
 		return {
 			...Provided,
@@ -344,7 +331,6 @@ function createVersions(Provided?: ProcessVersions): ProcessVersions {
  * Get high-resolution time in `[seconds, nanoseconds]` from `performance.now()`.
  */
 function hrtime(time?: [number, number]): [number, number] {
-
 	const now = performance.now() * 1e6; // Convert to nanoseconds
 
 	const seconds = Math.floor(now / 1e9);
@@ -373,7 +359,6 @@ let lastCPUUsage: ProcessCPUUsage | null = null;
  * system time stays zero; the value is monotonic and diffable like Node's.
  */
 function cpuUsage(previousValue?: ProcessCPUUsage): ProcessCPUUsage {
-
 	const User = Math.floor(performance.now() * 1000);
 
 	if (previousValue && lastCPUUsage) {
@@ -401,7 +386,6 @@ function cpuUsage(previousValue?: ProcessCPUUsage): ProcessCPUUsage {
  * ProcessPolyfill class implementing Node.js process object
  */
 class ProcessPolyfill {
-
 	/** Platform identifier. */
 	public readonly platform: string;
 
@@ -798,7 +782,6 @@ let processConfigPromise: Promise<ProcessConfig> | null = null;
  * on first call.
  */
 export async function getProcess(): Promise<ProcessPolyfill> {
-
 	if (!processInstance) {
 		if (!processConfigPromise) {
 			processConfigPromise = getProcessConfiguration();
@@ -817,7 +800,6 @@ export async function getProcess(): Promise<ProcessPolyfill> {
  * `DEFAULT_PROCESS_CONFIG` when none exists yet.
  */
 export function getProcessSync(): ProcessPolyfill {
-
 	if (!processInstance) {
 		processInstance = new ProcessPolyfill(DEFAULT_PROCESS_CONFIG);
 	}
@@ -834,7 +816,6 @@ export function getProcessSync(): ProcessPolyfill {
  * the guard, then assign `window.process` and `window.vscode.process`.
  */
 export async function installProcessPolyfill(): Promise<void> {
-
 	if (typeof window === "undefined") {
 		return;
 	}
@@ -870,7 +851,6 @@ export async function installProcessPolyfill(): Promise<void> {
  * claiming the guard.
  */
 export function installProcessPolyfillSync(): void {
-
 	if (!Claim("__PROCESS_POLYFILL_INSTALLED__")) {
 		return;
 	}
@@ -893,7 +873,6 @@ export { ProcessPolyfill };
 
 // Auto-install on import (async)
 if (typeof window !== "undefined") {
-
 	installProcessPolyfill().catch((Error: unknown) => {
 		// Fallback to sync installation. The async path is preferred
 		// (it queries Tauri for env / cwd / argv); the sync path uses

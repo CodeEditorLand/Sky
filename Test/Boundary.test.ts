@@ -32,9 +32,7 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -78,7 +76,6 @@ const ForbiddenFiles = [
 ];
 
 function Walk(Dir: string, Extensions: string[]): string[] {
-
 	if (!fs.existsSync(Dir)) return [];
 
 	const Out: string[] = [];
@@ -101,7 +98,6 @@ function Walk(Dir: string, Extensions: string[]): string[] {
 }
 
 function Strip(Text: string): string {
-
 	return Text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 }
 

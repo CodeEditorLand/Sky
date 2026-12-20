@@ -20,7 +20,6 @@ type InvokeFn = (Command: string, Args?: unknown) => Promise<unknown>;
 
 /** The live Tauri invoke function, or undefined outside Tauri. */
 export function TauriInvoke(): InvokeFn | undefined {
-
 	if (typeof window === "undefined") return undefined;
 
 	const Internals = (
@@ -47,7 +46,6 @@ export async function Invoke<T>(
 
 	Args: unknown = {},
 ): Promise<T> {
-
 	const Call = TauriInvoke();
 
 	if (!Call) {
@@ -70,7 +68,6 @@ export async function InvokeMountain<T>(
 
 	Parameters: unknown[],
 ): Promise<T> {
-
 	const Call = TauriInvoke();
 
 	if (!Call) {

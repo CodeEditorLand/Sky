@@ -23,7 +23,6 @@ export default async (Dependencies: {
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 }): Promise<void> => {
-
 	const { GetServices, Invoke } = Dependencies;
 
 	const Services = GetServices();
@@ -74,7 +73,6 @@ export default async (Dependencies: {
 							{
 								context: {
 									selectedSuggestionInfo: (_Context as any)
-
 										?.selectedSuggestionInfo,
 									triggerKind:
 										(_Context as any)?.triggerKind ?? 0,
@@ -89,9 +87,7 @@ export default async (Dependencies: {
 					})) as { items?: unknown[] } | null | undefined;
 
 					const RawItems = Array.isArray(Response?.items)
-
 						? (Response!.items as any[])
-
 						: [];
 
 					const Items = RawItems.map((Item: any) => {
@@ -109,7 +105,6 @@ export default async (Dependencies: {
 						const InsertText =
 							Item?.isSnippet === true
 								? { snippet: RawText }
-
 								: RawText;
 
 						return {

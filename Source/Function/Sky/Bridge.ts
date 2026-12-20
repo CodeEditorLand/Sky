@@ -26,13 +26,10 @@
 // catches drift against Mountain's Rust `SkyEvent` enum at type-check
 // time (Wind's TS table is the TS mirror of Common/IPC/SkyEvent.rs).
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-
 import { invoke as TauriInvoke } from "@tauri-apps/api/core";
-
 import { listen } from "@tauri-apps/api/event";
 
 import { CorrelateInvoke } from "./Bridge/Correlation.js";
-
 import { ToMountain } from "./Bridge/Diagnostic.js";
 
 // Every bridge module below receives this function as its `Invoke`
@@ -49,7 +46,6 @@ const invoke = CorrelateInvoke(
 // and log nothing until `InstallCelDispatchTracking` hydrates them at idle
 // time; the install function below replaces both with the real bag.
 let _CelConsumers: { has: (Type: string) => boolean } = {
-
 	has: () => false,
 };
 
@@ -64,7 +60,6 @@ let _CelDispatchLog: (
 // waterfall. The placeholder pair above keeps dispatch sites working
 // (no consumer tracking, no log) until hydration completes.
 const InstallCelDispatchTracking = async (): Promise<void> => {
-
 	// Consumer-presence tracking patches `document.addEventListener` globally to
 	// answer "did anyone subscribe to this cel:* event?". That is a Probe
 	// instrument, not product behaviour: a Release must not intercept a DOM
@@ -72,7 +67,6 @@ const InstallCelDispatchTracking = async (): Promise<void> => {
 	// drop the tracking chunk; `_CelDispatchLog` keeps its no-op placeholder and
 	// the fan-out log degrades to `consumer-present=?`.
 	if ((import.meta as { env?: { PROD?: boolean } }).env?.PROD === true)
-
 		return;
 
 	const Tracking = (await import("./Bridge/CelDispatchTracking.js")).default(
@@ -97,14 +91,12 @@ const InstallCelDispatchTracking = async (): Promise<void> => {
  * function safe to call from any module-eval context.
  */
 function GetWorkbench(): {
-
 	commands: {
 		executeCommand(id: string, ...args: unknown[]): Promise<unknown>;
 	};
 
 	env: { openUri(target: unknown): Promise<boolean> };
 } | null {
-
 	try {
 		if (typeof window === "undefined") return null;
 
@@ -122,7 +114,6 @@ function GetWorkbench(): {
 // stable public API and survive the mangler pass.
 /** The statusbar entry accessor the workbench returns from `addEntry`. */
 interface CelStatusbarEntryAccessor {
-
 	/** Replace the entry. */
 	update(entry: unknown): void;
 
@@ -132,7 +123,6 @@ interface CelStatusbarEntryAccessor {
 
 /** The subset of `IStatusbarService` the bridge writes to. */
 interface CelStatusbarService {
-
 	/** Add an entry under `<id>` and return its accessor. */
 	addEntry(
 		entry: unknown,
@@ -147,14 +137,12 @@ interface CelStatusbarService {
 
 /** The subset of `ICommandService` the bridge calls. */
 interface CelCommandService {
-
 	/** Execute command `<id>` with `<args>`. */
 	executeCommand<T = unknown>(id: string, ...args: unknown[]): Promise<T>;
 }
 
 /** The subset of `CommandsRegistry` the bridge calls. */
 interface CelCommandRegistry {
-
 	/** Register a command handler; the returned disposable unregisters it. */
 	registerCommand(
 		id: string,
@@ -165,7 +153,6 @@ interface CelCommandRegistry {
 
 /** The subset of `ISearchService` the bridge writes to. */
 interface CelSearchService {
-
 	// `SearchProviderType`: file=0, text=1, aiText=2. Schema is the URI
 	// scheme the provider answers for - "file" for local workspace content.
 	/** Register the provider for `<scheme>` and search provider `<type>`. */
@@ -183,7 +170,6 @@ interface CelSearchService {
 // read-only metadata the stock pane handles.
 /** The subset of `ITreeView` the bridge reads and writes. */
 interface CelTreeView {
-
 	/** Data provider the bridge attaches to answer `getChildren`. */
 	dataProvider:
 		| undefined
@@ -220,7 +206,6 @@ interface CelTreeView {
  * `__CEL_SERVICES__.URI` by `ExposeWorkbenchAccessor`.
  */
 interface CelURICtor {
-
 	/** Build a `file:` URI for `<path>`. */
 	file(path: string): CelURI;
 
@@ -246,7 +231,6 @@ interface CelURICtor {
 
 /** The subset of VS Code's `URI` class the bridge calls. */
 interface CelURI {
-
 	/** URI scheme. */
 	readonly scheme: string;
 
@@ -287,7 +271,6 @@ interface CelURI {
 
 /** Service handles written to `globalThis.__CEL_SERVICES__` by the workbench accessor. */
 interface CelServices {
-
 	/** Any other exposed service. */
 	[Key: string]: unknown;
 
@@ -315,7 +298,6 @@ interface CelServices {
 
 /** Read `window.__CEL_SERVICES__`, or `null` when `window` is absent or nothing is exposed. */
 function GetServices(): CelServices | null {
-
 	// SSR safety: `window` is undefined during Astro's pre-render
 	// pass. Returning `null` lets every caller keep its existing
 	// `if (!Services) return;` early-return contract.
@@ -334,7 +316,6 @@ function GetServices(): CelServices | null {
 // idle time from `_InstallSkyBridgeOnce` so the diagnostics-only chunk
 // stays off the boot waterfall.
 const InstallProbeServices = async (): Promise<void> => {
-
 	const Probe = (await import("./Bridge/ProbeServices.js")).default;
 
 	Probe(() => GetServices() as Record<string, unknown> | null);
@@ -375,7 +356,6 @@ let OutputChannels = new Map<string, string[]>();
 
 /** Return the output channel buffer for `<Id>`, creating it when absent. */
 let GetOrCreateChannel: (Id: string, Name?: string) => string[] = (Id) => {
-
 	if (!OutputChannels.has(Id)) OutputChannels.set(Id, []);
 
 	return OutputChannels.get(Id)!;
@@ -413,7 +393,6 @@ let _SkyBridgeInstallPromise: Promise<void> | null = null;
  * `astro.config.ts`), or `"1"` / `"true"` in `localStorage`.
  */
 const ResolveLandDisabled = (): boolean => {
-
 	try {
 		const Meta = (import.meta as { env?: Record<string, unknown> }).env;
 
@@ -448,7 +427,6 @@ const ResolveLandDisabled = (): boolean => {
  * share the in-flight install.
  */
 export async function InstallSkyBridge(): Promise<void> {
-
 	if (ResolveLandDisabled()) {
 		try {
 			if (typeof process !== "undefined" && process.stdout) {
@@ -493,7 +471,6 @@ export async function InstallSkyBridge(): Promise<void> {
  * bridge is complete.
  */
 async function _InstallSkyBridgeOnce(): Promise<void> {
-
 	const Cleanups: Array<() => void> = [];
 
 	// Diagnostics-only modules (consumer tracking + services probe) are

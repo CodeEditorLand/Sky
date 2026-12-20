@@ -495,9 +495,9 @@ sequenceDiagram
 | Consumer        | How Sky Is Used                                                                                                                                     |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Mountain** ⛰️ | Bundles `Sky/Target/{index.html,_astro,Favicon,Isolation,Manifest.json,product.json}` into the app resources; hosts the WebView                     |
-| **Wind** 🍃      | Provides the `Electron`→`Tauri` compatibility layer Sky consumes, the generated surface tables, and the `SkyEvent` table (`Target/IPC/SkyEvent.js`) |
-| **Rest** 🌊      | Publishes the `Target/Microsoft/VSCode` workbench tree Sky resolves through the `@codeeditorland/rest` package                                      |
-| **Cocoon** 🦋    | The correlated frontend element; receives `Sky` → `Cocoon` requests via the workbench and `BuildOpenArg` URI normalisation                          |
+| **Wind** 🍃     | Provides the `Electron`→`Tauri` compatibility layer Sky consumes, the generated surface tables, and the `SkyEvent` table (`Target/IPC/SkyEvent.js`) |
+| **Rest** 🌊     | Publishes the `Target/Microsoft/VSCode` workbench tree Sky resolves through the `@codeeditorland/rest` package                                      |
+| **Cocoon** 🦋   | The correlated frontend element; receives `Sky` → `Cocoon` requests via the workbench and `BuildOpenArg` URI normalisation                          |
 | **Worker**      | Ships `Worker.js` into `Static/Application/` for workbench worker contexts                                                                          |
 | **Maintain**    | `prepublishOnly` runs `Maintain Pages --Variant`; `astro:build:done` runs `Maintain Place` for the declared placements (Node shell)                 |
 | **Tauri**       | Provides the window, `invoke`, `listen` and `sky://` event transport                                                                                |

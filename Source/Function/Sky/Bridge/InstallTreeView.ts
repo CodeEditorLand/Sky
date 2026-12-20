@@ -23,7 +23,6 @@ import { Relay } from "./Relay.js";
 
 /** Minimal tree-view descriptor surface resolved from the workbench services. */
 interface CelTreeView {
-
 	/** Data provider attached to the tree view; the workbench renders only when set. */
 	dataProvider:
 		| undefined
@@ -54,7 +53,6 @@ interface CelTreeView {
 
 /** Workbench services subset used by the tree-view bridge. */
 interface CelServices {
-
 	/** Looks up the live tree view for `viewId`, or returns `null`. */
 	TreeViewByViewId?: (viewId: string) => CelTreeView | null;
 
@@ -67,7 +65,6 @@ export default async (Dependencies: {
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 }): Promise<void> => {
-
 	const { GetServices, Invoke } = Dependencies;
 
 	// Map Cocoon's `{handle, label: string, isCollapsed, icon: string}` wire shape (from `RequestRoutingHandler.$provideTreeChildren`) into the workbench's `ITreeItem` shape. The fields the tree renderer reads are `handle`, `collapsibleState`, and `label: { label: string }`; `icon` stays exposed as a string for side-panel observers.
@@ -87,10 +84,8 @@ export default async (Dependencies: {
 		const Label =
 			typeof Wire["label"] === "string"
 				? { label: Wire["label"] }
-
 				: (Wire["label"] as { label?: string } | undefined)?.label
 					? (Wire["label"] as { label: string })
-
 					: { label: "" };
 
 		const CollapsibleState =
@@ -162,7 +157,6 @@ export default async (Dependencies: {
 			})) as { items?: unknown[] };
 
 			const RawItems = Array.isArray(Response?.items)
-
 				? Response.items
 				: [];
 
@@ -321,7 +315,6 @@ export default async (Dependencies: {
 						extensionId?: string;
 					}>;
 			  }
-
 			| undefined;
 
 		// Mountain may deliver a single tree-view registration or a

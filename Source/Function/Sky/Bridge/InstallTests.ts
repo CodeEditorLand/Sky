@@ -1,7 +1,6 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { ToMountain } from "./Diagnostic.js";
-
 import { Relay } from "./Relay.js";
 
 /**
@@ -29,7 +28,6 @@ type Handler = (Payload: any) => void;
  * object or `null` so callers can gracefully degrade.
  */
 const GetTestService = (): any => {
-
 	try {
 		const Services = (globalThis as any).__CEL_SERVICES__;
 
@@ -45,7 +43,6 @@ const GetTestService = (): any => {
  * rest of the bridge.
  */
 const ForwardToWorkbench = (Method: string, Args: any[]): void => {
-
 	const Svc = GetTestService();
 
 	if (!Svc) return;
@@ -67,7 +64,6 @@ const ForwardToWorkbench = (Method: string, Args: any[]): void => {
  * the creation notification so Sky can prepare the Testing panel.
  */
 const HandleControllerCreated: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:controller-created", Payload);
 	} catch {
@@ -122,7 +118,6 @@ const HandleControllerCreated: Handler = (Payload: any): void => {
  * which Cocoon forwards through Mountain → `sky://tests/run-started`.
  */
 const HandleRunStarted: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:run-started", Payload);
 	} catch {
@@ -137,7 +132,6 @@ const HandleRunStarted: Handler = (Payload: any): void => {
  * emits `tests.didChangeTestResults` with accumulated results.
  */
 const HandleRunEnded: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:run-ended", Payload);
 	} catch {
@@ -154,7 +148,6 @@ const HandleRunEnded: Handler = (Payload: any): void => {
  * update tree node icons incrementally rather than waiting for `run.end()`.
  */
 const HandleTestResult: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:result", Payload);
 	} catch {
@@ -170,7 +163,6 @@ const HandleTestResult: Handler = (Payload: any): void => {
  * test controller).
  */
 const ProbeTestService = (): void => {
-
 	const Svc = GetTestService();
 
 	if (Svc) {
@@ -198,7 +190,6 @@ const ProbeTestService = (): void => {
 export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;
 }): Promise<void> => {
-
 	const { Register } = Dependencies;
 
 	ProbeTestService();

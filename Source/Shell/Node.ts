@@ -16,7 +16,6 @@
  * - Does not define server behaviour; Rest's `webClientServer.js` owns it.
  */
 export const NodeShell = {
-
 	/** The route the server serves the tree from; `webClientServer.js` fills `{{WORKBENCH_WEB_BASE_URL}}` with it. */
 	BaseSlot: "WORKBENCH_WEB_BASE_URL",
 

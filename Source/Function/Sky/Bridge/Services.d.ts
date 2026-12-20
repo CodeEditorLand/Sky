@@ -4,7 +4,6 @@
 // `__CEL_SERVICES__` bag without each redeclaring it.
 
 interface CelServicesProbe {
-
 	Notification?: { notify?: (Options: unknown) => void };
 
 	QuickInput?: {
@@ -33,7 +32,6 @@ interface CelServicesProbe {
 }
 
 interface InputBoxLike {
-
 	placeholder?: string;
 
 	prompt?: string;
@@ -60,7 +58,6 @@ interface InputBoxLike {
 }
 
 interface QuickPickItemLike {
-
 	label: string;
 
 	description?: unknown;
@@ -73,7 +70,6 @@ interface QuickPickItemLike {
 }
 
 interface QuickPickLike {
-
 	placeholder?: string;
 
 	title?: string;
@@ -104,7 +100,6 @@ interface QuickPickLike {
 }
 
 interface InputBoxOptions {
-
 	Prompt?: string;
 
 	PlaceHolder?: string;
@@ -139,7 +134,6 @@ interface InputBoxOptions {
 }
 
 interface QuickPickOptions {
-
 	PlaceHolder?: string;
 
 	placeHolder?: string;
@@ -176,7 +170,6 @@ interface QuickPickOptions {
 }
 
 interface MessageActionPayload {
-
 	Message?: string;
 
 	message?: string;
@@ -191,7 +184,6 @@ interface MessageActionPayload {
 }
 
 interface ShowMessageRequest {
-
 	RequestIdentifier?: string;
 
 	Payload?: {

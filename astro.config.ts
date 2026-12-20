@@ -21,15 +21,10 @@
  */
 
 import { execFileSync } from "node:child_process";
-
 import { existsSync } from "node:fs";
-
 import { readFile, writeFile } from "node:fs/promises";
-
 import { createRequire } from "node:module";
-
 import { dirname, join, resolve } from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 // -----------------------------------------------------------------------------
@@ -41,12 +36,10 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 
 import { ResolveDefines } from "../Wind/Source/Configuration/Defines";
-
 // -----------------------------------------------------------------------------
 // IMPORT CONTEXT & TRIGGER DEBUG LOGGING
 // -----------------------------------------------------------------------------
 import { External, Host, Link, On } from "./Source/Function/Debug";
-
 import {
 	BundledPages,
 	Canonical,
@@ -113,7 +106,6 @@ const UnknownPack = RequestedPack.filter(
 );
 
 if (UnknownPack.length > 0) {
-
 	throw new Error(
 		`Unknown Pack "${UnknownPack.join(", ")}". Known packs: ${BundledVariants.join(", ")}`,
 	);
@@ -122,7 +114,6 @@ if (UnknownPack.length > 0) {
 const ExplicitVariant = (process.env["Variant"] ?? "").trim();
 
 if (ExplicitVariant) {
-
 	Canonical(ExplicitVariant);
 }
 
@@ -176,7 +167,6 @@ const External: (string | RegExp)[] = BundledActive
 const BundledInputs: Record<string, string> = {};
 
 for (const Variant of BundledList) {
-
 	const Pascal = Variant[0]!.toUpperCase() + Variant.slice(1);
 
 	BundledInputs[`Bundled/${Pascal}/workbench`] = resolve(
@@ -187,7 +177,6 @@ for (const Variant of BundledList) {
 }
 
 if (BundledActive) {
-
 	console.log(
 		`[Sky/Bundled] Active variants: ${BundledList.join(", ")} -> ${BundledOutputDir}/`,
 	);
@@ -214,7 +203,6 @@ export default defineConfig({
 
 		!On
 			? (await Plugin("@playform/compress")).default({ Logger: 1 })
-
 			: null,
 
 		{
@@ -1249,7 +1237,6 @@ export default defineConfig({
 
 						protocol: "wss",
 					}
-
 				: false,
 
 			host: Host,

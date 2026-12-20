@@ -45,7 +45,6 @@ export default async (Dependencies: {
 		Result: unknown,
 	) => Promise<void>;
 }): Promise<void> => {
-
 	const { Register, ShowNotification, ResolveUIRequest } = Dependencies;
 
 	// Mountain emits this for *every* showMessage call regardless
@@ -69,9 +68,7 @@ export default async (Dependencies: {
 			const RawActions = Options?.Actions ?? Options?.actions;
 
 			const Actions: Array<{ title: string }> = Array.isArray(RawActions)
-
 				? (RawActions as Array<{ title: string }>)
-
 				: [];
 
 			if (Actions.length === 0) {
@@ -351,7 +348,6 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 								Item as { description?: unknown } | undefined
 							)?.description,
 							detail: (Item as { detail?: unknown } | undefined)
-
 								?.detail,
 							label:
 								typeof Item === "string"
@@ -364,7 +360,6 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 											)?.label ?? "",
 										),
 							picked: !!(Item as { picked?: unknown } | undefined)
-
 								?.picked,
 						}),
 					);
@@ -404,7 +399,6 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 
 			const FallbackTimer = window.setTimeout(() => {
 				const PickedLabels = Array.isArray(Items)
-
 					? Items.filter(
 							(Item) =>
 								!!(Item as { picked?: unknown } | undefined)
@@ -414,7 +408,6 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 								(Item as { label?: unknown } | undefined)
 									?.label ?? null,
 						)
-
 					: [];
 
 				const Fallback = Options?.canPickMany
@@ -430,7 +423,6 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 				(Event: Event) => {
 					const Detail = (Event as CustomEvent).detail as
 						| { RequestIdentifier?: unknown; Result?: unknown }
-
 						| undefined;
 
 					if (Detail?.RequestIdentifier !== RequestIdentifier) return;

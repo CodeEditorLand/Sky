@@ -21,7 +21,6 @@
  */
 
 import { Claim } from "../../Claim.js";
-
 import { Invoke as invokeTauri } from "../../Tauri.js";
 
 // ============================================================================
@@ -30,7 +29,6 @@ import { Invoke as invokeTauri } from "../../Tauri.js";
 
 /** A protocol request parsed from a custom URL. */
 interface FileSystemRequest {
-
 	/** Protocol without its trailing colon (`vscode-file`, `file`). */
 	protocol: string;
 
@@ -46,7 +44,6 @@ interface FileSystemRequest {
 
 /** What a protocol handler returns for one request. */
 interface FileSystemResponse {
-
 	/**
 	 * Body for the synthetic `Response`. `Uint8Array` is the canonical
 	 * binary shape (WASM, fonts, images); `string` is used for text
@@ -78,7 +75,6 @@ interface FileSystemResponse {
 
 /** One protocol's matcher and async handler. */
 interface ProtocolHandler {
-
 	/** Whether this handler owns `req.protocol`. */
 	matches(req: FileSystemRequest): boolean;
 
@@ -94,7 +90,6 @@ interface ProtocolHandler {
  * Handler for `vscode-file://`: reads through `file:read`; writes are refused.
  */
 const VSCodeFileHandler: ProtocolHandler = {
-
 	matches(req: FileSystemRequest): boolean {
 		return req.protocol === "vscode-file";
 	},
@@ -132,7 +127,6 @@ const VSCodeFileHandler: ProtocolHandler = {
 				// so `new Response(content, ...)` emits the correct bytes.
 				const Raw = await invokeTauri<
 					| { buffer?: number[] | string | Uint8Array }
-
 					| number[]
 					| string
 					| null
@@ -172,7 +166,6 @@ const VSCodeFileHandler: ProtocolHandler = {
  * webview, so it has `atob` rather than Node's `Buffer`.
  */
 function DecodeBase64(Encoded: string): Uint8Array {
-
 	const Binary = atob(Encoded);
 
 	const Bytes = new Uint8Array(Binary.length);
@@ -210,7 +203,6 @@ function UnwrapReadResult(
 		| null
 		| undefined,
 ): Uint8Array | string {
-
 	if (Raw === null || Raw === undefined) {
 		return new Uint8Array(0);
 	}
@@ -252,7 +244,6 @@ function UnwrapReadResult(
  * Routes to user data directory in Mountain
  */
 const VSCodeUserDataHandler: ProtocolHandler = {
-
 	matches(req: FileSystemRequest): boolean {
 		return req.protocol === "vscode-userdata";
 	},
@@ -275,7 +266,6 @@ const VSCodeUserDataHandler: ProtocolHandler = {
 			// `{ buffer: ... }` envelope reach `new Response(...)`.
 			const Raw = await invokeTauri<
 				| { buffer?: number[] | string | Uint8Array }
-
 				| number[]
 				| string
 				| null
@@ -307,7 +297,6 @@ const VSCodeUserDataHandler: ProtocolHandler = {
  * Routes to extension resources via Cocoon
  */
 const VSCodeResourceHandler: ProtocolHandler = {
-
 	matches(req: FileSystemRequest): boolean {
 		return req.protocol === "vscode-resource";
 	},
@@ -354,7 +343,6 @@ const VSCodeResourceHandler: ProtocolHandler = {
  * Routes to remote file system via Cocoon
  */
 const VSCodeRemoteHandler: ProtocolHandler = {
-
 	matches(req: FileSystemRequest): boolean {
 		return req.protocol === "vscode-remote";
 	},
@@ -398,7 +386,6 @@ const VSCodeRemoteHandler: ProtocolHandler = {
  * Handle standard file:// protocol requests
  */
 const FileHandler: ProtocolHandler = {
-
 	matches(req: FileSystemRequest): boolean {
 		return req.protocol === "file";
 	},
@@ -411,7 +398,6 @@ const FileHandler: ProtocolHandler = {
 			// `VSCodeFileHandler` comment for the full reasoning.
 			const Raw = await invokeTauri<
 				| { buffer?: number[] | string | Uint8Array }
-
 				| number[]
 				| string
 				| null
@@ -459,7 +445,6 @@ const PROTOCOL_HANDLERS: ProtocolHandler[] = [
  * Find matching handler for a request
  */
 function findHandler(req: FileSystemRequest): ProtocolHandler | null {
-
 	return PROTOCOL_HANDLERS.find((handler) => handler.matches(req)) ?? null;
 }
 
@@ -471,7 +456,6 @@ function findHandler(req: FileSystemRequest): ProtocolHandler | null {
  * Parse custom protocol URL
  */
 function parseProtocolURL(url: string): FileSystemRequest {
-
 	try {
 		const parsed = new URL(url);
 
@@ -568,7 +552,6 @@ function installFetchInterception(): void {
 					? input
 					: input instanceof URL
 						? input.toString()
-
 						: input.url;
 
 			if (needsInterception(url)) {

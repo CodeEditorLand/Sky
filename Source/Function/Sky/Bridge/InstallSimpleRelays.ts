@@ -23,7 +23,6 @@ import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
 /** Normalise the phase payload (number, `{ phase }` or `{ Phase }`) and relay it. */
 const PhaseRelay: Handler = (Payload: any): void => {
-
 	const Phase =
 		typeof Payload === "number"
 			? Payload
@@ -44,7 +43,6 @@ const PhaseRelay: Handler = (Payload: any): void => {
  * `error`/`warning` styling for `showErrorMessage` calls.
  */
 const SeverityFromString = (Raw: unknown): number => {
-
 	if (typeof Raw === "number") return Raw;
 
 	const DecodedText = String(Raw ?? "").toLowerCase();
@@ -58,7 +56,6 @@ const SeverityFromString = (Raw: unknown): number => {
 
 /** Relay a notification and drive the live workbench toast when possible. */
 const NotificationShowHandler: Handler = (Payload: any): void => {
-
 	Relay("cel:notification:show", Payload);
 
 	// Drive the live workbench toast directly so extensions that call
@@ -137,7 +134,6 @@ const Relays: Array<readonly [string, Handler]> = [
 		SkyEvent.LanguagesSetDocumentLanguage,
 
 		(Payload: any): void => {
-
 			Relay("cel:languages:setDocumentLanguage", Payload);
 
 			try {
@@ -157,7 +153,6 @@ const Relays: Array<readonly [string, Handler]> = [
 				const ParsedURI =
 					Services?.URI && typeof Services.URI.parse === "function"
 						? Services.URI.parse(Uri)
-
 						: null;
 
 				const Model = (() => {
@@ -166,11 +161,9 @@ const Relays: Array<readonly [string, Handler]> = [
 							ParsedURI &&
 							typeof Services?.Models?.getModel === "function"
 						)
-
 							return Services.Models.getModel(ParsedURI);
 
 						if (Monaco?.editor?.getModel && ParsedURI)
-
 							return Monaco.editor.getModel(ParsedURI);
 					} catch {}
 
@@ -192,7 +185,6 @@ const Relays: Array<readonly [string, Handler]> = [
 		SkyEvent.TreeViewReveal,
 
 		({ viewId }: any): void => {
-
 			if (!viewId) return;
 
 			Relay("cel:tree-view:reveal", { viewId });
@@ -216,7 +208,6 @@ const Relays: Array<readonly [string, Handler]> = [
 		SkyEvent.LanguageConfigure,
 
 		(Payload: any): void => {
-
 			Relay("cel:language:configure", Payload);
 
 			try {
@@ -248,7 +239,6 @@ const Relays: Array<readonly [string, Handler]> = [
 export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;
 }): Promise<void> => {
-
 	const { Register } = Dependencies;
 
 	for (const [Channel, Handle] of Relays) {

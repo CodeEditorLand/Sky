@@ -57,14 +57,14 @@ graph TB
 - Wind owns the generated `SurfaceTable`/`Module` registry that Sky consumes.
 - `SkyBridge` translates `sky://` Tauri events into workbench actions.
 
-| Attribute | Value |
-| --- | --- |
-| Language | `TypeScript` (`Astro` 7, `Vite` 8) |
-| Framework | `Astro` + `Vite` |
-| Shells | 10 variants in `Source/Shell/Variants.ts` |
-| CSP | Shared `Source/Function/CSP.ts` |
+| Attribute    | Value                                                                                                               |
+| ------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Language     | `TypeScript` (`Astro` 7, `Vite` 8)                                                                                  |
+| Framework    | `Astro` + `Vite`                                                                                                    |
+| Shells       | 10 variants in `Source/Shell/Variants.ts`                                                                           |
+| CSP          | Shared `Source/Function/CSP.ts`                                                                                     |
 | Dependencies | `@codeeditorland/wind`, `@codeeditorland/rest`, `@codeeditorland/common`, `@codeeditorland/worker`, `astro`, `vite` |
-| Consumes | `Wind` (services, `SurfaceTable`), `Rest` (compiled workbench), `Worker` |
+| Consumes     | `Wind` (services, `SurfaceTable`), `Rest` (compiled workbench), `Worker`                                            |
 
 ---
 
@@ -101,16 +101,16 @@ Source/
 
 ### Module Map
 
-| Path | Purpose |
-| --- | --- |
-| `Source/Shell/Variants.ts` | Declares the 10 shell names and resolves the active variant |
-| `Source/Function/CSP.ts` | Builds the single CSP shared by `index.astro` and all shell pages |
-| `Source/Function/Sky/Bridge.ts` | Installs `sky://` listeners and routes them to workbench APIs |
-| `Source/Function/Polyfill/Telemetry.ts` | OTLP-only telemetry bridge |
-| `Source/Workbench/Electron/OTELBridge.ts` | Electron-shell OTLP bridge |
-| `Source/Workbench/Electron/Polyfills.ts` | Electron compatibility layer for the webview |
-| `Source/pages/[...Variant].astro` | Renders a shell selected by variant |
-| `Source/Function/Generated/SkyChannels.ts` | Generated channel table consumed by the bridge |
+| Path                                       | Purpose                                                           |
+| ------------------------------------------ | ----------------------------------------------------------------- |
+| `Source/Shell/Variants.ts`                 | Declares the 10 shell names and resolves the active variant       |
+| `Source/Function/CSP.ts`                   | Builds the single CSP shared by `index.astro` and all shell pages |
+| `Source/Function/Sky/Bridge.ts`            | Installs `sky://` listeners and routes them to workbench APIs     |
+| `Source/Function/Polyfill/Telemetry.ts`    | OTLP-only telemetry bridge                                        |
+| `Source/Workbench/Electron/OTELBridge.ts`  | Electron-shell OTLP bridge                                        |
+| `Source/Workbench/Electron/Polyfills.ts`   | Electron compatibility layer for the webview                      |
+| `Source/pages/[...Variant].astro`          | Renders a shell selected by variant                               |
+| `Source/Function/Generated/SkyChannels.ts` | Generated channel table consumed by the bridge                    |
 
 ---
 
@@ -118,18 +118,18 @@ Source/
 
 `Source/Shell/Variants.ts` is the authoritative list:
 
-| Variant | Purpose |
-| --- | --- |
-| `Browser` | Browser shell |
-| `BrowserProxy` | Browser shell with service proxy |
-| `Electron` | Electron-compatible shell |
-| `Mountain` | Production Tauri shell |
-| `Node` | Node-hosted shell |
-| `Bundled/Browser` | Pre-bundled browser shell |
-| `Bundled/Electron` | Pre-bundled Electron shell |
-| `Bundled/Sessions` | Pre-bundled sessions shell |
-| `Bundled/Workbench` | Pre-bundled workbench shell |
-| `Mountain/WebviewHost` | Tauri webview-host shell |
+| Variant                | Purpose                          |
+| ---------------------- | -------------------------------- |
+| `Browser`              | Browser shell                    |
+| `BrowserProxy`         | Browser shell with service proxy |
+| `Electron`             | Electron-compatible shell        |
+| `Mountain`             | Production Tauri shell           |
+| `Node`                 | Node-hosted shell                |
+| `Bundled/Browser`      | Pre-bundled browser shell        |
+| `Bundled/Electron`     | Pre-bundled Electron shell       |
+| `Bundled/Sessions`     | Pre-bundled sessions shell       |
+| `Bundled/Workbench`    | Pre-bundled workbench shell      |
+| `Mountain/WebviewHost` | Tauri webview-host shell         |
 
 `Active()` returns the explicit `Variant` env value, else the profile flag
 (`Mountain`, `Electron`, `BrowserProxy`), else `Browser`.

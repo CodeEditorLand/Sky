@@ -29,9 +29,13 @@ import {
 
 const Pages = [
 	"../Source/pages/index.astro",
+
 	"../Source/Shell/Browser.astro",
+
 	"../Source/Shell/BrowserProxy.astro",
+
 	"../Source/Shell/Electron.astro",
+
 	"../Source/Shell/Mountain.astro",
 ] as const;
 
@@ -49,17 +53,20 @@ describe("ContentSecurityPolicy", () => {
 				Text.includes(
 					'import { ContentSecurityPolicy } from "../Function/CSP";',
 				),
+
 				`${Page} imports the shared CSP builder`,
 			).toBe(true);
 
 			expect(
 				Text.includes("content={ContentSecurityPolicy}"),
+
 				`${Page} renders the shared policy`,
 			).toBe(true);
 
 			expect(
 				Text.includes("Content-Security-Policy") &&
 					!Text.includes('"default-src": ['),
+
 				`${Page} has no inline directive table`,
 			).toBe(true);
 		}

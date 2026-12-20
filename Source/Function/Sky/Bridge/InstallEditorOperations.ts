@@ -453,18 +453,24 @@ export default async (Dependencies: {
 				return {
 					range: {
 						endColumn: Range.endColumn ?? 1,
+
 						endLineNumber: Range.endLineNumber ?? 1,
+
 						startColumn: Range.startColumn ?? 1,
+
 						startLineNumber: Range.startLineNumber ?? 1,
 					},
+
 					rangeLength:
 						typeof Change?.rangeLength === "number"
 							? Change.rangeLength
 							: 0,
+
 					rangeOffset:
 						typeof Change?.rangeOffset === "number"
 							? Change.rangeOffset
 							: 0,
+
 					text: typeof Change?.text === "string" ? Change.text : "",
 				};
 			};
@@ -485,7 +491,9 @@ export default async (Dependencies: {
 			 */
 			const ReadModelContentChanges = (
 				Model: any,
+
 				FallbackVersion: number,
+
 				AfterVersion: number | undefined,
 			): Array<{ changes: any[]; version: number }> | null => {
 				if (typeof Model?.getContentChanges !== "function") return null;
@@ -543,7 +551,9 @@ export default async (Dependencies: {
 
 					Invoke("MountainIPCInvoke", {
 						method: "sky:model:contentChanged",
-						params: [{ content: Content, uri: Uri, version: Version }],
+						params: [
+							{ content: Content, uri: Uri, version: Version },
+						],
 					}).catch(() => {});
 				} catch {
 					/* swallow */
@@ -607,6 +617,7 @@ export default async (Dependencies: {
 
 				const ChangeCount = Batches.reduce(
 					(Total, Batch) => Total + Batch.changes.length,
+
 					0,
 				);
 
@@ -619,8 +630,10 @@ export default async (Dependencies: {
 								(typeof Change?.text === "string"
 									? Change.text.length
 									: 0),
+
 							0,
 						),
+
 					0,
 				);
 
@@ -645,7 +658,9 @@ export default async (Dependencies: {
 					Batches.length === 1
 						? {
 								changes: Batches[0]!.changes,
+
 								uri: Uri,
+
 								version: Version,
 							}
 						: {
@@ -653,7 +668,9 @@ export default async (Dependencies: {
 									changes: Batch.changes,
 									version: Batch.version,
 								})),
+
 								uri: Uri,
+
 								version: Version,
 							};
 

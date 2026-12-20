@@ -15,14 +15,14 @@
  * - Does not assert the exact row count so the shared table can grow.
  */
 
-import { describe, expect, it } from "vitest";
-
 import {
 	FindSurface,
 	SURFACE_BY_ID,
 	SURFACE_IDS,
 	SURFACE_TABLE,
 } from "@codeeditorland/wind/SurfaceTable.js";
+import { describe, expect, it } from "vitest";
+
 import { OVERRIDES, ResolveSurface } from "../Configuration/Override/Module.js";
 
 /** Suite proving the generated surface registry and override scaffold agree. */

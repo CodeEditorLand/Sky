@@ -298,9 +298,8 @@ export default defineConfig({
 					StepMark("done");
 
 					console.log("[CopyVSCode] ✓ Assets ready in Target/");
-
 				},
-				},
+			},
 			name: "CopyVSCodeAssets",
 		},
 		// PERF-23: Astro `prefetch` is off and no `<link rel="modulepreload">`

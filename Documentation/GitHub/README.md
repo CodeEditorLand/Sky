@@ -9,10 +9,10 @@ Refer to [Architecture.md](./Architecture.md) and [DeepDive.md](./DeepDive.md).
 
 ## Current shape
 
-- **Ten shells.** `Source/Shell/Variants.ts` declares the variants:
-  `Browser`, `BrowserProxy`, `Electron`, `Mountain`, `Node`,
-  `Bundled/Browser`, `Bundled/Electron`, `Bundled/Sessions`,
-  `Bundled/Workbench`, and `Mountain/WebviewHost`.
+- **Ten shells.** `Source/Shell/Variants.ts` declares the variants: `Browser`,
+  `BrowserProxy`, `Electron`, `Mountain`, `Node`, `Bundled/Browser`,
+  `Bundled/Electron`, `Bundled/Sessions`, `Bundled/Workbench`, and
+  `Mountain/WebviewHost`.
 - **Shared CSP.** Every shell renders the one policy from
   `Source/Function/CSP.ts`; there is no per-shell CSP copy.
 - **Wind owns `SurfaceTable`.** Sky resolves Wind's generated

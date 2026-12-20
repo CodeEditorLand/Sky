@@ -221,14 +221,6 @@ describe("Sky RouteShell", () => {
 		const Expected: Record<string, string> = {
 			R1: "Browser",
 
-			R3: "Mountain",
-
-			R5: "Mountain",
-
-			R7: "Electron",
-
-			R8: "BrowserProxy",
-
 			R13: "Node",
 
 			R15: "Browser",
@@ -243,6 +235,8 @@ describe("Sky RouteShell", () => {
 
 			R29: "Mountain",
 
+			R3: "Mountain",
+
 			R30: "Mountain",
 
 			R33: "Node",
@@ -254,6 +248,12 @@ describe("Sky RouteShell", () => {
 			R40: "Browser",
 
 			R41: "Mountain",
+
+			R5: "Mountain",
+
+			R7: "Electron",
+
+			R8: "BrowserProxy",
 		};
 
 		for (const [Id, Variant] of Object.entries(Expected)) {

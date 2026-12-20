@@ -1,68 +1,41 @@
 /**
- * # Sky/Source/Shell/Variants.ts: the shell variant names and active-variant selection
+ * # Sky/Source/Shell/Variants.ts: shell variant facade over `RouteShell`
  *
  * @module Sky/Shell/Variants
  *
  * ## Contract
  *
- * - `Variants`: the route variant names shared by `getStaticPaths` and the page renderer.
- * - `Variant`: union of the names in `Variants`.
- * - `Active() -> string`: returns the explicit `Variant` env value, else the profile flag (`Mountain`, `Electron`, `BrowserProxy`), else `Browser`.
+ * - Re-exports `Variants`, `Variant`, `Active`, `PagesFor`, `ShellTable`,
+ *   `ShellForRoute`, `Canonical`, `WorkbenchTypeOf`, `EmbedderOf`,
+ *   `BundledVariantFor`, `BundleOn`, `PackList` from `RouteShell` so existing
+ *   imports (`pages/[...Variant].astro`) keep working while the names and the
+ *   selection come from Wind's single Route manifest.
+ * - `MUST` stay free of environment reads; `RouteShell` is the only env reader.
  *
  * ## Limits
  *
- * - Does not validate an explicit `Variant` value against `Variants`.
- * - Does not emit routes; `getStaticPaths` consumes the names.
- *
- * Because: `getStaticPaths` runs in its own module scope and can only see imports, so the names live in one shared list.
+ * - Does not define its own variant list or env parsing.
  */
-export const Variants = [
-	"Browser",
+export {
+	Active,
+	BundledPages,
+	BundledVariantFor,
+	BundleOn,
+	Canonical,
+	EmbedderOf,
+	LegacyEnvMapping,
+	PackList,
+	PagesFor,
+	ShellForRoute,
+	ShellTable,
+	Variants,
+	WorkbenchTypeOf,
+} from "./RouteShell.js";
 
-	"BrowserProxy",
-
-	"Electron",
-
-	"Mountain",
-
-	"Node",
-
-	"Bundled/Browser",
-
-	"Bundled/Electron",
-
-	"Bundled/Sessions",
-
-	"Bundled/Workbench",
-
-	"Mountain/WebviewHost",
-] as const;
-
-/** Union of the shell variant names. */
-export type Variant = (typeof Variants)[number];
-
-/**
- * Resolve the variant this build is producing: explicit `Variant` env, else the
- * profile's workbench flag (`Mountain`/`Electron`/`BrowserProxy`), else `Browser`.
- */
-export function Active(): string {
-	const Explicit = (process.env["Variant"] ?? "").trim();
-
-	if (Explicit) {
-		return Explicit;
-	}
-
-	if (process.env["Mountain"] === "true") {
-		return "Mountain";
-	}
-
-	if (process.env["Electron"] === "true") {
-		return "Electron";
-	}
-
-	if (process.env["BrowserProxy"] === "true") {
-		return "BrowserProxy";
-	}
-
-	return "Browser";
-}
+export type {
+	Embedder,
+	PackName,
+	ShellRow,
+	Variant,
+	WorkbenchType,
+} from "./RouteShell.js";

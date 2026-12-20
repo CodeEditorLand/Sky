@@ -2,16 +2,19 @@
 /**
  * Index.astro - Dynamic Workbench Entry Point
  *
- * This page renders a workbench based on environment variables.
- * It does NOT show a navigation hub - it always renders a workbench.
+ * This page renders a workbench selected through `Shell/RouteShell` (the Sky
+ * shell mapping over Wind's single Route manifest). It does NOT show a
+ * navigation hub - it always renders a workbench.
  *
- * Environment Variables:
- * - Browser=true → Browser workbench (web-based)
- * - Mountain=true → Mountain workbench (browser + Mountain providers)
- * - Electron=true → Electron workbench (Electron + polyfills)
- * - BrowserProxy=true → Browser proxy workbench
+ * Selection order (`RouteShell.Active`):
+ * - `Variant` (shell name or alias, e.g. `Mountain`, `Electron`, `BrowserProxy`)
+ * - `LandRoute` (Wind route id `R30` or preset, resolved via `ResolveRoute`)
+ * - legacy profile flags `Mountain=true`, `Electron=true`, `BrowserProxy=true`
+ * - default `Browser`
  *
- * If no workbench is specified, defaults to Browser workbench.
+ * The workbench layout (`WorkbenchTypeOf`), embedder (`EmbedderOf`) and bundled
+ * pack (`BundledVariantFor`) derive from the selected shell row's Wind route
+ * shape; the legacy flags remain mapped in `RouteShell.LegacyEnvMapping`.
  *
  * Routes: /, /Application
  */
@@ -19,35 +22,27 @@
 import { ContentSecurityPolicy } from "../Function/CSP";
 import Layout from "../Function/Markup/Base.astro";
 import { Bust, On } from "../Function/Shared";
+import {
+	Active,
+	BundledVariantFor,
+	BundleOn,
+	EmbedderOf,
+	PackList,
+	WorkbenchTypeOf,
+} from "../Shell/RouteShell";
 import BrowserWorkbench from "../Workbench/Browser.astro";
 import BrowserProxyWorkbench from "../Workbench/BrowserProxy/Layout.astro";
 import DefaultWorkbench from "../Workbench/Default.astro";
 import ElectronWorkbench from "../Workbench/Electron/Layout.astro";
 import MountainWorkbench from "../Workbench/Mountain.astro";
 
-// Environment detection ONLY.
-//
-// `Variant` is the single name a caller uses; the four booleans remain the
-// mechanism the page already had, so nothing that sets them breaks. Naming the
-// build once is the point - four flags that must agree are four chances to
-// disagree, and the app only ever asks for one shell.
-const Variant = (process.env["Variant"] ?? "").toLowerCase();
-const Bundle = process.env["Bundle"] === "true" || Variant === "bundled";
-const Mountain = process.env["Mountain"] === "true" || Variant === "mountain";
-const Electron = process.env["Electron"] === "true" || Variant === "electron";
-const BrowserProxy =
-	process.env["BrowserProxy"] === "true" || Variant === "browserproxy";
-
-// Bundled-workbench gating. When `Boot=true` and the
-// active workbench has a matching variant in `Pack`,
-// render the Vite/Astro-bundled Layout instead of the dynamic-import
-// path. Both env vars are set by the release-*-bundled / debug-*-
-// bundled profiles in `Maintain Build`.
-const BundledBoot = process.env["Boot"] === "true";
-const BundledList = (process.env["Pack"] ?? "")
-	.split(/\s+/)
-	.map((Name) => Name.trim().toLowerCase())
-	.filter(Boolean);
+// Selection comes from the single Route/Variant manifest (`Shell/RouteShell`):
+// `Variant` (or Wind's `LandRoute`, or the legacy `Mountain`/`Electron`/
+// `BrowserProxy` profile flags) picks the shell row, and the workbench layout,
+// embedder and bundled pack are derived from that row's Wind route shape.
+const Variant = Active();
+const Bundle = BundleOn();
+const BundledList = PackList();
 
 // Conditional Bundled-Layout imports. Each Bundled/<Variant>/Layout.astro
 // emits a `<script>import "./Entry"</script>` block whose static graph
@@ -83,31 +78,18 @@ const BundledWorkbenchWorkbench = BundledList.includes("workbench")
 	? (await import("../Workbench/Bundled/Workbench/Layout.astro")).default
 	: null;
 
-// Determine workbench type (default to Browser if nothing specified)
-// Mountain uses the Electron workbench - it has the full IPC chain
-// (TauriMainProcessService → Mountain WindServiceHandlers → tokio::fs)
-// for real filesystem access. The browser workbench uses IndexedDB.
-const WorkbenchType =
-	Electron || Mountain
-		? "Electron"
-		: BrowserProxy
-			? "BrowserProxy"
-			: "Browser"; // Default, not null
+// Workbench layout and embedder come from the shell row's Wind route shape.
+// Mountain/Tauri shells use the Electron layout - it has the full IPC chain
+// (TauriMainProcessService → Mountain WindServiceHandlers → tokio::fs) for real
+// filesystem access; the browser workbench uses IndexedDB.
+const WorkbenchType = WorkbenchTypeOf(Variant);
 
-// Pick a bundled variant only when boot-flag is on AND the active
-// WorkbenchType has a corresponding entry in Pack.
-// Mountain maps to the `electron` bundled variant (same workbench
-// shape - Mountain is Electron-style with a different IPC backend).
-const BundledVariant =
-	BundledBoot &&
-	(WorkbenchType === "Electron" || WorkbenchType === "Browser"
-		? BundledList.includes(WorkbenchType.toLowerCase())
-			? WorkbenchType.toLowerCase()
-			: null
-		: null);
+// Pick a bundled variant only when boot-flag is on AND the active workbench
+// layout has a corresponding entry in Pack (Mountain maps to `electron`).
+const BundledVariant = BundledVariantFor(Variant);
 
 // Determine embedder identifier
-const EmbedderID = Electron || Mountain ? "desktop" : "browser";
+const EmbedderID = EmbedderOf(Variant);
 
 // The worker path only. `BASE_REMOTE` is added in the page at runtime, because
 // `Astro.url.origin` here is the origin the site was BUILT for, not the port

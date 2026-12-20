@@ -6,11 +6,9 @@
  */
 
 import Layout from "../../Function/Markup/Base.astro";
+import { PackList } from "../RouteShell";
 
-const BundledList = (process.env["Pack"] ?? "")
-	.split(/\s+/)
-	.map((Name) => Name.trim().toLowerCase())
-	.filter(Boolean);
+const BundledList = PackList();
 
 const BundledWorkbenchLayout = BundledList.includes("workbench")
 	? (await import("../../Workbench/Bundled/Workbench/Layout.astro")).default

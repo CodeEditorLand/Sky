@@ -11,11 +11,12 @@
 
 import { ContentSecurityPolicy } from "../Function/CSP";
 import Layout from "../Function/Markup/Base.astro";
+import { BundleOn } from "./RouteShell";
 import { Bust, On } from "../Function/Shared";
 import MountainWorkbench from "../Workbench/Mountain.astro";
 
-// Environment detection
-const Bundle = process.env["Bundle"] === "true";
+// Worker-bundle flag from the shell manifest (`RouteShell.BundleOn`).
+const Bundle = BundleOn();
 
 // The worker path only. `BASE_REMOTE` is added at runtime, because
 // `Astro.url.origin` is the origin the site was BUILT for, not the port the

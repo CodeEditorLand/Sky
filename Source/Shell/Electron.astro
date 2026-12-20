@@ -11,16 +11,16 @@
 
 import { ContentSecurityPolicy } from "../Function/CSP";
 import Layout from "../Function/Markup/Base.astro";
+import { BundleOn } from "./RouteShell";
 import { Bust, On } from "../Function/Shared";
 import ElectronWorkbench from "../Workbench/Electron/Layout.astro";
 import WorkerBundleImports from "../Workbench/Electron/WorkerBundleImports.astro";
 
-// Environment detection. `Bundle=true` is set by build profiles that
-// resolve worker scripts via npm-package imports (Vite-bundled into a
-// single chunk per page); `Bundle=false` profiles serve them as
-// separately-fetched static assets at `/Worker/*.js`. The conditional
-// below preserves both shapes.
-const Bundle = process.env["Bundle"] === "true";
+// Worker-bundle flag from the shell manifest (`RouteShell.BundleOn`):
+// `Bundle=true` profiles resolve worker scripts via npm-package imports
+// (Vite-bundled into one chunk per page); `Bundle=false` profiles serve them
+// as separately-fetched static assets at `/Worker/*.js`.
+const Bundle = BundleOn();
 
 // The worker path only. `BASE_REMOTE` is added at runtime, because
 // `Astro.url.origin` is the origin the site was BUILT for, not the port the

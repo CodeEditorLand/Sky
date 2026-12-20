@@ -83,12 +83,13 @@ the `Wind` service layer to display and manage the editor's visual presentation.
 surrounds it with `Astro` pages, a `Tauri` event bridge (`SkyBridge`), and a
 `Vite`/`Rollup` compilation pipeline that pre-compiles each bundled variant into
 a chunk. The shells are components under `Source/Shell/`; the only routes are
-`Source/pages/index.astro` (the app's own entry, which selects a workbench
-layout from the environment), `Source/pages/[...Variant].astro` (one page per
-variant, emitted by `getStaticPaths`) and `Source/pages/Isolation.astro` (the
-Tauri isolation hook). `Source/Shell/Variants.ts` holds the variant list in one
-place, so the route that emits pages and the page that renders a component
-cannot drift.
+`Source/pages/index.astro` (the app's own entry, whose workbench layout is
+selected through `Shell/RouteShell`), `Source/pages/[...Variant].astro` (one
+page per variant, emitted by `getStaticPaths` from `RouteShell.PagesFor`) and
+`Source/pages/Isolation.astro` (the Tauri isolation hook). `Source/Shell/RouteShell.ts`
+holds the shell table as a mapping onto Wind's single Route manifest
+(`@codeeditorland/wind/Target/Configuration/Route.js` + `RouteCatalog.js`), so
+the route that emits pages and the page that renders a component cannot drift.
 
 `Sky` is engineered to:
 
@@ -123,11 +124,21 @@ graph LR
 ## Key Features 🌌
 
 **Shell Variants, Routed Once** - Ten variants are declared in
-`Source/Shell/Variants.ts` and rendered by `Source/pages/[...Variant].astro`.
-`getStaticPaths` emits only the variant this build produces (plus the bundled
-shells when `Boot=true`), and an unknown `Variant` is a build error rather than
-an empty shell - a variant that is not selected is never a route in the first
-place.
+`Source/Shell/RouteShell.ts` as `ShellTable`: each row maps a shell onto Wind's
+single Route manifest (`RouteCatalog[RouteId].Shape` - `Shell`/`Workbench`/
+`ExtensionHost`/`Transport`/`Compile` are read, never copied) plus the route ids
+the shell serves, its page URL and its bundled pack. `Source/Shell/Variants.ts`
+is a thin facade over `RouteShell`; `Source/pages/[...Variant].astro` emits
+pages from `PagesFor()` - the selected variant, or for `LandRoute` the route's
+shell page plus `Mountain/WebviewHost` for Tauri routes and the matching bundled
+page when `Boot=true` and `Pack` lists it. `Active()` resolves `Variant` (name
+or alias, case-insensitive), else `LandRoute` through Wind's `ResolveRoute`,
+else the legacy `Mountain`/`Electron`/`BrowserProxy` flags, else `Browser`; the
+workbench layout (`WorkbenchTypeOf`), embedder (`EmbedderOf`) and bundled pack
+(`BundledVariantFor`) derive from the row's Wind route shape. `RouteShell` is
+the only shell module that reads the shell/variant env flags; the pages and
+`Shell/*.astro` import its helpers, and an unknown `Variant` is a build error
+naming the known variants rather than an empty shell.
 
 | Variant                  | Description                                                                                                   |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------- |
@@ -219,7 +230,7 @@ the JavaScript payload small; `publicDir` ships `Favicon/`, `Manifest.json` and
 | Principle                | Description                                                                                                                                                            | Key Components                                                     |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | **Compatibility**        | High-fidelity `VS Code` UI rendering to maximize compatibility with extensions and workflows                                                                           | `Workbench/*`, `Shell/*`, `@codeeditorland/rest`                   |
-| **One Variant List**     | Shells are components; a single `Variants.ts` list is read by the route that emits pages and the page that renders a shell - no drift, no dead routes                  | `Shell/Variants.ts`, `pages/[...Variant].astro`                    |
+| **One Route Manifest**   | Shells are components; `ShellTable` in `RouteShell.ts` maps every shell onto Wind's single Route manifest and `PagesFor`/`Active` select pages from it - no duplicate variant list or env copies | `Shell/RouteShell.ts`, `Shell/Variants.ts`, `pages/[...Variant].astro` |
 | **Performance**          | `Astro` static generation and selective hydration minimize JavaScript payload; compressed output                                                                       | `Astro` build system, `@playform/compress`, `@playform/inline`     |
 | **Integration**          | Seamless connection with `Wind` (compatibility layer) and `Mountain` backend through `Tauri` events and IPC; `SkyBridge` is excluded from CI for now (source retained) | `SkyBridge`, `Function/Polyfill/*`, `Tauri` event listeners        |
 | **Maintainability**      | UI state driven by `Wind` services for predictable data flow; clear boundary between rendering and logic                                                               | Service consumption pattern, event-driven updates                  |
@@ -340,7 +351,7 @@ graph LR
 | Build Script           | `Source/Function/BuildWithMemory.js`                                                                                                                       | Node wrapper that raises the heap limit for the copy/build step                                                                                                                                                                                                                                        |
 | astro.config.ts        | `astro.config.ts`                                                                                                                                          | 1,323-line `Astro` + `Vite` configuration: `outDir`, `publicDir`, port 9999, Inline/Compress, Rest resolution, `astro:build:done` → `Maintain Place`                                                                                                                                                   |
 | Smoke Test             | `Source/Function/SmokeTest/`                                                                                                                               | Smoke test utilities                                                                                                                                                                                                                                                                                   |
-| Tests                  | `Test/BuildOpenArg.test.ts`, `Test/GeneratedSurface.test.ts`                                                                                               | `vitest` suite pinning `BuildOpenArg` URI normalisation across Sky → Cocoon → extension and generated surface registry/override defaults                                                                                                                                                               |
+| Tests                  | `Test/BuildOpenArg.test.ts`, `Test/GeneratedSurface.test.ts`, `Test/ContentSecurityPolicy.test.ts`, `Test/Boundary.test.ts`, `Test/RouteShell.test.ts` | `vitest` suite pinning `BuildOpenArg` URI normalisation across Sky → Cocoon → extension, generated surface registry/override defaults, CSP, the product-plane boundary and the `RouteShell` route → shell → page selection                                                                         |
 | env.d.ts               | `Source/env.d.ts`                                                                                                                                          | `TypeScript` environment declarations                                                                                                                                                                                                                                                                  |
 | Template               | `Template.rs`                                                                                                                                              | The Element index card (`Land/Element/README.md`) composed with Topcoat's `view!`                                                                                                                                                                                                                      |
 

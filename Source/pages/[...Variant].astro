@@ -2,10 +2,13 @@
 // The variant routes, emitted conditionally.
 //
 // Every variant is preserved as a component under `Source/Shell/`. This route is
-// the only thing that turns them into pages, and `getStaticPaths` decides which
-// ones exist in this build: the one `Variant` names, or all of them when it is
-// unset. Nothing is generated and then removed - a variant that is not selected
-// is never a route in the first place.
+// the only thing that turns them into pages, and `getStaticPaths` (via
+// `Shell/Variants.PagesFor`, the mapping onto Wind's single Route manifest)
+// decides which ones exist in this build: the selected shell variant (plus the
+// bundled shells when `Boot=true`), or for `LandRoute` the route's shell page,
+// `Mountain/WebviewHost` for Tauri routes and the matching bundled page when
+// `Boot=true` and `Pack` lists it. Nothing is generated and then removed - a
+// variant that is not selected is never a route in the first place.
 //
 // `/` is `index.astro`, the app's own entry, which selects a workbench layout
 // from the same environment. These routes are the per-variant URLs beside it.
@@ -19,7 +22,7 @@ import Electron from "../Shell/Electron.astro";
 import Mountain from "../Shell/Mountain.astro";
 import WebviewHost from "../Shell/Mountain/WebviewHost.astro";
 import Node from "../Shell/Node.astro";
-import { Active, Variants } from "../Shell/Variants";
+import { PagesFor } from "../Shell/Variants";
 
 const Shells: Record<string, any> = {
 	Browser,
@@ -35,32 +38,22 @@ const Shells: Record<string, any> = {
 };
 
 export function getStaticPaths() {
-	const Selected = Active();
-
-	// An unknown variant is a build error, not an empty shell: a typo should stop
-	// the build rather than produce a page with no workbench behind it.
-	if (Selected && !(Variants as readonly string[]).includes(Selected)) {
-		throw new Error(
-			`Unknown Variant "${Selected}". Known: ${Variants.join(", ")}`,
-		);
-	}
-
-	// Only the variant this build produces is emitted. A bundled build
-	// (`Boot=true`) additionally needs the bundled shells, because the bundled
-	// layouts are their own routes.
-	const Boot = process.env["Boot"] === "true";
-
-	const Emit: readonly string[] = Boot
-		? Variants.filter(
-				(Each) => Each === Selected || Each.startsWith("Bundled/"),
-			)
-		: [Selected];
-
-	return Emit.map((Each) => ({ params: { Variant: Each } }));
+	// The emitted pages come from the single Route/Variant manifest (`PagesFor`):
+	// the selected shell variant (plus every bundled page with `Boot=true`), or
+	// the pages of Wind's `LandRoute` (shell page, `Mountain/WebviewHost` for
+	// Tauri routes, and the matching bundled page when `Boot=true` and `Pack`
+	// lists it). An unknown `Variant` throws there, naming the known variants.
+	return PagesFor().map((Each) => ({ params: { Variant: Each } }));
 }
 
 const { Variant } = Astro.params;
 const Shell = Shells[Variant ?? "Browser"];
+
+if (!Shell) {
+	throw new Error(
+		`Unknown Variant "${Variant}". Known: ${Object.keys(Shells).join(", ")}`,
+	);
+}
 ---
 
 <Shell />

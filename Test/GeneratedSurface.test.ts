@@ -5,7 +5,7 @@
  *
  * ## Contract
  *
- * - Proves the generated `Configuration/Generated/SurfaceTable.ts` registry
+ * - Proves the shared `@codeeditorland/wind/SurfaceTable.js` registry
  *   indexes every shared row and the authored override scaffold resolves a
  *   generated ID with `Passthrough`/`Generated` defaults.
  *
@@ -22,7 +22,7 @@ import {
 	SURFACE_BY_ID,
 	SURFACE_IDS,
 	SURFACE_TABLE,
-} from "../Configuration/Generated/SurfaceTable.js";
+} from "@codeeditorland/wind/SurfaceTable.js";
 import { OVERRIDES, ResolveSurface } from "../Configuration/Override/Module.js";
 
 /** Suite proving the generated surface registry and override scaffold agree. */

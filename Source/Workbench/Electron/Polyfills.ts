@@ -38,9 +38,8 @@ try {
 	//
 	// Telemetry MUST load first - it installs
 	// `globalThis.__LAND_POLYFILL_TELEMETRY__` which the other polyfills
-	// reference from their silent catches. `Workbench/Electron/Post/Hog/Bridge.ts`
-	// later wires a real handler via `Set(...)`; before that, calls are
-	// no-op'd.
+	// reference from their silent catches. A telemetry bridge can later wire a
+	// real handler via `Set(...)`; before that, calls are no-op'd.
 	await import("../../Function/Polyfill/Telemetry.ts");
 
 	for (const Load of Polyfills) await Load();

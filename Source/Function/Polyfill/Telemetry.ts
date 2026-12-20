@@ -6,11 +6,11 @@
  * - Installs `globalThis.__LAND_POLYFILL_TELEMETRY__` with `On` and `Set`; the module exports nothing.
  * - `On(<Category>, <Error>, <Detail>?)`: forwards to the handler registered by `Set`; a no-op until one is registered, and a throwing handler is swallowed.
  * - `Set(<Handler>)`: replaces the handler.
- * - `<Category>` is a low-cardinality label (`ipc.fire-and-forget`, `ipc.event.listener`, `polyfill.install`, `polyfill.fallback`, ...) so PostHog's per-event-name rate limit can group them; high-cardinality identifiers go in `<Detail>`.
+ * - `<Category>` is a low-cardinality label (`ipc.fire-and-forget`, `ipc.event.listener`, `polyfill.install`, `polyfill.fallback`, ...) so spans can group them; high-cardinality identifiers go in `<Detail>`.
  *
  * ## Limits
  *
- * - No import dependency on PostHog (which loads later, in Sky): the hook is inert until Sky's `PostHogBridge` calls `Set` once `posthog-js` is ready.
+ * - No import dependency on the telemetry bridge (which loads later, in Sky): the hook is inert until the OTLP bridge calls `Set`.
  * - A handler that throws is ignored; the failure is not reported anywhere else.
  */
 

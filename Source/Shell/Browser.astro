@@ -10,6 +10,7 @@
  */
 
 import Layout from "../Function/Markup/Base.astro";
+import { ContentSecurityPolicy } from "../Function/CSP";
 import { Bust, On } from "../Function/Shared";
 import BrowserWorkbench from "../Workbench/Browser.astro";
 
@@ -26,146 +27,7 @@ const Worker = "/Worker.js";
 	<!-- Content Security Policy -->
 	<meta
 		http-equiv="Content-Security-Policy"
-		content={((
-			Configuration: Record<
-				string,
-				string[] | boolean | null | undefined
-			>,
-		): string => {
-			const Policy: string[] = [];
-
-			for (const Directive in Configuration) {
-				if (
-					Object.prototype.hasOwnProperty.call(
-						Configuration,
-						Directive,
-					)
-				) {
-					const Value = Configuration[Directive];
-
-					if (
-						Value === null ||
-						Value === undefined ||
-						Value === false
-					) {
-						continue;
-					}
-
-					if (Value === true) {
-						Policy.push(Directive);
-					} else if (Array.isArray(Value) && Value.length > 0) {
-						Policy.push(`${Directive} ${Value.join(" ")}`);
-					}
-				}
-			}
-
-			return Policy.join("; ");
-		})({
-			"default-src": ["'none'"],
-			"img-src": [
-				"'self'",
-				"data:",
-				"blob:",
-				"vscode-remote-resource:",
-				"vscode-managed-remote-resource:",
-				"vscode-file:",
-				"vscode-webview-resource:",
-				"http://localhost:*",
-				"https://tauri.localhost",
-				"https:",
-			],
-			"manifest-src": [
-				"'self'",
-				"http://localhost:*",
-				"https://tauri.localhost",
-			],
-			"media-src": [
-				"'self'",
-				"http://localhost:*",
-				"https://tauri.localhost",
-			],
-			"frame-src": [
-				"'self'",
-				"vscode-webview:",
-				"vscode-webview.net",
-				"*.vscode-cdn.net",
-				"*.vscode-webview.net",
-				"http://localhost:*",
-				"https://tauri.localhost",
-			],
-			"script-src": [
-				"'self'",
-				"'unsafe-inline'",
-				"'unsafe-eval'",
-				"blob:",
-				"vscode-file:",
-				"vscode-file://vscode-app",
-				"http://localhost:*",
-				"https://tauri.localhost",
-				"https://eu-assets.i.posthog.com",
-			],
-			"style-src": [
-				"'self'",
-				"'unsafe-inline'",
-				"vscode-file:",
-				"http://localhost:*",
-				"https://tauri.localhost",
-			],
-			"connect-src": [
-				"'self'",
-				"blob:",
-				"ipc:",
-				"vscode-file:",
-				"vscode-file://vscode-app",
-				"http://localhost:*",
-				// Loopback IPv4 + IPv6 - covers the OTLP collector
-				// (127.0.0.1:4318) when `Inspect=1` / `OTLPEnabled=true`
-				// fires the exporter.
-				"http://127.0.0.1:*",
-				"https://tauri.localhost",
-				"wss://tauri.localhost",
-				"https:",
-			],
-			"font-src": [
-				"'self'",
-				"vscode-remote-resource:",
-				"vscode-managed-remote-resource:",
-				"http://localhost:*",
-				"https://tauri.localhost",
-			],
-			"trusted-types": [
-				"WorkerApplication",
-				"amdLoader",
-				"cellRendererEditorText",
-				"defaultWorkerFactory",
-				"diffEditorWidget",
-				"diffReview",
-				"domLineBreaksComputer",
-				"dompurify",
-				"editorGhostText",
-				"editorViewLayer",
-				"htmlToMarkdown",
-				"notebookRenderer",
-				"stickyScrollViewLayer",
-				"tokenizeToString",
-				"notebookChatEditController",
-				"richScreenReaderContent",
-				"collapsedCellPreview",
-				"chatDebugTokenizer",
-			],
-			"frame-src": [
-				"'self'",
-				"vscode-webview:",
-				"vscode-webview.net",
-				"*.vscode-cdn.net",
-				"*.vscode-webview.net",
-				"http://localhost:*",
-				"https://tauri.localhost",
-				"https://*.vscode-cdn.net",
-			],
-			"block-all-mixed-content": true,
-			"upgrade-insecure-requests": false,
-		})}
+		content={ContentSecurityPolicy}
 		slot="Meta"
 	/>
 

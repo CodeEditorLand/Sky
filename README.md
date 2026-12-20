@@ -47,14 +47,13 @@ The `Astro`-based UI Component Layer for `Land`.
 > variants and `Mountain/WebviewHost` - loads the same workbench tree from
 > `@codeeditorland/rest`.**
 
-_"The editor UI consumes `Wind`'s `Effect`-`TS` services. State flows from
-`Mountain` through `Wind` into the DOM, not the other way around."_
+_"`Wind` is the renderer `Electron` → `Tauri` compatibility layer; state flows
+from `Mountain` through `Wind` into the DOM, not the other way around."_
 
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://github.com/CodeEditorLand/Sky/tree/Current/LICENSE)
 [![Astro Version](https://img.shields.io/badge/Astro-7.x-blue.svg)](https://www.npmjs.com/package/astro)
 [![Vite Version](https://img.shields.io/badge/Vite-8.x-blueviolet.svg)](https://www.npmjs.com/package/vite)
 [![TypeScript Version](https://img.shields.io/badge/TypeScript-7.x-blue.svg)](https://www.npmjs.com/package/typescript)
-[![Effect Version](https://img.shields.io/badge/Effect-3.x-blueviolet.svg)](https://www.npmjs.com/package/effect)
 
 **[Architecture](https://github.com/CodeEditorLand/Sky/tree/Current/Documentation/GitHub/Architecture.md)** 🗺️
 
@@ -94,7 +93,9 @@ cannot drift.
 2. **Bridge Events Bi-Directionally** - Route the 127 `sky://` event channels in
    `Function/Generated/SkyChannels.ts` between `Mountain` (Rust backend) and the
    `workbench` (JavaScript frontend) through `SkyBridge`, enabling real-time
-   command dispatch, status updates, and UI state synchronization.
+   command dispatch, status updates, and UI state synchronization. `SkyBridge`
+   is currently excluded from CI; its source is retained and it is not on the
+   required CI path for now.
 3. **Support Every Shell Variant** - Provide Browser, BrowserProxy, Electron,
    Mountain, Node, the four Bundled variants and `Mountain/WebviewHost` from one
    codebase, selected at build time via `Variant` (or the legacy boolean flags)
@@ -105,7 +106,7 @@ cannot drift.
 
 ```mermaid
 graph LR
-    SKY["Sky<br/>Astro UI layer<br/>Tauri WebView"] --> WIND["Wind<br/>Effect-TS services"]
+    SKY["Sky<br/>Astro UI layer<br/>Tauri WebView"] --> WIND["Wind<br/>Electron→Tauri compatibility layer"]
     SKY --> REST["Rest<br/>workbench tree"]
     SKY --> BRIDGE["SkyBridge<br/>event router"]
     BRIDGE --> MOUNTAIN["Mountain<br/>Rust backend"]
@@ -175,19 +176,23 @@ browser/WKWebView and Node: `Claim.ts`, `Tauri.ts` (the Tauri accessor),
 `vscode-resource://`, `vscode-remote://`, `file://`), `IPC/Renderer/Shim.ts`,
 `Process/Polyfill.ts` and `Telemetry.ts`. `Workbench/Electron/Polyfills.ts` is
 the loader. Silent catches route through
-`globalThis.__LAND_POLYFILL_TELEMETRY__`, installed by `Telemetry.ts`, so
-polyfills firing before `PostHogBridge` are no-ops rather than crashes.
+`globalThis.__LAND_POLYFILL_TELEMETRY__`, installed by `Telemetry.ts`; the
+PostHog bridge is decommissioned and telemetry is dev-only and opt-in, so the
+hook is a no-op unless a dev collector is enabled.
 
-**Per-Page Content Security Policy** - Each shell page (`Shell/Browser.astro`,
-`Shell/BrowserProxy.astro`, `Shell/Electron.astro`, `Shell/Mountain.astro`) and
-`pages/index.astro` emits its own `<meta http-equiv="Content-Security-Policy">`
-built from a directive map (`default-src 'none'`, ...).
+**Shared Content Security Policy** - One builder, `Source/Function/CSP.ts`,
+owns the directive table (`ContentSecurityPolicyConfiguration`,
+`BuildContentSecurityPolicy`, the pre-built `ContentSecurityPolicy`). Each shell
+page (`Shell/Browser.astro`, `Shell/BrowserProxy.astro`, `Shell/Electron.astro`,
+`Shell/Mountain.astro`) and `pages/index.astro` emits its own
+`<meta http-equiv="Content-Security-Policy">` from that single policy.
 `Function/Markup/Base.astro` carries the document skeleton, the
 `_VSCODE_FILE_ROOT` bootstrap and the `__name` helper - not the policy.
 
-**Deep Wind Integration** - Consumes `Wind`'s `Effect`-`TS` service layer
-directly. The `Wind/Preload.ts` shim sets up the `ipcRenderer` bridge and
-`window.vscode` namespace before the `workbench` loads.
+**Deep Wind Integration** - Consumes `Wind`'s `Electron` → `Tauri`
+compatibility layer directly. The `Workbench/*/Wind/Preload.ts` preload sets up
+the `ipcRenderer` bridge and `window.vscode` namespace before the `workbench`
+loads.
 
 **Build Pipeline** - `astro.config.ts` (1,323 lines) sets `outDir: "./Target"`,
 `publicDir: "./Public"`, the dev server on port 9999 with the checked-in
@@ -212,7 +217,7 @@ the JavaScript payload small; `publicDir` ships `Favicon/`, `Manifest.json` and
 | **Compatibility**        | High-fidelity `VS Code` UI rendering to maximize compatibility with extensions and workflows                                                          | `Workbench/*`, `Shell/*`, `@codeeditorland/rest`                   |
 | **One Variant List**     | Shells are components; a single `Variants.ts` list is read by the route that emits pages and the page that renders a shell - no drift, no dead routes | `Shell/Variants.ts`, `pages/[...Variant].astro`                    |
 | **Performance**          | `Astro` static generation and selective hydration minimize JavaScript payload; compressed output                                                      | `Astro` build system, `@playform/compress`, `@playform/inline`     |
-| **Integration**          | Seamless connection with `Wind` services and `Mountain` backend through `Tauri` events and IPC                                                        | `SkyBridge`, `Function/Polyfill/*`, `Tauri` event listeners        |
+| **Integration**          | Seamless connection with `Wind` (compatibility layer) and `Mountain` backend through `Tauri` events and IPC; `SkyBridge` is excluded from CI for now (source retained) | `SkyBridge`, `Function/Polyfill/*`, `Tauri` event listeners |
 | **Maintainability**      | UI state driven by `Wind` services for predictable data flow; clear boundary between rendering and logic                                              | Service consumption pattern, event-driven updates                  |
 | **Generated Over Typed** | Channel names come from `SkyEvent` (Wind) and the channel inventory is generated; no parallel hand-maintained string table                            | `SkyChannels.ts`, `SkyEvent`, `Bridge.ts`                          |
 | **Policy Per Page**      | Every shell page owns its CSP; the shared layout owns the skeleton and bootstrap, never the policy                                                    | `Shell/*.astro`, `pages/index.astro`, `Function/Markup/Base.astro` |
@@ -246,7 +251,7 @@ graph LR
             BundledShells["Bundled/ - Browser, Electron, Sessions, Workbench"]:::sky
         end
         subgraph WORKBENCH["Workbench/ - Component Implementations"]
-            ElectronWB["Electron/ - Layout, Bootstrap, Polyfills, OTEL, Traceparent, PostHog"]:::sky
+            ElectronWB["Electron/ - Layout, Bootstrap, Polyfills, OTEL, Traceparent"]:::sky
             BrowserProxyWB["BrowserProxy/ - Layout, Workbench, Services/Proxy, Wind/Preload"]:::sky
             MountainWB["Mountain.astro - phase advance"]:::sky
             BundledWB["Bundled/ - pre-compiled entries"]:::sky
@@ -296,7 +301,7 @@ graph LR
 | ------------------------------------- | ----------------------------------- | --------------------------------------------------------- |
 | `Sky` → `Mountain` via `SkyBridge`    | `Tauri` `sky://` events + `invoke`  | Command dispatch, UI state sync, notifications            |
 | `Sky` → `@codeeditorland/rest`        | Package-resolved static tree        | Load the `VS Code` workbench tree and extensions          |
-| `Sky` → `Wind`                        | Direct `Effect`-`TS` service calls  | Consume service layer state and effects                   |
+| `Sky` → `Wind`                        | Package dependency + direct calls   | Consume the `Electron`→`Tauri` compatibility layer and generated surface tables |
 | `Sky` → `Wind/Target/IPC/SkyEvent.js` | TypeScript import                   | Channel names - the TS mirror of `Common/IPC/SkyEvent.rs` |
 | `Wind` → `Mountain`                   | `Tauri` `invoke`                    | IPC command invocation                                    |
 | `Mountain` → `Sky`                    | `Tauri` emit `sky://`               | Backend-to-frontend events (127 generated channels)       |
@@ -318,9 +323,9 @@ graph LR
 | SkyBridge              | `Source/Function/Sky/Bridge.ts`                                                                                        | 1,038-line event router subscribing to `sky://` events from Mountain and routing them into the workbench                                                                                                                                                                                               |
 | SkyBridge Submodules   | `Source/Function/Sky/Bridge/`                                                                                          | `Correlation`, `InstallBootMarks`, `InstallDeadChannelListeners`, `InstallWebView`, `InstallEditorOperations`, `InstallCommands`, `InstallStatusbar`, `InstallSCM`, `InstallSearch`, `InstallTests`, `InstallTreeView`, `InstallUIRequests`, `ApplyHTMLToWebView`, `BuildOpenArg`, `ReplayEvents`, ... |
 | Generated Channels     | `Source/Function/Generated/SkyChannels.ts`                                                                             | Autogenerated `SkyChannelName` union: 127 `sky://` entries with listener coverage                                                                                                                                                                                                                      |
-| Generated Surface Tree | `Configuration/Generated/{SurfaceTable.ts,Module.ts,.Water_Emit.json}`, `Configuration/Override/{README.md,Module.ts}` | Shared `Water Emit` surface identity tree: 592 rows identical to `Wind`, `SurfaceID` registry (`FindSurface`, `SURFACE_IDS`, `SURFACE_BY_ID`) and the authored override scaffold (`FindOverride`, `ResolveSurface`). Generated files are tracked; regenerate through `Water Emit`.                     |
+| Generated Surface Tree | Resolved through `@codeeditorland/wind` (`Configuration/Generated/{SurfaceTable.ts,Module.ts}`); local `Configuration/Override/{README.md,Module.ts}` only | Wind is the sole owner of the generated surface identity tree. Sky has no local copy and resolves `SurfaceTable.ts`/`Module.ts` from its `@codeeditorland/wind` dependency; the local override scaffold holds only authored `FindOverride`/`ResolveSurface` rows. |
 | Polyfills              | `Source/Function/Polyfill/`                                                                                            | `Claim.ts`, `Tauri.ts`, `Telemetry.ts`, `File/Protocol/Shim.ts`, `IPC/Renderer/Shim.ts`, `Process/Polyfill.ts`                                                                                                                                                                                         |
-| Electron Workbench     | `Source/Workbench/Electron/`                                                                                           | A3 variant: `Layout.astro`, `Bootstrap.ts`, `Polyfills.ts`, `Workbench.ts`, `OTELBridge.ts`, `Traceparent/`, `Post/Hog/`, `Wind/Preload.ts`                                                                                                                                                            |
+| Electron Workbench     | `Source/Workbench/Electron/`                                                                                           | A3 variant: `Layout.astro`, `Bootstrap.ts`, `Polyfills.ts`, `Workbench.ts`, `OTELBridge.ts`, `Traceparent/`, `Wind/Preload.ts` (PostHog is decommissioned)                                                                                                                                            |
 | BrowserProxy Workbench | `Source/Workbench/BrowserProxy/`                                                                                       | A1 variant: `Layout.astro`, `Workbench.ts`, `Services/Proxy.ts`, `Wind/Preload.ts`                                                                                                                                                                                                                     |
 | Mountain Workbench     | `Source/Workbench/Mountain.astro`                                                                                      | A2 variant: `NLS`, `TelemetryBridge` and phase advance before the workbench import                                                                                                                                                                                                                     |
 | Bundled Workbench      | `Source/Workbench/Bundled/`                                                                                            | Pre-compiled entries: Browser, Electron, Sessions, Workbench                                                                                                                                                                                                                                           |
@@ -349,7 +354,7 @@ graph TB
 
 ```text
 Sky/
-├── Configuration/                  # Generated surface tree (Generated/, Override/)
+├── Configuration/                  # Authored Override only; generated tables resolve via @codeeditorland/wind
 ├── Source/
 │   ├── pages/
 │   │   ├── index.astro             # App entry: env-driven workbench layout
@@ -376,7 +381,7 @@ Sky/
 │   │   ├── Default.astro           # DEPRECATED entry point
 │   │   ├── Mountain.astro          # A2 workbench with phase advance
 │   │   ├── NLS.astro               # NLS configuration script
-│   │   ├── TelemetryBridge.astro   # PostHog telemetry script
+│   │   ├── TelemetryBridge.astro   # Dev-only opt-in telemetry script (PostHog decommissioned)
 │   │   ├── BrowserProxy/
 │   │   │   ├── Layout.astro
 │   │   │   ├── Workbench.ts
@@ -389,7 +394,6 @@ Sky/
 │   │   │   ├── Workbench.ts
 │   │   │   ├── OTELBridge.ts
 │   │   │   ├── Traceparent/
-│   │   │   ├── Post/Hog/
 │   │   │   ├── Wind/Preload.ts
 │   │   │   └── WorkerBundleImports.astro
 │   │   └── Bundled/
@@ -433,15 +437,15 @@ Sky/
 ## In the Land Project 🔌
 
 `Sky` is the UI layer that renders inside the `Tauri` WebView, consuming
-`Wind`'s `Effect`-`TS` services. It connects the user interface to the
-`Mountain` backend through `Tauri`'s IPC and event system.
+`Wind`'s `Electron` → `Tauri` compatibility layer. It connects the user
+interface to the `Mountain` backend through `Tauri`'s IPC and event system.
 
 | Role                   | Description                                                                                                                                               |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Depends on**         | `Wind` (service layer), `@codeeditorland/rest` (workbench tree), `@codeeditorland/common`, `@codeeditorland/worker`, `Mountain` (backend via `Tauri` IPC) |
+| **Depends on**         | `Wind` (`Electron`→`Tauri` compatibility layer and generated surface tables), `@codeeditorland/rest` (workbench tree), `@codeeditorland/common`, `@codeeditorland/worker`, `Mountain` (backend via `Tauri` IPC) |
 | **Consumed by**        | End users (the editor UI); `Mountain` bundles `Sky/Target` into the app resources                                                                         |
 | **Protocol**           | `Tauri` IPC (`invoke` + `listen`), `sky://` `Tauri` events                                                                                                |
-| **Correlated Element** | `Cocoon` (extension host, runs in the same `Tauri` WebView)                                                                                               |
+| **Correlated Element** | `Cocoon` (vanilla `VS Code` extension host hosted from `Rest`, single-process)                                                                            |
 
 `Sky` communicates with `Mountain` via `SkyBridge`'s `sky://` `Tauri` event
 channels and `Wind`'s `invoke` IPC. It loads the `VS Code` workbench tree from
@@ -454,7 +458,7 @@ sequenceDiagram
     participant WIND as Wind services
     participant TAURI as Tauri IPC
     participant MTN as Mountain backend
-    SKY->>WIND: Consume Effect-TS state
+    SKY->>WIND: Consume Wind compatibility layer
     WIND->>TAURI: invoke command
     TAURI->>MTN: Rust command handler
     MTN-->>TAURI: Result / sky:// event
@@ -471,7 +475,7 @@ sequenceDiagram
 | Consumer        | How Sky Is Used                                                                                                                     |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | **Mountain** ⛰️ | Bundles `Sky/Target/{index.html,_astro,Favicon,Isolation,Manifest.json,product.json}` into the app resources; hosts the WebView     |
-| **Wind** 🍃     | Provides the `Effect`-`TS` services Sky consumes and the `SkyEvent` table (`Target/IPC/SkyEvent.js`)                                |
+| **Wind** 🍃     | Provides the `Electron`→`Tauri` compatibility layer Sky consumes, the generated surface tables, and the `SkyEvent` table (`Target/IPC/SkyEvent.js`) |
 | **Rest** 🌊     | Publishes the `Target/Microsoft/VSCode` workbench tree Sky resolves through the `@codeeditorland/rest` package                      |
 | **Cocoon** 🦋   | The correlated frontend element; receives `Sky` → `Cocoon` requests via the workbench and `BuildOpenArg` URI normalisation          |
 | **Worker**      | Ships `Worker.js` into `Static/Application/` for workbench worker contexts                                                          |
@@ -495,11 +499,11 @@ sequenceDiagram
 
 Anything the browser or WKWebView does not provide is filled in
 `Source/Function/Polyfill/`, one file per capability, and loaded by
-`Workbench/Electron/Polyfills.ts`. A polyfill never imports PostHog: it routes a
-silently-caught failure to `globalThis.__LAND_POLYFILL_TELEMETRY__` (installed
-by `Telemetry.ts`), which `PostHogBridge` sets once `posthog-js` is ready.
-Before that point the hook is a no-op, so a polyfill that fires during bootstrap
-does not crash the page.
+`Workbench/Electron/Polyfills.ts`. A polyfill never imports a telemetry client:
+it routes a silently-caught failure to `globalThis.__LAND_POLYFILL_TELEMETRY__`
+(installed by `Telemetry.ts`). PostHog is decommissioned and telemetry is
+dev-only and opt-in, so before a dev collector is enabled the hook is a no-op
+and a polyfill that fires during bootstrap does not crash the page.
 
 ---
 
@@ -601,7 +605,7 @@ pnpm run type-check
 | `astro`                  | `7.5.2`  | UI framework                                      |
 | `vite`                   | `8.4.4`  | Module bundler                                    |
 | `typescript`             | `7.0.2`  | Type checking                                     |
-| `@codeeditorland/wind`   | `0.0.1`  | `Wind` `Effect`-`TS` service layer and `SkyEvent` |
+| `@codeeditorland/wind`   | `0.0.1`  | `Wind` `Electron`→`Tauri` compatibility layer, surface tables and `SkyEvent` |
 | `@codeeditorland/rest`   | `0.0.1`  | `Rest` `VS Code` workbench tree                   |
 | `@codeeditorland/common` | `0.0.6`  | Shared IPC type definitions                       |
 | `@codeeditorland/worker` | `0.0.1`  | `Worker` web worker implementations               |
@@ -619,7 +623,7 @@ pnpm run type-check
 
 | Layer                       | Mechanism                                                                                                                                            |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Content Security Policy** | Each shell page and `pages/index.astro` emits its own `<meta http-equiv="Content-Security-Policy">` from a directive map (`default-src 'none'`, ...) |
+| **Content Security Policy** | `Source/Function/CSP.ts` owns the one directive table; each shell page and `pages/index.astro` emits `<meta http-equiv="Content-Security-Policy">` from it |
 | **Protocol Boundary**       | `sky://` event channels segregate UI and backend communication; no direct DOM access from Rust                                                       |
 | **WKWebView Sandbox**       | macOS WebView process isolation with no filesystem or network access beyond `Tauri` grants                                                           |
 | **Dependency Integrity**    | All packages pinned by version and `pnpm-lock.yaml`; the package is private with `publishConfig.access: "restricted"` and `provenance: true`         |
@@ -634,7 +638,7 @@ pnpm run type-check
 
 | Target                 | Integration                                                                                                     |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------- |
-| **Wind**               | Consumes `Effect`-`TS` service layer directly within the same `Tauri` WebView                                   |
+| **Wind**               | Consumes the `Electron`→`Tauri` compatibility layer within the same `Tauri` WebView; generated surface tables resolve through this dependency |
 | **Mountain**           | Connects via `SkyBridge` `sky://` `Tauri` events and `invoke` IPC                                               |
 | **Cocoon**             | Shares the `Tauri` WebView; correlated frontend element for extension hosting                                   |
 | **Rest**               | Loads the `VS Code` workbench tree from the `@codeeditorland/rest` package                                      |
@@ -672,8 +676,8 @@ pnpm run type-check
 - [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) -
   Complete documentation index
 - [Why Tauri](https://Editor.Land/Doc/why-tauri) - Design rationale for Tauri
-- [Wind](https://github.com/CodeEditorLand/Wind) - Service layer that `Sky`
-  consumes
+- [Wind](https://github.com/CodeEditorLand/Wind) - `Electron`→`Tauri`
+  compatibility layer and generated surface table owner that `Sky` consumes
 - [Cocoon](https://github.com/CodeEditorLand/Cocoon) - Extension host sidecar
   (correlated frontend element)
 - [Worker](https://github.com/CodeEditorLand/Worker) - Service worker for

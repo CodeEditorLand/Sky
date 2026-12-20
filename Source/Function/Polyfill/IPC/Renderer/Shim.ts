@@ -250,10 +250,31 @@ function BufferValue(Bytes: Uint8Array): {
 	return { buffer: Bytes, byteLength: Bytes.byteLength };
 }
 
+/** Decode a base64 wire buffer; legacy number arrays stay accepted. */
+function DecodeWireBuffer(Value: unknown): Uint8Array | null {
+	if (Array.isArray(Value)) return new Uint8Array(Value as number[]);
+
+	if (typeof Value === "string") {
+		const Binary = atob(Value);
+
+		const Bytes = new Uint8Array(Binary.length);
+
+		for (let Index = 0; Index < Binary.length; Index++) {
+			Bytes[Index] = Binary.charCodeAt(Index);
+		}
+
+		return Bytes;
+	}
+
+	if (Value instanceof Uint8Array) return Value;
+
+	return null;
+}
+
 /**
  * Reshape a Mountain filesystem result into the wire shape VS Code's
  * `DiskFileSystemProviderClient` expects:
- * - `readFile` / `read` returning `{ buffer: number[] }` becomes a bare
+ * - `readFile` / `read` returning `{ buffer: string | number[] }` becomes a bare
  *   VSBuffer (protocol type 3);
  * - fd `read` returning `{ buffer, bytesRead }` becomes `[VSBuffer, bytesRead]`.
  */
@@ -264,9 +285,11 @@ function ShapeBinaryResult(Method: string, Result: unknown): unknown {
 
 	const Obj = Result as { buffer?: unknown; bytesRead?: unknown };
 
-	if (!Array.isArray(Obj.buffer)) return Result;
+	const Decoded = DecodeWireBuffer(Obj.buffer);
 
-	const Wrapped = BufferValue(new Uint8Array(Obj.buffer as number[]));
+	if (Decoded === null) return Result;
+
+	const Wrapped = BufferValue(Decoded);
 
 	if (Method === "read" && typeof Obj.bytesRead === "number") {
 		return [Wrapped, Obj.bytesRead];

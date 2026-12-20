@@ -1,12 +1,12 @@
-# Sky: UI Component Layer
+# Sky: UI Shell and Bridge Layer
 
-`Sky` is the UI component layer of `Land`.
+`Sky` is the UI shell layer of `Land`.
 
-- `Sky` is built with the `Astro` framework.
-- It renders the editor interface inside the `Tauri` WebView. The interface
-  comprises: editor, side bar, activity bar, status bar, and panels.
-- It loads the `VS Code` workbench from `@codeeditorland/output`.
-- It communicates via `SkyBridge` for event routing.
+- `Sky` is built with `Astro` and renders inside the `Tauri` webview.
+- It provides ten shell variants from one shared variant table.
+- Every shell uses the shared `Source/Function/CSP.ts` policy.
+- It loads the workbench from Rest's compiled tree (`@codeeditorland/rest`).
+- It routes `sky://` events through `Source/Function/Sky/Bridge.ts`.
 
 ---
 
@@ -14,373 +14,207 @@
 
 1. [Overview](#overview)
 2. [Architecture](#architecture)
-3. [Page Structure](#page-structure)
-4. [Workbench Variants](#workbench-variants)
+3. [Shell Variants](#shell-variants)
+4. [Pages and Workbench](#pages-and-workbench)
 5. [SkyBridge](#skybridge)
-6. [Build-time Variant Selection](#build-time-variant-selection)
-7. [Static Asset Layout](#static-asset-layout)
-8. [Related Documentation](#related-documentation)
+6. [Content Security Policy](#content-security-policy)
+7. [Wind SurfaceTable](#wind-surfacetable)
+8. [Build](#build)
+9. [Related Documentation](#related-documentation)
 
 ---
 
 ```mermaid
 graph TB
-    subgraph Sky["Sky UI Component Layer"]
-        PAGES["pages/<br/>index.astro<br/>Mountain.astro<br/>Browser.astro<br/>Electron.astro"]
-        WB["Workbench Variants<br/>Mountain / Browser<br/>Electron / Default"]
-        BRIDGE["SkyBridge<br/>event routing<br/>Tauri to Workbench"]
-        BUILD["Build-time Selection<br/>TierWorkbench env var"]
-        PAGES --> BUILD
-        BUILD --> WB
+    subgraph Sky["Sky UI Shell Layer"]
+        PAGES["pages/index.astro + [...Variant].astro"]
+        VARIANTS["Shell/Variants.ts<br/>10 shells"]
+        SHELLS["Shell/*.astro<br/>Browser, BrowserProxy, Electron,<br/>Mountain, Node, Bundled/*,<br/>Mountain/WebviewHost"]
+        WB["Workbench/*<br/>Browser, Default, Mountain, Electron"]
+        BRIDGE["Function/Sky/Bridge.ts<br/>sky:// routing"]
+        CSP["Function/CSP.ts<br/>shared policy"]
+        PAGES --> VARIANTS
+        VARIANTS --> SHELLS
+        SHELLS --> WB
+        SHELLS --> CSP
         WB --> BRIDGE
     end
-    OUTPUT["@codeeditorland/output"] --> WB
-    MOUNTAIN["Mountain<br/>Tauri events"] -->|"IPC events"| BRIDGE
+    WIND["Wind<br/>services + SurfaceTable"] --> WB
+    REST["Rest compiled tree"] --> WB
+    MOUNTAIN["Mountain<br/>Tauri events"] -->|"sky:// events"| BRIDGE
     BRIDGE -->|"channel dispatch"| WORKBENCH["VS Code Workbench"]
 ```
 
 ---
 
-## Overview 📋
+## Overview
 
-`Sky` is the rendering layer that presents the `Land` editor to the user.
+`Sky` presents the `Land` editor to the user.
 
-- It uses `Astro` for page composition.
-- It loads the `VS Code` workbench from `@codeeditorland/output`.
-- It bridges `Tauri` events to the workbench through `SkyBridge`.
+- Astro composes pages and shells.
+- `Source/Shell/Variants.ts` is the single list of shell variants.
+- `Source/Function/CSP.ts` is the single CSP table shared by every shell.
+- Wind owns the generated `SurfaceTable`/`Module` registry that Sky consumes.
+- `SkyBridge` translates `sky://` Tauri events into workbench actions.
 
-| Attribute    | Value                                                                                                                                        |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Language     | `TypeScript` (`Astro` v6, `Vite` v8)                                                                                                         |
-| Framework    | `Astro` + `Vite`                                                                                                                             |
-| IPC          | `Tauri` events (via `SkyBridge`)                                                                                                             |
-| Dependencies | `@codeeditorland/wind`, `@codeeditorland/output`, `@codeeditorland/cocoon`, `@codeeditorland/worker`, `@xterm/xterm`, `astro`, `vite`, `zod` |
-| Consumes     | `Wind` (services), `Output` (bundles), `Worker` (service worker)                                                                             |
-
-```mermaid
-graph LR
-    SKY["Sky<br/>rendering layer"] --> ASTRO["Astro<br/>page composition"]
-    SKY --> OUTPUT["Output<br/>workbench bundle"]
-    SKY --> BRIDGE["SkyBridge<br/>Tauri event bridge"]
-```
+| Attribute | Value |
+| --- | --- |
+| Language | `TypeScript` (`Astro` 7, `Vite` 8) |
+| Framework | `Astro` + `Vite` |
+| Shells | 10 variants in `Source/Shell/Variants.ts` |
+| CSP | Shared `Source/Function/CSP.ts` |
+| Dependencies | `@codeeditorland/wind`, `@codeeditorland/rest`, `@codeeditorland/common`, `@codeeditorland/worker`, `astro`, `vite` |
+| Consumes | `Wind` (services, `SurfaceTable`), `Rest` (compiled workbench), `Worker` |
 
 ---
 
-## Architecture 🏗️
+## Architecture
 
 ```text
-+------------------------------------------------------------------+
-|                          Sky                                      |
-|                                                                   |
-|  +------------------+  +------------------+  +------------------+ |
-|  | pages/           |  | Workbench/       |  | Function/        | |
-|  | - index.astro    |  | - Mountain.astro |  | - SkyBridge.ts   | |
-|  | - entry points   |  | - Browser.astro  |  | - Debug.ts       | |
-|  |                  |  | - Electron.astro |  | - Shared.ts      | |
-|  +------------------+  +------------------+  +------------------+ |
-|                                                                   |
-|  +------------------+  +------------------+                       |
-|  | Bundled/         |  | astro.config.ts  |                       |
-|  | Pre-compiled     |  | Vite/Rollup      |                       |
-|  | workbench chunks |  | compilation cfg  |                       |
-|  +------------------+  +------------------+                       |
-+------------------------------------------------------------------+
+Source/
++-- pages/
+|   +-- index.astro
+|   +-- [...Variant].astro
+|   +-- Isolation.astro
++-- Shell/
+|   +-- Variants.ts                ten shell names + Active()
+|   +-- Browser.astro
+|   +-- BrowserProxy.astro
+|   +-- Electron.astro
+|   +-- Mountain.astro
+|   +-- Node.astro
+|   +-- Bundled/{Browser,Electron,Sessions,Workbench}.astro
+|   +-- Mountain/WebviewHost.astro
++-- Workbench/
+|   +-- Browser.astro, Default.astro, Mountain.astro
+|   +-- BrowserProxy/{Layout.astro,Workbench.ts}
+|   +-- Electron/{Layout.astro,Bootstrap.ts,Polyfills.ts,Workbench.ts,OTELBridge.ts,WorkerBundleImports.astro}
+|   +-- NLS.astro, TelemetryBridge.astro, BrowserTest.astro
++-- Function/
+|   +-- CSP.ts                     shared Content-Security-Policy
+|   +-- Sky/Bridge.ts              sky:// bridge
+|   +-- Polyfill/{Claim,Tauri,Telemetry}.ts
+|   +-- Generated/{ProductIdentity,SkyChannels}.ts
+|   +-- Markup/Base.astro, Meta.astro, Shared.ts, Debug.ts
++-- astro.config.ts
 ```
 
-### Module Map 🗺️
+### Module Map
 
-| Path                              | Purpose                        |
-| --------------------------------- | ------------------------------ |
-| `Source/pages/index.astro`        | Main entry page                |
-| `Source/pages/Mountain.astro`     | Mountain workbench variant     |
-| `Source/pages/Browser.astro`      | Browser workbench variant      |
-| `Source/pages/Electron.astro`     | Electron workbench variant     |
-| `Source/pages/Isolation.astro`    | Isolation mode variant         |
-| `Source/Workbench/Mountain.astro` | Mountain workbench component   |
-| `Source/Workbench/Browser.astro`  | Browser workbench component    |
-| `Source/Workbench/Electron/`      | Electron workbench component   |
-| `Source/Workbench/Bundled/`       | Pre-compiled workbench chunks  |
-| `Source/Function/SkyBridge.ts`    | Tauri event routing bridge     |
-| `Source/Function/Debug.ts`        | Debug utilities                |
-| `Source/Function/Shared.ts`       | Shared UI utilities            |
-| `Source/Function/Build/`          | Build-time compilation helpers |
-
-```mermaid
-graph TB
-    PAGES["pages/<br/>index / Mountain / Browser<br/>Electron / Isolation"] --> WB["Workbench/<br/>Mountain / Browser<br/>Electron / Bundled"]
-    WB --> FUNC["Function/<br/>SkyBridge / Debug<br/>Shared / Build"]
-```
+| Path | Purpose |
+| --- | --- |
+| `Source/Shell/Variants.ts` | Declares the 10 shell names and resolves the active variant |
+| `Source/Function/CSP.ts` | Builds the single CSP shared by `index.astro` and all shell pages |
+| `Source/Function/Sky/Bridge.ts` | Installs `sky://` listeners and routes them to workbench APIs |
+| `Source/Function/Polyfill/Telemetry.ts` | OTLP-only telemetry bridge |
+| `Source/Workbench/Electron/OTELBridge.ts` | Electron-shell OTLP bridge |
+| `Source/Workbench/Electron/Polyfills.ts` | Electron compatibility layer for the webview |
+| `Source/pages/[...Variant].astro` | Renders a shell selected by variant |
+| `Source/Function/Generated/SkyChannels.ts` | Generated channel table consumed by the bridge |
 
 ---
 
-## Page Structure 🗺️
+## Shell Variants
 
-`Sky` provides multiple page entry points, each selecting a different workbench
-variant.
+`Source/Shell/Variants.ts` is the authoritative list:
 
-### index.astro ⚙️
+| Variant | Purpose |
+| --- | --- |
+| `Browser` | Browser shell |
+| `BrowserProxy` | Browser shell with service proxy |
+| `Electron` | Electron-compatible shell |
+| `Mountain` | Production Tauri shell |
+| `Node` | Node-hosted shell |
+| `Bundled/Browser` | Pre-bundled browser shell |
+| `Bundled/Electron` | Pre-bundled Electron shell |
+| `Bundled/Sessions` | Pre-bundled sessions shell |
+| `Bundled/Workbench` | Pre-bundled workbench shell |
+| `Mountain/WebviewHost` | Tauri webview-host shell |
 
-The default entry point. It selects the active workbench at build time based on
-environment variables:
-
-```astro
----
-// Pseudo-code from Sky's build-time conditional import
-const WorkbenchComponent =
-	TierWorkbench === "Mountain"
-		? MountainWorkbench
-		: TierWorkbench === "Electron"
-			? ElectronWorkbench
-			: TierWorkbench === "Browser"
-				? BrowserWorkbench
-				: DefaultWorkbench;
----
-
-<WorkbenchComponent />
-```
-
-### Pages Overview 🗺️
-
-| Page                 | Workbench | Purpose                                              |
-| -------------------- | --------- | ---------------------------------------------------- |
-| `index.astro`        | Dynamic   | Default entry point, delegates to workbench selector |
-| `Mountain.astro`     | Mountain  | Production workbench for `Tauri` runtime             |
-| `Browser.astro`      | Browser   | Development workbench with limited native features   |
-| `Electron.astro`     | Electron  | Maximum `VS Code` compatibility variant              |
-| `BrowserProxy.astro` | Browser   | Proxy-mode workbench                                 |
-| `Isolation.astro`    | Isolation | Minimal workbench for testing                        |
-
-```mermaid
-graph LR
-    ENV["TierWorkbench env var"] --> IDX["index.astro<br/>workbench selector"]
-    IDX --> M["Mountain.astro<br/>production"]
-    IDX --> B["Browser.astro<br/>development"]
-    IDX --> E["Electron.astro<br/>max compatibility"]
-    IDX --> BP["BrowserProxy.astro<br/>proxy mode"]
-    IDX --> I["Isolation.astro<br/>testing"]
-```
+`Active()` returns the explicit `Variant` env value, else the profile flag
+(`Mountain`, `Electron`, `BrowserProxy`), else `Browser`.
 
 ---
 
-## Workbench Variants 🧩
+## Pages and Workbench
 
-`Sky` supports multiple workbench variants compiled through `Vite`/`Rollup`:
+`Source/pages/index.astro` and `Source/pages/[...Variant].astro` select the
+active shell. Each shell composes a workbench component from `Source/Workbench/`
+and imports the shared CSP table.
 
-| Variant          | Astro Page           | Feature Coverage        | Build Profile             |
-| ---------------- | -------------------- | ----------------------- | ------------------------- |
-| **Mountain**     | `Mountain.astro`     | 80-90%                  | `debug-mountain`          |
-| **Browser**      | `Browser.astro`      | 70-80%                  | `debug`                   |
-| **Electron**     | `Electron.astro`     | 95%+                    | `debug-electron`          |
-| **Default**      | `Default.astro`      | Base workbench          | `debug-workbench-bundled` |
-| **BrowserProxy** | `BrowserProxy.astro` | 70-80%                  | `debug-browser`           |
-| **NLS**          | `NLS.astro`          | Natural language search | (experimental)            |
-
-### Variant Selection ⚙️
-
-The active variant is selected at build time and compiled by `Vite`. Unused
-variants are tree-shaken and do not enter the production module graph:
-
-```typescript
-// astro.config.ts maps TierWorkbench to import path
-const workbenchPath =
-	{
-		mountain: "./Workbench/Mountain.astro",
-		browser: "./Workbench/Browser.astro",
-		electron: "./Workbench/Electron.astro",
-	}[TierWorkbench] || "./Workbench/Default.astro";
-```
-
-```mermaid
-graph LR
-    TIER["TierWorkbench"] --> MAP["astro.config.ts<br/>import path map"]
-    MAP --> MW["Mountain.astro"]
-    MAP --> BW["Browser.astro"]
-    MAP --> EW["Electron.astro"]
-    MAP --> DW["Default.astro<br/>fallback"]
-```
+- `Workbench/Default.astro` is the base workbench.
+- `Workbench/Browser.astro` and `Workbench/Mountain.astro` are the browser and
+  Tauri workbench compositions.
+- `Workbench/Electron/` carries the Electron compatibility path, OTLP bridge,
+  and worker bundle imports.
+- `Workbench/BrowserProxy/` carries the proxy layout and workbench bootstrap.
 
 ---
 
-## SkyBridge 🌐
+## SkyBridge
 
-`SkyBridge` (`Source/Function/SkyBridge.ts`, ~2900 lines) is the runtime event
-routing bridge between `Tauri`'s IPC system and the `VS Code` workbench's
-internal message channel system.
+`Source/Function/Sky/Bridge.ts` installs every `sky://*` listener once and
+resolves after the install and replay drain. Concurrent calls share one
+in-flight promise. Installation is skipped when `Disable` is set in
+`import.meta.env` or `localStorage`.
 
-### Event Translation Table 🌐
+Bridge modules register related channel groups (commands, debug, diagnostics,
+editor operations, fan-out, inline completions, progress/terminal/workspace,
+SCM, search, simple relays, status bar, tasks/decorations, tree view, UI
+requests, webviews).
 
-| Tauri Event                     | VS Code Workbench Channel  | Direction             |
-| ------------------------------- | -------------------------- | --------------------- |
-| `mountain:configurationChanged` | `onDidChangeConfiguration` | Mountain -> Workbench |
-| `mountain:extensionsChanged`    | `onDidChangeExtensions`    | Mountain -> Workbench |
-| `mountain:themeChanged`         | `onDidChangeColorTheme`    | Mountain -> Workbench |
-| `mountain:fileChanged`          | FileSystem watcher events  | Mountain -> Workbench |
-| `cocoon:commandExecuted`        | Extension command result   | Cocoon -> Workbench   |
-
-### Bridge Architecture 🌐
-
-```text
-Mountain emits Tauri event
-    |
-    v
-Tauri WebView event listener
-    |
-    v
-SkyBridge intercepts event
-    |
-    +---> Translates to VS Code internal channel format
-    +---> Dispatches to registered workbench handlers
-    +---> Handles async responses if required
-    |
-    v
-VS Code workbench service receives notification
-```
-
-### Webview Panel Management 🗺️
-
-`SkyBridge` manages webview content injection through `first-set-html` logging:
-
-```text
-Extension calls vscode.window.createWebviewPanel()
-    |
-    v
-Cocoon sends gRPC createWebviewPanel request
-    |
-    v
-Mountain creates Wry webview
-    |
-    v
-SkyBridge sets HTML content:
-    applied=method  -> Content reached real WebviewInput
-    applied=setter  -> Content stored, view not yet parked
-    applied=skipped -> No parked view available (silent drop)
-```
-
-```mermaid
-flowchart TD
-    MTN["Mountain emits Tauri event"] --> LST["Tauri WebView listener"]
-    LST --> BR["SkyBridge intercepts"]
-    BR --> TR["Translate to VS Code channel"]
-    BR --> DP["Dispatch to handler"]
-    BR --> AR["Handle async response"]
-    TR --> WORKBENCH["Workbench service notified"]
-    EXT["Extension createWebviewPanel"] --> COCOON["Cocoon gRPC request"]
-    COCOON --> WRY["Mountain Wry webview"]
-    WRY --> HTML["SkyBridge sets HTML content"]
-    HTML -->|"applied=method"| R1["Content reached WebviewInput"]
-    HTML -->|"applied=setter"| R2["Content stored, not parked"]
-    HTML -->|"applied=skipped"| R3["No parked view, silent drop"]
-```
-
----
-
-## Build-time Variant Selection ⚙️
-
-`Sky` uses `Vite`'s conditional dynamic imports to select the active workbench
-at build time:
-
-```typescript
-// vite.config.ts / astro.config.ts
-// The TierWorkbench env var determines which variant is compiled
-const activeWorkbench = process.env.TierWorkbench || "Mountain";
-```
-
-### Bundle Output 📦
-
-Each variant produces its own bundle:
-
-```text
-Sky/Target/Static/
-+-- Bundled/
-    +-- Mountain/          # When TierWorkbench=Mountain
-    |   +-- workbench.js
-    |   +-- workbench.css
-    +-- Electron/          # When TierWorkbench=Electron
-    |   +-- workbench.js
-    |   +-- workbench.css
-    +-- Browser/           # When TierWorkbench=Browser
-        +-- workbench.js
-        +-- workbench.css
-+-- Application/          # Static assets (non-bundled mode)
-```
-
-```mermaid
-graph LR
-    TIER["TierWorkbench env var"] --> OUT["Sky/Target/Static/"]
-    OUT --> M["Bundled/Mountain/<br/>workbench.js + workbench.css"]
-    OUT --> E["Bundled/Electron/<br/>workbench.js + workbench.css"]
-    OUT --> B["Bundled/Browser/<br/>workbench.js + workbench.css"]
-    OUT --> A["Application/<br/>static assets"]
-```
-
----
-
-## Static Asset Layout 📦
-
-After a successful build, `Sky`'s output is organized as:
-
-```text
-Sky/Target/
-+-- Static/
-    +-- Bundled/
-    |   +-- {Variant}/
-    |       +-- workbench.js          # Compiled workbench bundle
-    |       +-- workbench.css         # Compiled workbench styles
-    |       +-- chunks/               # Lazy-loaded code chunks
-    +-- Application/                  # Dev mode static assets
-        +-- index.html                # Compiled entry page
-        +-- assets/                   # CSS, JS, fonts
-        +-- worker.js                 # Service worker script
-```
-
-```mermaid
-graph TB
-    TARGET["Sky/Target/"] --> STATIC["Static/"]
-    STATIC --> BUNDLED["Bundled/{Variant}/<br/>workbench.js<br/>workbench.css<br/>chunks/"]
-    STATIC --> APP["Application/<br/>index.html<br/>assets/<br/>worker.js"]
-```
-
----
-
-## Shim Compatibility ⚙️
-
-| Low-Level Shim                | Coverage Shim                   |
-| ----------------------------- | ------------------------------- |
-| Tier: `TierShim=Own\|Preempt` | Tier: `TierShim=Proxy\|Replace` |
-| Engine prototype hooks        | Service routing + audit         |
-
-> This Element supports the `Land` deep-shim interception system. Gated behind
-> `TierShim` env var (default: `None` - zero overhead).
+> [!NOTE]
 >
-> **`Sky` shim architecture:** No shim-specific modules - receives events from
-> `Wind` via bridge.
-
-```mermaid
-graph LR
-    TIER["TierShim env var<br/>default None"] --> OWN["Own|Preempt<br/>engine prototype hooks"]
-    TIER --> PROXY["Proxy|Replace<br/>service routing + audit"]
-    PROXY --> SKY["Sky<br/>no shim-specific modules"]
-    SKY --> WIND["Wind<br/>events via bridge"]
-```
+> Mountain relays Cocoon communication. Sky emits a `sky://` Tauri event;
+> Mountain forwards it to the single-process Cocoon host over Vine gRPC.
 
 ---
 
-## Related Documentation 📖
+## Content Security Policy
+
+`Source/Function/CSP.ts` exports `ContentSecurityPolicyConfiguration` and the
+pre-built `ContentSecurityPolicy` value. `index.astro` and every shell page use
+that one value; there is no per-shell duplicate. The policy omits PostHog hosts
+and allows only the workbench/development sources each shell needs.
+
+---
+
+## Wind SurfaceTable
+
+Wind is the sole owner of the generated surface tree:
+
+- `Wind/Configuration/Generated/SurfaceTable.ts`
+- `Wind/Configuration/Generated/Module.ts`
+
+Sky consumes those through the `@codeeditorland/wind` dependency. Sky does not
+keep a local `SurfaceTable` copy.
+
+---
+
+## Build
+
+- `pnpm Run` runs `astro dev --host`.
+- `pnpm prepublishOnly` invokes Maintain's `Pages` verb with the selected
+  `Variant`.
+- Sky has no `.sh` scripts.
+- Telemetry is OTLP only and dev opt-in; PostHog is decommissioned.
+
+---
+
+## Related Documentation
 
 - [Wind](https://github.com/CodeEditorLand/Wind/tree/Current/Documentation/GitHub/Architecture.md) -
-  Service layer (`Sky` consumes)
+  UI services and `SurfaceTable` owner
+- [Rest](https://github.com/CodeEditorLand/Rest/tree/Current/Documentation/GitHub/Architecture.md) -
+  compiled workbench tree owner
 - [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) -
-  Extension host (`SkyBridge` target)
+  single-process Node extension host
 - [Worker](https://github.com/CodeEditorLand/Worker/tree/Current/Documentation/GitHub/Architecture.md) -
-  Service worker (`Sky` integrates)
-- [Output](https://github.com/CodeEditorLand/Output/tree/Current/Documentation/GitHub/Architecture.md) -
-  Compiled workbench source
+  service worker
 - [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) -
-  Backend (IPC source)
+  native host and event relay
 - [Polyfills](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Polyfills.md) -
-  `SkyBridge` and preload shim details
-- [BuildPipeline](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md) -
-  Build pipeline for workbench variants
+  workbench compatibility layer
 
 ---
 

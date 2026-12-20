@@ -8,7 +8,7 @@
  * - Registers `SkyEvent.DecorationSetRanges` (routes each batch entry to matching editors via `setDecorationsByType("ext", key, rangesOrOptions)`, falling back to `setDecorations`), `SkyEvent.EditorApplyTextEdits` (applies `{ uri, edits }` through `executeEdits("extension-host", Ops)`), and `SkyEvent.EditorRevealRange` (calls `revealRange(MonacoRange, RevealType)`).
  * - Editor lookup MUST use full URI equality; unmatched URIs are reported through `ToMountain`.
  * - Subscribes `CodeEditorService.onDidChangeActiveCodeEditor` to send `sky:editor:activeChanged`, re-subscribes the active editor's cursor selection (`sky:editor:selectionChanged`), scroll (`sky:editor:visibleRangesChanged`, debounced 60 ms) and options (`sky:editor:optionsChanged`) events, disposing the previous selection listener on each switch.
- * - Wires `onDidChangeModelContent` on existing and added editors, debounced 300 ms per URI and deduped by model version id, sending `sky:model:contentChanged`; `onCodeEditorRemove` clears pending timers, version bookkeeping and listeners.
+ * - Wires `onDidChangeModelContent` on existing and added editors, debounced 300 ms per URI and deduped by model version id; accumulates per-event change batches (or uses `getContentChanges()` when present) and sends incremental `{ uri, version, changes | batches }` on `sky:model:contentChanged`, falling back to `{ content, uri, version }` on first flush, empty/oversized delta or invoke failure; `onCodeEditorRemove` clears pending timers, version bookkeeping and listeners.
  * - Subscribes `TextFile.files.onDidSave`/`TextFile.onDidSave` to send `textFile:save`, `Editor.onDidActiveEditorChange` to hook diff `onDidUpdateDiff` and send `sky:editor:diffInformationChanged`, `Editor.onDidVisibleEditorsChange` to send `sky:editor:visibleChanged` (deduped), and `EditorGroups` group/tab events to send `sky:editor:tabsChanged` (coalesced 16 ms and deduped) and `sky:editor:viewColumnChanged` on moves.
  *
  * ## Limits
@@ -408,6 +408,11 @@ export default async (Dependencies: {
 		// Debounce at 300ms per model so fast typists don't flood Mountain with IPC.
 		// This is the critical path for LSP (diagnostics, completions, etc.) to see
 		// up-to-date content.
+		//
+		// Sending the whole document on every flush made each keystroke burst
+		// O(document) over IPC. Accumulate the per-event `e.changes` batches and
+		// ship them incrementally instead; full text is only sent when a delta
+		// cannot be trusted (first flush, empty/oversized delta, invoke error).
 		if (CodeEditorService) {
 			const PendingChanges = new Map<
 				string,
@@ -415,33 +420,251 @@ export default async (Dependencies: {
 			>();
 
 			// Last version id shipped per URI - undo coalescing and no-op
-			// edits leave the version unchanged, so the full-text resend
-			// can be skipped.
+			// edits leave the version unchanged, so the resend can be skipped.
 			const LastFlushedVersion = new Map<string, number>();
+
+			// Ordered batches accumulated during the debounce window. Each
+			// batch keeps its own model version because Monaco's change ranges
+			// are relative to the document state after the previous batch.
+			const PendingBatches = new Map<
+				string,
+				Array<{ changes: any[]; version: number }>
+			>();
+
+			// URIs whose pending window must fall back to full text because an
+			// event carried no usable change list.
+			const ForceFull = new Set<string>();
 
 			// Content-listener disposables keyed per editor, mirroring how
 			// `SelectionDisposable` above is stored and disposed - torn
 			// down in `onCodeEditorRemove` so stale closures stop firing.
 			const ContentDisposables = new Map<unknown, () => void>();
 
+			// Largest delta worth shipping; beyond these limits a full-text
+			// replace is cheaper and avoids huge JSON change payloads.
+			const MaxDeltaBytes = 262_144;
+
+			const MaxDeltaChanges = 2_048;
+
+			/** Normalises one Monaco change into the 1-based wire shape. */
+			const NormalizeChange = (Change: any): any => {
+				const Range = Change?.range ?? {};
+
+				return {
+					range: {
+						endColumn: Range.endColumn ?? 1,
+						endLineNumber: Range.endLineNumber ?? 1,
+						startColumn: Range.startColumn ?? 1,
+						startLineNumber: Range.startLineNumber ?? 1,
+					},
+					rangeLength:
+						typeof Change?.rangeLength === "number"
+							? Change.rangeLength
+							: 0,
+					rangeOffset:
+						typeof Change?.rangeOffset === "number"
+							? Change.rangeOffset
+							: 0,
+					text: typeof Change?.text === "string" ? Change.text : "",
+				};
+			};
+
+			/** Normalises a list of Monaco changes, dropping non-objects. */
+			const NormalizeChanges = (Changes: any): any[] =>
+				Array.isArray(Changes)
+					? Changes.filter(
+							(Change) => Change && typeof Change === "object",
+						).map(NormalizeChange)
+					: [];
+
+			/**
+			 * Reads `model.getContentChanges()` when the runtime provides it.
+			 * Newer Monaco builds expose the accumulated event list there;
+			 * the vendored tree does not, so the accumulator below is primary
+			 * and this is a best-effort upgrade.
+			 */
+			const ReadModelContentChanges = (
+				Model: any,
+				FallbackVersion: number,
+				AfterVersion: number | undefined,
+			): Array<{ changes: any[]; version: number }> | null => {
+				if (typeof Model?.getContentChanges !== "function") return null;
+
+				try {
+					const Raw = Model.getContentChanges();
+
+					if (!Array.isArray(Raw) || !Raw.length) return null;
+
+					// Shape A: array of event objects `{ changes, versionId }`.
+					if (
+						Raw[0] &&
+						typeof Raw[0] === "object" &&
+						Array.isArray(Raw[0].changes)
+					) {
+						const Batches = Raw.map((Entry: any) => ({
+							changes: NormalizeChanges(Entry?.changes),
+							version:
+								typeof Entry?.versionId === "number"
+									? Entry.versionId
+									: typeof Entry?.version === "number"
+										? Entry.version
+										: FallbackVersion,
+						})).filter(
+							(Batch: { changes: any[]; version: number }) =>
+								Batch.changes.length > 0 &&
+								(AfterVersion === undefined ||
+									Batch.version > AfterVersion),
+						);
+
+						return Batches.length ? Batches : null;
+					}
+
+					// Shape B: a flat array of changes.
+					const Flat = NormalizeChanges(Raw);
+
+					if (!Flat.length) return null;
+
+					if (
+						AfterVersion !== undefined &&
+						FallbackVersion <= AfterVersion
+					)
+						return null;
+
+					return [{ changes: Flat, version: FallbackVersion }];
+				} catch {
+					return null;
+				}
+			};
+
+			/** Sends the full model text as the fallback payload. */
+			const SendFullContent = (Ed: any, Uri: string, Version: number) => {
+				try {
+					const Content = Ed?.getModel?.()?.getValue?.() ?? "";
+
+					Invoke("MountainIPCInvoke", {
+						method: "sky:model:contentChanged",
+						params: [{ content: Content, uri: Uri, version: Version }],
+					}).catch(() => {});
+				} catch {
+					/* swallow */
+				}
+			};
+
 			/** Sends the model content for `Ed` if its version changed since the last flush. */
 			const FlushChanges = (Ed: any) => {
-				const Uri = Ed?.getModel?.()?.uri?.toString?.();
+				const Model = Ed?.getModel?.();
+
+				const Uri = Model?.uri?.toString?.();
 
 				if (!Uri) return;
 
-				const Version = Ed?.getModel?.()?.getVersionId?.() ?? 1;
+				const Version = Model?.getVersionId?.() ?? 1;
 
-				if (LastFlushedVersion.get(Uri) === Version) return;
+				if (LastFlushedVersion.get(Uri) === Version) {
+					PendingBatches.delete(Uri);
+
+					ForceFull.delete(Uri);
+
+					return;
+				}
+
+				const PreviousVersion = LastFlushedVersion.get(Uri);
+
+				const Forced = ForceFull.has(Uri);
+
+				ForceFull.delete(Uri);
+
+				let Batches = PendingBatches.get(Uri) ?? [];
+
+				PendingBatches.delete(Uri);
+
+				// Prefer the runtime's accumulated changes when available; they
+				// may be coalesced more tightly than our per-event accumulator.
+				const RuntimeBatches = Forced
+					? null
+					: ReadModelContentChanges(Model, Version, PreviousVersion);
+
+				if (RuntimeBatches) Batches = RuntimeBatches;
+
+				// Dedupe by version and drop empty batches; an empty list means
+				// there is no safe delta to apply.
+				const Seen = new Set<number>();
+
+				Batches = Batches.filter((Batch) => {
+					if (
+						!Batch ||
+						!Array.isArray(Batch.changes) ||
+						!Batch.changes.length
+					)
+						return false;
+
+					if (Seen.has(Batch.version)) return false;
+
+					Seen.add(Batch.version);
+
+					return true;
+				});
+
+				const ChangeCount = Batches.reduce(
+					(Total, Batch) => Total + Batch.changes.length,
+					0,
+				);
+
+				const DeltaBytes = Batches.reduce(
+					(Total, Batch) =>
+						Total +
+						Batch.changes.reduce(
+							(Sum, Change) =>
+								Sum +
+								(typeof Change?.text === "string"
+									? Change.text.length
+									: 0),
+							0,
+						),
+					0,
+				);
+
+				// First flush has no trusted baseline in Mountain; empty or
+				// oversized deltas fall back to full text.
+				const UseDelta =
+					PreviousVersion !== undefined &&
+					!Forced &&
+					Batches.length > 0 &&
+					ChangeCount <= MaxDeltaChanges &&
+					DeltaBytes <= MaxDeltaBytes;
 
 				LastFlushedVersion.set(Uri, Version);
 
-				const Content = Ed?.getModel?.()?.getValue?.() ?? "";
+				if (!UseDelta) {
+					SendFullContent(Ed, Uri, Version);
 
+					return;
+				}
+
+				const Payload: any =
+					Batches.length === 1
+						? {
+								changes: Batches[0]!.changes,
+								uri: Uri,
+								version: Version,
+							}
+						: {
+								batches: Batches.map((Batch) => ({
+									changes: Batch.changes,
+									version: Batch.version,
+								})),
+								uri: Uri,
+								version: Version,
+							};
+
+				// A failed delta must not silently drop the edit: resend the
+				// full text for the same version.
 				Invoke("MountainIPCInvoke", {
 					method: "sky:model:contentChanged",
-					params: [{ content: Content, uri: Uri, version: Version }],
-				}).catch(() => {});
+					params: [Payload],
+				}).catch(() => {
+					SendFullContent(Ed, Uri, Version);
+				});
 			};
 
 			/** Wires a debounced content listener onto `Ed` once and stores its disposable. */
@@ -450,10 +673,44 @@ export default async (Dependencies: {
 
 				(Ed as any).__celContentListened = true;
 
-				const D = Ed.onDidChangeModelContent?.(() => {
-					const Uri = Ed?.getModel?.()?.uri?.toString?.() ?? "";
+				const D = Ed.onDidChangeModelContent?.((E: any) => {
+					const Model = Ed?.getModel?.();
+
+					const Uri = Model?.uri?.toString?.() ?? "";
 
 					if (!Uri) return;
+
+					const Version =
+						typeof E?.versionId === "number"
+							? E.versionId
+							: (Model?.getVersionId?.() ?? 1);
+
+					// Dedupe by version: repeated events for the same model
+					// version carry nothing new.
+					const Flushed = LastFlushedVersion.get(Uri);
+
+					if (Flushed !== undefined && Version <= Flushed) return;
+
+					const Changes = NormalizeChanges(E?.changes);
+
+					if (!Changes.length) {
+						// No delta available: this window must send full text.
+						PendingBatches.delete(Uri);
+
+						ForceFull.add(Uri);
+					} else if (!ForceFull.has(Uri)) {
+						const Queued = PendingBatches.get(Uri) ?? [];
+
+						const Last = Queued.length
+							? Queued[Queued.length - 1]!.version
+							: undefined;
+
+						if (Last !== undefined && Version <= Last) return;
+
+						Queued.push({ changes: Changes, version: Version });
+
+						PendingBatches.set(Uri, Queued);
+					}
 
 					if (PendingChanges.has(Uri))
 						clearTimeout(PendingChanges.get(Uri)!);
@@ -507,6 +764,10 @@ export default async (Dependencies: {
 						if (Pending !== undefined) clearTimeout(Pending);
 
 						PendingChanges.delete(Uri);
+
+						PendingBatches.delete(Uri);
+
+						ForceFull.delete(Uri);
 
 						LastFlushedVersion.delete(Uri);
 					}

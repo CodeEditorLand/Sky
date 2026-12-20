@@ -1,26 +1,34 @@
-# Sky - TypeScript Browser Bridge Element
+# Sky - UI Shell and Bridge Element
 
-Sky is the browser-side bridge layer for CodeEditorLand, managing the editor
-webview lifecycle and receiving events from Wind via bridge.
+Sky is the browser-side UI shell layer for CodeEditorLand. It composes the
+editor webview pages with Astro, renders the workbench from the compiled tree
+provided by Rest, and bridges `sky://` events from Wind and Mountain to the
+workbench.
 
-Refer to the [Architecture.md](./Architecture.md) for detailed layer diagrams
-and component maps.
+Refer to [Architecture.md](./Architecture.md) and [DeepDive.md](./DeepDive.md).
 
----
+## Current shape
 
-## Shim Compatibility
-
-| 🟠 Low-Level Shim             | 🔵 Coverage Shim                |
-| ----------------------------- | ------------------------------- |
-| Tier: `TierShim=Own\|Preempt` | Tier: `TierShim=Proxy\|Replace` |
-| Engine prototype hooks        | Service routing + audit         |
-
-> This Element supports the Land deep-shim interception system. Gated behind
-> `TierShim` env var (default: `None` - zero overhead).
+- **Ten shells.** `Source/Shell/Variants.ts` declares the variants:
+  `Browser`, `BrowserProxy`, `Electron`, `Mountain`, `Node`,
+  `Bundled/Browser`, `Bundled/Electron`, `Bundled/Sessions`,
+  `Bundled/Workbench`, and `Mountain/WebviewHost`.
+- **Shared CSP.** Every shell renders the one policy from
+  `Source/Function/CSP.ts`; there is no per-shell CSP copy.
+- **Wind owns `SurfaceTable`.** Sky resolves Wind's generated
+  `Configuration/Generated/SurfaceTable.ts`/`Module.ts` through the
+  `@codeeditorland/wind` dependency rather than keeping a local copy.
+- **Cocoon is single-process.** Sky's bridge reaches the extension host through
+  Mountain; Cocoon hosts vanilla `extensionHostProcess.js` in one process.
+- **Rest owns the compiled tree.** Sky loads the workbench from Rest's compiled
+  package, not a separate compiled-tree Element.
+- **Telemetry.** OTLP only, dev opt-in; PostHog is decommissioned.
+- **Shell scripts.** Sky has no `.sh` scripts; `prepublishOnly` invokes
+  Maintain's `Pages` verb.
 
 ---
 
 **Project Maintainers:** Source Open
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
-[GitHub Repository](https://github.com/CodeEditorLand/Land) |
-[Report an Issue](https://github.com/CodeEditorLand/Land/issues)
+[GitHub Repository](https://github.com/CodeEditorLand/Sky) |
+[Report an Issue](https://github.com/CodeEditorLand/Sky/issues)

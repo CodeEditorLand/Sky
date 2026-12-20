@@ -105,7 +105,7 @@ const VSCodeFileHandler: ProtocolHandler = {
 
 			if (method === "GET" || !method) {
 				// Mountain's `file:read` expects positional args (`Vec<Value>`)
-				// and returns `{ buffer: number[] }`. The previous shape here
+				// and returns `{ buffer: <base64> }`. The previous shape here
 				// (`{ path, encoding: "utf8" }` as a named-object arg) was
 				// wrong on TWO axes:
 				//
@@ -123,10 +123,10 @@ const VSCodeFileHandler: ProtocolHandler = {
 				//      the TextMate syntax-highlighting regression.
 				//
 				// Fix: invoke with positional array args, receive the
-				// `{ buffer: number[] }` envelope, and return a Uint8Array
+				// `{ buffer: <base64> }` envelope, and return a Uint8Array
 				// so `new Response(content, ...)` emits the correct bytes.
 				const Raw = await invokeTauri<
-					| { buffer?: number[] | Uint8Array }
+					| { buffer?: number[] | string | Uint8Array }
 					| number[]
 					| string
 					| null
@@ -162,6 +162,22 @@ const VSCodeFileHandler: ProtocolHandler = {
 };
 
 /**
+ * Decode a base64 payload from Mountain into raw bytes. The renderer is a
+ * webview, so it has `atob` rather than Node's `Buffer`.
+ */
+function DecodeBase64(Encoded: string): Uint8Array {
+	const Binary = atob(Encoded);
+
+	const Bytes = new Uint8Array(Binary.length);
+
+	for (let Index = 0; Index < Binary.length; Index++) {
+		Bytes[Index] = Binary.charCodeAt(Index);
+	}
+
+	return Bytes;
+}
+
+/**
  * Unwrap the shape Mountain's `file:read` handler returns into a `Uint8Array`
  * or string suitable for `new Response(content, ...)`. Shapes accepted, in
  * the order they are tested:
@@ -171,7 +187,8 @@ const VSCodeFileHandler: ProtocolHandler = {
  *   - `Uint8Array`              - returned unchanged
  *   - `number[]`                - wrapped in a `Uint8Array`
  *   - `{ buffer: Uint8Array }`  - `buffer` returned unchanged
- *   - `{ buffer: number[] }`    - canonical `handle_file_read_native` output, wrapped in a `Uint8Array`
+ *   - `{ buffer: string }`      - base64-decoded into a `Uint8Array`
+ *   - `{ buffer: number[] }`    - legacy handler output, wrapped in a `Uint8Array`
  *   - anything else             - empty `Uint8Array`
  *
  * A string is passed through as text; Mountain returning a string for a binary
@@ -180,7 +197,7 @@ const VSCodeFileHandler: ProtocolHandler = {
  */
 function UnwrapReadResult(
 	Raw:
-		| { buffer?: number[] | Uint8Array }
+		| { buffer?: number[] | string | Uint8Array }
 		| number[]
 		| string
 		| null
@@ -202,10 +219,14 @@ function UnwrapReadResult(
 		return new Uint8Array(Raw);
 	}
 
-	const Buffer = (Raw as { buffer?: number[] | Uint8Array }).buffer;
+	const Buffer = (Raw as { buffer?: number[] | string | Uint8Array }).buffer;
 
 	if (Buffer instanceof Uint8Array) {
 		return Buffer;
+	}
+
+	if (typeof Buffer === "string") {
+		return DecodeBase64(Buffer);
 	}
 
 	if (Array.isArray(Buffer)) {
@@ -244,7 +265,7 @@ const VSCodeUserDataHandler: ProtocolHandler = {
 			// binary, but the same invariant holds: never let a raw
 			// `{ buffer: ... }` envelope reach `new Response(...)`.
 			const Raw = await invokeTauri<
-				| { buffer?: number[] | Uint8Array }
+				| { buffer?: number[] | string | Uint8Array }
 				| number[]
 				| string
 				| null
@@ -376,7 +397,7 @@ const FileHandler: ProtocolHandler = {
 			// Positional-array args + binary-safe unwrap - see the
 			// `VSCodeFileHandler` comment for the full reasoning.
 			const Raw = await invokeTauri<
-				| { buffer?: number[] | Uint8Array }
+				| { buffer?: number[] | string | Uint8Array }
 				| number[]
 				| string
 				| null

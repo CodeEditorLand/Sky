@@ -23,7 +23,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
-import { request } from "node:https";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -255,7 +254,7 @@ export default defineConfig({
 					// Who references the tree instead:
 					//   - the app: `Mountain/tauri.conf.json` maps
 					//     `../Rest/Target/Microsoft/VSCode/...` into the bundle as
-					//     `Static/Application/...` — a declared resource mapping,
+					//     `Static/Application/...` - a declared resource mapping,
 					//     resolved at package time, not a build-time copy;
 					//   - the server product: `serve.js` serves the tree in place;
 					//   - the bundler: resolves through the same package.
@@ -300,63 +299,8 @@ export default defineConfig({
 
 					console.log("[CopyVSCode] ✓ Assets ready in Target/");
 
-					// PostHog build telemetry - debug only, skipped in production
-					// and when `Capture=false` or `Report=false` (kill switches
-					// shared with Mountain / Cocoon). Uses top-level static
-					// `request` import; dynamic imports fail here because the
-					// Vite module runner has been closed by the time
-					// astro:build:done fires.
-					if (
-						process.env["NODE_ENV"] !== "production" &&
-						process.env["Capture"] !== "false" &&
-						process.env["Report"] !== "false"
-					) {
-						try {
-							const Body = JSON.stringify({
-								api_key: process.env["Authorize"] || "",
-								event: "land:sky:build:complete",
-								properties: {
-									$app: "fiddee",
-									$build_mode:
-										process.env["NODE_ENV"] ||
-										"development",
-									$component: "sky",
-									$tier: "sky",
-									distinct_id: `land-dev-${process.env["USER"] || "unknown"}`,
-									electron:
-										process.env["Electron"] || "false",
-									steps: StepTimings,
-									total_ms: Math.round(
-										performance.now() - BuildStart,
-									),
-								},
-								timestamp: new Date().toISOString(),
-							});
-
-							const ParsedURL = new URL(
-								`${process.env["Beam"] ?? "https://eu.i.posthog.com"}/capture/`,
-							);
-
-							const IncomingRequest = request({
-								headers: {
-									"Content-Length": Buffer.byteLength(Body),
-									"Content-Type": "application/json",
-								},
-								hostname: ParsedURL.hostname,
-								method: "POST",
-								path: ParsedURL.pathname,
-								port: Number(ParsedURL.port) || 443,
-							});
-
-							IncomingRequest.on("error", () => {});
-
-							IncomingRequest.write(Body);
-
-							IncomingRequest.end();
-						} catch {}
-					}
 				},
-			},
+				},
 			name: "CopyVSCodeAssets",
 		},
 		// PERF-23: Astro `prefetch` is off and no `<link rel="modulepreload">`
@@ -585,7 +529,7 @@ export default defineConfig({
 			cssMinify: false,
 			// Sourcemaps: sibling .map files in dev (On=true) for WKWebView
 			// DevTools usability; disabled in prod to avoid shipping
-			// 3×-larger bundle artifacts. Deliberately `true` and NOT
+			// 3x-larger bundle artifacts. Deliberately `true` and NOT
 			// "hidden": the `//# sourceMappingURL=` comment is what lets
 			// DevTools discover the sibling map through the land:// static
 			// server (which serves .map files); only the vscode-file://
@@ -685,7 +629,7 @@ export default defineConfig({
 					//   effect-rt      - Effect-TS runtime (~800 KB)
 					//   wind-effect-gen - Wind's codegen Effect layer (large,
 					//                    stable - cache-friendly)
-					//   sky-telemetry  - PostHog + OTLP bridge (never on the
+					//   sky-telemetry  - OTLP bridge (never on the
 					//                    synchronous paint path)
 					//   sky-debug      - SmokeTest / diagnostic harness
 					//
@@ -716,13 +660,10 @@ export default defineConfig({
 										return "wind-effect-gen";
 									}
 
-									// PostHog + OTLP telemetry (never on critical path)
+									// OTLP telemetry (never on critical path)
 									if (
-										N.includes("posthog") ||
-										N.includes("PostHog") ||
 										N.includes("/Telemetry/") ||
-										N.includes("OTLPBridge") ||
-										N.includes("PostHogBridge")
+										N.includes("OTLPBridge")
 									) {
 										return "sky-telemetry";
 									}
@@ -979,9 +920,9 @@ export default defineConfig({
 			// __INCREMENT__` while the module graph evaluates, and the
 			// workbench never boots.
 			//
-			// The shared vocabulary (`__DEV__`, `__INCREMENT__`, the PostHog
+			// The shared vocabulary (`__DEV__`, `__INCREMENT__`, the telemetry
 			// and diagnostic keys) is generated from
-			// `Common/.../Build/Define.rs` (`ResolveDefines`) — the same table
+			// `Common/.../Build/Define.rs` (`ResolveDefines`) - the same table
 			// Wind's `TargetConfig` and Cocoon read.
 			...ResolveDefines(process.env),
 			// Tier:*:Resolution 🟢 Primary - mirror every Tier* env var into

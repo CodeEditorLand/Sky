@@ -47,6 +47,7 @@ export default async (Dependencies: {
 
 	GetServices: () => Record<string, unknown> | null;
 }): Promise<void> => {
+
 	const { Register, GetServices } = Dependencies;
 
 	for (const [Channel, Handle] of Relays) {
@@ -67,6 +68,7 @@ export default async (Dependencies: {
 			if (!DebugService?.addBreakpoints) return;
 
 			const Breakpoints = Array.isArray(Payload)
+
 				? Payload
 				: (Payload?.breakpoints ?? []);
 
@@ -114,6 +116,7 @@ export default async (Dependencies: {
 			if (!DebugService?.removeBreakpoints) return;
 
 			const Breakpoints = Array.isArray(Payload)
+
 				? Payload
 				: (Payload?.breakpoints ?? []);
 

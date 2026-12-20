@@ -45,6 +45,7 @@ export default async (Dependencies: {
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 }): Promise<void> => {
+
 	const { Register, GetServices, Invoke } = Dependencies;
 
 	// ---- setDecorations (apply ranges to a decoration type) ----
@@ -59,6 +60,7 @@ export default async (Dependencies: {
 		const CodeEditorService = (Services as any)?.CodeEditorService;
 
 		const Entries: any[] = Array.isArray(Payload?.batch)
+
 			? Payload.batch
 			: [Payload];
 
@@ -331,6 +333,7 @@ export default async (Dependencies: {
 							const VisibleRanges =
 								typeof Ed.getVisibleRanges === "function"
 									? Ed.getVisibleRanges()
+
 									: [];
 
 							Invoke("MountainIPCInvoke", {
@@ -416,6 +419,7 @@ export default async (Dependencies: {
 		if (CodeEditorService) {
 			const PendingChanges = new Map<
 				string,
+
 				ReturnType<typeof setTimeout>
 			>();
 
@@ -428,6 +432,7 @@ export default async (Dependencies: {
 			// are relative to the document state after the previous batch.
 			const PendingBatches = new Map<
 				string,
+
 				Array<{ changes: any[]; version: number }>
 			>();
 
@@ -478,9 +483,11 @@ export default async (Dependencies: {
 			/** Normalises a list of Monaco changes, dropping non-objects. */
 			const NormalizeChanges = (Changes: any): any[] =>
 				Array.isArray(Changes)
+
 					? Changes.filter(
 							(Change) => Change && typeof Change === "object",
 						).map(NormalizeChange)
+
 					: [];
 
 			/**
@@ -536,6 +543,7 @@ export default async (Dependencies: {
 						AfterVersion !== undefined &&
 						FallbackVersion <= AfterVersion
 					)
+
 						return null;
 
 					return [{ changes: Flat, version: FallbackVersion }];
@@ -606,6 +614,7 @@ export default async (Dependencies: {
 						!Array.isArray(Batch.changes) ||
 						!Batch.changes.length
 					)
+
 						return false;
 
 					if (Seen.has(Batch.version)) return false;
@@ -663,6 +672,7 @@ export default async (Dependencies: {
 
 								version: Version,
 							}
+
 						: {
 								batches: Batches.map((Batch) => ({
 									changes: Batch.changes,
@@ -730,6 +740,7 @@ export default async (Dependencies: {
 					}
 
 					if (PendingChanges.has(Uri))
+
 						clearTimeout(PendingChanges.get(Uri)!);
 
 					PendingChanges.set(
@@ -922,6 +933,7 @@ export default async (Dependencies: {
 							const Changes =
 								typeof Control.getLineChanges === "function"
 									? (Control.getLineChanges() ?? [])
+
 									: [];
 
 							Invoke("MountainIPCInvoke", {
@@ -1066,6 +1078,7 @@ export default async (Dependencies: {
 							label:
 								typeof E?.getName === "function"
 									? E.getName()
+
 									: (E?.name ?? ""),
 							uri:
 								E?.resource?.toString?.() ??

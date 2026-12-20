@@ -59,6 +59,7 @@ const ServiceKeys = [
 
 /** Probe the services shape once services are ready. */
 export default (GetServices: () => Record<string, unknown> | null): void => {
+
 	const Probe = (): void => {
 		const S = GetServices();
 

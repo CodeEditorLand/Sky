@@ -33,6 +33,7 @@ export type ContentSecurityPolicyTable = Readonly<
 
 /** The single policy every Sky shell page emits. */
 export const ContentSecurityPolicyConfiguration: ContentSecurityPolicyTable = {
+
 	"block-all-mixed-content": true,
 
 	"connect-src": [
@@ -197,6 +198,7 @@ export const ContentSecurityPolicyConfiguration: ContentSecurityPolicyTable = {
 export const BuildContentSecurityPolicy = (
 	Configuration: ContentSecurityPolicyTable = ContentSecurityPolicyConfiguration,
 ): string => {
+
 	const Policy: string[] = [];
 
 	for (const Directive in Configuration) {

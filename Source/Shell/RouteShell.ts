@@ -51,6 +51,7 @@ import {
 	ValidateRoute,
 	type Route,
 } from "@codeeditorland/wind/Target/Configuration/Route.js";
+
 import { RouteCatalog } from "@codeeditorland/wind/Target/Configuration/RouteCatalog.js";
 
 /** Shell variant names, in the original `Variants` order. */
@@ -90,6 +91,7 @@ export type Embedder = "desktop" | "browser";
 
 /** One Sky shell row mapped onto Wind's Route manifest. */
 export interface ShellRow {
+
 	readonly Variant: Variant;
 
 	/** Route URL the shell page is served at. */
@@ -122,6 +124,7 @@ const Row = (
 
 	Extra: { readonly Boot?: boolean; readonly PackName?: PackName } = {},
 ): ShellRow => {
+
 	const Entry = RouteCatalog[RouteId];
 
 	if (Entry === undefined) {
@@ -149,6 +152,7 @@ const Row = (
 
 /** The Sky shell table: every shell preserved as a mapping onto Wind's Route catalog. */
 export const ShellTable: Readonly<Record<Variant, ShellRow>> = {
+
 	Browser: Row("Browser", "/Browser", "R1", ["R1", "R15", "R23", "R40"]),
 
 	BrowserProxy: Row("BrowserProxy", "/BrowserProxy", "R8", ["R8"]),
@@ -290,6 +294,7 @@ export const ShellTable: Readonly<Record<Variant, ShellRow>> = {
 
 /** Legacy env flags preserved as a mapping onto shell variants. */
 export const LegacyEnvMapping: Readonly<Record<string, Variant>> = {
+
 	BrowserProxy: "BrowserProxy",
 
 	Electron: "Electron",
@@ -299,6 +304,7 @@ export const LegacyEnvMapping: Readonly<Record<string, Variant>> = {
 
 /** Bundled pack names preserved as a mapping onto bundled shell pages. */
 export const BundledPages: Readonly<Record<PackName, Variant>> = {
+
 	browser: "Bundled/Browser",
 
 	electron: "Bundled/Electron",
@@ -309,6 +315,7 @@ export const BundledPages: Readonly<Record<PackName, Variant>> = {
 };
 
 const Aliases: Readonly<Record<string, Variant>> = {
+
 	browser: "Browser",
 
 	browserproxy: "BrowserProxy",
@@ -334,6 +341,7 @@ const Aliases: Readonly<Record<string, Variant>> = {
 
 /** Resolve a variant name (case-insensitive, aliases included) or throw naming the known variants. */
 export function Canonical(Value: string): Variant {
+
 	const Key = Value.trim().toLowerCase();
 
 	const Match = Aliases[Key];
@@ -347,6 +355,7 @@ export function Canonical(Value: string): Variant {
 
 /** Parse the `Pack` env value into lower-case pack names. */
 export function PackList(Env: NodeJS.ProcessEnv = process.env): string[] {
+
 	return (Env["Pack"] ?? "")
 		.split(/\s+/)
 		.map((Name) => Name.trim().toLowerCase())
@@ -355,6 +364,7 @@ export function PackList(Env: NodeJS.ProcessEnv = process.env): string[] {
 
 /** Worker-bundle flag: `Bundle=true` or `Variant=bundled`. */
 export function BundleOn(Env: NodeJS.ProcessEnv = process.env): boolean {
+
 	return (
 		Env["Bundle"] === "true" ||
 		(Env["Variant"] ?? "").trim().toLowerCase() === "bundled"
@@ -363,7 +373,9 @@ export function BundleOn(Env: NodeJS.ProcessEnv = process.env): boolean {
 
 /** Workbench layout kind for a shell variant, derived from its Wind route shape. */
 export function LayoutOfShape(Shape: ShellRow["Shape"]): WorkbenchType {
+
 	if (Shape.Shell === "Electron" || Shape.Shell === "Tauri")
+
 		return "Electron";
 
 	if (Shape.Shell === "Node") return "Default";
@@ -377,11 +389,13 @@ export function LayoutOfShape(Shape: ShellRow["Shape"]): WorkbenchType {
 
 /** Workbench layout kind of a shell variant. */
 export function WorkbenchTypeOf(Variant: Variant): WorkbenchType {
+
 	return LayoutOfShape(ShellTable[Variant].Shape);
 }
 
 /** Embedder identifier of a shell variant (`desktop` for Electron/Tauri shells). */
 export function EmbedderOf(Variant: Variant): Embedder {
+
 	const Shell = ShellTable[Variant].Shape.Shell;
 
 	return Shell === "Electron" || Shell === "Tauri" ? "desktop" : "browser";
@@ -389,6 +403,7 @@ export function EmbedderOf(Variant: Variant): Embedder {
 
 /** Sky shell for a Wind route (or route id). */
 export function ShellForRoute(Input: Route | string): Variant {
+
 	const Route =
 		typeof Input === "string" ? ResolveRoute({ LandRoute: Input }) : Input;
 
@@ -407,6 +422,7 @@ export function ShellForRoute(Input: Route | string): Variant {
  * `BrowserProxy` profile flags, else `Browser`.
  */
 export function Active(Env: NodeJS.ProcessEnv = process.env): Variant {
+
 	const Explicit = (Env["Variant"] ?? "").trim();
 
 	if (Explicit) return Canonical(Explicit);
@@ -431,6 +447,7 @@ export function Active(Env: NodeJS.ProcessEnv = process.env): Variant {
  * `Boot=true` and `Pack` lists it).
  */
 export function PagesFor(Env: NodeJS.ProcessEnv = process.env): Variant[] {
+
 	const Boot = Env["Boot"] === "true";
 
 	const Bundled = Variants.filter((Each) => ShellTable[Each].Boot);
@@ -478,6 +495,7 @@ export function PagesFor(Env: NodeJS.ProcessEnv = process.env): Variant[] {
  * for Tauri+Bundled, otherwise none.
  */
 export function PackForRoute(Input: Route | string): PackName[] {
+
 	const Route =
 		typeof Input === "string" ? ResolveRoute({ LandRoute: Input }) : Input;
 
@@ -499,6 +517,7 @@ export function PackForRoute(Input: Route | string): PackName[] {
 
 /** Representative Wind route id of a shell variant (`ShellTable[Variant].RouteId`). */
 export function RouteOfShell(Variant: Variant): string {
+
 	return ShellTable[Variant].RouteId;
 }
 
@@ -512,6 +531,7 @@ export function BundledVariantFor(
 
 	Env: NodeJS.ProcessEnv = process.env,
 ): PackName | null {
+
 	if (Env["Boot"] !== "true") return null;
 
 	const Type = WorkbenchTypeOf(Variant);
@@ -525,9 +545,11 @@ export function BundledVariantFor(
 
 /** Whether a shell row's shape validates against Wind's route invariants. */
 export function ValidateShellRow(Row: ShellRow): string[] {
+
 	const Entry = RouteCatalog[Row.RouteId];
 
 	if (Entry === undefined)
+
 		return [`RouteShell: unknown RouteId ${Row.RouteId}`];
 
 	const Axes = {
@@ -547,11 +569,13 @@ export function ValidateShellRow(Row: ShellRow): string[] {
 
 /** Route ids whose pages include the given shell variant. */
 export function RoutesServedBy(Variant: Variant): readonly string[] {
+
 	return ShellTable[Variant].Routes;
 }
 
 /** Renderer bridge of a shell's representative Wind route (from `RendererPlan`). */
 export function BridgeOf(Variant: Variant): string {
+
 	return RendererPlan(
 		ResolveRoute({ LandRoute: ShellTable[Variant].RouteId }),
 	).Bridge;

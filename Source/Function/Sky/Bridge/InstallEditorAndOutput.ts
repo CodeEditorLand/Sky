@@ -20,6 +20,7 @@
  * - Handler errors are logged through `ToMountain` and swallowed; output service calls are wrapped in `try`/`catch`.
  */
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { ToMountain } from "./Diagnostic.js";
@@ -32,6 +33,7 @@ type ResolveUIRequest = (RequestId: string, Result: unknown) => unknown;
 
 /** Workbench surface used by the editor bridge. */
 interface Workbench {
+
 	/** Workbench command service. */
 	commands: { executeCommand: (id: string, ...args: unknown[]) => any };
 
@@ -59,6 +61,7 @@ export default async (Dependencies: {
 
 	OutputChannels: Map<string, string[]>;
 }): Promise<void> => {
+
 	const {
 		Register,
 
@@ -114,6 +117,7 @@ export default async (Dependencies: {
 					const Path = Raw._path ?? Raw.path ?? "";
 
 					if (URICtor?.from)
+
 						return URICtor.from({
 							authority: Authority,
 							path: Path,
@@ -194,8 +198,10 @@ export default async (Dependencies: {
 				ExtractURIString(Entry?.uri);
 
 			const TextEdits: any[] = Array.isArray(Entry?.edits)
+
 				? Entry.edits
 				: Array.isArray(Entry?.textEdits)
+
 					? Entry.textEdits
 					: [];
 
@@ -433,10 +439,13 @@ export default async (Dependencies: {
 				};
 
 				const RawEditsSource: any[] = Array.isArray(Payload?.edits)
+
 					? Payload.edits
 					: Array.isArray(Payload?._edits)
+
 						? Payload._edits
 						: Array.isArray(Payload)
+
 							? Payload
 							: [];
 
@@ -495,6 +504,7 @@ export default async (Dependencies: {
 														RawRange.start?.line ??
 														0) + 1,
 											}
+
 										: {
 												endColumn: 1,
 												endLineNumber: 1,
@@ -534,8 +544,10 @@ export default async (Dependencies: {
 						const Resource = E.resource ?? E.uri;
 
 						const Edits = Array.isArray(E.edits)
+
 							? E.edits
 							: Array.isArray(E.textEdits)
+
 								? E.textEdits
 								: [];
 
@@ -735,8 +747,10 @@ export default async (Dependencies: {
 		// Mountain wraps it: { RequestIdentifier, Payload: [left, right, title?, opts?] }
 		// but may also arrive unwrapped as a bare array for fire-and-forget paths.
 		const Args: unknown[] = Array.isArray(Payload)
+
 			? Payload
 			: Array.isArray(Payload?.args)
+
 				? Payload.args
 				: [];
 
@@ -749,6 +763,7 @@ export default async (Dependencies: {
 		const Options =
 			Args[3] != null && typeof Args[3] === "object"
 				? (Args[3] as Record<string, unknown>)
+
 				: {};
 
 		const ViewColumn = (Options as any)?.viewColumn ?? null;

@@ -19,6 +19,7 @@ type Handler = (Payload: any) => void;
 
 /** Consumer-presence tracking injected by the bridge. */
 type Tracking = {
+
 	/** Whether any listener subscribed to `<DOMEvent>`. */
 	HasConsumer: (DOMEvent: string) => boolean;
 

@@ -23,6 +23,7 @@
 
 /** Decoded W3C traceparent fields; `TraceID` and `ParentSpanID` are lowercase hex. */
 export type TraceContext = {
+
 	/** 32-hex-character trace ID shared with the parent span. */
 	readonly TraceID: string;
 
@@ -41,6 +42,7 @@ const VERSION = "00";
 
 /** Parse a traceparent header; returns `undefined` for any shape other than `00-<32 hex>-<16 hex>-<flags>`. */
 export const Parse = (Header: string): TraceContext | undefined => {
+
 	const Parts = Header.split("-");
 
 	if (Parts.length !== 4) return undefined;
@@ -71,6 +73,7 @@ export const Parse = (Header: string): TraceContext | undefined => {
 export const ConsumeFromPayload = <Payload extends Record<string, unknown>>(
 	Payload: Payload | undefined,
 ): Payload | undefined => {
+
 	if (!import.meta.env.DEV) return Payload;
 
 	if (!Payload || typeof Payload !== "object") return Payload;
@@ -97,6 +100,7 @@ export const ConsumeFromPayload = <Payload extends Record<string, unknown>>(
  * `undefined` outside dev or when nothing has been registered.
  */
 export const Current = (): TraceContext | undefined => {
+
 	if (!import.meta.env.DEV) return undefined;
 
 	return CurrentContext;
@@ -107,6 +111,7 @@ export const Current = (): TraceContext | undefined => {
  * previous handler's trace ID. No-op outside dev.
  */
 export const Clear = (): void => {
+
 	if (!import.meta.env.DEV) return;
 
 	CurrentContext = undefined;
@@ -114,6 +119,7 @@ export const Clear = (): void => {
 
 /** Generate `Bytes` random bytes as lowercase hex. */
 const RandomHex = (Bytes: number): string => {
+
 	const Buffer = new Uint8Array(Bytes);
 
 	crypto.getRandomValues(Buffer);
@@ -127,6 +133,7 @@ const RandomHex = (Bytes: number): string => {
  * Returns `""` outside dev.
  */
 export const Build = (): string => {
+
 	if (!import.meta.env.DEV) return "";
 
 	const TraceID = CurrentContext?.TraceID ?? RandomHex(16);

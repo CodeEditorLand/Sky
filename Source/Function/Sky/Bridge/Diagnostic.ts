@@ -22,6 +22,7 @@ export function ToMountain(
 	Message: string,
 	...Extras: unknown[]
 ): void {
+
 	try {
 		void InvokeMountain("diagnostic:log", [Tag, Message, ...Extras]).catch(
 			() => {},

@@ -25,6 +25,7 @@ type ProgressLocation = 1 | 10 | 15;
 
 /** One native `withProgress` notification, kept until `Dismiss` settles it. */
 interface NativeProgressEntry {
+
 	/** Settles the promise handed to `withProgress`, which closes the notification. */
 	Resolve: () => void;
 
@@ -37,19 +38,23 @@ interface NativeProgressEntry {
 
 /** Create one progress helper bound to its own per-`ID` state maps. */
 export default (): {
+
 	Show: (ID: string, Title?: string, Cancellable?: boolean) => void;
 
 	Update: (ID: string, Message?: string, Increment?: number) => void;
 
 	Dismiss: (ID: string) => void;
 } => {
+
 	const ActiveProgress = new Map<string, HTMLElement>();
 
 	const NativeProgress = new Map<string, NativeProgressEntry>();
 
 	const PendingMessages = new Map<
 		string,
+
 		{ message?: string; increment?: number }
+
 	>();
 
 	const ResolveProgressService = (): any => {

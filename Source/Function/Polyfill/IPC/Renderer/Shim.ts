@@ -26,14 +26,18 @@
 // ============================================================================
 
 import { ChannelEventBridge } from "@codeeditorland/wind/Target/IPC/ChannelEvent.js";
+
 import { ResolveRoute } from "@codeeditorland/wind/Target/IPC/ChannelRoute.js";
+
 import { StubChannels } from "@codeeditorland/wind/Target/IPC/ChannelStub.js";
 
 import { Claim } from "../../Claim.js";
+
 import { InvokeMountain } from "../../Tauri.js";
 
 /** The event object an `ipcRenderer` listener receives. */
 interface IPCRendererEvent {
+
 	/** Send a message back on `<Channel>`. */
 	sender: { send: (Channel: string, ...Args: unknown[]) => void };
 
@@ -49,6 +53,7 @@ interface IPCRendererEvent {
 
 /** The subset of Electron's `ipcRenderer` this shim provides. */
 interface IpcRenderer {
+
 	/** Send a message on `<Channel>`. */
 	send(Channel: string, ...Args: unknown[]): void;
 
@@ -103,6 +108,7 @@ type ReplyHandler = (response: unknown) => void;
 
 /** SendTo request with callback */
 interface SendToRequest {
+
 	/** Channel the request is sent on. */
 	channel: string;
 
@@ -135,6 +141,7 @@ const TextDecoderInstance = new TextDecoder();
  * ResponseType: Initialize=200, PromiseSuccess=201, PromiseError=202, PromiseErrorObj=203, EventFire=204
  */
 function SerializeIPC(Data: unknown): Uint8Array {
+
 	const Parts: Uint8Array[] = [];
 
 	function WriteBytes(Type: number, Bytes: Uint8Array): void {
@@ -231,6 +238,7 @@ function SerializeIPC(Data: unknown): Uint8Array {
 function IsVSBuffer(
 	Value: unknown,
 ): Value is { buffer: Uint8Array; byteLength: number } {
+
 	if (typeof Value !== "object" || Value === null) return false;
 
 	const Candidate = Value as { buffer?: unknown; byteLength?: unknown };
@@ -243,15 +251,18 @@ function IsVSBuffer(
 
 /** A VSBuffer-shaped wrapper over bytes (`SerializeIPC` emits type 3). */
 function BufferValue(Bytes: Uint8Array): {
+
 	buffer: Uint8Array;
 
 	byteLength: number;
 } {
+
 	return { buffer: Bytes, byteLength: Bytes.byteLength };
 }
 
 /** Decode a base64 wire buffer; legacy number arrays stay accepted. */
 function DecodeWireBuffer(Value: unknown): Uint8Array | null {
+
 	if (Array.isArray(Value)) return new Uint8Array(Value as number[]);
 
 	if (typeof Value === "string") {
@@ -279,6 +290,7 @@ function DecodeWireBuffer(Value: unknown): Uint8Array | null {
  * - fd `read` returning `{ buffer, bytesRead }` becomes `[VSBuffer, bytesRead]`.
  */
 function ShapeBinaryResult(Method: string, Result: unknown): unknown {
+
 	if (Method !== "readFile" && Method !== "read") return Result;
 
 	if (Result === null || typeof Result !== "object") return Result;
@@ -305,6 +317,7 @@ function ShapeBinaryResult(Method: string, Result: unknown): unknown {
  * bytes.
  */
 function ToTauriValue(Value: unknown): unknown {
+
 	if (ArrayBuffer.isView(Value)) {
 		return {
 			buffer: Array.from(
@@ -340,6 +353,7 @@ function ToTauriValue(Value: unknown): unknown {
 
 /** Build a complete IPC message: serialize(header) + serialize(body) */
 function BuildIPCMessage(Header: unknown, Body: unknown): Uint8Array {
+
 	const H = SerializeIPC(Header);
 
 	const B = SerializeIPC(Body);
@@ -355,10 +369,12 @@ function BuildIPCMessage(Header: unknown, Body: unknown): Uint8Array {
 
 /** Parse an incoming IPC message into header + body */
 function ParseIPCMessage(Buffer: ArrayBuffer): {
+
 	Header: unknown;
 
 	Body: unknown;
 } {
+
 	const View = new Uint8Array(Buffer);
 
 	let Position = 0;
@@ -465,6 +481,7 @@ function MapChannelMethodToTauri(
 
 	Method: string,
 ): string | null {
+
 	const Prefix = ResolveRoute(Channel);
 
 	if (!Prefix) {
@@ -488,6 +505,7 @@ function CoerceTauriParameters(
 
 	Body: unknown,
 ): unknown[] {
+
 	if (Body === undefined || Body === null) {
 		return [];
 	}
@@ -508,6 +526,7 @@ async function InvokeMountainRaw<T>(
 
 	Parameters: unknown[],
 ): Promise<T> {
+
 	return await InvokeMountain<T>(Method, Parameters);
 }
 
@@ -520,9 +539,11 @@ async function InvokeMountainRaw<T>(
  * with a built-in binary IPC loopback that speaks VS Code's ChannelClient protocol.
  */
 class IPCRendererImpl implements IpcRenderer {
+
 	/** Event listeners by channel. */
 	listeners = new Map<
 		string,
+
 		Set<(event: IPCRendererEvent, ...args: unknown[]) => void>
 	>();
 
@@ -535,6 +556,7 @@ class IPCRendererImpl implements IpcRenderer {
 	/** Once listeners by channel, held weakly. */
 	onceListeners = new Map<
 		string,
+
 		Set<WeakRef<(event: IPCRendererEvent, ...args: unknown[]) => void>>
 	>();
 
@@ -646,6 +668,7 @@ class IPCRendererImpl implements IpcRenderer {
 									stack:
 										Cause instanceof Error && Cause.stack
 											? Cause.stack.split("\n")
+
 											: undefined,
 								},
 							);
@@ -738,8 +761,10 @@ class IPCRendererImpl implements IpcRenderer {
 		const Wire = (
 			ChannelEventBridge as unknown as Record<
 				string,
+
 				Record<
 					string,
+
 					{
 						Channel: string;
 
@@ -773,6 +798,7 @@ class IPCRendererImpl implements IpcRenderer {
 					(TauriEvent: { payload: unknown }) => {
 						const Mapped = Wire.Map
 							? Wire.Map(TauriEvent.payload)
+
 							: TauriEvent.payload;
 
 						if (Mapped === undefined) return;
@@ -816,6 +842,7 @@ class IPCRendererImpl implements IpcRenderer {
 		const Stubs = (
 			StubChannels as unknown as Record<
 				string,
+
 				Record<string, unknown> | undefined
 			>
 		)[Channel];
@@ -1074,6 +1101,7 @@ let ipcRendererInstance: IPCRendererImpl | null = null;
  * Get or create the IPC renderer singleton
  */
 export function getIPCRenderer(): IpcRenderer {
+
 	if (!ipcRendererInstance) {
 		ipcRendererInstance = new IPCRendererImpl();
 	}
@@ -1090,6 +1118,7 @@ export function getIPCRenderer(): IpcRenderer {
  * `window.__IPC_RENDERER__`; a second call is a no-op.
  */
 export function installIPCRendererShim(): void {
+
 	if (!Claim("__IPC_RENDERER_SHIM_INSTALLED__")) {
 		return;
 	}
@@ -1124,5 +1153,6 @@ export { BuildIPCMessage, ParseIPCMessage, SerializeIPC };
 
 // Auto-install on import
 if (typeof window !== "undefined") {
+
 	installIPCRendererShim();
 }

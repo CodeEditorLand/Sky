@@ -1,0 +1,7 @@
+# Sky Override
+
+Authored overrides for Sky's generated surface tree live here. They consume
+the generated `SurfaceID`/`SurfaceRow` registry from `../Generated/SurfaceTable.js`
+and wrap legacy hand tables until parity proves the generated table replaces them.
+
+Do not edit `Configuration/Generated/` by hand; regenerate with `Water Emit`.

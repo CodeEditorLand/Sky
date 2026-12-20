@@ -13,5 +13,5 @@
 			"../../node_modules"
 		]
 	},
-	"include": ["Source"]
+	"include": ["Source", "Configuration/Generated", "Configuration/Override"]
 }

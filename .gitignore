@@ -5,7 +5,10 @@
 !/Target/release
 
 # Build outputs
-Configuration/
+Configuration/*
+!Configuration/Generated/
+!Configuration/Override/
+Source/Configuration/
 .node_modules/
 .netlify/
 .out/

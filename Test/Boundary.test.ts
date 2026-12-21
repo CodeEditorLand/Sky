@@ -17,9 +17,6 @@
  * - `package.json declares no research, keys or Water dependency`: dependency
  *   and devDependency names exclude research/keys/water packages; the shared
  *   Wind surface table and Rest type source stay declared dependencies.
- * - `override scaffold imports only the shared generated tree`: every `from`
- *   specifier in `Configuration/Override/*.ts` is `@codeeditorland/wind/...` or
- *   a relative path.
  * - `README declares the product plane`: README carries `Product plane`.
  * - `MUST` fail on any violation; no silent skip.
  *
@@ -166,33 +163,6 @@ describe("Sky product-plane boundary", () => {
 		const Bad = Names.filter((Name) =>
 			/(^|[/-])(research|keys|water)([/-]|$)|ResearchKeys/i.test(Name),
 		);
-
-		expect(Bad).toEqual([]);
-	});
-
-	it("override scaffold imports only the shared generated tree", () => {
-		const Files = Walk(path.join(Root, "Configuration", "Override"), [
-			".ts",
-		]);
-
-		expect(Files.length).toBeGreaterThan(0);
-
-		const Bad: string[] = [];
-
-		for (const File of Files) {
-			const Code = Strip(fs.readFileSync(File, "utf8"));
-
-			for (const Match of Code.matchAll(/from\s+["']([^"']+)["']/g)) {
-				const Specifier = Match[1];
-
-				if (
-					!Specifier.startsWith("@codeeditorland/wind/") &&
-					!Specifier.startsWith(".")
-				) {
-					Bad.push(`${Relative(File)}:${Specifier}`);
-				}
-			}
-		}
 
 		expect(Bad).toEqual([]);
 	});

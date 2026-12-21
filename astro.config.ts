@@ -329,7 +329,9 @@ export default defineConfig({
 					{
 						const Application = join(
 							TargetDir,
+
 							"Static",
+
 							"Application",
 						);
 
@@ -342,7 +344,10 @@ export default defineConfig({
 								join(RestTree, "extensions.manifest.json"),
 								"extensions.manifest.json",
 							],
-							[join(RestTree, "node_modules.asar"), "node_modules.asar"],
+							[
+								join(RestTree, "node_modules.asar"),
+								"node_modules.asar",
+							],
 						];
 
 						for (const [Source, Name] of Links) {
@@ -350,11 +355,13 @@ export default defineConfig({
 
 							const Dest = join(Application, Name);
 
-							rmSync(Dest, { recursive: true, force: true });
+							rmSync(Dest, { force: true, recursive: true });
 
 							symlinkSync(
 								Source,
+
 								Dest,
+
 								statSync(Source).isDirectory() ? "dir" : "file",
 							);
 						}

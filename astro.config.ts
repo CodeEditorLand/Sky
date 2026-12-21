@@ -5,10 +5,8 @@
  *
  * ## Contract
  *
- * - `defineConfig({...})`: exports the Astro config with `outDir` `./Target`, `output` `static`, port 9999, `ResolveDefines`-backed `define` values, and the `CopyVSCodeAssets`, `InjectModulePreload`, `BundledEntryStubInactive`, `ViteIgnoreWorkerURLs`, `ResolveRestVSCodeInternals` and `WindTransitiveVSCodeExternals` plugins.
- * - `MUST NOT` copy the Rest tree: `RestTree` is resolved through `@codeeditorland/rest/package.json` and only asserted to exist.
- * - `MUST` run Maintain `Place` in `astro:build:done` and fail the build when the binary or a required Rest path is missing (mechanism: thrown `Error`).
- * - `MUST` materialize `Target/Static/Application/{vs,extensions,extensions.manifest.json,node_modules.asar}` as symlinks to the Rest tree (R23): the embedded frontendDist (`tauri://localhost`) serves only Sky/Target, so without these links workbench JS falls back to index.html; the app's `Contents/Resources/Static/Application` mapping alone is never read by `tauri://localhost`.
+ * - `defineConfig({...})`: exports the Astro config with `outDir` `./Target`, `output` `static`, port 9999, `ResolveDefines`-backed `define` values, the `InjectModulePreload` integration and the `BundledEntryStubInactive` Vite plugin.
+ * - `MUST NOT` copy, place or link the Rest tree: the tree is referenced through `@codeeditorland/rest` (the app's resource map, `serve.js` and the bundler resolve it); Maintain `Pages` owns the Rest-tree readiness gate and the `Target/Static/Application` links for the embedded resolver.
  * - `Pack` selects bundled-workbench inputs from `Source/Workbench/Bundled/<Variant>/Entry.ts`; an empty `Pack` keeps `vs/**` external.
  * - `MUST NOT` emit `manualChunks` when `Pack` is active.
  *
@@ -21,19 +19,18 @@
  * Because: Astro 7 rejects a function form of `rollupOptions.external`, so the externals are listed explicitly as strings and RegExps.
  */
 
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, statSync, symlinkSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
-import { dirname, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // -----------------------------------------------------------------------------
 // BUILD PIPELINE NOTES
 // -----------------------------------------------------------------------------
 // The old plugin pipeline is retired: the compiled VS Code tree is
-// produced by `Rest server` and served in place. What remains here are the
-// build plugins that prepare the page shell and run Maintain `Place`.
+// produced by `Rest server` and served in place. What remains here is the
+// page-shell build: `InjectModulePreload` (Sky's own chunks) and
+// `BundledEntryStubInactive` (Sky's own bundled routes).
 import { defineConfig } from "astro/config";
 
 import { ResolveDefines } from "../Wind/Source/Configuration/Defines";
@@ -47,23 +44,6 @@ import {
 	PackForRoute,
 	PackList,
 } from "./Source/Shell/RouteShell";
-
-// Rest is a pnpm dependency of this package - `node_modules/@codeeditorland/rest`
-// is a link to `Element/Rest` - so the tree it publishes is found through the
-// package. A `../Rest/Target/...` path would be a second, implicit declaration
-// of where a sibling Element lives: it breaks the moment the workspace layout or
-// the package's location changes, and it bypasses the dependency graph that
-// already states the relationship.
-// The tree Rest derives, resolved through its package (product path inside).
-const RestTree = join(
-	dirname(
-		createRequire(import.meta.url).resolve(
-			"@codeeditorland/rest/package.json",
-		),
-	),
-
-	"Target/Microsoft/VSCode",
-);
 
 // PlayForm plugins load by a runtime specifier: a static `import("@playform/...")`
 // is followed by Vite's config bundler into the plugin package's TypeScript
@@ -206,192 +186,9 @@ export default defineConfig({
 			? (await Plugin("@playform/compress")).default({ Logger: 1 })
 			: null,
 
-		{
-			hooks: {
-				"astro:build:done": async ({ dir }) => {
-					const BuildStart = performance.now();
-
-					const StepTimings: Record<string, number> = {};
-
-					const StepMark = (Step: string) => {
-						StepTimings[Step] = performance.now() - BuildStart;
-					};
-
-					const TargetDir = fileURLToPath(dir);
-
-					// Build-time placements (Sky's Node shell page into the
-					// Rest tree, ...) are declared rows applied by Maintain's
-					// `Place` reducer; the build invokes the verb instead of
-					// carrying an inline copy.
-					const LandRoot = resolve(
-						dirname(fileURLToPath(import.meta.url)),
-
-						"../..",
-					);
-
-					// The resolved binary travels in the environment from
-					// `Maintain Build` (`Build::Binary::Fn`, profile-ordered).
-					// A standalone build falls back to the same rule - the
-					// profile's target directory first, then the other - never
-					// mtime: a stale release beside a fresh debug build would
-					// otherwise run an older verb surface.
-					const Release = process.env["NODE_ENV"] === "production";
-
-					const Order = Release
-						? ["release", "debug"]
-						: ["debug", "release"];
-
-					const Maintain =
-						process.env["MaintainBinary"] ||
-						Order.map((Kind) =>
-							join(LandRoot, "Target", Kind, "Maintain"),
-						).find((Each) => existsSync(Each));
-
-					if (Maintain) {
-						// A failed placement is a failed build, not a warning: the
-						// declared page would be missing from the served tree.
-						const Out = execFileSync(Maintain, ["Place"], {
-							cwd: LandRoot,
-							encoding: "utf8",
-						});
-
-						console.log(`[Place] ${Out.trim()}`);
-					} else {
-						throw new Error(
-							"[Place] Maintain binary not built - build Maintain before the Sky build so the declared placements can run",
-						);
-					}
-
-					// -------------------------------------------------
-					// Projection assertion
-					// -------------------------------------------------
-					// The old delegated patch/copy pipeline is retired; the
-					// Rest tree is referenced, not copied. What remains here is
-					// the assertion that the dependency resolves and the tree
-					// exists. Every Sky-inline patch step has retired into the
-					// Rest compile: Step 8 (workbench.js error surfacing,
-					// config backfill, boot marks) -> Rewrite::Boot, Step 9
-					// (desktop.main.js checkpoint logging) ->
-					// Rewrite::Checkpoint.
-					//   Step 13 - retired: the built-in extension copy and its
-					//             `npm install` were removed. Sky no longer
-					//             owns a payload; the extensions are served in
-					//             place from the dependency's `.build/extensions`.
-					// -------------------------------------------------
-					// No projection: the tree is referenced, not copied
-					// -------------------------------------------------
-					// The Rest tree is a pnpm dependency (`@codeeditorland/rest`),
-					// so Sky does not copy it anywhere. Copying was the old
-					// shape and it is the reason the destination once became a
-					// union of generations: an additive copy never deletes what
-					// the source dropped.
-					//
-					// Who references the tree instead:
-					//   - the app: `Mountain/tauri.conf.json` maps
-					//     `../Rest/Target/Microsoft/VSCode/...` into the bundle as
-					//     `Static/Application/...` - a declared resource mapping,
-					//     resolved at package time, not a build-time copy;
-					//   - the server product: `serve.js` serves the tree in place;
-					//   - the bundler: resolves through the same package.
-					//
-					// What is asserted here is only that the dependency resolves
-					// and the tree exists, so a missing tree fails at build time
-					// rather than producing an app that cannot boot.
-					{
-						const Required = [
-							join(RestTree, "out/vs"),
-							join(RestTree, "extensions"),
-							join(RestTree, "extensions.manifest.json"),
-						];
-
-						for (const Each of Required) {
-							if (!existsSync(Each)) {
-								throw new Error(
-									"[Projection] Rest tree incomplete: " +
-										Each +
-										" - run Rest server first.",
-								);
-							}
-						}
-
-						console.log(`[Projection] tree: ${RestTree}`);
-					}
-
-					// R23: materialize Static/Application into Target. Embedded
-					// frontendDist (`tauri://localhost`) resolves only Sky/Target
-					// assets; the app's resource mapping alone puts the tree in
-					// `Contents/Resources/Static/Application`, which the embedded
-					// resolver never reads, so `/Static/Application/*` fell back to
-					// index.html and the workbench JS failed to load. Symlinks let
-					// Tauri's embedded walker (follow_links) and the localhost
-					// plugin serve the Rest tree in place; Resources stays for
-					// on-disk extension scanning.
-					{
-						const Application = join(
-							TargetDir,
-
-							"Static",
-
-							"Application",
-						);
-
-						mkdirSync(Application, { recursive: true });
-
-						const Links: [string, string][] = [
-							[join(RestTree, "out/vs"), "vs"],
-							[join(RestTree, "extensions"), "extensions"],
-							[
-								join(RestTree, "extensions.manifest.json"),
-								"extensions.manifest.json",
-							],
-							[
-								join(RestTree, "node_modules.asar"),
-								"node_modules.asar",
-							],
-						];
-
-						for (const [Source, Name] of Links) {
-							if (!existsSync(Source)) continue;
-
-							const Dest = join(Application, Name);
-
-							rmSync(Dest, { force: true, recursive: true });
-
-							symlinkSync(
-								Source,
-
-								Dest,
-
-								statSync(Source).isDirectory() ? "dir" : "file",
-							);
-						}
-
-						console.log(`[Static] Application -> ${Application}`);
-					}
-
-					StepMark("pipeline");
-
-					// -------------------------------------------------
-					// Sky-inline patches: retired
-					// -------------------------------------------------
-					// Steps 8, 8b, 9 and 13 are retired: Step 8 (workbench.js
-					// error listeners, init-data backfill, boot marks) lives in
-					// Rest's `Rewrite::Boot`; Step 9 (desktop.main.js CP1..CP6
-					// boot marks) lives in Rest's `Rewrite::Checkpoint`; Step
-					// 13 (copying built-in extensions and their per-extension
-					// `npm install`) is gone because the extensions are served
-					// in place from the dependency's `.build/extensions`.
-
-					StepMark("done");
-
-					console.log("[CopyVSCode] ✓ Assets ready in Target/");
-				},
-			},
-			name: "CopyVSCodeAssets",
-		},
 		// PERF-23: Astro `prefetch` is off and no `<link rel="modulepreload">`
-		// hints are emitted, so the workbench boot chain (Preload →
-		// Polyfills → Bootstrap → Workbench → SkyBridge plus their static
+		// hints are emitted, so the workbench boot chain (Preload → Bootstrap →
+		// Workbench → SkyBridge plus their static
 		// deps) is discovered one module-graph level at a time. Chunk
 		// filenames are hashed, so the hints are derived from the BUILT
 		// output instead of hardcoded names: for each workbench page, parse
@@ -1116,146 +913,6 @@ export default defineConfig({
 				},
 			},
 
-			// Plugin to add @vite-ignore comments to VSCode worker dynamic URL imports
-			{
-				name: "ViteIgnoreWorkerURLs",
-
-				transform(code: string, id: string) {
-					// Only process VSCode worker files
-					if (
-						id.includes(
-							"/vs/workbench/services/extensions/browser/",
-						) ||
-						id.includes("/vs/workbench/api/worker/")
-					) {
-						let modified = false;
-
-						let result = code;
-
-						// Add @vite-ignore to webWorkerExtensionHostIframe.html URL
-						if (
-							result.includes("webWorkerExtensionHostIframe.html")
-						) {
-							result = result.replace(
-								/new URL\(`([^`]*webWorkerExtensionHostIframe\.html[^`]*)`, import\.meta\.url\)/g,
-
-								"new URL(`$1`/* @vite-ignore */, import.meta.url)",
-							);
-
-							modified = true;
-						}
-
-						// Add @vite-ignore to extensionHostWorkerMain.ts URL
-						if (result.includes("extensionHostWorkerMain")) {
-							result = result.replace(
-								/new URL\(['"]([^'"]*extensionHostWorkerMain[^'"]*)['"], import\.meta\.url\)/g,
-								"new URL(/* @vite-ignore */ '$1', import.meta.url)",
-							);
-
-							modified = true;
-						}
-
-						if (modified) {
-							return { code: result, map: null };
-						}
-					}
-
-					return null;
-				},
-			},
-
-			// Resolve imports from inside Rest's VS Code tree that Rollup
-			// cannot follow via package specifiers due to symlink cycles:
-			//
-			//  1. `./MistWebSocketTransport.js` - imported by the injected
-			//     TauriMainProcessService.js; file was never placed next to it
-			//     in the VS Code tree. Resolved from Wind's own output.
-			//
-			//  2. `@codeeditorland/rest/Target/Microsoft/VSCode/...` - self-
-			//     referential package import from the same injected file.
-			//     Rollup's symlink-resolved importer path breaks the node_modules
-			//     lookup. Convert to an absolute disk path instead.
-			{
-				name: "ResolveRestVSCodeInternals",
-
-				enforce: "pre" as const,
-
-				resolveId(Source: string, Importer: string | undefined) {
-					if (!Importer) return null;
-
-					const ImporterNorm = Importer.replace(/\\/g, "/");
-
-					const FromRestVSCode = ImporterNorm.includes(
-						"/@codeeditorland/rest/Target/Microsoft/VSCode/",
-					);
-
-					if (!FromRestVSCode) return null;
-
-					// MistWebSocketTransport belongs to Wind (its source lives in
-					// `Wind/Source/Service/`), so it is resolved from Wind's own
-					// output.
-					if (Source === "./MistWebSocketTransport.js") {
-						return resolve(
-							process.cwd(),
-
-							"node_modules/@codeeditorland/wind/Target/Service/MistWebSocketTransport.js",
-						);
-					}
-
-					// Self-referential @codeeditorland/rest/Target/Microsoft/VSCode/...
-					// imports: strip the package prefix, resolve to disk path
-					const RestVSCodePrefix =
-						"@codeeditorland/rest/Target/Microsoft/VSCode/";
-
-					if (Source.startsWith(RestVSCodePrefix)) {
-						const RelPath = Source.slice(RestVSCodePrefix.length);
-
-						return resolve(
-							process.cwd(),
-
-							`node_modules/@codeeditorland/rest/Target/Microsoft/VSCode/${RelPath}`,
-						);
-					}
-
-					return null;
-				},
-			},
-
-			// Intercept VSCode-internal relative imports that come from inside
-			// Wind's compiled output. These resolve correctly at runtime but
-			// Rollup can't find them on disk during the build.
-			{
-				name: "WindTransitiveVSCodeExternals",
-
-				enforce: "pre" as const,
-
-				resolveId(Source: string, Importer: string | undefined) {
-					if (!Importer) return null;
-
-					const FromWind =
-						Importer.includes("/Wind/Target/") ||
-						Importer.includes("\\Wind\\Target\\");
-
-					if (!FromWind) return null;
-
-					if (
-						Source.includes("/base/common/") ||
-						Source.includes("/base/browser/") ||
-						Source.includes("/base/node/") ||
-						Source.includes("/platform/") ||
-						Source.includes("/workbench/") ||
-						Source.includes("/vs/") ||
-						(Source.startsWith("../") &&
-							(Source.includes("base/") ||
-								Source.includes("platform/") ||
-								Source.includes("workbench/")))
-					) {
-						return { external: true, id: "\0wind-vscode-stub" };
-					}
-
-					return null;
-				},
-			},
 		] as any,
 
 		preview: {

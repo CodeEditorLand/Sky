@@ -142,8 +142,8 @@ const Disable =
 	  Vite handle the dead-code elimination instead.
 
 	  WindPreload + Polyfills run unconditionally - VS Code's
-	  workbench.js reads `globalThis.process`, `window.vscode`, the
-	  Electron-style IPC shim, etc. at module-eval time and crashes
+	  workbench.js reads `window.vscode` (including `vscode.process`),
+	  the Electron-style IPC shim, etc. at module-eval time and crashes
 	  without them. They are NOT skippable.
 	*/}
 	<script type="module">

@@ -3,7 +3,6 @@
  *
  * ## Contract
  *
- * - Defines `globalThis.__name` only when it is not already a function; the polyfill sets `name` via `Object.defineProperty`.
  * - Fills `globalThis._VSCODE_FILE_ROOT` with the module URL and `globalThis._VSCODE_PRODUCT_JSON` with `{}` only when unset (`??=`).
  * - Marks `land:bundled:sessions:start`, imports `@codeeditorland/rest/.../out/vs/sessions/browser/workbench.js`, then marks `land:bundled:sessions:imported` and measures `land:bundled:sessions:import`.
  * - Default-exports `{}`.
@@ -12,24 +11,8 @@
  *
  * - Does not await workbench readiness or catch import failure; a rejected import fails the module.
  * - Does not populate `_VSCODE_PRODUCT_JSON`; an existing value is left untouched.
+ * - Does not define `globalThis.__name`: the page-level shim in `Function/Markup/Base.astro` owns it.
  */
-
-if (
-	typeof (globalThis as never as { __name?: unknown }).__name !== "function"
-) {
-	(globalThis as never as { __name: unknown }).__name = (
-		Target: object,
-
-		Value: string,
-	) => {
-		Object.defineProperty(Target, "name", {
-			configurable: true,
-			value: Value,
-		});
-
-		return Target;
-	};
-}
 
 (globalThis as never as { _VSCODE_FILE_ROOT?: string })._VSCODE_FILE_ROOT ??=
 	new URL("./", import.meta.url).href;

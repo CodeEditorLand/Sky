@@ -10,7 +10,7 @@
  * - `send(<Channel>, ...<Args>)`: `vscode:hello` answers with Initialize (200); `vscode:message` parses an `ArrayBuffer` or view as binary IPC; any other `vscode:*` channel is dropped; a `prefix:method` channel is forwarded fire-and-forget to `MountainIPCInvoke`.
  * - `invoke(<Channel>, ...<Args>) -> Promise<T>`: calls `MountainIPCInvoke` for a `prefix:method` channel; any other channel resolves `undefined`.
  * - `sendSync(<Channel>, ...<Args>) -> undefined`: not synchronous; always returns `undefined`.
- * - Binary IPC loopback: a `(channel, method)` pair is routed through `ResolveRoute` to `<prefix>:<method>` and invoked with positional params, answering PromiseSuccess (201) / PromiseError (202); a pair with no route falls back to `StubChannels`; EventListen (102) subscribes to `ChannelEventBridge` and emits EventFire (204); EventDispose (103) releases the subscription; PromiseCancel (101) is ignored.
+ * - Binary IPC loopback: a `(channel, method)` pair is routed through `ResolveRoute` to `<prefix>:<method>` and invoked with positional params, answering PromiseSuccess (201) / PromiseError (202); a pair with no route falls back to `StubChannels`, and with the stub table now empty (`StubRows = []`) an absent stub answers PromiseError (202) naming the channel and method instead of a synthetic success; EventListen (102) subscribes to `ChannelEventBridge` and emits EventFire (204); EventDispose (103) releases the subscription; PromiseCancel (101) is ignored.
  * - Refuses to route a channel with no prefix: returns `undefined` or a stub instead of calling an unknown Mountain command (mechanism: the `ResolveRoute` `null` result and the `channel.includes(":")` test).
  * - MUST serialize a Mountain `readFile`/`read` result as a VSBuffer (protocol type 3), and an fd `read` result as `[VSBuffer, bytesRead]`.
  *
@@ -801,10 +801,10 @@ class IPCRendererImpl implements IpcRenderer {
 	 * Get a stub response for a channel method call.
 	 *
 	 * The table is `StubChannels` (Wind's `IPC/ChannelStub.ts`), the same
-	 * definition `TauriMainProcessService` reads. A channel/method absent from
-	 * the table has no stub and returns `undefined`; the caller then either
-	 * treats the value as absent or the call was routed live via
-	 * `ResolveRoute` and never reaches this table.
+	 * definition `TauriMainProcessService` reads. The stub table is empty after
+	 * the burn-down (`StubRows = []`), so a channel/method absent from the table
+	 * returns the `__IPC_ERROR__` sentinel; the caller answers PromiseError (202)
+	 * naming the channel and method rather than a synthetic success.
 	 */
 	private getStubResponse(
 		Channel: string,
@@ -827,7 +827,7 @@ class IPCRendererImpl implements IpcRenderer {
 			return Stubs[Method];
 		}
 
-		return undefined;
+		return `__IPC_ERROR__No handler for IPC channel '${Channel}' method '${Method}'`;
 	}
 
 	/**

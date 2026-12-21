@@ -22,12 +22,11 @@
  * Because: `workbench.js`'s `load()` sets the loader globals, NLS and configuration before importing `workbench.desktop.main.js`, so pre-importing `desktop.main.js` made it evaluate before the Electron service registrations were live.
  */
 
-// `__name` shim, WKWebView polyfills (requestIdleCallback, cancelIdle
-// Callback, queryLocalFonts), and Blob worker URL rewrite are
-// injected directly into VS Code's `vs/code/electron-browser/workbench
-// /workbench.js` by the build's transform pass. Both Sky paths consume the
-// same pre-shimmed file, so this Entry only needs to set the VS Code
-// loader globals before kicking off the workbench import.
+// The `__name` shim, WKWebView polyfills (requestIdleCallback, cancelIdleCallback,
+// queryLocalFonts) and Blob worker URL rewrite now come from Rest's
+// `Rewrite::Payloads` (`Payload/WebViewPolyfills.ts`), prepended to
+// `vs/code/electron-browser/workbench/workbench.js` at compile time. This Entry
+// only sets the VS Code loader globals before kicking off the workbench import.
 //
 // `_VSCODE_FILE_ROOT` is the base URL the workbench bootstrap uses to
 // resolve runtime `await import(computedURL)` chains - e.g.

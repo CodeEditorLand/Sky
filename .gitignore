@@ -1,22 +1,27 @@
-# Sky Package - Ephemeral build artifacts
-# Target directory should be ignored (Astro build output)
-/Target/*
-!/Target/debug
-!/Target/release
+# =============================================================================
+# Git Ignore Configuration for Sky
+# =============================================================================
 
-# Build outputs
-Configuration/*
-!Configuration/Generated/
-!Configuration/Override/
-Source/Configuration/
-.node_modules/
-.netlify/
-.out/
+# Build output
+/Target/
+Cargo.lock
+.turbo/
 
-# Astro cache
-.astro/
+# Rust formatter backup files
+*.rs.bk
 
-# TypeScript incremental build cache (stale after path restructures)
+# Backup files
+*.backup
+
+# Documentation build output (Documentation/Rust cargo target directory)
+Documentation/Rust/debug
+Documentation/Rust/release
+Documentation/Rust/.rustc_info.json
+Documentation/Rust/.rustdoc_fingerprint.json
+Documentation/Rust/CACHEDIR.TAG
+
+# Node.js / TypeScript
+node_modules/
 tsconfig.tsbuildinfo
 
 # Environment files
@@ -31,7 +36,20 @@ npm-debug.log*
 # IDE
 .vscode/
 .idea/
+*.iml
+*.swp
+*.swo
+*~
 
-# Keep dev server certificates
+# OS
+.DS_Store
+Thumbs.db
+
+# Astro build output and cache
+.astro/
+.netlify/
+.out/
+
+# Dev server certificates (tracked despite the global *.pem rule)
 !dev-server-key.pem
 !dev-server.pem

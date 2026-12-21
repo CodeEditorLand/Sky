@@ -8,6 +8,7 @@
  * - `defineConfig({...})`: exports the Astro config with `outDir` `./Target`, `output` `static`, port 9999, `ResolveDefines`-backed `define` values, and the `CopyVSCodeAssets`, `InjectModulePreload`, `BundledEntryStubInactive`, `ViteIgnoreWorkerURLs`, `ResolveRestVSCodeInternals` and `WindTransitiveVSCodeExternals` plugins.
  * - `MUST NOT` copy the Rest tree: `RestTree` is resolved through `@codeeditorland/rest/package.json` and only asserted to exist.
  * - `MUST` run Maintain `Place` in `astro:build:done` and fail the build when the binary or a required Rest path is missing (mechanism: thrown `Error`).
+ * - `MUST` materialize `Target/Static/Application/{vs,extensions,extensions.manifest.json,node_modules.asar}` as symlinks to the Rest tree (R23): the embedded frontendDist (`tauri://localhost`) serves only Sky/Target, so without these links workbench JS falls back to index.html; the app's `Contents/Resources/Static/Application` mapping alone is never read by `tauri://localhost`.
  * - `Pack` selects bundled-workbench inputs from `Source/Workbench/Bundled/<Variant>/Entry.ts`; an empty `Pack` keeps `vs/**` external.
  * - `MUST NOT` emit `manualChunks` when `Pack` is active.
  *
@@ -21,7 +22,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, statSync, symlinkSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
@@ -314,6 +315,51 @@ export default defineConfig({
 						}
 
 						console.log(`[Projection] tree: ${RestTree}`);
+					}
+
+					// R23: materialize Static/Application into Target. Embedded
+					// frontendDist (`tauri://localhost`) resolves only Sky/Target
+					// assets; the app's resource mapping alone puts the tree in
+					// `Contents/Resources/Static/Application`, which the embedded
+					// resolver never reads, so `/Static/Application/*` fell back to
+					// index.html and the workbench JS failed to load. Symlinks let
+					// Tauri's embedded walker (follow_links) and the localhost
+					// plugin serve the Rest tree in place; Resources stays for
+					// on-disk extension scanning.
+					{
+						const Application = join(
+							TargetDir,
+							"Static",
+							"Application",
+						);
+
+						mkdirSync(Application, { recursive: true });
+
+						const Links: [string, string][] = [
+							[join(RestTree, "out/vs"), "vs"],
+							[join(RestTree, "extensions"), "extensions"],
+							[
+								join(RestTree, "extensions.manifest.json"),
+								"extensions.manifest.json",
+							],
+							[join(RestTree, "node_modules.asar"), "node_modules.asar"],
+						];
+
+						for (const [Source, Name] of Links) {
+							if (!existsSync(Source)) continue;
+
+							const Dest = join(Application, Name);
+
+							rmSync(Dest, { recursive: true, force: true });
+
+							symlinkSync(
+								Source,
+								Dest,
+								statSync(Source).isDirectory() ? "dir" : "file",
+							);
+						}
+
+						console.log(`[Static] Application -> ${Application}`);
 					}
 
 					StepMark("pipeline");
@@ -660,8 +706,6 @@ export default defineConfig({
 					// and V8 can parse on separate threads:
 					//
 					//   effect-rt      - Effect-TS runtime (~800 KB)
-					//   wind-effect-gen - Wind's codegen Effect layer (large,
-					//                    stable - cache-friendly)
 					//   sky-telemetry  - OTLP bridge (never on the
 					//                    synchronous paint path)
 					//   sky-debug      - SmokeTest / diagnostic harness
@@ -683,14 +727,6 @@ export default defineConfig({
 										N.includes("/node_modules/@effect/")
 									) {
 										return "effect-rt";
-									}
-
-									// Wind's codegen Effect layer (large, stable)
-									if (
-										N.includes("/Wind/") &&
-										N.includes("/Effect/Generated/")
-									) {
-										return "wind-effect-gen";
 									}
 
 									// OTLP telemetry (never on critical path)

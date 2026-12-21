@@ -912,7 +912,6 @@ export default defineConfig({
 					return "export default {};";
 				},
 			},
-
 		] as any,
 
 		preview: {

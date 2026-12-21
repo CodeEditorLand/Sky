@@ -60,9 +60,11 @@ export default async (Dependencies: {
 					(Model as any)?.uri ??
 					"";
 
-				const Line = ((Position as any)?.lineNumber ?? 1) - 1; // 0-based
+				// 0-based
+				const Line = ((Position as any)?.lineNumber ?? 1) - 1;
 
-				const Character = ((Position as any)?.column ?? 1) - 1; // 0-based
+				// 0-based
+				const Character = ((Position as any)?.column ?? 1) - 1;
 
 				if (!Uri) return { items: [] };
 

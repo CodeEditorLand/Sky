@@ -1212,7 +1212,8 @@ export default async (Dependencies: {
 
 		const R = Payload?.range;
 
-		const RevealType = Payload?.revealType ?? 1; // Center
+		// Center
+		const RevealType = Payload?.revealType ?? 1;
 
 		if (!Uri || !R) return;
 

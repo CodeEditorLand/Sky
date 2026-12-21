@@ -28,7 +28,7 @@ import { ToMountain } from "./Diagnostic.js";
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 
 /** Resolves a pending Mountain UI request by identifier. */
-type ResolveUIRequest = (RequestId: string, Result: unknown) => unknown;
+type ResolveUIRequest = (RequestID: string, Result: unknown) => unknown;
 
 /** Workbench surface used by the editor bridge. */
 interface Workbench {
@@ -55,7 +55,7 @@ export default async (Dependencies: {
 
 	ResolveUIRequest: ResolveUIRequest;
 
-	GetOrCreateChannel: (Id: string, Name?: string) => string[];
+	GetOrCreateChannel: (ID: string, Name?: string) => string[];
 
 	OutputChannels: Map<string, string[]>;
 }): Promise<void> => {
@@ -455,11 +455,11 @@ export default async (Dependencies: {
 
 						if (Type === 2) {
 							// Text edit: normalize TextEdit from extHostTypes format
-							const Uri = NormalizeURI(E.uri);
+							const URI = NormalizeURI(E.uri);
 
 							const RawEdit = E.edit ?? E.textEdit;
 
-							if (Uri && RawEdit) {
+							if (URI && RawEdit) {
 								// TextEdit has _range ({_start:{_line,_character},_end:{...}}) and _newText
 								const RawRange =
 									RawEdit._range ?? RawEdit.range;
@@ -505,9 +505,9 @@ export default async (Dependencies: {
 								};
 
 								const URIKey =
-									typeof Uri === "string"
-										? Uri
-										: JSON.stringify(Uri);
+									typeof URI === "string"
+										? URI
+										: JSON.stringify(URI);
 
 								const Entry = NormalizedEdits.find((X: any) => {
 									const XKey =
@@ -523,7 +523,7 @@ export default async (Dependencies: {
 								} else {
 									NormalizedEdits.push({
 										edits: [NormalizedEdit],
-										resource: Uri,
+										resource: URI,
 									});
 								}
 							}
@@ -797,7 +797,7 @@ export default async (Dependencies: {
 		// or `{handle, name}` (Cocoon `outputChannel.create`). Normalise so
 		// the channel registry keys match what `sky://output/append` looks
 		// up below.
-		const Id = String(
+		const ID = String(
 			Payload?.id ??
 				Payload?.channel ??
 				Payload?.handle ??
@@ -805,11 +805,11 @@ export default async (Dependencies: {
 				"",
 		);
 
-		const Name = String(Payload?.name ?? Payload?.label ?? Id);
+		const Name = String(Payload?.name ?? Payload?.label ?? ID);
 
-		if (!Id) return;
+		if (!ID) return;
 
-		GetOrCreateChannel(Id, Name);
+		GetOrCreateChannel(ID, Name);
 	});
 
 	// Re-route through the real `IOutputService` exposed on

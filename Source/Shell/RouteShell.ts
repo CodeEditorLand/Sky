@@ -9,8 +9,8 @@
  *   `BrowserProxy`, `Electron`, `Mountain`, `Node`, `Bundled/Browser`,
  *   `Bundled/Electron`, `Bundled/Sessions`, `Bundled/Workbench`,
  *   `Mountain/WebviewHost`) to one row: `Variant`, `Page`, representative Wind
- *   `RouteId` plus every `Routes` id the shell serves, `Shape` (read from
- *   Wind's `RouteCatalog[RouteId].Shape` - never copied), `Boot`/`PackName`
+ *   `RouteID` plus every `Routes` id the shell serves, `Shape` (read from
+ *   Wind's `RouteCatalog[RouteID].Shape` - never copied), `Boot`/`PackName`
  *   for bundled pages, and `Desktop` (embedder).
  * - `Variants`/`Variant` keep the shell variant names in the original order;
  *   `Active(Env?)` resolves the shell from `Variant` (canonical name or
@@ -18,14 +18,14 @@
  *   through `ResolveRoute`), else the legacy profile flags `Mountain`,
  *   `Electron`, `BrowserProxy`, else `Browser`; an unknown `Variant` throws
  *   naming the known variants.
- * - `ShellForRoute(RouteOrId)` maps a Wind route's `Shell`/`Workbench` to its
+ * - `ShellForRoute(RouteOrID)` maps a Wind route's `Shell`/`Workbench` to its
  *   Sky shell (`Node`, `Electron`, `Tauri` -> `Mountain`, `Browser` +
  *   `Workbench=Sky` -> `BrowserProxy`, else `Browser`).
  * - `PagesFor(Env?)` returns the page variants a build emits: the selected
  *   variant alone, or for `LandRoute` the route's shell page plus
  *   `Mountain/WebviewHost` for Tauri routes; `Boot=true` appends every
  *   `Bundled/*` page on every selection path.
- * - `PackForRoute(RouteOrId)` derives pack names from a Wind route record
+ * - `PackForRoute(RouteOrID)` derives pack names from a Wind route record
  *   (`electron`, `browser`, `workbench`) when `Pack` is not set;
  *   `RouteOfShell(Variant)` returns the shell's representative Wind route id.
  * - `WorkbenchTypeOf`, `EmbedderOf`, `BundledVariantFor`, `BundleOn`,
@@ -96,12 +96,12 @@ export interface ShellRow {
 	readonly Page: string;
 
 	/** Representative Wind route id (`R1`..`R43`). */
-	readonly RouteId: string;
+	readonly RouteID: string;
 
 	/** Every Wind route id this shell serves. */
 	readonly Routes: readonly string[];
 
-	/** Wind catalog shape of `RouteId` (single manifest, never copied). */
+	/** Wind catalog shape of `RouteID` (single manifest, never copied). */
 	readonly Shape: (typeof RouteCatalog)[string]["Shape"];
 
 	/** Whether the page is a bundled route (emitted only with `Boot=true` and its pack). */
@@ -116,17 +116,17 @@ const Row = (
 
 	Page: string,
 
-	RouteId: string,
+	RouteID: string,
 
 	Routes: readonly string[],
 
 	Extra: { readonly Boot?: boolean; readonly PackName?: PackName } = {},
 ): ShellRow => {
-	const Entry = RouteCatalog[RouteId];
+	const Entry = RouteCatalog[RouteID];
 
 	if (Entry === undefined) {
 		throw new Error(
-			`RouteShell: unknown Wind route id "${RouteId}" for ${Variant}`,
+			`RouteShell: unknown Wind route id "${RouteID}" for ${Variant}`,
 		);
 	}
 
@@ -137,7 +137,7 @@ const Row = (
 
 		Page,
 
-		RouteId,
+		RouteID,
 
 		Routes,
 
@@ -497,9 +497,9 @@ export function PackForRoute(Input: Route | string): PackName[] {
 	return [];
 }
 
-/** Representative Wind route id of a shell variant (`ShellTable[Variant].RouteId`). */
+/** Representative Wind route id of a shell variant (`ShellTable[Variant].RouteID`). */
 export function RouteOfShell(Variant: Variant): string {
-	return ShellTable[Variant].RouteId;
+	return ShellTable[Variant].RouteID;
 }
 
 /**
@@ -525,10 +525,10 @@ export function BundledVariantFor(
 
 /** Whether a shell row's shape validates against Wind's route invariants. */
 export function ValidateShellRow(Row: ShellRow): string[] {
-	const Entry = RouteCatalog[Row.RouteId];
+	const Entry = RouteCatalog[Row.RouteID];
 
 	if (Entry === undefined)
-		return [`RouteShell: unknown RouteId ${Row.RouteId}`];
+		return [`RouteShell: unknown RouteId ${Row.RouteID}`];
 
 	const Axes = {
 		Hosts: "Single",
@@ -553,6 +553,6 @@ export function RoutesServedBy(Variant: Variant): readonly string[] {
 /** Renderer bridge of a shell's representative Wind route (from `RendererPlan`). */
 export function BridgeOf(Variant: Variant): string {
 	return RendererPlan(
-		ResolveRoute({ LandRoute: ShellTable[Variant].RouteId }),
+		ResolveRoute({ LandRoute: ShellTable[Variant].RouteID }),
 	).Bridge;
 }

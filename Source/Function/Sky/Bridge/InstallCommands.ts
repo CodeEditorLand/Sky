@@ -4,9 +4,9 @@
  * ## Contract
  *
  * - `InstallCommands({ Register, GetServices, Invoke, ResolveUIRequest }) -> Promise<void>`: registers the three command channels.
- * - `execute`: runs `Services.Commands.executeCommand(<Id>, ...<Args>)` and, when the payload carried a `RequestIdentifier`, answers it with the result (`null` on failure); a missing `Commands` service drops the request.
- * - `register`: accepts `{ commands: [...] }` or a single `{ id | commandId }` entry; registers each id once through `Services.CommandRegistry.registerCommand`, dropping the leading `ServicesAccessor` argument and answering each call through `Invoke("ResolveUIRequest", { RequestID: "command:<Id>", Result: { args, cid } })`.
- * - `unregister`: disposes and forgets the registered disposable for `<Id>`.
+ * - `execute`: runs `Services.Commands.executeCommand(<ID>, ...<Args>)` and, when the payload carried a `RequestIdentifier`, answers it with the result (`null` on failure); a missing `Commands` service drops the request.
+ * - `register`: accepts `{ commands: [...] }` or a single `{ id | commandId }` entry; registers each id once through `Services.CommandRegistry.registerCommand`, dropping the leading `ServicesAccessor` argument and answering each call through `Invoke("ResolveUIRequest", { RequestID: "command:<ID>", Result: { args, cid } })`.
+ * - `unregister`: disposes and forgets the registered disposable for `<ID>`.
  * - MUST ignore a command id that is already registered.
  *
  * ## Limits
@@ -24,19 +24,19 @@ import { ToMountain } from "./Diagnostic.js";
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 
 /** Answer one pending UI request by identifier. */
-type ResolveUIRequest = (RequestId: string, Result: unknown) => unknown;
+type ResolveUIRequest = (RequestID: string, Result: unknown) => unknown;
 
 /** The subset of `ICommandService` this installer calls. */
 interface CommandsService {
-	/** Run command `<Id>` with `<Args>`. */
-	executeCommand(Id: string, ...Args: unknown[]): Promise<unknown>;
+	/** Run command `<ID>` with `<Args>`. */
+	executeCommand(ID: string, ...Args: unknown[]): Promise<unknown>;
 }
 
 /** The subset of `CommandsRegistry` this installer calls. */
 interface CommandRegistry {
-	/** Register a handler under `<Id>`; the returned disposable unregisters it. */
+	/** Register a handler under `<ID>`; the returned disposable unregisters it. */
 	registerCommand(
-		Id: string,
+		ID: string,
 
 		Handler: (...Args: unknown[]) => unknown,
 	): { dispose(): void };
@@ -79,13 +79,13 @@ export default async (Dependencies: {
 
 		const Payload = RawPayload?.Payload ?? RawPayload;
 
-		const Id = String(Payload?.id ?? Payload?.commandId ?? "");
+		const ID = String(Payload?.id ?? Payload?.commandId ?? "");
 
 		const Arguments = Array.isArray(Payload?.args) ? Payload.args : [];
 
 		try {
 			const Result = await Services.Commands.executeCommand(
-				Id,
+				ID,
 				...Arguments,
 			);
 
@@ -98,7 +98,7 @@ export default async (Dependencies: {
 
 				"[SkyBridge] command execute failed",
 
-				Id,
+				ID,
 
 				Error,
 			);
@@ -114,34 +114,34 @@ export default async (Dependencies: {
 
 		if (!Services?.CommandRegistry) return;
 
-		const Id = String(Entry?.id ?? Entry?.commandId ?? "");
+		const ID = String(Entry?.id ?? Entry?.commandId ?? "");
 
-		if (!Id) return;
+		if (!ID) return;
 
-		if (RegisteredCommands.has(Id)) return;
+		if (RegisteredCommands.has(ID)) return;
 
 		try {
 			const Disposable = Services.CommandRegistry.registerCommand(
-				Id,
+				ID,
 
 				(...AllArguments: unknown[]) => {
 					const CallerArguments = AllArguments.slice(1);
 
 					return Invoke("ResolveUIRequest", {
-						RequestID: `command:${Id}`,
-						Result: { args: CallerArguments, cid: Id },
+						RequestID: `command:${ID}`,
+						Result: { args: CallerArguments, cid: ID },
 					}).catch(() => undefined);
 				},
 			);
 
-			RegisteredCommands.set(Id, Disposable);
+			RegisteredCommands.set(ID, Disposable);
 		} catch (Error) {
 			ToMountain(
 				"sky-bridge",
 
 				"[SkyBridge] command register failed",
 
-				Id,
+				ID,
 
 				Error,
 			);
@@ -157,11 +157,11 @@ export default async (Dependencies: {
 	});
 
 	await Register(SkyEvent.CommandUnregister, (Payload: any) => {
-		const Id = String(Payload?.id ?? Payload?.commandId ?? "");
+		const ID = String(Payload?.id ?? Payload?.commandId ?? "");
 
-		if (!Id) return;
+		if (!ID) return;
 
-		const Disposable = RegisteredCommands.get(Id);
+		const Disposable = RegisteredCommands.get(ID);
 
 		if (Disposable) {
 			try {
@@ -170,7 +170,7 @@ export default async (Dependencies: {
 				/* swallow */
 			}
 
-			RegisteredCommands.delete(Id);
+			RegisteredCommands.delete(ID);
 		}
 	});
 };

@@ -448,10 +448,10 @@ export default defineConfig({
 					// depends on at runtime. Mark every VS Code module as
 					// having side effects so Rollup preserves the init
 					// order verbatim.
-					moduleSideEffects: (Id: string) => {
+					moduleSideEffects: (ID: string) => {
 						if (
-							Id.includes("@codeeditorland/worker") ||
-							Id.includes("Element/Worker")
+							ID.includes("@codeeditorland/worker") ||
+							ID.includes("Element/Worker")
 						) {
 							return true;
 						}
@@ -472,7 +472,7 @@ export default defineConfig({
 						//   - package spec: `@codeeditorland/rest/Target/
 						//     Microsoft/VSCode/`
 						if (BundledActive) {
-							const NormalisedID = Id.replace(/\\/g, "/");
+							const NormalisedID = ID.replace(/\\/g, "/");
 
 							if (
 								NormalisedID.includes(

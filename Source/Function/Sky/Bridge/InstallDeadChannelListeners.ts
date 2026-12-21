@@ -42,7 +42,7 @@ interface ServicesProbe {
 	};
 
 	Commands?: {
-		executeCommand?: (CommandId: string, ...Args: unknown[]) => unknown;
+		executeCommand?: (CommandID: string, ...Args: unknown[]) => unknown;
 	};
 }
 

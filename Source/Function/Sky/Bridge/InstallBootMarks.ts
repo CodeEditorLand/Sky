@@ -5,8 +5,8 @@
  *
  * ## Contract
  *
- * - `InstallBootMarks({ Register }) -> Promise<void>`: registers `sky://diagnostic/get-boot-marks`; for a payload with a `requestId`, replies with `InvokeMountain("diagnostic:bootMarksResponse", [<RequestId>, <Marks>])`.
- * - Refuses to answer a payload without `requestId`: returns without sending (mechanism: `if (!RequestId) return`).
+ * - `InstallBootMarks({ Register }) -> Promise<void>`: registers `sky://diagnostic/get-boot-marks`; for a payload with a `requestId`, replies with `InvokeMountain("diagnostic:bootMarksResponse", [<RequestID>, <Marks>])`.
+ * - Refuses to answer a payload without `requestId`: returns without sending (mechanism: `if (!RequestID) return`).
  *
  * ## Limits
  *
@@ -66,13 +66,13 @@ export default async ({
 	) => Promise<void>;
 }): Promise<void> => {
 	await Register("sky://diagnostic/get-boot-marks", (Payload: any) => {
-		const RequestId = String(Payload?.requestId ?? "");
+		const RequestID = String(Payload?.requestId ?? "");
 
-		if (!RequestId) return;
+		if (!RequestID) return;
 
 		try {
 			void InvokeMountain("diagnostic:bootMarksResponse", [
-				RequestId,
+				RequestID,
 
 				CollectMarks(),
 			]).catch(() => {});

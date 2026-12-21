@@ -109,9 +109,9 @@ export default async (Dependencies: {
 
 	if (Register) {
 		void Register("sky://search/progress", (Payload: any) => {
-			const Id = String(Payload?.clientId ?? "");
+			const ID = String(Payload?.clientId ?? "");
 
-			const Handler = ProgressHandlers.get(Id);
+			const Handler = ProgressHandlers.get(ID);
 
 			if (Handler && Array.isArray(Payload?.files)) {
 				Handler(Payload.files);
@@ -367,9 +367,9 @@ export default async (Dependencies: {
 					{ Token: Token as CancellationTokenLike | undefined },
 				)) as string[];
 
-				const Results = (Files ?? []).map((Uri) => ({
+				const Results = (Files ?? []).map((URI) => ({
 					resource: MakeFileURI(
-						String(Uri).replace(/^file:\/\//, ""),
+						String(URI).replace(/^file:\/\//, ""),
 					),
 				}));
 				// Suppress unused warning - FolderRoot would be used

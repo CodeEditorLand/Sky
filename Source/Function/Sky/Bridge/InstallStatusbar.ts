@@ -54,11 +54,11 @@ interface StatusbarAccessor {
 
 /** The subset of `IStatusbarService` this installer writes to. */
 interface StatusbarService {
-	/** Add an entry under `<Id>` and return its accessor. */
+	/** Add an entry under `<ID>` and return its accessor. */
 	addEntry(
 		Entry: StatusbarEntry,
 
-		Id: string,
+		ID: string,
 
 		Alignment: number,
 
@@ -95,9 +95,9 @@ export default async (Dependencies: {
 	const NormalizeColor = (Raw: any): unknown => {
 		if (typeof Raw === "string") return Raw;
 
-		const Id = Raw?.id ?? Raw?._id;
+		const ID = Raw?.id ?? Raw?._id;
 
-		return typeof Id === "string" ? { id: Id } : undefined;
+		return typeof ID === "string" ? { id: ID } : undefined;
 	};
 
 	/** Build the workbench entry from a `sky://statusbar/*` payload. */
@@ -137,11 +137,11 @@ export default async (Dependencies: {
 
 		if (!Services?.Statusbar) return;
 
-		const Id = String(
+		const ID = String(
 			Payload?.id ?? Payload?.handle ?? Payload?.entryId ?? "",
 		);
 
-		if (!Id) return;
+		if (!ID) return;
 
 		// `item.hide()` arrives as `visible: false` - stock VS Code maps
 		// hide to `$disposeEntry`, so drop the accessor; the next
@@ -152,7 +152,7 @@ export default async (Dependencies: {
 			return;
 		}
 
-		const Existing = StatusbarAccessors.get(Id);
+		const Existing = StatusbarAccessors.get(ID);
 
 		if (Existing) {
 			try {
@@ -163,7 +163,7 @@ export default async (Dependencies: {
 
 					"[SkyBridge] statusbar update failed",
 
-					Id,
+					ID,
 
 					Error,
 				);
@@ -176,7 +176,7 @@ export default async (Dependencies: {
 			const Accessor = Services.Statusbar.addEntry(
 				BuildEntry(Payload),
 
-				Id,
+				ID,
 
 				AlignmentToNumber(Payload?.alignment),
 
@@ -185,14 +185,14 @@ export default async (Dependencies: {
 					: undefined,
 			);
 
-			StatusbarAccessors.set(Id, Accessor);
+			StatusbarAccessors.set(ID, Accessor);
 		} catch (Error) {
 			ToMountain(
 				"sky-bridge",
 
 				"[SkyBridge] statusbar addEntry failed",
 
-				Id,
+				ID,
 
 				Error,
 			);
@@ -201,13 +201,13 @@ export default async (Dependencies: {
 
 	/** Dispose and forget the entry named by the payload. */
 	const DisposeEntry = (Payload: any): void => {
-		const Id = String(
+		const ID = String(
 			Payload?.id ?? Payload?.handle ?? Payload?.entryId ?? "",
 		);
 
-		if (!Id) return;
+		if (!ID) return;
 
-		const Accessor = StatusbarAccessors.get(Id);
+		const Accessor = StatusbarAccessors.get(ID);
 
 		if (Accessor) {
 			try {
@@ -216,7 +216,7 @@ export default async (Dependencies: {
 				/* swallow */
 			}
 
-			StatusbarAccessors.delete(Id);
+			StatusbarAccessors.delete(ID);
 		}
 	};
 

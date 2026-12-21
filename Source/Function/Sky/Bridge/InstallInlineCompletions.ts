@@ -8,7 +8,7 @@
  * - `InstallInlineCompletions({ GetServices, Invoke }) -> Promise<void>`: registers a provider for `{ exclusive: false, language: "*" }` on `Services.LanguageFeatures.inlineCompletionsProvider`; returns without registering when that service or its `register` is absent.
  * - `provideInlineCompletions(<Model>, <Position>, <Context>, <Token>)`: invokes `MountainIPCInvoke` with method `language:provideInlineCompletions` and one positional `{ uri, position: { line, character }, context: { triggerKind, selectedSuggestionInfo } }` (0-based line and character); maps `response.items` to `{ insertText, range, command, completeBracketPairs: false }`.
  * - MUST wrap `insertText` as `{ snippet }` only when the item has `isSnippet === true`; otherwise pass the raw text so `$` and `\` stay literal.
- * - Refuses a model with no URI: returns `{ items: [] }` (mechanism: `if (!Uri)` guard).
+ * - Refuses a model with no URI: returns `{ items: [] }` (mechanism: `if (!URI)` guard).
  *
  * ## Limits
  *
@@ -55,7 +55,7 @@ export default async (Dependencies: {
 
 				_Token: unknown,
 			) {
-				const Uri =
+				const URI =
 					(Model as any)?.uri?.toString?.() ??
 					(Model as any)?.uri ??
 					"";
@@ -66,7 +66,7 @@ export default async (Dependencies: {
 				// 0-based
 				const Character = ((Position as any)?.column ?? 1) - 1;
 
-				if (!Uri) return { items: [] };
+				if (!URI) return { items: [] };
 
 				try {
 					const Response = (await Invoke("MountainIPCInvoke", {
@@ -83,7 +83,7 @@ export default async (Dependencies: {
 									character: Character,
 									line: Line,
 								},
-								uri: Uri,
+								uri: URI,
 							},
 						],
 					})) as { items?: unknown[] } | null | undefined;

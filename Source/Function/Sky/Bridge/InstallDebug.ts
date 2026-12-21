@@ -74,7 +74,7 @@ export default async (Dependencies: {
 
 			// Convert to workbench IBreakpoint shape
 			const Bps = Breakpoints.map((B: any) => {
-				const Uri = (Services as any)?.URI?.parse?.(
+				const URI = (Services as any)?.URI?.parse?.(
 					B?.location?.uri ?? B?.uri ?? "",
 				);
 
@@ -91,7 +91,7 @@ export default async (Dependencies: {
 							? B.location.range.start.line + 1
 							: (B?.lineNumber ?? 1),
 					logMessage: B?.logMessage,
-					uri: Uri,
+					uri: URI,
 				};
 			}).filter((B: any) => B.uri);
 

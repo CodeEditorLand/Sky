@@ -3,7 +3,7 @@
  *
  * ## Contract
  *
- * - `OutputChannels(<GetWorkbench>) -> { Channels, GetOrCreate }`: returns a fresh channel map and a factory; `GetOrCreate(<Id>, <Name>?)` creates the buffer for `<Id>` when absent and returns it.
+ * - `OutputChannels(<GetWorkbench>) -> { Channels, GetOrCreate }`: returns a fresh channel map and a factory; `GetOrCreate(<ID>, <Name>?)` creates the buffer for `<ID>` when absent and returns it.
  * - On creation with a `<Name>`, calls `workbench.action.output.show` when the workbench exists, ignoring a rejection.
  *
  * ## Limits
@@ -19,15 +19,15 @@ export default (
 ): {
 	Channels: Map<string, string[]>;
 
-	GetOrCreate: (Id: string, Name?: string) => string[];
+	GetOrCreate: (ID: string, Name?: string) => string[];
 } => {
 	/** Channel buffers by id. */
 	const Channels = new Map<string, string[]>();
 
-	/** Return the buffer for `<Id>`, creating it (and announcing it when named) on first use. */
-	const GetOrCreate = (Id: string, Name?: string): string[] => {
-		if (!Channels.has(Id)) {
-			Channels.set(Id, []);
+	/** Return the buffer for `<ID>`, creating it (and announcing it when named) on first use. */
+	const GetOrCreate = (ID: string, Name?: string): string[] => {
+		if (!Channels.has(ID)) {
+			Channels.set(ID, []);
 
 			const Wb = GetWorkbench();
 
@@ -43,7 +43,7 @@ export default (
 			}
 		}
 
-		return Channels.get(Id)!;
+		return Channels.get(ID)!;
 	};
 
 	return { Channels, GetOrCreate };

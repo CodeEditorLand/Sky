@@ -6,9 +6,9 @@
  * ## Contract
  *
  * - `ShellTable preserves every existing shell`: keys equal `Variants` (the 10
- *   original names in order); every row's `RouteId` and `Routes` exist in
+ *   original names in order); every row's `RouteID` and `Routes` exist in
  *   Wind's `RouteCatalog`; `Shape` is identical to
- *   `RouteCatalog[RouteId].Shape` (never copied); the row validates with
+ *   `RouteCatalog[RouteID].Shape` (never copied); the row validates with
  *   `ValidateShellRow`; bundled rows are `Boot: true` with their `PackName`
  *   and non-bundled rows are `Boot: false` without one.
  * - `layouts and embedder derive from the Wind route shape`: `WorkbenchTypeOf`
@@ -36,13 +36,13 @@
  *   over R1-R43 covers all ten shell variants.
  * - `PackForRoute derives pack names from the Route record`: R30/R31/R5 ->
  *   `workbench`, R7 -> `electron`, R40/R18 -> `browser`, R3/R1/R33/R41 -> none;
- *   `RouteOfShell` equals `ShellTable[Variant].RouteId`.
+ *   `RouteOfShell` equals `ShellTable[Variant].RouteID`.
  * - `astro.config consumes RouteShell`: the config imports `BundledPages`,
  *   `Canonical`, `PackForRoute`, `PackList` from `./Source/Shell/RouteShell`
  *   and carries no hardcoded bundled-variant list or `Pack` env parse.
  * - `Maintain Pages and Build consume the Route record`: the `Route_Of` table
  *   in `Maintain/Configuration/Source/Build/Variant.rs` matches
- *   `ShellTable[Variant].RouteId` for every shell; `Apply_Shell` writes
+ *   `ShellTable[Variant].RouteID` for every shell; `Apply_Shell` writes
  *   `LandRoute`; `Knowledge/Pages.rs` resolves `--Variant` through
  *   `Route_Env` instead of passing a raw `Variant` env name.
  * - `BundledVariantFor selects pack names only when Boot`: `electron` for
@@ -135,19 +135,19 @@ describe("Sky RouteShell", () => {
 
 			expect(Row.Page.startsWith("/"), Variant).toBe(true);
 
-			const Entry = RouteCatalog[Row.RouteId];
+			const Entry = RouteCatalog[Row.RouteID];
 
-			expect(Entry, `${Variant} RouteId ${Row.RouteId}`).toBeDefined();
+			expect(Entry, `${Variant} RouteId ${Row.RouteID}`).toBeDefined();
 
 			expect(Row.Shape, `${Variant} Shape`).toEqual(Entry!.Shape);
 
 			expect(Row.Routes.length, `${Variant} Routes`).toBeGreaterThan(0);
 
-			for (const Id of Row.Routes) {
+			for (const ID of Row.Routes) {
 				expect(
-					RouteCatalog[Id],
+					RouteCatalog[ID],
 
-					`${Variant} route ${Id}`,
+					`${Variant} route ${ID}`,
 				).toBeDefined();
 			}
 
@@ -256,10 +256,10 @@ describe("Sky RouteShell", () => {
 			R8: "BrowserProxy",
 		};
 
-		for (const [Id, Variant] of Object.entries(Expected)) {
-			expect(ShellForRoute(Id), Id).toBe(Variant);
+		for (const [ID, Variant] of Object.entries(Expected)) {
+			expect(ShellForRoute(ID), ID).toBe(Variant);
 
-			expect(ShellForRoute(ResolveRoute({ LandRoute: Id })), Id).toBe(
+			expect(ShellForRoute(ResolveRoute({ LandRoute: ID })), ID).toBe(
 				Variant,
 			);
 		}
@@ -457,33 +457,33 @@ describe("Sky RouteShell", () => {
 		const Covered = new Set<string>();
 
 		for (let Index = 1; Index <= 43; Index += 1) {
-			const Id = `R${Index}`;
+			const ID = `R${Index}`;
 
-			if (Id === "R17") {
-				expect(() => PagesFor(Env({ LandRoute: Id })), Id).toThrow(
+			if (ID === "R17") {
+				expect(() => PagesFor(Env({ LandRoute: ID })), ID).toThrow(
 					/Workbench=Server requires Transport=ServerWS/,
 				);
 
 				continue;
 			}
 
-			const Pages = PagesFor(Env({ LandRoute: Id }));
+			const Pages = PagesFor(Env({ LandRoute: ID }));
 
-			expect(Pages.length, Id).toBeGreaterThan(0);
+			expect(Pages.length, ID).toBeGreaterThan(0);
 
-			expect(new Set(Pages).size, Id).toBe(Pages.length);
+			expect(new Set(Pages).size, ID).toBe(Pages.length);
 
 			for (const Page of Pages) {
-				expect(Variants, `${Id} page ${Page}`).toContain(Page);
+				expect(Variants, `${ID} page ${Page}`).toContain(Page);
 			}
 
-			expect(Pages, Id).toContain(ShellForRoute(Id));
+			expect(Pages, ID).toContain(ShellForRoute(ID));
 
-			if (ResolveRoute({ LandRoute: Id }).Shell === "Tauri") {
-				expect(Pages, Id).toContain("Mountain/WebviewHost");
+			if (ResolveRoute({ LandRoute: ID }).Shell === "Tauri") {
+				expect(Pages, ID).toContain("Mountain/WebviewHost");
 			}
 
-			const Booted = PagesFor(Env({ Boot: "true", LandRoute: Id }));
+			const Booted = PagesFor(Env({ Boot: "true", LandRoute: ID }));
 
 			for (const Bundled of [
 				"Bundled/Browser",
@@ -494,7 +494,7 @@ describe("Sky RouteShell", () => {
 
 				"Bundled/Workbench",
 			]) {
-				expect(Booted, `${Id} boot`).toContain(Bundled);
+				expect(Booted, `${ID} boot`).toContain(Bundled);
 			}
 
 			for (const Page of [...Pages, ...Booted]) Covered.add(Page);
@@ -532,7 +532,7 @@ describe("Sky RouteShell", () => {
 
 		for (const Variant of Variants) {
 			expect(RouteOfShell(Variant), Variant).toBe(
-				ShellTable[Variant].RouteId,
+				ShellTable[Variant].RouteID,
 			);
 		}
 	});
@@ -589,7 +589,7 @@ describe("Sky RouteShell", () => {
 			).toBeDefined();
 
 			expect(
-				ShellTable[Shell as keyof typeof ShellTable].RouteId,
+				ShellTable[Shell as keyof typeof ShellTable].RouteID,
 				Shell,
 			).toBe(Route);
 		}

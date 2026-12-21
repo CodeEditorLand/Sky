@@ -4,7 +4,7 @@
  * ## Contract
  *
  * - Default export `(Dependencies) -> Promise<void>` taking `Register`, `GetWorkbench`, `ShowProgress`, `UpdateProgress`, `DismissProgress`; awaits `Register` for eleven `SkyEvent` channels: `ProgressStart`, `ProgressUpdate`, `ProgressComplete`, `ProgressEnd`, `TerminalShow`, `TerminalHide`, `TerminalResize`, `TerminalCreate`, `TerminalData`, `TerminalExit` and `WorkSpacesChanged`.
- * - Progress: a `ProgressStart` with `cancellable === true` goes through `__CEL_SERVICES__.Progress.withProgress({ location: 15, cancellable: true, title })` when available, whose cancel callback sends `cocoon:notify` `progress.cancel` with `{ handle: Id }`; otherwise `ShowProgress` is called. `ProgressUpdate` reports through the tracked `Report` or falls back to `UpdateProgress`; `ProgressComplete` and `ProgressEnd` resolve the tracked entry or fall back to `DismissProgress`.
+ * - Progress: a `ProgressStart` with `cancellable === true` goes through `__CEL_SERVICES__.Progress.withProgress({ location: 15, cancellable: true, title })` when available, whose cancel callback sends `cocoon:notify` `progress.cancel` with `{ handle: ID }`; otherwise `ShowProgress` is called. `ProgressUpdate` reports through the tracked `Report` or falls back to `UpdateProgress`; `ProgressComplete` and `ProgressEnd` resolve the tracked entry or fall back to `DismissProgress`.
  * - Terminal: `TerminalShow` and `TerminalHide` execute `workbench.action.terminal.focus` and `workbench.action.closePanel`; `TerminalResize`, `TerminalCreate`, `TerminalData` and `TerminalExit` relay `cel:terminal:resize` (`{ cols, id, rows }`), `cel:terminal:create` (`{ id, name, pid }`), `cel:terminal:data` (`{ data, id }`) and `cel:terminal:exit` (`{ id }`).
  * - `TerminalData` whose string contains `\x1b]633;` is scanned for OSC 633 `A`/`B`/`C`/`D`/`E`/`P` sequences and reported through `MountainIPCInvoke` methods `localPty:setShellIntegrationActive`, `localPty:setInteracted`, `localPty:setCwd`, `localPty:shellExecutionStart` and `localPty:shellExecutionEnd`.
  * - `WorkSpacesChanged` relays `cel:workspaces:changed` with `{ added, folders, removed }`.
@@ -46,11 +46,11 @@ export default async (Dependencies: {
 
 	GetWorkbench: () => Workbench | null;
 
-	ShowProgress: (Id: string, Title?: string, Cancellable?: boolean) => void;
+	ShowProgress: (ID: string, Title?: string, Cancellable?: boolean) => void;
 
-	UpdateProgress: (Id: string, Message?: string, Increment?: number) => void;
+	UpdateProgress: (ID: string, Message?: string, Increment?: number) => void;
 
-	DismissProgress: (Id: string) => void;
+	DismissProgress: (ID: string) => void;
 }): Promise<void> => {
 	const {
 		Register,
@@ -100,7 +100,7 @@ export default async (Dependencies: {
 	};
 
 	/** Open a cancellable workbench notification; `false` when `IProgressService` is unavailable. */
-	const StartCancellableProgress = (Id: string, Title?: string): boolean => {
+	const StartCancellableProgress = (ID: string, Title?: string): boolean => {
 		const Svc = globalThis.__CEL_SERVICES__?.Progress;
 
 		if (typeof Svc?.withProgress !== "function") return false;
@@ -108,7 +108,7 @@ export default async (Dependencies: {
 		try {
 			// Placeholder entry so updates arriving before the task callback
 			// runs still resolve to this progress instead of falling through.
-			CancellableProgress.set(Id, { Resolve: () => {} });
+			CancellableProgress.set(ID, { Resolve: () => {} });
 
 			Svc.withProgress(
 				{
@@ -126,7 +126,7 @@ export default async (Dependencies: {
 					}): void;
 				}) =>
 					new Promise<void>((Resolve) => {
-						const Entry = CancellableProgress.get(Id);
+						const Entry = CancellableProgress.get(ID);
 
 						if (!Entry) {
 							// Completed or cancelled before the task ran.
@@ -141,27 +141,27 @@ export default async (Dependencies: {
 					}),
 
 				() => {
-					CancellableProgress.delete(Id);
+					CancellableProgress.delete(ID);
 
-					NotifyProgressCancel(Id);
+					NotifyProgressCancel(ID);
 				},
 			);
 
 			return true;
 		} catch {
-			CancellableProgress.delete(Id);
+			CancellableProgress.delete(ID);
 
 			return false;
 		}
 	};
 
 	/** Resolve and drop a tracked cancellable entry; `false` when the id is not tracked. */
-	const EndCancellableProgress = (Id: string): boolean => {
-		const Entry = CancellableProgress.get(Id);
+	const EndCancellableProgress = (ID: string): boolean => {
+		const Entry = CancellableProgress.get(ID);
 
 		if (!Entry) return false;
 
-		CancellableProgress.delete(Id);
+		CancellableProgress.delete(ID);
 
 		try {
 			Entry.Resolve();
@@ -239,9 +239,9 @@ export default async (Dependencies: {
 	});
 
 	/** Execute a workbench command by id, discarding its promise and any rejection. */
-	const TerminalCommand = (Id: string): void => {
+	const TerminalCommand = (ID: string): void => {
 		const Result = GetWorkbench()?.commands.executeCommand(
-			Id,
+			ID,
 		) as ExecResult;
 
 		Result?.catch?.(() => undefined);
@@ -324,7 +324,7 @@ export default async (Dependencies: {
 	const InteractedTerminals = new globalThis.Set<number>();
 
 	/** Parse OSC 633 sequences in one terminal data chunk and report them to Mountain; never throws. */
-	const NotifyShellOsc = (Id: number, Data: string): void => {
+	const NotifyShellOsc = (ID: number, Data: string): void => {
 		try {
 			const Tauri = TauriInvoke();
 
@@ -332,14 +332,14 @@ export default async (Dependencies: {
 
 			// OSC 633 ; A = prompt start → shell integration is active.
 			if (
-				!IntegrationActivated.has(Id) &&
+				!IntegrationActivated.has(ID) &&
 				Data.includes("\x1b]633;A\x07")
 			) {
-				IntegrationActivated.add(Id);
+				IntegrationActivated.add(ID);
 
 				Tauri("MountainIPCInvoke", {
 					method: "localPty:setShellIntegrationActive",
-					params: [Id],
+					params: [ID],
 				}).catch(() => {});
 			}
 
@@ -355,7 +355,7 @@ export default async (Dependencies: {
 
 				// Stash for the next D-event so it carries the cwd
 				// at the time of execution.
-				const Inflight = InflightExecution.get(Id) ?? {
+				const Inflight = InflightExecution.get(ID) ?? {
 					commandLine: "",
 
 					cwd: "",
@@ -363,11 +363,11 @@ export default async (Dependencies: {
 
 				Inflight.cwd = Cwd;
 
-				InflightExecution.set(Id, Inflight);
+				InflightExecution.set(ID, Inflight);
 
 				Tauri("MountainIPCInvoke", {
 					method: "localPty:setCwd",
-					params: [Id, Cwd],
+					params: [ID, Cwd],
 				}).catch(() => {});
 			}
 
@@ -380,7 +380,7 @@ export default async (Dependencies: {
 			while ((Match = OscCmdLinePattern.exec(Data)) !== null) {
 				const CommandLine = decodeURIComponent(Match[1] ?? "");
 
-				const Inflight = InflightExecution.get(Id) ?? {
+				const Inflight = InflightExecution.get(ID) ?? {
 					commandLine: "",
 
 					cwd: "",
@@ -388,7 +388,7 @@ export default async (Dependencies: {
 
 				Inflight.commandLine = CommandLine;
 
-				InflightExecution.set(Id, Inflight);
+				InflightExecution.set(ID, Inflight);
 			}
 
 			// OSC 633 ; B = command-input-begins. Stock VS Code marks the
@@ -398,14 +398,14 @@ export default async (Dependencies: {
 			// subscribers see `state.isInteractedWith` flip from false to
 			// true. Sticky: never re-notify or reset.
 			if (
-				!InteractedTerminals.has(Id) &&
+				!InteractedTerminals.has(ID) &&
 				Data.includes("\x1b]633;B\x07")
 			) {
-				InteractedTerminals.add(Id);
+				InteractedTerminals.add(ID);
 
 				Tauri("MountainIPCInvoke", {
 					method: "localPty:setInteracted",
-					params: [{ id: Id, interactedWith: true }],
+					params: [{ id: ID, interactedWith: true }],
 				}).catch(() => {});
 			}
 
@@ -416,7 +416,7 @@ export default async (Dependencies: {
 			// commandLine/cwd we've captured (often present from
 			// OSC 633 ; E which precedes C on integration-aware shells).
 			if (Data.includes("\x1b]633;C\x07")) {
-				const Inflight = InflightExecution.get(Id) ?? {
+				const Inflight = InflightExecution.get(ID) ?? {
 					commandLine: "",
 
 					cwd: "",
@@ -428,7 +428,7 @@ export default async (Dependencies: {
 						{
 							commandLine: Inflight.commandLine,
 							cwd: Inflight.cwd,
-							id: Id,
+							id: ID,
 						},
 					],
 				}).catch(() => {});
@@ -443,7 +443,7 @@ export default async (Dependencies: {
 				const ExitCode =
 					Match[1] !== undefined ? Number.parseInt(Match[1], 10) : -1;
 
-				const Inflight = InflightExecution.get(Id) ?? {
+				const Inflight = InflightExecution.get(ID) ?? {
 					commandLine: "",
 
 					cwd: "",
@@ -456,14 +456,14 @@ export default async (Dependencies: {
 							commandLine: Inflight.commandLine,
 							cwd: Inflight.cwd,
 							exitCode: Number.isFinite(ExitCode) ? ExitCode : -1,
-							id: Id,
+							id: ID,
 						},
 					],
 				}).catch(() => {});
 
 				// Reset the in-flight snapshot - the next command will
 				// re-populate via OSC 633 ; E or arrive directly at C.
-				InflightExecution.set(Id, {
+				InflightExecution.set(ID, {
 					commandLine: "",
 					cwd: Inflight.cwd,
 				});

@@ -108,20 +108,20 @@ export default async (Dependencies: {
 
 		for (const Entry of Changed) {
 			try {
-				const Uri = Entry?.uri;
+				const URI = Entry?.uri;
 
 				const RawMarkers: unknown[] = Array.isArray(Entry?.markers)
 					? Entry.markers
 					: [];
 
-				if (!Uri) continue;
+				if (!URI) continue;
 
 				const RealURI =
-					typeof Uri === "string"
-						? URICtor.parse(Uri)
-						: Uri && typeof (Uri as any).with === "function"
-							? Uri
-							: URICtor.from(Uri);
+					typeof URI === "string"
+						? URICtor.parse(URI)
+						: URI && typeof (URI as any).with === "function"
+							? URI
+							: URICtor.from(URI);
 
 				// Revive relatedInformation resource URIs so MarkersView
 				// label service can render related-info links.

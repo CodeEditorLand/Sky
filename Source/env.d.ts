@@ -31,7 +31,7 @@ declare global {
 			) => Promise<() => void>;
 		};
 
-		shell?: { open?: (Url: string) => Promise<unknown> };
+		shell?: { open?: (URL: string) => Promise<unknown> };
 
 		dialog?: {
 			open?: (Options?: unknown) => Promise<unknown>;

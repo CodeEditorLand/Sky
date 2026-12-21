@@ -66,11 +66,11 @@ export default async (Dependencies: {
 			try {
 				const Key = Entry?.decorationTypeKey;
 
-				const Uri = Entry?.uri;
+				const URI = Entry?.uri;
 
 				const RangesOrOptions = Entry?.rangesOrOptions ?? [];
 
-				if (!Key || !Uri) continue;
+				if (!Key || !URI) continue;
 
 				const Editors: any[] =
 					CodeEditorService?.listCodeEditors?.() ?? [];
@@ -84,7 +84,7 @@ export default async (Dependencies: {
 						// Full-URI equality only - suffix matching bled
 						// decorations into unrelated editors that merely
 						// share a basename (e.g. every `index.ts`).
-						if (EditorURI !== Uri) {
+						if (EditorURI !== URI) {
 							continue;
 						}
 
@@ -123,7 +123,7 @@ export default async (Dependencies: {
 					ToMountain(
 						"sky-bridge",
 
-						`[SkyBridge] decoration/set-ranges: no editor matches ${Uri}`,
+						`[SkyBridge] decoration/set-ranges: no editor matches ${URI}`,
 					);
 				}
 			} catch {
@@ -140,11 +140,11 @@ export default async (Dependencies: {
 
 		const CodeEditorService = (Services as any)?.CodeEditorService;
 
-		const Uri = Payload?.uri;
+		const URI = Payload?.uri;
 
 		const Edits: any[] = Array.isArray(Payload?.edits) ? Payload.edits : [];
 
-		if (!Uri || !Edits.length) return;
+		if (!URI || !Edits.length) return;
 
 		const Editors: any[] = CodeEditorService?.listCodeEditors?.() ?? [];
 
@@ -156,7 +156,7 @@ export default async (Dependencies: {
 
 				// Full-URI equality only - suffix matching applied edits
 				// to unrelated editors that merely share a basename.
-				if (EditorURI !== Uri) continue;
+				if (EditorURI !== URI) continue;
 
 				Matched = true;
 
@@ -208,7 +208,7 @@ export default async (Dependencies: {
 			ToMountain(
 				"sky-bridge",
 
-				`[SkyBridge] editor/apply-text-edits: no editor matches ${Uri}`,
+				`[SkyBridge] editor/apply-text-edits: no editor matches ${URI}`,
 			);
 		}
 	});
@@ -252,9 +252,9 @@ export default async (Dependencies: {
 			CodeEditorService.onDidChangeActiveCodeEditor((Ed: any) => {
 				// Fire active-editor IPC (was the first standalone subscription).
 				try {
-					const Uri = Ed?.getModel?.()?.uri?.toString?.();
+					const URI = Ed?.getModel?.()?.uri?.toString?.();
 
-					if (Uri) {
+					if (URI) {
 						const Sels = Ed?.getSelections?.() ?? [];
 
 						Invoke("MountainIPCInvoke", {
@@ -262,7 +262,7 @@ export default async (Dependencies: {
 							params: [
 								{
 									selections: Sels,
-									uri: Uri,
+									uri: URI,
 									viewColumn: GetViewColumn(),
 								},
 							],
@@ -288,9 +288,9 @@ export default async (Dependencies: {
 
 				const D = Ed.onDidChangeCursorSelection?.((E: any) => {
 					try {
-						const Uri = Ed.getModel?.()?.uri?.toString?.();
+						const URI = Ed.getModel?.()?.uri?.toString?.();
 
-						if (!Uri) return;
+						if (!URI) return;
 
 						const Sels = E?.selection
 							? [E.selection, ...(E.secondarySelections ?? [])]
@@ -301,7 +301,7 @@ export default async (Dependencies: {
 							params: [
 								{
 									selections: Sels,
-									uri: Uri,
+									uri: URI,
 									viewColumn: GetViewColumn(),
 								},
 							],
@@ -324,9 +324,9 @@ export default async (Dependencies: {
 						ScrollFlushTimer = null;
 
 						try {
-							const Uri = Ed.getModel?.()?.uri?.toString?.();
+							const URI = Ed.getModel?.()?.uri?.toString?.();
 
-							if (!Uri) return;
+							if (!URI) return;
 
 							const VisibleRanges =
 								typeof Ed.getVisibleRanges === "function"
@@ -337,7 +337,7 @@ export default async (Dependencies: {
 								method: "sky:editor:visibleRangesChanged",
 								params: [
 									{
-										uri: Uri,
+										uri: URI,
 										viewColumn: GetViewColumn(),
 										visibleRanges: VisibleRanges,
 									},
@@ -357,9 +357,9 @@ export default async (Dependencies: {
 				// fires for extensions reading active editor options.
 				Ed.onDidChangeConfiguration?.((E: any) => {
 					try {
-						const Uri = Ed.getModel?.()?.uri?.toString?.();
+						const URI = Ed.getModel?.()?.uri?.toString?.();
 
-						if (!Uri) return;
+						if (!URI) return;
 
 						const ResolvedOptions = Ed.getOptions?.();
 
@@ -385,7 +385,7 @@ export default async (Dependencies: {
 												? TabSize
 												: undefined,
 									},
-									uri: Uri,
+									uri: URI,
 									viewColumn: GetViewColumn(),
 								},
 							],
@@ -545,14 +545,14 @@ export default async (Dependencies: {
 			};
 
 			/** Sends the full model text as the fallback payload. */
-			const SendFullContent = (Ed: any, Uri: string, Version: number) => {
+			const SendFullContent = (Ed: any, URI: string, Version: number) => {
 				try {
 					const Content = Ed?.getModel?.()?.getValue?.() ?? "";
 
 					Invoke("MountainIPCInvoke", {
 						method: "sky:model:contentChanged",
 						params: [
-							{ content: Content, uri: Uri, version: Version },
+							{ content: Content, uri: URI, version: Version },
 						],
 					}).catch(() => {});
 				} catch {
@@ -564,29 +564,29 @@ export default async (Dependencies: {
 			const FlushChanges = (Ed: any) => {
 				const Model = Ed?.getModel?.();
 
-				const Uri = Model?.uri?.toString?.();
+				const URI = Model?.uri?.toString?.();
 
-				if (!Uri) return;
+				if (!URI) return;
 
 				const Version = Model?.getVersionId?.() ?? 1;
 
-				if (LastFlushedVersion.get(Uri) === Version) {
-					PendingBatches.delete(Uri);
+				if (LastFlushedVersion.get(URI) === Version) {
+					PendingBatches.delete(URI);
 
-					ForceFull.delete(Uri);
+					ForceFull.delete(URI);
 
 					return;
 				}
 
-				const PreviousVersion = LastFlushedVersion.get(Uri);
+				const PreviousVersion = LastFlushedVersion.get(URI);
 
-				const Forced = ForceFull.has(Uri);
+				const Forced = ForceFull.has(URI);
 
-				ForceFull.delete(Uri);
+				ForceFull.delete(URI);
 
-				let Batches = PendingBatches.get(Uri) ?? [];
+				let Batches = PendingBatches.get(URI) ?? [];
 
-				PendingBatches.delete(Uri);
+				PendingBatches.delete(URI);
 
 				// Prefer the runtime's accumulated changes when available; they
 				// may be coalesced more tightly than our per-event accumulator.
@@ -646,10 +646,10 @@ export default async (Dependencies: {
 					ChangeCount <= MaxDeltaChanges &&
 					DeltaBytes <= MaxDeltaBytes;
 
-				LastFlushedVersion.set(Uri, Version);
+				LastFlushedVersion.set(URI, Version);
 
 				if (!UseDelta) {
-					SendFullContent(Ed, Uri, Version);
+					SendFullContent(Ed, URI, Version);
 
 					return;
 				}
@@ -659,7 +659,7 @@ export default async (Dependencies: {
 						? {
 								changes: Batches[0]!.changes,
 
-								uri: Uri,
+								uri: URI,
 
 								version: Version,
 							}
@@ -669,7 +669,7 @@ export default async (Dependencies: {
 									version: Batch.version,
 								})),
 
-								uri: Uri,
+								uri: URI,
 
 								version: Version,
 							};
@@ -680,7 +680,7 @@ export default async (Dependencies: {
 					method: "sky:model:contentChanged",
 					params: [Payload],
 				}).catch(() => {
-					SendFullContent(Ed, Uri, Version);
+					SendFullContent(Ed, URI, Version);
 				});
 			};
 
@@ -693,9 +693,9 @@ export default async (Dependencies: {
 				const D = Ed.onDidChangeModelContent?.((E: any) => {
 					const Model = Ed?.getModel?.();
 
-					const Uri = Model?.uri?.toString?.() ?? "";
+					const URI = Model?.uri?.toString?.() ?? "";
 
-					if (!Uri) return;
+					if (!URI) return;
 
 					const Version =
 						typeof E?.versionId === "number"
@@ -704,7 +704,7 @@ export default async (Dependencies: {
 
 					// Dedupe by version: repeated events for the same model
 					// version carry nothing new.
-					const Flushed = LastFlushedVersion.get(Uri);
+					const Flushed = LastFlushedVersion.get(URI);
 
 					if (Flushed !== undefined && Version <= Flushed) return;
 
@@ -712,11 +712,11 @@ export default async (Dependencies: {
 
 					if (!Changes.length) {
 						// No delta available: this window must send full text.
-						PendingBatches.delete(Uri);
+						PendingBatches.delete(URI);
 
-						ForceFull.add(Uri);
-					} else if (!ForceFull.has(Uri)) {
-						const Queued = PendingBatches.get(Uri) ?? [];
+						ForceFull.add(URI);
+					} else if (!ForceFull.has(URI)) {
+						const Queued = PendingBatches.get(URI) ?? [];
 
 						const Last = Queued.length
 							? Queued[Queued.length - 1]!.version
@@ -726,17 +726,17 @@ export default async (Dependencies: {
 
 						Queued.push({ changes: Changes, version: Version });
 
-						PendingBatches.set(Uri, Queued);
+						PendingBatches.set(URI, Queued);
 					}
 
-					if (PendingChanges.has(Uri))
-						clearTimeout(PendingChanges.get(Uri)!);
+					if (PendingChanges.has(URI))
+						clearTimeout(PendingChanges.get(URI)!);
 
 					PendingChanges.set(
-						Uri,
+						URI,
 
 						setTimeout(() => {
-							PendingChanges.delete(Uri);
+							PendingChanges.delete(URI);
 
 							FlushChanges(Ed);
 						}, 300),
@@ -773,20 +773,20 @@ export default async (Dependencies: {
 			// editor be re-wired.
 			CodeEditorService.onCodeEditorRemove?.((Ed: any) => {
 				try {
-					const Uri = Ed?.getModel?.()?.uri?.toString?.() ?? "";
+					const URI = Ed?.getModel?.()?.uri?.toString?.() ?? "";
 
-					if (Uri) {
-						const Pending = PendingChanges.get(Uri);
+					if (URI) {
+						const Pending = PendingChanges.get(URI);
 
 						if (Pending !== undefined) clearTimeout(Pending);
 
-						PendingChanges.delete(Uri);
+						PendingChanges.delete(URI);
 
-						PendingBatches.delete(Uri);
+						PendingBatches.delete(URI);
 
-						ForceFull.delete(Uri);
+						ForceFull.delete(URI);
 
-						LastFlushedVersion.delete(Uri);
+						LastFlushedVersion.delete(URI);
 					}
 
 					ContentDisposables.get(Ed)?.();
@@ -821,9 +821,9 @@ export default async (Dependencies: {
 				try {
 					const Resource = E?.model?.resource ?? E?.resource;
 
-					const Uri = Resource?.toString?.() ?? null;
+					const URI = Resource?.toString?.() ?? null;
 
-					if (!Uri) return;
+					if (!URI) return;
 
 					const VersionID =
 						E?.model?.textEditorModel?.getVersionId?.() ??
@@ -833,7 +833,7 @@ export default async (Dependencies: {
 						method: "textFile:save",
 						params: [
 							{
-								external: Uri,
+								external: URI,
 								fsPath: Resource?.fsPath,
 								path: Resource?.path,
 								versionId: VersionID,
@@ -996,22 +996,22 @@ export default async (Dependencies: {
 						EditorService.visibleEditorPanes ??
 						[];
 
-					const Uris: string[] = [];
+					const URIs: string[] = [];
 
 					for (const Pane of Visible) {
 						try {
-							const Uri =
+							const URI =
 								Pane?.getModel?.()?.uri?.toString?.() ??
 								Pane?.input?.resource?.toString?.() ??
 								Pane?.input?.editorInput?.resource?.toString?.();
 
-							if (Uri) Uris.push(Uri);
+							if (URI) URIs.push(URI);
 						} catch {
 							/* one pane failed, keep iterating */
 						}
 					}
 
-					const Serialized = Uris.join("\n");
+					const Serialized = URIs.join("\n");
 
 					if (Serialized === LastVisibleSerialized) return;
 
@@ -1019,7 +1019,7 @@ export default async (Dependencies: {
 
 					Invoke("MountainIPCInvoke", {
 						method: "sky:editor:visibleChanged",
-						params: [{ uris: Uris }],
+						params: [{ uris: URIs }],
 					}).catch(() => {});
 				} catch {
 					/* swallow - workbench may be tearing down */
@@ -1137,12 +1137,12 @@ export default async (Dependencies: {
 				TargetGroup: any,
 			) => {
 				try {
-					const Uri =
+					const URI =
 						MovedEditor?.resource?.toString?.() ??
 						MovedEditor?.editorInput?.resource?.toString?.() ??
 						null;
 
-					if (!Uri) return;
+					if (!URI) return;
 
 					// Destination group's index → 1-based viewColumn.
 					// Fall back to current activeGroup index if target
@@ -1157,7 +1157,7 @@ export default async (Dependencies: {
 
 					Invoke("MountainIPCInvoke", {
 						method: "sky:editor:viewColumnChanged",
-						params: [{ uri: Uri, viewColumn: DestIdx + 1 }],
+						params: [{ uri: URI, viewColumn: DestIdx + 1 }],
 					}).catch(() => {});
 				} catch {
 					/* swallow */
@@ -1208,14 +1208,14 @@ export default async (Dependencies: {
 
 		if (!CodeEditorService) return;
 
-		const Uri = Payload?.uri;
+		const URI = Payload?.uri;
 
 		const R = Payload?.range;
 
 		// Center
 		const RevealType = Payload?.revealType ?? 1;
 
-		if (!Uri || !R) return;
+		if (!URI || !R) return;
 
 		const Editors: any[] = CodeEditorService.listCodeEditors?.() ?? [];
 
@@ -1227,7 +1227,7 @@ export default async (Dependencies: {
 
 				// Full-URI equality only - suffix matching scrolled
 				// unrelated editors that merely share a basename.
-				if (EdURI !== Uri) continue;
+				if (EdURI !== URI) continue;
 
 				Matched = true;
 
@@ -1255,7 +1255,7 @@ export default async (Dependencies: {
 			ToMountain(
 				"sky-bridge",
 
-				`[SkyBridge] editor/revealRange: no editor matches ${Uri}`,
+				`[SkyBridge] editor/revealRange: no editor matches ${URI}`,
 			);
 		}
 	});

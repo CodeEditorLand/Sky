@@ -126,7 +126,7 @@ graph LR
 
 **Shell Variants, Routed Once** - Ten variants are declared in
 `Source/Shell/RouteShell.ts` as `ShellTable`: each row maps a shell onto Wind's
-single Route manifest (`RouteCatalog[RouteId].Shape` - `Shell`/`Workbench`/
+single Route manifest (`RouteCatalog[RouteID].Shape` - `Shell`/`Workbench`/
 `ExtensionHost`/`Transport`/`Compile` are read, never copied) plus the route ids
 the shell serves, its page URL and its bundled pack. `Source/Shell/Variants.ts`
 is a thin facade over `RouteShell`; `Source/pages/[...Variant].astro` emits

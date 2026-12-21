@@ -242,22 +242,22 @@ const RunOnce = async (): Promise<SmokeTestSummary> => {
 
 	const Known = await ListKnownCommands(Host);
 
-	const MissingIds: string[] = [];
+	const MissingIDs: string[] = [];
 
 	for (const Entry of Catalog) {
 		if (!Known.has(Entry.CommandIdentifier)) {
-			MissingIds.push(Entry.CommandIdentifier);
+			MissingIDs.push(Entry.CommandIdentifier);
 		}
 	}
 
 	return {
 		elapsedMilliseconds: Math.round(performance.now() - Started),
 
-		known: Catalog.length - MissingIds.length,
+		known: Catalog.length - MissingIDs.length,
 
-		missing: MissingIds.length,
+		missing: MissingIDs.length,
 
-		missingIds: MissingIds,
+		missingIds: MissingIDs,
 
 		total: Catalog.length,
 	};

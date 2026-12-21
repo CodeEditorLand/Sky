@@ -354,11 +354,11 @@ let BuildOpenArg: (Source: unknown) => unknown = (S) => S;
 // placeholders until hydration replaces them.
 let OutputChannels = new Map<string, string[]>();
 
-/** Return the output channel buffer for `<Id>`, creating it when absent. */
-let GetOrCreateChannel: (Id: string, Name?: string) => string[] = (Id) => {
-	if (!OutputChannels.has(Id)) OutputChannels.set(Id, []);
+/** Return the output channel buffer for `<ID>`, creating it when absent. */
+let GetOrCreateChannel: (ID: string, Name?: string) => string[] = (ID) => {
+	if (!OutputChannels.has(ID)) OutputChannels.set(ID, []);
 
-	return OutputChannels.get(Id)!;
+	return OutputChannels.get(ID)!;
 };
 
 // ============================================================================

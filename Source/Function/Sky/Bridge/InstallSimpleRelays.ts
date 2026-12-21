@@ -142,17 +142,17 @@ const Relays: Array<readonly [string, Handler]> = [
 				const Monaco =
 					(globalThis as any).monaco ?? (window as any).monaco;
 
-				const Uri = String(Payload?.uri ?? "");
+				const URI = String(Payload?.uri ?? "");
 
 				const Language = String(
 					Payload?.languageId ?? Payload?.language ?? "",
 				);
 
-				if (!Uri || !Language) return;
+				if (!URI || !Language) return;
 
 				const ParsedURI =
 					Services?.URI && typeof Services.URI.parse === "function"
-						? Services.URI.parse(Uri)
+						? Services.URI.parse(URI)
 						: null;
 
 				const Model = (() => {

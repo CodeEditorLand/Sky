@@ -1,21 +1,22 @@
 {
 	"name": "@codeeditorland/sky",
 	"version": "0.0.1",
-	"description": "Sky 🌌",
+	"type": "module",
+	"description": "Sky 🌌 - The webview workbench frontend for Land.",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/CodeEditorLand/Sky.git"
 	},
-	"homepage": "https://GitHub.Com/CodeEditorLand/Sky?tab=readme-ov-file",
+	"homepage": "https://github.com/CodeEditorLand/Sky?tab=readme-ov-file",
 	"bugs": {
-		"url": "https://GitHub.Com/CodeEditorLand/Sky/issues"
+		"url": "https://github.com/CodeEditorLand/Sky/issues"
 	},
 	"author": {
 		"name": "Source 🖋️ Open 👐🏻",
 		"email": "Source/Open@Editor.Land",
 		"url": "https://Editor.Land"
 	},
-	"license": "SEE LICENSE IN LICENSE",
+	"license": "CC0-1.0",
 	"private": true,
 	"keywords": [
 		"astro",

@@ -158,9 +158,7 @@ export default async (Dependencies: {
 	// (1=Info, 2=Warning, 3=Error).
 	await Register(SkyEvent.SecurityIncident, (Payload: unknown) => {
 		try {
-			const Services = GetServices();
-
-			const Notification = Services?.Notification;
+			const Notification = GetServices()?.Notification;
 
 			if (Notification) {
 				const Fields = Payload as Record<string, unknown> | undefined;

@@ -109,9 +109,7 @@ export default async (Dependencies: {
 
 	if (Register) {
 		void Register("sky://search/progress", (Payload: any) => {
-			const ID = String(Payload?.clientId ?? "");
-
-			const Handler = ProgressHandlers.get(ID);
+			const Handler = ProgressHandlers.get(String(Payload?.clientId ?? ""));
 
 			if (Handler && Array.isArray(Payload?.files)) {
 				Handler(Payload.files);
@@ -131,9 +129,7 @@ export default async (Dependencies: {
 
 		if (typeof Folder === "string") return Folder;
 
-		const Path = Folder?.fsPath ?? Folder?.path ?? "";
-
-		return Path || null;
+		return (Folder?.fsPath ?? Folder?.path ?? "") || null;
 	};
 
 	// `URI` lookup is re-resolved at every result construction so a
@@ -190,9 +186,7 @@ export default async (Dependencies: {
 	// A flat per-hit fallback (`uri`, `lineNumber`, `preview`) is also
 	// accepted when `matches` is absent.
 	const MatchFromHit = (Hit: any) => {
-		const Raw = String(Hit?.resource ?? Hit?.uri ?? "");
-
-		const OSPath = Raw.replace(/^file:\/\//, "");
+		const OSPath = String(Hit?.resource ?? Hit?.uri ?? "").replace(/^file:\/\//, "");
 		type LineHit = {
 			preview: string;
 
@@ -289,8 +283,9 @@ export default async (Dependencies: {
 
 				const PreviewLine = M.contextBefore.length;
 
-				const RangeLocations =
-					M.columns.length > 0
+				return {
+					previewText: PreviewText,
+					rangeLocations: M.columns.length > 0
 						? M.columns.map((C) => ({
 								preview: {
 									endColumn: C.end,
@@ -320,11 +315,7 @@ export default async (Dependencies: {
 										startLineNumber: SourceLine,
 									},
 								},
-							];
-
-				return {
-					previewText: PreviewText,
-					rangeLocations: RangeLocations,
+							],
 				};
 			}),
 		};
@@ -532,7 +523,7 @@ export default async (Dependencies: {
 		},
 	};
 
-	const RegisterLandSearchProvider = () => {
+	(() => {
 		const Services = GetServices();
 		if (!Services?.Search?.registerSearchResultProvider) return false;
 
@@ -557,7 +548,5 @@ export default async (Dependencies: {
 			}).catch(() => {});
 			return false;
 		}
-	};
-
-	RegisterLandSearchProvider();
+	})();
 };

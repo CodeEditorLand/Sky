@@ -25,9 +25,7 @@ export default async (Dependencies: {
 }): Promise<void> => {
 	const { GetServices, Invoke } = Dependencies;
 
-	const Services = GetServices();
-
-	const LanguageFeatures = (Services as any)?.LanguageFeatures;
+	const LanguageFeatures = (GetServices() as any)?.LanguageFeatures;
 
 	if (!LanguageFeatures?.inlineCompletionsProvider?.register) {
 		return;
@@ -88,11 +86,9 @@ export default async (Dependencies: {
 						],
 					})) as { items?: unknown[] } | null | undefined;
 
-					const RawItems = Array.isArray(Response?.items)
+					return { items: (Array.isArray(Response?.items)
 						? (Response!.items as any[])
-						: [];
-
-					const Items = RawItems.map((Item: any) => {
+						: []).map((Item: any) => {
 						// Only wrap as { snippet } when the provider explicitly
 						// marks it as a snippet. Wrapping every completion as a
 						// snippet causes literal `$` and `\` characters to be
@@ -115,9 +111,7 @@ export default async (Dependencies: {
 							insertText: InsertText,
 							range: Item?.range,
 						};
-					});
-
-					return { items: Items };
+					}) };
 				} catch {
 					return { items: [] };
 				}

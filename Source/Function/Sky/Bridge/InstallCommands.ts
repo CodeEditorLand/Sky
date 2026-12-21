@@ -81,16 +81,12 @@ export default async (Dependencies: {
 
 		const ID = String(Payload?.id ?? Payload?.commandId ?? "");
 
-		const Arguments = Array.isArray(Payload?.args) ? Payload.args : [];
-
 		try {
-			const Result = await Services.Commands.executeCommand(
-				ID,
-				...Arguments,
-			);
-
 			if (RequestIdentifier) {
-				void ResolveUIRequest(RequestIdentifier, Result ?? null);
+				void ResolveUIRequest(RequestIdentifier, (await Services.Commands.executeCommand(
+				ID,
+				...Array.isArray(Payload?.args) ? Payload.args : [],
+			)) ?? null);
 			}
 		} catch (Error) {
 			ToMountain(
@@ -125,11 +121,9 @@ export default async (Dependencies: {
 				ID,
 
 				(...AllArguments: unknown[]) => {
-					const CallerArguments = AllArguments.slice(1);
-
 					return Invoke("ResolveUIRequest", {
 						RequestID: `command:${ID}`,
-						Result: { args: CallerArguments, cid: ID },
+						Result: { args: AllArguments.slice(1), cid: ID },
 					}).catch(() => undefined);
 				},
 			);

@@ -292,9 +292,7 @@ export const AutoDiagnoseInput = (): void => {
 		"beforeinput",
 
 		(e) => {
-			const Tgt = e.target;
-
-			if (!(Tgt instanceof HTMLTextAreaElement)) return;
+			if (!(e.target instanceof HTMLTextAreaElement)) return;
 
 			Tick("beforeinput");
 

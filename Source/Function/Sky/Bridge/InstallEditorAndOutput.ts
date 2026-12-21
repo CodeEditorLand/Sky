@@ -109,28 +109,22 @@ export default async (Dependencies: {
 
 					const Scheme = Raw._scheme ?? Raw.scheme ?? "file";
 
-					const Authority = Raw._authority ?? Raw.authority ?? "";
-
-					const Path = Raw._path ?? Raw.path ?? "";
-
 					if (URICtor?.from)
 						return URICtor.from({
-							authority: Authority,
-							path: Path,
+							authority: Raw._authority ?? Raw.authority ?? "",
+							path: Raw._path ?? Raw.path ?? "",
 							scheme: Scheme,
 						});
 
 					return Raw;
 				};
 
-				const ResourceEdits = Entries.filter(
+				await BulkEdit.apply(Entries.filter(
 					(E: any) => E?.resource || E?.uri,
 				).map((E: any) => ({
 					edits: (E.edits ?? E.textEdits ?? []) as any[],
 					resource: ExtractURIForBulk(E.resource ?? E.uri),
-				}));
-
-				await BulkEdit.apply(ResourceEdits);
+				})));
 
 				return { Applied: true, Bulk: true };
 			} catch {
@@ -209,7 +203,7 @@ export default async (Dependencies: {
 
 				if (!Model) continue;
 
-				const Ops = TextEdits.map((E: any) => {
+				Model.applyEdits?.(TextEdits.map((E: any) => {
 					const R = E.range ?? E._range ?? {};
 
 					const S = R._start ?? R.start ?? {};
@@ -226,9 +220,7 @@ export default async (Dependencies: {
 						},
 						text: E.newText ?? E.text ?? "",
 					};
-				});
-
-				Model.applyEdits?.(Ops);
+				}));
 
 				Applied = true;
 			} catch {
@@ -244,7 +236,7 @@ export default async (Dependencies: {
 
 		const Services: any = (globalThis as any).__CEL_SERVICES__;
 
-		const ActiveEditorCount = (() => {
+		if (Workbench && (() => {
 			try {
 				const Editor = Services?.Editor;
 
@@ -260,9 +252,7 @@ export default async (Dependencies: {
 			}
 
 			return -1;
-		})();
-
-		if (Workbench && ActiveEditorCount !== 0) {
+		})() !== 0) {
 			try {
 				await Workbench.commands.executeCommand(
 					"workbench.action.closeActiveEditor",
@@ -451,9 +441,7 @@ export default async (Dependencies: {
 						typeof E._type === "number" ||
 						typeof E._type === "string"
 					) {
-						const Type = Number(E._type);
-
-						if (Type === 2) {
+						if (Number(E._type) === 2) {
 							// Text edit: normalize TextEdit from extHostTypes format
 							const URI = NormalizeURI(E.uri);
 
@@ -510,12 +498,9 @@ export default async (Dependencies: {
 										: JSON.stringify(URI);
 
 								const Entry = NormalizedEdits.find((X: any) => {
-									const XKey =
-										typeof X.resource === "string"
+									return (typeof X.resource === "string"
 											? X.resource
-											: JSON.stringify(X.resource);
-
-									return XKey === URIKey;
+											: JSON.stringify(X.resource)) === URIKey;
 								});
 
 								if (Entry) {
@@ -557,8 +542,6 @@ export default async (Dependencies: {
 
 					return;
 				}
-
-				const Applied = ApplyResult.Applied;
 
 				// Fire-and-forget workbench file-ops (create/rename/delete).
 				// Collect from both Payload?.fileEdits (legacy) and _edits with _type=1.
@@ -648,7 +631,7 @@ export default async (Dependencies: {
 				void ResolveUIRequest(
 					RequestIdentifier,
 
-					Applied || RawEdits.length === 0 ? true : true,
+					ApplyResult.Applied || RawEdits.length === 0 ? true : true,
 				);
 			} catch (Error) {
 				ToMountain(
@@ -834,14 +817,10 @@ export default async (Dependencies: {
 
 		const Text = String(Payload?.text ?? Payload?.value ?? "");
 
-		const Lines = GetOrCreateChannel(Channel);
-
-		Lines.push(Text);
+		GetOrCreateChannel(Channel).push(Text);
 
 		try {
-			const Services: any = (globalThis as any).__CEL_SERVICES__;
-
-			Services?.Output?.getChannel?.(Channel)?.append?.(Text);
+			((globalThis as any).__CEL_SERVICES__ satisfies any)?.Output?.getChannel?.(Channel)?.append?.(Text);
 		} catch {
 			/* swallow - never throw out of an append; the in-memory
 			   snapshot above keeps the bridge consistent */
@@ -864,9 +843,7 @@ export default async (Dependencies: {
 		OutputChannels.set(Channel, []);
 
 		try {
-			const Services: any = (globalThis as any).__CEL_SERVICES__;
-
-			Services?.Output?.getChannel?.(Channel)?.clear?.();
+			((globalThis as any).__CEL_SERVICES__ satisfies any)?.Output?.getChannel?.(Channel)?.clear?.();
 		} catch {
 			/* swallow */
 		}
@@ -888,9 +865,7 @@ export default async (Dependencies: {
 		OutputChannels.set(Channel, [Text]);
 
 		try {
-			const Services: any = (globalThis as any).__CEL_SERVICES__;
-
-			Services?.Output?.getChannel?.(Channel)?.replace?.(Text);
+			((globalThis as any).__CEL_SERVICES__ satisfies any)?.Output?.getChannel?.(Channel)?.replace?.(Text);
 		} catch {
 			/* swallow */
 		}
@@ -902,8 +877,6 @@ export default async (Dependencies: {
 		const Channel = String(
 			Payload?.channel ?? Payload?.id ?? Payload?.handle ?? "",
 		);
-
-		const PreserveFocus = Payload?.preserveFocus === true;
 
 		// Prefer the live IOutputService - `showChannel(id, preserveFocus)`
 		// reveals the panel AND switches to the requested channel, which
@@ -919,7 +892,7 @@ export default async (Dependencies: {
 				const Result = Services.Output.showChannel(
 					Channel,
 
-					PreserveFocus,
+					Payload?.preserveFocus === true,
 				);
 
 				if (Result && typeof Result.catch === "function") {

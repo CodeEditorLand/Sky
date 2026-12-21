@@ -116,9 +116,7 @@ const ResolveQueryFlag = (): boolean => {
 	try {
 		if (typeof window === "undefined") return false;
 
-		const Params = new URLSearchParams(window.location.search);
-
-		const Flag = Params.get("Smoke");
+		const Flag = new URLSearchParams(window.location.search).get("Smoke");
 
 		return Flag === "1" || Flag === "true";
 	} catch {
@@ -165,9 +163,7 @@ const ShouldRunSmokeTest = (): boolean => {
 /** Pick the command host from `__CEL_WORKBENCH__.commands`, then `__CEL_SERVICES__.Commands`; `null` when neither exposes `executeCommand`. */
 const ResolveCommandHost = (): CommandHostShape | null => {
 	try {
-		const Globals = globalThis as Record<string, unknown>;
-
-		const Workbench = Globals["__CEL_WORKBENCH__"] as
+		const Workbench = globalThis as Record<string, unknown>["__CEL_WORKBENCH__"] as
 			{ commands?: CommandHostShape } | undefined;
 
 		if (Workbench?.commands?.executeCommand) return Workbench.commands;
@@ -176,9 +172,7 @@ const ResolveCommandHost = (): CommandHostShape | null => {
 	}
 
 	try {
-		const Globals = globalThis as Record<string, unknown>;
-
-		const Services = Globals["__CEL_SERVICES__"] as
+		const Services = globalThis as Record<string, unknown>["__CEL_SERVICES__"] as
 			{ Commands?: CommandHostShape } | undefined;
 
 		if (Services?.Commands?.executeCommand) return Services.Commands;
@@ -196,9 +190,7 @@ const ListKnownCommands = async (
 	if (typeof host.getCommands !== "function") return new Set();
 
 	try {
-		const All = await host.getCommands(false);
-
-		return new Set(All);
+		return new Set(await host.getCommands(false));
 	} catch {
 		return new Set();
 	}
@@ -293,9 +285,7 @@ export const RunCommandCatalogSmokeTest = async (): Promise<void> => {
 	if (!ShouldRunSmokeTest()) return;
 
 	try {
-		const Summary = await RunOnce();
-
-		ReportSummary(Summary);
+		ReportSummary(await RunOnce());
 	} catch (Cause) {
 		try {
 			console.warn(

@@ -263,9 +263,7 @@ export default async (Dependencies: {
 
 			const RootBasename = (() => {
 				try {
-					const Cleaned = RootURIPath.replace(/^file:\/\//, "");
-					const Trimmed = Cleaned.replace(/\/+$/, "");
-					const Last = Trimmed.split("/").filter(Boolean).pop();
+					const Last = RootURIPath.replace(/^file:\/\//, "").replace(/\/+$/, "").split("/").filter(Boolean).pop();
 					return Last && Last.length > 0 ? Last : "";
 				} catch {
 					return "";

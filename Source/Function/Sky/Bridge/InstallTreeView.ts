@@ -226,9 +226,7 @@ export default async (Dependencies: {
 
 		TreeView.dataProvider = {
 			async getChildren(Element?: { handle?: string }) {
-				const Items = await ProvideChildren(ViewID, Element);
-
-				return Items as any[];
+				return (await ProvideChildren(ViewID, Element)) as any[];
 			},
 		};
 
@@ -272,9 +270,7 @@ export default async (Dependencies: {
 
 	/** Resolves the tree view for `ViewID` and attaches to it when present. */
 	const AttachDataProvider = (ViewID: string): void => {
-		const Services = GetServices();
-
-		const GetTreeView = Services?.TreeViewByViewId;
+		const GetTreeView = GetServices()?.TreeViewByViewId;
 
 		const TreeView =
 			typeof GetTreeView === "function" ? GetTreeView(ViewID) : null;
@@ -346,9 +342,7 @@ export default async (Dependencies: {
 		// returning a Promise (older xterm/tree shims). Wrap so a
 		// single failure doesn't crash the listener loop.
 		try {
-			const Services = GetServices();
-
-			const TreeView = Services?.TreeViewByViewId?.(ViewID);
+			const TreeView = GetServices()?.TreeViewByViewId?.(ViewID);
 
 			if (TreeView?.refresh) {
 				const RefreshResult = TreeView.refresh();
@@ -402,9 +396,7 @@ export default async (Dependencies: {
 		// Defensive: setter may throw if the workbench already
 		// torn down the view in a parallel disposal race.
 		try {
-			const Services = GetServices();
-
-			const TreeView = Services?.TreeViewByViewId?.(ViewID);
+			const TreeView = GetServices()?.TreeViewByViewId?.(ViewID);
 
 			if (TreeView && TreeView.dataProvider !== undefined) {
 				TreeView.dataProvider = undefined;

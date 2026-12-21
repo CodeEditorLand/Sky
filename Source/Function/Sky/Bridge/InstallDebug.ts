@@ -107,9 +107,7 @@ export default async (Dependencies: {
 		Relay("cel:debug:removeBreakpoints", Payload);
 
 		try {
-			const Services = GetServices();
-
-			const DebugService = (Services as any)?.Debug;
+			const DebugService = (GetServices() as any)?.Debug;
 
 			if (!DebugService?.removeBreakpoints) return;
 

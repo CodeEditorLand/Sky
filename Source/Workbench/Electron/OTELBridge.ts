@@ -128,7 +128,15 @@ const Flush = (): void => {
 	// Skip network if we already know collector is down
 	if (CollectorAvailable === false) return;
 
-	const Payload = {
+	// Fire-and-forget telemetry. If Jaeger has CORS enabled, this works.
+	// If not, the catch silently marks collector as unavailable.
+	// Start Jaeger with CORS:
+	//   docker run -e COLLECTOR_OTLP_HTTP_CORS_ALLOWED_ORIGINS='*' \
+	//     -e COLLECTOR_OTLP_HTTP_CORS_ALLOWED_HEADERS='Content-Type' \
+	//     -p 4318:4318 -p 16686:16686 jaegertracing/jaeger:2
+	try {
+		fetch(Pipe, {
+			body: JSON.stringify({
 		resourceSpans: [
 			{
 				resource: {
@@ -226,17 +234,7 @@ const Flush = (): void => {
 				],
 			},
 		],
-	};
-
-	// Fire-and-forget telemetry. If Jaeger has CORS enabled, this works.
-	// If not, the catch silently marks collector as unavailable.
-	// Start Jaeger with CORS:
-	//   docker run -e COLLECTOR_OTLP_HTTP_CORS_ALLOWED_ORIGINS='*' \
-	//     -e COLLECTOR_OTLP_HTTP_CORS_ALLOWED_HEADERS='Content-Type' \
-	//     -p 4318:4318 -p 16686:16686 jaegertracing/jaeger:2
-	try {
-		fetch(Pipe, {
-			body: JSON.stringify(Payload),
+	}),
 			headers: { "Content-Type": "application/json" },
 			method: "POST",
 		}).catch(() => {

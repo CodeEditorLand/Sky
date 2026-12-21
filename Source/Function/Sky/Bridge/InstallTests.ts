@@ -29,9 +29,7 @@ type Handler = (Payload: any) => void;
  */
 const GetTestService = (): any => {
 	try {
-		const Services = (globalThis as any).__CEL_SERVICES__;
-
-		return Services?.TestService ?? null;
+		return (globalThis as any).__CEL_SERVICES__?.TestService ?? null;
 	} catch {
 		return null;
 	}
@@ -166,14 +164,12 @@ const ProbeTestService = (): void => {
 	const Svc = GetTestService();
 
 	if (Svc) {
-		const Methods = Object.keys(Svc)
-			.filter((K) => typeof Svc[K] === "function")
-			.join(",");
-
 		ToMountain(
 			"cel-services",
 
-			`TestService=object methods=${Methods || "(none)"}`,
+			`TestService=object methods=${Object.keys(Svc)
+			.filter((K) => typeof Svc[K] === "function")
+			.join(",") || "(none)"}`,
 		);
 	}
 };

@@ -51,15 +51,13 @@ export default (
 
 		const Toast = document.createElement("div");
 
-		const Colors: Record<string, string> = {
+		Toast.style.cssText = `position:fixed;top:16px;right:16px;background:#1e1e1e;color:#ccc;border-left:3px solid ${({
 			error: "#f44747",
 
 			info: "#007acc",
 
 			warning: "#ddb100",
-		};
-
-		Toast.style.cssText = `position:fixed;top:16px;right:16px;background:#1e1e1e;color:#ccc;border-left:3px solid ${Colors[Severity] ?? "#007acc"};border-radius:2px;padding:8px 12px;font-size:12px;z-index:10000;max-width:400px;box-shadow:0 2px 8px rgba(0,0,0,0.4);`;
+		} satisfies Record<string, string>)[Severity] ?? "#007acc"};border-radius:2px;padding:8px 12px;font-size:12px;z-index:10000;max-width:400px;box-shadow:0 2px 8px rgba(0,0,0,0.4);`;
 
 		Toast.textContent = Message;
 

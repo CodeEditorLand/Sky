@@ -334,9 +334,7 @@ const Aliases: Readonly<Record<string, Variant>> = {
 
 /** Resolve a variant name (case-insensitive, aliases included) or throw naming the known variants. */
 export function Canonical(Value: string): Variant {
-	const Key = Value.trim().toLowerCase();
-
-	const Match = Aliases[Key];
+	const Match = Aliases[Value.trim().toLowerCase()];
 
 	if (Match !== undefined) return Match;
 
@@ -448,9 +446,7 @@ export function PagesFor(Env: NodeJS.ProcessEnv = process.env): Variant[] {
 	const LandRoute = (Env["LandRoute"] ?? "").trim();
 
 	if (LandRoute) {
-		const Route = ResolveRoute({ LandRoute });
-
-		const Base = ShellForRoute(Route);
+		const Base = ShellForRoute(ResolveRoute({ LandRoute }));
 
 		const Pages: Variant[] = [Base];
 

@@ -91,12 +91,10 @@ export default (): {
 					}): void;
 				}) =>
 					new Promise<void>((Resolve) => {
-						const Entry: NativeProgressEntry = {
+						NativeProgress.set(ID, ({
 							ReportHandle: Report,
 							Resolve,
-						};
-
-						NativeProgress.set(ID, Entry);
+						} satisfies NativeProgressEntry));
 
 						const Pending = PendingMessages.get(ID);
 

@@ -348,17 +348,15 @@ export default defineConfig({
 							continue;
 						}
 
-						const Links = [...Preload]
+						HTMLString = HTMLString.replace(
+							"</head>",
+
+							`${[...Preload]
 							.map(
 								(Dep) =>
 									`<link rel="modulepreload" href="/${Dep}" />`,
 							)
-							.join("");
-
-						HTMLString = HTMLString.replace(
-							"</head>",
-
-							`${Links}</head>`,
+							.join("")}</head>`,
 						);
 
 						await writeFile(PagePath, HTMLString, "utf8");
@@ -873,9 +871,7 @@ export default defineConfig({
 						return null;
 					}
 
-					const ImporterNormalised = Importer.replace(/\\/g, "/");
-
-					const Match = ImporterNormalised.match(
+					const Match = Importer.replace(/\\/g, "/").match(
 						/\/Workbench\/Bundled\/(\w+)\/Layout\.astro/,
 					);
 

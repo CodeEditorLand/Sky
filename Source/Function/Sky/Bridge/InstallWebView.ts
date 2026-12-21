@@ -138,9 +138,7 @@ export default async (Dependencies: {
 		let RealWebviewInput: any = null;
 
 		try {
-			const Services: any = (globalThis as any).__CEL_SERVICES__;
-
-			const WebviewPanels = Services?.WebviewPanels;
+			const WebviewPanels = ((globalThis as any).__CEL_SERVICES__ satisfies any)?.WebviewPanels;
 
 			if (
 				ViewType &&
@@ -260,9 +258,7 @@ export default async (Dependencies: {
 			// visibility event; the active-change emitter is the closest
 			// approximation upstream's MainThreadWebviewPanels uses too.
 			try {
-				const Services: any = (globalThis as any).__CEL_SERVICES__;
-
-				const EditorService = Services?.Editor;
+				const EditorService = ((globalThis as any).__CEL_SERVICES__ satisfies any)?.Editor;
 
 				if (
 					EditorService &&
@@ -270,9 +266,7 @@ export default async (Dependencies: {
 				) {
 					const Subscription = EditorService.onDidActiveEditorChange(
 						() => {
-							const Active = EditorService.activeEditor;
-
-							const IsActive = Active === RealWebviewInput;
+							const IsActive = EditorService.activeEditor === RealWebviewInput;
 
 							NotifyForPanel("webview.viewState", {
 								active: IsActive,
@@ -465,11 +459,10 @@ export default async (Dependencies: {
 			Payload?.handle ?? Payload?.viewId ?? "";
 		const Title: string = String(Payload?.title ?? Payload?.value ?? "");
 		if (!Title) return;
-		const HandleRegistry: Map<string | number, any> | undefined = (
+		const Entry = ((
 			globalThis as any
 		).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ as
-			Map<string | number, any> | undefined;
-		const Entry = HandleRegistry?.get(Handle);
+			Map<string | number, any> | undefined satisfies Map<string | number, any> | undefined)?.get(Handle);
 		if (!Entry) return;
 		try {
 			const Webview = Entry?.webview ?? Entry;
@@ -497,10 +490,8 @@ export default async (Dependencies: {
 
 		if (!ViewID) return;
 
-		const Registry: Map<string, any> | undefined = (globalThis as any)
-			.__CEL_WEBVIEW_VIEWS__;
-
-		const ParkedView = Registry?.get(ViewID);
+		const ParkedView = ((globalThis as any)
+			.__CEL_WEBVIEW_VIEWS__ satisfies Map<string, any> | undefined)?.get(ViewID);
 
 		if (!ParkedView) return;
 
@@ -732,11 +723,9 @@ export default async (Dependencies: {
 					// forwards to `sky://webview/set-html` - a listener
 					// downstream applies the html to this parked view.
 					try {
-						const Registry: Map<string, any> = ((
+						(((
 							globalThis as any
-						).__CEL_WEBVIEW_VIEWS__ ??= new Map());
-
-						Registry.set(ViewID, WebviewView);
+						).__CEL_WEBVIEW_VIEWS__ ??= new Map()) satisfies Map<string, any>).set(ViewID, WebviewView);
 
 						// Also register by handle so the set-html listener
 						// can fall back to a handle lookup for payloads that
@@ -865,11 +854,9 @@ export default async (Dependencies: {
 								viewId: ViewID,
 							});
 
-							const Registry: Map<string, any> | undefined = (
+							((
 								globalThis as any
-							).__CEL_WEBVIEW_VIEWS__;
-
-							Registry?.delete(ViewID);
+							).__CEL_WEBVIEW_VIEWS__ satisfies Map<string, any> | undefined)?.delete(ViewID);
 						});
 					} catch (_e) {
 						/* swallow */
@@ -941,10 +928,8 @@ export default async (Dependencies: {
 			// second pass. We only do this when the pane is already
 			// visible so we don't force-open every collapsed sidebar.
 			try {
-				const Visible = Services?.Views?.isViewVisible?.(ViewID);
-
 				if (
-					Visible &&
+					Services?.Views?.isViewVisible?.(ViewID) &&
 					typeof Services?.Views?.openView === "function"
 				) {
 					Services.Views.openView(ViewID, false)?.catch?.(() => null);
@@ -1010,14 +995,12 @@ export default async (Dependencies: {
 				const Message =
 					(RegisterError as any)?.message ?? String(RegisterError);
 
-				const Kind = String(Message).includes("already registered")
-					? "dup"
-					: "error";
-
 				ToMountain(
 					"webview-bridge",
 
-					`registerView ${Kind} viewId=${ViewID} message=${String(Message).slice(0, 200)}`,
+					`registerView ${String(Message).includes("already registered")
+					? "dup"
+					: "error"} viewId=${ViewID} message=${String(Message).slice(0, 200)}`,
 				);
 			} catch {
 				/* invoke may be unavailable mid-teardown */
@@ -1060,12 +1043,10 @@ export default async (Dependencies: {
 			if (ViewID && Services?.Views) {
 				Services.Views.openView?.(ViewID, !PreserveFocus);
 			} else {
-				const HandleRegistry: Map<string | number, any> | undefined = (
+				const Entry = ((
 					globalThis as any
 				).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ as
-					Map<string | number, any> | undefined;
-
-				const Entry = HandleRegistry?.get(Handle);
+					Map<string | number, any> | undefined satisfies Map<string | number, any> | undefined)?.get(Handle);
 
 				const Webview = Entry?.webview ?? Entry;
 
@@ -1296,15 +1277,13 @@ export default async (Dependencies: {
 		Relay("cel:webview:unregisterCustomEditor", Payload);
 
 		try {
-			const Args = Array.isArray(Payload?.args) ? Payload.args : [];
-
 			// `webview.unregisterCustomEditor` takes only the handle, not
 			// the viewType - dispose every capability we registered for
 			// this Cocoon process. There's no reverse handle→viewType
 			// index because the registration payload doesn't expose the
 			// handle in a form we tracked, so dispose-all is the safe
 			// fallback when Cocoon shuts down.
-			void Args;
+			void (Array.isArray(Payload?.args) ? Payload.args : []);
 
 			for (const [, Disposable] of CustomEditorCapabilityHandles) {
 				try {

@@ -54,9 +54,7 @@ export default async (Dependencies: {
 	// `editor.setDecorationsByType("ext", key, ranges)`. The payload is
 	// `{ batch: [{ decorationTypeKey, uri, rangesOrOptions }] }`.
 	await Register(SkyEvent.DecorationSetRanges, (Payload: any) => {
-		const Services = GetServices();
-
-		const CodeEditorService = (Services as any)?.CodeEditorService;
+		const CodeEditorService = (GetServices() as any)?.CodeEditorService;
 
 		const Entries: any[] = Array.isArray(Payload?.batch)
 			? Payload.batch
@@ -79,12 +77,10 @@ export default async (Dependencies: {
 
 				for (const Ed of Editors) {
 					try {
-						const EditorURI = Ed?.getModel?.()?.uri?.toString?.();
-
 						// Full-URI equality only - suffix matching bled
 						// decorations into unrelated editors that merely
 						// share a basename (e.g. every `index.ts`).
-						if (EditorURI !== URI) {
+						if (Ed?.getModel?.()?.uri?.toString?.() !== URI) {
 							continue;
 						}
 
@@ -136,9 +132,7 @@ export default async (Dependencies: {
 	// Mountain emits this when an extension calls `editor.edit(cb)`.
 	// Payload: `{ uri, edits: [{range, text}] }`.
 	await Register(SkyEvent.EditorApplyTextEdits, (Payload: any) => {
-		const Services = GetServices();
-
-		const CodeEditorService = (Services as any)?.CodeEditorService;
+		const CodeEditorService = (GetServices() as any)?.CodeEditorService;
 
 		const URI = Payload?.uri;
 
@@ -152,11 +146,9 @@ export default async (Dependencies: {
 
 		for (const Ed of Editors) {
 			try {
-				const EditorURI = Ed?.getModel?.()?.uri?.toString?.();
-
 				// Full-URI equality only - suffix matching applied edits
 				// to unrelated editors that merely share a basename.
-				if (EditorURI !== URI) continue;
+				if (Ed?.getModel?.()?.uri?.toString?.() !== URI) continue;
 
 				Matched = true;
 
@@ -177,7 +169,7 @@ export default async (Dependencies: {
 							? Value.character + 1
 							: Fb;
 
-				const Ops = Edits.map((E: any) => {
+				Ed.executeEdits?.("extension-host", Edits.map((E: any) => {
 					const R = E.range ?? E._range ?? {};
 
 					const S = R._start ?? R.start ?? {};
@@ -194,9 +186,7 @@ export default async (Dependencies: {
 						},
 						text: E.text ?? E._newText ?? E.newText ?? "",
 					};
-				});
-
-				Ed.executeEdits?.("extension-host", Ops);
+				}));
 
 				break;
 			} catch {
@@ -228,9 +218,7 @@ export default async (Dependencies: {
 		/** Resolves the active group's 1-based view column, defaulting to `1`. */
 		const GetViewColumn = (): number => {
 			try {
-				const Groups = (Services as any)?.EditorGroups;
-
-				const Index = Groups?.activeGroup?.index;
+				const Index = (Services as any)?.EditorGroups?.activeGroup?.index;
 
 				return typeof Index === "number" ? Index + 1 : 1;
 			} catch {
@@ -255,13 +243,11 @@ export default async (Dependencies: {
 					const URI = Ed?.getModel?.()?.uri?.toString?.();
 
 					if (URI) {
-						const Sels = Ed?.getSelections?.() ?? [];
-
 						Invoke("MountainIPCInvoke", {
 							method: "sky:editor:activeChanged",
 							params: [
 								{
-									selections: Sels,
+									selections: Ed?.getSelections?.() ?? [],
 									uri: URI,
 									viewColumn: GetViewColumn(),
 								},
@@ -292,15 +278,13 @@ export default async (Dependencies: {
 
 						if (!URI) return;
 
-						const Sels = E?.selection
-							? [E.selection, ...(E.secondarySelections ?? [])]
-							: [];
-
 						Invoke("MountainIPCInvoke", {
 							method: "sky:editor:selectionChanged",
 							params: [
 								{
-									selections: Sels,
+									selections: E?.selection
+							? [E.selection, ...(E.secondarySelections ?? [])]
+							: [],
 									uri: URI,
 									viewColumn: GetViewColumn(),
 								},
@@ -361,9 +345,7 @@ export default async (Dependencies: {
 
 						if (!URI) return;
 
-						const ResolvedOptions = Ed.getOptions?.();
-
-						const TabSize = ResolvedOptions?.get?.(
+						const TabSize = Ed.getOptions?.()?.get?.(
 							/* EditorOption.tabSize */ undefined,
 						);
 
@@ -443,8 +425,6 @@ export default async (Dependencies: {
 			// Largest delta worth shipping; beyond these limits a full-text
 			// replace is cheaper and avoids huge JSON change payloads.
 			const MaxDeltaBytes = 262_144;
-
-			const MaxDeltaChanges = 2_048;
 
 			/** Normalises one Monaco change into the 1-based wire shape. */
 			const NormalizeChange = (Change: any): any => {
@@ -547,12 +527,10 @@ export default async (Dependencies: {
 			/** Sends the full model text as the fallback payload. */
 			const SendFullContent = (Ed: any, URI: string, Version: number) => {
 				try {
-					const Content = Ed?.getModel?.()?.getValue?.() ?? "";
-
 					Invoke("MountainIPCInvoke", {
 						method: "sky:model:contentChanged",
 						params: [
-							{ content: Content, uri: URI, version: Version },
+							{ content: Ed?.getModel?.()?.getValue?.() ?? "", uri: URI, version: Version },
 						],
 					}).catch(() => {});
 				} catch {
@@ -643,7 +621,7 @@ export default async (Dependencies: {
 					PreviousVersion !== undefined &&
 					!Forced &&
 					Batches.length > 0 &&
-					ChangeCount <= MaxDeltaChanges &&
+					ChangeCount <= 2_048 &&
 					DeltaBytes <= MaxDeltaBytes;
 
 				LastFlushedVersion.set(URI, Version);
@@ -654,8 +632,11 @@ export default async (Dependencies: {
 					return;
 				}
 
-				const Payload: any =
-					Batches.length === 1
+				// A failed delta must not silently drop the edit: resend the
+				// full text for the same version.
+				Invoke("MountainIPCInvoke", {
+					method: "sky:model:contentChanged",
+					params: [(Batches.length === 1
 						? {
 								changes: Batches[0]!.changes,
 
@@ -672,13 +653,7 @@ export default async (Dependencies: {
 								uri: URI,
 
 								version: Version,
-							};
-
-				// A failed delta must not silently drop the edit: resend the
-				// full text for the same version.
-				Invoke("MountainIPCInvoke", {
-					method: "sky:model:contentChanged",
-					params: [Payload],
+							} satisfies any)],
 				}).catch(() => {
 					SendFullContent(Ed, URI, Version);
 				});
@@ -810,9 +785,7 @@ export default async (Dependencies: {
 	// the existing `textFile:save` wire method (stat-only save hint;
 	// `Model/TextfileSave.rs`).
 	try {
-		const Services = GetServices();
-
-		const TextFile = (Services as any)?.TextFile;
+		const TextFile = (GetServices() as any)?.TextFile;
 
 		const OnDidSave = TextFile?.files?.onDidSave ?? TextFile?.onDidSave;
 
@@ -825,10 +798,6 @@ export default async (Dependencies: {
 
 					if (!URI) return;
 
-					const VersionID =
-						E?.model?.textEditorModel?.getVersionId?.() ??
-						undefined;
-
 					Invoke("MountainIPCInvoke", {
 						method: "textFile:save",
 						params: [
@@ -836,7 +805,8 @@ export default async (Dependencies: {
 								external: URI,
 								fsPath: Resource?.fsPath,
 								path: Resource?.path,
-								versionId: VersionID,
+								versionId: E?.model?.textEditorModel?.getVersionId?.() ??
+						undefined,
 							},
 						],
 					}).catch(() => {});
@@ -862,9 +832,7 @@ export default async (Dependencies: {
 	// control quacks like a diff editor and hook `onDidUpdateDiff`. The
 	// per-diff disposable is dropped on the next active-editor change.
 	try {
-		const Services = GetServices();
-
-		const EditorService = (Services as any)?.Editor;
+		const EditorService = (GetServices() as any)?.Editor;
 
 		if (EditorService?.onDidActiveEditorChange) {
 			let DiffDisposable: (() => void) | null = null;
@@ -882,9 +850,7 @@ export default async (Dependencies: {
 				DiffDisposable = null;
 
 				try {
-					const Pane = EditorService.activeEditorPane;
-
-					const Control = Pane?.getControl?.();
+					const Control = EditorService.activeEditorPane?.getControl?.();
 
 					// Diff widgets expose both `getOriginalEditor()` and
 					// `getModifiedEditor()` plus `onDidUpdateDiff`.
@@ -896,15 +862,11 @@ export default async (Dependencies: {
 						return;
 					}
 
-					const Modified = Control.getModifiedEditor();
-
 					const ModifiedURI =
-						Modified?.getModel?.()?.uri?.toString?.() ?? null;
-
-					const Original = Control.getOriginalEditor?.();
+						Control.getModifiedEditor()?.getModel?.()?.uri?.toString?.() ?? null;
 
 					const OriginalURI =
-						Original?.getModel?.()?.uri?.toString?.() ?? null;
+						Control.getOriginalEditor?.()?.getModel?.()?.uri?.toString?.() ?? null;
 
 					/** Sends the current line changes and diff URIs to Mountain. */
 					const Emit = () => {
@@ -975,9 +937,7 @@ export default async (Dependencies: {
 	// switches tabs. Without this, those subscribers never fire and
 	// stale diagnostics accumulate against closed files.
 	try {
-		const Services = GetServices();
-
-		const EditorService = (Services as any)?.Editor;
+		const EditorService = (GetServices() as any)?.Editor;
 
 		if (EditorService?.onDidVisibleEditorsChange) {
 			// Dedupe consecutive identical snapshots - the workbench fires
@@ -1038,9 +998,7 @@ export default async (Dependencies: {
 	// group's own `onDidModelChange` event (the group model holds the
 	// ordered editor list = tabs).
 	try {
-		const Services = GetServices();
-
-		const EditorGroups = (Services as any)?.EditorGroups;
+		const EditorGroups = (GetServices() as any)?.EditorGroups;
 
 		if (EditorGroups?.onDidChangeActiveGroup) {
 			// `FlushTabs` is bound to three group-level events plus every

@@ -316,9 +316,7 @@ function GetServices(): CelServices | null {
 // idle time from `_InstallSkyBridgeOnce` so the diagnostics-only chunk
 // stays off the boot waterfall.
 const InstallProbeServices = async (): Promise<void> => {
-	const Probe = (await import("./Bridge/ProbeServices.js")).default;
-
-	Probe(() => GetServices() as Record<string, unknown> | null);
+	(await import("./Bridge/ProbeServices.js")).default(() => GetServices() as Record<string, unknown> | null);
 };
 
 // ============================================================================
@@ -561,11 +559,9 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		};
 
 		try {
-			const Unlisten = await listen<any>(Channel, (Event) =>
+			Cleanups.push(await listen<any>(Channel, (Event) =>
 				SafeHandler(Event.payload),
-			);
-
-			Cleanups.push(Unlisten);
+			));
 		} catch (RegisterError) {
 			// Tauri's `listen()` can reject if the IPC bridge is torn
 			// down mid-install (e.g. window closing during boot). Log
@@ -946,10 +942,8 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 
 			if (!ViewID) return;
 
-			const Services = GetServices();
-
 			// Open the view (makes it visible if it's collapsed)
-			const ViewsService = (Services as any)?.Views;
+			const ViewsService = (GetServices() as any)?.Views;
 
 			if (ViewsService?.openView) {
 				void ViewsService.openView(
@@ -979,11 +973,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 
 			if (!ViewID) return;
 
-			const Services = GetServices();
-
-			const ResolveTreeView = (Services as any)?.TreeViewByViewId;
-
-			const TreeView = ResolveTreeView?.(ViewID);
+			const TreeView = (GetServices() as any)?.TreeViewByViewId?.(ViewID);
 
 			if (TreeView && typeof TreeView.refresh === "function") {
 				try {

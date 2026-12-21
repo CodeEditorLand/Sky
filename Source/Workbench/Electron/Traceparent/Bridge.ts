@@ -129,11 +129,7 @@ const RandomHex = (Bytes: number): string => {
 export const Build = (): string => {
 	if (!import.meta.env.DEV) return "";
 
-	const TraceID = CurrentContext?.TraceID ?? RandomHex(16);
-
-	const SpanID = RandomHex(8);
-
-	return `${VERSION}-${TraceID}-${SpanID}-01`;
+	return `${VERSION}-${CurrentContext?.TraceID ?? RandomHex(16)}-${RandomHex(8)}-01`;
 };
 
 /** Default export: the bridge's five functions in one object. */

@@ -23,16 +23,13 @@ import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
 /** Normalise the phase payload (number, `{ phase }` or `{ Phase }`) and relay it. */
 const PhaseRelay: Handler = (Payload: any): void => {
-	const Phase =
-		typeof Payload === "number"
+	Relay("cel:lifecycle:phaseChanged", { phase: typeof Payload === "number"
 			? Payload
 			: typeof Payload?.phase === "number"
 				? Payload.phase
 				: typeof Payload?.Phase === "number"
 					? Payload.Phase
-					: 0;
-
-	Relay("cel:lifecycle:phaseChanged", { phase: Phase });
+					: 0 });
 };
 
 /**

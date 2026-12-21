@@ -94,10 +94,6 @@ function Walk(Dir: string, Extensions: string[]): string[] {
 	return Out;
 }
 
-function Strip(Text: string): string {
-	return Text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-}
-
 function Relative(File: string): string {
 	return path.relative(Root, File);
 }
@@ -115,7 +111,9 @@ describe("Sky product-plane boundary", () => {
 		const Hits: string[] = [];
 
 		for (const File of Files) {
-			const Code = Strip(fs.readFileSync(File, "utf8"));
+			const Code = ((Text: string): string => {
+	return Text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+})(fs.readFileSync(File, "utf8"));
 
 			for (const Token of Forbidden) {
 				if (Code.includes(Token)) {
@@ -128,17 +126,13 @@ describe("Sky product-plane boundary", () => {
 	});
 
 	it("no research keys or local classification ledger files", () => {
-		const Files = [
+		expect([
 			...Walk(path.join(Root, "Source"), [""]),
 
 			...Walk(path.join(Root, "Configuration"), [""]),
-		];
-
-		const Found = Files.filter((File) =>
+		].filter((File) =>
 			ForbiddenFiles.includes(path.basename(File)),
-		);
-
-		expect(Found.map(Relative)).toEqual([]);
+		).map(Relative)).toEqual([]);
 	});
 
 	it("package.json declares no research, keys or Water dependency", () => {
@@ -154,22 +148,16 @@ describe("Sky product-plane boundary", () => {
 
 		expect(Manifest.dependencies?.["@codeeditorland/rest"]).toBeDefined();
 
-		const Names = [
+		expect([
 			...Object.keys(Manifest.dependencies ?? {}),
 
 			...Object.keys(Manifest.devDependencies ?? {}),
-		];
-
-		const Bad = Names.filter((Name) =>
+		].filter((Name) =>
 			/(^|[/-])(research|keys|water)([/-]|$)|ResearchKeys/i.test(Name),
-		);
-
-		expect(Bad).toEqual([]);
+		)).toEqual([]);
 	});
 
 	it("README declares the product plane", () => {
-		const Readme = fs.readFileSync(path.join(Root, "README.md"), "utf8");
-
-		expect(Readme).toContain("Product plane");
+		expect(fs.readFileSync(path.join(Root, "README.md"), "utf8")).toContain("Product plane");
 	});
 });

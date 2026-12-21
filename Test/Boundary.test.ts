@@ -114,6 +114,7 @@ describe("Sky product-plane boundary", () => {
 			const Code = ((Text: string): string => {
 				return Text.replace(/\/\*[\s\S]*?\*\//g, "").replace(
 					/^\s*\/\/.*$/gm,
+
 					"",
 				);
 			})(fs.readFileSync(File, "utf8"));

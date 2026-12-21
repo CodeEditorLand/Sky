@@ -96,7 +96,9 @@ export default async (Dependencies: {
 
 					CodeEditor.registerDecorationType(
 						"ext",
+
 						Key,
+
 						Entry?.options ?? {},
 					);
 				} catch {

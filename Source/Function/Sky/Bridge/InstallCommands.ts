@@ -85,6 +85,7 @@ export default async (Dependencies: {
 			if (RequestIdentifier) {
 				void ResolveUIRequest(
 					RequestIdentifier,
+
 					(await Services.Commands.executeCommand(
 						ID,
 						...(Array.isArray(Payload?.args) ? Payload.args : []),

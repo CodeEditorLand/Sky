@@ -171,6 +171,7 @@ export default async (Dependencies: {
 
 				Ed.executeEdits?.(
 					"extension-host",
+
 					Edits.map((E: any) => {
 						const R = E.range ?? E._range ?? {};
 
@@ -881,12 +882,16 @@ export default async (Dependencies: {
 
 					const ModifiedURI =
 						Control.getModifiedEditor()
+
 							?.getModel?.()
+
 							?.uri?.toString?.() ?? null;
 
 					const OriginalURI =
 						Control.getOriginalEditor?.()
+
 							?.getModel?.()
+
 							?.uri?.toString?.() ?? null;
 
 					/** Sends the current line changes and diff URIs to Mountain. */

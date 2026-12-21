@@ -150,8 +150,7 @@ export type SkyChannelName =
 	| "sky://workspace/save"
 	| "sky://workspace/saveAll"
 	| "sky://workspace/saveAs"
-	| "sky://workspaces/changed"
-;
+	| "sky://workspaces/changed";
 
 export const SkyChannels: ReadonlyArray<{
 	Name: SkyChannelName;

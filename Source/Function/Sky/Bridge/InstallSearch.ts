@@ -192,6 +192,7 @@ export default async (Dependencies: {
 			/^file:\/\//,
 			"",
 		);
+
 		type LineHit = {
 			preview: string;
 
@@ -203,6 +204,7 @@ export default async (Dependencies: {
 
 			contextAfter: string[];
 		};
+
 		const PerLineMatches: LineHit[] = Array.isArray(Hit?.matches)
 			? Hit.matches.map((Inner: any) => ({
 					columns: Array.isArray(Inner?.columns)
@@ -232,16 +234,22 @@ export default async (Dependencies: {
 				[
 					{
 						columns: [],
+
 						contextAfter: [],
+
 						contextBefore: [],
+
 						lineNumber: Number(
 							Hit?.lineNumber ?? Hit?.line_number ?? 1,
 						),
+
 						preview: String(Hit?.preview ?? ""),
 					},
 				];
+
 		return {
 			resource: MakeFileURI(OSPath),
+
 			results: PerLineMatches.map((M) => {
 				// VS Code's current `ITextSearchMatch` shape (≥1.92):
 				//   {

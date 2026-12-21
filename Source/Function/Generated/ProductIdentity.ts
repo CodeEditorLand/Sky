@@ -115,4 +115,3 @@ export const ProductConfiguration = {
   "version": "1.118.0",
   "webEndpointUrlTemplate": ""
 } as const;
-

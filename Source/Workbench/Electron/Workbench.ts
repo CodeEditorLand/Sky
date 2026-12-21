@@ -11,7 +11,7 @@
  *
  * - Does not write to `console.*`; an import failure only marks `land:workbench:error` and skips the render checks.
  * - Does not await the render checks or the workbench mount.
- * - Does not install webview polyfills: `requestIdleCallback`, `cancelIdleCallback`, `queryLocalFonts` and the Blob worker URL rewrite are prepended to `workbench.js` by Rest's `Rewrite::Payloads` (`Payload/WebViewPolyfills.ts`), and the page-level `__name` shim comes from `Function/Markup/Base.astro`.
+ * - Does not install webview polyfills: `requestIdleCallback`, `cancelIdleCallback`, `queryLocalFonts` and the Blob worker URL rewrite are prepended to `workbench.js` by Rest's `Rewrite::Payload` (`Payload/WebViewPolyfills.ts`), and the page-level `__name` shim comes from `Function/Markup/Base.astro`.
  */
 
 try {

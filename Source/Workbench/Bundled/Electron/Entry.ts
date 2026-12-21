@@ -24,7 +24,7 @@
 
 // The `__name` shim, WKWebView polyfills (requestIdleCallback, cancelIdleCallback,
 // queryLocalFonts) and Blob worker URL rewrite now come from Rest's
-// `Rewrite::Payloads` (`Payload/WebViewPolyfills.ts`), prepended to
+// `Rewrite::Payload` (`Payload/WebViewPolyfills.ts`), prepended to
 // `vs/code/electron-browser/workbench/workbench.js` at compile time. This Entry
 // only sets the VS Code loader globals before kicking off the workbench import.
 //

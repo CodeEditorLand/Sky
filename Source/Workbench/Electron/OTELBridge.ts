@@ -18,11 +18,16 @@
  * - Collector availability is never re-probed, so one failed POST disables export permanently.
  */
 
+import {
+	ProductApplicationName,
+	ProductVersion,
+} from "../../Function/Generated/ProductIdentity";
+
 /** `service.name` attribute reported on every exported span. */
-const ServiceName = "fiddee";
+const ServiceName = ProductApplicationName;
 
 /** `service.version` attribute reported on every exported span. */
-const ServiceVersion = "0.0.1";
+const ServiceVersion = ProductVersion;
 
 // `Capture=false` is the master telemetry kill shared with Mountain /
 // Cocoon. `Emit=false` disables only this pipe.

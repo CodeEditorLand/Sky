@@ -6,7 +6,7 @@
  * ## Contract
  *
  * - `defineConfig({...})`: exports the Astro config with `outDir` `./Target`, `output` `static`, port 9999, `ResolveDefines`-backed `define` values, the `InjectModulePreload` integration and the `BundledEntryStubInactive` Vite plugin.
- * - `MUST NOT` copy, place or link the Rest tree: the tree is referenced through `@codeeditorland/rest` (the app's resource map, `serve.js` and the bundler resolve it); Maintain `Pages` owns the Rest-tree readiness gate and the `Target/Static/Application` links for the embedded resolver.
+ * - `MUST NOT` copy, place or link the Rest tree: the tree is referenced through `@codeeditorland/rest` (the app's resource map, `serve.js` and the bundler resolve it); Maintain `Pages` owns the Rest-tree readiness gate and the `Target/Static/Application` copies for the embedded resolver.
  * - `Pack` selects bundled-workbench inputs from `Source/Workbench/Bundled/<Variant>/Entry.ts`; an empty `Pack` keeps `vs/**` external.
  * - `MUST NOT` emit `manualChunks` when `Pack` is active.
  *

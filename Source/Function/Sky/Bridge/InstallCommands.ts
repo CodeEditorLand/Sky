@@ -83,10 +83,13 @@ export default async (Dependencies: {
 
 		try {
 			if (RequestIdentifier) {
-				void ResolveUIRequest(RequestIdentifier, (await Services.Commands.executeCommand(
-				ID,
-				...Array.isArray(Payload?.args) ? Payload.args : [],
-			)) ?? null);
+				void ResolveUIRequest(
+					RequestIdentifier,
+					(await Services.Commands.executeCommand(
+						ID,
+						...(Array.isArray(Payload?.args) ? Payload.args : []),
+					)) ?? null,
+				);
 			}
 		} catch (Error) {
 			ToMountain(

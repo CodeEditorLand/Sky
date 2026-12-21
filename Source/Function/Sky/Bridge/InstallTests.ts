@@ -167,9 +167,11 @@ const ProbeTestService = (): void => {
 		ToMountain(
 			"cel-services",
 
-			`TestService=object methods=${Object.keys(Svc)
-			.filter((K) => typeof Svc[K] === "function")
-			.join(",") || "(none)"}`,
+			`TestService=object methods=${
+				Object.keys(Svc)
+					.filter((K) => typeof Svc[K] === "function")
+					.join(",") || "(none)"
+			}`,
 		);
 	}
 };

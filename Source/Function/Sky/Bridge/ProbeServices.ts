@@ -82,7 +82,10 @@ export default (GetServices: () => Record<string, unknown> | null): void => {
 
 		ToMountain("cel-services", `shape ${Shape}`);
 
-		ToMountain("cel-services", `WebviewViews.register=${typeof (S["WebviewViews"] as any)?.register} Markers.changeOne=${typeof (S["Markers"] as any)?.changeOne}`);
+		ToMountain(
+			"cel-services",
+			`WebviewViews.register=${typeof (S["WebviewViews"] as any)?.register} Markers.changeOne=${typeof (S["Markers"] as any)?.changeOne}`,
+		);
 
 		setTimeout(() => {
 			try {

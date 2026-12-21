@@ -137,104 +137,120 @@ const Flush = (): void => {
 	try {
 		fetch(Pipe, {
 			body: JSON.stringify({
-		resourceSpans: [
-			{
-				resource: {
-					attributes: [
-						{
-							key: "service.name",
-
-							value: { stringValue: ServiceName },
-						},
-
-						{
-							key: "service.version",
-
-							value: { stringValue: ServiceVersion },
-						},
-
-						{
-							key: "browser.user_agent",
-
-							value: { stringValue: navigator.userAgent },
-						},
-					],
-				},
-
-				scopeSpans: [
+				resourceSpans: [
 					{
-						scope: { name: "land.otel.bridge", version: "1.0.0" },
+						resource: {
+							attributes: [
+								{
+									key: "service.name",
 
-						spans: Spans.map((S) => {
-							const IsError = S.Name.includes("error");
+									value: { stringValue: ServiceName },
+								},
 
-							const DetailObj = S.Detail as
-								Record<string, unknown> | undefined;
+								{
+									key: "service.version",
 
-							const Attributes = S.Detail
-								? Object.entries(S.Detail).map(([K, V]) => ({
-										key: K,
-										value: {
-											stringValue: String(V).slice(
-												0,
+									value: { stringValue: ServiceVersion },
+								},
 
-												500,
-											),
-										},
-									}))
-								: [];
+								{
+									key: "browser.user_agent",
 
-							const Events = IsError
-								? [
-										{
-											attributes: [
-												{
-													key: "exception.type",
-													value: {
-														stringValue: S.Name,
-													},
-												},
-												{
-													key: "exception.message",
+									value: { stringValue: navigator.userAgent },
+								},
+							],
+						},
+
+						scopeSpans: [
+							{
+								scope: {
+									name: "land.otel.bridge",
+									version: "1.0.0",
+								},
+
+								spans: Spans.map((S) => {
+									const IsError = S.Name.includes("error");
+
+									const DetailObj = S.Detail as
+										Record<string, unknown> | undefined;
+
+									const Attributes = S.Detail
+										? Object.entries(S.Detail).map(
+												([K, V]) => ({
+													key: K,
 													value: {
 														stringValue: String(
-															DetailObj?.[
-																"message"
-															] || S.Name,
-														).slice(0, 500),
-													},
-												},
-											],
-											name: "exception",
-											timeUnixNano: S.StartTimeUnixNano,
-										},
-									]
-								: [];
+															V,
+														).slice(
+															0,
 
-							return {
-								attributes: Attributes,
-								endTimeUnixNano: S.EndTimeUnixNano,
-								events: Events,
-								kind: 1,
-								name: S.Name,
-								spanId: S.SpanID,
-								startTimeUnixNano: S.StartTimeUnixNano,
-								status: IsError
-									? {
-											code: 2,
-											message: String(
-												DetailObj?.["message"] || "",
-											).slice(0, 200),
-										}
-									: { code: 1 },
-								traceId: TraceID,
-							};
-						}),
+															500,
+														),
+													},
+												}),
+											)
+										: [];
+
+									const Events = IsError
+										? [
+												{
+													attributes: [
+														{
+															key: "exception.type",
+															value: {
+																stringValue:
+																	S.Name,
+															},
+														},
+														{
+															key: "exception.message",
+															value: {
+																stringValue:
+																	String(
+																		DetailObj?.[
+																			"message"
+																		] ||
+																			S.Name,
+																	).slice(
+																		0,
+																		500,
+																	),
+															},
+														},
+													],
+													name: "exception",
+													timeUnixNano:
+														S.StartTimeUnixNano,
+												},
+											]
+										: [];
+
+									return {
+										attributes: Attributes,
+										endTimeUnixNano: S.EndTimeUnixNano,
+										events: Events,
+										kind: 1,
+										name: S.Name,
+										spanId: S.SpanID,
+										startTimeUnixNano: S.StartTimeUnixNano,
+										status: IsError
+											? {
+													code: 2,
+													message: String(
+														DetailObj?.[
+															"message"
+														] || "",
+													).slice(0, 200),
+												}
+											: { code: 1 },
+										traceId: TraceID,
+									};
+								}),
+							},
+						],
 					},
 				],
-			},
-		],
-	}),
+			}),
 			headers: { "Content-Type": "application/json" },
 			method: "POST",
 		}).catch(() => {

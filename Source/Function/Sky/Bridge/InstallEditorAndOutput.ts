@@ -119,12 +119,14 @@ export default async (Dependencies: {
 					return Raw;
 				};
 
-				await BulkEdit.apply(Entries.filter(
-					(E: any) => E?.resource || E?.uri,
-				).map((E: any) => ({
-					edits: (E.edits ?? E.textEdits ?? []) as any[],
-					resource: ExtractURIForBulk(E.resource ?? E.uri),
-				})));
+				await BulkEdit.apply(
+					Entries.filter((E: any) => E?.resource || E?.uri).map(
+						(E: any) => ({
+							edits: (E.edits ?? E.textEdits ?? []) as any[],
+							resource: ExtractURIForBulk(E.resource ?? E.uri),
+						}),
+					),
+				);
 
 				return { Applied: true, Bulk: true };
 			} catch {
@@ -203,24 +205,27 @@ export default async (Dependencies: {
 
 				if (!Model) continue;
 
-				Model.applyEdits?.(TextEdits.map((E: any) => {
-					const R = E.range ?? E._range ?? {};
+				Model.applyEdits?.(
+					TextEdits.map((E: any) => {
+						const R = E.range ?? E._range ?? {};
 
-					const S = R._start ?? R.start ?? {};
+						const S = R._start ?? R.start ?? {};
 
-					const En = R._end ?? R.end ?? {};
+						const En = R._end ?? R.end ?? {};
 
-					return {
-						forceMoveMarkers: true,
-						range: {
-							endColumn: R.endColumn ?? ExtC2(En, 1),
-							endLineNumber: R.endLineNumber ?? ExtL2(En, 1),
-							startColumn: R.startColumn ?? ExtC2(S, 1),
-							startLineNumber: R.startLineNumber ?? ExtL2(S, 1),
-						},
-						text: E.newText ?? E.text ?? "",
-					};
-				}));
+						return {
+							forceMoveMarkers: true,
+							range: {
+								endColumn: R.endColumn ?? ExtC2(En, 1),
+								endLineNumber: R.endLineNumber ?? ExtL2(En, 1),
+								startColumn: R.startColumn ?? ExtC2(S, 1),
+								startLineNumber:
+									R.startLineNumber ?? ExtL2(S, 1),
+							},
+							text: E.newText ?? E.text ?? "",
+						};
+					}),
+				);
 
 				Applied = true;
 			} catch {
@@ -236,23 +241,26 @@ export default async (Dependencies: {
 
 		const Services: any = (globalThis as any).__CEL_SERVICES__;
 
-		if (Workbench && (() => {
-			try {
-				const Editor = Services?.Editor;
+		if (
+			Workbench &&
+			(() => {
+				try {
+					const Editor = Services?.Editor;
 
-				const Snapshot = Editor?.snapshot?.() ?? Editor;
+					const Snapshot = Editor?.snapshot?.() ?? Editor;
 
-				if (Array.isArray(Snapshot?.visibleEditors)) {
-					return Snapshot.visibleEditors.length;
+					if (Array.isArray(Snapshot?.visibleEditors)) {
+						return Snapshot.visibleEditors.length;
+					}
+
+					if (Snapshot?.activeEditor) return 1;
+				} catch {
+					/* fall through */
 				}
 
-				if (Snapshot?.activeEditor) return 1;
-			} catch {
-				/* fall through */
-			}
-
-			return -1;
-		})() !== 0) {
+				return -1;
+			})() !== 0
+		) {
 			try {
 				await Workbench.commands.executeCommand(
 					"workbench.action.closeActiveEditor",
@@ -498,9 +506,12 @@ export default async (Dependencies: {
 										: JSON.stringify(URI);
 
 								const Entry = NormalizedEdits.find((X: any) => {
-									return (typeof X.resource === "string"
+									return (
+										(typeof X.resource === "string"
 											? X.resource
-											: JSON.stringify(X.resource)) === URIKey;
+											: JSON.stringify(X.resource)) ===
+										URIKey
+									);
 								});
 
 								if (Entry) {
@@ -820,7 +831,9 @@ export default async (Dependencies: {
 		GetOrCreateChannel(Channel).push(Text);
 
 		try {
-			((globalThis as any).__CEL_SERVICES__ satisfies any)?.Output?.getChannel?.(Channel)?.append?.(Text);
+			(
+				(globalThis as any).__CEL_SERVICES__ satisfies any
+			)?.Output?.getChannel?.(Channel)?.append?.(Text);
 		} catch {
 			/* swallow - never throw out of an append; the in-memory
 			   snapshot above keeps the bridge consistent */
@@ -843,7 +856,9 @@ export default async (Dependencies: {
 		OutputChannels.set(Channel, []);
 
 		try {
-			((globalThis as any).__CEL_SERVICES__ satisfies any)?.Output?.getChannel?.(Channel)?.clear?.();
+			(
+				(globalThis as any).__CEL_SERVICES__ satisfies any
+			)?.Output?.getChannel?.(Channel)?.clear?.();
 		} catch {
 			/* swallow */
 		}
@@ -865,7 +880,9 @@ export default async (Dependencies: {
 		OutputChannels.set(Channel, [Text]);
 
 		try {
-			((globalThis as any).__CEL_SERVICES__ satisfies any)?.Output?.getChannel?.(Channel)?.replace?.(Text);
+			(
+				(globalThis as any).__CEL_SERVICES__ satisfies any
+			)?.Output?.getChannel?.(Channel)?.replace?.(Text);
 		} catch {
 			/* swallow */
 		}

@@ -78,7 +78,9 @@ export default async (Dependencies: {
 				? Payload.batch
 				: [Payload];
 
-			const CodeEditor = ((globalThis as any).__CEL_SERVICES__ satisfies any)?.CodeEditor;
+			const CodeEditor = (
+				(globalThis as any).__CEL_SERVICES__ satisfies any
+			)?.CodeEditor;
 
 			if (!CodeEditor?.registerDecorationType) {
 				DispatchDecorationBatch("cel:decoration:create", Payload);
@@ -92,7 +94,11 @@ export default async (Dependencies: {
 
 					if (!Key) continue;
 
-					CodeEditor.registerDecorationType("ext", Key, Entry?.options ?? {});
+					CodeEditor.registerDecorationType(
+						"ext",
+						Key,
+						Entry?.options ?? {},
+					);
 				} catch {
 					/* swallow per-entry - one bad reg mustn't kill the rest */
 				}
@@ -110,7 +116,9 @@ export default async (Dependencies: {
 				? Payload.batch
 				: [Payload];
 
-			const CodeEditor = ((globalThis as any).__CEL_SERVICES__ satisfies any)?.CodeEditor;
+			const CodeEditor = (
+				(globalThis as any).__CEL_SERVICES__ satisfies any
+			)?.CodeEditor;
 
 			if (CodeEditor?.removeDecorationType) {
 				for (const Entry of Entries) {

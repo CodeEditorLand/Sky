@@ -109,7 +109,9 @@ export default async (Dependencies: {
 
 	if (Register) {
 		void Register("sky://search/progress", (Payload: any) => {
-			const Handler = ProgressHandlers.get(String(Payload?.clientId ?? ""));
+			const Handler = ProgressHandlers.get(
+				String(Payload?.clientId ?? ""),
+			);
 
 			if (Handler && Array.isArray(Payload?.files)) {
 				Handler(Payload.files);
@@ -186,7 +188,10 @@ export default async (Dependencies: {
 	// A flat per-hit fallback (`uri`, `lineNumber`, `preview`) is also
 	// accepted when `matches` is absent.
 	const MatchFromHit = (Hit: any) => {
-		const OSPath = String(Hit?.resource ?? Hit?.uri ?? "").replace(/^file:\/\//, "");
+		const OSPath = String(Hit?.resource ?? Hit?.uri ?? "").replace(
+			/^file:\/\//,
+			"",
+		);
 		type LineHit = {
 			preview: string;
 
@@ -285,37 +290,38 @@ export default async (Dependencies: {
 
 				return {
 					previewText: PreviewText,
-					rangeLocations: M.columns.length > 0
-						? M.columns.map((C) => ({
-								preview: {
-									endColumn: C.end,
-									endLineNumber: PreviewLine,
-									startColumn: C.start,
-									startLineNumber: PreviewLine,
-								},
-								source: {
-									endColumn: C.end,
-									endLineNumber: SourceLine,
-									startColumn: C.start,
-									startLineNumber: SourceLine,
-								},
-							}))
-						: [
-								{
+					rangeLocations:
+						M.columns.length > 0
+							? M.columns.map((C) => ({
 									preview: {
-										endColumn: M.preview.length,
+										endColumn: C.end,
 										endLineNumber: PreviewLine,
-										startColumn: 0,
+										startColumn: C.start,
 										startLineNumber: PreviewLine,
 									},
 									source: {
-										endColumn: M.preview.length,
+										endColumn: C.end,
 										endLineNumber: SourceLine,
-										startColumn: 0,
+										startColumn: C.start,
 										startLineNumber: SourceLine,
 									},
-								},
-							],
+								}))
+							: [
+									{
+										preview: {
+											endColumn: M.preview.length,
+											endLineNumber: PreviewLine,
+											startColumn: 0,
+											startLineNumber: PreviewLine,
+										},
+										source: {
+											endColumn: M.preview.length,
+											endLineNumber: SourceLine,
+											startColumn: 0,
+											startLineNumber: SourceLine,
+										},
+									},
+								],
 				};
 			}),
 		};
@@ -525,11 +531,14 @@ export default async (Dependencies: {
 
 	(() => {
 		const Services = GetServices();
+
 		if (!Services?.Search?.registerSearchResultProvider) return false;
 
 		try {
 			Services.Search.registerSearchResultProvider("file", 0, Provider); // file
+
 			Services.Search.registerSearchResultProvider("file", 1, Provider); // text
+
 			Invoke("RenderDevLog", {
 				Message:
 					"[SkyBridge] search provider registered (file scheme, types 0+1)",
@@ -538,6 +547,7 @@ export default async (Dependencies: {
 					"[SkyBridge] search provider registered (file scheme, types 0+1)",
 				tag: "search",
 			}).catch(() => {});
+
 			return true;
 		} catch (Error) {
 			Invoke("RenderDevLog", {
@@ -546,6 +556,7 @@ export default async (Dependencies: {
 				message: `[SkyBridge] registerSearchResultProvider threw: ${String(Error)}`,
 				tag: "search",
 			}).catch(() => {});
+
 			return false;
 		}
 	})();

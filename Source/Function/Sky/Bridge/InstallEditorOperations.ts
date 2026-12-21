@@ -169,24 +169,28 @@ export default async (Dependencies: {
 							? Value.character + 1
 							: Fb;
 
-				Ed.executeEdits?.("extension-host", Edits.map((E: any) => {
-					const R = E.range ?? E._range ?? {};
+				Ed.executeEdits?.(
+					"extension-host",
+					Edits.map((E: any) => {
+						const R = E.range ?? E._range ?? {};
 
-					const S = R._start ?? R.start ?? {};
+						const S = R._start ?? R.start ?? {};
 
-					const En = R._end ?? R.end ?? {};
+						const En = R._end ?? R.end ?? {};
 
-					return {
-						forceMoveMarkers: true,
-						range: {
-							endColumn: R.endColumn ?? ExtC(En, 1),
-							endLineNumber: R.endLineNumber ?? ExtL(En, 1),
-							startColumn: R.startColumn ?? ExtC(S, 1),
-							startLineNumber: R.startLineNumber ?? ExtL(S, 1),
-						},
-						text: E.text ?? E._newText ?? E.newText ?? "",
-					};
-				}));
+						return {
+							forceMoveMarkers: true,
+							range: {
+								endColumn: R.endColumn ?? ExtC(En, 1),
+								endLineNumber: R.endLineNumber ?? ExtL(En, 1),
+								startColumn: R.startColumn ?? ExtC(S, 1),
+								startLineNumber:
+									R.startLineNumber ?? ExtL(S, 1),
+							},
+							text: E.text ?? E._newText ?? E.newText ?? "",
+						};
+					}),
+				);
 
 				break;
 			} catch {
@@ -218,7 +222,8 @@ export default async (Dependencies: {
 		/** Resolves the active group's 1-based view column, defaulting to `1`. */
 		const GetViewColumn = (): number => {
 			try {
-				const Index = (Services as any)?.EditorGroups?.activeGroup?.index;
+				const Index = (Services as any)?.EditorGroups?.activeGroup
+					?.index;
 
 				return typeof Index === "number" ? Index + 1 : 1;
 			} catch {
@@ -283,8 +288,12 @@ export default async (Dependencies: {
 							params: [
 								{
 									selections: E?.selection
-							? [E.selection, ...(E.secondarySelections ?? [])]
-							: [],
+										? [
+												E.selection,
+												...(E.secondarySelections ??
+													[]),
+											]
+										: [],
 									uri: URI,
 									viewColumn: GetViewColumn(),
 								},
@@ -530,7 +539,11 @@ export default async (Dependencies: {
 					Invoke("MountainIPCInvoke", {
 						method: "sky:model:contentChanged",
 						params: [
-							{ content: Ed?.getModel?.()?.getValue?.() ?? "", uri: URI, version: Version },
+							{
+								content: Ed?.getModel?.()?.getValue?.() ?? "",
+								uri: URI,
+								version: Version,
+							},
 						],
 					}).catch(() => {});
 				} catch {
@@ -636,24 +649,26 @@ export default async (Dependencies: {
 				// full text for the same version.
 				Invoke("MountainIPCInvoke", {
 					method: "sky:model:contentChanged",
-					params: [(Batches.length === 1
-						? {
-								changes: Batches[0]!.changes,
+					params: [
+						Batches.length === 1
+							? {
+									changes: Batches[0]!.changes,
 
-								uri: URI,
+									uri: URI,
 
-								version: Version,
-							}
-						: {
-								batches: Batches.map((Batch) => ({
-									changes: Batch.changes,
-									version: Batch.version,
-								})),
+									version: Version,
+								}
+							: ({
+									batches: Batches.map((Batch) => ({
+										changes: Batch.changes,
+										version: Batch.version,
+									})),
 
-								uri: URI,
+									uri: URI,
 
-								version: Version,
-							} satisfies any)],
+									version: Version,
+								} satisfies any),
+					],
 				}).catch(() => {
 					SendFullContent(Ed, URI, Version);
 				});
@@ -805,8 +820,9 @@ export default async (Dependencies: {
 								external: URI,
 								fsPath: Resource?.fsPath,
 								path: Resource?.path,
-								versionId: E?.model?.textEditorModel?.getVersionId?.() ??
-						undefined,
+								versionId:
+									E?.model?.textEditorModel?.getVersionId?.() ??
+									undefined,
 							},
 						],
 					}).catch(() => {});
@@ -850,7 +866,8 @@ export default async (Dependencies: {
 				DiffDisposable = null;
 
 				try {
-					const Control = EditorService.activeEditorPane?.getControl?.();
+					const Control =
+						EditorService.activeEditorPane?.getControl?.();
 
 					// Diff widgets expose both `getOriginalEditor()` and
 					// `getModifiedEditor()` plus `onDidUpdateDiff`.
@@ -863,10 +880,14 @@ export default async (Dependencies: {
 					}
 
 					const ModifiedURI =
-						Control.getModifiedEditor()?.getModel?.()?.uri?.toString?.() ?? null;
+						Control.getModifiedEditor()
+							?.getModel?.()
+							?.uri?.toString?.() ?? null;
 
 					const OriginalURI =
-						Control.getOriginalEditor?.()?.getModel?.()?.uri?.toString?.() ?? null;
+						Control.getOriginalEditor?.()
+							?.getModel?.()
+							?.uri?.toString?.() ?? null;
 
 					/** Sends the current line changes and diff URIs to Mountain. */
 					const Emit = () => {

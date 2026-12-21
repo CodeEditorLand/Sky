@@ -86,32 +86,35 @@ export default async (Dependencies: {
 						],
 					})) as { items?: unknown[] } | null | undefined;
 
-					return { items: (Array.isArray(Response?.items)
-						? (Response!.items as any[])
-						: []).map((Item: any) => {
-						// Only wrap as { snippet } when the provider explicitly
-						// marks it as a snippet. Wrapping every completion as a
-						// snippet causes literal `$` and `\` characters to be
-						// interpreted as snippet syntax, corrupting completions.
-						const RawText =
-							typeof Item?.insertText === "string"
-								? Item.insertText
-								: typeof Item?.text === "string"
-									? Item.text
-									: "";
+					return {
+						items: (Array.isArray(Response?.items)
+							? (Response!.items as any[])
+							: []
+						).map((Item: any) => {
+							// Only wrap as { snippet } when the provider explicitly
+							// marks it as a snippet. Wrapping every completion as a
+							// snippet causes literal `$` and `\` characters to be
+							// interpreted as snippet syntax, corrupting completions.
+							const RawText =
+								typeof Item?.insertText === "string"
+									? Item.insertText
+									: typeof Item?.text === "string"
+										? Item.text
+										: "";
 
-						const InsertText =
-							Item?.isSnippet === true
-								? { snippet: RawText }
-								: RawText;
+							const InsertText =
+								Item?.isSnippet === true
+									? { snippet: RawText }
+									: RawText;
 
-						return {
-							command: Item?.command,
-							completeBracketPairs: false,
-							insertText: InsertText,
-							range: Item?.range,
-						};
-					}) };
+							return {
+								command: Item?.command,
+								completeBracketPairs: false,
+								insertText: InsertText,
+								range: Item?.range,
+							};
+						}),
+					};
 				} catch {
 					return { items: [] };
 				}

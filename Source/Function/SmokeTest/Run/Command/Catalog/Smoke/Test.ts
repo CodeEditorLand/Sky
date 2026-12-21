@@ -163,8 +163,10 @@ const ShouldRunSmokeTest = (): boolean => {
 /** Pick the command host from `__CEL_WORKBENCH__.commands`, then `__CEL_SERVICES__.Commands`; `null` when neither exposes `executeCommand`. */
 const ResolveCommandHost = (): CommandHostShape | null => {
 	try {
-		const Workbench = globalThis as Record<string, unknown>["__CEL_WORKBENCH__"] as
-			{ commands?: CommandHostShape } | undefined;
+		const Workbench = globalThis as Record<
+			string,
+			unknown
+		>["__CEL_WORKBENCH__"] as { commands?: CommandHostShape } | undefined;
 
 		if (Workbench?.commands?.executeCommand) return Workbench.commands;
 	} catch {
@@ -172,8 +174,10 @@ const ResolveCommandHost = (): CommandHostShape | null => {
 	}
 
 	try {
-		const Services = globalThis as Record<string, unknown>["__CEL_SERVICES__"] as
-			{ Commands?: CommandHostShape } | undefined;
+		const Services = globalThis as Record<
+			string,
+			unknown
+		>["__CEL_SERVICES__"] as { Commands?: CommandHostShape } | undefined;
 
 		if (Services?.Commands?.executeCommand) return Services.Commands;
 	} catch {

@@ -26,9 +26,7 @@ try {
 	await import(WorkbenchURL);
 
 	setTimeout(async () => {
-		void (window as MountainProxyWindow)[
-			"__MOUNTAIN_PROXY__"
-		];
+		void (window as MountainProxyWindow)["__MOUNTAIN_PROXY__"];
 	}, 2000);
 } catch (error: unknown) {}
 

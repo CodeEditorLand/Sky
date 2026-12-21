@@ -24,10 +24,10 @@ export function TauriInvoke(): InvokeFn | undefined {
 
 	const Invoke =
 		(
-		window as unknown as {
-			__TAURI_INTERNALS__?: { invoke?: InvokeFn };
-		}
-	).__TAURI_INTERNALS__?.invoke ??
+			window as unknown as {
+				__TAURI_INTERNALS__?: { invoke?: InvokeFn };
+			}
+		).__TAURI_INTERNALS__?.invoke ??
 		window.__TAURI__?.core?.invoke ??
 		window.__TAURI__?.invoke ??
 		window.TAURI?.invoke;

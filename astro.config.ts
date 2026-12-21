@@ -352,11 +352,11 @@ export default defineConfig({
 							"</head>",
 
 							`${[...Preload]
-							.map(
-								(Dep) =>
-									`<link rel="modulepreload" href="/${Dep}" />`,
-							)
-							.join("")}</head>`,
+								.map(
+									(Dep) =>
+										`<link rel="modulepreload" href="/${Dep}" />`,
+								)
+								.join("")}</head>`,
 						);
 
 						await writeFile(PagePath, HTMLString, "utf8");

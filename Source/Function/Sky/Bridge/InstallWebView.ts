@@ -138,7 +138,9 @@ export default async (Dependencies: {
 		let RealWebviewInput: any = null;
 
 		try {
-			const WebviewPanels = ((globalThis as any).__CEL_SERVICES__ satisfies any)?.WebviewPanels;
+			const WebviewPanels = (
+				(globalThis as any).__CEL_SERVICES__ satisfies any
+			)?.WebviewPanels;
 
 			if (
 				ViewType &&
@@ -258,7 +260,9 @@ export default async (Dependencies: {
 			// visibility event; the active-change emitter is the closest
 			// approximation upstream's MainThreadWebviewPanels uses too.
 			try {
-				const EditorService = ((globalThis as any).__CEL_SERVICES__ satisfies any)?.Editor;
+				const EditorService = (
+					(globalThis as any).__CEL_SERVICES__ satisfies any
+				)?.Editor;
 
 				if (
 					EditorService &&
@@ -266,7 +270,8 @@ export default async (Dependencies: {
 				) {
 					const Subscription = EditorService.onDidActiveEditorChange(
 						() => {
-							const IsActive = EditorService.activeEditor === RealWebviewInput;
+							const IsActive =
+								EditorService.activeEditor === RealWebviewInput;
 
 							NotifyForPanel("webview.viewState", {
 								active: IsActive,
@@ -459,10 +464,11 @@ export default async (Dependencies: {
 			Payload?.handle ?? Payload?.viewId ?? "";
 		const Title: string = String(Payload?.title ?? Payload?.value ?? "");
 		if (!Title) return;
-		const Entry = ((
-			globalThis as any
-		).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ as
-			Map<string | number, any> | undefined satisfies Map<string | number, any> | undefined)?.get(Handle);
+		const Entry = (
+			(globalThis as any).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ as
+				Map<string | number, any> | undefined satisfies
+				Map<string | number, any> | undefined
+		)?.get(Handle);
 		if (!Entry) return;
 		try {
 			const Webview = Entry?.webview ?? Entry;
@@ -490,8 +496,10 @@ export default async (Dependencies: {
 
 		if (!ViewID) return;
 
-		const ParkedView = ((globalThis as any)
-			.__CEL_WEBVIEW_VIEWS__ satisfies Map<string, any> | undefined)?.get(ViewID);
+		const ParkedView = (
+			(globalThis as any).__CEL_WEBVIEW_VIEWS__ satisfies
+				Map<string, any> | undefined
+		)?.get(ViewID);
 
 		if (!ParkedView) return;
 
@@ -723,9 +731,10 @@ export default async (Dependencies: {
 					// forwards to `sky://webview/set-html` - a listener
 					// downstream applies the html to this parked view.
 					try {
-						(((
-							globalThis as any
-						).__CEL_WEBVIEW_VIEWS__ ??= new Map()) satisfies Map<string, any>).set(ViewID, WebviewView);
+						(
+							((globalThis as any).__CEL_WEBVIEW_VIEWS__ ??=
+								new Map()) satisfies Map<string, any>
+						).set(ViewID, WebviewView);
 
 						// Also register by handle so the set-html listener
 						// can fall back to a handle lookup for payloads that
@@ -854,9 +863,11 @@ export default async (Dependencies: {
 								viewId: ViewID,
 							});
 
-							((
-								globalThis as any
-							).__CEL_WEBVIEW_VIEWS__ satisfies Map<string, any> | undefined)?.delete(ViewID);
+							(
+								(globalThis as any)
+									.__CEL_WEBVIEW_VIEWS__ satisfies
+									Map<string, any> | undefined
+							)?.delete(ViewID);
 						});
 					} catch (_e) {
 						/* swallow */
@@ -998,9 +1009,11 @@ export default async (Dependencies: {
 				ToMountain(
 					"webview-bridge",
 
-					`registerView ${String(Message).includes("already registered")
-					? "dup"
-					: "error"} viewId=${ViewID} message=${String(Message).slice(0, 200)}`,
+					`registerView ${
+						String(Message).includes("already registered")
+							? "dup"
+							: "error"
+					} viewId=${ViewID} message=${String(Message).slice(0, 200)}`,
 				);
 			} catch {
 				/* invoke may be unavailable mid-teardown */
@@ -1043,10 +1056,11 @@ export default async (Dependencies: {
 			if (ViewID && Services?.Views) {
 				Services.Views.openView?.(ViewID, !PreserveFocus);
 			} else {
-				const Entry = ((
-					globalThis as any
-				).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ as
-					Map<string | number, any> | undefined satisfies Map<string | number, any> | undefined)?.get(Handle);
+				const Entry = (
+					(globalThis as any).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ as
+						Map<string | number, any> | undefined satisfies
+						Map<string | number, any> | undefined
+				)?.get(Handle);
 
 				const Webview = Entry?.webview ?? Entry;
 

@@ -316,7 +316,9 @@ function GetServices(): CelServices | null {
 // idle time from `_InstallSkyBridgeOnce` so the diagnostics-only chunk
 // stays off the boot waterfall.
 const InstallProbeServices = async (): Promise<void> => {
-	(await import("./Bridge/ProbeServices.js")).default(() => GetServices() as Record<string, unknown> | null);
+	(await import("./Bridge/ProbeServices.js")).default(
+		() => GetServices() as Record<string, unknown> | null,
+	);
 };
 
 // ============================================================================
@@ -559,9 +561,11 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		};
 
 		try {
-			Cleanups.push(await listen<any>(Channel, (Event) =>
-				SafeHandler(Event.payload),
-			));
+			Cleanups.push(
+				await listen<any>(Channel, (Event) =>
+					SafeHandler(Event.payload),
+				),
+			);
 		} catch (RegisterError) {
 			// Tauri's `listen()` can reject if the IPC bridge is torn
 			// down mid-install (e.g. window closing during boot). Log

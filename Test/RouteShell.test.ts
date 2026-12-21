@@ -670,7 +670,10 @@ describe("Sky RouteShell", () => {
 		];
 
 		for (const File of Files) {
-			expect(fs.readFileSync(path.join(Root, File), "utf8"), File).not.toMatch(/process\.env/);
+			expect(
+				fs.readFileSync(path.join(Root, File), "utf8"),
+				File,
+			).not.toMatch(/process\.env/);
 		}
 
 		const Manifest = fs.readFileSync(
@@ -686,12 +689,21 @@ describe("Sky RouteShell", () => {
 			/@codeeditorland\/wind\/Target\/Configuration\/RouteCatalog\.js/,
 		);
 
-		expect(Array.from(
-			(fs.readFileSync(
-			path.join(Root, "Source/pages/[...Variant].astro"),
-			"utf8",
-		).match(/const Shells[\s\S]*?\n\};/)?.[0] ?? "").matchAll(/\n\t(?:"([^"]+)"|(\w+))[:,]/g),
-		).map((Match) => Match[1] ?? Match[2]!).slice().sort()).toEqual(
+		expect(
+			Array.from(
+				(
+					fs
+						.readFileSync(
+							path.join(Root, "Source/pages/[...Variant].astro"),
+							"utf8",
+						)
+						.match(/const Shells[\s\S]*?\n\};/)?.[0] ?? ""
+				).matchAll(/\n\t(?:"([^"]+)"|(\w+))[:,]/g),
+			)
+				.map((Match) => Match[1] ?? Match[2]!)
+				.slice()
+				.sort(),
+		).toEqual(
 			[...Variants].slice().sort((A, B) => (A < B ? -1 : A > B ? 1 : 0)),
 		);
 	});

@@ -70,10 +70,14 @@ export default async (Dependencies: {
 			if (!Raw) return RI;
 
 			try {
-				return { ...RI, resource: URICtor.revive?.(Raw) ??
-					(typeof Raw === "string"
-						? URICtor.parse(Raw)
-						: URICtor.from(Raw)) };
+				return {
+					...RI,
+					resource:
+						URICtor.revive?.(Raw) ??
+						(typeof Raw === "string"
+							? URICtor.parse(Raw)
+							: URICtor.from(Raw)),
+				};
 			} catch {
 				return RI;
 			}

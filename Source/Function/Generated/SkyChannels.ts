@@ -153,7 +153,6 @@ export type SkyChannelName =
 	| "sky://workspaces/changed";
 
 export const SkyChannels: ReadonlyArray<{
-
 	Name: SkyChannelName;
 
 	EmittedFrom: ReadonlyArray<string>;

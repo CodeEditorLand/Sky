@@ -756,12 +756,12 @@ const ToDataTransferDTO = async (
 						uri: File.uri,
 					};
 					if (DataItemID) {
-						let Entry = TreeViewDropFiles.get(RequestID);
-						if (!Entry) {
-							Entry = { Files: new Map(), ViewID };
-							TreeViewDropFiles.set(RequestID, Entry);
+						let Bucket = TreeViewDropFiles.get(RequestID);
+						if (!Bucket) {
+							Bucket = { Files: new Map(), ViewID };
+							TreeViewDropFiles.set(RequestID, Bucket);
 						}
-						Entry.Files.set(DataItemID, File);
+						Bucket.Files.set(DataItemID, File);
 					}
 				}
 			} catch {
@@ -1333,6 +1333,10 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// before the sub-installers so it runs before `InstallTreeView`'s
 	// listener and the controller/options are set before the data provider.
 	Cleanups.push(InstallTreeViewDom());
+
+	// Drop-file bytes live only while their `tree.handleDrop` request runs;
+	// clear any entry left by an interrupted drop when the bridge tears down.
+	Cleanups.push(() => TreeViewDropFiles.clear());
 
 	// Diagnostics-only modules (consumer tracking + services probe) are
 	// deferred to idle time so their chunks never sit on the boot

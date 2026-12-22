@@ -15,6 +15,7 @@ import { Relay } from "./Relay.js";
  * - `MUST` relay every SCM payload as a DOM `CustomEvent` on `cel:scm:*`.
  * - When `__CEL_SERVICES__.SCM` is present, registers a shim `ISCMProvider` per repository, keyed by `scmId#handle` when a handle is supplied, and keeps its groups and resources in sync with emitted payloads.
  * - The shim's quick-diff `getOriginalResource`, history `provideHistoryItems`, artifact `provideArtifactGroups`/`provideArtifacts` and input-box `validateInput` call the extension host through `cocoon:request` (`scm.provideOriginalResource`, `scm.provideHistoryItems`, `scm.provideArtifactGroups`, `scm.provideArtifacts`, `scm.validateInput`) and revive the returned URI/icon DTOs; failures fall back to `null`/`undefined`.
+ * - When `$scm:updateSourceControl` sets `hasQuickDiffProvider: true`, the shim registers a primary quick-diff provider with `__CEL_SERVICES__.QuickDiff`/`QuickDiffService` (`IQuickDiffService.addQuickDiffProvider`) shaped `{ id: <providerId>.quickDiffProvider, label: quickDiffLabel ?? label, rootUri, kind: "primary", getOriginalResource }`; `hasQuickDiffProvider: false`, provider dispose or SCM unregister disposes that registration.
  * - Round-trip payloads carrying `RequestIdentifier` MUST be answered with `ResolveUIRequest` so Mountain's awaited main-thread SCM calls settle.
  * - `MUST NOT` throw when the workbench rejects the shim provider or a service is missing; failures fall back to the DOM relay path (mechanism: `try`/`catch`).
  *
@@ -22,6 +23,7 @@ import { Relay } from "./Relay.js";
  *
  * - The shim provider is minimal: observables return static or derived values (they do not subscribe the workbench `autorun` readers), `resourceTree` is built lazily only when `__CEL_SERVICES__.ResourceTree` exists, and extension resource state is not deeply integrated.
  * - History provider methods other than `provideHistoryItems` (`resolveHistoryItem`, `provideHistoryItemChanges`, `provideHistoryItemRefs`, the chat-context methods) remain empty stubs; artifact change notifications are not forwarded.
+ * - Secondary quick diff (`hasSecondaryQuickDiffProvider`) and `workspace.registerQuickDiffProvider` (`$scm:registerQuickDiffProvider`, an ExtHostQuickDiff handle) are not registered with `IQuickDiffService`: Cocoon's reverse `scm.provideOriginalResource` reaches `ExtHostSCM.$provideOriginalResource` in the SCM-handle namespace, not `ExtHostQuickDiff.$provideOriginalResource`.
  * - Does not create a provider when `__CEL_SERVICES__.SCM`, `URI`, `Emitter` or `Models` are absent; those events remain DOM-only.
  *
  * Because: the stock workbench SCM viewlet renders natively only when a provider is registered with the live `ISCMService`, while DOM events keep Sky-side consumers decoupled from Tauri.
@@ -426,6 +428,7 @@ export default async (Dependencies: {
 			let AcceptInputCommand: any = undefined;
 			let HistoryProviderValue: any = undefined;
 			let ArtifactProviderValue: any = undefined;
+			let QuickDiffDisposable: any = undefined;
 			const Provider = {
 				// Match MainThreadSCMProvider: the workbench registry key is
 				// `scm<handle>` so multi-repo providers sharing one extension
@@ -492,6 +495,12 @@ export default async (Dependencies: {
 					return ToURI(Services, Result) ?? null;
 				},
 				dispose: () => {
+					try {
+						QuickDiffDisposable?.dispose?.();
+					} catch {}
+
+					QuickDiffDisposable = undefined;
+
 					ChangeEmitter.dispose?.();
 
 					ResourceGroupsEmitter.dispose?.();
@@ -653,6 +662,57 @@ export default async (Dependencies: {
 					ArtifactProviderValue = undefined;
 				}
 
+				// `$scm:updateSourceControl` sends the SCM quick-diff flags
+				// (`hasQuickDiffProvider`/`quickDiffLabel`) the same way the
+				// vanilla MainThreadSCM does. Register a primary provider with
+				// IQuickDiffService so the workbench gutter/editor actually
+				// calls the shim's `getOriginalResource`, which round-trips to
+				// the extension's `SourceControl.quickDiffProvider` through
+				// Cocoon's `scm.provideOriginalResource` route.
+				if (
+					Features.hasQuickDiffProvider === true &&
+					SCMHandleNumber !== undefined
+				) {
+					const QuickDiffService =
+						Services?.QuickDiff ?? Services?.QuickDiffService;
+
+					if (
+						!QuickDiffDisposable &&
+						QuickDiffService &&
+						typeof QuickDiffService.addQuickDiffProvider ===
+							"function"
+					) {
+						try {
+							QuickDiffDisposable =
+								QuickDiffService.addQuickDiffProvider({
+									getOriginalResource:
+										Provider.getOriginalResource,
+
+									id: `${Provider.providerId}.quickDiffProvider`,
+
+									kind: "primary",
+
+									label:
+										typeof Features.quickDiffLabel ===
+											"string" &&
+										Features.quickDiffLabel.length > 0
+											? Features.quickDiffLabel
+											: Provider.label,
+
+									rootUri: Provider.rootUri,
+								});
+						} catch {
+							QuickDiffDisposable = undefined;
+						}
+					}
+				} else if (Features.hasQuickDiffProvider === false) {
+					try {
+						QuickDiffDisposable?.dispose?.();
+					} catch {}
+
+					QuickDiffDisposable = undefined;
+				}
+
 				try {
 					ChangeEmitter.fire();
 				} catch {}
@@ -712,6 +772,8 @@ export default async (Dependencies: {
 		}
 		try {
 			Entry.Repository?.dispose?.();
+		} catch {}
+		try {
 			Entry.Provider?.dispose?.();
 		} catch {}
 		if (RegistryKey) SCMShimRegistry.delete(RegistryKey);

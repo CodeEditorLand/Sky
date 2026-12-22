@@ -5,7 +5,8 @@
  *
  * ## Contract
  *
- * - `On`: `true` when `NODE_ENV === "development"` or `TAURI_ENV_DEBUG === "true"`.
+ * - `On`: the Rust provider's `__DEV__` value when present, else `true` when
+ *   `NODE_ENV === "development"` or `TAURI_ENV_DEBUG === "true"`.
  * - `Host`: the `HOST` env value, or `http://localhost:9999` in development, or `undefined`.
  * - `Link`: module ids excluded from Vite optimization (`@codeeditorland/rest`, its `vs` output, `monaco-editor`).
  * - `External`: VS Code telemetry dependencies marked external in Rollup.

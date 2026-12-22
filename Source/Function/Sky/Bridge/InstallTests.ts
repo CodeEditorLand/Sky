@@ -16,7 +16,7 @@ import { Relay } from "./Relay.js";
  * - `default(<Dependencies>) -> Promise<void>`: probes `ITestService` at install and registers handlers for `sky://tests/controller-created`, `run-started`, `run-ended` and `result`, plus Mountain's `sky://test/run-started` and `sky://test/run-status-changed` lifecycle relays.
  * - `MUST` relay every payload as a `cel:tests:*` (Vine notification channels) or `cel:test:*` (Mountain TestProvider channels) DOM `CustomEvent`.
  * - When `globalThis.__CEL_SERVICES__.TestService` exists, registers each controller id once with an `ITestController` adapter whose `runTests`/`startContinuousRun`/`refreshTests`/`syncTests`/`configureRunProfile`/`expandTest`/`getRelatedCode` call Cocoon reverse routes `test.runTests`, `test.startContinuousRun`, `test.refreshTests`, `test.syncTests`, `test.configureRunProfile`, `test.expandTest` and `test.getRelatedCode`, and forwards `onTestRunStarted`, `onTestRunEnded` and `onTestResult` calls when those optional methods exist.
- * - Long-polls `test.poll` (`cocoon:request`) for controller registrations/unregistrations and `publishDiff` batches captured by Cocoon's `Protocol/Relay`; diffs are revived (URI via `__CEL_SERVICES__.URI`, ranges via a minimal `RevivedRange`) and passed to `ITestService.publishDiff(controllerId, diff)`. The optional `sky://tests/diff` channel does the same for direct Mountain emitters.
+ * - Long-polls `test.poll` (`cocoon:request`) for controller registrations/unregistrations, run-profile publish/update/remove and `publishDiff` batches captured by Cocoon's `Protocol/Relay`; diffs are revived (URI via `__CEL_SERVICES__.URI`, ranges via a minimal `RevivedRange`) and passed to `ITestService.publishDiff(controllerId, diff)`. Profiles are registered through the `ITestService` implementation's `testProfiles` service (`addProfile`/`updateProfile`/`removeProfile`) because `ITestProfileService` is not exposed on `__CEL_SERVICES__`. The optional `sky://tests/diff` channel does the same for direct Mountain emitters.
  * - `sky://test/registered` stays a `cel:test:registered` DOM relay in `InstallFanOut`; this installer does not register it a second time.
  * - `MUST NOT` throw when the service or a method is missing; failures are swallowed and the gap is logged once through `ToMountain`.
  *
@@ -24,13 +24,16 @@ import { Relay } from "./Relay.js";
  *
  * - Does not render a Testing panel by itself; without `TestService` the events are DOM-only.
  * - Does not create or persist test controllers or runs in Mountain; it mirrors Cocoon's notifications and registers a controller adapter with the workbench.
- * - Test profiles (`ITestProfileService`) and test results (`ITestResultService`) are not exposed on `__CEL_SERVICES__`, so profiles and run results are not registered by this bridge; `test.runTests` still reaches the ext host run handler when a profile exists on the ext-host side.
+ * - Test run results (`ITestResultService`) are not exposed on `__CEL_SERVICES__`: `$startedExtensionTestRun`/`$applyTestRunUpdates`/`$finishedExtensionTestRun` and coverage notifications are not applied, so the workbench creates and completes a live result but per-test states, messages and output stay empty. Profile wiring depends on the compiled `TestService.testProfiles` property; when that internal property is absent, no profiles are registered and the workbench cannot resolve a default profile to run.
  */
 
 type Handler = (Payload: any) => void;
 
 /** Controller ids already handed to the workbench `ITestService`. */
 const RegisteredControllers = new Map<string, any>();
+
+/** Controller adapter instances keyed by controller id (for profile wiring). */
+const RegisteredAdapters = new Map<string, any>();
 
 // ---- Cocoon reverse helpers ----
 //
@@ -287,19 +290,87 @@ const RegisterController = (
 	if (typeof Svc.registerTestController !== "function") return;
 
 	try {
+		const Controller = BuildTestController(ID, Label, Capabilities);
+
 		const Disposable = Svc.registerTestController(
 			ID,
 
-			BuildTestController(ID, Label, Capabilities),
+			Controller,
 		);
 
 		RegisteredControllers.set(ID, Disposable);
+
+		RegisteredAdapters.set(ID, Controller);
 	} catch (Error) {
 		ToMountain(
 			"sky-bridge",
 
 			`[Sky:Tests] RegisterController failed: ${String(Error)}`,
 		);
+	}
+};
+
+/** Register one ext-host test run profile with the workbench profile service. */
+const RegisterTestProfile = (Profile: any): void => {
+
+	const Svc = GetTestService();
+
+	const Profiles = Svc?.testProfiles;
+
+	if (!Profiles || typeof Profiles.addProfile !== "function") return;
+
+	const ControllerId = String(Profile?.controllerId ?? "");
+
+	const Controller = RegisteredAdapters.get(ControllerId);
+
+	if (!Controller) return;
+
+	try {
+		Profiles.addProfile(Controller, Profile);
+	} catch {
+		/* profile shape may be incomplete */
+	}
+};
+
+/** Remove one (or every) test run profile for a controller. */
+const RemoveTestProfile = (
+	ControllerId: string,
+
+	ProfileId?: string | number,
+): void => {
+
+	const Svc = GetTestService();
+
+	const Profiles = Svc?.testProfiles;
+
+	if (!Profiles || typeof Profiles.removeProfile !== "function") return;
+
+	try {
+		Profiles.removeProfile(ControllerId, ProfileId);
+	} catch {
+		/* profile service may not know the controller */
+	}
+};
+
+/** Update one test run profile configuration. */
+const UpdateTestProfile = (
+	ControllerId: string,
+
+	ProfileId: string | number,
+
+	Update: any,
+): void => {
+
+	const Svc = GetTestService();
+
+	const Profiles = Svc?.testProfiles;
+
+	if (!Profiles || typeof Profiles.updateProfile !== "function") return;
+
+	try {
+		Profiles.updateProfile(ControllerId, ProfileId, Update ?? {});
+	} catch {
+		/* profile service may not know the profile */
 	}
 };
 
@@ -699,6 +770,10 @@ export default async (Dependencies: {
 
 								RegisteredControllers.delete(ID);
 
+								RegisteredAdapters.delete(ID);
+
+								RemoveTestProfile(ID);
+
 								try {
 									Disposable?.dispose?.();
 								} catch {
@@ -709,6 +784,22 @@ export default async (Dependencies: {
 									String(Event.controllerId ?? ""),
 
 									Event.diff,
+								);
+							} else if (Event?.kind === "profile") {
+								RegisterTestProfile(Event.profile);
+							} else if (Event?.kind === "remove-profile") {
+								RemoveTestProfile(
+									String(Event.controllerId ?? ""),
+
+									Event.profileId,
+								);
+							} else if (Event?.kind === "update-profile") {
+								UpdateTestProfile(
+									String(Event.controllerId ?? ""),
+
+									Event.profileId,
+
+									Event.update,
 								);
 							}
 						} catch {

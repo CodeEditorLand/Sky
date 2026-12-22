@@ -10,8 +10,8 @@
  *   `TreeViewRefresh`, `NativeOpenExternal`, `TaskTerminate`,
  *   `EditorApplyEdits`, `EditorOpenDocument`, `EditorSaveAll`, `OutputReplace`,
  *   `StatusBarCreate`, `StatusBarDispose`, `StatusBarDisposeEntry`,
- *   `StatusBarSetEntry` and `WebviewSetHTML`, and keeps `ThemeChange`,
- *   `TreeViewDispose`, `TestRegistered`, `SCMProviderAdded`,
+ *   `StatusBarSetEntry`, `WebviewSetHTML` and `SCMCommand`, and keeps
+ *   `ThemeChange`, `TreeViewDispose`, `TestRegistered`, `SCMProviderAdded`,
  *   `SCMProviderRemoved`, `DocumentsOpen`, `DocumentsSaved`, `TerminalClosed`,
  *   `TerminalOpened` and `OutputReveal`.
  * - `Bridge registers one listener per channel`: `Bridge.ts` carries the
@@ -113,6 +113,8 @@ describe("Sky bridge channel ownership and wiring", () => {
 			"StatusBarSetEntry",
 
 			"WebviewSetHTML",
+
+			"SCMCommand",
 		]) {
 			expect(Channels, Pruned).not.toContain(Pruned);
 		}

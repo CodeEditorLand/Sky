@@ -1,5 +1,7 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
+import { TauriInvoke } from "../../Polyfill/Tauri.js";
+
 /**
  * # Sky/Source/Function/Sky/Bridge/InstallTasksAndDecorations.ts: relays for task, decoration, output-channel and webview-message events
  *
@@ -12,6 +14,7 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
  * - Task handlers `MUST` fall back to the `cel:task:execute` / `cel:task:terminate` DOM relay only when no task service (and no command service) is exposed, so an emit before the workbench starts is never lost.
  * - `MUST` fan batched decoration payloads out one event per entry and fall back to the bare payload when no `batch` array is present.
  * - Decoration create/dispose calls `__CEL_SERVICES__.CodeEditor.registerDecorationType("ext", key, options)` / `removeDecorationType(key)` per entry when available.
+ * - Registers one `IDecorationsService` provider (label `Extensions`) whose `provideDecorations(uri)` batches requests through `cocoon:request` `decorations.provide` and maps each `[propagate, tooltip, badge, color]` reply to `{ weight: 10, bubble, tooltip, letter, color }`; file/SCM/document/configuration DOM events and the optional `sky://decorations/changed` channel fire the provider's `onDidChange`.
  * - `MUST NOT` register `sky://workspace/applyEdit`, `sky://window/showTextDocument` or `sky://webview/dispose` here; their handlers live in `InstallEditorAndOutput.ts` and `InstallWebView.ts` (mechanism: one owner per channel).
  *
  * ## Limits
@@ -20,6 +23,7 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
  * - Does not manage webview panels or apply edits; it only relays them.
  * - Mountain's task run-id is unknown to the workbench: `sky://task/terminate` only carries `{id}`, so the handler remembers the name seen at execute time in a module-local map and matches active tasks by that name (or by the id itself if it is already a workbench identifier). A terminate for a task started before this module loaded cannot be matched by name.
  * - Does not await task completion or report task failures back to Mountain; `ITaskService.run` rejections are swallowed.
+ * - Decoration change notifications from the ext host (`MainThreadDecorationsShape.$onDidChange`) are not forwarded by Mountain; the provider refreshes on file/SCM/document events instead.
  *
  * Because: these channel groups share the same "Mountain emits, Sky fans out via CustomEvent" shape.
  */
@@ -51,6 +55,307 @@ export default async (Dependencies: {
 }): Promise<void> => {
 
 	const { Register } = Dependencies;
+
+	// ---- File decorations ----
+	//
+	// Extensions register file decoration providers through
+	// `ExtHostDecorations.registerFileDecorationProvider`; Cocoon captures the
+	// provider handles in `Protocol/Relay` and `decorations.provide` fans a
+	// batch out to them. Registering one workbench provider here makes the
+	// Explorer, tabs and breadcrumbs ask for decorations and paint badges,
+	// colours and tooltips.
+	type PendingDecoration = {
+		Id: number;
+		Resolve: (Value: any) => void;
+		Uri: any;
+	};
+
+	const DecorationBatch: PendingDecoration[] = [];
+
+	let DecorationNextId = 1;
+
+	let DecorationFlushTimer: ReturnType<typeof setTimeout> | undefined;
+
+	const SerializeUri = (Uri: any): any => {
+		if (!Uri) return undefined;
+
+		try {
+			if (typeof Uri.toJSON === "function") return Uri.toJSON();
+		} catch {}
+
+		if (typeof Uri === "string") return Uri;
+
+		if (typeof Uri === "object") {
+			return {
+				authority: Uri.authority ?? "",
+
+				fragment: Uri.fragment ?? "",
+
+				path: Uri.path ?? "",
+
+				query: Uri.query ?? "",
+
+				scheme: Uri.scheme ?? "file",
+			};
+		}
+
+		return Uri;
+	};
+
+	const DecodeDecoration = (Entry: any): any => {
+		if (!Array.isArray(Entry)) return undefined;
+
+		const [Propagate, Tooltip, Badge, Color] = Entry;
+
+		const Decoration: any = {
+			bubble: Propagate ?? false,
+
+			weight: 10,
+		};
+
+		if (Tooltip !== undefined && Tooltip !== null) {
+			Decoration.tooltip =
+				typeof Tooltip === "string"
+					? Tooltip
+					: (Tooltip?.value ?? undefined);
+		}
+
+		if (Badge !== undefined && Badge !== null) {
+			Decoration.letter = Badge;
+		}
+
+		const ColorId = typeof Color === "string" ? Color : Color?.id;
+
+		if (typeof ColorId === "string" && ColorId.length > 0) {
+			Decoration.color = ColorId;
+		}
+
+		return Decoration;
+	};
+
+	const FlushDecorations = (): void => {
+		DecorationFlushTimer = undefined;
+
+		if (DecorationBatch.length === 0) return;
+
+		const Batch = DecorationBatch.splice(0);
+
+		void (async () => {
+			let Result: any;
+
+			try {
+				const Call = TauriInvoke();
+
+				if (typeof Call === "function") {
+					Result = await Call("MountainIPCInvoke", {
+						method: "cocoon:request",
+
+						params: [
+							"decorations.provide",
+
+							{
+								requests: Batch.map(({ Id, Uri }) => ({
+									id: Id,
+
+									uri: SerializeUri(Uri),
+								})),
+							},
+						],
+					});
+				}
+			} catch {
+				Result = undefined;
+			}
+
+			for (const { Id, Resolve } of Batch) {
+				try {
+					Resolve(DecodeDecoration(Result?.[String(Id)]));
+				} catch {
+					Resolve(undefined);
+				}
+			}
+		})();
+	};
+
+	const RegisterDecorationsProvider = (): boolean => {
+		try {
+			const Services: any = (globalThis as any).__CEL_SERVICES__;
+
+			const Decorations =
+				Services?.Decorations ?? Services?.DecorationsService;
+
+			if (
+				!Decorations ||
+				typeof Decorations.registerDecorationsProvider !== "function"
+			) {
+				return false;
+			}
+
+			if ((globalThis as any).__CEL_DECORATION_PROVIDER__) return true;
+
+			const Listeners = new Set<
+				(Uris: any[] | undefined) => void
+			>();
+
+			const Provider = {
+				label: "Extensions",
+
+				onDidChange: (
+					Listener: (Uris: any[] | undefined) => void,
+				) => {
+					Listeners.add(Listener);
+
+					return {
+						dispose: () => {
+							Listeners.delete(Listener);
+						},
+					};
+				},
+
+				provideDecorations: (Uri: any, _Token: any) =>
+					new Promise((Resolve) => {
+						const Id = DecorationNextId++;
+
+						DecorationBatch.push({ Id, Resolve, Uri });
+
+						if (DecorationFlushTimer === undefined) {
+							DecorationFlushTimer = setTimeout(
+								FlushDecorations,
+
+								0,
+							);
+						}
+					}),
+			};
+
+			const Disposable =
+				Decorations.registerDecorationsProvider(Provider);
+
+			const Fire = (Uris?: any[]): void => {
+				for (const Listener of [...Listeners]) {
+					try {
+						Listener(Uris);
+					} catch {
+						/* one listener must not block the rest */
+					}
+				}
+			};
+
+			(globalThis as any).__CEL_DECORATION_PROVIDER__ = {
+				Disposable,
+
+				Fire,
+			};
+
+			// The ext host's `onDidChangeFileDecorations` is not forwarded to
+			// Sky; refresh on the events that change file decorations instead.
+			for (const EventName of [
+				"cel:vfs:fileChange",
+
+				"cel:documents:saved",
+
+				"cel:documents:renamed",
+
+				"cel:scm:group-changed",
+
+				"cel:scm:provider:changed",
+
+				"cel:scm:provider:added",
+
+				"cel:scm:provider:removed",
+
+				"cel:extensions:installed",
+
+				"cel:extensions:uninstalled",
+
+				"cel:configuration:changed",
+
+				"cel:workspace:enter",
+			]) {
+				try {
+					document.addEventListener(EventName, () =>
+						Fire(undefined),
+					);
+				} catch {
+					/* document may not be available in a worker */
+				}
+			}
+
+			return true;
+		} catch {
+			return false;
+		}
+	};
+
+	const TryRegisterDecorationsProvider = (Attempt: number): void => {
+		if (RegisterDecorationsProvider()) return;
+
+		if (Attempt < 20) {
+			setTimeout(
+				() => TryRegisterDecorationsProvider(Attempt + 1),
+
+				500,
+			);
+		}
+	};
+
+	TryRegisterDecorationsProvider(0);
+
+	await Register("sky://decorations/changed", (Payload: any) => {
+		try {
+			const Provider: any = (globalThis as any)
+				.__CEL_DECORATION_PROVIDER__;
+
+			if (!Provider || typeof Provider.Fire !== "function") return;
+
+			const Raw =
+				Payload?.resources ??
+				Payload?.uris ??
+				Payload?.Uris ??
+				Payload?.Resources ??
+				Payload;
+
+			if (Raw === null || Raw === undefined) {
+				Provider.Fire(undefined);
+
+				return;
+			}
+
+			const Services: any = (globalThis as any).__CEL_SERVICES__;
+
+			const List = (Array.isArray(Raw) ? Raw : [Raw])
+				.map((Entry: any) => {
+					if (typeof Entry === "string") {
+						try {
+							return (
+								Services?.URI?.parse?.(Entry) ?? Entry
+							);
+						} catch {
+							return Entry;
+						}
+					}
+
+					try {
+						if (
+							typeof Services?.URI?.revive === "function"
+						) {
+							return Services.URI.revive(Entry);
+						}
+
+						if (typeof Services?.URI?.from === "function") {
+							return Services.URI.from(Entry);
+						}
+					} catch {}
+
+					return Entry;
+				})
+				.filter(Boolean);
+
+			Provider.Fire(List);
+		} catch {
+			/* decoration refresh is best-effort */
+		}
+	});
 
 	// Tasks - real workbench `ITaskService` calls. The previous
 	// `SimpleRelay("cel:task:execute")` / `SimpleRelay("cel:task:terminate")`

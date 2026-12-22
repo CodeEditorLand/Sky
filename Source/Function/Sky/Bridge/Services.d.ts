@@ -419,6 +419,8 @@ interface InputBoxLike {
 
 	value?: string;
 
+	valueSelection?: [number, number];
+
 	password?: boolean;
 
 	title?: string;
@@ -429,11 +431,27 @@ interface InputBoxLike {
 
 	ignoreFocusOut?: boolean;
 
+	enabled?: boolean;
+
+	busy?: boolean;
+
+	severity?: number;
+
+	validationMessage?: string | { content: string; severity?: number };
+
+	buttons?: QuickInputButtonLike[];
+
 	dispose: () => void;
 
 	onDidAccept: (Callback: () => void) => void;
 
 	onDidHide: (Callback: () => void) => void;
+
+	onDidChangeValue?: (Callback: (Value: string) => void) => void;
+
+	onDidTriggerButton?: (Callback: (Button: any) => void) => void;
+
+	hide?: () => void;
 
 	show: () => void;
 }
@@ -442,6 +460,10 @@ interface QuickPickItemLike {
 
 	label: string;
 
+	handle?: number;
+
+	type?: "separator" | "item";
+
 	description?: unknown;
 
 	detail?: unknown;
@@ -449,11 +471,25 @@ interface QuickPickItemLike {
 	picked?: boolean;
 
 	alwaysShow?: boolean;
+
+	iconPath?: unknown;
+
+	iconClass?: string;
+
+	iconPathDto?: unknown;
+
+	resourceUri?: unknown;
+
+	tooltip?: unknown;
+
+	buttons?: QuickInputButtonLike[];
 }
 
 interface QuickPickLike {
 
 	placeholder?: string;
+
+	prompt?: string;
 
 	title?: string;
 
@@ -465,11 +501,27 @@ interface QuickPickLike {
 
 	matchOnDetail?: boolean;
 
+	sortByLabel?: boolean;
+
 	canSelectMany?: boolean;
 
 	ignoreFocusOut?: boolean;
 
+	busy?: boolean;
+
+	value?: string;
+
+	valueSelection?: [number, number];
+
+	severity?: number;
+
+	validationMessage?: string | { content: string; severity?: number };
+
+	buttons?: QuickInputButtonLike[];
+
 	items: QuickPickItemLike[];
+
+	activeItems?: QuickPickItemLike[];
 
 	selectedItems: QuickPickItemLike[];
 
@@ -479,7 +531,51 @@ interface QuickPickLike {
 
 	onDidHide: (Callback: () => void) => void;
 
+	onDidChangeValue?: (Callback: (Value: string) => void) => void;
+
+	onDidTriggerButton?: (Callback: (Button: any) => void) => void;
+
+	onDidChangeActive?: (
+		Callback: (Items: QuickPickItemLike[]) => void,
+	) => void;
+
+	onDidChangeSelection?: (
+		Callback: (Items: QuickPickItemLike[]) => void,
+	) => void;
+
+	onDidTriggerItemButton?: (
+		Callback: (Event: {
+			item: QuickPickItemLike;
+			button: QuickInputButtonLike;
+		}) => void,
+	) => void;
+
+	hide?: () => void;
+
 	show: () => void;
+}
+
+interface QuickInputButtonLike {
+
+	handle?: number;
+
+	iconPath?: unknown;
+
+	iconClass?: string;
+
+	iconPathDto?: unknown;
+
+	tooltip?: string;
+
+	location?: number;
+
+	toggle?: { checked?: boolean };
+
+	alwaysVisible?: boolean;
+
+	secondary?: boolean;
+
+	label?: string;
 }
 
 interface InputBoxOptions {

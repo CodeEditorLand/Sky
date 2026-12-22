@@ -25,7 +25,7 @@
 		"playform"
 	],
 	"scripts": {
-		"Run": "astro dev --host",
+		"Run": "sh Source/Run.sh",
 		"prepublishOnly": "sh Source/prepublishOnly.sh",
 		"test": "vitest --run",
 		"type-check": "tsc --noEmit -p tsconfig.check.json"

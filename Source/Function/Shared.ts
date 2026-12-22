@@ -5,8 +5,7 @@
  *
  * ## Contract
  *
- * - `On`: the Rust provider's `__DEV__` value when present, else `true` when
- *   `NODE_ENV === "development"` or `TAURI_ENV_DEBUG === "true"`.
+ * - `On`: the Rust provider's `__DEV__` value.
  * - `Bust(<Base>) -> <Output>`: returns `<Base>` unchanged when `!On`; otherwise appends `Time=<now>` using `&` when `<Base>` already has a query and `?` otherwise.
  *
  * ## Limits
@@ -19,11 +18,7 @@
  * Development/debug flag: true when `NODE_ENV` is `development` or
  * `TAURI_ENV_DEBUG` is `"true"`.
  */
-export const On =
-	process.env["__DEV__"] !== undefined
-		? process.env["__DEV__"] === "true"
-		: process.env["NODE_ENV"] === "development" ||
-			process.env["TAURI_ENV_DEBUG"] === "true";
+export const On = process.env["__DEV__"] === "true";
 
 /**
  * Append a cache-busting `Time` query parameter when `On` is true.

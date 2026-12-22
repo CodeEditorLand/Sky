@@ -588,8 +588,9 @@ const HandleControllerCreated: Handler = (Payload: any): void => {
 
 			String(label ?? Payload?.Label ?? ID),
 
-			typeof Payload?.capabilities === "number"
-				? Payload.capabilities
+			typeof (Payload?.capabilities ?? Payload?.Capabilities) ===
+				"number"
+				? (Payload?.capabilities ?? Payload?.Capabilities)
 				: undefined,
 		);
 	} catch (Error) {

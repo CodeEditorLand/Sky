@@ -24,12 +24,6 @@
 
 import { TauriInvoke } from "../../../Function/Polyfill/Tauri.js";
 
-/** One `MountainIPCInvoke` wire call. */
-type MountainInvoke = (
-	Command: string,
-	Args?: unknown,
-) => Promise<unknown>;
-
 /** Structural shape of the installed proxy. */
 interface MountainProxy {
 	readonly available: boolean;

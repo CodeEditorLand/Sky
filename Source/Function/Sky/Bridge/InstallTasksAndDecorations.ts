@@ -13,6 +13,7 @@ import { TauriInvoke } from "../../Polyfill/Tauri.js";
  * - Task handlers resolve `ITaskService` from `__CEL_SERVICES__` (`Tasks`, alias `TaskService`) and drive it with the workbench's own shape: `run(task)` / `terminate(task)` over live `Task` instances, resolved through `workbench.action.tasks.runTask` / `workbench.action.tasks.terminate` (the commands the Run Task picker uses) or via `getActiveTasks()` / `tasks()` when no command service is exposed.
  * - Task handlers `MUST` fall back to the `cel:task:execute` / `cel:task:terminate` DOM relay only when no task service (and no command service) is exposed, so an emit before the workbench starts is never lost.
  * - `MUST` fan batched decoration payloads out one event per entry and fall back to the bare payload when no `batch` array is present.
+ * - The six `sky://output-channel/<Action>` channels relay `cel:output-channel:<Action>`; `hide` also executes `workbench.action.closePanel` through `__CEL_SERVICES__.Commands` so the Output panel closes instead of only mirroring the event.
  * - Decoration create/dispose calls `__CEL_SERVICES__.CodeEditor.registerDecorationType("ext", key, options)` / `removeDecorationType(key)` per entry when available.
  * - Registers one `IDecorationsService` provider (label `Extensions`) whose `provideDecorations(uri)` batches requests through `cocoon:request` `decorations.provide` and maps each `[propagate, tooltip, badge, color]` reply to `{ weight: 10, bubble, tooltip, letter, color }`; file/SCM/document/configuration DOM events and the optional `sky://decorations/changed` channel fire the provider's `onDidChange`.
  * - `MUST NOT` register `sky://workspace/applyEdit`, `sky://window/showTextDocument` or `sky://webview/dispose` here; their handlers live in `InstallEditorAndOutput.ts` and `InstallWebView.ts` (mechanism: one owner per channel).
@@ -79,11 +80,31 @@ export default async (Dependencies: {
 	const SerializeUri = (Uri: any): any => {
 		if (!Uri) return undefined;
 
-		try {
-			if (typeof Uri.toJSON === "function") return Uri.toJSON();
-		} catch {}
-
 		if (typeof Uri === "string") return Uri;
+
+		try {
+			const Json =
+				typeof Uri.toJSON === "function" ? Uri.toJSON() : undefined;
+
+			if (
+				Json &&
+				Json !== Uri &&
+				typeof Json.scheme === "string" &&
+				typeof Json.path === "string"
+			) {
+				return {
+					authority: Json.authority ?? "",
+
+					fragment: Json.fragment ?? "",
+
+					path: Json.path,
+
+					query: Json.query ?? "",
+
+					scheme: Json.scheme,
+				};
+			}
+		} catch {}
 
 		if (typeof Uri === "object") {
 			return {
@@ -611,6 +632,41 @@ export default async (Dependencies: {
 
 		"dispose",
 	]) {
+		if (Action === "hide") {
+			await Register(
+				"sky://output-channel/hide",
+
+				(Payload: any) => {
+					try {
+						const Commands = (
+							globalThis as any
+						).__CEL_SERVICES__?.Commands;
+
+						if (
+							typeof Commands?.executeCommand === "function"
+						) {
+							const Result = Commands.executeCommand(
+								"workbench.action.closePanel",
+							) as Promise<unknown> | undefined;
+
+							if (
+								Result &&
+								typeof Result.catch === "function"
+							) {
+								Result.catch(() => {});
+							}
+						}
+					} catch {
+						/* output panel may already be closed */
+					}
+
+					Relay("cel:output-channel:hide", Payload);
+				},
+			);
+
+			continue;
+		}
+
 		await Register(
 			`sky://output-channel/${Action}`,
 

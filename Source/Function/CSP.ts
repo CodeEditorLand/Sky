@@ -42,6 +42,12 @@ export const ContentSecurityPolicyConfiguration: ContentSecurityPolicyTable = {
 
 		"ipc:",
 
+		// Tauri v2 IPC on Windows/WebView2 uses http://ipc.localhost (and the
+		// HTTPS form when the app scheme is configured that way).
+		"http://ipc.localhost",
+
+		"https://ipc.localhost",
+
 		"vscode-file:",
 
 		"vscode-file://vscode-app",

@@ -84,6 +84,10 @@ describe("ContentSecurityPolicy", () => {
 
 		expect(Policy).toContain("connect-src 'self'");
 
+		expect(Policy).toContain("http://ipc.localhost");
+
+		expect(Policy).toContain("https://ipc.localhost");
+
 		expect(Policy).toContain("block-all-mixed-content");
 
 		expect(Policy).not.toContain("upgrade-insecure-requests");

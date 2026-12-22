@@ -16,7 +16,7 @@
  * - Attaches only when `TreeViewByViewId(viewId)` returns a view; there is no retry when a view registers or mounts later.
  * - `ToTreeItem` keeps `icon` as a string field and passes through extra wire fields; it does not convert icons to `iconPath` or supply a URI.
  * - Failures in `ProvideChildren` are logged via `RenderDevLog` and return `[]`; event-forwarding errors are swallowed.
- * - Tree drag/drop reverse requests are sent by `Bridge.ts` (`tree.handleDrag`/`tree.handleDrop`/`tree.releaseDragOperation`), which Cocoon maps to `ExtHostTreeViews`; this module does not retain drop `asFile()` entries for the `$resolveDropFileData` file-byte path.
+ * - Tree drag/drop reverse requests are sent by `Bridge.ts` (`tree.handleDrag`/`tree.handleDrop`/`tree.releaseDragOperation`), which Cocoon maps to `ExtHostTreeViews`; `Bridge.ts` also retains each drop `asFile()` entry per `requestId` and answers `sky://tree-view/resolveDropFileData` for the `$resolveDropFileData` file-byte path. This module only attaches the data provider and forwards selection/expand/collapse/visibility events.
  */
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";

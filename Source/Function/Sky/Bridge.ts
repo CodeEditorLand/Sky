@@ -14,6 +14,7 @@
  * - MUST skip the replay drain when any channel or installer failed.
  * - Routes `sky://tree-view/reveal` to `Views.openView` and relays `cel:tree-view:reveal` for the item reveal, `sky://tree-view/refresh` to `TreeViewByViewId(...).refresh()`, and `sky://native/openExternal` to `window.open(url, "_blank", "noopener,noreferrer")`.
  * - Attaches the tree-view options and `ITreeView.dragAndDropController` from the `cel:tree-view:create` payload (`showCollapseAll`, `canSelectMany`, `manuallyManageCheckboxes`, `dragMimeTypes`, `dropMimeTypes`, `hasHandleDrag`, `hasHandleDrop`) and clears the controller on `cel:tree-view:dispose`; drag/drop calls travel through `cocoon:request` methods `tree.handleDrag`/`tree.handleDrop` and the `cocoon:notify` method `tree.releaseDragOperation`.
+ * - Retains every `asFile()` entry of a `tree.handleDrop` transfer under its `requestId` and `fileData.id` until the drop request settles, and answers `sky://tree-view/resolveDropFileData` UI requests with `{ buffer: base64 }` (or `null` when the request, view or file is unknown) through `ResolveUIRequest`.
  * - `GetServices()` exposes the workbench service bag under canonical aliases (`ViewsService`, `QuickInputService`, `ProgressService`, `EditorService`, `CommandService`, `SCMService`, `Tests`, `DecorationsService`, `OutputService`) without overwriting an exposed key, and `GetOrCreateChannel` registers the descriptor with `IOutputChannelRegistry` when that service is exposed before creating the live channel.
  * - Sets `window.__CEL_SKY_BRIDGE_CLEANUP__`, which unlistens every registered channel, and calls it on `unload`.
  * - `invoke` is `CorrelateInvoke(TauriInvoke)`: every Mountain call carries a correlation id.
@@ -602,13 +603,112 @@ const UriListMime = "text/uri-list";
 let TreeViewDropRequestID = 0;
 
 /**
+ * Drop files retained for the reverse `$resolveDropFileData` path:
+ * `requestId` -> `{ ViewID, Files: dataItemId -> asFile() result }`.
+ *
+ * The vanilla main-thread `DataTransferFileCache` keeps each `asFile()` result
+ * alive for the duration of `$handleDrop`; Sky mirrors that lifetime so the
+ * ext host can pull the bytes back through `sky://tree-view/resolveDropFileData`
+ * while the extension's `onDrop` handler runs. The entry is deleted when the
+ * `tree.handleDrop` request settles.
+ */
+const TreeViewDropFiles = new Map<
+	number,
+	{ ViewID: string; Files: Map<string, any> }
+>();
+
+/** Base64-encode a byte view without relying on Node's `Buffer` in the webview. */
+const EncodeBase64 = (Bytes: Uint8Array): string => {
+	try {
+		if (typeof btoa === "function") {
+			let Binary = "";
+			const ChunkSize = 0x8000;
+			for (let Offset = 0; Offset < Bytes.length; Offset += ChunkSize) {
+				const Chunk = Bytes.subarray(Offset, Offset + ChunkSize);
+				Binary += String.fromCharCode.apply(
+					null,
+					Array.from(Chunk),
+				);
+			}
+			return btoa(Binary);
+		}
+	} catch {
+		/* fall through to the Node buffer */
+	}
+
+	try {
+		const NodeBuffer = (globalThis as any).Buffer;
+		if (NodeBuffer?.from) {
+			return NodeBuffer.from(Bytes).toString("base64");
+		}
+	} catch {
+		/* no encoder available */
+	}
+
+	return "";
+};
+
+/**
+ * Resolve the bytes of one retained drop file for a
+ * `sky://tree-view/resolveDropFileData` request. Returns `{ buffer: base64 }`
+ * or `null` when the request, view or file is unknown or the file cannot be
+ * read.
+ */
+const ResolveTreeViewDropFile = async (
+	Body: any,
+): Promise<{ buffer: string } | null> => {
+	const DestinationViewID = String(
+		Body?.destinationViewId ?? Body?.viewId ?? "",
+	);
+	const RequestID = Number(Body?.requestId ?? Body?.requestID);
+	const DataItemID = String(
+		Body?.dataItemId ?? Body?.dataItemID ?? Body?.dataId ?? "",
+	);
+	if (!Number.isFinite(RequestID) || !DataItemID) return null;
+	const Entry = TreeViewDropFiles.get(RequestID);
+	if (!Entry) return null;
+	if (
+		DestinationViewID &&
+		Entry.ViewID &&
+		Entry.ViewID !== DestinationViewID
+	) {
+		return null;
+	}
+	const File = Entry.Files.get(DataItemID);
+	if (!File) return null;
+	let Raw: unknown;
+	try {
+		Raw = typeof File.data === "function" ? await File.data() : undefined;
+	} catch {
+		return null;
+	}
+	let Bytes: Uint8Array;
+	if (Raw instanceof Uint8Array) {
+		Bytes = Raw;
+	} else if (Raw instanceof ArrayBuffer) {
+		Bytes = new Uint8Array(Raw);
+	} else if (ArrayBuffer.isView(Raw)) {
+		Bytes = new Uint8Array(Raw.buffer, Raw.byteOffset, Raw.byteLength);
+	} else if (Array.isArray(Raw)) {
+		Bytes = Uint8Array.from(Raw as number[]);
+	} else {
+		return null;
+	}
+	return { buffer: EncodeBase64(Bytes) };
+};
+
+/**
  * Convert the workbench's `VSDataTransfer` (an iterable of `[mime, item]`)
  * into the `DataTransferDTO` the ext host expects. File payloads carry
- * `fileData`; their bytes still need the reverse `$resolveDropFileData` path
- * (see the bridge report).
+ * `fileData`; each `asFile()` result is retained under `RequestID` and its
+ * `fileData.id` so the reverse `$resolveDropFileData` path can read its bytes.
  */
 const ToDataTransferDTO = async (
 	Transfer: any,
+
+	RequestID: number,
+
+	ViewID: string,
 ): Promise<{ items: Array<[string, Record<string, unknown>]> }> => {
 
 	const Items: Array<[string, Record<string, unknown>]> = [];
@@ -647,13 +747,22 @@ const ToDataTransferDTO = async (
 						: undefined;
 
 				if (File) {
+					const DataItemID = String(File.id ?? Item.id ?? "");
 					FileData = {
-						id: String(File.id ?? Item.id ?? ""),
+						id: DataItemID,
 
 						name: String(File.name ?? ""),
 
 						uri: File.uri,
 					};
+					if (DataItemID) {
+						let Entry = TreeViewDropFiles.get(RequestID);
+						if (!Entry) {
+							Entry = { Files: new Map(), ViewID };
+							TreeViewDropFiles.set(RequestID, Entry);
+						}
+						Entry.Files.set(DataItemID, File);
+					}
 				}
 			} catch {
 				/* a throwing asFile() degrades to a plain string item */
@@ -810,10 +919,18 @@ const CreateTreeViewDragAndDropController = (
 
 			SourceTreeItemHandles,
 		) {
+			let RequestID = 0;
 			try {
 				TreeViewDropRequestID += 1;
+				RequestID = TreeViewDropRequestID;
 
-				const DTO = await ToDataTransferDTO(Transfer);
+				const DTO = await ToDataTransferDTO(
+					Transfer,
+
+					RequestID,
+
+					ViewID,
+				);
 
 				await invoke("MountainIPCInvoke", {
 					method: "cocoon:request",
@@ -826,7 +943,7 @@ const CreateTreeViewDragAndDropController = (
 
 							operationUuid: OperationUuid,
 
-							requestId: TreeViewDropRequestID,
+							requestId: RequestID,
 
 							sourceTreeItemHandles: SourceTreeItemHandles,
 
@@ -840,6 +957,8 @@ const CreateTreeViewDragAndDropController = (
 				});
 			} catch {
 				/* drop failures must not escape into the workbench DnD loop */
+			} finally {
+				if (RequestID > 0) TreeViewDropFiles.delete(RequestID);
 			}
 		},
 	};
@@ -1497,6 +1616,34 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			/* DOM mirror is best-effort */
 		}
 	});
+
+	// ---- Tree view drop-file data ----
+	// The vanilla ext host asks for the bytes behind a `DataTransferFile`
+	// through `MainThreadTreeViewsShape/$resolveDropFileData`. Cocoon relays
+	// that to Mountain, which forwards it here as a UI request. `handleDrop`
+	// retained each `asFile()` result under the same `requestId`, so answer
+	// with base64 bytes (Cocoon revives them into a `VSBuffer`) or `null`.
+	await Register(
+		SkyEvent.TreeViewResolveDropFileData,
+		(RawPayload: any) => {
+			const RequestIdentifier =
+				RawPayload?.RequestIdentifier ??
+				RawPayload?.requestIdentifier;
+			if (typeof RequestIdentifier !== "string" || !RequestIdentifier) {
+				return;
+			}
+			const Body = RawPayload?.Payload ?? RawPayload;
+			void (async () => {
+				let Result: { buffer: string } | null = null;
+				try {
+					Result = await ResolveTreeViewDropFile(Body);
+				} catch {
+					Result = null;
+				}
+				await ResolveUIRequest(RequestIdentifier, Result);
+			})();
+		},
+	);
 
 	// ---- Native ----
 	await Register(SkyEvent.NativeOpenExternal, (Payload: any) => {

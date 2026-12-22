@@ -48,7 +48,7 @@ export default async (Dependencies: {
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 }): Promise<void> => {
 
-	const { Register, ApplyHTMLToWebView } = Dependencies;
+	const { ApplyHTMLToWebView, Invoke, Register } = Dependencies;
 
 	// Sends one `cocoon:request` through Mountain's generic reverse bridge and
 	// returns the ext-host reply.
@@ -58,11 +58,7 @@ export default async (Dependencies: {
 		Payload: unknown,
 	): Promise<any> => {
 		try {
-			const Inv = TauriInvoke();
-
-			if (typeof Inv !== "function") return undefined;
-
-			return await Inv("MountainIPCInvoke", {
+			return await Invoke("MountainIPCInvoke", {
 				method: "cocoon:request",
 
 				params: [Method, Payload],
@@ -75,11 +71,7 @@ export default async (Dependencies: {
 	// Sends one `cocoon:notify` to the extension host, ignoring failures.
 	const NotifyCocoon = (Method: string, Payload: unknown): void => {
 		try {
-			const Inv = TauriInvoke();
-
-			if (typeof Inv !== "function") return;
-
-			Inv("MountainIPCInvoke", {
+			void Invoke("MountainIPCInvoke", {
 				method: "cocoon:notify",
 
 				params: [Method, Payload],

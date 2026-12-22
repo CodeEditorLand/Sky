@@ -111,6 +111,7 @@ export type SkyChannelName =
 	| "sky://tree-view/dispose"
 	| "sky://tree-view/node-expanded"
 	| "sky://tree-view/refresh"
+	| "sky://tree-view/resolveDropFileData"
 	| "sky://tree-view/restore-state"
 	| "sky://tree-view/reveal"
 	| "sky://tree-view/selection-changed"
@@ -1030,6 +1031,13 @@ export const SkyChannels: ReadonlyArray<{
 		"ListenedFromSky": true
 	},
 	{
+		"Name": "sky://tree-view/resolveDropFileData",
+		"EmittedFrom": [
+			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/TreeView.rs"
+		],
+		"ListenedFromSky": true
+	},
+	{
 		"Name": "sky://tree-view/restore-state",
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/Environment/TreeViewProvider/StatePersistence.rs"
@@ -1372,4 +1380,4 @@ export const SkyChannels: ReadonlyArray<{
 	}
 ] as const;
 
-export const SkyChannelCount = 149;
+export const SkyChannelCount = 150;

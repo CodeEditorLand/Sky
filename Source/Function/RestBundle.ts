@@ -38,9 +38,9 @@
 
 import { createHash } from "node:crypto";
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 
 /** Exact manifest schema string. */
 export const RestBundleSchema = "land.rest.bundle.v1";
@@ -494,13 +494,30 @@ export function ValidateRestBundleManifest(
 	};
 }
 
-/** Read the manifest path from the environment, or `null` when unset. */
+/**
+ * Read the manifest path from the environment, or `null` when unset. A
+ * relative path is tried against the current directory first (Sky's package
+ * root under `pnpm exec astro build`) and then against the Land root
+ * (`../../`), because Maintain may pass either spelling.
+ */
 export function RestBundleManifestPath(
 	Env: Readonly<Record<string, string | undefined>> = process.env,
 ): string | null {
 	const Raw = (Env["LAND_REST_BUNDLE_MANIFEST"] ?? "").trim();
 
-	return Raw.length > 0 ? resolve(Raw) : null;
+	if (Raw.length === 0) return null;
+
+	const Candidates = [resolve(Raw)];
+
+	if (!isAbsolute(Raw)) {
+		Candidates.push(resolve(process.cwd(), "..", "..", Raw));
+	}
+
+	for (const Candidate of Candidates) {
+		if (existsSync(Candidate)) return Candidate;
+	}
+
+	return Candidates[0]!;
 }
 
 /** Read and validate the manifest; returns `null` in modules mode (env unset). */

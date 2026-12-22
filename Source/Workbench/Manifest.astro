@@ -40,20 +40,25 @@ const Disable =
 
 	<script type="module">
 		const Variant = __LAND_REST_BUNDLE_VARIANT__;
-		// `join("")` keeps the entry URL opaque to Vite/Rollup's static import
-		// analysis even after the manifest literals are substituted.
-		const EntryUrl = [
-			__LAND_REST_BUNDLE_BASE__,
+		// Resolve the entry URL at runtime so Vite/Rollup never resolve the
+		// import to a module graph even after the manifest literals are
+		// substituted.
+		const EntryUrl = new URL(
 			__LAND_REST_BUNDLE_ENTRY__,
-		].join("");
-		const FileRoot = __LAND_REST_BUNDLE_FILE_ROOT__;
+			new URL(__LAND_REST_BUNDLE_BASE__, window.location.origin),
+		).href;
 
 		// The Rest workbench resolves its computed imports from
 		// `_VSCODE_FILE_ROOT`; point it at the manifest runtime root.
 		globalThis._VSCODE_FILE_ROOT = new URL(
-			FileRoot,
+			__LAND_REST_BUNDLE_FILE_ROOT__,
 			window.location.origin,
 		).href;
+
+		// The bundle entry lives under `/RestBundle/<variant>/`; the modules-mode
+		// relative `../../../workbench/...` resolution would escape that mount,
+		// so bundled entries resolve against `_VSCODE_FILE_ROOT` instead.
+		globalThis._VSCODE_USE_RELATIVE_IMPORTS = false;
 
 		globalThis._VSCODE_PRODUCT_JSON ??= {};
 

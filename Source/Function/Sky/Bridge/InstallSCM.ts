@@ -14,13 +14,14 @@ import { Relay } from "./Relay.js";
  * - `default(<Dependencies>) -> Promise<void>`: registers handlers for `sky://scm/register`, `registerGroup`, `unregister`, `updateGroup`, `provider/changed` and the round-trip `sky://scm/command` channel (main-thread group registration, resource splices, input box, validation, history/artifact notifications and quick diff).
  * - `MUST` relay every SCM payload as a DOM `CustomEvent` on `cel:scm:*`.
  * - When `__CEL_SERVICES__.SCM` is present, registers a shim `ISCMProvider` per repository, keyed by `scmId#handle` when a handle is supplied, and keeps its groups and resources in sync with emitted payloads.
+ * - The shim's quick-diff `getOriginalResource`, history `provideHistoryItems`, artifact `provideArtifactGroups`/`provideArtifacts` and input-box `validateInput` call the extension host through `cocoon:request` (`scm.provideOriginalResource`, `scm.provideHistoryItems`, `scm.provideArtifactGroups`, `scm.provideArtifacts`, `scm.validateInput`) and revive the returned URI/icon DTOs; failures fall back to `null`/`undefined`.
  * - Round-trip payloads carrying `RequestIdentifier` MUST be answered with `ResolveUIRequest` so Mountain's awaited main-thread SCM calls settle.
  * - `MUST NOT` throw when the workbench rejects the shim provider or a service is missing; failures fall back to the DOM relay path (mechanism: `try`/`catch`).
  *
  * ## Limits
  *
  * - The shim provider is minimal: observables return static or derived values (they do not subscribe the workbench `autorun` readers), `resourceTree` is built lazily only when `__CEL_SERVICES__.ResourceTree` exists, and extension resource state is not deeply integrated.
- * - Does not call back into the extension host for quick-diff, history, artifact or input-validation data; those providers expose resolved/empty data.
+ * - History provider methods other than `provideHistoryItems` (`resolveHistoryItem`, `provideHistoryItemChanges`, `provideHistoryItemRefs`, the chat-context methods) remain empty stubs; artifact change notifications are not forwarded.
  * - Does not create a provider when `__CEL_SERVICES__.SCM`, `URI`, `Emitter` or `Models` are absent; those events remain DOM-only.
  *
  * Because: the stock workbench SCM viewlet renders natively only when a provider is registered with the live `ISCMService`, while DOM events keep Sky-side consumers decoupled from Tauri.
@@ -106,6 +107,51 @@ export default async (Dependencies: {
 		}
 
 		return { Body: Payload, RequestIdentifier: undefined };
+	};
+
+	// Sends one `cocoon:request` through Mountain's generic reverse bridge and
+	// returns the ext-host reply. Failures resolve `undefined` so the shim can
+	// fall back to its previous empty/default value.
+	const CocoonRequest = async (
+		Method: string,
+
+		Payload: unknown,
+	): Promise<any> => {
+		try {
+			return await TauriInvoke("MountainIPCInvoke", {
+				method: "cocoon:request",
+
+				params: [Method, Payload],
+			});
+		} catch {
+			return undefined;
+		}
+	};
+
+	// Serializes a workbench `URI` into the component object the ext host's
+	// `URI.revive` accepts.
+	const SerializeUri = (Uri: any): any => {
+		if (!Uri) return undefined;
+
+		try {
+			if (typeof Uri.toJSON === "function") return Uri.toJSON();
+		} catch {}
+
+		if (typeof Uri === "object") {
+			return {
+				authority: Uri.authority ?? "",
+
+				fragment: Uri.fragment ?? "",
+
+				path: Uri.path ?? "",
+
+				query: Uri.query ?? "",
+
+				scheme: Uri.scheme ?? "file",
+			};
+		}
+
+		return Uri;
 	};
 
 	const SCMShimRegistry = new Map<string, CelSCMShim>();
@@ -428,7 +474,23 @@ export default async (Dependencies: {
 					() => StatusBarCommands,
 				),
 				inputBoxTextModel: InputModel,
-				getOriginalResource: async () => null,
+				getOriginalResource: async (uri: any) => {
+					if (SCMHandleNumber === undefined) return null;
+
+					const Result = await CocoonRequest(
+						"scm.provideOriginalResource",
+
+						{
+							handle: SCMHandleNumber,
+
+							uri: SerializeUri(uri),
+						},
+					);
+
+					if (!Result) return null;
+
+					return ToURI(Services, Result) ?? null;
+				},
 				dispose: () => {
 					ChangeEmitter.dispose?.();
 
@@ -516,7 +578,26 @@ export default async (Dependencies: {
 						historyItemRemoteRef: StaticObservable<any>(() => undefined),
 						provideHistoryItemChanges: async () => undefined,
 						provideHistoryItemRefs: async () => undefined,
-						provideHistoryItems: async () => undefined,
+						provideHistoryItems: async (Options: any) => {
+							if (SCMHandleNumber === undefined)
+								return undefined;
+
+							const Result = await CocoonRequest(
+								"scm.provideHistoryItems",
+
+								{
+									handle: SCMHandleNumber,
+
+									options: Options ?? {},
+								},
+							);
+
+							if (!Array.isArray(Result)) return undefined;
+
+							return Result.map((Item: any) =>
+								ReviveHistoryItem(Services, Item),
+							);
+						},
 						resolveHistoryItem: async () => undefined,
 						resolveHistoryItemChangeRangeChatContext: async () =>
 							undefined,
@@ -531,8 +612,42 @@ export default async (Dependencies: {
 				if (Features.hasArtifactProvider === true) {
 					ArtifactProviderValue ??= {
 						onDidChangeArtifacts: new Services.Emitter().event,
-						provideArtifactGroups: async () => undefined,
-						provideArtifacts: async () => undefined,
+						provideArtifactGroups: async () => {
+							if (SCMHandleNumber === undefined)
+								return undefined;
+
+							const Result = await CocoonRequest(
+								"scm.provideArtifactGroups",
+
+								{ handle: SCMHandleNumber },
+							);
+
+							if (!Array.isArray(Result)) return undefined;
+
+							return Result.map((Group: any) =>
+								ReviveArtifactGroup(Services, Group),
+							);
+						},
+						provideArtifacts: async (Group: any) => {
+							if (SCMHandleNumber === undefined)
+								return undefined;
+
+							const Result = await CocoonRequest(
+								"scm.provideArtifacts",
+
+								{
+									group: Group,
+
+									handle: SCMHandleNumber,
+								},
+							);
+
+							if (!Array.isArray(Result)) return undefined;
+
+							return Result.map((Artifact: any) =>
+								ReviveArtifact(Services, Artifact),
+							);
+						},
 					};
 				} else if (Features.hasArtifactProvider === false) {
 					ArtifactProviderValue = undefined;
@@ -870,6 +985,68 @@ export default async (Dependencies: {
 		return Value;
 	};
 
+	// Revives one SCM history/artifact icon DTO (`URI` components, a
+	// `{light,dark}` pair, or a ThemeIcon-like object).
+	const ReviveSCMIcon = (Services: any, Value: any): any => {
+		if (!Value || typeof Value !== "object") return Value;
+
+		if (typeof Value.scheme === "string") {
+			return ReviveIcon(Services, Value);
+		}
+
+		if (
+			typeof Value.light !== "undefined" ||
+			typeof Value.dark !== "undefined"
+		) {
+			return {
+				dark: ToURI(Services, Value.dark),
+
+				light: ToURI(Services, Value.light),
+			};
+		}
+
+		return Value;
+	};
+
+	// Revives one ext-host history item DTO for the workbench history provider.
+	const ReviveHistoryItem = (Services: any, Item: any): any => {
+		if (!Item || typeof Item !== "object") return Item;
+
+		return {
+			...Item,
+
+			authorIcon: ReviveSCMIcon(Services, Item.authorIcon),
+
+			references: Array.isArray(Item.references)
+				? Item.references.map((Reference: any) => ({
+						...Reference,
+
+						icon: ReviveSCMIcon(Services, Reference?.icon),
+					}))
+				: Item.references,
+		};
+	};
+
+	// Revives one ext-host artifact-group DTO.
+	const ReviveArtifactGroup = (Services: any, Group: any): any =>
+		Group && typeof Group === "object"
+			? {
+					...Group,
+
+					icon: ReviveSCMIcon(Services, Group.icon),
+				}
+			: Group;
+
+	// Revives one ext-host artifact DTO.
+	const ReviveArtifact = (Services: any, Artifact: any): any =>
+		Artifact && typeof Artifact === "object"
+			? {
+					...Artifact,
+
+					icon: ReviveSCMIcon(Services, Artifact.icon),
+				}
+			: Artifact;
+
 	// Main-thread `SCMRawResource` is a positional tuple:
 	// [handle, sourceUri, [light, dark], tooltip, strikeThrough, faded,
 	//  contextValue, command, multiDiffOriginalUri, multiDiffModifiedUri].
@@ -1131,10 +1308,42 @@ export default async (Dependencies: {
 				if (!Shim || !Input) return null;
 
 				try {
-					// No reverse channel to `$validateInput` yet; installing a
-					// resolved validator keeps the input box from using a stale
-					// validator and fires onDidChangeValidateInput.
-					Input.validateInput = async () => undefined;
+					const Handle =
+						Shim.SCMHandle ??
+						(typeof Body?.handle === "number"
+							? Body.handle
+							: undefined);
+
+					if (Body?.enabled === true && Handle !== undefined) {
+						Input.validateInput = async (
+							Value: string,
+
+							Position: number,
+						) => {
+							const Result = await CocoonRequest(
+								"scm.validateInput",
+
+								{
+									cursorPosition: Position,
+
+									handle: Handle,
+
+									value: Value,
+								},
+							);
+
+							if (!Array.isArray(Result) || Result.length === 0)
+								return undefined;
+
+							return {
+								message: Result[0],
+
+								type: Result[1],
+							};
+						};
+					} else {
+						Input.validateInput = async () => undefined;
+					}
 				} catch {}
 
 				return true;

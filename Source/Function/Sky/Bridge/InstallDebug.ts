@@ -8,6 +8,7 @@
  * - `sky://debug/removeBreakpoints`: dispatches `cel:debug:removeBreakpoints` and calls `Services.Debug.removeBreakpoints` with the model breakpoints whose `uri.toString()` matches a payload URI.
  * - MUST NOT add the breakpoint channels to `Relays`: they have dedicated handlers, and registering both would dispatch the DOM event twice.
  * - Emitter provenance: `addBreakpoints`, `removeBreakpoints` and `consoleAppend` are emitted by Vine's `Server/Notification/DebugLifecycle.rs` (dynamic `format!("sky://debug/{}", ...)`) from Cocoon's `debug.*` notifications, dispatched by `MountainVinegRPCService::send_cocoon_notification`; the empty `EmittedFrom` rows in generated `SkyChannels.ts` are a literal-scanner false negative. Mountain's `sky://debug/breakpointsChanged` is a separate channel relayed in `InstallDeadChannelListeners.ts`, not a replacement for the add/remove listeners.
+ * - When `GetServices().Debug` exposes `getViewModel()`, subscribes to `onDidFocusStackFrame` and `onDidFocusThread` and sends `cocoon:request` `debug.focusStackFrame` with the focused `{ kind, threadId, frameId, sessionId }` DTO (or `null` when focus clears), feeding `ExtHostDebugService.$acceptStackFrameFocus`.
  *
  * ## Limits
  *
@@ -16,6 +17,8 @@
  * - The DAP relay forwards `{ sessionId, message }` unchanged; it does not decode or frame DAP.
  */
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
+import { TauriInvoke } from "../../Polyfill/Tauri.js";
 
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
@@ -145,4 +148,80 @@ export default async (Dependencies: {
 			/* non-fatal */
 		}
 	});
+
+	// ---- Active stack item ----
+	// The workbench debug view model owns stack-frame focus. Forward each focus
+	// change to the ext host's `$acceptStackFrameFocus` so
+	// `vscode.debug.onDidChangeActiveStackItem` fires for extensions.
+	try {
+		const DebugService: any = (GetServices() as any)?.Debug;
+
+		const ViewModel = DebugService?.getViewModel?.();
+
+		if (
+			ViewModel &&
+			typeof ViewModel.onDidFocusStackFrame === "function" &&
+			typeof ViewModel.onDidFocusThread === "function"
+		) {
+			const SendFocus = (): void => {
+				try {
+					const StackFrame = ViewModel.focusedStackFrame;
+
+					const Thread = ViewModel.focusedThread;
+
+					let Focus: any;
+
+					if (StackFrame) {
+						Focus = {
+							frameId: StackFrame.frameId,
+
+							kind: "stackFrame",
+
+							sessionId: StackFrame.thread?.session?.getId?.(),
+
+							threadId: StackFrame.thread?.threadId,
+						};
+					} else if (Thread) {
+						Focus = {
+							kind: "thread",
+
+							sessionId: Thread.session?.getId?.(),
+
+							threadId: Thread.threadId,
+						};
+					}
+
+					const Inv = TauriInvoke();
+
+					if (typeof Inv !== "function") return;
+
+					void Inv("MountainIPCInvoke", {
+						method: "cocoon:request",
+
+						params: [
+							"debug.focusStackFrame",
+
+							{ focus: Focus ?? null },
+						],
+					}).catch(() => {});
+				} catch {
+					/* non-fatal: focus forwarding must not break the debug UI */
+				}
+			};
+
+			try {
+				ViewModel.onDidFocusStackFrame(SendFocus);
+			} catch {
+				/* swallow */
+			}
+
+			try {
+				ViewModel.onDidFocusThread(SendFocus);
+			} catch {
+				/* swallow */
+			}
+		}
+	} catch {
+		/* non-fatal: Debug service may not be exposed yet */
+	}
 };

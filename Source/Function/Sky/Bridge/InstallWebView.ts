@@ -12,17 +12,18 @@
  * - `WebviewPostMessage` and `WebviewMessage` parse a JSON-string message, resolve the target by viewId or handle, and post into the workbench overlay webview.
  * - `WebviewRegisterView` normalises `[handle, viewId]` and `[extensionData, viewType, options]`, registers a resolver with `__CEL_SERVICES__.WebviewViews.register(ViewID, { resolve })`, stores the resolver disposable keyed by viewId, parks the resolved `WebviewView` by viewId and handle, replays pending HTML, forwards message/viewState/dispose notifications to Cocoon, and sends `cocoon:request` `webview.resolveView` with a 10 s timeout that always resolves; `WebviewUnregisterView` disposes that resolver.
  * - `WebviewRegisterCustomEditor` registers capabilities with `CustomEditor.registerCustomEditorCapabilities` and, when a selector and priority exist, registers glob patterns with `EditorResolver.registerEditor` using `priority.option` and a `createEditorInput` that throws to defer to the built-in factory.
+ * - `sky://webview/registerSerializer` registers a `WebviewPanels.registerResolver` reviver for the view type: on restore it mints a panel handle, parks `{ input, webview }` in `__CEL_WEBVIEW_VIEWS_BY_HANDLE__`, forwards message/dispose notifications to Cocoon, and sends `cocoon:request` `webview.deserialize` with `{ handle, viewType, initData, position }`; `sky://webview/unregisterSerializer` disposes the reviver.
  * - `WebviewReveal` reveals panels through `WebviewPanels.revealWebview` (or `Editor.openEditor`) and views through `show`/`Views.openView`; `WebviewDispose` disposes the parked panel input before dropping the registry entries.
  * - `MUST` resolve panel/view handles from the payload or positional `args` so Cocoon and Mountain payload shapes both work.
  *
  * ## Limits
  *
  * - When `openWebview` is unavailable or throws, the placeholder never paints and only caches `_pendingHtml`.
- * - Serializer registration (`$registerSerializer`/`$unregisterSerializer`) has no Sky channel; Mountain accepts and logs those calls but the workbench reviver is not bridged.
+ * - The serializer reviver restores panels only when `__CEL_SERVICES__.WebviewPanels.registerResolver` is exposed; the panel title/options come from the revived `WebviewInput` and the ext host still needs a registered serializer for the view type.
  * - `$postMessage` ArrayBuffer arguments are not transferred; only the message payload crosses the bridge.
  * - `WebviewUnregisterCustomEditor` disposes every registered capability when the payload carries no view type.
  * - The reverse RPC `cocoon:request webview.resolveView` depends on a Cocoon-side handler; without it the resolver still resolves after its 10 s timeout and a later set-html repaints the view.
- * - Custom-editor save reverse-RPC is not wired; only capabilities and editor-resolver registration are provided.
+ * - Sky does not yet trigger custom-editor save/resolve reverse RPCs from the workbench custom-editor UI; only capabilities and editor-resolver registration are provided here. Cocoon maps Mountain's `ExtHostCustomEditors$onSaveCustomDocument`/`$resolveCustomEditor` legacy notifications when Mountain sends them.
  * - Most handler failures are swallowed; diagnostic output goes through `ToMountain`.
  */
 
@@ -48,6 +49,45 @@ export default async (Dependencies: {
 }): Promise<void> => {
 
 	const { Register, ApplyHTMLToWebView } = Dependencies;
+
+	// Sends one `cocoon:request` through Mountain's generic reverse bridge and
+	// returns the ext-host reply.
+	const CocoonRequest = async (
+		Method: string,
+
+		Payload: unknown,
+	): Promise<any> => {
+		try {
+			const Inv = TauriInvoke();
+
+			if (typeof Inv !== "function") return undefined;
+
+			return await Inv("MountainIPCInvoke", {
+				method: "cocoon:request",
+
+				params: [Method, Payload],
+			});
+		} catch {
+			return undefined;
+		}
+	};
+
+	// Sends one `cocoon:notify` to the extension host, ignoring failures.
+	const NotifyCocoon = (Method: string, Payload: unknown): void => {
+		try {
+			const Inv = TauriInvoke();
+
+			if (typeof Inv !== "function") return;
+
+			Inv("MountainIPCInvoke", {
+				method: "cocoon:notify",
+
+				params: [Method, Payload],
+			}).catch(() => null);
+		} catch {
+			/* swallow */
+		}
+	};
 
 	// Per-view pending HTML cache. setHtml notifications can race ahead of
 	// the WebviewViewService resolver chain: an extension may set
@@ -1598,5 +1638,269 @@ export default async (Dependencies: {
 
 			CustomEditorCapabilityHandles.clear();
 		} catch {}
+	});
+
+	// ---- Webview panel serializers ----
+	// `$registerSerializer`/`$unregisterSerializer` are MainThreadWebviewPanels
+	// calls from the ext host. Mountain forwards them as the kebab-case channels
+	// below; registering a workbench resolver makes the restored WebviewInput
+	// call back into the ext host with `webview.deserialize`.
+	/** Disposables returned by `WebviewPanels.registerResolver`, keyed by view type. */
+	const SerializerResolvers = new Map<string, any>();
+
+	/** Monotonic suffix for restored panel handles. */
+	let RestoredPanelCounter = 0;
+
+	await Register("sky://webview/registerSerializer", (Payload: any) => {
+		Relay("cel:webview:registerSerializer", Payload);
+
+		const ViewType = String(Payload?.viewType ?? "");
+
+		if (!ViewType) return;
+
+		try {
+			SerializerResolvers.get(ViewType)?.dispose?.();
+		} catch {
+			/* swallow */
+		}
+
+		SerializerResolvers.delete(ViewType);
+
+		try {
+			const Services: any = (globalThis as any).__CEL_SERVICES__;
+
+			const WebviewPanels = Services?.WebviewPanels;
+
+			if (
+				!WebviewPanels ||
+				typeof WebviewPanels.registerResolver !== "function"
+			) {
+				ToMountain(
+					"webview-bridge",
+
+					`registerSerializer viewType=${ViewType} hasRegisterResolver=false`,
+				);
+
+				return;
+			}
+
+			const Disposable = WebviewPanels.registerResolver({
+				canResolve: (WebviewInput: any) => {
+					const InputViewType = WebviewInput?.viewType;
+
+					return (
+						InputViewType === ViewType ||
+						InputViewType === `mainThreadWebview-${ViewType}`
+					);
+				},
+
+				resolveWebview: async (WebviewInput: any) => {
+					const Webview = WebviewInput?.webview;
+
+					const RawViewType = String(WebviewInput?.viewType ?? "");
+
+					const ExternalViewType = RawViewType.startsWith(
+						"mainThreadWebview-",
+					)
+						? RawViewType.slice("mainThreadWebview-".length)
+						: RawViewType || ViewType;
+
+					RestoredPanelCounter += 1;
+
+					const Handle = `cel-panel-${ExternalViewType}-${Date.now().toString(36)}-${RestoredPanelCounter}`;
+
+					const HandleRegistry: Map<string | number, any> = ((
+						globalThis as any
+					).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ ??= new Map());
+
+					HandleRegistry.set(Handle, {
+						input: WebviewInput,
+						webview: Webview,
+					});
+
+					try {
+						Webview?.onMessage?.((Message: unknown) => {
+							NotifyCocoon("webview.message", {
+								handle: Handle,
+								message: Message,
+							});
+						});
+					} catch {
+						/* swallow */
+					}
+
+					try {
+						WebviewInput?.onWillDispose?.(() => {
+							NotifyCocoon("webview.dispose", {
+								handle: Handle,
+							});
+
+							HandleRegistry.delete(Handle);
+						});
+					} catch {
+						/* swallow */
+					}
+
+					try {
+						const EditorService = Services?.Editor;
+
+						if (
+							EditorService &&
+							typeof EditorService.onDidActiveEditorChange ===
+								"function"
+						) {
+							const Subscription =
+								EditorService.onDidActiveEditorChange(
+									() => {
+										const IsActive =
+											EditorService.activeEditor ===
+											WebviewInput;
+
+										NotifyCocoon("webview.viewState", {
+											active: IsActive,
+
+											handle: Handle,
+
+											viewColumn: 1,
+
+											visible: IsActive,
+										});
+									},
+								);
+
+							WebviewInput?.onWillDispose?.(() => {
+								try {
+									Subscription?.dispose?.();
+								} catch {
+									/* swallow */
+								}
+							});
+						}
+					} catch {
+						/* swallow */
+					}
+
+					let State: any;
+
+					if (Webview?.state) {
+						try {
+							State = JSON.parse(Webview.state);
+						} catch {
+							State = undefined;
+						}
+					}
+
+					const Group = WebviewInput?.group;
+
+					let Position = 0;
+
+					if (
+						typeof Group === "number" &&
+						typeof Services?.EditorGroups?.getGroups === "function"
+					) {
+						try {
+							const Groups = Services.EditorGroups.getGroups(2);
+
+							if (Array.isArray(Groups)) {
+								const Index = Groups.findIndex(
+									(Candidate: any) =>
+										Candidate?.id === Group,
+								);
+
+								if (Index >= 0) Position = Index;
+							}
+						} catch {
+							/* swallow */
+						}
+					}
+
+					const Active =
+						Services?.Editor?.activeEditor === WebviewInput;
+
+					const DeserializeResult = await CocoonRequest(
+						"webview.deserialize",
+
+						{
+							handle: Handle,
+
+							initData: {
+								active: Active,
+
+								panelOptions: Webview?.options ?? {},
+
+								state: State,
+
+								title:
+									typeof WebviewInput?.getTitle ===
+									"function"
+										? WebviewInput.getTitle()
+										: String(
+												WebviewInput?.getName?.() ??
+													"",
+											),
+
+								webviewOptions:
+									Webview?.contentOptions ?? {},
+							},
+
+							position: Position,
+
+							viewType: ExternalViewType,
+						},
+					);
+
+					if (DeserializeResult === undefined) {
+						ToMountain(
+							"webview-bridge",
+
+							`deserialize failed viewType=${ExternalViewType} handle=${Handle}`,
+						);
+
+						HandleRegistry.delete(Handle);
+					} else {
+						NotifyCocoon("webview.viewState", {
+							active: Active,
+
+							handle: Handle,
+
+							viewColumn: 1,
+
+							visible: Active,
+						});
+					}
+				},
+			});
+
+			if (Disposable != null) {
+				SerializerResolvers.set(ViewType, Disposable);
+			}
+		} catch (Error) {
+			try {
+				ToMountain(
+					"webview-bridge",
+
+					`registerSerializer failed viewType=${ViewType} message=${
+						(Error as { message?: string })?.message ??
+						String(Error)
+					}`,
+				);
+			} catch {}
+		}
+	});
+
+	await Register("sky://webview/unregisterSerializer", (Payload: any) => {
+		Relay("cel:webview:unregisterSerializer", Payload);
+
+		const ViewType = String(Payload?.viewType ?? "");
+
+		if (!ViewType) return;
+
+		try {
+			SerializerResolvers.get(ViewType)?.dispose?.();
+		} catch {
+			/* swallow */
+		}
+
+		SerializerResolvers.delete(ViewType);
 	});
 };

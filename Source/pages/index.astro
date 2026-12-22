@@ -16,11 +16,16 @@
  * pack (`BundledVariantFor`) derive from the selected shell row's Wind route
  * shape; the legacy flags remain mapped in `RouteShell.LegacyEnvMapping`.
  *
+ * Manifest mode (`LAND_REST_BUNDLE_MANIFEST`): the workbench is the prebuilt
+ * Rest bundle loaded by `Workbench/Manifest.astro`; the pack/bundled layout
+ * imports below are skipped and the embedder comes from the manifest variant.
+ *
  * Routes: /, /Application
  */
 
 import { ContentSecurityPolicy } from "../Function/CSP";
 import Layout from "../Function/Markup/Base.astro";
+import { RestBundle } from "../Function/RestBundle";
 import { Bust, On } from "../Function/Shared";
 import {
 	Active,
@@ -34,6 +39,7 @@ import BrowserWorkbench from "../Workbench/Browser.astro";
 import BrowserProxyWorkbench from "../Workbench/BrowserProxy/Layout.astro";
 import DefaultWorkbench from "../Workbench/Default.astro";
 import ElectronWorkbench from "../Workbench/Electron/Layout.astro";
+import ManifestWorkbench from "../Workbench/Manifest.astro";
 import MountainWorkbench from "../Workbench/Mountain.astro";
 
 // Selection comes from the single Route/Variant manifest (`Shell/RouteShell`):
@@ -43,6 +49,7 @@ import MountainWorkbench from "../Workbench/Mountain.astro";
 const Variant = Active();
 const Bundle = BundleOn();
 const BundledList = PackList();
+const RestBundleState = RestBundle();
 
 // Conditional Bundled-Layout imports. Each Bundled/<Variant>/Layout.astro
 // emits a `<script>import "./Entry"</script>` block whose static graph
@@ -65,16 +72,20 @@ const BundledList = PackList();
 // `await import()` in Astro frontmatter runs at build time, so the loaded
 // component is fully usable in the template below. Variants not in
 // `BundledList` resolve to `null` and never appear in Vite's module graph.
-const BundledElectronWorkbench = BundledList.includes("electron")
+const BundledElectronWorkbench =
+	!RestBundleState && BundledList.includes("electron")
 	? (await import("../Workbench/Bundled/Electron/Layout.astro")).default
 	: null;
-const BundledBrowserWorkbench = BundledList.includes("browser")
+const BundledBrowserWorkbench =
+	!RestBundleState && BundledList.includes("browser")
 	? (await import("../Workbench/Bundled/Browser/Layout.astro")).default
 	: null;
-const BundledSessionsWorkbench = BundledList.includes("sessions")
+const BundledSessionsWorkbench =
+	!RestBundleState && BundledList.includes("sessions")
 	? (await import("../Workbench/Bundled/Sessions/Layout.astro")).default
 	: null;
-const BundledWorkbenchWorkbench = BundledList.includes("workbench")
+const BundledWorkbenchWorkbench =
+	!RestBundleState && BundledList.includes("workbench")
 	? (await import("../Workbench/Bundled/Workbench/Layout.astro")).default
 	: null;
 
@@ -86,10 +97,15 @@ const WorkbenchType = WorkbenchTypeOf(Variant);
 
 // Pick a bundled variant only when boot-flag is on AND the active workbench
 // layout has a corresponding entry in Pack (Mountain maps to `electron`).
-const BundledVariant = BundledVariantFor(Variant);
+const BundledVariant = RestBundleState ? null : BundledVariantFor(Variant);
 
-// Determine embedder identifier
-const EmbedderID = EmbedderOf(Variant);
+// Determine embedder identifier: the manifest variant is authoritative in
+// manifest mode; the shell row's Wind route shape is used otherwise.
+const EmbedderID = RestBundleState
+	? RestBundleState.Manifest.variant === "electron"
+		? "desktop"
+		: "browser"
+	: EmbedderOf(Variant);
 
 // The worker path only. `BASE_REMOTE` is added in the page at runtime, because
 // `Astro.url.origin` here is the origin the site was BUILT for, not the port
@@ -197,7 +213,38 @@ const Worker = "/Worker.js";
 	</script>
 
 	<!-- Worker Scripts -->
-	{Bundle ? (
+	{RestBundleState ? (
+		<Fragment>
+			{Bundle ? (
+				<script>
+					import "@codeeditorland/worker/Target/Worker/CSS/Load.js";
+					import "@codeeditorland/worker/Target/Worker/Policy.js";
+					import "@codeeditorland/worker/Target/Worker/Register.js";
+				</script>
+			) : (
+				<Fragment>
+					<script
+						is:inline
+						type="module"
+						src={Bust("/Worker/CSS/Load.js")}
+						defer
+					/>
+					<script
+						is:inline
+						type="module"
+						src={Bust("/Worker/Policy.js")}
+					/>
+					<script
+						is:inline
+						type="module"
+						src={Bust("/Worker/Register.js")}
+						defer
+					/>
+				</Fragment>
+			)}
+			<ManifestWorkbench />
+		</Fragment>
+	) : Bundle ? (
 		<Fragment>
 			<script>
 				import "@codeeditorland/worker/Target/Worker/CSS/Load.js";

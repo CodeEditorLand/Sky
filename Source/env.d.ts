@@ -4,6 +4,27 @@
 // Global window properties for the application
 declare global {
 
+	/** Rest workbench file root (manifest runtime root in manifest mode). */
+	var _VSCODE_FILE_ROOT: string | undefined;
+
+	/** Rest workbench product descriptor injected into the page. */
+	var _VSCODE_PRODUCT_JSON: Record<string, unknown> | undefined;
+
+	/** Electron workbench relative-import switch. */
+	var _VSCODE_USE_RELATIVE_IMPORTS: boolean | undefined;
+
+	/** Manifest runtime base (`/RestBundle/<variant>/` in bundled mode). */
+	const __LAND_REST_BUNDLE_BASE__: string;
+
+	/** Manifest entry chunk path relative to the runtime base. */
+	const __LAND_REST_BUNDLE_ENTRY__: string;
+
+	/** Manifest `_VSCODE_FILE_ROOT` value. */
+	const __LAND_REST_BUNDLE_FILE_ROOT__: string;
+
+	/** Manifest workbench variant (`electron`, `browser`, `sessions`, `workbench`). */
+	const __LAND_REST_BUNDLE_VARIANT__: string;
+
 	/** Telemetry hook installed by Rest's `Rewrite::Payload` (`Polyfill/Telemetry.ts`). */
 	var __LAND_POLYFILL_TELEMETRY__:
 		{ On: (Name: string, ...Args: unknown[]) => void } | undefined;

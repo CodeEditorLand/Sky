@@ -16,9 +16,12 @@
  */
 
 import Layout from "../../Function/Markup/Base.astro";
+import { RestBundle } from "../../Function/RestBundle";
+import ManifestWorkbench from "../../Workbench/Manifest.astro";
 import { PackList } from "../RouteShell";
 
 const BundledList = PackList();
+const RestBundlePresent = RestBundle() !== null;
 
 // Gate the inner Layout import on the active `Pack` so Vite/Rollup walks
 // the bundled VS Code module graph only when the profile actually selected
@@ -26,9 +29,10 @@ const BundledList = PackList();
 // regardless, pulling in gulp-only files (`workbench.desktop.main.js`) that
 // the release `out-build/` tree does not carry. See `pages/index.astro`
 // frontmatter for the full rationale.
-const BundledElectronLayout = BundledList.includes("electron")
+const BundledElectronLayout =
+	!RestBundlePresent && BundledList.includes("electron")
 	? (await import("../../Workbench/Bundled/Electron/Layout.astro")).default
 	: null;
 ---
 
-<Layout>{BundledElectronLayout ? <BundledElectronLayout /> : null}</Layout>
+<Layout>{RestBundlePresent ? <ManifestWorkbench /> : BundledElectronLayout ? <BundledElectronLayout /> : null}</Layout>

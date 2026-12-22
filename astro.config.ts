@@ -6,8 +6,8 @@
  * ## Contract
  *
  * - `defineConfig({...})`: exports the Astro config with `outDir` `./Target`, `output` `static`, port 9999, `ResolveDefines`-backed `define` values, the `InjectModulePreload` integration and the `BundledEntryStubInactive` Vite plugin.
- * - `MUST NOT` copy, place or link the Rest tree: the tree is referenced through `@codeeditorland/rest` (the app's resource map, `serve.js` and the bundler resolve it); Maintain `Pages` owns the Rest-tree readiness gate and the `Target/Static/Application` copies for the embedded resolver.
- * - `Pack` selects bundled-workbench inputs from `Source/Workbench/Bundled/<Variant>/Entry.ts`; an empty `Pack` keeps `vs/**` external.
+ * - `MUST NOT` copy, place or link the Rest compiled tree: the tree is referenced through `@codeeditorland/rest` (the app's resource map, `serve.js` and the bundler resolve it); Maintain `Pages` owns the Rest-tree readiness gate and the `Target/Static/Application` copies for the embedded resolver. The one exception is manifest mode, which verifies and copies only the files declared by `LAND_REST_BUNDLE_MANIFEST` into `Target/RestBundle/<variant>/`.
+ * - `LAND_REST_BUNDLE_MANIFEST` switches Sky into manifest mode: `Pack`, `BundledInputs` and `BundledActive` are ignored (Vite never walks the Rest module graph), the manifest is validated at config load, the bundle files are copied in `astro:build:done`, and the preload walker follows only `_astro` chunks. Without the manifest, `Pack` selects bundled-workbench inputs from `Source/Workbench/Bundled/<Variant>/Entry.ts`; an empty `Pack` keeps `vs/**` external.
  * - `MUST NOT` emit `manualChunks` when `Pack` is active.
  *
  * ## Limits
@@ -41,7 +41,7 @@ import { ResolveDefines } from "../Wind/Source/Configuration/Defines";
 // -----------------------------------------------------------------------------
 // IMPORT CONTEXT & TRIGGER DEBUG LOGGING
 // -----------------------------------------------------------------------------
-import { External, Host, Link, On } from "./Source/Function/Debug";
+import { Host, Link, On } from "./Source/Function/Debug";
 
 import {
 	BundledPages,
@@ -49,6 +49,17 @@ import {
 	PackForRoute,
 	PackList,
 } from "./Source/Shell/RouteShell";
+
+import {
+	CopyRestBundle,
+	ReadRestBundle,
+} from "./Source/Function/RestBundle";
+
+// A Rest workbench bundle manifest (`LAND_REST_BUNDLE_MANIFEST`) switches Sky
+// into manifest mode: Sky bundles only its own shell/Wind/Worker/overlay code
+// and loads the workbench from the prebuilt Rest bundle. No manifest keeps the
+// existing modules-mode paths untouched.
+const RestBundleState = ReadRestBundle();
 
 // PlayForm plugins load by a runtime specifier: a static `import("@playform/...")`
 // is followed by Vite's config bundler into the plugin package's TypeScript
@@ -85,13 +96,13 @@ type BundledVariant = keyof typeof BundledPages;
 // its route shape (`PackForRoute`: electron / browser / workbench), else no
 // bundled tree. An explicit `Variant` is canonicalised/validated here too so an
 // unknown variant fails before any page is built.
-const RequestedPack = PackList();
+const RequestedPack = RestBundleState ? [] : PackList();
 
 const UnknownPack = RequestedPack.filter(
 	(Name) => !(BundledVariants as readonly string[]).includes(Name),
 );
 
-if (UnknownPack.length > 0) {
+if (!RestBundleState && UnknownPack.length > 0) {
 
 	throw new Error(
 		`Unknown Pack "${UnknownPack.join(", ")}". Known packs: ${BundledVariants.join(", ")}`,
@@ -108,13 +119,16 @@ if (ExplicitVariant) {
 const LandRoute = (process.env["LandRoute"] ?? "").trim();
 
 const DerivedPack =
-	RequestedPack.length === 0 && LandRoute ? PackForRoute(LandRoute) : [];
+	!RestBundleState && RequestedPack.length === 0 && LandRoute
+		? PackForRoute(LandRoute)
+		: [];
 
-const BundledList = (
-	RequestedPack.length > 0 ? RequestedPack : DerivedPack
-).filter((Name): Name is BundledVariant =>
-	(BundledVariants as readonly string[]).includes(Name),
-);
+const BundledList = RestBundleState
+	? []
+	: (RequestedPack.length > 0 ? RequestedPack : DerivedPack).filter(
+			(Name): Name is BundledVariant =>
+				(BundledVariants as readonly string[]).includes(Name),
+		);
 
 const BundledOutputDir = "Static/Bundled";
 
@@ -172,6 +186,13 @@ if (BundledActive) {
 	);
 }
 
+if (RestBundleState) {
+
+	console.log(
+		`[Sky/RestBundle] Manifest mode: variant=${RestBundleState.Manifest.variant} mode=${RestBundleState.Manifest.mode} entry=${RestBundleState.Runtime.EntryUrl}`,
+	);
+}
+
 // -----------------------------------------------------------------------------
 // ASTRO CONFIGURATION
 // -----------------------------------------------------------------------------
@@ -214,6 +235,14 @@ export default defineConfig({
 				"astro:build:done": async ({ dir }) => {
 					const TargetDir = fileURLToPath(dir);
 
+					// Manifest mode: verify every declared file (bytes + sha256)
+					// and copy it to `<TargetDir>/RestBundle/<variant>/`. The
+					// mount is outside `Static/`, which Mountain's frontend
+					// materializer rebuilds from Rest's tree.
+					if (RestBundleState) {
+						CopyRestBundle(RestBundleState, TargetDir);
+					}
+
 					const Pages = [
 						"index.html",
 
@@ -224,7 +253,18 @@ export default defineConfig({
 
 					const MaxPreloadLinks = 40;
 
+					// Only Sky's own `_astro` chunks are preloaded; the Rest bundle
+					// entry/chunks are runtime URLs under `/RestBundle/` and must
+					// never enter the preload walker.
+					const IsSkyChunk = (Path: string): boolean =>
+						Path.startsWith("_astro/") &&
+						!Path.includes("RestBundle") &&
+						!Path.includes("..") &&
+						!Path.includes("://");
+
 					const ReadChunk = async (RelativePath: string) => {
+						if (!IsSkyChunk(RelativePath)) return null;
+
 						try {
 							return await readFile(
 								join(TargetDir, RelativePath),
@@ -253,27 +293,35 @@ export default defineConfig({
 							for (const Dep of Match[1]!.matchAll(
 								/"([^"]+\.js)"/g,
 							)) {
-								Found.add(Dep[1]!);
+								const Path = Dep[1]!;
+
+								if (IsSkyChunk(Path)) Found.add(Path);
 							}
 						}
 
 						for (const Match of Code.matchAll(
 							/from\s*['"](\.\/[^'"]+\.js)['"]/g,
 						)) {
-							Found.add(`_astro/${Match[1]!.slice(2)}`);
+							const Path = `_astro/${Match[1]!.slice(2)}`;
+
+							if (IsSkyChunk(Path)) Found.add(Path);
 						}
 
 						for (const Match of Code.matchAll(
 							/import\s*['"](\.\/[^'"]+\.js)['"]/g,
 						)) {
-							Found.add(`_astro/${Match[1]!.slice(2)}`);
+							const Path = `_astro/${Match[1]!.slice(2)}`;
+
+							if (IsSkyChunk(Path)) Found.add(Path);
 						}
 
 						if (IncludeDynamic) {
 							for (const Match of Code.matchAll(
 								/import\(['"](\.\/[^'"]+\.js)['"]\)/g,
 							)) {
-								Found.add(`_astro/${Match[1]!.slice(2)}`);
+								const Path = `_astro/${Match[1]!.slice(2)}`;
+
+								if (IsSkyChunk(Path)) Found.add(Path);
 							}
 						}
 
@@ -806,6 +854,26 @@ export default defineConfig({
 			// `Common/.../Build/Define.rs` (`ResolveDefines`) - the same table
 			// Wind's `TargetConfig` and Cocoon read.
 			...ResolveDefines(process.env),
+			// Manifest mode: the manifest runtime URLs are baked as literals so
+			// `Workbench/Manifest.astro` can build the entry URL at runtime
+			// without Vite/Rollup resolving it. Modules mode keeps inert
+			// defaults so the component chunk never references undefined ids.
+			__LAND_REST_BUNDLE_BASE__: JSON.stringify(
+				RestBundleState?.Runtime.Base ?? "/RestBundle/",
+			),
+
+			__LAND_REST_BUNDLE_ENTRY__: JSON.stringify(
+				RestBundleState?.Runtime.Entry ?? "",
+			),
+
+			__LAND_REST_BUNDLE_FILE_ROOT__: JSON.stringify(
+				RestBundleState?.Runtime.VscodeFileRoot ??
+					"/Static/Application/",
+			),
+
+			__LAND_REST_BUNDLE_VARIANT__: JSON.stringify(
+				RestBundleState?.Manifest.variant ?? "",
+			),
 			// Tier:*:Resolution 🟢 Primary - mirror every Tier* env var into
 			// `import.meta.env.Tier<Capability>` so Wind's Utility/Tier.ts
 			// sees the same values Cocoon does. The Tier* names are dynamic
@@ -875,8 +943,10 @@ export default defineConfig({
 					if (
 						!Source.endsWith("/Entry.js") &&
 						!Source.endsWith("/Entry.ts") &&
+						!Source.endsWith("/Entry") &&
 						Source !== "./Entry.js" &&
-						Source !== "./Entry.ts"
+						Source !== "./Entry.ts" &&
+						Source !== "./Entry"
 					) {
 						return null;
 					}

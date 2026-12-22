@@ -27,6 +27,7 @@ export {
 	PackForRoute,
 	PackList,
 	PagesFor,
+	RestBundleOn,
 	RouteOfShell,
 	ShellForRoute,
 	ShellTable,

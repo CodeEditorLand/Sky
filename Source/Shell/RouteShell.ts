@@ -24,7 +24,9 @@
  * - `PagesFor(Env?)` returns the page variants a build emits: the selected
  *   variant alone, or for `LandRoute` the route's shell page plus
  *   `Mountain/WebviewHost` for Tauri routes; `Boot=true` appends every
- *   `Bundled/*` page on every selection path.
+ *   `Bundled/*` page on every selection path. When `LAND_REST_BUNDLE_MANIFEST`
+ *   is set (`RestBundleOn`), the bundled pages are never appended: the Rest
+ *   manifest supplies the workbench and `/Bundled/*` is not a second route.
  * - `PackForRoute(RouteOrID)` derives pack names from a Wind route record
  *   (`electron`, `browser`, `workbench`) when `Pack` is not set;
  *   `RouteOfShell(Variant)` returns the shell's representative Wind route id.
@@ -369,6 +371,16 @@ export function BundleOn(Env: NodeJS.ProcessEnv = process.env): boolean {
 	);
 }
 
+/**
+ * Whether a Rest workbench bundle manifest is supplied
+ * (`LAND_REST_BUNDLE_MANIFEST`). Manifest mode makes the manifest, not
+ * `Pack`/`Boot`/`Bundle`, authoritative for the workbench entry.
+ */
+export function RestBundleOn(Env: NodeJS.ProcessEnv = process.env): boolean {
+
+	return (Env["LAND_REST_BUNDLE_MANIFEST"] ?? "").trim().length > 0;
+}
+
 /** Workbench layout kind for a shell variant, derived from its Wind route shape. */
 export function LayoutOfShape(Shape: ShellRow["Shape"]): WorkbenchType {
 
@@ -448,7 +460,10 @@ export function PagesFor(Env: NodeJS.ProcessEnv = process.env): Variant[] {
 
 	const Boot = Env["Boot"] === "true";
 
-	const Bundled = Variants.filter((Each) => ShellTable[Each].Boot);
+	const Bundled = RestBundleOn(Env)
+
+		? []
+		: Variants.filter((Each) => ShellTable[Each].Boot);
 
 	const Explicit = (Env["Variant"] ?? "").trim();
 
@@ -529,6 +544,8 @@ export function BundledVariantFor(
 ): PackName | null {
 
 	if (Env["Boot"] !== "true") return null;
+
+	if (RestBundleOn(Env)) return null;
 
 	const Packs = PackList(Env);
 

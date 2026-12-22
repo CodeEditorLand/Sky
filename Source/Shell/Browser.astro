@@ -11,12 +11,22 @@
 
 import { ContentSecurityPolicy } from "../Function/CSP";
 import Layout from "../Function/Markup/Base.astro";
+import { RestBundle } from "../Function/RestBundle";
 import { Bust, On } from "../Function/Shared";
 import BrowserWorkbench from "../Workbench/Browser.astro";
+import ManifestWorkbench from "../Workbench/Manifest.astro";
 import { BundleOn } from "./RouteShell";
 
 // Worker-bundle flag from the shell manifest (`RouteShell.BundleOn`).
 const Bundle = BundleOn();
+
+// Manifest mode: the prebuilt Rest bundle is the workbench; otherwise the
+// existing modules-mode Browser layout stays in place.
+const BundleState = RestBundle();
+const RestBundlePresent = BundleState !== null;
+
+const EmbedderID =
+	BundleState?.Manifest.variant === "electron" ? "desktop" : "browser";
 
 // The worker path only. `BASE_REMOTE` is added at runtime, because
 // `Astro.url.origin` is the origin the site was BUILT for, not the port the
@@ -42,7 +52,7 @@ const Worker = "/Worker.js";
 			enableWorkspaceTrust: false,
 			settingsSyncOptions: { enabled: false },
 			productConfiguration: {
-				embedderIdentifier: "browser",
+				embedderIdentifier: EmbedderID,
 				nameShort: "FIDDEE",
 				nameLong: "FIDDEE",
 				applicationName: "fiddee",
@@ -89,7 +99,7 @@ const Worker = "/Worker.js";
 				import "@codeeditorland/worker/Target/Worker/Register.js";
 			</script>
 
-			<BrowserWorkbench />
+			{RestBundlePresent ? <ManifestWorkbench /> : <BrowserWorkbench />}
 		</Fragment>
 	) : (
 		<Fragment>
@@ -106,7 +116,7 @@ const Worker = "/Worker.js";
 				src={Bust("/Worker/Register.js")}
 				defer
 			/>
-			<BrowserWorkbench />
+			{RestBundlePresent ? <ManifestWorkbench /> : <BrowserWorkbench />}
 		</Fragment>
 	)}
 </Layout>

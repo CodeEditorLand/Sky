@@ -6,13 +6,17 @@
  */
 
 import Layout from "../../Function/Markup/Base.astro";
+import { RestBundle } from "../../Function/RestBundle";
+import ManifestWorkbench from "../../Workbench/Manifest.astro";
 import { PackList } from "../RouteShell";
 
 const BundledList = PackList();
+const RestBundlePresent = RestBundle() !== null;
 
-const BundledWorkbenchLayout = BundledList.includes("workbench")
+const BundledWorkbenchLayout =
+	!RestBundlePresent && BundledList.includes("workbench")
 	? (await import("../../Workbench/Bundled/Workbench/Layout.astro")).default
 	: null;
 ---
 
-<Layout>{BundledWorkbenchLayout ? <BundledWorkbenchLayout /> : null}</Layout>
+<Layout>{RestBundlePresent ? <ManifestWorkbench /> : BundledWorkbenchLayout ? <BundledWorkbenchLayout /> : null}</Layout>

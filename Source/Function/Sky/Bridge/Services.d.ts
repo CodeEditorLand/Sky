@@ -86,6 +86,10 @@ interface CelServicesProbe {
 
 	Languages?: Record<string, unknown>;
 
+	LanguageFeatures?: CelLanguageFeaturesServiceLike;
+
+	WorkspaceSymbolProviderRegistry?: CelLanguageFeatureRegistryLike;
+
 	Markers?: Record<string, unknown>;
 
 	SCM?: Record<string, unknown>;
@@ -321,6 +325,122 @@ interface CelEditorServiceLike {
 	onDidActiveEditorChange?(Callback: (Editor: unknown) => void): {
 		dispose(): void;
 	};
+}
+
+/** The subset of VS Code's `LanguageFeatureRegistry` the Sky bridge writes to. */
+interface CelLanguageFeatureRegistryLike {
+
+	/** Register a provider for `<Selector>`; the returned disposable unregisters it. */
+	register(
+		Selector: { exclusive?: boolean; language?: string },
+
+		Provider: unknown,
+	): { dispose(): void };
+}
+
+/**
+ * The subset of `ILanguageFeaturesService` the Sky bridge registers providers
+ * on. Each field is a `LanguageFeatureRegistry` keyed by the workbench's
+ * provider registry name; `InstallLanguageFeatures` registers wildcard
+ * providers on the ones present.
+ */
+interface CelLanguageFeaturesServiceLike {
+
+	/** Completion provider registry. */
+	completionProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Hover provider registry. */
+	hoverProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Signature-help provider registry. */
+	signatureHelpProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Definition provider registry. */
+	definitionProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Type-definition provider registry. */
+	typeDefinitionProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Implementation provider registry. */
+	implementationProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Reference provider registry. */
+	referenceProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Document-highlight provider registry. */
+	documentHighlightProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Document-symbol provider registry. */
+	documentSymbolProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Code-action provider registry. */
+	codeActionProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Code-lens provider registry. */
+	codeLensProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Whole-document formatting provider registry. */
+	documentFormattingEditProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Range-formatting provider registry. */
+	documentRangeFormattingEditProvider?: CelLanguageFeatureRegistryLike;
+
+	/** On-type formatting provider registry. */
+	onTypeFormattingEditProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Rename provider registry. */
+	renameProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Document-link provider registry. */
+	linkProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Color provider registry. */
+	colorProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Folding-range provider registry. */
+	foldingRangeProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Declaration provider registry. */
+	declarationProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Selection-range provider registry. */
+	selectionRangeProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Inlay-hint provider registry. */
+	inlayHintsProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Full-document semantic-token provider registry. */
+	documentSemanticTokensProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Range semantic-token provider registry. */
+	documentRangeSemanticTokensProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Linked-editing-range provider registry. */
+	linkedEditingRangeProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Evaluatable-expression provider registry. */
+	evaluatableExpressionProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Inline-values provider registry. */
+	inlineValuesProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Document-paste-edit provider registry. */
+	documentPasteEditProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Document-drop-edit provider registry. */
+	documentDropEditProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Inline-completion provider registry. */
+	inlineCompletionsProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Multi-document-highlight provider registry. */
+	multiDocumentHighlightProvider?: CelLanguageFeatureRegistryLike;
+
+	/** New-symbol-names provider registry. */
+	newSymbolNamesProvider?: CelLanguageFeatureRegistryLike;
+
+	/** Structural-diff provider registry. */
+	structuralDiffProvider?: CelLanguageFeatureRegistryLike;
 }
 
 /** The subset of `ITreeViewDragAndDropController` the Sky bridge attaches. */

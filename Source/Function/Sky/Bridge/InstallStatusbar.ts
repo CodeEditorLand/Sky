@@ -1,9 +1,9 @@
 /**
- * # Element/Sky/Source/Function/Sky/Bridge/InstallStatusbar.ts: routes the four `sky://statusbar/*` channels into the workbench's `IStatusbarService`.
+ * # Element/Sky/Source/Function/Sky/Bridge/InstallStatusbar.ts: routes the five `sky://statusbar/*` channels into the workbench's `IStatusbarService`.
  *
  * ## Contract
  *
- * - `InstallStatusbar({ Register, GetServices }) -> Promise<{ SetOrUpdateEntry }>`: registers `sky://statusbar/update` and `sky://statusbar/set-entry` on `SetOrUpdateEntry`, and `sky://statusbar/dispose` and `sky://statusbar/dispose-entry` on `DisposeEntry`; returns `SetOrUpdateEntry` for other installers.
+ * - `InstallStatusbar({ Register, GetServices }) -> Promise<{ SetOrUpdateEntry }>`: registers `sky://statusbar/update` and `sky://statusbar/set-entry` on `SetOrUpdateEntry`, and `sky://statusbar/dispose`, `sky://statusbar/dispose-entry` and `sky://statusbar/dispose-message` on `DisposeEntry`; returns `SetOrUpdateEntry` for other installers. All three dispose channels carry `{ id }`: Mountain's `SkyEmit::DisposeStatusBarItem` and `StatusBarLifecycle` (`statusBar.dispose`) emit `dispose`, Vine's `DisposeStatusBarItem` (`disposeStatusBarItem`) emits `dispose-entry`, and Mountain's `StatusBarProvider` `MessageManagement::Dispose` emits `dispose-message`; the shared handler disposes the same accessor, so all three registrations stay.
  * - `SetOrUpdateEntry(<Payload>)`: resolves the id from `id`, `handle` or `entryId`; updates the existing accessor, or calls `Statusbar.addEntry(entry, id, alignment, priority)` and stores the accessor; `visible: false` disposes the entry instead.
  * - `DisposeEntry(<Payload>)`: disposes and forgets the accessor for the id.
  * - `alignment`: numeric `0`/`1` is kept, `"right"`/`"RIGHT"` maps to `1`, anything else to `0` (LEFT).
@@ -224,9 +224,18 @@ export default async (Dependencies: {
 
 	await Register("sky://statusbar/set-entry", SetOrUpdateEntry);
 
+	// `dispose` comes from Mountain (`SkyEmit::DisposeStatusBarItem` /
+	// `StatusBarLifecycle`); `dispose-entry` comes from Vine's
+	// `DisposeStatusBarItem`. Both carry `{ id }` and retire the same
+	// accessor, so keep both registrations.
 	await Register("sky://statusbar/dispose", DisposeEntry);
 
 	await Register("sky://statusbar/dispose-entry", DisposeEntry);
+
+	// `dispose-message` is emitted by Mountain's `StatusBarProvider`
+	// `MessageManagement::Dispose` with `{ id }`; retire it through the
+	// same accessor table as the other dispose channels.
+	await Register("sky://statusbar/dispose-message", DisposeEntry);
 
 	return { SetOrUpdateEntry };
 };

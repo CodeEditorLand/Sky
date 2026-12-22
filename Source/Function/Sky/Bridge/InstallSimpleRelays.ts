@@ -10,6 +10,8 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
  * - `default(<Dependencies>) -> Promise<void>`: registers every channel in `Relays` and awaits each `Register` call.
  * - `MUST` re-dispatch each payload as a `cel:*` DOM `CustomEvent`; lifecycle phase changes are normalised to `{ phase: <number> }`.
  * - `NotificationShow` also calls `__CEL_SERVICES__.Notification.notify` with a numeric severity; `LanguagesSetDocumentLanguage` calls `Monaco.editor.setModelLanguage`; `TreeViewReveal` calls `Views.openView`; `LanguageConfigure` calls `Monaco.languages.setLanguageConfiguration`.
+ * - `NotificationProgressBegin`, `NotificationProgressUpdate` and `NotificationProgressEnd` are intentionally absent: `InstallProgressTerminalWorkSpace` owns those channels and routes them into the workbench progress handlers.
+ * - `QuickPickShow` and `InputBoxShow` are intentionally absent: `InstallUIRequests` owns those channels so the workbench `QuickInput` service opens and `ResolveUIRequest` answers Mountain.
  * - `MUST NOT` throw when `__CEL_SERVICES__`, `monaco` or a workbench service is missing (mechanism: `try`/`catch`).
  *
  * ## Limits
@@ -92,28 +94,6 @@ const NotificationShowHandler: Handler = (Payload: any): void => {
 /** Channel-to-handler table for the simple relays. */
 const Relays: Array<readonly [string, Handler]> = [
 	[SkyEvent.NotificationShow, NotificationShowHandler],
-
-	[
-		SkyEvent.NotificationProgressBegin,
-
-		SimpleRelay("cel:notification:progress-begin"),
-	],
-
-	[
-		SkyEvent.NotificationProgressUpdate,
-
-		SimpleRelay("cel:notification:progress-update"),
-	],
-
-	[
-		SkyEvent.NotificationProgressEnd,
-
-		SimpleRelay("cel:notification:progress-end"),
-	],
-
-	[SkyEvent.QuickPickShow, SimpleRelay("cel:quickpick:show")],
-
-	[SkyEvent.InputBoxShow, SimpleRelay("cel:input-box:show")],
 
 	[SkyEvent.DialogOpen, SimpleRelay("cel:dialog:open")],
 

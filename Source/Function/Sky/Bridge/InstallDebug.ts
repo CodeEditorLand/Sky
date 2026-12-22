@@ -7,6 +7,7 @@
  * - `sky://debug/addBreakpoints`: dispatches `cel:debug:addBreakpoints` and calls `Services.Debug.addBreakpoints` with workbench `IBreakpoint` shapes (1-based line/column), dropping entries whose URI cannot be parsed.
  * - `sky://debug/removeBreakpoints`: dispatches `cel:debug:removeBreakpoints` and calls `Services.Debug.removeBreakpoints` with the model breakpoints whose `uri.toString()` matches a payload URI.
  * - MUST NOT add the breakpoint channels to `Relays`: they have dedicated handlers, and registering both would dispatch the DOM event twice.
+ * - Emitter provenance: `addBreakpoints`, `removeBreakpoints` and `consoleAppend` are emitted by Vine's `Server/Notification/DebugLifecycle.rs` (dynamic `format!("sky://debug/{}", ...)`) from Cocoon's `debug.*` notifications, dispatched by `MountainVinegRPCService::send_cocoon_notification`; the empty `EmittedFrom` rows in generated `SkyChannels.ts` are a literal-scanner false negative. Mountain's `sky://debug/breakpointsChanged` is a separate channel relayed in `InstallDeadChannelListeners.ts`, not a replacement for the add/remove listeners.
  *
  * ## Limits
  *
@@ -31,9 +32,14 @@ const Relays: Array<readonly [string, Handler]> = [
 	// sky://debug/addBreakpoints and removeBreakpoints are NOT in the Relays
 	// array: they have dedicated handlers below that wire IDebugService too.
 	// Keeping them here caused double-registration: the DOM relay fired AND
-	// the real handler fired, double-dispatching cel:debug:addBreakpoints
-	// on every Mountain emit.
+	// the real handler fired, double-dispatching cel:debug:addBreakpoints on
+	// every emit. Both channels are response-direction emissions from Vine's
+	// DebugLifecycle (Cocoon debug.* notifications), distinct from Mountain's
+	// sky://debug/breakpointsChanged relayed in InstallDeadChannelListeners.
 
+	// Emitted by Vine's DebugLifecycle from Cocoon's debug.consoleAppend
+	// notification; Mountain's DebugProvider forwards raw DAP messages
+	// (including output events) on sky://debug/dap-message instead.
 	[SkyEvent.DebugConsoleAppend, SimpleRelay("cel:debug:consoleAppend")],
 
 	[SkyEvent.DebugDapMessage, SimpleRelay("cel:debug:dap-message")],

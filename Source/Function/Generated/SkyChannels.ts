@@ -18,7 +18,6 @@ export type SkyChannelName =
 	| "sky://debug/sessionEnd"
 	| "sky://debug/sessionStart"
 	| "sky://debug/start"
-	| "sky://debug/stop"
 	| "sky://debug/stopped"
 	| "sky://decoration/createTextEditorDecorationType"
 	| "sky://decoration/disposeTextEditorDecorationType"
@@ -116,9 +115,7 @@ export type SkyChannelName =
 	| "sky://tree-view/set-badge"
 	| "sky://tree-view/set-message"
 	| "sky://tree-view/set-title"
-	| "sky://ui/show-input-box-request"
 	| "sky://ui/show-message-request"
-	| "sky://ui/show-quick-pick-request"
 	| "sky://vfs/fileChange"
 	| "sky://webview/configuration-update"
 	| "sky://webview/create"
@@ -272,11 +269,6 @@ export const SkyChannels: ReadonlyArray<{
 		"ListenedFromSky": true
 	},
 	{
-		"Name": "sky://debug/stop",
-		"EmittedFrom": [],
-		"ListenedFromSky": true
-	},
-	{
 		"Name": "sky://debug/stopped",
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
@@ -371,7 +363,9 @@ export const SkyChannels: ReadonlyArray<{
 	},
 	{
 		"Name": "sky://editor/diff",
-		"EmittedFrom": [],
+		"EmittedFrom": [
+			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/SCM.rs"
+		],
 		"ListenedFromSky": true
 	},
 	{
@@ -388,7 +382,8 @@ export const SkyChannels: ReadonlyArray<{
 	{
 		"Name": "sky://editor/revealRange",
 		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs"
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs",
+			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace.rs"
 		],
 		"ListenedFromSky": true
 	},
@@ -431,7 +426,9 @@ export const SkyChannels: ReadonlyArray<{
 	},
 	{
 		"Name": "sky://input-box/show",
-		"EmittedFrom": [],
+		"EmittedFrom": [
+			"Element/Mountain/Configuration/Source/Environment/UserInterfaceProvider.rs"
+		],
 		"ListenedFromSky": true
 	},
 	{
@@ -585,7 +582,7 @@ export const SkyChannels: ReadonlyArray<{
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/ProgressBegin.rs"
 		],
-		"ListenedFromSky": false
+		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://progress/complete",
@@ -604,7 +601,7 @@ export const SkyChannels: ReadonlyArray<{
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UI/ProgressReport.rs"
 		],
-		"ListenedFromSky": false
+		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://progress/start",
@@ -622,7 +619,9 @@ export const SkyChannels: ReadonlyArray<{
 	},
 	{
 		"Name": "sky://quickpick/show",
-		"EmittedFrom": [],
+		"EmittedFrom": [
+			"Element/Mountain/Configuration/Source/Environment/UserInterfaceProvider.rs"
+		],
 		"ListenedFromSky": true
 	},
 	{
@@ -727,7 +726,7 @@ export const SkyChannels: ReadonlyArray<{
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/Environment/StatusBarProvider/MessageManagement/Dispose.rs"
 		],
-		"ListenedFromSky": false
+		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://statusbar/set-entry",
@@ -990,20 +989,11 @@ export const SkyChannels: ReadonlyArray<{
 		"ListenedFromSky": false
 	},
 	{
-		"Name": "sky://ui/show-input-box-request",
-		"EmittedFrom": [],
-		"ListenedFromSky": true
-	},
-	{
 		"Name": "sky://ui/show-message-request",
 		"EmittedFrom": [
+			"Element/Mountain/Configuration/Source/Environment/UserInterfaceProvider.rs",
 			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI.rs"
 		],
-		"ListenedFromSky": true
-	},
-	{
-		"Name": "sky://ui/show-quick-pick-request",
-		"EmittedFrom": [],
 		"ListenedFromSky": true
 	},
 	{
@@ -1174,13 +1164,16 @@ export const SkyChannels: ReadonlyArray<{
 	{
 		"Name": "sky://window/showTextDocument",
 		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/Command/Bootstrap.rs"
+			"Element/Mountain/Configuration/Source/Command/Bootstrap.rs",
+			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace.rs"
 		],
 		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://workspace/applyEdit",
-		"EmittedFrom": [],
+		"EmittedFrom": [
+			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace.rs"
+		],
 		"ListenedFromSky": true
 	},
 	{
@@ -1192,17 +1185,24 @@ export const SkyChannels: ReadonlyArray<{
 	},
 	{
 		"Name": "sky://workspace/save",
-		"EmittedFrom": [],
+		"EmittedFrom": [
+			"Element/Mountain/Configuration/Source/Command/Bootstrap.rs",
+			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace.rs"
+		],
 		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://workspace/saveAll",
-		"EmittedFrom": [],
+		"EmittedFrom": [
+			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace.rs"
+		],
 		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://workspace/saveAs",
-		"EmittedFrom": [],
+		"EmittedFrom": [
+			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace.rs"
+		],
 		"ListenedFromSky": true
 	},
 	{
@@ -1214,4 +1214,4 @@ export const SkyChannels: ReadonlyArray<{
 	}
 ] as const;
 
-export const SkyChannelCount = 148;
+export const SkyChannelCount = 145;

@@ -5,7 +5,7 @@
  *
  * ## Contract
  *
- * - Default export `(Dependencies) -> Promise<void>` registers handlers for `SkyEvent.UIShowMessageRequest`, `SkyEvent.UIShowInputBoxRequest` and `SkyEvent.UIShowQuickPickRequest`.
+ * - Default export `(Dependencies) -> Promise<void>` registers handlers for `SkyEvent.UIShowMessageRequest`, `SkyEvent.InputBoxShow` and `SkyEvent.QuickPickShow`; the latter two are the live Mountain channels (`sky://input-box/show`, `sky://quickpick/show`) and replace the legacy `sky://ui/show-*-request` listeners.
  * - Every request carrying a `RequestIdentifier` MUST be answered with `ResolveUIRequest(RequestIdentifier, Result)`; message requests resolve the clicked action title or `null`, input boxes resolve the entered string or `undefined`, quick picks resolve the selected item(s) or `null`.
  * - Show-message requests with actions prefer `__CEL_SERVICES__.Notification.notify` with a 60 s null fallback, then fall back to `window.confirm`/`window.prompt`; requests without actions call `ShowNotification` and resolve `null`.
  * - Input-box requests prefer `__CEL_SERVICES__.QuickInput.createInputBox`, then fall back to `window.prompt`; quick-pick requests prefer `createQuickPick`, then fall back to `Relay("cel:quickpick:show", ...)` with a 30 s timer and a `cel:quickpick:resolve` listener.
@@ -190,7 +190,7 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 	});
 
 	await Register(
-		SkyEvent.UIShowInputBoxRequest,
+		SkyEvent.InputBoxShow,
 
 		(Raw: unknown) => {
 			const { RequestIdentifier, Payload } = Raw as {
@@ -280,7 +280,7 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 	);
 
 	await Register(
-		SkyEvent.UIShowQuickPickRequest,
+		SkyEvent.QuickPickShow,
 
 		(Raw: unknown) => {
 			const { RequestIdentifier, Payload } = Raw as {

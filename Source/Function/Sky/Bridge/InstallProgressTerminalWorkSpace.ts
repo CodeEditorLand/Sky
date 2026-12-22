@@ -3,8 +3,8 @@
  *
  * ## Contract
  *
- * - Default export `(Dependencies) -> Promise<void>` taking `Register`, `GetWorkbench`, `ShowProgress`, `UpdateProgress`, `DismissProgress`; awaits `Register` for eleven `SkyEvent` channels: `ProgressStart`, `ProgressUpdate`, `ProgressComplete`, `ProgressEnd`, `TerminalShow`, `TerminalHide`, `TerminalResize`, `TerminalCreate`, `TerminalData`, `TerminalExit` and `WorkSpacesChanged`.
- * - Progress: a `ProgressStart` with `cancellable === true` goes through `__CEL_SERVICES__.Progress.withProgress({ location: 15, cancellable: true, title })` when available, whose cancel callback sends `cocoon:notify` `progress.cancel` with `{ handle: ID }`; otherwise `ShowProgress` is called. `ProgressUpdate` reports through the tracked `Report` or falls back to `UpdateProgress`; `ProgressComplete` and `ProgressEnd` resolve the tracked entry or fall back to `DismissProgress`.
+ * - Default export `(Dependencies) -> Promise<void>` taking `Register`, `GetWorkbench`, `ShowProgress`, `UpdateProgress`, `DismissProgress`; awaits `Register` for sixteen `SkyEvent` channels: `ProgressStart`, `ProgressBegin`, `ProgressUpdate`, `ProgressReport`, `ProgressComplete`, `ProgressEnd`, `NotificationProgressBegin`, `NotificationProgressUpdate`, `NotificationProgressEnd`, `TerminalShow`, `TerminalHide`, `TerminalResize`, `TerminalCreate`, `TerminalData`, `TerminalExit` and `WorkSpacesChanged`.
+ * - Progress: payload ids are read from `id` or fall back to `handle` (Mountain's `ShowProgress`/`ReportProgress` and Vine's relayed `progress.complete` send `handle`, while `SkyEmit` sends `id`). `ProgressStart` and `ProgressBegin` share one handler, `ProgressUpdate` and `ProgressReport` share one handler, and `ProgressComplete`, `ProgressEnd` and `NotificationProgressEnd` share one handler; `NotificationProgressBegin` and `NotificationProgressUpdate` route into the same start/update handlers, so Mountain's `sky://notification/progress-*` channels drive the workbench progress instead of only a DOM relay. A start with `cancellable === true` goes through `__CEL_SERVICES__.Progress.withProgress({ location: 15, cancellable: true, title })` when available, whose cancel callback sends `cocoon:notify` `progress.cancel` with `{ handle: ID }`; otherwise `ShowProgress` is called. Updates report through the tracked `Report` or fall back to `UpdateProgress`; complete/end resolve the tracked entry or fall back to `DismissProgress`.
  * - Terminal: `TerminalShow` and `TerminalHide` execute `workbench.action.terminal.focus` and `workbench.action.closePanel`; `TerminalResize`, `TerminalCreate`, `TerminalData` and `TerminalExit` relay `cel:terminal:resize` (`{ cols, id, rows }`), `cel:terminal:create` (`{ id, name, pid }`), `cel:terminal:data` (`{ data, id }`) and `cel:terminal:exit` (`{ id }`).
  * - `TerminalData` whose string contains `\x1b]633;` is scanned for OSC 633 `A`/`B`/`C`/`D`/`E`/`P` sequences and reported through `MountainIPCInvoke` methods `localPty:setShellIntegrationActive`, `localPty:setInteracted`, `localPty:setCwd`, `localPty:shellExecutionStart` and `localPty:shellExecutionEnd`.
  * - `WorkSpacesChanged` relays `cel:workspaces:changed` with `{ added, folders, removed }`.
@@ -172,71 +172,98 @@ export default async (Dependencies: {
 		return true;
 	};
 
-	await Register(
-		SkyEvent.ProgressStart,
+	/** Start a progress item; shared by `ProgressStart`, `ProgressBegin` and `NotificationProgressBegin`. */
+	const HandleProgressStart = (Raw: unknown): void => {
+		const { id, handle, title, cancellable } = Raw as {
+			id?: string;
 
-		(Raw: unknown) => {
-			const { id, title, cancellable } = Raw as {
-				id: string;
+			handle?: string | number;
 
-				title?: string;
+			title?: string;
 
-				cancellable?: boolean;
-			};
+			cancellable?: boolean;
+		};
 
-			if (cancellable === true && StartCancellableProgress(id, title))
-				return;
+		const ID = String(id ?? handle ?? "");
 
-			ShowProgress(id, title, cancellable);
-		},
-	);
+		if (cancellable === true && StartCancellableProgress(ID, title))
+			return;
 
-	await Register(
-		SkyEvent.ProgressUpdate,
+		ShowProgress(ID, title, cancellable);
+	};
 
-		(Raw: unknown) => {
-			const { id, message, increment } = Raw as {
-				id: string;
+	/** Report progress; shared by `ProgressUpdate`, `ProgressReport` and `NotificationProgressUpdate`. */
+	const HandleProgressUpdate = (Raw: unknown): void => {
+		const { id, handle, message, increment } = Raw as {
+			id?: string;
 
-				message?: string;
+			handle?: string | number;
 
-				increment?: number;
-			};
+			message?: string;
 
-			const Entry = CancellableProgress.get(id);
+			increment?: number;
+		};
 
-			if (Entry) {
-				try {
-					Entry.Report?.report({ increment, message });
-				} catch {
-					/* swallow */
-				}
+		const ID = String(id ?? handle ?? "");
 
-				return;
+		const Entry = CancellableProgress.get(ID);
+
+		if (Entry) {
+			try {
+				Entry.Report?.report({ increment, message });
+			} catch {
+				/* swallow */
 			}
 
-			UpdateProgress(id, message, increment);
-		},
-	);
+			return;
+		}
 
-	await Register(SkyEvent.ProgressComplete, (Raw: unknown) => {
-		const { id } = Raw as { id: string };
+		UpdateProgress(ID, message, increment);
+	};
 
-		if (EndCancellableProgress(id)) return;
+	/** Finish a progress item; shared by `ProgressComplete`, `ProgressEnd` and `NotificationProgressEnd`. */
+	const HandleProgressEnd = (Raw: unknown): void => {
+		const { id, handle } = Raw as {
+			id?: string;
 
-		DismissProgress(id);
-	});
+			handle?: string | number;
+		};
+
+		const ID = String(id ?? handle ?? "");
+
+		if (EndCancellableProgress(ID)) return;
+
+		DismissProgress(ID);
+	};
+
+	await Register(SkyEvent.ProgressStart, HandleProgressStart);
+
+	// Mountain's `ProgressBegin` (`sky://progress/begin`) carries
+	// `{ id, location, title, cancellable }`; the location is ignored.
+	await Register(SkyEvent.ProgressBegin, HandleProgressStart);
+
+	await Register(SkyEvent.ProgressUpdate, HandleProgressUpdate);
+
+	// Mountain's `ProgressReport` (`sky://progress/report`) carries
+	// `{ id, increment, message }` and reports into the same entry.
+	await Register(SkyEvent.ProgressReport, HandleProgressUpdate);
+
+	await Register(SkyEvent.ProgressComplete, HandleProgressEnd);
 
 	// `sky://progress/end` is a separate SkyEvent (SkyEvent::ProgressEnd)
 	// emitted by Mountain's Wind-IPC progress handlers. Without this handler
 	// Wind-initiated progress bars never dismiss in Sky.
-	await Register(SkyEvent.ProgressEnd, (Raw: unknown) => {
-		const { id } = Raw as { id: string };
+	await Register(SkyEvent.ProgressEnd, HandleProgressEnd);
 
-		if (EndCancellableProgress(id)) return;
+	// Mountain's notification progress channels carry the same payload shapes
+	// (`{ id, title, cancellable }`, `{ id, increment, message }`, `{ id }`);
+	// route them into the workbench progress handlers instead of the plain
+	// DOM relays that previously lived in `InstallSimpleRelays`.
+	await Register(SkyEvent.NotificationProgressBegin, HandleProgressStart);
 
-		DismissProgress(id);
-	});
+	await Register(SkyEvent.NotificationProgressUpdate, HandleProgressUpdate);
+
+	await Register(SkyEvent.NotificationProgressEnd, HandleProgressEnd);
 
 	/** Execute a workbench command by id, discarding its promise and any rejection. */
 	const TerminalCommand = (ID: string): void => {

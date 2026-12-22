@@ -583,9 +583,11 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	};
 
 	// Resolve one UI request via Mountain's `ResolveUIRequest` Tauri command
-	// (registered in CommandRegister). Mountain emits `sky://ui/show-*-request`
-	// with shape `{ RequestIdentifier, Payload }` and waits on a oneshot keyed
-	// by RequestIdentifier; the reply must carry the exact same identifier.
+	// (registered in CommandRegister). Mountain emits
+	// `sky://ui/show-message-request`, `sky://input-box/show` and
+	// `sky://quickpick/show` with shape `{ RequestIdentifier, Payload }` and
+	// waits on a oneshot keyed by RequestIdentifier; the reply must carry the
+	// exact same identifier.
 	// Declared here so every listener below can reference it.
 	const ResolveUIRequest = (
 		RequestIdentifier: string,
@@ -775,7 +777,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		// Sky re-dispatches it as `cel:notification:show` so any notification UI
 		// (toast stack, status bar banner) can subscribe without needing a
 		// direct Tauri listener.
-		// Notification + Quickpick + Dialog + Lifecycle + StatusBarMessage +
+		// Notification + Dialog + Lifecycle + StatusBarMessage +
 		// Languages relays - implementation in `Bridge/InstallSimpleRelays.ts`.
 		// All channels in this group are 1:1 DOM-event re-dispatchers; the
 		// workbench's own MainThreadStatusBar already paints ephemeral
@@ -805,7 +807,6 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 					SkyEvent.SCMProviderRemoved,
 					SkyEvent.DocumentsOpen,
 					SkyEvent.DocumentsSaved,
-					SkyEvent.DebugStop,
 					SkyEvent.TerminalClosed,
 					SkyEvent.TerminalOpened,
 					SkyEvent.NativeOpenExternal,
@@ -908,10 +909,9 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 
 		// ---- UI dialogs / notifications ----
 		// Implementation in `Bridge/InstallUIRequests.ts`. Handles
-		// `sky://ui/show-message-request`,
-		// `sky://ui/show-input-box-request`,
-		// `sky://ui/show-quick-pick-request`,
-		// `sky://ui/show-message-with-actions-request`.
+		// `sky://ui/show-message-request`, `sky://input-box/show` and
+		// `sky://quickpick/show`; the input-box and quick-pick channels
+		// replace the dead `sky://ui/show-*-request` listeners.
 		RunInstaller("InstallUIRequests", async () =>
 			(await import("./Bridge/InstallUIRequests.js")).default({
 				Register,

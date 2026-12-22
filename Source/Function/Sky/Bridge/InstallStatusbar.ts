@@ -3,9 +3,10 @@
  *
  * ## Contract
  *
- * - `InstallStatusbar({ Register, GetServices }) -> Promise<{ SetOrUpdateEntry }>`: registers `sky://statusbar/update` and `sky://statusbar/set-entry` on `SetOrUpdateEntry`, and `sky://statusbar/dispose`, `sky://statusbar/dispose-entry` and `sky://statusbar/dispose-message` on `DisposeEntry`; returns `SetOrUpdateEntry` for other installers. All three dispose channels carry `{ id }`: Mountain's `SkyEmit::DisposeStatusBarItem` and `StatusBarLifecycle` (`statusBar.dispose`) emit `dispose`, Vine's `DisposeStatusBarItem` (`disposeStatusBarItem`) emits `dispose-entry`, and Mountain's `StatusBarProvider` `MessageManagement::Dispose` emits `dispose-message`; the shared handler disposes the same accessor, so all three registrations stay.
+ * - `InstallStatusbar({ Register, GetServices }) -> Promise<{ SetOrUpdateEntry }>`: registers `sky://statusbar/update` and `sky://statusbar/set-entry` on `SetOrUpdateEntry`; `sky://statusbar/dispose` and `sky://statusbar/dispose-entry` on `DisposeEntry`; and `sky://statusbar/set-message` / `sky://statusbar/dispose-message` on `SetMessage` / `DisposeMessage`. Returns `SetOrUpdateEntry` for other installers (`InstallDeadChannelListeners` routes `sky://statusbar/create` through it). Dispose channels carry `{ id }`: Mountain's `SkyEmit::DisposeStatusBarItem` and `StatusBarLifecycle` (`statusBar.dispose`) emit `dispose`, Vine's `DisposeStatusBarItem` (`disposeStatusBarItem`) emits `dispose-entry`.
  * - `SetOrUpdateEntry(<Payload>)`: resolves the id from `id`, `handle` or `entryId`; updates the existing accessor, or calls `Statusbar.addEntry(entry, id, alignment, priority)` and stores the accessor; `visible: false` disposes the entry instead.
  * - `DisposeEntry(<Payload>)`: disposes and forgets the accessor for the id.
+ * - `SetMessage(<Payload>)`: renders Mountain's `{ id, text }` and Vine's `{ text, hideAfter }` status-bar messages through a separate `status.extensionMessage.<id>` accessor (left-aligned, `Number.MIN_VALUE` priority); a numeric `hideAfter` arms a dispose timer, an empty text or `visible: false` disposes it. `DisposeMessage(<Payload>)` clears the timer and accessor for `id` (default `status.extensionMessage`).
  * - `alignment`: numeric `0`/`1` is kept, `"right"`/`"RIGHT"` maps to `1`, anything else to `0` (LEFT).
  * - MUST normalize colors to `{ id }` (or a string) so the workbench's `isThemeColor` check accepts them.
  *
@@ -18,6 +19,7 @@ import { ToMountain } from "./Diagnostic.js";
 
 /** One statusbar entry in workbench shape. */
 type StatusbarEntry = {
+
 	/** Accessible name. */
 	name: string;
 
@@ -45,6 +47,7 @@ type StatusbarEntry = {
 
 /** The accessor returned by `IStatusbarService.addEntry`. */
 interface StatusbarAccessor {
+
 	/** Replace the entry. */
 	update(Entry: StatusbarEntry): void;
 
@@ -54,6 +57,7 @@ interface StatusbarAccessor {
 
 /** The subset of `IStatusbarService` this installer writes to. */
 interface StatusbarService {
+
 	/** Add an entry under `<ID>` and return its accessor. */
 	addEntry(
 		Entry: StatusbarEntry,
@@ -68,6 +72,7 @@ interface StatusbarService {
 
 /** Service handles this installer reads from `__CEL_SERVICES__`. */
 interface ServicesProbe {
+
 	/** Statusbar service. */
 	Statusbar?: StatusbarService;
 }
@@ -82,10 +87,23 @@ export default async (Dependencies: {
 
 	GetServices: () => ServicesProbe | null;
 }): Promise<{ SetOrUpdateEntry: (Payload: any) => void }> => {
+
 	const { Register, GetServices } = Dependencies;
 
 	/** Accessors by entry id, so updates reuse the handle returned by `addEntry`. */
 	const StatusbarAccessors = new Map<string, StatusbarAccessor>();
+
+	/** Transient message accessors and their optional auto-hide timers. */
+	const MessageAccessors = new Map<
+		string,
+
+		{
+			Accessor: StatusbarAccessor;
+
+			Timer?: ReturnType<typeof setTimeout>;
+		}
+
+	>();
 
 	// Colors arrive as a plain string, a `ThemeColor`-shaped `{ id }`, or a
 	// serialized instance carrying `_id`. The workbench's `isThemeColor`
@@ -220,6 +238,128 @@ export default async (Dependencies: {
 		}
 	};
 
+	/** Resolve the message id from the Mountain or Vine payload shape. */
+	const MessageID = (Payload: any): string =>
+		String(Payload?.id ?? Payload?.messageId ?? "status.extensionMessage");
+
+	/** Dispose a transient status-bar message and cancel its hide timer. */
+	const DisposeMessage = (Payload: any): void => {
+		const ID = MessageID(Payload);
+
+		const Entry = MessageAccessors.get(ID);
+
+		if (!Entry) return;
+
+		if (Entry.Timer !== undefined) clearTimeout(Entry.Timer);
+
+		try {
+			Entry.Accessor.dispose();
+		} catch {
+			/* swallow */
+		}
+
+		MessageAccessors.delete(ID);
+	};
+
+	/** Show or update a transient status-bar message. */
+	const SetMessage = (Payload: any): void => {
+		const Services = GetServices();
+
+		if (!Services?.Statusbar) return;
+
+		const ID = MessageID(Payload);
+
+		const Text = String(Payload?.text ?? Payload?.message ?? "");
+
+		if (Payload?.visible === false || Text.length === 0) {
+			DisposeMessage(Payload);
+
+			return;
+		}
+
+		const Entry: StatusbarEntry = {
+			ariaLabel: Text,
+
+			backgroundColor: undefined,
+
+			color: undefined,
+
+			command: undefined,
+
+			name: "Extension Status",
+
+			role: undefined,
+
+			text: Text,
+
+			tooltip: undefined,
+		};
+
+		const Existing = MessageAccessors.get(ID);
+
+		if (Existing) {
+			try {
+				Existing.Accessor.update(Entry);
+			} catch (Error) {
+				ToMountain(
+					"sky-bridge",
+
+					"[SkyBridge] statusbar message update failed",
+
+					ID,
+
+					Error,
+				);
+			}
+
+			if (Existing.Timer !== undefined) clearTimeout(Existing.Timer);
+
+			Existing.Timer = undefined;
+		} else {
+			try {
+				const Accessor = Services.Statusbar.addEntry(
+					Entry,
+
+					`status.extensionMessage.${ID}`,
+
+					0,
+
+					Number.MIN_VALUE,
+				);
+
+				MessageAccessors.set(ID, { Accessor });
+			} catch (Error) {
+				ToMountain(
+					"sky-bridge",
+
+					"[SkyBridge] statusbar message addEntry failed",
+
+					ID,
+
+					Error,
+				);
+
+				return;
+			}
+		}
+
+		const HideAfter = Number(
+			Payload?.hideAfter ?? Payload?.hideAfterMs ?? NaN,
+		);
+
+		if (Number.isFinite(HideAfter) && HideAfter > 0) {
+			const Tracked = MessageAccessors.get(ID);
+
+			if (Tracked) {
+				Tracked.Timer = setTimeout(
+					() => DisposeMessage(Payload),
+
+					HideAfter,
+				);
+			}
+		}
+	};
+
 	await Register("sky://statusbar/update", SetOrUpdateEntry);
 
 	await Register("sky://statusbar/set-entry", SetOrUpdateEntry);
@@ -232,10 +372,14 @@ export default async (Dependencies: {
 
 	await Register("sky://statusbar/dispose-entry", DisposeEntry);
 
-	// `dispose-message` is emitted by Mountain's `StatusBarProvider`
-	// `MessageManagement::Dispose` with `{ id }`; retire it through the
-	// same accessor table as the other dispose channels.
-	await Register("sky://statusbar/dispose-message", DisposeEntry);
+	// `set-message` comes from Mountain's `StatusBarProvider`
+	// `MessageManagement::Set` (`{ id, text }`) and Vine's
+	// `StatusBarMessage` (`{ text, hideAfter }`); `dispose-message` is
+	// Mountain's `MessageManagement::Dispose` (`{ id }`). They share the
+	// transient message table, separate from extension status bar entries.
+	await Register("sky://statusbar/set-message", SetMessage);
+
+	await Register("sky://statusbar/dispose-message", DisposeMessage);
 
 	return { SetOrUpdateEntry };
 };

@@ -5,7 +5,7 @@
  *
  * ## Contract
  *
- * - `InstallInlineCompletions({ GetServices, Invoke }) -> Promise<void>`: registers a provider for `{ exclusive: false, language: "*" }` on `Services.LanguageFeatures.inlineCompletionsProvider`; returns without registering when that service or its `register` is absent.
+ * - `InstallInlineCompletions({ GetServices, Invoke }) -> Promise<void>`: registers a provider for `{ exclusive: false, language: "*" }` on `Services.LanguageFeatures.inlineCompletionsProvider`; when that service or its `register` is absent at install, retries once on `cel:services-ready`.
  * - `provideInlineCompletions(<Model>, <Position>, <Context>, <Token>)`: invokes `MountainIPCInvoke` with method `language:provideInlineCompletions` and one positional `{ uri, position: { line, character }, context: { triggerKind, selectedSuggestionInfo } }` (0-based line and character); maps `response.items` to `{ insertText, range, command, completeBracketPairs: false }`.
  * - MUST wrap `insertText` as `{ snippet }` only when the item has `isSnippet === true`; otherwise pass the raw text so `$` and `\` stay literal.
  * - Refuses a model with no URI: returns `{ items: [] }` (mechanism: `if (!URI)` guard).
@@ -14,7 +14,7 @@
  *
  * - Any invoke failure resolves `{ items: [] }`; a registration throw is swallowed.
  * - `freeInlineCompletions`, `handleItemDidShow` and `handlePartialAccept` are no-ops.
- * - The context is passed through as `triggerKind` (default `0`) and `selectedSuggestionInfo`; the cancellation token is ignored.
+ * - The context is passed through as `triggerKind` (default `0`) and `selectedSuggestionInfo`; the cancellation token is checked before and after the request (an in-flight request is not aborted).
  */
 
 /** Register the wildcard inline-completions provider when the service is present. */
@@ -23,13 +23,8 @@ export default async (Dependencies: {
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 }): Promise<void> => {
+
 	const { GetServices, Invoke } = Dependencies;
-
-	const LanguageFeatures = (GetServices() as any)?.LanguageFeatures;
-
-	if (!LanguageFeatures?.inlineCompletionsProvider?.register) {
-		return;
-	}
 
 	// Wildcard selector: match every language so every extension's
 	// registered inline completion provider is reachable regardless of
@@ -37,8 +32,7 @@ export default async (Dependencies: {
 	// internally for Copilot's `InlineCompletionItem` bridge.
 	const Selector = { exclusive: false, language: "*" };
 
-	try {
-		LanguageFeatures.inlineCompletionsProvider.register(Selector, {
+	const Provider = {
 			/**
 			 * Called by Monaco when the cursor is idle and inline ghost
 			 * text should be shown. Forwards to Mountain which dispatches
@@ -53,6 +47,10 @@ export default async (Dependencies: {
 
 				_Token: unknown,
 			) {
+				if ((_Token as any)?.isCancellationRequested) {
+					return { items: [] };
+				}
+
 				const URI =
 					(Model as any)?.uri?.toString?.() ??
 					(Model as any)?.uri ??
@@ -73,6 +71,7 @@ export default async (Dependencies: {
 							{
 								context: {
 									selectedSuggestionInfo: (_Context as any)
+
 										?.selectedSuggestionInfo,
 									triggerKind:
 										(_Context as any)?.triggerKind ?? 0,
@@ -85,6 +84,10 @@ export default async (Dependencies: {
 							},
 						],
 					})) as { items?: unknown[] } | null | undefined;
+
+					if ((_Token as any)?.isCancellationRequested) {
+						return { items: [] };
+					}
 
 					return {
 						items: (Array.isArray(Response?.items)
@@ -105,6 +108,7 @@ export default async (Dependencies: {
 							const InsertText =
 								Item?.isSnippet === true
 									? { snippet: RawText }
+
 									: RawText;
 
 							return {
@@ -148,8 +152,39 @@ export default async (Dependencies: {
 			) {
 				// No-op.
 			},
-		});
-	} catch {
-		// Registration may throw if the service is in a torn-down state.
+		};
+
+	/** Register the provider once; returns `false` when the service is not ready. */
+	const TryRegisterProvider = (): boolean => {
+		const LanguageFeatures = (GetServices() as any)?.LanguageFeatures;
+
+		if (!LanguageFeatures?.inlineCompletionsProvider?.register) {
+			return false;
+		}
+
+		try {
+			LanguageFeatures.inlineCompletionsProvider.register(
+				Selector,
+
+				Provider,
+			);
+
+			return true;
+		} catch {
+			// Registration may throw if the service is in a torn-down state.
+			return false;
+		}
+	};
+
+	if (!TryRegisterProvider() && typeof window !== "undefined") {
+		window.addEventListener(
+			"cel:services-ready",
+
+			() => {
+				TryRegisterProvider();
+			},
+
+			{ once: true },
+		);
 	}
 };

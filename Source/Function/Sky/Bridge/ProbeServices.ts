@@ -4,7 +4,7 @@
  * ## Contract
  *
  * - `ProbeServices(<GetServices>) -> void`: runs immediately when `window.__CEL_SERVICES__` exists, otherwise waits once for `cel:services-ready`.
- * - Logs each key in `ServiceKeys` as `<Key>=null|<typeof>` and the types of `WebviewViews.register` and `Markers.changeOne` through `ToMountain` (tags `sky-bridge` and `cel-services`).
+ * - Logs each key in `ServiceKeys` as `<Key>=null|<typeof>` (including the output registry, decorations, editor, quick input, progress, test and SCM services) and the types of `WebviewViews.register`, `Markers.changeOne` and `OutputChannelRegistry.registerChannel` through `ToMountain` (tags `sky-bridge` and `cel-services`).
  * - Reports `__CEL_SERVICES__ missing on probe` when no services are exposed.
  * - After 5 s, calls `__CEL_SERVICES__.ViewRegistrySnapshot()` and logs `containers`, `views` and samples under the `view-registry` tag.
  *
@@ -22,17 +22,61 @@ const ServiceKeys = [
 
 	"Commands",
 
+	"CommandService",
+
 	"CommandRegistry",
 
 	"Search",
 
 	"Views",
 
+	"ViewsService",
+
+	"Output",
+
+	"OutputService",
+
+	"OutputChannelRegistry",
+
+	"Decorations",
+
+	"DecorationsService",
+
+	"Editor",
+
+	"EditorService",
+
+	"EditorGroups",
+
+	"QuickInput",
+
+	"QuickInputService",
+
+	"Progress",
+
+	"ProgressService",
+
+	"Notification",
+
+	"Configuration",
+
+	"Terminal",
+
+	"TextFile",
+
+	"TestService",
+
+	"Tests",
+
+	"SCM",
+
+	"SCMService",
+
+	"BulkEdit",
+
 	"URI",
 
 	"TreeViewByViewId",
-
-	"SCM",
 
 	"Debug",
 
@@ -59,6 +103,7 @@ const ServiceKeys = [
 
 /** Probe the services shape once services are ready. */
 export default (GetServices: () => Record<string, unknown> | null): void => {
+
 	const Probe = (): void => {
 		const S = GetServices();
 
@@ -85,7 +130,7 @@ export default (GetServices: () => Record<string, unknown> | null): void => {
 		ToMountain(
 			"cel-services",
 
-			`WebviewViews.register=${typeof (S["WebviewViews"] as any)?.register} Markers.changeOne=${typeof (S["Markers"] as any)?.changeOne}`,
+			`WebviewViews.register=${typeof (S["WebviewViews"] as any)?.register} Markers.changeOne=${typeof (S["Markers"] as any)?.changeOne} OutputChannelRegistry.registerChannel=${typeof (S["OutputChannelRegistry"] as any)?.registerChannel}`,
 		);
 
 		setTimeout(() => {

@@ -4,7 +4,7 @@
  * ## Contract
  *
  * - `InstallCommands({ Register, GetServices, Invoke, ResolveUIRequest }) -> Promise<void>`: registers the three command channels.
- * - `execute`: runs `Services.Commands.executeCommand(<ID>, ...<Args>)` and, when the payload carried a `RequestIdentifier`, answers it with the result (`null` on failure); a missing `Commands` service drops the request.
+ * - `execute`: runs `Services.Commands.executeCommand(<ID>, ...<Args>)` for both fire-and-forget and round-trip payloads and, when the payload carried a `RequestIdentifier`, answers it with the result (`null` on failure); a missing `Commands` service resolves `null` for round-trip requests and drops fire-and-forget ones. `args` may be an array (spread as positional arguments) or a single value (wrapped in one).
  * - `register`: accepts `{ commands: [...] }` or a single `{ id | commandId }` entry; registers each id once through `Services.CommandRegistry.registerCommand`, dropping the leading `ServicesAccessor` argument and answering each call through `Invoke("ResolveUIRequest", { RequestID: "command:<ID>", Result: { args, cid } })`.
  * - `unregister`: disposes and forgets the registered disposable for `<ID>`.
  * - MUST ignore a command id that is already registered.
@@ -12,6 +12,7 @@
  * ## Limits
  *
  * - A missing `CommandRegistry` or empty id skips registration; failures are reported with `ToMountain` and do not throw.
+ * - A fire-and-forget execute has no completion channel; failures are reported with `ToMountain` only.
  * - `RegisteredCommands` is per-install state; a second install starts empty.
  *
  * Because: batch registration avoids saturating Tauri's shared WKWebView IPC channel, where a per-command emit queued behind 1000+ register events.
@@ -28,12 +29,14 @@ type ResolveUIRequest = (RequestID: string, Result: unknown) => unknown;
 
 /** The subset of `ICommandService` this installer calls. */
 interface CommandsService {
+
 	/** Run command `<ID>` with `<Args>`. */
 	executeCommand(ID: string, ...Args: unknown[]): Promise<unknown>;
 }
 
 /** The subset of `CommandsRegistry` this installer calls. */
 interface CommandRegistry {
+
 	/** Register a handler under `<ID>`; the returned disposable unregisters it. */
 	registerCommand(
 		ID: string,
@@ -44,6 +47,7 @@ interface CommandRegistry {
 
 /** Service handles this installer reads from `__CEL_SERVICES__`. */
 interface ServicesProbe {
+
 	/** Command service. */
 	Commands?: CommandsService;
 
@@ -65,6 +69,7 @@ export default async (Dependencies: {
 
 	ResolveUIRequest: ResolveUIRequest;
 }): Promise<void> => {
+
 	const { Register, GetServices, Invoke, ResolveUIRequest } = Dependencies;
 
 	/** Disposables for the commands registered through this installer. */
@@ -73,23 +78,42 @@ export default async (Dependencies: {
 	await Register(SkyEvent.CommandExecute, async (RawPayload: any) => {
 		const Services = GetServices();
 
-		if (!Services?.Commands) return;
-
 		const RequestIdentifier = RawPayload?.RequestIdentifier;
 
 		const Payload = RawPayload?.Payload ?? RawPayload;
 
 		const ID = String(Payload?.id ?? Payload?.commandId ?? "");
 
+		if (!ID) {
+			if (RequestIdentifier) void ResolveUIRequest(RequestIdentifier, null);
+
+			return;
+		}
+
+		if (!Services?.Commands) {
+			if (RequestIdentifier) void ResolveUIRequest(RequestIdentifier, null);
+
+			return;
+		}
+
+		const Args = Array.isArray(Payload?.args)
+
+			? Payload.args
+			: Payload?.args === undefined || Payload?.args === null
+				? []
+				: [Payload.args];
+
 		try {
+			const Result = await Services.Commands.executeCommand(
+				ID,
+				...Args,
+			);
+
 			if (RequestIdentifier) {
 				void ResolveUIRequest(
 					RequestIdentifier,
 
-					(await Services.Commands.executeCommand(
-						ID,
-						...(Array.isArray(Payload?.args) ? Payload.args : []),
-					)) ?? null,
+					Result ?? null,
 				);
 			}
 		} catch (Error) {

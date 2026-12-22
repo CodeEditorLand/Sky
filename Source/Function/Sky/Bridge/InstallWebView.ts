@@ -5,19 +5,23 @@
  *
  * ## Contract
  *
- * - Registers handlers for `WebviewCreate`, `WebviewSetHTML`, `WebviewSetTitle`, `WebviewSetIconPath`, `WebviewUpdateView`, `WebviewSetOptions`, `WebviewPostMessage`, `WebviewRegisterView`, `WebviewUnregisterView`, `WebviewReveal`, `WebviewDispose`, `WebviewRegisterCustomEditor` and `WebviewUnregisterCustomEditor`.
- * - `WebviewCreate` reads `{ handle, viewType, title, options }` or positional `args`, tries `__CEL_SERVICES__.WebviewPanels.openWebview` with origin `webview-panel-${ViewType}`, stores `{ input, webview }` in `__CEL_WEBVIEW_VIEWS_BY_HANDLE__`, wires `onMessage` → `cocoon:notify` `webview.message`, `onWillDispose` → `webview.dispose`, active-editor changes → `webview.viewState`, and replays pending HTML; on failure stores a placeholder `{ _isPlaceholder: true, _pendingHtml }` with `html` getter/setter.
+ * - Registers handlers for `WebviewCreate`, `WebviewSetHTML`, `WebviewSetTitle`, `WebviewSetIconPath`, `WebviewUpdateView`, `WebviewSetOptions`, `WebviewPostMessage`, `WebviewMessage`, `WebviewRegisterView`, `WebviewUnregisterView`, `WebviewReveal`, `WebviewDispose`, `WebviewRegisterCustomEditor` and `WebviewUnregisterCustomEditor`.
+ * - `WebviewCreate` reads `{ handle, viewType, title, options, iconPath }` or positional `args`, tries `__CEL_SERVICES__.WebviewPanels.openWebview` with origin `webview-panel-${ViewType}` and the payload icon as its fourth argument, stores `{ input, webview }` in `__CEL_WEBVIEW_VIEWS_BY_HANDLE__`, wires `onMessage` → `cocoon:notify` `webview.message`, `onWillDispose` → `webview.dispose`, active-editor changes → `webview.viewState`, and replays pending HTML; on failure stores a placeholder `{ _isPlaceholder: true, _pendingHtml }` with `html` getter/setter.
  * - `WebviewSetHTML` relays `cel:webview:set-html`, caches HTML by viewId and handle in `__CEL_WEBVIEW_PENDING_HTML__`/`__CEL_WEBVIEW_PENDING_HTML_BY_HANDLE__`, and applies it through `ApplyHTMLToWebView` to a parked view; the first set-html logs a snapshot to `ToMountain` and `__CEL_LAST_SET_HTML_INFO__`.
- * - `WebviewRegisterView` registers a resolver with `__CEL_SERVICES__.WebviewViews.register(ViewID, { resolve })`, parks the resolved `WebviewView` by viewId and handle, replays pending HTML, forwards message/viewState/dispose notifications to Cocoon, and sends `cocoon:request` `webview.resolveView` with a 10 s timeout that always resolves.
+ * - `WebviewSetTitle` calls `WebviewInput.setWebviewTitle` when the parked entry has an input, else `webview.setTitle`; `WebviewSetIconPath` revives `{light,dark}` URIs and assigns `WebviewInput.iconPath`; `WebviewUpdateView` resolves the parked view by viewId or handle and applies `title`/`description`/`badge`; `WebviewSetOptions` applies `contentOptions` to the parked overlay webview.
+ * - `WebviewPostMessage` and `WebviewMessage` parse a JSON-string message, resolve the target by viewId or handle, and post into the workbench overlay webview.
+ * - `WebviewRegisterView` normalises `[handle, viewId]` and `[extensionData, viewType, options]`, registers a resolver with `__CEL_SERVICES__.WebviewViews.register(ViewID, { resolve })`, stores the resolver disposable keyed by viewId, parks the resolved `WebviewView` by viewId and handle, replays pending HTML, forwards message/viewState/dispose notifications to Cocoon, and sends `cocoon:request` `webview.resolveView` with a 10 s timeout that always resolves; `WebviewUnregisterView` disposes that resolver.
  * - `WebviewRegisterCustomEditor` registers capabilities with `CustomEditor.registerCustomEditorCapabilities` and, when a selector and priority exist, registers glob patterns with `EditorResolver.registerEditor` using `priority.option` and a `createEditorInput` that throws to defer to the built-in factory.
+ * - `WebviewReveal` reveals panels through `WebviewPanels.revealWebview` (or `Editor.openEditor`) and views through `show`/`Views.openView`; `WebviewDispose` disposes the parked panel input before dropping the registry entries.
  * - `MUST` resolve panel/view handles from the payload or positional `args` so Cocoon and Mountain payload shapes both work.
  *
  * ## Limits
  *
  * - When `openWebview` is unavailable or throws, the placeholder never paints and only caches `_pendingHtml`.
- * - `WebviewSetOptions` looks handles up in `__CEL_WEBVIEW_VIEWS__` and `__CEL_WEBVIEW_PANELS__`; `__CEL_WEBVIEW_PANELS__` is not populated by this module.
- * - `WebviewSetIconPath` only relays the DOM event and does not update a parked panel.
- * - `WebviewUnregisterCustomEditor` disposes every registered capability because it has no handle-to-viewType index.
+ * - Serializer registration (`$registerSerializer`/`$unregisterSerializer`) has no Sky channel; Mountain accepts and logs those calls but the workbench reviver is not bridged.
+ * - `$postMessage` ArrayBuffer arguments are not transferred; only the message payload crosses the bridge.
+ * - `WebviewUnregisterCustomEditor` disposes every registered capability when the payload carries no view type.
+ * - The reverse RPC `cocoon:request webview.resolveView` depends on a Cocoon-side handler; without it the resolver still resolves after its 10 s timeout and a later set-html repaints the view.
  * - Custom-editor save reverse-RPC is not wired; only capabilities and editor-resolver registration are provided.
  * - Most handler failures are swallowed; diagnostic output goes through `ToMountain`.
  */
@@ -25,8 +29,10 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { TauriInvoke } from "../../Polyfill/Tauri.js";
+
 import { ToMountain } from "./Diagnostic.js";
-import { Relay, SimpleRelay } from "./Relay.js";
+
+import { Relay } from "./Relay.js";
 
 /** Installs the webview panel, webview view and custom-editor handlers. */
 export default async (Dependencies: {
@@ -40,6 +46,7 @@ export default async (Dependencies: {
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 }): Promise<void> => {
+
 	const { Register, ApplyHTMLToWebView } = Dependencies;
 
 	// Per-view pending HTML cache. setHtml notifications can race ahead of
@@ -72,6 +79,7 @@ export default async (Dependencies: {
 			Payload?.handle != null
 				? Payload.handle
 				: Array.isArray(Payload?.args)
+
 					? Payload.args[0]
 					: undefined;
 
@@ -130,8 +138,15 @@ export default async (Dependencies: {
 			Payload?.options != null &&
 			typeof Payload.options === "object" &&
 			!Array.isArray(Payload.options)
+
 				? (Payload.options as Record<string, unknown>)
+
 				: {};
+
+		// `$createWebviewPanel` may carry an initial icon; the workbench's
+		// `openWebview(init, viewType, title, iconPath, showOptions)` takes it
+		// as the fourth argument.
+		const IconPath = Payload?.iconPath ?? undefined;
 
 		let RealOverlayWebview: any = null;
 
@@ -202,7 +217,7 @@ export default async (Dependencies: {
 
 					Title,
 
-					undefined,
+					IconPath,
 
 					{ preserveFocus: true },
 				);
@@ -471,18 +486,64 @@ export default async (Dependencies: {
 		)?.get(Handle);
 		if (!Entry) return;
 		try {
-			const Webview = Entry?.webview ?? Entry;
+			// Panels own their label on the `WebviewInput`; the overlay webview
+			// only mirrors it. Prefer the input so the editor tab title changes
+			// as well as the iframe title.
+			if (typeof Entry?.input?.setWebviewTitle === "function") {
+				Entry.input.setWebviewTitle(Title);
+			} else {
+				const Webview = Entry?.webview ?? Entry;
 
-			if (typeof Webview?.setTitle === "function")
-				Webview.setTitle(Title);
+				if (typeof Webview?.setTitle === "function")
+					Webview.setTitle(Title);
+			}
 		} catch {}
 	});
 
 	// `webview.setIconPath` - extension set webview panel icon.
-	await Register(
-		SkyEvent.WebviewSetIconPath,
-		SimpleRelay("cel:webview:setIconPath"),
-	);
+	await Register(SkyEvent.WebviewSetIconPath, (Payload: any) => {
+		Relay("cel:webview:setIconPath", Payload);
+
+		const Handle: string | number =
+			Payload?.handle ?? Payload?.viewId ?? "";
+
+		const RawIcon =
+			Payload?.iconPath ??
+			Payload?.value ??
+			Payload?.icon ??
+			undefined;
+
+		if (RawIcon == null) return;
+
+		const Entry = (
+			(globalThis as any).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ as
+				Map<string | number, any> | undefined
+		)?.get(Handle);
+
+		if (!Entry) return;
+
+		try {
+			const URI = (globalThis as any).__CEL_SERVICES__?.URI;
+
+			// The ext host sends serialized URIs (`{ scheme, path, ... }`);
+			// `WebviewInput.iconPath` expects revived `URI` instances (or a
+			// `ThemeIcon` with an `id`).
+			const Icon =
+				typeof RawIcon === "object" &&
+				typeof (RawIcon as any).id !== "string" &&
+				URI &&
+				typeof URI.revive === "function"
+					? {
+							dark: URI.revive((RawIcon as any).dark),
+							light: URI.revive((RawIcon as any).light),
+						}
+					: RawIcon;
+
+			if (Entry?.input) Entry.input.iconPath = Icon;
+		} catch {
+			/* non-fatal: icon stays unchanged */
+		}
+	});
 
 	// `webview.updateView` notification with `{handle, viewId, title,
 	// description, badge}`. Apply each non-null field to the parked
@@ -492,14 +553,23 @@ export default async (Dependencies: {
 	await Register(SkyEvent.WebviewUpdateView, (Payload: any) => {
 		const ViewID: string = String(Payload?.viewId ?? "");
 
+		const Handle: string | number = Payload?.handle ?? "";
+
 		Relay("cel:webview:updateView", Payload);
 
-		if (!ViewID) return;
+		if (!ViewID && Handle === "") return;
 
-		const ParkedView = (
-			(globalThis as any).__CEL_WEBVIEW_VIEWS__ satisfies
-				Map<string, any> | undefined
-		)?.get(ViewID);
+		// MainThread `$setWebviewViewTitle` / `$setWebviewViewDescription` /
+		// `$setWebviewViewBadge` carry the ext-host handle, not the view id;
+		// Cocoon's `webview.updateView` notification carries the view id. Look
+		// the parked view up through both registries.
+		const ParkedView =
+			(ViewID &&
+				(globalThis as any).__CEL_WEBVIEW_VIEWS__?.get?.(ViewID)) ||
+			(Handle !== "" &&
+				(globalThis as any).__CEL_WEBVIEW_VIEWS_BY_HANDLE__?.get?.(
+					Handle,
+				));
 
 		if (!ParkedView) return;
 
@@ -535,7 +605,9 @@ export default async (Dependencies: {
 
 		const HandleRegistry: Map<string | number, any> | undefined = (
 			globalThis as any
-		).__CEL_WEBVIEW_PANELS__ as Map<string | number, any> | undefined;
+		).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ as
+			| Map<string | number, any>
+			| undefined;
 
 		const Entry =
 			(typeof Handle === "string" && Registry?.get(Handle)) ||
@@ -548,6 +620,10 @@ export default async (Dependencies: {
 
 			if (typeof Webview?.setOptions === "function") {
 				Webview.setOptions(Options);
+			} else if (Webview) {
+				// `IOverlayWebview` (panels and views) exposes the mutable
+				// content options as the `contentOptions` setter.
+				Webview.contentOptions = Options;
 			}
 		} catch {
 			/* swallow */
@@ -565,12 +641,24 @@ export default async (Dependencies: {
 		const Handle: string | number =
 			Payload?.handle != null ? Payload.handle : "";
 
-		const Message = Payload?.message;
+		const RawMessage = Payload?.message;
+
+		// Stock `$postMessage(handle, jsonMessage, ...buffers)` sends the
+		// message serialized as a JSON string; the iframe expects the value.
+		let Message = RawMessage;
+
+		if (typeof Message === "string") {
+			try {
+				Message = JSON.parse(Message);
+			} catch {
+				/* keep the raw string */
+			}
+		}
 
 		Relay("cel:webview:post-message", {
 			...Payload,
 			viewId: ViewID,
-			message: Message,
+			message: RawMessage,
 		});
 
 		// Resolution priority: viewId → sidebar `IWebviewViewService` view;
@@ -602,6 +690,44 @@ export default async (Dependencies: {
 		}
 	});
 
+	// Legacy `webview.postMessage` notification: Mountain's
+	// `SkyEmit::WebviewPostMessage` emits `sky://webview/message` with
+	// `{ method, panelId, params }`; `params` is the message. Post it into the
+	// parked panel so the iframe receives it through the same path as the
+	// kebab-case `post-message` channel.
+	await Register(SkyEvent.WebviewMessage, (Payload: any) => {
+		const Handle: string | number =
+			Payload?.panelId ?? Payload?.handle ?? Payload?.viewId ?? "";
+
+		if (Handle === "") return;
+
+		const Registry: Map<string | number, any> | undefined = (
+			globalThis as any
+		).__CEL_WEBVIEW_VIEWS_BY_HANDLE__;
+
+		const Target = Registry?.get(Handle);
+
+		const Webview = Target?.webview ?? Target;
+
+		if (typeof Webview?.postMessage !== "function") return;
+
+		let Message = Payload?.params;
+
+		if (typeof Message === "string") {
+			try {
+				Message = JSON.parse(Message);
+			} catch {
+				/* keep the raw string */
+			}
+		}
+
+		try {
+			Webview.postMessage(Message);
+		} catch {
+			/* swallow - dead webview, message simply drops */
+		}
+	});
+
 	// ---- Webview views (sidebar/panel webview content) ----
 	// `vscode.window.registerWebviewViewProvider(viewId, provider)` from
 	// an extension flows: Cocoon `WindowNamespace.ts:883` issues
@@ -621,6 +747,9 @@ export default async (Dependencies: {
 	/** Map of registered viewId to its Cocoon handle. */
 	const WebviewViewResolvers = new Map<string, number>();
 
+	/** Disposables returned by `IWebviewViewService.register`, keyed by viewId. */
+	const WebviewViewResolverDisposables = new Map<string, any>();
+
 	// Once-per-session diagnostic so we can confirm at-a-glance from
 	// `Mountain.dev.log` that this listener is actually wired into the
 	// bundle, what shape Mountain hands us, and whether ViewID resolves.
@@ -635,9 +764,22 @@ export default async (Dependencies: {
 	await Register(SkyEvent.WebviewRegisterView, (Payload: any) => {
 		const Args = Array.isArray(Payload?.args) ? Payload.args : [];
 
-		const Handle = Args[0] ?? Payload?.handle;
+		const HandleArg = Args[0] ?? Payload?.handle;
 
-		const ViewID: string = String(Args[1] ?? Payload?.viewId ?? "");
+		// Stock `$registerWebviewViewProvider(extensionData, viewType, options)`
+		// has no handle at index 0; the object is the extension data. Cocoon's
+		// `webview.registerView` carries `[handle, viewId]`. Only a scalar is a
+		// handle.
+		const Handle =
+			HandleArg != null && typeof HandleArg !== "object"
+				? HandleArg
+				: undefined;
+
+		const ViewID: string = String(
+			Payload?.viewId ??
+				Payload?.viewType ??
+				(typeof Args[1] === "string" ? Args[1] : ""),
+		);
 
 		if (!WebViewRegisterViewFirstLogged) {
 			WebViewRegisterViewFirstLogged = true;
@@ -657,7 +799,10 @@ export default async (Dependencies: {
 		// makes the panel work, so isolate failures so one doesn't
 		// cascade into the other.
 		try {
-			WebviewViewResolvers.set(ViewID, Number(Handle));
+			WebviewViewResolvers.set(
+				ViewID,
+				Handle == null ? Number.NaN : Number(Handle),
+			);
 		} catch {
 			/* Map.set on a non-string viewId is unreachable since we
 			 * String()-coerced above, but keep the guard so a future
@@ -699,8 +844,28 @@ export default async (Dependencies: {
 			// `_resolvers` reference is on a different instance than the
 			// one the WebviewViewPane uses, which is the only remaining
 			// explanation for register-completes-but-resolver-never-fires.
+			// A hot-reload or re-registration must replace the previous
+			// resolver instead of throwing "already registered" forever.
+			try {
+				WebviewViewResolverDisposables.get(ViewID)?.dispose?.();
+			} catch {
+				/* swallow */
+			}
+
+			WebviewViewResolverDisposables.delete(ViewID);
+
 			const Disposable = Services.WebviewViews.register(ViewID, {
 				resolve: async (WebviewView: any, _Cancellation: any) => {
+					// Stock `$registerWebviewViewProvider` has no handle yet:
+					// the handle is minted when the workbench resolves the
+					// view and is passed to `$resolveWebviewView`. Mint one
+					// here so the extension host, the reverse request and the
+					// handle registry all agree on the same value.
+					const ViewHandle =
+						Handle != null && Handle !== ""
+							? Handle
+							: `cel-view-${ViewID}-${Date.now().toString(36)}`;
+
 					// Unconditional entry trace - fires the moment the
 					// workbench's WebviewViewService.register / resolve
 					// path invokes our resolver, BEFORE any local logic
@@ -711,7 +876,7 @@ export default async (Dependencies: {
 						ToMountain(
 							"webview-bridge",
 
-							`resolve-enter viewId=${ViewID} handle=${String(Handle)} hasWebView=${!!WebviewView?.webview}`,
+							`resolve-enter viewId=${ViewID} handle=${String(ViewHandle)} hasWebView=${!!WebviewView?.webview}`,
 						);
 					} catch {
 						/* invoke may be unavailable mid-teardown */
@@ -743,8 +908,8 @@ export default async (Dependencies: {
 							globalThis as any
 						).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ ??= new Map());
 
-						if (Handle != null && Handle !== "") {
-							HandleRegistry.set(Handle, WebviewView);
+						if (ViewHandle != null && ViewHandle !== "") {
+							HandleRegistry.set(ViewHandle, WebviewView);
 						}
 
 						// Drain any pending HTML that arrived BEFORE this
@@ -769,9 +934,9 @@ export default async (Dependencies: {
 
 						const PendingHTML =
 							(ViewID && PendingByViewID?.get(ViewID)) ||
-							(Handle != null &&
-								Handle !== "" &&
-								PendingByHandle?.get(Handle)) ||
+							(ViewHandle != null &&
+								ViewHandle !== "" &&
+								PendingByHandle?.get(ViewHandle)) ||
 							"";
 
 						let ReplayApplied: string | "none" = "none";
@@ -783,7 +948,7 @@ export default async (Dependencies: {
 						ToMountain(
 							"webview-bridge",
 
-							`resolve viewId=${ViewID} handle=${String(Handle)} hasWebView=${!!WebviewView?.webview} replayApplied=${String(ReplayApplied)} replayLen=${PendingHTML.length}`,
+							`resolve viewId=${ViewID} handle=${String(ViewHandle)} hasWebView=${!!WebviewView?.webview} replayApplied=${String(ReplayApplied)} replayLen=${PendingHTML.length}`,
 						);
 					} catch (_e) {
 						/* ignore */
@@ -815,7 +980,7 @@ export default async (Dependencies: {
 						WebviewView.webview?.onDidReceiveMessage?.(
 							(Message: unknown) => {
 								Notify("webview.message", {
-									handle: Handle,
+									handle: ViewHandle,
 									message: Message,
 									viewId: ViewID,
 								});
@@ -828,7 +993,7 @@ export default async (Dependencies: {
 					try {
 						WebviewView.onDidChangeVisibility?.(() => {
 							Notify("webview.viewState", {
-								handle: Handle,
+								handle: ViewHandle,
 								viewId: ViewID,
 								visible: !!WebviewView.visible,
 							});
@@ -848,7 +1013,7 @@ export default async (Dependencies: {
 						// internal `_visible` flag flips later than the
 						// resolve callback.
 						Notify("webview.viewState", {
-							handle: Handle,
+							handle: ViewHandle,
 							viewId: ViewID,
 							visible: true,
 						});
@@ -859,7 +1024,7 @@ export default async (Dependencies: {
 					try {
 						WebviewView.onDispose?.(() => {
 							Notify("webview.dispose", {
-								handle: Handle,
+								handle: ViewHandle,
 								viewId: ViewID,
 							});
 
@@ -895,7 +1060,15 @@ export default async (Dependencies: {
 									method: "cocoon:request",
 									params: [
 										"webview.resolveView",
-										{ handle: Handle, viewId: ViewID },
+										{
+											handle: ViewHandle,
+											title:
+												typeof WebviewView?.title ===
+												"string"
+													? WebviewView.title
+													: ViewID,
+											viewId: ViewID,
+										},
 									],
 								}).catch(() => null),
 
@@ -905,7 +1078,7 @@ export default async (Dependencies: {
 											ToMountain(
 												"webview-bridge",
 
-												`resolveView timeout viewId=${ViewID} handle=${String(Handle)} - resolving anyway; set-html will repaint`,
+												`resolveView timeout viewId=${ViewID} handle=${String(ViewHandle)} - resolving anyway; set-html will repaint`,
 											);
 
 											TimeoutResolve();
@@ -925,6 +1098,10 @@ export default async (Dependencies: {
 					}
 				},
 			});
+
+			if (Disposable != null) {
+				WebviewViewResolverDisposables.set(ViewID, Disposable);
+			}
 
 			// Defensive: nudge the WebviewViewPane's resolution chain by
 			// touching `Services.Views.openView(viewId)` if the pane is
@@ -965,6 +1142,7 @@ export default async (Dependencies: {
 					const HasResolver =
 						typeof Resolvers?.has === "function"
 							? Resolvers.has(ViewID)
+
 							: undefined;
 
 					const AwaitingRevival =
@@ -973,6 +1151,7 @@ export default async (Dependencies: {
 					const HasPending =
 						typeof AwaitingRevival?.has === "function"
 							? AwaitingRevival.has(ViewID)
+
 							: undefined;
 
 					ToMountain(
@@ -1024,11 +1203,48 @@ export default async (Dependencies: {
 	await Register(SkyEvent.WebviewUnregisterView, (Payload: any) => {
 		const Args = Array.isArray(Payload?.args) ? Payload.args : [];
 
-		const Handle = Args[0] ?? Payload?.handle;
+		const HandleArg = Args[0] ?? Payload?.handle;
 
-		const ViewID: string = String(Args[1] ?? Payload?.viewId ?? "");
+		const Handle =
+			HandleArg != null && typeof HandleArg !== "object"
+				? HandleArg
+				: undefined;
 
-		if (ViewID) WebviewViewResolvers.delete(ViewID);
+		const ViewID: string = String(
+			Payload?.viewId ??
+				Payload?.viewType ??
+				(typeof Args[1] === "string" ? Args[1] : ""),
+		);
+
+		if (ViewID) {
+			WebviewViewResolvers.delete(ViewID);
+
+			try {
+				WebviewViewResolverDisposables.get(ViewID)?.dispose?.();
+			} catch {
+				/* swallow */
+			}
+
+			WebviewViewResolverDisposables.delete(ViewID);
+
+			try {
+				(globalThis as any).__CEL_WEBVIEW_VIEWS__?.delete?.(ViewID);
+			} catch {
+				/* swallow */
+			}
+
+			PendingWebViewHTML.delete(ViewID);
+		}
+
+		if (Handle != null && Handle !== "") {
+			try {
+				(
+					globalThis as any
+				).__CEL_WEBVIEW_VIEWS_BY_HANDLE__?.delete?.(Handle);
+			} catch {
+				/* swallow */
+			}
+		}
 
 		Relay("cel:webview:unregisterView", {
 			handle: Handle,
@@ -1062,10 +1278,42 @@ export default async (Dependencies: {
 						Map<string | number, any> | undefined
 				)?.get(Handle);
 
-				const Webview = Entry?.webview ?? Entry;
+				if (Entry?.input) {
+					// Panel: bring the editor tab into view through the
+					// workbench's own webview service (falling back to the
+					// editor service when the service is unavailable).
+					if (
+						typeof Services?.WebviewPanels?.revealWebview ===
+						"function"
+					) {
+						Services.WebviewPanels.revealWebview(
+							Entry.input,
 
-				if (typeof Webview?.focus === "function" && !PreserveFocus)
-					Webview.focus();
+							undefined,
+
+							PreserveFocus,
+						);
+					} else if (
+						typeof Services?.Editor?.openEditor === "function"
+					) {
+						void Services.Editor.openEditor(Entry.input, {
+							preserveFocus: PreserveFocus,
+						});
+					}
+				} else if (typeof Entry?.show === "function") {
+					// Webview view: `$show(handle, preserveFocus)` and the
+					// Cocoon reveal path share this shape.
+					Entry.show(PreserveFocus);
+				} else {
+					const Webview = Entry?.webview ?? Entry;
+
+					if (
+						typeof Webview?.focus === "function" &&
+						!PreserveFocus
+					)
+
+						Webview.focus();
+				}
 			}
 		} catch {
 			/* non-fatal */
@@ -1100,6 +1348,22 @@ export default async (Dependencies: {
 			).__CEL_WEBVIEW_VIEWS_BY_HANDLE__;
 
 			for (const Key of HandleKeys) {
+				const Entry = HandleRegistry?.get(Key);
+
+				// Extension called `panel.dispose()`: close the workbench tab
+				// as well as dropping the bridge entry. Views are owned by the
+				// workbench pane, so only a panel input is disposed here.
+				if (
+					Entry?.input &&
+					typeof Entry.input.dispose === "function"
+				) {
+					try {
+						Entry.input.dispose();
+					} catch {
+						/* swallow */
+					}
+				}
+
 				HandleRegistry?.delete(Key);
 			}
 		} catch {
@@ -1157,6 +1421,7 @@ export default async (Dependencies: {
 			const Services: any = (globalThis as any).__CEL_SERVICES__;
 
 			if (!Services?.CustomEditor?.registerCustomEditorCapabilities)
+
 				return;
 
 			// Resolve viewType from either payload format defensively.
@@ -1165,6 +1430,7 @@ export default async (Dependencies: {
 			// The old code read ONLY Args[1], which was always "" after Cocoon
 			// switched to named-key payloads, silently skipping registration.
 			const Args: unknown[] = Array.isArray(Payload?.args)
+
 				? Payload.args
 				: [];
 
@@ -1181,16 +1447,20 @@ export default async (Dependencies: {
 				Payload?.options !== null &&
 				typeof Payload?.options === "object"
 					? (Payload.options as Record<string, unknown>)
+
 					: Args[2] !== null && typeof Args[2] === "object"
 						? (Args[2] as Record<string, unknown>)
+
 						: {};
 
 			// Selector: glob patterns like [{ filenamePattern: "*.{png,...}" }]
 			const Selector: unknown[] = Array.isArray(Payload?.selector)
+
 				? Payload.selector
 				: [];
 
 			if (!ViewType || CustomEditorCapabilityHandles.has(ViewType))
+
 				return;
 
 			// Register capabilities (metadata used by VS Code's
@@ -1291,13 +1561,34 @@ export default async (Dependencies: {
 		Relay("cel:webview:unregisterCustomEditor", Payload);
 
 		try {
-			// `webview.unregisterCustomEditor` takes only the handle, not
-			// the viewType - dispose every capability we registered for
-			// this Cocoon process. There's no reverse handle→viewType
-			// index because the registration payload doesn't expose the
-			// handle in a form we tracked, so dispose-all is the safe
-			// fallback when Cocoon shuts down.
-			void (Array.isArray(Payload?.args) ? Payload.args : []);
+			const Args: unknown[] = Array.isArray(Payload?.args)
+
+				? Payload.args
+				: [];
+
+			// `$unregisterEditorProvider(viewType)` carries the view type;
+			// Cocoon's `webview.unregisterCustomEditor` may carry only a
+			// handle. Dispose the matching capability when the view type is
+			// known and fall back to dispose-all on shutdown.
+			const ViewType: string = String(
+				Payload?.viewType ??
+					(typeof Args[0] === "string" && Args[0].length > 0
+						? Args[0]
+						: undefined) ??
+					"",
+			);
+
+			if (ViewType) {
+				const Disposable = CustomEditorCapabilityHandles.get(ViewType);
+
+				try {
+					Disposable?.dispose?.();
+				} catch {}
+
+				CustomEditorCapabilityHandles.delete(ViewType);
+
+				return;
+			}
 
 			for (const [, Disposable] of CustomEditorCapabilityHandles) {
 				try {

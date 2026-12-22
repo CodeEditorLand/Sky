@@ -16,10 +16,11 @@
  * - `WorkSpaceApplyEdit` file operations (`_type = 1` or `fileEdits`) are sent fire-and-forget to `Channel.FileWriteFile`/`Channel.FileRename`/`Channel.FileDelete` and their failures are swallowed.
  * - `WorkSpaceApplyEdit` resolves `true` regardless of whether any model edit applied (`Applied || RawEdits.length === 0 ? true : true`).
  * - `WorkspaceSaveAs` ignores `URIArg` when invoking `workbench.action.files.saveAs` and only echoes it in the resolve.
- * - `OutputDispose` removes the in-memory map entry only and does not dispose the live `IOutputService` channel.
+ * - `OutputDispose` removes the in-memory map entry and disposes the live `IOutputService` channel when the exposed channel object has `dispose()`.
  * - Handler errors are logged through `ToMountain` and swallowed; output service calls are wrapped in `try`/`catch`.
  */
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { ToMountain } from "./Diagnostic.js";
@@ -32,6 +33,7 @@ type ResolveUIRequest = (RequestID: string, Result: unknown) => unknown;
 
 /** Workbench surface used by the editor bridge. */
 interface Workbench {
+
 	/** Workbench command service. */
 	commands: { executeCommand: (id: string, ...args: unknown[]) => any };
 
@@ -59,6 +61,7 @@ export default async (Dependencies: {
 
 	OutputChannels: Map<string, string[]>;
 }): Promise<void> => {
+
 	const {
 		Register,
 
@@ -110,6 +113,7 @@ export default async (Dependencies: {
 					const Scheme = Raw._scheme ?? Raw.scheme ?? "file";
 
 					if (URICtor?.from)
+
 						return URICtor.from({
 							authority: Raw._authority ?? Raw.authority ?? "",
 							path: Raw._path ?? Raw.path ?? "",
@@ -190,8 +194,10 @@ export default async (Dependencies: {
 				ExtractURIString(Entry?.uri);
 
 			const TextEdits: any[] = Array.isArray(Entry?.edits)
+
 				? Entry.edits
 				: Array.isArray(Entry?.textEdits)
+
 					? Entry.textEdits
 					: [];
 
@@ -431,10 +437,13 @@ export default async (Dependencies: {
 				};
 
 				const RawEditsSource: any[] = Array.isArray(Payload?.edits)
+
 					? Payload.edits
 					: Array.isArray(Payload?._edits)
+
 						? Payload._edits
 						: Array.isArray(Payload)
+
 							? Payload
 							: [];
 
@@ -491,6 +500,7 @@ export default async (Dependencies: {
 														RawRange.start?.line ??
 														0) + 1,
 											}
+
 										: {
 												endColumn: 1,
 												endLineNumber: 1,
@@ -530,8 +540,10 @@ export default async (Dependencies: {
 						const Resource = E.resource ?? E.uri;
 
 						const Edits = Array.isArray(E.edits)
+
 							? E.edits
 							: Array.isArray(E.textEdits)
+
 								? E.textEdits
 								: [];
 
@@ -729,8 +741,10 @@ export default async (Dependencies: {
 		// Mountain wraps it: { RequestIdentifier, Payload: [left, right, title?, opts?] }
 		// but may also arrive unwrapped as a bare array for fire-and-forget paths.
 		const Args: unknown[] = Array.isArray(Payload)
+
 			? Payload
 			: Array.isArray(Payload?.args)
+
 				? Payload.args
 				: [];
 
@@ -743,6 +757,7 @@ export default async (Dependencies: {
 		const Options =
 			Args[3] != null && typeof Args[3] === "object"
 				? (Args[3] as Record<string, unknown>)
+
 				: {};
 
 		const ViewColumn = (Options as any)?.viewColumn ?? null;
@@ -936,6 +951,16 @@ export default async (Dependencies: {
 			Payload?.channel ?? Payload?.name ?? Payload?.handle ?? "",
 		);
 
-		if (Channel) OutputChannels.delete(Channel);
+		if (!Channel) return;
+
+		OutputChannels.delete(Channel);
+
+		try {
+			(
+				(globalThis as any).__CEL_SERVICES__ satisfies any
+			)?.Output?.getChannel?.(Channel)?.dispose?.();
+		} catch {
+			/* swallow - channel may already be disposed */
+		}
 	});
 };

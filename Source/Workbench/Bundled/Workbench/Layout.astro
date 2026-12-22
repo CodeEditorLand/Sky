@@ -12,7 +12,26 @@ import TelemetryBridge from "../../TelemetryBridge.astro";
 	<NLS />
 	<TelemetryBridge />
 
+	<!--
+		Lifecycle advance fires before the workbench entry so Mountain does
+		not wait for its 8 s / 23 s fallback timers. `AdvanceWorkbenchLifecycle`
+		no-ops outside Tauri and waits briefly for the invoke bridge.
+	-->
+	<script type="module">
+		import { AdvanceWorkbenchLifecycle } from "../../Boot.js";
+
+		void AdvanceWorkbenchLifecycle("bundled:workbench");
+	</script>
+
 	<script>
 		import "./Entry";
+
+		import { InstallWorkbenchSkyBridge } from "../../Boot.js";
+
+		// `Entry` resolves after the bundled workbench module (including its
+		// top-level await import) has evaluated; install SkyBridge afterwards
+		// so tree views, SCM, diagnostics and webview bridges are listening
+		// before the workbench pumps its first Mountain events.
+		void InstallWorkbenchSkyBridge("bundled:workbench");
 	</script>
 </Fragment>

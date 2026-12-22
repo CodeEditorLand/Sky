@@ -13,7 +13,7 @@
  *
  * ## Limits
  *
- * - Registration is attempted once at install; when `__CEL_SERVICES__.Search` is not populated it returns `false` and is not retried.
+ * - Registration is attempted at install and, when `__CEL_SERVICES__.Search` is not populated yet, retried once on the next `cel:services-ready` DOM event; a successful registration is never repeated.
  * - `FolderFromQuery` extracts only the first folder query and is currently unused; Mountain's file search is called without a folder root.
  * - `fileSearch` approximates fuzzy matching with a recursive glob around `<pattern>` and uses only the first include/exclude pattern key.
  * - When `URI` is unavailable, `MakeFileURI` returns a POJO without `.with()`, which the workbench dedup path will reject.
@@ -26,10 +26,12 @@ import {
 	RequestWithCorrelation,
 	type CancellationTokenLike,
 } from "./Correlation.js";
+
 import { ToMountain } from "./Diagnostic.js";
 
 /** Minimal URI shape used by the provider. */
 interface CelURI {
+
 	/** URI scheme, e.g. `file`. */
 	readonly scheme: string;
 
@@ -54,6 +56,7 @@ interface CelURI {
 
 /** URI constructor surface resolved from the workbench services. */
 interface CelURICtor {
+
 	/** Creates a `file:` URI from a filesystem path. */
 	file(path: string): CelURI;
 
@@ -72,6 +75,7 @@ interface CelURICtor {
 
 /** Subset of the workbench search service used for provider registration. */
 interface CelSearchService {
+
 	/** Registers a result provider for `scheme` and search `type`, returning a disposable. */
 	registerSearchResultProvider(
 		scheme: string,
@@ -100,6 +104,7 @@ export default async (Dependencies: {
 		Handler: (Payload: any) => void,
 	) => Promise<void>;
 }): Promise<void> => {
+
 	const { GetServices, Invoke, Register } = Dependencies;
 
 	// Progressive search results: Mountain emits `sky://search/progress`
@@ -206,28 +211,36 @@ export default async (Dependencies: {
 		};
 
 		const PerLineMatches: LineHit[] = Array.isArray(Hit?.matches)
+
 			? Hit.matches.map((Inner: any) => ({
 					columns: Array.isArray(Inner?.columns)
+
 						? Inner.columns.map((C: any) => ({
 								end: Number(C?.end ?? 0),
 								start: Number(C?.start ?? 0),
 							}))
+
 						: [],
 					contextAfter: Array.isArray(Inner?.contextAfter)
+
 						? Inner.contextAfter.map((Each: unknown) =>
 								String(Each ?? ""),
 							)
+
 						: [],
 					contextBefore: Array.isArray(Inner?.contextBefore)
+
 						? Inner.contextBefore.map((Each: unknown) =>
 								String(Each ?? ""),
 							)
+
 						: [],
 					lineNumber: Number(
 						Inner?.line_number ?? Inner?.lineNumber ?? 1,
 					),
 					preview: String(Inner?.preview ?? ""),
 				}))
+
 			: // Backwards-compat: also accept a flat per-hit shape
 				// `{ uri, lineNumber, preview }` for any future Mountain
 				// path that returns flat hits.
@@ -292,6 +305,7 @@ export default async (Dependencies: {
 					? [...M.contextBefore, M.preview, ...M.contextAfter].join(
 							"\n",
 						)
+
 					: M.preview;
 
 				const PreviewLine = M.contextBefore.length;
@@ -314,6 +328,7 @@ export default async (Dependencies: {
 										startLineNumber: SourceLine,
 									},
 								}))
+
 							: [
 									{
 										preview: {
@@ -537,7 +552,13 @@ export default async (Dependencies: {
 		},
 	};
 
-	(() => {
+	/** Whether the provider has been registered with the workbench. */
+	let Registered = false;
+
+	/** Register the provider once; returns `false` when the service is not ready. */
+	const TryRegisterProvider = (): boolean => {
+		if (Registered) return true;
+
 		const Services = GetServices();
 
 		if (!Services?.Search?.registerSearchResultProvider) return false;
@@ -546,6 +567,8 @@ export default async (Dependencies: {
 			Services.Search.registerSearchResultProvider("file", 0, Provider); // file
 
 			Services.Search.registerSearchResultProvider("file", 1, Provider); // text
+
+			Registered = true;
 
 			Invoke("RenderDevLog", {
 				Message:
@@ -567,5 +590,21 @@ export default async (Dependencies: {
 
 			return false;
 		}
-	})();
+	};
+
+	if (!TryRegisterProvider() && typeof window !== "undefined") {
+		// Services can be exposed after the bridge installs (the workbench
+		// accessor dispatches `cel:services-ready` when it populates the
+		// bag). Retry once instead of leaving search without a provider for
+		// the rest of the session.
+		window.addEventListener(
+			"cel:services-ready",
+
+			() => {
+				TryRegisterProvider();
+			},
+
+			{ once: true },
+		);
+	}
 };

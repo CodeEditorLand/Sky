@@ -5,7 +5,7 @@
  *
  * ## Contract
  *
- * - `InstallBootMarks({ Register }) -> Promise<void>`: registers `sky://diagnostic/get-boot-marks`; for a payload with a `requestId`, replies with `InvokeMountain("diagnostic:bootMarksResponse", [<RequestID>, <Marks>])`.
+ * - `InstallBootMarks({ Register, Invoke? }) -> Promise<void>`: registers `sky://diagnostic/get-boot-marks`; for a payload with a `requestId`, replies with `Invoke("MountainIPCInvoke", { method: "diagnostic:bootMarksResponse", params: [<RequestID>, <Marks>] })` when the bridge passes its correlated `Invoke`, else `InvokeMountain("diagnostic:bootMarksResponse", [<RequestID>, <Marks>])`.
  * - Refuses to answer a payload without `requestId`: returns without sending (mechanism: `if (!RequestID) return`).
  *
  * ## Limits
@@ -18,6 +18,7 @@ import { InvokeMountain } from "../../Polyfill/Tauri.js";
 
 /** One `performance.mark` entry in wire shape. */
 type BootMark = {
+
 	/** Mark name. */
 	name: string;
 
@@ -36,6 +37,7 @@ type BootMark = {
 
 /** Collect the webview's `performance.mark` entries, or `[]` when unavailable. */
 const CollectMarks = (): BootMark[] => {
+
 	try {
 		if (typeof performance === "undefined") return [];
 
@@ -58,24 +60,43 @@ const CollectMarks = (): BootMark[] => {
 /** Register the boot-marks request listener. */
 export default async ({
 	Register,
+
+	Invoke,
 }: {
 	Register: (
 		Channel: string,
 
 		Handler: (Payload: any) => void,
 	) => Promise<void>;
+
+	Invoke?: (
+		Command: string,
+
+		Args?: Record<string, unknown>,
+	) => Promise<unknown>;
 }): Promise<void> => {
+
 	await Register("sky://diagnostic/get-boot-marks", (Payload: any) => {
 		const RequestID = String(Payload?.requestId ?? "");
 
 		if (!RequestID) return;
 
 		try {
-			void InvokeMountain("diagnostic:bootMarksResponse", [
-				RequestID,
+			const Marks = CollectMarks();
 
-				CollectMarks(),
-			]).catch(() => {});
+			if (Invoke) {
+				void Invoke("MountainIPCInvoke", {
+					method: "diagnostic:bootMarksResponse",
+
+					params: [RequestID, Marks],
+				}).catch(() => {});
+			} else {
+				void InvokeMountain("diagnostic:bootMarksResponse", [
+					RequestID,
+
+					Marks,
+				]).catch(() => {});
+			}
 		} catch {
 			/* swallow - the request times out on the Mountain side */
 		}

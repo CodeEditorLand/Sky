@@ -3,31 +3,58 @@
  *
  * ## Contract
  *
- * - Dynamically imports `WorkbenchURL`, held in a `const` so Rollup cannot resolve it to a literal and inline it.
- * - Schedules a 2000 ms timer that reads `window.__MOUNTAIN_PROXY__` and discards it.
- * - Swallows any import error and default-exports `{}`.
+ * - Marks `land:browserproxy:workbench:start`, dynamically imports `WorkbenchURL` (held in a `const` so Rollup cannot resolve it to a literal and inline it), then marks `land:browserproxy:workbench:loaded`.
+ * - Schedules a 2000 ms timer that records `land:browserproxy:proxy:probe` with `detail.available` from whether `window.__MOUNTAIN_PROXY__` is defined.
+ * - Marks `land:browserproxy:workbench:error` and warns once on an import failure; default-exports `{}`.
  *
  * ## Limits
  *
- * - Does not verify or log the initial workbench state; the timer callback's value is discarded with `void`.
- * - Does not retry a failed import or report it.
+ * - Does not verify or log the initial workbench state beyond the proxy probe mark.
+ * - Does not retry a failed import.
  */
 
 /** `Window` widened with the optional Mountain proxy handle read after load. */
 interface MountainProxyWindow extends Window {
+
 	__MOUNTAIN_PROXY__?: unknown;
 }
 
 try {
+
+	performance.mark("land:browserproxy:workbench:start");
+
 	// Variable URL: Rollup only analyzes string literals - an identifier
 	// reference is treated as truly dynamic and never resolved at build time.
 	const WorkbenchURL = "/vs/code/browser/workbench/workbench.js";
 
 	await import(WorkbenchURL);
 
-	setTimeout(async () => {
-		void (window as MountainProxyWindow)["__MOUNTAIN_PROXY__"];
+	performance.mark("land:browserproxy:workbench:loaded");
+
+	setTimeout(() => {
+		try {
+			const Proxy = (window as MountainProxyWindow)["__MOUNTAIN_PROXY__"];
+
+			performance.mark("land:browserproxy:proxy:probe", {
+				detail: { available: Proxy !== undefined },
+			});
+		} catch {
+			/* probing is best-effort */
+		}
 	}, 2000);
-} catch (error: unknown) {}
+} catch (error: unknown) {
+
+	performance.mark("land:browserproxy:workbench:error");
+
+	try {
+		console.warn(
+			"[BrowserProxy/Workbench] workbench import failed:",
+
+			error,
+		);
+	} catch {
+		/* console may be replaced */
+	}
+}
 
 export default {};

@@ -157,18 +157,18 @@ graph LR
     from `LandRoute` when `Pack` is unset, and an explicit `Variant` is
     canonicalised/validated through `Canonical` before any page builds.
 
-    | Variant                  | Description                                                                                                   |
-    | ------------------------ | ------------------------------------------------------------------------------------------------------------- |
-    | **Browser**              | Browser workbench, no backend providers (A1)                                                                  |
-    | **BrowserProxy**         | Browser workbench with the Mountain service proxy                                                             |
-    | **Electron**             | Electron workbench with WKWebView polyfills (`requestIdleCallback`, `queryLocalFonts`, `__name`, `Blob`) (A3) |
-    | **Mountain**             | Browser workbench with Mountain-backed providers via the full IPC chain (A2, recommended)                     |
-    | **Node**                 | Node-served product shell: renders the workbench template at `out/vs/code/browser/workbench/workbench.html`   |
-    | **Bundled/Browser**      | Pre-compiled browser chunk under `Target/Static/Bundled/`                                                     |
-    | **Bundled/Electron**     | Pre-compiled Electron chunk                                                                                   |
-    | **Bundled/Sessions**     | Bundled sessions entry                                                                                        |
-    | **Bundled/Workbench**    | Bundled workbench entry                                                                                       |
-    | **Mountain/WebviewHost** | Shell page for `Tauri` extension webview windows, served at `/Mountain/WebviewHost.html`                      |
+| Variant                  | Description                                                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| **Browser**              | Browser workbench, no backend providers (A1)                                                                  |
+| **BrowserProxy**         | Browser workbench with the Mountain service proxy                                                             |
+| **Electron**             | Electron workbench with WKWebView polyfills (`requestIdleCallback`, `queryLocalFonts`, `__name`, `Blob`) (A3) |
+| **Mountain**             | Browser workbench with Mountain-backed providers via the full IPC chain (A2, recommended)                     |
+| **Node**                 | Node-served product shell: renders the workbench template at `out/vs/code/browser/workbench/workbench.html`   |
+| **Bundled/Browser**      | Pre-compiled browser chunk under `Target/Static/Bundled/`                                                     |
+| **Bundled/Electron**     | Pre-compiled Electron chunk                                                                                   |
+| **Bundled/Sessions**     | Bundled sessions entry                                                                                        |
+| **Bundled/Workbench**    | Bundled workbench entry                                                                                       |
+| **Mountain/WebviewHost** | Shell page for `Tauri` extension webview windows, served at `/Mountain/WebviewHost.html`                      |
 
 - **Node Shell as Declared Facts.**
 
@@ -523,9 +523,9 @@ sequenceDiagram
 | Consumer        | How Sky Is Used                                                                                                                                     |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Mountain** ⛰️ | Bundles `Sky/Target/{index.html,_astro,Favicon,Isolation,Manifest.json,product.json}` into the app resources; hosts the WebView                     |
-| **Wind** 🍃     | Provides the `Electron`→`Tauri` compatibility layer Sky consumes, the generated surface tables, and the `SkyEvent` table (`Target/IPC/SkyEvent.js`) |
-| **Rest** 🌊     | Publishes the `Target/Microsoft/VSCode` workbench tree Sky resolves through the `@codeeditorland/rest` package                                      |
-| **Cocoon** 🦋   | The correlated frontend element; receives `Sky` → `Cocoon` requests via the workbench and `BuildOpenArg` URI normalisation                          |
+| **Wind** 🍃      | Provides the `Electron`→`Tauri` compatibility layer Sky consumes, the generated surface tables, and the `SkyEvent` table (`Target/IPC/SkyEvent.js`) |
+| **Rest** 🌊      | Publishes the `Target/Microsoft/VSCode` workbench tree Sky resolves through the `@codeeditorland/rest` package                                      |
+| **Cocoon** 🦋    | The correlated frontend element; receives `Sky` → `Cocoon` requests via the workbench and `BuildOpenArg` URI normalisation                          |
 | **Worker**      | Ships `Worker.js` into `Static/Application/` for workbench worker contexts                                                                          |
 | **Maintain**    | `prepublishOnly` runs `Maintain Pages --Variant`; `astro:build:done` runs `Maintain Place` for the declared placements (Node shell)                 |
 | **Tauri**       | Provides the window, `invoke`, `listen` and `sky://` event transport                                                                                |

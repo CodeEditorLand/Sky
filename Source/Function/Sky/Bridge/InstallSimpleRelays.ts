@@ -9,8 +9,10 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
  *
  * - `default(<Dependencies>) -> Promise<void>`: registers every channel in `Relays` and awaits each `Register` call.
  * - `MUST` re-dispatch each payload as a `cel:*` DOM `CustomEvent`; lifecycle phase changes are normalised to `{ phase: <number> }`.
- * - `NotificationShow` also calls `__CEL_SERVICES__.Notification.notify` with a numeric severity; `LanguagesSetDocumentLanguage` calls `Monaco.editor.setModelLanguage`; `TreeViewReveal` calls `Views.openView`; `LanguageConfigure` calls `Monaco.languages.setLanguageConfiguration`.
+ * - `NotificationShow` also calls `__CEL_SERVICES__.Notification.notify` with a numeric severity; `LanguagesSetDocumentLanguage` calls `Monaco.editor.setModelLanguage`; `LanguageConfigure` calls `Monaco.languages.setLanguageConfiguration`.
+ * - `TreeViewReveal` only relays `cel:tree-view:reveal`; `Bridge.ts` owns the `sky://tree-view/reveal` registration and opens the view, and `InstallTreeView` reveals the item from the DOM event.
  * - `NotificationProgressBegin`, `NotificationProgressUpdate` and `NotificationProgressEnd` are intentionally absent: `InstallProgressTerminalWorkSpace` owns those channels and routes them into the workbench progress handlers.
+ * - `StatusBarSetMessage` is intentionally absent: `InstallStatusbar` owns it so the message renders through the workbench status bar and its auto-hide timer.
  * - `QuickPickShow` and `InputBoxShow` are intentionally absent: `InstallUIRequests` owns those channels so the workbench `QuickInput` service opens and `ResolveUIRequest` answers Mountain.
  * - `MUST NOT` throw when `__CEL_SERVICES__`, `monaco` or a workbench service is missing (mechanism: `try`/`catch`).
  *
@@ -25,6 +27,7 @@ import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
 /** Normalise the phase payload (number, `{ phase }` or `{ Phase }`) and relay it. */
 const PhaseRelay: Handler = (Payload: any): void => {
+
 	Relay("cel:lifecycle:phaseChanged", {
 		phase:
 			typeof Payload === "number"
@@ -45,6 +48,7 @@ const PhaseRelay: Handler = (Payload: any): void => {
  * `error`/`warning` styling for `showErrorMessage` calls.
  */
 const SeverityFromString = (Raw: unknown): number => {
+
 	if (typeof Raw === "number") return Raw;
 
 	const DecodedText = String(Raw ?? "").toLowerCase();
@@ -58,6 +62,7 @@ const SeverityFromString = (Raw: unknown): number => {
 
 /** Relay a notification and drive the live workbench toast when possible. */
 const NotificationShowHandler: Handler = (Payload: any): void => {
+
 	Relay("cel:notification:show", Payload);
 
 	// Drive the live workbench toast directly so extensions that call
@@ -103,8 +108,6 @@ const Relays: Array<readonly [string, Handler]> = [
 
 	[SkyEvent.LifecyclePhaseChanged, PhaseRelay],
 
-	[SkyEvent.StatusBarSetMessage, SimpleRelay("cel:statusbar:set-message")],
-
 	// `sky://languages/setDocumentLanguage` - Cocoon called
 	// `vscode.languages.setTextDocumentLanguage(doc, lang)`. Relay as a
 	// CustomEvent for any subscriber AND swap the live Monaco model's
@@ -114,6 +117,7 @@ const Relays: Array<readonly [string, Handler]> = [
 		SkyEvent.LanguagesSetDocumentLanguage,
 
 		(Payload: any): void => {
+
 			Relay("cel:languages:setDocumentLanguage", Payload);
 
 			try {
@@ -133,6 +137,7 @@ const Relays: Array<readonly [string, Handler]> = [
 				const ParsedURI =
 					Services?.URI && typeof Services.URI.parse === "function"
 						? Services.URI.parse(URI)
+
 						: null;
 
 				const Model = (() => {
@@ -141,9 +146,11 @@ const Relays: Array<readonly [string, Handler]> = [
 							ParsedURI &&
 							typeof Services?.Models?.getModel === "function"
 						)
+
 							return Services.Models.getModel(ParsedURI);
 
 						if (Monaco?.editor?.getModel && ParsedURI)
+
 							return Monaco.editor.getModel(ParsedURI);
 					} catch {}
 
@@ -164,20 +171,11 @@ const Relays: Array<readonly [string, Handler]> = [
 	[
 		SkyEvent.TreeViewReveal,
 
-		({ viewId }: any): void => {
-			if (!viewId) return;
+		(Payload: any): void => {
 
-			Relay("cel:tree-view:reveal", { viewId });
+			if (!Payload?.viewId) return;
 
-			try {
-				const Views = (globalThis as any).__CEL_SERVICES__?.Views;
-
-				if (typeof Views?.openView === "function") {
-					Views.openView(viewId);
-				}
-			} catch {
-				/* workbench may not be ready yet */
-			}
+			Relay("cel:tree-view:reveal", Payload);
 		},
 	],
 
@@ -188,6 +186,7 @@ const Relays: Array<readonly [string, Handler]> = [
 		SkyEvent.LanguageConfigure,
 
 		(Payload: any): void => {
+
 			Relay("cel:language:configure", Payload);
 
 			try {
@@ -219,6 +218,7 @@ const Relays: Array<readonly [string, Handler]> = [
 export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;
 }): Promise<void> => {
+
 	const { Register } = Dependencies;
 
 	for (const [Channel, Handle] of Relays) {

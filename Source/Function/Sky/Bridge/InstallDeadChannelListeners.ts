@@ -1,6 +1,9 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { ToMountain } from "./Diagnostic.js";
+
+import { ApplyTreeViewUiState } from "./InstallTreeView.js";
+
 import { Relay, SimpleRelay } from "./Relay.js";
 
 /**
@@ -10,9 +13,10 @@ import { Relay, SimpleRelay } from "./Relay.js";
  *
  * ## Contract
  *
- * - `default(<Dependencies>) -> Promise<void>`: registers a handler for every Mountain → Sky channel owned by this module (tree-view create, configuration, extension lifecycle, security, statusbar, terminal pid, debug start/register and the extra DOM relays).
+ * - `default(<Dependencies>) -> Promise<void>`: registers a handler for every Mountain → Sky channel owned by this module (tree-view create/UI state, configuration, extension lifecycle, security, statusbar, terminal pid, debug start/register and the extra DOM relays).
  * - `MUST` re-dispatch every payload as a DOM `CustomEvent` on its `cel:<channel>` name.
  * - Configuration changes call `IConfigurationService.reloadConfiguration`; extension install/uninstall executes `workbench.extensions.action.refreshExtension`; security incidents call `INotificationService.error`/`warn`/`info`; statusbar create calls `SetOrUpdateEntry`; terminal pids are stored in `globalThis.__CEL_TERMINAL_PIDS__`.
+ * - Tree-view UI-state channels (`set-badge`, `set-message`, `set-title`, `restore-state`, `node-expanded`, `selection-changed`) are applied to the live workbench tree view through `ApplyTreeViewUiState` before their `cel:tree-view:*` DOM relay.
  * - `MUST NOT` throw from a listener: service calls are wrapped in `try`/`catch` and swallowed.
  *
  * ## Limits
@@ -26,11 +30,13 @@ import { Relay, SimpleRelay } from "./Relay.js";
 // so we stay decoupled from Bridge.ts's internal type without
 // re-importing it.
 declare global {
+
 	var __CEL_TERMINAL_PIDS__: Map<string, number> | undefined;
 }
 
 /** Structural view of the workbench services this bridge probes. */
 interface ServicesProbe {
+
 	Configuration?: { reloadConfiguration?: () => unknown };
 
 	Notification?: {
@@ -60,6 +66,7 @@ export default async (Dependencies: {
 
 	SetOrUpdateEntry: (Payload: unknown) => void;
 }): Promise<void> => {
+
 	const { Register, GetServices, SetOrUpdateEntry } = Dependencies;
 
 	// Tree-view create. The DOM handler in `Bridge.ts` reads
@@ -235,6 +242,43 @@ export default async (Dependencies: {
 		Relay("cel:terminal:processId", Payload);
 	});
 
+	// Tree-view UI state. Mountain emits these when the extension host
+	// changes a tree view's badge/message/title, restores persisted state,
+	// or reports expansion/selection. Apply them to the live workbench
+	// tree view (the workbench-side `MainThreadTreeViews` behaviour) and
+	// fan out a DOM event for Sky-side mirrors.
+	const TreeViewStateChannels: ReadonlyArray<readonly [string, string]> = [
+		[SkyEvent.TreeViewSetBadge, "cel:tree-view:set-badge"],
+
+		[SkyEvent.TreeViewSetMessage, "cel:tree-view:set-message"],
+
+		[SkyEvent.TreeViewSetTitle, "cel:tree-view:set-title"],
+
+		[SkyEvent.TreeViewRestoreState, "cel:tree-view:restore-state"],
+
+		[SkyEvent.TreeViewNodeExpanded, "cel:tree-view:node-expanded"],
+
+		[SkyEvent.TreeViewSelectionChanged, "cel:tree-view:selection-changed"],
+	];
+
+	for (const [Channel, EventName] of TreeViewStateChannels) {
+		await Register(Channel, (Payload: unknown) => {
+			try {
+				ApplyTreeViewUiState(
+					GetServices as unknown as () => any,
+
+					Channel,
+
+					Payload,
+				);
+			} catch {
+				/* swallow - tree view may not be mounted yet */
+			}
+
+			Relay(EventName, Payload);
+		});
+	}
+
 	// Debug session start + adapter register. DOM relays only -
 	// `IDebugService.adapterManager.registerDebugAdapterDescriptorFactory`
 	// is the workbench API but registering an adapter from Sky
@@ -268,6 +312,8 @@ export default async (Dependencies: {
 
 		[SkyEvent.StorageChanged, "cel:storage:changed"],
 
+		[SkyEvent.SCMGroupChanged, "cel:scm:group-changed"],
+
 		[SkyEvent.TaskCompleted, "cel:task:completed"],
 
 		[SkyEvent.TestPayload, "cel:test:payload"],
@@ -287,6 +333,30 @@ export default async (Dependencies: {
 		[SkyEvent.WindowMaximizeChanged, "cel:window:maximize-changed"],
 
 		[SkyEvent.WorkspaceEnter, "cel:workspace:enter"],
+
+		// Mountain-emitted channels that are currently notification-only.
+		// They have no workbench service handler yet (see SkyChannels.ts
+		// ListenedFromSky=false entries); relay them so Wind/Sky consumers
+		// can observe them instead of dropping the event.
+		[SkyEvent.DebugStop, "cel:debug:stop"],
+
+		[SkyEvent.DocumentsRenamed, "cel:documents:renamed"],
+
+		[SkyEvent.TerminalPropertyChanged, "cel:terminal:property-changed"],
+
+		[SkyEvent.VFSFileChange, "cel:vfs:fileChange"],
+
+		[SkyEvent.WebviewCreated, "cel:webview:created"],
+
+		[SkyEvent.WebviewDisposed, "cel:webview:disposed"],
+
+		[SkyEvent.WebviewFindInFrame, "cel:webview:findInFrame"],
+
+		[SkyEvent.WebviewOptionsChanged, "cel:webview:options-changed"],
+
+		[SkyEvent.WebviewRevealed, "cel:webview:revealed"],
+
+		[SkyEvent.WebviewStopFindInFrame, "cel:webview:stopFindInFrame"],
 	];
 
 	for (const [Channel, EventName] of ExtraRelays) {

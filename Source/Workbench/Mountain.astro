@@ -165,26 +165,17 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 			await import(WorkbenchURL);
 			performance.mark("land:mountain:workbench:loaded");
 
-			// SkyBridge install is timed after the workbench has a
-			// chance to mount - 1s is enough for the first-paint
-			// DOM, before the workbench typically fires its folder-
-			// open navigate. Phase advance lives in its own script
-			// block above so it doesn't depend on this reaching
-			// here.
-			setTimeout(async () => {
-				try {
-					const { InstallSkyBridge } =
-						await import("../Function/Sky/Bridge.js");
-					await InstallSkyBridge();
-					performance.mark("land:mountain:skybridge:installed");
-				} catch (Error) {
-					console.warn(
-						"[Mountain.astro] InstallSkyBridge failed:",
-						Error,
-					);
-					performance.mark("land:mountain:skybridge:error");
-				}
-			}, 1000);
+			// Install SkyBridge once the accessor has populated
+			// `__CEL_SERVICES__` (or the 5s fallback fires). The old
+			// fixed 1s timer could install before `workbench.startup()`
+			// finished, leaving service lookups at install time empty;
+			// waiting on `cel:services-ready`/`cel:workbench-ready` is
+			// deterministic and still bounded. Phase advance lives in
+			// its own script block above so it doesn't depend on this
+			// reaching here.
+			const { InstallWorkbenchSkyBridge } =
+				await import("./Boot.js");
+			await InstallWorkbenchSkyBridge("mountain");
 		} catch (Error) {
 			console.warn(
 				"[Mountain.astro] Browser workbench script failed to load:",

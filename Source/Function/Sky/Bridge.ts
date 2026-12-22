@@ -8,9 +8,13 @@
  * - `InstallSkyBridge() -> Promise<void>`: installs every `sky://*` listener once and resolves when the install (including the replay drain) finishes; concurrent calls share one in-flight promise.
  * - MUST skip installation and resolve when `Disable` is `"true"`, `true` or `"1"` in `import.meta.env`, or `"1"`/`"true"` in `localStorage`.
  * - MUST register each channel through `Register`, which wraps the handler in a try/catch, reports a thrown handler with `ToMountain`, and records the channel in `FailedChannels` when `listen()` rejects.
+ * - MUST keep exactly one listener per `sky://` channel: a channel already registered in this install pass is reported through `ToMountain` and skipped (the first owner wins; `Bridge.ts` registers its own tree-view/native channels before the sub-installers run).
+ * - MUST preserve the `cel:*` DOM mirror of channels removed from `InstallFanOut`: `Register` relays `DiagnosticsChanged`, `EditorApplyEdits`/`EditorOpenDocument`/`EditorSaveAll`, `OutputReplace` and `StatusBarDispose`/`StatusBarDisposeEntry`/`StatusBarSetEntry` after the dedicated handler runs; the direct tree-view/native handlers relay `cel:tree-view:reveal`, `cel:tree-view:refresh` and `cel:native:openExternal`.
  * - MUST run each sub-installer through `RunInstaller` so one failure is logged and recorded without stopping the rest.
  * - MUST skip the replay drain when any channel or installer failed.
- * - Routes `sky://tree-view/reveal` to `Views.openView`, `sky://tree-view/refresh` to `TreeViewByViewId(...).refresh()`, and `sky://native/open-external` to `window.open(url, "_blank", "noopener,noreferrer")`.
+ * - Routes `sky://tree-view/reveal` to `Views.openView` and relays `cel:tree-view:reveal` for the item reveal, `sky://tree-view/refresh` to `TreeViewByViewId(...).refresh()`, and `sky://native/openExternal` to `window.open(url, "_blank", "noopener,noreferrer")`.
+ * - Attaches the tree-view options and `ITreeView.dragAndDropController` from the `cel:tree-view:create` payload (`showCollapseAll`, `canSelectMany`, `manuallyManageCheckboxes`, `dragMimeTypes`, `dropMimeTypes`, `hasHandleDrag`, `hasHandleDrop`) and clears the controller on `cel:tree-view:dispose`; drag/drop calls travel through `cocoon:request` methods `tree.handleDrag`/`tree.handleDrop` and the `cocoon:notify` method `tree.releaseDragOperation`.
+ * - `GetServices()` exposes the workbench service bag under canonical aliases (`ViewsService`, `QuickInputService`, `ProgressService`, `EditorService`, `CommandService`, `SCMService`, `Tests`, `DecorationsService`, `OutputService`) without overwriting an exposed key, and `GetOrCreateChannel` registers the descriptor with `IOutputChannelRegistry` when that service is exposed before creating the live channel.
  * - Sets `window.__CEL_SKY_BRIDGE_CLEANUP__`, which unlistens every registered channel, and calls it on `unload`.
  * - `invoke` is `CorrelateInvoke(TauriInvoke)`: every Mountain call carries a correlation id.
  *
@@ -19,6 +23,7 @@
  * - Event URIs come from Wind's `SkyEvent` table, the TypeScript mirror of Mountain's `SkyEvent` enum; channel-to-handler coverage lives in the sub-installers under `Bridge/`.
  * - Consumer-presence tracking and the services probe are diagnostics-only: they load at idle time and are skipped in a production build (`import.meta.env.PROD`).
  * - An exception thrown by a registered handler is reported to Mountain and swallowed; it does not reach the Tauri listener loop.
+ * - `IOutputChannelRegistry` and `IDecorationsService` are not exposed by `Rest`'s `CELExposeAccessor` yet; the registry path is wired here but stays dormant until those keys appear in `__CEL_SERVICES__`.
  */
 
 // Single source of truth for Mountain → Sky event URIs. Importing from
@@ -26,11 +31,16 @@
 // catches drift against Mountain's Rust `SkyEvent` enum at type-check
 // time (Wind's TS table is the TS mirror of Common/IPC/SkyEvent.rs).
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 import { invoke as TauriInvoke } from "@tauri-apps/api/core";
+
 import { listen } from "@tauri-apps/api/event";
 
 import { CorrelateInvoke } from "./Bridge/Correlation.js";
+
 import { ToMountain } from "./Bridge/Diagnostic.js";
+
+import { Relay } from "./Bridge/Relay.js";
 
 // Every bridge module below receives this function as its `Invoke`
 // dependency, so wrapping it here puts a correlation id on every
@@ -46,6 +56,7 @@ const invoke = CorrelateInvoke(
 // and log nothing until `InstallCelDispatchTracking` hydrates them at idle
 // time; the install function below replaces both with the real bag.
 let _CelConsumers: { has: (Type: string) => boolean } = {
+
 	has: () => false,
 };
 
@@ -60,6 +71,7 @@ let _CelDispatchLog: (
 // waterfall. The placeholder pair above keeps dispatch sites working
 // (no consumer tracking, no log) until hydration completes.
 const InstallCelDispatchTracking = async (): Promise<void> => {
+
 	// Consumer-presence tracking patches `document.addEventListener` globally to
 	// answer "did anyone subscribe to this cel:* event?". That is a Probe
 	// instrument, not product behaviour: a Release must not intercept a DOM
@@ -67,6 +79,7 @@ const InstallCelDispatchTracking = async (): Promise<void> => {
 	// drop the tracking chunk; `_CelDispatchLog` keeps its no-op placeholder and
 	// the fan-out log degrades to `consumer-present=?`.
 	if ((import.meta as { env?: { PROD?: boolean } }).env?.PROD === true)
+
 		return;
 
 	const Tracking = (await import("./Bridge/CelDispatchTracking.js")).default(
@@ -91,12 +104,14 @@ const InstallCelDispatchTracking = async (): Promise<void> => {
  * function safe to call from any module-eval context.
  */
 function GetWorkbench(): {
+
 	commands: {
 		executeCommand(id: string, ...args: unknown[]): Promise<unknown>;
 	};
 
 	env: { openUri(target: unknown): Promise<boolean> };
 } | null {
+
 	try {
 		if (typeof window === "undefined") return null;
 
@@ -114,6 +129,7 @@ function GetWorkbench(): {
 // stable public API and survive the mangler pass.
 /** The statusbar entry accessor the workbench returns from `addEntry`. */
 interface CelStatusbarEntryAccessor {
+
 	/** Replace the entry. */
 	update(entry: unknown): void;
 
@@ -123,6 +139,7 @@ interface CelStatusbarEntryAccessor {
 
 /** The subset of `IStatusbarService` the bridge writes to. */
 interface CelStatusbarService {
+
 	/** Add an entry under `<id>` and return its accessor. */
 	addEntry(
 		entry: unknown,
@@ -137,12 +154,14 @@ interface CelStatusbarService {
 
 /** The subset of `ICommandService` the bridge calls. */
 interface CelCommandService {
+
 	/** Execute command `<id>` with `<args>`. */
 	executeCommand<T = unknown>(id: string, ...args: unknown[]): Promise<T>;
 }
 
 /** The subset of `CommandsRegistry` the bridge calls. */
 interface CelCommandRegistry {
+
 	/** Register a command handler; the returned disposable unregisters it. */
 	registerCommand(
 		id: string,
@@ -153,6 +172,7 @@ interface CelCommandRegistry {
 
 /** The subset of `ISearchService` the bridge writes to. */
 interface CelSearchService {
+
 	// `SearchProviderType`: file=0, text=1, aiText=2. Schema is the URI
 	// scheme the provider answers for - "file" for local workspace content.
 	/** Register the provider for `<scheme>` and search provider `<type>`. */
@@ -170,6 +190,7 @@ interface CelSearchService {
 // read-only metadata the stock pane handles.
 /** The subset of `ITreeView` the bridge reads and writes. */
 interface CelTreeView {
+
 	/** Data provider the bridge attaches to answer `getChildren`. */
 	dataProvider:
 		| undefined
@@ -190,6 +211,18 @@ interface CelTreeView {
 	/** Empty-state message. */
 	message?: string | undefined;
 
+	/** Show the collapse-all action in the view toolbar. */
+	showCollapseAllAction?: boolean;
+
+	/** Allow selecting multiple tree items. */
+	canSelectMany?: boolean;
+
+	/** Whether the extension manages checkbox state itself. */
+	manuallyManageCheckboxes?: boolean;
+
+	/** Workbench drag/drop controller attached by the bridge. */
+	dragAndDropController?: unknown;
+
 	/** Re-render the view. */
 	refresh?(
 		treeItems?: readonly unknown[],
@@ -206,6 +239,7 @@ interface CelTreeView {
  * `__CEL_SERVICES__.URI` by `ExposeWorkbenchAccessor`.
  */
 interface CelURICtor {
+
 	/** Build a `file:` URI for `<path>`. */
 	file(path: string): CelURI;
 
@@ -231,6 +265,7 @@ interface CelURICtor {
 
 /** The subset of VS Code's `URI` class the bridge calls. */
 interface CelURI {
+
 	/** URI scheme. */
 	readonly scheme: string;
 
@@ -269,8 +304,90 @@ interface CelURI {
 	toJSON(): unknown;
 }
 
+/** The subset of `IOutputChannel` the bridge writes to. */
+interface CelOutputChannel {
+
+	/** Append text to the channel. */
+	append?(text: string): void;
+
+	/** Clear the channel. */
+	clear?(): void;
+
+	/** Replace the channel content. */
+	replace?(text: string): void;
+
+	/** Dispose the channel. */
+	dispose?(): void;
+}
+
+/** The subset of `IOutputService` the bridge reads. */
+interface CelOutputService {
+
+	/** Return the live channel for `<id>`, if registered. */
+	getChannel?(id: string): CelOutputChannel | undefined;
+
+	/** Show the output view on `<id>`. */
+	showChannel?(id: string, preserveFocus?: boolean): Promise<void> | void;
+
+	/** List known channel descriptors. */
+	getChannelDescriptors?(): unknown[];
+}
+
+/** One descriptor accepted by `IOutputChannelRegistry.registerChannel`. */
+interface CelOutputChannelDescriptor {
+
+	/** Channel id. */
+	id: string;
+
+	/** Display label. */
+	label: string;
+
+	/** Whether this is a log channel. */
+	log: boolean;
+}
+
+/** The subset of `IOutputChannelRegistry` the bridge writes to. */
+interface CelOutputChannelRegistry {
+
+	/** Register a channel descriptor; the output service then creates the channel. */
+	registerChannel?(descriptor: CelOutputChannelDescriptor): void;
+
+	/** Look up a registered descriptor. */
+	getChannel?(id: string): unknown;
+
+	/** List registered descriptors. */
+	getChannels?(): unknown[];
+
+	/** Remove a registered channel. */
+	removeChannel?(id: string): void;
+}
+
+/** The subset of `IViewsService` the bridge reads. */
+interface CelViewsService {
+
+	/** Open (and optionally focus) a view by id. */
+	openView?(id: string, focus?: boolean): Promise<unknown> | unknown;
+
+	/** Whether a view is currently visible. */
+	isViewVisible?(id: string): boolean;
+
+	/** Return the active view with `<id>`, if any. */
+	getActiveViewWithId?(id: string): unknown;
+}
+
+/** The subset of `IDecorationsService` the bridge probes. */
+interface CelDecorationsService {
+
+	/** Register a resource decoration provider. */
+	registerDecorationsProvider?(provider: unknown): { dispose(): void };
+
+	/** Return the decoration for `<uri>`. */
+	getDecoration?(uri: unknown): unknown;
+}
+
 /** Service handles written to `globalThis.__CEL_SERVICES__` by the workbench accessor. */
 interface CelServices {
+
 	/** Any other exposed service. */
 	[Key: string]: unknown;
 
@@ -286,8 +403,59 @@ interface CelServices {
 	/** Search service. */
 	Search: CelSearchService;
 
-	/** Views service; only `openView` is read. */
-	Views?: unknown;
+	/** Views service (`IViewsService`). */
+	Views?: CelViewsService;
+
+	/** Alias of `Views` filled by `GetServices`. */
+	ViewsService?: CelViewsService;
+
+	/** Output service (`IOutputService`). */
+	Output?: CelOutputService;
+
+	/** Alias of `Output` filled by `GetServices`. */
+	OutputService?: CelOutputService;
+
+	/** Output channel registry (`IOutputChannelRegistry`), when exposed. */
+	OutputChannelRegistry?: CelOutputChannelRegistry;
+
+	/** Resource decorations service (`IDecorationsService`), when exposed. */
+	Decorations?: CelDecorationsService;
+
+	/** Alias of `Decorations` filled by `GetServices`. */
+	DecorationsService?: CelDecorationsService;
+
+	/** Quick input service (`IQuickInputService`), when exposed. */
+	QuickInput?: unknown;
+
+	/** Alias of `QuickInput` filled by `GetServices`. */
+	QuickInputService?: unknown;
+
+	/** Progress service (`IProgressService`), when exposed. */
+	Progress?: unknown;
+
+	/** Alias of `Progress` filled by `GetServices`. */
+	ProgressService?: unknown;
+
+	/** Editor service (`IEditorService`), when exposed. */
+	Editor?: unknown;
+
+	/** Alias of `Editor` filled by `GetServices`. */
+	EditorService?: unknown;
+
+	/** Alias of `Commands` filled by `GetServices`. */
+	CommandService?: unknown;
+
+	/** SCM service (`ISCMService`), when exposed. */
+	SCM?: unknown;
+
+	/** Alias of `SCM` filled by `GetServices`. */
+	SCMService?: unknown;
+
+	/** Test service (`ITestService`), when exposed. */
+	TestService?: unknown;
+
+	/** Alias of `TestService` filled by `GetServices`. */
+	Tests?: unknown;
 
 	/** Look up a tree view by view id. */
 	TreeViewByViewId?: (viewId: string) => CelTreeView | null;
@@ -296,8 +464,31 @@ interface CelServices {
 	URI?: CelURICtor;
 }
 
+/** Canonical aliases filled into the exposed bag when the accessor only exposes the short key. */
+const ServiceAliases: Readonly<Record<string, string>> = {
+
+	CommandService: "Commands",
+
+	DecorationsService: "Decorations",
+
+	EditorService: "Editor",
+
+	OutputService: "Output",
+
+	ProgressService: "Progress",
+
+	QuickInputService: "QuickInput",
+
+	SCMService: "SCM",
+
+	Tests: "TestService",
+
+	ViewsService: "Views",
+};
+
 /** Read `window.__CEL_SERVICES__`, or `null` when `window` is absent or nothing is exposed. */
 function GetServices(): CelServices | null {
+
 	// SSR safety: `window` is undefined during Astro's pre-render
 	// pass. Returning `null` lets every caller keep its existing
 	// `if (!Services) return;` early-return contract.
@@ -307,8 +498,521 @@ function GetServices(): CelServices | null {
 		return null;
 	}
 
-	return (window as any).__CEL_SERVICES__ ?? null;
+	let Bag: Record<string, unknown> | undefined;
+
+	try {
+		Bag =
+			((window as any).__CEL_SERVICES__ ??
+				(globalThis as any).__CEL_SERVICES__) ?? undefined;
+	} catch {
+		return null;
+	}
+
+	if (!Bag) return null;
+
+	// Fill canonical aliases non-destructively: an accessor that exposes
+	// only `Views`/`Output`/`QuickInput` still answers `ViewsService`,
+	// `OutputService`, `QuickInputService`, ... for bridge modules that use
+	// the full service name. Existing keys always win.
+	try {
+		for (const [Alias, Source] of Object.entries(ServiceAliases)) {
+			if (Alias === Source) continue;
+
+			if (Bag[Alias] === undefined && Bag[Source] !== undefined) {
+				Bag[Alias] = Bag[Source];
+			}
+		}
+	} catch {
+		/* frozen/odd bag - the raw keys are still returned */
+	}
+
+	return Bag as CelServices;
 }
+
+// ============================================================================
+// Tree-view drag/drop (ITreeView.dragAndDropController)
+// ============================================================================
+
+/** Options Cocoon sends with `$registerTreeViewDataProvider`, forwarded on `sky://tree-view/create`. */
+interface CelTreeViewOptions {
+
+	/** Mime types the extension accepts on drop. */
+	dropMimeTypes?: unknown;
+
+	/** Mime types the extension provides on drag. */
+	dragMimeTypes?: unknown;
+
+	/** Whether the extension provides `handleDrag`. */
+	hasHandleDrag?: unknown;
+
+	/** Whether the extension provides `handleDrop`. */
+	hasHandleDrop?: unknown;
+
+	/** Toolbar collapse-all flag. */
+	showCollapseAll?: unknown;
+
+	/** Multi-select flag. */
+	canSelectMany?: unknown;
+
+	/** Extension-managed checkbox flag. */
+	manuallyManageCheckboxes?: unknown;
+}
+
+/** The subset of `ITreeViewDragAndDropController` the bridge implements. */
+interface CelTreeViewDragAndDropController {
+
+	/** Mime types the extension accepts on drop. */
+	readonly dropMimeTypes: string[];
+
+	/** Mime types the extension provides on drag. */
+	readonly dragMimeTypes: string[];
+
+	/** Ask Cocoon's ext host for the drag payload. */
+	handleDrag(
+		sourceTreeItemHandles: string[],
+
+		operationUuid: string,
+
+		token: unknown,
+	): Promise<unknown>;
+
+	/** Tell Cocoon the drag operation ended. */
+	handleDragEnd?(operationUuid: string): void;
+
+	/** Forward the drop payload to Cocoon's ext host. */
+	handleDrop(
+		dataTransfer: unknown,
+
+		target: { handle?: string } | undefined,
+
+		token: unknown,
+
+		operationUuid?: string,
+
+		sourceTreeId?: string,
+
+		sourceTreeItemHandles?: string[],
+	): Promise<void>;
+}
+
+/** Mime type carrying a newline-separated URI list. */
+const UriListMime = "text/uri-list";
+
+/** Monotonic request id for `$handleDrop` file-data correlation. */
+let TreeViewDropRequestID = 0;
+
+/**
+ * Convert the workbench's `VSDataTransfer` (an iterable of `[mime, item]`)
+ * into the `DataTransferDTO` the ext host expects. File payloads carry
+ * `fileData`; their bytes still need the reverse `$resolveDropFileData` path
+ * (see the bridge report).
+ */
+const ToDataTransferDTO = async (
+	Transfer: any,
+): Promise<{ items: Array<[string, Record<string, unknown>]> }> => {
+
+	const Items: Array<[string, Record<string, unknown>]> = [];
+
+	if (!Transfer || typeof Transfer[Symbol.iterator] !== "function") {
+		return { items: Items };
+	}
+
+	try {
+		for (const Entry of Transfer) {
+			if (!Array.isArray(Entry) || Entry.length < 2) continue;
+
+			const Type = String(Entry[0] ?? "");
+
+			const Item = (Entry[1] ?? {}) as any;
+
+			let AsString = "";
+
+			try {
+				AsString =
+					typeof Item.asString === "function"
+						? String(await Item.asString())
+
+						: String(Item.value ?? "");
+			} catch {
+				AsString = "";
+			}
+
+			let FileData: unknown;
+
+			try {
+				const File =
+					typeof Item.asFile === "function"
+						? Item.asFile()
+
+						: undefined;
+
+				if (File) {
+					FileData = {
+						id: String(File.id ?? Item.id ?? ""),
+
+						name: String(File.name ?? ""),
+
+						uri: File.uri,
+					};
+				}
+			} catch {
+				/* a throwing asFile() degrades to a plain string item */
+			}
+
+			const DTO: Record<string, unknown> = {
+				asString: AsString,
+
+				fileData: FileData,
+
+				id: String(Item.id ?? `${Type}-${Items.length}`),
+			};
+
+			if (Type.toLowerCase() === UriListMime) {
+				DTO["uriListData"] = AsString.split(/\r?\n/).filter(
+					(Line) => Line.length > 0 && !Line.startsWith("#"),
+				);
+			}
+
+			Items.push([Type, DTO]);
+		}
+	} catch {
+		/* malformed transfer - return what was collected */
+	}
+
+	return { items: Items };
+};
+
+/**
+ * Build the minimal `VSDataTransfer`-shaped value the workbench iterates
+ * after `handleDrag`. Entries carry `asString`/`asFile` so a later drop can
+ * be converted back into a `DataTransferDTO`.
+ */
+const FromDataTransferDTO = (DTO: any): any => {
+
+	const Entries: Array<[string, any]> = [];
+
+	const Items: unknown[] = Array.isArray(DTO?.items) ? DTO.items : [];
+
+	for (const Entry of Items) {
+		if (!Array.isArray(Entry) || Entry.length < 2) continue;
+
+		const Type = String(Entry[0] ?? "");
+
+		const Item = (Entry[1] ?? {}) as any;
+
+		const AsString = String(Item.asString ?? "");
+
+		Entries.push([
+			Type,
+
+			{
+				asFile: () => undefined,
+
+				asString: async () => AsString,
+
+				id: Item.id,
+
+				value: AsString,
+			},
+		]);
+	}
+
+	const Lower = new Map(
+		Entries.map(([Type, Item]) => [Type.toLowerCase(), Item]),
+	);
+
+	return {
+		get: (Mime: string) => Lower.get(String(Mime).toLowerCase()),
+
+		has: (Mime: string) => Lower.has(String(Mime).toLowerCase()),
+
+		matches: (Pattern: string) =>
+			Lower.has(String(Pattern).toLowerCase()),
+
+		get size() {
+			return Entries.length;
+		},
+
+		[Symbol.iterator]: () => Entries[Symbol.iterator](),
+	};
+};
+
+/** Build the controller that relays workbench drag/drop to Cocoon's `ExtHostTreeViews`. */
+const CreateTreeViewDragAndDropController = (
+	ViewID: string,
+
+	Options: CelTreeViewOptions,
+): CelTreeViewDragAndDropController => {
+
+	const DragMimeTypes = Array.isArray(Options.dragMimeTypes)
+
+		? Options.dragMimeTypes.map(String)
+
+		: [];
+
+	const DropMimeTypes = Array.isArray(Options.dropMimeTypes)
+
+		? Options.dropMimeTypes.map(String)
+
+		: [];
+
+	return {
+		dragMimeTypes: DragMimeTypes,
+
+		dropMimeTypes: DropMimeTypes,
+
+		async handleDrag(Handles, OperationUuid) {
+			try {
+				const DTO = await invoke("MountainIPCInvoke", {
+					method: "cocoon:request",
+
+					params: [
+						"tree.handleDrag",
+
+						{
+							operationUuid: OperationUuid,
+
+							sourceTreeItemHandles: Handles,
+
+							sourceViewId: ViewID,
+						},
+					],
+				});
+
+				return DTO ? FromDataTransferDTO(DTO) : undefined;
+			} catch {
+				return undefined;
+			}
+		},
+
+		handleDragEnd(OperationUuid) {
+			void invoke("MountainIPCInvoke", {
+				method: "cocoon:notify",
+
+				params: [
+					"tree.releaseDragOperation",
+
+					{ operationUuid: OperationUuid },
+				],
+			}).catch(() => {});
+		},
+
+		async handleDrop(
+			Transfer,
+
+			Target,
+
+			_Token,
+
+			OperationUuid,
+
+			SourceTreeId,
+
+			SourceTreeItemHandles,
+		) {
+			try {
+				TreeViewDropRequestID += 1;
+
+				const DTO = await ToDataTransferDTO(Transfer);
+
+				await invoke("MountainIPCInvoke", {
+					method: "cocoon:request",
+
+					params: [
+						"tree.handleDrop",
+
+						{
+							destinationViewId: ViewID,
+
+							operationUuid: OperationUuid,
+
+							requestId: TreeViewDropRequestID,
+
+							sourceTreeItemHandles: SourceTreeItemHandles,
+
+							sourceViewId: SourceTreeId,
+
+							targetHandle: Target?.handle,
+
+							treeDataTransfer: DTO,
+						},
+					],
+				});
+			} catch {
+				/* drop failures must not escape into the workbench DnD loop */
+			}
+		},
+	};
+};
+
+/**
+ * DOM half of the tree-view bridge: `cel:tree-view:create` carries the
+ * `$registerTreeViewDataProvider` options (`{ viewId, options }`, or
+ * `{ views: [...] }` in a batch). The dedicated `InstallTreeView` installer
+ * attaches the data provider; this listener attaches the drag/drop controller
+ * and the toolbar/selection options before that provider is set, and clears
+ * the controller on `cel:tree-view:dispose`.
+ */
+const InstallTreeViewDom = (): (() => void) => {
+
+	if (typeof document === "undefined") return () => {};
+
+	const OnCreate = (Event: Event): void => {
+		try {
+			const Detail = (Event as CustomEvent).detail as any;
+
+			const Entries: any[] = Array.isArray(Detail?.views)
+
+				? Detail.views
+				: [Detail];
+
+			for (const Entry of Entries) {
+				const ViewID = String(Entry?.viewId ?? "");
+
+				if (!ViewID) continue;
+
+				const Options = (Entry?.options ?? {}) as CelTreeViewOptions;
+
+				const TreeView = GetServices()?.TreeViewByViewId?.(ViewID);
+
+				if (!TreeView) continue;
+
+				try {
+					if (typeof Options.showCollapseAll === "boolean") {
+						TreeView.showCollapseAllAction =
+							Options.showCollapseAll;
+					}
+
+					if (typeof Options.canSelectMany === "boolean") {
+						TreeView.canSelectMany = Options.canSelectMany;
+					}
+
+					if (typeof Options.manuallyManageCheckboxes === "boolean") {
+						TreeView.manuallyManageCheckboxes =
+							Options.manuallyManageCheckboxes;
+					}
+				} catch {
+					/* view may already be initialized with its defaults */
+				}
+
+				const HasDrag =
+					Options.hasHandleDrag === true ||
+					Options.hasHandleDrop === true;
+
+				const DragMimeTypes = Array.isArray(Options.dragMimeTypes)
+
+					? Options.dragMimeTypes
+					: [];
+
+				const DropMimeTypes = Array.isArray(Options.dropMimeTypes)
+
+					? Options.dropMimeTypes
+					: [];
+
+				if (
+					HasDrag ||
+					DragMimeTypes.length > 0 ||
+					DropMimeTypes.length > 0
+				) {
+					try {
+						TreeView.dragAndDropController =
+							CreateTreeViewDragAndDropController(
+								ViewID,
+
+								Options,
+							);
+					} catch {
+						/* controller setter may throw on a torn-down view */
+					}
+				}
+			}
+		} catch {
+			/* never throw from a DOM listener */
+		}
+	};
+
+	const OnDispose = (Event: Event): void => {
+		try {
+			const Detail = (Event as CustomEvent).detail as
+				| { viewId?: string }
+
+				| undefined;
+
+			const ViewID = String(Detail?.viewId ?? "");
+
+			if (!ViewID) return;
+
+			const TreeView = GetServices()?.TreeViewByViewId?.(ViewID);
+
+			if (TreeView && TreeView.dragAndDropController !== undefined) {
+				try {
+					TreeView.dragAndDropController = undefined;
+				} catch {
+					/* view already disposed */
+				}
+			}
+		} catch {
+			/* swallow */
+		}
+	};
+
+	document.addEventListener("cel:tree-view:create", OnCreate);
+
+	document.addEventListener("cel:tree-view:dispose", OnDispose);
+
+	return () => {
+		document.removeEventListener("cel:tree-view:create", OnCreate);
+
+		document.removeEventListener("cel:tree-view:dispose", OnDispose);
+	};
+};
+
+// ============================================================================
+// Output channel live creation
+// ============================================================================
+
+/** Output channel ids already registered with the exposed registry. */
+const RegisteredOutputChannels = new Set<string>();
+
+/**
+ * Register `<ID>` with `IOutputChannelRegistry` (when exposed) so
+ * `IOutputService.getChannel(<ID>)` materialises the live channel that
+ * `sky://output/append` writes to. A missing registry leaves the in-memory
+ * buffer as the only sink; the next call retries registration.
+ */
+const EnsureOutputChannel = (ID: string, Name?: string): void => {
+
+	if (!ID) return;
+
+	const Services = GetServices();
+
+	const Registry = Services?.OutputChannelRegistry;
+
+	if (
+		Registry?.registerChannel &&
+		!RegisteredOutputChannels.has(ID)
+	) {
+		try {
+			Registry.registerChannel({
+				id: ID,
+
+				label: Name ?? ID,
+
+				log: false,
+			});
+
+			RegisteredOutputChannels.add(ID);
+		} catch {
+			/* duplicate registration or a torn-down registry */
+		}
+	}
+
+	try {
+		Services?.Output?.getChannel?.(ID);
+	} catch {
+		/* output service may not be live yet */
+	}
+};
 
 // One-shot diagnostic probe of `__CEL_SERVICES__` shape; implementation
 // in `Bridge/ProbeServices.ts`. Wires itself onto `cel:services-ready`
@@ -316,6 +1020,7 @@ function GetServices(): CelServices | null {
 // idle time from `_InstallSkyBridgeOnce` so the diagnostics-only chunk
 // stays off the boot waterfall.
 const InstallProbeServices = async (): Promise<void> => {
+
 	(await import("./Bridge/ProbeServices.js")).default(
 		() => GetServices() as Record<string, unknown> | null,
 	);
@@ -356,6 +1061,7 @@ let OutputChannels = new Map<string, string[]>();
 
 /** Return the output channel buffer for `<ID>`, creating it when absent. */
 let GetOrCreateChannel: (ID: string, Name?: string) => string[] = (ID) => {
+
 	if (!OutputChannels.has(ID)) OutputChannels.set(ID, []);
 
 	return OutputChannels.get(ID)!;
@@ -388,11 +1094,38 @@ let _SkyBridgeInstalled = false;
 let _SkyBridgeInstallPromise: Promise<void> | null = null;
 
 /**
+ * DOM mirrors for channels whose dedicated installer does not dispatch a
+ * `cel:*` CustomEvent itself. These were previously double-registered in
+ * `InstallFanOut`; the dedicated installer owns the Tauri listener now and
+ * `Register` dispatches the mirror beside it so the one-owner rule keeps the
+ * DOM event without a second listener.
+ */
+const DOMMirrorChannels: Readonly<Record<string, string>> = {
+
+	[SkyEvent.DiagnosticsChanged]: "cel:diagnostics:changed",
+
+	[SkyEvent.EditorApplyEdits]: "cel:editor:applyEdits",
+
+	[SkyEvent.EditorOpenDocument]: "cel:editor:openDocument",
+
+	[SkyEvent.EditorSaveAll]: "cel:editor:saveAll",
+
+	[SkyEvent.OutputReplace]: "cel:output:replace",
+
+	[SkyEvent.StatusBarDispose]: "cel:statusbar:dispose",
+
+	[SkyEvent.StatusBarDisposeEntry]: "cel:statusbar:dispose-entry",
+
+	[SkyEvent.StatusBarSetEntry]: "cel:statusbar:set-entry",
+};
+
+/**
  * Whether Land's customisations are disabled. True when `Disable` is
  * `"true"`, `true` or `"1"` in `import.meta.env` (Vite define from Sky's
  * `astro.config.ts`), or `"1"` / `"true"` in `localStorage`.
  */
 const ResolveLandDisabled = (): boolean => {
+
 	try {
 		const Meta = (import.meta as { env?: Record<string, unknown> }).env;
 
@@ -427,6 +1160,7 @@ const ResolveLandDisabled = (): boolean => {
  * share the in-flight install.
  */
 export async function InstallSkyBridge(): Promise<void> {
+
 	if (ResolveLandDisabled()) {
 		try {
 			if (typeof process !== "undefined" && process.stdout) {
@@ -471,7 +1205,15 @@ export async function InstallSkyBridge(): Promise<void> {
  * bridge is complete.
  */
 async function _InstallSkyBridgeOnce(): Promise<void> {
+
 	const Cleanups: Array<() => void> = [];
+
+	// Tree-view DOM half: the `cel:tree-view:create` payload carries the
+	// `$registerTreeViewDataProvider` options (drag/drop mime types,
+	// hasHandleDrag/hasHandleDrop, toolbar flags). Install this listener
+	// before the sub-installers so it runs before `InstallTreeView`'s
+	// listener and the controller/options are set before the data provider.
+	Cleanups.push(InstallTreeViewDom());
 
 	// Diagnostics-only modules (consumer tracking + services probe) are
 	// deferred to idle time so their chunks never sit on the boot
@@ -527,7 +1269,19 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 
 	OutputChannels = Output.Channels;
 
-	GetOrCreateChannel = Output.GetOrCreate;
+	// Wrap the in-memory buffer helper so creating a channel also registers
+	// its descriptor with `IOutputChannelRegistry` (when exposed) and asks
+	// `IOutputService` to materialise the live channel. `sky://output/append`
+	// (InstallEditorAndOutput) then paints into the real Output panel.
+	const BaseGetOrCreateChannel = Output.GetOrCreate;
+
+	GetOrCreateChannel = (ID: string, Name?: string) => {
+		EnsureOutputChannel(ID, Name);
+
+		const Buffer = BaseGetOrCreateChannel(ID, Name);
+
+		return Buffer;
+	};
 
 	// Channels and installers that failed to come up. The replay drain at the
 	// end of this function must not run against an incomplete consumer set:
@@ -537,17 +1291,37 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 
 	const FailedInstallers: string[] = [];
 
+	// One listener per channel: the first registration in this install pass
+	// owns the channel; later duplicates (e.g. a channel also listed in
+	// InstallFanOut or in two dedicated installers) are reported and skipped
+	// so a payload is never handled twice.
+	const RegisteredChannels = new Set<string>();
+
 	const Register = async (
 		Channel: string,
 
 		Handler: (Payload: any) => void,
 	) => {
+		if (RegisteredChannels.has(Channel)) {
+			ToMountain(
+				"sky-bridge",
+
+				`duplicate registration ignored for ${Channel} (one owner per channel)`,
+			);
+
+			return;
+		}
+
+		RegisteredChannels.add(Channel);
+
 		// Centralized try/catch wrapper: a single bad handler must not
 		// crash the Tauri listener loop, which would silently
 		// disconnect future events on the same channel. Stock VS
 		// Code's Emitter wraps each subscriber's call in a try/catch
 		// for the same reason - one buggy listener should never
 		// silence its peers.
+		const MirrorEvent = DOMMirrorChannels[Channel];
+
 		const SafeHandler = (Payload: any): void => {
 			try {
 				Handler(Payload);
@@ -557,6 +1331,17 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 
 					`handler for ${Channel} threw: ${HandlerError instanceof Error ? HandlerError.message : String(HandlerError)}`,
 				);
+			}
+
+			// The DOM mirror is independent of the workbench handler: a
+			// throwing service call must not silence the `cel:*` event (and
+			// vice versa). A mirror failure is swallowed.
+			if (MirrorEvent) {
+				try {
+					Relay(MirrorEvent, Payload);
+				} catch {
+					/* DOM mirror is best-effort */
+				}
 			}
 		};
 
@@ -579,6 +1364,8 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			);
 
 			FailedChannels.push(Channel);
+
+			RegisteredChannels.delete(Channel);
 		}
 	};
 
@@ -625,6 +1412,104 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			FailedInstallers.push(Name);
 		}
 	};
+
+	// ---- Tree view reveal ----
+	// Extension calls `treeView.reveal(element)` → Mountain emits this →
+	// Sky opens the view, focusing it when `options.focus` is set, and
+	// relays `cel:tree-view:reveal` so `InstallTreeView` scrolls to the
+	// requested item. Registered before the sub-installers: the first
+	// registration owns the channel (InstallSimpleRelays still lists
+	// TreeViewReveal as a DOM relay; the dedupe guard skips that duplicate).
+	await Register(SkyEvent.TreeViewReveal, (Payload: any) => {
+		try {
+			const ViewID = Payload?.viewId ?? "";
+
+			if (!ViewID) return;
+
+			// Open the view (makes it visible if it's collapsed)
+			const ViewsService = GetServices()?.Views;
+
+			if (typeof ViewsService?.openView === "function") {
+				const Result = ViewsService.openView(
+					ViewID,
+
+					!!Payload?.options?.focus,
+				);
+
+				if (
+					Result !== null &&
+					Result !== undefined &&
+					typeof (Result as { catch?: unknown }).catch ===
+						"function"
+				) {
+					(
+						Result as { catch: (Handler: () => void) => unknown }
+					).catch(() => {});
+				}
+			}
+		} catch {
+			/* swallow - non-fatal */
+		}
+
+		try {
+			Relay("cel:tree-view:reveal", Payload);
+		} catch {
+			/* DOM relay is best-effort */
+		}
+	});
+
+	// ---- Tree view refresh ----
+	// Extension fired `_onDidChangeTreeData.fire(element)` to invalidate
+	// its tree. Cocoon forwarded this through Mountain → `sky://tree-view/refresh`.
+	// We use `TreeViewByViewId` to look up the workbench's `ITreeView` and
+	// call its `refresh(element)` method - that triggers a fresh
+	// `getChildren()` round-trip back to the extension.
+	//
+	// Element identity isn't preserved across the IPC boundary, so the
+	// listener always issues a full refresh (`refresh()` with no element);
+	// element-specific refreshes degrade to that same full refresh.
+	await Register(SkyEvent.TreeViewRefresh, (Payload: any) => {
+		try {
+			const ViewID = Payload?.viewId ?? "";
+
+			if (!ViewID) return;
+
+			const TreeView = GetServices()?.TreeViewByViewId?.(ViewID);
+
+			if (TreeView && typeof TreeView.refresh === "function") {
+				try {
+					// `ITreeView.refresh(elements?)`: passing undefined
+					// refreshes the entire tree. Element-by-element refresh
+					// requires cross-process element identity (TreeItemDTO
+					// → element), which we don't currently round-trip.
+					void TreeView.refresh();
+				} catch {
+					/* refresh can fail mid-shutdown - swallow */
+				}
+			}
+		} catch {
+			/* swallow */
+		}
+
+		try {
+			Relay("cel:tree-view:refresh", Payload);
+		} catch {
+			/* DOM mirror is best-effort */
+		}
+	});
+
+	// ---- Native ----
+	await Register(SkyEvent.NativeOpenExternal, (Payload: any) => {
+		const url = Payload?.url;
+
+		if (url) window.open(url, "_blank", "noopener,noreferrer");
+
+		try {
+			Relay("cel:native:openExternal", Payload);
+		} catch {
+			/* DOM mirror is best-effort */
+		}
+	});
 
 	// The sub-installers are independent of one another - install them
 	// concurrently instead of awaiting each in sequence. The one real
@@ -701,6 +1586,27 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 				Invoke: invoke,
 				Register,
 				ResolveUIRequest,
+			}),
+		),
+
+		// ---- Webview extensions ----
+		// Implementation in `Bridge/InstallWebView.ts`. Covers
+		// `sky://webview/create`, `sky://webview/set-html`,
+		// `sky://webview/updateView`, `sky://webview/postMessage`,
+		// `sky://webview/registerView`, `sky://webview/unregisterView`,
+		// `sky://webview/registerCustomEditor`,
+		// `sky://webview/unregisterCustomEditor`.
+		//
+		// Started before `InstallTasksAndDecorations`: both register
+		// `sky://webview/message` and `sky://webview/post-message`, and the
+		// webview installer is the one that posts into the parked workbench
+		// webview. The dedupe guard keeps the first registration and skips
+		// the later DOM-relay duplicate.
+		RunInstaller("InstallWebView", async () =>
+			(await import("./Bridge/InstallWebView.js")).default({
+				ApplyHTMLToWebView,
+				Invoke: invoke,
+				Register,
 			}),
 		),
 
@@ -794,14 +1700,24 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		// log. Implementation in `Bridge/InstallFanOut.ts`. Channel set
 		// is sourced from Wind's `SkyEvent` table (single source of truth
 		// mirroring Mountain's Rust enum).
+		//
+		// Only channels whose sole owner is the fan-out stay here. Channels
+		// with a dedicated installer are registered there and MUST NOT be
+		// listed again (the dedupe guard in `Register` also refuses a
+		// second listener for the same channel):
+		//   - DiagnosticsChanged -> InstallDiagnostics
+		//   - TreeViewCreate, StatusBarCreate -> InstallDeadChannelListeners
+		//   - TreeViewRefresh, TreeViewReveal, NativeOpenExternal -> Bridge.ts
+		//   - TaskTerminate -> InstallTasksAndDecorations
+		//   - EditorApplyEdits/OpenDocument/SaveAll, OutputReplace
+		//     -> InstallEditorAndOutput
+		//   - StatusBarDispose/DisposeEntry/SetEntry -> InstallStatusbar
+		//   - WebviewSetHTML -> InstallWebView
 		RunInstaller("InstallFanOut", async () =>
 			(await import("./Bridge/InstallFanOut.js")).default({
 				Channels: [
-					SkyEvent.DiagnosticsChanged,
 					SkyEvent.ThemeChange,
 					SkyEvent.TreeViewDispose,
-					SkyEvent.TreeViewCreate,
-					SkyEvent.TreeViewRefresh,
 					SkyEvent.TestRegistered,
 					SkyEvent.SCMProviderAdded,
 					SkyEvent.SCMProviderRemoved,
@@ -809,18 +1725,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 					SkyEvent.DocumentsSaved,
 					SkyEvent.TerminalClosed,
 					SkyEvent.TerminalOpened,
-					SkyEvent.NativeOpenExternal,
-					SkyEvent.TaskTerminate,
-					SkyEvent.EditorApplyEdits,
-					SkyEvent.EditorOpenDocument,
-					SkyEvent.EditorSaveAll,
-					SkyEvent.OutputReplace,
 					SkyEvent.OutputReveal,
-					SkyEvent.StatusBarCreate,
-					SkyEvent.StatusBarDispose,
-					SkyEvent.StatusBarDisposeEntry,
-					SkyEvent.StatusBarSetEntry,
-					SkyEvent.WebviewSetHTML,
 				],
 				Register,
 				Tracking: {
@@ -850,6 +1755,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		// `performance.mark` entries via `diagnostic:bootMarksResponse`.
 		RunInstaller("InstallBootMarks", async () =>
 			(await import("./Bridge/InstallBootMarks.js")).default({
+				Invoke: invoke,
 				Register,
 			}),
 		),
@@ -876,21 +1782,6 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		RunInstaller("InstallDebug", async () =>
 			(await import("./Bridge/InstallDebug.js")).default({
 				GetServices,
-				Register,
-			}),
-		),
-
-		// ---- Webview extensions ----
-		// Implementation in `Bridge/InstallWebView.ts`. Covers
-		// `sky://webview/create`, `sky://webview/set-html`,
-		// `sky://webview/updateView`, `sky://webview/postMessage`,
-		// `sky://webview/registerView`, `sky://webview/unregisterView`,
-		// `sky://webview/registerCustomEditor`,
-		// `sky://webview/unregisterCustomEditor`.
-		RunInstaller("InstallWebView", async () =>
-			(await import("./Bridge/InstallWebView.js")).default({
-				ApplyHTMLToWebView,
-				Invoke: invoke,
 				Register,
 			}),
 		),
@@ -936,69 +1827,6 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			/* non-fatal: inline ghost text won't work but boot is unaffected */
 		}
 	})();
-
-	// ---- Tree view reveal ----
-	// Extension calls `treeView.reveal(element)` → Mountain emits this →
-	// Sky opens the view, focusing it when `options.focus` is set.
-	await Register(SkyEvent.TreeViewReveal, (Payload: any) => {
-		try {
-			const ViewID = Payload?.viewId ?? "";
-
-			if (!ViewID) return;
-
-			// Open the view (makes it visible if it's collapsed)
-			const ViewsService = (GetServices() as any)?.Views;
-
-			if (ViewsService?.openView) {
-				void ViewsService.openView(
-					ViewID,
-
-					!!Payload?.options?.focus,
-				).catch(() => {});
-			}
-		} catch {
-			/* swallow - non-fatal */
-		}
-	});
-
-	// ---- Tree view refresh ----
-	// Extension fired `_onDidChangeTreeData.fire(element)` to invalidate
-	// its tree. Cocoon forwarded this through Mountain → `sky://tree-view/refresh`.
-	// We use `TreeViewByViewId` to look up the workbench's `ITreeView` and
-	// call its `refresh(element)` method - that triggers a fresh
-	// `getChildren()` round-trip back to the extension.
-	//
-	// Element identity isn't preserved across the IPC boundary, so the
-	// listener always issues a full refresh (`refresh()` with no element);
-	// element-specific refreshes degrade to that same full refresh.
-	await Register(SkyEvent.TreeViewRefresh, (Payload: any) => {
-		try {
-			const ViewID = Payload?.viewId ?? "";
-
-			if (!ViewID) return;
-
-			const TreeView = (GetServices() as any)?.TreeViewByViewId?.(ViewID);
-
-			if (TreeView && typeof TreeView.refresh === "function") {
-				try {
-					// `ITreeView.refresh(elements?)`: passing undefined
-					// refreshes the entire tree. Element-by-element refresh
-					// requires cross-process element identity (TreeItemDTO
-					// → element), which we don't currently round-trip.
-					void TreeView.refresh();
-				} catch {
-					/* refresh can fail mid-shutdown - swallow */
-				}
-			}
-		} catch {
-			/* swallow */
-		}
-	});
-
-	// ---- Native ----
-	await Register(SkyEvent.NativeOpenExternal, ({ url }: any) => {
-		if (url) window.open(url, "_blank", "noopener,noreferrer");
-	});
 
 	// Cleanup helper (call on Tauri window close)
 	(window as any).__CEL_SKY_BRIDGE_CLEANUP__ = () =>

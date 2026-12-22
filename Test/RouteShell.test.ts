@@ -47,7 +47,8 @@
  *   `Route_Env` instead of passing a raw `Variant` env name.
  * - `BundledVariantFor selects pack names only when Boot`: `electron` for
  *   Electron/Mountain layouts, `browser` for Browser, `null` for BrowserProxy/
- *   Node or without Boot or without the pack.
+ *   Node or without Boot or without the pack; an explicit `Bundled/*` shell
+ *   selects its own pack (`browser`, `electron`, `sessions`, `workbench`).
  * - `legacy flags and bundled pages stay mapped`: `LegacyEnvMapping` and
  *   `BundledPages` preserve the old flag/pack mappings; `PackList` parses
  *   whitespace case-insensitively; `BundleOn` covers `Bundle=true` and
@@ -67,11 +68,15 @@
  */
 
 import fs from "node:fs";
+
 import path from "node:path";
+
 import { fileURLToPath } from "node:url";
 
 import { ResolveRoute } from "@codeeditorland/wind/Target/Configuration/Route.js";
+
 import { RouteCatalog } from "@codeeditorland/wind/Target/Configuration/RouteCatalog.js";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -451,6 +456,54 @@ describe("Sky RouteShell", () => {
 		).toBeNull();
 
 		expect(BundledVariantFor("Mountain", Env({ Boot: "true" }))).toBeNull();
+
+		expect(
+			BundledVariantFor(
+				"Bundled/Workbench",
+
+				Env({ Boot: "true", Pack: "workbench" }),
+			),
+		).toBe("workbench");
+
+		expect(
+			BundledVariantFor(
+				"Bundled/Sessions",
+
+				Env({ Boot: "true", Pack: "sessions" }),
+			),
+		).toBe("sessions");
+
+		expect(
+			BundledVariantFor(
+				"Bundled/Browser",
+
+				Env({ Boot: "true", Pack: "browser" }),
+			),
+		).toBe("browser");
+
+		expect(
+			BundledVariantFor(
+				"Bundled/Electron",
+
+				Env({ Boot: "true", Pack: "electron" }),
+			),
+		).toBe("electron");
+
+		expect(
+			BundledVariantFor(
+				"Bundled/Workbench",
+
+				Env({ Boot: "true", Pack: "browser" }),
+			),
+		).toBeNull();
+
+		expect(
+			BundledVariantFor(
+				"Bundled/Workbench",
+
+				Env({ Pack: "workbench" }),
+			),
+		).toBeNull();
 	});
 
 	it("every R1-R43 family emits valid Sky pages and covers every shell", () => {

@@ -1,5 +1,7 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
+import { invoke as TauriInvoke } from "@tauri-apps/api/core";
+
 import { Relay } from "./Relay.js";
 
 /**
@@ -9,14 +11,16 @@ import { Relay } from "./Relay.js";
  *
  * ## Contract
  *
- * - `default(<Dependencies>) -> Promise<void>`: registers handlers for `sky://scm/register`, `registerGroup`, `unregister`, `updateGroup` and `provider/changed`.
+ * - `default(<Dependencies>) -> Promise<void>`: registers handlers for `sky://scm/register`, `registerGroup`, `unregister`, `updateGroup`, `provider/changed` and the round-trip `sky://scm/command` channel (main-thread group registration, resource splices, input box, validation, history/artifact notifications and quick diff).
  * - `MUST` relay every SCM payload as a DOM `CustomEvent` on `cel:scm:*`.
  * - When `__CEL_SERVICES__.SCM` is present, registers a shim `ISCMProvider` per repository, keyed by `scmId#handle` when a handle is supplied, and keeps its groups and resources in sync with emitted payloads.
+ * - Round-trip payloads carrying `RequestIdentifier` MUST be answered with `ResolveUIRequest` so Mountain's awaited main-thread SCM calls settle.
  * - `MUST NOT` throw when the workbench rejects the shim provider or a service is missing; failures fall back to the DOM relay path (mechanism: `try`/`catch`).
  *
  * ## Limits
  *
- * - The shim provider is minimal: observables return static or derived values, `resourceTree` is built lazily only when `__CEL_SERVICES__.ResourceTree` exists, and extension resource state is not deeply integrated.
+ * - The shim provider is minimal: observables return static or derived values (they do not subscribe the workbench `autorun` readers), `resourceTree` is built lazily only when `__CEL_SERVICES__.ResourceTree` exists, and extension resource state is not deeply integrated.
+ * - Does not call back into the extension host for quick-diff, history, artifact or input-validation data; those providers expose resolved/empty data.
  * - Does not create a provider when `__CEL_SERVICES__.SCM`, `URI`, `Emitter` or `Models` are absent; those events remain DOM-only.
  *
  * Because: the stock workbench SCM viewlet renders natively only when a provider is registered with the live `ISCMService`, while DOM events keep Sky-side consumers decoupled from Tauri.
@@ -24,6 +28,7 @@ import { Relay } from "./Relay.js";
 
 /** One group tracked inside a shim SCM provider. */
 type CelSCMGroupShim = {
+
 	GroupHandle: string;
 
 	GroupID: string;
@@ -39,6 +44,7 @@ type CelSCMGroupShim = {
 
 /** One shim SCM provider and its repository handle. */
 type CelSCMShim = {
+
 	Provider: any;
 
 	Repository: any;
@@ -60,7 +66,47 @@ export default async (Dependencies: {
 		Handler: (Payload: any) => void,
 	) => Promise<void>;
 }): Promise<void> => {
+
 	const { Register } = Dependencies;
+
+	// Resolve one Mountain `SendUserInterfaceRequest` round-trip. The bridge
+	// installer is not passed `ResolveUIRequest` from Bridge.ts, so invoke the
+	// same Tauri command directly; failures are non-fatal because the DOM
+	// CustomEvent relay below still carries the payload.
+	const ResolveUIRequest = (
+		RequestIdentifier: string | undefined,
+
+		Result: unknown,
+	): void => {
+		if (!RequestIdentifier) return;
+
+		void TauriInvoke<void>("ResolveUIRequest", {
+			RequestID: RequestIdentifier,
+
+			Result,
+		}).catch(() => {});
+	};
+
+	// Mountain sends `{ RequestIdentifier, Payload }` for round-trip requests
+	// and the bare payload for fire-and-forget events (Vine notifications).
+	const Unwrap = (
+		Payload: any,
+	): { Body: any; RequestIdentifier: string | undefined } => {
+		if (
+			Payload &&
+			typeof Payload === "object" &&
+			typeof Payload.RequestIdentifier === "string" &&
+			Object.prototype.hasOwnProperty.call(Payload, "Payload")
+		) {
+			return {
+				Body: Payload.Payload ?? {},
+
+				RequestIdentifier: Payload.RequestIdentifier,
+			};
+		}
+
+		return { Body: Payload, RequestIdentifier: undefined };
+	};
 
 	const SCMShimRegistry = new Map<string, CelSCMShim>();
 
@@ -151,6 +197,7 @@ export default async (Dependencies: {
 		const Services: any = (globalThis as any).__CEL_SERVICES__;
 
 		if (!Services || !Services.SCM || !Services.URI || !Services.Emitter)
+
 			return;
 
 		const SCMID: string = String(Payload?.scmId ?? Payload?.id ?? "");
@@ -187,6 +234,7 @@ export default async (Dependencies: {
 				typeof Payload?.rootUri === "string" &&
 				Payload.rootUri.length > 0
 					? Services.URI.parse(Payload.rootUri)
+
 					: undefined;
 
 			// Build a real `ITextModel` for the inputBox via
@@ -213,6 +261,7 @@ export default async (Dependencies: {
 
 				const Existing = Services.Models.getModel
 					? Services.Models.getModel(InputURI)
+
 					: null;
 
 				if (Existing) {
@@ -221,6 +270,7 @@ export default async (Dependencies: {
 					const LanguageSelection =
 						Services.Languages && Services.Languages.createById
 							? Services.Languages.createById("scminput")
+
 							: null;
 
 					InputModel = Services.Models.createModel(
@@ -307,7 +357,7 @@ export default async (Dependencies: {
 
 				read: Read,
 			});
-			const CountObservable = StaticObservable<number>(() => {
+			const CountTotal = (): number => {
 				let Total = 0;
 
 				for (const G of ProviderGroupsList) {
@@ -317,17 +367,29 @@ export default async (Dependencies: {
 				}
 
 				return Total;
-			});
+			};
 			// Mutable backing for `provider.commitTemplate` - updated from
 			// `sky://scm/provider/changed` payloads so the workbench commit
 			// input reflects the extension-set template.
 			let CommitTemplateValue = "";
+			let CountOverride: number | undefined = undefined;
+			let ContextValue: string | undefined = undefined;
+			let ActiveRepositoryName: string | undefined = undefined;
+			let ActionButton: any = undefined;
+			let StatusBarCommands: readonly unknown[] = [];
+			let AcceptInputCommand: any = undefined;
+			let HistoryProviderValue: any = undefined;
+			let ArtifactProviderValue: any = undefined;
 			const Provider = {
-				id: SCMID,
+				// Match MainThreadSCMProvider: the workbench registry key is
+				// `scm<handle>` so multi-repo providers sharing one extension
+				// id (`git`) do not collide in ISCMService.registerSCMProvider.
+				id: SCMHandleNumber !== undefined ? `scm${SCMHandleNumber}` : SCMID,
 				providerId: SCMID,
 				label: DisplayLabel,
 				name: DisplayLabel,
 				rootUri: RootURI,
+				iconPath: Payload?.iconPath,
 				get groups() {
 					return ProviderGroupsList;
 				},
@@ -340,18 +402,30 @@ export default async (Dependencies: {
 				// Code's `IObservable<number | undefined>` so workbench
 				// code can call `.get()` / `.read()` / `.map(fn)` without
 				// crashing.
-				count: CountObservable,
+				count: StaticObservable<number | undefined>(() =>
+					CountOverride !== undefined ? CountOverride : CountTotal(),
+				),
 				commitTemplate: StaticObservable<string>(
 					() => CommitTemplateValue,
 				),
 				contextValue: StaticObservable<string | undefined>(
-					() => undefined,
+					() => ContextValue,
 				),
-				artifactProvider: StaticObservable<undefined>(() => undefined),
-				historyProvider: StaticObservable<undefined>(() => undefined),
-				actionButton: StaticObservable<undefined>(() => undefined),
+				activeRepositoryName: StaticObservable<string | undefined>(
+					() => ActiveRepositoryName,
+				),
+				get acceptInputCommand() {
+					return AcceptInputCommand;
+				},
+				artifactProvider: StaticObservable<any>(
+					() => ArtifactProviderValue,
+				),
+				historyProvider: StaticObservable<any>(
+					() => HistoryProviderValue,
+				),
+				actionButton: StaticObservable<any>(() => ActionButton),
 				statusBarCommands: StaticObservable<readonly unknown[]>(
-					() => [],
+					() => StatusBarCommands,
 				),
 				inputBoxTextModel: InputModel,
 				getOriginalResource: async () => null,
@@ -389,6 +463,85 @@ export default async (Dependencies: {
 			(Shim as any).SetCommitTemplate = (Value: string) => {
 				CommitTemplateValue = Value;
 			};
+			// Applies one `SCMProviderFeatures` object from
+			// `$scm:updateSourceControl`. Every field is optional and a missing
+			// field leaves the current backing value untouched.
+			(Shim as any).ApplyFeatures = (Features: any) => {
+				if (!Features || typeof Features !== "object") return;
+
+				if (typeof Features.count !== "undefined") {
+					CountOverride =
+						typeof Features.count === "number"
+							? Features.count
+							: undefined;
+				}
+
+				if (typeof Features.commitTemplate === "string") {
+					CommitTemplateValue = Features.commitTemplate;
+				}
+
+				if (typeof Features.contextValue !== "undefined") {
+					ContextValue = Features.contextValue ?? undefined;
+				}
+
+				if (typeof Features.activeRepositoryName !== "undefined") {
+					ActiveRepositoryName =
+						Features.activeRepositoryName ?? undefined;
+				}
+
+				if (typeof Features.actionButton !== "undefined") {
+					ActionButton = Features.actionButton ?? undefined;
+				}
+
+				if (Array.isArray(Features.statusBarCommands)) {
+					StatusBarCommands = Features.statusBarCommands;
+				} else if (Features.statusBarCommands === undefined) {
+					StatusBarCommands = [];
+				}
+
+				if (typeof Features.acceptInputCommand !== "undefined") {
+					AcceptInputCommand = Features.acceptInputCommand;
+				}
+
+				if (Features.hasHistoryProvider === true) {
+					HistoryProviderValue ??= {
+						historyItemBaseRef: StaticObservable<any>(() => undefined),
+						historyItemRef: StaticObservable<any>(() => undefined),
+						historyItemRefChanges: StaticObservable<any>(() => ({
+							added: [],
+							modified: [],
+							removed: [],
+							silent: true,
+						})),
+						historyItemRemoteRef: StaticObservable<any>(() => undefined),
+						provideHistoryItemChanges: async () => undefined,
+						provideHistoryItemRefs: async () => undefined,
+						provideHistoryItems: async () => undefined,
+						resolveHistoryItem: async () => undefined,
+						resolveHistoryItemChangeRangeChatContext: async () =>
+							undefined,
+						resolveHistoryItemChatContext: async () => undefined,
+						resolveHistoryItemRefsCommonAncestor: async () =>
+							undefined,
+					};
+				} else if (Features.hasHistoryProvider === false) {
+					HistoryProviderValue = undefined;
+				}
+
+				if (Features.hasArtifactProvider === true) {
+					ArtifactProviderValue ??= {
+						onDidChangeArtifacts: new Services.Emitter().event,
+						provideArtifactGroups: async () => undefined,
+						provideArtifacts: async () => undefined,
+					};
+				} else if (Features.hasArtifactProvider === false) {
+					ArtifactProviderValue = undefined;
+				}
+
+				try {
+					ChangeEmitter.fire();
+				} catch {}
+			};
 		} catch (Error) {
 			// Workbench rejected the shim provider (e.g. ITextModel
 			// could not be created on this profile, or `IModelService`
@@ -415,9 +568,9 @@ export default async (Dependencies: {
 
 	const TryUnregisterSCMProvider = (Payload: any): void => {
 		const SCMID: string = String(Payload?.scmId ?? Payload?.id ?? "");
-		if (!SCMID) return;
 		const SCMHandleNumber: number | undefined =
 			typeof Payload?.handle === "number" ? Payload.handle : undefined;
+		if (!SCMID && SCMHandleNumber === undefined) return;
 		// Prefer handle-keyed lookup (the multi-repo case) and fall back
 		// to the bare scmId for unregisters that arrived without a handle.
 		let Entry: CelSCMShim | undefined;
@@ -433,6 +586,15 @@ export default async (Dependencies: {
 			RegistryKey = SCMID;
 		}
 		if (!Entry) return;
+		if (!RegistryKey) {
+			for (const [Key, Candidate] of SCMShimRegistry) {
+				if (Candidate === Entry) {
+					RegistryKey = Key;
+
+					break;
+				}
+			}
+		}
 		try {
 			Entry.Repository?.dispose?.();
 			Entry.Provider?.dispose?.();
@@ -449,7 +611,7 @@ export default async (Dependencies: {
 	// multi-repo workspaces; the legacy `scmId` fallback covers payloads
 	// that arrived before the producer started emitting handles.
 	const ResolveSCMShim = (Payload: any): CelSCMShim | null => {
-		const Handle = Payload?.scmHandle;
+		const Handle = Payload?.scmHandle ?? Payload?.handle;
 		if (typeof Handle === "number") {
 			const ByHandle = SCMShimByHandle.get(Handle);
 			if (ByHandle) return ByHandle;
@@ -488,14 +650,19 @@ export default async (Dependencies: {
 		try {
 			const ChangeEmitter = new Services.Emitter();
 			const ChangeResourcesEmitter = new Services.Emitter();
+			const GroupFeatures =
+				Payload?.features && typeof Payload.features === "object"
+					? Payload.features
+					: {};
 			const Group: any = {
 				id: GroupID,
 				label: String(Payload?.label ?? GroupID),
 				resources: [] as any[],
-				features: { hideWhenEmpty: false },
-				contextValue: undefined,
-				hideWhenEmpty: false,
-				multiDiffEditorEnableViewChanges: false,
+				features: { hideWhenEmpty: false, ...GroupFeatures },
+				contextValue: GroupFeatures?.contextValue,
+				hideWhenEmpty: !!GroupFeatures?.hideWhenEmpty,
+				multiDiffEditorEnableViewChanges:
+					Payload?.multiDiffEditorEnableViewChanges === true,
 				onDidChange: ChangeEmitter.event,
 				onDidChangeResources: ChangeResourcesEmitter.event,
 				get provider() {
@@ -663,41 +830,478 @@ export default async (Dependencies: {
 		} catch {}
 	};
 
-	await Register(SkyEvent.SCMRegister, (Payload: any) => {
-		Relay("cel:scm:register", Payload);
+	const ToURI = (Services: any, Raw: any): any => {
+		if (!Raw) return undefined;
+		if (typeof Raw === "string") {
+			try {
+				return Services.URI.parse(Raw);
+			} catch {
+				return undefined;
+			}
+		}
+		if (typeof Raw === "object") {
+			if (typeof Raw.with === "function") return Raw;
+			if (typeof Raw.scheme === "string") {
+				try {
+					return Services.URI.from(Raw);
+				} catch {
+					return undefined;
+				}
+			}
+			if (typeof Raw.path === "string") {
+				try {
+					return Services.URI.file(Raw.path);
+				} catch {
+					return undefined;
+				}
+			}
+		}
+		return undefined;
+	};
 
-		TryRegisterSCMProvider(Payload);
+	const ReviveIcon = (Services: any, Value: any): any => {
+		if (
+			Value &&
+			typeof Value === "object" &&
+			typeof Value.scheme === "string"
+		) {
+			return ToURI(Services, Value) ?? Value;
+		}
+		return Value;
+	};
+
+	// Main-thread `SCMRawResource` is a positional tuple:
+	// [handle, sourceUri, [light, dark], tooltip, strikeThrough, faded,
+	//  contextValue, command, multiDiffOriginalUri, multiDiffModifiedUri].
+	const BuildSCMResourceFromRaw = (
+		Services: any,
+
+		Group: any,
+
+		Raw: any,
+	): any | null => {
+		if (!Array.isArray(Raw)) {
+			return BuildSCMResource(Services, Group, Raw);
+		}
+		const SourceURI = ToURI(Services, Raw[1]);
+		if (!SourceURI) return null;
+		const Icons = Array.isArray(Raw[2]) ? Raw[2] : [];
+		const Light = ReviveIcon(Services, Icons[0]);
+		const Dark = ReviveIcon(Services, Icons[1]);
+		return {
+			command: Raw[7],
+
+			contextValue: Raw[6] || undefined,
+
+			decorations: {
+				faded: Raw[5],
+				icon: Light,
+				iconDark: Dark || Light,
+				strikeThrough: Raw[4],
+				tooltip: Raw[3],
+			},
+
+			multiDiffEditorModifiedUri: ToURI(Services, Raw[9]),
+
+			multiDiffEditorOriginalUri: ToURI(Services, Raw[8]),
+
+			resourceGroup: Group,
+
+			sourceUri: SourceURI,
+		};
+	};
+
+	const ApplySplices = (
+		Services: any,
+
+		Shim: CelSCMShim,
+
+		Splices: any,
+	): void => {
+		if (!Array.isArray(Splices)) return;
+		for (const Entry of Splices) {
+			if (!Array.isArray(Entry)) continue;
+			const [GroupHandle, GroupSplices] = Entry;
+			const GroupShim = Shim.Groups.get(String(GroupHandle));
+			if (!GroupShim || !Array.isArray(GroupSplices)) continue;
+			// Reverse the sequence so earlier splices apply against the
+			// original indices, matching MainThreadSCMProvider.
+			const Ordered = [...GroupSplices].reverse();
+			for (const Splice of Ordered) {
+				if (!Array.isArray(Splice)) continue;
+
+				const [Start, DeleteCount, RawResources] = Splice;
+
+				const Resources = (
+					Array.isArray(RawResources) ? RawResources : []
+				)
+					.map((Raw: any) =>
+						BuildSCMResourceFromRaw(
+							Services,
+
+							GroupShim.Group,
+
+							Raw,
+						),
+					)
+					.filter((R: any): R is any => R !== null);
+
+				GroupShim.Group.splice(
+					Number(Start) || 0,
+
+					Number(DeleteCount) || 0,
+
+					Resources,
+				);
+			}
+			GroupShim.ResourceStates = GroupShim.Group.resources.slice();
+		}
+		try {
+			Shim.ResourceGroupsEmitter?.fire?.();
+		} catch {}
+		try {
+			(Shim as any).ChangeEmitter?.fire?.();
+		} catch {}
+	};
+
+	const ApplyGroupFeatures = (
+		GroupShim: CelSCMGroupShim,
+
+		Features: any,
+	): void => {
+		if (!Features || typeof Features !== "object") return;
+		const Group: any = GroupShim.Group;
+		Group.features = { ...(Group.features ?? {}), ...Features };
+		if (typeof Features.contextValue !== "undefined") {
+			Group.contextValue = Features.contextValue;
+		}
+		if (typeof Features.hideWhenEmpty !== "undefined") {
+			Group.hideWhenEmpty = !!Features.hideWhenEmpty;
+		}
+		try {
+			GroupShim.ChangeEmitter?.fire?.();
+		} catch {}
+	};
+
+	const SCMQuickDiffProviders = new Map<number, any>();
+
+	const HandleSCMCommand = (Body: any): any => {
+		const Services: any = (globalThis as any).__CEL_SERVICES__;
+		if (!Services) return null;
+		const Operation = String(Body?.op ?? "");
+		const Shim = ResolveSCMShim(Body);
+		const Input: any = Shim?.Repository?.input;
+		switch (Operation) {
+			case "updateSourceControl": {
+				if (!Shim) return null;
+
+				(Shim as any).ApplyFeatures?.(Body?.features);
+
+				return true;
+			}
+			case "registerGroups": {
+				if (!Shim) return null;
+
+				const Groups = Array.isArray(Body?.groups) ? Body.groups : [];
+
+				for (const Entry of Groups) {
+					if (!Array.isArray(Entry)) continue;
+
+					const [Handle, ID, Label, Features, MultiDiff] = Entry;
+
+					TryRegisterSCMGroup({
+						features: Features,
+						groupHandle: String(Handle),
+						groupId: String(ID ?? ""),
+						label: String(Label ?? ID ?? ""),
+						multiDiffEditorEnableViewChanges: MultiDiff === true,
+						scmHandle: Body?.scmHandle,
+					});
+				}
+
+				ApplySplices(Services, Shim, Body?.splices);
+
+				return true;
+			}
+			case "updateGroup": {
+				if (!Shim) return null;
+
+				const Group = Shim.Groups.get(String(Body?.groupHandle ?? ""));
+
+				if (!Group) return null;
+
+				ApplyGroupFeatures(Group, Body?.features);
+
+				return true;
+			}
+			case "updateGroupLabel": {
+				if (!Shim) return null;
+
+				const Group = Shim.Groups.get(String(Body?.groupHandle ?? ""));
+
+				if (!Group) return null;
+
+				Group.Group.label = String(
+					Body?.label ?? Group.Group.label ?? "",
+				);
+
+				try {
+					Group.ChangeEmitter?.fire?.();
+				} catch {}
+
+				return true;
+			}
+			case "unregisterGroup": {
+				if (!Shim) return null;
+
+				const Key = String(Body?.groupHandle ?? "");
+
+				const Group = Shim.Groups.get(Key);
+
+				if (!Group) return null;
+
+				Shim.Groups.delete(Key);
+
+				const List = (Shim as any).ProviderGroupsList;
+
+				if (Array.isArray(List)) {
+					const Index = List.indexOf(Group.Group);
+
+					if (Index >= 0) List.splice(Index, 1);
+				}
+
+				try {
+					Shim.ResourceGroupsEmitter?.fire?.();
+				} catch {}
+
+				return true;
+			}
+			case "spliceResourceStates": {
+				if (!Shim) return null;
+
+				ApplySplices(Services, Shim, Body?.splices);
+
+				return true;
+			}
+			case "setInputBoxValue": {
+				if (!Shim) return null;
+
+				const Value = String(Body?.value ?? "");
+
+				try {
+					if (Input?.setValue) {
+						Input.setValue(Value, false);
+					} else {
+						(Shim.Provider as any)?.inputBoxTextModel?.setValue?.(
+							Value,
+						);
+					}
+				} catch {}
+
+				return true;
+			}
+			case "setInputBoxPlaceholder": {
+				if (!Shim || !Input) return null;
+
+				try {
+					Input.placeholder = String(Body?.placeholder ?? "");
+				} catch {}
+
+				return true;
+			}
+			case "setInputBoxEnablement": {
+				if (!Shim || !Input) return null;
+
+				try {
+					Input.enabled = Body?.enabled === true;
+				} catch {}
+
+				return true;
+			}
+			case "setInputBoxVisibility": {
+				if (!Shim || !Input) return null;
+
+				try {
+					Input.visible = Body?.visible === true;
+				} catch {}
+
+				return true;
+			}
+			case "setValidationProviderIsEnabled": {
+				if (!Shim || !Input) return null;
+
+				try {
+					// No reverse channel to `$validateInput` yet; installing a
+					// resolved validator keeps the input box from using a stale
+					// validator and fires onDidChangeValidateInput.
+					Input.validateInput = async () => undefined;
+				} catch {}
+
+				return true;
+			}
+			case "showValidationMessage": {
+				if (!Shim || !Input) return null;
+
+				try {
+					Input.showValidationMessage?.(
+						Body?.message ?? "",
+
+						Number(Body?.type ?? 0),
+					);
+				} catch {}
+
+				return true;
+			}
+			case "onDidChangeHistoryProviderCurrentHistoryItemRefs": {
+				if (!Shim) return null;
+
+				try {
+					(Shim as any).HistoryCurrentRefs = {
+						historyItemBaseRef: Body?.historyItemBaseRef,
+						historyItemRef: Body?.historyItemRef,
+						historyItemRemoteRef: Body?.historyItemRemoteRef,
+					};
+
+					(Shim as any).ChangeEmitter?.fire?.();
+				} catch {}
+
+				return true;
+			}
+			case "onDidChangeHistoryProviderHistoryItemRefs": {
+				if (!Shim) return null;
+
+				try {
+					(Shim as any).HistoryItemRefs = Body?.historyItemRefs;
+
+					(Shim as any).ChangeEmitter?.fire?.();
+				} catch {}
+
+				return true;
+			}
+			case "onDidChangeArtifacts": {
+				if (!Shim) return null;
+
+				try {
+					(Shim as any).ArtifactGroups = Body?.groups;
+
+					(Shim as any).ChangeEmitter?.fire?.();
+				} catch {}
+
+				return true;
+			}
+			case "registerQuickDiffProvider": {
+				const Handle = Number(Body?.handle ?? 0);
+
+				SCMQuickDiffProviders.set(Handle, Body);
+
+				Relay("cel:scm:quickDiff:register", Body);
+
+				return true;
+			}
+			case "unregisterQuickDiffProvider": {
+				const Handle = Number(Body?.handle ?? 0);
+
+				SCMQuickDiffProviders.delete(Handle);
+
+				Relay("cel:scm:quickDiff:unregister", Body);
+
+				return true;
+			}
+			case "createSourceControlDiffInformation": {
+				Relay("cel:scm:quickDiff:createDiffInformation", Body);
+
+				return true;
+			}
+			case "disposeSourceControlDiffInformation": {
+				Relay("cel:scm:quickDiff:disposeDiffInformation", Body);
+
+				return true;
+			}
+			default:
+				return null;
+		}
+	};
+
+	await Register(SkyEvent.SCMRegister, (RawPayload: any) => {
+		const { Body, RequestIdentifier } = Unwrap(RawPayload);
+
+		Relay("cel:scm:register", Body);
+
+		TryRegisterSCMProvider(Body);
+
+		ResolveUIRequest(RequestIdentifier, true);
 	});
 
-	await Register(SkyEvent.SCMRegisterGroup, (Payload: any) => {
-		Relay("cel:scm:registerGroup", Payload);
+	await Register(SkyEvent.SCMRegisterGroup, (RawPayload: any) => {
+		const { Body, RequestIdentifier } = Unwrap(RawPayload);
 
-		TryRegisterSCMGroup(Payload);
+		Relay("cel:scm:registerGroup", Body);
+
+		TryRegisterSCMGroup(Body);
+
+		ResolveUIRequest(RequestIdentifier, true);
 	});
-	await Register(SkyEvent.SCMUnregister, (Payload: any) => {
-		Relay("cel:scm:unregister", Payload);
+	await Register(SkyEvent.SCMUnregister, (RawPayload: any) => {
+		const { Body, RequestIdentifier } = Unwrap(RawPayload);
 
-		TryUnregisterSCMProvider(Payload);
+		Relay("cel:scm:unregister", Body);
+
+		TryUnregisterSCMProvider(Body);
+
+		ResolveUIRequest(RequestIdentifier, true);
 	});
-	await Register(SkyEvent.SCMUpdateGroup, (Payload: any) => {
-		Relay("cel:scm:updateGroup", Payload);
+	await Register(SkyEvent.SCMUpdateGroup, (RawPayload: any) => {
+		const { Body, RequestIdentifier } = Unwrap(RawPayload);
 
-		TryUpdateSCMGroup(Payload);
+		Relay("cel:scm:updateGroup", Body);
+
+		TryUpdateSCMGroup(Body);
+
+		ResolveUIRequest(RequestIdentifier, true);
+	});
+
+	// `sky://scm/command` carries the main-thread SCM operations that have no
+	// dedicated channel (groups, resource splices, input box, validation,
+	// history/artifact notifications and quick diff).
+	await Register("sky://scm/command", (RawPayload: any) => {
+		const { Body, RequestIdentifier } = Unwrap(RawPayload);
+
+		let Result: any = null;
+
+		try {
+			Result = HandleSCMCommand(Body);
+		} catch {
+			Result = null;
+		}
+
+		Relay("cel:scm:command", Body);
+
+		ResolveUIRequest(RequestIdentifier, Result ?? null);
 	});
 
 	// `sky://scm/provider/changed` - Mountain emits this when an extension
 	// updates `sourceControl.inputBox.value`, `commitTemplate`, or similar
 	// via `$scm:updateSourceControl`. We find the matching shim's InputModel
 	// and apply the new value so the workbench commit input shows the extension-set text.
-	await Register(SkyEvent.SCMProviderChanged, (Payload: any) => {
+	await Register(SkyEvent.SCMProviderChanged, (RawPayload: any) => {
+		const { Body: Payload, RequestIdentifier } = Unwrap(RawPayload);
+
 		const Handle: number | undefined =
 			typeof Payload?.handle === "number" ? Payload.handle : undefined;
 
-		if (Handle === undefined) return;
+		if (Handle === undefined) {
+			ResolveUIRequest(RequestIdentifier, true);
+
+			return;
+		}
 
 		const Shim = SCMShimByHandle.get(Handle);
 
-		if (!Shim) return;
+		if (!Shim) {
+			ResolveUIRequest(RequestIdentifier, true);
+
+			return;
+		}
 
 		// Update input box text model if inputBoxValue changed
 		const NewValue = Payload?.provider?.inputBox?.value;
@@ -757,5 +1361,7 @@ export default async (Dependencies: {
 				(Shim as any).Provider?.onDidChange?._emitter?.fire?.();
 			}
 		} catch {}
+
+		ResolveUIRequest(RequestIdentifier, true);
 	});
 };

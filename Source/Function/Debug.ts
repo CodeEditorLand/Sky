@@ -67,6 +67,7 @@ export const External = [
 /** Static-asset copy rows for `Public`; the Rest tree is not copied. */
 export const Static = [
 	{
+
 		dest: ".",
 
 		options: {},
@@ -80,6 +81,7 @@ export const Static = [
  * Returns `false` and logs the missing path when either is absent.
  */
 export async function validateVSCodeOutput(): Promise<boolean> {
+
 	try {
 		const fs = await import("node:fs");
 

@@ -12,7 +12,19 @@ import TelemetryBridge from "../../TelemetryBridge.astro";
 	<NLS />
 	<TelemetryBridge />
 
+	<script type="module">
+		import { AdvanceWorkbenchLifecycle } from "../../Boot.js";
+
+		void AdvanceWorkbenchLifecycle("bundled:browser");
+	</script>
+
 	<script>
 		import "./Entry";
+
+		import { InstallWorkbenchSkyBridge } from "../../Boot.js";
+
+		// `Entry` awaits the bundled workbench import; install SkyBridge
+		// afterwards when the page is running under Tauri (no-op otherwise).
+		void InstallWorkbenchSkyBridge("bundled:browser");
 	</script>
 </Fragment>

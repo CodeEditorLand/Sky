@@ -1159,7 +1159,7 @@ export const SkyChannels: ReadonlyArray<{
 	{
 		"Name": "sky://window/close-requested",
 		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/Binary/Main/AppLifecycle.rs"
+			"Element/Mountain/Configuration/Source/Binary/Main/AppLifecycle/Close.rs"
 		],
 		"ListenedFromSky": true
 	},

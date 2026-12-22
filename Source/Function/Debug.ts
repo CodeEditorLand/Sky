@@ -6,7 +6,7 @@
  * ## Contract
  *
  * - `On`: the Rust provider's `__DEV__` value.
- * - `Host`: the `HOST` env value, or `http://localhost:9999` in development, or `undefined`.
+ * - `Host`: the `HOST` env value, or `http://localhost:9999` when `On`, or `undefined`.
  * - `Link`: module ids excluded from Vite optimization (`@codeeditorland/rest`, its `vs` output, `monaco-editor`).
  * - `External`: VS Code telemetry dependencies marked external in Rollup.
  * - `Static`: static-asset copy rows for the `Public` directory.
@@ -21,8 +21,10 @@
  */
 import { join } from "node:path";
 
+import { On } from "./Shared";
+
 /** Re-export of the shared development/debug flag from `./Shared`. */
-export { On } from "./Shared";
+export { On };
 
 /** Working directory; the Sky package root when building. */
 const cwd = process.cwd();
@@ -40,9 +42,7 @@ const toGlob = (p: string) => p.split(/\\/).join("/");
 /** Host for the site URL and dev server; `HOST` env or localhost in development. */
 export const Host =
 	process.env["HOST"] ??
-	(process.env["NODE_ENV"] === "development"
-		? "http://localhost:9999"
-		: undefined);
+	(On ? "http://localhost:9999" : undefined);
 
 /** Modules excluded from Vite optimization (`optimizeDeps.exclude`). */
 export const Link = [

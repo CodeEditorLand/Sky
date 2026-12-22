@@ -14,10 +14,7 @@
  * - Nothing at this level verifies that the returned URL exists.
  */
 
-/**
- * Development/debug flag: true when `NODE_ENV` is `development` or
- * `TAURI_ENV_DEBUG` is `"true"`.
- */
+/** Development/debug flag from the Rust provider's `__DEV__`. */
 export const On = process.env["__DEV__"] === "true";
 
 /**

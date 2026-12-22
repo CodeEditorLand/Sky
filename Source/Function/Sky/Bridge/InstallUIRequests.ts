@@ -202,6 +202,10 @@ export default async (Dependencies: {
 		const List = Array.isArray(RawItems) ? RawItems : [];
 
 		return List.map((Raw: any): QuickPickItemLike => {
+			if (typeof Raw === "string") {
+				return { label: Raw, type: "item" };
+			}
+
 			if (Raw?.type === "separator") {
 				return {
 					label: String(Raw?.label ?? ""),
@@ -355,6 +359,8 @@ export default async (Dependencies: {
 
 			"matchOnDetail",
 
+			"matchOnLabel",
+
 			"sortByLabel",
 
 			"keepScrollPosition",
@@ -420,7 +426,7 @@ export default async (Dependencies: {
 		Box: InputBoxLike,
 
 		Value: string,
-	): Promise<void> => {
+	): Promise<any> => {
 
 		const Result = await CocoonRequest("quickInput.validate", {
 			value: Value,
@@ -431,6 +437,23 @@ export default async (Dependencies: {
 		} catch {
 			/* widget may already be disposed */
 		}
+
+		return Result;
+	};
+
+	/** Whether an ext-host validation result blocks accepting the input box. */
+	const IsValidationError = (Result: any): boolean => {
+		if (typeof Result === "string") return Result.length > 0;
+
+		if (Result && typeof Result === "object") {
+			if (typeof Result.severity === "number") {
+				return Result.severity === 3;
+			}
+
+			return !!Result.content;
+		}
+
+		return false;
 	};
 
 	type ShowSession = {
@@ -643,6 +666,10 @@ export default async (Dependencies: {
 				Options?.ignoreFocusLost ?? Options?.ignoreFocusOut
 			);
 
+			// Items arrive later through `setItems`; show the picker busy until
+			// they do, matching `IQuickInputService.pick`'s loading state.
+			Picker.busy = true;
+
 			const Session: ShowSession = {
 				Instance,
 
@@ -748,15 +775,29 @@ export default async (Dependencies: {
 			InputRequests.set(RequestId, Request);
 
 			Box.onDidAccept(() => {
-				ResolveInputRequest(Request, Box.value ?? "");
+				if (!Validate) {
+					ResolveInputRequest(Request, Box.value ?? "");
+
+					return;
+				}
+
+				void ValidateInputBox(Box, Box.value ?? "").then(
+					(Result) => {
+						if (!IsValidationError(Result)) {
+							ResolveInputRequest(Request, Box.value ?? "");
+						}
+					},
+				);
 			});
 
 			Box.onDidHide(() => {
 				ResolveInputRequest(Request, undefined);
 			});
 
-			if (Validate && Box.onDidChangeValue) {
-				Box.onDidChangeValue((Value) => {
+			const OnDidChangeValue = Box.onDidChangeValue;
+
+			if (Validate && typeof OnDidChangeValue === "function") {
+				OnDidChangeValue.call(Box, (Value: string) => {
 					void ValidateInputBox(Box, Value);
 				});
 
@@ -851,6 +892,8 @@ export default async (Dependencies: {
 				try {
 					Session.Picker.items = Items;
 
+					Session.Picker.busy = false;
+
 					Session.Picker.selectedItems = Items.filter(
 						(Item) => Item.picked === true,
 					);
@@ -887,6 +930,8 @@ export default async (Dependencies: {
 				}
 
 				try {
+					Session.Picker.busy = false;
+
 					Session.Picker.validationMessage = String(
 						Event.error?.message ?? Event.error ?? "",
 					);
@@ -979,23 +1024,6 @@ export default async (Dependencies: {
 
 	if (typeof TauriInvoke() === "function") {
 		StartQuickInputPolling();
-	} else {
-		// Tauri globals may appear after this installer runs; retry briefly.
-		let Attempts = 0;
-
-		const WaitForTauri = (): void => {
-			if (typeof TauriInvoke() === "function") {
-				StartQuickInputPolling();
-
-				return;
-			}
-
-			Attempts += 1;
-
-			if (Attempts < 40) setTimeout(WaitForTauri, 500);
-		};
-
-		setTimeout(WaitForTauri, 500);
 	}
 
 	// Mountain emits this for *every* showMessage call regardless
@@ -1782,9 +1810,9 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 	// ---- URI handler dispatch ----
 	//
 	// Deep-link delivery from the OS is not wired by Wind/Mountain yet; this
-	// listener is ready for a `sky://uri/handle` (or `sky://uri/open`) emit and
-	// forwards the URI to Cocoon's `uri.handle` reverse route, which resolves
-	// the registered extension handler from its captured handle.
+	// listener is ready for a `sky://uri/handle` emit and forwards the URI to
+	// Cocoon's `uri.handle` reverse route, which resolves the registered
+	// extension handler from its captured handle.
 	const HandleUriDispatch = (Payload: any): void => {
 		try {
 			const Inner =
@@ -1822,6 +1850,4 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 	};
 
 	await Register("sky://uri/handle", HandleUriDispatch);
-
-	await Register("sky://uri/open", HandleUriDispatch);
 };

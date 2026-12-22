@@ -16,6 +16,7 @@
  * - Attaches the tree-view options and `ITreeView.dragAndDropController` from the `cel:tree-view:create` payload (`showCollapseAll`, `canSelectMany`, `manuallyManageCheckboxes`, `dragMimeTypes`, `dropMimeTypes`, `hasHandleDrag`, `hasHandleDrop`) and clears the controller on `cel:tree-view:dispose`; drag/drop calls travel through `cocoon:request` methods `tree.handleDrag`/`tree.handleDrop` and the `cocoon:notify` method `tree.releaseDragOperation`.
  * - Retains every `asFile()` entry of a `tree.handleDrop` transfer under its `requestId` and `fileData.id` until the drop request settles, and answers `sky://tree-view/resolveDropFileData` UI requests with `{ buffer: base64 }` (or `null` when the request, view or file is unknown) through `ResolveUIRequest`.
  * - `GetServices()` exposes the workbench service bag under canonical aliases (`ViewsService`, `QuickInputService`, `ProgressService`, `EditorService`, `CommandService`, `SCMService`, `Tests`, `DecorationsService`, `OutputService`) without overwriting an exposed key, and `GetOrCreateChannel` registers the descriptor with `IOutputChannelRegistry` when that service is exposed before creating the live channel.
+ * - Also installs the wildcard Monaco language-feature providers through `Bridge/InstallLanguageFeatures.ts` (and inline completions through `Bridge/InstallInlineCompletions.ts`); both are non-fatal and forward to Mountain's `language:*` IPC bridge.
  * - Sets `window.__CEL_SKY_BRIDGE_CLEANUP__`, which unlistens every registered channel, and calls it on `unload`.
  * - `invoke` is `CorrelateInvoke(TauriInvoke)`: every Mountain call carries a correlation id.
  *
@@ -1976,6 +1977,22 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			).default({ GetServices, Invoke: invoke });
 		} catch {
 			/* non-fatal: inline ghost text won't work but boot is unaffected */
+		}
+	})();
+
+	// ---- Language features (hover, completion, definition, ...) ----
+	// Registers wildcard Monaco providers with the workbench's
+	// ILanguageFeaturesService registries; each provider forwards to Mountain's
+	// `language:provide*` IPC bridge, which dispatches to the Cocoon provider
+	// registered through `vscode.languages.register*Provider`. Non-fatal: a
+	// failure leaves language features unavailable and boot unaffected.
+	void (async () => {
+		try {
+			await (
+				await import("./Bridge/InstallLanguageFeatures.js")
+			).default({ GetServices, Invoke: invoke });
+		} catch {
+			/* non-fatal: language features won't work but boot is unaffected */
 		}
 	})();
 

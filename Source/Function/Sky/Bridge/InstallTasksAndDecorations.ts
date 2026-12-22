@@ -311,7 +311,7 @@ export default async (Dependencies: {
 	const TryRegisterDecorationsProvider = (Attempt: number): void => {
 		if (RegisterDecorationsProvider()) return;
 
-		if (Attempt < 20) {
+		if (Attempt < 10) {
 			setTimeout(
 				() => TryRegisterDecorationsProvider(Attempt + 1),
 
@@ -329,12 +329,17 @@ export default async (Dependencies: {
 
 			if (!Provider || typeof Provider.Fire !== "function") return;
 
-			const Raw =
-				Payload?.resources ??
-				Payload?.uris ??
-				Payload?.Uris ??
-				Payload?.Resources ??
-				Payload;
+			const HasResources =
+				Payload &&
+				typeof Payload === "object" &&
+				Object.prototype.hasOwnProperty.call(Payload, "resources");
+
+			const Raw = HasResources
+				? Payload.resources
+				: (Payload?.uris ??
+					Payload?.Uris ??
+					Payload?.Resources ??
+					Payload);
 
 			if (Raw === null || Raw === undefined) {
 				Provider.Fire(undefined);

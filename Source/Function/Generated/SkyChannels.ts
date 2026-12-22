@@ -56,6 +56,7 @@ export type SkyChannelName =
 	| "sky://output/clear"
 	| "sky://output/create"
 	| "sky://output/dispose"
+	| "sky://output/hide"
 	| "sky://output/replace"
 	| "sky://output/reveal"
 	| "sky://output/show"
@@ -593,6 +594,13 @@ export const SkyChannels: ReadonlyArray<{
 			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
 		],
 		"ListenedFromSky": true
+	},
+	{
+		"Name": "sky://output/hide",
+		"EmittedFrom": [
+			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/OutputHide.rs"
+		],
+		"ListenedFromSky": false
 	},
 	{
 		"Name": "sky://output/replace",
@@ -1380,4 +1388,4 @@ export const SkyChannels: ReadonlyArray<{
 	}
 ] as const;
 
-export const SkyChannelCount = 150;
+export const SkyChannelCount = 151;

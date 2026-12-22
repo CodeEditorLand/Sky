@@ -820,23 +820,6 @@ export default async (Dependencies: {
 
 	if (typeof TauriInvoke() === "function") {
 		StartTestPolling();
-	} else {
-		// Tauri globals may appear after this installer runs; retry briefly.
-		let Attempts = 0;
-
-		const WaitForTauri = (): void => {
-			if (typeof TauriInvoke() === "function") {
-				StartTestPolling();
-
-				return;
-			}
-
-			Attempts += 1;
-
-			if (Attempts < 40) setTimeout(WaitForTauri, 500);
-		};
-
-		setTimeout(WaitForTauri, 500);
 	}
 
 	await Register("sky://tests/diff", (Payload: any) => {

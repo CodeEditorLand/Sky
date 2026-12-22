@@ -186,8 +186,7 @@ export default async (Dependencies: {
 
 		const ID = String(id ?? handle ?? "");
 
-		if (cancellable === true && StartCancellableProgress(ID, title))
-			return;
+		if (cancellable === true && StartCancellableProgress(ID, title)) return;
 
 		ShowProgress(ID, title, cancellable);
 	};

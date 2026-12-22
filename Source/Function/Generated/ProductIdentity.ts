@@ -67,9 +67,9 @@ export const ProductServerDataFolderName: string = ".fcd-server";
 /** Extension gallery configuration */
 
 export const ProductExtensionsGallery = {
-  "itemUrl": "https://open-vsx.org/extension",
-  "resourceUrlTemplate": "https://open-vsx.org/files/{publisher}/{name}/{version}/{path}",
-  "serviceUrl": "https://open-vsx.org/api"
+  "itemUrl": "https://open-vsx.org/vscode/item",
+  "resourceUrlTemplate": "https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}",
+  "serviceUrl": "https://open-vsx.org/vscode/gallery"
 } as const;
 
 /** Complete product configuration object */
@@ -90,9 +90,9 @@ export const ProductConfiguration = {
   "enableTelemetry": false,
   "extensionEnabledApiProposals": {},
   "extensionsGallery": {
-    "itemUrl": "https://open-vsx.org/extension",
-    "resourceUrlTemplate": "https://open-vsx.org/files/{publisher}/{name}/{version}/{path}",
-    "serviceUrl": "https://open-vsx.org/api"
+    "itemUrl": "https://open-vsx.org/vscode/item",
+    "resourceUrlTemplate": "https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}",
+    "serviceUrl": "https://open-vsx.org/vscode/gallery"
   },
   "introductoryVideosUrl": "",
   "keyboardShortcutsUrlLinux": "",

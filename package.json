@@ -26,7 +26,7 @@
 	],
 	"scripts": {
 		"Run": "astro dev --host",
-		"prepublishOnly": "\"${MaintainBinary:-../../Target/debug/Maintain}\" Pages --Variant \"${Variant:-}\"",
+		"prepublishOnly": "sh Source/prepublishOnly.sh",
 		"test": "vitest --run",
 		"type-check": "tsc --noEmit -p tsconfig.check.json"
 	},

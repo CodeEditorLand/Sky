@@ -92,6 +92,15 @@ single Route manifest (`@codeeditorland/wind/Target/Configuration/Route.js` +
 `RouteCatalog.js`), so the route that emits pages and the page that renders a
 component cannot drift.
 
+Sky is what users see when they open Land. It renders the full `VS Code`
+workbench: the editor, side bar, activity bar, status bar and panels. Themes,
+icons and UI contributions from extensions appear in the same places they do in
+`VS Code`.
+
+The same codebase renders every shell. Users can run Land in the desktop window,
+in the browser, or through a node-served page. Each shell loads the same
+workbench tree.
+
 `Sky` is engineered to:
 
 1. **Render the Editor UI** - Display the full `VS Code` `workbench` with high
@@ -124,109 +133,130 @@ graph LR
 
 ## Key Features 🌌
 
-**Shell Variants, Routed Once** - Ten variants are declared in
-`Source/Shell/RouteShell.ts` as `ShellTable`: each row maps a shell onto Wind's
-single Route manifest (`RouteCatalog[RouteID].Shape` - `Shell`/`Workbench`/
-`ExtensionHost`/`Transport`/`Compile` are read, never copied) plus the route ids
-the shell serves, its page URL and its bundled pack. `Source/Shell/Variants.ts`
-is a thin facade over `RouteShell`; `Source/pages/[...Variant].astro` emits
-pages from `PagesFor()` - the selected variant, or for `LandRoute` the route's
-shell page plus `Mountain/WebviewHost` for Tauri routes and the matching bundled
-page when `Boot=true` and `Pack` lists it. `Active()` resolves `Variant` (name
-or alias, case-insensitive), else `LandRoute` through Wind's `ResolveRoute`,
-else the legacy `Mountain`/`Electron`/`BrowserProxy` flags, else `Browser`; the
-workbench layout (`WorkbenchTypeOf`), embedder (`EmbedderOf`) and bundled pack
-(`BundledVariantFor`) derive from the row's Wind route shape. `RouteShell` is
-the only shell module that reads the shell/variant env flags; the pages and
-`Shell/*.astro` import its helpers, and an unknown `Variant` is a build error
-naming the known variants rather than an empty shell. `astro.config.ts` consumes
-`RouteShell` too: `BundledVariants` is `BundledPages`, `Pack` is parsed by
-`PackList` (unknown pack names refused naming the known packs), `PackForRoute`
-derives the packs from `LandRoute` when `Pack` is unset, and an explicit
-`Variant` is canonicalised/validated through `Canonical` before any page builds.
+- **Shell Variants, Routed Once.**
 
-| Variant                  | Description                                                                                                   |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| **Browser**              | Browser workbench, no backend providers (A1)                                                                  |
-| **BrowserProxy**         | Browser workbench with the Mountain service proxy                                                             |
-| **Electron**             | Electron workbench with WKWebView polyfills (`requestIdleCallback`, `queryLocalFonts`, `__name`, `Blob`) (A3) |
-| **Mountain**             | Browser workbench with Mountain-backed providers via the full IPC chain (A2, recommended)                     |
-| **Node**                 | Node-served product shell: renders the workbench template at `out/vs/code/browser/workbench/workbench.html`   |
-| **Bundled/Browser**      | Pre-compiled browser chunk under `Target/Static/Bundled/`                                                     |
-| **Bundled/Electron**     | Pre-compiled Electron chunk                                                                                   |
-| **Bundled/Sessions**     | Bundled sessions entry                                                                                        |
-| **Bundled/Workbench**    | Bundled workbench entry                                                                                       |
-| **Mountain/WebviewHost** | Shell page for `Tauri` extension webview windows, served at `/Mountain/WebviewHost.html`                      |
+    Ten variants are declared in `Source/Shell/RouteShell.ts` as `ShellTable`.
+    Each row maps a shell onto Wind's single Route manifest
+    (`RouteCatalog[RouteID].Shape` - `Shell`/`Workbench`/`ExtensionHost`/
+    `Transport`/`Compile` are read, never copied) plus the route ids the shell
+    serves, its page URL and its bundled pack. `Source/Shell/Variants.ts` is a
+    thin facade over `RouteShell`. `Source/pages/[...Variant].astro` emits pages
+    from `PagesFor()` - the selected variant, or for `LandRoute` the route's
+    shell page plus `Mountain/WebviewHost` for Tauri routes and the matching
+    bundled page when `Boot=true` and `Pack` lists it. `Active()` resolves
+    `Variant` (name or alias, case-insensitive), else `LandRoute` through Wind's
+    `ResolveRoute`, else the legacy `Mountain`/`Electron`/`BrowserProxy` flags,
+    else `Browser`. The workbench layout (`WorkbenchTypeOf`), embedder
+    (`EmbedderOf`) and bundled pack (`BundledVariantFor`) derive from the row's
+    Wind route shape. `RouteShell` is the only shell module that reads the
+    shell/variant env flags. The pages and `Shell/*.astro` import its helpers,
+    and an unknown `Variant` is a build error naming the known variants rather
+    than an empty shell. `astro.config.ts` consumes `RouteShell` too:
+    `BundledVariants` is `BundledPages`, `Pack` is parsed by `PackList` (unknown
+    pack names refused naming the known packs), `PackForRoute` derives the packs
+    from `LandRoute` when `Pack` is unset, and an explicit `Variant` is
+    canonicalised/validated through `Canonical` before any page builds.
 
-**Node Shell as Declared Facts** - `Source/Shell/Node.astro` renders from
-`Source/Shell/Node.ts`, which declares what a node-served page must agree with
-the server about: `BaseSlot` (`WORKBENCH_WEB_BASE_URL`), `Entry`
-(`out/vs/code/browser/workbench/workbench.js`), `Placement`
-(`out/vs/code/browser/workbench/workbench.html`), the six `Slots`
-`renderWorkbenchTemplate` substitutes (`WORKBENCH_WEB_BASE_URL`,
-`WORKBENCH_WEB_CONFIGURATION`, `WORKBENCH_NLS_URL`,
-`WORKBENCH_NLS_FALLBACK_URL`, `WORKBENCH_AUTH_SESSION`,
-`WORKBENCH_SCRIPT_NONCE`), `Style`
-(`out/vs/code/browser/workbench/workbench.css`) and `TemplateFile`
-(`vs/code/browser/workbench/workbench.html`). The page and Rest's placement read
-the same declaration, and a missing slot is checked rather than trusted.
+    | Variant                  | Description                                                                                                   |
+    | ------------------------ | ------------------------------------------------------------------------------------------------------------- |
+    | **Browser**              | Browser workbench, no backend providers (A1)                                                                  |
+    | **BrowserProxy**         | Browser workbench with the Mountain service proxy                                                             |
+    | **Electron**             | Electron workbench with WKWebView polyfills (`requestIdleCallback`, `queryLocalFonts`, `__name`, `Blob`) (A3) |
+    | **Mountain**             | Browser workbench with Mountain-backed providers via the full IPC chain (A2, recommended)                     |
+    | **Node**                 | Node-served product shell: renders the workbench template at `out/vs/code/browser/workbench/workbench.html`   |
+    | **Bundled/Browser**      | Pre-compiled browser chunk under `Target/Static/Bundled/`                                                     |
+    | **Bundled/Electron**     | Pre-compiled Electron chunk                                                                                   |
+    | **Bundled/Sessions**     | Bundled sessions entry                                                                                        |
+    | **Bundled/Workbench**    | Bundled workbench entry                                                                                       |
+    | **Mountain/WebviewHost** | Shell page for `Tauri` extension webview windows, served at `/Mountain/WebviewHost.html`                      |
 
-**SkyBridge Event Router** - `Source/Function/Sky/Bridge.ts` (1,038 lines)
-subscribes to `Mountain`'s `sky://` events and routes them to `VS Code`
-workbench APIs or direct DOM updates, with one submodule per concern under
-`Source/Function/Sky/Bridge/`: `Correlation`, `InstallBootMarks`,
-`InstallDeadChannelListeners`, `InstallWebView`, `InstallEditorOperations`,
-`InstallCommands`, `InstallStatusbar`, `InstallSCM`, `InstallSearch`,
-`InstallTests`, `InstallTreeView`, `InstallUIRequests`, `ApplyHTMLToWebView`,
-`BuildOpenArg`, `CelDispatchTracking`, `Notification`, `OutputChannels`,
-`ProbeServices`, `Progress`, `Relay`, `ReplayEvents`. Channel names are not
-hand-typed: `Bridge.ts` imports `SkyEvent` from
-`@codeeditorland/wind/Target/IPC/SkyEvent.js`, the TS mirror of
-`Common/IPC/SkyEvent.rs`, so drift against Mountain's Rust enum fails at
-type-check time.
+- **Node Shell as Declared Facts.**
 
-**Generated Channel Inventory** - `Source/Function/Generated/SkyChannels.ts` is
-written by `Maintain Codegen Sync` and mirrors every
-`Mountain.emit("sky://...")` call site: a `SkyChannelName` union of 127 entries,
-each marked with whether Sky has a listener installed. It is autogenerated -
-never edited by hand.
+    `Source/Shell/Node.astro` renders from `Source/Shell/Node.ts`, which
+    declares what a node-served page must agree with the server about:
+    `BaseSlot` (`WORKBENCH_WEB_BASE_URL`), `Entry`
+    (`out/vs/code/browser/workbench/workbench.js`), `Placement`
+    (`out/vs/code/browser/workbench/workbench.html`), the six `Slots`
+    `renderWorkbenchTemplate` substitutes (`WORKBENCH_WEB_BASE_URL`,
+    `WORKBENCH_WEB_CONFIGURATION`, `WORKBENCH_NLS_URL`,
+    `WORKBENCH_NLS_FALLBACK_URL`, `WORKBENCH_AUTH_SESSION`,
+    `WORKBENCH_SCRIPT_NONCE`), `Style`
+    (`out/vs/code/browser/workbench/workbench.css`) and `TemplateFile`
+    (`vs/code/browser/workbench/workbench.html`). The page and Rest's placement
+    read the same declaration, and a missing slot is checked rather than
+    trusted.
 
-**Polyfill Layer** - `Source/Function/Polyfill/` fills the gaps between a
-browser/WKWebView and Node: `Claim.ts`, `Tauri.ts` (the Tauri accessor),
-`File/Protocol/Shim.ts` (`vscode-file://`, `vscode-userdata://`,
-`vscode-resource://`, `vscode-remote://`, `file://`), `IPC/Renderer/Shim.ts`,
-`Process/Polyfill.ts` and `Telemetry.ts`. `Workbench/Electron/Polyfills.ts` is
-the loader. Silent catches route through
-`globalThis.__LAND_POLYFILL_TELEMETRY__`, installed by `Telemetry.ts`; the
-PostHog bridge is decommissioned and telemetry is dev-only and opt-in, so the
-hook is a no-op unless a dev collector is enabled.
+- **SkyBridge Event Router.**
 
-**Shared Content Security Policy** - One builder, `Source/Function/CSP.ts`, owns
-the directive table (`ContentSecurityPolicyConfiguration`,
-`BuildContentSecurityPolicy`, the pre-built `ContentSecurityPolicy`). Each shell
-page (`Shell/Browser.astro`, `Shell/BrowserProxy.astro`, `Shell/Electron.astro`,
-`Shell/Mountain.astro`) and `pages/index.astro` emits its own
-`<meta http-equiv="Content-Security-Policy">` from that single policy.
-`Function/Markup/Base.astro` carries the document skeleton, the
-`_VSCODE_FILE_ROOT` bootstrap and the `__name` helper - not the policy.
+    `Source/Function/Sky/Bridge.ts` (1,038 lines) subscribes to `Mountain`'s
+    `sky://` events and routes them to `VS Code` workbench APIs or direct DOM
+    updates. It has one submodule per concern under
+    `Source/Function/Sky/Bridge/`: `Correlation`, `InstallBootMarks`,
+    `InstallDeadChannelListeners`, `InstallWebView`, `InstallEditorOperations`,
+    `InstallCommands`, `InstallStatusbar`, `InstallSCM`, `InstallSearch`,
+    `InstallTests`, `InstallTreeView`, `InstallUIRequests`,
+    `ApplyHTMLToWebView`, `BuildOpenArg`, `CelDispatchTracking`, `Notification`,
+    `OutputChannels`, `ProbeServices`, `Progress`, `Relay`, `ReplayEvents`.
+    Channel names are not hand-typed: `Bridge.ts` imports `SkyEvent` from
+    `@codeeditorland/wind/Target/IPC/SkyEvent.js`, the TS mirror of
+    `Common/IPC/SkyEvent.rs`, so drift against Mountain's Rust enum fails at
+    type-check time.
 
-**Deep Wind Integration** - Consumes `Wind`'s `Electron` → `Tauri` compatibility
-layer directly. The `Workbench/*/Wind/Preload.ts` preload sets up the
-`ipcRenderer` bridge and `window.vscode` namespace before the `workbench` loads.
+- **Generated Channel Inventory.**
 
-**Build Pipeline** - `astro.config.ts` (1,323 lines) sets `outDir: "./Target"`,
-`publicDir: "./Public"`, the dev server on port 9999 with the checked-in
-`dev-server.pem` / `dev-server-key.pem`, and the `@playform/inline` and
-`@playform/compress` integrations (both skipped when `On` is set). The Rest tree
-is resolved through the `@codeeditorland/rest` package - `node_modules` links
-`Element/Rest` - never a sibling `../Rest/Target/...` path, so the workspace
-layout is declared once. Its `astro:build:done` hook invokes `Maintain Place`
-(`MaintainBinary`, or `Target/<profile>/Maintain`, profile ordered) to apply the
-declared placement rows, and a failed placement fails the build.
+    `Source/Function/Generated/SkyChannels.ts` is written by
+    `Maintain Codegen Sync` and mirrors every `Mountain.emit("sky://...")` call
+    site. It holds a `SkyChannelName` union of 127 entries, each marked with
+    whether Sky has a listener installed. It is autogenerated - never edited by
+    hand.
 
-**Static Delivery** - `Astro`'s static generation plus selective hydration keeps
-the JavaScript payload small; `publicDir` ships `Favicon/`, `Manifest.json` and
-`product.json`.
+- **Polyfill Layer.**
+
+    `Source/Function/Polyfill/` fills the gaps between a browser/WKWebView and
+    Node: `Claim.ts`, `Tauri.ts` (the Tauri accessor), `File/Protocol/Shim.ts`
+    (`vscode-file://`, `vscode-userdata://`, `vscode-resource://`,
+    `vscode-remote://`, `file://`), `IPC/Renderer/Shim.ts`,
+    `Process/Polyfill.ts` and `Telemetry.ts`. `Workbench/Electron/Polyfills.ts`
+    is the loader. Silent catches route through
+    `globalThis.__LAND_POLYFILL_TELEMETRY__`, installed by `Telemetry.ts`. The
+    PostHog bridge is decommissioned and telemetry is dev-only and opt-in, so
+    the hook is a no-op unless a dev collector is enabled.
+
+- **Shared Content Security Policy.**
+
+    One builder, `Source/Function/CSP.ts`, owns the directive table
+    (`ContentSecurityPolicyConfiguration`, `BuildContentSecurityPolicy`, the
+    pre-built `ContentSecurityPolicy`). Each shell page (`Shell/Browser.astro`,
+    `Shell/BrowserProxy.astro`, `Shell/Electron.astro`, `Shell/Mountain.astro`)
+    and `pages/index.astro` emits its own
+    `<meta http-equiv="Content-Security-Policy">` from that single policy.
+    `Function/Markup/Base.astro` carries the document skeleton, the
+    `_VSCODE_FILE_ROOT` bootstrap and the `__name` helper - not the policy.
+
+- **Deep Wind Integration.**
+
+    Consumes `Wind`'s `Electron` → `Tauri` compatibility layer directly. The
+    `Workbench/*/Wind/Preload.ts` preload sets up the `ipcRenderer` bridge and
+    `window.vscode` namespace before the `workbench` loads.
+
+- **Build Pipeline.**
+
+    `astro.config.ts` (1,323 lines) sets `outDir: "./Target"`,
+    `publicDir: "./Public"`, the dev server on port 9999 with the checked-in
+    `dev-server.pem` / `dev-server-key.pem`, and the `@playform/inline` and
+    `@playform/compress` integrations (both skipped when `On` is set). The Rest
+    tree is resolved through the `@codeeditorland/rest` package - `node_modules`
+    links `Element/Rest` - never a sibling `../Rest/Target/...` path, so the
+    workspace layout is declared once. Its `astro:build:done` hook invokes
+    `Maintain Place` (`MaintainBinary`, or `Target/<profile>/Maintain`, profile
+    ordered) to apply the declared placement rows, and a failed placement fails
+    the build.
+
+- **Static Delivery.**
+
+    `Astro`'s static generation plus selective hydration keeps the JavaScript
+    payload small; `publicDir` ships `Favicon/`, `Manifest.json` and
+    `product.json`.
 
 ---
 
@@ -286,7 +316,7 @@ graph LR
 
     subgraph WIND["Wind - Service Layer (same WebView)"]
         WindPreload["Preload.ts - ipcRenderer shim + window.vscode"]:::wind
-        WindServices["Effect/Layers/TauriLiveLayer - services"]:::wind
+        WindServices["Service/ - TauriMainProcessService + Mist transport"]:::wind
         SkyEvent["Target/IPC/SkyEvent.js"]:::wind
     end
 

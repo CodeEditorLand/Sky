@@ -194,9 +194,9 @@ keep a local `SurfaceTable` copy.
 ## Build
 
 - `pnpm Run` runs `astro dev --host`.
-- `pnpm prepublishOnly` invokes Maintain's `Pages` verb with the selected
-  `Variant`.
-- Sky has no `.sh` scripts.
+- `pnpm prepublishOnly` runs `sh Source/prepublishOnly.sh`, which resolves the
+  workspace `Maintain` binary (or `MaintainBinary`) and invokes its `Pages`
+  verb with the selected `Variant`.
 - Telemetry is OTLP only and dev opt-in; PostHog is decommissioned.
 
 ---

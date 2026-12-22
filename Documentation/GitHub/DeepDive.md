@@ -160,9 +160,9 @@ Telemetry is OTLP only and dev opt-in. `Function/Polyfill/Telemetry.ts` and
 ## Build
 
 - `pnpm Run` runs `astro dev --host`.
-- `pnpm prepublishOnly` invokes Maintain's `Pages` verb with the selected
-  `Variant`.
-- Sky has no `.sh` scripts.
+- `pnpm prepublishOnly` runs `sh Source/prepublishOnly.sh`, which resolves the
+  workspace `Maintain` binary (or `MaintainBinary`) and invokes its `Pages`
+  verb with the selected `Variant`.
 
 ---
 

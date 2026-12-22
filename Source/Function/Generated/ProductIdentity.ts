@@ -80,6 +80,7 @@ export const ProductConfiguration = {
   },
   "applicationName": "fiddee",
   "builtInExtensions": [],
+  "builtInExtensionsEnabledWithAutoUpdates": [],
   "commit": "dev",
   "darwinBundleIdentifier": "fcd.editor",
   "dataFolderName": ".fiddee",

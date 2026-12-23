@@ -10,7 +10,7 @@ import { HostInvoke } from "../../Polyfill/Host.js";
  * ## Contract
  *
  * - `default(<Dependencies>) -> Promise<void>`: registers editor decoration create/dispose handlers and the six `sky://output-channel/<Action>` relays.
- * - `sky://task/execute` and `sky://task/terminate` listeners are removed: those wires had no live emitter (the legacy `RPC/CocoonService/Task` handlers were unreachable), and the live Track task flow uses the workbench `ITaskService` directly and reports through `sky://task/completed`.
+ * - `sky://task/execute` and `sky://task/terminate` listeners are removed: those wires had no live emitter (the legacy `RPC/CocoonService/Task` handlers were unreachable). Mountain's Track task flow executes local/reverse tasks itself and reports start/end to Cocoon plus `sky://task/completed`; workbench-started tasks are not forwarded to Mountain (see Limits).
  * - `MUST` fan batched decoration payloads out one event per entry and fall back to the bare payload when no `batch` array is present.
  * - The six `sky://output-channel/<Action>` channels relay `cel:output-channel:<Action>` through `SimpleRelay`. They are intentionally forward-compatible listeners with no Mountain emitter and no `SkyEvent` variant; they are registered from a template literal, so `Derive::SkyChannel::Extract` does not record them and they are absent from the generated `SkyChannels.ts` catalog. Add an emitter and a `SkyEvent` variant together before promoting one to the catalog.
  * - The live output hide path is `sky://output/hide` (`SkyEvent.OutputHide`), owned by `InstallEditorAndOutput.ts`; the old `sky://output-channel/hide` special case (which executed `workbench.action.closePanel`) is removed because no emitter ever targeted it.
@@ -22,6 +22,7 @@ import { HostInvoke } from "../../Polyfill/Host.js";
  *
  * - Does not verify that a DOM listener exists for any `cel:*` event.
  * - Does not manage webview panels or apply edits; webview message relays live in `InstallWebView.ts`.
+ * - Workbench-started tasks are not reported to Mountain: `__CEL_SERVICES__.TaskService` / `Tasks` (the exposed `ITaskService`) only offers `onDidStateChange: Event<ITaskEvent>` (`Start`, `ProcessStarted`, `ProcessEnded`, `End`, `Terminated`, ...); it has no `onDidStartTask` / `onDidEndTask`, and Sky does not subscribe to it. Mountain has no task start/end route from Sky (`Track/Effect/CreateEffectForRequest/Task.rs` sends `$onDidStartTask` / `$onDidEndTask` only for tasks it executes itself), so tasks the user starts through the workbench `ITaskService` do not reach Cocoon's `tasks.onDidStartTask` / `onDidEndTask` or Mountain's task state. `sky://task/completed` is relayed only to the `cel:task:completed` DOM event. Wiring this needs a Sky `ITaskService.onDidStateChange` listener plus a Mountain task effect/route that updates task state and forwards the ext-host notifications.
  * - Decoration change notifications from the ext host (`MainThreadDecorationsShape.$onDidChange`) are forwarded by Mountain as `sky://decorations/changed` with `{ handle, resources }`; a `null` resource list refreshes every decoration. The provider still refreshes on file/SCM/document events as a fallback.
  *
  * Because: these channel groups share the same "Mountain emits, Sky fans out via CustomEvent" shape.
@@ -375,12 +376,13 @@ export default async (Dependencies: {
 
 	// `sky://task/execute` and `sky://task/terminate` were dead channels: their
 	// only emitters were the legacy unreachable typed gRPC handlers under
-	// `RPC/CocoonService/Task/`, while the live Track task flow starts workbench
-	// tasks through `ITaskService` and reports completion through
+	// `RPC/CocoonService/Task/`, while the live Track task flow executes
+	// local/reverse tasks in Mountain and reports completion through
 	// `sky://task/completed` (relayed by `InstallDeadChannelListeners`). Both
 	// listeners were removed together with their SkyEvent entries and catalog
 	// rows; every catalog row now has a live emitter and every listener a
-	// producer.
+	// producer. Workbench-started tasks through `ITaskService` are not
+	// forwarded to Mountain (see Limits).
 
 	// sky://workspace/applyEdit and sky://window/showTextDocument have real
 	// handlers in InstallEditorAndOutput.ts that wire BulkEditService and

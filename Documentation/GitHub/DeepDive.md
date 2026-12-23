@@ -2,8 +2,8 @@
 
 Sky is the UI shell and bridge layer of the Land ecosystem. It renders the
 editor interface inside the Tauri webview with Astro, consumes Wind's services
-and generated `SurfaceTable`, loads Rest's compiled workbench tree, and routes
-`sky://` events through `SkyBridge`.
+and route catalog, loads Rest's compiled workbench tree, and routes `sky://`
+events through `SkyBridge`.
 
 ---
 
@@ -24,7 +24,7 @@ graph TB
 
     subgraph "Wind - UI Services"
         WindServices["Wind services"]
-        SurfaceTable["Configuration/Generated/SurfaceTable.ts"]
+        RouteCatalog["Configuration/RouteCatalog.ts"]
         TauriIntegrations["Tauri IPC integrations"]
     end
 
@@ -37,7 +37,7 @@ graph TB
     Shells --> Workbenches
     Workbenches --> Functions
     Functions --> WindServices
-    SurfaceTable --> WindServices
+    RouteCatalog --> WindServices
     WindServices --> TauriIntegrations
     TauriIntegrations --> TauriEvents
     TauriEvents --> MountainCore
@@ -91,22 +91,26 @@ equivalent in `import.meta.env`, or `1`/`true` in `localStorage`.
 
 | Module                                | Registered channels / responsibility                                                 |
 | :------------------------------------ | :----------------------------------------------------------------------------------- |
+| `InstallBootMarks.ts`                 | `sky://diagnostic/get-boot-marks` -> `diagnostic:bootMarksResponse`                  |
 | `InstallCommands.ts`                  | `sky://command/execute`, `sky://command/register`, `sky://command/unregister`        |
+| `InstallDeadChannelListeners.ts`      | Handlers for channels that previously had no listener (configuration, extension lifecycle, security, status bar, terminal pids, tree-view UI state, workspace trust, window maximize) |
 | `InstallDebug.ts`                     | `sky://debug/*` session, console, DAP, and breakpoint channels                       |
 | `InstallDiagnostics.ts`               | Diagnostic and smoke-test channels                                                   |
-| `InstallEditorAndOutput.ts`           | `sky://workspace/applyEdit`, save channels, output-channel channels                  |
+| `InstallEditorAndOutput.ts`           | `sky://workspace/applyEdit`, save channels, output-channel channels (`create`, `append`, `clear`, `replace`, `show`, `hide`, `dispose`) |
 | `InstallEditorOperations.ts`          | Monaco content changes debounced to Mountain/Cocoon; `sky://editor/apply-text-edits` |
-| `InstallFanOut.ts`                    | Multi-subscriber fan-out for high-frequency events                                   |
+| `InstallFanOut.ts`                    | Multi-subscriber fan-out for high-frequency events; applies `sky://output/reveal` and `sky://theme/change` |
 | `InstallInlineCompletions.ts`         | Inline completion provider and IPC trigger                                           |
+| `InstallLanguageFeatures.ts`          | Wildcard Monaco language-feature providers forwarding `language:provide*` / `language:prepare*` (including the six newer channels) |
 | `InstallProgressTerminalWorkspace.ts` | `sky://progress/*`, `sky://terminal/*`, `sky://workspace/*`                          |
 | `InstallScm.ts`                       | `sky://scm/register`, `sky://scm/provider/changed`                                   |
 | `InstallSearch.ts`                    | `sky://search/*`                                                                     |
 | `InstallSimpleRelays.ts`              | DOM-event re-dispatchers and `sky://language/configure`                              |
 | `InstallStatusbar.ts`                 | `sky://statusbar/*`                                                                  |
-| `InstallTasksAndDecorations.ts`       | Task and decoration relays                                                           |
+| `InstallTasksAndDecorations.ts`       | Task and decoration relays; refreshes the `IDecorationsService` provider on `sky://decorations/changed` |
+| `InstallTests.ts`                     | `sky://tests/*` controller/run/profile/diff bridge into `ITestService` / `ITestProfileService` / `ITestResultService`; coverage is a DOM relay |
 | `InstallTreeView.ts`                  | Tree-view selection/expand/collapse and `sky://tree-view/reveal`                     |
 | `InstallUIRequests.ts`                | Message/QuickPick/InputBox round-trips                                               |
-| `InstallWebView.ts`                   | `sky://webview/message`, `sky://webview/dispose`                                     |
+| `InstallWebView.ts`                   | Webview panel/view/custom-editor channels, `sky://webview/message`, `sky://webview/dispose`, and serializer channels (`sky://webview/registerSerializer` / `unregisterSerializer`) |
 
 ---
 
@@ -144,9 +148,10 @@ hosts; there is no per-shell CSP copy.
 
 ## Wind SurfaceTable
 
-Wind is the sole owner of the generated surface tree
-(`Configuration/Generated/SurfaceTable.ts` and `Module.ts`). Sky resolves those
-files through `@codeeditorland/wind` and does not keep a local copy.
+Wind dropped its generated surface tree: `SurfaceTree::Elements()` is empty, so
+`Water Emit` no longer writes `Wind/Configuration/Generated/SurfaceTable.ts` or
+`Module.ts`. Sky resolves its workbench surface locally and does not keep a
+local copy.
 
 ---
 
@@ -170,7 +175,7 @@ Telemetry is OTLP only and dev opt-in. `Function/Polyfill/Telemetry.ts` and
 
 | Connecting Element | Direction     | Mechanism          | Description                                             |
 | :----------------- | :------------ | :----------------- | :------------------------------------------------------ |
-| **Wind**           | Inbound       | Direct import      | Sky consumes Wind services and generated `SurfaceTable` |
+| **Wind**           | Inbound       | Direct import      | Sky consumes Wind services and the route catalog        |
 | **Mountain**       | Bidirectional | Tauri IPC + Events | Commands via Tauri invoke; updates as `sky://` events   |
 | **Rest**           | Inbound       | Compiled package   | Workbench tree loaded from Rest                         |
 | **Cocoon**         | Via Mountain  | Vine gRPC relay    | Single-process Node extension host                      |

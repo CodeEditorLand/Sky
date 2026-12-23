@@ -17,6 +17,8 @@
  * - Retains every `asFile()` entry of a `tree.handleDrop` transfer under its `requestId` and `fileData.id` until the drop request settles, and answers `sky://tree-view/resolveDropFileData` UI requests with `{ buffer: base64 }` (or `null` when the request, view or file is unknown) through `ResolveUIRequest`.
  * - `GetServices()` exposes the workbench service bag under canonical aliases (`ViewsService`, `QuickInputService`, `ProgressService`, `EditorService`, `CommandService`, `SCMService`, `Tests`, `DecorationsService`, `OutputService`) without overwriting an exposed key, and `GetOrCreateChannel` registers the descriptor with `IOutputChannelRegistry` when that service is exposed before creating the live channel.
  * - Also installs the wildcard Monaco language-feature providers through `Bridge/InstallLanguageFeatures.ts` (and inline completions through `Bridge/InstallInlineCompletions.ts`); both are non-fatal and forward to Mountain's `language:*` IPC bridge.
+ * - Installs the comment-state mirror and viewlet bridge through `Bridge/InstallComments.ts`: `sky://comments/threads-changed` updates an in-memory controller/thread mirror, fans out `cel:comments:threads-changed`, and (when `__CEL_SERVICES__.Comment`/`CommentService` exposes `ICommentService`) registers bridge controllers and applies `updateComments` so the workbench Comments viewlet paints the mirrored threads. `revealThread` becomes the active/current thread; pre-install state is replayed by fetching Mountain's `sky:comments:snapshot` command on install and `cel:services-ready` (`CommentLoaded` -> `Synced`), and a local `__CEL_COMMENTS_SEED__`/`cel:comments:seed` seed remains supported.
+ * - Installs the notebook lifecycle mirror through `Bridge/InstallNotebooks.ts`: `sky://notebook/opened`, `sky://notebook/closed` and `sky://notebook/cell-status-bar` fan out as `cel:notebook:*` DOM events, a `cel:notebook:close` DOM event forwards `{ uri }` to Mountain's `sky:notebook:closed` IPC command, and the installer binds opened notebooks to the workbench notebook services exposed on `__CEL_SERVICES__` and drives save/kernel-source-action/variable/renderer-message requests through Mountain's `sky:notebook:*` IPC commands. `sky://notebook/editor-properties-changed` and `sky://notebook/document-changed` are forwarded to Cocoon (`ExtHostNotebookEditors$acceptEditorPropertiesChanged`/`$acceptEditorViewColumns`, `ExtHostNotebookDocuments$acceptModelChanged`), and workbench `INotebookEditor` selection/visible-range listeners forward directly. The kernel channels `sky://notebook/kernel-registered`/`kernel-updated`/`kernel-removed`/`kernel-affinity` register and update workbench kernels through `INotebookKernelService` (`NotebookKernel`/`NotebookKernelService`), forward execute/cancel to `ExtHostNotebookKernels$executeCells`/`$cancelCells`, mirror selection through `$acceptNotebookAssociation`, and apply kind 8/9 output `rawEvents` to the workbench notebook model.
  * - Sets `window.__CEL_SKY_BRIDGE_CLEANUP__`, which unlistens every registered channel, and calls it on `unload`.
  * - `invoke` is `CorrelateInvoke(TauriInvoke)`: every Mountain call carries a correlation id.
  *
@@ -25,7 +27,7 @@
  * - Event URIs come from Wind's `SkyEvent` table, the TypeScript mirror of Mountain's `SkyEvent` enum; channel-to-handler coverage lives in the sub-installers under `Bridge/`.
  * - Consumer-presence tracking and the services probe are diagnostics-only: they load at idle time and are skipped in a production build (`import.meta.env.PROD`).
  * - An exception thrown by a registered handler is reported to Mountain and swallowed; it does not reach the Tauri listener loop.
- * - `IOutputChannelRegistry` and `IDecorationsService` are not exposed by `Rest`'s `CELExposeAccessor` yet; the registry path is wired here but stays dormant until those keys appear in `__CEL_SERVICES__`.
+ * - `IOutputChannelRegistry` and `IDecorationsService` are exposed by `Rest`'s `CELExposeAccessor` as `OutputChannelRegistry` and `Decorations`/`DecorationsService`; the registry path is live when those keys appear in `__CEL_SERVICES__` and stays dormant on a host that omits them.
  */
 
 // Single source of truth for Mountain → Sky event URIs. Importing from
@@ -1749,11 +1751,12 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		// `sky://webview/registerCustomEditor`,
 		// `sky://webview/unregisterCustomEditor`.
 		//
-		// Started before `InstallTasksAndDecorations`: both register
-		// `sky://webview/message` and `sky://webview/post-message`, and the
-		// webview installer is the one that posts into the parked workbench
-		// webview. The dedupe guard keeps the first registration and skips
-		// the later DOM-relay duplicate.
+		// This installer is the sole owner of `sky://webview/message`,
+		// `sky://webview/post-message` and `sky://webview/dispose`: it posts
+		// into the parked workbench webview and dispatches the
+		// `cel:webview:*` DOM mirrors. `InstallTasksAndDecorations` no longer
+		// registers those channels, so the first-owner-wins dedupe guard has
+		// nothing to skip and install order cannot drop the webview handler.
 		RunInstaller("InstallWebView", async () =>
 			(await import("./Bridge/InstallWebView.js")).default({
 				ApplyHTMLToWebView,
@@ -1762,8 +1765,8 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			}),
 		),
 
-		// Tasks, decorations, workspace edits, output-channel lifecycle,
-		// webview message/post-message/dispose relays.
+		// Tasks, decorations, workspace edits and output-channel lifecycle.
+		// Webview message/post-message/dispose relays live in InstallWebView.
 		RunInstaller("InstallTasksAndDecorations", async () =>
 			(await import("./Bridge/InstallTasksAndDecorations.js")).default({
 				Register,
@@ -1803,10 +1806,10 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		// start/end/produce results, Mountain forwards the data via
 		// `sky://tests/*` channels. This bridge dispatches `cel:tests:*`
 		// DOM CustomEvents and probes `ITestService` in `__CEL_SERVICES__`.
-		// If `ITestService` is not exposed (current state), the bridge logs
-		// the gap and only dispatches DOM events. Once the workbench accessor
-		// plugin exposes `ITestService`, the Testing panel will render
-		// without code changes.
+		// If `ITestService` is not exposed (e.g. an older workbench), the
+		// bridge logs the gap and only dispatches DOM events. With
+		// `TestService`/`Tests` exposed by `CELExposeAccessor`, the Testing
+		// panel renders from the forwarded test state.
 		// Implementation in `Bridge/InstallTests.ts`.
 		RunInstaller("InstallTests", async () =>
 			(await import("./Bridge/InstallTests.js")).default({
@@ -1960,6 +1963,35 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 				Register,
 				ResolveUIRequest,
 				ShowNotification,
+			}),
+		),
+
+		// ---- Comments mirror ----
+		// Implementation in `Bridge/InstallComments.ts`. Mirrors Mountain's
+		// `sky://comments/threads-changed` snapshots, fans out
+		// `cel:comments:threads-changed`, and paints the workbench Comments
+		// viewlet through the exposed `ICommentService` (`Comment`/
+		// `CommentService`); `revealThread` is forwarded as the active thread.
+		RunInstaller("InstallComments", async () =>
+			(await import("./Bridge/InstallComments.js")).default({
+				Register,
+			}),
+		),
+
+		// ---- Notebook lifecycle mirror ----
+		// Implementation in `Bridge/InstallNotebooks.ts`. Mirrors Mountain's
+		// `sky://notebook/opened`, `sky://notebook/closed` and
+		// `sky://notebook/cell-status-bar` channels as `cel:notebook:*` DOM
+		// events, binds opened notebooks to the workbench notebook services
+		// (`Notebook`/`NotebookEditor`/`NotebookModelResolver` on
+		// `__CEL_SERVICES__`), forwards `cel:notebook:close` to Mountain's
+		// `sky:notebook:closed` close effect, and drives save
+		// (`cel:notebook:save` -> `trySaveNotebook`), kernel source-action and
+		// variable pulls, and renderer/kernel messages through Mountain's
+		// `sky:notebook:*` IPC commands.
+		RunInstaller("InstallNotebooks", async () =>
+			(await import("./Bridge/InstallNotebooks.js")).default({
+				Register,
 			}),
 		),
 	]);

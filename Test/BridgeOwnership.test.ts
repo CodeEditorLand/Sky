@@ -26,8 +26,9 @@
  * - `Output channel creation is live when the registry is exposed`: `Bridge.ts`
  *   calls `OutputChannelRegistry.registerChannel` through `EnsureOutputChannel`.
  * - `Services.d.ts declares the workbench service bag`: the output registry,
- *   decorations, views, quick input, progress, editor, command, test and SCM
- *   services are declared.
+ *   decorations, views, quick input, progress, editor, command, test
+ *   (`TestService`/`Tests`, `TestProfileService`/`TestProfiles`,
+ *   `TestResultService`/`TestResults`) and SCM services are declared.
  * - `MUST` fail on any violation; no silent skip.
  *
  * ## Limits
@@ -218,9 +219,23 @@ describe("Sky bridge channel ownership and wiring", () => {
 
 			"TestService",
 
+			"Tests",
+
+			"TestProfileService",
+
+			"TestProfiles",
+
+			"TestResultService",
+
+			"TestResults",
+
 			"SCM",
 
 			"SCMService",
+
+			"QuickDiff",
+
+			"QuickDiffService",
 		]) {
 			expect(ServicesSource, Service).toContain(`${Service}?:`);
 		}

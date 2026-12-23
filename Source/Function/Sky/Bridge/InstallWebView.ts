@@ -6,24 +6,27 @@
  * ## Contract
  *
  * - Registers handlers for `WebviewCreate`, `WebviewSetHTML`, `WebviewSetTitle`, `WebviewSetIconPath`, `WebviewUpdateView`, `WebviewSetOptions`, `WebviewPostMessage`, `WebviewMessage`, `WebviewRegisterView`, `WebviewUnregisterView`, `WebviewReveal`, `WebviewDispose`, `WebviewRegisterCustomEditor` and `WebviewUnregisterCustomEditor`.
- * - `WebviewCreate` reads `{ handle, viewType, title, options, iconPath }` or positional `args`, tries `__CEL_SERVICES__.WebviewPanels.openWebview` with origin `webview-panel-${ViewType}` and the payload icon as its fourth argument, stores `{ input, webview }` in `__CEL_WEBVIEW_VIEWS_BY_HANDLE__`, wires `onMessage` → `cocoon:notify` `webview.message`, `onWillDispose` → `webview.dispose`, active-editor changes → `webview.viewState`, and replays pending HTML; on failure stores a placeholder `{ _isPlaceholder: true, _pendingHtml }` with `html` getter/setter.
+ * - `WebviewCreate` reads `{ handle, viewType, title, options, iconPath }` or positional `args`, tries `__CEL_SERVICES__.WebviewPanels.openWebview` with origin `webview-panel-${ViewType}` and the payload icon as its fourth argument, stores `{ input, webview }` in `__CEL_WEBVIEW_VIEWS_BY_HANDLE__`, wires `onMessage` → `cocoon:notify` `webview.message` with the serialized message and base64 `buffers`, `onWillDispose` → `webview.dispose`, active-editor changes → `webview.viewState`, and replays pending HTML; on failure stores a placeholder `{ _isPlaceholder: true, _pendingHtml }` with `html` getter/setter.
  * - `WebviewSetHTML` relays `cel:webview:set-html`, caches HTML by viewId and handle in `__CEL_WEBVIEW_PENDING_HTML__`/`__CEL_WEBVIEW_PENDING_HTML_BY_HANDLE__`, and applies it through `ApplyHTMLToWebView` to a parked view; the first set-html logs a snapshot to `ToMountain` and `__CEL_LAST_SET_HTML_INFO__`.
  * - `WebviewSetTitle` calls `WebviewInput.setWebviewTitle` when the parked entry has an input, else `webview.setTitle`; `WebviewSetIconPath` revives `{light,dark}` URIs and assigns `WebviewInput.iconPath`; `WebviewUpdateView` resolves the parked view by viewId or handle and applies `title`/`description`/`badge`; `WebviewSetOptions` applies `contentOptions` to the parked overlay webview.
- * - `WebviewPostMessage` and `WebviewMessage` parse a JSON-string message, resolve the target by viewId or handle, and post into the workbench overlay webview.
- * - `WebviewRegisterView` normalises `[handle, viewId]` and `[extensionData, viewType, options]`, registers a resolver with `__CEL_SERVICES__.WebviewViews.register(ViewID, { resolve })`, stores the resolver disposable keyed by viewId, parks the resolved `WebviewView` by viewId and handle, replays pending HTML, forwards message/viewState/dispose notifications to Cocoon, and sends `cocoon:request` `webview.resolveView` with a 10 s timeout that always resolves; `WebviewUnregisterView` disposes that resolver.
- * - `WebviewRegisterCustomEditor` registers capabilities with `CustomEditor.registerCustomEditorCapabilities` and, when a selector and priority exist, registers glob patterns with `EditorResolver.registerEditor` using `priority.option` and a `createEditorInput` that throws to defer to the built-in factory.
- * - `sky://webview/registerSerializer` registers a `WebviewPanels.registerResolver` reviver for the view type: on restore it mints a panel handle, parks `{ input, webview }` in `__CEL_WEBVIEW_VIEWS_BY_HANDLE__`, forwards message/dispose notifications to Cocoon, and sends `cocoon:request` `webview.deserialize` with `{ handle, viewType, initData, position }`; `sky://webview/unregisterSerializer` disposes the reviver.
+ * - `WebviewPostMessage` and `WebviewMessage` resolve the target by viewId or handle, decode base64 `buffers` into ArrayBuffers, revive `$$vscode_array_buffer_reference$$` placeholders (the ext-host `serializeWebviewMessage` shape), and post the message with its transfer list into the workbench overlay webview; a JSON-string message without buffers keeps the plain `JSON.parse` fast path. `WebviewMessage` also dispatches the `cel:webview:message` DOM mirror for the legacy `{ method, panelId, params }` shape (this installer is the sole owner of the channel).
+ * - `WebviewRegisterView` normalises `[handle, viewId]` and `[extensionData, viewType, options]`, registers a resolver with `__CEL_SERVICES__.WebviewViews.register(ViewID, { resolve })`, stores the resolver disposable keyed by viewId, parks the resolved `WebviewView` by viewId and handle, replays pending HTML, subscribes to the workbench `onMessage` event (falling back to `onDidReceiveMessage`) and forwards message/viewState/dispose notifications to Cocoon with base64 `buffers`, and sends `cocoon:request` `webview.resolveView` with a 10 s timeout that always resolves; `WebviewUnregisterView` disposes that resolver.
+ * - `WebviewRegisterCustomEditor` registers capabilities with `CustomEditor.registerCustomEditorCapabilities`, registers a `WebviewPanels.registerResolver` reviver for the view type (excluded from the serializer reviver), and, when a selector and priority exist, registers glob patterns with `EditorResolver.registerEditor` using `priority.option` and a `createEditorInput` that throws to defer to the built-in factory. The reviver calls Mountain's `webview.customEditor.create` and `webview.customEditor.resolve` effects through `DispatchFrontendCommand` (so `CustomEditorProvider` state and the provider registry stay in sync), parks the resolved `{ input, webview }` by handle, forwards message/dispose/viewState to Cocoon, and on dispose calls `webview.customEditor.dispose`.
+ * - The custom-editor reviver also registers a lightweight `ICustomEditorModel` in `ICustomEditorService.models` before resolving: its `saveCustomEditor` / `saveCustomEditorAs` / `revert` call Mountain's `webview.customEditor.save` / `.saveAs` / `.revert` effects, and edits observed on the `cel:editor:applyEdits` DOM mirror push undo/redo elements (`webview.customEditor.undo` / `.redo` / `.disposeEdits`) so the workbench's save, revert, undo and redo commands reach the extension host while the dirty state reflects Mountain's `Edited`/`Saved`/`Reverted`/`Undone`/`Redone` phases.
+ * - `sky://webview/registerSerializer` registers a `WebviewPanels.registerResolver` reviver for the view type: on restore it mints a panel handle, parks `{ input, webview }` in `__CEL_WEBVIEW_VIEWS_BY_HANDLE__`, forwards message/dispose notifications to Cocoon (message buffers base64-encoded), and sends `cocoon:request` `webview.deserialize` with `{ handle, viewType, initData, position }`, where `initData.state` is the parsed `Webview.state` saved by the webview; `sky://webview/unregisterSerializer` disposes the reviver.
  * - `WebviewReveal` reveals panels through `WebviewPanels.revealWebview` (or `Editor.openEditor`) and views through `show`/`Views.openView`; `WebviewDispose` disposes the parked panel input before dropping the registry entries.
  * - `MUST` resolve panel/view handles from the payload or positional `args` so Cocoon and Mountain payload shapes both work.
  *
  * ## Limits
  *
- * - When `openWebview` is unavailable or throws, the placeholder never paints and only caches `_pendingHtml`.
+ * - When `openWebview` is unavailable or throws, `WebviewCreate` falls back to a non-painting placeholder `{ _isPlaceholder: true, _pendingHtml }` instead of failing the channel; the handle stays parked so later set-html/title/postMessage calls do not throw, HTML is only cached (`_pendingHtml` and the global pending-HTML maps) for a later real overlay to replay, and only the first-create `ToMountain` diagnostic reports `backedBy=placeholder`.
  * - The serializer reviver restores panels only when `__CEL_SERVICES__.WebviewPanels.registerResolver` is exposed; the panel title/options come from the revived `WebviewInput` and the ext host still needs a registered serializer for the view type.
- * - `$postMessage` ArrayBuffer arguments are not transferred; only the message payload crosses the bridge.
+ * - Binary payloads rely on the base64 codec (`Buffer` when present, else `btoa`/`atob`); without either codec the binary buffers are dropped and the message still crosses as plain JSON. Webview→ext messages are serialized on the Sky side with the same `$$vscode_array_buffer_reference$$` placeholders the ext host produces, so Cocoon's `$onMessage` receives a JSON string plus real `VSBuffer` entries.
  * - `WebviewUnregisterCustomEditor` disposes every registered capability when the payload carries no view type.
  * - The reverse RPC `cocoon:request webview.resolveView` depends on a Cocoon-side handler; without it the resolver still resolves after its 10 s timeout and a later set-html repaints the view.
- * - Sky does not yet trigger custom-editor save/resolve reverse RPCs from the workbench custom-editor UI; only capabilities and editor-resolver registration are provided here. Cocoon maps Mountain's `ExtHostCustomEditors$onSaveCustomDocument`/`$resolveCustomEditor` legacy notifications when Mountain sends them.
+ * - The custom-editor model is a lightweight Sky-side working copy, not vanilla's `MainThreadCustomEditorModel`: it mirrors edit ids and dirty/save state from Mountain's `sky://editor/apply-text-edits` metadata but does not persist backups (`canHotExit` is false), and untitled save-as depends on the workbench's own dialog before `saveCustomEditorAs` is called. When `ICustomEditorService.models` or `IUndoRedoService` is not exposed, the model/undo wiring is skipped and the corresponding workbench command has no target; the ext-host relays still carry no document text, so the `edits` array in `sky://editor/apply-text-edits` stays empty for custom editors and the extension updates its webview content over the webview channels.
+ * - For custom editors, `webview.message`, `webview.viewState` and `webview.dispose` still travel through `cocoon:notify` directly (Mountain's custom-editor mirror does not track per-message traffic); only create/resolve/dispose-document/save/save-as/undo/redo/revert/dispose-edits go through Mountain's `webview.customEditor.*` effects.
+ * - Custom-editor navigation/outline has no Sky consumer yet (the workbench `ICustomTextEditorNavigation` surface is a proposed API): the reviver does not request Mountain's `ResolveCustomTextEditorNavigation`/`DisposeCustomTextEditorNavigation`/`RevealCustomTextEditorRange`/`CaptureCustomTextEditorViewState`/`RestoreCustomTextEditorViewState`/`ReleaseCustomTextEditorViewState`/`ResolveCustomEditorOutline` helpers (the Cocoon reverse routes are mapped), does not install an `ICustomTextEditorNavigation` on the `CustomEditorInput`, and does not call the workbench custom-editor outline resolver, so the workbench's custom-editor navigation/outline UI is not populated. Mountain still stores outline/selection snapshots and emits them on `sky://editor/apply-text-edits` for Sky observers. Wiring this needs a Sky-side navigation/outline consumer plus a Mountain effect/command for the outline resolve; both are absent.
  * - Most handler failures are swallowed; diagnostic output goes through `ToMountain`.
  */
 
@@ -34,6 +37,514 @@ import { TauriInvoke } from "../../Polyfill/Tauri.js";
 import { ToMountain } from "./Diagnostic.js";
 
 import { Relay } from "./Relay.js";
+
+// ---- Webview binary message codec ----
+//
+// The vanilla ext host serializes ArrayBuffer/typed-array payloads as
+// `$$vscode_array_buffer_reference$$` placeholders plus a trailing list of
+// buffers (`ExtHostWebview.postMessage`). Across Land's JSON/Tauri hops those
+// buffers travel as base64 strings: Mountain forwards the ext-host `buffers`
+// array on `sky://webview/post-message`, and Sky revives the references into
+// real ArrayBuffers before handing the message to the workbench webview. In
+// the other direction the workbench `onMessage` event delivers
+// `{ message, transfer }`; Sky serializes the message the same way (placeholder
+// objects) and base64-encodes the extracted buffers into `buffers` so
+// Cocoon's `ExtHostWebviews.$onMessage(handle, jsonMessage, buffers)` receives
+// real `VSBuffer` entries.
+
+/** Numeric `WebviewMessageArrayBufferViewType` values from extHost.protocol. */
+const WebviewArrayBufferViewTypes: Record<string, number> = {
+	BigInt64Array: 10,
+	BigUint64Array: 11,
+	Float32Array: 8,
+	Float64Array: 9,
+	Int16Array: 4,
+	Int32Array: 6,
+	Int8Array: 1,
+	Uint16Array: 5,
+	Uint32Array: 7,
+	Uint8Array: 2,
+	Uint8ClampedArray: 3,
+};
+
+/** Base64-encodes bytes, using Node `Buffer` when present and `btoa` otherwise. */
+function EncodeBytesBase64(Bytes: Uint8Array): string {
+	const NodeBuffer = (globalThis as any).Buffer;
+
+	if (NodeBuffer?.from) {
+		return NodeBuffer.from(
+			Bytes.buffer,
+			Bytes.byteOffset,
+			Bytes.byteLength,
+		).toString("base64");
+	}
+
+	const Btoa = (globalThis as any).btoa;
+
+	if (typeof Btoa === "function") {
+		let Binary = "";
+
+		const Chunk = 0x2000;
+
+		for (let Offset = 0; Offset < Bytes.length; Offset += Chunk) {
+			const Part = Bytes.subarray(Offset, Offset + Chunk);
+
+			for (let Index = 0; Index < Part.length; Index += 1) {
+				Binary += String.fromCharCode(Part[Index]!);
+			}
+		}
+
+		return Btoa(Binary);
+	}
+
+	throw new Error("Sky:Webview:Base64Unavailable");
+}
+
+/** Decodes a base64 string into bytes (`undefined` when no codec is available). */
+function DecodeBase64(Base64: string): Uint8Array | undefined {
+	const NodeBuffer = (globalThis as any).Buffer;
+
+	if (NodeBuffer?.from) {
+		return new Uint8Array(NodeBuffer.from(Base64, "base64"));
+	}
+
+	const Atob = (globalThis as any).atob;
+
+	if (typeof Atob === "function") {
+		try {
+			const Binary = Atob(Base64);
+
+			const Decoded = new Uint8Array(Binary.length);
+
+			for (let Index = 0; Index < Binary.length; Index += 1) {
+				Decoded[Index] = Binary.charCodeAt(Index);
+			}
+
+			return Decoded;
+		} catch {
+			return undefined;
+		}
+	}
+
+	return undefined;
+}
+
+/** Extracts bytes from a base64 string, ArrayBuffer, view, VSBuffer-like or byte array. */
+function BufferBytes(Value: unknown): Uint8Array | undefined {
+	if (Value === null || Value === undefined) return undefined;
+
+	if (typeof Value === "string") return DecodeBase64(Value);
+
+	if (typeof ArrayBuffer !== "undefined" && Value instanceof ArrayBuffer) {
+		return new Uint8Array(Value);
+	}
+
+	if (ArrayBuffer.isView(Value)) {
+		return new Uint8Array(Value.buffer, Value.byteOffset, Value.byteLength);
+	}
+
+	if (Array.isArray(Value)) {
+		if (Value.every((Each) => typeof Each === "number")) {
+			return Uint8Array.from(Value as number[]);
+		}
+
+		return undefined;
+	}
+
+	if (typeof Value === "object") {
+		const Record = Value as Record<string, unknown>;
+
+		if (Record["buffer"] !== undefined) {
+			const FromBuffer = BufferBytes(Record["buffer"]);
+
+			if (FromBuffer) return FromBuffer;
+		}
+
+		if (typeof Record["base64"] === "string") {
+			return DecodeBase64(Record["base64"]);
+		}
+
+		if (typeof Record["data"] === "string") {
+			return DecodeBase64(Record["data"]);
+		}
+
+		if (Record["data"] !== undefined) {
+			const FromData = BufferBytes(Record["data"]);
+
+			if (FromData) return FromData;
+		}
+
+		if (typeof Record["bytes"] === "string") {
+			return DecodeBase64(Record["bytes"]);
+		}
+
+		if (Record["bytes"] !== undefined) {
+			const FromBytes = BufferBytes(Record["bytes"]);
+
+			if (FromBytes) return FromBytes;
+		}
+	}
+
+	return undefined;
+}
+
+/** Normalizes a `buffers`/`transfer`/`arrayBuffers` value to byte arrays. */
+function WebviewBufferList(Value: unknown): Uint8Array[] {
+	if (Value === null || Value === undefined) return [];
+
+	if (Array.isArray(Value)) {
+		if (
+			Value.length > 0 &&
+			Value.every((Each) => typeof Each === "number")
+		) {
+			return [Uint8Array.from(Value as number[])];
+		}
+
+		const Out: Uint8Array[] = [];
+
+		for (const Each of Value) {
+			const Bytes = BufferBytes(Each);
+
+			if (Bytes) Out.push(Bytes);
+		}
+
+		return Out;
+	}
+
+	if (typeof Value === "object") {
+		const Record = Value as Record<string, unknown>;
+
+		if (Record["buffers"] !== undefined) {
+			return WebviewBufferList(Record["buffers"]);
+		}
+
+		if (Record["transfer"] !== undefined) {
+			return WebviewBufferList(Record["transfer"]);
+		}
+
+		if (Record["arrayBuffers"] !== undefined) {
+			return WebviewBufferList(Record["arrayBuffers"]);
+		}
+	}
+
+	const Single = BufferBytes(Value);
+
+	return Single ? [Single] : [];
+}
+
+/** Copies byte arrays into freshly owned ArrayBuffers. */
+function WebviewArrayBuffers(BytesList: Uint8Array[]): ArrayBuffer[] {
+	return BytesList.map((Bytes) => {
+		const Copy = new Uint8Array(Bytes.byteLength);
+
+		Copy.set(Bytes);
+
+		return Copy.buffer;
+	});
+}
+
+/** Builds a `JSON.parse` reviver that restores ArrayBuffer/typed-array references. */
+function ArrayBufferReviver(
+	ArrayBuffers: ArrayBuffer[],
+): ((Key: string, Value: any) => any) | undefined {
+	if (ArrayBuffers.length === 0) return undefined;
+
+	const BigInt64 = (globalThis as any).BigInt64Array;
+
+	const BigUint64 = (globalThis as any).BigUint64Array;
+
+	return (_Key: string, Value: any) => {
+		if (
+			Value === null ||
+			typeof Value !== "object" ||
+			Value["$$vscode_array_buffer_reference$$"] !== true
+		) {
+			return Value;
+		}
+
+		const ArrayBufferValue = ArrayBuffers[Value.index];
+
+		if (!(ArrayBufferValue instanceof ArrayBuffer)) return Value;
+
+		const View = Value.view;
+
+		if (!View || typeof View !== "object") return ArrayBufferValue;
+
+		const Offset = typeof View.byteOffset === "number" ? View.byteOffset : 0;
+
+		const Length = typeof View.byteLength === "number" ? View.byteLength : 0;
+
+		switch (View.type) {
+			case WebviewArrayBufferViewTypes.Int8Array:
+				return new Int8Array(ArrayBufferValue, Offset, Length / 1);
+
+			case WebviewArrayBufferViewTypes.Uint8Array:
+				return new Uint8Array(ArrayBufferValue, Offset, Length / 1);
+
+			case WebviewArrayBufferViewTypes.Uint8ClampedArray:
+				return new Uint8ClampedArray(ArrayBufferValue, Offset, Length / 1);
+
+			case WebviewArrayBufferViewTypes.Int16Array:
+				return new Int16Array(ArrayBufferValue, Offset, Length / 2);
+
+			case WebviewArrayBufferViewTypes.Uint16Array:
+				return new Uint16Array(ArrayBufferValue, Offset, Length / 2);
+
+			case WebviewArrayBufferViewTypes.Int32Array:
+				return new Int32Array(ArrayBufferValue, Offset, Length / 4);
+
+			case WebviewArrayBufferViewTypes.Uint32Array:
+				return new Uint32Array(ArrayBufferValue, Offset, Length / 4);
+
+			case WebviewArrayBufferViewTypes.Float32Array:
+				return new Float32Array(ArrayBufferValue, Offset, Length / 4);
+
+			case WebviewArrayBufferViewTypes.Float64Array:
+				return new Float64Array(ArrayBufferValue, Offset, Length / 8);
+
+			case WebviewArrayBufferViewTypes.BigInt64Array:
+				return typeof BigInt64 === "function"
+					? new BigInt64(ArrayBufferValue, Offset, Length / 8)
+					: Value;
+
+			case WebviewArrayBufferViewTypes.BigUint64Array:
+				return typeof BigUint64 === "function"
+					? new BigUint64(ArrayBufferValue, Offset, Length / 8)
+					: Value;
+
+			default:
+				return ArrayBufferValue;
+		}
+	};
+}
+
+/**
+ * Serializes one workbench webview message for the ext host, extracting
+ * ArrayBuffer/typed-array payloads into base64 `buffers` and replacing them
+ * with `$$vscode_array_buffer_reference$$` placeholders.
+ */
+function SerializeWebviewMessageForExt(Message: unknown): {
+	message: unknown;
+	buffers: string[];
+} {
+	const ArrayBuffers: ArrayBuffer[] = [];
+
+	const AddBuffer = (Buffer: ArrayBuffer): number => {
+		let Index = ArrayBuffers.indexOf(Buffer);
+
+		if (Index < 0) {
+			Index = ArrayBuffers.length;
+
+			ArrayBuffers.push(Buffer);
+		}
+
+		return Index;
+	};
+
+	const Replacer = (_Key: string, Value: unknown): unknown => {
+		if (typeof ArrayBuffer !== "undefined" && Value instanceof ArrayBuffer) {
+			return {
+				$$vscode_array_buffer_reference$$: true,
+				index: AddBuffer(Value),
+			};
+		}
+
+		if (ArrayBuffer.isView(Value)) {
+			const Type =
+				WebviewArrayBufferViewTypes[(Value as any).constructor.name];
+
+			if (Type !== undefined) {
+				return {
+					$$vscode_array_buffer_reference$$: true,
+					index: AddBuffer(Value.buffer as ArrayBuffer),
+					view: {
+						byteLength: Value.byteLength,
+						byteOffset: Value.byteOffset,
+						type: Type,
+					},
+				};
+			}
+		}
+
+		return Value;
+	};
+
+	try {
+		const Json = JSON.stringify(Message, Replacer);
+
+		const Serialized = Json === undefined ? null : JSON.parse(Json);
+
+		const Buffers: string[] = [];
+
+		for (const Buffer of ArrayBuffers) {
+			Buffers.push(EncodeBytesBase64(new Uint8Array(Buffer)));
+		}
+
+		return { buffers: Buffers, message: Serialized };
+	} catch {
+		try {
+			const Json = JSON.stringify(Message);
+
+			return {
+				buffers: [],
+				message: Json === undefined ? null : JSON.parse(Json),
+			};
+		} catch {
+			return { buffers: [], message: null };
+		}
+	}
+}
+
+/** Splits a workbench `onMessage` event (`{ message, transfer }`) into its message and transfer list. */
+function SplitWebviewEvent(Raw: unknown): {
+	message: unknown;
+	transfer: unknown;
+} {
+	if (
+		Raw &&
+		typeof Raw === "object" &&
+		!Array.isArray(Raw) &&
+		Object.prototype.hasOwnProperty.call(Raw, "message") &&
+		(Object.prototype.hasOwnProperty.call(Raw, "transfer") ||
+			Object.prototype.hasOwnProperty.call(Raw, "arrayBuffers"))
+	) {
+		const Record = Raw as Record<string, unknown>;
+
+		return {
+			message: Record["message"],
+			transfer: Record["transfer"] ?? Record["arrayBuffers"],
+		};
+	}
+
+	return { message: Raw, transfer: undefined };
+}
+
+/**
+ * Builds the `webview.message` notification payload for one workbench message:
+ * the serialized message stays wrapped in Sky's `{ message, transfer }` event
+ * shape (so Cocoon unwraps exactly one level, as it did before binary support)
+ * and the base64 buffers are also exposed as the top-level `buffers` field.
+ */
+function EncodeWebviewReceivedMessage(Raw: unknown): {
+	message: { message: unknown; transfer: string[] };
+	buffers: string[];
+} {
+	const { message } = SplitWebviewEvent(Raw);
+
+	const Serialized = SerializeWebviewMessageForExt(message);
+
+	return {
+		buffers: Serialized.buffers,
+		message: {
+			message: Serialized.message,
+			transfer: Serialized.buffers,
+		},
+	};
+}
+
+/**
+ * Revives an ext-host `postMessage` payload (`message` + base64 `buffers`):
+ * decodes the buffers and replaces the array-buffer placeholders in the
+ * JSON-string message (or an already-parsed object) with real ArrayBuffers
+ * and typed-array views.
+ */
+function DecodeWebviewPostedMessage(
+	RawMessage: unknown,
+	RawBuffers: unknown,
+): { message: any; arrayBuffers: ArrayBuffer[] } {
+	const ArrayBuffers = WebviewArrayBuffers(WebviewBufferList(RawBuffers));
+
+	let Message: any = RawMessage;
+
+	if (typeof Message === "string") {
+		try {
+			Message = JSON.parse(Message, ArrayBufferReviver(ArrayBuffers));
+		} catch {
+			/* keep the raw string */
+		}
+	} else if (
+		ArrayBuffers.length > 0 &&
+		Message &&
+		typeof Message === "object"
+	) {
+		try {
+			Message = JSON.parse(
+				JSON.stringify(Message),
+				ArrayBufferReviver(ArrayBuffers),
+			);
+		} catch {
+			/* keep the parsed object */
+		}
+	}
+
+	return { arrayBuffers: ArrayBuffers, message: Message };
+}
+
+/**
+ * Unwraps a legacy `{ message, buffers | transfer | arrayBuffers }` payload
+ * into the message value and its raw buffer list.
+ */
+function UnwrapWebviewMessagePayload(
+	RawMessage: unknown,
+	RawBuffers: unknown,
+): { message: unknown; buffers: unknown } {
+	if (
+		RawMessage &&
+		typeof RawMessage === "object" &&
+		!Array.isArray(RawMessage) &&
+		Object.prototype.hasOwnProperty.call(RawMessage, "message") &&
+		(Object.prototype.hasOwnProperty.call(RawMessage, "buffers") ||
+			Object.prototype.hasOwnProperty.call(RawMessage, "transfer") ||
+			Object.prototype.hasOwnProperty.call(RawMessage, "arrayBuffers"))
+	) {
+		const Record = RawMessage as Record<string, unknown>;
+
+		const WrappedBuffers =
+			Record["buffers"] ?? Record["transfer"] ?? Record["arrayBuffers"];
+
+		const TopLevelBuffers =
+			Array.isArray(RawBuffers)
+				? RawBuffers.length > 0
+				: RawBuffers !== undefined && RawBuffers !== null;
+
+		return {
+			buffers: TopLevelBuffers
+				? RawBuffers
+				: (WrappedBuffers ?? RawBuffers),
+			message: Record["message"],
+		};
+	}
+
+	return { buffers: RawBuffers, message: RawMessage };
+}
+
+/**
+ * Picks the first non-empty buffer list from the payload's `buffers`,
+ * `buffer`, `transfer` and `arrayBuffers` aliases; an explicit empty list is
+ * kept when every alias is empty so "no binary" stays empty.
+ */
+function WebviewBuffersField(Payload: any): unknown {
+	const Candidates = [
+		Payload?.buffers,
+		Payload?.buffer,
+		Payload?.transfer,
+		Payload?.arrayBuffers,
+	];
+
+	let FirstDefined: unknown;
+
+	for (const Candidate of Candidates) {
+		if (Candidate === undefined || Candidate === null) continue;
+
+		if (FirstDefined === undefined) FirstDefined = Candidate;
+
+		if (Array.isArray(Candidate) && Candidate.length === 0) continue;
+
+		return Candidate;
+	}
+
+	return FirstDefined;
+}
 
 /** Installs the webview panel, webview view and custom-editor handlers. */
 export default async (Dependencies: {
@@ -78,6 +589,39 @@ export default async (Dependencies: {
 			}).catch(() => null);
 		} catch {
 			/* swallow */
+		}
+	};
+
+	// Runs one Mountain Track effect through the `DispatchFrontendCommand`
+	// Tauri command. Custom-editor operations use the `webview.customEditor.*`
+	// effect family instead of `cocoon:request` so Mountain's
+	// `CustomEditorProvider` state (provider registry, document phase, edit
+	// list, dirty/save flags) is updated on the same path that proxies to the
+	// extension host. Returns `undefined` on failure.
+	const MountainEffect = async (
+		Method: string,
+		Argument: unknown,
+	): Promise<any> => {
+		try {
+			return await Invoke("DispatchFrontendCommand", {
+				Argument,
+
+				Command: Method,
+
+				argument: Argument,
+
+				command: Method,
+			});
+		} catch (Error) {
+			ToMountain(
+				"sky-bridge",
+
+				`[SkyBridge] ${Method} failed`,
+
+				Error,
+			);
+
+			return undefined;
 		}
 	};
 
@@ -280,9 +824,12 @@ export default async (Dependencies: {
 			// stays silent through every group-change.
 			try {
 				RealOverlayWebview.onMessage?.((Message: unknown) => {
+					const Encoded = EncodeWebviewReceivedMessage(Message);
+
 					NotifyForPanel("webview.message", {
+						buffers: Encoded.buffers,
 						handle: Handle,
-						message: Message,
+						message: Encoded.message,
 					});
 				});
 			} catch {
@@ -673,19 +1220,23 @@ export default async (Dependencies: {
 		const Handle: string | number =
 			Payload?.handle != null ? Payload.handle : "";
 
-		const RawMessage = Payload?.message;
-
 		// Stock `$postMessage(handle, jsonMessage, ...buffers)` sends the
-		// message serialized as a JSON string; the iframe expects the value.
-		let Message = RawMessage;
+		// message serialized as a JSON string plus base64 `buffers`; legacy
+		// senders may pass the `{ message, transfer }` wrapper. Decode both
+		// into the value and ArrayBuffers the iframe expects.
+		const Unwrapped = UnwrapWebviewMessagePayload(
+			Payload?.message,
 
-		if (typeof Message === "string") {
-			try {
-				Message = JSON.parse(Message);
-			} catch {
-				/* keep the raw string */
-			}
-		}
+			WebviewBuffersField(Payload),
+		);
+
+		const RawMessage = Unwrapped.message;
+
+		const { arrayBuffers, message: Message } = DecodeWebviewPostedMessage(
+			RawMessage,
+
+			Unwrapped.buffers,
+		);
 
 		Relay("cel:webview:post-message", {
 			...Payload,
@@ -716,7 +1267,11 @@ export default async (Dependencies: {
 		if (typeof Webview?.postMessage !== "function") return;
 
 		try {
-			Webview.postMessage(Message);
+			if (arrayBuffers.length > 0) {
+				Webview.postMessage(Message, arrayBuffers);
+			} else {
+				Webview.postMessage(Message);
+			}
 		} catch {
 			/* swallow - dead webview, message simply drops */
 		}
@@ -729,7 +1284,18 @@ export default async (Dependencies: {
 	// kebab-case `post-message` channel.
 	await Register(SkyEvent.WebviewMessage, (Payload: any) => {
 		const Handle: string | number =
-			Payload?.panelId ?? Payload?.handle ?? Payload?.viewId ?? "";
+			Payload?.panelId || Payload?.handle || Payload?.viewId || "";
+
+		// DOM mirror for the legacy `{ method, panelId, params }` shape. This
+		// used to be a second `Register` in `InstallTasksAndDecorations.ts`
+		// that the first-owner-wins dedupe skipped; keeping the mirror beside
+		// the iframe post preserves `cel:webview:message` without a second
+		// listener.
+		Relay("cel:webview:message", {
+			method: Payload?.method,
+			panelId: Payload?.panelId,
+			params: Payload?.params,
+		});
 
 		if (Handle === "") return;
 
@@ -743,18 +1309,24 @@ export default async (Dependencies: {
 
 		if (typeof Webview?.postMessage !== "function") return;
 
-		let Message = Payload?.params;
+		const Unwrapped = UnwrapWebviewMessagePayload(
+			Payload?.params ?? Payload?.message,
 
-		if (typeof Message === "string") {
-			try {
-				Message = JSON.parse(Message);
-			} catch {
-				/* keep the raw string */
-			}
-		}
+			WebviewBuffersField(Payload),
+		);
+
+		const { arrayBuffers, message: Message } = DecodeWebviewPostedMessage(
+			Unwrapped.message,
+
+			Unwrapped.buffers,
+		);
 
 		try {
-			Webview.postMessage(Message);
+			if (arrayBuffers.length > 0) {
+				Webview.postMessage(Message, arrayBuffers);
+			} else {
+				Webview.postMessage(Message);
+			}
 		} catch {
 			/* swallow - dead webview, message simply drops */
 		}
@@ -1009,11 +1581,25 @@ export default async (Dependencies: {
 					};
 
 					try {
-						WebviewView.webview?.onDidReceiveMessage?.(
+						const Webview = WebviewView.webview;
+
+						const Subscribe =
+							typeof Webview?.onMessage === "function"
+								? Webview.onMessage.bind(Webview)
+								: typeof Webview?.onDidReceiveMessage ===
+									  "function"
+									? Webview.onDidReceiveMessage.bind(Webview)
+									: undefined;
+
+						Subscribe?.(
 							(Message: unknown) => {
+								const Encoded =
+									EncodeWebviewReceivedMessage(Message);
+
 								Notify("webview.message", {
+									buffers: Encoded.buffers,
 									handle: ViewHandle,
-									message: Message,
+									message: Encoded.message,
 									viewId: ViewID,
 								});
 							},
@@ -1446,6 +2032,415 @@ export default async (Dependencies: {
 	/** Registered custom-editor capability disposables keyed by viewType. */
 	const CustomEditorCapabilityHandles = new Map<string, any>();
 
+	/** Registered custom-editor webview resolver disposables keyed by viewType. */
+	const CustomEditorResolvers = new Map<string, any>();
+
+	/** Monotonic suffix for custom-editor panel handles minted by Sky. */
+	let CustomEditorPanelCounter = 0;
+
+	// ---- Custom-editor working-copy bridge ----
+	// The workbench's `CustomEditorInput` expects an `ICustomEditorModel` in
+	// `ICustomEditorService.models`: save, revert, undo/redo and the dirty
+	// indicator all go through it. Sky owns the webview panel, so it registers
+	// a lightweight model whose operations forward to Mountain's
+	// `webview.customEditor.*` effects (which update Mountain's
+	// `CustomEditorProvider` state and proxy to Cocoon). Edits reported by the
+	// extension host (`sky://editor/apply-text-edits` mirrored to
+	// `cel:editor:applyEdits`) are pushed as undo/redo elements, mirroring
+	// vanilla `MainThreadCustomEditorModel.pushEdit`.
+	/** Live custom-editor models keyed by `<resource>@@@<viewType>`. */
+	const CustomEditorModels = new Map<string, any>();
+
+	/** Builds the model-manager key for one custom editor document. */
+	const CustomEditorModelKey = (
+		ResourceUri: string,
+
+		ViewType: string,
+	): string => `${ResourceUri}@@@${ViewType}`;
+
+	/** Creates and registers one working-copy model for a resolved custom editor. */
+	const CreateCustomEditorModel = (
+		Resource: any,
+
+		ResourceUri: string,
+
+		ViewType: string,
+
+		Editable: boolean,
+
+		BackupId: string | null,
+	): any => {
+		const DirtyListeners = new Set<() => void>();
+
+		const ReadonlyListeners = new Set<() => void>();
+
+		const OrphanedListeners = new Set<() => void>();
+
+		const Record: any = {
+			BackupId,
+
+			CurrentEditIndex: -1,
+
+			Dirty: false,
+
+			Editable,
+
+			Edits: [] as number[],
+
+			Resource,
+
+			ResourceUri,
+
+			SavePoint: -1,
+
+			ViewType,
+		};
+
+		const Fire = (Listeners: Set<() => void>): void => {
+			for (const Listener of [...Listeners]) {
+				try {
+					Listener();
+				} catch {
+					/* a listener failure must not break the model */
+				}
+			}
+		};
+
+		const SetDirty = (Next: boolean): void => {
+			if (Record.Dirty === Next) return;
+
+			Record.Dirty = Next;
+
+			Fire(DirtyListeners);
+		};
+
+		const ResetEdits = (): void => {
+			Record.Edits.length = 0;
+
+			Record.CurrentEditIndex = -1;
+
+			Record.SavePoint = -1;
+		};
+
+		const Model: any = {
+			get backupId() {
+				return Record.BackupId ?? undefined;
+			},
+
+			get canHotExit() {
+				return false;
+			},
+
+			dispose: () => {
+				DirtyListeners.clear();
+
+				ReadonlyListeners.clear();
+
+				OrphanedListeners.clear();
+
+				CustomEditorModels.delete(
+					CustomEditorModelKey(
+						Record.ResourceUri,
+
+						Record.ViewType,
+					),
+				);
+			},
+
+			isDirty: () => Record.Dirty,
+
+			isOrphaned: () => false,
+
+			isReadonly: () => !Record.Editable,
+
+			onDidChangeDirty: (Listener: () => void) => {
+				DirtyListeners.add(Listener);
+
+				return {
+					dispose: () => {
+						DirtyListeners.delete(Listener);
+					},
+				};
+			},
+
+			onDidChangeOrphaned: (Listener: () => void) => {
+				OrphanedListeners.add(Listener);
+
+				return {
+					dispose: () => {
+						OrphanedListeners.delete(Listener);
+					},
+				};
+			},
+
+			onDidChangeReadonly: (Listener: () => void) => {
+				ReadonlyListeners.add(Listener);
+
+				return {
+					dispose: () => {
+						ReadonlyListeners.delete(Listener);
+					},
+				};
+			},
+
+			get resource() {
+				return Record.Resource;
+			},
+
+			revert: async (Options?: any) => {
+				if (!Options?.soft) {
+					const Reverted = await MountainEffect(
+						"webview.customEditor.revert",
+
+						{
+							resource: Record.ResourceUri,
+
+							viewType: Record.ViewType,
+						},
+					);
+
+					if (Reverted === undefined) return;
+				}
+
+				ResetEdits();
+
+				SetDirty(false);
+			},
+
+			saveCustomEditor: async () => {
+				const Saved = await MountainEffect(
+					"webview.customEditor.save",
+
+					{
+						resource: Record.ResourceUri,
+
+						viewType: Record.ViewType,
+					},
+				);
+
+				if (Saved === undefined) return undefined;
+
+				Record.SavePoint = Record.CurrentEditIndex;
+
+				SetDirty(false);
+
+				return Record.Resource;
+			},
+
+			saveCustomEditorAs: async (_Source: any, Target: any) => {
+				const TargetUri =
+					typeof Target?.toString === "function"
+						? Target.toString()
+						: String(Target ?? "");
+
+				if (!TargetUri) return false;
+
+				const Saved = await MountainEffect(
+					"webview.customEditor.saveAs",
+
+					{
+						resource: Record.ResourceUri,
+
+						target: TargetUri,
+
+						viewType: Record.ViewType,
+					},
+				);
+
+				if (Saved === undefined) return false;
+
+				Record.SavePoint = Record.CurrentEditIndex;
+
+				SetDirty(false);
+
+				return true;
+			},
+
+			get viewType() {
+				return Record.ViewType;
+			},
+		};
+
+		/** Pushes one edit id and publishes its undo/redo element. */
+		const PushEdit = (EditID: number, Label: string): void => {
+			const Removed = Record.Edits.splice(
+				Record.CurrentEditIndex + 1,
+
+				Record.Edits.length - Record.CurrentEditIndex,
+
+				EditID,
+			);
+
+			if (Removed.length > 0) {
+				void MountainEffect("webview.customEditor.disposeEdits", {
+					editIds: Removed,
+
+					resource: Record.ResourceUri,
+
+					viewType: Record.ViewType,
+				});
+			}
+
+			Record.CurrentEditIndex = Record.Edits.length - 1;
+
+			SetDirty(true);
+
+			const UndoRedo = (globalThis as any).__CEL_SERVICES__?.UndoRedo;
+
+			if (typeof UndoRedo?.pushElement !== "function") return;
+
+			try {
+				UndoRedo.pushElement({
+					code: "undoredo.customEditorEdit",
+
+					label: Label || "Edit",
+
+					redo: async () => {
+						if (
+							Record.CurrentEditIndex >=
+							Record.Edits.length - 1
+						)
+							return;
+
+						const Redone =
+							Record.Edits[Record.CurrentEditIndex + 1];
+
+						Record.CurrentEditIndex += 1;
+
+						SetDirty(
+							Record.CurrentEditIndex !== Record.SavePoint,
+						);
+
+						await MountainEffect("webview.customEditor.redo", {
+							editId: Redone,
+
+							isDirty: Record.Dirty,
+
+							resource: Record.ResourceUri,
+
+							viewType: Record.ViewType,
+						});
+					},
+
+					resource: Record.Resource,
+
+					type: 0,
+
+					undo: async () => {
+						if (Record.CurrentEditIndex < 0) return;
+
+						const Undone =
+							Record.Edits[Record.CurrentEditIndex];
+
+						Record.CurrentEditIndex -= 1;
+
+						SetDirty(
+							Record.CurrentEditIndex !== Record.SavePoint,
+						);
+
+						await MountainEffect("webview.customEditor.undo", {
+							editId: Undone,
+
+							isDirty: Record.Dirty,
+
+							resource: Record.ResourceUri,
+
+							viewType: Record.ViewType,
+						});
+					},
+				});
+			} catch {
+				/* undo service unavailable or rejected the element */
+			}
+		};
+
+		/** Mirrors Mountain's custom-editor state into the local model. */
+		const OnApplyEdits = (Event: Event): void => {
+			const Detail: any = (Event as CustomEvent).detail;
+
+			if (
+				!Detail ||
+				Detail.viewType !== Record.ViewType ||
+				String(Detail.uri) !== Record.ResourceUri
+			) {
+				return;
+			}
+
+			const Phase = String(Detail.phase ?? "");
+
+			if (Phase === "Edited") {
+				if (
+					typeof Detail.editId === "number" &&
+					Detail.editId >= 0
+				) {
+					PushEdit(Detail.editId, String(Detail.label ?? ""));
+				} else {
+					SetDirty(true);
+				}
+
+				return;
+			}
+
+			if (Phase === "Saved") {
+				Record.SavePoint = Record.CurrentEditIndex;
+
+				SetDirty(false);
+
+				return;
+			}
+
+			if (Phase === "Reverted") {
+				ResetEdits();
+
+				SetDirty(false);
+
+				return;
+			}
+
+			if (Phase === "Undone" || Phase === "Redone") {
+				SetDirty(Boolean(Detail.dirty));
+
+				return;
+			}
+
+			if (Phase === "Disposed") {
+				Model.dispose();
+			}
+		};
+
+		try {
+			document.addEventListener("cel:editor:applyEdits", OnApplyEdits);
+
+			const PreviousDispose = Model.dispose;
+
+			Model.dispose = () => {
+				try {
+					document.removeEventListener(
+						"cel:editor:applyEdits",
+
+						OnApplyEdits,
+					);
+				} catch {
+					/* non-DOM host */
+				}
+
+				PreviousDispose();
+			};
+		} catch {
+			/* non-DOM host */
+		}
+
+		CustomEditorModels.set(
+			CustomEditorModelKey(ResourceUri, ViewType),
+
+			Model,
+		);
+
+		(globalThis as any).__CEL_CUSTOM_EDITOR_MODELS__ = CustomEditorModels;
+
+		return Model;
+	};
+
 	await Register(SkyEvent.WebviewRegisterCustomEditor, (Payload: any) => {
 		Relay("cel:webview:registerCustomEditor", Payload);
 
@@ -1510,6 +2505,298 @@ export default async (Dependencies: {
 
 			if (Disposable != null) {
 				CustomEditorCapabilityHandles.set(ViewType, Disposable);
+			}
+
+			// Resolve the custom-editor input through the ext host: create the
+			// custom document (`$createCustomDocument`) and then resolve the
+			// editor into the live workbench webview panel
+			// (`$resolveCustomEditor`). This mirrors the webview resolver that
+			// stock VS Code registers in `MainThreadCustomEditors` and keeps the
+			// Mountain/Cocoon reverse routes in `Protocol/Reverse.ts` wired to
+			// the workbench webview panel.
+			const WebviewPanels = Services?.WebviewPanels;
+
+			if (
+				typeof WebviewPanels?.registerResolver === "function" &&
+				!CustomEditorResolvers.has(ViewType)
+			) {
+				try {
+					const ResolverDisposable = WebviewPanels.registerResolver({
+						canResolve: (WebviewInput: any) => {
+							const InputViewType = WebviewInput?.viewType;
+
+							const MatchesViewType =
+								InputViewType === ViewType ||
+								InputViewType ===
+									`mainThreadWebview-${ViewType}`;
+
+							// A custom editor input carries a resource and is
+							// not a serialized webview panel.
+							return (
+								MatchesViewType &&
+								typeof WebviewInput?.resource?.toString ===
+									"function" &&
+								WebviewInput?.state === undefined
+							);
+						},
+
+						resolveWebview: async (WebviewInput: any) => {
+							const Webview = WebviewInput?.webview;
+
+							const Resource =
+								WebviewInput?.resource ??
+								WebviewInput?.modifiedResource ??
+								WebviewInput?.originalResource;
+
+							const ResourceUri =
+								typeof Resource?.toString === "function"
+									? Resource.toString()
+									: String(Resource ?? "");
+
+							if (!ResourceUri) return;
+
+							CustomEditorPanelCounter += 1;
+
+							const Handle =
+								WebviewInput?.handle ??
+								`cel-custom-${ViewType}-${Date.now().toString(36)}-${CustomEditorPanelCounter}`;
+
+							const HandleRegistry: Map<string | number, any> = ((
+								globalThis as any
+							).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ ??= new Map());
+
+							HandleRegistry.set(Handle, {
+								input: WebviewInput,
+								webview: Webview,
+							});
+
+							const BackupId = WebviewInput?.backupId ?? null;
+
+							// Go through Mountain's custom-editor effect so its
+							// `CustomEditorProvider` state records the opened
+							// document and the registered provider handle. The
+							// effect proxies to Cocoon's
+							// `ExtHostCustomEditors$createCustomDocument`.
+							const Created = await MountainEffect(
+								"webview.customEditor.create",
+
+								{
+									backupId: BackupId,
+
+									resource: ResourceUri,
+
+									untitledDocumentData: null,
+
+									viewType: ViewType,
+								},
+							);
+
+							const Editable = Created?.editable !== false;
+
+							const InitData = {
+								active:
+									Services?.Editor?.activeEditor ===
+									WebviewInput,
+
+								contentOptions: Webview?.contentOptions ?? {},
+
+								options: Webview?.options ?? {},
+
+								title:
+									typeof WebviewInput?.getTitle === "function"
+										? WebviewInput.getTitle()
+										: String(
+												WebviewInput?.getName?.() ??
+													ViewType,
+											),
+							};
+
+							let Position = 0;
+
+							try {
+								const Group = WebviewInput?.group;
+
+								if (
+									typeof Group === "number" &&
+									typeof Services?.EditorGroups?.getGroups ===
+										"function"
+								) {
+									const Groups =
+										Services.EditorGroups.getGroups(2);
+
+									if (Array.isArray(Groups)) {
+										const Index = Groups.findIndex(
+											(Candidate: any) =>
+												Candidate?.id === Group,
+										);
+
+										if (Index >= 0) Position = Index;
+									}
+								}
+							} catch {
+								/* swallow */
+							}
+
+							// Register the working-copy model before this reviver
+							// resolves: `CustomEditorInput.resolve()` calls
+							// `ICustomEditorService.models.tryRetain` right after
+							// `super.resolve()` returns and asserts the model
+							// exists.
+							const Model = CreateCustomEditorModel(
+								Resource,
+
+								ResourceUri,
+
+								ViewType,
+
+								Editable,
+
+								BackupId,
+							);
+
+							let CustomEditorModelReference: any;
+
+							try {
+								const ModelManager = (Services as any)
+									?.CustomEditor?.models;
+
+								if (typeof ModelManager?.add === "function") {
+									CustomEditorModelReference =
+										await ModelManager.add(
+											Resource,
+
+											ViewType,
+
+											Promise.resolve(Model),
+										);
+								}
+							} catch {
+								/* a model already exists for this resource/viewType */
+							}
+
+							// Route resolve through Mountain so the document
+							// phase/handle/initData are mirrored and the provider
+							// sidecar receives the vanilla argument order.
+							await MountainEffect(
+								"webview.customEditor.resolve",
+
+								{
+									handle: Handle,
+
+									initData: InitData,
+
+									position: Position,
+
+									resource: ResourceUri,
+
+									viewType: ViewType,
+								},
+							);
+
+							try {
+								Webview?.onMessage?.((Message: unknown) => {
+									const Encoded =
+										EncodeWebviewReceivedMessage(Message);
+
+									NotifyCocoon("webview.message", {
+										buffers: Encoded.buffers,
+
+										handle: Handle,
+
+										message: Encoded.message,
+									});
+								});
+							} catch {
+								/* swallow */
+							}
+
+							try {
+								WebviewInput?.onWillDispose?.(() => {
+									NotifyCocoon("webview.dispose", {
+										handle: Handle,
+									});
+
+									void MountainEffect(
+										"webview.customEditor.dispose",
+
+										{
+											resource: ResourceUri,
+
+											viewType: ViewType,
+										},
+									);
+
+									try {
+										CustomEditorModelReference?.dispose?.();
+									} catch {
+										/* already disposed */
+									}
+
+									try {
+										Model?.dispose?.();
+									} catch {
+										/* already disposed */
+									}
+
+									HandleRegistry.delete(Handle);
+								});
+							} catch {
+								/* swallow */
+							}
+
+							try {
+								const EditorService = Services?.Editor;
+
+								if (
+									EditorService &&
+									typeof EditorService.onDidActiveEditorChange ===
+										"function"
+								) {
+									const Subscription =
+										EditorService.onDidActiveEditorChange(
+											() => {
+												const IsActive =
+													EditorService.activeEditor ===
+													WebviewInput;
+
+												NotifyCocoon(
+													"webview.viewState",
+													{
+														active: IsActive,
+
+														handle: Handle,
+
+														viewColumn: 1,
+
+														visible: IsActive,
+													},
+												);
+											},
+										);
+
+									WebviewInput?.onWillDispose?.(() => {
+										try {
+											Subscription?.dispose?.();
+										} catch {
+											/* swallow */
+										}
+									});
+								}
+							} catch {
+								/* swallow */
+							}
+						},
+					});
+
+					if (ResolverDisposable != null) {
+						CustomEditorResolvers.set(
+							ViewType,
+							ResolverDisposable,
+						);
+					}
+				} catch {
+					/* non-fatal: capability registration still works */
+				}
 			}
 
 			// Also register with IEditorResolverService so VS Code routes
@@ -1619,6 +2906,12 @@ export default async (Dependencies: {
 
 				CustomEditorCapabilityHandles.delete(ViewType);
 
+				try {
+					CustomEditorResolvers.get(ViewType)?.dispose?.();
+				} catch {}
+
+				CustomEditorResolvers.delete(ViewType);
+
 				return;
 			}
 
@@ -1629,6 +2922,14 @@ export default async (Dependencies: {
 			}
 
 			CustomEditorCapabilityHandles.clear();
+
+			for (const [, Disposable] of CustomEditorResolvers) {
+				try {
+					Disposable?.dispose?.();
+				} catch {}
+			}
+
+			CustomEditorResolvers.clear();
 		} catch {}
 	});
 
@@ -1680,9 +2981,14 @@ export default async (Dependencies: {
 				canResolve: (WebviewInput: any) => {
 					const InputViewType = WebviewInput?.viewType;
 
+					const IsCustomEditorInput =
+						typeof WebviewInput?.resource?.toString === "function" &&
+						WebviewInput?.state === undefined;
+
 					return (
-						InputViewType === ViewType ||
-						InputViewType === `mainThreadWebview-${ViewType}`
+						!IsCustomEditorInput &&
+						(InputViewType === ViewType ||
+							InputViewType === `mainThreadWebview-${ViewType}`)
 					);
 				},
 
@@ -1712,9 +3018,13 @@ export default async (Dependencies: {
 
 					try {
 						Webview?.onMessage?.((Message: unknown) => {
+							const Encoded =
+								EncodeWebviewReceivedMessage(Message);
+
 							NotifyCocoon("webview.message", {
+								buffers: Encoded.buffers,
 								handle: Handle,
-								message: Message,
+								message: Encoded.message,
 							});
 						});
 					} catch {

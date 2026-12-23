@@ -4,6 +4,7 @@
  * ## Contract
  *
  * - `InstallFanOut({ Register, Channels, Tracking }) -> Promise<void>`: registers every channel in `Channels`; each payload is re-dispatched as a DOM CustomEvent named `ChannelToDOMEvent(<Channel>)`.
+ * - Beside the DOM relay, channels with a live workbench target are handled: `sky://theme/change` calls `__CEL_SERVICES__.WorkbenchTheme.setColorTheme(<themeId>)` (falling back to `Theme`), and `sky://output/reveal` calls `__CEL_SERVICES__.Output.showChannel(channel, preserveFocus)` when visible and `hideChannel(channel)` when `visible === false` (falling back to `OutputService`); a hidden channel with no `hideChannel` closes `workbench.panel.output` through `Views.closeView` when that channel is active.
  * - `ChannelToDOMEvent(<Channel>) -> string`: replaces the `sky://` prefix with `cel:` and every `/` with `:`.
  * - MUST wrap dispatch and the dispatch log separately: a dispatch failure is reported to the console and skips the log; a log failure is swallowed after the event has fired.
  *
@@ -12,6 +13,8 @@
  * - Channel names come from Wind's `SkyEvent` table, the TypeScript mirror of Mountain's Rust enum; this installer adds no channel of its own.
  * - The tracking log runs only when the injected `Tracking` is active; a missing consumer is reported, not filtered.
  */
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 import { Relay } from "./Relay.js";
 
 /** The payload handler this installer registers. */
@@ -30,6 +33,85 @@ type Tracking = {
 /** Map `sky://a/b` to `cel:a:b`. */
 const ChannelToDOMEvent = (Channel: string): string =>
 	Channel.replace(/^sky:\/\//, "cel:").replace(/\//g, ":");
+
+/** Workbench-side handling for fan-out channels that have a live target. */
+const WorkbenchHandlers: Readonly<Record<string, (Payload: any) => void>> = {
+	[SkyEvent.ThemeChange]: (Payload: any): void => {
+		try {
+			const ThemeId = String(Payload?.themeId ?? Payload?.theme ?? "");
+
+			if (!ThemeId) return;
+
+			const Services = (globalThis as any).__CEL_SERVICES__;
+
+			const Theme = Services?.WorkbenchTheme ?? Services?.Theme;
+
+			if (typeof Theme?.setColorTheme !== "function") return;
+
+			const Result = Theme.setColorTheme(ThemeId);
+
+			if (Result && typeof Result.catch === "function") {
+				Result.catch(() => {});
+			}
+		} catch {
+			/* theme service may not be exposed yet */
+		}
+	},
+
+	[SkyEvent.OutputReveal]: (Payload: any): void => {
+		try {
+			const Channel = String(Payload?.channel ?? Payload?.id ?? "");
+
+			if (!Channel) return;
+
+			const Services = (globalThis as any).__CEL_SERVICES__;
+
+			const Output = Services?.Output ?? Services?.OutputService;
+
+			if (!Output) return;
+
+			if (Payload?.visible === false) {
+				if (typeof Output.hideChannel === "function") {
+					Output.hideChannel(Channel);
+				} else {
+					const Active =
+						typeof Output.getActiveChannel === "function"
+							? Output.getActiveChannel()
+							: undefined;
+
+					if (
+						(!Active || Active?.id === Channel) &&
+						typeof Services?.Views?.closeView === "function"
+					) {
+						const Result = Services.Views.closeView(
+							"workbench.panel.output",
+						);
+
+						if (Result && typeof Result.catch === "function") {
+							Result.catch(() => {});
+						}
+					}
+				}
+
+				return;
+			}
+
+			if (typeof Output.showChannel !== "function") return;
+
+			const Result = Output.showChannel(
+				Channel,
+
+				Payload?.preserveFocus === true,
+			);
+
+			if (Result && typeof Result.catch === "function") {
+				Result.catch(() => {});
+			}
+		} catch {
+			/* output service may not be exposed yet */
+		}
+	},
+};
 
 /** Register one fan-out listener per channel. */
 export default async (Dependencies: {
@@ -69,6 +151,12 @@ export default async (Dependencies: {
 			} catch {
 				/* dispatch-log failure must not propagate; the event
 				 * itself already fired above */
+			}
+
+			try {
+				WorkbenchHandlers[Channel]?.(Payload);
+			} catch {
+				/* workbench handler failure must not break the fan-out */
 			}
 		});
 	}

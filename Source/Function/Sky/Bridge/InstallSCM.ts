@@ -14,16 +14,29 @@ import { Relay } from "./Relay.js";
  * - `default(<Dependencies>) -> Promise<void>`: registers handlers for `sky://scm/register`, `registerGroup`, `unregister`, `updateGroup`, `provider/changed` and the round-trip `sky://scm/command` channel (main-thread group registration, resource splices, input box, validation, history/artifact notifications and quick diff).
  * - `MUST` relay every SCM payload as a DOM `CustomEvent` on `cel:scm:*`.
  * - When `__CEL_SERVICES__.SCM` is present, registers a shim `ISCMProvider` per repository, keyed by `scmId#handle` when a handle is supplied, and keeps its groups and resources in sync with emitted payloads.
- * - The shim's quick-diff `getOriginalResource`, history `provideHistoryItems`, artifact `provideArtifactGroups`/`provideArtifacts` and input-box `validateInput` call the extension host through `cocoon:request` (`scm.provideOriginalResource`, `scm.provideHistoryItems`, `scm.provideArtifactGroups`, `scm.provideArtifacts`, `scm.validateInput`) and revive the returned URI/icon DTOs; failures fall back to `null`/`undefined`.
- * - When `$scm:updateSourceControl` sets `hasQuickDiffProvider: true`, the shim registers a primary quick-diff provider with `__CEL_SERVICES__.QuickDiff`/`QuickDiffService` (`IQuickDiffService.addQuickDiffProvider`) shaped `{ id: <providerId>.quickDiffProvider, label: quickDiffLabel ?? label, rootUri, kind: "primary", getOriginalResource }`; `hasQuickDiffProvider: false`, provider dispose or SCM unregister disposes that registration.
+ * - Provider observables (`count`, `commitTemplate`, `contextValue`, `activeRepositoryName`, `actionButton`, `statusBarCommands`, `historyProvider`, `artifactProvider`) are real workbench `observableValue`s when `__CEL_SERVICES__.ObservableValue`/`observableValue` is exposed (Rest `CELExposeAccessor`), updated by `ApplyFeatures`, `sky://scm/provider/changed` and group/resource updates so autorun readers track them; otherwise they are live-derived `StaticObservable`s whose `onDidChange` is the provider `ChangeEmitter` event and whose `map()` preserves it.
+ * - `sky://scm/provider/changed` applies the provider's input-box value (skipping unchanged values so `ITextModel.setValue` does not clear undo history; a changed value on an `active: true` selection event is applied through `applyEdits` to preserve the undo stack and is skipped when the model cannot apply edits), commit template, count override and input-box `visible`/`enabled` flags, then fires the provider change emitter.
+ * - Watches each registered repository's `input.onDidChange` and reports the workbench input-box value through Mountain's `$scm:onInputBoxValueChange` effect (`DispatchFrontendCommand`), which updates the Mountain provider state and sends `$onInputBoxValueChange` to `cocoon-main`; a failed effect falls back to a direct `cocoon:notify` `$onInputBoxValueChange`. State machine: `InputBoxIdle -> ValueChanged -> Notified`; duplicate consecutive values are not re-notified.
+ * - Watches repository selection through `__CEL_SERVICES__.SCMView.onDidFocusRepository` (falling back to `repository.onDidChangeSelection`) and the repository tree through `__CEL_SERVICES__.SCM.onDidRemoveRepository`, and reports the focused handle (or `null` when the selection clears) through `$scm:setSelectedSourceControl` / `cocoon:notify` `$setSelectedSourceControl`. State machine: `SelectedProvider -> Selected -> Notified`; only a changed selection is notified, and unregistering/removing the selected provider clears the selection.
+ * - Shim resources built from `$scm:spliceResourceStates` raw tuples carry their ext-host `handle` and an `open(preserveFocus)` method that dispatches `$scm:executeResourceCommand` (with `{ handle, groupHandle, resourceHandle, preserveFocus }`) through `DispatchFrontendCommand`, falling back to `cocoon:request` `$executeResourceCommand([sourceControlHandle, groupHandle, handle, preserveFocus])`; the ext-host command result is returned. Legacy `resourceStates` resources execute their `command` through `__CEL_SERVICES__.Commands` when no handle exists.
+ * - The shim's quick-diff `getOriginalResource`, secondary `getOriginalResource`, history `provideHistoryItems`/`provideHistoryItemChanges`/`provideHistoryItemRefs`/`resolveHistoryItem`/`resolveHistoryItemChatContext`/`resolveHistoryItemChangeRangeChatContext`/`resolveHistoryItemRefsCommonAncestor`, artifact `provideArtifactGroups`/`provideArtifacts` and input-box `validateInput` call the extension host through `cocoon:request` (`scm.provideOriginalResource`, `scm.provideSecondaryOriginalResource`, `quickDiff.provideOriginalResource`, `scm.provideHistoryItems`, `scm.provideHistoryItemChanges`, `scm.provideHistoryItemRefs`, `scm.resolveHistoryItem`, `scm.resolveHistoryItemChatContext`, `scm.resolveHistoryItemChangeRangeChatContext`, `scm.resolveHistoryItemRefsCommonAncestor`, `scm.provideArtifactGroups`, `scm.provideArtifacts`, `scm.validateInput`) and revive the returned URI/icon DTOs; failures fall back to `null`/`undefined`.
+ * - History-provider observables read the backing refs/changes updated by `$scm:onDidChangeHistoryProviderCurrentHistoryItemRefs` and `$scm:onDidChangeHistoryProviderHistoryItemRefs` and fire a `HistoryRefsEmitter`; the artifact provider's `onDidChangeArtifacts` event fires with the revived groups from `$scm:onDidChangeArtifacts`.
+ * - When `$scm:updateSourceControl` sets `hasQuickDiffProvider: true`, the shim registers a primary quick-diff provider with `__CEL_SERVICES__.QuickDiff`/`QuickDiffService` (`IQuickDiffService.addQuickDiffProvider`) shaped `{ id: <providerId>.quickDiffProvider, label: quickDiffLabel ?? label, rootUri, kind: "primary", getOriginalResource }`; `hasSecondaryQuickDiffProvider: true` registers a `kind: "secondary"` provider (`id: <providerId>.secondaryQuickDiffProvider`, label `secondaryQuickDiffLabel ?? label`) whose `getOriginalResource` calls `scm.provideSecondaryOriginalResource`. `hasQuickDiffProvider: false` / `hasSecondaryQuickDiffProvider: false`, provider dispose or SCM unregister disposes the matching registration.
+ * - `$scm:registerQuickDiffProvider` (`workspace.registerQuickDiffProvider`, an ExtHostQuickDiff handle) registers a `kind: "contributed"` provider with `IQuickDiffService` (`id`, `label`, `rootUri`, `selector` from the payload) whose `getOriginalResource` calls `quickDiff.provideOriginalResource`; `$scm:unregisterQuickDiffProvider` disposes it.
+ * - `createSourceControlDiffInformation`/`disposeSourceControlDiffInformation` relay to Sky while Mountain records the handle -> resource mapping; when Sky's `sky:editor:diffInformationChanged` feed reports a matching modified URI, Mountain sends `ExtHostQuickDiff$acceptSourceControlDiffInformation` to the ext host (Cocoon's Wave 10 quick-diff route).
  * - Round-trip payloads carrying `RequestIdentifier` MUST be answered with `ResolveUIRequest` so Mountain's awaited main-thread SCM calls settle.
  * - `MUST NOT` throw when the workbench rejects the shim provider or a service is missing; failures fall back to the DOM relay path (mechanism: `try`/`catch`).
  *
  * ## Limits
  *
- * - The shim provider is minimal: observables return static or derived values (they do not subscribe the workbench `autorun` readers), `resourceTree` is built lazily only when `__CEL_SERVICES__.ResourceTree` exists, and extension resource state is not deeply integrated.
- * - History provider methods other than `provideHistoryItems` (`resolveHistoryItem`, `provideHistoryItemChanges`, `provideHistoryItemRefs`, the chat-context methods) remain empty stubs; artifact change notifications are not forwarded.
- * - Secondary quick diff (`hasSecondaryQuickDiffProvider`) and `workspace.registerQuickDiffProvider` (`$scm:registerQuickDiffProvider`, an ExtHostQuickDiff handle) are not registered with `IQuickDiffService`: Cocoon's reverse `scm.provideOriginalResource` reaches `ExtHostSCM.$provideOriginalResource` in the SCM-handle namespace, not `ExtHostQuickDiff.$provideOriginalResource`.
+ * - The shim provider is minimal: when `__CEL_SERVICES__.ObservableValue` is absent the observables fall back to live-derived `StaticObservable`s (workbench `autorun` readers cannot track those; explicit `onDidChange` subscribers still fire via `ChangeEmitter`). `resourceTree` is built lazily only when `__CEL_SERVICES__.ResourceTree` exists, and extension resource state is not deeply integrated.
+ * - Selection notifications require `__CEL_SERVICES__.SCMView` (`ISCMViewService`, exposed by Rest's `CELExposeAccessor`); without it the shim only observes `repository.onDidChangeSelection`, which this workbench revision fires only when a caller invokes `SCMRepository.setSelected`.
+ * - Resource commands are forwarded only for resources that carry an ext-host tuple handle; a resource built from a legacy `resourceStates` entry without a `handle` falls back to executing its `command` through `Commands.executeCommand`, or resolves `undefined` when no command is present.
+ * - Input-box and selection callbacks are fire-and-forget notifications; the shim does not await the ext-host reply (vanilla `MainThreadSCM` does not either). `$executeResourceCommand` is awaited so the workbench resource click sees the command result.
+ * - `sky://scm/provider/changed` events carrying `active: true` (Mountain's `SetActiveProvider` selection emit) update the provider's commit template and change emitter; a changed input-box value is applied through `ITextModel.applyEdits` so selecting a repository does not clear the SCM input's undo history, and when the model exposes no `applyEdits` the value is left untouched. A provider-change event whose input-box value already equals `ITextModel.getValue()` also skips the write.
+ * - History/artifact notifications update the shim's observables and emitters but do not refetch history items or artifact groups; the workbench asks for those through the provider methods.
+ * - Quick-diff provider registration is best-effort: when `IQuickDiffService` is unavailable the shim still relays `cel:scm:quickDiff:*` DOM events but no workbench provider is registered. Contributed-provider selectors are forwarded as received from the ext host.
+ * - Quick-diff registrations are typed through `CelQuickDiffServiceLike` (Services.d.ts) and retained as `{ dispose?: () => void }`; the services bag itself is still read through the bridge's dynamic `__CEL_SERVICES__` access.
  * - Does not create a provider when `__CEL_SERVICES__.SCM`, `URI`, `Emitter` or `Models` are absent; those events remain DOM-only.
  *
  * Because: the stock workbench SCM viewlet renders natively only when a provider is registered with the live `ISCMService`, while DOM events keep Sky-side consumers decoupled from Tauri.
@@ -57,6 +70,12 @@ type CelSCMShim = {
 	Groups: Map<string, CelSCMGroupShim>;
 
 	ResourceGroupsEmitter: any;
+
+	/** Disposables for the repository input/selection watchers. */
+	Watchers: any[];
+
+	/** Last input-box value already forwarded to the ext host. */
+	LastInputBoxValue: string | undefined;
 };
 
 /**
@@ -160,6 +179,297 @@ export default async (Dependencies: {
 
 	const SCMShimByHandle = new Map<number, CelSCMShim>();
 
+	// Repository identity -> shim, so `ISCMViewService.onDidFocusRepository`
+	// can resolve the focused repository to its ext-host source control handle.
+	const SCMShimByRepository = new Map<any, CelSCMShim>();
+
+	// Last handle reported to `ExtHostSCM.$setSelectedSourceControl`.
+	let SelectedSCMHandle: number | undefined = undefined;
+
+	// Disposable for the single `ISCMViewService.onDidFocusRepository` listener.
+	let SCMViewWatcher: any = undefined;
+
+	// Disposable for the single `ISCMService.onDidRemoveRepository` listener.
+	let SCMRepositoryWatcher: any = undefined;
+
+	// Runs one Mountain Track effect through `DispatchFrontendCommand`. SCM
+	// workbench callbacks use this so Mountain updates its provider state and
+	// then emits the vanilla `ExtHostSCM` callback to `cocoon-main`.
+	const MountainEffect = async (
+		Command: string,
+
+		Argument: unknown,
+	): Promise<{ ok: boolean; value?: any }> => {
+		try {
+			const Value = await TauriInvoke("DispatchFrontendCommand", {
+				Argument,
+
+				Command,
+
+				argument: Argument,
+
+				command: Command,
+			});
+
+			return { ok: true, value: Value };
+		} catch {
+			return { ok: false };
+		}
+	};
+
+	// Fallback used when the Mountain effect is unavailable: sends the ext-host
+	// callback straight through Mountain's generic `cocoon:notify` bridge.
+	const CocoonNotify = async (
+		Method: string,
+
+		Payload: unknown,
+	): Promise<void> => {
+		try {
+			await TauriInvoke("MountainIPCInvoke", {
+				method: "cocoon:notify",
+
+				params: [Method, Payload],
+			});
+		} catch {
+			/* swallow - the ext host is unavailable */
+		}
+	};
+
+	// State machine: InputBoxIdle -> ValueChanged -> Notified. The value is
+	// forwarded through Mountain's `$scm:onInputBoxValueChange` effect, which
+	// updates the provider's InputBox and sends `$onInputBoxValueChange` to
+	// `cocoon-main`; a failed effect falls back to `cocoon:notify`.
+	const NotifyInputBoxValue = (
+		Shim: CelSCMShim,
+
+		Value: string,
+	): void => {
+		const Handle = Shim.SCMHandle;
+
+		if (Handle === undefined) return;
+
+		if (Shim.LastInputBoxValue === Value) return;
+
+		Shim.LastInputBoxValue = Value;
+
+		void MountainEffect("$scm:onInputBoxValueChange", {
+			handle: Handle,
+
+			value: Value,
+		}).then((Result) => {
+			if (Result.ok) return;
+
+			void CocoonNotify("$onInputBoxValueChange", [Handle, Value]);
+		});
+	};
+
+	// State machine: SelectedProvider -> Selected -> Notified. Only a changed
+	// selection is reported; `undefined` clears the ext-host selection.
+	const NotifySelectedSourceControl = (
+		Handle: number | undefined,
+	): void => {
+		if (SelectedSCMHandle === Handle) return;
+
+		SelectedSCMHandle = Handle;
+
+		void MountainEffect("$scm:setSelectedSourceControl", {
+			handle: Handle ?? null,
+		}).then((Result) => {
+			if (Result.ok) return;
+
+			void CocoonNotify("$setSelectedSourceControl", [Handle ?? null]);
+		});
+	};
+
+	// Dispatches one resource-row activation to the extension host. The
+	// Mountain effect updates the provider state and sends the vanilla
+	// `$executeResourceCommand` request; a failed effect falls back to a direct
+	// `cocoon:request`. The ext-host command result is returned to the workbench.
+	const ExecuteSCMResourceCommand = async (
+		Shim: CelSCMShim,
+
+		GroupHandle: string,
+
+		ResourceHandle: any,
+
+		PreserveFocus: boolean,
+	): Promise<any> => {
+		const SCMHandle = Shim.SCMHandle;
+
+		if (SCMHandle === undefined) return undefined;
+
+		const GroupHandleNumber = Number(GroupHandle);
+
+		const ResourceHandleNumber = Number(ResourceHandle);
+
+		if (
+			!Number.isFinite(GroupHandleNumber) ||
+			!Number.isFinite(ResourceHandleNumber)
+		) {
+			return undefined;
+		}
+
+		const Focus = PreserveFocus === true;
+
+		const Result = await MountainEffect("$scm:executeResourceCommand", {
+			groupHandle: GroupHandleNumber,
+
+			handle: SCMHandle,
+
+			preserveFocus: Focus,
+
+			resourceHandle: ResourceHandleNumber,
+		});
+
+		if (Result.ok) return Result.value;
+
+		return await CocoonRequest("$executeResourceCommand", [
+			SCMHandle,
+
+			GroupHandleNumber,
+
+			ResourceHandleNumber,
+
+			Focus,
+		]);
+	};
+
+	// Subscribes once to the workbench's focused-repository event. Vanilla
+	// `MainThreadSCM` listens to the same `ISCMViewService.onDidFocusRepository`
+	// event to drive `$setSelectedSourceControl`.
+	const EnsureSCMViewWatcher = (Services: any): void => {
+		if (SCMViewWatcher) return;
+
+		const SCMView = Services?.SCMView ?? Services?.SCMViewService;
+
+		if (
+			!SCMView ||
+			typeof SCMView.onDidFocusRepository !== "function"
+		) {
+			return;
+		}
+
+		try {
+			SCMViewWatcher = SCMView.onDidFocusRepository(
+				(Repository: any) => {
+					if (!Repository) {
+						NotifySelectedSourceControl(undefined);
+
+						return;
+					}
+
+					const Shim = SCMShimByRepository.get(Repository);
+
+					if (Shim) NotifySelectedSourceControl(Shim.SCMHandle);
+				},
+			);
+		} catch {
+			SCMViewWatcher = undefined;
+		}
+	};
+
+	// Watches the repository tree: when the workbench removes a repository that
+	// currently owns the ext-host selection, clear the selection so
+	// `SourceControl.selected` does not stay stuck on a disposed provider.
+	const EnsureSCMRepositoryWatcher = (Services: any): void => {
+		if (SCMRepositoryWatcher) return;
+
+		const SCM = Services?.SCM;
+
+		if (!SCM || typeof SCM.onDidRemoveRepository !== "function") return;
+
+		try {
+			SCMRepositoryWatcher = SCM.onDidRemoveRepository(
+				(Repository: any) => {
+					const Shim = SCMShimByRepository.get(Repository);
+
+					if (
+						Shim &&
+						Shim.SCMHandle !== undefined &&
+						SelectedSCMHandle === Shim.SCMHandle
+					) {
+						NotifySelectedSourceControl(undefined);
+					}
+				},
+			);
+		} catch {
+			SCMRepositoryWatcher = undefined;
+		}
+	};
+
+	// Watches one repository's input box and selection state. The input watcher
+	// is the real workbench -> extension-host `SourceControlInputBox.onDidChange`
+	// path; the selection watcher is a fallback for callers that use
+	// `SCMRepository.setSelected`.
+	const AttachRepositoryWatchers = (
+		Shim: CelSCMShim,
+
+		Services: any,
+	): void => {
+		const Repository = Shim.Repository;
+
+		if (!Repository) return;
+
+		try {
+			const Disposable = Repository.input?.onDidChange?.(
+				(Event: any) => {
+					const Value =
+						typeof Event?.value === "string"
+							? Event.value
+							: String(Repository.input?.value ?? "");
+
+					NotifyInputBoxValue(Shim, Value);
+				},
+			);
+
+			if (Disposable) Shim.Watchers.push(Disposable);
+		} catch {
+			/* input box may not be attached yet */
+		}
+
+		try {
+			const Disposable = Repository.onDidChangeSelection?.(
+				(Selected: boolean) => {
+					if (Selected === true) {
+						NotifySelectedSourceControl(Shim.SCMHandle);
+					} else if (
+						Selected === false &&
+						SelectedSCMHandle === Shim.SCMHandle
+					) {
+						NotifySelectedSourceControl(undefined);
+					}
+				},
+			);
+
+			if (Disposable) Shim.Watchers.push(Disposable);
+		} catch {
+			/* selection event may be absent on older workbench builds */
+		}
+
+		// A history-prefilled input box has a value before any onDidChange fire.
+		try {
+			const Initial = Repository.input?.value;
+
+			if (typeof Initial === "string" && Initial.length > 0) {
+				NotifyInputBoxValue(Shim, Initial);
+			}
+		} catch {
+			/* input box may not be readable yet */
+		}
+
+		// The repository may already be the focused one when its provider is
+		// registered; vanilla MainThreadSCM reports that selection immediately.
+		try {
+			const SCMView = Services?.SCMView ?? Services?.SCMViewService;
+
+			if (SCMView?.focusedRepository === Repository) {
+				NotifySelectedSourceControl(Shim.SCMHandle);
+			}
+		} catch {
+			/* focus lookup is best-effort */
+		}
+	};
+
 	// Build a minimal `ISCMResource` from a Cocoon-side resource state
 	// payload. Cocoon's `SCMNamespace.ts` passes the raw `resourceStates`
 	// array verbatim from the extension's `sourceControl.resourceStates =
@@ -170,7 +480,9 @@ export default async (Dependencies: {
 	const BuildSCMResource = (
 		Services: any,
 
-		Group: any,
+		Shim: CelSCMShim,
+
+		GroupShim: CelSCMGroupShim,
 
 		Raw: any,
 	): any | null => {
@@ -210,6 +522,10 @@ export default async (Dependencies: {
 
 		const Decorations = Raw?.decorations ?? {};
 
+		const ResourceHandle = Raw?.handle ?? Raw?.resourceHandle;
+
+		const Group = GroupShim.Group;
+
 		return {
 			command: Raw?.command,
 
@@ -234,6 +550,52 @@ export default async (Dependencies: {
 			multiDiffEditorModifiedUri: Raw?.multiDiffEditorModifiedUri,
 
 			multiDiffEditorOriginalUri: Raw?.multiDiffEditorOriginalUri,
+
+			// Legacy `resourceStates` entries have no ext-host resource handle;
+			// still expose `open` so the workbench view pane can execute the
+			// extension's command directly through `Commands`.
+			open: (PreserveFocus: boolean) => {
+				if (
+					typeof ResourceHandle === "number" &&
+					Shim?.SCMHandle !== undefined
+				) {
+					return ExecuteSCMResourceCommand(
+						Shim,
+
+						GroupShim.GroupHandle,
+
+						ResourceHandle,
+
+						PreserveFocus,
+					);
+				}
+
+				const Command = Raw?.command;
+
+				const CommandID = Command?.command ?? Command?.id;
+
+				if (
+					typeof CommandID === "string" &&
+					CommandID.length > 0 &&
+					typeof Services?.Commands?.executeCommand === "function"
+				) {
+					const Arguments = Array.isArray(Command?.arguments)
+						? Command.arguments
+						: [];
+
+					return Services.Commands.executeCommand(
+						CommandID,
+
+						...Arguments,
+
+						PreserveFocus === true,
+					);
+				}
+
+				return Promise.resolve(undefined);
+			},
+
+			handle: ResourceHandle,
 
 			resourceGroup: Group,
 
@@ -375,36 +737,49 @@ export default async (Dependencies: {
 				RootBasename && RawLabel.toLowerCase() === "git"
 					? `${RawLabel} (${RootBasename})`
 					: RawLabel;
-			// `IObservable<T>`-shaped facade. The workbench's SCM viewlet
+			// `IObservable<T>`-shaped fallback. The workbench's SCM viewlet
 			// reads `provider.count.get()` etc. and may also call `.read()`
-			// / `.onDidChange()` / `.map()` on the observable. We expose a
-			// minimal shim that covers the read paths the viewlet exercises
-			// and ignores the reactive subscription paths (count badge
-			// re-renders via the `onDidChange` emitter on the provider, not
-			// the per-field observable).
+			// / `.onDidChange()` / `.map()` on the observable. This shim
+			// covers those read paths and wires `onDidChange` (including the
+			// `.map()` result) to the supplied event — the provider's
+			// `ChangeEmitter` event by default. When `ObservableValue` is
+			// exposed the provider fields use real workbench observables
+			// instead so `autorun` readers track them.
 			const StaticObservable = <T>(
 				Read: () => T,
+
+				OnDidChange?: any,
 			): {
 				get(): T;
 
 				read(): T;
 
-				onDidChange: { dispose(): void };
+				onDidChange: any;
 
-				map<R>(transform: (value: T) => R): { get(): R; read(): R };
-			} => ({
-				get: Read,
+				map<R>(transform: (value: T) => R): {
+					get(): R;
 
-				map: <R>(Transform: (value: T) => R) => {
-					const Lazy = (): R => Transform(Read());
+					read(): R;
 
-					return { get: Lazy, read: Lazy };
-				},
+					onDidChange: any;
+				};
+			} => {
+				const Event = OnDidChange ?? ChangeEmitter.event;
 
-				onDidChange: { dispose: () => {} },
+				return {
+					get: Read,
 
-				read: Read,
-			});
+					map: <R>(Transform: (value: T) => R) => {
+						const Lazy = (): R => Transform(Read());
+
+						return { get: Lazy, onDidChange: Event, read: Lazy };
+					},
+
+					onDidChange: Event,
+
+					read: Read,
+				};
+			};
 			const CountTotal = (): number => {
 				let Total = 0;
 
@@ -415,6 +790,63 @@ export default async (Dependencies: {
 				}
 
 				return Total;
+			};
+			// Real workbench observables when Rest's CELExposeAccessor exposes
+			// `observableValue` (so the workbench's autorun readers track
+			// count/commitTemplate/contextValue/...); otherwise each provider
+			// field falls back to a live-derived StaticObservable wired to the
+			// provider's ChangeEmitter event.
+			const MakeObservable = <T>(Name: string, Initial: T): any => {
+				const Factory =
+					Services?.ObservableValue ?? Services?.observableValue;
+
+				if (typeof Factory === "function") {
+					try {
+						return Factory(Name, Initial);
+					} catch {
+						/* fall through to the static facade */
+					}
+				}
+
+				return null;
+			};
+			const ObservableSuffix = SCMHandleNumber ?? SCMID;
+			const CountObservable = MakeObservable<number | undefined>(
+				`scm.count.${ObservableSuffix}`,
+				undefined,
+			);
+			const CommitTemplateObservable = MakeObservable<string>(
+				`scm.commitTemplate.${ObservableSuffix}`,
+				"",
+			);
+			const ContextValueObservable = MakeObservable<string | undefined>(
+				`scm.contextValue.${ObservableSuffix}`,
+				undefined,
+			);
+			const ActiveRepositoryNameObservable = MakeObservable<
+				string | undefined
+			>(`scm.activeRepositoryName.${ObservableSuffix}`, undefined);
+			const ActionButtonObservable = MakeObservable<any>(
+				`scm.actionButton.${ObservableSuffix}`,
+				undefined,
+			);
+			const StatusBarCommandsObservable = MakeObservable<
+				readonly unknown[]
+			>(`scm.statusBarCommands.${ObservableSuffix}`, []);
+			const HistoryProviderObservable = MakeObservable<any>(
+				`scm.historyProvider.${ObservableSuffix}`,
+				undefined,
+			);
+			const ArtifactProviderObservable = MakeObservable<any>(
+				`scm.artifactProvider.${ObservableSuffix}`,
+				undefined,
+			);
+			const SetObservable = (Observable: any, Value: any): void => {
+				try {
+					Observable?.set?.(Value, undefined);
+				} catch {
+					/* observable may be read-only or disposed */
+				}
 			};
 			// Mutable backing for `provider.commitTemplate` - updated from
 			// `sky://scm/provider/changed` payloads so the workbench commit
@@ -428,7 +860,24 @@ export default async (Dependencies: {
 			let AcceptInputCommand: any = undefined;
 			let HistoryProviderValue: any = undefined;
 			let ArtifactProviderValue: any = undefined;
-			let QuickDiffDisposable: any = undefined;
+			let HistoryRefsEmitter: any = undefined;
+			let ArtifactChangeEmitter: any = undefined;
+			let HistoryCurrentRefs: any = {
+				historyItemBaseRef: undefined,
+				historyItemRef: undefined,
+				historyItemRemoteRef: undefined,
+			};
+			let HistoryItemRefChanges: any = {
+				added: [],
+				modified: [],
+				removed: [],
+				silent: true,
+			};
+			let QuickDiffDisposable: CelQuickDiffRegistration | undefined =
+				undefined;
+			let SecondaryQuickDiffDisposable:
+				| CelQuickDiffRegistration
+				| undefined = undefined;
 			const Provider = {
 				// Match MainThreadSCMProvider: the workbench registry key is
 				// `scm<handle>` so multi-repo providers sharing one extension
@@ -451,31 +900,68 @@ export default async (Dependencies: {
 				// Code's `IObservable<number | undefined>` so workbench
 				// code can call `.get()` / `.read()` / `.map(fn)` without
 				// crashing.
-				count: StaticObservable<number | undefined>(() =>
-					CountOverride !== undefined ? CountOverride : CountTotal(),
-				),
-				commitTemplate: StaticObservable<string>(
-					() => CommitTemplateValue,
-				),
-				contextValue: StaticObservable<string | undefined>(
-					() => ContextValue,
-				),
-				activeRepositoryName: StaticObservable<string | undefined>(
-					() => ActiveRepositoryName,
-				),
+				count:
+					CountObservable ??
+					StaticObservable<number | undefined>(
+						() =>
+							CountOverride !== undefined
+								? CountOverride
+								: CountTotal(),
+
+						ChangeEmitter.event,
+					),
+				commitTemplate:
+					CommitTemplateObservable ??
+					StaticObservable<string>(
+						() => CommitTemplateValue,
+
+						ChangeEmitter.event,
+					),
+				contextValue:
+					ContextValueObservable ??
+					StaticObservable<string | undefined>(
+						() => ContextValue,
+
+						ChangeEmitter.event,
+					),
+				activeRepositoryName:
+					ActiveRepositoryNameObservable ??
+					StaticObservable<string | undefined>(
+						() => ActiveRepositoryName,
+
+						ChangeEmitter.event,
+					),
 				get acceptInputCommand() {
 					return AcceptInputCommand;
 				},
-				artifactProvider: StaticObservable<any>(
-					() => ArtifactProviderValue,
-				),
-				historyProvider: StaticObservable<any>(
-					() => HistoryProviderValue,
-				),
-				actionButton: StaticObservable<any>(() => ActionButton),
-				statusBarCommands: StaticObservable<readonly unknown[]>(
-					() => StatusBarCommands,
-				),
+				artifactProvider:
+					ArtifactProviderObservable ??
+					StaticObservable<any>(
+						() => ArtifactProviderValue,
+
+						ChangeEmitter.event,
+					),
+				historyProvider:
+					HistoryProviderObservable ??
+					StaticObservable<any>(
+						() => HistoryProviderValue,
+
+						ChangeEmitter.event,
+					),
+				actionButton:
+					ActionButtonObservable ??
+					StaticObservable<any>(
+						() => ActionButton,
+
+						ChangeEmitter.event,
+					),
+				statusBarCommands:
+					StatusBarCommandsObservable ??
+					StaticObservable<readonly unknown[]>(
+						() => StatusBarCommands,
+
+						ChangeEmitter.event,
+					),
 				inputBoxTextModel: InputModel,
 				getOriginalResource: async (uri: any) => {
 					if (SCMHandleNumber === undefined) return null;
@@ -501,6 +987,12 @@ export default async (Dependencies: {
 
 					QuickDiffDisposable = undefined;
 
+					try {
+						SecondaryQuickDiffDisposable?.dispose?.();
+					} catch {}
+
+					SecondaryQuickDiffDisposable = undefined;
+
 					ChangeEmitter.dispose?.();
 
 					ResourceGroupsEmitter.dispose?.();
@@ -515,15 +1007,18 @@ export default async (Dependencies: {
 			const Repository = Services.SCM.registerSCMProvider(Provider);
 			const Shim: CelSCMShim = {
 				Groups: new Map(),
+				LastInputBoxValue: undefined,
 				Provider,
 				Repository,
 				ResourceGroupsEmitter,
 				SCMHandle: SCMHandleNumber,
+				Watchers: [],
 			};
 			SCMShimRegistry.set(RegistryKey, Shim);
 			if (SCMHandleNumber !== undefined) {
 				SCMShimByHandle.set(SCMHandleNumber, Shim);
 			}
+			SCMShimByRepository.set(Repository, Shim);
 			// Keep `ProviderGroupsList` reachable from the shim so
 			// the registerGroup handler can mutate it in place.
 			(Shim as any).ProviderGroupsList = ProviderGroupsList;
@@ -531,8 +1026,82 @@ export default async (Dependencies: {
 			// setter so `sky://scm/provider/changed` can update the
 			// observable's backing value and fire the public change event.
 			(Shim as any).ChangeEmitter = ChangeEmitter;
+			// History/artifact setters update the backing values read by the
+			// provider observables and fire the matching emitters.
+			(Shim as any).SetHistoryCurrentRefs = (Refs: any) => {
+				HistoryCurrentRefs = {
+					historyItemBaseRef: Refs?.historyItemBaseRef,
+					historyItemRef: Refs?.historyItemRef,
+					historyItemRemoteRef: Refs?.historyItemRemoteRef,
+				};
+
+				try {
+					HistoryRefsEmitter?.fire?.();
+				} catch {}
+			};
+			(Shim as any).SetHistoryItemRefChanges = (Changes: any) => {
+				HistoryItemRefChanges =
+					Changes && typeof Changes === "object"
+						? {
+								added: Array.isArray(Changes.added)
+									? Changes.added
+									: [],
+								modified: Array.isArray(Changes.modified)
+									? Changes.modified
+									: [],
+								removed: Array.isArray(Changes.removed)
+									? Changes.removed
+									: [],
+								silent: Changes.silent === true,
+							}
+						: {
+								added: [],
+								modified: [],
+								removed: [],
+								silent: true,
+							};
+
+				try {
+					HistoryRefsEmitter?.fire?.();
+				} catch {}
+			};
+			(Shim as any).SetArtifactGroups = (Groups: any) => {
+				(Shim as any).ArtifactGroups = Groups;
+
+				try {
+					ArtifactChangeEmitter?.fire?.(Groups);
+				} catch {}
+
+				try {
+					ChangeEmitter.fire();
+				} catch {}
+			};
 			(Shim as any).SetCommitTemplate = (Value: string) => {
 				CommitTemplateValue = Value;
+
+				SetObservable(CommitTemplateObservable, Value);
+			};
+			// Recompute the derived resource count observable after group
+			// resources change; a caller-supplied `Features.count` override
+			// wins until the extension clears it.
+			(Shim as any).RefreshCount = () => {
+				SetObservable(
+					CountObservable,
+					CountOverride !== undefined
+						? CountOverride
+						: CountTotal(),
+				);
+			};
+			(Shim as any).SetCount = (Count: any) => {
+				CountOverride =
+					typeof Count === "number" ? Count : undefined;
+
+				SetObservable(
+					CountObservable,
+					CountOverride !== undefined
+						? CountOverride
+						: CountTotal(),
+				);
 			};
 			// Applies one `SCMProviderFeatures` object from
 			// `$scm:updateSourceControl`. Every field is optional and a missing
@@ -545,23 +1114,44 @@ export default async (Dependencies: {
 						typeof Features.count === "number"
 							? Features.count
 							: undefined;
+
+					SetObservable(
+						CountObservable,
+						CountOverride !== undefined
+							? CountOverride
+							: CountTotal(),
+					);
 				}
 
 				if (typeof Features.commitTemplate === "string") {
 					CommitTemplateValue = Features.commitTemplate;
+
+					SetObservable(
+						CommitTemplateObservable,
+						CommitTemplateValue,
+					);
 				}
 
 				if (typeof Features.contextValue !== "undefined") {
 					ContextValue = Features.contextValue ?? undefined;
+
+					SetObservable(ContextValueObservable, ContextValue);
 				}
 
 				if (typeof Features.activeRepositoryName !== "undefined") {
 					ActiveRepositoryName =
 						Features.activeRepositoryName ?? undefined;
+
+					SetObservable(
+						ActiveRepositoryNameObservable,
+						ActiveRepositoryName,
+					);
 				}
 
 				if (typeof Features.actionButton !== "undefined") {
 					ActionButton = Features.actionButton ?? undefined;
+
+					SetObservable(ActionButtonObservable, ActionButton);
 				}
 
 				if (Array.isArray(Features.statusBarCommands)) {
@@ -570,23 +1160,92 @@ export default async (Dependencies: {
 					StatusBarCommands = [];
 				}
 
+				SetObservable(
+					StatusBarCommandsObservable,
+					StatusBarCommands,
+				);
+
 				if (typeof Features.acceptInputCommand !== "undefined") {
 					AcceptInputCommand = Features.acceptInputCommand;
 				}
 
 				if (Features.hasHistoryProvider === true) {
+					if (!HistoryRefsEmitter) {
+						HistoryRefsEmitter = new Services.Emitter();
+					}
+
+					(Shim as any).HistoryRefsEmitter = HistoryRefsEmitter;
+
 					HistoryProviderValue ??= {
-						historyItemBaseRef: StaticObservable<any>(() => undefined),
-						historyItemRef: StaticObservable<any>(() => undefined),
-						historyItemRefChanges: StaticObservable<any>(() => ({
-							added: [],
-							modified: [],
-							removed: [],
-							silent: true,
-						})),
-						historyItemRemoteRef: StaticObservable<any>(() => undefined),
-						provideHistoryItemChanges: async () => undefined,
-						provideHistoryItemRefs: async () => undefined,
+						historyItemBaseRef: StaticObservable<any>(
+							() => HistoryCurrentRefs.historyItemBaseRef,
+							HistoryRefsEmitter.event,
+						),
+						historyItemRef: StaticObservable<any>(
+							() => HistoryCurrentRefs.historyItemRef,
+							HistoryRefsEmitter.event,
+						),
+						historyItemRefChanges: StaticObservable<any>(
+							() => HistoryItemRefChanges,
+							HistoryRefsEmitter.event,
+						),
+						historyItemRemoteRef: StaticObservable<any>(
+							() => HistoryCurrentRefs.historyItemRemoteRef,
+							HistoryRefsEmitter.event,
+						),
+						provideHistoryItemChanges: async (
+							HistoryItemId: any,
+							HistoryItemParentId: any,
+						) => {
+							if (SCMHandleNumber === undefined)
+								return undefined;
+
+							const Result = await CocoonRequest(
+								"scm.provideHistoryItemChanges",
+
+								{
+									handle: SCMHandleNumber,
+
+									historyItemId: HistoryItemId,
+
+									historyItemParentId: HistoryItemParentId,
+								},
+							);
+
+							if (!Array.isArray(Result)) return undefined;
+
+							return Result.map((Change: any) =>
+								ReviveHistoryChange(Services, Change),
+							);
+						},
+						provideHistoryItemRefs: async (
+							HistoryItemRefs: any,
+						) => {
+							if (SCMHandleNumber === undefined)
+								return undefined;
+
+							const Result = await CocoonRequest(
+								"scm.provideHistoryItemRefs",
+
+								{
+									handle: SCMHandleNumber,
+
+									historyItemRefs: Array.isArray(
+										HistoryItemRefs,
+									)
+										? HistoryItemRefs
+										: [],
+								},
+							);
+
+							if (!Array.isArray(Result)) return undefined;
+
+							return Result.map((Ref: any) => ({
+								...Ref,
+
+								icon: ReviveSCMIcon(Services, Ref?.icon),
+							}));
+						},
 						provideHistoryItems: async (Options: any) => {
 							if (SCMHandleNumber === undefined)
 								return undefined;
@@ -607,20 +1266,112 @@ export default async (Dependencies: {
 								ReviveHistoryItem(Services, Item),
 							);
 						},
-						resolveHistoryItem: async () => undefined,
-						resolveHistoryItemChangeRangeChatContext: async () =>
-							undefined,
-						resolveHistoryItemChatContext: async () => undefined,
-						resolveHistoryItemRefsCommonAncestor: async () =>
-							undefined,
+						resolveHistoryItem: async (HistoryItemId: any) => {
+							if (SCMHandleNumber === undefined)
+								return undefined;
+
+							const Result = await CocoonRequest(
+								"scm.resolveHistoryItem",
+
+								{
+									handle: SCMHandleNumber,
+
+									historyItemId: HistoryItemId,
+								},
+							);
+
+							if (!Result) return undefined;
+
+							return ReviveHistoryItem(Services, Result);
+						},
+						resolveHistoryItemChangeRangeChatContext: async (
+							HistoryItemId: any,
+							HistoryItemParentId: any,
+							Path: any,
+						) => {
+							if (SCMHandleNumber === undefined)
+								return undefined;
+
+							return await CocoonRequest(
+								"scm.resolveHistoryItemChangeRangeChatContext",
+
+								{
+									handle: SCMHandleNumber,
+
+									historyItemId: HistoryItemId,
+
+									historyItemParentId: HistoryItemParentId,
+
+									path: Path,
+								},
+							);
+						},
+						resolveHistoryItemChatContext: async (
+							HistoryItemId: any,
+						) => {
+							if (SCMHandleNumber === undefined)
+								return undefined;
+
+							return await CocoonRequest(
+								"scm.resolveHistoryItemChatContext",
+
+								{
+									handle: SCMHandleNumber,
+
+									historyItemId: HistoryItemId,
+								},
+							);
+						},
+						resolveHistoryItemRefsCommonAncestor: async (
+							HistoryItemRefs: any,
+						) => {
+							if (SCMHandleNumber === undefined)
+								return undefined;
+
+							return await CocoonRequest(
+								"scm.resolveHistoryItemRefsCommonAncestor",
+
+								{
+									handle: SCMHandleNumber,
+
+									historyItemRefs: Array.isArray(
+										HistoryItemRefs,
+									)
+										? HistoryItemRefs
+										: [],
+								},
+							);
+						},
 					};
+
+					SetObservable(
+						HistoryProviderObservable,
+						HistoryProviderValue,
+					);
 				} else if (Features.hasHistoryProvider === false) {
+					try {
+						HistoryRefsEmitter?.dispose?.();
+					} catch {}
+
+					HistoryRefsEmitter = undefined;
+
+					(Shim as any).HistoryRefsEmitter = undefined;
+
 					HistoryProviderValue = undefined;
+
+					SetObservable(HistoryProviderObservable, undefined);
 				}
 
 				if (Features.hasArtifactProvider === true) {
+					if (!ArtifactChangeEmitter) {
+						ArtifactChangeEmitter = new Services.Emitter();
+					}
+
+					(Shim as any).ArtifactChangeEmitter =
+						ArtifactChangeEmitter;
+
 					ArtifactProviderValue ??= {
-						onDidChangeArtifacts: new Services.Emitter().event,
+						onDidChangeArtifacts: ArtifactChangeEmitter.event,
 						provideArtifactGroups: async () => {
 							if (SCMHandleNumber === undefined)
 								return undefined;
@@ -658,8 +1409,23 @@ export default async (Dependencies: {
 							);
 						},
 					};
+
+					SetObservable(
+						ArtifactProviderObservable,
+						ArtifactProviderValue,
+					);
 				} else if (Features.hasArtifactProvider === false) {
+					try {
+						ArtifactChangeEmitter?.dispose?.();
+					} catch {}
+
+					ArtifactChangeEmitter = undefined;
+
+					(Shim as any).ArtifactChangeEmitter = undefined;
+
 					ArtifactProviderValue = undefined;
+
+					SetObservable(ArtifactProviderObservable, undefined);
 				}
 
 				// `$scm:updateSourceControl` sends the SCM quick-diff flags
@@ -673,7 +1439,7 @@ export default async (Dependencies: {
 					Features.hasQuickDiffProvider === true &&
 					SCMHandleNumber !== undefined
 				) {
-					const QuickDiffService =
+					const QuickDiffService: CelQuickDiffServiceLike | undefined =
 						Services?.QuickDiff ?? Services?.QuickDiffService;
 
 					if (
@@ -713,10 +1479,83 @@ export default async (Dependencies: {
 					QuickDiffDisposable = undefined;
 				}
 
+				// Secondary quick diff (`SourceControl.secondaryQuickDiffProvider`)
+				// is a separate `kind: "secondary"` provider in vanilla
+				// MainThreadSCM; route it to
+				// `ExtHostSCM.$provideSecondaryOriginalResource`.
+				if (
+					Features.hasSecondaryQuickDiffProvider === true &&
+					SCMHandleNumber !== undefined
+				) {
+					const QuickDiffService: CelQuickDiffServiceLike | undefined =
+						Services?.QuickDiff ?? Services?.QuickDiffService;
+
+					if (
+						!SecondaryQuickDiffDisposable &&
+						QuickDiffService &&
+						typeof QuickDiffService.addQuickDiffProvider ===
+							"function"
+					) {
+						try {
+							SecondaryQuickDiffDisposable =
+								QuickDiffService.addQuickDiffProvider({
+									getOriginalResource: async (uri: any) => {
+										if (SCMHandleNumber === undefined)
+											return null;
+
+										const Result = await CocoonRequest(
+											"scm.provideSecondaryOriginalResource",
+
+											{
+												handle: SCMHandleNumber,
+
+												uri: SerializeUri(uri),
+											},
+										);
+
+										if (!Result) return null;
+
+										return ToURI(Services, Result) ?? null;
+									},
+
+									id: `${Provider.providerId}.secondaryQuickDiffProvider`,
+
+									kind: "secondary",
+
+									label:
+										typeof Features.secondaryQuickDiffLabel ===
+											"string" &&
+										Features.secondaryQuickDiffLabel
+											.length > 0
+											? Features.secondaryQuickDiffLabel
+											: Provider.label,
+
+									rootUri: Provider.rootUri,
+								});
+						} catch {
+							SecondaryQuickDiffDisposable = undefined;
+						}
+					}
+				} else if (Features.hasSecondaryQuickDiffProvider === false) {
+					try {
+						SecondaryQuickDiffDisposable?.dispose?.();
+					} catch {}
+
+					SecondaryQuickDiffDisposable = undefined;
+				}
+
 				try {
 					ChangeEmitter.fire();
 				} catch {}
 			};
+			// Watch the workbench repository's input box and selection so the
+			// ext host's `SourceControlInputBox.value`/`onDidChange` and
+			// `SourceControl.selected`/`onDidChangeSelection` stay live. This
+			// runs after every shim setter/emitter is stashed so the initial
+			// selection/input notifications cannot race the provider setup.
+			EnsureSCMViewWatcher(Services);
+			EnsureSCMRepositoryWatcher(Services);
+			AttachRepositoryWatchers(Shim, Services);
 		} catch (Error) {
 			// Workbench rejected the shim provider (e.g. ITextModel
 			// could not be created on this profile, or `IModelService`
@@ -769,6 +1608,21 @@ export default async (Dependencies: {
 					break;
 				}
 			}
+		}
+		for (const Watcher of Entry.Watchers ?? []) {
+			try {
+				Watcher?.dispose?.();
+			} catch {}
+		}
+		Entry.Watchers = [];
+		if (
+			Entry.SCMHandle !== undefined &&
+			SelectedSCMHandle === Entry.SCMHandle
+		) {
+			NotifySelectedSourceControl(undefined);
+		}
+		if (Entry.Repository) {
+			SCMShimByRepository.delete(Entry.Repository);
 		}
 		try {
 			Entry.Repository?.dispose?.();
@@ -932,6 +1786,7 @@ export default async (Dependencies: {
 			};
 			Shim.Groups.set(GroupHandle, GroupShim);
 			(Shim as any).ProviderGroupsList.push(Group);
+			(Shim as any).RefreshCount?.();
 			Shim.ResourceGroupsEmitter.fire();
 		} catch (Error) {
 			try {
@@ -975,7 +1830,7 @@ export default async (Dependencies: {
 			? Payload.resourceStates
 			: [];
 		const Resources = RawStates.map((Raw: any) =>
-			BuildSCMResource(Services, Group!.Group, Raw),
+			BuildSCMResource(Services, Shim, Group!, Raw),
 		).filter((R: any): R is any => R !== null);
 		// `splice` updates the live array + fires the panel's
 		// re-render hook in one go. Replacing the contents in
@@ -986,6 +1841,7 @@ export default async (Dependencies: {
 		// parameter slot and cause "Spread syntax requires iterable" when empty.
 		Group.Group.splice(0, Group.Group.resources.length, Resources);
 		Group.ResourceStates = RawStates;
+		(Shim as any).RefreshCount?.();
 		// Provider-level change notifier - the SCM viewlet's title-bar
 		// count, the activity-bar badge, and the Source Control welcome
 		// suppression all read `provider.count`/`provider.onDidChange`.
@@ -1089,6 +1945,32 @@ export default async (Dependencies: {
 		};
 	};
 
+	// Revives one ext-host history-item change DTO (`uri`, `originalUri` and
+	// `modifiedUri` arrive as URI components).
+	const ReviveHistoryChange = (Services: any, Change: any): any => {
+		if (!Change || typeof Change !== "object") return Change;
+
+		const Uri = ToURI(Services, Change.uri);
+
+		const OriginalUri = Change.originalUri
+			? ToURI(Services, Change.originalUri)
+			: undefined;
+
+		const ModifiedUri = Change.modifiedUri
+			? ToURI(Services, Change.modifiedUri)
+			: undefined;
+
+		return {
+			...Change,
+
+			modifiedUri: ModifiedUri ?? Change.modifiedUri,
+
+			originalUri: OriginalUri ?? Change.originalUri,
+
+			uri: Uri ?? Change.uri,
+		};
+	};
+
 	// Revives one ext-host artifact-group DTO.
 	const ReviveArtifactGroup = (Services: any, Group: any): any =>
 		Group && typeof Group === "object"
@@ -1115,13 +1997,17 @@ export default async (Dependencies: {
 	const BuildSCMResourceFromRaw = (
 		Services: any,
 
-		Group: any,
+		Shim: CelSCMShim,
+
+		GroupShim: CelSCMGroupShim,
 
 		Raw: any,
 	): any | null => {
 		if (!Array.isArray(Raw)) {
-			return BuildSCMResource(Services, Group, Raw);
+			return BuildSCMResource(Services, Shim, GroupShim, Raw);
 		}
+		const Group = GroupShim.Group;
+		const ResourceHandle = Raw[0];
 		const SourceURI = ToURI(Services, Raw[1]);
 		if (!SourceURI) return null;
 		const Icons = Array.isArray(Raw[2]) ? Raw[2] : [];
@@ -1143,6 +2029,23 @@ export default async (Dependencies: {
 			multiDiffEditorModifiedUri: ToURI(Services, Raw[9]),
 
 			multiDiffEditorOriginalUri: ToURI(Services, Raw[8]),
+
+			// `MainThreadSCMResource.open(preserveFocus)` calls the ext-host
+			// `$executeResourceCommand`; the shim resource carries the same
+			// `open` contract so non-open/diff resource commands reach the
+			// extension's command instead of throwing in the SCM view pane.
+			open: (PreserveFocus: boolean) =>
+				ExecuteSCMResourceCommand(
+					Shim,
+
+					GroupShim.GroupHandle,
+
+					ResourceHandle,
+
+					PreserveFocus,
+				),
+
+			handle: ResourceHandle,
 
 			resourceGroup: Group,
 
@@ -1178,7 +2081,9 @@ export default async (Dependencies: {
 						BuildSCMResourceFromRaw(
 							Services,
 
-							GroupShim.Group,
+							Shim,
+
+							GroupShim,
 
 							Raw,
 						),
@@ -1195,6 +2100,7 @@ export default async (Dependencies: {
 			}
 			GroupShim.ResourceStates = GroupShim.Group.resources.slice();
 		}
+		(Shim as any).RefreshCount?.();
 		try {
 			Shim.ResourceGroupsEmitter?.fire?.();
 		} catch {}
@@ -1308,6 +2214,8 @@ export default async (Dependencies: {
 
 					if (Index >= 0) List.splice(Index, 1);
 				}
+
+				(Shim as any).RefreshCount?.();
 
 				try {
 					Shim.ResourceGroupsEmitter?.fire?.();
@@ -1427,11 +2335,15 @@ export default async (Dependencies: {
 				if (!Shim) return null;
 
 				try {
-					(Shim as any).HistoryCurrentRefs = {
+					const Refs = {
 						historyItemBaseRef: Body?.historyItemBaseRef,
 						historyItemRef: Body?.historyItemRef,
 						historyItemRemoteRef: Body?.historyItemRemoteRef,
 					};
+
+					(Shim as any).HistoryCurrentRefs = Refs;
+
+					(Shim as any).SetHistoryCurrentRefs?.(Refs);
 
 					(Shim as any).ChangeEmitter?.fire?.();
 				} catch {}
@@ -1444,6 +2356,10 @@ export default async (Dependencies: {
 				try {
 					(Shim as any).HistoryItemRefs = Body?.historyItemRefs;
 
+					(Shim as any).SetHistoryItemRefChanges?.(
+						Body?.historyItemRefs,
+					);
+
 					(Shim as any).ChangeEmitter?.fire?.();
 				} catch {}
 
@@ -1453,9 +2369,13 @@ export default async (Dependencies: {
 				if (!Shim) return null;
 
 				try {
-					(Shim as any).ArtifactGroups = Body?.groups;
+					const Groups = Array.isArray(Body?.groups)
+						? Body.groups.map((Group: any) =>
+								ReviveArtifactGroup(Services, Group),
+							)
+						: [];
 
-					(Shim as any).ChangeEmitter?.fire?.();
+					(Shim as any).SetArtifactGroups?.(Groups);
 				} catch {}
 
 				return true;
@@ -1463,7 +2383,62 @@ export default async (Dependencies: {
 			case "registerQuickDiffProvider": {
 				const Handle = Number(Body?.handle ?? 0);
 
-				SCMQuickDiffProviders.set(Handle, Body);
+				// Re-registration under the same handle replaces the earlier
+				// contributed provider; dispose it first so the IQuickDiffService
+				// registration does not leak.
+				try {
+					SCMQuickDiffProviders.get(Handle)?.Disposable?.dispose?.();
+				} catch {}
+
+				const QuickDiffService: CelQuickDiffServiceLike | undefined =
+					Services?.QuickDiff ?? Services?.QuickDiffService;
+
+				const RootURI = Body?.rootUri
+					? ToURI(Services, Body.rootUri)
+					: undefined;
+
+				let Disposable: CelQuickDiffRegistration | undefined =
+					undefined;
+
+				if (
+					QuickDiffService &&
+					typeof QuickDiffService.addQuickDiffProvider ===
+						"function"
+				) {
+					try {
+						Disposable = QuickDiffService.addQuickDiffProvider({
+							getOriginalResource: async (uri: any) => {
+								const Result = await CocoonRequest(
+									"quickDiff.provideOriginalResource",
+
+									{
+										handle: Handle,
+
+										uri: SerializeUri(uri),
+									},
+								);
+
+								if (!Result) return null;
+
+								return ToURI(Services, Result) ?? null;
+							},
+
+							id: String(Body?.id ?? `quickDiff${Handle}`),
+
+							kind: "contributed",
+
+							label: String(Body?.label ?? ""),
+
+							rootUri: RootURI,
+
+							selector: Body?.selector,
+						});
+					} catch {
+						Disposable = undefined;
+					}
+				}
+
+				SCMQuickDiffProviders.set(Handle, { Body, Disposable });
 
 				Relay("cel:scm:quickDiff:register", Body);
 
@@ -1471,6 +2446,12 @@ export default async (Dependencies: {
 			}
 			case "unregisterQuickDiffProvider": {
 				const Handle = Number(Body?.handle ?? 0);
+
+				const Existing = SCMQuickDiffProviders.get(Handle);
+
+				try {
+					Existing?.Disposable?.dispose?.();
+				} catch {}
 
 				SCMQuickDiffProviders.delete(Handle);
 
@@ -1577,34 +2558,86 @@ export default async (Dependencies: {
 		// Update input box text model if inputBoxValue changed
 		const NewValue = Payload?.provider?.inputBox?.value;
 
+		// `SCMProviderChanged` with `active: true` is emitted by Mountain's
+		// `SetActiveProvider` when the workbench selection moves between
+		// repositories. `ITextModel.setValue` would reset the SCM input's undo
+		// history, so a changed value on such an event is applied through
+		// `applyEdits` instead (and left untouched when `applyEdits` is absent).
+		const IsActiveEvent = Payload?.active === true;
+
+		/** Applies `Value` to the input model, preserving undo history when asked. */
+		const SyncInputModel = (
+			InputModel: any,
+			Value: string,
+			PreserveUndo: boolean,
+		): void => {
+			if (
+				typeof InputModel?.getValue === "function" &&
+				InputModel.getValue() === Value
+			) {
+				return;
+			}
+
+			const ApplyEdits = (): boolean => {
+				if (typeof InputModel?.applyEdits !== "function") return false;
+
+				const LineCount = InputModel.getLineCount?.() ?? 1;
+
+				const LastCol = InputModel.getLineMaxColumn?.(LineCount) ?? 1;
+
+				InputModel.applyEdits([
+					{
+						forceMoveMarkers: true,
+						range: {
+							endColumn: LastCol,
+							endLineNumber: LineCount,
+							startColumn: 1,
+							startLineNumber: 1,
+						},
+						text: Value,
+					},
+				]);
+
+				return true;
+			};
+
+			if (PreserveUndo) {
+				ApplyEdits();
+			} else if (typeof InputModel?.setValue === "function") {
+				InputModel.setValue(Value);
+			} else {
+				ApplyEdits();
+			}
+		};
+
 		if (typeof NewValue === "string") {
 			try {
 				const InputModel = (Shim as any).Provider?.inputBoxTextModel;
 
-				if (InputModel?.setValue) {
-					InputModel.setValue(NewValue);
-				} else if (InputModel?.applyEdits) {
-					const LineCount = InputModel.getLineCount?.() ?? 1;
-
-					const LastCol =
-						InputModel.getLineMaxColumn?.(LineCount) ?? 1;
-
-					InputModel.applyEdits([
-						{
-							forceMoveMarkers: true,
-							range: {
-								endColumn: LastCol,
-								endLineNumber: LineCount,
-								startColumn: 1,
-								startLineNumber: 1,
-							},
-							text: NewValue,
-						},
-					]);
-				}
+				SyncInputModel(InputModel, NewValue, IsActiveEvent);
 			} catch {
-				/* InputModel may not support setValue on all VS Code versions */
+				/* InputModel may not support setValue/applyEdits on all VS Code versions */
 			}
+		}
+
+		// Apply provider input-box visibility/enablement when a provider-change
+		// payload carries them (`RegisterInputBox` / `UpdateSourceControl`).
+		const InputBox = Payload?.provider?.inputBox;
+
+		if (typeof InputBox?.visible === "boolean") {
+			try {
+				if (Shim.Repository?.input) {
+					Shim.Repository.input.visible = InputBox.visible;
+				}
+			} catch {}
+		}
+
+		if (typeof InputBox?.enabled === "boolean") {
+			try {
+				if (Shim.Repository?.input) {
+					Shim.Repository.input.enabled = InputBox.enabled;
+				}
+			} catch {}
 		}
 
 		// Update the mutable commit-template backing the provider's
@@ -1617,6 +2650,16 @@ export default async (Dependencies: {
 		if (typeof NewTemplate === "string") {
 			try {
 				(Shim as any).SetCommitTemplate?.(NewTemplate);
+			} catch {}
+		}
+
+		// Keep the count observable in sync when a provider-change payload
+		// carries a count override (extension `updateSourceControl({ count })`).
+		const NewCount = Payload?.provider?.count ?? Payload?.count;
+
+		if (typeof NewCount === "number" || NewCount === null) {
+			try {
+				(Shim as any).SetCount?.(NewCount);
 			} catch {}
 		}
 

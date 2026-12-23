@@ -5,12 +5,13 @@
  *
  * ## Contract
  *
- * - Default export `(Dependencies) -> Promise<void>` registers handlers for `SkyEvent.UIShowMessageRequest`, `SkyEvent.InputBoxShow` and `SkyEvent.QuickPickShow`; the latter two are the live Mountain channels (`sky://input-box/show`, `sky://quickpick/show`) and replace the legacy `sky://ui/show-*-request` listeners.
- * - Every request carrying a `RequestIdentifier` MUST be answered with `ResolveUIRequest(RequestIdentifier, Result)`; message requests resolve the clicked action title or `null`, input boxes resolve the entered string or `undefined`, quick picks resolve the selected item(s) or `null`.
- * - Show-message requests with actions prefer `__CEL_SERVICES__.Notification.notify` with a 60 s null fallback, then fall back to `window.confirm`/`window.prompt`; requests without actions call `ShowNotification` and resolve `null`.
- * - Input-box requests prefer `__CEL_SERVICES__.QuickInput.createInputBox`, then fall back to `window.prompt`; quick-pick requests prefer `createQuickPick`, then fall back to `Relay("cel:quickpick:show", ...)` with a 30 s timer and a `cel:quickpick:resolve` listener.
+ * - Default export `(Dependencies) -> Promise<void>` registers handlers for `SkyEvent.UIShowMessageRequest`, `SkyEvent.InputBoxShow` and `SkyEvent.QuickPickShow`, plus the literal hide wires `sky://quickpick/hide` and `sky://input-box/hide` (`SkyEvent.QuickPickHide` / `SkyEvent.InputBoxHide` in the catalog; the literals are used so the bridge still registers when the Wind `Target/` bundle predates the new enum entries). The show/hide pairs are the live Mountain channels (`sky://input-box/show`, `sky://quickpick/show`, `sky://input-box/hide`, `sky://quickpick/hide`) and replace the removed legacy `sky://ui/show-input-box-request` / `sky://ui/show-quick-pick-request` aliases. `UIShowMessageRequest` stays live because `UserInterfaceProvider` and `WindowUI` still emit it.
+ * - Every request carrying a `RequestIdentifier` MUST be answered with `ResolveUIRequest(RequestIdentifier, Result)`; message requests resolve the clicked action title or `null` (Mountain maps the title to the ext host's numeric handle), input boxes resolve the entered string or `undefined`, quick picks resolve the selected item(s) or `null`.
+ * - Show-message requests with actions prefer `__CEL_SERVICES__.Notification.notify` with a 60 s null fallback, then fall back to `window.confirm`/`window.prompt`; requests without actions call `ShowNotification` and resolve `null`. Actions may be plain titles or `{ title, isCloseAffordance }` objects and keep the offered order; the options may also be the bare action array. Clicking an `isCloseAffordance` action, or closing the notification without clicking, resolves `null` (the ext host's dismissed/`undefined` result).
+ * - Message options `detail`, `modal` and `title` are forwarded: a `modal: true` message with the workbench `__CEL_SERVICES__.Dialog.prompt` service renders an `IDialogService.prompt` with the `detail` text and the offered buttons (the pressed title resolves back, `isCloseAffordance`/cancel resolves `null`); without the service it falls through to the notification path.
+ * - Input-box requests prefer `__CEL_SERVICES__.QuickInput.createInputBox`, then fall back to `window.prompt`; the workbench widget receives `title`, `placeholder`/`placeHolder`, `prompt`, `value`, `valueSelection`, `password`/`isPassword` and `ignoreFocusOut`. Quick-pick requests prefer `createQuickPick`, then fall back to `Relay("cel:quickpick:show", ...)` with a 30 s timer and a `cel:quickpick:resolve` listener.
  * - Live ext-host quick input is driven by long-polling the `quickInput.poll` reverse route (`cocoon:request`): `show` opens a one-shot quick pick (items arriving later via `setItems`), `input` opens a one-shot input box whose value is validated through `quickInput.validate` and applied to `validationMessage`/`severity`, `createOrUpdate` opens/updates a live quick pick or input box session, and `dispose` tears it down. Selection/hide/value/button/active/selection/item-button events are sent back as `cocoon:notify` `quickInput.*` notifications; one-shot results resolve through `quickInput.resolveShow` / `quickInput.resolveInput`.
- * - The `sky://ui/quick-pick/*` and `sky://ui/input-box/*` session channel aliases (`createOrUpdate`, `setItems`, `setError`, `show`, `dispose`, `input`) are also registered and drive the same session wrapper if Mountain emits them directly.
+ * - Quick-input hide/dispose: `sky://quickpick/hide` and `sky://input-box/hide` carry `{ id, sessionId, type, visible: false, dispose }` (emitted by `WindowProvider.HideQuickInput` with `dispose: false` and by `DisposeQuickInput` with `dispose: true`). `dispose: false` calls `hide()` on the live picker/box and keeps the session in `LiveSessions` so a later show reuses it; `dispose: true` removes the session and calls `dispose()`. A payload with no finite `id`/`sessionId` is ignored. The 19 forward-compatible `sky://ui/quick-pick/*`/`sky://ui/input-box/*` and `sky://quickpick/*`/`sky://input-box/*` session alias listeners (`createOrUpdate`, `setItems`, `setError`, `show`, `dispose`, `input`) were removed after verifying no Mountain/Vine emitter or `SkyEvent` variant exists for them (only `sky://quickpick/show|hide` and `sky://input-box/show|hide` are emitted); add an emitter and a `SkyEvent` variant together if a new wire is ever needed.
  *
  * ## Limits
  *
@@ -18,6 +19,8 @@
  * - `window.confirm`/`window.prompt` and the DOM quick-pick path are blocking/synchronous browser dialogs; the DOM quick-pick resolves from items marked `picked` if no `cel:quickpick:resolve` arrives.
  * - Service calls are wrapped in `try`/`catch` and fall through to the browser fallback on error.
  * - Polling only starts when a Tauri invoke function exists; a failed poll backs off 500 ms and retries. If Cocoon's `Protocol/Relay` never forwards quick-open calls (for example before the ext-host handshake), one-shot `$show`/`$input` calls fall back to the 120 s cancellation timeout in Cocoon.
+ * - OS deep-link delivery is owned by Mountain's `Binary::DeepLink::Route`, which emits `sky://command/execute` for `workbench.action.url.openUrl`; this installer does not register a `sky://uri/handle` listener (the channel has no emitter and is absent from `SkyChannels.ts`). Cocoon's `uri.handle` reverse route remains the extension-URI-handler entry point when a caller supplies a handle or extension id.
+ * - A hide/dispose payload for an unknown session id is ignored; the workbench widget's own `onDidHide` still reports `quickInput.onDidHide` to Cocoon.
  */
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
@@ -746,7 +749,7 @@ export default async (Dependencies: {
 
 			Box.title = String(Options?.title ?? "");
 
-			Box.password = !!Options?.password;
+			Box.password = !!(Options?.password ?? Options?.isPassword);
 
 			Box.placeholder = String(
 				Options?.placeHolder ?? Options?.placeholder ?? "",
@@ -1042,15 +1045,159 @@ export default async (Dependencies: {
 
 			const Message = Inner?.Message ?? Inner?.message ?? "";
 
-			const Options = Inner?.Options ?? Inner?.options ?? {};
+			const BaseOptions = Inner?.Options ?? Inner?.options ?? {};
 
-			const RawActions = Options?.Actions ?? Options?.actions;
+			const ExtraOptions =
+				Inner?.MessageOptions ?? Inner?.messageOptions;
 
-			const Actions: Array<{ title: string }> = Array.isArray(RawActions)
+			const Options =
+				ExtraOptions &&
+				typeof ExtraOptions === "object" &&
+				!Array.isArray(ExtraOptions) &&
+				BaseOptions &&
+				typeof BaseOptions === "object" &&
+				!Array.isArray(BaseOptions)
+					? {
+							...(ExtraOptions as Record<string, any>),
+							...(BaseOptions as Record<string, any>),
+						}
+					: BaseOptions;
 
-				? (RawActions as Array<{ title: string }>)
+			const OptionsRecord =
+				Options && typeof Options === "object" && !Array.isArray(Options)
+					? (Options as Record<string, any>)
+					: {};
 
+			const Detail =
+				OptionsRecord?.detail ??
+				OptionsRecord?.Detail ??
+				OptionsRecord?.options?.detail ??
+				undefined;
+
+			const Modal =
+				OptionsRecord?.modal ??
+				OptionsRecord?.Modal ??
+				OptionsRecord?.options?.modal ??
+				false;
+
+			const Title =
+				OptionsRecord?.title ??
+				OptionsRecord?.Title ??
+				OptionsRecord?.options?.title;
+
+			const RawActions =
+				Options?.Actions ??
+				Options?.actions ??
+				(Array.isArray(Options) ? Options : undefined);
+
+			const Actions: Array<{
+				title: string;
+				isCloseAffordance?: boolean;
+			}> = Array.isArray(RawActions)
+				? (
+						RawActions as Array<
+							| { title?: string; isCloseAffordance?: boolean }
+							| string
+						>
+					)
+						.map((Entry) =>
+							typeof Entry === "string"
+								? { title: Entry }
+								: Entry,
+						)
+						.filter(
+							(
+								Entry,
+							): Entry is {
+								title: string;
+								isCloseAffordance?: boolean;
+							} => typeof Entry?.title === "string",
+						)
 				: [];
+
+			// Modal messages (`MainThreadMessageOptions.modal`) render through
+			// the workbench `IDialogService.prompt` with the `detail` text and
+			// the offered buttons; the pressed button's title resolves back to
+			// Mountain, which maps it to the ext host's numeric handle.
+			const DialogSvc =
+				globalThis.__CEL_SERVICES__?.Dialog ??
+				globalThis.__CEL_SERVICES__?.DialogService;
+
+			if (
+				Modal === true &&
+				DialogSvc &&
+				typeof DialogSvc.prompt === "function"
+			) {
+				try {
+					const TypeMap: Record<string, string> = {
+						error: "error",
+						info: "info",
+						warn: "warning",
+						warning: "warning",
+					};
+
+					const PromptType =
+						TypeMap[String(Severity).toLowerCase()] ?? "info";
+
+					const Close = Actions.find(
+						(A) => A.isCloseAffordance === true,
+					);
+
+					const Buttons = Actions.filter(
+						(A) => A.isCloseAffordance !== true,
+					).map((A) => ({
+						label: A.title,
+						run: () => A.title,
+					}));
+
+					const Prompt: Record<string, unknown> = {
+						buttons: Buttons,
+						message: Message,
+						type: PromptType,
+					};
+
+					if (typeof Detail === "string" && Detail.length > 0) {
+						Prompt.detail = Detail;
+					}
+
+					if (typeof Title === "string" && Title.length > 0) {
+						Prompt.title = Title;
+					}
+
+					if (Close) {
+						Prompt.cancelButton = {
+							label: Close.title,
+							run: () => null,
+						};
+					} else if (Buttons.length > 0) {
+						Prompt.cancelButton = true;
+					}
+
+					const RequestID = String(Raw.RequestIdentifier);
+
+					void Promise.resolve(DialogSvc.prompt(Prompt)).then(
+						(Result: any) => {
+							const Selected =
+								Result && typeof Result === "object"
+									? Result.result
+									: Result;
+
+							void ResolveUIRequest(
+								RequestID,
+
+								typeof Selected === "string" ? Selected : null,
+							);
+						},
+						() => {
+							void ResolveUIRequest(RequestID, null);
+						},
+					);
+
+					return;
+				} catch {
+					/* fall through to the notification path */
+				}
+			}
 
 			if (Actions.length === 0) {
 				ShowNotification(Severity, Message, []);
@@ -1096,21 +1243,37 @@ export default async (Dependencies: {
 						void ResolveUIRequest(RequestID, Title);
 					};
 
-					NotificationSvc.notify({
+					const NotificationHandle = NotificationSvc.notify({
 						actions: {
-							primary: Actions.map((A: { title: string }) => ({
-								checked: false,
-								class: undefined,
-								enabled: true,
-								id: `cel-msg-action-${A.title}`,
-								label: A.title,
-								run: () => ResolveOnce(A.title),
-								tooltip: A.title,
-							})),
+							primary: Actions.map(
+								(A: {
+									title: string;
+									isCloseAffordance?: boolean;
+								}) => ({
+									checked: false,
+									class: undefined,
+									enabled: true,
+									id: `cel-msg-action-${A.title}`,
+									label: A.title,
+									run: () =>
+										ResolveOnce(
+											A.isCloseAffordance === true
+												? null
+												: A.title,
+										),
+									tooltip: A.title,
+								}),
+							),
 						},
 						message: Message,
 						severity: Level,
-					});
+					}) as unknown as
+						| {
+								onDidClose?: (
+									Listener: () => void,
+								) => unknown;
+						  }
+						| undefined;
 
 					// Timeout fallback - if the toast is dismissed without
 					// clicking a button, resolve null after 60 s so Mountain
@@ -1121,6 +1284,17 @@ export default async (Dependencies: {
 
 						60_000,
 					);
+
+					// Closing the toast without clicking an action is a
+					// dismiss: resolve null immediately instead of waiting for
+					// the fallback timer.
+					try {
+						NotificationHandle?.onDidClose?.(() =>
+							ResolveOnce(null),
+						);
+					} catch {
+						/* handle without onDidClose: the fallback still resolves */
+					}
 
 					return;
 				} catch {
@@ -1139,7 +1313,8 @@ export default async (Dependencies: {
 
 (${First})`)
 				) {
-					Picked = First;
+					Picked =
+						Actions[0]?.isCloseAffordance === true ? null : First;
 				}
 			} else {
 				const Choice = window.prompt(
@@ -1150,8 +1325,13 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 					First,
 				);
 
-				if (Choice && Actions.some((A) => A.title === Choice)) {
-					Picked = Choice;
+				const Chosen = Choice
+					? Actions.find((A) => A.title === Choice)
+					: undefined;
+
+				if (Chosen) {
+					Picked =
+						Chosen.isCloseAffordance === true ? null : Chosen.title;
 				}
 			}
 
@@ -1174,11 +1354,24 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 		SkyEvent.InputBoxShow,
 
 		(Raw: unknown) => {
-			const { RequestIdentifier, Payload } = Raw as {
+			const Envelope = Raw as {
 				RequestIdentifier?: string;
 
 				Payload?: Record<string, unknown>;
+
+				nonce?: string;
+
+				Nonce?: string;
+
+				args?: unknown;
+
+				Args?: unknown;
 			};
+
+			const RequestIdentifier =
+				Envelope.RequestIdentifier ?? Envelope.nonce ?? Envelope.Nonce;
+
+			const Payload = Envelope.Payload;
 
 			if (!RequestIdentifier) {
 				const Session = (Payload ?? Raw) as Record<string, any>;
@@ -1201,7 +1394,68 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 				return;
 			}
 
-			const Options = (Payload ?? {}) as InputBoxOptions;
+			// WindowUI's `Window.ShowInputBox` emits `{ nonce, args: [options] }`;
+			// UserInterfaceProvider emits `{ RequestIdentifier, Payload: options }`.
+			let Options: InputBoxOptions = (Payload ?? {}) as InputBoxOptions;
+
+			const Args = Envelope.args ?? Envelope.Args;
+
+			const UnwrapInputOptions = (Value: any): InputBoxOptions => {
+				if (
+					Value &&
+					typeof Value === "object" &&
+					!Array.isArray(Value) &&
+					!("title" in Value) &&
+					!("prompt" in Value) &&
+					!("value" in Value) &&
+					!("placeHolder" in Value) &&
+					!("placeholder" in Value) &&
+					!("password" in Value) &&
+					!("isPassword" in Value) &&
+					!("ignoreFocusOut" in Value) &&
+					Value.options &&
+					typeof Value.options === "object" &&
+					!Array.isArray(Value.options)
+				) {
+					return Value.options as InputBoxOptions;
+				}
+
+				return Value as InputBoxOptions;
+			};
+
+			if (!Payload && Array.isArray(Args)) {
+				let FoundObject = false;
+
+				for (let Index = Args.length - 1; Index >= 0; Index -= 1) {
+					const Candidate = Args[Index];
+
+					if (
+						Candidate &&
+						typeof Candidate === "object" &&
+						!Array.isArray(Candidate)
+					) {
+						Options = UnwrapInputOptions(Candidate);
+
+						FoundObject = true;
+
+						break;
+					}
+				}
+
+				if (!FoundObject) {
+					const Prompt = Args.find(
+						(Each) => typeof Each === "string",
+					);
+
+					if (typeof Prompt === "string") {
+						Options = { prompt: Prompt };
+					}
+				}
+			} else if (!Payload && Args && typeof Args === "object") {
+				Options = UnwrapInputOptions(Args);
+			}
+
+			Options = UnwrapInputOptions(Options);
 
 			// Prefer IQuickInputService.createInputBox() for a native VS Code
 			// input box experience. Falls back to window.prompt() when the
@@ -1213,18 +1467,27 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 					const IB = QI.createInputBox();
 
 					IB.placeholder =
-						Options?.Prompt ??
 						Options?.PlaceHolder ??
-						Options?.prompt ??
 						Options?.placeHolder ??
+						Options?.placeholder ??
 						"";
 
-					IB.prompt =
-						Options?.Prompt ?? Options?.prompt ?? IB.placeholder;
+					IB.prompt = Options?.Prompt ?? Options?.prompt ?? "";
 
 					IB.value = Options?.Value ?? Options?.value ?? "";
 
-					IB.password = !!(Options?.Password ?? Options?.password);
+					const ValueSelection =
+						Options?.ValueSelection ?? Options?.valueSelection;
+
+					if (Array.isArray(ValueSelection)) {
+						IB.valueSelection = ValueSelection as [number, number];
+					}
+
+					IB.password = !!(
+						Options?.Password ??
+						Options?.password ??
+						Options?.isPassword
+					);
 
 					IB.title = Options?.Title ?? Options?.title ?? "";
 
@@ -1263,9 +1526,10 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 			// DOM fallback
 			const Answer = window.prompt(
 				Options?.Prompt ??
-					Options?.PlaceHolder ??
 					Options?.prompt ??
+					Options?.PlaceHolder ??
 					Options?.placeHolder ??
+					Options?.placeholder ??
 					"",
 
 				Options?.Value ?? Options?.value ?? "",
@@ -1465,389 +1729,65 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 		},
 	);
 
-	// ---- Forward-compatible session channels ----
+	// ---- Dedicated hide/dispose channels ----
 	//
-	// The ext-host quick-input path runs through `quickInput.poll`; these
-	// listeners accept the same session updates if Mountain starts emitting
-	// `sky://ui/quick-pick/*` / `sky://ui/input-box/*` channels directly.
-	const SessionParams = (Payload: any): any => {
-		if (
-			Payload &&
-			typeof Payload === "object" &&
-			!Array.isArray(Payload) &&
-			Payload.Payload &&
-			typeof Payload.Payload === "object"
-		) {
-			return Payload.Payload;
-		}
+	// Mountain's `WindowProvider` emits these instead of re-emitting the show
+	// channel with `visible: false`:
+	// - `HideQuickInput` -> `{ id, sessionId, type, visible: false, dispose: false }`
+	// - `DisposeQuickInput` -> the same payload with `dispose: true` and the
+	//   session removed from Mountain state.
+	const HideInner = (Payload: any): any =>
+		Payload &&
+		typeof Payload === "object" &&
+		!Array.isArray(Payload) &&
+		Payload.Payload &&
+		typeof Payload.Payload === "object"
+			? Payload.Payload
+			: Payload;
 
-		return Payload;
-	};
-
-	const SessionIdFrom = (Payload: any): number => {
+	const HideSessionIdFrom = (Payload: any): number => {
 		if (Array.isArray(Payload)) return Number(Payload[0]);
 
-		const Inner = SessionParams(Payload);
+		const Inner = HideInner(Payload);
 
 		return Number(
 			Inner?.sessionId ?? Inner?.id ?? Inner?.SessionId ?? Inner?.Id,
 		);
 	};
 
-	const SessionItemsFrom = (Payload: any): unknown[] => {
-		if (Array.isArray(Payload)) {
-			return Array.isArray(Payload[1]) ? Payload[1] : [];
-		}
+	/** Hides or disposes one live quick-input session by id. */
+	const CloseLiveSession = (SessionId: number, Dispose: boolean): void => {
+		const Session = LiveSessions.get(SessionId);
 
-		const Inner = SessionParams(Payload);
+		if (!Session) return;
 
-		return Array.isArray(Inner?.items)
-			? Inner.items
-			: Array.isArray(Inner?.Items)
-				? Inner.Items
-				: [];
-	};
+		const Target: any = Session.Picker ?? Session.Box;
 
-	const SessionAliases: Array<
-		readonly [string, (Payload: any) => void]
-	> = [
-		[
-			"sky://ui/quick-pick/createOrUpdate",
-
-			(Payload) => {
-				const Params = SessionParams(Payload);
-
-				if (Params && typeof Params === "object") {
-					HandleCreateOrUpdate({
-						...Params,
-
-						type: "quickPick",
-					});
-				}
-			},
-		],
-
-		[
-			"sky://quickpick/createOrUpdate",
-
-			(Payload) => {
-				const Params = SessionParams(Payload);
-
-				if (Params && typeof Params === "object") {
-					HandleCreateOrUpdate({
-						...Params,
-
-						type: "quickPick",
-					});
-				}
-			},
-		],
-
-		[
-			"sky://ui/quick-pick/setItems",
-
-			(Payload) => {
-				HandleQuickInputEvent({
-					instance: SessionIdFrom(Payload),
-
-					items: SessionItemsFrom(Payload),
-
-					kind: "items",
-				});
-			},
-		],
-
-		[
-			"sky://quickpick/setItems",
-
-			(Payload) => {
-				HandleQuickInputEvent({
-					instance: SessionIdFrom(Payload),
-
-					items: SessionItemsFrom(Payload),
-
-					kind: "items",
-				});
-			},
-		],
-
-		[
-			"sky://ui/quick-pick/setError",
-
-			(Payload) => {
-				const Inner = SessionParams(Payload);
-
-				HandleQuickInputEvent({
-					error: Inner?.error ?? Inner?.Error ?? Inner,
-
-					instance: SessionIdFrom(Payload),
-
-					kind: "error",
-				});
-			},
-		],
-
-		[
-			"sky://quickpick/setError",
-
-			(Payload) => {
-				const Inner = SessionParams(Payload);
-
-				HandleQuickInputEvent({
-					error: Inner?.error ?? Inner?.Error ?? Inner,
-
-					instance: SessionIdFrom(Payload),
-
-					kind: "error",
-				});
-			},
-		],
-
-		[
-			"sky://ui/quick-pick/dispose",
-
-			(Payload) => {
-				HandleQuickInputEvent({
-					kind: "dispose",
-
-					sessionId: SessionIdFrom(Payload),
-				});
-			},
-		],
-
-		[
-			"sky://quickpick/dispose",
-
-			(Payload) => {
-				HandleQuickInputEvent({
-					kind: "dispose",
-
-					sessionId: SessionIdFrom(Payload),
-				});
-			},
-		],
-
-		[
-			"sky://ui/quick-pick/show",
-
-			(Payload) => {
-				const Params = SessionParams(Payload);
-
-				if (Params && typeof Params === "object") {
-					HandleCreateOrUpdate({
-						...Params,
-
-						type: "quickPick",
-
-						visible: true,
-					});
-				}
-			},
-		],
-
-		[
-			"sky://ui/input-box/createOrUpdate",
-
-			(Payload) => {
-				const Params = SessionParams(Payload);
-
-				if (Params && typeof Params === "object") {
-					HandleCreateOrUpdate({
-						...Params,
-
-						type: "inputBox",
-					});
-				}
-			},
-		],
-
-		[
-			"sky://input-box/createOrUpdate",
-
-			(Payload) => {
-				const Params = SessionParams(Payload);
-
-				if (Params && typeof Params === "object") {
-					HandleCreateOrUpdate({
-						...Params,
-
-						type: "inputBox",
-					});
-				}
-			},
-		],
-
-		[
-			"sky://ui/input-box/setItems",
-
-			(Payload) => {
-				HandleQuickInputEvent({
-					instance: SessionIdFrom(Payload),
-
-					items: SessionItemsFrom(Payload),
-
-					kind: "items",
-				});
-			},
-		],
-
-		[
-			"sky://input-box/setItems",
-
-			(Payload) => {
-				HandleQuickInputEvent({
-					instance: SessionIdFrom(Payload),
-
-					items: SessionItemsFrom(Payload),
-
-					kind: "items",
-				});
-			},
-		],
-
-		[
-			"sky://ui/input-box/setError",
-
-			(Payload) => {
-				const Inner = SessionParams(Payload);
-
-				HandleQuickInputEvent({
-					error: Inner?.error ?? Inner?.Error ?? Inner,
-
-					instance: SessionIdFrom(Payload),
-
-					kind: "error",
-				});
-			},
-		],
-
-		[
-			"sky://input-box/setError",
-
-			(Payload) => {
-				const Inner = SessionParams(Payload);
-
-				HandleQuickInputEvent({
-					error: Inner?.error ?? Inner?.Error ?? Inner,
-
-					instance: SessionIdFrom(Payload),
-
-					kind: "error",
-				});
-			},
-		],
-
-		[
-			"sky://ui/input-box/dispose",
-
-			(Payload) => {
-				HandleQuickInputEvent({
-					kind: "dispose",
-
-					sessionId: SessionIdFrom(Payload),
-				});
-			},
-		],
-
-		[
-			"sky://input-box/dispose",
-
-			(Payload) => {
-				HandleQuickInputEvent({
-					kind: "dispose",
-
-					sessionId: SessionIdFrom(Payload),
-				});
-			},
-		],
-
-		[
-			"sky://ui/input-box/show",
-
-			(Payload) => {
-				const Params = SessionParams(Payload);
-
-				if (Params && typeof Params === "object") {
-					HandleCreateOrUpdate({
-						...Params,
-
-						type: "inputBox",
-
-						visible: true,
-					});
-				}
-			},
-		],
-
-		[
-			"sky://ui/input-box/input",
-
-			(Payload) => {
-				const Params = SessionParams(Payload);
-
-				if (
-					Params &&
-					typeof Params === "object" &&
-					(Params.id !== undefined ||
-						Params.sessionId !== undefined)
-				) {
-					HandleCreateOrUpdate({
-						...Params,
-
-						type: "inputBox",
-
-						visible: true,
-					});
-				}
-			},
-		],
-	];
-
-	for (const [Channel, Handler] of SessionAliases) {
-		await Register(Channel, Handler);
-	}
-
-	// ---- URI handler dispatch ----
-	//
-	// Deep-link delivery from the OS is not wired by Wind/Mountain yet; this
-	// listener is ready for a `sky://uri/handle` emit and forwards the URI to
-	// Cocoon's `uri.handle` reverse route, which resolves the registered
-	// extension handler from its captured handle.
-	const HandleUriDispatch = (Payload: any): void => {
 		try {
-			const Inner =
-				Payload &&
-				typeof Payload === "object" &&
-				Payload.Payload &&
-				typeof Payload.Payload === "object"
-					? Payload.Payload
-					: Payload;
+			if (Dispose) {
+				LiveSessions.delete(SessionId);
 
-			const Uri =
-				typeof Inner === "string"
-					? Inner
-					: (Inner?.uri ??
-						Inner?.url ??
-						Inner?.Uri ??
-						Inner?.URL);
-
-			if (!Uri) return;
-
-			const ExtensionId =
-				Inner?.extensionId ??
-				Inner?.extension ??
-				Inner?.authority ??
-				Inner?.ExtensionId;
-
-			void CocoonRequest("uri.handle", {
-				extensionId: ExtensionId,
-
-				uri: Uri,
-			});
+				Target?.dispose?.();
+			} else {
+				Target?.hide?.();
+			}
 		} catch {
-			/* malformed deep links are ignored */
+			/* widget may already be disposed */
 		}
 	};
 
-	await Register("sky://uri/handle", HandleUriDispatch);
+	/** Handles `sky://quickpick/hide` and `sky://input-box/hide`. */
+	const HandleHide = (Payload: any): void => {
+		const SessionId = HideSessionIdFrom(Payload);
+
+		if (!Number.isFinite(SessionId)) return;
+
+		const Inner = HideInner(Payload);
+
+		CloseLiveSession(SessionId, !!(Inner?.dispose ?? Inner?.disposed));
+	};
+
+	await Register("sky://quickpick/hide", HandleHide);
+
+	await Register("sky://input-box/hide", HandleHide);
 };

@@ -15,8 +15,9 @@
  *   `Keys.json`, `Keys.rs`, `Classification.json`, `RouteState.json` exists under
  *   `Source/**` or `Configuration/**`.
  * - `package.json declares no research, keys or Water dependency`: dependency
- *   and devDependency names exclude research/keys/water packages; the shared
- *   Wind surface table and Rest type source stay declared dependencies.
+ *   and devDependency names exclude research/keys/water packages; the Wind
+ *   compatibility/route dependency and Rest type source stay declared
+ *   dependencies.
  * - `README declares the product plane`: README carries `Product plane`.
  * - `MUST` fail on any violation; no silent skip.
  *

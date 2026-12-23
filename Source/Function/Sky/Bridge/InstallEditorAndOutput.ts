@@ -5,25 +5,35 @@
  *
  * ## Contract
  *
- * - Registers handlers for `WindowCloseRequested`, `EditorOpenDocument`, `EditorSaveAll`, `WorkspaceSave`, `WorkspaceSaveAll`, `WorkspaceSaveAs`, `WorkSpaceApplyEdit`, `WindowShowTextDocument`, `EditorDiff`, `EditorApplyEdits`, and the `OutputCreate`/`OutputAppend`/`OutputClear`/`OutputReplace`/`OutputShow`/`OutputDispose` channels.
+ * - Registers handlers for `WindowCloseRequested`, `EditorOpenDocument`, `EditorSaveAll`, `WorkspaceSave`, `WorkspaceSaveAll`, `WorkspaceSaveAs`, `WorkSpaceApplyEdit`, `WindowShowTextDocument`, `EditorDiff`, `EditorApplyEdits`, and the `OutputCreate`/`OutputAppend`/`OutputClear`/`OutputReplace`/`OutputShow`/`OutputHide`/`OutputDispose` channels.
  * - `WindowCloseRequested` tries `workbench.action.closeActiveEditor` when a workbench exists and the active editor count is not `0`, otherwise invokes `nativeHost:closeWindow`.
- * - Round-trip channels carrying `RequestIdentifier` MUST call `ResolveUIRequest`: `WorkspaceSave` resolves `URIArg ?? null`, `WorkspaceSaveAll` resolves `true`, `WorkspaceSaveAs` resolves `URIArg ?? null`, `WorkSpaceApplyEdit` resolves `true`/`false`, `WindowShowTextDocument` resolves `{ uri, viewColumn }` or `null`, and `EditorDiff` resolves `{ viewColumn }` or `null`.
+ * - Round-trip channels carrying `RequestIdentifier` MUST call `ResolveUIRequest`: `WorkspaceSave` resolves the URI returned by `ITextFileService.save(URI)` (as a string) or `URIArg ?? null`, `WorkspaceSaveAll` resolves `true`, `WorkspaceSaveAs` resolves the target URI returned by `ITextFileService.saveAs(source)` (as a string) or `URIArg ?? null`, `WorkSpaceApplyEdit` resolves `true`/`false`, `WindowShowTextDocument` resolves `{ editorId, uri, viewColumn, preserveFocus }` or `null`, and `EditorDiff` resolves `{ viewColumn }` or `null`.
+ * - `EditorOpenDocument` is wrapper-aware: it accepts Mountain's round-trip `{ RequestIdentifier, Payload }` envelope with `Payload = { uri, viewColumn }` (or `[uri, viewColumn]`) and the bare `{ uri, viewColumn }` object emitted by deep-link/workspace paths, and always calls `ResolveUIRequest` exactly once when a `RequestIdentifier` is present. It routes external schemes (`http`, `https`, `mailto`, `ftp`, `tel`, `callto`, `ssh`, `slack`, `teams`, `zoommtg`, `x-github-client`, `github-windows`, `vsls`, ...) through Mountain's `nativeHost:openExternal` and returns `true`/`false`, and routes `file`, `untitled` and other schemes through the renderer's `_workbench.open` with `BuildOpenArg(OpenDocumentTarget(uri))` (lifting `scheme:path` strings such as `untitled:Untitled-1` into URI components) and `[EditorGroupColumn, { preserveFocus: false }]` (1-based `viewColumn` converted to the 0-based column, active when absent), falling back to the partial `vscode.open` command when `_workbench.open` is unavailable; it resolves `true` after dispatching (or `false` when no URI/workbench exists). State machine: `OpenRequested` -> `Routed(External|Editor)` -> `Opened`/`Resolved`; a round-trip request can never be left pending by this handler.
+ * - `WindowShowTextDocument` accepts `{ RequestIdentifier, Payload }` with `Payload` either `{ uri, viewColumn, preserveFocus, selection, pinned, position, options }` or `[uri, options]` (the ext-host `TextDocumentShowOptions` shape), opens external schemes through `OpenExternalUri`, and otherwise calls the renderer's `_workbench.open` with `BuildOpenArg(OpenDocumentTarget(uri))` and `[EditorGroupColumn, options]` (0-based position from the 1-based `viewColumn`, `-2` = `Beside`, active when absent; `preserveFocus`, `pinned` and `selection` forwarded), falling back to the partial `vscode.open` command when `_workbench.open` is unavailable. It resolves `{ editorId, uri, viewColumn, preserveFocus }` after the command, where `editorId` is the workbench tab id `<groupId>~<editorId>-<typeId>-<uri>` when computable (`Protocol/Relay` maps the URI to the ext-host editor id), or `null` on failure/no URI. State machine: `OpenRequested` -> `EditorShown` -> `EditorIdReturned`.
+ * - `WorkspaceSave` accepts a URI payload (a string, `{ uri }`/`{ external }`, a URIComponents object or a URI instance) and a notebook save payload `{ uri, bytes, versionId, viewType }` from Mountain's `MainThreadNotebooks` (`trySaveNotebook` serializes through `ExtHostNotebook$notebookToData`): when `bytes` is a base64 string it decodes them and writes through `IFileService.writeFile(URI.revive(uri), VSBuffer.wrap(bytes))`; otherwise it saves the requested resource through `ITextFileService.save(URI)` looked up as `TextFileService`, `textFileService` or `TextFile`. State machine: `SaveRequested` (payload URI) -> `TargetResolved` (workbench `URI`) -> `Saved` (`ITextFileService.save(URI)` result); the active-editor `workbench.action.files.save` fallback runs only when the payload carries no URI.
  * - `ApplyEntriesToModels(Entries) -> { Bulk, Applied }` prefers `__CEL_SERVICES__.BulkEdit.apply` for text edits and otherwise applies Monaco model edits through `__CEL_SERVICES__.Models`, converting 0-based VS Code ranges (`_start._line`/`_start._character`) to 1-based Monaco ranges.
+ * - `WorkSpaceApplyEdit` resolves `true` when every text edit was applied (or there were no text edits) and every workbench file operation succeeded, and `false` when a text edit or file operation failed; a malformed file-op entry with no URI is skipped.
  * - `OutputAppend` appends to the in-memory `OutputChannels` map and forwards to `__CEL_SERVICES__.Output.getChannel(channel).append(text)`; `OutputReplace` and `OutputClear` update the map and call `replace`/`clear` when available; `OutputShow` prefers `Output.showChannel(channel, preserveFocus)` and falls back to `workbench.action.output.show`.
+ * - `OutputHide` resolves the channel from `channel`/`name`/`handle`; when it is the active output channel and the Output view is visible, it closes the view through `IViewsService.closeView("workbench.panel.output")` (the same effect as upstream `MainThreadOutputService.$close`), then relays `cel:output:hide`.
+ * - `OutputHide` intentionally does not call a channel-hide API: upstream `MainThreadOutputService.$close` only closes the Output view when the hidden channel is active and visible, and `IOutputService` exposes no `hideChannel`; the channel and its buffer stay alive for a later reveal.
  *
  * ## Limits
  *
- * - `WorkSpaceApplyEdit` file operations (`_type = 1` or `fileEdits`) are sent fire-and-forget to `Channel.FileWriteFile`/`Channel.FileRename`/`Channel.FileDelete` and their failures are swallowed.
- * - `WorkSpaceApplyEdit` resolves `true` regardless of whether any model edit applied (`Applied || RawEdits.length === 0 ? true : true`).
- * - `WorkspaceSaveAs` ignores `URIArg` when invoking `workbench.action.files.saveAs` and only echoes it in the resolve.
+ * - `WorkSpaceApplyEdit` file operations (`_type = 1` or `fileEdits`) are awaited one by one and sent to `Channel.FileWriteFile`/`Channel.FileRename`/`Channel.FileDelete`; a rejected invoke marks the edit failed and the resolve becomes `false`. A file op whose URI field is missing is skipped without marking failure.
+ * - When `IBulkEditService.apply` reports success, the handler resolves `true` immediately and does not separately apply `fileEdits` entries in the same edit.
+ * - `WorkspaceSaveAs` resolves the requested payload URI into the workbench `URI` and calls `ITextFileService.saveAs(source)` (the compiled `saveAs(source, target?, options?)` shape) when the service and `URI` are present; it never falls back to `workbench.action.files.saveAs` when a URI was requested, because that command acts on the active editor and ignores the requested URI. State machine: `SaveRequested` (payload URI) -> `TargetResolved` (source workbench `URI`) -> `Saved` (target URI returned by `saveAs`); the active-editor fallback runs only when the payload carries no URI. When `saveAs` returns `undefined` (cancelled) or the service is unavailable, the resolve carries `URIArg` and no other file is saved.
  * - `OutputDispose` removes the in-memory map entry and disposes the live `IOutputService` channel when the exposed channel object has `dispose()`.
+ * - `OutputHide` does not dispose or clear the channel; its content stays in the in-memory map and the live channel. When `IOutputService`/`IViewsService` are not exposed it only relays `cel:output:hide`; when the view is already closed or another channel is active it leaves the view alone and only relays the event.
  * - Handler errors are logged through `ToMountain` and swallowed; output service calls are wrapped in `try`/`catch`.
+ * - `EditorOpenDocument` resolves after dispatching `_workbench.open` (or its `vscode.open` fallback), so a workbench command failure is not reflected in the resolved value; the external route awaits `nativeHost:openExternal` and resolves `false` on rejection.
  */
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { ToMountain } from "./Diagnostic.js";
+
+import { Relay } from "./Relay.js";
 
 /** Invokes a Mountain IPC command. */
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
@@ -288,20 +298,232 @@ export default async (Dependencies: {
 		}
 	});
 
-	await Register(SkyEvent.EditorOpenDocument, ({ uri, viewColumn }: any) => {
-		const Wb = GetWorkbench();
+	// `sky://editor/openDocument` - shared by Mountain's `WindowUI` openUri
+	// round-trip and the fire-and-forget deep-link/workspace emitters. External
+	// schemes go to the OS opener through Mountain's `nativeHost:openExternal`;
+	// `file`, `untitled` and other schemes open in the workbench. State machine:
+	// OpenRequested -> Routed(External|Editor) -> Opened/Resolved.
+	// Keep in sync with `IsExternalOpenScheme` in
+	// `Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI.rs`.
+	const EditorOpenExternalSchemes = new Set([
+		"http",
+		"https",
+		"mailto",
+		"ftp",
+		"ftps",
+		"tel",
+		"callto",
+		"sms",
+		"ssh",
+		"slack",
+		"teams",
+		"zoommtg",
+		"x-github-client",
+		"github-windows",
+		"vsls",
+	]);
 
-		if (!Wb) return;
+	/** Renders a URI-shaped value (string, URI components or `{ uri }` wrapper) as text. */
+	const OpenDocumentUriText = (Value: any): string => {
+		if (Value === null || Value === undefined) return "";
 
-		SwallowCatch(
-			Wb.commands.executeCommand(
-				"vscode.open",
+		if (typeof Value === "string") return Value;
 
-				BuildOpenArg(uri),
+		if (typeof Value !== "object") return "";
 
-				viewColumn,
-			),
-		);
+		for (const Key of ["external", "value", "href", "_formatted"]) {
+			const Candidate = Value[Key];
+
+			if (typeof Candidate === "string" && Candidate.length > 0) {
+				return Candidate;
+			}
+		}
+
+		if (Value.uri !== undefined && Value.uri !== null) {
+			const Inner = OpenDocumentUriText(Value.uri);
+
+			if (Inner) return Inner;
+		}
+
+		const Scheme = Value.scheme ?? Value._scheme ?? "";
+
+		if (typeof Scheme !== "string" || !Scheme) return "";
+
+		const Authority = Value.authority ?? Value._authority ?? "";
+
+		const Path = Value.path ?? Value._path ?? "";
+
+		const Query = Value.query ?? Value._query ?? "";
+
+		const Fragment = Value.fragment ?? Value._fragment ?? "";
+
+		let Text = `${Scheme}:`;
+
+		if (Authority) Text += `//${Authority}`;
+
+		if (Path) {
+			if (Authority && !Path.startsWith("/")) Text += "/";
+
+			Text += Path;
+		}
+
+		if (Query) Text += `?${Query}`;
+
+		if (Fragment) Text += `#${Fragment}`;
+
+		return Text;
+	};
+
+	/** Lowercase scheme of a URI string (text before the first `:`). */
+	const OpenDocumentScheme = (URI: string): string =>
+		URI.split(":", 1)[0].trim().toLowerCase();
+
+	/**
+	 * Lifts a `scheme:path` string (e.g. `untitled:Untitled-1`) into URI
+	 * components so `BuildOpenArg` does not treat it as a plain file path;
+	 * `://` strings and objects already carry their parts.
+	 */
+	const OpenDocumentTarget = (Value: any): any => {
+		if (
+			typeof Value !== "string" ||
+			Value.includes("://") ||
+			/^[a-zA-Z]:[\\/]/.test(Value)
+		) {
+			return Value;
+		}
+
+		const Match =
+			/^([a-zA-Z][a-zA-Z0-9+.-]*):([^?#]*)(?:\?([^#]*))?(?:#(.*))?$/.exec(
+				Value,
+			);
+
+		if (!Match) return Value;
+
+		return {
+			authority: "",
+			fragment: Match[4] ?? "",
+			path: Match[2],
+			query: Match[3] ?? "",
+			scheme: Match[1],
+		};
+	};
+
+	/** Opens an external URI through Mountain's `NativeHost/OpenExternal`. */
+	const OpenExternalUri = async (URI: string): Promise<boolean> => {
+		try {
+			const Opened = await Invoke("MountainIPCInvoke", {
+				method: "nativeHost:openExternal",
+				params: [URI],
+			});
+
+			return Opened !== false;
+		} catch (Error) {
+			ToMountain("sky-bridge", "[SkyBridge] openExternal failed", Error);
+
+			return false;
+		}
+	};
+
+	await Register(SkyEvent.EditorOpenDocument, async (RawPayload: any) => {
+		// Round-trip requests from Mountain's WindowUI arrive wrapped as
+		// `{ RequestIdentifier, Payload }`; deep-link/workspace emitters send the
+		// bare `{ uri, viewColumn }` object. Normalize both shapes.
+		const RequestIdentifier =
+			typeof RawPayload?.RequestIdentifier === "string"
+				? RawPayload.RequestIdentifier
+				: undefined;
+
+		const Payload = RawPayload?.Payload ?? RawPayload;
+
+		const URIValue = Array.isArray(Payload)
+			? Payload[0]
+			: typeof Payload === "string"
+				? Payload
+				: (Payload?.uri ?? Payload?.[0] ?? null);
+
+		const ViewColumn = Array.isArray(Payload)
+			? (Payload[1]?.viewColumn ?? Payload[1] ?? null)
+			: typeof Payload === "string"
+				? null
+				: (Payload?.viewColumn ?? Payload?.[1]?.viewColumn ?? null);
+
+		let Resolved = false;
+
+		const Resolve = (Result: unknown): void => {
+			if (Resolved) return;
+
+			Resolved = true;
+
+			if (RequestIdentifier) {
+				void ResolveUIRequest(RequestIdentifier, Result);
+			}
+		};
+
+		try {
+			const URIString = OpenDocumentUriText(URIValue);
+
+			if (!URIString) {
+				Resolve(false);
+
+				return;
+			}
+
+			if (EditorOpenExternalSchemes.has(OpenDocumentScheme(URIString))) {
+				// Routed(External): the OS opener owns the URI; no editor tab.
+				const Opened = await OpenExternalUri(URIString);
+
+				Resolve(Opened);
+
+				return;
+			}
+
+			// Routed(Editor): file, untitled and other schemes open in the
+			// workbench. `vscode.open` is the renderer-side partial command that
+			// forwards only the URI, so call `_workbench.open` with the
+			// converted `[EditorGroupColumn, TextEditorOpenOptions]` pair and
+			// fall back to the partial command on older workbenches. Fire the
+			// open without blocking the resolve so a slow workbench command
+			// cannot leave Mountain's UI request pending.
+			const Wb = GetWorkbench();
+
+			if (!Wb) {
+				Resolve(false);
+
+				return;
+			}
+
+			const Target = BuildOpenArg(OpenDocumentTarget(URIValue));
+
+			const Position =
+				ViewColumn === null
+					? -1
+					: ViewColumn >= 1
+						? ViewColumn - 1
+						: ViewColumn;
+
+			const OpenCommand = Promise.resolve(
+				Wb.commands.executeCommand("_workbench.open", Target, [
+					Position,
+					{ preserveFocus: false },
+				]),
+			).catch(() =>
+				Promise.resolve(
+					Wb.commands.executeCommand(
+						"vscode.open",
+						Target,
+						ViewColumn === null ? undefined : ViewColumn,
+					),
+				),
+			);
+
+			void OpenCommand.catch(() => {});
+
+			Resolve(true);
+		} catch (Error) {
+			ToMountain("sky-bridge", "[SkyBridge] openDocument failed", Error);
+
+			Resolve(false);
+		}
 	});
 
 	await Register(SkyEvent.EditorSaveAll, () => {
@@ -314,28 +536,176 @@ export default async (Dependencies: {
 		);
 	});
 
+	// Extracts the requested URI from a save/saveAs payload. Mountain's
+	// `$save(uriComponents, { saveAs })` relay sends a URIComponents object,
+	// notebook saves send `{ uri, bytes }`, and older emitters send a bare
+	// string, `{ external }` or a URI instance with a custom `toString`.
+	// `[object Object]` is never a URI.
+	const ExtractSaveURIArg = (Payload: any): any => {
+		if (Payload === null || Payload === undefined) return null;
+
+		if (typeof Payload === "string") return Payload;
+
+		if (Array.isArray(Payload)) {
+			return Payload.length > 0 ? ExtractSaveURIArg(Payload[0]) : null;
+		}
+
+		if (typeof Payload !== "object") return null;
+
+		if (Payload.uri !== undefined) return Payload.uri;
+
+		if (Payload.external !== undefined) return Payload.external;
+
+		if (typeof Payload.href === "string") return Payload.href;
+
+		if (
+			typeof Payload.scheme === "string" &&
+			typeof Payload.path === "string"
+		) {
+			return Payload;
+		}
+
+		if (
+			typeof Payload.toString === "function" &&
+			Payload.toString !== Object.prototype.toString
+		) {
+			return Payload.toString();
+		}
+
+		return null;
+	};
+
+	// Hydrates a save/saveAs URI argument into the workbench's own `URI`.
+	// `ITextFileService.save`/`saveAs` key their model maps by
+	// scheme/authority/path, so a string or a look-alike `{ toString }` object
+	// never matches the open editor.
+	const ResolveSaveResource = (Raw: any, URI: any): any => {
+		if (Raw === null || Raw === undefined || !URI) return undefined;
+
+		try {
+			if (typeof Raw === "string") {
+				if (typeof URI.parse === "function") {
+					const IsWindowsDrivePath = /^[a-zA-Z]:[\\/]/.test(Raw);
+
+					return !IsWindowsDrivePath &&
+						/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(Raw)
+						? URI.parse(Raw)
+						: (URI.file?.(Raw) ?? URI.parse(Raw));
+				}
+
+				return undefined;
+			}
+
+			if (typeof URI.revive === "function") {
+				const Revived = URI.revive(Raw);
+
+				if (Revived) return Revived;
+			}
+		} catch {
+			/* fall through to URI.from */
+		}
+
+		try {
+			if (typeof Raw === "object" && typeof URI.from === "function") {
+				return URI.from({
+					authority: Raw.authority ?? Raw._authority ?? "",
+
+					fragment: Raw.fragment ?? Raw._fragment ?? "",
+
+					path: Raw.path ?? Raw._path ?? "",
+
+					query: Raw.query ?? Raw._query ?? "",
+
+					scheme: Raw.scheme ?? Raw._scheme ?? "file",
+				});
+			}
+		} catch {
+			/* unparseable URI */
+		}
+
+		return undefined;
+	};
+
 	// `workspace.save(uri)` round-trip - saves a specific document URI via
 	// the workbench's ITextFileService and resolves the awaited promise.
+	// SaveRequested (payload URI) -> TargetResolved (URI instance) -> Saved
+	// (`ITextFileService.save(URI)` result). The active-editor command is
+	// only used when the request carries no URI at all.
 	await Register(
 		SkyEvent.WorkspaceSave,
 
 		async ({ RequestIdentifier, Payload }: any) => {
-			const URIArg =
-				Payload?.external ??
-				Payload?.toString?.() ??
-				(typeof Payload === "string" ? Payload : null);
+			const URIArg = ExtractSaveURIArg(Payload);
+
+			const NotebookBytes =
+				Payload && typeof Payload === "object"
+					? (Payload.bytes ?? Payload.notebookBytes)
+					: undefined;
+
+			let Resolved: unknown = URIArg ?? null;
 
 			try {
 				const Services: any = (globalThis as any).__CEL_SERVICES__;
 
-				const TextFileService =
-					Services?.TextFileService ?? Services?.textFileService;
+				const FileService = Services?.File ?? Services?.FileService;
 
-				if (TextFileService && URIArg) {
-					await TextFileService.save({
-						toString: () => URIArg,
-					} as any);
-				} else {
+				const URI = Services?.URI ?? (globalThis as any).__cel_URI;
+
+				const VSBuffer = Services?.VSBuffer;
+
+				const TextFileService =
+					Services?.TextFileService ??
+					Services?.textFileService ??
+					Services?.TextFile;
+
+				const Resource = ResolveSaveResource(URIArg, URI);
+
+				if (
+					typeof NotebookBytes === "string" &&
+					NotebookBytes.length > 0 &&
+					URIArg &&
+					FileService &&
+					typeof FileService.writeFile === "function" &&
+					URI &&
+					VSBuffer
+				) {
+					// Notebook save: Mountain already serialized the document
+					// through `ExtHostNotebook$notebookToData`; write the real
+					// bytes through the workbench file service.
+					const Binary = atob(NotebookBytes);
+
+					const Bytes = new Uint8Array(Binary.length);
+
+					for (let Index = 0; Index < Binary.length; Index++) {
+						Bytes[Index] = Binary.charCodeAt(Index);
+					}
+
+					await FileService.writeFile(
+						Resource ?? URIArg,
+
+						VSBuffer.wrap(Bytes),
+					);
+				} else if (
+					TextFileService &&
+					typeof TextFileService.save === "function" &&
+					Resource
+				) {
+					// TargetResolved -> Saved: `save(URI)` matches the model
+					// map by scheme/authority/path, so it needs a real URI.
+					// `force: true` mirrors upstream `$save(uri, { saveAs:
+					// false })`, which saves even a clean model.
+					const Saved = await TextFileService.save(Resource, {
+						force: true,
+					});
+
+					if (Saved !== undefined && Saved !== null) {
+						Resolved =
+							typeof Saved.toString === "function"
+								? Saved.toString()
+								: String(Saved);
+					}
+				} else if (!URIArg) {
+					// No URI requested: the active editor is the only target.
 					const Wb = GetWorkbench();
 
 					if (Wb) {
@@ -349,7 +719,7 @@ export default async (Dependencies: {
 			}
 
 			if (RequestIdentifier) {
-				void ResolveUIRequest(RequestIdentifier, URIArg ?? null);
+				void ResolveUIRequest(RequestIdentifier, Resolved);
 			}
 		},
 	);
@@ -377,30 +747,62 @@ export default async (Dependencies: {
 		},
 	);
 
-	// `workspace.saveAs(uri)` round-trip - opens save-as dialog.
+	// `workspace.saveAs(uri)` round-trip - saves the requested document URI
+	// under a new target through `ITextFileService.saveAs(source)`, which
+	// prompts for (or receives) the target and returns the target URI.
+	// SaveRequested (payload URI) -> TargetResolved (source URI instance) ->
+	// Saved (target URI returned by saveAs). The active-editor command is
+	// only used when the request carries no URI at all.
 	await Register(
 		SkyEvent.WorkspaceSaveAs,
 
 		async ({ RequestIdentifier, Payload }: any) => {
-			const URIArg =
-				Payload?.external ??
-				Payload?.toString?.() ??
-				(typeof Payload === "string" ? Payload : null);
+			const URIArg = ExtractSaveURIArg(Payload);
+
+			let Resolved: unknown = URIArg ?? null;
 
 			try {
-				const Wb = GetWorkbench();
+				const Services: any = (globalThis as any).__CEL_SERVICES__;
 
-				if (Wb) {
-					await Wb.commands.executeCommand(
-						"workbench.action.files.saveAs",
-					);
+				const TextFileService =
+					Services?.TextFileService ??
+					Services?.textFileService ??
+					Services?.TextFile;
+
+				const URI = Services?.URI ?? (globalThis as any).__cel_URI;
+
+				const Resource = ResolveSaveResource(URIArg, URI);
+
+				if (
+					Resource !== undefined &&
+					typeof TextFileService?.saveAs === "function"
+				) {
+					// TargetResolved -> Saved: pass the source resource; the
+					// service returns the target URI, or `undefined` when the
+					// save dialog is cancelled.
+					const Saved = await TextFileService.saveAs(Resource);
+
+					if (Saved !== undefined && Saved !== null) {
+						Resolved =
+							typeof Saved?.toString === "function"
+								? Saved.toString()
+								: String(Saved);
+					}
+				} else if (!URIArg) {
+					const Wb = GetWorkbench();
+
+					if (Wb) {
+						await Wb.commands.executeCommand(
+							"workbench.action.files.saveAs",
+						);
+					}
 				}
 			} catch {
 				/* best-effort */
 			}
 
 			if (RequestIdentifier) {
-				void ResolveUIRequest(RequestIdentifier, URIArg ?? null);
+				void ResolveUIRequest(RequestIdentifier, Resolved);
 			}
 		},
 	);
@@ -566,7 +968,7 @@ export default async (Dependencies: {
 					return;
 				}
 
-				// Fire-and-forget workbench file-ops (create/rename/delete).
+				// Workbench file-ops (create/rename/delete), awaited one by one.
 				// Collect from both Payload?.fileEdits (legacy) and _edits with _type=1.
 				const FileEdits: any[] = [
 					...(Array.isArray(Payload?.fileEdits)
@@ -576,6 +978,8 @@ export default async (Dependencies: {
 						(E: any) => E && Number(E._type) === 1,
 					),
 				];
+
+				let FileOpsFailed = false;
 
 				for (const FileOp of FileEdits) {
 					try {
@@ -607,7 +1011,9 @@ export default async (Dependencies: {
 								await Invoke("MountainIPCInvoke", {
 									method: Channel.FileWriteFile,
 									params: [TargetURI, ""],
-								}).catch(() => {});
+								}).catch(() => {
+									FileOpsFailed = true;
+								});
 							}
 						} else if (IsRename) {
 							const FromURI = FileOp.oldUri ?? FileOp.from;
@@ -626,7 +1032,9 @@ export default async (Dependencies: {
 												false,
 										},
 									],
-								}).catch(() => {});
+								}).catch(() => {
+									FileOpsFailed = true;
+								});
 							}
 						} else if (IsDelete) {
 							const TargetURI =
@@ -643,18 +1051,21 @@ export default async (Dependencies: {
 												false,
 										},
 									],
-								}).catch(() => {});
+								}).catch(() => {
+									FileOpsFailed = true;
+								});
 							}
 						}
 					} catch {
-						/* continue */
+						FileOpsFailed = true;
 					}
 				}
 
 				void ResolveUIRequest(
 					RequestIdentifier,
 
-					ApplyResult.Applied || RawEdits.length === 0 ? true : true,
+					!FileOpsFailed &&
+						(ApplyResult.Applied || RawEdits.length === 0),
 				);
 			} catch (Error) {
 				ToMountain(
@@ -671,38 +1082,230 @@ export default async (Dependencies: {
 	);
 
 	await Register(SkyEvent.WindowShowTextDocument, async (RawPayload: any) => {
-		const RequestIdentifier = RawPayload?.RequestIdentifier;
+		const RequestIdentifier =
+			typeof RawPayload?.RequestIdentifier === "string"
+				? RawPayload.RequestIdentifier
+				: undefined;
 
 		const Payload = RawPayload?.Payload ?? RawPayload;
 
 		const URIValue =
-			Payload?.[0]?.uri ?? Payload?.uri ?? Payload?.[0] ?? null;
+			Array.isArray(Payload)
+				? (Payload[0]?.uri ?? Payload[0] ?? null)
+				: typeof Payload === "string"
+					? Payload
+					: (Payload?.uri ?? null);
+
+		const Options = Array.isArray(Payload)
+			? Payload[1] && typeof Payload[1] === "object"
+				? Payload[1]
+				: {}
+			: Payload && typeof Payload === "object"
+				? Payload
+				: {};
+
+		const Nested =
+			Options?.options && typeof Options.options === "object"
+				? Options.options
+				: {};
+
+		const Position =
+			typeof Options.position === "number"
+				? Options.position
+				: typeof Nested.position === "number"
+					? Nested.position
+					: undefined;
 
 		const ViewColumn =
-			Payload?.[1]?.viewColumn ??
-			Payload?.viewColumn ??
-			Payload?.[1] ??
-			null;
+			typeof Options.viewColumn === "number"
+				? Options.viewColumn
+				: typeof Nested.viewColumn === "number"
+					? Nested.viewColumn
+					: Position !== undefined
+						? Position >= 0
+							? Position + 1
+							: Position === -2
+								? -2
+								: null
+						: null;
+
+		const PreserveFocus =
+			Options.preserveFocus === true ||
+			Nested.preserveFocus === true;
+
+		const Pinned =
+			typeof Options.pinned === "boolean"
+				? Options.pinned
+				: typeof Nested.pinned === "boolean"
+					? Nested.pinned
+					: typeof Options.preview === "boolean"
+						? !Options.preview
+						: typeof Nested.preview === "boolean"
+							? !Nested.preview
+							: undefined;
+
+		const Selection = Options.selection ?? Nested.selection;
+
+		let Resolved = false;
+
+		const Resolve = (Result: unknown): void => {
+			if (Resolved) return;
+
+			Resolved = true;
+
+			if (RequestIdentifier) {
+				void ResolveUIRequest(RequestIdentifier, Result);
+			}
+		};
+
+		// Recomputes the workbench tab id `<groupId>~<editorId>-<typeId>-<uri>`
+		// (the id `FlushTabsNow` sends) for the opened document, if the
+		// workbench exposes its editor groups. `Protocol/Relay` maps the URI to
+		// the ext-host editor id that `ExtHostDocumentsAndEditors` knows.
+		const ComputeEditorId = (): string | undefined => {
+			const Services: any = (globalThis as any).__CEL_SERVICES__;
+
+			const Groups: any[] = Array.isArray(Services?.EditorGroups?.groups)
+				? Services.EditorGroups.groups
+				: [];
+
+			let Wanted = OpenDocumentUriText(URIValue);
+
+			try {
+				const Built = BuildOpenArg(OpenDocumentTarget(URIValue));
+
+				const BuiltText =
+					typeof Built?.toString === "function"
+						? Built.toString()
+						: "";
+
+				if (BuiltText && BuiltText !== "[object Object]") {
+					Wanted = BuiltText;
+				}
+			} catch {
+				/* keep the plain text form */
+			}
+
+			for (let GroupIndex = 0; GroupIndex < Groups.length; GroupIndex++) {
+				const Group = Groups[GroupIndex];
+
+				const Editors: any[] = Array.isArray(Group?.editors)
+					? Group.editors
+					: [];
+
+				for (const Editor of Editors) {
+					let EditorURI = "";
+
+					try {
+						EditorURI =
+							Editor?.resource?.toString?.() ??
+							Editor?.editorInput?.resource?.toString?.() ??
+							"";
+					} catch {
+						EditorURI = "";
+					}
+
+					if (Wanted && EditorURI !== Wanted) continue;
+
+					const GroupID = Group?.id ?? GroupIndex;
+
+					const EditorID =
+						typeof Editor?.editorId === "string"
+							? Editor.editorId
+							: "";
+
+					const TypeID =
+						typeof Editor?.typeId === "string" ? Editor.typeId : "";
+
+					return `${GroupID}~${EditorID}-${TypeID}-${EditorURI || Wanted}`;
+				}
+			}
+
+			return undefined;
+		};
 
 		try {
+			if (URIValue === null || URIValue === undefined) {
+				Resolve(null);
+
+				return;
+			}
+
+			const URIString = OpenDocumentUriText(URIValue);
+
+			if (!URIString) {
+				Resolve(null);
+
+				return;
+			}
+
+			if (EditorOpenExternalSchemes.has(OpenDocumentScheme(URIString))) {
+				const Opened = await OpenExternalUri(URIString);
+
+				Resolve(
+					Opened
+						? { uri: URIString, viewColumn: ViewColumn }
+						: null,
+				);
+
+				return;
+			}
+
 			const Wb = GetWorkbench();
 
-			if (Wb && URIValue) {
+			if (!Wb) {
+				Resolve(null);
+
+				return;
+			}
+
+			// `vscode.open` is only the renderer-side partial command (it
+			// forwards the URI and drops the second argument), so call the
+			// underlying `_workbench.open` with the converted
+			// `[EditorGroupColumn, TextEditorOpenOptions]` pair that the
+			// extension-host `vscode.open` API command would pass.
+			const Position =
+				ViewColumn === null
+					? -1
+					: ViewColumn >= 1
+						? ViewColumn - 1
+						: ViewColumn;
+
+			const OpenOptions: Record<string, unknown> = {
+				preserveFocus: PreserveFocus,
+			};
+
+			if (Selection !== undefined && Selection !== null) {
+				OpenOptions.selection = Selection;
+			}
+
+			if (typeof Pinned === "boolean") OpenOptions.pinned = Pinned;
+
+			const Target = BuildOpenArg(OpenDocumentTarget(URIValue));
+
+			try {
+				await Wb.commands.executeCommand("_workbench.open", Target, [
+					Position,
+					OpenOptions,
+				]);
+			} catch {
+				// Older workbenches without `_workbench.open`: fall back to the
+				// partial `vscode.open` command (URI only).
 				await Wb.commands.executeCommand(
 					"vscode.open",
 
-					BuildOpenArg(URIValue),
+					Target,
 
-					ViewColumn,
+					ViewColumn === null ? undefined : ViewColumn,
 				);
 			}
 
-			if (RequestIdentifier) {
-				void ResolveUIRequest(RequestIdentifier, {
-					uri: URIValue,
-					viewColumn: ViewColumn,
-				});
-			}
+			Resolve({
+				editorId: ComputeEditorId(),
+				preserveFocus: PreserveFocus,
+				uri: URIValue,
+				viewColumn: ViewColumn,
+			});
 		} catch (Error) {
 			ToMountain(
 				"sky-bridge",
@@ -712,9 +1315,7 @@ export default async (Dependencies: {
 				Error,
 			);
 
-			if (RequestIdentifier) {
-				void ResolveUIRequest(RequestIdentifier, null);
-			}
+			Resolve(null);
 		}
 	});
 
@@ -962,5 +1563,39 @@ export default async (Dependencies: {
 		} catch {
 			/* swallow - channel may already be disposed */
 		}
+	});
+
+	// `outputChannel.hide()` -> Mountain `output:hide` -> `sky://output/hide`.
+	// Upstream `MainThreadOutputService.$close` closes the Output view when
+	// the hidden channel is the active one; mirror that against the exposed
+	// `IOutputService` and `IViewsService`. The DOM relay stays as the
+	// observable fallback when either service is unavailable.
+	await Register(SkyEvent.OutputHide, (Payload: any) => {
+		const Channel = String(
+			Payload?.channel ?? Payload?.name ?? Payload?.handle ?? "",
+		);
+
+		try {
+			const Services: any = (globalThis as any).__CEL_SERVICES__;
+
+			const Active = Services?.Output?.getActiveChannel?.();
+
+			const ActiveID = String(Active?.id ?? "");
+
+			const ViewID = "workbench.panel.output";
+
+			if (
+				Channel &&
+				ActiveID === Channel &&
+				Services?.Views?.isViewVisible?.(ViewID) === true &&
+				typeof Services?.Views?.closeView === "function"
+			) {
+				Services.Views.closeView(ViewID);
+			}
+		} catch {
+			/* swallow - fall through to the DOM relay */
+		}
+
+		Relay("cel:output:hide", Payload);
 	});
 };

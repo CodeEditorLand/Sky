@@ -7,6 +7,19 @@
  *
  * - The knowledge-extraction test lives in the consuming package (Sky):
  *   - `SkyChannelCount` equals the number of `SkyChannels` rows;
+ *   - the mirror holds 186 rows, including the nine `sky://notebook/*` rows
+ *     (five pre-wave-15 rows plus the four wave-15 kernel rows
+ *     `sky://notebook/kernel-registered`, `sky://notebook/kernel-updated`,
+ *     `sky://notebook/kernel-removed` and `sky://notebook/kernel-affinity`),
+ *     the nine wave-11 editor-inset and AI-settings-search rows, the two
+ *     wave-12 quick-input hide rows (`sky://quickpick/hide`,
+ *     `sky://input-box/hide`) and the two wave-13 tab-close rows
+ *     (`sky://editor/tab-close`, `sky://editor/tab-group-close`), all emitted
+ *     by Mountain and listened from Sky;
+ *   - both `SkyEvent` mirrors (Common Rust and Wind TypeScript) hold 186 wires;
+ *   - Common's `Channel` registry holds 572 entries (568 colon wires),
+ *     including the `model:revert` / `model:setEncoding` /
+ *     `model:setReadonly` wires;
  *   - every `Name` starts with `sky://`, is unique and the list is sorted;
  *   - every `EmittedFrom` path resolves to a real file under the Land root
  *     (the provenance of the mirror);
@@ -15,11 +28,11 @@
  *
  * ## Limits
  *
- * - Reads the generated TypeScript module and checks the filesystem; it does
- *   not read the store.
+ * - Reads the generated TypeScript module, the Common/Wind registry sources
+ *   and checks the filesystem; it does not read the store.
  */
 
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 import { fileURLToPath } from "node:url";
 
@@ -33,11 +46,243 @@ import {
 /** The Land root (`Element/Sky/Test` -> `../../..`). */
 const LandRoot = fileURLToPath(new URL("../../..", import.meta.url));
 
+/** The Rust and TypeScript `SkyEvent` mirrors. */
+const CommonSkyEvent = readFileSync(
+	`${LandRoot}/Element/Common/Configuration/Source/IPC/SkyEvent.rs`,
+	"utf8",
+);
+
+const WindSkyEvent = readFileSync(
+	`${LandRoot}/Element/Wind/Source/IPC/SkyEvent.ts`,
+	"utf8",
+);
+
+const CommonChannel = readFileSync(
+	`${LandRoot}/Element/Common/Configuration/Source/IPC/Channel.rs`,
+	"utf8",
+);
+
 describe("knowledge extraction environment (Sky)", () => {
 	it("channel mirror count matches its rows", () => {
 		expect(SkyChannels.length).toBe(SkyChannelCount);
 
+		expect(SkyChannels.length).toBe(186);
+
+		expect(SkyChannelCount).toBe(186);
+
 		expect(SkyChannels.length).toBeGreaterThan(50);
+	});
+
+	it("includes the notebook sky:// rows", () => {
+		const Notebook = SkyChannels.filter((Each) =>
+			Each.Name.startsWith("sky://notebook/"),
+		);
+
+		expect(Notebook.map((Each) => Each.Name)).toEqual([
+			"sky://notebook/cell-status-bar",
+
+			"sky://notebook/closed",
+
+			"sky://notebook/document-changed",
+
+			"sky://notebook/editor-properties-changed",
+
+			"sky://notebook/kernel-affinity",
+
+			"sky://notebook/kernel-registered",
+
+			"sky://notebook/kernel-removed",
+
+			"sky://notebook/kernel-updated",
+
+			"sky://notebook/opened",
+		]);
+
+		const MainThread =
+			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks.rs";
+
+		for (const Each of Notebook) {
+			expect(Each.ListenedFromSky).toBe(true);
+
+			expect(Each.EmittedFrom).toContain(MainThread);
+		}
+
+		for (const Each of Notebook) {
+			if (Each.Name === "sky://notebook/opened") continue;
+
+			expect(Each.EmittedFrom).toEqual([MainThread]);
+		}
+
+		expect(
+			Notebook.find((Each) => Each.Name === "sky://notebook/opened")
+				?.EmittedFrom,
+		).toEqual([
+			"Element/Mountain/Configuration/Source/Environment/NotebookProvider.rs",
+
+			MainThread,
+		]);
+
+		for (const Mirror of [CommonSkyEvent, WindSkyEvent]) {
+			expect(Mirror).toContain("NotebookDocumentChanged");
+
+			expect(Mirror).toContain('"sky://notebook/document-changed"');
+
+			expect(Mirror).toContain("NotebookEditorPropertiesChanged");
+
+			expect(Mirror).toContain(
+				'"sky://notebook/editor-properties-changed"',
+			);
+
+			for (const Kernel of [
+				"NotebookKernelRegistered",
+				"NotebookKernelUpdated",
+				"NotebookKernelRemoved",
+				"NotebookKernelAffinity",
+			]) {
+				expect(Mirror).toContain(Kernel);
+			}
+
+			expect(Mirror).toContain('"sky://notebook/kernel-registered"');
+
+			expect(Mirror).toContain('"sky://notebook/kernel-updated"');
+
+			expect(Mirror).toContain('"sky://notebook/kernel-removed"');
+
+			expect(Mirror).toContain('"sky://notebook/kernel-affinity"');
+		}
+	});
+
+	it("includes the wave-11 editor-inset and AI-settings-search rows", () => {
+		const Wave11 = SkyChannels.filter(
+			(Each) =>
+				Each.Name.startsWith("sky://editor/inset-") ||
+				Each.Name.startsWith("sky://aiSettingsSearch/"),
+		);
+
+		expect(Wave11.map((Each) => Each.Name)).toEqual([
+			"sky://aiSettingsSearch/providerRegistered",
+
+			"sky://aiSettingsSearch/providerUnregistered",
+
+			"sky://aiSettingsSearch/result",
+
+			"sky://aiSettingsSearch/started",
+
+			"sky://editor/inset-created",
+
+			"sky://editor/inset-disposed",
+
+			"sky://editor/inset-message",
+
+			"sky://editor/inset-set-html",
+
+			"sky://editor/inset-set-options",
+		]);
+
+		for (const Each of Wave11) {
+			expect(Each.ListenedFromSky).toBe(true);
+
+			const Emitter = Each.Name.startsWith("sky://editor/inset-")
+				? "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadEditors.rs"
+				: "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadLanguageModels.rs";
+
+			expect(Each.EmittedFrom).toEqual([Emitter]);
+		}
+	});
+
+	it("includes the wave-12 quick-input hide rows", () => {
+		const Wave12 = SkyChannels.filter(
+			(Each) =>
+				Each.Name === "sky://quickpick/hide" ||
+				Each.Name === "sky://input-box/hide",
+		);
+
+		expect(Wave12.map((Each) => Each.Name)).toEqual([
+			"sky://input-box/hide",
+
+			"sky://quickpick/hide",
+		]);
+
+		for (const Each of Wave12) {
+			expect(Each.ListenedFromSky).toBe(true);
+
+			expect(Each.EmittedFrom).toEqual([
+				"Element/Mountain/Configuration/Source/Environment/WindowProvider.rs",
+			]);
+		}
+
+		for (const Mirror of [CommonSkyEvent, WindSkyEvent]) {
+			expect(Mirror).toContain("QuickPickHide");
+
+			expect(Mirror).toContain('"sky://quickpick/hide"');
+
+			expect(Mirror).toContain("InputBoxHide");
+
+			expect(Mirror).toContain('"sky://input-box/hide"');
+		}
+	});
+
+	it("includes the wave-13 tab-close rows", () => {
+		const Wave13 = SkyChannels.filter(
+			(Each) =>
+				Each.Name === "sky://editor/tab-close" ||
+				Each.Name === "sky://editor/tab-group-close",
+		);
+
+		expect(Wave13.map((Each) => Each.Name)).toEqual([
+			"sky://editor/tab-close",
+
+			"sky://editor/tab-group-close",
+		]);
+
+		const MainThreadEditors =
+			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadEditors.rs";
+
+		for (const Each of Wave13) {
+			expect(Each.ListenedFromSky).toBe(true);
+
+			expect(Each.EmittedFrom).toEqual([MainThreadEditors]);
+		}
+
+		for (const Mirror of [CommonSkyEvent, WindSkyEvent]) {
+			expect(Mirror).toContain("EditorTabClose");
+
+			expect(Mirror).toContain('"sky://editor/tab-close"');
+
+			expect(Mirror).toContain("EditorTabGroupClose");
+
+			expect(Mirror).toContain('"sky://editor/tab-group-close"');
+		}
+	});
+
+	it("both SkyEvent mirrors hold 186 wires", () => {
+		const CommonWires =
+			CommonSkyEvent.match(/=>\s*"sky:\/\/[^"]+"/g) ?? [];
+
+		const WindWires =
+			WindSkyEvent.match(/:\s*"sky:\/\/[^"]+"/g) ?? [];
+
+		expect(CommonWires.length).toBe(186);
+
+		expect(WindWires.length).toBe(186);
+	});
+
+	it("Common's Channel registry holds 572 entries and 568 colon wires", () => {
+		const Rows = CommonChannel.match(/=>\s*"[^"]+"/g) ?? [];
+
+		const Colon = CommonChannel.match(/=>\s*"[^"]*:[^"]*"/g) ?? [];
+
+		expect(Rows.length).toBe(572);
+
+		expect(Colon.length).toBe(568);
+
+		for (const Wire of [
+			"model:revert",
+			"model:setEncoding",
+			"model:setReadonly",
+		]) {
+			expect(CommonChannel, Wire).toContain(`"${Wire}"`);
+		}
 	});
 
 	it("channel names are sky://, unique and sorted", () => {

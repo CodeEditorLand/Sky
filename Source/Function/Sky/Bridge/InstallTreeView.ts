@@ -6,16 +6,17 @@
  * ## Contract
  *
  * - Default export `(Dependencies) -> Promise<void>` listens for `cel:tree-view:create`, `cel:tree-view:dispose` and `cel:tree-view:reveal` DOM events and attaches, clears or reveals on `__CEL_SERVICES__.TreeViewByViewId(viewId)`.
- * - `ProvideChildren(ViewID, Element?)` invokes `MountainIPCInvoke` with `Channel.TreeGetChildren` and `{ treeViewHandle, viewId }`, converts each raw item with `ToTreeItem`, skips malformed items individually, emits `cel:tree-view:items` through `Relay`, and returns the items.
+ * - `ProvideChildren(ViewID, Element?)` invokes `MountainIPCInvoke` with `Channel.TreeGetChildren` and `{ treeViewHandle, viewId }`, converts each raw item with `ToTreeItem`, skips malformed items individually, emits `cel:tree-view:items` through `Relay`, and returns the items; a failed request is logged and returns `undefined` (not an empty list) so the workbench does not cache a transient error as an empty tree.
  * - `AttachToDescriptor` keeps an existing `dataProvider`, otherwise assigns one whose `getChildren` calls `ProvideChildren`, and forwards the workbench's `onDidChangeSelectionAndFocus`, `onDidCollapseItem`, `onDidExpandItem` and `onDidChangeVisibility` events to Mountain via `ForwardTreeViewEvent`; legacy `onDidChangeSelection`, `onDidCollapseElement` and `onDidExpandElement` names are subscribed too when present.
+ * - `AttachToDescriptor` also subscribes `onDidChangeCheckboxState` and forwards each toggle as `tree:checkboxChanged` (`{ viewId, updates: [{ treeItemHandle, newState }] }`), and asks `tree:hasResolve` once per attach, storing the answer on the descriptor's `hasResolve` flag. `ToTreeItem` maps the ext-host `checkbox` (`{ isChecked, tooltip, accessibilityInformation }`) onto the workbench `ITreeItem.checkbox` field so tree items render checkboxes.
  * - `cel:tree-view:create` accepts either a single `{ viewId, extensionId }` or a batch `{ views: [...] }`; `cel:tree-view:dispose` clears `dataProvider`; `cel:tree-view:refresh` is owned by `Bridge.ts` (it calls `treeView.refresh()` directly) and is not re-handled here.
  * - `ApplyTreeViewUiState(GetServices, Channel, Payload)` applies `sky://tree-view/set-badge`, `set-message`, `set-title`, `restore-state`, `node-expanded` and `selection-changed` to the live workbench tree view; `RevealTreeViewItem` walks the loaded tree items and honours `select`, `focus` and `expand` options.
  *
  * ## Limits
  *
- * - Attaches only when `TreeViewByViewId(viewId)` returns a view; there is no retry when a view registers or mounts later.
- * - `ToTreeItem` keeps `icon` as a string field and passes through extra wire fields; it does not convert icons to `iconPath` or supply a URI.
- * - Failures in `ProvideChildren` are logged via `RenderDevLog` and return `[]`; event-forwarding errors are swallowed.
+ * - A `cel:tree-view:create` for a view that is not resolvable yet is queued: `PendingAttach` retries when the workbench `IViewsService.onDidChangeViewVisibility` fires, on `cel:services-ready`, and on a bounded 250 ms timer (40 attempts); a later `cel:tree-view:create`/`dispose` for the same id also retries/clears it. `Bridge.ts`'s create-time options (`showCollapseAll`, drag/drop controller) are still applied only when the view is resolvable at create time.
+ * - `ToTreeItem` converts a string icon that looks like a URI or absolute path into `ITreeItem.icon` through `__CEL_SERVICES__.URI` (and keeps the raw value in `iconName`), and a bare icon id into `themeIcon: { id }`; when `URI` is unavailable the path icon is left unset rather than passed as a raw string. Cocoon preserves a `{ light, dark }` icon pair as `icon` + `iconDark`; when both halves are URI icons, `ToTreeItem` emits `icon: { light, dark }` (the workbench `ITreeItem` pair shape) and also exposes the raw values as `iconName`/`iconDarkName`.
+ * - Failures in `ProvideChildren` are logged via `RenderDevLog` and return `undefined`; event-forwarding errors are swallowed.
  * - Tree drag/drop reverse requests are sent by `Bridge.ts` (`tree.handleDrag`/`tree.handleDrop`/`tree.releaseDragOperation`), which Cocoon maps to `ExtHostTreeViews`; `Bridge.ts` also retains each drop `asFile()` entry per `requestId` and answers `sky://tree-view/resolveDropFileData` for the `$resolveDropFileData` file-byte path. This module only attaches the data provider and forwards selection/expand/collapse/visibility events.
  */
 
@@ -83,6 +84,9 @@ export interface CelTreeViewDescriptor {
 
 		checkboxesChanged?: readonly unknown[],
 	): Promise<void>;
+
+	/** Whether the provider implements `resolveTreeItem` (`tree:hasResolve`). */
+	hasResolve?: boolean;
 }
 
 /** Workbench services subset used by the tree-view bridge. */
@@ -472,6 +476,10 @@ export const ApplyTreeViewUiState = (
 					);
 				}
 
+				if (Object.prototype.hasOwnProperty.call(State, "Badge")) {
+					TreeView.badge = NormalizeTreeViewBadge(State["Badge"]);
+				}
+
 				return true;
 			} catch {
 				return false;
@@ -514,7 +522,7 @@ export default async (Dependencies: {
 
 	const { GetServices, Invoke } = Dependencies;
 
-	// Map Cocoon's `{handle, label: string, isCollapsed, icon: string}` wire shape (from `RequestRoutingHandler.$provideTreeChildren`) into the workbench's `ITreeItem` shape. The fields the tree renderer reads are `handle`, `collapsibleState`, and `label: { label: string }`; `icon` stays exposed as a string for side-panel observers.
+	// Map Cocoon's `{handle, label: string, isCollapsed, icon: string, iconDark?: string}` wire shape (from `RequestRoutingHandler.$provideTreeChildren`) into the workbench's `ITreeItem` shape. The fields the tree renderer reads are `handle`, `collapsibleState`, `label: { label: string }`, `icon` (URI components or a `{ light, dark }` pair) and `themeIcon`; the raw icon strings stay exposed as `iconName`/`iconDarkName` for side-panel observers.
 	/** Converts one Cocoon tree item wire record into a workbench `ITreeItem`. */
 	const ToTreeItem = (
 		Raw: unknown,
@@ -554,18 +562,135 @@ export default async (Dependencies: {
 				? Wire["description"]
 				: undefined;
 
+		// Tooltips may be plain strings or `MarkdownString`-like `{ value, ... }`
+		// objects; pass a valid object through so markdown tooltips render.
 		const Tooltip =
-			typeof Wire["tooltip"] === "string" ? Wire["tooltip"] : undefined;
+			typeof Wire["tooltip"] === "string"
+				? Wire["tooltip"]
+				: Wire["tooltip"] &&
+					  typeof Wire["tooltip"] === "object" &&
+					  typeof (Wire["tooltip"] as { value?: unknown }).value ===
+							"string"
+					? (Wire["tooltip"] as {
+							value: string;
+							isTrusted?: boolean;
+							supportThemeIcons?: boolean;
+						})
+					: undefined;
 
 		const ContextValue =
 			typeof Wire["contextValue"] === "string"
 				? Wire["contextValue"]
 				: undefined;
 
+		// Ext-host `TreeItem` sends `checkbox: { isChecked, tooltip,
+		// accessibilityInformation }`; the workbench `ITreeItem` renderer reads
+		// the same `checkbox` field, so pass a well-formed value through and
+		// ignore malformed shapes.
+		const CheckboxRaw = Wire["checkbox"] ?? Wire["checkboxState"];
+
+		const Checkbox =
+			CheckboxRaw &&
+			typeof CheckboxRaw === "object" &&
+			!Array.isArray(CheckboxRaw)
+				? (() => {
+						const Raw = CheckboxRaw as {
+							isChecked?: unknown;
+							state?: unknown;
+							checked?: unknown;
+						};
+
+						const IsChecked =
+							typeof Raw.isChecked === "boolean"
+								? Raw.isChecked
+								: Raw.state === 1 ||
+									  Raw.state === "Checked" ||
+									  Raw.state === true ||
+									  Raw.checked === true;
+
+						return {
+							...(CheckboxRaw as Record<string, unknown>),
+							isChecked: IsChecked,
+						};
+					})()
+				: undefined;
+
+		const IconName =
+			typeof Wire["icon"] === "string" && Wire["icon"].length > 0
+				? Wire["icon"]
+				: undefined;
+
+		const IconDarkName =
+			typeof Wire["iconDark"] === "string" &&
+			Wire["iconDark"].length > 0
+				? Wire["iconDark"]
+				: undefined;
+
+		/** Resolves one raw icon string to URI components or a theme icon id. */
+		const ResolveIcon = (
+			Name: string | undefined,
+		): { Components?: unknown; ThemeID?: string } => {
+			if (Name === undefined) return {};
+
+			const IsIconURI =
+				/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(Name) ||
+				Name.startsWith("/") ||
+				/^[a-zA-Z]:[\\/]/.test(Name);
+
+			if (IsIconURI) {
+				try {
+					const URI =
+						(GetServices() as any)?.URI ??
+						(globalThis as any).__CEL_SERVICES__?.URI;
+
+					const Resolved = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(Name)
+						? URI?.parse?.(Name)
+						: URI?.file?.(Name);
+
+					const Components =
+						typeof Resolved?.toJSON === "function"
+							? Resolved.toJSON()
+							: undefined;
+
+					return { Components };
+				} catch {
+					/* leave the icon unset when URI is unavailable */
+
+					return {};
+				}
+			}
+
+			return { ThemeID: Name.replace(/^\$\(|\)$/g, "") };
+		};
+
+		const LightIcon = ResolveIcon(IconName);
+
+		const DarkIcon = ResolveIcon(IconDarkName);
+
+		let IconComponents: unknown = LightIcon.Components;
+
+		if (
+			LightIcon.Components !== undefined &&
+			DarkIcon.Components !== undefined
+		) {
+			// Workbench `ITreeItem.icon` accepts `{ light, dark }` URIs for
+			// theme-dependent tree icons; keep both halves.
+			IconComponents = {
+				dark: DarkIcon.Components,
+				light: LightIcon.Components,
+			};
+		} else if (IconComponents === undefined) {
+			IconComponents = DarkIcon.Components;
+		}
+
+		const ThemeIconID = LightIcon.ThemeID ?? DarkIcon.ThemeID;
+
 		return {
 			accessibilityInformation: Wire["accessibilityInformation"],
 
 			collapsibleState: CollapsibleState,
+
+			checkbox: Checkbox,
 
 			command: Wire["command"],
 
@@ -575,14 +700,20 @@ export default async (Dependencies: {
 
 			handle: Handle,
 
-			icon:
-				typeof Wire["icon"] === "string" && Wire["icon"].length > 0
-					? Wire["icon"]
-					: undefined,
+			icon: IconComponents,
+
+			iconDark: DarkIcon.Components,
+
+			iconDarkName: IconDarkName,
+
+			iconName: IconName,
 
 			label: Label,
 
 			resourceUri: Wire["resourceUri"],
+
+			themeIcon:
+				ThemeIconID !== undefined ? { id: ThemeIconID } : undefined,
 
 			tooltip: Tooltip,
 		};
@@ -593,7 +724,7 @@ export default async (Dependencies: {
 		ViewID: string,
 
 		Element?: { handle?: string },
-	): Promise<unknown[]> => {
+	): Promise<unknown[] | undefined> => {
 		try {
 			const Response = (await Invoke("MountainIPCInvoke", {
 				method: Channel.TreeGetChildren,
@@ -652,13 +783,23 @@ export default async (Dependencies: {
 				tag: "tree-view",
 			}).catch(() => {});
 
-			return [];
+			return undefined;
 		}
 	};
 
-	// `cel:tree-view:create` attaches a data provider only when the view is
-	// already resolvable; there is no pending-attach retry for views whose
-	// extension activates later.
+	// `cel:tree-view:create` may arrive before the workbench has created the
+	// tree pane (`ViewsRegistry.getView(id)?.treeView` is still null). Queue
+	// such view ids and attach once the view is resolvable.
+	const PendingAttach = new Set<string>();
+
+	let PendingTimer: ReturnType<typeof setTimeout> | undefined;
+
+	let PendingAttempts = 0;
+
+	const MaxPendingAttempts = 40;
+
+	let ViewEventsAttached = false;
+
 	/** Attaches the data provider and Mountain event forwarders to a resolved tree view. */
 	const AttachToDescriptor = (
 		ViewID: string,
@@ -674,7 +815,7 @@ export default async (Dependencies: {
 
 		TreeView.dataProvider = {
 			async getChildren(Element?: { handle?: string }) {
-				return (await ProvideChildren(ViewID, Element)) as any[];
+				return (await ProvideChildren(ViewID, Element)) as any;
 			},
 		};
 
@@ -748,6 +889,88 @@ export default async (Dependencies: {
 
 		Subscribe("onDidCollapseElement", ForwardExpanded(false));
 
+		// Workbench checkbox toggles: `onDidChangeCheckboxState` emits the
+		// toggled `ITreeItem`s (or `[handle, state]` pairs); normalize both to
+		// the Mountain `tree:checkboxChanged` update list.
+		Subscribe("onDidChangeCheckboxState", (Event: any) => {
+			const Items = Array.isArray(Event)
+				? Event
+				: Array.isArray(Event?.items)
+					? Event.items
+					: [];
+
+			const Updates: Array<{
+				newState: boolean;
+				treeItemHandle: string;
+			}> = [];
+
+			for (const Item of Items) {
+				if (Array.isArray(Item)) {
+					const Handle = String(Item[0]?.handle ?? Item[0] ?? "");
+
+					if (Handle) {
+						Updates.push({
+							newState:
+								typeof Item[1] === "boolean"
+									? Item[1]
+									: Item[1] === 1 ||
+									  Item[1] === "Checked",
+
+							treeItemHandle: Handle,
+						});
+					}
+
+					continue;
+				}
+
+				const Handle = String(
+					Item?.handle ??
+						Item?.treeItemHandle ??
+						Item?.elementHandle ??
+						"",
+				);
+
+				if (!Handle) continue;
+
+				const NewState =
+					typeof Item?.newState === "boolean"
+						? Item.newState
+						: typeof Item?.checkbox?.isChecked === "boolean"
+							? Item.checkbox.isChecked
+							: Boolean(Item?.isChecked);
+
+				Updates.push({ newState: NewState, treeItemHandle: Handle });
+			}
+
+			if (Updates.length > 0) {
+				ForwardTreeViewEvent("tree:checkboxChanged", ViewID, {
+					updates: Updates,
+				});
+			}
+		});
+
+		// Resolve-capability probe: one `tree:hasResolve` round-trip per attach;
+		// the answer is cached on the descriptor for Sky-side observers.
+		void Invoke("MountainIPCInvoke", {
+			method: "tree:hasResolve",
+			params: [{ viewId: ViewID }],
+		})
+			.then((Answer) => {
+				if (typeof Answer === "boolean") {
+					TreeView.hasResolve = Answer;
+				} else if (
+					Answer &&
+					typeof Answer === "object" &&
+					typeof (Answer as { hasResolve?: unknown }).hasResolve ===
+						"boolean"
+				) {
+					TreeView.hasResolve = (
+						Answer as { hasResolve: boolean }
+					).hasResolve;
+				}
+			})
+			.catch(() => {});
+
 		Subscribe("onDidChangeVisibility", (Event: any) => {
 			ForwardTreeViewEvent(Channel.TreeVisibilityChanged, ViewID, {
 				visible:
@@ -759,7 +982,7 @@ export default async (Dependencies: {
 	};
 
 	/** Resolves the tree view for `ViewID` and attaches to it when present. */
-	const AttachDataProvider = (ViewID: string): void => {
+	const AttachDataProvider = (ViewID: string): boolean => {
 		const GetTreeView = GetServices()?.TreeViewByViewId;
 
 		const TreeView =
@@ -767,7 +990,59 @@ export default async (Dependencies: {
 
 		if (TreeView) {
 			AttachToDescriptor(ViewID, TreeView);
+
+			return true;
 		}
+
+		return false;
+	};
+
+	/** Subscribes to workbench view-visibility changes once the service is exposed. */
+	const EnsureViewEvents = (): void => {
+		if (ViewEventsAttached) return;
+
+		const Services = GetServices() as any;
+
+		const Views = Services?.Views ?? Services?.ViewsService;
+
+		if (typeof Views?.onDidChangeViewVisibility !== "function") return;
+
+		ViewEventsAttached = true;
+
+		try {
+			Views.onDidChangeViewVisibility(() => RetryPendingAttachments());
+		} catch {
+			ViewEventsAttached = false;
+		}
+	};
+
+	/** Retries every pending attach, rescheduling while views stay unresolved. */
+	const RetryPendingAttachments = (): void => {
+		if (PendingAttach.size === 0) return;
+
+		EnsureViewEvents();
+
+		for (const ViewID of Array.from(PendingAttach)) {
+			if (AttachDataProvider(ViewID)) PendingAttach.delete(ViewID);
+		}
+
+		if (PendingAttach.size === 0) {
+			PendingAttempts = 0;
+
+			return;
+		}
+
+		if (PendingAttempts >= MaxPendingAttempts || PendingTimer !== undefined) {
+			return;
+		}
+
+		PendingAttempts += 1;
+
+		PendingTimer = setTimeout(() => {
+			PendingTimer = undefined;
+
+			RetryPendingAttachments();
+		}, 250);
 	};
 
 	/** Attaches the provider for a single `cel:tree-view:create` entry. */
@@ -785,8 +1060,22 @@ export default async (Dependencies: {
 		// renders, so priming every registration would issue one
 		// `tree:getChildren` IPC round-trip per view at boot for panes
 		// that may never become visible.
-		AttachDataProvider(ViewID);
+		if (!AttachDataProvider(ViewID)) {
+			PendingAttach.add(ViewID);
+
+			PendingAttempts = 0;
+
+			RetryPendingAttachments();
+		}
 	};
+
+	if (typeof window !== "undefined" && window.addEventListener) {
+		window.addEventListener("cel:services-ready", () => {
+			EnsureViewEvents();
+
+			RetryPendingAttachments();
+		});
+	}
 
 	document.addEventListener("cel:tree-view:create", (Event: Event) => {
 		const Detail = (Event as CustomEvent).detail as
@@ -892,6 +1181,8 @@ export default async (Dependencies: {
 		const ViewID = Detail?.viewId ?? "";
 
 		if (!ViewID) return;
+
+		PendingAttach.delete(ViewID);
 
 		// Defensive: setter may throw if the workbench already
 		// torn down the view in a parallel disposal race.

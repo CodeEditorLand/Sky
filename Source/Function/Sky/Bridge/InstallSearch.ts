@@ -6,18 +6,22 @@
  * ## Contract
  *
  * - Default export `(Dependencies) -> Promise<void>` registers `Provider` for the `file` scheme under search types `0` (file) and `1` (text) via `__CEL_SERVICES__.Search.registerSearchResultProvider`, then returns.
- * - `fileSearch` calls `Channel.SearchFindFiles` with `[Glob, null, MaxResults]` through `RequestWithCorrelation` and returns `{ limitHit, messages, results }`; `textSearch` calls `Channel.SearchFindInFiles` with `[Pattern, IsRegex, IsCaseSensitive, IsWordMatch, Include, Exclude, MaxResults, null, ClientID]` and returns file matches shaped as `{ resource, results: [{ previewText, rangeLocations }] }`.
+ * - `fileSearch` calls `Channel.SearchFindFiles` with `[Include, null, MaxResults]` through `RequestWithCorrelation` once per (folder query, include glob) pair (where `Include` is a `{ pattern, base }` `RelativePattern` carrying that folder root, else the glob string), merges and deduplicates the URI lists, and returns `{ limitHit, messages, results }`; `textSearch` calls `Channel.SearchFindInFiles` with `[Pattern, IsRegex, IsCaseSensitive, IsWordMatch, Include, Exclude, MaxResults, null, ClientID]` where `Include`/`Exclude` are arrays of every pattern key and returns file matches shaped as `{ resource, results: [{ previewText, rangeLocations }] }`.
  * - `textSearch` subscribes to `sky://search/progress` batches keyed by `ClientID`, forwards undelivered files to `OnProgress`, and removes the handler in `finally`.
  * - `MatchFromHit` accepts Mountain's per-file `{ resource, matches: [{ preview, line_number, columns?, contextBefore?, contextAfter? }] }` shape and maps ranges as 0-based line/column for both `source` and `preview`.
+ * - `MatchFromHit` also accepts per-match `captures` (`[{ index, start, end }]`) and appends them after the full-match `columns` in `rangeLocations`, so regex capture groups are available to the search view; absent `captures` behaves as before.
  * - `MUST` return real `URI` objects (via `__CEL_SERVICES__.URI.file`) so workbench dedup can call `.with()` and `.toString()`.
+ * - Wave 11 (appended section): mirrors `sky://aiSettingsSearch/providerRegistered`/`providerUnregistered` into one bridge `IAiSettingsSearchService` provider (registered while at least one extension provider is announced), dispatches Mountain's `startAiSettingsSearch` effect through `DispatchFrontendCommand`, and feeds `sky://aiSettingsSearch/result` into `handleSearchResult`.
+ * - Wave 12: the bridge provider's `searchSettings(query, option, token)` forwards the workbench cancellation token. A token that is already cancelled suppresses the dispatch; a cancellation while the dispatch is in flight sends a second `startAiSettingsSearch` effect with `{ cancel: true, searchId }` (the same Track method, so no new effect claim is needed) so Mountain stops fanning out to further settings-search providers and aborts the provider call already in flight through Vine's cancellable send. Each dispatch carries a fresh `searchId`.
  *
  * ## Limits
  *
  * - Registration is attempted at install and, when `__CEL_SERVICES__.Search` is not populated yet, retried once on the next `cel:services-ready` DOM event; a successful registration is never repeated.
- * - `FolderFromQuery` extracts only the first folder query and is currently unused; Mountain's file search is called without a folder root.
- * - `fileSearch` approximates fuzzy matching with a recursive glob around `<pattern>` and uses only the first include/exclude pattern key.
+ * - `FoldersFromQuery` extracts every folder query; a multi-root query fans out one `search:findFiles` call per folder and merges the results. A single query with no folder query walks every workspace folder. A query with more than one folder is not atomic: one folder's failure is logged and the other folders' results still return.
+ * - `fileSearch` sends one `search:findFiles` call per include glob per folder: a typed `filePattern` becomes one recursive glob (`**/*<pattern>*`), while an empty `filePattern` fans out over every `includePattern` key (or `**` when there are none). Mountain accepts one glob per call, so a multi-glob query is N×M calls and is not atomic: a failed call is logged and the other calls' results still return; `textSearch` forwards every include/exclude pattern key as an array.
  * - When `URI` is unavailable, `MakeFileURI` returns a POJO without `.with()`, which the workbench dedup path will reject.
  * - IPC errors are reported through `ToMountain` and return empty results rather than throwing.
+ * - AI settings-search provider state is tracked by count only; a providerRegistered event that arrives before `__CEL_SERVICES__.AiSettingsSearch` is retried on `cel:services-ready`. Cancellation stops Mountain's provider fan-out between providers and aborts the in-flight provider call: the `{ cancel: true, searchId }` dispatch wakes a per-search watch signal that Mountain's `StartAiSettingsSearch` passes to Vine's `SendRequest::Cancellable`, which sends `CancelOperation` for the request id; the `token` passed to Cocoon's `ExtHostAiSettingsSearch$startSearch` is the request-scoped `CancellationTokenStub`, so the ext-host token fires and the provider search stops. Results already streaming are still fed to `handleSearchResult`.
  */
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
@@ -124,19 +128,34 @@ export default async (Dependencies: {
 		});
 	}
 
-	// Extract the single-folder root URI from a query - Mountain's
-	// search handlers take the active workspace folder, not a set.
-	// Multi-root queries fan out over each folder; first one wins for
-	// now (Land's scanner is single-root in the debug profile).
-	const FolderFromQuery = (Query: any): string | null => {
-		const Folder =
-			Query?.folderQueries?.[0]?.folder ?? Query?.folder ?? null;
+	// Extract every folder root URI from a query - Mountain's
+	// `search:findFiles` takes one `RelativePattern` base per call, so a
+	// multi-root query fans out one call per folder.
+	const FoldersFromQuery = (Query: any): string[] => {
+		const Listed = Array.isArray(Query?.folderQueries)
+			? Query.folderQueries.map((Each: any) => Each?.folder)
+			: [];
 
-		if (!Folder) return null;
+		const Raw = Listed.length > 0
+			? Listed
+			: Query?.folder
+				? [Query.folder]
+				: [];
 
-		if (typeof Folder === "string") return Folder;
+		const Folders: string[] = [];
 
-		return (Folder?.fsPath ?? Folder?.path ?? "") || null;
+		for (const Folder of Raw) {
+			if (!Folder) continue;
+
+			const Root =
+				typeof Folder === "string"
+					? Folder
+					: (Folder?.fsPath ?? Folder?.path ?? "") || "";
+
+			if (Root && !Folders.includes(Root)) Folders.push(Root);
+		}
+
+		return Folders;
 	};
 
 	// `URI` lookup is re-resolved at every result construction so a
@@ -205,6 +224,8 @@ export default async (Dependencies: {
 
 			columns: Array<{ start: number; end: number }>;
 
+			captures: Array<{ index: number; start: number; end: number }>;
+
 			contextBefore: string[];
 
 			contextAfter: string[];
@@ -218,6 +239,15 @@ export default async (Dependencies: {
 						? Inner.columns.map((C: any) => ({
 								end: Number(C?.end ?? 0),
 								start: Number(C?.start ?? 0),
+							}))
+
+						: [],
+					captures: Array.isArray(Inner?.captures)
+
+						? Inner.captures.map((G: any) => ({
+								end: Number(G?.end ?? 0),
+								index: Number(G?.index ?? 0),
+								start: Number(G?.start ?? 0),
 							}))
 
 						: [],
@@ -247,6 +277,8 @@ export default async (Dependencies: {
 				[
 					{
 						columns: [],
+
+						captures: [],
 
 						contextAfter: [],
 
@@ -310,11 +342,19 @@ export default async (Dependencies: {
 
 				const PreviewLine = M.contextBefore.length;
 
+				// The full match ranges come first, then the regex capture
+				// groups (group 1..n, already 0-based character offsets).
+				// Capture groups are extra range locations so the search
+				// view can underline them and the replace preview can use
+				// them; a non-regex or group-less query leaves `captures`
+				// empty and only `columns` is used.
+				const RangeRanges = [...M.columns, ...M.captures];
+
 				return {
 					previewText: PreviewText,
 					rangeLocations:
-						M.columns.length > 0
-							? M.columns.map((C) => ({
+						RangeRanges.length > 0
+							? RangeRanges.map((C) => ({
 									preview: {
 										endColumn: C.end,
 										endLineNumber: PreviewLine,
@@ -361,11 +401,17 @@ export default async (Dependencies: {
 			// a close approximation to VS Code's fuzzy file matcher.
 			const Raw = String(Query?.filePattern ?? "").trim();
 
-			const FolderRoot = FolderFromQuery(Query);
+			const FolderRoots = FoldersFromQuery(Query);
 
-			const Glob = Raw
-				? `**/*${Raw}*`
-				: (Object.keys(Query?.includePattern ?? {})[0] ?? "**");
+			const IncludePatterns = Object.keys(
+				Query?.includePattern ?? {},
+			);
+
+			const Globs = Raw
+				? [`**/*${Raw}*`]
+				: IncludePatterns.length > 0
+					? IncludePatterns
+					: ["**"];
 
 			const MaxResults = Number(Query?.maxResults ?? 500);
 
@@ -377,26 +423,72 @@ export default async (Dependencies: {
 				// `MaxResults` into the exclude slot which the
 				// glob-extractor then ignores, leaving max defaulted
 				// to 10000 instead of the requested cap.
-				const Files = (await RequestWithCorrelation(
-					Invoke,
+				const Targets: (string | null)[] =
+					FolderRoots.length > 0 ? FolderRoots : [null];
 
-					Channel.SearchFindFiles,
+				const Lists = await Promise.all(
+					Targets.flatMap((FolderRoot) =>
+						Globs.map(async (Glob) => {
+							const Include = FolderRoot
+								? { base: FolderRoot, pattern: Glob }
+								: Glob;
 
-					[Glob, null, MaxResults],
+							try {
+								const Files = (await RequestWithCorrelation(
+									Invoke,
 
-					{ Token: Token as CancellationTokenLike | undefined },
-				)) as string[];
+									Channel.SearchFindFiles,
 
-				const Results = (Files ?? []).map((URI) => ({
+									[Include, null, MaxResults],
+
+									{
+										Token: Token as
+											| CancellationTokenLike
+											| undefined,
+									},
+								)) as string[];
+
+								return Array.isArray(Files) ? Files : [];
+							} catch (Error) {
+								ToMountain(
+									"sky-bridge",
+
+									`fileSearch failed: ${Error instanceof globalThis.Error ? Error.message : String(Error)}`,
+								);
+								return [];
+							}
+						}),
+					),
+				);
+
+				const Seen = new Set<string>();
+
+				const Merged: string[] = [];
+
+				for (const List of Lists) {
+					for (const URI of List) {
+						const Key = String(URI);
+
+						if (Seen.has(Key)) continue;
+
+						Seen.add(Key);
+
+						Merged.push(Key);
+					}
+				}
+
+				const Capped = Merged.slice(0, MaxResults);
+
+				const Results = Capped.map((URI) => ({
 					resource: MakeFileURI(
 						String(URI).replace(/^file:\/\//, ""),
 					),
 				}));
-				// Suppress unused warning - FolderRoot would be used
-				// by a multi-folder fan-out that we don't need yet.
-				void FolderRoot;
+
 				return {
-					limitHit: Results.length >= MaxResults,
+					limitHit:
+						Merged.length >= MaxResults ||
+						Lists.some((List) => List.length >= MaxResults),
 					messages: [],
 					results: Results,
 				};
@@ -432,9 +524,14 @@ export default async (Dependencies: {
 
 			const IsWordMatch = Boolean(Query?.contentPattern?.isWordMatch);
 
-			const Include = Object.keys(Query?.includePattern ?? {})[0] ?? "**";
+			const IncludePatterns = Object.keys(
+				Query?.includePattern ?? {},
+			);
 
-			const Exclude = Object.keys(Query?.excludePattern ?? {})[0] ?? "";
+			const Include =
+				IncludePatterns.length > 0 ? IncludePatterns : ["**"];
+
+			const Exclude = Object.keys(Query?.excludePattern ?? {});
 
 			const MaxResults = Number(Query?.maxResults ?? 1000);
 
@@ -606,5 +703,236 @@ export default async (Dependencies: {
 
 			{ once: true },
 		);
+	}
+
+	// ===== Wave 11: AI settings search dispatcher (append-only) =====
+	//
+	// Contract:
+	// - When `__CEL_SERVICES__.AiSettingsSearch` (`IAiSettingsSearchService`)
+	//   is exposed, the bridge mirrors extension settings-search providers:
+	//   `sky://aiSettingsSearch/providerRegistered` increments the provider
+	//   count and registers one bridge provider with
+	//   `registerSettingsSearchProvider` when the count goes 0 -> 1;
+	//   `sky://aiSettingsSearch/providerUnregistered` decrements and disposes
+	//   the bridge provider when the count returns to 0.
+	// - The bridge provider's `searchSettings(query, option, token)` dispatches
+	//   Mountain's `startAiSettingsSearch` Track effect through
+	//   `DispatchFrontendCommand` with `{ query, option }` (Mountain fans out
+	//   to every registered `ExtHostAiSettingsSearch` provider). A failed
+	//   dispatch is logged through `ToMountain` and does not throw.
+	// - Wave 12: `searchSettings` forwards the cancellation token. A token that
+	//   is already cancelled sends nothing; cancellation while the dispatch is
+	//   in flight dispatches `startAiSettingsSearch` with
+	//   `{ cancel: true, searchId }`, which marks the search cancelled in
+	//   Mountain so `StartAiSettingsSearch` stops before the next provider.
+	// - `sky://aiSettingsSearch/result` `{ handle, result }` feeds
+	//   `AiSettingsSearch.handleSearchResult(result)` so the workbench's pending
+	//   `getEmbeddingsResults`/`getLLMRankedResults` promises resolve.
+	// - `sky://aiSettingsSearch/started` is mirrored as
+	//   `cel:ai-settings:started`.
+	//
+	// Limits: provider handles are tracked by count only; a duplicate
+	// registration is ignored, and an unregistration without a prior
+	// registration does not go negative. Cancellation stops further provider
+	// fan-out and aborts the in-flight provider request: Mountain's
+	// `StartAiSettingsSearch` links the `searchId` cancel dispatch to the
+	// in-flight `$startSearch` call through Vine's `SendRequest::Cancellable`
+	// (`CancelOperation`), and Cocoon passes the request-scoped
+	// `CancellationTokenStub` to the ext host, so the provider token fires.
+	// Streamed results already emitted before the cancel are still delivered.
+	// The dispatcher relies on
+	// `DispatchFrontendCommand` being available; no direct `cocoon:request`
+	// fallback is attempted because Sky does not know the ext-host provider
+	// handles. A providerRegistered event that arrives before the workbench
+	// service is exposed is retried on `cel:services-ready`.
+
+	/** Number of extension settings-search providers announced by Mountain. */
+	let AiProviderCount = 0;
+
+	/** The single bridge provider registered with the workbench service. */
+	let AiBridgeProvider: any = null;
+
+	/** Disposable returned by `registerSettingsSearchProvider`. */
+	let AiBridgeDisposable: any = null;
+
+	/** Registers the bridge provider once the workbench service is exposed. */
+	const RegisterAiBridgeProvider = (): void => {
+		if (AiBridgeProvider) return;
+
+		const AiSettingsSearch = (GetServices() as any)?.AiSettingsSearch;
+
+		if (typeof AiSettingsSearch?.registerSettingsSearchProvider !== "function") {
+			return;
+		}
+
+		AiBridgeProvider = {
+			searchSettings: (
+				Query: string,
+				Option: any,
+				Token?: CancellationTokenLike,
+			) => {
+				if (Token?.isCancellationRequested) return;
+
+				const SearchID = `ai-${Date.now()}-${Math.random()
+					.toString(36)
+					.slice(2)}`;
+
+				let Subscription: { dispose?: () => void } | undefined;
+
+				let Settled = false;
+
+				const DispatchCancel = (): void => {
+					if (Settled) return;
+
+					Settled = true;
+
+					try {
+						Subscription?.dispose?.();
+					} catch {
+						/* swallow */
+					}
+
+					Invoke("DispatchFrontendCommand", {
+						Argument: { cancel: true, searchId: SearchID },
+						Command: "startAiSettingsSearch",
+					}).catch((Error) => {
+						ToMountain(
+							"sky-bridge",
+
+							`[SkyBridge] cancelAiSettingsSearch failed: ${
+								Error instanceof globalThis.Error
+									? Error.message
+									: String(Error)
+							}`,
+						);
+					});
+				};
+
+				if (
+					Token &&
+					typeof Token.onCancellationRequested === "function"
+				) {
+					try {
+						Subscription = Token.onCancellationRequested(
+							() => DispatchCancel(),
+						);
+					} catch {
+						Subscription = undefined;
+					}
+				}
+
+				Invoke("DispatchFrontendCommand", {
+					Argument: {
+						option: Option ?? {
+							embeddingsOnly: false,
+							limit: 5,
+						},
+						query: Query,
+						searchId: SearchID,
+					},
+					Command: "startAiSettingsSearch",
+				})
+					.catch((Error) => {
+						ToMountain(
+							"sky-bridge",
+
+							`[SkyBridge] startAiSettingsSearch failed: ${
+								Error instanceof globalThis.Error
+									? Error.message
+									: String(Error)
+							}`,
+						);
+					})
+					.then(() => {
+						Settled = true;
+
+						try {
+							Subscription?.dispose?.();
+						} catch {
+							/* swallow */
+						}
+					});
+			},
+		};
+
+		try {
+			AiBridgeDisposable =
+				AiSettingsSearch.registerSettingsSearchProvider(
+					AiBridgeProvider,
+				);
+		} catch {
+			AiBridgeProvider = null;
+
+			AiBridgeDisposable = null;
+		}
+	};
+
+	/** Disposes the bridge provider when the last extension provider goes away. */
+	const UnregisterAiBridgeProvider = (): void => {
+		try {
+			AiBridgeDisposable?.dispose?.();
+		} catch {
+			/* swallow */
+		}
+
+		AiBridgeProvider = null;
+
+		AiBridgeDisposable = null;
+	};
+
+	if (Register) {
+		await Register(
+			"sky://aiSettingsSearch/providerRegistered",
+
+			() => {
+				AiProviderCount += 1;
+
+				RegisterAiBridgeProvider();
+			},
+		);
+
+		await Register(
+			"sky://aiSettingsSearch/providerUnregistered",
+
+			() => {
+				AiProviderCount = Math.max(0, AiProviderCount - 1);
+
+				if (AiProviderCount === 0) {
+					UnregisterAiBridgeProvider();
+				}
+			},
+		);
+
+		await Register("sky://aiSettingsSearch/result", (Payload: any) => {
+			try {
+				(GetServices() as any)?.AiSettingsSearch?.handleSearchResult?.(
+					Payload?.result,
+				);
+			} catch {
+				/* result payload is malformed or service is absent */
+			}
+		});
+
+		await Register("sky://aiSettingsSearch/started", (Payload: any) => {
+			try {
+				if (typeof window !== "undefined" && window.dispatchEvent) {
+					window.dispatchEvent(
+						new CustomEvent("cel:ai-settings:started", {
+							detail: Payload,
+						}),
+					);
+				}
+			} catch {
+				/* DOM relay is best-effort */
+			}
+		});
+	}
+
+	if (typeof window !== "undefined" && window.addEventListener) {
+		window.addEventListener("cel:services-ready", () => {
+			if (AiProviderCount > 0) {
+				RegisterAiBridgeProvider();
+			}
+		});
 	}
 };

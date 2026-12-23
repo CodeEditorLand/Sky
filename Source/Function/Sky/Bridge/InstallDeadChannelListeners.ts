@@ -13,8 +13,9 @@ import { Relay, SimpleRelay } from "./Relay.js";
  *
  * ## Contract
  *
- * - `default(<Dependencies>) -> Promise<void>`: registers a handler for every Mountain → Sky channel owned by this module (tree-view create/UI state, configuration, extension lifecycle, security, statusbar, terminal pid, debug start/register and the extra DOM relays).
+ * - `default(<Dependencies>) -> Promise<void>`: registers a handler for every Mountain → Sky channel owned by this module (tree-view create/UI state, configuration, extension lifecycle, security, statusbar, terminal pid, debug start/register, workspace trust, window maximize and the extra DOM relays).
  * - `MUST` re-dispatch every payload as a DOM `CustomEvent` on its `cel:<channel>` name.
+ * - Workspace trust changes store the boolean in `globalThis.__CEL_WORKSPACE_TRUSTED__`, mirror it on `<html data-workspace-trusted>`, and call `WorkspaceTrust.setWorkspaceTrust(trusted)` (or `setTrust`) when the workbench exposes that service; window maximize changes store `globalThis.__CEL_WINDOW_MAXIMIZED__` and mirror it on `<html data-window-maximized>`.
  * - Configuration changes call `IConfigurationService.reloadConfiguration`; extension install/uninstall executes `workbench.extensions.action.refreshExtension`; security incidents call `INotificationService.error`/`warn`/`info`; statusbar create calls `SetOrUpdateEntry`; terminal pids are stored in `globalThis.__CEL_TERMINAL_PIDS__`.
  * - Tree-view UI-state channels (`set-badge`, `set-message`, `set-title`, `restore-state`, `node-expanded`, `selection-changed`) are applied to the live workbench tree view through `ApplyTreeViewUiState` before their `cel:tree-view:*` DOM relay.
  * - `MUST NOT` throw from a listener: service calls are wrapped in `try`/`catch` and swallowed.
@@ -295,6 +296,91 @@ export default async (Dependencies: {
 		SimpleRelay("cel:debug:register"),
 	);
 
+	// Workspace trust: Mountain's `WorkspaceProvider.RequestWorkSpaceTrust`
+	// emits `{ trusted }` after persisting the decision. Keep the shell-side
+	// state in sync so Sky components can read it synchronously and mirror it
+	// onto the root element; when the workbench exposes a trust service, push
+	// the decision into it as well.
+	await Register(SkyEvent.WorkspaceTrustChanged, (Payload: unknown) => {
+		try {
+			const Fields = Payload as Record<string, unknown> | undefined;
+
+			const Trusted =
+				Payload === true || Fields?.["trusted"] === true;
+
+			(
+				globalThis as unknown as {
+					__CEL_WORKSPACE_TRUSTED__?: boolean;
+				}
+			).__CEL_WORKSPACE_TRUSTED__ = Trusted;
+
+			try {
+				document.documentElement?.setAttribute(
+					"data-workspace-trusted",
+
+					Trusted ? "true" : "false",
+				);
+			} catch {
+				/* document may be unavailable in a headless install */
+			}
+
+			try {
+				const Trust = (
+					GetServices() as unknown as {
+						WorkspaceTrust?: {
+							setWorkspaceTrust?: (Trusted: boolean) => unknown;
+							setTrust?: (Trusted: boolean) => unknown;
+						};
+					}
+				)?.WorkspaceTrust;
+
+				if (typeof Trust?.setWorkspaceTrust === "function") {
+					Trust.setWorkspaceTrust(Trusted);
+				} else if (typeof Trust?.setTrust === "function") {
+					Trust.setTrust(Trusted);
+				}
+			} catch {
+				/* trust service may not be exposed yet */
+			}
+		} catch {
+			/* swallow - never throw from a trust listener */
+		}
+
+		Relay("cel:workspace:trustChanged", Payload);
+	});
+
+	// Window maximize state: Mountain emits the boolean (or `{ maximized }`)
+	// after nativeHost maximize/unmaximize; keep a synchronous shell mirror and
+	// the root-element attribute for CSS layout.
+	await Register(SkyEvent.WindowMaximizeChanged, (Payload: unknown) => {
+		try {
+			const Fields = Payload as Record<string, unknown> | undefined;
+
+			const Maximized =
+				Payload === true || Fields?.["maximized"] === true;
+
+			(
+				globalThis as unknown as {
+					__CEL_WINDOW_MAXIMIZED__?: boolean;
+				}
+			).__CEL_WINDOW_MAXIMIZED__ = Maximized;
+
+			try {
+				document.documentElement?.setAttribute(
+					"data-window-maximized",
+
+					Maximized ? "true" : "false",
+				);
+			} catch {
+				/* document may be unavailable in a headless install */
+			}
+		} catch {
+			/* swallow */
+		}
+
+		Relay("cel:window:maximize-changed", Payload);
+	});
+
 	// Remaining Mountain-emitted channels that had no Sky listener (the
 	// generated `SkyChannels.ts` listed them as emitted-but-unlistened).
 	// Each fans out as a DOM CustomEvent so any shell component or Wind
@@ -330,19 +416,20 @@ export default async (Dependencies: {
 
 		[SkyEvent.WebviewThemeUpdate, "cel:webview:theme-update"],
 
-		[SkyEvent.WindowMaximizeChanged, "cel:window:maximize-changed"],
-
 		[SkyEvent.WorkspaceEnter, "cel:workspace:enter"],
 
-		// Mountain-emitted channels that are currently notification-only.
-		// They have no workbench service handler yet (see SkyChannels.ts
-		// ListenedFromSky=false entries); relay them so Wind/Sky consumers
-		// can observe them instead of dropping the event.
+		// Mountain-emitted channels without a dedicated workbench service
+		// handler. This generic DOM relay is their Sky listener, so generated
+		// SkyChannels.ts reports ListenedFromSky=true for them; relay them so
+		// Wind/Sky consumers can observe the event instead of dropping it.
 		[SkyEvent.DebugStop, "cel:debug:stop"],
 
 		[SkyEvent.DocumentsRenamed, "cel:documents:renamed"],
 
-		[SkyEvent.TerminalPropertyChanged, "cel:terminal:property-changed"],
+		// `sky://terminal/property-changed` is owned by
+		// `InstallProgressTerminalWorkSpace` (it resolves pending cwd requests
+		// and renames the custom-PTY instance before relaying
+		// `cel:terminal:property-changed`), so it is not listed here.
 
 		[SkyEvent.VFSFileChange, "cel:vfs:fileChange"],
 

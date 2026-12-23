@@ -9,21 +9,88 @@
  *   registers wildcard (`{ exclusive: false, language: "*" }`) providers on the
  *   `__CEL_SERVICES__.LanguageFeatures` registries (hover, completion,
  *   definition/type-definition/declaration/implementation, references,
- *   document symbols, code actions, code lenses, document/range/on-type
- *   formatting, rename + prepare rename, inlay hints, folding ranges,
+ *   document symbols, code actions, code lenses, document/range/multi-range/
+ *   on-type formatting, rename + prepare rename, inlay hints, folding ranges,
  *   full/range semantic tokens, signature help, selection ranges, linked
- *   editing, document highlights, document links, document colors, inline
- *   values, evaluatable expressions, new symbol names, structural diff and
- *   workspace symbols). When `LanguageFeatures` is absent at install it retries
- *   once on `cel:services-ready`.
+ *   editing, document + multi-document highlights, document links, document
+ *   colors + color presentations, document drop edits, document paste edits
+ *   (prepare + paste edits), inline values, evaluatable expressions, new
+ *   symbol names, structural diff, workspace symbols and — when the workbench
+ *   exposes the module registries — call hierarchy and type hierarchy).
+ *   Workspace symbols register on the separate provider-only
+ *   `__CEL_SERVICES__.WorkspaceSymbolProviderRegistry` via
+ *   `register(provider)` (one argument), not on `ILanguageFeaturesService`;
+ *   when no provider registry is exposed at install it retries once on
+ *   `cel:services-ready`.
  * - Each provider calls `MountainIPCInvoke` with one positional payload
  *   `{ uri, position: { line, character }, requestId, ... }` where `line` and
  *   `character` are zero-based (converted from Monaco's one-based position).
- *   The channel names are `language:provide*` / `language:prepareRename` and
- *   are handled by Mountain's `WindServiceHandlers::LanguageFeatures` bridge.
+ *   The provider channels are `language:provide*` / `language:prepare*` /
+ *   `language:resolve*` / `language:release*` and are handled by Mountain's
+ *   `WindServiceHandlers::LanguageFeatures` bridge.
+ * - Paste/drop data-transfer DTOs embed each file item's bytes as base64
+ *   (`fileData.data`) so Mountain can answer `$resolvePasteFileData` /
+ *   `$resolveDocumentOnDropFileData`; the extHost callback reads the revived
+ *   `VSBuffer.buffer` while the provider runs.
+ * - Semantic-token replies carry `_providerHandle`; the provider remembers
+ *   `resultId -> handle` and its `releaseDocumentSemanticTokens(resultId)`
+ *   forwards `language:releaseDocumentSemanticTokens` with the numeric result
+ *   id. Range semantic tokens have no release callback in the extHost.
+ * - Semantic-token result ids stay strings: the extHost adapter id is scoped
+ *   as `${handle}:${id}` for full tokens (range tokens keep `"0"`). The
+ *   full-document provider validates Monaco's `lastResultId` against the last
+ *   result id returned for that document and forwards the unscoped numeric
+ *   adapter id as `previousResultId` (a string) on
+ *   `language:provideSemanticTokens`; Mountain threads it to Cocoon
+ *   `$provideDocumentSemanticTokens(handle, resource, previousResultId,
+ *   token)`, whose compiled extHost adapter expects a number (Cocoon coerces
+ *   the string). A mismatched or unknown `lastResultId` is sent without a
+ *   previous result id, so the request is a full refresh instead of an
+ *   invalid incremental request.
+ * - Semantic-token state machine per document (full) and per document+range
+ *   (range): `TokensRequested(previousResultId) -> Provided(resultId/tokens)
+ *   -> Cached`. `TokensRequested` records the validated previous result id;
+ *   `Provided` stores the reply's result id and normalized tokens; `Cached`
+ *   retains them so the next request's `previousResultId` must equal the last
+ *   returned result id for that document/range (otherwise the entry is
+ *   ignored and a full request is issued). `releaseDocumentSemanticTokens`
+ *   drops the matching cached entry.
+ * - Range semantic tokens forward zero-based `{ start: { line, character },
+ *   end: { line, character } }` plus the cached `previousResultId` (when any)
+ *   on `language:provideDocumentRangeSemanticTokens`. The compiled extHost
+ *   range method `$provideDocumentRangeSemanticTokens(handle, resource, range,
+ *   token)` takes no previous result id and always answers result id `0`, so
+ *   Mountain does not append it to the extHost argument vector.
+ * - Call/type hierarchy providers preserve the extHost `_sessionId`/`_itemId`
+ *   fields, stamp `_providerHandle` on roots and traversed items, and send
+ *   `language:prepareCallHierarchy`, `language:provideCallHierarchyIncomingCalls`,
+ *   `language:provideCallHierarchyOutgoingCalls`, `language:prepareTypeHierarchy`,
+ *   `language:provideTypeHierarchySupertypes` and
+ *   `language:provideTypeHierarchySubtypes`; `prepare*` returns
+ *   `{ roots, dispose }` where dispose releases each root's `_sessionId`
+ *   through `language:releaseCallHierarchy`/`language:releaseTypeHierarchy`.
+ * - Workspace-symbol state machine: `ProviderRegistered` (the wildcard
+ *   provider is registered on `WorkspaceSymbolProviderRegistry`) -> `Query`
+ *   (workbench quick open's `getWorkspaceSymbols` calls
+ *   `provideWorkspaceSymbols(query, token)`, which releases the previous
+ *   result and invokes `language:provideWorkspaceSymbols` with
+ *   `{ query, requestId }`) -> `Reply` (Mountain forwards to Cocoon's
+ *   `$provideWorkspaceSymbols`, annotates `_providerHandle`, and Sky revives
+ *   URIs and stamps the handle on each symbol before returning them to quick
+ *   open; `language:resolveWorkspaceSymbol` and
+ *   `language:releaseWorkspaceSymbols` complete the two-phase lifecycle).
  * - `MUST` send a unique `requestId` and call `language:cancelRequest` when
  *   the provider token is cancelled; the Mountain handler binds that id around
  *   the provider forward.
+ * - `MUST` implement the two-phase resolve/release callbacks for completion
+ *   items, code actions, code lenses, inlay hints, document links, workspace
+ *   symbols, paste edits and drop edits: each `resolve*` forwards
+ *   `language:resolve*` with the `_providerHandle` Mountain annotated on the
+ *   provide reply and the extHost cache id (`_id`, `cacheId` or `_cacheId`),
+ *   merges the resolved fields into the original item and returns the item
+ *   unchanged when the handle/id is missing or the invoke fails; each list
+ *   `dispose` releases the cache id through `language:release*`. Workspace
+ *   symbol search releases the previous result before issuing the next.
  * - `MUST` revive `$mid` URI components in results (definitions, references,
  *   code-action edits, links, rename edits, workspace symbols) through
  *   `__CEL_SERVICES__.URI.revive`/`URI.from`.
@@ -33,25 +100,146 @@
  * - `MUST` preserve extHost's hover shape (including
  *   `canIncreaseVerbosity`/`canDecreaseVerbosity`) and return formatting
  *   results as extHost `{ range, text }` edits.
+ * - `MUST` forward the hover `HoverContext` (`includeDeclaration`, `verbosity`)
+ *   and the code-action context (`diagnostics`, `only`, `trigger`) to
+ *   Mountain so quick fixes can match the triggering markers.
+ * - `MUST` send zero-based `{ line, character }` positions and flat one-based
+ *   Monaco ranges for the language channels; drop/paste data transfers are
+ *   serialized as extHost `{ items: [[mime, item]] }` DTOs and their replies
+ *   converted back to the workbench provider shapes.
  * - `MUST NOT` throw when `__CEL_SERVICES__`, a registry or the provider
  *   bridge is missing (mechanism: `try`/`catch` and optional chaining).
  *
  * ## Limits
  *
- * - Does not register call/type hierarchy providers: `ILanguageFeaturesService`
- *   does not expose `CallHierarchyProviderRegistry` or
- *   `TypeHierarchyProviderRegistry`, and neither is in `__CEL_SERVICES__`.
- * - Does not register document drop/paste edit providers or multi-document
- *   highlights: Mountain has no provider method for them.
- * - Semantic-token legends are empty (`getLegend()`), because Mountain does
- *   not expose `ProviderRegistrationDTO.Options`. Completion, signature-help
- *   and on-type trigger characters are conservative defaults rather than the
- *   extension's registered characters (those are not exposed through IPC).
- * - `provideColorPresentations` returns `[]` (Mountain has no color
- *   presentation provider method).
- * - Code-action/code-lens/inlay-hint/link/signature-help `dispose` callbacks
- *   are no-ops (results are plain JSON with no server-side cache handle).
+ * - Workspace-symbol and call/type hierarchy registration is dormant unless
+ *   the workbench exposes `__CEL_SERVICES__.WorkspaceSymbolProviderRegistry` /
+ *   `CallHierarchyProviderRegistry` / `TypeHierarchyProviderRegistry` (or the
+ *   `callHierarchyProvider` / `typeHierarchyProvider` aliases /
+ *   `LanguageFeatures` fields): the compiled workbench's
+ *   `ILanguageFeaturesService` has no such fields, so `CELExposeAccessor`
+ *   publishes the module registries on the services bag.
+ * - `ILanguageFeaturesService` has no separate multi-range formatting
+ *   registry: `provideDocumentRangesFormattingEdits` is added to the
+ *   `documentRangeFormattingEditProvider` provider, matching the workbench's
+ *   `RangeFormattingAdapter`. Extensions whose range provider lacks that
+ *   method fail the ext-host assertion and Mountain answers `null`; the
+ *   provider then falls back to `language:provideDocumentRangeFormattingEdits`
+ *   once per range so range formatting still works.
+ * - Drop/paste edit metadata (`dropMimeTypes`, `pasteMimeTypes`,
+ *   `providedDropEditKinds`, `providedPasteEditKinds`) starts permissive
+ *   (`*/*` mime types, empty kind lists) and is refreshed from Mountain's
+ *   `language:getRegistrationMetadata` IPC channel as extensions register.
+ *   `resolveDocumentDropEdit`/`resolveDocumentPasteEdit`,
+ *   cache release and the `$resolveDocumentOnDropFileData`/
+ *   `$resolvePasteFileData` file-data resolvers are wired; the resolver
+ *   returns the bytes embedded in `fileData.data` while the provide request
+ *   is in flight.
+ * - Paste/drop `additionalEdit` replies are passed through after reviving
+ *   `$mid` URIs; nested workspace-edit entries rely on the workbench's bulk
+ *   edit DTO shape. `text/uri-list` items carry `uriListData` as plain URI
+ *   strings.
+ * - Semantic-token `getLegend()` starts from the canonical legend and is
+ *   replaced from each reply's `_legend`: Mountain now builds one process-wide
+ *   legend extended with every provider's custom token types and modifiers
+ *   (canonical names first, provider handle order), so custom token data
+ *   round-trips through Monaco instead of collapsing to `variable`/being
+ *   dropped and metadata refreshes stay index-compatible. Modifier bitmasks
+ *   remain 64-bit.
+ *   Completion, signature-help and on-type trigger
+ *   characters start with conservative defaults and are refreshed from
+ *   `language:getRegistrationMetadata`; a provider registered after the last
+ *   refresh is picked up on the next refresh triggered by a provide call
+ *   (throttled to once per second) or on the next bridge install.
+ * - Completion, code-action, code-lens, inlay-hint, link, signature-help,
+ *   paste/drop edit, semantic-token and hierarchy sessions release their
+ *   extHost cache/session ids. Hover has no release hook: Monaco's hover
+ *   provider has no per-hover dispose and the upstream main-thread hover
+ *   registration never calls `$releaseHover` (its `FinalizationRegistry` hook
+ *   is commented out), so `language:releaseHover` stays unused by Sky. Resolve
+ *   is best-effort: a failed invoke leaves the original item untouched.
+ * - File data is only embedded when the workbench `asFile()` item exposes
+ *   `data()`; a file whose data cannot be read (or an absent `File.data`)
+ *   omits `fileData.data` and makes the extHost resolver fail explicitly.
  */
+
+/**
+ * Canonical semantic-token types shared with Mountain's
+ * `LanguageFeatureProvider::Metadata::CanonicalTokenTypes`.
+ */
+const CanonicalTokenTypes = [
+	"namespace",
+	"type",
+	"class",
+	"enum",
+	"interface",
+	"struct",
+	"typeParameter",
+	"parameter",
+	"variable",
+	"property",
+	"enumMember",
+	"decorator",
+	"event",
+	"function",
+	"method",
+	"macro",
+	"label",
+	"comment",
+	"string",
+	"keyword",
+	"number",
+	"regexp",
+	"operator",
+	"member",
+];
+
+/**
+ * Canonical semantic-token modifiers shared with Mountain's
+ * `LanguageFeatureProvider::Metadata::CanonicalTokenModifiers`.
+ */
+const CanonicalTokenModifiers = [
+	"declaration",
+	"definition",
+	"readonly",
+	"static",
+	"deprecated",
+	"abstract",
+	"async",
+	"modification",
+	"documentation",
+	"defaultLibrary",
+];
+
+/** The legend returned by both wildcard semantic-token providers. */
+const SemanticTokenLegend = {
+	tokenModifiers: [...CanonicalTokenModifiers],
+	tokenTypes: [...CanonicalTokenTypes],
+};
+
+/** Phase of one semantic-token cache entry. */
+type SemanticTokenPhase = "TokensRequested" | "Provided" | "Cached";
+
+/** One cached semantic-token result for a document (full) or range. */
+interface SemanticTokenState {
+	/** Current phase of the request/cache state machine. */
+	phase: SemanticTokenPhase;
+
+	/** ExtHost adapter result id (numeric string) of the last result. */
+	rawResultId: string;
+
+	/** Result id returned to Monaco (handle-scoped for full tokens). */
+	resultId: string;
+
+	/** Previous result id carried by the in-flight request, when any. */
+	previousResultId: string | null;
+
+	/** Provider handle that produced the cached result. */
+	handle?: number;
+
+	/** Normalized token data/edits retained for the cache. */
+	tokens?: any;
+}
 
 /** Register the wildcard language-feature providers when the service is present. */
 export default async (Dependencies: {
@@ -82,6 +270,8 @@ export default async (Dependencies: {
 		const TokenAny = Token as any;
 
 		if (TokenAny?.isCancellationRequested) return null;
+
+		RefreshMetadataThrottled();
 
 		const RequestId = NextRequestId();
 
@@ -120,6 +310,79 @@ export default async (Dependencies: {
 				/* listener may already be disposed */
 			}
 		}
+	};
+
+	/** Reads the provider handle Mountain annotated on a reply or item. */
+	const ProviderHandleOf = (Value: any): number | undefined => {
+		const Raw = Value?._providerHandle ?? Value?.providerHandle;
+
+		if (typeof Raw === "number" && Number.isFinite(Raw)) return Raw;
+
+		if (typeof Raw === "string" && /^\d+$/.test(Raw)) return Number(Raw);
+
+		return undefined;
+	};
+
+	/** Copies defined fields from `Source` onto `Target` (VS Code `mixin`). */
+	const MergeDefined = (Target: any, Source: any): any => {
+		const Output = { ...Target };
+
+		if (Source !== null && typeof Source === "object") {
+			for (const Key of Object.keys(Source)) {
+				if (Source[Key] !== undefined) Output[Key] = Source[Key];
+			}
+		}
+
+		return Output;
+	};
+
+	/** Stamps `_providerHandle` onto an item, keeping an existing value. */
+	const WithHandle = (Item: any, Handle: number | undefined): any => {
+		if (
+			Handle === undefined ||
+			Item === null ||
+			typeof Item !== "object" ||
+			Array.isArray(Item)
+		) {
+			return Item;
+		}
+
+		return { ...Item, _providerHandle: ProviderHandleOf(Item) ?? Handle };
+	};
+
+	/** Fire-and-forget Mountain IPC call for release/lifecycle notifications. */
+	const InvokeNotification = (
+		Method: string,
+		Payload: Record<string, unknown>,
+	): void => {
+		void Invoke("MountainIPCInvoke", {
+			method: Method,
+			params: [Payload],
+		}).catch(() => {});
+	};
+
+	/** Releases a provider cache id through a Mountain release channel. */
+	const ReleaseItem = (
+		Method: string,
+		Handle: number | undefined,
+		Id: unknown,
+	): void => {
+		if (Handle === undefined || Id === undefined || Id === null) return;
+
+		InvokeNotification(Method, { handle: Handle, id: Id });
+	};
+
+	/** Invokes a Mountain resolve channel with the provider handle and id. */
+	const ResolveItem = async (
+		Method: string,
+		Handle: number | undefined,
+		Field: string,
+		Id: unknown,
+		Token: any,
+	): Promise<any> => {
+		if (Handle === undefined || Id === undefined || Id === null) return null;
+
+		return InvokeFeature(Method, { handle: Handle, [Field]: Id }, Token);
 	};
 
 	/** The model's URI string, or `""` when absent. */
@@ -306,11 +569,17 @@ export default async (Dependencies: {
 	};
 
 	/** Inflate one compressed `ISuggestDataDto` entry or pass a DTO item through. */
-	const InflateCompletionItem = (Item: any, DefaultRange: any): any => {
+	const InflateCompletionItem = (
+		Item: any,
+		DefaultRange: any,
+		ProviderHandle?: number,
+	): any => {
 		if (Item === null || typeof Item !== "object") return null;
 
 		const Compressed =
 			!("label" in Item) && ("a" in Item || "b" in Item || "h" in Item);
+
+		const Handle = ProviderHandleOf(Item) ?? ProviderHandle;
 
 		if (Compressed) {
 			const Label = Item.a;
@@ -351,6 +620,10 @@ export default async (Dependencies: {
 
 				label: Label,
 
+				_providerHandle: Handle,
+
+				_id: Item.x ?? Item._id,
+
 				preselect: Item.g,
 
 				range: Item.j ?? DefaultRange,
@@ -370,6 +643,12 @@ export default async (Dependencies: {
 			Output.insertText = Output.label;
 		}
 
+		if (Output._id === undefined) Output._id = Item.x ?? Item._id;
+
+		if (Output._providerHandle === undefined) {
+			Output._providerHandle = Handle;
+		}
+
 		return Output;
 	};
 
@@ -386,6 +665,8 @@ export default async (Dependencies: {
 				).filter(Boolean),
 			};
 		}
+
+		const ProviderHandle = ProviderHandleOf(Response);
 
 		const RawItems = Array.isArray(Response.suggestions)
 			? Response.suggestions
@@ -407,8 +688,19 @@ export default async (Dependencies: {
 			incomplete: Incomplete,
 
 			suggestions: RawItems.map((Item: any) =>
-				InflateCompletionItem(Item, DefaultRange),
+				InflateCompletionItem(Item, DefaultRange, ProviderHandle),
 			).filter(Boolean),
+
+			dispose:
+				ProviderHandle !== undefined &&
+				typeof Response.x === "number"
+					? () =>
+							ReleaseItem(
+								"language:releaseCompletionItems",
+								ProviderHandle,
+								Response.x,
+							)
+					: undefined,
 		};
 	};
 
@@ -437,6 +729,21 @@ export default async (Dependencies: {
 	/** Normalize full/delta semantic-token replies into Monaco results. */
 	const NormalizeSemanticTokens = (Response: any): any => {
 		if (!Response) return null;
+
+		const ResponseLegend = Response._legend;
+
+		if (
+			ResponseLegend &&
+			typeof ResponseLegend === "object" &&
+			Array.isArray(ResponseLegend.tokenTypes) &&
+			Array.isArray(ResponseLegend.tokenModifiers)
+		) {
+			SemanticTokenLegend.tokenTypes =
+				ResponseLegend.tokenTypes.map(String);
+
+			SemanticTokenLegend.tokenModifiers =
+				ResponseLegend.tokenModifiers.map(String);
+		}
 
 		if (Response.type === "delta" && Array.isArray(Response.deltas)) {
 			return {
@@ -478,19 +785,574 @@ export default async (Dependencies: {
 		return [];
 	};
 
+	/** Semantic-token `resultId -> provider handle` for release callbacks. */
+	const SemanticTokenHandles = new Map<string, number>();
+
+	/**
+	 * Semantic-token state by `full|<uri>` (document) and
+	 * `range|<uri>|<start>:<end>` (document range).
+	 */
+	const SemanticTokenStates = new Map<string, SemanticTokenState>();
+
+	/** The full-document semantic-token cache key. */
+	const SemanticTokenFullKey = (URI: string): string => `full|${URI}`;
+
+	/** The zero-based start/end positions forwarded for range tokens. */
+	const SemanticTokenRangePositions = (
+		Range: any,
+	): {
+		end: { line: number; character: number };
+		start: { line: number; character: number };
+	} => {
+		const Start = Range?.getStartPosition?.() ?? Range?.start ?? null;
+
+		const End = Range?.getEndPosition?.() ?? Range?.end ?? null;
+
+		const StartLine = Start?.lineNumber ?? Range?.startLineNumber ?? 1;
+
+		const StartColumn = Start?.column ?? Range?.startColumn ?? 1;
+
+		const EndLine = End?.lineNumber ?? Range?.endLineNumber ?? 1;
+
+		const EndColumn = End?.column ?? Range?.endColumn ?? 1;
+
+		return {
+			end: {
+				character: Math.max(0, EndColumn - 1),
+
+				line: Math.max(0, EndLine - 1),
+			},
+
+			start: {
+				character: Math.max(0, StartColumn - 1),
+
+				line: Math.max(0, StartLine - 1),
+			},
+		};
+	};
+
+	/** The range semantic-token cache key for a document range. */
+	const SemanticTokenRangeKey = (URI: string, Range: any): string => {
+		const Positions = SemanticTokenRangePositions(Range);
+
+		return (
+			`range|${URI}|${Positions.start.line}:${Positions.start.character}` +
+			`:${Positions.end.line}:${Positions.end.character}`
+		);
+	};
+
+	/** Reads a non-negative integer result id as a string, else `null`. */
+	const SemanticResultIdOf = (Value: any): string | null => {
+		if (
+			typeof Value === "number" &&
+			Number.isInteger(Value) &&
+			Value >= 0
+		) {
+			return String(Value);
+		}
+
+		if (typeof Value === "string" && /^\d+$/.test(Value)) return Value;
+
+		return null;
+	};
+
+	/**
+	 * Resolves the previous result id to forward for `Key`: only the last
+	 * result id returned to Monaco for that document/range is accepted.
+	 */
+	const PreviousSemanticResultOf = (
+		Key: string,
+		LastResultId: any,
+	): { handle?: number; raw: string | null } => {
+		const State = SemanticTokenStates.get(Key);
+
+		if (
+			!State ||
+			State.resultId === "" ||
+			State.rawResultId === "" ||
+			LastResultId === undefined ||
+			LastResultId === null
+		) {
+			return { raw: null };
+		}
+
+		const Last = String(LastResultId);
+
+		if (Last !== State.resultId && Last !== State.rawResultId) {
+			return { raw: null };
+		}
+
+		const Raw = SemanticResultIdOf(State.rawResultId);
+
+		return Raw === null
+			? { raw: null }
+			: { handle: State.handle, raw: Raw };
+	};
+
+	/** Starts `TokensRequested(previousResultId)`, keeping the last cache. */
+	const RequestSemanticTokens = (
+		Key: string,
+		PreviousResultId: string | null,
+		Handle?: number,
+	): void => {
+		const Previous = SemanticTokenStates.get(Key);
+
+		SemanticTokenStates.set(Key, {
+			handle: Handle ?? Previous?.handle,
+
+			phase: "TokensRequested",
+
+			previousResultId: PreviousResultId,
+
+			rawResultId: Previous?.rawResultId ?? "",
+
+			resultId: Previous?.resultId ?? "",
+
+			tokens: Previous?.tokens,
+		});
+	};
+
+	/** Records `Provided(resultId/tokens)` and moves the entry to `Cached`. */
+	const CacheSemanticTokens = (
+		Key: string,
+		RawResultId: string | null,
+		ResultId: string | null,
+		Handle: number | undefined,
+		Tokens: any,
+		PreviousResultId: string | null,
+	): void => {
+		const State: SemanticTokenState = {
+			handle: Handle,
+
+			phase: "Provided",
+
+			previousResultId: PreviousResultId,
+
+			rawResultId: RawResultId ?? "",
+
+			resultId: ResultId ?? "",
+
+			tokens: Tokens,
+		};
+
+		SemanticTokenStates.set(Key, State);
+
+		if (RawResultId !== null && ResultId !== null) State.phase = "Cached";
+	};
+
+	/** Convert a Monaco color object or array to the ext-host RGBA tuple. */
+	const ColorTupleOf = (Color: any): number[] => {
+		const Normalized = NormalizeColor(Color);
+
+		return [
+			Normalized.red,
+			Normalized.green,
+			Normalized.blue,
+			Normalized.alpha,
+		];
+	};
+
+	/** Read the string value of a string or `{ value }` edit kind. */
+	const KindValueOf = (Value: any): string => {
+		if (typeof Value === "string") return Value;
+
+		if (typeof Value?.value === "string") return Value.value;
+
+		return "";
+	};
+
+	/** A minimal `HierarchicalKind`-shaped value for paste/drop edit kinds. */
+	const KindOf = (Value: any): any => {
+		const Raw = KindValueOf(Value);
+
+		return {
+			append: (...Parts: string[]) =>
+				KindOf(Raw ? [Raw, ...Parts].join(".") : Parts.join(".")),
+
+			contains: (Other: any) => {
+				const OtherValue = KindValueOf(Other);
+
+				return (
+					Raw === "" ||
+					OtherValue === Raw ||
+					OtherValue.startsWith(`${Raw}.`)
+				);
+			},
+
+			equals: (Other: any) => KindValueOf(Other) === Raw,
+
+			intersects: (Other: any) => {
+				const OtherValue = KindValueOf(Other);
+
+				return (
+					Raw === "" ||
+					OtherValue === Raw ||
+					OtherValue.startsWith(`${Raw}.`) ||
+					Raw.startsWith(`${OtherValue}.`)
+				);
+			},
+
+			value: Raw,
+		};
+	};
+
+	/** Base64-encode a workbench `File.data()` result for the IPC DTO. */
+	const Base64Of = (Data: any): string | undefined => {
+		if (!Data) return undefined;
+
+		let Bytes: Uint8Array | undefined;
+
+		try {
+			if (Data instanceof Uint8Array) {
+				Bytes = Data;
+			} else if (ArrayBuffer.isView(Data)) {
+				Bytes = new Uint8Array(
+					Data.buffer,
+					Data.byteOffset,
+					Data.byteLength,
+				);
+			} else if (Data instanceof ArrayBuffer) {
+				Bytes = new Uint8Array(Data);
+			} else if (
+				typeof Data !== "string" &&
+				typeof Data?.length === "number"
+			) {
+				Bytes = Uint8Array.from(
+					Data as ArrayLike<number>,
+					(Each: any) => Number(Each) & 0xff,
+				);
+			}
+		} catch {
+			Bytes = undefined;
+		}
+
+		if (!Bytes) return undefined;
+
+		const NodeBuffer = (globalThis as any).Buffer;
+
+		if (NodeBuffer?.from) {
+			try {
+				return NodeBuffer.from(Bytes).toString("base64");
+			} catch {
+				/* fall through to btoa */
+			}
+		}
+
+		if (typeof btoa === "function") {
+			try {
+				let Binary = "";
+
+				const Chunk = 0x8000;
+
+				for (let Index = 0; Index < Bytes.length; Index += Chunk) {
+					Binary += String.fromCharCode(
+						...Bytes.subarray(Index, Index + Chunk),
+					);
+				}
+
+				return btoa(Binary);
+			} catch {
+				return undefined;
+			}
+		}
+
+		return undefined;
+	};
+
+	/** Convert the workbench's `VSDataTransfer` into the ext-host DTO. */
+	const DataTransferDTOFrom = async (
+		Transfer: any,
+	): Promise<{ items: Array<[string, Record<string, unknown>]> }> => {
+		const Items: Array<[string, Record<string, unknown>]> = [];
+
+		if (!Transfer || typeof Transfer[Symbol.iterator] !== "function") {
+			return { items: Items };
+		}
+
+		try {
+			for (const Entry of Transfer) {
+				if (!Array.isArray(Entry) || Entry.length < 2) continue;
+
+				const Type = String(Entry[0] ?? "");
+
+				const Item = (Entry[1] ?? {}) as any;
+
+				let AsString = "";
+
+				try {
+					AsString =
+						typeof Item.asString === "function"
+							? String(await Item.asString())
+							: String(Item.value ?? "");
+				} catch {
+					AsString = "";
+				}
+
+				let FileData: unknown;
+
+				try {
+					const File =
+						typeof Item.asFile === "function"
+							? Item.asFile()
+							: undefined;
+
+					if (File) {
+						let Data: string | undefined;
+
+						try {
+							Data =
+								typeof File.data === "function"
+									? Base64Of(await File.data())
+									: undefined;
+						} catch {
+							/* file bytes unavailable - resolver fails explicitly */
+							Data = undefined;
+						}
+
+						FileData = {
+							id: String(File.id ?? Item.id ?? ""),
+
+							name: String(File.name ?? ""),
+
+							uri: File.uri,
+
+							data: Data,
+						};
+					}
+				} catch {
+					/* a throwing asFile() degrades to a plain string item */
+				}
+
+				const DTO: Record<string, unknown> = {
+					asString: AsString,
+
+					fileData: FileData,
+
+					id: String(Item.id ?? `${Type}-${Items.length}`),
+				};
+
+				if (Type.toLowerCase() === "text/uri-list") {
+					DTO["uriListData"] = AsString.split(/\r?\n/).filter(
+						(Line: string) =>
+							Line.length > 0 && !Line.startsWith("#"),
+					);
+				}
+
+				Items.push([Type, DTO]);
+			}
+		} catch {
+			/* malformed transfer - return what was collected */
+		}
+
+		return { items: Items };
+	};
+
+	/** Build the minimal `VSDataTransfer`-shaped value from a prepare reply. */
+	const DataTransferFromDTO = (DTO: any): any => {
+		const Entries: Array<[string, any]> = [];
+
+		const Items: unknown[] = Array.isArray(DTO?.items) ? DTO.items : [];
+
+		for (const Entry of Items) {
+			if (!Array.isArray(Entry) || Entry.length < 2) continue;
+
+			const Type = String(Entry[0] ?? "");
+
+			const Item = (Entry[1] ?? {}) as any;
+
+			const AsString = String(Item.asString ?? "");
+
+			Entries.push([
+				Type,
+
+				{
+					asFile: () => undefined,
+
+					asString: async () => AsString,
+
+					id: Item.id,
+
+					value: AsString,
+				},
+			]);
+		}
+
+		const Lower = new Map<string, any>(
+			Entries.map(
+				([Type, Item]): [string, any] => [
+					Type.toLowerCase(),
+					Item,
+				],
+			),
+		);
+
+		return {
+			get: (Mime: string) => Lower.get(String(Mime).toLowerCase()),
+
+			has: (Mime: string) => Lower.has(String(Mime).toLowerCase()),
+
+			matches: (Pattern: string) =>
+				Lower.has(String(Pattern).toLowerCase()),
+
+			get size() {
+				return Entries.length;
+			},
+
+			[Symbol.iterator]: () => Entries[Symbol.iterator](),
+		};
+	};
+
+	/** Stable key for a workbench URI in the multi-document highlight map. */
+	const UriKeyOf = (Uri: any): string => {
+		if (Uri === null || Uri === undefined) return "";
+
+		try {
+			if (
+				typeof Uri.toString === "function" &&
+				Uri.toString !== Object.prototype.toString
+			) {
+				return Uri.toString();
+			}
+		} catch {
+			/* fall through to component serialization */
+		}
+
+		if (typeof Uri.external === "string") return Uri.external;
+
+		if (typeof Uri.scheme === "string" && typeof Uri.path === "string") {
+			const Authority =
+				typeof Uri.authority === "string" ? Uri.authority : "";
+
+			let Text = `${Uri.scheme}://${Authority}${Uri.path}`;
+
+			if (typeof Uri.query === "string" && Uri.query.length > 0) {
+				Text += `?${Uri.query}`;
+			}
+
+			if (typeof Uri.fragment === "string" && Uri.fragment.length > 0) {
+				Text += `#${Uri.fragment}`;
+			}
+
+			return Text;
+		}
+
+		return String(Uri);
+	};
+
+	/** Build the `ResourceMap`-shaped reply the word highlighter iterates. */
+	const MultiDocumentHighlightMapOf = (Response: any): any => {
+		const Store = new Map<string, any[]>();
+
+		for (const Entry of ArrayOf(Response)) {
+			const Key = UriKeyOf(Entry?.uri);
+
+			const Highlights = Array.isArray(Entry?.highlights)
+				? Entry.highlights
+				: [];
+
+			if (Store.has(Key)) {
+				Store.get(Key)!.push(...Highlights);
+			} else {
+				Store.set(Key, [...Highlights]);
+			}
+		}
+
+		return {
+			clear: () => Store.clear(),
+
+			delete: (Uri: any) => Store.delete(UriKeyOf(Uri)),
+
+			entries: () => Store.entries(),
+
+			forEach: (Callback: (Value: any, Key: any) => void) => {
+				for (const [Key, Value] of Store) {
+					Callback(Value, Key);
+				}
+			},
+
+			get: (Uri: any) => Store.get(UriKeyOf(Uri)),
+
+			has: (Uri: any) => Store.has(UriKeyOf(Uri)),
+
+			keys: () => Store.keys(),
+
+			set: (Uri: any, Highlights: any) => {
+				Store.set(UriKeyOf(Uri), Highlights);
+
+				return undefined;
+			},
+
+			get size() {
+				return Store.size;
+			},
+
+			values: () => Store.values(),
+
+			[Symbol.iterator]: () => Store.entries(),
+		};
+	};
+
+	/** Normalize ext-host drop/paste edit DTOs for the workbench. */
+	const DropOrPasteEditsOf = (
+		Response: any,
+		DefaultKind: boolean,
+	): any[] =>
+		ArrayOf(Response).map((Edit: any) => {
+			const Kind =
+				Edit?.kind === undefined || Edit?.kind === null
+					? DefaultKind
+						? KindOf("")
+						: undefined
+					: KindOf(Edit.kind);
+
+			const YieldTo = Array.isArray(Edit?.yieldTo)
+				? Edit.yieldTo.map((Each: any) => ({
+						kind: KindOf(Each),
+					}))
+				: undefined;
+
+			const AdditionalEdit =
+				Edit?.additionalEdit !== undefined &&
+				Edit?.additionalEdit !== null
+					? ReviveUris(Edit.additionalEdit)
+					: undefined;
+
+			return {
+				...Edit,
+
+				additionalEdit: AdditionalEdit,
+
+				kind: Kind,
+
+				yieldTo: YieldTo,
+			};
+		});
+
 	/** The list of wildcard providers registered against `LanguageFeatures`. */
 	const Providers: Array<[string, any]> = [
 		[
 			"hoverProvider",
 			{
-				provideHover: async (Model: any, Position: any, Token: any) => {
+				provideHover: async (
+					Model: any,
+					Position: any,
+					Token: any,
+					Context: any,
+				) => {
 					const URI = ModelUri(Model);
 
 					if (!URI) return null;
 
 					const Response = await InvokeFeature(
 						"language:provideHover",
-						{ position: Position0(Position), uri: URI },
+						{
+							context:
+								Context && typeof Context === "object"
+									? Context
+									: {},
+							position: Position0(Position),
+							uri: URI,
+						},
 						Token,
 					);
 
@@ -550,6 +1412,34 @@ export default async (Dependencies: {
 					);
 
 					return NormalizeCompletions(Response);
+				},
+
+				resolveCompletionItem: async (Item: any, Token: any) => {
+					const Handle = ProviderHandleOf(Item);
+
+					const Id = Item?._id ?? Item?.x;
+
+					if (Handle === undefined || Id === undefined) return Item;
+
+					const Response = await ResolveItem(
+						"language:resolveCompletionItem",
+						Handle,
+						"id",
+						Id,
+						Token,
+					);
+
+					if (!Response) return Item;
+
+					const Inflated = InflateCompletionItem(
+						Response,
+						Item.range,
+						Handle,
+					);
+
+					if (!Inflated) return Item;
+
+					return MergeDefined(Item, Inflated);
 				},
 			},
 		],
@@ -697,6 +1587,8 @@ export default async (Dependencies: {
 		[
 			"codeActionProvider",
 			{
+				providedCodeActionKinds: [],
+
 				provideCodeActions: async (
 					Model: any,
 					RangeOrSelection: any,
@@ -712,10 +1604,22 @@ export default async (Dependencies: {
 							? Context.only
 							: Context?.only?.value;
 
+					// Forward the workbench diagnostics that triggered the
+					// request plus the `only` filter and trigger kind under the
+					// vanilla `languages.CodeActionContext` keys (`trigger`,
+					// not `triggerKind`).
+					const Diagnostics = Array.isArray(Context?.diagnostics)
+						? Context.diagnostics
+						: [];
+
 					const Response = await InvokeFeature(
 						"language:provideCodeActions",
 						{
-							context: { only: Only, trigger: Context?.trigger },
+							context: {
+								diagnostics: Diagnostics,
+								only: Only,
+								trigger: Context?.trigger,
+							},
 
 							range: RangeOrSelectionOf(RangeOrSelection),
 
@@ -730,11 +1634,55 @@ export default async (Dependencies: {
 						return { actions: [], dispose: () => {} };
 					}
 
-					return {
-						actions: ReviveUris(Actions),
+					const ProviderHandle =
+						ProviderHandleOf(Response) ??
+						ProviderHandleOf(Actions[0]);
 
-						dispose: () => {},
+					return {
+						actions: ReviveUris(
+							Actions.map((Action: any) =>
+								WithHandle(Action, ProviderHandle),
+							),
+						),
+
+						dispose: () => {
+							ReleaseItem(
+								"language:releaseCodeActions",
+								ProviderHandle,
+								Response.cacheId,
+							);
+						},
 					};
+				},
+
+				resolveCodeAction: async (Action: any, Token: any) => {
+					const Handle = ProviderHandleOf(Action);
+
+					const Id = Action?.cacheId ?? Action?._cacheId;
+
+					if (Handle === undefined || Id === undefined) return Action;
+
+					const Response = await ResolveItem(
+						"language:resolveCodeAction",
+						Handle,
+						"id",
+						Id,
+						Token,
+					);
+
+					if (!Response) return Action;
+
+					return MergeDefined(Action, {
+						edit:
+							Response.edit !== undefined
+								? ReviveUris(Response.edit)
+								: Action.edit,
+
+						command:
+							Response.command !== undefined
+								? Response.command
+								: Action.command,
+					});
 				},
 			},
 		],
@@ -757,7 +1705,45 @@ export default async (Dependencies: {
 
 					if (!Response) return undefined;
 
-					return { dispose: () => {}, lenses: Lenses };
+					const ProviderHandle =
+						ProviderHandleOf(Response) ??
+						ProviderHandleOf(Lenses[0]);
+
+					return {
+						dispose: () => {
+							ReleaseItem(
+								"language:releaseCodeLenses",
+								ProviderHandle,
+								Response.cacheId,
+							);
+						},
+
+						lenses: Lenses.map((Lens: any) =>
+							WithHandle(Lens, ProviderHandle),
+						),
+					};
+				},
+
+				resolveCodeLens: async (
+					_Model: any,
+					CodeLens: any,
+					Token: any,
+				) => {
+					const Handle = ProviderHandleOf(CodeLens);
+
+					if (Handle === undefined) return CodeLens;
+
+					const Response = await ResolveItem(
+						"language:resolveCodeLens",
+						Handle,
+						"symbol",
+						CodeLens,
+						Token,
+					);
+
+					if (!Response) return CodeLens;
+
+					return MergeDefined(CodeLens, Response);
 				},
 			},
 		],
@@ -811,6 +1797,65 @@ export default async (Dependencies: {
 					);
 
 					return ArrayOf(Response);
+				},
+
+				provideDocumentRangesFormattingEdits: async (
+					Model: any,
+					Ranges: any,
+					Options: any,
+					Token: any,
+				) => {
+					const URI = ModelUri(Model);
+
+					if (!URI) return [];
+
+					const OptionsPayload = OptionsOf(Options);
+
+					const RangeList = (Ranges ?? []).map(RangeOf);
+
+					const Response = await InvokeFeature(
+						"language:provideDocumentRangesFormattingEdits",
+						{
+							options: OptionsPayload,
+
+							ranges: RangeList,
+
+							uri: URI,
+						},
+						Token,
+					);
+
+					if (Response !== null && Response !== undefined) {
+						return ArrayOf(Response);
+					}
+
+					// Mountain answers null when the extension's range provider
+					// has no `provideDocumentRangesFormattingEdits`; fall back
+					// to the single-range channel so range formatting still
+					// works for those extensions.
+					const Edits: any[] = [];
+
+					for (const Range of RangeList) {
+						const Single = await InvokeFeature(
+							"language:provideDocumentRangeFormattingEdits",
+							{
+								options: OptionsPayload,
+
+								range: Range,
+
+								uri: URI,
+							},
+							Token,
+						);
+
+						if ((Token as any)?.isCancellationRequested) {
+							return [];
+						}
+
+						Edits.push(...ArrayOf(Single));
+					}
+
+					return Edits;
 				},
 			},
 		],
@@ -918,11 +1963,62 @@ export default async (Dependencies: {
 
 					if (!Response) return undefined;
 
-					return {
-						dispose: () => {},
+					const Hints = ArrayOf(Response, "hints");
 
-						hints: ReviveUris(ArrayOf(Response, "hints")),
+					const ProviderHandle =
+						ProviderHandleOf(Response) ??
+						ProviderHandleOf(Hints[0]);
+
+					return {
+						dispose: () => {
+							ReleaseItem(
+								"language:releaseInlayHints",
+								ProviderHandle,
+								Response.cacheId,
+							);
+						},
+
+						hints: ReviveUris(
+							Hints.map((Hint: any) =>
+								WithHandle(Hint, ProviderHandle),
+							),
+						),
 					};
+				},
+
+				resolveInlayHint: async (Hint: any, Token: any) => {
+					const Handle = ProviderHandleOf(Hint);
+
+					const Id = Hint?.cacheId;
+
+					if (Handle === undefined || Id === undefined) return Hint;
+
+					const Response = await ResolveItem(
+						"language:resolveInlayHint",
+						Handle,
+						"id",
+						Id,
+						Token,
+					);
+
+					if (!Response) return Hint;
+
+					return MergeDefined(Hint, {
+						label:
+							Response.label !== undefined
+								? ReviveUris(Response.label)
+								: Hint.label,
+
+						textEdits:
+							Response.textEdits !== undefined
+								? Response.textEdits
+								: Hint.textEdits,
+
+						tooltip:
+							Response.tooltip !== undefined
+								? Response.tooltip
+								: Hint.tooltip,
+					});
 				},
 			},
 		],
@@ -949,34 +2045,127 @@ export default async (Dependencies: {
 		[
 			"documentSemanticTokensProvider",
 			{
-				getLegend: () => ({ tokenModifiers: [], tokenTypes: [] }),
+				getLegend: () => SemanticTokenLegend,
 
 				provideDocumentSemanticTokens: async (
 					Model: any,
-					_LastResultId: any,
+					LastResultId: any,
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
 
 					if (!URI) return null;
 
+					const Key = SemanticTokenFullKey(URI);
+
+					// The previous result id is only valid when it equals the
+					// last result id returned to Monaco for this document.
+					const Previous = PreviousSemanticResultOf(
+						Key,
+						LastResultId,
+					);
+
+					RequestSemanticTokens(
+						Key,
+						Previous.raw,
+						Previous.handle,
+					);
+
 					const Response = await InvokeFeature(
 						"language:provideSemanticTokens",
-						{ uri: URI },
+						Previous.raw !== null
+							? { previousResultId: Previous.raw, uri: URI }
+							: { uri: URI },
 						Token,
 					);
 
-					return NormalizeSemanticTokens(Response);
+					const Normalized = NormalizeSemanticTokens(Response);
+
+					const ProviderHandle = ProviderHandleOf(Response);
+
+					const RawResultId =
+						Normalized &&
+						Normalized.resultId !== undefined &&
+						Normalized.resultId !== null
+							? String(Normalized.resultId)
+							: null;
+
+					let ResultId: string | null = RawResultId;
+
+					if (
+						Normalized &&
+						RawResultId !== null &&
+						ProviderHandle !== undefined
+					) {
+						// The extHost result id is per-provider-adapter (it
+						// restarts at 1 for each handle), so scope it with the
+						// provider handle to keep wildcard results unique.
+						const ScopedResultId = `${ProviderHandle}:${RawResultId}`;
+
+						SemanticTokenHandles.set(
+							ScopedResultId,
+							ProviderHandle,
+						);
+
+						Normalized.resultId = ScopedResultId;
+
+						ResultId = ScopedResultId;
+					}
+
+					CacheSemanticTokens(
+						Key,
+						RawResultId,
+						ResultId,
+						ProviderHandle,
+						Normalized,
+						Previous.raw,
+					);
+
+					return Normalized;
 				},
 
-				releaseDocumentSemanticTokens: () => {},
+				releaseDocumentSemanticTokens: (ResultId: any) => {
+					if (ResultId === undefined || ResultId === null) return;
+
+					const Key = String(ResultId);
+
+					for (const [StateKey, State] of SemanticTokenStates) {
+						if (State.resultId === Key) {
+							SemanticTokenStates.delete(StateKey);
+						}
+					}
+
+					let ProviderHandle = SemanticTokenHandles.get(Key);
+
+					let ReleaseId: any = /^\d+$/.test(Key) ? Number(Key) : Key;
+
+					const Scoped = /^(\d+):(.+)$/.exec(Key);
+
+					if (Scoped) {
+						ProviderHandle = Number(Scoped[1]);
+
+						ReleaseId = /^\d+$/.test(Scoped[2]!)
+							? Number(Scoped[2])
+							: Scoped[2];
+					}
+
+					if (ProviderHandle === undefined) return;
+
+					SemanticTokenHandles.delete(Key);
+
+					ReleaseItem(
+						"language:releaseDocumentSemanticTokens",
+						ProviderHandle,
+						ReleaseId,
+					);
+				},
 			},
 		],
 
 		[
 			"documentRangeSemanticTokensProvider",
 			{
-				getLegend: () => ({ tokenModifiers: [], tokenTypes: [] }),
+				getLegend: () => SemanticTokenLegend,
 
 				provideDocumentRangeSemanticTokens: async (
 					Model: any,
@@ -987,13 +2176,60 @@ export default async (Dependencies: {
 
 					if (!URI) return null;
 
+					const Key = SemanticTokenRangeKey(URI, Range);
+
+					const Positions = SemanticTokenRangePositions(Range);
+
+					const Previous = SemanticTokenStates.get(Key);
+
+					const PreviousRaw =
+						Previous && Previous.phase !== "TokensRequested"
+							? SemanticResultIdOf(Previous.rawResultId)
+							: null;
+
+					RequestSemanticTokens(
+						Key,
+						PreviousRaw,
+						Previous?.handle,
+					);
+
+					const Payload: Record<string, unknown> = {
+						range: Positions,
+
+						uri: URI,
+					};
+
+					if (PreviousRaw !== null) {
+						Payload.previousResultId = PreviousRaw;
+					}
+
 					const Response = await InvokeFeature(
 						"language:provideDocumentRangeSemanticTokens",
-						{ range: RangeOf(Range), uri: URI },
+						Payload,
 						Token,
 					);
 
-					return NormalizeSemanticTokens(Response);
+					const Normalized = NormalizeSemanticTokens(Response);
+
+					const ProviderHandle = ProviderHandleOf(Response);
+
+					const RawResultId =
+						Normalized &&
+						Normalized.resultId !== undefined &&
+						Normalized.resultId !== null
+							? String(Normalized.resultId)
+							: null;
+
+					CacheSemanticTokens(
+						Key,
+						RawResultId,
+						RawResultId,
+						ProviderHandle,
+						Normalized,
+						PreviousRaw,
+					);
+
+					return Normalized;
 				},
 			},
 		],
@@ -1029,7 +2265,19 @@ export default async (Dependencies: {
 
 					if (!Response) return undefined;
 
-					return { dispose: () => {}, value: Response };
+					const ProviderHandle = ProviderHandleOf(Response);
+
+					return {
+						dispose: () => {
+							ReleaseItem(
+								"language:releaseSignatureHelp",
+								ProviderHandle,
+								Response.id,
+							);
+						},
+
+						value: Response,
+					};
 				},
 			},
 		],
@@ -1129,6 +2377,44 @@ export default async (Dependencies: {
 		],
 
 		[
+			"multiDocumentHighlightProvider",
+			{
+				selector: { language: "*" },
+
+				provideMultiDocumentHighlights: async (
+					Model: any,
+					Position: any,
+					OtherModels: any,
+					Token: any,
+				) => {
+					const URI = ModelUri(Model);
+
+					if (!URI) return undefined;
+
+					const Response = await InvokeFeature(
+						"language:provideMultiDocumentHighlights",
+						{
+							otherDocuments: (OtherModels ?? [])
+								.map(ModelUri)
+								.filter((Each: string) => Each.length > 0),
+
+							position: Position0(Position),
+
+							uri: URI,
+						},
+						Token,
+					);
+
+					if (Response === null || Response === undefined) {
+						return undefined;
+					}
+
+					return MultiDocumentHighlightMapOf(ReviveUris(Response));
+				},
+			},
+		],
+
+		[
 			"linkProvider",
 			{
 				provideLinks: async (Model: any, Token: any) => {
@@ -1144,11 +2430,47 @@ export default async (Dependencies: {
 
 					if (!Response) return undefined;
 
-					return {
-						dispose: () => {},
+					const Links = ArrayOf(Response, "links");
 
-						links: ReviveUris(ArrayOf(Response, "links")),
+					const ProviderHandle =
+						ProviderHandleOf(Response) ??
+						ProviderHandleOf(Links[0]);
+
+					return {
+						dispose: () => {
+							ReleaseItem(
+								"language:releaseDocumentLinks",
+								ProviderHandle,
+								Response.cacheId,
+							);
+						},
+
+						links: ReviveUris(
+							Links.map((Link: any) =>
+								WithHandle(Link, ProviderHandle),
+							),
+						),
 					};
+				},
+
+				resolveLink: async (Link: any, Token: any) => {
+					const Handle = ProviderHandleOf(Link);
+
+					const Id = Link?.cacheId;
+
+					if (Handle === undefined || Id === undefined) return Link;
+
+					const Response = await ResolveItem(
+						"language:resolveDocumentLink",
+						Handle,
+						"id",
+						Id,
+						Token,
+					);
+
+					if (!Response) return Link;
+
+					return MergeDefined(Link, ReviveUris(Response));
 				},
 			},
 		],
@@ -1156,7 +2478,35 @@ export default async (Dependencies: {
 		[
 			"colorProvider",
 			{
-				provideColorPresentations: async () => [],
+				provideColorPresentations: async (
+					Color: any,
+					Context: any,
+					Token: any,
+				) => {
+					const URI = ModelUri(Context?.document);
+
+					if (!URI) return [];
+
+					const Range = RangeOf(Context?.range);
+
+					if (!Range) return [];
+
+					const Response = await InvokeFeature(
+						"language:provideColorPresentations",
+						{
+							colorInfo: {
+								color: ColorTupleOf(Color),
+
+								range: Range,
+							},
+
+							uri: URI,
+						},
+						Token,
+					);
+
+					return ArrayOf(Response);
+				},
 
 				provideDocumentColors: async (Model: any, Token: any) => {
 					const URI = ModelUri(Model);
@@ -1174,6 +2524,207 @@ export default async (Dependencies: {
 
 						range: Entry?.range,
 					}));
+				},
+			},
+		],
+
+		[
+			"documentDropEditProvider",
+			{
+				dropMimeTypes: ["*/*"],
+
+				providedDropEditKinds: [],
+
+				provideDocumentDropEdits: async (
+					Model: any,
+					Position: any,
+					DataTransfer: any,
+					Token: any,
+				) => {
+					const URI = ModelUri(Model);
+
+					if (!URI) return undefined;
+
+					const Response = await InvokeFeature(
+						"language:provideDocumentOnDropEdits",
+						{
+							dataTransfer: await DataTransferDTOFrom(DataTransfer),
+
+							position: Position0(Position),
+
+							uri: URI,
+						},
+						Token,
+					);
+
+					if (!Response) return undefined;
+
+					const Edits = DropOrPasteEditsOf(Response, false);
+
+					const ProviderHandle = ProviderHandleOf(Edits[0]);
+
+					return {
+						dispose: () => {
+							const CacheId = Edits[0]?._cacheId?.[0];
+
+							ReleaseItem(
+								"language:releaseDocumentOnDropEdits",
+								ProviderHandle,
+								CacheId,
+							);
+						},
+
+						edits: Edits.map((Edit: any) =>
+							WithHandle(Edit, ProviderHandle),
+						),
+					};
+				},
+
+				resolveDocumentDropEdit: async (Edit: any, Token: any) => {
+					const Handle = ProviderHandleOf(Edit);
+
+					const Id = Edit?._cacheId;
+
+					if (Handle === undefined || Id === undefined) return Edit;
+
+					const Response = await ResolveItem(
+						"language:resolveDropEdit",
+						Handle,
+						"id",
+						Id,
+						Token,
+					);
+
+					if (!Response) return Edit;
+
+					return MergeDefined(Edit, {
+						additionalEdit:
+							Response.additionalEdit !== undefined
+								? ReviveUris(Response.additionalEdit)
+								: Edit.additionalEdit,
+					});
+				},
+			},
+		],
+
+		[
+			"documentPasteEditProvider",
+			{
+				copyMimeTypes: ["*/*"],
+
+				pasteMimeTypes: ["*/*"],
+
+				providedPasteEditKinds: [],
+
+				prepareDocumentPaste: async (
+					Model: any,
+					Ranges: any,
+					DataTransfer: any,
+					Token: any,
+				) => {
+					const URI = ModelUri(Model);
+
+					if (!URI) return undefined;
+
+					const Response = await InvokeFeature(
+						"language:prepareDocumentPaste",
+						{
+							dataTransfer: await DataTransferDTOFrom(DataTransfer),
+
+							ranges: (Ranges ?? []).map(RangeOf),
+
+							uri: URI,
+						},
+						Token,
+					);
+
+					if (!Response) return undefined;
+
+					return DataTransferFromDTO(Response);
+				},
+
+				provideDocumentPasteEdits: async (
+					Model: any,
+					Ranges: any,
+					DataTransfer: any,
+					Context: any,
+					Token: any,
+				) => {
+					const URI = ModelUri(Model);
+
+					if (!URI) return undefined;
+
+					const Only = KindValueOf(Context?.only);
+
+					const Response = await InvokeFeature(
+						"language:providePasteEdits",
+						{
+							context: {
+								only: Only.length > 0 ? Only : undefined,
+
+								triggerKind: Context?.triggerKind,
+							},
+
+							dataTransfer: await DataTransferDTOFrom(DataTransfer),
+
+							ranges: (Ranges ?? []).map(RangeOf),
+
+							uri: URI,
+						},
+						Token,
+					);
+
+					if (!Response) return undefined;
+
+					const Edits = DropOrPasteEditsOf(Response, true);
+
+					const ProviderHandle = ProviderHandleOf(Edits[0]);
+
+					return {
+						dispose: () => {
+							const CacheId = Edits[0]?._cacheId?.[0];
+
+							ReleaseItem(
+								"language:releasePasteEdits",
+								ProviderHandle,
+								CacheId,
+							);
+						},
+
+						edits: Edits.map((Edit: any) =>
+							WithHandle(Edit, ProviderHandle),
+						),
+					};
+				},
+
+				resolveDocumentPasteEdit: async (Edit: any, Token: any) => {
+					const Handle = ProviderHandleOf(Edit);
+
+					const Id = Edit?._cacheId;
+
+					if (Handle === undefined || Id === undefined) return Edit;
+
+					const Response = await ResolveItem(
+						"language:resolvePasteEdit",
+						Handle,
+						"id",
+						Id,
+						Token,
+					);
+
+					if (!Response) return Edit;
+
+					return MergeDefined(Edit, {
+						additionalEdit:
+							Response.additionalEdit !== undefined
+								? ReviveUris(Response.additionalEdit)
+								: Edit.additionalEdit,
+
+						insertText:
+							Response.insertText !== undefined
+								? Response.insertText
+								: Edit.insertText,
+					});
 				},
 			},
 		],
@@ -1300,16 +2851,458 @@ export default async (Dependencies: {
 		],
 	];
 
-	/** Workspace symbols live on a separate workbench registry, not ILanguageFeaturesService. */
+	/** Provider instances keyed by registry name, for metadata refresh. */
+	const ProviderLookup: Record<string, any> = {};
+
+	for (const [Key, Provider] of Providers) {
+		ProviderLookup[Key] = Provider;
+	}
+
+	let LastMetadataRefresh = 0;
+
+	let MetadataRefresh: Promise<void> | undefined;
+
+	/** Applies the aggregated Mountain registration metadata to the wildcard providers. */
+	const ApplyRegistrationMetadata = (Metadata: any): void => {
+		if (!Metadata || typeof Metadata !== "object") return;
+
+		const Legend = Metadata.legend;
+
+		if (Legend && typeof Legend === "object") {
+			if (
+				Array.isArray(Legend.tokenTypes) &&
+				Legend.tokenTypes.length > 0
+			) {
+				SemanticTokenLegend.tokenTypes =
+					Legend.tokenTypes.map(String);
+			}
+
+			if (Array.isArray(Legend.tokenModifiers)) {
+				SemanticTokenLegend.tokenModifiers =
+					Legend.tokenModifiers.map(String);
+			}
+		}
+
+		const Completion = Metadata.completion;
+
+		if (
+			Array.isArray(Completion?.triggerCharacters) &&
+			Completion.triggerCharacters.length > 0
+		) {
+			const Provider = ProviderLookup["completionProvider"];
+
+			if (Provider) {
+				Provider.triggerCharacters =
+					Completion.triggerCharacters.map(String);
+			}
+		}
+
+		const Signature = Metadata.signatureHelp;
+
+		if (Signature && typeof Signature === "object") {
+			const Provider = ProviderLookup["signatureHelpProvider"];
+
+			if (Provider) {
+				if (
+					Array.isArray(Signature.triggerCharacters) &&
+					Signature.triggerCharacters.length > 0
+				) {
+					Provider.signatureHelpTriggerCharacters =
+						Signature.triggerCharacters.map(String);
+				}
+
+				if (
+					Array.isArray(Signature.retriggerCharacters) &&
+					Signature.retriggerCharacters.length > 0
+				) {
+					Provider.signatureHelpRetriggerCharacters =
+						Signature.retriggerCharacters.map(String);
+				}
+			}
+		}
+
+		const OnType = Metadata.onTypeFormatting;
+
+		if (
+			Array.isArray(OnType?.triggerCharacters) &&
+			OnType.triggerCharacters.length > 0
+		) {
+			const Provider = ProviderLookup["onTypeFormattingEditProvider"];
+
+			if (Provider) {
+				Provider.autoFormatTriggerCharacters =
+					OnType.triggerCharacters.map(String);
+			}
+		}
+
+		const Drop = Metadata.documentDropEdit;
+
+		if (Drop && typeof Drop === "object") {
+			const Provider = ProviderLookup["documentDropEditProvider"];
+
+			if (Provider) {
+				if (
+					Array.isArray(Drop.dropMimeTypes) &&
+					Drop.dropMimeTypes.length > 0
+				) {
+					Provider.dropMimeTypes = Drop.dropMimeTypes.map(String);
+				}
+
+				if (Array.isArray(Drop.providedDropKinds)) {
+					Provider.providedDropEditKinds =
+						Drop.providedDropKinds.map((Kind: any) =>
+							KindOf(Kind),
+						);
+				}
+			}
+		}
+
+		const Paste = Metadata.documentPasteEdit;
+
+		if (Paste && typeof Paste === "object") {
+			const Provider = ProviderLookup["documentPasteEditProvider"];
+
+			if (Provider) {
+				if (
+					Array.isArray(Paste.copyMimeTypes) &&
+					Paste.copyMimeTypes.length > 0
+				) {
+					Provider.copyMimeTypes = Paste.copyMimeTypes.map(String);
+				}
+
+				if (
+					Array.isArray(Paste.pasteMimeTypes) &&
+					Paste.pasteMimeTypes.length > 0
+				) {
+					Provider.pasteMimeTypes = Paste.pasteMimeTypes.map(String);
+				}
+
+				if (Array.isArray(Paste.providedPasteEditKinds)) {
+					Provider.providedPasteEditKinds =
+						Paste.providedPasteEditKinds.map((Kind: any) =>
+							KindOf(Kind),
+						);
+				}
+			}
+		}
+
+		const CodeAction = Metadata.codeAction;
+
+		if (
+			Array.isArray(CodeAction?.providedCodeActionKinds) &&
+			CodeAction.providedCodeActionKinds.length > 0
+		) {
+			const Provider = ProviderLookup["codeActionProvider"];
+
+			if (Provider) {
+				Provider.providedCodeActionKinds =
+					CodeAction.providedCodeActionKinds.map((Kind: any) =>
+						KindOf(Kind),
+					);
+			}
+		}
+	};
+
+	/** Refreshes the wildcard providers' metadata from Mountain (deduplicated). */
+	const RefreshMetadata = (): Promise<void> => {
+		if (MetadataRefresh) return MetadataRefresh;
+
+		MetadataRefresh = (async () => {
+			try {
+				const Response = await Invoke("MountainIPCInvoke", {
+					method: "language:getRegistrationMetadata",
+					params: [{}],
+				});
+
+				ApplyRegistrationMetadata(Response);
+			} catch {
+				/* non-fatal: keep the conservative defaults */
+			} finally {
+				MetadataRefresh = undefined;
+			}
+		})();
+
+		return MetadataRefresh;
+	};
+
+	/** Refreshes metadata at most once per second while providers are used. */
+	const RefreshMetadataThrottled = (): void => {
+		const Now = Date.now();
+
+		if (Now - LastMetadataRefresh < 1000) return;
+
+		LastMetadataRefresh = Now;
+
+		void RefreshMetadata();
+	};
+
+	/**
+	 * Workspace symbols live on a separate workbench registry
+	 * (`WorkspaceSymbolProviderRegistry`), not `ILanguageFeaturesService`; its
+	 * `register(provider)` takes the provider as the only argument.
+	 */
+	let LastWorkspaceSymbolHandle: number | undefined;
+
+	let LastWorkspaceSymbolCacheId: any;
+
 	const WorkspaceSymbolProvider = {
 		provideWorkspaceSymbols: async (Query: any, Token: any) => {
+			ReleaseItem(
+				"language:releaseWorkspaceSymbols",
+				LastWorkspaceSymbolHandle,
+				LastWorkspaceSymbolCacheId,
+			);
+
+			LastWorkspaceSymbolHandle = undefined;
+
+			LastWorkspaceSymbolCacheId = undefined;
+
 			const Response = await InvokeFeature(
 				"language:provideWorkspaceSymbols",
 				{ query: typeof Query === "string" ? Query : Query?.query ?? "" },
 				Token,
 			);
 
-			return ReviveUris(ArrayOf(Response, "symbols"));
+			if (!Response) return [];
+
+			const Symbols = ArrayOf(Response, "symbols");
+
+			const ProviderHandle =
+				ProviderHandleOf(Response) ?? ProviderHandleOf(Symbols[0]);
+
+			LastWorkspaceSymbolHandle = ProviderHandle;
+
+			LastWorkspaceSymbolCacheId = Response.cacheId;
+
+			return ReviveUris(
+				Symbols.map((Symbol: any) =>
+					WithHandle(Symbol, ProviderHandle),
+				),
+			);
+		},
+
+		resolveWorkspaceSymbol: async (Symbol: any, Token: any) => {
+			const Handle = ProviderHandleOf(Symbol);
+
+			if (Handle === undefined || Symbol?.cacheId === undefined) {
+				return Symbol;
+			}
+
+			const Response = await ResolveItem(
+				"language:resolveWorkspaceSymbol",
+				Handle,
+				"symbol",
+				Symbol,
+				Token,
+			);
+
+			if (!Response) return Symbol;
+
+			return MergeDefined(Symbol, ReviveUris(Response));
+		},
+	};
+
+	/**
+	 * Call-hierarchy provider. Roots and traversed items keep the extHost
+	 * `_sessionId`/`_itemId` fields and carry `_providerHandle` so the next
+	 * traversal and the session release address the right provider.
+	 */
+	const CallHierarchyProvider = {
+		prepareCallHierarchy: async (
+			Model: any,
+			Position: any,
+			Token: any,
+		) => {
+			const URI = ModelUri(Model);
+
+			if (!URI) return undefined;
+
+			const Response = await InvokeFeature(
+				"language:prepareCallHierarchy",
+				{ position: Position0(Position), uri: URI },
+				Token,
+			);
+
+			const Items = ArrayOf(Response);
+
+			if (Items.length === 0) return undefined;
+
+			const ProviderHandle =
+				ProviderHandleOf(Items[0]) ?? ProviderHandleOf(Response);
+
+			const Roots = Items.map((Item: any) =>
+				WithHandle(ReviveUris(Item), ProviderHandle),
+			);
+
+			return {
+				dispose: () => {
+					for (const Item of Items) {
+						ReleaseItem(
+							"language:releaseCallHierarchy",
+							ProviderHandle,
+							Item?._sessionId,
+						);
+					}
+				},
+
+				roots: Roots,
+			};
+		},
+
+		provideIncomingCalls: async (Item: any, Token: any) => {
+			const Handle = ProviderHandleOf(Item);
+
+			const SessionId = Item?._sessionId;
+
+			const ItemId = Item?._itemId;
+
+			if (
+				Handle === undefined ||
+				SessionId === undefined ||
+				ItemId === undefined
+			) {
+				return undefined;
+			}
+
+			const Response = await InvokeFeature(
+				"language:provideCallHierarchyIncomingCalls",
+				{ handle: Handle, itemId: ItemId, sessionId: SessionId },
+				Token,
+			);
+
+			return ArrayOf(Response).map((Call: any) => ({
+				from: WithHandle(ReviveUris(Call?.from), Handle),
+
+				fromRanges: Array.isArray(Call?.fromRanges)
+					? Call.fromRanges
+					: [],
+			}));
+		},
+
+		provideOutgoingCalls: async (Item: any, Token: any) => {
+			const Handle = ProviderHandleOf(Item);
+
+			const SessionId = Item?._sessionId;
+
+			const ItemId = Item?._itemId;
+
+			if (
+				Handle === undefined ||
+				SessionId === undefined ||
+				ItemId === undefined
+			) {
+				return undefined;
+			}
+
+			const Response = await InvokeFeature(
+				"language:provideCallHierarchyOutgoingCalls",
+				{ handle: Handle, itemId: ItemId, sessionId: SessionId },
+				Token,
+			);
+
+			return ArrayOf(Response).map((Call: any) => ({
+				fromRanges: Array.isArray(Call?.fromRanges)
+					? Call.fromRanges
+					: [],
+
+				to: WithHandle(ReviveUris(Call?.to), Handle),
+			}));
+		},
+	};
+
+	/** Type-hierarchy provider with the same session/handle stamping. */
+	const TypeHierarchyProvider = {
+		prepareTypeHierarchy: async (
+			Model: any,
+			Position: any,
+			Token: any,
+		) => {
+			const URI = ModelUri(Model);
+
+			if (!URI) return undefined;
+
+			const Response = await InvokeFeature(
+				"language:prepareTypeHierarchy",
+				{ position: Position0(Position), uri: URI },
+				Token,
+			);
+
+			const Items = ArrayOf(Response);
+
+			if (Items.length === 0) return undefined;
+
+			const ProviderHandle =
+				ProviderHandleOf(Items[0]) ?? ProviderHandleOf(Response);
+
+			const Roots = Items.map((Item: any) =>
+				WithHandle(ReviveUris(Item), ProviderHandle),
+			);
+
+			return {
+				dispose: () => {
+					for (const Item of Items) {
+						ReleaseItem(
+							"language:releaseTypeHierarchy",
+							ProviderHandle,
+							Item?._sessionId,
+						);
+					}
+				},
+
+				roots: Roots,
+			};
+		},
+
+		provideSupertypes: async (Item: any, Token: any) => {
+			const Handle = ProviderHandleOf(Item);
+
+			const SessionId = Item?._sessionId;
+
+			const ItemId = Item?._itemId;
+
+			if (
+				Handle === undefined ||
+				SessionId === undefined ||
+				ItemId === undefined
+			) {
+				return undefined;
+			}
+
+			const Response = await InvokeFeature(
+				"language:provideTypeHierarchySupertypes",
+				{ handle: Handle, itemId: ItemId, sessionId: SessionId },
+				Token,
+			);
+
+			return ArrayOf(Response).map((Each: any) =>
+				WithHandle(ReviveUris(Each), Handle),
+			);
+		},
+
+		provideSubtypes: async (Item: any, Token: any) => {
+			const Handle = ProviderHandleOf(Item);
+
+			const SessionId = Item?._sessionId;
+
+			const ItemId = Item?._itemId;
+
+			if (
+				Handle === undefined ||
+				SessionId === undefined ||
+				ItemId === undefined
+			) {
+				return undefined;
+			}
+
+			const Response = await InvokeFeature(
+				"language:provideTypeHierarchySubtypes",
+				{ handle: Handle, itemId: ItemId, sessionId: SessionId },
+				Token,
+			);
+
+			return ArrayOf(Response).map((Each: any) =>
+				WithHandle(ReviveUris(Each), Handle),
+			);
 		},
 	};
 
@@ -1319,10 +3312,22 @@ export default async (Dependencies: {
 
 		const LanguageFeatures = Services.LanguageFeatures;
 
-		if (!LanguageFeatures) return false;
+		const CallHierarchyRegistry =
+			Services.CallHierarchyProviderRegistry ??
+			Services.callHierarchyProvider ??
+			LanguageFeatures?.callHierarchyProvider;
+
+		const TypeHierarchyRegistry =
+			Services.TypeHierarchyProviderRegistry ??
+			Services.typeHierarchyProvider ??
+			LanguageFeatures?.typeHierarchyProvider;
+
+		const WorkspaceSymbolRegistry =
+			Services.WorkspaceSymbolProviderRegistry;
 
 		let Registered = 0;
 
+		/** Registers on a selector-keyed `LanguageFeatureRegistry`. */
 		const Register = (Registry: any, Provider: any): void => {
 			if (!Registry || typeof Registry.register !== "function") return;
 
@@ -1335,11 +3340,33 @@ export default async (Dependencies: {
 			}
 		};
 
+		/**
+		 * Registers on a provider-only registry (`WorkspaceSymbolProviderRegistry`):
+		 * `register(provider)` takes the provider as its only argument, so the
+		 * selector-keyed `Register` above would register the selector object
+		 * instead of the provider.
+		 */
+		const RegisterProvider = (Registry: any, Provider: any): void => {
+			if (!Registry || typeof Registry.register !== "function") return;
+
+			try {
+				Registry.register(Provider);
+
+				Registered += 1;
+			} catch {
+				/* registration may throw if the service is torn down */
+			}
+		};
+
 		for (const [Key, Provider] of Providers) {
-			Register(LanguageFeatures[Key], Provider);
+			Register(LanguageFeatures?.[Key], Provider);
 		}
 
-		Register(Services.WorkspaceSymbolProviderRegistry, WorkspaceSymbolProvider);
+		RegisterProvider(WorkspaceSymbolRegistry, WorkspaceSymbolProvider);
+
+		Register(CallHierarchyRegistry, CallHierarchyProvider);
+
+		Register(TypeHierarchyRegistry, TypeHierarchyProvider);
 
 		return Registered > 0;
 	};
@@ -1350,9 +3377,13 @@ export default async (Dependencies: {
 
 			() => {
 				TryRegisterAll();
+
+				void RefreshMetadata();
 			},
 
 			{ once: true },
 		);
+	} else {
+		void RefreshMetadata();
 	}
 };

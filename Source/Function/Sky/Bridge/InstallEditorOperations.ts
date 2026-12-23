@@ -9,19 +9,325 @@
  * - Editor lookup MUST use full URI equality; unmatched URIs are reported through `ToMountain`.
  * - Subscribes `CodeEditorService.onDidChangeActiveCodeEditor` to send `sky:editor:activeChanged`, re-subscribes the active editor's cursor selection (`sky:editor:selectionChanged`), scroll (`sky:editor:visibleRangesChanged`, debounced 60 ms) and options (`sky:editor:optionsChanged`) events, disposing the previous selection listener on each switch.
  * - Wires `onDidChangeModelContent` on existing and added editors, debounced 300 ms per URI and deduped by model version id; accumulates per-event change batches (or uses `getContentChanges()` when present) and sends incremental `{ uri, version, changes | batches }` on `sky:model:contentChanged`, falling back to `{ content, uri, version }` on first flush, empty/oversized delta or invoke failure; `onCodeEditorRemove` clears pending timers, version bookkeeping and listeners.
- * - Subscribes `TextFile.files.onDidSave`/`TextFile.onDidSave` to send `textFile:save`, `Editor.onDidActiveEditorChange` to hook diff `onDidUpdateDiff` and send `sky:editor:diffInformationChanged`, `Editor.onDidVisibleEditorsChange` to send `sky:editor:visibleChanged` (deduped), and `EditorGroups` group/tab events to send `sky:editor:tabsChanged` (coalesced 16 ms and deduped) and `sky:editor:viewColumnChanged` on moves.
+ * - Subscribes `TextFile.files.onDidSave`/`TextFile.onDidSave` to send `textFile:save`, `Editor.onDidActiveEditorChange` to hook diff `onDidUpdateDiff` and send `sky:editor:diffInformationChanged`, `Editor.onDidVisibleEditorsChange` to send `sky:editor:visibleChanged` (deduped), and `EditorGroups` group/tab events to send `sky:editor:tabsChanged` (coalesced 16 ms and deduped) and `sky:editor:viewColumnChanged` on moves. The tab snapshot carries per-group `viewColumn` (1-based) and per-tab stable `id`, `input`, `isActive`, `isDirty`, `isPinned` and `isPreview`, so Mountain can diff it into `$acceptTabOperation` / `$acceptTabGroupUpdate` callbacks. `input` is the vanilla `AnyInputDto` (`kind` = `TabInputKind`) derived from the workbench editor input: merge, text, side-by-side text, notebook, custom editor (including custom-editor-compatible inputs), webview, terminal, diff (text or notebook), interactive, chat, and multi-diff; only inputs outside every known kind become `{ kind: 0 }` (`UnknownInput`). State machine: `TabOpened` (workbench group-model snapshot) -> `InputResolved` (`DescribeTabInput` attaches the `AnyInputDto`) -> `Notified` (`sky:editor:tabsChanged`).
+ * - Wave 13 (tab close): registers `SkyEvent.EditorTabClose` (`sky://editor/tab-close`) and `SkyEvent.EditorTabGroupClose` (`sky://editor/tab-group-close`) emitted by `MainThreadEditors` `closeTab`/`closeGroup`; resolves the requested tabs/groups against `__CEL_SERVICES__.EditorGroups` and closes them through `group.closeEditors(editors, { preserveFocus })` / `group.closeAllEditors()` (falling back to `IEditorService.closeEditors`/`closeEditor`), then removes emptied groups with `EditorGroups.removeGroup(group)`.
  *
  * ## Limits
  *
- * - All workbench event wiring is wrapped in `try`/`catch`; if a service is absent at install time it is not retried.
+ * - All workbench event wiring is wrapped in `try`/`catch`; a service absent at install is skipped for that wiring and is **not** retried on `cel:services-ready` (only the inset paint and data-channel sections retry). A later `cel:services-ready` therefore does not re-attach save, active-editor, diff, tab or group listeners.
  * - Listener errors are swallowed; IPC failures are ignored via `.catch(() => {})`.
  * - Range conversion accepts both VS Code 0-based (`_start._line`/`_start._character`) and Monaco 1-based (`startLineNumber`/`startColumn`) shapes; missing values default to line/column `1`.
  * - `sky:editor:optionsChanged` reads `tabSize` via `getOptions().get(undefined)`, so the tab size is only reported if that call returns a number.
+ * - `sky:editor:tabsChanged` carries `id`, `label`, `uri`, `input`, `isActive`, `isDirty`, `isPinned`, `isPreview` per tab and `viewColumn` (1-based) per group. The input kind is duck-typed from the editor input's `typeId`/`viewType`/`resource` (Sky cannot import the bundled workbench classes), so a future workbench input type outside the mapping list is reported as `UnknownInput` until added; URIs are sent as strings (Cocoon normalizes them to `UriComponents`).
+ * - Wave 11 (appended section): mirrors `sky://editor/inset-created`/`inset-disposed`/`inset-message`/`inset-set-html`/`inset-set-options` into a per-handle map and `cel:editor:inset-*` DOM events; relays `cel:editor:inset-from-webview` as `cocoon:notify` `ExtHostEditorInsets$onDidReceiveMessage` and host-editor close as `ExtHostEditorInsets$onDidDispose`; relays `DataChannelService.onDidSendData` and `cel:data-channel:send` as `ExtHostDataChannels$onDidReceiveData`; publishes `LinkPresentationService.linkPresentationRules` as `ExtHostDataChannels$acceptLinkPresentationRules`.
+ * - Wave 12 (inset paint): when `__CEL_SERVICES__.WebviewService`/`Webview` (`IWebviewService`) and a matching code editor are exposed, `inset-created` paints a real editor view zone (vanilla `EditorWebviewZone`: `afterLineNumber = line`, `afterColumn = 1`, `heightInLines = height`, `zIndex = 10`) and mounts an `IWebviewElement` created with `createWebviewElement({ title: undefined, options: { enableFindWidget: false }, contentOptions, extension })`; `inset-set-html` calls `setHtml`, `inset-set-options` replaces `contentOptions`, `inset-message` calls `postMessage`, webview `onMessage` is relayed as `ExtHostEditorInsets$onDidReceiveMessage`, and `inset-disposed`/host-editor close removes the zone and disposes the webview. The state mirror and `cel:editor:inset-*` DOM events still fire in every case.
+ * - No link-presentation preview UI exists; the appended Wave 11 section only publishes rules for the exposed services.
+ * - Wave 13 close intent is best-effort and not awaited: without an exposed `EditorGroups`/`Editor` service, or without a matching tab/group, the request is dropped and the next `sky:editor:tabsChanged` snapshot restores Mountain's mirror (a closed tab re-opens); a dirty-editor veto likewise re-opens the tab on the next snapshot. Only the main editor part's groups (`EditorGroups.groups`) are resolved.
  */
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { ToMountain } from "./Diagnostic.js";
+
+/**
+ * Vanilla `TabInputKind` numeric values (compiled
+ * `vs/workbench/api/common/extHost.protocol.js`): `UnknownInput` 0,
+ * `TextInput` 1, `TextDiffInput` 2, `TextMergeInput` 3, `NotebookInput` 4,
+ * `NotebookDiffInput` 5, `CustomEditorInput` 6, `WebviewEditorInput` 7,
+ * `TerminalEditorInput` 8, `InteractiveEditorInput` 9, `ChatEditorInput` 10,
+ * `MultiDiffEditorInput` 11.
+ */
+const TabInputKind = {
+	ChatEditor: 10,
+	CustomEditor: 6,
+	InteractiveEditor: 9,
+	MultiDiffEditor: 11,
+	NotebookDiff: 5,
+	NotebookInput: 4,
+	TerminalEditor: 8,
+	TextDiff: 2,
+	TextMerge: 3,
+	TextInput: 1,
+	Unknown: 0,
+	WebviewEditor: 7,
+} as const;
+
+/**
+ * Workbench editor-input `typeId`s whose inputs are plain text resources
+ * (`AbstractTextResourceEditorInput` subclasses: file, resource, untitled and
+ * perfview text editors; `MergeEditorInput` is handled before them).
+ */
+const TextInputTypeIds = [
+	"workbench.editors.files.fileEditorInput",
+	"workbench.editors.resourceEditorInput",
+	"workbench.editors.untitledEditorInput",
+	"workbench.contrib.perfview",
+];
+
+/** Workbench editor-input `typeId`s that are `NotebookEditorInput` instances. */
+const NotebookInputTypeIds = [
+	"workbench.input.notebook",
+	"workbench.editorinputs.replEditorInput",
+];
+
+/** Reads a workbench editor input's `typeId`. */
+const InputTypeIdOf = (Input: any): string =>
+	typeof Input?.typeId === "string" ? Input.typeId : "";
+
+/** Converts a URI-like value to its string form. */
+const InputUriText = (Value: any): string => {
+	try {
+		if (typeof Value === "string") return Value;
+
+		return Value?.toString?.() ?? "";
+	} catch {
+		return "";
+	}
+};
+
+/** Reads a workbench editor input's resource as a URI string. */
+const InputResourceText = (Input: any): string =>
+	InputUriText(Input?.resource ?? Input?.editorInput?.resource);
+
+/**
+ * Maps a workbench editor input to the vanilla `AnyInputDto` shape expected by
+ * the compiled `extHostEditorTabs` (`IEditorTabDto.input`), mirroring
+ * `mainThreadEditorTabs._editorInputToDto` in the same order:
+ * merge -> text -> side-by-side -> notebook -> custom editor ->
+ * custom-editor-compatible -> webview -> terminal -> diff -> interactive ->
+ * chat -> multi-diff. Only inputs outside every known kind become
+ * `UnknownInput` (`kind: 0`).
+ */
+const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
+	try {
+		const TypeId = InputTypeIdOf(Editor);
+
+		const Resource = InputResourceText(Editor) || FallbackUri;
+
+		if (TypeId === "mergeEditor.Input") {
+			const Base = InputUriText(Editor?.base);
+
+			const Input1 = InputUriText(Editor?.input1?.uri);
+
+			const Input2 = InputUriText(Editor?.input2?.uri);
+
+			const Result =
+				InputUriText(Editor?.resource ?? Editor?.result) || Resource;
+
+			return Base && Input1 && Input2 && Result
+				? {
+						base: Base,
+
+						input1: Input1,
+
+						input2: Input2,
+
+						kind: TabInputKind.TextMerge,
+
+						result: Result,
+					}
+				: { kind: TabInputKind.Unknown };
+		}
+
+		if (TextInputTypeIds.includes(TypeId)) {
+			return Resource
+				? { kind: TabInputKind.TextInput, uri: Resource }
+				: { kind: TabInputKind.Unknown };
+		}
+
+		if (TypeId === "workbench.editorinputs.sidebysideEditorInput") {
+			const Primary = Editor?.primary;
+
+			const Secondary = Editor?.secondary;
+
+			const PrimaryUri = InputResourceText(Primary);
+
+			const SecondaryUri = InputResourceText(Secondary);
+
+			return TextInputTypeIds.includes(InputTypeIdOf(Primary)) &&
+				TextInputTypeIds.includes(InputTypeIdOf(Secondary)) &&
+				PrimaryUri &&
+				PrimaryUri === SecondaryUri
+				? { kind: TabInputKind.TextInput, uri: PrimaryUri }
+				: { kind: TabInputKind.Unknown };
+		}
+
+		if (NotebookInputTypeIds.includes(TypeId)) {
+			return Resource
+				? {
+						kind: TabInputKind.NotebookInput,
+
+						notebookType: String(Editor?.viewType ?? ""),
+
+						uri: Resource,
+					}
+				: { kind: TabInputKind.Unknown };
+		}
+
+		if (TypeId === "workbench.editors.webviewEditor") {
+			return Resource
+				? {
+						kind: TabInputKind.CustomEditor,
+
+						uri: Resource,
+
+						viewType: String(Editor?.viewType ?? ""),
+					}
+				: { kind: TabInputKind.Unknown };
+		}
+
+		if (
+			typeof Editor?.customEditorViewType === "string" &&
+			Resource.length > 0
+		) {
+			return {
+				kind: TabInputKind.CustomEditor,
+
+				uri: Resource,
+
+				viewType: Editor.customEditorViewType,
+			};
+		}
+
+		if (TypeId === "workbench.editors.webviewInput") {
+			return {
+				kind: TabInputKind.WebviewEditor,
+
+				viewType: String(Editor?.viewType ?? ""),
+			};
+		}
+
+		if (TypeId === "workbench.editors.terminal") {
+			return { kind: TabInputKind.TerminalEditor };
+		}
+
+		if (TypeId === "workbench.input.diffNotebookInput") {
+			const Original = InputResourceText(Editor?.original);
+
+			const Modified = InputResourceText(Editor?.modified);
+
+			return Original && Modified
+				? {
+						kind: TabInputKind.NotebookDiff,
+
+						modified: Modified,
+
+						notebookType: String(Editor?.viewType ?? ""),
+
+						original: Original,
+					}
+				: { kind: TabInputKind.Unknown };
+		}
+
+		if (TypeId === "workbench.editors.diffEditorInput") {
+			const Original = Editor?.original;
+
+			const Modified = Editor?.modified;
+
+			if (
+				TextInputTypeIds.includes(InputTypeIdOf(Original)) &&
+				TextInputTypeIds.includes(InputTypeIdOf(Modified))
+			) {
+				const OriginalUri = InputResourceText(Original);
+
+				const ModifiedUri = InputResourceText(Modified);
+
+				if (OriginalUri && ModifiedUri) {
+					return {
+						kind: TabInputKind.TextDiff,
+
+						modified: ModifiedUri,
+
+						original: OriginalUri,
+					};
+				}
+			}
+
+			if (
+				NotebookInputTypeIds.includes(InputTypeIdOf(Original)) &&
+				NotebookInputTypeIds.includes(InputTypeIdOf(Modified))
+			) {
+				const OriginalUri = InputResourceText(Original);
+
+				const ModifiedUri = InputResourceText(Modified);
+
+				if (OriginalUri && ModifiedUri) {
+					return {
+						kind: TabInputKind.NotebookDiff,
+
+						modified: ModifiedUri,
+
+						notebookType: String(Original?.viewType ?? ""),
+
+						original: OriginalUri,
+					};
+				}
+			}
+
+			return { kind: TabInputKind.Unknown };
+		}
+
+		if (TypeId === "workbench.input.interactive") {
+			const InputBoxUri = InputUriText(Editor?.inputResource);
+
+			return Resource && InputBoxUri
+				? {
+						inputBoxUri: InputBoxUri,
+
+						kind: TabInputKind.InteractiveEditor,
+
+						uri: Resource,
+					}
+				: { kind: TabInputKind.Unknown };
+		}
+
+		if (TypeId === "workbench.input.chatSession") {
+			return { kind: TabInputKind.ChatEditor };
+		}
+
+		if (TypeId === "workbench.input.multiDiffEditor") {
+			let Items: any[] = [];
+
+			let Resources: any;
+
+			try {
+				Resources = Editor?.resources?.get?.();
+			} catch {
+				Resources = undefined;
+			}
+
+			if (!Array.isArray(Resources)) Resources = Editor?.initialResources;
+
+			if (Array.isArray(Resources)) Items = Resources;
+
+			const DiffEditors = Items.map((Item: any) => {
+				const Original = InputUriText(Item?.originalUri);
+
+				const Modified = InputUriText(Item?.modifiedUri);
+
+				return Original && Modified
+					? {
+							kind: TabInputKind.TextDiff,
+
+							modified: Modified,
+
+							original: Original,
+						}
+					: undefined;
+			}).filter(Boolean);
+
+			return {
+				diffEditors: DiffEditors,
+
+				kind: TabInputKind.MultiDiffEditor,
+			};
+		}
+
+		return { kind: TabInputKind.Unknown };
+	} catch {
+		return { kind: TabInputKind.Unknown };
+	}
+};
 
 /** Installs the editor operations handlers and workbench event subscriptions. */
 export default async (Dependencies: {
@@ -800,7 +1106,7 @@ export default async (Dependencies: {
 			});
 		}
 	} catch {
-		/* workbench events not yet available */
+		/* workbench events unavailable at install */
 	}
 
 	// ---- onDidSaveTextDocument (workbench in-editor saves) ----
@@ -844,7 +1150,7 @@ export default async (Dependencies: {
 			});
 		}
 	} catch {
-		/* ITextFileService not yet exposed */
+		/* ITextFileService absent at install */
 	}
 
 	// ---- onDidChangeTextEditorDiffInformation ----
@@ -963,7 +1269,7 @@ export default async (Dependencies: {
 			HookDiff();
 		}
 	} catch {
-		/* IEditorService not yet exposed */
+		/* IEditorService absent at install */
 	}
 
 	// ---- onDidChangeVisibleTextEditors ----
@@ -1025,7 +1331,7 @@ export default async (Dependencies: {
 			});
 		}
 	} catch {
-		/* IEditorService not yet exposed */
+		/* IEditorService absent at install */
 	}
 
 	// ---- onDidChangeTabs / onDidChangeTabGroups ----
@@ -1055,32 +1361,116 @@ export default async (Dependencies: {
 				try {
 					const Groups: any[] = EditorGroups.groups ?? [];
 
-					const Snapshot = Groups.map((G) => ({
-						id: G?.id,
-						isActive: G?.id === EditorGroups.activeGroup?.id,
-						tabs: (G?.editors ?? []).map((E: any) => ({
-							label:
-								typeof E?.getName === "function"
-									? E.getName()
+					const Snapshot = Groups.map((G, GroupIndex) => {
+						const GroupID = G?.id ?? GroupIndex;
 
-									: (E?.name ?? ""),
-							uri:
-								E?.resource?.toString?.() ??
-								E?.editorInput?.resource?.toString?.() ??
-								"",
-						})),
-					}));
+						const Tabs = (G?.editors ?? []).map(
+							(E: any, TabIndex: number) => {
+								let URI = "";
 
-					// Lightweight dedupe key: group ids + active flags +
-					// tab label/uri pairs joined on NUL - cheaper than a
-					// full JSON.stringify of the snapshot per event. The
-					// SENT payload below is the untouched snapshot.
-					const Serialized = Snapshot.map(
-						(G) =>
-							`${G.id}\u0000${G.isActive ? 1 : 0}\u0000${G.tabs
-								.map((T: any) => `${T.label}\u0000${T.uri}`)
-								.join("\u0000")}`,
-					).join("\u0001");
+								try {
+									URI =
+										E?.resource?.toString?.() ??
+										E?.editorInput?.resource?.toString?.() ??
+										"";
+								} catch {
+									URI = "";
+								}
+
+								const EditorID =
+									typeof E?.editorId === "string"
+										? E.editorId
+										: "";
+
+								const TypeID =
+									typeof E?.typeId === "string"
+										? E.typeId
+										: "";
+
+								let IsActive = false;
+
+								try {
+									IsActive =
+										typeof G?.isActive === "function"
+											? !!G.isActive(E)
+											: G?.activeEditor === E;
+								} catch {
+									IsActive = false;
+								}
+
+								let IsDirty = false;
+
+								try {
+									IsDirty =
+										typeof E?.isDirty === "function"
+											? !!E.isDirty()
+											: false;
+								} catch {
+									IsDirty = false;
+								}
+
+								let IsPinned = false;
+
+								try {
+									IsPinned =
+										typeof G?.isSticky === "function"
+											? !!G.isSticky(TabIndex)
+											: false;
+								} catch {
+									IsPinned = false;
+								}
+
+								let IsPreview = false;
+
+								try {
+									IsPreview =
+										typeof G?.isPinned === "function"
+											? !G.isPinned(TabIndex)
+											: false;
+								} catch {
+									IsPreview = false;
+								}
+
+								let Label = "";
+
+								try {
+									Label =
+										typeof E?.getName === "function"
+											? E.getName()
+											: (E?.name ?? "");
+								} catch {
+									Label = "";
+								}
+
+								return {
+									id: `${GroupID}~${EditorID}-${TypeID}-${URI}`,
+									input: DescribeTabInput(E, URI),
+									label: Label,
+									uri: URI,
+									isActive: IsActive,
+									isDirty: IsDirty,
+									isPinned: IsPinned,
+									isPreview: IsPreview,
+								};
+							},
+						);
+
+						return {
+							id: GroupID,
+							isActive: GroupID === EditorGroups.activeGroup?.id,
+							viewColumn:
+								(typeof G?.index === "number"
+									? G.index
+									: GroupIndex) + 1,
+							tabs: Tabs,
+						};
+					});
+
+					// Dedupe on the full snapshot so active-tab, dirty, pin,
+					// preview, input-kind and view-column changes are not
+					// swallowed; the SENT payload below is the untouched
+					// snapshot.
+					const Serialized = JSON.stringify(Snapshot);
 
 					if (Serialized === LastTabsSerialized) return;
 
@@ -1187,7 +1577,7 @@ export default async (Dependencies: {
 			EditorGroups.onDidAddGroup?.(HookGroup);
 		}
 	} catch {
-		/* IEditorGroupsService not yet exposed */
+		/* IEditorGroupsService absent at install */
 	}
 
 	// ---- editor.revealRange - scroll Monaco to a range ----
@@ -1254,6 +1644,1086 @@ export default async (Dependencies: {
 
 				`[SkyBridge] editor/revealRange: no editor matches ${URI}`,
 			);
+		}
+	});
+
+	// ===== Wave 11: editor insets, data channels and link presentation (append-only) =====
+	//
+	// Contract:
+	// - Inset state mirror: handles `sky://editor/inset-created`,
+	//   `sky://editor/inset-disposed`, `sky://editor/inset-message`,
+	//   `sky://editor/inset-set-html` and `sky://editor/inset-set-options`
+	//   emitted by Mountain's `MainThreadEditors`. Keeps a per-handle record
+	//   (`editorId`, `uri`, `line`, `height`, `html`, `options`, `messages`)
+	//   and fans out `cel:editor:inset-*` DOM events. A
+	//   `cel:editor:inset-from-webview` DOM event `{ handle, message }` is
+	//   relayed to Cocoon as `ExtHostEditorInsets$onDidReceiveMessage` with
+	//   `{ shape: "ExtHostEditorInsets", handle, message }` so the bare and
+	//   canonical reverse routes both resolve the inset callback.
+	// - Inset paint: when `__CEL_SERVICES__.WebviewService` (alias `Webview`)
+	//   and a matching code editor are exposed, the record is painted as a
+	//   real editor view zone (`changeViewZones` -> `addZone` with
+	//   `afterLineNumber = line`, `afterColumn = 1`, `heightInLines = height`
+	//   and `zIndex = 10`) hosting an `IWebviewElement` from
+	//   `createWebviewElement`; `setHtml`, `contentOptions` and `postMessage`
+	//   are applied to it, its `onMessage` is relayed to
+	//   `ExtHostEditorInsets$onDidReceiveMessage`, and dispose/close removes
+	//   the zone and disposes the webview. A `cel:services-ready` pass repaints
+	//   records created before the services or editor were available.
+	// - When an inset's host editor is closed (`Editor.onDidCloseEditor` or
+	//   `EditorGroups.onDidCloseEditor`, when exposed), the bridge sends
+	//   `ExtHostEditorInsets$onDidDispose` for every inset bound to that
+	//   editor's URI/editor id, matching vanilla `MainThreadEditorInsets`'s
+	//   remove() path; the ext host then calls `$disposeEditorInset` back.
+	// - Data channels: when `__CEL_SERVICES__.DataChannelService` (alias
+	//   `DataChannel`) is exposed, `onDidSendData` is relayed to Cocoon as
+	//   `ExtHostDataChannels$onDidReceiveData({ channelId, data })`; a
+	//   `cel:data-channel:send` DOM event with `{ channelId, data }` is relayed
+	//   the same way.
+	// - Link presentation: when `__CEL_SERVICES__.LinkPresentationService`
+	//   (alias `LinkPresentation`) is exposed, its current
+	//   `linkPresentationRules` are sent as
+	//   `ExtHostDataChannels$acceptLinkPresentationRules({ rules: [{ id,
+	//   source, flags, kind }] })` on install and whenever
+	//   `onDidChangeLinkPresentationRules` fires.
+	//
+	// Limits:
+	// - Paint is best-effort: without an exposed `IWebviewService`, without a
+	//   matching live code editor (by editor id or URI), or without a DOM
+	//   `document`, the record stays a state/DOM-event mirror and no iframe is
+	//   shown. The editor lookup uses the id before the first comma and full
+	//   URI equality (URI-only fallback when the id differs).
+	// - The extension id is passed as the serialized `{ value, _lower }`
+	//   object; the inset options are revived from the ext-host
+	//   `enableScripts`/`enableForms`/`enableCommandUris`/`localResourceRoots`/
+	//   `portMapping` shape into `WebviewContentOptions`.
+	// - Link-presentation watchers/providers are not painted by a Sky UI;
+	//   only the provider rules are published and the services stay exposed
+	//   for a future consumer.
+	// - A service that is not exposed at install is retried once on the next
+	//   `cel:services-ready` event; a missing DOM `window` disables the
+	//   listeners but not the Cocoon relays.
+	//
+	// State machine: InsetCreated -> Html/OptionsUpdated -> MessageRelayed ->
+	// Disposed; DataChannelIdle -> DataSent -> ExtHostNotified;
+	// LinkRulesLoaded -> RulesPublished.
+
+	/** Dispatches one custom DOM event when a window is available. */
+	const DispatchEditorDom = (Name: string, Detail: unknown): void => {
+		try {
+			if (typeof window !== "undefined" && window.dispatchEvent) {
+				window.dispatchEvent(new CustomEvent(Name, { detail: Detail }));
+			}
+		} catch {
+			/* swallow - never break the bridge */
+		}
+	};
+
+	/** Sends one `cocoon:notify` through Mountain's generic reverse bridge. */
+	const NotifyCocoon = (Method: string, Payload: unknown): void => {
+		try {
+			Invoke("MountainIPCInvoke", {
+				method: "cocoon:notify",
+				params: [Method, Payload],
+			}).catch(() => {});
+		} catch {
+			/* swallow - reverse bridge may be unavailable */
+		}
+	};
+
+	/** Revives one serialized URI component through the exposed URI service. */
+	const ReviveInsetUri = (Value: any): any => {
+		if (!Value) return undefined;
+
+		try {
+			const URI = (GetServices() as any)?.URI;
+
+			if (typeof Value === "string") {
+				return typeof URI?.parse === "function"
+					? URI.parse(Value)
+					: Value;
+			}
+
+			if (typeof URI?.revive === "function") return URI.revive(Value);
+
+			if (typeof URI?.from === "function") return URI.from(Value);
+		} catch {
+			/* fall back to the raw value */
+		}
+
+		return Value;
+	};
+
+	/** Translates ext-host webview options into the workbench `contentOptions` shape. */
+	const ReviveInsetContentOptions = (Options: any): any => {
+		const Source =
+			Options && typeof Options === "object" ? Options : {};
+
+		return {
+			allowForms: Source.enableForms ?? Source.allowForms,
+
+			allowScripts: Source.enableScripts ?? Source.allowScripts,
+
+			enableCommandUris: Source.enableCommandUris,
+
+			forwardUntrustedKeypressEvents: true,
+
+			localResourceRoots: Array.isArray(Source.localResourceRoots)
+				? Source.localResourceRoots.map(ReviveInsetUri)
+				: undefined,
+
+			portMapping: Source.portMapping,
+		};
+	};
+
+	/** Normalizes an extension identifier into the workbench `ExtensionIdentifier` shape. */
+	const NormalizeInsetExtensionId = (Value: any): any => {
+		if (Value && typeof Value === "object") return Value;
+
+		const Text = String(Value ?? "");
+
+		return { _lower: Text.toLowerCase(), value: Text };
+	};
+
+	/** Finds the live workbench code editor hosting an inset. */
+	const FindInsetEditor = (EditorId: string, Uri: any): any => {
+		const Services = GetServices() as any;
+
+		const Editors: any[] =
+			Services?.CodeEditorService?.listCodeEditors?.() ??
+			Services?.CodeEditor?.listCodeEditors?.() ??
+			[];
+
+		const WantedId = String(EditorId ?? "").split(",")[0];
+
+		const WantedUri = ReviveInsetUri(Uri);
+
+		const Wanted = String(
+			WantedUri?.toString?.() ?? Uri?.external ?? Uri?.path ?? Uri ?? "",
+		);
+
+		let ByUri: any;
+
+		for (const Candidate of Editors) {
+			try {
+				if (
+					typeof Candidate?.getId !== "function" ||
+					typeof Candidate?.getModel !== "function"
+				) {
+					continue;
+				}
+
+				const CandidateId = String(Candidate.getId()).split(",")[0];
+
+				const CandidateUri = String(
+					Candidate.getModel()?.uri?.toString?.() ?? "",
+				);
+
+				if (
+					WantedId &&
+					CandidateId === WantedId &&
+					(!Wanted || CandidateUri === Wanted)
+				) {
+					return Candidate;
+				}
+
+				if (!ByUri && Wanted && CandidateUri === Wanted) {
+					ByUri = Candidate;
+				}
+			} catch {
+				/* skip a broken editor */
+			}
+		}
+
+		return ByUri;
+	};
+
+	/** Per-handle inset mirror. */
+	const InsetRecords = new Map<string, any>();
+
+	/** Paints one inset record as an editor view zone + webview element. */
+	const PaintInset = (Record: any): void => {
+		if (!Record || Record.painted) return;
+
+		try {
+			if (typeof document === "undefined") return;
+
+			const Services = GetServices() as any;
+
+			const WebviewService =
+				Services?.WebviewService ?? Services?.Webview;
+
+			if (
+				!WebviewService ||
+				typeof WebviewService.createWebviewElement !== "function"
+			) {
+				return;
+			}
+
+			const Editor = FindInsetEditor(Record.editorId, Record.uri);
+
+			if (
+				!Editor ||
+				typeof Editor.changeViewZones !== "function"
+			) {
+				return;
+			}
+
+			const ExtensionId = Record.extensionId;
+
+			const Webview = WebviewService.createWebviewElement({
+				contentOptions: ReviveInsetContentOptions(Record.options),
+
+				extension: ExtensionId
+					? {
+							id: NormalizeInsetExtensionId(ExtensionId),
+
+							location: ReviveInsetUri(
+								Record.extensionLocation,
+							),
+						}
+					: undefined,
+
+				options: { enableFindWidget: false },
+
+				title: undefined,
+			});
+
+			if (!Webview) return;
+
+			const DomNode = document.createElement("div");
+
+			DomNode.style.zIndex = "10";
+
+			const Line = Number(Record.line);
+
+			const Height = Number(Record.height);
+
+			const Zone: any = {
+				afterColumn: 1,
+
+				afterLineNumber:
+					Number.isFinite(Line) && Line > 0 ? Line : 1,
+
+				domNode: DomNode,
+
+				heightInLines:
+					Number.isFinite(Height) && Height > 0 ? Height : 1,
+			};
+
+			let ZoneId: string | undefined;
+
+			try {
+				Editor.changeViewZones((Accessor: any) => {
+					ZoneId = Accessor.addZone(Zone);
+				});
+			} catch {
+				try {
+					Webview.dispose?.();
+				} catch {
+					/* best-effort cleanup */
+				}
+
+				return;
+			}
+
+			Record.editor = Editor;
+
+			Record.zoneId = ZoneId;
+
+			Record.webview = Webview;
+
+			try {
+				Webview.mountTo?.(
+					DomNode,
+
+					Editor.getDomNode?.()?.ownerDocument?.defaultView ??
+						window,
+				);
+			} catch {
+				/* mount failure leaves the zone empty; state still mirrors */
+			}
+
+			if (Record.html) {
+				try {
+					Webview.setHtml?.(String(Record.html));
+				} catch {
+					/* html failure is non-fatal */
+				}
+			}
+
+			try {
+				Record.messageListener = Webview.onMessage?.(
+					(Event: any) => {
+						const Message = Event?.message;
+
+						NotifyCocoon(
+							"ExtHostEditorInsets$onDidReceiveMessage",
+
+							{
+								handle: Record.handle,
+
+								message: Message,
+
+								shape: "ExtHostEditorInsets",
+							},
+						);
+
+						DispatchEditorDom("cel:editor:inset-message", {
+							handle: Record.handle,
+
+							message: Message,
+						});
+					},
+				);
+			} catch {
+				/* onMessage not available */
+			}
+
+			Record.painted = true;
+		} catch {
+			/* painting is best-effort; the state mirror and DOM events stay */
+		}
+	};
+
+	/** Removes the painted view zone and disposes the inset webview. */
+	const DisposeInsetPaint = (Record: any): void => {
+		if (!Record) return;
+
+		try {
+			Record.messageListener?.dispose?.();
+		} catch {
+			/* listener already disposed */
+		}
+
+		try {
+			Record.webview?.dispose?.();
+		} catch {
+			/* webview already disposed */
+		}
+
+		try {
+			if (
+				Record.zoneId !== undefined &&
+				Record.editor &&
+				typeof Record.editor.changeViewZones === "function"
+			) {
+				Record.editor.changeViewZones((Accessor: any) => {
+					Accessor.removeZone?.(Record.zoneId);
+				});
+			}
+		} catch {
+			/* editor may already be disposed */
+		}
+
+		Record.editor = undefined;
+
+		Record.messageListener = undefined;
+
+		Record.painted = false;
+
+		Record.webview = undefined;
+
+		Record.zoneId = undefined;
+	};
+
+	/** Handles `sky://editor/inset-created`. */
+	await Register("sky://editor/inset-created", (Payload: any) => {
+		const Handle = String(Payload?.handle ?? "");
+
+		if (!Handle) return;
+
+		const Record = {
+			editorId: String(Payload?.editorId ?? ""),
+			extensionId: Payload?.extensionId,
+			extensionLocation: Payload?.extensionLocation,
+			handle: Handle,
+			height: Payload?.height,
+			html: Payload?.html ?? "",
+			line: Payload?.line,
+			messages: [],
+			options: Payload?.options,
+			uri: Payload?.uri,
+		};
+
+		InsetRecords.set(Handle, Record);
+
+		PaintInset(Record);
+
+		DispatchEditorDom("cel:editor:inset-created", Payload);
+	});
+
+	/** Handles `sky://editor/inset-disposed`. */
+	await Register("sky://editor/inset-disposed", (Payload: any) => {
+		const Handle = String(Payload?.handle ?? "");
+
+		if (Handle) {
+			const Record = InsetRecords.get(Handle);
+
+			DisposeInsetPaint(Record);
+
+			InsetRecords.delete(Handle);
+		}
+
+		DispatchEditorDom("cel:editor:inset-disposed", Payload);
+	});
+
+	/** Handles `sky://editor/inset-message`. */
+	await Register("sky://editor/inset-message", (Payload: any) => {
+		const Handle = String(Payload?.handle ?? "");
+
+		const Record = InsetRecords.get(Handle);
+
+		if (Record && Array.isArray(Record.messages)) {
+			Record.messages.push(Payload?.message);
+		}
+
+		try {
+			Record?.webview?.postMessage?.(Payload?.message);
+		} catch {
+			/* webview may be unavailable or disposed */
+		}
+
+		DispatchEditorDom("cel:editor:inset-message", Payload);
+	});
+
+	/** Handles `sky://editor/inset-set-html`. */
+	await Register("sky://editor/inset-set-html", (Payload: any) => {
+		const Handle = String(Payload?.handle ?? "");
+
+		const Record = InsetRecords.get(Handle);
+
+		if (Record) {
+			Record.html = Payload?.html ?? "";
+
+			try {
+				Record.webview?.setHtml?.(String(Record.html));
+			} catch {
+				/* webview may be unavailable or disposed */
+			}
+		}
+
+		DispatchEditorDom("cel:editor:inset-set-html", Payload);
+	});
+
+	/** Handles `sky://editor/inset-set-options`. */
+	await Register("sky://editor/inset-set-options", (Payload: any) => {
+		const Handle = String(Payload?.handle ?? "");
+
+		const Record = InsetRecords.get(Handle);
+
+		if (Record) {
+			Record.options = Payload?.options;
+
+			try {
+				if (Record.webview) {
+					Record.webview.contentOptions =
+						ReviveInsetContentOptions(Record.options);
+				}
+			} catch {
+				/* webview may be unavailable or disposed */
+			}
+		}
+
+		DispatchEditorDom("cel:editor:inset-set-options", Payload);
+	});
+
+	// A service that was absent when the inset arrived (or an editor that was
+	// not yet created) gets one repaint pass when the accessor publishes its
+	// services.
+	if (typeof window !== "undefined" && window.addEventListener) {
+		window.addEventListener("cel:services-ready", () => {
+			for (const Record of InsetRecords.values()) PaintInset(Record);
+		});
+	}
+
+	// A Sky-side inset webview (or test harness) posts a message back to the
+	// extension host through this DOM event. The `shape` marker keeps the bare
+	// `$onDidReceiveMessage` route on the inset path.
+	if (typeof window !== "undefined" && window.addEventListener) {
+		window.addEventListener(
+			"cel:editor:inset-from-webview",
+
+			(Event: any) => {
+				const Detail = Event?.detail ?? {};
+
+				const Handle = String(Detail?.handle ?? "");
+
+				if (!Handle) return;
+
+				NotifyCocoon("ExtHostEditorInsets$onDidReceiveMessage", {
+					handle: Handle,
+					message: Detail?.message,
+					shape: "ExtHostEditorInsets",
+				});
+			},
+		);
+	}
+
+	// Notify the ext host when the editor hosting an inset goes away. Vanilla
+	// MainThreadEditorInsets calls `$onDidDispose(handle)` on model change /
+	// editor dispose; the ext host's `inset.dispose()` then calls
+	// `$disposeEditorInset(handle)` back to Mountain.
+	try {
+		const Services = GetServices() as any;
+
+		const CloseInsetForEditor = (Closed: any) => {
+			const Editor = Closed?.editor ?? Closed;
+
+			const EditorID = String(
+				Editor?.getId?.() ?? Editor?.id ?? "",
+			).split(",")[0];
+
+			const URI = String(
+				Editor?.resource?.toString?.() ??
+					Editor?.editorInput?.resource?.toString?.() ??
+					Closed?.resource?.toString?.() ??
+					"",
+			);
+
+			for (const [Handle, Record] of InsetRecords) {
+				const RecordID = String(Record?.editorId ?? "").split(",")[0];
+
+				const RecordURI = String(
+					Record?.uri?.toString?.() ??
+						Record?.uri?.external ??
+						Record?.uri?.path ??
+						Record?.uri ??
+						"",
+				);
+
+				const Matches =
+					(EditorID && RecordID && EditorID === RecordID) ||
+					(URI && RecordURI && URI === RecordURI);
+
+				if (!Matches) continue;
+
+				DisposeInsetPaint(Record);
+
+				InsetRecords.delete(Handle);
+
+				NotifyCocoon("ExtHostEditorInsets$onDidDispose", {
+					handle: Handle,
+					shape: "ExtHostEditorInsets",
+				});
+
+				DispatchEditorDom("cel:editor:inset-disposed", {
+					handle: Handle,
+				});
+			}
+		};
+
+		Services?.Editor?.onDidCloseEditor?.(CloseInsetForEditor);
+
+		Services?.EditorGroups?.onDidCloseEditor?.(CloseInsetForEditor);
+	} catch {
+		/* editor close events unavailable */
+	}
+
+	// ---- Data channels and link-presentation rules ----
+	let DataChannelAttached = false;
+
+	/** Attaches the data-channel and link-presentation relays once services exist. */
+	const AttachDataChannelServices = (): void => {
+		if (DataChannelAttached) return;
+
+		const Services = GetServices() as any;
+
+		const DataChannelService =
+			Services?.DataChannelService ?? Services?.DataChannel;
+
+		const LinkPresentationService =
+			Services?.LinkPresentationService ?? Services?.LinkPresentation;
+
+		if (!DataChannelService && !LinkPresentationService) return;
+
+		DataChannelAttached = true;
+
+		try {
+			DataChannelService?.onDidSendData?.((Event: any) => {
+				NotifyCocoon("ExtHostDataChannels$onDidReceiveData", {
+					channelId: Event?.channelId ?? Event?.channel,
+					data: Event?.data,
+				});
+
+				DispatchEditorDom("cel:data-channel:received", Event);
+			});
+		} catch {
+			/* onDidSendData not available */
+		}
+
+		try {
+			const PublishRules = (): void => {
+				const Rules = (
+					LinkPresentationService?.linkPresentationRules ?? []
+				).map((Rule: any) => ({
+					flags:
+						Rule?.uriPattern?.flags ?? Rule?.flags ?? "",
+					id: Rule?.id,
+					kind: Rule?.kind,
+					source:
+						Rule?.uriPattern?.source ?? Rule?.source ?? "",
+				}));
+
+				NotifyCocoon(
+					"ExtHostDataChannels$acceptLinkPresentationRules",
+					{ rules: Rules },
+				);
+			};
+
+			PublishRules();
+
+			LinkPresentationService?.onDidChangeLinkPresentationRules?.(
+				PublishRules,
+			);
+		} catch {
+			/* link presentation rules not available */
+		}
+	};
+
+	AttachDataChannelServices();
+
+	if (typeof window !== "undefined" && window.addEventListener) {
+		window.addEventListener("cel:services-ready", () => {
+			AttachDataChannelServices();
+		});
+
+		window.addEventListener("cel:data-channel:send", (Event: any) => {
+			const Detail = Event?.detail ?? {};
+
+			const ChannelId = String(
+				Detail?.channelId ?? Detail?.channel ?? "",
+			);
+
+			if (!ChannelId) return;
+
+			NotifyCocoon("ExtHostDataChannels$onDidReceiveData", {
+				channelId: ChannelId,
+				data: Detail?.data,
+			});
+		});
+	}
+
+	// ===== Wave 13: extension-initiated tab/group close (append-only) =====
+	//
+	// Contract:
+	// - `SkyEvent.EditorTabClose` (`sky://editor/tab-close`) payload
+	//   `{ preserveFocus, tabIds, tabs: [{ id, groupId, index, uri }] }` is
+	//   emitted by Mountain's `MainThreadEditors` `closeTab`. Each requested
+	//   tab is resolved against `__CEL_SERVICES__.EditorGroups`
+	//   (`IEditorGroupsService`) and closed through the workbench tab close
+	//   service: `group.closeEditors([editor], { preserveFocus })`, falling
+	//   back to `IEditorService.closeEditors`/`closeEditor` when the group has
+	//   no close service. Tab lookup recomputes Sky's stable id
+	//   `<groupId>~<editorId>-<typeId>-<uri>` (the id `FlushTabsNow` sends)
+	//   and falls back to the payload's `groupId`+`index` and full `uri`
+	//   equality.
+	// - `SkyEvent.EditorTabGroupClose` (`sky://editor/tab-group-close`) payload
+	//   `{ preserveFocus, groupIds, groups: [{ id, index }] }` is emitted by
+	//   `closeGroup`. Each group is resolved by id (string/number equal) and
+	//   every tab is closed through `group.closeAllEditors()` (fallback
+	//   `group.closeEditors(group.editors, { preserveFocus })`); when the group
+	//   is empty afterwards and still present, `EditorGroups.removeGroup(group)`
+	//   drops it (the workbench keeps the last root group). `preserveFocus`
+	//   only reaches the tab-close fallback because `closeAllEditors` and
+	//   `removeGroup` take no focus option (vanilla `$closeGroup` ignores it
+	//   too).
+	// - State machine: TabClosed (workbench close request issued) ->
+	//   GroupClosed (empty group removed) -> Notified (Sky's
+	//   `sky:editor:tabsChanged` snapshot diff reaches Cocoon as
+	//   `$acceptTabOperation` close / `$acceptTabsChanged` resync).
+	//
+	// Limits:
+	// - Close is best-effort and not awaited: without an exposed
+	//   `EditorGroups` (or `Editor`) service, or without a matching tab/group,
+	//   the intent is dropped and the next `sky:editor:tabsChanged` snapshot
+	//   restores Mountain's mirror (a closed tab re-opens). Dirty-editor
+	//   confirmation may veto the close; the snapshot then re-opens the tab.
+	//   Promise rejections are swallowed.
+	// - Only the main workbench editor part's groups are visible through
+	//   `EditorGroups.groups`; auxiliary/modal parts are not resolved.
+
+	/** Reads the live `IEditorGroupsService` from the service bag. */
+	const ResolveEditorGroups = (): any =>
+		(GetServices() as any)?.EditorGroups ?? null;
+
+	/** Lists the live workbench editor groups. */
+	const ListEditorGroups = (EditorGroups: any): any[] =>
+		Array.isArray(EditorGroups?.groups) ? EditorGroups.groups : [];
+
+	/** Reads the resource string of one workbench editor input. */
+	const EditorResourceString = (Editor: any): string => {
+		try {
+			return (
+				Editor?.resource?.toString?.() ??
+				Editor?.editorInput?.resource?.toString?.() ??
+				""
+			);
+		} catch {
+			return "";
+		}
+	};
+
+	/** Recomputes Sky's stable tab id for one group/editor pair. */
+	const ComputeTabId = (
+		Group: any,
+		GroupIndex: number,
+		Editor: any,
+	): string => {
+		const GroupID = Group?.id ?? GroupIndex;
+
+		const EditorID =
+			typeof Editor?.editorId === "string" ? Editor.editorId : "";
+
+		const TypeID =
+			typeof Editor?.typeId === "string" ? Editor.typeId : "";
+
+		return `${GroupID}~${EditorID}-${TypeID}-${EditorResourceString(Editor)}`;
+	};
+
+	/** Finds a workbench group by id (string/number equal). */
+	const FindEditorGroup = (
+		EditorGroups: any,
+		GroupID: any,
+	): { Group: any; Index: number } | null => {
+		const Groups = ListEditorGroups(EditorGroups);
+
+		const Wanted = String(GroupID ?? "");
+
+		for (let Index = 0; Index < Groups.length; Index += 1) {
+			if (String(Groups[Index]?.id ?? Index) === Wanted) {
+				return { Group: Groups[Index], Index };
+			}
+		}
+
+		try {
+			if (typeof EditorGroups?.getGroup === "function") {
+				const Numeric = Number(Wanted);
+
+				const Group = Number.isFinite(Numeric)
+					? EditorGroups.getGroup(Numeric)
+					: undefined;
+
+				if (Group) {
+					const Index = Groups.indexOf(Group);
+
+					return { Group, Index: Index >= 0 ? Index : 0 };
+				}
+			}
+		} catch {
+			/* getGroup may reject an unknown identifier */
+		}
+
+		return null;
+	};
+
+	/** Finds the workbench tab addressed by a stable id or payload hint. */
+	const FindEditorTab = (
+		EditorGroups: any,
+		TabID: string,
+		Hint: any,
+	): { Group: any; Editor: any } | null => {
+		const Groups = ListEditorGroups(EditorGroups);
+
+		// 1. Recompute the stable id exactly as `FlushTabsNow` builds it.
+		for (let Index = 0; Index < Groups.length; Index += 1) {
+			const Group = Groups[Index];
+
+			const Editors = Array.isArray(Group?.editors)
+				? Group.editors
+				: [];
+
+			for (const Editor of Editors) {
+				if (ComputeTabId(Group, Index, Editor) === TabID) {
+					return { Group, Editor };
+				}
+			}
+		}
+
+		// 2. Fall back to the payload's group/index and URI.
+		const Found = Hint ? FindEditorGroup(EditorGroups, Hint.groupId) : null;
+
+		if (Found) {
+			const Editors = Array.isArray(Found.Group?.editors)
+				? Found.Group.editors
+				: [];
+
+			const Index = typeof Hint?.index === "number" ? Hint.index : -1;
+
+			const ByIndex =
+				Index >= 0 && Index < Editors.length
+					? Editors[Index]
+					: undefined;
+
+			if (
+				ByIndex &&
+				(!Hint?.uri || EditorResourceString(ByIndex) === Hint.uri)
+			) {
+				return { Group: Found.Group, Editor: ByIndex };
+			}
+
+			if (Hint?.uri) {
+				for (const Editor of Editors) {
+					if (EditorResourceString(Editor) === Hint.uri) {
+						return { Group: Found.Group, Editor };
+					}
+				}
+			}
+		}
+
+		// 3. URI-only match across groups (last resort).
+		if (Hint?.uri) {
+			for (const Group of Groups) {
+				const Editors = Array.isArray(Group?.editors)
+					? Group.editors
+					: [];
+
+				for (const Editor of Editors) {
+					if (EditorResourceString(Editor) === Hint.uri) {
+						return { Group, Editor };
+					}
+				}
+			}
+		}
+
+		return null;
+	};
+
+	/** Requests the workbench close of the given editors in one group. */
+	const RequestCloseEditors = (
+		Group: any,
+		Editors: any[],
+		PreserveFocus: boolean,
+	): Promise<unknown> | undefined => {
+		if (!Group || !Editors.length) return undefined;
+
+		const Options = { preserveFocus: PreserveFocus };
+
+		try {
+			if (typeof Group.closeEditors === "function") {
+				return Promise.resolve(
+					Group.closeEditors(Editors, Options),
+				).catch(() => {});
+			}
+		} catch {
+			/* fall through to the editor service */
+		}
+
+		try {
+			const Services = GetServices() as any;
+
+			const EditorService = Services?.Editor ?? Services?.EditorService;
+
+			if (typeof EditorService?.closeEditors === "function") {
+				return Promise.resolve(
+					EditorService.closeEditors(
+						Editors.map((Editor) => ({
+							editor: Editor,
+							groupId: Group.id,
+						})),
+						Options,
+					),
+				).catch(() => {});
+			}
+
+			if (typeof EditorService?.closeEditor === "function") {
+				return Promise.all(
+					Editors.map((Editor) =>
+						Promise.resolve(
+							EditorService.closeEditor(
+								{ editor: Editor, groupId: Group.id },
+								Options,
+							),
+						).catch(() => {}),
+					),
+				);
+			}
+		} catch {
+			/* editor service unavailable */
+		}
+
+		try {
+			if (typeof Group.closeEditor === "function") {
+				return Promise.all(
+					Editors.map((Editor) =>
+						Promise.resolve(
+							Group.closeEditor(Editor, Options),
+						).catch(() => {}),
+					),
+				);
+			}
+		} catch {
+			/* no close service exposed */
+		}
+
+		return undefined;
+	};
+
+	/** Requests closing every editor of one group and removing the empty group. */
+	const RequestCloseGroup = (
+		EditorGroups: any,
+		Group: any,
+		PreserveFocus: boolean,
+	): void => {
+		if (!Group) return;
+
+		/** Drops the group when it is empty and still present. */
+		const RemoveIfEmpty = (): void => {
+			try {
+				const Count =
+					typeof Group.count === "number"
+						? Group.count
+						: Array.isArray(Group.editors)
+							? Group.editors.length
+							: -1;
+
+				if (Count !== 0) return;
+
+				const Still =
+					typeof EditorGroups?.getGroup === "function"
+						? EditorGroups.getGroup(Group.id)
+						: Group;
+
+				if (Still && typeof EditorGroups?.removeGroup === "function") {
+					EditorGroups.removeGroup(Group);
+				}
+			} catch {
+				/* group already gone or not removable (last root group) */
+			}
+		};
+
+		try {
+			if (typeof Group.closeAllEditors === "function") {
+				void Promise.resolve(Group.closeAllEditors())
+					.then(RemoveIfEmpty)
+					.catch(() => {});
+
+				return;
+			}
+		} catch {
+			/* fall through */
+		}
+
+		const Editors = Array.isArray(Group.editors) ? [...Group.editors] : [];
+
+		if (!Editors.length) {
+			RemoveIfEmpty();
+
+			return;
+		}
+
+		const Closed = RequestCloseEditors(Group, Editors, PreserveFocus);
+
+		if (Closed) void Closed.then(RemoveIfEmpty);
+	};
+
+	await Register("sky://editor/tab-close", (Payload: any) => {
+		try {
+			const EditorGroups = ResolveEditorGroups();
+
+			if (!EditorGroups) return;
+
+			const TabIDs: string[] = Array.isArray(Payload?.tabIds)
+				? Payload.tabIds.map((ID: any) => String(ID ?? ""))
+				: [];
+
+			const Hints: any[] = Array.isArray(Payload?.tabs)
+				? Payload.tabs
+				: [];
+
+			const HintByID = new Map<string, any>();
+
+			for (const Hint of Hints) {
+				if (Hint?.id !== undefined && Hint?.id !== null) {
+					HintByID.set(String(Hint.id), Hint);
+				}
+			}
+
+			const Requested = TabIDs.length ? TabIDs : [...HintByID.keys()];
+
+			const PreserveFocus = Payload?.preserveFocus === true;
+
+			// Group the resolved editors per group so one `closeEditors` call
+			// closes every requested tab of that group.
+			const PerGroup = new Map<any, any[]>();
+
+			const Seen = new Set<string>();
+
+			for (const ID of Requested) {
+				if (!ID || Seen.has(ID)) continue;
+
+				Seen.add(ID);
+
+				const Found = FindEditorTab(
+					EditorGroups,
+					ID,
+					HintByID.get(ID) ?? null,
+				);
+
+				if (!Found) continue;
+
+				const Existing = PerGroup.get(Found.Group);
+
+				if (Existing) {
+					if (!Existing.includes(Found.Editor)) {
+						Existing.push(Found.Editor);
+					}
+				} else {
+					PerGroup.set(Found.Group, [Found.Editor]);
+				}
+			}
+
+			for (const [Group, Editors] of PerGroup) {
+				RequestCloseEditors(Group, Editors, PreserveFocus);
+			}
+		} catch {
+			/* best-effort: the snapshot keeps the mirror coherent */
+		}
+	});
+
+	await Register("sky://editor/tab-group-close", (Payload: any) => {
+		try {
+			const EditorGroups = ResolveEditorGroups();
+
+			if (!EditorGroups) return;
+
+			const GroupIDs: string[] = Array.isArray(Payload?.groupIds)
+				? Payload.groupIds.map((ID: any) => String(ID ?? ""))
+				: [];
+
+			const Hints: any[] = Array.isArray(Payload?.groups)
+				? Payload.groups
+				: [];
+
+			const HintByID = new Map<string, any>();
+
+			for (const Hint of Hints) {
+				if (Hint?.id !== undefined && Hint?.id !== null) {
+					HintByID.set(String(Hint.id), Hint);
+				}
+			}
+
+			const Requested = GroupIDs.length
+				? GroupIDs
+				: [...HintByID.keys()];
+
+			const PreserveFocus = Payload?.preserveFocus === true;
+
+			const Seen = new Set<string>();
+
+			for (const ID of Requested) {
+				if (!ID || Seen.has(ID)) continue;
+
+				Seen.add(ID);
+
+				const Found = FindEditorGroup(EditorGroups, ID);
+
+				if (!Found) continue;
+
+				RequestCloseGroup(EditorGroups, Found.Group, PreserveFocus);
+			}
+		} catch {
+			/* best-effort: the snapshot keeps the mirror coherent */
 		}
 	});
 };

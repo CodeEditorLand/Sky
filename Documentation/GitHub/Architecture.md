@@ -39,7 +39,7 @@ graph TB
         SHELLS --> CSP
         WB --> BRIDGE
     end
-    WIND["Wind<br/>services + SurfaceTable"] --> WB
+    WIND["Wind<br/>services + route catalog"] --> WB
     REST["Rest compiled tree"] --> WB
     MOUNTAIN["Mountain<br/>Tauri events"] -->|"sky:// events"| BRIDGE
     BRIDGE -->|"channel dispatch"| WORKBENCH["VS Code Workbench"]
@@ -54,7 +54,8 @@ graph TB
 - Astro composes pages and shells.
 - `Source/Shell/Variants.ts` is the single list of shell variants.
 - `Source/Function/CSP.ts` is the single CSP table shared by every shell.
-- Wind owns the generated `SurfaceTable`/`Module` registry that Sky consumes.
+- Wind no longer generates a `SurfaceTable`/`Module` registry; Sky resolves its
+  workbench surface locally.
 - `SkyBridge` translates `sky://` Tauri events into workbench actions.
 
 | Attribute    | Value                                                                                                               |
@@ -64,7 +65,7 @@ graph TB
 | Shells       | 10 variants in `Source/Shell/Variants.ts`                                                                           |
 | CSP          | Shared `Source/Function/CSP.ts`                                                                                     |
 | Dependencies | `@codeeditorland/wind`, `@codeeditorland/rest`, `@codeeditorland/common`, `@codeeditorland/worker`, `astro`, `vite` |
-| Consumes     | `Wind` (services, `SurfaceTable`), `Rest` (compiled workbench), `Worker`                                            |
+| Consumes     | `Wind` (services, route catalog), `Rest` (compiled workbench), `Worker`                                              |
 
 ---
 
@@ -158,10 +159,11 @@ resolves after the install and replay drain. Concurrent calls share one
 in-flight promise. Installation is skipped when `Disable` is set in
 `import.meta.env` or `localStorage`.
 
-Bridge modules register related channel groups (commands, debug, diagnostics,
-editor operations, fan-out, inline completions, progress/terminal/workspace,
-SCM, search, simple relays, status bar, tasks/decorations, tree view, UI
-requests, webviews).
+Bridge modules register related channel groups (boot marks, commands, dead
+channels, debug, diagnostics, editor/output, editor operations, fan-out,
+inline completions, language features, progress/terminal/workspace, SCM,
+search, simple relays, status bar, tasks/decorations, tests, tree view, UI
+requests, webviews including the serializer channels).
 
 > [!NOTE]
 >
@@ -181,13 +183,10 @@ and allows only the workbench/development sources each shell needs.
 
 ## Wind SurfaceTable
 
-Wind is the sole owner of the generated surface tree:
-
-- `Wind/Configuration/Generated/SurfaceTable.ts`
-- `Wind/Configuration/Generated/Module.ts`
-
-Sky consumes those through the `@codeeditorland/wind` dependency. Sky does not
-keep a local `SurfaceTable` copy.
+Wind dropped its generated surface tree: `SurfaceTree::Elements()` is empty, so
+`Water Emit` no longer writes `Wind/Configuration/Generated/SurfaceTable.ts` or
+`Module.ts`. Sky resolves its workbench surface locally and does not keep a
+local `SurfaceTable` copy.
 
 ---
 
@@ -204,7 +203,7 @@ keep a local `SurfaceTable` copy.
 ## Related Documentation
 
 - [Wind](https://github.com/CodeEditorLand/Wind/tree/Current/Documentation/GitHub/Architecture.md) -
-  UI services and `SurfaceTable` owner
+  UI services and route-catalog owner
 - [Rest](https://github.com/CodeEditorLand/Rest/tree/Current/Documentation/GitHub/Architecture.md) -
   compiled workbench tree owner
 - [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) -

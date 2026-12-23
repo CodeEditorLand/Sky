@@ -15,9 +15,9 @@ Refer to [Architecture.md](./Architecture.md) and [DeepDive.md](./DeepDive.md).
   `Mountain/WebviewHost`.
 - **Shared CSP.** Every shell renders the one policy from
   `Source/Function/CSP.ts`; there is no per-shell CSP copy.
-- **Wind owns `SurfaceTable`.** Sky resolves Wind's generated
-  `Configuration/Generated/SurfaceTable.ts`/`Module.ts` through the
-  `@codeeditorland/wind` dependency rather than keeping a local copy.
+- **Wind dropped its generated `SurfaceTable`.** `SurfaceTree::Elements()` is
+  empty, so Sky resolves its workbench surface locally rather than consuming a
+  generated `Configuration/Generated/SurfaceTable.ts`/`Module.ts`.
 - **Cocoon is single-process.** Sky's bridge reaches the extension host through
   Mountain; Cocoon hosts vanilla `extensionHostProcess.js` in one process.
 - **Rest owns the compiled tree.** Sky loads the workbench from Rest's compiled

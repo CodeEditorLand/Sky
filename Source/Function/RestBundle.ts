@@ -16,7 +16,8 @@
  *   `/`, a relative `entry` without `..`, a `files` array of relative
  *   `path`/`kind`/`bytes`/lowercase-hex `sha256` rows, and `runtime.
  *   vscodeFileRoot`; in `bundled` mode `files` must be non-empty, `entry` must
- *   be listed, and `vscodeFileRoot` must be under `base`.
+ *   be listed, and `vscodeFileRoot` must be under `base` (the bundle mount;
+ *   Rest emits the normalised request base as the root).
  * - `RestBundleRuntime(Manifest, Path) -> RestBundleRuntimeInfo`: in `bundled`
  *   mode Sky mounts the copied files at `/RestBundle/<variant>/` and rebases
  *   every runtime URL that was under `manifest.base` to that mount; in
@@ -84,7 +85,7 @@ export interface RestBundleFile {
 /** Runtime URL declarations in the manifest. */
 export interface RestBundleRuntimeDeclaration {
 
-	/** Base URL for the workbench's computed imports; under `base` in bundled mode. */
+	/** Base URL for the workbench's computed imports; the bundle mount under `base` in bundled mode. */
 	readonly vscodeFileRoot: string;
 
 	/** Worker runtime base (`/Worker.js`). */
@@ -559,7 +560,9 @@ export function RestBundleRuntime(
 	// Sky mounts a bundled manifest at `/RestBundle/<variant>/` (outside
 	// `Static/`, which Mountain's frontend materializer rebuilds from Rest's
 	// tree); every URL the manifest declared under its own base is rebased to
-	// that mount. Modules mode keeps the manifest URLs untouched.
+	// that mount. Runtime-only assets that stay in the compiled tree keep their
+	// `/Static/Application/` URLs because they are not under `manifest.base`.
+	// Modules mode keeps the manifest URLs untouched.
 	const Base = Bundled ? `/RestBundle/${Manifest.variant}/` : Manifest.base;
 
 	const Rebase = (Value: string | undefined): string | undefined => {

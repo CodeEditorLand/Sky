@@ -91,6 +91,14 @@ export default async (Dependencies: {
 		}
 
 		if (!Services?.Commands) {
+			ToMountain(
+				"sky-bridge",
+
+				"[SkyBridge] command execute: Commands service unavailable",
+
+				ID,
+			);
+
 			if (RequestIdentifier) void ResolveUIRequest(RequestIdentifier, null);
 
 			return;
@@ -136,7 +144,17 @@ export default async (Dependencies: {
 	const RegisterOneCommand = (Entry: any): void => {
 		const Services = GetServices();
 
-		if (!Services?.CommandRegistry) return;
+		if (!Services?.CommandRegistry) {
+			ToMountain(
+				"sky-bridge",
+
+				"[SkyBridge] command register: CommandRegistry service unavailable",
+
+				String(Entry?.id ?? Entry?.commandId ?? ""),
+			);
+
+			return;
+		}
 
 		const ID = String(Entry?.id ?? Entry?.commandId ?? "");
 

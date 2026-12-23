@@ -1,34 +1,36 @@
 /**
- * # Sky/Test/NotificationRouting.test.ts: static wiring gate for legacy notification routing
+ * # Sky/Test/NotificationRouting.test.ts: behavior tests for debug breakpoint routing and legacy notification contracts.
  *
  * @module Test/NotificationRouting
  *
  * ## Contract
  *
- * - `GenericNotification/Dispatcher` routes `register_scm_provider`,
- *   `register_scm_resource_group`, `update_scm_group` and
- *   `unregister_scm_provider` through the SCM handlers before the generic
- *   `register_*` language-provider branch.
- * - `outputChannel.hide` routes to `OutputHide`, which marks the channel
- *   hidden and emits `sky://output/hide` with `{ channel }`; `output.reveal`
- *   is an alias of `output.show`.
- * - `debug.addBreakpoints` / `debug.removeBreakpoints` fan back to
- *   `cocoon-main` as `$onDidChangeBreakpoints` with `{ added, changed: [],
- *   removed }`.
- * - `debug.removeBreakpoints` matches by preserved id first, then URI +
- *   1-based line + 0-based column for source breakpoints, function name plus
- *   condition/hitCondition, and data id/label; Mountain's emitters carry the
- *   matching `id`, `line`/`character`, `lineNumber`/`column` and `location`.
- * - `terminal.resize` routes to `TerminalResize` (legacy terminal id and
- *   dimension aliases).
+ * - `InstallDebug` registers the debug relay channels and the two dedicated
+ *   breakpoint channels.
+ * - `sky://debug/addBreakpoints` relays `cel:debug:addBreakpoints` and feeds
+ *   the workbench `IDebugService`: source records go to
+ *   `addBreakpoints(uri, rawBreakpoints)` with 1-based `lineNumber`/`column`
+ *   and the preserved `id`, function records to
+ *   `addFunctionBreakpoint(opts, id)` and data records to
+ *   `addDataBreakpoint(opts, id)`.
+ * - `sky://debug/removeBreakpoints` relays `cel:debug:removeBreakpoints` and
+ *   removes only matching model breakpoints: by preserved id, else by
+ *   URI + line + column (source), function name + condition/hitCondition, or
+ *   data id/label; it calls `removeBreakpoints(ids)`,
+ *   `removeFunctionBreakpoints(id)` and `removeDataBreakpoints(id)`.
+ * - Mountain's generic notification dispatcher routes SCM notifications
+ *   before the `register_*` language branch, routes `outputChannel.hide` /
+ *   `output.reveal`, fans breakpoint changes back as
+ *   `$onDidChangeBreakpoints`, and routes `terminal.resize` (cross-package
+ *   source contract checks; Mountain is not executed from Sky's test runner).
  * - The channel mirrors agree on `sky://output/hide` and
  *   `sky://decorations/changed`.
  * - `MUST` fail on any violation; no silent skip.
  *
  * ## Limits
  *
- * - Static source inspection only; it does not execute the dispatcher or the
- *   Sky event listeners.
+ * - The fake debug service returns fixed model breakpoints; the real debug
+ *   model and gutter decorations are not executed.
  */
 
 import fs from "node:fs";
@@ -37,7 +39,17 @@ import path from "node:path";
 
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+import InstallDebug from "../Source/Function/Sky/Bridge/InstallDebug.js";
+
+import {
+	CreateFakeBridge,
+	CreateFakeURI,
+	Flush,
+	InstallFakeDom,
+	InstallFakeServices,
+} from "./FakeBridge.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -62,10 +74,6 @@ const TerminalResize = Read(
 	"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/TerminalResize.rs",
 );
 
-const DebugBridge = Read(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallDebug.ts",
-);
-
 const DebugEffect = Read(
 	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug.rs",
 );
@@ -78,9 +86,250 @@ const WindEvent = Read("Element/Wind/Source/IPC/SkyEvent.ts");
 
 const CommonEvent = Read("Element/Common/Configuration/Source/IPC/SkyEvent.rs");
 
-const Wire = "sky://output/hide";
+/** Build a fake debug model and service. */
+const BuildDebug = () => {
+	const SourceBp = {
+		column: 3,
 
-describe("legacy generic notification routing", () => {
+		getId: () => "s1",
+
+		lineNumber: 5,
+
+		uri: { toString: () => "file:///a.ts" },
+	};
+
+	const FunctionBp = {
+		condition: "x",
+
+		getId: () => "f1",
+
+		hitCondition: "2",
+
+		name: "fn",
+	};
+
+	const DataBp = {
+		description: "label",
+
+		getId: () => "d1",
+
+		src: { dataId: "var1" },
+	};
+
+	const Model = {
+		getBreakpoints: vi.fn(() => [SourceBp]),
+
+		getDataBreakpoints: vi.fn(() => [DataBp]),
+
+		getFunctionBreakpoints: vi.fn(() => [FunctionBp]),
+	};
+
+	const DebugService = {
+		addBreakpoints: vi.fn(),
+
+		addDataBreakpoint: vi.fn(),
+
+		addFunctionBreakpoint: vi.fn(),
+
+		getModel: vi.fn(() => Model),
+
+		removeBreakpoints: vi.fn(),
+
+		removeDataBreakpoints: vi.fn(),
+
+		removeFunctionBreakpoints: vi.fn(),
+	};
+
+	return { DataBp, DebugService, FunctionBp, Model, SourceBp };
+};
+
+describe("debug breakpoint routing behavior", () => {
+	it("registers the debug channels and removes matching source/function/data breakpoints", async () => {
+		const { Dispatched } = InstallFakeDom();
+
+		const { DebugService } = BuildDebug();
+
+		const Services: Record<string, unknown> = {
+			Debug: DebugService,
+
+			URI: CreateFakeURI(),
+		};
+
+		InstallFakeServices(Services);
+
+		const Bridge = CreateFakeBridge();
+
+		await InstallDebug({
+			GetServices: () => Services,
+
+			Register: Bridge.Register,
+		});
+
+		for (const Channel of [
+			"sky://debug/addBreakpoints",
+
+			"sky://debug/removeBreakpoints",
+
+			"sky://debug/sessionStart",
+
+			"sky://debug/sessionEnd",
+
+			"sky://debug/consoleAppend",
+
+			"sky://debug/dap-message",
+
+			"sky://customEditor/saved",
+		]) {
+			expect(Bridge.Channels.has(Channel), Channel).toBe(true);
+		}
+
+		await Bridge.Emit("sky://debug/removeBreakpoints", [
+			{ character: 2, line: 4, type: "source", uri: "file:///a.ts" },
+
+			{
+				condition: "x",
+
+				functionName: "fn",
+
+				hitCondition: "2",
+
+				type: "function",
+			},
+
+			{ dataId: "var1", type: "data" },
+		]);
+
+		await Flush();
+
+		expect(DebugService.removeBreakpoints).toHaveBeenCalledWith(["s1"]);
+
+		expect(DebugService.removeFunctionBreakpoints).toHaveBeenCalledWith(
+			"f1",
+		);
+
+		expect(DebugService.removeDataBreakpoints).toHaveBeenCalledWith("d1");
+
+		expect(
+			Dispatched.some(
+				(Event) =>
+					Event.Target === "document" &&
+					Event.Type === "cel:debug:removeBreakpoints",
+			),
+		).toBe(true);
+	});
+
+	it("adds source, function and data breakpoints with 1-based positions", async () => {
+		const { Dispatched } = InstallFakeDom();
+
+		const { DebugService } = BuildDebug();
+
+		const Services: Record<string, unknown> = {
+			Debug: DebugService,
+
+			URI: CreateFakeURI(),
+		};
+
+		InstallFakeServices(Services);
+
+		const Bridge = CreateFakeBridge();
+
+		await InstallDebug({
+			GetServices: () => Services,
+
+			Register: Bridge.Register,
+		});
+
+		await Bridge.Emit("sky://debug/addBreakpoints", [
+			{
+				character: 2,
+
+				id: "s1",
+
+				line: 4,
+
+				type: "source",
+
+				uri: "file:///a.ts",
+			},
+
+			{ functionName: "fn", id: "f1", type: "function" },
+
+			{ dataId: "var1", id: "d1", label: "label", type: "data" },
+		]);
+
+		await Flush();
+
+		expect(DebugService.addBreakpoints).toHaveBeenCalledTimes(1);
+
+		const [URI, Raw] = DebugService.addBreakpoints.mock.calls[0]!;
+
+		expect(URI.path).toBe("/a.ts");
+
+		expect(Raw[0]).toMatchObject({
+			column: 3,
+
+			enabled: true,
+
+			id: "s1",
+
+			lineNumber: 5,
+		});
+
+		expect(DebugService.addFunctionBreakpoint).toHaveBeenCalledWith(
+			expect.objectContaining({ name: "fn", enabled: true }),
+
+			"f1",
+		);
+
+		expect(DebugService.addDataBreakpoint).toHaveBeenCalledWith(
+			expect.objectContaining({
+				description: "label",
+
+				src: { dataId: "var1", type: 0 },
+			}),
+
+			"d1",
+		);
+
+		expect(
+			Dispatched.some(
+				(Event) =>
+					Event.Target === "document" &&
+					Event.Type === "cel:debug:addBreakpoints",
+			),
+		).toBe(true);
+	});
+
+	it("Mountain's emitter carries matching id/line/character fields", () => {
+		for (const Marker of [
+			'"sky://debug/addBreakpoints"',
+
+			'"sky://debug/removeBreakpoints"',
+
+			'"character": Character,',
+
+			'"column": Character + 1,',
+
+			'"line": LineNumber,',
+
+			'"lineNumber": LineNumber + 1,',
+
+			'"location": {',
+
+			'Record["line"] = json!(ZeroLine);',
+
+			'Record["lineNumber"] = json!(Entry.line);',
+
+			'Record["character"] = json!(ZeroCharacter);',
+
+			'Record["column"] = json!(Column);',
+		]) {
+			expect(DebugEffect, Marker).toContain(Marker);
+		}
+	});
+});
+
+describe("legacy generic notification routing contracts", () => {
 	it("routes SCM notifications before the register_* language branch", () => {
 		for (const Method of [
 			"register_scm_provider",
@@ -169,16 +418,16 @@ describe("legacy generic notification routing", () => {
 		expect(TerminalResize).toContain('trim_start_matches("terminal:")');
 	});
 
-	it("channel mirrors agree on the output hide wire", () => {
-		expect(SkyChannels).toContain(`"Name": "${Wire}"`);
+	it("channel mirrors agree on the output hide and decorations wires", () => {
+		const OutputWire = "sky://output/hide";
 
-		expect(WindEvent).toContain(`OutputHide: "${Wire}"`);
+		const Decorations = "sky://decorations/changed";
+
+		expect(SkyChannels).toContain(`"Name": "${OutputWire}"`);
+
+		expect(WindEvent).toContain(`OutputHide: "${OutputWire}"`);
 
 		expect(CommonEvent).toMatch(/OutputHide\s+=>\s+"sky:\/\/output\/hide"/);
-	});
-
-	it("channel mirrors agree on the decorations change wire", () => {
-		const Decorations = "sky://decorations/changed";
 
 		expect(SkyChannels).toContain(`"Name": "${Decorations}"`);
 
@@ -187,71 +436,5 @@ describe("legacy generic notification routing", () => {
 		expect(CommonEvent).toMatch(
 			/DecorationsChanged\s+=>\s+"sky:\/\/decorations\/changed"/,
 		);
-	});
-
-	it("debug removeBreakpoints matches by id, then line and column", () => {
-		for (const Marker of [
-			"await Register(SkyEvent.DebugRemoveBreakpoints, (Payload: any) => {",
-
-			"const BreakpointPosition = (",
-
-			"Agnostic.lineNumber",
-
-			"RawColumn - 1",
-
-			"BpLine !== Position.Line + 1",
-
-			"const MatchSource = (",
-
-			"const MatchFunction = (Bp: any, Record: BreakpointRecord): boolean => {",
-
-			"const MatchData = (Bp: any, Record: BreakpointRecord): boolean => {",
-
-			"Bp?.getId?.() === Id",
-
-			"RemoveIds.add(Found)",
-
-			"RemoveFunctionIds.add(Found)",
-
-			"RemoveDataIds.add(Found)",
-
-			"DebugService.removeBreakpoints([...RemoveIds])",
-
-			"DebugService.removeFunctionBreakpoints(Id)",
-
-			"DebugService.removeDataBreakpoints(Id)",
-
-			"functionName ?? Record?.name",
-
-			"dataId ?? Record?.src?.dataId",
-		]) {
-			expect(DebugBridge, Marker).toContain(Marker);
-		}
-
-		for (const Marker of [
-			'"sky://debug/addBreakpoints"',
-
-			'"sky://debug/removeBreakpoints"',
-
-			'"character": Character,',
-
-			'"column": Character + 1,',
-
-			'"line": LineNumber,',
-
-			'"lineNumber": LineNumber + 1,',
-
-			'"location": {',
-
-			'Record["line"] = json!(ZeroLine);',
-
-			'Record["lineNumber"] = json!(Entry.line);',
-
-			'Record["character"] = json!(ZeroCharacter);',
-
-			'Record["column"] = json!(Column);',
-		]) {
-			expect(DebugEffect, Marker).toContain(Marker);
-		}
 	});
 });

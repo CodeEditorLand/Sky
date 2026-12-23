@@ -1,49 +1,38 @@
 /**
- * # Sky/Test/LanguageFeatures.test.ts: static wiring gate for wildcard Monaco language-feature providers
+ * # Sky/Test/LanguageFeatures.test.ts: behavior tests for wildcard Monaco language-feature providers.
  *
  * @module Test/LanguageFeatures
  *
  * ## Contract
  *
- * - `InstallLanguageFeatures` registers a wildcard (`{ exclusive: false,
- *   language: "*" }`) provider for every registry it exposes: the 28
- *   `ILanguageFeaturesService` registries plus the separate workspace-symbol
- *   registry.
- * - Every provider forwards through `MountainIPCInvoke` on the
- *   `language:provide*` / `language:prepareRename` channels, converts
- *   Monaco's one-based positions to the zero-based wire shape, and sends a
- *   `requestId` that `language:cancelRequest` can cancel.
- * - Results revive `$mid` URIs, completions inflate the compressed suggest DTO
- *   letter keys, colors normalize arrays, and semantic tokens convert to
- *   `Uint32Array`.
- * - When no provider registry (`LanguageFeatures`, the separate
- *   workspace-symbol registry or the hierarchy registries) is exposed the
- *   installer retries once on `cel:services-ready`; `Bridge.ts` imports the
- *   installer and treats it as non-fatal.
- * - `Services.d.ts` types `LanguageFeatures` as `CelLanguageFeaturesServiceLike`
- *   with all 32 workbench registry fields plus the separate
- *   `WorkspaceSymbolProviderRegistry` (`CelWorkspaceSymbolProviderRegistryLike`,
- *   whose `register(provider)` takes one argument).
- * - Workspace symbols reach workbench quick open: `CELExposeAccessor` exposes
- *   `WorkspaceSymbolProviderRegistry` from
- *   `vs/workbench/contrib/search/common/search.js` on `__CEL_SERVICES__`, and
- *   the installer registers `WorkspaceSymbolProvider` through the
- *   provider-only `register(provider)`. State machine:
- *   `ProviderRegistered -> Query -> Reply` (`provideWorkspaceSymbols`
- *   invokes `language:provideWorkspaceSymbols`, revives URIs and stamps
- *   `_providerHandle`; the workbench's `getWorkspaceSymbols` returns the
- *   symbols to quick open).
- * - The installer relays inline-completion unification state from
- *   `InlineCompletionsUnification` (`InlineCompletionsUnificationService`) to
- *   Cocoon as `ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState`
- *   on install and on every `onDidStateChange`, plus the
- *   `cel:inline-completions:unification-state` DOM event.
+ * - `InstallLanguageFeatures({ GetServices, Invoke })` registers a wildcard
+ *   (`{ exclusive: false, language: "*" }`) provider on the 31
+ *   `LanguageFeatures` registries it owns (the 32nd,
+ *   `inlineCompletionsProvider`, is registered by `InstallInlineCompletions`),
+ *   the provider-only `WorkspaceSymbolProviderRegistry` (`register(provider)`
+ *   one argument) and the call/type hierarchy registries.
+ * - Hover forwards `language:provideHover` with zero-based
+ *   `{ line, character }`, the URI text, the hover context and a `requestId`;
+ *   a cancelled token sends `language:cancelRequest` with the same id.
+ * - Completions inflate the compressed suggest DTO letter keys and stamp the
+ *   provider handle; workspace symbols query `language:provideWorkspaceSymbols`,
+ *   revive `$mid` URIs and stamp `_providerHandle`.
+ * - When no registry is exposed the installer retries once on
+ *   `cel:services-ready`.
+ * - `InstallInlineCompletions` registers the inline-completions provider,
+ *   forwards `language:provideInlineCompletions` with 0-based position and
+ *   the request id, preserves `pid`/`idx`/`_providerHandle` and the list
+ *   flags, wraps `insertText` as `{ snippet }` only for `isSnippet`, forwards
+ *   `language:freeInlineCompletionsList` on dispose, and relays the
+ *   unification state to Cocoon on install and on `onDidStateChange`.
+ * - `Services.d.ts` declares the 32 registry fields and the workspace-symbol
+ *   registry; Rest exposes the workspace-symbol registry for quick open.
  * - `MUST` fail on any violation; no silent skip.
  *
  * ## Limits
  *
- * - Static source inspection only; it does not execute the providers or the
- *   workbench.
+ * - The fake registries only capture the registered provider; Monaco's
+ *   provider invocation machinery is not executed.
  */
 
 import fs from "node:fs";
@@ -52,7 +41,17 @@ import path from "node:path";
 
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+import InstallLanguageFeatures from "../Source/Function/Sky/Bridge/InstallLanguageFeatures.js";
+
+import InstallInlineCompletions from "../Source/Function/Sky/Bridge/InstallInlineCompletions.js";
+
+import {
+	CreateFakeURI,
+	InstallFakeDom,
+	InstallFakeServices,
+} from "./FakeBridge.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -60,16 +59,6 @@ const LandRoot = path.resolve(Here, "../../..");
 
 const Read = (Relative: string): string =>
 	fs.readFileSync(path.join(LandRoot, Relative), "utf8");
-
-const InstallerSource = Read(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts",
-);
-
-const InlineCompletionsSource = Read(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallInlineCompletions.ts",
-);
-
-const BridgeSource = Read("Element/Sky/Source/Function/Sky/Bridge.ts");
 
 const ServicesSource = Read(
 	"Element/Sky/Source/Function/Sky/Bridge/Services.d.ts",
@@ -79,64 +68,7 @@ const AccessorSource = Read(
 	"Element/Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts",
 );
 
-const ProviderRegistries = [
-	"hoverProvider",
-
-	"completionProvider",
-
-	"definitionProvider",
-
-	"typeDefinitionProvider",
-
-	"declarationProvider",
-
-	"implementationProvider",
-
-	"referenceProvider",
-
-	"documentSymbolProvider",
-
-	"codeActionProvider",
-
-	"codeLensProvider",
-
-	"documentFormattingEditProvider",
-
-	"documentRangeFormattingEditProvider",
-
-	"onTypeFormattingEditProvider",
-
-	"renameProvider",
-
-	"inlayHintsProvider",
-
-	"foldingRangeProvider",
-
-	"documentSemanticTokensProvider",
-
-	"documentRangeSemanticTokensProvider",
-
-	"signatureHelpProvider",
-
-	"selectionRangeProvider",
-
-	"linkedEditingRangeProvider",
-
-	"documentHighlightProvider",
-
-	"linkProvider",
-
-	"colorProvider",
-
-	"inlineValuesProvider",
-
-	"evaluatableExpressionProvider",
-
-	"newSymbolNamesProvider",
-
-	"structuralDiffProvider",
-];
-
+/** The 32 `ILanguageFeaturesService` registry fields Sky types. */
 const RegistryFields = [
 	"completionProvider",
 
@@ -203,144 +135,335 @@ const RegistryFields = [
 	"structuralDiffProvider",
 ];
 
-const Channels = [
-	"language:provideHover",
+/** Build the exposed service bag with one fake registry per field. */
+const BuildServices = (): {
+	Registries: Record<string, { register: ReturnType<typeof vi.fn> }>;
+	Services: Record<string, unknown>;
+	Workspace: { register: ReturnType<typeof vi.fn> };
+} => {
+	const Registries: Record<string, { register: ReturnType<typeof vi.fn> }> =
+		{};
 
-	"language:provideCompletions",
+	for (const Field of RegistryFields) Registries[Field] = { register: vi.fn() };
 
-	"language:provideDefinition",
+	const Workspace = { register: vi.fn() };
 
-	"language:provideTypeDefinition",
+	const Services: Record<string, unknown> = {
+		CallHierarchyProviderRegistry: { register: vi.fn() },
 
-	"language:provideDeclaration",
+		LanguageFeatures: Registries,
 
-	"language:provideImplementation",
+		TypeHierarchyProviderRegistry: { register: vi.fn() },
 
-	"language:provideReferences",
+		URI: CreateFakeURI(),
 
-	"language:provideDocumentSymbols",
+		WorkspaceSymbolProviderRegistry: Workspace,
+	};
 
-	"language:provideCodeActions",
+	return { Registries, Services, Workspace };
+};
 
-	"language:provideCodeLenses",
+const TokenOf = () => ({
+	isCancellationRequested: false,
 
-	"language:provideDocumentFormattingEdits",
+	onCancellationRequested: vi.fn(() => ({ dispose: vi.fn() })),
+});
 
-	"language:provideDocumentRangeFormattingEdits",
+const MethodCalls = (Invoke: ReturnType<typeof vi.fn>, Method: string): any[] =>
+	Invoke.mock.calls
 
-	"language:provideOnTypeFormattingEdits",
+		.filter(
+			([Command, Args]) =>
+				Command === "MountainIPCInvoke" && Args?.method === Method,
+		)
 
-	"language:provideRenameEdits",
-
-	"language:prepareRename",
-
-	"language:provideInlayHints",
-
-	"language:provideFoldingRanges",
-
-	"language:provideSemanticTokens",
-
-	"language:provideDocumentRangeSemanticTokens",
-
-	"language:provideSignatureHelp",
-
-	"language:provideSelectionRanges",
-
-	"language:provideLinkedEditingRanges",
-
-	"language:provideDocumentHighlights",
-
-	"language:provideDocumentLinks",
-
-	"language:provideDocumentColors",
-
-	"language:provideInlineValues",
-
-	"language:provideEvaluatableExpression",
-
-	"language:provideNewSymbolNames",
-
-	"language:provideStructuralDiff",
-
-	"language:provideWorkspaceSymbols",
-
-	"language:cancelRequest",
-];
+		.map(([, Args]) => Args);
 
 describe("wildcard Monaco language-feature install", () => {
-	it("Bridge imports and runs the installer non-fatally", () => {
-		expect(BridgeSource).toContain(
-			'await import("./Bridge/InstallLanguageFeatures.js")',
-		);
+	it("registers the wildcard selector on every exposed registry", async () => {
+		InstallFakeDom();
 
-		expect(BridgeSource).toContain("GetServices, Invoke: invoke");
+		const { Registries, Services, Workspace } = BuildServices();
 
-		expect(BridgeSource).toContain(
-			"/* non-fatal: language features won't work but boot is unaffected */",
-		);
-	});
+		InstallFakeServices(Services);
 
-	it("registers every wildcard provider registry", () => {
-		expect(InstallerSource).toContain(
-			'const Selector = { exclusive: false, language: "*" };',
-		);
+		const Invoke = vi.fn(async () => ({}));
 
-		for (const Registry of ProviderRegistries) {
-			expect(InstallerSource, Registry).toContain(`"${Registry}"`);
+		await InstallLanguageFeatures({
+			GetServices: () => Services,
+
+			Invoke,
+		});
+
+		for (const Field of RegistryFields) {
+			if (Field === "inlineCompletionsProvider") continue;
+
+			expect(Registries[Field]!.register, Field).toHaveBeenCalledTimes(1);
+
+			const [Selector, Provider] = Registries[Field]!.register.mock.calls[0]!;
+
+			expect(Selector).toEqual({ exclusive: false, language: "*" });
+
+			expect(Provider).toBeTypeOf("object");
 		}
 
-		expect(InstallerSource).toContain(
-			"RegisterProvider(WorkspaceSymbolRegistry, WorkspaceSymbolProvider);",
-		);
+		// Inline completions live in their own installer
+		// (`InstallInlineCompletions`), not in the language-feature table.
+		expect(
+			Registries["inlineCompletionsProvider"]!.register,
+		).not.toHaveBeenCalled();
 
-		expect(InstallerSource).toContain("provideWorkspaceSymbols");
+		expect(Workspace.register).toHaveBeenCalledTimes(1);
+
+		expect(Workspace.register.mock.calls[0]).toHaveLength(1);
+
+		expect(Workspace.register.mock.calls[0]![0]).toBeTypeOf("object");
 	});
 
-	it("exposes the workspace symbol registry for workbench quick open", () => {
-		expect(AccessorSource).toContain(
-			'import { WorkspaceSymbolProviderRegistry } from "../contrib/search/common/search.js";',
+	it("forwards hover with zero-based positions and cancels with the request id", async () => {
+		InstallFakeDom();
+
+		const { Registries, Services } = BuildServices();
+
+		InstallFakeServices(Services);
+
+		let Cancel: (() => void) | undefined;
+
+		const Invoke = vi.fn(async (Command: string, Args?: any) => {
+			if (Command !== "MountainIPCInvoke") return undefined;
+
+			if (Args?.method === "language:provideHover") {
+				Cancel?.();
+
+				return { contents: [{ value: "hover text" }] };
+			}
+
+			return undefined;
+		});
+
+		await InstallLanguageFeatures({
+			GetServices: () => Services,
+
+			Invoke,
+		});
+
+		const Hover = Registries["hoverProvider"]!.register.mock.calls[0]![1];
+
+		const Token = {
+			isCancellationRequested: false,
+
+			onCancellationRequested: vi.fn((Handler: () => void) => {
+				Cancel = Handler;
+
+				return { dispose: vi.fn() };
+			}),
+		};
+
+		const Result = await Hover.provideHover(
+			{ uri: { toString: () => "file:///a.ts" } },
+
+			{ column: 5, lineNumber: 3 },
+
+			Token,
+
+			{ includeDeclaration: true },
 		);
 
-		expect(AccessorSource).toContain(
-			"WorkspaceSymbolProviderRegistry: WorkspaceSymbolProviderRegistry,",
-		);
+		const Calls = MethodCalls(Invoke, "language:provideHover");
 
-		expect(InstallerSource).toContain("const WorkspaceSymbolRegistry =");
+		expect(Calls).toHaveLength(1);
 
-		expect(InstallerSource).toContain(
-			"RegisterProvider(WorkspaceSymbolRegistry, WorkspaceSymbolProvider);",
-		);
+		expect(Calls[0].params[0]).toEqual({
+			context: { includeDeclaration: true },
 
-		expect(InstallerSource).toContain("Registry.register(Provider);");
+			position: { character: 4, line: 2 },
 
-		expect(InstallerSource).toContain(
-			"Workspace-symbol state machine: `ProviderRegistered`",
+			requestId: expect.any(String),
+
+			uri: "file:///a.ts",
+		});
+
+		expect(Result.contents).toEqual([{ value: "hover text" }]);
+
+		expect(Token.onCancellationRequested).toHaveBeenCalledTimes(1);
+
+		const Cancels = MethodCalls(Invoke, "language:cancelRequest");
+
+		expect(Cancels).toHaveLength(1);
+
+		expect(Cancels[0].params[0].requestId).toBe(
+			Calls[0].params[0].requestId,
 		);
 	});
 
-	it("queries workspace symbols and returns them to quick open", () => {
-		for (const Token of [
-			"language:provideWorkspaceSymbols",
+	it("inflates compressed completion DTOs and stamps the provider handle", async () => {
+		InstallFakeDom();
 
-			"language:resolveWorkspaceSymbol",
+		const { Registries, Services } = BuildServices();
 
-			"language:releaseWorkspaceSymbols",
+		InstallFakeServices(Services);
 
-			'ArrayOf(Response, "symbols")',
+		const Invoke = vi.fn(async (Command: string, Args?: any) => {
+			if (Command !== "MountainIPCInvoke") return undefined;
 
-			"LastWorkspaceSymbolCacheId = Response.cacheId;",
+			if (Args?.method === "language:provideCompletions") {
+				return {
+					_providerHandle: 3,
 
-			"resolveWorkspaceSymbol: async (Symbol: any, Token: any)",
-		]) {
-			expect(InstallerSource, Token).toContain(Token);
-		}
+					items: [
+						{
+							a: "foo",
 
-		expect(InstallerSource).not.toContain(
-			"Register(Services.WorkspaceSymbolProviderRegistry",
+							b: 1,
+
+							c: "detail",
+
+							h: "bar",
+
+							x: 5,
+						},
+					],
+				};
+			}
+
+			return undefined;
+		});
+
+		await InstallLanguageFeatures({
+			GetServices: () => Services,
+
+			Invoke,
+		});
+
+		const Completion = Registries["completionProvider"]!.register.mock
+			.calls[0]![1];
+
+		const Result = await Completion.provideCompletionItems(
+			{ uri: { toString: () => "file:///a.ts" } },
+
+			{ column: 1, lineNumber: 1 },
+
+			{ triggerCharacter: ".", triggerKind: 1 },
+
+			TokenOf(),
 		);
+
+		const Calls = MethodCalls(Invoke, "language:provideCompletions");
+
+		expect(Calls[0].params[0].position).toEqual({ character: 0, line: 0 });
+
+		expect(Result.incomplete).toBe(false);
+
+		expect(Result.suggestions).toHaveLength(1);
+
+		expect(Result.suggestions[0]).toMatchObject({
+			_id: 5,
+
+			_providerHandle: 3,
+
+			detail: "detail",
+
+			insertText: "bar",
+
+			kind: 1,
+
+			label: "foo",
+		});
 	});
 
-	it("Services.d.ts declares the workbench language-feature registries", () => {
+	it("queries workspace symbols and revives their URIs", async () => {
+		InstallFakeDom();
+
+		const { Services, Workspace } = BuildServices();
+
+		InstallFakeServices(Services);
+
+		const Invoke = vi.fn(async (Command: string, Args?: any) => {
+			if (Command !== "MountainIPCInvoke") return undefined;
+
+			if (Args?.method === "language:provideWorkspaceSymbols") {
+				return {
+					_providerHandle: 4,
+
+					cacheId: "cache-1",
+
+					symbols: [
+						{
+							location: {
+								uri: { $mid: 1, path: "/a.ts", scheme: "file" },
+							},
+
+							name: "Symbol",
+						},
+					],
+				};
+			}
+
+			return undefined;
+		});
+
+		await InstallLanguageFeatures({
+			GetServices: () => Services,
+
+			Invoke,
+		});
+
+		const Provider = Workspace.register.mock.calls[0]![0];
+
+		const Symbols = await Provider.provideWorkspaceSymbols(
+			{ query: "sym" },
+
+			TokenOf(),
+		);
+
+		const Calls = MethodCalls(Invoke, "language:provideWorkspaceSymbols");
+
+		expect(Calls[0].params[0]).toMatchObject({
+			query: "sym",
+
+			requestId: expect.any(String),
+		});
+
+		expect(Symbols).toHaveLength(1);
+
+		expect(Symbols[0]._providerHandle).toBe(4);
+
+		expect(Symbols[0].location.uri.path).toBe("/a.ts");
+	});
+
+	it("retries once on cel:services-ready when no registry is exposed", async () => {
+		const { Document, Window } = InstallFakeDom();
+
+		const Services: Record<string, unknown> = {};
+
+		InstallFakeServices(Services);
+
+		const Invoke = vi.fn(async () => ({}));
+
+		await InstallLanguageFeatures({
+			GetServices: () => Services,
+
+			Invoke,
+		});
+
+		const HoverRegistry = { register: vi.fn() };
+
+		Services["LanguageFeatures"] = { hoverProvider: HoverRegistry };
+
+		Window.Dispatch("cel:services-ready", undefined);
+
+		expect(HoverRegistry.register).toHaveBeenCalledTimes(1);
+
+		expect(HoverRegistry.register.mock.calls[0]![0]).toEqual({
+			exclusive: false,
+
+			language: "*",
+		});
+
+		expect(Window.Listeners.has("cel:services-ready")).toBe(false);
+	});
+
+	it("Services.d.ts declares the 32 registry fields and Rest exposes the workspace registry", () => {
 		expect(ServicesSource).toContain(
 			"LanguageFeatures?: CelLanguageFeaturesServiceLike;",
 		);
@@ -370,100 +493,225 @@ describe("wildcard Monaco language-feature install", () => {
 
 		expect(Declared.sort()).toEqual([...RegistryFields].sort());
 
-		for (const Registry of ProviderRegistries) {
-			expect(RegistryFields, Registry).toContain(Registry);
-		}
-	});
-
-	it("forwards every feature over the Mountain IPC bridge", () => {
-		for (const Channel of Channels) {
-			expect(InstallerSource, Channel).toContain(`"${Channel}"`);
-		}
-
-		expect(InstallerSource).toContain('Invoke("MountainIPCInvoke"');
-	});
-
-	it("converts positions to zero-based and wires cancellation", () => {
-		expect(InstallerSource).toContain(
-			"line: Math.max(0, (Position?.lineNumber ?? 1) - 1),",
+		expect(AccessorSource).toContain(
+			'import { WorkspaceSymbolProviderRegistry } from "../contrib/search/common/search.js";',
 		);
 
-		expect(InstallerSource).toContain(
-			"character: Math.max(0, (Position?.column ?? 1) - 1),",
-		);
-
-		expect(InstallerSource).toContain("requestId: RequestId");
-
-		expect(InstallerSource).toContain(
-			"if (TokenAny?.isCancellationRequested) return null;",
-		);
-
-		expect(InstallerSource).toContain("TokenAny?.onCancellationRequested");
-
-		expect(InstallerSource).toContain("Subscription?.dispose?.()");
-	});
-
-	it("normalizes results for Monaco", () => {
-		expect(InstallerSource).toContain("URI.revive(Candidate)");
-
-		expect(InstallerSource).toContain("const Compressed =");
-
-		expect(InstallerSource).toContain("const InflateCompletionItem =");
-
-		expect(InstallerSource).toContain("const NormalizeColor =");
-
-		expect(InstallerSource).toContain("const NormalizeSemanticTokens =");
-
-		expect(InstallerSource).toContain("Uint32Array.from");
-
-		expect(InstallerSource).toContain("const NormalizeCompletions =");
-	});
-
-	it("retries once when the services bag is not ready", () => {
-		expect(InstallerSource).toContain(
-			'window.addEventListener(\n\t\t\t"cel:services-ready",',
-		);
-
-		expect(InstallerSource).toContain("{ once: true }");
-
-		expect(InstallerSource).toContain("return Registered > 0;");
-
-		expect(InstallerSource).toContain(
-			"RegisterProvider(WorkspaceSymbolRegistry, WorkspaceSymbolProvider);",
+		expect(AccessorSource).toContain(
+			"WorkspaceSymbolProviderRegistry: WorkspaceSymbolProviderRegistry,",
 		);
 	});
+});
 
-	it("relays inline-completion unification state to Cocoon", () => {
-		for (const Token of [
-			"InlineCompletionsUnification",
+describe("inline completions installer behavior", () => {
+	it("forwards provide, preserves identifiers/flags and relays unification state", async () => {
+		const { Window } = InstallFakeDom();
 
-			"InlineCompletionsUnificationService",
+		const Register = vi.fn();
 
-			"ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState",
+		const InlineRegistry = { register: Register };
 
-			"onDidStateChange",
+		const Unification = {
+			onDidStateChange: vi.fn(),
 
-			"cel:inline-completions:unification-state",
-		]) {
-			expect(InlineCompletionsSource, Token).toContain(Token);
-		}
-	});
+			state: { codeUnification: true },
+		};
 
-	it("inline completions forward the annotated reply", () => {
-		for (const Marker of [
-			'const Response = (await Invoke("MountainIPCInvoke", {',
+		const Services: Record<string, unknown> = {
+			InlineCompletionsUnification: Unification,
 
-			"const RawItems = Array.isArray(Response?.items)",
+			LanguageFeatures: { inlineCompletionsProvider: InlineRegistry },
+		};
 
-			"commands?: unknown[]",
+		InstallFakeServices(Services);
 
-			"enableForwardStability",
+		const Invoke = vi.fn(async (Command: string, Args?: any) => {
+			if (Command !== "MountainIPCInvoke") return undefined;
 
-			"suppressSuggestions",
+			if (Args?.method === "language:provideInlineCompletions") {
+				return {
+					_providerHandle: 4,
 
-			"keepOnSelectionChange",
-		]) {
-			expect(InlineCompletionsSource, Marker).toContain(Marker);
-		}
+					commands: [{ command: "listcmd", title: "List" }],
+
+					enableForwardStability: true,
+
+					items: [
+						{
+							_providerHandle: 4,
+
+							command: { command: "itemcmd", title: "Item" },
+
+							idx: 0,
+
+							insertText: "foo",
+
+							isSnippet: true,
+
+							pid: 7,
+						},
+					],
+
+					keepOnSelectionChange: true,
+
+					pid: 7,
+
+					suppressSuggestions: true,
+				};
+			}
+
+			return undefined;
+		});
+
+		await InstallInlineCompletions({
+			GetServices: () => Services,
+
+			Invoke,
+		});
+
+		expect(Register).toHaveBeenCalledWith(
+			{ exclusive: false, language: "*" },
+
+			expect.any(Object),
+		);
+
+		const Provider = Register.mock.calls[0]![1];
+
+		const Result = await Provider.provideInlineCompletions(
+			{ uri: { toString: () => "file:///a.ts" } },
+
+			{ column: 5, lineNumber: 3 },
+
+			{ selectedSuggestionInfo: { text: "x" }, triggerKind: 1 },
+
+			TokenOf(),
+		);
+
+		const Calls = MethodCalls(Invoke, "language:provideInlineCompletions");
+
+		expect(Calls[0].params[0]).toMatchObject({
+			context: {
+				requestId: expect.any(String),
+
+				selectedSuggestionInfo: { text: "x" },
+
+				triggerKind: 1,
+			},
+
+			position: { character: 4, line: 2 },
+
+			requestId: expect.any(String),
+
+			uri: "file:///a.ts",
+		});
+
+		expect(Calls[0].params[0].context.requestId).toBe(
+			Calls[0].params[0].requestId,
+		);
+
+		expect(Result._pid).toBe(7);
+
+		expect(Result._providerHandle).toBe(4);
+
+		expect(Result.enableForwardStability).toBe(true);
+
+		expect(Result.suppressSuggestions).toBe(true);
+
+		expect(Result.keepOnSelectionChange).toBe(true);
+
+		expect(Result.commands).toEqual([
+			{
+				command: {
+					command: "listcmd",
+					id: "listcmd",
+					title: "List",
+				},
+				icon: undefined,
+			},
+		]);
+
+		expect(Result.items[0]).toMatchObject({
+			_idx: 0,
+
+			_pid: 7,
+
+			_providerHandle: 4,
+
+			command: { command: "itemcmd", id: "itemcmd", title: "Item" },
+
+			insertText: { snippet: "foo" },
+		});
+
+		Provider.disposeInlineCompletions(Result, { kind: "other" });
+
+		expect(
+			MethodCalls(Invoke, "language:freeInlineCompletionsList")[0].params[0],
+		).toEqual({
+			handle: 4,
+
+			pid: 7,
+
+			reason: { kind: "other" },
+		});
+
+		Provider.handleItemDidShow(Result, Result.items[0], "foo");
+
+		expect(
+			MethodCalls(Invoke, "language:handleInlineCompletionDidShow")[0]
+				.params[0],
+		).toEqual({
+			handle: 4,
+
+			idx: 0,
+
+			pid: 7,
+
+			updatedInsertText: "foo",
+		});
+
+		const UnificationCalls = Invoke.mock.calls.filter(
+			([Command, Args]) =>
+				Command === "MountainIPCInvoke" &&
+				Args?.method === "cocoon:notify" &&
+				Args?.params?.[0] ===
+					"ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState",
+		);
+
+		expect(UnificationCalls).toHaveLength(1);
+
+		expect(UnificationCalls[0]![1].params[1]).toEqual({
+			codeUnification: true,
+		});
+
+		Unification.state = { codeUnification: false };
+
+		const OnStateChange = Unification.onDidStateChange.mock.calls[0]![0];
+
+		OnStateChange();
+
+		expect(
+			Invoke.mock.calls.filter(
+				([Command, Args]) =>
+					Command === "MountainIPCInvoke" &&
+					Args?.method === "cocoon:notify" &&
+					Args?.params?.[0] ===
+						"ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState",
+			),
+		).toHaveLength(2);
+
+		Window.Dispatch("cel:inline-completions:unification-state", {
+			state: { codeUnification: "dom" },
+		});
+
+		expect(
+			Invoke.mock.calls.filter(
+				([Command, Args]) =>
+					Command === "MountainIPCInvoke" &&
+					Args?.method === "cocoon:notify" &&
+					Args?.params?.[0] ===
+						"ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState",
+			),
+		).toHaveLength(3);
+
 	});
 });

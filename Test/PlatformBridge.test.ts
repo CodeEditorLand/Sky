@@ -1,10 +1,14 @@
 /**
- * # Sky/Test/PlatformBridge.test.ts: static wiring gate for the platform bridge paths.
+ * # Sky/Test/PlatformBridge.test.ts: behavior and contract tests for the platform bridge paths.
  *
  * @module Test/PlatformBridge
  *
  * ## Contract
  *
+ * - Cocoon's init-data helpers resolve the same language and URI scheme as
+ *   Mountain and advance the `InitDataBuilt -> LanguageResolved ->
+ *   UriSchemeResolved -> Delivered` lifecycle (`ResolveLanguage`,
+ *   `ResolveUriScheme`, `CreateInitDataLifecycle`, `NormalizeInitData`).
  * - Window OpenUri: `WindowUI` routes external schemes straight to
  *   `NativeHost::OpenExternal` before any Sky UI request is built.
  * - Init data: `InitData.ResolveLanguage`/`ResolveUriScheme` mirror Mountain's
@@ -27,8 +31,8 @@
  *
  * ## Limits
  *
- * - Static source inspection only; it does not execute the bridge, Mountain,
- *   Cocoon, Maintain or Rest.
+ * - The init-data helpers run in-process; Mountain, Maintain, Rest and the
+ *   remaining Cocoon paths are pinned by source contract checks only.
  */
 
 import fs from "node:fs";
@@ -38,6 +42,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
+
+import {
+	CreateInitDataLifecycle,
+	NormalizeInitData,
+	ResolveLanguage,
+	ResolveUriScheme,
+} from "../../Cocoon/Source/Protocol/InitData.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -89,6 +100,177 @@ const MaintainExport = Read(
 );
 
 const RestServer = Read("Element/Rest/Configuration/Source/Server.rs");
+
+/** Run `Body` with the listed environment keys set to `Values` (undefined clears). */
+const WithEnv = async (
+	Values: Record<string, string | undefined>,
+
+	Body: () => void | Promise<void>,
+): Promise<void> => {
+	const Saved: Record<string, string | undefined> = {};
+
+	for (const Key of Object.keys(Values)) {
+		Saved[Key] = process.env[Key];
+
+		if (Values[Key] === undefined) delete process.env[Key];
+		else process.env[Key] = Values[Key];
+	}
+
+	try {
+		await Body();
+	} finally {
+		for (const Key of Object.keys(Values)) {
+			if (Saved[Key] === undefined) delete process.env[Key];
+			else process.env[Key] = Saved[Key];
+		}
+	}
+};
+
+describe("init-data language and URI scheme behavior", () => {
+	it("resolves the configured locale, NLS config, VSLANG, LC_ALL and LANG", async () => {
+		await WithEnv(
+			{
+				LANG: "C",
+
+				LC_ALL: "pt_BR.UTF-8",
+
+				VSCODE_NLS_CONFIG: undefined,
+
+				VSLANG: "fr_FR",
+			},
+
+			() => {
+				expect(ResolveLanguage("de_DE.UTF-8")).toBe("de");
+
+				expect(ResolveLanguage("zh_CN.UTF-8")).toBe("zh-cn");
+
+				expect(ResolveLanguage("en_US")).toBe("en");
+
+				expect(ResolveLanguage("C")).toBe("en");
+
+				expect(ResolveLanguage()).toBe("fr");
+			},
+		);
+
+		await WithEnv(
+			{
+				LANG: "C",
+
+				LC_ALL: "pt_BR.UTF-8",
+
+				VSCODE_NLS_CONFIG: JSON.stringify({
+					resolvedLanguage: "zh_CN",
+				}),
+
+				VSLANG: "fr_FR",
+			},
+
+			() => {
+				expect(ResolveLanguage()).toBe("zh-cn");
+			},
+		);
+
+		await WithEnv(
+			{
+				LANG: "C",
+
+				LC_ALL: "pt_BR.UTF-8",
+
+				VSCODE_NLS_CONFIG: undefined,
+
+				VSLANG: undefined,
+			},
+
+			() => {
+				expect(ResolveLanguage()).toBe("pt-br");
+			},
+		);
+
+		await WithEnv(
+			{
+				LANG: "C",
+
+				LC_ALL: undefined,
+
+				VSCODE_NLS_CONFIG: undefined,
+
+				VSLANG: undefined,
+			},
+
+			() => {
+				expect(ResolveLanguage()).toBe("en");
+			},
+		);
+	});
+
+	it("resolves the product URI scheme with the runtime override first", async () => {
+		await WithEnv({ ProductUrlProtocol: "Land-Dev" }, () => {
+			expect(ResolveUriScheme({ urlProtocol: "fiddee" })).toBe("land-dev");
+		});
+
+		await WithEnv({ ProductUrlProtocol: undefined }, () => {
+			expect(ResolveUriScheme({ urlProtocol: "MyApp" })).toBe("myapp");
+
+			expect(ResolveUriScheme({ urlProtocol: "1bad" })).toBe("fiddee");
+
+			expect(ResolveUriScheme()).toBe("fiddee");
+		});
+	});
+
+	it("advances the init-data lifecycle forward only", () => {
+		const Lifecycle = CreateInitDataLifecycle();
+
+		expect(Lifecycle.Phase()).toBe("InitDataBuilt");
+
+		expect(Lifecycle.Advance()).toBe("LanguageResolved");
+
+		expect(Lifecycle.Advance()).toBe("UriSchemeResolved");
+
+		expect(Lifecycle.Advance()).toBe("Delivered");
+
+		expect(Lifecycle.Transitions()).toEqual([
+			"InitDataBuilt",
+
+			"LanguageResolved",
+
+			"UriSchemeResolved",
+
+			"Delivered",
+		]);
+
+		expect(() => Lifecycle.Advance()).toThrow(
+			/Cocoon:InitData:InvalidTransition:Delivered/,
+		);
+	});
+
+	it("normalizes environment language/scheme and forces autoStart off", () => {
+		const Normalized = NormalizeInitData(
+			{
+				autoStart: true,
+
+				environment: {
+					appLanguage: "de_DE.UTF-8",
+
+					appUriScheme: "Land",
+				},
+			},
+
+			{ urlProtocol: "fiddee" },
+		);
+
+		expect(Normalized.autoStart).toBe(false);
+
+		expect(Normalized.environment.appLanguage).toBe("de");
+
+		expect(Normalized.environment.appUriScheme).toBe("land");
+
+		const WithoutEnvironment = NormalizeInitData({ autoStart: true });
+
+		expect(WithoutEnvironment.autoStart).toBe(false);
+
+		expect(WithoutEnvironment.environment).toBeUndefined();
+	});
+});
 
 describe("Sky platform bridge wiring", () => {
 	it("routes WindowUI OpenUri external schemes straight to OpenExternal", () => {

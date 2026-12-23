@@ -1,25 +1,34 @@
 /**
- * # Sky/Test/SCMBridge.test.ts: static wiring gate for the SCM bridge paths.
+ * # Sky/Test/SCMBridge.test.ts: behavior tests for the SCM bridge installer.
  *
  * @module Test/SCMBridge
  *
  * ## Contract
  *
- * - `SCM registers primary, secondary and contributed quick-diff providers`:
- *   `InstallSCM` calls `IQuickDiffService.addQuickDiffProvider` for all three
- *   kinds, keeps provider observables as real workbench `observableValue`s
- *   when exposed (live-derived `StaticObservable`s otherwise), and reports
- *   input-box value/selection and enablement/visibility updates.
- * - Input-box edits apply through `InputModel.applyEdits` so the undo stack is
- *   preserved.
+ * - `InstallSCM` registers the SCM lifecycle channels and `sky://scm/command`.
+ * - `sky://scm/register` relays `cel:scm:register`, registers a workbench SCM
+ *   provider through `__CEL_SERVICES__.SCM.registerSCMProvider` and resolves a
+ *   round-trip request through `ResolveUIRequest`.
+ * - `sky://scm/command` `updateSourceControl` with `hasQuickDiffProvider` /
+ *   `hasSecondaryQuickDiffProvider` registers `kind: "primary"` and
+ *   `kind: "secondary"` providers with `IQuickDiffService`; their
+ *   `getOriginalResource` forwards `cocoon:request`
+ *   `scm.provideOriginalResource` / `scm.provideSecondaryOriginalResource` and
+ *   revives the returned URI; unregistering the provider disposes both.
+ * - `sky://scm/provider/changed` on an `active: true` selection event applies
+ *   a changed input-box value through `ITextModel.applyEdits` (preserving the
+ *   undo stack), updates `input.visible`/`input.enabled`, and the repository
+ *   `input.onDidChange` reports the value through the
+ *   `$scm:onInputBoxValueChange` effect.
  * - Mountain refuses unknown source-control provider handles with
- *   `InvalidArgument`.
+ *   `InvalidArgument` (cross-package contract check; Mountain is not executed
+ *   from Sky's test runner).
  * - `MUST` fail on any violation; no silent skip.
  *
  * ## Limits
  *
- * - Static source inspection only; it does not load the bridge or the
- *   workbench.
+ * - The fake workbench SCM service returns one repository and does not run
+ *   the real SCM viewlet.
  */
 
 import fs from "node:fs";
@@ -28,67 +37,409 @@ import path from "node:path";
 
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@tauri-apps/api/core", () => ({
+	invoke: (Command: string, Args?: unknown) =>
+		(globalThis as any).window.__TAURI_INTERNALS__.invoke(Command, Args),
+}));
+
+import InstallSCM from "../Source/Function/Sky/Bridge/InstallSCM.js";
+
+import {
+	CreateFakeBridge,
+	CreateFakeURI,
+	FakeEmitter,
+	Flush,
+	InstallFakeDom,
+	InstallFakeServices,
+	InstallFakeTauri,
+} from "./FakeBridge.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
 const LandRoot = path.resolve(Here, "../../..");
 
-const Read = (Relative: string): string =>
-	fs.readFileSync(path.join(LandRoot, Relative), "utf8");
+const SCMProvider = fs.readFileSync(
+	path.join(
+		LandRoot,
 
-const SCM = Read("Element/Sky/Source/Function/Sky/Bridge/InstallSCM.ts");
+		"Element/Mountain/Configuration/Source/Environment/SourceControlManagementProvider.rs",
+	),
 
-const SCMProvider = Read(
-	"Element/Mountain/Configuration/Source/Environment/SourceControlManagementProvider.rs",
+	"utf8",
 );
 
-describe("Sky SCM bridge wiring", () => {
-	it("SCM registers primary, secondary and contributed quick-diff providers", () => {
-		for (const Token of [
-			"addQuickDiffProvider",
+/** Build the fake workbench SCM service bag and capture repository hooks. */
+const BuildSCMServices = () => {
+	const InputModel = {
+		applyEdits: vi.fn(),
 
-			"QuickDiffService",
+		getLineCount: vi.fn(() => 1),
 
-			"hasQuickDiffProvider",
+		getLineMaxColumn: vi.fn(() => 4),
 
-			"hasSecondaryQuickDiffProvider",
+		getValue: vi.fn(() => "old"),
 
-			'kind: "primary"',
+		setValue: vi.fn(),
+	};
 
-			'kind: "secondary"',
+	let OnInputChange: ((Event: any) => void) | undefined;
 
-			'kind: "contributed"',
+	const Repository: any = {
+		dispose: vi.fn(),
 
-			"StaticObservable",
+		input: {
+			enabled: true,
 
-			"observableValue",
+			onDidChange: vi.fn((Handler: (Event: any) => void) => {
+				OnInputChange = Handler;
 
-			"onInputBoxValueChange",
+				return { dispose: vi.fn() };
+			}),
 
-			"setSelectedSourceControl",
+			value: "",
 
-			"setInputBoxEnablement",
+			visible: true,
+		},
 
-			"setInputBoxVisibility",
+		onDidChangeSelection: vi.fn(() => ({ dispose: vi.fn() })),
+	};
+
+	const PrimaryDisposable = { dispose: vi.fn() };
+
+	const SecondaryDisposable = { dispose: vi.fn() };
+
+	const QuickDiff = {
+		addQuickDiffProvider: vi
+			.fn()
+			.mockReturnValueOnce(PrimaryDisposable)
+			.mockReturnValueOnce(SecondaryDisposable),
+	};
+
+	const SCM = { registerSCMProvider: vi.fn(() => Repository) };
+
+	const Services: Record<string, unknown> = {
+		Emitter: FakeEmitter,
+
+		Models: {
+			createModel: vi.fn(() => InputModel),
+
+			getModel: vi.fn(() => null),
+		},
+
+		QuickDiff,
+
+		SCM,
+
+		URI: CreateFakeURI(),
+	};
+
+	return {
+		InputModel,
+		OnInputChange: () => OnInputChange,
+		PrimaryDisposable,
+		QuickDiff,
+		Repository,
+		SCM,
+		SecondaryDisposable,
+		Services,
+	};
+};
+
+const MethodCalls = (Calls: any[], Method: string): any[] =>
+	Calls.filter(
+		(Call) =>
+			Call.Command === "MountainIPCInvoke" &&
+			Call.Args?.method === Method,
+	).map((Call) => Call.Args);
+
+describe("Sky SCM bridge behavior", () => {
+	it("registers the SCM channels and relays register through the workbench service", async () => {
+		const { Dispatched, Document } = InstallFakeDom();
+
+		const { Calls } = InstallFakeTauri();
+
+		const { Repository, SCM, Services } = BuildSCMServices();
+
+		InstallFakeServices(Services);
+
+		const Bridge = CreateFakeBridge();
+
+		await InstallSCM({ Register: Bridge.Register });
+
+		for (const Channel of [
+			"sky://scm/register",
+
+			"sky://scm/registerGroup",
+
+			"sky://scm/unregister",
+
+			"sky://scm/updateGroup",
+
+			"sky://scm/command",
+
+			"sky://scm/provider/changed",
 		]) {
-			expect(SCM, Token).toContain(Token);
+			expect(Bridge.Channels.has(Channel), Channel).toBe(true);
 		}
+
+		await Bridge.Emit("sky://scm/register", {
+			Payload: {
+				handle: 11,
+
+				label: "Git",
+
+				rootUri: "file:///w",
+
+				scmId: "git",
+			},
+
+			RequestIdentifier: "req-register",
+		});
+
+		expect(SCM.registerSCMProvider).toHaveBeenCalledTimes(1);
+
+		expect(SCM.registerSCMProvider.mock.calls[0]![0]).toMatchObject({
+			id: "scm11",
+
+			label: "Git (w)",
+
+			providerId: "git",
+		});
+
+		expect(
+			Dispatched.some(
+				(Event) =>
+					Event.Target === "document" &&
+					Event.Type === "cel:scm:register",
+			),
+		).toBe(true);
+
+		expect(
+			Calls.some(
+				(Call) =>
+					Call.Command === "ResolveUIRequest" &&
+					Call.Args.RequestID === "req-register" &&
+					Call.Args.Result === true,
+			),
+		).toBe(true);
+
+		expect(Repository.input.onDidChange).toHaveBeenCalledTimes(1);
 	});
 
-	it("SCM input-box edits apply through applyEdits", () => {
-		for (const Marker of [
-			"const ApplyEdits = (): boolean => {",
+	it("registers primary and secondary quick-diff providers and forwards their originals", async () => {
+		InstallFakeDom();
 
-			'if (typeof InputModel?.applyEdits !== "function") return false;',
+		const { Calls } = InstallFakeTauri((Command, Args) => {
+			if (
+				Command === "MountainIPCInvoke" &&
+				Args?.method === "cocoon:request" &&
+				(Args.params?.[0] === "scm.provideOriginalResource" ||
+					Args.params?.[0] === "scm.provideSecondaryOriginalResource")
+			) {
+				return { path: "/original.ts", scheme: "file" };
+			}
 
-			"InputModel.applyEdits([",
-		]) {
-			expect(SCM, Marker).toContain(Marker);
-		}
+			return undefined;
+		});
+
+		const {
+			PrimaryDisposable,
+			QuickDiff,
+			SecondaryDisposable,
+			Services,
+		} = BuildSCMServices();
+
+		InstallFakeServices(Services);
+
+		const Bridge = CreateFakeBridge();
+
+		await InstallSCM({ Register: Bridge.Register });
+
+		await Bridge.Emit("sky://scm/register", {
+			Payload: {
+				handle: 12,
+
+				label: "Git",
+
+				rootUri: "file:///w",
+
+				scmId: "git",
+			},
+		});
+
+		await Bridge.Emit("sky://scm/command", {
+			Payload: {
+				features: {
+					hasQuickDiffProvider: true,
+
+					hasSecondaryQuickDiffProvider: true,
+
+					quickDiffLabel: "Primary Q",
+
+					secondaryQuickDiffLabel: "Secondary Q",
+				},
+
+				op: "updateSourceControl",
+
+				scmHandle: 12,
+			},
+
+			RequestIdentifier: "req-update",
+		});
+
+		expect(QuickDiff.addQuickDiffProvider).toHaveBeenCalledTimes(2);
+
+		const Primary = QuickDiff.addQuickDiffProvider.mock.calls[0]![0];
+
+		const Secondary = QuickDiff.addQuickDiffProvider.mock.calls[1]![0];
+
+		expect(Primary).toMatchObject({
+			id: "git.quickDiffProvider",
+
+			kind: "primary",
+
+			label: "Primary Q",
+		});
+
+		expect(Secondary).toMatchObject({
+			id: "git.secondaryQuickDiffProvider",
+
+			kind: "secondary",
+
+			label: "Secondary Q",
+		});
+
+		const Original = await Primary.getOriginalResource({
+			path: "/a.ts",
+
+			scheme: "file",
+		});
+
+		expect(Original.path).toBe("/original.ts");
+
+		expect(
+			MethodCalls(Calls, "cocoon:request").some(
+				(Call) =>
+					Call.params[0] === "scm.provideOriginalResource" &&
+					Call.params[1].handle === 12,
+			),
+		).toBe(true);
+
+		const SecondaryOriginal = await Secondary.getOriginalResource({
+			path: "/a.ts",
+
+			scheme: "file",
+		});
+
+		expect(SecondaryOriginal.path).toBe("/original.ts");
+
+		expect(
+			MethodCalls(Calls, "cocoon:request").some(
+				(Call) =>
+					Call.params[0] === "scm.provideSecondaryOriginalResource" &&
+					Call.params[1].handle === 12,
+			),
+		).toBe(true);
+
+		await Bridge.Emit("sky://scm/unregister", {
+			Payload: { handle: 12, scmId: "git" },
+		});
+
+		expect(PrimaryDisposable.dispose).toHaveBeenCalledTimes(1);
+
+		expect(SecondaryDisposable.dispose).toHaveBeenCalledTimes(1);
 	});
 
-	it("SCM refuses unknown provider handles", () => {
+	it("applies an active input-box change through applyEdits and reports input changes", async () => {
+		InstallFakeDom();
+
+		const { Calls } = InstallFakeTauri();
+
+		const { InputModel, OnInputChange, Repository, Services } =
+			BuildSCMServices();
+
+		InstallFakeServices(Services);
+
+		const Bridge = CreateFakeBridge();
+
+		await InstallSCM({ Register: Bridge.Register });
+
+		await Bridge.Emit("sky://scm/register", {
+			Payload: {
+				handle: 13,
+
+				label: "Git",
+
+				rootUri: "file:///w",
+
+				scmId: "git",
+			},
+		});
+
+		await Bridge.Emit("sky://scm/provider/changed", {
+			Payload: {
+				active: true,
+
+				handle: 13,
+
+				provider: {
+					inputBox: {
+						enabled: false,
+
+						value: "new message",
+
+						visible: false,
+					},
+				},
+			},
+
+			RequestIdentifier: "req-changed",
+		});
+
+		expect(InputModel.setValue).not.toHaveBeenCalled();
+
+		expect(InputModel.applyEdits).toHaveBeenCalledTimes(1);
+
+		expect(InputModel.applyEdits.mock.calls[0]![0]).toEqual([
+			{
+				forceMoveMarkers: true,
+
+				range: {
+					endColumn: 4,
+
+					endLineNumber: 1,
+
+					startColumn: 1,
+
+					startLineNumber: 1,
+				},
+
+				text: "new message",
+			},
+		]);
+
+		expect(Repository.input.visible).toBe(false);
+
+		expect(Repository.input.enabled).toBe(false);
+
+		OnInputChange()?.({ value: "typed value" });
+
+		await Flush();
+
+		expect(
+			Calls.some(
+				(Call) =>
+					Call.Command === "DispatchFrontendCommand" &&
+					Call.Args.Command === "$scm:onInputBoxValueChange" &&
+					Call.Args.Argument.handle === 13 &&
+					Call.Args.Argument.value === "typed value",
+			),
+		).toBe(true);
+	});
+
+	it("Mountain refuses unknown provider handles with InvalidArgument", () => {
 		for (const Marker of [
 			'"Unknown source control provider handle: {}"',
 

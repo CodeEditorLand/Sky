@@ -1,46 +1,37 @@
 /**
- * # Sky/Test/EditorBridge.test.ts: static wiring gate for the editor bridge paths.
+ * # Sky/Test/EditorBridge.test.ts: behavior tests for the editor bridge installers.
  *
  * @module Test/EditorBridge
  *
  * ## Contract
  *
- * - Tab close: `InstallEditorOperations` registers `sky://editor/tab-close`
- *   and `sky://editor/tab-group-close`, resolves the requested tabs/groups
- *   against `__CEL_SERVICES__.EditorGroups`, closes through
- *   `group.closeEditors(editors, { preserveFocus })` / `group.closeAllEditors()`
- *   (with `IEditorService` and `group.closeEditor` fallbacks) and removes an
- *   emptied group with `EditorGroups.removeGroup(group)`. Mountain's
- *   `MainThreadEditors` emits both channels with `preserveFocus`, `tabIds`/
- *   `tabs` and `groupIds`/`groups`; the close is best-effort and the next
- *   `sky:editor:tabsChanged` snapshot keeps the mirror coherent.
- * - `Tab.input`: `DescribeTabInput` emits the vanilla `AnyInputDto`
- *   (`kind` = `TabInputKind`, 0-11) for merge, text, side-by-side, notebook,
- *   custom editor, webview, terminal, text/notebook diff, interactive, chat and
- *   multi-diff inputs, and the tab snapshot sends it as `input`; Mountain's
- *   `TabSnapshotDto` preserves the descriptor verbatim and Cocoon's
- *   `EditorFlow.NormalizeTabInput` maps it back to `TabInputKind` (unknown
- *   explicit inputs become `UnknownInput`, legacy snapshots without `input`
- *   still infer text/unknown from `uri`).
- * - `env.openExternal` external schemes route through Mountain's
- *   `NativeHost/OpenExternal` without a Sky UI request; `EditorOpenDocument`
- *   accepts the `{ RequestIdentifier, Payload }` wrapper and the bare
- *   `{ uri, viewColumn }` object, resolves the round-trip exactly once, sends
- *   external schemes to `nativeHost:openExternal`, and opens `file`/`untitled`
- *   documents through `_workbench.open` with `BuildOpenArg` and the
- *   `vscode.open` fallback.
- * - `showTextDocument` normalizes `[uri, options]` and object payloads, maps
- *   the 0-based `position` to the 1-based `viewColumn` (`-2` = `Beside`,
- *   active = `null`), forwards `preserveFocus`/`selection`/`pinned`, calls
- *   `_workbench.open`, and replies with the computed `editorId` plus the URI,
- *   `viewColumn` and `preserveFocus`; Mountain's `WindowUI` performs the same
- *   normalization and returns Sky's reply.
+ * - `InstallEditorOperations` registers `sky://editor/tab-close` and
+ *   `sky://editor/tab-group-close`, resolves tabs/groups against
+ *   `__CEL_SERVICES__.EditorGroups`, closes editors through
+ *   `group.closeEditors(editors, { preserveFocus })`, closes groups through
+ *   `group.closeAllEditors()` and removes an emptied group with
+ *   `EditorGroups.removeGroup(group)`.
+ * - `InstallEditorAndOutput` routes `EditorOpenDocument` external schemes
+ *   (`http`, `https`, ...) to `nativeHost:openExternal` without opening an
+ *   editor tab and resolves the round-trip; `file` documents open through
+ *   `_workbench.open` with the 1-based viewColumn converted to the 0-based
+ *   group column.
+ * - `WindowShowTextDocument` normalizes `position` to the 1-based
+ *   `viewColumn` (`-2` = `Beside`, active = `null`), forwards
+ *   `preserveFocus`/`selection`/`pinned`, opens `_workbench.open` and replies
+ *   with `{ editorId, uri, viewColumn, preserveFocus }` (computed from
+ *   `EditorGroups`).
+ * - Mountain's `MainThreadEditors` emits the tab-close payloads, `DispatchMatch`
+ *   preserves `Tab.input`, Cocoon's `EditorFlow` normalizes the tab input
+ *   descriptor, and Mountain's `WindowUI`/`ShowTextDocument` RPC mirror the
+ *   show-text-document normalization (cross-package source contract checks;
+ *   Mountain and Cocoon are not executed from Sky's test runner).
  * - `MUST` fail on any violation; no silent skip.
  *
  * ## Limits
  *
- * - Static source inspection only; it does not execute the bridge, the
- *   workbench or Mountain.
+ * - Fake editor groups expose only the close/count surface the installer
+ *   reads; the real workbench editor part is not executed.
  */
 
 import fs from "node:fs";
@@ -49,7 +40,19 @@ import path from "node:path";
 
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+import InstallEditorAndOutput from "../Source/Function/Sky/Bridge/InstallEditorAndOutput.js";
+
+import InstallEditorOperations from "../Source/Function/Sky/Bridge/InstallEditorOperations.js";
+
+import {
+	CreateFakeBridge,
+	CreateFakeURI,
+	Flush,
+	InstallFakeDom,
+	InstallFakeServices,
+} from "./FakeBridge.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -57,10 +60,6 @@ const LandRoot = path.resolve(Here, "../../..");
 
 const Read = (Relative: string): string =>
 	fs.readFileSync(path.join(LandRoot, Relative), "utf8");
-
-const EditorOperations = Read(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallEditorOperations.ts",
-);
 
 const MainThreadEditors = Read(
 	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadEditors.rs",
@@ -72,10 +71,6 @@ const DispatchMatch = Read(
 
 const EditorFlow = Read("Element/Cocoon/Source/Protocol/EditorFlow.ts");
 
-const EditorAndOutput = Read(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput.ts",
-);
-
 const WindowUI = Read(
 	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI.rs",
 );
@@ -84,36 +79,341 @@ const ShowTextDocumentRPC = Read(
 	"Element/Mountain/Configuration/Source/RPC/CocoonService/Window/ShowTextDocument.rs",
 );
 
-describe("Sky editor bridge wiring", () => {
-	it("closes workbench tabs and groups through the exposed EditorGroups service", () => {
-		for (const Token of [
-			'await Register("sky://editor/tab-close"',
+describe("editor tab close behavior", () => {
+	it("closes requested tabs through EditorGroups.closeEditors and removes emptied groups", async () => {
+		InstallFakeDom();
 
-			'await Register("sky://editor/tab-group-close"',
+		const Editor = {
+			editorId: "e1",
 
-			"ResolveEditorGroups",
+			resource: { toString: () => "file:///a.ts" },
 
-			"ListEditorGroups",
+			typeId: "text",
+		};
 
-			"closeEditors(Editors, Options)",
+		const Group: any = {
+			closeAllEditors: vi.fn(async () => true),
 
-			"closeAllEditors()",
+			closeEditors: vi.fn(async () => true),
 
-			"EditorGroups.removeGroup(Group)",
+			count: 1,
 
-			"Payload?.tabIds",
+			editors: [Editor],
 
-			"Payload?.tabs",
+			id: 1,
+		};
 
-			"Payload?.groupIds",
+		const EditorGroups = {
+			getGroup: vi.fn((ID: number) => (ID === 1 ? Group : undefined)),
 
-			"Payload?.groups",
+			groups: [Group],
 
-			"Payload?.preserveFocus",
-		]) {
-			expect(EditorOperations, Token).toContain(Token);
-		}
+			removeGroup: vi.fn(),
+		};
 
+		const Services: Record<string, unknown> = { EditorGroups };
+
+		InstallFakeServices(Services);
+
+		const Bridge = CreateFakeBridge();
+
+		await InstallEditorOperations({
+			GetServices: () => Services,
+
+			Invoke: vi.fn(async () => undefined),
+
+			Register: Bridge.Register,
+		});
+
+		await Bridge.Emit("sky://editor/tab-close", {
+			preserveFocus: true,
+
+			tabIds: ["1~e1-text-file:///a.ts"],
+		});
+
+		expect(Group.closeEditors).toHaveBeenCalledWith([Editor], {
+			preserveFocus: true,
+		});
+
+		await Bridge.Emit("sky://editor/tab-close", {
+			preserveFocus: false,
+
+			tabs: [
+				{
+					groupId: 1,
+
+					id: "1~e1-text-file:///a.ts",
+
+					index: 0,
+
+					uri: "file:///a.ts",
+				},
+			],
+		});
+
+		expect(Group.closeEditors).toHaveBeenLastCalledWith([Editor], {
+			preserveFocus: false,
+		});
+
+		await Bridge.Emit("sky://editor/tab-group-close", {
+			groupIds: ["1"],
+
+			preserveFocus: true,
+		});
+
+		expect(Group.closeAllEditors).toHaveBeenCalledTimes(1);
+
+		Group.count = 0;
+
+		await Flush();
+
+		expect(EditorGroups.removeGroup).toHaveBeenCalledWith(Group);
+
+		Group.count = 0;
+
+		await Bridge.Emit("sky://editor/tab-group-close", {
+			groups: [{ id: "1" }],
+		});
+
+		expect(Group.closeAllEditors).toHaveBeenCalledTimes(2);
+	});
+});
+
+describe("editor open/show behavior", () => {
+	const BuildInstall = async () => {
+		InstallFakeDom();
+
+		const Editor = {
+			editorId: "e1",
+
+			resource: { toString: () => "file:///a.ts" },
+
+			typeId: "text",
+		};
+
+		const Services: Record<string, unknown> = {
+			EditorGroups: {
+				groups: [{ editors: [Editor], id: 1 }],
+			},
+
+			URI: CreateFakeURI(),
+		};
+
+		InstallFakeServices(Services);
+
+		const URI = CreateFakeURI();
+
+		const Workbench = {
+			commands: { executeCommand: vi.fn(async () => true) },
+
+			env: { openUri: vi.fn(async () => true) },
+		};
+
+		const Bridge = CreateFakeBridge();
+
+		const Invoke = vi.fn(async () => true);
+
+		const ResolveUIRequest = vi.fn();
+
+		const OutputChannels = new Map<string, string[]>();
+
+		await InstallEditorAndOutput({
+			BuildOpenArg: (Source: any) => {
+				const Base =
+					typeof Source === "string" ? URI.parse(Source) : Source;
+
+				return {
+					...Base,
+
+					toString: () => Base?.toString?.() ?? "file:///a.ts",
+				};
+			},
+
+			GetOrCreateChannel: (ID: string) => {
+				if (!OutputChannels.has(ID)) OutputChannels.set(ID, []);
+
+				return OutputChannels.get(ID)!;
+			},
+
+			GetWorkbench: () => Workbench as any,
+
+			Invoke,
+
+			OutputChannels,
+
+			Register: Bridge.Register,
+
+			ResolveUIRequest,
+		});
+
+		return { Bridge, Invoke, ResolveUIRequest, Workbench };
+	};
+
+	it("routes external EditorOpenDocument schemes to nativeHost:openExternal without an editor tab", async () => {
+		const { Bridge, Invoke, ResolveUIRequest, Workbench } =
+			await BuildInstall();
+
+		await Bridge.Emit("sky://editor/openDocument", {
+			Payload: { uri: "https://example.com/page" },
+
+			RequestIdentifier: "open-external",
+		});
+
+		expect(Invoke).toHaveBeenCalledWith("MountainIPCInvoke", {
+			method: "nativeHost:openExternal",
+
+			params: ["https://example.com/page"],
+		});
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith("open-external", true);
+
+		expect(Workbench.commands.executeCommand).not.toHaveBeenCalled();
+	});
+
+	it("opens a file through _workbench.open with the 0-based group column", async () => {
+		const { Bridge, Invoke, ResolveUIRequest, Workbench } =
+			await BuildInstall();
+
+		await Bridge.Emit("sky://editor/openDocument", {
+			Payload: { uri: "file:///a.ts", viewColumn: 2 },
+
+			RequestIdentifier: "open-file",
+		});
+
+		expect(Workbench.commands.executeCommand).toHaveBeenCalledWith(
+			"_workbench.open",
+
+			expect.objectContaining({ path: "/a.ts" }),
+
+			[1, { preserveFocus: false }],
+		);
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith("open-file", true);
+
+		expect(
+			Invoke.mock.calls.some(
+				([Command, Args]) =>
+					Command === "MountainIPCInvoke" &&
+					Args?.method === "nativeHost:openExternal",
+			),
+		).toBe(false);
+	});
+
+	it("showTextDocument normalizes position/options and replies with the editor id", async () => {
+		const { Bridge, ResolveUIRequest, Workbench } = await BuildInstall();
+
+		const Selection = {
+			endColumn: 3,
+
+			endLineNumber: 2,
+
+			startColumn: 1,
+
+			startLineNumber: 2,
+		};
+
+		await Bridge.Emit("sky://window/showTextDocument", {
+			Payload: {
+				pinned: true,
+
+				position: 2,
+
+				preserveFocus: true,
+
+				selection: Selection,
+
+				uri: "file:///a.ts",
+			},
+
+			RequestIdentifier: "show-1",
+		});
+
+		expect(Workbench.commands.executeCommand).toHaveBeenCalledWith(
+			"_workbench.open",
+
+			expect.objectContaining({ path: "/a.ts" }),
+
+			[
+				2,
+
+				{
+					pinned: true,
+
+					preserveFocus: true,
+
+					selection: Selection,
+				},
+			],
+		);
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith("show-1", {
+			editorId: "1~e1-text-file:///a.ts",
+
+			preserveFocus: true,
+
+			uri: "file:///a.ts",
+
+			viewColumn: 3,
+		});
+	});
+
+	it("showTextDocument maps position -2 to Beside and external schemes to openExternal", async () => {
+		const { Bridge, Invoke, ResolveUIRequest, Workbench } =
+			await BuildInstall();
+
+		await Bridge.Emit("sky://window/showTextDocument", {
+			Payload: {
+				position: -2,
+
+				uri: "file:///a.ts",
+			},
+
+			RequestIdentifier: "show-beside",
+		});
+
+		expect(Workbench.commands.executeCommand).toHaveBeenCalledWith(
+			"_workbench.open",
+
+			expect.anything(),
+
+			[-2, { preserveFocus: false }],
+		);
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith(
+			"show-beside",
+
+			expect.objectContaining({ viewColumn: -2 }),
+		);
+
+		Workbench.commands.executeCommand.mockClear();
+
+		await Bridge.Emit("sky://window/showTextDocument", {
+			Payload: { uri: "https://example.com" },
+
+			RequestIdentifier: "show-external",
+		});
+
+		expect(
+			Invoke.mock.calls.some(
+				([Command, Args]) =>
+					Command === "MountainIPCInvoke" &&
+					Args?.method === "nativeHost:openExternal" &&
+					Args?.params?.[0] === "https://example.com",
+			),
+		).toBe(true);
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith("show-external", {
+			uri: "https://example.com",
+
+			viewColumn: null,
+		});
+
+		expect(Workbench.commands.executeCommand).not.toHaveBeenCalled();
+	});
+});
+
+describe("editor bridge cross-package contracts", () => {
+	it("Mountain emits the tab-close payloads the installer reads", () => {
 		for (const Token of [
 			'"sky://editor/tab-close"',
 
@@ -133,41 +433,7 @@ describe("Sky editor bridge wiring", () => {
 		}
 	});
 
-	it("describes every tab input kind and preserves it through Mountain and Cocoon", () => {
-		for (const Token of [
-			"const TabInputKind = {",
-
-			"Unknown: 0",
-
-			"TextInput: 1",
-
-			"TextDiff: 2",
-
-			"TextMerge: 3",
-
-			"NotebookInput: 4",
-
-			"NotebookDiff: 5",
-
-			"CustomEditor: 6",
-
-			"WebviewEditor: 7",
-
-			"TerminalEditor: 8",
-
-			"InteractiveEditor: 9",
-
-			"ChatEditor: 10",
-
-			"MultiDiffEditor: 11",
-
-			"const DescribeTabInput =",
-
-			"input: DescribeTabInput(E, URI)",
-		]) {
-			expect(EditorOperations, Token).toContain(Token);
-		}
-
+	it("Mountain preserves and Cocoon normalizes the tab input descriptor", () => {
 		for (const Token of [
 			"Input:Option<Value>",
 
@@ -203,128 +469,7 @@ describe("Sky editor bridge wiring", () => {
 		}
 	});
 
-	it("routes env.openExternal schemes and EditorOpenDocument wrapper shapes", () => {
-		for (const Marker of [
-			"const EditorOpenExternalSchemes = new Set([",
-
-			'"http",',
-
-			'"https",',
-
-			'"mailto",',
-
-			'"x-github-client",',
-
-			'"vsls",',
-
-			"const OpenExternalUri = async (URI: string): Promise<boolean> => {",
-
-			'method: "nativeHost:openExternal",',
-
-			"await Register(SkyEvent.EditorOpenDocument, async (RawPayload: any) => {",
-
-			"RawPayload?.RequestIdentifier",
-
-			"const Payload = RawPayload?.Payload ?? RawPayload;",
-
-			"const Resolve = (Result: unknown): void => {",
-
-			"if (Resolved) return;",
-
-			"void ResolveUIRequest(RequestIdentifier, Result);",
-
-			"if (EditorOpenExternalSchemes.has(OpenDocumentScheme(URIString))) {",
-
-			"const Opened = await OpenExternalUri(URIString);",
-
-			"Resolve(Opened);",
-
-			"const Target = BuildOpenArg(OpenDocumentTarget(URIValue));",
-
-			'await Wb.commands.executeCommand("_workbench.open", Target, [',
-
-			"{ preserveFocus: false },",
-
-			'"vscode.open",',
-
-			"Resolve(true);",
-		]) {
-			expect(EditorAndOutput, Marker).toContain(Marker);
-		}
-
-		// The wrapper is unwrapped before the URI is read, and the external
-		// branch returns before the workbench open, so no editor tab opens for
-		// an external scheme.
-		const Handler = EditorAndOutput.indexOf(
-			"await Register(SkyEvent.EditorOpenDocument",
-		);
-
-		const External = EditorAndOutput.indexOf(
-			"if (EditorOpenExternalSchemes.has(OpenDocumentScheme(URIString))) {",
-
-			Handler,
-		);
-
-		const Open = EditorAndOutput.indexOf(
-			'await Wb.commands.executeCommand("_workbench.open", Target, [',
-
-			Handler,
-		);
-
-		expect(Handler).toBeGreaterThanOrEqual(0);
-
-		expect(External).toBeGreaterThan(Handler);
-
-		expect(Open).toBeGreaterThan(External);
-	});
-
-	it("showTextDocument normalizes options and replies with the editor id", () => {
-		for (const Marker of [
-			"await Register(SkyEvent.WindowShowTextDocument, async (RawPayload: any) => {",
-
-			"RawPayload?.RequestIdentifier",
-
-			"const Payload = RawPayload?.Payload ?? RawPayload;",
-
-			'typeof Options.position === "number"',
-
-			"Position + 1",
-
-			"Position === -2",
-
-			"Options.preserveFocus === true",
-
-			"const Selection = Options.selection ?? Nested.selection;",
-
-			'typeof Options.pinned === "boolean"',
-
-			"const Target = BuildOpenArg(OpenDocumentTarget(URIValue));",
-
-			'await Wb.commands.executeCommand("_workbench.open", Target, [',
-
-			"preserveFocus: PreserveFocus,",
-
-			"if (Selection !== undefined && Selection !== null) {",
-
-			'if (typeof Pinned === "boolean") OpenOptions.pinned = Pinned;',
-
-			"editorId: ComputeEditorId(),",
-
-			"preserveFocus: PreserveFocus,",
-
-			"uri: URIValue,",
-
-			"viewColumn: ViewColumn,",
-
-			'"vscode.open",',
-
-			"ViewColumn === null ? undefined : ViewColumn,",
-
-			"Resolve(null);",
-		]) {
-			expect(EditorAndOutput, Marker).toContain(Marker);
-		}
-
+	it("Mountain mirrors the showTextDocument normalization and RPC shape", () => {
 		for (const Marker of [
 			"fn ShowViewColumnFromPosition(Position:i64) -> Option<i64> {",
 

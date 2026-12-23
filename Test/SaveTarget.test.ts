@@ -1,28 +1,29 @@
 /**
- * # Sky/Test/SaveTarget.test.ts: static wiring gate for `workspace.save(uri)`/`saveAs(uri)` targeting.
+ * # Sky/Test/SaveTarget.test.ts: behavior tests for `workspace.save(uri)`/`saveAs(uri)` targeting.
  *
  * @module Test/SaveTarget
  *
  * ## Contract
  *
- * - `Rest exposes ITextFileService under TextFileService/textFileService`:
- *   `CELExposeAccessor.ts` resolves `ITextFileService` for `TextFile`,
- *   `TextFileService` and `textFileService` (the short alias is kept).
- * - `Sky save/saveAs resolve the payload URI and target ITextFileService`:
- *   `InstallEditorAndOutput.ts` extracts a URI from a string, a URIComponents
- *   object, `{ uri }`/`{ external }` or a URI instance, hydrates it with the
- *   workbench `URI`, and calls `save(Resource, { force: true })` or
- *   `saveAs(Resource)`; the active-editor command only runs when the payload
- *   carries no URI.
- * - `Mountain routes the $save saveAs flag to sky://workspace/saveAs`:
- *   `Workspace.rs` reads `saveAs` from `$save(uri, { saveAs })` and
- *   normalizes the Sky answer to URIComponents for `URI.revive`.
+ * - `InstallEditorAndOutput` extracts the requested URI from a string,
+ *   `{ uri }`/`{ external }`, URIComponents object or URI instance, hydrates it
+ *   through the workbench `URI`, calls `ITextFileService.save(resource,
+ *   { force: true })` / `saveAs(resource)`, and resolves the round-trip with
+ *   the returned URI text.
+ * - The active-editor `workbench.action.files.save` / `saveAs` command runs
+ *   only when the payload carries no URI.
+ * - Rest exposes `ITextFileService` under `TextFileService`/`textFileService`
+ *   (keeping `TextFile`), `Services.d.ts` declares the text-file service
+ *   keys, Sky matches the compiled `ITextFileService` shape, and Mountain
+ *   routes `$save(uri, { saveAs })` to `sky://workspace/saveAs` (cross-package
+ *   source contract checks; Rest, the compiled editor and Mountain are not
+ *   executed from Sky's test runner).
  * - `MUST` fail on any violation; no silent skip.
  *
  * ## Limits
  *
- * - Static source inspection only; it does not execute the bridge, the
- *   workbench or Mountain.
+ * - The fake `ITextFileService` returns fixed URIs; the real save dialog and
+ *   file-system writes are not executed.
  */
 
 import fs from "node:fs";
@@ -31,7 +32,16 @@ import path from "node:path";
 
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+import InstallEditorAndOutput from "../Source/Function/Sky/Bridge/InstallEditorAndOutput.js";
+
+import {
+	CreateFakeBridge,
+	CreateFakeURI,
+	InstallFakeDom,
+	InstallFakeServices,
+} from "./FakeBridge.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -42,10 +52,6 @@ const Read = (Relative: string): string =>
 
 const ExposeSource = Read(
 	"Element/Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts",
-);
-
-const BridgeSource = Read(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput.ts",
 );
 
 const ServicesSource = Read(
@@ -60,7 +66,179 @@ const TextFilesSource = Read(
 	"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/services/textfile/common/textfiles.ts",
 );
 
-describe("workspace save/saveAs target wiring", () => {
+/** Build the fake workbench, service bag and installer dependencies. */
+const BuildInstall = async () => {
+	InstallFakeDom();
+
+	const SavedURI = CreateFakeURI().parse("file:///saved.ts");
+
+	const TargetURI = CreateFakeURI().parse("file:///target.ts");
+
+	const TextFileService = {
+		save: vi.fn(async () => SavedURI),
+
+		saveAs: vi.fn(async () => TargetURI),
+	};
+
+	const Services: Record<string, unknown> = {
+		TextFileService,
+
+		URI: CreateFakeURI(),
+	};
+
+	InstallFakeServices(Services);
+
+	const Workbench = {
+		commands: { executeCommand: vi.fn(async () => true) },
+
+		env: { openUri: vi.fn(async () => true) },
+	};
+
+	const Bridge = CreateFakeBridge();
+
+	const ResolveUIRequest = vi.fn();
+
+	const OutputChannels = new Map<string, string[]>();
+
+	await InstallEditorAndOutput({
+		BuildOpenArg: (Source: unknown) => Source,
+
+		GetOrCreateChannel: (ID: string) => {
+			if (!OutputChannels.has(ID)) OutputChannels.set(ID, []);
+
+			return OutputChannels.get(ID)!;
+		},
+
+		GetWorkbench: () => Workbench as any,
+
+		Invoke: vi.fn(async () => undefined),
+
+		OutputChannels,
+
+		Register: Bridge.Register,
+
+		ResolveUIRequest,
+	});
+
+	return {
+		Bridge,
+		OutputChannels,
+		ResolveUIRequest,
+		TextFileService,
+		Workbench,
+	};
+};
+
+describe("workspace save/saveAs behavior", () => {
+	it("saves a requested URI through ITextFileService.save with force", async () => {
+		const { Bridge, ResolveUIRequest, TextFileService } =
+			await BuildInstall();
+
+		await Bridge.Emit("sky://workspace/save", {
+			Payload: { path: "/a.ts", scheme: "file" },
+
+			RequestIdentifier: "save-1",
+		});
+
+		expect(TextFileService.save).toHaveBeenCalledTimes(1);
+
+		const [Resource, Options] = TextFileService.save.mock.calls[0]!;
+
+		expect(Resource.path).toBe("/a.ts");
+
+		expect(Options).toEqual({ force: true });
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith("save-1", "file:///saved.ts");
+	});
+
+	it("extracts the URI from a { uri } wrapper and a bare string", async () => {
+		const { Bridge, ResolveUIRequest, TextFileService } =
+			await BuildInstall();
+
+		await Bridge.Emit("sky://workspace/save", {
+			Payload: { uri: { path: "/wrapped.ts", scheme: "file" } },
+
+			RequestIdentifier: "save-wrapped",
+		});
+
+		expect(TextFileService.save.mock.calls[0]![0].path).toBe("/wrapped.ts");
+
+		await Bridge.Emit("sky://workspace/save", {
+			Payload: "file:///string.ts",
+
+			RequestIdentifier: "save-string",
+		});
+
+		expect(TextFileService.save.mock.calls[1]![0].path).toBe("/string.ts");
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith(
+			"save-wrapped",
+			"file:///saved.ts",
+		);
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith(
+			"save-string",
+			"file:///saved.ts",
+		);
+	});
+
+	it("saveAs targets ITextFileService.saveAs and resolves the returned target", async () => {
+		const { Bridge, ResolveUIRequest, TextFileService } =
+			await BuildInstall();
+
+		await Bridge.Emit("sky://workspace/saveAs", {
+			Payload: { path: "/a.ts", scheme: "file" },
+
+			RequestIdentifier: "saveas-1",
+		});
+
+		expect(TextFileService.saveAs).toHaveBeenCalledTimes(1);
+
+		expect(TextFileService.saveAs.mock.calls[0]![0].path).toBe("/a.ts");
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith(
+			"saveas-1",
+			"file:///target.ts",
+		);
+	});
+
+	it("falls back to the active-editor command only when no URI is requested", async () => {
+		const { Bridge, ResolveUIRequest, TextFileService, Workbench } =
+			await BuildInstall();
+
+		await Bridge.Emit("sky://workspace/save", {
+			Payload: null,
+
+			RequestIdentifier: "save-active",
+		});
+
+		expect(TextFileService.save).not.toHaveBeenCalled();
+
+		expect(Workbench.commands.executeCommand).toHaveBeenCalledWith(
+			"workbench.action.files.save",
+		);
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith("save-active", null);
+
+		Workbench.commands.executeCommand.mockClear();
+
+		await Bridge.Emit("sky://workspace/saveAs", {
+			Payload: null,
+
+			RequestIdentifier: "saveas-active",
+		});
+
+		expect(TextFileService.saveAs).not.toHaveBeenCalled();
+
+		expect(Workbench.commands.executeCommand).toHaveBeenCalledWith(
+			"workbench.action.files.saveAs",
+		);
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith("saveas-active", null);
+	});
+});
+
+describe("save target contracts in other packages", () => {
 	it("Rest exposes ITextFileService under TextFileService/textFileService and keeps TextFile", () => {
 		expect(ExposeSource).toContain(
 			"TextFile: Resolve(InstantiationService, ITextFileService)",
@@ -73,28 +251,6 @@ describe("workspace save/saveAs target wiring", () => {
 		expect(ExposeSource).toContain(
 			"textFileService: Resolve(InstantiationService, ITextFileService)",
 		);
-	});
-
-	it("Sky resolves the payload URI and targets ITextFileService.save/saveAs", () => {
-		expect(BridgeSource).toContain("ExtractSaveURIArg");
-
-		expect(BridgeSource).toContain("ResolveSaveResource");
-
-		expect(BridgeSource).toContain("Services?.TextFileService ??");
-
-		expect(BridgeSource).toContain("Services?.TextFile;");
-
-		expect(BridgeSource).toContain(
-			'typeof TextFileService.save === "function"',
-		);
-
-		expect(BridgeSource).toContain("TextFileService.save(Resource, {");
-
-		expect(BridgeSource).toContain("TextFileService.saveAs(Resource)");
-
-		expect(BridgeSource).not.toContain("toString: () => URIArg");
-
-		expect(BridgeSource).toContain("else if (!URIArg)");
 	});
 
 	it("Sky service bag declares the text file service keys", () => {

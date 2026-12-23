@@ -1,28 +1,35 @@
 /**
- * # Sky/Test/DropFileQuickDiff.test.ts: static wiring gate for tree drop-file data and SCM quick diff.
+ * # Sky/Test/DropFileQuickDiff.test.ts: tree drop-file data and SCM quick-diff contracts.
  *
  * @module Test/DropFileQuickDiff
  *
  * ## Contract
  *
- * - `tree drop-file data is retained and answered`: `Bridge.ts` keeps
- *   `TreeViewDropFiles`, reads `File.data()`, registers
- *   `SkyEvent.TreeViewResolveDropFileData`, and answers `ResolveUIRequest`
- *   with `{ buffer: EncodeBase64(...) }`; Mountain's `TreeView.rs` forwards
- *   `(destinationViewId, requestId, dataItemId)` to
- *   `sky://tree-view/resolveDropFileData` through `SendUserInterfaceRequest`.
- * - `SCM quick diff is exposed and registered`: `CELExposeAccessor.ts` imports
- *   and exposes `IQuickDiffService` as `QuickDiff`/`QuickDiffService`, and
- *   `InstallSCM.ts` registers the shim provider with `addQuickDiffProvider`
- *   when `hasQuickDiffProvider` is set.
- * - `channel mirrors agree`: `SkyChannels.ts`, Wind's `SkyEvent.ts` and
- *   Common's `SkyEvent.rs` all carry `sky://tree-view/resolveDropFileData`.
+ * - `InstallSCM` registers a contributed quick-diff provider on
+ *   `sky://scm/command` `registerQuickDiffProvider` with
+ *   `IQuickDiffService.addQuickDiffProvider` (`kind: "contributed"`,
+ *   `id`, `label`, `rootUri`, `selector`); its `getOriginalResource`
+ *   forwards `cocoon:request` `quickDiff.provideOriginalResource` and
+ *   revives the returned URI; `unregisterQuickDiffProvider` disposes it.
+ * - `Bridge.ts` retains `tree.handleDrop` files in `TreeViewDropFiles`,
+ *   reads `File.data()`, registers `SkyEvent.TreeViewResolveDropFileData`,
+ *   answers `ResolveUIRequest` with `{ buffer: EncodeBase64(...) }` and
+ *   clears the entry when the drop settles; Mountain's `TreeView.rs`
+ *   forwards `(destinationViewId, requestId, dataItemId)` to
+ *   `sky://tree-view/resolveDropFileData` through `SendUserInterfaceRequest`
+ *   (Bridge.ts is the bridge bootstrap and Mountain is Rust: these stay
+ *   cross-package source contract checks).
+ * - The channel mirrors (`SkyChannels.ts`, Wind's `SkyEvent.ts`, Common's
+ *   `SkyEvent.rs`) agree on `sky://tree-view/resolveDropFileData`.
+ * - Rest exposes `IQuickDiffService` as `QuickDiff`/`QuickDiffService`.
  * - `MUST` fail on any violation; no silent skip.
  *
  * ## Limits
  *
- * - Static source inspection only; it does not execute the bridge or the
- *   workbench.
+ * - Drop-file retention lives inside the `Bridge.ts` install pass, which
+ *   loads every sub-installer and Tauri listener; this test pins its source
+ *   contract instead of booting the whole bridge. The SCM quick-diff half is
+ *   exercised behaviorally through `InstallSCM`.
  */
 
 import fs from "node:fs";
@@ -31,7 +38,22 @@ import path from "node:path";
 
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@tauri-apps/api/core", () => ({
+	invoke: (Command: string, Args?: unknown) =>
+		(globalThis as any).window.__TAURI_INTERNALS__.invoke(Command, Args),
+}));
+
+import InstallSCM from "../Source/Function/Sky/Bridge/InstallSCM.js";
+
+import {
+	CreateFakeBridge,
+	CreateFakeURI,
+	InstallFakeDom,
+	InstallFakeServices,
+	InstallFakeTauri,
+} from "./FakeBridge.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -50,8 +72,6 @@ const ExposeSource = Read(
 	"Element/Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts",
 );
 
-const SCMSource = Read("Element/Sky/Source/Function/Sky/Bridge/InstallSCM.ts");
-
 const SkyChannelsSource = Read(
 	"Element/Sky/Source/Function/Generated/SkyChannels.ts",
 );
@@ -64,7 +84,7 @@ const CommonEventSource = Read(
 
 const Wire = "sky://tree-view/resolveDropFileData";
 
-describe("tree drop-file data and SCM quick diff wiring", () => {
+describe("tree drop-file data contract", () => {
 	it("Sky retains drop files and answers resolveDropFileData", () => {
 		expect(BridgeSource).toContain("TreeViewDropFiles");
 
@@ -95,7 +115,7 @@ describe("tree drop-file data and SCM quick diff wiring", () => {
 		expect(TreeViewSource).not.toContain("Mountain has no transfer cache");
 	});
 
-	it("channel mirrors agree on the new wire", () => {
+	it("channel mirrors agree on the wire", () => {
 		expect(SkyChannelsSource).toContain(`"Name": "${Wire}"`);
 
 		expect(WindEventSource).toContain(
@@ -106,8 +126,102 @@ describe("tree drop-file data and SCM quick diff wiring", () => {
 			/TreeViewResolveDropFileData\s+=>\s+"sky:\/\/tree-view\/resolveDropFileData"/,
 		);
 	});
+});
 
-	it("Rest exposes IQuickDiffService and Sky registers the shim", () => {
+describe("SCM contributed quick diff behavior", () => {
+	it("registers a contributed provider, forwards getOriginalResource and disposes on unregister", async () => {
+		InstallFakeDom();
+
+		const { Calls } = InstallFakeTauri((Command, Args) => {
+			if (
+				Command === "MountainIPCInvoke" &&
+				Args?.method === "cocoon:request" &&
+				Args.params?.[0] === "quickDiff.provideOriginalResource"
+			) {
+				return { path: "/original.ts", scheme: "file" };
+			}
+
+			return undefined;
+		});
+
+		const Disposable = { dispose: vi.fn() };
+
+		const QuickDiff = {
+			addQuickDiffProvider: vi.fn(() => Disposable),
+		};
+
+		const Services: Record<string, unknown> = {
+			QuickDiff,
+
+			URI: CreateFakeURI(),
+		};
+
+		InstallFakeServices(Services);
+
+		const Bridge = CreateFakeBridge();
+
+		await InstallSCM({ Register: Bridge.Register });
+
+		await Bridge.Emit("sky://scm/command", {
+			Payload: {
+				handle: 21,
+
+				id: "contributed-qd",
+
+				label: "Contributed Quick Diff",
+
+				op: "registerQuickDiffProvider",
+
+				rootUri: { path: "/workspace", scheme: "file" },
+
+				selector: { language: "typescript" },
+			},
+
+			RequestIdentifier: "req-qd",
+		});
+
+		expect(QuickDiff.addQuickDiffProvider).toHaveBeenCalledTimes(1);
+
+		const Registration = QuickDiff.addQuickDiffProvider.mock.calls[0]![0];
+
+		expect(Registration).toMatchObject({
+			id: "contributed-qd",
+
+			kind: "contributed",
+
+			label: "Contributed Quick Diff",
+
+			selector: { language: "typescript" },
+		});
+
+		expect(Registration.rootUri.path).toBe("/workspace");
+
+		const Original = await Registration.getOriginalResource({
+			path: "/a.ts",
+
+			scheme: "file",
+		});
+
+		expect(Original.path).toBe("/original.ts");
+
+		expect(
+			Calls.some(
+				(Call) =>
+					Call.Command === "MountainIPCInvoke" &&
+					Call.Args?.method === "cocoon:request" &&
+					Call.Args.params?.[0] === "quickDiff.provideOriginalResource" &&
+					Call.Args.params?.[1]?.handle === 21,
+			),
+		).toBe(true);
+
+		await Bridge.Emit("sky://scm/command", {
+			Payload: { handle: 21, op: "unregisterQuickDiffProvider" },
+		});
+
+		expect(Disposable.dispose).toHaveBeenCalledTimes(1);
+	});
+
+	it("Rest exposes IQuickDiffService as QuickDiff and QuickDiffService", () => {
 		expect(ExposeSource).toContain("IQuickDiffService");
 
 		expect(ExposeSource).toContain("../contrib/scm/common/quickDiff.js");
@@ -115,17 +229,5 @@ describe("tree drop-file data and SCM quick diff wiring", () => {
 		expect(ExposeSource).toContain("QuickDiff:");
 
 		expect(ExposeSource).toContain("QuickDiffService:");
-
-		expect(SCMSource).toContain("addQuickDiffProvider");
-
-		expect(SCMSource).toContain("hasQuickDiffProvider");
-
-		expect(SCMSource).toContain("QuickDiffService");
-
-		expect(SCMSource).toContain("QuickDiffDisposable");
-
-		expect(SCMSource).toContain("Provider.getOriginalResource");
-
-		expect(SCMSource).toContain('kind: "primary"');
 	});
 });

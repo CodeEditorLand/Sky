@@ -1,21 +1,32 @@
 /**
- * # Sky/Test/TreeViewBridge.test.ts: static wiring gate for the tree view bridge paths.
+ * # Sky/Test/TreeViewBridge.test.ts: behavior tests for the tree-view bridge.
  *
  * @module Test/TreeViewBridge
  *
  * ## Contract
  *
- * - Tree icon: Cocoon's `TreeItemOf` preserves a vanilla `{ light, dark }` pair
- *   as `icon` + `iconDark`; Sky's `ToTreeItem` emits the workbench
- *   `{ light, dark }` URI pair when both halves resolve and keeps
- *   `iconName`/`iconDarkName`.
- * - TreeView pending attach retries until the view resolves.
+ * - `NormalizeTreeViewBadge`, `NormalizeTreeViewMessage` and
+ *   `TreeItemHandles` normalize the wire shapes the workbench reads.
+ * - `FindTreeItemByHandle`, `ApplyTreeViewExpanded`, `SetTreeViewSelection`,
+ *   `RevealTreeViewItem` and `ApplyTreeViewUiState` operate on the live
+ *   `ITreeView` descriptor: reveal expands ancestors and honours
+ *   `select`/`focus`/`expand`, and the UI-state channels set badge/message/
+ *   title/restore-state/expansion/selection.
+ * - `InstallTreeView` attaches a data provider on `cel:tree-view:create`,
+ *   fetches children through `MountainIPCInvoke` `tree:getChildren`, converts
+ *   the wire item (including the `{ light, dark }` icon pair) and relays
+ *   `cel:tree-view:items`; a create before the view resolves parks the view id
+ *   and attaches on `cel:services-ready`; `cel:tree-view:dispose` clears the
+ *   provider.
+ * - Cocoon's `TreeItemOf` preserves the vanilla `{ light, dark }` icon pair as
+ *   `icon` + `iconDark` (cross-package contract check; Cocoon is not executed
+ *   from Sky's test runner).
  * - `MUST` fail on any violation; no silent skip.
  *
  * ## Limits
  *
- * - Static source inspection only; it does not execute the bridge, the
- *   workbench or Mountain.
+ * - The fake tree view exposes only the descriptor surface the installer
+ *   writes; Monaco's tree renderer is not executed.
  */
 
 import fs from "node:fs";
@@ -24,23 +35,351 @@ import path from "node:path";
 
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+import {
+	ApplyTreeViewExpanded,
+	ApplyTreeViewUiState,
+	FindTreeItemByHandle,
+	NormalizeTreeViewBadge,
+	NormalizeTreeViewMessage,
+	RevealTreeViewItem,
+	SetTreeViewSelection,
+	TreeItemHandles,
+} from "../Source/Function/Sky/Bridge/InstallTreeView.js";
+
+import InstallTreeView from "../Source/Function/Sky/Bridge/InstallTreeView.js";
+
+import {
+	CreateFakeURI,
+	Flush,
+	InstallFakeDom,
+	InstallFakeServices,
+} from "./FakeBridge.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
 const LandRoot = path.resolve(Here, "../../..");
 
-const Read = (Relative: string): string =>
-	fs.readFileSync(path.join(LandRoot, Relative), "utf8");
+const Reverse = fs.readFileSync(
+	path.join(LandRoot, "Element/Cocoon/Source/Protocol/Reverse.ts"),
 
-const TreeView = Read(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallTreeView.ts",
+	"utf8",
 );
 
-const Reverse = Read("Element/Cocoon/Source/Protocol/Reverse.ts");
+const BuildTree = (): any => {
+	const TreeView: any = {
+		expand: vi.fn(async () => undefined),
 
-describe("Sky tree view bridge wiring", () => {
-	it("preserves the {light,dark} tree icon pair through Cocoon and Sky", () => {
+		reveal: vi.fn(),
+
+		setFocus: vi.fn(),
+
+		setSelection: vi.fn(),
+
+		tree: { collapse: vi.fn() },
+	};
+
+	const Parent: any = { handle: "parent", parent: undefined };
+
+	const Child: any = { handle: "child", parent: Parent };
+
+	Parent.children = [Child];
+
+	TreeView.root = { children: [Parent] };
+
+	TreeView.expand.mockResolvedValue(undefined);
+
+	return { Child, Parent, TreeView };
+};
+
+describe("tree-view wire normalization", () => {
+	it("normalizes badges, messages and handles", () => {
+		expect(NormalizeTreeViewBadge(3)).toEqual({ value: 3 });
+
+		expect(NormalizeTreeViewBadge("7")).toEqual({ value: 7 });
+
+		expect(NormalizeTreeViewBadge("none")).toBeUndefined();
+
+		expect(NormalizeTreeViewBadge({ tooltip: "tool", value: "2" })).toEqual(
+			{ tooltip: "tool", value: 2 },
+		);
+
+		expect(NormalizeTreeViewMessage({ value: "markdown" })).toBe(
+			"markdown",
+		);
+
+		expect(NormalizeTreeViewMessage(null)).toBeUndefined();
+
+		expect(
+			TreeItemHandles(["a", { handle: "b" }, "", { handle: "" }, 4]),
+		).toEqual(["a", "b"]);
+	});
+
+	it("finds loaded items and applies expand/selection/reveal", () => {
+		const { Child, Parent, TreeView } = BuildTree();
+
+		expect(FindTreeItemByHandle(TreeView, "child")).toBe(Child);
+
+		expect(FindTreeItemByHandle(TreeView, "missing")).toBeUndefined();
+
+		expect(ApplyTreeViewExpanded(TreeView, "parent", true)).toBe(true);
+
+		expect(TreeView.expand).toHaveBeenCalledWith([Parent]);
+
+		expect(ApplyTreeViewExpanded(TreeView, "parent", false)).toBe(true);
+
+		expect(TreeView.tree.collapse).toHaveBeenCalledWith(Parent, false);
+
+		expect(SetTreeViewSelection(TreeView, ["child"])).toBe(true);
+
+		expect(TreeView.setSelection).toHaveBeenCalledWith([Child]);
+
+		expect(SetTreeViewSelection(TreeView, [])).toBe(false);
+
+		expect(
+			RevealTreeViewItem(TreeView, "child", {
+				expand: 1,
+				focus: true,
+				select: true,
+			}),
+		).toBe(true);
+
+		expect(TreeView.reveal).toHaveBeenCalledWith(Child);
+
+		expect(TreeView.setSelection).toHaveBeenLastCalledWith([Child]);
+
+		expect(TreeView.setFocus).toHaveBeenCalledWith(Child);
+
+		expect(TreeView.expand).toHaveBeenCalledWith([Parent]);
+
+		expect(TreeView.expand).toHaveBeenCalledWith([Child]);
+
+		expect(RevealTreeViewItem(TreeView, "missing", {})).toBe(false);
+	});
+
+	it("applies the UI-state channels to the exposed tree view", () => {
+		const { TreeView } = BuildTree();
+
+		const GetServices = () => ({ TreeViewByViewId: () => TreeView });
+
+		expect(
+			ApplyTreeViewUiState(GetServices, "sky://tree-view/set-badge", {
+				badge: 5,
+
+				viewId: "v",
+			}),
+		).toBe(true);
+
+		expect(TreeView.badge).toEqual({ value: 5 });
+
+		expect(
+			ApplyTreeViewUiState(GetServices, "sky://tree-view/set-message", {
+				message: { value: "empty" },
+
+				viewId: "v",
+			}),
+		).toBe(true);
+
+		expect(TreeView.message).toBe("empty");
+
+		expect(
+			ApplyTreeViewUiState(GetServices, "sky://tree-view/set-title", {
+				description: "desc",
+
+				title: "title",
+
+				viewId: "v",
+			}),
+		).toBe(true);
+
+		expect(TreeView.title).toBe("title");
+
+		expect(TreeView.description).toBe("desc");
+
+		expect(
+			ApplyTreeViewUiState(
+				GetServices,
+
+				"sky://tree-view/restore-state",
+
+				{
+					state: {
+						Badge: 9,
+						Description: "restored",
+						Title: "restored title",
+					},
+
+					viewId: "v",
+				},
+			),
+		).toBe(true);
+
+		expect(TreeView.title).toBe("restored title");
+
+		expect(TreeView.badge).toEqual({ value: 9 });
+
+		expect(
+			ApplyTreeViewUiState(GetServices, "sky://tree-view/selection-changed", {
+				selectedHandles: ["child"],
+
+				viewId: "v",
+			}),
+		).toBe(true);
+
+		expect(TreeView.setSelection).toHaveBeenCalledWith([
+			expect.objectContaining({ handle: "child" }),
+		]);
+
+		expect(
+			ApplyTreeViewUiState(GetServices, "sky://tree-view/unknown", {
+				viewId: "v",
+			}),
+		).toBe(false);
+
+		expect(ApplyTreeViewUiState(GetServices, "sky://tree-view/set-badge", {})).toBe(
+			false,
+		);
+	});
+});
+
+describe("tree-view installer behavior", () => {
+	it("attaches a data provider, fetches children and emits the icon pair", async () => {
+		const { Dispatched, Document } = InstallFakeDom();
+
+		const URI = CreateFakeURI();
+
+		const TreeView: any = {};
+
+		const Services: Record<string, unknown> = {
+			TreeViewByViewId: (ViewID: string) =>
+				ViewID === "view" ? TreeView : null,
+
+			URI,
+		};
+
+		InstallFakeServices(Services);
+
+		const Invoke = vi.fn(async (Command: string, Args?: any) => {
+			if (Command !== "MountainIPCInvoke") return undefined;
+
+			if (Args?.method === "tree:getChildren") {
+				return {
+					items: [
+						{
+							handle: "h1",
+
+							icon: "/icons/light.svg",
+
+							iconDark: "/icons/dark.svg",
+
+							isCollapsed: true,
+
+							label: "One",
+						},
+					],
+				};
+			}
+
+			if (Args?.method === "tree:hasResolve") return { hasResolve: true };
+
+			return undefined;
+		});
+
+		await InstallTreeView({
+			GetServices: () => Services as any,
+
+			Invoke,
+		});
+
+		Document.Dispatch("cel:tree-view:create", { viewId: "view" });
+
+		expect(TreeView.dataProvider).toBeDefined();
+
+		await Flush();
+
+		expect(TreeView.hasResolve).toBe(true);
+
+		const Items = await TreeView.dataProvider.getChildren();
+
+		expect(Invoke).toHaveBeenCalledWith("MountainIPCInvoke", {
+			method: "tree:getChildren",
+
+			params: [{ treeItemHandle: "", viewId: "view" }],
+		});
+
+		expect(Items).toHaveLength(1);
+
+		expect(Items[0].label).toEqual({ label: "One" });
+
+		expect(Items[0].collapsibleState).toBe(1);
+
+		expect(Items[0].icon).toEqual({
+			dark: URI.parse("/icons/dark.svg").toJSON(),
+
+			light: URI.parse("/icons/light.svg").toJSON(),
+		});
+
+		expect(Items[0].iconDark).toEqual(
+			URI.parse("/icons/dark.svg").toJSON(),
+		);
+
+		expect(Items[0].iconDarkName).toBe("/icons/dark.svg");
+
+		expect(Items[0].iconName).toBe("/icons/light.svg");
+
+		expect(
+			Dispatched.some(
+				(Event) =>
+					Event.Target === "document" &&
+					Event.Type === "cel:tree-view:items",
+			),
+		).toBe(true);
+
+		Document.Dispatch("cel:tree-view:dispose", { viewId: "view" });
+
+		expect(TreeView.dataProvider).toBeUndefined();
+	});
+
+	it("retries a pending attach on cel:services-ready", async () => {
+		vi.useFakeTimers();
+
+		try {
+			const { Document, Window } = InstallFakeDom();
+
+			let TreeView: any = null;
+
+			const Services: Record<string, unknown> = {
+				TreeViewByViewId: () => TreeView,
+
+				Views: { onDidChangeViewVisibility: vi.fn() },
+			};
+
+			InstallFakeServices(Services);
+
+			const Invoke = vi.fn(async () => undefined);
+
+			await InstallTreeView({
+				GetServices: () => Services as any,
+
+				Invoke,
+			});
+
+			Document.Dispatch("cel:tree-view:create", { viewId: "pending" });
+
+			TreeView = {};
+
+			Window.Dispatch("cel:services-ready", undefined);
+
+			expect(TreeView.dataProvider).toBeDefined();
+		} finally {
+			vi.clearAllTimers();
+
+			vi.useRealTimers();
+		}
+	});
+
+	it("Cocoon preserves the {light,dark} tree icon pair as icon + iconDark", () => {
 		for (const Token of [
 			"const IconPair =",
 
@@ -51,40 +390,6 @@ describe("Sky tree view bridge wiring", () => {
 			"iconDark: IconDark.length > 0 ? IconDark : undefined,",
 		]) {
 			expect(Reverse, Token).toContain(Token);
-		}
-
-		for (const Token of [
-			"const IconDarkName =",
-
-			"const DarkIcon = ResolveIcon(IconDarkName);",
-
-			"dark: DarkIcon.Components,",
-
-			"light: LightIcon.Components,",
-
-			"icon: IconComponents,",
-
-			"iconDark: DarkIcon.Components,",
-
-			"iconDarkName: IconDarkName,",
-		]) {
-			expect(TreeView, Token).toContain(Token);
-		}
-	});
-
-	it("tree view pending attach retries until the view resolves", () => {
-		for (const Marker of [
-			"const PendingAttach = new Set<string>();",
-
-			"Views.onDidChangeViewVisibility(() => RetryPendingAttachments());",
-
-			"const RetryPendingAttachments = (): void => {",
-
-			"PendingAttach.add(ViewID);",
-
-			"PendingAttach.delete(ViewID)",
-		]) {
-			expect(TreeView, Marker).toContain(Marker);
 		}
 	});
 });

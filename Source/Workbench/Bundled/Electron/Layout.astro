@@ -64,6 +64,13 @@ const Disable =
 	<script type="module">
 		import { TauriInvoke } from "../../../Function/Polyfill/Tauri.js";
 
+		import {
+			InstallHost,
+			ResolveHost,
+		} from "../../../Function/Sky/Bridge.js";
+
+		InstallHost();
+
 		// Resolve the Tauri invoke handle. Two race conditions are at play:
 		//   1. ES-module script tags can execute BEFORE the Tauri runtime
 		//      has finished injecting `window.__TAURI_INTERNALS__` into the
@@ -83,6 +90,14 @@ const Disable =
 		// first time. Retry instead until either the global appears or
 		// the 5s budget is exhausted, then log the verdict.
 		function ResolveInvoke() {
+			const Host = ResolveHost();
+
+			if (Host && typeof Host.Invoke === "function") {
+				if (Host.Kind === "TauriBridge") return TauriInvoke() ?? null;
+
+				return (Command, Args) => Host!.Invoke(Command, Args);
+			}
+
 			return TauriInvoke() ?? null;
 		}
 
@@ -150,6 +165,8 @@ const Disable =
 	 -->
 	<script type="module">
 		await import("../../Electron/Wind/Preload.js");
+		const { InstallHost } = await import("../../../Function/Sky/Bridge.js");
+		InstallHost();
 		if (import.meta.env.Disable !== "true") {
 			await import("../../Electron/Bootstrap.js");
 		}

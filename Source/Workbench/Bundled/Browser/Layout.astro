@@ -19,12 +19,17 @@ import TelemetryBridge from "../../TelemetryBridge.astro";
 	</script>
 
 	<script>
-		import "./Entry";
+		import { InstallHost } from "../../../Function/Sky/Bridge.js";
 
-		import { InstallWorkbenchSkyBridge } from "../../Boot.js";
+		InstallHost();
 
-		// `Entry` awaits the bundled workbench import; install SkyBridge
-		// afterwards when the page is running under Tauri (no-op otherwise).
-		void InstallWorkbenchSkyBridge("bundled:browser");
+		void import("./Entry.js").then(async () => {
+			const { InstallWorkbenchSkyBridge } =
+				await import("../../Boot.js");
+
+			// `Entry` awaits the bundled workbench import; install SkyBridge
+			// afterwards on every route (Tauri, gRPC and browser).
+			void InstallWorkbenchSkyBridge("bundled:browser");
+		});
 	</script>
 </Fragment>

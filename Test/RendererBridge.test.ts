@@ -7,7 +7,16 @@
  *
  * - `SelectRendererBridge keeps TauriBridge for non-gRPC routes`: a default
  *   `TauriChannel` route selects `Kind: "TauriBridge"`; a `VineGRPC` or
- *   `VineGRPCWeb` route selects `Kind: "GrpcBridge"`.
+ *   `VineGRPCWeb` route selects `Kind: "GrpcBridge"`; a browser route without
+ *   Tauri/gRPC selects `Kind: "BrowserBridge"`.
+ * - `InstallHost installs the one host seam`: `globalThis.__LAND_HOST__` is the
+ *   installed host, `globalThis.__LAND_HOST_INVOKE__` is its `Invoke` port and
+ *   `ResolveHost()` returns the host.
+ * - `A Tauri VineGRPC host does not call Tauri IPC for workbench calls`: the
+ *   installed gRPC host routes `MountainIPCInvoke` to `RendererService.Call`
+ *   even when a Tauri invoke is present.
+ * - `CreateBrowserBridge exposes a host`: the browser host refuses an invoke
+ *   with an explicit error when no browser transport is installed.
  * - `CreateTauriBridge forwards invoke and listen`: `Invoke` passes the
  *   command and args to the host invoke; `Listen` registers the handler and
  *   resolves to the unlisten function.
@@ -26,11 +35,14 @@
  *   Tauri host is exercised.
  */
 
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+	CreateBrowserBridge,
 	CreateGrpcBridge,
 	CreateTauriBridge,
+	InstallHost,
+	ResolveHost,
 	SelectRendererBridge,
 	type GrpcRendererClient,
 } from "../Source/Function/Sky/Bridge.js";
@@ -48,6 +60,8 @@ function RouteOf(Transport: string) {
 		Workbench: "Static",
 	} as any;
 }
+
+const OriginalWindow = (globalThis as any).window;
 
 function CreateFakeGrpcClient(WithOpenStream = false) {
 	const Calls: {
@@ -140,6 +154,21 @@ function CreateFakeGrpcClient(WithOpenStream = false) {
 }
 
 describe("Sky RendererBridge", () => {
+	afterEach(() => {
+		const Root = globalThis as any;
+
+		delete Root.__LAND_HOST__;
+
+		delete Root.__LAND_HOST_INVOKE__;
+
+		delete Root.__TAURI_INTERNALS__;
+
+		delete Root.__TAURI__;
+
+		if (OriginalWindow === undefined) delete Root.window;
+		else Root.window = OriginalWindow;
+	});
+
 	it("SelectRendererBridge keeps TauriBridge for non-gRPC routes", () => {
 		expect(SelectRendererBridge(RouteOf("TauriChannel")).Kind).toBe(
 			"TauriBridge",
@@ -152,6 +181,70 @@ describe("Sky RendererBridge", () => {
 		expect(SelectRendererBridge(RouteOf("VineGRPCWeb")).Kind).toBe(
 			"GrpcBridge",
 		);
+
+		expect(
+			SelectRendererBridge({
+				...RouteOf("ServerWS"),
+
+				Shell: "Browser",
+			} as any).Kind,
+		).toBe("BrowserBridge");
+	});
+
+	it("InstallHost installs the one host seam", async () => {
+		const Fake = CreateFakeGrpcClient();
+
+		const Bridge = CreateGrpcBridge(Fake.Client);
+
+		const Installed = InstallHost(Bridge);
+
+		expect(ResolveHost()).toBe(Installed);
+
+		expect((globalThis as any).__LAND_HOST__).toBe(Installed);
+
+		expect((globalThis as any).__LAND_HOST_INVOKE__).toBe(
+			Installed.Invoke,
+		);
+
+		await (globalThis as any).__LAND_HOST_INVOKE__("MountainIPCInvoke", {
+			method: "commands:execute",
+
+			params: ["arg"],
+		});
+
+		expect(Fake.Calls[0]?.Method).toBe("commands:execute");
+	});
+
+	it("A Tauri VineGRPC host does not call Tauri IPC for workbench calls", async () => {
+		const Tauri = vi.fn(async () => "tauri");
+
+		(globalThis as any).window = {
+			__TAURI_INTERNALS__: { invoke: Tauri },
+		};
+
+		const Fake = CreateFakeGrpcClient();
+
+		InstallHost(CreateGrpcBridge(Fake.Client));
+
+		await (globalThis as any).__LAND_HOST__.Invoke(
+			"MountainIPCInvoke",
+
+			{ method: "file:stat", params: ["/a"] },
+		);
+
+		expect(Fake.Calls[0]?.Method).toBe("file:stat");
+
+		expect(Tauri).not.toHaveBeenCalled();
+	});
+
+	it("CreateBrowserBridge exposes a host and refuses an unavailable invoke", async () => {
+		const Bridge = CreateBrowserBridge();
+
+		expect(Bridge.Kind).toBe("BrowserBridge");
+
+		await expect(
+			Bridge.Invoke("MountainIPCInvoke", { method: "file:stat" }),
+		).rejects.toThrow(/no invoke transport/);
 	});
 
 	it("CreateTauriBridge forwards invoke and listen", async () => {

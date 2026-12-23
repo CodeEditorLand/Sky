@@ -1,6 +1,6 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { TauriInvoke } from "../../Polyfill/Tauri.js";
+import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { ToMountain } from "./Diagnostic.js";
 
@@ -79,7 +79,7 @@ const CocoonRequest = async (
 	Payload: unknown,
 ): Promise<any> => {
 	try {
-		const Call = TauriInvoke();
+		const Call = HostInvoke();
 
 		if (!Call) return undefined;
 
@@ -100,7 +100,7 @@ const MountainRequest = async (
 	Payload: unknown,
 ): Promise<any> => {
 	try {
-		const Call = TauriInvoke();
+		const Call = HostInvoke();
 
 		if (!Call) return undefined;
 
@@ -126,7 +126,7 @@ const MountainEffect = async (
 	Argument: unknown,
 ): Promise<{ ok: boolean; value?: any }> => {
 	try {
-		const Call = TauriInvoke();
+		const Call = HostInvoke();
 
 		if (typeof Call !== "function") return { ok: false };
 
@@ -149,7 +149,7 @@ const MountainEffect = async (
 /** Sends one `cocoon:notify` fire-and-forget notification to Cocoon. */
 const CocoonNotify = (Method: string, Payload: unknown): void => {
 	try {
-		const Tauri = TauriInvoke();
+		const Tauri = HostInvoke();
 
 		if (typeof Tauri !== "function") return;
 
@@ -2244,7 +2244,7 @@ export default async (Dependencies: {
 		void Poll();
 	};
 
-	if (typeof TauriInvoke() === "function") {
+	if (typeof HostInvoke() === "function") {
 		StartTestPolling();
 	}
 

@@ -32,10 +32,11 @@
  *   `land:browserproxy:proxy:installed`, loads the workbench bundle, and
  *   probes the proxy after load.
  * - Installer depth: `InstallSearch` fans out one `search:findFiles`
- *   call per include glob per folder, `InstallTasksAndDecorations` reports
- *   task completion through `customExecutionComplete` on
- *   `ITaskService.onDidStateChange`, and `InstallEditorAndOutput.OutputHide`
+ *   call per include glob per folder, and `InstallEditorAndOutput.OutputHide`
  *   closes the Output view via `IViewsService.closeView("workbench.panel.output")`.
+ * - `InstallDeadChannelListeners` defers service-dependent calls made before
+ *   `__CEL_SERVICES__` is populated and retries them once on
+ *   `cel:services-ready`.
  * - Installer depth: `InstallEditorOperations` mirrors the five
  *   `sky://editor/inset-*` channels into `cel:editor:inset-*` DOM events and
  *   relays inset messages/dispose plus data-channel and link-presentation
@@ -61,9 +62,8 @@
  *   `IFileDialogService` with the native fallback, renders modal notifications
  *   through `Dialog.prompt`, and generic-request `ShowOpenDialog`/
  *   `ShowSaveDialog` reply `UriComponents` (or `null`).
- * - Task and test follow-ups: task completion matches workbench id/identifier
- *   before an unambiguous name; the test Range uses the exposed `Range`
- *   service and TestProvider sidecar runs are handled.
+ * - Test follow-ups: the test Range uses the exposed `Range` service and
+ *   TestProvider sidecar runs are handled.
  * - Ack shapes: `WindowDialogs::SaveAll` replies the boolean `true` (matching
  *   `$saveAll`'s `Promise<boolean>`) and `ShowOpenDialog` replies `null` when
  *   cancelled.
@@ -326,7 +326,7 @@ describe("Sky workbench UI wiring", () => {
 
 		expect(ProxySource).toContain("services:");
 
-		expect(ProxySource).toContain("TauriInvoke");
+		expect(ProxySource).toContain("HostInvoke");
 
 		expect(WorkbenchSource).toContain(
 			'const WorkbenchURL = "/vs/code/browser/workbench/workbench.js";',
@@ -341,7 +341,7 @@ describe("Sky workbench UI wiring", () => {
 		expect(WorkbenchSource).toContain("land:browserproxy:workbench:error");
 	});
 
-	it("installer depth covers multi-glob search, task completion and OutputHide", () => {
+	it("installer depth covers multi-glob search and OutputHide", () => {
 		for (const Token of [
 			"search:findFiles",
 
@@ -352,10 +352,6 @@ describe("Sky workbench UI wiring", () => {
 			expect(Search, Token).toContain(Token);
 		}
 
-		for (const Token of ["customExecutionComplete", "onDidStateChange"]) {
-			expect(TasksAndDecorations, Token).toContain(Token);
-		}
-
 		for (const Token of [
 			"OutputHide",
 
@@ -364,6 +360,24 @@ describe("Sky workbench UI wiring", () => {
 			"closeView",
 		]) {
 			expect(EditorAndOutput, Token).toContain(Token);
+		}
+	});
+
+	it("dead-channel listeners defer service-dependent calls on cel:services-ready", () => {
+		const DeadChannel = Read(
+			"Element/Sky/Source/Function/Sky/Bridge/InstallDeadChannelListeners.ts",
+		);
+
+		for (const Token of [
+			"WhenService",
+
+			"cel:services-ready",
+
+			"Deferred.set",
+
+			"workspace-trust",
+		]) {
+			expect(DeadChannel, Token).toContain(Token);
 		}
 	});
 
@@ -674,30 +688,6 @@ describe("Sky workbench UI wiring", () => {
 			"UriComponents",
 		]) {
 			expect(ShowSaveDialog, Marker).toContain(Marker);
-		}
-	});
-
-	it("task completion matches workbench id before name", () => {
-		for (const Marker of [
-			"const TaskIdToName = new Map<string, TrackedTask>();",
-
-			'await RunMountainEffect("customExecutionComplete", [',
-
-			"Tasks.onDidStateChange((Event: any) => {",
-
-			"Tracked.WorkbenchId === TaskID",
-
-			"Tracked.Identifier === Identifier",
-
-			"if (NameMatches.length === 1) return NameMatches[0];",
-
-			'Kind !== "processEnded"',
-
-			'Kind !== "end"',
-
-			'Kind !== "terminated"',
-		]) {
-			expect(TasksAndDecorations, Marker).toContain(Marker);
 		}
 	});
 

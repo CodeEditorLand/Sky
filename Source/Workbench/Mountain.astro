@@ -32,8 +32,20 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 	<script type="module">
 		import { TauriInvoke } from "../Function/Polyfill/Tauri.js";
 
+		import {
+			InstallHost,
+			ResolveHost,
+		} from "../Function/Sky/Bridge.js";
+
+		InstallHost();
+
 		performance.mark("land:mountain:phase:script:start");
-		const PhaseInvoke = TauriInvoke() ?? null;
+		const PhaseHost = ResolveHost();
+
+		const PhaseInvoke =
+			PhaseHost && PhaseHost.Kind !== "TauriBridge"
+				? (Command, Args) => PhaseHost!.Invoke(Command, Args)
+				: (TauriInvoke() ?? null);
 		if (!PhaseInvoke) {
 			performance.mark("land:mountain:phase:invoke-unavailable");
 			console.warn(
@@ -160,6 +172,11 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 	<script type="module">
 		performance.mark("land:mountain:workbench:start");
 		try {
+			const { InstallHost } =
+				await import("../Function/Sky/Bridge.js");
+
+			InstallHost();
+
 			const WorkbenchURL =
 				"/Static/Application/vs/code/browser/workbench/workbench.js";
 			await import(WorkbenchURL);

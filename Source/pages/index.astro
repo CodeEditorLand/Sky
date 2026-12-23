@@ -294,13 +294,21 @@ const Worker = "/Worker.js";
 			) : WorkbenchType === "BrowserProxy" ? (
 				<BrowserProxyWorkbench />
 			) : WorkbenchType === "Browser" ? (
-				<script
-					is:inline
-					type="module"
-					src={Bust(
-						"/Static/Application/vs/code/browser/workbench/workbench.js",
-					)}
-				/>
+				<Fragment>
+					<script type="module">
+						const { InstallHost } =
+							await import("../Function/Sky/Bridge.js");
+
+						InstallHost();
+					</script>
+					<script
+						is:inline
+						type="module"
+						src={Bust(
+							"/Static/Application/vs/code/browser/workbench/workbench.js",
+						)}
+					/>
+				</Fragment>
 			) : (
 				<DefaultWorkbench />
 			)}

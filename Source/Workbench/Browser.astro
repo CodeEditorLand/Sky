@@ -7,6 +7,12 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 	<NLS />
 	<TelemetryBridge />
 
+	<script type="module">
+		const { InstallHost } = await import("../Function/Sky/Bridge.js");
+
+		InstallHost();
+	</script>
+
 	<script is:inline type="module">
 		try {
 			performance.mark("land:browser:workbench:start");

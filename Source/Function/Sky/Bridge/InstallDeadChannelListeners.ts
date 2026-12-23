@@ -17,13 +17,14 @@ import { Relay, SimpleRelay } from "./Relay.js";
  * - `MUST` re-dispatch every payload as a DOM `CustomEvent` on its `cel:<channel>` name.
  * - Workspace trust changes store the boolean in `globalThis.__CEL_WORKSPACE_TRUSTED__`, mirror it on `<html data-workspace-trusted>`, and call `WorkspaceTrust.setWorkspaceTrust(trusted)` (or `setTrust`) when the workbench exposes that service; window maximize changes store `globalThis.__CEL_WINDOW_MAXIMIZED__` and mirror it on `<html data-window-maximized>`.
  * - Configuration changes call `IConfigurationService.reloadConfiguration`; extension install/uninstall executes `workbench.extensions.action.refreshExtension`; security incidents call `INotificationService.error`/`warn`/`info`; statusbar create calls `SetOrUpdateEntry`; terminal pids are stored in `globalThis.__CEL_TERMINAL_PIDS__`.
+ * - `MUST` defer a service-backed call made before `__CEL_SERVICES__` is populated and retry it once on `cel:services-ready` (keeping the latest payload per channel), while still dispatching the DOM event immediately.
  * - Tree-view UI-state channels (`set-badge`, `set-message`, `set-title`, `restore-state`, `node-expanded`, `selection-changed`) are applied to the live workbench tree view through `ApplyTreeViewUiState` before their `cel:tree-view:*` DOM relay.
  * - `MUST NOT` throw from a listener: service calls are wrapped in `try`/`catch` and swallowed.
  *
  * ## Limits
  *
  * - Does not mint a debug adapter descriptor factory; debug start/register are DOM relays only.
- * - Does not wait for workbench services; a call made before a service exists is dropped.
+ * - Service-dependent events (configuration, extension install/uninstall, security and workspace trust) queue their latest service call and retry once on the next `cel:services-ready`; a service that never becomes ready leaves the queued call pending, and no other handler in this module retries.
  */
 // `GetServices` returns a heterogenous bag whose actual interface
 // (`CelServices`) is private to Bridge.ts. Use a structural probe
@@ -67,6 +68,58 @@ export default async (Dependencies: {
 }): Promise<void> => {
 	const { Register, GetServices, SetOrUpdateEntry } = Dependencies;
 
+	/** Latest deferred service call per channel, flushed on services-ready. */
+	const Deferred = new Map<string, () => boolean>();
+
+	let DeferredArmed = false;
+
+	/** Run one service-backed call now, or queue it for `cel:services-ready`. */
+	const WhenService = (Key: string, Run: () => boolean): void => {
+		try {
+			if (Run()) {
+				Deferred.delete(Key);
+
+				return;
+			}
+		} catch {
+			/* fall through to the deferred retry */
+		}
+
+		Deferred.set(Key, Run);
+
+		if (DeferredArmed) return;
+
+		DeferredArmed = true;
+
+		const Flush = (): void => {
+			DeferredArmed = false;
+
+			const Pending = [...Deferred.values()];
+
+			Deferred.clear();
+
+			for (const Each of Pending) {
+				try {
+					Each();
+				} catch {
+					/* one retry must not block the rest */
+				}
+			}
+		};
+
+		try {
+			if (typeof window !== "undefined") {
+				window.addEventListener("cel:services-ready", Flush, {
+					once: true,
+				});
+			}
+		} catch {
+			/* no window: the deferred call cannot be retried */
+
+			DeferredArmed = false;
+		}
+	};
+
 	// Tree-view create. The DOM handler in `Bridge.ts` reads
 	// `Detail.viewId` and binds a `dataProvider` against the
 	// workbench's `TreeViewByViewId` map - dispatching the event is
@@ -82,22 +135,26 @@ export default async (Dependencies: {
 	// listeners (editor, themes, extensions) see the new values
 	// without waiting for the next workbench tick.
 	await Register(SkyEvent.ConfigurationChanged, (Payload: unknown) => {
-		try {
-			const Config = GetServices()?.Configuration;
+		WhenService("configuration", () => {
+			try {
+				const Config = GetServices()?.Configuration;
 
-			const Reload = Config?.reloadConfiguration;
+				const Reload = Config?.reloadConfiguration;
 
-			if (typeof Reload === "function") {
+				if (typeof Reload !== "function") return false;
+
 				const Result = Reload.call(Config) as
 					{ catch?: (Handler: () => void) => unknown } | undefined;
 
 				if (Result && typeof Result.catch === "function") {
 					Result.catch(() => {});
 				}
+
+				return true;
+			} catch {
+				return false;
 			}
-		} catch {
-			/* swallow - workbench may not have Configuration yet */
-		}
+		});
 
 		Relay("cel:configuration:changed", Payload);
 	});
@@ -119,39 +176,49 @@ export default async (Dependencies: {
 	//
 	// The `CustomEvent` dispatch is kept so any Wind orchestration
 	// layer or React component can also listen at the DOM level.
-	const RefreshExtensionsView = (Services: ServicesProbe | null): void => {
+	const RefreshExtensionsView = (
+		Services: ServicesProbe | null,
+	): boolean => {
 		try {
 			const Execute = Services?.Commands?.executeCommand;
 
-			if (typeof Execute === "function") {
-				const Result = Execute.call(
-					Services!.Commands,
+			if (typeof Execute !== "function") return false;
 
-					"workbench.extensions.action.refreshExtension",
-				) as unknown;
+			const Result = Execute.call(
+				Services!.Commands,
 
-				if (
-					Result &&
-					typeof (Result as { catch?: unknown }).catch === "function"
-				) {
-					(
-						Result as { catch: (handler: () => void) => unknown }
-					).catch(() => {});
-				}
+				"workbench.extensions.action.refreshExtension",
+			) as unknown;
+
+			if (
+				Result &&
+				typeof (Result as { catch?: unknown }).catch === "function"
+			) {
+				(
+					Result as { catch: (handler: () => void) => unknown }
+				).catch(() => {});
 			}
+
+			return true;
 		} catch {
 			/* swallow - the CustomEvent dispatch below still fires */
+
+			return false;
 		}
 	};
 
 	await Register(SkyEvent.ExtensionsInstalled, (Payload: unknown) => {
-		RefreshExtensionsView(GetServices());
+		WhenService("extensions-installed", () =>
+			RefreshExtensionsView(GetServices()),
+		);
 
 		Relay("cel:extensions:installed", Payload);
 	});
 
 	await Register(SkyEvent.ExtensionsUninstalled, (Payload: unknown) => {
-		RefreshExtensionsView(GetServices());
+		WhenService("extensions-uninstalled", () =>
+			RefreshExtensionsView(GetServices()),
+		);
 
 		Relay("cel:extensions:uninstalled", Payload);
 	});
@@ -162,10 +229,12 @@ export default async (Dependencies: {
 	// to. Severity follows VS Code's MessageSeverity enum
 	// (1=Info, 2=Warning, 3=Error).
 	await Register(SkyEvent.SecurityIncident, (Payload: unknown) => {
-		try {
-			const Notification = GetServices()?.Notification;
+		WhenService("security", () => {
+			try {
+				const Notification = GetServices()?.Notification;
 
-			if (Notification) {
+				if (!Notification) return false;
+
 				const Fields = Payload as Record<string, unknown> | undefined;
 
 				const Type = String(Fields?.["type"] ?? "security");
@@ -187,11 +256,15 @@ export default async (Dependencies: {
 					Notification.warn(Message);
 				} else if (typeof Notification.info === "function") {
 					Notification.info(Message);
+				} else {
+					return false;
 				}
+
+				return true;
+			} catch {
+				return false;
 			}
-		} catch {
-			/* swallow - never throw from a security listener */
-		}
+		});
 
 		Relay("cel:security:incident", Payload);
 	});
@@ -321,21 +394,37 @@ export default async (Dependencies: {
 			}
 
 			try {
-				const Trust = (
-					GetServices() as unknown as {
-						WorkspaceTrust?: {
-							setWorkspaceTrust?: (Trusted: boolean) => unknown;
+				WhenService("workspace-trust", () => {
+					try {
+						const Trust = (
+							GetServices() as unknown as {
+								WorkspaceTrust?: {
+									setWorkspaceTrust?: (
+										Trusted: boolean,
+									) => unknown;
 
-							setTrust?: (Trusted: boolean) => unknown;
-						};
+									setTrust?: (Trusted: boolean) => unknown;
+								};
+							}
+						)?.WorkspaceTrust;
+
+						if (typeof Trust?.setWorkspaceTrust === "function") {
+							Trust.setWorkspaceTrust(Trusted);
+
+							return true;
+						}
+
+						if (typeof Trust?.setTrust === "function") {
+							Trust.setTrust(Trusted);
+
+							return true;
+						}
+
+						return false;
+					} catch {
+						return false;
 					}
-				)?.WorkspaceTrust;
-
-				if (typeof Trust?.setWorkspaceTrust === "function") {
-					Trust.setWorkspaceTrust(Trusted);
-				} else if (typeof Trust?.setTrust === "function") {
-					Trust.setTrust(Trusted);
-				}
+				});
 			} catch {
 				/* trust service may not be exposed yet */
 			}

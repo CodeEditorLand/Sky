@@ -1,18 +1,16 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { TauriInvoke } from "../../Polyfill/Tauri.js";
+import { HostInvoke } from "../../Polyfill/Host.js";
 
 /**
- * # Sky/Source/Function/Sky/Bridge/InstallTasksAndDecorations.ts: relays for task, decoration and output-channel events
+ * # Sky/Source/Function/Sky/Bridge/InstallTasksAndDecorations.ts: relays for decoration and output-channel events
  *
  * @module Sky/Bridge/InstallTasksAndDecorations
  *
  * ## Contract
  *
- * - `default(<Dependencies>) -> Promise<void>`: registers task execute/terminate handlers, editor decoration create/dispose handlers, and the six `sky://output-channel/<Action>` relays.
- * - Task handlers resolve `ITaskService` from `__CEL_SERVICES__` (`Tasks`, alias `TaskService`) and drive it with the workbench's own shape: `run(task)` / `terminate(task)` over live `Task` instances, resolved through `workbench.action.tasks.runTask` / `workbench.action.tasks.terminate` (the commands the Run Task picker uses) or via `getActiveTasks()` / `tasks()` when no command service is exposed.
- * - Task handlers `MUST` fall back to the `cel:task:execute` / `cel:task:terminate` DOM relay only when no task service (and no command service) is exposed, so an emit before the workbench starts is never lost.
- * - Task completion reporting: the bridge remembers each Mountain run id → `{ name, identifier, source, workbench task id }` in `TaskIdToName`, subscribes to `ITaskService.onDidStateChange` (when exposed) and, on a `processEnded`/`end`/`terminated` event for a remembered task, reports the completion to Mountain through the `customExecutionComplete` Track effect (`DispatchFrontendCommand`) with `{ id }` and `{ exitCode }`. That effect marks the run ended, emits `sky://task/completed` and sends `$onDidEndTaskProcess`/`$onDidEndTask` to Cocoon. Matching prefers the workbench task id and configuration identifier over the name; an ambiguous name shared by two tracked runs is not guessed. The direct `executeTask`/`run` path also reports a finite `ITaskSummary.exitCode` as a fallback; a Mountain id is reported at most once.
+ * - `default(<Dependencies>) -> Promise<void>`: registers editor decoration create/dispose handlers and the six `sky://output-channel/<Action>` relays.
+ * - `sky://task/execute` and `sky://task/terminate` listeners are removed: those wires had no live emitter (the legacy `RPC/CocoonService/Task` handlers were unreachable), and the live Track task flow uses the workbench `ITaskService` directly and reports through `sky://task/completed`.
  * - `MUST` fan batched decoration payloads out one event per entry and fall back to the bare payload when no `batch` array is present.
  * - The six `sky://output-channel/<Action>` channels relay `cel:output-channel:<Action>` through `SimpleRelay`. They are intentionally forward-compatible listeners with no Mountain emitter and no `SkyEvent` variant; they are registered from a template literal, so `Derive::SkyChannel::Extract` does not record them and they are absent from the generated `SkyChannels.ts` catalog. Add an emitter and a `SkyEvent` variant together before promoting one to the catalog.
  * - The live output hide path is `sky://output/hide` (`SkyEvent.OutputHide`), owned by `InstallEditorAndOutput.ts`; the old `sky://output-channel/hide` special case (which executed `workbench.action.closePanel`) is removed because no emitter ever targeted it.
@@ -24,16 +22,11 @@ import { TauriInvoke } from "../../Polyfill/Tauri.js";
  *
  * - Does not verify that a DOM listener exists for any `cel:*` event.
  * - Does not manage webview panels or apply edits; webview message relays live in `InstallWebView.ts`.
- * - Mountain's task run-id is unknown to the workbench: `sky://task/terminate` only carries `{id}`, so the handler remembers `{ name, identifier, source, workbench task id }` seen at execute time in a module-local map and matches active tasks by the workbench id/identifier first, then by name (or by the id itself if it is already a workbench identifier). A terminate for a task started before this module loaded cannot be matched by name; completion reporting does not guess between two tracked runs that share a name.
- * - Awaits the workbench API promise (`executeTask`/`run`/`executeCommand`) and reports a finite `ITaskSummary.exitCode` when the direct path returns one; an undefined exit code leaves completion to `onDidStateChange`. An execute rejection is reported through `ToMountain` and completes the Mountain run with `exitCode: 1` so the run does not stay `running`; a terminate rejection is logged and does not mark the run complete. A failed `DispatchFrontendCommand` is swallowed and the run stays `running` in Mountain state.
- * - Completion reporting is best-effort when the workbench event does not carry the Mountain id: the handler matches the tracked workbench task id/configuration identifier first and falls back to a name only when exactly one tracked run has that name. A task started before this module loaded cannot be matched. The report uses the existing `customExecutionComplete` effect (also recording a `CustomExecutions` row) because Track has no dedicated completion method. Without `onDidStateChange`, only the direct `executeTask`/`run` return path reports, so a task started through `workbench.action.tasks.runTask` is not reported. A terminate reports `exitCode: 0` through the same effect.
  * - Decoration change notifications from the ext host (`MainThreadDecorationsShape.$onDidChange`) are forwarded by Mountain as `sky://decorations/changed` with `{ handle, resources }`; a `null` resource list refreshes every decoration. The provider still refreshes on file/SCM/document events as a fallback.
  *
  * Because: these channel groups share the same "Mountain emits, Sky fans out via CustomEvent" shape.
  */
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
-
-import { ToMountain } from "./Diagnostic.js";
 
 /** Relay each entry of a `{ batch }` payload separately, or the payload itself. */
 const DispatchDecorationBatch = (
@@ -170,7 +163,7 @@ export default async (Dependencies: {
 			let Result: any;
 
 			try {
-				const Call = TauriInvoke();
+				const Call = HostInvoke();
 
 				if (typeof Call === "function") {
 					Result = await Call("MountainIPCInvoke", {
@@ -380,390 +373,14 @@ export default async (Dependencies: {
 		}
 	});
 
-	// Tasks - real workbench `ITaskService` calls. The previous
-	// `SimpleRelay("cel:task:execute")` / `SimpleRelay("cel:task:terminate")`
-	// were inert: nothing in the workbench consumes `cel:task:*` DOM events, so
-	// Mountain's `RPC/CocoonService/Task/ExecuteTask.rs` emit never started a
-	// task and Run Task silently no-op'd.
-	//
-	// Stock `ITaskService` has no `executeTask(definition)` / `terminate(id)`:
-	// it exposes `run(task)` / `terminate(task)` over live `Task` instances
-	// plus `getActiveTasks()` / `tasks()`. Mountain's payload is plain JSON
-	// (`{definition,id,name,source}`), so the definition is handed to the
-	// workbench's own `workbench.action.tasks.runTask` command, which resolves
-	// it into a `Task` through the task resolver before calling `run`. A direct
-	// `executeTask(definition)` is preferred when a build exposes one.
-	//
-	// Terminate only carries `{id}` (Mountain's run-id, unknown to the
-	// workbench), so the name seen at execute time is remembered in
-	// `TaskIdToName` and used to match the active task; `workbench.action.tasks.terminate`
-	// is the fallback command path.
-	//
-	// The DOM relay survives ONLY as the fallback when no task service (and no
-	// command service) is exposed yet.
-	/** Identity remembered for one Mountain run id. */
-	type TrackedTask = {
-		Identifier?: string;
-
-		Name: string;
-
-		Source?: string;
-
-		WorkbenchId?: string;
-	};
-
-	const TaskIdToName = new Map<string, TrackedTask>();
-
-	/** Mountain run ids whose completion was already reported to Mountain. */
-	const ReportedTaskIds = new Set<string>();
-
-	/** Runs one Mountain Track effect through `DispatchFrontendCommand`. */
-	const RunMountainEffect = async (
-		Command: string,
-
-		Argument: unknown,
-	): Promise<any> => {
-		try {
-			const Invoke = TauriInvoke();
-
-			if (typeof Invoke !== "function") return undefined;
-
-			return await Invoke("DispatchFrontendCommand", {
-				Argument,
-
-				Command,
-
-				argument: Argument,
-
-				command: Command,
-			});
-		} catch {
-			return undefined;
-		}
-	};
-
-	/** Reports one workbench task's completion to Mountain, at most once. */
-	const ReportTaskCompletion = async (
-		MountainID: string,
-
-		ExitCode: number,
-	): Promise<void> => {
-		if (!MountainID || ReportedTaskIds.has(MountainID)) return;
-
-		ReportedTaskIds.add(MountainID);
-
-		const Numeric = Number(MountainID);
-
-		await RunMountainEffect("customExecutionComplete", [
-			{
-				_id: `task-${MountainID}`,
-
-				id: Number.isFinite(Numeric) ? Numeric : MountainID,
-
-				taskId: `task-${MountainID}`,
-			},
-
-			{ exitCode: Number.isFinite(ExitCode) ? ExitCode : 0 },
-		]);
-	};
-
-	/** Finds the Mountain run id remembered for a workbench task event. */
-	const MountainIDOfTaskEvent = (Event: any): string | undefined => {
-		const TaskID = String(Event?.taskId ?? Event?.__task?.id ?? "");
-
-		const Name = String(
-			Event?.taskName ??
-				Event?.__task?.configurationProperties?.name ??
-				Event?.__task?.name ??
-				"",
-		);
-
-		const Identifier = String(
-			Event?.__task?.configurationProperties?.identifier ?? "",
-		);
-
-		const NameMatches: string[] = [];
-
-		for (const [ID, Tracked] of TaskIdToName) {
-			if (TaskID && (ID === TaskID || Tracked.WorkbenchId === TaskID)) {
-				return ID;
-			}
-
-			if (Identifier && Tracked.Identifier === Identifier) return ID;
-
-			if (Name && Tracked.Name === Name) NameMatches.push(ID);
-		}
-
-		if (NameMatches.length === 1) return NameMatches[0];
-
-		return undefined;
-	};
-
-	/** Records the live workbench task id/identifier for one Mountain run. */
-	const RememberWorkbenchTask = (MountainID: string, Task: any): void => {
-		const Tracked = TaskIdToName.get(MountainID);
-
-		if (!Tracked || !Task) return;
-
-		const WorkbenchID = String(Task?.id ?? "");
-
-		if (WorkbenchID) Tracked.WorkbenchId = WorkbenchID;
-
-		const Identifier = String(
-			Task?.configurationProperties?.identifier ?? "",
-		);
-
-		if (Identifier) Tracked.Identifier = Identifier;
-	};
-
-	let TaskStateSubscribed = false;
-
-	/** Subscribes once to the workbench task state feed when it is exposed. */
-	const EnsureTaskStateSubscription = (Tasks: any): void => {
-		if (TaskStateSubscribed) return;
-
-		if (typeof Tasks?.onDidStateChange !== "function") return;
-
-		TaskStateSubscribed = true;
-
-		try {
-			Tasks.onDidStateChange((Event: any) => {
-				const Kind = String(Event?.kind ?? "");
-
-				if (
-					Kind !== "processEnded" &&
-					Kind !== "end" &&
-					Kind !== "terminated"
-				) {
-					return;
-				}
-
-				const ID = MountainIDOfTaskEvent(Event);
-
-				if (!ID) return;
-
-				void ReportTaskCompletion(
-					ID,
-
-					Number(Event?.exitCode ?? 0),
-				);
-			});
-		} catch {
-			/* state feed unavailable; the direct return path still reports */
-		}
-	};
-
-	const ResolveTaskServices = (): { Commands: any; Tasks: any } => {
-		const Services = (globalThis as any).__CEL_SERVICES__ satisfies any;
-
-		return {
-			Commands: Services?.Commands,
-
-			Tasks: Services?.Tasks ?? Services?.TaskService,
-		};
-	};
-
-	/** Does this live `Task` answer to `Key` (name, identifier or id)? */
-	const MatchesTask = (Task: any, Key: string): boolean => {
-		const Properties = Task?.configurationProperties ?? {};
-
-		return (
-			String(Task?.id ?? "") === Key ||
-			String(Task?.name ?? "") === Key ||
-			String(Properties.name ?? "") === Key ||
-			String(Properties.identifier ?? "") === Key
-		);
-	};
-
-	/** Find a live `Task` matching `Key` among active, then all, tasks. */
-	const FindTask = async (Tasks: any, Key: string): Promise<any> => {
-		if (!Key) return undefined;
-
-		for (const Source of ["getActiveTasks", "tasks"]) {
-			if (typeof Tasks?.[Source] !== "function") continue;
-
-			try {
-				const List: any[] = (await Tasks[Source]()) ?? [];
-
-				const Match = List.find((Task) => MatchesTask(Task, Key));
-
-				if (Match) return Match;
-			} catch {
-				/* try the next enumeration source */
-			}
-		}
-
-		return undefined;
-	};
-
-	await Register(SkyEvent.TaskExecute, async (Payload: any) => {
-		const { Commands, Tasks } = ResolveTaskServices();
-
-		EnsureTaskStateSubscription(Tasks);
-
-		const Definition = Payload?.definition ?? Payload;
-
-		const Name = String(Payload?.name ?? Definition?.name ?? "");
-
-		const Identifier = String(
-			Payload?.identifier ??
-				Definition?.identifier ??
-				Definition?.configurationProperties?.identifier ??
-				"",
-		);
-
-		const Source = String(Payload?.source ?? Definition?.source ?? "");
-
-		if (Payload?.id !== undefined && Name) {
-			TaskIdToName.set(String(Payload.id), {
-				Identifier: Identifier || undefined,
-
-				Name,
-
-				Source: Source || undefined,
-			});
-		}
-
-		if (!Tasks && !Commands) {
-			Relay("cel:task:execute", Payload);
-
-			return;
-		}
-
-		try {
-			if (typeof Tasks?.executeTask === "function") {
-				const Summary = await Tasks.executeTask(Definition);
-
-				if (Payload?.id !== undefined) {
-					RememberWorkbenchTask(
-						String(Payload.id),
-
-						Summary?.task ?? (await FindTask(Tasks, Name)),
-					);
-
-					if (typeof Summary?.exitCode === "number") {
-						await ReportTaskCompletion(
-							String(Payload.id),
-
-							Summary.exitCode,
-						);
-					}
-				}
-
-				return;
-			}
-
-			if (typeof Commands?.executeCommand === "function") {
-				await Commands.executeCommand(
-					"workbench.action.tasks.runTask",
-
-					Name || Definition,
-				);
-
-				return;
-			}
-
-			// No command service: resolve a live Task instance by name and run it.
-			if (typeof Tasks?.run === "function") {
-				const Found = await FindTask(Tasks, Name);
-
-				if (Found) {
-					if (Payload?.id !== undefined) {
-						RememberWorkbenchTask(String(Payload.id), Found);
-					}
-
-					const Summary = await Tasks.run(Found);
-
-					if (
-						Payload?.id !== undefined &&
-						typeof Summary?.exitCode === "number"
-					) {
-						await ReportTaskCompletion(
-							String(Payload.id),
-
-							Summary.exitCode,
-						);
-					}
-				}
-			}
-		} catch (Error) {
-			ToMountain(
-				"sky-bridge",
-
-				`[Sky:Tasks] execute failed for run ${String(Payload?.id ?? "")}: ${String(Error)}`,
-			);
-
-			if (Payload?.id !== undefined) {
-				await ReportTaskCompletion(String(Payload.id), 1);
-			}
-		}
-	});
-
-	await Register(SkyEvent.TaskTerminate, async (Payload: any) => {
-		const { Commands, Tasks } = ResolveTaskServices();
-
-		const Id = String(Payload?.id ?? "");
-
-		const Tracked = TaskIdToName.get(Id);
-
-		const Key = Tracked?.Name ?? Id;
-
-		const MatchKeys = [
-			Tracked?.WorkbenchId,
-			Tracked?.Identifier,
-			Tracked?.Name,
-			Id,
-		].filter(
-			(Each): Each is string =>
-				typeof Each === "string" && Each.length > 0,
-		);
-
-		if (!Tasks && !Commands) {
-			Relay("cel:task:terminate", Payload);
-
-			return;
-		}
-
-		try {
-			if (typeof Tasks?.terminate === "function" && Key) {
-				let Active: any;
-
-				for (const MatchKey of MatchKeys) {
-					Active = await FindTask(Tasks, MatchKey);
-
-					if (Active) break;
-				}
-
-				if (Active) {
-					await Tasks.terminate(Active);
-
-					await ReportTaskCompletion(Id, 0);
-
-					TaskIdToName.delete(Id);
-
-					return;
-				}
-			}
-
-			if (typeof Commands?.executeCommand === "function" && Key) {
-				await Commands.executeCommand(
-					"workbench.action.tasks.terminate",
-
-					Key,
-				);
-
-				await ReportTaskCompletion(Id, 0);
-
-				TaskIdToName.delete(Id);
-			}
-		} catch (Error) {
-			ToMountain(
-				"sky-bridge",
-
-				`[Sky:Tasks] terminate failed for run ${Id}: ${String(Error)}`,
-			);
-		}
-	});
+	// `sky://task/execute` and `sky://task/terminate` were dead channels: their
+	// only emitters were the legacy unreachable typed gRPC handlers under
+	// `RPC/CocoonService/Task/`, while the live Track task flow starts workbench
+	// tasks through `ITaskService` and reports completion through
+	// `sky://task/completed` (relayed by `InstallDeadChannelListeners`). Both
+	// listeners were removed together with their SkyEvent entries and catalog
+	// rows; every catalog row now has a live emitter and every listener a
+	// producer.
 
 	// sky://workspace/applyEdit and sky://window/showTextDocument have real
 	// handlers in InstallEditorAndOutput.ts that wire BulkEditService and

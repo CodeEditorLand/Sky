@@ -5,13 +5,13 @@
  *
  * ## Contract
  *
- * - Installs `window.__MOUNTAIN_PROXY__` with `available` (whether a Tauri
- *   invoke function exists), `services()` (the live `__CEL_SERVICES__` bag),
- *   `invoke(Command, Args?)` (direct Tauri command), `mountain(Method, Params)`
+ * - Installs `window.__MOUNTAIN_PROXY__` with `available` (whether the
+ *   bridge-installed host invoke function exists), `services()` (the live `__CEL_SERVICES__` bag),
+ *   `invoke(Command, Args?)` (direct host command), `mountain(Method, Params)`
  *   (`MountainIPCInvoke`), `request(Method, Payload)` (`cocoon:request` via
  *   `MountainIPCInvoke`) and `notify(Method, Payload)` (`cocoon:notify`).
  * - Records `land:browserproxy:proxy:installed` when the global is installed.
- * - Every method resolves `undefined` instead of throwing when Tauri invoke or
+ * - Every method resolves `undefined` instead of throwing when the host invoke or
  *   the target bridge is unavailable.
  *
  * ## Limits
@@ -22,7 +22,7 @@
  *   keeps the existing object.
  */
 
-import { TauriInvoke } from "../../../Function/Polyfill/Tauri.js";
+import { HostInvoke } from "../../../Function/Polyfill/Host.js";
 
 /** Structural shape of the installed proxy. */
 interface MountainProxy {
@@ -39,14 +39,14 @@ interface MountainProxy {
 	services(): unknown;
 }
 
-/** Call one Tauri command, resolving `undefined` when invoke is absent. */
-const CallTauri = async (
+/** Call one host command, resolving `undefined` when invoke is absent. */
+const CallHost = async (
 	Command: string,
 
 	Args?: unknown,
 ): Promise<unknown> => {
 	try {
-		const Invoke = TauriInvoke();
+		const Invoke = HostInvoke();
 
 		if (!Invoke) return undefined;
 
@@ -56,24 +56,24 @@ const CallTauri = async (
 	}
 };
 
-/** Build the proxy object bound to the current Tauri runtime. */
+/** Build the proxy object bound to the current route-selected host. */
 const BuildProxy = (): MountainProxy => ({
-	available: typeof TauriInvoke() === "function",
+	available: typeof HostInvoke() === "function",
 
-	invoke: (Command: string, Args?: unknown) => CallTauri(Command, Args),
+	invoke: (Command: string, Args?: unknown) => CallHost(Command, Args),
 
 	mountain: (Method: string, Params: unknown[] = []) =>
-		CallTauri("MountainIPCInvoke", { method: Method, params: Params }),
+		CallHost("MountainIPCInvoke", { method: Method, params: Params }),
 
 	notify: (Method: string, Payload?: unknown) =>
-		CallTauri("MountainIPCInvoke", {
+		CallHost("MountainIPCInvoke", {
 			method: "cocoon:notify",
 
 			params: [Method, Payload],
 		}),
 
 	request: (Method: string, Payload?: unknown) =>
-		CallTauri("MountainIPCInvoke", {
+		CallHost("MountainIPCInvoke", {
 			method: "cocoon:request",
 
 			params: [Method, Payload],

@@ -1,6 +1,6 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { TauriInvoke } from "../../Polyfill/Tauri.js";
+import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { ToMountain } from "./Diagnostic.js";
 
@@ -196,7 +196,7 @@ const CloseNotebook = async (URI: unknown): Promise<void> => {
 	if (!UriValue) return;
 
 	try {
-		const Call = TauriInvoke();
+		const Call = HostInvoke();
 
 		if (!Call) return;
 
@@ -221,7 +221,7 @@ const InvokeMountain = async (
 	Params: unknown[],
 ): Promise<any> => {
 	try {
-		const Call = TauriInvoke();
+		const Call = HostInvoke();
 
 		if (typeof Call !== "function") return undefined;
 
@@ -242,7 +242,7 @@ const NotifyCocoon = async (
 	Payload: unknown,
 ): Promise<void> => {
 	try {
-		const Call = TauriInvoke();
+		const Call = HostInvoke();
 
 		if (typeof Call !== "function") return;
 
@@ -263,7 +263,7 @@ const DispatchEffect = async (
 	Argument: unknown,
 ): Promise<any> => {
 	try {
-		const Call = TauriInvoke();
+		const Call = HostInvoke();
 
 		if (typeof Call !== "function") return undefined;
 
@@ -745,7 +745,7 @@ const CocoonRequest = async (
 	Payload: unknown,
 ): Promise<unknown> => {
 	try {
-		const Call = TauriInvoke();
+		const Call = HostInvoke();
 
 		if (typeof Call !== "function") return undefined;
 

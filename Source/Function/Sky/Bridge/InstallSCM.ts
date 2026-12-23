@@ -1,6 +1,6 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { invoke as TauriInvoke } from "@tauri-apps/api/core";
+import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { Relay } from "./Relay.js";
 
@@ -90,7 +90,7 @@ export default async (Dependencies: {
 
 	// Resolve one Mountain `SendUserInterfaceRequest` round-trip. The bridge
 	// installer is not passed `ResolveUIRequest` from Bridge.ts, so invoke the
-	// same Tauri command directly; failures are non-fatal because the DOM
+	// same command through the host seam directly; failures are non-fatal because the DOM
 	// CustomEvent relay below still carries the payload.
 	const ResolveUIRequest = (
 		RequestIdentifier: string | undefined,
@@ -99,11 +99,15 @@ export default async (Dependencies: {
 	): void => {
 		if (!RequestIdentifier) return;
 
-		void TauriInvoke<void>("ResolveUIRequest", {
-			RequestID: RequestIdentifier,
+		const Call = HostInvoke();
 
-			Result,
-		}).catch(() => {});
+		if (Call) {
+			void Call<void>("ResolveUIRequest", {
+				RequestID: RequestIdentifier,
+
+				Result,
+			}).catch(() => {});
+		}
 	};
 
 	// Mountain sends `{ RequestIdentifier, Payload }` for round-trip requests
@@ -136,7 +140,11 @@ export default async (Dependencies: {
 		Payload: unknown,
 	): Promise<any> => {
 		try {
-			return await TauriInvoke("MountainIPCInvoke", {
+			const Call = HostInvoke();
+
+			if (!Call) return undefined;
+
+			return await Call("MountainIPCInvoke", {
 				method: "cocoon:request",
 
 				params: [Method, Payload],
@@ -198,7 +206,11 @@ export default async (Dependencies: {
 		Argument: unknown,
 	): Promise<{ ok: boolean; value?: any }> => {
 		try {
-			const Value = await TauriInvoke("DispatchFrontendCommand", {
+			const Call = HostInvoke();
+
+			if (!Call) return { ok: false };
+
+			const Value = await Call("DispatchFrontendCommand", {
 				Argument,
 
 				Command,
@@ -222,7 +234,11 @@ export default async (Dependencies: {
 		Payload: unknown,
 	): Promise<void> => {
 		try {
-			await TauriInvoke("MountainIPCInvoke", {
+			const Call = HostInvoke();
+
+			if (!Call) return;
+
+			await Call("MountainIPCInvoke", {
 				method: "cocoon:notify",
 
 				params: [Method, Payload],

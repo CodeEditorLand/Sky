@@ -31,6 +31,10 @@ import TelemetryBridge from "../TelemetryBridge.astro";
 
 	<!-- Wind Preload Script - Required for VSCode workbench -->
 	<script type="module">
+		const { InstallHost } = await import("../../Function/Sky/Bridge.js");
+
+		InstallHost();
+
 		await import("./Wind/Preload.js");
 	</script>
 
@@ -41,6 +45,14 @@ import TelemetryBridge from "../TelemetryBridge.astro";
 
 	<!-- Browser VSCode Workbench Script -->
 	<script type="module">
+		const { InstallHost } = await import("../../Function/Sky/Bridge.js");
+
+		InstallHost();
+
 		await import("./Workbench.js");
+
+		const { InstallWorkbenchSkyBridge } = await import("../../Boot.js");
+
+		await InstallWorkbenchSkyBridge("browserproxy");
 	</script>
 </Fragment>

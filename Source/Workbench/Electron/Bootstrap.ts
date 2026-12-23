@@ -5,7 +5,7 @@
  *
  * - When `import.meta.env["Render"] === "false"`, marks `land:bootstrap:skipped-wind-disabled` and does nothing else.
  * - Otherwise marks `land:bootstrap:start` and `land:bootstrap:done` and measures `land:bootstrap`.
- * - Fires a detached async IIFE that invokes `MountainIPCInvoke` with `Channel.NativeHostGetWebSocketConfig` and, when `port > 0` and `secret` are returned, calls `InitializeWebSocket(port, secret)`.
+ * - Fires a detached async IIFE that invokes `MountainIPCInvoke` with `Channel.NativeHostGetWebSocketConfig` through the bridge-installed `__LAND_HOST__` seam and, when `port > 0` and `secret` are returned, calls `InitializeWebSocket(port, secret)`.
  * - `MUST NOT` write to `console.*`; failures mark `land:bootstrap:error` (outer `catch`) or are swallowed (IIFE `catch`).
  * - Default-exports `{}`.
  *
@@ -37,12 +37,28 @@ if (import.meta.env["Render"] === "false") {
 		// Initialize the Mist WebSocket for the direct Sky <-> Cocoon path.
 		void (async () => {
 			try {
-				const { invoke } = await import("@tauri-apps/api/core");
+				const Host = (
+					globalThis as unknown as {
+						__LAND_HOST__?: {
+							Invoke?: <T>(
+								Command: string,
+
+								Args?: Record<string, unknown>,
+							) => Promise<T>;
+						};
+					}
+				).__LAND_HOST__;
+
+				if (!Host || typeof Host.Invoke !== "function") return;
 
 				const { default: Channel } =
 					await import("@codeeditorland/wind/Target/IPC/Channel.js");
 
-				const WSCfg = await invoke<{ port: number; secret: string }>(
+				const WSCfg = await Host.Invoke<{
+					port: number;
+
+					secret: string;
+				}>(
 					"MountainIPCInvoke",
 
 					{

@@ -88,7 +88,7 @@
  */
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { TauriInvoke } from "../../Polyfill/Tauri.js";
+import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { Relay } from "./Relay.js";
 
@@ -325,7 +325,7 @@ export default async (Dependencies: {
 	/** Tell the extension host that the user cancelled the progress with this handle. */
 	const NotifyProgressCancel = (Handle: string): void => {
 		try {
-			const Tauri = TauriInvoke();
+			const Tauri = HostInvoke();
 
 			if (typeof Tauri !== "function") return;
 
@@ -585,7 +585,7 @@ export default async (Dependencies: {
 	/** Sends one `cocoon:notify` through Mountain's generic reverse bridge. */
 	const CocoonNotify = (Method: string, Payload: unknown): void => {
 		try {
-			const Tauri = TauriInvoke();
+			const Tauri = HostInvoke();
 
 			if (typeof Tauri !== "function") return;
 
@@ -611,7 +611,7 @@ export default async (Dependencies: {
 	): Promise<boolean> => {
 		for (let Attempt = 0; Attempt < Attempts; Attempt += 1) {
 			try {
-				const Tauri = TauriInvoke();
+				const Tauri = HostInvoke();
 
 				if (typeof Tauri !== "function") return false;
 
@@ -706,7 +706,7 @@ export default async (Dependencies: {
 		Payload: unknown,
 	): Promise<{ ok: boolean; value?: any }> => {
 		try {
-			const Tauri = TauriInvoke();
+			const Tauri = HostInvoke();
 
 			if (typeof Tauri !== "function") {
 				return { ok: false };
@@ -731,7 +731,7 @@ export default async (Dependencies: {
 	): Promise<{ ok: boolean; value?: any }> => {
 		for (let Attempt = 0; Attempt < 2; Attempt += 1) {
 			try {
-				const Tauri = TauriInvoke();
+				const Tauri = HostInvoke();
 
 				if (typeof Tauri !== "function") return { ok: false };
 

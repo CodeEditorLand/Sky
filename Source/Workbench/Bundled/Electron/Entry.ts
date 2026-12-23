@@ -132,12 +132,24 @@ if (!LandDisabled) {
 			// Initialize the Mist WebSocket for the direct Sky <-> Cocoon path.
 			void (async () => {
 				try {
-					const { invoke } = await import("@tauri-apps/api/core");
+					const Host = (
+						globalThis as unknown as {
+							__LAND_HOST__?: {
+								Invoke?: <T>(
+									Command: string,
+
+									Args?: Record<string, unknown>,
+								) => Promise<T>;
+							};
+						}
+					).__LAND_HOST__;
+
+					if (!Host || typeof Host.Invoke !== "function") return;
 
 					const { default: Channel } =
 						await import("@codeeditorland/wind/Target/IPC/Channel.js");
 
-					const WSCfg = await invoke<{
+					const WSCfg = await Host.Invoke<{
 						port: number;
 
 						secret: string;

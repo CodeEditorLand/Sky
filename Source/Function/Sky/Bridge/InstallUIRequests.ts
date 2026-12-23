@@ -25,7 +25,7 @@
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { TauriInvoke } from "../../Polyfill/Tauri.js";
+import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { Relay } from "./Relay.js";
 
@@ -69,7 +69,7 @@ export default async (Dependencies: {
 		Payload: unknown,
 	): Promise<any> => {
 		try {
-			const Call = TauriInvoke();
+			const Call = HostInvoke();
 
 			if (!Call) return undefined;
 
@@ -85,7 +85,7 @@ export default async (Dependencies: {
 
 	const CocoonNotify = (Method: string, Payload: unknown): void => {
 		try {
-			const Call = TauriInvoke();
+			const Call = HostInvoke();
 
 			if (!Call) return;
 
@@ -1012,7 +1012,7 @@ export default async (Dependencies: {
 		void Poll();
 	};
 
-	if (typeof TauriInvoke() === "function") {
+	if (typeof HostInvoke() === "function") {
 		StartQuickInputPolling();
 	}
 

@@ -62,50 +62,25 @@ const Disable =
 
 		globalThis._VSCODE_PRODUCT_JSON ??= {};
 
+		// Install the route-selected host seam before the workbench entry boots:
+		// Rest's boot/enablement programs resolve their invoke through it, so a
+		// Tauri+VineGRPC route does not fall back to Tauri IPC and a browser
+		// route still has a host.
+		const {
+			InstallWorkbenchHost,
+
+			AdvanceWorkbenchLifecycle,
+
+			InstallWorkbenchSkyBridge,
+		} = await import("./Boot.js");
+
+		await InstallWorkbenchHost();
+
 		if (Variant === "electron") {
 			// Land lifecycle bookkeeping: advance Mountain to Restored and then
-			// Eventually while the workbench boots. Detached so a missing Tauri
-			// invoke bridge never delays the workbench import.
-			void (async () => {
-				try {
-					const { TauriInvoke } =
-						await import("../Function/Polyfill/Tauri.js");
-
-					const Started = performance.now();
-
-					let Invoke = TauriInvoke();
-
-					while (!Invoke && performance.now() - Started < 5000) {
-						await new Promise((Resolve) => setTimeout(Resolve, 25));
-
-						Invoke = TauriInvoke();
-					}
-
-					if (!Invoke) {
-						performance.mark("land:manifest:tauri-missing");
-
-						return;
-					}
-
-					const Call = Invoke;
-
-					const Advance = (Phase) =>
-						Call("MountainIPCInvoke", {
-							method: "lifecycle:advancePhase",
-
-							params: [Phase],
-						}).catch((Error) => {
-							console.warn(
-								`[Manifest.astro] advancePhase(${Phase}) failed:`,
-								Error,
-							);
-						});
-
-					Advance(3);
-
-					setTimeout(() => Advance(4), 1500);
-				} catch {}
-			})();
+			// Eventually while the workbench boots. Detached so a missing host
+			// invoke never delays the workbench import.
+			void AdvanceWorkbenchLifecycle("manifest");
 
 			// 1. Wind preload - sets window.vscode, process and ipcRenderer
 			//    before the Electron workbench module evaluates.
@@ -121,29 +96,17 @@ const Disable =
 			// 3. Rest workbench bundle entry (manifest.base + manifest.entry).
 			//    `EntryUrl` is assembled at runtime so Rollup never resolves it.
 			await import(/* @vite-ignore */ EntryUrl);
-
-			// 4. SkyBridge - Tauri event consumer for tree-view / SCM / debug.
-			if (import.meta.env.Disable !== "true") {
-				try {
-					const { InstallSkyBridge } =
-						await import("../Function/Sky/Bridge.js");
-
-					await InstallSkyBridge();
-
-					performance.mark("land:manifest:skybridge:installed");
-				} catch (Error) {
-					performance.mark("land:manifest:skybridge:error");
-
-					console.warn(
-						"[Manifest.astro] InstallSkyBridge failed:",
-						Error,
-					);
-				}
-			}
 		} else {
 			// browser / sessions / workbench: NLS + TelemetryBridge around the
 			// manifest entry; no Electron shim chain.
 			await import(/* @vite-ignore */ EntryUrl);
+		}
+
+		// 4. SkyBridge - event consumer for tree-view / SCM / debug on every
+		//    route (Tauri, gRPC and browser); waits for services so the
+		//    listeners are installed against a populated workbench.
+		if (import.meta.env.Disable !== "true") {
+			await InstallWorkbenchSkyBridge("manifest");
 		}
 	</script>
 </Fragment>

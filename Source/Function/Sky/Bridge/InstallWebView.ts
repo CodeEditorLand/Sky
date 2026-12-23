@@ -32,7 +32,7 @@
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { TauriInvoke } from "../../Polyfill/Tauri.js";
+import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { ToMountain } from "./Diagnostic.js";
 
@@ -732,7 +732,7 @@ export default async (Dependencies: {
 		/** Sends a `cocoon:notify` webview event to the extension host, ignoring failures. */
 		const NotifyForPanel = (Method: string, NotifyPayload: any) => {
 			try {
-				const Inv = TauriInvoke();
+				const Inv = HostInvoke();
 
 				if (typeof Inv !== "function") return;
 
@@ -1617,7 +1617,7 @@ export default async (Dependencies: {
 					// calls don't paint into a dead view.
 					const Notify = (Method: string, NotifyPayload: any) => {
 						try {
-							const Inv = TauriInvoke();
+							const Inv = HostInvoke();
 
 							if (typeof Inv !== "function") return;
 
@@ -1716,7 +1716,7 @@ export default async (Dependencies: {
 					// the view - the parked view repaints when the
 					// extension's `sky://webview/set-html` arrives.
 					try {
-						const Inv = TauriInvoke();
+						const Inv = HostInvoke();
 
 						if (typeof Inv === "function") {
 							let ResolveViewTimeout: number | undefined;

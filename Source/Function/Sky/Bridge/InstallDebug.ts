@@ -18,7 +18,7 @@
  */
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { TauriInvoke } from "../../Polyfill/Tauri.js";
+import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
@@ -734,7 +734,7 @@ export default async (Dependencies: {
 						};
 					}
 
-					const Inv = TauriInvoke();
+					const Inv = HostInvoke();
 
 					if (typeof Inv !== "function") return;
 

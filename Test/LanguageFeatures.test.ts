@@ -14,6 +14,10 @@
  * - Hover forwards `language:provideHover` with zero-based
  *   `{ line, character }`, the URI text, the hover context and a `requestId`;
  *   a cancelled token sends `language:cancelRequest` with the same id.
+ * - Semantic tokens forward `previousResultId` only when Monaco echoes the last
+ *   handle-scoped result id (`<handle>:<adapter id>`): the first full/range
+ *   request sends none, a matching result id forwards the raw adapter id, and a
+ *   stale or foreign result id sends none.
  * - Completions inflate the compressed suggest DTO letter keys and stamp the
  *   provider handle; workspace symbols query `language:provideWorkspaceSymbols`,
  *   revive `$mid` URIs and stamp `_providerHandle`.
@@ -298,6 +302,114 @@ describe("wildcard Monaco language-feature install", () => {
 		expect(Cancels[0].params[0].requestId).toBe(
 			Calls[0].params[0].requestId,
 		);
+	});
+
+	it("forwards semantic-token previousResultId only for the cached result id", async () => {
+		InstallFakeDom();
+
+		const { Registries, Services } = BuildServices();
+
+		InstallFakeServices(Services);
+
+		const Invoke = vi.fn(async (Command: string, Args?: any) => {
+			if (Command !== "MountainIPCInvoke") return undefined;
+
+			if (Args?.method === "language:provideSemanticTokens") {
+				return { _providerHandle: 7, data: [1, 2], id: 3 };
+			}
+
+			if (Args?.method === "language:provideDocumentRangeSemanticTokens") {
+				return { _providerHandle: 9, data: [4, 5], id: 0 };
+			}
+
+			return undefined;
+		});
+
+		await InstallLanguageFeatures({
+			GetServices: () => Services,
+
+			Invoke,
+		});
+
+		const Provider =
+			Registries["documentSemanticTokensProvider"]!.register.mock
+				.calls[0]![1];
+
+		const Model = { uri: { toString: () => "file:///a.ts" } };
+
+		const First = await Provider.provideDocumentSemanticTokens(
+			Model,
+
+			undefined,
+
+			TokenOf(),
+		);
+
+		expect(First.resultId).toBe("7:3");
+
+		const FullCalls = MethodCalls(Invoke, "language:provideSemanticTokens");
+
+		expect(FullCalls[0].params[0].uri).toBe("file:///a.ts");
+
+		expect(FullCalls[0].params[0].previousResultId).toBeUndefined();
+
+		await Provider.provideDocumentSemanticTokens(Model, "7:3", TokenOf());
+
+		expect(FullCalls[1].params[0].previousResultId).toBe("3");
+
+		await Provider.provideDocumentSemanticTokens(Model, "8:3", TokenOf());
+
+		expect(FullCalls[2].params[0].previousResultId).toBeUndefined();
+
+		const RangeProvider =
+			Registries["documentRangeSemanticTokensProvider"]!.register.mock
+				.calls[0]![1];
+
+		const Range = {
+			endColumn: 3,
+
+			endLineNumber: 2,
+
+			startColumn: 1,
+
+			startLineNumber: 1,
+		};
+
+		await RangeProvider.provideDocumentRangeSemanticTokens(
+			Model,
+
+			Range,
+
+			TokenOf(),
+		);
+
+		const RangeCalls = MethodCalls(
+			Invoke,
+
+			"language:provideDocumentRangeSemanticTokens",
+		);
+
+		expect(RangeCalls[0].params[0]).toMatchObject({
+			range: {
+				end: { character: 2, line: 1 },
+
+				start: { character: 0, line: 0 },
+			},
+
+			uri: "file:///a.ts",
+		});
+
+		expect(RangeCalls[0].params[0].previousResultId).toBeUndefined();
+
+		await RangeProvider.provideDocumentRangeSemanticTokens(
+			Model,
+
+			Range,
+
+			TokenOf(),
+		);
+
+		expect(RangeCalls[1].params[0].previousResultId).toBe("0");
 	});
 
 	it("inflates compressed completion DTOs and stamps the provider handle", async () => {

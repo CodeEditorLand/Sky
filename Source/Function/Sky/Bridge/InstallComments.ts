@@ -158,7 +158,7 @@
  */
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { TauriInvoke } from "../../Polyfill/Tauri.js";
+import { HostInvoke } from "../../Polyfill/Host.js";
 
 /** Minimal `ICommentService` subset the bridge writes to. */
 interface CommentServiceLike {
@@ -276,7 +276,7 @@ const CocoonRequest = async (
 	Payload: unknown,
 ): Promise<unknown> => {
 	try {
-		const Call = TauriInvoke();
+		const Call = HostInvoke();
 
 		if (!Call) return undefined;
 
@@ -297,7 +297,7 @@ const CocoonNotify = async (
 	Payload: unknown,
 ): Promise<unknown> => {
 	try {
-		const Call = TauriInvoke();
+		const Call = HostInvoke();
 
 		if (!Call) return undefined;
 
@@ -1360,7 +1360,7 @@ const ApplySeed = (Value: unknown, Synced = false): void => {
 /** Fetches Mountain's full comment snapshot and seeds the mirror. */
 const FetchSnapshot = async (): Promise<void> => {
 	try {
-		const Call = TauriInvoke();
+		const Call = HostInvoke();
 
 		if (!Call) return;
 

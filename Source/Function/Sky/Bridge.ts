@@ -21,13 +21,27 @@
  * - Installs the notebook lifecycle mirror through `Bridge/InstallNotebooks.ts`: `sky://notebook/opened`, `sky://notebook/closed` and `sky://notebook/cell-status-bar` fan out as `cel:notebook:*` DOM events, a `cel:notebook:close` DOM event forwards `{ uri }` to Mountain's `sky:notebook:closed` IPC command, and the installer binds opened notebooks to the workbench notebook services exposed on `__CEL_SERVICES__` and drives save/kernel-source-action/variable/renderer-message requests through Mountain's `sky:notebook:*` IPC commands. `sky://notebook/editor-properties-changed` and `sky://notebook/document-changed` are forwarded to Cocoon (`ExtHostNotebookEditors$acceptEditorPropertiesChanged`/`$acceptEditorViewColumns`, `ExtHostNotebookDocuments$acceptModelChanged`), and workbench `INotebookEditor` selection/visible-range listeners forward directly. The kernel channels `sky://notebook/kernel-registered`/`kernel-updated`/`kernel-removed`/`kernel-affinity` register and update workbench kernels through `INotebookKernelService` (`NotebookKernel`/`NotebookKernelService`), forward execute/cancel to `ExtHostNotebookKernels$executeCells`/`$cancelCells`, mirror selection through `$acceptNotebookAssociation`, and apply kind 8/9 output `rawEvents` to the workbench notebook model.
  * - Sets `window.__CEL_SKY_BRIDGE_CLEANUP__`, which unlistens every registered channel, and calls it on `unload`.
  * - `RendererBridge` (`TauriBridge` default, `GrpcBridge` for
- *   `Transport=VineGRPC|VineGRPCWeb`) is selected at route time by
- *   `SelectRendererBridge` from Wind's `SelectTransport(WindRoute)`: the Tauri
- *   bridge wraps the host `invoke`/`listen` unchanged, while the gRPC bridge
- *   maps `MountainIPCInvoke` to `RendererService.Call` (or the `OpenStream`
- *   session), `Listen` to `RendererService.Watch`, and falls back to the Tauri
- *   host for Tauri-only commands when one exists. `Register` listens through
- *   `Renderer.Listen`.
+ *   `Transport=VineGRPC|VineGRPCWeb`, `BrowserBridge` for a browser route
+ *   without Tauri/gRPC) is selected at route time by `SelectRendererBridge`
+ *   from Wind's `SelectTransport(WindRoute)`: the Tauri bridge wraps the host
+ *   `invoke`/`listen` unchanged, the gRPC bridge maps `MountainIPCInvoke` to
+ *   `RendererService.Call` (or the `OpenStream` session) and `Listen` to
+ *   `RendererService.Watch`, and the browser bridge uses the
+ *   `__LAND_BROWSER_HOST__` hook, a Tauri webview's event listener or DOM
+ *   events. `Register` listens through `Renderer.Listen`.
+ * - `LoadGrpcRendererClient` reads the renderer endpoint/token/shell injected by
+ *   Mountain's `WindowBuild` (`window.__LAND_GRPC_ENDPOINT__`,
+ *   `window.__LAND_GRPC_TOKEN__`, `window.__LAND_GRPC_SHELL__`), a host object
+ *   (`__LAND_HOST__.GrpcEndpoint`/`GrpcToken`) or the process environment and
+ *   passes them to `CreateGrpcChannelClient({ Endpoint, Token, Shell })`; the
+ *   token is never read from the page URL.
+ * - The selected host is installed once before workbench boot as
+ *   `globalThis.__LAND_HOST__` (the bridge object) with
+ *   `globalThis.__LAND_HOST_INVOKE__` set to its `Invoke` port: Rest's
+ *   `__LAND_HOST_INVOKE__` boot/enablement programs resolve through that host
+ *   on every route, so a Tauri route with `VineGRPC`/`VineGRPCWeb` sends
+ *   workbench calls over gRPC instead of Tauri IPC. `InstallHost()` is
+ *   idempotent and `ResolveHost()` reads the installed host.
  * - `invoke` is `CorrelateInvoke(Renderer.Invoke)`: every Mountain call carries a correlation id.
  *
  * ## Limits
@@ -50,9 +64,11 @@ import {
 	type Route,
 } from "@codeeditorland/wind/Target/Configuration/Route.js";
 
-import { invoke as TauriInvoke } from "@tauri-apps/api/core";
+import { invoke as TauriCoreInvoke } from "@tauri-apps/api/core";
 
-import { listen } from "@tauri-apps/api/event";
+import { listen as TauriEventListen } from "@tauri-apps/api/event";
+
+import { TauriInvoke as TauriHostInvoke } from "../Polyfill/Tauri.js";
 
 import { CorrelateInvoke } from "./Bridge/Correlation.js";
 
@@ -64,10 +80,10 @@ import { Relay } from "./Bridge/Relay.js";
 // RendererBridge - Tauri invoke/listen vs RendererService gRPC
 // ============================================================================
 
-/** One renderer bridge: Tauri invoke/listen today, `Vine.RendererService` when the route selects it. */
+/** One renderer bridge/host: Tauri invoke/listen, `Vine.RendererService` or the browser host. */
 export interface RendererBridge {
-	/** `TauriBridge` (default) or `GrpcBridge` (`Transport=VineGRPC|VineGRPCWeb`). */
-	readonly Kind: "TauriBridge" | "GrpcBridge";
+	/** `TauriBridge` (default), `GrpcBridge` (`Transport=VineGRPC|VineGRPCWeb`) or `BrowserBridge`. */
+	readonly Kind: "TauriBridge" | "GrpcBridge" | "BrowserBridge";
 
 	/** Invoke one Tauri-shaped command (`MountainIPCInvoke`, `ResolveUIRequest`, ...). */
 	Invoke<T = unknown>(
@@ -85,6 +101,15 @@ export interface RendererBridge {
 
 	/** Release bridge resources (the gRPC stream/client when present). */
 	Close?(): void;
+
+	/** gRPC endpoint the bridge was configured with (gRPC routes only). */
+	readonly GrpcEndpoint?: string;
+
+	/** Per-session gRPC auth token (gRPC routes only). */
+	readonly GrpcToken?: string;
+
+	/** gRPC shell selector (`Tauri`/`Browser`/`Node`). */
+	readonly GrpcShell?: string;
 }
 
 /** Tauri invoke signature the bridge needs. */
@@ -142,19 +167,15 @@ export interface GrpcRendererClient {
 	dispose?(): void;
 }
 
-/** Resolve a Tauri invoke from the host globals, or `undefined` outside Tauri. */
+/**
+ * Resolve a Tauri invoke through the one shared Tauri accessor
+ * (`Polyfill/Tauri.ts`), or `undefined` outside Tauri.
+ */
 function ResolveTauriInvoke(): RendererBridgeInvoke | undefined {
 	try {
-		const Host = (globalThis as any).window;
+		const Invoke = TauriHostInvoke();
 
-		const Invoke =
-			Host?.__TAURI__?.core?.invoke ??
-			Host?.__TAURI__?.invoke ??
-			Host?.__TAURI_INTERNALS__?.invoke;
-
-		return typeof Invoke === "function"
-			? (Invoke as RendererBridgeInvoke)
-			: undefined;
+		return Invoke ? (Invoke as RendererBridgeInvoke) : undefined;
 	} catch {
 		return undefined;
 	}
@@ -162,9 +183,9 @@ function ResolveTauriInvoke(): RendererBridgeInvoke | undefined {
 
 /** Build the unchanged Tauri bridge over the host invoke/listen. */
 export function CreateTauriBridge(
-	Invoke: RendererBridgeInvoke = TauriInvoke as unknown as RendererBridgeInvoke,
+	Invoke: RendererBridgeInvoke = TauriCoreInvoke as unknown as RendererBridgeInvoke,
 
-	Listen: RendererBridgeListen = listen as unknown as RendererBridgeListen,
+	Listen: RendererBridgeListen = TauriEventListen as unknown as RendererBridgeListen,
 ): RendererBridge {
 	return {
 		Invoke: <T>(Command: string, Args?: Record<string, unknown>) =>
@@ -180,6 +201,67 @@ export function CreateTauriBridge(
 	};
 }
 
+/**
+ * Resolve the renderer gRPC endpoint/token/shell injected by Mountain's
+ * `WindowBuild` initialization script (`window.__LAND_GRPC_*`), a host object,
+ * or the process environment. The token never comes from the page URL.
+ */
+function ResolveGrpcClientOptions(): Record<string, unknown> | undefined {
+	try {
+		const Host = globalThis as {
+			__LAND_GRPC_ENDPOINT__?: unknown;
+			__LAND_GRPC_TOKEN__?: unknown;
+			__LAND_GRPC_SHELL__?: unknown;
+			__LAND_GRPC_CA__?: unknown;
+			__LAND_HOST__?: {
+				GrpcEndpoint?: unknown;
+				GrpcToken?: unknown;
+			};
+			process?: { env?: Record<string, string | undefined> };
+		};
+
+		const Env = Host.process?.env ?? {};
+
+		const Endpoint =
+			typeof Host.__LAND_GRPC_ENDPOINT__ === "string"
+				? Host.__LAND_GRPC_ENDPOINT__
+				: typeof Host.__LAND_HOST__?.GrpcEndpoint === "string"
+					? Host.__LAND_HOST__.GrpcEndpoint
+					: Env["LAND_MOUNTAIN_GRPC"];
+
+		const Token =
+			typeof Host.__LAND_GRPC_TOKEN__ === "string"
+				? Host.__LAND_GRPC_TOKEN__
+				: typeof Host.__LAND_HOST__?.GrpcToken === "string"
+					? Host.__LAND_HOST__.GrpcToken
+					: Env["VINE_AUTH_TOKEN"];
+
+		const CaPath =
+			typeof Host.__LAND_GRPC_CA__ === "string"
+				? Host.__LAND_GRPC_CA__
+				: Env["LAND_MOUNTAIN_GRPC_CA"];
+
+		const Shell =
+			typeof Host.__LAND_GRPC_SHELL__ === "string"
+				? Host.__LAND_GRPC_SHELL__
+				: WindRoute.Shell;
+
+		const Options: Record<string, unknown> = {};
+
+		if (Endpoint) Options["Endpoint"] = Endpoint;
+
+		if (Token) Options["Token"] = Token;
+
+		if (CaPath) Options["CaPath"] = CaPath;
+
+		if (Shell) Options["Shell"] = Shell;
+
+		return Object.keys(Options).length > 0 ? Options : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
 /** Load Wind's RendererService client only when the gRPC bridge is actually selected. */
 async function LoadGrpcRendererClient(): Promise<GrpcRendererClient> {
 	const Module =
@@ -189,7 +271,7 @@ async function LoadGrpcRendererClient(): Promise<GrpcRendererClient> {
 			) => GrpcRendererClient;
 		};
 
-	return Module.CreateGrpcChannelClient();
+	return Module.CreateGrpcChannelClient(ResolveGrpcClientOptions());
 }
 
 /**
@@ -304,22 +386,180 @@ export function CreateGrpcBridge(
 	};
 }
 
+/** Resolve a browser-provided invoke/listen hook installed by a browser proxy. */
+function ResolveBrowserHost(): {
+	Invoke?: RendererBridgeInvoke;
+	Listen?: RendererBridgeListen;
+} | undefined {
+	try {
+		const Host = (globalThis as any).__LAND_BROWSER_HOST__;
+
+		return Host && typeof Host === "object" ? Host : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
 /**
- * Select the renderer bridge from the resolved route: `GrpcChannelClient`
- * (Transport `VineGRPC`/`VineGRPCWeb`) selects `GrpcBridge`; every other route
- * keeps the Tauri bridge unchanged.
+ * Build the browser host: a `__LAND_BROWSER_HOST__` hook when a browser proxy
+ * installed one, otherwise DOM `land:event:<channel>` events and an explicit
+ * invoke refusal (a Tauri invoke is used only when the page is a Tauri webview).
+ */
+export function CreateBrowserBridge(): RendererBridge {
+	return {
+		Invoke: async <T>(
+			Command: string,
+
+			Args?: Record<string, unknown>,
+		): Promise<T> => {
+			const Browser = ResolveBrowserHost();
+
+			if (typeof Browser?.Invoke === "function") {
+				return Browser.Invoke<T>(Command, Args);
+			}
+
+			const Tauri = ResolveTauriInvoke();
+
+			if (Tauri) return Tauri<T>(Command, Args);
+
+			throw new Error(
+				`Land browser host has no invoke transport for ${Command}`,
+			);
+		},
+
+		Kind: "BrowserBridge",
+
+		Listen: async <T>(
+			Channel: string,
+
+			Handler: (Event: { payload: T }) => void,
+		) => {
+			const Browser = ResolveBrowserHost();
+
+			if (typeof Browser?.Listen === "function") {
+				return Browser.Listen(
+					Channel,
+
+					Handler as (Event: { payload: any }) => void,
+				);
+			}
+
+			if (ResolveTauriInvoke()) {
+				return TauriEventListen(
+					Channel,
+
+					Handler as (Event: { payload: any }) => void,
+				);
+			}
+
+			if (
+				typeof window !== "undefined" &&
+				typeof window.addEventListener === "function"
+			) {
+				const EventName = `land:event:${Channel}`;
+
+				const Listener = (Event: Event): void =>
+					Handler({
+						payload: (Event as CustomEvent).detail as T,
+					});
+
+				window.addEventListener(EventName, Listener);
+
+				return () => window.removeEventListener(EventName, Listener);
+			}
+
+			return () => {};
+		},
+	};
+}
+
+/**
+ * Select the renderer host from the resolved route: `GrpcChannelClient`
+ * (Transport `VineGRPC`/`VineGRPCWeb`) selects `GrpcBridge`; Tauri transports
+ * select `TauriBridge`; every other browser route gets `BrowserBridge`.
  */
 export function SelectRendererBridge(
 	SelectedRoute: Route = WindRoute,
 ): RendererBridge {
-	return SelectTransport(SelectedRoute).MainProcessService ===
-		"GrpcChannelClient"
-		? CreateGrpcBridge()
-		: CreateTauriBridge();
+	const Selection = SelectTransport(SelectedRoute);
+
+	if (Selection.MainProcessService === "GrpcChannelClient") {
+		return CreateGrpcBridge();
+	}
+
+	if (
+		Selection.Renderer === "TauriChannel" ||
+		Selection.Renderer === "TauriEvents" ||
+		Selection.MainProcessService === "TauriChannelClient" ||
+		Selection.MainProcessService === "TauriMainProcessService"
+	) {
+		return CreateTauriBridge();
+	}
+
+	return CreateBrowserBridge();
 }
 
-/** The route-selected renderer bridge (Tauri default; gRPC on VineGRPC routes). */
+/** The route-selected renderer host (Tauri default; gRPC on VineGRPC routes; browser otherwise). */
 export const Renderer = SelectRendererBridge();
+
+/** The global key the route-selected host is installed under before boot. */
+export const Host_Global = "__LAND_HOST__";
+
+/** The global key for the host's `Invoke` port (the Rest boot placeholder target). */
+export const Host_Invoke_Global = "__LAND_HOST_INVOKE__";
+
+/** Resolve the bridge-provided host installed on `globalThis`, or `undefined` before install. */
+export function ResolveHost(): RendererBridge | undefined {
+	try {
+		const Host = (globalThis as any)[Host_Global];
+
+		return Host && typeof Host.Invoke === "function"
+			? (Host as RendererBridge)
+			: undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+/**
+ * Install `Bridge` (the route-selected `Renderer` by default) as the one host
+ * seam before the workbench boots: `globalThis.__LAND_HOST__` is the host
+ * object and `globalThis.__LAND_HOST_INVOKE__` is its `Invoke` port. The gRPC
+ * endpoint/token/shell globals are copied onto the host when present.
+ */
+export function InstallHost(Bridge: RendererBridge = Renderer): RendererBridge {
+	const Root = globalThis as any;
+
+	const Host: RendererBridge = {
+		...Bridge,
+
+		...(Bridge.GrpcEndpoint === undefined &&
+		typeof Root.__LAND_GRPC_ENDPOINT__ === "string"
+			? { GrpcEndpoint: Root.__LAND_GRPC_ENDPOINT__ }
+			: {}),
+
+		...(Bridge.GrpcToken === undefined &&
+		typeof Root.__LAND_GRPC_TOKEN__ === "string"
+			? { GrpcToken: Root.__LAND_GRPC_TOKEN__ }
+			: {}),
+
+		...(Bridge.GrpcShell === undefined &&
+		typeof Root.__LAND_GRPC_SHELL__ === "string"
+			? { GrpcShell: Root.__LAND_GRPC_SHELL__ }
+			: {}),
+	};
+
+	Root[Host_Global] = Host;
+
+	Root[Host_Invoke_Global] = Host.Invoke;
+
+	return Host;
+}
+
+// Install at module evaluation so a page that imports this module before the
+// workbench entry (Manifest.astro, the Electron/Bundled layouts, Boot.ts) has
+// the host seam in place before Rest's boot program runs.
+InstallHost();
 
 // Every bridge module below receives this function as its `Invoke`
 // dependency, so wrapping it here puts a correlation id on every
@@ -2118,7 +2358,6 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		//   - DiagnosticsChanged -> InstallDiagnostics
 		//   - TreeViewCreate, StatusBarCreate -> InstallDeadChannelListeners
 		//   - TreeViewRefresh, TreeViewReveal, NativeOpenExternal -> Bridge.ts
-		//   - TaskTerminate -> InstallTasksAndDecorations
 		//   - EditorApplyEdits/OpenDocument/SaveAll, OutputReplace
 		//     -> InstallEditorAndOutput
 		//   - StatusBarDispose/DisposeEntry/SetEntry -> InstallStatusbar

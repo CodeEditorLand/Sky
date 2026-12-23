@@ -30,6 +30,11 @@ import TelemetryBridge from "../TelemetryBridge.astro";
 
 	<!-- Sequential: Preload → Bootstrap → Workbench → SkyBridge -->
 	<script type="module">
+		// Install the route-selected host seam before the preload/workbench boot
+		// so Wind's config/IPC calls use Tauri, gRPC or the browser host per route.
+		const { InstallHost } = await import("../../Function/Sky/Bridge.js");
+		InstallHost();
+
 		// 1. Wind Preload - must complete first (sets window.vscode).
 		// The module exports `Ready` rather than awaiting at top level: a
 		// module with top-level await is emitted as a zero-byte chunk, so the
@@ -38,7 +43,7 @@ import TelemetryBridge from "../TelemetryBridge.astro";
 
 		await Ready;
 
-		// 2. Wind Effect-TS Bootstrap - depends on preload
+		// 2. Wind Effect-TS Bootstrap - depends on preload and the host seam
 		await import("./Bootstrap.js");
 
 		// 3. Electron Workbench - depends on everything above; its Rest

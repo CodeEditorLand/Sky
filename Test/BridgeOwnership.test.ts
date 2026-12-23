@@ -7,8 +7,8 @@
  *
  * - `FanOut owns only channels without a dedicated installer`: the `Channels`
  *   list in `Bridge.ts` excludes `DiagnosticsChanged`, `TreeViewCreate`,
- *   `TreeViewRefresh`, `NativeOpenExternal`, `TaskTerminate`,
- *   `EditorApplyEdits`, `EditorOpenDocument`, `EditorSaveAll`, `OutputReplace`,
+ *   `TreeViewRefresh`, `NativeOpenExternal`, `EditorApplyEdits`,
+ *   `EditorOpenDocument`, `EditorSaveAll`, `OutputReplace`,
  *   `StatusBarCreate`, `StatusBarDispose`, `StatusBarDisposeEntry`,
  *   `StatusBarSetEntry`, `WebviewSetHTML` and `SCMCommand`, and keeps
  *   `ThemeChange`, `TreeViewDispose`, `TestRegistered`, `SCMProviderAdded`,
@@ -93,8 +93,6 @@ describe("Sky bridge channel ownership and wiring", () => {
 			"TreeViewRefresh",
 
 			"NativeOpenExternal",
-
-			"TaskTerminate",
 
 			"EditorApplyEdits",
 

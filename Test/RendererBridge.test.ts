@@ -15,6 +15,8 @@
  * - `A Tauri VineGRPC host does not call Tauri IPC for workbench calls`: the
  *   installed gRPC host routes `MountainIPCInvoke` to `RendererService.Call`
  *   even when a Tauri invoke is present.
+ * - `HostInvoke resolves the installed host before Tauri`: the shared
+ *   sub-installer accessor returns the installed host's invoke.
  * - `CreateBrowserBridge exposes a host`: the browser host refuses an invoke
  *   with an explicit error when no browser transport is installed.
  * - `CreateTauriBridge forwards invoke and listen`: `Invoke` passes the
@@ -46,6 +48,8 @@ import {
 	SelectRendererBridge,
 	type GrpcRendererClient,
 } from "../Source/Function/Sky/Bridge.js";
+
+import { HostInvoke } from "../Source/Function/Polyfill/Host.js";
 
 function RouteOf(Transport: string) {
 	return {
@@ -207,6 +211,24 @@ describe("Sky RendererBridge", () => {
 		);
 
 		await (globalThis as any).__LAND_HOST_INVOKE__("MountainIPCInvoke", {
+			method: "commands:execute",
+
+			params: ["arg"],
+		});
+
+		expect(Fake.Calls[0]?.Method).toBe("commands:execute");
+	});
+
+	it("HostInvoke resolves the installed host before Tauri", async () => {
+		const Fake = CreateFakeGrpcClient();
+
+		InstallHost(CreateGrpcBridge(Fake.Client));
+
+		const Invoke = HostInvoke();
+
+		expect(typeof Invoke).toBe("function");
+
+		await Invoke!("MountainIPCInvoke", {
 			method: "commands:execute",
 
 			params: ["arg"],

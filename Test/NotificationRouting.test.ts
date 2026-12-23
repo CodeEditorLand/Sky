@@ -276,7 +276,7 @@ describe("debug breakpoint routing behavior", () => {
 		});
 
 		expect(DebugService.addFunctionBreakpoint).toHaveBeenCalledWith(
-			expect.objectContaining({ name: "fn", enabled: true }),
+			expect.objectContaining({ enabled: true, name: "fn" }),
 
 			"f1",
 		);

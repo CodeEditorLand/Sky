@@ -638,11 +638,13 @@ describe("Sky RouteShell", () => {
 		for (const [Shell, Route] of Entries) {
 			expect(
 				ShellTable[Shell as keyof typeof ShellTable],
+
 				Shell,
 			).toBeDefined();
 
 			expect(
 				ShellTable[Shell as keyof typeof ShellTable].RouteID,
+
 				Shell,
 			).toBe(Route);
 		}
@@ -654,8 +656,10 @@ describe("Sky RouteShell", () => {
 		const Pages = fs.readFileSync(
 			path.resolve(
 				Root,
+
 				"../Maintain/Configuration/Source/Knowledge/Pages.rs",
 			),
+
 			"utf8",
 		);
 
@@ -685,6 +689,7 @@ describe("Sky RouteShell", () => {
 
 		expect(PackList(Env({ Pack: "  Workbench   ELECTRON " }))).toEqual([
 			"workbench",
+
 			"electron",
 		]);
 
@@ -725,12 +730,14 @@ describe("Sky RouteShell", () => {
 		for (const File of Files) {
 			expect(
 				fs.readFileSync(path.join(Root, File), "utf8"),
+
 				File,
 			).not.toMatch(/process\.env/);
 		}
 
 		const Manifest = fs.readFileSync(
 			path.join(Root, "Source/Shell/RouteShell.ts"),
+
 			"utf8",
 		);
 
@@ -748,6 +755,7 @@ describe("Sky RouteShell", () => {
 					fs
 						.readFileSync(
 							path.join(Root, "Source/pages/[...Variant].astro"),
+
 							"utf8",
 						)
 						.match(/const Shells[\s\S]*?\n\};/)?.[0] ?? ""

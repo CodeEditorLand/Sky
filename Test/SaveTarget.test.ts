@@ -122,9 +122,13 @@ const BuildInstall = async () => {
 
 	return {
 		Bridge,
+
 		OutputChannels,
+
 		ResolveUIRequest,
+
 		TextFileService,
+
 		Workbench,
 	};
 };
@@ -148,7 +152,11 @@ describe("workspace save/saveAs behavior", () => {
 
 		expect(Options).toEqual({ force: true });
 
-		expect(ResolveUIRequest).toHaveBeenCalledWith("save-1", "file:///saved.ts");
+		expect(ResolveUIRequest).toHaveBeenCalledWith(
+			"save-1",
+
+			"file:///saved.ts",
+		);
 	});
 
 	it("extracts the URI from a { uri } wrapper and a bare string", async () => {
@@ -173,11 +181,13 @@ describe("workspace save/saveAs behavior", () => {
 
 		expect(ResolveUIRequest).toHaveBeenCalledWith(
 			"save-wrapped",
+
 			"file:///saved.ts",
 		);
 
 		expect(ResolveUIRequest).toHaveBeenCalledWith(
 			"save-string",
+
 			"file:///saved.ts",
 		);
 	});
@@ -198,6 +208,7 @@ describe("workspace save/saveAs behavior", () => {
 
 		expect(ResolveUIRequest).toHaveBeenCalledWith(
 			"saveas-1",
+
 			"file:///target.ts",
 		);
 	});

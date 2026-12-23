@@ -712,15 +712,18 @@ export default async (Dependencies: {
 						.split("/")
 						.filter(Boolean)
 						.pop();
+
 					return Last && Last.length > 0 ? Last : "";
 				} catch {
 					return "";
 				}
 			})();
+
 			const DisplayLabel =
 				RootBasename && RawLabel.toLowerCase() === "git"
 					? `${RawLabel} (${RootBasename})`
 					: RawLabel;
+
 			// `IObservable<T>`-shaped fallback. The workbench's SCM viewlet
 			// reads `provider.count.get()` etc. and may also call `.read()`
 			// / `.onDidChange()` / `.map()` on the observable. This shim
@@ -764,6 +767,7 @@ export default async (Dependencies: {
 					read: Read,
 				};
 			};
+
 			const CountTotal = (): number => {
 				let Total = 0;
 
@@ -775,6 +779,7 @@ export default async (Dependencies: {
 
 				return Total;
 			};
+
 			// Real workbench observables when Rest's CELExposeAccessor exposes
 			// `observableValue` (so the workbench's autorun readers track
 			// count/commitTemplate/contextValue/...); otherwise each provider
@@ -794,22 +799,27 @@ export default async (Dependencies: {
 
 				return null;
 			};
+
 			const ObservableSuffix = SCMHandleNumber ?? SCMID;
+
 			const CountObservable = MakeObservable<number | undefined>(
 				`scm.count.${ObservableSuffix}`,
 
 				undefined,
 			);
+
 			const CommitTemplateObservable = MakeObservable<string>(
 				`scm.commitTemplate.${ObservableSuffix}`,
 
 				"",
 			);
+
 			const ContextValueObservable = MakeObservable<string | undefined>(
 				`scm.contextValue.${ObservableSuffix}`,
 
 				undefined,
 			);
+
 			const ActiveRepositoryNameObservable = MakeObservable<
 				string | undefined
 			>(
@@ -817,11 +827,13 @@ export default async (Dependencies: {
 
 				undefined,
 			);
+
 			const ActionButtonObservable = MakeObservable<any>(
 				`scm.actionButton.${ObservableSuffix}`,
 
 				undefined,
 			);
+
 			const StatusBarCommandsObservable = MakeObservable<
 				readonly unknown[]
 			>(
@@ -829,16 +841,19 @@ export default async (Dependencies: {
 
 				[],
 			);
+
 			const HistoryProviderObservable = MakeObservable<any>(
 				`scm.historyProvider.${ObservableSuffix}`,
 
 				undefined,
 			);
+
 			const ArtifactProviderObservable = MakeObservable<any>(
 				`scm.artifactProvider.${ObservableSuffix}`,
 
 				undefined,
 			);
+
 			const SetObservable = (Observable: any, Value: any): void => {
 				try {
 					Observable?.set?.(Value, undefined);
@@ -846,35 +861,56 @@ export default async (Dependencies: {
 					/* observable may be read-only or disposed */
 				}
 			};
+
 			// Mutable backing for `provider.commitTemplate` - updated from
 			// `sky://scm/provider/changed` payloads so the workbench commit
 			// input reflects the extension-set template.
 			let CommitTemplateValue = "";
+
 			let CountOverride: number | undefined = undefined;
+
 			let ContextValue: string | undefined = undefined;
+
 			let ActiveRepositoryName: string | undefined = undefined;
+
 			let ActionButton: any = undefined;
+
 			let StatusBarCommands: readonly unknown[] = [];
+
 			let AcceptInputCommand: any = undefined;
+
 			let HistoryProviderValue: any = undefined;
+
 			let ArtifactProviderValue: any = undefined;
+
 			let HistoryRefsEmitter: any = undefined;
+
 			let ArtifactChangeEmitter: any = undefined;
+
 			let HistoryCurrentRefs: any = {
 				historyItemBaseRef: undefined,
+
 				historyItemRef: undefined,
+
 				historyItemRemoteRef: undefined,
 			};
+
 			let HistoryItemRefChanges: any = {
 				added: [],
+
 				modified: [],
+
 				removed: [],
+
 				silent: true,
 			};
+
 			let QuickDiffDisposable: CelQuickDiffRegistration | undefined =
 				undefined;
+
 			let SecondaryQuickDiffDisposable:
 				CelQuickDiffRegistration | undefined = undefined;
+
 			const Provider = {
 				// Match MainThreadSCMProvider: the workbench registry key is
 				// `scm<handle>` so multi-repo providers sharing one extension
@@ -883,17 +919,27 @@ export default async (Dependencies: {
 					SCMHandleNumber !== undefined
 						? `scm${SCMHandleNumber}`
 						: SCMID,
+
 				providerId: SCMID,
+
 				label: DisplayLabel,
+
 				name: DisplayLabel,
+
 				rootUri: RootURI,
+
 				iconPath: Payload?.iconPath,
+
 				get groups() {
 					return ProviderGroupsList;
 				},
+
 				onDidChange: ChangeEmitter.event,
+
 				onDidChangeResourceGroups: ResourceGroupsEmitter.event,
+
 				onDidChangeResources: ResourcesEmitter.event,
+
 				// Derived live count - sums resources across all groups so
 				// the activity-bar badge and titlebar repo summary reflect
 				// the real pending-changes total. Shape matches stock VS
@@ -910,6 +956,7 @@ export default async (Dependencies: {
 
 						ChangeEmitter.event,
 					),
+
 				commitTemplate:
 					CommitTemplateObservable ??
 					StaticObservable<string>(
@@ -917,6 +964,7 @@ export default async (Dependencies: {
 
 						ChangeEmitter.event,
 					),
+
 				contextValue:
 					ContextValueObservable ??
 					StaticObservable<string | undefined>(
@@ -924,6 +972,7 @@ export default async (Dependencies: {
 
 						ChangeEmitter.event,
 					),
+
 				activeRepositoryName:
 					ActiveRepositoryNameObservable ??
 					StaticObservable<string | undefined>(
@@ -931,9 +980,11 @@ export default async (Dependencies: {
 
 						ChangeEmitter.event,
 					),
+
 				get acceptInputCommand() {
 					return AcceptInputCommand;
 				},
+
 				artifactProvider:
 					ArtifactProviderObservable ??
 					StaticObservable<any>(
@@ -941,6 +992,7 @@ export default async (Dependencies: {
 
 						ChangeEmitter.event,
 					),
+
 				historyProvider:
 					HistoryProviderObservable ??
 					StaticObservable<any>(
@@ -948,6 +1000,7 @@ export default async (Dependencies: {
 
 						ChangeEmitter.event,
 					),
+
 				actionButton:
 					ActionButtonObservable ??
 					StaticObservable<any>(
@@ -955,6 +1008,7 @@ export default async (Dependencies: {
 
 						ChangeEmitter.event,
 					),
+
 				statusBarCommands:
 					StatusBarCommandsObservable ??
 					StaticObservable<readonly unknown[]>(
@@ -962,7 +1016,9 @@ export default async (Dependencies: {
 
 						ChangeEmitter.event,
 					),
+
 				inputBoxTextModel: InputModel,
+
 				getOriginalResource: async (uri: any) => {
 					if (SCMHandleNumber === undefined) return null;
 
@@ -980,6 +1036,7 @@ export default async (Dependencies: {
 
 					return ToURI(Services, Result) ?? null;
 				},
+
 				dispose: () => {
 					try {
 						QuickDiffDisposable?.dispose?.();
@@ -1004,34 +1061,50 @@ export default async (Dependencies: {
 					} catch {}
 				},
 			};
+
 			const Repository = Services.SCM.registerSCMProvider(Provider);
+
 			const Shim: CelSCMShim = {
 				Groups: new Map(),
+
 				LastInputBoxValue: undefined,
+
 				Provider,
+
 				Repository,
+
 				ResourceGroupsEmitter,
+
 				SCMHandle: SCMHandleNumber,
+
 				Watchers: [],
 			};
+
 			SCMShimRegistry.set(RegistryKey, Shim);
+
 			if (SCMHandleNumber !== undefined) {
 				SCMShimByHandle.set(SCMHandleNumber, Shim);
 			}
+
 			SCMShimByRepository.set(Repository, Shim);
+
 			// Keep `ProviderGroupsList` reachable from the shim so
 			// the registerGroup handler can mutate it in place.
 			(Shim as any).ProviderGroupsList = ProviderGroupsList;
+
 			// Stash the provider's own ChangeEmitter and a commit-template
 			// setter so `sky://scm/provider/changed` can update the
 			// observable's backing value and fire the public change event.
 			(Shim as any).ChangeEmitter = ChangeEmitter;
+
 			// History/artifact setters update the backing values read by the
 			// provider observables and fire the matching emitters.
 			(Shim as any).SetHistoryCurrentRefs = (Refs: any) => {
 				HistoryCurrentRefs = {
 					historyItemBaseRef: Refs?.historyItemBaseRef,
+
 					historyItemRef: Refs?.historyItemRef,
+
 					historyItemRemoteRef: Refs?.historyItemRemoteRef,
 				};
 
@@ -1039,6 +1112,7 @@ export default async (Dependencies: {
 					HistoryRefsEmitter?.fire?.();
 				} catch {}
 			};
+
 			(Shim as any).SetHistoryItemRefChanges = (Changes: any) => {
 				HistoryItemRefChanges =
 					Changes && typeof Changes === "object"
@@ -1046,18 +1120,24 @@ export default async (Dependencies: {
 								added: Array.isArray(Changes.added)
 									? Changes.added
 									: [],
+
 								modified: Array.isArray(Changes.modified)
 									? Changes.modified
 									: [],
+
 								removed: Array.isArray(Changes.removed)
 									? Changes.removed
 									: [],
+
 								silent: Changes.silent === true,
 							}
 						: {
 								added: [],
+
 								modified: [],
+
 								removed: [],
+
 								silent: true,
 							};
 
@@ -1065,6 +1145,7 @@ export default async (Dependencies: {
 					HistoryRefsEmitter?.fire?.();
 				} catch {}
 			};
+
 			(Shim as any).SetArtifactGroups = (Groups: any) => {
 				(Shim as any).ArtifactGroups = Groups;
 
@@ -1076,11 +1157,13 @@ export default async (Dependencies: {
 					ChangeEmitter.fire();
 				} catch {}
 			};
+
 			(Shim as any).SetCommitTemplate = (Value: string) => {
 				CommitTemplateValue = Value;
 
 				SetObservable(CommitTemplateObservable, Value);
 			};
+
 			// Recompute the derived resource count observable after group
 			// resources change; a caller-supplied `Features.count` override
 			// wins until the extension clears it.
@@ -1091,6 +1174,7 @@ export default async (Dependencies: {
 					CountOverride !== undefined ? CountOverride : CountTotal(),
 				);
 			};
+
 			(Shim as any).SetCount = (Count: any) => {
 				CountOverride = typeof Count === "number" ? Count : undefined;
 
@@ -1100,6 +1184,7 @@ export default async (Dependencies: {
 					CountOverride !== undefined ? CountOverride : CountTotal(),
 				);
 			};
+
 			// Applies one `SCMProviderFeatures` object from
 			// `$scm:updateSourceControl`. Every field is optional and a missing
 			// field leaves the current backing value untouched.
@@ -1183,21 +1268,25 @@ export default async (Dependencies: {
 
 							HistoryRefsEmitter.event,
 						),
+
 						historyItemRef: StaticObservable<any>(
 							() => HistoryCurrentRefs.historyItemRef,
 
 							HistoryRefsEmitter.event,
 						),
+
 						historyItemRefChanges: StaticObservable<any>(
 							() => HistoryItemRefChanges,
 
 							HistoryRefsEmitter.event,
 						),
+
 						historyItemRemoteRef: StaticObservable<any>(
 							() => HistoryCurrentRefs.historyItemRemoteRef,
 
 							HistoryRefsEmitter.event,
 						),
+
 						provideHistoryItemChanges: async (
 							HistoryItemId: any,
 
@@ -1223,6 +1312,7 @@ export default async (Dependencies: {
 								ReviveHistoryChange(Services, Change),
 							);
 						},
+
 						provideHistoryItemRefs: async (
 							HistoryItemRefs: any,
 						) => {
@@ -1250,6 +1340,7 @@ export default async (Dependencies: {
 								icon: ReviveSCMIcon(Services, Ref?.icon),
 							}));
 						},
+
 						provideHistoryItems: async (Options: any) => {
 							if (SCMHandleNumber === undefined) return undefined;
 
@@ -1269,6 +1360,7 @@ export default async (Dependencies: {
 								ReviveHistoryItem(Services, Item),
 							);
 						},
+
 						resolveHistoryItem: async (HistoryItemId: any) => {
 							if (SCMHandleNumber === undefined) return undefined;
 
@@ -1286,6 +1378,7 @@ export default async (Dependencies: {
 
 							return ReviveHistoryItem(Services, Result);
 						},
+
 						resolveHistoryItemChangeRangeChatContext: async (
 							HistoryItemId: any,
 
@@ -1309,6 +1402,7 @@ export default async (Dependencies: {
 								},
 							);
 						},
+
 						resolveHistoryItemChatContext: async (
 							HistoryItemId: any,
 						) => {
@@ -1324,6 +1418,7 @@ export default async (Dependencies: {
 								},
 							);
 						},
+
 						resolveHistoryItemRefsCommonAncestor: async (
 							HistoryItemRefs: any,
 						) => {
@@ -1373,6 +1468,7 @@ export default async (Dependencies: {
 
 					ArtifactProviderValue ??= {
 						onDidChangeArtifacts: ArtifactChangeEmitter.event,
+
 						provideArtifactGroups: async () => {
 							if (SCMHandleNumber === undefined) return undefined;
 
@@ -1388,6 +1484,7 @@ export default async (Dependencies: {
 								ReviveArtifactGroup(Services, Group),
 							);
 						},
+
 						provideArtifacts: async (Group: any) => {
 							if (SCMHandleNumber === undefined) return undefined;
 
@@ -1550,13 +1647,16 @@ export default async (Dependencies: {
 					ChangeEmitter.fire();
 				} catch {}
 			};
+
 			// Watch the workbench repository's input box and selection so the
 			// ext host's `SourceControlInputBox.value`/`onDidChange` and
 			// `SourceControl.selected`/`onDidChangeSelection` stay live. This
 			// runs after every shim setter/emitter is stashed so the initial
 			// selection/input notifications cannot race the provider setup.
 			EnsureSCMViewWatcher(Services);
+
 			EnsureSCMRepositoryWatcher(Services);
+
 			AttachRepositoryWatchers(Shim, Services);
 		} catch (Error) {
 			// Workbench rejected the shim provider (e.g. ITextModel
@@ -1584,24 +1684,33 @@ export default async (Dependencies: {
 
 	const TryUnregisterSCMProvider = (Payload: any): void => {
 		const SCMID: string = String(Payload?.scmId ?? Payload?.id ?? "");
+
 		const SCMHandleNumber: number | undefined =
 			typeof Payload?.handle === "number" ? Payload.handle : undefined;
+
 		if (!SCMID && SCMHandleNumber === undefined) return;
+
 		// Prefer handle-keyed lookup (the multi-repo case) and fall back
 		// to the bare scmId for unregisters that arrived without a handle.
 		let Entry: CelSCMShim | undefined;
+
 		let RegistryKey: string | undefined;
+
 		if (
 			SCMHandleNumber !== undefined &&
 			SCMShimByHandle.has(SCMHandleNumber)
 		) {
 			Entry = SCMShimByHandle.get(SCMHandleNumber);
+
 			RegistryKey = `${SCMID}#${SCMHandleNumber}`;
 		} else if (SCMShimRegistry.has(SCMID)) {
 			Entry = SCMShimRegistry.get(SCMID);
+
 			RegistryKey = SCMID;
 		}
+
 		if (!Entry) return;
+
 		if (!RegistryKey) {
 			for (const [Key, Candidate] of SCMShimRegistry) {
 				if (Candidate === Entry) {
@@ -1611,28 +1720,36 @@ export default async (Dependencies: {
 				}
 			}
 		}
+
 		for (const Watcher of Entry.Watchers ?? []) {
 			try {
 				Watcher?.dispose?.();
 			} catch {}
 		}
+
 		Entry.Watchers = [];
+
 		if (
 			Entry.SCMHandle !== undefined &&
 			SelectedSCMHandle === Entry.SCMHandle
 		) {
 			NotifySelectedSourceControl(undefined);
 		}
+
 		if (Entry.Repository) {
 			SCMShimByRepository.delete(Entry.Repository);
 		}
+
 		try {
 			Entry.Repository?.dispose?.();
 		} catch {}
+
 		try {
 			Entry.Provider?.dispose?.();
 		} catch {}
+
 		if (RegistryKey) SCMShimRegistry.delete(RegistryKey);
+
 		if (Entry.SCMHandle !== undefined) {
 			SCMShimByHandle.delete(Entry.SCMHandle);
 		}
@@ -1645,11 +1762,15 @@ export default async (Dependencies: {
 	// that arrived before the producer started emitting handles.
 	const ResolveSCMShim = (Payload: any): CelSCMShim | null => {
 		const Handle = Payload?.scmHandle ?? Payload?.handle;
+
 		if (typeof Handle === "number") {
 			const ByHandle = SCMShimByHandle.get(Handle);
+
 			if (ByHandle) return ByHandle;
 		}
+
 		const SCMID = Payload?.scmId ?? Payload?.providerId;
+
 		if (typeof SCMID === "string") {
 			// With per-handle keys, `SCMID` alone is ambiguous; a bare
 			// `scmId` lookup only resolves when exactly one provider with
@@ -1657,8 +1778,11 @@ export default async (Dependencies: {
 			if (SCMShimRegistry.has(SCMID)) {
 				return SCMShimRegistry.get(SCMID) ?? null;
 			}
+
 			let SoleMatch: CelSCMShim | null = null;
+
 			let Count = 0;
+
 			for (const [Key, Shim] of SCMShimRegistry) {
 				if (Key === SCMID || Key.startsWith(`${SCMID}#`)) {
 					SoleMatch = Shim;
@@ -1666,41 +1790,64 @@ export default async (Dependencies: {
 					Count += 1;
 				}
 			}
+
 			if (Count === 1) return SoleMatch;
 		}
+
 		return null;
 	};
 
 	const TryRegisterSCMGroup = (Payload: any): void => {
 		const Services: any = (globalThis as any).__CEL_SERVICES__;
+
 		if (!Services || !Services.Emitter || !Services.URI) return;
+
 		const Shim = ResolveSCMShim(Payload);
+
 		if (!Shim) return;
+
 		const GroupHandle: string = String(Payload?.groupHandle ?? "");
+
 		const GroupID: string = String(Payload?.groupId ?? "");
+
 		if (!GroupHandle || !GroupID) return;
+
 		if (Shim.Groups.has(GroupHandle)) return;
+
 		try {
 			const ChangeEmitter = new Services.Emitter();
+
 			const ChangeResourcesEmitter = new Services.Emitter();
+
 			const GroupFeatures =
 				Payload?.features && typeof Payload.features === "object"
 					? Payload.features
 					: {};
+
 			const Group: any = {
 				id: GroupID,
+
 				label: String(Payload?.label ?? GroupID),
+
 				resources: [] as any[],
+
 				features: { hideWhenEmpty: false, ...GroupFeatures },
+
 				contextValue: GroupFeatures?.contextValue,
+
 				hideWhenEmpty: !!GroupFeatures?.hideWhenEmpty,
+
 				multiDiffEditorEnableViewChanges:
 					Payload?.multiDiffEditorEnableViewChanges === true,
+
 				onDidChange: ChangeEmitter.event,
+
 				onDidChangeResources: ChangeResourcesEmitter.event,
+
 				get provider() {
 					return Shim.Provider;
 				},
+
 				// `resourceTree` is consulted by the workbench's
 				// hierarchical view mode (and by some flat-mode code
 				// paths that pre-build the tree even when not
@@ -1710,6 +1857,7 @@ export default async (Dependencies: {
 				// without throwing. Cache per-group so repeat reads
 				// don't rebuild on every tick.
 				_resourceTree: null as any,
+
 				get resourceTree() {
 					const Self: any = this;
 
@@ -1757,6 +1905,7 @@ export default async (Dependencies: {
 						return null;
 					}
 				},
+
 				splice: (
 					Start: number,
 
@@ -1778,17 +1927,27 @@ export default async (Dependencies: {
 					ChangeResourcesEmitter.fire();
 				},
 			};
+
 			const GroupShim: CelSCMGroupShim = {
 				ChangeEmitter,
+
 				ChangeResourcesEmitter,
+
 				Group,
+
 				GroupHandle,
+
 				GroupID,
+
 				ResourceStates: [],
 			};
+
 			Shim.Groups.set(GroupHandle, GroupShim);
+
 			(Shim as any).ProviderGroupsList.push(Group);
+
 			(Shim as any).RefreshCount?.();
+
 			Shim.ResourceGroupsEmitter.fire();
 		} catch (Error) {
 			try {
@@ -1808,16 +1967,23 @@ export default async (Dependencies: {
 
 	const TryUpdateSCMGroup = (Payload: any): void => {
 		const Services: any = (globalThis as any).__CEL_SERVICES__;
+
 		if (!Services || !Services.URI) return;
+
 		const Shim = ResolveSCMShim(Payload);
+
 		if (!Shim) return;
+
 		const GroupHandle: string = String(Payload?.groupHandle ?? "");
+
 		const GroupID: string = String(Payload?.groupId ?? "");
+
 		// Mountain emits both `groupHandle` (canonical) and `groupId`
 		// (split form). Prefer handle lookup; fall back to id-scan.
 		let Group: CelSCMGroupShim | undefined = GroupHandle
 			? Shim.Groups.get(GroupHandle)
 			: undefined;
+
 		if (!Group && GroupID) {
 			for (const Candidate of Shim.Groups.values()) {
 				if (Candidate.GroupID === GroupID) {
@@ -1827,13 +1993,17 @@ export default async (Dependencies: {
 				}
 			}
 		}
+
 		if (!Group) return;
+
 		const RawStates = Array.isArray(Payload?.resourceStates)
 			? Payload.resourceStates
 			: [];
+
 		const Resources = RawStates.map((Raw: any) =>
 			BuildSCMResource(Services, Shim, Group!, Raw),
 		).filter((R: any): R is any => R !== null);
+
 		// `splice` updates the live array + fires the panel's
 		// re-render hook in one go. Replacing the contents in
 		// place preserves array identity for any cached refs.
@@ -1842,8 +2012,11 @@ export default async (Dependencies: {
 		// Passing ...Resources here would put each element into the wrong
 		// parameter slot and cause "Spread syntax requires iterable" when empty.
 		Group.Group.splice(0, Group.Group.resources.length, Resources);
+
 		Group.ResourceStates = RawStates;
+
 		(Shim as any).RefreshCount?.();
+
 		// Provider-level change notifier - the SCM viewlet's title-bar
 		// count, the activity-bar badge, and the Source Control welcome
 		// suppression all read `provider.count`/`provider.onDidChange`.
@@ -1851,12 +2024,14 @@ export default async (Dependencies: {
 		// keeps showing the stale (or "undefined") count we saw on boot.
 		try {
 			const Emitter = (Shim.Provider as any)?.onDidChange;
+
 			if (Emitter && typeof Emitter._emitter?.fire === "function") {
 				Emitter._emitter.fire();
 			}
 		} catch {
 			/* swallow - workbench may already have torn the provider down */
 		}
+
 		// Re-fire the resource-groups event too so the panel re-iterates
 		// `provider.groups`; without this, late-arriving group entries
 		// from the replay pass can end up invisible.
@@ -1867,6 +2042,7 @@ export default async (Dependencies: {
 
 	const ToURI = (Services: any, Raw: any): any => {
 		if (!Raw) return undefined;
+
 		if (typeof Raw === "string") {
 			try {
 				return Services.URI.parse(Raw);
@@ -1874,8 +2050,10 @@ export default async (Dependencies: {
 				return undefined;
 			}
 		}
+
 		if (typeof Raw === "object") {
 			if (typeof Raw.with === "function") return Raw;
+
 			if (typeof Raw.scheme === "string") {
 				try {
 					return Services.URI.from(Raw);
@@ -1883,6 +2061,7 @@ export default async (Dependencies: {
 					return undefined;
 				}
 			}
+
 			if (typeof Raw.path === "string") {
 				try {
 					return Services.URI.file(Raw.path);
@@ -1891,6 +2070,7 @@ export default async (Dependencies: {
 				}
 			}
 		}
+
 		return undefined;
 	};
 
@@ -1902,6 +2082,7 @@ export default async (Dependencies: {
 		) {
 			return ToURI(Services, Value) ?? Value;
 		}
+
 		return Value;
 	};
 
@@ -2008,13 +2189,21 @@ export default async (Dependencies: {
 		if (!Array.isArray(Raw)) {
 			return BuildSCMResource(Services, Shim, GroupShim, Raw);
 		}
+
 		const Group = GroupShim.Group;
+
 		const ResourceHandle = Raw[0];
+
 		const SourceURI = ToURI(Services, Raw[1]);
+
 		if (!SourceURI) return null;
+
 		const Icons = Array.isArray(Raw[2]) ? Raw[2] : [];
+
 		const Light = ReviveIcon(Services, Icons[0]);
+
 		const Dark = ReviveIcon(Services, Icons[1]);
+
 		return {
 			command: Raw[7],
 
@@ -2022,9 +2211,13 @@ export default async (Dependencies: {
 
 			decorations: {
 				faded: Raw[5],
+
 				icon: Light,
+
 				iconDark: Dark || Light,
+
 				strikeThrough: Raw[4],
+
 				tooltip: Raw[3],
 			},
 
@@ -2063,14 +2256,20 @@ export default async (Dependencies: {
 		Splices: any,
 	): void => {
 		if (!Array.isArray(Splices)) return;
+
 		for (const Entry of Splices) {
 			if (!Array.isArray(Entry)) continue;
+
 			const [GroupHandle, GroupSplices] = Entry;
+
 			const GroupShim = Shim.Groups.get(String(GroupHandle));
+
 			if (!GroupShim || !Array.isArray(GroupSplices)) continue;
+
 			// Reverse the sequence so earlier splices apply against the
 			// original indices, matching MainThreadSCMProvider.
 			const Ordered = [...GroupSplices].reverse();
+
 			for (const Splice of Ordered) {
 				if (!Array.isArray(Splice)) continue;
 
@@ -2100,12 +2299,16 @@ export default async (Dependencies: {
 					Resources,
 				);
 			}
+
 			GroupShim.ResourceStates = GroupShim.Group.resources.slice();
 		}
+
 		(Shim as any).RefreshCount?.();
+
 		try {
 			Shim.ResourceGroupsEmitter?.fire?.();
 		} catch {}
+
 		try {
 			(Shim as any).ChangeEmitter?.fire?.();
 		} catch {}
@@ -2117,14 +2320,19 @@ export default async (Dependencies: {
 		Features: any,
 	): void => {
 		if (!Features || typeof Features !== "object") return;
+
 		const Group: any = GroupShim.Group;
+
 		Group.features = { ...(Group.features ?? {}), ...Features };
+
 		if (typeof Features.contextValue !== "undefined") {
 			Group.contextValue = Features.contextValue;
 		}
+
 		if (typeof Features.hideWhenEmpty !== "undefined") {
 			Group.hideWhenEmpty = !!Features.hideWhenEmpty;
 		}
+
 		try {
 			GroupShim.ChangeEmitter?.fire?.();
 		} catch {}
@@ -2134,10 +2342,15 @@ export default async (Dependencies: {
 
 	const HandleSCMCommand = (Body: any): any => {
 		const Services: any = (globalThis as any).__CEL_SERVICES__;
+
 		if (!Services) return null;
+
 		const Operation = String(Body?.op ?? "");
+
 		const Shim = ResolveSCMShim(Body);
+
 		const Input: any = Shim?.Repository?.input;
+
 		switch (Operation) {
 			case "updateSourceControl": {
 				if (!Shim) return null;
@@ -2146,6 +2359,7 @@ export default async (Dependencies: {
 
 				return true;
 			}
+
 			case "registerGroups": {
 				if (!Shim) return null;
 
@@ -2170,6 +2384,7 @@ export default async (Dependencies: {
 
 				return true;
 			}
+
 			case "updateGroup": {
 				if (!Shim) return null;
 
@@ -2181,6 +2396,7 @@ export default async (Dependencies: {
 
 				return true;
 			}
+
 			case "updateGroupLabel": {
 				if (!Shim) return null;
 
@@ -2198,6 +2414,7 @@ export default async (Dependencies: {
 
 				return true;
 			}
+
 			case "unregisterGroup": {
 				if (!Shim) return null;
 
@@ -2225,6 +2442,7 @@ export default async (Dependencies: {
 
 				return true;
 			}
+
 			case "spliceResourceStates": {
 				if (!Shim) return null;
 
@@ -2232,6 +2450,7 @@ export default async (Dependencies: {
 
 				return true;
 			}
+
 			case "setInputBoxValue": {
 				if (!Shim) return null;
 
@@ -2249,6 +2468,7 @@ export default async (Dependencies: {
 
 				return true;
 			}
+
 			case "setInputBoxPlaceholder": {
 				if (!Shim || !Input) return null;
 
@@ -2258,6 +2478,7 @@ export default async (Dependencies: {
 
 				return true;
 			}
+
 			case "setInputBoxEnablement": {
 				if (!Shim || !Input) return null;
 
@@ -2267,6 +2488,7 @@ export default async (Dependencies: {
 
 				return true;
 			}
+
 			case "setInputBoxVisibility": {
 				if (!Shim || !Input) return null;
 
@@ -2276,6 +2498,7 @@ export default async (Dependencies: {
 
 				return true;
 			}
+
 			case "setValidationProviderIsEnabled": {
 				if (!Shim || !Input) return null;
 
@@ -2320,6 +2543,7 @@ export default async (Dependencies: {
 
 				return true;
 			}
+
 			case "showValidationMessage": {
 				if (!Shim || !Input) return null;
 
@@ -2333,13 +2557,16 @@ export default async (Dependencies: {
 
 				return true;
 			}
+
 			case "onDidChangeHistoryProviderCurrentHistoryItemRefs": {
 				if (!Shim) return null;
 
 				try {
 					const Refs = {
 						historyItemBaseRef: Body?.historyItemBaseRef,
+
 						historyItemRef: Body?.historyItemRef,
+
 						historyItemRemoteRef: Body?.historyItemRemoteRef,
 					};
 
@@ -2352,6 +2579,7 @@ export default async (Dependencies: {
 
 				return true;
 			}
+
 			case "onDidChangeHistoryProviderHistoryItemRefs": {
 				if (!Shim) return null;
 
@@ -2367,6 +2595,7 @@ export default async (Dependencies: {
 
 				return true;
 			}
+
 			case "onDidChangeArtifacts": {
 				if (!Shim) return null;
 
@@ -2382,6 +2611,7 @@ export default async (Dependencies: {
 
 				return true;
 			}
+
 			case "registerQuickDiffProvider": {
 				const Handle = Number(Body?.handle ?? 0);
 
@@ -2445,6 +2675,7 @@ export default async (Dependencies: {
 
 				return true;
 			}
+
 			case "unregisterQuickDiffProvider": {
 				const Handle = Number(Body?.handle ?? 0);
 
@@ -2460,16 +2691,19 @@ export default async (Dependencies: {
 
 				return true;
 			}
+
 			case "createSourceControlDiffInformation": {
 				Relay("cel:scm:quickDiff:createDiffInformation", Body);
 
 				return true;
 			}
+
 			case "disposeSourceControlDiffInformation": {
 				Relay("cel:scm:quickDiff:disposeDiffInformation", Body);
 
 				return true;
 			}
+
 			default:
 				return null;
 		}
@@ -2494,6 +2728,7 @@ export default async (Dependencies: {
 
 		ResolveUIRequest(RequestIdentifier, true);
 	});
+
 	await Register(SkyEvent.SCMUnregister, (RawPayload: any) => {
 		const { Body, RequestIdentifier } = Unwrap(RawPayload);
 
@@ -2503,6 +2738,7 @@ export default async (Dependencies: {
 
 		ResolveUIRequest(RequestIdentifier, true);
 	});
+
 	await Register(SkyEvent.SCMUpdateGroup, (RawPayload: any) => {
 		const { Body, RequestIdentifier } = Unwrap(RawPayload);
 

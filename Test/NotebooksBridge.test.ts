@@ -145,6 +145,7 @@ describe("notebook bridge installer behavior", () => {
 
 		const ModelChanged = CocoonNotify(
 			Calls,
+
 			"ExtHostNotebookDocuments$acceptModelChanged",
 		);
 
@@ -183,6 +184,7 @@ describe("notebook bridge installer behavior", () => {
 
 		const Properties = CocoonNotify(
 			Calls,
+
 			"ExtHostNotebookEditors$acceptEditorPropertiesChanged",
 		);
 
@@ -203,6 +205,7 @@ describe("notebook bridge installer behavior", () => {
 
 		const ViewColumns = CocoonNotify(
 			Calls,
+
 			"ExtHostNotebookEditors$acceptEditorViewColumns",
 		);
 
@@ -362,6 +365,7 @@ describe("notebook bridge installer behavior", () => {
 
 		const Associations = CocoonNotify(
 			Calls,
+
 			"ExtHostNotebookKernels$acceptNotebookAssociation",
 		);
 

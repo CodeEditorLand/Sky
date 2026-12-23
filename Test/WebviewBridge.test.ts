@@ -38,10 +38,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import InstallWebView from "../Source/Function/Sky/Bridge/InstallWebView.js";
 
-import {
-	CreateFakeBridge,
-	InstallFakeDom,
-} from "./FakeBridge.js";
+import { CreateFakeBridge, InstallFakeDom } from "./FakeBridge.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 

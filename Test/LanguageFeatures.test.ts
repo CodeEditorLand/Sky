@@ -138,13 +138,16 @@ const RegistryFields = [
 /** Build the exposed service bag with one fake registry per field. */
 const BuildServices = (): {
 	Registries: Record<string, { register: ReturnType<typeof vi.fn> }>;
+
 	Services: Record<string, unknown>;
+
 	Workspace: { register: ReturnType<typeof vi.fn> };
 } => {
 	const Registries: Record<string, { register: ReturnType<typeof vi.fn> }> =
 		{};
 
-	for (const Field of RegistryFields) Registries[Field] = { register: vi.fn() };
+	for (const Field of RegistryFields)
+		Registries[Field] = { register: vi.fn() };
 
 	const Workspace = { register: vi.fn() };
 
@@ -200,7 +203,8 @@ describe("wildcard Monaco language-feature install", () => {
 
 			expect(Registries[Field]!.register, Field).toHaveBeenCalledTimes(1);
 
-			const [Selector, Provider] = Registries[Field]!.register.mock.calls[0]!;
+			const [Selector, Provider] =
+				Registries[Field]!.register.mock.calls[0]!;
 
 			expect(Selector).toEqual({ exclusive: false, language: "*" });
 
@@ -335,8 +339,8 @@ describe("wildcard Monaco language-feature install", () => {
 			Invoke,
 		});
 
-		const Completion = Registries["completionProvider"]!.register.mock
-			.calls[0]![1];
+		const Completion =
+			Registries["completionProvider"]!.register.mock.calls[0]![1];
 
 		const Result = await Completion.provideCompletionItems(
 			{ uri: { toString: () => "file:///a.ts" } },
@@ -645,7 +649,8 @@ describe("inline completions installer behavior", () => {
 		Provider.disposeInlineCompletions(Result, { kind: "other" });
 
 		expect(
-			MethodCalls(Invoke, "language:freeInlineCompletionsList")[0].params[0],
+			MethodCalls(Invoke, "language:freeInlineCompletionsList")[0]
+				.params[0],
 		).toEqual({
 			handle: 4,
 
@@ -712,6 +717,5 @@ describe("inline completions installer behavior", () => {
 						"ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState",
 			),
 		).toHaveLength(3);
-
 	});
 });

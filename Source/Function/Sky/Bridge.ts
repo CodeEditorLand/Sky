@@ -20,7 +20,15 @@
  * - Installs the comment-state mirror and viewlet bridge through `Bridge/InstallComments.ts`: `sky://comments/threads-changed` updates an in-memory controller/thread mirror, fans out `cel:comments:threads-changed`, and (when `__CEL_SERVICES__.Comment`/`CommentService` exposes `ICommentService`) registers bridge controllers and applies `updateComments` so the workbench Comments viewlet paints the mirrored threads. `revealThread` becomes the active/current thread; pre-install state is replayed by fetching Mountain's `sky:comments:snapshot` command on install and `cel:services-ready` (`CommentLoaded` -> `Synced`), and a local `__CEL_COMMENTS_SEED__`/`cel:comments:seed` seed remains supported.
  * - Installs the notebook lifecycle mirror through `Bridge/InstallNotebooks.ts`: `sky://notebook/opened`, `sky://notebook/closed` and `sky://notebook/cell-status-bar` fan out as `cel:notebook:*` DOM events, a `cel:notebook:close` DOM event forwards `{ uri }` to Mountain's `sky:notebook:closed` IPC command, and the installer binds opened notebooks to the workbench notebook services exposed on `__CEL_SERVICES__` and drives save/kernel-source-action/variable/renderer-message requests through Mountain's `sky:notebook:*` IPC commands. `sky://notebook/editor-properties-changed` and `sky://notebook/document-changed` are forwarded to Cocoon (`ExtHostNotebookEditors$acceptEditorPropertiesChanged`/`$acceptEditorViewColumns`, `ExtHostNotebookDocuments$acceptModelChanged`), and workbench `INotebookEditor` selection/visible-range listeners forward directly. The kernel channels `sky://notebook/kernel-registered`/`kernel-updated`/`kernel-removed`/`kernel-affinity` register and update workbench kernels through `INotebookKernelService` (`NotebookKernel`/`NotebookKernelService`), forward execute/cancel to `ExtHostNotebookKernels$executeCells`/`$cancelCells`, mirror selection through `$acceptNotebookAssociation`, and apply kind 8/9 output `rawEvents` to the workbench notebook model.
  * - Sets `window.__CEL_SKY_BRIDGE_CLEANUP__`, which unlistens every registered channel, and calls it on `unload`.
- * - `invoke` is `CorrelateInvoke(TauriInvoke)`: every Mountain call carries a correlation id.
+ * - `RendererBridge` (`TauriBridge` default, `GrpcBridge` for
+ *   `Transport=VineGRPC|VineGRPCWeb`) is selected at route time by
+ *   `SelectRendererBridge` from Wind's `SelectTransport(WindRoute)`: the Tauri
+ *   bridge wraps the host `invoke`/`listen` unchanged, while the gRPC bridge
+ *   maps `MountainIPCInvoke` to `RendererService.Call` (or the `OpenStream`
+ *   session), `Listen` to `RendererService.Watch`, and falls back to the Tauri
+ *   host for Tauri-only commands when one exists. `Register` listens through
+ *   `Renderer.Listen`.
+ * - `invoke` is `CorrelateInvoke(Renderer.Invoke)`: every Mountain call carries a correlation id.
  *
  * ## Limits
  *
@@ -36,6 +44,12 @@
 // time (Wind's TS table is the TS mirror of Common/IPC/SkyEvent.rs).
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
+import {
+	SelectTransport,
+	WindRoute,
+	type Route,
+} from "@codeeditorland/wind/Target/Configuration/Route.js";
+
 import { invoke as TauriInvoke } from "@tauri-apps/api/core";
 
 import { listen } from "@tauri-apps/api/event";
@@ -46,13 +60,274 @@ import { ToMountain } from "./Bridge/Diagnostic.js";
 
 import { Relay } from "./Bridge/Relay.js";
 
+// ============================================================================
+// RendererBridge - Tauri invoke/listen vs RendererService gRPC
+// ============================================================================
+
+/** One renderer bridge: Tauri invoke/listen today, `Vine.RendererService` when the route selects it. */
+export interface RendererBridge {
+	/** `TauriBridge` (default) or `GrpcBridge` (`Transport=VineGRPC|VineGRPCWeb`). */
+	readonly Kind: "TauriBridge" | "GrpcBridge";
+
+	/** Invoke one Tauri-shaped command (`MountainIPCInvoke`, `ResolveUIRequest`, ...). */
+	Invoke<T = unknown>(
+		Command: string,
+
+		Args?: Record<string, unknown>,
+	): Promise<T>;
+
+	/** Subscribe to one event channel; resolves to the unlisten function. */
+	Listen<T = unknown>(
+		Channel: string,
+
+		Handler: (Event: { payload: T }) => void,
+	): Promise<() => void>;
+
+	/** Release bridge resources (the gRPC stream/client when present). */
+	Close?(): void;
+}
+
+/** Tauri invoke signature the bridge needs. */
+export type RendererBridgeInvoke = <T = unknown>(
+	Command: string,
+
+	Args?: Record<string, unknown>,
+) => Promise<T>;
+
+/** Tauri listen signature the bridge needs. */
+export type RendererBridgeListen = (
+	Event: string,
+
+	Handler: (Event: { payload: any }) => void,
+) => Promise<() => void>;
+
+/** Structural RendererService client used by `GrpcBridge` (Wind's `GrpcChannelClient`). */
+export interface GrpcRendererClient {
+	Call<T = unknown>(
+		Method: string,
+
+		Params?: unknown,
+
+		Options?: Record<string, unknown>,
+	): Promise<T>;
+
+	Notify(Method: string, Params?: unknown): Promise<void>;
+
+	OpenStream?(Handlers?: Record<string, unknown>): {
+		Call<T = unknown>(
+			Method: string,
+
+			Params?: unknown,
+
+			Options?: Record<string, unknown>,
+		): Promise<T>;
+
+		Notify(Method: string, Params?: unknown): Promise<void>;
+
+		Dispose(): void;
+	};
+
+	Watch(
+		Filter: string,
+
+		Handler: (Event: {
+			Method: string;
+
+			Payload: unknown;
+
+			ChannelId: number;
+		}) => void,
+	): { dispose(): void };
+
+	dispose?(): void;
+}
+
+/** Resolve a Tauri invoke from the host globals, or `undefined` outside Tauri. */
+function ResolveTauriInvoke(): RendererBridgeInvoke | undefined {
+	try {
+		const Host = (globalThis as any).window;
+
+		const Invoke =
+			Host?.__TAURI__?.core?.invoke ??
+			Host?.__TAURI__?.invoke ??
+			Host?.__TAURI_INTERNALS__?.invoke;
+
+		return typeof Invoke === "function"
+			? (Invoke as RendererBridgeInvoke)
+			: undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+/** Build the unchanged Tauri bridge over the host invoke/listen. */
+export function CreateTauriBridge(
+	Invoke: RendererBridgeInvoke = TauriInvoke as unknown as RendererBridgeInvoke,
+
+	Listen: RendererBridgeListen = listen as unknown as RendererBridgeListen,
+): RendererBridge {
+	return {
+		Invoke: <T>(Command: string, Args?: Record<string, unknown>) =>
+			Invoke<T>(Command, Args),
+
+		Kind: "TauriBridge",
+
+		Listen: <T>(
+			Channel: string,
+
+			Handler: (Event: { payload: T }) => void,
+		) => Listen(Channel, Handler),
+	};
+}
+
+/** Load Wind's RendererService client only when the gRPC bridge is actually selected. */
+async function LoadGrpcRendererClient(): Promise<GrpcRendererClient> {
+	const Module =
+		(await import("@codeeditorland/wind/Target/Service/GrpcChannelClient.js")) as {
+			CreateGrpcChannelClient: (
+				Options?: Record<string, unknown>,
+			) => GrpcRendererClient;
+		};
+
+	return Module.CreateGrpcChannelClient();
+}
+
+/**
+ * Build the RendererService bridge: `MountainIPCInvoke` maps to
+ * `RendererService.Call` (or the `OpenStream` session when the client exposes
+ * one), `Listen` maps to `RendererService.Watch`, and Tauri-only commands fall
+ * back to the Tauri host when present (VineGRPC on Tauri) or to `Call` with
+ * the command name.
+ */
+export function CreateGrpcBridge(
+	Client?: GrpcRendererClient | (() => Promise<GrpcRendererClient>),
+): RendererBridge {
+	let Resolved: GrpcRendererClient | undefined;
+
+	let Pending: Promise<GrpcRendererClient> | undefined;
+
+	let Stream:
+		ReturnType<NonNullable<GrpcRendererClient["OpenStream"]>> | undefined;
+
+	const GetClient = async (): Promise<GrpcRendererClient> => {
+		if (Resolved) return Resolved;
+
+		if (!Pending) {
+			Pending =
+				typeof Client === "function"
+					? Client()
+					: Promise.resolve(Client ?? LoadGrpcRendererClient());
+		}
+
+		Resolved = await Pending;
+
+		return Resolved;
+	};
+
+	return {
+		Close: () => {
+			try {
+				Stream?.Dispose();
+			} catch {}
+
+			Stream = undefined;
+
+			try {
+				Resolved?.dispose?.();
+			} catch {}
+
+			Resolved = undefined;
+
+			Pending = undefined;
+		},
+
+		Invoke: async <T>(
+			Command: string,
+
+			Args?: Record<string, unknown>,
+		): Promise<T> => {
+			const ClientInstance = await GetClient();
+
+			if (Command === "MountainIPCInvoke") {
+				const Method = String(Args?.["method"] ?? "");
+
+				const Params = Args?.["params"] ?? [];
+
+				const CorrelationID =
+					typeof Args?.["correlationId"] === "string" &&
+					Args["correlationId"].length > 0
+						? Args["correlationId"]
+						: undefined;
+
+				const Options =
+					CorrelationID === undefined ? undefined : { CorrelationID };
+
+				const Open = ClientInstance.OpenStream;
+
+				if (Open) {
+					Stream ??= Open.call(ClientInstance);
+
+					return Stream.Call<T>(Method, Params, Options);
+				}
+
+				return ClientInstance.Call<T>(Method, Params, Options);
+			}
+
+			// Tauri-only commands (`ResolveUIRequest`, `RenderDevLog`,
+			// `DispatchFrontendCommand`): keep the Tauri host when one exists
+			// (VineGRPC on Tauri); a pure browser host maps the command name
+			// onto a RendererService call instead of silently dropping it.
+			const Tauri = ResolveTauriInvoke();
+
+			if (Tauri) return Tauri<T>(Command, Args);
+
+			return ClientInstance.Call<T>(Command, [Args ?? {}]);
+		},
+
+		Kind: "GrpcBridge",
+
+		Listen: async <T>(
+			Channel: string,
+
+			Handler: (Event: { payload: T }) => void,
+		) => {
+			const ClientInstance = await GetClient();
+
+			const Subscription = ClientInstance.Watch(
+				Channel,
+
+				(Event) => Handler({ payload: Event.Payload as T }),
+			);
+
+			return () => Subscription.dispose();
+		},
+	};
+}
+
+/**
+ * Select the renderer bridge from the resolved route: `GrpcChannelClient`
+ * (Transport `VineGRPC`/`VineGRPCWeb`) selects `GrpcBridge`; every other route
+ * keeps the Tauri bridge unchanged.
+ */
+export function SelectRendererBridge(
+	SelectedRoute: Route = WindRoute,
+): RendererBridge {
+	return SelectTransport(SelectedRoute).MainProcessService ===
+		"GrpcChannelClient"
+		? CreateGrpcBridge()
+		: CreateTauriBridge();
+}
+
+/** The route-selected renderer bridge (Tauri default; gRPC on VineGRPC routes). */
+export const Renderer = SelectRendererBridge();
+
 // Every bridge module below receives this function as its `Invoke`
 // dependency, so wrapping it here puts a correlation id on every
 // `MountainIPCInvoke` the Sky tier sends - one place instead of twenty call
 // sites. A caller that mints its own id (to cancel it) keeps it; see
 // `Bridge/Correlation.ts`.
 const invoke = CorrelateInvoke(
-	TauriInvoke as unknown as Parameters<typeof CorrelateInvoke>[0],
+	Renderer.Invoke as unknown as Parameters<typeof CorrelateInvoke>[0],
 );
 
 // `cel:*` CustomEvent consumer-presence tracking lives in
@@ -1449,7 +1724,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 
 		try {
 			Cleanups.push(
-				await listen<any>(Channel, (Event) =>
+				await Renderer.Listen<any>(Channel, (Event) =>
 					SafeHandler(Event.payload),
 				),
 			);

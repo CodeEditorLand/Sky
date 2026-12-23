@@ -209,7 +209,8 @@ describe("SCM contributed quick diff behavior", () => {
 				(Call) =>
 					Call.Command === "MountainIPCInvoke" &&
 					Call.Args?.method === "cocoon:request" &&
-					Call.Args.params?.[0] === "quickDiff.provideOriginalResource" &&
+					Call.Args.params?.[0] ===
+						"quickDiff.provideOriginalResource" &&
 					Call.Args.params?.[1]?.handle === 21,
 			),
 		).toBe(true);

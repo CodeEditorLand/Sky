@@ -282,7 +282,9 @@ describe("knowledge extraction environment (Sky)", () => {
 
 		for (const Wire of [
 			"model:revert",
+
 			"model:setEncoding",
+
 			"model:setReadonly",
 		]) {
 			expect(CommonChannel, Wire).toContain(`"${Wire}"`);

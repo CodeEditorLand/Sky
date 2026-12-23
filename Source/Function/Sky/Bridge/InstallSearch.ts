@@ -207,6 +207,7 @@ export default async (Dependencies: {
 	const MatchFromHit = (Hit: any) => {
 		const OSPath = String(Hit?.resource ?? Hit?.uri ?? "").replace(
 			/^file:\/\//,
+
 			"",
 		);
 
@@ -468,7 +469,9 @@ export default async (Dependencies: {
 					limitHit:
 						Merged.length >= MaxResults ||
 						Lists.some((List) => List.length >= MaxResults),
+
 					messages: [],
+
 					results: Results,
 				};
 			} catch (Error) {
@@ -477,11 +480,13 @@ export default async (Dependencies: {
 
 					`fileSearch failed: ${Error instanceof globalThis.Error ? Error.message : String(Error)}`,
 				);
+
 				return { limitHit: false, messages: [], results: [] };
 			}
 		},
 
 		getAIName: async () => undefined,
+
 		textSearch: async (
 			Query: any,
 
@@ -609,7 +614,9 @@ export default async (Dependencies: {
 
 				return {
 					limitHit: Results.length >= MaxResults,
+
 					messages: [],
+
 					results: Results,
 				};
 			} catch (Error) {

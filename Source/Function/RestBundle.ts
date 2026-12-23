@@ -545,6 +545,7 @@ export function ReadRestBundleManifest(
 /** Resolve the runtime URLs for a validated manifest. */
 export function RestBundleRuntime(
 	Manifest: RestBundleManifest,
+
 	ManifestPath: string,
 ): RestBundleRuntimeInfo {
 	const Directory = dirname(resolve(ManifestPath));
@@ -656,6 +657,7 @@ export function ReadRestBundle(
  */
 export function CopyRestBundle(
 	State: RestBundleState,
+
 	TargetDir: string,
 ): void {
 	const { Manifest, ManifestPath } = State;

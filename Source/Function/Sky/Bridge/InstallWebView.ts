@@ -1050,15 +1050,20 @@ export default async (Dependencies: {
 			// 404 / sourcemap-probe placeholder.
 			const Snapshot = HTMLString.slice(0, 320).replace(
 				/nonce="[^"]+"/g,
+
 				'nonce="..."',
 			);
+
 			const ScriptMatch = HTMLString.match(
 				/<script[^>]+src=["']([^"']+)["']/,
 			);
+
 			ToMountain(
 				"webview-bridge",
+
 				`first-set-html viewId=${ViewID} handle=${String(Handle)} htmlLen=${HTMLString.length} parkedViewFound=${!!ParkedView} applied=${Applied} hasRegistry=${!!Registry} hasHandleRegistry=${!!HandleRegistry} scriptSrc=${ScriptMatch?.[1] ?? "<none>"} snapshot=${JSON.stringify(Snapshot)}`,
 			);
+
 			// Store globally so the debug server /eval can query it
 			(globalThis as any).__CEL_LAST_SET_HTML_INFO__ = {
 				applied: Applied,
@@ -1072,6 +1077,7 @@ export default async (Dependencies: {
 				viewId: ViewID,
 			};
 		}
+
 		// Also store on EVERY set-html (not just first)
 		(globalThis as any).__CEL_LATEST_SET_HTML_INFO__ = {
 			applied: Applied,
@@ -1092,16 +1098,22 @@ export default async (Dependencies: {
 	// `panel.title = "..."`. Forward to the parked overlay if available.
 	await Register(SkyEvent.WebviewSetTitle, (Payload: any) => {
 		Relay("cel:webview:setTitle", Payload);
+
 		const Handle: string | number =
 			Payload?.handle ?? Payload?.viewId ?? "";
+
 		const Title: string = String(Payload?.title ?? Payload?.value ?? "");
+
 		if (!Title) return;
+
 		const Entry = (
 			(globalThis as any).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ as
 				Map<string | number, any> | undefined satisfies
 				Map<string | number, any> | undefined
 		)?.get(Handle);
+
 		if (!Entry) return;
+
 		try {
 			// Panels own their label on the `WebviewInput`; the overlay webview
 			// only mirrors it. Prefer the input so the editor tab title changes
@@ -1424,6 +1436,7 @@ export default async (Dependencies: {
 
 			ToMountain(
 				"webview-bridge",
+
 				`first-registerView viewId=${ViewID} handle=${String(Handle)} hasArgs=${Array.isArray(Payload?.args)} hasViewIdKey=${typeof Payload?.viewId !== "undefined"} hasServices=${typeof (globalThis as any).__CEL_SERVICES__ === "object"} hasRegister=${typeof (globalThis as any).__CEL_SERVICES__?.WebviewViews?.register === "function"}`,
 			);
 		}
@@ -1439,6 +1452,7 @@ export default async (Dependencies: {
 		try {
 			WebviewViewResolvers.set(
 				ViewID,
+
 				Handle == null ? Number.NaN : Number(Handle),
 			);
 		} catch {
@@ -1456,6 +1470,7 @@ export default async (Dependencies: {
 		} catch (DispatchError) {
 			ToMountain(
 				"sky-bridge",
+
 				`webview/registerView CustomEvent dispatch failed for ${ViewID}: ${DispatchError instanceof Error ? DispatchError.message : String(DispatchError)}`,
 			);
 		}
@@ -1471,6 +1486,7 @@ export default async (Dependencies: {
 			if (!Services?.WebviewViews?.register) {
 				ToMountain(
 					"webview-bridge",
+
 					`registerView viewId=${ViewID} handle=${Handle} hasRegister=false`,
 				);
 

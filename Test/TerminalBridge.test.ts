@@ -82,7 +82,9 @@ const BuildInstall = async () => {
 		withProgress: vi.fn(
 			(
 				Options: any,
+
 				TaskFn: (Report: any) => Promise<void>,
+
 				CancelFn: () => void,
 			) => {
 				Task = TaskFn;
@@ -124,14 +126,23 @@ const BuildInstall = async () => {
 
 	return {
 		Bridge,
+
 		Calls,
-		Dispatched,
+
 		DismissProgress,
+
+		Dispatched,
+
 		OnDidCancel: () => OnDidCancel,
+
 		Progress,
+
 		ShowProgress,
+
 		Task: () => Task,
+
 		UpdateProgress,
+
 		Workbench,
 	};
 };

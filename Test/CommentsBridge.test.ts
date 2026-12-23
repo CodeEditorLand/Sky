@@ -119,10 +119,15 @@ const BuildInstall = async () => {
 
 	return {
 		Bridge,
+
 		Calls,
+
 		CommentService,
+
 		Dispatched,
+
 		Snapshot,
+
 		Window,
 	};
 };
@@ -131,7 +136,9 @@ describe("comments bridge behavior", () => {
 	it("replays Mountain's snapshot on install and populates the comment service", async () => {
 		const { Bridge, Calls, CommentService } = await BuildInstall();
 
-		expect(Bridge.Channels.has("sky://comments/threads-changed")).toBe(true);
+		expect(Bridge.Channels.has("sky://comments/threads-changed")).toBe(
+			true,
+		);
 
 		expect(
 			Calls.some(

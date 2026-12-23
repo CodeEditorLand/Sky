@@ -148,16 +148,27 @@ const External: (string | RegExp)[] = BundledActive
 			"vscode",
 
 			/^@codeeditorland\/rest\//,
+
 			/^monaco-editor\//,
+
 			/^\/vs\//,
+
 			/^vs\//,
+
 			/^@codeeditorland\/rest\/Target\/Microsoft\/VSCode\/vs\//,
+
 			/\/base\/common\//,
+
 			/\/base\/browser\//,
+
 			/\/base\/node\//,
+
 			/\/platform\//,
+
 			/\/workbench\//,
+
 			/\/@codeeditorland\/rest\/Target\/Microsoft\/VSCode\/vs\//,
+
 			/\\@codeeditorland\\rest\\Target\\Microsoft\\VSCode\\vs\\/,
 		];
 
@@ -609,6 +620,7 @@ export default defineConfig({
 						) {
 							return `${BundledOutputDir}/${chunkInfo.name.replace(
 								/^Bundled\//,
+
 								"",
 							)}-[hash].js`;
 						}
@@ -631,6 +643,7 @@ export default defineConfig({
 						) {
 							return `${BundledOutputDir}/${chunkInfo.name.replace(
 								/^Bundled\//,
+
 								"",
 							)}-[hash].js`;
 						}

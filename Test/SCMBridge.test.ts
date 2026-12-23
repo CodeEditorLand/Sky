@@ -137,12 +137,19 @@ const BuildSCMServices = () => {
 
 	return {
 		InputModel,
+
 		OnInputChange: () => OnInputChange,
+
 		PrimaryDisposable,
+
 		QuickDiff,
+
 		Repository,
+
 		SCM,
+
 		SecondaryDisposable,
+
 		Services,
 	};
 };
@@ -244,12 +251,8 @@ describe("Sky SCM bridge behavior", () => {
 			return undefined;
 		});
 
-		const {
-			PrimaryDisposable,
-			QuickDiff,
-			SecondaryDisposable,
-			Services,
-		} = BuildSCMServices();
+		const { PrimaryDisposable, QuickDiff, SecondaryDisposable, Services } =
+			BuildSCMServices();
 
 		InstallFakeServices(Services);
 

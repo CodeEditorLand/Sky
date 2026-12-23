@@ -51,7 +51,9 @@ export type FakeDispatchedEvent = {
 export type FakeEventTarget = {
 	addEventListener: (
 		Type: string,
+
 		Handler: (Event: any) => void,
+
 		Options?: { once?: boolean } | boolean,
 	) => void;
 
@@ -62,7 +64,10 @@ export type FakeEventTarget = {
 	/** Test-side helper: dispatch a `CustomEvent` of `Type` with `Detail`. */
 	Dispatch: (Type: string, Detail?: unknown) => void;
 
-	Listeners: Map<string, Array<{ Handler: (Event: any) => void; Once: boolean }>>;
+	Listeners: Map<
+		string,
+		Array<{ Handler: (Event: any) => void; Once: boolean }>
+	>;
 };
 
 /** Fake bridge capture returned by `CreateFakeBridge`. */
@@ -73,6 +78,7 @@ export interface FakeBridge {
 
 	Register: (
 		Channel: string,
+
 		Handler: (Payload: any) => unknown,
 	) => Promise<void>;
 
@@ -89,7 +95,9 @@ const CreateEventTarget = (
 
 	const addEventListener = (
 		Type: string,
+
 		Handler: (Event: any) => void,
+
 		Options?: { once?: boolean } | boolean,
 	): void => {
 		if (typeof Handler !== "function") return;
@@ -108,6 +116,7 @@ const CreateEventTarget = (
 
 	const removeEventListener = (
 		Type: string,
+
 		Handler: (Event: any) => void,
 	): void => {
 		const Entries = Listeners.get(Type);
@@ -157,10 +166,14 @@ const CreateEventTarget = (
 	};
 
 	return {
-		addEventListener,
 		Dispatch,
-		dispatchEvent,
+
 		Listeners,
+
+		addEventListener,
+
+		dispatchEvent,
+
 		removeEventListener,
 	};
 };
@@ -346,7 +359,9 @@ export const CreateFakeURI = () => {
 		from: (Components: any) => Build(Components ?? {}),
 
 		parse: (Text: string) => {
-			const Match = /^([a-zA-Z][\w+.-]*):(?:\/\/([^/]*))?(.*)$/.exec(Text);
+			const Match = /^([a-zA-Z][\w+.-]*):(?:\/\/([^/]*))?(.*)$/.exec(
+				Text,
+			);
 
 			return Build({
 				authority: Match?.[2] ?? "",

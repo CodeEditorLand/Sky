@@ -205,7 +205,9 @@ describe("init-data language and URI scheme behavior", () => {
 
 	it("resolves the product URI scheme with the runtime override first", async () => {
 		await WithEnv({ ProductUrlProtocol: "Land-Dev" }, () => {
-			expect(ResolveUriScheme({ urlProtocol: "fiddee" })).toBe("land-dev");
+			expect(ResolveUriScheme({ urlProtocol: "fiddee" })).toBe(
+				"land-dev",
+			);
 		});
 
 		await WithEnv({ ProductUrlProtocol: undefined }, () => {

@@ -127,6 +127,7 @@ export default async (Dependencies: {
 
 		text: String(Payload?.text ?? "").replace(
 			/\$\([^)]*(?:~spin)?\)\s*/g,
+
 			"",
 		),
 

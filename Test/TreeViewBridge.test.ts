@@ -220,11 +220,17 @@ describe("tree-view wire normalization", () => {
 		expect(TreeView.badge).toEqual({ value: 9 });
 
 		expect(
-			ApplyTreeViewUiState(GetServices, "sky://tree-view/selection-changed", {
-				selectedHandles: ["child"],
+			ApplyTreeViewUiState(
+				GetServices,
 
-				viewId: "v",
-			}),
+				"sky://tree-view/selection-changed",
+
+				{
+					selectedHandles: ["child"],
+
+					viewId: "v",
+				},
+			),
 		).toBe(true);
 
 		expect(TreeView.setSelection).toHaveBeenCalledWith([
@@ -237,9 +243,9 @@ describe("tree-view wire normalization", () => {
 			}),
 		).toBe(false);
 
-		expect(ApplyTreeViewUiState(GetServices, "sky://tree-view/set-badge", {})).toBe(
-			false,
-		);
+		expect(
+			ApplyTreeViewUiState(GetServices, "sky://tree-view/set-badge", {}),
+		).toBe(false);
 	});
 });
 

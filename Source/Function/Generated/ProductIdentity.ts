@@ -7,112 +7,78 @@
 //   - Output plugins that need to reference product identity
 //   - Cocoon's extension host init data
 //
-
 /** Short display name (e.g. "FIDDEE") */
-
 export const ProductNameShort: string = "FIDDEE";
-
 /** Long display name (e.g. "FIDDEE") */
-
 export const ProductNameLong: string = "FIDDEE";
-
 /** Filesystem-safe app name (e.g. "fiddee") */
-
 export const ProductApplicationName: string = "fiddee";
-
 /** User data folder name (e.g. ".fiddee") */
-
 export const ProductDataFolderName: string = ".fiddee";
-
 /** Semver version string (e.g. "1.118.0") */
-
 export const ProductVersion: string = "1.118.0";
-
 /** Build commit hash (e.g. "dev" or a SHA) */
-
 export const ProductCommit: string = "dev";
-
 /** Release quality ("stable" | "insider" | "development") */
-
 export const ProductQuality: string = "development";
-
 /** URL protocol scheme (e.g. "fiddee") */
-
 export const ProductUrlProtocol: string = "fiddee";
-
 /** Server application name (e.g. "fiddee-server") */
-
 export const ProductServerApplicationName: string = "fiddee-server";
-
 /** Embedder identifier (e.g. "fiddee-desktop") */
-
 export const ProductEmbedderIdentifier: string = "fiddee-desktop";
-
 /** macOS bundle identifier (e.g. "fiddee.editor") */
-
 export const ProductDarwinBundleIdentifier: string = "fcd.editor";
-
 /** License URL */
-
 export const ProductLicenseUrl: string = "https://creativecommons.org/publicdomain/zero/1.0/";
-
 /** Issue reporting URL */
-
 export const ProductReportIssueUrl: string = "https://github.com/codeeditorland/land/issues/new";
-
 /** Server data folder name (e.g. ".land-server") */
-
 export const ProductServerDataFolderName: string = ".fcd-server";
-
 /** Extension gallery configuration */
-
 export const ProductExtensionsGallery = {
-  "itemUrl": "https://open-vsx.org/vscode/item",
-  "resourceUrlTemplate": "https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}",
-  "serviceUrl": "https://open-vsx.org/vscode/gallery"
+	"itemUrl": "https://open-vsx.org/vscode/item",
+	"resourceUrlTemplate": "https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}",
+	"serviceUrl": "https://open-vsx.org/vscode/gallery"
 } as const;
-
 /** Complete product configuration object */
-
 export const ProductConfiguration = {
-  "aiConfig": {
-    "ariaKey": ""
-  },
-  "applicationName": "fiddee",
-  "builtInExtensions": [],
-  "builtInExtensionsEnabledWithAutoUpdates": [],
-  "commit": "dev",
-  "darwinBundleIdentifier": "fcd.editor",
-  "dataFolderName": ".fiddee",
-  "date": "2026-05-20T03:37:44.863Z",
-  "documentationUrl": "https://editor.land",
-  "embedderIdentifier": "fiddee-desktop",
-  "enableTelemetry": false,
-  "extensionEnabledApiProposals": {},
-  "extensionsGallery": {
-    "itemUrl": "https://open-vsx.org/vscode/item",
-    "resourceUrlTemplate": "https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}",
-    "serviceUrl": "https://open-vsx.org/vscode/gallery"
-  },
-  "introductoryVideosUrl": "",
-  "keyboardShortcutsUrlLinux": "",
-  "keyboardShortcutsUrlMac": "",
-  "keyboardShortcutsUrlWin": "",
-  "licenseName": "CC0-1.0",
-  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "nameLong": "FIDDEE",
-  "nameShort": "FIDDEE",
-  "newsletterSignupUrl": "",
-  "privacyStatementUrl": "",
-  "quality": "development",
-  "reportIssueUrl": "https://github.com/codeeditorland/land/issues/new",
-  "requestFeatureUrl": "",
-  "serverApplicationName": "fiddee-server",
-  "serverDataFolderName": ".fcd-server",
-  "sharedDataFolderName": ".fiddee",
-  "showTelemetryOptOut": false,
-  "twitterUrl": "",
-  "urlProtocol": "fiddee",
-  "version": "1.118.0",
-  "webEndpointUrlTemplate": ""
+	"aiConfig": { "ariaKey": "" },
+	"applicationName": "fiddee",
+	"builtInExtensions": [],
+	"builtInExtensionsEnabledWithAutoUpdates": [],
+	"commit": "dev",
+	"darwinBundleIdentifier": "fcd.editor",
+	"dataFolderName": ".fiddee",
+	"date": "2026-05-20T03:37:44.863Z",
+	"documentationUrl": "https://editor.land",
+	"embedderIdentifier": "fiddee-desktop",
+	"enableTelemetry": false,
+	"extensionEnabledApiProposals": {},
+	"extensionsGallery": {
+		"itemUrl": "https://open-vsx.org/vscode/item",
+		"resourceUrlTemplate": "https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}",
+		"serviceUrl": "https://open-vsx.org/vscode/gallery"
+	},
+	"introductoryVideosUrl": "",
+	"keyboardShortcutsUrlLinux": "",
+	"keyboardShortcutsUrlMac": "",
+	"keyboardShortcutsUrlWin": "",
+	"licenseName": "CC0-1.0",
+	"licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+	"nameLong": "FIDDEE",
+	"nameShort": "FIDDEE",
+	"newsletterSignupUrl": "",
+	"privacyStatementUrl": "",
+	"quality": "development",
+	"reportIssueUrl": "https://github.com/codeeditorland/land/issues/new",
+	"requestFeatureUrl": "",
+	"serverApplicationName": "fiddee-server",
+	"serverDataFolderName": ".fcd-server",
+	"sharedDataFolderName": ".fiddee",
+	"showTelemetryOptOut": false,
+	"twitterUrl": "",
+	"urlProtocol": "fiddee",
+	"version": "1.118.0",
+	"webEndpointUrlTemplate": ""
 } as const;

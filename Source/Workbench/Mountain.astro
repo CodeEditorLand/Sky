@@ -44,7 +44,7 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 
 		const PhaseInvoke =
 			PhaseHost && PhaseHost.Kind !== "TauriBridge"
-				? (Command, Args) => PhaseHost!.Invoke(Command, Args)
+				? (Command, Args) => PhaseHost.Invoke(Command, Args)
 				: (TauriInvoke() ?? null);
 		if (!PhaseInvoke) {
 			performance.mark("land:mountain:phase:invoke-unavailable");

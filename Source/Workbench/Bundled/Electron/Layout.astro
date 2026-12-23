@@ -95,7 +95,7 @@ const Disable =
 			if (Host && typeof Host.Invoke === "function") {
 				if (Host.Kind === "TauriBridge") return TauriInvoke() ?? null;
 
-				return (Command, Args) => Host!.Invoke(Command, Args);
+				return (Command, Args) => Host.Invoke(Command, Args);
 			}
 
 			return TauriInvoke() ?? null;

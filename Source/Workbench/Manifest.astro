@@ -76,9 +76,7 @@ const Disable =
 					let Invoke = TauriInvoke();
 
 					while (!Invoke && performance.now() - Started < 5000) {
-						await new Promise((Resolve) =>
-							setTimeout(Resolve, 25),
-						);
+						await new Promise((Resolve) => setTimeout(Resolve, 25));
 
 						Invoke = TauriInvoke();
 					}

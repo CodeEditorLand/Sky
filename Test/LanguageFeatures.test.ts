@@ -33,7 +33,7 @@
  *   invokes `language:provideWorkspaceSymbols`, revives URIs and stamps
  *   `_providerHandle`; the workbench's `getWorkspaceSymbols` returns the
  *   symbols to quick open).
- * - Wave 11 relays inline-completion unification state from
+ * - The installer relays inline-completion unification state from
  *   `InlineCompletionsUnification` (`InlineCompletionsUnificationService`) to
  *   Cocoon as `ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState`
  *   on install and on every `onDidStateChange`, plus the
@@ -81,101 +81,189 @@ const AccessorSource = Read(
 
 const ProviderRegistries = [
 	"hoverProvider",
+
 	"completionProvider",
+
 	"definitionProvider",
+
 	"typeDefinitionProvider",
+
 	"declarationProvider",
+
 	"implementationProvider",
+
 	"referenceProvider",
+
 	"documentSymbolProvider",
+
 	"codeActionProvider",
+
 	"codeLensProvider",
+
 	"documentFormattingEditProvider",
+
 	"documentRangeFormattingEditProvider",
+
 	"onTypeFormattingEditProvider",
+
 	"renameProvider",
+
 	"inlayHintsProvider",
+
 	"foldingRangeProvider",
+
 	"documentSemanticTokensProvider",
+
 	"documentRangeSemanticTokensProvider",
+
 	"signatureHelpProvider",
+
 	"selectionRangeProvider",
+
 	"linkedEditingRangeProvider",
+
 	"documentHighlightProvider",
+
 	"linkProvider",
+
 	"colorProvider",
+
 	"inlineValuesProvider",
+
 	"evaluatableExpressionProvider",
+
 	"newSymbolNamesProvider",
+
 	"structuralDiffProvider",
 ];
 
 const RegistryFields = [
 	"completionProvider",
+
 	"hoverProvider",
+
 	"signatureHelpProvider",
+
 	"definitionProvider",
+
 	"typeDefinitionProvider",
+
 	"implementationProvider",
+
 	"referenceProvider",
+
 	"documentHighlightProvider",
+
 	"documentSymbolProvider",
+
 	"codeActionProvider",
+
 	"codeLensProvider",
+
 	"documentFormattingEditProvider",
+
 	"documentRangeFormattingEditProvider",
+
 	"onTypeFormattingEditProvider",
+
 	"renameProvider",
+
 	"linkProvider",
+
 	"colorProvider",
+
 	"foldingRangeProvider",
+
 	"declarationProvider",
+
 	"selectionRangeProvider",
+
 	"inlayHintsProvider",
+
 	"documentSemanticTokensProvider",
+
 	"documentRangeSemanticTokensProvider",
+
 	"linkedEditingRangeProvider",
+
 	"evaluatableExpressionProvider",
+
 	"inlineValuesProvider",
+
 	"documentPasteEditProvider",
+
 	"documentDropEditProvider",
+
 	"inlineCompletionsProvider",
+
 	"multiDocumentHighlightProvider",
+
 	"newSymbolNamesProvider",
+
 	"structuralDiffProvider",
 ];
 
 const Channels = [
 	"language:provideHover",
+
 	"language:provideCompletions",
+
 	"language:provideDefinition",
+
 	"language:provideTypeDefinition",
+
 	"language:provideDeclaration",
+
 	"language:provideImplementation",
+
 	"language:provideReferences",
+
 	"language:provideDocumentSymbols",
+
 	"language:provideCodeActions",
+
 	"language:provideCodeLenses",
+
 	"language:provideDocumentFormattingEdits",
+
 	"language:provideDocumentRangeFormattingEdits",
+
 	"language:provideOnTypeFormattingEdits",
+
 	"language:provideRenameEdits",
+
 	"language:prepareRename",
+
 	"language:provideInlayHints",
+
 	"language:provideFoldingRanges",
+
 	"language:provideSemanticTokens",
+
 	"language:provideDocumentRangeSemanticTokens",
+
 	"language:provideSignatureHelp",
+
 	"language:provideSelectionRanges",
+
 	"language:provideLinkedEditingRanges",
+
 	"language:provideDocumentHighlights",
+
 	"language:provideDocumentLinks",
+
 	"language:provideDocumentColors",
+
 	"language:provideInlineValues",
+
 	"language:provideEvaluatableExpression",
+
 	"language:provideNewSymbolNames",
+
 	"language:provideStructuralDiff",
+
 	"language:provideWorkspaceSymbols",
+
 	"language:cancelRequest",
 ];
 
@@ -185,9 +273,7 @@ describe("wildcard Monaco language-feature install", () => {
 			'await import("./Bridge/InstallLanguageFeatures.js")',
 		);
 
-		expect(BridgeSource).toContain(
-			"GetServices, Invoke: invoke",
-		);
+		expect(BridgeSource).toContain("GetServices, Invoke: invoke");
 
 		expect(BridgeSource).toContain(
 			"/* non-fatal: language features won't work but boot is unaffected */",
@@ -196,7 +282,7 @@ describe("wildcard Monaco language-feature install", () => {
 
 	it("registers every wildcard provider registry", () => {
 		expect(InstallerSource).toContain(
-			"const Selector = { exclusive: false, language: \"*\" };",
+			'const Selector = { exclusive: false, language: "*" };',
 		);
 
 		for (const Registry of ProviderRegistries) {
@@ -219,9 +305,7 @@ describe("wildcard Monaco language-feature install", () => {
 			"WorkspaceSymbolProviderRegistry: WorkspaceSymbolProviderRegistry,",
 		);
 
-		expect(InstallerSource).toContain(
-			"const WorkspaceSymbolRegistry =",
-		);
+		expect(InstallerSource).toContain("const WorkspaceSymbolRegistry =");
 
 		expect(InstallerSource).toContain(
 			"RegisterProvider(WorkspaceSymbolRegistry, WorkspaceSymbolProvider);",
@@ -237,10 +321,15 @@ describe("wildcard Monaco language-feature install", () => {
 	it("queries workspace symbols and returns them to quick open", () => {
 		for (const Token of [
 			"language:provideWorkspaceSymbols",
+
 			"language:resolveWorkspaceSymbol",
+
 			"language:releaseWorkspaceSymbols",
+
 			'ArrayOf(Response, "symbols")',
+
 			"LastWorkspaceSymbolCacheId = Response.cacheId;",
+
 			"resolveWorkspaceSymbol: async (Symbol: any, Token: any)",
 		]) {
 			expect(InstallerSource, Token).toContain(Token);
@@ -347,12 +436,34 @@ describe("wildcard Monaco language-feature install", () => {
 	it("relays inline-completion unification state to Cocoon", () => {
 		for (const Token of [
 			"InlineCompletionsUnification",
+
 			"InlineCompletionsUnificationService",
+
 			"ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState",
+
 			"onDidStateChange",
+
 			"cel:inline-completions:unification-state",
 		]) {
 			expect(InlineCompletionsSource, Token).toContain(Token);
+		}
+	});
+
+	it("inline completions forward the annotated reply", () => {
+		for (const Marker of [
+			'const Response = (await Invoke("MountainIPCInvoke", {',
+
+			"const RawItems = Array.isArray(Response?.items)",
+
+			"commands?: unknown[]",
+
+			"enableForwardStability",
+
+			"suppressSuggestions",
+
+			"keepOnSelectionChange",
+		]) {
+			expect(InlineCompletionsSource, Marker).toContain(Marker);
 		}
 	});
 });

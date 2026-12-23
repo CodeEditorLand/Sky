@@ -17,12 +17,10 @@ export default (
 		commands: { executeCommand: (id: string) => unknown };
 	} | null,
 ): {
-
 	Channels: Map<string, string[]>;
 
 	GetOrCreate: (ID: string, Name?: string) => string[];
 } => {
-
 	/** Channel buffers by id. */
 	const Channels = new Map<string, string[]>();
 

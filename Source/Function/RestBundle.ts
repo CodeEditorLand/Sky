@@ -68,7 +68,6 @@ export type RestBundleMode = (typeof RestBundleModes)[number];
 
 /** One declared bundle file row. */
 export interface RestBundleFile {
-
 	/** Path relative to the bundle directory, `/`-separated. */
 	readonly path: string;
 
@@ -84,7 +83,6 @@ export interface RestBundleFile {
 
 /** Runtime URL declarations in the manifest. */
 export interface RestBundleRuntimeDeclaration {
-
 	/** Base URL for the workbench's computed imports; the bundle mount under `base` in bundled mode. */
 	readonly vscodeFileRoot: string;
 
@@ -100,7 +98,6 @@ export interface RestBundleRuntimeDeclaration {
 
 /** Parsed and validated manifest document. */
 export interface RestBundleManifest {
-
 	/** `land.rest.bundle.v1`. */
 	readonly schema: string;
 
@@ -134,7 +131,6 @@ export interface RestBundleManifest {
 
 /** Resolved build-time and runtime facts for one manifest. */
 export interface RestBundleRuntimeInfo {
-
 	/** Directory the manifest's files live in. */
 	readonly Directory: string;
 
@@ -174,7 +170,6 @@ export interface RestBundleRuntimeInfo {
 
 /** Validated manifest plus its resolved runtime facts. */
 export interface RestBundleState {
-
 	/** Validated manifest. */
 	readonly Manifest: RestBundleManifest;
 
@@ -218,7 +213,6 @@ const IsSafeUrlPath = (Value: string): boolean =>
 
 /** Throw one prefixed manifest error. */
 const Fail = (Message: string): never => {
-
 	throw new Error(`[Sky/RestBundle] ${Message}`);
 };
 
@@ -234,8 +228,7 @@ const IsRelativePath = (Value: unknown): Value is string =>
 	!Value.startsWith("/") &&
 	!Value.includes("\\") &&
 	Value.split("/").every(
-		(Segment) =>
-			Segment.length > 0 && Segment !== "." && Segment !== "..",
+		(Segment) => Segment.length > 0 && Segment !== "." && Segment !== "..",
 	);
 
 /** Normalise a leading `./` on the entry path. */
@@ -244,10 +237,7 @@ const NormaliseEntry = (Value: string): string =>
 
 /** Resolve a manifest URL against `base`; absolute values are kept. */
 const AbsoluteUrl = (Value: string, Base: string): string =>
-	Value.startsWith("/")
-
-		? Value
-		: `${Base}${Value.replace(/^\.\//, "")}`;
+	Value.startsWith("/") ? Value : `${Base}${Value.replace(/^\.\//, "")}`;
 
 /** Validate the manifest document and return its typed form. */
 export function ValidateRestBundleManifest(
@@ -255,7 +245,6 @@ export function ValidateRestBundleManifest(
 
 	ManifestPath: string,
 ): RestBundleManifest {
-
 	if (!IsRecord(Value)) {
 		return Fail(`${ManifestPath}: manifest must be a JSON object`);
 	}
@@ -374,7 +363,12 @@ export function ValidateRestBundleManifest(
 			);
 		}
 
-		Files.push({ bytes: Bytes, kind: Kind, path: FilePath, sha256: Sha256 });
+		Files.push({
+			bytes: Bytes,
+			kind: Kind,
+			path: FilePath,
+			sha256: Sha256,
+		});
 	}
 
 	if (Mode === "bundled") {

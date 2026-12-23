@@ -128,6 +128,8 @@ describe("workspace save/saveAs target wiring", () => {
 
 		expect(WorkspaceSource).toContain("URIComponents::Normalize::Fn");
 
-		expect(WorkspaceSource).toContain("let SavedURI = if SaveResult.is_null()");
+		expect(WorkspaceSource).toContain(
+			"let SavedURI = if SaveResult.is_null()",
+		);
 	});
 });

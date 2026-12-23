@@ -91,12 +91,12 @@ const Disable =
 
 					const Call = Invoke;
 
-					const Advance = (Phase: number) =>
+					const Advance = (Phase) =>
 						Call("MountainIPCInvoke", {
 							method: "lifecycle:advancePhase",
 
 							params: [Phase],
-						}).catch((Error: unknown) => {
+						}).catch((Error) => {
 							console.warn(
 								`[Manifest.astro] advancePhase(${Phase}) failed:`,
 								Error,

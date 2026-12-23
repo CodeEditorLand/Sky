@@ -29,14 +29,12 @@ type ResolveUIRequest = (RequestID: string, Result: unknown) => unknown;
 
 /** The subset of `ICommandService` this installer calls. */
 interface CommandsService {
-
 	/** Run command `<ID>` with `<Args>`. */
 	executeCommand(ID: string, ...Args: unknown[]): Promise<unknown>;
 }
 
 /** The subset of `CommandsRegistry` this installer calls. */
 interface CommandRegistry {
-
 	/** Register a handler under `<ID>`; the returned disposable unregisters it. */
 	registerCommand(
 		ID: string,
@@ -47,7 +45,6 @@ interface CommandRegistry {
 
 /** Service handles this installer reads from `__CEL_SERVICES__`. */
 interface ServicesProbe {
-
 	/** Command service. */
 	Commands?: CommandsService;
 
@@ -69,7 +66,6 @@ export default async (Dependencies: {
 
 	ResolveUIRequest: ResolveUIRequest;
 }): Promise<void> => {
-
 	const { Register, GetServices, Invoke, ResolveUIRequest } = Dependencies;
 
 	/** Disposables for the commands registered through this installer. */
@@ -85,7 +81,8 @@ export default async (Dependencies: {
 		const ID = String(Payload?.id ?? Payload?.commandId ?? "");
 
 		if (!ID) {
-			if (RequestIdentifier) void ResolveUIRequest(RequestIdentifier, null);
+			if (RequestIdentifier)
+				void ResolveUIRequest(RequestIdentifier, null);
 
 			return;
 		}
@@ -99,23 +96,20 @@ export default async (Dependencies: {
 				ID,
 			);
 
-			if (RequestIdentifier) void ResolveUIRequest(RequestIdentifier, null);
+			if (RequestIdentifier)
+				void ResolveUIRequest(RequestIdentifier, null);
 
 			return;
 		}
 
 		const Args = Array.isArray(Payload?.args)
-
 			? Payload.args
 			: Payload?.args === undefined || Payload?.args === null
 				? []
 				: [Payload.args];
 
 		try {
-			const Result = await Services.Commands.executeCommand(
-				ID,
-				...Args,
-			);
+			const Result = await Services.Commands.executeCommand(ID, ...Args);
 
 			if (RequestIdentifier) {
 				void ResolveUIRequest(

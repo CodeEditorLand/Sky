@@ -11,14 +11,14 @@
  * - `MatchFromHit` accepts Mountain's per-file `{ resource, matches: [{ preview, line_number, columns?, contextBefore?, contextAfter? }] }` shape and maps ranges as 0-based line/column for both `source` and `preview`.
  * - `MatchFromHit` also accepts per-match `captures` (`[{ index, start, end }]`) and appends them after the full-match `columns` in `rangeLocations`, so regex capture groups are available to the search view; absent `captures` behaves as before.
  * - `MUST` return real `URI` objects (via `__CEL_SERVICES__.URI.file`) so workbench dedup can call `.with()` and `.toString()`.
- * - Wave 11 (appended section): mirrors `sky://aiSettingsSearch/providerRegistered`/`providerUnregistered` into one bridge `IAiSettingsSearchService` provider (registered while at least one extension provider is announced), dispatches Mountain's `startAiSettingsSearch` effect through `DispatchFrontendCommand`, and feeds `sky://aiSettingsSearch/result` into `handleSearchResult`.
- * - Wave 12: the bridge provider's `searchSettings(query, option, token)` forwards the workbench cancellation token. A token that is already cancelled suppresses the dispatch; a cancellation while the dispatch is in flight sends a second `startAiSettingsSearch` effect with `{ cancel: true, searchId }` (the same Track method, so no new effect claim is needed) so Mountain stops fanning out to further settings-search providers and aborts the provider call already in flight through Vine's cancellable send. Each dispatch carries a fresh `searchId`.
+ * - Mirrors `sky://aiSettingsSearch/providerRegistered`/`providerUnregistered` into one bridge `IAiSettingsSearchService` provider (registered while at least one extension provider is announced), dispatches Mountain's `startAiSettingsSearch` effect through `DispatchFrontendCommand`, and feeds `sky://aiSettingsSearch/result` into `handleSearchResult`.
+ * - The bridge provider's `searchSettings(query, option, token)` forwards the workbench cancellation token. A token that is already cancelled suppresses the dispatch; a cancellation while the dispatch is in flight sends a second `startAiSettingsSearch` effect with `{ cancel: true, searchId }` (the same Track method, so no new effect claim is needed) so Mountain stops fanning out to further settings-search providers and aborts the provider call already in flight through Vine's cancellable send. Each dispatch carries a fresh `searchId`.
  *
  * ## Limits
  *
  * - Registration is attempted at install and, when `__CEL_SERVICES__.Search` is not populated yet, retried once on the next `cel:services-ready` DOM event; a successful registration is never repeated.
  * - `FoldersFromQuery` extracts every folder query; a multi-root query fans out one `search:findFiles` call per folder and merges the results. A single query with no folder query walks every workspace folder. A query with more than one folder is not atomic: one folder's failure is logged and the other folders' results still return.
- * - `fileSearch` sends one `search:findFiles` call per include glob per folder: a typed `filePattern` becomes one recursive glob (`**/*<pattern>*`), while an empty `filePattern` fans out over every `includePattern` key (or `**` when there are none). Mountain accepts one glob per call, so a multi-glob query is N×M calls and is not atomic: a failed call is logged and the other calls' results still return; `textSearch` forwards every include/exclude pattern key as an array.
+ * - `fileSearch` sends one `search:findFiles` call per include glob per folder: a typed `filePattern` becomes one recursive glob (`**` root plus `*<pattern>*`), while an empty `filePattern` fans out over every `includePattern` key (or `**` when there are none). Mountain accepts one glob per call, so a multi-glob query is N×M calls and is not atomic: a failed call is logged and the other calls' results still return; `textSearch` forwards every include/exclude pattern key as an array.
  * - When `URI` is unavailable, `MakeFileURI` returns a POJO without `.with()`, which the workbench dedup path will reject.
  * - IPC errors are reported through `ToMountain` and return empty results rather than throwing.
  * - AI settings-search provider state is tracked by count only; a providerRegistered event that arrives before `__CEL_SERVICES__.AiSettingsSearch` is retried on `cel:services-ready`. Cancellation stops Mountain's provider fan-out between providers and aborts the in-flight provider call: the `{ cancel: true, searchId }` dispatch wakes a per-search watch signal that Mountain's `StartAiSettingsSearch` passes to Vine's `SendRequest::Cancellable`, which sends `CancelOperation` for the request id; the `token` passed to Cocoon's `ExtHostAiSettingsSearch$startSearch` is the request-scoped `CancellationTokenStub`, so the ext-host token fires and the provider search stops. Results already streaming are still fed to `handleSearchResult`.
@@ -35,7 +35,6 @@ import { ToMountain } from "./Diagnostic.js";
 
 /** Minimal URI shape used by the provider. */
 interface CelURI {
-
 	/** URI scheme, e.g. `file`. */
 	readonly scheme: string;
 
@@ -60,7 +59,6 @@ interface CelURI {
 
 /** URI constructor surface resolved from the workbench services. */
 interface CelURICtor {
-
 	/** Creates a `file:` URI from a filesystem path. */
 	file(path: string): CelURI;
 
@@ -79,7 +77,6 @@ interface CelURICtor {
 
 /** Subset of the workbench search service used for provider registration. */
 interface CelSearchService {
-
 	/** Registers a result provider for `scheme` and search `type`, returning a disposable. */
 	registerSearchResultProvider(
 		scheme: string,
@@ -108,7 +105,6 @@ export default async (Dependencies: {
 		Handler: (Payload: any) => void,
 	) => Promise<void>;
 }): Promise<void> => {
-
 	const { GetServices, Invoke, Register } = Dependencies;
 
 	// Progressive search results: Mountain emits `sky://search/progress`
@@ -136,11 +132,8 @@ export default async (Dependencies: {
 			? Query.folderQueries.map((Each: any) => Each?.folder)
 			: [];
 
-		const Raw = Listed.length > 0
-			? Listed
-			: Query?.folder
-				? [Query.folder]
-				: [];
+		const Raw =
+			Listed.length > 0 ? Listed : Query?.folder ? [Query.folder] : [];
 
 		const Folders: string[] = [];
 
@@ -232,53 +225,43 @@ export default async (Dependencies: {
 		};
 
 		const PerLineMatches: LineHit[] = Array.isArray(Hit?.matches)
-
 			? Hit.matches.map((Inner: any) => ({
-					columns: Array.isArray(Inner?.columns)
-
-						? Inner.columns.map((C: any) => ({
-								end: Number(C?.end ?? 0),
-								start: Number(C?.start ?? 0),
-							}))
-
-						: [],
 					captures: Array.isArray(Inner?.captures)
-
 						? Inner.captures.map((G: any) => ({
 								end: Number(G?.end ?? 0),
 								index: Number(G?.index ?? 0),
 								start: Number(G?.start ?? 0),
 							}))
-
+						: [],
+					columns: Array.isArray(Inner?.columns)
+						? Inner.columns.map((C: any) => ({
+								end: Number(C?.end ?? 0),
+								start: Number(C?.start ?? 0),
+							}))
 						: [],
 					contextAfter: Array.isArray(Inner?.contextAfter)
-
 						? Inner.contextAfter.map((Each: unknown) =>
 								String(Each ?? ""),
 							)
-
 						: [],
 					contextBefore: Array.isArray(Inner?.contextBefore)
-
 						? Inner.contextBefore.map((Each: unknown) =>
 								String(Each ?? ""),
 							)
-
 						: [],
 					lineNumber: Number(
 						Inner?.line_number ?? Inner?.lineNumber ?? 1,
 					),
 					preview: String(Inner?.preview ?? ""),
 				}))
-
 			: // Backwards-compat: also accept a flat per-hit shape
 				// `{ uri, lineNumber, preview }` for any future Mountain
 				// path that returns flat hits.
 				[
 					{
-						columns: [],
-
 						captures: [],
+
+						columns: [],
 
 						contextAfter: [],
 
@@ -337,7 +320,6 @@ export default async (Dependencies: {
 					? [...M.contextBefore, M.preview, ...M.contextAfter].join(
 							"\n",
 						)
-
 					: M.preview;
 
 				const PreviewLine = M.contextBefore.length;
@@ -368,7 +350,6 @@ export default async (Dependencies: {
 										startLineNumber: SourceLine,
 									},
 								}))
-
 							: [
 									{
 										preview: {
@@ -403,9 +384,7 @@ export default async (Dependencies: {
 
 			const FolderRoots = FoldersFromQuery(Query);
 
-			const IncludePatterns = Object.keys(
-				Query?.includePattern ?? {},
-			);
+			const IncludePatterns = Object.keys(Query?.includePattern ?? {});
 
 			const Globs = Raw
 				? [`**/*${Raw}*`]
@@ -443,8 +422,7 @@ export default async (Dependencies: {
 
 									{
 										Token: Token as
-											| CancellationTokenLike
-											| undefined,
+											CancellationTokenLike | undefined,
 									},
 								)) as string[];
 
@@ -455,6 +433,7 @@ export default async (Dependencies: {
 
 									`fileSearch failed: ${Error instanceof globalThis.Error ? Error.message : String(Error)}`,
 								);
+
 								return [];
 							}
 						}),
@@ -524,9 +503,7 @@ export default async (Dependencies: {
 
 			const IsWordMatch = Boolean(Query?.contentPattern?.isWordMatch);
 
-			const IncludePatterns = Object.keys(
-				Query?.includePattern ?? {},
-			);
+			const IncludePatterns = Object.keys(Query?.includePattern ?? {});
 
 			const Include =
 				IncludePatterns.length > 0 ? IncludePatterns : ["**"];
@@ -705,7 +682,7 @@ export default async (Dependencies: {
 		);
 	}
 
-	// ===== Wave 11: AI settings search dispatcher (append-only) =====
+	// ===== AI settings search dispatcher =====
 	//
 	// Contract:
 	// - When `__CEL_SERVICES__.AiSettingsSearch` (`IAiSettingsSearchService`)
@@ -720,7 +697,7 @@ export default async (Dependencies: {
 	//   `DispatchFrontendCommand` with `{ query, option }` (Mountain fans out
 	//   to every registered `ExtHostAiSettingsSearch` provider). A failed
 	//   dispatch is logged through `ToMountain` and does not throw.
-	// - Wave 12: `searchSettings` forwards the cancellation token. A token that
+	// - `searchSettings` forwards the cancellation token. A token that
 	//   is already cancelled sends nothing; cancellation while the dispatch is
 	//   in flight dispatches `startAiSettingsSearch` with
 	//   `{ cancel: true, searchId }`, which marks the search cancelled in
@@ -761,14 +738,19 @@ export default async (Dependencies: {
 
 		const AiSettingsSearch = (GetServices() as any)?.AiSettingsSearch;
 
-		if (typeof AiSettingsSearch?.registerSettingsSearchProvider !== "function") {
+		if (
+			typeof AiSettingsSearch?.registerSettingsSearchProvider !==
+			"function"
+		) {
 			return;
 		}
 
 		AiBridgeProvider = {
 			searchSettings: (
 				Query: string,
+
 				Option: any,
+
 				Token?: CancellationTokenLike,
 			) => {
 				if (Token?.isCancellationRequested) return;
@@ -813,8 +795,8 @@ export default async (Dependencies: {
 					typeof Token.onCancellationRequested === "function"
 				) {
 					try {
-						Subscription = Token.onCancellationRequested(
-							() => DispatchCancel(),
+						Subscription = Token.onCancellationRequested(() =>
+							DispatchCancel(),
 						);
 					} catch {
 						Subscription = undefined;

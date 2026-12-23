@@ -47,7 +47,7 @@
  *   carries `state: "Loaded" | "Synced"`. `cel:comments:refresh` re-fetches
  *   the snapshot on demand.
  * - Listens for the `cel:comments:*` command events and forwards them to
- *   Cocoon's Wave 8 comments reverse callbacks through `MountainIPCInvoke`:
+ *   Cocoon's comments reverse callbacks through `MountainIPCInvoke`:
  *   `cel:comments:provide-commenting-ranges` (`cocoon:request`
  *   `ExtHostComments$provideCommentingRanges`, answers
  *   `cel:comments:commenting-ranges`), `cel:comments:create-thread-template`
@@ -168,10 +168,14 @@ interface CommentServiceLike {
 
 	updateComments?: (
 		OwnerId: string,
+
 		Event: {
 			added: unknown[];
+
 			changed: unknown[];
+
 			pending: unknown[];
+
 			removed: unknown[];
 		},
 	) => void;
@@ -184,6 +188,7 @@ interface CommentServiceLike {
 
 	setActiveCommentAndThread?: (
 		UniqueOwner: string,
+
 		CommentInfo: unknown,
 	) => Promise<void> | void;
 }
@@ -191,37 +196,59 @@ interface CommentServiceLike {
 /** One controller entry kept in the mirror. */
 interface CommentControllerMirror {
 	handle: string;
+
 	id: string;
+
 	label: string;
+
 	extensionId: string;
+
 	owner: string;
+
 	uniqueOwner: string;
+
 	features?: unknown;
+
 	ranges?: unknown;
+
 	lastAction?: string;
+
 	views: Map<string, unknown>;
+
 	threads: Map<string, unknown>;
+
 	rangeCache: Map<string, CommentingRangesCacheEntry>;
+
 	synced: Set<string>;
+
 	registered: boolean;
+
 	activeThread?: unknown;
+
 	state: "Loaded" | "Synced";
 }
 
 /** One cached commenting-ranges result for a document on a controller. */
 interface CommentingRangesCacheEntry {
 	state: "RangesRequested" | "Provided" | "Cached";
+
 	resourceText: string;
+
 	version: string;
+
 	fileComments: boolean;
+
 	ranges: unknown[];
+
 	updatedAt: number;
+
 	inflight?: Promise<CommentingRangesSnapshot>;
 }
 
 /** Converted commenting ranges returned by the ext-host provider. */
 interface CommentingRangesSnapshot {
 	fileComments: boolean;
+
 	ranges: unknown[];
 }
 
@@ -245,6 +272,7 @@ const CommentServiceOf = (): CommentServiceLike | undefined => {
 /** Sends one `cocoon:request` and resolves `undefined` when unavailable. */
 const CocoonRequest = async (
 	Method: string,
+
 	Payload: unknown,
 ): Promise<unknown> => {
 	try {
@@ -265,6 +293,7 @@ const CocoonRequest = async (
 /** Sends one `cocoon:notify` and resolves `undefined` when unavailable. */
 const CocoonNotify = async (
 	Method: string,
+
 	Payload: unknown,
 ): Promise<unknown> => {
 	try {
@@ -300,20 +329,35 @@ const ControllerOf = (Handle: string): CommentControllerMirror => {
 	if (!Entry) {
 		Entry = {
 			activeThread: undefined,
+
 			extensionId: "",
+
 			features: undefined,
+
 			handle: Handle,
+
 			id: Handle,
+
 			label: Handle,
+
 			lastAction: "",
+
 			owner: Handle,
-			ranges: undefined,
+
 			rangeCache: new Map<string, CommentingRangesCacheEntry>(),
+
+			ranges: undefined,
+
 			registered: false,
+
 			state: "Loaded",
+
 			synced: new Set<string>(),
+
 			threads: new Map<string, unknown>(),
+
 			uniqueOwner: Handle,
+
 			views: new Map<string, unknown>(),
 		};
 
@@ -326,16 +370,22 @@ const ControllerOf = (Handle: string): CommentControllerMirror => {
 /** Applies controller metadata carried by a snapshot or seed. */
 const ApplyControllerMeta = (
 	Controller: CommentControllerMirror,
+
 	Meta: unknown,
 ): void => {
 	if (!Meta || typeof Meta !== "object") return;
 
 	const Source = Meta as {
 		id?: unknown;
+
 		label?: unknown;
+
 		extensionId?: unknown;
+
 		owner?: unknown;
+
 		features?: unknown;
+
 		ranges?: unknown;
 	};
 
@@ -461,13 +511,16 @@ const UriComponentsOf = (Value: unknown): any => {
 						typeof Source.authority === "string"
 							? Source.authority
 							: "",
+
 					fragment:
 						typeof Source.fragment === "string"
 							? Source.fragment
 							: "",
+
 					path: Source.path,
-					query:
-						typeof Source.query === "string" ? Source.query : "",
+
+					query: typeof Source.query === "string" ? Source.query : "",
+
 					scheme: Source.scheme,
 				};
 			}
@@ -574,8 +627,11 @@ const ReviveRange = (Value: unknown): any => {
 		try {
 			return new RangeCtor(
 				Source.startLineNumber,
+
 				Source.startColumn,
+
 				Source.endLineNumber,
+
 				Source.endColumn,
 			);
 		} catch {
@@ -585,8 +641,11 @@ const ReviveRange = (Value: unknown): any => {
 
 	return {
 		endColumn: Source.endColumn,
+
 		endLineNumber: Source.endLineNumber,
+
 		startColumn: Source.startColumn,
+
 		startLineNumber: Source.startLineNumber,
 	};
 };
@@ -596,6 +655,7 @@ const ConvertCommentingRanges = (Answer: unknown): CommentingRangesSnapshot => {
 	if (Array.isArray(Answer)) {
 		return {
 			fileComments: false,
+
 			ranges: Answer.map(ReviveRange).filter(
 				(Each: unknown) => Each !== null,
 			),
@@ -612,8 +672,8 @@ const ConvertCommentingRanges = (Answer: unknown): CommentingRangesSnapshot => {
 
 	return {
 		fileComments:
-			Source.fileComments === true ||
-			Source.enableFileComments === true,
+			Source.fileComments === true || Source.enableFileComments === true,
+
 		ranges: RawRanges.map(ReviveRange).filter(
 			(Each: unknown) => Each !== null,
 		),
@@ -654,16 +714,16 @@ const ResourceHintsOf = (Value: unknown): unknown => {
 /** Builds the minimal workbench `CommentThread` shape from a Mountain snapshot. */
 const ThreadObjectOf = (
 	ControllerHandle: string,
+
 	ThreadHandle: string,
+
 	Raw: unknown,
 ): any => {
 	const Snapshot = NormalizeThreadRaw(Raw);
 
 	const ResourceText = ThreadResourceTextOf(Snapshot);
 
-	const Comments = Array.isArray(Snapshot.comments)
-		? Snapshot.comments
-		: [];
+	const Comments = Array.isArray(Snapshot.comments) ? Snapshot.comments : [];
 
 	const HandleNumber = Number(ThreadHandle);
 
@@ -679,36 +739,59 @@ const ThreadObjectOf = (
 			typeof Snapshot.applicability === "number"
 				? Snapshot.applicability
 				: 0,
+
 		canReply: true,
+
+		collapsibleState: CollapsibleState,
+
 		commentThreadHandle: Number.isFinite(HandleNumber) ? HandleNumber : 0,
+
 		comments: Comments,
+
 		contextValue:
 			typeof Snapshot.contextValue === "string"
 				? Snapshot.contextValue
 				: undefined,
+
 		controllerHandle: Number.isFinite(ControllerNumber)
 			? ControllerNumber
 			: 0,
-		collapsibleState: CollapsibleState,
+
 		extensionId:
 			typeof Snapshot.extensionId === "string"
 				? Snapshot.extensionId
 				: undefined,
+
 		initialCollapsibleState: CollapsibleState,
+
 		isDisposed: false,
+
 		isDocumentCommentThread: () => IsDocumentThread(Snapshot),
+
 		isTemplate: Snapshot.isTemplate === true,
+
 		label: typeof Snapshot.label === "string" ? Snapshot.label : undefined,
+
 		onDidChangeCanReply: NoopEvent,
+
 		onDidChangeCollapsibleState: NoopEvent,
+
 		onDidChangeComments: NoopEvent,
+
 		onDidChangeInitialCollapsibleState: NoopEvent,
+
 		onDidChangeInput: NoopEvent,
+
 		onDidChangeLabel: NoopEvent,
+
 		onDidChangeState: NoopEvent,
+
 		range: Snapshot.range,
+
 		resource: ResourceText,
+
 		state: typeof Snapshot.state === "number" ? Snapshot.state : 0,
+
 		threadId:
 			typeof Snapshot.threadId === "string"
 				? Snapshot.threadId
@@ -722,11 +805,15 @@ const ThreadObjectOf = (
  */
 const CommentingRangesOf = async (
 	Controller: CommentControllerMirror,
+
 	Resource: unknown,
 ): Promise<{
 	fileComments: boolean;
+
 	isWholeFile: boolean;
+
 	ranges: unknown[];
+
 	resource: unknown;
 }> => {
 	const ResourceText = String(
@@ -749,8 +836,11 @@ const CommentingRangesOf = async (
 	) {
 		return {
 			fileComments: Existing.fileComments,
+
 			isWholeFile: Existing.fileComments,
+
 			ranges: Existing.ranges,
+
 			resource: Resource,
 		};
 	}
@@ -762,8 +852,11 @@ const CommentingRangesOf = async (
 
 		return {
 			fileComments: Shared.fileComments,
+
 			isWholeFile: Shared.fileComments,
+
 			ranges: Shared.ranges,
+
 			resource: Resource,
 		};
 	}
@@ -775,25 +868,35 @@ const CommentingRangesOf = async (
 	if (!Components || !Number.isFinite(Handle)) {
 		return {
 			fileComments: false,
+
 			isWholeFile: false,
+
 			ranges: [],
+
 			resource: Resource,
 		};
 	}
 
 	const Entry: CommentingRangesCacheEntry = {
 		fileComments: false,
+
 		inflight: undefined,
+
 		ranges: [],
+
 		resourceText: ResourceText,
+
 		state: "RangesRequested",
+
 		updatedAt: Date.now(),
+
 		version: Version,
 	};
 
 	const Pending = (async (): Promise<CommentingRangesSnapshot> => {
 		const Answer = await CocoonRequest(
 			"ExtHostComments$provideCommentingRanges",
+
 			[Handle, Components],
 		);
 
@@ -804,9 +907,13 @@ const CommentingRangesOf = async (
 		// (a version change while this one was in flight) replaces it.
 		if (Controller.rangeCache.get(ResourceText) === Entry) {
 			Entry.fileComments = Snapshot.fileComments;
+
 			Entry.ranges = Snapshot.ranges;
+
 			Entry.updatedAt = Date.now();
+
 			Entry.inflight = undefined;
+
 			Entry.state =
 				DocumentVersionOf(Resource) === Version ? "Cached" : "Provided";
 		}
@@ -828,8 +935,11 @@ const CommentingRangesOf = async (
 
 	return {
 		fileComments: Snapshot.fileComments,
+
 		isWholeFile: Snapshot.fileComments,
+
 		ranges: Snapshot.ranges,
+
 		resource: Resource,
 	};
 };
@@ -840,13 +950,18 @@ const ControllerBridgeOf = (Controller: CommentControllerMirror): any => ({
 	contextValue: undefined,
 	createCommentThreadTemplate: async (
 		Resource: unknown,
+
 		Range: unknown,
+
 		EditorId?: unknown,
 	) => {
 		await CocoonRequest("ExtHostComments$createCommentThreadTemplate", [
 			Number(Controller.handle),
+
 			Resource,
+
 			Range,
+
 			EditorId,
 		]);
 	},
@@ -865,6 +980,7 @@ const ControllerBridgeOf = (Controller: CommentControllerMirror): any => ({
 
 		void CocoonNotify("ExtHostComments$deleteCommentThread", [
 			Number(Controller.handle),
+
 			Number(ThreadHandle) || ThreadHandle,
 		]);
 	},
@@ -969,7 +1085,9 @@ const ControllerBridgeOf = (Controller: CommentControllerMirror): any => ({
 
 		if (CommentInfo?.thread) {
 			try {
-				CommentServiceOf()?.setCurrentCommentThread?.(CommentInfo.thread);
+				CommentServiceOf()?.setCurrentCommentThread?.(
+					CommentInfo.thread,
+				);
 			} catch {
 				/* swallow */
 			}
@@ -977,25 +1095,35 @@ const ControllerBridgeOf = (Controller: CommentControllerMirror): any => ({
 	},
 	toggleReaction: async (
 		Uri: unknown,
+
 		Thread: any,
+
 		Comment: unknown,
+
 		Reaction: unknown,
 	) => {
 		await CocoonRequest("ExtHostComments$toggleReaction", [
 			Number(Controller.handle),
+
 			Thread?.commentThreadHandle,
+
 			Uri,
+
 			Comment,
+
 			Reaction,
 		]);
 	},
 	updateCommentThreadTemplate: async (
 		ThreadHandle: number,
+
 		Range: unknown,
 	) => {
 		await CocoonRequest("ExtHostComments$updateCommentThreadTemplate", [
 			Number(Controller.handle),
+
 			ThreadHandle,
+
 			Range,
 		]);
 	},
@@ -1016,7 +1144,9 @@ const EnsureControllerRegistered = (
 	try {
 		Register.call(
 			Service,
+
 			Controller.uniqueOwner,
+
 			ControllerBridgeOf(Controller),
 		);
 
@@ -1037,8 +1167,11 @@ const EnsureControllerRegistered = (
 /** Pushes one thread snapshot into the workbench comment service. */
 const PushThread = (
 	Controller: CommentControllerMirror,
+
 	ThreadHandle: string,
+
 	Raw: unknown,
+
 	Action: "createThread" | "updateThread" | "deleteThread",
 ): void => {
 	const Service = CommentServiceOf();
@@ -1061,7 +1194,10 @@ const PushThread = (
 			});
 
 			Controller.synced.delete(ThreadHandle);
-		} else if (Action === "createThread" || !Controller.synced.has(ThreadHandle)) {
+		} else if (
+			Action === "createThread" ||
+			!Controller.synced.has(ThreadHandle)
+		) {
 			Update.call(Service, Controller.uniqueOwner, {
 				added: [Thread],
 				changed: [],
@@ -1086,7 +1222,9 @@ const PushThread = (
 /** Forwards the revealed thread as the workbench active/current comment thread. */
 const ActivateThread = (
 	Controller: CommentControllerMirror,
+
 	ThreadHandle: string,
+
 	Raw: unknown,
 ): void => {
 	const Thread = ThreadObjectOf(Controller.handle, ThreadHandle, Raw);
@@ -1126,7 +1264,9 @@ const ApplySeed = (Value: unknown, Synced = false): void => {
 
 	const Seed = Value as {
 		controllers?: unknown;
+
 		threads?: unknown;
+
 		activeThread?: unknown;
 	};
 
@@ -1157,6 +1297,7 @@ const ApplySeed = (Value: unknown, Synced = false): void => {
 			try {
 				CommentServiceOf()?.updateCommentingRanges?.(
 					Controller.uniqueOwner,
+
 					ResourceHintsOf(Controller.ranges),
 				);
 			} catch {
@@ -1176,9 +1317,7 @@ const ApplySeed = (Value: unknown, Synced = false): void => {
 			Source.controllerHandle ?? Source.controller ?? "",
 		);
 
-		const ThreadHandle = String(
-			Source.threadHandle ?? Source.handle ?? "",
-		);
+		const ThreadHandle = String(Source.threadHandle ?? Source.handle ?? "");
 
 		if (!ControllerHandle || !ThreadHandle) continue;
 
@@ -1200,9 +1339,7 @@ const ApplySeed = (Value: unknown, Synced = false): void => {
 			Active.controllerHandle ?? Active.controller ?? "",
 		);
 
-		const ThreadHandle = String(
-			Active.threadHandle ?? Active.handle ?? "",
-		);
+		const ThreadHandle = String(Active.threadHandle ?? Active.handle ?? "");
 
 		const Controller = Controllers.get(ControllerHandle);
 
@@ -1263,12 +1400,16 @@ export default async (Dependencies: {
 		try {
 			const Payload = (Raw ?? {}) as {
 				action?: string;
+
 				controllerHandle?: string;
+
 				threadHandle?: string;
+
 				thread?: unknown;
 			};
 
-			const Action = typeof Payload.action === "string" ? Payload.action : "";
+			const Action =
+				typeof Payload.action === "string" ? Payload.action : "";
 
 			const ControllerHandle =
 				typeof Payload.controllerHandle === "string"
@@ -1329,15 +1470,24 @@ export default async (Dependencies: {
 					try {
 						CommentServiceOf()?.updateCommentingRanges?.(
 							Controller.uniqueOwner,
+
 							Hints,
 						);
 					} catch {
 						/* swallow */
 					}
 				} else if (Action === "createView") {
-					Controller.views.set(ControllerHandle, Payload.thread ?? true);
+					Controller.views.set(
+						ControllerHandle,
+
+						Payload.thread ?? true,
+					);
 				} else if (Action === "runViewAction") {
-					Controller.views.set(ControllerHandle, Payload.thread ?? true);
+					Controller.views.set(
+						ControllerHandle,
+
+						Payload.thread ?? true,
+					);
 				} else if (Action === "deleteThread") {
 					const Previous = Controller.threads.get(ThreadHandle);
 
@@ -1345,24 +1495,33 @@ export default async (Dependencies: {
 
 					PushThread(
 						Controller,
+
 						ThreadHandle,
+
 						Previous ?? {},
+
 						"deleteThread",
 					);
 				} else if (ThreadHandle) {
 					const RawThread = NormalizeThreadRaw(
 						Payload.thread ??
-							Controller.threads.get(ThreadHandle) ??
-							{ visible: Action === "revealThread" },
+							Controller.threads.get(ThreadHandle) ?? {
+								visible: Action === "revealThread",
+							},
 					);
 
 					Controller.threads.set(ThreadHandle, RawThread);
 
 					PushThread(
 						Controller,
+
 						ThreadHandle,
+
 						RawThread,
-						Action === "createThread" ? "createThread" : "updateThread",
+
+						Action === "createThread"
+							? "createThread"
+							: "updateThread",
 					);
 
 					if (Action === "revealThread") {
@@ -1387,6 +1546,7 @@ export default async (Dependencies: {
 	// wire literal when the generated table has not been rebuilt yet.
 	await Register(
 		SkyEvent.CommentsThreadsChanged ?? "sky://comments/threads-changed",
+
 		HandleCommentsChanged,
 	);
 
@@ -1417,28 +1577,35 @@ export default async (Dependencies: {
 			void FetchSnapshot();
 		});
 
-		window.addEventListener("cel:comments:activate-thread", (Event: Event) => {
-			try {
-				const Detail = ((Event as CustomEvent).detail ?? {}) as {
-					controllerHandle?: string;
-					threadHandle?: string;
-				};
+		window.addEventListener(
+			"cel:comments:activate-thread",
 
-				const ControllerHandle = String(Detail.controllerHandle ?? "");
+			(Event: Event) => {
+				try {
+					const Detail = ((Event as CustomEvent).detail ?? {}) as {
+						controllerHandle?: string;
 
-				const ThreadHandle = String(Detail.threadHandle ?? "");
+						threadHandle?: string;
+					};
 
-				const Controller = Controllers.get(ControllerHandle);
+					const ControllerHandle = String(
+						Detail.controllerHandle ?? "",
+					);
 
-				const Raw = Controller?.threads.get(ThreadHandle);
+					const ThreadHandle = String(Detail.threadHandle ?? "");
 
-				if (Controller && Raw !== undefined) {
-					ActivateThread(Controller, ThreadHandle, Raw);
+					const Controller = Controllers.get(ControllerHandle);
+
+					const Raw = Controller?.threads.get(ThreadHandle);
+
+					if (Controller && Raw !== undefined) {
+						ActivateThread(Controller, ThreadHandle, Raw);
+					}
+				} catch {
+					/* swallow */
 				}
-			} catch {
-				/* swallow */
-			}
-		});
+			},
+		);
 
 		window.addEventListener("cel:services-ready", () => {
 			try {
@@ -1450,8 +1617,11 @@ export default async (Dependencies: {
 					for (const [ThreadHandle, Raw] of Controller.threads) {
 						PushThread(
 							Controller,
+
 							ThreadHandle,
+
 							Raw,
+
 							Controller.synced.has(ThreadHandle)
 								? "updateThread"
 								: "createThread",
@@ -1471,6 +1641,7 @@ export default async (Dependencies: {
 
 				void CocoonRequest(
 					"ExtHostComments$provideCommentingRanges",
+
 					Detail,
 				).then((Answer) =>
 					DispatchDom("cel:comments:commenting-ranges", Answer),
@@ -1486,6 +1657,7 @@ export default async (Dependencies: {
 
 				void CocoonRequest(
 					"ExtHostComments$createCommentThreadTemplate",
+
 					Detail,
 				);
 			},
@@ -1499,6 +1671,7 @@ export default async (Dependencies: {
 
 				void CocoonRequest(
 					"ExtHostComments$updateCommentThreadTemplate",
+
 					Detail,
 				);
 			},
@@ -1512,6 +1685,7 @@ export default async (Dependencies: {
 
 				void CocoonRequest(
 					"ExtHostComments$updateCommentThread",
+
 					Detail,
 				);
 			},
@@ -1525,6 +1699,7 @@ export default async (Dependencies: {
 
 				void CocoonNotify(
 					"ExtHostComments$deleteCommentThread",
+
 					Detail,
 				);
 			},
@@ -1538,6 +1713,7 @@ export default async (Dependencies: {
 
 				void CocoonRequest(
 					"ExtHostComments$setActiveComment",
+
 					Detail,
 				);
 			},
@@ -1551,6 +1727,7 @@ export default async (Dependencies: {
 
 				void CocoonRequest(
 					"ExtHostComments$toggleReaction",
+
 					Detail,
 				).then((Answer) =>
 					DispatchDom("cel:comments:reaction-toggled", Answer),

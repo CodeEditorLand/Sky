@@ -28,7 +28,6 @@ import { Relay } from "./Relay.js";
 
 /** Minimal tree-view descriptor surface resolved from the workbench services. */
 export interface CelTreeViewDescriptor {
-
 	/** Data provider attached to the tree view; the workbench renders only when set. */
 	dataProvider:
 		| undefined
@@ -91,7 +90,6 @@ export interface CelTreeViewDescriptor {
 
 /** Workbench services subset used by the tree-view bridge. */
 interface CelServices {
-
 	/** Looks up the live tree view for `viewId`, or returns `null`. */
 	TreeViewByViewId?: (viewId: string) => CelTreeViewDescriptor | null;
 
@@ -102,20 +100,16 @@ interface CelServices {
 export const NormalizeTreeViewBadge = (
 	Raw: unknown,
 ): { value: number; tooltip?: string } | undefined => {
-
 	if (Raw === null || Raw === undefined) return undefined;
 
 	if (typeof Raw === "number")
-
 		return Number.isFinite(Raw) ? { value: Raw } : undefined;
 
 	if (typeof Raw === "string") {
 		const Numeric = Number(Raw);
 
 		return Raw.trim() !== "" && Number.isFinite(Numeric)
-
 			? { value: Numeric }
-
 			: undefined;
 	}
 
@@ -128,7 +122,6 @@ export const NormalizeTreeViewBadge = (
 
 		return typeof Wire.tooltip === "string"
 			? { tooltip: Wire.tooltip, value: Value }
-
 			: { value: Value };
 	}
 
@@ -137,7 +130,6 @@ export const NormalizeTreeViewBadge = (
 
 /** Normalise a wire tree message (string, null or MarkdownString-like) to text. */
 export const NormalizeTreeViewMessage = (Raw: unknown): string | undefined => {
-
 	if (Raw === null || Raw === undefined) return undefined;
 
 	if (typeof Raw === "string") return Raw;
@@ -153,7 +145,6 @@ export const NormalizeTreeViewMessage = (Raw: unknown): string | undefined => {
 
 /** Normalise selected items or handles into a list of tree item handles. */
 export const TreeItemHandles = (Raw: unknown): string[] => {
-
 	const List = Array.isArray(Raw) ? Raw : Raw === undefined ? [] : [Raw];
 
 	const Handles: string[] = [];
@@ -166,7 +157,6 @@ export const TreeItemHandles = (Raw: unknown): string[] => {
 		}
 
 		const Handle = (Entry as { handle?: unknown } | null | undefined)
-
 			?.handle;
 
 		if (typeof Handle === "string" && Handle.length > 0) {
@@ -189,7 +179,6 @@ export const FindTreeItemByHandle = (
 
 	Handle: string,
 ): any => {
-
 	if (!Handle) return undefined;
 
 	const Seen = new Set<unknown>();
@@ -213,7 +202,10 @@ export const FindTreeItemByHandle = (
 			return Item;
 		}
 
-		if (Depth < 32 && Array.isArray((Item as { children?: unknown }).children)) {
+		if (
+			Depth < 32 &&
+			Array.isArray((Item as { children?: unknown }).children)
+		) {
 			for (const Child of (Item as { children: unknown[] }).children) {
 				Stack.push({ Depth: Depth + 1, Item: Child });
 			}
@@ -231,7 +223,6 @@ export const ApplyTreeViewExpanded = (
 
 	Expanded: boolean,
 ): boolean => {
-
 	const Item = FindTreeItemByHandle(TreeView, Handle);
 
 	if (!Item) return false;
@@ -240,7 +231,10 @@ export const ApplyTreeViewExpanded = (
 		if (Expanded) {
 			const Result = TreeView.expand?.([Item]);
 
-			if (Result && typeof (Result as Promise<unknown>).catch === "function") {
+			if (
+				Result &&
+				typeof (Result as Promise<unknown>).catch === "function"
+			) {
 				(Result as Promise<unknown>).catch(() => {});
 			}
 		} else if (typeof TreeView.tree?.collapse === "function") {
@@ -259,7 +253,6 @@ export const SetTreeViewSelection = (
 
 	Handles: readonly string[],
 ): boolean => {
-
 	const Items = Handles.map((Handle) =>
 		FindTreeItemByHandle(TreeView, Handle),
 	).filter((Item) => Item !== undefined);
@@ -285,7 +278,6 @@ export const RevealTreeViewItem = (
 
 	Options: unknown,
 ): boolean => {
-
 	const Item = FindTreeItemByHandle(TreeView, Handle);
 
 	if (!Item) return false;
@@ -314,7 +306,10 @@ export const RevealTreeViewItem = (
 		try {
 			const Result = TreeView.expand?.(Items);
 
-			if (Result && typeof (Result as Promise<unknown>).catch === "function") {
+			if (
+				Result &&
+				typeof (Result as Promise<unknown>).catch === "function"
+			) {
 				(Result as Promise<unknown>).catch(() => {});
 			}
 		} catch {
@@ -327,7 +322,10 @@ export const RevealTreeViewItem = (
 	try {
 		const Result = TreeView.reveal?.(Item);
 
-		if (Result && typeof (Result as Promise<unknown>).catch === "function") {
+		if (
+			Result &&
+			typeof (Result as Promise<unknown>).catch === "function"
+		) {
 			(Result as Promise<unknown>).catch(() => {});
 		}
 	} catch {
@@ -390,7 +388,6 @@ export const ApplyTreeViewUiState = (
 
 	Payload: any,
 ): boolean => {
-
 	const ViewID = String(Payload?.viewId ?? Payload?.ViewID ?? "");
 
 	if (!ViewID) return false;
@@ -428,11 +425,11 @@ export const ApplyTreeViewUiState = (
 
 		case SkyEvent.TreeViewSetTitle: {
 			try {
-				if (Object.prototype.hasOwnProperty.call(Payload ?? {}, "title")) {
+				if (
+					Object.prototype.hasOwnProperty.call(Payload ?? {}, "title")
+				) {
 					TreeView.title =
-						typeof Payload?.title === "string"
-							? Payload.title
-							: "";
+						typeof Payload?.title === "string" ? Payload.title : "";
 				}
 
 				if (
@@ -457,17 +454,14 @@ export const ApplyTreeViewUiState = (
 		case SkyEvent.TreeViewRestoreState: {
 			const State = (Payload?.state ?? Payload?.State ?? {}) as Record<
 				string,
-
 				unknown
 			>;
 
 			try {
 				if (typeof State["Title"] === "string")
-
 					TreeView.title = State["Title"];
 
 				if (typeof State["Description"] === "string")
-
 					TreeView.description = State["Description"];
 
 				if (Object.prototype.hasOwnProperty.call(State, "Message")) {
@@ -519,7 +513,6 @@ export default async (Dependencies: {
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 }): Promise<void> => {
-
 	const { GetServices, Invoke } = Dependencies;
 
 	// Map Cocoon's `{handle, label: string, isCollapsed, icon: string, iconDark?: string}` wire shape (from `RequestRoutingHandler.$provideTreeChildren`) into the workbench's `ITreeItem` shape. The fields the tree renderer reads are `handle`, `collapsibleState`, `label: { label: string }`, `icon` (URI components or a `{ light, dark }` pair) and `themeIcon`; the raw icon strings stay exposed as `iconName`/`iconDarkName` for side-panel observers.
@@ -539,10 +532,8 @@ export default async (Dependencies: {
 		const Label =
 			typeof Wire["label"] === "string"
 				? { label: Wire["label"] }
-
 				: (Wire["label"] as { label?: string } | undefined)?.label
 					? (Wire["label"] as { label: string })
-
 					: { label: "" };
 
 		const CollapsibleState =
@@ -573,7 +564,9 @@ export default async (Dependencies: {
 							"string"
 					? (Wire["tooltip"] as {
 							value: string;
+
 							isTrusted?: boolean;
+
 							supportThemeIcons?: boolean;
 						})
 					: undefined;
@@ -596,7 +589,9 @@ export default async (Dependencies: {
 				? (() => {
 						const Raw = CheckboxRaw as {
 							isChecked?: unknown;
+
 							state?: unknown;
+
 							checked?: unknown;
 						};
 
@@ -604,9 +599,9 @@ export default async (Dependencies: {
 							typeof Raw.isChecked === "boolean"
 								? Raw.isChecked
 								: Raw.state === 1 ||
-									  Raw.state === "Checked" ||
-									  Raw.state === true ||
-									  Raw.checked === true;
+									Raw.state === "Checked" ||
+									Raw.state === true ||
+									Raw.checked === true;
 
 						return {
 							...(CheckboxRaw as Record<string, unknown>),
@@ -621,8 +616,7 @@ export default async (Dependencies: {
 				: undefined;
 
 		const IconDarkName =
-			typeof Wire["iconDark"] === "string" &&
-			Wire["iconDark"].length > 0
+			typeof Wire["iconDark"] === "string" && Wire["iconDark"].length > 0
 				? Wire["iconDark"]
 				: undefined;
 
@@ -677,6 +671,7 @@ export default async (Dependencies: {
 			// theme-dependent tree icons; keep both halves.
 			IconComponents = {
 				dark: DarkIcon.Components,
+
 				light: LightIcon.Components,
 			};
 		} else if (IconComponents === undefined) {
@@ -688,9 +683,9 @@ export default async (Dependencies: {
 		return {
 			accessibilityInformation: Wire["accessibilityInformation"],
 
-			collapsibleState: CollapsibleState,
-
 			checkbox: Checkbox,
+
+			collapsibleState: CollapsibleState,
 
 			command: Wire["command"],
 
@@ -737,7 +732,6 @@ export default async (Dependencies: {
 			})) as { items?: unknown[] };
 
 			const RawItems = Array.isArray(Response?.items)
-
 				? Response.items
 				: [];
 
@@ -858,28 +852,30 @@ export default async (Dependencies: {
 
 		Subscribe("onDidChangeSelection", ForwardSelection);
 
-		const ForwardExpanded = (Expanded: boolean) => (Event: any): void => {
-			const Handle =
-				Event?.handle ??
-				Event?.elementHandle ??
-				Event?.element?.handle ??
-				Event?.element;
+		const ForwardExpanded =
+			(Expanded: boolean) =>
+			(Event: any): void => {
+				const Handle =
+					Event?.handle ??
+					Event?.elementHandle ??
+					Event?.element?.handle ??
+					Event?.element;
 
-			ForwardTreeViewEvent(
-				Expanded
-					? Channel.TreeExpandElement
-					: Channel.TreeCollapseElement,
+				ForwardTreeViewEvent(
+					Expanded
+						? Channel.TreeExpandElement
+						: Channel.TreeCollapseElement,
 
-				ViewID,
+					ViewID,
 
-				{
-					elementHandle:
-						typeof Handle === "string" ? Handle : undefined,
+					{
+						elementHandle:
+							typeof Handle === "string" ? Handle : undefined,
 
-					expanded: Expanded,
-				},
-			);
-		};
+						expanded: Expanded,
+					},
+				);
+			};
 
 		Subscribe("onDidExpandItem", ForwardExpanded(true));
 
@@ -901,6 +897,7 @@ export default async (Dependencies: {
 
 			const Updates: Array<{
 				newState: boolean;
+
 				treeItemHandle: string;
 			}> = [];
 
@@ -913,8 +910,7 @@ export default async (Dependencies: {
 							newState:
 								typeof Item[1] === "boolean"
 									? Item[1]
-									: Item[1] === 1 ||
-									  Item[1] === "Checked",
+									: Item[1] === 1 || Item[1] === "Checked",
 
 							treeItemHandle: Handle,
 						});
@@ -1032,7 +1028,10 @@ export default async (Dependencies: {
 			return;
 		}
 
-		if (PendingAttempts >= MaxPendingAttempts || PendingTimer !== undefined) {
+		if (
+			PendingAttempts >= MaxPendingAttempts ||
+			PendingTimer !== undefined
+		) {
 			return;
 		}
 
@@ -1090,7 +1089,6 @@ export default async (Dependencies: {
 						extensionId?: string;
 					}>;
 			  }
-
 			| undefined;
 
 		// Mountain may deliver a single tree-view registration or a
@@ -1124,7 +1122,6 @@ export default async (Dependencies: {
 
 					options?: unknown;
 			  }
-
 			| undefined;
 
 		const ViewID = Detail?.viewId ?? "";

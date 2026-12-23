@@ -128,7 +128,7 @@
  *   once per range so range formatting still works.
  * - Drop/paste edit metadata (`dropMimeTypes`, `pasteMimeTypes`,
  *   `providedDropEditKinds`, `providedPasteEditKinds`) starts permissive
- *   (`*/*` mime types, empty kind lists) and is refreshed from Mountain's
+ *   (`*` / `*` mime types, empty kind lists) and is refreshed from Mountain's
  *   `language:getRegistrationMetadata` IPC channel as extensions register.
  *   `resolveDocumentDropEdit`/`resolveDocumentPasteEdit`,
  *   cache release and the `$resolveDocumentOnDropFileData`/
@@ -169,28 +169,51 @@
  */
 const CanonicalTokenTypes = [
 	"namespace",
+
 	"type",
+
 	"class",
+
 	"enum",
+
 	"interface",
+
 	"struct",
+
 	"typeParameter",
+
 	"parameter",
+
 	"variable",
+
 	"property",
+
 	"enumMember",
+
 	"decorator",
+
 	"event",
+
 	"function",
+
 	"method",
+
 	"macro",
+
 	"label",
+
 	"comment",
+
 	"string",
+
 	"keyword",
+
 	"number",
+
 	"regexp",
+
 	"operator",
+
 	"member",
 ];
 
@@ -200,20 +223,30 @@ const CanonicalTokenTypes = [
  */
 const CanonicalTokenModifiers = [
 	"declaration",
+
 	"definition",
+
 	"readonly",
+
 	"static",
+
 	"deprecated",
+
 	"abstract",
+
 	"async",
+
 	"modification",
+
 	"documentation",
+
 	"defaultLibrary",
 ];
 
 /** The legend returned by both wildcard semantic-token providers. */
 const SemanticTokenLegend = {
 	tokenModifiers: [...CanonicalTokenModifiers],
+
 	tokenTypes: [...CanonicalTokenTypes],
 };
 
@@ -247,7 +280,6 @@ export default async (Dependencies: {
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 }): Promise<void> => {
-
 	const { GetServices, Invoke } = Dependencies;
 
 	const Selector = { exclusive: false, language: "*" };
@@ -264,7 +296,9 @@ export default async (Dependencies: {
 	/** Invoke one language-feature channel with cancellation wiring. */
 	const InvokeFeature = async (
 		Method: string,
+
 		Payload: Record<string, unknown>,
+
 		Token: unknown,
 	): Promise<any> => {
 		const TokenAny = Token as any;
@@ -353,6 +387,7 @@ export default async (Dependencies: {
 	/** Fire-and-forget Mountain IPC call for release/lifecycle notifications. */
 	const InvokeNotification = (
 		Method: string,
+
 		Payload: Record<string, unknown>,
 	): void => {
 		void Invoke("MountainIPCInvoke", {
@@ -364,7 +399,9 @@ export default async (Dependencies: {
 	/** Releases a provider cache id through a Mountain release channel. */
 	const ReleaseItem = (
 		Method: string,
+
 		Handle: number | undefined,
+
 		Id: unknown,
 	): void => {
 		if (Handle === undefined || Id === undefined || Id === null) return;
@@ -375,12 +412,17 @@ export default async (Dependencies: {
 	/** Invokes a Mountain resolve channel with the provider handle and id. */
 	const ResolveItem = async (
 		Method: string,
+
 		Handle: number | undefined,
+
 		Field: string,
+
 		Id: unknown,
+
 		Token: any,
 	): Promise<any> => {
-		if (Handle === undefined || Id === undefined || Id === null) return null;
+		if (Handle === undefined || Id === undefined || Id === null)
+			return null;
 
 		return InvokeFeature(Method, { handle: Handle, [Field]: Id }, Token);
 	};
@@ -402,9 +444,9 @@ export default async (Dependencies: {
 
 	/** Convert Monaco's one-based position to the zero-based wire position. */
 	const Position0 = (Position: any): { line: number; character: number } => ({
-		line: Math.max(0, (Position?.lineNumber ?? 1) - 1),
-
 		character: Math.max(0, (Position?.column ?? 1) - 1),
+
+		line: Math.max(0, (Position?.lineNumber ?? 1) - 1),
 	});
 
 	/** Copy a Monaco range into a plain IRange object. */
@@ -449,13 +491,14 @@ export default async (Dependencies: {
 					? Options.insertSpaces
 					: true,
 
-			tabSize:
-				typeof Options?.tabSize === "number" ? Options.tabSize : 4,
+			tabSize: typeof Options?.tabSize === "number" ? Options.tabSize : 4,
 		};
 
 		for (const Key of [
 			"insertFinalNewline",
+
 			"trimFinalNewlines",
+
 			"trimTrailingWhitespace",
 		]) {
 			if (typeof Options?.[Key] === "boolean") Result[Key] = Options[Key];
@@ -470,7 +513,8 @@ export default async (Dependencies: {
 
 		const ReviveOne = (Candidate: any): any => {
 			try {
-				if (typeof URI?.revive === "function") return URI.revive(Candidate);
+				if (typeof URI?.revive === "function")
+					return URI.revive(Candidate);
 
 				if (typeof URI?.from === "function") return URI.from(Candidate);
 
@@ -497,11 +541,17 @@ export default async (Dependencies: {
 
 		const UriKeys = new Set([
 			"documentUri",
+
 			"modifiedUri",
+
 			"originalUri",
+
 			"resource",
+
 			"target",
+
 			"targetUri",
+
 			"uri",
 		]);
 
@@ -571,7 +621,9 @@ export default async (Dependencies: {
 	/** Inflate one compressed `ISuggestDataDto` entry or pass a DTO item through. */
 	const InflateCompletionItem = (
 		Item: any,
+
 		DefaultRange: any,
+
 		ProviderHandle?: number,
 	): any => {
 		if (Item === null || typeof Item !== "object") return null;
@@ -595,14 +647,16 @@ export default async (Dependencies: {
 				: undefined;
 
 			return {
+				_id: Item.x ?? Item._id,
+
+				_providerHandle: Handle,
+
 				additionalTextEdits: Item.l,
 
 				command: Command,
 
 				commitCharacters:
-					typeof Item.k === "string"
-						? Array.from(Item.k)
-						: Item.k,
+					typeof Item.k === "string" ? Array.from(Item.k) : Item.k,
 
 				detail: Item.c,
 
@@ -619,10 +673,6 @@ export default async (Dependencies: {
 				kind: Item.b,
 
 				label: Label,
-
-				_providerHandle: Handle,
-
-				_id: Item.x ?? Item._id,
 
 				preselect: Item.g,
 
@@ -685,22 +735,23 @@ export default async (Dependencies: {
 			Response.c === true;
 
 		return {
+			dispose:
+				ProviderHandle !== undefined && typeof Response.x === "number"
+					? () =>
+							ReleaseItem(
+								"language:releaseCompletionItems",
+
+								ProviderHandle,
+
+								Response.x,
+							)
+					: undefined,
+
 			incomplete: Incomplete,
 
 			suggestions: RawItems.map((Item: any) =>
 				InflateCompletionItem(Item, DefaultRange, ProviderHandle),
 			).filter(Boolean),
-
-			dispose:
-				ProviderHandle !== undefined &&
-				typeof Response.x === "number"
-					? () =>
-							ReleaseItem(
-								"language:releaseCompletionItems",
-								ProviderHandle,
-								Response.x,
-							)
-					: undefined,
 		};
 	};
 
@@ -719,6 +770,7 @@ export default async (Dependencies: {
 		) {
 			return Uint32Array.from(
 				Data as ArrayLike<number>,
+
 				(Value: any) => Number(Value) >>> 0,
 			);
 		}
@@ -802,6 +854,7 @@ export default async (Dependencies: {
 		Range: any,
 	): {
 		end: { line: number; character: number };
+
 		start: { line: number; character: number };
 	} => {
 		const Start = Range?.getStartPosition?.() ?? Range?.start ?? null;
@@ -862,6 +915,7 @@ export default async (Dependencies: {
 	 */
 	const PreviousSemanticResultOf = (
 		Key: string,
+
 		LastResultId: any,
 	): { handle?: number; raw: string | null } => {
 		const State = SemanticTokenStates.get(Key);
@@ -892,7 +946,9 @@ export default async (Dependencies: {
 	/** Starts `TokensRequested(previousResultId)`, keeping the last cache. */
 	const RequestSemanticTokens = (
 		Key: string,
+
 		PreviousResultId: string | null,
+
 		Handle?: number,
 	): void => {
 		const Previous = SemanticTokenStates.get(Key);
@@ -915,10 +971,15 @@ export default async (Dependencies: {
 	/** Records `Provided(resultId/tokens)` and moves the entry to `Cached`. */
 	const CacheSemanticTokens = (
 		Key: string,
+
 		RawResultId: string | null,
+
 		ResultId: string | null,
+
 		Handle: number | undefined,
+
 		Tokens: any,
+
 		PreviousResultId: string | null,
 	): void => {
 		const State: SemanticTokenState = {
@@ -946,8 +1007,11 @@ export default async (Dependencies: {
 
 		return [
 			Normalized.red,
+
 			Normalized.green,
+
 			Normalized.blue,
+
 			Normalized.alpha,
 		];
 	};
@@ -1008,7 +1072,9 @@ export default async (Dependencies: {
 			} else if (ArrayBuffer.isView(Data)) {
 				Bytes = new Uint8Array(
 					Data.buffer,
+
 					Data.byteOffset,
+
 					Data.byteLength,
 				);
 			} else if (Data instanceof ArrayBuffer) {
@@ -1019,6 +1085,7 @@ export default async (Dependencies: {
 			) {
 				Bytes = Uint8Array.from(
 					Data as ArrayLike<number>,
+
 					(Each: any) => Number(Each) & 0xff,
 				);
 			}
@@ -1110,13 +1177,13 @@ export default async (Dependencies: {
 						}
 
 						FileData = {
+							data: Data,
+
 							id: String(File.id ?? Item.id ?? ""),
 
 							name: String(File.name ?? ""),
 
 							uri: File.uri,
-
-							data: Data,
 						};
 					}
 				} catch {
@@ -1178,12 +1245,11 @@ export default async (Dependencies: {
 		}
 
 		const Lower = new Map<string, any>(
-			Entries.map(
-				([Type, Item]): [string, any] => [
-					Type.toLowerCase(),
-					Item,
-				],
-			),
+			Entries.map(([Type, Item]): [string, any] => [
+				Type.toLowerCase(),
+
+				Item,
+			]),
 		);
 
 		return {
@@ -1295,6 +1361,7 @@ export default async (Dependencies: {
 	/** Normalize ext-host drop/paste edit DTOs for the workbench. */
 	const DropOrPasteEditsOf = (
 		Response: any,
+
 		DefaultKind: boolean,
 	): any[] =>
 		ArrayOf(Response).map((Edit: any) => {
@@ -1332,11 +1399,15 @@ export default async (Dependencies: {
 	const Providers: Array<[string, any]> = [
 		[
 			"hoverProvider",
+
 			{
 				provideHover: async (
 					Model: any,
+
 					Position: any,
+
 					Token: any,
+
 					Context: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -1345,6 +1416,7 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideHover",
+
 						{
 							context:
 								Context && typeof Context === "object"
@@ -1353,6 +1425,7 @@ export default async (Dependencies: {
 							position: Position0(Position),
 							uri: URI,
 						},
+
 						Token,
 					);
 
@@ -1371,22 +1444,15 @@ export default async (Dependencies: {
 
 		[
 			"completionProvider",
-			{
-				triggerCharacters: [
-					".",
-					"/",
-					"\"",
-					"'",
-					"@",
-					"#",
-					"<",
-					":",
-				],
 
+			{
 				provideCompletionItems: async (
 					Model: any,
+
 					Position: any,
+
 					Context: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -1395,6 +1461,7 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideCompletions",
+
 						{
 							context: {
 								triggerCharacter: Context?.triggerCharacter,
@@ -1408,6 +1475,7 @@ export default async (Dependencies: {
 
 							uri: URI,
 						},
+
 						Token,
 					);
 
@@ -1423,9 +1491,13 @@ export default async (Dependencies: {
 
 					const Response = await ResolveItem(
 						"language:resolveCompletionItem",
+
 						Handle,
+
 						"id",
+
 						Id,
+
 						Token,
 					);
 
@@ -1433,7 +1505,9 @@ export default async (Dependencies: {
 
 					const Inflated = InflateCompletionItem(
 						Response,
+
 						Item.range,
+
 						Handle,
 					);
 
@@ -1441,20 +1515,31 @@ export default async (Dependencies: {
 
 					return MergeDefined(Item, Inflated);
 				},
+
+				triggerCharacters: [".", "/", '"', "'", "@", "#", "<", ":"],
 			},
 		],
 
 		[
 			"definitionProvider",
+
 			{
-				provideDefinition: async (Model: any, Position: any, Token: any) => {
+				provideDefinition: async (
+					Model: any,
+
+					Position: any,
+
+					Token: any,
+				) => {
 					const URI = ModelUri(Model);
 
 					if (!URI) return null;
 
 					const Response = await InvokeFeature(
 						"language:provideDefinition",
+
 						{ position: Position0(Position), uri: URI },
+
 						Token,
 					);
 
@@ -1465,10 +1550,13 @@ export default async (Dependencies: {
 
 		[
 			"typeDefinitionProvider",
+
 			{
 				provideTypeDefinition: async (
 					Model: any,
+
 					Position: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -1477,7 +1565,9 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideTypeDefinition",
+
 						{ position: Position0(Position), uri: URI },
+
 						Token,
 					);
 
@@ -1488,10 +1578,13 @@ export default async (Dependencies: {
 
 		[
 			"declarationProvider",
+
 			{
 				provideDeclaration: async (
 					Model: any,
+
 					Position: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -1500,7 +1593,9 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideDeclaration",
+
 						{ position: Position0(Position), uri: URI },
+
 						Token,
 					);
 
@@ -1511,10 +1606,13 @@ export default async (Dependencies: {
 
 		[
 			"implementationProvider",
+
 			{
 				provideImplementation: async (
 					Model: any,
+
 					Position: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -1523,7 +1621,9 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideImplementation",
+
 						{ position: Position0(Position), uri: URI },
+
 						Token,
 					);
 
@@ -1534,11 +1634,15 @@ export default async (Dependencies: {
 
 		[
 			"referenceProvider",
+
 			{
 				provideReferences: async (
 					Model: any,
+
 					Position: any,
+
 					Context: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -1547,6 +1651,7 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideReferences",
+
 						{
 							context: {
 								includeDeclaration:
@@ -1557,6 +1662,7 @@ export default async (Dependencies: {
 
 							uri: URI,
 						},
+
 						Token,
 					);
 
@@ -1567,6 +1673,7 @@ export default async (Dependencies: {
 
 		[
 			"documentSymbolProvider",
+
 			{
 				provideDocumentSymbols: async (Model: any, Token: any) => {
 					const URI = ModelUri(Model);
@@ -1575,7 +1682,9 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideDocumentSymbols",
+
 						{ uri: URI },
+
 						Token,
 					);
 
@@ -1586,13 +1695,15 @@ export default async (Dependencies: {
 
 		[
 			"codeActionProvider",
-			{
-				providedCodeActionKinds: [],
 
+			{
 				provideCodeActions: async (
 					Model: any,
+
 					RangeOrSelection: any,
+
 					Context: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -1614,6 +1725,7 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideCodeActions",
+
 						{
 							context: {
 								diagnostics: Diagnostics,
@@ -1625,6 +1737,7 @@ export default async (Dependencies: {
 
 							uri: URI,
 						},
+
 						Token,
 					);
 
@@ -1648,12 +1761,16 @@ export default async (Dependencies: {
 						dispose: () => {
 							ReleaseItem(
 								"language:releaseCodeActions",
+
 								ProviderHandle,
+
 								Response.cacheId,
 							);
 						},
 					};
 				},
+
+				providedCodeActionKinds: [],
 
 				resolveCodeAction: async (Action: any, Token: any) => {
 					const Handle = ProviderHandleOf(Action);
@@ -1664,24 +1781,28 @@ export default async (Dependencies: {
 
 					const Response = await ResolveItem(
 						"language:resolveCodeAction",
+
 						Handle,
+
 						"id",
+
 						Id,
+
 						Token,
 					);
 
 					if (!Response) return Action;
 
 					return MergeDefined(Action, {
-						edit:
-							Response.edit !== undefined
-								? ReviveUris(Response.edit)
-								: Action.edit,
-
 						command:
 							Response.command !== undefined
 								? Response.command
 								: Action.command,
+
+						edit:
+							Response.edit !== undefined
+								? ReviveUris(Response.edit)
+								: Action.edit,
 					});
 				},
 			},
@@ -1689,6 +1810,7 @@ export default async (Dependencies: {
 
 		[
 			"codeLensProvider",
+
 			{
 				provideCodeLenses: async (Model: any, Token: any) => {
 					const URI = ModelUri(Model);
@@ -1697,7 +1819,9 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideCodeLenses",
+
 						{ uri: URI },
+
 						Token,
 					);
 
@@ -1713,7 +1837,9 @@ export default async (Dependencies: {
 						dispose: () => {
 							ReleaseItem(
 								"language:releaseCodeLenses",
+
 								ProviderHandle,
+
 								Response.cacheId,
 							);
 						},
@@ -1726,7 +1852,9 @@ export default async (Dependencies: {
 
 				resolveCodeLens: async (
 					_Model: any,
+
 					CodeLens: any,
+
 					Token: any,
 				) => {
 					const Handle = ProviderHandleOf(CodeLens);
@@ -1735,9 +1863,13 @@ export default async (Dependencies: {
 
 					const Response = await ResolveItem(
 						"language:resolveCodeLens",
+
 						Handle,
+
 						"symbol",
+
 						CodeLens,
+
 						Token,
 					);
 
@@ -1750,10 +1882,13 @@ export default async (Dependencies: {
 
 		[
 			"documentFormattingEditProvider",
+
 			{
 				provideDocumentFormattingEdits: async (
 					Model: any,
+
 					Options: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -1762,7 +1897,9 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideDocumentFormattingEdits",
+
 						{ options: OptionsOf(Options), uri: URI },
+
 						Token,
 					);
 
@@ -1773,11 +1910,15 @@ export default async (Dependencies: {
 
 		[
 			"documentRangeFormattingEditProvider",
+
 			{
 				provideDocumentRangeFormattingEdits: async (
 					Model: any,
+
 					Range: any,
+
 					Options: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -1786,6 +1927,7 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideDocumentRangeFormattingEdits",
+
 						{
 							options: OptionsOf(Options),
 
@@ -1793,6 +1935,7 @@ export default async (Dependencies: {
 
 							uri: URI,
 						},
+
 						Token,
 					);
 
@@ -1801,8 +1944,11 @@ export default async (Dependencies: {
 
 				provideDocumentRangesFormattingEdits: async (
 					Model: any,
+
 					Ranges: any,
+
 					Options: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -1815,6 +1961,7 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideDocumentRangesFormattingEdits",
+
 						{
 							options: OptionsPayload,
 
@@ -1822,6 +1969,7 @@ export default async (Dependencies: {
 
 							uri: URI,
 						},
+
 						Token,
 					);
 
@@ -1838,6 +1986,7 @@ export default async (Dependencies: {
 					for (const Range of RangeList) {
 						const Single = await InvokeFeature(
 							"language:provideDocumentRangeFormattingEdits",
+
 							{
 								options: OptionsPayload,
 
@@ -1845,6 +1994,7 @@ export default async (Dependencies: {
 
 								uri: URI,
 							},
+
 							Token,
 						);
 
@@ -1862,14 +2012,19 @@ export default async (Dependencies: {
 
 		[
 			"onTypeFormattingEditProvider",
+
 			{
 				autoFormatTriggerCharacters: [";", "\n", "}", ")", "]"],
 
 				provideOnTypeFormattingEdits: async (
 					Model: any,
+
 					Position: any,
+
 					Character: any,
+
 					Options: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -1878,6 +2033,7 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideOnTypeFormattingEdits",
+
 						{
 							character: Character,
 
@@ -1887,6 +2043,7 @@ export default async (Dependencies: {
 
 							uri: URI,
 						},
+
 						Token,
 					);
 
@@ -1897,11 +2054,15 @@ export default async (Dependencies: {
 
 		[
 			"renameProvider",
+
 			{
 				provideRenameEdits: async (
 					Model: any,
+
 					Position: any,
+
 					NewName: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -1910,6 +2071,7 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideRenameEdits",
+
 						{
 							newName: NewName,
 
@@ -1917,6 +2079,7 @@ export default async (Dependencies: {
 
 							uri: URI,
 						},
+
 						Token,
 					);
 
@@ -1925,7 +2088,9 @@ export default async (Dependencies: {
 
 				resolveRenameLocation: async (
 					Model: any,
+
 					Position: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -1934,7 +2099,9 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:prepareRename",
+
 						{ position: Position0(Position), uri: URI },
+
 						Token,
 					);
 
@@ -1945,10 +2112,13 @@ export default async (Dependencies: {
 
 		[
 			"inlayHintsProvider",
+
 			{
 				provideInlayHints: async (
 					Model: any,
+
 					Range: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -1957,7 +2127,9 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideInlayHints",
+
 						{ range: RangeOf(Range), uri: URI },
+
 						Token,
 					);
 
@@ -1973,7 +2145,9 @@ export default async (Dependencies: {
 						dispose: () => {
 							ReleaseItem(
 								"language:releaseInlayHints",
+
 								ProviderHandle,
+
 								Response.cacheId,
 							);
 						},
@@ -1995,9 +2169,13 @@ export default async (Dependencies: {
 
 					const Response = await ResolveItem(
 						"language:resolveInlayHint",
+
 						Handle,
+
 						"id",
+
 						Id,
+
 						Token,
 					);
 
@@ -2025,15 +2203,24 @@ export default async (Dependencies: {
 
 		[
 			"foldingRangeProvider",
+
 			{
-				provideFoldingRanges: async (Model: any, _Context: any, Token: any) => {
+				provideFoldingRanges: async (
+					Model: any,
+
+					_Context: any,
+
+					Token: any,
+				) => {
 					const URI = ModelUri(Model);
 
 					if (!URI) return [];
 
 					const Response = await InvokeFeature(
 						"language:provideFoldingRanges",
+
 						{ uri: URI },
+
 						Token,
 					);
 
@@ -2044,12 +2231,15 @@ export default async (Dependencies: {
 
 		[
 			"documentSemanticTokensProvider",
+
 			{
 				getLegend: () => SemanticTokenLegend,
 
 				provideDocumentSemanticTokens: async (
 					Model: any,
+
 					LastResultId: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -2062,20 +2252,25 @@ export default async (Dependencies: {
 					// last result id returned to Monaco for this document.
 					const Previous = PreviousSemanticResultOf(
 						Key,
+
 						LastResultId,
 					);
 
 					RequestSemanticTokens(
 						Key,
+
 						Previous.raw,
+
 						Previous.handle,
 					);
 
 					const Response = await InvokeFeature(
 						"language:provideSemanticTokens",
+
 						Previous.raw !== null
 							? { previousResultId: Previous.raw, uri: URI }
 							: { uri: URI },
+
 						Token,
 					);
 
@@ -2104,6 +2299,7 @@ export default async (Dependencies: {
 
 						SemanticTokenHandles.set(
 							ScopedResultId,
+
 							ProviderHandle,
 						);
 
@@ -2114,10 +2310,15 @@ export default async (Dependencies: {
 
 					CacheSemanticTokens(
 						Key,
+
 						RawResultId,
+
 						ResultId,
+
 						ProviderHandle,
+
 						Normalized,
+
 						Previous.raw,
 					);
 
@@ -2155,7 +2356,9 @@ export default async (Dependencies: {
 
 					ReleaseItem(
 						"language:releaseDocumentSemanticTokens",
+
 						ProviderHandle,
+
 						ReleaseId,
 					);
 				},
@@ -2164,12 +2367,15 @@ export default async (Dependencies: {
 
 		[
 			"documentRangeSemanticTokensProvider",
+
 			{
 				getLegend: () => SemanticTokenLegend,
 
 				provideDocumentRangeSemanticTokens: async (
 					Model: any,
+
 					Range: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -2189,7 +2395,9 @@ export default async (Dependencies: {
 
 					RequestSemanticTokens(
 						Key,
+
 						PreviousRaw,
+
 						Previous?.handle,
 					);
 
@@ -2205,7 +2413,9 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideDocumentRangeSemanticTokens",
+
 						Payload,
+
 						Token,
 					);
 
@@ -2222,10 +2432,15 @@ export default async (Dependencies: {
 
 					CacheSemanticTokens(
 						Key,
+
 						RawResultId,
+
 						RawResultId,
+
 						ProviderHandle,
+
 						Normalized,
+
 						PreviousRaw,
 					);
 
@@ -2236,15 +2451,15 @@ export default async (Dependencies: {
 
 		[
 			"signatureHelpProvider",
+
 			{
-				signatureHelpRetriggerCharacters: [","],
-
-				signatureHelpTriggerCharacters: ["(", ",", "<"],
-
 				provideSignatureHelp: async (
 					Model: any,
+
 					Position: any,
+
 					Token: any,
+
 					Context: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -2253,6 +2468,7 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideSignatureHelp",
+
 						{
 							context: Context ?? {},
 
@@ -2260,6 +2476,7 @@ export default async (Dependencies: {
 
 							uri: URI,
 						},
+
 						Token,
 					);
 
@@ -2271,7 +2488,9 @@ export default async (Dependencies: {
 						dispose: () => {
 							ReleaseItem(
 								"language:releaseSignatureHelp",
+
 								ProviderHandle,
+
 								Response.id,
 							);
 						},
@@ -2279,15 +2498,22 @@ export default async (Dependencies: {
 						value: Response,
 					};
 				},
+
+				signatureHelpRetriggerCharacters: [","],
+
+				signatureHelpTriggerCharacters: ["(", ",", "<"],
 			},
 		],
 
 		[
 			"selectionRangeProvider",
+
 			{
 				provideSelectionRanges: async (
 					Model: any,
+
 					Positions: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -2296,11 +2522,13 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideSelectionRanges",
+
 						{
 							positions: (Positions ?? []).map(Position0),
 
 							uri: URI,
 						},
+
 						Token,
 					);
 
@@ -2311,10 +2539,13 @@ export default async (Dependencies: {
 
 		[
 			"linkedEditingRangeProvider",
+
 			{
 				provideLinkedEditingRanges: async (
 					Model: any,
+
 					Position: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -2323,7 +2554,9 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideLinkedEditingRanges",
+
 						{ position: Position0(Position), uri: URI },
+
 						Token,
 					);
 
@@ -2337,6 +2570,7 @@ export default async (Dependencies: {
 						try {
 							WordPattern = new RegExp(
 								Pattern.pattern,
+
 								Pattern.flags ?? "",
 							);
 						} catch {
@@ -2355,10 +2589,13 @@ export default async (Dependencies: {
 
 		[
 			"documentHighlightProvider",
+
 			{
 				provideDocumentHighlights: async (
 					Model: any,
+
 					Position: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -2367,7 +2604,9 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideDocumentHighlights",
+
 						{ position: Position0(Position), uri: URI },
+
 						Token,
 					);
 
@@ -2378,13 +2617,15 @@ export default async (Dependencies: {
 
 		[
 			"multiDocumentHighlightProvider",
-			{
-				selector: { language: "*" },
 
+			{
 				provideMultiDocumentHighlights: async (
 					Model: any,
+
 					Position: any,
+
 					OtherModels: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -2393,6 +2634,7 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideMultiDocumentHighlights",
+
 						{
 							otherDocuments: (OtherModels ?? [])
 								.map(ModelUri)
@@ -2402,6 +2644,7 @@ export default async (Dependencies: {
 
 							uri: URI,
 						},
+
 						Token,
 					);
 
@@ -2411,11 +2654,14 @@ export default async (Dependencies: {
 
 					return MultiDocumentHighlightMapOf(ReviveUris(Response));
 				},
+
+				selector: { language: "*" },
 			},
 		],
 
 		[
 			"linkProvider",
+
 			{
 				provideLinks: async (Model: any, Token: any) => {
 					const URI = ModelUri(Model);
@@ -2424,7 +2670,9 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideDocumentLinks",
+
 						{ uri: URI },
+
 						Token,
 					);
 
@@ -2440,7 +2688,9 @@ export default async (Dependencies: {
 						dispose: () => {
 							ReleaseItem(
 								"language:releaseDocumentLinks",
+
 								ProviderHandle,
+
 								Response.cacheId,
 							);
 						},
@@ -2462,9 +2712,13 @@ export default async (Dependencies: {
 
 					const Response = await ResolveItem(
 						"language:resolveDocumentLink",
+
 						Handle,
+
 						"id",
+
 						Id,
+
 						Token,
 					);
 
@@ -2477,10 +2731,13 @@ export default async (Dependencies: {
 
 		[
 			"colorProvider",
+
 			{
 				provideColorPresentations: async (
 					Color: any,
+
 					Context: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Context?.document);
@@ -2493,6 +2750,7 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideColorPresentations",
+
 						{
 							colorInfo: {
 								color: ColorTupleOf(Color),
@@ -2502,6 +2760,7 @@ export default async (Dependencies: {
 
 							uri: URI,
 						},
+
 						Token,
 					);
 
@@ -2515,7 +2774,9 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideDocumentColors",
+
 						{ uri: URI },
+
 						Token,
 					);
 
@@ -2530,15 +2791,17 @@ export default async (Dependencies: {
 
 		[
 			"documentDropEditProvider",
+
 			{
 				dropMimeTypes: ["*/*"],
 
-				providedDropEditKinds: [],
-
 				provideDocumentDropEdits: async (
 					Model: any,
+
 					Position: any,
+
 					DataTransfer: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -2547,13 +2810,16 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideDocumentOnDropEdits",
+
 						{
-							dataTransfer: await DataTransferDTOFrom(DataTransfer),
+							dataTransfer:
+								await DataTransferDTOFrom(DataTransfer),
 
 							position: Position0(Position),
 
 							uri: URI,
 						},
+
 						Token,
 					);
 
@@ -2569,7 +2835,9 @@ export default async (Dependencies: {
 
 							ReleaseItem(
 								"language:releaseDocumentOnDropEdits",
+
 								ProviderHandle,
+
 								CacheId,
 							);
 						},
@@ -2580,6 +2848,8 @@ export default async (Dependencies: {
 					};
 				},
 
+				providedDropEditKinds: [],
+
 				resolveDocumentDropEdit: async (Edit: any, Token: any) => {
 					const Handle = ProviderHandleOf(Edit);
 
@@ -2589,9 +2859,13 @@ export default async (Dependencies: {
 
 					const Response = await ResolveItem(
 						"language:resolveDropEdit",
+
 						Handle,
+
 						"id",
+
 						Id,
+
 						Token,
 					);
 
@@ -2609,17 +2883,19 @@ export default async (Dependencies: {
 
 		[
 			"documentPasteEditProvider",
+
 			{
 				copyMimeTypes: ["*/*"],
 
 				pasteMimeTypes: ["*/*"],
 
-				providedPasteEditKinds: [],
-
 				prepareDocumentPaste: async (
 					Model: any,
+
 					Ranges: any,
+
 					DataTransfer: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -2628,13 +2904,16 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:prepareDocumentPaste",
+
 						{
-							dataTransfer: await DataTransferDTOFrom(DataTransfer),
+							dataTransfer:
+								await DataTransferDTOFrom(DataTransfer),
 
 							ranges: (Ranges ?? []).map(RangeOf),
 
 							uri: URI,
 						},
+
 						Token,
 					);
 
@@ -2645,9 +2924,13 @@ export default async (Dependencies: {
 
 				provideDocumentPasteEdits: async (
 					Model: any,
+
 					Ranges: any,
+
 					DataTransfer: any,
+
 					Context: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -2658,6 +2941,7 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:providePasteEdits",
+
 						{
 							context: {
 								only: Only.length > 0 ? Only : undefined,
@@ -2665,12 +2949,14 @@ export default async (Dependencies: {
 								triggerKind: Context?.triggerKind,
 							},
 
-							dataTransfer: await DataTransferDTOFrom(DataTransfer),
+							dataTransfer:
+								await DataTransferDTOFrom(DataTransfer),
 
 							ranges: (Ranges ?? []).map(RangeOf),
 
 							uri: URI,
 						},
+
 						Token,
 					);
 
@@ -2686,7 +2972,9 @@ export default async (Dependencies: {
 
 							ReleaseItem(
 								"language:releasePasteEdits",
+
 								ProviderHandle,
+
 								CacheId,
 							);
 						},
@@ -2697,6 +2985,8 @@ export default async (Dependencies: {
 					};
 				},
 
+				providedPasteEditKinds: [],
+
 				resolveDocumentPasteEdit: async (Edit: any, Token: any) => {
 					const Handle = ProviderHandleOf(Edit);
 
@@ -2706,9 +2996,13 @@ export default async (Dependencies: {
 
 					const Response = await ResolveItem(
 						"language:resolvePasteEdit",
+
 						Handle,
+
 						"id",
+
 						Id,
+
 						Token,
 					);
 
@@ -2731,11 +3025,15 @@ export default async (Dependencies: {
 
 		[
 			"inlineValuesProvider",
+
 			{
 				provideInlineValues: async (
 					Model: any,
+
 					ViewPort: any,
+
 					Context: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -2744,6 +3042,7 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideInlineValues",
+
 						{
 							context: Context ?? {},
 
@@ -2751,6 +3050,7 @@ export default async (Dependencies: {
 
 							uri: URI,
 						},
+
 						Token,
 					);
 
@@ -2761,10 +3061,13 @@ export default async (Dependencies: {
 
 		[
 			"evaluatableExpressionProvider",
+
 			{
 				provideEvaluatableExpression: async (
 					Model: any,
+
 					Position: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -2773,7 +3076,9 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideEvaluatableExpression",
+
 						{ position: Position0(Position), uri: URI },
+
 						Token,
 					);
 
@@ -2784,11 +3089,15 @@ export default async (Dependencies: {
 
 		[
 			"newSymbolNamesProvider",
+
 			{
 				provideNewSymbolNames: async (
 					Model: any,
+
 					Range: any,
+
 					TriggerKind: any,
+
 					Token: any,
 				) => {
 					const URI = ModelUri(Model);
@@ -2797,6 +3106,7 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideNewSymbolNames",
+
 						{
 							range: RangeOf(Range),
 
@@ -2804,6 +3114,7 @@ export default async (Dependencies: {
 
 							uri: URI,
 						},
+
 						Token,
 					);
 
@@ -2816,11 +3127,15 @@ export default async (Dependencies: {
 
 		[
 			"structuralDiffProvider",
+
 			{
 				provideStructuralDiff: async (
 					OriginalModel: any,
+
 					ModifiedModel: any,
+
 					Context: any,
+
 					Token: any,
 				) => {
 					const OriginalURI = ModelUri(OriginalModel);
@@ -2831,6 +3146,7 @@ export default async (Dependencies: {
 
 					const Response = await InvokeFeature(
 						"language:provideStructuralDiff",
+
 						{
 							context: Context ?? {},
 
@@ -2842,6 +3158,7 @@ export default async (Dependencies: {
 
 							originalVersion: OriginalModel?.getVersionId?.(),
 						},
+
 						Token,
 					);
 
@@ -2873,8 +3190,7 @@ export default async (Dependencies: {
 				Array.isArray(Legend.tokenTypes) &&
 				Legend.tokenTypes.length > 0
 			) {
-				SemanticTokenLegend.tokenTypes =
-					Legend.tokenTypes.map(String);
+				SemanticTokenLegend.tokenTypes = Legend.tokenTypes.map(String);
 			}
 
 			if (Array.isArray(Legend.tokenModifiers)) {
@@ -2949,10 +3265,9 @@ export default async (Dependencies: {
 				}
 
 				if (Array.isArray(Drop.providedDropKinds)) {
-					Provider.providedDropEditKinds =
-						Drop.providedDropKinds.map((Kind: any) =>
-							KindOf(Kind),
-						);
+					Provider.providedDropEditKinds = Drop.providedDropKinds.map(
+						(Kind: any) => KindOf(Kind),
+					);
 				}
 			}
 		}
@@ -3049,7 +3364,9 @@ export default async (Dependencies: {
 		provideWorkspaceSymbols: async (Query: any, Token: any) => {
 			ReleaseItem(
 				"language:releaseWorkspaceSymbols",
+
 				LastWorkspaceSymbolHandle,
+
 				LastWorkspaceSymbolCacheId,
 			);
 
@@ -3059,7 +3376,14 @@ export default async (Dependencies: {
 
 			const Response = await InvokeFeature(
 				"language:provideWorkspaceSymbols",
-				{ query: typeof Query === "string" ? Query : Query?.query ?? "" },
+
+				{
+					query:
+						typeof Query === "string"
+							? Query
+							: (Query?.query ?? ""),
+				},
+
 				Token,
 			);
 
@@ -3090,9 +3414,13 @@ export default async (Dependencies: {
 
 			const Response = await ResolveItem(
 				"language:resolveWorkspaceSymbol",
+
 				Handle,
+
 				"symbol",
+
 				Symbol,
+
 				Token,
 			);
 
@@ -3110,7 +3438,9 @@ export default async (Dependencies: {
 	const CallHierarchyProvider = {
 		prepareCallHierarchy: async (
 			Model: any,
+
 			Position: any,
+
 			Token: any,
 		) => {
 			const URI = ModelUri(Model);
@@ -3119,7 +3449,9 @@ export default async (Dependencies: {
 
 			const Response = await InvokeFeature(
 				"language:prepareCallHierarchy",
+
 				{ position: Position0(Position), uri: URI },
+
 				Token,
 			);
 
@@ -3139,7 +3471,9 @@ export default async (Dependencies: {
 					for (const Item of Items) {
 						ReleaseItem(
 							"language:releaseCallHierarchy",
+
 							ProviderHandle,
+
 							Item?._sessionId,
 						);
 					}
@@ -3166,7 +3500,9 @@ export default async (Dependencies: {
 
 			const Response = await InvokeFeature(
 				"language:provideCallHierarchyIncomingCalls",
+
 				{ handle: Handle, itemId: ItemId, sessionId: SessionId },
+
 				Token,
 			);
 
@@ -3196,7 +3532,9 @@ export default async (Dependencies: {
 
 			const Response = await InvokeFeature(
 				"language:provideCallHierarchyOutgoingCalls",
+
 				{ handle: Handle, itemId: ItemId, sessionId: SessionId },
+
 				Token,
 			);
 
@@ -3214,7 +3552,9 @@ export default async (Dependencies: {
 	const TypeHierarchyProvider = {
 		prepareTypeHierarchy: async (
 			Model: any,
+
 			Position: any,
+
 			Token: any,
 		) => {
 			const URI = ModelUri(Model);
@@ -3223,7 +3563,9 @@ export default async (Dependencies: {
 
 			const Response = await InvokeFeature(
 				"language:prepareTypeHierarchy",
+
 				{ position: Position0(Position), uri: URI },
+
 				Token,
 			);
 
@@ -3243,7 +3585,9 @@ export default async (Dependencies: {
 					for (const Item of Items) {
 						ReleaseItem(
 							"language:releaseTypeHierarchy",
+
 							ProviderHandle,
+
 							Item?._sessionId,
 						);
 					}
@@ -3251,32 +3595,6 @@ export default async (Dependencies: {
 
 				roots: Roots,
 			};
-		},
-
-		provideSupertypes: async (Item: any, Token: any) => {
-			const Handle = ProviderHandleOf(Item);
-
-			const SessionId = Item?._sessionId;
-
-			const ItemId = Item?._itemId;
-
-			if (
-				Handle === undefined ||
-				SessionId === undefined ||
-				ItemId === undefined
-			) {
-				return undefined;
-			}
-
-			const Response = await InvokeFeature(
-				"language:provideTypeHierarchySupertypes",
-				{ handle: Handle, itemId: ItemId, sessionId: SessionId },
-				Token,
-			);
-
-			return ArrayOf(Response).map((Each: any) =>
-				WithHandle(ReviveUris(Each), Handle),
-			);
 		},
 
 		provideSubtypes: async (Item: any, Token: any) => {
@@ -3296,7 +3614,37 @@ export default async (Dependencies: {
 
 			const Response = await InvokeFeature(
 				"language:provideTypeHierarchySubtypes",
+
 				{ handle: Handle, itemId: ItemId, sessionId: SessionId },
+
+				Token,
+			);
+
+			return ArrayOf(Response).map((Each: any) =>
+				WithHandle(ReviveUris(Each), Handle),
+			);
+		},
+
+		provideSupertypes: async (Item: any, Token: any) => {
+			const Handle = ProviderHandleOf(Item);
+
+			const SessionId = Item?._sessionId;
+
+			const ItemId = Item?._itemId;
+
+			if (
+				Handle === undefined ||
+				SessionId === undefined ||
+				ItemId === undefined
+			) {
+				return undefined;
+			}
+
+			const Response = await InvokeFeature(
+				"language:provideTypeHierarchySupertypes",
+
+				{ handle: Handle, itemId: ItemId, sessionId: SessionId },
+
 				Token,
 			);
 

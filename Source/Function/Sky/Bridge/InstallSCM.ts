@@ -23,7 +23,7 @@ import { Relay } from "./Relay.js";
  * - History-provider observables read the backing refs/changes updated by `$scm:onDidChangeHistoryProviderCurrentHistoryItemRefs` and `$scm:onDidChangeHistoryProviderHistoryItemRefs` and fire a `HistoryRefsEmitter`; the artifact provider's `onDidChangeArtifacts` event fires with the revived groups from `$scm:onDidChangeArtifacts`.
  * - When `$scm:updateSourceControl` sets `hasQuickDiffProvider: true`, the shim registers a primary quick-diff provider with `__CEL_SERVICES__.QuickDiff`/`QuickDiffService` (`IQuickDiffService.addQuickDiffProvider`) shaped `{ id: <providerId>.quickDiffProvider, label: quickDiffLabel ?? label, rootUri, kind: "primary", getOriginalResource }`; `hasSecondaryQuickDiffProvider: true` registers a `kind: "secondary"` provider (`id: <providerId>.secondaryQuickDiffProvider`, label `secondaryQuickDiffLabel ?? label`) whose `getOriginalResource` calls `scm.provideSecondaryOriginalResource`. `hasQuickDiffProvider: false` / `hasSecondaryQuickDiffProvider: false`, provider dispose or SCM unregister disposes the matching registration.
  * - `$scm:registerQuickDiffProvider` (`workspace.registerQuickDiffProvider`, an ExtHostQuickDiff handle) registers a `kind: "contributed"` provider with `IQuickDiffService` (`id`, `label`, `rootUri`, `selector` from the payload) whose `getOriginalResource` calls `quickDiff.provideOriginalResource`; `$scm:unregisterQuickDiffProvider` disposes it.
- * - `createSourceControlDiffInformation`/`disposeSourceControlDiffInformation` relay to Sky while Mountain records the handle -> resource mapping; when Sky's `sky:editor:diffInformationChanged` feed reports a matching modified URI, Mountain sends `ExtHostQuickDiff$acceptSourceControlDiffInformation` to the ext host (Cocoon's Wave 10 quick-diff route).
+ * - `createSourceControlDiffInformation`/`disposeSourceControlDiffInformation` relay to Sky while Mountain records the handle -> resource mapping; when Sky's `sky:editor:diffInformationChanged` feed reports a matching modified URI, Mountain sends `ExtHostQuickDiff$acceptSourceControlDiffInformation` to the ext host (Cocoon's quick-diff route).
  * - Round-trip payloads carrying `RequestIdentifier` MUST be answered with `ResolveUIRequest` so Mountain's awaited main-thread SCM calls settle.
  * - `MUST NOT` throw when the workbench rejects the shim provider or a service is missing; failures fall back to the DOM relay path (mechanism: `try`/`catch`).
  *
@@ -44,7 +44,6 @@ import { Relay } from "./Relay.js";
 
 /** One group tracked inside a shim SCM provider. */
 type CelSCMGroupShim = {
-
 	GroupHandle: string;
 
 	GroupID: string;
@@ -60,7 +59,6 @@ type CelSCMGroupShim = {
 
 /** One shim SCM provider and its repository handle. */
 type CelSCMShim = {
-
 	Provider: any;
 
 	Repository: any;
@@ -88,7 +86,6 @@ export default async (Dependencies: {
 		Handler: (Payload: any) => void,
 	) => Promise<void>;
 }): Promise<void> => {
-
 	const { Register } = Dependencies;
 
 	// Resolve one Mountain `SendUserInterfaceRequest` round-trip. The bridge
@@ -265,9 +262,7 @@ export default async (Dependencies: {
 
 	// State machine: SelectedProvider -> Selected -> Notified. Only a changed
 	// selection is reported; `undefined` clears the ext-host selection.
-	const NotifySelectedSourceControl = (
-		Handle: number | undefined,
-	): void => {
+	const NotifySelectedSourceControl = (Handle: number | undefined): void => {
 		if (SelectedSCMHandle === Handle) return;
 
 		SelectedSCMHandle = Handle;
@@ -342,27 +337,22 @@ export default async (Dependencies: {
 
 		const SCMView = Services?.SCMView ?? Services?.SCMViewService;
 
-		if (
-			!SCMView ||
-			typeof SCMView.onDidFocusRepository !== "function"
-		) {
+		if (!SCMView || typeof SCMView.onDidFocusRepository !== "function") {
 			return;
 		}
 
 		try {
-			SCMViewWatcher = SCMView.onDidFocusRepository(
-				(Repository: any) => {
-					if (!Repository) {
-						NotifySelectedSourceControl(undefined);
+			SCMViewWatcher = SCMView.onDidFocusRepository((Repository: any) => {
+				if (!Repository) {
+					NotifySelectedSourceControl(undefined);
 
-						return;
-					}
+					return;
+				}
 
-					const Shim = SCMShimByRepository.get(Repository);
+				const Shim = SCMShimByRepository.get(Repository);
 
-					if (Shim) NotifySelectedSourceControl(Shim.SCMHandle);
-				},
-			);
+				if (Shim) NotifySelectedSourceControl(Shim.SCMHandle);
+			});
 		} catch {
 			SCMViewWatcher = undefined;
 		}
@@ -411,16 +401,14 @@ export default async (Dependencies: {
 		if (!Repository) return;
 
 		try {
-			const Disposable = Repository.input?.onDidChange?.(
-				(Event: any) => {
-					const Value =
-						typeof Event?.value === "string"
-							? Event.value
-							: String(Repository.input?.value ?? "");
+			const Disposable = Repository.input?.onDidChange?.((Event: any) => {
+				const Value =
+					typeof Event?.value === "string"
+						? Event.value
+						: String(Repository.input?.value ?? "");
 
-					NotifyInputBoxValue(Shim, Value);
-				},
-			);
+				NotifyInputBoxValue(Shim, Value);
+			});
 
 			if (Disposable) Shim.Watchers.push(Disposable);
 		} catch {
@@ -547,6 +535,8 @@ export default async (Dependencies: {
 				tooltip: Decorations.tooltip,
 			},
 
+			handle: ResourceHandle,
+
 			multiDiffEditorModifiedUri: Raw?.multiDiffEditorModifiedUri,
 
 			multiDiffEditorOriginalUri: Raw?.multiDiffEditorOriginalUri,
@@ -595,8 +585,6 @@ export default async (Dependencies: {
 				return Promise.resolve(undefined);
 			},
 
-			handle: ResourceHandle,
-
 			resourceGroup: Group,
 
 			sourceUri: SourceURI,
@@ -607,7 +595,6 @@ export default async (Dependencies: {
 		const Services: any = (globalThis as any).__CEL_SERVICES__;
 
 		if (!Services || !Services.SCM || !Services.URI || !Services.Emitter)
-
 			return;
 
 		const SCMID: string = String(Payload?.scmId ?? Payload?.id ?? "");
@@ -644,7 +631,6 @@ export default async (Dependencies: {
 				typeof Payload?.rootUri === "string" &&
 				Payload.rootUri.length > 0
 					? Services.URI.parse(Payload.rootUri)
-
 					: undefined;
 
 			// Build a real `ITextModel` for the inputBox via
@@ -671,7 +657,6 @@ export default async (Dependencies: {
 
 				const Existing = Services.Models.getModel
 					? Services.Models.getModel(InputURI)
-
 					: null;
 
 				if (Existing) {
@@ -680,7 +665,6 @@ export default async (Dependencies: {
 					const LanguageSelection =
 						Services.Languages && Services.Languages.createById
 							? Services.Languages.createById("scminput")
-
 							: null;
 
 					InputModel = Services.Models.createModel(
@@ -813,32 +797,46 @@ export default async (Dependencies: {
 			const ObservableSuffix = SCMHandleNumber ?? SCMID;
 			const CountObservable = MakeObservable<number | undefined>(
 				`scm.count.${ObservableSuffix}`,
+
 				undefined,
 			);
 			const CommitTemplateObservable = MakeObservable<string>(
 				`scm.commitTemplate.${ObservableSuffix}`,
+
 				"",
 			);
 			const ContextValueObservable = MakeObservable<string | undefined>(
 				`scm.contextValue.${ObservableSuffix}`,
+
 				undefined,
 			);
 			const ActiveRepositoryNameObservable = MakeObservable<
 				string | undefined
-			>(`scm.activeRepositoryName.${ObservableSuffix}`, undefined);
+			>(
+				`scm.activeRepositoryName.${ObservableSuffix}`,
+
+				undefined,
+			);
 			const ActionButtonObservable = MakeObservable<any>(
 				`scm.actionButton.${ObservableSuffix}`,
+
 				undefined,
 			);
 			const StatusBarCommandsObservable = MakeObservable<
 				readonly unknown[]
-			>(`scm.statusBarCommands.${ObservableSuffix}`, []);
+			>(
+				`scm.statusBarCommands.${ObservableSuffix}`,
+
+				[],
+			);
 			const HistoryProviderObservable = MakeObservable<any>(
 				`scm.historyProvider.${ObservableSuffix}`,
+
 				undefined,
 			);
 			const ArtifactProviderObservable = MakeObservable<any>(
 				`scm.artifactProvider.${ObservableSuffix}`,
+
 				undefined,
 			);
 			const SetObservable = (Observable: any, Value: any): void => {
@@ -876,13 +874,15 @@ export default async (Dependencies: {
 			let QuickDiffDisposable: CelQuickDiffRegistration | undefined =
 				undefined;
 			let SecondaryQuickDiffDisposable:
-				| CelQuickDiffRegistration
-				| undefined = undefined;
+				CelQuickDiffRegistration | undefined = undefined;
 			const Provider = {
 				// Match MainThreadSCMProvider: the workbench registry key is
 				// `scm<handle>` so multi-repo providers sharing one extension
 				// id (`git`) do not collide in ISCMService.registerSCMProvider.
-				id: SCMHandleNumber !== undefined ? `scm${SCMHandleNumber}` : SCMID,
+				id:
+					SCMHandleNumber !== undefined
+						? `scm${SCMHandleNumber}`
+						: SCMID,
 				providerId: SCMID,
 				label: DisplayLabel,
 				name: DisplayLabel,
@@ -1087,20 +1087,17 @@ export default async (Dependencies: {
 			(Shim as any).RefreshCount = () => {
 				SetObservable(
 					CountObservable,
-					CountOverride !== undefined
-						? CountOverride
-						: CountTotal(),
+
+					CountOverride !== undefined ? CountOverride : CountTotal(),
 				);
 			};
 			(Shim as any).SetCount = (Count: any) => {
-				CountOverride =
-					typeof Count === "number" ? Count : undefined;
+				CountOverride = typeof Count === "number" ? Count : undefined;
 
 				SetObservable(
 					CountObservable,
-					CountOverride !== undefined
-						? CountOverride
-						: CountTotal(),
+
+					CountOverride !== undefined ? CountOverride : CountTotal(),
 				);
 			};
 			// Applies one `SCMProviderFeatures` object from
@@ -1117,6 +1114,7 @@ export default async (Dependencies: {
 
 					SetObservable(
 						CountObservable,
+
 						CountOverride !== undefined
 							? CountOverride
 							: CountTotal(),
@@ -1128,6 +1126,7 @@ export default async (Dependencies: {
 
 					SetObservable(
 						CommitTemplateObservable,
+
 						CommitTemplateValue,
 					);
 				}
@@ -1144,6 +1143,7 @@ export default async (Dependencies: {
 
 					SetObservable(
 						ActiveRepositoryNameObservable,
+
 						ActiveRepositoryName,
 					);
 				}
@@ -1162,6 +1162,7 @@ export default async (Dependencies: {
 
 				SetObservable(
 					StatusBarCommandsObservable,
+
 					StatusBarCommands,
 				);
 
@@ -1179,26 +1180,30 @@ export default async (Dependencies: {
 					HistoryProviderValue ??= {
 						historyItemBaseRef: StaticObservable<any>(
 							() => HistoryCurrentRefs.historyItemBaseRef,
+
 							HistoryRefsEmitter.event,
 						),
 						historyItemRef: StaticObservable<any>(
 							() => HistoryCurrentRefs.historyItemRef,
+
 							HistoryRefsEmitter.event,
 						),
 						historyItemRefChanges: StaticObservable<any>(
 							() => HistoryItemRefChanges,
+
 							HistoryRefsEmitter.event,
 						),
 						historyItemRemoteRef: StaticObservable<any>(
 							() => HistoryCurrentRefs.historyItemRemoteRef,
+
 							HistoryRefsEmitter.event,
 						),
 						provideHistoryItemChanges: async (
 							HistoryItemId: any,
+
 							HistoryItemParentId: any,
 						) => {
-							if (SCMHandleNumber === undefined)
-								return undefined;
+							if (SCMHandleNumber === undefined) return undefined;
 
 							const Result = await CocoonRequest(
 								"scm.provideHistoryItemChanges",
@@ -1221,8 +1226,7 @@ export default async (Dependencies: {
 						provideHistoryItemRefs: async (
 							HistoryItemRefs: any,
 						) => {
-							if (SCMHandleNumber === undefined)
-								return undefined;
+							if (SCMHandleNumber === undefined) return undefined;
 
 							const Result = await CocoonRequest(
 								"scm.provideHistoryItemRefs",
@@ -1247,8 +1251,7 @@ export default async (Dependencies: {
 							}));
 						},
 						provideHistoryItems: async (Options: any) => {
-							if (SCMHandleNumber === undefined)
-								return undefined;
+							if (SCMHandleNumber === undefined) return undefined;
 
 							const Result = await CocoonRequest(
 								"scm.provideHistoryItems",
@@ -1267,8 +1270,7 @@ export default async (Dependencies: {
 							);
 						},
 						resolveHistoryItem: async (HistoryItemId: any) => {
-							if (SCMHandleNumber === undefined)
-								return undefined;
+							if (SCMHandleNumber === undefined) return undefined;
 
 							const Result = await CocoonRequest(
 								"scm.resolveHistoryItem",
@@ -1286,11 +1288,12 @@ export default async (Dependencies: {
 						},
 						resolveHistoryItemChangeRangeChatContext: async (
 							HistoryItemId: any,
+
 							HistoryItemParentId: any,
+
 							Path: any,
 						) => {
-							if (SCMHandleNumber === undefined)
-								return undefined;
+							if (SCMHandleNumber === undefined) return undefined;
 
 							return await CocoonRequest(
 								"scm.resolveHistoryItemChangeRangeChatContext",
@@ -1309,8 +1312,7 @@ export default async (Dependencies: {
 						resolveHistoryItemChatContext: async (
 							HistoryItemId: any,
 						) => {
-							if (SCMHandleNumber === undefined)
-								return undefined;
+							if (SCMHandleNumber === undefined) return undefined;
 
 							return await CocoonRequest(
 								"scm.resolveHistoryItemChatContext",
@@ -1325,8 +1327,7 @@ export default async (Dependencies: {
 						resolveHistoryItemRefsCommonAncestor: async (
 							HistoryItemRefs: any,
 						) => {
-							if (SCMHandleNumber === undefined)
-								return undefined;
+							if (SCMHandleNumber === undefined) return undefined;
 
 							return await CocoonRequest(
 								"scm.resolveHistoryItemRefsCommonAncestor",
@@ -1346,6 +1347,7 @@ export default async (Dependencies: {
 
 					SetObservable(
 						HistoryProviderObservable,
+
 						HistoryProviderValue,
 					);
 				} else if (Features.hasHistoryProvider === false) {
@@ -1367,14 +1369,12 @@ export default async (Dependencies: {
 						ArtifactChangeEmitter = new Services.Emitter();
 					}
 
-					(Shim as any).ArtifactChangeEmitter =
-						ArtifactChangeEmitter;
+					(Shim as any).ArtifactChangeEmitter = ArtifactChangeEmitter;
 
 					ArtifactProviderValue ??= {
 						onDidChangeArtifacts: ArtifactChangeEmitter.event,
 						provideArtifactGroups: async () => {
-							if (SCMHandleNumber === undefined)
-								return undefined;
+							if (SCMHandleNumber === undefined) return undefined;
 
 							const Result = await CocoonRequest(
 								"scm.provideArtifactGroups",
@@ -1389,8 +1389,7 @@ export default async (Dependencies: {
 							);
 						},
 						provideArtifacts: async (Group: any) => {
-							if (SCMHandleNumber === undefined)
-								return undefined;
+							if (SCMHandleNumber === undefined) return undefined;
 
 							const Result = await CocoonRequest(
 								"scm.provideArtifacts",
@@ -1412,6 +1411,7 @@ export default async (Dependencies: {
 
 					SetObservable(
 						ArtifactProviderObservable,
+
 						ArtifactProviderValue,
 					);
 				} else if (Features.hasArtifactProvider === false) {
@@ -1439,7 +1439,8 @@ export default async (Dependencies: {
 					Features.hasQuickDiffProvider === true &&
 					SCMHandleNumber !== undefined
 				) {
-					const QuickDiffService: CelQuickDiffServiceLike | undefined =
+					const QuickDiffService:
+						CelQuickDiffServiceLike | undefined =
 						Services?.QuickDiff ?? Services?.QuickDiffService;
 
 					if (
@@ -1487,7 +1488,8 @@ export default async (Dependencies: {
 					Features.hasSecondaryQuickDiffProvider === true &&
 					SCMHandleNumber !== undefined
 				) {
-					const QuickDiffService: CelQuickDiffServiceLike | undefined =
+					const QuickDiffService:
+						CelQuickDiffServiceLike | undefined =
 						Services?.QuickDiff ?? Services?.QuickDiffService;
 
 					if (
@@ -2026,6 +2028,8 @@ export default async (Dependencies: {
 				tooltip: Raw[3],
 			},
 
+			handle: ResourceHandle,
+
 			multiDiffEditorModifiedUri: ToURI(Services, Raw[9]),
 
 			multiDiffEditorOriginalUri: ToURI(Services, Raw[8]),
@@ -2044,8 +2048,6 @@ export default async (Dependencies: {
 
 					PreserveFocus,
 				),
-
-			handle: ResourceHandle,
 
 			resourceGroup: Group,
 
@@ -2402,8 +2404,7 @@ export default async (Dependencies: {
 
 				if (
 					QuickDiffService &&
-					typeof QuickDiffService.addQuickDiffProvider ===
-						"function"
+					typeof QuickDiffService.addQuickDiffProvider === "function"
 				) {
 					try {
 						Disposable = QuickDiffService.addQuickDiffProvider({
@@ -2568,7 +2569,9 @@ export default async (Dependencies: {
 		/** Applies `Value` to the input model, preserving undo history when asked. */
 		const SyncInputModel = (
 			InputModel: any,
+
 			Value: string,
+
 			PreserveUndo: boolean,
 		): void => {
 			if (

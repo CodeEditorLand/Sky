@@ -97,7 +97,6 @@ type ExecResult = { catch?: (handler: () => unknown) => unknown };
 
 /** Minimal workbench shape needed to run a command by id. */
 interface Workbench {
-
 	/** Command service; `executeCommand` is the only method used. */
 	commands: { executeCommand: (id: string, ...args: unknown[]) => unknown };
 }
@@ -105,72 +104,123 @@ interface Workbench {
 /** Minimal terminal instance shape used by the extension-PTY forwarding. */
 interface TerminalInstanceLike {
 	instanceId?: number;
+
 	selection?: string;
+
 	title?: string;
+
 	shellType?: string;
+
 	cols?: number;
+
 	rows?: number;
+
 	maxCols?: number;
+
 	maxRows?: number;
+
 	shellLaunchConfig?: {
 		customPtyImplementation?: unknown;
+
 		extHostTerminalId?: string;
+
 		isExtensionCustomPtyTerminal?: boolean;
 	};
+
 	onDidInputData?: (Callback: (Data: string) => void) => unknown;
+
 	onDimensionsChanged?: (Callback: () => void) => unknown;
+
 	onMaximumDimensionsChanged?: (Callback: () => void) => unknown;
+
 	onTitleChanged?: (Callback: (Instance: unknown) => void) => unknown;
+
 	onDidChangeShellType?: (Callback: () => void) => unknown;
+
 	dispose?: () => void;
+
 	rename?: (Title: string) => void;
+
 	xterm?: { raw?: { write?: (Data: string) => void } };
 }
 
 /** Minimal `ITerminalChildProcess` shape the workbench consumes for a custom PTY. */
 interface TerminalChildProcessLike {
 	acknowledgeDataEvent: (CharCount: number) => void;
+
 	clearBuffer: () => void;
+
 	getCwd: () => Promise<string>;
+
 	getInitialCwd: () => Promise<string>;
+
 	id: number;
+
 	input: (Data: string) => void;
+
 	onAcknowledgeDataEvent: (Callback: (Count: number) => void) => unknown;
+
 	onBinary: (Callback: (Data: string) => void) => unknown;
+
 	onDidChangeProperty: (Callback: (Property: unknown) => void) => unknown;
+
 	onInput: (Callback: (Data: string) => void) => unknown;
+
 	onProcessData: (Callback: (Data: string) => void) => unknown;
+
 	onProcessExit: (Callback: (Code: number | undefined) => void) => unknown;
+
 	onProcessReady: (
 		Callback: (Event: {
 			pid: number;
+
 			cwd: string;
+
 			windowsPty?: undefined;
 		}) => void,
 	) => unknown;
+
 	onRequestCwd: (Callback: () => void) => unknown;
+
 	onRequestInitialCwd: (Callback: () => void) => unknown;
-	onResize: (Callback: (Event: { cols: number; rows: number }) => void) => unknown;
+
+	onResize: (
+		Callback: (Event: { cols: number; rows: number }) => void,
+	) => unknown;
+
 	onShutdown: (Callback: (Immediate: boolean) => void) => unknown;
+
 	onStart: (Callback: () => void) => unknown;
+
 	processBinary: (Data: string) => Promise<void>;
+
 	refreshProperty: (Type: unknown) => Promise<unknown>;
+
 	resize: (Cols: number, Rows: number) => void;
+
 	sendSignal: (Signal: string) => void;
+
 	setUnicodeVersion: (Version: "6" | "11") => Promise<void>;
+
 	shouldPersist: boolean;
+
 	shutdown: (Immediate: boolean) => void;
+
 	start: () => Promise<undefined>;
+
 	updateProperty: (Type: unknown, Value: unknown) => Promise<void>;
 }
 
 /** Minimal terminal service shape used by the extension-PTY forwarding. */
 interface TerminalServiceLike {
 	instances?: TerminalInstanceLike[];
+
 	onDidChangeInstances?: (Callback: () => void) => unknown;
+
 	onAnyInstanceSelectionChange?: (
 		Callback: (Instance: TerminalInstanceLike) => void,
 	) => unknown;
+
 	createTerminal?: (Options: unknown) => Promise<TerminalInstanceLike>;
 }
 
@@ -183,7 +233,9 @@ interface TerminalLinkProviderServiceLike {
 interface TerminalCompletionServiceLike {
 	registerTerminalCompletionProvider: (
 		ExtensionIdentifier: string,
+
 		ID: string,
+
 		Provider: unknown,
 		...TriggerCharacters: string[]
 	) => { dispose?: () => void };
@@ -193,6 +245,7 @@ interface TerminalCompletionServiceLike {
 interface TerminalQuickFixServiceLike {
 	registerQuickFixProvider: (
 		ID: string,
+
 		Provider: unknown,
 	) => { dispose?: () => void };
 }
@@ -201,18 +254,23 @@ interface TerminalQuickFixServiceLike {
 interface TerminalProfileServiceLike {
 	registerTerminalProfileProvider: (
 		ExtensionIdentifier: string,
+
 		ID: string,
+
 		Provider: unknown,
 	) => { dispose?: () => void };
 
 	registerInternalContributedProfile?: (Profile: {
 		extensionIdentifier: string;
+
 		id: string;
+
 		title: string;
 	}) => { dispose?: () => void };
 
 	overrideDefaultProfile?: (
 		ExtensionIdentifier: string,
+
 		ID: string,
 	) => { dispose?: () => void };
 }
@@ -233,7 +291,6 @@ export default async (Dependencies: {
 
 	DismissProgress: (ID: string) => void;
 }): Promise<void> => {
-
 	const {
 		Register,
 
@@ -256,7 +313,6 @@ export default async (Dependencies: {
 	/** Tracked cancellable progress entries keyed by progress id. */
 	const CancellableProgress = new Map<
 		string,
-
 		{
 			Resolve: () => void;
 
@@ -264,7 +320,6 @@ export default async (Dependencies: {
 				report(Value: { message?: string; increment?: number }): void;
 			};
 		}
-
 	>();
 
 	/** Tell the extension host that the user cancelled the progress with this handle. */
@@ -549,7 +604,9 @@ export default async (Dependencies: {
 	 */
 	const InvokeMountainWithRetry = async (
 		Method: string,
+
 		Params: unknown,
+
 		Attempts = 3,
 	): Promise<boolean> => {
 		for (let Attempt = 0; Attempt < Attempts; Attempt += 1) {
@@ -578,10 +635,7 @@ export default async (Dependencies: {
 
 	/** Terminal provider callback lifecycle phases. */
 	type TerminalProviderPhase =
-		| "ProviderRegistered"
-		| "Requested"
-		| "Reply"
-		| "Activated";
+		"ProviderRegistered" | "Requested" | "Reply" | "Activated";
 
 	/**
 	 * Per-provider callback state keyed by `link`, `completion:<id>`,
@@ -612,6 +666,7 @@ export default async (Dependencies: {
 	/** Records one provider phase transition, preserving any prior error. */
 	const MarkProviderState = (
 		Key: string,
+
 		Phase: TerminalProviderPhase,
 	): void => {
 		const Previous = ProviderStates.get(Key);
@@ -647,6 +702,7 @@ export default async (Dependencies: {
 	/** Sends one `cocoon:request` through Mountain's generic reverse bridge. */
 	const CocoonRequest = async (
 		Method: string,
+
 		Payload: unknown,
 	): Promise<{ ok: boolean; value?: any }> => {
 		try {
@@ -670,6 +726,7 @@ export default async (Dependencies: {
 	/** Runs one Mountain Track effect through the `DispatchFrontendCommand` Tauri command. */
 	const MountainEffect = async (
 		Method: string,
+
 		Argument: unknown,
 	): Promise<{ ok: boolean; value?: any }> => {
 		for (let Attempt = 0; Attempt < 2; Attempt += 1) {
@@ -711,12 +768,15 @@ export default async (Dependencies: {
 		try {
 			const Service = (globalThis as any).__CEL_SERVICES__
 				?.TerminalLinkProvider as
-				| TerminalLinkProviderServiceLike
-				| undefined;
+				TerminalLinkProviderServiceLike | undefined;
 
-			if (!Service || typeof Service.registerLinkProvider !== "function") {
+			if (
+				!Service ||
+				typeof Service.registerLinkProvider !== "function"
+			) {
 				ReportProviderError(
 					"link",
+
 					"ITerminalLinkProviderService is not exposed on __CEL_SERVICES__; terminal link callbacks are disabled",
 				);
 
@@ -728,6 +788,7 @@ export default async (Dependencies: {
 			const Provider = {
 				provideLinks: async (
 					Instance: TerminalInstanceLike,
+
 					Line: string,
 				) => {
 					const HostID = HostIdOfInstance(Instance);
@@ -735,6 +796,7 @@ export default async (Dependencies: {
 					if (!HostID) {
 						ReportProviderError(
 							"link",
+
 							"provideLinks called without a Mountain host terminal id",
 						);
 
@@ -795,6 +857,7 @@ export default async (Dependencies: {
 		} catch (Error) {
 			ReportProviderError(
 				"link",
+
 				`registerLinkProvider failed: ${String((Error as any)?.message ?? Error)}`,
 			);
 		}
@@ -809,7 +872,9 @@ export default async (Dependencies: {
 	 */
 	const RegisterTerminalCompletionProvider = (Entry: {
 		providerId: string;
+
 		extensionId?: string;
+
 		triggerCharacters?: unknown;
 	}): void => {
 		const Key = `completion:${Entry.providerId}`;
@@ -817,8 +882,7 @@ export default async (Dependencies: {
 		try {
 			const Service = (globalThis as any).__CEL_SERVICES__
 				?.TerminalCompletion as
-				| TerminalCompletionServiceLike
-				| undefined;
+				TerminalCompletionServiceLike | undefined;
 
 			if (
 				!Service ||
@@ -826,6 +890,7 @@ export default async (Dependencies: {
 			) {
 				ReportProviderError(
 					Key,
+
 					"ITerminalCompletionService is not exposed on __CEL_SERVICES__; terminal completion callbacks are disabled",
 				);
 
@@ -839,6 +904,7 @@ export default async (Dependencies: {
 
 				provideCompletions: async (
 					CommandLine: string,
+
 					CursorIndex: number,
 				) => {
 					MarkProviderState(Key, "Requested");
@@ -866,6 +932,7 @@ export default async (Dependencies: {
 					if (!Result.ok) {
 						ReportProviderError(
 							Key,
+
 							"$provideTerminalCompletions failed",
 						);
 
@@ -895,6 +962,7 @@ export default async (Dependencies: {
 
 						return {
 							items: Mapped,
+
 							resourceOptions: { ...Rest, cwd, globPattern },
 						};
 					}
@@ -911,7 +979,9 @@ export default async (Dependencies: {
 
 			const Disposable = Service.registerTerminalCompletionProvider(
 				Entry.extensionId || Entry.providerId,
+
 				Entry.providerId,
+
 				Provider,
 				...TriggerCharacters,
 			);
@@ -922,6 +992,7 @@ export default async (Dependencies: {
 		} catch (Error) {
 			ReportProviderError(
 				Key,
+
 				`registerTerminalCompletionProvider failed: ${String((Error as any)?.message ?? Error)}`,
 			);
 		}
@@ -934,7 +1005,9 @@ export default async (Dependencies: {
 	 */
 	const ParseTerminalQuickFix = (
 		ProviderID: string,
+
 		ExtensionID: string,
+
 		Fix: any,
 	): any => {
 		if (!Fix || typeof Fix !== "object") return undefined;
@@ -971,6 +1044,7 @@ export default async (Dependencies: {
 	 */
 	const RegisterTerminalQuickFixProvider = (Entry: {
 		providerId: string;
+
 		extensionId?: string;
 	}): void => {
 		const Key = `quickFix:${Entry.providerId}`;
@@ -985,6 +1059,7 @@ export default async (Dependencies: {
 			) {
 				ReportProviderError(
 					Key,
+
 					"ITerminalQuickFixService is not exposed on __CEL_SERVICES__; terminal quick-fix callbacks are disabled",
 				);
 
@@ -996,7 +1071,9 @@ export default async (Dependencies: {
 			const Provider = {
 				provideTerminalQuickFixes: async (
 					TerminalCommand: any,
+
 					Lines: string[] | undefined,
+
 					Options: any,
 				) => {
 					try {
@@ -1038,6 +1115,7 @@ export default async (Dependencies: {
 							if (Match) {
 								OutputMatch = {
 									outputLines: Lines,
+
 									regexMatch: Match,
 								};
 							}
@@ -1064,6 +1142,7 @@ export default async (Dependencies: {
 						if (!Result.ok) {
 							ReportProviderError(
 								Key,
+
 								"$provideTerminalQuickFixes failed",
 							);
 
@@ -1076,14 +1155,14 @@ export default async (Dependencies: {
 
 						const IsArray = Array.isArray(Result.value);
 
-						const Fixes = IsArray
-							? Result.value
-							: [Result.value];
+						const Fixes = IsArray ? Result.value : [Result.value];
 
 						const Parsed = Fixes.map((Fix: any) =>
 							ParseTerminalQuickFix(
 								Entry.providerId,
+
 								Entry.extensionId ?? "",
+
 								Fix,
 							),
 						).filter(Boolean);
@@ -1097,6 +1176,7 @@ export default async (Dependencies: {
 
 			const Disposable = Service.registerQuickFixProvider(
 				Entry.providerId,
+
 				Provider,
 			);
 
@@ -1106,6 +1186,7 @@ export default async (Dependencies: {
 		} catch (Error) {
 			ReportProviderError(
 				Key,
+
 				`registerQuickFixProvider failed: ${String((Error as any)?.message ?? Error)}`,
 			);
 		}
@@ -1121,6 +1202,7 @@ export default async (Dependencies: {
 	 */
 	const RegisterTerminalProfileProvider = (Entry: {
 		providerId: string;
+
 		extensionId?: string;
 	}): void => {
 		const Key = `profile:${Entry.providerId}`;
@@ -1135,6 +1217,7 @@ export default async (Dependencies: {
 			) {
 				ReportProviderError(
 					Key,
+
 					"ITerminalProfileService is not exposed on __CEL_SERVICES__; terminal profile callbacks are disabled",
 				);
 
@@ -1159,6 +1242,7 @@ export default async (Dependencies: {
 					if (!Result.ok) {
 						ReportProviderError(
 							Key,
+
 							"$createContributedProfileTerminal failed",
 						);
 
@@ -1175,7 +1259,9 @@ export default async (Dependencies: {
 
 			const Disposable = Service.registerTerminalProfileProvider(
 				Entry.extensionId || "",
+
 				Entry.providerId,
+
 				Provider,
 			);
 
@@ -1185,6 +1271,7 @@ export default async (Dependencies: {
 		} catch (Error) {
 			ReportProviderError(
 				Key,
+
 				`registerTerminalProfileProvider failed: ${String((Error as any)?.message ?? Error)}`,
 			);
 		}
@@ -1199,7 +1286,9 @@ export default async (Dependencies: {
 	 */
 	const RegisterTerminalProfileEntry = (Entry: {
 		providerId: string;
+
 		extensionId?: string;
+
 		title?: string;
 	}): void => {
 		const Key = `profile:${Entry.providerId}`;
@@ -1212,7 +1301,9 @@ export default async (Dependencies: {
 				| {
 						registerInternalContributedProfile?: (Profile: {
 							extensionIdentifier: string;
+
 							id: string;
+
 							title: string;
 						}) => { dispose?: () => void };
 				  }
@@ -1235,6 +1326,7 @@ export default async (Dependencies: {
 		} catch (Error) {
 			ReportProviderError(
 				Key,
+
 				`registerInternalContributedProfile failed: ${String((Error as any)?.message ?? Error)}`,
 			);
 		}
@@ -1250,6 +1342,7 @@ export default async (Dependencies: {
 	 */
 	const RegisterDefaultTerminalProfile = (Profile: {
 		name?: string;
+
 		path?: string;
 	}): void => {
 		const ProviderID = "land.default";
@@ -1266,6 +1359,7 @@ export default async (Dependencies: {
 			) {
 				ReportProviderError(
 					Key,
+
 					"ITerminalProfileService is not exposed on __CEL_SERVICES__; the default terminal profile provider is disabled",
 				);
 
@@ -1279,7 +1373,9 @@ export default async (Dependencies: {
 
 			if (!ProviderDisposables.has(Key)) {
 				const Provider = {
-					createContributedTerminalProfile: async (Options: unknown) => {
+					createContributedTerminalProfile: async (
+						Options: unknown,
+					) => {
 						MarkProviderState(Key, "Requested");
 
 						const Result = await MountainEffect(
@@ -1294,6 +1390,7 @@ export default async (Dependencies: {
 						if (!Result.ok) {
 							ReportProviderError(
 								Key,
+
 								"Terminal.CreateContributedProfileTerminal failed for land.default",
 							);
 
@@ -1310,7 +1407,9 @@ export default async (Dependencies: {
 
 				const Disposable = Service.registerTerminalProfileProvider(
 					"",
+
 					ProviderID,
+
 					Provider,
 				);
 
@@ -1331,17 +1430,20 @@ export default async (Dependencies: {
 			) {
 				const Override = Service.overrideDefaultProfile(
 					"",
+
 					ProviderID,
 				);
 
 				ProviderDisposables.set(
 					"profile-override:land.default",
+
 					Override ?? {},
 				);
 			}
 		} catch (Error) {
 			ReportProviderError(
 				Key,
+
 				`registerDefaultTerminalProfile failed: ${String((Error as any)?.message ?? Error)}`,
 			);
 		}
@@ -1353,11 +1455,10 @@ export default async (Dependencies: {
 	/** Disposes and forgets workbench providers in one family that are no longer registered by Cocoon. */
 	const PruneProviderFamily = (
 		Prefix: string,
+
 		Seen: globalThis.Set<string>,
 	): void => {
-		for (const [Key, Disposable] of [
-			...ProviderDisposables.entries(),
-		]) {
+		for (const [Key, Disposable] of [...ProviderDisposables.entries()]) {
 			if (!Key.startsWith(Prefix) || Seen.has(Key)) continue;
 
 			try {
@@ -1406,6 +1507,7 @@ export default async (Dependencies: {
 			if (!Result.ok) {
 				ReportProviderError(
 					"snapshot",
+
 					"Terminal.GetProviders failed; terminal provider registrations were not refreshed",
 				);
 
@@ -1417,6 +1519,7 @@ export default async (Dependencies: {
 			if (!Snapshot || typeof Snapshot !== "object") {
 				ReportProviderError(
 					"snapshot",
+
 					"Terminal.GetProviders returned no provider snapshot",
 				);
 
@@ -1435,9 +1538,7 @@ export default async (Dependencies: {
 				? (Snapshot as any).completions
 				: [];
 
-			const HasCompletions = Array.isArray(
-				(Snapshot as any).completions,
-			);
+			const HasCompletions = Array.isArray((Snapshot as any).completions);
 
 			const QuickFixes = Array.isArray((Snapshot as any).quickFixes)
 				? (Snapshot as any).quickFixes
@@ -1553,7 +1654,6 @@ export default async (Dependencies: {
 			if (HasQuickFixes) {
 				PruneProviderFamily("quickFix:", SeenQuickFixes);
 			}
-
 		} catch {
 			/* swallow - Mountain may not expose the snapshot yet */
 		}
@@ -1600,7 +1700,9 @@ export default async (Dependencies: {
 	try {
 		(globalThis as any).__CEL_TERMINAL_PROVIDER_STATE__ = {
 			errors: ProviderErrors,
+
 			refresh: RefreshTerminalProviders,
+
 			states: ProviderStates,
 		};
 	} catch {
@@ -1610,7 +1712,9 @@ export default async (Dependencies: {
 	/** Resolves Mountain's host terminal id for a workbench instance. */
 	const HostIdOfInstance = (Instance: TerminalInstanceLike): number => {
 		const InstanceID =
-			typeof Instance?.instanceId === "number" ? Instance.instanceId : null;
+			typeof Instance?.instanceId === "number"
+				? Instance.instanceId
+				: null;
 
 		if (InstanceID !== null) {
 			const HostID = HostIdByInstanceId.get(InstanceID);
@@ -1644,9 +1748,8 @@ export default async (Dependencies: {
 				: [];
 
 			return (
-				Instances.find(
-					(Instance) => Instance?.instanceId === ID,
-				) ?? null
+				Instances.find((Instance) => Instance?.instanceId === ID) ??
+				null
 			);
 		} catch {
 			return null;
@@ -1722,6 +1825,7 @@ export default async (Dependencies: {
 
 		EarlyOutput.set(
 			ID,
+
 			Combined.length > 65536 ? Combined.slice(-65536) : Combined,
 		);
 	};
@@ -1778,7 +1882,9 @@ export default async (Dependencies: {
 	/** Resolves every pending cwd resolver for `ID` with `Value` and drops them. */
 	const ResolvePendingCwd = (
 		Resolvers: globalThis.Map<number, Array<(Value: string) => void>>,
+
 		ID: number,
+
 		Value: string,
 	): void => {
 		const Pending = Resolvers.get(ID);
@@ -1835,7 +1941,9 @@ export default async (Dependencies: {
 
 		const OnProcessReady = CreateEvent<{
 			pid: number;
+
 			cwd: string;
+
 			windowsPty?: undefined;
 		}>();
 
@@ -1860,10 +1968,8 @@ export default async (Dependencies: {
 		const OnProcessExit = CreateEvent<number | undefined>();
 
 		const PushResolver = (
-			Resolvers: globalThis.Map<
-				number,
-				Array<(Value: string) => void>
-			>,
+			Resolvers: globalThis.Map<number, Array<(Value: string) => void>>,
+
 			Resolve: (Value: string) => void,
 		): void => {
 			const Pending = Resolvers.get(HostID) ?? [];
@@ -2009,8 +2115,11 @@ export default async (Dependencies: {
 	 */
 	const CreateExtensionTerminalInstance = (
 		HostID: number,
+
 		ExtHostTerminalId: string | undefined,
+
 		Name: string | undefined,
+
 		IsExtensionPty: boolean,
 	): void => {
 		try {
@@ -2022,14 +2131,19 @@ export default async (Dependencies: {
 				// accessor announces them.
 				window.addEventListener(
 					"cel:services-ready",
+
 					() => {
 						CreateExtensionTerminalInstance(
 							HostID,
+
 							ExtHostTerminalId,
+
 							Name,
+
 							IsExtensionPty,
 						);
 					},
+
 					{ once: true },
 				);
 
@@ -2040,9 +2154,10 @@ export default async (Dependencies: {
 
 			if (typeof CreateTerminal !== "function") return;
 
-			const Existing = (Array.isArray(TerminalSvc.instances)
-				? TerminalSvc.instances
-				: []
+			const Existing = (
+				Array.isArray(TerminalSvc.instances)
+					? TerminalSvc.instances
+					: []
 			).find(
 				(Instance) =>
 					typeof ExtHostTerminalId === "string" &&
@@ -2064,7 +2179,9 @@ export default async (Dependencies: {
 
 			const Config: Record<string, unknown> = {
 				extHostTerminalId: ExtHostTerminalId,
+
 				isExtensionOwnedTerminal: true,
+
 				name: Name,
 			};
 
@@ -2179,10 +2296,13 @@ export default async (Dependencies: {
 
 			CreateExtensionTerminalInstance(
 				NumericID,
+
 				typeof extHostTerminalId === "string"
 					? extHostTerminalId
 					: undefined,
+
 				typeof name === "string" ? name : undefined,
+
 				isExtensionTerminal === true,
 			);
 		}
@@ -2233,13 +2353,18 @@ export default async (Dependencies: {
 	const OscEnvEndPattern = /\x1b\]633;EnvSingleEnd;([^\x07\x1b]*)\x07/;
 
 	/** Returns the nonce Mountain injected for terminal `ID`, when known. */
-	const NonceOf = (ID: number): string => ShellIntegrationNonces.get(ID) ?? "";
+	const NonceOf = (ID: number): string =>
+		ShellIntegrationNonces.get(ID) ?? "";
 
 	/** Whether `Nonce` matches the shell-integration nonce for terminal `ID`. */
 	const IsTrustedNonce = (ID: number, Nonce: string | undefined): boolean => {
 		const Expected = NonceOf(ID);
 
-		return Expected.length > 0 && typeof Nonce === "string" && Nonce === Expected;
+		return (
+			Expected.length > 0 &&
+			typeof Nonce === "string" &&
+			Nonce === Expected
+		);
 	};
 
 	// Terminals for which we have already notified integration activation.
@@ -2252,9 +2377,7 @@ export default async (Dependencies: {
 	/** Most recent command line and cwd per terminal, until the next `D` event. */
 	const InflightExecution = new globalThis.Map<
 		number,
-
 		{ commandLine: string; cwd: string }
-
 	>();
 
 	// Terminals for which `interactedWith=true` has been notified. Stock
@@ -2304,6 +2427,7 @@ export default async (Dependencies: {
 		try {
 			return Text.replace(
 				/\\(\\|x([0-9a-fA-F]{2}))/g,
+
 				(_Whole: string, Kind: string, Hex: string | undefined) =>
 					Hex ? String.fromCharCode(Number.parseInt(Hex, 16)) : Kind,
 			);
@@ -2324,6 +2448,7 @@ export default async (Dependencies: {
 
 				void InvokeMountainWithRetry(
 					"localPty:setShellIntegrationActive",
+
 					[ID],
 				);
 			}
@@ -2454,9 +2579,7 @@ export default async (Dependencies: {
 
 			while ((Match = OscEnvJsonPattern.exec(Data)) !== null) {
 				try {
-					const Parsed = JSON.parse(
-						UnescapeOsc633(Match[1] ?? ""),
-					);
+					const Parsed = JSON.parse(UnescapeOsc633(Match[1] ?? ""));
 
 					if (
 						Parsed &&
@@ -2467,8 +2590,7 @@ export default async (Dependencies: {
 
 						const Values = Keys.map((Key) =>
 							String(
-								(Parsed as Record<string, unknown>)[Key] ??
-									"",
+								(Parsed as Record<string, unknown>)[Key] ?? "",
 							),
 						);
 
@@ -2494,6 +2616,7 @@ export default async (Dependencies: {
 
 				PendingShellEnvTrusted.set(
 					ID,
+
 					IsTrustedNonce(ID, Match[2]),
 				);
 			}
@@ -2508,6 +2631,7 @@ export default async (Dependencies: {
 
 				Pending.set(
 					UnescapeOsc633(Match[1] ?? ""),
+
 					UnescapeOsc633(Match[2] ?? ""),
 				);
 
@@ -2515,6 +2639,7 @@ export default async (Dependencies: {
 
 				PendingShellEnvTrusted.set(
 					ID,
+
 					(PendingShellEnvTrusted.get(ID) ?? true) &&
 						IsTrustedNonce(ID, Match[3]),
 				);
@@ -2535,9 +2660,7 @@ export default async (Dependencies: {
 				if (Pending && Pending.size > 0) {
 					const Keys = [...Pending.keys()];
 
-					const Values = Keys.map(
-						(Key) => Pending.get(Key) ?? "",
-					);
+					const Values = Keys.map((Key) => Pending.get(Key) ?? "");
 
 					CocoonNotify("$shellEnvChange", {
 						id: ID,
@@ -2655,6 +2778,7 @@ export default async (Dependencies: {
 		try {
 			const { id, property } = Raw as {
 				id?: number;
+
 				property?: { type?: string; value?: unknown };
 			};
 
@@ -2665,13 +2789,17 @@ export default async (Dependencies: {
 			if (property.type === "cwd") {
 				ResolvePendingCwd(
 					PendingCwdResolvers,
+
 					NumericID,
+
 					typeof property.value === "string" ? property.value : "",
 				);
 			} else if (property.type === "initialCwd") {
 				ResolvePendingCwd(
 					PendingInitialCwdResolvers,
+
 					NumericID,
+
 					typeof property.value === "string" ? property.value : "",
 				);
 			} else if (
@@ -2838,6 +2966,7 @@ export default async (Dependencies: {
 
 							CocoonNotify(
 								"$acceptTerminalMaximumDimensions",
+
 								{ cols: Cols, id: ID(), rows: Rows },
 							);
 						} catch {
@@ -2853,6 +2982,7 @@ export default async (Dependencies: {
 							) {
 								CocoonNotify(
 									"$acceptTerminalTitleChange",
+
 									{ id: ID(), name: Instance.title },
 								);
 							}
@@ -2869,6 +2999,7 @@ export default async (Dependencies: {
 							) {
 								CocoonNotify(
 									"$acceptTerminalShellType",
+
 									{
 										id: ID(),
 										shellType: Instance.shellType,
@@ -2886,9 +3017,7 @@ export default async (Dependencies: {
 
 			const WireAll = (): void => {
 				try {
-					for (const Instance of Array.isArray(
-						TerminalSvc.instances,
-					)
+					for (const Instance of Array.isArray(TerminalSvc.instances)
 						? TerminalSvc.instances
 						: []) {
 						WireInstance(Instance);

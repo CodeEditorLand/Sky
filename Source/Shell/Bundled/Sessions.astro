@@ -15,8 +15,15 @@ const RestBundlePresent = RestBundle() !== null;
 
 const BundledSessionsLayout =
 	!RestBundlePresent && BundledList.includes("sessions")
-	? (await import("../../Workbench/Bundled/Sessions/Layout.astro")).default
-	: null;
+		? (await import("../../Workbench/Bundled/Sessions/Layout.astro"))
+				.default
+		: null;
 ---
 
-<Layout>{RestBundlePresent ? <ManifestWorkbench /> : BundledSessionsLayout ? <BundledSessionsLayout /> : null}</Layout>
+<Layout>
+	{RestBundlePresent ? (
+		<ManifestWorkbench />
+	) : BundledSessionsLayout ? (
+		<BundledSessionsLayout />
+	) : null}
+</Layout>

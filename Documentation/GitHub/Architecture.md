@@ -65,7 +65,7 @@ graph TB
 | Shells       | 10 variants in `Source/Shell/Variants.ts`                                                                           |
 | CSP          | Shared `Source/Function/CSP.ts`                                                                                     |
 | Dependencies | `@codeeditorland/wind`, `@codeeditorland/rest`, `@codeeditorland/common`, `@codeeditorland/worker`, `astro`, `vite` |
-| Consumes     | `Wind` (services, route catalog), `Rest` (compiled workbench), `Worker`                                              |
+| Consumes     | `Wind` (services, route catalog), `Rest` (compiled workbench), `Worker`                                             |
 
 ---
 
@@ -160,10 +160,10 @@ in-flight promise. Installation is skipped when `Disable` is set in
 `import.meta.env` or `localStorage`.
 
 Bridge modules register related channel groups (boot marks, commands, dead
-channels, debug, diagnostics, editor/output, editor operations, fan-out,
-inline completions, language features, progress/terminal/workspace, SCM,
-search, simple relays, status bar, tasks/decorations, tests, tree view, UI
-requests, webviews including the serializer channels).
+channels, debug, diagnostics, editor/output, editor operations, fan-out, inline
+completions, language features, progress/terminal/workspace, SCM, search, simple
+relays, status bar, tasks/decorations, tests, tree view, UI requests, webviews
+including the serializer channels).
 
 > [!NOTE]
 >
@@ -194,8 +194,8 @@ local `SurfaceTable` copy.
 
 - `pnpm Run` runs `astro dev --host`.
 - `pnpm prepublishOnly` runs `sh Source/prepublishOnly.sh`, which resolves the
-  workspace `Maintain` binary (or `MaintainBinary`) and invokes its `Pages`
-  verb with the selected `Variant`.
+  workspace `Maintain` binary (or `MaintainBinary`) and invokes its `Pages` verb
+  with the selected `Variant`.
 - Telemetry is OTLP only and dev opt-in; PostHog is decommissioned.
 
 ---

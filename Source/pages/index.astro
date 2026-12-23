@@ -74,20 +74,20 @@ const RestBundleState = RestBundle();
 // `BundledList` resolve to `null` and never appear in Vite's module graph.
 const BundledElectronWorkbench =
 	!RestBundleState && BundledList.includes("electron")
-	? (await import("../Workbench/Bundled/Electron/Layout.astro")).default
-	: null;
+		? (await import("../Workbench/Bundled/Electron/Layout.astro")).default
+		: null;
 const BundledBrowserWorkbench =
 	!RestBundleState && BundledList.includes("browser")
-	? (await import("../Workbench/Bundled/Browser/Layout.astro")).default
-	: null;
+		? (await import("../Workbench/Bundled/Browser/Layout.astro")).default
+		: null;
 const BundledSessionsWorkbench =
 	!RestBundleState && BundledList.includes("sessions")
-	? (await import("../Workbench/Bundled/Sessions/Layout.astro")).default
-	: null;
+		? (await import("../Workbench/Bundled/Sessions/Layout.astro")).default
+		: null;
 const BundledWorkbenchWorkbench =
 	!RestBundleState && BundledList.includes("workbench")
-	? (await import("../Workbench/Bundled/Workbench/Layout.astro")).default
-	: null;
+		? (await import("../Workbench/Bundled/Workbench/Layout.astro")).default
+		: null;
 
 // Workbench layout and embedder come from the shell row's Wind route shape.
 // Mountain/Tauri shells use the Electron layout - it has the full IPC chain

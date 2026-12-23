@@ -34,7 +34,6 @@ import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
 /** Normalise the phase payload (number, `{ phase }` or `{ Phase }`) and relay it. */
 const PhaseRelay: Handler = (Payload: any): void => {
-
 	Relay("cel:lifecycle:phaseChanged", {
 		phase:
 			typeof Payload === "number"
@@ -55,7 +54,6 @@ const PhaseRelay: Handler = (Payload: any): void => {
  * `error`/`warning` styling for `showErrorMessage` calls.
  */
 const SeverityFromString = (Raw: unknown): number => {
-
 	if (typeof Raw === "number") return Raw;
 
 	const DecodedText = String(Raw ?? "").toLowerCase();
@@ -69,7 +67,6 @@ const SeverityFromString = (Raw: unknown): number => {
 
 /** Relay a notification and drive the live workbench toast when possible. */
 const NotificationShowHandler: Handler = (Payload: any): void => {
-
 	Relay("cel:notification:show", Payload);
 
 	// Drive the live workbench toast directly so extensions that call
@@ -89,8 +86,7 @@ const NotificationShowHandler: Handler = (Payload: any): void => {
 
 		if (!Message) return;
 
-		const Options =
-			Payload?.options ?? Payload?.Options ?? Payload ?? {};
+		const Options = Payload?.options ?? Payload?.Options ?? Payload ?? {};
 
 		const Modal =
 			Options?.modal ??
@@ -118,13 +114,17 @@ const NotificationShowHandler: Handler = (Payload: any): void => {
 		) {
 			const TypeMap: Record<string, string> = {
 				error: "error",
+
 				info: "info",
+
 				warn: "warning",
+
 				warning: "warning",
 			};
 
 			const Prompt: Record<string, unknown> = {
 				message: Message,
+
 				type: TypeMap[String(Severity).toLowerCase()] ?? "info",
 			};
 
@@ -155,19 +155,20 @@ const NotificationShowHandler: Handler = (Payload: any): void => {
 
 /** Resolve one pending Mountain UI request (`ResolveUIRequest` Tauri command). */
 const ResolveDialogRequest = (RequestID: string, Result: unknown): void => {
-
 	if (!RequestID) return;
 
 	try {
-		void Invoke("ResolveUIRequest", { RequestID, Result }).catch((Error) => {
-			ToMountain(
-				"sky-bridge",
+		void Invoke("ResolveUIRequest", { RequestID, Result }).catch(
+			(Error) => {
+				ToMountain(
+					"sky-bridge",
 
-				`[SkyBridge] dialog resolve failed id=${RequestID}`,
+					`[SkyBridge] dialog resolve failed id=${RequestID}`,
 
-				Error,
-			);
-		});
+					Error,
+				);
+			},
+		);
 	} catch (Error) {
 		ToMountain(
 			"sky-bridge",
@@ -213,15 +214,25 @@ const DialogOptions = (Payload: any): Record<string, any> => {
 
 	const Keys = [
 		"title",
+
 		"defaultPath",
+
 		"defaultUri",
+
 		"filters",
+
 		"filterList",
+
 		"openLabel",
+
 		"saveLabel",
+
 		"canSelectFiles",
+
 		"canSelectFolders",
+
 		"canSelectMany",
+
 		"properties",
 	];
 
@@ -285,7 +296,10 @@ const DialogUri = (Value: any): any => {
 
 	try {
 		if (typeof Value === "string") {
-			if (Value.startsWith("file://") && typeof URI?.parse === "function") {
+			if (
+				Value.startsWith("file://") &&
+				typeof URI?.parse === "function"
+			) {
 				return URI.parse(Value);
 			}
 
@@ -293,7 +307,10 @@ const DialogUri = (Value: any): any => {
 		}
 
 		if (typeof Value === "object") {
-			if (typeof Value.fsPath === "string" && typeof URI?.file === "function") {
+			if (
+				typeof Value.fsPath === "string" &&
+				typeof URI?.file === "function"
+			) {
 				return URI.file(Value.fsPath);
 			}
 
@@ -301,7 +318,10 @@ const DialogUri = (Value: any): any => {
 
 			if (typeof URI?.from === "function") return URI.from(Value);
 
-			if (typeof Value.path === "string" && typeof URI?.file === "function") {
+			if (
+				typeof Value.path === "string" &&
+				typeof URI?.file === "function"
+			) {
 				return URI.file(Value.path);
 			}
 		}
@@ -320,7 +340,9 @@ const DialogPath = (Value: any): string | undefined => {
 		if (typeof Value.fsPath === "string") return Value.fsPath;
 
 		if (typeof Value.path === "string") {
-			return /^\/[A-Za-z]:/.test(Value.path) ? Value.path.slice(1) : Value.path;
+			return /^\/[A-Za-z]:/.test(Value.path)
+				? Value.path.slice(1)
+				: Value.path;
 		}
 	}
 
@@ -360,8 +382,8 @@ const DialogFilters = (
 
 			if (Extensions.length > 0) {
 				Out.push({
-					name: String(Entry.name ?? Entry.Name ?? "Files"),
 					extensions: Extensions,
+					name: String(Entry.name ?? Entry.Name ?? "Files"),
 				});
 			}
 		}
@@ -369,7 +391,8 @@ const DialogFilters = (
 		for (const [Name, List] of Object.entries(Raw)) {
 			const Extensions = ExtensionsOf(List);
 
-			if (Extensions.length > 0) Out.push({ name: Name, extensions: Extensions });
+			if (Extensions.length > 0)
+				Out.push({ extensions: Extensions, name: Name });
 		}
 	}
 
@@ -421,13 +444,21 @@ const DialogFields = (Options: any) => {
 
 	return {
 		CanSelectFiles,
+
 		CanSelectFolders,
+
 		CanSelectMany,
+
 		DefaultPath: ResolvedPath,
+
 		DefaultUri,
+
 		Filters: DialogFilters(Options),
+
 		OpenLabel: Options?.openLabel ?? Options?.OpenLabel,
+
 		SaveLabel: Options?.saveLabel ?? Options?.SaveLabel,
+
 		Title: Options?.title ?? Options?.Title,
 	};
 };
@@ -447,7 +478,9 @@ const WorkbenchOpenDialog = async (
 
 	const Request: Record<string, unknown> = {
 		canSelectFiles: Fields.CanSelectFiles,
+
 		canSelectFolders: Fields.CanSelectFolders,
+
 		canSelectMany: Fields.CanSelectMany,
 	};
 
@@ -528,6 +561,7 @@ const NativeOpenDialog = async (Options: any): Promise<string[]> => {
 
 	const NativeOptions: Record<string, unknown> = {
 		filters: Fields.Filters,
+
 		properties: Properties,
 	};
 
@@ -594,7 +628,13 @@ const DialogOpenHandler: Handler = (Payload: any): void => {
 				return;
 			}
 		} catch (Error) {
-			ToMountain("sky-bridge", "[SkyBridge] dialog/open workbench failed", Error);
+			ToMountain(
+				"sky-bridge",
+
+				"[SkyBridge] dialog/open workbench failed",
+
+				Error,
+			);
 		}
 
 		try {
@@ -631,7 +671,13 @@ const DialogSaveHandler: Handler = (Payload: any): void => {
 				return;
 			}
 		} catch (Error) {
-			ToMountain("sky-bridge", "[SkyBridge] dialog/save workbench failed", Error);
+			ToMountain(
+				"sky-bridge",
+
+				"[SkyBridge] dialog/save workbench failed",
+
+				Error,
+			);
 		}
 
 		try {
@@ -665,7 +711,6 @@ const Relays: Array<readonly [string, Handler]> = [
 		SkyEvent.LanguagesSetDocumentLanguage,
 
 		(Payload: any): void => {
-
 			Relay("cel:languages:setDocumentLanguage", Payload);
 
 			try {
@@ -685,7 +730,6 @@ const Relays: Array<readonly [string, Handler]> = [
 				const ParsedURI =
 					Services?.URI && typeof Services.URI.parse === "function"
 						? Services.URI.parse(URI)
-
 						: null;
 
 				const Model = (() => {
@@ -694,11 +738,9 @@ const Relays: Array<readonly [string, Handler]> = [
 							ParsedURI &&
 							typeof Services?.Models?.getModel === "function"
 						)
-
 							return Services.Models.getModel(ParsedURI);
 
 						if (Monaco?.editor?.getModel && ParsedURI)
-
 							return Monaco.editor.getModel(ParsedURI);
 					} catch {}
 
@@ -720,7 +762,6 @@ const Relays: Array<readonly [string, Handler]> = [
 		SkyEvent.TreeViewReveal,
 
 		(Payload: any): void => {
-
 			if (!Payload?.viewId) return;
 
 			Relay("cel:tree-view:reveal", Payload);
@@ -734,7 +775,6 @@ const Relays: Array<readonly [string, Handler]> = [
 		SkyEvent.LanguageConfigure,
 
 		(Payload: any): void => {
-
 			Relay("cel:language:configure", Payload);
 
 			try {
@@ -766,7 +806,6 @@ const Relays: Array<readonly [string, Handler]> = [
 export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;
 }): Promise<void> => {
-
 	const { Register } = Dependencies;
 
 	for (const [Channel, Handle] of Relays) {

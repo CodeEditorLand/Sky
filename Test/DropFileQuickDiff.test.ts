@@ -50,9 +50,7 @@ const ExposeSource = Read(
 	"Element/Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts",
 );
 
-const SCMSource = Read(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallSCM.ts",
-);
+const SCMSource = Read("Element/Sky/Source/Function/Sky/Bridge/InstallSCM.ts");
 
 const SkyChannelsSource = Read(
 	"Element/Sky/Source/Function/Generated/SkyChannels.ts",
@@ -128,6 +126,6 @@ describe("tree drop-file data and SCM quick diff wiring", () => {
 
 		expect(SCMSource).toContain("Provider.getOriginalResource");
 
-		expect(SCMSource).toContain("kind: \"primary\"");
+		expect(SCMSource).toContain('kind: "primary"');
 	});
 });

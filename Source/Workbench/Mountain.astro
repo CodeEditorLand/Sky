@@ -173,8 +173,7 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 			// deterministic and still bounded. Phase advance lives in
 			// its own script block above so it doesn't depend on this
 			// reaching here.
-			const { InstallWorkbenchSkyBridge } =
-				await import("./Boot.js");
+			const { InstallWorkbenchSkyBridge } = await import("./Boot.js");
 			await InstallWorkbenchSkyBridge("mountain");
 		} catch (Error) {
 			console.warn(

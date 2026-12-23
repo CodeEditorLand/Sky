@@ -15,7 +15,6 @@
  */
 
 try {
-
 	performance.mark("land:workbench:start");
 
 	const WorkbenchURL =
@@ -46,7 +45,6 @@ try {
 		}, Delay);
 	}
 } catch {
-
 	performance.mark("land:workbench:error");
 }
 

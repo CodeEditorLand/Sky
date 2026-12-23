@@ -35,8 +35,7 @@ const EmbedderID = BundleState
 		: "browser"
 	: "browser";
 
-const FileRoot =
-	BundleState?.Runtime.VscodeFileRoot ?? "/Static/Application/";
+const FileRoot = BundleState?.Runtime.VscodeFileRoot ?? "/Static/Application/";
 
 // The worker path only. `BASE_REMOTE` is added at runtime, because
 // `Astro.url.origin` is the origin the site was BUILT for, not the port the

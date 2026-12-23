@@ -60,7 +60,6 @@ const invoke = CorrelateInvoke(
 // and log nothing until `InstallCelDispatchTracking` hydrates them at idle
 // time; the install function below replaces both with the real bag.
 let _CelConsumers: { has: (Type: string) => boolean } = {
-
 	has: () => false,
 };
 
@@ -75,7 +74,6 @@ let _CelDispatchLog: (
 // waterfall. The placeholder pair above keeps dispatch sites working
 // (no consumer tracking, no log) until hydration completes.
 const InstallCelDispatchTracking = async (): Promise<void> => {
-
 	// Consumer-presence tracking patches `document.addEventListener` globally to
 	// answer "did anyone subscribe to this cel:* event?". That is a Probe
 	// instrument, not product behaviour: a Release must not intercept a DOM
@@ -83,7 +81,6 @@ const InstallCelDispatchTracking = async (): Promise<void> => {
 	// drop the tracking chunk; `_CelDispatchLog` keeps its no-op placeholder and
 	// the fan-out log degrades to `consumer-present=?`.
 	if ((import.meta as { env?: { PROD?: boolean } }).env?.PROD === true)
-
 		return;
 
 	const Tracking = (await import("./Bridge/CelDispatchTracking.js")).default(
@@ -108,14 +105,12 @@ const InstallCelDispatchTracking = async (): Promise<void> => {
  * function safe to call from any module-eval context.
  */
 function GetWorkbench(): {
-
 	commands: {
 		executeCommand(id: string, ...args: unknown[]): Promise<unknown>;
 	};
 
 	env: { openUri(target: unknown): Promise<boolean> };
 } | null {
-
 	try {
 		if (typeof window === "undefined") return null;
 
@@ -133,7 +128,6 @@ function GetWorkbench(): {
 // stable public API and survive the mangler pass.
 /** The statusbar entry accessor the workbench returns from `addEntry`. */
 interface CelStatusbarEntryAccessor {
-
 	/** Replace the entry. */
 	update(entry: unknown): void;
 
@@ -143,7 +137,6 @@ interface CelStatusbarEntryAccessor {
 
 /** The subset of `IStatusbarService` the bridge writes to. */
 interface CelStatusbarService {
-
 	/** Add an entry under `<id>` and return its accessor. */
 	addEntry(
 		entry: unknown,
@@ -158,14 +151,12 @@ interface CelStatusbarService {
 
 /** The subset of `ICommandService` the bridge calls. */
 interface CelCommandService {
-
 	/** Execute command `<id>` with `<args>`. */
 	executeCommand<T = unknown>(id: string, ...args: unknown[]): Promise<T>;
 }
 
 /** The subset of `CommandsRegistry` the bridge calls. */
 interface CelCommandRegistry {
-
 	/** Register a command handler; the returned disposable unregisters it. */
 	registerCommand(
 		id: string,
@@ -176,7 +167,6 @@ interface CelCommandRegistry {
 
 /** The subset of `ISearchService` the bridge writes to. */
 interface CelSearchService {
-
 	// `SearchProviderType`: file=0, text=1, aiText=2. Schema is the URI
 	// scheme the provider answers for - "file" for local workspace content.
 	/** Register the provider for `<scheme>` and search provider `<type>`. */
@@ -194,7 +184,6 @@ interface CelSearchService {
 // read-only metadata the stock pane handles.
 /** The subset of `ITreeView` the bridge reads and writes. */
 interface CelTreeView {
-
 	/** Data provider the bridge attaches to answer `getChildren`. */
 	dataProvider:
 		| undefined
@@ -243,7 +232,6 @@ interface CelTreeView {
  * `__CEL_SERVICES__.URI` by `ExposeWorkbenchAccessor`.
  */
 interface CelURICtor {
-
 	/** Build a `file:` URI for `<path>`. */
 	file(path: string): CelURI;
 
@@ -269,7 +257,6 @@ interface CelURICtor {
 
 /** The subset of VS Code's `URI` class the bridge calls. */
 interface CelURI {
-
 	/** URI scheme. */
 	readonly scheme: string;
 
@@ -310,7 +297,6 @@ interface CelURI {
 
 /** The subset of `IOutputChannel` the bridge writes to. */
 interface CelOutputChannel {
-
 	/** Append text to the channel. */
 	append?(text: string): void;
 
@@ -326,7 +312,6 @@ interface CelOutputChannel {
 
 /** The subset of `IOutputService` the bridge reads. */
 interface CelOutputService {
-
 	/** Return the live channel for `<id>`, if registered. */
 	getChannel?(id: string): CelOutputChannel | undefined;
 
@@ -339,7 +324,6 @@ interface CelOutputService {
 
 /** One descriptor accepted by `IOutputChannelRegistry.registerChannel`. */
 interface CelOutputChannelDescriptor {
-
 	/** Channel id. */
 	id: string;
 
@@ -352,7 +336,6 @@ interface CelOutputChannelDescriptor {
 
 /** The subset of `IOutputChannelRegistry` the bridge writes to. */
 interface CelOutputChannelRegistry {
-
 	/** Register a channel descriptor; the output service then creates the channel. */
 	registerChannel?(descriptor: CelOutputChannelDescriptor): void;
 
@@ -368,7 +351,6 @@ interface CelOutputChannelRegistry {
 
 /** The subset of `IViewsService` the bridge reads. */
 interface CelViewsService {
-
 	/** Open (and optionally focus) a view by id. */
 	openView?(id: string, focus?: boolean): Promise<unknown> | unknown;
 
@@ -381,7 +363,6 @@ interface CelViewsService {
 
 /** The subset of `IDecorationsService` the bridge probes. */
 interface CelDecorationsService {
-
 	/** Register a resource decoration provider. */
 	registerDecorationsProvider?(provider: unknown): { dispose(): void };
 
@@ -391,7 +372,6 @@ interface CelDecorationsService {
 
 /** Service handles written to `globalThis.__CEL_SERVICES__` by the workbench accessor. */
 interface CelServices {
-
 	/** Any other exposed service. */
 	[Key: string]: unknown;
 
@@ -470,7 +450,6 @@ interface CelServices {
 
 /** Canonical aliases filled into the exposed bag when the accessor only exposes the short key. */
 const ServiceAliases: Readonly<Record<string, string>> = {
-
 	CommandService: "Commands",
 
 	DecorationsService: "Decorations",
@@ -492,7 +471,6 @@ const ServiceAliases: Readonly<Record<string, string>> = {
 
 /** Read `window.__CEL_SERVICES__`, or `null` when `window` is absent or nothing is exposed. */
 function GetServices(): CelServices | null {
-
 	// SSR safety: `window` is undefined during Astro's pre-render
 	// pass. Returning `null` lets every caller keep its existing
 	// `if (!Services) return;` early-return contract.
@@ -506,8 +484,9 @@ function GetServices(): CelServices | null {
 
 	try {
 		Bag =
-			((window as any).__CEL_SERVICES__ ??
-				(globalThis as any).__CEL_SERVICES__) ?? undefined;
+			(window as any).__CEL_SERVICES__ ??
+			(globalThis as any).__CEL_SERVICES__ ??
+			undefined;
 	} catch {
 		return null;
 	}
@@ -539,7 +518,6 @@ function GetServices(): CelServices | null {
 
 /** Options Cocoon sends with `$registerTreeViewDataProvider`, forwarded on `sky://tree-view/create`. */
 interface CelTreeViewOptions {
-
 	/** Mime types the extension accepts on drop. */
 	dropMimeTypes?: unknown;
 
@@ -564,7 +542,6 @@ interface CelTreeViewOptions {
 
 /** The subset of `ITreeViewDragAndDropController` the bridge implements. */
 interface CelTreeViewDragAndDropController {
-
 	/** Mime types the extension accepts on drop. */
 	readonly dropMimeTypes: string[];
 
@@ -625,14 +602,19 @@ const EncodeBase64 = (Bytes: Uint8Array): string => {
 	try {
 		if (typeof btoa === "function") {
 			let Binary = "";
+
 			const ChunkSize = 0x8000;
+
 			for (let Offset = 0; Offset < Bytes.length; Offset += ChunkSize) {
 				const Chunk = Bytes.subarray(Offset, Offset + ChunkSize);
+
 				Binary += String.fromCharCode.apply(
 					null,
+
 					Array.from(Chunk),
 				);
 			}
+
 			return btoa(Binary);
 		}
 	} catch {
@@ -641,6 +623,7 @@ const EncodeBase64 = (Bytes: Uint8Array): string => {
 
 	try {
 		const NodeBuffer = (globalThis as any).Buffer;
+
 		if (NodeBuffer?.from) {
 			return NodeBuffer.from(Bytes).toString("base64");
 		}
@@ -663,13 +646,19 @@ const ResolveTreeViewDropFile = async (
 	const DestinationViewID = String(
 		Body?.destinationViewId ?? Body?.viewId ?? "",
 	);
+
 	const RequestID = Number(Body?.requestId ?? Body?.requestID);
+
 	const DataItemID = String(
 		Body?.dataItemId ?? Body?.dataItemID ?? Body?.dataId ?? "",
 	);
+
 	if (!Number.isFinite(RequestID) || !DataItemID) return null;
+
 	const Entry = TreeViewDropFiles.get(RequestID);
+
 	if (!Entry) return null;
+
 	if (
 		DestinationViewID &&
 		Entry.ViewID &&
@@ -677,15 +666,21 @@ const ResolveTreeViewDropFile = async (
 	) {
 		return null;
 	}
+
 	const File = Entry.Files.get(DataItemID);
+
 	if (!File) return null;
+
 	let Raw: unknown;
+
 	try {
 		Raw = typeof File.data === "function" ? await File.data() : undefined;
 	} catch {
 		return null;
 	}
+
 	let Bytes: Uint8Array;
+
 	if (Raw instanceof Uint8Array) {
 		Bytes = Raw;
 	} else if (Raw instanceof ArrayBuffer) {
@@ -697,6 +692,7 @@ const ResolveTreeViewDropFile = async (
 	} else {
 		return null;
 	}
+
 	return { buffer: EncodeBase64(Bytes) };
 };
 
@@ -713,7 +709,6 @@ const ToDataTransferDTO = async (
 
 	ViewID: string,
 ): Promise<{ items: Array<[string, Record<string, unknown>]> }> => {
-
 	const Items: Array<[string, Record<string, unknown>]> = [];
 
 	if (!Transfer || typeof Transfer[Symbol.iterator] !== "function") {
@@ -734,7 +729,6 @@ const ToDataTransferDTO = async (
 				AsString =
 					typeof Item.asString === "function"
 						? String(await Item.asString())
-
 						: String(Item.value ?? "");
 			} catch {
 				AsString = "";
@@ -746,11 +740,11 @@ const ToDataTransferDTO = async (
 				const File =
 					typeof Item.asFile === "function"
 						? Item.asFile()
-
 						: undefined;
 
 				if (File) {
 					const DataItemID = String(File.id ?? Item.id ?? "");
+
 					FileData = {
 						id: DataItemID,
 
@@ -758,12 +752,16 @@ const ToDataTransferDTO = async (
 
 						uri: File.uri,
 					};
+
 					if (DataItemID) {
 						let Bucket = TreeViewDropFiles.get(RequestID);
+
 						if (!Bucket) {
 							Bucket = { Files: new Map(), ViewID };
+
 							TreeViewDropFiles.set(RequestID, Bucket);
 						}
+
 						Bucket.Files.set(DataItemID, File);
 					}
 				}
@@ -800,7 +798,6 @@ const ToDataTransferDTO = async (
  * be converted back into a `DataTransferDTO`.
  */
 const FromDataTransferDTO = (DTO: any): any => {
-
 	const Entries: Array<[string, any]> = [];
 
 	const Items: unknown[] = Array.isArray(DTO?.items) ? DTO.items : [];
@@ -838,8 +835,7 @@ const FromDataTransferDTO = (DTO: any): any => {
 
 		has: (Mime: string) => Lower.has(String(Mime).toLowerCase()),
 
-		matches: (Pattern: string) =>
-			Lower.has(String(Pattern).toLowerCase()),
+		matches: (Pattern: string) => Lower.has(String(Pattern).toLowerCase()),
 
 		get size() {
 			return Entries.length;
@@ -855,17 +851,12 @@ const CreateTreeViewDragAndDropController = (
 
 	Options: CelTreeViewOptions,
 ): CelTreeViewDragAndDropController => {
-
 	const DragMimeTypes = Array.isArray(Options.dragMimeTypes)
-
 		? Options.dragMimeTypes.map(String)
-
 		: [];
 
 	const DropMimeTypes = Array.isArray(Options.dropMimeTypes)
-
 		? Options.dropMimeTypes.map(String)
-
 		: [];
 
 	return {
@@ -903,7 +894,6 @@ const CreateTreeViewDragAndDropController = (
 
 				params: [
 					"tree.releaseDragOperation",
-
 					{ operationUuid: OperationUuid },
 				],
 			}).catch(() => {});
@@ -923,8 +913,10 @@ const CreateTreeViewDragAndDropController = (
 			SourceTreeItemHandles,
 		) {
 			let RequestID = 0;
+
 			try {
 				TreeViewDropRequestID += 1;
+
 				RequestID = TreeViewDropRequestID;
 
 				const DTO = await ToDataTransferDTO(
@@ -976,7 +968,6 @@ const CreateTreeViewDragAndDropController = (
  * the controller on `cel:tree-view:dispose`.
  */
 const InstallTreeViewDom = (): (() => void) => {
-
 	if (typeof document === "undefined") return () => {};
 
 	const OnCreate = (Event: Event): void => {
@@ -984,7 +975,6 @@ const InstallTreeViewDom = (): (() => void) => {
 			const Detail = (Event as CustomEvent).detail as any;
 
 			const Entries: any[] = Array.isArray(Detail?.views)
-
 				? Detail.views
 				: [Detail];
 
@@ -1022,12 +1012,10 @@ const InstallTreeViewDom = (): (() => void) => {
 					Options.hasHandleDrop === true;
 
 				const DragMimeTypes = Array.isArray(Options.dragMimeTypes)
-
 					? Options.dragMimeTypes
 					: [];
 
 				const DropMimeTypes = Array.isArray(Options.dropMimeTypes)
-
 					? Options.dropMimeTypes
 					: [];
 
@@ -1056,9 +1044,7 @@ const InstallTreeViewDom = (): (() => void) => {
 	const OnDispose = (Event: Event): void => {
 		try {
 			const Detail = (Event as CustomEvent).detail as
-				| { viewId?: string }
-
-				| undefined;
+				{ viewId?: string } | undefined;
 
 			const ViewID = String(Detail?.viewId ?? "");
 
@@ -1103,17 +1089,13 @@ const RegisteredOutputChannels = new Set<string>();
  * buffer as the only sink; the next call retries registration.
  */
 const EnsureOutputChannel = (ID: string, Name?: string): void => {
-
 	if (!ID) return;
 
 	const Services = GetServices();
 
 	const Registry = Services?.OutputChannelRegistry;
 
-	if (
-		Registry?.registerChannel &&
-		!RegisteredOutputChannels.has(ID)
-	) {
+	if (Registry?.registerChannel && !RegisteredOutputChannels.has(ID)) {
 		try {
 			Registry.registerChannel({
 				id: ID,
@@ -1142,7 +1124,6 @@ const EnsureOutputChannel = (ID: string, Name?: string): void => {
 // idle time from `_InstallSkyBridgeOnce` so the diagnostics-only chunk
 // stays off the boot waterfall.
 const InstallProbeServices = async (): Promise<void> => {
-
 	(await import("./Bridge/ProbeServices.js")).default(
 		() => GetServices() as Record<string, unknown> | null,
 	);
@@ -1183,7 +1164,6 @@ let OutputChannels = new Map<string, string[]>();
 
 /** Return the output channel buffer for `<ID>`, creating it when absent. */
 let GetOrCreateChannel: (ID: string, Name?: string) => string[] = (ID) => {
-
 	if (!OutputChannels.has(ID)) OutputChannels.set(ID, []);
 
 	return OutputChannels.get(ID)!;
@@ -1223,7 +1203,6 @@ let _SkyBridgeInstallPromise: Promise<void> | null = null;
  * DOM event without a second listener.
  */
 const DOMMirrorChannels: Readonly<Record<string, string>> = {
-
 	[SkyEvent.DiagnosticsChanged]: "cel:diagnostics:changed",
 
 	[SkyEvent.EditorApplyEdits]: "cel:editor:applyEdits",
@@ -1247,7 +1226,6 @@ const DOMMirrorChannels: Readonly<Record<string, string>> = {
  * `astro.config.ts`), or `"1"` / `"true"` in `localStorage`.
  */
 const ResolveLandDisabled = (): boolean => {
-
 	try {
 		const Meta = (import.meta as { env?: Record<string, unknown> }).env;
 
@@ -1282,7 +1260,6 @@ const ResolveLandDisabled = (): boolean => {
  * share the in-flight install.
  */
 export async function InstallSkyBridge(): Promise<void> {
-
 	if (ResolveLandDisabled()) {
 		try {
 			if (typeof process !== "undefined" && process.stdout) {
@@ -1327,7 +1304,6 @@ export async function InstallSkyBridge(): Promise<void> {
  * bridge is complete.
  */
 async function _InstallSkyBridgeOnce(): Promise<void> {
-
 	const Cleanups: Array<() => void> = [];
 
 	// Tree-view DOM half: the `cel:tree-view:create` payload carries the
@@ -1565,8 +1541,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 				if (
 					Result !== null &&
 					Result !== undefined &&
-					typeof (Result as { catch?: unknown }).catch ===
-						"function"
+					typeof (Result as { catch?: unknown }).catch === "function"
 				) {
 					(
 						Result as { catch: (Handler: () => void) => unknown }
@@ -1632,21 +1607,26 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// with base64 bytes (Cocoon revives them into a `VSBuffer`) or `null`.
 	await Register(
 		SkyEvent.TreeViewResolveDropFileData,
+
 		(RawPayload: any) => {
 			const RequestIdentifier =
-				RawPayload?.RequestIdentifier ??
-				RawPayload?.requestIdentifier;
+				RawPayload?.RequestIdentifier ?? RawPayload?.requestIdentifier;
+
 			if (typeof RequestIdentifier !== "string" || !RequestIdentifier) {
 				return;
 			}
+
 			const Body = RawPayload?.Payload ?? RawPayload;
+
 			void (async () => {
 				let Result: { buffer: string } | null = null;
+
 				try {
 					Result = await ResolveTreeViewDropFile(Body);
 				} catch {
 					Result = null;
 				}
+
 				await ResolveUIRequest(RequestIdentifier, Result);
 			})();
 		},

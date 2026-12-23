@@ -76,7 +76,6 @@ const ForbiddenFiles = [
 ];
 
 function Walk(Dir: string, Extensions: string[]): string[] {
-
 	if (!fs.existsSync(Dir)) return [];
 
 	const Out: string[] = [];
@@ -99,7 +98,6 @@ function Walk(Dir: string, Extensions: string[]): string[] {
 }
 
 function Relative(File: string): string {
-
 	return path.relative(Root, File);
 }
 

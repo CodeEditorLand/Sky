@@ -72,9 +72,7 @@ const BreakpointList = (Payload: any): BreakpointRecord[] => {
 };
 
 /** Expands raw `sourceMulti` DTOs into per-line source records. */
-const ExpandBreakpoints = (
-	List: BreakpointRecord[],
-): BreakpointRecord[] => {
+const ExpandBreakpoints = (List: BreakpointRecord[]): BreakpointRecord[] => {
 	const Out: BreakpointRecord[] = [];
 
 	for (const Each of List) {
@@ -88,7 +86,11 @@ const ExpandBreakpoints = (
 				Out.push({
 					...Line,
 					type: "source",
-					uri: Line?.uri ?? Line?.resource ?? Each.uri ?? Each.resource,
+					uri:
+						Line?.uri ??
+						Line?.resource ??
+						Each.uri ??
+						Each.resource,
 				});
 			}
 
@@ -115,7 +117,8 @@ const BreakpointKind = (
 		return Declared as "source" | "function" | "data";
 	}
 
-	if (Record?.dataId !== undefined || Record?.src !== undefined) return "data";
+	if (Record?.dataId !== undefined || Record?.src !== undefined)
+		return "data";
 
 	if (
 		Record?.functionName !== undefined ||
@@ -211,15 +214,13 @@ const BreakpointPosition = (
 				Character: Number.isFinite(Character)
 					? Math.max(0, Character)
 					: 0,
+
 				Line: Math.max(0, Line),
 			};
 		}
 	}
 
-	if (
-		typeof Record?.line === "number" &&
-		Number.isFinite(Record.line)
-	) {
+	if (typeof Record?.line === "number" && Number.isFinite(Record.line)) {
 		const Character =
 			typeof Record.character === "number" &&
 			Number.isFinite(Record.character)
@@ -228,6 +229,7 @@ const BreakpointPosition = (
 
 		return {
 			Character: Math.max(0, Character),
+
 			Line: Math.max(0, Record.line),
 		};
 	}
@@ -237,13 +239,13 @@ const BreakpointPosition = (
 		Number.isFinite(Record.lineNumber)
 	) {
 		const Character =
-			typeof Record.column === "number" &&
-			Number.isFinite(Record.column)
+			typeof Record.column === "number" && Number.isFinite(Record.column)
 				? Math.max(0, Record.column - 1)
 				: 0;
 
 		return {
 			Character,
+
 			Line: Math.max(0, Record.lineNumber - 1),
 		};
 	}
@@ -254,7 +256,9 @@ const BreakpointPosition = (
 /** Whether an existing source breakpoint matches a payload record. */
 const MatchSource = (
 	Services: any,
+
 	Bp: any,
+
 	Record: BreakpointRecord,
 ): boolean => {
 	const URIValue =
@@ -337,8 +341,7 @@ const MatchData = (Bp: any, Record: BreakpointRecord): boolean => {
 	const Label = String(Record?.label ?? Record?.description ?? "");
 
 	return (
-		Label.length > 0 &&
-		String(Bp?.description ?? Bp?.label ?? "") === Label
+		Label.length > 0 && String(Bp?.description ?? Bp?.label ?? "") === Label
 	);
 };
 
@@ -348,7 +351,6 @@ export default async (Dependencies: {
 
 	GetServices: () => Record<string, unknown> | null;
 }): Promise<void> => {
-
 	const { Register, GetServices } = Dependencies;
 
 	for (const [Channel, Handle] of Relays) {
@@ -372,13 +374,9 @@ export default async (Dependencies: {
 
 			if (Records.length === 0) return;
 
-			const SourceGroups = new Map<
-				string,
-				{ Raw: any[]; Uri: any }
-			>();
+			const SourceGroups = new Map<string, { Raw: any[]; Uri: any }>();
 
-			const Functions: Array<{ Id: string | undefined; Opts: any }> =
-				[];
+			const Functions: Array<{ Id: string | undefined; Opts: any }> = [];
 
 			const Data: Array<{ Id: string | undefined; Opts: any }> = [];
 
@@ -572,10 +570,7 @@ export default async (Dependencies: {
 						if (Matches.length === 1) {
 							const Found = Matches[0]?.getId?.();
 
-							if (
-								typeof Found === "string" &&
-								Found.length > 0
-							) {
+							if (typeof Found === "string" && Found.length > 0) {
 								RemoveFunctionIds.add(Found);
 							}
 						}
@@ -605,10 +600,7 @@ export default async (Dependencies: {
 						if (Matches.length === 1) {
 							const Found = Matches[0]?.getId?.();
 
-							if (
-								typeof Found === "string" &&
-								Found.length > 0
-							) {
+							if (typeof Found === "string" && Found.length > 0) {
 								RemoveDataIds.add(Found);
 							}
 						}
@@ -637,10 +629,7 @@ export default async (Dependencies: {
 					if (Matches.length === 1) {
 						const Found = Matches[0]?.getId?.();
 
-						if (
-							typeof Found === "string" &&
-							Found.length > 0
-						) {
+						if (typeof Found === "string" && Found.length > 0) {
 							RemoveIds.add(Found);
 						}
 					}
@@ -754,7 +743,6 @@ export default async (Dependencies: {
 
 						params: [
 							"debug.focusStackFrame",
-
 							{ focus: Focus ?? null },
 						],
 					}).catch(() => {});

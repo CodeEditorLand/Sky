@@ -80,7 +80,6 @@ export type InvokeFn = (
  * import the workbench to name the type. The search provider receives one.
  */
 export type CancellationTokenLike = {
-
 	readonly isCancellationRequested?: boolean;
 
 	onCancellationRequested?: (
@@ -90,7 +89,6 @@ export type CancellationTokenLike = {
 
 /** Where a caller's abandonment can come from. */
 export type Cancellation = {
-
 	readonly Signal?: AbortSignal;
 
 	readonly Token?: CancellationTokenLike;
@@ -125,7 +123,6 @@ const _Salt = ((): string => {
  * keyed by this string and a monotonic id makes a log line readable.
  */
 export function NextCorrelationID(): string {
-
 	_Counter += 1;
 
 	return `${ID_PREFIX}-${_Salt}-${_Counter}`;
@@ -133,7 +130,6 @@ export function NextCorrelationID(): string {
 
 /** The typed rejection a cancelled request produces. */
 export class CancelledError extends Error {
-
 	/** The correlation id of the cancelled request. */
 	readonly CorrelationID: string;
 
@@ -165,7 +161,6 @@ export function EmitCancel(
 
 	Reason: string,
 ): void {
-
 	try {
 		void Invoke(CANCEL_COMMAND, {
 			message: {
@@ -199,7 +194,6 @@ export function EmitCancel(
  * (`RenderDevLog`, `ResolveUIRequest`, ...) pass through untouched.
  */
 export function CorrelateInvoke(Base: InvokeLike): InvokeLike {
-
 	return async <T>(
 		Command: string,
 
@@ -253,7 +247,6 @@ export async function RequestWithCorrelation<T>(
 
 	Options: Cancellation = {},
 ): Promise<T> {
-
 	const CorrelationID = NextCorrelationID();
 
 	let Settled = false;

@@ -10,7 +10,7 @@
  * - Subscribes `CodeEditorService.onDidChangeActiveCodeEditor` to send `sky:editor:activeChanged`, re-subscribes the active editor's cursor selection (`sky:editor:selectionChanged`), scroll (`sky:editor:visibleRangesChanged`, debounced 60 ms) and options (`sky:editor:optionsChanged`) events, disposing the previous selection listener on each switch.
  * - Wires `onDidChangeModelContent` on existing and added editors, debounced 300 ms per URI and deduped by model version id; accumulates per-event change batches (or uses `getContentChanges()` when present) and sends incremental `{ uri, version, changes | batches }` on `sky:model:contentChanged`, falling back to `{ content, uri, version }` on first flush, empty/oversized delta or invoke failure; `onCodeEditorRemove` clears pending timers, version bookkeeping and listeners.
  * - Subscribes `TextFile.files.onDidSave`/`TextFile.onDidSave` to send `textFile:save`, `Editor.onDidActiveEditorChange` to hook diff `onDidUpdateDiff` and send `sky:editor:diffInformationChanged`, `Editor.onDidVisibleEditorsChange` to send `sky:editor:visibleChanged` (deduped), and `EditorGroups` group/tab events to send `sky:editor:tabsChanged` (coalesced 16 ms and deduped) and `sky:editor:viewColumnChanged` on moves. The tab snapshot carries per-group `viewColumn` (1-based) and per-tab stable `id`, `input`, `isActive`, `isDirty`, `isPinned` and `isPreview`, so Mountain can diff it into `$acceptTabOperation` / `$acceptTabGroupUpdate` callbacks. `input` is the vanilla `AnyInputDto` (`kind` = `TabInputKind`) derived from the workbench editor input: merge, text, side-by-side text, notebook, custom editor (including custom-editor-compatible inputs), webview, terminal, diff (text or notebook), interactive, chat, and multi-diff; only inputs outside every known kind become `{ kind: 0 }` (`UnknownInput`). State machine: `TabOpened` (workbench group-model snapshot) -> `InputResolved` (`DescribeTabInput` attaches the `AnyInputDto`) -> `Notified` (`sky:editor:tabsChanged`).
- * - Wave 13 (tab close): registers `SkyEvent.EditorTabClose` (`sky://editor/tab-close`) and `SkyEvent.EditorTabGroupClose` (`sky://editor/tab-group-close`) emitted by `MainThreadEditors` `closeTab`/`closeGroup`; resolves the requested tabs/groups against `__CEL_SERVICES__.EditorGroups` and closes them through `group.closeEditors(editors, { preserveFocus })` / `group.closeAllEditors()` (falling back to `IEditorService.closeEditors`/`closeEditor`), then removes emptied groups with `EditorGroups.removeGroup(group)`.
+ * - Tab close: registers `SkyEvent.EditorTabClose` (`sky://editor/tab-close`) and `SkyEvent.EditorTabGroupClose` (`sky://editor/tab-group-close`) emitted by `MainThreadEditors` `closeTab`/`closeGroup`; resolves the requested tabs/groups against `__CEL_SERVICES__.EditorGroups` and closes them through `group.closeEditors(editors, { preserveFocus })` / `group.closeAllEditors()` (falling back to `IEditorService.closeEditors`/`closeEditor`), then removes emptied groups with `EditorGroups.removeGroup(group)`.
  *
  * ## Limits
  *
@@ -19,10 +19,10 @@
  * - Range conversion accepts both VS Code 0-based (`_start._line`/`_start._character`) and Monaco 1-based (`startLineNumber`/`startColumn`) shapes; missing values default to line/column `1`.
  * - `sky:editor:optionsChanged` reads `tabSize` via `getOptions().get(undefined)`, so the tab size is only reported if that call returns a number.
  * - `sky:editor:tabsChanged` carries `id`, `label`, `uri`, `input`, `isActive`, `isDirty`, `isPinned`, `isPreview` per tab and `viewColumn` (1-based) per group. The input kind is duck-typed from the editor input's `typeId`/`viewType`/`resource` (Sky cannot import the bundled workbench classes), so a future workbench input type outside the mapping list is reported as `UnknownInput` until added; URIs are sent as strings (Cocoon normalizes them to `UriComponents`).
- * - Wave 11 (appended section): mirrors `sky://editor/inset-created`/`inset-disposed`/`inset-message`/`inset-set-html`/`inset-set-options` into a per-handle map and `cel:editor:inset-*` DOM events; relays `cel:editor:inset-from-webview` as `cocoon:notify` `ExtHostEditorInsets$onDidReceiveMessage` and host-editor close as `ExtHostEditorInsets$onDidDispose`; relays `DataChannelService.onDidSendData` and `cel:data-channel:send` as `ExtHostDataChannels$onDidReceiveData`; publishes `LinkPresentationService.linkPresentationRules` as `ExtHostDataChannels$acceptLinkPresentationRules`.
- * - Wave 12 (inset paint): when `__CEL_SERVICES__.WebviewService`/`Webview` (`IWebviewService`) and a matching code editor are exposed, `inset-created` paints a real editor view zone (vanilla `EditorWebviewZone`: `afterLineNumber = line`, `afterColumn = 1`, `heightInLines = height`, `zIndex = 10`) and mounts an `IWebviewElement` created with `createWebviewElement({ title: undefined, options: { enableFindWidget: false }, contentOptions, extension })`; `inset-set-html` calls `setHtml`, `inset-set-options` replaces `contentOptions`, `inset-message` calls `postMessage`, webview `onMessage` is relayed as `ExtHostEditorInsets$onDidReceiveMessage`, and `inset-disposed`/host-editor close removes the zone and disposes the webview. The state mirror and `cel:editor:inset-*` DOM events still fire in every case.
- * - No link-presentation preview UI exists; the appended Wave 11 section only publishes rules for the exposed services.
- * - Wave 13 close intent is best-effort and not awaited: without an exposed `EditorGroups`/`Editor` service, or without a matching tab/group, the request is dropped and the next `sky:editor:tabsChanged` snapshot restores Mountain's mirror (a closed tab re-opens); a dirty-editor veto likewise re-opens the tab on the next snapshot. Only the main editor part's groups (`EditorGroups.groups`) are resolved.
+ * - Editor insets and data channels: mirrors `sky://editor/inset-created`/`inset-disposed`/`inset-message`/`inset-set-html`/`inset-set-options` into a per-handle map and `cel:editor:inset-*` DOM events; relays `cel:editor:inset-from-webview` as `cocoon:notify` `ExtHostEditorInsets$onDidReceiveMessage` and host-editor close as `ExtHostEditorInsets$onDidDispose`; relays `DataChannelService.onDidSendData` and `cel:data-channel:send` as `ExtHostDataChannels$onDidReceiveData`; publishes `LinkPresentationService.linkPresentationRules` as `ExtHostDataChannels$acceptLinkPresentationRules`.
+ * - Inset paint: when `__CEL_SERVICES__.WebviewService`/`Webview` (`IWebviewService`) and a matching code editor are exposed, `inset-created` paints a real editor view zone (vanilla `EditorWebviewZone`: `afterLineNumber = line`, `afterColumn = 1`, `heightInLines = height`, `zIndex = 10`) and mounts an `IWebviewElement` created with `createWebviewElement({ title: undefined, options: { enableFindWidget: false }, contentOptions, extension })`; `inset-set-html` calls `setHtml`, `inset-set-options` replaces `contentOptions`, `inset-message` calls `postMessage`, webview `onMessage` is relayed as `ExtHostEditorInsets$onDidReceiveMessage`, and `inset-disposed`/host-editor close removes the zone and disposes the webview. The state mirror and `cel:editor:inset-*` DOM events still fire in every case.
+ * - No link-presentation preview UI exists; this section only publishes rules for the exposed services.
+ * - Close intent is best-effort and not awaited: without an exposed `EditorGroups`/`Editor` service, or without a matching tab/group, the request is dropped and the next `sky:editor:tabsChanged` snapshot restores Mountain's mirror (a closed tab re-opens); a dirty-editor veto likewise re-opens the tab on the next snapshot. Only the main editor part's groups (`EditorGroups.groups`) are resolved.
  */
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
@@ -39,16 +39,27 @@ import { ToMountain } from "./Diagnostic.js";
  */
 const TabInputKind = {
 	ChatEditor: 10,
+
 	CustomEditor: 6,
+
 	InteractiveEditor: 9,
+
 	MultiDiffEditor: 11,
+
 	NotebookDiff: 5,
+
 	NotebookInput: 4,
+
 	TerminalEditor: 8,
+
 	TextDiff: 2,
-	TextMerge: 3,
+
 	TextInput: 1,
+
+	TextMerge: 3,
+
 	Unknown: 0,
+
 	WebviewEditor: 7,
 } as const;
 
@@ -59,14 +70,18 @@ const TabInputKind = {
  */
 const TextInputTypeIds = [
 	"workbench.editors.files.fileEditorInput",
+
 	"workbench.editors.resourceEditorInput",
+
 	"workbench.editors.untitledEditorInput",
+
 	"workbench.contrib.perfview",
 ];
 
 /** Workbench editor-input `typeId`s that are `NotebookEditorInput` instances. */
 const NotebookInputTypeIds = [
 	"workbench.input.notebook",
+
 	"workbench.editorinputs.replEditorInput",
 ];
 
@@ -351,7 +366,6 @@ export default async (Dependencies: {
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 }): Promise<void> => {
-
 	const { Register, GetServices, Invoke } = Dependencies;
 
 	// ---- setDecorations (apply ranges to a decoration type) ----
@@ -364,7 +378,6 @@ export default async (Dependencies: {
 		const CodeEditorService = (GetServices() as any)?.CodeEditorService;
 
 		const Entries: any[] = Array.isArray(Payload?.batch)
-
 			? Payload.batch
 			: [Payload];
 
@@ -633,7 +646,6 @@ export default async (Dependencies: {
 							const VisibleRanges =
 								typeof Ed.getVisibleRanges === "function"
 									? Ed.getVisibleRanges()
-
 									: [];
 
 							Invoke("MountainIPCInvoke", {
@@ -717,7 +729,6 @@ export default async (Dependencies: {
 		if (CodeEditorService) {
 			const PendingChanges = new Map<
 				string,
-
 				ReturnType<typeof setTimeout>
 			>();
 
@@ -730,7 +741,6 @@ export default async (Dependencies: {
 			// are relative to the document state after the previous batch.
 			const PendingBatches = new Map<
 				string,
-
 				Array<{ changes: any[]; version: number }>
 			>();
 
@@ -779,11 +789,9 @@ export default async (Dependencies: {
 			/** Normalises a list of Monaco changes, dropping non-objects. */
 			const NormalizeChanges = (Changes: any): any[] =>
 				Array.isArray(Changes)
-
 					? Changes.filter(
 							(Change) => Change && typeof Change === "object",
 						).map(NormalizeChange)
-
 					: [];
 
 			/**
@@ -839,7 +847,6 @@ export default async (Dependencies: {
 						AfterVersion !== undefined &&
 						FallbackVersion <= AfterVersion
 					)
-
 						return null;
 
 					return [{ changes: Flat, version: FallbackVersion }];
@@ -912,7 +919,6 @@ export default async (Dependencies: {
 						!Array.isArray(Batch.changes) ||
 						!Batch.changes.length
 					)
-
 						return false;
 
 					if (Seen.has(Batch.version)) return false;
@@ -974,7 +980,6 @@ export default async (Dependencies: {
 
 									version: Version,
 								}
-
 							: ({
 									batches: Batches.map((Batch) => ({
 										changes: Batch.changes,
@@ -1037,7 +1042,6 @@ export default async (Dependencies: {
 					}
 
 					if (PendingChanges.has(URI))
-
 						clearTimeout(PendingChanges.get(URI)!);
 
 					PendingChanges.set(
@@ -1227,7 +1231,6 @@ export default async (Dependencies: {
 							const Changes =
 								typeof Control.getLineChanges === "function"
 									? (Control.getLineChanges() ?? [])
-
 									: [];
 
 							Invoke("MountainIPCInvoke", {
@@ -1445,12 +1448,12 @@ export default async (Dependencies: {
 								return {
 									id: `${GroupID}~${EditorID}-${TypeID}-${URI}`,
 									input: DescribeTabInput(E, URI),
-									label: Label,
-									uri: URI,
 									isActive: IsActive,
 									isDirty: IsDirty,
 									isPinned: IsPinned,
 									isPreview: IsPreview,
+									label: Label,
+									uri: URI,
 								};
 							},
 						);
@@ -1458,11 +1461,11 @@ export default async (Dependencies: {
 						return {
 							id: GroupID,
 							isActive: GroupID === EditorGroups.activeGroup?.id,
+							tabs: Tabs,
 							viewColumn:
 								(typeof G?.index === "number"
 									? G.index
 									: GroupIndex) + 1,
-							tabs: Tabs,
 						};
 					});
 
@@ -1647,7 +1650,7 @@ export default async (Dependencies: {
 		}
 	});
 
-	// ===== Wave 11: editor insets, data channels and link presentation (append-only) =====
+	// ===== Editor insets, data channels and link presentation =====
 	//
 	// Contract:
 	// - Inset state mirror: handles `sky://editor/inset-created`,
@@ -1756,8 +1759,7 @@ export default async (Dependencies: {
 
 	/** Translates ext-host webview options into the workbench `contentOptions` shape. */
 	const ReviveInsetContentOptions = (Options: any): any => {
-		const Source =
-			Options && typeof Options === "object" ? Options : {};
+		const Source = Options && typeof Options === "object" ? Options : {};
 
 		return {
 			allowForms: Source.enableForms ?? Source.allowForms,
@@ -1862,10 +1864,7 @@ export default async (Dependencies: {
 
 			const Editor = FindInsetEditor(Record.editorId, Record.uri);
 
-			if (
-				!Editor ||
-				typeof Editor.changeViewZones !== "function"
-			) {
+			if (!Editor || typeof Editor.changeViewZones !== "function") {
 				return;
 			}
 
@@ -1878,9 +1877,7 @@ export default async (Dependencies: {
 					? {
 							id: NormalizeInsetExtensionId(ExtensionId),
 
-							location: ReviveInsetUri(
-								Record.extensionLocation,
-							),
+							location: ReviveInsetUri(Record.extensionLocation),
 						}
 					: undefined,
 
@@ -1902,8 +1899,7 @@ export default async (Dependencies: {
 			const Zone: any = {
 				afterColumn: 1,
 
-				afterLineNumber:
-					Number.isFinite(Line) && Line > 0 ? Line : 1,
+				afterLineNumber: Number.isFinite(Line) && Line > 0 ? Line : 1,
 
 				domNode: DomNode,
 
@@ -1937,8 +1933,7 @@ export default async (Dependencies: {
 				Webview.mountTo?.(
 					DomNode,
 
-					Editor.getDomNode?.()?.ownerDocument?.defaultView ??
-						window,
+					Editor.getDomNode?.()?.ownerDocument?.defaultView ?? window,
 				);
 			} catch {
 				/* mount failure leaves the zone empty; state still mirrors */
@@ -1953,29 +1948,27 @@ export default async (Dependencies: {
 			}
 
 			try {
-				Record.messageListener = Webview.onMessage?.(
-					(Event: any) => {
-						const Message = Event?.message;
+				Record.messageListener = Webview.onMessage?.((Event: any) => {
+					const Message = Event?.message;
 
-						NotifyCocoon(
-							"ExtHostEditorInsets$onDidReceiveMessage",
+					NotifyCocoon(
+						"ExtHostEditorInsets$onDidReceiveMessage",
 
-							{
-								handle: Record.handle,
-
-								message: Message,
-
-								shape: "ExtHostEditorInsets",
-							},
-						);
-
-						DispatchEditorDom("cel:editor:inset-message", {
+						{
 							handle: Record.handle,
 
 							message: Message,
-						});
-					},
-				);
+
+							shape: "ExtHostEditorInsets",
+						},
+					);
+
+					DispatchEditorDom("cel:editor:inset-message", {
+						handle: Record.handle,
+
+						message: Message,
+					});
+				});
 			} catch {
 				/* onMessage not available */
 			}
@@ -2117,8 +2110,9 @@ export default async (Dependencies: {
 
 			try {
 				if (Record.webview) {
-					Record.webview.contentOptions =
-						ReviveInsetContentOptions(Record.options);
+					Record.webview.contentOptions = ReviveInsetContentOptions(
+						Record.options,
+					);
 				}
 			} catch {
 				/* webview may be unavailable or disposed */
@@ -2257,16 +2251,15 @@ export default async (Dependencies: {
 				const Rules = (
 					LinkPresentationService?.linkPresentationRules ?? []
 				).map((Rule: any) => ({
-					flags:
-						Rule?.uriPattern?.flags ?? Rule?.flags ?? "",
+					flags: Rule?.uriPattern?.flags ?? Rule?.flags ?? "",
 					id: Rule?.id,
 					kind: Rule?.kind,
-					source:
-						Rule?.uriPattern?.source ?? Rule?.source ?? "",
+					source: Rule?.uriPattern?.source ?? Rule?.source ?? "",
 				}));
 
 				NotifyCocoon(
 					"ExtHostDataChannels$acceptLinkPresentationRules",
+
 					{ rules: Rules },
 				);
 			};
@@ -2304,7 +2297,7 @@ export default async (Dependencies: {
 		});
 	}
 
-	// ===== Wave 13: extension-initiated tab/group close (append-only) =====
+	// ===== Extension-initiated tab/group close =====
 	//
 	// Contract:
 	// - `SkyEvent.EditorTabClose` (`sky://editor/tab-close`) payload
@@ -2367,7 +2360,9 @@ export default async (Dependencies: {
 	/** Recomputes Sky's stable tab id for one group/editor pair. */
 	const ComputeTabId = (
 		Group: any,
+
 		GroupIndex: number,
+
 		Editor: any,
 	): string => {
 		const GroupID = Group?.id ?? GroupIndex;
@@ -2375,8 +2370,7 @@ export default async (Dependencies: {
 		const EditorID =
 			typeof Editor?.editorId === "string" ? Editor.editorId : "";
 
-		const TypeID =
-			typeof Editor?.typeId === "string" ? Editor.typeId : "";
+		const TypeID = typeof Editor?.typeId === "string" ? Editor.typeId : "";
 
 		return `${GroupID}~${EditorID}-${TypeID}-${EditorResourceString(Editor)}`;
 	};
@@ -2384,6 +2378,7 @@ export default async (Dependencies: {
 	/** Finds a workbench group by id (string/number equal). */
 	const FindEditorGroup = (
 		EditorGroups: any,
+
 		GroupID: any,
 	): { Group: any; Index: number } | null => {
 		const Groups = ListEditorGroups(EditorGroups);
@@ -2420,7 +2415,9 @@ export default async (Dependencies: {
 	/** Finds the workbench tab addressed by a stable id or payload hint. */
 	const FindEditorTab = (
 		EditorGroups: any,
+
 		TabID: string,
+
 		Hint: any,
 	): { Group: any; Editor: any } | null => {
 		const Groups = ListEditorGroups(EditorGroups);
@@ -2429,13 +2426,11 @@ export default async (Dependencies: {
 		for (let Index = 0; Index < Groups.length; Index += 1) {
 			const Group = Groups[Index];
 
-			const Editors = Array.isArray(Group?.editors)
-				? Group.editors
-				: [];
+			const Editors = Array.isArray(Group?.editors) ? Group.editors : [];
 
 			for (const Editor of Editors) {
 				if (ComputeTabId(Group, Index, Editor) === TabID) {
-					return { Group, Editor };
+					return { Editor, Group };
 				}
 			}
 		}
@@ -2459,13 +2454,13 @@ export default async (Dependencies: {
 				ByIndex &&
 				(!Hint?.uri || EditorResourceString(ByIndex) === Hint.uri)
 			) {
-				return { Group: Found.Group, Editor: ByIndex };
+				return { Editor: ByIndex, Group: Found.Group };
 			}
 
 			if (Hint?.uri) {
 				for (const Editor of Editors) {
 					if (EditorResourceString(Editor) === Hint.uri) {
-						return { Group: Found.Group, Editor };
+						return { Editor, Group: Found.Group };
 					}
 				}
 			}
@@ -2480,7 +2475,7 @@ export default async (Dependencies: {
 
 				for (const Editor of Editors) {
 					if (EditorResourceString(Editor) === Hint.uri) {
-						return { Group, Editor };
+						return { Editor, Group };
 					}
 				}
 			}
@@ -2492,7 +2487,9 @@ export default async (Dependencies: {
 	/** Requests the workbench close of the given editors in one group. */
 	const RequestCloseEditors = (
 		Group: any,
+
 		Editors: any[],
+
 		PreserveFocus: boolean,
 	): Promise<unknown> | undefined => {
 		if (!Group || !Editors.length) return undefined;
@@ -2521,6 +2518,7 @@ export default async (Dependencies: {
 							editor: Editor,
 							groupId: Group.id,
 						})),
+
 						Options,
 					),
 				).catch(() => {});
@@ -2532,6 +2530,7 @@ export default async (Dependencies: {
 						Promise.resolve(
 							EditorService.closeEditor(
 								{ editor: Editor, groupId: Group.id },
+
 								Options,
 							),
 						).catch(() => {}),
@@ -2562,7 +2561,9 @@ export default async (Dependencies: {
 	/** Requests closing every editor of one group and removing the empty group. */
 	const RequestCloseGroup = (
 		EditorGroups: any,
+
 		Group: any,
+
 		PreserveFocus: boolean,
 	): void => {
 		if (!Group) return;
@@ -2656,7 +2657,9 @@ export default async (Dependencies: {
 
 				const Found = FindEditorTab(
 					EditorGroups,
+
 					ID,
+
 					HintByID.get(ID) ?? null,
 				);
 
@@ -2703,9 +2706,7 @@ export default async (Dependencies: {
 				}
 			}
 
-			const Requested = GroupIDs.length
-				? GroupIDs
-				: [...HintByID.keys()];
+			const Requested = GroupIDs.length ? GroupIDs : [...HintByID.keys()];
 
 			const PreserveFocus = Payload?.preserveFocus === true;
 

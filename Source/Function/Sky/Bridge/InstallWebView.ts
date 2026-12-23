@@ -55,15 +55,25 @@ import { Relay } from "./Relay.js";
 /** Numeric `WebviewMessageArrayBufferViewType` values from extHost.protocol. */
 const WebviewArrayBufferViewTypes: Record<string, number> = {
 	BigInt64Array: 10,
+
 	BigUint64Array: 11,
+
 	Float32Array: 8,
+
 	Float64Array: 9,
+
 	Int16Array: 4,
+
 	Int32Array: 6,
+
 	Int8Array: 1,
+
 	Uint16Array: 5,
+
 	Uint32Array: 7,
+
 	Uint8Array: 2,
+
 	Uint8ClampedArray: 3,
 };
 
@@ -74,7 +84,9 @@ function EncodeBytesBase64(Bytes: Uint8Array): string {
 	if (NodeBuffer?.from) {
 		return NodeBuffer.from(
 			Bytes.buffer,
+
 			Bytes.byteOffset,
+
 			Bytes.byteLength,
 		).toString("base64");
 	}
@@ -270,9 +282,11 @@ function ArrayBufferReviver(
 
 		if (!View || typeof View !== "object") return ArrayBufferValue;
 
-		const Offset = typeof View.byteOffset === "number" ? View.byteOffset : 0;
+		const Offset =
+			typeof View.byteOffset === "number" ? View.byteOffset : 0;
 
-		const Length = typeof View.byteLength === "number" ? View.byteLength : 0;
+		const Length =
+			typeof View.byteLength === "number" ? View.byteLength : 0;
 
 		switch (View.type) {
 			case WebviewArrayBufferViewTypes.Int8Array:
@@ -282,7 +296,13 @@ function ArrayBufferReviver(
 				return new Uint8Array(ArrayBufferValue, Offset, Length / 1);
 
 			case WebviewArrayBufferViewTypes.Uint8ClampedArray:
-				return new Uint8ClampedArray(ArrayBufferValue, Offset, Length / 1);
+				return new Uint8ClampedArray(
+					ArrayBufferValue,
+
+					Offset,
+
+					Length / 1,
+				);
 
 			case WebviewArrayBufferViewTypes.Int16Array:
 				return new Int16Array(ArrayBufferValue, Offset, Length / 2);
@@ -325,6 +345,7 @@ function ArrayBufferReviver(
  */
 function SerializeWebviewMessageForExt(Message: unknown): {
 	message: unknown;
+
 	buffers: string[];
 } {
 	const ArrayBuffers: ArrayBuffer[] = [];
@@ -342,9 +363,13 @@ function SerializeWebviewMessageForExt(Message: unknown): {
 	};
 
 	const Replacer = (_Key: string, Value: unknown): unknown => {
-		if (typeof ArrayBuffer !== "undefined" && Value instanceof ArrayBuffer) {
+		if (
+			typeof ArrayBuffer !== "undefined" &&
+			Value instanceof ArrayBuffer
+		) {
 			return {
 				$$vscode_array_buffer_reference$$: true,
+
 				index: AddBuffer(Value),
 			};
 		}
@@ -356,10 +381,14 @@ function SerializeWebviewMessageForExt(Message: unknown): {
 			if (Type !== undefined) {
 				return {
 					$$vscode_array_buffer_reference$$: true,
+
 					index: AddBuffer(Value.buffer as ArrayBuffer),
+
 					view: {
 						byteLength: Value.byteLength,
+
 						byteOffset: Value.byteOffset,
+
 						type: Type,
 					},
 				};
@@ -387,6 +416,7 @@ function SerializeWebviewMessageForExt(Message: unknown): {
 
 			return {
 				buffers: [],
+
 				message: Json === undefined ? null : JSON.parse(Json),
 			};
 		} catch {
@@ -398,6 +428,7 @@ function SerializeWebviewMessageForExt(Message: unknown): {
 /** Splits a workbench `onMessage` event (`{ message, transfer }`) into its message and transfer list. */
 function SplitWebviewEvent(Raw: unknown): {
 	message: unknown;
+
 	transfer: unknown;
 } {
 	if (
@@ -412,6 +443,7 @@ function SplitWebviewEvent(Raw: unknown): {
 
 		return {
 			message: Record["message"],
+
 			transfer: Record["transfer"] ?? Record["arrayBuffers"],
 		};
 	}
@@ -427,6 +459,7 @@ function SplitWebviewEvent(Raw: unknown): {
  */
 function EncodeWebviewReceivedMessage(Raw: unknown): {
 	message: { message: unknown; transfer: string[] };
+
 	buffers: string[];
 } {
 	const { message } = SplitWebviewEvent(Raw);
@@ -435,8 +468,10 @@ function EncodeWebviewReceivedMessage(Raw: unknown): {
 
 	return {
 		buffers: Serialized.buffers,
+
 		message: {
 			message: Serialized.message,
+
 			transfer: Serialized.buffers,
 		},
 	};
@@ -450,6 +485,7 @@ function EncodeWebviewReceivedMessage(Raw: unknown): {
  */
 function DecodeWebviewPostedMessage(
 	RawMessage: unknown,
+
 	RawBuffers: unknown,
 ): { message: any; arrayBuffers: ArrayBuffer[] } {
 	const ArrayBuffers = WebviewArrayBuffers(WebviewBufferList(RawBuffers));
@@ -470,6 +506,7 @@ function DecodeWebviewPostedMessage(
 		try {
 			Message = JSON.parse(
 				JSON.stringify(Message),
+
 				ArrayBufferReviver(ArrayBuffers),
 			);
 		} catch {
@@ -486,6 +523,7 @@ function DecodeWebviewPostedMessage(
  */
 function UnwrapWebviewMessagePayload(
 	RawMessage: unknown,
+
 	RawBuffers: unknown,
 ): { message: unknown; buffers: unknown } {
 	if (
@@ -502,15 +540,15 @@ function UnwrapWebviewMessagePayload(
 		const WrappedBuffers =
 			Record["buffers"] ?? Record["transfer"] ?? Record["arrayBuffers"];
 
-		const TopLevelBuffers =
-			Array.isArray(RawBuffers)
-				? RawBuffers.length > 0
-				: RawBuffers !== undefined && RawBuffers !== null;
+		const TopLevelBuffers = Array.isArray(RawBuffers)
+			? RawBuffers.length > 0
+			: RawBuffers !== undefined && RawBuffers !== null;
 
 		return {
 			buffers: TopLevelBuffers
 				? RawBuffers
 				: (WrappedBuffers ?? RawBuffers),
+
 			message: Record["message"],
 		};
 	}
@@ -526,8 +564,11 @@ function UnwrapWebviewMessagePayload(
 function WebviewBuffersField(Payload: any): unknown {
 	const Candidates = [
 		Payload?.buffers,
+
 		Payload?.buffer,
+
 		Payload?.transfer,
+
 		Payload?.arrayBuffers,
 	];
 
@@ -558,7 +599,6 @@ export default async (Dependencies: {
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 }): Promise<void> => {
-
 	const { ApplyHTMLToWebView, Invoke, Register } = Dependencies;
 
 	// Sends one `cocoon:request` through Mountain's generic reverse bridge and
@@ -600,6 +640,7 @@ export default async (Dependencies: {
 	// extension host. Returns `undefined` on failure.
 	const MountainEffect = async (
 		Method: string,
+
 		Argument: unknown,
 	): Promise<any> => {
 		try {
@@ -655,7 +696,6 @@ export default async (Dependencies: {
 			Payload?.handle != null
 				? Payload.handle
 				: Array.isArray(Payload?.args)
-
 					? Payload.args[0]
 					: undefined;
 
@@ -714,9 +754,7 @@ export default async (Dependencies: {
 			Payload?.options != null &&
 			typeof Payload.options === "object" &&
 			!Array.isArray(Payload.options)
-
 				? (Payload.options as Record<string, unknown>)
-
 				: {};
 
 		// `$createWebviewPanel` may carry an initial icon; the workbench's
@@ -1087,10 +1125,7 @@ export default async (Dependencies: {
 			Payload?.handle ?? Payload?.viewId ?? "";
 
 		const RawIcon =
-			Payload?.iconPath ??
-			Payload?.value ??
-			Payload?.icon ??
-			undefined;
+			Payload?.iconPath ?? Payload?.value ?? Payload?.icon ?? undefined;
 
 		if (RawIcon == null) return;
 
@@ -1185,8 +1220,7 @@ export default async (Dependencies: {
 		const HandleRegistry: Map<string | number, any> | undefined = (
 			globalThis as any
 		).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ as
-			| Map<string | number, any>
-			| undefined;
+			Map<string | number, any> | undefined;
 
 		const Entry =
 			(typeof Handle === "string" && Registry?.get(Handle)) ||
@@ -1591,19 +1625,17 @@ export default async (Dependencies: {
 									? Webview.onDidReceiveMessage.bind(Webview)
 									: undefined;
 
-						Subscribe?.(
-							(Message: unknown) => {
-								const Encoded =
-									EncodeWebviewReceivedMessage(Message);
+						Subscribe?.((Message: unknown) => {
+							const Encoded =
+								EncodeWebviewReceivedMessage(Message);
 
-								Notify("webview.message", {
-									buffers: Encoded.buffers,
-									handle: ViewHandle,
-									message: Encoded.message,
-									viewId: ViewID,
-								});
-							},
-						);
+							Notify("webview.message", {
+								buffers: Encoded.buffers,
+								handle: ViewHandle,
+								message: Encoded.message,
+								viewId: ViewID,
+							});
+						});
 					} catch (_e) {
 						/* swallow */
 					}
@@ -1760,7 +1792,6 @@ export default async (Dependencies: {
 					const HasResolver =
 						typeof Resolvers?.has === "function"
 							? Resolvers.has(ViewID)
-
 							: undefined;
 
 					const AwaitingRevival =
@@ -1769,7 +1800,6 @@ export default async (Dependencies: {
 					const HasPending =
 						typeof AwaitingRevival?.has === "function"
 							? AwaitingRevival.has(ViewID)
-
 							: undefined;
 
 					ToMountain(
@@ -1856,9 +1886,9 @@ export default async (Dependencies: {
 
 		if (Handle != null && Handle !== "") {
 			try {
-				(
-					globalThis as any
-				).__CEL_WEBVIEW_VIEWS_BY_HANDLE__?.delete?.(Handle);
+				(globalThis as any).__CEL_WEBVIEW_VIEWS_BY_HANDLE__?.delete?.(
+					Handle,
+				);
 			} catch {
 				/* swallow */
 			}
@@ -1925,11 +1955,7 @@ export default async (Dependencies: {
 				} else {
 					const Webview = Entry?.webview ?? Entry;
 
-					if (
-						typeof Webview?.focus === "function" &&
-						!PreserveFocus
-					)
-
+					if (typeof Webview?.focus === "function" && !PreserveFocus)
 						Webview.focus();
 				}
 			}
@@ -1971,10 +1997,7 @@ export default async (Dependencies: {
 				// Extension called `panel.dispose()`: close the workbench tab
 				// as well as dropping the bridge entry. Views are owned by the
 				// workbench pane, so only a panel input is disposed here.
-				if (
-					Entry?.input &&
-					typeof Entry.input.dispose === "function"
-				) {
+				if (Entry?.input && typeof Entry.input.dispose === "function") {
 					try {
 						Entry.input.dispose();
 					} catch {
@@ -2296,10 +2319,7 @@ export default async (Dependencies: {
 					label: Label || "Edit",
 
 					redo: async () => {
-						if (
-							Record.CurrentEditIndex >=
-							Record.Edits.length - 1
-						)
+						if (Record.CurrentEditIndex >= Record.Edits.length - 1)
 							return;
 
 						const Redone =
@@ -2307,9 +2327,7 @@ export default async (Dependencies: {
 
 						Record.CurrentEditIndex += 1;
 
-						SetDirty(
-							Record.CurrentEditIndex !== Record.SavePoint,
-						);
+						SetDirty(Record.CurrentEditIndex !== Record.SavePoint);
 
 						await MountainEffect("webview.customEditor.redo", {
 							editId: Redone,
@@ -2329,14 +2347,11 @@ export default async (Dependencies: {
 					undo: async () => {
 						if (Record.CurrentEditIndex < 0) return;
 
-						const Undone =
-							Record.Edits[Record.CurrentEditIndex];
+						const Undone = Record.Edits[Record.CurrentEditIndex];
 
 						Record.CurrentEditIndex -= 1;
 
-						SetDirty(
-							Record.CurrentEditIndex !== Record.SavePoint,
-						);
+						SetDirty(Record.CurrentEditIndex !== Record.SavePoint);
 
 						await MountainEffect("webview.customEditor.undo", {
 							editId: Undone,
@@ -2369,10 +2384,7 @@ export default async (Dependencies: {
 			const Phase = String(Detail.phase ?? "");
 
 			if (Phase === "Edited") {
-				if (
-					typeof Detail.editId === "number" &&
-					Detail.editId >= 0
-				) {
+				if (typeof Detail.editId === "number" && Detail.editId >= 0) {
 					PushEdit(Detail.editId, String(Detail.label ?? ""));
 				} else {
 					SetDirty(true);
@@ -2448,7 +2460,6 @@ export default async (Dependencies: {
 			const Services: any = (globalThis as any).__CEL_SERVICES__;
 
 			if (!Services?.CustomEditor?.registerCustomEditorCapabilities)
-
 				return;
 
 			// Resolve viewType from either payload format defensively.
@@ -2457,7 +2468,6 @@ export default async (Dependencies: {
 			// The old code read ONLY Args[1], which was always "" after Cocoon
 			// switched to named-key payloads, silently skipping registration.
 			const Args: unknown[] = Array.isArray(Payload?.args)
-
 				? Payload.args
 				: [];
 
@@ -2474,20 +2484,16 @@ export default async (Dependencies: {
 				Payload?.options !== null &&
 				typeof Payload?.options === "object"
 					? (Payload.options as Record<string, unknown>)
-
 					: Args[2] !== null && typeof Args[2] === "object"
 						? (Args[2] as Record<string, unknown>)
-
 						: {};
 
 			// Selector: glob patterns like [{ filenamePattern: "*.{png,...}" }]
 			const Selector: unknown[] = Array.isArray(Payload?.selector)
-
 				? Payload.selector
 				: [];
 
 			if (!ViewType || CustomEditorCapabilityHandles.has(ViewType))
-
 				return;
 
 			// Register capabilities (metadata used by VS Code's
@@ -2761,6 +2767,7 @@ export default async (Dependencies: {
 
 												NotifyCocoon(
 													"webview.viewState",
+
 													{
 														active: IsActive,
 
@@ -2791,6 +2798,7 @@ export default async (Dependencies: {
 					if (ResolverDisposable != null) {
 						CustomEditorResolvers.set(
 							ViewType,
+
 							ResolverDisposable,
 						);
 					}
@@ -2881,7 +2889,6 @@ export default async (Dependencies: {
 
 		try {
 			const Args: unknown[] = Array.isArray(Payload?.args)
-
 				? Payload.args
 				: [];
 
@@ -2982,8 +2989,8 @@ export default async (Dependencies: {
 					const InputViewType = WebviewInput?.viewType;
 
 					const IsCustomEditorInput =
-						typeof WebviewInput?.resource?.toString === "function" &&
-						WebviewInput?.state === undefined;
+						typeof WebviewInput?.resource?.toString ===
+							"function" && WebviewInput?.state === undefined;
 
 					return (
 						!IsCustomEditorInput &&
@@ -3052,23 +3059,21 @@ export default async (Dependencies: {
 								"function"
 						) {
 							const Subscription =
-								EditorService.onDidActiveEditorChange(
-									() => {
-										const IsActive =
-											EditorService.activeEditor ===
-											WebviewInput;
+								EditorService.onDidActiveEditorChange(() => {
+									const IsActive =
+										EditorService.activeEditor ===
+										WebviewInput;
 
-										NotifyCocoon("webview.viewState", {
-											active: IsActive,
+									NotifyCocoon("webview.viewState", {
+										active: IsActive,
 
-											handle: Handle,
+										handle: Handle,
 
-											viewColumn: 1,
+										viewColumn: 1,
 
-											visible: IsActive,
-										});
-									},
-								);
+										visible: IsActive,
+									});
+								});
 
 							WebviewInput?.onWillDispose?.(() => {
 								try {
@@ -3105,8 +3110,7 @@ export default async (Dependencies: {
 
 							if (Array.isArray(Groups)) {
 								const Index = Groups.findIndex(
-									(Candidate: any) =>
-										Candidate?.id === Group,
+									(Candidate: any) => Candidate?.id === Group,
 								);
 
 								if (Index >= 0) Position = Index;
@@ -3133,16 +3137,13 @@ export default async (Dependencies: {
 								state: State,
 
 								title:
-									typeof WebviewInput?.getTitle ===
-									"function"
+									typeof WebviewInput?.getTitle === "function"
 										? WebviewInput.getTitle()
 										: String(
-												WebviewInput?.getName?.() ??
-													"",
+												WebviewInput?.getName?.() ?? "",
 											),
 
-								webviewOptions:
-									Webview?.contentOptions ?? {},
+								webviewOptions: Webview?.contentOptions ?? {},
 							},
 
 							position: Position,

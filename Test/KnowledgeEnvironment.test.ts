@@ -8,12 +8,12 @@
  * - The knowledge-extraction test lives in the consuming package (Sky):
  *   - `SkyChannelCount` equals the number of `SkyChannels` rows;
  *   - the mirror holds 186 rows, including the nine `sky://notebook/*` rows
- *     (five pre-wave-15 rows plus the four wave-15 kernel rows
+ *     (five earlier rows plus the four kernel rows
  *     `sky://notebook/kernel-registered`, `sky://notebook/kernel-updated`,
  *     `sky://notebook/kernel-removed` and `sky://notebook/kernel-affinity`),
- *     the nine wave-11 editor-inset and AI-settings-search rows, the two
- *     wave-12 quick-input hide rows (`sky://quickpick/hide`,
- *     `sky://input-box/hide`) and the two wave-13 tab-close rows
+ *     the nine editor-inset and AI-settings-search rows, the two
+ *     quick-input hide rows (`sky://quickpick/hide`,
+ *     `sky://input-box/hide`) and the two tab-close rows
  *     (`sky://editor/tab-close`, `sky://editor/tab-group-close`), all emitted
  *     by Mountain and listened from Sky;
  *   - both `SkyEvent` mirrors (Common Rust and Wind TypeScript) hold 186 wires;
@@ -49,16 +49,19 @@ const LandRoot = fileURLToPath(new URL("../../..", import.meta.url));
 /** The Rust and TypeScript `SkyEvent` mirrors. */
 const CommonSkyEvent = readFileSync(
 	`${LandRoot}/Element/Common/Configuration/Source/IPC/SkyEvent.rs`,
+
 	"utf8",
 );
 
 const WindSkyEvent = readFileSync(
 	`${LandRoot}/Element/Wind/Source/IPC/SkyEvent.ts`,
+
 	"utf8",
 );
 
 const CommonChannel = readFileSync(
 	`${LandRoot}/Element/Common/Configuration/Source/IPC/Channel.rs`,
+
 	"utf8",
 );
 
@@ -135,8 +138,11 @@ describe("knowledge extraction environment (Sky)", () => {
 
 			for (const Kernel of [
 				"NotebookKernelRegistered",
+
 				"NotebookKernelUpdated",
+
 				"NotebookKernelRemoved",
+
 				"NotebookKernelAffinity",
 			]) {
 				expect(Mirror).toContain(Kernel);
@@ -152,14 +158,14 @@ describe("knowledge extraction environment (Sky)", () => {
 		}
 	});
 
-	it("includes the wave-11 editor-inset and AI-settings-search rows", () => {
-		const Wave11 = SkyChannels.filter(
+	it("includes the editor-inset and AI-settings-search rows", () => {
+		const EditorInsetAndAiSearchRows = SkyChannels.filter(
 			(Each) =>
 				Each.Name.startsWith("sky://editor/inset-") ||
 				Each.Name.startsWith("sky://aiSettingsSearch/"),
 		);
 
-		expect(Wave11.map((Each) => Each.Name)).toEqual([
+		expect(EditorInsetAndAiSearchRows.map((Each) => Each.Name)).toEqual([
 			"sky://aiSettingsSearch/providerRegistered",
 
 			"sky://aiSettingsSearch/providerUnregistered",
@@ -179,7 +185,7 @@ describe("knowledge extraction environment (Sky)", () => {
 			"sky://editor/inset-set-options",
 		]);
 
-		for (const Each of Wave11) {
+		for (const Each of EditorInsetAndAiSearchRows) {
 			expect(Each.ListenedFromSky).toBe(true);
 
 			const Emitter = Each.Name.startsWith("sky://editor/inset-")
@@ -190,20 +196,20 @@ describe("knowledge extraction environment (Sky)", () => {
 		}
 	});
 
-	it("includes the wave-12 quick-input hide rows", () => {
-		const Wave12 = SkyChannels.filter(
+	it("includes the quick-input hide rows", () => {
+		const QuickInputHideRows = SkyChannels.filter(
 			(Each) =>
 				Each.Name === "sky://quickpick/hide" ||
 				Each.Name === "sky://input-box/hide",
 		);
 
-		expect(Wave12.map((Each) => Each.Name)).toEqual([
+		expect(QuickInputHideRows.map((Each) => Each.Name)).toEqual([
 			"sky://input-box/hide",
 
 			"sky://quickpick/hide",
 		]);
 
-		for (const Each of Wave12) {
+		for (const Each of QuickInputHideRows) {
 			expect(Each.ListenedFromSky).toBe(true);
 
 			expect(Each.EmittedFrom).toEqual([
@@ -222,14 +228,14 @@ describe("knowledge extraction environment (Sky)", () => {
 		}
 	});
 
-	it("includes the wave-13 tab-close rows", () => {
-		const Wave13 = SkyChannels.filter(
+	it("includes the tab-close rows", () => {
+		const EditorTabCloseRows = SkyChannels.filter(
 			(Each) =>
 				Each.Name === "sky://editor/tab-close" ||
 				Each.Name === "sky://editor/tab-group-close",
 		);
 
-		expect(Wave13.map((Each) => Each.Name)).toEqual([
+		expect(EditorTabCloseRows.map((Each) => Each.Name)).toEqual([
 			"sky://editor/tab-close",
 
 			"sky://editor/tab-group-close",
@@ -238,7 +244,7 @@ describe("knowledge extraction environment (Sky)", () => {
 		const MainThreadEditors =
 			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadEditors.rs";
 
-		for (const Each of Wave13) {
+		for (const Each of EditorTabCloseRows) {
 			expect(Each.ListenedFromSky).toBe(true);
 
 			expect(Each.EmittedFrom).toEqual([MainThreadEditors]);
@@ -256,11 +262,9 @@ describe("knowledge extraction environment (Sky)", () => {
 	});
 
 	it("both SkyEvent mirrors hold 186 wires", () => {
-		const CommonWires =
-			CommonSkyEvent.match(/=>\s*"sky:\/\/[^"]+"/g) ?? [];
+		const CommonWires = CommonSkyEvent.match(/=>\s*"sky:\/\/[^"]+"/g) ?? [];
 
-		const WindWires =
-			WindSkyEvent.match(/:\s*"sky:\/\/[^"]+"/g) ?? [];
+		const WindWires = WindSkyEvent.match(/:\s*"sky:\/\/[^"]+"/g) ?? [];
 
 		expect(CommonWires.length).toBe(186);
 

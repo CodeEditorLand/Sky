@@ -21,8 +21,8 @@ import { Relay } from "./Relay.js";
  * - Profiles are registered through `ITestProfileService` (`addProfile`/`updateProfile`/`removeProfile`), falling back to the `ITestService` implementation's `testProfiles` property; `sky://tests/profile` adds (or updates) a profile, `profile-updated` forwards `updateTestRunConfig`, `profile-removed` forwards `removeTestProfile`, and a profile received before its controller adapter is registered is queued and applied when the controller registers. Long-polling `test.poll` (`cocoon:request`) drains the same profile events plus controller registrations/unregistrations as a fallback; registration is idempotent per controller/profile id.
  * - Diffs: `sky://tests/diff` and poll `diff` batches are revived for every `TestsDiffOp` code (Add via `ReviveInternalTestItem`, Update via `ReviveTestItemUpdate`, DocumentSynced URI via `ReviveUri`, Remove/Retire/IncrementPendingExtHosts/AddTag/RemoveTag preserved) and passed to `ITestService.publishDiff(controllerId, diff)`; identical batches are applied once even when both Mountain and the poll deliver them.
  * - `sky://test/registered` stays a `cel:test:registered` DOM relay in `InstallFanOut`; this installer does not register it a second time.
- * - Ext-host testing callbacks (Wave 8): when `ITestService.registerExtHost` exists, the installer registers one workbench ext-host controller whose `provideTestFollowups`/`executeTestFollowup`/`disposeTestFollowups`/`getTestsRelatedToCode` relay to the new Cocoon routes `ExtHostTesting$provideTestFollowups` (`cocoon:request`), `ExtHostTesting$executeTestFollowup` (`cocoon:request`), `ExtHostTesting$disposeTestFollowups` (`cocoon:notify`) and `ExtHostTesting$getTestsRelatedToCode` (`cocoon:request`, URI serialized through `toJSON` and position normalized to `{ lineNumber, column }`), returning the real `{ title, id }` followup list and test-id strings. `ITestService.onDidCancelTestRun` is subscribed once and forwards `{ runId, taskId }` (absent ids as `null`, mapped to `undefined` by Cocoon) through Mountain's standalone `cancelExtensionTestRun` Track effect (`DispatchFrontendCommand`), falling back to `cocoon:notify` `ExtHostTesting$cancelExtensionTestRun` when the effect route is unavailable; the effect sends the Cocoon notification and finalizes Mountain's run record (`Cancelled` -> `ResultsPublished`). Registration is idempotent and runs at install and on controller registration.
- * - Result/profile forwarding (Wave 8): `ITestResultService.onResultsChanged` mirrors vanilla `MainThreadTesting`: a `completed` result that Sky did not create from `sky://tests/run-started` is serialized with `toJSONWithMessages()` and sent as `cocoon:notify` `ExtHostTesting$publishTestResults` (so the extension host's `vscode.tests.onDidChangeTestResults` fires with the real workbench result state), and a `removed` result is sent as `ExtHostTesting$disposeRun`. `ITestProfileService.onDidChange` sends `ExtHostTesting$setDefaultRunProfiles` with the `getGroupDefaultProfiles` map for the Run (2), Debug (4) and Coverage (8) bitsets. Sky-created results (Mountain's `sky://tests/run-started`) are skipped because Mountain publishes/disposes them from its own run registry. Rest's `CELExposeAccessor` now exposes the workbench `LiveTestResult` class as `__CEL_SERVICES__.LiveTestResult`/`TestLiveTestResult`.
+ * - Ext-host testing callbacks: when `ITestService.registerExtHost` exists, the installer registers one workbench ext-host controller whose `provideTestFollowups`/`executeTestFollowup`/`disposeTestFollowups`/`getTestsRelatedToCode` relay to the new Cocoon routes `ExtHostTesting$provideTestFollowups` (`cocoon:request`), `ExtHostTesting$executeTestFollowup` (`cocoon:request`), `ExtHostTesting$disposeTestFollowups` (`cocoon:notify`) and `ExtHostTesting$getTestsRelatedToCode` (`cocoon:request`, URI serialized through `toJSON` and position normalized to `{ lineNumber, column }`), returning the real `{ title, id }` followup list and test-id strings. `ITestService.onDidCancelTestRun` is subscribed once and forwards `{ runId, taskId }` (absent ids as `null`, mapped to `undefined` by Cocoon) through Mountain's standalone `cancelExtensionTestRun` Track effect (`DispatchFrontendCommand`), falling back to `cocoon:notify` `ExtHostTesting$cancelExtensionTestRun` when the effect route is unavailable; the effect sends the Cocoon notification and finalizes Mountain's run record (`Cancelled` -> `ResultsPublished`). Registration is idempotent and runs at install and on controller registration.
+ * - Result/profile forwarding: `ITestResultService.onResultsChanged` mirrors vanilla `MainThreadTesting`: a `completed` result that Sky did not create from `sky://tests/run-started` is serialized with `toJSONWithMessages()` and sent as `cocoon:notify` `ExtHostTesting$publishTestResults` (so the extension host's `vscode.tests.onDidChangeTestResults` fires with the real workbench result state), and a `removed` result is sent as `ExtHostTesting$disposeRun`. `ITestProfileService.onDidChange` sends `ExtHostTesting$setDefaultRunProfiles` with the `getGroupDefaultProfiles` map for the Run (2), Debug (4) and Coverage (8) bitsets. Sky-created results (Mountain's `sky://tests/run-started`) are skipped because Mountain publishes/disposes them from its own run registry. Rest's `CELExposeAccessor` now exposes the workbench `LiveTestResult` class as `__CEL_SERVICES__.LiveTestResult`/`TestLiveTestResult`.
  * - `MUST NOT` throw when the service or a method is missing; failures are swallowed and the gap is logged once through `ToMountain`.
  *
  * ## Limits
@@ -78,7 +78,6 @@ const CocoonRequest = async (
 
 	Payload: unknown,
 ): Promise<any> => {
-
 	try {
 		const Call = TauriInvoke();
 
@@ -100,7 +99,6 @@ const MountainRequest = async (
 
 	Payload: unknown,
 ): Promise<any> => {
-
 	try {
 		const Call = TauriInvoke();
 
@@ -127,7 +125,6 @@ const MountainEffect = async (
 
 	Argument: unknown,
 ): Promise<{ ok: boolean; value?: any }> => {
-
 	try {
 		const Call = TauriInvoke();
 
@@ -193,7 +190,6 @@ const ReviveUri = (Value: any): any => {
  * `getStartPosition`/`isEmpty` on `item.range` directly).
  */
 class RevivedRange {
-
 	constructor(
 		public startLineNumber: number,
 
@@ -234,8 +230,11 @@ class RevivedRange {
 	setStartPosition(Line: number, Column: number): RevivedRange {
 		return new RevivedRange(
 			Line,
+
 			Column,
+
 			this.endLineNumber,
+
 			this.endColumn,
 		);
 	}
@@ -243,8 +242,11 @@ class RevivedRange {
 	setEndPosition(Line: number, Column: number): RevivedRange {
 		return new RevivedRange(
 			this.startLineNumber,
+
 			this.startColumn,
+
 			Line,
+
 			Column,
 		);
 	}
@@ -328,8 +330,7 @@ const ReviveInternalTestItem = (Value: any): any => {
 	const Delimiter = ExtId.indexOf("\u0000");
 
 	return {
-		controllerId:
-			Delimiter === -1 ? ExtId : ExtId.slice(0, Delimiter),
+		controllerId: Delimiter === -1 ? ExtId : ExtId.slice(0, Delimiter),
 
 		expand: typeof Value?.expand === "number" ? Value.expand : 0,
 
@@ -348,10 +349,15 @@ const ReviveTestItemUpdate = (Value: any): any => {
 
 		for (const Key of [
 			"label",
+
 			"tags",
+
 			"busy",
+
 			"description",
+
 			"error",
+
 			"sortText",
 		]) {
 			if (Patch[Key] !== undefined) Item[Key] = Patch[Key];
@@ -377,7 +383,6 @@ const ReviveTestItemUpdate = (Value: any): any => {
 
 /** Revive one serialized `VSBuffer` (or string) into the workbench buffer. */
 const ReviveBuffer = (Value: any): any => {
-
 	if (Value === undefined || Value === null) return null;
 
 	const VSBuffer = (globalThis as any).__CEL_SERVICES__?.VSBuffer;
@@ -469,9 +474,7 @@ const ReviveTestMessage = (Value: any): any => {
 
 						position: Frame?.position
 							? {
-									column: Number(
-										Frame.position.column ?? 1,
-									),
+									column: Number(Frame.position.column ?? 1),
 
 									lineNumber: Number(
 										Frame.position.lineNumber ?? 1,
@@ -566,7 +569,6 @@ const RegisterController = (
 
 	Capabilities?: number,
 ): void => {
-
 	const Svc = GetTestService();
 
 	if (!Svc) return;
@@ -614,7 +616,6 @@ const RegisterController = (
 
 /** Register one ext-host test run profile with the workbench profile service. */
 const RegisterTestProfile = (Profile: any): void => {
-
 	if (!Profile || typeof Profile !== "object") return;
 
 	const Profiles = GetTestProfileService();
@@ -655,21 +656,19 @@ const RegisterTestProfile = (Profile: any): void => {
 				Known =
 					Array.isArray(Existing) &&
 					Existing.some(
-						(Each: any) =>
-							String(Each?.profileId) === ProfileId,
+						(Each: any) => String(Each?.profileId) === ProfileId,
 					);
 			} catch {
 				/* keep the local dedupe answer */
 			}
 		}
 
-		if (
-			Known &&
-			typeof Profiles.updateProfile === "function"
-		) {
+		if (Known && typeof Profiles.updateProfile === "function") {
 			Profiles.updateProfile(
 				ControllerId,
+
 				Profile.profileId,
+
 				Profile,
 			);
 		} else {
@@ -688,7 +687,6 @@ const RemoveTestProfile = (
 
 	ProfileId?: string | number,
 ): void => {
-
 	const Profiles = GetTestProfileService();
 
 	if (!Profiles || typeof Profiles.removeProfile !== "function") return;
@@ -728,7 +726,6 @@ const UpdateTestProfile = (
 
 	Update: any,
 ): void => {
-
 	const Profiles = GetTestProfileService();
 
 	if (!Profiles || typeof Profiles.updateProfile !== "function") return;
@@ -759,14 +756,9 @@ const StableJson = (Value: any): any => {
 
 /** Publish one ext-host test diff batch to the workbench `ITestService`. */
 const PublishTestDiff = (ControllerId: string, Diff: unknown): void => {
-
 	const Svc = GetTestService();
 
-	if (
-		!Svc ||
-		typeof Svc.publishDiff !== "function" ||
-		!Array.isArray(Diff)
-	) {
+	if (!Svc || typeof Svc.publishDiff !== "function" || !Array.isArray(Diff)) {
 		return;
 	}
 
@@ -938,11 +930,14 @@ const RegisterExtHostTesting = (Svc: any): void => {
 
 			getTestsRelatedToCode: async (
 				Uri: any,
+
 				Position: any,
+
 				_Token: unknown,
 			) => {
 				const Result = await CocoonRequest(
 					"ExtHostTesting$getTestsRelatedToCode",
+
 					[
 						Uri && typeof Uri.toJSON === "function"
 							? Uri.toJSON()
@@ -953,8 +948,7 @@ const RegisterExtHostTesting = (Svc: any): void => {
 									column:
 										Number(
 											(Position as any).column ??
-												(Position as any)
-													.character ??
+												(Position as any).character ??
 												1,
 										) || 1,
 
@@ -977,6 +971,7 @@ const RegisterExtHostTesting = (Svc: any): void => {
 			provideTestFollowups: async (Req: any, _Token: unknown) => {
 				const Result = await CocoonRequest(
 					"ExtHostTesting$provideTestFollowups",
+
 					[Req ?? {}],
 				);
 
@@ -1062,7 +1057,6 @@ const RegisterCancelForwarder = (Svc: any): void => {
  * object or `null` so callers can gracefully degrade.
  */
 const GetTestService = (): any => {
-
 	try {
 		return (globalThis as any).__CEL_SERVICES__?.TestService ?? null;
 	} catch {
@@ -1075,7 +1069,6 @@ const GetTestService = (): any => {
  * `TestProfiles` alias, falling back to `ITestService.testProfiles`).
  */
 const GetTestProfileService = (): any => {
-
 	try {
 		const Services = (globalThis as any).__CEL_SERVICES__;
 
@@ -1095,15 +1088,10 @@ const GetTestProfileService = (): any => {
  * `TestResults` alias).
  */
 const GetTestResultService = (): any => {
-
 	try {
 		const Services = (globalThis as any).__CEL_SERVICES__;
 
-		return (
-			Services?.TestResultService ??
-			Services?.TestResults ??
-			null
-		);
+		return Services?.TestResultService ?? Services?.TestResults ?? null;
 	} catch {
 		return null;
 	}
@@ -1148,6 +1136,7 @@ const RegisterWorkbenchForwarders = (_Svc: any): void => {
 
 						CocoonNotify(
 							"ExtHostTesting$publishTestResults",
+
 							[Serialized],
 						);
 					} else if (Event && "removed" in Event) {
@@ -1158,9 +1147,7 @@ const RegisterWorkbenchForwarders = (_Svc: any): void => {
 								continue;
 							}
 
-							CocoonNotify("ExtHostTesting$disposeRun", [
-								RunId,
-							]);
+							CocoonNotify("ExtHostTesting$disposeRun", [RunId]);
 						}
 					}
 				} catch {
@@ -1177,8 +1164,7 @@ const RegisterWorkbenchForwarders = (_Svc: any): void => {
 				for (const Group of [2, 4, 8]) {
 					try {
 						const GroupDefaults =
-							Profiles.getGroupDefaultProfiles?.(Group) ??
-							[];
+							Profiles.getGroupDefaultProfiles?.(Group) ?? [];
 
 						for (const Profile of GroupDefaults) {
 							const ControllerId = String(
@@ -1195,9 +1181,7 @@ const RegisterWorkbenchForwarders = (_Svc: any): void => {
 								continue;
 							}
 
-							(Defaults[ControllerId] ??= []).push(
-								ProfileId,
-							);
+							(Defaults[ControllerId] ??= []).push(ProfileId);
 						}
 					} catch {
 						/* profile service shape may differ */
@@ -1206,6 +1190,7 @@ const RegisterWorkbenchForwarders = (_Svc: any): void => {
 
 				CocoonNotify(
 					"ExtHostTesting$setDefaultRunProfiles",
+
 					[Defaults],
 				);
 			});
@@ -1221,7 +1206,6 @@ const RegisterWorkbenchForwarders = (_Svc: any): void => {
  * rest of the bridge.
  */
 const ForwardToWorkbench = (Method: string, Args: any[]): void => {
-
 	const Svc = GetTestService();
 
 	if (!Svc) return;
@@ -1244,7 +1228,9 @@ const ForwardToWorkbench = (Method: string, Args: any[]): void => {
  */
 const EnsureLiveResult = (
 	Results: any,
+
 	RunId: string,
+
 	ControllerId: string,
 ): any => {
 	if (
@@ -1287,7 +1273,9 @@ const EnsureLiveResult = (
 /** Ensure the live result has a task entry for `TaskId` before an update. */
 const EnsureTask = (
 	Result: any,
+
 	TaskId: string,
+
 	ControllerId: string,
 ): void => {
 	if (!Result || !TaskId || typeof Result.addTask !== "function") return;
@@ -1314,7 +1302,9 @@ const EnsureTask = (
 /** Apply one ext-host test run update to the workbench live result. */
 const ApplyRunUpdate = (
 	Result: any,
+
 	ControllerId: string,
+
 	Update: any,
 ): void => {
 	if (!Result || !Update || typeof Update !== "object") return;
@@ -1328,10 +1318,7 @@ const ApplyRunUpdate = (
 					.filter((Test: any) => !!Test?.extId)
 			: [];
 
-		if (
-			Tests.length &&
-			typeof Result.addTestChainToRun === "function"
-		) {
+		if (Tests.length && typeof Result.addTestChainToRun === "function") {
 			Result.addTestChainToRun(ControllerId, Tests);
 		}
 
@@ -1367,9 +1354,7 @@ const ApplyRunUpdate = (
 
 		EnsureTask(Result, TaskId, ControllerId);
 
-		const Messages = Array.isArray(Update.messages)
-			? Update.messages
-			: [];
+		const Messages = Array.isArray(Update.messages) ? Update.messages : [];
 
 		if (typeof Result.appendMessage === "function") {
 			for (const Raw of Messages) {
@@ -1399,10 +1384,7 @@ const ApplyRunUpdate = (
 
 		const Buffer = ReviveBuffer(Update.output);
 
-		if (
-			Buffer &&
-			typeof Result.appendOutput === "function"
-		) {
+		if (Buffer && typeof Result.appendOutput === "function") {
 			Result.appendOutput(
 				Buffer,
 
@@ -1444,7 +1426,10 @@ const ApplyRunStarted = (Payload: any): void => {
 	if (!RunId) return;
 
 	try {
-		if (typeof Results.getResult === "function" && Results.getResult(RunId)) {
+		if (
+			typeof Results.getResult === "function" &&
+			Results.getResult(RunId)
+		) {
 			return;
 		}
 	} catch {
@@ -1465,11 +1450,7 @@ const ApplyRunStarted = (Payload: any): void => {
 			: [];
 
 	const Include =
-		RawInclude.length > 0
-			? RawInclude
-			: ControllerId
-				? [ControllerId]
-				: [];
+		RawInclude.length > 0 ? RawInclude : ControllerId ? [ControllerId] : [];
 
 	const Exclude = Array.isArray(Payload?.exclude) ? Payload.exclude : [];
 
@@ -1508,7 +1489,6 @@ const ApplyRunStarted = (Payload: any): void => {
  * the creation notification so Sky can prepare the Testing panel.
  */
 const HandleControllerCreated: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:controller-created", Payload);
 	} catch {
@@ -1555,8 +1535,7 @@ const HandleControllerCreated: Handler = (Payload: any): void => {
 
 			String(label ?? Payload?.Label ?? ID),
 
-			typeof (Payload?.capabilities ?? Payload?.Capabilities) ===
-				"number"
+			typeof (Payload?.capabilities ?? Payload?.Capabilities) === "number"
 				? (Payload?.capabilities ?? Payload?.Capabilities)
 				: undefined,
 		);
@@ -1574,7 +1553,6 @@ const HandleControllerCreated: Handler = (Payload: any): void => {
  * which Cocoon forwards through Mountain → `sky://tests/run-started`.
  */
 const HandleRunStarted: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:run-started", Payload);
 	} catch {
@@ -1591,7 +1569,6 @@ const HandleRunStarted: Handler = (Payload: any): void => {
  * Mountain's `applyTestRunUpdates` (and the direct append/state arms).
  */
 const HandleRunUpdated: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:run-updated", Payload);
 	} catch {
@@ -1612,11 +1589,7 @@ const HandleRunUpdated: Handler = (Payload: any): void => {
 
 	let Updates = Payload?.updates ?? Payload?.value ?? [];
 
-	if (
-		Updates &&
-		!Array.isArray(Updates) &&
-		Array.isArray(Updates.value)
-	) {
+	if (Updates && !Array.isArray(Updates) && Array.isArray(Updates.value)) {
 		Updates = Updates.value;
 	}
 
@@ -1665,7 +1638,6 @@ const HandleRunUpdated: Handler = (Payload: any): void => {
  * results are completed by `ITestService.runResolvedTests`.
  */
 const HandleRunEnded: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:run-ended", Payload);
 	} catch {
@@ -1716,9 +1688,7 @@ const HandleRunEnded: Handler = (Payload: any): void => {
 		let TaskId = String(Tasks[0]?.id ?? "");
 
 		const ControllerId = String(
-			Payload?.controllerId ??
-				Payload?.ControllerIdentifier ??
-				"",
+			Payload?.controllerId ?? Payload?.ControllerIdentifier ?? "",
 		);
 
 		if (!TaskId) {
@@ -1727,14 +1697,8 @@ const HandleRunEnded: Handler = (Payload: any): void => {
 			EnsureTask(Result, TaskId, ControllerId);
 		}
 
-		for (const [TestId, Record] of Object.entries(
-			Payload.results,
-		)) {
-			if (
-				!TaskId ||
-				!Record ||
-				typeof Record !== "object"
-			) {
+		for (const [TestId, Record] of Object.entries(Payload.results)) {
+			if (!TaskId || !Record || typeof Record !== "object") {
 				continue;
 			}
 
@@ -1745,8 +1709,7 @@ const HandleRunEnded: Handler = (Payload: any): void => {
 				continue;
 			}
 
-			const RecordTaskId =
-				String((Record as any).taskId ?? "") || TaskId;
+			const RecordTaskId = String((Record as any).taskId ?? "") || TaskId;
 
 			if (RecordTaskId !== TaskId) {
 				EnsureTask(Result, RecordTaskId, ControllerId);
@@ -1787,7 +1750,6 @@ const HandleRunEnded: Handler = (Payload: any): void => {
 
 /** A test run task started; add it to the live result. */
 const HandleTaskStarted: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:task-started", Payload);
 	} catch {
@@ -1815,6 +1777,7 @@ const HandleTaskStarted: Handler = (Payload: any): void => {
 	if (!Result) {
 		Result = EnsureLiveResult(
 			Results,
+
 			RunId,
 
 			String(Payload?.controllerId ?? Task?.ctrlId ?? ""),
@@ -1852,7 +1815,6 @@ const HandleTaskStarted: Handler = (Payload: any): void => {
 
 /** A test run task finished; mark it complete on the live result. */
 const HandleTaskFinished: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:task-finished", Payload);
 	} catch {
@@ -1900,7 +1862,6 @@ const HandleTaskFinished: Handler = (Payload: any): void => {
  * tree. Applying the same state twice is idempotent.
  */
 const HandleTestResult: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:result", Payload);
 	} catch {
@@ -1975,7 +1936,6 @@ const HandleTestResult: Handler = (Payload: any): void => {
  * and relayed as a DOM event for diagnostics.
  */
 const HandleCoverage: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:coverage", Payload);
 	} catch {
@@ -1992,15 +1952,10 @@ const HandleCoverage: Handler = (Payload: any): void => {
 		const Results = GetTestResultService();
 
 		const RunId = String(
-			Payload?.runId ??
-				Payload?.RunIdentifier ??
-				Payload?.id ??
-				"",
+			Payload?.runId ?? Payload?.RunIdentifier ?? Payload?.id ?? "",
 		);
 
-		const TaskId = String(
-			Payload?.taskId ?? Payload?.TaskIdentifier ?? "",
-		);
+		const TaskId = String(Payload?.taskId ?? Payload?.TaskIdentifier ?? "");
 
 		const Coverage = Payload?.coverage ?? Payload?.Coverage;
 
@@ -2010,9 +1965,7 @@ const HandleCoverage: Handler = (Payload: any): void => {
 		// workbench `TestCoverage.getCoverageDetails` callback can pull the
 		// detailed per-line coverage through `test.getCoverageDetails`.
 		const CoverageId =
-			Coverage?.id ??
-			Payload?.coverageId ??
-			Payload?.CoverageId;
+			Coverage?.id ?? Payload?.coverageId ?? Payload?.CoverageId;
 
 		if (
 			CoverageId !== undefined &&
@@ -2036,7 +1989,6 @@ const HandleCoverage: Handler = (Payload: any): void => {
 
 /** A run profile was published by an extension host. */
 const HandleProfile: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:profile", Payload);
 	} catch {
@@ -2052,7 +2004,6 @@ const HandleProfile: Handler = (Payload: any): void => {
 
 /** A run profile configuration was updated (`updateTestRunConfig`). */
 const HandleProfileUpdated: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:profile-updated", Payload);
 	} catch {
@@ -2074,7 +2025,6 @@ const HandleProfileUpdated: Handler = (Payload: any): void => {
 
 /** A run profile was removed (`removeTestProfile`). */
 const HandleProfileRemoved: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:profile-removed", Payload);
 	} catch {
@@ -2090,7 +2040,6 @@ const HandleProfileRemoved: Handler = (Payload: any): void => {
 
 /** A test diff batch was published by Mountain. */
 const HandleDiff: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:diff", Payload);
 	} catch {
@@ -2117,7 +2066,6 @@ const HandleDiff: Handler = (Payload: any): void => {
  * mirrors can follow the run.
  */
 const HandleTestProviderRunStarted: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:test:run-started", Payload);
 	} catch {
@@ -2134,7 +2082,6 @@ const HandleTestProviderRunStarted: Handler = (Payload: any): void => {
  * `{ RunIdentifier, Status }`; relay it for test-result mirrors.
  */
 const HandleTestProviderRunStatusChanged: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:test:run-status-changed", Payload);
 	} catch {
@@ -2150,7 +2097,6 @@ const HandleTestProviderRunStatusChanged: Handler = (Payload: any): void => {
  * test controller).
  */
 const ProbeTestService = (): void => {
-
 	const Svc = GetTestService();
 
 	const Profiles = GetTestProfileService();
@@ -2194,7 +2140,6 @@ const ProbeTestService = (): void => {
 export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;
 }): Promise<void> => {
-
 	const { Register } = Dependencies;
 
 	ProbeTestService();
@@ -2209,7 +2154,6 @@ export default async (Dependencies: {
 	// host's `MainThreadTestingShape` calls. A failed poll backs off before
 	// retrying so a disconnected bridge does not spin.
 	const StartTestPolling = (): void => {
-
 		let Running = false;
 
 		const Poll = async (): Promise<void> => {
@@ -2236,9 +2180,7 @@ export default async (Dependencies: {
 									String(Event.controllerId ?? ""),
 
 									String(
-										Event.label ??
-											Event.controllerId ??
-											"",
+										Event.label ?? Event.controllerId ?? "",
 									),
 
 									typeof Event.capabilities === "number"

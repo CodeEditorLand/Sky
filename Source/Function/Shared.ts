@@ -28,7 +28,6 @@ export const On = process.env["__DEV__"] === "true";
  * // Returns: "/Static/Application/vs/workbench.js?Time=1234567890"
  */
 export const Bust = (Base: string): string => {
-
 	// Cache-busting is a development affordance. A Release build must produce
 	// the same HTML from the same inputs, so the timestamp is omitted and the
 	// URL is returned unchanged. A content-addressed `?Revision=<digest>`

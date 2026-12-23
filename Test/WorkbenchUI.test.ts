@@ -31,18 +31,18 @@
  *   invoke, mountain, request, notify), marks
  *   `land:browserproxy:proxy:installed`, loads the workbench bundle, and
  *   probes the proxy after load.
- * - Wave-9 installer depth: `InstallSearch` fans out one `search:findFiles`
+ * - Installer depth: `InstallSearch` fans out one `search:findFiles`
  *   call per include glob per folder, `InstallTasksAndDecorations` reports
  *   task completion through `customExecutionComplete` on
  *   `ITaskService.onDidStateChange`, and `InstallEditorAndOutput.OutputHide`
  *   closes the Output view via `IViewsService.closeView("workbench.panel.output")`.
- * - Wave-11 installer depth: `InstallEditorOperations` mirrors the five
+ * - Installer depth: `InstallEditorOperations` mirrors the five
  *   `sky://editor/inset-*` channels into `cel:editor:inset-*` DOM events and
  *   relays inset messages/dispose plus data-channel and link-presentation
  *   rules to Cocoon; `InstallSearch` registers the bridge
  *   `IAiSettingsSearchService` provider, dispatches `startAiSettingsSearch`
  *   and forwards `sky://aiSettingsSearch/result` to `handleSearchResult`.
- * - Wave-12 depth: `InstallComments` registers one bridge comment controller
+ * - Bridge depth: `InstallComments` registers one bridge comment controller
  *   per Mountain controller through the exposed `ICommentService`
  *   (`Comment`/`CommentService` in `CELExposeAccessor`), feeds snapshots
  *   through `updateComments`, seeds from `__CEL_COMMENTS_SEED__`/
@@ -52,6 +52,21 @@
  *   cancellation; `InstallUIRequests` handles `sky://quickpick/hide` and
  *   `sky://input-box/hide` (`hide()` keeps the session, `dispose()` removes it)
  *   with the dead forward-compat alias listeners removed.
+ * - Message actions: `ShowMessage` keeps the offered action order, `WindowUI`
+ *   returns the selected action's numeric `handle` (or `null` on dismissal),
+ *   and `InstallUIRequests` resolves the dialog once.
+ * - Dialog options: `WindowUI` emits `sky://dialog/open`/`save` with
+ *   `{ nonce, args }`, `UserInterfaceProvider` sends the dialog DTO options to
+ *   Sky first, `InstallSimpleRelays` maps the options onto
+ *   `IFileDialogService` with the native fallback, renders modal notifications
+ *   through `Dialog.prompt`, and generic-request `ShowOpenDialog`/
+ *   `ShowSaveDialog` reply `UriComponents` (or `null`).
+ * - Task and test follow-ups: task completion matches workbench id/identifier
+ *   before an unambiguous name; the test Range uses the exposed `Range`
+ *   service and TestProvider sidecar runs are handled.
+ * - Ack shapes: `WindowDialogs::SaveAll` replies the boolean `true` (matching
+ *   `$saveAll`'s `Promise<boolean>`) and `ShowOpenDialog` replies `null` when
+ *   cancelled.
  * - `MUST` fail on any violation; no silent skip.
  *
  * ## Limits
@@ -83,13 +98,9 @@ const TasksAndDecorations = Read(
 	"Element/Sky/Source/Function/Sky/Bridge/InstallTasksAndDecorations.ts",
 );
 
-const Tests = Read(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallTests.ts",
-);
+const Tests = Read("Element/Sky/Source/Function/Sky/Bridge/InstallTests.ts");
 
-const Search = Read(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallSearch.ts",
-);
+const Search = Read("Element/Sky/Source/Function/Sky/Bridge/InstallSearch.ts");
 
 const EditorAndOutput = Read(
 	"Element/Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput.ts",
@@ -115,6 +126,38 @@ const WorkbenchSource = Read(
 	"Element/Sky/Source/Workbench/BrowserProxy/Workbench.ts",
 );
 
+const ShowMessage = Read(
+	"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/ShowMessage.rs",
+);
+
+const WindowUI = Read(
+	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI.rs",
+);
+
+const SimpleRelays = Read(
+	"Element/Sky/Source/Function/Sky/Bridge/InstallSimpleRelays.ts",
+);
+
+const UserInterfaceProvider = Read(
+	"Element/Mountain/Configuration/Source/Environment/UserInterfaceProvider.rs",
+);
+
+const ShowOpenDialog = Read(
+	"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/ShowOpenDialog.rs",
+);
+
+const ShowSaveDialog = Read(
+	"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/ShowSaveDialog.rs",
+);
+
+const SaveAllAck = Read(
+	"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/SaveAll.rs",
+);
+
+const ShowOpenDialogAck = Read(
+	"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/ShowOpenDialog.rs",
+);
+
 describe("Sky workbench UI wiring", () => {
 	it("quick input polls Cocoon and drives QuickInput sessions", () => {
 		expect(UIRequests).toContain('"quickInput.poll"');
@@ -135,10 +178,7 @@ describe("Sky workbench UI wiring", () => {
 
 		expect(UIRequests).toContain("createInputBox");
 
-		for (const Hide of [
-			"sky://quickpick/hide",
-			"sky://input-box/hide",
-		]) {
+		for (const Hide of ["sky://quickpick/hide", "sky://input-box/hide"]) {
 			expect(UIRequests, Hide).toContain(`"${Hide}"`);
 		}
 	});
@@ -170,12 +210,19 @@ describe("Sky workbench UI wiring", () => {
 
 		for (const Route of [
 			"test.runTests",
+
 			"test.startContinuousRun",
+
 			"test.refreshTests",
+
 			"test.syncTests",
+
 			"test.configureRunProfile",
+
 			"test.expandTest",
+
 			"test.getRelatedCode",
+
 			"test.poll",
 		]) {
 			expect(Tests, Route).toContain(`"${Route}"`);
@@ -183,7 +230,9 @@ describe("Sky workbench UI wiring", () => {
 
 		for (const Event of [
 			"onTestRunStarted",
+
 			"onTestRunEnded",
+
 			"onTestResult",
 		]) {
 			expect(Tests, Event).toContain(`ForwardToWorkbench("${Event}"`);
@@ -193,8 +242,11 @@ describe("Sky workbench UI wiring", () => {
 
 		for (const Service of [
 			"TestProfileService",
+
 			"TestProfiles",
+
 			"TestResultService",
+
 			"TestResults",
 		]) {
 			expect(Tests, Service).toContain(Service);
@@ -202,10 +254,15 @@ describe("Sky workbench UI wiring", () => {
 
 		for (const Method of [
 			"createLiveResult",
+
 			"getResult",
+
 			"addProfile",
+
 			"updateProfile",
+
 			"removeProfile",
+
 			"publishDiff",
 		]) {
 			expect(Tests, Method).toContain(Method);
@@ -225,16 +282,27 @@ describe("Sky workbench UI wiring", () => {
 
 		for (const Channel of [
 			"TestsControllerCreated",
+
 			"TestsCoverage",
+
 			"TestsDiff",
+
 			"TestsProfile",
+
 			"TestsProfileRemoved",
+
 			"TestsProfileUpdated",
+
 			"TestsResult",
+
 			"TestsRunEnded",
+
 			"TestsRunStarted",
+
 			"TestsRunUpdated",
+
 			"TestsTaskFinished",
+
 			"TestsTaskStarted",
 		]) {
 			expect(Tests, Channel).toContain(`SkyEvent.${Channel}`);
@@ -264,22 +332,16 @@ describe("Sky workbench UI wiring", () => {
 			'const WorkbenchURL = "/vs/code/browser/workbench/workbench.js";',
 		);
 
-		expect(WorkbenchSource).toContain(
-			"land:browserproxy:workbench:start",
-		);
+		expect(WorkbenchSource).toContain("land:browserproxy:workbench:start");
 
-		expect(WorkbenchSource).toContain(
-			"land:browserproxy:workbench:loaded",
-		);
+		expect(WorkbenchSource).toContain("land:browserproxy:workbench:loaded");
 
 		expect(WorkbenchSource).toContain("land:browserproxy:proxy:probe");
 
-		expect(WorkbenchSource).toContain(
-			"land:browserproxy:workbench:error",
-		);
+		expect(WorkbenchSource).toContain("land:browserproxy:workbench:error");
 	});
 
-	it("wave-9 installer depth covers multi-glob search, task completion and OutputHide", () => {
+	it("installer depth covers multi-glob search, task completion and OutputHide", () => {
 		for (const Token of [
 			"search:findFiles",
 
@@ -305,12 +367,16 @@ describe("Sky workbench UI wiring", () => {
 		}
 	});
 
-	it("wave-11 installer depth covers insets, data channels and AI settings search", () => {
+	it("installer depth covers insets, data channels and AI settings search", () => {
 		for (const Channel of [
 			"sky://editor/inset-created",
+
 			"sky://editor/inset-disposed",
+
 			"sky://editor/inset-message",
+
 			"sky://editor/inset-set-html",
+
 			"sky://editor/inset-set-options",
 		]) {
 			expect(EditorOperations, Channel).toContain(`"${Channel}"`);
@@ -318,13 +384,21 @@ describe("Sky workbench UI wiring", () => {
 
 		for (const Token of [
 			"cel:editor:inset-created",
+
 			"cel:editor:inset-from-webview",
+
 			"ExtHostEditorInsets$onDidReceiveMessage",
+
 			"ExtHostEditorInsets$onDidDispose",
+
 			"ExtHostDataChannels$onDidReceiveData",
+
 			"ExtHostDataChannels$acceptLinkPresentationRules",
+
 			"DataChannelService",
+
 			"LinkPresentationService",
+
 			"cel:data-channel:send",
 		]) {
 			expect(EditorOperations, Token).toContain(Token);
@@ -332,8 +406,11 @@ describe("Sky workbench UI wiring", () => {
 
 		for (const Channel of [
 			"sky://aiSettingsSearch/providerRegistered",
+
 			"sky://aiSettingsSearch/providerUnregistered",
+
 			"sky://aiSettingsSearch/result",
+
 			"sky://aiSettingsSearch/started",
 		]) {
 			expect(Search, Channel).toContain(`"${Channel}"`);
@@ -341,17 +418,21 @@ describe("Sky workbench UI wiring", () => {
 
 		for (const Token of [
 			"registerSettingsSearchProvider",
+
 			"startAiSettingsSearch",
+
 			"handleSearchResult",
+
 			"cel:ai-settings:started",
 		]) {
 			expect(Search, Token).toContain(Token);
 		}
 	});
 
-	it("wave-12 comments viewlet is exposed, seeded and forwards the active thread", () => {
+	it("comments viewlet is exposed, seeded and forwards the active thread", () => {
 		for (const Token of [
 			"Comment: Resolve(InstantiationService, ICommentService)",
+
 			"CommentService: Resolve(InstantiationService, ICommentService)",
 		]) {
 			expect(ExposeAccessor, Token).toContain(Token);
@@ -359,22 +440,31 @@ describe("Sky workbench UI wiring", () => {
 
 		for (const Token of [
 			"CommentServiceOf",
+
 			"registerCommentController",
+
 			"updateComments",
+
 			"__CEL_COMMENTS_SEED__",
+
 			"cel:comments:seed",
+
 			"setCurrentCommentThread",
+
 			"setActiveCommentAndThread",
+
 			"cel:comments:active-thread",
+
 			"cel:services-ready",
 		]) {
 			expect(Comments, Token).toContain(Token);
 		}
 	});
 
-	it("wave-12 insets paint through the exposed IWebviewService", () => {
+	it("insets paint through the exposed IWebviewService", () => {
 		for (const Token of [
 			"Webview: Resolve(InstantiationService, IWebviewService)",
+
 			"WebviewService: Resolve(InstantiationService, IWebviewService)",
 		]) {
 			expect(ExposeAccessor, Token).toContain(Token);
@@ -382,43 +472,65 @@ describe("Sky workbench UI wiring", () => {
 
 		for (const Token of [
 			"WebviewService",
+
 			"createWebviewElement",
+
 			"changeViewZones",
+
 			"addZone",
+
 			"removeZone",
+
 			"afterLineNumber",
+
 			"heightInLines",
+
 			"enableFindWidget: false",
+
 			"setHtml",
+
 			"postMessage",
+
 			"ExtHostEditorInsets$onDidReceiveMessage",
 		]) {
 			expect(EditorOperations, Token).toContain(Token);
 		}
 	});
 
-	it("wave-12 AI settings search forwards cancellation", () => {
+	it("AI settings search forwards cancellation", () => {
 		for (const Token of [
 			"isCancellationRequested",
+
 			"onCancellationRequested",
+
 			"cancel: true",
+
 			"searchId: SearchID",
+
 			"startAiSettingsSearch",
+
 			"DispatchCancel",
 		]) {
 			expect(Search, Token).toContain(Token);
 		}
 	});
 
-	it("wave-12 quick-input hide channels keep live sessions and drop dead aliases", () => {
+	it("quick-input hide channels keep live sessions and drop dead aliases", () => {
 		for (const Token of [
 			"sky://quickpick/hide",
+
 			"sky://input-box/hide",
+
 			"HandleHide",
+
 			"CloseLiveSession",
+
 			"HideSessionIdFrom",
+
 			"LiveSessions.delete",
+
 			"Target?.hide?.",
+
 			"Target?.dispose?.",
 		]) {
 			expect(UIRequests, Token).toContain(Token);
@@ -426,10 +538,206 @@ describe("Sky workbench UI wiring", () => {
 
 		for (const Dead of [
 			'Register("sky://ui/',
+
 			'Register("sky://quickpick/createOrUpdate"',
+
 			'Register("sky://input-box/createOrUpdate"',
 		]) {
 			expect(UIRequests, Dead).not.toContain(Dead);
+		}
+	});
+
+	it("message actions return the numeric handle in offered order", () => {
+		for (const Marker of [
+			"pub(crate) fn ActionHandle(Items:&[Value], Selected:&str) -> Option<u64> {",
+
+			"Value::String(Title) => Title == Selected,",
+
+			'Object.get("title").and_then(Value::as_str) == Some(Selected)',
+
+			".unwrap_or(Index as u64)",
+		]) {
+			expect(ShowMessage, Marker).toContain(Marker);
+		}
+
+		for (const Marker of [
+			"if Items.is_empty() {",
+
+			'"sky://notification/show"',
+
+			'"sky://ui/show-message-request"',
+
+			'"RequestIdentifier": Nonce,',
+
+			'"Options": { "Actions": Actions },',
+
+			"crate::RPC::CocoonService::GenericRequest::WindowDialogs::ShowMessage::ActionHandle(",
+
+			"Some(Handle) => Ok(json!(Handle)),",
+
+			"None => Ok(json!(null)),",
+		]) {
+			expect(WindowUI, Marker).toContain(Marker);
+		}
+
+		for (const Marker of [
+			"Raw?.RequestIdentifier",
+
+			"Options?.Actions ??",
+
+			"(Array.isArray(Options) ? Options : undefined)",
+
+			"isCloseAffordance",
+
+			"void ResolveUIRequest(Raw.RequestIdentifier, null);",
+
+			"NotificationSvc.notify",
+
+			"const ResolveOnce = (Title: string | null) => {",
+
+			"FallbackTimer",
+		]) {
+			expect(UIRequests, Marker).toContain(Marker);
+		}
+	});
+
+	it("dialog options map end-to-end with UriComponents replies", () => {
+		for (const Marker of [
+			"const DialogFilters = (",
+
+			"Options?.filterList ??",
+
+			"const DialogFields = (Options: any) => {",
+
+			'HasProperty("multiSelections")',
+
+			"Request.filters = Fields.Filters;",
+
+			'"dialog:showOpenDialog",',
+
+			'"dialog:showSaveDialog",',
+
+			"const DialogOpenHandler: Handler = (Payload: any): void => {",
+
+			"const DialogSaveHandler: Handler = (Payload: any): void => {",
+
+			'typeof DialogSvc.prompt === "function"',
+
+			"void Promise.resolve(DialogSvc.prompt(Prompt)).catch(() => {});",
+
+			"ResolveDialogRequest(RequestID, Workbench);",
+		]) {
+			expect(SimpleRelays, Marker).toContain(Marker);
+		}
+
+		for (const Marker of [
+			'"Window.ShowOpenDialog" => "sky://dialog/open",',
+
+			'"Window.ShowSaveDialog" => "sky://dialog/save",',
+
+			'"Window.ShowInputBox" => "sky://input-box/show",',
+
+			'json!({ "nonce": Nonce, "args": Args })',
+		]) {
+			expect(WindowUI, Marker).toContain(Marker);
+		}
+
+		for (const Marker of [
+			"SkyEvent::Enum::DialogOpen.AsStr(),",
+
+			"SkyEvent::Enum::DialogSave.AsStr(),",
+
+			"Base.FilterList",
+		]) {
+			expect(UserInterfaceProvider, Marker).toContain(Marker);
+		}
+
+		for (const Marker of [
+			"pub(crate) fn Options_Of(Params:&Value) -> &Value {",
+
+			"pub(crate) fn Filters_Of(Options:&Value) -> Option<Vec<FileFilter::Struct>> {",
+
+			'.get("properties")',
+
+			"OpenDialog::Struct",
+
+			"crate::IPC::URIComponents::FromFilePath::Fn(",
+		]) {
+			expect(ShowOpenDialog, Marker).toContain(Marker);
+		}
+
+		for (const Marker of [
+			"SaveDialog::Struct",
+
+			"crate::IPC::URIComponents::FromFilePath::Fn(",
+
+			"UriComponents",
+		]) {
+			expect(ShowSaveDialog, Marker).toContain(Marker);
+		}
+	});
+
+	it("task completion matches workbench id before name", () => {
+		for (const Marker of [
+			"const TaskIdToName = new Map<string, TrackedTask>();",
+
+			'await RunMountainEffect("customExecutionComplete", [',
+
+			"Tasks.onDidStateChange((Event: any) => {",
+
+			"Tracked.WorkbenchId === TaskID",
+
+			"Tracked.Identifier === Identifier",
+
+			"if (NameMatches.length === 1) return NameMatches[0];",
+
+			'Kind !== "processEnded"',
+
+			'Kind !== "end"',
+
+			'Kind !== "terminated"',
+		]) {
+			expect(TasksAndDecorations, Marker).toContain(Marker);
+		}
+	});
+
+	it("test provider sidecar runs are handled", () => {
+		for (const Marker of [
+			"const RangeCtor = (globalThis as any).__CEL_SERVICES__?.Range;",
+
+			"const HandleTestProviderRunStarted: Handler = (Payload: any): void => {",
+
+			"const HandleTestProviderRunStatusChanged: Handler = (Payload: any): void => {",
+
+			"SkyEvent.TestRunStarted",
+
+			"SkyEvent.TestRunStatusChanged",
+
+			"ExtHostTesting$provideTestFollowups",
+		]) {
+			expect(Tests, Marker).toContain(Marker);
+		}
+	});
+
+	it("save-all and open-dialog acks keep their shapes", () => {
+		for (const Marker of [
+			"super::super::FileSystem::Ok::Fn(",
+
+			"&json!(true),",
+
+			'"includeUntitled": IncludeUntitled',
+		]) {
+			expect(SaveAllAck, Marker).toContain(Marker);
+		}
+
+		for (const Marker of [
+			"Ok(Some(Paths)) => {",
+
+			"super::super::FileSystem::Ok::Fn(RequestID, &json!(URIs))",
+
+			"&Value::Null,",
+		]) {
+			expect(ShowOpenDialogAck, Marker).toContain(Marker);
 		}
 	});
 });

@@ -50,10 +50,7 @@ import {
 	PackList,
 } from "./Source/Shell/RouteShell";
 
-import {
-	CopyRestBundle,
-	ReadRestBundle,
-} from "./Source/Function/RestBundle";
+import { CopyRestBundle, ReadRestBundle } from "./Source/Function/RestBundle";
 
 // A Rest workbench bundle manifest (`LAND_REST_BUNDLE_MANIFEST`) switches Sky
 // into manifest mode: Sky bundles only its own shell/Wind/Worker/overlay code
@@ -103,7 +100,6 @@ const UnknownPack = RequestedPack.filter(
 );
 
 if (!RestBundleState && UnknownPack.length > 0) {
-
 	throw new Error(
 		`Unknown Pack "${UnknownPack.join(", ")}". Known packs: ${BundledVariants.join(", ")}`,
 	);
@@ -112,7 +108,6 @@ if (!RestBundleState && UnknownPack.length > 0) {
 const ExplicitVariant = (process.env["Variant"] ?? "").trim();
 
 if (ExplicitVariant) {
-
 	Canonical(ExplicitVariant);
 }
 
@@ -169,7 +164,6 @@ const External: (string | RegExp)[] = BundledActive
 const BundledInputs: Record<string, string> = {};
 
 for (const Variant of BundledList) {
-
 	const Pascal = Variant[0]!.toUpperCase() + Variant.slice(1);
 
 	BundledInputs[`Bundled/${Pascal}/workbench`] = resolve(
@@ -180,14 +174,12 @@ for (const Variant of BundledList) {
 }
 
 if (BundledActive) {
-
 	console.log(
 		`[Sky/Bundled] Active variants: ${BundledList.join(", ")} -> ${BundledOutputDir}/`,
 	);
 }
 
 if (RestBundleState) {
-
 	console.log(
 		`[Sky/RestBundle] Manifest mode: variant=${RestBundleState.Manifest.variant} mode=${RestBundleState.Manifest.mode} entry=${RestBundleState.Runtime.EntryUrl}`,
 	);
@@ -214,7 +206,6 @@ export default defineConfig({
 
 		!On
 			? (await Plugin("@playform/compress")).default({ Logger: 1 })
-
 			: null,
 
 		// PERF-23: Astro `prefetch` is off and no `<link rel="modulepreload">`

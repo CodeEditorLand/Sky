@@ -24,8 +24,8 @@ Refer to [Architecture.md](./Architecture.md) and [DeepDive.md](./DeepDive.md).
   package, not a separate compiled-tree Element.
 - **Telemetry.** OTLP only, dev opt-in; PostHog is decommissioned.
 - **Shell scripts.** `prepublishOnly` runs `sh Source/prepublishOnly.sh`, which
-  resolves the workspace `Maintain` binary (or `MaintainBinary`) and invokes
-  its `Pages` verb.
+  resolves the workspace `Maintain` binary (or `MaintainBinary`) and invokes its
+  `Pages` verb.
 
 ---
 

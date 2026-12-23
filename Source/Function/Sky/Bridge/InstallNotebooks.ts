@@ -315,7 +315,7 @@ const RangeListOf = (Value: unknown): any[] => {
 			typeof Each.start === "number" &&
 			typeof Each.end === "number"
 		) {
-			return { start: Each.start, end: Each.end };
+			return { end: Each.end, start: Each.start };
 		}
 
 		return Each;
@@ -340,6 +340,7 @@ const PropertiesDataOf = (Payload: any): any => {
 /** Forwards one editor-properties snapshot to Cocoon. */
 const ForwardEditorProperties = (
 	Payload: any,
+
 	EditorIdOverride?: string,
 ): void => {
 	try {
@@ -517,9 +518,7 @@ const ResolveNotebookContext = (
 	let Model = false;
 
 	try {
-		Model = Boolean(
-			Notebook?.getNotebookTextModel?.(ReviveUri(Uri)),
-		);
+		Model = Boolean(Notebook?.getNotebookTextModel?.(ReviveUri(Uri)));
 	} catch {
 		Model = false;
 	}
@@ -527,7 +526,7 @@ const ResolveNotebookContext = (
 	return { editorIds: EditorIds, model: Model };
 };
 
-// ===== Wave 15: notebook kernel channels and execution bridge (task-145) =====
+// ===== Notebook kernel channels and execution bridge =====
 //
 // ## Contract
 //
@@ -594,6 +593,7 @@ interface NotebookKernelMirror {
 
 	emitter?: {
 		event: (Listener: (Event: any) => void) => { dispose: () => void };
+
 		fire: (Event: any) => void;
 	};
 
@@ -714,8 +714,7 @@ const KernelLanguages = (): string[] => {
 
 			if (Array.isArray(Ids)) {
 				const Filtered = Ids.filter(
-					(Each: any) =>
-						typeof Each === "string" && Each.length > 0,
+					(Each: any) => typeof Each === "string" && Each.length > 0,
 				);
 
 				if (Filtered.length > 0) return Filtered;
@@ -742,6 +741,7 @@ const KernelSupportedLanguages = (Data: any): string[] => {
 /** Sends one `cocoon:request` and resolves `undefined` when unavailable. */
 const CocoonRequest = async (
 	Method: string,
+
 	Payload: unknown,
 ): Promise<unknown> => {
 	try {
@@ -762,6 +762,7 @@ const CocoonRequest = async (
 /** Creates the minimal `Emitter`-like `onDidChange` source for one kernel. */
 const CreateKernelEmitter = (): {
 	event: (Listener: (Event: any) => void) => { dispose: () => void };
+
 	fire: (Event: any) => void;
 } => {
 	const Listeners = new Set<(Event: any) => void>();
@@ -844,9 +845,7 @@ const BytesOf = (Value: any, Depth = 0): Uint8Array | undefined => {
 			Value.length > 0 &&
 			Value.every((Each: any) => typeof Each === "number")
 		) {
-			return Uint8Array.from(
-				Value.map((Each: number) => Each & 0xff),
-			);
+			return Uint8Array.from(Value.map((Each: number) => Each & 0xff));
 		}
 
 		return undefined;
@@ -883,12 +882,19 @@ const BytesOf = (Value: any, Depth = 0): Uint8Array | undefined => {
 
 		for (const Key of [
 			"valueBytes",
+
 			"ValueBytes",
+
 			"bytes",
+
 			"base64",
+
 			"data",
+
 			"value",
+
 			"Value",
+
 			"buffer",
 		]) {
 			if (Value[Key] !== undefined) {
@@ -1030,9 +1036,7 @@ const SelectedKernelFor = (Uri: unknown): string | undefined => {
 	for (const [Key, Handle] of SelectedNotebookKernels) {
 		if (
 			Key &&
-			(Key === Target ||
-				Key.endsWith(Target) ||
-				Target.endsWith(Key))
+			(Key === Target || Key.endsWith(Target) || Target.endsWith(Key))
 		) {
 			return Handle;
 		}
@@ -1073,8 +1077,7 @@ const ApplyNotebookOutputEvents = (Uri: unknown, RawEvents: any[]): boolean => {
 				Event.outputs.length > 0 &&
 				!Outputs.some(
 					(Each: any) =>
-						Array.isArray(Each?.outputs) &&
-						Each.outputs.length > 0,
+						Array.isArray(Each?.outputs) && Each.outputs.length > 0,
 				)
 			) {
 				continue;
@@ -1098,11 +1101,7 @@ const ApplyNotebookOutputEvents = (Uri: unknown, RawEvents: any[]): boolean => {
 
 			const OutputId = Event.outputId ?? Event.id;
 
-			if (
-				!RawItems ||
-				OutputId === undefined ||
-				OutputId === null
-			) {
+			if (!RawItems || OutputId === undefined || OutputId === null) {
 				continue;
 			}
 
@@ -1129,11 +1128,24 @@ const ApplyNotebookOutputEvents = (Uri: unknown, RawEvents: any[]): boolean => {
 	if (!Model || typeof Model.applyEdits !== "function") return false;
 
 	try {
-		Model.applyEdits(Edits, true, undefined, () => undefined, undefined, false);
+		Model.applyEdits(
+			Edits,
+
+			true,
+
+			undefined,
+
+			() => undefined,
+
+			undefined,
+
+			false,
+		);
 
 		const Handle = SelectedKernelFor(Uri);
 
-		if (Handle) SetKernelState(Handle, "OutputApplied", { uri: UriText(Uri) });
+		if (Handle)
+			SetKernelState(Handle, "OutputApplied", { uri: UriText(Uri) });
 
 		return true;
 	} catch (Error) {
@@ -1150,7 +1162,9 @@ const ApplyNotebookOutputEvents = (Uri: unknown, RawEvents: any[]): boolean => {
 /** Records a state-machine transition and dispatches `cel:notebook:kernel-state`. */
 const SetKernelState = (
 	Handle: string,
+
 	State: string,
+
 	Detail?: Record<string, unknown>,
 ): void => {
 	const Entry = NotebookKernels.get(Handle);
@@ -1242,6 +1256,7 @@ const UpdateKernelMetadata = (Kernel: any, Data: any, Emitter: any): void => {
 /** Builds the workbench `INotebookKernel` object and its `onDidChange` emitter. */
 const BuildKernelObject = (
 	Handle: string,
+
 	Data: any,
 ): { emitter: any; kernel: any } => {
 	const Emitter = CreateKernelEmitter();
@@ -1253,6 +1268,7 @@ const BuildKernelObject = (
 	const Kernel: any = {
 		cancelNotebookCellExecution: async (
 			Uri: unknown,
+
 			CellHandles: number[],
 		): Promise<void> => {
 			const Handles = Array.isArray(CellHandles) ? CellHandles : [];
@@ -1278,6 +1294,7 @@ const BuildKernelObject = (
 
 		executeNotebookCellsRequest: async (
 			Uri: unknown,
+
 			CellHandles: number[],
 		): Promise<void> => {
 			const Handles = Array.isArray(CellHandles) ? CellHandles : [];
@@ -1304,7 +1321,9 @@ const BuildKernelObject = (
 		id: KernelIdOf(Data, Handle),
 
 		implementsExecutionOrder: Boolean(
-			Data?.supportsExecutionOrder ?? Data?.implementsExecutionOrder ?? false,
+			Data?.supportsExecutionOrder ??
+			Data?.implementsExecutionOrder ??
+			false,
 		),
 
 		implementsInterrupt: Boolean(
@@ -1329,8 +1348,11 @@ const BuildKernelObject = (
 
 		provideVariables: (
 			NotebookUri: unknown,
+
 			ParentId: unknown,
+
 			Kind: string,
+
 			Start: number,
 		): any => {
 			const RequestId = `sky-notebook-variables-${Handle}-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
@@ -1342,6 +1364,7 @@ const BuildKernelObject = (
 			return (async function* () {
 				const Result = await InvokeMountain(
 					"sky:notebook:provideVariables",
+
 					[
 						Handle,
 
@@ -1403,8 +1426,7 @@ const RegisterKernelMirror = (Handle: string): void => {
 		});
 
 		const Stored =
-			Entry.data?.affinities &&
-			typeof Entry.data.affinities === "object"
+			Entry.data?.affinities && typeof Entry.data.affinities === "object"
 				? Entry.data.affinities
 				: {};
 
@@ -1529,11 +1551,7 @@ const BindKernelSelection = (): void => {
 					const Id =
 						Entry.kernel?.id ?? KernelIdOf(Entry.data, Handle);
 
-					if (
-						OldId !== undefined &&
-						OldId !== null &&
-						Id === OldId
-					) {
+					if (OldId !== undefined && OldId !== null && Id === OldId) {
 						void NotifyCocoon(
 							"ExtHostNotebookKernels$acceptNotebookAssociation",
 
@@ -1624,8 +1642,7 @@ const SelectKernel = (Handle: string, Uri: unknown): boolean => {
 		const Opened = OpenedNotebooks.get(UriText(Uri));
 
 		const Target = Model ?? {
-			notebookType:
-				Opened?.viewType || Entry.kernel.viewType || "*",
+			notebookType: Opened?.viewType || Entry.kernel.viewType || "*",
 
 			uri: ReviveNotebookUri(Uri),
 		};
@@ -1647,8 +1664,7 @@ const SelectKernel = (Handle: string, Uri: unknown): boolean => {
 try {
 	if (typeof window !== "undefined") {
 		(window as any).__CEL_NOTEBOOK_KERNELS__ = {
-			get: (Handle: unknown) =>
-				NotebookKernels.get(String(Handle ?? "")),
+			get: (Handle: unknown) => NotebookKernels.get(String(Handle ?? "")),
 
 			list: () => Array.from(NotebookKernels.values()),
 
@@ -1666,9 +1682,12 @@ try {
  * the DOM save/pull/message bridges.
  */
 export default async (Dependencies: {
-	Register: (Channel: string, Handler: (Payload: any) => void) => Promise<void>;
-}): Promise<void> => {
+	Register: (
+		Channel: string,
 
+		Handler: (Payload: any) => void,
+	) => Promise<void>;
+}): Promise<void> => {
 	const { Register } = Dependencies;
 
 	await Register(SkyEvent.NotebookOpened, (Payload: any): void => {
@@ -1744,7 +1763,7 @@ export default async (Dependencies: {
 						? Payload.versionId
 						: 0;
 
-				// Wave 15: project output rawEvents onto the live workbench
+				// Project output rawEvents onto the live workbench
 				// notebook model before forwarding the change to Cocoon.
 				try {
 					ApplyNotebookOutputEvents(Uri, RawEvents);
@@ -1764,6 +1783,7 @@ export default async (Dependencies: {
 
 				void NotifyCocoon(
 					"ExtHostNotebookDocuments$acceptModelChanged",
+
 					Args,
 				);
 			} catch (Error) {
@@ -1776,7 +1796,7 @@ export default async (Dependencies: {
 		},
 	);
 
-	// ===== Wave 15: notebook kernel channels (task-145) =====
+	// ===== Notebook kernel channels =====
 	// Literal wire names match the Common/Wind `SkyEvent` variants and
 	// `SkyChannels` rows and keep registration working before Wind's generated
 	// `Target/IPC/SkyEvent.js` is rebuilt.
@@ -1805,13 +1825,9 @@ export default async (Dependencies: {
 
 				Entry.data = { ...(Existing?.data ?? {}), ...Data };
 
-				if (
-					Data.affinities &&
-					typeof Data.affinities === "object"
-				) {
+				if (Data.affinities && typeof Data.affinities === "object") {
 					const AffinityUris =
-						Entry.affinityUris ??
-						new Map<string, unknown>();
+						Entry.affinityUris ?? new Map<string, unknown>();
 
 					for (const Key of Object.keys(Data.affinities)) {
 						if (!AffinityUris.has(Key)) {
@@ -1913,9 +1929,7 @@ export default async (Dependencies: {
 				const RawPriority = Payload?.priority ?? Payload?.value;
 
 				const Preference =
-					typeof RawPriority === "number"
-						? RawPriority
-						: undefined;
+					typeof RawPriority === "number" ? RawPriority : undefined;
 
 				const Entry = NotebookKernels.get(Handle);
 
@@ -1923,8 +1937,7 @@ export default async (Dependencies: {
 					const Key = UriText(Uri);
 
 					const AffinityUris =
-						Entry.affinityUris ??
-						new Map<string, unknown>();
+						Entry.affinityUris ?? new Map<string, unknown>();
 
 					AffinityUris.set(Key, Uri);
 
@@ -2034,10 +2047,7 @@ export default async (Dependencies: {
 				const Detail = (Event as CustomEvent).detail as any;
 
 				void CloseNotebook(
-					Detail?.uri ??
-						Detail?.documentUri ??
-						Detail?.URI ??
-						Detail,
+					Detail?.uri ?? Detail?.documentUri ?? Detail?.URI ?? Detail,
 				);
 			} catch (Error) {
 				ToMountain(
@@ -2053,24 +2063,19 @@ export default async (Dependencies: {
 				const Detail = (Event as CustomEvent).detail as any;
 
 				const Uri =
-					Detail?.uri ??
-					Detail?.documentUri ??
-					Detail?.URI ??
-					Detail;
+					Detail?.uri ?? Detail?.documentUri ?? Detail?.URI ?? Detail;
 
 				if (!UriText(Uri)) return;
 
-				void DispatchEffect("trySaveNotebook", [Uri]).then(
-					(Result) => {
-						if (Result === false) {
-							ToMountain(
-								"sky-bridge",
+				void DispatchEffect("trySaveNotebook", [Uri]).then((Result) => {
+					if (Result === false) {
+						ToMountain(
+							"sky-bridge",
 
-								`[Sky:Notebooks] save failed for ${UriText(Uri)}`,
-							);
-						}
-					},
-				);
+							`[Sky:Notebooks] save failed for ${UriText(Uri)}`,
+						);
+					}
+				});
 			} catch (Error) {
 				ToMountain(
 					"sky-bridge",
@@ -2087,16 +2092,13 @@ export default async (Dependencies: {
 				const Handle =
 					Detail?.handle ?? Detail?.providerHandle ?? Detail;
 
-				if (
-					Handle === undefined ||
-					Handle === null ||
-					Handle === ""
-				) {
+				if (Handle === undefined || Handle === null || Handle === "") {
 					return;
 				}
 
 				void InvokeMountain(
 					"sky:notebook:provideKernelSourceActions",
+
 					[Handle],
 				).then((Result) => {
 					const Actions = Array.isArray(Result)
@@ -2145,18 +2147,22 @@ export default async (Dependencies: {
 
 				const ParentId = Detail?.parentId ?? null;
 
-				const Kind =
-					Detail?.kind === "indexed" ? "indexed" : "named";
+				const Kind = Detail?.kind === "indexed" ? "indexed" : "named";
 
 				const Start =
 					typeof Detail?.start === "number" ? Detail.start : 0;
 
 				void InvokeMountain("sky:notebook:provideVariables", [
 					Handle,
+
 					RequestId,
+
 					NotebookUri,
+
 					ParentId,
+
 					Kind,
+
 					Start,
 				]).then((Result) => {
 					const Variables = Array.isArray(Result)
@@ -2190,8 +2196,7 @@ export default async (Dependencies: {
 
 				const EditorId = Detail?.editorId ?? Detail?.editor ?? "";
 
-				const RendererId =
-					Detail?.rendererId ?? Detail?.renderer ?? "";
+				const RendererId = Detail?.rendererId ?? Detail?.renderer ?? "";
 
 				const Message = Detail?.message ?? null;
 
@@ -2199,7 +2204,9 @@ export default async (Dependencies: {
 
 				void InvokeMountain("sky:notebook:postRendererMessage", [
 					EditorId,
+
 					RendererId,
+
 					Message,
 				]);
 			} catch (Error) {
@@ -2300,10 +2307,7 @@ export default async (Dependencies: {
 			Bag?.NotebookRendererMessaging ??
 			Bag?.NotebookRendererMessagingService;
 
-		if (
-			Messaging &&
-			typeof Messaging.onShouldPostMessage === "function"
-		) {
+		if (Messaging && typeof Messaging.onShouldPostMessage === "function") {
 			Messaging.onShouldPostMessage((Event: any): void => {
 				try {
 					const EditorId = Event?.editorId ?? Event?.editor ?? "";
@@ -2315,7 +2319,9 @@ export default async (Dependencies: {
 
 					void InvokeMountain("sky:notebook:postRendererMessage", [
 						EditorId,
+
 						RendererId,
+
 						Event?.message ?? null,
 					]);
 				} catch (Error) {
@@ -2331,12 +2337,12 @@ export default async (Dependencies: {
 		/* the renderer messaging service may not be populated yet */
 	}
 
-	// Wave 15: attach the workbench notebook model listeners so cell edits,
-	// moves, language/mime/metadata changes reach the ext host (task-146).
+	// Attach the workbench notebook model listeners so cell edits,
+	// moves, language/mime/metadata changes reach the ext host.
 	BindNotebookModels();
 };
 
-// ===== Wave 15: workbench notebook model edits forwarded to the ext host (task-146, append-only) =====
+// ===== Workbench notebook model edits forwarded to the ext host =====
 //
 // ## Contract
 //
@@ -2404,16 +2410,27 @@ export default async (Dependencies: {
 /** `NotebookCellsChangeType` values from the compiled workbench enum. */
 const NotebookCellsChangeKind = {
 	ChangeCellContent: 10,
+
 	ChangeCellInternalMetadata: 12,
+
 	ChangeCellLanguage: 5,
+
 	ChangeCellMetadata: 7,
+
 	ChangeCellMime: 13,
+
 	ChangeDocumentMetadata: 11,
+
 	Initialize: 6,
+
 	ModelChange: 1,
+
 	Move: 2,
+
 	Output: 8,
+
 	OutputItem: 9,
+
 	Unknown: 100,
 } as const;
 
@@ -2515,7 +2532,9 @@ const NotebookBytesBase64 = (Bytes: Uint8Array): string | undefined => {
 	if (NodeBuffer?.from) {
 		return NodeBuffer.from(
 			Bytes.buffer,
+
 			Bytes.byteOffset,
+
 			Bytes.byteLength,
 		).toString("base64");
 	}
@@ -2552,26 +2571,23 @@ const NotebookValueBytes = (Value: unknown): Uint8Array | undefined => {
 		return Encoder ? Encoder.encode(Value) : undefined;
 	}
 
-	if (
-		typeof ArrayBuffer !== "undefined" &&
-		Value instanceof ArrayBuffer
-	) {
+	if (typeof ArrayBuffer !== "undefined" && Value instanceof ArrayBuffer) {
 		return new Uint8Array(Value);
 	}
 
 	if (ArrayBuffer.isView(Value)) {
 		return new Uint8Array(
 			(Value as any).buffer,
+
 			(Value as any).byteOffset ?? 0,
+
 			(Value as any).byteLength ?? 0,
 		);
 	}
 
 	if (Array.isArray(Value)) {
 		if (Value.every((Each) => typeof Each === "number")) {
-			return Uint8Array.from(
-				Value.map((Each) => Number(Each) & 0xff),
-			);
+			return Uint8Array.from(Value.map((Each) => Number(Each) & 0xff));
 		}
 
 		return undefined;
@@ -2582,9 +2598,13 @@ const NotebookValueBytes = (Value: unknown): Uint8Array | undefined => {
 
 		for (const Field of [
 			"buffer",
+
 			"valueBytes",
+
 			"ValueBytes",
+
 			"bytes",
+
 			"data",
 		]) {
 			const Inner = Record[Field];
@@ -2601,9 +2621,7 @@ const NotebookValueBytes = (Value: unknown): Uint8Array | undefined => {
 		if (
 			Keys.length > 0 &&
 			Keys.every(
-				(Key) =>
-					/^\d+$/.test(Key) &&
-					typeof Record[Key] === "number",
+				(Key) => /^\d+$/.test(Key) && typeof Record[Key] === "number",
 			)
 		) {
 			const Length = Math.max(...Keys.map(Number)) + 1;
@@ -2641,7 +2659,7 @@ const NotebookOutputItemDto = (Item: any): any => {
 	}
 
 	// Without a base64 codec, send the raw byte array: Cocoon's
-	// `Wave7BytesOf` decodes numeric arrays as well.
+	// `BytesOf` decodes numeric arrays as well.
 	return Bytes
 		? { mime: Mime, valueBytes: Array.from(Bytes) }
 		: { mime: Mime };
@@ -2684,7 +2702,7 @@ const NotebookCellSourceLines = (Cell: any): string[] => {
 	const Text =
 		typeof Cell?.getValue === "function"
 			? Cell.getValue()
-			: Cell?.source ?? Cell?.value;
+			: (Cell?.source ?? Cell?.value);
 
 	if (Array.isArray(Text)) return Text.map((Each: any) => String(Each));
 
@@ -2731,7 +2749,8 @@ const NotebookCellDto = (Cell: any): any => {
 
 		handle: typeof Cell?.handle === "number" ? Cell.handle : 0,
 
-		internalMetadata: Cell?.internalMetadata ?? Cell?.executionSummary ?? {},
+		internalMetadata:
+			Cell?.internalMetadata ?? Cell?.executionSummary ?? {},
 
 		language: Language,
 
@@ -2759,7 +2778,13 @@ const NotebookModelCellsDto = (Model: any): any[] => {
 /** Converts workbench raw events to the ext-host raw event shapes. */
 const ConvertNotebookRawEvents = (
 	RawEvents: any[],
-): { metadata: any | undefined; metadataChanged: boolean; rawEvents: any[] } => {
+): {
+	metadata: any | undefined;
+
+	metadataChanged: boolean;
+
+	rawEvents: any[];
+} => {
 	const Out: any[] = [];
 
 	let Metadata: any = undefined;
@@ -2801,7 +2826,11 @@ const ConvertNotebookRawEvents = (
 				newIdx: Event.newIdx,
 			});
 		} else if (Kind === NotebookCellsChangeKind.ChangeCellLanguage) {
-			Out.push({ index: Event.index, kind: Kind, language: Event.language });
+			Out.push({
+				index: Event.index,
+				kind: Kind,
+				language: Event.language,
+			});
 		} else if (Kind === NotebookCellsChangeKind.ChangeCellMetadata) {
 			Out.push({
 				index: Event.index,
@@ -2812,7 +2841,9 @@ const ConvertNotebookRawEvents = (
 			});
 		} else if (Kind === NotebookCellsChangeKind.ChangeCellContent) {
 			Out.push({ index: Event.index, kind: Kind });
-		} else if (Kind === NotebookCellsChangeKind.ChangeCellInternalMetadata) {
+		} else if (
+			Kind === NotebookCellsChangeKind.ChangeCellInternalMetadata
+		) {
 			Out.push({
 				index: Event.index,
 
@@ -2821,19 +2852,30 @@ const ConvertNotebookRawEvents = (
 				kind: Kind,
 			});
 		} else if (Kind === NotebookCellsChangeKind.ChangeCellMime) {
-			Out.push({ index: Event.index, kind: Kind, mime: Event.mime ?? null });
+			Out.push({
+				index: Event.index,
+				kind: Kind,
+				mime: Event.mime ?? null,
+			});
 		} else if (Kind === NotebookCellsChangeKind.ChangeDocumentMetadata) {
 			MetadataChanged = true;
 
 			if (Event.metadata !== undefined) Metadata = Event.metadata;
 		}
+
 		// Kinds 6 (Initialize), 8/9 (Output/OutputItem) and 100 (Unknown) are
 		// intentionally skipped: outputs are owned by Mountain's projection
 		// and the kernel bridge, and Initialize/Unknown carry no ext-host
 		// change.
 	}
 
-	return { metadata: Metadata, metadataChanged: MetadataChanged, rawEvents: Out };
+	return {
+		metadata: Metadata,
+
+		metadataChanged: MetadataChanged,
+
+		rawEvents: Out,
+	};
 };
 
 /** Reads the current dirty flag of one bound workbench notebook model. */
@@ -2860,9 +2902,13 @@ const NotebookModelDirtyOf = (Binding: NotebookModelBinding): boolean => {
 /** Sends one converted change batch to Cocoon and mirrors it as a DOM event. */
 const SendNotebookModelChanged = (
 	Binding: NotebookModelBinding,
+
 	RawEvents: any[],
+
 	VersionId: number,
+
 	MetadataChanged: boolean,
+
 	Metadata?: any,
 ): void => {
 	const Dirty = NotebookModelDirtyOf(Binding);
@@ -2876,13 +2922,14 @@ const SendNotebookModelChanged = (
 	];
 
 	const NewMetadata = MetadataChanged
-		? Metadata ?? Binding.model?.metadata ?? {}
+		? (Metadata ?? Binding.model?.metadata ?? {})
 		: undefined;
 
 	if (MetadataChanged) Args.push(NewMetadata);
 
 	void NotifyCocoon(
 		"ExtHostNotebookDocuments$acceptModelChanged",
+
 		Args,
 	);
 
@@ -2910,6 +2957,7 @@ const SendNotebookModelChanged = (
  */
 const ResyncNotebookModel = (
 	Binding: NotebookModelBinding,
+
 	VersionId?: number,
 ): void => {
 	const Version =
@@ -2923,6 +2971,7 @@ const ResyncNotebookModel = (
 
 	SendNotebookModelChanged(
 		Binding,
+
 		[
 			{
 				changes: [[0, NotebookResyncDeleteCount, Cells]],
@@ -2930,8 +2979,11 @@ const ResyncNotebookModel = (
 				kind: NotebookCellsChangeKind.ModelChange,
 			},
 		],
+
 		Version,
+
 		true,
+
 		Binding.model?.metadata ?? {},
 	);
 };
@@ -2939,10 +2991,13 @@ const ResyncNotebookModel = (
 /** Handles one workbench notebook model content event. */
 const OnNotebookModelContentChanged = (
 	Binding: NotebookModelBinding,
+
 	Event: any,
 ): void => {
 	try {
-		const RawEvents = Array.isArray(Event?.rawEvents) ? Event.rawEvents : [];
+		const RawEvents = Array.isArray(Event?.rawEvents)
+			? Event.rawEvents
+			: [];
 
 		const VersionId =
 			typeof Event?.versionId === "number"
@@ -2963,10 +3018,7 @@ const OnNotebookModelContentChanged = (
 
 		const Converted = ConvertNotebookRawEvents(RawEvents);
 
-		if (
-			Converted.rawEvents.length === 0 &&
-			!Converted.metadataChanged
-		) {
+		if (Converted.rawEvents.length === 0 && !Converted.metadataChanged) {
 			Binding.lastVersionId = VersionId;
 
 			return;
@@ -2976,9 +3028,13 @@ const OnNotebookModelContentChanged = (
 
 		SendNotebookModelChanged(
 			Binding,
+
 			Converted.rawEvents,
+
 			VersionId,
+
 			Converted.metadataChanged,
+
 			Converted.metadata,
 		);
 	} catch (Error) {
@@ -3076,10 +3132,7 @@ const DetachNotebookModel = (Model: any): void => {
 
 		BoundNotebookModels.delete(Model);
 
-		if (
-			Binding.key &&
-			NotebookModelBindings.get(Binding.key) === Binding
-		) {
+		if (Binding.key && NotebookModelBindings.get(Binding.key) === Binding) {
 			NotebookModelBindings.delete(Binding.key);
 		}
 	} catch {
@@ -3214,6 +3267,7 @@ const BindNotebookModels = (): void => {
 
 								ResyncNotebookModel(
 									Binding,
+
 									Binding.lastVersionId,
 								);
 							}
@@ -3301,4 +3355,4 @@ const BindNotebookModels = (): void => {
 	}
 };
 
-// ===== End Wave 15: workbench notebook model edits forwarded to the ext host (task-146, append-only) =====
+// ===== End workbench notebook model edits forwarded to the ext host =====

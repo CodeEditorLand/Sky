@@ -53,7 +53,6 @@ export default async (Dependencies: {
 		Result: unknown,
 	) => Promise<void>;
 }): Promise<void> => {
-
 	const { Register, ShowNotification, ResolveUIRequest } = Dependencies;
 
 	// ---- Cocoon reverse helpers ----
@@ -69,7 +68,6 @@ export default async (Dependencies: {
 
 		Payload: unknown,
 	): Promise<any> => {
-
 		try {
 			const Call = TauriInvoke();
 
@@ -86,7 +84,6 @@ export default async (Dependencies: {
 	};
 
 	const CocoonNotify = (Method: string, Payload: unknown): void => {
-
 		try {
 			const Call = TauriInvoke();
 
@@ -168,14 +165,11 @@ export default async (Dependencies: {
 
 	/** Map one ext-host quick-input button DTO. */
 	const MapButton = (Button: any): QuickInputButtonLike => {
-
 		const Icon = Button?.iconPathDto ?? Button?.iconPath;
 
 		const Mapped: QuickInputButtonLike = {
 			handle:
-				typeof Button?.handle === "number"
-					? Button.handle
-					: undefined,
+				typeof Button?.handle === "number" ? Button.handle : undefined,
 
 			iconClass: IconClassOf(Icon),
 
@@ -227,9 +221,7 @@ export default async (Dependencies: {
 				detail: Raw?.detail,
 
 				handle:
-					typeof Raw?.handle === "number"
-						? Raw.handle
-						: undefined,
+					typeof Raw?.handle === "number" ? Raw.handle : undefined,
 
 				iconClass: IconClassOf(Icon),
 
@@ -268,7 +260,6 @@ export default async (Dependencies: {
 
 		Handles: unknown,
 	): QuickPickItemLike[] => {
-
 		const ByHandle = new Map<number, QuickPickItemLike>();
 
 		for (const Item of Array.isArray(Picker.items) ? Picker.items : []) {
@@ -315,6 +306,7 @@ export default async (Dependencies: {
 			if (Has("selectedItems")) {
 				Set(
 					"selectedItems",
+
 					ResolveItems(Target, Params.selectedItems),
 				);
 			}
@@ -323,6 +315,7 @@ export default async (Dependencies: {
 		if (Has("buttons")) {
 			Set(
 				"buttons",
+
 				(Array.isArray(Params.buttons) ? Params.buttons : []).map(
 					MapButton,
 				),
@@ -405,9 +398,7 @@ export default async (Dependencies: {
 
 		if (Result && typeof Result === "object") {
 			Box.validationMessage =
-				typeof Result.content === "string"
-					? Result.content
-					: undefined;
+				typeof Result.content === "string" ? Result.content : undefined;
 
 			Box.severity =
 				typeof Result.severity === "number"
@@ -430,7 +421,6 @@ export default async (Dependencies: {
 
 		Value: string,
 	): Promise<any> => {
-
 		const Result = await CocoonRequest("quickInput.validate", {
 			value: Value,
 		});
@@ -461,19 +451,25 @@ export default async (Dependencies: {
 
 	type ShowSession = {
 		Instance: number;
+
 		Picker: QuickPickLike;
+
 		Resolved: boolean;
 	};
 
 	type InputRequest = {
 		Box: InputBoxLike;
+
 		RequestId: number;
+
 		Resolved: boolean;
 	};
 
 	type LiveSession = {
 		Box?: InputBoxLike;
+
 		Kind: "inputBox" | "quickPick";
+
 		Picker?: QuickPickLike;
 	};
 
@@ -635,7 +631,6 @@ export default async (Dependencies: {
 
 	/** Open the one-shot picker for an ext-host `$show` call. */
 	const HandleShow = (Instance: number, Options: any): void => {
-
 		const QI = QuickInputService();
 
 		if (!QI || typeof QI.createQuickPick !== "function") {
@@ -693,9 +688,7 @@ export default async (Dependencies: {
 				ResolveShow(
 					Session,
 
-					Picker.canSelectMany
-						? Handles
-						: (Handles[0] ?? null),
+					Picker.canSelectMany ? Handles : (Handles[0] ?? null),
 				);
 			});
 
@@ -731,7 +724,6 @@ export default async (Dependencies: {
 
 		Validate: boolean,
 	): void => {
-
 		const QI = QuickInputService();
 
 		if (!QI || typeof QI.createInputBox !== "function") {
@@ -784,13 +776,11 @@ export default async (Dependencies: {
 					return;
 				}
 
-				void ValidateInputBox(Box, Box.value ?? "").then(
-					(Result) => {
-						if (!IsValidationError(Result)) {
-							ResolveInputRequest(Request, Box.value ?? "");
-						}
-					},
-				);
+				void ValidateInputBox(Box, Box.value ?? "").then((Result) => {
+					if (!IsValidationError(Result)) {
+						ResolveInputRequest(Request, Box.value ?? "");
+					}
+				});
 			});
 
 			Box.onDidHide(() => {
@@ -919,9 +909,7 @@ export default async (Dependencies: {
 
 							if (Target) {
 								Target.validationMessage = String(
-									Event.error?.message ??
-										Event.error ??
-										"",
+									Event.error?.message ?? Event.error ?? "",
 								);
 
 								Target.severity = 3;
@@ -987,7 +975,6 @@ export default async (Dependencies: {
 	// Tauri is present; a failed call backs off before retrying so a bridge that
 	// is not connected does not spin.
 	const StartQuickInputPolling = (): void => {
-
 		let Running = false;
 
 		const Poll = async (): Promise<void> => {
@@ -1047,8 +1034,7 @@ export default async (Dependencies: {
 
 			const BaseOptions = Inner?.Options ?? Inner?.options ?? {};
 
-			const ExtraOptions =
-				Inner?.MessageOptions ?? Inner?.messageOptions;
+			const ExtraOptions = Inner?.MessageOptions ?? Inner?.messageOptions;
 
 			const Options =
 				ExtraOptions &&
@@ -1064,7 +1050,9 @@ export default async (Dependencies: {
 					: BaseOptions;
 
 			const OptionsRecord =
-				Options && typeof Options === "object" && !Array.isArray(Options)
+				Options &&
+				typeof Options === "object" &&
+				!Array.isArray(Options)
 					? (Options as Record<string, any>)
 					: {};
 
@@ -1092,6 +1080,7 @@ export default async (Dependencies: {
 
 			const Actions: Array<{
 				title: string;
+
 				isCloseAffordance?: boolean;
 			}> = Array.isArray(RawActions)
 				? (
@@ -1110,6 +1099,7 @@ export default async (Dependencies: {
 								Entry,
 							): Entry is {
 								title: string;
+
 								isCloseAffordance?: boolean;
 							} => typeof Entry?.title === "string",
 						)
@@ -1188,6 +1178,7 @@ export default async (Dependencies: {
 								typeof Selected === "string" ? Selected : null,
 							);
 						},
+
 						() => {
 							void ResolveUIRequest(RequestID, null);
 						},
@@ -1248,6 +1239,7 @@ export default async (Dependencies: {
 							primary: Actions.map(
 								(A: {
 									title: string;
+
 									isCloseAffordance?: boolean;
 								}) => ({
 									checked: false,
@@ -1269,9 +1261,7 @@ export default async (Dependencies: {
 						severity: Level,
 					}) as unknown as
 						| {
-								onDidClose?: (
-									Listener: () => void,
-								) => unknown;
+								onDidClose?: (Listener: () => void) => unknown;
 						  }
 						| undefined;
 
@@ -1631,7 +1621,6 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 								Item as { description?: unknown } | undefined
 							)?.description,
 							detail: (Item as { detail?: unknown } | undefined)
-
 								?.detail,
 							label:
 								typeof Item === "string"
@@ -1644,7 +1633,6 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 											)?.label ?? "",
 										),
 							picked: !!(Item as { picked?: unknown } | undefined)
-
 								?.picked,
 						}),
 					);
@@ -1684,7 +1672,6 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 
 			const FallbackTimer = window.setTimeout(() => {
 				const PickedLabels = Array.isArray(Items)
-
 					? Items.filter(
 							(Item) =>
 								!!(Item as { picked?: unknown } | undefined)
@@ -1694,7 +1681,6 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 								(Item as { label?: unknown } | undefined)
 									?.label ?? null,
 						)
-
 					: [];
 
 				const Fallback = Options?.canPickMany
@@ -1710,7 +1696,6 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 				(Event: Event) => {
 					const Detail = (Event as CustomEvent).detail as
 						| { RequestIdentifier?: unknown; Result?: unknown }
-
 						| undefined;
 
 					if (Detail?.RequestIdentifier !== RequestIdentifier) return;

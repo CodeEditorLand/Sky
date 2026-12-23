@@ -106,12 +106,12 @@ workbench tree.
 1. **Render the Editor UI** - Display the full `VS Code` `workbench` with high
    visual fidelity inside a `Tauri` WebView, supporting themes, icons, and
    extension-provided UI contributions.
-2. **Bridge Events Bi-Directionally** - Route the 186 generated `sky://` channels in
-   `Function/Generated/SkyChannels.ts` between `Mountain` (Rust backend) and the
-   `workbench` (JavaScript frontend) through `SkyBridge`, enabling real-time
-   command dispatch, status updates, and UI state synchronization. `SkyBridge`
-   is currently excluded from CI; its source is retained and it is not on the
-   required CI path for now.
+2. **Bridge Events Bi-Directionally** - Route the 186 generated `sky://`
+   channels in `Function/Generated/SkyChannels.ts` between `Mountain` (Rust
+   backend) and the `workbench` (JavaScript frontend) through `SkyBridge`,
+   enabling real-time command dispatch, status updates, and UI state
+   synchronization. `SkyBridge` is currently excluded from CI; its source is
+   retained and it is not on the required CI path for now.
 3. **Support Every Shell Variant** - Provide Browser, BrowserProxy, Electron,
    Mountain, Node, the four Bundled variants and `Mountain/WebviewHost` from one
    codebase, selected at build time via `Variant` (or the legacy boolean flags)
@@ -196,51 +196,49 @@ graph LR
     `InstallCommands`, `InstallComments`, `InstallDeadChannelListeners`,
     `InstallDebug`, `InstallDiagnostics`, `InstallEditorAndOutput`,
     `InstallEditorOperations`, `InstallFanOut`, `InstallInlineCompletions`,
-    `InstallLanguageFeatures`,
-    `InstallProgressTerminalWorkSpace`, `InstallSCM`, `InstallSearch`,
-    `InstallSimpleRelays`, `InstallStatusbar`, `InstallTasksAndDecorations`,
-    `InstallTests`, `InstallTreeView`, `InstallUIRequests`, `InstallWebView`,
-    `Notification`, `OutputChannels`, `ProbeServices`, `Progress`, `Relay`,
-    `ReplayEvents` and the `Services.d.ts` service-bag declaration.
-    Channel names are not hand-typed: `Bridge.ts` imports `SkyEvent` from
-    `@codeeditorland/wind/Target/IPC/SkyEvent.js`, the TS mirror of
-    `Common/IPC/SkyEvent.rs`, so drift against Mountain's Rust enum fails at
-    type-check time. Duplicate bridge installs are pruned and a
+    `InstallLanguageFeatures`, `InstallProgressTerminalWorkSpace`, `InstallSCM`,
+    `InstallSearch`, `InstallSimpleRelays`, `InstallStatusbar`,
+    `InstallTasksAndDecorations`, `InstallTests`, `InstallTreeView`,
+    `InstallUIRequests`, `InstallWebView`, `Notification`, `OutputChannels`,
+    `ProbeServices`, `Progress`, `Relay`, `ReplayEvents` and the `Services.d.ts`
+    service-bag declaration. Channel names are not hand-typed: `Bridge.ts`
+    imports `SkyEvent` from `@codeeditorland/wind/Target/IPC/SkyEvent.js`, the
+    TS mirror of `Common/IPC/SkyEvent.rs`, so drift against Mountain's Rust enum
+    fails at type-check time. Duplicate bridge installs are pruned and a
     `RegisteredChannels` guard rejects an unregistered channel listener, so a
-    second workbench bootstrap cannot double-subscribe. Wave 12 bridge depth:
+    second workbench bootstrap cannot double-subscribe. Bridge depth:
     `InstallComments` registers one bridge `ICommentController` per Mountain
     controller with `__CEL_SERVICES__.Comment`/`CommentService`
     (`ICommentService` exposed by Rest `CELExposeAccessor`), feeds
-    `updateComments`, seeds from `__CEL_COMMENTS_SEED__`/`cel:comments:seed`
-    and forwards the active thread (`setCurrentCommentThread` /
+    `updateComments`, seeds from `__CEL_COMMENTS_SEED__`/`cel:comments:seed` and
+    forwards the active thread (`setCurrentCommentThread` /
     `setActiveCommentAndThread`); `InstallProgressTerminalWorkSpace` verifies
     the Mountain `shellIntegrationNonce` for `isTrusted`, retries idempotent
     terminal-state invokes, buffers pre-create/custom-PTY output and creates
     workbench contributed-profile entries; `InstallSearch` forwards the AI
     settings-search cancellation token (`{ cancel: true, searchId }`);
-    `InstallEditorOperations` paints editor inset view zones through the
-    exposed `IWebviewService` (`Webview`/`WebviewService`); and
-    `InstallUIRequests` handles the dedicated `sky://quickpick/hide` /
-    `sky://input-box/hide` channels (`hide()` keeps the session, `dispose()`
-    removes it), with the 19 dead forward-compat quick-input alias listeners
-    removed. Wave 13 bridge depth: `InstallEditorOperations` registers
-    `sky://editor/tab-close` / `sky://editor/tab-group-close` and closes
-    through the exposed `EditorGroups` (`closeEditors` / `closeAllEditors` /
-    `removeGroup`), and its tab snapshot sends the per-tab `AnyInputDto`
-    `input` descriptor (`DescribeTabInput` covers every `TabInputKind`);
-    `InstallComments` replays Mountain's state through
-    `sky:comments:snapshot` (`CommentsProvider::CommentsSnapshot`) on install
-    and `cel:services-ready`; `InstallNotebooks` forwards
+    `InstallEditorOperations` paints editor inset view zones through the exposed
+    `IWebviewService` (`Webview`/`WebviewService`); and `InstallUIRequests`
+    handles the dedicated `sky://quickpick/hide` / `sky://input-box/hide`
+    channels (`hide()` keeps the session, `dispose()` removes it), with the
+    bridge omitting 19 dead forward-compat quick-input alias listeners. Bridge
+    depth: `InstallEditorOperations` registers `sky://editor/tab-close` /
+    `sky://editor/tab-group-close` and closes through the exposed `EditorGroups`
+    (`closeEditors` / `closeAllEditors` / `removeGroup`), and its tab snapshot
+    sends the per-tab `AnyInputDto` `input` descriptor (`DescribeTabInput`
+    covers every `TabInputKind`); `InstallComments` replays Mountain's state
+    through `sky:comments:snapshot` (`CommentsProvider::CommentsSnapshot`) on
+    install and `cel:services-ready`; `InstallNotebooks` forwards
     `sky://notebook/editor-properties-changed` / `document-changed` to
     `ExtHostNotebookEditors$acceptEditorPropertiesChanged` and
     `ExtHostNotebookDocuments$acceptModelChanged`; `InstallTreeView` emits the
     workbench `{ light, dark }` icon pair from Cocoon's `iconDark`; and
-    `InstallLanguageFeatures` registers `WorkspaceSymbolProvider` on the
-    exposed `WorkspaceSymbolProviderRegistry` for quick open.
-    `workspace.save(uri)` / `saveAs(uri)` target `ITextFileService` through the
-    exposed `TextFileService` / `textFileService`.
-    Wave 14 bridge depth: `InstallEditorAndOutput.EditorOpenDocument` accepts
-    the `{ RequestIdentifier, Payload }` wrapper and bare `{ uri, viewColumn }`
+    `InstallLanguageFeatures` registers `WorkspaceSymbolProvider` on the exposed
+    `WorkspaceSymbolProviderRegistry` for quick open. `workspace.save(uri)` /
+    `saveAs(uri)` target `ITextFileService` through the exposed
+    `TextFileService` / `textFileService`. Bridge depth:
+    `InstallEditorAndOutput.EditorOpenDocument` accepts the
+    `{ RequestIdentifier, Payload }` wrapper and bare `{ uri, viewColumn }`
     objects, resolves the round-trip once, sends external schemes
     (`http`/`https`/`mailto`/…) to `nativeHost:openExternal`, and opens
     `file`/`untitled` documents through `_workbench.open` (falling back to
@@ -254,27 +252,27 @@ graph LR
     column (function name/condition, data id/label); TreeView `PendingAttach`
     retries until the view resolves; task completion matches workbench
     id/identifier before an unambiguous name; inline completions forward the
-    whole annotated reply; SCM applies input-box edits through `applyEdits`;
-    and test ranges use the exposed `Range` service.
-    Wave 15 bridge depth: `InstallNotebooks` consumes
+    whole annotated reply; SCM applies input-box edits through `applyEdits`; and
+    test ranges use the exposed `Range` service. Bridge depth:
+    `InstallNotebooks` consumes
     `sky://notebook/kernel-registered|updated|removed|affinity`, mirrors each
     Mountain kernel, registers it with `INotebookKernelService`, applies
     affinity, forwards selection to
     `ExtHostNotebookKernels$acceptNotebookAssociation` and executes/cancels
     through `ExtHostNotebookKernels$executeCells`/`$cancelCells`; workbench
-    notebook model listeners forward cell edits (kinds 1/2/5/7/10/12/13, kind
-    11 as `newMetadata`) to `ExtHostNotebookDocuments$acceptModelChanged`;
+    notebook model listeners forward cell edits (kinds 1/2/5/7/10/12/13, kind 11
+    as `newMetadata`) to `ExtHostNotebookDocuments$acceptModelChanged`;
     `InstallComments` caches `ExtHostComments$provideCommentingRanges` per
-    controller/document and handles notebook-cell comments; `InstallSimpleRelays`
-    maps dialog options (`title`, `defaultUri`/`defaultPath`,
-    `filters`/`filterList`, `properties`, labels) onto `IFileDialogService`
-    with the native fallback and renders modal notifications through
-    `Dialog.prompt`. Mountain counterparts: kernel DTO/affinity state in
-    `MainThreadNotebooks`, `ResolveLanguage`/`ResolveUriScheme` in
-    `EnvironmentProvider` and `InitData`, `SendDefaultProfileAtInit`/`land.default`
-    in `TerminalProvider`, tunnel-resolved `UriComponents` replies for
-    `asExternalUri`, unknown-handle refusals in SCM, and Linux `notify-send`
-    in `NativeHost::HostMisc`.
+    controller/document and handles notebook-cell comments;
+    `InstallSimpleRelays` maps dialog options (`title`,
+    `defaultUri`/`defaultPath`, `filters`/`filterList`, `properties`, labels)
+    onto `IFileDialogService` with the native fallback and renders modal
+    notifications through `Dialog.prompt`. Mountain counterparts: kernel
+    DTO/affinity state in `MainThreadNotebooks`,
+    `ResolveLanguage`/`ResolveUriScheme` in `EnvironmentProvider` and
+    `InitData`, `SendDefaultProfileAtInit`/`land.default` in `TerminalProvider`,
+    tunnel-resolved `UriComponents` replies for `asExternalUri`, unknown-handle
+    refusals in SCM, and Linux `notify-send` in `NativeHost::HostMisc`.
 
 - **Generated Channel Inventory.**
 
@@ -282,10 +280,10 @@ graph LR
     `Maintain Codegen Sync` and mirrors every `Mountain.emit("sky://...")` call
     site. It holds a `SkyChannelName` union of 186 entries, including the nine
     `sky://notebook/*` rows - `opened`, `closed`, `cell-status-bar`,
-    `document-changed`, `editor-properties-changed` plus the four wave-15
-    kernel rows `kernel-registered`, `kernel-updated`, `kernel-removed` and
+    `document-changed`, `editor-properties-changed` plus the four kernel rows
+    `kernel-registered`, `kernel-updated`, `kernel-removed` and
     `kernel-affinity` - emitted by Mountain's `MainThreadNotebooks` (`opened`
-    also by `NotebookProvider`) and the wave-13 `sky://editor/tab-close` /
+    also by `NotebookProvider`) and the `sky://editor/tab-close` /
     `tab-group-close` rows, each marked with whether Sky has a listener
     installed. It is autogenerated - never edited by hand. The extractor
     resolves an `Emit*` helper whose channel is argument 1
@@ -295,28 +293,27 @@ graph LR
     those rows (`customEditor/saved`, `editor/apply-text-edits`,
     `webview/dispose`, `editor/openDocument`, `command/execute`,
     `window/showTextDocument`) carry their real emitter files without manual
-    overrides.
-    Wave 16 code edits: `InstallLanguageFeatures.ts` forwards Monaco's
-    `_LastResultId` for semantic tokens (task-156) and `InstallSearch.ts`
-    carries a doc correction (task-158). Wave 16 provenance note: `EmittedFrom`
-    is a syntactic scan, so it still
-    lists the legacy typed gRPC handler files under
+    overrides. `InstallLanguageFeatures.ts` forwards Monaco's `_LastResultId`
+    for semantic tokens and `InstallSearch.ts` carries a doc correction.
+    Provenance note: `EmittedFrom` is a syntactic scan, so it still lists the
+    legacy typed gRPC handler files under
     `Element/Mountain/Configuration/Source/RPC/CocoonService/` even though
     `Vine.proto`'s `CocoonService` exposes only the four generic RPCs and no
     live path calls them. `sky://task/execute` and `sky://task/terminate` are
     emitted only by those legacy files and therefore have no live emitter; the
     channel rows and the count (186) are unchanged. Live task execution emits
     `sky://task/completed` through the shared Track task flow. Verification
-    debt: the wave-16 edits are static-only; no build, typecheck or test was
-    run in this wave.
+    status: these edits are static-only; no build, typecheck or test has
+    exercised them.
 
 - **Services Bag, Output Registry and Tree Drag/Drop.**
 
-    `Source/Function/Sky/Bridge/Services.d.ts` declares the full `__CEL_SERVICES__`
-    bag and `GetServices` provides the aliases used by bridge submodules; the
-    output registry (`OutputChannels`) is wired into the workbench output panel.
-    A tree drag/drop controller translates `tree.handleDrag` / `tree.handleDrop` /
-    `tree.releaseDragOperation` into the workbench tree API.
+    `Source/Function/Sky/Bridge/Services.d.ts` declares the full
+    `__CEL_SERVICES__` bag and `GetServices` provides the aliases used by bridge
+    submodules; the output registry (`OutputChannels`) is wired into the
+    workbench output panel. A tree drag/drop controller translates
+    `tree.handleDrag` / `tree.handleDrop` / `tree.releaseDragOperation` into the
+    workbench tree API.
 
 - **Workbench Lifecycle and Bundled RouteShell.**
 
@@ -479,49 +476,49 @@ graph LR
 
 **Connection paths:**
 
-| Path                                  | Protocol                            | Use Case                                                                        |
-| ------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------- |
-| `Sky` → `Mountain` via `SkyBridge`    | `Tauri` `sky://` events + `invoke`  | Command dispatch, UI state sync, notifications                                  |
-| `Sky` → `@codeeditorland/rest`        | Package-resolved static tree        | Load the `VS Code` workbench tree and extensions                                |
-| `Sky` → `Wind`                        | Package dependency + direct calls   | Consume the `Electron`→`Tauri` compatibility layer and route catalog            |
-| `Sky` → `Wind/Target/IPC/SkyEvent.js` | TypeScript import                   | Channel names - the TS mirror of `Common/IPC/SkyEvent.rs`                       |
-| `Wind` → `Mountain`                   | `Tauri` `invoke`                    | IPC command invocation                                                          |
-| `Mountain` → `Sky`                    | `Tauri` emit `sky://`               | Backend-to-frontend events (186 generated channels)                             |
-| `workbench` → `SkyBridge`             | `window.__celBridge` object         | Forward workbench requests to Mountain                                          |
-| `Node` shell → Rest server            | `Placement` row applied by Maintain | `out/vs/code/browser/workbench/workbench.html`                                  |
+| Path                                  | Protocol                            | Use Case                                                             |
+| ------------------------------------- | ----------------------------------- | -------------------------------------------------------------------- |
+| `Sky` → `Mountain` via `SkyBridge`    | `Tauri` `sky://` events + `invoke`  | Command dispatch, UI state sync, notifications                       |
+| `Sky` → `@codeeditorland/rest`        | Package-resolved static tree        | Load the `VS Code` workbench tree and extensions                     |
+| `Sky` → `Wind`                        | Package dependency + direct calls   | Consume the `Electron`→`Tauri` compatibility layer and route catalog |
+| `Sky` → `Wind/Target/IPC/SkyEvent.js` | TypeScript import                   | Channel names - the TS mirror of `Common/IPC/SkyEvent.rs`            |
+| `Wind` → `Mountain`                   | `Tauri` `invoke`                    | IPC command invocation                                               |
+| `Mountain` → `Sky`                    | `Tauri` emit `sky://`               | Backend-to-frontend events (186 generated channels)                  |
+| `workbench` → `SkyBridge`             | `window.__celBridge` object         | Forward workbench requests to Mountain                               |
+| `Node` shell → Rest server            | `Placement` row applied by Maintain | `out/vs/code/browser/workbench/workbench.html`                       |
 
 ---
 
 ## Key Components 🧩
 
-| Component              | Path                                                                                                                                                   | Description                                                                                                                                                                                                                                                                                            |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| index.astro            | `Source/pages/index.astro`                                                                                                                             | The app's own entry: selects a workbench layout from `Variant` or the four boolean flags, emits its own CSP                                                                                                                                                                                            |
-| Variant route          | `Source/pages/[...Variant].astro`                                                                                                                      | The only route that turns shells into pages; `getStaticPaths` emits the selected variant (and bundled shells when `Boot=true`)                                                                                                                                                                         |
-| Isolation              | `Source/pages/Isolation.astro`                                                                                                                         | Tauri isolation hook                                                                                                                                                                                                                                                                                   |
-| Variants               | `Source/Shell/Variants.ts`                                                                                                                             | The variant list, `Active()` resolution (`Variant`, then `Mountain`/`Electron`/`BrowserProxy`, default `Browser`)                                                                                                                                                                                      |
-| Shells                 | `Source/Shell/*.astro`                                                                                                                                 | Browser, BrowserProxy, Electron, Mountain, Node, Bundled/{Browser,Electron,Sessions,Workbench}, Mountain/WebviewHost                                                                                                                                                                                   |
-| Node Shell Declaration | `Source/Shell/Node.ts`                                                                                                                                 | `NodeShell`: `BaseSlot`, `Entry`, `Placement`, six `Slots`, `Style`, `TemplateFile` - read by the page and by Rest's placement                                                                                                                                                                         |
-| SkyBridge              | `Source/Function/Sky/Bridge.ts`                                                                                                                        | 2,039-line event router subscribing to `sky://` events from Mountain and routing them into the workbench                                                                                                                                                                                               |
+| Component              | Path                                                                                                                                                   | Description                                                                                                                                                                                                                                                                                                                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| index.astro            | `Source/pages/index.astro`                                                                                                                             | The app's own entry: selects a workbench layout from `Variant` or the four boolean flags, emits its own CSP                                                                                                                                                                                                                                                                          |
+| Variant route          | `Source/pages/[...Variant].astro`                                                                                                                      | The only route that turns shells into pages; `getStaticPaths` emits the selected variant (and bundled shells when `Boot=true`)                                                                                                                                                                                                                                                       |
+| Isolation              | `Source/pages/Isolation.astro`                                                                                                                         | Tauri isolation hook                                                                                                                                                                                                                                                                                                                                                                 |
+| Variants               | `Source/Shell/Variants.ts`                                                                                                                             | The variant list, `Active()` resolution (`Variant`, then `Mountain`/`Electron`/`BrowserProxy`, default `Browser`)                                                                                                                                                                                                                                                                    |
+| Shells                 | `Source/Shell/*.astro`                                                                                                                                 | Browser, BrowserProxy, Electron, Mountain, Node, Bundled/{Browser,Electron,Sessions,Workbench}, Mountain/WebviewHost                                                                                                                                                                                                                                                                 |
+| Node Shell Declaration | `Source/Shell/Node.ts`                                                                                                                                 | `NodeShell`: `BaseSlot`, `Entry`, `Placement`, six `Slots`, `Style`, `TemplateFile` - read by the page and by Rest's placement                                                                                                                                                                                                                                                       |
+| SkyBridge              | `Source/Function/Sky/Bridge.ts`                                                                                                                        | 2,039-line event router subscribing to `sky://` events from Mountain and routing them into the workbench                                                                                                                                                                                                                                                                             |
 | SkyBridge Submodules   | `Source/Function/Sky/Bridge/`                                                                                                                          | Per-concern installers: boot marks, commands, comments, dead channels, debug, diagnostics, editor/output, fan-out, inline completions, language features, progress/terminal/workspace, SCM, search, simple relays, statusbar, tasks/decorations, tests, tree view, UI requests, webview, plus `Notification`, `OutputChannels`, `ProbeServices`, `Progress`, `Relay`, `ReplayEvents` |
-| Generated Channels     | `Source/Function/Generated/SkyChannels.ts`                                                                                                             | Autogenerated `SkyChannelName` union: 186 `sky://` entries with listener coverage                                                                                                                                                                                                                      |
-| Polyfills              | `Source/Function/Polyfill/`                                                                                                                            | `Claim.ts`, `Tauri.ts`, `Telemetry.ts`, `File/Protocol/Shim.ts`, `IPC/Renderer/Shim.ts`, `Process/Polyfill.ts`                                                                                                                                                                                         |
-| Electron Workbench     | `Source/Workbench/Electron/`                                                                                                                           | A3 variant: `Layout.astro`, `Bootstrap.ts`, `Polyfills.ts`, `Workbench.ts`, `OTELBridge.ts`, `Traceparent/`, `Wind/Preload.ts` (PostHog is decommissioned)                                                                                                                                             |
-| BrowserProxy Workbench | `Source/Workbench/BrowserProxy/`                                                                                                                       | A1 variant: `Layout.astro`, `Workbench.ts`, `Services/Proxy.ts`, `Wind/Preload.ts`                                                                                                                                                                                                                     |
-| Mountain Workbench     | `Source/Workbench/Mountain.astro`                                                                                                                      | A2 variant: `NLS`, `TelemetryBridge` and phase advance before the workbench import                                                                                                                                                                                                                     |
-| Manifest Workbench     | `Source/Workbench/Manifest.astro`                                                                                                                      | Manifest-mode shell: renders NLS/telemetry/phase/preload/bootstrap/SkyBridge overlays around `manifest.base + manifest.entry`; requires `LAND_REST_BUNDLE_MANIFEST`                                                                                                                                     |
-| Bundled Workbench      | `Source/Workbench/Bundled/`                                                                                                                            | Pre-compiled entries: Browser, Electron, Sessions, Workbench                                                                                                                                                                                                                                           |
-| Rest Bundle            | `Source/Function/RestBundle.ts`                                                                                                                        | Build-time reader/validator for `land.rest.bundle.v1`: `ReadRestBundle`, `ValidateRestBundleManifest`, `RestBundleRuntime`, `CopyRestBundle`                                                                                                                                                          |
-| Base Layout            | `Source/Function/Markup/Base.astro`                                                                                                                    | Document skeleton, manifest link, `_VSCODE_FILE_ROOT`, `__name` helper, `Meta`/`Meta` slot                                                                                                                                                                                                             |
-| Meta                   | `Source/Function/Meta.astro`                                                                                                                           | Meta tag component                                                                                                                                                                                                                                                                                     |
-| Shared                 | `Source/Function/Shared.ts`                                                                                                                            | Cache busting and the `On` debug toggle                                                                                                                                                                                                                                                                |
-| Debug                  | `Source/Function/Debug.ts`                                                                                                                             | `External`, `Host`, `Link`, `On` build context helpers                                                                                                                                                                                                                                                 |
-| Build Script           | `Source/Function/BuildWithMemory.js`                                                                                                                   | Node wrapper that raises the heap limit for the copy/build step                                                                                                                                                                                                                                        |
-| astro.config.ts        | `astro.config.ts`                                                                                                                                      | 1,044-line `Astro` + `Vite` configuration: `outDir`, `publicDir`, port 9999, Inline/Compress, Rest resolution, manifest mode, `astro:build:done` bundle copy/modulepreload |
-| Smoke Test             | `Source/Function/SmokeTest/`                                                                                                                           | Smoke test utilities                                                                                                                                                                                                                                                                                   |
-| Tests                  | `Test/BuildOpenArg.test.ts`, `Test/GeneratedSurface.test.ts`, `Test/ContentSecurityPolicy.test.ts`, `Test/Boundary.test.ts`, `Test/RouteShell.test.ts` | `vitest` suite pinning `BuildOpenArg` URI normalisation across Sky → Cocoon → extension, generated surface registry/override defaults, CSP, the product-plane boundary and the `RouteShell` route → shell → page selection                                                                             |
-| env.d.ts               | `Source/env.d.ts`                                                                                                                                      | `TypeScript` environment declarations                                                                                                                                                                                                                                                                  |
-| Template               | `Template.rs`                                                                                                                                          | The Element index card (`Land/Element/README.md`) composed with Topcoat's `view!`                                                                                                                                                                                                                      |
+| Generated Channels     | `Source/Function/Generated/SkyChannels.ts`                                                                                                             | Autogenerated `SkyChannelName` union: 186 `sky://` entries with listener coverage                                                                                                                                                                                                                                                                                                    |
+| Polyfills              | `Source/Function/Polyfill/`                                                                                                                            | `Claim.ts`, `Tauri.ts`, `Telemetry.ts`, `File/Protocol/Shim.ts`, `IPC/Renderer/Shim.ts`, `Process/Polyfill.ts`                                                                                                                                                                                                                                                                       |
+| Electron Workbench     | `Source/Workbench/Electron/`                                                                                                                           | A3 variant: `Layout.astro`, `Bootstrap.ts`, `Polyfills.ts`, `Workbench.ts`, `OTELBridge.ts`, `Traceparent/`, `Wind/Preload.ts` (PostHog is decommissioned)                                                                                                                                                                                                                           |
+| BrowserProxy Workbench | `Source/Workbench/BrowserProxy/`                                                                                                                       | A1 variant: `Layout.astro`, `Workbench.ts`, `Services/Proxy.ts`, `Wind/Preload.ts`                                                                                                                                                                                                                                                                                                   |
+| Mountain Workbench     | `Source/Workbench/Mountain.astro`                                                                                                                      | A2 variant: `NLS`, `TelemetryBridge` and phase advance before the workbench import                                                                                                                                                                                                                                                                                                   |
+| Manifest Workbench     | `Source/Workbench/Manifest.astro`                                                                                                                      | Manifest-mode shell: renders NLS/telemetry/phase/preload/bootstrap/SkyBridge overlays around `manifest.base + manifest.entry`; requires `LAND_REST_BUNDLE_MANIFEST`                                                                                                                                                                                                                  |
+| Bundled Workbench      | `Source/Workbench/Bundled/`                                                                                                                            | Pre-compiled entries: Browser, Electron, Sessions, Workbench                                                                                                                                                                                                                                                                                                                         |
+| Rest Bundle            | `Source/Function/RestBundle.ts`                                                                                                                        | Build-time reader/validator for `land.rest.bundle.v1`: `ReadRestBundle`, `ValidateRestBundleManifest`, `RestBundleRuntime`, `CopyRestBundle`                                                                                                                                                                                                                                         |
+| Base Layout            | `Source/Function/Markup/Base.astro`                                                                                                                    | Document skeleton, manifest link, `_VSCODE_FILE_ROOT`, `__name` helper, `Meta`/`Meta` slot                                                                                                                                                                                                                                                                                           |
+| Meta                   | `Source/Function/Meta.astro`                                                                                                                           | Meta tag component                                                                                                                                                                                                                                                                                                                                                                   |
+| Shared                 | `Source/Function/Shared.ts`                                                                                                                            | Cache busting and the `On` debug toggle                                                                                                                                                                                                                                                                                                                                              |
+| Debug                  | `Source/Function/Debug.ts`                                                                                                                             | `External`, `Host`, `Link`, `On` build context helpers                                                                                                                                                                                                                                                                                                                               |
+| Build Script           | `Source/Function/BuildWithMemory.js`                                                                                                                   | Node wrapper that raises the heap limit for the copy/build step                                                                                                                                                                                                                                                                                                                      |
+| astro.config.ts        | `astro.config.ts`                                                                                                                                      | 1,044-line `Astro` + `Vite` configuration: `outDir`, `publicDir`, port 9999, Inline/Compress, Rest resolution, manifest mode, `astro:build:done` bundle copy/modulepreload                                                                                                                                                                                                           |
+| Smoke Test             | `Source/Function/SmokeTest/`                                                                                                                           | Smoke test utilities                                                                                                                                                                                                                                                                                                                                                                 |
+| Tests                  | `Test/BuildOpenArg.test.ts`, `Test/GeneratedSurface.test.ts`, `Test/ContentSecurityPolicy.test.ts`, `Test/Boundary.test.ts`, `Test/RouteShell.test.ts` | `vitest` suite pinning `BuildOpenArg` URI normalisation across Sky → Cocoon → extension, generated surface registry/override defaults, CSP, the product-plane boundary and the `RouteShell` route → shell → page selection                                                                                                                                                           |
+| env.d.ts               | `Source/env.d.ts`                                                                                                                                      | `TypeScript` environment declarations                                                                                                                                                                                                                                                                                                                                                |
+| Template               | `Template.rs`                                                                                                                                          | The Element index card (`Land/Element/README.md`) composed with Topcoat's `view!`                                                                                                                                                                                                                                                                                                    |
 
 ```mermaid
 graph TB
@@ -624,12 +621,12 @@ Sky/
 `Wind`'s `Electron` → `Tauri` compatibility layer. It connects the user
 interface to the `Mountain` backend through `Tauri`'s IPC and event system.
 
-| Role                   | Description                                                                                                                                                                                                     |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Depends on**         | `Wind` (`Electron`→`Tauri` compatibility layer and route catalog), `@codeeditorland/rest` (workbench tree), `@codeeditorland/common`, `@codeeditorland/worker`, `Mountain` (backend via `Tauri` IPC)            |
-| **Consumed by**        | End users (the editor UI); `Mountain` bundles `Sky/Target` into the app resources                                                                                                                               |
-| **Protocol**           | `Tauri` IPC (`invoke` + `listen`), `sky://` `Tauri` events                                                                                                                                                      |
-| **Correlated Element** | `Cocoon` (vanilla `VS Code` extension host hosted from `Rest`, single-process)                                                                                                                                  |
+| Role                   | Description                                                                                                                                                                                          |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Depends on**         | `Wind` (`Electron`→`Tauri` compatibility layer and route catalog), `@codeeditorland/rest` (workbench tree), `@codeeditorland/common`, `@codeeditorland/worker`, `Mountain` (backend via `Tauri` IPC) |
+| **Consumed by**        | End users (the editor UI); `Mountain` bundles `Sky/Target` into the app resources                                                                                                                    |
+| **Protocol**           | `Tauri` IPC (`invoke` + `listen`), `sky://` `Tauri` events                                                                                                                                           |
+| **Correlated Element** | `Cocoon` (vanilla `VS Code` extension host hosted from `Rest`, single-process)                                                                                                                       |
 
 `Sky` communicates with `Mountain` via `SkyBridge`'s `sky://` `Tauri` event
 channels and `Wind`'s `invoke` IPC. It loads the `VS Code` workbench tree from
@@ -656,22 +653,22 @@ sequenceDiagram
 
 ### Integration 🔗
 
-| Consumer        | How Sky Is Used                                                                                                                                     |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Mountain** ⛰️ | Bundles `Sky/Target/{index.html,_astro,Favicon,Isolation,Manifest.json,product.json}` into the app resources; hosts the WebView                     |
-| **Wind** 🍃      | Provides the `Electron`→`Tauri` compatibility layer Sky consumes, the route catalog, and the `SkyEvent` table (`Target/IPC/SkyEvent.js`)          |
-| **Rest** 🌊      | Publishes the `Target/Microsoft/VSCode` workbench tree Sky resolves through the `@codeeditorland/rest` package                                      |
-| **Cocoon** 🦋    | The correlated frontend element; receives `Sky` → `Cocoon` requests via the workbench and `BuildOpenArg` URI normalisation                          |
-| **Worker**      | Ships `Worker.js` into `Static/Application/` for workbench worker contexts                                                                          |
+| Consumer        | How Sky Is Used                                                                                                                                                        |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Mountain** ⛰️ | Bundles `Sky/Target/{index.html,_astro,Favicon,Isolation,Manifest.json,product.json}` into the app resources; hosts the WebView                                        |
+| **Wind** 🍃     | Provides the `Electron`→`Tauri` compatibility layer Sky consumes, the route catalog, and the `SkyEvent` table (`Target/IPC/SkyEvent.js`)                               |
+| **Rest** 🌊     | Publishes the `Target/Microsoft/VSCode` workbench tree Sky resolves through the `@codeeditorland/rest` package                                                         |
+| **Cocoon** 🦋   | The correlated frontend element; receives `Sky` → `Cocoon` requests via the workbench and `BuildOpenArg` URI normalisation                                             |
+| **Worker**      | Ships `Worker.js` into `Static/Application/` for workbench worker contexts                                                                                             |
 | **Maintain**    | `prepublishOnly` runs `Maintain Pages --Variant` and supplies the `LAND_REST_BUNDLE_*` handoff; `astro:build:done` copies the manifest's bundle files in manifest mode |
-| **Tauri**       | Provides the window, `invoke`, `listen` and `sky://` event transport                                                                                |
+| **Tauri**       | Provides the window, `invoke`, `listen` and `sky://` event transport                                                                                                   |
 
 ### Channel Authority 🧭
 
 `sky://` is the only channel vocabulary, and it is owned upstream:
 
 - `Source/Function/Generated/SkyChannels.ts` - autogenerated by
-`Maintain Codegen Sync`; the `SkyChannelName` union holds 186 entries, each
+  `Maintain Codegen Sync`; the `SkyChannelName` union holds 186 entries, each
   marked with whether Sky has a listener.
 - `SkyEvent` - imported from `@codeeditorland/wind/Target/IPC/SkyEvent.js`, the
   TS mirror of `Common/IPC/SkyEvent.rs`, so a rename on the Rust side fails the
@@ -784,20 +781,20 @@ pnpm run type-check
 
 ### Key Dependencies 🧩
 
-| Package                  | Version  | Purpose                                                                      |
-| ------------------------ | -------- | ---------------------------------------------------------------------------- |
-| `astro`                  | `7.5.2`  | UI framework                                                                 |
-| `vite`                   | `8.4.4`  | Module bundler                                                               |
-| `typescript`             | `7.0.2`  | Type checking                                                                |
-| `@codeeditorland/wind`   | `0.0.1`  | `Wind` `Electron`→`Tauri` compatibility layer, route catalog and `SkyEvent`  |
-| `@codeeditorland/rest`   | `0.0.1`  | `Rest` `VS Code` workbench tree                                              |
-| `@codeeditorland/common` | `0.0.6`  | Shared IPC type definitions                                                  |
-| `@codeeditorland/worker` | `0.0.1`  | `Worker` web worker implementations                                          |
-| `@playform/build`        | `0.3.6`  | Build pipeline integration                                                   |
-| `@playform/compress`     | `0.2.6`  | Post-build HTML/CSS/JS compression                                           |
-| `@playform/inline`       | `0.1.4`  | Inline critical assets                                                       |
-| `@astrojs/compiler-rs`   | `0.6.0`  | Rust Astro compiler (dev)                                                    |
-| `@astrojs/ts-plugin`     | `1.11.1` | Astro TypeScript plugin (dev)                                                |
+| Package                  | Version  | Purpose                                                                     |
+| ------------------------ | -------- | --------------------------------------------------------------------------- |
+| `astro`                  | `7.5.2`  | UI framework                                                                |
+| `vite`                   | `8.4.4`  | Module bundler                                                              |
+| `typescript`             | `7.0.2`  | Type checking                                                               |
+| `@codeeditorland/wind`   | `0.0.1`  | `Wind` `Electron`→`Tauri` compatibility layer, route catalog and `SkyEvent` |
+| `@codeeditorland/rest`   | `0.0.1`  | `Rest` `VS Code` workbench tree                                             |
+| `@codeeditorland/common` | `0.0.6`  | Shared IPC type definitions                                                 |
+| `@codeeditorland/worker` | `0.0.1`  | `Worker` web worker implementations                                         |
+| `@playform/build`        | `0.3.6`  | Build pipeline integration                                                  |
+| `@playform/compress`     | `0.2.6`  | Post-build HTML/CSS/JS compression                                          |
+| `@playform/inline`       | `0.1.4`  | Inline critical assets                                                      |
+| `@astrojs/compiler-rs`   | `0.6.0`  | Rust Astro compiler (dev)                                                   |
+| `@astrojs/ts-plugin`     | `1.11.1` | Astro TypeScript plugin (dev)                                               |
 
 ---
 
@@ -820,16 +817,16 @@ pnpm run type-check
 
 `Sky` is designed to be compatible with:
 
-| Target                 | Integration                                                                                                                                   |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Wind**               | Consumes the `Electron`→`Tauri` compatibility layer within the same `Tauri` WebView; the route catalog resolves through this dependency      |
-| **Mountain**           | Connects via `SkyBridge` `sky://` `Tauri` events and `invoke` IPC                                                                             |
-| **Cocoon**             | Shares the `Tauri` WebView; correlated frontend element for extension hosting                                                                 |
-| **Rest**               | Loads the `VS Code` workbench tree from the `@codeeditorland/rest` package                                                                    |
-| **Worker**             | Integrates service worker for caching, offline support, and dynamic CSS loading                                                               |
-| **VS Code Extensions** | Renders extension-contributed UI (webviews, status bar items, tree views) with native fidelity                                                |
-| **Tauri v2**           | Built against `Tauri` v2 API for window management and IPC                                                                                    |
-| **Node / Rest server** | `Shell/Node.astro` renders the workbench template Rest places at `out/vs/code/browser/workbench/workbench.html`                               |
+| Target                 | Integration                                                                                                                             |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **Wind**               | Consumes the `Electron`→`Tauri` compatibility layer within the same `Tauri` WebView; the route catalog resolves through this dependency |
+| **Mountain**           | Connects via `SkyBridge` `sky://` `Tauri` events and `invoke` IPC                                                                       |
+| **Cocoon**             | Shares the `Tauri` WebView; correlated frontend element for extension hosting                                                           |
+| **Rest**               | Loads the `VS Code` workbench tree from the `@codeeditorland/rest` package                                                              |
+| **Worker**             | Integrates service worker for caching, offline support, and dynamic CSS loading                                                         |
+| **VS Code Extensions** | Renders extension-contributed UI (webviews, status bar items, tree views) with native fidelity                                          |
+| **Tauri v2**           | Built against `Tauri` v2 API for window management and IPC                                                                              |
+| **Node / Rest server** | `Shell/Node.astro` renders the workbench template Rest places at `out/vs/code/browser/workbench/workbench.html`                         |
 
 ---
 

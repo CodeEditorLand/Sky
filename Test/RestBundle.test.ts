@@ -28,46 +28,48 @@ import {
 const Sha = "0".repeat(64);
 
 const BundledManifest = (VscodeFileRoot: string) => ({
-	schema: "land.rest.bundle.v1",
-	variant: "electron",
-	mode: "bundled",
 	base: "/RestBundle/electron/",
 	entry: "workbench.entry.js",
 	files: [
 		{
-			path: "workbench.entry.js",
-			kind: "entry",
 			bytes: 1,
+			kind: "entry",
+			path: "workbench.entry.js",
 			sha256: Sha,
 		},
 	],
+	mode: "bundled",
 	runtime: {
-		vscodeFileRoot: VscodeFileRoot,
-		workerBase: "/Worker.js",
 		nls: "/Static/Application/vs/nls.js",
 		product: "/Static/Application/product.json",
+		vscodeFileRoot: VscodeFileRoot,
+		workerBase: "/Worker.js",
 	},
+	schema: "land.rest.bundle.v1",
+	variant: "electron",
 });
 
 const ModulesManifest = () => ({
-	schema: "land.rest.bundle.v1",
-	variant: "workbench",
-	mode: "modules",
 	base: "/Static/Application/",
 	entry: "vs/code/browser/workbench/workbench.js",
 	files: [],
+	mode: "modules",
 	runtime: { vscodeFileRoot: "/Static/Application/" },
+	schema: "land.rest.bundle.v1",
+	variant: "workbench",
 });
 
 describe("RestBundle", () => {
 	it("accepts the bundled bundle mount as runtime.vscodeFileRoot", () => {
 		const Manifest = ValidateRestBundleManifest(
 			BundledManifest("/RestBundle/electron/"),
+
 			"/Bundle/electron/manifest.json",
 		);
 
 		const Runtime = RestBundleRuntime(
 			Manifest,
+
 			"/Bundle/electron/manifest.json",
 		);
 
@@ -84,6 +86,7 @@ describe("RestBundle", () => {
 		expect(() =>
 			ValidateRestBundleManifest(
 				BundledManifest("/Static/Application/"),
+
 				"/Bundle/electron/manifest.json",
 			),
 		).toThrow(/must be under base/);
@@ -92,11 +95,13 @@ describe("RestBundle", () => {
 	it("rebases a bundled root below base", () => {
 		const Manifest = ValidateRestBundleManifest(
 			BundledManifest("/RestBundle/electron/vs/"),
+
 			"/Bundle/electron/manifest.json",
 		);
 
 		const Runtime = RestBundleRuntime(
 			Manifest,
+
 			"/Bundle/electron/manifest.json",
 		);
 
@@ -106,11 +111,13 @@ describe("RestBundle", () => {
 	it("resolves a relative bundled root against base", () => {
 		const Manifest = ValidateRestBundleManifest(
 			BundledManifest("vs/"),
+
 			"/Bundle/electron/manifest.json",
 		);
 
 		const Runtime = RestBundleRuntime(
 			Manifest,
+
 			"/Bundle/electron/manifest.json",
 		);
 
@@ -120,11 +127,13 @@ describe("RestBundle", () => {
 	it("keeps the modules-mode root unrebased", () => {
 		const Manifest = ValidateRestBundleManifest(
 			ModulesManifest(),
+
 			"/Static/Application/manifest.json",
 		);
 
 		const Runtime = RestBundleRuntime(
 			Manifest,
+
 			"/Static/Application/manifest.json",
 		);
 

@@ -43,7 +43,6 @@ type ResolveUIRequest = (RequestID: string, Result: unknown) => unknown;
 
 /** Workbench surface used by the editor bridge. */
 interface Workbench {
-
 	/** Workbench command service. */
 	commands: { executeCommand: (id: string, ...args: unknown[]) => any };
 
@@ -71,7 +70,6 @@ export default async (Dependencies: {
 
 	OutputChannels: Map<string, string[]>;
 }): Promise<void> => {
-
 	const {
 		Register,
 
@@ -123,7 +121,6 @@ export default async (Dependencies: {
 					const Scheme = Raw._scheme ?? Raw.scheme ?? "file";
 
 					if (URICtor?.from)
-
 						return URICtor.from({
 							authority: Raw._authority ?? Raw.authority ?? "",
 							path: Raw._path ?? Raw.path ?? "",
@@ -204,10 +201,8 @@ export default async (Dependencies: {
 				ExtractURIString(Entry?.uri);
 
 			const TextEdits: any[] = Array.isArray(Entry?.edits)
-
 				? Entry.edits
 				: Array.isArray(Entry?.textEdits)
-
 					? Entry.textEdits
 					: [];
 
@@ -307,19 +302,33 @@ export default async (Dependencies: {
 	// `Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI.rs`.
 	const EditorOpenExternalSchemes = new Set([
 		"http",
+
 		"https",
+
 		"mailto",
+
 		"ftp",
+
 		"ftps",
+
 		"tel",
+
 		"callto",
+
 		"sms",
+
 		"ssh",
+
 		"slack",
+
 		"teams",
+
 		"zoommtg",
+
 		"x-github-client",
+
 		"github-windows",
+
 		"vsls",
 	]);
 
@@ -401,9 +410,13 @@ export default async (Dependencies: {
 
 		return {
 			authority: "",
+
 			fragment: Match[4] ?? "",
+
 			path: Match[2],
+
 			query: Match[3] ?? "",
+
 			scheme: Match[1],
 		};
 	};
@@ -504,13 +517,16 @@ export default async (Dependencies: {
 			const OpenCommand = Promise.resolve(
 				Wb.commands.executeCommand("_workbench.open", Target, [
 					Position,
+
 					{ preserveFocus: false },
 				]),
 			).catch(() =>
 				Promise.resolve(
 					Wb.commands.executeCommand(
 						"vscode.open",
+
 						Target,
+
 						ViewColumn === null ? undefined : ViewColumn,
 					),
 				),
@@ -839,13 +855,10 @@ export default async (Dependencies: {
 				};
 
 				const RawEditsSource: any[] = Array.isArray(Payload?.edits)
-
 					? Payload.edits
 					: Array.isArray(Payload?._edits)
-
 						? Payload._edits
 						: Array.isArray(Payload)
-
 							? Payload
 							: [];
 
@@ -902,7 +915,6 @@ export default async (Dependencies: {
 														RawRange.start?.line ??
 														0) + 1,
 											}
-
 										: {
 												endColumn: 1,
 												endLineNumber: 1,
@@ -942,10 +954,8 @@ export default async (Dependencies: {
 						const Resource = E.resource ?? E.uri;
 
 						const Edits = Array.isArray(E.edits)
-
 							? E.edits
 							: Array.isArray(E.textEdits)
-
 								? E.textEdits
 								: [];
 
@@ -1089,12 +1099,11 @@ export default async (Dependencies: {
 
 		const Payload = RawPayload?.Payload ?? RawPayload;
 
-		const URIValue =
-			Array.isArray(Payload)
-				? (Payload[0]?.uri ?? Payload[0] ?? null)
-				: typeof Payload === "string"
-					? Payload
-					: (Payload?.uri ?? null);
+		const URIValue = Array.isArray(Payload)
+			? (Payload[0]?.uri ?? Payload[0] ?? null)
+			: typeof Payload === "string"
+				? Payload
+				: (Payload?.uri ?? null);
 
 		const Options = Array.isArray(Payload)
 			? Payload[1] && typeof Payload[1] === "object"
@@ -1130,8 +1139,7 @@ export default async (Dependencies: {
 						: null;
 
 		const PreserveFocus =
-			Options.preserveFocus === true ||
-			Nested.preserveFocus === true;
+			Options.preserveFocus === true || Nested.preserveFocus === true;
 
 		const Pinned =
 			typeof Options.pinned === "boolean"
@@ -1243,9 +1251,7 @@ export default async (Dependencies: {
 				const Opened = await OpenExternalUri(URIString);
 
 				Resolve(
-					Opened
-						? { uri: URIString, viewColumn: ViewColumn }
-						: null,
+					Opened ? { uri: URIString, viewColumn: ViewColumn } : null,
 				);
 
 				return;
@@ -1286,6 +1292,7 @@ export default async (Dependencies: {
 			try {
 				await Wb.commands.executeCommand("_workbench.open", Target, [
 					Position,
+
 					OpenOptions,
 				]);
 			} catch {
@@ -1342,10 +1349,8 @@ export default async (Dependencies: {
 		// Mountain wraps it: { RequestIdentifier, Payload: [left, right, title?, opts?] }
 		// but may also arrive unwrapped as a bare array for fire-and-forget paths.
 		const Args: unknown[] = Array.isArray(Payload)
-
 			? Payload
 			: Array.isArray(Payload?.args)
-
 				? Payload.args
 				: [];
 
@@ -1358,7 +1363,6 @@ export default async (Dependencies: {
 		const Options =
 			Args[3] != null && typeof Args[3] === "object"
 				? (Args[3] as Record<string, unknown>)
-
 				: {};
 
 		const ViewColumn = (Options as any)?.viewColumn ?? null;

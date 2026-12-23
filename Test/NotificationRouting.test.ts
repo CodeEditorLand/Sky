@@ -15,6 +15,10 @@
  * - `debug.addBreakpoints` / `debug.removeBreakpoints` fan back to
  *   `cocoon-main` as `$onDidChangeBreakpoints` with `{ added, changed: [],
  *   removed }`.
+ * - `debug.removeBreakpoints` matches by preserved id first, then URI +
+ *   1-based line + 0-based column for source breakpoints, function name plus
+ *   condition/hitCondition, and data id/label; Mountain's emitters carry the
+ *   matching `id`, `line`/`character`, `lineNumber`/`column` and `location`.
  * - `terminal.resize` routes to `TerminalResize` (legacy terminal id and
  *   dimension aliases).
  * - The channel mirrors agree on `sky://output/hide` and
@@ -58,15 +62,21 @@ const TerminalResize = Read(
 	"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/TerminalResize.rs",
 );
 
+const DebugBridge = Read(
+	"Element/Sky/Source/Function/Sky/Bridge/InstallDebug.ts",
+);
+
+const DebugEffect = Read(
+	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug.rs",
+);
+
 const SkyChannels = Read(
 	"Element/Sky/Source/Function/Generated/SkyChannels.ts",
 );
 
 const WindEvent = Read("Element/Wind/Source/IPC/SkyEvent.ts");
 
-const CommonEvent = Read(
-	"Element/Common/Configuration/Source/IPC/SkyEvent.rs",
-);
+const CommonEvent = Read("Element/Common/Configuration/Source/IPC/SkyEvent.rs");
 
 const Wire = "sky://output/hide";
 
@@ -74,8 +84,11 @@ describe("legacy generic notification routing", () => {
 	it("routes SCM notifications before the register_* language branch", () => {
 		for (const Method of [
 			"register_scm_provider",
+
 			"register_scm_resource_group",
+
 			"update_scm_group",
+
 			"unregister_scm_provider",
 		]) {
 			expect(Dispatcher, Method).toContain(`"${Method}" => {`);
@@ -161,9 +174,7 @@ describe("legacy generic notification routing", () => {
 
 		expect(WindEvent).toContain(`OutputHide: "${Wire}"`);
 
-		expect(CommonEvent).toMatch(
-			/OutputHide\s+=>\s+"sky:\/\/output\/hide"/,
-		);
+		expect(CommonEvent).toMatch(/OutputHide\s+=>\s+"sky:\/\/output\/hide"/);
 	});
 
 	it("channel mirrors agree on the decorations change wire", () => {
@@ -171,12 +182,76 @@ describe("legacy generic notification routing", () => {
 
 		expect(SkyChannels).toContain(`"Name": "${Decorations}"`);
 
-		expect(WindEvent).toContain(
-			`DecorationsChanged: "${Decorations}"`,
-		);
+		expect(WindEvent).toContain(`DecorationsChanged: "${Decorations}"`);
 
 		expect(CommonEvent).toMatch(
 			/DecorationsChanged\s+=>\s+"sky:\/\/decorations\/changed"/,
 		);
+	});
+
+	it("debug removeBreakpoints matches by id, then line and column", () => {
+		for (const Marker of [
+			"await Register(SkyEvent.DebugRemoveBreakpoints, (Payload: any) => {",
+
+			"const BreakpointPosition = (",
+
+			"Agnostic.lineNumber",
+
+			"RawColumn - 1",
+
+			"BpLine !== Position.Line + 1",
+
+			"const MatchSource = (",
+
+			"const MatchFunction = (Bp: any, Record: BreakpointRecord): boolean => {",
+
+			"const MatchData = (Bp: any, Record: BreakpointRecord): boolean => {",
+
+			"Bp?.getId?.() === Id",
+
+			"RemoveIds.add(Found)",
+
+			"RemoveFunctionIds.add(Found)",
+
+			"RemoveDataIds.add(Found)",
+
+			"DebugService.removeBreakpoints([...RemoveIds])",
+
+			"DebugService.removeFunctionBreakpoints(Id)",
+
+			"DebugService.removeDataBreakpoints(Id)",
+
+			"functionName ?? Record?.name",
+
+			"dataId ?? Record?.src?.dataId",
+		]) {
+			expect(DebugBridge, Marker).toContain(Marker);
+		}
+
+		for (const Marker of [
+			'"sky://debug/addBreakpoints"',
+
+			'"sky://debug/removeBreakpoints"',
+
+			'"character": Character,',
+
+			'"column": Character + 1,',
+
+			'"line": LineNumber,',
+
+			'"lineNumber": LineNumber + 1,',
+
+			'"location": {',
+
+			'Record["line"] = json!(ZeroLine);',
+
+			'Record["lineNumber"] = json!(Entry.line);',
+
+			'Record["character"] = json!(ZeroCharacter);',
+
+			'Record["column"] = json!(Column);',
+		]) {
+			expect(DebugEffect, Marker).toContain(Marker);
+		}
 	});
 });

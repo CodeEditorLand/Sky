@@ -31,8 +31,15 @@ const RestBundlePresent = RestBundle() !== null;
 // frontmatter for the full rationale.
 const BundledElectronLayout =
 	!RestBundlePresent && BundledList.includes("electron")
-	? (await import("../../Workbench/Bundled/Electron/Layout.astro")).default
-	: null;
+		? (await import("../../Workbench/Bundled/Electron/Layout.astro"))
+				.default
+		: null;
 ---
 
-<Layout>{RestBundlePresent ? <ManifestWorkbench /> : BundledElectronLayout ? <BundledElectronLayout /> : null}</Layout>
+<Layout>
+	{RestBundlePresent ? (
+		<ManifestWorkbench />
+	) : BundledElectronLayout ? (
+		<BundledElectronLayout />
+	) : null}
+</Layout>

@@ -4,7 +4,6 @@
 // `__CEL_SERVICES__` bag without each redeclaring it.
 
 interface CelServicesProbe {
-
 	/** Any other exposed service. */
 	[key: string]: unknown;
 
@@ -281,14 +280,15 @@ interface CelServicesProbe {
 
 /** The subset of `ITextFileService` the Sky bridge calls to save by URI. */
 interface CelTextFileServiceLike {
-
 	/** Save the resource's working copy; resolves the saved URI or `undefined`. */
 	save?: (Resource: unknown, Options?: unknown) => Promise<unknown>;
 
 	/** Save the resource under a new target; resolves the target URI or `undefined` when cancelled. */
 	saveAs?: (
 		Source: unknown,
+
 		Target?: unknown,
+
 		Options?: unknown,
 	) => Promise<unknown>;
 }
@@ -301,7 +301,6 @@ interface CelTextFileServiceLike {
  * Sky converts the result back to filesystem path strings for Mountain.
  */
 interface CelFileDialogServiceLike {
-
 	/** Show the workbench open dialog; `undefined` when cancelled. */
 	showOpenDialog?: (
 		Options: Record<string, unknown>,
@@ -319,7 +318,6 @@ interface CelFileDialogServiceLike {
  * `cancelButton`); its result is the chosen button's value or `undefined`.
  */
 interface CelDialogServiceLike {
-
 	/** Show a modal prompt and resolve the pressed button's value. */
 	prompt?: (
 		Options: Record<string, unknown>,
@@ -333,7 +331,6 @@ interface CelDialogServiceLike {
 
 /** The accessor returned by `IStatusbarService.addEntry`. */
 interface CelStatusbarEntryAccessor {
-
 	/** Replace the entry. */
 	update(Entry: unknown): void;
 
@@ -343,7 +340,6 @@ interface CelStatusbarEntryAccessor {
 
 /** The subset of `IStatusbarService` the Sky bridge writes to. */
 interface CelStatusbarServiceLike {
-
 	/** Add an entry under `<ID>` and return its accessor. */
 	addEntry(
 		Entry: unknown,
@@ -358,14 +354,12 @@ interface CelStatusbarServiceLike {
 
 /** The subset of `ICommandService` the Sky bridge calls. */
 interface CelCommandServiceLike {
-
 	/** Execute command `<ID>` with `<Args>`. */
 	executeCommand<T = unknown>(ID: string, ...Args: unknown[]): Promise<T>;
 }
 
 /** The subset of `CommandsRegistry` the Sky bridge calls. */
 interface CelCommandRegistryLike {
-
 	/** Register a command handler; the returned disposable unregisters it. */
 	registerCommand(
 		ID: string,
@@ -376,7 +370,6 @@ interface CelCommandRegistryLike {
 
 /** The subset of `IQuickDiffService` the Sky bridge registers providers with. */
 interface CelQuickDiffServiceLike {
-
 	/** Register a quick-diff provider; the returned disposable unregisters it. */
 	addQuickDiffProvider(
 		Provider: CelQuickDiffProviderRegistration,
@@ -385,14 +378,12 @@ interface CelQuickDiffServiceLike {
 
 /** The disposable returned by `IQuickDiffService.addQuickDiffProvider`. */
 interface CelQuickDiffRegistration {
-
 	/** Unregister the provider; absent on a host that returns a bare handle. */
 	dispose?: () => void;
 }
 
 /** The quick-diff provider shape `InstallSCM` registers with `IQuickDiffService`. */
 interface CelQuickDiffProviderRegistration {
-
 	id: string;
 
 	label: string;
@@ -408,7 +399,6 @@ interface CelQuickDiffProviderRegistration {
 
 /** The subset of `ISearchService` the Sky bridge writes to. */
 interface CelSearchServiceLike {
-
 	/** Register a search result provider for `<Scheme>` and `<Type>`. */
 	registerSearchResultProvider(
 		Scheme: string,
@@ -421,7 +411,6 @@ interface CelSearchServiceLike {
 
 /** The subset of `IOutputChannel` the Sky bridge writes to. */
 interface CelOutputChannelLike {
-
 	/** Append text. */
 	append?(Text: string): void;
 
@@ -437,7 +426,6 @@ interface CelOutputChannelLike {
 
 /** The subset of `IOutputService` the Sky bridge reads. */
 interface CelOutputServiceLike {
-
 	/** Return the live channel for `<ID>`. */
 	getChannel?(ID: string): CelOutputChannelLike | undefined;
 
@@ -450,7 +438,6 @@ interface CelOutputServiceLike {
 
 /** The subset of `IOutputChannelRegistry` the Sky bridge writes to. */
 interface CelOutputChannelRegistryLike {
-
 	/** Register a channel descriptor; `IOutputService` then creates the live channel. */
 	registerChannel?(Descriptor: {
 		id: string;
@@ -472,7 +459,6 @@ interface CelOutputChannelRegistryLike {
 
 /** The subset of `IViewsService` the Sky bridge reads. */
 interface CelViewsServiceLike {
-
 	/** Open (and optionally focus) a view. */
 	openView?(ID: string, Focus?: boolean): Promise<unknown> | unknown;
 
@@ -485,7 +471,6 @@ interface CelViewsServiceLike {
 
 /** The subset of `IDecorationsService` the Sky bridge probes. */
 interface CelDecorationsServiceLike {
-
 	/** Register a resource decoration provider. */
 	registerDecorationsProvider?(Provider: unknown): { dispose(): void };
 
@@ -495,7 +480,6 @@ interface CelDecorationsServiceLike {
 
 /** The subset of `IEditorService` the Sky bridge reads. */
 interface CelEditorServiceLike {
-
 	/** Active editor input. */
 	activeEditor?: unknown;
 
@@ -513,12 +497,18 @@ interface CelEditorServiceLike {
 	/** Close one editor in its group (vanilla `IEditorService.closeEditor`). */
 	closeEditor?(
 		Identifier: { editor: unknown; groupId: number | string },
+
 		Options?: { preserveFocus?: boolean; force?: boolean },
 	): Promise<unknown> | unknown;
 
 	/** Close several editors in their groups (vanilla `IEditorService.closeEditors`). */
 	closeEditors?(
-		Identifiers: ReadonlyArray<{ editor: unknown; groupId: number | string }>,
+		Identifiers: ReadonlyArray<{
+			editor: unknown;
+
+			groupId: number | string;
+		}>,
+
 		Options?: { preserveFocus?: boolean; force?: boolean },
 	): Promise<unknown> | unknown;
 }
@@ -531,7 +521,6 @@ interface CelEditorServiceLike {
  * group after `closeAllEditors` empties it.
  */
 interface CelEditorGroupsServiceLike {
-
 	/** Live groups in the main editor part, in display order. */
 	readonly groups?: ReadonlyArray<CelEditorGroupLike>;
 
@@ -548,7 +537,9 @@ interface CelEditorGroupsServiceLike {
 	removeGroup?(Group: CelEditorGroupLike | number): void;
 
 	/** Subscribe to active-group changes. */
-	onDidChangeActiveGroup?(Callback: (Group: CelEditorGroupLike) => void): unknown;
+	onDidChangeActiveGroup?(
+		Callback: (Group: CelEditorGroupLike) => void,
+	): unknown;
 
 	/** Subscribe to group additions. */
 	onDidAddGroup?(Callback: (Group: CelEditorGroupLike) => void): unknown;
@@ -562,7 +553,6 @@ interface CelEditorGroupsServiceLike {
 
 /** The subset of `IEditorGroup` the Sky bridge reads and closes through. */
 interface CelEditorGroupLike {
-
 	/** Numeric group id. */
 	readonly id?: number;
 
@@ -593,17 +583,21 @@ interface CelEditorGroupLike {
 	/** Close the given editors in this group. */
 	closeEditors?(
 		Editors: unknown[],
+
 		Options?: { preserveFocus?: boolean; force?: boolean },
 	): Promise<boolean> | boolean;
 
 	/** Close one editor in this group. */
 	closeEditor?(
 		Editor?: unknown,
+
 		Options?: { preserveFocus?: boolean; force?: boolean },
 	): Promise<boolean> | boolean;
 
 	/** Close every editor in this group. */
-	closeAllEditors?(Options?: Record<string, unknown>): Promise<boolean> | boolean;
+	closeAllEditors?(
+		Options?: Record<string, unknown>,
+	): Promise<boolean> | boolean;
 
 	/** Subscribe to group-model changes (tab open/close/move/active). */
 	onDidModelChange?(Callback: (Event: unknown) => void): unknown;
@@ -614,7 +608,6 @@ interface CelEditorGroupLike {
 
 /** The subset of VS Code's `LanguageFeatureRegistry` the Sky bridge writes to. */
 interface CelLanguageFeatureRegistryLike {
-
 	/** Register a provider for `<Selector>`; the returned disposable unregisters it. */
 	register(
 		Selector: { exclusive?: boolean; language?: string },
@@ -632,7 +625,6 @@ interface CelLanguageFeatureRegistryLike {
  * provider.
  */
 interface CelWorkspaceSymbolProviderRegistryLike {
-
 	/** Register a workspace-symbol provider; the returned disposable unregisters it. */
 	register(Provider: unknown): { dispose(): void };
 }
@@ -644,7 +636,6 @@ interface CelWorkspaceSymbolProviderRegistryLike {
  * providers on the ones present.
  */
 interface CelLanguageFeaturesServiceLike {
-
 	/** Completion provider registry. */
 	completionProvider?: CelLanguageFeatureRegistryLike;
 
@@ -752,12 +743,10 @@ interface CelLanguageFeaturesServiceLike {
 	 * the service instance; `| undefined` makes the optional value explicit).
 	 */
 	typeHierarchyProvider?: CelLanguageFeatureRegistryLike | undefined;
-
 }
 
 /** The subset of `ITreeViewDragAndDropController` the Sky bridge attaches. */
 interface CelTreeViewDragAndDropControllerLike {
-
 	/** Mime types accepted on drop. */
 	readonly dropMimeTypes: string[];
 
@@ -794,7 +783,6 @@ interface CelTreeViewDragAndDropControllerLike {
 
 /** The subset of `ITreeView` the Sky bridge reads and writes. */
 interface CelTreeViewLike {
-
 	/** Data provider attached by `InstallTreeView`. */
 	dataProvider?: unknown;
 
@@ -829,7 +817,6 @@ interface CelTreeViewLike {
 
 /** The subset of VS Code's `URI` class the Sky bridge calls. */
 interface CelURICtorLike {
-
 	/** Build a `file:` URI. */
 	file(Path: string): unknown;
 
@@ -844,7 +831,6 @@ interface CelURICtorLike {
 }
 
 interface InputBoxLike {
-
 	placeholder?: string;
 
 	prompt?: string;
@@ -889,7 +875,6 @@ interface InputBoxLike {
 }
 
 interface QuickPickItemLike {
-
 	label: string;
 
 	handle?: number;
@@ -918,7 +903,6 @@ interface QuickPickItemLike {
 }
 
 interface QuickPickLike {
-
 	placeholder?: string;
 
 	prompt?: string;
@@ -978,6 +962,7 @@ interface QuickPickLike {
 	onDidTriggerItemButton?: (
 		Callback: (Event: {
 			item: QuickPickItemLike;
+
 			button: QuickInputButtonLike;
 		}) => void,
 	) => void;
@@ -988,7 +973,6 @@ interface QuickPickLike {
 }
 
 interface QuickInputButtonLike {
-
 	handle?: number;
 
 	iconPath?: unknown;
@@ -1011,7 +995,6 @@ interface QuickInputButtonLike {
 }
 
 interface InputBoxOptions {
-
 	Prompt?: string;
 
 	PlaceHolder?: string;
@@ -1054,7 +1037,6 @@ interface InputBoxOptions {
 }
 
 interface QuickPickOptions {
-
 	PlaceHolder?: string;
 
 	placeHolder?: string;
@@ -1091,7 +1073,6 @@ interface QuickPickOptions {
 }
 
 interface MessageActionPayload {
-
 	Message?: string;
 
 	message?: string;
@@ -1130,7 +1111,6 @@ interface MessageActionPayload {
 }
 
 interface ShowMessageRequest {
-
 	RequestIdentifier?: string;
 
 	Payload?: {
@@ -1176,7 +1156,9 @@ interface CelTerminalLinkProviderServiceLike {
 interface CelTerminalCompletionServiceLike {
 	registerTerminalCompletionProvider: (
 		ExtensionIdentifier: string,
+
 		ID: string,
+
 		Provider: unknown,
 		...TriggerCharacters: string[]
 	) => { dispose?: () => void };
@@ -1190,6 +1172,7 @@ interface CelTerminalCompletionServiceLike {
 interface CelTerminalQuickFixServiceLike {
 	registerQuickFixProvider: (
 		ID: string,
+
 		Provider: unknown,
 	) => { dispose?: () => void };
 }
@@ -1202,7 +1185,9 @@ interface CelTerminalQuickFixServiceLike {
 interface CelTerminalProfileServiceLike {
 	registerTerminalProfileProvider: (
 		ExtensionIdentifier: string,
+
 		ID: string,
+
 		Provider: unknown,
 	) => { dispose?: () => void };
 }
@@ -1220,7 +1205,9 @@ interface CelNotebookServiceLike {
 
 	createNotebookTextModel?: (
 		ViewType: string,
+
 		Uri: unknown,
+
 		Stream?: unknown,
 	) => Promise<unknown>;
 
@@ -1230,7 +1217,9 @@ interface CelNotebookServiceLike {
 
 	registerNotebookSerializer?: (
 		ViewType: string,
+
 		ExtensionData: unknown,
+
 		Serializer: unknown,
 	) => { dispose?: () => void };
 
@@ -1280,10 +1269,13 @@ interface CelNotebookEditorWidgetLike {
 interface CelNotebookEditorModelResolverServiceLike {
 	resolve?: (
 		Uri: unknown,
+
 		ViewType?: unknown,
+
 		Options?: unknown,
 	) => Promise<{
 		object?: { notebook?: { uri?: unknown; cells?: unknown[] } };
+
 		dispose?: () => void;
 	}>;
 }
@@ -1298,14 +1290,18 @@ interface CelNotebookRendererMessagingServiceLike {
 	onShouldPostMessage?: (
 		Listener: (Event: {
 			editorId?: string;
+
 			rendererId?: string;
+
 			message?: unknown;
 		}) => void,
 	) => unknown;
 
 	receiveMessage?: (
 		EditorId: string,
+
 		RendererId: string,
+
 		Message: unknown,
 	) => void;
 
@@ -1352,19 +1348,25 @@ interface CelNotebookKernelLike {
 
 	executeNotebookCellsRequest?: (
 		Uri: unknown,
+
 		CellHandles: number[],
 	) => Promise<void>;
 
 	cancelNotebookCellExecution?: (
 		Uri: unknown,
+
 		CellHandles: number[],
 	) => Promise<void>;
 
 	provideVariables?: (
 		NotebookUri: unknown,
+
 		ParentId: unknown,
+
 		Kind: string,
+
 		Start: number,
+
 		Token: unknown,
 	) => unknown;
 }
@@ -1376,37 +1378,46 @@ interface CelNotebookKernelLike {
  * `ExtHostNotebookKernels$acceptNotebookAssociation`.
  */
 interface CelNotebookKernelServiceLike {
-	registerKernel?: (
-		Kernel: CelNotebookKernelLike,
-	) => { dispose?: () => void };
+	registerKernel?: (Kernel: CelNotebookKernelLike) => {
+		dispose?: () => void;
+	};
 
 	getMatchingKernel?: (Notebook: unknown) => {
 		all?: CelNotebookKernelLike[];
+
 		selected?: CelNotebookKernelLike;
+
 		suggestions?: CelNotebookKernelLike[];
+
 		hidden?: CelNotebookKernelLike[];
 	};
 
 	selectKernelForNotebook?: (
 		Kernel: CelNotebookKernelLike | undefined,
+
 		Notebook: unknown,
 	) => void;
 
 	preselectKernelForNotebook?: (
 		Kernel: CelNotebookKernelLike,
+
 		Notebook: unknown,
 	) => void;
 
 	updateKernelNotebookAffinity?: (
 		Kernel: CelNotebookKernelLike,
+
 		Notebook: unknown,
+
 		Preference: number | undefined,
 	) => void;
 
 	onDidChangeSelectedNotebooks?: (
 		Listener: (Event: {
 			notebook?: unknown;
+
 			oldKernel?: string;
+
 			newKernel?: string;
 		}) => void,
 	) => unknown;
@@ -1431,7 +1442,6 @@ declare var __CEL_SERVICES__: CelServicesProbe | undefined;
  * `onMessage`, `dispose`).
  */
 interface CelWebviewServiceLike {
-
 	/** The currently focused webview. */
 	readonly activeWebview?: unknown;
 
@@ -1441,11 +1451,13 @@ interface CelWebviewServiceLike {
 	/** Create a basic webview element (vanilla `MainThreadEditorInsets` path). */
 	createWebviewElement?(InitInfo: {
 		readonly title: string | undefined;
+
 		readonly options: Record<string, unknown>;
+
 		readonly contentOptions: Record<string, unknown>;
+
 		readonly extension:
-			| { readonly id?: unknown; readonly location?: unknown }
-			| undefined;
+			{ readonly id?: unknown; readonly location?: unknown } | undefined;
 	}): CelWebviewElementLike;
 
 	/** Create a lazily created webview overlay. */
@@ -1458,7 +1470,11 @@ interface CelWebviewElementLike {
 
 	setHtml?(Html: string): void;
 
-	postMessage?(Message: unknown, Transfer?: readonly ArrayBuffer[]): Promise<boolean> | void;
+	postMessage?(
+		Message: unknown,
+
+		Transfer?: readonly ArrayBuffer[],
+	): Promise<boolean> | void;
 
 	contentOptions?: Record<string, unknown>;
 
@@ -1484,10 +1500,14 @@ interface CelCommentServiceLike {
 
 	updateComments?(
 		OwnerId: string,
+
 		Event: {
 			added?: unknown[];
+
 			changed?: unknown[];
+
 			pending?: unknown[];
+
 			removed?: unknown[];
 		},
 	): void;
@@ -1506,6 +1526,7 @@ interface CelCommentServiceLike {
 
 	setActiveCommentAndThread?(
 		UniqueOwner: string,
+
 		CommentInfo: unknown,
 	): Promise<void> | void;
 

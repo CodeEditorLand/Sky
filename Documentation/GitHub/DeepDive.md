@@ -89,28 +89,28 @@ equivalent in `import.meta.env`, or `1`/`true` in `localStorage`.
 
 ### Bridge Modules
 
-| Module                                | Registered channels / responsibility                                                 |
-| :------------------------------------ | :----------------------------------------------------------------------------------- |
-| `InstallBootMarks.ts`                 | `sky://diagnostic/get-boot-marks` -> `diagnostic:bootMarksResponse`                  |
-| `InstallCommands.ts`                  | `sky://command/execute`, `sky://command/register`, `sky://command/unregister`        |
+| Module                                | Registered channels / responsibility                                                                                                                                                  |
+| :------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `InstallBootMarks.ts`                 | `sky://diagnostic/get-boot-marks` -> `diagnostic:bootMarksResponse`                                                                                                                   |
+| `InstallCommands.ts`                  | `sky://command/execute`, `sky://command/register`, `sky://command/unregister`                                                                                                         |
 | `InstallDeadChannelListeners.ts`      | Handlers for channels that previously had no listener (configuration, extension lifecycle, security, status bar, terminal pids, tree-view UI state, workspace trust, window maximize) |
-| `InstallDebug.ts`                     | `sky://debug/*` session, console, DAP, and breakpoint channels                       |
-| `InstallDiagnostics.ts`               | Diagnostic and smoke-test channels                                                   |
-| `InstallEditorAndOutput.ts`           | `sky://workspace/applyEdit`, save channels, output-channel channels (`create`, `append`, `clear`, `replace`, `show`, `hide`, `dispose`) |
-| `InstallEditorOperations.ts`          | Monaco content changes debounced to Mountain/Cocoon; `sky://editor/apply-text-edits` |
-| `InstallFanOut.ts`                    | Multi-subscriber fan-out for high-frequency events; applies `sky://output/reveal` and `sky://theme/change` |
-| `InstallInlineCompletions.ts`         | Inline completion provider and IPC trigger                                           |
-| `InstallLanguageFeatures.ts`          | Wildcard Monaco language-feature providers forwarding `language:provide*` / `language:prepare*` (including the six newer channels) |
-| `InstallProgressTerminalWorkspace.ts` | `sky://progress/*`, `sky://terminal/*`, `sky://workspace/*`                          |
-| `InstallScm.ts`                       | `sky://scm/register`, `sky://scm/provider/changed`                                   |
-| `InstallSearch.ts`                    | `sky://search/*`                                                                     |
-| `InstallSimpleRelays.ts`              | DOM-event re-dispatchers and `sky://language/configure`                              |
-| `InstallStatusbar.ts`                 | `sky://statusbar/*`                                                                  |
-| `InstallTasksAndDecorations.ts`       | Task and decoration relays; refreshes the `IDecorationsService` provider on `sky://decorations/changed` |
-| `InstallTests.ts`                     | `sky://tests/*` controller/run/profile/diff bridge into `ITestService` / `ITestProfileService` / `ITestResultService`; coverage is a DOM relay |
-| `InstallTreeView.ts`                  | Tree-view selection/expand/collapse and `sky://tree-view/reveal`                     |
-| `InstallUIRequests.ts`                | Message/QuickPick/InputBox round-trips                                               |
-| `InstallWebView.ts`                   | Webview panel/view/custom-editor channels, `sky://webview/message`, `sky://webview/dispose`, and serializer channels (`sky://webview/registerSerializer` / `unregisterSerializer`) |
+| `InstallDebug.ts`                     | `sky://debug/*` session, console, DAP, and breakpoint channels                                                                                                                        |
+| `InstallDiagnostics.ts`               | Diagnostic and smoke-test channels                                                                                                                                                    |
+| `InstallEditorAndOutput.ts`           | `sky://workspace/applyEdit`, save channels, output-channel channels (`create`, `append`, `clear`, `replace`, `show`, `hide`, `dispose`)                                               |
+| `InstallEditorOperations.ts`          | Monaco content changes debounced to Mountain/Cocoon; `sky://editor/apply-text-edits`                                                                                                  |
+| `InstallFanOut.ts`                    | Multi-subscriber fan-out for high-frequency events; applies `sky://output/reveal` and `sky://theme/change`                                                                            |
+| `InstallInlineCompletions.ts`         | Inline completion provider and IPC trigger                                                                                                                                            |
+| `InstallLanguageFeatures.ts`          | Wildcard Monaco language-feature providers forwarding `language:provide*` / `language:prepare*` (including the six newer channels)                                                    |
+| `InstallProgressTerminalWorkspace.ts` | `sky://progress/*`, `sky://terminal/*`, `sky://workspace/*`                                                                                                                           |
+| `InstallScm.ts`                       | `sky://scm/register`, `sky://scm/provider/changed`                                                                                                                                    |
+| `InstallSearch.ts`                    | `sky://search/*`                                                                                                                                                                      |
+| `InstallSimpleRelays.ts`              | DOM-event re-dispatchers and `sky://language/configure`                                                                                                                               |
+| `InstallStatusbar.ts`                 | `sky://statusbar/*`                                                                                                                                                                   |
+| `InstallTasksAndDecorations.ts`       | Task and decoration relays; refreshes the `IDecorationsService` provider on `sky://decorations/changed`                                                                               |
+| `InstallTests.ts`                     | `sky://tests/*` controller/run/profile/diff bridge into `ITestService` / `ITestProfileService` / `ITestResultService`; coverage is a DOM relay                                        |
+| `InstallTreeView.ts`                  | Tree-view selection/expand/collapse and `sky://tree-view/reveal`                                                                                                                      |
+| `InstallUIRequests.ts`                | Message/QuickPick/InputBox round-trips                                                                                                                                                |
+| `InstallWebView.ts`                   | Webview panel/view/custom-editor channels, `sky://webview/message`, `sky://webview/dispose`, and serializer channels (`sky://webview/registerSerializer` / `unregisterSerializer`)    |
 
 ---
 
@@ -166,20 +166,20 @@ Telemetry is OTLP only and dev opt-in. `Function/Polyfill/Telemetry.ts` and
 
 - `pnpm Run` runs `astro dev --host`.
 - `pnpm prepublishOnly` runs `sh Source/prepublishOnly.sh`, which resolves the
-  workspace `Maintain` binary (or `MaintainBinary`) and invokes its `Pages`
-  verb with the selected `Variant`.
+  workspace `Maintain` binary (or `MaintainBinary`) and invokes its `Pages` verb
+  with the selected `Variant`.
 
 ---
 
 ## Integration Points
 
-| Connecting Element | Direction     | Mechanism          | Description                                             |
-| :----------------- | :------------ | :----------------- | :------------------------------------------------------ |
-| **Wind**           | Inbound       | Direct import      | Sky consumes Wind services and the route catalog        |
-| **Mountain**       | Bidirectional | Tauri IPC + Events | Commands via Tauri invoke; updates as `sky://` events   |
-| **Rest**           | Inbound       | Compiled package   | Workbench tree loaded from Rest                         |
-| **Cocoon**         | Via Mountain  | Vine gRPC relay    | Single-process Node extension host                      |
-| **Worker**         | Inbound       | Web Worker API     | Background workers from `@codeeditorland/worker`        |
+| Connecting Element | Direction     | Mechanism          | Description                                           |
+| :----------------- | :------------ | :----------------- | :---------------------------------------------------- |
+| **Wind**           | Inbound       | Direct import      | Sky consumes Wind services and the route catalog      |
+| **Mountain**       | Bidirectional | Tauri IPC + Events | Commands via Tauri invoke; updates as `sky://` events |
+| **Rest**           | Inbound       | Compiled package   | Workbench tree loaded from Rest                       |
+| **Cocoon**         | Via Mountain  | Vine gRPC relay    | Single-process Node extension host                    |
+| **Worker**         | Inbound       | Web Worker API     | Background workers from `@codeeditorland/worker`      |
 
 ---
 

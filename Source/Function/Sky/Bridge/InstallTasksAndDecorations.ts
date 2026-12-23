@@ -41,7 +41,6 @@ const DispatchDecorationBatch = (
 
 	Payload: { batch?: unknown[] } | unknown,
 ): void => {
-
 	const Maybe = (Payload as { batch?: unknown[] } | undefined)?.batch;
 
 	if (Array.isArray(Maybe)) {
@@ -59,7 +58,6 @@ const DispatchDecorationBatch = (
 export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;
 }): Promise<void> => {
-
 	const { Register } = Dependencies;
 
 	// ---- File decorations ----
@@ -72,7 +70,9 @@ export default async (Dependencies: {
 	// colours and tooltips.
 	type PendingDecoration = {
 		Id: number;
+
 		Resolve: (Value: any) => void;
+
 		Uri: any;
 	};
 
@@ -219,16 +219,12 @@ export default async (Dependencies: {
 
 			if ((globalThis as any).__CEL_DECORATION_PROVIDER__) return true;
 
-			const Listeners = new Set<
-				(Uris: any[] | undefined) => void
-			>();
+			const Listeners = new Set<(Uris: any[] | undefined) => void>();
 
 			const Provider = {
 				label: "Extensions",
 
-				onDidChange: (
-					Listener: (Uris: any[] | undefined) => void,
-				) => {
+				onDidChange: (Listener: (Uris: any[] | undefined) => void) => {
 					Listeners.add(Listener);
 
 					return {
@@ -301,9 +297,7 @@ export default async (Dependencies: {
 				"cel:workspace:enter",
 			]) {
 				try {
-					document.addEventListener(EventName, () =>
-						Fire(undefined),
-					);
+					document.addEventListener(EventName, () => Fire(undefined));
 				} catch {
 					/* document may not be available in a worker */
 				}
@@ -360,18 +354,14 @@ export default async (Dependencies: {
 				.map((Entry: any) => {
 					if (typeof Entry === "string") {
 						try {
-							return (
-								Services?.URI?.parse?.(Entry) ?? Entry
-							);
+							return Services?.URI?.parse?.(Entry) ?? Entry;
 						} catch {
 							return Entry;
 						}
 					}
 
 					try {
-						if (
-							typeof Services?.URI?.revive === "function"
-						) {
+						if (typeof Services?.URI?.revive === "function") {
 							return Services.URI.revive(Entry);
 						}
 
@@ -414,8 +404,11 @@ export default async (Dependencies: {
 	/** Identity remembered for one Mountain run id. */
 	type TrackedTask = {
 		Identifier?: string;
+
 		Name: string;
+
 		Source?: string;
+
 		WorkbenchId?: string;
 	};
 
@@ -427,6 +420,7 @@ export default async (Dependencies: {
 	/** Runs one Mountain Track effect through `DispatchFrontendCommand`. */
 	const RunMountainEffect = async (
 		Command: string,
+
 		Argument: unknown,
 	): Promise<any> => {
 		try {
@@ -491,10 +485,7 @@ export default async (Dependencies: {
 		const NameMatches: string[] = [];
 
 		for (const [ID, Tracked] of TaskIdToName) {
-			if (
-				TaskID &&
-				(ID === TaskID || Tracked.WorkbenchId === TaskID)
-			) {
+			if (TaskID && (ID === TaskID || Tracked.WorkbenchId === TaskID)) {
 				return ID;
 			}
 
@@ -646,6 +637,7 @@ export default async (Dependencies: {
 				if (Payload?.id !== undefined) {
 					RememberWorkbenchTask(
 						String(Payload.id),
+
 						Summary?.task ?? (await FindTask(Tasks, Name)),
 					);
 
@@ -721,7 +713,10 @@ export default async (Dependencies: {
 			Tracked?.Identifier,
 			Tracked?.Name,
 			Id,
-		].filter((Each): Each is string => typeof Each === "string" && Each.length > 0);
+		].filter(
+			(Each): Each is string =>
+				typeof Each === "string" && Each.length > 0,
+		);
 
 		if (!Tasks && !Commands) {
 			Relay("cel:task:terminate", Payload);
@@ -794,7 +789,6 @@ export default async (Dependencies: {
 		(Payload: any) => {
 			// Batch may carry many decoration registrations in one tick.
 			const Entries: any[] = Array.isArray(Payload?.batch)
-
 				? Payload.batch
 				: [Payload];
 
@@ -835,7 +829,6 @@ export default async (Dependencies: {
 
 		(Payload: any) => {
 			const Entries: any[] = Array.isArray(Payload?.batch)
-
 				? Payload.batch
 				: [Payload];
 

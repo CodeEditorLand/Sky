@@ -12,7 +12,7 @@
  * - `handleEndOfLifetime` MUST translate a Monaco `supersededBy` item into the extHost `{ pid, idx }` reference while passing the numeric `kind` through.
  * - MUST wrap `insertText` as `{ snippet }` only when the item has `isSnippet === true`; otherwise pass the raw text so `$` and `\` stay literal.
  * - Refuses a model with no URI: returns `{ items: [] }` (mechanism: `if (!URI)` guard).
- * - Wave 11: when `__CEL_SERVICES__.InlineCompletionsUnification` (alias `InlineCompletionsUnificationService`) is exposed, its `state` is sent to Cocoon as `ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState` on install and on every `onDidStateChange`; a `cel:inline-completions:unification-state` DOM event `{ state }` is also relayed. This carries the workbench's real experiment-assignment state, while Mountain's `SendInlineCompletionsUnificationState` pushes a config-derived state on `chat.extensionUnification.enabled` updates.
+ * - When `__CEL_SERVICES__.InlineCompletionsUnification` (alias `InlineCompletionsUnificationService`) is exposed, its `state` is sent to Cocoon as `ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState` on install and on every `onDidStateChange`; a `cel:inline-completions:unification-state` DOM event `{ state }` is also relayed. This carries the workbench's real experiment-assignment state, while Mountain's `SendInlineCompletionsUnificationState` pushes a config-derived state on `chat.extensionUnification.enabled` updates.
  *
  * ## Limits
  *
@@ -29,7 +29,6 @@ export default async (Dependencies: {
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 }): Promise<void> => {
-
 	const { GetServices, Invoke } = Dependencies;
 
 	// Wildcard selector: match every language so every extension's
@@ -54,9 +53,10 @@ export default async (Dependencies: {
 		if (typeof Raw.command === "string") {
 			return {
 				...Raw,
+
 				id: Raw.command,
-				title:
-					typeof Raw.title === "string" ? Raw.title : Raw.command,
+
+				title: typeof Raw.title === "string" ? Raw.title : Raw.command,
 			};
 		}
 
@@ -97,6 +97,7 @@ export default async (Dependencies: {
 	/** Fire-and-forget Mountain IPC call for lifecycle notifications. */
 	const InvokeNotification = (
 		Method: string,
+
 		Payload: Record<string, unknown>,
 	): void => {
 		void Invoke("MountainIPCInvoke", {
@@ -150,400 +151,402 @@ export default async (Dependencies: {
 	};
 
 	const Provider = {
-			/**
-			 * Called by Monaco when the cursor is idle and inline ghost
-			 * text should be shown. Forwards to Mountain which dispatches
-			 * to the Cocoon-side registered provider(s).
-			 */
-			async provideInlineCompletions(
-				Model: unknown,
+		/**
+		 * Called by Monaco when the cursor is idle and inline ghost
+		 * text should be shown. Forwards to Mountain which dispatches
+		 * to the Cocoon-side registered provider(s).
+		 */
+		async provideInlineCompletions(
+			Model: unknown,
 
-				Position: unknown,
+			Position: unknown,
 
-				Context: unknown,
+			Context: unknown,
 
-				Token: unknown,
-			) {
-				const TokenAny = Token as any;
+			Token: unknown,
+		) {
+			const TokenAny = Token as any;
+
+			if (TokenAny?.isCancellationRequested) {
+				return { items: [] };
+			}
+
+			const URI =
+				(Model as any)?.uri?.toString?.() ?? (Model as any)?.uri ?? "";
+
+			// 0-based
+			const Line = ((Position as any)?.lineNumber ?? 1) - 1;
+
+			// 0-based
+			const Character = ((Position as any)?.column ?? 1) - 1;
+
+			if (!URI) return { items: [] };
+
+			const RequestId = NextRequestId();
+
+			LatestRequestId = RequestId;
+
+			const Payload = {
+				context: {
+					requestId: RequestId,
+
+					selectedSuggestionInfo: (Context as any)
+						?.selectedSuggestionInfo,
+
+					triggerKind: (Context as any)?.triggerKind ?? 0,
+				},
+
+				position: {
+					character: Character,
+
+					line: Line,
+				},
+
+				requestId: RequestId,
+
+				uri: URI,
+			};
+
+			let Subscription: any = null;
+
+			const OnCancel = (): void => {
+				void Invoke("MountainIPCInvoke", {
+					method: "language:cancelRequest",
+					params: [{ requestId: RequestId }],
+				}).catch(() => {});
+			};
+
+			try {
+				if (typeof TokenAny?.onCancellationRequested === "function") {
+					try {
+						Subscription =
+							TokenAny.onCancellationRequested(OnCancel);
+					} catch {
+						/* token shape differs - cancellation is best effort */
+					}
+				}
+
+				const Response = (await Invoke("MountainIPCInvoke", {
+					method: "language:provideInlineCompletions",
+					params: [Payload],
+				})) as
+					| {
+							items?: unknown[];
+
+							pid?: number;
+
+							commands?: unknown[];
+
+							enableForwardStability?: boolean;
+
+							suppressSuggestions?: boolean;
+
+							keepOnSelectionChange?: boolean;
+					  }
+					| null
+					| undefined;
 
 				if (TokenAny?.isCancellationRequested) {
 					return { items: [] };
 				}
 
-				const URI =
-					(Model as any)?.uri?.toString?.() ??
-					(Model as any)?.uri ??
-					"";
+				const RawItems = Array.isArray(Response?.items)
+					? (Response!.items as any[])
+					: [];
 
-				// 0-based
-				const Line = ((Position as any)?.lineNumber ?? 1) - 1;
+				const Mapped = RawItems.map((Item: any) => {
+					// Only wrap as { snippet } when the provider explicitly
+					// marks it as a snippet. Wrapping every completion as a
+					// snippet causes literal `$` and `\` characters to be
+					// interpreted as snippet syntax, corrupting completions.
+					const RawText =
+						typeof Item?.insertText === "string"
+							? Item.insertText
+							: typeof Item?.text === "string"
+								? Item.text
+								: "";
 
-				// 0-based
-				const Character = ((Position as any)?.column ?? 1) - 1;
+					const InsertText =
+						Item?.isSnippet === true
+							? { snippet: RawText }
+							: RawText;
 
-				if (!URI) return { items: [] };
+					return {
+						_idx: Item?.idx,
 
-				const RequestId = NextRequestId();
+						_pid: Item?.pid,
 
-				LatestRequestId = RequestId;
+						_providerHandle: ProviderHandleOf(Item),
 
-				const Payload = {
-					context: {
-						requestId: RequestId,
+						command: NormalizeCommand(Item?.command),
 
-						selectedSuggestionInfo: (Context as any)
+						completeBracketPairs: false,
 
-							?.selectedSuggestionInfo,
+						insertText: InsertText,
 
-						triggerKind: (Context as any)?.triggerKind ?? 0,
-					},
+						range: Item?.range,
+					};
+				});
 
-					position: {
-						character: Character,
-						line: Line,
-					},
+				const First = RawItems.find(
+					(Item: any) => typeof Item?.pid === "number",
+				);
 
-					requestId: RequestId,
+				const Pid =
+					typeof Response?.pid === "number"
+						? Response.pid
+						: First?.pid;
 
-					uri: URI,
-				};
-
-				let Subscription: any = null;
-
-				const OnCancel = (): void => {
-					void Invoke("MountainIPCInvoke", {
-						method: "language:cancelRequest",
-						params: [{ requestId: RequestId }],
-					}).catch(() => {});
-				};
-
-				try {
-					if (
-						typeof TokenAny?.onCancellationRequested ===
-						"function"
-					) {
-						try {
-							Subscription =
-								TokenAny.onCancellationRequested(OnCancel);
-						} catch {
-							/* token shape differs - cancellation is best effort */
-						}
-					}
-
-					const Response = (await Invoke("MountainIPCInvoke", {
-						method: "language:provideInlineCompletions",
-						params: [Payload],
-					})) as {
-						items?: unknown[];
-						pid?: number;
-						commands?: unknown[];
-						enableForwardStability?: boolean;
-						suppressSuggestions?: boolean;
-						keepOnSelectionChange?: boolean;
-					} | null | undefined;
-
-					if (TokenAny?.isCancellationRequested) {
-						return { items: [] };
-					}
-
-					const RawItems = Array.isArray(Response?.items)
-						? (Response!.items as any[])
-						: [];
-
-					const Mapped = RawItems.map((Item: any) => {
-						// Only wrap as { snippet } when the provider explicitly
-						// marks it as a snippet. Wrapping every completion as a
-						// snippet causes literal `$` and `\` characters to be
-						// interpreted as snippet syntax, corrupting completions.
-						const RawText =
-							typeof Item?.insertText === "string"
-								? Item.insertText
-								: typeof Item?.text === "string"
-									? Item.text
-									: "";
-
-						const InsertText =
-							Item?.isSnippet === true
-								? { snippet: RawText }
-
-								: RawText;
-
-						return {
-							_providerHandle: ProviderHandleOf(Item),
-
-							_idx: Item?.idx,
-
-							_pid: Item?.pid,
-
-							command: NormalizeCommand(Item?.command),
-
-							completeBracketPairs: false,
-
-							insertText: InsertText,
-
-							range: Item?.range,
-						};
-					});
-
-					const First = RawItems.find(
-						(Item: any) => typeof Item?.pid === "number",
-					);
-
-					const Pid =
-						typeof Response?.pid === "number"
-							? Response.pid
-							: First?.pid;
-
-					const Handle =
-						ProviderHandleOf(RawItems[0]) ??
-						ProviderHandleOf(Response);
-
-					if (
-						Handle !== undefined &&
-						RequestId === LatestRequestId
-					) {
-						LastProviderHandle = Handle;
-					}
-
-					const Result: Record<string, unknown> = { items: Mapped };
-
-					if (typeof Pid === "number") Result._pid = Pid;
-
-					if (Handle !== undefined) Result._providerHandle = Handle;
-
-					if (Array.isArray(Response?.commands)) {
-						Result.commands = Response.commands
-							.map(NormalizeCompletionCommand)
-							.filter(Boolean);
-					}
-
-					if (typeof Response?.enableForwardStability === "boolean") {
-						Result.enableForwardStability =
-							Response.enableForwardStability;
-					}
-
-					if (typeof Response?.suppressSuggestions === "boolean") {
-						Result.suppressSuggestions = Response.suppressSuggestions;
-					}
-
-					if (typeof Response?.keepOnSelectionChange === "boolean") {
-						Result.keepOnSelectionChange =
-							Response.keepOnSelectionChange;
-					}
-
-					return Result;
-				} catch {
-					return { items: [] };
-				} finally {
-					try {
-						Subscription?.dispose?.();
-					} catch {
-						/* listener may already be disposed */
-					}
-				}
-			},
-
-			/** Forwards the list disposal to the extension host cache. */
-			disposeInlineCompletions(Completions: any, Reason: any) {
 				const Handle =
-					ProviderHandleOf(Completions) ?? LastProviderHandle;
+					ProviderHandleOf(RawItems[0]) ?? ProviderHandleOf(Response);
 
-				const Pid = ListPidOf(Completions);
+				if (Handle !== undefined && RequestId === LatestRequestId) {
+					LastProviderHandle = Handle;
+				}
 
-				if (Handle === undefined || typeof Pid !== "number") return;
+				const Result: Record<string, unknown> = { items: Mapped };
 
-				InvokeNotification("language:freeInlineCompletionsList", {
+				if (typeof Pid === "number") Result._pid = Pid;
+
+				if (Handle !== undefined) Result._providerHandle = Handle;
+
+				if (Array.isArray(Response?.commands)) {
+					Result.commands = Response.commands
+						.map(NormalizeCompletionCommand)
+						.filter(Boolean);
+				}
+
+				if (typeof Response?.enableForwardStability === "boolean") {
+					Result.enableForwardStability =
+						Response.enableForwardStability;
+				}
+
+				if (typeof Response?.suppressSuggestions === "boolean") {
+					Result.suppressSuggestions = Response.suppressSuggestions;
+				}
+
+				if (typeof Response?.keepOnSelectionChange === "boolean") {
+					Result.keepOnSelectionChange =
+						Response.keepOnSelectionChange;
+				}
+
+				return Result;
+			} catch {
+				return { items: [] };
+			} finally {
+				try {
+					Subscription?.dispose?.();
+				} catch {
+					/* listener may already be disposed */
+				}
+			}
+		},
+
+		/** Forwards the list disposal to the extension host cache. */
+		disposeInlineCompletions(Completions: any, Reason: any) {
+			const Handle = ProviderHandleOf(Completions) ?? LastProviderHandle;
+
+			const Pid = ListPidOf(Completions);
+
+			if (Handle === undefined || typeof Pid !== "number") return;
+
+			InvokeNotification("language:freeInlineCompletionsList", {
+				handle: Handle,
+
+				pid: Pid,
+
+				reason: Reason ?? { kind: "other" },
+			});
+		},
+
+		/** Forwards an item-shown telemetry callback to the extension host. */
+		handleItemDidShow(
+			Completions: any,
+
+			Item: any,
+
+			UpdatedInsertText: any,
+
+			_EditDeltaInfo?: any,
+		) {
+			const Handle =
+				ProviderHandleOf(Completions) ??
+				ProviderHandleOf(Item) ??
+				LastProviderHandle;
+
+			const Pid = ListPidOf(Completions, Item);
+
+			const Idx = ItemIdxOf(Item);
+
+			if (
+				Handle === undefined ||
+				typeof Pid !== "number" ||
+				typeof Idx !== "number"
+			) {
+				return;
+			}
+
+			InvokeNotification("language:handleInlineCompletionDidShow", {
+				handle: Handle,
+
+				idx: Idx,
+
+				pid: Pid,
+
+				updatedInsertText: UpdatedInsertText,
+			});
+		},
+
+		/** Forwards a partial-accept callback to the extension host. */
+		handlePartialAccept(
+			Completions: any,
+
+			Item: any,
+
+			AcceptedCharacters: any,
+
+			Info: any,
+		) {
+			const Handle =
+				ProviderHandleOf(Completions) ??
+				ProviderHandleOf(Item) ??
+				LastProviderHandle;
+
+			const Pid = ListPidOf(Completions, Item);
+
+			const Idx = ItemIdxOf(Item);
+
+			if (
+				Handle === undefined ||
+				typeof Pid !== "number" ||
+				typeof Idx !== "number"
+			) {
+				return;
+			}
+
+			InvokeNotification(
+				"language:handleInlineCompletionPartialAccept",
+
+				{
+					acceptedCharacters: AcceptedCharacters,
+
 					handle: Handle,
 
+					idx: Idx,
+
+					info: Info,
+
 					pid: Pid,
+				},
+			);
+		},
 
-					reason: Reason ?? { kind: "other" },
-				});
-			},
+		/** Forwards the end-of-lifetime callback to the extension host. */
+		handleEndOfLifetime(
+			Completions: any,
 
-			/** Forwards an item-shown telemetry callback to the extension host. */
-			handleItemDidShow(
-				Completions: any,
+			Item: any,
 
-				Item: any,
+			Reason: any,
 
-				UpdatedInsertText: any,
+			_LifetimeSummary?: any,
+		) {
+			const Handle =
+				ProviderHandleOf(Completions) ??
+				ProviderHandleOf(Item) ??
+				LastProviderHandle;
 
-				_EditDeltaInfo?: any,
+			const Pid = ListPidOf(Completions, Item);
+
+			const Idx = ItemIdxOf(Item);
+
+			if (
+				Handle === undefined ||
+				typeof Pid !== "number" ||
+				typeof Idx !== "number"
 			) {
-				const Handle =
-					ProviderHandleOf(Completions) ??
-					ProviderHandleOf(Item) ??
-					LastProviderHandle;
+				return;
+			}
 
-				const Pid = ListPidOf(Completions, Item);
+			InvokeNotification(
+				"language:handleInlineCompletionEndOfLifetime",
 
-				const Idx = ItemIdxOf(Item);
-
-				if (
-					Handle === undefined ||
-					typeof Pid !== "number" ||
-					typeof Idx !== "number"
-				) {
-					return;
-				}
-
-				InvokeNotification("language:handleInlineCompletionDidShow", {
+				{
 					handle: Handle,
 
 					idx: Idx,
 
 					pid: Pid,
 
-					updatedInsertText: UpdatedInsertText,
-				});
-			},
+					reason: EndOfLifetimeReasonOf(Reason),
+				},
+			);
+		},
 
-			/** Forwards a partial-accept callback to the extension host. */
-			handlePartialAccept(
-				Completions: any,
+		/** Forwards the rejection callback to the extension host. */
+		handleRejection(Completions: any, Item: any) {
+			const Handle =
+				ProviderHandleOf(Completions) ??
+				ProviderHandleOf(Item) ??
+				LastProviderHandle;
 
-				Item: any,
+			const Pid = ListPidOf(Completions, Item);
 
-				AcceptedCharacters: any,
+			const Idx = ItemIdxOf(Item);
 
-				Info: any,
+			if (
+				Handle === undefined ||
+				typeof Pid !== "number" ||
+				typeof Idx !== "number"
 			) {
-				const Handle =
-					ProviderHandleOf(Completions) ??
-					ProviderHandleOf(Item) ??
-					LastProviderHandle;
+				return;
+			}
 
-				const Pid = ListPidOf(Completions, Item);
+			InvokeNotification(
+				"language:handleInlineCompletionRejection",
 
-				const Idx = ItemIdxOf(Item);
+				{
+					handle: Handle,
 
-				if (
-					Handle === undefined ||
-					typeof Pid !== "number" ||
-					typeof Idx !== "number"
-				) {
-					return;
-				}
+					idx: Idx,
 
-				InvokeNotification(
-					"language:handleInlineCompletionPartialAccept",
-					{
-						acceptedCharacters: AcceptedCharacters,
+					pid: Pid,
+				},
+			);
+		},
 
-						handle: Handle,
+		/** Forwards the current model id to the last used provider. */
+		async setModelId(ModelId: any) {
+			if (LastProviderHandle === undefined) return;
 
-						idx: Idx,
+			InvokeNotification(
+				"language:handleInlineCompletionSetCurrentModelId",
 
-						info: Info,
+				{
+					handle: LastProviderHandle,
 
-						pid: Pid,
-					},
-				);
-			},
+					modelId: ModelId,
+				},
+			);
+		},
 
-			/** Forwards the end-of-lifetime callback to the extension host. */
-			handleEndOfLifetime(
-				Completions: any,
+		/** Forwards a provider option change to the last used provider. */
+		async setProviderOption(OptionId: any, ValueId: any) {
+			if (LastProviderHandle === undefined) return;
 
-				Item: any,
+			InvokeNotification(
+				"language:handleInlineCompletionSetProviderOption",
 
-				Reason: any,
+				{
+					handle: LastProviderHandle,
 
-				_LifetimeSummary?: any,
-			) {
-				const Handle =
-					ProviderHandleOf(Completions) ??
-					ProviderHandleOf(Item) ??
-					LastProviderHandle;
+					optionId: OptionId,
 
-				const Pid = ListPidOf(Completions, Item);
-
-				const Idx = ItemIdxOf(Item);
-
-				if (
-					Handle === undefined ||
-					typeof Pid !== "number" ||
-					typeof Idx !== "number"
-				) {
-					return;
-				}
-
-				InvokeNotification(
-					"language:handleInlineCompletionEndOfLifetime",
-					{
-						handle: Handle,
-
-						idx: Idx,
-
-						pid: Pid,
-
-						reason: EndOfLifetimeReasonOf(Reason),
-					},
-				);
-			},
-
-			/** Forwards the rejection callback to the extension host. */
-			handleRejection(Completions: any, Item: any) {
-				const Handle =
-					ProviderHandleOf(Completions) ??
-					ProviderHandleOf(Item) ??
-					LastProviderHandle;
-
-				const Pid = ListPidOf(Completions, Item);
-
-				const Idx = ItemIdxOf(Item);
-
-				if (
-					Handle === undefined ||
-					typeof Pid !== "number" ||
-					typeof Idx !== "number"
-				) {
-					return;
-				}
-
-				InvokeNotification(
-					"language:handleInlineCompletionRejection",
-					{
-						handle: Handle,
-
-						idx: Idx,
-
-						pid: Pid,
-					},
-				);
-			},
-
-			/** Forwards the current model id to the last used provider. */
-			async setModelId(ModelId: any) {
-				if (LastProviderHandle === undefined) return;
-
-				InvokeNotification(
-					"language:handleInlineCompletionSetCurrentModelId",
-					{
-						handle: LastProviderHandle,
-
-						modelId: ModelId,
-					},
-				);
-			},
-
-			/** Forwards a provider option change to the last used provider. */
-			async setProviderOption(OptionId: any, ValueId: any) {
-				if (LastProviderHandle === undefined) return;
-
-				InvokeNotification(
-					"language:handleInlineCompletionSetProviderOption",
-					{
-						handle: LastProviderHandle,
-
-						optionId: OptionId,
-
-						valueId: ValueId,
-					},
-				);
-			},
-		};
+					valueId: ValueId,
+				},
+			);
+		},
+	};
 
 	/** Register the provider once; returns `false` when the service is not ready. */
 	const TryRegisterProvider = (): boolean => {
@@ -579,7 +582,7 @@ export default async (Dependencies: {
 		);
 	}
 
-	// ===== Wave 11: inline-completions unification state relay (append-only) =====
+	// ===== Inline-completions unification state relay =====
 	//
 	// Contract: when `__CEL_SERVICES__.InlineCompletionsUnification` (alias
 	// `InlineCompletionsUnificationService`) is exposed, its `state`

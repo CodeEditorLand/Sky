@@ -25,7 +25,6 @@ type InvokeFn = (Command: string, Args?: unknown) => Promise<unknown>;
 
 /** Record one `land:<Tag>:<Suffix>` performance mark, ignoring failures. */
 const Mark = (Tag: string, Suffix: string): void => {
-
 	try {
 		performance.mark(`land:${Tag}:${Suffix}`);
 	} catch {
@@ -35,7 +34,6 @@ const Mark = (Tag: string, Suffix: string): void => {
 
 /** Whether the workbench accessor has populated the service bag. */
 const ServicesReady = (): boolean => {
-
 	try {
 		return (
 			(globalThis as unknown as { __CEL_SERVICES__?: unknown })
@@ -52,7 +50,6 @@ export async function WaitForTauriInvoke(
 
 	IntervalMs = 25,
 ): Promise<InvokeFn | undefined> {
-
 	let Call = TauriInvoke();
 
 	if (Call) return Call;
@@ -79,7 +76,6 @@ export async function WaitForTauriInvoke(
  * `cel:services-ready` / `cel:workbench-ready` event), or the timeout expires.
  */
 export function WaitForServices(TimeoutMs = 5000): Promise<boolean> {
-
 	if (ServicesReady()) return Promise.resolve(true);
 
 	if (typeof window === "undefined") return Promise.resolve(false);
@@ -122,7 +118,6 @@ export async function AdvanceWorkbenchLifecycle(
 
 	TimeoutMs = 5000,
 ): Promise<void> {
-
 	const Invoke = await WaitForTauriInvoke(TimeoutMs);
 
 	if (typeof Invoke !== "function") return;
@@ -168,7 +163,6 @@ export async function InstallWorkbenchSkyBridge(
 
 	TimeoutMs = 5000,
 ): Promise<void> {
-
 	const Invoke = await WaitForTauriInvoke(TimeoutMs);
 
 	if (typeof Invoke !== "function") {
@@ -180,8 +174,7 @@ export async function InstallWorkbenchSkyBridge(
 	await WaitForServices(TimeoutMs);
 
 	try {
-		const { InstallSkyBridge } =
-			await import("../Function/Sky/Bridge.js");
+		const { InstallSkyBridge } = await import("../Function/Sky/Bridge.js");
 
 		await InstallSkyBridge();
 

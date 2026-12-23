@@ -31,13 +31,11 @@ import { Relay, SimpleRelay } from "./Relay.js";
 // so we stay decoupled from Bridge.ts's internal type without
 // re-importing it.
 declare global {
-
 	var __CEL_TERMINAL_PIDS__: Map<string, number> | undefined;
 }
 
 /** Structural view of the workbench services this bridge probes. */
 interface ServicesProbe {
-
 	Configuration?: { reloadConfiguration?: () => unknown };
 
 	Notification?: {
@@ -67,7 +65,6 @@ export default async (Dependencies: {
 
 	SetOrUpdateEntry: (Payload: unknown) => void;
 }): Promise<void> => {
-
 	const { Register, GetServices, SetOrUpdateEntry } = Dependencies;
 
 	// Tree-view create. The DOM handler in `Bridge.ts` reads
@@ -305,8 +302,7 @@ export default async (Dependencies: {
 		try {
 			const Fields = Payload as Record<string, unknown> | undefined;
 
-			const Trusted =
-				Payload === true || Fields?.["trusted"] === true;
+			const Trusted = Payload === true || Fields?.["trusted"] === true;
 
 			(
 				globalThis as unknown as {
@@ -329,6 +325,7 @@ export default async (Dependencies: {
 					GetServices() as unknown as {
 						WorkspaceTrust?: {
 							setWorkspaceTrust?: (Trusted: boolean) => unknown;
+
 							setTrust?: (Trusted: boolean) => unknown;
 						};
 					}

@@ -27,16 +27,22 @@ import { TauriInvoke } from "../../../Function/Polyfill/Tauri.js";
 /** Structural shape of the installed proxy. */
 interface MountainProxy {
 	readonly available: boolean;
+
 	invoke(Command: string, Args?: unknown): Promise<unknown>;
+
 	mountain(Method: string, Params?: unknown[]): Promise<unknown>;
+
 	notify(Method: string, Payload?: unknown): Promise<unknown>;
+
 	request(Method: string, Payload?: unknown): Promise<unknown>;
+
 	services(): unknown;
 }
 
 /** Call one Tauri command, resolving `undefined` when invoke is absent. */
 const CallTauri = async (
 	Command: string,
+
 	Args?: unknown,
 ): Promise<unknown> => {
 	try {
@@ -77,7 +83,6 @@ const BuildProxy = (): MountainProxy => ({
 });
 
 try {
-
 	if (
 		typeof window !== "undefined" &&
 		(window as any).__MOUNTAIN_PROXY__ === undefined

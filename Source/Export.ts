@@ -4,4 +4,5 @@
 
 export const DIALECT = "sky.workbench@0.1|shell,channel,component";
 
-export const EXPORTS = "shell|sky.shell|sky.shell|clock|sky-shell;channel|sky.channel|sky.channel|clock|sky-channel;component|sky.component|sky.component|clock|sky-component";
+export const EXPORTS =
+	"shell|sky.shell|sky.shell|clock|sky-shell;channel|sky.channel|sky.channel|clock|sky-channel;component|sky.component|sky.component|clock|sky-component";

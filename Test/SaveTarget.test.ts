@@ -126,7 +126,9 @@ describe("workspace save/saveAs target wiring", () => {
 
 		expect(WorkspaceSource).toContain('"sky://workspace/saveAs"');
 
-		expect(WorkspaceSource).toContain("URIComponents::Normalize::Fn");
+		expect(WorkspaceSource).toContain(
+			"crate::VSCode::base::common::uri::URI::revive::Fn",
+		);
 
 		expect(WorkspaceSource).toContain(
 			"let SavedURI = if SaveResult.is_null()",

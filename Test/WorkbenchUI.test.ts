@@ -661,7 +661,7 @@ describe("Sky workbench UI wiring", () => {
 
 			"OpenDialog::Struct",
 
-			"crate::IPC::URIComponents::FromFilePath::Fn(",
+			"crate::VSCode::base::common::uri::URI::file::Fn(",
 		]) {
 			expect(ShowOpenDialog, Marker).toContain(Marker);
 		}
@@ -669,7 +669,7 @@ describe("Sky workbench UI wiring", () => {
 		for (const Marker of [
 			"SaveDialog::Struct",
 
-			"crate::IPC::URIComponents::FromFilePath::Fn(",
+			"crate::VSCode::base::common::uri::URI::file::Fn(",
 
 			"UriComponents",
 		]) {

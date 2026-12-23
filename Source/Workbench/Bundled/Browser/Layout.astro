@@ -24,8 +24,7 @@ import TelemetryBridge from "../../TelemetryBridge.astro";
 		InstallHost();
 
 		void import("./Entry.js").then(async () => {
-			const { InstallWorkbenchSkyBridge } =
-				await import("../../Boot.js");
+			const { InstallWorkbenchSkyBridge } = await import("../../Boot.js");
 
 			// `Entry` awaits the bundled workbench import; install SkyBridge
 			// afterwards on every route (Tauri, gRPC and browser).

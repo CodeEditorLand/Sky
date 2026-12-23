@@ -106,7 +106,7 @@ workbench tree.
 1. **Render the Editor UI** - Display the full `VS Code` `workbench` with high
    visual fidelity inside a `Tauri` WebView, supporting themes, icons, and
    extension-provided UI contributions.
-2. **Bridge Events Bi-Directionally** - Route the 184 generated `sky://`
+2. **Bridge Events Bi-Directionally** - Route the 182 generated `sky://`
    channels in `Function/Generated/SkyChannels.ts` between `Mountain` (Rust
    backend) and the `workbench` (JavaScript frontend) through `SkyBridge`,
    enabling real-time command dispatch, status updates, and UI state
@@ -278,7 +278,7 @@ graph LR
 
     `Source/Function/Generated/SkyChannels.ts` is written by
     `Maintain Codegen Sync` and mirrors every `Mountain.emit("sky://...")` call
-    site. It holds a `SkyChannelName` union of 184 entries, including the nine
+    site. It holds a `SkyChannelName` union of 182 entries, including the nine
     `sky://notebook/*` rows - `opened`, `closed`, `cell-status-bar`,
     `document-changed`, `editor-properties-changed` plus the four kernel rows
     `kernel-registered`, `kernel-updated`, `kernel-removed` and
@@ -295,18 +295,26 @@ graph LR
     `window/showTextDocument`) carry their real emitter files without manual
     overrides. `InstallLanguageFeatures.ts` forwards Monaco's `_LastResultId`
     for semantic tokens and `InstallSearch.ts` carries a doc correction.
-    Provenance note: `EmittedFrom` is a syntactic scan that skips `//! ## Legacy`
-    modules, so the unreachable typed gRPC handler files under
+    Provenance note: `EmittedFrom` is a syntactic scan that skips
+    `//! ## Legacy` modules, so the unreachable typed gRPC handler files under
     `Element/Mountain/Configuration/Source/RPC/CocoonService/` are not listed as
     emitters even though `Vine.proto`'s `CocoonService` exposes only the four
     generic RPCs and no live path calls them. The two dead task channels
     (`sky://task/execute`, `sky://task/terminate`) were removed together with
     their Sky listeners; live task execution emits `sky://task/completed`
-    through the shared Track task flow. The four rows that previously named
-    only legacy helpers (`sky://decorations/changed`, `sky://editor/saveAll`,
-    `sky://output/hide`, `sky://progress/update`) now name their live callers.
-    The catalog holds 184 rows. Verification status: these edits are static-only;
-    no build, typecheck or test has exercised them.
+    through the shared Track task flow. The two dead terminal channels
+    (`sky://terminal/closed`, `sky://terminal/opened`) were removed as well:
+    live dispatch routes only `terminal.sendText|show|hide|dispose`, while
+    terminal open/close reaches the workbench through the Cocoon reverse
+    `$acceptTerminalOpened`/`$acceptTerminalClosed` callbacks. Dynamic `format!`
+    channels now narrow to the suffix literals named in their module, and the
+    webview find-in-frame rows name their live
+    `IPC/WindServiceHandlers/Webview.rs` emitter instead of the dynamic webview
+    lifecycle files. The four rows that previously named only legacy helpers
+    (`sky://decorations/changed`, `sky://editor/saveAll`, `sky://output/hide`,
+    `sky://progress/update`) now name their live callers. The catalog holds 182
+    rows. Verification status: these edits are static-only; no build, typecheck
+    or test has exercised them.
 
 - **Services Bag, Output Registry and Tree Drag/Drop.**
 
@@ -438,7 +446,7 @@ graph LR
             BundledWB["Bundled/ - pre-compiled entries"]:::sky
         end
         subgraph FUNC["Function/"]
-            SkyBridge["Sky/Bridge.ts - 184 sky:// channels"]:::bridge
+            SkyBridge["Sky/Bridge.ts - 182 sky:// channels"]:::bridge
             Polyfills["Polyfill/ - Claim, Tauri, File, IPC, Process, Telemetry"]:::poly
             Channels["Generated/SkyChannels.ts"]:::bridge
             Markup["Markup/Base.astro + Meta.astro"]:::sky
@@ -485,7 +493,7 @@ graph LR
 | `Sky` → `Wind`                        | Package dependency + direct calls   | Consume the `Electron`→`Tauri` compatibility layer and route catalog |
 | `Sky` → `Wind/Target/IPC/SkyEvent.js` | TypeScript import                   | Channel names - the TS mirror of `Common/IPC/SkyEvent.rs`            |
 | `Wind` → `Mountain`                   | `Tauri` `invoke`                    | IPC command invocation                                               |
-| `Mountain` → `Sky`                    | `Tauri` emit `sky://`               | Backend-to-frontend events (184 generated channels)                  |
+| `Mountain` → `Sky`                    | `Tauri` emit `sky://`               | Backend-to-frontend events (182 generated channels)                  |
 | `workbench` → `SkyBridge`             | `window.__celBridge` object         | Forward workbench requests to Mountain                               |
 | `Node` shell → Rest server            | `Placement` row applied by Maintain | `out/vs/code/browser/workbench/workbench.html`                       |
 
@@ -503,7 +511,7 @@ graph LR
 | Node Shell Declaration | `Source/Shell/Node.ts`                                                                                                                                 | `NodeShell`: `BaseSlot`, `Entry`, `Placement`, six `Slots`, `Style`, `TemplateFile` - read by the page and by Rest's placement                                                                                                                                                                                                                                                       |
 | SkyBridge              | `Source/Function/Sky/Bridge.ts`                                                                                                                        | 2,039-line event router subscribing to `sky://` events from Mountain and routing them into the workbench                                                                                                                                                                                                                                                                             |
 | SkyBridge Submodules   | `Source/Function/Sky/Bridge/`                                                                                                                          | Per-concern installers: boot marks, commands, comments, dead channels, debug, diagnostics, editor/output, fan-out, inline completions, language features, progress/terminal/workspace, SCM, search, simple relays, statusbar, tasks/decorations, tests, tree view, UI requests, webview, plus `Notification`, `OutputChannels`, `ProbeServices`, `Progress`, `Relay`, `ReplayEvents` |
-| Generated Channels     | `Source/Function/Generated/SkyChannels.ts`                                                                                                             | Autogenerated `SkyChannelName` union: 184 `sky://` entries with listener coverage                                                                                                                                                                                                                                                                                                    |
+| Generated Channels     | `Source/Function/Generated/SkyChannels.ts`                                                                                                             | Autogenerated `SkyChannelName` union: 182 `sky://` entries with listener coverage                                                                                                                                                                                                                                                                                                    |
 | Polyfills              | `Source/Function/Polyfill/`                                                                                                                            | `Claim.ts`, `Tauri.ts`, `Telemetry.ts`, `File/Protocol/Shim.ts`, `IPC/Renderer/Shim.ts`, `Process/Polyfill.ts`                                                                                                                                                                                                                                                                       |
 | Electron Workbench     | `Source/Workbench/Electron/`                                                                                                                           | A3 variant: `Layout.astro`, `Bootstrap.ts`, `Polyfills.ts`, `Workbench.ts`, `OTELBridge.ts`, `Traceparent/`, `Wind/Preload.ts` (PostHog is decommissioned)                                                                                                                                                                                                                           |
 | BrowserProxy Workbench | `Source/Workbench/BrowserProxy/`                                                                                                                       | A1 variant: `Layout.astro`, `Workbench.ts`, `Services/Proxy.ts`, `Wind/Preload.ts`                                                                                                                                                                                                                                                                                                   |
@@ -587,7 +595,7 @@ Sky/
 │   │   ├── Sky/Bridge.ts           # SkyBridge event router (2,039 lines)
 │   │   ├── Sky/Bridge/             # Per-concern router submodules
 │   │   ├── RestBundle.ts           # Rest bundle manifest reader/validator/copy
-│   │   ├── Generated/SkyChannels.ts # 184 sky:// channels (generated)
+│   │   ├── Generated/SkyChannels.ts # 182 sky:// channels (generated)
 │   │   ├── Polyfill/               # Claim, Tauri, Telemetry, File/Protocol,
 │   │   │                           #   IPC/Renderer, Process
 │   │   ├── Markup/Base.astro       # Document skeleton + bootstrap
@@ -670,7 +678,7 @@ sequenceDiagram
 `sky://` is the only channel vocabulary, and it is owned upstream:
 
 - `Source/Function/Generated/SkyChannels.ts` - autogenerated by
-  `Maintain Codegen Sync`; the `SkyChannelName` union holds 184 entries, each
+  `Maintain Codegen Sync`; the `SkyChannelName` union holds 182 entries, each
   marked with whether Sky has a listener.
 - `SkyEvent` - imported from `@codeeditorland/wind/Target/IPC/SkyEvent.js`, the
   TS mirror of `Common/IPC/SkyEvent.rs`, so a rename on the Rust side fails the
@@ -835,7 +843,7 @@ pnpm run type-check
 ## API Reference 📖
 
 - [SkyBridge Event Channels](https://github.com/CodeEditorLand/Sky/tree/Current/Source/Function/Sky/Bridge.ts) -
-  routing for the 184 `sky://` channels, with per-concern submodules in
+  routing for the 182 `sky://` channels, with per-concern submodules in
   `Bridge/`
 - [Generated Channels](https://github.com/CodeEditorLand/Sky/tree/Current/Source/Function/Generated/SkyChannels.ts) -
   the generated `SkyChannelName` union and listener coverage

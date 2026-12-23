@@ -176,9 +176,7 @@ export default async (Dependencies: {
 	//
 	// The `CustomEvent` dispatch is kept so any Wind orchestration
 	// layer or React component can also listen at the DOM level.
-	const RefreshExtensionsView = (
-		Services: ServicesProbe | null,
-	): boolean => {
+	const RefreshExtensionsView = (Services: ServicesProbe | null): boolean => {
 		try {
 			const Execute = Services?.Commands?.executeCommand;
 
@@ -194,9 +192,9 @@ export default async (Dependencies: {
 				Result &&
 				typeof (Result as { catch?: unknown }).catch === "function"
 			) {
-				(
-					Result as { catch: (handler: () => void) => unknown }
-				).catch(() => {});
+				(Result as { catch: (handler: () => void) => unknown }).catch(
+					() => {},
+				);
 			}
 
 			return true;

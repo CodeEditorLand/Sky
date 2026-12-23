@@ -63,6 +63,7 @@ if (import.meta.env["Render"] === "false") {
 
 					{
 						method: Channel.NativeHostGetWebSocketConfig,
+
 						params: [],
 					},
 				);

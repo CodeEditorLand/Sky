@@ -318,7 +318,9 @@ describe("wildcard Monaco language-feature install", () => {
 				return { _providerHandle: 7, data: [1, 2], id: 3 };
 			}
 
-			if (Args?.method === "language:provideDocumentRangeSemanticTokens") {
+			if (
+				Args?.method === "language:provideDocumentRangeSemanticTokens"
+			) {
 				return { _providerHandle: 9, data: [4, 5], id: 0 };
 			}
 

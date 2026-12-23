@@ -210,13 +210,19 @@ function ResolveGrpcClientOptions(): Record<string, unknown> | undefined {
 	try {
 		const Host = globalThis as {
 			__LAND_GRPC_ENDPOINT__?: unknown;
+
 			__LAND_GRPC_TOKEN__?: unknown;
+
 			__LAND_GRPC_SHELL__?: unknown;
+
 			__LAND_GRPC_CA__?: unknown;
+
 			__LAND_HOST__?: {
 				GrpcEndpoint?: unknown;
+
 				GrpcToken?: unknown;
 			};
+
 			process?: { env?: Record<string, string | undefined> };
 		};
 
@@ -387,10 +393,13 @@ export function CreateGrpcBridge(
 }
 
 /** Resolve a browser-provided invoke/listen hook installed by a browser proxy. */
-function ResolveBrowserHost(): {
-	Invoke?: RendererBridgeInvoke;
-	Listen?: RendererBridgeListen;
-} | undefined {
+function ResolveBrowserHost():
+	| {
+			Invoke?: RendererBridgeInvoke;
+
+			Listen?: RendererBridgeListen;
+	  }
+	| undefined {
 	try {
 		const Host = (globalThis as any).__LAND_BROWSER_HOST__;
 
@@ -2372,8 +2381,6 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 					SkyEvent.SCMProviderRemoved,
 					SkyEvent.DocumentsOpen,
 					SkyEvent.DocumentsSaved,
-					SkyEvent.TerminalClosed,
-					SkyEvent.TerminalOpened,
 					SkyEvent.OutputReveal,
 				],
 				Register,

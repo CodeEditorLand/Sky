@@ -29,8 +29,7 @@ import TelemetryBridge from "../../TelemetryBridge.astro";
 		InstallHost();
 
 		void import("./Entry.js").then(async () => {
-			const { InstallWorkbenchSkyBridge } =
-				await import("../../Boot.js");
+			const { InstallWorkbenchSkyBridge } = await import("../../Boot.js");
 
 			// `Entry` resolves after the bundled workbench module (including its
 			// top-level await import) has evaluated; install SkyBridge afterwards

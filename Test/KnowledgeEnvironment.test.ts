@@ -7,7 +7,7 @@
  *
  * - The knowledge-extraction test lives in the consuming package (Sky):
  *   - `SkyChannelCount` equals the number of `SkyChannels` rows;
- *   - the mirror holds 184 rows, including the nine `sky://notebook/*` rows
+ *   - the mirror holds 182 rows, including the nine `sky://notebook/*` rows
  *     (five earlier rows plus the four kernel rows
  *     `sky://notebook/kernel-registered`, `sky://notebook/kernel-updated`,
  *     `sky://notebook/kernel-removed` and `sky://notebook/kernel-affinity`),
@@ -16,9 +16,11 @@
  *     `sky://input-box/hide`) and the two tab-close rows
  *     (`sky://editor/tab-close`, `sky://editor/tab-group-close`), all emitted
  *     by Mountain and listened from Sky;
- *   - both `SkyEvent` mirrors (Common Rust and Wind TypeScript) hold 184 wires;
+ *   - both `SkyEvent` mirrors (Common Rust and Wind TypeScript) hold 182 wires;
  *   - the two dead task channels (`sky://task/execute`,
- *     `sky://task/terminate`) are absent from the mirror and both wire tables.
+ *     `sky://task/terminate`) and the two dead terminal channels
+ *     (`sky://terminal/closed`, `sky://terminal/opened`) are absent from the
+ *     mirror and both wire tables.
  *   - Common's `Channel` registry holds 572 entries (568 colon wires),
  *     including the `model:revert` / `model:setEncoding` /
  *     `model:setReadonly` wires;
@@ -71,9 +73,9 @@ describe("knowledge extraction environment (Sky)", () => {
 	it("channel mirror count matches its rows", () => {
 		expect(SkyChannels.length).toBe(SkyChannelCount);
 
-		expect(SkyChannels.length).toBe(184);
+		expect(SkyChannels.length).toBe(182);
 
-		expect(SkyChannelCount).toBe(184);
+		expect(SkyChannelCount).toBe(182);
 
 		expect(SkyChannels.length).toBeGreaterThan(50);
 	});
@@ -263,20 +265,28 @@ describe("knowledge extraction environment (Sky)", () => {
 		}
 	});
 
-	it("both SkyEvent mirrors hold 184 wires", () => {
+	it("both SkyEvent mirrors hold 182 wires", () => {
 		const CommonWires = CommonSkyEvent.match(/=>\s*"sky:\/\/[^"]+"/g) ?? [];
 
 		const WindWires = WindSkyEvent.match(/:\s*"sky:\/\/[^"]+"/g) ?? [];
 
-		expect(CommonWires.length).toBe(184);
+		expect(CommonWires.length).toBe(182);
 
-		expect(WindWires.length).toBe(184);
+		expect(WindWires.length).toBe(182);
 	});
 
-	it("omits the removed dead task channels", () => {
+	it("omits the removed dead task and terminal channels", () => {
 		const Names = SkyChannels.map((Each) => Each.Name);
 
-		for (const Dead of ["sky://task/execute", "sky://task/terminate"]) {
+		for (const Dead of [
+			"sky://task/execute",
+
+			"sky://task/terminate",
+
+			"sky://terminal/closed",
+
+			"sky://terminal/opened",
+		]) {
 			expect(Names, Dead).not.toContain(Dead);
 
 			for (const Mirror of [CommonSkyEvent, WindSkyEvent]) {

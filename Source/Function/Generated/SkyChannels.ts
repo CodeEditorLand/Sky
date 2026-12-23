@@ -95,9 +95,7 @@ export const SkyChannels = [
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Debug.rs",
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/DebugLifecycle.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/DebugLifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
+			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs"
 		],
 		"ListenedFromSky": true
 	},
@@ -123,20 +121,13 @@ export const SkyChannels = [
 			"Element/Mountain/Configuration/Source/Environment/DebugProvider/SpawnExecutableAdapter.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/DebugLifecycle.rs",
 			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/DebugLifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
+			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs"
 		],
 		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://debug/register",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/DebugLifecycle.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/DebugLifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
-		],
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/DebugLifecycle.rs", "Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs"],
 		"ListenedFromSky": true
 	},
 	{
@@ -157,9 +148,7 @@ export const SkyChannels = [
 			"Element/Mountain/Configuration/Source/Environment/DebugProvider/StopDebugging.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/DebugLifecycle.rs",
 			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/DebugLifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
+			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs"
 		],
 		"ListenedFromSky": true
 	},
@@ -168,30 +157,18 @@ export const SkyChannels = [
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/Environment/DebugProvider/StartDebugging.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/DebugLifecycle.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/DebugLifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
+			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs"
 		],
 		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://debug/start",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/DebugLifecycle.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/DebugLifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
-		],
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/DebugLifecycle.rs", "Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs"],
 		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://debug/stop",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/DebugLifecycle.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/DebugLifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
-		],
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/DebugLifecycle.rs", "Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs"],
 		"ListenedFromSky": true
 	},
 	{
@@ -199,29 +176,18 @@ export const SkyChannels = [
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/DebugLifecycle.rs",
 			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/DebugLifecycle.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs"
 		],
 		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://decoration/createTextEditorDecorationType",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread.rs",
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadEditors.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/DecorationTypeLifecycle.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
-		],
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread.rs", "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadEditors.rs"],
 		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://decoration/disposeTextEditorDecorationType",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread.rs",
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadEditors.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/DecorationTypeLifecycle.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
-		],
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread.rs", "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadEditors.rs"],
 		"ListenedFromSky": true
 	},
 	{
@@ -229,7 +195,6 @@ export const SkyChannels = [
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread.rs",
 			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadEditors.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/DecorationTypeLifecycle.rs",
 			"Element/Vine/Configuration/Source/Server/Notification/SetTextEditorDecorations.rs",
 			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
 		],
@@ -802,12 +767,7 @@ export const SkyChannels = [
 	},
 	{
 		"Name": "sky://statusbar/create",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/StatusBarLifecycle.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/StatusBarLifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
-		],
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/StatusBarLifecycle.rs", "Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs"],
 		"ListenedFromSky": true
 	},
 	{
@@ -827,7 +787,6 @@ export const SkyChannels = [
 			"Element/Mountain/Configuration/Source/Environment/StatusBarProvider/EntryManagement.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/StatusBarLifecycle.rs",
 			"Element/Vine/Configuration/Source/Server/Notification/DisposeStatusBarItem.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/StatusBarLifecycle.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
 			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
 		],
@@ -838,10 +797,8 @@ export const SkyChannels = [
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/Environment/StatusBarProvider/MessageManagement/Dispose.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/StatusBarLifecycle.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/StatusBarLifecycle.rs",
 			"Element/Mountain/Configuration/Source/Environment/StatusBarProvider.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
+			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs"
 		],
 		"ListenedFromSky": true
 	},
@@ -853,7 +810,6 @@ export const SkyChannels = [
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/StatusBarLifecycle.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/CreateStatusBarItem.rs",
 			"Element/Vine/Configuration/Source/Server/Notification/SetStatusBarText.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/StatusBarLifecycle.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericRequest/Dispatcher.rs",
 			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
@@ -866,7 +822,6 @@ export const SkyChannels = [
 			"Element/Mountain/Configuration/Source/Environment/StatusBarProvider/MessageManagement/Set.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/StatusBarLifecycle.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/StatusBarMessage.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/StatusBarLifecycle.rs",
 			"Element/Vine/Configuration/Source/Server/Notification/StatusBarMessage.rs",
 			"Element/Mountain/Configuration/Source/Environment/StatusBarProvider.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
@@ -907,17 +862,11 @@ export const SkyChannels = [
 		"ListenedFromSky": true
 	},
 	{
-		"Name": "sky://terminal/closed",
-		"EmittedFrom": ["Element/Vine/Configuration/Source/Server/Notification/TerminalLifecycle.rs", "Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"],
-		"ListenedFromSky": true
-	},
-	{
 		"Name": "sky://terminal/create",
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/Environment/TerminalProvider.rs",
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Sky.rs",
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/TerminalRouter.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/TerminalLifecycle.rs",
 			"Element/Vine/Configuration/Source/Server/Notification/WindowCreateTerminal.rs",
 			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
 		],
@@ -928,9 +877,7 @@ export const SkyChannels = [
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/Environment/TerminalProvider.rs",
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Sky.rs",
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Terminal.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/TerminalLifecycle.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
+			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Terminal.rs"
 		],
 		"ListenedFromSky": true
 	},
@@ -939,9 +886,7 @@ export const SkyChannels = [
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/Environment/TerminalProvider.rs",
 			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Terminal.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/TerminalLifecycle.rs",
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Sky.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Sky.rs"
 		],
 		"ListenedFromSky": true
 	},
@@ -956,34 +901,19 @@ export const SkyChannels = [
 		"ListenedFromSky": true
 	},
 	{
-		"Name": "sky://terminal/opened",
-		"EmittedFrom": ["Element/Vine/Configuration/Source/Server/Notification/TerminalLifecycle.rs", "Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"],
-		"ListenedFromSky": true
-	},
-	{
 		"Name": "sky://terminal/processId",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Terminal.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/TerminalLifecycle.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
-		],
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Terminal.rs"],
 		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://terminal/property-changed",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/TerminalRouter.rs",
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Terminal.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/TerminalLifecycle.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
-		],
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Terminal/TerminalRouter.rs", "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Terminal.rs"],
 		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://terminal/resize",
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/Terminal/ResizeTerminal.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/TerminalLifecycle.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/TerminalResize.rs",
 			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
 		],
@@ -1193,14 +1123,7 @@ export const SkyChannels = [
 	},
 	{
 		"Name": "sky://webview/configuration-update",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Webview.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
-		],
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs"],
 		"ListenedFromSky": true
 	},
 	{
@@ -1219,14 +1142,7 @@ export const SkyChannels = [
 	},
 	{
 		"Name": "sky://webview/created",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/Environment/WebviewProvider/Lifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Webview.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
-		],
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/Environment/WebviewProvider/Lifecycle.rs"],
 		"ListenedFromSky": true
 	},
 	{
@@ -1234,7 +1150,6 @@ export const SkyChannels = [
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/Environment/CustomEditorProvider.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/WebviewDispose.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/WebviewLifecycle.rs",
 			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Webview.rs",
 			"Element/Vine/Configuration/Source/Server/Notification/WebviewDispose.rs",
 			"Element/Vine/Configuration/Source/Server/Notification/WebviewLifecycle.rs",
@@ -1245,43 +1160,22 @@ export const SkyChannels = [
 	},
 	{
 		"Name": "sky://webview/disposed",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/Environment/WebviewProvider/Lifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Webview.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
-		],
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/Environment/WebviewProvider/Lifecycle.rs"],
 		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://webview/findInFrame",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Webview.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
-		],
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Webview.rs"],
 		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://webview/keybindings-update",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Webview.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
-		],
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs"],
 		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://webview/message",
 		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/WebviewLifecycle.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/WebviewPostMessage.rs",
 			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Webview.rs",
 			"Element/Vine/Configuration/Source/Server/Notification/WebviewLifecycle.rs",
@@ -1292,14 +1186,7 @@ export const SkyChannels = [
 	},
 	{
 		"Name": "sky://webview/options-changed",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/Environment/WebviewProvider/Configuration.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Webview.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
-		],
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/Environment/WebviewProvider/Configuration.rs"],
 		"ListenedFromSky": true
 	},
 	{
@@ -1307,7 +1194,6 @@ export const SkyChannels = [
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/Environment/WebviewProvider/Messaging.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/OnDidReceiveMessage.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/WebviewLifecycle.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/WebviewPostMessage.rs",
 			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread.rs",
 			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Webview.rs",
@@ -1322,9 +1208,7 @@ export const SkyChannels = [
 		"Name": "sky://webview/ready",
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Webview.rs",
 			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/WebviewLifecycle.rs",
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs"
 		],
 		"ListenedFromSky": true
@@ -1342,13 +1226,7 @@ export const SkyChannels = [
 	},
 	{
 		"Name": "sky://webview/registerSerializer",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/Environment/WebviewProvider.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/WebviewLifecycle.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
-		],
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/Environment/WebviewProvider.rs", "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Webview.rs"],
 		"ListenedFromSky": true
 	},
 	{
@@ -1368,22 +1246,13 @@ export const SkyChannels = [
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/WebviewLifecycle.rs",
 			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Webview.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
+			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs"
 		],
 		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://webview/revealed",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/Environment/WebviewProvider/Lifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Webview.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
-		],
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/Environment/WebviewProvider/Lifecycle.rs"],
 		"ListenedFromSky": true
 	},
 	{
@@ -1419,9 +1288,7 @@ export const SkyChannels = [
 			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/WebviewLifecycle.rs",
 			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread.rs",
 			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Webview.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
+			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs"
 		],
 		"ListenedFromSky": true
 	},
@@ -1438,25 +1305,12 @@ export const SkyChannels = [
 	},
 	{
 		"Name": "sky://webview/stopFindInFrame",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Webview.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
-		],
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Webview.rs"],
 		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://webview/theme-update",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Webview.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
-		],
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs"],
 		"ListenedFromSky": true
 	},
 	{
@@ -1472,14 +1326,7 @@ export const SkyChannels = [
 	},
 	{
 		"Name": "sky://webview/unregisterSerializer",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/Environment/WebviewProvider.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Webview.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/WebviewLifecycle.rs",
-			"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService.rs"
-		],
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/Environment/WebviewProvider.rs", "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Webview.rs"],
 		"ListenedFromSky": true
 	},
 	{
@@ -1581,4 +1428,4 @@ export const SkyChannels = [
 	}
 ] as const;
 
-export const SkyChannelCount = 184;
+export const SkyChannelCount = 182;

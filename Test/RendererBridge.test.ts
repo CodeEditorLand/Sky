@@ -206,9 +206,7 @@ describe("Sky RendererBridge", () => {
 
 		expect((globalThis as any).__LAND_HOST__).toBe(Installed);
 
-		expect((globalThis as any).__LAND_HOST_INVOKE__).toBe(
-			Installed.Invoke,
-		);
+		expect((globalThis as any).__LAND_HOST_INVOKE__).toBe(Installed.Invoke);
 
 		await (globalThis as any).__LAND_HOST_INVOKE__("MountainIPCInvoke", {
 			method: "commands:execute",

@@ -12,8 +12,8 @@
  *   `StatusBarCreate`, `StatusBarDispose`, `StatusBarDisposeEntry`,
  *   `StatusBarSetEntry`, `WebviewSetHTML` and `SCMCommand`, and keeps
  *   `ThemeChange`, `TreeViewDispose`, `TestRegistered`, `SCMProviderAdded`,
- *   `SCMProviderRemoved`, `DocumentsOpen`, `DocumentsSaved`, `TerminalClosed`,
- *   `TerminalOpened` and `OutputReveal`.
+ *   `SCMProviderRemoved`, `DocumentsOpen`, `DocumentsSaved` and
+ *   `OutputReveal`.
  * - `Bridge registers one listener per channel`: `Bridge.ts` carries the
  *   `RegisteredChannels` dedupe guard and reports duplicates; the DOM mirrors
  *   of pruned fan-out channels live in `DOMMirrorChannels` and the direct
@@ -131,10 +131,6 @@ describe("Sky bridge channel ownership and wiring", () => {
 			"DocumentsOpen",
 
 			"DocumentsSaved",
-
-			"TerminalClosed",
-
-			"TerminalOpened",
 
 			"OutputReveal",
 		]) {

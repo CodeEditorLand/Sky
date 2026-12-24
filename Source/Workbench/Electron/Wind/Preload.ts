@@ -3,7 +3,7 @@
  *
  * ## Contract
  *
- * - Marks `land:preload:start` at module load, then exports `Ready`, a promise that runs `Install()`, marks `land:preload:done` and measures `land:preload`.
+ * - Marks `land:preload:start` at module load, then default-exports `Ready`, a promise that runs `Install()`, marks `land:preload:done` and measures `land:preload`.
  * - `Ready` resolves after a failed `Install()`: the rejection is caught, `land:preload:error` is marked, and the promise still fulfils.
  * - `MUST NOT` use top-level `await`; the caller awaits `Ready` instead.
  * - `MUST NOT` write to `console.*`.
@@ -21,7 +21,7 @@ import Install from "@codeeditorland/wind/Target/Function/Install/Function/Insta
 performance.mark("land:preload:start");
 
 /** Resolves after `Install()` settles; a failed install marks `land:preload:error` instead of rejecting. */
-export const Ready: Promise<void> = Promise.resolve()
+const Ready: Promise<void> = Promise.resolve()
 	.then(() => Install())
 	.then(() => {
 		performance.mark("land:preload:done");

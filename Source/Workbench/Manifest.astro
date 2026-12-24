@@ -17,11 +17,11 @@
  * preload still run (the workbench cannot evaluate without `window.vscode`),
  * while TelemetryBridge, Bootstrap and SkyBridge are skipped.
  */
-import { RestBundle } from "../Function/RestBundle";
+import { ReadRestBundle } from "../Function/RestBundle";
 import NLS from "./NLS.astro";
 import TelemetryBridge from "./TelemetryBridge.astro";
 
-const State = RestBundle();
+const State = ReadRestBundle();
 
 if (!State) {
 	throw new Error(
@@ -84,7 +84,7 @@ const Disable =
 
 			// 1. Wind preload - sets window.vscode, process and ipcRenderer
 			//    before the Electron workbench module evaluates.
-			const { Ready } = await import("./Electron/Wind/Preload.js");
+			const { default: Ready } = await import("./Electron/Wind/Preload.js");
 
 			await Ready;
 

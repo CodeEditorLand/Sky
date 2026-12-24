@@ -21,12 +21,12 @@
  * → HTML failure mode is gone in both dev and prod.
  */
 import { Bust } from "../Function/Shared";
-import { RestBundle } from "../Function/RestBundle";
+import { ReadRestBundle } from "../Function/RestBundle";
 
 // Manifest mode: use the manifest's NLS runtime asset when it is a JS module
 // (a JSON table cannot be loaded as `<script type="module">`); otherwise keep
 // the modules-mode `/Static/Application/vs/nls.js`.
-const BundleState = RestBundle();
+const BundleState = ReadRestBundle();
 const DeclaredNls = BundleState?.Runtime.Nls;
 const NlsSource =
 	DeclaredNls !== undefined && /\.m?js(?:\?|$)/.test(DeclaredNls)

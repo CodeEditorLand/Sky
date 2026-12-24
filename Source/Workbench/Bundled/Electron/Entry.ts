@@ -201,7 +201,7 @@ if (Release) {
 	// Nothing: no smoke harness, no auto-diagnose probe.
 } else if (!LandDisabled) {
 	void (async () => {
-		const { RunCommandCatalogSmokeTest } =
+		const { default: RunCommandCatalogSmokeTest } =
 			await import("../../../Function/SmokeTest/Run/Command/Catalog/Smoke/Test.js");
 
 		await new Promise<void>((Resolve) => setTimeout(Resolve, 0));
@@ -216,7 +216,7 @@ if (Release) {
 	// SHOULD work in that target. Saves a round-trip of pasting probe
 	// scripts into DevTools every time something feels off.
 	void (async () => {
-		const { AutoDiagnoseInput } =
+		const { default: AutoDiagnoseInput } =
 			await import("../../../Function/SmokeTest/Auto/Diagnose/Input.js");
 
 		AutoDiagnoseInput();

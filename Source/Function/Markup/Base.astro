@@ -1,10 +1,10 @@
 ---
 import Meta from "../Meta.astro";
-import { RestBundle } from "../RestBundle";
+import { ReadRestBundle } from "../RestBundle";
 
 // Manifest mode points the workbench at the Rest bundle's runtime root;
 // modules mode keeps the served Rest tree under `/Static/Application/`.
-const BundleState = RestBundle();
+const BundleState = ReadRestBundle();
 const FileRoot = BundleState?.Runtime.VscodeFileRoot ?? "/Static/Application/";
 ---
 

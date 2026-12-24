@@ -5,7 +5,7 @@
  *
  * ## Contract
  *
- * - `AutoDiagnoseInput() -> void` (also the default export): returns unless `Disable` is set in `import.meta.env` (`"true"`, `true`, `"1"`) or `localStorage.Disable` is `"1"` or `"true"`; also returns when `document` is undefined.
+ * - Default export `AutoDiagnoseInput() -> void`: returns unless `Disable` is set in `import.meta.env` (`"true"`, `true`, `"1"`) or `localStorage.Disable` is `"1"` or `"true"`; also returns when `document` is undefined.
  * - Logs a four-step instruction block, then runs `Tick` at 1500 ms (`initial`), at 4000 ms (`post-mount`), on capture-phase `focusin`, and on capture-phase `beforeinput` whose target is an `HTMLTextAreaElement`.
  * - `Tick` snapshots `document.activeElement` (only an `HTMLTextAreaElement` or a `DIV` qualifies) and reports only when `elementTag`, `placeholder`, `ariaLabel` or `editorGroupEmpty` differs from the previous report.
  * - Classifies by `aria-placeholder` first (`Describe what to build` or `Ask` -> `chat-input`), then `aria-label` (`Search`/`Find` -> `search-input`, `Setting` -> `settings-input`, `editor`/`not accessible` -> `file-editor`), else `untyped`.
@@ -231,7 +231,7 @@ const Report = (Snap: InputDiagnostic, Reason: string): void => {
 };
 
 /** Install the auto-diagnose probe when `Disable` is set; no-op otherwise. */
-export const AutoDiagnoseInput = (): void => {
+export default (): void => {
 	if (!ResolveDisabled()) return;
 
 	if (typeof document === "undefined") return;
@@ -304,6 +304,3 @@ export const AutoDiagnoseInput = (): void => {
 		true,
 	);
 };
-
-/** Default export: `AutoDiagnoseInput`. */
-export default AutoDiagnoseInput;

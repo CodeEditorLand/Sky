@@ -5,7 +5,7 @@
  *
  * ## Contract
  *
- * - `RunCommandCatalogSmokeTest() -> Promise<void>` (also the default export): returns immediately unless a gate is open - `?Smoke=1`/`true` in the URL query, `localStorage.Smoke` is `"1"`/`"true"`, or `import.meta.env.Smoke` is `"1"`/`"true"`/`true`.
+ * - Default export `RunCommandCatalogSmokeTest() -> Promise<void>`: returns immediately unless a gate is open - `?Smoke=1`/`true` in the URL query, `localStorage.Smoke` is `"1"`/`"true"`, or `import.meta.env.Smoke` is `"1"`/`"true"`/`true`.
  * - Loads Wind's generated `CommandCatalog` by dynamic import of a runtime-joined `@codeeditorland/wind/Target/Effect/Generated/CommandCatalog.js` specifier with `@vite-ignore`; an unresolvable module yields an empty catalog.
  * - Resolves the command host from `__CEL_WORKBENCH__.commands` or `__CEL_SERVICES__.Commands`, and counts a catalog id as known only when it appears in `host.getCommands(false)`.
  * - Reports one `console.info` summary line and, when anything is missing, one `console.info` list of up to 50 missing ids, then dispatches `cel:smoke-test:complete` on `document` with the summary as `detail`.
@@ -285,7 +285,7 @@ const ReportSummary = (summary: SmokeTestSummary): void => {
 };
 
 /** Run the command-catalog probe once when a gate is open; never throws. */
-export const RunCommandCatalogSmokeTest = async (): Promise<void> => {
+export default async (): Promise<void> => {
 	if (!ShouldRunSmokeTest()) return;
 
 	try {
@@ -302,6 +302,3 @@ export const RunCommandCatalogSmokeTest = async (): Promise<void> => {
 		}
 	}
 };
-
-/** Default export: `RunCommandCatalogSmokeTest`. */
-export default RunCommandCatalogSmokeTest;

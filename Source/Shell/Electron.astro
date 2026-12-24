@@ -11,7 +11,7 @@
 
 import { ContentSecurityPolicy } from "../Function/CSP";
 import Layout from "../Function/Markup/Base.astro";
-import { RestBundle } from "../Function/RestBundle";
+import { ReadRestBundle } from "../Function/RestBundle";
 import { Bust, On } from "../Function/Shared";
 import ElectronWorkbench from "../Workbench/Electron/Layout.astro";
 import WorkerBundleImports from "../Workbench/Electron/WorkerBundleImports.astro";
@@ -26,7 +26,7 @@ const Bundle = BundleOn();
 
 // Manifest mode: the prebuilt Rest bundle is the workbench; otherwise the
 // existing modules-mode Electron layout stays in place.
-const BundleState = RestBundle();
+const BundleState = ReadRestBundle();
 const RestBundlePresent = BundleState !== null;
 
 const EmbedderID = BundleState

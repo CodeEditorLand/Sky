@@ -306,7 +306,7 @@ graph LR
     for semantic tokens and `InstallSearch.ts` carries a doc correction.
     Provenance note: `EmittedFrom` is a syntactic scan that skips
     `//! ## Legacy` modules, so the unreachable typed gRPC handler files under
-    `Element/Mountain/Configuration/Source/RPC/CocoonService/` are not listed as
+    `Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/` are not listed as
     emitters even though `Vine.proto`'s `CocoonService` exposes only the four
     generic RPCs and no live path calls them. The two dead task channels
     (`sky://task/execute`, `sky://task/terminate`) were removed together with

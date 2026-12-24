@@ -38,7 +38,7 @@
 		"@playform/build": "0.3.6",
 		"@playform/compress": "0.2.6",
 		"@playform/inline": "0.1.4",
-		"astro": "7.5.2",
+		"astro": "7.5.3",
 		"typescript": "7.1.2",
 		"vite": "8.4.4"
 	},

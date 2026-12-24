@@ -33,13 +33,13 @@ export interface Provider_Struct {
 	acceptInputCommand?: unknown;
 	inputBox?: InputBox_Struct;
 }
-export interface QuickDiff_QuickDiffProvider {
+export interface QuickDiff_QuickDiffProvider_Struct {
 	handle: number;
 	sideCarIdentifier: string;
 	scheme: string;
 	label: string | null;
 }
-export interface QuickDiff_QuickDiffState {
+export interface QuickDiff_QuickDiffState_Struct {
 	modifiedURI: string;
 	originalURI: string | null;
 	changes: unknown[];

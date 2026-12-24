@@ -51,7 +51,7 @@ import TelemetryBridge from "../TelemetryBridge.astro";
 
 		await import("./Workbench.js");
 
-		const { InstallWorkbenchSkyBridge } = await import("../../Boot.js");
+		const { InstallWorkbenchSkyBridge } = await import("../Boot.js");
 
 		await InstallWorkbenchSkyBridge("browserproxy");
 	</script>

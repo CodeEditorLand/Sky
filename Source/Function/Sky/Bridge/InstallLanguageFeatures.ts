@@ -590,7 +590,9 @@ export default async (Dependencies: {
 	};
 
 	/** Convert the extension-host color array or object to Monaco's shape. */
-	const NormalizeColor = (Color: any): Record<string, number> => {
+	const NormalizeColor = (
+		Color: any,
+	): { alpha: number; blue: number; green: number; red: number } => {
 		if (Array.isArray(Color)) {
 			return {
 				alpha: Number(Color[3] ?? 1),
@@ -2408,7 +2410,7 @@ export default async (Dependencies: {
 					};
 
 					if (PreviousRaw !== null) {
-						Payload.previousResultId = PreviousRaw;
+						Payload["previousResultId"] = PreviousRaw;
 					}
 
 					const Response = await InvokeFeature(

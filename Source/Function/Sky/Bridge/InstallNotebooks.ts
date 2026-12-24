@@ -205,11 +205,11 @@ const CloseNotebook = async (URI: unknown): Promise<void> => {
 
 			params: [{ uri: UriValue }],
 		});
-	} catch (Error) {
+	} catch (Caught) {
 		ToMountain(
 			"sky-bridge",
 
-			`[Sky:Notebooks] close request failed for ${String(UriValue)}: ${Error instanceof Error ? Error.message : String(Error)}`,
+			`[Sky:Notebooks] close request failed for ${String(UriValue)}: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 		);
 	}
 };
@@ -369,11 +369,11 @@ const ForwardEditorProperties = (
 				[{ [EditorId]: ViewColumn }],
 			);
 		}
-	} catch (Error) {
+	} catch (Caught) {
 		ToMountain(
 			"sky-bridge",
 
-			`[Sky:Notebooks] editor properties forward failed: ${Error instanceof Error ? Error.message : String(Error)}`,
+			`[Sky:Notebooks] editor properties forward failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 		);
 	}
 };
@@ -1148,11 +1148,11 @@ const ApplyNotebookOutputEvents = (Uri: unknown, RawEvents: any[]): boolean => {
 			SetKernelState(Handle, "OutputApplied", { uri: UriText(Uri) });
 
 		return true;
-	} catch (Error) {
+	} catch (Caught) {
 		ToMountain(
 			"sky-bridge",
 
-			`[Sky:Notebooks] applying output rawEvents failed for ${UriText(Uri)}: ${Error instanceof Error ? Error.message : String(Error)}`,
+			`[Sky:Notebooks] applying output rawEvents failed for ${UriText(Uri)}: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 		);
 
 		return false;
@@ -1189,43 +1189,43 @@ const UpdateKernelMetadata = (Kernel: any, Data: any, Emitter: any): void => {
 	if (Data?.label !== undefined) {
 		Kernel.label = String(Data.label);
 
-		Changed.label = true;
+		Changed["label"] = true;
 	}
 
 	if (Data?.description !== undefined) {
 		Kernel.description = Data.description;
 
-		Changed.description = true;
+		Changed["description"] = true;
 	}
 
 	if (Data?.detail !== undefined) {
 		Kernel.detail = Data.detail;
 
-		Changed.detail = true;
+		Changed["detail"] = true;
 	}
 
 	if (Data?.supportedLanguages !== undefined) {
 		Kernel.supportedLanguages = KernelSupportedLanguages(Data);
 
-		Changed.supportedLanguages = true;
+		Changed["supportedLanguages"] = true;
 	}
 
 	if (Data?.supportsExecutionOrder !== undefined) {
 		Kernel.implementsExecutionOrder = Boolean(Data.supportsExecutionOrder);
 
-		Changed.hasExecutionOrder = true;
+		Changed["hasExecutionOrder"] = true;
 	}
 
 	if (Data?.supportsInterrupt !== undefined) {
 		Kernel.implementsInterrupt = Boolean(Data.supportsInterrupt);
 
-		Changed.hasInterruptHandler = true;
+		Changed["hasInterruptHandler"] = true;
 	}
 
 	if (Data?.hasVariableProvider !== undefined) {
 		Kernel.hasVariableProvider = Boolean(Data.hasVariableProvider);
 
-		Changed.hasVariableProvider = true;
+		Changed["hasVariableProvider"] = true;
 	}
 
 	if (Data?.notebookType !== undefined) {
@@ -1461,11 +1461,11 @@ const RegisterKernelMirror = (Handle: string): void => {
 				}
 			}
 		}
-	} catch (Error) {
+	} catch (Caught) {
 		ToMountain(
 			"sky-bridge",
 
-			`[Sky:Notebooks] kernel ${Handle} registration failed: ${Error instanceof Error ? Error.message : String(Error)}`,
+			`[Sky:Notebooks] kernel ${Handle} registration failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 		);
 	}
 };
@@ -1484,11 +1484,11 @@ const UpdateKernelMirror = (Handle: string): void => {
 
 	try {
 		UpdateKernelMetadata(Entry.kernel, Entry.data, Entry.emitter);
-	} catch (Error) {
+	} catch (Caught) {
 		ToMountain(
 			"sky-bridge",
 
-			`[Sky:Notebooks] kernel ${Handle} update failed: ${Error instanceof Error ? Error.message : String(Error)}`,
+			`[Sky:Notebooks] kernel ${Handle} update failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 		);
 	}
 };
@@ -1594,21 +1594,21 @@ const BindKernelSelection = (): void => {
 
 					uri: UriValue,
 				});
-			} catch (Error) {
+			} catch (Caught) {
 				ToMountain(
 					"sky-bridge",
 
-					`[Sky:Notebooks] kernel selection forward failed: ${Error instanceof Error ? Error.message : String(Error)}`,
+					`[Sky:Notebooks] kernel selection forward failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 				);
 			}
 		});
-	} catch (Error) {
+	} catch (Caught) {
 		KernelSelectionBound = false;
 
 		ToMountain(
 			"sky-bridge",
 
-			`[Sky:Notebooks] kernel selection listener failed: ${Error instanceof Error ? Error.message : String(Error)}`,
+			`[Sky:Notebooks] kernel selection listener failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 		);
 	}
 };
@@ -1650,11 +1650,11 @@ const SelectKernel = (Handle: string, Uri: unknown): boolean => {
 		Service.selectKernelForNotebook(Entry.kernel, Target);
 
 		return true;
-	} catch (Error) {
+	} catch (Caught) {
 		ToMountain(
 			"sky-bridge",
 
-			`[Sky:Notebooks] kernel select failed: ${Error instanceof Error ? Error.message : String(Error)}`,
+			`[Sky:Notebooks] kernel select failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 		);
 
 		return false;
@@ -1786,11 +1786,11 @@ export default async (Dependencies: {
 
 					Args,
 				);
-			} catch (Error) {
+			} catch (Caught) {
 				ToMountain(
 					"sky-bridge",
 
-					`[Sky:Notebooks] document change forward failed: ${Error instanceof Error ? Error.message : String(Error)}`,
+					`[Sky:Notebooks] document change forward failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 				);
 			}
 		},
@@ -1845,11 +1845,11 @@ export default async (Dependencies: {
 				} else {
 					RegisterKernelMirror(Handle);
 				}
-			} catch (Error) {
+			} catch (Caught) {
 				ToMountain(
 					"sky-bridge",
 
-					`[Sky:Notebooks] kernel-registered handler failed: ${Error instanceof Error ? Error.message : String(Error)}`,
+					`[Sky:Notebooks] kernel-registered handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 				);
 			}
 		},
@@ -1883,11 +1883,11 @@ export default async (Dependencies: {
 				NotebookKernels.set(Handle, Entry);
 
 				UpdateKernelMirror(Handle);
-			} catch (Error) {
+			} catch (Caught) {
 				ToMountain(
 					"sky-bridge",
 
-					`[Sky:Notebooks] kernel-updated handler failed: ${Error instanceof Error ? Error.message : String(Error)}`,
+					`[Sky:Notebooks] kernel-updated handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 				);
 			}
 		},
@@ -1903,11 +1903,11 @@ export default async (Dependencies: {
 				const Handle = KernelHandleOf(Payload);
 
 				if (Handle) RemoveKernelMirror(Handle);
-			} catch (Error) {
+			} catch (Caught) {
 				ToMountain(
 					"sky-bridge",
 
-					`[Sky:Notebooks] kernel-removed handler failed: ${Error instanceof Error ? Error.message : String(Error)}`,
+					`[Sky:Notebooks] kernel-removed handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 				);
 			}
 		},
@@ -1979,11 +1979,11 @@ export default async (Dependencies: {
 						Preference,
 					);
 				}
-			} catch (Error) {
+			} catch (Caught) {
 				ToMountain(
 					"sky-bridge",
 
-					`[Sky:Notebooks] kernel-affinity handler failed: ${Error instanceof Error ? Error.message : String(Error)}`,
+					`[Sky:Notebooks] kernel-affinity handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 				);
 			}
 		},
@@ -2030,11 +2030,11 @@ export default async (Dependencies: {
 					if (!Handle || !Uri) return;
 
 					SelectKernel(String(Handle), Uri);
-				} catch (Error) {
+				} catch (Caught) {
 					ToMountain(
 						"sky-bridge",
 
-						`[Sky:Notebooks] cel:notebook:select-kernel handler failed: ${Error instanceof Error ? Error.message : String(Error)}`,
+						`[Sky:Notebooks] cel:notebook:select-kernel handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 					);
 				}
 			},
@@ -2049,11 +2049,11 @@ export default async (Dependencies: {
 				void CloseNotebook(
 					Detail?.uri ?? Detail?.documentUri ?? Detail?.URI ?? Detail,
 				);
-			} catch (Error) {
+			} catch (Caught) {
 				ToMountain(
 					"sky-bridge",
 
-					`[Sky:Notebooks] cel:notebook:close handler failed: ${Error instanceof Error ? Error.message : String(Error)}`,
+					`[Sky:Notebooks] cel:notebook:close handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 				);
 			}
 		};
@@ -2076,11 +2076,11 @@ export default async (Dependencies: {
 						);
 					}
 				});
-			} catch (Error) {
+			} catch (Caught) {
 				ToMountain(
 					"sky-bridge",
 
-					`[Sky:Notebooks] cel:notebook:save handler failed: ${Error instanceof Error ? Error.message : String(Error)}`,
+					`[Sky:Notebooks] cel:notebook:save handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 				);
 			}
 		};
@@ -2113,11 +2113,11 @@ export default async (Dependencies: {
 						handle: Handle,
 					});
 				});
-			} catch (Error) {
+			} catch (Caught) {
 				ToMountain(
 					"sky-bridge",
 
-					`[Sky:Notebooks] cel:notebook:kernel-source-actions handler failed: ${Error instanceof Error ? Error.message : String(Error)}`,
+					`[Sky:Notebooks] cel:notebook:kernel-source-actions handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 				);
 			}
 		};
@@ -2181,11 +2181,11 @@ export default async (Dependencies: {
 						variables: Variables,
 					});
 				});
-			} catch (Error) {
+			} catch (Caught) {
 				ToMountain(
 					"sky-bridge",
 
-					`[Sky:Notebooks] cel:notebook:variables handler failed: ${Error instanceof Error ? Error.message : String(Error)}`,
+					`[Sky:Notebooks] cel:notebook:variables handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 				);
 			}
 		};
@@ -2209,11 +2209,11 @@ export default async (Dependencies: {
 
 					Message,
 				]);
-			} catch (Error) {
+			} catch (Caught) {
 				ToMountain(
 					"sky-bridge",
 
-					`[Sky:Notebooks] cel:notebook:post-renderer-message handler failed: ${Error instanceof Error ? Error.message : String(Error)}`,
+					`[Sky:Notebooks] cel:notebook:post-renderer-message handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 				);
 			}
 		};
@@ -2237,11 +2237,11 @@ export default async (Dependencies: {
 
 					[Handle, EditorId, Message],
 				);
-			} catch (Error) {
+			} catch (Caught) {
 				ToMountain(
 					"sky-bridge",
 
-					`[Sky:Notebooks] cel:notebook:kernel-message handler failed: ${Error instanceof Error ? Error.message : String(Error)}`,
+					`[Sky:Notebooks] cel:notebook:kernel-message handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 				);
 			}
 		};
@@ -2324,11 +2324,11 @@ export default async (Dependencies: {
 
 						Event?.message ?? null,
 					]);
-				} catch (Error) {
+				} catch (Caught) {
 					ToMountain(
 						"sky-bridge",
 
-						`[Sky:Notebooks] renderer onShouldPostMessage failed: ${Error instanceof Error ? Error.message : String(Error)}`,
+						`[Sky:Notebooks] renderer onShouldPostMessage failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 					);
 				}
 			});
@@ -3037,11 +3037,11 @@ const OnNotebookModelContentChanged = (
 
 			Converted.metadata,
 		);
-	} catch (Error) {
+	} catch (Caught) {
 		ToMountain(
 			"sky-bridge",
 
-			`[Sky:Notebooks] workbench model change forward failed for ${Binding.key}: ${Error instanceof Error ? Error.message : String(Error)}`,
+			`[Sky:Notebooks] workbench model change forward failed for ${Binding.key}: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 		);
 
 		// Invariant: never lose an edit; fall back to a full-state resync.
@@ -3112,11 +3112,11 @@ const AttachNotebookModel = (Model: any): void => {
 
 			ResyncNotebookModel(Binding, Binding.lastVersionId);
 		}
-	} catch (Error) {
+	} catch (Caught) {
 		ToMountain(
 			"sky-bridge",
 
-			`[Sky:Notebooks] workbench model bind failed: ${Error instanceof Error ? Error.message : String(Error)}`,
+			`[Sky:Notebooks] workbench model bind failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 		);
 	}
 };
@@ -3346,11 +3346,11 @@ const BindNotebookModels = (): void => {
 		}
 
 		for (const Model of Models) AttachNotebookModel(Model);
-	} catch (Error) {
+	} catch (Caught) {
 		ToMountain(
 			"sky-bridge",
 
-			`[Sky:Notebooks] workbench model scan failed: ${Error instanceof Error ? Error.message : String(Error)}`,
+			`[Sky:Notebooks] workbench model scan failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 		);
 	}
 };

@@ -385,7 +385,7 @@ export default async (Dependencies: {
 
 	/** Lowercase scheme of a URI string (text before the first `:`). */
 	const OpenDocumentScheme = (URI: string): string =>
-		URI.split(":", 1)[0].trim().toLowerCase();
+		(URI.split(":", 1)[0] ?? "").trim().toLowerCase();
 
 	/**
 	 * Lifts a `scheme:path` string (e.g. `untitled:Untitled-1`) into URI
@@ -1282,10 +1282,10 @@ export default async (Dependencies: {
 			};
 
 			if (Selection !== undefined && Selection !== null) {
-				OpenOptions.selection = Selection;
+				OpenOptions["selection"] = Selection;
 			}
 
-			if (typeof Pinned === "boolean") OpenOptions.pinned = Pinned;
+			if (typeof Pinned === "boolean") OpenOptions["pinned"] = Pinned;
 
 			const Target = BuildOpenArg(OpenDocumentTarget(URIValue));
 

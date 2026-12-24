@@ -2186,9 +2186,9 @@ export default async (Dependencies: {
 			};
 
 			if (IsExtensionPty) {
-				Config.isExtensionCustomPtyTerminal = true;
+				Config["isExtensionCustomPtyTerminal"] = true;
 
-				Config.customPtyImplementation = () =>
+				Config["customPtyImplementation"] = () =>
 					CreateExtensionChildProcess(HostID);
 			}
 

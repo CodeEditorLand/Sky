@@ -21,9 +21,15 @@
 		"skipLibCheck": true,
 		"typeRoots": ["./node_modules/@types", "./node_modules"],
 		"types": ["astro/client", "astro/env"],
+		"checkJs": false,
 		"composite": true
 	},
 	"exclude": ["Target", "node_modules"],
 	"extends": "@playform/build/tsconfig.json",
-	"include": [".astro/types.d.ts", "Source"]
+	"include": [".astro/types.d.ts", "Source"],
+	"references": [
+		{
+			"path": "../Wind"
+		}
+	]
 }

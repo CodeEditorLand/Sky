@@ -140,7 +140,7 @@ export default async (Dependencies: {
 		const Superseded = Reason.supersededBy;
 
 		if (Superseded && typeof Superseded === "object") {
-			Output.supersededBy = {
+			Output["supersededBy"] = {
 				idx: ItemIdxOf(Superseded),
 
 				pid: ListPidOf(Superseded, Superseded),
@@ -306,27 +306,27 @@ export default async (Dependencies: {
 
 				const Result: Record<string, unknown> = { items: Mapped };
 
-				if (typeof Pid === "number") Result._pid = Pid;
+				if (typeof Pid === "number") Result["_pid"] = Pid;
 
-				if (Handle !== undefined) Result._providerHandle = Handle;
+				if (Handle !== undefined) Result["_providerHandle"] = Handle;
 
 				if (Array.isArray(Response?.commands)) {
-					Result.commands = Response.commands
+					Result["commands"] = Response.commands
 						.map(NormalizeCompletionCommand)
 						.filter(Boolean);
 				}
 
 				if (typeof Response?.enableForwardStability === "boolean") {
-					Result.enableForwardStability =
+					Result["enableForwardStability"] =
 						Response.enableForwardStability;
 				}
 
 				if (typeof Response?.suppressSuggestions === "boolean") {
-					Result.suppressSuggestions = Response.suppressSuggestions;
+					Result["suppressSuggestions"] = Response.suppressSuggestions;
 				}
 
 				if (typeof Response?.keepOnSelectionChange === "boolean") {
-					Result.keepOnSelectionChange =
+					Result["keepOnSelectionChange"] =
 						Response.keepOnSelectionChange;
 				}
 

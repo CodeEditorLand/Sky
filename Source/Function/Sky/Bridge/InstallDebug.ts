@@ -52,7 +52,34 @@ const Relays: Array<readonly [string, Handler]> = [
 ];
 
 /** One breakpoint record accepted from a Sky debug channel. */
-type BreakpointRecord = Record<string, any>;
+interface BreakpointRecord {
+	accessType?: any;
+	accessTypes?: any;
+	canPersist?: any;
+	character?: any;
+	column?: any;
+	condition?: any;
+	dataId?: any;
+	description?: any;
+	enabled?: any;
+	functionName?: any;
+	hitCondition?: any;
+	id?: any;
+	kind?: any;
+	label?: any;
+	line?: any;
+	lineNumber?: any;
+	lines?: any;
+	location?: any;
+	logMessage?: any;
+	mode?: any;
+	name?: any;
+	resource?: any;
+	source?: any;
+	src?: any;
+	type?: any;
+	uri?: any;
+}
 
 /** Unwraps the payload shapes emitted by Mountain/Vine for breakpoint channels. */
 const BreakpointList = (Payload: any): BreakpointRecord[] => {

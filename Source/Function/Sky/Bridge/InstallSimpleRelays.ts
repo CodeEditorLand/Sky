@@ -129,7 +129,7 @@ const NotificationShowHandler: Handler = (Payload: any): void => {
 			};
 
 			if (typeof Detail === "string" && Detail.length > 0) {
-				Prompt.detail = Detail;
+				Prompt["detail"] = Detail;
 			}
 
 			try {
@@ -485,10 +485,10 @@ const WorkbenchOpenDialog = async (
 	};
 
 	if (typeof Fields.Title === "string" && Fields.Title.length > 0) {
-		Request.title = Fields.Title;
+		Request["title"] = Fields.Title;
 	}
 
-	if (Fields.Filters.length > 0) Request.filters = Fields.Filters;
+	if (Fields.Filters.length > 0) Request["filters"] = Fields.Filters;
 
 	const DefaultUri = Fields.DefaultUri
 		? DialogUri(Fields.DefaultUri)
@@ -496,10 +496,10 @@ const WorkbenchOpenDialog = async (
 			? DialogUri(Fields.DefaultPath)
 			: undefined;
 
-	if (DefaultUri) Request.defaultUri = DefaultUri;
+	if (DefaultUri) Request["defaultUri"] = DefaultUri;
 
 	if (typeof Fields.OpenLabel === "string" && Fields.OpenLabel.length > 0) {
-		Request.openLabel = Fields.OpenLabel;
+		Request["openLabel"] = Fields.OpenLabel;
 	}
 
 	const Result = await FileDialog.showOpenDialog(Request);
@@ -527,10 +527,10 @@ const WorkbenchSaveDialog = async (
 	const Request: Record<string, unknown> = {};
 
 	if (typeof Fields.Title === "string" && Fields.Title.length > 0) {
-		Request.title = Fields.Title;
+		Request["title"] = Fields.Title;
 	}
 
-	if (Fields.Filters.length > 0) Request.filters = Fields.Filters;
+	if (Fields.Filters.length > 0) Request["filters"] = Fields.Filters;
 
 	const DefaultUri = Fields.DefaultUri
 		? DialogUri(Fields.DefaultUri)
@@ -538,10 +538,10 @@ const WorkbenchSaveDialog = async (
 			? DialogUri(Fields.DefaultPath)
 			: undefined;
 
-	if (DefaultUri) Request.defaultUri = DefaultUri;
+	if (DefaultUri) Request["defaultUri"] = DefaultUri;
 
 	if (typeof Fields.SaveLabel === "string" && Fields.SaveLabel.length > 0) {
-		Request.saveLabel = Fields.SaveLabel;
+		Request["saveLabel"] = Fields.SaveLabel;
 	}
 
 	const Result = await FileDialog.showSaveDialog(Request);
@@ -566,10 +566,10 @@ const NativeOpenDialog = async (Options: any): Promise<string[]> => {
 	};
 
 	if (typeof Fields.Title === "string" && Fields.Title.length > 0) {
-		NativeOptions.title = Fields.Title;
+		NativeOptions["title"] = Fields.Title;
 	}
 
-	if (Fields.DefaultPath) NativeOptions.defaultPath = Fields.DefaultPath;
+	if (Fields.DefaultPath) NativeOptions["defaultPath"] = Fields.DefaultPath;
 
 	const Paths = await InvokeMountain<unknown>(
 		"dialog:showOpenDialog",
@@ -591,10 +591,10 @@ const NativeSaveDialog = async (Options: any): Promise<string | null> => {
 	};
 
 	if (typeof Fields.Title === "string" && Fields.Title.length > 0) {
-		NativeOptions.title = Fields.Title;
+		NativeOptions["title"] = Fields.Title;
 	}
 
-	if (Fields.DefaultPath) NativeOptions.defaultPath = Fields.DefaultPath;
+	if (Fields.DefaultPath) NativeOptions["defaultPath"] = Fields.DefaultPath;
 
 	const Path = await InvokeMountain<unknown>(
 		"dialog:showSaveDialog",

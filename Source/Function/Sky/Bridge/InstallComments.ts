@@ -488,7 +488,7 @@ const SchemeOf = (Value: unknown): string => {
 	if (typeof Value === "string") {
 		const Match = /^([A-Za-z][A-Za-z0-9+.-]*):/.exec(Value);
 
-		if (Match) return Match[1];
+		if (Match) return Match[1] ?? "";
 	}
 
 	return "";

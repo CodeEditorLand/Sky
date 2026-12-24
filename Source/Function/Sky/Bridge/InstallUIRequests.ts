@@ -29,6 +29,8 @@ import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { Relay } from "./Relay.js";
 
+type InputBoxOptionsLike = InputBoxOptions & { placeholder?: string };
+
 /** Installs the UI request handlers on the supplied channels. */
 export default async (Dependencies: {
 	Register: (
@@ -1057,21 +1059,21 @@ export default async (Dependencies: {
 					: {};
 
 			const Detail =
-				OptionsRecord?.detail ??
-				OptionsRecord?.Detail ??
-				OptionsRecord?.options?.detail ??
+				OptionsRecord?.["detail"] ??
+				OptionsRecord?.["Detail"] ??
+				OptionsRecord?.["options"]?.["detail"] ??
 				undefined;
 
 			const Modal =
-				OptionsRecord?.modal ??
-				OptionsRecord?.Modal ??
-				OptionsRecord?.options?.modal ??
+				OptionsRecord?.["modal"] ??
+				OptionsRecord?.["Modal"] ??
+				OptionsRecord?.["options"]?.["modal"] ??
 				false;
 
 			const Title =
-				OptionsRecord?.title ??
-				OptionsRecord?.Title ??
-				OptionsRecord?.options?.title;
+				OptionsRecord?.["title"] ??
+				OptionsRecord?.["Title"] ??
+				OptionsRecord?.["options"]?.["title"];
 
 			const RawActions =
 				Options?.Actions ??
@@ -1147,20 +1149,20 @@ export default async (Dependencies: {
 					};
 
 					if (typeof Detail === "string" && Detail.length > 0) {
-						Prompt.detail = Detail;
+						Prompt["detail"] = Detail;
 					}
 
 					if (typeof Title === "string" && Title.length > 0) {
-						Prompt.title = Title;
+						Prompt["title"] = Title;
 					}
 
 					if (Close) {
-						Prompt.cancelButton = {
+						Prompt["cancelButton"] = {
 							label: Close.title,
 							run: () => null,
 						};
 					} else if (Buttons.length > 0) {
-						Prompt.cancelButton = true;
+						Prompt["cancelButton"] = true;
 					}
 
 					const RequestID = String(Raw.RequestIdentifier);
@@ -1369,15 +1371,15 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 				if (
 					Session &&
 					typeof Session === "object" &&
-					(Session.id !== undefined ||
-						Session.sessionId !== undefined)
+					(Session["id"] !== undefined ||
+						Session["sessionId"] !== undefined)
 				) {
 					HandleCreateOrUpdate({
 						...Session,
 
 						type: "inputBox",
 
-						visible: Session.visible ?? true,
+						visible: Session["visible"] ?? true,
 					});
 				}
 
@@ -1386,11 +1388,11 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 
 			// WindowUI's `Window.ShowInputBox` emits `{ nonce, args: [options] }`;
 			// UserInterfaceProvider emits `{ RequestIdentifier, Payload: options }`.
-			let Options: InputBoxOptions = (Payload ?? {}) as InputBoxOptions;
+			let Options: InputBoxOptionsLike = (Payload ?? {}) as InputBoxOptionsLike;
 
 			const Args = Envelope.args ?? Envelope.Args;
 
-			const UnwrapInputOptions = (Value: any): InputBoxOptions => {
+			const UnwrapInputOptions = (Value: any): InputBoxOptionsLike => {
 				if (
 					Value &&
 					typeof Value === "object" &&
@@ -1407,10 +1409,10 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 					typeof Value.options === "object" &&
 					!Array.isArray(Value.options)
 				) {
-					return Value.options as InputBoxOptions;
+					return Value.options as InputBoxOptionsLike;
 				}
 
-				return Value as InputBoxOptions;
+				return Value as InputBoxOptionsLike;
 			};
 
 			if (!Payload && Array.isArray(Args)) {
@@ -1549,15 +1551,15 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 				if (
 					Session &&
 					typeof Session === "object" &&
-					(Session.id !== undefined ||
-						Session.sessionId !== undefined)
+					(Session["id"] !== undefined ||
+						Session["sessionId"] !== undefined)
 				) {
 					HandleCreateOrUpdate({
 						...Session,
 
 						type: "quickPick",
 
-						visible: Session.visible ?? true,
+						visible: Session["visible"] ?? true,
 					});
 				}
 

@@ -50,7 +50,7 @@ const CallHost = async (
 
 		if (!Invoke) return undefined;
 
-		return await Invoke(Command, Args);
+		return await Invoke(Command, Args as Record<string, unknown> | undefined);
 	} catch {
 		return undefined;
 	}

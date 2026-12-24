@@ -14,7 +14,7 @@
  * - A missing `ViewRegistrySnapshot` or a throwing snapshot is reported under `view-registry` and not retried.
  * - Does nothing when `window` is undefined (SSR).
  */
-import { ToMountain } from "./Diagnostic.js";
+import ToMountain from "./Diagnostic.js";
 
 /** Service keys reported in the shape line. */
 const ServiceKeys = [

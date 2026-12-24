@@ -27,7 +27,7 @@
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { ToMountain } from "./Diagnostic.js";
+import ToMountain from "./Diagnostic.js";
 
 /**
  * Vanilla `TabInputKind` numeric values (compiled

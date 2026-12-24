@@ -2,7 +2,7 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
 
-import { ToMountain } from "./Diagnostic.js";
+import ToMountain from "./Diagnostic.js";
 
 import { Relay } from "./Relay.js";
 

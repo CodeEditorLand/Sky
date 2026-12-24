@@ -1,13 +1,18 @@
 /**
- * # Sky/Source/Function/Sky/Bridge/Relay.ts: DOM-relay handler factories shared by Sky bridge installers.
+ * # Sky/Source/Function/Sky/Bridge/Relay.ts: thin router over the DOM-relay handler factories.
  *
  * @module Bridge/Relay
  *
  * ## Contract
  *
- * - `Relay(DOMEventName, Payload) -> void`: dispatches one `CustomEvent(DOMEventName, { detail: Payload })` on `document`.
- * - `SimpleRelay(DOMEventName) -> Handler`: returns a handler that forwards its payload to `Relay(DOMEventName, Payload)`.
- * - `Handler` is `(Payload: any) => void`; the payload is untyped and passed through unmodified.
+ * - `Relay(DOMEventName, Payload) -> void` (from
+ *   `Relay/Function/Relay.ts`): dispatches one `CustomEvent(DOMEventName, {
+ *   detail: Payload })` on `document`.
+ * - `SimpleRelay(DOMEventName) -> Handler` (from
+ *   `Relay/Function/SimpleRelay.ts`): returns a handler that forwards its
+ *   payload to `Relay(DOMEventName, Payload)`.
+ * - `Handler` (from `Relay/Type/Handler.ts`) is `(Payload: any) => void`; the
+ *   payload is untyped and passed through unmodified.
  *
  * ## Limits
  *
@@ -17,17 +22,8 @@
  * Because: `InstallSimpleRelays`, `InstallDebug`, `InstallTasksAndDecorations` and `InstallDeadChannelListeners` all register the same `SimpleRelay` wrapper, so one definition keeps the `CustomEvent` dispatch shape in one place.
  */
 
-/** Callback receiving the payload carried by a relayed `CustomEvent`. */
-export type Handler = (Payload: any) => void;
+export type { default as Handler } from "./Relay/Type/Handler.js";
 
-/** Dispatch `DOMEventName` on `document` with `Payload` as `CustomEvent.detail`. */
-export const Relay = (DOMEventName: string, Payload: any): void => {
-	document.dispatchEvent(new CustomEvent(DOMEventName, { detail: Payload }));
-};
+export { default as Relay } from "./Relay/Function/Relay.js";
 
-/** Build a `Handler` that relays each payload through `Relay(DOMEventName, Payload)`. */
-export const SimpleRelay = (DOMEventName: string): Handler => {
-	return (Payload: any): void => {
-		Relay(DOMEventName, Payload);
-	};
-};
+export { default as SimpleRelay } from "./Relay/Function/SimpleRelay.js";

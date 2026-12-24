@@ -19,7 +19,7 @@
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { ToMountain } from "./Diagnostic.js";
+import ToMountain from "./Diagnostic.js";
 
 /** Register the diagnostics listener that writes markers through `IMarkerService.changeOne`. */
 export default async (Dependencies: {

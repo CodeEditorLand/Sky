@@ -28,7 +28,7 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
  */
 import { Invoke, InvokeMountain } from "../../Polyfill/Tauri.js";
 
-import { ToMountain } from "./Diagnostic.js";
+import ToMountain from "./Diagnostic.js";
 
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 

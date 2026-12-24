@@ -34,7 +34,7 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
 
-import { ToMountain } from "./Diagnostic.js";
+import ToMountain from "./Diagnostic.js";
 
 import { Relay } from "./Relay.js";
 
@@ -1382,7 +1382,7 @@ export default async (Dependencies: {
 	// `vscode.window.registerWebviewViewProvider(viewId, provider)` from
 	// an extension flows: Cocoon `WindowNamespace.ts:883` issues
 	// `webview.registerView` RPC → Mountain
-	// `Track/Effect/CreateEffectForRequest/Webview.rs:24` matches the
+	// `Track/Effect/CreateEffectForRequest/Webview/Matches.rs` matches the
 	// method, emits `sky://webview/registerView` with payload
 	// `{ method, handle, args: [Handle, ViewID] }`. Without a Sky
 	// listener the registration is invisible to the workbench's
@@ -2061,7 +2061,7 @@ export default async (Dependencies: {
 	// Mountain emits `sky://webview/registerCustomEditor` with payload
 	// `{ method: "webview.registerCustomEditor", handle: <number>,
 	//    args: [Handle, ViewType, Options] }` from
-	// `Track/Effect/CreateEffectForRequest/Webview.rs:42`. We fan out
+	// `Track/Effect/CreateEffectForRequest/Webview/CreateEffect.rs`. We fan out
 	// the CustomEvent for any Sky-side observer, register the viewType
 	// capabilities with `ICustomEditorService` so the "Open With..." menu
 	// surfaces it, and also register matching globs with

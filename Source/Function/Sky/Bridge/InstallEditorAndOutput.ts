@@ -31,7 +31,7 @@ import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { ToMountain } from "./Diagnostic.js";
+import ToMountain from "./Diagnostic.js";
 
 import { Relay } from "./Relay.js";
 
@@ -299,7 +299,7 @@ export default async (Dependencies: {
 	// `file`, `untitled` and other schemes open in the workbench. State machine:
 	// OpenRequested -> Routed(External|Editor) -> Opened/Resolved.
 	// Keep in sync with `IsExternalOpenScheme` in
-	// `Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI.rs`.
+	// `Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI/OpenUri/IsExternalOpenScheme.rs`.
 	const EditorOpenExternalSchemes = new Set([
 		"http",
 

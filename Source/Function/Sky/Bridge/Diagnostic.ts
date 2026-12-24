@@ -16,7 +16,7 @@
 import { InvokeMountain } from "../../Polyfill/Tauri.js";
 
 /** Send a diagnostic line to Mountain; never throws, never awaits. */
-export function ToMountain(
+export default function ToMountain(
 	Tag: string,
 
 	Message: string,

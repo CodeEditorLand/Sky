@@ -1,16 +1,46 @@
 /**
- * # Sky/Source/Function/Sky/Bridge/InstallTreeView.ts: two-way bridge between workbench tree views and Mountain's `tree:getChildren` IPC.
+ * # Sky/Source/Function/Sky/Bridge/InstallTreeView.ts: thin router over the two-way tree-view bridge leaves.
  *
  * @module Bridge/InstallTreeView
  *
  * ## Contract
  *
- * - Default export `(Dependencies) -> Promise<void>` listens for `cel:tree-view:create`, `cel:tree-view:dispose` and `cel:tree-view:reveal` DOM events and attaches, clears or reveals on `__CEL_SERVICES__.TreeViewByViewId(viewId)`.
- * - `ProvideChildren(ViewID, Element?)` invokes `MountainIPCInvoke` with `Channel.TreeGetChildren` and `{ treeViewHandle, viewId }`, converts each raw item with `ToTreeItem`, skips malformed items individually, emits `cel:tree-view:items` through `Relay`, and returns the items; a failed request is logged and returns `undefined` (not an empty list) so the workbench does not cache a transient error as an empty tree.
- * - `AttachToDescriptor` keeps an existing `dataProvider`, otherwise assigns one whose `getChildren` calls `ProvideChildren`, and forwards the workbench's `onDidChangeSelectionAndFocus`, `onDidCollapseItem`, `onDidExpandItem` and `onDidChangeVisibility` events to Mountain via `ForwardTreeViewEvent`; legacy `onDidChangeSelection`, `onDidCollapseElement` and `onDidExpandElement` names are subscribed too when present.
- * - `AttachToDescriptor` also subscribes `onDidChangeCheckboxState` and forwards each toggle as `tree:checkboxChanged` (`{ viewId, updates: [{ treeItemHandle, newState }] }`), and asks `tree:hasResolve` once per attach, storing the answer on the descriptor's `hasResolve` flag. `ToTreeItem` maps the ext-host `checkbox` (`{ isChecked, tooltip, accessibilityInformation }`) onto the workbench `ITreeItem.checkbox` field so tree items render checkboxes.
- * - `cel:tree-view:create` accepts either a single `{ viewId, extensionId }` or a batch `{ views: [...] }`; `cel:tree-view:dispose` clears `dataProvider`; `cel:tree-view:refresh` is owned by `Bridge.ts` (it calls `treeView.refresh()` directly) and is not re-handled here.
- * - `ApplyTreeViewUiState(GetServices, Channel, Payload)` applies `sky://tree-view/set-badge`, `set-message`, `set-title`, `restore-state`, `node-expanded` and `selection-changed` to the live workbench tree view; `RevealTreeViewItem` walks the loaded tree items and honours `select`, `focus` and `expand` options.
+ * - Default export `(Dependencies) -> Promise<void>` (from
+ *   `InstallTreeView/Function/InstallTreeView.ts`) listens for
+ *   `cel:tree-view:create`, `cel:tree-view:dispose` and `cel:tree-view:reveal`
+ *   DOM events and attaches, clears or reveals on
+ *   `__CEL_SERVICES__.TreeViewByViewId(viewId)`.
+ * - `ProvideChildren(ViewID, Element?)` invokes `MountainIPCInvoke` with
+ *   `Channel.TreeGetChildren` and `{ treeViewHandle, viewId }`, converts each
+ *   raw item with `ToTreeItem`, skips malformed items individually, emits
+ *   `cel:tree-view:items` through `Relay`, and returns the items; a failed
+ *   request is logged and returns `undefined` (not an empty list) so the
+ *   workbench does not cache a transient error as an empty tree.
+ * - `AttachToDescriptor` keeps an existing `dataProvider`, otherwise assigns
+ *   one whose `getChildren` calls `ProvideChildren`, and forwards the
+ *   workbench's `onDidChangeSelectionAndFocus`, `onDidCollapseItem`,
+ *   `onDidExpandItem` and `onDidChangeVisibility` events to Mountain via
+ *   `ForwardTreeViewEvent`; legacy `onDidChangeSelection`,
+ *   `onDidCollapseElement` and `onDidExpandElement` names are subscribed too
+ *   when present.
+ * - `AttachToDescriptor` also subscribes `onDidChangeCheckboxState` and
+ *   forwards each toggle as `tree:checkboxChanged` (`{ viewId, updates: [{
+ *   treeItemHandle, newState }] }`), and asks `tree:hasResolve` once per
+ *   attach, storing the answer on the descriptor's `hasResolve` flag.
+ *   `ToTreeItem` maps the ext-host `checkbox` (`{ isChecked, tooltip,
+ *   accessibilityInformation }`) onto the workbench `ITreeItem.checkbox` field
+ *   so tree items render checkboxes.
+ * - `cel:tree-view:create` accepts either a single `{ viewId, extensionId }`
+ *   or a batch `{ views: [...] }`; `cel:tree-view:dispose` clears
+ *   `dataProvider`; `cel:tree-view:refresh` is owned by `Bridge.ts` (it calls
+ *   `treeView.refresh()` directly) and is not re-handled here.
+ * - `ApplyTreeViewUiState(GetServices, Channel, Payload)` (from
+ *   `InstallTreeView/Function/ApplyTreeViewUiState.ts`) applies
+ *   `sky://tree-view/set-badge`, `set-message`, `set-title`, `restore-state`,
+ *   `node-expanded` and `selection-changed` to the live workbench tree view;
+ *   `RevealTreeViewItem` (from `InstallTreeView/Function/RevealTreeViewItem.ts`)
+ *   walks the loaded tree items and honours `select`, `focus` and `expand`
+ *   options.
  *
  * ## Limits
  *
@@ -20,499 +50,25 @@
  * - Tree drag/drop reverse requests are sent by `Bridge.ts` (`tree.handleDrag`/`tree.handleDrop`/`tree.releaseDragOperation`), which Cocoon maps to `ExtHostTreeViews`; `Bridge.ts` also retains each drop `asFile()` entry per `requestId` and answers `sky://tree-view/resolveDropFileData` for the `$resolveDropFileData` file-byte path. This module only attaches the data provider and forwards selection/expand/collapse/visibility events.
  */
 
-import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+export type { default as CelTreeViewDescriptor } from "./InstallTreeView/Interface/CelTreeViewDescriptor.js";
 
-import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+export { default as NormalizeTreeViewBadge } from "./InstallTreeView/Function/NormalizeTreeViewBadge.js";
 
-import { Relay } from "./Relay.js";
+export { default as NormalizeTreeViewMessage } from "./InstallTreeView/Function/NormalizeTreeViewMessage.js";
 
-/** Minimal tree-view descriptor surface resolved from the workbench services. */
-export interface CelTreeViewDescriptor {
-	/** Data provider attached to the tree view; the workbench renders only when set. */
-	dataProvider:
-		| undefined
-		| {
-				getChildren(element?: {
-					handle?: string;
-				}): Promise<unknown[] | undefined>;
+export { default as TreeItemHandles } from "./InstallTreeView/Function/TreeItemHandles.js";
 
-				isTreeEmpty?: boolean;
-		  };
+export { default as FindTreeItemByHandle } from "./InstallTreeView/Function/FindTreeItemByHandle.js";
 
-	/** Optional view title. */
-	title?: string;
+export { default as ApplyTreeViewExpanded } from "./InstallTreeView/Function/ApplyTreeViewExpanded.js";
 
-	/** Optional view description. */
-	description?: string | undefined;
+export { default as SetTreeViewSelection } from "./InstallTreeView/Function/SetTreeViewSelection.js";
 
-	/** Optional empty-state message. */
-	message?: unknown;
+export { default as RevealTreeViewItem } from "./InstallTreeView/Function/RevealTreeViewItem.js";
 
-	/** Optional view badge. */
-	badge?: { value: number; tooltip?: string } | undefined;
+export { default as ApplyTreeViewUiState } from "./InstallTreeView/Function/ApplyTreeViewUiState.js";
 
-	/** Workbench tree root; its `children` hold the loaded root items. */
-	root?: { children?: unknown[] };
-
-	/** Underlying Monaco tree widget, used to collapse an item. */
-	tree?: {
-		collapse?(item: unknown, recursive?: boolean): unknown;
-	};
-
-	/** Expands one or more loaded items. */
-	expand?(items: unknown | unknown[]): Promise<unknown> | unknown;
-
-	/** Scrolls the tree to a loaded item. */
-	reveal?(item: unknown): Promise<unknown> | unknown;
-
-	/** Selects loaded items. */
-	setSelection?(items: unknown[]): void;
-
-	/** Focuses a loaded item. */
-	setFocus?(item?: unknown): void;
-
-	/** Returns the current selection. */
-	getSelection?(): unknown[];
-
-	/** Drag/drop controller attached by the extension registration. */
-	dragAndDropController?: unknown;
-
-	/** Requests a refresh of the tree data. */
-	refresh?(
-		treeItems?: readonly unknown[],
-
-		checkboxesChanged?: readonly unknown[],
-	): Promise<void>;
-
-	/** Whether the provider implements `resolveTreeItem` (`tree:hasResolve`). */
-	hasResolve?: boolean;
-}
-
-/** Workbench services subset used by the tree-view bridge. */
-interface CelServices {
-	/** Looks up the live tree view for `viewId`, or returns `null`. */
-	TreeViewByViewId?: (viewId: string) => CelTreeViewDescriptor | null;
-
-	[key: string]: unknown;
-}
-
-/** Normalise a wire badge into the workbench's `{ value, tooltip }` shape. */
-export const NormalizeTreeViewBadge = (
-	Raw: unknown,
-): { value: number; tooltip?: string } | undefined => {
-	if (Raw === null || Raw === undefined) return undefined;
-
-	if (typeof Raw === "number")
-		return Number.isFinite(Raw) ? { value: Raw } : undefined;
-
-	if (typeof Raw === "string") {
-		const Numeric = Number(Raw);
-
-		return Raw.trim() !== "" && Number.isFinite(Numeric)
-			? { value: Numeric }
-			: undefined;
-	}
-
-	if (typeof Raw === "object") {
-		const Wire = Raw as { value?: unknown; tooltip?: unknown };
-
-		const Value = Number(Wire.value ?? 0);
-
-		if (!Number.isFinite(Value)) return undefined;
-
-		return typeof Wire.tooltip === "string"
-			? { tooltip: Wire.tooltip, value: Value }
-			: { value: Value };
-	}
-
-	return undefined;
-};
-
-/** Normalise a wire tree message (string, null or MarkdownString-like) to text. */
-export const NormalizeTreeViewMessage = (Raw: unknown): string | undefined => {
-	if (Raw === null || Raw === undefined) return undefined;
-
-	if (typeof Raw === "string") return Raw;
-
-	if (typeof Raw === "object") {
-		const Value = (Raw as { value?: unknown }).value;
-
-		if (typeof Value === "string") return Value;
-	}
-
-	return undefined;
-};
-
-/** Normalise selected items or handles into a list of tree item handles. */
-export const TreeItemHandles = (Raw: unknown): string[] => {
-	const List = Array.isArray(Raw) ? Raw : Raw === undefined ? [] : [Raw];
-
-	const Handles: string[] = [];
-
-	for (const Entry of List) {
-		if (typeof Entry === "string" && Entry.length > 0) {
-			Handles.push(Entry);
-
-			continue;
-		}
-
-		const Handle = (Entry as { handle?: unknown } | null | undefined)
-			?.handle;
-
-		if (typeof Handle === "string" && Handle.length > 0) {
-			Handles.push(Handle);
-		}
-	}
-
-	return Handles;
-};
-
-/**
- * Find a loaded workbench tree item by its handle.
- *
- * Walks the items the workbench has already loaded (root children plus each
- * item's `children` array the data provider wrapper attaches). Unloaded
- * children are not fetched; reveal/selection of an unloaded item is a no-op.
- */
-export const FindTreeItemByHandle = (
-	TreeView: CelTreeViewDescriptor,
-
-	Handle: string,
-): any => {
-	if (!Handle) return undefined;
-
-	const Seen = new Set<unknown>();
-
-	const Stack: Array<{ Item: any; Depth: number }> = [];
-
-	const RootChildren = TreeView.root?.children;
-
-	if (Array.isArray(RootChildren)) {
-		for (const Child of RootChildren) Stack.push({ Depth: 0, Item: Child });
-	}
-
-	while (Stack.length > 0) {
-		const { Item, Depth } = Stack.pop()!;
-
-		if (!Item || typeof Item !== "object" || Seen.has(Item)) continue;
-
-		Seen.add(Item);
-
-		if (String((Item as { handle?: unknown }).handle ?? "") === Handle) {
-			return Item;
-		}
-
-		if (
-			Depth < 32 &&
-			Array.isArray((Item as { children?: unknown }).children)
-		) {
-			for (const Child of (Item as { children: unknown[] }).children) {
-				Stack.push({ Depth: Depth + 1, Item: Child });
-			}
-		}
-	}
-
-	return undefined;
-};
-
-/** Expand or collapse a loaded tree item, returning whether it was found. */
-export const ApplyTreeViewExpanded = (
-	TreeView: CelTreeViewDescriptor,
-
-	Handle: string,
-
-	Expanded: boolean,
-): boolean => {
-	const Item = FindTreeItemByHandle(TreeView, Handle);
-
-	if (!Item) return false;
-
-	try {
-		if (Expanded) {
-			const Result = TreeView.expand?.([Item]);
-
-			if (
-				Result &&
-				typeof (Result as Promise<unknown>).catch === "function"
-			) {
-				(Result as Promise<unknown>).catch(() => {});
-			}
-		} else if (typeof TreeView.tree?.collapse === "function") {
-			TreeView.tree?.collapse?.(Item, false);
-		}
-
-		return true;
-	} catch {
-		return false;
-	}
-};
-
-/** Select the loaded items matching `Handles`, returning whether any matched. */
-export const SetTreeViewSelection = (
-	TreeView: CelTreeViewDescriptor,
-
-	Handles: readonly string[],
-): boolean => {
-	const Items = Handles.map((Handle) =>
-		FindTreeItemByHandle(TreeView, Handle),
-	).filter((Item) => Item !== undefined);
-
-	if (Items.length === 0 || typeof TreeView.setSelection !== "function") {
-		return false;
-	}
-
-	try {
-		TreeView.setSelection(Items);
-
-		return true;
-	} catch {
-		return false;
-	}
-};
-
-/** Reveal a loaded item, expanding ancestors and honouring select/focus/expand. */
-export const RevealTreeViewItem = (
-	TreeView: CelTreeViewDescriptor,
-
-	Handle: string,
-
-	Options: unknown,
-): boolean => {
-	const Item = FindTreeItemByHandle(TreeView, Handle);
-
-	if (!Item) return false;
-
-	const RawOptions = (Options ?? {}) as {
-		select?: unknown;
-
-		focus?: unknown;
-
-		expand?: unknown;
-	};
-
-	const Parents: any[] = [];
-
-	for (
-		let Parent = (Item as { parent?: any }).parent;
-		Parent && Parent.handle && String(Parent.handle) !== "0";
-		Parent = Parent.parent
-	) {
-		Parents.push(Parent);
-	}
-
-	Parents.reverse();
-
-	const Expand = (Items: unknown[]) => {
-		try {
-			const Result = TreeView.expand?.(Items);
-
-			if (
-				Result &&
-				typeof (Result as Promise<unknown>).catch === "function"
-			) {
-				(Result as Promise<unknown>).catch(() => {});
-			}
-		} catch {
-			/* swallow - one failed expansion must not abort reveal */
-		}
-	};
-
-	for (const Parent of Parents) Expand([Parent]);
-
-	try {
-		const Result = TreeView.reveal?.(Item);
-
-		if (
-			Result &&
-			typeof (Result as Promise<unknown>).catch === "function"
-		) {
-			(Result as Promise<unknown>).catch(() => {});
-		}
-	} catch {
-		/* swallow */
-	}
-
-	if (RawOptions.select === true) {
-		try {
-			TreeView.setSelection?.([Item]);
-		} catch {
-			/* swallow */
-		}
-	}
-
-	if (RawOptions.focus === true) {
-		try {
-			TreeView.setFocus?.(Item);
-		} catch {
-			/* swallow */
-		}
-	}
-
-	let Levels =
-		typeof RawOptions.expand === "number"
-			? RawOptions.expand
-			: RawOptions.expand === true
-				? 1
-				: 0;
-
-	Levels = Math.min(Math.max(Levels, 0), 3);
-
-	let Frontier: any[] = [Item];
-
-	while (Levels > 0 && Frontier.length > 0) {
-		Expand(Frontier);
-
-		const Next: any[] = [];
-
-		for (const Each of Frontier) {
-			if (Array.isArray(Each?.children)) Next.push(...Each.children);
-		}
-
-		Frontier = Next;
-
-		Levels -= 1;
-	}
-
-	return true;
-};
-
-/**
- * Apply one Mountain-emitted tree-view UI-state channel to the live workbench
- * tree view. Returns `false` when the view is not resolvable or the channel is
- * not a tree-view UI-state channel.
- */
-export const ApplyTreeViewUiState = (
-	GetServices: () => any,
-
-	Channel: string,
-
-	Payload: any,
-): boolean => {
-	const ViewID = String(Payload?.viewId ?? Payload?.ViewID ?? "");
-
-	if (!ViewID) return false;
-
-	let TreeView: CelTreeViewDescriptor | null | undefined;
-
-	try {
-		TreeView = GetServices?.()?.TreeViewByViewId?.(ViewID);
-	} catch {
-		return false;
-	}
-
-	if (!TreeView) return false;
-
-	switch (Channel) {
-		case SkyEvent.TreeViewSetBadge: {
-			try {
-				TreeView.badge = NormalizeTreeViewBadge(Payload?.badge);
-
-				return true;
-			} catch {
-				return false;
-			}
-		}
-
-		case SkyEvent.TreeViewSetMessage: {
-			try {
-				TreeView.message = NormalizeTreeViewMessage(Payload?.message);
-
-				return true;
-			} catch {
-				return false;
-			}
-		}
-
-		case SkyEvent.TreeViewSetTitle: {
-			try {
-				if (
-					Object.prototype.hasOwnProperty.call(Payload ?? {}, "title")
-				) {
-					TreeView.title =
-						typeof Payload?.title === "string" ? Payload.title : "";
-				}
-
-				if (
-					Object.prototype.hasOwnProperty.call(
-						Payload ?? {},
-
-						"description",
-					)
-				) {
-					TreeView.description =
-						typeof Payload?.description === "string"
-							? Payload.description
-							: undefined;
-				}
-
-				return true;
-			} catch {
-				return false;
-			}
-		}
-
-		case SkyEvent.TreeViewRestoreState: {
-			const State = (Payload?.state ?? Payload?.State ?? {}) as Record<
-				string,
-				unknown
-			>;
-
-			try {
-				if (typeof State["Title"] === "string")
-					TreeView.title = State["Title"];
-
-				if (typeof State["Description"] === "string")
-					TreeView.description = State["Description"];
-
-				if (Object.prototype.hasOwnProperty.call(State, "Message")) {
-					TreeView.message = NormalizeTreeViewMessage(
-						State["Message"],
-					);
-				}
-
-				if (Object.prototype.hasOwnProperty.call(State, "Badge")) {
-					TreeView.badge = NormalizeTreeViewBadge(State["Badge"]);
-				}
-
-				return true;
-			} catch {
-				return false;
-			}
-		}
-
-		case SkyEvent.TreeViewNodeExpanded: {
-			const Handle = String(
-				Payload?.elementHandle ?? Payload?.handle ?? "",
-			);
-
-			return ApplyTreeViewExpanded(
-				TreeView,
-
-				Handle,
-
-				Payload?.expanded === true,
-			);
-		}
-
-		case SkyEvent.TreeViewSelectionChanged: {
-			const Handles = TreeItemHandles(
-				Payload?.selectedHandles ?? Payload?.selection ?? [],
-			);
-
-			return SetTreeViewSelection(TreeView, Handles);
-		}
-
-		default:
-			return false;
-	}
-};
-
-/** Installs the tree-view bridge listeners. */
-export default async (Dependencies: {
-	GetServices: () => CelServices | null;
-
-	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
-}): Promise<void> => {
+export { default } from "./InstallTreeView/Function/InstallTreeView.js";
 	const { GetServices, Invoke } = Dependencies;
 
 	// Map Cocoon's `{handle, label: string, isCollapsed, icon: string, iconDark?: string}` wire shape (from `RequestRoutingHandler.$provideTreeChildren`) into the workbench's `ITreeItem` shape. The fields the tree renderer reads are `handle`, `collapsibleState`, `label: { label: string }`, `icon` (URI components or a `{ light, dark }` pair) and `themeIcon`; the raw icon strings stay exposed as `iconName`/`iconDarkName` for side-panel observers.

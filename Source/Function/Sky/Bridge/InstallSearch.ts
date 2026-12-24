@@ -31,7 +31,7 @@ import {
 	type CancellationTokenLike,
 } from "./Correlation.js";
 
-import { ToMountain } from "./Diagnostic.js";
+import ToMountain from "./Diagnostic.js";
 
 /** Minimal URI shape used by the provider. */
 interface CelURI {

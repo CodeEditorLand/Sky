@@ -15,7 +15,7 @@
  * - A missing `Statusbar` service or empty id is a silent no-op; `addEntry`/`update` throws are reported with `ToMountain`.
  * - `$(icon)` codicon markers are stripped from `text`; `ariaLabel` falls back to the raw text, then `""`.
  */
-import { ToMountain } from "./Diagnostic.js";
+import ToMountain from "./Diagnostic.js";
 
 /** One statusbar entry in workbench shape. */
 type StatusbarEntry = {

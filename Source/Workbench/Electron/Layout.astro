@@ -36,10 +36,10 @@ import TelemetryBridge from "../TelemetryBridge.astro";
 		InstallHost();
 
 		// 1. Wind Preload - must complete first (sets window.vscode).
-		// The module exports `Ready` rather than awaiting at top level: a
+		// The module default-exports `Ready` rather than awaiting at top level: a
 		// module with top-level await is emitted as a zero-byte chunk, so the
 		// install never ran and `window.vscode` stayed undefined.
-		const { Ready } = await import("./Wind/Preload.js");
+		const { default: Ready } = await import("./Wind/Preload.js");
 
 		await Ready;
 

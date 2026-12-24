@@ -73,11 +73,50 @@ const LandRoot = path.resolve(Here, "../../..");
 const Read = (Relative: string): string =>
 	fs.readFileSync(path.join(LandRoot, Relative), "utf8");
 
-const MainThreadNotebooks = Read(
-	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks.rs",
+/** Reads `<Relative>.rs` plus every `.rs` file under `<Relative>/` in sorted order. */
+const ReadTree = (Relative: string): string => {
+	const Files: string[] = [];
+
+	const File = path.join(LandRoot, `${Relative}.rs`);
+
+	if (fs.existsSync(File)) {
+		Files.push(File);
+	}
+
+	const Tree = path.join(LandRoot, Relative);
+
+	if (fs.existsSync(Tree) && fs.statSync(Tree).isDirectory()) {
+		const Walk = (Dir: string): void => {
+			for (const Entry of fs.readdirSync(Dir, { withFileTypes: true })) {
+				const At = path.join(Dir, Entry.name);
+
+				if (Entry.isDirectory()) {
+					Walk(At);
+				} else if (Entry.isFile() && Entry.name.endsWith(".rs")) {
+					Files.push(At);
+				}
+			}
+		};
+
+		Walk(Tree);
+	}
+
+	Files.sort();
+
+	return Files.map((At) => fs.readFileSync(At, "utf8")).join("\n");
+};
+
+const MainThreadNotebooks = ReadTree(
+	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks",
 );
 
-const Reverse = Read("Element/Cocoon/Source/Protocol/Reverse.ts");
+const ReverseNotebook = [
+	Read("Element/Cocoon/Source/Protocol/Reverse/Notebook/Function/NormalizeNotebookChangeEvents.ts"),
+	Read("Element/Cocoon/Source/Protocol/Reverse/Notebook/Function/NormalizeNotebookModelChangeEvents.ts"),
+	Read("Element/Cocoon/Source/Protocol/Reverse/Notebook/Route/NotebookDocumentChangeRoute.ts"),
+	Read("Element/Cocoon/Source/Protocol/Reverse/Notebook/Route/NotebookModelChangeRoute.ts"),
+	Read("Element/Cocoon/Source/Protocol/Reverse/Route/Value/ReverseNotifications.ts"),
+].join("\n");
 
 const NotebookChannels = [
 	"sky://notebook/opened",
@@ -505,7 +544,7 @@ describe("notebook bridge cross-package contracts", () => {
 
 			"NotebookDocumentChangeRoute",
 
-			'"ExtHostNotebookDocuments$acceptModelChanged"',
+			'Proxy: "$acceptModelChanged"',
 
 			"NormalizeNotebookItem(Item)",
 
@@ -515,13 +554,13 @@ describe("notebook bridge cross-package contracts", () => {
 
 			"NewMetadata",
 		]) {
-			expect(Reverse, Marker).toContain(Marker);
+			expect(ReverseNotebook, Marker).toContain(Marker);
 		}
 
 		for (const Marker of [
 			"// ===== Notebook ModelChange cell-output buffer revival (append-only) =====",
 
-			"async function NormalizeNotebookModelChangeEvents(",
+			"NormalizeNotebookModelChangeEvents",
 
 			"Event.kind !== 1",
 
@@ -529,9 +568,9 @@ describe("notebook bridge cross-package contracts", () => {
 
 			"NotebookModelChangeRoute",
 
-			'"ExtHostNotebookDocuments$acceptModelChanged":',
+			'Documents.$acceptModelChanged(',
 		]) {
-			expect(Reverse, Marker).toContain(Marker);
+			expect(ReverseNotebook, Marker).toContain(Marker);
 		}
 	});
 });

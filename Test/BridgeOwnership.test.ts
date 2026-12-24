@@ -6,7 +6,7 @@
  * ## Contract
  *
  * - `FanOut owns only channels without a dedicated installer`: the `Channels`
- *   list in `Bridge.ts` excludes `DiagnosticsChanged`, `TreeViewCreate`,
+ *   list in `InstallSkyBridge.ts` excludes `DiagnosticsChanged`, `TreeViewCreate`,
  *   `TreeViewRefresh`, `NativeOpenExternal`, `EditorApplyEdits`,
  *   `EditorOpenDocument`, `EditorSaveAll`, `OutputReplace`,
  *   `StatusBarCreate`, `StatusBarDispose`, `StatusBarDisposeEntry`,
@@ -14,16 +14,16 @@
  *   `ThemeChange`, `TreeViewDispose`, `TestRegistered`, `SCMProviderAdded`,
  *   `SCMProviderRemoved`, `DocumentsOpen`, `DocumentsSaved` and
  *   `OutputReveal`.
- * - `Bridge registers one listener per channel`: `Bridge.ts` carries the
+ * - `Bridge registers one listener per channel`: `InstallSkyBridge.ts` carries the
  *   `RegisteredChannels` dedupe guard and reports duplicates; the DOM mirrors
  *   of pruned fan-out channels live in `DOMMirrorChannels` and the direct
  *   tree-view/native handlers relay `cel:tree-view:refresh` and
  *   `cel:native:openExternal`.
- * - `Tree-view drag/drop is wired on the Sky side`: `Bridge.ts` attaches
+ * - `Tree-view drag/drop is wired on the Sky side`: `InstallSkyBridge.ts` attaches
  *   `dragAndDropController`, reads `hasHandleDrag`/`hasHandleDrop`/mime types
  *   from the create payload and calls `tree.handleDrag`, `tree.handleDrop` and
  *   `tree.releaseDragOperation`.
- * - `Output channel creation is live when the registry is exposed`: `Bridge.ts`
+ * - `Output channel creation is live when the registry is exposed`: `InstallSkyBridge.ts`
  *   calls `OutputChannelRegistry.registerChannel` through `EnsureOutputChannel`.
  * - `Services.d.ts declares the workbench service bag`: the output registry,
  *   decorations, views, quick input, progress, editor, command, test
@@ -49,7 +49,15 @@ const Here = path.dirname(fileURLToPath(import.meta.url));
 const SkyRoot = path.resolve(Here, "..");
 
 const BridgeSource = fs.readFileSync(
-	path.join(SkyRoot, "Source", "Function", "Sky", "Bridge.ts"),
+	path.join(
+		SkyRoot,
+		"Source",
+		"Function",
+		"Sky",
+		"Bridge",
+		"Function",
+		"InstallSkyBridge.ts",
+	),
 
 	"utf8",
 );

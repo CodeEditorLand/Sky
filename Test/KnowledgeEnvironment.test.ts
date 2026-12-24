@@ -52,7 +52,7 @@ const LandRoot = fileURLToPath(new URL("../../..", import.meta.url));
 
 /** The Rust and TypeScript `SkyEvent` mirrors. */
 const CommonSkyEvent = readFileSync(
-	`${LandRoot}/Element/Common/Configuration/Source/IPC/SkyEvent.rs`,
+		`${LandRoot}/Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs`,
 
 	"utf8",
 );
@@ -64,10 +64,18 @@ const WindSkyEvent = readFileSync(
 );
 
 const CommonChannel = readFileSync(
-	`${LandRoot}/Element/Common/Configuration/Source/IPC/Channel.rs`,
+		`${LandRoot}/Element/Common/Configuration/Source/Workbench/IPC/Channel.rs`,
 
 	"utf8",
 );
+
+/** The Track domain tree prefix for one split domain. */
+const TrackTree = (Tree: string): string =>
+	`Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/${Tree}`;
+
+/** Whether a generated emitter path names the flat domain file or a leaf under it. */
+const InTree = (Path: string, Tree: string): boolean =>
+	Path === `${Tree}.rs` || Path.startsWith(`${Tree}/`);
 
 describe("knowledge extraction environment (Sky)", () => {
 	it("channel mirror count matches its rows", () => {
@@ -105,29 +113,39 @@ describe("knowledge extraction environment (Sky)", () => {
 			"sky://notebook/opened",
 		]);
 
-		const MainThread =
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks.rs";
+		const MainThread = TrackTree("MainThread/MainThreadNotebooks");
 
 		for (const Each of Notebook) {
 			expect(Each.ListenedFromSky).toBe(true);
 
-			expect(Each.EmittedFrom).toContain(MainThread);
+			expect(
+				Each.EmittedFrom.some((Path) => InTree(Path, MainThread)),
+			).toBe(true);
 		}
 
 		for (const Each of Notebook) {
 			if (Each.Name === "sky://notebook/opened") continue;
 
-			expect(Each.EmittedFrom).toEqual([MainThread]);
+			expect(Each.EmittedFrom).toHaveLength(1);
+
+			expect(
+				Each.EmittedFrom.every((Path) => InTree(Path, MainThread)),
+			).toBe(true);
 		}
 
-		expect(
+		const Opened =
 			Notebook.find((Each) => Each.Name === "sky://notebook/opened")
-				?.EmittedFrom,
-		).toEqual([
-			"Element/Mountain/Configuration/Source/Environment/NotebookProvider.rs",
+				?.EmittedFrom ?? [];
 
-			MainThread,
-		]);
+		expect(Opened).toHaveLength(2);
+
+		expect(Opened[0]).toBe(
+			"Element/Mountain/Configuration/Source/Environment/Core/NotebookProvider.rs",
+		);
+
+		expect(
+			Opened.slice(1).every((Path) => InTree(Path, MainThread)),
+		).toBe(true);
 
 		for (const Mirror of [CommonSkyEvent, WindSkyEvent]) {
 			expect(Mirror).toContain("NotebookDocumentChanged");
@@ -193,10 +211,14 @@ describe("knowledge extraction environment (Sky)", () => {
 			expect(Each.ListenedFromSky).toBe(true);
 
 			const Emitter = Each.Name.startsWith("sky://editor/inset-")
-				? "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadEditors.rs"
-				: "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadLanguageModels.rs";
+				? TrackTree("MainThread/MainThreadEditors")
+				: TrackTree("MainThread/MainThreadLanguageModels");
 
-			expect(Each.EmittedFrom).toEqual([Emitter]);
+			expect(Each.EmittedFrom).toHaveLength(1);
+
+			expect(
+				Each.EmittedFrom.every((Path) => InTree(Path, Emitter)),
+			).toBe(true);
 		}
 	});
 
@@ -217,7 +239,7 @@ describe("knowledge extraction environment (Sky)", () => {
 			expect(Each.ListenedFromSky).toBe(true);
 
 			expect(Each.EmittedFrom).toEqual([
-				"Element/Mountain/Configuration/Source/Environment/WindowProvider.rs",
+	"Element/Mountain/Configuration/Source/Environment/Interface/WindowProvider.rs",
 			]);
 		}
 
@@ -245,13 +267,16 @@ describe("knowledge extraction environment (Sky)", () => {
 			"sky://editor/tab-group-close",
 		]);
 
-		const MainThreadEditors =
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadEditors.rs";
+		const MainThreadEditors = TrackTree("MainThread/MainThreadEditors");
 
 		for (const Each of EditorTabCloseRows) {
 			expect(Each.ListenedFromSky).toBe(true);
 
-			expect(Each.EmittedFrom).toEqual([MainThreadEditors]);
+			expect(Each.EmittedFrom).toHaveLength(1);
+
+			expect(
+				Each.EmittedFrom.every((Path) => InTree(Path, MainThreadEditors)),
+			).toBe(true);
 		}
 
 		for (const Mirror of [CommonSkyEvent, WindSkyEvent]) {

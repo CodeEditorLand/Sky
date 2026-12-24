@@ -11,13 +11,13 @@
  *   `id`, `label`, `rootUri`, `selector`); its `getOriginalResource`
  *   forwards `cocoon:request` `quickDiff.provideOriginalResource` and
  *   revives the returned URI; `unregisterQuickDiffProvider` disposes it.
- * - `Bridge.ts` retains `tree.handleDrop` files in `TreeViewDropFiles`,
+ * - `Bridge/Function/InstallSkyBridge.ts` retains `tree.handleDrop` files in `TreeViewDropFiles`,
  *   reads `File.data()`, registers `SkyEvent.TreeViewResolveDropFileData`,
  *   answers `ResolveUIRequest` with `{ buffer: EncodeBase64(...) }` and
  *   clears the entry when the drop settles; Mountain's `TreeView.rs`
  *   forwards `(destinationViewId, requestId, dataItemId)` to
  *   `sky://tree-view/resolveDropFileData` through `SendUserInterfaceRequest`
- *   (Bridge.ts is the bridge bootstrap and Mountain is Rust: these stay
+ *   (InstallSkyBridge.ts is the bridge bootstrap and Mountain is Rust: these stay
  *   cross-package source contract checks).
  * - The channel mirrors (`SkyChannels.ts`, Wind's `SkyEvent.ts`, Common's
  *   `SkyEvent.rs`) agree on `sky://tree-view/resolveDropFileData`.
@@ -26,7 +26,7 @@
  *
  * ## Limits
  *
- * - Drop-file retention lives inside the `Bridge.ts` install pass, which
+ * - Drop-file retention lives inside the `InstallSkyBridge.ts` install pass, which
  *   loads every sub-installer and Tauri listener; this test pins its source
  *   contract instead of booting the whole bridge. The SCM quick-diff half is
  *   exercised behaviorally through `InstallSCM`.
@@ -62,10 +62,45 @@ const LandRoot = path.resolve(Here, "../../..");
 const Read = (Relative: string): string =>
 	fs.readFileSync(path.join(LandRoot, Relative), "utf8");
 
-const BridgeSource = Read("Element/Sky/Source/Function/Sky/Bridge.ts");
+/** Reads `<Relative>.rs` plus every `.rs` file under `<Relative>/` in sorted order. */
+const ReadTree = (Relative: string): string => {
+	const Files: string[] = [];
 
-const TreeViewSource = Read(
-	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/TreeView.rs",
+	const File = path.join(LandRoot, `${Relative}.rs`);
+
+	if (fs.existsSync(File)) {
+		Files.push(File);
+	}
+
+	const Tree = path.join(LandRoot, Relative);
+
+	if (fs.existsSync(Tree) && fs.statSync(Tree).isDirectory()) {
+		const Walk = (Dir: string): void => {
+			for (const Entry of fs.readdirSync(Dir, { withFileTypes: true })) {
+				const At = path.join(Dir, Entry.name);
+
+				if (Entry.isDirectory()) {
+					Walk(At);
+				} else if (Entry.isFile() && Entry.name.endsWith(".rs")) {
+					Files.push(At);
+				}
+			}
+		};
+
+		Walk(Tree);
+	}
+
+	Files.sort();
+
+	return Files.map((At) => fs.readFileSync(At, "utf8")).join("\n");
+};
+
+const BridgeSource = Read(
+	"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
+);
+
+const TreeViewSource = ReadTree(
+	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/TreeView",
 );
 
 const ExposeSource = Read(
@@ -79,7 +114,7 @@ const SkyChannelsSource = Read(
 const WindEventSource = Read("Element/Wind/Source/IPC/SkyEvent.ts");
 
 const CommonEventSource = Read(
-	"Element/Common/Configuration/Source/IPC/SkyEvent.rs",
+	"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
 );
 
 const Wire = "sky://tree-view/resolveDropFileData";

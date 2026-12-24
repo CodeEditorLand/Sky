@@ -64,7 +64,7 @@ const SCMProvider = fs.readFileSync(
 	path.join(
 		LandRoot,
 
-		"Element/Mountain/Configuration/Source/Environment/SourceControlManagementProvider.rs",
+	"Element/Mountain/Configuration/Source/Environment/Transport/SourceControlManagementProvider.rs",
 	),
 
 	"utf8",

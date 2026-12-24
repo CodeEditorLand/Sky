@@ -50,6 +50,39 @@ const LandRoot = path.resolve(Here, "../../..");
 const Read = (Relative: string): string =>
 	fs.readFileSync(path.join(LandRoot, Relative), "utf8");
 
+/** Reads `<Relative>.rs` plus every `.rs` file under `<Relative>/` in sorted order. */
+const ReadTree = (Relative: string): string => {
+	const Files: string[] = [];
+
+	const File = path.join(LandRoot, `${Relative}.rs`);
+
+	if (fs.existsSync(File)) {
+		Files.push(File);
+	}
+
+	const Tree = path.join(LandRoot, Relative);
+
+	if (fs.existsSync(Tree) && fs.statSync(Tree).isDirectory()) {
+		const Walk = (Dir: string): void => {
+			for (const Entry of fs.readdirSync(Dir, { withFileTypes: true })) {
+				const At = path.join(Dir, Entry.name);
+
+				if (Entry.isDirectory()) {
+					Walk(At);
+				} else if (Entry.isFile() && Entry.name.endsWith(".rs")) {
+					Files.push(At);
+				}
+			}
+		};
+
+		Walk(Tree);
+	}
+
+	Files.sort();
+
+	return Files.map((At) => fs.readFileSync(At, "utf8")).join("\n");
+};
+
 const ExposeSource = Read(
 	"Element/Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts",
 );
@@ -58,8 +91,8 @@ const ServicesSource = Read(
 	"Element/Sky/Source/Function/Sky/Bridge/Services.d.ts",
 );
 
-const WorkspaceSource = Read(
-	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace.rs",
+const WorkspaceSource = ReadTree(
+	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace",
 );
 
 const TextFilesSource = Read(

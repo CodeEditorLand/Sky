@@ -57,16 +57,25 @@ const LandRoot = path.resolve(Here, "../../..");
 const Read = (Relative: string): string =>
 	fs.readFileSync(path.join(LandRoot, Relative), "utf8");
 
-const TerminalProvider = Read(
-	"Element/Mountain/Configuration/Source/Environment/TerminalProvider.rs",
-);
+const TerminalProvider = [
+	Read("Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider.rs"),
+	Read("Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Providers/Phase/MarkTerminalProviderPhase.rs"),
+	Read("Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Providers/Phase/ForgetTerminalProviderPhase.rs"),
+	Read("Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Providers/Phase/ClearTerminalProviderPhases.rs"),
+	Read("Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Providers/Phase/TerminalProviderPhasesSnapshot.rs"),
+	Read("Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Profiles/Launch/SendDefaultProfileAtInit.rs"),
+	Read("Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Profiles/Launch/AnnounceDefaultProfile.rs"),
+	Read("Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Profiles/Default/DefaultProfilePhase.rs"),
+	Read("Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Providers/Requests/CreateContributedProfileTerminal.rs"),
+].join("\n");
 
-const TerminalScripts = Read(
-	"Element/Mountain/Configuration/Source/Environment/Terminal.rs",
-);
+const TerminalScripts = [
+	Read("Element/Mountain/Configuration/Source/Environment/Runtime/Terminal/Computation/Compute.rs"),
+	Read("Element/Mountain/Configuration/Source/Environment/Runtime/Terminal/Profiles/ResolveDefaultProfile.rs"),
+].join("\n");
 
 const OrphanProvider = Read(
-	"Element/Mountain/Configuration/Source/Environment/OrphanProvider.rs",
+	"Element/Mountain/Configuration/Source/Environment/Core/OrphanProvider/Reconnect/Clear_On_Reconnect.rs",
 );
 
 const BuildInstall = async () => {
@@ -380,9 +389,9 @@ describe("terminal bridge cross-package contracts", () => {
 
 	it("terminal default profile is sent at init and land.default is local", () => {
 		for (const Marker of [
-			"pub(crate) async fn SendDefaultProfileAtInit(",
+			"pub(crate) async fn Fn(",
 
-			"pub(crate) fn DefaultProfilePhase() -> Option<String> {",
+			"pub(crate) fn Fn() -> Option<String> {",
 
 			'MarkDefaultProfilePhase("ShellResolved");',
 
@@ -395,6 +404,6 @@ describe("terminal bridge cross-package contracts", () => {
 			expect(TerminalProvider, Marker).toContain(Marker);
 		}
 
-		expect(TerminalScripts).toContain("pub fn ResolveDefaultProfile(");
+		expect(TerminalScripts).toContain("pub fn Fn(");
 	});
 });

@@ -58,24 +58,57 @@ const LandRoot = path.resolve(Here, "../../..");
 const Read = (Relative: string): string =>
 	fs.readFileSync(path.join(LandRoot, Relative), "utf8");
 
+/** Reads `<Relative>.rs` plus every `.rs` file under `<Relative>/` in sorted order. */
+const ReadTree = (Relative: string): string => {
+	const Files: string[] = [];
+
+	const File = path.join(LandRoot, `${Relative}.rs`);
+
+	if (fs.existsSync(File)) {
+		Files.push(File);
+	}
+
+	const Tree = path.join(LandRoot, Relative);
+
+	if (fs.existsSync(Tree) && fs.statSync(Tree).isDirectory()) {
+		const Walk = (Dir: string): void => {
+			for (const Entry of fs.readdirSync(Dir, { withFileTypes: true })) {
+				const At = path.join(Dir, Entry.name);
+
+				if (Entry.isDirectory()) {
+					Walk(At);
+				} else if (Entry.isFile() && Entry.name.endsWith(".rs")) {
+					Files.push(At);
+				}
+			}
+		};
+
+		Walk(Tree);
+	}
+
+	Files.sort();
+
+	return Files.map((At) => fs.readFileSync(At, "utf8")).join("\n");
+};
+
 const Dispatcher = Read(
-	"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/Dispatcher.rs",
+	"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/Dispatcher.rs",
 );
 
 const OutputHide = Read(
-	"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/OutputHide.rs",
+	"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SkyEmit/Output/OutputHide.rs",
 );
 
 const DebugLifecycle = Read(
-	"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/SkyEmit/DebugLifecycle.rs",
+	"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SkyEmit/Lifecycle/DebugLifecycle.rs",
 );
 
 const TerminalResize = Read(
-	"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericNotification/TerminalResize.rs",
+	"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/TerminalResize.rs",
 );
 
-const DebugEffect = Read(
-	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug.rs",
+const DebugEffect = ReadTree(
+	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Debug",
 );
 
 const SkyChannels = Read(
@@ -84,7 +117,9 @@ const SkyChannels = Read(
 
 const WindEvent = Read("Element/Wind/Source/IPC/SkyEvent.ts");
 
-const CommonEvent = Read("Element/Common/Configuration/Source/IPC/SkyEvent.rs");
+const CommonEvent = Read(
+	"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
+);
 
 /** Build a fake debug model and service. */
 const BuildDebug = () => {

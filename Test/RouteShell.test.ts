@@ -55,8 +55,8 @@
  *   `Variant=bundled`.
  * - `no duplicate shell/variant env copies remain`: `Source/pages/index.astro`,
  *   `Source/pages/[...Variant].astro`, `Source/Shell/Variants.ts` and every
- *   `Source/Shell/*.astro`/`Bundled/*.astro` contain no `process.env`;
- *   `RouteShell.ts` imports Wind's `Route.js` and `RouteCatalog.js`; the
+ *   `Source/Shell/*.astro`/`Bundled/*.astro` contain no `process.env`; the
+ *   `RouteShell` leaves import Wind's `Route.js` and `RouteCatalog.js`; the
  *   `Shells` component map in `[...Variant].astro` has exactly the `Variants`
  *   keys.
  * - `MUST` fail on any violation; no silent skip.
@@ -617,7 +617,7 @@ describe("Sky RouteShell", () => {
 			path.resolve(
 				Root,
 
-				"../Maintain/Configuration/Source/Build/Variant.rs",
+	"../Maintain/Configuration/Source/Build/Resolution/Variant.rs",
 			),
 
 			"utf8",
@@ -735,17 +735,23 @@ describe("Sky RouteShell", () => {
 			).not.toMatch(/process\.env/);
 		}
 
-		const Manifest = fs.readFileSync(
-			path.join(Root, "Source/Shell/RouteShell.ts"),
+		const RowSource = fs.readFileSync(
+			path.join(Root, "Source/Shell/RouteShell/Internal/Row.ts"),
 
 			"utf8",
 		);
 
-		expect(Manifest).toMatch(
+		const ShellForRouteSource = fs.readFileSync(
+			path.join(Root, "Source/Shell/RouteShell/Derive/ShellForRoute.ts"),
+
+			"utf8",
+		);
+
+		expect(ShellForRouteSource).toMatch(
 			/@codeeditorland\/wind\/Target\/Configuration\/Route\.js/,
 		);
 
-		expect(Manifest).toMatch(
+		expect(RowSource).toMatch(
 			/@codeeditorland\/wind\/Target\/Configuration\/RouteCatalog\.js/,
 		);
 

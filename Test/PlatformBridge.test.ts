@@ -57,49 +57,97 @@ const LandRoot = path.resolve(Here, "../../..");
 const Read = (Relative: string): string =>
 	fs.readFileSync(path.join(LandRoot, Relative), "utf8");
 
-const WindowUI = Read(
-	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI.rs",
+/** Reads `<Relative>.rs` plus every `.rs` file under `<Relative>/` in sorted order. */
+const ReadTree = (Relative: string): string => {
+	const Files: string[] = [];
+
+	const File = path.join(LandRoot, `${Relative}.rs`);
+
+	if (fs.existsSync(File)) {
+		Files.push(File);
+	}
+
+	const Tree = path.join(LandRoot, Relative);
+
+	if (fs.existsSync(Tree) && fs.statSync(Tree).isDirectory()) {
+		const Walk = (Dir: string): void => {
+			for (const Entry of fs.readdirSync(Dir, { withFileTypes: true })) {
+				const At = path.join(Dir, Entry.name);
+
+				if (Entry.isDirectory()) {
+					Walk(At);
+				} else if (Entry.isFile() && Entry.name.endsWith(".rs")) {
+					Files.push(At);
+				}
+			}
+		};
+
+		Walk(Tree);
+	}
+
+	Files.sort();
+
+	return Files.map((At) => fs.readFileSync(At, "utf8")).join("\n");
+};
+
+const WindowUI = ReadTree(
+	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI",
 );
 
-const InitData = Read("Element/Cocoon/Source/Protocol/InitData.ts");
+const InitData = [
+	Read("Element/Cocoon/Source/Protocol/InitData/Function/Language/ResolveLanguage.ts"),
+	Read("Element/Cocoon/Source/Protocol/InitData/Function/Uri/ResolveUriScheme.ts"),
+	Read("Element/Cocoon/Source/Protocol/InitData/Type/InitDataPhase.ts"),
+	Read("Element/Cocoon/Source/Protocol/InitData/Function/Lifecycle/CreateInitDataLifecycle.ts"),
+	Read("Element/Cocoon/Source/Protocol/InitData/Function/Normalize/NormalizeInitData.ts"),
+].join("\n");
 
 const Port = Read(
-	"Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Port.ts",
+	"Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Port/Function/RunPort.ts",
 );
 
-const EnvironmentProvider = Read(
-	"Element/Mountain/Configuration/Source/Environment/EnvironmentProvider.rs",
-);
+const EnvironmentProvider = [
+	Read("Element/Mountain/Configuration/Source/Environment/Core/EnvironmentProvider/Identity/NormalizeLanguage.rs"),
+	Read("Element/Mountain/Configuration/Source/Environment/Core/EnvironmentProvider/Identity/ResolveLanguage.rs"),
+	Read("Element/Mountain/Configuration/Source/Environment/Core/EnvironmentProvider/Identity/ResolveUriScheme.rs"),
+].join("\n");
 
-const InitializationData = Read(
-	"Element/Mountain/Configuration/Source/ProcessManagement/InitializationData.rs",
-);
+const InitializationData = [
+	Read("Element/Mountain/Configuration/Source/ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs"),
+	Read("Element/Mountain/Configuration/Source/ProcessManagement/InitializationData/Sandbox/SandboxLanguage.rs"),
+].join("\n");
 
-const AsExternalUri = Read(
-	"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericRequest/Providers/AsExternalUri.rs",
-);
+const AsExternalUri = [
+	Read("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Providers/AsExternalUri/Resolution/Components.rs"),
+	Read("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Providers/AsExternalUri/Resolution/ResolveWithTunnel.rs"),
+	Read("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Providers/AsExternalUri/Resolution/Resolve.rs"),
+].join("\n");
 
 const HostMisc = Read(
-	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/NativeHost/HostMisc.rs",
+	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Host/Process/HostMisc/Platform/Linux_Toast.rs",
 );
 
-const MaintainSign = Read(
-	"Element/Maintain/Configuration/Source/Script/Sign.rs",
-);
+const MaintainSign = [
+	Read("Element/Maintain/Configuration/Source/Script/Release/Sign.rs"),
+	Read("Element/Maintain/Configuration/Source/Script/Release/Sign/Host/Windows.rs"),
+].join("\n");
 
 const MaintainNotarize = Read(
-	"Element/Maintain/Configuration/Source/Script/Notarize.rs",
+	"Element/Maintain/Configuration/Source/Script/Release/Notarize.rs",
 );
 
-const MaintainUpdater = Read(
-	"Element/Maintain/Configuration/Source/Script/Updater.rs",
-);
+const MaintainUpdater = [
+	Read("Element/Maintain/Configuration/Source/Script/Release/Updater.rs"),
+	Read("Element/Maintain/Configuration/Source/Script/Release/Updater/Decode/Minisign_Key_Id.rs"),
+	Read("Element/Maintain/Configuration/Source/Script/Release/Updater/Decode/Verify_Signature.rs"),
+].join("\n");
 
-const MaintainExport = Read(
-	"Element/Maintain/Configuration/Source/Build/Export.rs",
-);
+const MaintainExport = [
+	Read("Element/Maintain/Configuration/Source/Build/Driver/Export.rs"),
+	Read("Element/Maintain/Configuration/Source/Build/Driver/Export/Distribution/Verify_Distribution.rs"),
+].join("\n");
 
-const RestServer = Read("Element/Rest/Configuration/Source/Server.rs");
+const RestServer = Read("Element/Rest/Configuration/Source/Server/Run/Fn.rs");
 
 /** Run `Body` with the listed environment keys set to `Values` (undefined clears). */
 const WithEnv = async (
@@ -285,7 +333,7 @@ describe("Sky platform bridge wiring", () => {
 
 			"if IsExternalOpenScheme(&Scheme) {",
 
-			"crate::IPC::WindServiceHandlers::NativeHost::OpenExternal::Fn(",
+			"crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Fn(",
 
 			"Ok(json!(Opened)),",
 
@@ -295,7 +343,7 @@ describe("Sky platform bridge wiring", () => {
 
 			'"sky://editor/openDocument"',
 
-			"SendUserInterfaceRequest(",
+			"SendUserInterfaceRequest::Fn(",
 		]) {
 			expect(WindowUI, Marker).toContain(Marker);
 		}
@@ -330,7 +378,7 @@ describe("Sky platform bridge wiring", () => {
 
 	it("init data resolves language and uriScheme and advances the lifecycle", () => {
 		for (const Marker of [
-			"export function ResolveLanguage(Configured?: unknown): string {",
+			"export default (Configured?: unknown): string => {",
 
 			'const Nls = process.env["VSCODE_NLS_CONFIG"];',
 
@@ -340,11 +388,11 @@ describe("Sky platform bridge wiring", () => {
 
 			'const Lang = process.env["LANG"];',
 
-			"export function ResolveUriScheme(Product?: any): string {",
+			"export default (Product?: any): string => {",
 
 			'const FromEnv = process.env["ProductUrlProtocol"];',
 
-			"export type InitDataPhase =",
+			"type Type =",
 
 			'"LanguageResolved"',
 
@@ -352,7 +400,7 @@ describe("Sky platform bridge wiring", () => {
 
 			'"Delivered"',
 
-			"export function CreateInitDataLifecycle(): InitDataLifecycle {",
+			"export default (): InitDataLifecycle => {",
 
 			"Environment.appLanguage = ResolveLanguage(Environment.appLanguage);",
 
@@ -362,15 +410,15 @@ describe("Sky platform bridge wiring", () => {
 		}
 
 		for (const Marker of [
-			"pub fn NormalizeLanguage(Raw:&str) -> String {",
+			"pub fn Fn(Raw:&str) -> String {",
 
-			"pub fn ResolveLanguage(Configured:Option<&str>) -> String {",
+			"pub fn Fn(Configured:Option<&str>) -> String {",
 
 			'if let Ok(Config) = std::env::var("VSCODE_NLS_CONFIG") {',
 
 			'for Key in ["VSLANG", "LC_ALL", "LANG"] {',
 
-			"pub fn ResolveUriScheme() -> String {",
+			"pub fn Fn() -> String {",
 
 			'Resolve("ProductUrlProtocol")',
 		]) {
@@ -378,9 +426,9 @@ describe("Sky platform bridge wiring", () => {
 		}
 
 		for (const Marker of [
-			'"appUriScheme": crate::Environment::MountainEnvironment::EnvironmentProvider::ResolveUriScheme(),',
+			'"appUriScheme": crate::Environment::MountainEnvironment::EnvironmentProvider::Identity::ResolveUriScheme::Fn(),',
 
-			"crate::Environment::MountainEnvironment::EnvironmentProvider::ResolveLanguage(",
+			"crate::Environment::MountainEnvironment::EnvironmentProvider::Identity::ResolveLanguage::Fn(",
 		]) {
 			expect(InitializationData, Marker).toContain(Marker);
 		}
@@ -388,7 +436,7 @@ describe("Sky platform bridge wiring", () => {
 
 	it("asExternalUri returns Components with tunnel resolution", () => {
 		for (const Marker of [
-			"pub fn Components(Resolved:&Url) -> Value {",
+			"pub fn Fn(Resolved:&Url) -> Value {",
 
 			'"authority": Resolved.authority(),',
 
@@ -402,9 +450,9 @@ describe("Sky platform bridge wiring", () => {
 
 			'"uri": Resolved.as_str(),',
 
-			"pub async fn ResolveWithTunnel(",
+			"pub async fn Fn(",
 
-			"pub fn Resolve(",
+			"pub fn Fn(",
 		]) {
 			expect(AsExternalUri, Marker).toContain(Marker);
 		}
@@ -442,11 +490,11 @@ describe("Sky platform bridge wiring", () => {
 		}
 
 		for (const Marker of [
-			"fn Minisign_Key_Id(Decoded:&[u8]) -> Option<([u8; 2], [u8; 8])> {",
+			"pub(crate) fn Fn(Decoded:&[u8]) -> Option<([u8; 2], [u8; 8])> {",
 
 			"binary.updater.pubkey is not a minisign public key; cannot \\",
 
-			"let (_, SignatureId) = Minisign_Key_Id(&SignatureBytes)",
+			"Minisign_Key_Id::Fn(&SignatureBytes)",
 		]) {
 			expect(MaintainUpdater, Marker).toContain(Marker);
 		}

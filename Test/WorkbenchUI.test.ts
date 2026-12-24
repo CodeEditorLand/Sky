@@ -90,6 +90,39 @@ const LandRoot = path.resolve(Here, "../../..");
 const Read = (Relative: string): string =>
 	fs.readFileSync(path.join(LandRoot, Relative), "utf8");
 
+/** Reads `<Relative>.rs` plus every `.rs` file under `<Relative>/` in sorted order. */
+const ReadTree = (Relative: string): string => {
+	const Files: string[] = [];
+
+	const File = path.join(LandRoot, `${Relative}.rs`);
+
+	if (fs.existsSync(File)) {
+		Files.push(File);
+	}
+
+	const Tree = path.join(LandRoot, Relative);
+
+	if (fs.existsSync(Tree) && fs.statSync(Tree).isDirectory()) {
+		const Walk = (Dir: string): void => {
+			for (const Entry of fs.readdirSync(Dir, { withFileTypes: true })) {
+				const At = path.join(Dir, Entry.name);
+
+				if (Entry.isDirectory()) {
+					Walk(At);
+				} else if (Entry.isFile() && Entry.name.endsWith(".rs")) {
+					Files.push(At);
+				}
+			}
+		};
+
+		Walk(Tree);
+	}
+
+	Files.sort();
+
+	return Files.map((At) => fs.readFileSync(At, "utf8")).join("\n");
+};
+
 const UIRequests = Read(
 	"Element/Sky/Source/Function/Sky/Bridge/InstallUIRequests.ts",
 );
@@ -126,36 +159,42 @@ const WorkbenchSource = Read(
 	"Element/Sky/Source/Workbench/BrowserProxy/Workbench.ts",
 );
 
-const ShowMessage = Read(
-	"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/ShowMessage.rs",
-);
+const ShowMessage = [
+	Read("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Dialog/ShowMessage.rs"),
+	Read("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Dialog/ShowMessage/ActionHandle.rs"),
+].join("\n");
 
-const WindowUI = Read(
-	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI.rs",
+const WindowUI = ReadTree(
+	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI",
 );
 
 const SimpleRelays = Read(
 	"Element/Sky/Source/Function/Sky/Bridge/InstallSimpleRelays.ts",
 );
 
-const UserInterfaceProvider = Read(
-	"Element/Mountain/Configuration/Source/Environment/UserInterfaceProvider.rs",
-);
+const UserInterfaceProvider = [
+	Read("Element/Mountain/Configuration/Source/Environment/Interface/UserInterfaceProvider.rs"),
+	Read("Element/Mountain/Configuration/Source/Environment/Interface/UserInterfaceProvider/Contract/ImplProvider.rs"),
+	Read("Element/Mountain/Configuration/Source/Environment/Interface/UserInterfaceProvider/Dialogs/ShowOpenDialogNative.rs"),
+].join("\n");
 
-const ShowOpenDialog = Read(
-	"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/ShowOpenDialog.rs",
-);
+const ShowOpenDialog = [
+	Read("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Dialog/ShowOpenDialog.rs"),
+	Read("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Dialog/ShowOpenDialog/Options_Of.rs"),
+	Read("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Dialog/ShowOpenDialog/Filters_Of.rs"),
+	Read("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Dialog/ShowOpenDialog/Properties_Of.rs"),
+].join("\n");
 
 const ShowSaveDialog = Read(
-	"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/ShowSaveDialog.rs",
+	"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Dialog/ShowSaveDialog.rs",
 );
 
 const SaveAllAck = Read(
-	"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/SaveAll.rs",
+	"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Document/SaveAll.rs",
 );
 
 const ShowOpenDialogAck = Read(
-	"Element/Mountain/Configuration/Source/RPC/CocoonService/GenericRequest/WindowDialogs/ShowOpenDialog.rs",
+	"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Dialog/ShowOpenDialog.rs",
 );
 
 describe("Sky workbench UI wiring", () => {
@@ -563,7 +602,7 @@ describe("Sky workbench UI wiring", () => {
 
 	it("message actions return the numeric handle in offered order", () => {
 		for (const Marker of [
-			"pub(crate) fn ActionHandle(Items:&[Value], Selected:&str) -> Option<u64> {",
+			"pub(crate) fn Fn(Items:&[Value], Selected:&str) -> Option<u64> {",
 
 			"Value::String(Title) => Title == Selected,",
 
@@ -585,7 +624,7 @@ describe("Sky workbench UI wiring", () => {
 
 			'"Options": { "Actions": Actions },',
 
-			"crate::RPC::CocoonService::GenericRequest::WindowDialogs::ShowMessage::ActionHandle(",
+			"crate::RPC::CocoonService::Protocol::GenericRequest::WindowDialogs::Dialog::ShowMessage::ActionHandle::Fn(",
 
 			"Some(Handle) => Ok(json!(Handle)),",
 
@@ -667,9 +706,9 @@ describe("Sky workbench UI wiring", () => {
 		}
 
 		for (const Marker of [
-			"pub(crate) fn Options_Of(Params:&Value) -> &Value {",
+			"pub(crate) fn Fn(Params:&Value) -> &Value {",
 
-			"pub(crate) fn Filters_Of(Options:&Value) -> Option<Vec<FileFilter::Struct>> {",
+			"pub(crate) fn Fn(Options:&Value) -> Option<Vec<FileFilter::Struct>> {",
 
 			'.get("properties")',
 
@@ -711,9 +750,9 @@ describe("Sky workbench UI wiring", () => {
 
 	it("save-all and open-dialog acks keep their shapes", () => {
 		for (const Marker of [
-			"super::super::FileSystem::Ok::Fn(",
+			"super::super::super::FileSystem::Ok::Fn(",
 
-			"&json!(true),",
+			"&json!(true))",
 
 			'"includeUntitled": IncludeUntitled',
 		]) {
@@ -723,7 +762,7 @@ describe("Sky workbench UI wiring", () => {
 		for (const Marker of [
 			"Ok(Some(Paths)) => {",
 
-			"super::super::FileSystem::Ok::Fn(RequestID, &json!(URIs))",
+			"super::super::super::FileSystem::Ok::Fn(RequestID, &json!(URIs))",
 
 			"&Value::Null,",
 		]) {

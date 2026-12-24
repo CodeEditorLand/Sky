@@ -53,12 +53,13 @@ const LandRoot = path.resolve(Here, "../../..");
 const Read = (Relative: string): string =>
 	fs.readFileSync(path.join(LandRoot, Relative), "utf8");
 
-const CommentsProvider = Read(
-	"Element/Mountain/Configuration/Source/Environment/CommentsProvider.rs",
-);
+const CommentsProvider = [
+	Read("Element/Mountain/Configuration/Source/Environment/Language/CommentsProvider/Emit/CommentsSnapshot.rs"),
+	Read("Element/Mountain/Configuration/Source/Environment/Language/CommentsProvider/Emit/SendProvideCommentingRanges.rs"),
+].join("\n");
 
 const DispatchMatch = Read(
-	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs",
+	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs",
 );
 
 const BuildInstall = async () => {
@@ -241,7 +242,7 @@ describe("comments bridge behavior", () => {
 
 	it("Mountain builds the snapshot and sends commenting ranges through the ext host", () => {
 		for (const Token of [
-			"pub fn CommentsSnapshot",
+			"pub fn Fn(Environment:&MountainEnvironment) -> Value {",
 
 			'"activeThread": ActiveThread',
 
@@ -254,12 +255,12 @@ describe("comments bridge behavior", () => {
 			expect(CommentsProvider, Token).toContain(Token);
 		}
 
-		for (const Token of ['"sky:comments:snapshot"', "CommentsSnapshot("]) {
+		for (const Token of ['"sky:comments:snapshot"', "CommentsSnapshot::Fn("]) {
 			expect(DispatchMatch, Token).toContain(Token);
 		}
 
 		for (const Marker of [
-			"pub async fn SendProvideCommentingRanges(",
+			"pub async fn Fn(",
 
 			'"ExtHostComments$provideCommentingRanges".to_string(),',
 		]) {

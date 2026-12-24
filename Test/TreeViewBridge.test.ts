@@ -61,8 +61,11 @@ const Here = path.dirname(fileURLToPath(import.meta.url));
 
 const LandRoot = path.resolve(Here, "../../..");
 
-const Reverse = fs.readFileSync(
-	path.join(LandRoot, "Element/Cocoon/Source/Protocol/Reverse.ts"),
+const TreeItemOf = fs.readFileSync(
+	path.join(
+		LandRoot,
+		"Element/Cocoon/Source/Protocol/Reverse/Tree/Function/TreeItemOf.ts",
+	),
 
 	"utf8",
 );
@@ -395,7 +398,7 @@ describe("tree-view installer behavior", () => {
 
 			"iconDark: IconDark.length > 0 ? IconDark : undefined,",
 		]) {
-			expect(Reverse, Token).toContain(Token);
+			expect(TreeItemOf, Token).toContain(Token);
 		}
 	});
 });

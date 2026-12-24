@@ -61,23 +61,65 @@ const LandRoot = path.resolve(Here, "../../..");
 const Read = (Relative: string): string =>
 	fs.readFileSync(path.join(LandRoot, Relative), "utf8");
 
-const MainThreadEditors = Read(
-	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadEditors.rs",
+/** Reads `<Relative>.rs` plus every `.rs` file under `<Relative>/` in sorted order. */
+const ReadTree = (Relative: string): string => {
+	const Files: string[] = [];
+
+	const File = path.join(LandRoot, `${Relative}.rs`);
+
+	if (fs.existsSync(File)) {
+		Files.push(File);
+	}
+
+	const Tree = path.join(LandRoot, Relative);
+
+	if (fs.existsSync(Tree) && fs.statSync(Tree).isDirectory()) {
+		const Walk = (Dir: string): void => {
+			for (const Entry of fs.readdirSync(Dir, { withFileTypes: true })) {
+				const At = path.join(Dir, Entry.name);
+
+				if (Entry.isDirectory()) {
+					Walk(At);
+				} else if (Entry.isFile() && Entry.name.endsWith(".rs")) {
+					Files.push(At);
+				}
+			}
+		};
+
+		Walk(Tree);
+	}
+
+	Files.sort();
+
+	return Files.map((At) => fs.readFileSync(At, "utf8")).join("\n");
+};
+
+const MainThreadEditors = ReadTree(
+	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadEditors",
 );
 
-const DispatchMatch = Read(
-	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs",
+const DispatchMatch = [
+	Read("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Tab/TabSnapshot.rs"),
+	Read("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Tab/TabSnapshotDto.rs"),
+	Read("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Tab/NormalizeSkyTabGroups.rs"),
+	Read("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Tab/TabStateEntry.rs"),
+	Read("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Test.rs"),
+].join("\n");
+
+const EditorFlow = [
+	Read("Element/Cocoon/Source/Protocol/EditorFlow/State/Value/TabInputKind.ts"),
+	Read("Element/Cocoon/Source/Protocol/EditorFlow/Normalize/Tab/Function/NormalizeTabInput.ts"),
+	Read("Element/Cocoon/Source/Protocol/EditorFlow/Normalize/Tab/Function/NormalizeTabDto.ts"),
+].join("\n");
+
+const WindowUI = ReadTree(
+	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI",
 );
 
-const EditorFlow = Read("Element/Cocoon/Source/Protocol/EditorFlow.ts");
-
-const WindowUI = Read(
-	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI.rs",
-);
-
-const ShowTextDocumentRPC = Read(
-	"Element/Mountain/Configuration/Source/RPC/CocoonService/Window/ShowTextDocument.rs",
-);
+const ShowTextDocumentRPC = [
+	Read("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Handler/Live/Window/Document/ShowTextDocument.rs"),
+	Read("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Handler/Live/Window/Document/ShowTextDocument/ViewColumnOf.rs"),
+].join("\n");
 
 describe("editor tab close behavior", () => {
 	it("closes requested tabs through EditorGroups.closeEditors and removes emptied groups", async () => {
@@ -451,7 +493,7 @@ describe("editor bridge cross-package contracts", () => {
 		for (const Token of [
 			"const TabInputKind = {",
 
-			"function NormalizeTabInput(",
+			"NormalizeTabInput",
 
 			"case TabInputKind.NotebookInput:",
 
@@ -491,7 +533,7 @@ describe("editor bridge cross-package contracts", () => {
 
 			'"sky://window/showTextDocument"',
 
-			"SendUserInterfaceRequest(",
+			"SendUserInterfaceRequest::Fn(",
 		]) {
 			expect(WindowUI, Marker).toContain(Marker);
 		}
@@ -499,7 +541,7 @@ describe("editor bridge cross-package contracts", () => {
 		for (const Marker of [
 			'"preserveFocus": Request.preserve_focus,',
 
-			"let ViewColumn = ViewColumnOf(Request.view_column);",
+			"let ViewColumn = ViewColumnOf::Fn(Request.view_column);",
 
 			"2..=10 => Some(i64::from(Column - 1)),",
 

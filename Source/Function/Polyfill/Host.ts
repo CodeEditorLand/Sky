@@ -1,13 +1,14 @@
 /**
- * # Element/Sky/Source/Function/Polyfill/Host.ts: one accessor for the route-selected host invoke.
+ * # Element/Sky/Source/Function/Polyfill/Host.ts: thin router over the route-selected host invoke accessor.
  *
  * @module Function/Polyfill/Host
  *
  * ## Contract
  *
- * - `HostInvoke() -> HostInvokeFn | undefined`: returns the bridge-installed
- *   host's `Invoke` port (`globalThis.__LAND_HOST__?.Invoke`) when present,
- *   otherwise the Tauri invoke accessor (`Polyfill/Tauri.ts`).
+ * - `HostInvoke() -> HostInvokeFn | undefined` (from
+ *   `Host/Function/HostInvoke.ts`): returns the bridge-installed host's
+ *   `Invoke` port (`globalThis.__LAND_HOST__?.Invoke`) when present,
+ *   otherwise the Tauri invoke accessor (`Tauri/Function/TauriInvoke.ts`).
  * - The returned function keeps the host object as its receiver, so a host
  *   whose `Invoke` reads `this` still works.
  *
@@ -16,37 +17,9 @@
  * - Reads `__LAND_HOST__` at call time; a page that never installs the Sky
  *   bridge falls back to Tauri.
  * - Covers the invoke port only; event subscriptions go through
- *   `Renderer.Listen` in `Sky/Bridge.ts`.
+ *   `Renderer.Listen` in `Sky/Bridge/Function/InstallSkyBridge.ts`.
  */
 
-import { TauriInvoke } from "./Tauri.js";
+export type { default as HostInvokeFn } from "./Host/Type/HostInvokeFn.js";
 
-/** A command-shaped host invoke. */
-export type HostInvokeFn = <T = unknown>(
-	Command: string,
-
-	Args?: Record<string, unknown>,
-) => Promise<T>;
-
-/** The bridge-installed host invoke, or the Tauri invoke outside the host seam. */
-export function HostInvoke(): HostInvokeFn | undefined {
-	try {
-		const Host = (
-			globalThis as unknown as {
-				__LAND_HOST__?: { Invoke?: HostInvokeFn };
-			}
-		).__LAND_HOST__;
-
-		if (Host && typeof Host.Invoke === "function") {
-			return <T = unknown>(
-				Command: string,
-
-				Args?: Record<string, unknown>,
-			): Promise<T> => Host!.Invoke!(Command, Args);
-		}
-	} catch {
-		/* fall through to Tauri */
-	}
-
-	return TauriInvoke() as HostInvokeFn | undefined;
-}
+export { default as HostInvoke } from "./Host/Function/HostInvoke.js";

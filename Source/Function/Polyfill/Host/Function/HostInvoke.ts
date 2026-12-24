@@ -1,0 +1,32 @@
+/**
+ * # Sky/Source/Function/Polyfill/Host/Function/HostInvoke.ts: one accessor for the route-selected host invoke.
+ *
+ * @module Function/Polyfill/Host/Function/HostInvoke
+ */
+
+import TauriInvoke from "../../Tauri/Function/TauriInvoke.js";
+
+import type HostInvokeFn from "../Type/HostInvokeFn.js";
+
+/** The bridge-installed host invoke, or the Tauri invoke outside the host seam. */
+export default (): HostInvokeFn | undefined => {
+	try {
+		const Host = (
+			globalThis as unknown as {
+				__LAND_HOST__?: { Invoke?: HostInvokeFn };
+			}
+		).__LAND_HOST__;
+
+		if (Host && typeof Host.Invoke === "function") {
+			return <T = unknown>(
+				Command: string,
+
+				Args?: Record<string, unknown>,
+			): Promise<T> => Host!.Invoke!(Command, Args);
+		}
+	} catch {
+		/* fall through to Tauri */
+	}
+
+	return TauriInvoke() as HostInvokeFn | undefined;
+};

@@ -25,7 +25,7 @@
 
 import { ContentSecurityPolicy } from "../Function/CSP";
 import Layout from "../Function/Markup/Base.astro";
-import { RestBundle } from "../Function/RestBundle";
+import { ReadRestBundle } from "../Function/RestBundle";
 import { Bust, On } from "../Function/Shared";
 import {
 	Active,
@@ -49,7 +49,7 @@ import MountainWorkbench from "../Workbench/Mountain.astro";
 const Variant = Active();
 const Bundle = BundleOn();
 const BundledList = PackList();
-const RestBundleState = RestBundle();
+const RestBundleState = ReadRestBundle();
 
 // Conditional Bundled-Layout imports. Each Bundled/<Variant>/Layout.astro
 // emits a `<script>import "./Entry"</script>` block whose static graph

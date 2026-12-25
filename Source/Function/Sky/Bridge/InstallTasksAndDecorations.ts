@@ -11,6 +11,7 @@ import { HostInvoke } from "../../Polyfill/Host.js";
  *
  * - `default(<Dependencies>) -> Promise<void>`: registers editor decoration create/dispose handlers and the six `sky://output-channel/<Action>` relays.
  * - `sky://task/execute` and `sky://task/terminate` listeners are removed: those wires had no live emitter (the legacy `RPC/CocoonService/Task` handlers were unreachable). Mountain's Track task flow executes local/reverse tasks itself and reports start/end to Cocoon plus `sky://task/completed`; workbench-started tasks are not forwarded to Mountain (see Limits).
+ * - Installs `InstallTaskService.ts` (`InstallTaskServiceBootstrap`) at install: it calls the workbench `ITaskService.registerSupportedExecutions(true, true, true)` and `registerTaskSystem("file", {...})` (which Cocoon sends to `MainThreadTask` but Mountain only stores), schedules the `_tasksReconnected` fallback when `Terminal.whenConnected` never resolves, and wraps `Terminal.createTerminal` so `IShellLaunchConfig.executable`/`args` reach Mountain's `shellPath`/`shellArgs`. That makes `.vscode/tasks.json` shell/process tasks appear in `Tasks: Run Task` / `Run Test Task` and launch their command line in the integrated terminal.
  * - `MUST` fan batched decoration payloads out one event per entry and fall back to the bare payload when no `batch` array is present.
  * - The six `sky://output-channel/<Action>` channels relay `cel:output-channel:<Action>` through `SimpleRelay`. They are intentionally forward-compatible listeners with no Mountain emitter and no `SkyEvent` variant; they are registered from a template literal, so `Derive::SkyChannel::Extract` does not record them and they are absent from the generated `SkyChannels.ts` catalog. Add an emitter and a `SkyEvent` variant together before promoting one to the catalog.
  * - The live output hide path is `sky://output/hide` (`SkyEvent.OutputHide`), owned by `InstallEditorAndOutput.ts`; the old `sky://output-channel/hide` special case (which executed `workbench.action.closePanel`) is removed because no emitter ever targeted it.
@@ -22,11 +23,13 @@ import { HostInvoke } from "../../Polyfill/Host.js";
  *
  * - Does not verify that a DOM listener exists for any `cel:*` event.
  * - Does not manage webview panels or apply edits; webview message relays live in `InstallWebView.ts`.
- * - Workbench-started tasks are not reported to Mountain: `__CEL_SERVICES__.TaskService` / `Tasks` (the exposed `ITaskService`) only offers `onDidStateChange: Event<ITaskEvent>` (`Start`, `ProcessStarted`, `ProcessEnded`, `End`, `Terminated`, ...); it has no `onDidStartTask` / `onDidEndTask`, and Sky does not subscribe to it. Mountain has no task start/end route from Sky (`Track/Effect/CreateEffectForRequest/Task/Execution/SpawnLocalTask.rs` sends `$onDidStartTask` / `$onDidEndTask` only for tasks it executes itself), so tasks the user starts through the workbench `ITaskService` do not reach Cocoon's `tasks.onDidStartTask` / `onDidEndTask` or Mountain's task state. `sky://task/completed` is relayed only to the `cel:task:completed` DOM event. Wiring this needs a Sky `ITaskService.onDidStateChange` listener plus a Mountain task effect/route that updates task state and forwards the ext-host notifications.
+ * - Workbench-started tasks execute through the real `ITaskService` / `TerminalTaskSystem` once `InstallTaskService.ts` bootstraps it (see above), but their lifecycle is still not reported to Mountain or Cocoon: `__CEL_SERVICES__.TaskService` / `Tasks` only exposes `onDidStateChange: Event<ITaskEvent>` (`Start`, `ProcessStarted`, `ProcessEnded`, `End`, `Terminated`, ...), Sky does not subscribe to it, and Mountain has no task start/end route from Sky (`Track/Effect/CreateEffectForRequest/Task/Execution/SpawnLocalTask.rs` sends `$onDidStartTask` / `$onDidEndTask` only for tasks it executes itself). So `vscode.tasks.onDidStartTask` / `onDidEndTask` stay silent for JSON tasks the workbench runs itself; `sky://task/completed` is relayed only to the `cel:task:completed` DOM event. Wiring that needs a Sky `ITaskService.onDidStateChange` listener that builds `TaskExecutionDTO` payloads for Cocoon's `ExtHostTaskService$onDidStartTask` / `$onDidEndTask` reverse routes, plus a Mountain task-state route.
  * - Decoration change notifications from the ext host (`MainThreadDecorationsShape.$onDidChange`) are forwarded by Mountain as `sky://decorations/changed` with `{ handle, resources }`; a `null` resource list refreshes every decoration. The provider still refreshes on file/SCM/document events as a fallback.
  *
  * Because: these channel groups share the same "Mountain emits, Sky fans out via CustomEvent" shape.
  */
+import InstallTaskService from "./InstallTaskService.js";
+
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
 /** Relay each entry of a `{ batch }` payload separately, or the payload itself. */
@@ -53,6 +56,15 @@ export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;
 }): Promise<void> => {
 	const { Register } = Dependencies;
+
+	// ---- Workbench task service bootstrap ----
+	//
+	// The workbench `ITaskService` is real but never receives the ext host's
+	// `$registerTaskSystem` / `$registerSupportedExecutions` calls (Mountain
+	// stores them without forwarding), and its `_runTaskCommand` no-ops until
+	// `_tasksReconnected` flips. Install the bootstrap before anything else so
+	// `Tasks: Run Task` opens its picker and JSON tasks are considered supported.
+	await InstallTaskService({ Register });
 
 	// ---- File decorations ----
 	//

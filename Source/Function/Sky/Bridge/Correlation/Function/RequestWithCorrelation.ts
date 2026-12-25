@@ -33,7 +33,7 @@ type Outcome<T> = { Ok: true; Value: T } | { Ok: false; Error: unknown };
  * - The returned promise never resolves after a cancel - the losing branch is
  *   folded into an outcome value, so no rejection is left unhandled.
  */
-export default (async <T>(
+export default async <T>(
 	Invoke: InvokeFn,
 
 	Method: string,
@@ -155,4 +155,4 @@ export default (async <T>(
 	if (!SettledOutcome.Ok) throw SettledOutcome.Error;
 
 	return SettledOutcome.Value;
-});
+};

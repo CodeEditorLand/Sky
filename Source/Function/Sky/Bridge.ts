@@ -45,7 +45,10 @@ import "./Bridge/Function/InstallHostAtLoad.js";
 
 export type { GrpcRendererClient, RendererBridge } from "./Bridge/Interface.js";
 
-export type { RendererBridgeInvoke, RendererBridgeListen } from "./Bridge/Type.js";
+export type {
+	RendererBridgeInvoke,
+	RendererBridgeListen,
+} from "./Bridge/Type.js";
 
 export { Host_Global, Host_Invoke_Global, Renderer } from "./Bridge/Value.js";
 

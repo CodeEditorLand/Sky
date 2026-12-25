@@ -26,6 +26,7 @@ export default async (): Promise<boolean> => {
 		// Compute the tree path from the package that produces it.
 		const VSCodeOutput = path.join(
 			WorkingDirectory,
+
 			VSCodeOutputRelative,
 		);
 

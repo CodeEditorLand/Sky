@@ -894,13 +894,13 @@ const CommentingRangesOf = async (
 	};
 
 	const Pending = (async (): Promise<CommentingRangesSnapshot> => {
-		const Answer = await CocoonRequest(
-			"ExtHostComments$provideCommentingRanges",
+		const Snapshot = ConvertCommentingRanges(
+			await CocoonRequest(
+				"ExtHostComments$provideCommentingRanges",
 
-			[Handle, Components],
+				[Handle, Components],
+			),
 		);
-
-		const Snapshot = ConvertCommentingRanges(Answer);
 
 		// `RangesRequested` -> `Provided` -> `Cached`. Only the entry that is
 		// still current may be updated; a newer request for the same document
@@ -969,9 +969,7 @@ const ControllerBridgeOf = (Controller: CommentControllerMirror): any => ({
 		let ThreadHandle = ThreadId;
 
 		for (const [Handle, Raw] of Controller.threads) {
-			const Snapshot = NormalizeThreadRaw(Raw);
-
-			if (Snapshot.threadId === ThreadId) {
+			if (NormalizeThreadRaw(Raw).threadId === ThreadId) {
 				ThreadHandle = Handle;
 
 				break;
@@ -1637,12 +1635,10 @@ export default async (Dependencies: {
 			"cel:comments:provide-commenting-ranges",
 
 			(Event: Event) => {
-				const Detail = (Event as CustomEvent).detail ?? {};
-
 				void CocoonRequest(
 					"ExtHostComments$provideCommentingRanges",
 
-					Detail,
+					(Event as CustomEvent).detail ?? {},
 				).then((Answer) =>
 					DispatchDom("cel:comments:commenting-ranges", Answer),
 				);
@@ -1653,12 +1649,10 @@ export default async (Dependencies: {
 			"cel:comments:create-thread-template",
 
 			(Event: Event) => {
-				const Detail = (Event as CustomEvent).detail ?? {};
-
 				void CocoonRequest(
 					"ExtHostComments$createCommentThreadTemplate",
 
-					Detail,
+					(Event as CustomEvent).detail ?? {},
 				);
 			},
 		);
@@ -1667,12 +1661,10 @@ export default async (Dependencies: {
 			"cel:comments:update-thread-template",
 
 			(Event: Event) => {
-				const Detail = (Event as CustomEvent).detail ?? {};
-
 				void CocoonRequest(
 					"ExtHostComments$updateCommentThreadTemplate",
 
-					Detail,
+					(Event as CustomEvent).detail ?? {},
 				);
 			},
 		);
@@ -1681,12 +1673,10 @@ export default async (Dependencies: {
 			"cel:comments:update-thread",
 
 			(Event: Event) => {
-				const Detail = (Event as CustomEvent).detail ?? {};
-
 				void CocoonRequest(
 					"ExtHostComments$updateCommentThread",
 
-					Detail,
+					(Event as CustomEvent).detail ?? {},
 				);
 			},
 		);
@@ -1695,12 +1685,10 @@ export default async (Dependencies: {
 			"cel:comments:delete-thread",
 
 			(Event: Event) => {
-				const Detail = (Event as CustomEvent).detail ?? {};
-
 				void CocoonNotify(
 					"ExtHostComments$deleteCommentThread",
 
-					Detail,
+					(Event as CustomEvent).detail ?? {},
 				);
 			},
 		);
@@ -1709,12 +1697,10 @@ export default async (Dependencies: {
 			"cel:comments:set-active-comment",
 
 			(Event: Event) => {
-				const Detail = (Event as CustomEvent).detail ?? {};
-
 				void CocoonRequest(
 					"ExtHostComments$setActiveComment",
 
-					Detail,
+					(Event as CustomEvent).detail ?? {},
 				);
 			},
 		);
@@ -1723,12 +1709,10 @@ export default async (Dependencies: {
 			"cel:comments:toggle-reaction",
 
 			(Event: Event) => {
-				const Detail = (Event as CustomEvent).detail ?? {};
-
 				void CocoonRequest(
 					"ExtHostComments$toggleReaction",
 
-					Detail,
+					(Event as CustomEvent).detail ?? {},
 				).then((Answer) =>
 					DispatchDom("cel:comments:reaction-toggled", Answer),
 				);

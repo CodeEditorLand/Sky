@@ -31,10 +31,13 @@ try {
 
 	setTimeout(() => {
 		try {
-			const Proxy = (window as MountainProxyWindow)["__MOUNTAIN_PROXY__"];
-
 			performance.mark("land:browserproxy:proxy:probe", {
-				detail: { available: Proxy !== undefined },
+				detail: {
+					available:
+						(window as MountainProxyWindow)[
+							"__MOUNTAIN_PROXY__"
+						] !== undefined,
+				},
 			});
 		} catch {
 			/* probing is best-effort */

@@ -123,25 +123,23 @@ export default (
 		}
 
 		case SkyEvent.TreeViewNodeExpanded: {
-			const Handle = String(
-				Payload?.elementHandle ?? Payload?.handle ?? "",
-			);
-
 			return ApplyTreeViewExpanded(
 				TreeView,
 
-				Handle,
+				String(Payload?.elementHandle ?? Payload?.handle ?? ""),
 
 				Payload?.expanded === true,
 			);
 		}
 
 		case SkyEvent.TreeViewSelectionChanged: {
-			const Handles = TreeItemHandles(
-				Payload?.selectedHandles ?? Payload?.selection ?? [],
-			);
+			return SetTreeViewSelection(
+				TreeView,
 
-			return SetTreeViewSelection(TreeView, Handles);
+				TreeItemHandles(
+					Payload?.selectedHandles ?? Payload?.selection ?? [],
+				),
+			);
 		}
 
 		default:

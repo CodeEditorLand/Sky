@@ -215,7 +215,7 @@ export default async (Dependencies: {
 
 			const Listeners = new Set<(Uris: any[] | undefined) => void>();
 
-			const Provider = {
+			const Disposable = Decorations.registerDecorationsProvider({
 				label: "Extensions",
 
 				onDidChange: (Listener: (Uris: any[] | undefined) => void) => {
@@ -242,10 +242,7 @@ export default async (Dependencies: {
 							);
 						}
 					}),
-			};
-
-			const Disposable =
-				Decorations.registerDecorationsProvider(Provider);
+			});
 
 			const Fire = (Uris?: any[]): void => {
 				for (const Listener of [...Listeners]) {
@@ -324,17 +321,15 @@ export default async (Dependencies: {
 
 			if (!Provider || typeof Provider.Fire !== "function") return;
 
-			const HasResources =
+			const Raw =
 				Payload &&
 				typeof Payload === "object" &&
-				Object.prototype.hasOwnProperty.call(Payload, "resources");
-
-			const Raw = HasResources
-				? Payload.resources
-				: (Payload?.uris ??
-					Payload?.Uris ??
-					Payload?.Resources ??
-					Payload);
+				Object.prototype.hasOwnProperty.call(Payload, "resources")
+					? Payload.resources
+					: (Payload?.uris ??
+						Payload?.Uris ??
+						Payload?.Resources ??
+						Payload);
 
 			if (Raw === null || Raw === undefined) {
 				Provider.Fire(undefined);
@@ -344,31 +339,31 @@ export default async (Dependencies: {
 
 			const Services: any = (globalThis as any).__CEL_SERVICES__;
 
-			const List = (Array.isArray(Raw) ? Raw : [Raw])
-				.map((Entry: any) => {
-					if (typeof Entry === "string") {
+			Provider.Fire(
+				(Array.isArray(Raw) ? Raw : [Raw])
+					.map((Entry: any) => {
+						if (typeof Entry === "string") {
+							try {
+								return Services?.URI?.parse?.(Entry) ?? Entry;
+							} catch {
+								return Entry;
+							}
+						}
+
 						try {
-							return Services?.URI?.parse?.(Entry) ?? Entry;
-						} catch {
-							return Entry;
-						}
-					}
+							if (typeof Services?.URI?.revive === "function") {
+								return Services.URI.revive(Entry);
+							}
 
-					try {
-						if (typeof Services?.URI?.revive === "function") {
-							return Services.URI.revive(Entry);
-						}
+							if (typeof Services?.URI?.from === "function") {
+								return Services.URI.from(Entry);
+							}
+						} catch {}
 
-						if (typeof Services?.URI?.from === "function") {
-							return Services.URI.from(Entry);
-						}
-					} catch {}
-
-					return Entry;
-				})
-				.filter(Boolean);
-
-			Provider.Fire(List);
+						return Entry;
+					})
+					.filter(Boolean),
+			);
 		} catch {
 			/* decoration refresh is best-effort */
 		}

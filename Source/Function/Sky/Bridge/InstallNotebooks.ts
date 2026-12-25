@@ -300,15 +300,15 @@ const OpenedNotebooks = new Map<string, { uri: unknown; viewType: string }>();
 
 /** Normalizes cell-range lists (`{ start, end }`) from arrays or envelopes. */
 const RangeListOf = (Value: unknown): any[] => {
-	const Source = Array.isArray(Value)
-		? Value
-		: Array.isArray((Value as any)?.selections)
-			? (Value as any).selections
-			: Array.isArray((Value as any)?.ranges)
-				? (Value as any).ranges
-				: [];
-
-	return Source.map((Each: any) => {
+	return (
+		Array.isArray(Value)
+			? Value
+			: Array.isArray((Value as any)?.selections)
+				? (Value as any).selections
+				: Array.isArray((Value as any)?.ranges)
+					? (Value as any).ranges
+					: []
+	).map((Each: any) => {
 		if (
 			Each &&
 			typeof Each === "object" &&
@@ -869,9 +869,9 @@ const BytesOf = (Value: any, Depth = 0): Uint8Array | undefined => {
 		const Keys = Object.keys(Value);
 
 		if (Keys.length > 0 && Keys.every((Key) => /^\d+$/.test(Key))) {
-			const Maximum = Math.max(...Keys.map((Key) => Number(Key)));
-
-			const Bytes = new Uint8Array(Maximum + 1);
+			const Bytes = new Uint8Array(
+				Math.max(...Keys.map((Key) => Number(Key))) + 1,
+			);
 
 			for (const Key of Keys) {
 				Bytes[Number(Key)] = Number(Value[Key]) & 0xff;
@@ -960,14 +960,15 @@ const NormalizeOutputItemOf = (Item: any): any => {
 const NormalizeOutputOf = (Output: any): any => {
 	if (!Output || typeof Output !== "object") return undefined;
 
-	const RawItems = Array.isArray(Output.items)
-		? Output.items
-		: Array.isArray(Output.outputs)
-			? Output.outputs
-			: [];
-
 	const Normalized: any = {
-		outputs: RawItems.map(NormalizeOutputItemOf).filter(Boolean),
+		outputs: (Array.isArray(Output.items)
+			? Output.items
+			: Array.isArray(Output.outputs)
+				? Output.outputs
+				: []
+		)
+			.map(NormalizeOutputItemOf)
+			.filter(Boolean),
 	};
 
 	const OutputId = Output.outputId ?? Output.id;
@@ -1446,13 +1447,11 @@ const RegisterKernelMirror = (Handle: string): void => {
 
 				if (typeof Priority !== "number") continue;
 
-				const Uri = Known.get(Key) ?? Key;
-
 				try {
 					Service.updateKernelNotebookAffinity(
 						Built.kernel,
 
-						ReviveNotebookUri(Uri),
+						ReviveNotebookUri(Known.get(Key) ?? Key),
 
 						Priority,
 					);
@@ -1637,12 +1636,11 @@ const SelectKernel = (Handle: string, Uri: unknown): boolean => {
 	}
 
 	try {
-		const Model = NotebookModelFor(Uri);
-
-		const Opened = OpenedNotebooks.get(UriText(Uri));
-
-		const Target = Model ?? {
-			notebookType: Opened?.viewType || Entry.kernel.viewType || "*",
+		const Target = NotebookModelFor(Uri) ?? {
+			notebookType:
+				OpenedNotebooks.get(UriText(Uri))?.viewType ||
+				Entry.kernel.viewType ||
+				"*",
 
 			uri: ReviveNotebookUri(Uri),
 		};
@@ -2101,14 +2099,12 @@ export default async (Dependencies: {
 
 					[Handle],
 				).then((Result) => {
-					const Actions = Array.isArray(Result)
-						? Result
-						: Array.isArray(Result?.value)
-							? Result.value
-							: [];
-
 					DispatchDom("cel:notebook:kernel-source-actions-result", {
-						actions: Actions,
+						actions: Array.isArray(Result)
+							? Result
+							: Array.isArray(Result?.value)
+								? Result.value
+								: [],
 
 						handle: Handle,
 					});
@@ -2145,13 +2141,6 @@ export default async (Dependencies: {
 						? Detail.requestId
 						: `sky-notebook-variables-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
 
-				const ParentId = Detail?.parentId ?? null;
-
-				const Kind = Detail?.kind === "indexed" ? "indexed" : "named";
-
-				const Start =
-					typeof Detail?.start === "number" ? Detail.start : 0;
-
 				void InvokeMountain("sky:notebook:provideVariables", [
 					Handle,
 
@@ -2159,18 +2148,12 @@ export default async (Dependencies: {
 
 					NotebookUri,
 
-					ParentId,
+					Detail?.parentId ?? null,
 
-					Kind,
+					Detail?.kind === "indexed" ? "indexed" : "named",
 
-					Start,
+					typeof Detail?.start === "number" ? Detail.start : 0,
 				]).then((Result) => {
-					const Variables = Array.isArray(Result)
-						? Result
-						: Array.isArray(Result?.value)
-							? Result.value
-							: [];
-
 					DispatchDom("cel:notebook:variables-result", {
 						handle: Handle,
 
@@ -2178,7 +2161,11 @@ export default async (Dependencies: {
 
 						requestId: RequestId,
 
-						variables: Variables,
+						variables: Array.isArray(Result)
+							? Result
+							: Array.isArray(Result?.value)
+								? Result.value
+								: [],
 					});
 				});
 			} catch (Caught) {
@@ -2624,9 +2611,7 @@ const NotebookValueBytes = (Value: unknown): Uint8Array | undefined => {
 				(Key) => /^\d+$/.test(Key) && typeof Record[Key] === "number",
 			)
 		) {
-			const Length = Math.max(...Keys.map(Number)) + 1;
-
-			const Bytes = new Uint8Array(Length);
+			const Bytes = new Uint8Array(Math.max(...Keys.map(Number)) + 1);
 
 			for (const Key of Keys) {
 				Bytes[Number(Key)] = Number(Record[Key]) & 0xff;
@@ -2643,14 +2628,13 @@ const NotebookValueBytes = (Value: unknown): Uint8Array | undefined => {
 const NotebookOutputItemDto = (Item: any): any => {
 	const Mime = typeof Item?.mime === "string" ? Item.mime : "";
 
-	const Source =
+	const Bytes = NotebookValueBytes(
 		Item?.data ??
-		Item?.valueBytes ??
-		Item?.ValueBytes ??
-		Item?.value ??
-		Item?.Value;
-
-	const Bytes = NotebookValueBytes(Source);
+			Item?.valueBytes ??
+			Item?.ValueBytes ??
+			Item?.value ??
+			Item?.Value,
+	);
 
 	const Encoded = Bytes ? NotebookBytesBase64(Bytes) : undefined;
 
@@ -2667,14 +2651,13 @@ const NotebookOutputItemDto = (Item: any): any => {
 
 /** Maps one workbench output (DTO or model) to the ext-host output DTO. */
 const NotebookOutputDto = (Output: any): any => {
-	const RawItems = Array.isArray(Output?.outputs)
-		? Output.outputs
-		: Array.isArray(Output?.items)
-			? Output.items
-			: [];
-
 	return {
-		items: RawItems.map(NotebookOutputItemDto),
+		items: (Array.isArray(Output?.outputs)
+			? Output.outputs
+			: Array.isArray(Output?.items)
+				? Output.items
+				: []
+		).map(NotebookOutputItemDto),
 
 		metadata: Output?.metadata ?? {},
 
@@ -2770,9 +2753,9 @@ const NotebookCellDto = (Cell: any): any => {
 
 /** Maps every cell of a workbench model to the ext-host cell DTO list. */
 const NotebookModelCellsDto = (Model: any): any[] => {
-	const Cells = Array.isArray(Model?.cells) ? Model.cells : [];
-
-	return Cells.map(NotebookCellDto);
+	return (Array.isArray(Model?.cells) ? Model.cells : []).map(
+		NotebookCellDto,
+	);
 };
 
 /** Converts workbench raw events to the ext-host raw event shapes. */
@@ -2797,20 +2780,19 @@ const ConvertNotebookRawEvents = (
 		const Kind = Event.kind;
 
 		if (Kind === NotebookCellsChangeKind.ModelChange) {
-			const Changes = Array.isArray(Event.changes) ? Event.changes : [];
-
 			Out.push({
-				changes: Changes.map((Change: any) => {
-					const Index = Array.isArray(Change) ? Change[0] : 0;
-
-					const DeleteCount = Array.isArray(Change) ? Change[1] : 0;
-
-					const Cells =
-						Array.isArray(Change) && Array.isArray(Change[2])
+				changes: (Array.isArray(Event.changes)
+					? Event.changes
+					: []
+				).map((Change: any) => {
+					return [
+						Array.isArray(Change) ? Change[0] : 0,
+						Array.isArray(Change) ? Change[1] : 0,
+						(Array.isArray(Change) && Array.isArray(Change[2])
 							? Change[2]
-							: [];
-
-					return [Index, DeleteCount, Cells.map(NotebookCellDto)];
+							: []
+						).map(NotebookCellDto),
+					];
 				}),
 
 				kind: Kind,

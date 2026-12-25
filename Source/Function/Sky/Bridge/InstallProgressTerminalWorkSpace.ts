@@ -712,12 +712,14 @@ export default async (Dependencies: {
 				return { ok: false };
 			}
 
-			const Value = await Tauri("MountainIPCInvoke", {
-				method: "cocoon:request",
-				params: [Method, Payload],
-			});
+			return {
+				ok: true,
 
-			return { ok: true, value: Value };
+				value: await Tauri("MountainIPCInvoke", {
+					method: "cocoon:request",
+					params: [Method, Payload],
+				}),
+			};
 		} catch {
 			return { ok: false };
 		}
@@ -735,17 +737,19 @@ export default async (Dependencies: {
 
 				if (typeof Tauri !== "function") return { ok: false };
 
-				const Value = await Tauri("DispatchFrontendCommand", {
-					Argument,
+				return {
+					ok: true,
 
-					Command: Method,
+					value: await Tauri("DispatchFrontendCommand", {
+						Argument,
 
-					argument: Argument,
+						Command: Method,
 
-					command: Method,
-				});
+						argument: Argument,
 
-				return { ok: true, value: Value };
+						command: Method,
+					}),
+				};
 			} catch {
 				if (Attempt === 0) {
 					await new Promise<void>((Resolve) => {
@@ -785,73 +789,76 @@ export default async (Dependencies: {
 
 			if (ProviderDisposables.has("link")) return;
 
-			const Provider = {
-				provideLinks: async (
-					Instance: TerminalInstanceLike,
+			ProviderDisposables.set(
+				"link",
 
-					Line: string,
-				) => {
-					const HostID = HostIdOfInstance(Instance);
+				Service.registerLinkProvider({
+					provideLinks: async (
+						Instance: TerminalInstanceLike,
 
-					if (!HostID) {
-						ReportProviderError(
-							"link",
+						Line: string,
+					) => {
+						const HostID = HostIdOfInstance(Instance);
 
-							"provideLinks called without a Mountain host terminal id",
-						);
+						if (!HostID) {
+							ReportProviderError(
+								"link",
 
-						return [];
-					}
+								"provideLinks called without a Mountain host terminal id",
+							);
 
-					MarkProviderState("link", "Requested");
+							return [];
+						}
 
-					const Result = await CocoonRequest("$provideLinks", {
-						id: HostID,
-						line: typeof Line === "string" ? Line : "",
-					});
+						MarkProviderState("link", "Requested");
 
-					if (!Result.ok) {
-						ReportProviderError("link", "$provideLinks failed");
+						const Result = await CocoonRequest("$provideLinks", {
+							id: HostID,
+							line: typeof Line === "string" ? Line : "",
+						});
 
-						return [];
-					}
+						if (!Result.ok) {
+							ReportProviderError("link", "$provideLinks failed");
 
-					MarkProviderState("link", "Reply");
+							return [];
+						}
 
-					const Links = Array.isArray(Result.value)
-						? Result.value
-						: Array.isArray(Result.value?.value)
-							? Result.value.value
-							: [];
+						MarkProviderState("link", "Reply");
 
-					return Links.map((DTO: any) => ({
-						activate: () => {
-							MarkProviderState("link", "Activated");
+						return (
+							Array.isArray(Result.value)
+								? Result.value
+								: Array.isArray(Result.value?.value)
+									? Result.value.value
+									: []
+						).map((DTO: any) => ({
+							activate: () => {
+								MarkProviderState("link", "Activated");
 
-							CocoonNotify("$activateLink", {
-								id: HostID,
-								linkId: DTO?.id,
-							});
-						},
+								CocoonNotify("$activateLink", {
+									id: HostID,
+									linkId: DTO?.id,
+								});
+							},
 
-						id: DTO?.id,
+							id: DTO?.id,
 
-						label: typeof DTO?.label === "string" ? DTO.label : "",
+							label:
+								typeof DTO?.label === "string" ? DTO.label : "",
 
-						length:
-							typeof DTO?.length === "number" ? DTO.length : 0,
+							length:
+								typeof DTO?.length === "number"
+									? DTO.length
+									: 0,
 
-						startIndex:
-							typeof DTO?.startIndex === "number"
-								? DTO.startIndex
-								: 0,
-					}));
-				},
-			};
-
-			const Disposable = Service.registerLinkProvider(Provider);
-
-			ProviderDisposables.set("link", Disposable ?? {});
+							startIndex:
+								typeof DTO?.startIndex === "number"
+									? DTO.startIndex
+									: 0,
+						}));
+					},
+				}) ?? {},
+			);
 
 			MarkProviderState("link", "ProviderRegistered");
 		} catch (Error) {
@@ -945,13 +952,13 @@ export default async (Dependencies: {
 
 					if (!Reply) return undefined;
 
-					const Items = Array.isArray(Reply.items)
-						? Reply.items
-						: Array.isArray(Reply)
-							? Reply
-							: [];
-
-					const Mapped = Items.map((Item: any) => ({
+					const Mapped = (
+						Array.isArray(Reply.items)
+							? Reply.items
+							: Array.isArray(Reply)
+								? Reply
+								: []
+					).map((Item: any) => ({
 						provider: `ext:${Entry.providerId}`,
 						...Item,
 					}));
@@ -977,16 +984,18 @@ export default async (Dependencies: {
 					) as string[])
 				: [];
 
-			const Disposable = Service.registerTerminalCompletionProvider(
-				Entry.extensionId || Entry.providerId,
+			ProviderDisposables.set(
+				Key,
 
-				Entry.providerId,
+				Service.registerTerminalCompletionProvider(
+					Entry.extensionId || Entry.providerId,
 
-				Provider,
-				...TriggerCharacters,
+					Entry.providerId,
+
+					Provider,
+					...TriggerCharacters,
+				) ?? {},
 			);
-
-			ProviderDisposables.set(Key, Disposable ?? {});
 
 			MarkProviderState(Key, "ProviderRegistered");
 		} catch (Error) {
@@ -1155,17 +1164,17 @@ export default async (Dependencies: {
 
 						const IsArray = Array.isArray(Result.value);
 
-						const Fixes = IsArray ? Result.value : [Result.value];
+						const Parsed = (IsArray ? Result.value : [Result.value])
+							.map((Fix: any) =>
+								ParseTerminalQuickFix(
+									Entry.providerId,
 
-						const Parsed = Fixes.map((Fix: any) =>
-							ParseTerminalQuickFix(
-								Entry.providerId,
+									Entry.extensionId ?? "",
 
-								Entry.extensionId ?? "",
-
-								Fix,
-							),
-						).filter(Boolean);
+									Fix,
+								),
+							)
+							.filter(Boolean);
 
 						return IsArray ? Parsed : Parsed[0];
 					} catch {
@@ -1174,13 +1183,15 @@ export default async (Dependencies: {
 				},
 			};
 
-			const Disposable = Service.registerQuickFixProvider(
-				Entry.providerId,
+			ProviderDisposables.set(
+				Key,
 
-				Provider,
+				Service.registerQuickFixProvider(
+					Entry.providerId,
+
+					Provider,
+				) ?? {},
 			);
-
-			ProviderDisposables.set(Key, Disposable ?? {});
 
 			MarkProviderState(Key, "ProviderRegistered");
 		} catch (Error) {
@@ -1257,15 +1268,17 @@ export default async (Dependencies: {
 				},
 			};
 
-			const Disposable = Service.registerTerminalProfileProvider(
-				Entry.extensionId || "",
+			ProviderDisposables.set(
+				Key,
 
-				Entry.providerId,
+				Service.registerTerminalProfileProvider(
+					Entry.extensionId || "",
 
-				Provider,
+					Entry.providerId,
+
+					Provider,
+				) ?? {},
 			);
-
-			ProviderDisposables.set(Key, Disposable ?? {});
 
 			MarkProviderState(Key, "ProviderRegistered");
 		} catch (Error) {
@@ -1313,16 +1326,19 @@ export default async (Dependencies: {
 
 			if (typeof Register !== "function" || !Service) return;
 
-			const Disposable = Register.call(Service, {
-				extensionIdentifier: Entry.extensionId || "",
-				id: Entry.providerId,
-				title:
-					typeof Entry.title === "string" && Entry.title.length > 0
-						? Entry.title
-						: Entry.providerId,
-			});
+			ProfileEntries.set(
+				Key,
 
-			ProfileEntries.set(Key, Disposable ?? {});
+				Register.call(Service, {
+					extensionIdentifier: Entry.extensionId || "",
+					id: Entry.providerId,
+					title:
+						typeof Entry.title === "string" &&
+						Entry.title.length > 0
+							? Entry.title
+							: Entry.providerId,
+				}) ?? {},
+			);
 		} catch (Error) {
 			ReportProviderError(
 				Key,
@@ -1405,15 +1421,17 @@ export default async (Dependencies: {
 					},
 				};
 
-				const Disposable = Service.registerTerminalProfileProvider(
-					"",
+				ProviderDisposables.set(
+					Key,
 
-					ProviderID,
+					Service.registerTerminalProfileProvider(
+						"",
 
-					Provider,
+						ProviderID,
+
+						Provider,
+					) ?? {},
 				);
-
-				ProviderDisposables.set(Key, Disposable ?? {});
 
 				MarkProviderState(Key, "ProviderRegistered");
 			}
@@ -1428,16 +1446,14 @@ export default async (Dependencies: {
 				!ProviderDisposables.has("profile-override:land.default") &&
 				typeof Service.overrideDefaultProfile === "function"
 			) {
-				const Override = Service.overrideDefaultProfile(
-					"",
-
-					ProviderID,
-				);
-
 				ProviderDisposables.set(
 					"profile-override:land.default",
 
-					Override ?? {},
+					Service.overrideDefaultProfile(
+						"",
+
+						ProviderID,
+					) ?? {},
 				);
 			}
 		} catch (Error) {
@@ -1743,13 +1759,11 @@ export default async (Dependencies: {
 			const TerminalSvc = (globalThis as any).__CEL_SERVICES__
 				?.Terminal as TerminalServiceLike | undefined;
 
-			const Instances = Array.isArray(TerminalSvc?.instances)
-				? TerminalSvc.instances
-				: [];
-
 			return (
-				Instances.find((Instance) => Instance?.instanceId === ID) ??
-				null
+				(Array.isArray(TerminalSvc?.instances)
+					? TerminalSvc.instances
+					: []
+				).find((Instance) => Instance?.instanceId === ID) ?? null
 			);
 		} catch {
 			return null;
@@ -2708,13 +2722,13 @@ export default async (Dependencies: {
 		try {
 			const Instance = FindTerminalInstance(NumericID);
 
-			const IsCustomPty =
-				Instance !== null
+			if (
+				(Instance !== null
 					? Instance.shellLaunchConfig?.customPtyImplementation !==
 						undefined
-					: ExtensionPtyIds.has(NumericID);
-
-			if (IsCustomPty && typeof data === "string") {
+					: ExtensionPtyIds.has(NumericID)) &&
+				typeof data === "string"
+			) {
 				const Raw = Instance?.xterm?.raw;
 
 				// Preserve chunk order: if older output is still buffered, queue
@@ -2828,15 +2842,12 @@ export default async (Dependencies: {
 			}
 
 			TerminalSvc.onDidChangeActiveInstance((Instance) => {
-				const TermID: number | null =
-					typeof Instance?.instanceId === "number"
-						? (HostIdByInstanceId.get(Instance.instanceId) ??
-							Instance.instanceId)
-						: null;
-
 				try {
 					void InvokeMountainWithRetry("localPty:setActive", [
-						TermID,
+						typeof Instance?.instanceId === "number"
+							? (HostIdByInstanceId.get(Instance.instanceId) ??
+								Instance.instanceId)
+							: (null satisfies number | null),
 					]);
 				} catch {
 					/* swallow - never let tracking break the terminal */

@@ -18,7 +18,9 @@ import Renderer from "../Value/Renderer.js";
  * object and `globalThis.__LAND_HOST_INVOKE__` is its `Invoke` port. The gRPC
  * endpoint/token/shell globals are copied onto the host when present.
  */
-export default function InstallHost(Bridge: RendererBridge = Renderer): RendererBridge {
+export default function InstallHost(
+	Bridge: RendererBridge = Renderer,
+): RendererBridge {
 	const Root = globalThis as any;
 
 	const Host: RendererBridge = {

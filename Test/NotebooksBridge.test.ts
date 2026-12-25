@@ -111,11 +111,25 @@ const MainThreadNotebooks = ReadTree(
 );
 
 const ReverseNotebook = [
-	Read("Element/Cocoon/Source/Protocol/Reverse/Notebook/Function/NormalizeNotebookChangeEvents.ts"),
-	Read("Element/Cocoon/Source/Protocol/Reverse/Notebook/Function/NormalizeNotebookModelChangeEvents.ts"),
-	Read("Element/Cocoon/Source/Protocol/Reverse/Notebook/Route/NotebookDocumentChangeRoute.ts"),
-	Read("Element/Cocoon/Source/Protocol/Reverse/Notebook/Route/NotebookModelChangeRoute.ts"),
-	Read("Element/Cocoon/Source/Protocol/Reverse/Route/Value/ReverseNotifications.ts"),
+	Read(
+		"Element/Cocoon/Source/Protocol/Reverse/Notebook/Function/NormalizeNotebookChangeEvents.ts",
+	),
+
+	Read(
+		"Element/Cocoon/Source/Protocol/Reverse/Notebook/Function/NormalizeNotebookModelChangeEvents.ts",
+	),
+
+	Read(
+		"Element/Cocoon/Source/Protocol/Reverse/Notebook/Route/NotebookDocumentChangeRoute.ts",
+	),
+
+	Read(
+		"Element/Cocoon/Source/Protocol/Reverse/Notebook/Route/NotebookModelChangeRoute.ts",
+	),
+
+	Read(
+		"Element/Cocoon/Source/Protocol/Reverse/Route/Value/ReverseNotifications.ts",
+	),
 ].join("\n");
 
 const NotebookChannels = [
@@ -439,9 +453,7 @@ describe("notebook bridge installer behavior", () => {
 
 		InstallFakeServices({ URI: CreateFakeURI() });
 
-		const Bridge = CreateFakeBridge();
-
-		await InstallNotebooks({ Register: Bridge.Register });
+		await InstallNotebooks({ Register: CreateFakeBridge().Register });
 
 		Document.Dispatch("cel:notebook:close", { uri: "file:///a.ipynb" });
 
@@ -568,7 +580,7 @@ describe("notebook bridge cross-package contracts", () => {
 
 			"NotebookModelChangeRoute",
 
-			'Documents.$acceptModelChanged(',
+			"Documents.$acceptModelChanged(",
 		]) {
 			expect(ReverseNotebook, Marker).toContain(Marker);
 		}

@@ -17,10 +17,35 @@
  *
  * - Does not define its own variant list or env parsing.
  */
-export { BundledPages, LegacyEnvMapping, ShellTable, Variants } from "./RouteShell/Value.js";
+export {
+	BundledPages,
+	LegacyEnvMapping,
+	ShellTable,
+	Variants,
+} from "./RouteShell/Value.js";
 
-export { Active, BundleOn, Canonical, PackList, PagesFor, RestBundleOn } from "./RouteShell/Selection.js";
+export {
+	Active,
+	BundleOn,
+	Canonical,
+	PackList,
+	PagesFor,
+	RestBundleOn,
+} from "./RouteShell/Selection.js";
 
-export { BundledVariantFor, EmbedderOf, PackForRoute, RouteOfShell, ShellForRoute, WorkbenchTypeOf } from "./RouteShell/Derive.js";
+export {
+	BundledVariantFor,
+	EmbedderOf,
+	PackForRoute,
+	RouteOfShell,
+	ShellForRoute,
+	WorkbenchTypeOf,
+} from "./RouteShell/Derive.js";
 
-export type { Embedder, PackName, ShellRow, Variant, WorkbenchType } from "./RouteShell/Type.js";
+export type {
+	Embedder,
+	PackName,
+	ShellRow,
+	Variant,
+	WorkbenchType,
+} from "./RouteShell/Type.js";

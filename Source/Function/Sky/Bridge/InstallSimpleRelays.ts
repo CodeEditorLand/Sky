@@ -112,20 +112,21 @@ const NotificationShowHandler: Handler = (Payload: any): void => {
 			DialogSvc &&
 			typeof DialogSvc.prompt === "function"
 		) {
-			const TypeMap: Record<string, string> = {
-				error: "error",
-
-				info: "info",
-
-				warn: "warning",
-
-				warning: "warning",
-			};
-
 			const Prompt: Record<string, unknown> = {
 				message: Message,
 
-				type: TypeMap[String(Severity).toLowerCase()] ?? "info",
+				type:
+					(
+						{
+							error: "error",
+
+							info: "info",
+
+							warn: "warning",
+
+							warning: "warning",
+						} satisfies Record<string, string>
+					)[String(Severity).toLowerCase()] ?? "info",
 			};
 
 			if (typeof Detail === "string" && Detail.length > 0) {
@@ -436,12 +437,6 @@ const DialogFields = (Options: any) => {
 
 	const DefaultPath = Options?.defaultPath ?? Options?.DefaultPath;
 
-	const ResolvedPath =
-		DialogPath(DefaultUri) ??
-		(typeof DefaultPath === "string" && DefaultPath.length > 0
-			? DefaultPath
-			: undefined);
-
 	return {
 		CanSelectFiles,
 
@@ -449,7 +444,11 @@ const DialogFields = (Options: any) => {
 
 		CanSelectMany,
 
-		DefaultPath: ResolvedPath,
+		DefaultPath:
+			DialogPath(DefaultUri) ??
+			(typeof DefaultPath === "string" && DefaultPath.length > 0
+				? DefaultPath
+				: undefined),
 
 		DefaultUri,
 
@@ -544,9 +543,7 @@ const WorkbenchSaveDialog = async (
 		Request["saveLabel"] = Fields.SaveLabel;
 	}
 
-	const Result = await FileDialog.showSaveDialog(Request);
-
-	return DialogPath(Result) ?? null;
+	return DialogPath(await FileDialog.showSaveDialog(Request)) ?? null;
 };
 
 /** Native fallback for the open dialog (`dialog:showOpenDialog`). */

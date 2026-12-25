@@ -424,12 +424,12 @@ export default async (Dependencies: {
 	/** Opens an external URI through Mountain's `NativeHost/OpenExternal`. */
 	const OpenExternalUri = async (URI: string): Promise<boolean> => {
 		try {
-			const Opened = await Invoke("MountainIPCInvoke", {
-				method: "nativeHost:openExternal",
-				params: [URI],
-			});
-
-			return Opened !== false;
+			return (
+				(await Invoke("MountainIPCInvoke", {
+					method: "nativeHost:openExternal",
+					params: [URI],
+				})) !== false
+			);
 		} catch (Error) {
 			ToMountain("sky-bridge", "[SkyBridge] openExternal failed", Error);
 
@@ -507,32 +507,29 @@ export default async (Dependencies: {
 
 			const Target = BuildOpenArg(OpenDocumentTarget(URIValue));
 
-			const Position =
-				ViewColumn === null
-					? -1
-					: ViewColumn >= 1
-						? ViewColumn - 1
-						: ViewColumn;
-
-			const OpenCommand = Promise.resolve(
+			void Promise.resolve(
 				Wb.commands.executeCommand("_workbench.open", Target, [
-					Position,
+					ViewColumn === null
+						? -1
+						: ViewColumn >= 1
+							? ViewColumn - 1
+							: ViewColumn,
 
 					{ preserveFocus: false },
 				]),
-			).catch(() =>
-				Promise.resolve(
-					Wb.commands.executeCommand(
-						"vscode.open",
+			)
+				.catch(() =>
+					Promise.resolve(
+						Wb.commands.executeCommand(
+							"vscode.open",
 
-						Target,
+							Target,
 
-						ViewColumn === null ? undefined : ViewColumn,
+							ViewColumn === null ? undefined : ViewColumn,
+						),
 					),
-				),
-			);
-
-			void OpenCommand.catch(() => {});
+				)
+				.catch(() => {});
 
 			Resolve(true);
 		} catch (Error) {
@@ -601,9 +598,7 @@ export default async (Dependencies: {
 		try {
 			if (typeof Raw === "string") {
 				if (typeof URI.parse === "function") {
-					const IsWindowsDrivePath = /^[a-zA-Z]:[\\/]/.test(Raw);
-
-					return !IsWindowsDrivePath &&
+					return !/^[a-zA-Z]:[\\/]/.test(Raw) &&
 						/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(Raw)
 						? URI.parse(Raw)
 						: (URI.file?.(Raw) ?? URI.parse(Raw));
@@ -785,9 +780,11 @@ export default async (Dependencies: {
 					Services?.textFileService ??
 					Services?.TextFile;
 
-				const URI = Services?.URI ?? (globalThis as any).__cel_URI;
+				const Resource = ResolveSaveResource(
+					URIArg,
 
-				const Resource = ResolveSaveResource(URIArg, URI);
+					Services?.URI ?? (globalThis as any).__cel_URI,
+				);
 
 				if (
 					Resource !== undefined &&
@@ -1215,17 +1212,11 @@ export default async (Dependencies: {
 
 					if (Wanted && EditorURI !== Wanted) continue;
 
-					const GroupID = Group?.id ?? GroupIndex;
-
-					const EditorID =
+					return `${Group?.id ?? GroupIndex}~${
 						typeof Editor?.editorId === "string"
 							? Editor.editorId
-							: "";
-
-					const TypeID =
-						typeof Editor?.typeId === "string" ? Editor.typeId : "";
-
-					return `${GroupID}~${EditorID}-${TypeID}-${EditorURI || Wanted}`;
+							: ""
+					}-${typeof Editor?.typeId === "string" ? Editor.typeId : ""}-${EditorURI || Wanted}`;
 				}
 			}
 
@@ -1248,10 +1239,10 @@ export default async (Dependencies: {
 			}
 
 			if (EditorOpenExternalSchemes.has(OpenDocumentScheme(URIString))) {
-				const Opened = await OpenExternalUri(URIString);
-
 				Resolve(
-					Opened ? { uri: URIString, viewColumn: ViewColumn } : null,
+					(await OpenExternalUri(URIString))
+						? { uri: URIString, viewColumn: ViewColumn }
+						: null,
 				);
 
 				return;
@@ -1582,9 +1573,9 @@ export default async (Dependencies: {
 		try {
 			const Services: any = (globalThis as any).__CEL_SERVICES__;
 
-			const Active = Services?.Output?.getActiveChannel?.();
-
-			const ActiveID = String(Active?.id ?? "");
+			const ActiveID = String(
+				Services?.Output?.getActiveChannel?.()?.id ?? "",
+			);
 
 			const ViewID = "workbench.panel.output";
 

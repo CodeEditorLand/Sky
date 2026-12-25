@@ -58,20 +58,51 @@ const Read = (Relative: string): string =>
 	fs.readFileSync(path.join(LandRoot, Relative), "utf8");
 
 const TerminalProvider = [
-	Read("Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider.rs"),
-	Read("Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Providers/Phase/MarkTerminalProviderPhase.rs"),
-	Read("Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Providers/Phase/ForgetTerminalProviderPhase.rs"),
-	Read("Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Providers/Phase/ClearTerminalProviderPhases.rs"),
-	Read("Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Providers/Phase/TerminalProviderPhasesSnapshot.rs"),
-	Read("Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Profiles/Launch/SendDefaultProfileAtInit.rs"),
-	Read("Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Profiles/Launch/AnnounceDefaultProfile.rs"),
-	Read("Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Profiles/Default/DefaultProfilePhase.rs"),
-	Read("Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Providers/Requests/CreateContributedProfileTerminal.rs"),
+	Read(
+		"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Providers/Phase/MarkTerminalProviderPhase.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Providers/Phase/ForgetTerminalProviderPhase.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Providers/Phase/ClearTerminalProviderPhases.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Providers/Phase/TerminalProviderPhasesSnapshot.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Profiles/Launch/SendDefaultProfileAtInit.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Profiles/Launch/AnnounceDefaultProfile.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Profiles/Default/DefaultProfilePhase.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Providers/Requests/CreateContributedProfileTerminal.rs",
+	),
 ].join("\n");
 
 const TerminalScripts = [
-	Read("Element/Mountain/Configuration/Source/Environment/Runtime/Terminal/Computation/Compute.rs"),
-	Read("Element/Mountain/Configuration/Source/Environment/Runtime/Terminal/Profiles/ResolveDefaultProfile.rs"),
+	Read(
+		"Element/Mountain/Configuration/Source/Environment/Runtime/Terminal/Computation/Compute.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/Environment/Runtime/Terminal/Profiles/ResolveDefaultProfile.rs",
+	),
 ].join("\n");
 
 const OrphanProvider = Read(

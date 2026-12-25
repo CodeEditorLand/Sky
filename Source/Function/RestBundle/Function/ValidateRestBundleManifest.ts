@@ -44,15 +44,9 @@ const FileKinds = new Set([
 	"sourcemap",
 ]);
 
-const RelativePathPattern = /^[A-Za-z0-9._~\-/]+$/;
-
-const UrlPathPattern = /^\/[A-Za-z0-9._~\-/]*$/;
-
-const Sha256Pattern = /^[0-9a-f]{64}$/;
-
 /** True when the value is a safe absolute URL path with no `.`/`..` segments. */
 const IsSafeUrlPath = (Value: string): boolean =>
-	UrlPathPattern.test(Value) &&
+	/^\/[A-Za-z0-9._~\-/]*$/.test(Value) &&
 	Value.split("/").every((Segment) => Segment !== "." && Segment !== "..");
 
 /** True when the value is a non-array object. */
@@ -63,7 +57,7 @@ const IsRecord = (Value: unknown): Value is Record<string, unknown> =>
 const IsRelativePath = (Value: unknown): Value is string =>
 	typeof Value === "string" &&
 	Value.length > 0 &&
-	RelativePathPattern.test(Value) &&
+	/^[A-Za-z0-9._~\-/]+$/.test(Value) &&
 	!Value.startsWith("/") &&
 	!Value.includes("\\") &&
 	Value.split("/").every(
@@ -192,7 +186,7 @@ export default (
 
 		const Sha256 = Row["sha256"];
 
-		if (typeof Sha256 !== "string" || !Sha256Pattern.test(Sha256)) {
+		if (typeof Sha256 !== "string" || !/^[0-9a-f]{64}$/.test(Sha256)) {
 			return Fail(
 				`${ManifestPath}: files[].sha256 for ${FilePath} must be 64 lowercase hex characters`,
 			);

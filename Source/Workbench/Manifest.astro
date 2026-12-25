@@ -84,7 +84,8 @@ const Disable =
 
 			// 1. Wind preload - sets window.vscode, process and ipcRenderer
 			//    before the Electron workbench module evaluates.
-			const { default: Ready } = await import("./Electron/Wind/Preload.js");
+			const { default: Ready } =
+				await import("./Electron/Wind/Preload.js");
 
 			await Ready;
 

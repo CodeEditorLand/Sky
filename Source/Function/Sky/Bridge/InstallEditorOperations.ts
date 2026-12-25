@@ -315,24 +315,22 @@ const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 
 			if (Array.isArray(Resources)) Items = Resources;
 
-			const DiffEditors = Items.map((Item: any) => {
-				const Original = InputUriText(Item?.originalUri);
-
-				const Modified = InputUriText(Item?.modifiedUri);
-
-				return Original && Modified
-					? {
-							kind: TabInputKind.TextDiff,
-
-							modified: Modified,
-
-							original: Original,
-						}
-					: undefined;
-			}).filter(Boolean);
-
 			return {
-				diffEditors: DiffEditors,
+				diffEditors: Items.map((Item: any) => {
+					const Original = InputUriText(Item?.originalUri);
+
+					const Modified = InputUriText(Item?.modifiedUri);
+
+					return Original && Modified
+						? {
+								kind: TabInputKind.TextDiff,
+
+								modified: Modified,
+
+								original: Original,
+							}
+						: undefined;
+				}).filter(Boolean),
 
 				kind: TabInputKind.MultiDiffEditor,
 			};

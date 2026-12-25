@@ -185,13 +185,11 @@ describe("SCM contributed quick diff behavior", () => {
 			addQuickDiffProvider: vi.fn(() => Disposable),
 		};
 
-		const Services: Record<string, unknown> = {
+		InstallFakeServices({
 			QuickDiff,
 
 			URI: CreateFakeURI(),
-		};
-
-		InstallFakeServices(Services);
+		} satisfies Record<string, unknown>);
 
 		const Bridge = CreateFakeBridge();
 
@@ -231,13 +229,15 @@ describe("SCM contributed quick diff behavior", () => {
 
 		expect(Registration.rootUri.path).toBe("/workspace");
 
-		const Original = await Registration.getOriginalResource({
-			path: "/a.ts",
+		expect(
+			(
+				await Registration.getOriginalResource({
+					path: "/a.ts",
 
-			scheme: "file",
-		});
-
-		expect(Original.path).toBe("/original.ts");
+					scheme: "file",
+				})
+			).path,
+		).toBe("/original.ts");
 
 		expect(
 			Calls.some(

@@ -20,15 +20,16 @@ export default (
 ): RestBundleRuntimeInfo => {
 	const Directory = dirname(resolve(ManifestPath));
 
-	const Bundled = Manifest.mode === "bundled";
-
 	// Sky mounts a bundled manifest at `/RestBundle/<variant>/` (outside
 	// `Static/`, which Mountain's frontend materializer rebuilds from Rest's
 	// tree); every URL the manifest declared under its own base is rebased to
 	// that mount. Runtime-only assets that stay in the compiled tree keep their
 	// `/Static/Application/` URLs because they are not under `manifest.base`.
 	// Modules mode keeps the manifest URLs untouched.
-	const Base = Bundled ? `/RestBundle/${Manifest.variant}/` : Manifest.base;
+	const Base =
+		Manifest.mode === "bundled"
+			? `/RestBundle/${Manifest.variant}/`
+			: Manifest.base;
 
 	const Rebase = (Value: string | undefined): string | undefined => {
 		if (Value === undefined) return undefined;

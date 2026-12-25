@@ -198,9 +198,7 @@ describe("Sky RendererBridge", () => {
 	it("InstallHost installs the one host seam", async () => {
 		const Fake = CreateFakeGrpcClient();
 
-		const Bridge = CreateGrpcBridge(Fake.Client);
-
-		const Installed = InstallHost(Bridge);
+		const Installed = InstallHost(CreateGrpcBridge(Fake.Client));
 
 		expect(ResolveHost()).toBe(Installed);
 

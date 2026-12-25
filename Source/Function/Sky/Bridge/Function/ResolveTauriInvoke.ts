@@ -20,4 +20,4 @@ export default (): RendererBridgeInvoke | undefined => {
 	} catch {
 		return undefined;
 	}
-}
+};

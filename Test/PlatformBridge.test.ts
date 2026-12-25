@@ -95,11 +95,23 @@ const WindowUI = ReadTree(
 );
 
 const InitData = [
-	Read("Element/Cocoon/Source/Protocol/InitData/Function/Language/ResolveLanguage.ts"),
-	Read("Element/Cocoon/Source/Protocol/InitData/Function/Uri/ResolveUriScheme.ts"),
+	Read(
+		"Element/Cocoon/Source/Protocol/InitData/Function/Language/ResolveLanguage.ts",
+	),
+
+	Read(
+		"Element/Cocoon/Source/Protocol/InitData/Function/Uri/ResolveUriScheme.ts",
+	),
+
 	Read("Element/Cocoon/Source/Protocol/InitData/Type/InitDataPhase.ts"),
-	Read("Element/Cocoon/Source/Protocol/InitData/Function/Lifecycle/CreateInitDataLifecycle.ts"),
-	Read("Element/Cocoon/Source/Protocol/InitData/Function/Normalize/NormalizeInitData.ts"),
+
+	Read(
+		"Element/Cocoon/Source/Protocol/InitData/Function/Lifecycle/CreateInitDataLifecycle.ts",
+	),
+
+	Read(
+		"Element/Cocoon/Source/Protocol/InitData/Function/Normalize/NormalizeInitData.ts",
+	),
 ].join("\n");
 
 const Port = Read(
@@ -107,20 +119,41 @@ const Port = Read(
 );
 
 const EnvironmentProvider = [
-	Read("Element/Mountain/Configuration/Source/Environment/Core/EnvironmentProvider/Identity/NormalizeLanguage.rs"),
-	Read("Element/Mountain/Configuration/Source/Environment/Core/EnvironmentProvider/Identity/ResolveLanguage.rs"),
-	Read("Element/Mountain/Configuration/Source/Environment/Core/EnvironmentProvider/Identity/ResolveUriScheme.rs"),
+	Read(
+		"Element/Mountain/Configuration/Source/Environment/Core/EnvironmentProvider/Identity/NormalizeLanguage.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/Environment/Core/EnvironmentProvider/Identity/ResolveLanguage.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/Environment/Core/EnvironmentProvider/Identity/ResolveUriScheme.rs",
+	),
 ].join("\n");
 
 const InitializationData = [
-	Read("Element/Mountain/Configuration/Source/ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs"),
-	Read("Element/Mountain/Configuration/Source/ProcessManagement/InitializationData/Sandbox/SandboxLanguage.rs"),
+	Read(
+		"Element/Mountain/Configuration/Source/ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/ProcessManagement/InitializationData/Sandbox/SandboxLanguage.rs",
+	),
 ].join("\n");
 
 const AsExternalUri = [
-	Read("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Providers/AsExternalUri/Resolution/Components.rs"),
-	Read("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Providers/AsExternalUri/Resolution/ResolveWithTunnel.rs"),
-	Read("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Providers/AsExternalUri/Resolution/Resolve.rs"),
+	Read(
+		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Providers/AsExternalUri/Resolution/Components.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Providers/AsExternalUri/Resolution/ResolveWithTunnel.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Providers/AsExternalUri/Resolution/Resolve.rs",
+	),
 ].join("\n");
 
 const HostMisc = Read(
@@ -129,7 +162,10 @@ const HostMisc = Read(
 
 const MaintainSign = [
 	Read("Element/Maintain/Configuration/Source/Script/Release/Sign.rs"),
-	Read("Element/Maintain/Configuration/Source/Script/Release/Sign/Host/Windows.rs"),
+
+	Read(
+		"Element/Maintain/Configuration/Source/Script/Release/Sign/Host/Windows.rs",
+	),
 ].join("\n");
 
 const MaintainNotarize = Read(
@@ -138,13 +174,22 @@ const MaintainNotarize = Read(
 
 const MaintainUpdater = [
 	Read("Element/Maintain/Configuration/Source/Script/Release/Updater.rs"),
-	Read("Element/Maintain/Configuration/Source/Script/Release/Updater/Decode/Minisign_Key_Id.rs"),
-	Read("Element/Maintain/Configuration/Source/Script/Release/Updater/Decode/Verify_Signature.rs"),
+
+	Read(
+		"Element/Maintain/Configuration/Source/Script/Release/Updater/Decode/Minisign_Key_Id.rs",
+	),
+
+	Read(
+		"Element/Maintain/Configuration/Source/Script/Release/Updater/Decode/Verify_Signature.rs",
+	),
 ].join("\n");
 
 const MaintainExport = [
 	Read("Element/Maintain/Configuration/Source/Build/Driver/Export.rs"),
-	Read("Element/Maintain/Configuration/Source/Build/Driver/Export/Distribution/Verify_Distribution.rs"),
+
+	Read(
+		"Element/Maintain/Configuration/Source/Build/Driver/Export/Distribution/Verify_Distribution.rs",
+	),
 ].join("\n");
 
 const RestServer = Read("Element/Rest/Configuration/Source/Server/Run/Fn.rs");

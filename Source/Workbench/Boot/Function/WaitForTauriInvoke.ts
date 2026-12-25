@@ -22,10 +22,14 @@ export default async (
 		typeof performance !== "undefined" ? performance.now() : Date.now();
 
 	while (!Call) {
-		const Now =
-			typeof performance !== "undefined" ? performance.now() : Date.now();
-
-		if (Now - Start >= TimeoutMs) break;
+		if (
+			(typeof performance !== "undefined"
+				? performance.now()
+				: Date.now()) -
+				Start >=
+			TimeoutMs
+		)
+			break;
 
 		await new Promise<void>((Resolve) => setTimeout(Resolve, IntervalMs));
 

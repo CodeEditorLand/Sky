@@ -91,27 +91,31 @@ export default async (Dependencies: {
 
 		DeferredArmed = true;
 
-		const Flush = (): void => {
-			DeferredArmed = false;
-
-			const Pending = [...Deferred.values()];
-
-			Deferred.clear();
-
-			for (const Each of Pending) {
-				try {
-					Each();
-				} catch {
-					/* one retry must not block the rest */
-				}
-			}
-		};
-
 		try {
 			if (typeof window !== "undefined") {
-				window.addEventListener("cel:services-ready", Flush, {
-					once: true,
-				});
+				window.addEventListener(
+					"cel:services-ready",
+
+					(): void => {
+						DeferredArmed = false;
+
+						const Pending = [...Deferred.values()];
+
+						Deferred.clear();
+
+						for (const Each of Pending) {
+							try {
+								Each();
+							} catch {
+								/* one retry must not block the rest */
+							}
+						}
+					},
+
+					{
+						once: true,
+					},
+				);
 			}
 		} catch {
 			/* no window: the deferred call cannot be retried */

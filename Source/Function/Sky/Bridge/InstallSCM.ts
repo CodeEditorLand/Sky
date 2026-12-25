@@ -210,17 +210,19 @@ export default async (Dependencies: {
 
 			if (!Call) return { ok: false };
 
-			const Value = await Call("DispatchFrontendCommand", {
-				Argument,
+			return {
+				ok: true,
 
-				Command,
+				value: await Call("DispatchFrontendCommand", {
+					Argument,
 
-				argument: Argument,
+					Command,
 
-				command: Command,
-			});
+					argument: Argument,
 
-			return { ok: true, value: Value };
+					command: Command,
+				}),
+			};
 		} catch {
 			return { ok: false };
 		}
@@ -418,12 +420,13 @@ export default async (Dependencies: {
 
 		try {
 			const Disposable = Repository.input?.onDidChange?.((Event: any) => {
-				const Value =
+				NotifyInputBoxValue(
+					Shim,
+
 					typeof Event?.value === "string"
 						? Event.value
-						: String(Repository.input?.value ?? "");
-
-				NotifyInputBoxValue(Shim, Value);
+						: String(Repository.input?.value ?? ""),
+				);
 			});
 
 			if (Disposable) Shim.Watchers.push(Disposable);
@@ -464,9 +467,10 @@ export default async (Dependencies: {
 		// The repository may already be the focused one when its provider is
 		// registered; vanilla MainThreadSCM reports that selection immediately.
 		try {
-			const SCMView = Services?.SCMView ?? Services?.SCMViewService;
-
-			if (SCMView?.focusedRepository === Repository) {
+			if (
+				(Services?.SCMView ?? Services?.SCMViewService)
+					?.focusedRepository === Repository
+			) {
 				NotifySelectedSourceControl(Shim.SCMHandle);
 			}
 		} catch {
@@ -585,14 +589,12 @@ export default async (Dependencies: {
 					CommandID.length > 0 &&
 					typeof Services?.Commands?.executeCommand === "function"
 				) {
-					const Arguments = Array.isArray(Command?.arguments)
-						? Command.arguments
-						: [];
-
 					return Services.Commands.executeCommand(
 						CommandID,
 
-						...Arguments,
+						...(Array.isArray(Command?.arguments)
+							? Command.arguments
+							: []),
 
 						PreserveFocus === true,
 					);
@@ -2218,8 +2220,6 @@ export default async (Dependencies: {
 
 		const Light = ReviveIcon(Services, Icons[0]);
 
-		const Dark = ReviveIcon(Services, Icons[1]);
-
 		return {
 			command: Raw[7],
 
@@ -2230,7 +2230,7 @@ export default async (Dependencies: {
 
 				icon: Light,
 
-				iconDark: Dark || Light,
+				iconDark: ReviveIcon(Services, Icons[1]) || Light,
 
 				strikeThrough: Raw[4],
 
@@ -2616,13 +2616,13 @@ export default async (Dependencies: {
 				if (!Shim) return null;
 
 				try {
-					const Groups = Array.isArray(Body?.groups)
-						? Body.groups.map((Group: any) =>
-								ReviveArtifactGroup(Services, Group),
-							)
-						: [];
-
-					(Shim as any).SetArtifactGroups?.(Groups);
+					(Shim as any).SetArtifactGroups?.(
+						Array.isArray(Body?.groups)
+							? Body.groups.map((Group: any) =>
+									ReviveArtifactGroup(Services, Group),
+								)
+							: [],
+					);
 				} catch {}
 
 				return true;
@@ -2695,10 +2695,8 @@ export default async (Dependencies: {
 			case "unregisterQuickDiffProvider": {
 				const Handle = Number(Body?.handle ?? 0);
 
-				const Existing = SCMQuickDiffProviders.get(Handle);
-
 				try {
-					Existing?.Disposable?.dispose?.();
+					SCMQuickDiffProviders.get(Handle)?.Disposable?.dispose?.();
 				} catch {}
 
 				SCMQuickDiffProviders.delete(Handle);
@@ -2867,9 +2865,13 @@ export default async (Dependencies: {
 
 		if (typeof NewValue === "string") {
 			try {
-				const InputModel = (Shim as any).Provider?.inputBoxTextModel;
+				SyncInputModel(
+					(Shim as any).Provider?.inputBoxTextModel,
 
-				SyncInputModel(InputModel, NewValue, IsActiveEvent);
+					NewValue,
+
+					IsActiveEvent,
+				);
 			} catch {
 				/* InputModel may not support setValue/applyEdits on all VS Code versions */
 			}

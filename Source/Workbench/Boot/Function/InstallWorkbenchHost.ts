@@ -7,9 +7,8 @@
 /** Install the route-selected host seam before the workbench boots. */
 export default async (): Promise<void> => {
 	try {
-		const { default: InstallHost } = await import(
-			"../../../Function/Sky/Bridge/Function/InstallHost.js"
-		);
+		const { default: InstallHost } =
+			await import("../../../Function/Sky/Bridge/Function/InstallHost.js");
 
 		InstallHost();
 	} catch {

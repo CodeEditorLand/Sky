@@ -52,7 +52,7 @@ const LandRoot = fileURLToPath(new URL("../../..", import.meta.url));
 
 /** The Rust and TypeScript `SkyEvent` mirrors. */
 const CommonSkyEvent = readFileSync(
-		`${LandRoot}/Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs`,
+	`${LandRoot}/Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs`,
 
 	"utf8",
 );
@@ -64,7 +64,7 @@ const WindSkyEvent = readFileSync(
 );
 
 const CommonChannel = readFileSync(
-		`${LandRoot}/Element/Common/Configuration/Source/Workbench/IPC/Channel.rs`,
+	`${LandRoot}/Element/Common/Configuration/Source/Workbench/IPC/Channel.rs`,
 
 	"utf8",
 );
@@ -143,9 +143,9 @@ describe("knowledge extraction environment (Sky)", () => {
 			"Element/Mountain/Configuration/Source/Environment/Core/NotebookProvider.rs",
 		);
 
-		expect(
-			Opened.slice(1).every((Path) => InTree(Path, MainThread)),
-		).toBe(true);
+		expect(Opened.slice(1).every((Path) => InTree(Path, MainThread))).toBe(
+			true,
+		);
 
 		for (const Mirror of [CommonSkyEvent, WindSkyEvent]) {
 			expect(Mirror).toContain("NotebookDocumentChanged");
@@ -239,7 +239,7 @@ describe("knowledge extraction environment (Sky)", () => {
 			expect(Each.ListenedFromSky).toBe(true);
 
 			expect(Each.EmittedFrom).toEqual([
-	"Element/Mountain/Configuration/Source/Environment/Interface/WindowProvider.rs",
+				"Element/Mountain/Configuration/Source/Environment/Interface/WindowProvider.rs",
 			]);
 		}
 
@@ -275,7 +275,9 @@ describe("knowledge extraction environment (Sky)", () => {
 			expect(Each.EmittedFrom).toHaveLength(1);
 
 			expect(
-				Each.EmittedFrom.every((Path) => InTree(Path, MainThreadEditors)),
+				Each.EmittedFrom.every((Path) =>
+					InTree(Path, MainThreadEditors),
+				),
 			).toBe(true);
 		}
 

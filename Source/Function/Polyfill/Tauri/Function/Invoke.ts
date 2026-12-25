@@ -10,7 +10,7 @@ import TauriInvoke from "./TauriInvoke.js";
  * Invoke a Tauri command (or a `prefix:method` Mountain wire through
  * `MountainIPCInvoke`).
  */
-export default (async <T>(
+export default async <T>(
 	Command: string,
 
 	Args: unknown = {},
@@ -29,4 +29,4 @@ export default (async <T>(
 	}
 
 	return (await Call(Command, Args)) as T;
-});
+};

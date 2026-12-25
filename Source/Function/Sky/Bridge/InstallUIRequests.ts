@@ -198,56 +198,58 @@ export default async (Dependencies: {
 
 	/** Map ext-host quick-pick item DTOs to workbench `IQuickPickItem`s. */
 	const MapItems = (RawItems: unknown): QuickPickItemLike[] => {
-		const List = Array.isArray(RawItems) ? RawItems : [];
+		return (Array.isArray(RawItems) ? RawItems : []).map(
+			(Raw: any): QuickPickItemLike => {
+				if (typeof Raw === "string") {
+					return { label: Raw, type: "item" };
+				}
 
-		return List.map((Raw: any): QuickPickItemLike => {
-			if (typeof Raw === "string") {
-				return { label: Raw, type: "item" };
-			}
+				if (Raw?.type === "separator") {
+					return {
+						label: String(Raw?.label ?? ""),
 
-			if (Raw?.type === "separator") {
-				return {
+						type: "separator",
+					};
+				}
+
+				const Icon = Raw?.iconPathDto ?? Raw?.iconPath;
+
+				const Mapped: QuickPickItemLike = {
+					alwaysShow: !!Raw?.alwaysShow,
+
+					description: Raw?.description,
+
+					detail: Raw?.detail,
+
+					handle:
+						typeof Raw?.handle === "number"
+							? Raw.handle
+							: undefined,
+
+					iconClass: IconClassOf(Icon),
+
+					iconPath: IconPathOf(Icon),
+
 					label: String(Raw?.label ?? ""),
 
-					type: "separator",
+					picked: !!Raw?.picked,
+
+					resourceUri: Raw?.resourceUri
+						? ReviveUri(Raw.resourceUri)
+						: undefined,
+
+					tooltip: Raw?.tooltip,
+
+					type: "item",
 				};
-			}
 
-			const Icon = Raw?.iconPathDto ?? Raw?.iconPath;
+				if (Array.isArray(Raw?.buttons)) {
+					Mapped.buttons = Raw.buttons.map(MapButton);
+				}
 
-			const Mapped: QuickPickItemLike = {
-				alwaysShow: !!Raw?.alwaysShow,
-
-				description: Raw?.description,
-
-				detail: Raw?.detail,
-
-				handle:
-					typeof Raw?.handle === "number" ? Raw.handle : undefined,
-
-				iconClass: IconClassOf(Icon),
-
-				iconPath: IconPathOf(Icon),
-
-				label: String(Raw?.label ?? ""),
-
-				picked: !!Raw?.picked,
-
-				resourceUri: Raw?.resourceUri
-					? ReviveUri(Raw.resourceUri)
-					: undefined,
-
-				tooltip: Raw?.tooltip,
-
-				type: "item",
-			};
-
-			if (Array.isArray(Raw?.buttons)) {
-				Mapped.buttons = Raw.buttons.map(MapButton);
-			}
-
-			return Mapped;
-		});
+				return Mapped;
+			},
+		);
 	};
 
 	/** Extract the ext-host item handles of the supplied workbench items. */
@@ -681,11 +683,11 @@ export default async (Dependencies: {
 			ShowSessions.set(Instance, Session);
 
 			Picker.onDidAccept(() => {
-				const Selected = Array.isArray(Picker.selectedItems)
-					? Picker.selectedItems
-					: [];
-
-				const Handles = HandlesOfItems(Selected);
+				const Handles = HandlesOfItems(
+					Array.isArray(Picker.selectedItems)
+						? Picker.selectedItems
+						: [],
+				);
 
 				ResolveShow(
 					Session,
@@ -979,7 +981,7 @@ export default async (Dependencies: {
 	const StartQuickInputPolling = (): void => {
 		let Running = false;
 
-		const Poll = async (): Promise<void> => {
+		void (async (): Promise<void> => {
 			if (Running) return;
 
 			Running = true;
@@ -1009,9 +1011,7 @@ export default async (Dependencies: {
 
 				await new Promise((Resolve) => setTimeout(Resolve, 500));
 			}
-		};
-
-		void Poll();
+		})();
 	};
 
 	if (typeof HostInvoke() === "function") {
@@ -1121,15 +1121,15 @@ export default async (Dependencies: {
 				typeof DialogSvc.prompt === "function"
 			) {
 				try {
-					const TypeMap: Record<string, string> = {
-						error: "error",
-						info: "info",
-						warn: "warning",
-						warning: "warning",
-					};
-
 					const PromptType =
-						TypeMap[String(Severity).toLowerCase()] ?? "info";
+						(
+							{
+								error: "error",
+								info: "info",
+								warn: "warning",
+								warning: "warning",
+							} satisfies Record<string, string>
+						)[String(Severity).toLowerCase()] ?? "info";
 
 					const Close = Actions.find(
 						(A) => A.isCloseAffordance === true,
@@ -1388,7 +1388,8 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 
 			// WindowUI's `Window.ShowInputBox` emits `{ nonce, args: [options] }`;
 			// UserInterfaceProvider emits `{ RequestIdentifier, Payload: options }`.
-			let Options: InputBoxOptionsLike = (Payload ?? {}) as InputBoxOptionsLike;
+			let Options: InputBoxOptionsLike = (Payload ??
+				{}) as InputBoxOptionsLike;
 
 			const Args = Envelope.args ?? Envelope.Args;
 

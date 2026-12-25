@@ -311,17 +311,17 @@ export default async (Dependencies: {
 
 		let Subscription: any = null;
 
-		const OnCancel = (): void => {
-			void Invoke("MountainIPCInvoke", {
-				method: "language:cancelRequest",
-				params: [{ requestId: RequestId }],
-			}).catch(() => {});
-		};
-
 		try {
 			if (typeof TokenAny?.onCancellationRequested === "function") {
 				try {
-					Subscription = TokenAny.onCancellationRequested(OnCancel);
+					Subscription = TokenAny.onCancellationRequested(
+						(): void => {
+							void Invoke("MountainIPCInvoke", {
+								method: "language:cancelRequest",
+								params: [{ requestId: RequestId }],
+							}).catch(() => {});
+						},
+					);
 				} catch {
 					/* token shape differs - cancellation is best effort */
 				}
@@ -869,11 +869,13 @@ export default async (Dependencies: {
 
 		const EndLine = End?.lineNumber ?? Range?.endLineNumber ?? 1;
 
-		const EndColumn = End?.column ?? Range?.endColumn ?? 1;
-
 		return {
 			end: {
-				character: Math.max(0, EndColumn - 1),
+				character: Math.max(
+					0,
+
+					(End?.column ?? Range?.endColumn ?? 1) - 1,
+				),
 
 				line: Math.max(0, EndLine - 1),
 			},
@@ -1461,27 +1463,27 @@ export default async (Dependencies: {
 
 					if (!URI) return { incomplete: false, suggestions: [] };
 
-					const Response = await InvokeFeature(
-						"language:provideCompletions",
+					return NormalizeCompletions(
+						await InvokeFeature(
+							"language:provideCompletions",
 
-						{
-							context: {
-								triggerCharacter: Context?.triggerCharacter,
+							{
+								context: {
+									triggerCharacter: Context?.triggerCharacter,
 
-								triggerKind: Context?.triggerKind ?? 0,
+									triggerKind: Context?.triggerKind ?? 0,
+								},
+
+								position: Position0(Position),
+
+								token: null,
+
+								uri: URI,
 							},
 
-							position: Position0(Position),
-
-							token: null,
-
-							uri: URI,
-						},
-
-						Token,
+							Token,
+						),
 					);
-
-					return NormalizeCompletions(Response);
 				},
 
 				resolveCompletionItem: async (Item: any, Token: any) => {
@@ -1537,15 +1539,17 @@ export default async (Dependencies: {
 
 					if (!URI) return null;
 
-					const Response = await InvokeFeature(
-						"language:provideDefinition",
+					return (
+						ReviveUris(
+							await InvokeFeature(
+								"language:provideDefinition",
 
-						{ position: Position0(Position), uri: URI },
+								{ position: Position0(Position), uri: URI },
 
-						Token,
+								Token,
+							),
+						) ?? null
 					);
-
-					return ReviveUris(Response) ?? null;
 				},
 			},
 		],
@@ -1565,15 +1569,17 @@ export default async (Dependencies: {
 
 					if (!URI) return null;
 
-					const Response = await InvokeFeature(
-						"language:provideTypeDefinition",
+					return (
+						ReviveUris(
+							await InvokeFeature(
+								"language:provideTypeDefinition",
 
-						{ position: Position0(Position), uri: URI },
+								{ position: Position0(Position), uri: URI },
 
-						Token,
+								Token,
+							),
+						) ?? null
 					);
-
-					return ReviveUris(Response) ?? null;
 				},
 			},
 		],
@@ -1593,15 +1599,17 @@ export default async (Dependencies: {
 
 					if (!URI) return null;
 
-					const Response = await InvokeFeature(
-						"language:provideDeclaration",
+					return (
+						ReviveUris(
+							await InvokeFeature(
+								"language:provideDeclaration",
 
-						{ position: Position0(Position), uri: URI },
+								{ position: Position0(Position), uri: URI },
 
-						Token,
+								Token,
+							),
+						) ?? null
 					);
-
-					return ReviveUris(Response) ?? null;
 				},
 			},
 		],
@@ -1621,15 +1629,17 @@ export default async (Dependencies: {
 
 					if (!URI) return null;
 
-					const Response = await InvokeFeature(
-						"language:provideImplementation",
+					return (
+						ReviveUris(
+							await InvokeFeature(
+								"language:provideImplementation",
 
-						{ position: Position0(Position), uri: URI },
+								{ position: Position0(Position), uri: URI },
 
-						Token,
+								Token,
+							),
+						) ?? null
 					);
-
-					return ReviveUris(Response) ?? null;
 				},
 			},
 		],
@@ -1651,24 +1661,27 @@ export default async (Dependencies: {
 
 					if (!URI) return null;
 
-					const Response = await InvokeFeature(
-						"language:provideReferences",
+					return (
+						ReviveUris(
+							await InvokeFeature(
+								"language:provideReferences",
 
-						{
-							context: {
-								includeDeclaration:
-									Context?.includeDeclaration !== false,
-							},
+								{
+									context: {
+										includeDeclaration:
+											Context?.includeDeclaration !==
+											false,
+									},
 
-							position: Position0(Position),
+									position: Position0(Position),
 
-							uri: URI,
-						},
+									uri: URI,
+								},
 
-						Token,
+								Token,
+							),
+						) ?? null
 					);
-
-					return ReviveUris(Response) ?? null;
 				},
 			},
 		],
@@ -1682,15 +1695,17 @@ export default async (Dependencies: {
 
 					if (!URI) return [];
 
-					const Response = await InvokeFeature(
-						"language:provideDocumentSymbols",
+					return ArrayOf(
+						await InvokeFeature(
+							"language:provideDocumentSymbols",
 
-						{ uri: URI },
+							{ uri: URI },
 
-						Token,
+							Token,
+						),
+
+						"symbols",
 					);
-
-					return ArrayOf(Response, "symbols");
 				},
 			},
 		],
@@ -1897,15 +1912,15 @@ export default async (Dependencies: {
 
 					if (!URI) return [];
 
-					const Response = await InvokeFeature(
-						"language:provideDocumentFormattingEdits",
+					return ArrayOf(
+						await InvokeFeature(
+							"language:provideDocumentFormattingEdits",
 
-						{ options: OptionsOf(Options), uri: URI },
+							{ options: OptionsOf(Options), uri: URI },
 
-						Token,
+							Token,
+						),
 					);
-
-					return ArrayOf(Response);
 				},
 			},
 		],
@@ -1927,21 +1942,21 @@ export default async (Dependencies: {
 
 					if (!URI) return [];
 
-					const Response = await InvokeFeature(
-						"language:provideDocumentRangeFormattingEdits",
+					return ArrayOf(
+						await InvokeFeature(
+							"language:provideDocumentRangeFormattingEdits",
 
-						{
-							options: OptionsOf(Options),
+							{
+								options: OptionsOf(Options),
 
-							range: RangeOf(Range),
+								range: RangeOf(Range),
 
-							uri: URI,
-						},
+								uri: URI,
+							},
 
-						Token,
+							Token,
+						),
 					);
-
-					return ArrayOf(Response);
 				},
 
 				provideDocumentRangesFormattingEdits: async (
@@ -2033,23 +2048,23 @@ export default async (Dependencies: {
 
 					if (!URI) return [];
 
-					const Response = await InvokeFeature(
-						"language:provideOnTypeFormattingEdits",
+					return ArrayOf(
+						await InvokeFeature(
+							"language:provideOnTypeFormattingEdits",
 
-						{
-							character: Character,
+							{
+								character: Character,
 
-							options: OptionsOf(Options),
+								options: OptionsOf(Options),
 
-							position: Position0(Position),
+								position: Position0(Position),
 
-							uri: URI,
-						},
+								uri: URI,
+							},
 
-						Token,
+							Token,
+						),
 					);
-
-					return ArrayOf(Response);
 				},
 			},
 		],
@@ -2071,21 +2086,23 @@ export default async (Dependencies: {
 
 					if (!URI) return null;
 
-					const Response = await InvokeFeature(
-						"language:provideRenameEdits",
+					return (
+						ReviveUris(
+							await InvokeFeature(
+								"language:provideRenameEdits",
 
-						{
-							newName: NewName,
+								{
+									newName: NewName,
 
-							position: Position0(Position),
+									position: Position0(Position),
 
-							uri: URI,
-						},
+									uri: URI,
+								},
 
-						Token,
+								Token,
+							),
+						) ?? null
 					);
-
-					return ReviveUris(Response) ?? null;
 				},
 
 				resolveRenameLocation: async (
@@ -2099,15 +2116,15 @@ export default async (Dependencies: {
 
 					if (!URI) return null;
 
-					const Response = await InvokeFeature(
-						"language:prepareRename",
+					return (
+						(await InvokeFeature(
+							"language:prepareRename",
 
-						{ position: Position0(Position), uri: URI },
+							{ position: Position0(Position), uri: URI },
 
-						Token,
+							Token,
+						)) ?? null
 					);
-
-					return Response ?? null;
 				},
 			},
 		],
@@ -2218,15 +2235,15 @@ export default async (Dependencies: {
 
 					if (!URI) return [];
 
-					const Response = await InvokeFeature(
-						"language:provideFoldingRanges",
+					return ArrayOf(
+						await InvokeFeature(
+							"language:provideFoldingRanges",
 
-						{ uri: URI },
+							{ uri: URI },
 
-						Token,
+							Token,
+						),
 					);
-
-					return ArrayOf(Response);
 				},
 			},
 		],
@@ -2522,19 +2539,19 @@ export default async (Dependencies: {
 
 					if (!URI) return [];
 
-					const Response = await InvokeFeature(
-						"language:provideSelectionRanges",
+					return ArrayOf(
+						await InvokeFeature(
+							"language:provideSelectionRanges",
 
-						{
-							positions: (Positions ?? []).map(Position0),
+							{
+								positions: (Positions ?? []).map(Position0),
 
-							uri: URI,
-						},
+								uri: URI,
+							},
 
-						Token,
+							Token,
+						),
 					);
-
-					return ArrayOf(Response);
 				},
 			},
 		],
@@ -2604,15 +2621,15 @@ export default async (Dependencies: {
 
 					if (!URI) return [];
 
-					const Response = await InvokeFeature(
-						"language:provideDocumentHighlights",
+					return ArrayOf(
+						await InvokeFeature(
+							"language:provideDocumentHighlights",
 
-						{ position: Position0(Position), uri: URI },
+							{ position: Position0(Position), uri: URI },
 
-						Token,
+							Token,
+						),
 					);
-
-					return ArrayOf(Response);
 				},
 			},
 		],
@@ -2750,23 +2767,23 @@ export default async (Dependencies: {
 
 					if (!Range) return [];
 
-					const Response = await InvokeFeature(
-						"language:provideColorPresentations",
+					return ArrayOf(
+						await InvokeFeature(
+							"language:provideColorPresentations",
 
-						{
-							colorInfo: {
-								color: ColorTupleOf(Color),
+							{
+								colorInfo: {
+									color: ColorTupleOf(Color),
 
-								range: Range,
+									range: Range,
+								},
+
+								uri: URI,
 							},
 
-							uri: URI,
-						},
-
-						Token,
+							Token,
+						),
 					);
-
-					return ArrayOf(Response);
 				},
 
 				provideDocumentColors: async (Model: any, Token: any) => {
@@ -2774,15 +2791,15 @@ export default async (Dependencies: {
 
 					if (!URI) return [];
 
-					const Response = await InvokeFeature(
-						"language:provideDocumentColors",
+					return ArrayOf(
+						await InvokeFeature(
+							"language:provideDocumentColors",
 
-						{ uri: URI },
+							{ uri: URI },
 
-						Token,
-					);
-
-					return ArrayOf(Response).map((Entry: any) => ({
+							Token,
+						),
+					).map((Entry: any) => ({
 						color: NormalizeColor(Entry?.color),
 
 						range: Entry?.range,
@@ -2833,14 +2850,12 @@ export default async (Dependencies: {
 
 					return {
 						dispose: () => {
-							const CacheId = Edits[0]?._cacheId?.[0];
-
 							ReleaseItem(
 								"language:releaseDocumentOnDropEdits",
 
 								ProviderHandle,
 
-								CacheId,
+								Edits[0]?._cacheId?.[0],
 							);
 						},
 
@@ -2970,14 +2985,12 @@ export default async (Dependencies: {
 
 					return {
 						dispose: () => {
-							const CacheId = Edits[0]?._cacheId?.[0];
-
 							ReleaseItem(
 								"language:releasePasteEdits",
 
 								ProviderHandle,
 
-								CacheId,
+								Edits[0]?._cacheId?.[0],
 							);
 						},
 
@@ -3042,21 +3055,21 @@ export default async (Dependencies: {
 
 					if (!URI) return [];
 
-					const Response = await InvokeFeature(
-						"language:provideInlineValues",
+					return ArrayOf(
+						await InvokeFeature(
+							"language:provideInlineValues",
 
-						{
-							context: Context ?? {},
+							{
+								context: Context ?? {},
 
-							range: RangeOf(ViewPort),
+								range: RangeOf(ViewPort),
 
-							uri: URI,
-						},
+								uri: URI,
+							},
 
-						Token,
+							Token,
+						),
 					);
-
-					return ArrayOf(Response);
 				},
 			},
 		],
@@ -3076,15 +3089,15 @@ export default async (Dependencies: {
 
 					if (!URI) return null;
 
-					const Response = await InvokeFeature(
-						"language:provideEvaluatableExpression",
+					return (
+						(await InvokeFeature(
+							"language:provideEvaluatableExpression",
 
-						{ position: Position0(Position), uri: URI },
+							{ position: Position0(Position), uri: URI },
 
-						Token,
+							Token,
+						)) ?? null
 					);
-
-					return Response ?? null;
 				},
 			},
 		],
@@ -3106,21 +3119,21 @@ export default async (Dependencies: {
 
 					if (!URI) return [];
 
-					const Response = await InvokeFeature(
-						"language:provideNewSymbolNames",
+					return ArrayOf(
+						await InvokeFeature(
+							"language:provideNewSymbolNames",
 
-						{
-							range: RangeOf(Range),
+							{
+								range: RangeOf(Range),
 
-							triggerKind: TriggerKind,
+								triggerKind: TriggerKind,
 
-							uri: URI,
-						},
+								uri: URI,
+							},
 
-						Token,
+							Token,
+						),
 					);
-
-					return ArrayOf(Response);
 				},
 
 				supportsAutomaticNewSymbolNamesTriggerKind: false,
@@ -3146,25 +3159,29 @@ export default async (Dependencies: {
 
 					if (!OriginalURI || !ModifiedURI) return null;
 
-					const Response = await InvokeFeature(
-						"language:provideStructuralDiff",
+					return (
+						ReviveUris(
+							await InvokeFeature(
+								"language:provideStructuralDiff",
 
-						{
-							context: Context ?? {},
+								{
+									context: Context ?? {},
 
-							modifiedUri: ModifiedURI,
+									modifiedUri: ModifiedURI,
 
-							modifiedVersion: ModifiedModel?.getVersionId?.(),
+									modifiedVersion:
+										ModifiedModel?.getVersionId?.(),
 
-							originalUri: OriginalURI,
+									originalUri: OriginalURI,
 
-							originalVersion: OriginalModel?.getVersionId?.(),
-						},
+									originalVersion:
+										OriginalModel?.getVersionId?.(),
+								},
 
-						Token,
+								Token,
+							),
+						) ?? null
 					);
-
-					return ReviveUris(Response) ?? null;
 				},
 			},
 		],
@@ -3326,12 +3343,12 @@ export default async (Dependencies: {
 
 		MetadataRefresh = (async () => {
 			try {
-				const Response = await Invoke("MountainIPCInvoke", {
-					method: "language:getRegistrationMetadata",
-					params: [{}],
-				});
-
-				ApplyRegistrationMetadata(Response);
+				ApplyRegistrationMetadata(
+					await Invoke("MountainIPCInvoke", {
+						method: "language:getRegistrationMetadata",
+						params: [{}],
+					}),
+				);
 			} catch {
 				/* non-fatal: keep the conservative defaults */
 			} finally {
@@ -3500,15 +3517,15 @@ export default async (Dependencies: {
 				return undefined;
 			}
 
-			const Response = await InvokeFeature(
-				"language:provideCallHierarchyIncomingCalls",
+			return ArrayOf(
+				await InvokeFeature(
+					"language:provideCallHierarchyIncomingCalls",
 
-				{ handle: Handle, itemId: ItemId, sessionId: SessionId },
+					{ handle: Handle, itemId: ItemId, sessionId: SessionId },
 
-				Token,
-			);
-
-			return ArrayOf(Response).map((Call: any) => ({
+					Token,
+				),
+			).map((Call: any) => ({
 				from: WithHandle(ReviveUris(Call?.from), Handle),
 
 				fromRanges: Array.isArray(Call?.fromRanges)
@@ -3532,15 +3549,15 @@ export default async (Dependencies: {
 				return undefined;
 			}
 
-			const Response = await InvokeFeature(
-				"language:provideCallHierarchyOutgoingCalls",
+			return ArrayOf(
+				await InvokeFeature(
+					"language:provideCallHierarchyOutgoingCalls",
 
-				{ handle: Handle, itemId: ItemId, sessionId: SessionId },
+					{ handle: Handle, itemId: ItemId, sessionId: SessionId },
 
-				Token,
-			);
-
-			return ArrayOf(Response).map((Call: any) => ({
+					Token,
+				),
+			).map((Call: any) => ({
 				fromRanges: Array.isArray(Call?.fromRanges)
 					? Call.fromRanges
 					: [],
@@ -3614,17 +3631,15 @@ export default async (Dependencies: {
 				return undefined;
 			}
 
-			const Response = await InvokeFeature(
-				"language:provideTypeHierarchySubtypes",
+			return ArrayOf(
+				await InvokeFeature(
+					"language:provideTypeHierarchySubtypes",
 
-				{ handle: Handle, itemId: ItemId, sessionId: SessionId },
+					{ handle: Handle, itemId: ItemId, sessionId: SessionId },
 
-				Token,
-			);
-
-			return ArrayOf(Response).map((Each: any) =>
-				WithHandle(ReviveUris(Each), Handle),
-			);
+					Token,
+				),
+			).map((Each: any) => WithHandle(ReviveUris(Each), Handle));
 		},
 
 		provideSupertypes: async (Item: any, Token: any) => {
@@ -3642,17 +3657,15 @@ export default async (Dependencies: {
 				return undefined;
 			}
 
-			const Response = await InvokeFeature(
-				"language:provideTypeHierarchySupertypes",
+			return ArrayOf(
+				await InvokeFeature(
+					"language:provideTypeHierarchySupertypes",
 
-				{ handle: Handle, itemId: ItemId, sessionId: SessionId },
+					{ handle: Handle, itemId: ItemId, sessionId: SessionId },
 
-				Token,
-			);
-
-			return ArrayOf(Response).map((Each: any) =>
-				WithHandle(ReviveUris(Each), Handle),
-			);
+					Token,
+				),
+			).map((Each: any) => WithHandle(ReviveUris(Each), Handle));
 		},
 	};
 
@@ -3671,9 +3684,6 @@ export default async (Dependencies: {
 			Services.TypeHierarchyProviderRegistry ??
 			Services.typeHierarchyProvider ??
 			LanguageFeatures?.typeHierarchyProvider;
-
-		const WorkspaceSymbolRegistry =
-			Services.WorkspaceSymbolProviderRegistry;
 
 		let Registered = 0;
 
@@ -3712,7 +3722,11 @@ export default async (Dependencies: {
 			Register(LanguageFeatures?.[Key], Provider);
 		}
 
-		RegisterProvider(WorkspaceSymbolRegistry, WorkspaceSymbolProvider);
+		RegisterProvider(
+			Services.WorkspaceSymbolProviderRegistry,
+
+			WorkspaceSymbolProvider,
+		);
 
 		Register(CallHierarchyRegistry, CallHierarchyProvider);
 

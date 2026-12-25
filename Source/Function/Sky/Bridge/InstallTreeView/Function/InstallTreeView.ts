@@ -104,17 +104,15 @@ export default async (Dependencies: {
 							checked?: unknown;
 						};
 
-						const IsChecked =
-							typeof Raw.isChecked === "boolean"
-								? Raw.isChecked
-								: Raw.state === 1 ||
-									Raw.state === "Checked" ||
-									Raw.state === true ||
-									Raw.checked === true;
-
 						return {
 							...(CheckboxRaw as Record<string, unknown>),
-							isChecked: IsChecked,
+							isChecked:
+								typeof Raw.isChecked === "boolean"
+									? Raw.isChecked
+									: Raw.state === 1 ||
+										Raw.state === "Checked" ||
+										Raw.state === true ||
+										Raw.checked === true,
 						};
 					})()
 				: undefined;
@@ -135,12 +133,11 @@ export default async (Dependencies: {
 		): { Components?: unknown; ThemeID?: string } => {
 			if (Name === undefined) return {};
 
-			const IsIconURI =
+			if (
 				/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(Name) ||
 				Name.startsWith("/") ||
-				/^[a-zA-Z]:[\\/]/.test(Name);
-
-			if (IsIconURI) {
+				/^[a-zA-Z]:[\\/]/.test(Name)
+			) {
 				try {
 					const URI =
 						(GetServices() as any)?.URI ??
@@ -299,8 +296,6 @@ export default async (Dependencies: {
 
 	let PendingAttempts = 0;
 
-	const MaxPendingAttempts = 40;
-
 	let ViewEventsAttached = false;
 
 	/** Attaches the data provider and Mountain event forwarders to a resolved tree view. */
@@ -437,14 +432,15 @@ export default async (Dependencies: {
 
 				if (!Handle) continue;
 
-				const NewState =
-					typeof Item?.newState === "boolean"
-						? Item.newState
-						: typeof Item?.checkbox?.isChecked === "boolean"
-							? Item.checkbox.isChecked
-							: Boolean(Item?.isChecked);
-
-				Updates.push({ newState: NewState, treeItemHandle: Handle });
+				Updates.push({
+					newState:
+						typeof Item?.newState === "boolean"
+							? Item.newState
+							: typeof Item?.checkbox?.isChecked === "boolean"
+								? Item.checkbox.isChecked
+								: Boolean(Item?.isChecked),
+					treeItemHandle: Handle,
+				});
 			}
 
 			if (Updates.length > 0) {
@@ -537,10 +533,7 @@ export default async (Dependencies: {
 			return;
 		}
 
-		if (
-			PendingAttempts >= MaxPendingAttempts ||
-			PendingTimer !== undefined
-		) {
+		if (PendingAttempts >= 40 || PendingTimer !== undefined) {
 			return;
 		}
 
@@ -637,14 +630,14 @@ export default async (Dependencies: {
 
 		if (!ViewID) return;
 
-		const RawHandle =
+		const Handle = String(
 			Detail?.itemHandle ??
-			Detail?.handle ??
-			Detail?.elementHandle ??
-			(Detail?.element as { handle?: unknown } | undefined)?.handle ??
-			(typeof Detail?.element === "string" ? Detail.element : "");
-
-		const Handle = String(RawHandle ?? "");
+				Detail?.handle ??
+				Detail?.elementHandle ??
+				(Detail?.element as { handle?: unknown } | undefined)?.handle ??
+				(typeof Detail?.element === "string" ? Detail.element : "") ??
+				"",
+		);
 
 		if (!Handle) return;
 

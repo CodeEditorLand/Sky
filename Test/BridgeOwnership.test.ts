@@ -51,11 +51,17 @@ const SkyRoot = path.resolve(Here, "..");
 const BridgeSource = fs.readFileSync(
 	path.join(
 		SkyRoot,
+
 		"Source",
+
 		"Function",
+
 		"Sky",
+
 		"Bridge",
+
 		"Function",
+
 		"InstallSkyBridge.ts",
 	),
 
@@ -82,11 +88,11 @@ const FanOutChannels = (): string[] => {
 
 	expect(ChannelsEnd).toBeGreaterThan(ChannelsStart);
 
-	const Block = BridgeSource.slice(ChannelsStart, ChannelsEnd);
-
-	return Array.from(Block.matchAll(/SkyEvent\.([A-Za-z0-9_]+)/g)).map(
-		(Match) => Match[1]!,
-	);
+	return Array.from(
+		BridgeSource.slice(ChannelsStart, ChannelsEnd).matchAll(
+			/SkyEvent\.([A-Za-z0-9_]+)/g,
+		),
+	).map((Match) => Match[1]!);
 };
 
 describe("Sky bridge channel ownership and wiring", () => {

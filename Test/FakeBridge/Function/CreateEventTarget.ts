@@ -80,12 +80,11 @@ export default (
 	const Dispatch = (Type: string, Detail?: unknown): void => {
 		const Ctor = (globalThis as any).CustomEvent;
 
-		const Event =
+		Deliver(
 			typeof Ctor === "function"
 				? new Ctor(Type, { detail: Detail })
-				: { detail: Detail, type: Type };
-
-		Deliver(Event);
+				: { detail: Detail, type: Type },
+		);
 	};
 
 	return {

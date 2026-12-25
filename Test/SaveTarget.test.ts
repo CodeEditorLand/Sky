@@ -113,13 +113,11 @@ const BuildInstall = async () => {
 		saveAs: vi.fn(async () => TargetURI),
 	};
 
-	const Services: Record<string, unknown> = {
+	InstallFakeServices({
 		TextFileService,
 
 		URI: CreateFakeURI(),
-	};
-
-	InstallFakeServices(Services);
+	} satisfies Record<string, unknown>);
 
 	const Workbench = {
 		commands: { executeCommand: vi.fn(async () => true) },

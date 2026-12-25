@@ -130,17 +130,19 @@ const MountainEffect = async (
 
 		if (typeof Call !== "function") return { ok: false };
 
-		const Value = await Call("DispatchFrontendCommand", {
-			Argument,
+		return {
+			ok: true,
 
-			Command,
+			value: await Call("DispatchFrontendCommand", {
+				Argument,
 
-			argument: Argument,
+				Command,
 
-			command: Command,
-		});
+				argument: Argument,
 
-		return { ok: true, value: Value };
+				command: Command,
+			}),
+		};
 	} catch {
 		return { ok: false };
 	}
@@ -859,14 +861,14 @@ const BuildTestController = (
 	label: MakeReadonlyObservable(Label || ID),
 
 	refreshTests: async (_Token: unknown) => {
-		const Result = await MountainRequest("sky:test:refresh", {
-			controllerId: ID,
-		});
-
 		// No Tauri invoke (or the command is unavailable): fall back to the
 		// direct Cocoon reverse route, which still invokes the ext host's
 		// `$refreshTests` even though Mountain's reverse state is not updated.
-		if (Result === undefined) {
+		if (
+			(await MountainRequest("sky:test:refresh", {
+				controllerId: ID,
+			})) === undefined
+		) {
 			await CocoonRequest("test.refreshTests", {
 				controllerId: ID,
 			});
@@ -1280,9 +1282,12 @@ const EnsureTask = (
 ): void => {
 	if (!Result || !TaskId || typeof Result.addTask !== "function") return;
 
-	const Tasks = Array.isArray(Result.tasks) ? Result.tasks : [];
-
-	if (Tasks.some((Task: any) => String(Task?.id) === TaskId)) return;
+	if (
+		(Array.isArray(Result.tasks) ? Result.tasks : []).some(
+			(Task: any) => String(Task?.id) === TaskId,
+		)
+	)
+		return;
 
 	try {
 		Result.addTask({
@@ -1495,9 +1500,7 @@ const HandleControllerCreated: Handler = (Payload: any): void => {
 		/* swallow */
 	}
 
-	const Svc = GetTestService();
-
-	if (!Svc) {
+	if (!GetTestService()) {
 		let Logged = false;
 
 		try {
@@ -1683,9 +1686,9 @@ const HandleRunEnded: Handler = (Payload: any): void => {
 				}
 			}))
 	) {
-		const Tasks = Array.isArray(Result.tasks) ? Result.tasks : [];
-
-		let TaskId = String(Tasks[0]?.id ?? "");
+		let TaskId = String(
+			(Array.isArray(Result.tasks) ? Result.tasks : [])[0]?.id ?? "",
+		);
 
 		const ControllerId = String(
 			Payload?.controllerId ?? Payload?.ControllerIdentifier ?? "",
@@ -1790,9 +1793,9 @@ const HandleTaskStarted: Handler = (Payload: any): void => {
 
 	if (!TaskId) return;
 
-	const Tasks = Array.isArray(Result.tasks) ? Result.tasks : [];
-
-	const Existing = Tasks.find((Each: any) => String(Each?.id) === TaskId);
+	const Existing = (Array.isArray(Result.tasks) ? Result.tasks : []).find(
+		(Each: any) => String(Each?.id) === TaskId,
+	);
 
 	if (Existing) {
 		if (Task.name) Existing.name = Task.name;
@@ -1841,9 +1844,9 @@ const HandleTaskFinished: Handler = (Payload: any): void => {
 
 	if (!Result || typeof Result.markTaskComplete !== "function") return;
 
-	const Tasks = Array.isArray(Result.tasks) ? Result.tasks : [];
-
-	const Task = Tasks.find((Each: any) => String(Each?.id) === TaskId);
+	const Task = (Array.isArray(Result.tasks) ? Result.tasks : []).find(
+		(Each: any) => String(Each?.id) === TaskId,
+	);
 
 	if (Task && Task.running === false) return;
 
@@ -1943,9 +1946,7 @@ const HandleCoverage: Handler = (Payload: any): void => {
 	}
 
 	try {
-		const Services = (globalThis as any).__CEL_SERVICES__;
-
-		const Apply = Services?.ApplyTestCoverage;
+		const Apply = (globalThis as any).__CEL_SERVICES__?.ApplyTestCoverage;
 
 		if (typeof Apply !== "function") return;
 
@@ -2156,7 +2157,7 @@ export default async (Dependencies: {
 	const StartTestPolling = (): void => {
 		let Running = false;
 
-		const Poll = async (): Promise<void> => {
+		void (async (): Promise<void> => {
 			if (Running) return;
 
 			Running = true;
@@ -2239,9 +2240,7 @@ export default async (Dependencies: {
 
 				await new Promise((Resolve) => setTimeout(Resolve, 500));
 			}
-		};
-
-		void Poll();
+		})();
 	};
 
 	if (typeof HostInvoke() === "function") {

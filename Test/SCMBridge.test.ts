@@ -64,7 +64,7 @@ const SCMProvider = fs.readFileSync(
 	path.join(
 		LandRoot,
 
-	"Element/Mountain/Configuration/Source/Environment/Transport/SourceControlManagementProvider.rs",
+		"Element/Mountain/Configuration/Source/Environment/Transport/SourceControlManagementProvider.rs",
 	),
 
 	"utf8",
@@ -314,13 +314,15 @@ describe("Sky SCM bridge behavior", () => {
 			label: "Secondary Q",
 		});
 
-		const Original = await Primary.getOriginalResource({
-			path: "/a.ts",
+		expect(
+			(
+				await Primary.getOriginalResource({
+					path: "/a.ts",
 
-			scheme: "file",
-		});
-
-		expect(Original.path).toBe("/original.ts");
+					scheme: "file",
+				})
+			).path,
+		).toBe("/original.ts");
 
 		expect(
 			MethodCalls(Calls, "cocoon:request").some(
@@ -330,13 +332,15 @@ describe("Sky SCM bridge behavior", () => {
 			),
 		).toBe(true);
 
-		const SecondaryOriginal = await Secondary.getOriginalResource({
-			path: "/a.ts",
+		expect(
+			(
+				await Secondary.getOriginalResource({
+					path: "/a.ts",
 
-			scheme: "file",
-		});
-
-		expect(SecondaryOriginal.path).toBe("/original.ts");
+					scheme: "file",
+				})
+			).path,
+		).toBe("/original.ts");
 
 		expect(
 			MethodCalls(Calls, "cocoon:request").some(

@@ -37,9 +37,11 @@ export default async (
 	const Host = ResolveInstalledHost();
 
 	if (Host?.Kind === "TauriBridge") {
-		const Tauri = await WaitForTauriInvoke(TimeoutMs, IntervalMs);
-
-		if (!Tauri || typeof Host.Invoke !== "function") return undefined;
+		if (
+			!(await WaitForTauriInvoke(TimeoutMs, IntervalMs)) ||
+			typeof Host.Invoke !== "function"
+		)
+			return undefined;
 
 		const Invoke = Host.Invoke.bind(Host);
 
@@ -54,10 +56,14 @@ export default async (
 		typeof performance !== "undefined" ? performance.now() : Date.now();
 
 	while (!Call) {
-		const Now =
-			typeof performance !== "undefined" ? performance.now() : Date.now();
-
-		if (Now - Start >= TimeoutMs) break;
+		if (
+			(typeof performance !== "undefined"
+				? performance.now()
+				: Date.now()) -
+				Start >=
+			TimeoutMs
+		)
+			break;
 
 		await new Promise<void>((Resolve) => setTimeout(Resolve, IntervalMs));
 

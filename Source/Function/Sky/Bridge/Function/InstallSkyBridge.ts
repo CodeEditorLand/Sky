@@ -622,12 +622,10 @@ const EncodeBase64 = (Bytes: Uint8Array): string => {
 			const ChunkSize = 0x8000;
 
 			for (let Offset = 0; Offset < Bytes.length; Offset += ChunkSize) {
-				const Chunk = Bytes.subarray(Offset, Offset + ChunkSize);
-
 				Binary += String.fromCharCode.apply(
 					null,
 
-					Array.from(Chunk),
+					Array.from(Bytes.subarray(Offset, Offset + ChunkSize)),
 				);
 			}
 
@@ -867,18 +865,14 @@ const CreateTreeViewDragAndDropController = (
 
 	Options: CelTreeViewOptions,
 ): CelTreeViewDragAndDropController => {
-	const DragMimeTypes = Array.isArray(Options.dragMimeTypes)
-		? Options.dragMimeTypes.map(String)
-		: [];
-
-	const DropMimeTypes = Array.isArray(Options.dropMimeTypes)
-		? Options.dropMimeTypes.map(String)
-		: [];
-
 	return {
-		dragMimeTypes: DragMimeTypes,
+		dragMimeTypes: Array.isArray(Options.dragMimeTypes)
+			? Options.dragMimeTypes.map(String)
+			: [],
 
-		dropMimeTypes: DropMimeTypes,
+		dropMimeTypes: Array.isArray(Options.dropMimeTypes)
+			? Options.dropMimeTypes.map(String)
+			: [],
 
 		async handleDrag(Handles, OperationUuid) {
 			try {
@@ -1023,22 +1017,17 @@ const InstallTreeViewDom = (): (() => void) => {
 					/* view may already be initialized with its defaults */
 				}
 
-				const HasDrag =
-					Options.hasHandleDrag === true ||
-					Options.hasHandleDrop === true;
-
-				const DragMimeTypes = Array.isArray(Options.dragMimeTypes)
-					? Options.dragMimeTypes
-					: [];
-
-				const DropMimeTypes = Array.isArray(Options.dropMimeTypes)
-					? Options.dropMimeTypes
-					: [];
-
 				if (
-					HasDrag ||
-					DragMimeTypes.length > 0 ||
-					DropMimeTypes.length > 0
+					Options.hasHandleDrag === true ||
+					Options.hasHandleDrop === true ||
+					(Array.isArray(Options.dragMimeTypes)
+						? Options.dragMimeTypes
+						: []
+					).length > 0 ||
+					(Array.isArray(Options.dropMimeTypes)
+						? Options.dropMimeTypes
+						: []
+					).length > 0
 				) {
 					try {
 						TreeView.dragAndDropController =
@@ -1362,19 +1351,14 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			(async () => (await import("../Progress.js")).default())(),
 
 			(async () =>
-				(await import("../Notification.js")).default(
-					GetWorkbench,
-				))(),
+				(await import("../Notification.js")).default(GetWorkbench))(),
 
 			(async () => (await import("../BuildOpenArg.js")).default)(),
 
 			(async () =>
-				(await import("../OutputChannels.js")).default(
-					GetWorkbench,
-				))(),
+				(await import("../OutputChannels.js")).default(GetWorkbench))(),
 
-			(async () =>
-				(await import("../ApplyHTMLToWebView.js")).default)(),
+			(async () => (await import("../ApplyHTMLToWebView.js")).default)(),
 		]);
 
 	const ShowProgress = Progress.Show;
@@ -1396,9 +1380,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	GetOrCreateChannel = (ID: string, Name?: string) => {
 		EnsureOutputChannel(ID, Name);
 
-		const Buffer = BaseGetOrCreateChannel(ID, Name);
-
-		return Buffer;
+		return BaseGetOrCreateChannel(ID, Name);
 	};
 
 	// Channels and installers that failed to come up. The replay drain at the
@@ -1817,9 +1799,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		// `Bridge/InstallProgressTerminalWorkSpace.ts`. Most of these are
 		// thin DOM-event re-dispatchers keyed by Mountain's emit channel.
 		RunInstaller("InstallProgressTerminalWorkSpace", async () =>
-			(
-				await import("../InstallProgressTerminalWorkSpace.js")
-			).default({
+			(await import("../InstallProgressTerminalWorkSpace.js")).default({
 				DismissProgress,
 				GetWorkbench,
 				Register,

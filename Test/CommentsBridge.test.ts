@@ -54,8 +54,13 @@ const Read = (Relative: string): string =>
 	fs.readFileSync(path.join(LandRoot, Relative), "utf8");
 
 const CommentsProvider = [
-	Read("Element/Mountain/Configuration/Source/Environment/Language/CommentsProvider/Emit/CommentsSnapshot.rs"),
-	Read("Element/Mountain/Configuration/Source/Environment/Language/CommentsProvider/Emit/SendProvideCommentingRanges.rs"),
+	Read(
+		"Element/Mountain/Configuration/Source/Environment/Language/CommentsProvider/Emit/CommentsSnapshot.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/Environment/Language/CommentsProvider/Emit/SendProvideCommentingRanges.rs",
+	),
 ].join("\n");
 
 const DispatchMatch = Read(
@@ -255,7 +260,11 @@ describe("comments bridge behavior", () => {
 			expect(CommentsProvider, Token).toContain(Token);
 		}
 
-		for (const Token of ['"sky:comments:snapshot"', "CommentsSnapshot::Fn("]) {
+		for (const Token of [
+			'"sky:comments:snapshot"',
+
+			"CommentsSnapshot::Fn(",
+		]) {
 			expect(DispatchMatch, Token).toContain(Token);
 		}
 

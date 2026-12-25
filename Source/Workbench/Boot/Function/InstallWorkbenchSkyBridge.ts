@@ -35,9 +35,7 @@ export default async (
 	}
 
 	if (Host.Kind === "TauriBridge") {
-		const Tauri = await WaitForTauriInvoke(TimeoutMs);
-
-		if (typeof Tauri !== "function") {
+		if (typeof (await WaitForTauriInvoke(TimeoutMs)) !== "function") {
 			Mark(Tag, "skybridge:skipped");
 
 			return;
@@ -47,9 +45,8 @@ export default async (
 	await WaitForServices(TimeoutMs);
 
 	try {
-		const { default: InstallSkyBridge } = await import(
-			"../../../Function/Sky/Bridge/Function/InstallSkyBridge.js"
-		);
+		const { default: InstallSkyBridge } =
+			await import("../../../Function/Sky/Bridge/Function/InstallSkyBridge.js");
 
 		await InstallSkyBridge();
 

@@ -209,18 +209,17 @@ export default async (Dependencies: {
 
 			let Subscription: any = null;
 
-			const OnCancel = (): void => {
-				void Invoke("MountainIPCInvoke", {
-					method: "language:cancelRequest",
-					params: [{ requestId: RequestId }],
-				}).catch(() => {});
-			};
-
 			try {
 				if (typeof TokenAny?.onCancellationRequested === "function") {
 					try {
-						Subscription =
-							TokenAny.onCancellationRequested(OnCancel);
+						Subscription = TokenAny.onCancellationRequested(
+							(): void => {
+								void Invoke("MountainIPCInvoke", {
+									method: "language:cancelRequest",
+									params: [{ requestId: RequestId }],
+								}).catch(() => {});
+							},
+						);
 					} catch {
 						/* token shape differs - cancellation is best effort */
 					}
@@ -288,14 +287,12 @@ export default async (Dependencies: {
 					};
 				});
 
-				const First = RawItems.find(
-					(Item: any) => typeof Item?.pid === "number",
-				);
-
 				const Pid =
 					typeof Response?.pid === "number"
 						? Response.pid
-						: First?.pid;
+						: RawItems.find(
+								(Item: any) => typeof Item?.pid === "number",
+							)?.pid;
 
 				const Handle =
 					ProviderHandleOf(RawItems[0]) ?? ProviderHandleOf(Response);
@@ -322,7 +319,8 @@ export default async (Dependencies: {
 				}
 
 				if (typeof Response?.suppressSuggestions === "boolean") {
-					Result["suppressSuggestions"] = Response.suppressSuggestions;
+					Result["suppressSuggestions"] =
+						Response.suppressSuggestions;
 				}
 
 				if (typeof Response?.keepOnSelectionChange === "boolean") {

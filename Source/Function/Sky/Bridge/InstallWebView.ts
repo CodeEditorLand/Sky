@@ -362,44 +362,48 @@ function SerializeWebviewMessageForExt(Message: unknown): {
 		return Index;
 	};
 
-	const Replacer = (_Key: string, Value: unknown): unknown => {
-		if (
-			typeof ArrayBuffer !== "undefined" &&
-			Value instanceof ArrayBuffer
-		) {
-			return {
-				$$vscode_array_buffer_reference$$: true,
-
-				index: AddBuffer(Value),
-			};
-		}
-
-		if (ArrayBuffer.isView(Value)) {
-			const Type =
-				WebviewArrayBufferViewTypes[(Value as any).constructor.name];
-
-			if (Type !== undefined) {
-				return {
-					$$vscode_array_buffer_reference$$: true,
-
-					index: AddBuffer(Value.buffer as ArrayBuffer),
-
-					view: {
-						byteLength: Value.byteLength,
-
-						byteOffset: Value.byteOffset,
-
-						type: Type,
-					},
-				};
-			}
-		}
-
-		return Value;
-	};
-
 	try {
-		const Json = JSON.stringify(Message, Replacer);
+		const Json = JSON.stringify(
+			Message,
+
+			(_Key: string, Value: unknown): unknown => {
+				if (
+					typeof ArrayBuffer !== "undefined" &&
+					Value instanceof ArrayBuffer
+				) {
+					return {
+						$$vscode_array_buffer_reference$$: true,
+
+						index: AddBuffer(Value),
+					};
+				}
+
+				if (ArrayBuffer.isView(Value)) {
+					const Type =
+						WebviewArrayBufferViewTypes[
+							(Value as any).constructor.name
+						];
+
+					if (Type !== undefined) {
+						return {
+							$$vscode_array_buffer_reference$$: true,
+
+							index: AddBuffer(Value.buffer as ArrayBuffer),
+
+							view: {
+								byteLength: Value.byteLength,
+
+								byteOffset: Value.byteOffset,
+
+								type: Type,
+							},
+						};
+					}
+				}
+
+				return Value;
+			},
+		);
 
 		const Serialized = Json === undefined ? null : JSON.parse(Json);
 
@@ -540,12 +544,12 @@ function UnwrapWebviewMessagePayload(
 		const WrappedBuffers =
 			Record["buffers"] ?? Record["transfer"] ?? Record["arrayBuffers"];
 
-		const TopLevelBuffers = Array.isArray(RawBuffers)
-			? RawBuffers.length > 0
-			: RawBuffers !== undefined && RawBuffers !== null;
-
 		return {
-			buffers: TopLevelBuffers
+			buffers: (
+				Array.isArray(RawBuffers)
+					? RawBuffers.length > 0
+					: RawBuffers !== undefined && RawBuffers !== null
+			)
 				? RawBuffers
 				: (WrappedBuffers ?? RawBuffers),
 
@@ -1345,11 +1349,10 @@ export default async (Dependencies: {
 
 		if (Handle === "") return;
 
-		const Registry: Map<string | number, any> | undefined = (
-			globalThis as any
-		).__CEL_WEBVIEW_VIEWS_BY_HANDLE__;
-
-		const Target = Registry?.get(Handle);
+		const Target = (
+			(globalThis as any).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ satisfies
+				Map<string | number, any> | undefined
+		)?.get(Handle);
 
 		const Webview = Target?.webview ?? Target;
 
@@ -1633,15 +1636,11 @@ export default async (Dependencies: {
 					try {
 						const Webview = WebviewView.webview;
 
-						const Subscribe =
-							typeof Webview?.onMessage === "function"
-								? Webview.onMessage.bind(Webview)
-								: typeof Webview?.onDidReceiveMessage ===
-									  "function"
-									? Webview.onDidReceiveMessage.bind(Webview)
-									: undefined;
-
-						Subscribe?.((Message: unknown) => {
+						(typeof Webview?.onMessage === "function"
+							? Webview.onMessage.bind(Webview)
+							: typeof Webview?.onDidReceiveMessage === "function"
+								? Webview.onDidReceiveMessage.bind(Webview)
+								: undefined)?.((Message: unknown) => {
 							const Encoded =
 								EncodeWebviewReceivedMessage(Message);
 
@@ -2228,17 +2227,18 @@ export default async (Dependencies: {
 
 			revert: async (Options?: any) => {
 				if (!Options?.soft) {
-					const Reverted = await MountainEffect(
-						"webview.customEditor.revert",
+					if (
+						(await MountainEffect(
+							"webview.customEditor.revert",
 
-						{
-							resource: Record.ResourceUri,
+							{
+								resource: Record.ResourceUri,
 
-							viewType: Record.ViewType,
-						},
-					);
-
-					if (Reverted === undefined) return;
+								viewType: Record.ViewType,
+							},
+						)) === undefined
+					)
+						return;
 				}
 
 				ResetEdits();
@@ -2247,17 +2247,18 @@ export default async (Dependencies: {
 			},
 
 			saveCustomEditor: async () => {
-				const Saved = await MountainEffect(
-					"webview.customEditor.save",
+				if (
+					(await MountainEffect(
+						"webview.customEditor.save",
 
-					{
-						resource: Record.ResourceUri,
+						{
+							resource: Record.ResourceUri,
 
-						viewType: Record.ViewType,
-					},
-				);
-
-				if (Saved === undefined) return undefined;
+							viewType: Record.ViewType,
+						},
+					)) === undefined
+				)
+					return undefined;
 
 				Record.SavePoint = Record.CurrentEditIndex;
 
@@ -2274,19 +2275,20 @@ export default async (Dependencies: {
 
 				if (!TargetUri) return false;
 
-				const Saved = await MountainEffect(
-					"webview.customEditor.saveAs",
+				if (
+					(await MountainEffect(
+						"webview.customEditor.saveAs",
 
-					{
-						resource: Record.ResourceUri,
+						{
+							resource: Record.ResourceUri,
 
-						target: TargetUri,
+							target: TargetUri,
 
-						viewType: Record.ViewType,
-					},
-				);
-
-				if (Saved === undefined) return false;
+							viewType: Record.ViewType,
+						},
+					)) === undefined
+				)
+					return false;
 
 				Record.SavePoint = Record.CurrentEditIndex;
 
@@ -2547,15 +2549,12 @@ export default async (Dependencies: {
 						canResolve: (WebviewInput: any) => {
 							const InputViewType = WebviewInput?.viewType;
 
-							const MatchesViewType =
-								InputViewType === ViewType ||
-								InputViewType ===
-									`mainThreadWebview-${ViewType}`;
-
 							// A custom editor input carries a resource and is
 							// not a serialized webview panel.
 							return (
-								MatchesViewType &&
+								(InputViewType === ViewType ||
+									InputViewType ===
+										`mainThreadWebview-${ViewType}`) &&
 								typeof WebviewInput?.resource?.toString ===
 									"function" &&
 								WebviewInput?.state === undefined
@@ -2921,10 +2920,8 @@ export default async (Dependencies: {
 			);
 
 			if (ViewType) {
-				const Disposable = CustomEditorCapabilityHandles.get(ViewType);
-
 				try {
-					Disposable?.dispose?.();
+					CustomEditorCapabilityHandles.get(ViewType)?.dispose?.();
 				} catch {}
 
 				CustomEditorCapabilityHandles.delete(ViewType);
@@ -3004,12 +3001,11 @@ export default async (Dependencies: {
 				canResolve: (WebviewInput: any) => {
 					const InputViewType = WebviewInput?.viewType;
 
-					const IsCustomEditorInput =
-						typeof WebviewInput?.resource?.toString ===
-							"function" && WebviewInput?.state === undefined;
-
 					return (
-						!IsCustomEditorInput &&
+						!(
+							typeof WebviewInput?.resource?.toString ===
+								"function" && WebviewInput?.state === undefined
+						) &&
 						(InputViewType === ViewType ||
 							InputViewType === `mainThreadWebview-${ViewType}`)
 					);
@@ -3139,36 +3135,39 @@ export default async (Dependencies: {
 					const Active =
 						Services?.Editor?.activeEditor === WebviewInput;
 
-					const DeserializeResult = await CocoonRequest(
-						"webview.deserialize",
+					if (
+						(await CocoonRequest(
+							"webview.deserialize",
 
-						{
-							handle: Handle,
+							{
+								handle: Handle,
 
-							initData: {
-								active: Active,
+								initData: {
+									active: Active,
 
-								panelOptions: Webview?.options ?? {},
+									panelOptions: Webview?.options ?? {},
 
-								state: State,
+									state: State,
 
-								title:
-									typeof WebviewInput?.getTitle === "function"
-										? WebviewInput.getTitle()
-										: String(
-												WebviewInput?.getName?.() ?? "",
-											),
+									title:
+										typeof WebviewInput?.getTitle ===
+										"function"
+											? WebviewInput.getTitle()
+											: String(
+													WebviewInput?.getName?.() ??
+														"",
+												),
 
-								webviewOptions: Webview?.contentOptions ?? {},
+									webviewOptions:
+										Webview?.contentOptions ?? {},
+								},
+
+								position: Position,
+
+								viewType: ExternalViewType,
 							},
-
-							position: Position,
-
-							viewType: ExternalViewType,
-						},
-					);
-
-					if (DeserializeResult === undefined) {
+						)) === undefined
+					) {
 						ToMountain(
 							"webview-bridge",
 

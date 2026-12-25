@@ -617,7 +617,7 @@ describe("Sky RouteShell", () => {
 			path.resolve(
 				Root,
 
-	"../Maintain/Configuration/Source/Build/Resolution/Variant.rs",
+				"../Maintain/Configuration/Source/Build/Resolution/Variant.rs",
 			),
 
 			"utf8",
@@ -741,15 +741,17 @@ describe("Sky RouteShell", () => {
 			"utf8",
 		);
 
-		const ShellForRouteSource = fs.readFileSync(
-			path.join(Root, "Source/Shell/RouteShell/Derive/ShellForRoute.ts"),
+		expect(
+			fs.readFileSync(
+				path.join(
+					Root,
 
-			"utf8",
-		);
+					"Source/Shell/RouteShell/Derive/ShellForRoute.ts",
+				),
 
-		expect(ShellForRouteSource).toMatch(
-			/@codeeditorland\/wind\/Target\/Configuration\/Route\.js/,
-		);
+				"utf8",
+			),
+		).toMatch(/@codeeditorland\/wind\/Target\/Configuration\/Route\.js/);
 
 		expect(RowSource).toMatch(
 			/@codeeditorland\/wind\/Target\/Configuration\/RouteCatalog\.js/,

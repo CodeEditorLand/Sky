@@ -190,9 +190,7 @@ export default function CreateGrpcBridge(
 
 			Handler: (Event: { payload: T }) => void,
 		) => {
-			const ClientInstance = await GetClient();
-
-			const Subscription = ClientInstance.Watch(
+			const Subscription = (await GetClient()).Watch(
 				Channel,
 
 				(Event) => Handler({ payload: Event.Payload as T }),

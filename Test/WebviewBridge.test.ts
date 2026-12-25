@@ -154,22 +154,20 @@ describe("webview bridge behavior", () => {
 	it("decodes base64 buffers and revives array-buffer placeholders for postMessage", async () => {
 		const { Bridge, Dispatched, PostMessage } = await Install();
 
-		const RawMessage = JSON.stringify({
-			buf: {
-				$$vscode_array_buffer_reference$$: true,
-
-				index: 0,
-
-				view: { byteLength: 3, byteOffset: 0, type: 2 },
-			},
-		});
-
 		await Bridge.Emit("sky://webview/post-message", {
 			buffers: ["AQID"],
 
 			handle: 7,
 
-			message: RawMessage,
+			message: JSON.stringify({
+				buf: {
+					$$vscode_array_buffer_reference$$: true,
+
+					index: 0,
+
+					view: { byteLength: 3, byteOffset: 0, type: 2 },
+				},
+			}),
 		});
 
 		expect(PostMessage).toHaveBeenCalledTimes(1);

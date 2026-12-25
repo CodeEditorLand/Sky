@@ -74,6 +74,19 @@ const Worker = "/Worker.js";
 				"folder",
 			);
 			if (FolderParam) {
+				var UriPath = FolderParam.replace(/\\/g, "/").replace(
+					/\/+$/,
+					"",
+				);
+				if (!UriPath) {
+					UriPath = "/";
+				}
+				if (/^[A-Za-z]:$/.test(UriPath)) {
+					UriPath += "/";
+				}
+				if (/^[A-Za-z]:\//.test(UriPath)) {
+					UriPath = "/" + UriPath;
+				}
 				var Element = document.getElementById(
 					"vscode-workbench-web-configuration",
 				);
@@ -83,7 +96,7 @@ const Worker = "/Worker.js";
 					);
 					Settings.folderUri = {
 						scheme: "file",
-						path: FolderParam,
+						path: UriPath,
 						authority: "",
 					};
 					Element.setAttribute(

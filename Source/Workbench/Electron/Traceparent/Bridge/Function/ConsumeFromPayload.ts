@@ -14,7 +14,7 @@ import Parse from "./Parse.js";
  * payload, returns `Payload` unchanged. A missing or unparsable header leaves
  * `CurrentContext` as it was.
  */
-export default (<Payload extends Record<string, unknown>>(
+export default <Payload extends Record<string, unknown>>(
 	Payload: Payload | undefined,
 ): Payload | undefined => {
 	if (!import.meta.env.DEV) return Payload;
@@ -36,4 +36,4 @@ export default (<Payload extends Record<string, unknown>>(
 	delete Cleaned["_traceparent"];
 
 	return Cleaned as Payload;
-});
+};

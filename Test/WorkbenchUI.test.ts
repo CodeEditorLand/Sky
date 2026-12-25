@@ -160,8 +160,13 @@ const WorkbenchSource = Read(
 );
 
 const ShowMessage = [
-	Read("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Dialog/ShowMessage.rs"),
-	Read("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Dialog/ShowMessage/ActionHandle.rs"),
+	Read(
+		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Dialog/ShowMessage.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Dialog/ShowMessage/ActionHandle.rs",
+	),
 ].join("\n");
 
 const WindowUI = ReadTree(
@@ -173,16 +178,35 @@ const SimpleRelays = Read(
 );
 
 const UserInterfaceProvider = [
-	Read("Element/Mountain/Configuration/Source/Environment/Interface/UserInterfaceProvider.rs"),
-	Read("Element/Mountain/Configuration/Source/Environment/Interface/UserInterfaceProvider/Contract/ImplProvider.rs"),
-	Read("Element/Mountain/Configuration/Source/Environment/Interface/UserInterfaceProvider/Dialogs/ShowOpenDialogNative.rs"),
+	Read(
+		"Element/Mountain/Configuration/Source/Environment/Interface/UserInterfaceProvider.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/Environment/Interface/UserInterfaceProvider/Contract/ImplProvider.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/Environment/Interface/UserInterfaceProvider/Dialogs/ShowOpenDialogNative.rs",
+	),
 ].join("\n");
 
 const ShowOpenDialog = [
-	Read("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Dialog/ShowOpenDialog.rs"),
-	Read("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Dialog/ShowOpenDialog/Options_Of.rs"),
-	Read("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Dialog/ShowOpenDialog/Filters_Of.rs"),
-	Read("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Dialog/ShowOpenDialog/Properties_Of.rs"),
+	Read(
+		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Dialog/ShowOpenDialog.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Dialog/ShowOpenDialog/Options_Of.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Dialog/ShowOpenDialog/Filters_Of.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Dialog/ShowOpenDialog/Properties_Of.rs",
+	),
 ].join("\n");
 
 const ShowSaveDialog = Read(

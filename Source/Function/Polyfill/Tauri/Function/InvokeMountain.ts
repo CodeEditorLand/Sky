@@ -7,7 +7,7 @@
 import TauriInvoke from "./TauriInvoke.js";
 
 /** Invoke one Mountain method with its positional parameter array. */
-export default (async <T>(
+export default async <T>(
 	Method: string,
 
 	Parameters: unknown[],
@@ -22,4 +22,4 @@ export default (async <T>(
 		method: Method,
 		params: Parameters,
 	})) as T;
-});
+};

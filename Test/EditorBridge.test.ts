@@ -99,17 +99,39 @@ const MainThreadEditors = ReadTree(
 );
 
 const DispatchMatch = [
-	Read("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Tab/TabSnapshot.rs"),
-	Read("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Tab/TabSnapshotDto.rs"),
-	Read("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Tab/NormalizeSkyTabGroups.rs"),
-	Read("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Tab/TabStateEntry.rs"),
-	Read("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Test.rs"),
+	Read(
+		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Tab/TabSnapshot.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Tab/TabSnapshotDto.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Tab/NormalizeSkyTabGroups.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Tab/TabStateEntry.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Test.rs",
+	),
 ].join("\n");
 
 const EditorFlow = [
-	Read("Element/Cocoon/Source/Protocol/EditorFlow/State/Value/TabInputKind.ts"),
-	Read("Element/Cocoon/Source/Protocol/EditorFlow/Normalize/Tab/Function/NormalizeTabInput.ts"),
-	Read("Element/Cocoon/Source/Protocol/EditorFlow/Normalize/Tab/Function/NormalizeTabDto.ts"),
+	Read(
+		"Element/Cocoon/Source/Protocol/EditorFlow/State/Value/TabInputKind.ts",
+	),
+
+	Read(
+		"Element/Cocoon/Source/Protocol/EditorFlow/Normalize/Tab/Function/NormalizeTabInput.ts",
+	),
+
+	Read(
+		"Element/Cocoon/Source/Protocol/EditorFlow/Normalize/Tab/Function/NormalizeTabDto.ts",
+	),
 ].join("\n");
 
 const WindowUI = ReadTree(
@@ -117,8 +139,13 @@ const WindowUI = ReadTree(
 );
 
 const ShowTextDocumentRPC = [
-	Read("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Handler/Live/Window/Document/ShowTextDocument.rs"),
-	Read("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Handler/Live/Window/Document/ShowTextDocument/ViewColumnOf.rs"),
+	Read(
+		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Handler/Live/Window/Document/ShowTextDocument.rs",
+	),
+
+	Read(
+		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Handler/Live/Window/Document/ShowTextDocument/ViewColumnOf.rs",
+	),
 ].join("\n");
 
 describe("editor tab close behavior", () => {
@@ -225,23 +252,26 @@ describe("editor open/show behavior", () => {
 	const BuildInstall = async () => {
 		InstallFakeDom();
 
-		const Editor = {
-			editorId: "e1",
-
-			resource: { toString: () => "file:///a.ts" },
-
-			typeId: "text",
-		};
-
-		const Services: Record<string, unknown> = {
+		InstallFakeServices({
 			EditorGroups: {
-				groups: [{ editors: [Editor], id: 1 }],
+				groups: [
+					{
+						editors: [
+							{
+								editorId: "e1",
+
+								resource: { toString: () => "file:///a.ts" },
+
+								typeId: "text",
+							},
+						],
+						id: 1,
+					},
+				],
 			},
 
 			URI: CreateFakeURI(),
-		};
-
-		InstallFakeServices(Services);
+		} satisfies Record<string, unknown>);
 
 		const URI = CreateFakeURI();
 

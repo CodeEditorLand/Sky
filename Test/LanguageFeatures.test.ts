@@ -339,15 +339,17 @@ describe("wildcard Monaco language-feature install", () => {
 
 		const Model = { uri: { toString: () => "file:///a.ts" } };
 
-		const First = await Provider.provideDocumentSemanticTokens(
-			Model,
+		expect(
+			(
+				await Provider.provideDocumentSemanticTokens(
+					Model,
 
-			undefined,
+					undefined,
 
-			TokenOf(),
-		);
-
-		expect(First.resultId).toBe("7:3");
+					TokenOf(),
+				)
+			).resultId,
+		).toBe("7:3");
 
 		const FullCalls = MethodCalls(Invoke, "language:provideSemanticTokens");
 
@@ -453,10 +455,9 @@ describe("wildcard Monaco language-feature install", () => {
 			Invoke,
 		});
 
-		const Completion =
-			Registries["completionProvider"]!.register.mock.calls[0]![1];
-
-		const Result = await Completion.provideCompletionItems(
+		const Result = await Registries[
+			"completionProvider"
+		]!.register.mock.calls[0]![1].provideCompletionItems(
 			{ uri: { toString: () => "file:///a.ts" } },
 
 			{ column: 1, lineNumber: 1 },
@@ -466,9 +467,10 @@ describe("wildcard Monaco language-feature install", () => {
 			TokenOf(),
 		);
 
-		const Calls = MethodCalls(Invoke, "language:provideCompletions");
-
-		expect(Calls[0].params[0].position).toEqual({ character: 0, line: 0 });
+		expect(
+			MethodCalls(Invoke, "language:provideCompletions")[0].params[0]
+				.position,
+		).toEqual({ character: 0, line: 0 });
 
 		expect(Result.incomplete).toBe(false);
 
@@ -526,17 +528,17 @@ describe("wildcard Monaco language-feature install", () => {
 			Invoke,
 		});
 
-		const Provider = Workspace.register.mock.calls[0]![0];
+		const Symbols =
+			await Workspace.register.mock.calls[0]![0].provideWorkspaceSymbols(
+				{ query: "sym" },
 
-		const Symbols = await Provider.provideWorkspaceSymbols(
-			{ query: "sym" },
+				TokenOf(),
+			);
 
-			TokenOf(),
-		);
-
-		const Calls = MethodCalls(Invoke, "language:provideWorkspaceSymbols");
-
-		expect(Calls[0].params[0]).toMatchObject({
+		expect(
+			MethodCalls(Invoke, "language:provideWorkspaceSymbols")[0]
+				.params[0],
+		).toMatchObject({
 			query: "sym",
 
 			requestId: expect.any(String),
@@ -598,18 +600,19 @@ describe("wildcard Monaco language-feature install", () => {
 			"register(Provider: unknown): { dispose(): void };",
 		);
 
-		const Block =
-			/interface CelLanguageFeaturesServiceLike \{([\s\S]*?)\n\}/.exec(
-				ServicesSource,
-			)?.[1] ?? "";
-
-		const Declared = Array.from(
-			Block.matchAll(
-				/^\t([A-Za-z0-9]+Provider)\?: CelLanguageFeatureRegistryLike;/gm,
-			),
-		).map((Match) => Match[1]!);
-
-		expect(Declared.sort()).toEqual([...RegistryFields].sort());
+		expect(
+			Array.from(
+				(
+					/interface CelLanguageFeaturesServiceLike \{([\s\S]*?)\n\}/.exec(
+						ServicesSource,
+					)?.[1] ?? ""
+				).matchAll(
+					/^\t([A-Za-z0-9]+Provider)\?: CelLanguageFeatureRegistryLike;/gm,
+				),
+			)
+				.map((Match) => Match[1]!)
+				.sort(),
+		).toEqual([...RegistryFields].sort());
 
 		expect(AccessorSource).toContain(
 			'import { WorkspaceSymbolProviderRegistry } from "../contrib/search/common/search.js";',
@@ -804,9 +807,7 @@ describe("inline completions installer behavior", () => {
 
 		Unification.state = { codeUnification: false };
 
-		const OnStateChange = Unification.onDidStateChange.mock.calls[0]![0];
-
-		OnStateChange();
+		Unification.onDidStateChange.mock.calls[0]![0]();
 
 		expect(
 			Invoke.mock.calls.filter(

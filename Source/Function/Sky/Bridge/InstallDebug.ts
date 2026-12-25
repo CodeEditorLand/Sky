@@ -54,30 +54,55 @@ const Relays: Array<readonly [string, Handler]> = [
 /** One breakpoint record accepted from a Sky debug channel. */
 interface BreakpointRecord {
 	accessType?: any;
+
 	accessTypes?: any;
+
 	canPersist?: any;
+
 	character?: any;
+
 	column?: any;
+
 	condition?: any;
+
 	dataId?: any;
+
 	description?: any;
+
 	enabled?: any;
+
 	functionName?: any;
+
 	hitCondition?: any;
+
 	id?: any;
+
 	kind?: any;
+
 	label?: any;
+
 	line?: any;
+
 	lineNumber?: any;
+
 	lines?: any;
+
 	location?: any;
+
 	logMessage?: any;
+
 	mode?: any;
+
 	name?: any;
+
 	resource?: any;
+
 	source?: any;
+
 	src?: any;
+
 	type?: any;
+
 	uri?: any;
 }
 
@@ -248,14 +273,15 @@ const BreakpointPosition = (
 	}
 
 	if (typeof Record?.line === "number" && Number.isFinite(Record.line)) {
-		const Character =
-			typeof Record.character === "number" &&
-			Number.isFinite(Record.character)
-				? Record.character
-				: 0;
-
 		return {
-			Character: Math.max(0, Character),
+			Character: Math.max(
+				0,
+
+				typeof Record.character === "number" &&
+					Number.isFinite(Record.character)
+					? Record.character
+					: 0,
+			),
 
 			Line: Math.max(0, Record.line),
 		};
@@ -294,17 +320,17 @@ const MatchSource = (
 		Record?.resource ??
 		Record?.source?.uri;
 
-	const PayloadURI = ParseUri(Services, URIValue);
-
 	const PayloadText =
-		PayloadURI?.toString?.() ??
+		ParseUri(Services, URIValue)?.toString?.() ??
 		(typeof URIValue === "string" ? URIValue : "");
 
 	const BpURI = Bp?.originalUri ?? Bp?.uri;
 
-	const BpText = String(BpURI?.toString?.() ?? BpURI ?? "");
-
-	if (!PayloadText || PayloadText !== BpText) return false;
+	if (
+		!PayloadText ||
+		PayloadText !== String(BpURI?.toString?.() ?? BpURI ?? "")
+	)
+		return false;
 
 	const Position = BreakpointPosition(Record);
 
@@ -324,10 +350,10 @@ const MatchSource = (
 	const RawColumn =
 		typeof Agnostic?.column === "number" ? Agnostic.column : Bp?.column;
 
-	const BpCharacter =
-		typeof RawColumn === "number" && RawColumn > 0 ? RawColumn - 1 : 0;
-
-	return BpCharacter === Position.Character;
+	return (
+		(typeof RawColumn === "number" && RawColumn > 0 ? RawColumn - 1 : 0) ===
+		Position.Character
+	);
 };
 
 /** Whether an existing function breakpoint matches a payload record. */
@@ -465,13 +491,14 @@ export default async (Dependencies: {
 
 				if (!Position) continue;
 
-				const URIValue =
-					Record?.location?.uri ??
-					Record?.uri ??
-					Record?.resource ??
-					Record?.source?.uri;
+				const URI = ParseUri(
+					Services,
 
-				const URI = ParseUri(Services, URIValue);
+					Record?.location?.uri ??
+						Record?.uri ??
+						Record?.resource ??
+						Record?.source?.uri,
+				);
 
 				if (!URI) continue;
 
@@ -724,9 +751,9 @@ export default async (Dependencies: {
 	// change to the ext host's `$acceptStackFrameFocus` so
 	// `vscode.debug.onDidChangeActiveStackItem` fires for extensions.
 	try {
-		const DebugService: any = (GetServices() as any)?.Debug;
-
-		const ViewModel = DebugService?.getViewModel?.();
+		const ViewModel = (
+			(GetServices() as any)?.Debug satisfies any
+		)?.getViewModel?.();
 
 		if (
 			ViewModel &&

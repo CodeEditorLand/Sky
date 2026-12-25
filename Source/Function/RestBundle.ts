@@ -41,7 +41,11 @@
  *   once per manifest path.
  */
 
-export { RestBundleModes, RestBundleSchema, RestBundleVariants } from "./RestBundle/Value.js";
+export {
+	RestBundleModes,
+	RestBundleSchema,
+	RestBundleVariants,
+} from "./RestBundle/Value.js";
 
 export type {
 	RestBundleFile,

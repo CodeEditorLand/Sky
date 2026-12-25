@@ -409,17 +409,24 @@ export default async (Dependencies: {
 				const Lists = await Promise.all(
 					Targets.flatMap((FolderRoot) =>
 						Globs.map(async (Glob) => {
-							const Include = FolderRoot
-								? { base: FolderRoot, pattern: Glob }
-								: Glob;
-
 							try {
 								const Files = (await RequestWithCorrelation(
 									Invoke,
 
 									Channel.SearchFindFiles,
 
-									[Include, null, MaxResults],
+									[
+										FolderRoot
+											? {
+													base: FolderRoot,
+													pattern: Glob,
+												}
+											: Glob,
+
+										null,
+
+										MaxResults,
+									],
 
 									{
 										Token: Token as
@@ -457,9 +464,7 @@ export default async (Dependencies: {
 					}
 				}
 
-				const Capped = Merged.slice(0, MaxResults);
-
-				const Results = Capped.map((URI) => ({
+				const Results = Merged.slice(0, MaxResults).map((URI) => ({
 					resource: MakeFileURI(
 						String(URI).replace(/^file:\/\//, ""),
 					),

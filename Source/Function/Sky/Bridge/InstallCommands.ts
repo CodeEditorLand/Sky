@@ -102,20 +102,20 @@ export default async (Dependencies: {
 			return;
 		}
 
-		const Args = Array.isArray(Payload?.args)
-			? Payload.args
-			: Payload?.args === undefined || Payload?.args === null
-				? []
-				: [Payload.args];
-
 		try {
-			const Result = await Services.Commands.executeCommand(ID, ...Args);
-
 			if (RequestIdentifier) {
 				void ResolveUIRequest(
 					RequestIdentifier,
 
-					Result ?? null,
+					(await Services.Commands.executeCommand(
+						ID,
+						...(Array.isArray(Payload?.args)
+							? Payload.args
+							: Payload?.args === undefined ||
+								  Payload?.args === null
+								? []
+								: [Payload.args]),
+					)) ?? null,
 				);
 			}
 		} catch (Error) {

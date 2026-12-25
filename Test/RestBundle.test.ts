@@ -61,14 +61,12 @@ const ModulesManifest = () => ({
 
 describe("RestBundle", () => {
 	it("accepts the bundled bundle mount as runtime.vscodeFileRoot", () => {
-		const Manifest = ValidateRestBundleManifest(
-			BundledManifest("/RestBundle/electron/"),
-
-			"/Bundle/electron/manifest.json",
-		);
-
 		const Runtime = RestBundleRuntime(
-			Manifest,
+			ValidateRestBundleManifest(
+				BundledManifest("/RestBundle/electron/"),
+
+				"/Bundle/electron/manifest.json",
+			),
 
 			"/Bundle/electron/manifest.json",
 		);
@@ -93,46 +91,40 @@ describe("RestBundle", () => {
 	});
 
 	it("rebases a bundled root below base", () => {
-		const Manifest = ValidateRestBundleManifest(
-			BundledManifest("/RestBundle/electron/vs/"),
+		expect(
+			RestBundleRuntime(
+				ValidateRestBundleManifest(
+					BundledManifest("/RestBundle/electron/vs/"),
 
-			"/Bundle/electron/manifest.json",
-		);
+					"/Bundle/electron/manifest.json",
+				),
 
-		const Runtime = RestBundleRuntime(
-			Manifest,
-
-			"/Bundle/electron/manifest.json",
-		);
-
-		expect(Runtime.VscodeFileRoot).toBe("/RestBundle/electron/vs/");
+				"/Bundle/electron/manifest.json",
+			).VscodeFileRoot,
+		).toBe("/RestBundle/electron/vs/");
 	});
 
 	it("resolves a relative bundled root against base", () => {
-		const Manifest = ValidateRestBundleManifest(
-			BundledManifest("vs/"),
+		expect(
+			RestBundleRuntime(
+				ValidateRestBundleManifest(
+					BundledManifest("vs/"),
 
-			"/Bundle/electron/manifest.json",
-		);
+					"/Bundle/electron/manifest.json",
+				),
 
-		const Runtime = RestBundleRuntime(
-			Manifest,
-
-			"/Bundle/electron/manifest.json",
-		);
-
-		expect(Runtime.VscodeFileRoot).toBe("/RestBundle/electron/vs/");
+				"/Bundle/electron/manifest.json",
+			).VscodeFileRoot,
+		).toBe("/RestBundle/electron/vs/");
 	});
 
 	it("keeps the modules-mode root unrebased", () => {
-		const Manifest = ValidateRestBundleManifest(
-			ModulesManifest(),
-
-			"/Static/Application/manifest.json",
-		);
-
 		const Runtime = RestBundleRuntime(
-			Manifest,
+			ValidateRestBundleManifest(
+				ModulesManifest(),
+
+				"/Static/Application/manifest.json",
+			),
 
 			"/Static/Application/manifest.json",
 		);

@@ -167,7 +167,7 @@ interface CommentServiceLike {
 	unregisterCommentController?: (UniqueOwner?: string) => void;
 
 	updateComments?: (
-		OwnerId: string,
+		OwnerID: string,
 
 		Event: {
 			added: unknown[];
@@ -182,7 +182,7 @@ interface CommentServiceLike {
 
 	setWorkspaceComments?: (UniqueOwner: string, Threads: unknown[]) => void;
 
-	updateCommentingRanges?: (OwnerId: string, ResourceHints?: unknown) => void;
+	updateCommentingRanges?: (OwnerID: string, ResourceHints?: unknown) => void;
 
 	setCurrentCommentThread?: (Thread: unknown) => void;
 
@@ -312,7 +312,7 @@ const CocoonNotify = async (
 };
 
 /** Dispatches one custom DOM event when a window is available. */
-const DispatchDom = (Name: string, Detail: unknown): void => {
+const DispatchDOM = (Name: string, Detail: unknown): void => {
 	try {
 		if (typeof window !== "undefined" && window.dispatchEvent) {
 			window.dispatchEvent(new CustomEvent(Name, { detail: Detail }));
@@ -571,9 +571,9 @@ const DocumentVersionOf = (Resource: unknown): string => {
 
 		// The model id distinguishes a closed and reopened document whose
 		// version counter restarted at the same value.
-		const Id = typeof Model?.id === "string" ? Model.id : "";
+		const ID = typeof Model?.id === "string" ? Model.id : "";
 
-		return `${Id}:${String(Version)}`;
+		return `${ID}:${String(Version)}`;
 	} catch {
 		return "";
 	}
@@ -953,7 +953,7 @@ const ControllerBridgeOf = (Controller: CommentControllerMirror): any => ({
 
 		Range: unknown,
 
-		EditorId?: unknown,
+		EditorID?: unknown,
 	) => {
 		await CocoonRequest("ExtHostComments$createCommentThreadTemplate", [
 			Number(Controller.handle),
@@ -962,14 +962,14 @@ const ControllerBridgeOf = (Controller: CommentControllerMirror): any => ({
 
 			Range,
 
-			EditorId,
+			EditorID,
 		]);
 	},
-	deleteCommentThreadMain: (ThreadId: string) => {
-		let ThreadHandle = ThreadId;
+	deleteCommentThreadMain: (ThreadID: string) => {
+		let ThreadHandle = ThreadID;
 
 		for (const [Handle, Raw] of Controller.threads) {
-			if (NormalizeThreadRaw(Raw).threadId === ThreadId) {
+			if (NormalizeThreadRaw(Raw).threadId === ThreadID) {
 				ThreadHandle = Handle;
 
 				break;
@@ -1249,7 +1249,7 @@ const ActivateThread = (
 		}
 	}
 
-	DispatchDom("cel:comments:active-thread", {
+	DispatchDOM("cel:comments:active-thread", {
 		controllerHandle: Controller.handle,
 		thread: Raw,
 		threadHandle: ThreadHandle,
@@ -1640,7 +1640,7 @@ export default async (Dependencies: {
 
 					(Event as CustomEvent).detail ?? {},
 				).then((Answer) =>
-					DispatchDom("cel:comments:commenting-ranges", Answer),
+					DispatchDOM("cel:comments:commenting-ranges", Answer),
 				);
 			},
 		);
@@ -1714,7 +1714,7 @@ export default async (Dependencies: {
 
 					(Event as CustomEvent).detail ?? {},
 				).then((Answer) =>
-					DispatchDom("cel:comments:reaction-toggled", Answer),
+					DispatchDOM("cel:comments:reaction-toggled", Answer),
 				);
 			},
 		);

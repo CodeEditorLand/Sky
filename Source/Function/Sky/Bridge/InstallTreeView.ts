@@ -34,8 +34,8 @@
  *   or a batch `{ views: [...] }`; `cel:tree-view:dispose` clears
  *   `dataProvider`; `cel:tree-view:refresh` is owned by `Bridge.ts` (it calls
  *   `treeView.refresh()` directly) and is not re-handled here.
- * - `ApplyTreeViewUiState(GetServices, Channel, Payload)` (from
- *   `InstallTreeView/Function/ApplyTreeViewUiState.ts`) applies
+ * - `ApplyTreeViewUIState(GetServices, Channel, Payload)` (from
+ *   `InstallTreeView/Function/ApplyTreeViewUIState.ts`) applies
  *   `sky://tree-view/set-badge`, `set-message`, `set-title`, `restore-state`,
  *   `node-expanded` and `selection-changed` to the live workbench tree view;
  *   `RevealTreeViewItem` (from `InstallTreeView/Function/RevealTreeViewItem.ts`)
@@ -66,6 +66,6 @@ export { default as SetTreeViewSelection } from "./InstallTreeView/Function/SetT
 
 export { default as RevealTreeViewItem } from "./InstallTreeView/Function/RevealTreeViewItem.js";
 
-export { default as ApplyTreeViewUiState } from "./InstallTreeView/Function/ApplyTreeViewUiState.js";
+export { default as ApplyTreeViewUIState } from "./InstallTreeView/Function/ApplyTreeViewUIState.js";
 
 export { default } from "./InstallTreeView/Function/InstallTreeView.js";

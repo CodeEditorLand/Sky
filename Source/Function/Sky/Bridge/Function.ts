@@ -6,7 +6,7 @@
 
 export { default as CreateTauriBridge } from "./Function/CreateTauriBridge.js";
 
-export { default as CreateGrpcBridge } from "./Function/CreateGrpcBridge.js";
+export { default as CreategRPCBridge } from "./Function/CreategRPCBridge.js";
 
 export { default as CreateBrowserBridge } from "./Function/CreateBrowserBridge.js";
 

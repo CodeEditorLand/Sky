@@ -45,7 +45,7 @@ import InstallProgressTerminalWorkSpace from "../Source/Function/Sky/Bridge/Inst
 import {
 	CreateFakeBridge,
 	Flush,
-	InstallFakeDom,
+	InstallFakeDOM,
 	InstallFakeServices,
 	InstallFakeTauri,
 } from "./FakeBridge.js";
@@ -110,7 +110,7 @@ const OrphanProvider = Read(
 );
 
 const BuildInstall = async () => {
-	const { Dispatched } = InstallFakeDom();
+	const { Dispatched } = InstallFakeDOM();
 
 	const { Calls } = InstallFakeTauri();
 

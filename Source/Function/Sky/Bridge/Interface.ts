@@ -6,4 +6,4 @@
 
 export type { default as RendererBridge } from "./Interface/RendererBridge.js";
 
-export type { default as GrpcRendererClient } from "./Interface/GrpcRendererClient.js";
+export type { default as gRPCRendererClient } from "./Interface/gRPCRendererClient.js";

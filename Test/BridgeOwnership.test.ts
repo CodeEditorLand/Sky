@@ -183,7 +183,7 @@ describe("Sky bridge channel ownership and wiring", () => {
 
 		expect(BridgeSource).toContain("tree.releaseDragOperation");
 
-		expect(BridgeSource).toContain("InstallTreeViewDom");
+		expect(BridgeSource).toContain("InstallTreeViewDOM");
 	});
 
 	it("output channel creation is live when the registry is exposed", () => {

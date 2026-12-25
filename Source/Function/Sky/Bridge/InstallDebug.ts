@@ -383,12 +383,12 @@ const MatchFunction = (Bp: any, Record: BreakpointRecord): boolean => {
 
 /** Whether an existing data breakpoint matches a payload record. */
 const MatchData = (Bp: any, Record: BreakpointRecord): boolean => {
-	const DataId = String(
+	const DataID = String(
 		Record?.dataId ?? Record?.src?.dataId ?? Record?.src?.address ?? "",
 	);
 
-	if (DataId) {
-		return String(Bp?.src?.dataId ?? Bp?.dataId ?? "") === DataId;
+	if (DataID) {
+		return String(Bp?.src?.dataId ?? Bp?.dataId ?? "") === DataID;
 	}
 
 	const Label = String(Record?.label ?? Record?.description ?? "");
@@ -429,21 +429,21 @@ export default async (Dependencies: {
 
 			const SourceGroups = new Map<string, { Raw: any[]; Uri: any }>();
 
-			const Functions: Array<{ Id: string | undefined; Opts: any }> = [];
+			const Functions: Array<{ ID: string | undefined; Opts: any }> = [];
 
-			const Data: Array<{ Id: string | undefined; Opts: any }> = [];
+			const Data: Array<{ ID: string | undefined; Opts: any }> = [];
 
 			for (const Record of Records) {
 				const Kind = BreakpointKind(Record);
 
-				const Id =
+				const ID =
 					typeof Record.id === "string" && Record.id.length > 0
 						? Record.id
 						: undefined;
 
 				if (Kind === "function") {
 					Functions.push({
-						Id,
+						ID,
 						Opts: {
 							condition: Record.condition,
 							enabled: Record.enabled !== false,
@@ -459,7 +459,7 @@ export default async (Dependencies: {
 
 				if (Kind === "data") {
 					Data.push({
-						Id,
+						ID,
 						Opts: {
 							accessType: Record.accessType,
 							accessTypes: Record.accessTypes,
@@ -520,7 +520,7 @@ export default async (Dependencies: {
 					condition: Record.condition,
 					enabled: Record.enabled !== false,
 					hitCondition: Record.hitCondition,
-					id: Id,
+					id: ID,
 					lineNumber: Position.Line + 1,
 					logMessage: Record.logMessage,
 					mode: Record.mode,
@@ -538,17 +538,17 @@ export default async (Dependencies: {
 			}
 
 			if (typeof DebugService.addFunctionBreakpoint === "function") {
-				for (const { Id, Opts } of Functions) {
+				for (const { ID, Opts } of Functions) {
 					void Promise.resolve(
-						DebugService.addFunctionBreakpoint(Opts, Id),
+						DebugService.addFunctionBreakpoint(Opts, ID),
 					).catch(() => {});
 				}
 			}
 
 			if (typeof DebugService.addDataBreakpoint === "function") {
-				for (const { Id, Opts } of Data) {
+				for (const { ID, Opts } of Data) {
 					void Promise.resolve(
-						DebugService.addDataBreakpoint(Opts, Id),
+						DebugService.addDataBreakpoint(Opts, ID),
 					).catch(() => {});
 				}
 			}
@@ -580,11 +580,11 @@ export default async (Dependencies: {
 
 			const ExistingData: any[] = Model?.getDataBreakpoints?.() ?? [];
 
-			const RemoveIds = new Set<string>();
+			const RemoveIDs = new Set<string>();
 
-			const RemoveFunctionIds = new Set<string>();
+			const RemoveFunctionIDs = new Set<string>();
 
-			const RemoveDataIds = new Set<string>();
+			const RemoveDataIDs = new Set<string>();
 
 			for (const Record of Records) {
 				const Declared = String(
@@ -598,25 +598,25 @@ export default async (Dependencies: {
 						? (Declared as "source" | "function" | "data")
 						: BreakpointKind(Record);
 
-				const Id =
+				const ID =
 					typeof Record.id === "string" && Record.id.length > 0
 						? Record.id
 						: undefined;
 
 				if (Kind === "function") {
-					let MatchedById = false;
+					let MatchedByID = false;
 
-					if (Id) {
-						RemoveFunctionIds.add(Id);
+					if (ID) {
+						RemoveFunctionIDs.add(ID);
 
 						for (const Bp of ExistingFunctions) {
-							if (Bp?.getId?.() === Id) {
-								MatchedById = true;
+							if (Bp?.getId?.() === ID) {
+								MatchedByID = true;
 							}
 						}
 					}
 
-					if (!MatchedById) {
+					if (!MatchedByID) {
 						const Matches = ExistingFunctions.filter((Bp) =>
 							MatchFunction(Bp, Record),
 						);
@@ -625,7 +625,7 @@ export default async (Dependencies: {
 							const Found = Matches[0]?.getId?.();
 
 							if (typeof Found === "string" && Found.length > 0) {
-								RemoveFunctionIds.add(Found);
+								RemoveFunctionIDs.add(Found);
 							}
 						}
 					}
@@ -634,19 +634,19 @@ export default async (Dependencies: {
 				}
 
 				if (Kind === "data") {
-					let MatchedById = false;
+					let MatchedByID = false;
 
-					if (Id) {
-						RemoveDataIds.add(Id);
+					if (ID) {
+						RemoveDataIDs.add(ID);
 
 						for (const Bp of ExistingData) {
-							if (Bp?.getId?.() === Id) {
-								MatchedById = true;
+							if (Bp?.getId?.() === ID) {
+								MatchedByID = true;
 							}
 						}
 					}
 
-					if (!MatchedById) {
+					if (!MatchedByID) {
 						const Matches = ExistingData.filter((Bp) =>
 							MatchData(Bp, Record),
 						);
@@ -655,7 +655,7 @@ export default async (Dependencies: {
 							const Found = Matches[0]?.getId?.();
 
 							if (typeof Found === "string" && Found.length > 0) {
-								RemoveDataIds.add(Found);
+								RemoveDataIDs.add(Found);
 							}
 						}
 					}
@@ -663,19 +663,19 @@ export default async (Dependencies: {
 					continue;
 				}
 
-				let MatchedById = false;
+				let MatchedByID = false;
 
 				for (const Bp of Existing) {
-					if (Id && Bp?.getId?.() === Id) {
-						MatchedById = true;
+					if (ID && Bp?.getId?.() === ID) {
+						MatchedByID = true;
 
-						RemoveIds.add(Id);
+						RemoveIDs.add(ID);
 
 						continue;
 					}
 				}
 
-				if (!MatchedById) {
+				if (!MatchedByID) {
 					const Matches = Existing.filter((Bp) =>
 						MatchSource(Services, Bp, Record),
 					);
@@ -684,27 +684,27 @@ export default async (Dependencies: {
 						const Found = Matches[0]?.getId?.();
 
 						if (typeof Found === "string" && Found.length > 0) {
-							RemoveIds.add(Found);
+							RemoveIDs.add(Found);
 						}
 					}
 				}
 
-				if (Id) {
-					RemoveIds.add(Id);
+				if (ID) {
+					RemoveIDs.add(ID);
 
 					// A bare `{ id }` record (no kind/uri) may name a
 					// function or data breakpoint: route it to that list
 					// when the model holds it there.
 					if (!Declared) {
 						for (const Bp of ExistingFunctions) {
-							if (Bp?.getId?.() === Id) {
-								RemoveFunctionIds.add(Id);
+							if (Bp?.getId?.() === ID) {
+								RemoveFunctionIDs.add(ID);
 							}
 						}
 
 						for (const Bp of ExistingData) {
-							if (Bp?.getId?.() === Id) {
-								RemoveDataIds.add(Id);
+							if (Bp?.getId?.() === ID) {
+								RemoveDataIDs.add(ID);
 							}
 						}
 					}
@@ -712,32 +712,32 @@ export default async (Dependencies: {
 			}
 
 			if (
-				RemoveIds.size > 0 &&
+				RemoveIDs.size > 0 &&
 				typeof DebugService.removeBreakpoints === "function"
 			) {
 				void Promise.resolve(
-					DebugService.removeBreakpoints([...RemoveIds]),
+					DebugService.removeBreakpoints([...RemoveIDs]),
 				).catch(() => {});
 			}
 
 			if (
-				RemoveFunctionIds.size > 0 &&
+				RemoveFunctionIDs.size > 0 &&
 				typeof DebugService.removeFunctionBreakpoints === "function"
 			) {
-				for (const Id of RemoveFunctionIds) {
+				for (const ID of RemoveFunctionIDs) {
 					void Promise.resolve(
-						DebugService.removeFunctionBreakpoints(Id),
+						DebugService.removeFunctionBreakpoints(ID),
 					).catch(() => {});
 				}
 			}
 
 			if (
-				RemoveDataIds.size > 0 &&
+				RemoveDataIDs.size > 0 &&
 				typeof DebugService.removeDataBreakpoints === "function"
 			) {
-				for (const Id of RemoveDataIds) {
+				for (const ID of RemoveDataIDs) {
 					void Promise.resolve(
-						DebugService.removeDataBreakpoints(Id),
+						DebugService.removeDataBreakpoints(ID),
 					).catch(() => {});
 				}
 			}

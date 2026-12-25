@@ -41,7 +41,7 @@ import {
 	CreateFakeBridge,
 	CreateFakeURI,
 	Flush,
-	InstallFakeDom,
+	InstallFakeDOM,
 	InstallFakeServices,
 	InstallFakeTauri,
 } from "./FakeBridge.js";
@@ -68,7 +68,7 @@ const DispatchMatch = Read(
 );
 
 const BuildInstall = async () => {
-	const { Dispatched, Window } = InstallFakeDom();
+	const { Dispatched, Window } = InstallFakeDOM();
 
 	const Snapshot = {
 		activeThread: { controllerHandle: "c1", threadHandle: "t1" },

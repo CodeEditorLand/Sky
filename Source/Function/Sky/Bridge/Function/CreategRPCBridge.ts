@@ -1,12 +1,12 @@
 /**
- * # Sky/Source/Function/Sky/Bridge/Function/CreateGrpcBridge.ts: builds the RendererService bridge.
+ * # Sky/Source/Function/Sky/Bridge/Function/CreategRPCBridge.ts: builds the RendererService bridge.
  *
- * @module Bridge/Function/CreateGrpcBridge
+ * @module Bridge/Function/CreategRPCBridge
  */
 
 import { WindRoute } from "@codeeditorland/wind/Target/Configuration/Route.js";
 
-import type GrpcRendererClient from "../Interface/GrpcRendererClient.js";
+import type gRPCRendererClient from "../Interface/gRPCRendererClient.js";
 
 import type RendererBridge from "../Interface/RendererBridge.js";
 
@@ -17,7 +17,7 @@ import ResolveTauriInvoke from "./ResolveTauriInvoke.js";
  * `WindowBuild` initialization script (`window.__LAND_GRPC_*`), a host object,
  * or the process environment. The token never comes from the page URL.
  */
-function ResolveGrpcClientOptions(): Record<string, unknown> | undefined {
+function ResolvegRPCClientOptions(): Record<string, unknown> | undefined {
 	try {
 		const Host = globalThis as {
 			__LAND_GRPC_ENDPOINT__?: unknown;
@@ -80,15 +80,15 @@ function ResolveGrpcClientOptions(): Record<string, unknown> | undefined {
 }
 
 /** Load Wind's RendererService client only when the gRPC bridge is actually selected. */
-async function LoadGrpcRendererClient(): Promise<GrpcRendererClient> {
+async function LoadgRPCRendererClient(): Promise<gRPCRendererClient> {
 	const Module =
-		(await import("@codeeditorland/wind/Target/Service/GrpcChannelClient.js")) as {
-			CreateGrpcChannelClient: (
+		(await import("@codeeditorland/wind/Target/Service/gRPCChannelClient.js")) as {
+			CreategRPCChannelClient: (
 				Options?: Record<string, unknown>,
-			) => GrpcRendererClient;
+			) => gRPCRendererClient;
 		};
 
-	return Module.CreateGrpcChannelClient(ResolveGrpcClientOptions());
+	return Module.CreategRPCChannelClient(ResolvegRPCClientOptions());
 }
 
 /**
@@ -98,24 +98,24 @@ async function LoadGrpcRendererClient(): Promise<GrpcRendererClient> {
  * back to the Tauri host when present (VineGRPC on Tauri) or to `Call` with
  * the command name.
  */
-export default function CreateGrpcBridge(
-	Client?: GrpcRendererClient | (() => Promise<GrpcRendererClient>),
+export default function CreategRPCBridge(
+	Client?: gRPCRendererClient | (() => Promise<gRPCRendererClient>),
 ): RendererBridge {
-	let Resolved: GrpcRendererClient | undefined;
+	let Resolved: gRPCRendererClient | undefined;
 
-	let Pending: Promise<GrpcRendererClient> | undefined;
+	let Pending: Promise<gRPCRendererClient> | undefined;
 
 	let Stream:
-		ReturnType<NonNullable<GrpcRendererClient["OpenStream"]>> | undefined;
+		ReturnType<NonNullable<gRPCRendererClient["OpenStream"]>> | undefined;
 
-	const GetClient = async (): Promise<GrpcRendererClient> => {
+	const GetClient = async (): Promise<gRPCRendererClient> => {
 		if (Resolved) return Resolved;
 
 		if (!Pending) {
 			Pending =
 				typeof Client === "function"
 					? Client()
-					: Promise.resolve(Client ?? LoadGrpcRendererClient());
+					: Promise.resolve(Client ?? LoadgRPCRendererClient());
 		}
 
 		Resolved = await Pending;

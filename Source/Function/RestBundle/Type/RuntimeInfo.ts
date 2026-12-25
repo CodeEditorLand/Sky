@@ -34,7 +34,7 @@ export default interface RestBundleRuntimeInfo {
 	readonly Entry: string;
 
 	/** Absolute URL path of the entry chunk (`Base + Entry`). */
-	readonly EntryUrl: string;
+	readonly EntryURL: string;
 
 	/** `_VSCODE_FILE_ROOT` value (ends in `/`). */
 	readonly VscodeFileRoot: string;

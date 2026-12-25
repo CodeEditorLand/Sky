@@ -287,7 +287,7 @@ export default async (Dependencies: {
 	let RequestSequence = 0;
 
 	/** A unique request id for `language:cancelRequest`. */
-	const NextRequestId = (): string => {
+	const NextRequestID = (): string => {
 		RequestSequence += 1;
 
 		return `sky-language-${Date.now().toString(36)}-${RequestSequence.toString(36)}`;
@@ -307,7 +307,7 @@ export default async (Dependencies: {
 
 		RefreshMetadataThrottled();
 
-		const RequestId = NextRequestId();
+		const RequestID = NextRequestID();
 
 		let Subscription: any = null;
 
@@ -318,7 +318,7 @@ export default async (Dependencies: {
 						(): void => {
 							void Invoke("MountainIPCInvoke", {
 								method: "language:cancelRequest",
-								params: [{ requestId: RequestId }],
+								params: [{ requestId: RequestID }],
 							}).catch(() => {});
 						},
 					);
@@ -329,7 +329,7 @@ export default async (Dependencies: {
 
 			const Response = await Invoke("MountainIPCInvoke", {
 				method: Method,
-				params: [{ ...Payload, requestId: RequestId }],
+				params: [{ ...Payload, requestId: RequestID }],
 			});
 
 			if (TokenAny?.isCancellationRequested) return null;
@@ -402,11 +402,11 @@ export default async (Dependencies: {
 
 		Handle: number | undefined,
 
-		Id: unknown,
+		ID: unknown,
 	): void => {
-		if (Handle === undefined || Id === undefined || Id === null) return;
+		if (Handle === undefined || ID === undefined || ID === null) return;
 
-		InvokeNotification(Method, { handle: Handle, id: Id });
+		InvokeNotification(Method, { handle: Handle, id: ID });
 	};
 
 	/** Invokes a Mountain resolve channel with the provider handle and id. */
@@ -417,14 +417,14 @@ export default async (Dependencies: {
 
 		Field: string,
 
-		Id: unknown,
+		ID: unknown,
 
 		Token: any,
 	): Promise<any> => {
-		if (Handle === undefined || Id === undefined || Id === null)
+		if (Handle === undefined || ID === undefined || ID === null)
 			return null;
 
-		return InvokeFeature(Method, { handle: Handle, [Field]: Id }, Token);
+		return InvokeFeature(Method, { handle: Handle, [Field]: ID }, Token);
 	};
 
 	/** The model's URI string, or `""` when absent. */
@@ -920,7 +920,7 @@ export default async (Dependencies: {
 	const PreviousSemanticResultOf = (
 		Key: string,
 
-		LastResultId: any,
+		LastResultID: any,
 	): { handle?: number; raw: string | null } => {
 		const State = SemanticTokenStates.get(Key);
 
@@ -928,13 +928,13 @@ export default async (Dependencies: {
 			!State ||
 			State.resultId === "" ||
 			State.rawResultId === "" ||
-			LastResultId === undefined ||
-			LastResultId === null
+			LastResultID === undefined ||
+			LastResultID === null
 		) {
 			return { raw: null };
 		}
 
-		const Last = String(LastResultId);
+		const Last = String(LastResultID);
 
 		if (Last !== State.resultId && Last !== State.rawResultId) {
 			return { raw: null };
@@ -951,7 +951,7 @@ export default async (Dependencies: {
 	const RequestSemanticTokens = (
 		Key: string,
 
-		PreviousResultId: string | null,
+		PreviousResultID: string | null,
 
 		Handle?: number,
 	): void => {
@@ -962,7 +962,7 @@ export default async (Dependencies: {
 
 			phase: "TokensRequested",
 
-			previousResultId: PreviousResultId,
+			previousResultId: PreviousResultID,
 
 			rawResultId: Previous?.rawResultId ?? "",
 
@@ -976,33 +976,33 @@ export default async (Dependencies: {
 	const CacheSemanticTokens = (
 		Key: string,
 
-		RawResultId: string | null,
+		RawResultID: string | null,
 
-		ResultId: string | null,
+		ResultID: string | null,
 
 		Handle: number | undefined,
 
 		Tokens: any,
 
-		PreviousResultId: string | null,
+		PreviousResultID: string | null,
 	): void => {
 		const State: SemanticTokenState = {
 			handle: Handle,
 
 			phase: "Provided",
 
-			previousResultId: PreviousResultId,
+			previousResultId: PreviousResultID,
 
-			rawResultId: RawResultId ?? "",
+			rawResultId: RawResultID ?? "",
 
-			resultId: ResultId ?? "",
+			resultId: ResultID ?? "",
 
 			tokens: Tokens,
 		};
 
 		SemanticTokenStates.set(Key, State);
 
-		if (RawResultId !== null && ResultId !== null) State.phase = "Cached";
+		if (RawResultID !== null && ResultID !== null) State.phase = "Cached";
 	};
 
 	/** Convert a Monaco color object or array to the ext-host RGBA tuple. */
@@ -1489,9 +1489,9 @@ export default async (Dependencies: {
 				resolveCompletionItem: async (Item: any, Token: any) => {
 					const Handle = ProviderHandleOf(Item);
 
-					const Id = Item?._id ?? Item?.x;
+					const ID = Item?._id ?? Item?.x;
 
-					if (Handle === undefined || Id === undefined) return Item;
+					if (Handle === undefined || ID === undefined) return Item;
 
 					const Response = await ResolveItem(
 						"language:resolveCompletionItem",
@@ -1500,7 +1500,7 @@ export default async (Dependencies: {
 
 						"id",
 
-						Id,
+						ID,
 
 						Token,
 					);
@@ -1792,9 +1792,9 @@ export default async (Dependencies: {
 				resolveCodeAction: async (Action: any, Token: any) => {
 					const Handle = ProviderHandleOf(Action);
 
-					const Id = Action?.cacheId ?? Action?._cacheId;
+					const ID = Action?.cacheId ?? Action?._cacheId;
 
-					if (Handle === undefined || Id === undefined) return Action;
+					if (Handle === undefined || ID === undefined) return Action;
 
 					const Response = await ResolveItem(
 						"language:resolveCodeAction",
@@ -1803,7 +1803,7 @@ export default async (Dependencies: {
 
 						"id",
 
-						Id,
+						ID,
 
 						Token,
 					);
@@ -2182,9 +2182,9 @@ export default async (Dependencies: {
 				resolveInlayHint: async (Hint: any, Token: any) => {
 					const Handle = ProviderHandleOf(Hint);
 
-					const Id = Hint?.cacheId;
+					const ID = Hint?.cacheId;
 
-					if (Handle === undefined || Id === undefined) return Hint;
+					if (Handle === undefined || ID === undefined) return Hint;
 
 					const Response = await ResolveItem(
 						"language:resolveInlayHint",
@@ -2193,7 +2193,7 @@ export default async (Dependencies: {
 
 						"id",
 
-						Id,
+						ID,
 
 						Token,
 					);
@@ -2257,7 +2257,7 @@ export default async (Dependencies: {
 				provideDocumentSemanticTokens: async (
 					Model: any,
 
-					LastResultId: any,
+					LastResultID: any,
 
 					Token: any,
 				) => {
@@ -2272,7 +2272,7 @@ export default async (Dependencies: {
 					const Previous = PreviousSemanticResultOf(
 						Key,
 
-						LastResultId,
+						LastResultID,
 					);
 
 					RequestSemanticTokens(
@@ -2297,42 +2297,42 @@ export default async (Dependencies: {
 
 					const ProviderHandle = ProviderHandleOf(Response);
 
-					const RawResultId =
+					const RawResultID =
 						Normalized &&
 						Normalized.resultId !== undefined &&
 						Normalized.resultId !== null
 							? String(Normalized.resultId)
 							: null;
 
-					let ResultId: string | null = RawResultId;
+					let ResultID: string | null = RawResultID;
 
 					if (
 						Normalized &&
-						RawResultId !== null &&
+						RawResultID !== null &&
 						ProviderHandle !== undefined
 					) {
 						// The extHost result id is per-provider-adapter (it
 						// restarts at 1 for each handle), so scope it with the
 						// provider handle to keep wildcard results unique.
-						const ScopedResultId = `${ProviderHandle}:${RawResultId}`;
+						const ScopedResultID = `${ProviderHandle}:${RawResultID}`;
 
 						SemanticTokenHandles.set(
-							ScopedResultId,
+							ScopedResultID,
 
 							ProviderHandle,
 						);
 
-						Normalized.resultId = ScopedResultId;
+						Normalized.resultId = ScopedResultID;
 
-						ResultId = ScopedResultId;
+						ResultID = ScopedResultID;
 					}
 
 					CacheSemanticTokens(
 						Key,
 
-						RawResultId,
+						RawResultID,
 
-						ResultId,
+						ResultID,
 
 						ProviderHandle,
 
@@ -2344,10 +2344,10 @@ export default async (Dependencies: {
 					return Normalized;
 				},
 
-				releaseDocumentSemanticTokens: (ResultId: any) => {
-					if (ResultId === undefined || ResultId === null) return;
+				releaseDocumentSemanticTokens: (ResultID: any) => {
+					if (ResultID === undefined || ResultID === null) return;
 
-					const Key = String(ResultId);
+					const Key = String(ResultID);
 
 					for (const [StateKey, State] of SemanticTokenStates) {
 						if (State.resultId === Key) {
@@ -2357,14 +2357,14 @@ export default async (Dependencies: {
 
 					let ProviderHandle = SemanticTokenHandles.get(Key);
 
-					let ReleaseId: any = /^\d+$/.test(Key) ? Number(Key) : Key;
+					let ReleaseID: any = /^\d+$/.test(Key) ? Number(Key) : Key;
 
 					const Scoped = /^(\d+):(.+)$/.exec(Key);
 
 					if (Scoped) {
 						ProviderHandle = Number(Scoped[1]);
 
-						ReleaseId = /^\d+$/.test(Scoped[2]!)
+						ReleaseID = /^\d+$/.test(Scoped[2]!)
 							? Number(Scoped[2])
 							: Scoped[2];
 					}
@@ -2378,7 +2378,7 @@ export default async (Dependencies: {
 
 						ProviderHandle,
 
-						ReleaseId,
+						ReleaseID,
 					);
 				},
 			},
@@ -2442,7 +2442,7 @@ export default async (Dependencies: {
 
 					const ProviderHandle = ProviderHandleOf(Response);
 
-					const RawResultId =
+					const RawResultID =
 						Normalized &&
 						Normalized.resultId !== undefined &&
 						Normalized.resultId !== null
@@ -2452,9 +2452,9 @@ export default async (Dependencies: {
 					CacheSemanticTokens(
 						Key,
 
-						RawResultId,
+						RawResultID,
 
-						RawResultId,
+						RawResultID,
 
 						ProviderHandle,
 
@@ -2725,9 +2725,9 @@ export default async (Dependencies: {
 				resolveLink: async (Link: any, Token: any) => {
 					const Handle = ProviderHandleOf(Link);
 
-					const Id = Link?.cacheId;
+					const ID = Link?.cacheId;
 
-					if (Handle === undefined || Id === undefined) return Link;
+					if (Handle === undefined || ID === undefined) return Link;
 
 					const Response = await ResolveItem(
 						"language:resolveDocumentLink",
@@ -2736,7 +2736,7 @@ export default async (Dependencies: {
 
 						"id",
 
-						Id,
+						ID,
 
 						Token,
 					);
@@ -2870,9 +2870,9 @@ export default async (Dependencies: {
 				resolveDocumentDropEdit: async (Edit: any, Token: any) => {
 					const Handle = ProviderHandleOf(Edit);
 
-					const Id = Edit?._cacheId;
+					const ID = Edit?._cacheId;
 
-					if (Handle === undefined || Id === undefined) return Edit;
+					if (Handle === undefined || ID === undefined) return Edit;
 
 					const Response = await ResolveItem(
 						"language:resolveDropEdit",
@@ -2881,7 +2881,7 @@ export default async (Dependencies: {
 
 						"id",
 
-						Id,
+						ID,
 
 						Token,
 					);
@@ -3005,9 +3005,9 @@ export default async (Dependencies: {
 				resolveDocumentPasteEdit: async (Edit: any, Token: any) => {
 					const Handle = ProviderHandleOf(Edit);
 
-					const Id = Edit?._cacheId;
+					const ID = Edit?._cacheId;
 
-					if (Handle === undefined || Id === undefined) return Edit;
+					if (Handle === undefined || ID === undefined) return Edit;
 
 					const Response = await ResolveItem(
 						"language:resolvePasteEdit",
@@ -3016,7 +3016,7 @@ export default async (Dependencies: {
 
 						"id",
 
-						Id,
+						ID,
 
 						Token,
 					);
@@ -3377,7 +3377,7 @@ export default async (Dependencies: {
 	 */
 	let LastWorkspaceSymbolHandle: number | undefined;
 
-	let LastWorkspaceSymbolCacheId: any;
+	let LastWorkspaceSymbolCacheID: any;
 
 	const WorkspaceSymbolProvider = {
 		provideWorkspaceSymbols: async (Query: any, Token: any) => {
@@ -3386,12 +3386,12 @@ export default async (Dependencies: {
 
 				LastWorkspaceSymbolHandle,
 
-				LastWorkspaceSymbolCacheId,
+				LastWorkspaceSymbolCacheID,
 			);
 
 			LastWorkspaceSymbolHandle = undefined;
 
-			LastWorkspaceSymbolCacheId = undefined;
+			LastWorkspaceSymbolCacheID = undefined;
 
 			const Response = await InvokeFeature(
 				"language:provideWorkspaceSymbols",
@@ -3415,7 +3415,7 @@ export default async (Dependencies: {
 
 			LastWorkspaceSymbolHandle = ProviderHandle;
 
-			LastWorkspaceSymbolCacheId = Response.cacheId;
+			LastWorkspaceSymbolCacheID = Response.cacheId;
 
 			return ReviveUris(
 				Symbols.map((Symbol: any) =>
@@ -3505,14 +3505,14 @@ export default async (Dependencies: {
 		provideIncomingCalls: async (Item: any, Token: any) => {
 			const Handle = ProviderHandleOf(Item);
 
-			const SessionId = Item?._sessionId;
+			const SessionID = Item?._sessionId;
 
-			const ItemId = Item?._itemId;
+			const ItemID = Item?._itemId;
 
 			if (
 				Handle === undefined ||
-				SessionId === undefined ||
-				ItemId === undefined
+				SessionID === undefined ||
+				ItemID === undefined
 			) {
 				return undefined;
 			}
@@ -3521,7 +3521,7 @@ export default async (Dependencies: {
 				await InvokeFeature(
 					"language:provideCallHierarchyIncomingCalls",
 
-					{ handle: Handle, itemId: ItemId, sessionId: SessionId },
+					{ handle: Handle, itemId: ItemID, sessionId: SessionID },
 
 					Token,
 				),
@@ -3537,14 +3537,14 @@ export default async (Dependencies: {
 		provideOutgoingCalls: async (Item: any, Token: any) => {
 			const Handle = ProviderHandleOf(Item);
 
-			const SessionId = Item?._sessionId;
+			const SessionID = Item?._sessionId;
 
-			const ItemId = Item?._itemId;
+			const ItemID = Item?._itemId;
 
 			if (
 				Handle === undefined ||
-				SessionId === undefined ||
-				ItemId === undefined
+				SessionID === undefined ||
+				ItemID === undefined
 			) {
 				return undefined;
 			}
@@ -3553,7 +3553,7 @@ export default async (Dependencies: {
 				await InvokeFeature(
 					"language:provideCallHierarchyOutgoingCalls",
 
-					{ handle: Handle, itemId: ItemId, sessionId: SessionId },
+					{ handle: Handle, itemId: ItemID, sessionId: SessionID },
 
 					Token,
 				),
@@ -3619,14 +3619,14 @@ export default async (Dependencies: {
 		provideSubtypes: async (Item: any, Token: any) => {
 			const Handle = ProviderHandleOf(Item);
 
-			const SessionId = Item?._sessionId;
+			const SessionID = Item?._sessionId;
 
-			const ItemId = Item?._itemId;
+			const ItemID = Item?._itemId;
 
 			if (
 				Handle === undefined ||
-				SessionId === undefined ||
-				ItemId === undefined
+				SessionID === undefined ||
+				ItemID === undefined
 			) {
 				return undefined;
 			}
@@ -3635,7 +3635,7 @@ export default async (Dependencies: {
 				await InvokeFeature(
 					"language:provideTypeHierarchySubtypes",
 
-					{ handle: Handle, itemId: ItemId, sessionId: SessionId },
+					{ handle: Handle, itemId: ItemID, sessionId: SessionID },
 
 					Token,
 				),
@@ -3645,14 +3645,14 @@ export default async (Dependencies: {
 		provideSupertypes: async (Item: any, Token: any) => {
 			const Handle = ProviderHandleOf(Item);
 
-			const SessionId = Item?._sessionId;
+			const SessionID = Item?._sessionId;
 
-			const ItemId = Item?._itemId;
+			const ItemID = Item?._itemId;
 
 			if (
 				Handle === undefined ||
-				SessionId === undefined ||
-				ItemId === undefined
+				SessionID === undefined ||
+				ItemID === undefined
 			) {
 				return undefined;
 			}
@@ -3661,7 +3661,7 @@ export default async (Dependencies: {
 				await InvokeFeature(
 					"language:provideTypeHierarchySupertypes",
 
-					{ handle: Handle, itemId: ItemId, sessionId: SessionId },
+					{ handle: Handle, itemId: ItemID, sessionId: SessionID },
 
 					Token,
 				),

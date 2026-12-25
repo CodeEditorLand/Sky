@@ -19,8 +19,8 @@
  * - Also installs the wildcard Monaco language-feature providers through `Bridge/InstallLanguageFeatures.ts` (and inline completions through `Bridge/InstallInlineCompletions.ts`); both are non-fatal and forward to Mountain's `language:*` IPC bridge.
  * - Installs the comment-state mirror and viewlet bridge through `Bridge/InstallComments.ts`: `sky://comments/threads-changed` updates an in-memory controller/thread mirror, fans out `cel:comments:threads-changed`, and (when `__CEL_SERVICES__.Comment`/`CommentService` exposes `ICommentService`) registers bridge controllers and applies `updateComments` so the workbench Comments viewlet paints the mirrored threads. `revealThread` becomes the active/current thread; pre-install state is replayed by fetching Mountain's `sky:comments:snapshot` command on install and `cel:services-ready` (`CommentLoaded` -> `Synced`), and a local `__CEL_COMMENTS_SEED__`/`cel:comments:seed` seed remains supported.
  * - Installs the notebook lifecycle mirror through `Bridge/InstallNotebooks.ts`: `sky://notebook/opened`, `sky://notebook/closed` and `sky://notebook/cell-status-bar` fan out as `cel:notebook:*` DOM events, a `cel:notebook:close` DOM event forwards `{ uri }` to Mountain's `sky:notebook:closed` IPC command, and the installer binds opened notebooks to the workbench notebook services exposed on `__CEL_SERVICES__` and drives save/kernel-source-action/variable/renderer-message requests through Mountain's `sky:notebook:*` IPC commands. `sky://notebook/editor-properties-changed` and `sky://notebook/document-changed` are forwarded to Cocoon (`ExtHostNotebookEditors$acceptEditorPropertiesChanged`/`$acceptEditorViewColumns`, `ExtHostNotebookDocuments$acceptModelChanged`), and workbench `INotebookEditor` selection/visible-range listeners forward directly. The kernel channels `sky://notebook/kernel-registered`/`kernel-updated`/`kernel-removed`/`kernel-affinity` register and update workbench kernels through `INotebookKernelService` (`NotebookKernel`/`NotebookKernelService`), forward execute/cancel to `ExtHostNotebookKernels$executeCells`/`$cancelCells`, mirror selection through `$acceptNotebookAssociation`, and apply kind 8/9 output `rawEvents` to the workbench notebook model.
- * - Sets `window.__CEL_SKY_BRIDGE_CLEANUP__`, which unlistens every registered channel, and calls it on `unload`.
- * - `RendererBridge` (`TauriBridge` default, `GrpcBridge` for
+ * - Sets `window.__CEL_SKY_BRIDGE_CLEANUP__`, which unlistens every registered channel, and calls it on `pagehide` (`unload` is blocked by the Permissions Policy).
+ * - `RendererBridge` (`TauriBridge` default, `gRPCBridge` for
  *   `Transport=VineGRPC|VineGRPCWeb`, `BrowserBridge` for a browser route
  *   without Tauri/gRPC) is selected at route time by `SelectRendererBridge`
  *   from Wind's `SelectTransport(WindRoute)`: the Tauri bridge wraps the host
@@ -29,11 +29,11 @@
  *   `RendererService.Watch`, and the browser bridge uses the
  *   `__LAND_BROWSER_HOST__` hook, a Tauri webview's event listener or DOM
  *   events. `Register` listens through `Renderer.Listen`.
- * - `LoadGrpcRendererClient` reads the renderer endpoint/token/shell injected by
+ * - `LoadgRPCRendererClient` reads the renderer endpoint/token/shell injected by
  *   Mountain's `WindowBuild` (`window.__LAND_GRPC_ENDPOINT__`,
  *   `window.__LAND_GRPC_TOKEN__`, `window.__LAND_GRPC_SHELL__`), a host object
  *   (`__LAND_HOST__.GrpcEndpoint`/`GrpcToken`) or the process environment and
- *   passes them to `CreateGrpcChannelClient({ Endpoint, Token, Shell })`; the
+ *   passes them to `CreategRPCChannelClient({ Endpoint, Token, Shell })`; the
  *   token is never read from the page URL.
  * - The selected host is installed once before workbench boot as
  *   `globalThis.__LAND_HOST__` (the bridge object) with
@@ -918,7 +918,7 @@ const CreateTreeViewDragAndDropController = (
 
 			OperationUuid,
 
-			SourceTreeId,
+			SourceTreeID,
 
 			SourceTreeItemHandles,
 		) {
@@ -952,7 +952,7 @@ const CreateTreeViewDragAndDropController = (
 
 							sourceTreeItemHandles: SourceTreeItemHandles,
 
-							sourceViewId: SourceTreeId,
+							sourceViewId: SourceTreeID,
 
 							targetHandle: Target?.handle,
 
@@ -977,7 +977,7 @@ const CreateTreeViewDragAndDropController = (
  * and the toolbar/selection options before that provider is set, and clears
  * the controller on `cel:tree-view:dispose`.
  */
-const InstallTreeViewDom = (): (() => void) => {
+const InstallTreeViewDOM = (): (() => void) => {
 	if (typeof document === "undefined") return () => {};
 
 	const OnCreate = (Event: Event): void => {
@@ -1316,7 +1316,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// hasHandleDrag/hasHandleDrop, toolbar flags). Install this listener
 	// before the sub-installers so it runs before `InstallTreeView`'s
 	// listener and the controller/options are set before the data provider.
-	Cleanups.push(InstallTreeViewDom());
+	Cleanups.push(InstallTreeViewDOM());
 
 	// Drop-file bytes live only while their `tree.handleDrop` request runs;
 	// clear any entry left by an interrupted drop when the bridge tears down.
@@ -2006,7 +2006,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		Cleanups.forEach((F) => F());
 
 	window.addEventListener(
-		"unload",
+		"pagehide",
 
 		() => {
 			(window as any).__CEL_SKY_BRIDGE_CLEANUP__?.();

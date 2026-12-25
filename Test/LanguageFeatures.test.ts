@@ -53,7 +53,7 @@ import InstallInlineCompletions from "../Source/Function/Sky/Bridge/InstallInlin
 
 import {
 	CreateFakeURI,
-	InstallFakeDom,
+	InstallFakeDOM,
 	InstallFakeServices,
 } from "./FakeBridge.js";
 
@@ -188,7 +188,7 @@ const MethodCalls = (Invoke: ReturnType<typeof vi.fn>, Method: string): any[] =>
 
 describe("wildcard Monaco language-feature install", () => {
 	it("registers the wildcard selector on every exposed registry", async () => {
-		InstallFakeDom();
+		InstallFakeDOM();
 
 		const { Registries, Services, Workspace } = BuildServices();
 
@@ -229,7 +229,7 @@ describe("wildcard Monaco language-feature install", () => {
 	});
 
 	it("forwards hover with zero-based positions and cancels with the request id", async () => {
-		InstallFakeDom();
+		InstallFakeDOM();
 
 		const { Registries, Services } = BuildServices();
 
@@ -305,7 +305,7 @@ describe("wildcard Monaco language-feature install", () => {
 	});
 
 	it("forwards semantic-token previousResultId only for the cached result id", async () => {
-		InstallFakeDom();
+		InstallFakeDOM();
 
 		const { Registries, Services } = BuildServices();
 
@@ -417,7 +417,7 @@ describe("wildcard Monaco language-feature install", () => {
 	});
 
 	it("inflates compressed completion DTOs and stamps the provider handle", async () => {
-		InstallFakeDom();
+		InstallFakeDOM();
 
 		const { Registries, Services } = BuildServices();
 
@@ -492,7 +492,7 @@ describe("wildcard Monaco language-feature install", () => {
 	});
 
 	it("queries workspace symbols and revives their URIs", async () => {
-		InstallFakeDom();
+		InstallFakeDOM();
 
 		const { Services, Workspace } = BuildServices();
 
@@ -552,7 +552,7 @@ describe("wildcard Monaco language-feature install", () => {
 	});
 
 	it("retries once on cel:services-ready when no registry is exposed", async () => {
-		const { Document, Window } = InstallFakeDom();
+		const { Document, Window } = InstallFakeDOM();
 
 		const Services: Record<string, unknown> = {};
 
@@ -626,7 +626,7 @@ describe("wildcard Monaco language-feature install", () => {
 
 describe("inline completions installer behavior", () => {
 	it("forwards provide, preserves identifiers/flags and relays unification state", async () => {
-		const { Window } = InstallFakeDom();
+		const { Window } = InstallFakeDOM();
 
 		const Register = vi.fn();
 

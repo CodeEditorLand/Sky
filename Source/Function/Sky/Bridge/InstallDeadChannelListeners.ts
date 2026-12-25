@@ -2,7 +2,7 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import ToMountain from "./Diagnostic.js";
 
-import { ApplyTreeViewUiState } from "./InstallTreeView.js";
+import { ApplyTreeViewUIState } from "./InstallTreeView.js";
 
 import { Relay, SimpleRelay } from "./Relay.js";
 
@@ -18,7 +18,7 @@ import { Relay, SimpleRelay } from "./Relay.js";
  * - Workspace trust changes store the boolean in `globalThis.__CEL_WORKSPACE_TRUSTED__`, mirror it on `<html data-workspace-trusted>`, and call `WorkspaceTrust.setWorkspaceTrust(trusted)` (or `setTrust`) when the workbench exposes that service; window maximize changes store `globalThis.__CEL_WINDOW_MAXIMIZED__` and mirror it on `<html data-window-maximized>`.
  * - Configuration changes call `IConfigurationService.reloadConfiguration`; extension install/uninstall executes `workbench.extensions.action.refreshExtension`; security incidents call `INotificationService.error`/`warn`/`info`; statusbar create calls `SetOrUpdateEntry`; terminal pids are stored in `globalThis.__CEL_TERMINAL_PIDS__`.
  * - `MUST` defer a service-backed call made before `__CEL_SERVICES__` is populated and retry it once on `cel:services-ready` (keeping the latest payload per channel), while still dispatching the DOM event immediately.
- * - Tree-view UI-state channels (`set-badge`, `set-message`, `set-title`, `restore-state`, `node-expanded`, `selection-changed`) are applied to the live workbench tree view through `ApplyTreeViewUiState` before their `cel:tree-view:*` DOM relay.
+ * - Tree-view UI-state channels (`set-badge`, `set-message`, `set-title`, `restore-state`, `node-expanded`, `selection-changed`) are applied to the live workbench tree view through `ApplyTreeViewUIState` before their `cel:tree-view:*` DOM relay.
  * - `MUST NOT` throw from a listener: service calls are wrapped in `try`/`catch` and swallowed.
  *
  * ## Limits
@@ -337,7 +337,7 @@ export default async (Dependencies: {
 	for (const [Channel, EventName] of TreeViewStateChannels) {
 		await Register(Channel, (Payload: unknown) => {
 			try {
-				ApplyTreeViewUiState(
+				ApplyTreeViewUIState(
 					GetServices as unknown as () => any,
 
 					Channel,

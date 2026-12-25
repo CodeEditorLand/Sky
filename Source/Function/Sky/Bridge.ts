@@ -9,7 +9,7 @@
  *   `Bridge/Function/InstallSkyBridge.ts`): installs every `sky://*` listener
  *   once and resolves when the install (including the replay drain) finishes;
  *   concurrent calls share one in-flight promise.
- * - `RendererBridge` (`TauriBridge` default, `GrpcBridge` for
+ * - `RendererBridge` (`TauriBridge` default, `gRPCBridge` for
  *   `Transport=VineGRPC|VineGRPCWeb`, `BrowserBridge` for a browser route
  *   without Tauri/gRPC) is selected at route time by `SelectRendererBridge`
  *   from Wind's `SelectTransport(WindRoute)`: the Tauri bridge wraps the host
@@ -23,12 +23,12 @@
  *   (the bridge object) with `globalThis.__LAND_HOST_INVOKE__` set to its
  *   `Invoke` port; `InstallHostAtLoad` runs it at module evaluation.
  *   `ResolveHost()` reads the installed host.
- * - `CreateGrpcBridge` (from `Bridge/Function/CreateGrpcBridge.ts`) reads the
+ * - `CreategRPCBridge` (from `Bridge/Function/CreategRPCBridge.ts`) reads the
  *   renderer endpoint/token/shell injected by Mountain's `WindowBuild`
  *   (`window.__LAND_GRPC_ENDPOINT__`, `window.__LAND_GRPC_TOKEN__`,
  *   `window.__LAND_GRPC_SHELL__`), a host object
  *   (`__LAND_HOST__.GrpcEndpoint`/`GrpcToken`) or the process environment and
- *   passes them to `CreateGrpcChannelClient({ Endpoint, Token, Shell })`; the
+ *   passes them to `CreategRPCChannelClient({ Endpoint, Token, Shell })`; the
  *   token is never read from the page URL.
  * - `invoke` inside `InstallSkyBridge` is `CorrelateInvoke(Renderer.Invoke)`:
  *   every Mountain call carries a correlation id.
@@ -43,7 +43,7 @@
 
 import "./Bridge/Function/InstallHostAtLoad.js";
 
-export type { GrpcRendererClient, RendererBridge } from "./Bridge/Interface.js";
+export type { gRPCRendererClient, RendererBridge } from "./Bridge/Interface.js";
 
 export type {
 	RendererBridgeInvoke,
@@ -54,7 +54,7 @@ export { Host_Global, Host_Invoke_Global, Renderer } from "./Bridge/Value.js";
 
 export {
 	CreateBrowserBridge,
-	CreateGrpcBridge,
+	CreategRPCBridge,
 	CreateTauriBridge,
 	InstallHost,
 	InstallSkyBridge,

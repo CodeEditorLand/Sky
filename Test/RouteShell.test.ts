@@ -142,7 +142,7 @@ describe("Sky RouteShell", () => {
 
 			const Entry = RouteCatalog[Row.RouteID];
 
-			expect(Entry, `${Variant} RouteId ${Row.RouteID}`).toBeDefined();
+			expect(Entry, `${Variant} RouteID ${Row.RouteID}`).toBeDefined();
 
 			expect(Row.Shape, `${Variant} Shape`).toEqual(Entry!.Shape);
 

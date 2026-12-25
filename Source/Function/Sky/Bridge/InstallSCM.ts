@@ -1306,9 +1306,9 @@ export default async (Dependencies: {
 						),
 
 						provideHistoryItemChanges: async (
-							HistoryItemId: any,
+							HistoryItemID: any,
 
-							HistoryItemParentId: any,
+							HistoryItemParentID: any,
 						) => {
 							if (SCMHandleNumber === undefined) return undefined;
 
@@ -1318,9 +1318,9 @@ export default async (Dependencies: {
 								{
 									handle: SCMHandleNumber,
 
-									historyItemId: HistoryItemId,
+									historyItemId: HistoryItemID,
 
-									historyItemParentId: HistoryItemParentId,
+									historyItemParentId: HistoryItemParentID,
 								},
 							);
 
@@ -1379,7 +1379,7 @@ export default async (Dependencies: {
 							);
 						},
 
-						resolveHistoryItem: async (HistoryItemId: any) => {
+						resolveHistoryItem: async (HistoryItemID: any) => {
 							if (SCMHandleNumber === undefined) return undefined;
 
 							const Result = await CocoonRequest(
@@ -1388,7 +1388,7 @@ export default async (Dependencies: {
 								{
 									handle: SCMHandleNumber,
 
-									historyItemId: HistoryItemId,
+									historyItemId: HistoryItemID,
 								},
 							);
 
@@ -1398,9 +1398,9 @@ export default async (Dependencies: {
 						},
 
 						resolveHistoryItemChangeRangeChatContext: async (
-							HistoryItemId: any,
+							HistoryItemID: any,
 
-							HistoryItemParentId: any,
+							HistoryItemParentID: any,
 
 							Path: any,
 						) => {
@@ -1412,9 +1412,9 @@ export default async (Dependencies: {
 								{
 									handle: SCMHandleNumber,
 
-									historyItemId: HistoryItemId,
+									historyItemId: HistoryItemID,
 
-									historyItemParentId: HistoryItemParentId,
+									historyItemParentId: HistoryItemParentID,
 
 									path: Path,
 								},
@@ -1422,7 +1422,7 @@ export default async (Dependencies: {
 						},
 
 						resolveHistoryItemChatContext: async (
-							HistoryItemId: any,
+							HistoryItemID: any,
 						) => {
 							if (SCMHandleNumber === undefined) return undefined;
 
@@ -1432,7 +1432,7 @@ export default async (Dependencies: {
 								{
 									handle: SCMHandleNumber,
 
-									historyItemId: HistoryItemId,
+									historyItemId: HistoryItemID,
 								},
 							);
 						},

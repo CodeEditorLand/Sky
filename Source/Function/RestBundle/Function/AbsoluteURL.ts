@@ -1,7 +1,7 @@
 /**
- * # Sky/Source/Function/RestBundle/Function/AbsoluteUrl.ts: resolves a manifest URL against `base`.
+ * # Sky/Source/Function/RestBundle/Function/AbsoluteURL.ts: resolves a manifest URL against `base`.
  *
- * @module Function/RestBundle/Function/AbsoluteUrl
+ * @module Function/RestBundle/Function/AbsoluteURL
  */
 
 /** Resolve a manifest URL against `base`; absolute values are kept. */

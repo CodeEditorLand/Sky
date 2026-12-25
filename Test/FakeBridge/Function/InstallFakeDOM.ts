@@ -1,7 +1,7 @@
 /**
- * # Sky/Test/FakeBridge/Function/InstallFakeDom.ts: installs fake `document`/`window` event targets on `globalThis`.
+ * # Sky/Test/FakeBridge/Function/InstallFakeDOM.ts: installs fake `document`/`window` event targets on `globalThis`.
  *
- * @module Test/FakeBridge/Function/InstallFakeDom
+ * @module Test/FakeBridge/Function/InstallFakeDOM
  */
 
 import type FakeDispatchedEvent from "../Type/FakeDispatchedEvent.js";

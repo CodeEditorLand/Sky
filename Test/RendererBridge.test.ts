@@ -1,5 +1,5 @@
 /**
- * # Sky/Test/RendererBridge.test.ts: route-time TauriBridge vs GrpcBridge selection gate.
+ * # Sky/Test/RendererBridge.test.ts: route-time TauriBridge vs gRPCBridge selection gate.
  *
  * @module Test/RendererBridge
  *
@@ -22,11 +22,11 @@
  * - `CreateTauriBridge forwards invoke and listen`: `Invoke` passes the
  *   command and args to the host invoke; `Listen` registers the handler and
  *   resolves to the unlisten function.
- * - `CreateGrpcBridge maps MountainIPCInvoke to Call and Listen to Watch`:
+ * - `CreategRPCBridge maps MountainIPCInvoke to Call and Listen to Watch`:
  *   `MountainIPCInvoke` unwraps `{ method, params, correlationId }` and calls
  *   the RendererService client with the correlation id; `Listen` subscribes
  *   through `Watch` and delivers `payload`; dispose unsubscribes.
- * - `CreateGrpcBridge prefers the OpenStream session when available`: a
+ * - `CreategRPCBridge prefers the OpenStream session when available`: a
  *   client with `OpenStream` routes `MountainIPCInvoke` through the session's
  *   `Call` and closes the session on `Close`.
  * - `MUST` fail on any violation; no silent skip.
@@ -41,12 +41,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
 	CreateBrowserBridge,
-	CreateGrpcBridge,
+	CreategRPCBridge,
 	CreateTauriBridge,
 	InstallHost,
 	ResolveHost,
 	SelectRendererBridge,
-	type GrpcRendererClient,
+	type gRPCRendererClient,
 } from "../Source/Function/Sky/Bridge.js";
 
 import { HostInvoke } from "../Source/Function/Polyfill/Host.js";
@@ -67,7 +67,7 @@ function RouteOf(Transport: string) {
 
 const OriginalWindow = (globalThis as any).window;
 
-function CreateFakeGrpcClient(WithOpenStream = false) {
+function CreateFakegRPCClient(WithOpenStream = false) {
 	const Calls: {
 		Method: string;
 
@@ -84,7 +84,7 @@ function CreateFakeGrpcClient(WithOpenStream = false) {
 
 	let StreamDisposed = 0;
 
-	const Client: GrpcRendererClient = {
+	const Client: gRPCRendererClient = {
 		Call: async <T>(
 			Method: string,
 
@@ -196,9 +196,9 @@ describe("Sky RendererBridge", () => {
 	});
 
 	it("InstallHost installs the one host seam", async () => {
-		const Fake = CreateFakeGrpcClient();
+		const Fake = CreateFakegRPCClient();
 
-		const Installed = InstallHost(CreateGrpcBridge(Fake.Client));
+		const Installed = InstallHost(CreategRPCBridge(Fake.Client));
 
 		expect(ResolveHost()).toBe(Installed);
 
@@ -216,9 +216,9 @@ describe("Sky RendererBridge", () => {
 	});
 
 	it("HostInvoke resolves the installed host before Tauri", async () => {
-		const Fake = CreateFakeGrpcClient();
+		const Fake = CreateFakegRPCClient();
 
-		InstallHost(CreateGrpcBridge(Fake.Client));
+		InstallHost(CreategRPCBridge(Fake.Client));
 
 		const Invoke = HostInvoke();
 
@@ -240,9 +240,9 @@ describe("Sky RendererBridge", () => {
 			__TAURI_INTERNALS__: { invoke: Tauri },
 		};
 
-		const Fake = CreateFakeGrpcClient();
+		const Fake = CreateFakegRPCClient();
 
-		InstallHost(CreateGrpcBridge(Fake.Client));
+		InstallHost(CreategRPCBridge(Fake.Client));
 
 		await (globalThis as any).__LAND_HOST__.Invoke(
 			"MountainIPCInvoke",
@@ -293,10 +293,10 @@ describe("Sky RendererBridge", () => {
 		expect(typeof Unlisten).toBe("function");
 	});
 
-	it("CreateGrpcBridge maps MountainIPCInvoke to Call and Listen to Watch", async () => {
-		const Fake = CreateFakeGrpcClient();
+	it("CreategRPCBridge maps MountainIPCInvoke to Call and Listen to Watch", async () => {
+		const Fake = CreateFakegRPCClient();
 
-		const Bridge = CreateGrpcBridge(Fake.Client);
+		const Bridge = CreategRPCBridge(Fake.Client);
 
 		expect(Bridge.Kind).toBe("GrpcBridge");
 
@@ -331,7 +331,7 @@ describe("Sky RendererBridge", () => {
 		expect(Fake.Watches[0]?.Filter).toBe("sky://configuration/changed");
 
 		Fake.Watches[0]?.Handler({
-			ChannelId: 1,
+			ChannelID: 1,
 
 			Method: "sky://configuration/changed",
 
@@ -345,10 +345,10 @@ describe("Sky RendererBridge", () => {
 		expect(Fake.SubscriptionDisposed).toBe(1);
 	});
 
-	it("CreateGrpcBridge prefers the OpenStream session when available", async () => {
-		const Fake = CreateFakeGrpcClient(true);
+	it("CreategRPCBridge prefers the OpenStream session when available", async () => {
+		const Fake = CreateFakegRPCClient(true);
 
-		const Bridge = CreateGrpcBridge(Fake.Client);
+		const Bridge = CreategRPCBridge(Fake.Client);
 
 		expect(
 			await Bridge.Invoke("MountainIPCInvoke", {

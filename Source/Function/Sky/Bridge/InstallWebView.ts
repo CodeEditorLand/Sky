@@ -2106,7 +2106,7 @@ export default async (Dependencies: {
 
 		Editable: boolean,
 
-		BackupId: string | null,
+		BackupID: string | null,
 	): any => {
 		const DirtyListeners = new Set<() => void>();
 
@@ -2115,7 +2115,7 @@ export default async (Dependencies: {
 		const OrphanedListeners = new Set<() => void>();
 
 		const Record: any = {
-			BackupId,
+			BackupID,
 
 			CurrentEditIndex: -1,
 
@@ -2591,7 +2591,7 @@ export default async (Dependencies: {
 								webview: Webview,
 							});
 
-							const BackupId = WebviewInput?.backupId ?? null;
+							const BackupID = WebviewInput?.backupId ?? null;
 
 							// Go through Mountain's custom-editor effect so its
 							// `CustomEditorProvider` state records the opened
@@ -2602,7 +2602,7 @@ export default async (Dependencies: {
 								"webview.customEditor.create",
 
 								{
-									backupId: BackupId,
+									backupId: BackupID,
 
 									resource: ResourceUri,
 
@@ -2672,7 +2672,7 @@ export default async (Dependencies: {
 
 								Editable,
 
-								BackupId,
+								BackupID,
 							);
 
 							let CustomEditorModelReference: any;

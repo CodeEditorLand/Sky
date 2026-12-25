@@ -464,7 +464,7 @@ export default async (Dependencies: {
 	type InputRequest = {
 		Box: InputBoxLike;
 
-		RequestId: number;
+		RequestID: number;
 
 		Resolved: boolean;
 	};
@@ -514,36 +514,36 @@ export default async (Dependencies: {
 
 		Request.Resolved = true;
 
-		InputRequests.delete(Request.RequestId);
+		InputRequests.delete(Request.RequestID);
 
 		try {
 			Request.Box.dispose();
 		} catch {}
 
 		void CocoonRequest("quickInput.resolveInput", {
-			requestId: Request.RequestId,
+			requestId: Request.RequestID,
 
 			value: Value ?? null,
 		});
 	};
 
-	const WireLiveQuickPick = (Id: number, Picker: QuickPickLike): void => {
+	const WireLiveQuickPick = (ID: number, Picker: QuickPickLike): void => {
 		try {
 			Picker.onDidAccept?.(() => {
-				CocoonNotify("quickInput.onDidAccept", { sessionId: Id });
+				CocoonNotify("quickInput.onDidAccept", { sessionId: ID });
 			});
 		} catch {}
 
 		try {
 			Picker.onDidHide?.(() => {
-				CocoonNotify("quickInput.onDidHide", { sessionId: Id });
+				CocoonNotify("quickInput.onDidHide", { sessionId: ID });
 			});
 		} catch {}
 
 		try {
 			Picker.onDidChangeValue?.((Value) => {
 				CocoonNotify("quickInput.onDidChangeValue", {
-					sessionId: Id,
+					sessionId: ID,
 
 					value: Value,
 				});
@@ -557,7 +557,7 @@ export default async (Dependencies: {
 
 					handle: Button?.handle,
 
-					sessionId: Id,
+					sessionId: ID,
 				});
 			});
 		} catch {}
@@ -567,7 +567,7 @@ export default async (Dependencies: {
 				CocoonNotify("quickInput.onDidChangeActive", {
 					handles: HandlesOfItems(Items),
 
-					sessionId: Id,
+					sessionId: ID,
 				});
 			});
 		} catch {}
@@ -577,7 +577,7 @@ export default async (Dependencies: {
 				CocoonNotify("quickInput.onDidChangeSelection", {
 					handles: HandlesOfItems(Items),
 
-					sessionId: Id,
+					sessionId: ID,
 				});
 			});
 		} catch {}
@@ -591,29 +591,29 @@ export default async (Dependencies: {
 
 					itemHandle: Event?.item?.handle,
 
-					sessionId: Id,
+					sessionId: ID,
 				});
 			});
 		} catch {}
 	};
 
-	const WireLiveInputBox = (Id: number, Box: InputBoxLike): void => {
+	const WireLiveInputBox = (ID: number, Box: InputBoxLike): void => {
 		try {
 			Box.onDidAccept(() => {
-				CocoonNotify("quickInput.onDidAccept", { sessionId: Id });
+				CocoonNotify("quickInput.onDidAccept", { sessionId: ID });
 			});
 		} catch {}
 
 		try {
 			Box.onDidHide(() => {
-				CocoonNotify("quickInput.onDidHide", { sessionId: Id });
+				CocoonNotify("quickInput.onDidHide", { sessionId: ID });
 			});
 		} catch {}
 
 		try {
 			Box.onDidChangeValue?.((Value) => {
 				CocoonNotify("quickInput.onDidChangeValue", {
-					sessionId: Id,
+					sessionId: ID,
 
 					value: Value,
 				});
@@ -627,7 +627,7 @@ export default async (Dependencies: {
 
 					handle: Button?.handle,
 
-					sessionId: Id,
+					sessionId: ID,
 				});
 			});
 		} catch {}
@@ -722,7 +722,7 @@ export default async (Dependencies: {
 
 	/** Open the one-shot input box for an ext-host `$input` call. */
 	const HandleInput = (
-		RequestId: number,
+		RequestID: number,
 
 		Options: any,
 
@@ -732,7 +732,7 @@ export default async (Dependencies: {
 
 		if (!QI || typeof QI.createInputBox !== "function") {
 			void CocoonRequest("quickInput.resolveInput", {
-				requestId: RequestId,
+				requestId: RequestID,
 
 				value: null,
 			});
@@ -766,12 +766,12 @@ export default async (Dependencies: {
 			const Request: InputRequest = {
 				Box,
 
-				RequestId,
+				RequestID,
 
 				Resolved: false,
 			};
 
-			InputRequests.set(RequestId, Request);
+			InputRequests.set(RequestID, Request);
 
 			Box.onDidAccept(() => {
 				if (!Validate) {
@@ -804,7 +804,7 @@ export default async (Dependencies: {
 			Box.show();
 		} catch {
 			void CocoonRequest("quickInput.resolveInput", {
-				requestId: RequestId,
+				requestId: RequestID,
 
 				value: null,
 			});
@@ -815,11 +815,11 @@ export default async (Dependencies: {
 	const HandleCreateOrUpdate = (Params: any): void => {
 		if (!Params || typeof Params !== "object") return;
 
-		const Id = Number(Params.id ?? Params.sessionId);
+		const ID = Number(Params.id ?? Params.sessionId);
 
-		if (!Number.isFinite(Id)) return;
+		if (!Number.isFinite(ID)) return;
 
-		let Session = LiveSessions.get(Id);
+		let Session = LiveSessions.get(ID);
 
 		if (!Session) {
 			const QI = QuickInputService();
@@ -834,7 +834,7 @@ export default async (Dependencies: {
 
 				const Picker = QI.createQuickPick() as QuickPickLike;
 
-				WireLiveQuickPick(Id, Picker);
+				WireLiveQuickPick(ID, Picker);
 
 				Session = { Kind, Picker };
 			} else {
@@ -842,12 +842,12 @@ export default async (Dependencies: {
 
 				const Box = QI.createInputBox() as InputBoxLike;
 
-				WireLiveInputBox(Id, Box);
+				WireLiveInputBox(ID, Box);
 
 				Session = { Box, Kind };
 			}
 
-			LiveSessions.set(Id, Session);
+			LiveSessions.set(ID, Session);
 		}
 
 		ApplyUpdate(
@@ -956,12 +956,12 @@ export default async (Dependencies: {
 				break;
 
 			case "dispose": {
-				const SessionId = Number(Event.sessionId);
+				const SessionID = Number(Event.sessionId);
 
-				const Live = LiveSessions.get(SessionId);
+				const Live = LiveSessions.get(SessionID);
 
 				if (Live) {
-					LiveSessions.delete(SessionId);
+					LiveSessions.delete(SessionID);
 
 					try {
 						Live.Picker?.dispose();
@@ -1744,8 +1744,8 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 	};
 
 	/** Hides or disposes one live quick-input session by id. */
-	const CloseLiveSession = (SessionId: number, Dispose: boolean): void => {
-		const Session = LiveSessions.get(SessionId);
+	const CloseLiveSession = (SessionID: number, Dispose: boolean): void => {
+		const Session = LiveSessions.get(SessionID);
 
 		if (!Session) return;
 
@@ -1753,7 +1753,7 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 
 		try {
 			if (Dispose) {
-				LiveSessions.delete(SessionId);
+				LiveSessions.delete(SessionID);
 
 				Target?.dispose?.();
 			} else {
@@ -1766,13 +1766,13 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 
 	/** Handles `sky://quickpick/hide` and `sky://input-box/hide`. */
 	const HandleHide = (Payload: any): void => {
-		const SessionId = HideSessionIdFrom(Payload);
+		const SessionID = HideSessionIdFrom(Payload);
 
-		if (!Number.isFinite(SessionId)) return;
+		if (!Number.isFinite(SessionID)) return;
 
 		const Inner = HideInner(Payload);
 
-		CloseLiveSession(SessionId, !!(Inner?.dispose ?? Inner?.disposed));
+		CloseLiveSession(SessionID, !!(Inner?.dispose ?? Inner?.disposed));
 	};
 
 	await Register("sky://quickpick/hide", HandleHide);

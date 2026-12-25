@@ -29,7 +29,7 @@
  * - Does not surface a failed `executeCommand`; the result's `catch` is swallowed.
  * - Extension-instance tracking is best effort: an instance that does not
  *   expose the workbench events (or whose `instanceId` is not numeric) is
- *   skipped, and the `ExtensionTerminalIds` set is populated only by
+ *   skipped, and the `ExtensionTerminalIDs` set is populated only by
  *   `TerminalCreate` payloads for the page lifetime (cleared on `TerminalExit`).
  * - Pending custom-PTY output is retried for ~30 s (600 x 50 ms); the buffer
  *   is kept after the retry budget so a later output chunk or instance wiring
@@ -71,7 +71,7 @@
  *   profile provider registered" for that call.
  * - Provider registration is best effort; a missing service records an error
  *   in `__CEL_TERMINAL_PROVIDER_STATE__.errors` and disables that family.
- * - Link/completion callbacks rely on `HostIdOfInstance`; a native terminal
+ * - Link/completion callbacks rely on `HostIDOfInstance`; a native terminal
  *   the workbench created without an `extHostTerminalId` falls back to the
  *   workbench instance id, which Cocoon may not know, so `$provideLinks` can
  *   answer `UnknownTerminalId` for those terminals.
@@ -526,13 +526,13 @@ export default async (Dependencies: {
 	};
 
 	/** Terminal ids announced as extension-owned by `TerminalCreate`. */
-	const ExtensionTerminalIds = new globalThis.Set<number>();
+	const ExtensionTerminalIDs = new globalThis.Set<number>();
 
 	/** Shell-integration nonce announced by `TerminalCreate`, keyed by host terminal id. */
 	const ShellIntegrationNonces = new globalThis.Map<number, string>();
 
 	/** Terminal ids announced as extension-PTY (custom pseudoterminal) terminals. */
-	const ExtensionPtyIds = new globalThis.Set<number>();
+	const ExtensionPtyIDs = new globalThis.Set<number>();
 
 	/** Extension terminal ids whose workbench instance is being disposed after exit. */
 	const ClosingTerminals = new globalThis.Set<number>();
@@ -544,10 +544,10 @@ export default async (Dependencies: {
 	const HostInstances = new globalThis.Map<number, TerminalInstanceLike>();
 
 	/** Mountain host terminal id for a workbench instance id. */
-	const HostIdByInstanceId = new globalThis.Map<number, number>();
+	const HostIDByInstanceID = new globalThis.Map<number, number>();
 
 	/** Mountain host terminal id for an extension host terminal id. */
-	const HostIdByExtHostTerminalId = new globalThis.Map<string, number>();
+	const HostIDByExtHostTerminalID = new globalThis.Map<string, number>();
 
 	/** Custom-PTY output buffered until the instance's `xterm.raw` exists. */
 	const PendingOutput = new globalThis.Map<number, string[]>();
@@ -798,7 +798,7 @@ export default async (Dependencies: {
 
 						Line: string,
 					) => {
-						const HostID = HostIdOfInstance(Instance);
+						const HostID = HostIDOfInstance(Instance);
 
 						if (!HostID) {
 							ReportProviderError(
@@ -1726,14 +1726,14 @@ export default async (Dependencies: {
 	}
 
 	/** Resolves Mountain's host terminal id for a workbench instance. */
-	const HostIdOfInstance = (Instance: TerminalInstanceLike): number => {
+	const HostIDOfInstance = (Instance: TerminalInstanceLike): number => {
 		const InstanceID =
 			typeof Instance?.instanceId === "number"
 				? Instance.instanceId
 				: null;
 
 		if (InstanceID !== null) {
-			const HostID = HostIdByInstanceId.get(InstanceID);
+			const HostID = HostIDByInstanceID.get(InstanceID);
 
 			if (typeof HostID === "number") return HostID;
 		}
@@ -1741,7 +1741,7 @@ export default async (Dependencies: {
 		const ExtHostID = Instance?.shellLaunchConfig?.extHostTerminalId;
 
 		if (typeof ExtHostID === "string") {
-			const HostID = HostIdByExtHostTerminalId.get(ExtHostID);
+			const HostID = HostIDByExtHostTerminalID.get(ExtHostID);
 
 			if (typeof HostID === "number") return HostID;
 		}
@@ -1864,9 +1864,9 @@ export default async (Dependencies: {
 
 		PendingOsc633.delete(ID);
 
-		ExtensionTerminalIds.delete(ID);
+		ExtensionTerminalIDs.delete(ID);
 
-		ExtensionPtyIds.delete(ID);
+		ExtensionPtyIDs.delete(ID);
 
 		ShellIntegrationNonces.delete(ID);
 
@@ -1881,14 +1881,14 @@ export default async (Dependencies: {
 		HostInstances.delete(ID);
 
 		if (Instance && typeof Instance.instanceId === "number") {
-			HostIdByInstanceId.delete(Instance.instanceId);
+			HostIDByInstanceID.delete(Instance.instanceId);
 		}
 
 		for (const [ExtHostID, HostID] of [
-			...HostIdByExtHostTerminalId.entries(),
+			...HostIDByExtHostTerminalID.entries(),
 		]) {
 			if (HostID === ID) {
-				HostIdByExtHostTerminalId.delete(ExtHostID);
+				HostIDByExtHostTerminalID.delete(ExtHostID);
 			}
 		}
 	};
@@ -2130,7 +2130,7 @@ export default async (Dependencies: {
 	const CreateExtensionTerminalInstance = (
 		HostID: number,
 
-		ExtHostTerminalId: string | undefined,
+		ExtHostTerminalID: string | undefined,
 
 		Name: string | undefined,
 
@@ -2150,7 +2150,7 @@ export default async (Dependencies: {
 						CreateExtensionTerminalInstance(
 							HostID,
 
-							ExtHostTerminalId,
+							ExtHostTerminalID,
 
 							Name,
 
@@ -2174,16 +2174,16 @@ export default async (Dependencies: {
 					: []
 			).find(
 				(Instance) =>
-					typeof ExtHostTerminalId === "string" &&
+					typeof ExtHostTerminalID === "string" &&
 					Instance?.shellLaunchConfig?.extHostTerminalId ===
-						ExtHostTerminalId,
+						ExtHostTerminalID,
 			);
 
 			if (Existing) {
 				HostInstances.set(HostID, Existing);
 
 				if (typeof Existing.instanceId === "number") {
-					HostIdByInstanceId.set(Existing.instanceId, HostID);
+					HostIDByInstanceID.set(Existing.instanceId, HostID);
 				}
 
 				FlushPendingOutput(HostID);
@@ -2192,7 +2192,7 @@ export default async (Dependencies: {
 			}
 
 			const Config: Record<string, unknown> = {
-				extHostTerminalId: ExtHostTerminalId,
+				extHostTerminalId: ExtHostTerminalID,
 
 				isExtensionOwnedTerminal: true,
 
@@ -2213,7 +2213,7 @@ export default async (Dependencies: {
 					if (!Instance) return;
 
 					// The terminal exited while the instance was being created.
-					if (!ExtensionTerminalIds.has(HostID)) {
+					if (!ExtensionTerminalIDs.has(HostID)) {
 						Instance.dispose?.();
 
 						return;
@@ -2224,7 +2224,7 @@ export default async (Dependencies: {
 					BridgeCreatedInstances.add(Instance);
 
 					if (typeof Instance.instanceId === "number") {
-						HostIdByInstanceId.set(Instance.instanceId, HostID);
+						HostIDByInstanceID.set(Instance.instanceId, HostID);
 					}
 
 					FlushPendingOutput(HostID);
@@ -2286,7 +2286,7 @@ export default async (Dependencies: {
 			extHostTerminalId.length > 0 &&
 			Number.isFinite(NumericID)
 		) {
-			HostIdByExtHostTerminalId.set(extHostTerminalId, NumericID);
+			HostIDByExtHostTerminalID.set(extHostTerminalId, NumericID);
 		}
 
 		if (
@@ -2294,10 +2294,10 @@ export default async (Dependencies: {
 			(isExtensionTerminal === true ||
 				typeof extHostTerminalId === "string")
 		) {
-			ExtensionTerminalIds.add(NumericID);
+			ExtensionTerminalIDs.add(NumericID);
 
 			if (isExtensionTerminal === true) {
-				ExtensionPtyIds.add(NumericID);
+				ExtensionPtyIDs.add(NumericID);
 
 				const Early = EarlyOutput.get(NumericID);
 
@@ -2726,7 +2726,7 @@ export default async (Dependencies: {
 				(Instance !== null
 					? Instance.shellLaunchConfig?.customPtyImplementation !==
 						undefined
-					: ExtensionPtyIds.has(NumericID)) &&
+					: ExtensionPtyIDs.has(NumericID)) &&
 				typeof data === "string"
 			) {
 				const Raw = Instance?.xterm?.raw;
@@ -2845,7 +2845,7 @@ export default async (Dependencies: {
 				try {
 					void InvokeMountainWithRetry("localPty:setActive", [
 						typeof Instance?.instanceId === "number"
-							? (HostIdByInstanceId.get(Instance.instanceId) ??
+							? (HostIDByInstanceID.get(Instance.instanceId) ??
 								Instance.instanceId)
 							: (null satisfies number | null),
 					]);
@@ -2893,7 +2893,7 @@ export default async (Dependencies: {
 					// Resolve the host id at event time: the workbench may fire
 					// `onDidChangeInstances` before the bridge has mapped the
 					// instance's workbench id to Mountain's host terminal id.
-					const ID = (): number => HostIdOfInstance(Instance);
+					const ID = (): number => HostIDOfInstance(Instance);
 
 					const InitialID = ID();
 
@@ -2902,7 +2902,7 @@ export default async (Dependencies: {
 					FlushPendingOutput(InitialID);
 
 					const IsExtension = (): boolean =>
-						ExtensionTerminalIds.has(ID()) ||
+						ExtensionTerminalIDs.has(ID()) ||
 						IsExtensionInstance(Instance);
 
 					const UsesCustomPty = (): boolean =>
@@ -3050,7 +3050,7 @@ export default async (Dependencies: {
 				try {
 					const ID =
 						typeof Instance?.instanceId === "number"
-							? (HostIdByInstanceId.get(Instance.instanceId) ??
+							? (HostIDByInstanceID.get(Instance.instanceId) ??
 								Instance.instanceId)
 							: null;
 

@@ -10,7 +10,7 @@ import type RestBundleManifest from "../Type/Manifest.js";
 
 import type RestBundleRuntimeInfo from "../Type/RuntimeInfo.js";
 
-import AbsoluteUrl from "./AbsoluteUrl.js";
+import AbsoluteURL from "./AbsoluteURL.js";
 
 /** Resolve the runtime URLs for a validated manifest. */
 export default (
@@ -34,7 +34,7 @@ export default (
 	const Rebase = (Value: string | undefined): string | undefined => {
 		if (Value === undefined) return undefined;
 
-		const Absolute = AbsoluteUrl(Value, Manifest.base);
+		const Absolute = AbsoluteURL(Value, Manifest.base);
 
 		if (Absolute === Manifest.base) return Base;
 
@@ -58,7 +58,7 @@ export default (
 
 		Entry: Manifest.entry,
 
-		EntryUrl: `${Base}${Manifest.entry}`,
+		EntryURL: `${Base}${Manifest.entry}`,
 
 		Manifest,
 

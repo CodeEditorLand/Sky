@@ -51,7 +51,7 @@ import {
 	CreateFakeURI,
 	FakeEmitter,
 	Flush,
-	InstallFakeDom,
+	InstallFakeDOM,
 	InstallFakeServices,
 	InstallFakeTauri,
 } from "./FakeBridge.js";
@@ -163,7 +163,7 @@ const MethodCalls = (Calls: any[], Method: string): any[] =>
 
 describe("Sky SCM bridge behavior", () => {
 	it("registers the SCM channels and relays register through the workbench service", async () => {
-		const { Dispatched, Document } = InstallFakeDom();
+		const { Dispatched, Document } = InstallFakeDOM();
 
 		const { Calls } = InstallFakeTauri();
 
@@ -236,7 +236,7 @@ describe("Sky SCM bridge behavior", () => {
 	});
 
 	it("registers primary and secondary quick-diff providers and forwards their originals", async () => {
-		InstallFakeDom();
+		InstallFakeDOM();
 
 		const { Calls } = InstallFakeTauri((Command, Args) => {
 			if (
@@ -360,7 +360,7 @@ describe("Sky SCM bridge behavior", () => {
 	});
 
 	it("applies an active input-box change through applyEdits and reports input changes", async () => {
-		InstallFakeDom();
+		InstallFakeDOM();
 
 		const { Calls } = InstallFakeTauri();
 

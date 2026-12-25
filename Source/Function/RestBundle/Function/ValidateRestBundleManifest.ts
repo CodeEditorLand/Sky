@@ -20,7 +20,7 @@ import RestBundleSchema from "../Value/Schema.js";
 
 import RestBundleVariants from "../Value/Variants.js";
 
-import AbsoluteUrl from "./AbsoluteUrl.js";
+import AbsoluteURL from "./AbsoluteURL.js";
 
 import Fail from "./Fail.js";
 
@@ -45,7 +45,7 @@ const FileKinds = new Set([
 ]);
 
 /** True when the value is a safe absolute URL path with no `.`/`..` segments. */
-const IsSafeUrlPath = (Value: string): boolean =>
+const IsSafeURLPath = (Value: string): boolean =>
 	/^\/[A-Za-z0-9._~\-/]*$/.test(Value) &&
 	Value.split("/").every((Segment) => Segment !== "." && Segment !== "..");
 
@@ -112,7 +112,7 @@ export default (
 
 	if (
 		typeof Base !== "string" ||
-		!IsSafeUrlPath(Base) ||
+		!IsSafeURLPath(Base) ||
 		!Base.startsWith("/") ||
 		!Base.endsWith("/")
 	) {
@@ -229,9 +229,9 @@ export default (
 		);
 	}
 
-	const VscodeFileRoot = AbsoluteUrl(VscodeFileRootRaw, Base);
+	const VscodeFileRoot = AbsoluteURL(VscodeFileRootRaw, Base);
 
-	if (!IsSafeUrlPath(VscodeFileRoot)) {
+	if (!IsSafeURLPath(VscodeFileRoot)) {
 		return Fail(
 			`${ManifestPath}: runtime.vscodeFileRoot is not a safe URL path (got ${JSON.stringify(VscodeFileRootRaw)})`,
 		);
@@ -243,7 +243,7 @@ export default (
 		);
 	}
 
-	const OptionalUrl = (Name: string): string | undefined => {
+	const OptionalURL = (Name: string): string | undefined => {
 		const Raw = RuntimeRaw[Name];
 
 		if (Raw === undefined || Raw === null) return undefined;
@@ -261,11 +261,11 @@ export default (
 		return Raw;
 	};
 
-	const Nls = OptionalUrl("nls");
+	const Nls = OptionalURL("nls");
 
-	const Product = OptionalUrl("product");
+	const Product = OptionalURL("product");
 
-	const WorkerBase = OptionalUrl("workerBase");
+	const WorkerBase = OptionalURL("workerBase");
 
 	const Runtime: RestBundleRuntimeDeclaration = {
 		...(Nls === undefined ? {} : { nls: Nls }),
@@ -277,9 +277,9 @@ export default (
 		...(WorkerBase === undefined ? {} : { workerBase: WorkerBase }),
 	};
 
-	const BuildId = Document["buildId"];
+	const BuildID = Document["buildId"];
 
-	if (BuildId !== undefined && typeof BuildId !== "string") {
+	if (BuildID !== undefined && typeof BuildID !== "string") {
 		return Fail(`${ManifestPath}: buildId must be a string when present`);
 	}
 
@@ -296,7 +296,7 @@ export default (
 	}
 
 	return {
-		...(BuildId === undefined ? {} : { buildId: BuildId }),
+		...(BuildID === undefined ? {} : { buildId: BuildID }),
 
 		base: Base,
 

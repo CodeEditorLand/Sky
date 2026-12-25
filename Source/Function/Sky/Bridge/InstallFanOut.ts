@@ -37,9 +37,9 @@ const ChannelToDOMEvent = (Channel: string): string =>
 const WorkbenchHandlers: Readonly<Record<string, (Payload: any) => void>> = {
 	[SkyEvent.ThemeChange]: (Payload: any): void => {
 		try {
-			const ThemeId = String(Payload?.themeId ?? Payload?.theme ?? "");
+			const ThemeID = String(Payload?.themeId ?? Payload?.theme ?? "");
 
-			if (!ThemeId) return;
+			if (!ThemeID) return;
 
 			const Services = (globalThis as any).__CEL_SERVICES__;
 
@@ -47,7 +47,7 @@ const WorkbenchHandlers: Readonly<Record<string, (Payload: any) => void>> = {
 
 			if (typeof Theme?.setColorTheme !== "function") return;
 
-			const Result = Theme.setColorTheme(ThemeId);
+			const Result = Theme.setColorTheme(ThemeID);
 
 			if (Result && typeof Result.catch === "function") {
 				Result.catch(() => {});

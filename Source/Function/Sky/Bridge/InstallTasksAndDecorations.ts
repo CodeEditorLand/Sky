@@ -63,7 +63,7 @@ export default async (Dependencies: {
 	// Explorer, tabs and breadcrumbs ask for decorations and paint badges,
 	// colours and tooltips.
 	type PendingDecoration = {
-		Id: number;
+		ID: number;
 
 		Resolve: (Value: any) => void;
 
@@ -72,7 +72,7 @@ export default async (Dependencies: {
 
 	const DecorationBatch: PendingDecoration[] = [];
 
-	let DecorationNextId = 1;
+	let DecorationNextID = 1;
 
 	let DecorationFlushTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -144,10 +144,10 @@ export default async (Dependencies: {
 			Decoration.letter = Badge;
 		}
 
-		const ColorId = typeof Color === "string" ? Color : Color?.id;
+		const ColorID = typeof Color === "string" ? Color : Color?.id;
 
-		if (typeof ColorId === "string" && ColorId.length > 0) {
-			Decoration.color = ColorId;
+		if (typeof ColorID === "string" && ColorID.length > 0) {
+			Decoration.color = ColorID;
 		}
 
 		return Decoration;
@@ -174,8 +174,8 @@ export default async (Dependencies: {
 							"decorations.provide",
 
 							{
-								requests: Batch.map(({ Id, Uri }) => ({
-									id: Id,
+								requests: Batch.map(({ ID, Uri }) => ({
+									id: ID,
 
 									uri: SerializeUri(Uri),
 								})),
@@ -187,9 +187,9 @@ export default async (Dependencies: {
 				Result = undefined;
 			}
 
-			for (const { Id, Resolve } of Batch) {
+			for (const { ID, Resolve } of Batch) {
 				try {
-					Resolve(DecodeDecoration(Result?.[String(Id)]));
+					Resolve(DecodeDecoration(Result?.[String(ID)]));
 				} catch {
 					Resolve(undefined);
 				}
@@ -230,9 +230,9 @@ export default async (Dependencies: {
 
 				provideDecorations: (Uri: any, _Token: any) =>
 					new Promise((Resolve) => {
-						const Id = DecorationNextId++;
+						const ID = DecorationNextID++;
 
-						DecorationBatch.push({ Id, Resolve, Uri });
+						DecorationBatch.push({ ID, Resolve, Uri });
 
 						if (DecorationFlushTimer === undefined) {
 							DecorationFlushTimer = setTimeout(

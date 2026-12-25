@@ -282,7 +282,7 @@ const DispatchEffect = async (
 };
 
 /** Dispatches one custom DOM event when a window is available. */
-const DispatchDom = (Name: string, Detail: unknown): void => {
+const DispatchDOM = (Name: string, Detail: unknown): void => {
 	try {
 		if (typeof window !== "undefined" && window.dispatchEvent) {
 			window.dispatchEvent(new CustomEvent(Name, { detail: Detail }));
@@ -341,14 +341,14 @@ const PropertiesDataOf = (Payload: any): any => {
 const ForwardEditorProperties = (
 	Payload: any,
 
-	EditorIdOverride?: string,
+	EditorIDOverride?: string,
 ): void => {
 	try {
-		const EditorId = String(
-			EditorIdOverride ?? Payload?.editorId ?? Payload?.id ?? "",
+		const EditorID = String(
+			EditorIDOverride ?? Payload?.editorId ?? Payload?.id ?? "",
 		);
 
-		if (!EditorId) return;
+		if (!EditorID) return;
 
 		const Data = PropertiesDataOf(Payload);
 
@@ -356,7 +356,7 @@ const ForwardEditorProperties = (
 			void NotifyCocoon(
 				"ExtHostNotebookEditors$acceptEditorPropertiesChanged",
 
-				[EditorId, Data],
+				[EditorID, Data],
 			);
 		}
 
@@ -366,7 +366,7 @@ const ForwardEditorProperties = (
 			void NotifyCocoon(
 				"ExtHostNotebookEditors$acceptEditorViewColumns",
 
-				[{ [EditorId]: ViewColumn }],
+				[{ [EditorID]: ViewColumn }],
 			);
 		}
 	} catch (Caught) {
@@ -382,7 +382,7 @@ const ForwardEditorProperties = (
  * Attaches selection/visible-range senders to one workbench notebook editor so
  * workbench changes reach the extension host without a Mountain round-trip.
  */
-const BindEditor = (Editor: any, EditorId: string): void => {
+const BindEditor = (Editor: any, EditorID: string): void => {
 	try {
 		if (!Editor || typeof Editor !== "object" || BoundEditors.has(Editor)) {
 			return;
@@ -392,7 +392,7 @@ const BindEditor = (Editor: any, EditorId: string): void => {
 
 		const Send = (Kind: "selections" | "visibleRanges"): void => {
 			try {
-				const Payload: any = { editorId: EditorId };
+				const Payload: any = { editorId: EditorID };
 
 				if (Kind === "selections") {
 					Payload.selections =
@@ -407,7 +407,7 @@ const BindEditor = (Editor: any, EditorId: string): void => {
 
 				ForwardEditorProperties(Payload);
 
-				DispatchDom("cel:notebook:editor-properties-changed", Payload);
+				DispatchDOM("cel:notebook:editor-properties-changed", Payload);
 			} catch {
 				/* swallow - listener stays attached for later changes */
 			}
@@ -483,7 +483,7 @@ const ResolveNotebookContext = (
 
 	const Target = UriText(Uri);
 
-	const EditorIds: string[] = [];
+	const EditorIDs: string[] = [];
 
 	try {
 		const List = Editors?.listNotebookEditors?.();
@@ -501,12 +501,12 @@ const ResolveNotebookContext = (
 						EditorUri.endsWith(Target) ||
 						Target.endsWith(EditorUri))
 				) {
-					const Id = Editor?.getId?.();
+					const ID = Editor?.getId?.();
 
-					if (typeof Id === "string" && Id.length > 0) {
-						EditorIds.push(Id);
+					if (typeof ID === "string" && ID.length > 0) {
+						EditorIDs.push(ID);
 
-						BindEditor(Editor, Id);
+						BindEditor(Editor, ID);
 					}
 				}
 			}
@@ -523,7 +523,7 @@ const ResolveNotebookContext = (
 		Model = false;
 	}
 
-	return { editorIds: EditorIds, model: Model };
+	return { editorIds: EditorIDs, model: Model };
 };
 
 // ===== Notebook kernel channels and execution bridge =====
@@ -675,12 +675,12 @@ const KernelDataOf = (Payload: any, Handle: string): any => {
 };
 
 /** Returns the workbench kernel id for a mirrored DTO. */
-const KernelIdOf = (Data: any, Handle: string): string => {
-	const Id = Data?.id ?? Data?.controllerId ?? Data?.kernelId;
+const KernelIDOf = (Data: any, Handle: string): string => {
+	const ID = Data?.id ?? Data?.controllerId ?? Data?.kernelId;
 
-	return Id === undefined || Id === null || Id === ""
+	return ID === undefined || ID === null || ID === ""
 		? `sky-notebook-kernel-${Handle}`
-		: String(Id);
+		: String(ID);
 };
 
 /** Normalizes an extension id (string or identifier record) for kernel metadata. */
@@ -710,10 +710,10 @@ const KernelLanguages = (): string[] => {
 			Languages &&
 			typeof Languages.getRegisteredLanguageIds === "function"
 		) {
-			const Ids = Languages.getRegisteredLanguageIds();
+			const IDs = Languages.getRegisteredLanguageIds();
 
-			if (Array.isArray(Ids)) {
-				const Filtered = Ids.filter(
+			if (Array.isArray(IDs)) {
+				const Filtered = IDs.filter(
 					(Each: any) => typeof Each === "string" && Each.length > 0,
 				);
 
@@ -971,10 +971,10 @@ const NormalizeOutputOf = (Output: any): any => {
 			.filter(Boolean),
 	};
 
-	const OutputId = Output.outputId ?? Output.id;
+	const OutputID = Output.outputId ?? Output.id;
 
-	if (OutputId !== undefined && OutputId !== null) {
-		Normalized.outputId = OutputId;
+	if (OutputID !== undefined && OutputID !== null) {
+		Normalized.outputId = OutputID;
 	}
 
 	if (Output.metadata !== undefined) {
@@ -1100,9 +1100,9 @@ const ApplyNotebookOutputEvents = (Uri: unknown, RawEvents: any[]): boolean => {
 					? Event.items
 					: undefined;
 
-			const OutputId = Event.outputId ?? Event.id;
+			const OutputID = Event.outputId ?? Event.id;
 
-			if (!RawItems || OutputId === undefined || OutputId === null) {
+			if (!RawItems || OutputID === undefined || OutputID === null) {
 				continue;
 			}
 
@@ -1117,7 +1117,7 @@ const ApplyNotebookOutputEvents = (Uri: unknown, RawEvents: any[]): boolean => {
 
 				items: Items,
 
-				outputId: OutputId,
+				outputId: OutputID,
 			});
 		}
 	}
@@ -1174,7 +1174,7 @@ const SetKernelState = (
 
 	NotebookKernelStates.set(Handle, State);
 
-	DispatchDom("cel:notebook:kernel-state", {
+	DispatchDOM("cel:notebook:kernel-state", {
 		...(Detail ?? {}),
 
 		handle: Handle,
@@ -1319,7 +1319,7 @@ const BuildKernelObject = (
 
 		hasVariableProvider: Boolean(Data?.hasVariableProvider ?? false),
 
-		id: KernelIdOf(Data, Handle),
+		id: KernelIDOf(Data, Handle),
 
 		implementsExecutionOrder: Boolean(
 			Data?.supportsExecutionOrder ??
@@ -1350,13 +1350,13 @@ const BuildKernelObject = (
 		provideVariables: (
 			NotebookUri: unknown,
 
-			ParentId: unknown,
+			ParentID: unknown,
 
 			Kind: string,
 
 			Start: number,
 		): any => {
-			const RequestId = `sky-notebook-variables-${Handle}-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
+			const RequestID = `sky-notebook-variables-${Handle}-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
 
 			const KindText = Kind === "indexed" ? "indexed" : "named";
 
@@ -1369,11 +1369,11 @@ const BuildKernelObject = (
 					[
 						Handle,
 
-						RequestId,
+						RequestID,
 
 						UriText(NotebookUri),
 
-						ParentId ?? null,
+						ParentID ?? null,
 
 						KindText,
 
@@ -1542,15 +1542,15 @@ const BindKernelSelection = (): void => {
 
 				const UriValue = UriKey || Uri;
 
-				const OldId = Event?.oldKernel;
+				const OldID = Event?.oldKernel;
 
-				const NewId = Event?.newKernel;
+				const NewID = Event?.newKernel;
 
 				for (const [Handle, Entry] of NotebookKernels) {
-					const Id =
-						Entry.kernel?.id ?? KernelIdOf(Entry.data, Handle);
+					const ID =
+						Entry.kernel?.id ?? KernelIDOf(Entry.data, Handle);
 
-					if (OldId !== undefined && OldId !== null && Id === OldId) {
+					if (OldID !== undefined && OldID !== null && ID === OldID) {
 						void NotifyCocoon(
 							"ExtHostNotebookKernels$acceptNotebookAssociation",
 
@@ -1568,9 +1568,9 @@ const BindKernelSelection = (): void => {
 							uri: UriKey,
 						});
 					} else if (
-						NewId !== undefined &&
-						NewId !== null &&
-						Id === NewId
+						NewID !== undefined &&
+						NewID !== null &&
+						ID === NewID
 					) {
 						void NotifyCocoon(
 							"ExtHostNotebookKernels$acceptNotebookAssociation",
@@ -1586,10 +1586,10 @@ const BindKernelSelection = (): void => {
 					}
 				}
 
-				DispatchDom("cel:notebook:kernel-selected", {
-					newKernel: NewId,
+				DispatchDOM("cel:notebook:kernel-selected", {
+					newKernel: NewID,
 
-					oldKernel: OldId,
+					oldKernel: OldID,
 
 					uri: UriValue,
 				});
@@ -1701,7 +1701,7 @@ export default async (Dependencies: {
 
 			const Context = ResolveNotebookContext(Uri);
 
-			DispatchDom("cel:notebook:bound", {
+			DispatchDOM("cel:notebook:bound", {
 				editorIds: Context.editorIds,
 
 				model: Context.model,
@@ -1756,7 +1756,7 @@ export default async (Dependencies: {
 
 				if (RawEvents.length === 0) return;
 
-				const VersionId =
+				const VersionID =
 					typeof Payload?.versionId === "number"
 						? Payload.versionId
 						: 0;
@@ -1771,7 +1771,7 @@ export default async (Dependencies: {
 
 				const Args: any[] = [
 					Uri,
-					{ value: { rawEvents: RawEvents, versionId: VersionId } },
+					{ value: { rawEvents: RawEvents, versionId: VersionID } },
 					Payload?.dirty !== false,
 				];
 
@@ -2099,7 +2099,7 @@ export default async (Dependencies: {
 
 					[Handle],
 				).then((Result) => {
-					DispatchDom("cel:notebook:kernel-source-actions-result", {
+					DispatchDOM("cel:notebook:kernel-source-actions-result", {
 						actions: Array.isArray(Result)
 							? Result
 							: Array.isArray(Result?.value)
@@ -2135,7 +2135,7 @@ export default async (Dependencies: {
 					return;
 				}
 
-				const RequestId =
+				const RequestID =
 					typeof Detail?.requestId === "string" &&
 					Detail.requestId.length > 0
 						? Detail.requestId
@@ -2144,7 +2144,7 @@ export default async (Dependencies: {
 				void InvokeMountain("sky:notebook:provideVariables", [
 					Handle,
 
-					RequestId,
+					RequestID,
 
 					NotebookUri,
 
@@ -2154,12 +2154,12 @@ export default async (Dependencies: {
 
 					typeof Detail?.start === "number" ? Detail.start : 0,
 				]).then((Result) => {
-					DispatchDom("cel:notebook:variables-result", {
+					DispatchDOM("cel:notebook:variables-result", {
 						handle: Handle,
 
 						notebookUri: NotebookUri,
 
-						requestId: RequestId,
+						requestId: RequestID,
 
 						variables: Array.isArray(Result)
 							? Result
@@ -2181,18 +2181,18 @@ export default async (Dependencies: {
 			try {
 				const Detail = (Event as CustomEvent).detail as any;
 
-				const EditorId = Detail?.editorId ?? Detail?.editor ?? "";
+				const EditorID = Detail?.editorId ?? Detail?.editor ?? "";
 
-				const RendererId = Detail?.rendererId ?? Detail?.renderer ?? "";
+				const RendererID = Detail?.rendererId ?? Detail?.renderer ?? "";
 
 				const Message = Detail?.message ?? null;
 
-				if (!EditorId && !RendererId) return;
+				if (!EditorID && !RendererID) return;
 
 				void InvokeMountain("sky:notebook:postRendererMessage", [
-					EditorId,
+					EditorID,
 
-					RendererId,
+					RendererID,
 
 					Message,
 				]);
@@ -2211,7 +2211,7 @@ export default async (Dependencies: {
 
 				const Handle = Detail?.handle ?? Detail?.kernelHandle ?? "";
 
-				const EditorId = Detail?.editorId ?? Detail?.editor ?? "";
+				const EditorID = Detail?.editorId ?? Detail?.editor ?? "";
 
 				const Message = Detail?.message ?? null;
 
@@ -2222,7 +2222,7 @@ export default async (Dependencies: {
 				void NotifyCocoon(
 					"ExtHostNotebookKernels$acceptKernelMessageFromRenderer",
 
-					[Handle, EditorId, Message],
+					[Handle, EditorID, Message],
 				);
 			} catch (Caught) {
 				ToMountain(
@@ -2267,7 +2267,7 @@ export default async (Dependencies: {
 				for (const Entry of OpenedNotebooks.values()) {
 					const Context = ResolveNotebookContext(Entry.uri);
 
-					DispatchDom("cel:notebook:bound", {
+					DispatchDOM("cel:notebook:bound", {
 						editorIds: Context.editorIds,
 
 						model: Context.model,
@@ -2297,17 +2297,17 @@ export default async (Dependencies: {
 		if (Messaging && typeof Messaging.onShouldPostMessage === "function") {
 			Messaging.onShouldPostMessage((Event: any): void => {
 				try {
-					const EditorId = Event?.editorId ?? Event?.editor ?? "";
+					const EditorID = Event?.editorId ?? Event?.editor ?? "";
 
-					const RendererId =
+					const RendererID =
 						Event?.rendererId ?? Event?.renderer ?? "";
 
-					if (!EditorId && !RendererId) return;
+					if (!EditorID && !RendererID) return;
 
 					void InvokeMountain("sky:notebook:postRendererMessage", [
-						EditorId,
+						EditorID,
 
-						RendererId,
+						RendererID,
 
 						Event?.message ?? null,
 					]);
@@ -2887,7 +2887,7 @@ const SendNotebookModelChanged = (
 
 	RawEvents: any[],
 
-	VersionId: number,
+	VersionID: number,
 
 	MetadataChanged: boolean,
 
@@ -2898,7 +2898,7 @@ const SendNotebookModelChanged = (
 	const Args: any[] = [
 		Binding.payload,
 
-		{ value: { rawEvents: RawEvents, versionId: VersionId } },
+		{ value: { rawEvents: RawEvents, versionId: VersionID } },
 
 		Dirty,
 	];
@@ -2915,11 +2915,11 @@ const SendNotebookModelChanged = (
 		Args,
 	);
 
-	Binding.lastVersionId = VersionId;
+	Binding.lastVersionId = VersionID;
 
 	Binding.phase = "ChangedNotified";
 
-	DispatchDom("cel:notebook:document-changed", {
+	DispatchDOM("cel:notebook:document-changed", {
 		dirty: Dirty,
 
 		metadata: NewMetadata,
@@ -2928,7 +2928,7 @@ const SendNotebookModelChanged = (
 
 		uri: Binding.payload,
 
-		versionId: VersionId,
+		versionId: VersionID,
 	});
 };
 
@@ -2940,11 +2940,11 @@ const SendNotebookModelChanged = (
 const ResyncNotebookModel = (
 	Binding: NotebookModelBinding,
 
-	VersionId?: number,
+	VersionID?: number,
 ): void => {
 	const Version =
-		typeof VersionId === "number"
-			? VersionId
+		typeof VersionID === "number"
+			? VersionID
 			: typeof Binding.model?.versionId === "number"
 				? Binding.model.versionId
 				: Binding.lastVersionId;
@@ -2981,7 +2981,7 @@ const OnNotebookModelContentChanged = (
 			? Event.rawEvents
 			: [];
 
-		const VersionId =
+		const VersionID =
 			typeof Event?.versionId === "number"
 				? Event.versionId
 				: typeof Binding.model?.versionId === "number"
@@ -2993,7 +2993,7 @@ const OnNotebookModelContentChanged = (
 		if (Binding.needsCatchUp && NotebookOpenedHas(Binding.uri)) {
 			Binding.needsCatchUp = false;
 
-			ResyncNotebookModel(Binding, VersionId);
+			ResyncNotebookModel(Binding, VersionID);
 
 			return;
 		}
@@ -3001,7 +3001,7 @@ const OnNotebookModelContentChanged = (
 		const Converted = ConvertNotebookRawEvents(RawEvents);
 
 		if (Converted.rawEvents.length === 0 && !Converted.metadataChanged) {
-			Binding.lastVersionId = VersionId;
+			Binding.lastVersionId = VersionID;
 
 			return;
 		}
@@ -3013,7 +3013,7 @@ const OnNotebookModelContentChanged = (
 
 			Converted.rawEvents,
 
-			VersionId,
+			VersionID,
 
 			Converted.metadataChanged,
 
@@ -3167,7 +3167,7 @@ const HookNotebookModelResolver = (): void => {
 						[NotebookUriPayload(Uri), Dirty],
 					);
 
-					DispatchDom("cel:notebook:dirty-changed", {
+					DispatchDOM("cel:notebook:dirty-changed", {
 						dirty: Dirty,
 
 						uri: NotebookUriPayload(Uri),

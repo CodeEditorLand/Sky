@@ -61,7 +61,7 @@ import {
 	CreateFakeBridge,
 	CreateFakeURI,
 	Flush,
-	InstallFakeDom,
+	InstallFakeDOM,
 	InstallFakeServices,
 	InstallFakeTauri,
 } from "./FakeBridge.js";
@@ -166,7 +166,7 @@ const CocoonNotify = (Calls: any[], Method: string): any[] =>
 
 describe("notebook bridge installer behavior", () => {
 	it("registers the notebook channels and forwards document/editor changes to Cocoon", async () => {
-		const { Dispatched } = InstallFakeDom();
+		const { Dispatched } = InstallFakeDOM();
 
 		const { Calls } = InstallFakeTauri();
 
@@ -298,7 +298,7 @@ describe("notebook bridge installer behavior", () => {
 	});
 
 	it("registers kernels, forwards execute/cancel/selection and applies affinity", async () => {
-		InstallFakeDom();
+		InstallFakeDOM();
 
 		const { Calls } = InstallFakeTauri((Command, Args) => {
 			if (
@@ -438,7 +438,7 @@ describe("notebook bridge installer behavior", () => {
 	});
 
 	it("forwards DOM notebook close/save/pull/message events to Mountain", async () => {
-		const { Dispatched, Document } = InstallFakeDom();
+		const { Dispatched, Document } = InstallFakeDOM();
 
 		const { Calls } = InstallFakeTauri((Command, Args) => {
 			if (
@@ -562,7 +562,7 @@ describe("notebook bridge cross-package contracts", () => {
 
 			"WrapSerializable({",
 
-			"VersionId",
+			"VersionID",
 
 			"NewMetadata",
 		]) {

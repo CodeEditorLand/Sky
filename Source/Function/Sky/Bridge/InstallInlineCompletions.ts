@@ -42,7 +42,7 @@ export default async (Dependencies: {
 	let LastProviderHandle: number | undefined;
 
 	/** The most recently issued provide request; older responses cannot update the handle. */
-	let LatestRequestId: string | undefined;
+	let LatestRequestID: string | undefined;
 
 	/** Normalizes one command DTO to the workbench `Command` shape. */
 	const NormalizeCommand = (Raw: any): any => {
@@ -77,7 +77,7 @@ export default async (Dependencies: {
 	};
 
 	/** A unique request id for `language:cancelRequest`. */
-	const NextRequestId = (): string => {
+	const NextRequestID = (): string => {
 		RequestSequence += 1;
 
 		return `sky-inline-${Date.now().toString(36)}-${RequestSequence.toString(36)}`;
@@ -182,13 +182,13 @@ export default async (Dependencies: {
 
 			if (!URI) return { items: [] };
 
-			const RequestId = NextRequestId();
+			const RequestID = NextRequestID();
 
-			LatestRequestId = RequestId;
+			LatestRequestID = RequestID;
 
 			const Payload = {
 				context: {
-					requestId: RequestId,
+					requestId: RequestID,
 
 					selectedSuggestionInfo: (Context as any)
 						?.selectedSuggestionInfo,
@@ -202,7 +202,7 @@ export default async (Dependencies: {
 					line: Line,
 				},
 
-				requestId: RequestId,
+				requestId: RequestID,
 
 				uri: URI,
 			};
@@ -216,7 +216,7 @@ export default async (Dependencies: {
 							(): void => {
 								void Invoke("MountainIPCInvoke", {
 									method: "language:cancelRequest",
-									params: [{ requestId: RequestId }],
+									params: [{ requestId: RequestID }],
 								}).catch(() => {});
 							},
 						);
@@ -297,7 +297,7 @@ export default async (Dependencies: {
 				const Handle =
 					ProviderHandleOf(RawItems[0]) ?? ProviderHandleOf(Response);
 
-				if (Handle !== undefined && RequestId === LatestRequestId) {
+				if (Handle !== undefined && RequestID === LatestRequestID) {
 					LastProviderHandle = Handle;
 				}
 
@@ -514,7 +514,7 @@ export default async (Dependencies: {
 		},
 
 		/** Forwards the current model id to the last used provider. */
-		async setModelId(ModelId: any) {
+		async setModelId(ModelID: any) {
 			if (LastProviderHandle === undefined) return;
 
 			InvokeNotification(
@@ -523,13 +523,13 @@ export default async (Dependencies: {
 				{
 					handle: LastProviderHandle,
 
-					modelId: ModelId,
+					modelId: ModelID,
 				},
 			);
 		},
 
 		/** Forwards a provider option change to the last used provider. */
-		async setProviderOption(OptionId: any, ValueId: any) {
+		async setProviderOption(OptionID: any, ValueID: any) {
 			if (LastProviderHandle === undefined) return;
 
 			InvokeNotification(
@@ -538,9 +538,9 @@ export default async (Dependencies: {
 				{
 					handle: LastProviderHandle,
 
-					optionId: OptionId,
+					optionId: OptionID,
 
-					valueId: ValueId,
+					valueId: ValueID,
 				},
 			);
 		},

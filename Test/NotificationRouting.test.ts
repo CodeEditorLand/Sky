@@ -47,7 +47,7 @@ import {
 	CreateFakeBridge,
 	CreateFakeURI,
 	Flush,
-	InstallFakeDom,
+	InstallFakeDOM,
 	InstallFakeServices,
 } from "./FakeBridge.js";
 
@@ -180,7 +180,7 @@ const BuildDebug = () => {
 
 describe("debug breakpoint routing behavior", () => {
 	it("registers the debug channels and removes matching source/function/data breakpoints", async () => {
-		const { Dispatched } = InstallFakeDom();
+		const { Dispatched } = InstallFakeDOM();
 
 		const { DebugService } = BuildDebug();
 
@@ -254,7 +254,7 @@ describe("debug breakpoint routing behavior", () => {
 	});
 
 	it("adds source, function and data breakpoints with 1-based positions", async () => {
-		const { Dispatched } = InstallFakeDom();
+		const { Dispatched } = InstallFakeDOM();
 
 		const { DebugService } = BuildDebug();
 

@@ -8,10 +8,10 @@
  * - Cocoon's init-data helpers resolve the same language and URI scheme as
  *   Mountain and advance the `InitDataBuilt -> LanguageResolved ->
  *   UriSchemeResolved -> Delivered` lifecycle (`ResolveLanguage`,
- *   `ResolveUriScheme`, `CreateInitDataLifecycle`, `NormalizeInitData`).
+ *   `ResolveURIScheme`, `CreateInitDataLifecycle`, `NormalizeInitData`).
  * - Window OpenUri: `WindowUI` routes external schemes straight to
  *   `NativeHost::OpenExternal` before any Sky UI request is built.
- * - Init data: `InitData.ResolveLanguage`/`ResolveUriScheme` mirror Mountain's
+ * - Init data: `InitData.ResolveLanguage`/`ResolveURIScheme` mirror Mountain's
  *   `EnvironmentProvider` (`VSCODE_NLS_CONFIG`/`VSLANG`/`LC_ALL`/`LANG`,
  *   `ProductUrlProtocol`), `InitializationData` uses both, and the init-data
  *   lifecycle advances `InitDataBuilt -> LanguageResolved -> UriSchemeResolved
@@ -47,7 +47,7 @@ import {
 	CreateInitDataLifecycle,
 	NormalizeInitData,
 	ResolveLanguage,
-	ResolveUriScheme,
+	ResolveURIScheme,
 } from "../../Cocoon/Source/Protocol/InitData.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
@@ -100,7 +100,7 @@ const InitData = [
 	),
 
 	Read(
-		"Element/Cocoon/Source/Protocol/InitData/Function/Uri/ResolveUriScheme.ts",
+		"Element/Cocoon/Source/Protocol/InitData/Function/URI/ResolveURIScheme.ts",
 	),
 
 	Read("Element/Cocoon/Source/Protocol/InitData/Type/InitDataPhase.ts"),
@@ -128,7 +128,7 @@ const EnvironmentProvider = [
 	),
 
 	Read(
-		"Element/Mountain/Configuration/Source/Environment/Core/EnvironmentProvider/Identity/ResolveUriScheme.rs",
+		"Element/Mountain/Configuration/Source/Environment/Core/EnvironmentProvider/Identity/ResolveURIScheme.rs",
 	),
 ].join("\n");
 
@@ -298,17 +298,17 @@ describe("init-data language and URI scheme behavior", () => {
 
 	it("resolves the product URI scheme with the runtime override first", async () => {
 		await WithEnv({ ProductUrlProtocol: "Land-Dev" }, () => {
-			expect(ResolveUriScheme({ urlProtocol: "fiddee" })).toBe(
+			expect(ResolveURIScheme({ urlProtocol: "fiddee" })).toBe(
 				"land-dev",
 			);
 		});
 
 		await WithEnv({ ProductUrlProtocol: undefined }, () => {
-			expect(ResolveUriScheme({ urlProtocol: "MyApp" })).toBe("myapp");
+			expect(ResolveURIScheme({ urlProtocol: "MyApp" })).toBe("myapp");
 
-			expect(ResolveUriScheme({ urlProtocol: "1bad" })).toBe("fiddee");
+			expect(ResolveURIScheme({ urlProtocol: "1bad" })).toBe("fiddee");
 
-			expect(ResolveUriScheme()).toBe("fiddee");
+			expect(ResolveURIScheme()).toBe("fiddee");
 		});
 	});
 
@@ -449,7 +449,7 @@ describe("Sky platform bridge wiring", () => {
 
 			"Environment.appLanguage = ResolveLanguage(Environment.appLanguage);",
 
-			"Environment.appUriScheme = ResolveUriSchemeValue(",
+			"Environment.appUriScheme = ResolveURISchemeValue(",
 		]) {
 			expect(InitData, Marker).toContain(Marker);
 		}
@@ -471,7 +471,7 @@ describe("Sky platform bridge wiring", () => {
 		}
 
 		for (const Marker of [
-			'"appUriScheme": crate::Environment::MountainEnvironment::EnvironmentProvider::Identity::ResolveUriScheme::Fn(),',
+			'"appUriScheme": crate::Environment::MountainEnvironment::EnvironmentProvider::Identity::ResolveURIScheme::Fn(),',
 
 			"crate::Environment::MountainEnvironment::EnvironmentProvider::Identity::ResolveLanguage::Fn(",
 		]) {

@@ -68,7 +68,7 @@ const TabInputKind = {
  * (`AbstractTextResourceEditorInput` subclasses: file, resource, untitled and
  * perfview text editors; `MergeEditorInput` is handled before them).
  */
-const TextInputTypeIds = [
+const TextInputTypeIDs = [
 	"workbench.editors.files.fileEditorInput",
 
 	"workbench.editors.resourceEditorInput",
@@ -79,14 +79,14 @@ const TextInputTypeIds = [
 ];
 
 /** Workbench editor-input `typeId`s that are `NotebookEditorInput` instances. */
-const NotebookInputTypeIds = [
+const NotebookInputTypeIDs = [
 	"workbench.input.notebook",
 
 	"workbench.editorinputs.replEditorInput",
 ];
 
 /** Reads a workbench editor input's `typeId`. */
-const InputTypeIdOf = (Input: any): string =>
+const InputTypeIDOf = (Input: any): string =>
 	typeof Input?.typeId === "string" ? Input.typeId : "";
 
 /** Converts a URI-like value to its string form. */
@@ -115,11 +115,11 @@ const InputResourceText = (Input: any): string =>
  */
 const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 	try {
-		const TypeId = InputTypeIdOf(Editor);
+		const TypeID = InputTypeIDOf(Editor);
 
 		const Resource = InputResourceText(Editor) || FallbackUri;
 
-		if (TypeId === "mergeEditor.Input") {
+		if (TypeID === "mergeEditor.Input") {
 			const Base = InputUriText(Editor?.base);
 
 			const Input1 = InputUriText(Editor?.input1?.uri);
@@ -144,13 +144,13 @@ const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 				: { kind: TabInputKind.Unknown };
 		}
 
-		if (TextInputTypeIds.includes(TypeId)) {
+		if (TextInputTypeIDs.includes(TypeID)) {
 			return Resource
 				? { kind: TabInputKind.TextInput, uri: Resource }
 				: { kind: TabInputKind.Unknown };
 		}
 
-		if (TypeId === "workbench.editorinputs.sidebysideEditorInput") {
+		if (TypeID === "workbench.editorinputs.sidebysideEditorInput") {
 			const Primary = Editor?.primary;
 
 			const Secondary = Editor?.secondary;
@@ -159,15 +159,15 @@ const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 
 			const SecondaryUri = InputResourceText(Secondary);
 
-			return TextInputTypeIds.includes(InputTypeIdOf(Primary)) &&
-				TextInputTypeIds.includes(InputTypeIdOf(Secondary)) &&
+			return TextInputTypeIDs.includes(InputTypeIDOf(Primary)) &&
+				TextInputTypeIDs.includes(InputTypeIDOf(Secondary)) &&
 				PrimaryUri &&
 				PrimaryUri === SecondaryUri
 				? { kind: TabInputKind.TextInput, uri: PrimaryUri }
 				: { kind: TabInputKind.Unknown };
 		}
 
-		if (NotebookInputTypeIds.includes(TypeId)) {
+		if (NotebookInputTypeIDs.includes(TypeID)) {
 			return Resource
 				? {
 						kind: TabInputKind.NotebookInput,
@@ -179,7 +179,7 @@ const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 				: { kind: TabInputKind.Unknown };
 		}
 
-		if (TypeId === "workbench.editors.webviewEditor") {
+		if (TypeID === "workbench.editors.webviewEditor") {
 			return Resource
 				? {
 						kind: TabInputKind.CustomEditor,
@@ -204,7 +204,7 @@ const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 			};
 		}
 
-		if (TypeId === "workbench.editors.webviewInput") {
+		if (TypeID === "workbench.editors.webviewInput") {
 			return {
 				kind: TabInputKind.WebviewEditor,
 
@@ -212,11 +212,11 @@ const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 			};
 		}
 
-		if (TypeId === "workbench.editors.terminal") {
+		if (TypeID === "workbench.editors.terminal") {
 			return { kind: TabInputKind.TerminalEditor };
 		}
 
-		if (TypeId === "workbench.input.diffNotebookInput") {
+		if (TypeID === "workbench.input.diffNotebookInput") {
 			const Original = InputResourceText(Editor?.original);
 
 			const Modified = InputResourceText(Editor?.modified);
@@ -234,14 +234,14 @@ const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 				: { kind: TabInputKind.Unknown };
 		}
 
-		if (TypeId === "workbench.editors.diffEditorInput") {
+		if (TypeID === "workbench.editors.diffEditorInput") {
 			const Original = Editor?.original;
 
 			const Modified = Editor?.modified;
 
 			if (
-				TextInputTypeIds.includes(InputTypeIdOf(Original)) &&
-				TextInputTypeIds.includes(InputTypeIdOf(Modified))
+				TextInputTypeIDs.includes(InputTypeIDOf(Original)) &&
+				TextInputTypeIDs.includes(InputTypeIDOf(Modified))
 			) {
 				const OriginalUri = InputResourceText(Original);
 
@@ -259,8 +259,8 @@ const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 			}
 
 			if (
-				NotebookInputTypeIds.includes(InputTypeIdOf(Original)) &&
-				NotebookInputTypeIds.includes(InputTypeIdOf(Modified))
+				NotebookInputTypeIDs.includes(InputTypeIDOf(Original)) &&
+				NotebookInputTypeIDs.includes(InputTypeIDOf(Modified))
 			) {
 				const OriginalUri = InputResourceText(Original);
 
@@ -282,7 +282,7 @@ const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 			return { kind: TabInputKind.Unknown };
 		}
 
-		if (TypeId === "workbench.input.interactive") {
+		if (TypeID === "workbench.input.interactive") {
 			const InputBoxUri = InputUriText(Editor?.inputResource);
 
 			return Resource && InputBoxUri
@@ -296,11 +296,11 @@ const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 				: { kind: TabInputKind.Unknown };
 		}
 
-		if (TypeId === "workbench.input.chatSession") {
+		if (TypeID === "workbench.input.chatSession") {
 			return { kind: TabInputKind.ChatEditor };
 		}
 
-		if (TypeId === "workbench.input.multiDiffEditor") {
+		if (TypeID === "workbench.input.multiDiffEditor") {
 			let Items: any[] = [];
 
 			let Resources: any;
@@ -1710,7 +1710,7 @@ export default async (Dependencies: {
 	// LinkRulesLoaded -> RulesPublished.
 
 	/** Dispatches one custom DOM event when a window is available. */
-	const DispatchEditorDom = (Name: string, Detail: unknown): void => {
+	const DispatchEditorDOM = (Name: string, Detail: unknown): void => {
 		try {
 			if (typeof window !== "undefined" && window.dispatchEvent) {
 				window.dispatchEvent(new CustomEvent(Name, { detail: Detail }));
@@ -1777,7 +1777,7 @@ export default async (Dependencies: {
 	};
 
 	/** Normalizes an extension identifier into the workbench `ExtensionIdentifier` shape. */
-	const NormalizeInsetExtensionId = (Value: any): any => {
+	const NormalizeInsetExtensionID = (Value: any): any => {
 		if (Value && typeof Value === "object") return Value;
 
 		const Text = String(Value ?? "");
@@ -1786,7 +1786,7 @@ export default async (Dependencies: {
 	};
 
 	/** Finds the live workbench code editor hosting an inset. */
-	const FindInsetEditor = (EditorId: string, Uri: any): any => {
+	const FindInsetEditor = (EditorID: string, Uri: any): any => {
 		const Services = GetServices() as any;
 
 		const Editors: any[] =
@@ -1794,7 +1794,7 @@ export default async (Dependencies: {
 			Services?.CodeEditor?.listCodeEditors?.() ??
 			[];
 
-		const WantedId = String(EditorId ?? "").split(",")[0];
+		const WantedID = String(EditorID ?? "").split(",")[0];
 
 		const WantedUri = ReviveInsetUri(Uri);
 
@@ -1813,15 +1813,15 @@ export default async (Dependencies: {
 					continue;
 				}
 
-				const CandidateId = String(Candidate.getId()).split(",")[0];
+				const CandidateID = String(Candidate.getId()).split(",")[0];
 
 				const CandidateUri = String(
 					Candidate.getModel()?.uri?.toString?.() ?? "",
 				);
 
 				if (
-					WantedId &&
-					CandidateId === WantedId &&
+					WantedID &&
+					CandidateID === WantedID &&
 					(!Wanted || CandidateUri === Wanted)
 				) {
 					return Candidate;
@@ -1866,14 +1866,14 @@ export default async (Dependencies: {
 				return;
 			}
 
-			const ExtensionId = Record.extensionId;
+			const ExtensionID = Record.extensionId;
 
 			const Webview = WebviewService.createWebviewElement({
 				contentOptions: ReviveInsetContentOptions(Record.options),
 
-				extension: ExtensionId
+				extension: ExtensionID
 					? {
-							id: NormalizeInsetExtensionId(ExtensionId),
+							id: NormalizeInsetExtensionID(ExtensionID),
 
 							location: ReviveInsetUri(Record.extensionLocation),
 						}
@@ -1905,11 +1905,11 @@ export default async (Dependencies: {
 					Number.isFinite(Height) && Height > 0 ? Height : 1,
 			};
 
-			let ZoneId: string | undefined;
+			let ZoneID: string | undefined;
 
 			try {
 				Editor.changeViewZones((Accessor: any) => {
-					ZoneId = Accessor.addZone(Zone);
+					ZoneID = Accessor.addZone(Zone);
 				});
 			} catch {
 				try {
@@ -1923,7 +1923,7 @@ export default async (Dependencies: {
 
 			Record.editor = Editor;
 
-			Record.zoneId = ZoneId;
+			Record.zoneId = ZoneID;
 
 			Record.webview = Webview;
 
@@ -1961,7 +1961,7 @@ export default async (Dependencies: {
 						},
 					);
 
-					DispatchEditorDom("cel:editor:inset-message", {
+					DispatchEditorDOM("cel:editor:inset-message", {
 						handle: Record.handle,
 
 						message: Message,
@@ -2041,7 +2041,7 @@ export default async (Dependencies: {
 
 		PaintInset(Record);
 
-		DispatchEditorDom("cel:editor:inset-created", Payload);
+		DispatchEditorDOM("cel:editor:inset-created", Payload);
 	});
 
 	/** Handles `sky://editor/inset-disposed`. */
@@ -2056,7 +2056,7 @@ export default async (Dependencies: {
 			InsetRecords.delete(Handle);
 		}
 
-		DispatchEditorDom("cel:editor:inset-disposed", Payload);
+		DispatchEditorDOM("cel:editor:inset-disposed", Payload);
 	});
 
 	/** Handles `sky://editor/inset-message`. */
@@ -2075,7 +2075,7 @@ export default async (Dependencies: {
 			/* webview may be unavailable or disposed */
 		}
 
-		DispatchEditorDom("cel:editor:inset-message", Payload);
+		DispatchEditorDOM("cel:editor:inset-message", Payload);
 	});
 
 	/** Handles `sky://editor/inset-set-html`. */
@@ -2094,7 +2094,7 @@ export default async (Dependencies: {
 			}
 		}
 
-		DispatchEditorDom("cel:editor:inset-set-html", Payload);
+		DispatchEditorDOM("cel:editor:inset-set-html", Payload);
 	});
 
 	/** Handles `sky://editor/inset-set-options`. */
@@ -2117,7 +2117,7 @@ export default async (Dependencies: {
 			}
 		}
 
-		DispatchEditorDom("cel:editor:inset-set-options", Payload);
+		DispatchEditorDOM("cel:editor:inset-set-options", Payload);
 	});
 
 	// A service that was absent when the inset arrived (or an editor that was
@@ -2199,7 +2199,7 @@ export default async (Dependencies: {
 					shape: "ExtHostEditorInsets",
 				});
 
-				DispatchEditorDom("cel:editor:inset-disposed", {
+				DispatchEditorDOM("cel:editor:inset-disposed", {
 					handle: Handle,
 				});
 			}
@@ -2238,7 +2238,7 @@ export default async (Dependencies: {
 					data: Event?.data,
 				});
 
-				DispatchEditorDom("cel:data-channel:received", Event);
+				DispatchEditorDOM("cel:data-channel:received", Event);
 			});
 		} catch {
 			/* onDidSendData not available */
@@ -2282,14 +2282,14 @@ export default async (Dependencies: {
 		window.addEventListener("cel:data-channel:send", (Event: any) => {
 			const Detail = Event?.detail ?? {};
 
-			const ChannelId = String(
+			const ChannelID = String(
 				Detail?.channelId ?? Detail?.channel ?? "",
 			);
 
-			if (!ChannelId) return;
+			if (!ChannelID) return;
 
 			NotifyCocoon("ExtHostDataChannels$onDidReceiveData", {
-				channelId: ChannelId,
+				channelId: ChannelID,
 				data: Detail?.data,
 			});
 		});
@@ -2356,7 +2356,7 @@ export default async (Dependencies: {
 	};
 
 	/** Recomputes Sky's stable tab id for one group/editor pair. */
-	const ComputeTabId = (
+	const ComputeTabID = (
 		Group: any,
 
 		GroupIndex: number,
@@ -2427,7 +2427,7 @@ export default async (Dependencies: {
 			const Editors = Array.isArray(Group?.editors) ? Group.editors : [];
 
 			for (const Editor of Editors) {
-				if (ComputeTabId(Group, Index, Editor) === TabID) {
+				if (ComputeTabID(Group, Index, Editor) === TabID) {
 					return { Editor, Group };
 				}
 			}

@@ -1,11 +1,11 @@
 /**
- * # Sky/Source/Function/Sky/Bridge/Interface/GrpcRendererClient.ts: structural RendererService client used by GrpcBridge.
+ * # Sky/Source/Function/Sky/Bridge/Interface/gRPCRendererClient.ts: structural RendererService client used by gRPCBridge.
  *
- * @module Bridge/Interface/GrpcRendererClient
+ * @module Bridge/Interface/gRPCRendererClient
  */
 
-/** Structural RendererService client used by `GrpcBridge` (Wind's `GrpcChannelClient`). */
-export default interface GrpcRendererClient {
+/** Structural RendererService client used by `gRPCBridge` (Wind's `gRPCChannelClient`). */
+export default interface gRPCRendererClient {
 	Call<T = unknown>(
 		Method: string,
 
@@ -38,7 +38,7 @@ export default interface GrpcRendererClient {
 
 			Payload: unknown;
 
-			ChannelId: number;
+			ChannelID: number;
 		}) => void,
 	): { dispose(): void };
 

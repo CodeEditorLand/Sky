@@ -50,7 +50,7 @@ import {
 	CreateFakeBridge,
 	CreateFakeURI,
 	Flush,
-	InstallFakeDom,
+	InstallFakeDOM,
 	InstallFakeServices,
 } from "./FakeBridge.js";
 
@@ -130,7 +130,7 @@ const EditorFlow = [
 	),
 
 	Read(
-		"Element/Cocoon/Source/Protocol/EditorFlow/Normalize/Tab/Function/NormalizeTabDto.ts",
+		"Element/Cocoon/Source/Protocol/EditorFlow/Normalize/Tab/Function/NormalizeTabDTO.ts",
 	),
 ].join("\n");
 
@@ -150,7 +150,7 @@ const ShowTextDocumentRPC = [
 
 describe("editor tab close behavior", () => {
 	it("closes requested tabs through EditorGroups.closeEditors and removes emptied groups", async () => {
-		InstallFakeDom();
+		InstallFakeDOM();
 
 		const Editor = {
 			editorId: "e1",
@@ -250,7 +250,7 @@ describe("editor tab close behavior", () => {
 
 describe("editor open/show behavior", () => {
 	const BuildInstall = async () => {
-		InstallFakeDom();
+		InstallFakeDOM();
 
 		InstallFakeServices({
 			EditorGroups: {

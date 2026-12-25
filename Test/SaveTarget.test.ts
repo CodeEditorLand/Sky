@@ -39,7 +39,7 @@ import InstallEditorAndOutput from "../Source/Function/Sky/Bridge/InstallEditorA
 import {
 	CreateFakeBridge,
 	CreateFakeURI,
-	InstallFakeDom,
+	InstallFakeDOM,
 	InstallFakeServices,
 } from "./FakeBridge.js";
 
@@ -101,7 +101,7 @@ const TextFilesSource = Read(
 
 /** Build the fake workbench, service bag and installer dependencies. */
 const BuildInstall = async () => {
-	InstallFakeDom();
+	InstallFakeDOM();
 
 	const SavedURI = CreateFakeURI().parse("file:///saved.ts");
 

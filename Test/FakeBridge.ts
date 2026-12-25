@@ -10,7 +10,7 @@
  *   in `Order` and stores the handler in `Channels`; `Emit(Channel, Payload)`
  *   invokes the registered handler (throwing when no handler owns the channel
  *   so a missing registration fails loudly).
- * - `InstallFakeDom()` (from `FakeBridge/Function/InstallFakeDom.ts`) installs
+ * - `InstallFakeDOM()` (from `FakeBridge/Function/InstallFakeDOM.ts`) installs
  *   a fake `document` and `window` on `globalThis` that record every
  *   `dispatchEvent` and route `CustomEvent` detail to the listeners registered
  *   for its type; `Once` listeners are removed after their first delivery. It
@@ -50,7 +50,7 @@ export type { default as FakeTauriCall } from "./FakeBridge/Type/FakeTauriCall.j
 
 export type { default as FakeBridge } from "./FakeBridge/Interface/FakeBridge.js";
 
-export { default as InstallFakeDom } from "./FakeBridge/Function/InstallFakeDom.js";
+export { default as InstallFakeDOM } from "./FakeBridge/Function/InstallFakeDOM.js";
 
 export { default as CreateFakeBridge } from "./FakeBridge/Function/CreateFakeBridge.js";
 

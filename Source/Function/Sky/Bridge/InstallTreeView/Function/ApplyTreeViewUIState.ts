@@ -1,7 +1,7 @@
 /**
- * # Sky/Source/Function/Sky/Bridge/InstallTreeView/Function/ApplyTreeViewUiState.ts: applies Mountain tree-view UI-state channels.
+ * # Sky/Source/Function/Sky/Bridge/InstallTreeView/Function/ApplyTreeViewUIState.ts: applies Mountain tree-view UI-state channels.
  *
- * @module Bridge/InstallTreeView/Function/ApplyTreeViewUiState
+ * @module Bridge/InstallTreeView/Function/ApplyTreeViewUIState
  */
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";

@@ -8,7 +8,7 @@
  * - `NormalizeTreeViewBadge`, `NormalizeTreeViewMessage` and
  *   `TreeItemHandles` normalize the wire shapes the workbench reads.
  * - `FindTreeItemByHandle`, `ApplyTreeViewExpanded`, `SetTreeViewSelection`,
- *   `RevealTreeViewItem` and `ApplyTreeViewUiState` operate on the live
+ *   `RevealTreeViewItem` and `ApplyTreeViewUIState` operate on the live
  *   `ITreeView` descriptor: reveal expands ancestors and honours
  *   `select`/`focus`/`expand`, and the UI-state channels set badge/message/
  *   title/restore-state/expansion/selection.
@@ -39,7 +39,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
 	ApplyTreeViewExpanded,
-	ApplyTreeViewUiState,
+	ApplyTreeViewUIState,
 	FindTreeItemByHandle,
 	NormalizeTreeViewBadge,
 	NormalizeTreeViewMessage,
@@ -53,7 +53,7 @@ import InstallTreeView from "../Source/Function/Sky/Bridge/InstallTreeView.js";
 import {
 	CreateFakeURI,
 	Flush,
-	InstallFakeDom,
+	InstallFakeDOM,
 	InstallFakeServices,
 } from "./FakeBridge.js";
 
@@ -168,7 +168,7 @@ describe("tree-view wire normalization", () => {
 		const GetServices = () => ({ TreeViewByViewId: () => TreeView });
 
 		expect(
-			ApplyTreeViewUiState(GetServices, "sky://tree-view/set-badge", {
+			ApplyTreeViewUIState(GetServices, "sky://tree-view/set-badge", {
 				badge: 5,
 
 				viewId: "v",
@@ -178,7 +178,7 @@ describe("tree-view wire normalization", () => {
 		expect(TreeView.badge).toEqual({ value: 5 });
 
 		expect(
-			ApplyTreeViewUiState(GetServices, "sky://tree-view/set-message", {
+			ApplyTreeViewUIState(GetServices, "sky://tree-view/set-message", {
 				message: { value: "empty" },
 
 				viewId: "v",
@@ -188,7 +188,7 @@ describe("tree-view wire normalization", () => {
 		expect(TreeView.message).toBe("empty");
 
 		expect(
-			ApplyTreeViewUiState(GetServices, "sky://tree-view/set-title", {
+			ApplyTreeViewUIState(GetServices, "sky://tree-view/set-title", {
 				description: "desc",
 
 				title: "title",
@@ -202,7 +202,7 @@ describe("tree-view wire normalization", () => {
 		expect(TreeView.description).toBe("desc");
 
 		expect(
-			ApplyTreeViewUiState(
+			ApplyTreeViewUIState(
 				GetServices,
 
 				"sky://tree-view/restore-state",
@@ -224,7 +224,7 @@ describe("tree-view wire normalization", () => {
 		expect(TreeView.badge).toEqual({ value: 9 });
 
 		expect(
-			ApplyTreeViewUiState(
+			ApplyTreeViewUIState(
 				GetServices,
 
 				"sky://tree-view/selection-changed",
@@ -242,20 +242,20 @@ describe("tree-view wire normalization", () => {
 		]);
 
 		expect(
-			ApplyTreeViewUiState(GetServices, "sky://tree-view/unknown", {
+			ApplyTreeViewUIState(GetServices, "sky://tree-view/unknown", {
 				viewId: "v",
 			}),
 		).toBe(false);
 
 		expect(
-			ApplyTreeViewUiState(GetServices, "sky://tree-view/set-badge", {}),
+			ApplyTreeViewUIState(GetServices, "sky://tree-view/set-badge", {}),
 		).toBe(false);
 	});
 });
 
 describe("tree-view installer behavior", () => {
 	it("attaches a data provider, fetches children and emits the icon pair", async () => {
-		const { Dispatched, Document } = InstallFakeDom();
+		const { Dispatched, Document } = InstallFakeDOM();
 
 		const URI = CreateFakeURI();
 
@@ -355,7 +355,7 @@ describe("tree-view installer behavior", () => {
 		vi.useFakeTimers();
 
 		try {
-			const { Document, Window } = InstallFakeDom();
+			const { Document, Window } = InstallFakeDOM();
 
 			let TreeView: any = null;
 

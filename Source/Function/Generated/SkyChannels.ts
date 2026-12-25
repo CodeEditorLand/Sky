@@ -226,9 +226,9 @@ export const SkyChannels = [
 	{
 		"Name": "sky://editor/active-changed",
 		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs",
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIpcInvoke.rs",
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIpcInvokeCorrelated.rs",
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIPCInvoke.rs",
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIPCInvokeCorrelated.rs",
 			"Element/Mountain/Configuration/Source/Transport/RendererAdapter/Operations/DispatchRendererMethod.rs"
 		],
 		"ListenedFromSky": true
@@ -309,11 +309,11 @@ export const SkyChannels = [
 	{
 		"Name": "sky://editor/revealRange",
 		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs",
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
 			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadEditors/CreateEffect.rs",
 			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI/CreateEffect.rs",
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIpcInvoke.rs",
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIpcInvokeCorrelated.rs",
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIPCInvoke.rs",
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIPCInvokeCorrelated.rs",
 			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/CreateEffect.rs",
 			"Element/Mountain/Configuration/Source/Transport/RendererAdapter/Operations/DispatchRendererMethod.rs"
 		],
@@ -425,7 +425,7 @@ export const SkyChannels = [
 	},
 	{
 		"Name": "sky://notebook/closed",
-		"EmittedFrom": ["Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks/Kernel/CloseNotebook.rs", "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs"],
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks/Kernel/CloseNotebook.rs", "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs"],
 		"ListenedFromSky": true
 	},
 	{
@@ -813,10 +813,10 @@ export const SkyChannels = [
 		"Name": "sky://storage/changed",
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/Environment/Transport/StorageProvider/Events/EmitStorageChanged.rs",
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs",
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Storage/Router.rs",
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIpcInvoke.rs",
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIpcInvokeCorrelated.rs",
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIPCInvoke.rs",
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIPCInvokeCorrelated.rs",
 			"Element/Mountain/Configuration/Source/Transport/RendererAdapter/Operations/DispatchRendererMethod.rs"
 		],
 		"ListenedFromSky": true
@@ -1047,10 +1047,10 @@ export const SkyChannels = [
 		"Name": "sky://tree-view/reveal",
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/Environment/Interface/TreeViewProvider/Visibility/RevealTreeItem.rs",
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs",
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
 			"Element/Mountain/Configuration/Source/Environment/Interface/TreeViewProvider.rs",
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIpcInvoke.rs",
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIpcInvokeCorrelated.rs",
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIPCInvoke.rs",
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIPCInvokeCorrelated.rs",
 			"Element/Mountain/Configuration/Source/Transport/RendererAdapter/Operations/DispatchRendererMethod.rs"
 		],
 		"ListenedFromSky": true
@@ -1088,9 +1088,9 @@ export const SkyChannels = [
 	{
 		"Name": "sky://webview/configuration-update",
 		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs",
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIpcInvoke.rs",
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIpcInvokeCorrelated.rs",
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIPCInvoke.rs",
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIPCInvokeCorrelated.rs",
 			"Element/Mountain/Configuration/Source/Transport/RendererAdapter/Operations/DispatchRendererMethod.rs"
 		],
 		"ListenedFromSky": true
@@ -1135,9 +1135,9 @@ export const SkyChannels = [
 	{
 		"Name": "sky://webview/keybindings-update",
 		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs",
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIpcInvoke.rs",
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIpcInvokeCorrelated.rs",
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIPCInvoke.rs",
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIPCInvokeCorrelated.rs",
 			"Element/Mountain/Configuration/Source/Transport/RendererAdapter/Operations/DispatchRendererMethod.rs"
 		],
 		"ListenedFromSky": true
@@ -1251,9 +1251,9 @@ export const SkyChannels = [
 	{
 		"Name": "sky://webview/theme-update",
 		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs",
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIpcInvoke.rs",
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIpcInvokeCorrelated.rs",
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIPCInvoke.rs",
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Entry/MountainIPCInvokeCorrelated.rs",
 			"Element/Mountain/Configuration/Source/Transport/RendererAdapter/Operations/DispatchRendererMethod.rs"
 		],
 		"ListenedFromSky": true

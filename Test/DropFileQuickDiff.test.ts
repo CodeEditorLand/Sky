@@ -50,7 +50,7 @@ import InstallSCM from "../Source/Function/Sky/Bridge/InstallSCM.js";
 import {
 	CreateFakeBridge,
 	CreateFakeURI,
-	InstallFakeDom,
+	InstallFakeDOM,
 	InstallFakeServices,
 	InstallFakeTauri,
 } from "./FakeBridge.js";
@@ -165,7 +165,7 @@ describe("tree drop-file data contract", () => {
 
 describe("SCM contributed quick diff behavior", () => {
 	it("registers a contributed provider, forwards getOriginalResource and disposes on unregister", async () => {
-		InstallFakeDom();
+		InstallFakeDOM();
 
 		const { Calls } = InstallFakeTauri((Command, Args) => {
 			if (

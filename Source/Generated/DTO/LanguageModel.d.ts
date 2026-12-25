@@ -20,14 +20,14 @@ export interface Chat_LanguageModelToolCall_Struct {
 export interface Chat_LanguageModelToolResult_Struct {
 	content: unknown[];
 }
-export interface Tool_McpStdioServerDefinition_Struct {
+export interface Tool_MCPStdioServerDefinition_Struct {
 	label: string;
 	command: string;
 	args: string[];
 	env: unknown | null;
 	version: string | null;
 }
-export interface Tool_McpHttpServerDefinition_Struct {
+export interface Tool_MCPHTTPServerDefinition_Struct {
 	label: string;
 	uRI: string;
 	headers: unknown | null;

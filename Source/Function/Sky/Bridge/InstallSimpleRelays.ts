@@ -80,12 +80,6 @@ const NotificationShowHandler: Handler = (Payload: any): void => {
 			Payload?.severity ?? Payload?.Severity,
 		);
 
-		const Message = String(
-			Payload?.message ?? Payload?.Message ?? Payload?.text ?? "",
-		);
-
-		if (!Message) return;
-
 		const Options = Payload?.options ?? Payload?.Options ?? Payload ?? {};
 
 		const Modal =
@@ -103,6 +97,16 @@ const NotificationShowHandler: Handler = (Payload: any): void => {
 			Payload?.detail ??
 			Payload?.Detail;
 
+		const RawMessage = String(
+			Payload?.message ?? Payload?.Message ?? Payload?.text ?? "",
+		).trim();
+
+		const Message =
+			RawMessage ||
+			(typeof Detail === "string" && Detail.trim()
+				? Detail.trim()
+				: "FIDDEE needs your attention.");
+
 		const DialogSvc =
 			(globalThis as any).__CEL_SERVICES__?.Dialog ??
 			(globalThis as any).__CEL_SERVICES__?.DialogService;
@@ -116,17 +120,11 @@ const NotificationShowHandler: Handler = (Payload: any): void => {
 				message: Message,
 
 				type:
-					(
-						{
-							error: "error",
-
-							info: "info",
-
-							warn: "warning",
-
-							warning: "warning",
-						} satisfies Record<string, string>
-					)[String(Severity).toLowerCase()] ?? "info",
+					Severity === 3
+						? "error"
+						: Severity === 2
+							? "warning"
+							: "info",
 			};
 
 			if (typeof Detail === "string" && Detail.length > 0) {

@@ -1,8 +1,8 @@
-# Sky - Deep Dive
+# [Sky][Sky] 🌌 - Deep Dive
 
-Sky is the UI shell and bridge layer of the Land ecosystem. It renders the
-editor interface inside the Tauri webview with Astro, consumes Wind's services
-and route catalog, loads Rest's compiled workbench tree, and routes `sky://`
+[Sky][Sky] 🌌 is the UI shell and bridge layer of the Land ecosystem. It renders the
+editor interface inside the Tauri webview with Astro, consumes [Wind][Wind] 🍃's services
+and route catalog, loads [Rest][Rest] ⛱️'s compiled workbench tree, and routes `sky://`
 events through `SkyBridge`.
 
 ---
@@ -25,7 +25,7 @@ events through `SkyBridge`.
 
 ## Architecture 🏗️
 
-Sky has three tiers: pages and shells that define webview entry points,
+[Sky][Sky] 🌌 has three tiers: pages and shells that define webview entry points,
 workbench components that compose the editor layout, and function modules that
 provide CSP, bridging, polyfills, and generated channel data.
 
@@ -68,9 +68,9 @@ graph TB
 | Path                                                              | Description                                                                              |
 | :---------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
 | `Source/Shell/Variants.ts`                                        | Facade re-exporting the route-shell selection and table                                  |
-| `Source/Shell/RouteShell.ts`                                      | Shell table, selection order and page derivation over Wind's Route catalog               |
+| `Source/Shell/RouteShell.ts`                                      | Shell table, selection order and page derivation over [Wind][Wind] 🍃's Route catalog               |
 | `Source/Shell/RouteShell/Value/Variants.ts`                       | The ten shell variant names                                                              |
-| `Source/Shell/RouteShell/Value/ShellTable.ts`                     | Shell rows mapped onto Wind route ids                                                    |
+| `Source/Shell/RouteShell/Value/ShellTable.ts`                     | Shell rows mapped onto [Wind][Wind] 🍃 route ids                                                    |
 | `Source/Shell/RouteShell/Selection/Active.ts`                     | Resolves `Variant`, `LandRoute`, profile flags, else `Browser`                           |
 | `Source/Function/CSP.ts`                                          | Shared CSP table, builder and pre-built policy                                           |
 | `Source/Function/CSP/Value/ContentSecurityPolicyConfiguration.ts` | The single directive table                                                               |
@@ -78,7 +78,7 @@ graph TB
 | `Source/Function/CSP/Function/BuildContentSecurityPolicy.ts`      | Serialises the directive table into a header value                                       |
 | `Source/Function/Sky/Bridge.ts`                                   | `sky://` bridge router and renderer host exports                                         |
 | `Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts`         | Installs every `sky://` listener once, replays buffered events and owns the cleanup hook |
-| `Source/Function/Sky/Bridge/Function/SelectRendererBridge.ts`     | Selects `TauriBridge`, `GrpcBridge` or `BrowserBridge` from Wind's route transport       |
+| `Source/Function/Sky/Bridge/Function/SelectRendererBridge.ts`     | Selects `TauriBridge`, `GrpcBridge` or `BrowserBridge` from [Wind][Wind] 🍃's route transport       |
 | `Source/Function/Generated/SkyChannels.ts`                        | Generated channel table (182 `sky://` channels)                                          |
 | `Source/Function/Generated/ProductIdentity.ts`                    | Generated product identity constants                                                     |
 | `Source/Function/RestBundle.ts`                                   | Build-time reader, validator and runtime mapper for `land.rest.bundle.v1`                |
@@ -103,7 +103,7 @@ graph TB
 | `Source/Shell/Mountain/WebviewHost.astro`                         | Tauri webview-host shell                                                                 |
 | `Source/Workbench/Browser.astro`                                  | Browser workbench component                                                              |
 | `Source/Workbench/Default.astro`                                  | Base workbench entry                                                                     |
-| `Source/Workbench/Mountain.astro`                                 | Mountain workbench component                                                             |
+| `Source/Workbench/Mountain.astro`                                 | [Mountain][Mountain] ⛰️ workbench component                                                             |
 | `Source/Workbench/Manifest.astro`                                 | Manifest-mode workbench shell                                                            |
 | `Source/Workbench/NLS.astro`                                      | NLS preload                                                                              |
 | `Source/Workbench/TelemetryBridge.astro`                          | Development-only OTLP loader                                                             |
@@ -111,13 +111,13 @@ graph TB
 | `Source/Workbench/Boot.ts`                                        | Shared boot helpers for the workbench layouts                                            |
 | `Source/Workbench/BrowserProxy/Layout.astro`                      | Proxy layout                                                                             |
 | `Source/Workbench/BrowserProxy/Workbench.ts`                      | Proxy workbench bootstrap                                                                |
-| `Source/Workbench/BrowserProxy/Services/Proxy.ts`                 | Mountain services proxy                                                                  |
+| `Source/Workbench/BrowserProxy/Services/Proxy.ts`                 | [Mountain][Mountain] ⛰️ services proxy                                                                  |
 | `Source/Workbench/Electron/Layout.astro`                          | Electron layout                                                                          |
 | `Source/Workbench/Electron/Bootstrap.ts`                          | Electron startup bootstrap                                                               |
 | `Source/Workbench/Electron/Workbench.ts`                          | Electron workbench loader                                                                |
 | `Source/Workbench/Electron/OTELBridge.ts`                         | OTLP bridge for the Electron shell                                                       |
 | `Source/Workbench/Electron/Traceparent/Bridge.ts`                 | W3C traceparent parse/build helpers                                                      |
-| `Source/Workbench/Electron/Wind/Preload.ts`                       | Wind preload for the Electron workbench                                                  |
+| `Source/Workbench/Electron/Wind/Preload.ts`                       | [Wind][Wind] 🍃 preload for the Electron workbench                                                  |
 | `Source/Workbench/Electron/WorkerBundleImports.astro`             | Bundled worker-script imports                                                            |
 | `Source/Workbench/Bundled/Browser/Layout.astro`                   | Bundled browser layout                                                                   |
 | `Source/Workbench/Bundled/Electron/Layout.astro`                  | Bundled Electron layout                                                                  |
@@ -127,7 +127,7 @@ graph TB
 
 ---
 
-## Sky Bridge 🌉
+## [Sky][Sky] 🌌 Bridge 🌉
 
 `Source/Function/Sky/Bridge.ts` is the bridge router.
 `Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts` installs every
@@ -138,23 +138,23 @@ in `localStorage`.
 
 The bridge has one owner per channel: a channel already registered in an install
 pass is reported and skipped. Each handler is wrapped in a try/catch and
-reported to Mountain on failure, and `Source/Function/Generated/SkyChannels.ts`
-mirrors every Mountain `sky://` emit site (182 channels; excluded from CI for
+reported to [Mountain][Mountain] ⛰️ on failure, and `Source/Function/Generated/SkyChannels.ts`
+mirrors every [Mountain][Mountain] ⛰️ `sky://` emit site (182 channels; excluded from CI for
 now).
 
-`RendererBridge` is selected from Wind's route transport: `TauriBridge` by
+`RendererBridge` is selected from [Wind][Wind] 🍃's route transport: `TauriBridge` by
 default, `GrpcBridge` for `VineGRPC`/`VineGRPCWeb` routes, and `BrowserBridge`
 for a browser route without Tauri or gRPC. `InstallHost()` installs the selected
 host once as `globalThis.__LAND_HOST__` and `globalThis.__LAND_HOST_INVOKE__`
 before workbench boot. The gRPC bridge reads the renderer endpoint, token and
-shell injected by Mountain's `WindowBuild` (`window.__LAND_GRPC_ENDPOINT__`,
+shell injected by [Mountain][Mountain] ⛰️'s `WindowBuild` (`window.__LAND_GRPC_ENDPOINT__`,
 `window.__LAND_GRPC_TOKEN__`, `window.__LAND_GRPC_SHELL__`), or a host object,
-or the process environment; the token never comes from the page URL. Vine gRPC
-is loopback-only, token-authenticated and optionally TLS-wrapped. Every Mountain
+or the process environment; the token never comes from the page URL. [Vine][Vine] 🌿 gRPC
+is loopback-only, token-authenticated and optionally TLS-wrapped. Every [Mountain][Mountain] ⛰️
 call from the bridge carries a correlation id through `CorrelateInvoke`.
 
-> Mountain relays Cocoon communication. Sky emits a `sky://` Tauri event;
-> Mountain forwards it to Cocoon over Vine gRPC. Cocoon hosts the vanilla VS
+> [Mountain][Mountain] ⛰️ relays [Cocoon][Cocoon] 🦋 communication. [Sky][Sky] 🌌 emits a `sky://` Tauri event;
+> [Mountain][Mountain] ⛰️ forwards it to [Cocoon][Cocoon] 🦋 over [Vine][Vine] 🌿 gRPC. [Cocoon][Cocoon] 🦋 hosts the vanilla VS
 > Code extension host in one process.
 
 ### Bridge Modules
@@ -168,14 +168,14 @@ call from the bridge carries a correlation id through `CorrelateInvoke`.
 | `Source/Function/Sky/Bridge/InstallDebug.ts`                     | Relays debug and custom-editor channels to `cel:*` DOM events and wires breakpoints to `IDebugService`                                                                                                                                                                                      |
 | `Source/Function/Sky/Bridge/InstallDiagnostics.ts`               | Translates `sky://diagnostics/changed` payloads into `IMarkerService.changeOne` calls                                                                                                                                                                                                       |
 | `Source/Function/Sky/Bridge/InstallEditorAndOutput.ts`           | Bridges editor, workspace, window and output channels to workbench commands and output channels                                                                                                                                                                                             |
-| `Source/Function/Sky/Bridge/InstallEditorOperations.ts`          | Bridges editor decorations, edits, reveals and editor-state events to Mountain IPC; paints editor insets through the exposed `IWebviewService`                                                                                                                                              |
+| `Source/Function/Sky/Bridge/InstallEditorOperations.ts`          | Bridges editor decorations, edits, reveals and editor-state events to [Mountain][Mountain] ⛰️ IPC; paints editor insets through the exposed `IWebviewService`                                                                                                                                              |
 | `Source/Function/Sky/Bridge/InstallFanOut.ts`                    | Generic fan-out for `sky://*` channels that map to a `cel:<prefix>:<action>` DOM `CustomEvent`                                                                                                                                                                                              |
-| `Source/Function/Sky/Bridge/InstallInlineCompletions.ts`         | Registers the Monaco inline-completions provider that forwards ghost-text requests and their lifecycle to Mountain                                                                                                                                                                          |
-| `Source/Function/Sky/Bridge/InstallLanguageFeatures.ts`          | Registers Monaco language-feature providers that forward `language:provide*` and `language:prepare*` requests to Mountain IPC                                                                                                                                                               |
-| `Source/Function/Sky/Bridge/InstallNotebooks.ts`                 | Notebook lifecycle and kernel channels: opens/closes notebooks, mirrors cell status and editor properties, forwards save/kernel/output requests to Mountain and Cocoon                                                                                                                      |
+| `Source/Function/Sky/Bridge/InstallInlineCompletions.ts`         | Registers the Monaco inline-completions provider that forwards ghost-text requests and their lifecycle to [Mountain][Mountain] ⛰️                                                                                                                                                                          |
+| `Source/Function/Sky/Bridge/InstallLanguageFeatures.ts`          | Registers Monaco language-feature providers that forward `language:provide*` and `language:prepare*` requests to [Mountain][Mountain] ⛰️ IPC                                                                                                                                                               |
+| `Source/Function/Sky/Bridge/InstallNotebooks.ts`                 | Notebook lifecycle and kernel channels: opens/closes notebooks, mirrors cell status and editor properties, forwards save/kernel/output requests to [Mountain][Mountain] ⛰️ and [Cocoon][Cocoon] 🦋                                                                                                                      |
 | `Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts` | `sky://progress/*`, `sky://terminal/*` and `sky://workspace/*` handlers                                                                                                                                                                                                                     |
 | `Source/Function/Sky/Bridge/InstallSCM.ts`                       | `sky://scm/register`, `registerGroup`, `unregister`, `updateGroup`, `provider/changed` and the round-trip `sky://scm/command` channel; registers a shim `ISCMProvider` when the workbench SCM service is exposed                                                                            |
-| `Source/Function/Sky/Bridge/InstallSearch.ts`                    | Registers a Land-native search result provider backed by Mountain search IPC                                                                                                                                                                                                                |
+| `Source/Function/Sky/Bridge/InstallSearch.ts`                    | Registers a Land-native search result provider backed by [Mountain][Mountain] ⛰️ search IPC                                                                                                                                                                                                                |
 | `Source/Function/Sky/Bridge/InstallSimpleRelays.ts`              | One-line DOM relays for the long tail of Mountain-to-Sky channels, including notification, language configuration and file-dialog handling                                                                                                                                                  |
 | `Source/Function/Sky/Bridge/InstallStatusbar.ts`                 | Routes the five `sky://statusbar/*` channels into the workbench `IStatusbarService`                                                                                                                                                                                                         |
 | `Source/Function/Sky/Bridge/InstallTasksAndDecorations.ts`       | Registers editor decoration create/dispose handlers and the six `sky://output-channel/*` relays                                                                                                                                                                                             |
@@ -210,20 +210,20 @@ export default Variants;
 ```
 
 `Source/Shell/RouteShell/Selection/Active.ts` returns the explicit `Variant` env
-value (canonical name or alias), else `LandRoute` (a Wind route id or preset
-resolved through `ResolveRoute`), else the profile flags (`Mountain`,
+value (canonical name or alias), else `LandRoute` (a [Wind][Wind] 🍃 route id or preset
+resolved through `ResolveRoute`), else the profile flags ([`Mountain`][Mountain] ⛰️,
 `Electron`, `BrowserProxy`), else `Browser`.
 
 `Source/Shell/RouteShell/Value/ShellTable.ts` maps every variant to its page,
-representative Wind route id, every route id it serves, its Wind route `Shape`,
+representative [Wind][Wind] 🍃 route id, every route id it serves, its [Wind][Wind] 🍃 route `Shape`,
 its bundled `Boot`/`PackName`, and its embedder:
 
-| Variant                | Page                  | Wind route | Routes served                                                                                 |
+| Variant                | Page                  | [Wind][Wind] 🍃 route | Routes served                                                                                 |
 | ---------------------- | --------------------- | ---------- | --------------------------------------------------------------------------------------------- |
 | `Browser`              | /Browser              | `R1`       | `R1`, `R15`, `R23`, `R40`                                                                     |
 | `BrowserProxy`         | /BrowserProxy         | `R8`       | `R8`                                                                                          |
 | `Electron`             | /Electron             | `R7`       | `R7`                                                                                          |
-| `Mountain`             | /Mountain             | `R3`       | `R2`-`R6`, `R9`-`R12`, `R14`, `R16`-`R18`, `R20`-`R22`, `R24`-`R32`, `R35`-`R39`, `R41`-`R43` |
+| [`Mountain`][Mountain] ⛰️             | /Mountain             | `R3`       | `R2`-`R6`, `R9`-`R12`, `R14`, `R16`-`R18`, `R20`-`R22`, `R24`-`R32`, `R35`-`R39`, `R41`-`R43` |
 | `Node`                 | /Node                 | `R33`      | `R13`, `R33`, `R34`                                                                           |
 | `Bundled/Browser`      | /Bundled/Browser      | `R40`      | `R23`, `R40`                                                                                  |
 | `Bundled/Electron`     | /Bundled/Electron     | `R7`       | `R7`                                                                                          |
@@ -264,10 +264,10 @@ shared value.
 
 ## Route Mapping 🧭
 
-Sky does not keep a generated `SurfaceTable` or `Module` registry.
+[Sky][Sky] 🌌 does not keep a generated `SurfaceTable` or `Module` registry.
 `Source/Shell/RouteShell.ts` maps each shell variant to a row in
 `Source/Shell/RouteShell/Value/ShellTable.ts`; every row reads its `Shape` from
-Wind's `RouteCatalog` (exported by `@codeeditorland/wind`) and derives:
+[Wind][Wind] 🍃's `RouteCatalog` (exported by `@codeeditorland/wind`) and derives:
 
 - the workbench layout kind
   (`Source/Shell/RouteShell/Derive/WorkbenchTypeOf.ts`),
@@ -276,13 +276,13 @@ Wind's `RouteCatalog` (exported by `@codeeditorland/wind`) and derives:
 - the bundled pack (`Source/Shell/RouteShell/Derive/BundledVariantFor.ts` and
   `Source/Shell/RouteShell/Derive/PackForRoute.ts`),
 - the pages a build emits (`Source/Shell/RouteShell/Selection/PagesFor.ts`),
-- the Sky shell for a Wind route
+- the [Sky][Sky] 🌌 shell for a [Wind][Wind] 🍃 route
   (`Source/Shell/RouteShell/Derive/ShellForRoute.ts`: `Node` for a Node route,
-  `Electron` for an Electron route, `Mountain` for a Tauri route, `BrowserProxy`
-  when `Workbench` is `Sky`, else `Browser`).
+  `Electron` for an Electron route, [`Mountain`][Mountain] ⛰️ for a Tauri route, `BrowserProxy`
+  when `Workbench` is [`Sky`][Sky] 🌌, else `Browser`).
 
-Wind's Route catalog is the single source of route ids (`R1`-`R43`) and presets;
-Sky reads it through `@codeeditorland/wind` and never copies it.
+[Wind][Wind] 🍃's Route catalog is the single source of route ids (`R1`-`R43`) and presets;
+[Sky][Sky] 🌌 reads it through `@codeeditorland/wind` and never copies it.
 `Source/Function/RestBundle.ts` is the build-time reader for the
 `land.rest.bundle.v1` manifest: `schema` must be `land.rest.bundle.v1`, `mode`
 is `bundled` or `modules`, and `variant` is `electron`, `browser`, `sessions` or
@@ -325,14 +325,14 @@ true.
 
 ## Build 🏗️
 
-- `pnpm Run` runs `sh Source/Run.sh`: it sources the shared Rest binary
-  resolver, resolves the Rest binary, evaluates `Rest Provider` output, then
+- `pnpm Run` runs `sh Source/Run.sh`: it sources the shared [Rest][Rest] ⛱️ binary
+  resolver, resolves the [Rest][Rest] ⛱️ binary, evaluates `Rest Provider` output, then
   runs `astro dev --host`.
 - `pnpm prepublishOnly` runs `sh Source/prepublishOnly.sh`, which resolves the
-  workspace `Maintain` binary (debug then release, accepting the `.exe` suffix,
+  workspace [`Maintain`][Maintain] 💪🏻 binary (debug then release, accepting the `.exe` suffix,
   with `MaintainBinary` overriding) and invokes
   `Maintain Pages --Variant "${Variant:-}"`.
-- `Source/Run.sh` and `Source/prepublishOnly.sh` are Sky's own scripts; Maintain
+- `Source/Run.sh` and `Source/prepublishOnly.sh` are [Sky][Sky] 🌌's own scripts; [Maintain][Maintain] 💪🏻
   owns the build/update/format CLI.
 - `astro.config.ts` builds to `Target` as a static site on port 9999. `Pack`
   selects bundled-workbench inputs from `Source/Workbench/Bundled/*/Entry.ts`;
@@ -347,11 +347,11 @@ true.
 
 | Connecting Element | Direction     | Mechanism                   | Description                                                                                 |
 | :----------------- | :------------ | :-------------------------- | :------------------------------------------------------------------------------------------ |
-| **Wind**           | Inbound       | Direct import               | Sky consumes Wind's route catalog, transport selection and route services                   |
-| **Mountain**       | Bidirectional | Tauri IPC/events or gRPC    | Commands via `MountainIPCInvoke`; updates as `sky://` events; gRPC on `VineGRPC` routes     |
-| **Rest**           | Inbound       | Compiled package + manifest | Workbench tree loaded from `@codeeditorland/rest`; manifest mode uses `land.rest.bundle.v1` |
-| **Cocoon**         | Via Mountain  | Vine gRPC relay             | Single-process Node extension host                                                          |
-| **Worker**         | Inbound       | Web Worker API              | Service worker scripts from `@codeeditorland/worker`                                        |
+| [**Wind**][Wind] 🍃           | Inbound       | Direct import               | [Sky][Sky] 🌌 consumes [Wind][Wind]'s route catalog, transport selection and route services                   |
+| [**Mountain**][Mountain] ⛰️       | Bidirectional | Tauri IPC/events or gRPC    | Commands via `MountainIPCInvoke`; updates as `sky://` events; gRPC on `VineGRPC` routes     |
+| [**Rest**][Rest] ⛱️           | Inbound       | Compiled package + manifest | Workbench tree loaded from `@codeeditorland/rest`; manifest mode uses `land.rest.bundle.v1` |
+| [**Cocoon**][Cocoon] 🦋         | Via [Mountain][Mountain] ⛰️  | [Vine][Vine] 🌿 gRPC relay             | Single-process Node extension host                                                          |
+| [**Worker**][Worker] 🍩         | Inbound       | Web Worker API              | Service worker scripts from `@codeeditorland/worker`                                        |
 
 ---
 
@@ -360,19 +360,19 @@ true.
 | Variable                    | Default                 | Description                                                                              |
 | :-------------------------- | :---------------------- | :--------------------------------------------------------------------------------------- |
 | `Variant`                   | unset                   | Explicit shell variant (canonical name or alias)                                         |
-| `LandRoute`                 | unset                   | Wind route id (`R30`) or preset                                                          |
-| `Mountain`                  | unset                   | `true` selects the Mountain shell                                                        |
+| `LandRoute`                 | unset                   | [Wind][Wind] 🍃 route id (`R30`) or preset                                                          |
+| [`Mountain`][Mountain] ⛰️                  | unset                   | `true` selects the [Mountain][Mountain] shell                                                        |
 | `Electron`                  | unset                   | `true` selects the Electron shell                                                        |
 | `BrowserProxy`              | unset                   | `true` selects the BrowserProxy shell                                                    |
 | `Pack`                      | empty                   | Space-separated bundled-workbench packs (`browser`, `electron`, `sessions`, `workbench`) |
 | `Boot`                      | unset                   | `true` emits every `Bundled/*` page                                                      |
 | `Bundle`                    | unset                   | `true` imports worker scripts from the package instead of `/Worker/*.js`                 |
-| `LAND_REST_BUNDLE_MANIFEST` | unset                   | Path to the Rest workbench bundle manifest; switches to manifest mode                    |
+| `LAND_REST_BUNDLE_MANIFEST` | unset                   | Path to the [Rest][Rest] ⛱️ workbench bundle manifest; switches to manifest mode                    |
 | `Disable`                   | unset                   | `true`/`1` skips `SkyBridge` and Land customisations                                     |
 | `Capture`                   | `false`                 | Master telemetry switch; the OTLP bridge requires `"true"`                               |
 | `Emit`                      | `false`                 | OTLP emit switch; requires `"true"`                                                      |
 | `Pipe`                      | `http://127.0.0.1:4318` | OTLP/HTTP collector base URL                                                             |
-| `Render`                    | unset                   | `"false"` skips the Wind bootstrap in `Source/Workbench/Electron/Bootstrap.ts`           |
+| `Render`                    | unset                   | `"false"` skips the [Wind][Wind] 🍃 bootstrap in `Source/Workbench/Electron/Bootstrap.ts`           |
 | `Smoke`                     | unset                   | `1`/`true` opens the smoke-test catalog                                                  |
 | `HOST`                      | `http://localhost:9999` | Development server host (when `__DEV__` is true)                                         |
 | `__DEV__`                   | unset                   | `true` enables development mode (`On`)                                                   |
@@ -383,15 +383,15 @@ true.
 
 - [Architecture.md](./Architecture.md) - layer map, shell variants, CSP, route
   mapping and build
-- [Wind](https://github.com/CodeEditorLand/Wind/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Wind](https://github.com/CodeEditorLand/Wind/tree/Current/Documentation/GitHub/Architecture.md) 🍃 -
   route catalog and UI services owner
-- [Rest](https://github.com/CodeEditorLand/Rest/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Rest](https://github.com/CodeEditorLand/Rest/tree/Current/Documentation/GitHub/Architecture.md) ⛱️ -
   compiled workbench tree owner
-- [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) 🦋 -
   single-process Node extension host
-- [Worker](https://github.com/CodeEditorLand/Worker/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Worker](https://github.com/CodeEditorLand/Worker/tree/Current/Documentation/GitHub/Architecture.md) 🍩 -
   service worker
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️ -
   native host and event relay
 - [Polyfills](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Polyfills.md) -
   workbench compatibility layer
@@ -402,3 +402,27 @@ true.
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Sky) |
 [Report an Issue](https://github.com/CodeEditorLand/Sky/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

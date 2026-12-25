@@ -1032,7 +1032,9 @@ export default async (Dependencies: {
 
 			const Severity = Inner?.Severity ?? Inner?.severity ?? "info";
 
-			const Message = Inner?.Message ?? Inner?.message ?? "";
+			const RawMessage = String(
+				Inner?.Message ?? Inner?.message ?? "",
+			).trim();
 
 			const BaseOptions = Inner?.Options ?? Inner?.options ?? {};
 
@@ -1074,6 +1076,12 @@ export default async (Dependencies: {
 				OptionsRecord?.["title"] ??
 				OptionsRecord?.["Title"] ??
 				OptionsRecord?.["options"]?.["title"];
+
+			const Message =
+				RawMessage ||
+				(typeof Detail === "string" && Detail.trim()
+					? Detail.trim()
+					: "FIDDEE needs your attention.");
 
 			const RawActions =
 				Options?.Actions ??
@@ -1297,7 +1305,7 @@ export default async (Dependencies: {
 			// Prompt fallback
 			let Picked: string | null = null;
 
-			const First = Actions[0]?.title ?? "";
+			const First = Actions[0]?.title?.trim() || "OK";
 
 			if (Actions.length === 1) {
 				if (
@@ -1333,10 +1341,17 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 		}
 
 		// Legacy passive shape - still used by telemetry / toast channels.
+		const LegacyMessage = String(
+			Raw?.message ??
+				(Raw as any)?.Message ??
+				(Raw as any)?.detail ??
+				"",
+		).trim();
+
 		ShowNotification(
 			Raw?.severity ?? "info",
 
-			Raw?.message ?? "",
+			LegacyMessage || "FIDDEE needs your attention.",
 
 			Raw?.actions,
 		);
@@ -1465,7 +1480,9 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 						Options?.placeholder ??
 						"";
 
-					IB.prompt = Options?.Prompt ?? Options?.prompt ?? "";
+					IB.prompt =
+						String(Options?.Prompt ?? Options?.prompt ?? "").trim() ||
+						"Enter a value:";
 
 					IB.value = Options?.Value ?? Options?.value ?? "";
 
@@ -1517,13 +1534,18 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 			}
 
 			// DOM fallback
+			const PromptText =
+				String(
+					Options?.Prompt ??
+						Options?.prompt ??
+						Options?.PlaceHolder ??
+						Options?.placeHolder ??
+						Options?.placeholder ??
+						"",
+				).trim() || "Enter a value:";
+
 			const Answer = window.prompt(
-				Options?.Prompt ??
-					Options?.prompt ??
-					Options?.PlaceHolder ??
-					Options?.placeHolder ??
-					Options?.placeholder ??
-					"",
+				PromptText,
 
 				Options?.Value ?? Options?.value ?? "",
 			);

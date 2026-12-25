@@ -688,7 +688,7 @@ describe("Sky workbench UI wiring", () => {
 
 			'HasProperty("multiSelections")',
 
-			"Request.filters = Fields.Filters;",
+			'Request["filters"] = Fields.Filters;',
 
 			'"dialog:showOpenDialog",',
 

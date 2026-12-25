@@ -19,6 +19,18 @@
  * - When `Terminal.whenConnected` never resolves, `_tasksReconnected` is forced to
  *   `true` after 1500 ms and `_onDidReconnectToTasks` fires, so `Tasks: Run Task` is
  *   no longer a silent no-op.
+ * - `ITaskService.onDidStateChange` is subscribed once: `Start` sends
+ *   `cocoon:notify` `ExtHostTaskService$onDidStartTask` with
+ *   `[executionDTO, terminalId, definitionDTO]` (three elements so Cocoon's
+ *   `startId` defaults to the execution id), `ProcessStarted`/`ProcessEnded`
+ *   send the process notifications, `End`/`Terminated` send `$onDidEndTask`
+ *   (deduplicated per task+terminal) and emit `sky://task/completed` through
+ *   `plugin:event|emit`, and problem-matcher events send
+ *   `$onDidStartTaskProblemMatchers`/`$onDidEndTaskProblemMatchers`. The task
+ *   DTO mirrors vanilla `TaskDTO.from` so Cocoon's `ExtHostTask` revives a valid
+ *   `vscode.Task`.
+ * - `IShellLaunchConfig.env` is normalized to a string map on the adapted launch
+ *   config (caller's object untouched) so task-specific env reaches Mountain.
  * - The default export retries on `cel:services-ready` when the services bag is not
  *   published yet.
  * - `MUST` fail on any violation; no silent skip.
@@ -37,12 +49,15 @@ import InstallTaskService, {
 
 import {
 	InstallFakeDOM,
+	Flush,
 	InstallFakeServices,
 	InstallFakeTauri,
 } from "./FakeBridge.js";
 
 const CreateFakeTaskService = () => {
 	const ReconnectEvents: number[] = [];
+
+	const Listeners: Array<(Event: any) => void> = [];
 
 	const Service: any = {
 		_tasksReconnected: false,
@@ -57,6 +72,24 @@ const CreateFakeTaskService = () => {
 			return this._tasksReconnected;
 		},
 
+		Emit: (Event: any) => {
+			for (const Listener of [...Listeners]) Listener(Event);
+		},
+
+		Listeners,
+
+		onDidStateChange: (Listener: (Event: any) => void) => {
+			Listeners.push(Listener);
+
+			return {
+				dispose: () => {
+					const Index = Listeners.indexOf(Listener);
+
+					if (Index >= 0) Listeners.splice(Index, 1);
+				},
+			};
+		},
+
 		registerSupportedExecutions: vi.fn(),
 
 		registerTaskSystem: vi.fn(),
@@ -64,6 +97,116 @@ const CreateFakeTaskService = () => {
 
 	return { ReconnectEvents, Service };
 };
+
+const CreateFakeTask = () => {
+	const Folder: any = {
+		index: 0,
+
+		name: "scratch",
+
+		uri: {
+			authority: "",
+
+			fragment: "",
+
+			path: "/scratch",
+
+			query: "",
+
+			scheme: "file",
+
+			toJSON: () => ({
+				authority: "",
+
+				fragment: "",
+
+				path: "/scratch",
+
+				query: "",
+
+				scheme: "file",
+			}),
+		},
+	};
+
+	const Task: any = {
+		_id: "scratch.run-all.tests",
+
+		_label: "Scratch: run all tests",
+
+		_source: {
+			config: { workspaceFolder: Folder },
+
+			kind: "workspace",
+
+			label: "Workspace",
+		},
+
+		command: {
+			args: [],
+
+			name: "powershell -NoProfile -ExecutionPolicy Bypass -File tests/run-all.ps1",
+
+			presentation: { echo: true, reveal: 1 },
+
+			runtime: 1,
+		},
+
+		configurationProperties: {
+			group: { _id: "test", isDefault: true },
+
+			identifier: "scratch.run-all.tests",
+
+			isBackground: false,
+
+			name: "Scratch: run all tests",
+
+			problemMatchers: [],
+		},
+
+		getDefinition: () => ({
+			_key: "scratch.run-all.tests",
+
+			id: "scratch.run-all.tests",
+
+			type: "shell",
+		}),
+
+		getTaskExecution() {
+			return { id: this._id, task: this };
+		},
+
+		getWorkspaceFolder: () => Folder,
+
+		hasDefinedMatchers: false,
+
+		runOptions: { reevaluateOnRerun: true },
+
+		type: "$customized",
+	};
+
+	return { Folder, Task };
+};
+
+const MakeTaskEvent = (
+	Task: any,
+	Kind: string,
+	Extra: Record<string, unknown> = {},
+) => ({
+	__task: Task,
+
+	group: { _id: "test", isDefault: true },
+
+	kind: Kind,
+
+	runType: "singleRun",
+
+	taskId: Task._id,
+
+	taskName: Task.configurationProperties.name,
+
+	...Extra,
+});
 
 const CreateFakeTerminalService = () => {
 	const Service: any = {
@@ -360,6 +503,30 @@ describe("InstallTaskService bootstrap", () => {
 		await Terminal.createTerminal({ config: Explicit });
 
 		expect(RawCreateTerminal.mock.calls[3][0].config).toBe(Explicit);
+
+		// Task-specific env is normalized to strings (null/unset entries dropped)
+		// without mutating the caller's map.
+		const EnvConfig = {
+			args: ["-Command", "echo hi"],
+
+			env: { RETRIES: 2, SCRATCH_MODE: "js", UNSET: null },
+
+			executable: "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+		};
+
+		await Terminal.createTerminal({ config: EnvConfig });
+
+		const SentEnv = RawCreateTerminal.mock.calls[4][0].config;
+
+		expect(SentEnv.env).toEqual({ RETRIES: "2", SCRATCH_MODE: "js" });
+
+		expect(EnvConfig.env).toEqual({
+			RETRIES: 2,
+
+			SCRATCH_MODE: "js",
+
+			UNSET: null,
+		});
 	});
 
 	it("forces _tasksReconnected when Terminal.whenConnected never resolves", () => {
@@ -422,5 +589,293 @@ describe("InstallTaskService bootstrap", () => {
 		expect(TaskService.registerSupportedExecutions).toHaveBeenCalledTimes(1);
 
 		expect(TaskService.registerTaskSystem).toHaveBeenCalledTimes(1);
+	});
+
+	it("forwards workbench task lifecycle to Cocoon and emits sky://task/completed", async () => {
+		const { Calls } = InstallFakeTauri(async (Command) => {
+			if (Command === "plugin:event|emit") return null;
+
+			if (Command === "MountainIPCInvoke") return null;
+
+			return undefined;
+		});
+
+		const { Service: TaskService } = CreateFakeTaskService();
+
+		const Terminal = CreateFakeTerminalService();
+
+		InstallFakeServices({ TaskService, Terminal });
+
+		InstallTaskServiceBootstrap();
+
+		expect(TaskService.Listeners.length).toBe(1);
+
+		const { Task } = CreateFakeTask();
+
+		TaskService.Emit(MakeTaskEvent(Task, "start", { terminalId: 7 }));
+
+		TaskService.Emit(
+			MakeTaskEvent(Task, "processStarted", {
+				processId: 1234,
+
+				terminalId: 7,
+			}),
+		);
+
+		TaskService.Emit(
+			MakeTaskEvent(Task, "processEnded", {
+				exitCode: 0,
+
+				terminalId: 7,
+			}),
+		);
+
+		// `Terminated` carries the terminal id while `End` does not; both must
+		// collapse into one end notification per run.
+		TaskService.Emit(MakeTaskEvent(Task, "terminated", { terminalId: 7 }));
+
+		TaskService.Emit(MakeTaskEvent(Task, "end"));
+
+		await Flush();
+
+		const Notify = Calls.filter(
+			(Call) =>
+				Call.Command === "MountainIPCInvoke" &&
+				Call.Args?.method === "cocoon:notify",
+		).map((Call) => ({
+			method: Call.Args.params[0],
+
+			payload: Call.Args.params[1],
+		}));
+
+		expect(Notify.map((Each) => Each.method)).toEqual([
+			"ExtHostTaskService$onDidStartTask",
+
+			"ExtHostTaskService$onDidStartTaskProcess",
+
+			"ExtHostTaskService$onDidEndTaskProcess",
+
+			"ExtHostTaskService$onDidEndTask",
+		]);
+
+		const Start = Notify[0].payload;
+
+		expect(Array.isArray(Start)).toBe(true);
+
+		// Three positional args only: Cocoon defaults `startId` to execution.id.
+		expect(Start.length).toBe(3);
+
+		expect(Start[0].id).toBe("scratch.run-all.tests");
+
+		expect(Start[0].task).toMatchObject({
+			_id: "scratch.run-all.tests",
+
+			definition: { id: "scratch.run-all.tests", type: "shell" },
+
+			execution: {
+				commandLine:
+					"powershell -NoProfile -ExecutionPolicy Bypass -File tests/run-all.ps1",
+			},
+
+			group: { _id: "test", isDefault: true },
+
+			hasDefinedMatchers: false,
+
+			isBackground: false,
+
+			name: "Scratch: run all tests",
+
+			presentationOptions: { echo: true, reveal: 1 },
+
+			problemMatchers: [],
+
+			runOptions: { reevaluateOnRerun: true },
+
+			source: {
+				extensionId: "$core",
+
+				label: "Workspace",
+
+				scope: {
+					authority: "",
+
+					fragment: "",
+
+					path: "/scratch",
+
+					query: "",
+
+					scheme: "file",
+				},
+			},
+		});
+
+		expect(Start[0].task.definition).not.toHaveProperty("_key");
+
+		expect(Start[1]).toBe(7);
+
+		expect(Start[2]).toEqual({
+			id: "scratch.run-all.tests",
+
+			type: "shell",
+		});
+
+		expect(Notify[1].payload).toEqual({
+			id: "scratch.run-all.tests",
+
+			processId: 1234,
+		});
+
+		expect(Notify[2].payload).toEqual({
+			exitCode: 0,
+
+			id: "scratch.run-all.tests",
+		});
+
+		expect(Notify[3].payload[0].id).toBe("scratch.run-all.tests");
+
+		const Emits = Calls.filter(
+			(Call) => Call.Command === "plugin:event|emit",
+		);
+
+		expect(Emits.length).toBe(1);
+
+		expect(Emits[0].Args).toEqual({
+			event: "sky://task/completed",
+
+			payload: {
+				exitCode: 0,
+
+				id: 0,
+
+				name: "Scratch: run all tests",
+
+				state: "ended",
+
+				taskId: "scratch.run-all.tests",
+			},
+		});
+	});
+
+	it("emits sky://task/completed for a terminated task and forwards problem matcher events", async () => {
+		const { Calls } = InstallFakeTauri(async () => null);
+
+		const { Service: TaskService } = CreateFakeTaskService();
+
+		const Terminal = CreateFakeTerminalService();
+
+		InstallFakeServices({ TaskService, Terminal });
+
+		InstallTaskServiceBootstrap();
+
+		const { Task } = CreateFakeTask();
+
+		TaskService.Emit(MakeTaskEvent(Task, "start", { terminalId: 3 }));
+
+		TaskService.Emit(
+			MakeTaskEvent(Task, "problemMatcherStarted", { terminalId: 3 }),
+		);
+
+		TaskService.Emit(
+			MakeTaskEvent(Task, "problemMatcherEnded", {
+				hasErrors: true,
+
+				terminalId: 3,
+			}),
+		);
+
+		TaskService.Emit(
+			MakeTaskEvent(Task, "problemMatcherFoundErrors", { terminalId: 3 }),
+		);
+
+		TaskService.Emit(MakeTaskEvent(Task, "terminated", { terminalId: 3 }));
+
+		await Flush();
+
+		const Notify = Calls.filter(
+			(Call) =>
+				Call.Command === "MountainIPCInvoke" &&
+				Call.Args?.method === "cocoon:notify",
+		).map((Call) => ({
+			method: Call.Args.params[0],
+
+			payload: Call.Args.params[1],
+		}));
+
+		expect(Notify.map((Each) => Each.method)).toEqual([
+			"ExtHostTaskService$onDidStartTask",
+
+			"ExtHostTaskService$onDidStartTaskProblemMatchers",
+
+			"ExtHostTaskService$onDidEndTaskProblemMatchers",
+
+			"ExtHostTaskService$onDidEndTaskProblemMatchers",
+
+			"ExtHostTaskService$onDidEndTask",
+		]);
+
+		expect(
+			Notify[1].payload.execution.task._id,
+		).toBe("scratch.run-all.tests");
+
+		expect(Notify[2].payload.hasErrors).toBe(true);
+
+		expect(Notify[3].payload.hasErrors).toBe(true);
+
+		const Emits = Calls.filter(
+			(Call) => Call.Command === "plugin:event|emit",
+		);
+
+		expect(Emits.length).toBe(1);
+
+		expect(Emits[0].Args.payload).toMatchObject({
+			id: 0,
+
+			name: "Scratch: run all tests",
+
+			state: "ended",
+
+			taskId: "scratch.run-all.tests",
+		});
+
+		expect(Emits[0].Args.payload.exitCode).toBeUndefined();
+	});
+
+	it("relays cel:task:completed directly when Tauri emit is unavailable", async () => {
+		const { Dispatched } = InstallFakeDOM();
+
+		InstallFakeTauri(async () => {
+			throw new Error("event emit denied");
+		});
+
+		const { Service: TaskService } = CreateFakeTaskService();
+
+		const Terminal = CreateFakeTerminalService();
+
+		InstallFakeServices({ TaskService, Terminal });
+
+		InstallTaskServiceBootstrap();
+
+		const { Task } = CreateFakeTask();
+
+		TaskService.Emit(MakeTaskEvent(Task, "end", { terminalId: 1 }));
+
+		await Flush(8);
+
+		const Completed = Dispatched.filter(
+			(Event) => Event.Type === "cel:task:completed",
+		);
+
+		expect(Completed.length).toBe(1);
+
+		expect(Completed[0].Detail).toMatchObject({
+			id: 0,
+
+			name: "Scratch: run all tests",
+
+			state: "ended",
+
+			taskId: "scratch.run-all.tests",
+		});
 	});
 });

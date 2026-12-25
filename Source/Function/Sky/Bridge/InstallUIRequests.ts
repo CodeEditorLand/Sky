@@ -8,7 +8,7 @@
  * - Default export `(Dependencies) -> Promise<void>` registers handlers for `SkyEvent.UIShowMessageRequest`, `SkyEvent.InputBoxShow` and `SkyEvent.QuickPickShow`, plus the literal hide wires `sky://quickpick/hide` and `sky://input-box/hide` (`SkyEvent.QuickPickHide` / `SkyEvent.InputBoxHide` in the catalog; the literals are used so the bridge still registers when the Wind `Target/` bundle predates the new enum entries). The show/hide pairs are the live Mountain channels (`sky://input-box/show`, `sky://quickpick/show`, `sky://input-box/hide`, `sky://quickpick/hide`) and replace the removed legacy `sky://ui/show-input-box-request` / `sky://ui/show-quick-pick-request` aliases. `UIShowMessageRequest` stays live because `UserInterfaceProvider` and `WindowUI` still emit it.
  * - Every request carrying a `RequestIdentifier` MUST be answered with `ResolveUIRequest(RequestIdentifier, Result)`; message requests resolve the clicked action title or `null` (Mountain maps the title to the ext host's numeric handle), input boxes resolve the entered string or `undefined`, quick picks resolve the selected item(s) or `null`.
  * - Show-message requests with actions prefer `__CEL_SERVICES__.Notification.notify` with a 60 s null fallback, then fall back to `window.confirm`/`window.prompt`; requests without actions call `ShowNotification` and resolve `null`. Actions may be plain titles or `{ title, isCloseAffordance }` objects and keep the offered order; the options may also be the bare action array. Clicking an `isCloseAffordance` action, or closing the notification without clicking, resolves `null` (the ext host's dismissed/`undefined` result).
- * - Message options `detail`, `modal` and `title` are forwarded: a `modal: true` message with the workbench `__CEL_SERVICES__.Dialog.prompt` service renders an `IDialogService.prompt` with the `detail` text and the offered buttons (the pressed title resolves back, `isCloseAffordance`/cancel resolves `null`); without the service it falls through to the notification path.
+ * - Message options `detail`, `modal` and `title` are forwarded: a `modal: true` message with the workbench `__CEL_SERVICES__.Dialog.prompt` service renders an `IDialogService.prompt` with the `detail` text and the offered buttons (the pressed title resolves back, `isCloseAffordance`/cancel resolves `null`); without the service it falls through to the notification path. A blank/missing message uses the detail as the body, else `FIDDEE needs your attention.`; the detail is only attached as the secondary text when a non-empty message exists, so it is never shown twice. Blank action titles display `OK`/`Option N` while the original title still resolves back.
  * - Input-box requests prefer `__CEL_SERVICES__.QuickInput.createInputBox`, then fall back to `window.prompt`; the workbench widget receives `title`, `placeholder`/`placeHolder`, `prompt`, `value`, `valueSelection`, `password`/`isPassword` and `ignoreFocusOut`. Quick-pick requests prefer `createQuickPick`, then fall back to `Relay("cel:quickpick:show", ...)` with a 30 s timer and a `cel:quickpick:resolve` listener.
  * - Live ext-host quick input is driven by long-polling the `quickInput.poll` reverse route (`cocoon:request`): `show` opens a one-shot quick pick (items arriving later via `setItems`), `input` opens a one-shot input box whose value is validated through `quickInput.validate` and applied to `validationMessage`/`severity`, `createOrUpdate` opens/updates a live quick pick or input box session, and `dispose` tears it down. Selection/hide/value/button/active/selection/item-button events are sent back as `cocoon:notify` `quickInput.*` notifications; one-shot results resolve through `quickInput.resolveShow` / `quickInput.resolveInput`.
  * - Quick-input hide/dispose: `sky://quickpick/hide` and `sky://input-box/hide` carry `{ id, sessionId, type, visible: false, dispose }` (emitted by `WindowProvider.HideQuickInput` with `dispose: false` and by `DisposeQuickInput` with `dispose: true`). `dispose: false` calls `hide()` on the live picker/box and keeps the session in `LiveSessions` so a later show reuses it; `dispose: true` removes the session and calls `dispose()`. A payload with no finite `id`/`sessionId` is ignored. The 19 forward-compatible `sky://ui/quick-pick/*`/`sky://ui/input-box/*` and `sky://quickpick/*`/`sky://input-box/*` session alias listeners (`createOrUpdate`, `setItems`, `setError`, `show`, `dispose`, `input`) were removed after verifying no Mountain/Vine emitter or `SkyEvent` variant exists for them (only `sky://quickpick/show|hide` and `sky://input-box/show|hide` are emitted); add an emitter and a `SkyEvent` variant together if a new wire is ever needed.
@@ -28,6 +28,12 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { Relay } from "./Relay.js";
+
+import {
+	ResolveActionLabel,
+	ResolveMessageDetail,
+	ResolveMessageText,
+} from "./Notification.js";
 
 type InputBoxOptionsLike = InputBoxOptions & { placeholder?: string };
 
@@ -377,7 +383,21 @@ export default async (Dependencies: {
 		]) {
 			if (!Has(Key)) continue;
 
-			Set(Key, Params[Key] === null ? undefined : Params[Key]);
+			let Value = Params[Key] === null ? undefined : Params[Key];
+
+			// Live ext-host updates can carry blank prompt/placeholder/title
+			// strings; keep the widget's guidance text non-empty.
+			if (Key === "placeholder" && Kind === "quickPick") {
+				Value = String(Value ?? "").trim() || "Select an item:";
+			} else if (Key === "placeholder" && Kind === "inputBox") {
+				Value = String(Value ?? "").trim();
+			} else if (Key === "prompt" && Kind === "inputBox") {
+				Value = String(Value ?? "").trim() || "Enter a value:";
+			} else if (Key === "title" && Kind === "quickPick") {
+				Value = String(Value ?? "").trim() || "Select";
+			}
+
+			Set(Key, Value);
 		}
 
 		if (Has("visible")) {
@@ -650,13 +670,15 @@ export default async (Dependencies: {
 		try {
 			const Picker = QI.createQuickPick() as QuickPickLike;
 
-			Picker.title = String(Options?.title ?? "");
-
-			Picker.placeholder = String(
+			const RawPlaceHolder = String(
 				Options?.placeHolder ?? Options?.placeholder ?? "",
-			);
+			).trim();
 
-			Picker.prompt = Options?.prompt;
+			Picker.title = String(Options?.title ?? "").trim() || "Select";
+
+			Picker.placeholder = RawPlaceHolder || "Select an item:";
+
+			Picker.prompt = String(Options?.prompt ?? "").trim() || undefined;
 
 			Picker.matchOnDescription = !!Options?.matchOnDescription;
 
@@ -743,15 +765,22 @@ export default async (Dependencies: {
 		try {
 			const Box = QI.createInputBox() as InputBoxLike;
 
-			Box.title = String(Options?.title ?? "");
+			const RawPlaceHolder = String(
+				Options?.placeHolder ?? Options?.placeholder ?? "",
+			).trim();
+
+			Box.title = String(Options?.title ?? "").trim();
 
 			Box.password = !!(Options?.password ?? Options?.isPassword);
 
-			Box.placeholder = String(
-				Options?.placeHolder ?? Options?.placeholder ?? "",
-			);
+			Box.placeholder = RawPlaceHolder;
 
-			Box.prompt = Options?.prompt;
+			// Never open an input box with an empty prompt: fall back to the
+			// placeholder and then to a generic instruction.
+			Box.prompt =
+				String(Options?.prompt ?? "").trim() ||
+				RawPlaceHolder ||
+				"Enter a value:";
 
 			Box.value = String(Options?.value ?? "");
 
@@ -1032,9 +1061,7 @@ export default async (Dependencies: {
 
 			const Severity = Inner?.Severity ?? Inner?.severity ?? "info";
 
-			const RawMessage = String(
-				Inner?.Message ?? Inner?.message ?? "",
-			).trim();
+			const RawMessage = Inner?.Message ?? Inner?.message ?? "";
 
 			const BaseOptions = Inner?.Options ?? Inner?.options ?? {};
 
@@ -1077,11 +1104,11 @@ export default async (Dependencies: {
 				OptionsRecord?.["Title"] ??
 				OptionsRecord?.["options"]?.["title"];
 
-			const Message =
-				RawMessage ||
-				(typeof Detail === "string" && Detail.trim()
-					? Detail.trim()
-					: "FIDDEE needs your attention.");
+			const Message = ResolveMessageText(RawMessage, Detail);
+
+			// A detail-only payload promotes the detail to the body above; it
+			// must not also be passed as the secondary detail text.
+			const ExtraDetail = ResolveMessageDetail(RawMessage, Detail);
 
 			const RawActions =
 				Options?.Actions ??
@@ -1145,8 +1172,8 @@ export default async (Dependencies: {
 
 					const Buttons = Actions.filter(
 						(A) => A.isCloseAffordance !== true,
-					).map((A) => ({
-						label: A.title,
+					).map((A, Index) => ({
+						label: ResolveActionLabel(A.title, Index, "OK"),
 						run: () => A.title,
 					}));
 
@@ -1156,17 +1183,17 @@ export default async (Dependencies: {
 						type: PromptType,
 					};
 
-					if (typeof Detail === "string" && Detail.length > 0) {
-						Prompt["detail"] = Detail;
+					if (ExtraDetail !== undefined) {
+						Prompt["detail"] = ExtraDetail;
 					}
 
-					if (typeof Title === "string" && Title.length > 0) {
-						Prompt["title"] = Title;
+					if (typeof Title === "string" && Title.trim().length > 0) {
+						Prompt["title"] = Title.trim();
 					}
 
 					if (Close) {
 						Prompt["cancelButton"] = {
-							label: Close.title,
+							label: ResolveActionLabel(Close.title, 0, "Cancel"),
 							run: () => null,
 						};
 					} else if (Buttons.length > 0) {
@@ -1247,23 +1274,34 @@ export default async (Dependencies: {
 					const NotificationHandle = NotificationSvc.notify({
 						actions: {
 							primary: Actions.map(
-								(A: {
-									title: string;
+								(
+									A: {
+										title: string;
 
-									isCloseAffordance?: boolean;
-								}) => ({
+										isCloseAffordance?: boolean;
+									},
+									Index: number,
+								) => ({
 									checked: false,
 									class: undefined,
 									enabled: true,
-									id: `cel-msg-action-${A.title}`,
-									label: A.title,
+									id: `cel-msg-action-${Index}`,
+									label: ResolveActionLabel(
+										A.title,
+										Index,
+										"OK",
+									),
 									run: () =>
 										ResolveOnce(
 											A.isCloseAffordance === true
 												? null
 												: A.title,
 										),
-									tooltip: A.title,
+									tooltip: ResolveActionLabel(
+										A.title,
+										Index,
+										"OK",
+									),
 								}),
 							),
 						},
@@ -1305,33 +1343,51 @@ export default async (Dependencies: {
 			// Prompt fallback
 			let Picked: string | null = null;
 
-			const First = Actions[0]?.title?.trim() || "OK";
+			const FirstAction = Actions[0];
+
+			const FirstTitle = FirstAction?.title ?? "";
+
+			const FirstLabel = ResolveActionLabel(FirstTitle, 0, "OK");
 
 			if (Actions.length === 1) {
 				if (
 					window.confirm(`${Message}
 
-(${First})`)
+(${FirstLabel})`)
 				) {
 					Picked =
-						Actions[0]?.isCloseAffordance === true ? null : First;
+						FirstAction?.isCloseAffordance === true
+							? null
+							: FirstTitle;
 				}
 			} else {
+				const Choices = Actions.map((A, Index) => ({
+					Action: A,
+
+					Display: ResolveActionLabel(A.title, Index, "OK"),
+				}));
+
 				const Choice = window.prompt(
 					`${Message}
 
-Choose: ${Actions.map((A) => A.title).join(" / ")}`,
+Choose: ${Choices.map((Each) => Each.Display).join(" / ")}`,
 
-					First,
+					FirstLabel,
 				);
 
 				const Chosen = Choice
-					? Actions.find((A) => A.title === Choice)
+					? Choices.find(
+							(Each) =>
+								Each.Display === Choice ||
+								Each.Action.title === Choice,
+						)
 					: undefined;
 
 				if (Chosen) {
 					Picked =
-						Chosen.isCloseAffordance === true ? null : Chosen.title;
+						Chosen.Action.isCloseAffordance === true
+							? null
+							: Chosen.Action.title;
 				}
 			}
 
@@ -1341,17 +1397,16 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 		}
 
 		// Legacy passive shape - still used by telemetry / toast channels.
-		const LegacyMessage = String(
-			Raw?.message ??
-				(Raw as any)?.Message ??
-				(Raw as any)?.detail ??
-				"",
-		).trim();
+		const LegacyMessage = ResolveMessageText(
+			Raw?.message ?? (Raw as any)?.Message,
+
+			(Raw as any)?.detail ?? (Raw as any)?.Detail,
+		);
 
 		ShowNotification(
 			Raw?.severity ?? "info",
 
-			LegacyMessage || "FIDDEE needs your attention.",
+			LegacyMessage,
 
 			Raw?.actions,
 		);
@@ -1465,6 +1520,21 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 
 			Options = UnwrapInputOptions(Options);
 
+			const RawPlaceHolder = String(
+				Options?.PlaceHolder ??
+					Options?.placeHolder ??
+					Options?.placeholder ??
+					"",
+			).trim();
+
+			// Both the workbench widget and the window.prompt fallback receive
+			// a non-empty prompt: the caller's prompt, else its placeholder,
+			// else a generic instruction.
+			const PromptText =
+				String(Options?.Prompt ?? Options?.prompt ?? "").trim() ||
+				RawPlaceHolder ||
+				"Enter a value:";
+
 			// Prefer IQuickInputService.createInputBox() for a native VS Code
 			// input box experience. Falls back to window.prompt() when the
 			// workbench service isn't available yet.
@@ -1474,15 +1544,9 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 				try {
 					const IB = QI.createInputBox();
 
-					IB.placeholder =
-						Options?.PlaceHolder ??
-						Options?.placeHolder ??
-						Options?.placeholder ??
-						"";
+					IB.placeholder = RawPlaceHolder;
 
-					IB.prompt =
-						String(Options?.Prompt ?? Options?.prompt ?? "").trim() ||
-						"Enter a value:";
+					IB.prompt = PromptText;
 
 					IB.value = Options?.Value ?? Options?.value ?? "";
 
@@ -1499,7 +1563,9 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 						Options?.isPassword
 					);
 
-					IB.title = Options?.Title ?? Options?.title ?? "";
+					IB.title = String(
+						Options?.Title ?? Options?.title ?? "",
+					).trim();
 
 					IB.step = Options?.Step ?? Options?.step;
 
@@ -1534,16 +1600,6 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 			}
 
 			// DOM fallback
-			const PromptText =
-				String(
-					Options?.Prompt ??
-						Options?.prompt ??
-						Options?.PlaceHolder ??
-						Options?.placeHolder ??
-						Options?.placeholder ??
-						"",
-				).trim() || "Enter a value:";
-
 			const Answer = window.prompt(
 				PromptText,
 
@@ -1607,12 +1663,16 @@ Choose: ${Actions.map((A) => A.title).join(" / ")}`,
 					const Picker = QI.createQuickPick();
 
 					Picker.placeholder =
-						Options?.PlaceHolder ??
-						Options?.placeHolder ??
-						Options?.Placeholder ??
-						"";
+						String(
+							Options?.PlaceHolder ??
+								Options?.placeHolder ??
+								Options?.Placeholder ??
+								"",
+						).trim() || "Select an item:";
 
-					Picker.title = Options?.Title ?? Options?.title ?? "";
+					Picker.title =
+						String(Options?.Title ?? Options?.title ?? "").trim() ||
+						"Select";
 
 					Picker.step = Options?.Step ?? Options?.step;
 

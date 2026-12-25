@@ -1,5 +1,5 @@
 /**
- * # Sky/Source/Function/Sky/Bridge/InstallTaskService.ts: workbench ITaskService bootstrap and task launch adapter
+ * # Sky/Source/Function/Sky/Bridge/InstallTaskService.ts: workbench ITaskService bootstrap, task launch adapter and lifecycle forwarder
  *
  * @module Sky/Bridge/InstallTaskService
  *
@@ -9,19 +9,27 @@
  * - The workbench `ITaskService` resolved by Rest `CELExposeAccessor` is the real VS Code task service, but its extension-host bootstrap never reaches it: Cocoon's `ExtHostTask` calls `MainThreadTask.$registerTaskSystem("file", ...)` and `$registerSupportedExecutions(true, true, true)`, and Mountain's `Track/Effect/CreateEffectForRequest/Task/CreateEffect.rs` stores those values in `ApplicationState.Feature.MainThread.Services` without forwarding them to the workbench. Without them `hasTaskSystemInfo` stays false (`getWorkspaceTasks()` waits forever on `_whenTaskSystemReady`, so `Tasks: Run Task` closes the palette without a picker), `shellExecutionSupported`/`processExecutionSupported` stay false (`_jsonTasksSupported` is false, so `.vscode/tasks.json` custom tasks are dropped; `TaskExecutionSupportedContext` is false, so `Tasks: Run Test Task`/build/test commands are not listed in the palette).
  * - `InstallTaskServiceBootstrap()` therefore calls `TaskService.registerSupportedExecutions(true, true, true)` and `TaskService.registerTaskSystem("file", { platform, uriProvider, resolveVariables, findExecutable, context })` once per service instance. `platform` is the numeric `Platform` enum value (`win32` -> 3 Windows, `darwin` -> 1 Mac, else 2 Linux) because `ITaskSystemInfo.platform` is `Platform`, not the string `process.platform`. `resolveVariables` and `findExecutable` forward through the existing `cocoon:request` reverse routes `$resolveVariables` / `$findExecutable` (Cocoon `LowFrequencyCallbackRequestRoutes` -> `ExtHostTask`), falling back to the exposed `IConfigurationResolverService.resolveWithInteraction` for variables when Cocoon is unavailable; a failed lookup returns `undefined` instead of throwing.
  * - `TaskService._runTaskCommand` returns immediately while `_tasksReconnected` is false. That flag is normally set from `Terminal.whenConnected`; when the terminal service never completes its reconnect (the blank-terminal condition) the command is a silent no-op. The bootstrap schedules a 1500 ms fallback that sets `_tasksReconnected = true` and fires `_onDidReconnectToTasks` only if the flag is still false, so a normal terminal reconnect is unaffected and the picker opens either way.
- * - `Terminal.createTerminal` is wrapped once: VS Code's `IShellLaunchConfig` carries `executable` / `args` / `cwd`, while Mountain's `localPty:createProcess` -> `TerminalStateDTO::Create` reads `shellPath` / `shellArgs` / `cwd`. Without translation Mountain ignores the executable and argument list and spawns the default shell with no command, so a task terminal would never run its command line. The wrapper copies `executable` -> `shellPath` and `args` -> `shellArgs` (arrays copied; a Windows joined string is split quote-aware into argv tokens), leaving `customPtyImplementation`, extension terminals and already-adapted configs untouched. It never mutates the caller's object.
+ * - `Terminal.createTerminal` is wrapped once: VS Code's `IShellLaunchConfig` carries `executable` / `args` / `cwd` / `env`, while Mountain's `localPty:createProcess` -> `TerminalStateDTO::Create` reads `shellPath` / `shellArgs` / `cwd` / `env`. Without translation Mountain ignores the executable and argument list and spawns the default shell with no command, so a task terminal would never run its command line. The wrapper copies `executable` -> `shellPath`, `args` -> `shellArgs` (arrays copied; a Windows joined string is split quote-aware into argv tokens) and normalizes `env` to a string map (`null`/`undefined` entries dropped) so the task-specific environment reaches Mountain's create payload, leaving `customPtyImplementation`, extension terminals and already-adapted configs untouched. It never mutates the caller's object.
+ * - Task lifecycle: `ITaskService.onDidStateChange` is subscribed once. `Start` sends `cocoon:notify` `ExtHostTaskService$onDidStartTask` with `[executionDTO, terminalId, definitionDTO]` (three elements so Cocoon's `startId` defaults to the execution id), `ProcessStarted` -> `$onDidStartTaskProcess` `{ id, processId }`, `ProcessEnded` -> `$onDidEndTaskProcess` `{ id, exitCode }`, `End`/`Terminated` (deduplicated per task+terminal) -> `$onDidEndTask` `[executionDTO]` plus a `sky://task/completed` Tauri event (`plugin:event|emit` `{ exitCode, id: 0, name, state: "ended", taskId }`), and `ProblemMatcherStarted`/`ProblemMatcherEnded`/`ProblemMatcherFoundErrors` -> `$onDidStartTaskProblemMatchers` / `$onDidEndTaskProblemMatchers`. The execution/task DTOs mirror vanilla `MainThreadTask` (`TaskDTO.from`: `_id`, `name`, `definition`, `source`, runtime `execution`, `presentationOptions`, `isBackground`, `problemMatchers`, `hasDefinedMatchers`, `runOptions`, `group`, `detail`) so Cocoon's `ExtHostTask.$onDidStartTask` revives a valid `vscode.Task` and fires `vscode.tasks.onDidStartTask` / `onDidEndTask` / process and problem-matcher events. `sky://task/completed` is emitted from the renderer through Tauri's event plugin (the capability grants `core:event:allow-emit`), so Sky's own `sky://task/completed` listener (`InstallDeadChannelListeners`) relays `cel:task:completed` exactly once; when Tauri emit is unavailable or rejects, the bridge relays `cel:task:completed` directly instead.
  * - Re-runs are idempotent: flags live on the service / terminal instances (`__CEL_TASK_BOOTSTRAP__`, `__CEL_TASK_LAUNCH_ADAPTED__`, `__CEL_TASK_RECONNECT_SCHEDULED__`), and installation retries until `__CEL_SERVICES__` is published (immediate, `cel:services-ready`, and a bounded 500 ms timer).
  * - `MUST NOT` throw: every service access, wrapper and reverse request is guarded; a missing service leaves the bridge untouched for the next retry.
  *
  * ## Limits
  *
- * - Workbench-started tasks are still not reported to Mountain/Cocoon: `ITaskService.onDidStateChange` is not forwarded to `ExtHostTaskService$onDidStartTask` / `$onDidEndTask` (Mountain has no task-state route for tasks the workbench's `TerminalTaskSystem` runs itself). `vscode.tasks.onDidStartTask` / `onDidEndTask` for JSON tasks therefore stay silent; `Tasks: Run Task`, task terminals, output and exit status work.
- * - Process tasks are launched by VS Code's `TerminalTaskSystem` as a terminal child process (through `shellLaunchConfig.executable` / `args`), not through Mountain's `Task.Execute`; `dependsOn` and problem matchers run in the workbench as usual, but Mountain's task registry and `sky://task/completed` do not see them.
- * - The quote-aware string splitter is best-effort for Windows command lines; array args pass through unchanged. Configs that already carry `shellPath` / `shellArgs` keep their explicit values, and task-specific `env` is not forwarded (Mountain's `TerminalStateDTO::Create` ignores `env`).
+ * - Workbench-started tasks are reported to Cocoon through the existing `ExtHostTaskService$onDid*` reverse routes, but Mountain's own task registry (`ApplicationState.Feature.Tasks`) is not updated: Mountain has no route that records a renderer-started task, so `tasks:taskExecutions` / `Task.Fetch` state and Mountain's `Task.Terminate` do not include workbench-run tasks. `sky://task/completed` is a renderer-emitted Tauri event, not a Mountain-originated one (no Mountain state is removed by it).
+ * - Process tasks are launched by VS Code's `TerminalTaskSystem` as a terminal child process (through `shellLaunchConfig.executable` / `args`), not through Mountain's `Task.Execute`; `dependsOn` and problem matchers run in the workbench as usual, and their start/end events are forwarded, but Mountain's task registry does not see them.
+ * - The `terminalId` forwarded to Cocoon is the workbench terminal instance id; the task terminal is created by the workbench rather than through the ext host's `createTerminal`, so Cocoon's `vscode.tasks.onDidStartTask` event carries `execution.terminal === undefined` (the ext host's terminal map does not know the instance id).
+ * - Custom-execution provider tasks (`CustomExecutionAccepted` / `CustomExecutionFinished`) are not forwarded as ext-host start reservations; JSON shell/process tasks and their problem matchers are.
+ * - Task-specific `env` is normalized and included in the adapted launch config, but Mountain's `TerminalStateDTO::Create` currently leaves `EnvironmentVariables: None` and `ImplTerminalProvider` never applies `TerminalState.EnvironmentVariables` to `MergedEnvironment`, so the map only takes effect once Mountain parses/applies `OptionsValue.env` (a Mountain-side change outside Sky's scope).
+ * - The quote-aware string splitter is best-effort for Windows command lines; array args pass through unchanged. Configs that already carry `shellPath` / `shellArgs` keep their explicit values.
  * - The reconnect fallback assumes the task service's `_tasksReconnected` / `_onDidReconnectToTasks` fields exist on the built `AbstractTaskService`; when renamed they are absent and the fallback is a no-op.
  */
 
 import { HostInvoke } from "../../Polyfill/Host.js";
+
+import { TauriInvoke } from "../../Polyfill/Tauri.js";
+
+import { Relay } from "./Relay.js";
 
 /** Workbench services bag shape used by this installer. */
 type ServicesBag = Record<string, any>;
@@ -44,6 +52,25 @@ const CocoonRequest = async (
 		});
 	} catch {
 		return undefined;
+	}
+};
+
+/** Sends one `cocoon:notify` through Mountain's generic reverse bridge; fire-and-forget. */
+const CocoonNotify = (Method: string, Payload: unknown): void => {
+	try {
+		const Call = HostInvoke();
+
+		if (typeof Call !== "function") return;
+
+		const Result = Call("MountainIPCInvoke", {
+			method: "cocoon:notify",
+
+			params: [Method, Payload],
+		}) as { catch?: (Handler: () => unknown) => unknown } | undefined;
+
+		Result?.catch?.(() => undefined);
+	} catch {
+		/* swallow */
 	}
 };
 
@@ -142,10 +169,29 @@ const SplitCommandLine = (Line: string): string[] => {
 	return Args;
 };
 
+/** Normalizes a `IShellLaunchConfig.env` map to string values, dropping unset entries. */
+const NormalizeEnvironment = (
+	Env: any,
+): Record<string, string> | undefined => {
+	if (!Env || typeof Env !== "object" || Array.isArray(Env)) return undefined;
+
+	const Result: Record<string, string> = {};
+
+	for (const Key of Object.keys(Env)) {
+		const Value = Env[Key];
+
+		if (Value === null || Value === undefined) continue;
+
+		Result[Key] = typeof Value === "string" ? Value : String(Value);
+	}
+
+	return Result;
+};
+
 /**
- * Copies VS Code `IShellLaunchConfig` executable/args into the `shellPath`/`shellArgs`
- * keys Mountain's `TerminalStateDTO::Create` reads. Returns the original object when
- * nothing needs adapting.
+ * Copies VS Code `IShellLaunchConfig` executable/args/env into the `shellPath`/
+ * `shellArgs`/`env` keys Mountain's `TerminalStateDTO::Create` reads. Returns the
+ * original object when nothing needs adapting.
  */
 const AdaptShellLaunchConfig = (Config: any): any => {
 	if (!Config || typeof Config !== "object" || Array.isArray(Config)) {
@@ -163,7 +209,9 @@ const AdaptShellLaunchConfig = (Config: any): any => {
 	const NeedsArgs =
 		Config.shellArgs === undefined && Config.args !== undefined;
 
-	if (!NeedsPath && !NeedsArgs) return Config;
+	const NeedsEnv = Config.env !== undefined && Config.env !== null;
+
+	if (!NeedsPath && !NeedsArgs && !NeedsEnv) return Config;
 
 	const Adapted = { ...Config };
 
@@ -177,6 +225,12 @@ const AdaptShellLaunchConfig = (Config: any): any => {
 		} else if (typeof Config.args === "string") {
 			Adapted.shellArgs = SplitCommandLine(Config.args);
 		}
+	}
+
+	if (NeedsEnv) {
+		const Normalized = NormalizeEnvironment(Config.env);
+
+		if (Normalized) Adapted.env = Normalized;
 	}
 
 	return Adapted;
@@ -418,6 +472,447 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 	},
 });
 
+/** Serializes a URI-like value into URI components the ext host can `URI.revive`. */
+const URIComponentsOf = (Value: any): any => {
+	try {
+		if (!Value) return undefined;
+
+		if (typeof Value.toJSON === "function") {
+			const Json = Value.toJSON();
+
+			if (Json && typeof Json === "object" && Json !== Value) return Json;
+		}
+
+		if (typeof Value.scheme === "string" && typeof Value.path === "string") {
+			return {
+				authority: Value.authority ?? "",
+
+				fragment: Value.fragment ?? "",
+
+				path: Value.path,
+
+				query: Value.query ?? "",
+
+				scheme: Value.scheme,
+			};
+		}
+	} catch {
+		/* swallow */
+	}
+
+	return undefined;
+};
+
+/** Mirrors `TaskDefinitionDTO.from`: the task identifier without `_key`, always carrying `type`. */
+const TaskDefinitionOf = (Task: any): any => {
+	const Definition: any = {};
+
+	try {
+		const Raw =
+			typeof Task?.getDefinition === "function"
+				? Task.getDefinition(true)
+				: undefined;
+
+		if (Raw && typeof Raw === "object") {
+			for (const Key of Object.keys(Raw)) {
+				if (Key === "_key") continue;
+
+				Definition[Key] = Raw[Key];
+			}
+		}
+	} catch {
+		/* swallow */
+	}
+
+	if (typeof Definition.type !== "string" || Definition.type.length === 0) {
+		const Type = Task?.type;
+
+		Definition.type =
+			typeof Type === "string" && Type.length > 0 && Type !== "$customized"
+				? Type
+				: "shell";
+	}
+
+	return Definition;
+};
+
+/** Mirrors `TaskSourceDTO.from`; workspace/user JSON tasks resolve to a scope the ext host accepts. */
+const TaskSourceOf = (Task: any): any => {
+	const Source = Task?._source ?? {};
+
+	const Result: any = {
+		label: typeof Source.label === "string" ? Source.label : "Workspace",
+	};
+
+	try {
+		if (Source.kind === "extension") {
+			Result.extensionId = Source.extension;
+
+			const Folder = Source.workspaceFolder;
+
+			const Scope = Folder?.uri
+				? URIComponentsOf(Folder.uri)
+				: Source.scope;
+
+			if (Scope !== undefined) Result.scope = Scope;
+		} else if (
+			Source.kind === "workspace" ||
+			Source.kind === "workspaceFile"
+		) {
+			Result.extensionId = "$core";
+
+			const Folder =
+				Source.config?.workspaceFolder ??
+				(typeof Task?.getWorkspaceFolder === "function"
+					? Task.getWorkspaceFolder()
+					: undefined);
+
+			const Scope = Folder?.uri
+				? URIComponentsOf(Folder.uri)
+				: URIComponentsOf(Source.config?.workspace?.configuration);
+
+			Result.scope = Scope !== undefined ? Scope : 2;
+		} else if (Source.kind === "user") {
+			// `TaskDTO.to` defaults a missing scope to TaskScope.Workspace.
+			Result.scope = 2;
+		}
+	} catch {
+		/* swallow */
+	}
+
+	return Result;
+};
+
+/** Mirrors `ShellExecutionDTO.from` / `ProcessExecutionDTO.from` / `CustomExecutionDTO.from`. */
+const TaskExecutionCommandOf = (Command: any): any => {
+	const Name = Command?.name;
+
+	const Args = Array.isArray(Command?.args)
+		? Command.args.map((Each: any) =>
+				typeof Each === "string" ? Each : String(Each?.value ?? ""),
+			)
+		: undefined;
+
+	if (Command?.runtime === 2) {
+		// RuntimeType.Process
+		const Result: any = {
+			process: typeof Name === "string" ? Name : String(Name?.value ?? ""),
+
+			args: Args ?? [],
+		};
+
+		if (Command.options) {
+			Result.options = {
+				cwd: Command.options.cwd,
+
+				env: Command.options.env,
+			};
+		}
+
+		return Result;
+	}
+
+	if (Command?.runtime === 3) {
+		// RuntimeType.CustomExecution
+		return { customExecution: "customExecution" };
+	}
+
+	// RuntimeType.Shell (or a task without an explicit runtime).
+	const Result: any =
+		typeof Name === "string" && (Args === undefined || Args.length === 0)
+			? { commandLine: Name }
+			: {
+					args: Args ?? [],
+
+					command:
+						typeof Name === "string"
+							? Name
+							: String(Name?.value ?? ""),
+				};
+
+	if (Command?.options) {
+		const Options: any = {
+			cwd: Command.options.cwd,
+
+			env: Command.options.env,
+		};
+
+		if (Command.options.shell) {
+			Options.executable = Command.options.shell.executable;
+
+			Options.shellArgs = Command.options.shell.args;
+
+			Options.shellQuoting = Command.options.shell.quoting;
+		}
+
+		Result.options = Options;
+	}
+
+	return Result;
+};
+
+/** Mirrors `TaskDTO.from` for a workbench `Task` so Cocoon's `TaskDTO.to` revives it. */
+const TaskDTOOf = (Task: any): any => {
+	const Properties = Task?.configurationProperties ?? {};
+
+	const Command = Task?.command ?? {};
+
+	const DTO: any = {
+		_id: String(Task?._id ?? ""),
+
+		definition: TaskDefinitionOf(Task),
+
+		execution: TaskExecutionCommandOf(Command),
+
+		hasDefinedMatchers: Task?.hasDefinedMatchers === true,
+
+		isBackground: Properties.isBackground === true,
+
+		name: String(Properties.name ?? Task?._label ?? ""),
+
+		problemMatchers: Array.isArray(Properties.problemMatchers)
+			? Properties.problemMatchers.filter(
+					(Each: any) => typeof Each === "string",
+				)
+			: [],
+
+		runOptions: Task?.runOptions ?? { reevaluateOnRerun: true },
+
+		source: TaskSourceOf(Task),
+	};
+
+	if (Command.presentation && typeof Command.presentation === "object") {
+		DTO.presentationOptions = { ...Command.presentation };
+	}
+
+	if (Properties.group !== undefined) {
+		DTO.group = {
+			_id:
+				typeof Properties.group === "string"
+					? Properties.group
+					: (Properties.group?._id ?? ""),
+
+			isDefault:
+				typeof Properties.group === "object" &&
+				Properties.group?.isDefault === true,
+		};
+	}
+
+	if (Properties.detail) DTO.detail = Properties.detail;
+
+	return DTO;
+};
+
+/** Per-task-service dedupe state for `End`/`Terminated` forwarding. */
+interface TaskLifecycleState {
+	ended: globalThis.Set<string>;
+
+	exitCodes: globalThis.Map<string, number | undefined>;
+}
+
+/**
+ * Emits `sky://task/completed` through Tauri so every listener (including Sky's
+ * `InstallDeadChannelListeners` relay to `cel:task:completed`) sees it once.
+ * Falls back to the DOM relay when Tauri's event plugin is unavailable.
+ */
+const EmitTaskCompleted = (Payload: any): void => {
+	const Fallback = (): void => {
+		try {
+			Relay("cel:task:completed", Payload);
+		} catch {
+			/* swallow */
+		}
+	};
+
+	try {
+		const Invoke = TauriInvoke();
+
+		if (typeof Invoke !== "function") {
+			Fallback();
+
+			return;
+		}
+
+		Promise.resolve(
+			Invoke("plugin:event|emit", {
+				event: "sky://task/completed",
+
+				payload: Payload,
+			}),
+		).catch(() => Fallback());
+	} catch {
+		Fallback();
+	}
+};
+
+/**
+ * Forwards one `ITaskEvent` to Cocoon's `ExtHostTask` reverse routes and emits
+ * `sky://task/completed` on task end/termination.
+ */
+const ForwardTaskEvent = (
+	Event: any,
+
+	State: TaskLifecycleState,
+): void => {
+	try {
+		const Task = Event?.__task;
+
+		if (!Task || typeof Task !== "object") return;
+
+		const Kind = String(Event.kind ?? "");
+
+		if (!Kind) return;
+
+		const TaskID = String(Event.taskId ?? Task._id ?? "");
+
+		const TerminalID =
+			typeof Event.terminalId === "number" ? Event.terminalId : 0;
+
+		// Keyed by task id only: `End` carries no `terminalId` while `Terminated`
+		// does, and both must collapse into one end notification per run.
+		const Key = TaskID;
+
+		const Execution = (): any => ({
+			id: TaskID,
+
+			task: TaskDTOOf(Task),
+		});
+
+		switch (Kind) {
+			case "start": {
+				State.ended.delete(Key);
+
+				State.exitCodes.delete(TaskID);
+
+				// Three positional args only: Cocoon defaults `startId` to the
+				// execution id; a JSON `null` in slot 3 would defeat that default.
+				CocoonNotify("ExtHostTaskService$onDidStartTask", [
+					Execution(),
+
+					TerminalID,
+
+					TaskDefinitionOf(Task),
+				]);
+
+				break;
+			}
+
+			case "processStarted": {
+				CocoonNotify("ExtHostTaskService$onDidStartTaskProcess", {
+					id: TaskID,
+
+					processId:
+						typeof Event.processId === "number" ? Event.processId : 0,
+				});
+
+				break;
+			}
+
+			case "processEnded": {
+				State.exitCodes.set(
+					TaskID,
+
+					typeof Event.exitCode === "number"
+						? Event.exitCode
+						: undefined,
+				);
+
+				CocoonNotify("ExtHostTaskService$onDidEndTaskProcess", {
+					exitCode:
+						typeof Event.exitCode === "number"
+							? Event.exitCode
+							: undefined,
+
+					id: TaskID,
+				});
+
+				break;
+			}
+
+			case "problemMatcherStarted": {
+				CocoonNotify("ExtHostTaskService$onDidStartTaskProblemMatchers", {
+					execution: Execution(),
+				});
+
+				break;
+			}
+
+			case "problemMatcherEnded":
+			case "problemMatcherFoundErrors": {
+				CocoonNotify("ExtHostTaskService$onDidEndTaskProblemMatchers", {
+					execution: Execution(),
+
+					hasErrors:
+						Kind === "problemMatcherFoundErrors" ||
+						Event.hasErrors === true,
+				});
+
+				break;
+			}
+
+			case "end":
+			case "terminated": {
+				if (State.ended.has(Key)) break;
+
+				State.ended.add(Key);
+
+				CocoonNotify("ExtHostTaskService$onDidEndTask", [Execution()]);
+
+				EmitTaskCompleted({
+					exitCode: State.exitCodes.get(TaskID),
+
+					id: 0,
+
+					name: String(
+						Event.taskName ??
+							Task?.configurationProperties?.name ??
+							Task?._label ??
+							"",
+					),
+
+					state: "ended",
+
+					taskId: TaskID,
+				});
+
+				State.exitCodes.delete(TaskID);
+
+				break;
+			}
+
+			default:
+				break;
+		}
+	} catch {
+		/* swallow - never let lifecycle forwarding break task execution */
+	}
+};
+
+/** Subscribes the task lifecycle forwarder once per task service. */
+const SubscribeTaskLifecycle = (TaskSvc: any): void => {
+	try {
+		if (!TaskSvc || TaskSvc.__CEL_TASK_LIFECYCLE_SUBSCRIBED__) return;
+
+		if (typeof TaskSvc.onDidStateChange !== "function") return;
+
+		TaskSvc.__CEL_TASK_LIFECYCLE_SUBSCRIBED__ = true;
+
+		const State: TaskLifecycleState = {
+			ended: new globalThis.Set<string>(),
+
+			exitCodes: new globalThis.Map<string, number | undefined>(),
+		};
+
+		TaskSvc.__CEL_TASK_LIFECYCLE__ = State;
+
+		TaskSvc.__CEL_TASK_LIFECYCLE_DISPOSABLE__ = TaskSvc.onDidStateChange(
+			(Event: any) => ForwardTaskEvent(Event, State),
+		);
+	} catch {
+		/* swallow */
+	}
+};
+
 /** Sets `_tasksReconnected` when the terminal service never completed its reconnect. */
 const ForceTaskReconnected = (TaskSvc: any): void => {
 	try {
@@ -485,6 +980,8 @@ export const InstallTaskServiceBootstrap = (): boolean => {
 				/* swallow */
 			}
 		}
+
+		SubscribeTaskLifecycle(TaskSvc);
 
 		ScheduleTaskReconnectFallback(TaskSvc);
 

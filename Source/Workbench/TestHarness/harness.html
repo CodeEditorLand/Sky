@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Land test harness</title>
+<!--
+  Same-origin iframe document created by vs/land-test/bridge.js inside the
+  workbench page. It is NOT part of the default workbench: Rest's test stage
+  copies this directory to <out>/vs/land-test/ only when LandTestMode is on.
+
+  The import map resolves the bare `assert` specifier used by compiled upstream
+  tests to the vendored upstream browser shim (assert.js, MIT, copied verbatim
+  from test/unit/assert.js). The first port batch imports nothing else bare.
+  `sinon` / `sinon-test` are intentionally absent: a module importing them
+  fails to load and is reported as state "errored".
+-->
+<script type="importmap">
+{
+	"imports": {
+		"assert": "./assert.js"
+	}
+}
+</script>
+</head>
+<body>
+<script type="module">
+	// Globals upstream modules expect from the host (compare
+	// test/unit/browser/renderer.html and test/unit/node/index.ts).
+	// This file lives at <base>/vs/land-test/harness.html, so <base> is two
+	// levels up: http://localhost:<port>/Static/Application/ (or
+	// http://tauri.localhost/Static/Application/ on the embedded route).
+	const base = new URL('../../', document.baseURI).href;
+	globalThis._VSCODE_FILE_ROOT = base;
+	globalThis._VSCODE_CSS_LOAD = function () {};
+	globalThis._VSCODE_PRODUCT_JSON = globalThis._VSCODE_PRODUCT_JSON || {};
+	globalThis._VSCODE_PACKAGE_JSON = globalThis._VSCODE_PACKAGE_JSON || {};
+</script>
+<!-- runner.js is an ES module: module scripts execute in document order, so
+     the globals above exist before runner.js defines __LAND_TEST_RUN__, and
+     both exist before the iframe's load event fires. -->
+<script type="module" src="./runner.js"></script>
+</body>
+</html>

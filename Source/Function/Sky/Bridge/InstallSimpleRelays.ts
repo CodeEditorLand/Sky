@@ -9,7 +9,7 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
  *
  * - `default(<Dependencies>) -> Promise<void>`: registers every channel in `Relays` and awaits each `Register` call.
  * - `MUST` re-dispatch each payload as a `cel:*` DOM `CustomEvent`; lifecycle phase changes are normalised to `{ phase: <number> }`.
- * - `NotificationShow` also calls `__CEL_SERVICES__.Notification.notify` with a numeric severity; a payload whose `options.modal` is true renders through `__CEL_SERVICES__.Dialog.prompt` with `options.detail` instead. `LanguagesSetDocumentLanguage` calls `Monaco.editor.setModelLanguage`; `LanguageConfigure` calls `Monaco.languages.setLanguageConfiguration`.
+ * - `NotificationShow` also calls `__CEL_SERVICES__.Notification.notify` with a numeric severity; a payload whose `options.modal` is true renders through `__CEL_SERVICES__.Dialog.prompt` with `options.detail` instead. A blank/missing message uses the detail as the body, else `FIDDEE needs your attention.`; the detail is only attached as the secondary text when a non-empty message exists, so it is never shown twice. `LanguagesSetDocumentLanguage` calls `Monaco.editor.setModelLanguage`; `LanguageConfigure` calls `Monaco.languages.setLanguageConfiguration`.
  * - `DialogOpen` / `DialogSave` answer Mountain's `{ nonce, args }` (WindowUI) and `{ RequestIdentifier, Payload: { args } }` (UserInterfaceProvider) UI requests. They map the dialog options (`title`, `defaultUri`/`defaultPath`, `filters` map/array or `filterList`, `canSelectFiles`/`canSelectFolders`/`canSelectMany` or Electron `properties`, `openLabel`/`saveLabel`) onto the workbench `__CEL_SERVICES__.FileDialog.showOpenDialog` / `showSaveDialog` (or `FileDialogService`) and resolve the pending request with the chosen path array (or `[]`) and path string (or `null`). When the workbench service is unavailable or throws, they invoke `dialog:showOpenDialog` / `dialog:showSaveDialog` through `MountainIPCInvoke` with the normalized options; a failed invoke reports through `ToMountain` and still resolves the request so the caller never hangs.
  * - `TreeViewReveal` only relays `cel:tree-view:reveal`; `Bridge.ts` owns the `sky://tree-view/reveal` registration and opens the view, and `InstallTreeView` reveals the item from the DOM event.
  * - `NotificationProgressBegin`, `NotificationProgressUpdate` and `NotificationProgressEnd` are intentionally absent: `InstallProgressTerminalWorkSpace` owns those channels and routes them into the workbench progress handlers.
@@ -29,6 +29,8 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 import { Invoke, InvokeMountain } from "../../Polyfill/Tauri.js";
 
 import ToMountain from "./Diagnostic.js";
+
+import { ResolveMessageDetail, ResolveMessageText } from "./Notification.js";
 
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
@@ -97,15 +99,14 @@ const NotificationShowHandler: Handler = (Payload: any): void => {
 			Payload?.detail ??
 			Payload?.Detail;
 
-		const RawMessage = String(
-			Payload?.message ?? Payload?.Message ?? Payload?.text ?? "",
-		).trim();
+		const RawMessage =
+			Payload?.message ?? Payload?.Message ?? Payload?.text ?? "";
 
-		const Message =
-			RawMessage ||
-			(typeof Detail === "string" && Detail.trim()
-				? Detail.trim()
-				: "FIDDEE needs your attention.");
+		const Message = ResolveMessageText(RawMessage, Detail);
+
+		// A detail-only payload promotes the detail to the body above; it must
+		// not also be passed as the secondary detail text.
+		const ExtraDetail = ResolveMessageDetail(RawMessage, Detail);
 
 		const DialogSvc =
 			(globalThis as any).__CEL_SERVICES__?.Dialog ??
@@ -127,8 +128,8 @@ const NotificationShowHandler: Handler = (Payload: any): void => {
 							: "info",
 			};
 
-			if (typeof Detail === "string" && Detail.length > 0) {
-				Prompt["detail"] = Detail;
+			if (ExtraDetail !== undefined) {
+				Prompt["detail"] = ExtraDetail;
 			}
 
 			try {

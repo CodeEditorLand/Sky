@@ -13,7 +13,7 @@
  * ## Limits
  *
  * - A missing `Statusbar` service or empty id is a silent no-op; `addEntry`/`update` throws are reported with `ToMountain`.
- * - `$(icon)` codicon markers are stripped from `text`; `ariaLabel` falls back to the raw text, then `""`.
+ * - `$(icon)` codicon markers (including the `~spin` modifier) are preserved in `text` so the workbench's `renderLabelWithIcons` paints them; `ariaLabel` falls back to the text with markers stripped, then the raw text, then `""`.
  */
 import ToMountain from "./Diagnostic.js";
 
@@ -22,7 +22,7 @@ type StatusbarEntry = {
 	/** Accessible name. */
 	name: string;
 
-	/** Display text, with codicon markers stripped. */
+	/** Display text; `$(icon)` markers are kept for the workbench's icon label. */
 	text: string;
 
 	/** Tooltip, passed through. */
@@ -112,27 +112,34 @@ export default async (Dependencies: {
 	};
 
 	/** Build the workbench entry from a `sky://statusbar/*` payload. */
-	const BuildEntry = (Payload: any): StatusbarEntry => ({
-		ariaLabel:
-			Payload?.accessibilityInformation?.label ?? Payload?.text ?? "",
-		backgroundColor: NormalizeColor(Payload?.backgroundColor),
+	const BuildEntry = (Payload: any): StatusbarEntry => {
+		// The workbench status bar renders `text` through `renderLabelWithIcons`,
+		// so `$(icon)` (and `$(icon~spin)`) markers must survive the bridge.
+		// Stripping them here left every extension status-bar item without its
+		// icon. Only the accessible-label fallback uses the plain text.
+		const RawText = String(Payload?.text ?? "");
 
-		color: NormalizeColor(Payload?.color),
+		const PlainText = RawText.replace(/\$\([^)]*\)\s*/g, "").trim();
 
-		command: Payload?.command,
+		return {
+			ariaLabel:
+				Payload?.accessibilityInformation?.label ??
+				(PlainText.length > 0 ? PlainText : RawText),
+			backgroundColor: NormalizeColor(Payload?.backgroundColor),
 
-		name: Payload?.name ?? Payload?.extension ?? "extension",
+			color: NormalizeColor(Payload?.color),
 
-		role: Payload?.accessibilityInformation?.role,
+			command: Payload?.command,
 
-		text: String(Payload?.text ?? "").replace(
-			/\$\([^)]*(?:~spin)?\)\s*/g,
+			name: Payload?.name ?? Payload?.extension ?? "extension",
 
-			"",
-		),
+			role: Payload?.accessibilityInformation?.role,
 
-		tooltip: Payload?.tooltip,
-	});
+			text: RawText,
+
+			tooltip: Payload?.tooltip,
+		};
+	};
 
 	/** Map a numeric or string alignment to `0` (LEFT) or `1` (RIGHT). */
 	const AlignmentToNumber = (Raw: any): number => {

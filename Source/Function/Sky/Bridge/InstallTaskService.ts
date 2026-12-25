@@ -9,6 +9,7 @@
  * - The workbench `ITaskService` resolved by Rest `CELExposeAccessor` is the real VS Code task service, but its extension-host bootstrap never reaches it: Cocoon's `ExtHostTask` calls `MainThreadTask.$registerTaskSystem("file", ...)` and `$registerSupportedExecutions(true, true, true)`, and Mountain's `Track/Effect/CreateEffectForRequest/Task/CreateEffect.rs` stores those values in `ApplicationState.Feature.MainThread.Services` without forwarding them to the workbench. Without them `hasTaskSystemInfo` stays false (`getWorkspaceTasks()` waits forever on `_whenTaskSystemReady`, so `Tasks: Run Task` closes the palette without a picker), `shellExecutionSupported`/`processExecutionSupported` stay false (`_jsonTasksSupported` is false, so `.vscode/tasks.json` custom tasks are dropped; `TaskExecutionSupportedContext` is false, so `Tasks: Run Test Task`/build/test commands are not listed in the palette).
  * - `InstallTaskServiceBootstrap()` therefore calls `TaskService.registerSupportedExecutions(true, true, true)` and `TaskService.registerTaskSystem("file", { platform, uriProvider, resolveVariables, findExecutable, context })` once per service instance. `platform` is the numeric `Platform` enum value (`win32` -> 3 Windows, `darwin` -> 1 Mac, else 2 Linux) because `ITaskSystemInfo.platform` is `Platform`, not the string `process.platform`. `resolveVariables` and `findExecutable` forward through the existing `cocoon:request` reverse routes `$resolveVariables` / `$findExecutable` (Cocoon `LowFrequencyCallbackRequestRoutes` -> `ExtHostTask`), falling back to the exposed `IConfigurationResolverService.resolveWithInteraction` for variables when Cocoon is unavailable; a failed lookup returns `undefined` instead of throwing.
  * - `TaskService._runTaskCommand` returns immediately while `_tasksReconnected` is false. That flag is normally set from `Terminal.whenConnected`; when the terminal service never completes its reconnect (the blank-terminal condition) the command is a silent no-op. The bootstrap schedules a 1500 ms fallback that sets `_tasksReconnected = true` and fires `_onDidReconnectToTasks` only if the flag is still false, so a normal terminal reconnect is unaffected and the picker opens either way.
+ * - Problem-matcher ready gate: `AbstractTaskService` awaits `ProblemMatcherRegistry.onReady()` in `getWorkspaceTasks()` (`_computeWorkspaceFolderTasks`), `_executeTask()` and `_reRunTaskCommand()`. In Land the workbench never invokes the `problemMatchers` / `problemPatterns` extension-point handlers (`ExtensionsRegistry` users stay `null`), so `readyPromise` stays pending forever and all three paths hang even after `hasTaskSystemInfo` / `_jsonTasksSupported` / `_tasksReconnected` are fixed. `ReleaseProblemMatcherReady` replaces `readyPromise` with a race of the original promise and a 1500 ms timeout, so task listing, picker and execution proceed with the built-in matchers; if extension-point processing starts working the original promise still wins when it settles first. Because `getWorkspaceTasks()` caches `_workspaceTasksPromise`, the bootstrap also clears `TaskService._workspaceTasksPromise` when it releases the gate so a promise cached against the old pending `readyPromise` is recomputed. The registry comes from `__CEL_SERVICES__.ProblemMatcherRegistry` (exposed by `CELExposeAccessor`) or, when the packaged accessor predates that exposure, from a runtime `import()` of the already-loaded workbench module at `<origin>/Static/Application/vs/workbench/contrib/tasks/common/problemMatcher.js`; `__CEL_TASK_MATCHER_STATE__` records `{ source: "exposed"|"imported"|"missing", released, cacheCleared }`.
  * - `Terminal.createTerminal` is wrapped once: VS Code's `IShellLaunchConfig` carries `executable` / `args` / `cwd` / `env`, while Mountain's `localPty:createProcess` -> `TerminalStateDTO::Create` reads `shellPath` / `shellArgs` / `cwd` / `env`. Without translation Mountain ignores the executable and argument list and spawns the default shell with no command, so a task terminal would never run its command line. The wrapper copies `executable` -> `shellPath`, `args` -> `shellArgs` (arrays copied; a Windows joined string is split quote-aware into argv tokens) and normalizes `env` to a string map (`null`/`undefined` entries dropped) so the task-specific environment reaches Mountain's create payload, leaving `customPtyImplementation`, extension terminals and already-adapted configs untouched. It never mutates the caller's object.
  * - Task lifecycle: `ITaskService.onDidStateChange` is subscribed once. `Start` sends `cocoon:notify` `ExtHostTaskService$onDidStartTask` with `[executionDTO, terminalId, definitionDTO]` (three elements so Cocoon's `startId` defaults to the execution id), `ProcessStarted` -> `$onDidStartTaskProcess` `{ id, processId }`, `ProcessEnded` -> `$onDidEndTaskProcess` `{ id, exitCode }`, `End`/`Terminated` (deduplicated per task+terminal) -> `$onDidEndTask` `[executionDTO]` plus a `sky://task/completed` Tauri event (`plugin:event|emit` `{ exitCode, id: 0, name, state: "ended", taskId }`), and `ProblemMatcherStarted`/`ProblemMatcherEnded`/`ProblemMatcherFoundErrors` -> `$onDidStartTaskProblemMatchers` / `$onDidEndTaskProblemMatchers`. The execution/task DTOs mirror vanilla `MainThreadTask` (`TaskDTO.from`: `_id`, `name`, `definition`, `source`, runtime `execution`, `presentationOptions`, `isBackground`, `problemMatchers`, `hasDefinedMatchers`, `runOptions`, `group`, `detail`) so Cocoon's `ExtHostTask.$onDidStartTask` revives a valid `vscode.Task` and fires `vscode.tasks.onDidStartTask` / `onDidEndTask` / process and problem-matcher events. `sky://task/completed` is emitted from the renderer through Tauri's event plugin (the capability grants `core:event:allow-emit`), so Sky's own `sky://task/completed` listener (`InstallDeadChannelListeners`) relays `cel:task:completed` exactly once; when Tauri emit is unavailable or rejects, the bridge relays `cel:task:completed` directly instead.
  * - Re-runs are idempotent: flags live on the service / terminal instances (`__CEL_TASK_BOOTSTRAP__`, `__CEL_TASK_LAUNCH_ADAPTED__`, `__CEL_TASK_RECONNECT_SCHEDULED__`), and installation retries until `__CEL_SERVICES__` is published (immediate, `cel:services-ready`, and a bounded 500 ms timer).
@@ -23,6 +24,7 @@
  * - Task-specific `env` is normalized and included in the adapted launch config, but Mountain's `TerminalStateDTO::Create` currently leaves `EnvironmentVariables: None` and `ImplTerminalProvider` never applies `TerminalState.EnvironmentVariables` to `MergedEnvironment`, so the map only takes effect once Mountain parses/applies `OptionsValue.env` (a Mountain-side change outside Sky's scope).
  * - The quote-aware string splitter is best-effort for Windows command lines; array args pass through unchanged. Configs that already carry `shellPath` / `shellArgs` keep their explicit values.
  * - The reconnect fallback assumes the task service's `_tasksReconnected` / `_onDidReconnectToTasks` fields exist on the built `AbstractTaskService`; when renamed they are absent and the fallback is a no-op.
+ * - Extension-contributed problem matchers/patterns stay unavailable until Land's workbench processes extension-point contributions; only the built-in defaults in `ProblemMatcherRegistry` / `ProblemPatternRegistry` are present. Releasing `readyPromise` does not fabricate contributions.
  */
 
 import { HostInvoke } from "../../Polyfill/Host.js";
@@ -913,6 +915,168 @@ const SubscribeTaskLifecycle = (TaskSvc: any): void => {
 	}
 };
 
+/** Timeout for the problem-matcher ready gate when extension-point handlers never run. */
+const ProblemMatcherReadyTimeoutMs = 1500;
+
+/** Imports a runtime module URL without letting the Sky bundler resolve it at build time. */
+const ImportRuntimeModule = async (Url: string): Promise<any> => {
+	try {
+		return await import(/* @vite-ignore */ Url);
+	} catch {
+		return undefined;
+	}
+};
+
+/**
+ * Resolves the tasks problem-matcher registry: the exposed service when
+ * `CELExposeAccessor` is current, else the already-loaded workbench module via
+ * a runtime import (a packaged accessor may predate the exposure).
+ */
+const ResolveProblemMatcherRegistry = async (
+	Services: ServicesBag,
+): Promise<any> => {
+	try {
+		const Exposed = Services?.ProblemMatcherRegistry;
+
+		if (Exposed) return Exposed;
+	} catch {
+		/* swallow */
+	}
+
+	const Candidates: string[] = [];
+
+	try {
+		const Origin = (globalThis as any).location?.origin;
+
+		if (typeof Origin === "string" && Origin.length > 0) {
+			Candidates.push(
+				`${Origin}/Static/Application/vs/workbench/contrib/tasks/common/problemMatcher.js`,
+			);
+		}
+	} catch {
+		/* swallow */
+	}
+
+	try {
+		Candidates.push(
+			new URL(
+				"../Static/Application/vs/workbench/contrib/tasks/common/problemMatcher.js",
+				import.meta.url,
+			).href,
+		);
+	} catch {
+		/* swallow */
+	}
+
+	for (const Url of Candidates) {
+		const Module = await ImportRuntimeModule(Url);
+
+		if (Module?.ProblemMatcherRegistry) return Module.ProblemMatcherRegistry;
+	}
+
+	return undefined;
+};
+
+/** Replaces one registry's ready gate with a bounded race; returns whether it was released. */
+const ReleaseRegistryReady = (Registry: any, TaskSvc?: any): boolean => {
+	const State: any = ((globalThis as any).__CEL_TASK_MATCHER_STATE__ ??= {});
+
+	try {
+		if (!Registry) return false;
+
+		if (Registry.__CEL_PROBLEM_MATCHER_READY_RELEASED__) {
+			State.released = true;
+
+			return true;
+		}
+
+		const Ready = Registry.readyPromise;
+
+		if (!Ready || typeof Ready.then !== "function") {
+			State.released = false;
+
+			State.reason = "no-ready-promise";
+
+			return false;
+		}
+
+		Registry.__CEL_PROBLEM_MATCHER_READY_RELEASED__ = true;
+
+		Registry.readyPromise = Promise.race([
+			Promise.resolve(Ready).catch(() => undefined),
+
+			new Promise((Resolve) =>
+				setTimeout(() => Resolve(undefined), ProblemMatcherReadyTimeoutMs),
+			),
+		]);
+
+		// A workspace-task promise cached before the release is still awaiting
+		// the old pending `readyPromise`; drop it so the next call recomputes.
+		try {
+			if (TaskSvc && TaskSvc._workspaceTasksPromise) {
+				TaskSvc._workspaceTasksPromise = undefined;
+
+				State.cacheCleared = true;
+			}
+		} catch {
+			/* swallow */
+		}
+
+		State.released = true;
+
+		return true;
+	} catch {
+		return false;
+	}
+};
+
+/**
+ * Releases `ProblemMatcherRegistry.readyPromise` when Land's extension-point
+ * handlers never fire, so `AbstractTaskService`'s `onReady()` awaits settle.
+ * The exposed service is released synchronously; a runtime-import fallback
+ * (for a packaged accessor that predates the exposure) releases when it loads.
+ */
+const ReleaseProblemMatcherReady = (
+	Services: ServicesBag,
+	TaskSvc?: any,
+): void => {
+	const State: any = ((globalThis as any).__CEL_TASK_MATCHER_STATE__ ??= {});
+
+	try {
+		const Exposed = Services?.ProblemMatcherRegistry;
+
+		if (Exposed) {
+			State.source = "exposed";
+
+			ReleaseRegistryReady(Exposed, TaskSvc);
+
+			return;
+		}
+
+		State.source = "pending-import";
+
+		void ResolveProblemMatcherRegistry(Services)
+			.then((Registry) => {
+				if (!Registry) {
+					State.source = "missing";
+
+					State.released = false;
+
+					return;
+				}
+
+				State.source = "imported";
+
+				ReleaseRegistryReady(Registry, TaskSvc);
+			})
+			.catch(() => {
+				/* swallow */
+			});
+	} catch {
+		/* swallow */
+	}
+};
+
 /** Sets `_tasksReconnected` when the terminal service never completed its reconnect. */
 const ForceTaskReconnected = (TaskSvc: any): void => {
 	try {
@@ -960,6 +1124,8 @@ export const InstallTaskServiceBootstrap = (): boolean => {
 		const TerminalSvc = Services?.Terminal;
 
 		WrapTerminalCreate(TerminalSvc);
+
+		ReleaseProblemMatcherReady(Services, TaskSvc);
 
 		if (!TaskSvc.__CEL_TASK_BOOTSTRAP__) {
 			TaskSvc.__CEL_TASK_BOOTSTRAP__ = true;

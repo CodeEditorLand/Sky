@@ -31,6 +31,11 @@
  *   `vscode.Task`.
  * - `IShellLaunchConfig.env` is normalized to a string map on the adapted launch
  *   config (caller's object untouched) so task-specific env reaches Mountain.
+ * - `ProblemMatcherRegistry.readyPromise` is replaced with a race of the original
+ *   promise and a 1500 ms timeout so `AbstractTaskService`'s `onReady()` awaits in
+ *   `getWorkspaceTasks` / `_executeTask` / `_reRunTaskCommand` settle when Land's
+ *   extension-point handlers never fire; an early original resolution still wins
+ *   and a second bootstrap does not re-wrap the gate.
  * - The default export retries on `cel:services-ready` when the services bag is not
  *   published yet.
  * - `MUST` fail on any violation; no silent skip.
@@ -877,5 +882,108 @@ describe("InstallTaskService bootstrap", () => {
 
 			taskId: "scratch.run-all.tests",
 		});
+	});
+
+	it("releases ProblemMatcherRegistry.readyPromise when extension points never fire", async () => {
+		vi.useFakeTimers();
+
+		const Original = new Promise<void>(() => {
+			/* never resolves: the problemMatchers extension-point handler never runs */
+		});
+
+		const ProblemMatcherRegistry: any = {
+			onReady() {
+				return this.readyPromise;
+			},
+
+			readyPromise: Original,
+		};
+
+		const { Service: TaskService } = CreateFakeTaskService();
+
+		// A workspace-task promise cached against the old pending gate must be
+		// dropped so the next `getWorkspaceTasks()` recomputes.
+		TaskService._workspaceTasksPromise = Promise.resolve("stale");
+
+		const Terminal = CreateFakeTerminalService();
+
+		InstallFakeServices({ ProblemMatcherRegistry, TaskService, Terminal });
+
+		InstallTaskServiceBootstrap();
+
+		expect(
+			ProblemMatcherRegistry.__CEL_PROBLEM_MATCHER_READY_RELEASED__,
+		).toBe(true);
+
+		expect(ProblemMatcherRegistry.readyPromise).not.toBe(Original);
+
+		expect(TaskService._workspaceTasksPromise).toBeUndefined();
+
+		let Settled = false;
+
+		ProblemMatcherRegistry.onReady().then(() => {
+			Settled = true;
+		});
+
+		await vi.advanceTimersByTimeAsync(1499);
+
+		expect(Settled).toBe(false);
+
+		await vi.advanceTimersByTimeAsync(1);
+
+		expect(Settled).toBe(true);
+
+		await expect(
+			Promise.resolve(ProblemMatcherRegistry.onReady()),
+		).resolves.toBeUndefined();
+
+		// A second bootstrap must not wrap the already-released gate again.
+		const Released = ProblemMatcherRegistry.readyPromise;
+
+		InstallTaskServiceBootstrap();
+
+		expect(ProblemMatcherRegistry.readyPromise).toBe(Released);
+	});
+
+	it("lets an early ProblemMatcherRegistry.readyPromise resolution win the race", async () => {
+		vi.useFakeTimers();
+
+		let ResolveReady: (() => void) | undefined;
+
+		const Original = new Promise<void>((Resolve) => {
+			ResolveReady = Resolve;
+		});
+
+		const ProblemMatcherRegistry: any = {
+			onReady() {
+				return this.readyPromise;
+			},
+
+			readyPromise: Original,
+		};
+
+		const { Service: TaskService } = CreateFakeTaskService();
+
+		const Terminal = CreateFakeTerminalService();
+
+		InstallFakeServices({ ProblemMatcherRegistry, TaskService, Terminal });
+
+		InstallTaskServiceBootstrap();
+
+		let Settled = false;
+
+		ProblemMatcherRegistry.readyPromise.then(() => {
+			Settled = true;
+		});
+
+		await vi.advanceTimersByTimeAsync(100);
+
+		expect(Settled).toBe(false);
+
+		ResolveReady?.();
+
+		await vi.advanceTimersByTimeAsync(0);
+
+		expect(Settled).toBe(true);
 	});
 });

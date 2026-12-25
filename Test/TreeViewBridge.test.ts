@@ -14,7 +14,8 @@
  *   title/restore-state/expansion/selection.
  * - `InstallTreeView` attaches a data provider on `cel:tree-view:create`,
  *   fetches children through `MountainIPCInvoke` `tree:getChildren`, converts
- *   the wire item (including the `{ light, dark }` icon pair) and relays
+ *   the wire item's icon pair into light `icon` / dark `iconDark` components
+ *   (each falling back to the other half, and a bare id into `themeIcon`) and relays
  *   `cel:tree-view:items`; a create before the view resolves parks the view id
  *   and attaches on `cel:services-ready`; `cel:tree-view:dispose` clears the
  *   provider.
@@ -324,11 +325,7 @@ describe("tree-view installer behavior", () => {
 
 		expect(Items[0].collapsibleState).toBe(1);
 
-		expect(Items[0].icon).toEqual({
-			dark: URI.parse("/icons/dark.svg").toJSON(),
-
-			light: URI.parse("/icons/light.svg").toJSON(),
-		});
+		expect(Items[0].icon).toEqual(URI.parse("/icons/light.svg").toJSON());
 
 		expect(Items[0].iconDark).toEqual(
 			URI.parse("/icons/dark.svg").toJSON(),
@@ -349,6 +346,89 @@ describe("tree-view installer behavior", () => {
 		Document.Dispatch("cel:tree-view:dispose", { viewId: "view" });
 
 		expect(TreeView.dataProvider).toBeUndefined();
+	});
+
+	it("falls back across themes for a single tree icon and keeps theme icons", async () => {
+		const { Document } = InstallFakeDOM();
+
+		const URI = CreateFakeURI();
+
+		const TreeView: any = {};
+
+		const Services: Record<string, unknown> = {
+			TreeViewByViewId: (ViewID: string) =>
+				ViewID === "view" ? TreeView : null,
+
+			URI,
+		};
+
+		InstallFakeServices(Services);
+
+		const Invoke = vi.fn(async (Command: string, Args?: any) => {
+			if (Command !== "MountainIPCInvoke") return undefined;
+
+			if (Args?.method === "tree:getChildren") {
+				return {
+					items: [
+						{
+							handle: "single",
+
+							icon: "/icons/only.svg",
+
+							label: "Single",
+						},
+
+						{
+							handle: "theme",
+
+							icon: "$(symbol-method)",
+
+							label: "Theme",
+						},
+
+						{
+							handle: "colored",
+
+							icon: "error",
+
+							themeIcon: { color: { id: "problemsErrorIcon.foreground" } },
+
+							label: "Colored",
+						},
+					],
+				};
+			}
+
+			return undefined;
+		});
+
+		await InstallTreeView({
+			GetServices: () => Services as any,
+
+			Invoke,
+		});
+
+		Document.Dispatch("cel:tree-view:create", { viewId: "view" });
+
+		await Flush();
+
+		const Items = await TreeView.dataProvider.getChildren();
+
+		expect(Items[0].icon).toEqual(URI.parse("/icons/only.svg").toJSON());
+
+		expect(Items[0].iconDark).toEqual(URI.parse("/icons/only.svg").toJSON());
+
+		expect(Items[0].iconDarkName).toBeUndefined();
+
+		expect(Items[1].themeIcon).toEqual({ id: "symbol-method" });
+
+		expect(Items[2].themeIcon).toEqual({
+			id: "error",
+
+			color: { id: "problemsErrorIcon.foreground" },
+		});
+
+		Document.Dispatch("cel:tree-view:dispose", { viewId: "view" });
 	});
 
 	it("retries a pending attach on cel:services-ready", async () => {

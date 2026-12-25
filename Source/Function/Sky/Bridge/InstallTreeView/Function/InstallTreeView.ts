@@ -24,7 +24,7 @@ export default async (Dependencies: {
 }): Promise<void> => {
 	const { GetServices, Invoke } = Dependencies;
 
-	// Map Cocoon's `{handle, label: string, isCollapsed, icon: string, iconDark?: string}` wire shape (from `RequestRoutingHandler.$provideTreeChildren`) into the workbench's `ITreeItem` shape. The fields the tree renderer reads are `handle`, `collapsibleState`, `label: { label: string }`, `icon` (URI components or a `{ light, dark }` pair) and `themeIcon`; the raw icon strings stay exposed as `iconName`/`iconDarkName` for side-panel observers.
+	// Map Cocoon's `{handle, label: string, isCollapsed, icon: string, iconDark?: string}` wire shape (from `RequestRoutingHandler.$provideTreeChildren`) into the workbench's `ITreeItem` shape. The fields the tree renderer reads are `handle`, `collapsibleState`, `label: { label: string }`, `icon` (light URI components), `iconDark` (dark URI components) and `themeIcon`; the raw icon strings stay exposed as `iconName`/`iconDarkName` for side-panel observers. The workbench's `treeView.js` selects `node.icon` for light themes and `node.iconDark` for dark themes and runs the selected half through `URI.revive`, so both halves are single URI component objects (never a `{ light, dark }` pair) and each falls back to the other half when the extension supplied only one icon.
 	/** Converts one Cocoon tree item wire record into a workbench `ITreeItem`. */
 	const ToTreeItem = (
 		Raw: unknown,
@@ -167,24 +167,38 @@ export default async (Dependencies: {
 
 		const DarkIcon = ResolveIcon(IconDarkName);
 
-		let IconComponents: unknown = LightIcon.Components;
+		// `treeView.js` reads `node.icon` on light themes and `node.iconDark`
+		// on dark themes, then `URI.revive`s that one value. Upstream extHost
+		// therefore sends the light URI in `icon` and `iconDark: dark || light`;
+		// mirror that so a single icon renders in both themes and a pair never
+		// reaches `URI.revive` as `{ light, dark }`.
+		const LightComponents: unknown =
+			LightIcon.Components ?? DarkIcon.Components;
 
-		if (
-			LightIcon.Components !== undefined &&
-			DarkIcon.Components !== undefined
-		) {
-			// Workbench `ITreeItem.icon` accepts `{ light, dark }` URIs for
-			// theme-dependent tree icons; keep both halves.
-			IconComponents = {
-				dark: DarkIcon.Components,
-
-				light: LightIcon.Components,
-			};
-		} else if (IconComponents === undefined) {
-			IconComponents = DarkIcon.Components;
-		}
+		const DarkComponents: unknown =
+			DarkIcon.Components ?? LightIcon.Components;
 
 		const ThemeIconID = LightIcon.ThemeID ?? DarkIcon.ThemeID;
+
+		// A colored `ThemeIcon` arrives as `themeIcon: { id, color: { id } }`;
+		// keep the color so the workbench can tint the codicon (it reads
+		// `node.themeIcon.color.id` from the workbench color theme).
+		const WireThemeIcon = Wire["themeIcon"] as
+			| { color?: { id?: unknown } }
+			| undefined;
+
+		const ThemeColorID = WireThemeIcon?.color?.id;
+
+		const ThemeIcon =
+			ThemeIconID !== undefined
+				? {
+						id: ThemeIconID,
+
+						...(typeof ThemeColorID === "string"
+							? { color: { id: ThemeColorID } }
+							: {}),
+					}
+				: undefined;
 
 		return {
 			accessibilityInformation: Wire["accessibilityInformation"],
@@ -201,9 +215,9 @@ export default async (Dependencies: {
 
 			handle: Handle,
 
-			icon: IconComponents,
+			icon: LightComponents,
 
-			iconDark: DarkIcon.Components,
+			iconDark: DarkComponents,
 
 			iconDarkName: IconDarkName,
 
@@ -213,8 +227,7 @@ export default async (Dependencies: {
 
 			resourceUri: Wire["resourceUri"],
 
-			themeIcon:
-				ThemeIconID !== undefined ? { id: ThemeIconID } : undefined,
+			themeIcon: ThemeIcon,
 
 			tooltip: Tooltip,
 		};

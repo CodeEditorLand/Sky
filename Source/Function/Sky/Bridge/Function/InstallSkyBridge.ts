@@ -19,6 +19,7 @@
  * - Also installs the wildcard Monaco language-feature providers through `Bridge/InstallLanguageFeatures.ts` (and inline completions through `Bridge/InstallInlineCompletions.ts`); both are non-fatal and forward to Mountain's `language:*` IPC bridge.
  * - Installs the comment-state mirror and viewlet bridge through `Bridge/InstallComments.ts`: `sky://comments/threads-changed` updates an in-memory controller/thread mirror, fans out `cel:comments:threads-changed`, and (when `__CEL_SERVICES__.Comment`/`CommentService` exposes `ICommentService`) registers bridge controllers and applies `updateComments` so the workbench Comments viewlet paints the mirrored threads. `revealThread` becomes the active/current thread; pre-install state is replayed by fetching Mountain's `sky:comments:snapshot` command on install and `cel:services-ready` (`CommentLoaded` -> `Synced`), and a local `__CEL_COMMENTS_SEED__`/`cel:comments:seed` seed remains supported.
  * - Installs the notebook lifecycle mirror through `Bridge/InstallNotebooks.ts`: `sky://notebook/opened`, `sky://notebook/closed` and `sky://notebook/cell-status-bar` fan out as `cel:notebook:*` DOM events, a `cel:notebook:close` DOM event forwards `{ uri }` to Mountain's `sky:notebook:closed` IPC command, and the installer binds opened notebooks to the workbench notebook services exposed on `__CEL_SERVICES__` and drives save/kernel-source-action/variable/renderer-message requests through Mountain's `sky:notebook:*` IPC commands. `sky://notebook/editor-properties-changed` and `sky://notebook/document-changed` are forwarded to Cocoon (`ExtHostNotebookEditors$acceptEditorPropertiesChanged`/`$acceptEditorViewColumns`, `ExtHostNotebookDocuments$acceptModelChanged`), and workbench `INotebookEditor` selection/visible-range listeners forward directly. The kernel channels `sky://notebook/kernel-registered`/`kernel-updated`/`kernel-removed`/`kernel-affinity` register and update workbench kernels through `INotebookKernelService` (`NotebookKernel`/`NotebookKernelService`), forward execute/cancel to `ExtHostNotebookKernels$executeCells`/`$cancelCells`, mirror selection through `$acceptNotebookAssociation`, and apply kind 8/9 output `rawEvents` to the workbench notebook model.
+ * - Also runs the shipped icon-theme fallback through `Bridge/InstallIconThemes.ts`: when the workbench `fileIconThemeRegistry` / `productIconThemeRegistry` have no contributions, it reads the shipped theme extensions' `package.json` from the on-disk built-in extensions root and appends their `contributes.iconThemes` / `contributes.productIconThemes` through the registry's own `onThemes`, then restores the configured theme. Non-fatal and skipped when the extension registry already registered that extension.
  * - Sets `window.__CEL_SKY_BRIDGE_CLEANUP__`, which unlistens every registered channel, and calls it on `pagehide` (`unload` is blocked by the Permissions Policy).
  * - `RendererBridge` (`TauriBridge` default, `gRPCBridge` for
  *   `Transport=VineGRPC|VineGRPCWeb`, `BrowserBridge` for a browser route
@@ -1968,6 +1969,22 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			}),
 		),
 	]);
+
+	// ---- Shipped icon themes ----
+	// Implementation in `Bridge/InstallIconThemes.ts`. Registers the built-in
+	// file/product icon theme contributions directly when the extension
+	// registry is empty, so Explorer/tab file icons and product icons do not
+	// depend on built-in extension discovery. Non-fatal: a failure leaves the
+	// normal extension-contributed path untouched.
+	void (async () => {
+		try {
+			await (
+				await import("../InstallIconThemes.js")
+			).default({ GetServices });
+		} catch {
+			/* non-fatal: icon themes stay on the extension-contributed path */
+		}
+	})();
 
 	// ---- Inline completions (Copilot / Roo ghost text) ----
 	// Registers a Land InlineCompletionsProvider with Monaco's

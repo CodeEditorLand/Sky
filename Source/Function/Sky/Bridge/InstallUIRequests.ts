@@ -10,6 +10,7 @@
  * - Show-message requests with actions prefer `__CEL_SERVICES__.Notification.notify` with a 60 s null fallback, then fall back to `window.confirm`/`window.prompt`; requests without actions call `ShowNotification` and resolve `null`. Actions may be plain titles or `{ title, isCloseAffordance }` objects and keep the offered order; the options may also be the bare action array. Clicking an `isCloseAffordance` action, or closing the notification without clicking, resolves `null` (the ext host's dismissed/`undefined` result).
  * - Message options `detail`, `modal` and `title` are forwarded: a `modal: true` message with the workbench `__CEL_SERVICES__.Dialog.prompt` service renders an `IDialogService.prompt` with the `detail` text and the offered buttons (the pressed title resolves back, `isCloseAffordance`/cancel resolves `null`); without the service it falls through to the notification path. A blank/missing message uses the detail as the body, else `FIDDEE needs your attention.`; the detail is only attached as the secondary text when a non-empty message exists, so it is never shown twice. Blank action titles display `OK`/`Option N` while the original title still resolves back.
  * - Input-box requests prefer `__CEL_SERVICES__.QuickInput.createInputBox`, then fall back to `window.prompt`; the workbench widget receives `title`, `placeholder`/`placeHolder`, `prompt`, `value`, `valueSelection`, `password`/`isPassword` and `ignoreFocusOut`. Quick-pick requests prefer `createQuickPick`, then fall back to `Relay("cel:quickpick:show", ...)` with a 30 s timer and a `cel:quickpick:resolve` listener.
+ * - Quick-pick item icons: `MapItems` maps an ext-host `iconPath` ThemeIcon to `iconClass` via `ThemeIcon.asClassName` rules (a `~modifier` suffix becomes a separate `codicon-modifier-<name>` class) and a URI icon to `{ dark, light }` `iconPath`; the one-shot `sky://quickpick/show` handler assigns `MapItems(Items)` to the workbench picker so `showQuickPick` entries keep their icons.
  * - Live ext-host quick input is driven by long-polling the `quickInput.poll` reverse route (`cocoon:request`): `show` opens a one-shot quick pick (items arriving later via `setItems`), `input` opens a one-shot input box whose value is validated through `quickInput.validate` and applied to `validationMessage`/`severity`, `createOrUpdate` opens/updates a live quick pick or input box session, and `dispose` tears it down. Selection/hide/value/button/active/selection/item-button events are sent back as `cocoon:notify` `quickInput.*` notifications; one-shot results resolve through `quickInput.resolveShow` / `quickInput.resolveInput`.
  * - Quick-input hide/dispose: `sky://quickpick/hide` and `sky://input-box/hide` carry `{ id, sessionId, type, visible: false, dispose }` (emitted by `WindowProvider.HideQuickInput` with `dispose: false` and by `DisposeQuickInput` with `dispose: true`). `dispose: false` calls `hide()` on the live picker/box and keeps the session in `LiveSessions` so a later show reuses it; `dispose: true` removes the session and calls `dispose()`. A payload with no finite `id`/`sessionId` is ignored. The 19 forward-compatible `sky://ui/quick-pick/*`/`sky://ui/input-box/*` and `sky://quickpick/*`/`sky://input-box/*` session alias listeners (`createOrUpdate`, `setItems`, `setError`, `show`, `dispose`, `input`) were removed after verifying no Mountain/Vine emitter or `SkyEvent` variant exists for them (only `sky://quickpick/show|hide` and `sky://input-box/show|hide` are emitted); add an emitter and a `SkyEvent` variant together if a new wire is ever needed.
  *
@@ -135,12 +136,27 @@ export default async (Dependencies: {
 		return Value;
 	};
 
-	/** Map an ext-host `IconPath` DTO to a codicon class when it is a ThemeIcon. */
+	/**
+	 * Map an ext-host `IconPath` DTO to the codicon classes the workbench
+	 * expects when it is a ThemeIcon. Mirrors `ThemeIcon.asClassName`: a
+	 * `~modifier` suffix (e.g. `sync~spin`) becomes a separate
+	 * `codicon-modifier-<name>` class instead of an invalid codicon id.
+	 */
 	const IconClassOf = (Icon: any): string | undefined => {
 		if (!Icon || typeof Icon !== "object") return undefined;
 
 		if (typeof Icon.id === "string" && Icon.id.length > 0) {
-			return `codicon codicon-${Icon.id}`;
+			const [Base, ...Modifiers] = Icon.id.split("~");
+
+			if (!Base) return undefined;
+
+			return [
+				"codicon",
+				`codicon-${Base}`,
+				...Modifiers.map(
+					(Modifier: string) => `codicon-modifier-${Modifier}`,
+				),
+			].join(" ");
 		}
 
 		return undefined;
@@ -1696,31 +1712,11 @@ Choose: ${Choices.map((Each) => Each.Display).join(" / ")}`,
 						Options?.IgnoreFocusOut ?? Options?.ignoreFocusOut
 					);
 
-					// Normalise items to the shape IQuickInputService expects.
-					Picker.items = (Array.isArray(Items) ? Items : []).map(
-						(Item: unknown): QuickPickItemLike => ({
-							alwaysShow: !!(
-								Item as { alwaysShow?: unknown } | undefined
-							)?.alwaysShow,
-							description: (
-								Item as { description?: unknown } | undefined
-							)?.description,
-							detail: (Item as { detail?: unknown } | undefined)
-								?.detail,
-							label:
-								typeof Item === "string"
-									? Item
-									: String(
-											(
-												Item as
-													| { label?: unknown }
-													| undefined
-											)?.label ?? "",
-										),
-							picked: !!(Item as { picked?: unknown } | undefined)
-								?.picked,
-						}),
-					);
+					// Normalise items to the shape IQuickInputService expects,
+					// including ThemeIcon classes (`iconClass`) and icon paths
+					// (`iconPath`) so one-shot `showQuickPick` entries keep their
+					// icons like live quick-input sessions do.
+					Picker.items = MapItems(Items);
 
 					let Resolved = false;
 

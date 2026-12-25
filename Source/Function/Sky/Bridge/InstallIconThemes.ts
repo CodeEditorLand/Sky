@@ -1,0 +1,445 @@
+/**
+ * # Sky/Source/Function/Sky/Bridge/InstallIconThemes.ts: registers the shipped icon-theme contributions when the extension registry is empty.
+ *
+ * ## Contract
+ *
+ * - Default export `InstallIconThemes({ GetServices }) -> Promise<string[]>`:
+ *   resolves the workbench theme service and file service from
+ *   `__CEL_SERVICES__`, locates the shipped extensions root on disk, reads the
+ *   `package.json` of each theme extension that ships a file/product icon
+ *   theme (`theme-seti`, `theme-defaults`, `theme-modern-icons`) and appends
+ *   its `contributes.iconThemes` / `contributes.productIconThemes` to the live
+ *   `WorkbenchTheme.fileIconThemeRegistry` / `productIconThemeRegistry`
+ *   through the registry's own `onThemes(...)`, then fires the registry's
+ *   change event and calls `restoreFileIconTheme()` /
+ *   `restoreProductIconTheme()` so the configured theme is applied.
+ * - MUST skip a contribution whose `extensionData.extensionId` is already
+ *   registered, so a real built-in-extension scan and this fallback never
+ *   duplicate a theme; a later real scan replaces `extensionThemes` wholesale
+ *   through the extension point handler.
+ * - MUST NOT rely on the extension registry, extension point users or the
+ *   scanner: file/product icon themes are static assets that must render even
+ *   when `extensions` is empty.
+ * - Resolves `%key%` labels from the extension's `package.nls.json` so the
+ *   theme picker shows `Seti (Visual Studio Code)` rather than `%themeLabel%`.
+ * - The shipped root is probed from the renderer's environment (`_args.cwd`,
+ *   `_args.execPath`, `builtinExtensionsPath`, `appRoot` plus the
+ *   `Static/extensions`, `Static/Application/extensions`,
+ *   `resources/app/extensions` and `extensions` layouts) with
+ *   `IFileService.exists`; the first root that holds
+ *   `theme-seti/package.json` wins.
+ * - Non-fatal: every failure is swallowed and the result is the list of theme
+ *   ids actually added (empty on no-op/failure). Idempotent through the
+ *   `__LAND_SHIPPED_ICON_THEMES__` global once a root has been found.
+ *
+ * ## Limits
+ *
+ * - Only the three shipped theme extensions are considered; marketplace and
+ *   user-extension icon themes still arrive through the extension registry.
+ * - Does not register color themes (`contributes.themes`); only file icon and
+ *   product icon themes are owned here.
+ * - When no candidate root exists on disk (for example a Node server whose
+ *   extensions are not beside its executable) the function returns `[]` and
+ *   the normal extension-contributed path is left untouched.
+ */
+
+/** One `contributes.iconThemes` / `contributes.productIconThemes` row. */
+type ThemeContribution = {
+	/** Theme id as used in settings. */
+	id?: string;
+
+	/** Display label, possibly an NLS placeholder. */
+	label?: string;
+
+	/** Path relative to the extension folder. */
+	path?: string;
+};
+
+/** The subset of a built-in theme extension's `package.json` read here. */
+type ThemeExtensionManifest = {
+	/** Manifest name (not the directory name). */
+	name?: string;
+
+	/** Manifest publisher. */
+	publisher?: string;
+
+	/** Contributed themes. */
+	contributes?: {
+		/** File icon themes. */
+		iconThemes?: ThemeContribution[];
+
+		/** Product icon themes. */
+		productIconThemes?: ThemeContribution[];
+	};
+};
+
+/** The built-in extensions that ship icon themes, by directory name. */
+const ShippedThemeExtensions: readonly string[] = [
+	"theme-seti",
+
+	"theme-defaults",
+
+	"theme-modern-icons",
+];
+
+/** Global flag proving the fallback already ran against a real root. */
+const BootstrapFlag = "__LAND_SHIPPED_ICON_THEMES__";
+
+/** Normalize a filesystem path to forward slashes without a trailing slash. */
+const NormalizePath = (Value: unknown): string =>
+	String(Value ?? "")
+		.replace(/\\/g, "/")
+		.replace(/\/+$/, "");
+
+/** The parent directory of a normalized path. */
+const Dirname = (Path: string): string => Path.replace(/\/[^/]*$/, "");
+
+/** The candidate on-disk built-in extensions roots for one environment. */
+const CandidateRoots = (Environment: any): string[] => {
+	const Args = Environment?._args ?? {};
+
+	const Roots: string[] = [];
+
+	const Add = (Value: unknown): void => {
+		const Path = NormalizePath(Value);
+
+		if (Path && !Roots.includes(Path)) Roots.push(Path);
+	};
+
+	Add(Environment?.builtinExtensionsPath);
+
+	Add(Args.builtinExtensionsPath);
+
+	const Bases: unknown[] = [
+		Args.cwd,
+
+		Args.execPath ? Dirname(NormalizePath(Args.execPath)) : "",
+
+		Environment?.appRoot,
+
+		Args.appRoot,
+
+		Args.appRoot ? Dirname(NormalizePath(Args.appRoot)) : "",
+	];
+
+	for (const Base of Bases) {
+		const Root = NormalizePath(Base);
+
+		if (!Root) continue;
+
+		Add(`${Root}/Static/extensions`);
+
+		Add(`${Root}/Static/Application/extensions`);
+
+		Add(`${Root}/resources/app/extensions`);
+
+		Add(`${Root}/extensions`);
+	}
+
+	return Roots;
+};
+
+/** Read one file as UTF-8 text, or `undefined` when it cannot be read. */
+const ReadText = async (
+	File: any,
+	URI: any,
+	Path: string,
+): Promise<string | undefined> => {
+	try {
+		const Result = await File.readFile(URI.file(Path));
+
+		const Value = Result?.value ?? Result;
+
+		const Bytes = Value?.buffer ?? Value;
+
+		if (typeof Value === "string") return Value;
+
+		if (Bytes instanceof Uint8Array) return new TextDecoder().decode(Bytes);
+
+		if (Bytes && typeof Bytes.byteLength === "number") {
+			return new TextDecoder().decode(new Uint8Array(Bytes));
+		}
+	} catch {
+		/* missing/unreadable file - caller skips this extension */
+	}
+
+	return undefined;
+};
+
+/** Whether `Path` exists according to the workbench file service. */
+const Exists = async (
+	File: any,
+	URI: any,
+	Path: string,
+): Promise<boolean> => {
+	try {
+		return !!(await File.exists(URI.file(Path)));
+	} catch {
+		return false;
+	}
+};
+
+/** Resolve a `%key%` label through the extension's NLS table. */
+const LocalizeLabel = (
+	Theme: ThemeContribution,
+	Nls: Record<string, unknown> | undefined,
+): string => {
+	const Raw = typeof Theme?.label === "string" ? Theme.label : "";
+
+	const Match = /^%(.+)%$/.exec(Raw);
+
+	if (!Match) return Raw || String(Theme?.id ?? "");
+
+	const Key = Match[1];
+
+	if (Key === undefined) return String(Theme?.id ?? Raw);
+
+	const Value = Nls?.[Key];
+
+	if (typeof Value === "string") return Value;
+
+	return String(Theme?.id ?? Raw);
+};
+
+/** The `ExtensionData` shape the theme registry records for one extension. */
+const ExtensionDataFor = (
+	Manifest: ThemeExtensionManifest,
+	Directory: string,
+): Record<string, unknown> => {
+	const Publisher =
+		typeof Manifest?.publisher === "string" && Manifest.publisher.length > 0
+			? Manifest.publisher
+			: "vscode";
+
+	const Name =
+		typeof Manifest?.name === "string" && Manifest.name.length > 0
+			? Manifest.name
+			: Directory;
+
+	return {
+		extensionPublisher: Publisher,
+
+		extensionId: `${Publisher}.${Name}`,
+
+		extensionName: Name,
+
+		extensionIsBuiltin: true,
+	};
+};
+
+/** Whether the registry already holds a contribution from `ExtensionId`. */
+const HasExtension = (Registry: any, ExtensionId: string): boolean =>
+	Array.isArray(Registry?.extensionThemes) &&
+	Registry.extensionThemes.some(
+		(Theme: any) => Theme?.extensionData?.extensionId === ExtensionId,
+	);
+
+/**
+ * Append `Contributions` to `Registry` through its own `onThemes` and fire the
+ * registry change event for the added themes. Returns the added theme ids.
+ */
+const AddThemes = (
+	Registry: any,
+	ExtensionData: Record<string, unknown>,
+	Location: unknown,
+	Contributions: ThemeContribution[],
+): string[] => {
+	if (!Registry || typeof Registry.onThemes !== "function") return [];
+
+	const Existing: any[] = Array.isArray(Registry.extensionThemes)
+		? Registry.extensionThemes
+		: [];
+
+	const Before = Existing.length;
+
+	try {
+		Registry.onThemes(ExtensionData, Location, Contributions, Existing);
+	} catch {
+		return [];
+	}
+
+	const Added = Existing.slice(Before);
+
+	if (Added.length === 0) return [];
+
+	try {
+		Registry.onDidChangeEmitter?.fire?.({
+			themes: Existing,
+
+			added: Added,
+
+			removed: [],
+		});
+	} catch {
+		/* the registry still holds the themes even if a listener throws */
+	}
+
+	return Added.map((Theme: any) => String(Theme?.id ?? ""));
+};
+
+/**
+ * Register the shipped icon themes when the extension registry contributed
+ * none. Returns the ids of the themes actually added.
+ */
+export default async (Dependencies: {
+	GetServices: () => any;
+}): Promise<string[]> => {
+	const Registered: string[] = [];
+
+	try {
+		const Global = globalThis as any;
+
+		if (Global[BootstrapFlag]) return Registered;
+
+		const Services = Dependencies?.GetServices?.();
+
+		const Theme = Services?.WorkbenchTheme ?? Services?.Theme;
+
+		const URI = Services?.URI ?? Global.__CEL_SERVICES__?.URI;
+
+		const File = Services?.File ?? Global.__CEL_SERVICES__?.File;
+
+		if (!Theme || !URI || !File) return Registered;
+
+		const FileRegistry = Theme.fileIconThemeRegistry;
+
+		const ProductRegistry = Theme.productIconThemeRegistry;
+
+		const Environment = Theme.environmentService ?? {};
+
+		let Root: string | undefined;
+
+		for (const Candidate of CandidateRoots(Environment)) {
+			if (
+				await Exists(File, URI, `${Candidate}/theme-seti/package.json`)
+			) {
+				Root = Candidate;
+
+				break;
+			}
+		}
+
+		if (!Root) return Registered;
+
+		Global[BootstrapFlag] = true;
+
+		for (const Directory of ShippedThemeExtensions) {
+			const Base = `${Root}/${Directory}`;
+
+			const ManifestText = await ReadText(
+				File,
+				URI,
+				`${Base}/package.json`,
+			);
+
+			if (!ManifestText) continue;
+
+			let Manifest: ThemeExtensionManifest;
+
+			try {
+				Manifest = JSON.parse(ManifestText);
+			} catch {
+				continue;
+			}
+
+			const Contributes = Manifest?.contributes ?? {};
+
+			const IconThemes: ThemeContribution[] = Array.isArray(
+				Contributes.iconThemes,
+			)
+				? Contributes.iconThemes
+				: [];
+
+			const ProductThemes: ThemeContribution[] = Array.isArray(
+				Contributes.productIconThemes,
+			)
+				? Contributes.productIconThemes
+				: [];
+
+			if (IconThemes.length === 0 && ProductThemes.length === 0) {
+				continue;
+			}
+
+			const ExtensionData = ExtensionDataFor(Manifest, Directory);
+
+			const ExtensionId = String(ExtensionData["extensionId"]);
+
+			const Location = URI.file(Base);
+
+			let Nls: Record<string, unknown> | undefined;
+
+			const NeedsNls = [...IconThemes, ...ProductThemes].some((Theme) =>
+				/^%.+%$/.test(String(Theme?.label ?? "")),
+			);
+
+			if (NeedsNls) {
+				try {
+					Nls = JSON.parse(
+						(await ReadText(
+							File,
+							URI,
+							`${Base}/package.nls.json`,
+						)) ?? "{}",
+					);
+				} catch {
+					Nls = undefined;
+				}
+			}
+
+			const Localized = (
+				Themes: ThemeContribution[],
+			): ThemeContribution[] =>
+				Themes.map((Theme) => ({
+					...Theme,
+
+					label: LocalizeLabel(Theme, Nls),
+				}));
+
+			if (
+				IconThemes.length > 0 &&
+				!HasExtension(FileRegistry, ExtensionId)
+			) {
+				Registered.push(
+					...AddThemes(
+						FileRegistry,
+						ExtensionData,
+						Location,
+						Localized(IconThemes),
+					),
+				);
+			}
+
+			if (
+				ProductThemes.length > 0 &&
+				!HasExtension(ProductRegistry, ExtensionId)
+			) {
+				Registered.push(
+					...AddThemes(
+						ProductRegistry,
+						ExtensionData,
+						Location,
+						Localized(ProductThemes),
+					),
+				);
+			}
+		}
+
+		if (Registered.length > 0) {
+			try {
+				await Theme.restoreFileIconTheme?.();
+			} catch {
+				/* applying the theme is best-effort; registration stands */
+			}
+
+			try {
+				await Theme.restoreProductIconTheme?.();
+			} catch {
+				/* applying the theme is best-effort; registration stands */
+			}
+		}
+	} catch {
+		/* non-fatal: icons stay on the extension-contributed path */
+	}
+
+	return Registered;
+};

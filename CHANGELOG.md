@@ -1,23 +1,24 @@
 # Changelog - [Sky][Sky] 🌌
 
-[Sky][Sky] 🌌 is our UI component layer - the Astro-driven renderer that hosts the
-workbench inside our Tauri webview. This file records what we built in our
+[Sky][Sky] 🌌 is our UI component layer - the Astro-driven renderer that hosts
+the workbench inside our Tauri webview. This file records what we built in our
 voice, version by version. Format adapted from
 [Keep a Changelog](https://keepachangelog.com/).
 
 ## [v2.2] - Bundled-Electron Profile: Correctness Pass
 
-We brought the [Sky][Sky] 🌌 bundle to parity with the bundled-electron workbench profile
-and added the bridge calls that close the event-race window between [Cocoon][Cocoon] 🦋's
-extension activation cascade and our renderer-side listeners.
+We brought the [Sky][Sky] 🌌 bundle to parity with the bundled-electron
+workbench profile and added the bridge calls that close the event-race window
+between [Cocoon][Cocoon] 🦋's extension activation cascade and our renderer-side
+listeners.
 
 ### Added
 
 - **`sky:replay-events` invoke at the end of `InstallSkyBridge`**. The renderer
   asks [Mountain][Mountain] ⛰️ to drain tree-view registrations, SCM providers,
   extension-registered commands, and per-terminal output-buffer state into our
-  newly-installed listeners, so events [Mountain][Mountain] ⛰️ emitted during the ~600 ms
-  [Cocoon][Cocoon] 🦋 activation cascade still reach the workbench.
+  newly-installed listeners, so events [Mountain][Mountain] ⛰️ emitted during
+  the ~600 ms [Cocoon][Cocoon] 🦋 activation cascade still reach the workbench.
 - **Channel-event bridge** in our Tauri IPC proxy. We taught
   `TauriChannel.listen` how to translate `<channel>.<event>` subscriptions into
   real `sky://` Tauri event listeners with payload-shape remappers. Without
@@ -59,9 +60,9 @@ path to our local OTLP collector and PostHog.
 ### Changed
 
 - **`enableWorkspaceTrust: false`** across all 5 workbench profiles (`Browser`,
-  `BrowserProxy`, `Electron`, [`Mountain`][Mountain] ⛰️, `index`). The workspace-trust prompt
-  assumes Electron's window-managed dialogs; we replace it with a Tauri-native
-  flow elsewhere.
+  `BrowserProxy`, `Electron`, [`Mountain`][Mountain] ⛰️, `index`). The
+  workspace-trust prompt assumes Electron's window-managed dialogs; we replace
+  it with a Tauri-native flow elsewhere.
 - **Workbench loading instrumentation** moved from `console.log` to
   `performance.mark()` so OTEL captures it without a parser pass.
 - **[Wind][Wind] 🍃 import path** corrected to
@@ -76,7 +77,8 @@ path to our local OTLP collector and PostHog.
 
 ## [v2.0] - Editor Launch (Astro 6 + Vite 8)
 
-We brought the [Sky][Sky] 🌌 bundle onto the next generation of our build substrate.
+We brought the [Sky][Sky] 🌌 bundle onto the next generation of our build
+substrate.
 
 ### Added
 

@@ -31,25 +31,27 @@ const Install = async () => {
 	const Entries: any[] = [];
 
 	const Statusbar = {
-		addEntry: vi.fn((Entry: any, ID: string, Alignment: number, Priority?: number) => {
-			const Record = { Entry, ID, Alignment, Priority };
+		addEntry: vi.fn(
+			(Entry: any, ID: string, Alignment: number, Priority?: number) => {
+				const Record = { Alignment, Entry, ID, Priority };
 
-			Entries.push(Record);
+				Entries.push(Record);
 
-			return {
-				dispose: vi.fn(),
+				return {
+					dispose: vi.fn(),
 
-				update: vi.fn((Next: any) => {
-					Record.Entry = Next;
-				}),
-			};
-		}),
+					update: vi.fn((Next: any) => {
+						Record.Entry = Next;
+					}),
+				};
+			},
+		),
 	};
 
 	await InstallStatusbar({
-		Register,
-
 		GetServices: () => ({ Statusbar }) as any,
+
+		Register,
 	});
 
 	return { Emit, Entries, Statusbar };
@@ -60,15 +62,15 @@ describe("statusbar bridge icons", () => {
 		const { Emit, Entries, Statusbar } = await Install();
 
 		await Emit("sky://statusbar/update", {
-			id: "ext.status",
+			alignment: "right",
 
-			text: "$(sync~spin) Syncing $(check) 3",
+			id: "ext.status",
 
 			name: "ext",
 
-			alignment: "right",
-
 			priority: 7,
+
+			text: "$(sync~spin) Syncing $(check) 3",
 		});
 
 		expect(Statusbar.addEntry).toHaveBeenCalledTimes(1);
@@ -84,9 +86,9 @@ describe("statusbar bridge icons", () => {
 		await Emit("sky://statusbar/update", {
 			id: "ext.status",
 
-			text: "$(beaker) Tests",
-
 			name: "ext",
+
+			text: "$(beaker) Tests",
 		});
 
 		expect(Entries[0].Entry.text).toBe("$(beaker) Tests");
@@ -98,13 +100,13 @@ describe("statusbar bridge icons", () => {
 		const { Emit, Entries } = await Install();
 
 		await Emit("sky://statusbar/update", {
-			id: "ext.status",
+			accessibilityInformation: { label: "2 problems" },
 
-			text: "$(error) 2 errors",
+			id: "ext.status",
 
 			name: "ext",
 
-			accessibilityInformation: { label: "2 problems" },
+			text: "$(error) 2 errors",
 		});
 
 		expect(Entries[0].Entry.text).toBe("$(error) 2 errors");

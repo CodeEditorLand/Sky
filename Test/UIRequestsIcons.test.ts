@@ -22,37 +22,41 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import InstallUIRequests from "../Source/Function/Sky/Bridge/InstallUIRequests.js";
 
-import { CreateFakeBridge, CreateFakeURI, InstallFakeServices } from "./FakeBridge.js";
+import {
+	CreateFakeBridge,
+	CreateFakeURI,
+	InstallFakeServices,
+} from "./FakeBridge.js";
 
 /** Build a fake workbench quick pick recording assigned items. */
 const CreatePicker = () => ({
+	canSelectMany: false,
+
+	dispose: vi.fn(),
+
+	ignoreFocusOut: false,
+
 	items: [] as any[],
-
-	placeholder: "",
-
-	title: "",
-
-	step: undefined as unknown,
-
-	totalSteps: undefined as unknown,
 
 	matchOnDescription: false,
 
 	matchOnDetail: false,
 
-	canSelectMany: false,
-
-	ignoreFocusOut: false,
-
-	selectedItems: [] as any[],
-
 	onDidAccept: vi.fn(),
 
 	onDidHide: vi.fn(),
 
+	placeholder: "",
+
+	selectedItems: [] as any[],
+
 	show: vi.fn(),
 
-	dispose: vi.fn(),
+	step: undefined as unknown,
+
+	title: "",
+
+	totalSteps: undefined as unknown,
 });
 
 afterEach(() => {
@@ -67,7 +71,7 @@ describe("quick-pick icon mapping", () => {
 
 		const QuickInput = { createQuickPick: vi.fn(() => Picker) };
 
-		InstallFakeServices({ URI: CreateFakeURI(), QuickInput });
+		InstallFakeServices({ QuickInput, URI: CreateFakeURI() });
 
 		await InstallUIRequests({
 			Register,
@@ -78,29 +82,29 @@ describe("quick-pick icon mapping", () => {
 		});
 
 		await Emit("sky://quickpick/show", {
-			RequestIdentifier: "request-1",
-
 			Payload: {
 				Items: [
-					{ label: "Sync", iconPath: { id: "sync~spin" } },
+					{ iconPath: { id: "sync~spin" }, label: "Sync" },
 
 					{
-						label: "File",
-
 						iconPath: {
-							scheme: "file",
-
 							path: "/C:/app/Static/extensions/foo/icon.svg",
+
+							scheme: "file",
 						},
+
+						label: "File",
 					},
 
-					{ label: "Theme", iconPath: { id: "symbol-method" } },
+					{ iconPath: { id: "symbol-method" }, label: "Theme" },
 
 					"Plain",
 				],
 
 				Options: {},
 			},
+
+			RequestIdentifier: "request-1",
 		});
 
 		expect(QuickInput.createQuickPick).toHaveBeenCalledTimes(1);
@@ -116,9 +120,9 @@ describe("quick-pick icon mapping", () => {
 		const FileIcon = Picker.items[1].iconPath;
 
 		expect(FileIcon.dark).toMatchObject({
-			scheme: "file",
-
 			path: "/C:/app/Static/extensions/foo/icon.svg",
+
+			scheme: "file",
 		});
 
 		expect(FileIcon.light).toBe(FileIcon.dark);

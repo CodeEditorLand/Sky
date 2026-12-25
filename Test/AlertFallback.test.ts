@@ -217,7 +217,9 @@ describe("Notification toast fallbacks", () => {
 
 		expect(ActionBar.children.map((Each) => Each.textContent)).toEqual([
 			"OK",
+
 			"Option 2",
+
 			"Retry",
 		]);
 

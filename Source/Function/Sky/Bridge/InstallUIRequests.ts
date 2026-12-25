@@ -152,6 +152,7 @@ export default async (Dependencies: {
 
 			return [
 				"codicon",
+
 				`codicon-${Base}`,
 				...Modifiers.map(
 					(Modifier: string) => `codicon-modifier-${Modifier}`,
@@ -1296,6 +1297,7 @@ export default async (Dependencies: {
 
 										isCloseAffordance?: boolean;
 									},
+
 									Index: number,
 								) => ({
 									checked: false,
@@ -1304,7 +1306,9 @@ export default async (Dependencies: {
 									id: `cel-msg-action-${Index}`,
 									label: ResolveActionLabel(
 										A.title,
+
 										Index,
+
 										"OK",
 									),
 									run: () =>
@@ -1315,7 +1319,9 @@ export default async (Dependencies: {
 										),
 									tooltip: ResolveActionLabel(
 										A.title,
+
 										Index,
+
 										"OK",
 									),
 								}),

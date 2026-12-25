@@ -142,7 +142,9 @@ const CandidateRoots = (Environment: any): string[] => {
 /** Read one file as UTF-8 text, or `undefined` when it cannot be read. */
 const ReadText = async (
 	File: any,
+
 	URI: any,
+
 	Path: string,
 ): Promise<string | undefined> => {
 	try {
@@ -169,7 +171,9 @@ const ReadText = async (
 /** Whether `Path` exists according to the workbench file service. */
 const Exists = async (
 	File: any,
+
 	URI: any,
+
 	Path: string,
 ): Promise<boolean> => {
 	try {
@@ -182,6 +186,7 @@ const Exists = async (
 /** Resolve a `%key%` label through the extension's NLS table. */
 const LocalizeLabel = (
 	Theme: ThemeContribution,
+
 	Nls: Record<string, unknown> | undefined,
 ): string => {
 	const Raw = typeof Theme?.label === "string" ? Theme.label : "";
@@ -204,6 +209,7 @@ const LocalizeLabel = (
 /** The `ExtensionData` shape the theme registry records for one extension. */
 const ExtensionDataFor = (
 	Manifest: ThemeExtensionManifest,
+
 	Directory: string,
 ): Record<string, unknown> => {
 	const Publisher =
@@ -217,13 +223,13 @@ const ExtensionDataFor = (
 			: Directory;
 
 	return {
-		extensionPublisher: Publisher,
-
 		extensionId: `${Publisher}.${Name}`,
+
+		extensionIsBuiltin: true,
 
 		extensionName: Name,
 
-		extensionIsBuiltin: true,
+		extensionPublisher: Publisher,
 	};
 };
 
@@ -240,8 +246,11 @@ const HasExtension = (Registry: any, ExtensionId: string): boolean =>
  */
 const AddThemes = (
 	Registry: any,
+
 	ExtensionData: Record<string, unknown>,
+
 	Location: unknown,
+
 	Contributions: ThemeContribution[],
 ): string[] => {
 	if (!Registry || typeof Registry.onThemes !== "function") return [];
@@ -264,11 +273,11 @@ const AddThemes = (
 
 	try {
 		Registry.onDidChangeEmitter?.fire?.({
-			themes: Existing,
-
 			added: Added,
 
 			removed: [],
+
+			themes: Existing,
 		});
 	} catch {
 		/* the registry still holds the themes even if a listener throws */
@@ -328,7 +337,9 @@ export default async (Dependencies: {
 
 			const ManifestText = await ReadText(
 				File,
+
 				URI,
+
 				`${Base}/package.json`,
 			);
 
@@ -377,7 +388,9 @@ export default async (Dependencies: {
 					Nls = JSON.parse(
 						(await ReadText(
 							File,
+
 							URI,
+
 							`${Base}/package.nls.json`,
 						)) ?? "{}",
 					);
@@ -402,8 +415,11 @@ export default async (Dependencies: {
 				Registered.push(
 					...AddThemes(
 						FileRegistry,
+
 						ExtensionData,
+
 						Location,
+
 						Localized(IconThemes),
 					),
 				);
@@ -416,8 +432,11 @@ export default async (Dependencies: {
 				Registered.push(
 					...AddThemes(
 						ProductRegistry,
+
 						ExtensionData,
+
 						Location,
+
 						Localized(ProductThemes),
 					),
 				);

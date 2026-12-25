@@ -391,9 +391,11 @@ describe("tree-view installer behavior", () => {
 
 							icon: "error",
 
-							themeIcon: { color: { id: "problemsErrorIcon.foreground" } },
-
 							label: "Colored",
+
+							themeIcon: {
+								color: { id: "problemsErrorIcon.foreground" },
+							},
 						},
 					],
 				};
@@ -416,16 +418,18 @@ describe("tree-view installer behavior", () => {
 
 		expect(Items[0].icon).toEqual(URI.parse("/icons/only.svg").toJSON());
 
-		expect(Items[0].iconDark).toEqual(URI.parse("/icons/only.svg").toJSON());
+		expect(Items[0].iconDark).toEqual(
+			URI.parse("/icons/only.svg").toJSON(),
+		);
 
 		expect(Items[0].iconDarkName).toBeUndefined();
 
 		expect(Items[1].themeIcon).toEqual({ id: "symbol-method" });
 
 		expect(Items[2].themeIcon).toEqual({
-			id: "error",
-
 			color: { id: "problemsErrorIcon.foreground" },
+
+			id: "error",
 		});
 
 		Document.Dispatch("cel:tree-view:dispose", { viewId: "view" });

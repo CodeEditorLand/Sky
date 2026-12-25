@@ -42,59 +42,87 @@
 
 const SCHEMA = 1;
 
-const TDD_NAMES = ['suite', 'suiteSetup', 'suiteTeardown', 'setup', 'teardown', 'test'];
+const TDD_NAMES = [
+	"suite",
+	"suiteSetup",
+	"suiteTeardown",
+	"setup",
+	"teardown",
+	"test",
+];
 
-const SKIP = Symbol.for('land.test.skip');
+const SKIP = Symbol.for("land.test.skip");
 
 /** The upstream layer of a module id: common | browser | node | electron | unknown. */
 export function layerOf(moduleId) {
-	const segments = String(moduleId).split('/');
-	const index = segments.indexOf('test');
-	const next = index >= 0 ? segments[index + 1] ?? '' : '';
-	if (next === 'common' || next === 'browser' || next === 'node') {
+	const segments = String(moduleId).split("/");
+
+	const index = segments.indexOf("test");
+
+	const next = index >= 0 ? (segments[index + 1] ?? "") : "";
+
+	if (next === "common" || next === "browser" || next === "node") {
 		return next;
 	}
-	if (next.startsWith('electron')) {
-		return 'electron';
+
+	if (next.startsWith("electron")) {
+		return "electron";
 	}
-	return 'unknown';
+
+	return "unknown";
 }
 
 /** Validates a module id and returns it without a trailing `.js`. */
 export function normaliseModule(moduleId) {
-	if (typeof moduleId !== 'string') {
-		throw new TypeError('module must be a string');
+	if (typeof moduleId !== "string") {
+		throw new TypeError("module must be a string");
 	}
-	let module = moduleId.trim().replace(/^\/+/, '');
-	if (module.endsWith('.js')) {
+
+	let module = moduleId.trim().replace(/^\/+/, "");
+
+	if (module.endsWith(".js")) {
 		module = module.slice(0, -3);
 	}
-	const segments = module.split('/');
-	if (!/^vs\/[A-Za-z0-9_@./-]+$/.test(module) || segments.some((each) => each === '' || each === '.' || each === '..')) {
-		throw new TypeError(`invalid module id ${JSON.stringify(moduleId)}: expected vs/.../test/... without ..`);
+
+	const segments = module.split("/");
+
+	if (
+		!/^vs\/[A-Za-z0-9_@./-]+$/.test(module) ||
+		segments.some((each) => each === "" || each === "." || each === "..")
+	) {
+		throw new TypeError(
+			`invalid module id ${JSON.stringify(moduleId)}: expected vs/.../test/... without ..`,
+		);
 	}
+
 	return module;
 }
 
 /** The base URL the compiled `vs` tree is served from. */
 function defaultBase() {
 	try {
-		return new URL('../../', import.meta.url).href;
+		return new URL("../../", import.meta.url).href;
 	} catch {
-		return '/Static/Application/';
+		return "/Static/Application/";
 	}
 }
 
 /** The URL a compiled test module is imported from, cache-busted by nonce. */
 export function moduleUrl(module, opts = {}) {
 	const base = opts.base || defaultBase();
-	const nonce = opts.nonce || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
+	const nonce =
+		opts.nonce ||
+		`${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
 	return `${base}${module}.js?run=${encodeURIComponent(nonce)}`;
 }
 
 function skipError() {
-	const error = new Error('pending');
+	const error = new Error("pending");
+
 	error[SKIP] = true;
+
 	return error;
 }
 
@@ -104,11 +132,15 @@ function isSkip(error) {
 
 function positive(value) {
 	const number = Number(value);
+
 	return Number.isFinite(number) && number > 0 ? number : null;
 }
 
 function now() {
-	return typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+	return typeof performance !== "undefined" &&
+		typeof performance.now === "function"
+		? performance.now()
+		: Date.now();
 }
 
 function messageOf(error) {
@@ -116,21 +148,24 @@ function messageOf(error) {
 }
 
 function stackOf(error) {
-	return error instanceof Error && error.stack ? String(error.stack) : '';
+	return error instanceof Error && error.stack ? String(error.stack) : "";
 }
 
 function describe(error) {
 	if (error instanceof Error) {
 		return error.stack || `${error.name}: ${error.message}`;
 	}
+
 	return String(error);
 }
 
 function saveGlobals() {
 	const saved = {};
+
 	for (const name of TDD_NAMES) {
 		saved[name] = Object.getOwnPropertyDescriptor(globalThis, name);
 	}
+
 	return saved;
 }
 
@@ -146,36 +181,49 @@ function restoreGlobals(saved) {
 
 function createSuite(title, parent) {
 	return {
-		type: 'suite',
-		title,
-		parent,
 		items: [],
-		setup: [],
-		teardown: [],
-		suiteSetup: [],
-		suiteTeardown: [],
+
+		parent,
+
 		pending: false,
+
+		setup: [],
+
+		suiteSetup: [],
+
+		suiteTeardown: [],
+
+		teardown: [],
+
+		title,
+
+		type: "suite",
 	};
 }
 
 function suiteFullTitle(suite) {
 	const titles = [];
+
 	for (let each = suite; each && each.parent; each = each.parent) {
 		titles.unshift(each.title);
 	}
-	return titles.join(' ');
+
+	return titles.join(" ");
 }
 
 function fullTitleOf(suite, title) {
 	const prefix = suiteFullTitle(suite);
+
 	return prefix ? `${prefix} ${title}` : title;
 }
 
 function chainOf(suite) {
 	const chain = [];
+
 	for (let each = suite; each; each = each.parent) {
 		chain.unshift(each);
 	}
+
 	return chain;
 }
 
@@ -184,18 +232,27 @@ function makeContext(env, state, testTitle, fullTitle) {
 		timeout(ms) {
 			return context;
 		},
+
 		slow() {
 			return context;
 		},
+
 		retries() {
 			return context;
 		},
+
 		skip() {
 			throw skipError();
 		},
-		test: testTitle === undefined ? undefined : { title: testTitle, fullTitle: () => fullTitle },
+
+		test:
+			testTitle === undefined
+				? undefined
+				: { fullTitle: () => fullTitle, title: testTitle },
+
 		currentTest: state,
 	};
+
 	return context;
 }
 
@@ -206,52 +263,86 @@ function makeContext(env, state, testTitle, fullTitle) {
 function invoke(fn, context, timeoutMs) {
 	return new Promise((resolve, reject) => {
 		let settled = false;
+
 		let timer = null;
+
 		const finish = (error) => {
 			if (settled) {
 				return;
 			}
+
 			settled = true;
+
 			if (timer !== null) {
 				clearTimeout(timer);
 			}
+
 			if (error) {
 				reject(error);
 			} else {
 				resolve();
 			}
 		};
+
 		const arm = (ms) => {
 			if (timer !== null) {
 				clearTimeout(timer);
 			}
+
 			const limit = positive(ms) ?? timeoutMs;
-			timer = setTimeout(() => finish(new Error(`timeout of ${limit}ms exceeded`)), limit);
+
+			timer = setTimeout(
+				() => finish(new Error(`timeout of ${limit}ms exceeded`)),
+				limit,
+			);
 		};
+
 		context.timeout = (ms) => {
 			arm(Number(ms));
+
 			return context;
 		};
+
 		arm(timeoutMs);
+
 		try {
 			if (fn.length >= 1) {
-				fn.call(context, (error) => finish(error ? (error instanceof Error ? error : new Error(String(error))) : undefined));
+				fn.call(context, (error) =>
+					finish(
+						error
+							? error instanceof Error
+								? error
+								: new Error(String(error))
+							: undefined,
+					),
+				);
 			} else {
 				const result = fn.call(context);
-				if (result && typeof result.then === 'function') {
-					result.then(() => finish(), (error) => finish(error ?? new Error('test rejected with a falsy reason')));
+
+				if (result && typeof result.then === "function") {
+					result.then(
+						() => finish(),
+						(error) =>
+							finish(
+								error ??
+									new Error(
+										"test rejected with a falsy reason",
+									),
+							),
+					);
 				} else {
 					finish();
 				}
 			}
 		} catch (error) {
-			finish(error ?? new Error('thrown falsy value'));
+			finish(error ?? new Error("thrown falsy value"));
 		}
 	});
 }
 
 async function runHook(hook, state, env) {
 	const context = makeContext(env, state, undefined, undefined);
+
 	await invoke(hook.fn, context, env.caseTimeout);
 }
 
@@ -260,11 +351,16 @@ function installTdd(root) {
 
 	const registerSuite = (title, fn, pending) => {
 		const parent = current;
+
 		const child = createSuite(String(title), parent);
+
 		child.pending = pending;
+
 		parent.items.push(child);
-		if (typeof fn === 'function') {
+
+		if (typeof fn === "function") {
 			current = child;
+
 			try {
 				// Mocha's suite callback has `this` with timeout/retries/slow.
 				fn.call({ timeout() {}, retries() {}, slow() {} });
@@ -275,19 +371,33 @@ function installTdd(root) {
 	};
 
 	const suite = (title, fn) => registerSuite(title, fn, false);
+
 	suite.skip = (title, fn) => registerSuite(title, fn, true);
+
 	suite.only = () => {
-		throw new Error('suite.only is not supported by the land-test runner');
+		throw new Error("suite.only is not supported by the land-test runner");
 	};
 
 	const test = (title, fn) => {
-		current.items.push({ type: 'test', title: String(title), fn, pending: false });
+		current.items.push({
+			fn,
+			pending: false,
+			title: String(title),
+			type: "test",
+		});
 	};
+
 	test.skip = (title, fn) => {
-		current.items.push({ type: 'test', title: String(title), fn: typeof fn === 'function' ? fn : () => {}, pending: true });
+		current.items.push({
+			fn: typeof fn === "function" ? fn : () => {},
+			pending: true,
+			title: String(title),
+			type: "test",
+		});
 	};
+
 	test.only = () => {
-		throw new Error('test.only is not supported by the land-test runner');
+		throw new Error("test.only is not supported by the land-test runner");
 	};
 
 	const hook = (kind) => (fn) => {
@@ -295,51 +405,68 @@ function installTdd(root) {
 	};
 
 	Object.assign(globalThis, {
+		setup: hook("setup"),
 		suite,
+		suiteSetup: hook("suiteSetup"),
+		suiteTeardown: hook("suiteTeardown"),
+		teardown: hook("teardown"),
 		test,
-		setup: hook('setup'),
-		teardown: hook('teardown'),
-		suiteSetup: hook('suiteSetup'),
-		suiteTeardown: hook('suiteTeardown'),
 	});
 }
 
 function markPending(suite, env) {
 	for (const item of suite.items) {
-		if (item.type === 'suite') {
+		if (item.type === "suite") {
 			markPending(item, env);
+
 			continue;
 		}
+
 		if (env.grep && !fullTitleOf(suite, item.title).includes(env.grep)) {
 			env.report.filtered += 1;
+
 			continue;
 		}
+
 		env.report.pending += 1;
 	}
 }
 
 function countRunnable(suite, grep) {
 	let count = 0;
+
 	for (const item of suite.items) {
-		if (item.type === 'suite') {
+		if (item.type === "suite") {
 			count += countRunnable(item, grep);
+
 			continue;
 		}
+
 		if (item.pending) {
 			continue;
 		}
+
 		if (grep && !fullTitleOf(suite, item.title).includes(grep)) {
 			continue;
 		}
+
 		count += 1;
 	}
+
 	return count;
 }
 
 async function runTest(suite, test, fullTitle, env) {
-	const state = { title: test.title, fullTitle: () => fullTitle, state: 'pending' };
+	const state = {
+		fullTitle: () => fullTitle,
+		state: "pending",
+		title: test.title,
+	};
+
 	const chain = chainOf(suite);
+
 	let failure = null;
+
 	let skipped = false;
 
 	for (const level of chain) {
@@ -352,9 +479,11 @@ async function runTest(suite, test, fullTitle, env) {
 				} else {
 					failure = error;
 				}
+
 				break;
 			}
 		}
+
 		if (failure || skipped) {
 			break;
 		}
@@ -362,6 +491,7 @@ async function runTest(suite, test, fullTitle, env) {
 
 	if (!failure && !skipped) {
 		const context = makeContext(env, state, test.title, fullTitle);
+
 		try {
 			await invoke(test.fn, context, env.caseTimeout);
 		} catch (error) {
@@ -373,7 +503,7 @@ async function runTest(suite, test, fullTitle, env) {
 		}
 	}
 
-	state.state = failure ? 'failed' : skipped ? 'pending' : 'passed';
+	state.state = failure ? "failed" : skipped ? "pending" : "passed";
 
 	for (const level of chain.slice().reverse()) {
 		for (const hook of level.teardown) {
@@ -383,9 +513,11 @@ async function runTest(suite, test, fullTitle, env) {
 				if (isSkip(error)) {
 					continue;
 				}
+
 				if (!failure) {
 					failure = error;
-					state.state = 'failed';
+
+					state.state = "failed";
 				}
 			}
 		}
@@ -393,16 +525,19 @@ async function runTest(suite, test, fullTitle, env) {
 
 	if (skipped) {
 		env.report.pending += 1;
+
 		return;
 	}
+
 	if (failure) {
 		env.report.failed += 1;
+
 		env.report.failures.push({
-			suite: suiteFullTitle(suite),
-			title: test.title,
 			full_title: fullTitle,
 			message: messageOf(failure),
 			stack: stackOf(failure),
+			suite: suiteFullTitle(suite),
+			title: test.title,
 		});
 	} else {
 		env.report.passed += 1;
@@ -412,10 +547,12 @@ async function runTest(suite, test, fullTitle, env) {
 async function executeSuite(suite, env) {
 	if (suite.pending) {
 		markPending(suite, env);
+
 		return;
 	}
 
 	let suiteFailure = null;
+
 	for (const hook of suite.suiteSetup) {
 		try {
 			await runHook(hook, null, env);
@@ -423,34 +560,43 @@ async function executeSuite(suite, env) {
 			if (!isSkip(error)) {
 				suiteFailure = error;
 			}
+
 			break;
 		}
 	}
 
 	if (suiteFailure) {
 		env.report.failed += countRunnable(suite, env.grep);
+
 		env.report.failures.push({
-			suite: suiteFullTitle(suite),
-			title: '(suiteSetup)',
 			full_title: `${suiteFullTitle(suite)} (suiteSetup)`.trim(),
 			message: messageOf(suiteFailure),
 			stack: stackOf(suiteFailure),
+			suite: suiteFullTitle(suite),
+			title: "(suiteSetup)",
 		});
 	} else {
 		for (const item of suite.items) {
-			if (item.type === 'suite') {
+			if (item.type === "suite") {
 				await executeSuite(item, env);
+
 				continue;
 			}
+
 			if (item.pending) {
 				env.report.pending += 1;
+
 				continue;
 			}
+
 			const fullTitle = fullTitleOf(suite, item.title);
+
 			if (env.grep && !fullTitle.includes(env.grep)) {
 				env.report.filtered += 1;
+
 				continue;
 			}
+
 			await runTest(suite, item, fullTitle, env);
 		}
 	}
@@ -461,12 +607,14 @@ async function executeSuite(suite, env) {
 		} catch (error) {
 			if (!isSkip(error)) {
 				env.report.failed += 1;
+
 				env.report.failures.push({
-					suite: suiteFullTitle(suite),
-					title: '(suiteTeardown)',
-					full_title: `${suiteFullTitle(suite)} (suiteTeardown)`.trim(),
+					full_title:
+						`${suiteFullTitle(suite)} (suiteTeardown)`.trim(),
 					message: messageOf(error),
 					stack: stackOf(error),
+					suite: suiteFullTitle(suite),
+					title: "(suiteTeardown)",
 				});
 			}
 		}
@@ -478,49 +626,81 @@ async function executeSuite(suite, env) {
  */
 export async function run(moduleId, opts = {}, deps = {}) {
 	const started = now();
+
 	const report = {
-		schema: SCHEMA,
-		module: String(moduleId ?? ''),
-		layer: 'unknown',
-		host: opts.host || 'workbench-iframe',
-		state: 'passed',
-		passed: 0,
-		failed: 0,
-		pending: 0,
-		filtered: 0,
 		duration_ms: 0,
-		failures: [],
+
 		error: null,
+
+		failed: 0,
+
+		failures: [],
+
+		filtered: 0,
+
+		host: opts.host || "workbench-iframe",
+
+		layer: "unknown",
+
+		module: String(moduleId ?? ""),
+
+		passed: 0,
+
+		pending: 0,
+
+		schema: SCHEMA,
+
+		state: "passed",
 	};
+
 	const importModule = deps.importModule ?? ((url) => import(url));
+
 	const saved = saveGlobals();
+
 	try {
 		const module = normaliseModule(moduleId);
+
 		report.module = module;
+
 		report.layer = layerOf(module);
-		const root = createSuite('', null);
+
+		const root = createSuite("", null);
+
 		installTdd(root);
+
 		await importModule(moduleUrl(module, opts), module);
+
 		restoreGlobals(saved);
+
 		const env = {
-			report,
-			grep: typeof opts.grep === 'string' && opts.grep.length > 0 ? opts.grep : null,
 			caseTimeout: positive(opts.case_timeout_ms) ?? 5000,
+
+			grep:
+				typeof opts.grep === "string" && opts.grep.length > 0
+					? opts.grep
+					: null,
+
+			report,
 		};
+
 		await executeSuite(root, env);
+
 		if (report.failed > 0) {
-			report.state = 'failed';
+			report.state = "failed";
 		}
 	} catch (error) {
-		report.state = 'errored';
+		report.state = "errored";
+
 		report.error = describe(error);
 	} finally {
 		restoreGlobals(saved);
+
 		report.duration_ms = Math.max(0, Math.round(now() - started));
 	}
+
 	return report;
 }
 
-if (typeof globalThis !== 'undefined') {
+if (typeof globalThis !== "undefined") {
 	globalThis.__LAND_TEST_RUN__ = (moduleId, opts) => run(moduleId, opts);
 }

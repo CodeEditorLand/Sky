@@ -125,6 +125,7 @@ export default async (Dependencies: {
 			ariaLabel:
 				Payload?.accessibilityInformation?.label ??
 				(PlainText.length > 0 ? PlainText : RawText),
+
 			backgroundColor: NormalizeColor(Payload?.backgroundColor),
 
 			color: NormalizeColor(Payload?.color),

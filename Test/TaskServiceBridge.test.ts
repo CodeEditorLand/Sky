@@ -195,7 +195,9 @@ const CreateFakeTask = () => {
 
 const MakeTaskEvent = (
 	Task: any,
+
 	Kind: string,
+
 	Extra: Record<string, unknown> = {},
 ) => ({
 	__task: Task,
@@ -215,11 +217,11 @@ const MakeTaskEvent = (
 
 const CreateFakeTerminalService = () => {
 	const Service: any = {
+		createTerminal: vi.fn(async (Options: any) => Options),
+
 		whenConnected: new Promise<void>(() => {
 			/* never resolves: simulates the blank-terminal reconnect stall */
 		}),
-
-		createTerminal: vi.fn(async (Options: any) => Options),
 	};
 
 	return Service;
@@ -247,11 +249,15 @@ describe("InstallTaskService bootstrap", () => {
 
 		expect(InstallTaskServiceBootstrap()).toBe(true);
 
-		expect(TaskService.registerSupportedExecutions).toHaveBeenCalledTimes(1);
+		expect(TaskService.registerSupportedExecutions).toHaveBeenCalledTimes(
+			1,
+		);
 
 		expect(TaskService.registerSupportedExecutions).toHaveBeenCalledWith(
 			true,
+
 			true,
+
 			true,
 		);
 
@@ -274,7 +280,9 @@ describe("InstallTaskService bootstrap", () => {
 		// Idempotent: a second call must not register duplicate task-system entries.
 		expect(InstallTaskServiceBootstrap()).toBe(true);
 
-		expect(TaskService.registerSupportedExecutions).toHaveBeenCalledTimes(1);
+		expect(TaskService.registerSupportedExecutions).toHaveBeenCalledTimes(
+			1,
+		);
 
 		expect(TaskService.registerTaskSystem).toHaveBeenCalledTimes(1);
 	});
@@ -291,8 +299,8 @@ describe("InstallTaskService bootstrap", () => {
 				return {
 					process: "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
 					variables: {
-						"${workspaceFolder}": "C:\\Scratch",
 						"${env:FOO}": "bar",
+						"${workspaceFolder}": "C:\\Scratch",
 					},
 				};
 			}
@@ -319,11 +327,11 @@ describe("InstallTaskService bootstrap", () => {
 				name: "scratch",
 
 				uri: {
-					scheme: "file",
-
 					path: "/scratch",
 
-					toJSON: () => ({ scheme: "file", path: "/scratch" }),
+					scheme: "file",
+
+					toJSON: () => ({ path: "/scratch", scheme: "file" }),
 				},
 			},
 
@@ -342,6 +350,7 @@ describe("InstallTaskService bootstrap", () => {
 
 		const Executable = await Info.findExecutable(
 			"pwsh",
+
 			"C:\\Scratch",
 
 			["C:\\Windows\\System32"],
@@ -359,9 +368,9 @@ describe("InstallTaskService bootstrap", () => {
 		expect(Request).toBeDefined();
 
 		expect(Request!.Args.params[1][0]).toEqual({
-			scheme: "file",
-
 			path: "/scratch",
+
+			scheme: "file",
 		});
 
 		expect(Request!.Args.params[1][1]).toEqual({
@@ -381,7 +390,9 @@ describe("InstallTaskService bootstrap", () => {
 		const Terminal = CreateFakeTerminalService();
 
 		const resolveWithInteraction = vi.fn(async () => {
-			return new Map<string, string>([["workspaceFolder", "C:\\Scratch"]]);
+			return new Map<string, string>([
+				["workspaceFolder", "C:\\Scratch"],
+			]);
 		});
 
 		InstallFakeServices({
@@ -396,7 +407,10 @@ describe("InstallTaskService bootstrap", () => {
 
 		const [, Info] = TaskService.registerTaskSystem.mock.calls[0];
 
-		const Folder = { name: "scratch", uri: { scheme: "file", path: "/scratch" } };
+		const Folder = {
+			name: "scratch",
+			uri: { path: "/scratch", scheme: "file" },
+		};
 
 		const Resolved = await Info.resolveVariables(
 			Folder,
@@ -435,9 +449,9 @@ describe("InstallTaskService bootstrap", () => {
 		InstallTaskServiceBootstrap();
 
 		const ArrayConfig = {
-			executable: "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
-
 			args: ["-NoLogo", "-Command", "echo hi"],
+
+			executable: "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
 
 			name: "Scratch: run all tests",
 
@@ -452,11 +466,7 @@ describe("InstallTaskService bootstrap", () => {
 			"C:\\Program Files\\PowerShell\\7\\pwsh.exe",
 		);
 
-		expect(SentArray.shellArgs).toEqual([
-			"-NoLogo",
-			"-Command",
-			"echo hi",
-		]);
+		expect(SentArray.shellArgs).toEqual(["-NoLogo", "-Command", "echo hi"]);
 
 		// The caller's object is never mutated.
 		expect(ArrayConfig).not.toHaveProperty("shellPath");
@@ -464,9 +474,10 @@ describe("InstallTaskService bootstrap", () => {
 		expect(ArrayConfig).not.toHaveProperty("shellArgs");
 
 		const StringConfig = {
-			executable: "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			args: "-NoProfile -Command \"& 'C:\\Program Files\\x.ps1' -Only js\"",
 
-			args: '-NoProfile -Command "& \'C:\\Program Files\\x.ps1\' -Only js"',
+			executable:
+				"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
 		};
 
 		await Terminal.createTerminal({ config: StringConfig });
@@ -479,7 +490,9 @@ describe("InstallTaskService bootstrap", () => {
 
 		expect(SentString.shellArgs).toEqual([
 			"-NoProfile",
+
 			"-Command",
+
 			"& 'C:\\Program Files\\x.ps1' -Only js",
 		]);
 
@@ -496,13 +509,13 @@ describe("InstallTaskService bootstrap", () => {
 
 		// Explicit Mountain-style keys win and are not overwritten.
 		const Explicit = {
-			executable: "ignored.exe",
-
 			args: ["ignored"],
 
-			shellPath: "C:\\explicit.exe",
+			executable: "ignored.exe",
 
 			shellArgs: ["-Explicit"],
+
+			shellPath: "C:\\explicit.exe",
 		};
 
 		await Terminal.createTerminal({ config: Explicit });
@@ -537,7 +550,8 @@ describe("InstallTaskService bootstrap", () => {
 	it("forces _tasksReconnected when Terminal.whenConnected never resolves", () => {
 		vi.useFakeTimers();
 
-		const { ReconnectEvents, Service: TaskService } = CreateFakeTaskService();
+		const { ReconnectEvents, Service: TaskService } =
+			CreateFakeTaskService();
 
 		const Terminal = CreateFakeTerminalService();
 
@@ -561,7 +575,8 @@ describe("InstallTaskService bootstrap", () => {
 	it("leaves an already-reconnected task service untouched", () => {
 		vi.useFakeTimers();
 
-		const { ReconnectEvents, Service: TaskService } = CreateFakeTaskService();
+		const { ReconnectEvents, Service: TaskService } =
+			CreateFakeTaskService();
 
 		TaskService._tasksReconnected = true;
 
@@ -591,7 +606,9 @@ describe("InstallTaskService bootstrap", () => {
 
 		(globalThis as any).window.Dispatch("cel:services-ready");
 
-		expect(TaskService.registerSupportedExecutions).toHaveBeenCalledTimes(1);
+		expect(TaskService.registerSupportedExecutions).toHaveBeenCalledTimes(
+			1,
+		);
 
 		expect(TaskService.registerTaskSystem).toHaveBeenCalledTimes(1);
 	});
@@ -819,9 +836,9 @@ describe("InstallTaskService bootstrap", () => {
 			"ExtHostTaskService$onDidEndTask",
 		]);
 
-		expect(
-			Notify[1].payload.execution.task._id,
-		).toBe("scratch.run-all.tests");
+		expect(Notify[1].payload.execution.task._id).toBe(
+			"scratch.run-all.tests",
+		);
 
 		expect(Notify[2].payload.hasErrors).toBe(true);
 

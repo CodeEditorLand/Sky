@@ -184,8 +184,7 @@ export default async (Dependencies: {
 		// keep the color so the workbench can tint the codicon (it reads
 		// `node.themeIcon.color.id` from the workbench color theme).
 		const WireThemeIcon = Wire["themeIcon"] as
-			| { color?: { id?: unknown } }
-			| undefined;
+			{ color?: { id?: unknown } } | undefined;
 
 		const ThemeColorID = WireThemeIcon?.color?.id;
 

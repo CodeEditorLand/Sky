@@ -33,6 +33,7 @@ const PayloadPath =
 
 const Payload = readFileSync(
 	fileURLToPath(new URL(PayloadPath, import.meta.url)),
+
 	"utf8",
 );
 
@@ -42,9 +43,10 @@ const InjectedCSS = (): string => {
 
 	const End = Payload.indexOf("].join", Start);
 
-	expect(Start, "payload assigns Style.textContent from a literal array").toBeGreaterThanOrEqual(
-		0,
-	);
+	expect(
+		Start,
+		"payload assigns Style.textContent from a literal array",
+	).toBeGreaterThanOrEqual(0);
 
 	expect(End, "payload closes the Style.textContent array").toBeGreaterThan(
 		Start,
@@ -52,9 +54,9 @@ const InjectedCSS = (): string => {
 
 	const Array = Payload.slice(Start, End);
 
-	const Parts = [
-		...Array.matchAll(/^\s*"((?:[^"\\]|\\.)*)",?\s*$/gm),
-	].map((Match) => JSON.parse(`"${Match[1]}"`) as string);
+	const Parts = [...Array.matchAll(/^\s*"((?:[^"\\]|\\.)*)",?\s*$/gm)].map(
+		(Match) => JSON.parse(`"${Match[1]}"`) as string,
+	);
 
 	return Parts.join("\n");
 };
@@ -70,8 +72,7 @@ const Rules = (CSS: string) =>
 			return {
 				declarations: Block.slice(Open + 1),
 
-				selectors: Block
-					.slice(0, Open)
+				selectors: Block.slice(0, Open)
 					.split(",")
 					.map((Selector) => Selector.trim())
 					.filter(Boolean),
@@ -120,10 +121,15 @@ describe("MenuCheckColumn", () => {
 
 		for (const Selector of [
 			".monaco-workbench .monaco-inputbox",
+
 			".monaco-workbench .monaco-findInput",
+
 			".monaco-workbench .monaco-action-bar",
+
 			".monaco-workbench .action-item",
+
 			".monaco-workbench .action-label",
+
 			".monaco-workbench .codicon",
 		]) {
 			const Rule = Rules(CSS).find((Each) =>
@@ -134,6 +140,7 @@ describe("MenuCheckColumn", () => {
 
 			expect(
 				Rule?.declarations,
+
 				`${Selector} keeps pointer-events: auto`,
 			).toContain("pointer-events: auto !important");
 		}

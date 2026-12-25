@@ -172,9 +172,7 @@ const SplitCommandLine = (Line: string): string[] => {
 };
 
 /** Normalizes a `IShellLaunchConfig.env` map to string values, dropping unset entries. */
-const NormalizeEnvironment = (
-	Env: any,
-): Record<string, string> | undefined => {
+const NormalizeEnvironment = (Env: any): Record<string, string> | undefined => {
 	if (!Env || typeof Env !== "object" || Array.isArray(Env)) return undefined;
 
 	const Result: Record<string, string> = {};
@@ -291,7 +289,9 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 		try {
 			const Reply = await CocoonRequest("$findExecutable", [
 				Command,
+
 				Cwd,
+
 				Paths,
 			]);
 
@@ -375,18 +375,17 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 								"function" &&
 							WorkspaceFolder
 						) {
-							const Extra =
-								await Resolver.resolveWithInteraction(
-									WorkspaceFolder,
+							const Extra = await Resolver.resolveWithInteraction(
+								WorkspaceFolder,
 
-									Unresolved,
+								Unresolved,
 
-									"tasks",
+								"tasks",
 
-									undefined,
+								undefined,
 
-									Target,
-								);
+								Target,
+							);
 
 							if (Extra && typeof Extra.forEach === "function") {
 								Extra.forEach((Value: any, Key: string) => {
@@ -464,7 +463,7 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 			if (typeof URI?.file === "function") return URI.file(Path);
 
 			if (typeof URI?.from === "function") {
-				return URI.from({ scheme: "file", path: Path });
+				return URI.from({ path: Path, scheme: "file" });
 			}
 		} catch {
 			/* swallow */
@@ -485,7 +484,10 @@ const URIComponentsOf = (Value: any): any => {
 			if (Json && typeof Json === "object" && Json !== Value) return Json;
 		}
 
-		if (typeof Value.scheme === "string" && typeof Value.path === "string") {
+		if (
+			typeof Value.scheme === "string" &&
+			typeof Value.path === "string"
+		) {
 			return {
 				authority: Value.authority ?? "",
 
@@ -530,7 +532,9 @@ const TaskDefinitionOf = (Task: any): any => {
 		const Type = Task?.type;
 
 		Definition.type =
-			typeof Type === "string" && Type.length > 0 && Type !== "$customized"
+			typeof Type === "string" &&
+			Type.length > 0 &&
+			Type !== "$customized"
 				? Type
 				: "shell";
 	}
@@ -598,9 +602,10 @@ const TaskExecutionCommandOf = (Command: any): any => {
 	if (Command?.runtime === 2) {
 		// RuntimeType.Process
 		const Result: any = {
-			process: typeof Name === "string" ? Name : String(Name?.value ?? ""),
-
 			args: Args ?? [],
+
+			process:
+				typeof Name === "string" ? Name : String(Name?.value ?? ""),
 		};
 
 		if (Command.options) {
@@ -804,7 +809,9 @@ const ForwardTaskEvent = (
 					id: TaskID,
 
 					processId:
-						typeof Event.processId === "number" ? Event.processId : 0,
+						typeof Event.processId === "number"
+							? Event.processId
+							: 0,
 				});
 
 				break;
@@ -832,9 +839,12 @@ const ForwardTaskEvent = (
 			}
 
 			case "problemMatcherStarted": {
-				CocoonNotify("ExtHostTaskService$onDidStartTaskProblemMatchers", {
-					execution: Execution(),
-				});
+				CocoonNotify(
+					"ExtHostTaskService$onDidStartTaskProblemMatchers",
+					{
+						execution: Execution(),
+					},
+				);
 
 				break;
 			}
@@ -961,6 +971,7 @@ const ResolveProblemMatcherRegistry = async (
 		Candidates.push(
 			new URL(
 				"../Static/Application/vs/workbench/contrib/tasks/common/problemMatcher.js",
+
 				import.meta.url,
 			).href,
 		);
@@ -971,7 +982,8 @@ const ResolveProblemMatcherRegistry = async (
 	for (const Url of Candidates) {
 		const Module = await ImportRuntimeModule(Url);
 
-		if (Module?.ProblemMatcherRegistry) return Module.ProblemMatcherRegistry;
+		if (Module?.ProblemMatcherRegistry)
+			return Module.ProblemMatcherRegistry;
 	}
 
 	return undefined;
@@ -1006,7 +1018,10 @@ const ReleaseRegistryReady = (Registry: any, TaskSvc?: any): boolean => {
 			Promise.resolve(Ready).catch(() => undefined),
 
 			new Promise((Resolve) =>
-				setTimeout(() => Resolve(undefined), ProblemMatcherReadyTimeoutMs),
+				setTimeout(
+					() => Resolve(undefined),
+					ProblemMatcherReadyTimeoutMs,
+				),
 			),
 		]);
 
@@ -1038,6 +1053,7 @@ const ReleaseRegistryReady = (Registry: any, TaskSvc?: any): boolean => {
  */
 const ReleaseProblemMatcherReady = (
 	Services: ServicesBag,
+
 	TaskSvc?: any,
 ): void => {
 	const State: any = ((globalThis as any).__CEL_TASK_MATCHER_STATE__ ??= {});

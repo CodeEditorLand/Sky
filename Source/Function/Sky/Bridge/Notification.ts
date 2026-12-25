@@ -33,6 +33,7 @@ const TrimmedText = (Value: unknown): string =>
  */
 export const ResolveMessageText = (
 	Message: unknown,
+
 	Detail?: unknown,
 ): string => {
 	const RawMessage = TrimmedText(Message);
@@ -50,6 +51,7 @@ export const ResolveMessageText = (
  */
 export const ResolveMessageDetail = (
 	Message: unknown,
+
 	Detail: unknown,
 ): string | undefined => {
 	const RawMessage = TrimmedText(Message);
@@ -65,7 +67,9 @@ export const ResolveMessageDetail = (
  */
 export const ResolveActionLabel = (
 	Label: unknown,
+
 	Index = 0,
+
 	Fallback = "OK",
 ): string => {
 	const Text = TrimmedText(Label);

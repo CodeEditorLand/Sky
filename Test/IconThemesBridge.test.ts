@@ -42,23 +42,26 @@ const CreateRegistry = () => {
 		onThemes: vi.fn(
 			(
 				ExtensionData: any,
+
 				Location: any,
+
 				Contributions: any[],
+
 				Resulting: any[] = [],
 			) => {
 				for (const Contribution of Contributions) {
 					Resulting.push({
+						extensionData: ExtensionData,
+
 						id: `${ExtensionData.extensionId}-${Contribution.id}`,
 
 						label: Contribution.label,
 
-						settingsId: Contribution.id,
-
-						extensionData: ExtensionData,
-
 						location: {
 							path: `${Location.path}/${Contribution.path}`,
 						},
+
+						settingsId: Contribution.id,
 					});
 				}
 
@@ -89,36 +92,8 @@ const CreateFileService = (Files: Record<string, string>) => ({
 
 /** The shipped theme manifests used by the tests. */
 const Manifests: Record<string, string> = {
-	"theme-seti/package.json": JSON.stringify({
-		name: "vscode-theme-seti",
-
-		publisher: "vscode",
-
-		contributes: {
-			iconThemes: [
-				{
-					id: "vs-seti",
-
-					label: "%themeLabel%",
-
-					path: "./icons/vs-seti-icon-theme.json",
-				},
-			],
-		},
-	}),
-
-	"theme-seti/package.nls.json": JSON.stringify({
-		themeLabel: "Seti (Visual Studio Code)",
-	}),
-
 	"theme-defaults/package.json": JSON.stringify({
-		name: "theme-defaults",
-
-		publisher: "vscode",
-
 		contributes: {
-			themes: [{ id: "Dark 2026", label: "%dark2026ThemeLabel%" }],
-
 			iconThemes: [
 				{
 					id: "vs-minimal",
@@ -138,7 +113,13 @@ const Manifests: Record<string, string> = {
 					path: "./producticons/codicons.json",
 				},
 			],
+
+			themes: [{ id: "Dark 2026", label: "%dark2026ThemeLabel%" }],
 		},
+
+		name: "theme-defaults",
+
+		publisher: "vscode",
 	}),
 
 	"theme-defaults/package.nls.json": JSON.stringify({
@@ -150,10 +131,6 @@ const Manifests: Record<string, string> = {
 	}),
 
 	"theme-modern-icons/package.json": JSON.stringify({
-		name: "vscode-modern-icons",
-
-		publisher: "vscode",
-
 		contributes: {
 			iconThemes: [
 				{
@@ -173,6 +150,32 @@ const Manifests: Record<string, string> = {
 				},
 			],
 		},
+
+		name: "vscode-modern-icons",
+
+		publisher: "vscode",
+	}),
+
+	"theme-seti/package.json": JSON.stringify({
+		contributes: {
+			iconThemes: [
+				{
+					id: "vs-seti",
+
+					label: "%themeLabel%",
+
+					path: "./icons/vs-seti-icon-theme.json",
+				},
+			],
+		},
+
+		name: "vscode-theme-seti",
+
+		publisher: "vscode",
+	}),
+
+	"theme-seti/package.nls.json": JSON.stringify({
+		themeLabel: "Seti (Visual Studio Code)",
 	}),
 };
 
@@ -189,6 +192,7 @@ const FilesAt = (Prefix: string): Record<string, string> =>
 /** Build the fake services bag for one run. */
 const CreateServices = (
 	Files: Record<string, string>,
+
 	Options: { ExistingFileExtensionId?: string } = {},
 ) => {
 	const FileRegistry = CreateRegistry();
@@ -197,18 +201,18 @@ const CreateServices = (
 
 	if (Options.ExistingFileExtensionId) {
 		FileRegistry.extensionThemes.push({
-			id: `${Options.ExistingFileExtensionId}-existing`,
-
 			extensionData: { extensionId: Options.ExistingFileExtensionId },
+
+			id: `${Options.ExistingFileExtensionId}-existing`,
 		});
 	}
 
 	const Theme = {
+		environmentService: { _args: { cwd: "C:/App" } },
+
 		fileIconThemeRegistry: FileRegistry,
 
 		productIconThemeRegistry: ProductRegistry,
-
-		environmentService: { _args: { cwd: "C:/App" } },
 
 		restoreFileIconTheme: vi.fn(async () => true),
 
@@ -218,13 +222,13 @@ const CreateServices = (
 	const File = CreateFileService(Files);
 
 	return {
-		Services: { WorkbenchTheme: Theme, URI: CreateFakeURI(), File },
-
 		File,
 
 		FileRegistry,
 
 		ProductRegistry,
+
+		Services: { File, URI: CreateFakeURI(), WorkbenchTheme: Theme },
 
 		Theme,
 	};
@@ -258,6 +262,7 @@ describe("shipped icon theme fallback", () => {
 		expect(
 			FileRegistry.extensionThemes.map((Theme: any) => [
 				Theme.settingsId,
+
 				Theme.label,
 			]),
 		).toEqual([
@@ -270,13 +275,13 @@ describe("shipped icon theme fallback", () => {
 			["vscode-modern-color-icons", "VS Code Modern Color Icons"],
 		]);
 
-		expect(
-			FileRegistry.extensionThemes[0].location.path,
-		).toBe(`/${Root}/theme-seti/./icons/vs-seti-icon-theme.json`);
+		expect(FileRegistry.extensionThemes[0].location.path).toBe(
+			`/${Root}/theme-seti/./icons/vs-seti-icon-theme.json`,
+		);
 
-		expect(
-			FileRegistry.extensionThemes[0].extensionData.extensionId,
-		).toBe("vscode.vscode-theme-seti");
+		expect(FileRegistry.extensionThemes[0].extensionData.extensionId).toBe(
+			"vscode.vscode-theme-seti",
+		);
 
 		expect(ProductRegistry.extensionThemes).toHaveLength(1);
 
@@ -291,15 +296,15 @@ describe("shipped icon theme fallback", () => {
 
 		expect(
 			FileRegistry.onDidChangeEmitter.fire.mock.calls.reduce(
-				(Total: number, Call: any[]) =>
-					Total + Call[0].added.length,
+				(Total: number, Call: any[]) => Total + Call[0].added.length,
+
 				0,
 			),
 		).toBe(4);
 
-		expect(
-			ProductRegistry.onDidChangeEmitter.fire,
-		).toHaveBeenCalledTimes(1);
+		expect(ProductRegistry.onDidChangeEmitter.fire).toHaveBeenCalledTimes(
+			1,
+		);
 
 		expect(Theme.restoreFileIconTheme).toHaveBeenCalledTimes(1);
 
@@ -348,6 +353,8 @@ describe("shipped icon theme fallback", () => {
 
 		expect(Theme.restoreFileIconTheme).not.toHaveBeenCalled();
 
-		expect((globalThis as any).__LAND_SHIPPED_ICON_THEMES__).toBeUndefined();
+		expect(
+			(globalThis as any).__LAND_SHIPPED_ICON_THEMES__,
+		).toBeUndefined();
 	});
 });

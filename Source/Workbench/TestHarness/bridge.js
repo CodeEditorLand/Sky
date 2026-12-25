@@ -36,33 +36,41 @@
 // this module turns it into a test-run API without shipping any harness in a
 // default (non-test-mode) build.
 
-const BASE = new URL('./', import.meta.url).href; // .../Static/Application/vs/land-test/
+const BASE = new URL("./", import.meta.url).href; // .../Static/Application/vs/land-test/
 
-const state = { last: null, inventory: null, seq: 0 };
+const state = { inventory: null, last: null, seq: 0 };
 
 function layerOf(moduleId) {
-	const segments = String(moduleId).split('/');
-	const index = segments.indexOf('test');
-	const next = index >= 0 ? segments[index + 1] ?? '' : '';
-	if (next === 'common' || next === 'browser' || next === 'node') {
+	const segments = String(moduleId).split("/");
+
+	const index = segments.indexOf("test");
+
+	const next = index >= 0 ? (segments[index + 1] ?? "") : "";
+
+	if (next === "common" || next === "browser" || next === "node") {
 		return next;
 	}
-	if (next.startsWith('electron')) {
-		return 'electron';
+
+	if (next.startsWith("electron")) {
+		return "electron";
 	}
-	return 'unknown';
+
+	return "unknown";
 }
 
 function timeoutOf(opts) {
 	const number = Number(opts && opts.timeout_ms);
+
 	return Number.isFinite(number) && number > 0 ? number : 60000;
 }
 
 function withTimeout(promise, ms, message) {
 	let timer = null;
+
 	const timeout = new Promise((_, reject) => {
 		timer = setTimeout(() => reject(new Error(message)), ms);
 	});
+
 	return Promise.race([promise, timeout]).finally(() => {
 		if (timer !== null) {
 			clearTimeout(timer);
@@ -72,18 +80,29 @@ function withTimeout(promise, ms, message) {
 
 function errorReport(module, error, started) {
 	return {
-		schema: 1,
-		module: String(module),
-		layer: layerOf(String(module)),
-		host: 'workbench-iframe',
-		state: 'errored',
-		passed: 0,
-		failed: 0,
-		pending: 0,
-		filtered: 0,
 		duration_ms: Math.max(0, Date.now() - started),
-		failures: [],
+
 		error: String((error && error.stack) || error),
+
+		failed: 0,
+
+		failures: [],
+
+		filtered: 0,
+
+		host: "workbench-iframe",
+
+		layer: layerOf(String(module)),
+
+		module: String(module),
+
+		passed: 0,
+
+		pending: 0,
+
+		schema: 1,
+
+		state: "errored",
 	};
 }
 
@@ -93,46 +112,95 @@ function errorReport(module, error, started) {
  */
 export async function run(module, opts = {}) {
 	const started = Date.now();
+
 	const limit = timeoutOf(opts);
+
 	let frame = null;
+
 	try {
-		if (typeof document === 'undefined' || !(document.body || document.documentElement)) {
-			throw new Error('no document: the workbench page is not available');
+		if (
+			typeof document === "undefined" ||
+			!(document.body || document.documentElement)
+		) {
+			throw new Error("no document: the workbench page is not available");
 		}
-		const clean = String(module ?? '').replace(/\.js$/, '');
-		if (!/^vs\/[A-Za-z0-9_@./-]+$/.test(clean) || clean.split('/').some((each) => each === '' || each === '.' || each === '..')) {
-			throw new TypeError(`invalid module id ${JSON.stringify(module)}: expected vs/.../test/... without ..`);
+
+		const clean = String(module ?? "").replace(/\.js$/, "");
+
+		if (
+			!/^vs\/[A-Za-z0-9_@./-]+$/.test(clean) ||
+			clean
+				.split("/")
+				.some((each) => each === "" || each === "." || each === "..")
+		) {
+			throw new TypeError(
+				`invalid module id ${JSON.stringify(module)}: expected vs/.../test/... without ..`,
+			);
 		}
-		frame = document.createElement('iframe');
-		frame.setAttribute('data-land-test', 'harness');
-		frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:1280px;height:1024px;border:0;visibility:hidden';
+
+		frame = document.createElement("iframe");
+
+		frame.setAttribute("data-land-test", "harness");
+
+		frame.style.cssText =
+			"position:fixed;left:-10000px;top:0;width:1280px;height:1024px;border:0;visibility:hidden";
+
 		const nonce = `${Date.now().toString(36)}-${++state.seq}`;
+
 		const loaded = new Promise((resolve, reject) => {
-			frame.addEventListener('load', () => resolve(), { once: true });
-			frame.addEventListener('error', () => reject(new Error(`harness iframe failed to load: ${BASE}harness.html`)), { once: true });
+			frame.addEventListener("load", () => resolve(), { once: true });
+
+			frame.addEventListener(
+				"error",
+				() =>
+					reject(
+						new Error(
+							`harness iframe failed to load: ${BASE}harness.html`,
+						),
+					),
+				{ once: true },
+			);
 		});
+
 		frame.src = `${BASE}harness.html?run=${encodeURIComponent(nonce)}`;
+
 		(document.body || document.documentElement).appendChild(frame);
+
 		const loadLimit = Math.min(limit, 15000);
+
 		await withTimeout(
 			loaded,
+
 			loadLimit,
+
 			`timeout after ${loadLimit}ms waiting for ${BASE}harness.html to load (is vs/land-test staged? was Rest run with LandTestMode=1?)`,
 		);
-		const runner = frame.contentWindow && frame.contentWindow.__LAND_TEST_RUN__;
-		if (typeof runner !== 'function') {
-			throw new Error('harness loaded but did not define __LAND_TEST_RUN__ (staged vs/land-test is incomplete or stale)');
+
+		const runner =
+			frame.contentWindow && frame.contentWindow.__LAND_TEST_RUN__;
+
+		if (typeof runner !== "function") {
+			throw new Error(
+				"harness loaded but did not define __LAND_TEST_RUN__ (staged vs/land-test is incomplete or stale)",
+			);
 		}
+
 		const report = await withTimeout(
 			Promise.resolve().then(() => runner(clean, { ...opts, nonce })),
+
 			limit,
+
 			`timeout after ${limit}ms waiting for module ${clean} to run`,
 		);
+
 		state.last = report;
+
 		return report;
 	} catch (error) {
 		const report = errorReport(module, error, started);
+
 		state.last = report;
+
 		return report;
 	} finally {
 		if (frame && frame.parentNode) {
@@ -148,11 +216,17 @@ export async function inventory() {
 	if (state.inventory) {
 		return state.inventory;
 	}
-	const response = await fetch(`${BASE}manifest.json`, { cache: 'no-store' });
+
+	const response = await fetch(`${BASE}manifest.json`, { cache: "no-store" });
+
 	if (!response.ok) {
-		throw new Error(`manifest.json not available (${response.status}); run Rest Server with LandTestMode=1`);
+		throw new Error(
+			`manifest.json not available (${response.status}); run Rest Server with LandTestMode=1`,
+		);
 	}
+
 	state.inventory = await response.json();
+
 	return state.inventory;
 }
 
@@ -161,6 +235,6 @@ export function last() {
 	return state.last;
 }
 
-globalThis.__LAND_TEST__ = { run, inventory, last };
+globalThis.__LAND_TEST__ = { inventory, last, run };
 
 export default globalThis.__LAND_TEST__;

@@ -1,8 +1,8 @@
 # Workbench test harness (`vs/land-test`)
 
-Source of the opt-in harness that lets the original Microsoft VS Code unit
-tests run in a built Land workbench through Mountain's DebugREPL `eval` bridge
-(no CDP, no Playwright).
+Source of the opt-in harness that lets the original Microsoft VS Code unit tests
+run in a built Land workbench through Mountain's DebugREPL `eval` bridge (no
+CDP, no Playwright).
 
 **Not a product asset.** These files are staged into the Rest output tree at
 `out/vs/land-test/` only when `Rest Server` runs with `LandTestMode=1`
@@ -12,13 +12,13 @@ a package only because Maintain already copies Rest's `out/vs` to
 
 ## Files
 
-| File | Role |
-|---|---|
-| `harness.html` | Same-origin iframe document: import map (`assert` → `./assert.js`), host globals (`_VSCODE_FILE_ROOT`, `_VSCODE_CSS_LOAD`, product/package placeholders), loads `runner.js`. |
-| `runner.js` | ES module: Mocha TDD subset (`suite`, `test`, `setup`, `teardown`, `suiteSetup`, `suiteTeardown`, `.skip`, `this.skip()`, `this.timeout()`, `done` callbacks) and the JSON report builder. Exports `run(moduleId, opts, deps)`; also sets `globalThis.__LAND_TEST_RUN__` for the bridge. |
-| `bridge.js` | ES module loaded into the workbench main world by the driver's `eval`: defines `globalThis.__LAND_TEST__ = { run, inventory, last }`. `run()` creates a fresh iframe per module and resolves with the report (never rejects for a failing test/harness error). |
-| `assert.js` | Upstream `test/unit/assert.js` browser assert shim, vendored verbatim (MIT header retained). |
-| `manifest.json` | Not in this directory: written by Rest's test stage next to these files, listing the compiled test modules (`{schema, generator, roots, harness, modules:[{module, layer, kind}]}`). |
+| File            | Role                                                                                                                                                                                                                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `harness.html`  | Same-origin iframe document: import map (`assert` → `./assert.js`), host globals (`_VSCODE_FILE_ROOT`, `_VSCODE_CSS_LOAD`, product/package placeholders), loads `runner.js`.                                                                                                             |
+| `runner.js`     | ES module: Mocha TDD subset (`suite`, `test`, `setup`, `teardown`, `suiteSetup`, `suiteTeardown`, `.skip`, `this.skip()`, `this.timeout()`, `done` callbacks) and the JSON report builder. Exports `run(moduleId, opts, deps)`; also sets `globalThis.__LAND_TEST_RUN__` for the bridge. |
+| `bridge.js`     | ES module loaded into the workbench main world by the driver's `eval`: defines `globalThis.__LAND_TEST__ = { run, inventory, last }`. `run()` creates a fresh iframe per module and resolves with the report (never rejects for a failing test/harness error).                           |
+| `assert.js`     | Upstream `test/unit/assert.js` browser assert shim, vendored verbatim (MIT header retained).                                                                                                                                                                                             |
+| `manifest.json` | Not in this directory: written by Rest's test stage next to these files, listing the compiled test modules (`{schema, generator, roots, harness, modules:[{module, layer, kind}]}`).                                                                                                     |
 
 ## Driver usage (once the package is built from a `LandTestMode=1` Rest tree)
 
@@ -40,9 +40,7 @@ pwsh -NoProfile -File "$env:USERPROFILE\.dsh\skills\land-app-testing\scripts\rep
 ```
 
 The reply is `ok {"id":N,"value":<report>,"undefined":false}`; the report is
-`{schema, module, layer, host:"workbench-iframe", state:"passed|failed|errored",
-passed, failed, pending, filtered, duration_ms, failures:[{suite,title,
-full_title,message,stack}], error}`.
+`{schema, module, layer, host:"workbench-iframe", state:"passed|failed|errored", passed, failed, pending, filtered, duration_ms, failures:[{suite,title, full_title,message,stack}], error}`.
 
 ## Verification without Mountain
 

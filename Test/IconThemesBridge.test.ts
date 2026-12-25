@@ -114,7 +114,17 @@ const Manifests: Record<string, string> = {
 				},
 			],
 
-			themes: [{ id: "Dark 2026", label: "%dark2026ThemeLabel%" }],
+			themes: [
+				{
+					id: "Dark 2026",
+
+					label: "%dark2026ThemeLabel%",
+
+					path: "./themes/2026-dark.json",
+
+					uiTheme: "vs-dark",
+				},
+			],
 		},
 
 		name: "theme-defaults",
@@ -199,6 +209,8 @@ const CreateServices = (
 
 	const ProductRegistry = CreateRegistry();
 
+	const ColorRegistry = CreateRegistry();
+
 	if (Options.ExistingFileExtensionId) {
 		FileRegistry.extensionThemes.push({
 			extensionData: { extensionId: Options.ExistingFileExtensionId },
@@ -208,11 +220,15 @@ const CreateServices = (
 	}
 
 	const Theme = {
+		colorThemeRegistry: ColorRegistry,
+
 		environmentService: { _args: { cwd: "C:/App" } },
 
 		fileIconThemeRegistry: FileRegistry,
 
 		productIconThemeRegistry: ProductRegistry,
+
+		restoreColorTheme: vi.fn(async () => true),
 
 		restoreFileIconTheme: vi.fn(async () => true),
 
@@ -222,6 +238,8 @@ const CreateServices = (
 	const File = CreateFileService(Files);
 
 	return {
+		ColorRegistry,
+
 		File,
 
 		FileRegistry,
@@ -239,9 +257,15 @@ afterEach(() => {
 });
 
 describe("shipped icon theme fallback", () => {
-	it("registers the built-in file and product icon themes without extensions", async () => {
-		const { Services, File, FileRegistry, ProductRegistry, Theme } =
-			CreateServices(FilesAt(Root));
+	it("registers the built-in color, file and product themes without extensions", async () => {
+		const {
+			Services,
+			File,
+			ColorRegistry,
+			FileRegistry,
+			ProductRegistry,
+			Theme,
+		} = CreateServices(FilesAt(Root));
 
 		const Registered = await InstallIconThemes({
 			GetServices: () => Services,
@@ -249,6 +273,8 @@ describe("shipped icon theme fallback", () => {
 
 		expect(Registered).toEqual([
 			"vscode.vscode-theme-seti-vs-seti",
+
+			"vscode.theme-defaults-Dark 2026",
 
 			"vscode.theme-defaults-vs-minimal",
 
@@ -291,6 +317,16 @@ describe("shipped icon theme fallback", () => {
 			label: "Default Product Icons",
 		});
 
+		expect(ColorRegistry.extensionThemes).toHaveLength(1);
+
+		expect(ColorRegistry.extensionThemes[0]).toMatchObject({
+			id: "vscode.theme-defaults-Dark 2026",
+
+			label: "Dark 2026",
+		});
+
+		expect(ColorRegistry.onDidChangeEmitter.fire).toHaveBeenCalledTimes(1);
+
 		// One change event per shipped extension that contributed themes.
 		expect(FileRegistry.onDidChangeEmitter.fire).toHaveBeenCalledTimes(3);
 
@@ -309,6 +345,8 @@ describe("shipped icon theme fallback", () => {
 		expect(Theme.restoreFileIconTheme).toHaveBeenCalledTimes(1);
 
 		expect(Theme.restoreProductIconTheme).toHaveBeenCalledTimes(1);
+
+		expect(Theme.restoreColorTheme).toHaveBeenCalledTimes(1);
 
 		expect(File.readFile).toHaveBeenCalled();
 
@@ -352,6 +390,44 @@ describe("shipped icon theme fallback", () => {
 		).resolves.toEqual([]);
 
 		expect(Theme.restoreFileIconTheme).not.toHaveBeenCalled();
+
+		expect(
+			(globalThis as any).__LAND_SHIPPED_ICON_THEMES__,
+		).toBeUndefined();
+	});
+
+	it("waits for services that appear after the bridge was installed", async () => {
+		const { Services, FileRegistry, Theme } = CreateServices(FilesAt(Root));
+
+		let Calls = 0;
+
+		const GetServices = () => {
+			Calls++;
+
+			// The bundled Electron layout installs the bridge before
+			// ExposeAccessor populates __CEL_SERVICES__.
+			return Calls < 3 ? null : Services;
+		};
+
+		const Registered = await InstallIconThemes({
+			GetServices,
+
+			TimeoutMs: 2000,
+		});
+
+		expect(Calls).toBeGreaterThanOrEqual(3);
+
+		expect(Registered).toContain("vscode.vscode-theme-seti-vs-seti");
+
+		expect(FileRegistry.extensionThemes).toHaveLength(4);
+
+		expect(Theme.restoreFileIconTheme).toHaveBeenCalledTimes(1);
+	});
+
+	it("returns [] after the wait budget when services never appear", async () => {
+		await expect(
+			InstallIconThemes({ GetServices: () => null, TimeoutMs: 80 }),
+		).resolves.toEqual([]);
 
 		expect(
 			(globalThis as any).__LAND_SHIPPED_ICON_THEMES__,

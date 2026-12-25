@@ -311,9 +311,13 @@ assert.deepStrictEqual = function deepStrictEqual(actual, expected, message) {
 	if (!_deepEqual(actual, expected, true)) {
 		fail(
 			actual,
+
 			expected,
+
 			message,
+
 			"deepStrictEqual",
+
 			assert.deepStrictEqual,
 		);
 	}
@@ -447,9 +451,13 @@ export function notDeepStrictEqual(actual, expected, message) {
 	if (_deepEqual(actual, expected, true)) {
 		fail(
 			actual,
+
 			expected,
+
 			message,
+
 			"notDeepStrictEqual",
+
 			notDeepStrictEqual,
 		);
 	}
@@ -596,13 +604,17 @@ function expectsError(shouldHaveError, actual, message) {
 	if (shouldHaveError && actual === NO_EXCEPTION_SENTINEL) {
 		fail(
 			undefined,
+
 			"Error",
+
 			`Missing expected rejection${message ? ": " + message : ""}`,
 		);
 	} else if (!shouldHaveError && actual !== NO_EXCEPTION_SENTINEL) {
 		fail(
 			actual,
+
 			undefined,
+
 			`Got unexpected rejection (${actual.message})${message ? ": " + message : ""}`,
 		);
 	}
@@ -656,21 +668,34 @@ assert.doesNotMatch = function doesNotMatch(string, regexp, message) {
 export default assert;
 
 export const AssertionError = assert.AssertionError;
+
 // export const fail = assert.fail
 // export const ok = assert.ok
 export const equal = assert.equal;
+
 export const notEqual = assert.notEqual;
+
 export const deepEqual = assert.deepEqual;
+
 export const deepStrictEqual = assert.deepStrictEqual;
+
 export const notDeepEqual = assert.notDeepEqual;
+
 // export const notDeepStrictEqual = assert.notDeepStrictEqual
 export const strictEqual = assert.strictEqual;
+
 export const notStrictEqual = assert.notStrictEqual;
+
 export const throws = assert.throws;
+
 export const doesNotThrow = assert.doesNotThrow;
+
 export const ifError = assert.ifError;
+
 export const rejects = assert.rejects;
+
 export const doesNotReject = assert.doesNotReject;
 
 export const match = assert.match;
+
 export const doesNotMatch = assert.doesNotMatch;

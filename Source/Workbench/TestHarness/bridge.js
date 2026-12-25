@@ -152,12 +152,14 @@ export async function run(module, opts = {}) {
 
 			frame.addEventListener(
 				"error",
+
 				() =>
 					reject(
 						new Error(
 							`harness iframe failed to load: ${BASE}harness.html`,
 						),
 					),
+
 				{ once: true },
 			);
 		});

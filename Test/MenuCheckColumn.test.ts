@@ -45,6 +45,7 @@ const InjectedCSS = (): string => {
 
 	expect(
 		Start,
+
 		"payload assigns Style.textContent from a literal array",
 	).toBeGreaterThanOrEqual(0);
 

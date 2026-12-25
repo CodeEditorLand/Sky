@@ -527,6 +527,8 @@ describe("InstallTaskService bootstrap", () => {
 		const EnvConfig = {
 			args: ["-Command", "echo hi"],
 
+			cwd: { fsPath: "C:\\Scratch", path: "/C:/Scratch", scheme: "file" },
+
 			env: { RETRIES: 2, SCRATCH_MODE: "js", UNSET: null },
 
 			executable: "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
@@ -538,6 +540,8 @@ describe("InstallTaskService bootstrap", () => {
 
 		expect(SentEnv.env).toEqual({ RETRIES: "2", SCRATCH_MODE: "js" });
 
+		expect(SentEnv.cwd).toBe("C:\\Scratch");
+
 		expect(EnvConfig.env).toEqual({
 			RETRIES: 2,
 
@@ -545,6 +549,113 @@ describe("InstallTaskService bootstrap", () => {
 
 			UNSET: null,
 		});
+
+		expect(EnvConfig.cwd).toEqual({
+			fsPath: "C:\\Scratch",
+
+			path: "/C:/Scratch",
+
+			scheme: "file",
+		});
+	});
+
+	it("installs the launch adapter through a delayed-service proxy cache", async () => {
+		const Raw = vi.fn(async (Options: any) => Options);
+
+		const Real: any = { createTerminal: Raw };
+
+		// Mirrors VS Code InstantiationService's delayed-service Proxy: `get`
+		// caches `obj[key].bind(obj)` on the target, `set` writes the real
+		// instance. Assigning without dropping the cache leaves the wrapper inert.
+		const ProxyService: any = new Proxy(Object.create(null), {
+			get(Target: any, Key: any) {
+				if (Key in Target) return Target[Key];
+
+				const Value = Real[Key];
+
+				if (typeof Value !== "function") return Value;
+
+				const Bound = Value.bind(Real);
+
+				Target[Key] = Bound;
+
+				return Bound;
+			},
+
+			getPrototypeOf() {
+				return Object.prototype;
+			},
+
+			set(_Target, Key: any, Value: any) {
+				Real[Key] = Value;
+
+				return true;
+			},
+		});
+
+		const { Service: TaskService } = CreateFakeTaskService();
+
+		InstallFakeServices({ TaskService, Terminal: ProxyService });
+
+		InstallTaskServiceBootstrap();
+
+		const Config = {
+			args: "-NoLogo -Command powershell -NoProfile -ExecutionPolicy Bypass -File tests/run-all.ps1 -Only js",
+
+			cwd: { fsPath: "D:\\Scratch", path: "/D:/Scratch", scheme: "file" },
+
+			executable:
+				"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+
+			name: "Scratch: run JS tests",
+
+			type: "Task",
+		};
+
+		await ProxyService.createTerminal({ config: Config });
+
+		expect(Raw).toHaveBeenCalledTimes(1);
+
+		const Sent = Raw.mock.calls[0][0].config;
+
+		expect(Sent.shellPath).toBe(Config.executable);
+
+		expect(Sent.shellArgs).toEqual([
+			"-NoLogo",
+
+			"-Command",
+
+			"powershell",
+
+			"-NoProfile",
+
+			"-ExecutionPolicy",
+
+			"Bypass",
+
+			"-File",
+
+			"tests/run-all.ps1",
+
+			"-Only",
+
+			"js",
+		]);
+
+		expect(Sent.cwd).toBe("D:\\Scratch");
+
+		expect(Config).not.toHaveProperty("shellPath");
+
+		expect(Config).not.toHaveProperty("shellArgs");
+
+		// A second bootstrap must not wrap the method twice.
+		InstallTaskServiceBootstrap();
+
+		await ProxyService.createTerminal({ config: Config });
+
+		expect(Raw).toHaveBeenCalledTimes(2);
+
+		expect(Raw.mock.calls[1][0].config.shellPath).toBe(Config.executable);
 	});
 
 	it("forces _tasksReconnected when Terminal.whenConnected never resolves", () => {

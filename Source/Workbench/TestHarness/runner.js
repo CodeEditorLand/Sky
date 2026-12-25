@@ -44,10 +44,15 @@ const SCHEMA = 1;
 
 const TDD_NAMES = [
 	"suite",
+
 	"suiteSetup",
+
 	"suiteTeardown",
+
 	"setup",
+
 	"teardown",
+
 	"test",
 ];
 
@@ -293,6 +298,7 @@ function invoke(fn, context, timeoutMs) {
 
 			timer = setTimeout(
 				() => finish(new Error(`timeout of ${limit}ms exceeded`)),
+
 				limit,
 			);
 		};
@@ -322,6 +328,7 @@ function invoke(fn, context, timeoutMs) {
 				if (result && typeof result.then === "function") {
 					result.then(
 						() => finish(),
+
 						(error) =>
 							finish(
 								error ??
@@ -459,7 +466,9 @@ function countRunnable(suite, grep) {
 async function runTest(suite, test, fullTitle, env) {
 	const state = {
 		fullTitle: () => fullTitle,
+
 		state: "pending",
+
 		title: test.title,
 	};
 

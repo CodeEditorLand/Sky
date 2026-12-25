@@ -10,7 +10,7 @@
  * - `InstallTaskServiceBootstrap()` therefore calls `TaskService.registerSupportedExecutions(true, true, true)` and `TaskService.registerTaskSystem("file", { platform, uriProvider, resolveVariables, findExecutable, context })` once per service instance. `platform` is the numeric `Platform` enum value (`win32` -> 3 Windows, `darwin` -> 1 Mac, else 2 Linux) because `ITaskSystemInfo.platform` is `Platform`, not the string `process.platform`. `resolveVariables` and `findExecutable` forward through the existing `cocoon:request` reverse routes `$resolveVariables` / `$findExecutable` (Cocoon `LowFrequencyCallbackRequestRoutes` -> `ExtHostTask`), falling back to the exposed `IConfigurationResolverService.resolveWithInteraction` for variables when Cocoon is unavailable; a failed lookup returns `undefined` instead of throwing.
  * - `TaskService._runTaskCommand` returns immediately while `_tasksReconnected` is false. That flag is normally set from `Terminal.whenConnected`; when the terminal service never completes its reconnect (the blank-terminal condition) the command is a silent no-op. The bootstrap schedules a 1500 ms fallback that sets `_tasksReconnected = true` and fires `_onDidReconnectToTasks` only if the flag is still false, so a normal terminal reconnect is unaffected and the picker opens either way.
  * - Problem-matcher ready gate: `AbstractTaskService` awaits `ProblemMatcherRegistry.onReady()` in `getWorkspaceTasks()` (`_computeWorkspaceFolderTasks`), `_executeTask()` and `_reRunTaskCommand()`. In Land the workbench never invokes the `problemMatchers` / `problemPatterns` extension-point handlers (`ExtensionsRegistry` users stay `null`), so `readyPromise` stays pending forever and all three paths hang even after `hasTaskSystemInfo` / `_jsonTasksSupported` / `_tasksReconnected` are fixed. `ReleaseProblemMatcherReady` replaces `readyPromise` with a race of the original promise and a 1500 ms timeout, so task listing, picker and execution proceed with the built-in matchers; if extension-point processing starts working the original promise still wins when it settles first. Because `getWorkspaceTasks()` caches `_workspaceTasksPromise`, the bootstrap also clears `TaskService._workspaceTasksPromise` when it releases the gate so a promise cached against the old pending `readyPromise` is recomputed. The registry comes from `__CEL_SERVICES__.ProblemMatcherRegistry` (exposed by `CELExposeAccessor`) or, when the packaged accessor predates that exposure, from a runtime `import()` of the already-loaded workbench module at `<origin>/Static/Application/vs/workbench/contrib/tasks/common/problemMatcher.js`; `__CEL_TASK_MATCHER_STATE__` records `{ source: "exposed"|"imported"|"missing", released, cacheCleared }`.
- * - `Terminal.createTerminal` is wrapped once: VS Code's `IShellLaunchConfig` carries `executable` / `args` / `cwd` / `env`, while Mountain's `localPty:createProcess` -> `TerminalStateDTO::Create` reads `shellPath` / `shellArgs` / `cwd` / `env`. Without translation Mountain ignores the executable and argument list and spawns the default shell with no command, so a task terminal would never run its command line. The wrapper copies `executable` -> `shellPath`, `args` -> `shellArgs` (arrays copied; a Windows joined string is split quote-aware into argv tokens) and normalizes `env` to a string map (`null`/`undefined` entries dropped) so the task-specific environment reaches Mountain's create payload, leaving `customPtyImplementation`, extension terminals and already-adapted configs untouched. It never mutates the caller's object.
+ * - `Terminal.createTerminal` is wrapped once: VS Code's `IShellLaunchConfig` carries `executable` / `args` / `cwd` / `env`, while Mountain's `localPty:createProcess` -> `TerminalStateDTO::Create` reads `shellPath` / `shellArgs` / `cwd` / `env`. Without translation Mountain ignores the executable and argument list and spawns the default shell with no command, so a task terminal would never run its command line. The wrapper copies `executable` -> `shellPath`, `args` -> `shellArgs` (arrays copied; a Windows joined string is split quote-aware into argv tokens), normalizes a URI `cwd` to its `fsPath` string and normalizes `env` to a string map (`null`/`undefined` entries dropped) so the task command, working directory and environment reach Mountain's create payload, leaving `customPtyImplementation`, extension terminals and already-adapted configs untouched. It never mutates the caller's object. Because `__CEL_SERVICES__.Terminal` is VS Code's delayed-service `Proxy` (`InstantiationService`), whose `get` caches `obj[key].bind(obj)` on its target and whose `set` writes the underlying instance, the wrapper first deletes the cached `createTerminal` entry from the proxy target and then assigns the wrapper through `set`; without that, reads keep returning the cached bound original and the adapter is inert.
  * - Task lifecycle: `ITaskService.onDidStateChange` is subscribed once. `Start` sends `cocoon:notify` `ExtHostTaskService$onDidStartTask` with `[executionDTO, terminalId, definitionDTO]` (three elements so Cocoon's `startId` defaults to the execution id), `ProcessStarted` -> `$onDidStartTaskProcess` `{ id, processId }`, `ProcessEnded` -> `$onDidEndTaskProcess` `{ id, exitCode }`, `End`/`Terminated` (deduplicated per task+terminal) -> `$onDidEndTask` `[executionDTO]` plus a `sky://task/completed` Tauri event (`plugin:event|emit` `{ exitCode, id: 0, name, state: "ended", taskId }`), and `ProblemMatcherStarted`/`ProblemMatcherEnded`/`ProblemMatcherFoundErrors` -> `$onDidStartTaskProblemMatchers` / `$onDidEndTaskProblemMatchers`. The execution/task DTOs mirror vanilla `MainThreadTask` (`TaskDTO.from`: `_id`, `name`, `definition`, `source`, runtime `execution`, `presentationOptions`, `isBackground`, `problemMatchers`, `hasDefinedMatchers`, `runOptions`, `group`, `detail`) so Cocoon's `ExtHostTask.$onDidStartTask` revives a valid `vscode.Task` and fires `vscode.tasks.onDidStartTask` / `onDidEndTask` / process and problem-matcher events. `sky://task/completed` is emitted from the renderer through Tauri's event plugin (the capability grants `core:event:allow-emit`), so Sky's own `sky://task/completed` listener (`InstallDeadChannelListeners`) relays `cel:task:completed` exactly once; when Tauri emit is unavailable or rejects, the bridge relays `cel:task:completed` directly instead.
  * - Re-runs are idempotent: flags live on the service / terminal instances (`__CEL_TASK_BOOTSTRAP__`, `__CEL_TASK_LAUNCH_ADAPTED__`, `__CEL_TASK_RECONNECT_SCHEDULED__`), and installation retries until `__CEL_SERVICES__` is published (immediate, `cel:services-ready`, and a bounded 500 ms timer).
  * - `MUST NOT` throw: every service access, wrapper and reverse request is guarded; a missing service leaves the bridge untouched for the next retry.
@@ -25,6 +25,7 @@
  * - The quote-aware string splitter is best-effort for Windows command lines; array args pass through unchanged. Configs that already carry `shellPath` / `shellArgs` keep their explicit values.
  * - The reconnect fallback assumes the task service's `_tasksReconnected` / `_onDidReconnectToTasks` fields exist on the built `AbstractTaskService`; when renamed they are absent and the fallback is a no-op.
  * - Extension-contributed problem matchers/patterns stay unavailable until Land's workbench processes extension-point contributions; only the built-in defaults in `ProblemMatcherRegistry` / `ProblemPatternRegistry` are present. Releasing `readyPromise` does not fabricate contributions.
+ * - `getWorkspaceTasks()` keeps the vanilla VS Code `Map<string, IWorkspaceFolderTaskResult>` shape: keys are workspace-folder URI strings plus `USER_TASKS_GROUP_KEY` (`settings` for user tasks), and each value is `{ workspaceFolder, set: { tasks }, configurations: { byIdentifier }, hasErrors }`. Labels live on `value.set.tasks[i]._label` / `configurationProperties.name` (and on `value.configurations.byIdentifier` entries), never on the map value itself; `tasks()` / `getKnownTasks()` return the flattened labeled `Task[]`.
  */
 
 import { HostInvoke } from "../../Polyfill/Host.js";
@@ -211,7 +212,22 @@ const AdaptShellLaunchConfig = (Config: any): any => {
 
 	const NeedsEnv = Config.env !== undefined && Config.env !== null;
 
-	if (!NeedsPath && !NeedsArgs && !NeedsEnv) return Config;
+	const RawCwd = Config.cwd;
+
+	const CwdPath =
+		typeof RawCwd === "string"
+			? undefined
+			: RawCwd && typeof RawCwd === "object"
+				? typeof RawCwd.fsPath === "string" && RawCwd.fsPath.length > 0
+					? RawCwd.fsPath
+					: typeof RawCwd.path === "string" && RawCwd.path.length > 0
+						? RawCwd.path
+						: undefined
+				: undefined;
+
+	const NeedsCwd = typeof CwdPath === "string" && CwdPath.length > 0;
+
+	if (!NeedsPath && !NeedsArgs && !NeedsEnv && !NeedsCwd) return Config;
 
 	const Adapted = { ...Config };
 
@@ -233,6 +249,8 @@ const AdaptShellLaunchConfig = (Config: any): any => {
 		if (Normalized) Adapted.env = Normalized;
 	}
 
+	if (NeedsCwd) Adapted.cwd = CwdPath;
+
 	return Adapted;
 };
 
@@ -247,7 +265,7 @@ const WrapTerminalCreate = (TerminalSvc: any): void => {
 
 		const Original = TerminalSvc.createTerminal;
 
-		TerminalSvc.createTerminal = function (Options?: any) {
+		const Wrapped = function (this: any, Options?: any) {
 			try {
 				const Config = Options?.config;
 
@@ -268,6 +286,17 @@ const WrapTerminalCreate = (TerminalSvc: any): void => {
 
 			return Original.call(this, Options);
 		};
+
+		// Delayed-service proxies cache bound methods on their target on first
+		// read and forward `set` to the real instance. Drop the cached entry so
+		// the next read binds `Wrapped` instead of the original bound method.
+		try {
+			delete TerminalSvc.createTerminal;
+		} catch {
+			/* swallow */
+		}
+
+		TerminalSvc.createTerminal = Wrapped;
 
 		TerminalSvc.__CEL_TASK_LAUNCH_ADAPTED__ = true;
 	} catch {
@@ -841,6 +870,7 @@ const ForwardTaskEvent = (
 			case "problemMatcherStarted": {
 				CocoonNotify(
 					"ExtHostTaskService$onDidStartTaskProblemMatchers",
+
 					{
 						execution: Execution(),
 					},
@@ -1020,6 +1050,7 @@ const ReleaseRegistryReady = (Registry: any, TaskSvc?: any): boolean => {
 			new Promise((Resolve) =>
 				setTimeout(
 					() => Resolve(undefined),
+
 					ProblemMatcherReadyTimeoutMs,
 				),
 			),

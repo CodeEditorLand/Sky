@@ -39,5 +39,6 @@ export const ProductConfiguration = {
 	"embedderIdentifier": "fiddee-desktop",
 	"version": "1.118.0",
 	"commit": "dev",
-	"quality": "development"
+	"quality": "development",
+	"builtInExtensionsEnabledWithAutoUpdates": []
 } as const;

@@ -15,7 +15,7 @@
 				"Symbol": "IInstantiationService",
 				"Module": "vs/platform/instantiation/common/instantiation.ts",
 				"Line": 41,
-				"SourceSHA256": "86f18808c6d08c0c7cdf8b0cf3839ed5f214b1ead50b8b7f160b3b7755434e6b"
+				"SourceSha256": "86f18808c6d08c0c7cdf8b0cf3839ed5f214b1ead50b8b7f160b3b7755434e6b"
 			},
 			"Derived": null,
 			"Members": [
@@ -34,7 +34,7 @@
 						"Symbol": "INotificationService",
 						"Module": "vs/platform/notification/common/notification.ts",
 						"Line": 17,
-						"SourceSHA256": "fd3e8400e55df3c5c1f5d741cf2694dcaa96393dd1758ab66fef91f2a21d63c8"
+						"SourceSha256": "fd3e8400e55df3c5c1f5d741cf2694dcaa96393dd1758ab66fef91f2a21d63c8"
 					},
 					"FactMember": null
 				},
@@ -47,7 +47,7 @@
 						"Symbol": "IQuickInputService",
 						"Module": "vs/platform/quickinput/common/quickInput.ts",
 						"Line": 962,
-						"SourceSHA256": "630a5fdc89ad39e51855ea92061a3762cbdc50787a024c32d649478fb3167297"
+						"SourceSha256": "630a5fdc89ad39e51855ea92061a3762cbdc50787a024c32d649478fb3167297"
 					},
 					"FactMember": null
 				},
@@ -60,7 +60,7 @@
 						"Symbol": "IQuickInputService",
 						"Module": "vs/platform/quickinput/common/quickInput.ts",
 						"Line": 962,
-						"SourceSHA256": "630a5fdc89ad39e51855ea92061a3762cbdc50787a024c32d649478fb3167297"
+						"SourceSha256": "630a5fdc89ad39e51855ea92061a3762cbdc50787a024c32d649478fb3167297"
 					},
 					"FactMember": null
 				},
@@ -73,7 +73,7 @@
 						"Symbol": "IProgressService",
 						"Module": "vs/platform/progress/common/progress.ts",
 						"Line": 16,
-						"SourceSHA256": "abf29e38646a88935f3a746687682ad874aca55add77fa9d04546e9c88a446b2"
+						"SourceSha256": "abf29e38646a88935f3a746687682ad874aca55add77fa9d04546e9c88a446b2"
 					},
 					"FactMember": null
 				},
@@ -86,7 +86,7 @@
 						"Symbol": "IProgressService",
 						"Module": "vs/platform/progress/common/progress.ts",
 						"Line": 16,
-						"SourceSHA256": "abf29e38646a88935f3a746687682ad874aca55add77fa9d04546e9c88a446b2"
+						"SourceSha256": "abf29e38646a88935f3a746687682ad874aca55add77fa9d04546e9c88a446b2"
 					},
 					"FactMember": null
 				},
@@ -99,7 +99,7 @@
 						"Symbol": "ITerminalService",
 						"Module": "vs/workbench/contrib/terminal/browser/terminal.ts",
 						"Line": 40,
-						"SourceSHA256": "5a368b4e1e5448142ae2b93afc0dbf56aaf0de23c22e96348bbb79dade329af2"
+						"SourceSha256": "5a368b4e1e5448142ae2b93afc0dbf56aaf0de23c22e96348bbb79dade329af2"
 					},
 					"FactMember": null
 				},
@@ -112,7 +112,7 @@
 						"Symbol": "ITerminalLinkProviderService",
 						"Module": "vs/workbench/contrib/terminalContrib/links/browser/links.ts",
 						"Line": 19,
-						"SourceSHA256": "f66e287241a744265aa2f47cff59d074303977e7e188ecacc665f47d7f43a25a"
+						"SourceSha256": "f66e287241a744265aa2f47cff59d074303977e7e188ecacc665f47d7f43a25a"
 					},
 					"FactMember": null
 				},
@@ -125,7 +125,7 @@
 						"Symbol": "ITerminalLinkProviderService",
 						"Module": "vs/workbench/contrib/terminalContrib/links/browser/links.ts",
 						"Line": 19,
-						"SourceSHA256": "f66e287241a744265aa2f47cff59d074303977e7e188ecacc665f47d7f43a25a"
+						"SourceSha256": "f66e287241a744265aa2f47cff59d074303977e7e188ecacc665f47d7f43a25a"
 					},
 					"FactMember": null
 				},
@@ -138,7 +138,7 @@
 						"Symbol": "ITerminalCompletionService",
 						"Module": "vs/workbench/contrib/terminalContrib/suggest/browser/terminalCompletionService.ts",
 						"Line": 27,
-						"SourceSHA256": "e321474f65943ce8a2e9ef41e6096d86e16c6f1dac8fccc6bc79d56c6cfb6d95"
+						"SourceSha256": "e321474f65943ce8a2e9ef41e6096d86e16c6f1dac8fccc6bc79d56c6cfb6d95"
 					},
 					"FactMember": null
 				},
@@ -151,7 +151,7 @@
 						"Symbol": "ITerminalCompletionService",
 						"Module": "vs/workbench/contrib/terminalContrib/suggest/browser/terminalCompletionService.ts",
 						"Line": 27,
-						"SourceSHA256": "e321474f65943ce8a2e9ef41e6096d86e16c6f1dac8fccc6bc79d56c6cfb6d95"
+						"SourceSha256": "e321474f65943ce8a2e9ef41e6096d86e16c6f1dac8fccc6bc79d56c6cfb6d95"
 					},
 					"FactMember": null
 				},
@@ -164,7 +164,7 @@
 						"Symbol": "ITerminalQuickFixService",
 						"Module": "vs/workbench/contrib/terminalContrib/quickFix/browser/quickFix.ts",
 						"Line": 15,
-						"SourceSHA256": "712ddec5965143ef2111a39b6eb505a0a7549c35537de2b7af529aef670bb501"
+						"SourceSha256": "712ddec5965143ef2111a39b6eb505a0a7549c35537de2b7af529aef670bb501"
 					},
 					"FactMember": null
 				},
@@ -177,7 +177,7 @@
 						"Symbol": "ITerminalQuickFixService",
 						"Module": "vs/workbench/contrib/terminalContrib/quickFix/browser/quickFix.ts",
 						"Line": 15,
-						"SourceSHA256": "712ddec5965143ef2111a39b6eb505a0a7549c35537de2b7af529aef670bb501"
+						"SourceSha256": "712ddec5965143ef2111a39b6eb505a0a7549c35537de2b7af529aef670bb501"
 					},
 					"FactMember": null
 				},
@@ -190,7 +190,7 @@
 						"Symbol": "ITerminalProfileService",
 						"Module": "vs/workbench/contrib/terminal/common/terminal.ts",
 						"Line": 67,
-						"SourceSHA256": "4eb7c765c3b42b577d726ff9edf62b35013fc3eddbbd72582f5331015fc22235"
+						"SourceSha256": "4eb7c765c3b42b577d726ff9edf62b35013fc3eddbbd72582f5331015fc22235"
 					},
 					"FactMember": null
 				},
@@ -203,7 +203,7 @@
 						"Symbol": "ITerminalProfileService",
 						"Module": "vs/workbench/contrib/terminal/common/terminal.ts",
 						"Line": 67,
-						"SourceSHA256": "4eb7c765c3b42b577d726ff9edf62b35013fc3eddbbd72582f5331015fc22235"
+						"SourceSha256": "4eb7c765c3b42b577d726ff9edf62b35013fc3eddbbd72582f5331015fc22235"
 					},
 					"FactMember": null
 				},
@@ -216,7 +216,7 @@
 						"Symbol": "IStatusbarService",
 						"Module": "vs/workbench/services/statusbar/browser/statusbar.ts",
 						"Line": 15,
-						"SourceSHA256": "4237db95f7c771035d8fac3a37572909423cc18c4c796d1d00b2c97a0c06c9c3"
+						"SourceSha256": "4237db95f7c771035d8fac3a37572909423cc18c4c796d1d00b2c97a0c06c9c3"
 					},
 					"FactMember": null
 				},
@@ -229,7 +229,7 @@
 						"Symbol": "",
 						"Module": "vs/platform/commands/common/commands.ts",
 						"Line": 58,
-						"SourceSHA256": "984d4678241a6481952690fa6cffb0304896a5cd2c3cd84ad1b5fa56f8eb649b"
+						"SourceSha256": "984d4678241a6481952690fa6cffb0304896a5cd2c3cd84ad1b5fa56f8eb649b"
 					},
 					"FactMember": null
 				},
@@ -242,7 +242,7 @@
 						"Symbol": "ICommandService",
 						"Module": "vs/platform/commands/common/commands.ts",
 						"Line": 15,
-						"SourceSHA256": "984d4678241a6481952690fa6cffb0304896a5cd2c3cd84ad1b5fa56f8eb649b"
+						"SourceSha256": "984d4678241a6481952690fa6cffb0304896a5cd2c3cd84ad1b5fa56f8eb649b"
 					},
 					"FactMember": null
 				},
@@ -255,7 +255,7 @@
 						"Symbol": "",
 						"Module": "vs/platform/commands/common/commands.ts",
 						"Line": 58,
-						"SourceSHA256": "984d4678241a6481952690fa6cffb0304896a5cd2c3cd84ad1b5fa56f8eb649b"
+						"SourceSha256": "984d4678241a6481952690fa6cffb0304896a5cd2c3cd84ad1b5fa56f8eb649b"
 					},
 					"FactMember": null
 				},
@@ -268,7 +268,7 @@
 						"Symbol": "ISearchService",
 						"Module": "vs/workbench/services/search/common/search.ts",
 						"Line": 45,
-						"SourceSHA256": "3bfcbfce5f2827e8739e7f4257bd6ab406ceefa9b6162259108336a9ee7efdc7"
+						"SourceSha256": "3bfcbfce5f2827e8739e7f4257bd6ab406ceefa9b6162259108336a9ee7efdc7"
 					},
 					"FactMember": null
 				},
@@ -281,7 +281,7 @@
 						"Symbol": "IViewsService",
 						"Module": "vs/workbench/services/views/common/viewsService.ts",
 						"Line": 12,
-						"SourceSHA256": "5260146f5064ed2b747ffaf68ec234de48562539ab28c99e365b6698f67d8033"
+						"SourceSha256": "5260146f5064ed2b747ffaf68ec234de48562539ab28c99e365b6698f67d8033"
 					},
 					"FactMember": null
 				},
@@ -294,7 +294,7 @@
 						"Symbol": "IViewsService",
 						"Module": "vs/workbench/services/views/common/viewsService.ts",
 						"Line": 12,
-						"SourceSHA256": "5260146f5064ed2b747ffaf68ec234de48562539ab28c99e365b6698f67d8033"
+						"SourceSha256": "5260146f5064ed2b747ffaf68ec234de48562539ab28c99e365b6698f67d8033"
 					},
 					"FactMember": null
 				},
@@ -307,7 +307,7 @@
 						"Symbol": "",
 						"Module": "vs/workbench/common/views.ts",
 						"Line": 736,
-						"SourceSHA256": "b479051d00f57c9b3f47014b35d4dd66526b702b235c02bccf26cdd3e577bbd2"
+						"SourceSha256": "b479051d00f57c9b3f47014b35d4dd66526b702b235c02bccf26cdd3e577bbd2"
 					},
 					"FactMember": null
 				},
@@ -320,7 +320,7 @@
 						"Symbol": "",
 						"Module": "vs/base/common/uri.ts",
 						"Line": 102,
-						"SourceSHA256": "c2460b3bd03c2a9d49e2069fb55141a45c67709cf9d686a4ff385dfb9fb04a70"
+						"SourceSha256": "c2460b3bd03c2a9d49e2069fb55141a45c67709cf9d686a4ff385dfb9fb04a70"
 					},
 					"FactMember": null
 				},
@@ -333,7 +333,7 @@
 						"Symbol": "IOutputService",
 						"Module": "vs/workbench/services/output/common/output.ts",
 						"Line": 71,
-						"SourceSHA256": "25cf73386b42fec89bce74ef1992f13e2088bcc26f6ac39746c3a01869f9eec5"
+						"SourceSha256": "25cf73386b42fec89bce74ef1992f13e2088bcc26f6ac39746c3a01869f9eec5"
 					},
 					"FactMember": null
 				},
@@ -346,7 +346,7 @@
 						"Symbol": "IOutputService",
 						"Module": "vs/workbench/services/output/common/output.ts",
 						"Line": 71,
-						"SourceSHA256": "25cf73386b42fec89bce74ef1992f13e2088bcc26f6ac39746c3a01869f9eec5"
+						"SourceSha256": "25cf73386b42fec89bce74ef1992f13e2088bcc26f6ac39746c3a01869f9eec5"
 					},
 					"FactMember": null
 				},
@@ -359,7 +359,7 @@
 						"Symbol": "",
 						"Module": "vs/workbench/services/output/common/output.ts",
 						"Line": 245,
-						"SourceSHA256": "25cf73386b42fec89bce74ef1992f13e2088bcc26f6ac39746c3a01869f9eec5"
+						"SourceSha256": "25cf73386b42fec89bce74ef1992f13e2088bcc26f6ac39746c3a01869f9eec5"
 					},
 					"FactMember": null
 				},
@@ -372,7 +372,7 @@
 						"Symbol": "IDecorationsService",
 						"Module": "vs/workbench/services/decorations/common/decorations.ts",
 						"Line": 14,
-						"SourceSHA256": "1e4e724e7ac87a549c6d1a6b3e0d36a202faa7360551f5d9728ff12cdb4f34fb"
+						"SourceSha256": "1e4e724e7ac87a549c6d1a6b3e0d36a202faa7360551f5d9728ff12cdb4f34fb"
 					},
 					"FactMember": null
 				},
@@ -385,7 +385,7 @@
 						"Symbol": "IDecorationsService",
 						"Module": "vs/workbench/services/decorations/common/decorations.ts",
 						"Line": 14,
-						"SourceSHA256": "1e4e724e7ac87a549c6d1a6b3e0d36a202faa7360551f5d9728ff12cdb4f34fb"
+						"SourceSha256": "1e4e724e7ac87a549c6d1a6b3e0d36a202faa7360551f5d9728ff12cdb4f34fb"
 					},
 					"FactMember": null
 				},
@@ -398,7 +398,7 @@
 						"Symbol": "IEditorService",
 						"Module": "vs/workbench/services/editor/common/editorService.ts",
 						"Line": 17,
-						"SourceSHA256": "7c10e22f0c39ffbfd1bdd765bb5f009e4ed22eecbf7b060b918cd88706d81a86"
+						"SourceSha256": "7c10e22f0c39ffbfd1bdd765bb5f009e4ed22eecbf7b060b918cd88706d81a86"
 					},
 					"FactMember": null
 				},
@@ -411,7 +411,7 @@
 						"Symbol": "IEditorService",
 						"Module": "vs/workbench/services/editor/common/editorService.ts",
 						"Line": 17,
-						"SourceSHA256": "7c10e22f0c39ffbfd1bdd765bb5f009e4ed22eecbf7b060b918cd88706d81a86"
+						"SourceSha256": "7c10e22f0c39ffbfd1bdd765bb5f009e4ed22eecbf7b060b918cd88706d81a86"
 					},
 					"FactMember": null
 				},
@@ -424,7 +424,7 @@
 						"Symbol": "IEditorGroupsService",
 						"Module": "vs/workbench/services/editor/common/editorGroupsService.ts",
 						"Line": 22,
-						"SourceSHA256": "ce45e96dbad1db272f67fd448dda4dd2cf2b4cb6e8c2123659fc61688aa4fadd"
+						"SourceSha256": "ce45e96dbad1db272f67fd448dda4dd2cf2b4cb6e8c2123659fc61688aa4fadd"
 					},
 					"FactMember": null
 				},
@@ -437,7 +437,7 @@
 						"Symbol": "IModelService",
 						"Module": "vs/editor/common/services/model.ts",
 						"Line": 14,
-						"SourceSHA256": "edb3734e6e785d50f22fc1fd84c9aa93c51683015148051d6ceb644d006300a0"
+						"SourceSha256": "edb3734e6e785d50f22fc1fd84c9aa93c51683015148051d6ceb644d006300a0"
 					},
 					"FactMember": null
 				},
@@ -450,7 +450,7 @@
 						"Symbol": "INotebookService",
 						"Module": "vs/workbench/contrib/notebook/common/notebookService.ts",
 						"Line": 24,
-						"SourceSHA256": "3a1175baad0e7bcd0c1f8fb82f1e3a611941b6ceef6260a9ce546bc0506c896e"
+						"SourceSha256": "3a1175baad0e7bcd0c1f8fb82f1e3a611941b6ceef6260a9ce546bc0506c896e"
 					},
 					"FactMember": null
 				},
@@ -463,7 +463,7 @@
 						"Symbol": "INotebookService",
 						"Module": "vs/workbench/contrib/notebook/common/notebookService.ts",
 						"Line": 24,
-						"SourceSHA256": "3a1175baad0e7bcd0c1f8fb82f1e3a611941b6ceef6260a9ce546bc0506c896e"
+						"SourceSha256": "3a1175baad0e7bcd0c1f8fb82f1e3a611941b6ceef6260a9ce546bc0506c896e"
 					},
 					"FactMember": null
 				},
@@ -476,7 +476,7 @@
 						"Symbol": "INotebookEditorService",
 						"Module": "vs/workbench/contrib/notebook/browser/services/notebookEditorService.ts",
 						"Line": 15,
-						"SourceSHA256": "39f0ed62ed3373be60f65250463da151a90791d4f09096bc978554910c12b5ec"
+						"SourceSha256": "39f0ed62ed3373be60f65250463da151a90791d4f09096bc978554910c12b5ec"
 					},
 					"FactMember": null
 				},
@@ -489,7 +489,7 @@
 						"Symbol": "INotebookEditorService",
 						"Module": "vs/workbench/contrib/notebook/browser/services/notebookEditorService.ts",
 						"Line": 15,
-						"SourceSHA256": "39f0ed62ed3373be60f65250463da151a90791d4f09096bc978554910c12b5ec"
+						"SourceSha256": "39f0ed62ed3373be60f65250463da151a90791d4f09096bc978554910c12b5ec"
 					},
 					"FactMember": null
 				},
@@ -502,7 +502,7 @@
 						"Symbol": "INotebookEditorModelResolverService",
 						"Module": "vs/workbench/contrib/notebook/common/notebookEditorModelResolverService.ts",
 						"Line": 13,
-						"SourceSHA256": "fa24dfa66fc188dcc19a12017f1c841f316a4705c7cc2aafbecf86a9e82e0797"
+						"SourceSha256": "fa24dfa66fc188dcc19a12017f1c841f316a4705c7cc2aafbecf86a9e82e0797"
 					},
 					"FactMember": null
 				},
@@ -515,7 +515,7 @@
 						"Symbol": "INotebookEditorModelResolverService",
 						"Module": "vs/workbench/contrib/notebook/common/notebookEditorModelResolverService.ts",
 						"Line": 13,
-						"SourceSHA256": "fa24dfa66fc188dcc19a12017f1c841f316a4705c7cc2aafbecf86a9e82e0797"
+						"SourceSha256": "fa24dfa66fc188dcc19a12017f1c841f316a4705c7cc2aafbecf86a9e82e0797"
 					},
 					"FactMember": null
 				},
@@ -528,7 +528,7 @@
 						"Symbol": "INotebookRendererMessagingService",
 						"Module": "vs/workbench/contrib/notebook/common/notebookRendererMessagingService.ts",
 						"Line": 10,
-						"SourceSHA256": "c9b02b6d789fde4f7c5c94b80efa04f9006b7724fd72fe4e977dbd60127ef92e"
+						"SourceSha256": "c9b02b6d789fde4f7c5c94b80efa04f9006b7724fd72fe4e977dbd60127ef92e"
 					},
 					"FactMember": null
 				},
@@ -541,7 +541,7 @@
 						"Symbol": "INotebookRendererMessagingService",
 						"Module": "vs/workbench/contrib/notebook/common/notebookRendererMessagingService.ts",
 						"Line": 10,
-						"SourceSHA256": "c9b02b6d789fde4f7c5c94b80efa04f9006b7724fd72fe4e977dbd60127ef92e"
+						"SourceSha256": "c9b02b6d789fde4f7c5c94b80efa04f9006b7724fd72fe4e977dbd60127ef92e"
 					},
 					"FactMember": null
 				},
@@ -554,7 +554,7 @@
 						"Symbol": "INotebookKernelService",
 						"Module": "vs/workbench/contrib/notebook/common/notebookKernelService.ts",
 						"Line": 111,
-						"SourceSHA256": "e00c822f2bae6e9a88c247a47bf889197ec3df3af11c84f1766993e4e0b79846"
+						"SourceSha256": "e00c822f2bae6e9a88c247a47bf889197ec3df3af11c84f1766993e4e0b79846"
 					},
 					"FactMember": null
 				},
@@ -567,7 +567,7 @@
 						"Symbol": "INotebookKernelService",
 						"Module": "vs/workbench/contrib/notebook/common/notebookKernelService.ts",
 						"Line": 111,
-						"SourceSHA256": "e00c822f2bae6e9a88c247a47bf889197ec3df3af11c84f1766993e4e0b79846"
+						"SourceSha256": "e00c822f2bae6e9a88c247a47bf889197ec3df3af11c84f1766993e4e0b79846"
 					},
 					"FactMember": null
 				},
@@ -580,7 +580,7 @@
 						"Symbol": "IBulkEditService",
 						"Module": "vs/editor/browser/services/bulkEditService.ts",
 						"Line": 17,
-						"SourceSHA256": "42fee7230306281563ed27560b33816381297be09aca5db9e7dde178cd95c5a3"
+						"SourceSha256": "42fee7230306281563ed27560b33816381297be09aca5db9e7dde178cd95c5a3"
 					},
 					"FactMember": null
 				},
@@ -593,7 +593,7 @@
 						"Symbol": "ILanguageService",
 						"Module": "vs/editor/common/languages/language.ts",
 						"Line": 12,
-						"SourceSHA256": "85daeabb5ebf28d5b9ea8573241ccbb70126fad9d65ddada5388f3349f8190bd"
+						"SourceSha256": "85daeabb5ebf28d5b9ea8573241ccbb70126fad9d65ddada5388f3349f8190bd"
 					},
 					"FactMember": null
 				},
@@ -606,7 +606,7 @@
 						"Symbol": "ILanguageFeaturesService",
 						"Module": "vs/editor/common/services/languageFeatures.ts",
 						"Line": 10,
-						"SourceSHA256": "5844acc736bedea1258aa19a8a45636f80a075c824d61fa3fccc6d2dc03bc4c0"
+						"SourceSha256": "5844acc736bedea1258aa19a8a45636f80a075c824d61fa3fccc6d2dc03bc4c0"
 					},
 					"FactMember": null
 				},
@@ -619,7 +619,7 @@
 						"Symbol": "",
 						"Module": "vs/editor/common/languageFeatureRegistry.ts",
 						"Line": 56,
-						"SourceSHA256": "e820def57b6761f4f62383316c12ee623e27c1672f12285092e42361ee6760f6"
+						"SourceSha256": "e820def57b6761f4f62383316c12ee623e27c1672f12285092e42361ee6760f6"
 					},
 					"FactMember": null
 				},
@@ -632,7 +632,7 @@
 						"Symbol": "",
 						"Module": "vs/editor/common/languageFeatureRegistry.ts",
 						"Line": 56,
-						"SourceSHA256": "e820def57b6761f4f62383316c12ee623e27c1672f12285092e42361ee6760f6"
+						"SourceSha256": "e820def57b6761f4f62383316c12ee623e27c1672f12285092e42361ee6760f6"
 					},
 					"FactMember": null
 				},
@@ -645,7 +645,7 @@
 						"Symbol": "",
 						"Module": "vs/editor/common/languageFeatureRegistry.ts",
 						"Line": 56,
-						"SourceSHA256": "e820def57b6761f4f62383316c12ee623e27c1672f12285092e42361ee6760f6"
+						"SourceSha256": "e820def57b6761f4f62383316c12ee623e27c1672f12285092e42361ee6760f6"
 					},
 					"FactMember": null
 				},
@@ -658,7 +658,7 @@
 						"Symbol": "",
 						"Module": "vs/editor/common/languageFeatureRegistry.ts",
 						"Line": 56,
-						"SourceSHA256": "e820def57b6761f4f62383316c12ee623e27c1672f12285092e42361ee6760f6"
+						"SourceSha256": "e820def57b6761f4f62383316c12ee623e27c1672f12285092e42361ee6760f6"
 					},
 					"FactMember": null
 				},
@@ -671,7 +671,7 @@
 						"Symbol": "",
 						"Module": "vs/editor/common/languageFeatureRegistry.ts",
 						"Line": 56,
-						"SourceSHA256": "e820def57b6761f4f62383316c12ee623e27c1672f12285092e42361ee6760f6"
+						"SourceSha256": "e820def57b6761f4f62383316c12ee623e27c1672f12285092e42361ee6760f6"
 					},
 					"FactMember": null
 				},
@@ -684,7 +684,7 @@
 						"Symbol": "IMarkerService",
 						"Module": "vs/platform/markers/common/markers.ts",
 						"Line": 219,
-						"SourceSHA256": "1a9d9aa8de259806acc79be04ad6003deb220619a23ee36e5c11b144940cf859"
+						"SourceSha256": "1a9d9aa8de259806acc79be04ad6003deb220619a23ee36e5c11b144940cf859"
 					},
 					"FactMember": null
 				},
@@ -697,7 +697,7 @@
 						"Symbol": "ISCMService",
 						"Module": "vs/workbench/contrib/scm/common/scm.ts",
 						"Line": 35,
-						"SourceSHA256": "67498123371d51b49b7dcbab3e0486fd3189184520b6fa78a2594a54d02bada8"
+						"SourceSha256": "67498123371d51b49b7dcbab3e0486fd3189184520b6fa78a2594a54d02bada8"
 					},
 					"FactMember": null
 				},
@@ -710,7 +710,7 @@
 						"Symbol": "ISCMService",
 						"Module": "vs/workbench/contrib/scm/common/scm.ts",
 						"Line": 35,
-						"SourceSHA256": "67498123371d51b49b7dcbab3e0486fd3189184520b6fa78a2594a54d02bada8"
+						"SourceSha256": "67498123371d51b49b7dcbab3e0486fd3189184520b6fa78a2594a54d02bada8"
 					},
 					"FactMember": null
 				},
@@ -723,7 +723,7 @@
 						"Symbol": "ISCMViewService",
 						"Module": "vs/workbench/contrib/scm/common/scm.ts",
 						"Line": 250,
-						"SourceSHA256": "67498123371d51b49b7dcbab3e0486fd3189184520b6fa78a2594a54d02bada8"
+						"SourceSha256": "67498123371d51b49b7dcbab3e0486fd3189184520b6fa78a2594a54d02bada8"
 					},
 					"FactMember": null
 				},
@@ -736,7 +736,7 @@
 						"Symbol": "ISCMViewService",
 						"Module": "vs/workbench/contrib/scm/common/scm.ts",
 						"Line": 250,
-						"SourceSHA256": "67498123371d51b49b7dcbab3e0486fd3189184520b6fa78a2594a54d02bada8"
+						"SourceSha256": "67498123371d51b49b7dcbab3e0486fd3189184520b6fa78a2594a54d02bada8"
 					},
 					"FactMember": null
 				},
@@ -749,7 +749,7 @@
 						"Symbol": "IQuickDiffService",
 						"Module": "vs/workbench/contrib/scm/common/quickDiff.ts",
 						"Line": 23,
-						"SourceSHA256": "72145b7459dba5639f980136699857ad2f34e5e33ca53816c14effbc14a68cdc"
+						"SourceSha256": "72145b7459dba5639f980136699857ad2f34e5e33ca53816c14effbc14a68cdc"
 					},
 					"FactMember": null
 				},
@@ -762,7 +762,7 @@
 						"Symbol": "IQuickDiffService",
 						"Module": "vs/workbench/contrib/scm/common/quickDiff.ts",
 						"Line": 23,
-						"SourceSHA256": "72145b7459dba5639f980136699857ad2f34e5e33ca53816c14effbc14a68cdc"
+						"SourceSha256": "72145b7459dba5639f980136699857ad2f34e5e33ca53816c14effbc14a68cdc"
 					},
 					"FactMember": null
 				},
@@ -775,7 +775,7 @@
 						"Symbol": "ITestService",
 						"Module": "vs/workbench/contrib/testing/common/testService.ts",
 						"Line": 28,
-						"SourceSHA256": "56130f2476bf6131ef77366e37c39290a3db1a3d2da449e593a054b6846d11be"
+						"SourceSha256": "56130f2476bf6131ef77366e37c39290a3db1a3d2da449e593a054b6846d11be"
 					},
 					"FactMember": null
 				},
@@ -788,7 +788,7 @@
 						"Symbol": "ITestService",
 						"Module": "vs/workbench/contrib/testing/common/testService.ts",
 						"Line": 28,
-						"SourceSHA256": "56130f2476bf6131ef77366e37c39290a3db1a3d2da449e593a054b6846d11be"
+						"SourceSha256": "56130f2476bf6131ef77366e37c39290a3db1a3d2da449e593a054b6846d11be"
 					},
 					"FactMember": null
 				},
@@ -801,7 +801,7 @@
 						"Symbol": "ITestProfileService",
 						"Module": "vs/workbench/contrib/testing/common/testProfileService.ts",
 						"Line": 19,
-						"SourceSHA256": "45e8c0ab9b26b260d431614d93ed429de3d0c4aa75ec6969e0babeb0bd55fd5a"
+						"SourceSha256": "45e8c0ab9b26b260d431614d93ed429de3d0c4aa75ec6969e0babeb0bd55fd5a"
 					},
 					"FactMember": null
 				},
@@ -814,7 +814,7 @@
 						"Symbol": "ITestProfileService",
 						"Module": "vs/workbench/contrib/testing/common/testProfileService.ts",
 						"Line": 19,
-						"SourceSHA256": "45e8c0ab9b26b260d431614d93ed429de3d0c4aa75ec6969e0babeb0bd55fd5a"
+						"SourceSha256": "45e8c0ab9b26b260d431614d93ed429de3d0c4aa75ec6969e0babeb0bd55fd5a"
 					},
 					"FactMember": null
 				},
@@ -827,7 +827,7 @@
 						"Symbol": "ITestResultService",
 						"Module": "vs/workbench/contrib/testing/common/testResultService.ts",
 						"Line": 73,
-						"SourceSHA256": "4e87bea1ef85506cbe02481a4d516bcdabfd497b20bac65f1359fcf0da745859"
+						"SourceSha256": "4e87bea1ef85506cbe02481a4d516bcdabfd497b20bac65f1359fcf0da745859"
 					},
 					"FactMember": null
 				},
@@ -840,7 +840,7 @@
 						"Symbol": "ITestResultService",
 						"Module": "vs/workbench/contrib/testing/common/testResultService.ts",
 						"Line": 73,
-						"SourceSHA256": "4e87bea1ef85506cbe02481a4d516bcdabfd497b20bac65f1359fcf0da745859"
+						"SourceSha256": "4e87bea1ef85506cbe02481a4d516bcdabfd497b20bac65f1359fcf0da745859"
 					},
 					"FactMember": null
 				},
@@ -853,7 +853,7 @@
 						"Symbol": "IConfigurationService",
 						"Module": "vs/platform/configuration/common/configuration.ts",
 						"Line": 15,
-						"SourceSHA256": "d4697b2d545924bc8d285f4ace61673dcad9d2e727230e7eb29b03ebaba4d5cc"
+						"SourceSha256": "d4697b2d545924bc8d285f4ace61673dcad9d2e727230e7eb29b03ebaba4d5cc"
 					},
 					"FactMember": null
 				},
@@ -866,7 +866,7 @@
 						"Symbol": "ITextFileService",
 						"Module": "vs/workbench/services/textfile/common/textfiles.ts",
 						"Line": 23,
-						"SourceSHA256": "9c23fbd414a2666f742ee0c6706627eae46145065bce197e973646bd967fd0fc"
+						"SourceSha256": "9c23fbd414a2666f742ee0c6706627eae46145065bce197e973646bd967fd0fc"
 					},
 					"FactMember": null
 				},
@@ -879,7 +879,7 @@
 						"Symbol": "ITextFileService",
 						"Module": "vs/workbench/services/textfile/common/textfiles.ts",
 						"Line": 23,
-						"SourceSHA256": "9c23fbd414a2666f742ee0c6706627eae46145065bce197e973646bd967fd0fc"
+						"SourceSha256": "9c23fbd414a2666f742ee0c6706627eae46145065bce197e973646bd967fd0fc"
 					},
 					"FactMember": null
 				},
@@ -892,7 +892,7 @@
 						"Symbol": "ITextFileService",
 						"Module": "vs/workbench/services/textfile/common/textfiles.ts",
 						"Line": 23,
-						"SourceSHA256": "9c23fbd414a2666f742ee0c6706627eae46145065bce197e973646bd967fd0fc"
+						"SourceSha256": "9c23fbd414a2666f742ee0c6706627eae46145065bce197e973646bd967fd0fc"
 					},
 					"FactMember": null
 				},
@@ -905,7 +905,7 @@
 						"Symbol": "ICodeEditorService",
 						"Module": "vs/editor/browser/services/codeEditorService.ts",
 						"Line": 15,
-						"SourceSHA256": "083b1f50817962fbe2ed5323a13365513ebec0709ae002dafefaa044bbf5ba0a"
+						"SourceSha256": "083b1f50817962fbe2ed5323a13365513ebec0709ae002dafefaa044bbf5ba0a"
 					},
 					"FactMember": null
 				},
@@ -918,7 +918,7 @@
 						"Symbol": "ICodeEditorService",
 						"Module": "vs/editor/browser/services/codeEditorService.ts",
 						"Line": 15,
-						"SourceSHA256": "083b1f50817962fbe2ed5323a13365513ebec0709ae002dafefaa044bbf5ba0a"
+						"SourceSha256": "083b1f50817962fbe2ed5323a13365513ebec0709ae002dafefaa044bbf5ba0a"
 					},
 					"FactMember": null
 				},
@@ -931,7 +931,7 @@
 						"Symbol": "ITaskService",
 						"Module": "vs/workbench/contrib/tasks/common/taskService.ts",
 						"Line": 28,
-						"SourceSHA256": "04ae32d0ae5dfa61cffbfa88cac3a677706f50e0775dfd8ace7d130c000d16da"
+						"SourceSha256": "04ae32d0ae5dfa61cffbfa88cac3a677706f50e0775dfd8ace7d130c000d16da"
 					},
 					"FactMember": null
 				},
@@ -944,7 +944,7 @@
 						"Symbol": "ITaskService",
 						"Module": "vs/workbench/contrib/tasks/common/taskService.ts",
 						"Line": 28,
-						"SourceSHA256": "04ae32d0ae5dfa61cffbfa88cac3a677706f50e0775dfd8ace7d130c000d16da"
+						"SourceSha256": "04ae32d0ae5dfa61cffbfa88cac3a677706f50e0775dfd8ace7d130c000d16da"
 					},
 					"FactMember": null
 				},
@@ -957,7 +957,7 @@
 						"Symbol": "IDebugService",
 						"Module": "vs/workbench/contrib/debug/common/debug.ts",
 						"Line": 1170,
-						"SourceSHA256": "bcf3cd267e71709056b84366cd3b6920398180ff540a1451d46b67220fa6acf2"
+						"SourceSha256": "bcf3cd267e71709056b84366cd3b6920398180ff540a1451d46b67220fa6acf2"
 					},
 					"FactMember": null
 				},
@@ -970,7 +970,7 @@
 						"Symbol": "ICustomEditorService",
 						"Module": "vs/workbench/contrib/customEditor/common/customEditor.ts",
 						"Line": 19,
-						"SourceSHA256": "4027d43194b222e4b42b3bddfca61acb5390c8fb4f913903f6a3f9efcd3f83af"
+						"SourceSha256": "4027d43194b222e4b42b3bddfca61acb5390c8fb4f913903f6a3f9efcd3f83af"
 					},
 					"FactMember": null
 				},
@@ -983,7 +983,7 @@
 						"Symbol": "IWebviewWorkbenchService",
 						"Module": "vs/workbench/contrib/webviewPanel/browser/webviewWorkbenchService.ts",
 						"Line": 29,
-						"SourceSHA256": "83a46fc766d214d3c928102546d09909de93c9c434fe843aec218cd77063410c"
+						"SourceSha256": "83a46fc766d214d3c928102546d09909de93c9c434fe843aec218cd77063410c"
 					},
 					"FactMember": null
 				},
@@ -996,7 +996,7 @@
 						"Symbol": "IWebviewViewService",
 						"Module": "vs/workbench/contrib/webviewView/browser/webviewViewService.ts",
 						"Line": 72,
-						"SourceSHA256": "764515c2174a9896214b0f7501ce70b186ab3dda9e07a2c59148ee65bb99d782"
+						"SourceSha256": "764515c2174a9896214b0f7501ce70b186ab3dda9e07a2c59148ee65bb99d782"
 					},
 					"FactMember": null
 				},
@@ -1009,7 +1009,7 @@
 						"Symbol": "IWebviewService",
 						"Module": "vs/workbench/contrib/webview/browser/webview.ts",
 						"Line": 38,
-						"SourceSHA256": "d79f1f374c066e72df1689464506868e3ea7c1485cabf77d344cf89f7e16ea23"
+						"SourceSha256": "d79f1f374c066e72df1689464506868e3ea7c1485cabf77d344cf89f7e16ea23"
 					},
 					"FactMember": null
 				},
@@ -1022,7 +1022,7 @@
 						"Symbol": "IWebviewService",
 						"Module": "vs/workbench/contrib/webview/browser/webview.ts",
 						"Line": 38,
-						"SourceSHA256": "d79f1f374c066e72df1689464506868e3ea7c1485cabf77d344cf89f7e16ea23"
+						"SourceSha256": "d79f1f374c066e72df1689464506868e3ea7c1485cabf77d344cf89f7e16ea23"
 					},
 					"FactMember": null
 				},
@@ -1035,7 +1035,7 @@
 						"Symbol": "ICommentService",
 						"Module": "vs/workbench/contrib/comments/browser/commentService.ts",
 						"Line": 28,
-						"SourceSHA256": "29ad7c0ed2027f8c0b7d6941f015c6d30819e03f8102fa7ae10cbcc4dc610323"
+						"SourceSha256": "29ad7c0ed2027f8c0b7d6941f015c6d30819e03f8102fa7ae10cbcc4dc610323"
 					},
 					"FactMember": null
 				},
@@ -1048,7 +1048,7 @@
 						"Symbol": "ICommentService",
 						"Module": "vs/workbench/contrib/comments/browser/commentService.ts",
 						"Line": 28,
-						"SourceSHA256": "29ad7c0ed2027f8c0b7d6941f015c6d30819e03f8102fa7ae10cbcc4dc610323"
+						"SourceSha256": "29ad7c0ed2027f8c0b7d6941f015c6d30819e03f8102fa7ae10cbcc4dc610323"
 					},
 					"FactMember": null
 				},
@@ -1061,7 +1061,7 @@
 						"Symbol": "",
 						"Module": "vs/base/common/event.ts",
 						"Line": 1170,
-						"SourceSHA256": "ca7ac64d30fe41cbc6911abbcb66bb3598acd1d32cc88342649e09b7a092c6d1"
+						"SourceSha256": "ca7ac64d30fe41cbc6911abbcb66bb3598acd1d32cc88342649e09b7a092c6d1"
 					},
 					"FactMember": null
 				},
@@ -1074,7 +1074,7 @@
 						"Symbol": "",
 						"Module": "vs/base/common/lifecycle.ts",
 						"Line": 312,
-						"SourceSHA256": "02c05f80cd32275085c014b243a7461fa44c509627401cc7fc087f4db27dcc6c"
+						"SourceSha256": "02c05f80cd32275085c014b243a7461fa44c509627401cc7fc087f4db27dcc6c"
 					},
 					"FactMember": null
 				},
@@ -1087,7 +1087,7 @@
 						"Symbol": "",
 						"Module": "vs/base/common/lifecycle.ts",
 						"Line": 312,
-						"SourceSHA256": "02c05f80cd32275085c014b243a7461fa44c509627401cc7fc087f4db27dcc6c"
+						"SourceSha256": "02c05f80cd32275085c014b243a7461fa44c509627401cc7fc087f4db27dcc6c"
 					},
 					"FactMember": null
 				},
@@ -1100,7 +1100,7 @@
 						"Symbol": "",
 						"Module": "vs/base/common/resourceTree.ts",
 						"Line": 78,
-						"SourceSHA256": "455911705a95c2d99284c12f3f67568f45728c7e4e30e95a87eabdfe47cc9000"
+						"SourceSha256": "455911705a95c2d99284c12f3f67568f45728c7e4e30e95a87eabdfe47cc9000"
 					},
 					"FactMember": null
 				},
@@ -1113,7 +1113,7 @@
 						"Symbol": "IUriIdentityService",
 						"Module": "vs/platform/uriIdentity/common/uriIdentity.ts",
 						"Line": 11,
-						"SourceSHA256": "9b20fdf6ec5a5fcdcb177de6a59afe3b2d2a2facd3e13a78635709667462e022"
+						"SourceSha256": "9b20fdf6ec5a5fcdcb177de6a59afe3b2d2a2facd3e13a78635709667462e022"
 					},
 					"FactMember": null
 				},
@@ -1126,7 +1126,7 @@
 						"Symbol": "",
 						"Module": "vs/base/common/buffer.ts",
 						"Line": 35,
-						"SourceSHA256": "1d2956e77519d1d2d456107b927df740443c3b02ce790d02bd2485ed1af64e8f"
+						"SourceSha256": "1d2956e77519d1d2d456107b927df740443c3b02ce790d02bd2485ed1af64e8f"
 					},
 					"FactMember": null
 				},
@@ -1139,7 +1139,7 @@
 						"Symbol": "",
 						"Module": "vs/workbench/services/themes/common/workbenchThemeService.ts",
 						"Line": 411,
-						"SourceSHA256": "7745fe86d200595a80876b2438c51c55c16c3c886a266eebc085c526aeb33c0a"
+						"SourceSha256": "7745fe86d200595a80876b2438c51c55c16c3c886a266eebc085c526aeb33c0a"
 					},
 					"FactMember": null
 				},
@@ -1152,7 +1152,7 @@
 						"Symbol": "IThemeService",
 						"Module": "vs/platform/theme/common/themeService.ts",
 						"Line": 17,
-						"SourceSHA256": "6a2b778a6cb55e64715285d0059ecee78451a142cefdab19d233bc8fb2360fcd"
+						"SourceSha256": "6a2b778a6cb55e64715285d0059ecee78451a142cefdab19d233bc8fb2360fcd"
 					},
 					"FactMember": null
 				},
@@ -1165,7 +1165,7 @@
 						"Symbol": "",
 						"Module": "vs/platform/workspace/common/workspace.ts",
 						"Line": 396,
-						"SourceSHA256": "a9f52efb113f4481c493cb913ca56a024f0a5d1fd8b8c78515a6effdaf7643c1"
+						"SourceSha256": "a9f52efb113f4481c493cb913ca56a024f0a5d1fd8b8c78515a6effdaf7643c1"
 					},
 					"FactMember": null
 				},
@@ -1178,7 +1178,7 @@
 						"Symbol": "ILifecycleService",
 						"Module": "vs/workbench/services/lifecycle/common/lifecycle.ts",
 						"Line": 10,
-						"SourceSHA256": "7455f3556b49bd8f525fe007c961629103309fd1a56b8ae307d5f7bf30821cb5"
+						"SourceSha256": "7455f3556b49bd8f525fe007c961629103309fd1a56b8ae307d5f7bf30821cb5"
 					},
 					"FactMember": null
 				},
@@ -1191,7 +1191,7 @@
 						"Symbol": "ILayoutService",
 						"Module": "vs/platform/layout/browser/layoutService.ts",
 						"Line": 11,
-						"SourceSHA256": "7dddc80c3b1db7eb363ba263dd7b7dba5168f771ef4fa5f4922cd3b450c83104"
+						"SourceSha256": "7dddc80c3b1db7eb363ba263dd7b7dba5168f771ef4fa5f4922cd3b450c83104"
 					},
 					"FactMember": null
 				},
@@ -1204,7 +1204,7 @@
 						"Symbol": "IStorageService",
 						"Module": "vs/platform/storage/common/storage.ts",
 						"Line": 19,
-						"SourceSHA256": "9a9a4232ac8bbf8c7d96c0522b020e7f85ef45e6c6a4b900af55059b5258d781"
+						"SourceSha256": "9a9a4232ac8bbf8c7d96c0522b020e7f85ef45e6c6a4b900af55059b5258d781"
 					},
 					"FactMember": null
 				},
@@ -1217,7 +1217,7 @@
 						"Symbol": "IProductService",
 						"Module": "vs/platform/product/common/productService.ts",
 						"Line": 9,
-						"SourceSHA256": "ecee8e20e20f0b0ac4f0dbbb0e9895674d6105eec70a1c80efd6b004eef6f503"
+						"SourceSha256": "ecee8e20e20f0b0ac4f0dbbb0e9895674d6105eec70a1c80efd6b004eef6f503"
 					},
 					"FactMember": null
 				},
@@ -1230,7 +1230,7 @@
 						"Symbol": "IKeybindingService",
 						"Module": "vs/platform/keybinding/common/keybinding.ts",
 						"Line": 47,
-						"SourceSHA256": "9117b4f9b1566f70cceaa40f204f6397ce0f67ba151d5179662b3bc3ee910399"
+						"SourceSha256": "9117b4f9b1566f70cceaa40f204f6397ce0f67ba151d5179662b3bc3ee910399"
 					},
 					"FactMember": null
 				},
@@ -1243,7 +1243,7 @@
 						"Symbol": "IFileService",
 						"Module": "vs/platform/files/common/files.ts",
 						"Line": 26,
-						"SourceSHA256": "c8472cca3f2dde1813d543c2e939248f8b3053c32fd6c79cb9c9dd9470a13819"
+						"SourceSha256": "c8472cca3f2dde1813d543c2e939248f8b3053c32fd6c79cb9c9dd9470a13819"
 					},
 					"FactMember": null
 				},
@@ -1256,7 +1256,7 @@
 						"Symbol": "IFileDialogService",
 						"Module": "vs/platform/dialogs/common/dialogs.ts",
 						"Line": 545,
-						"SourceSHA256": "a9555ead0552d95abdb5aaa3d4b0c78e011a68be4130d01721303ecc1b7ea526"
+						"SourceSha256": "a9555ead0552d95abdb5aaa3d4b0c78e011a68be4130d01721303ecc1b7ea526"
 					},
 					"FactMember": null
 				},
@@ -1269,7 +1269,7 @@
 						"Symbol": "IFileDialogService",
 						"Module": "vs/platform/dialogs/common/dialogs.ts",
 						"Line": 545,
-						"SourceSHA256": "a9555ead0552d95abdb5aaa3d4b0c78e011a68be4130d01721303ecc1b7ea526"
+						"SourceSha256": "a9555ead0552d95abdb5aaa3d4b0c78e011a68be4130d01721303ecc1b7ea526"
 					},
 					"FactMember": null
 				},
@@ -1282,7 +1282,7 @@
 						"Symbol": "IDialogService",
 						"Module": "vs/platform/dialogs/common/dialogs.ts",
 						"Line": 296,
-						"SourceSHA256": "a9555ead0552d95abdb5aaa3d4b0c78e011a68be4130d01721303ecc1b7ea526"
+						"SourceSha256": "a9555ead0552d95abdb5aaa3d4b0c78e011a68be4130d01721303ecc1b7ea526"
 					},
 					"FactMember": null
 				},
@@ -1295,7 +1295,7 @@
 						"Symbol": "IDialogService",
 						"Module": "vs/platform/dialogs/common/dialogs.ts",
 						"Line": 296,
-						"SourceSHA256": "a9555ead0552d95abdb5aaa3d4b0c78e011a68be4130d01721303ecc1b7ea526"
+						"SourceSha256": "a9555ead0552d95abdb5aaa3d4b0c78e011a68be4130d01721303ecc1b7ea526"
 					},
 					"FactMember": null
 				},
@@ -1308,7 +1308,7 @@
 						"Symbol": "IHostService",
 						"Module": "vs/workbench/services/host/browser/host.ts",
 						"Line": 13,
-						"SourceSHA256": "fbbd9b17bd4ea9a7585975fe418fd110c1285c6d0c95824859a2be2422371b30"
+						"SourceSha256": "fbbd9b17bd4ea9a7585975fe418fd110c1285c6d0c95824859a2be2422371b30"
 					},
 					"FactMember": null
 				},
@@ -1321,7 +1321,7 @@
 						"Symbol": "IExtensionService",
 						"Module": "vs/workbench/services/extensions/common/extensions.ts",
 						"Line": 39,
-						"SourceSHA256": "c71ed7d001729f3973c201363fe8469f520f65884ef5342b824dee2d9195161e"
+						"SourceSha256": "c71ed7d001729f3973c201363fe8469f520f65884ef5342b824dee2d9195161e"
 					},
 					"FactMember": null
 				},
@@ -1334,7 +1334,7 @@
 						"Symbol": "",
 						"Module": "vs/workbench/browser/panecomposite.ts",
 						"Line": 27,
-						"SourceSHA256": "b5d4f0aa7511c29a4dd46acdd680fa63e21f823cc72ed15f1c2adf60a0f7fc50"
+						"SourceSha256": "b5d4f0aa7511c29a4dd46acdd680fa63e21f823cc72ed15f1c2adf60a0f7fc50"
 					},
 					"FactMember": null
 				},
@@ -1347,7 +1347,7 @@
 						"Symbol": "IViewDescriptorService",
 						"Module": "vs/workbench/common/views.ts",
 						"Line": 612,
-						"SourceSHA256": "b479051d00f57c9b3f47014b35d4dd66526b702b235c02bccf26cdd3e577bbd2"
+						"SourceSha256": "b479051d00f57c9b3f47014b35d4dd66526b702b235c02bccf26cdd3e577bbd2"
 					},
 					"FactMember": null
 				},
@@ -1360,7 +1360,7 @@
 						"Symbol": "IActivityService",
 						"Module": "vs/workbench/services/activity/common/activity.ts",
 						"Line": 32,
-						"SourceSHA256": "25026b934aa4f5b0575ad42ed28b0e2711d6563b23229f67c5598151c6e93e1d"
+						"SourceSha256": "25026b934aa4f5b0575ad42ed28b0e2711d6563b23229f67c5598151c6e93e1d"
 					},
 					"FactMember": null
 				},
@@ -1373,7 +1373,7 @@
 						"Symbol": "IContextKeyService",
 						"Module": "vs/platform/contextkey/common/contextkey.ts",
 						"Line": 2071,
-						"SourceSHA256": "dedfce79eb9fa2662d0a71e2b87e3514043844a68b24d6cf6e1d5396037d035c"
+						"SourceSha256": "dedfce79eb9fa2662d0a71e2b87e3514043844a68b24d6cf6e1d5396037d035c"
 					},
 					"FactMember": null
 				},
@@ -1386,7 +1386,7 @@
 						"Symbol": "IClipboardService",
 						"Module": "vs/platform/clipboard/common/clipboardService.ts",
 						"Line": 9,
-						"SourceSHA256": "9bab0ace17d779847031be121a1e064a131a27c88e5960e1a1a65db34e8e541f"
+						"SourceSha256": "9bab0ace17d779847031be121a1e064a131a27c88e5960e1a1a65db34e8e541f"
 					},
 					"FactMember": null
 				},
@@ -1399,7 +1399,7 @@
 						"Symbol": "IViewDescriptorService",
 						"Module": "vs/workbench/common/views.ts",
 						"Line": 612,
-						"SourceSHA256": "b479051d00f57c9b3f47014b35d4dd66526b702b235c02bccf26cdd3e577bbd2"
+						"SourceSha256": "b479051d00f57c9b3f47014b35d4dd66526b702b235c02bccf26cdd3e577bbd2"
 					},
 					"FactMember": null
 				}
@@ -1415,7 +1415,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/services/textfile/common/textfiles.ts",
 				"Line": 25,
-				"SourceSHA256": "9c23fbd414a2666f742ee0c6706627eae46145065bce197e973646bd967fd0fc"
+				"SourceSha256": "9c23fbd414a2666f742ee0c6706627eae46145065bce197e973646bd967fd0fc"
 			},
 			"Derived": null,
 			"Members": [
@@ -1440,7 +1440,7 @@
 				"Symbol": "",
 				"Module": "vs/platform/dialogs/common/dialogs.ts",
 				"Line": 550,
-				"SourceSHA256": "a9555ead0552d95abdb5aaa3d4b0c78e011a68be4130d01721303ecc1b7ea526"
+				"SourceSha256": "a9555ead0552d95abdb5aaa3d4b0c78e011a68be4130d01721303ecc1b7ea526"
 			},
 			"Derived": null,
 			"Members": [
@@ -1465,7 +1465,7 @@
 				"Symbol": "",
 				"Module": "vs/platform/dialogs/common/dialogs.ts",
 				"Line": 483,
-				"SourceSHA256": "a9555ead0552d95abdb5aaa3d4b0c78e011a68be4130d01721303ecc1b7ea526"
+				"SourceSha256": "a9555ead0552d95abdb5aaa3d4b0c78e011a68be4130d01721303ecc1b7ea526"
 			},
 			"Derived": null,
 			"Members": [
@@ -1490,7 +1490,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/services/statusbar/browser/statusbar.ts",
 				"Line": 232,
-				"SourceSHA256": "4237db95f7c771035d8fac3a37572909423cc18c4c796d1d00b2c97a0c06c9c3"
+				"SourceSha256": "4237db95f7c771035d8fac3a37572909423cc18c4c796d1d00b2c97a0c06c9c3"
 			},
 			"Derived": null,
 			"Members": [
@@ -1515,7 +1515,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/services/statusbar/browser/statusbar.ts",
 				"Line": 17,
-				"SourceSHA256": "4237db95f7c771035d8fac3a37572909423cc18c4c796d1d00b2c97a0c06c9c3"
+				"SourceSha256": "4237db95f7c771035d8fac3a37572909423cc18c4c796d1d00b2c97a0c06c9c3"
 			},
 			"Derived": null,
 			"Members": [
@@ -1536,7 +1536,7 @@
 				"Symbol": "",
 				"Module": "vs/platform/commands/common/commands.ts",
 				"Line": 22,
-				"SourceSHA256": "984d4678241a6481952690fa6cffb0304896a5cd2c3cd84ad1b5fa56f8eb649b"
+				"SourceSha256": "984d4678241a6481952690fa6cffb0304896a5cd2c3cd84ad1b5fa56f8eb649b"
 			},
 			"Derived": null,
 			"Members": [
@@ -1557,7 +1557,7 @@
 				"Symbol": "",
 				"Module": "vs/platform/commands/common/commands.ts",
 				"Line": 58,
-				"SourceSHA256": "984d4678241a6481952690fa6cffb0304896a5cd2c3cd84ad1b5fa56f8eb649b"
+				"SourceSha256": "984d4678241a6481952690fa6cffb0304896a5cd2c3cd84ad1b5fa56f8eb649b"
 			},
 			"Derived": null,
 			"Members": [
@@ -1578,7 +1578,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/contrib/scm/common/quickDiff.ts",
 				"Line": 104,
-				"SourceSHA256": "72145b7459dba5639f980136699857ad2f34e5e33ca53816c14effbc14a68cdc"
+				"SourceSha256": "72145b7459dba5639f980136699857ad2f34e5e33ca53816c14effbc14a68cdc"
 			},
 			"Derived": null,
 			"Members": [
@@ -1602,7 +1602,7 @@
 						"Symbol": "",
 						"Module": "vs/base/common/lifecycle.ts",
 						"Line": 312,
-						"SourceSHA256": "02c05f80cd32275085c014b243a7461fa44c509627401cc7fc087f4db27dcc6c"
+						"SourceSha256": "02c05f80cd32275085c014b243a7461fa44c509627401cc7fc087f4db27dcc6c"
 					}
 				],
 				"Why": "Disposable returned by IQuickDiffService.addQuickDiffProvider; Sky only calls dispose()."
@@ -1625,7 +1625,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/contrib/scm/common/quickDiff.ts",
 				"Line": 71,
-				"SourceSHA256": "72145b7459dba5639f980136699857ad2f34e5e33ca53816c14effbc14a68cdc"
+				"SourceSha256": "72145b7459dba5639f980136699857ad2f34e5e33ca53816c14effbc14a68cdc"
 			},
 			"Derived": null,
 			"Members": [
@@ -1666,7 +1666,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/services/search/common/search.ts",
 				"Line": 50,
-				"SourceSHA256": "3bfcbfce5f2827e8739e7f4257bd6ab406ceefa9b6162259108336a9ee7efdc7"
+				"SourceSha256": "3bfcbfce5f2827e8739e7f4257bd6ab406ceefa9b6162259108336a9ee7efdc7"
 			},
 			"Derived": null,
 			"Members": [
@@ -1687,7 +1687,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/services/output/common/output.ts",
 				"Line": 161,
-				"SourceSHA256": "25cf73386b42fec89bce74ef1992f13e2088bcc26f6ac39746c3a01869f9eec5"
+				"SourceSha256": "25cf73386b42fec89bce74ef1992f13e2088bcc26f6ac39746c3a01869f9eec5"
 			},
 			"Derived": null,
 			"Members": [
@@ -1720,7 +1720,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/services/output/common/output.ts",
 				"Line": 76,
-				"SourceSHA256": "25cf73386b42fec89bce74ef1992f13e2088bcc26f6ac39746c3a01869f9eec5"
+				"SourceSha256": "25cf73386b42fec89bce74ef1992f13e2088bcc26f6ac39746c3a01869f9eec5"
 			},
 			"Derived": null,
 			"Members": [
@@ -1749,7 +1749,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/services/output/common/output.ts",
 				"Line": 245,
-				"SourceSHA256": "25cf73386b42fec89bce74ef1992f13e2088bcc26f6ac39746c3a01869f9eec5"
+				"SourceSha256": "25cf73386b42fec89bce74ef1992f13e2088bcc26f6ac39746c3a01869f9eec5"
 			},
 			"Derived": null,
 			"Members": [
@@ -1782,7 +1782,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/services/views/common/viewsService.ts",
 				"Line": 13,
-				"SourceSHA256": "5260146f5064ed2b747ffaf68ec234de48562539ab28c99e365b6698f67d8033"
+				"SourceSha256": "5260146f5064ed2b747ffaf68ec234de48562539ab28c99e365b6698f67d8033"
 			},
 			"Derived": null,
 			"Members": [
@@ -1811,7 +1811,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/services/decorations/common/decorations.ts",
 				"Line": 72,
-				"SourceSHA256": "1e4e724e7ac87a549c6d1a6b3e0d36a202faa7360551f5d9728ff12cdb4f34fb"
+				"SourceSha256": "1e4e724e7ac87a549c6d1a6b3e0d36a202faa7360551f5d9728ff12cdb4f34fb"
 			},
 			"Derived": null,
 			"Members": [
@@ -1836,7 +1836,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/services/editor/common/editorService.ts",
 				"Line": 159,
-				"SourceSHA256": "7c10e22f0c39ffbfd1bdd765bb5f009e4ed22eecbf7b060b918cd88706d81a86"
+				"SourceSha256": "7c10e22f0c39ffbfd1bdd765bb5f009e4ed22eecbf7b060b918cd88706d81a86"
 			},
 			"Derived": null,
 			"Members": [
@@ -1877,7 +1877,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/services/editor/common/editorGroupsService.ts",
 				"Line": 871,
-				"SourceSHA256": "ce45e96dbad1db272f67fd448dda4dd2cf2b4cb6e8c2123659fc61688aa4fadd"
+				"SourceSha256": "ce45e96dbad1db272f67fd448dda4dd2cf2b4cb6e8c2123659fc61688aa4fadd"
 			},
 			"Derived": null,
 			"Members": [
@@ -1930,7 +1930,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/services/editor/common/editorGroupsService.ts",
 				"Line": 997,
-				"SourceSHA256": "ce45e96dbad1db272f67fd448dda4dd2cf2b4cb6e8c2123659fc61688aa4fadd"
+				"SourceSha256": "ce45e96dbad1db272f67fd448dda4dd2cf2b4cb6e8c2123659fc61688aa4fadd"
 			},
 			"Derived": null,
 			"Members": [
@@ -2003,7 +2003,7 @@
 				"Symbol": "",
 				"Module": "vs/editor/common/languageFeatureRegistry.ts",
 				"Line": 56,
-				"SourceSHA256": "e820def57b6761f4f62383316c12ee623e27c1672f12285092e42361ee6760f6"
+				"SourceSha256": "e820def57b6761f4f62383316c12ee623e27c1672f12285092e42361ee6760f6"
 			},
 			"Derived": null,
 			"Members": [
@@ -2024,7 +2024,7 @@
 				"Symbol": "",
 				"Module": "vs/editor/common/languageFeatureRegistry.ts",
 				"Line": 56,
-				"SourceSHA256": "e820def57b6761f4f62383316c12ee623e27c1672f12285092e42361ee6760f6"
+				"SourceSha256": "e820def57b6761f4f62383316c12ee623e27c1672f12285092e42361ee6760f6"
 			},
 			"Derived": null,
 			"Members": [
@@ -2045,7 +2045,7 @@
 				"Symbol": "",
 				"Module": "vs/editor/common/services/languageFeatures.ts",
 				"Line": 12,
-				"SourceSHA256": "5844acc736bedea1258aa19a8a45636f80a075c824d61fa3fccc6d2dc03bc4c0"
+				"SourceSha256": "5844acc736bedea1258aa19a8a45636f80a075c824d61fa3fccc6d2dc03bc4c0"
 			},
 			"Derived": null,
 			"Members": [
@@ -2198,7 +2198,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/common/views.ts",
 				"Line": 964,
-				"SourceSHA256": "b479051d00f57c9b3f47014b35d4dd66526b702b235c02bccf26cdd3e577bbd2"
+				"SourceSha256": "b479051d00f57c9b3f47014b35d4dd66526b702b235c02bccf26cdd3e577bbd2"
 			},
 			"Derived": null,
 			"Members": [
@@ -2235,7 +2235,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/common/views.ts",
 				"Line": 736,
-				"SourceSHA256": "b479051d00f57c9b3f47014b35d4dd66526b702b235c02bccf26cdd3e577bbd2"
+				"SourceSha256": "b479051d00f57c9b3f47014b35d4dd66526b702b235c02bccf26cdd3e577bbd2"
 			},
 			"Derived": null,
 			"Members": [
@@ -2288,7 +2288,7 @@
 				"Symbol": "",
 				"Module": "vs/base/common/uri.ts",
 				"Line": 102,
-				"SourceSHA256": "c2460b3bd03c2a9d49e2069fb55141a45c67709cf9d686a4ff385dfb9fb04a70"
+				"SourceSha256": "c2460b3bd03c2a9d49e2069fb55141a45c67709cf9d686a4ff385dfb9fb04a70"
 			},
 			"Derived": null,
 			"Members": [
@@ -2321,7 +2321,7 @@
 				"Symbol": "",
 				"Module": "vs/platform/quickinput/common/quickInput.ts",
 				"Line": 755,
-				"SourceSHA256": "630a5fdc89ad39e51855ea92061a3762cbdc50787a024c32d649478fb3167297"
+				"SourceSha256": "630a5fdc89ad39e51855ea92061a3762cbdc50787a024c32d649478fb3167297"
 			},
 			"Derived": null,
 			"Members": [
@@ -2422,7 +2422,7 @@
 				"Symbol": "",
 				"Module": "vs/platform/quickinput/common/quickInput.ts",
 				"Line": 72,
-				"SourceSHA256": "630a5fdc89ad39e51855ea92061a3762cbdc50787a024c32d649478fb3167297"
+				"SourceSha256": "630a5fdc89ad39e51855ea92061a3762cbdc50787a024c32d649478fb3167297"
 			},
 			"Derived": null,
 			"Members": [
@@ -2491,7 +2491,7 @@
 				"Symbol": "",
 				"Module": "vs/platform/quickinput/common/quickInput.ts",
 				"Line": 524,
-				"SourceSHA256": "630a5fdc89ad39e51855ea92061a3762cbdc50787a024c32d649478fb3167297"
+				"SourceSha256": "630a5fdc89ad39e51855ea92061a3762cbdc50787a024c32d649478fb3167297"
 			},
 			"Derived": null,
 			"Members": [
@@ -2624,7 +2624,7 @@
 				"Symbol": "",
 				"Module": "vs/platform/quickinput/common/quickInput.ts",
 				"Line": 835,
-				"SourceSHA256": "630a5fdc89ad39e51855ea92061a3762cbdc50787a024c32d649478fb3167297"
+				"SourceSha256": "630a5fdc89ad39e51855ea92061a3762cbdc50787a024c32d649478fb3167297"
 			},
 			"Derived": null,
 			"Members": [
@@ -2681,7 +2681,7 @@
 				"Symbol": "",
 				"Module": "vscode-dts/vscode.d.ts",
 				"Line": 2231,
-				"SourceSHA256": "955705b843fa067b0c038768eff26b6672b0f0672212c304bd74145ad3b065a7"
+				"SourceSha256": "955705b843fa067b0c038768eff26b6672b0f0672212c304bd74145ad3b065a7"
 			},
 			"Derived": null,
 			"Members": [
@@ -2774,7 +2774,7 @@
 				"Symbol": "",
 				"Module": "vscode-dts/vscode.d.ts",
 				"Line": 1992,
-				"SourceSHA256": "955705b843fa067b0c038768eff26b6672b0f0672212c304bd74145ad3b065a7"
+				"SourceSha256": "955705b843fa067b0c038768eff26b6672b0f0672212c304bd74145ad3b065a7"
 			},
 			"Derived": null,
 			"Members": [
@@ -2859,7 +2859,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/api/common/extHost.protocol.ts",
 				"Line": 648,
-				"SourceSHA256": "09290a90249789825d352578d19b153b6db48c3e3744df71abd366f3f3fe02a6"
+				"SourceSha256": "09290a90249789825d352578d19b153b6db48c3e3744df71abd366f3f3fe02a6"
 			},
 			"Derived": null,
 			"Members": [
@@ -2943,7 +2943,7 @@
 						"Symbol": "",
 						"Module": "vs/workbench/api/common/extHost.protocol.ts",
 						"Line": 648,
-						"SourceSHA256": "09290a90249789825d352578d19b153b6db48c3e3744df71abd366f3f3fe02a6"
+						"SourceSha256": "09290a90249789825d352578d19b153b6db48c3e3744df71abd366f3f3fe02a6"
 					}
 				],
 				"Why": "Bridge request envelope for MainThreadMessageOptions; Sky accepts PascalCase and camelCase payload keys."
@@ -2982,7 +2982,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/contrib/terminalContrib/links/browser/links.ts",
 				"Line": 20,
-				"SourceSHA256": "f66e287241a744265aa2f47cff59d074303977e7e188ecacc665f47d7f43a25a"
+				"SourceSha256": "f66e287241a744265aa2f47cff59d074303977e7e188ecacc665f47d7f43a25a"
 			},
 			"Derived": null,
 			"Members": [
@@ -3003,7 +3003,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/contrib/terminalContrib/suggest/browser/terminalCompletionService.ts",
 				"Line": 74,
-				"SourceSHA256": "e321474f65943ce8a2e9ef41e6096d86e16c6f1dac8fccc6bc79d56c6cfb6d95"
+				"SourceSha256": "e321474f65943ce8a2e9ef41e6096d86e16c6f1dac8fccc6bc79d56c6cfb6d95"
 			},
 			"Derived": null,
 			"Members": [
@@ -3024,7 +3024,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/contrib/terminalContrib/quickFix/browser/quickFix.ts",
 				"Line": 16,
-				"SourceSHA256": "712ddec5965143ef2111a39b6eb505a0a7549c35537de2b7af529aef670bb501"
+				"SourceSha256": "712ddec5965143ef2111a39b6eb505a0a7549c35537de2b7af529aef670bb501"
 			},
 			"Derived": null,
 			"Members": [
@@ -3045,7 +3045,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/contrib/terminal/common/terminal.ts",
 				"Line": 68,
-				"SourceSHA256": "4eb7c765c3b42b577d726ff9edf62b35013fc3eddbbd72582f5331015fc22235"
+				"SourceSha256": "4eb7c765c3b42b577d726ff9edf62b35013fc3eddbbd72582f5331015fc22235"
 			},
 			"Derived": null,
 			"Members": [
@@ -3066,7 +3066,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/contrib/notebook/common/notebookService.ts",
 				"Line": 54,
-				"SourceSHA256": "3a1175baad0e7bcd0c1f8fb82f1e3a611941b6ceef6260a9ce546bc0506c896e"
+				"SourceSha256": "3a1175baad0e7bcd0c1f8fb82f1e3a611941b6ceef6260a9ce546bc0506c896e"
 			},
 			"Derived": null,
 			"Members": [
@@ -3115,7 +3115,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/contrib/notebook/browser/services/notebookEditorService.ts",
 				"Line": 21,
-				"SourceSHA256": "39f0ed62ed3373be60f65250463da151a90791d4f09096bc978554910c12b5ec"
+				"SourceSha256": "39f0ed62ed3373be60f65250463da151a90791d4f09096bc978554910c12b5ec"
 			},
 			"Derived": null,
 			"Members": [
@@ -3148,7 +3148,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/contrib/notebook/browser/notebookBrowser.ts",
 				"Line": 514,
-				"SourceSHA256": "b5dfe7574467b9283252ac1c80ef2c9e994bbc2e153c8cf0cec6438719b2f854"
+				"SourceSha256": "b5dfe7574467b9283252ac1c80ef2c9e994bbc2e153c8cf0cec6438719b2f854"
 			},
 			"Derived": null,
 			"Members": [
@@ -3173,7 +3173,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/contrib/notebook/common/notebookEditorModelResolverService.ts",
 				"Line": 43,
-				"SourceSHA256": "fa24dfa66fc188dcc19a12017f1c841f316a4705c7cc2aafbecf86a9e82e0797"
+				"SourceSha256": "fa24dfa66fc188dcc19a12017f1c841f316a4705c7cc2aafbecf86a9e82e0797"
 			},
 			"Derived": null,
 			"Members": [
@@ -3194,7 +3194,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/contrib/notebook/common/notebookRendererMessagingService.ts",
 				"Line": 12,
-				"SourceSHA256": "c9b02b6d789fde4f7c5c94b80efa04f9006b7724fd72fe4e977dbd60127ef92e"
+				"SourceSha256": "c9b02b6d789fde4f7c5c94b80efa04f9006b7724fd72fe4e977dbd60127ef92e"
 			},
 			"Derived": null,
 			"Members": [
@@ -3223,7 +3223,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/contrib/notebook/common/notebookKernelService.ts",
 				"Line": 52,
-				"SourceSHA256": "e00c822f2bae6e9a88c247a47bf889197ec3df3af11c84f1766993e4e0b79846"
+				"SourceSha256": "e00c822f2bae6e9a88c247a47bf889197ec3df3af11c84f1766993e4e0b79846"
 			},
 			"Derived": null,
 			"Members": [
@@ -3308,7 +3308,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/contrib/notebook/common/notebookKernelService.ts",
 				"Line": 113,
-				"SourceSHA256": "e00c822f2bae6e9a88c247a47bf889197ec3df3af11c84f1766993e4e0b79846"
+				"SourceSha256": "e00c822f2bae6e9a88c247a47bf889197ec3df3af11c84f1766993e4e0b79846"
 			},
 			"Derived": null,
 			"Members": [
@@ -3361,7 +3361,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/contrib/webview/browser/webview.ts",
 				"Line": 40,
-				"SourceSHA256": "d79f1f374c066e72df1689464506868e3ea7c1485cabf77d344cf89f7e16ea23"
+				"SourceSha256": "d79f1f374c066e72df1689464506868e3ea7c1485cabf77d344cf89f7e16ea23"
 			},
 			"Derived": null,
 			"Members": [
@@ -3394,7 +3394,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/contrib/webview/browser/webview.ts",
 				"Line": 306,
-				"SourceSHA256": "d79f1f374c066e72df1689464506868e3ea7c1485cabf77d344cf89f7e16ea23"
+				"SourceSha256": "d79f1f374c066e72df1689464506868e3ea7c1485cabf77d344cf89f7e16ea23"
 			},
 			"Derived": null,
 			"Members": [
@@ -3435,7 +3435,7 @@
 				"Symbol": "",
 				"Module": "vs/workbench/contrib/comments/browser/commentService.ts",
 				"Line": 114,
-				"SourceSHA256": "29ad7c0ed2027f8c0b7d6941f015c6d30819e03f8102fa7ae10cbcc4dc610323"
+				"SourceSha256": "29ad7c0ed2027f8c0b7d6941f015c6d30819e03f8102fa7ae10cbcc4dc610323"
 			},
 			"Derived": null,
 			"Members": [

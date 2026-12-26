@@ -13,6 +13,7 @@
  * - `MUST` return real `URI` objects (via `__CEL_SERVICES__.URI.file`) so workbench dedup can call `.with()` and `.toString()`.
  * - Mirrors `sky://aiSettingsSearch/providerRegistered`/`providerUnregistered` into one bridge `IAiSettingsSearchService` provider (registered while at least one extension provider is announced), dispatches Mountain's `startAiSettingsSearch` effect through `DispatchFrontendCommand`, and feeds `sky://aiSettingsSearch/result` into `handleSearchResult`.
  * - The bridge provider's `searchSettings(query, option, token)` forwards the workbench cancellation token. A token that is already cancelled suppresses the dispatch; a cancellation while the dispatch is in flight sends a second `startAiSettingsSearch` effect with `{ cancel: true, searchId }` (the same Track method, so no new effect claim is needed) so Mountain stops fanning out to further settings-search providers and aborts the provider call already in flight through Vine's cancellable send. Each dispatch carries a fresh `searchId`.
+ * - A failed `startAiSettingsSearch` dispatch rejects `searchSettings` with the original structured error (preserving Wind's `RendererRPCError`/coverage fields) and dispatches `cel:ai-settings:error` with `{ error, method, outcome: "Degraded", searchId }`; a cancellation is not reported as a provider error.
  *
  * ## Limits
  *
@@ -32,6 +33,10 @@ import {
 } from "./Correlation.js";
 
 import ToMountain from "./Diagnostic.js";
+
+import NormalizeBridgeError, {
+	type StructuredBridgeError,
+} from "./StructuredError.js";
 
 /** Minimal URI shape used by the provider. */
 interface CelURI {
@@ -86,6 +91,49 @@ interface CelSearchService {
 		provider: unknown,
 	): { dispose(): void };
 }
+
+/**
+ * Reports one failed AI settings-search dispatch as a structured outcome:
+ * logs the normalized error and dispatches `cel:ai-settings:error` so the
+ * workbench sees the provider gap instead of only a resolved `undefined`.
+ */
+const ReportAiSettingsError = (
+	SearchID: string,
+
+	Error: unknown,
+
+	Method: string = "ExtHostAiSettingsSearch$startSearch",
+): StructuredBridgeError => {
+	const Structured = NormalizeBridgeError(Error, Method);
+
+	ToMountain(
+		"sky-bridge",
+
+		`[SkyBridge] ${Method} failed: ${Structured.message}`,
+	);
+
+	try {
+		if (typeof window !== "undefined" && window.dispatchEvent) {
+			window.dispatchEvent(
+				new CustomEvent("cel:ai-settings:error", {
+					detail: {
+						error: Structured,
+
+						method: Method,
+
+						outcome: "Degraded",
+
+						searchId: SearchID,
+					},
+				}),
+			);
+		}
+	} catch {
+		/* DOM relay is best-effort */
+	}
+
+	return Structured;
+};
 
 /** Installs the search provider once; retries nothing when workbench services are not ready. */
 export default async (Dependencies: {
@@ -708,7 +756,9 @@ export default async (Dependencies: {
 	//   Mountain's `startAiSettingsSearch` Track effect through
 	//   `DispatchFrontendCommand` with `{ query, option }` (Mountain fans out
 	//   to every registered `ExtHostAiSettingsSearch` provider). A failed
-	//   dispatch is logged through `ToMountain` and does not throw.
+	//   dispatch rejects `searchSettings` with the original error and
+	//   dispatches `cel:ai-settings:error` with the normalized structured
+	//   outcome; a cancellation is not reported as an error.
 	// - `searchSettings` forwards the cancellation token. A token that
 	//   is already cancelled sends nothing; cancellation while the dispatch is
 	//   in flight dispatches `startAiSettingsSearch` with
@@ -775,10 +825,14 @@ export default async (Dependencies: {
 
 				let Settled = false;
 
+				let Cancelled = false;
+
 				const DispatchCancel = (): void => {
 					if (Settled) return;
 
 					Settled = true;
+
+					Cancelled = true;
 
 					try {
 						Subscription?.dispose?.();
@@ -790,14 +844,12 @@ export default async (Dependencies: {
 						Argument: { cancel: true, searchId: SearchID },
 						Command: "startAiSettingsSearch",
 					}).catch((Error) => {
-						ToMountain(
-							"sky-bridge",
+						ReportAiSettingsError(
+							SearchID,
 
-							`[SkyBridge] cancelAiSettingsSearch failed: ${
-								Error instanceof globalThis.Error
-									? Error.message
-									: String(Error)
-							}`,
+							Error,
+
+							"cancelAiSettingsSearch",
 						);
 					});
 				};
@@ -815,7 +867,7 @@ export default async (Dependencies: {
 					}
 				}
 
-				Invoke("DispatchFrontendCommand", {
+				return Invoke("DispatchFrontendCommand", {
 					Argument: {
 						option: Option ?? {
 							embeddingsOnly: false,
@@ -826,17 +878,6 @@ export default async (Dependencies: {
 					},
 					Command: "startAiSettingsSearch",
 				})
-					.catch((Error) => {
-						ToMountain(
-							"sky-bridge",
-
-							`[SkyBridge] startAiSettingsSearch failed: ${
-								Error instanceof globalThis.Error
-									? Error.message
-									: String(Error)
-							}`,
-						);
-					})
 					.then(() => {
 						Settled = true;
 
@@ -845,6 +886,21 @@ export default async (Dependencies: {
 						} catch {
 							/* swallow */
 						}
+					})
+					.catch((Error) => {
+						Settled = true;
+
+						try {
+							Subscription?.dispose?.();
+						} catch {
+							/* swallow */
+						}
+
+						if (Cancelled) return;
+
+						ReportAiSettingsError(SearchID, Error);
+
+						throw Error;
 					});
 			},
 		};

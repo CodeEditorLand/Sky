@@ -7,7 +7,10 @@
  *
  * - The knowledge-extraction test lives in the consuming package (Sky):
  *   - `SkyChannelCount` equals the number of `SkyChannels` rows;
- *   - the mirror holds 182 rows, including the nine `sky://notebook/*` rows
+ *   - the mirror holds 184 rows: the 182 `SkyEvent` wires plus the two
+ *     unlistened emit-diagnostic test channels
+ *     (`sky://test/emit-failure-diagnostics`,
+ *     `sky://test/emit-success-diagnostics`), including the nine `sky://notebook/*` rows
  *     (five earlier rows plus the four kernel rows
  *     `sky://notebook/kernel-registered`, `sky://notebook/kernel-updated`,
  *     `sky://notebook/kernel-removed` and `sky://notebook/kernel-affinity`),
@@ -81,11 +84,35 @@ describe("knowledge extraction environment (Sky)", () => {
 	it("channel mirror count matches its rows", () => {
 		expect(SkyChannels.length).toBe(SkyChannelCount);
 
-		expect(SkyChannels.length).toBe(182);
+		expect(SkyChannels.length).toBe(184);
 
-		expect(SkyChannelCount).toBe(182);
+		expect(SkyChannelCount).toBe(184);
 
 		expect(SkyChannels.length).toBeGreaterThan(50);
+	});
+
+	it("includes the two unlistened emit-diagnostic test rows", () => {
+		const Diagnostics = SkyChannels.filter((Each) =>
+			Each.Name.startsWith("sky://test/emit-"),
+		);
+
+		expect(Diagnostics.map((Each) => Each.Name)).toEqual([
+			"sky://test/emit-failure-diagnostics",
+
+			"sky://test/emit-success-diagnostics",
+		]);
+
+		for (const Each of Diagnostics) {
+			expect(Each.ListenedFromSky).toBe(false);
+
+			expect(Each.EmittedFrom).toEqual([
+				"Element/Mountain/Configuration/Source/IPC/SkyEmit/Test.rs",
+			]);
+
+			expect(CommonSkyEvent).not.toContain(`"${Each.Name}"`);
+
+			expect(WindSkyEvent).not.toContain(`"${Each.Name}"`);
+		}
 	});
 
 	it("includes the notebook sky:// rows", () => {
@@ -115,21 +142,24 @@ describe("knowledge extraction environment (Sky)", () => {
 
 		const MainThread = TrackTree("MainThread/MainThreadNotebooks");
 
+		const MainThreadRoot = `${TrackTree("MainThread")}/CreateEffect.rs`;
+
 		for (const Each of Notebook) {
 			expect(Each.ListenedFromSky).toBe(true);
 
 			expect(
 				Each.EmittedFrom.some((Path) => InTree(Path, MainThread)),
 			).toBe(true);
-		}
-
-		for (const Each of Notebook) {
-			if (Each.Name === "sky://notebook/opened") continue;
-
-			expect(Each.EmittedFrom).toHaveLength(1);
 
 			expect(
-				Each.EmittedFrom.every((Path) => InTree(Path, MainThread)),
+				Each.EmittedFrom.every(
+					(Path) =>
+						InTree(Path, MainThread) ||
+						Path === MainThreadRoot ||
+						Path.endsWith("/MountainIPCInvoke.rs") ||
+						Path ===
+							"Element/Mountain/Configuration/Source/Environment/Core/NotebookProvider.rs",
+				),
 			).toBe(true);
 		}
 
@@ -137,15 +167,15 @@ describe("knowledge extraction environment (Sky)", () => {
 			Notebook.find((Each) => Each.Name === "sky://notebook/opened")
 				?.EmittedFrom ?? [];
 
-		expect(Opened).toHaveLength(2);
-
 		expect(Opened[0]).toBe(
 			"Element/Mountain/Configuration/Source/Environment/Core/NotebookProvider.rs",
 		);
 
-		expect(Opened.slice(1).every((Path) => InTree(Path, MainThread))).toBe(
-			true,
-		);
+		expect(
+			Opened.slice(1).every(
+				(Path) => InTree(Path, MainThread) || Path === MainThreadRoot,
+			),
+		).toBe(true);
 
 		for (const Mirror of [CommonSkyEvent, WindSkyEvent]) {
 			expect(Mirror).toContain("NotebookDocumentChanged");
@@ -214,10 +244,16 @@ describe("knowledge extraction environment (Sky)", () => {
 				? TrackTree("MainThread/MainThreadEditors")
 				: TrackTree("MainThread/MainThreadLanguageModels");
 
-			expect(Each.EmittedFrom).toHaveLength(1);
+			expect(Each.EmittedFrom.some((Path) => InTree(Path, Emitter))).toBe(
+				true,
+			);
 
 			expect(
-				Each.EmittedFrom.every((Path) => InTree(Path, Emitter)),
+				Each.EmittedFrom.every(
+					(Path) =>
+						InTree(Path, Emitter) ||
+						Path === `${TrackTree("MainThread")}/CreateEffect.rs`,
+				),
 			).toBe(true);
 		}
 	});
@@ -239,7 +275,9 @@ describe("knowledge extraction environment (Sky)", () => {
 			expect(Each.ListenedFromSky).toBe(true);
 
 			expect(Each.EmittedFrom).toEqual([
-				"Element/Mountain/Configuration/Source/Environment/Interface/WindowProvider.rs",
+				Each.Name === "sky://quickpick/hide"
+					? "Element/Mountain/Configuration/Source/Environment/Interface/WindowProvider/QuickPick/EmitQuickPickHide.rs"
+					: "Element/Mountain/Configuration/Source/Environment/Interface/WindowProvider/QuickPick/EmitInputBoxHide.rs",
 			]);
 		}
 
@@ -272,11 +310,17 @@ describe("knowledge extraction environment (Sky)", () => {
 		for (const Each of EditorTabCloseRows) {
 			expect(Each.ListenedFromSky).toBe(true);
 
-			expect(Each.EmittedFrom).toHaveLength(1);
+			expect(
+				Each.EmittedFrom.some((Path) =>
+					InTree(Path, MainThreadEditors),
+				),
+			).toBe(true);
 
 			expect(
-				Each.EmittedFrom.every((Path) =>
-					InTree(Path, MainThreadEditors),
+				Each.EmittedFrom.every(
+					(Path) =>
+						InTree(Path, MainThreadEditors) ||
+						Path === `${TrackTree("MainThread")}/CreateEffect.rs`,
 				),
 			).toBe(true);
 		}

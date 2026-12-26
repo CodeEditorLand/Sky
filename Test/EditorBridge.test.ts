@@ -161,7 +161,11 @@ describe("editor tab close behavior", () => {
 		};
 
 		const Group: any = {
-			closeAllEditors: vi.fn(async () => true),
+			closeAllEditors: vi.fn(async () => {
+				Group.count = 0;
+
+				return true;
+			}),
 
 			closeEditors: vi.fn(async () => true),
 

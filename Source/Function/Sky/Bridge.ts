@@ -32,6 +32,10 @@
  *   token is never read from the page URL.
  * - `invoke` inside `InstallSkyBridge` is `CorrelateInvoke(Renderer.Invoke)`:
  *   every Mountain call carries a correlation id.
+ * - `NormalizeBridgeError` projects a failed bridge call (Wind's
+ *   `RendererRPCError`, a typed or raw coverage-gap rejection, or a plain
+ *   error) into a serializable `{ name, message, code?, detail?, method?,
+ *   data?, coverage? }` outcome for DOM relays and workbench callbacks.
  *
  * ## Limits
  *
@@ -49,6 +53,13 @@ export type {
 	RendererBridgeInvoke,
 	RendererBridgeListen,
 } from "./Bridge/Type.js";
+
+export {
+	default as NormalizeBridgeError,
+	IsStructuredBridgeError,
+	type StructuredBridgeError,
+	type StructuredCoverageReport,
+} from "./Bridge/StructuredError.js";
 
 export { Host_Global, Host_Invoke_Global, Renderer } from "./Bridge/Value.js";
 

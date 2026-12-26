@@ -331,7 +331,7 @@ describe("Sky RendererBridge", () => {
 		expect(Fake.Watches[0]?.Filter).toBe("sky://configuration/changed");
 
 		Fake.Watches[0]?.Handler({
-			ChannelID: 1,
+			ChannelId: 1,
 
 			Method: "sky://configuration/changed",
 
@@ -367,5 +367,123 @@ describe("Sky RendererBridge", () => {
 		expect(Fake.StreamDisposed).toBe(1);
 
 		expect(Fake.Disposed).toBe(1);
+	});
+
+	it("CreategRPCBridge preserves structured renderer RPC errors", async () => {
+		const Fake = CreateFakegRPCClient();
+
+		const Structured = Object.assign(
+			new Error("Renderer:Remote:-32000:provider gap"),
+
+			{
+				Code: -32000,
+
+				DataJSON: {
+					detail: "no provider is registered",
+
+					method: "ExtHostAiSettingsSearch$startSearch",
+				},
+
+				Detail: "no provider is registered",
+
+				Message: "provider gap",
+
+				Method: "ExtHostAiSettingsSearch$startSearch",
+
+				name: "RendererRpcError",
+			},
+		);
+
+		Fake.Client.Call = async () => {
+			throw Structured;
+		};
+
+		const Bridge = CreategRPCBridge(Fake.Client);
+
+		const Failure = await Bridge.Invoke("MountainIPCInvoke", {
+			method: "cocoon:request",
+
+			params: ["ExtHostAiSettingsSearch$startSearch", {}],
+		}).catch((Error: unknown) => Error);
+
+		expect(Failure).toBe(Structured);
+
+		expect(Failure).toMatchObject({
+			Code: -32000,
+
+			Detail: "no provider is registered",
+
+			Message: "provider gap",
+
+			Method: "ExtHostAiSettingsSearch$startSearch",
+
+			name: "RendererRpcError",
+		});
+	});
+
+	it("CreateTauriBridge and CreateBrowserBridge preserve structured coverage errors", async () => {
+		const Coverage = Object.assign(
+			new Error(
+				"IPC coverage unavailable: method='cocoon:request' route=Unavailable requested=Native fell_back=true reason='missing capability' confidence=Exact channel=known:ExtHostComments claim=Comments water_gap=none priority=Normal flags=0x1 gap_total=2",
+			),
+
+			{
+				Channel: "known:ExtHostComments",
+
+				Claim: "Comments",
+
+				Confidence: "Exact",
+
+				FellBack: true,
+
+				Flags: 1,
+
+				GapTotal: 2,
+
+				Method: "cocoon:request",
+
+				Priority: "Normal",
+
+				Reason: "missing capability",
+
+				Requested: "Native",
+
+				Route: "Unavailable",
+
+				WaterGap: "none",
+
+				_tag: "CoverageUnavailableError",
+
+				name: "CoverageUnavailableError",
+			},
+		);
+
+		const Tauri = CreateTauriBridge(
+			vi.fn(async () => {
+				throw Coverage;
+			}) as unknown as Parameters<typeof CreateTauriBridge>[0],
+		);
+
+		const Browser = CreateBrowserBridge();
+
+		(globalThis as any).__LAND_BROWSER_HOST__ = {
+			Invoke: vi.fn(async () => {
+				throw Coverage;
+			}),
+		};
+
+		expect(
+			await Tauri.Invoke("MountainIPCInvoke", {
+				method: "cocoon:request",
+			}).catch((Error: unknown) => Error),
+		).toBe(Coverage);
+
+		expect(
+			await Browser.Invoke("MountainIPCInvoke", {
+				method: "cocoon:request",
+			}).catch((Error: unknown) => Error),
+		).toBe(Coverage);
+
+		delete (globalThis as any).__LAND_BROWSER_HOST__;
 	});
 });

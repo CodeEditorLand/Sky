@@ -118,13 +118,16 @@ export default async (Dependencies: {
 		if (
 			Payload &&
 			typeof Payload === "object" &&
-			typeof Payload.RequestIdentifier === "string" &&
-			Object.prototype.hasOwnProperty.call(Payload, "Payload")
+			Object.prototype.hasOwnProperty.call(Payload, "Payload") &&
+			(Payload.Payload === null || typeof Payload.Payload === "object")
 		) {
 			return {
 				Body: Payload.Payload ?? {},
 
-				RequestIdentifier: Payload.RequestIdentifier,
+				RequestIdentifier:
+					typeof Payload.RequestIdentifier === "string"
+						? Payload.RequestIdentifier
+						: undefined,
 			};
 		}
 

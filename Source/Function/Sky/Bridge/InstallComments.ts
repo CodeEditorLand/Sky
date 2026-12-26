@@ -63,6 +63,14 @@
  *   `cel:comments:toggle-reaction` (`ExtHostComments$toggleReaction`, answers
  *   `cel:comments:reaction-toggled`). Each command event detail is the reverse
  *   route payload (`{ controllerHandle, ... }`).
+ * - A failed `ExtHostComments$*` request/notification (for example a
+ *   structured `ProviderGap` from Mountain's provider proactor) is normalized
+ *   through `NormalizeBridgeError`, reported to Mountain's dev log and
+ *   dispatched as `cel:comments:error` (`{ error, method, outcome: "Degraded" }`);
+ *   workbench controller callbacks (`createCommentThreadTemplate`,
+ *   `toggleReaction`, `updateCommentThreadTemplate`) reject with the original
+ *   error instead of resolving `undefined`. Commenting-range fetches still
+ *   degrade to an empty range set after reporting the structured error.
  * - Commenting ranges: the bridge `ICommentController.getDocumentComments`
  *   requests `ExtHostComments$provideCommentingRanges` through `cocoon:request`
  *   with `[controllerHandle, uriComponents]` (the compiled ext host
@@ -98,7 +106,8 @@
  *   commenting ranges) after the listener registers; when that command is
  *   unavailable or fails, the mirror starts empty unless a seed is supplied
  *   through `__CEL_COMMENTS_SEED__`/`cel:comments:seed`, and then holds every
- *   change observed after registration. A snapshot fetch is retried on
+ *   change observed after registration. A failed snapshot fetch dispatches
+ *   `cel:comments:error`. A snapshot fetch is retried on
  *   `cel:services-ready` and can be forced with `cel:comments:refresh`.
  *   Controller `id`/`label`/`extensionId` default to the Mountain handle when
  *   the event carries no metadata (`CommentsProvider` trait registrations
@@ -159,6 +168,12 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
+
+import ToMountain from "./Diagnostic.js";
+
+import NormalizeBridgeError, {
+	type StructuredBridgeError,
+} from "./StructuredError.js";
 
 /** Minimal `ICommentService` subset the bridge writes to. */
 interface CommentServiceLike {
@@ -269,7 +284,36 @@ const CommentServiceOf = (): CommentServiceLike | undefined => {
 	}
 };
 
-/** Sends one `cocoon:request` and resolves `undefined` when unavailable. */
+/**
+ * Reports one failed comments-provider request as a structured outcome: logs
+ * the normalized error and dispatches `cel:comments:error` so consumers see
+ * the provider gap instead of a silent `undefined`.
+ */
+const ReportCommentsError = (
+	Method: string,
+
+	Error: unknown,
+): StructuredBridgeError => {
+	const Structured = NormalizeBridgeError(Error, Method);
+
+	ToMountain(
+		"sky-bridge",
+
+		`comments bridge ${Method} failed: ${Structured.message}`,
+	);
+
+	DispatchDOM("cel:comments:error", {
+		error: Structured,
+
+		method: Method,
+
+		outcome: "Degraded",
+	});
+
+	return Structured;
+};
+
+/** Sends one `cocoon:request`, reports structured failures and rethrows them. */
 const CocoonRequest = async (
 	Method: string,
 
@@ -278,19 +322,23 @@ const CocoonRequest = async (
 	try {
 		const Call = HostInvoke();
 
-		if (!Call) return undefined;
+		if (!Call) {
+			throw new Error(`comments bridge has no host invoke for ${Method}`);
+		}
 
 		return await Call("MountainIPCInvoke", {
 			method: "cocoon:request",
 
 			params: [Method, Payload],
 		});
-	} catch {
-		return undefined;
+	} catch (Error) {
+		ReportCommentsError(Method, Error);
+
+		throw Error;
 	}
 };
 
-/** Sends one `cocoon:notify` and resolves `undefined` when unavailable. */
+/** Sends one `cocoon:notify`, reports structured failures and rethrows them. */
 const CocoonNotify = async (
 	Method: string,
 
@@ -299,15 +347,19 @@ const CocoonNotify = async (
 	try {
 		const Call = HostInvoke();
 
-		if (!Call) return undefined;
+		if (!Call) {
+			throw new Error(`comments bridge has no host invoke for ${Method}`);
+		}
 
 		return await Call("MountainIPCInvoke", {
 			method: "cocoon:notify",
 
 			params: [Method, Payload],
 		});
-	} catch {
-		return undefined;
+	} catch (Error) {
+		ReportCommentsError(Method, Error);
+
+		throw Error;
 	}
 };
 
@@ -980,7 +1032,7 @@ const ControllerBridgeOf = (Controller: CommentControllerMirror): any => ({
 			Number(Controller.handle),
 
 			Number(ThreadHandle) || ThreadHandle,
-		]);
+		]).catch(() => {});
 	},
 	extensionId: Controller.extensionId || undefined,
 	get features() {
@@ -1378,8 +1430,9 @@ const FetchSnapshot = async (): Promise<void> => {
 
 			ApplySeed(Answer, true);
 		}
-	} catch {
-		/* swallow - the mirror still holds observed events */
+	} catch (Error) {
+		/* The mirror still holds observed events, but report the gap. */
+		ReportCommentsError("sky:comments:snapshot", Error);
 	}
 };
 
@@ -1639,9 +1692,11 @@ export default async (Dependencies: {
 					"ExtHostComments$provideCommentingRanges",
 
 					(Event as CustomEvent).detail ?? {},
-				).then((Answer) =>
-					DispatchDOM("cel:comments:commenting-ranges", Answer),
-				);
+				)
+					.then((Answer) =>
+						DispatchDOM("cel:comments:commenting-ranges", Answer),
+					)
+					.catch(() => {});
 			},
 		);
 
@@ -1653,7 +1708,7 @@ export default async (Dependencies: {
 					"ExtHostComments$createCommentThreadTemplate",
 
 					(Event as CustomEvent).detail ?? {},
-				);
+				).catch(() => {});
 			},
 		);
 
@@ -1665,7 +1720,7 @@ export default async (Dependencies: {
 					"ExtHostComments$updateCommentThreadTemplate",
 
 					(Event as CustomEvent).detail ?? {},
-				);
+				).catch(() => {});
 			},
 		);
 
@@ -1677,7 +1732,7 @@ export default async (Dependencies: {
 					"ExtHostComments$updateCommentThread",
 
 					(Event as CustomEvent).detail ?? {},
-				);
+				).catch(() => {});
 			},
 		);
 
@@ -1689,7 +1744,7 @@ export default async (Dependencies: {
 					"ExtHostComments$deleteCommentThread",
 
 					(Event as CustomEvent).detail ?? {},
-				);
+				).catch(() => {});
 			},
 		);
 
@@ -1701,7 +1756,7 @@ export default async (Dependencies: {
 					"ExtHostComments$setActiveComment",
 
 					(Event as CustomEvent).detail ?? {},
-				);
+				).catch(() => {});
 			},
 		);
 
@@ -1713,9 +1768,11 @@ export default async (Dependencies: {
 					"ExtHostComments$toggleReaction",
 
 					(Event as CustomEvent).detail ?? {},
-				).then((Answer) =>
-					DispatchDOM("cel:comments:reaction-toggled", Answer),
-				);
+				)
+					.then((Answer) =>
+						DispatchDOM("cel:comments:reaction-toggled", Answer),
+					)
+					.catch(() => {});
 			},
 		);
 	}

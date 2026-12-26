@@ -276,4 +276,149 @@ describe("comments bridge behavior", () => {
 			expect(CommentsProvider, Marker).toContain(Marker);
 		}
 	});
+
+	it("reports structured provider errors and rejects workbench comment callbacks", async () => {
+		const { Dispatched, Window } = InstallFakeDOM();
+
+		const Structured = Object.assign(
+			new Error("Renderer:Remote:-32000:provider gap"),
+
+			{
+				Code: -32000,
+
+				DataJSON: {
+					detail: "no provider is registered",
+
+					method: "ExtHostComments$toggleReaction",
+				},
+
+				Detail: "no provider is registered",
+
+				Message: "provider gap",
+
+				Method: "ExtHostComments$toggleReaction",
+
+				name: "RendererRpcError",
+			},
+		);
+
+		InstallFakeTauri((Command, Args) => {
+			if (
+				Command === "MountainIPCInvoke" &&
+				Args?.method === "sky:comments:snapshot"
+			) {
+				return {
+					activeThread: {
+						controllerHandle: "c-error",
+
+						threadHandle: "t-error",
+					},
+
+					controllers: [{ handle: "c-error", label: "Comments" }],
+
+					threads: [
+						{
+							controllerHandle: "c-error",
+
+							thread: { label: "Thread one" },
+
+							threadHandle: "t-error",
+						},
+					],
+				};
+			}
+
+			if (
+				Command === "MountainIPCInvoke" &&
+				Args?.method === "cocoon:request"
+			) {
+				throw Structured;
+			}
+
+			return undefined;
+		});
+
+		const CommentService = {
+			registerCommentController: vi.fn(),
+
+			setActiveCommentAndThread: vi.fn(),
+
+			setCurrentCommentThread: vi.fn(),
+
+			setWorkspaceComments: vi.fn(),
+
+			unregisterCommentController: vi.fn(),
+
+			updateCommentingRanges: vi.fn(),
+
+			updateComments: vi.fn(),
+		};
+
+		InstallFakeServices({ Comment: CommentService, URI: CreateFakeURI() });
+
+		const Bridge = CreateFakeBridge();
+
+		await InstallComments({ Register: Bridge.Register });
+
+		const Controller = CommentService.registerCommentController.mock
+			.calls[0]![1] as {
+			toggleReaction: (
+				Uri: unknown,
+
+				Thread: unknown,
+
+				Comment: unknown,
+
+				Reaction: unknown,
+			) => Promise<void>;
+		};
+
+		await expect(
+			Controller.toggleReaction(
+				{ path: "/a.ts", scheme: "file" },
+
+				{ commentThreadHandle: 1 },
+
+				{},
+
+				"thumbsup",
+			),
+		).rejects.toBe(Structured);
+
+		Window.Dispatch("cel:comments:provide-commenting-ranges", {
+			controllerHandle: "c-error",
+		});
+
+		await Flush();
+
+		const ErrorEvent = Dispatched.filter(
+			(Event) =>
+				Event.Target === "window" &&
+				Event.Type === "cel:comments:error",
+		).at(-1);
+
+		expect(ErrorEvent?.Detail).toMatchObject({
+			error: {
+				code: -32000,
+
+				data: {
+					detail: "no provider is registered",
+
+					method: "ExtHostComments$toggleReaction",
+				},
+
+				detail: "no provider is registered",
+
+				message: "provider gap",
+
+				method: "ExtHostComments$toggleReaction",
+
+				name: "RendererRpcError",
+			},
+
+			method: "ExtHostComments$provideCommentingRanges",
+
+			outcome: "Degraded",
+		});
+	});
 });

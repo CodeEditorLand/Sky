@@ -119,7 +119,7 @@ const SplitCommandLine = (Line: string): string[] => {
 	let HasToken = false;
 
 	for (let Index = 0; Index < Line.length; Index += 1) {
-		const Char = Line[Index];
+		const Char = Line.charAt(Index);
 
 		if (Quote !== null) {
 			if (Char === Quote) {
@@ -397,7 +397,7 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 
 				if (Unresolved.length > 0) {
 					try {
-						const Resolver = Services?.ConfigurationResolver;
+						const Resolver = Services?.["ConfigurationResolver"];
 
 						if (
 							typeof Resolver?.resolveWithInteraction ===
@@ -441,7 +441,7 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 		}
 
 		try {
-			const Resolver = Services?.ConfigurationResolver;
+			const Resolver = Services?.["ConfigurationResolver"];
 
 			if (
 				typeof Resolver?.resolveWithInteraction === "function" &&
@@ -487,7 +487,7 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 
 	uriProvider: (Path: string) => {
 		try {
-			const URI = Services?.URI;
+			const URI = Services?.["URI"];
 
 			if (typeof URI?.file === "function") return URI.file(Path);
 
@@ -976,7 +976,7 @@ const ResolveProblemMatcherRegistry = async (
 	Services: ServicesBag,
 ): Promise<any> => {
 	try {
-		const Exposed = Services?.ProblemMatcherRegistry;
+		const Exposed = Services?.["ProblemMatcherRegistry"];
 
 		if (Exposed) return Exposed;
 	} catch {
@@ -1090,7 +1090,7 @@ const ReleaseProblemMatcherReady = (
 	const State: any = ((globalThis as any).__CEL_TASK_MATCHER_STATE__ ??= {});
 
 	try {
-		const Exposed = Services?.ProblemMatcherRegistry;
+		const Exposed = Services?.["ProblemMatcherRegistry"];
 
 		if (Exposed) {
 			State.source = "exposed";

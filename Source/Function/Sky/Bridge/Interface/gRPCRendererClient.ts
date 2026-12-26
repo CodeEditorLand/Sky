@@ -17,6 +17,8 @@ export default interface gRPCRendererClient {
 	Notify(Method: string, Params?: unknown): Promise<void>;
 
 	OpenStream?(Handlers?: Record<string, unknown>): {
+		readonly ChannelId?: number;
+
 		Call<T = unknown>(
 			Method: string,
 
@@ -26,6 +28,8 @@ export default interface gRPCRendererClient {
 		): Promise<T>;
 
 		Notify(Method: string, Params?: unknown): Promise<void>;
+
+		Cancel?(CorrelationID: string): void;
 
 		Dispose(): void;
 	};
@@ -38,9 +42,15 @@ export default interface gRPCRendererClient {
 
 			Payload: unknown;
 
-			ChannelID: number;
+			ChannelId: number;
 		}) => void,
 	): { dispose(): void };
+
+	Cancel?(CorrelationIDOrIdentifier: string | number): Promise<void>;
+
+	IdentifierOf?(CorrelationID: string): number | undefined;
+
+	CorrelationOf?(Identifier: number): string | undefined;
 
 	dispose?(): void;
 }

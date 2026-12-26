@@ -359,11 +359,17 @@ describe("wildcard Monaco language-feature install", () => {
 
 		await Provider.provideDocumentSemanticTokens(Model, "7:3", TokenOf());
 
-		expect(FullCalls[1].params[0].previousResultId).toBe("3");
+		expect(
+			MethodCalls(Invoke, "language:provideSemanticTokens")[1].params[0]
+				.previousResultId,
+		).toBe("3");
 
 		await Provider.provideDocumentSemanticTokens(Model, "8:3", TokenOf());
 
-		expect(FullCalls[2].params[0].previousResultId).toBeUndefined();
+		expect(
+			MethodCalls(Invoke, "language:provideSemanticTokens")[2].params[0]
+				.previousResultId,
+		).toBeUndefined();
 
 		const RangeProvider =
 			Registries["documentRangeSemanticTokensProvider"]!.register.mock
@@ -413,7 +419,13 @@ describe("wildcard Monaco language-feature install", () => {
 			TokenOf(),
 		);
 
-		expect(RangeCalls[1].params[0].previousResultId).toBe("0");
+		expect(
+			MethodCalls(
+				Invoke,
+
+				"language:provideDocumentRangeSemanticTokens",
+			)[1].params[0].previousResultId,
+		).toBe("0");
 	});
 
 	it("inflates compressed completion DTOs and stamps the provider handle", async () => {
@@ -596,8 +608,8 @@ describe("wildcard Monaco language-feature install", () => {
 			"interface CelWorkspaceSymbolProviderRegistryLike {",
 		);
 
-		expect(ServicesSource).toContain(
-			"register(Provider: unknown): { dispose(): void };",
+		expect(ServicesSource).toMatch(
+			/register\(Provider: unknown\): \{\s*dispose\(\): void;\s*\};/,
 		);
 
 		expect(

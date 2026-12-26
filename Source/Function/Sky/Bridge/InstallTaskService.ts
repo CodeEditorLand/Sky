@@ -12,6 +12,7 @@
  * - Problem-matcher ready gate: `AbstractTaskService` awaits `ProblemMatcherRegistry.onReady()` in `getWorkspaceTasks()` (`_computeWorkspaceFolderTasks`), `_executeTask()` and `_reRunTaskCommand()`. In Land the workbench never invokes the `problemMatchers` / `problemPatterns` extension-point handlers (`ExtensionsRegistry` users stay `null`), so `readyPromise` stays pending forever and all three paths hang even after `hasTaskSystemInfo` / `_jsonTasksSupported` / `_tasksReconnected` are fixed. `ReleaseProblemMatcherReady` replaces `readyPromise` with a race of the original promise and a 1500 ms timeout, so task listing, picker and execution proceed with the built-in matchers; if extension-point processing starts working the original promise still wins when it settles first. Because `getWorkspaceTasks()` caches `_workspaceTasksPromise`, the bootstrap also clears `TaskService._workspaceTasksPromise` when it releases the gate so a promise cached against the old pending `readyPromise` is recomputed. The registry comes from `__CEL_SERVICES__.ProblemMatcherRegistry` (exposed by `CELExposeAccessor`) or, when the packaged accessor predates that exposure, from a runtime `import()` of the already-loaded workbench module at `<origin>/Static/Application/vs/workbench/contrib/tasks/common/problemMatcher.js`; `__CEL_TASK_MATCHER_STATE__` records `{ source: "exposed"|"imported"|"missing", released, cacheCleared }`.
  * - `Terminal.createTerminal` is wrapped once: VS Code's `IShellLaunchConfig` carries `executable` / `args` / `cwd` / `env`, while Mountain's `localPty:createProcess` -> `TerminalStateDTO::Create` reads `shellPath` / `shellArgs` / `cwd` / `env`. Without translation Mountain ignores the executable and argument list and spawns the default shell with no command, so a task terminal would never run its command line. The wrapper copies `executable` -> `shellPath`, `args` -> `shellArgs` (arrays copied; a Windows joined string is split quote-aware into argv tokens), normalizes a URI `cwd` to its `fsPath` string and normalizes `env` to a string map (`null`/`undefined` entries dropped) so the task command, working directory and environment reach Mountain's create payload, leaving `customPtyImplementation`, extension terminals and already-adapted configs untouched. It never mutates the caller's object. Because `__CEL_SERVICES__.Terminal` is VS Code's delayed-service `Proxy` (`InstantiationService`), whose `get` caches `obj[key].bind(obj)` on its target and whose `set` writes the underlying instance, the wrapper first deletes the cached `createTerminal` entry from the proxy target and then assigns the wrapper through `set`; without that, reads keep returning the cached bound original and the adapter is inert.
  * - Task lifecycle: `ITaskService.onDidStateChange` is subscribed once. `Start` sends `cocoon:notify` `ExtHostTaskService$onDidStartTask` with `[executionDTO, terminalId, definitionDTO]` (three elements so Cocoon's `startId` defaults to the execution id), `ProcessStarted` -> `$onDidStartTaskProcess` `{ id, processId }`, `ProcessEnded` -> `$onDidEndTaskProcess` `{ id, exitCode }`, `End`/`Terminated` (deduplicated per task+terminal) -> `$onDidEndTask` `[executionDTO]` plus a `sky://task/completed` Tauri event (`plugin:event|emit` `{ exitCode, id: 0, name, state: "ended", taskId }`), and `ProblemMatcherStarted`/`ProblemMatcherEnded`/`ProblemMatcherFoundErrors` -> `$onDidStartTaskProblemMatchers` / `$onDidEndTaskProblemMatchers`. The execution/task DTOs mirror vanilla `MainThreadTask` (`TaskDTO.from`: `_id`, `name`, `definition`, `source`, runtime `execution`, `presentationOptions`, `isBackground`, `problemMatchers`, `hasDefinedMatchers`, `runOptions`, `group`, `detail`) so Cocoon's `ExtHostTask.$onDidStartTask` revives a valid `vscode.Task` and fires `vscode.tasks.onDidStartTask` / `onDidEndTask` / process and problem-matcher events. `sky://task/completed` is emitted from the renderer through Tauri's event plugin (the capability grants `core:event:allow-emit`), so Sky's own `sky://task/completed` listener (`InstallDeadChannelListeners`) relays `cel:task:completed` exactly once; when Tauri emit is unavailable or rejects, the bridge relays `cel:task:completed` directly instead.
+ * - Custom-execution provider tasks mirror vanilla `MainThreadTask`: `CustomExecutionAccepted` (or `Start` for a task whose runtime is `CustomExecution`) reserves one start per workbench task, sends `ExtHostTaskService$onWillStartTask` with `[taskId, startId]`, and passes that `startId` as the fourth `$onDidStartTask` argument; `CustomExecutionFinished`/`End`/`Terminated` ends the reservation through `$onDidEndTask` `[executionDTO, startId]` (once per run). JSON shell/process tasks keep the three-argument start and execution-id end shape.
  * - Re-runs are idempotent: flags live on the service / terminal instances (`__CEL_TASK_BOOTSTRAP__`, `__CEL_TASK_LAUNCH_ADAPTED__`, `__CEL_TASK_RECONNECT_SCHEDULED__`), and installation retries until `__CEL_SERVICES__` is published (immediate, `cel:services-ready`, and a bounded 500 ms timer).
  * - `MUST NOT` throw: every service access, wrapper and reverse request is guarded; a missing service leaves the bridge untouched for the next retry.
  *
@@ -20,7 +21,6 @@
  * - Workbench-started tasks are reported to Cocoon through the existing `ExtHostTaskService$onDid*` reverse routes, but Mountain's own task registry (`ApplicationState.Feature.Tasks`) is not updated: Mountain has no route that records a renderer-started task, so `tasks:taskExecutions` / `Task.Fetch` state and Mountain's `Task.Terminate` do not include workbench-run tasks. `sky://task/completed` is a renderer-emitted Tauri event, not a Mountain-originated one (no Mountain state is removed by it).
  * - Process tasks are launched by VS Code's `TerminalTaskSystem` as a terminal child process (through `shellLaunchConfig.executable` / `args`), not through Mountain's `Task.Execute`; `dependsOn` and problem matchers run in the workbench as usual, and their start/end events are forwarded, but Mountain's task registry does not see them.
  * - The `terminalId` forwarded to Cocoon is the workbench terminal instance id; the task terminal is created by the workbench rather than through the ext host's `createTerminal`, so Cocoon's `vscode.tasks.onDidStartTask` event carries `execution.terminal === undefined` (the ext host's terminal map does not know the instance id).
- * - Custom-execution provider tasks (`CustomExecutionAccepted` / `CustomExecutionFinished`) are not forwarded as ext-host start reservations; JSON shell/process tasks and their problem matchers are.
  * - Task-specific `env` is normalized and included in the adapted launch config, but Mountain's `TerminalStateDTO::Create` currently leaves `EnvironmentVariables: None` and `ImplTerminalProvider` never applies `TerminalState.EnvironmentVariables` to `MergedEnvironment`, so the map only takes effect once Mountain parses/applies `OptionsValue.env` (a Mountain-side change outside Sky's scope).
  * - The quote-aware string splitter is best-effort for Windows command lines; array args pass through unchanged. Configs that already carry `shellPath` / `shellArgs` keep their explicit values.
  * - The reconnect fallback assumes the task service's `_tasksReconnected` / `_onDidReconnectToTasks` fields exist on the built `AbstractTaskService`; when renamed they are absent and the fallback is a no-op.
@@ -739,12 +739,100 @@ const TaskDTOOf = (Task: any): any => {
 	return DTO;
 };
 
+/** One reserved custom-execution start, keyed by the workbench Task object. */
+interface TaskStart {
+	id: string;
+
+	execution: any;
+}
+
 /** Per-task-service dedupe state for `End`/`Terminated` forwarding. */
 interface TaskLifecycleState {
 	ended: globalThis.Set<string>;
 
 	exitCodes: globalThis.Map<string, number | undefined>;
+
+	taskStarts: globalThis.Map<object, TaskStart>;
 }
+
+/** Mints a start id for one custom-execution reservation. */
+const NewStartID = (): string => {
+	try {
+		const Random = globalThis.crypto?.randomUUID?.();
+
+		if (typeof Random === "string" && Random.length > 0) return Random;
+	} catch {
+		/* fall back to a counter-based id */
+	}
+
+	return `task-start-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+};
+
+/** Whether a workbench task runs an extension-provided `CustomExecution`. */
+const IsCustomExecutionTask = (Task: any): boolean => {
+	try {
+		if (Task?.command?.runtime === 3) return true;
+
+		return (
+			TaskExecutionCommandOf(Task?.command ?? {})?.customExecution !==
+			undefined
+		);
+	} catch {
+		return false;
+	}
+};
+
+/**
+ * Reserves one custom-execution start for `Task` and tells the ext host
+ * through `$onWillStartTask`; a second event for the same run reuses it.
+ */
+const ReserveCustomExecution = (
+	Task: any,
+
+	State: TaskLifecycleState,
+
+	Execution: () => any,
+): TaskStart => {
+	const Existing = State.taskStarts.get(Task);
+
+	if (Existing) return Existing;
+
+	const Starting: TaskStart = { execution: Execution(), id: NewStartID() };
+
+	State.taskStarts.set(Task, Starting);
+
+	CocoonNotify("ExtHostTaskService$onWillStartTask", [
+		Starting.execution.id,
+
+		Starting.id,
+	]);
+
+	return Starting;
+};
+
+/**
+ * Ends a reserved custom-execution start through `$OnDidEndTask` with the
+ * reserved `startId`; a task without a reservation is left to the caller.
+ */
+const EndCustomExecution = (
+	Task: any,
+
+	State: TaskLifecycleState,
+): boolean => {
+	const Starting = State.taskStarts.get(Task);
+
+	if (!Starting) return false;
+
+	State.taskStarts.delete(Task);
+
+	CocoonNotify("ExtHostTaskService$onDidEndTask", [
+		Starting.execution,
+
+		Starting.id,
+	]);
+
+	return true;
+};
 
 /**
  * Emits `sky://task/completed` through Tauri so every listener (including Sky's
@@ -820,15 +908,48 @@ const ForwardTaskEvent = (
 
 				State.exitCodes.delete(TaskID);
 
-				// Three positional args only: Cocoon defaults `startId` to the
-				// execution id; a JSON `null` in slot 3 would defeat that default.
-				CocoonNotify("ExtHostTaskService$onDidStartTask", [
-					Execution(),
+				if (IsCustomExecutionTask(Task)) {
+					const Starting = ReserveCustomExecution(
+						Task,
 
-					TerminalID,
+						State,
 
-					TaskDefinitionOf(Task),
-				]);
+						Execution,
+					);
+
+					CocoonNotify("ExtHostTaskService$onDidStartTask", [
+						Execution(),
+
+						TerminalID,
+
+						TaskDefinitionOf(Task),
+
+						Starting.id,
+					]);
+				} else {
+					// Three positional args only: Cocoon defaults `startId` to
+					// the execution id; a JSON `null` in slot 3 would defeat
+					// that default.
+					CocoonNotify("ExtHostTaskService$onDidStartTask", [
+						Execution(),
+
+						TerminalID,
+
+						TaskDefinitionOf(Task),
+					]);
+				}
+
+				break;
+			}
+
+			case "customExecutionAccepted": {
+				ReserveCustomExecution(Task, State, Execution);
+
+				break;
+			}
+
+			case "customExecutionFinished": {
+				EndCustomExecution(Task, State);
 
 				break;
 			}
@@ -898,7 +1019,13 @@ const ForwardTaskEvent = (
 
 				State.ended.add(Key);
 
-				CocoonNotify("ExtHostTaskService$onDidEndTask", [Execution()]);
+				if (IsCustomExecutionTask(Task)) {
+					EndCustomExecution(Task, State);
+				} else {
+					CocoonNotify("ExtHostTaskService$onDidEndTask", [
+						Execution(),
+					]);
+				}
 
 				EmitTaskCompleted({
 					exitCode: State.exitCodes.get(TaskID),
@@ -943,6 +1070,8 @@ const SubscribeTaskLifecycle = (TaskSvc: any): void => {
 			ended: new globalThis.Set<string>(),
 
 			exitCodes: new globalThis.Map<string, number | undefined>(),
+
+			taskStarts: new globalThis.Map<object, TaskStart>(),
 		};
 
 		TaskSvc.__CEL_TASK_LIFECYCLE__ = State;

@@ -974,6 +974,185 @@ describe("InstallTaskService bootstrap", () => {
 		expect(Emits[0].Args.payload.exitCode).toBeUndefined();
 	});
 
+	it("reserves and ends a custom-execution task start with the vanilla startId shape", async () => {
+		const { Calls } = InstallFakeTauri(async (Command) => {
+			if (Command === "plugin:event|emit") return null;
+
+			if (Command === "MountainIPCInvoke") return null;
+
+			return undefined;
+		});
+
+		const { Service: TaskService } = CreateFakeTaskService();
+
+		const Terminal = CreateFakeTerminalService();
+
+		InstallFakeServices({ TaskService, Terminal });
+
+		InstallTaskServiceBootstrap();
+
+		const { Task } = CreateFakeTask();
+
+		const CustomTask = {
+			...Task,
+
+			command: {
+				...Task.command,
+
+				name: "extension custom execution",
+
+				runtime: 3,
+			},
+		};
+
+		TaskService.Emit(MakeTaskEvent(CustomTask, "customExecutionAccepted"));
+
+		TaskService.Emit(
+			MakeTaskEvent(CustomTask, "start", { terminalId: 7 }),
+		);
+
+		TaskService.Emit(
+			MakeTaskEvent(CustomTask, "customExecutionFinished"),
+		);
+
+		// `End` after `CustomExecutionFinished` must not send a second end.
+		TaskService.Emit(MakeTaskEvent(CustomTask, "end"));
+
+		await Flush();
+
+		const Notify = Calls.filter(
+			(Call) =>
+				Call.Command === "MountainIPCInvoke" &&
+				Call.Args?.method === "cocoon:notify",
+		).map((Call) => ({
+			method: Call.Args.params[0],
+
+			payload: Call.Args.params[1],
+		}));
+
+		expect(Notify.map((Each) => Each.method)).toEqual([
+			"ExtHostTaskService$onWillStartTask",
+
+			"ExtHostTaskService$onDidStartTask",
+
+			"ExtHostTaskService$onDidEndTask",
+		]);
+
+		const WillStart = Notify[0].payload;
+
+		expect(WillStart[0]).toBe("scratch.run-all.tests");
+
+		expect(typeof WillStart[1]).toBe("string");
+
+		expect(WillStart[1].length).toBeGreaterThan(0);
+
+		const StartID = WillStart[1];
+
+		const Start = Notify[1].payload;
+
+		expect(Start.length).toBe(4);
+
+		expect(Start[0].id).toBe("scratch.run-all.tests");
+
+		expect(Start[0].task.execution).toEqual({
+			customExecution: "customExecution",
+		});
+
+		expect(Start[1]).toBe(7);
+
+		expect(Start[3]).toBe(StartID);
+
+		const End = Notify[2].payload;
+
+		expect(End.length).toBe(2);
+
+		expect(End[0].id).toBe("scratch.run-all.tests");
+
+		expect(End[1]).toBe(StartID);
+
+		const Emits = Calls.filter(
+			(Call) => Call.Command === "plugin:event|emit",
+		);
+
+		expect(Emits.length).toBe(1);
+
+		expect(Emits[0].Args.payload).toMatchObject({
+			state: "ended",
+
+			taskId: "scratch.run-all.tests",
+		});
+	});
+
+	it("reserves a custom-execution start on Start and ends once on Terminated", async () => {
+		const { Calls } = InstallFakeTauri(async (Command) => {
+			if (Command === "plugin:event|emit") return null;
+
+			if (Command === "MountainIPCInvoke") return null;
+
+			return undefined;
+		});
+
+		const { Service: TaskService } = CreateFakeTaskService();
+
+		const Terminal = CreateFakeTerminalService();
+
+		InstallFakeServices({ TaskService, Terminal });
+
+		InstallTaskServiceBootstrap();
+
+		const { Task } = CreateFakeTask();
+
+		const CustomTask = {
+			...Task,
+
+			command: { ...Task.command, runtime: 3 },
+		};
+
+		// No `CustomExecutionAccepted` first: `Start` itself reserves.
+		TaskService.Emit(
+			MakeTaskEvent(CustomTask, "start", { terminalId: 4 }),
+		);
+
+		// A duplicate accepted event reuses the reservation.
+		TaskService.Emit(MakeTaskEvent(CustomTask, "customExecutionAccepted"));
+
+		TaskService.Emit(
+			MakeTaskEvent(CustomTask, "terminated", { terminalId: 4 }),
+		);
+
+		TaskService.Emit(MakeTaskEvent(CustomTask, "end"));
+
+		await Flush();
+
+		const Notify = Calls.filter(
+			(Call) =>
+				Call.Command === "MountainIPCInvoke" &&
+				Call.Args?.method === "cocoon:notify",
+		).map((Call) => ({
+			method: Call.Args.params[0],
+
+			payload: Call.Args.params[1],
+		}));
+
+		expect(Notify.map((Each) => Each.method)).toEqual([
+			"ExtHostTaskService$onWillStartTask",
+
+			"ExtHostTaskService$onDidStartTask",
+
+			"ExtHostTaskService$onDidEndTask",
+		]);
+
+		const StartID = Notify[0].payload[1];
+
+		expect(Notify[1].payload.length).toBe(4);
+
+		expect(Notify[1].payload[3]).toBe(StartID);
+
+		expect(Notify[2].payload.length).toBe(2);
+
+		expect(Notify[2].payload[1]).toBe(StartID);
+	});
+
 	it("relays cel:task:completed directly when Tauri emit is unavailable", async () => {
 		const { Dispatched } = InstallFakeDOM();
 

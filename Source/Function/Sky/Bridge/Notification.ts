@@ -40,9 +40,7 @@ export const ResolveMessageText = (
 
 	if (RawMessage) return RawMessage;
 
-	const RawDetail = TrimmedText(Detail);
-
-	return RawDetail || FALLBACK_MESSAGE;
+	return TrimmedText(Detail) || FALLBACK_MESSAGE;
 };
 
 /**

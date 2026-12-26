@@ -280,7 +280,7 @@ const InstallCustomEditorHarness = async (
 
 	const Focus = vi.fn();
 
-	const Services: Record<string, unknown> = {
+	InstallFakeServices({
 		CustomEditor: {
 			models: { add: vi.fn(async () => ({ dispose: vi.fn() })) },
 
@@ -304,9 +304,7 @@ const InstallCustomEditorHarness = async (
 				return { dispose: vi.fn() };
 			}),
 		},
-	};
-
-	InstallFakeServices(Services);
+	} satisfies Record<string, unknown>);
 
 	const Calls: Array<{ Args: any; Command: string }> = [];
 

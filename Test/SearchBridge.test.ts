@@ -110,13 +110,13 @@ describe("Sky AI settings-search bridge", () => {
 			Provider.searchSettings("query", undefined, TokenOf()),
 		).rejects.toBe(Structured);
 
-		const ErrorEvent = Dispatched.find(
-			(Event) =>
-				Event.Target === "window" &&
-				Event.Type === "cel:ai-settings:error",
-		);
-
-		expect(ErrorEvent?.Detail).toMatchObject({
+		expect(
+			Dispatched.find(
+				(Event) =>
+					Event.Target === "window" &&
+					Event.Type === "cel:ai-settings:error",
+			)?.Detail,
+		).toMatchObject({
 			error: {
 				code: -32000,
 

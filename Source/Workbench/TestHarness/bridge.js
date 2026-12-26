@@ -40,24 +40,6 @@ const BASE = new URL("./", import.meta.url).href; // .../Static/Application/vs/l
 
 const state = { inventory: null, last: null, seq: 0 };
 
-function layerOf(moduleId) {
-	const segments = String(moduleId).split("/");
-
-	const index = segments.indexOf("test");
-
-	const next = index >= 0 ? (segments[index + 1] ?? "") : "";
-
-	if (next === "common" || next === "browser" || next === "node") {
-		return next;
-	}
-
-	if (next.startsWith("electron")) {
-		return "electron";
-	}
-
-	return "unknown";
-}
-
 function timeoutOf(opts) {
 	const number = Number(opts && opts.timeout_ms);
 
@@ -92,7 +74,23 @@ function errorReport(module, error, started) {
 
 		host: "workbench-iframe",
 
-		layer: layerOf(String(module)),
+		layer: ((moduleId) => {
+			const segments = String(moduleId).split("/");
+
+			const index = segments.indexOf("test");
+
+			const next = index >= 0 ? (segments[index + 1] ?? "") : "";
+
+			if (next === "common" || next === "browser" || next === "node") {
+				return next;
+			}
+
+			if (next.startsWith("electron")) {
+				return "electron";
+			}
+
+			return "unknown";
+		})(String(module)),
 
 		module: String(module),
 

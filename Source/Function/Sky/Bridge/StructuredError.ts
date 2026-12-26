@@ -69,9 +69,6 @@ export interface StructuredBridgeError {
 	readonly coverage?: StructuredCoverageReport;
 }
 
-const CoveragePattern =
-	/^IPC coverage unavailable: method='(?<Method>.*?)' route=(?<Route>\S+) requested=(?<Requested>\S+) fell_back=(?<FellBack>true|false) reason='(?<Reason>.*)' confidence=(?<Confidence>\S+) channel=(?<Channel>\S+) claim=(?<Claim>\S+) water_gap=(?<WaterGap>\S+) priority=(?<Priority>\S+) flags=0x(?<Flags>[0-9A-Fa-f]+) gap_total=(?<GapTotal>\d+)$/;
-
 /** Read one unknown value as a property bag without throwing on primitives. */
 const AsRecord = (Value: unknown): Record<string, any> | undefined =>
 	Value !== null && typeof Value === "object"
@@ -80,7 +77,10 @@ const AsRecord = (Value: unknown): Record<string, any> | undefined =>
 
 /** Parse Mountain's structured coverage-gap rejection text. */
 const ParseCoverage = (Message: string): StructuredCoverageReport | null => {
-	const Match = CoveragePattern.exec(Message);
+	const Match =
+		/^IPC coverage unavailable: method='(?<Method>.*?)' route=(?<Route>\S+) requested=(?<Requested>\S+) fell_back=(?<FellBack>true|false) reason='(?<Reason>.*)' confidence=(?<Confidence>\S+) channel=(?<Channel>\S+) claim=(?<Claim>\S+) water_gap=(?<WaterGap>\S+) priority=(?<Priority>\S+) flags=0x(?<Flags>[0-9A-Fa-f]+) gap_total=(?<GapTotal>\d+)$/.exec(
+			Message,
+		);
 
 	if (!Match?.groups) return null;
 

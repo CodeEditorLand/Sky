@@ -194,9 +194,7 @@ describe("Notification toast fallbacks", () => {
 		for (const Message of ["", "   ", undefined as unknown as string]) {
 			Show("info", Message);
 
-			const Toast = Body.children.at(-1)!;
-
-			expect(Toast.textContent).toBe(FALLBACK_MESSAGE);
+			expect(Body.children.at(-1)!.textContent).toBe(FALLBACK_MESSAGE);
 		}
 	});
 
@@ -211,9 +209,7 @@ describe("Notification toast fallbacks", () => {
 
 		Show("warning", "Choose", ["", "   ", "Retry"], OnAction);
 
-		const Toast = Body.children[0]!;
-
-		const ActionBar = Toast.children[0]!;
+		const ActionBar = Body.children[0]!.children[0]!;
 
 		expect(ActionBar.children.map((Each) => Each.textContent)).toEqual([
 			"OK",
@@ -274,9 +270,7 @@ describe("InstallSimpleRelays NotificationShow fallbacks", () => {
 
 		InstallFakeServices({ Dialog: { prompt: Prompt } });
 
-		const Handlers = await RegisterHandlers();
-
-		const Show = Handlers.get("sky://notification/show")!;
+		const Show = (await RegisterHandlers()).get("sky://notification/show")!;
 
 		Show({
 			detail: "Disk is full",
@@ -335,9 +329,7 @@ describe("InstallSimpleRelays NotificationShow fallbacks", () => {
 
 		InstallFakeServices({ Notification: { notify: Notify } });
 
-		const Handlers = await RegisterHandlers();
-
-		const Show = Handlers.get("sky://notification/show")!;
+		const Show = (await RegisterHandlers()).get("sky://notification/show")!;
 
 		Show({ detail: "Disk is full", message: "", severity: "error" });
 
@@ -393,9 +385,9 @@ describe("InstallUIRequests message fallbacks", () => {
 
 		InstallFakeServices({ Dialog: { prompt: Prompt } });
 
-		const Handlers = await RegisterHandlers(vi.fn(), Resolve);
-
-		const Handle = Handlers.get("sky://ui/show-message-request")!;
+		const Handle = (await RegisterHandlers(vi.fn(), Resolve)).get(
+			"sky://ui/show-message-request",
+		)!;
 
 		Handle({
 			Payload: {
@@ -511,9 +503,9 @@ describe("InstallUIRequests message fallbacks", () => {
 
 		(globalThis as any).window.prompt = Prompt;
 
-		const Handlers = await RegisterHandlers(ShowNotification, Resolve);
-
-		const Handle = Handlers.get("sky://ui/show-message-request")!;
+		const Handle = (await RegisterHandlers(ShowNotification, Resolve)).get(
+			"sky://ui/show-message-request",
+		)!;
 
 		Handle({
 			Payload: {
@@ -596,11 +588,9 @@ describe("InstallUIRequests message fallbacks", () => {
 
 		InstallFakeServices({});
 
-		const Handlers = await RegisterHandlers(ShowNotification, vi.fn());
-
-		const Handle = Handlers.get("sky://ui/show-message-request")!;
-
-		Handle({ detail: "   ", message: "   ", severity: "info" });
+		(await RegisterHandlers(ShowNotification, vi.fn())).get(
+			"sky://ui/show-message-request",
+		)!({ detail: "   ", message: "   ", severity: "info" });
 
 		expect(ShowNotification).toHaveBeenCalledWith(
 			"info",

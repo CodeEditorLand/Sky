@@ -937,7 +937,7 @@ export default async (Dependencies: {
 									RawEdit.newText ??
 									"";
 
-								const NormalizedEdit = {
+								PushTextEdit(URI, {
 									newText: NewText,
 									range: RawRange
 										? {
@@ -969,9 +969,7 @@ export default async (Dependencies: {
 												startLineNumber: 1,
 											},
 									text: NewText,
-								};
-
-								PushTextEdit(URI, NormalizedEdit);
+								});
 							}
 						}
 
@@ -995,21 +993,19 @@ export default async (Dependencies: {
 									? Operations[Operations.length - 1]
 									: undefined;
 
-							const Batch =
-								Last?.kind === "text"
-									? Last.entries
-									: (() => {
-											const Created: TextEntry[] = [];
+							(Last?.kind === "text"
+								? Last.entries
+								: (() => {
+										const Created: TextEntry[] = [];
 
-											Operations.push({
-												entries: Created,
-												kind: "text",
-											});
+										Operations.push({
+											entries: Created,
+											kind: "text",
+										});
 
-											return Created;
-										})();
-
-							Batch.push({
+										return Created;
+									})()
+							).push({
 								edits: Edits,
 								resource: NormalizeURI(Resource),
 							});
@@ -1108,11 +1104,11 @@ export default async (Dependencies: {
 
 				for (const Operation of Operations) {
 					if (Operation.kind === "text") {
-						const Result = await ApplyEntriesToModels(
-							Operation.entries,
-						);
-
-						if (!Result.Applied) AppliedAll = false;
+						if (
+							!(await ApplyEntriesToModels(Operation.entries))
+								.Applied
+						)
+							AppliedAll = false;
 					} else if (!(await ApplyFileOp(Operation.op))) {
 						AppliedAll = false;
 					}

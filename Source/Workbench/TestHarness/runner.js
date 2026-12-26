@@ -40,8 +40,6 @@
 // Because: the upstream tests are Mocha TDD files; running them without a
 // browser test runner or CDP needs only these globals and one report shape.
 
-const SCHEMA = 1;
-
 const TDD_NAMES = [
 	"suite",
 
@@ -114,21 +112,10 @@ function defaultBase() {
 
 /** The URL a compiled test module is imported from, cache-busted by nonce. */
 export function moduleUrl(module, opts = {}) {
-	const base = opts.base || defaultBase();
-
-	const nonce =
+	return `${opts.base || defaultBase()}${module}.js?run=${encodeURIComponent(
 		opts.nonce ||
-		`${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-
-	return `${base}${module}.js?run=${encodeURIComponent(nonce)}`;
-}
-
-function skipError() {
-	const error = new Error("pending");
-
-	error[SKIP] = true;
-
-	return error;
+			`${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+	)}`;
 }
 
 function isSkip(error) {
@@ -162,16 +149,6 @@ function describe(error) {
 	}
 
 	return String(error);
-}
-
-function saveGlobals() {
-	const saved = {};
-
-	for (const name of TDD_NAMES) {
-		saved[name] = Object.getOwnPropertyDescriptor(globalThis, name);
-	}
-
-	return saved;
 }
 
 function restoreGlobals(saved) {
@@ -247,7 +224,13 @@ function makeContext(env, state, testTitle, fullTitle) {
 		},
 
 		skip() {
-			throw skipError();
+			throw (() => {
+				const error = new Error("pending");
+
+				error[SKIP] = true;
+
+				return error;
+			})();
 		},
 
 		test:
@@ -348,9 +331,11 @@ function invoke(fn, context, timeoutMs) {
 }
 
 async function runHook(hook, state, env) {
-	const context = makeContext(env, state, undefined, undefined);
-
-	await invoke(hook.fn, context, env.caseTimeout);
+	await invoke(
+		hook.fn,
+		makeContext(env, state, undefined, undefined),
+		env.caseTimeout,
+	);
 }
 
 function installTdd(root) {
@@ -657,14 +642,22 @@ export async function run(moduleId, opts = {}, deps = {}) {
 
 		pending: 0,
 
-		schema: SCHEMA,
+		schema: 1,
 
 		state: "passed",
 	};
 
 	const importModule = deps.importModule ?? ((url) => import(url));
 
-	const saved = saveGlobals();
+	const saved = (() => {
+		const saved = {};
+
+		for (const name of TDD_NAMES) {
+			saved[name] = Object.getOwnPropertyDescriptor(globalThis, name);
+		}
+
+		return saved;
+	})();
 
 	try {
 		const module = normaliseModule(moduleId);
@@ -681,7 +674,7 @@ export async function run(moduleId, opts = {}, deps = {}) {
 
 		restoreGlobals(saved);
 
-		const env = {
+		await executeSuite(root, {
 			caseTimeout: positive(opts.case_timeout_ms) ?? 5000,
 
 			grep:
@@ -690,9 +683,7 @@ export async function run(moduleId, opts = {}, deps = {}) {
 					: null,
 
 			report,
-		};
-
-		await executeSuite(root, env);
+		});
 
 		if (report.failed > 0) {
 			report.state = "failed";

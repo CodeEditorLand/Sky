@@ -27,24 +27,26 @@ import NormalizeBridgeError, {
 
 describe("Sky structured bridge errors", () => {
 	it("projects a Wind RendererRPCError without losing its structured fields", () => {
-		const Failure = Object.assign(new Error("Renderer:Remote:-32000:gap"), {
-			Code: -32000,
+		expect(
+			NormalizeBridgeError(
+				Object.assign(new Error("Renderer:Remote:-32000:gap"), {
+					Code: -32000,
 
-			DataJSON: {
-				detail: "no provider",
-				method: "ExtHostComments$toggleReaction",
-			},
+					DataJSON: {
+						detail: "no provider",
+						method: "ExtHostComments$toggleReaction",
+					},
 
-			Detail: "no provider",
+					Detail: "no provider",
 
-			Message: "gap",
+					Message: "gap",
 
-			Method: "ExtHostComments$toggleReaction",
+					Method: "ExtHostComments$toggleReaction",
 
-			name: "RendererRpcError",
-		});
-
-		expect(NormalizeBridgeError(Failure)).toEqual({
+					name: "RendererRpcError",
+				}),
+			),
+		).toEqual({
 			code: -32000,
 
 			data: {
@@ -64,37 +66,39 @@ describe("Sky structured bridge errors", () => {
 	});
 
 	it("projects a typed CoverageUnavailableError report", () => {
-		const Failure = Object.assign(new Error("coverage gap"), {
-			Channel: "known:ExtHostComments",
+		expect(
+			NormalizeBridgeError(
+				Object.assign(new Error("coverage gap"), {
+					Channel: "known:ExtHostComments",
 
-			Claim: "Comments",
+					Claim: "Comments",
 
-			Confidence: "Exact",
+					Confidence: "Exact",
 
-			FellBack: true,
+					FellBack: true,
 
-			Flags: 1,
+					Flags: 1,
 
-			GapTotal: 2,
+					GapTotal: 2,
 
-			Method: "cocoon:request",
+					Method: "cocoon:request",
 
-			Priority: "Normal",
+					Priority: "Normal",
 
-			Reason: "missing capability",
+					Reason: "missing capability",
 
-			Requested: "Native",
+					Requested: "Native",
 
-			Route: "Unavailable",
+					Route: "Unavailable",
 
-			WaterGap: "none",
+					WaterGap: "none",
 
-			_tag: "CoverageUnavailableError",
+					_tag: "CoverageUnavailableError",
 
-			name: "CoverageUnavailableError",
-		});
-
-		expect(NormalizeBridgeError(Failure)).toMatchObject({
+					name: "CoverageUnavailableError",
+				}),
+			),
+		).toMatchObject({
 			coverage: {
 				Channel: "known:ExtHostComments",
 
@@ -128,11 +132,11 @@ describe("Sky structured bridge errors", () => {
 	});
 
 	it("parses a raw coverage-unavailable rejection string", () => {
-		const Structured = NormalizeBridgeError(
-			"IPC coverage unavailable: method='file:stat' route=Unavailable requested=Native fell_back=true reason='missing capability' confidence=Exact channel=known:file claim=FileSystem water_gap=none priority=Normal flags=0x1 gap_total=2",
-		);
-
-		expect(Structured).toEqual({
+		expect(
+			NormalizeBridgeError(
+				"IPC coverage unavailable: method='file:stat' route=Unavailable requested=Native fell_back=true reason='missing capability' confidence=Exact channel=known:file claim=FileSystem water_gap=none priority=Normal flags=0x1 gap_total=2",
+			),
+		).toEqual({
 			coverage: {
 				Channel: "known:file",
 

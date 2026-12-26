@@ -188,17 +188,6 @@ export default async (Dependencies: {
 
 		const ThemeColorID = WireThemeIcon?.color?.id;
 
-		const ThemeIcon =
-			ThemeIconID !== undefined
-				? {
-						id: ThemeIconID,
-
-						...(typeof ThemeColorID === "string"
-							? { color: { id: ThemeColorID } }
-							: {}),
-					}
-				: undefined;
-
 		return {
 			accessibilityInformation: Wire["accessibilityInformation"],
 
@@ -226,7 +215,16 @@ export default async (Dependencies: {
 
 			resourceUri: Wire["resourceUri"],
 
-			themeIcon: ThemeIcon,
+			themeIcon:
+				ThemeIconID !== undefined
+					? {
+							id: ThemeIconID,
+
+							...(typeof ThemeColorID === "string"
+								? { color: { id: ThemeColorID } }
+								: {}),
+						}
+					: undefined,
 
 			tooltip: Tooltip,
 		};

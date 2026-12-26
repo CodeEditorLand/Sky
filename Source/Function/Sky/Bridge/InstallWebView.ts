@@ -2323,7 +2323,7 @@ export default async (Dependencies: {
 
 		let Disposed = false;
 
-		const Navigation: any = {
+		return {
 			captureViewState: () => {
 				if (Disposed) return { dispose: () => {} };
 
@@ -2469,16 +2469,14 @@ export default async (Dependencies: {
 
 				if (!PreserveFocus && !Disposed) {
 					try {
-						const Group =
-							Input?.group !== undefined
-								? (
-										globalThis as any
-									).__CEL_SERVICES__?.EditorGroups?.getGroup?.(
-										Input.group,
-									)
-								: undefined;
-
-						Group?.focus?.();
+						(Input?.group !== undefined
+							? (
+									globalThis as any
+								).__CEL_SERVICES__?.EditorGroups?.getGroup?.(
+									Input.group,
+								)
+							: undefined
+						)?.focus?.();
 					} catch {
 						/* focus is best-effort */
 					}
@@ -2498,9 +2496,7 @@ export default async (Dependencies: {
 					}
 				}
 			},
-		};
-
-		return Navigation;
+		} satisfies any;
 	};
 
 	/** Creates and registers one working-copy model for a resolved custom editor. */

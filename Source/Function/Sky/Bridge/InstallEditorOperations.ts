@@ -546,9 +546,7 @@ export default async (Dependencies: {
 		if (CodeEditorEventsAttached) return;
 
 		try {
-			const Services = GetServices();
-
-			const CodeEditorService = (Services as any)?.CodeEditorService;
+			const CodeEditorService = (GetServices() as any)?.CodeEditorService;
 
 			if (
 				typeof CodeEditorService?.onDidChangeActiveCodeEditor !==

@@ -1471,8 +1471,6 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 
 	const InstallerRuns = new Map<string, () => Promise<unknown>>();
 
-	const WIRING_RETRY_DELAY_MS = 250;
-
 	const MAX_WIRING_RETRIES = 40;
 
 	let WiringRetriesLeft = MAX_WIRING_RETRIES;
@@ -2259,7 +2257,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 					`wiring retry failed: ${RetryError instanceof Error ? RetryError.message : String(RetryError)}`,
 				);
 			});
-		}, WIRING_RETRY_DELAY_MS);
+		}, 250);
 
 		(WiringRetryTimer as unknown as { unref?: () => void }).unref?.();
 	};

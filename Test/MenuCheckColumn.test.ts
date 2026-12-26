@@ -28,11 +28,13 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-const PayloadPath =
-	"../../Rest/Configuration/Source/Rewrite/Program/Payload/WorkbenchInteractivity.ts";
-
 const Payload = readFileSync(
-	fileURLToPath(new URL(PayloadPath, import.meta.url)),
+	fileURLToPath(
+		new URL(
+			"../../Rest/Configuration/Source/Rewrite/Program/Payload/WorkbenchInteractivity.ts",
+			import.meta.url,
+		),
+	),
 
 	"utf8",
 );
@@ -53,13 +55,13 @@ const InjectedCSS = (): string => {
 		Start,
 	);
 
-	const Array = Payload.slice(Start, End);
-
-	const Parts = [...Array.matchAll(/^\s*"((?:[^"\\]|\\.)*)",?\s*$/gm)].map(
-		(Match) => JSON.parse(`"${Match[1]}"`) as string,
-	);
-
-	return Parts.join("\n");
+	return [
+		...Payload.slice(Start, End).matchAll(
+			/^\s*"((?:[^"\\]|\\.)*)",?\s*$/gm,
+		),
+	]
+		.map((Match) => JSON.parse(`"${Match[1]}"`) as string)
+		.join("\n");
 };
 
 /** Split a flat CSS string into `{ selectors, declarations }` rules. */

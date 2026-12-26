@@ -1181,15 +1181,14 @@ export default async (Dependencies: {
 				OptionsRecord?.["options"]?.["useCustom"] ??
 				false;
 
-			const NotificationId =
-				OptionsRecord?.["notificationId"] ??
-				OptionsRecord?.["NotificationId"] ??
-				OptionsRecord?.["options"]?.["notificationId"];
-
 			// Read for forward-compatibility: upstream VS Code only hands this
 			// to extension-notification telemetry, and the workbench
 			// `INotificationService.notify` input has no matching field.
-			void NotificationId;
+			void (
+				OptionsRecord?.["notificationId"] ??
+				OptionsRecord?.["NotificationId"] ??
+				OptionsRecord?.["options"]?.["notificationId"]
+			);
 
 			const Message = ResolveMessageText(RawMessage, Detail);
 

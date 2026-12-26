@@ -34,7 +34,7 @@ const Root = "C:/App/Static/extensions";
 
 /** Build a recording theme registry whose `onThemes` mirrors the real one. */
 const CreateRegistry = () => {
-	const Registry: any = {
+	return {
 		extensionThemes: [] as any[],
 
 		onDidChangeEmitter: { fire: vi.fn() },
@@ -68,9 +68,7 @@ const CreateRegistry = () => {
 				return Resulting;
 			},
 		),
-	};
-
-	return Registry;
+	} satisfies any;
 };
 
 /** Build a fake file service over `Files`, keyed by a path suffix. */
@@ -267,11 +265,11 @@ describe("shipped icon theme fallback", () => {
 			Theme,
 		} = CreateServices(FilesAt(Root));
 
-		const Registered = await InstallIconThemes({
-			GetServices: () => Services,
-		});
-
-		expect(Registered).toEqual([
+		expect(
+			await InstallIconThemes({
+				GetServices: () => Services,
+			}),
+		).toEqual([
 			"vscode.vscode-theme-seti-vs-seti",
 
 			"vscode.theme-defaults-Dark 2026",
@@ -361,11 +359,11 @@ describe("shipped icon theme fallback", () => {
 			ExistingFileExtensionId: "vscode.vscode-theme-seti",
 		});
 
-		const Registered = await InstallIconThemes({
-			GetServices: () => Services,
-		});
-
-		expect(Registered).not.toContain("vscode.vscode-theme-seti-vs-seti");
+		expect(
+			await InstallIconThemes({
+				GetServices: () => Services,
+			}),
+		).not.toContain("vscode.vscode-theme-seti-vs-seti");
 
 		expect(
 			FileRegistry.extensionThemes.filter(

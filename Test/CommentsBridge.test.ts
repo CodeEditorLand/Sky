@@ -356,9 +356,7 @@ describe("comments bridge behavior", () => {
 
 		InstallFakeServices({ Comment: CommentService, URI: CreateFakeURI() });
 
-		const Bridge = CreateFakeBridge();
-
-		await InstallComments({ Register: Bridge.Register });
+		await InstallComments({ Register: CreateFakeBridge().Register });
 
 		const Controller = CommentService.registerCommentController.mock
 			.calls[0]![1] as {
@@ -391,13 +389,13 @@ describe("comments bridge behavior", () => {
 
 		await Flush();
 
-		const ErrorEvent = Dispatched.filter(
-			(Event) =>
-				Event.Target === "window" &&
-				Event.Type === "cel:comments:error",
-		).at(-1);
-
-		expect(ErrorEvent?.Detail).toMatchObject({
+		expect(
+			Dispatched.filter(
+				(Event) =>
+					Event.Target === "window" &&
+					Event.Type === "cel:comments:error",
+			).at(-1)?.Detail,
+		).toMatchObject({
 			error: {
 				code: -32000,
 

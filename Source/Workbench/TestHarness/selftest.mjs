@@ -141,8 +141,14 @@ suite('zeta', () => {
 `,
 );
 
-const all = [pass, failing, loadError, setupFailure, skipped, teardownFailure];
-const importModule = importFor(all);
+const importModule = importFor([
+	pass,
+	failing,
+	loadError,
+	setupFailure,
+	skipped,
+	teardownFailure,
+]);
 
 // ---- runner semantics -------------------------------------------------------
 
@@ -286,12 +292,11 @@ await check(
 await check(
 	"moduleUrl appends .js and a run nonce under the given base",
 	async () => {
-		const url = moduleUrl("vs/base/test/common/strings.test", {
-			base: "http://localhost:1234/Static/Application/",
-			nonce: "n1",
-		});
 		assert.equal(
-			url,
+			moduleUrl("vs/base/test/common/strings.test", {
+				base: "http://localhost:1234/Static/Application/",
+				nonce: "n1",
+			}),
 			"http://localhost:1234/Static/Application/vs/base/test/common/strings.test.js?run=n1",
 		);
 	},
@@ -372,12 +377,8 @@ await check(
 await check(
 	"Rest stage lists exactly the staged harness files and all exist here",
 	() => {
-		const harnessRs = fs.readFileSync(
-			path.join(rest, "Test/Stage/Harness.rs"),
-			"utf8",
-		);
 		const match = /pub const Files:&\[&str\] = &\[([^\]]+)\];/.exec(
-			harnessRs,
+			fs.readFileSync(path.join(rest, "Test/Stage/Harness.rs"), "utf8"),
 		);
 		assert.ok(match, "Files constant found");
 		const files = [...match[1].matchAll(/"([^"]+)"/g)].map(
@@ -510,9 +511,10 @@ await check(
 			false,
 			"must not use the relocating lifecycle walker",
 		);
-		const run = read("Test/Stage/Run.rs").replace(/\/\/[^\n]*/g, "");
 		assert.equal(
-			/Compiler::Lifecycle/.test(run),
+			/Compiler::Lifecycle/.test(
+				read("Test/Stage/Run.rs").replace(/\/\/[^\n]*/g, ""),
+			),
 			false,
 			"Run does not invoke the lifecycle walker",
 		);

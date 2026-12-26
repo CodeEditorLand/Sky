@@ -540,13 +540,11 @@ export default async (Dependencies: {
 
 			let Nls: Record<string, unknown> | undefined;
 
-			const NeedsNls = [
-				...ColorThemes,
-				...IconThemes,
-				...ProductThemes,
-			].some((Theme) => /^%.+%$/.test(String(Theme?.label ?? "")));
-
-			if (NeedsNls) {
+			if (
+				[...ColorThemes, ...IconThemes, ...ProductThemes].some(
+					(Theme) => /^%.+%$/.test(String(Theme?.label ?? "")),
+				)
+			) {
 				try {
 					Nls = JSON.parse(
 						(await ReadText(

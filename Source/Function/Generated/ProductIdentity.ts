@@ -27,6 +27,10 @@ export const ProductUrlProtocol: string = "fiddee";
 export const ProductServerApplicationName: string = "fiddee-server";
 /** Embedder identifier (e.g. "fiddee-desktop") */
 export const ProductEmbedderIdentifier: string = "fiddee-desktop";
+/** macOS bundle identifier (e.g. "fiddee.editor") */
+export const ProductDarwinBundleIdentifier: string = "fiddee.editor";
+/** Server data folder name (e.g. ".land-server") */
+export const ProductServerDataFolderName: string = ".fiddee-server";
 /** Complete product configuration object */
 export const ProductConfiguration = {
 	"nameShort": "FIDDEE",
@@ -34,6 +38,8 @@ export const ProductConfiguration = {
 	"applicationName": "fiddee",
 	"dataFolderName": ".fiddee",
 	"sharedDataFolderName": ".fiddee",
+	"serverDataFolderName": ".fiddee-server",
+	"darwinBundleIdentifier": "fiddee.editor",
 	"urlProtocol": "fiddee",
 	"serverApplicationName": "fiddee-server",
 	"embedderIdentifier": "fiddee-desktop",

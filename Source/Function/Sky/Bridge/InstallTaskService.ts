@@ -385,12 +385,11 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 				// Resolve any variable the ext host left as its own placeholder
 				// (for example `${input:...}`) through the workbench resolver.
 				const Unresolved = Variables.filter((Variable) => {
-					const Name =
+					const Value = Resolved.get(
 						Variable.startsWith("${") && Variable.endsWith("}")
 							? Variable.slice(2, -1)
-							: Variable;
-
-					const Value = Resolved.get(Name);
+							: Variable,
+					);
 
 					return Value === undefined || Value === Variable;
 				});
@@ -447,14 +446,10 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 				typeof Resolver?.resolveWithInteraction === "function" &&
 				WorkspaceFolder
 			) {
-				const Variables = Array.from(
-					ToResolve?.variables ?? [],
-				) as string[];
-
 				const Resolved = await Resolver.resolveWithInteraction(
 					WorkspaceFolder,
 
-					Variables,
+					Array.from(ToResolve?.variables ?? []) as string[],
 
 					"tasks",
 
@@ -467,12 +462,12 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 					const Mapped = new globalThis.Map<string, string>();
 
 					Resolved.forEach((Value: any, Key: string) => {
-						const Name =
+						Mapped.set(
 							Key.startsWith("${") && Key.endsWith("}")
 								? Key.slice(2, -1)
-								: Key;
-
-						Mapped.set(Name, String(Value ?? ""));
+								: Key,
+							String(Value ?? ""),
+						);
 					});
 
 					return { process: undefined, variables: Mapped };
@@ -1305,9 +1300,7 @@ export const InstallTaskServiceBootstrap = (): boolean => {
 
 		if (!TaskSvc) return false;
 
-		const TerminalSvc = Services?.Terminal;
-
-		WrapTerminalCreate(TerminalSvc);
+		WrapTerminalCreate(Services?.Terminal);
 
 		ReleaseProblemMatcherReady(Services, TaskSvc);
 

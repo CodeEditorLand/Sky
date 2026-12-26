@@ -480,11 +480,9 @@ describe("tree-view installer behavior", () => {
 
 		let TreeView: any = null;
 
-		const Services: Record<string, unknown> = {
+		InstallFakeServices({
 			TreeViewByViewId: () => TreeView,
-		};
-
-		InstallFakeServices(Services);
+		} satisfies Record<string, unknown>);
 
 		const Cleanup = InstallTreeViewDOM();
 

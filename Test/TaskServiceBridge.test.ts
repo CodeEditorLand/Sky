@@ -216,15 +216,13 @@ const MakeTaskEvent = (
 });
 
 const CreateFakeTerminalService = () => {
-	const Service: any = {
+	return {
 		createTerminal: vi.fn(async (Options: any) => Options),
 
 		whenConnected: new Promise<void>(() => {
 			/* never resolves: simulates the blank-terminal reconnect stall */
 		}),
-	};
-
-	return Service;
+	} satisfies any;
 };
 
 beforeEach(() => {
@@ -348,15 +346,15 @@ describe("InstallTaskService bootstrap", () => {
 			"C:\\Program Files\\PowerShell\\7\\pwsh.exe",
 		);
 
-		const Executable = await Info.findExecutable(
-			"pwsh",
+		expect(
+			await Info.findExecutable(
+				"pwsh",
 
-			"C:\\Scratch",
+				"C:\\Scratch",
 
-			["C:\\Windows\\System32"],
-		);
-
-		expect(Executable).toBe("C:\\Program Files\\PowerShell\\7\\pwsh.exe");
+				["C:\\Windows\\System32"],
+			),
+		).toBe("C:\\Program Files\\PowerShell\\7\\pwsh.exe");
 
 		const Request = Calls.find(
 			(Call) =>
@@ -473,14 +471,14 @@ describe("InstallTaskService bootstrap", () => {
 
 		expect(ArrayConfig).not.toHaveProperty("shellArgs");
 
-		const StringConfig = {
-			args: "-NoProfile -Command \"& 'C:\\Program Files\\x.ps1' -Only js\"",
+		await Terminal.createTerminal({
+			config: {
+				args: "-NoProfile -Command \"& 'C:\\Program Files\\x.ps1' -Only js\"",
 
-			executable:
-				"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
-		};
-
-		await Terminal.createTerminal({ config: StringConfig });
+				executable:
+					"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+			},
+		});
 
 		const SentString = RawCreateTerminal.mock.calls[1][0].config;
 
@@ -1251,16 +1249,14 @@ describe("InstallTaskService bootstrap", () => {
 
 		let ResolveReady: (() => void) | undefined;
 
-		const Original = new Promise<void>((Resolve) => {
-			ResolveReady = Resolve;
-		});
-
 		const ProblemMatcherRegistry: any = {
 			onReady() {
 				return this.readyPromise;
 			},
 
-			readyPromise: Original,
+			readyPromise: new Promise<void>((Resolve) => {
+				ResolveReady = Resolve;
+			}),
 		};
 
 		const { Service: TaskService } = CreateFakeTaskService();

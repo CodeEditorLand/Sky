@@ -398,13 +398,13 @@ describe("Sky RendererBridge", () => {
 			throw Structured;
 		};
 
-		const Bridge = CreategRPCBridge(Fake.Client);
+		const Failure = await CreategRPCBridge(Fake.Client)
+			.Invoke("MountainIPCInvoke", {
+				method: "cocoon:request",
 
-		const Failure = await Bridge.Invoke("MountainIPCInvoke", {
-			method: "cocoon:request",
-
-			params: ["ExtHostAiSettingsSearch$startSearch", {}],
-		}).catch((Error: unknown) => Error);
+				params: ["ExtHostAiSettingsSearch$startSearch", {}],
+			})
+			.catch((Error: unknown) => Error);
 
 		expect(Failure).toBe(Structured);
 

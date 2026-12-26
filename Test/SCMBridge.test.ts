@@ -72,7 +72,6 @@ const SCMProvider = fs.readFileSync(
 
 /** Build the fake workbench SCM service bag and capture repository hooks. */
 const BuildSCMServices = () => {
-
 	const InputModel = {
 		applyEdits: vi.fn(),
 

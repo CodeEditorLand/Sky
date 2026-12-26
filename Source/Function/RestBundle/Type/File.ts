@@ -6,7 +6,6 @@
 
 /** One declared bundle file row. */
 export default interface RestBundleFile {
-
 	/** Path relative to the bundle directory, `/`-separated. */
 	readonly path: string;
 

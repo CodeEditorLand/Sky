@@ -62,7 +62,6 @@ export default async (Dependencies: {
 		Result: unknown,
 	) => Promise<void>;
 }): Promise<void> => {
-
 	const { Register, ShowNotification, ResolveUIRequest } = Dependencies;
 
 	// ---- Cocoon reverse helpers ----
@@ -124,7 +123,6 @@ export default async (Dependencies: {
 			if (typeof Value === "string") {
 				return typeof URI?.parse === "function"
 					? URI.parse(Value)
-
 					: Value;
 			}
 
@@ -261,7 +259,6 @@ export default async (Dependencies: {
 
 					resourceUri: Raw?.resourceUri
 						? ReviveUri(Raw.resourceUri)
-
 						: undefined,
 
 					tooltip: Raw?.tooltip,
@@ -423,7 +420,6 @@ export default async (Dependencies: {
 		if (Has("visible")) {
 			try {
 				if (Params.visible) Target.show?.();
-
 				else Target.hide?.();
 			} catch {
 				/* hide/show failures are non-fatal */
@@ -1095,21 +1091,17 @@ export default async (Dependencies: {
 				BaseOptions &&
 				typeof BaseOptions === "object" &&
 				!Array.isArray(BaseOptions)
-
 					? {
 							...(ExtraOptions as Record<string, any>),
 							...(BaseOptions as Record<string, any>),
 						}
-
 					: BaseOptions;
 
 			const OptionsRecord =
 				Options &&
 				typeof Options === "object" &&
 				!Array.isArray(Options)
-
 					? (Options as Record<string, any>)
-
 					: {};
 
 			const Detail =
@@ -1145,7 +1137,6 @@ export default async (Dependencies: {
 
 				isCloseAffordance?: boolean;
 			}> = Array.isArray(RawActions)
-
 				? (
 						RawActions as Array<
 							| { title?: string; isCloseAffordance?: boolean }
@@ -1166,7 +1157,6 @@ export default async (Dependencies: {
 								isCloseAffordance?: boolean;
 							} => typeof Entry?.title === "string",
 						)
-
 				: [];
 
 			// Modal messages (`MainThreadMessageOptions.modal`) render through
@@ -1343,7 +1333,6 @@ export default async (Dependencies: {
 						| {
 								onDidClose?: (Listener: () => void) => unknown;
 						  }
-
 						| undefined;
 
 					// Timeout fallback - if the toast is dismissed without
@@ -1414,7 +1403,6 @@ Choose: ${Choices.map((Each) => Each.Display).join(" / ")}`,
 								Each.Display === Choice ||
 								Each.Action.title === Choice,
 						)
-
 					: undefined;
 
 				if (Chosen) {
@@ -1771,7 +1759,6 @@ Choose: ${Choices.map((Each) => Each.Display).join(" / ")}`,
 
 			const FallbackTimer = window.setTimeout(() => {
 				const PickedLabels = Array.isArray(Items)
-
 					? Items.filter(
 							(Item) =>
 								!!(Item as { picked?: unknown } | undefined)
@@ -1781,7 +1768,6 @@ Choose: ${Choices.map((Each) => Each.Display).join(" / ")}`,
 								(Item as { label?: unknown } | undefined)
 									?.label ?? null,
 						)
-
 					: [];
 
 				const Fallback = Options?.canPickMany
@@ -1797,7 +1783,6 @@ Choose: ${Choices.map((Each) => Each.Display).join(" / ")}`,
 				(Event: Event) => {
 					const Detail = (Event as CustomEvent).detail as
 						| { RequestIdentifier?: unknown; Result?: unknown }
-
 						| undefined;
 
 					if (Detail?.RequestIdentifier !== RequestIdentifier) return;

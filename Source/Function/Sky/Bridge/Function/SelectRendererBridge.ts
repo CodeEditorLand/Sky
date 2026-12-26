@@ -26,7 +26,6 @@ import CreateTauriBridge from "./CreateTauriBridge.js";
 export default function SelectRendererBridge(
 	SelectedRoute: Route = WindRoute,
 ): RendererBridge {
-
 	const Selection = SelectTransport(SelectedRoute);
 
 	if (Selection.MainProcessService === "GrpcChannelClient") {

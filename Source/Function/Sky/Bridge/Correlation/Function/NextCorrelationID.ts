@@ -34,7 +34,6 @@ const _Salt = ((): string => {
  * keyed by this string and a monotonic id makes a log line readable.
  */
 export default (): string => {
-
 	_Counter += 1;
 
 	return `${ID_PREFIX}-${_Salt}-${_Counter}`;

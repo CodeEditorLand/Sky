@@ -18,7 +18,6 @@ import { InvokeMountain } from "../../Polyfill/Tauri.js";
 
 /** One `performance.mark` entry in wire shape. */
 type BootMark = {
-
 	/** Mark name. */
 	name: string;
 
@@ -37,7 +36,6 @@ type BootMark = {
 
 /** Collect the webview's `performance.mark` entries, or `[]` when unavailable. */
 const CollectMarks = (): BootMark[] => {
-
 	try {
 		if (typeof performance === "undefined") return [];
 
@@ -75,7 +73,6 @@ export default async ({
 		Args?: Record<string, unknown>,
 	) => Promise<unknown>;
 }): Promise<void> => {
-
 	await Register("sky://diagnostic/get-boot-marks", (Payload: any) => {
 		const RequestID = String(Payload?.requestId ?? "");
 

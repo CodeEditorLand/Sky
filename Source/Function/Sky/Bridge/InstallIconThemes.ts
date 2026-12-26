@@ -50,7 +50,6 @@
 
 /** One `contributes.iconThemes` / `contributes.productIconThemes` row. */
 type ThemeContribution = {
-
 	/** Theme id as used in settings. */
 	id?: string;
 
@@ -66,7 +65,6 @@ type ThemeContribution = {
 
 /** The subset of a built-in theme extension's `package.json` read here. */
 type ThemeExtensionManifest = {
-
 	/** Manifest name (not the directory name). */
 	name?: string;
 
@@ -109,7 +107,6 @@ const Dirname = (Path: string): string => Path.replace(/\/[^/]*$/, "");
 
 /** The candidate on-disk built-in extensions roots for one environment. */
 const CandidateRoots = (Environment: any): string[] => {
-
 	const Args = Environment?._args ?? {};
 
 	const Roots: string[] = [];
@@ -161,7 +158,6 @@ const ReadText = async (
 
 	Path: string,
 ): Promise<string | undefined> => {
-
 	try {
 		const Result = await File.readFile(URI.file(Path));
 
@@ -191,7 +187,6 @@ const Exists = async (
 
 	Path: string,
 ): Promise<boolean> => {
-
 	try {
 		return !!(await File.exists(URI.file(Path)));
 	} catch {
@@ -205,7 +200,6 @@ const LocalizeLabel = (
 
 	Nls: Record<string, unknown> | undefined,
 ): string => {
-
 	const Raw = typeof Theme?.label === "string" ? Theme.label : "";
 
 	const Match = /^%(.+)%$/.exec(Raw);
@@ -229,7 +223,6 @@ const ExtensionDataFor = (
 
 	Directory: string,
 ): Record<string, unknown> => {
-
 	const Publisher =
 		typeof Manifest?.publisher === "string" && Manifest.publisher.length > 0
 			? Manifest.publisher
@@ -271,11 +264,9 @@ const AddThemes = (
 
 	Contributions: ThemeContribution[],
 ): string[] => {
-
 	if (!Registry || typeof Registry.onThemes !== "function") return [];
 
 	const Existing: any[] = Array.isArray(Registry.extensionThemes)
-
 		? Registry.extensionThemes
 		: [];
 
@@ -308,7 +299,6 @@ const AddThemes = (
 
 /** The workbench services this installer needs once they are exposed. */
 type ReadyServices = {
-
 	/** The live `__CEL_SERVICES__` bag. */
 	Services: any;
 
@@ -338,7 +328,6 @@ const WaitForReady = async (
 
 	TimeoutMs: number,
 ): Promise<ReadyServices | undefined> => {
-
 	const Resolve = (): ReadyServices | undefined => {
 		const Services = GetServices?.();
 
@@ -351,7 +340,6 @@ const WaitForReady = async (
 
 		return Theme && URI && File
 			? { File, Services, Theme, URI }
-
 			: undefined;
 	};
 
@@ -452,7 +440,6 @@ export default async (Dependencies: {
 	/** Override the service-wait budget (default 30000 ms). */
 	TimeoutMs?: number;
 }): Promise<string[]> => {
-
 	const Registered: string[] = [];
 
 	try {
@@ -522,21 +509,18 @@ export default async (Dependencies: {
 			const ColorThemes: ThemeContribution[] = Array.isArray(
 				Contributes.themes,
 			)
-
 				? Contributes.themes
 				: [];
 
 			const IconThemes: ThemeContribution[] = Array.isArray(
 				Contributes.iconThemes,
 			)
-
 				? Contributes.iconThemes
 				: [];
 
 			const ProductThemes: ThemeContribution[] = Array.isArray(
 				Contributes.productIconThemes,
 			)
-
 				? Contributes.productIconThemes
 				: [];
 

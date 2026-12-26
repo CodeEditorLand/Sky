@@ -18,7 +18,6 @@ import Canonical from "./Canonical.js";
  * `BrowserProxy` profile flags, else `Browser`.
  */
 export default (Env: NodeJS.ProcessEnv = process.env): Variant => {
-
 	const Explicit = (Env["Variant"] ?? "").trim();
 
 	if (Explicit) return Canonical(Explicit);

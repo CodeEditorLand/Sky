@@ -11,7 +11,6 @@ import CurrentContext from "../State/CurrentContext.js";
  * previous handler's trace ID. No-op outside dev.
  */
 export default (): void => {
-
 	if (!import.meta.env.DEV) return;
 
 	CurrentContext.Current = undefined;

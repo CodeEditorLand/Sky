@@ -13,7 +13,6 @@ import type TraceContext from "../Type/TraceContext.js";
  * `undefined` outside dev or when nothing has been registered.
  */
 export default (): TraceContext | undefined => {
-
 	if (!import.meta.env.DEV) return undefined;
 
 	return CurrentContext.Current;

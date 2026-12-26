@@ -27,11 +27,9 @@ import RestBundleOn from "./RestBundleOn.js";
  * `Boot=true` and `Pack` lists it).
  */
 export default (Env: NodeJS.ProcessEnv = process.env): Variant[] => {
-
 	const Boot = Env["Boot"] === "true";
 
 	const Bundled = RestBundleOn(Env)
-
 		? []
 		: Variants.filter((Each) => ShellTable[Each].Boot);
 

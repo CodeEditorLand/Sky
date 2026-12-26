@@ -8,7 +8,6 @@ import type InstalledHost from "../Type/InstalledHost.js";
 
 /** Read the installed route-selected host, or `undefined` before install. */
 export default (): InstalledHost | undefined => {
-
 	try {
 		const Host = (
 			globalThis as unknown as { __LAND_HOST__?: InstalledHost }

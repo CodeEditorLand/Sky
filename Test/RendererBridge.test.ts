@@ -52,7 +52,6 @@ import {
 import { HostInvoke } from "../Source/Function/Polyfill/Host.js";
 
 function RouteOf(Transport: string) {
-
 	return {
 		Compile: ["Static"],
 
@@ -69,7 +68,6 @@ function RouteOf(Transport: string) {
 const OriginalWindow = (globalThis as any).window;
 
 function CreateFakegRPCClient(WithOpenStream = false) {
-
 	const Calls: {
 		Method: string;
 
@@ -172,7 +170,6 @@ describe("Sky RendererBridge", () => {
 		delete Root.__TAURI__;
 
 		if (OriginalWindow === undefined) delete Root.window;
-
 		else Root.window = OriginalWindow;
 	});
 

@@ -39,7 +39,6 @@ const Payload = readFileSync(
 
 /** Extract the CSS built by `Style.textContent = [ ... ].join("\n")`. */
 const InjectedCSS = (): string => {
-
 	const Start = Payload.indexOf("Style.textContent = [");
 
 	const End = Payload.indexOf("].join", Start);

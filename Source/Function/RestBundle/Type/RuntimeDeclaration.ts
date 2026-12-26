@@ -6,7 +6,6 @@
 
 /** Runtime URL declarations in the manifest. */
 export default interface RestBundleRuntimeDeclaration {
-
 	/** Base URL for the workbench's computed imports; the bundle mount under `base` in bundled mode. */
 	readonly vscodeFileRoot: string;
 

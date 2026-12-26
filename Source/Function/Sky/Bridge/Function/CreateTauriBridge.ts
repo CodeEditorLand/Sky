@@ -20,7 +20,6 @@ export default function CreateTauriBridge(
 
 	Listen: RendererBridgeListen = TauriEventListen as unknown as RendererBridgeListen,
 ): RendererBridge {
-
 	return {
 		Invoke: <T>(Command: string, Args?: Record<string, unknown>) =>
 			Invoke<T>(Command, Args),

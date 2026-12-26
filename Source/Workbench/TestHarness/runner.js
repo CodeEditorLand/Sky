@@ -60,7 +60,6 @@ const SKIP = Symbol.for("land.test.skip");
 
 /** The upstream layer of a module id: common | browser | node | electron | unknown. */
 export function layerOf(moduleId) {
-
 	const segments = String(moduleId).split("/");
 
 	const index = segments.indexOf("test");
@@ -80,7 +79,6 @@ export function layerOf(moduleId) {
 
 /** Validates a module id and returns it without a trailing `.js`. */
 export function normaliseModule(moduleId) {
-
 	if (typeof moduleId !== "string") {
 		throw new TypeError("module must be a string");
 	}
@@ -107,7 +105,6 @@ export function normaliseModule(moduleId) {
 
 /** The base URL the compiled `vs` tree is served from. */
 function defaultBase() {
-
 	try {
 		return new URL("../../", import.meta.url).href;
 	} catch {
@@ -117,7 +114,6 @@ function defaultBase() {
 
 /** The URL a compiled test module is imported from, cache-busted by nonce. */
 export function moduleUrl(module, opts = {}) {
-
 	const base = opts.base || defaultBase();
 
 	const nonce =
@@ -128,7 +124,6 @@ export function moduleUrl(module, opts = {}) {
 }
 
 function skipError() {
-
 	const error = new Error("pending");
 
 	error[SKIP] = true;
@@ -137,38 +132,31 @@ function skipError() {
 }
 
 function isSkip(error) {
-
 	return Boolean(error && error[SKIP]);
 }
 
 function positive(value) {
-
 	const number = Number(value);
 
 	return Number.isFinite(number) && number > 0 ? number : null;
 }
 
 function now() {
-
 	return typeof performance !== "undefined" &&
 		typeof performance.now === "function"
 		? performance.now()
-
 		: Date.now();
 }
 
 function messageOf(error) {
-
 	return error instanceof Error ? error.message : String(error);
 }
 
 function stackOf(error) {
-
 	return error instanceof Error && error.stack ? String(error.stack) : "";
 }
 
 function describe(error) {
-
 	if (error instanceof Error) {
 		return error.stack || `${error.name}: ${error.message}`;
 	}
@@ -177,7 +165,6 @@ function describe(error) {
 }
 
 function saveGlobals() {
-
 	const saved = {};
 
 	for (const name of TDD_NAMES) {
@@ -188,7 +175,6 @@ function saveGlobals() {
 }
 
 function restoreGlobals(saved) {
-
 	for (const name of TDD_NAMES) {
 		if (saved[name]) {
 			Object.defineProperty(globalThis, name, saved[name]);
@@ -199,7 +185,6 @@ function restoreGlobals(saved) {
 }
 
 function createSuite(title, parent) {
-
 	return {
 		items: [],
 
@@ -222,7 +207,6 @@ function createSuite(title, parent) {
 }
 
 function suiteFullTitle(suite) {
-
 	const titles = [];
 
 	for (let each = suite; each && each.parent; each = each.parent) {
@@ -233,14 +217,12 @@ function suiteFullTitle(suite) {
 }
 
 function fullTitleOf(suite, title) {
-
 	const prefix = suiteFullTitle(suite);
 
 	return prefix ? `${prefix} ${title}` : title;
 }
 
 function chainOf(suite) {
-
 	const chain = [];
 
 	for (let each = suite; each; each = each.parent) {
@@ -251,7 +233,6 @@ function chainOf(suite) {
 }
 
 function makeContext(env, state, testTitle, fullTitle) {
-
 	const context = {
 		timeout(ms) {
 			return context;
@@ -285,7 +266,6 @@ function makeContext(env, state, testTitle, fullTitle) {
  * or a `done` callback, bounded by `timeoutMs` (or `this.timeout(ms)`).
  */
 function invoke(fn, context, timeoutMs) {
-
 	return new Promise((resolve, reject) => {
 		let settled = false;
 
@@ -368,14 +348,12 @@ function invoke(fn, context, timeoutMs) {
 }
 
 async function runHook(hook, state, env) {
-
 	const context = makeContext(env, state, undefined, undefined);
 
 	await invoke(hook.fn, context, env.caseTimeout);
 }
 
 function installTdd(root) {
-
 	let current = root;
 
 	const registerSuite = (title, fn, pending) => {
@@ -444,7 +422,6 @@ function installTdd(root) {
 }
 
 function markPending(suite, env) {
-
 	for (const item of suite.items) {
 		if (item.type === "suite") {
 			markPending(item, env);
@@ -463,7 +440,6 @@ function markPending(suite, env) {
 }
 
 function countRunnable(suite, grep) {
-
 	let count = 0;
 
 	for (const item of suite.items) {
@@ -488,7 +464,6 @@ function countRunnable(suite, grep) {
 }
 
 async function runTest(suite, test, fullTitle, env) {
-
 	const state = {
 		fullTitle: () => fullTitle,
 
@@ -579,7 +554,6 @@ async function runTest(suite, test, fullTitle, env) {
 }
 
 async function executeSuite(suite, env) {
-
 	if (suite.pending) {
 		markPending(suite, env);
 
@@ -660,7 +634,6 @@ async function executeSuite(suite, env) {
  * Runs one compiled upstream test module and returns its report.
  */
 export async function run(moduleId, opts = {}, deps = {}) {
-
 	const started = now();
 
 	const report = {
@@ -738,6 +711,5 @@ export async function run(moduleId, opts = {}, deps = {}) {
 }
 
 if (typeof globalThis !== "undefined") {
-
 	globalThis.__LAND_TEST_RUN__ = (moduleId, opts) => run(moduleId, opts);
 }

@@ -49,7 +49,6 @@ export default async (Dependencies: {
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 }): Promise<void> => {
-
 	const { Register, GetServices } = Dependencies;
 
 	/**
@@ -95,7 +94,6 @@ export default async (Dependencies: {
 		const Owner = String(Payload?.owner ?? "");
 
 		const Changed = Array.isArray(Payload?.changedURIs)
-
 			? Payload.changedURIs
 			: [];
 
@@ -114,7 +112,6 @@ export default async (Dependencies: {
 				const URI = Entry?.uri;
 
 				const RawMarkers: unknown[] = Array.isArray(Entry?.markers)
-
 					? Entry.markers
 					: [];
 
@@ -123,7 +120,6 @@ export default async (Dependencies: {
 				const RealURI =
 					typeof URI === "string"
 						? URICtor.parse(URI)
-
 						: URI && typeof (URI as any).with === "function"
 							? URI
 							: URICtor.from(URI);
@@ -136,7 +132,6 @@ export default async (Dependencies: {
 						typeof M !== "object" ||
 						!Array.isArray(M.relatedInformation)
 					)
-
 						return M;
 
 					return {

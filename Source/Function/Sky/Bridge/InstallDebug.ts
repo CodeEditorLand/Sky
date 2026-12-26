@@ -53,7 +53,6 @@ const Relays: Array<readonly [string, Handler]> = [
 
 /** One breakpoint record accepted from a Sky debug channel. */
 interface BreakpointRecord {
-
 	accessType?: any;
 
 	accessTypes?: any;
@@ -109,7 +108,6 @@ interface BreakpointRecord {
 
 /** Unwraps the payload shapes emitted by Mountain/Vine for breakpoint channels. */
 const BreakpointList = (Payload: any): BreakpointRecord[] => {
-
 	if (Array.isArray(Payload)) return Payload;
 
 	if (Array.isArray(Payload?.breakpoints)) return Payload.breakpoints;
@@ -127,7 +125,6 @@ const BreakpointList = (Payload: any): BreakpointRecord[] => {
 
 /** Expands raw `sourceMulti` DTOs into per-line source records. */
 const ExpandBreakpoints = (List: BreakpointRecord[]): BreakpointRecord[] => {
-
 	const Out: BreakpointRecord[] = [];
 
 	for (const Each of List) {
@@ -162,7 +159,6 @@ const ExpandBreakpoints = (List: BreakpointRecord[]): BreakpointRecord[] => {
 const BreakpointKind = (
 	Record: BreakpointRecord,
 ): "source" | "function" | "data" => {
-
 	const Declared = String(Record?.type ?? Record?.kind ?? "").toLowerCase();
 
 	if (
@@ -174,7 +170,6 @@ const BreakpointKind = (
 	}
 
 	if (Record?.dataId !== undefined || Record?.src !== undefined)
-
 		return "data";
 
 	if (
@@ -195,7 +190,6 @@ const BreakpointKind = (
 
 /** Reads a URI-shaped value into its string form. */
 const UriText = (Value: any): string => {
-
 	if (typeof Value === "string") return Value;
 
 	if (Value && typeof Value === "object") {
@@ -217,7 +211,6 @@ const UriText = (Value: any): string => {
 
 /** Parses a URI string or revives a `URIComponents` object with `Services.URI`. */
 const ParseUri = (Services: any, Value: any): any => {
-
 	const Uri = Services?.URI;
 
 	if (!Uri || Value === undefined || Value === null) return undefined;
@@ -261,7 +254,6 @@ const ParseUri = (Services: any, Value: any): any => {
 const BreakpointPosition = (
 	Record: BreakpointRecord,
 ): { Character: number; Line: number } | undefined => {
-
 	const Start = Record?.location?.range?.start;
 
 	if (Start) {
@@ -272,9 +264,7 @@ const BreakpointPosition = (
 
 			return {
 				Character: Number.isFinite(Character)
-
 					? Math.max(0, Character)
-
 					: 0,
 
 				Line: Math.max(0, Line),
@@ -303,9 +293,7 @@ const BreakpointPosition = (
 	) {
 		const Character =
 			typeof Record.column === "number" && Number.isFinite(Record.column)
-
 				? Math.max(0, Record.column - 1)
-
 				: 0;
 
 		return {
@@ -326,7 +314,6 @@ const MatchSource = (
 
 	Record: BreakpointRecord,
 ): boolean => {
-
 	const URIValue =
 		Record?.location?.uri ??
 		Record?.uri ??
@@ -343,7 +330,6 @@ const MatchSource = (
 		!PayloadText ||
 		PayloadText !== String(BpURI?.toString?.() ?? BpURI ?? "")
 	)
-
 		return false;
 
 	const Position = BreakpointPosition(Record);
@@ -372,7 +358,6 @@ const MatchSource = (
 
 /** Whether an existing function breakpoint matches a payload record. */
 const MatchFunction = (Bp: any, Record: BreakpointRecord): boolean => {
-
 	const Name = String(Record?.functionName ?? Record?.name ?? "");
 
 	if (!Name || String(Bp?.name ?? "") !== Name) return false;
@@ -398,7 +383,6 @@ const MatchFunction = (Bp: any, Record: BreakpointRecord): boolean => {
 
 /** Whether an existing data breakpoint matches a payload record. */
 const MatchData = (Bp: any, Record: BreakpointRecord): boolean => {
-
 	const DataID = String(
 		Record?.dataId ?? Record?.src?.dataId ?? Record?.src?.address ?? "",
 	);
@@ -420,7 +404,6 @@ export default async (Dependencies: {
 
 	GetServices: () => Record<string, unknown> | null;
 }): Promise<void> => {
-
 	const { Register, GetServices } = Dependencies;
 
 	for (const [Channel, Handle] of Relays) {
@@ -613,7 +596,6 @@ export default async (Dependencies: {
 					Declared === "data" ||
 					Declared === "source"
 						? (Declared as "source" | "function" | "data")
-
 						: BreakpointKind(Record);
 
 				const ID =

@@ -42,7 +42,6 @@ export default async <T>(
 
 	Options: Cancellation = {},
 ): Promise<T> => {
-
 	const CorrelationID = NextCorrelationID();
 
 	let Settled = false;

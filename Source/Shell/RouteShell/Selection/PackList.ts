@@ -6,7 +6,6 @@
 
 /** Parse the `Pack` env value into lower-case pack names. */
 export default (Env: NodeJS.ProcessEnv = process.env): string[] => {
-
 	return (Env["Pack"] ?? "")
 		.split(/\s+/)
 		.map((Name) => Name.trim().toLowerCase())

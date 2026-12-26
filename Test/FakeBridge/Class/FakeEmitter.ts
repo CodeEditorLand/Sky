@@ -8,7 +8,6 @@ import { vi } from "vitest";
 
 /** Minimal workbench `Emitter` replacement. */
 export default class FakeEmitter {
-
 	Listeners: Array<(Event: any) => void> = [];
 
 	event = (Listener: (Event: any) => void) => {

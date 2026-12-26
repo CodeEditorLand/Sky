@@ -78,7 +78,6 @@ const CocoonRequest = async (
 
 	Payload: unknown,
 ): Promise<any> => {
-
 	try {
 		const Call = HostInvoke();
 
@@ -100,7 +99,6 @@ const MountainRequest = async (
 
 	Payload: unknown,
 ): Promise<any> => {
-
 	try {
 		const Call = HostInvoke();
 
@@ -127,7 +125,6 @@ const MountainEffect = async (
 
 	Argument: unknown,
 ): Promise<{ ok: boolean; value?: any }> => {
-
 	try {
 		const Call = HostInvoke();
 
@@ -153,7 +150,6 @@ const MountainEffect = async (
 
 /** Sends one `cocoon:notify` fire-and-forget notification to Cocoon. */
 const CocoonNotify = (Method: string, Payload: unknown): void => {
-
 	try {
 		const Tauri = HostInvoke();
 
@@ -171,7 +167,6 @@ const CocoonNotify = (Method: string, Payload: unknown): void => {
 
 /** Revive a serialized URI component into the workbench URI object. */
 const ReviveUri = (Value: any): any => {
-
 	if (!Value) return undefined;
 
 	const URI = (globalThis as any).__CEL_SERVICES__?.URI;
@@ -197,7 +192,6 @@ const ReviveUri = (Value: any): any => {
  * `getStartPosition`/`isEmpty` on `item.range` directly).
  */
 class RevivedRange {
-
 	constructor(
 		public startLineNumber: number,
 
@@ -262,7 +256,6 @@ class RevivedRange {
 
 /** Revive one serialized `IRange`. */
 const ReviveRange = (Value: any): any => {
-
 	if (!Value || typeof Value !== "object") return null;
 
 	if (
@@ -305,7 +298,6 @@ const ReviveRange = (Value: any): any => {
 
 /** Revive one serialized `ITestItem`. */
 const ReviveTestItem = (Value: any): any => {
-
 	const Item = Value && typeof Value === "object" ? Value : {};
 
 	return {
@@ -333,7 +325,6 @@ const ReviveTestItem = (Value: any): any => {
 
 /** Revive one serialized `InternalTestItem`. */
 const ReviveInternalTestItem = (Value: any): any => {
-
 	const Item = ReviveTestItem(Value?.item);
 
 	const ExtID = String(Item.extId ?? "");
@@ -351,7 +342,6 @@ const ReviveInternalTestItem = (Value: any): any => {
 
 /** Revive one serialized `ITestItemUpdate`. */
 const ReviveTestItemUpdate = (Value: any): any => {
-
 	const Patch = Value?.item;
 
 	let Item: any;
@@ -395,7 +385,6 @@ const ReviveTestItemUpdate = (Value: any): any => {
 
 /** Revive one serialized `VSBuffer` (or string) into the workbench buffer. */
 const ReviveBuffer = (Value: any): any => {
-
 	if (Value === undefined || Value === null) return null;
 
 	const VSBuffer = (globalThis as any).__CEL_SERVICES__?.VSBuffer;
@@ -448,7 +437,6 @@ const ReviveBuffer = (Value: any): any => {
 
 /** Revive one serialized `IRichLocation`. */
 const ReviveLocation = (Value: any): any => {
-
 	if (!Value || typeof Value !== "object") return undefined;
 
 	const Uri = ReviveUri(Value.uri ?? Value.resource);
@@ -462,14 +450,12 @@ const ReviveLocation = (Value: any): any => {
 
 /** Revive one serialized `ITestMessage`. */
 const ReviveTestMessage = (Value: any): any => {
-
 	if (!Value || typeof Value !== "object") return null;
 
 	const Type = typeof Value.type === "number" ? Value.type : 0;
 
 	const Location = Value.location
 		? ReviveLocation(Value.location)
-
 		: undefined;
 
 	if (Type === 0) {
@@ -485,7 +471,6 @@ const ReviveTestMessage = (Value: any): any => {
 			message: Value.message,
 
 			stackTrace: Array.isArray(Value.stackTrace)
-
 				? Value.stackTrace.map((Frame: any) => ({
 						label: Frame?.label,
 
@@ -497,12 +482,10 @@ const ReviveTestMessage = (Value: any): any => {
 										Frame.position.lineNumber ?? 1,
 									),
 								}
-
 							: undefined,
 
 						uri: ReviveUri(Frame?.uri),
 					}))
-
 				: undefined,
 
 			type: 0,
@@ -524,7 +507,6 @@ const ReviveTestMessage = (Value: any): any => {
 
 /** Revive one serialized `TestsDiffOp`. */
 const ReviveDiffOp = (Value: any): any => {
-
 	if (!Value || typeof Value !== "object") return Value;
 
 	if (Value.op === 0) {
@@ -589,7 +571,6 @@ const RegisterController = (
 
 	Capabilities?: number,
 ): void => {
-
 	const Svc = GetTestService();
 
 	if (!Svc) return;
@@ -637,7 +618,6 @@ const RegisterController = (
 
 /** Register one ext-host test run profile with the workbench profile service. */
 const RegisterTestProfile = (Profile: any): void => {
-
 	if (!Profile || typeof Profile !== "object") return;
 
 	const Profiles = GetTestProfileService();
@@ -709,7 +689,6 @@ const RemoveTestProfile = (
 
 	ProfileID?: string | number,
 ): void => {
-
 	const Profiles = GetTestProfileService();
 
 	if (!Profiles || typeof Profiles.removeProfile !== "function") return;
@@ -749,7 +728,6 @@ const UpdateTestProfile = (
 
 	Update: any,
 ): void => {
-
 	const Profiles = GetTestProfileService();
 
 	if (!Profiles || typeof Profiles.updateProfile !== "function") return;
@@ -763,7 +741,6 @@ const UpdateTestProfile = (
 
 /** Deterministic JSON key order for diff batch dedupe across Rust/JS paths. */
 const StableJson = (Value: any): any => {
-
 	if (Array.isArray(Value)) return Value.map(StableJson);
 
 	if (Value && typeof Value === "object") {
@@ -781,7 +758,6 @@ const StableJson = (Value: any): any => {
 
 /** Publish one ext-host test diff batch to the workbench `ITestService`. */
 const PublishTestDiff = (ControllerID: string, Diff: unknown): void => {
-
 	const Svc = GetTestService();
 
 	if (!Svc || typeof Svc.publishDiff !== "function" || !Array.isArray(Diff)) {
@@ -873,7 +849,6 @@ const BuildTestController = (
 			.map((Location: any) => ({
 				range: Location?.range
 					? ReviveRange(Location.range)
-
 					: undefined,
 
 				uri: ReviveUri(Location?.uri),
@@ -908,7 +883,6 @@ const BuildTestController = (
 		});
 
 		return Array.isArray(Result)
-
 			? Result
 			: Reqs.map(() => ({}) as { error?: string });
 	},
@@ -921,7 +895,6 @@ const BuildTestController = (
 		});
 
 		return Array.isArray(Result)
-
 			? Result
 			: Reqs.map(() => ({}) as { error?: string });
 	},
@@ -937,7 +910,6 @@ const BuildTestController = (
  * `ExtHostTesting$*` routes instead of no-oping.
  */
 const RegisterExtHostTesting = (Svc: any): void => {
-
 	if (
 		ExtHostTestingRegistration ||
 		!Svc ||
@@ -994,9 +966,7 @@ const RegisterExtHostTesting = (Svc: any): void => {
 				);
 
 				return Array.isArray(Result)
-
 					? Result.filter((Each: any) => typeof Each === "string")
-
 					: [];
 			},
 
@@ -1032,7 +1002,6 @@ const RegisterExtHostTesting = (Svc: any): void => {
  * `cocoon:notify` when the effect route is unavailable.
  */
 const RegisterCancelForwarder = (Svc: any): void => {
-
 	if (
 		CancelForwarderRegistered ||
 		!Svc ||
@@ -1090,7 +1059,6 @@ const RegisterCancelForwarder = (Svc: any): void => {
  * object or `null` so callers can gracefully degrade.
  */
 const GetTestService = (): any => {
-
 	try {
 		return (globalThis as any).__CEL_SERVICES__?.TestService ?? null;
 	} catch {
@@ -1103,7 +1071,6 @@ const GetTestService = (): any => {
  * `TestProfiles` alias, falling back to `ITestService.testProfiles`).
  */
 const GetTestProfileService = (): any => {
-
 	try {
 		const Services = (globalThis as any).__CEL_SERVICES__;
 
@@ -1123,7 +1090,6 @@ const GetTestProfileService = (): any => {
  * `TestResults` alias).
  */
 const GetTestResultService = (): any => {
-
 	try {
 		const Services = (globalThis as any).__CEL_SERVICES__;
 
@@ -1143,7 +1109,6 @@ const GetTestResultService = (): any => {
  * disposes those itself from its run registry.
  */
 const RegisterWorkbenchForwarders = (_Svc: any): void => {
-
 	if (WorkbenchForwardersRegistered) return;
 
 	const Results = GetTestResultService();
@@ -1243,7 +1208,6 @@ const RegisterWorkbenchForwarders = (_Svc: any): void => {
  * rest of the bridge.
  */
 const ForwardToWorkbench = (Method: string, Args: any[]): void => {
-
 	const Svc = GetTestService();
 
 	if (!Svc) return;
@@ -1271,7 +1235,6 @@ const EnsureLiveResult = (
 
 	ControllerID: string,
 ): any => {
-
 	if (
 		!Results ||
 		typeof Results.getResult !== "function" ||
@@ -1317,7 +1280,6 @@ const EnsureTask = (
 
 	ControllerID: string,
 ): void => {
-
 	if (!Result || !TaskID || typeof Result.addTask !== "function") return;
 
 	if (
@@ -1325,7 +1287,6 @@ const EnsureTask = (
 			(Task: any) => String(Task?.id) === TaskID,
 		)
 	)
-
 		return;
 
 	try {
@@ -1351,18 +1312,15 @@ const ApplyRunUpdate = (
 
 	Update: any,
 ): void => {
-
 	if (!Result || !Update || typeof Update !== "object") return;
 
 	const Type = String(Update.type ?? "");
 
 	if (Type === "tests") {
 		const Tests = Array.isArray(Update.tests)
-
 			? Update.tests
 					.map((Test: any) => ReviveTestItem(Test))
 					.filter((Test: any) => !!Test?.extId)
-
 			: [];
 
 		if (Tests.length && typeof Result.addTestChainToRun === "function") {
@@ -1451,7 +1409,6 @@ const ApplyRunUpdate = (
  * share one idempotent path.
  */
 const ApplyRunStarted = (Payload: any): void => {
-
 	const Results = GetTestResultService();
 
 	if (!Results || typeof Results.createLiveResult !== "function") return;
@@ -1492,10 +1449,8 @@ const ApplyRunStarted = (Payload: any): void => {
 	);
 
 	const RawInclude = Array.isArray(Payload?.include)
-
 		? Payload.include
 		: Array.isArray(Payload?.testIds)
-
 			? Payload.testIds
 			: [];
 
@@ -1539,7 +1494,6 @@ const ApplyRunStarted = (Payload: any): void => {
  * the creation notification so Sky can prepare the Testing panel.
  */
 const HandleControllerCreated: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:controller-created", Payload);
 	} catch {
@@ -1602,7 +1556,6 @@ const HandleControllerCreated: Handler = (Payload: any): void => {
  * which Cocoon forwards through Mountain → `sky://tests/run-started`.
  */
 const HandleRunStarted: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:run-started", Payload);
 	} catch {
@@ -1619,7 +1572,6 @@ const HandleRunStarted: Handler = (Payload: any): void => {
  * Mountain's `applyTestRunUpdates` (and the direct append/state arms).
  */
 const HandleRunUpdated: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:run-updated", Payload);
 	} catch {
@@ -1689,7 +1641,6 @@ const HandleRunUpdated: Handler = (Payload: any): void => {
  * results are completed by `ITestService.runResolvedTests`.
  */
 const HandleRunEnded: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:run-ended", Payload);
 	} catch {
@@ -1802,7 +1753,6 @@ const HandleRunEnded: Handler = (Payload: any): void => {
 
 /** A test run task started; add it to the live result. */
 const HandleTaskStarted: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:task-started", Payload);
 	} catch {
@@ -1868,7 +1818,6 @@ const HandleTaskStarted: Handler = (Payload: any): void => {
 
 /** A test run task finished; mark it complete on the live result. */
 const HandleTaskFinished: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:task-finished", Payload);
 	} catch {
@@ -1916,7 +1865,6 @@ const HandleTaskFinished: Handler = (Payload: any): void => {
  * tree. Applying the same state twice is idempotent.
  */
 const HandleTestResult: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:result", Payload);
 	} catch {
@@ -1991,7 +1939,6 @@ const HandleTestResult: Handler = (Payload: any): void => {
  * and relayed as a DOM event for diagnostics.
  */
 const HandleCoverage: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:coverage", Payload);
 	} catch {
@@ -2043,7 +1990,6 @@ const HandleCoverage: Handler = (Payload: any): void => {
 
 /** A run profile was published by an extension host. */
 const HandleProfile: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:profile", Payload);
 	} catch {
@@ -2059,7 +2005,6 @@ const HandleProfile: Handler = (Payload: any): void => {
 
 /** A run profile configuration was updated (`updateTestRunConfig`). */
 const HandleProfileUpdated: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:profile-updated", Payload);
 	} catch {
@@ -2081,7 +2026,6 @@ const HandleProfileUpdated: Handler = (Payload: any): void => {
 
 /** A run profile was removed (`removeTestProfile`). */
 const HandleProfileRemoved: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:profile-removed", Payload);
 	} catch {
@@ -2097,7 +2041,6 @@ const HandleProfileRemoved: Handler = (Payload: any): void => {
 
 /** A test diff batch was published by Mountain. */
 const HandleDiff: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:tests:diff", Payload);
 	} catch {
@@ -2124,7 +2067,6 @@ const HandleDiff: Handler = (Payload: any): void => {
  * mirrors can follow the run.
  */
 const HandleTestProviderRunStarted: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:test:run-started", Payload);
 	} catch {
@@ -2141,7 +2083,6 @@ const HandleTestProviderRunStarted: Handler = (Payload: any): void => {
  * `{ RunIdentifier, Status }`; relay it for test-result mirrors.
  */
 const HandleTestProviderRunStatusChanged: Handler = (Payload: any): void => {
-
 	try {
 		Relay("cel:test:run-status-changed", Payload);
 	} catch {
@@ -2157,7 +2098,6 @@ const HandleTestProviderRunStatusChanged: Handler = (Payload: any): void => {
  * test controller).
  */
 const ProbeTestService = (): void => {
-
 	const Svc = GetTestService();
 
 	const Profiles = GetTestProfileService();
@@ -2201,7 +2141,6 @@ const ProbeTestService = (): void => {
 export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;
 }): Promise<void> => {
-
 	const { Register } = Dependencies;
 
 	ProbeTestService();

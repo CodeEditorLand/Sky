@@ -22,7 +22,6 @@ type Handler = (Payload: any) => void;
 
 /** Consumer-presence tracking injected by the bridge. */
 type Tracking = {
-
 	/** Whether any listener subscribed to `<DOMEvent>`. */
 	HasConsumer: (DOMEvent: string) => boolean;
 
@@ -36,7 +35,6 @@ const ChannelToDOMEvent = (Channel: string): string =>
 
 /** Workbench-side handling for fan-out channels that have a live target. */
 const WorkbenchHandlers: Readonly<Record<string, (Payload: any) => void>> = {
-
 	[SkyEvent.ThemeChange]: (Payload: any): void => {
 		try {
 			const ThemeID = String(Payload?.themeId ?? Payload?.theme ?? "");
@@ -78,7 +76,6 @@ const WorkbenchHandlers: Readonly<Record<string, (Payload: any) => void>> = {
 					const Active =
 						typeof Output.getActiveChannel === "function"
 							? Output.getActiveChannel()
-
 							: undefined;
 
 					if (
@@ -123,7 +120,6 @@ export default async (Dependencies: {
 
 	Tracking: Tracking;
 }): Promise<void> => {
-
 	const { Register, Channels, Tracking } = Dependencies;
 
 	for (const Channel of Channels) {

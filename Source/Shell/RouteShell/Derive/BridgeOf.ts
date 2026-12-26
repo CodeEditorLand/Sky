@@ -15,7 +15,6 @@ import ShellTable from "../Value/ShellTable.js";
 
 /** Renderer bridge of a shell's representative Wind route (from `RendererPlan`). */
 export default (Variant: Variant): string => {
-
 	return RendererPlan(
 		ResolveRoute({ LandRoute: ShellTable[Variant].RouteID }),
 	).Bridge;

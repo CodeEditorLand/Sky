@@ -32,13 +32,11 @@ import { Relay, SimpleRelay } from "./Relay.js";
 // so we stay decoupled from Bridge.ts's internal type without
 // re-importing it.
 declare global {
-
 	var __CEL_TERMINAL_PIDS__: Map<string, number> | undefined;
 }
 
 /** Structural view of the workbench services this bridge probes. */
 interface ServicesProbe {
-
 	Configuration?: { reloadConfiguration?: () => unknown };
 
 	Notification?: {
@@ -68,7 +66,6 @@ export default async (Dependencies: {
 
 	SetOrUpdateEntry: (Payload: unknown) => void;
 }): Promise<void> => {
-
 	const { Register, GetServices, SetOrUpdateEntry } = Dependencies;
 
 	/** Latest deferred service call per channel, flushed on services-ready. */

@@ -34,7 +34,6 @@ const Root = "C:/App/Static/extensions";
 
 /** Build a recording theme registry whose `onThemes` mirrors the real one. */
 const CreateRegistry = () => {
-
 	const Registry: any = {
 		extensionThemes: [] as any[],
 
@@ -93,7 +92,6 @@ const CreateFileService = (Files: Record<string, string>) => ({
 
 /** The shipped theme manifests used by the tests. */
 const Manifests: Record<string, string> = {
-
 	"theme-defaults/package.json": JSON.stringify({
 		contributes: {
 			iconThemes: [
@@ -207,7 +205,6 @@ const CreateServices = (
 
 	Options: { ExistingFileExtensionId?: string } = {},
 ) => {
-
 	const FileRegistry = CreateRegistry();
 
 	const ProductRegistry = CreateRegistry();

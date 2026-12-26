@@ -10,7 +10,6 @@ import type RestBundleRuntimeInfo from "./RuntimeInfo.js";
 
 /** Validated manifest plus its resolved runtime facts. */
 export default interface RestBundleState {
-
 	/** Validated manifest. */
 	readonly Manifest: RestBundleManifest;
 

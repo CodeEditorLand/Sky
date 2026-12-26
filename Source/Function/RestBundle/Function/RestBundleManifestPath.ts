@@ -17,7 +17,6 @@ import { isAbsolute, resolve } from "node:path";
 export default (
 	Env: Readonly<Record<string, string | undefined>> = process.env,
 ): string | null => {
-
 	const Raw = (Env["LAND_REST_BUNDLE_MANIFEST"] ?? "").trim();
 
 	if (Raw.length === 0) return null;

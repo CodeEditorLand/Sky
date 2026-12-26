@@ -52,7 +52,6 @@ const Read = (Relative: string): string =>
 
 /** Reads `<Relative>.rs` plus every `.rs` file under `<Relative>/` in sorted order. */
 const ReadTree = (Relative: string): string => {
-
 	const Files: string[] = [];
 
 	const File = path.join(LandRoot, `${Relative}.rs`);
@@ -102,7 +101,6 @@ const TextFilesSource = Read(
 
 /** Build the fake workbench, service bag and installer dependencies. */
 const BuildInstall = async () => {
-
 	InstallFakeDOM();
 
 	const SavedURI = CreateFakeURI().parse("file:///saved.ts");

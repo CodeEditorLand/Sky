@@ -20,7 +20,6 @@ import NextCorrelationID from "./NextCorrelationID.js";
  * (`RenderDevLog`, `ResolveUIRequest`, ...) pass through untouched.
  */
 export default (Base: InvokeLike): InvokeLike => {
-
 	return async <T>(
 		Command: string,
 

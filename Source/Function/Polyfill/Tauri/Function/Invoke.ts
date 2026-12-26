@@ -15,7 +15,6 @@ export default async <T>(
 
 	Args: unknown = {},
 ): Promise<T> => {
-
 	const Call = TauriInvoke();
 
 	if (!Call) {

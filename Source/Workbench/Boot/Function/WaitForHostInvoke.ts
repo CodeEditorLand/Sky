@@ -21,7 +21,6 @@ export default async (
 
 	IntervalMs = 25,
 ): Promise<InvokeFn | undefined> => {
-
 	/** The host invoke, falling back to Tauri only when no host was installed. */
 	const HostInvoke = (): InvokeFn | undefined => {
 		const Host = ResolveInstalledHost();
@@ -42,7 +41,6 @@ export default async (
 			!(await WaitForTauriInvoke(TimeoutMs, IntervalMs)) ||
 			typeof Host.Invoke !== "function"
 		)
-
 			return undefined;
 
 		const Invoke = Host.Invoke.bind(Host);
@@ -65,7 +63,6 @@ export default async (
 				Start >=
 			TimeoutMs
 		)
-
 			break;
 
 		await new Promise<void>((Resolve) => setTimeout(Resolve, IntervalMs));

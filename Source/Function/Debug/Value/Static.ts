@@ -14,7 +14,6 @@ const toGlob = (p: string) => p.split(/\\/).join("/");
 /** Static-asset copy rows for `Public`; the Rest tree is not copied. */
 const Static = [
 	{
-
 		dest: ".",
 
 		options: {},

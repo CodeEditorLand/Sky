@@ -29,14 +29,12 @@ type ResolveUIRequest = (RequestID: string, Result: unknown) => unknown;
 
 /** The subset of `ICommandService` this installer calls. */
 interface CommandsService {
-
 	/** Run command `<ID>` with `<Args>`. */
 	executeCommand(ID: string, ...Args: unknown[]): Promise<unknown>;
 }
 
 /** The subset of `CommandsRegistry` this installer calls. */
 interface CommandRegistry {
-
 	/** Register a handler under `<ID>`; the returned disposable unregisters it. */
 	registerCommand(
 		ID: string,
@@ -47,7 +45,6 @@ interface CommandRegistry {
 
 /** Service handles this installer reads from `__CEL_SERVICES__`. */
 interface ServicesProbe {
-
 	/** Command service. */
 	Commands?: CommandsService;
 
@@ -69,7 +66,6 @@ export default async (Dependencies: {
 
 	ResolveUIRequest: ResolveUIRequest;
 }): Promise<void> => {
-
 	const { Register, GetServices, Invoke, ResolveUIRequest } = Dependencies;
 
 	/** Disposables for the commands registered through this installer. */
@@ -86,7 +82,6 @@ export default async (Dependencies: {
 
 		if (!ID) {
 			if (RequestIdentifier)
-
 				void ResolveUIRequest(RequestIdentifier, null);
 
 			return;
@@ -102,7 +97,6 @@ export default async (Dependencies: {
 			);
 
 			if (RequestIdentifier)
-
 				void ResolveUIRequest(RequestIdentifier, null);
 
 			return;

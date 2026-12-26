@@ -43,7 +43,6 @@ type ResolveUIRequest = (RequestID: string, Result: unknown) => unknown;
 
 /** Workbench surface used by the editor bridge. */
 interface Workbench {
-
 	/** Workbench command service. */
 	commands: { executeCommand: (id: string, ...args: unknown[]) => any };
 
@@ -71,7 +70,6 @@ export default async (Dependencies: {
 
 	OutputChannels: Map<string, string[]>;
 }): Promise<void> => {
-
 	const {
 		Register,
 
@@ -123,7 +121,6 @@ export default async (Dependencies: {
 					const Scheme = Raw._scheme ?? Raw.scheme ?? "file";
 
 					if (URICtor?.from)
-
 						return URICtor.from({
 							authority: Raw._authority ?? Raw.authority ?? "",
 							path: Raw._path ?? Raw.path ?? "",
@@ -204,10 +201,8 @@ export default async (Dependencies: {
 				ExtractURIString(Entry?.uri);
 
 			const TextEdits: any[] = Array.isArray(Entry?.edits)
-
 				? Entry.edits
 				: Array.isArray(Entry?.textEdits)
-
 					? Entry.textEdits
 					: [];
 
@@ -454,16 +449,13 @@ export default async (Dependencies: {
 		const Payload = RawPayload?.Payload ?? RawPayload;
 
 		const URIValue = Array.isArray(Payload)
-
 			? Payload[0]
 			: typeof Payload === "string"
 				? Payload
 				: (Payload?.uri ?? Payload?.[0] ?? null);
 
 		const ViewColumn = Array.isArray(Payload)
-
 			? (Payload[1]?.viewColumn ?? Payload[1] ?? null)
-
 			: typeof Payload === "string"
 				? null
 				: (Payload?.viewColumn ?? Payload?.[1]?.viewColumn ?? null);
@@ -608,9 +600,7 @@ export default async (Dependencies: {
 				if (typeof URI.parse === "function") {
 					return !/^[a-zA-Z]:[\\/]/.test(Raw) &&
 						/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(Raw)
-
 						? URI.parse(Raw)
-
 						: (URI.file?.(Raw) ?? URI.parse(Raw));
 				}
 
@@ -661,7 +651,6 @@ export default async (Dependencies: {
 			const NotebookBytes =
 				Payload && typeof Payload === "object"
 					? (Payload.bytes ?? Payload.notebookBytes)
-
 					: undefined;
 
 			let Resolved: unknown = URIArg ?? null;
@@ -724,7 +713,6 @@ export default async (Dependencies: {
 						Resolved =
 							typeof Saved.toString === "function"
 								? Saved.toString()
-
 								: String(Saved);
 					}
 				} else if (!URIArg) {
@@ -811,7 +799,6 @@ export default async (Dependencies: {
 						Resolved =
 							typeof Saved?.toString === "function"
 								? Saved.toString()
-
 								: String(Saved);
 					}
 				} else if (!URIArg) {
@@ -871,13 +858,10 @@ export default async (Dependencies: {
 				};
 
 				const RawEditsSource: any[] = Array.isArray(Payload?.edits)
-
 					? Payload.edits
 					: Array.isArray(Payload?._edits)
-
 						? Payload._edits
 						: Array.isArray(Payload)
-
 							? Payload
 							: [];
 
@@ -934,7 +918,6 @@ export default async (Dependencies: {
 														RawRange.start?.line ??
 														0) + 1,
 											}
-
 										: {
 												endColumn: 1,
 												endLineNumber: 1,
@@ -974,10 +957,8 @@ export default async (Dependencies: {
 						const Resource = E.resource ?? E.uri;
 
 						const Edits = Array.isArray(E.edits)
-
 							? E.edits
 							: Array.isArray(E.textEdits)
-
 								? E.textEdits
 								: [];
 
@@ -1122,19 +1103,15 @@ export default async (Dependencies: {
 		const Payload = RawPayload?.Payload ?? RawPayload;
 
 		const URIValue = Array.isArray(Payload)
-
 			? (Payload[0]?.uri ?? Payload[0] ?? null)
-
 			: typeof Payload === "string"
 				? Payload
 				: (Payload?.uri ?? null);
 
 		const Options = Array.isArray(Payload)
-
 			? Payload[1] && typeof Payload[1] === "object"
 				? Payload[1]
 				: {}
-
 			: Payload && typeof Payload === "object"
 				? Payload
 				: {};
@@ -1200,7 +1177,6 @@ export default async (Dependencies: {
 			const Services: any = (globalThis as any).__CEL_SERVICES__;
 
 			const Groups: any[] = Array.isArray(Services?.EditorGroups?.groups)
-
 				? Services.EditorGroups.groups
 				: [];
 
@@ -1212,7 +1188,6 @@ export default async (Dependencies: {
 				const BuiltText =
 					typeof Built?.toString === "function"
 						? Built.toString()
-
 						: "";
 
 				if (BuiltText && BuiltText !== "[object Object]") {
@@ -1226,7 +1201,6 @@ export default async (Dependencies: {
 				const Group = Groups[GroupIndex];
 
 				const Editors: any[] = Array.isArray(Group?.editors)
-
 					? Group.editors
 					: [];
 
@@ -1372,10 +1346,8 @@ export default async (Dependencies: {
 		// Mountain wraps it: { RequestIdentifier, Payload: [left, right, title?, opts?] }
 		// but may also arrive unwrapped as a bare array for fire-and-forget paths.
 		const Args: unknown[] = Array.isArray(Payload)
-
 			? Payload
 			: Array.isArray(Payload?.args)
-
 				? Payload.args
 				: [];
 
@@ -1388,7 +1360,6 @@ export default async (Dependencies: {
 		const Options =
 			Args[3] != null && typeof Args[3] === "object"
 				? (Args[3] as Record<string, unknown>)
-
 				: {};
 
 		const ViewColumn = (Options as any)?.viewColumn ?? null;

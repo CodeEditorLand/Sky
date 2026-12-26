@@ -10,7 +10,6 @@ import Relay from "./Relay.js";
 
 /** Build a `Handler` that relays each payload through `Relay(DOMEventName, Payload)`. */
 export default (DOMEventName: string): Handler => {
-
 	return (Payload: any): void => {
 		Relay(DOMEventName, Payload);
 	};

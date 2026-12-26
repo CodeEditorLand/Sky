@@ -466,6 +466,7 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 							Key.startsWith("${") && Key.endsWith("}")
 								? Key.slice(2, -1)
 								: Key,
+
 							String(Value ?? ""),
 						);
 					});

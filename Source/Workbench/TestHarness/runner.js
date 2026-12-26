@@ -333,7 +333,9 @@ function invoke(fn, context, timeoutMs) {
 async function runHook(hook, state, env) {
 	await invoke(
 		hook.fn,
+
 		makeContext(env, state, undefined, undefined),
+
 		env.caseTimeout,
 	);
 }

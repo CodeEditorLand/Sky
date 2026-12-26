@@ -32,6 +32,7 @@ const Payload = readFileSync(
 	fileURLToPath(
 		new URL(
 			"../../Rest/Configuration/Source/Rewrite/Program/Payload/WorkbenchInteractivity.ts",
+
 			import.meta.url,
 		),
 	),

@@ -5,6 +5,7 @@
  *
  * - Default export `() -> { Show, Update, Dismiss }`; each call creates its own `ActiveProgress`, `NativeProgress` and `PendingMessages` maps keyed by progress `ID`.
  * - `Show(ID, Title?, Cancellable?) -> void`: no-op when `ID` is already active; otherwise calls `__CEL_SERVICES__.Progress.withProgress({ location: 15, title: Title ?? "Working...", cancellable: Cancellable === true }, ...)`, and paints a fixed-position DOM toast (`cel-progress-<ID>`) when the service or `withProgress` is missing.
+ * - A cancellable progress forwards its cancel gesture to the extension host as `cocoon:notify` `progress.cancel` with `{ handle: ID }`: the native `withProgress` third `onDidCancel` callback sends it and then settles the entry, and the DOM fallback's cancel button sends it before dismissing the toast.
  * - `Update(ID, Message?, Increment?) -> void`: reports through the native `ReportHandle`, caches the value in `PendingMessages` while the native callback has not yet run, else updates the DOM toast label.
  * - `Dismiss(ID) -> void`: resolves the native `withProgress` promise, drops cached messages and removes the DOM toast.
  * - `MUST` call `Resolve` on `Dismiss` for a native entry: the promise handed to `withProgress` never settles otherwise and the notification stays open.
@@ -16,9 +17,12 @@
  * - Does not re-check `__CEL_SERVICES__` for an existing DOM toast: a service bound after `Show` is never adopted.
  * - Fixes `location` at `15` (Notification); the declared `1` and `10` values are unused.
  * - Does not remove the injected `cel-spin-style` element on `Dismiss`.
+ * - The cancel notification is best-effort: without a host invoke port (or with a failing `cocoon:notify`) the progress still closes locally and the extension host keeps waiting for its own cancellation.
  *
  * Because: the factory shape (rather than module-level statics) keeps the helper tree-shakable and avoids cross-test bleed if a test harness mounts the bridge twice.
  */
+
+import { HostInvoke } from "../../Polyfill/Host.js";
 
 /** VS Code `ProgressLocation` values: 1 = SourceControl, 10 = Window (status bar), 15 = Notification. */
 type ProgressLocation = 1 | 10 | 15;
@@ -109,11 +113,36 @@ export default (): {
 							} catch {}
 						}
 					}),
+
+				Cancellable === true
+					? () => {
+							NotifyProgressCancel(ID);
+
+							Dismiss(ID);
+						}
+					: undefined,
 			);
 
 			return true;
 		} catch {
 			return false;
+		}
+	};
+
+	/** Tell the extension host that the user cancelled progress `Handle` (best-effort). */
+	const NotifyProgressCancel = (Handle: string): void => {
+		try {
+			const Tauri = HostInvoke();
+
+			if (typeof Tauri !== "function") return;
+
+			Tauri("MountainIPCInvoke", {
+				method: "cocoon:notify",
+
+				params: ["progress.cancel", { handle: Handle }],
+			}).catch(() => {});
+		} catch {
+			/* swallow */
 		}
 	};
 
@@ -184,7 +213,11 @@ export default (): {
 			CancelBtn.style.cssText =
 				"background:none;border:none;color:#ccc;cursor:pointer;font-size:10px;margin-left:auto;padding:0 2px;";
 
-			CancelBtn.onclick = () => Dismiss(ID);
+			CancelBtn.onclick = () => {
+				NotifyProgressCancel(ID);
+
+				Dismiss(ID);
+			};
 
 			El.appendChild(CancelBtn);
 		}

@@ -11,7 +11,7 @@
  * - MUST keep exactly one listener per `sky://` channel: a channel already registered in this install pass is reported through `ToMountain` and skipped (the first owner wins; `InstallSkyBridge.ts` registers its own tree-view/native channels before the sub-installers run).
  * - MUST preserve the `cel:*` DOM mirror of channels removed from `InstallFanOut`: `Register` relays `DiagnosticsChanged`, `EditorApplyEdits`/`EditorOpenDocument`/`EditorSaveAll`, `OutputReplace` and `StatusBarDispose`/`StatusBarDisposeEntry`/`StatusBarSetEntry` after the dedicated handler runs; the direct tree-view/native handlers relay `cel:tree-view:reveal`, `cel:tree-view:refresh` and `cel:native:openExternal`.
  * - MUST run each sub-installer through `RunInstaller` so one failure is logged and recorded without stopping the rest.
- * - MUST skip the replay drain when any channel or installer failed.
+ * - MUST defer the replay drain while any channel or installer failed, retrying the failed wiring on a bounded 250 ms timer (40 attempts): failed channels keep their attach closure and failed installers keep their thunk; once both sets are empty the buffered events replay exactly once. When the retry budget is spent the drain stays skipped and the incomplete bridge is logged.
  * - Routes `sky://tree-view/reveal` to `Views.openView` and relays `cel:tree-view:reveal` for the item reveal, `sky://tree-view/refresh` to `TreeViewByViewId(...).refresh()`, and `sky://native/openExternal` to `window.open(url, "_blank", "noopener,noreferrer")`.
  * - Attaches the tree-view options and `ITreeView.dragAndDropController` from the `cel:tree-view:create` payload (`showCollapseAll`, `canSelectMany`, `manuallyManageCheckboxes`, `dragMimeTypes`, `dropMimeTypes`, `hasHandleDrag`, `hasHandleDrop`) and clears the controller on `cel:tree-view:dispose`; drag/drop calls travel through `cocoon:request` methods `tree.handleDrag`/`tree.handleDrop` and the `cocoon:notify` method `tree.releaseDragOperation`. A create payload whose view is not resolvable yet keeps its options and is re-applied on `cel:services-ready` and a bounded 250 ms retry (40 attempts), so the toolbar flags and drag/drop controller are not lost when the pane is registered late.
  * - Retains every `asFile()` entry of a `tree.handleDrop` transfer under its `requestId` and `fileData.id` until the drop request settles, and answers `sky://tree-view/resolveDropFileData` UI requests with `{ buffer: base64 }` (or `null` when the request, view or file is unknown) through `ResolveUIRequest`.
@@ -62,6 +62,8 @@ import ToMountain from "../Diagnostic.js";
 import Relay from "../Relay/Function/Relay.js";
 
 import Renderer from "../Value/Renderer.js";
+
+import { ConsumeFromPayload as ConsumeTraceparent } from "../../../../Workbench/Electron/Traceparent/Bridge.js";
 
 // Every bridge module below receives this function as its `Invoke`
 // dependency, so wrapping it here puts a correlation id on every
@@ -1461,6 +1463,24 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 
 	const FailedInstallers: string[] = [];
 
+	// Retry handles for wiring that failed during the first pass: failed
+	// channels keep their attach closure, failed installers keep their thunk.
+	// Both are retried together on a bounded 250 ms timer (40 attempts) and the
+	// replay drain runs once the consumer set is complete.
+	const ChannelRetries = new Map<string, () => Promise<void>>();
+
+	const InstallerRuns = new Map<string, () => Promise<unknown>>();
+
+	const WIRING_RETRY_DELAY_MS = 250;
+
+	const MAX_WIRING_RETRIES = 40;
+
+	let WiringRetriesLeft = MAX_WIRING_RETRIES;
+
+	let WiringRetryTimer: ReturnType<typeof setTimeout> | undefined;
+
+	let Replayed = false;
+
 	// One listener per channel: the first registration in this install pass
 	// owns the channel; later duplicates (e.g. a channel also listed in
 	// InstallFanOut or in two dedicated installers) are reported and skipped
@@ -1482,8 +1502,6 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			return;
 		}
 
-		RegisteredChannels.add(Channel);
-
 		// Centralized try/catch wrapper: a single bad handler must not
 		// crash the Tauri listener loop, which would silently
 		// disconnect future events on the same channel. Stock VS
@@ -1493,8 +1511,13 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		const MirrorEvent = DOMMirrorChannels[Channel];
 
 		const SafeHandler = (Payload: any): void => {
+			// Dev-only W3C trace-context ingress: register a `_traceparent`
+			// carried by a Mountain event (stripping it before the handler sees
+			// the payload) so later Sky→Mountain calls can continue the trace.
+			const CleanPayload = ConsumeTraceparent(Payload);
+
 			try {
-				Handler(Payload);
+				Handler(CleanPayload);
 			} catch (HandlerError) {
 				ToMountain(
 					"sky-bridge",
@@ -1508,34 +1531,55 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			// vice versa). A mirror failure is swallowed.
 			if (MirrorEvent) {
 				try {
-					Relay(MirrorEvent, Payload);
+					Relay(MirrorEvent, CleanPayload);
 				} catch {
 					/* DOM mirror is best-effort */
 				}
 			}
 		};
 
+		const Attach = async (): Promise<void> => {
+			RegisteredChannels.add(Channel);
+
+			try {
+				Cleanups.push(
+					await Renderer.Listen<any>(Channel, (Event) =>
+						SafeHandler(Event.payload),
+					),
+				);
+
+				const FailedAt = FailedChannels.indexOf(Channel);
+
+				if (FailedAt !== -1) FailedChannels.splice(FailedAt, 1);
+			} catch (RegisterError) {
+				// Tauri's `listen()` can reject if the IPC bridge is torn
+				// down mid-install (e.g. window closing during boot). Log
+				// and continue - the rest of the bridge install must
+				// still complete so other channels work. The failure is
+				// recorded so the replay gate can refuse an incomplete set
+				// and the bounded retry loop can re-attach the channel.
+				ToMountain(
+					"sky-bridge",
+
+					`failed to register listener for ${Channel}: ${RegisterError instanceof Error ? RegisterError.message : String(RegisterError)}`,
+				);
+
+				if (!FailedChannels.includes(Channel)) {
+					FailedChannels.push(Channel);
+				}
+
+				RegisteredChannels.delete(Channel);
+
+				throw RegisterError;
+			}
+		};
+
+		ChannelRetries.set(Channel, Attach);
+
 		try {
-			Cleanups.push(
-				await Renderer.Listen<any>(Channel, (Event) =>
-					SafeHandler(Event.payload),
-				),
-			);
-		} catch (RegisterError) {
-			// Tauri's `listen()` can reject if the IPC bridge is torn
-			// down mid-install (e.g. window closing during boot). Log
-			// and continue - the rest of the bridge install must
-			// still complete so other channels work. The failure is
-			// recorded so the replay gate can refuse an incomplete set.
-			ToMountain(
-				"sky-bridge",
-
-				`failed to register listener for ${Channel}: ${RegisterError instanceof Error ? RegisterError.message : String(RegisterError)}`,
-			);
-
-			FailedChannels.push(Channel);
-
-			RegisteredChannels.delete(Channel);
+			await Attach();
+		} catch {
+			/* already logged and recorded for retry */
 		}
 	};
 
@@ -1565,13 +1609,17 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// Installer error isolation: every sub-installer thunk below runs
 	// through this wrapper so one failed installer logs its name and the
 	// rest of the batch still completes.
-	const RunInstaller = async (
+	const AttemptInstaller = async (
 		Name: string,
 
 		Run: () => Promise<unknown>,
 	): Promise<void> => {
 		try {
 			await Run();
+
+			const FailedAt = FailedInstallers.indexOf(Name);
+
+			if (FailedAt !== -1) FailedInstallers.splice(FailedAt, 1);
 		} catch (InstallError) {
 			ToMountain(
 				"sky-bridge",
@@ -1579,8 +1627,18 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 				`installer ${Name} failed: ${InstallError instanceof Error ? InstallError.message : String(InstallError)}`,
 			);
 
-			FailedInstallers.push(Name);
+			if (!FailedInstallers.includes(Name)) FailedInstallers.push(Name);
 		}
+	};
+
+	const RunInstaller = async (
+		Name: string,
+
+		Run: () => Promise<unknown>,
+	): Promise<void> => {
+		InstallerRuns.set(Name, Run);
+
+		await AttemptInstaller(Name, Run);
 	};
 
 	// ---- Tree view reveal ----
@@ -2127,14 +2185,102 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// Only a complete bridge replays. A channel that failed to register or an
 	// installer that threw leaves the consumer set partial, and replaying into
 	// it delivers buffered events to listeners that were never installed while
-	// reporting a successful boot.
+	// reporting a successful boot. Failed wiring is retried on a bounded timer
+	// so a transient listen()/service failure recovers and then replays.
+	const CompleteBridge = async (): Promise<void> => {
+		if (Replayed) return;
+
+		if (FailedChannels.length > 0 || FailedInstallers.length > 0) return;
+
+		Replayed = true;
+
+		await (await import("../ReplayEvents.js")).default(invoke);
+	};
+
+	const IncompleteSummary = (): string =>
+		`channels: ${FailedChannels.join(", ") || "none"}; installers: ${FailedInstallers.join(", ") || "none"}`;
+
+	const RetryFailedWiring = async (): Promise<void> => {
+		for (const Channel of [...FailedChannels]) {
+			const Attach = ChannelRetries.get(Channel);
+
+			if (!Attach) continue;
+
+			try {
+				await Attach();
+			} catch {
+				/* still failing: remains recorded for the next attempt */
+			}
+		}
+
+		for (const Name of [...FailedInstallers]) {
+			const Run = InstallerRuns.get(Name);
+
+			if (!Run) continue;
+
+			await AttemptInstaller(Name, Run);
+		}
+
+		if (FailedChannels.length === 0 && FailedInstallers.length === 0) {
+			await CompleteBridge();
+
+			return;
+		}
+
+		ScheduleWiringRetry();
+	};
+
+	const ScheduleWiringRetry = (): void => {
+		if (WiringRetryTimer !== undefined) return;
+
+		if (FailedChannels.length === 0 && FailedInstallers.length === 0) {
+			return;
+		}
+
+		if (WiringRetriesLeft <= 0) {
+			ToMountain(
+				"sky-bridge",
+
+				`replay skipped: incomplete bridge after ${MAX_WIRING_RETRIES} wiring retries (${IncompleteSummary()})`,
+			);
+
+			return;
+		}
+
+		WiringRetriesLeft -= 1;
+
+		WiringRetryTimer = setTimeout(() => {
+			WiringRetryTimer = undefined;
+
+			void RetryFailedWiring().catch((RetryError) => {
+				ToMountain(
+					"sky-bridge",
+
+					`wiring retry failed: ${RetryError instanceof Error ? RetryError.message : String(RetryError)}`,
+				);
+			});
+		}, WIRING_RETRY_DELAY_MS);
+
+		(WiringRetryTimer as unknown as { unref?: () => void }).unref?.();
+	};
+
+	Cleanups.push(() => {
+		if (WiringRetryTimer !== undefined) {
+			clearTimeout(WiringRetryTimer);
+
+			WiringRetryTimer = undefined;
+		}
+	});
+
 	if (FailedChannels.length > 0 || FailedInstallers.length > 0) {
 		ToMountain(
 			"sky-bridge",
 
-			`replay skipped: incomplete bridge (channels: ${FailedChannels.join(", ") || "none"}; installers: ${FailedInstallers.join(", ") || "none"})`,
+			`replay deferred: incomplete bridge (${IncompleteSummary()}); retrying up to ${MAX_WIRING_RETRIES} times`,
 		);
+
+		ScheduleWiringRetry();
 	} else {
-		await (await import("../ReplayEvents.js")).default(invoke);
+		await CompleteBridge();
 	}
 }

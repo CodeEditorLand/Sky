@@ -339,9 +339,23 @@ describe("Sky workbench UI wiring", () => {
 			"cancelExtensionTestRun",
 
 			"ExtHostTesting$cancelExtensionTestRun",
+
+			"RequestWithCorrelation",
 		]) {
 			expect(Tests, Token).toContain(Token);
 		}
+
+		// Continuous and one-shot test runs forward the workbench cancellation
+		// token so a cancelled token emits the Mountain Cancel envelope.
+		expect(Tests).toContain(
+			"startContinuousRun: async (Requests: unknown, Token: unknown)",
+		);
+
+		expect(Tests).toContain(
+			"runTests: async (Requests: unknown, Token: unknown)",
+		);
+
+		expect(Tests).toContain("Token: Token as CancellationTokenLike");
 
 		for (const Channel of [
 			"TestsControllerCreated",
@@ -372,6 +386,18 @@ describe("Sky workbench UI wiring", () => {
 		}
 
 		expect(Tests).not.toContain('Register("sky://tests/');
+	});
+
+	it("progress cancellation forwards progress.cancel from native and DOM paths", () => {
+		const Progress = Read(
+			"Element/Sky/Source/Function/Sky/Bridge/Progress.ts",
+		);
+
+		expect(Progress).toContain('"progress.cancel"');
+
+		expect(Progress).toContain("NotifyProgressCancel(ID)");
+
+		expect(Progress).toContain("Cancellable === true");
 	});
 
 	it("BrowserProxy installs the Mountain proxy and loads the workbench", () => {

@@ -37,6 +37,7 @@ export interface Prompts_InputBox_Struct {
 	title?: string;
 	placeHolder?: string;
 	value?: string;
+	valueSelection?: [number, number];
 	prompt?: string;
 	isPassword?: boolean;
 	ignoreFocusOut?: boolean;
@@ -51,6 +52,8 @@ export interface Prompts_QuickPickItem_Struct {
 export interface Prompts_QuickPick_Struct {
 	title?: string;
 	placeHolder?: string;
+	matchOnDescription?: boolean;
+	matchOnDetail?: boolean;
 	canPickMany?: boolean;
 	ignoreFocusOut?: boolean;
 }

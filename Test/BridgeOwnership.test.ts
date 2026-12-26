@@ -166,6 +166,22 @@ describe("Sky bridge channel ownership and wiring", () => {
 		expect(BridgeSource).toContain("cel:native:openExternal");
 	});
 
+	it("failed wiring retries on a bounded timer before replay", () => {
+		expect(BridgeSource).toContain("ChannelRetries");
+
+		expect(BridgeSource).toContain("InstallerRuns");
+
+		expect(BridgeSource).toContain("WIRING_RETRY_DELAY_MS = 250");
+
+		expect(BridgeSource).toContain("MAX_WIRING_RETRIES = 40");
+
+		expect(BridgeSource).toContain("RetryFailedWiring");
+
+		expect(BridgeSource).toContain("ScheduleWiringRetry");
+
+		expect(BridgeSource).toContain("replay deferred: incomplete bridge");
+	});
+
 	it("tree-view drag/drop is wired on the Sky side", () => {
 		expect(BridgeSource).toContain("dragAndDropController");
 

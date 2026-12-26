@@ -6,6 +6,11 @@ import ToMountain from "./Diagnostic.js";
 
 import { Relay } from "./Relay.js";
 
+import {
+	RequestWithCorrelation,
+	type CancellationTokenLike,
+} from "./Correlation.js";
+
 /**
  * # Sky/Source/Function/Sky/Bridge/InstallTests.ts: test-controller lifecycle bridge from Mountain to the workbench Testing panel
  *
@@ -15,7 +20,7 @@ import { Relay } from "./Relay.js";
  *
  * - `default(<Dependencies>) -> Promise<void>`: probes `ITestService`, `ITestProfileService` and `ITestResultService` at install and registers handlers for `sky://tests/controller-created`, `run-started`, `run-updated`, `run-ended`, `task-started`, `task-finished`, `result`, `coverage`, `profile`, `profile-updated`, `profile-removed` and `diff`, plus Mountain's `sky://test/run-started` and `sky://test/run-status-changed` lifecycle relays.
  * - `MUST` relay every payload as a `cel:tests:*` (Vine notification channels) or `cel:test:*` (Mountain TestProvider channels) DOM `CustomEvent`.
- * - When `globalThis.__CEL_SERVICES__.TestService` exists, registers each controller id once with an `ITestController` adapter whose `runTests`/`startContinuousRun`/`refreshTests`/`syncTests`/`configureRunProfile`/`expandTest`/`getRelatedCode` call Cocoon reverse routes `test.runTests`, `test.startContinuousRun`, `test.refreshTests`, `test.syncTests`, `test.configureRunProfile`, `test.expandTest` and `test.getRelatedCode`, and forwards `onTestRunStarted`, `onTestRunEnded` and `onTestResult` calls when those optional methods exist.
+ * - When `globalThis.__CEL_SERVICES__.TestService` exists, registers each controller id once with an `ITestController` adapter whose `runTests`/`startContinuousRun`/`refreshTests`/`syncTests`/`configureRunProfile`/`expandTest`/`getRelatedCode` call Cocoon reverse routes `test.runTests`, `test.startContinuousRun`, `test.refreshTests`, `test.syncTests`, `test.configureRunProfile`, `test.expandTest` and `test.getRelatedCode`, and forwards `onTestRunStarted`, `onTestRunEnded` and `onTestResult` calls when those optional methods exist. `runTests` and `startContinuousRun` forward the workbench `CancellationToken` into `RequestWithCorrelation`: a cancelled token emits Mountain's `Cancel` envelope for the minted correlation id, abandons the pending `cocoon:request`, and resolves with the per-request fallback `{}` results instead of rejecting the workbench call. (Mountain's `cocoon:request` handler does not bind that cancel to its gRPC call yet, so the ext-host continuous run itself is still ended by the 30 s reply-timeout cancellation in Cocoon.)
  * - `refreshTests` prefers Mountain's `sky:test:refresh` IPC command (which runs `Testing::Trait::RefreshTestController`, records reverse state and reverse-calls Cocoon `test.refreshTests`) and falls back to the direct `cocoon:request` `test.refreshTests` route when no Tauri invoke is available.
  * - Run lifecycle: `sky://tests/run-started` creates a live result through `ITestResultService.createLiveResult` only when no result with that run id already exists (a workbench-initiated run already owns its result); `sky://tests/task-started`/`task-finished` add and complete tasks; `sky://tests/run-updated` applies the ordered ext-host updates (`tests`, `state`, `messages`, `output`) to the live result with revived URIs, ranges, messages and buffers; `sky://tests/run-ended` completes only the results Sky created, leaving workbench-owned results to `ITestService.runResolvedTests`.
  * - Profiles are registered through `ITestProfileService` (`addProfile`/`updateProfile`/`removeProfile`), falling back to the `ITestService` implementation's `testProfiles` property; `sky://tests/profile` adds (or updates) a profile, `profile-updated` forwards `updateTestRunConfig`, `profile-removed` forwards `removeTestProfile`, and a profile received before its controller adapter is registered is queued and applied when the controller registers. Long-polling `test.poll` (`cocoon:request`) drains the same profile events plus controller registrations/unregistrations as a fallback; registration is idempotent per controller/profile id.
@@ -77,11 +82,28 @@ const CocoonRequest = async (
 	Method: string,
 
 	Payload: unknown,
+
+	Token?: unknown,
 ): Promise<any> => {
 	try {
 		const Call = HostInvoke();
 
 		if (!Call) return undefined;
+
+		// Cancellable calls mint a correlation id so a cancelled workbench
+		// token emits the `Cancel` envelope for this request and rejects
+		// promptly instead of leaving Mountain's handler running.
+		if (Token) {
+			return await RequestWithCorrelation(
+				Call,
+
+				"cocoon:request",
+
+				[Method, Payload],
+
+				{ Token: Token as CancellationTokenLike },
+			);
+		}
 
 		return await Call("MountainIPCInvoke", {
 			method: "cocoon:request",
@@ -875,24 +897,36 @@ const BuildTestController = (
 		}
 	},
 
-	runTests: async (Requests: unknown, _Token: unknown) => {
+	runTests: async (Requests: unknown, Token: unknown) => {
 		const Reqs = Array.isArray(Requests) ? Requests : [];
 
-		const Result = await CocoonRequest("test.runTests", {
-			requests: Reqs,
-		});
+		const Result = await CocoonRequest(
+			"test.runTests",
+
+			{
+				requests: Reqs,
+			},
+
+			Token,
+		);
 
 		return Array.isArray(Result)
 			? Result
 			: Reqs.map(() => ({}) as { error?: string });
 	},
 
-	startContinuousRun: async (Requests: unknown, _Token: unknown) => {
+	startContinuousRun: async (Requests: unknown, Token: unknown) => {
 		const Reqs = Array.isArray(Requests) ? Requests : [];
 
-		const Result = await CocoonRequest("test.startContinuousRun", {
-			requests: Reqs,
-		});
+		const Result = await CocoonRequest(
+			"test.startContinuousRun",
+
+			{
+				requests: Reqs,
+			},
+
+			Token,
+		);
 
 		return Array.isArray(Result)
 			? Result

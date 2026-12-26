@@ -4,6 +4,8 @@
 	"applicationName": "fiddee",
 	"dataFolderName": ".fiddee",
 	"sharedDataFolderName": ".fiddee",
+	"serverDataFolderName": ".fiddee-server",
+	"darwinBundleIdentifier": "fiddee.editor",
 	"urlProtocol": "fiddee",
 	"serverApplicationName": "fiddee-server",
 	"embedderIdentifier": "fiddee-desktop",

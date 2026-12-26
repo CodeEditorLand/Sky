@@ -29,7 +29,7 @@
  * - Does not clear the registered context automatically: `ConsumeFromPayload` overwrites it and `Clear` is the only reset.
  * - `ConsumeFromPayload` returns a copy even when no `_traceparent` key is present, so object identity is not preserved in dev.
  * - `Build` always emits flags `01`, regardless of the parent's `Sampled` value.
- * - No module in `Sky/Source` imports this bridge; it is not wired into any event handler.
+ * - `InstallSkyBridge` consumes `_traceparent` from every incoming `sky://` event payload through `ConsumeFromPayload` (dev only), so the registered context follows Mountain→Sky crossings. `Build` is not injected into outgoing bridge RPC args or gRPC metadata: the Tauri `MountainIPCInvoke` argument shape and Wind's gRPC call options carry no trace-context field.
  */
 
 import Build from "./Bridge/Function/Build.js";

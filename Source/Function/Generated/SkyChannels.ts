@@ -724,6 +724,7 @@ export const SkyChannels = [
 		"Name": "sky://search/progress",
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Contract/ImplSearch.rs",
+			"Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Contract/ImplSearch/Reactor.rs",
 			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Search/CreateEffect.rs",
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Search/FindFiles.rs"
 		],
@@ -888,6 +889,16 @@ export const SkyChannels = [
 			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService/MountainVinegRPCService/Impl/ImplMountainService.rs"
 		],
 		"ListenedFromSky": true
+	},
+	{
+		"Name": "sky://test/emit-failure-diagnostics",
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/IPC/SkyEmit/Test.rs"],
+		"ListenedFromSky": false
+	},
+	{
+		"Name": "sky://test/emit-success-diagnostics",
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/IPC/SkyEmit/Test.rs"],
+		"ListenedFromSky": false
 	},
 	{
 		"Name": "sky://test/payload",
@@ -1354,4 +1365,4 @@ export const SkyChannels = [
 	}
 ] as const;
 
-export const SkyChannelCount = 182;
+export const SkyChannelCount = 184;

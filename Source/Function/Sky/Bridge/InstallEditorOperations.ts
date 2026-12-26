@@ -14,7 +14,7 @@
  *
  * ## Limits
  *
- * - All workbench event wiring is wrapped in `try`/`catch`; a service absent at install is skipped for that wiring and is **not** retried on `cel:services-ready` (only the inset paint and data-channel sections retry). A later `cel:services-ready` therefore does not re-attach save, active-editor, diff, tab or group listeners.
+ * - All workbench event wiring is wrapped in `try`/`catch` and split into idempotent attach sections (`AttachCodeEditorEvents`, `AttachModelContent`, `AttachSaveEvents`, `AttachDiffEvents`, `AttachVisibleEditorsEvents`, `AttachTabEvents`, `AttachInsetCloseEvents`). Each section runs at install and again on every `cel:services-ready`, so save, active-editor, model-content, diff, visible-editor, tab/group and inset-close listeners attach when the workbench services appear late; a section whose service/event is still absent stays unattached for the next retry, and a section already attached never double-subscribes.
  * - Listener errors are swallowed; IPC failures are ignored via `.catch(() => {})`.
  * - Range conversion accepts both VS Code 0-based (`_start._line`/`_start._character`) and Monaco 1-based (`startLineNumber`/`startColumn`) shapes; missing values default to line/column `1`.
  * - `sky:editor:optionsChanged` reads `tabSize` via `getOptions().get(undefined)`, so the tab size is only reported if that call returns a number.
@@ -535,31 +535,49 @@ export default async (Dependencies: {
 	// Wire into the workbench's ICodeEditorService events so Mountain
 	// (and through it, Cocoon) always knows the current editor and
 	// selection.
-	try {
-		const Services = GetServices();
+	let CodeEditorEventsAttached = false;
 
-		const CodeEditorService = (Services as any)?.CodeEditorService;
+	/**
+	 * Attaches the active-editor/selection/scroll/options forwarders once
+	 * `ICodeEditorService.onDidChangeActiveCodeEditor` is exposed. Idempotent:
+	 * re-run from `cel:services-ready` when the workbench services arrive late.
+	 */
+	const AttachCodeEditorEvents = (): void => {
+		if (CodeEditorEventsAttached) return;
 
-		// Resolve the view column (1-based) for the active editor group.
-		// `EditorGroups.activeGroup.index` is 0-based, so we add 1.
-		// Falls back to 1 when the service isn't yet available.
-		/** Resolves the active group's 1-based view column, defaulting to `1`. */
-		const GetViewColumn = (): number => {
-			try {
-				const Index = (Services as any)?.EditorGroups?.activeGroup
-					?.index;
+		try {
+			const Services = GetServices();
 
-				return typeof Index === "number" ? Index + 1 : 1;
-			} catch {
-				return 1;
-			}
-		};
+			const CodeEditorService = (Services as any)?.CodeEditorService;
 
-		// Single onDidChangeActiveCodeEditor subscription handles both
-		// sky:editor:activeChanged AND selection-change wiring. Two separate
-		// subscriptions caused the service event to fire twice on every editor
-		// switch - once per listener - doubling all downstream IPC calls.
-		if (CodeEditorService?.onDidChangeActiveCodeEditor) {
+			if (
+				typeof CodeEditorService?.onDidChangeActiveCodeEditor !==
+				"function"
+			)
+				return;
+
+			CodeEditorEventsAttached = true;
+
+			// Resolve the view column (1-based) for the active editor group.
+			// `EditorGroups.activeGroup.index` is 0-based, so we add 1.
+			// Falls back to 1 when the service isn't yet available.
+			/** Resolves the active group's 1-based view column, defaulting to `1`. */
+			const GetViewColumn = (): number => {
+				try {
+					const Index = (GetServices() as any)?.EditorGroups
+						?.activeGroup?.index;
+
+					return typeof Index === "number" ? Index + 1 : 1;
+				} catch {
+					return 1;
+				}
+			};
+
+			// Single onDidChangeActiveCodeEditor subscription handles both
+			// sky:editor:activeChanged AND selection-change wiring. Two separate
+			// subscriptions caused the service event to fire twice on every editor
+			// switch - once per listener - doubling all downstream IPC calls.
+			{
 			let SelectionDisposable: (() => void) | null = null;
 
 			// Shared across editor switches so the teardown below can
@@ -717,18 +735,41 @@ export default async (Dependencies: {
 					SelectionDisposable = D;
 				}
 			});
+			}
+		} catch {
+			/* workbench events unavailable at install */
 		}
+	};
 
-		// Wire Monaco model content changes → Mountain → Cocoon `onDidChangeTextDocument`.
-		// Debounce at 300ms per model so fast typists don't flood Mountain with IPC.
-		// This is the critical path for LSP (diagnostics, completions, etc.) to see
-		// up-to-date content.
-		//
-		// Sending the whole document on every flush made each keystroke burst
-		// O(document) over IPC. Accumulate the per-event `e.changes` batches and
-		// ship them incrementally instead; full text is only sent when a delta
-		// cannot be trusted (first flush, empty/oversized delta, invoke error).
-		if (CodeEditorService && !NativeRpc) {
+	AttachCodeEditorEvents();
+
+	let ModelContentAttached = false;
+
+	/**
+	 * Attaches Monaco model-content forwarding (debounced incremental
+	 * `sky:model:contentChanged`) once `ICodeEditorService` is exposed.
+	 * Idempotent so a late `cel:services-ready` re-attaches the listeners.
+	 */
+	const AttachModelContent = (): void => {
+		if (ModelContentAttached) return;
+
+		try {
+			const CodeEditorService = (GetServices() as any)?.CodeEditorService;
+
+			if (!CodeEditorService || NativeRpc) return;
+
+			ModelContentAttached = true;
+
+			// Wire Monaco model content changes → Mountain → Cocoon `onDidChangeTextDocument`.
+			// Debounce at 300ms per model so fast typists don't flood Mountain with IPC.
+			// This is the critical path for LSP (diagnostics, completions, etc.) to see
+			// up-to-date content.
+			//
+			// Sending the whole document on every flush made each keystroke burst
+			// O(document) over IPC. Accumulate the per-event `e.changes` batches and
+			// ship them incrementally instead; full text is only sent when a delta
+			// cannot be trusted (first flush, empty/oversized delta, invoke error).
+			{
 			const PendingChanges = new Map<
 				string,
 				ReturnType<typeof setTimeout>
@@ -1110,10 +1151,13 @@ export default async (Dependencies: {
 					(Ed as any).__celContentListened = false;
 				} catch {}
 			});
+			}
+		} catch {
+			/* workbench events unavailable at install */
 		}
-	} catch {
-		/* workbench events unavailable at install */
-	}
+	};
+
+	AttachModelContent();
 
 	// ---- onDidSaveTextDocument (workbench in-editor saves) ----
 	// `ITextFileService` (exposed as `__CEL_SERVICES__.TextFile`) fires
@@ -1123,13 +1167,22 @@ export default async (Dependencies: {
 	// unbuffered `file:writeFile` path fires it - so forward the save via
 	// the existing `textFile:save` wire method (stat-only save hint;
 	// `Model/TextfileSave.rs`).
-	if (!NativeRpc) {
+	let SaveAttached = false;
+
+	/**
+	 * Attaches the `textFile:save` forwarder once `ITextFileService`'s save
+	 * event is exposed. Idempotent for late `cel:services-ready`.
+	 */
+	const AttachSaveEvents = (): void => {
+		if (SaveAttached || NativeRpc) return;
+
 		try {
 			const TextFile = (GetServices() as any)?.TextFile;
 
 			const OnDidSave = TextFile?.files?.onDidSave ?? TextFile?.onDidSave;
 
 			if (typeof OnDidSave === "function") {
+				SaveAttached = true;
 				OnDidSave((E: any) => {
 					try {
 						const Resource = E?.model?.resource ?? E?.resource;
@@ -1159,7 +1212,9 @@ export default async (Dependencies: {
 		} catch {
 			/* ITextFileService absent at install */
 		}
-	}
+	};
+
+	AttachSaveEvents();
 
 	// ---- onDidChangeTextEditorDiffInformation ----
 	// When the active editor pane is a diff editor (file vs git index,
@@ -1173,11 +1228,28 @@ export default async (Dependencies: {
 	// diff (or moves between diffs), check whether the active pane's
 	// control quacks like a diff editor and hook `onDidUpdateDiff`. The
 	// per-diff disposable is dropped on the next active-editor change.
-	try {
-		const EditorService = (GetServices() as any)?.Editor;
+	let DiffAttached = false;
 
-		if (EditorService?.onDidActiveEditorChange) {
-			let DiffDisposable: (() => void) | null = null;
+	/**
+	 * Attaches the diff-information forwarder
+	 * (`sky:editor:diffInformationChanged`) once
+	 * `IEditorService.onDidActiveEditorChange` is exposed. Idempotent.
+	 */
+	const AttachDiffEvents = (): void => {
+		if (DiffAttached) return;
+
+		try {
+			const EditorService = (GetServices() as any)?.Editor;
+
+			if (
+				typeof EditorService?.onDidActiveEditorChange !== "function"
+			)
+				return;
+
+			DiffAttached = true;
+
+			{
+				let DiffDisposable: (() => void) | null = null;
 
 			/** Re-hooks the active diff editor control, tearing down the previous subscription first. */
 			const HookDiff = () => {
@@ -1274,10 +1346,13 @@ export default async (Dependencies: {
 			// And hook the current active pane on first wire-up so a diff
 			// that was already open at boot fires immediately.
 			HookDiff();
+			}
+		} catch {
+			/* IEditorService absent at install */
 		}
-	} catch {
-		/* IEditorService absent at install */
-	}
+	};
+
+	AttachDiffEvents();
 
 	// ---- onDidChangeVisibleTextEditors ----
 	// Subscribe to IEditorService.onDidVisibleEditorsChange and forward
@@ -1287,10 +1362,26 @@ export default async (Dependencies: {
 	// lens, diagnostic clearers) react when the user opens / closes /
 	// switches tabs. Without this, those subscribers never fire and
 	// stale diagnostics accumulate against closed files.
-	try {
-		const EditorService = (GetServices() as any)?.Editor;
+	let VisibleEditorsAttached = false;
 
-		if (EditorService?.onDidVisibleEditorsChange) {
+	/**
+	 * Attaches visible-editor snapshot forwarding once
+	 * `IEditorService.onDidVisibleEditorsChange` is exposed. Idempotent.
+	 */
+	const AttachVisibleEditorsEvents = (): void => {
+		if (VisibleEditorsAttached) return;
+
+		try {
+			const EditorService = (GetServices() as any)?.Editor;
+
+			if (
+				typeof EditorService?.onDidVisibleEditorsChange !== "function"
+			)
+				return;
+
+			VisibleEditorsAttached = true;
+
+			{
 			// Dedupe consecutive identical snapshots - the workbench fires
 			// `onDidVisibleEditorsChange` from multiple internal sources for
 			// a single user action (active editor change, group focus change,
@@ -1336,10 +1427,13 @@ export default async (Dependencies: {
 					/* swallow - workbench may be tearing down */
 				}
 			});
+			}
+		} catch {
+			/* IEditorService absent at install */
 		}
-	} catch {
-		/* IEditorService absent at install */
-	}
+	};
+
+	AttachVisibleEditorsEvents();
 
 	// ---- onDidChangeTabs / onDidChangeTabGroups ----
 	// Tab-level events are produced by IEditorGroupsService when the user
@@ -1348,10 +1442,26 @@ export default async (Dependencies: {
 	// group granularity; tab-level changes per group come through each
 	// group's own `onDidModelChange` event (the group model holds the
 	// ordered editor list = tabs).
-	try {
-		const EditorGroups = (GetServices() as any)?.EditorGroups;
+	let TabsAttached = false;
 
-		if (EditorGroups?.onDidChangeActiveGroup) {
+	/**
+	 * Attaches tab/group snapshot forwarding once
+	 * `IEditorGroupsService.onDidChangeActiveGroup` is exposed. Idempotent;
+	 * per-group listeners are guarded by `__celTabsHooked` so a retry does not
+	 * double-hook a group.
+	 */
+	const AttachTabEvents = (): void => {
+		if (TabsAttached) return;
+
+		try {
+			const EditorGroups = (GetServices() as any)?.EditorGroups;
+
+			if (typeof EditorGroups?.onDidChangeActiveGroup !== "function")
+				return;
+
+			TabsAttached = true;
+
+			{
 			// `FlushTabs` is bound to three group-level events plus every
 			// per-group `onDidModelChange`. A single tab-click fires three to
 			// four of these in close succession; without a snapshot dedupe
@@ -1582,10 +1692,13 @@ export default async (Dependencies: {
 			for (const G of EditorGroups.groups ?? []) HookGroup(G);
 
 			EditorGroups.onDidAddGroup?.(HookGroup);
+			}
+		} catch {
+			/* IEditorGroupsService absent at install */
 		}
-	} catch {
-		/* IEditorGroupsService absent at install */
-	}
+	};
+
+	AttachTabEvents();
 
 	// ---- editor.revealRange - scroll Monaco to a range ----
 	// Mountain emits this when an extension calls
@@ -2162,10 +2275,8 @@ export default async (Dependencies: {
 	// MainThreadEditorInsets calls `$onDidDispose(handle)` on model change /
 	// editor dispose; the ext host's `inset.dispose()` then calls
 	// `$disposeEditorInset(handle)` back to Mountain.
-	try {
-		const Services = GetServices() as any;
-
-		const CloseInsetForEditor = (Closed: any) => {
+	/** Notifies the ext host when the editor hosting an inset is closed. */
+	const CloseInsetForEditor = (Closed: any): void => {
 			const Editor = Closed?.editor ?? Closed;
 
 			const EditorID = String(
@@ -2211,12 +2322,42 @@ export default async (Dependencies: {
 			}
 		};
 
-		Services?.Editor?.onDidCloseEditor?.(CloseInsetForEditor);
+	let InsetEditorCloseAttached = false;
 
-		Services?.EditorGroups?.onDidCloseEditor?.(CloseInsetForEditor);
-	} catch {
-		/* editor close events unavailable */
-	}
+	let InsetGroupCloseAttached = false;
+
+	/**
+	 * Attaches the inset editor-close forwarders once the workbench editor /
+	 * group services expose `onDidCloseEditor`. Idempotent per service so a
+	 * late `cel:services-ready` attaches whichever one was missing.
+	 */
+	const AttachInsetCloseEvents = (): void => {
+		try {
+			const Services = GetServices() as any;
+
+			if (
+				!InsetEditorCloseAttached &&
+				typeof Services?.Editor?.onDidCloseEditor === "function"
+			) {
+				InsetEditorCloseAttached = true;
+
+				Services.Editor.onDidCloseEditor(CloseInsetForEditor);
+			}
+
+			if (
+				!InsetGroupCloseAttached &&
+				typeof Services?.EditorGroups?.onDidCloseEditor === "function"
+			) {
+				InsetGroupCloseAttached = true;
+
+				Services.EditorGroups.onDidCloseEditor(CloseInsetForEditor);
+			}
+		} catch {
+			/* editor close events unavailable */
+		}
+	};
+
+	AttachInsetCloseEvents();
 
 	// ---- Data channels and link-presentation rules ----
 	let DataChannelAttached = false;
@@ -2731,4 +2872,28 @@ export default async (Dependencies: {
 			/* best-effort: the snapshot keeps the mirror coherent */
 		}
 	});
+
+	// ---- Late workbench-service wiring retry ----
+	// Workbench services can appear after install: the accessor publishes its
+	// bag on `cel:services-ready`. Re-run every idempotent attach section so
+	// save, active-editor, model-content, diff, visible-editor, tab/group and
+	// inset-close listeners attach when the services arrive late. Each section
+	// guards itself, so services present at install are never double-subscribed.
+	if (typeof window !== "undefined" && window.addEventListener) {
+		window.addEventListener("cel:services-ready", () => {
+			AttachCodeEditorEvents();
+
+			AttachModelContent();
+
+			AttachSaveEvents();
+
+			AttachDiffEvents();
+
+			AttachVisibleEditorsEvents();
+
+			AttachTabEvents();
+
+			AttachInsetCloseEvents();
+		});
+	}
 };

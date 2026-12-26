@@ -11,7 +11,7 @@
  * - `WebviewSetTitle` calls `WebviewInput.setWebviewTitle` when the parked entry has an input, else `webview.setTitle`; `WebviewSetIconPath` revives `{light,dark}` URIs and assigns `WebviewInput.iconPath`; `WebviewUpdateView` resolves the parked view by viewId or handle and applies `title`/`description`/`badge`; `WebviewSetOptions` applies `contentOptions` to the parked overlay webview.
  * - `WebviewPostMessage` and `WebviewMessage` resolve the target by viewId or handle, decode base64 `buffers` into ArrayBuffers, revive `$$vscode_array_buffer_reference$$` placeholders (the ext-host `serializeWebviewMessage` shape), and post the message with its transfer list into the workbench overlay webview; a JSON-string message without buffers keeps the plain `JSON.parse` fast path. `WebviewMessage` also dispatches the `cel:webview:message` DOM mirror for the legacy `{ method, panelId, params }` shape (this installer is the sole owner of the channel).
  * - `WebviewRegisterView` normalises `[handle, viewId]` and `[extensionData, viewType, options]`, registers a resolver with `__CEL_SERVICES__.WebviewViews.register(ViewID, { resolve })`, stores the resolver disposable keyed by viewId, parks the resolved `WebviewView` by viewId and handle, replays pending HTML, subscribes to the workbench `onMessage` event (falling back to `onDidReceiveMessage`) and forwards message/viewState/dispose notifications to Cocoon with base64 `buffers`, and sends `cocoon:request` `webview.resolveView` with a 10 s timeout that always resolves; `WebviewUnregisterView` disposes that resolver.
- * - `WebviewRegisterCustomEditor` registers capabilities with `CustomEditor.registerCustomEditorCapabilities`, registers a `WebviewPanels.registerResolver` reviver for the view type (excluded from the serializer reviver), and, when a selector and priority exist, registers glob patterns with `EditorResolver.registerEditor` using `priority.option` and a `createEditorInput` that throws to defer to the built-in factory. The reviver calls Mountain's `webview.customEditor.create` and `webview.customEditor.resolve` effects through `DispatchFrontendCommand` (so `CustomEditorProvider` state and the provider registry stay in sync), parks the resolved `{ input, webview }` by handle, forwards message/dispose/viewState to Cocoon, and on dispose calls `webview.customEditor.dispose`.
+ * - `WebviewRegisterCustomEditor` registers capabilities with `CustomEditor.registerCustomEditorCapabilities`, registers a `WebviewPanels.registerResolver` reviver for the view type (excluded from the serializer reviver), and, when a selector and priority exist, registers glob patterns with `EditorResolver.registerEditor` using `priority.option` and a `createEditorInput` that throws to defer to the built-in factory. The reviver calls Mountain's `webview.customEditor.create` and `webview.customEditor.resolve` effects through `DispatchFrontendCommand` (so `CustomEditorProvider` state and the provider registry stay in sync), parks the resolved `{ input, webview }` by handle, forwards message/dispose/viewState to Cocoon, and on dispose calls `webview.customEditor.dispose`. When the provider advertises `capabilities.supportsOutline` (custom editors) the reviver installs a workbench-compatible `CustomEditorOutline` on `WebviewInput.outline` and asks Cocoon's `ExtHostCustomEditors$resolveCustomEditorOutline` route to start outline resolution; when it advertises `capabilities.supportsNavigation` (custom text editors) the reviver awaits `ExtHostCustomEditors$resolveCustomTextEditorNavigation`, installs a workbench-compatible `ICustomTextEditorNavigation` on `WebviewInput.navigation` (selection, reveal range, view-state capture/restore) and releases/disposes the ext-host controller on dispose. Mountain's outline/selection snapshots on `sky://editor/apply-text-edits` (mirrored to `cel:editor:applyEdits`) update the installed surfaces through `ApplyCustomEditorSurfaceSnapshot`.
  * - The custom-editor reviver also registers a lightweight `ICustomEditorModel` in `ICustomEditorService.models` before resolving: its `saveCustomEditor` / `saveCustomEditorAs` / `revert` call Mountain's `webview.customEditor.save` / `.saveAs` / `.revert` effects, and edits observed on the `cel:editor:applyEdits` DOM mirror push undo/redo elements (`webview.customEditor.undo` / `.redo` / `.disposeEdits`) so the workbench's save, revert, undo and redo commands reach the extension host while the dirty state reflects Mountain's `Edited`/`Saved`/`Reverted`/`Undone`/`Redone` phases.
  * - `sky://webview/registerSerializer` registers a `WebviewPanels.registerResolver` reviver for the view type: on restore it mints a panel handle, parks `{ input, webview }` in `__CEL_WEBVIEW_VIEWS_BY_HANDLE__`, forwards message/dispose notifications to Cocoon (message buffers base64-encoded), and sends `cocoon:request` `webview.deserialize` with `{ handle, viewType, initData, position }`, where `initData.state` is the parsed `Webview.state` saved by the webview; `sky://webview/unregisterSerializer` disposes the reviver.
  * - `WebviewReveal` reveals panels through `WebviewPanels.revealWebview` (or `Editor.openEditor`) and views through `show`/`Views.openView`; `WebviewDispose` disposes the parked panel input before dropping the registry entries.
@@ -26,7 +26,7 @@
  * - The reverse RPC `cocoon:request webview.resolveView` depends on a Cocoon-side handler; without it the resolver still resolves after its 10 s timeout and a later set-html repaints the view.
  * - The custom-editor model is a lightweight Sky-side working copy, not vanilla's `MainThreadCustomEditorModel`: it mirrors edit ids and dirty/save state from Mountain's `sky://editor/apply-text-edits` metadata but does not persist backups (`canHotExit` is false), and untitled save-as depends on the workbench's own dialog before `saveCustomEditorAs` is called. When `ICustomEditorService.models` or `IUndoRedoService` is not exposed, the model/undo wiring is skipped and the corresponding workbench command has no target; the ext-host relays still carry no document text, so the `edits` array in `sky://editor/apply-text-edits` stays empty for custom editors and the extension updates its webview content over the webview channels.
  * - For custom editors, `webview.message`, `webview.viewState` and `webview.dispose` still travel through `cocoon:notify` directly (Mountain's custom-editor mirror does not track per-message traffic); only create/resolve/dispose-document/save/save-as/undo/redo/revert/dispose-edits go through Mountain's `webview.customEditor.*` effects.
- * - Custom-editor navigation/outline has no Sky consumer yet (the workbench `ICustomTextEditorNavigation` surface is a proposed API): the reviver does not request Mountain's `ResolveCustomTextEditorNavigation`/`DisposeCustomTextEditorNavigation`/`RevealCustomTextEditorRange`/`CaptureCustomTextEditorViewState`/`RestoreCustomTextEditorViewState`/`ReleaseCustomTextEditorViewState`/`ResolveCustomEditorOutline` helpers (the Cocoon reverse routes are mapped), does not install an `ICustomTextEditorNavigation` on the `CustomEditorInput`, and does not call the workbench custom-editor outline resolver, so the workbench's custom-editor navigation/outline UI is not populated. Mountain still stores outline/selection snapshots and emits them on `sky://editor/apply-text-edits` for Sky observers. Wiring this needs a Sky-side navigation/outline consumer plus a Mountain effect/command for the outline resolve; both are absent.
+ * - Custom-editor navigation/outline is duck-typed on the workbench `CustomEditorInput` (`input.outline` / `input.navigation`), because the workbench `ICustomTextEditorNavigation`/`CustomEditorOutline` classes are not exposed in `__CEL_SERVICES__` (the navigation surface is a proposed API). The reviver therefore calls the mapped Cocoon reverse routes directly through `cocoon:request` (`ExtHostCustomEditors$resolveCustomEditorOutline`, `$resolveCustomTextEditorNavigation`, `$revealCustomEditorOutlineSymbol`, `$revealCustomTextEditorRange`, `$captureCustomTextEditorViewState`, `$restoreCustomTextEditorViewState`) and `cocoon:notify` (`$releaseCustomTextEditorViewState`, `$disposeCustomTextEditorNavigation`), rather than Mountain's internal `ResolveCustomEditorOutline`/`ResolveCustomTextEditorNavigation` helpers. Mountain's `ResolveCustomEditorDetailed` still does not itself trigger outline/navigation resolution and no `webview.customEditor.*` effect/accessor exists for them; a Mountain effect (or exposing the workbench outline/navigation classes) would let those calls go through the effect dispatcher instead of the generic `cocoon:request` bridge. `captureViewState`/`restoreViewState`/`revealRange` are best-effort (the `CancellationToken` is not forwarded to Cocoon; the reverse route uses its cancellation stub) and the outline is installed only when the registration payload carries `capabilities.supportsOutline`; without that flag (or without the workbench `CustomEditorOutlineCreator` contribution) the Outline view/breadcrumbs stay empty. `input.outline`/`input.navigation` are plain properties on the workbench input, so a workbench build that freezes the input silently drops the install.
  * - Most handler failures are swallowed; diagnostic output goes through `ToMountain`.
  */
 
@@ -2064,9 +2064,10 @@ export default async (Dependencies: {
 	// the CustomEvent for any Sky-side observer, register the viewType
 	// capabilities with `ICustomEditorService` so the "Open With..." menu
 	// surfaces it, and also register matching globs with
-	// `IEditorResolverService` as a fallback. The save reverse-RPC
-	// (workbench → provider) requires deeper `ICustomEditorModelManager`
-	// wiring and is deferred.
+	// `IEditorResolverService` as a fallback. Save/revert/undo/redo travel
+	// through the `webview.customEditor.*` effects (see
+	// `CreateCustomEditorModel` above); outline/navigation use the mapped
+	// Cocoon reverse routes once the input resolves.
 	/** Registered custom-editor capability disposables keyed by viewType. */
 	const CustomEditorCapabilityHandles = new Map<string, any>();
 
@@ -2089,12 +2090,417 @@ export default async (Dependencies: {
 	/** Live custom-editor models keyed by `<resource>@@@<viewType>`. */
 	const CustomEditorModels = new Map<string, any>();
 
+	/**
+	 * Live outline/navigation surfaces keyed by the same
+	 * `<resource>@@@<viewType>` model key. A document can have more than one
+	 * editor (`supportsMultipleEditorsPerDocument`), so each key holds a set of
+	 * per-handle surfaces that all receive Mountain's outline/selection
+	 * snapshots.
+	 */
+	const CustomEditorSurfaces = new Map<string, Set<any>>();
+
 	/** Builds the model-manager key for one custom editor document. */
 	const CustomEditorModelKey = (
 		ResourceUri: string,
 
 		ViewType: string,
 	): string => `${ResourceUri}@@@${ViewType}`;
+
+	/** Registers one live outline/navigation surface for a custom-editor document. */
+	const RegisterCustomEditorSurface = (
+		ResourceUri: string,
+
+		ViewType: string,
+
+		Surface: any,
+	): void => {
+		const Key = CustomEditorModelKey(ResourceUri, ViewType);
+
+		const Set = CustomEditorSurfaces.get(Key) ?? new Set<any>();
+
+		Set.add(Surface);
+
+		CustomEditorSurfaces.set(Key, Set);
+	};
+
+	/** Drops one live outline/navigation surface from the fan-out registry. */
+	const UnregisterCustomEditorSurface = (
+		ResourceUri: string,
+
+		ViewType: string,
+
+		Surface: any,
+	): void => {
+		const Key = CustomEditorModelKey(ResourceUri, ViewType);
+
+		const Set = CustomEditorSurfaces.get(Key);
+
+		if (!Set) return;
+
+		Set.delete(Surface);
+
+		if (Set.size === 0) CustomEditorSurfaces.delete(Key);
+	};
+
+	/**
+	 * Fans one Mountain outline/selection snapshot (`sky://editor/apply-text-edits`
+	 * mirrored to `cel:editor:applyEdits`) out to every live workbench surface
+	 * for the document.
+	 */
+	const ApplyCustomEditorSurfaceSnapshot = (
+		Key: string,
+
+		Detail: any,
+	): void => {
+		const Set = CustomEditorSurfaces.get(Key);
+
+		if (!Set) return;
+
+		for (const Surface of [...Set]) {
+			try {
+				if (
+					Detail?.outline &&
+					typeof Detail.outline === "object" &&
+					Surface?.outline
+				) {
+					Surface.outline.update(
+						Detail.outline.version,
+
+						Detail.outline.symbols,
+
+						Detail.outline.active,
+					);
+				}
+
+				if (Detail?.selection !== undefined && Surface?.navigation) {
+					Surface.navigation.updateSelection(Detail.selection);
+				}
+			} catch {
+				/* a broken surface must not break the working-copy model */
+			}
+		}
+	};
+
+	/**
+	 * Builds a workbench-compatible `CustomEditorOutline` for one custom editor
+	 * (the shape `customEditorOutline.js` consumes: `symbols`, `allSymbols`,
+	 * `activeSymbol`, `onDidChange`, `revealSymbol`, `dispose`). The workbench
+	 * `CustomEditorOutlineCreator` matches `CustomEditorInput && input.outline`
+	 * and builds the Outline view, breadcrumbs and Go to Symbol model from it.
+	 */
+	const CreateCustomEditorOutline = (
+		Handle: string | number,
+
+		ViewType: string,
+	): any => {
+		const Listeners = new Set<(Event: any) => void>();
+
+		/** Flattens the symbol tree in document order (ids are preorder indices). */
+		const Flatten = (Level: any): any[] =>
+			Array.isArray(Level)
+				? Level.flatMap((Symbol: any) => [
+						Symbol,
+
+						...Flatten(Symbol?.children ?? []),
+					])
+				: [];
+
+		let Version = 0;
+
+		const Outline: any = {
+			activeSymbol: undefined,
+
+			allSymbols: [],
+
+			dispose: () => {
+				Listeners.clear();
+			},
+
+			onDidChange: (Listener: (Event: any) => void) => {
+				Listeners.add(Listener);
+
+				return {
+					dispose: () => {
+						Listeners.delete(Listener);
+					},
+				};
+			},
+
+			revealSymbol: async (
+				Symbol: any,
+
+				PreserveFocus: boolean,
+
+				BeforeReveal?: () => void,
+			) => {
+				// Ignore symbols of an earlier version (e.g. a picker that was
+				// open when the outline changed), mirroring upstream.
+				if (!Outline.allSymbols.includes(Symbol)) return;
+
+				try {
+					BeforeReveal?.();
+				} catch {
+					/* focus failure must not block reveal */
+				}
+
+				await CocoonRequest(
+					"ExtHostCustomEditors$revealCustomEditorOutlineSymbol",
+
+					{
+						handle: Handle,
+
+						preserveFocus: !!PreserveFocus,
+
+						symbol: Symbol?.id,
+
+						version: Version,
+
+						viewType: ViewType,
+					},
+				);
+			},
+
+			symbols: [],
+
+			update: (NextVersion: number, Symbols: any, Active: any) => {
+				if (Symbols) {
+					Version =
+						typeof NextVersion === "number"
+							? NextVersion
+							: Version;
+
+					Outline.symbols = Array.isArray(Symbols) ? Symbols : [];
+
+					Outline.allSymbols = Flatten(Outline.symbols);
+				}
+
+				const ActiveID =
+					typeof Active === "number" ? Active : Number(Active);
+
+				Outline.activeSymbol = Outline.allSymbols.find(
+					(Symbol: any) => Symbol?.id === ActiveID,
+				);
+
+				for (const Listener of [...Listeners]) {
+					try {
+						Listener(
+							Symbols ? {} : { affectOnlyActiveElement: true },
+						);
+					} catch {
+						/* a listener failure must not break the outline */
+					}
+				}
+			},
+		};
+
+		return Outline;
+	};
+
+	/**
+	 * Builds a workbench-compatible `ICustomTextEditorNavigation` for one custom
+	 * text editor (the shape `CustomEditorInput.navigation` consumes:
+	 * `selection`, `onDidChangeSelection`, `onDidDispose`, `revealRange`,
+	 * `captureViewState`, `dispose`). Each operation is forwarded to Cocoon's
+	 * mapped `ExtHostCustomEditors$*` reverse routes; the ext host owns the
+	 * extension's navigation controller.
+	 */
+	const CreateCustomTextEditorNavigation = (
+		Handle: string | number,
+
+		ViewType: string,
+
+		Input: any,
+
+		InitialSelection: any,
+	): any => {
+		const SelectionListeners = new Set<() => void>();
+
+		const DisposeListeners = new Set<() => void>();
+
+		const States = new Set<number>();
+
+		let NextState = 0;
+
+		let Selection = InitialSelection;
+
+		let Disposed = false;
+
+		const Navigation: any = {
+			captureViewState: () => {
+				if (Disposed) return { dispose: () => {} };
+
+				const StateID = NextState;
+
+				NextState += 1;
+
+				States.add(StateID);
+
+				void CocoonRequest(
+					"ExtHostCustomEditors$captureCustomTextEditorViewState",
+
+					{
+						handle: Handle,
+
+						stateId: StateID,
+
+						viewType: ViewType,
+					},
+				).then((Captured: any) => {
+					// The ext host did not capture a state for this id (the
+					// controller is gone or the request failed): drop it so a
+					// later dispose does not ask to restore nothing.
+					if (Captured === undefined && !Disposed) {
+						States.delete(StateID);
+					}
+				});
+
+				return {
+					dispose: () => {
+						if (!States.delete(StateID) || Disposed) return;
+
+						void CocoonRequest(
+							"ExtHostCustomEditors$restoreCustomTextEditorViewState",
+
+							{
+								handle: Handle,
+
+								stateId: StateID,
+
+								viewType: ViewType,
+							},
+						);
+					},
+				};
+			},
+
+			dispose: () => {
+				if (Disposed) return;
+
+				Disposed = true;
+
+				States.clear();
+
+				NotifyCocoon(
+					"ExtHostCustomEditors$disposeCustomTextEditorNavigation",
+
+					{ handle: Handle, viewType: ViewType },
+				);
+
+				for (const Listener of [...DisposeListeners]) {
+					try {
+						Listener();
+					} catch {
+						/* a listener failure must not break disposal */
+					}
+				}
+
+				SelectionListeners.clear();
+
+				DisposeListeners.clear();
+			},
+
+			get selection() {
+				return Selection;
+			},
+
+			onDidChangeSelection: (Listener: () => void) => {
+				SelectionListeners.add(Listener);
+
+				return {
+					dispose: () => {
+						SelectionListeners.delete(Listener);
+					},
+				};
+			},
+
+			onDidDispose: (Listener: () => void) => {
+				DisposeListeners.add(Listener);
+
+				return {
+					dispose: () => {
+						DisposeListeners.delete(Listener);
+					},
+				};
+			},
+
+			revealRange: async (
+				Range: any,
+
+				NextSelection: any,
+
+				PreserveFocus: boolean,
+			) => {
+				if (Disposed) return;
+
+				if (NextSelection) {
+					for (const StateID of [...States]) {
+						States.delete(StateID);
+
+						NotifyCocoon(
+							"ExtHostCustomEditors$releaseCustomTextEditorViewState",
+
+							{
+								handle: Handle,
+
+								stateId: StateID,
+
+								viewType: ViewType,
+							},
+						);
+					}
+				}
+
+				await CocoonRequest(
+					"ExtHostCustomEditors$revealCustomTextEditorRange",
+
+					{
+						handle: Handle,
+
+						preserveFocus: !!PreserveFocus,
+
+						range: Range,
+
+						selection: NextSelection,
+
+						viewType: ViewType,
+					},
+				);
+
+				if (!PreserveFocus && !Disposed) {
+					try {
+						const Group =
+							Input?.group !== undefined
+								? (
+										globalThis as any
+									).__CEL_SERVICES__?.EditorGroups?.getGroup?.(
+										Input.group,
+									)
+								: undefined;
+
+						Group?.focus?.();
+					} catch {
+						/* focus is best-effort */
+					}
+				}
+			},
+
+			updateSelection: (Next: any) => {
+				if (Disposed) return;
+
+				Selection = Next;
+
+				for (const Listener of [...SelectionListeners]) {
+					try {
+						Listener();
+					} catch {
+						/* a listener failure must not break selection updates */
+					}
+				}
+			},
+		};
+
+		return Navigation;
+	};
 
 	/** Creates and registers one working-copy model for a resolved custom editor. */
 	const CreateCustomEditorModel = (
@@ -2399,6 +2805,16 @@ export default async (Dependencies: {
 				return;
 			}
 
+			// Outline and selection snapshots share the
+			// `sky://editor/apply-text-edits` mirror with edit/save phases.
+			// Fan them to the workbench outline/navigation surfaces before the
+			// phase handling below (which returns early for edit phases).
+			ApplyCustomEditorSurfaceSnapshot(
+				CustomEditorModelKey(Record.ResourceUri, Record.ViewType),
+
+				Detail,
+			);
+
 			const Phase = String(Detail.phase ?? "");
 
 			if (Phase === "Edited") {
@@ -2510,6 +2926,25 @@ export default async (Dependencies: {
 			const Selector: unknown[] = Array.isArray(Payload?.selector)
 				? Payload.selector
 				: [];
+
+			// Provider capabilities from `$registerCustomEditorProvider` /
+			// `$registerTextEditorProvider` (Mountain forwards them as
+			// `payload.capabilities` on `sky://webview/registerCustomEditor`):
+			// `supportsOutline` for custom (non-text) editors and
+			// `supportsNavigation` for custom text editors.
+			const Capabilities: Record<string, unknown> =
+				Payload?.capabilities !== null &&
+				typeof Payload?.capabilities === "object"
+					? (Payload.capabilities as Record<string, unknown>)
+					: Args[3] !== null && typeof Args[3] === "object"
+						? (Args[3] as Record<string, unknown>)
+						: {};
+
+			const SupportsOutline = Boolean(Capabilities["supportsOutline"]);
+
+			const SupportsNavigation = Boolean(
+				Capabilities["supportsNavigation"],
+			);
 
 			if (!ViewType || CustomEditorCapabilityHandles.has(ViewType))
 				return;
@@ -2714,6 +3149,168 @@ export default async (Dependencies: {
 								},
 							);
 
+							// Live outline/navigation surfaces installed on the
+							// `CustomEditorInput` (cleaned up on dispose).
+							let InstalledOutline: any;
+
+							let InstalledNavigation: any;
+
+							let OutlineSurface: any;
+
+							let NavigationSurface: any;
+
+							// ---- Custom-editor outline (custom editors) ----
+							// The workbench's `CustomEditorOutlineCreator`
+							// (`customEditorOutline.js`) matches
+							// `input instanceof CustomEditorInput && !!input.outline`
+							// and builds the Outline view / breadcrumbs / Go to
+							// Symbol model from it. Install a compatible outline
+							// before asking the extension host to resolve it so
+							// symbols emitted while resolving are not lost.
+							if (SupportsOutline) {
+								const Outline = CreateCustomEditorOutline(
+									Handle,
+
+									ViewType,
+								);
+
+								const Surface: any = {
+									handle: Handle,
+
+									outline: Outline,
+
+									viewType: ViewType,
+								};
+
+								InstalledOutline = Outline;
+
+								OutlineSurface = Surface;
+
+								try {
+									WebviewInput.outline = Outline;
+								} catch {
+									/* input may be frozen on a host */
+								}
+
+								RegisterCustomEditorSurface(
+									ResourceUri,
+
+									ViewType,
+
+									Surface,
+								);
+
+								void CocoonRequest(
+									"ExtHostCustomEditors$resolveCustomEditorOutline",
+
+									{
+										handle: Handle,
+
+										resource: ResourceUri,
+
+										viewType: ViewType,
+									},
+								).then((Resolved: any) => {
+									if (Resolved !== false) return;
+
+									// The ext host refused (provider is not a
+									// custom editor or the panel is gone):
+									// remove the outline like upstream's
+									// `cleanup.dispose()` does.
+									UnregisterCustomEditorSurface(
+										ResourceUri,
+
+										ViewType,
+
+										Surface,
+									);
+
+									try {
+										if (
+											WebviewInput.outline === Outline
+										) {
+											WebviewInput.outline = undefined;
+										}
+									} catch {
+										/* non-fatal */
+									}
+
+									if (InstalledOutline === Outline) {
+										InstalledOutline = undefined;
+									}
+
+									Outline.dispose();
+								});
+							}
+
+							// ---- Custom-text-editor navigation ----
+							// Text custom editors get an
+							// `ICustomTextEditorNavigation` on
+							// `CustomEditorInput.navigation`: selection updates,
+							// range reveal and view-state capture/restore travel
+							// through the mapped `ExtHostCustomEditors$*` Cocoon
+							// reverse routes (the ext host owns the extension's
+							// controller). Skipped for custom (non-text) editors
+							// and when the provider does not advertise
+							// `supportsNavigation`.
+							if (SupportsNavigation) {
+								const Resolved = await CocoonRequest(
+									"ExtHostCustomEditors$resolveCustomTextEditorNavigation",
+
+									{
+										handle: Handle,
+
+										resource: ResourceUri,
+
+										viewType: ViewType,
+									},
+								);
+
+								if (
+									Resolved !== undefined &&
+									Resolved !== null &&
+									!WebviewInput?.isDisposed?.()
+								) {
+									const Navigation =
+										CreateCustomTextEditorNavigation(
+											Handle,
+
+											ViewType,
+
+											WebviewInput,
+
+											Resolved?.selection,
+										);
+
+									const Surface: any = {
+										handle: Handle,
+
+										navigation: Navigation,
+
+										viewType: ViewType,
+									};
+
+									InstalledNavigation = Navigation;
+
+									NavigationSurface = Surface;
+
+									try {
+										WebviewInput.navigation =
+											Navigation;
+									} catch {
+										/* input may be frozen on a host */
+									}
+
+									RegisterCustomEditorSurface(
+										ResourceUri,
+
+										ViewType,
+
+										Surface,
+									);
+								}
+							}
+
 							try {
 								Webview?.onMessage?.((Message: unknown) => {
 									const Encoded =
@@ -2757,6 +3354,38 @@ export default async (Dependencies: {
 										Model?.dispose?.();
 									} catch {
 										/* already disposed */
+									}
+
+									try {
+										InstalledOutline?.dispose?.();
+									} catch {
+										/* already disposed */
+									}
+
+									try {
+										InstalledNavigation?.dispose?.();
+									} catch {
+										/* already disposed */
+									}
+
+									if (OutlineSurface) {
+										UnregisterCustomEditorSurface(
+											ResourceUri,
+
+											ViewType,
+
+											OutlineSurface,
+										);
+									}
+
+									if (NavigationSurface) {
+										UnregisterCustomEditorSurface(
+											ResourceUri,
+
+											ViewType,
+
+											NavigationSurface,
+										);
 									}
 
 									HandleRegistry.delete(Handle);

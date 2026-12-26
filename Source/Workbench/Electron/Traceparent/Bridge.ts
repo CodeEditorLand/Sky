@@ -29,7 +29,11 @@
  * - Does not clear the registered context automatically: `ConsumeFromPayload` overwrites it and `Clear` is the only reset.
  * - `ConsumeFromPayload` returns a copy even when no `_traceparent` key is present, so object identity is not preserved in dev.
  * - `Build` always emits flags `01`, regardless of the parent's `Sampled` value.
- * - `InstallSkyBridge` consumes `_traceparent` from every incoming `sky://` event payload through `ConsumeFromPayload` (dev only), so the registered context follows Mountain→Sky crossings. `Build` is not injected into outgoing bridge RPC args or gRPC metadata: the Tauri `MountainIPCInvoke` argument shape and Wind's gRPC call options carry no trace-context field.
+ * - `InstallSkyBridge` consumes `_traceparent` from every incoming `sky://` event payload through `ConsumeFromPayload` (dev only), so the registered context follows Mountain→Sky crossings.
+ * - Outgoing injection is intentionally NOT wired: no current Mountain/Wind transport accepts trace-context metadata, so injecting a header into RPC args would either be dropped or risk strict positional deserialization. Exact blockers:
+ *   - Tauri: Mountain's `MountainIPCInvoke` command is `(app_handle, method, params, correlation_id: Option<String>)` (`Element/Mountain/Configuration/Source/Binary/IPC/Message/InvokeCommand.rs`), forwarded through `DispatchRendererMethod::Fn` without a metadata parameter (`Element/Mountain/Configuration/Source/Transport/RendererAdapter/Operations/DispatchRendererMethod.rs`); a sibling `traceparent` on the invoke payload is ignored before reaching any handler.
+ *   - gRPC: Wind's `gRPCCallOptions` carries only `CorrelationID` + cancellation (`Element/Wind/Source/Service/gRPCChannelClient/Contract/Channel/gRPCCallOptions.ts`) and `gRPCRequestOptions` only `Signal`/`TimeoutMs` (`.../Contract/Transport/gRPCRequestOptions.ts`); both transports build headers internally with only `x-vine-auth-token` (`.../Transport/CreateConnectWebTransport.ts`, `.../Transport/CreateNativeH2Transport.ts`), so there is no per-call metadata channel.
+ *   - Enabling outgoing propagation needs either a Mountain Rust `InvokeCommand`/dispatcher `traceparent` parameter or a Wind transport metadata option plus a Vine server-side reader. Until then `Build` has no consumer and no RPC `params` are mutated.
  */
 
 import Build from "./Bridge/Function/Build.js";

@@ -38,7 +38,12 @@ import { describe, expect, it, vi } from "vitest";
 
 import InstallWebView from "../Source/Function/Sky/Bridge/InstallWebView.js";
 
-import { CreateFakeBridge, InstallFakeDOM } from "./FakeBridge.js";
+import {
+	CreateFakeBridge,
+	Flush,
+	InstallFakeDOM,
+	InstallFakeServices,
+} from "./FakeBridge.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -251,5 +256,470 @@ describe("custom editor effect family contracts", () => {
 		expect(Webview).toContain("DispatchFrontendCommand");
 
 		expect(CustomEditorProvider).toContain("sky://editor/apply-text-edits");
+	});
+});
+
+/**
+ * Builds a fake custom-editor registration + resolve harness: captures the
+ * resolver passed to `WebviewPanels.registerResolver` and answers the Cocoon
+ * reverse-route requests the outline/navigation wiring issues.
+ */
+const InstallCustomEditorHarness = async (Capabilities: Record<string, boolean>) => {
+	const { Document } = InstallFakeDOM();
+
+	const Resolvers: any[] = [];
+
+	const Focus = vi.fn();
+
+	const Services: Record<string, unknown> = {
+		CustomEditor: {
+			models: { add: vi.fn(async () => ({ dispose: vi.fn() })) },
+
+			registerCustomEditorCapabilities: vi.fn(() => ({
+				dispose: vi.fn(),
+			})),
+		},
+
+		Editor: {
+			activeEditor: null,
+
+			onDidActiveEditorChange: vi.fn(() => ({ dispose: vi.fn() })),
+		},
+
+		EditorGroups: { getGroup: vi.fn(() => ({ focus: Focus })) },
+
+		WebviewPanels: {
+			registerResolver: vi.fn((Resolver: any) => {
+				Resolvers.push(Resolver);
+
+				return { dispose: vi.fn() };
+			}),
+		},
+	};
+
+	InstallFakeServices(Services);
+
+	const Calls: Array<{ Args: any; Command: string }> = [];
+
+	const Invoke = vi.fn(async (Command: string, Args?: any) => {
+		Calls.push({ Args, Command });
+
+		if (Command === "MountainIPCInvoke" && Args?.method === "cocoon:request") {
+			const [Method] = Args.params ?? [];
+
+			if (Method === "ExtHostCustomEditors$resolveCustomEditorOutline")
+				return true;
+
+			if (Method === "ExtHostCustomEditors$resolveCustomTextEditorNavigation")
+				return {
+					selection: {
+						endColumn: 4,
+
+						endLineNumber: 1,
+
+						startColumn: 1,
+
+						startLineNumber: 1,
+					},
+				};
+
+			if (Method === "ExtHostCustomEditors$captureCustomTextEditorViewState")
+				return true;
+		}
+
+		if (Command === "DispatchFrontendCommand")
+			return { editable: true };
+
+		return undefined;
+	});
+
+	const Bridge = CreateFakeBridge();
+
+	await InstallWebView({
+		ApplyHTMLToWebView: (_View: any, HTML: string) => HTML,
+
+		Invoke,
+
+		Register: Bridge.Register,
+	});
+
+	const ViewType = "test.customEditor";
+
+	await Bridge.Emit("sky://webview/registerCustomEditor", {
+		capabilities: Capabilities,
+
+		handle: ViewType,
+
+		options: {},
+
+		selector: [],
+
+		viewType: ViewType,
+	});
+
+	const MakeInput = (): any => ({
+		getTitle: () => "Custom Editor",
+
+		group: 1,
+
+		isDisposed: () => false,
+
+		onWillDispose: vi.fn(() => ({ dispose: vi.fn() })),
+
+		resource: { toString: () => "file:///workspace/sample.custom" },
+
+		state: undefined,
+
+		viewType: ViewType,
+
+		webview: {
+			contentOptions: {},
+
+			onMessage: vi.fn(() => ({ dispose: vi.fn() })),
+
+			options: {},
+
+			setHtml: vi.fn(),
+		},
+	});
+
+	const Requests = (Method: string): any[] =>
+		Calls.filter(
+			(Call) =>
+				Call.Command === "MountainIPCInvoke" &&
+				Call.Args?.method === "cocoon:request" &&
+				Call.Args?.params?.[0] === Method,
+		).map((Call) => Call.Args.params[1]);
+
+	const Notifications = (Method: string): any[] =>
+		Calls.filter(
+			(Call) =>
+				Call.Command === "MountainIPCInvoke" &&
+				Call.Args?.method === "cocoon:notify" &&
+				Call.Args?.params?.[0] === Method,
+		).map((Call) => Call.Args.params[1]);
+
+	return {
+		Bridge,
+		Calls,
+		Document,
+		Focus,
+		Invoke,
+		MakeInput,
+		Notifications,
+		Requests,
+		Resolvers,
+		ViewType,
+	};
+};
+
+describe("custom editor outline and navigation wiring", () => {
+	it("installs a workbench-compatible outline, resolves it through Cocoon, and applies Mountain snapshots", async () => {
+		const { Document, MakeInput, Requests, Resolvers } =
+			await InstallCustomEditorHarness({ supportsOutline: true });
+
+		expect(Resolvers).toHaveLength(1);
+
+		const Input = MakeInput();
+
+		await Resolvers[0]!.resolveWebview(Input);
+
+		await Flush();
+
+		expect(Input.outline, "outline installed on CustomEditorInput").toBeDefined();
+
+		expect(typeof Input.outline.onDidChange).toBe("function");
+
+		expect(typeof Input.outline.revealSymbol).toBe("function");
+
+		expect(
+			Requests("ExtHostCustomEditors$resolveCustomEditorOutline"),
+		).toEqual([
+			{
+				handle: expect.any(String),
+
+				resource: "file:///workspace/sample.custom",
+
+				viewType: "test.customEditor",
+			},
+		]);
+
+		let Changes = 0;
+
+		const Subscription = Input.outline.onDidChange(() => {
+			Changes += 1;
+		});
+
+		Document.Dispatch("cel:editor:applyEdits", {
+			dirty: false,
+
+			edits: [],
+
+			outline: {
+				active: 1,
+
+				symbols: [
+					{
+						children: [{ id: 1, kind: 6, name: "Child" }],
+
+						id: 0,
+
+						kind: 5,
+
+						name: "Root",
+					},
+				],
+
+				version: 3,
+			},
+
+			phase: "Resolved",
+
+			uri: "file:///workspace/sample.custom",
+
+			viewType: "test.customEditor",
+		});
+
+		expect(Input.outline.symbols).toHaveLength(1);
+
+		expect(Input.outline.allSymbols.map((Symbol: any) => Symbol.name)).toEqual(
+			["Root", "Child"],
+		);
+
+		expect(Input.outline.activeSymbol?.name).toBe("Child");
+
+		expect(Changes).toBe(1);
+
+		const BeforeReveal = vi.fn();
+
+		await Input.outline.revealSymbol(
+			Input.outline.allSymbols[1],
+
+			true,
+
+			BeforeReveal,
+		);
+
+		expect(BeforeReveal).toHaveBeenCalledTimes(1);
+
+		expect(
+			Requests("ExtHostCustomEditors$revealCustomEditorOutlineSymbol"),
+		).toEqual([
+			{
+				handle: expect.any(String),
+
+				preserveFocus: true,
+
+				symbol: 1,
+
+				version: 3,
+
+				viewType: "test.customEditor",
+			},
+		]);
+
+		// A symbol from an earlier version is ignored (no reveal request).
+		const BeforeSecond = Requests(
+			"ExtHostCustomEditors$revealCustomEditorOutlineSymbol",
+		).length;
+
+		await Input.outline.revealSymbol(
+			{ id: 99, kind: 6, name: "Stale" },
+
+			false,
+
+			BeforeReveal,
+		);
+
+		expect(
+			Requests("ExtHostCustomEditors$revealCustomEditorOutlineSymbol"),
+		).toHaveLength(BeforeSecond);
+
+		Subscription.dispose();
+	});
+
+	it("installs ICustomTextEditorNavigation for text providers and forwards reveal/view-state/dispose", async () => {
+		const {
+			Document,
+			Focus,
+			MakeInput,
+			Notifications,
+			Requests,
+			Resolvers,
+		} =
+			await InstallCustomEditorHarness({ supportsNavigation: true });
+
+		const Input = MakeInput();
+
+		await Resolvers[0]!.resolveWebview(Input);
+
+		expect(Input.navigation, "navigation installed on CustomEditorInput").toBeDefined();
+
+		expect(Input.outline).toBeUndefined();
+
+		expect(Input.navigation.selection).toEqual({
+			endColumn: 4,
+
+			endLineNumber: 1,
+
+			startColumn: 1,
+
+			startLineNumber: 1,
+		});
+
+		expect(
+			Requests("ExtHostCustomEditors$resolveCustomTextEditorNavigation"),
+		).toEqual([
+			{
+				handle: expect.any(String),
+
+				resource: "file:///workspace/sample.custom",
+
+				viewType: "test.customEditor",
+			},
+		]);
+
+		let SelectionChanges = 0;
+
+		Input.navigation.onDidChangeSelection(() => {
+			SelectionChanges += 1;
+		});
+
+		Document.Dispatch("cel:editor:applyEdits", {
+			edits: [],
+
+			phase: "Resolved",
+
+			selection: {
+				endColumn: 8,
+
+				endLineNumber: 3,
+
+				startColumn: 2,
+
+				startLineNumber: 3,
+			},
+
+			uri: "file:///workspace/sample.custom",
+
+			viewType: "test.customEditor",
+		});
+
+		expect(Input.navigation.selection).toEqual({
+			endColumn: 8,
+
+			endLineNumber: 3,
+
+			startColumn: 2,
+
+			startLineNumber: 3,
+		});
+
+		expect(SelectionChanges).toBe(1);
+
+		const State = Input.navigation.captureViewState();
+
+		expect(
+			Requests("ExtHostCustomEditors$captureCustomTextEditorViewState"),
+		).toHaveLength(1);
+
+		await Flush();
+
+		State.dispose();
+
+		await Flush();
+
+		expect(
+			Requests("ExtHostCustomEditors$restoreCustomTextEditorViewState"),
+		).toHaveLength(1);
+
+		await Input.navigation.revealRange(
+			{
+				endColumn: 5,
+
+				endLineNumber: 4,
+
+				startColumn: 1,
+
+				startLineNumber: 4,
+			},
+
+			{
+				endColumn: 5,
+
+				endLineNumber: 4,
+
+				startColumn: 1,
+
+				startLineNumber: 4,
+			},
+
+			false,
+		);
+
+		expect(
+			Requests("ExtHostCustomEditors$revealCustomTextEditorRange"),
+		).toEqual([
+			{
+				handle: expect.any(String),
+
+				preserveFocus: false,
+
+				range: {
+					endColumn: 5,
+
+					endLineNumber: 4,
+
+					startColumn: 1,
+
+					startLineNumber: 4,
+				},
+
+				selection: {
+					endColumn: 5,
+
+					endLineNumber: 4,
+
+					startColumn: 1,
+
+					startLineNumber: 4,
+				},
+
+				viewType: "test.customEditor",
+			},
+		]);
+
+		expect(Focus).toHaveBeenCalledTimes(1);
+
+		Input.navigation.dispose();
+
+		expect(
+			Notifications(
+				"ExtHostCustomEditors$disposeCustomTextEditorNavigation",
+			),
+		).toHaveLength(1);
+	});
+
+	it("does not install outline or navigation when the provider lacks the capabilities", async () => {
+		const { MakeInput, Requests, Resolvers } =
+			await InstallCustomEditorHarness({});
+
+		const Input = MakeInput();
+
+		await Resolvers[0]!.resolveWebview(Input);
+
+		await Flush();
+
+		expect(Input.outline).toBeUndefined();
+
+		expect(Input.navigation).toBeUndefined();
+
+		expect(
+			Requests("ExtHostCustomEditors$resolveCustomEditorOutline"),
+		).toHaveLength(0);
+
+		expect(
+			Requests("ExtHostCustomEditors$resolveCustomTextEditorNavigation"),
+		).toHaveLength(0);
 	});
 });

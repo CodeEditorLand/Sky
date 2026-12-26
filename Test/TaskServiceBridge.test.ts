@@ -1007,13 +1007,9 @@ describe("InstallTaskService bootstrap", () => {
 
 		TaskService.Emit(MakeTaskEvent(CustomTask, "customExecutionAccepted"));
 
-		TaskService.Emit(
-			MakeTaskEvent(CustomTask, "start", { terminalId: 7 }),
-		);
+		TaskService.Emit(MakeTaskEvent(CustomTask, "start", { terminalId: 7 }));
 
-		TaskService.Emit(
-			MakeTaskEvent(CustomTask, "customExecutionFinished"),
-		);
+		TaskService.Emit(MakeTaskEvent(CustomTask, "customExecutionFinished"));
 
 		// `End` after `CustomExecutionFinished` must not send a second end.
 		TaskService.Emit(MakeTaskEvent(CustomTask, "end"));
@@ -1109,9 +1105,7 @@ describe("InstallTaskService bootstrap", () => {
 		};
 
 		// No `CustomExecutionAccepted` first: `Start` itself reserves.
-		TaskService.Emit(
-			MakeTaskEvent(CustomTask, "start", { terminalId: 4 }),
-		);
+		TaskService.Emit(MakeTaskEvent(CustomTask, "start", { terminalId: 4 }));
 
 		// A duplicate accepted event reuses the reservation.
 		TaskService.Emit(MakeTaskEvent(CustomTask, "customExecutionAccepted"));

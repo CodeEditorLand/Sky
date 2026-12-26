@@ -51,6 +51,8 @@ import {
 
 import InstallTreeView from "../Source/Function/Sky/Bridge/InstallTreeView.js";
 
+import { InstallTreeViewDOM } from "../Source/Function/Sky/Bridge/Function/InstallSkyBridge.js";
+
 import {
 	CreateFakeURI,
 	Flush,
@@ -470,6 +472,63 @@ describe("tree-view installer behavior", () => {
 			vi.clearAllTimers();
 
 			vi.useRealTimers();
+		}
+	});
+
+	it("retains tree-view create options until the view resolves", () => {
+		const { Document, Window } = InstallFakeDOM();
+
+		let TreeView: any = null;
+
+		const Services: Record<string, unknown> = {
+			TreeViewByViewId: () => TreeView,
+		};
+
+		InstallFakeServices(Services);
+
+		const Cleanup = InstallTreeViewDOM();
+
+		try {
+			Document.Dispatch("cel:tree-view:create", {
+				options: {
+					canSelectMany: true,
+
+					dragMimeTypes: ["text/uri-list"],
+
+					hasHandleDrag: true,
+
+					manuallyManageCheckboxes: true,
+
+					showCollapseAll: true,
+				},
+
+				viewId: "late",
+			});
+
+			// The view is not registered yet: options are parked, not dropped.
+			expect(TreeView).toBeNull();
+
+			TreeView = {};
+
+			Window.Dispatch("cel:services-ready", undefined);
+
+			expect(TreeView.showCollapseAllAction).toBe(true);
+
+			expect(TreeView.canSelectMany).toBe(true);
+
+			expect(TreeView.manuallyManageCheckboxes).toBe(true);
+
+			expect(TreeView.dragAndDropController).toBeDefined();
+
+			expect(typeof TreeView.dragAndDropController.handleDrag).toBe(
+				"function",
+			);
+
+			Document.Dispatch("cel:tree-view:dispose", { viewId: "late" });
+
+			expect(TreeView.dragAndDropController).toBeUndefined();
+		} finally {
+			Cleanup();
 		}
 	});
 

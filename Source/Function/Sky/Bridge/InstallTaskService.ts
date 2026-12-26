@@ -758,7 +758,9 @@ interface TaskLifecycleState {
 /** Mints a start id for one custom-execution reservation. */
 const NewStartID = (): string => {
 	try {
-		const Random = globalThis.crypto?.randomUUID?.();
+		const Random = (
+			globalThis.crypto as { randomUUID?: () => string } | undefined
+		)?.randomUUID?.();
 
 		if (typeof Random === "string" && Random.length > 0) return Random;
 	} catch {

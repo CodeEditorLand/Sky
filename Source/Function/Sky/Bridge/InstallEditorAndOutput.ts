@@ -19,8 +19,7 @@
  *
  * ## Limits
  *
- * - `WorkSpaceApplyEdit` file operations (`_type = 1` or `fileEdits`) are awaited one by one and sent to `Channel.FileWriteFile`/`Channel.FileRename`/`Channel.FileDelete`; a rejected invoke marks the edit failed and the resolve becomes `false`. A file op whose URI field is missing is skipped without marking failure.
- * - When `IBulkEditService.apply` reports success, the handler resolves `true` immediately and does not separately apply `fileEdits` entries in the same edit.
+ * - `WorkSpaceApplyEdit` file operations (`_type = 1` or `fileEdits`) are awaited one by one and sent to `Channel.FileWriteFile`/`Channel.FileRename`/`Channel.FileDelete`; a rejected invoke marks the edit failed and the resolve becomes `false`. A file op whose URI field is missing is skipped without marking failure. Text edits and file operations from `_edits` are applied in ext-host order as contiguous text batches separated by file operations, so a `WorkspaceEdit` that mixes `IBulkEditService.apply` text edits with create/rename/delete operations applies both and resolves `true` only when every text batch and file operation succeeded; legacy `fileEdits` are appended after the `_edits` stream.
  * - `WorkspaceSaveAs` resolves the requested payload URI into the workbench `URI` and calls `ITextFileService.saveAs(source)` (the compiled `saveAs(source, target?, options?)` shape) when the service and `URI` are present; it never falls back to `workbench.action.files.saveAs` when a URI was requested, because that command acts on the active editor and ignores the requested URI. State machine: `SaveRequested` (payload URI) -> `TargetResolved` (source workbench `URI`) -> `Saved` (target URI returned by `saveAs`); the active-editor fallback runs only when the payload carries no URI. When `saveAs` returns `undefined` (cancelled) or the service is unavailable, the resolve carries `URIArg` and no other file is saved.
  * - `OutputDispose` removes the in-memory map entry and disposes the live `IOutputService` channel when the exposed channel object has `dispose()`.
  * - `OutputHide` does not dispose or clear the channel; its content stays in the in-memory map and the live channel. When `IOutputService`/`IViewsService` are not exposed it only relays `cel:output:hide`; when the view is already closed or another channel is active it leaves the view alone and only relays the event.
@@ -837,16 +836,61 @@ export default async (Dependencies: {
 			}
 
 			try {
-				// Normalize WorkspaceEdit to a flat list of {resource, edits: TextEdit[]} entries.
-				// Handles multiple wire shapes:
+				// Normalize WorkspaceEdit to an ordered list of contiguous text
+				// batches and file operations. Handles multiple wire shapes:
 				//  1. { edits: [{resource|uri, edits|textEdits}] } - standard
 				//  2. Raw array of entries
 				//  3. { _edits: [{_type, uri, textEdit}] } - extHostTypes.WorkspaceEdit internal
-				const NormalizedEdits: Array<{
-					resource: unknown;
+				type TextEntry = { resource: unknown; edits: unknown[] };
 
-					edits: unknown[];
-				}> = [];
+				type WorkspaceOperation =
+					| { kind: "text"; entries: TextEntry[] }
+					| { kind: "file"; op: any };
+
+				const Operations: WorkspaceOperation[] = [];
+
+				/** Appends one text edit to the current contiguous text batch. */
+				const PushTextEdit = (
+					Resource: unknown,
+
+					Edit: unknown,
+				): void => {
+					const Last =
+						Operations.length > 0
+							? Operations[Operations.length - 1]
+							: undefined;
+
+					const Batch =
+						Last?.kind === "text"
+							? Last.entries
+							: (() => {
+									const Created: TextEntry[] = [];
+
+									Operations.push({
+										entries: Created,
+										kind: "text",
+									});
+
+									return Created;
+								})();
+
+					const KeyOf = (Value: unknown): string =>
+						typeof Value === "string"
+							? Value
+							: JSON.stringify(Value);
+
+					const Key = KeyOf(Resource);
+
+					const Existing = Batch.find(
+						(Each) => KeyOf(Each.resource) === Key,
+					);
+
+					if (Existing) {
+						Existing.edits.push(Edit);
+					} else {
+						Batch.push({ edits: [Edit], resource: Resource });
+					}
+				};
 
 				/** Returns the URI unchanged; kept as a hook for future URI normalisation. */
 				const NormalizeURI = (Raw: unknown): unknown => {
@@ -927,32 +971,15 @@ export default async (Dependencies: {
 									text: NewText,
 								};
 
-								const URIKey =
-									typeof URI === "string"
-										? URI
-										: JSON.stringify(URI);
-
-								const Entry = NormalizedEdits.find((X: any) => {
-									return (
-										(typeof X.resource === "string"
-											? X.resource
-											: JSON.stringify(X.resource)) ===
-										URIKey
-									);
-								});
-
-								if (Entry) {
-									Entry.edits.push(NormalizedEdit);
-								} else {
-									NormalizedEdits.push({
-										edits: [NormalizedEdit],
-										resource: URI,
-									});
-								}
+								PushTextEdit(URI, NormalizedEdit);
 							}
 						}
 
-						// Type === 1: file operation (rename/create/delete) - handled in fileEdits section
+						if (Number(E._type) === 1) {
+							// File operation (rename/create/delete); applied in
+							// ext-host order relative to the surrounding text edits.
+							Operations.push({ kind: "file", op: E });
+						}
 					} else {
 						const Resource = E.resource ?? E.uri;
 
@@ -963,7 +990,26 @@ export default async (Dependencies: {
 								: [];
 
 						if (Resource && Edits.length > 0) {
-							NormalizedEdits.push({
+							const Last =
+								Operations.length > 0
+									? Operations[Operations.length - 1]
+									: undefined;
+
+							const Batch =
+								Last?.kind === "text"
+									? Last.entries
+									: (() => {
+											const Created: TextEntry[] = [];
+
+											Operations.push({
+												entries: Created,
+												kind: "text",
+											});
+
+											return Created;
+										})();
+
+							Batch.push({
 								edits: Edits,
 								resource: NormalizeURI(Resource),
 							});
@@ -971,30 +1017,18 @@ export default async (Dependencies: {
 					}
 				}
 
-				const RawEdits = NormalizedEdits;
-
-				const ApplyResult = await ApplyEntriesToModels(RawEdits);
-
-				if (ApplyResult.Bulk) {
-					void ResolveUIRequest(RequestIdentifier, true);
-
-					return;
+				// Legacy `fileEdits` list has no interleaved text edits; append it
+				// after the `_edits`/`edits` stream.
+				if (Array.isArray(Payload?.fileEdits)) {
+					for (const FileOp of Payload.fileEdits) {
+						if (FileOp) {
+							Operations.push({ kind: "file", op: FileOp });
+						}
+					}
 				}
 
-				// Workbench file-ops (create/rename/delete), awaited one by one.
-				// Collect from both Payload?.fileEdits (legacy) and _edits with _type=1.
-				const FileEdits: any[] = [
-					...(Array.isArray(Payload?.fileEdits)
-						? Payload.fileEdits
-						: []),
-					...RawEditsSource.filter(
-						(E: any) => E && Number(E._type) === 1,
-					),
-				];
-
-				let FileOpsFailed = false;
-
-				for (const FileOp of FileEdits) {
+				/** Applies one workbench file operation; returns false on invoke failure. */
+				const ApplyFileOp = async (FileOp: any): Promise<boolean> => {
 					try {
 						// extHostTypes FileEditType.File = 1, with from/to fields.
 						// Legacy format: type = "create"|"rename"|"delete", uri/oldUri/newUri fields.
@@ -1024,8 +1058,6 @@ export default async (Dependencies: {
 								await Invoke("MountainIPCInvoke", {
 									method: Channel.FileWriteFile,
 									params: [TargetURI, ""],
-								}).catch(() => {
-									FileOpsFailed = true;
 								});
 							}
 						} else if (IsRename) {
@@ -1045,8 +1077,6 @@ export default async (Dependencies: {
 												false,
 										},
 									],
-								}).catch(() => {
-									FileOpsFailed = true;
 								});
 							}
 						} else if (IsDelete) {
@@ -1064,22 +1094,31 @@ export default async (Dependencies: {
 												false,
 										},
 									],
-								}).catch(() => {
-									FileOpsFailed = true;
 								});
 							}
 						}
+
+						return true;
 					} catch {
-						FileOpsFailed = true;
+						return false;
+					}
+				};
+
+				let AppliedAll = true;
+
+				for (const Operation of Operations) {
+					if (Operation.kind === "text") {
+						const Result = await ApplyEntriesToModels(
+							Operation.entries,
+						);
+
+						if (!Result.Applied) AppliedAll = false;
+					} else if (!(await ApplyFileOp(Operation.op))) {
+						AppliedAll = false;
 					}
 				}
 
-				void ResolveUIRequest(
-					RequestIdentifier,
-
-					!FileOpsFailed &&
-						(ApplyResult.Applied || RawEdits.length === 0),
-				);
+				void ResolveUIRequest(RequestIdentifier, AppliedAll);
 			} catch (Error) {
 				ToMountain(
 					"sky-bridge",

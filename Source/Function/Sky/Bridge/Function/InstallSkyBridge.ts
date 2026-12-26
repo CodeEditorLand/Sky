@@ -13,7 +13,7 @@
  * - MUST run each sub-installer through `RunInstaller` so one failure is logged and recorded without stopping the rest.
  * - MUST skip the replay drain when any channel or installer failed.
  * - Routes `sky://tree-view/reveal` to `Views.openView` and relays `cel:tree-view:reveal` for the item reveal, `sky://tree-view/refresh` to `TreeViewByViewId(...).refresh()`, and `sky://native/openExternal` to `window.open(url, "_blank", "noopener,noreferrer")`.
- * - Attaches the tree-view options and `ITreeView.dragAndDropController` from the `cel:tree-view:create` payload (`showCollapseAll`, `canSelectMany`, `manuallyManageCheckboxes`, `dragMimeTypes`, `dropMimeTypes`, `hasHandleDrag`, `hasHandleDrop`) and clears the controller on `cel:tree-view:dispose`; drag/drop calls travel through `cocoon:request` methods `tree.handleDrag`/`tree.handleDrop` and the `cocoon:notify` method `tree.releaseDragOperation`.
+ * - Attaches the tree-view options and `ITreeView.dragAndDropController` from the `cel:tree-view:create` payload (`showCollapseAll`, `canSelectMany`, `manuallyManageCheckboxes`, `dragMimeTypes`, `dropMimeTypes`, `hasHandleDrag`, `hasHandleDrop`) and clears the controller on `cel:tree-view:dispose`; drag/drop calls travel through `cocoon:request` methods `tree.handleDrag`/`tree.handleDrop` and the `cocoon:notify` method `tree.releaseDragOperation`. A create payload whose view is not resolvable yet keeps its options and is re-applied on `cel:services-ready` and a bounded 250 ms retry (40 attempts), so the toolbar flags and drag/drop controller are not lost when the pane is registered late.
  * - Retains every `asFile()` entry of a `tree.handleDrop` transfer under its `requestId` and `fileData.id` until the drop request settles, and answers `sky://tree-view/resolveDropFileData` UI requests with `{ buffer: base64 }` (or `null` when the request, view or file is unknown) through `ResolveUIRequest`.
  * - `GetServices()` exposes the workbench service bag under canonical aliases (`ViewsService`, `QuickInputService`, `ProgressService`, `EditorService`, `CommandService`, `SCMService`, `Tests`, `DecorationsService`, `OutputService`) without overwriting an exposed key, and `GetOrCreateChannel` registers the descriptor with `IOutputChannelRegistry` when that service is exposed before creating the live channel.
  * - Also installs the wildcard Monaco language-feature providers through `Bridge/InstallLanguageFeatures.ts` (and inline completions through `Bridge/InstallInlineCompletions.ts`) only when Wind did not install the native Cocoon MessagePort; both are non-fatal and forward to Mountain's `language:*` IPC bridge.
@@ -978,8 +978,95 @@ const CreateTreeViewDragAndDropController = (
  * and the toolbar/selection options before that provider is set, and clears
  * the controller on `cel:tree-view:dispose`.
  */
-const InstallTreeViewDOM = (): (() => void) => {
+export const InstallTreeViewDOM = (): (() => void) => {
 	if (typeof document === "undefined") return () => {};
+
+	/** Create options whose view was not resolvable yet, retried until it is. */
+	const PendingOptions = new Map<string, CelTreeViewOptions>();
+
+	let PendingTimer: ReturnType<typeof setTimeout> | undefined;
+
+	let PendingAttempts = 0;
+
+	/**
+	 * Applies one create payload's toolbar/selection flags and drag/drop
+	 * controller to the live tree view. Returns false while the view is absent.
+	 */
+	const ApplyTreeViewOptions = (
+		ViewID: string,
+
+		Options: CelTreeViewOptions,
+	): boolean => {
+		const TreeView = GetServices()?.TreeViewByViewId?.(ViewID);
+
+		if (!TreeView) return false;
+
+		try {
+			if (typeof Options.showCollapseAll === "boolean") {
+				TreeView.showCollapseAllAction = Options.showCollapseAll;
+			}
+
+			if (typeof Options.canSelectMany === "boolean") {
+				TreeView.canSelectMany = Options.canSelectMany;
+			}
+
+			if (typeof Options.manuallyManageCheckboxes === "boolean") {
+				TreeView.manuallyManageCheckboxes =
+					Options.manuallyManageCheckboxes;
+			}
+		} catch {
+			/* view may already be initialized with its defaults */
+		}
+
+		if (
+			Options.hasHandleDrag === true ||
+			Options.hasHandleDrop === true ||
+			(Array.isArray(Options.dragMimeTypes) ? Options.dragMimeTypes : [])
+				.length > 0 ||
+			(Array.isArray(Options.dropMimeTypes) ? Options.dropMimeTypes : [])
+				.length > 0
+		) {
+			try {
+				TreeView.dragAndDropController =
+					CreateTreeViewDragAndDropController(ViewID, Options);
+			} catch {
+				/* controller setter may throw on a torn-down view */
+			}
+		}
+
+		return true;
+	};
+
+	/** Retries pending create options, scheduling a bounded poll while views are absent. */
+	const RetryPendingOptions = (): void => {
+		if (PendingOptions.size === 0) return;
+
+		for (const [ViewID, Options] of Array.from(PendingOptions)) {
+			if (ApplyTreeViewOptions(ViewID, Options)) {
+				PendingOptions.delete(ViewID);
+			}
+		}
+
+		if (PendingOptions.size === 0) {
+			PendingAttempts = 0;
+
+			return;
+		}
+
+		if (PendingAttempts >= 40 || PendingTimer !== undefined) return;
+
+		PendingAttempts += 1;
+
+		PendingTimer = setTimeout(() => {
+			PendingTimer = undefined;
+
+			RetryPendingOptions();
+		}, 250);
+	};
+
+	const OnServicesReady = (): void => {
+		RetryPendingOptions();
+	};
 
 	const OnCreate = (Event: Event): void => {
 		try {
@@ -996,50 +1083,14 @@ const InstallTreeViewDOM = (): (() => void) => {
 
 				const Options = (Entry?.options ?? {}) as CelTreeViewOptions;
 
-				const TreeView = GetServices()?.TreeViewByViewId?.(ViewID);
+				if (!ApplyTreeViewOptions(ViewID, Options)) {
+					PendingOptions.set(ViewID, Options);
 
-				if (!TreeView) continue;
+					PendingAttempts = 0;
 
-				try {
-					if (typeof Options.showCollapseAll === "boolean") {
-						TreeView.showCollapseAllAction =
-							Options.showCollapseAll;
-					}
-
-					if (typeof Options.canSelectMany === "boolean") {
-						TreeView.canSelectMany = Options.canSelectMany;
-					}
-
-					if (typeof Options.manuallyManageCheckboxes === "boolean") {
-						TreeView.manuallyManageCheckboxes =
-							Options.manuallyManageCheckboxes;
-					}
-				} catch {
-					/* view may already be initialized with its defaults */
-				}
-
-				if (
-					Options.hasHandleDrag === true ||
-					Options.hasHandleDrop === true ||
-					(Array.isArray(Options.dragMimeTypes)
-						? Options.dragMimeTypes
-						: []
-					).length > 0 ||
-					(Array.isArray(Options.dropMimeTypes)
-						? Options.dropMimeTypes
-						: []
-					).length > 0
-				) {
-					try {
-						TreeView.dragAndDropController =
-							CreateTreeViewDragAndDropController(
-								ViewID,
-
-								Options,
-							);
-					} catch {
-						/* controller setter may throw on a torn-down view */
-					}
+					RetryPendingOptions();
+				} else {
+					PendingOptions.delete(ViewID);
 				}
 			}
 		} catch {
@@ -1055,6 +1106,8 @@ const InstallTreeViewDOM = (): (() => void) => {
 			const ViewID = String(Detail?.viewId ?? "");
 
 			if (!ViewID) return;
+
+			PendingOptions.delete(ViewID);
 
 			const TreeView = GetServices()?.TreeViewByViewId?.(ViewID);
 
@@ -1074,10 +1127,26 @@ const InstallTreeViewDOM = (): (() => void) => {
 
 	document.addEventListener("cel:tree-view:dispose", OnDispose);
 
+	if (typeof window !== "undefined" && window.addEventListener) {
+		window.addEventListener("cel:services-ready", OnServicesReady);
+	}
+
 	return () => {
+		if (PendingTimer !== undefined) {
+			clearTimeout(PendingTimer);
+
+			PendingTimer = undefined;
+		}
+
+		PendingOptions.clear();
+
 		document.removeEventListener("cel:tree-view:create", OnCreate);
 
 		document.removeEventListener("cel:tree-view:dispose", OnDispose);
+
+		if (typeof window !== "undefined" && window.removeEventListener) {
+			window.removeEventListener("cel:services-ready", OnServicesReady);
+		}
 	};
 };
 

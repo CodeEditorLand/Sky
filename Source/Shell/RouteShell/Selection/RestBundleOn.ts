@@ -10,5 +10,6 @@
  * `Pack`/`Boot`/`Bundle`, authoritative for the workbench entry.
  */
 export default (Env: NodeJS.ProcessEnv = process.env): boolean => {
+
 	return (Env["LAND_REST_BUNDLE_MANIFEST"] ?? "").trim().length > 0;
 };

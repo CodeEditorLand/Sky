@@ -12,6 +12,7 @@ import type ContentSecurityPolicyTable from "../Type/ContentSecurityPolicyTable.
 export default (
 	Configuration: ContentSecurityPolicyTable = ContentSecurityPolicyConfiguration,
 ): string => {
+
 	const Policy: string[] = [];
 
 	for (const Directive in Configuration) {

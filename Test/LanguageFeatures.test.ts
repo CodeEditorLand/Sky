@@ -141,16 +141,19 @@ const RegistryFields = [
 
 /** Build the exposed service bag with one fake registry per field. */
 const BuildServices = (): {
+
 	Registries: Record<string, { register: ReturnType<typeof vi.fn> }>;
 
 	Services: Record<string, unknown>;
 
 	Workspace: { register: ReturnType<typeof vi.fn> };
 } => {
+
 	const Registries: Record<string, { register: ReturnType<typeof vi.fn> }> =
 		{};
 
 	for (const Field of RegistryFields)
+
 		Registries[Field] = { register: vi.fn() };
 
 	const Workspace = { register: vi.fn() };

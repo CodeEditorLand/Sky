@@ -6,6 +6,7 @@
 
 /** Minimal tree-view descriptor surface resolved from the workbench services. */
 export default interface CelTreeViewDescriptor {
+
 	/** Data provider attached to the tree view; the workbench renders only when set. */
 	dataProvider:
 		| undefined

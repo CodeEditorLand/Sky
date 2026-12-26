@@ -14,6 +14,7 @@ export default async (
 
 	IntervalMs = 25,
 ): Promise<InvokeFn | undefined> => {
+
 	let Call = TauriInvoke();
 
 	if (Call) return Call;
@@ -29,6 +30,7 @@ export default async (
 				Start >=
 			TimeoutMs
 		)
+
 			break;
 
 		await new Promise<void>((Resolve) => setTimeout(Resolve, IntervalMs));

@@ -59,6 +59,7 @@ const ConfiguredPipe =
 const Pipe =
 	typeof (window as any).__TAURI_INTERNALS__ !== "undefined"
 		? `${ConfiguredPipe.replace(/\/$/, "")}/v1/traces`
+
 		: "/v1/traces";
 
 /** Delay between a scheduled flush and the POST, in milliseconds. */
@@ -71,6 +72,7 @@ const TraceID = Array.from(crypto.getRandomValues(new Uint8Array(16)))
 
 /** One buffered span awaiting the next flush. */
 interface PendingSpan {
+
 	/** Entry name, used as the span name and checked for `error` to pick the status code. */
 	Name: string;
 
@@ -108,6 +110,7 @@ const HrTimeNano = (Ms: number): string =>
 
 /** Arm the flush timer once, unless a timer is pending or the collector is known down. */
 const ScheduleFlush = (): void => {
+
 	if (FlushTimer) return;
 
 	// Don't re-arm once we know the collector is unreachable - stops the
@@ -119,6 +122,7 @@ const ScheduleFlush = (): void => {
 
 /** Drain `Batch` into one OTLP `resourceSpans` POST; drops the batch when the collector is known down. */
 const Flush = (): void => {
+
 	FlushTimer = null;
 
 	if (Batch.length === 0) return;
@@ -189,6 +193,7 @@ const Flush = (): void => {
 													},
 												}),
 											)
+
 										: [];
 
 									const Events = IsError
@@ -247,6 +252,7 @@ const Flush = (): void => {
 														200,
 													),
 												}
+
 											: { code: 1 },
 										traceId: TraceID,
 									};
@@ -297,6 +303,7 @@ const Observer = new PerformanceObserver((List) => {
 });
 
 if (import.meta.env.DEV && OTLPPipeEnabled) {
+
 	Observer.observe({ buffered: true, type: "mark" });
 
 	Observer.observe({ buffered: true, type: "measure" });

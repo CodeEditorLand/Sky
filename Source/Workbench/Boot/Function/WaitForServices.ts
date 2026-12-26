@@ -9,6 +9,7 @@
  * `cel:services-ready` / `cel:workbench-ready` event), or the timeout expires.
  */
 export default (TimeoutMs = 5000): Promise<boolean> => {
+
 	/** Whether the workbench accessor has populated the service bag. */
 	const ServicesReady = (): boolean => {
 		try {

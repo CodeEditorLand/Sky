@@ -14,5 +14,6 @@ import LayoutOfShape from "./LayoutOfShape.js";
 
 /** Workbench layout kind of a shell variant. */
 export default (Variant: Variant): WorkbenchType => {
+
 	return LayoutOfShape(ShellTable[Variant].Shape);
 };

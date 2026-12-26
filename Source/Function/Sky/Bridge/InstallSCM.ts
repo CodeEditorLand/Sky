@@ -44,6 +44,7 @@ import { Relay } from "./Relay.js";
 
 /** One group tracked inside a shim SCM provider. */
 type CelSCMGroupShim = {
+
 	GroupHandle: string;
 
 	GroupID: string;
@@ -59,6 +60,7 @@ type CelSCMGroupShim = {
 
 /** One shim SCM provider and its repository handle. */
 type CelSCMShim = {
+
 	Provider: any;
 
 	Repository: any;
@@ -86,6 +88,7 @@ export default async (Dependencies: {
 		Handler: (Payload: any) => void,
 	) => Promise<void>;
 }): Promise<void> => {
+
 	const { Register } = Dependencies;
 
 	// Resolve one Mountain `SendUserInterfaceRequest` round-trip. The bridge
@@ -613,6 +616,7 @@ export default async (Dependencies: {
 		const Services: any = (globalThis as any).__CEL_SERVICES__;
 
 		if (!Services || !Services.SCM || !Services.URI || !Services.Emitter)
+
 			return;
 
 		const SCMID: string = String(Payload?.scmId ?? Payload?.id ?? "");
@@ -649,6 +653,7 @@ export default async (Dependencies: {
 				typeof Payload?.rootUri === "string" &&
 				Payload.rootUri.length > 0
 					? Services.URI.parse(Payload.rootUri)
+
 					: undefined;
 
 			// Build a real `ITextModel` for the inputBox via
@@ -675,6 +680,7 @@ export default async (Dependencies: {
 
 				const Existing = Services.Models.getModel
 					? Services.Models.getModel(InputURI)
+
 					: null;
 
 				if (Existing) {
@@ -683,6 +689,7 @@ export default async (Dependencies: {
 					const LanguageSelection =
 						Services.Languages && Services.Languages.createById
 							? Services.Languages.createById("scminput")
+
 							: null;
 
 					InputModel = Services.Models.createModel(
@@ -1136,19 +1143,23 @@ export default async (Dependencies: {
 					Changes && typeof Changes === "object"
 						? {
 								added: Array.isArray(Changes.added)
+
 									? Changes.added
 									: [],
 
 								modified: Array.isArray(Changes.modified)
+
 									? Changes.modified
 									: [],
 
 								removed: Array.isArray(Changes.removed)
+
 									? Changes.removed
 									: [],
 
 								silent: Changes.silent === true,
 							}
+
 						: {
 								added: [],
 
@@ -1345,6 +1356,7 @@ export default async (Dependencies: {
 									historyItemRefs: Array.isArray(
 										HistoryItemRefs,
 									)
+
 										? HistoryItemRefs
 										: [],
 								},
@@ -1451,6 +1463,7 @@ export default async (Dependencies: {
 									historyItemRefs: Array.isArray(
 										HistoryItemRefs,
 									)
+
 										? HistoryItemRefs
 										: [],
 								},
@@ -1618,6 +1631,7 @@ export default async (Dependencies: {
 								QuickDiffService.addQuickDiffProvider({
 									getOriginalResource: async (uri: any) => {
 										if (SCMHandleNumber === undefined)
+
 											return null;
 
 										const Result = await CocoonRequest(
@@ -2000,6 +2014,7 @@ export default async (Dependencies: {
 		// (split form). Prefer handle lookup; fall back to id-scan.
 		let Group: CelSCMGroupShim | undefined = GroupHandle
 			? Shim.Groups.get(GroupHandle)
+
 			: undefined;
 
 		if (!Group && GroupID) {
@@ -2015,6 +2030,7 @@ export default async (Dependencies: {
 		if (!Group) return;
 
 		const RawStates = Array.isArray(Payload?.resourceStates)
+
 			? Payload.resourceStates
 			: [];
 
@@ -2137,11 +2153,13 @@ export default async (Dependencies: {
 			authorIcon: ReviveSCMIcon(Services, Item.authorIcon),
 
 			references: Array.isArray(Item.references)
+
 				? Item.references.map((Reference: any) => ({
 						...Reference,
 
 						icon: ReviveSCMIcon(Services, Reference?.icon),
 					}))
+
 				: Item.references,
 		};
 	};
@@ -2155,10 +2173,12 @@ export default async (Dependencies: {
 
 		const OriginalUri = Change.originalUri
 			? ToURI(Services, Change.originalUri)
+
 			: undefined;
 
 		const ModifiedUri = Change.modifiedUri
 			? ToURI(Services, Change.modifiedUri)
+
 			: undefined;
 
 		return {
@@ -2180,6 +2200,7 @@ export default async (Dependencies: {
 
 					icon: ReviveSCMIcon(Services, Group.icon),
 				}
+
 			: Group;
 
 	// Revives one ext-host artifact DTO.
@@ -2190,6 +2211,7 @@ export default async (Dependencies: {
 
 					icon: ReviveSCMIcon(Services, Artifact.icon),
 				}
+
 			: Artifact;
 
 	// Main-thread `SCMRawResource` is a positional tuple:
@@ -2544,6 +2566,7 @@ export default async (Dependencies: {
 							);
 
 							if (!Array.isArray(Result) || Result.length === 0)
+
 								return undefined;
 
 							return {
@@ -2643,6 +2666,7 @@ export default async (Dependencies: {
 
 				const RootURI = Body?.rootUri
 					? ToURI(Services, Body.rootUri)
+
 					: undefined;
 
 				let Disposable: CelQuickDiffRegistration | undefined =

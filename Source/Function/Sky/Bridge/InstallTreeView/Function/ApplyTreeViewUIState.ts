@@ -30,6 +30,7 @@ export default (
 
 	Payload: any,
 ): boolean => {
+
 	const ViewID = String(Payload?.viewId ?? Payload?.ViewID ?? "");
 
 	if (!ViewID) return false;
@@ -96,14 +97,17 @@ export default (
 		case SkyEvent.TreeViewRestoreState: {
 			const State = (Payload?.state ?? Payload?.State ?? {}) as Record<
 				string,
+
 				unknown
 			>;
 
 			try {
 				if (typeof State["Title"] === "string")
+
 					TreeView.title = State["Title"];
 
 				if (typeof State["Description"] === "string")
+
 					TreeView.description = State["Description"];
 
 				if (Object.prototype.hasOwnProperty.call(State, "Message")) {

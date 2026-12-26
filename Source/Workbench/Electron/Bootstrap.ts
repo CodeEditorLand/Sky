@@ -19,8 +19,10 @@
  */
 
 if (import.meta.env["Render"] === "false") {
+
 	performance.mark("land:bootstrap:skipped-wind-disabled");
 } else {
+
 	try {
 		performance.mark("land:bootstrap:start");
 

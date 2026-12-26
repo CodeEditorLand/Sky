@@ -21,6 +21,7 @@ import Renderer from "../Value/Renderer.js";
 export default function InstallHost(
 	Bridge: RendererBridge = Renderer,
 ): RendererBridge {
+
 	const Root = globalThis as any;
 
 	const Host: RendererBridge = {

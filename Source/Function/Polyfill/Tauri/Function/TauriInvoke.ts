@@ -9,6 +9,7 @@ type InvokeFn = (Command: string, Args?: unknown) => Promise<unknown>;
 
 /** The live Tauri invoke function, or undefined outside Tauri. */
 export default (): InvokeFn | undefined => {
+
 	if (typeof window === "undefined") return undefined;
 
 	const Invoke =

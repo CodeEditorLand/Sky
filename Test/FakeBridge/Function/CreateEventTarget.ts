@@ -14,6 +14,7 @@ export default (
 
 	Dispatched: FakeDispatchedEvent[],
 ): FakeEventTarget => {
+
 	const Listeners: FakeEventTarget["Listeners"] = new Map();
 
 	const addEventListener = (

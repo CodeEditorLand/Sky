@@ -23,8 +23,11 @@ export const FALLBACK_MESSAGE = "FIDDEE needs your attention.";
 const TrimmedText = (Value: unknown): string =>
 	typeof Value === "string"
 		? Value.trim()
+
 		: typeof Value === "number" && Number.isFinite(Value)
+
 			? String(Value)
+
 			: "";
 
 /**
@@ -36,6 +39,7 @@ export const ResolveMessageText = (
 
 	Detail?: unknown,
 ): string => {
+
 	const RawMessage = TrimmedText(Message);
 
 	if (RawMessage) return RawMessage;
@@ -54,6 +58,7 @@ export const ResolveMessageDetail = (
 
 	Detail: unknown,
 ): string | undefined => {
+
 	const RawMessage = TrimmedText(Message);
 
 	const RawDetail = TrimmedText(Detail);
@@ -72,6 +77,7 @@ export const ResolveActionLabel = (
 
 	Fallback = "OK",
 ): string => {
+
 	const Text = TrimmedText(Label);
 
 	if (Text) return Text;
@@ -93,6 +99,7 @@ export default (
 
 	OnAction?: (Label: string | null) => void,
 ) => void) => {
+
 	return (
 		Severity: string,
 

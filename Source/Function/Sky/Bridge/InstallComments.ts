@@ -162,6 +162,7 @@ import { HostInvoke } from "../../Polyfill/Host.js";
 
 /** Minimal `ICommentService` subset the bridge writes to. */
 interface CommentServiceLike {
+
 	registerCommentController?: (UniqueOwner: string, Control: unknown) => void;
 
 	unregisterCommentController?: (UniqueOwner?: string) => void;
@@ -195,6 +196,7 @@ interface CommentServiceLike {
 
 /** One controller entry kept in the mirror. */
 interface CommentControllerMirror {
+
 	handle: string;
 
 	id: string;
@@ -230,6 +232,7 @@ interface CommentControllerMirror {
 
 /** One cached commenting-ranges result for a document on a controller. */
 interface CommentingRangesCacheEntry {
+
 	state: "RangesRequested" | "Provided" | "Cached";
 
 	resourceText: string;
@@ -247,6 +250,7 @@ interface CommentingRangesCacheEntry {
 
 /** Converted commenting ranges returned by the ext-host provider. */
 interface CommentingRangesSnapshot {
+
 	fileComments: boolean;
 
 	ranges: unknown[];
@@ -257,6 +261,7 @@ const Controllers = new Map<string, CommentControllerMirror>();
 
 /** Returns the workbench comment service when exposed. */
 const CommentServiceOf = (): CommentServiceLike | undefined => {
+
 	try {
 		const Services = (globalThis as any).__CEL_SERVICES__;
 
@@ -275,6 +280,7 @@ const CocoonRequest = async (
 
 	Payload: unknown,
 ): Promise<unknown> => {
+
 	try {
 		const Call = HostInvoke();
 
@@ -296,6 +302,7 @@ const CocoonNotify = async (
 
 	Payload: unknown,
 ): Promise<unknown> => {
+
 	try {
 		const Call = HostInvoke();
 
@@ -313,6 +320,7 @@ const CocoonNotify = async (
 
 /** Dispatches one custom DOM event when a window is available. */
 const DispatchDOM = (Name: string, Detail: unknown): void => {
+
 	try {
 		if (typeof window !== "undefined" && window.dispatchEvent) {
 			window.dispatchEvent(new CustomEvent(Name, { detail: Detail }));
@@ -324,6 +332,7 @@ const DispatchDOM = (Name: string, Detail: unknown): void => {
 
 /** Returns (and creates) the mirror entry for `Handle`. */
 const ControllerOf = (Handle: string): CommentControllerMirror => {
+
 	let Entry = Controllers.get(Handle);
 
 	if (!Entry) {
@@ -373,6 +382,7 @@ const ApplyControllerMeta = (
 
 	Meta: unknown,
 ): void => {
+
 	if (!Meta || typeof Meta !== "object") return;
 
 	const Source = Meta as {
@@ -420,6 +430,7 @@ const ApplyControllerMeta = (
 
 /** Revives a Mountain URI value into the workbench URI object when possible. */
 const URIOf = (Value: unknown): any => {
+
 	try {
 		const URI = (globalThis as any).__CEL_SERVICES__?.URI;
 
@@ -459,6 +470,7 @@ const URIOf = (Value: unknown): any => {
 
 /** Flattens a Mountain `changes` object over the stored thread snapshot. */
 const NormalizeThreadRaw = (Raw: unknown): any => {
+
 	if (!Raw || typeof Raw !== "object") return {};
 
 	const Source = Raw as any;
@@ -479,6 +491,7 @@ const NoopEvent = (): { dispose: () => void } => ({
 
 /** Reads the URI scheme from a workbench URI object or a URI string. */
 const SchemeOf = (Value: unknown): string => {
+
 	if (Value && typeof Value === "object") {
 		const Scheme = (Value as any).scheme;
 
@@ -496,6 +509,7 @@ const SchemeOf = (Value: unknown): string => {
 
 /** Converts a workbench URI or URI string into `UriComponents` for the ext host. */
 const UriComponentsOf = (Value: unknown): any => {
+
 	const URI = (globalThis as any).__CEL_SERVICES__?.URI;
 
 	try {
@@ -548,6 +562,7 @@ const UriComponentsOf = (Value: unknown): any => {
 
 /** Returns a document version fingerprint, or `""` when unavailable. */
 const DocumentVersionOf = (Resource: unknown): string => {
+
 	try {
 		const Services = (globalThis as any).__CEL_SERVICES__;
 
@@ -581,6 +596,7 @@ const DocumentVersionOf = (Resource: unknown): string => {
 
 /** Mirrors the workbench `isDocumentCommentThread` rule for a snapshot. */
 const IsDocumentThread = (Snapshot: any): boolean => {
+
 	if (typeof Snapshot?.isDocumentCommentThread === "boolean") {
 		return Snapshot.isDocumentCommentThread;
 	}
@@ -608,6 +624,7 @@ const IsDocumentThread = (Snapshot: any): boolean => {
 
 /** Revives one serialized `IRange` into the workbench `Range` when exposed. */
 const ReviveRange = (Value: unknown): any => {
+
 	if (!Value || typeof Value !== "object") return null;
 
 	const Source = Value as any;
@@ -652,6 +669,7 @@ const ReviveRange = (Value: unknown): any => {
 
 /** Normalizes the ext-host `$provideCommentingRanges` reply. */
 const ConvertCommentingRanges = (Answer: unknown): CommentingRangesSnapshot => {
+
 	if (Array.isArray(Answer)) {
 		return {
 			fileComments: false,
@@ -682,6 +700,7 @@ const ConvertCommentingRanges = (Answer: unknown): CommentingRangesSnapshot => {
 
 /** Reads the textual resource of a thread snapshot. */
 const ThreadResourceTextOf = (Snapshot: any): string => {
+
 	const Resource = URIOf(Snapshot.uri ?? Snapshot.resource);
 
 	if (Resource && typeof Resource.toString === "function") {
@@ -697,6 +716,7 @@ const ThreadResourceTextOf = (Snapshot: any): string => {
 
 /** Unwraps Mountain's stored `{ resourceHints }` record for the workbench. */
 const ResourceHintsOf = (Value: unknown): unknown => {
+
 	if (Value === null || Value === undefined) return undefined;
 
 	if (
@@ -719,6 +739,7 @@ const ThreadObjectOf = (
 
 	Raw: unknown,
 ): any => {
+
 	const Snapshot = NormalizeThreadRaw(Raw);
 
 	const ResourceText = ThreadResourceTextOf(Snapshot);
@@ -754,6 +775,7 @@ const ThreadObjectOf = (
 				: undefined,
 
 		controllerHandle: Number.isFinite(ControllerNumber)
+
 			? ControllerNumber
 			: 0,
 
@@ -808,6 +830,7 @@ const CommentingRangesOf = async (
 
 	Resource: unknown,
 ): Promise<{
+
 	fileComments: boolean;
 
 	isWholeFile: boolean;
@@ -816,6 +839,7 @@ const CommentingRangesOf = async (
 
 	resource: unknown;
 }> => {
+
 	const ResourceText = String(
 		(Resource as any)?.toString?.() ?? Resource ?? "",
 	);
@@ -1131,6 +1155,7 @@ const ControllerBridgeOf = (Controller: CommentControllerMirror): any => ({
 const EnsureControllerRegistered = (
 	Controller: CommentControllerMirror,
 ): boolean => {
+
 	if (Controller.registered) return true;
 
 	const Service = CommentServiceOf();
@@ -1172,6 +1197,7 @@ const PushThread = (
 
 	Action: "createThread" | "updateThread" | "deleteThread",
 ): void => {
+
 	const Service = CommentServiceOf();
 
 	const Update = Service?.updateComments;
@@ -1225,6 +1251,7 @@ const ActivateThread = (
 
 	Raw: unknown,
 ): void => {
+
 	const Thread = ThreadObjectOf(Controller.handle, ThreadHandle, Raw);
 
 	Controller.activeThread = Thread;
@@ -1258,6 +1285,7 @@ const ActivateThread = (
 
 /** Applies a seed snapshot to the mirror and the workbench comment service. */
 const ApplySeed = (Value: unknown, Synced = false): void => {
+
 	if (!Value || typeof Value !== "object") return;
 
 	const Seed = Value as {
@@ -1269,6 +1297,7 @@ const ApplySeed = (Value: unknown, Synced = false): void => {
 	};
 
 	const SeedControllers = Array.isArray(Seed.controllers)
+
 		? Seed.controllers
 		: [];
 
@@ -1357,6 +1386,7 @@ const ApplySeed = (Value: unknown, Synced = false): void => {
 
 /** Fetches Mountain's full comment snapshot and seeds the mirror. */
 const FetchSnapshot = async (): Promise<void> => {
+
 	try {
 		const Call = HostInvoke();
 
@@ -1391,6 +1421,7 @@ export default async (Dependencies: {
 		Handler: (Payload: unknown) => void,
 	) => Promise<void>;
 }): Promise<void> => {
+
 	const { Register } = Dependencies;
 
 	/** Apply one Mountain comment snapshot to the mirror and fan it out. */

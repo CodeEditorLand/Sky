@@ -39,6 +39,7 @@ import Notification, {
 import { Flush, InstallFakeDOM, InstallFakeServices } from "./FakeBridge.js";
 
 type FakeElement = {
+
 	tagName: string;
 
 	style: { cssText: string };
@@ -57,6 +58,7 @@ type FakeElement = {
 };
 
 const MakeElement = (Tag: string): FakeElement => {
+
 	const Element: FakeElement = {
 		appendChild(Child: FakeElement): FakeElement {
 			Child.parent = Element;
@@ -93,6 +95,7 @@ const MakeElement = (Tag: string): FakeElement => {
 };
 
 const InstallMinimalDOM = (): { Body: FakeElement } => {
+
 	const Body = MakeElement("body");
 
 	(globalThis as any).document = {
@@ -115,14 +118,19 @@ const OriginalWindow = (globalThis as any).window;
 const OriginalServices = (globalThis as any).__CEL_SERVICES__;
 
 const RestoreGlobals = (): void => {
+
 	if (OriginalDocument === undefined) delete (globalThis as any).document;
+
 	else (globalThis as any).document = OriginalDocument;
 
 	if (OriginalWindow === undefined) delete (globalThis as any).window;
+
 	else (globalThis as any).window = OriginalWindow;
 
 	if (OriginalServices === undefined)
+
 		delete (globalThis as any).__CEL_SERVICES__;
+
 	else (globalThis as any).__CEL_SERVICES__ = OriginalServices;
 };
 

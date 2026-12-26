@@ -19,6 +19,7 @@ export default async (
 
 	TimeoutMs = 5000,
 ): Promise<void> => {
+
 	await InstallWorkbenchHost();
 
 	const Invoke = await WaitForHostInvoke(TimeoutMs);

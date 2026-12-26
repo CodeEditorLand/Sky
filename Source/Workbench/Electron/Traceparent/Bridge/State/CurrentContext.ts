@@ -8,6 +8,7 @@ import type TraceContext from "../Type/TraceContext.js";
 
 /** Context registered by the most recent successful `ConsumeFromPayload`. */
 const CurrentContext: { Current: TraceContext | undefined } = {
+
 	Current: undefined,
 };
 

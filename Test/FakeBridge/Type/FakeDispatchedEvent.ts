@@ -6,6 +6,7 @@
 
 /** One dispatched DOM event recorded by the fake target. */
 type FakeDispatchedEvent = {
+
 	Detail: unknown;
 
 	Target: "document" | "window";

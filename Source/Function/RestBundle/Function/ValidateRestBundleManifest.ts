@@ -74,6 +74,7 @@ export default (
 
 	ManifestPath: string,
 ): RestBundleManifest => {
+
 	if (!IsRecord(Value)) {
 		return Fail(`${ManifestPath}: manifest must be a JSON object`);
 	}

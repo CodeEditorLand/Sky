@@ -17,11 +17,14 @@ import ResolveTauriInvoke from "./ResolveTauriInvoke.js";
 /** Resolve a browser-provided invoke/listen hook installed by a browser proxy. */
 function ResolveBrowserHost():
 	| {
+
 			Invoke?: RendererBridgeInvoke;
 
 			Listen?: RendererBridgeListen;
 	  }
+
 	| undefined {
+
 	try {
 		const Host = (globalThis as any).__LAND_BROWSER_HOST__;
 
@@ -37,6 +40,7 @@ function ResolveBrowserHost():
  * invoke refusal (a Tauri invoke is used only when the page is a Tauri webview).
  */
 export default function CreateBrowserBridge(): RendererBridge {
+
 	return {
 		Invoke: async <T>(
 			Command: string,

@@ -18,6 +18,7 @@ import ResolveTauriInvoke from "./ResolveTauriInvoke.js";
  * or the process environment. The token never comes from the page URL.
  */
 function ResolvegRPCClientOptions(): Record<string, unknown> | undefined {
+
 	try {
 		const Host = globalThis as {
 			__LAND_GRPC_ENDPOINT__?: unknown;
@@ -81,6 +82,7 @@ function ResolvegRPCClientOptions(): Record<string, unknown> | undefined {
 
 /** Load Wind's RendererService client only when the gRPC bridge is actually selected. */
 async function LoadgRPCRendererClient(): Promise<gRPCRendererClient> {
+
 	const Module =
 		(await import("@codeeditorland/wind/Target/Service/gRPCChannelClient.js")) as {
 			CreategRPCChannelClient: (
@@ -101,6 +103,7 @@ async function LoadgRPCRendererClient(): Promise<gRPCRendererClient> {
 export default function CreategRPCBridge(
 	Client?: gRPCRendererClient | (() => Promise<gRPCRendererClient>),
 ): RendererBridge {
+
 	let Resolved: gRPCRendererClient | undefined;
 
 	let Pending: Promise<gRPCRendererClient> | undefined;
@@ -115,6 +118,7 @@ export default function CreategRPCBridge(
 			Pending =
 				typeof Client === "function"
 					? Client()
+
 					: Promise.resolve(Client ?? LoadgRPCRendererClient());
 		}
 

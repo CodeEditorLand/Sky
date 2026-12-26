@@ -26,6 +26,7 @@ import { CreateFakeBridge } from "./FakeBridge.js";
 
 /** Install the bridge over a recording statusbar service. */
 const Install = async () => {
+
 	const { Emit, Register } = CreateFakeBridge();
 
 	const Entries: any[] = [];

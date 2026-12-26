@@ -15,10 +15,12 @@
 
 /** `Window` widened with the optional Mountain proxy handle read after load. */
 interface MountainProxyWindow extends Window {
+
 	__MOUNTAIN_PROXY__?: unknown;
 }
 
 try {
+
 	performance.mark("land:browserproxy:workbench:start");
 
 	// Variable URL: Rollup only analyzes string literals - an identifier
@@ -44,6 +46,7 @@ try {
 		}
 	}, 2000);
 } catch (error: unknown) {
+
 	performance.mark("land:browserproxy:workbench:error");
 
 	try {

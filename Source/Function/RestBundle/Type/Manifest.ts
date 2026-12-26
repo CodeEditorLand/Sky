@@ -14,6 +14,7 @@ import type RestBundleVariant from "./Variant.js";
 
 /** Parsed and validated manifest document. */
 export default interface RestBundleManifest {
+
 	/** `land.rest.bundle.v1`. */
 	readonly schema: string;
 

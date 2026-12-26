@@ -60,6 +60,7 @@ import {
 } from "./FakeBridge.js";
 
 const CreateFakeTaskService = () => {
+
 	const ReconnectEvents: number[] = [];
 
 	const Listeners: Array<(Event: any) => void> = [];
@@ -104,6 +105,7 @@ const CreateFakeTaskService = () => {
 };
 
 const CreateFakeTask = () => {
+
 	const Folder: any = {
 		index: 0,
 
@@ -216,6 +218,7 @@ const MakeTaskEvent = (
 });
 
 const CreateFakeTerminalService = () => {
+
 	const Service: any = {
 		createTerminal: vi.fn(async (Options: any) => Options),
 

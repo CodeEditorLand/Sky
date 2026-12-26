@@ -18,6 +18,7 @@ import ValidateRestBundleManifest from "./ValidateRestBundleManifest.js";
 export default (
 	Env: Readonly<Record<string, string | undefined>> = process.env,
 ): RestBundleManifest | null => {
+
 	const ManifestPath = RestBundleManifestPath(Env);
 
 	if (ManifestPath === null) return null;

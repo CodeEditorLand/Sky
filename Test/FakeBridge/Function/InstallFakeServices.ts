@@ -6,6 +6,7 @@
 
 /** Write (or clear) the `__CEL_SERVICES__` bag on both global and window. */
 export default (Services: Record<string, unknown> | null): void => {
+
 	const Global = globalThis as any;
 
 	if (Services === null) {

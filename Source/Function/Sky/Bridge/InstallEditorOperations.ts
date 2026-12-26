@@ -38,6 +38,7 @@ import ToMountain from "./Diagnostic.js";
  * `MultiDiffEditorInput` 11.
  */
 const TabInputKind = {
+
 	ChatEditor: 10,
 
 	CustomEditor: 6,
@@ -91,6 +92,7 @@ const InputTypeIDOf = (Input: any): string =>
 
 /** Converts a URI-like value to its string form. */
 const InputUriText = (Value: any): string => {
+
 	try {
 		if (typeof Value === "string") return Value;
 
@@ -114,6 +116,7 @@ const InputResourceText = (Input: any): string =>
  * `UnknownInput` (`kind: 0`).
  */
 const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
+
 	try {
 		const TypeID = InputTypeIDOf(Editor);
 
@@ -141,12 +144,14 @@ const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 
 						result: Result,
 					}
+
 				: { kind: TabInputKind.Unknown };
 		}
 
 		if (TextInputTypeIDs.includes(TypeID)) {
 			return Resource
 				? { kind: TabInputKind.TextInput, uri: Resource }
+
 				: { kind: TabInputKind.Unknown };
 		}
 
@@ -164,6 +169,7 @@ const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 				PrimaryUri &&
 				PrimaryUri === SecondaryUri
 				? { kind: TabInputKind.TextInput, uri: PrimaryUri }
+
 				: { kind: TabInputKind.Unknown };
 		}
 
@@ -176,6 +182,7 @@ const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 
 						uri: Resource,
 					}
+
 				: { kind: TabInputKind.Unknown };
 		}
 
@@ -188,6 +195,7 @@ const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 
 						viewType: String(Editor?.viewType ?? ""),
 					}
+
 				: { kind: TabInputKind.Unknown };
 		}
 
@@ -231,6 +239,7 @@ const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 
 						original: Original,
 					}
+
 				: { kind: TabInputKind.Unknown };
 		}
 
@@ -293,6 +302,7 @@ const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 
 						uri: Resource,
 					}
+
 				: { kind: TabInputKind.Unknown };
 		}
 
@@ -329,6 +339,7 @@ const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 
 								original: Original,
 							}
+
 						: undefined;
 				}).filter(Boolean),
 
@@ -364,7 +375,11 @@ export default async (Dependencies: {
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 }): Promise<void> => {
+
 	const { Register, GetServices, Invoke } = Dependencies;
+
+	const NativeRpc =
+		(globalThis as any).__LAND_EXTHOST_NATIVE_RPC__ === true;
 
 	// ---- setDecorations (apply ranges to a decoration type) ----
 	// Mountain emits this when an extension calls
@@ -376,6 +391,7 @@ export default async (Dependencies: {
 		const CodeEditorService = (GetServices() as any)?.CodeEditorService;
 
 		const Entries: any[] = Array.isArray(Payload?.batch)
+
 			? Payload.batch
 			: [Payload];
 
@@ -451,6 +467,8 @@ export default async (Dependencies: {
 	// Mountain emits this when an extension calls `editor.edit(cb)`.
 	// Payload: `{ uri, edits: [{range, text}] }`.
 	await Register(SkyEvent.EditorApplyTextEdits, (Payload: any) => {
+		if (NativeRpc) return;
+
 		const CodeEditorService = (GetServices() as any)?.CodeEditorService;
 
 		const URI = Payload?.uri;
@@ -644,6 +662,7 @@ export default async (Dependencies: {
 							const VisibleRanges =
 								typeof Ed.getVisibleRanges === "function"
 									? Ed.getVisibleRanges()
+
 									: [];
 
 							Invoke("MountainIPCInvoke", {
@@ -724,9 +743,10 @@ export default async (Dependencies: {
 		// O(document) over IPC. Accumulate the per-event `e.changes` batches and
 		// ship them incrementally instead; full text is only sent when a delta
 		// cannot be trusted (first flush, empty/oversized delta, invoke error).
-		if (CodeEditorService) {
+		if (CodeEditorService && !NativeRpc) {
 			const PendingChanges = new Map<
 				string,
+
 				ReturnType<typeof setTimeout>
 			>();
 
@@ -739,6 +759,7 @@ export default async (Dependencies: {
 			// are relative to the document state after the previous batch.
 			const PendingBatches = new Map<
 				string,
+
 				Array<{ changes: any[]; version: number }>
 			>();
 
@@ -787,9 +808,11 @@ export default async (Dependencies: {
 			/** Normalises a list of Monaco changes, dropping non-objects. */
 			const NormalizeChanges = (Changes: any): any[] =>
 				Array.isArray(Changes)
+
 					? Changes.filter(
 							(Change) => Change && typeof Change === "object",
 						).map(NormalizeChange)
+
 					: [];
 
 			/**
@@ -845,6 +868,7 @@ export default async (Dependencies: {
 						AfterVersion !== undefined &&
 						FallbackVersion <= AfterVersion
 					)
+
 						return null;
 
 					return [{ changes: Flat, version: FallbackVersion }];
@@ -917,6 +941,7 @@ export default async (Dependencies: {
 						!Array.isArray(Batch.changes) ||
 						!Batch.changes.length
 					)
+
 						return false;
 
 					if (Seen.has(Batch.version)) return false;
@@ -978,6 +1003,7 @@ export default async (Dependencies: {
 
 									version: Version,
 								}
+
 							: ({
 									batches: Batches.map((Batch) => ({
 										changes: Batch.changes,
@@ -1040,6 +1066,7 @@ export default async (Dependencies: {
 					}
 
 					if (PendingChanges.has(URI))
+
 						clearTimeout(PendingChanges.get(URI)!);
 
 					PendingChanges.set(
@@ -1119,40 +1146,42 @@ export default async (Dependencies: {
 	// unbuffered `file:writeFile` path fires it - so forward the save via
 	// the existing `textFile:save` wire method (stat-only save hint;
 	// `Model/TextfileSave.rs`).
-	try {
-		const TextFile = (GetServices() as any)?.TextFile;
+	if (!NativeRpc) {
+		try {
+			const TextFile = (GetServices() as any)?.TextFile;
 
-		const OnDidSave = TextFile?.files?.onDidSave ?? TextFile?.onDidSave;
+			const OnDidSave = TextFile?.files?.onDidSave ?? TextFile?.onDidSave;
 
-		if (typeof OnDidSave === "function") {
-			OnDidSave((E: any) => {
-				try {
-					const Resource = E?.model?.resource ?? E?.resource;
+			if (typeof OnDidSave === "function") {
+				OnDidSave((E: any) => {
+					try {
+						const Resource = E?.model?.resource ?? E?.resource;
 
-					const URI = Resource?.toString?.() ?? null;
+						const URI = Resource?.toString?.() ?? null;
 
-					if (!URI) return;
+						if (!URI) return;
 
-					Invoke("MountainIPCInvoke", {
-						method: "textFile:save",
-						params: [
-							{
-								external: URI,
-								fsPath: Resource?.fsPath,
-								path: Resource?.path,
-								versionId:
-									E?.model?.textEditorModel?.getVersionId?.() ??
-									undefined,
-							},
-						],
-					}).catch(() => {});
-				} catch {
-					/* swallow */
-				}
-			});
+						Invoke("MountainIPCInvoke", {
+							method: "textFile:save",
+							params: [
+								{
+									external: URI,
+									fsPath: Resource?.fsPath,
+									path: Resource?.path,
+									versionId:
+										E?.model?.textEditorModel?.getVersionId?.() ??
+										undefined,
+								},
+							],
+						}).catch(() => {});
+					} catch {
+						/* swallow */
+					}
+				});
+			}
+		} catch {
+			/* ITextFileService absent at install */
 		}
-	} catch {
-		/* ITextFileService absent at install */
 	}
 
 	// ---- onDidChangeTextEditorDiffInformation ----
@@ -1229,6 +1258,7 @@ export default async (Dependencies: {
 							const Changes =
 								typeof Control.getLineChanges === "function"
 									? (Control.getLineChanges() ?? [])
+
 									: [];
 
 							Invoke("MountainIPCInvoke", {
@@ -1394,6 +1424,7 @@ export default async (Dependencies: {
 									IsActive =
 										typeof G?.isActive === "function"
 											? !!G.isActive(E)
+
 											: G?.activeEditor === E;
 								} catch {
 									IsActive = false;
@@ -1405,6 +1436,7 @@ export default async (Dependencies: {
 									IsDirty =
 										typeof E?.isDirty === "function"
 											? !!E.isDirty()
+
 											: false;
 								} catch {
 									IsDirty = false;
@@ -1416,6 +1448,7 @@ export default async (Dependencies: {
 									IsPinned =
 										typeof G?.isSticky === "function"
 											? !!G.isSticky(TabIndex)
+
 											: false;
 								} catch {
 									IsPinned = false;
@@ -1427,6 +1460,7 @@ export default async (Dependencies: {
 									IsPreview =
 										typeof G?.isPinned === "function"
 											? !G.isPinned(TabIndex)
+
 											: false;
 								} catch {
 									IsPreview = false;
@@ -1438,6 +1472,7 @@ export default async (Dependencies: {
 									Label =
 										typeof E?.getName === "function"
 											? E.getName()
+
 											: (E?.name ?? "");
 								} catch {
 									Label = "";
@@ -1742,6 +1777,7 @@ export default async (Dependencies: {
 			if (typeof Value === "string") {
 				return typeof URI?.parse === "function"
 					? URI.parse(Value)
+
 					: Value;
 			}
 
@@ -1769,7 +1805,9 @@ export default async (Dependencies: {
 			forwardUntrustedKeypressEvents: true,
 
 			localResourceRoots: Array.isArray(Source.localResourceRoots)
+
 				? Source.localResourceRoots.map(ReviveInsetUri)
+
 				: undefined,
 
 			portMapping: Source.portMapping,
@@ -1877,6 +1915,7 @@ export default async (Dependencies: {
 
 							location: ReviveInsetUri(Record.extensionLocation),
 						}
+
 					: undefined,
 
 				options: { enableFindWidget: false },
@@ -2394,7 +2433,9 @@ export default async (Dependencies: {
 				const Numeric = Number(Wanted);
 
 				const Group = Number.isFinite(Numeric)
+
 					? EditorGroups.getGroup(Numeric)
+
 					: undefined;
 
 				if (Group) {
@@ -2438,6 +2479,7 @@ export default async (Dependencies: {
 
 		if (Found) {
 			const Editors = Array.isArray(Found.Group?.editors)
+
 				? Found.Group.editors
 				: [];
 
@@ -2468,6 +2510,7 @@ export default async (Dependencies: {
 		if (Hint?.uri) {
 			for (const Group of Groups) {
 				const Editors = Array.isArray(Group?.editors)
+
 					? Group.editors
 					: [];
 
@@ -2573,6 +2616,7 @@ export default async (Dependencies: {
 					typeof Group.count === "number"
 						? Group.count
 						: Array.isArray(Group.editors)
+
 							? Group.editors.length
 							: -1;
 
@@ -2581,6 +2625,7 @@ export default async (Dependencies: {
 				const Still =
 					typeof EditorGroups?.getGroup === "function"
 						? EditorGroups.getGroup(Group.id)
+
 						: Group;
 
 				if (Still && typeof EditorGroups?.removeGroup === "function") {
@@ -2623,10 +2668,13 @@ export default async (Dependencies: {
 			if (!EditorGroups) return;
 
 			const TabIDs: string[] = Array.isArray(Payload?.tabIds)
+
 				? Payload.tabIds.map((ID: any) => String(ID ?? ""))
+
 				: [];
 
 			const Hints: any[] = Array.isArray(Payload?.tabs)
+
 				? Payload.tabs
 				: [];
 
@@ -2689,10 +2737,13 @@ export default async (Dependencies: {
 			if (!EditorGroups) return;
 
 			const GroupIDs: string[] = Array.isArray(Payload?.groupIds)
+
 				? Payload.groupIds.map((ID: any) => String(ID ?? ""))
+
 				: [];
 
 			const Hints: any[] = Array.isArray(Payload?.groups)
+
 				? Payload.groups
 				: [];
 

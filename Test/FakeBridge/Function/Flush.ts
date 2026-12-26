@@ -6,6 +6,7 @@
 
 /** Drain pending microtasks so fire-and-forget bridge calls settle. */
 export default async (Turns = 4): Promise<void> => {
+
 	for (let Index = 0; Index < Turns; Index += 1) {
 		await Promise.resolve();
 	}

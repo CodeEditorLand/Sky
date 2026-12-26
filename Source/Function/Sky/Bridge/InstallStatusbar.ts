@@ -19,6 +19,7 @@ import ToMountain from "./Diagnostic.js";
 
 /** One statusbar entry in workbench shape. */
 type StatusbarEntry = {
+
 	/** Accessible name. */
 	name: string;
 
@@ -46,6 +47,7 @@ type StatusbarEntry = {
 
 /** The accessor returned by `IStatusbarService.addEntry`. */
 interface StatusbarAccessor {
+
 	/** Replace the entry. */
 	update(Entry: StatusbarEntry): void;
 
@@ -55,6 +57,7 @@ interface StatusbarAccessor {
 
 /** The subset of `IStatusbarService` this installer writes to. */
 interface StatusbarService {
+
 	/** Add an entry under `<ID>` and return its accessor. */
 	addEntry(
 		Entry: StatusbarEntry,
@@ -69,6 +72,7 @@ interface StatusbarService {
 
 /** Service handles this installer reads from `__CEL_SERVICES__`. */
 interface ServicesProbe {
+
 	/** Statusbar service. */
 	Statusbar?: StatusbarService;
 }
@@ -83,6 +87,7 @@ export default async (Dependencies: {
 
 	GetServices: () => ServicesProbe | null;
 }): Promise<{ SetOrUpdateEntry: (Payload: any) => void }> => {
+
 	const { Register, GetServices } = Dependencies;
 
 	/** Accessors by entry id, so updates reuse the handle returned by `addEntry`. */
@@ -91,11 +96,13 @@ export default async (Dependencies: {
 	/** Transient message accessors and their optional auto-hide timers. */
 	const MessageAccessors = new Map<
 		string,
+
 		{
 			Accessor: StatusbarAccessor;
 
 			Timer?: ReturnType<typeof setTimeout>;
 		}
+
 	>();
 
 	// Colors arrive as a plain string, a `ThemeColor`-shaped `{ id }`, or a

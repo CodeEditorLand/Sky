@@ -36,6 +36,7 @@ import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
 /** Normalise the phase payload (number, `{ phase }` or `{ Phase }`) and relay it. */
 const PhaseRelay: Handler = (Payload: any): void => {
+
 	Relay("cel:lifecycle:phaseChanged", {
 		phase:
 			typeof Payload === "number"
@@ -56,6 +57,7 @@ const PhaseRelay: Handler = (Payload: any): void => {
  * `error`/`warning` styling for `showErrorMessage` calls.
  */
 const SeverityFromString = (Raw: unknown): number => {
+
 	if (typeof Raw === "number") return Raw;
 
 	const DecodedText = String(Raw ?? "").toLowerCase();
@@ -69,6 +71,7 @@ const SeverityFromString = (Raw: unknown): number => {
 
 /** Relay a notification and drive the live workbench toast when possible. */
 const NotificationShowHandler: Handler = (Payload: any): void => {
+
 	Relay("cel:notification:show", Payload);
 
 	// Drive the live workbench toast directly so extensions that call
@@ -155,6 +158,7 @@ const NotificationShowHandler: Handler = (Payload: any): void => {
 
 /** Resolve one pending Mountain UI request (`ResolveUIRequest` Tauri command). */
 const ResolveDialogRequest = (RequestID: string, Result: unknown): void => {
+
 	if (!RequestID) return;
 
 	try {
@@ -187,11 +191,13 @@ const DialogInner = (Payload: any): any =>
 	Payload.Payload &&
 	typeof Payload.Payload === "object" &&
 	!Array.isArray(Payload.Payload)
+
 		? Payload.Payload
 		: Payload;
 
 /** The nonce/request id Mountain registered for a `sky://dialog/*` request. */
 const DialogRequestID = (Payload: any): string => {
+
 	const Inner = DialogInner(Payload);
 
 	return String(
@@ -208,6 +214,7 @@ const DialogRequestID = (Payload: any): string => {
 
 /** The options object carried by a `sky://dialog/*` payload. */
 const DialogOptions = (Payload: any): Record<string, any> => {
+
 	const Inner = DialogInner(Payload);
 
 	const Args = Inner?.args ?? Inner?.Args ?? Inner?.arguments;
@@ -253,6 +260,7 @@ const DialogOptions = (Payload: any): Record<string, any> => {
 	};
 
 	const Candidates = Array.isArray(Args)
+
 		? Args
 		: Args === undefined || Args === null
 			? []
@@ -290,6 +298,7 @@ const DialogServices = (): any => (globalThis as any).__CEL_SERVICES__;
 
 /** Revives an ext-host `UriComponents` value or path string into a workbench URI. */
 const DialogUri = (Value: any): any => {
+
 	if (!Value) return undefined;
 
 	const URI = DialogServices()?.URI;
@@ -334,6 +343,7 @@ const DialogUri = (Value: any): any => {
 
 /** Converts a workbench URI (or path string) to a filesystem path string. */
 const DialogPath = (Value: any): string | undefined => {
+
 	if (typeof Value === "string") return Value;
 
 	if (Value && typeof Value === "object") {
@@ -341,7 +351,9 @@ const DialogPath = (Value: any): string | undefined => {
 
 		if (typeof Value.path === "string") {
 			return /^\/[A-Za-z]:/.test(Value.path)
+
 				? Value.path.slice(1)
+
 				: Value.path;
 		}
 	}
@@ -353,6 +365,7 @@ const DialogPath = (Value: any): string | undefined => {
 const DialogFilters = (
 	Options: any,
 ): Array<{ name: string; extensions: string[] }> => {
+
 	const Raw =
 		Options?.filters ??
 		Options?.filterList ??
@@ -370,7 +383,9 @@ const DialogFilters = (
 			Value;
 
 		return Array.isArray(List)
+
 			? List.filter((Each: any) => typeof Each === "string")
+
 			: [];
 	};
 
@@ -392,6 +407,7 @@ const DialogFilters = (
 			const Extensions = ExtensionsOf(List);
 
 			if (Extensions.length > 0)
+
 				Out.push({ extensions: Extensions, name: Name });
 		}
 	}
@@ -401,10 +417,15 @@ const DialogFilters = (
 
 /** Normalized dialog fields shared by the workbench and native fallbacks. */
 const DialogFields = (Options: any) => {
+
 	const Properties: string[] = Array.isArray(Options?.properties)
+
 		? Options.properties.filter((Each: any) => typeof Each === "string")
+
 		: Array.isArray(Options?.Properties)
+
 			? Options.Properties.filter((Each: any) => typeof Each === "string")
+
 			: [];
 
 	const HasProperty = (Name: string) => Properties.includes(Name);
@@ -429,6 +450,7 @@ const DialogFields = (Options: any) => {
 			: typeof Options?.CanSelectFiles === "boolean"
 				? Options.CanSelectFiles
 				: HasProperty("openDirectory")
+
 					? false
 					: true;
 
@@ -465,6 +487,7 @@ const DialogFields = (Options: any) => {
 const WorkbenchOpenDialog = async (
 	Options: any,
 ): Promise<string[] | undefined> => {
+
 	const FileDialog =
 		DialogServices()?.FileDialog ?? DialogServices()?.FileDialogService;
 
@@ -490,8 +513,10 @@ const WorkbenchOpenDialog = async (
 
 	const DefaultUri = Fields.DefaultUri
 		? DialogUri(Fields.DefaultUri)
+
 		: Fields.DefaultPath
 			? DialogUri(Fields.DefaultPath)
+
 			: undefined;
 
 	if (DefaultUri) Request["defaultUri"] = DefaultUri;
@@ -513,6 +538,7 @@ const WorkbenchOpenDialog = async (
 const WorkbenchSaveDialog = async (
 	Options: any,
 ): Promise<string | null | undefined> => {
+
 	const FileDialog =
 		DialogServices()?.FileDialog ?? DialogServices()?.FileDialogService;
 
@@ -532,8 +558,10 @@ const WorkbenchSaveDialog = async (
 
 	const DefaultUri = Fields.DefaultUri
 		? DialogUri(Fields.DefaultUri)
+
 		: Fields.DefaultPath
 			? DialogUri(Fields.DefaultPath)
+
 			: undefined;
 
 	if (DefaultUri) Request["defaultUri"] = DefaultUri;
@@ -547,6 +575,7 @@ const WorkbenchSaveDialog = async (
 
 /** Native fallback for the open dialog (`dialog:showOpenDialog`). */
 const NativeOpenDialog = async (Options: any): Promise<string[]> => {
+
 	const Fields = DialogFields(Options);
 
 	const Properties: string[] = [];
@@ -574,12 +603,15 @@ const NativeOpenDialog = async (Options: any): Promise<string[]> => {
 	);
 
 	return Array.isArray(Paths)
+
 		? Paths.filter((Each): Each is string => typeof Each === "string")
+
 		: [];
 };
 
 /** Native fallback for the save dialog (`dialog:showSaveDialog`). */
 const NativeSaveDialog = async (Options: any): Promise<string | null> => {
+
 	const Fields = DialogFields(Options);
 
 	const NativeOptions: Record<string, unknown> = {
@@ -606,6 +638,7 @@ const NativeSaveDialog = async (Options: any): Promise<string | null> => {
  * receives the mapped options first, with Mountain's native dialog as fallback.
  */
 const DialogOpenHandler: Handler = (Payload: any): void => {
+
 	Relay("cel:dialog:open", Payload);
 
 	const RequestID = DialogRequestID(Payload);
@@ -649,6 +682,7 @@ const DialogOpenHandler: Handler = (Payload: any): void => {
  * Mountain's native dialog as fallback.
  */
 const DialogSaveHandler: Handler = (Payload: any): void => {
+
 	Relay("cel:dialog:save", Payload);
 
 	const RequestID = DialogRequestID(Payload);
@@ -707,6 +741,7 @@ const Relays: Array<readonly [string, Handler]> = [
 		SkyEvent.LanguagesSetDocumentLanguage,
 
 		(Payload: any): void => {
+
 			Relay("cel:languages:setDocumentLanguage", Payload);
 
 			try {
@@ -726,6 +761,7 @@ const Relays: Array<readonly [string, Handler]> = [
 				const ParsedURI =
 					Services?.URI && typeof Services.URI.parse === "function"
 						? Services.URI.parse(URI)
+
 						: null;
 
 				const Model = (() => {
@@ -734,9 +770,11 @@ const Relays: Array<readonly [string, Handler]> = [
 							ParsedURI &&
 							typeof Services?.Models?.getModel === "function"
 						)
+
 							return Services.Models.getModel(ParsedURI);
 
 						if (Monaco?.editor?.getModel && ParsedURI)
+
 							return Monaco.editor.getModel(ParsedURI);
 					} catch {}
 
@@ -758,6 +796,7 @@ const Relays: Array<readonly [string, Handler]> = [
 		SkyEvent.TreeViewReveal,
 
 		(Payload: any): void => {
+
 			if (!Payload?.viewId) return;
 
 			Relay("cel:tree-view:reveal", Payload);
@@ -771,6 +810,7 @@ const Relays: Array<readonly [string, Handler]> = [
 		SkyEvent.LanguageConfigure,
 
 		(Payload: any): void => {
+
 			Relay("cel:language:configure", Payload);
 
 			try {
@@ -802,6 +842,7 @@ const Relays: Array<readonly [string, Handler]> = [
 export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;
 }): Promise<void> => {
+
 	const { Register } = Dependencies;
 
 	for (const [Channel, Handle] of Relays) {

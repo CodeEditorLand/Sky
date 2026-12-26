@@ -24,6 +24,7 @@ export default async (
 
 	TimeoutMs = 5000,
 ): Promise<void> => {
+
 	await InstallWorkbenchHost();
 
 	const Host = ResolveInstalledHost();

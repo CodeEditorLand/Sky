@@ -6,6 +6,7 @@
 
 /** Normalise a wire tree message (string, null or MarkdownString-like) to text. */
 export default (Raw: unknown): string | undefined => {
+
 	if (Raw === null || Raw === undefined) return undefined;
 
 	if (typeof Raw === "string") return Raw;

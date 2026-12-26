@@ -26,6 +26,7 @@ export default (
 
 	Reason: string,
 ): void => {
+
 	try {
 		void Invoke(CANCEL_COMMAND, {
 			message: {

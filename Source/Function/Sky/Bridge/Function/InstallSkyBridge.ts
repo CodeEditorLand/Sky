@@ -16,7 +16,7 @@
  * - Attaches the tree-view options and `ITreeView.dragAndDropController` from the `cel:tree-view:create` payload (`showCollapseAll`, `canSelectMany`, `manuallyManageCheckboxes`, `dragMimeTypes`, `dropMimeTypes`, `hasHandleDrag`, `hasHandleDrop`) and clears the controller on `cel:tree-view:dispose`; drag/drop calls travel through `cocoon:request` methods `tree.handleDrag`/`tree.handleDrop` and the `cocoon:notify` method `tree.releaseDragOperation`.
  * - Retains every `asFile()` entry of a `tree.handleDrop` transfer under its `requestId` and `fileData.id` until the drop request settles, and answers `sky://tree-view/resolveDropFileData` UI requests with `{ buffer: base64 }` (or `null` when the request, view or file is unknown) through `ResolveUIRequest`.
  * - `GetServices()` exposes the workbench service bag under canonical aliases (`ViewsService`, `QuickInputService`, `ProgressService`, `EditorService`, `CommandService`, `SCMService`, `Tests`, `DecorationsService`, `OutputService`) without overwriting an exposed key, and `GetOrCreateChannel` registers the descriptor with `IOutputChannelRegistry` when that service is exposed before creating the live channel.
- * - Also installs the wildcard Monaco language-feature providers through `Bridge/InstallLanguageFeatures.ts` (and inline completions through `Bridge/InstallInlineCompletions.ts`); both are non-fatal and forward to Mountain's `language:*` IPC bridge.
+ * - Also installs the wildcard Monaco language-feature providers through `Bridge/InstallLanguageFeatures.ts` (and inline completions through `Bridge/InstallInlineCompletions.ts`) only when Wind did not install the native Cocoon MessagePort; both are non-fatal and forward to Mountain's `language:*` IPC bridge.
  * - Installs the comment-state mirror and viewlet bridge through `Bridge/InstallComments.ts`: `sky://comments/threads-changed` updates an in-memory controller/thread mirror, fans out `cel:comments:threads-changed`, and (when `__CEL_SERVICES__.Comment`/`CommentService` exposes `ICommentService`) registers bridge controllers and applies `updateComments` so the workbench Comments viewlet paints the mirrored threads. `revealThread` becomes the active/current thread; pre-install state is replayed by fetching Mountain's `sky:comments:snapshot` command on install and `cel:services-ready` (`CommentLoaded` -> `Synced`), and a local `__CEL_COMMENTS_SEED__`/`cel:comments:seed` seed remains supported.
  * - Installs the notebook lifecycle mirror through `Bridge/InstallNotebooks.ts`: `sky://notebook/opened`, `sky://notebook/closed` and `sky://notebook/cell-status-bar` fan out as `cel:notebook:*` DOM events, a `cel:notebook:close` DOM event forwards `{ uri }` to Mountain's `sky:notebook:closed` IPC command, and the installer binds opened notebooks to the workbench notebook services exposed on `__CEL_SERVICES__` and drives save/kernel-source-action/variable/renderer-message requests through Mountain's `sky:notebook:*` IPC commands. `sky://notebook/editor-properties-changed` and `sky://notebook/document-changed` are forwarded to Cocoon (`ExtHostNotebookEditors$acceptEditorPropertiesChanged`/`$acceptEditorViewColumns`, `ExtHostNotebookDocuments$acceptModelChanged`), and workbench `INotebookEditor` selection/visible-range listeners forward directly. The kernel channels `sky://notebook/kernel-registered`/`kernel-updated`/`kernel-removed`/`kernel-affinity` register and update workbench kernels through `INotebookKernelService` (`NotebookKernel`/`NotebookKernelService`), forward execute/cancel to `ExtHostNotebookKernels$executeCells`/`$cancelCells`, mirror selection through `$acceptNotebookAssociation`, and apply kind 8/9 output `rawEvents` to the workbench notebook model.
  * - Also runs the shipped icon-theme fallback through `Bridge/InstallIconThemes.ts`: when the workbench `fileIconThemeRegistry` / `productIconThemeRegistry` have no contributions, it reads the shipped theme extensions' `package.json` from the on-disk built-in extensions root and appends their `contributes.iconThemes` / `contributes.productIconThemes` through the registry's own `onThemes`, then restores the configured theme. Non-fatal and skipped when the extension registry already registered that extension.
@@ -77,6 +77,7 @@ const invoke = CorrelateInvoke(
 // and log nothing until `InstallCelDispatchTracking` hydrates them at idle
 // time; the install function below replaces both with the real bag.
 let _CelConsumers: { has: (Type: string) => boolean } = {
+
 	has: () => false,
 };
 
@@ -91,6 +92,7 @@ let _CelDispatchLog: (
 // waterfall. The placeholder pair above keeps dispatch sites working
 // (no consumer tracking, no log) until hydration completes.
 const InstallCelDispatchTracking = async (): Promise<void> => {
+
 	// Consumer-presence tracking patches `document.addEventListener` globally to
 	// answer "did anyone subscribe to this cel:* event?". That is a Probe
 	// instrument, not product behaviour: a Release must not intercept a DOM
@@ -98,6 +100,7 @@ const InstallCelDispatchTracking = async (): Promise<void> => {
 	// drop the tracking chunk; `_CelDispatchLog` keeps its no-op placeholder and
 	// the fan-out log degrades to `consumer-present=?`.
 	if ((import.meta as { env?: { PROD?: boolean } }).env?.PROD === true)
+
 		return;
 
 	const Tracking = (await import("../CelDispatchTracking.js")).default(
@@ -122,12 +125,14 @@ const InstallCelDispatchTracking = async (): Promise<void> => {
  * function safe to call from any module-eval context.
  */
 function GetWorkbench(): {
+
 	commands: {
 		executeCommand(id: string, ...args: unknown[]): Promise<unknown>;
 	};
 
 	env: { openUri(target: unknown): Promise<boolean> };
 } | null {
+
 	try {
 		if (typeof window === "undefined") return null;
 
@@ -145,6 +150,7 @@ function GetWorkbench(): {
 // stable public API and survive the mangler pass.
 /** The statusbar entry accessor the workbench returns from `addEntry`. */
 interface CelStatusbarEntryAccessor {
+
 	/** Replace the entry. */
 	update(entry: unknown): void;
 
@@ -154,6 +160,7 @@ interface CelStatusbarEntryAccessor {
 
 /** The subset of `IStatusbarService` the bridge writes to. */
 interface CelStatusbarService {
+
 	/** Add an entry under `<id>` and return its accessor. */
 	addEntry(
 		entry: unknown,
@@ -168,12 +175,14 @@ interface CelStatusbarService {
 
 /** The subset of `ICommandService` the bridge calls. */
 interface CelCommandService {
+
 	/** Execute command `<id>` with `<args>`. */
 	executeCommand<T = unknown>(id: string, ...args: unknown[]): Promise<T>;
 }
 
 /** The subset of `CommandsRegistry` the bridge calls. */
 interface CelCommandRegistry {
+
 	/** Register a command handler; the returned disposable unregisters it. */
 	registerCommand(
 		id: string,
@@ -184,6 +193,7 @@ interface CelCommandRegistry {
 
 /** The subset of `ISearchService` the bridge writes to. */
 interface CelSearchService {
+
 	// `SearchProviderType`: file=0, text=1, aiText=2. Schema is the URI
 	// scheme the provider answers for - "file" for local workspace content.
 	/** Register the provider for `<scheme>` and search provider `<type>`. */
@@ -201,6 +211,7 @@ interface CelSearchService {
 // read-only metadata the stock pane handles.
 /** The subset of `ITreeView` the bridge reads and writes. */
 interface CelTreeView {
+
 	/** Data provider the bridge attaches to answer `getChildren`. */
 	dataProvider:
 		| undefined
@@ -249,6 +260,7 @@ interface CelTreeView {
  * `__CEL_SERVICES__.URI` by `ExposeWorkbenchAccessor`.
  */
 interface CelURICtor {
+
 	/** Build a `file:` URI for `<path>`. */
 	file(path: string): CelURI;
 
@@ -274,6 +286,7 @@ interface CelURICtor {
 
 /** The subset of VS Code's `URI` class the bridge calls. */
 interface CelURI {
+
 	/** URI scheme. */
 	readonly scheme: string;
 
@@ -314,6 +327,7 @@ interface CelURI {
 
 /** The subset of `IOutputChannel` the bridge writes to. */
 interface CelOutputChannel {
+
 	/** Append text to the channel. */
 	append?(text: string): void;
 
@@ -329,6 +343,7 @@ interface CelOutputChannel {
 
 /** The subset of `IOutputService` the bridge reads. */
 interface CelOutputService {
+
 	/** Return the live channel for `<id>`, if registered. */
 	getChannel?(id: string): CelOutputChannel | undefined;
 
@@ -341,6 +356,7 @@ interface CelOutputService {
 
 /** One descriptor accepted by `IOutputChannelRegistry.registerChannel`. */
 interface CelOutputChannelDescriptor {
+
 	/** Channel id. */
 	id: string;
 
@@ -353,6 +369,7 @@ interface CelOutputChannelDescriptor {
 
 /** The subset of `IOutputChannelRegistry` the bridge writes to. */
 interface CelOutputChannelRegistry {
+
 	/** Register a channel descriptor; the output service then creates the channel. */
 	registerChannel?(descriptor: CelOutputChannelDescriptor): void;
 
@@ -368,6 +385,7 @@ interface CelOutputChannelRegistry {
 
 /** The subset of `IViewsService` the bridge reads. */
 interface CelViewsService {
+
 	/** Open (and optionally focus) a view by id. */
 	openView?(id: string, focus?: boolean): Promise<unknown> | unknown;
 
@@ -380,6 +398,7 @@ interface CelViewsService {
 
 /** The subset of `IDecorationsService` the bridge probes. */
 interface CelDecorationsService {
+
 	/** Register a resource decoration provider. */
 	registerDecorationsProvider?(provider: unknown): { dispose(): void };
 
@@ -389,6 +408,7 @@ interface CelDecorationsService {
 
 /** Service handles written to `globalThis.__CEL_SERVICES__` by the workbench accessor. */
 interface CelServices {
+
 	/** Any other exposed service. */
 	[Key: string]: unknown;
 
@@ -467,6 +487,7 @@ interface CelServices {
 
 /** Canonical aliases filled into the exposed bag when the accessor only exposes the short key. */
 const ServiceAliases: Readonly<Record<string, string>> = {
+
 	CommandService: "Commands",
 
 	DecorationsService: "Decorations",
@@ -488,6 +509,7 @@ const ServiceAliases: Readonly<Record<string, string>> = {
 
 /** Read `window.__CEL_SERVICES__`, or `null` when `window` is absent or nothing is exposed. */
 function GetServices(): CelServices | null {
+
 	// SSR safety: `window` is undefined during Astro's pre-render
 	// pass. Returning `null` lets every caller keep its existing
 	// `if (!Services) return;` early-return contract.
@@ -535,6 +557,7 @@ function GetServices(): CelServices | null {
 
 /** Options Cocoon sends with `$registerTreeViewDataProvider`, forwarded on `sky://tree-view/create`. */
 interface CelTreeViewOptions {
+
 	/** Mime types the extension accepts on drop. */
 	dropMimeTypes?: unknown;
 
@@ -559,6 +582,7 @@ interface CelTreeViewOptions {
 
 /** The subset of `ITreeViewDragAndDropController` the bridge implements. */
 interface CelTreeViewDragAndDropController {
+
 	/** Mime types the extension accepts on drop. */
 	readonly dropMimeTypes: string[];
 
@@ -611,11 +635,14 @@ let TreeViewDropRequestID = 0;
  */
 const TreeViewDropFiles = new Map<
 	number,
+
 	{ ViewID: string; Files: Map<string, any> }
+
 >();
 
 /** Base64-encode a byte view without relying on Node's `Buffer` in the webview. */
 const EncodeBase64 = (Bytes: Uint8Array): string => {
+
 	try {
 		if (typeof btoa === "function") {
 			let Binary = "";
@@ -658,6 +685,7 @@ const EncodeBase64 = (Bytes: Uint8Array): string => {
 const ResolveTreeViewDropFile = async (
 	Body: any,
 ): Promise<{ buffer: string } | null> => {
+
 	const DestinationViewID = String(
 		Body?.destinationViewId ?? Body?.viewId ?? "",
 	);
@@ -724,6 +752,7 @@ const ToDataTransferDTO = async (
 
 	ViewID: string,
 ): Promise<{ items: Array<[string, Record<string, unknown>]> }> => {
+
 	const Items: Array<[string, Record<string, unknown>]> = [];
 
 	if (!Transfer || typeof Transfer[Symbol.iterator] !== "function") {
@@ -744,6 +773,7 @@ const ToDataTransferDTO = async (
 				AsString =
 					typeof Item.asString === "function"
 						? String(await Item.asString())
+
 						: String(Item.value ?? "");
 			} catch {
 				AsString = "";
@@ -755,6 +785,7 @@ const ToDataTransferDTO = async (
 				const File =
 					typeof Item.asFile === "function"
 						? Item.asFile()
+
 						: undefined;
 
 				if (File) {
@@ -813,6 +844,7 @@ const ToDataTransferDTO = async (
  * be converted back into a `DataTransferDTO`.
  */
 const FromDataTransferDTO = (DTO: any): any => {
+
 	const Entries: Array<[string, any]> = [];
 
 	const Items: unknown[] = Array.isArray(DTO?.items) ? DTO.items : [];
@@ -866,13 +898,18 @@ const CreateTreeViewDragAndDropController = (
 
 	Options: CelTreeViewOptions,
 ): CelTreeViewDragAndDropController => {
+
 	return {
 		dragMimeTypes: Array.isArray(Options.dragMimeTypes)
+
 			? Options.dragMimeTypes.map(String)
+
 			: [],
 
 		dropMimeTypes: Array.isArray(Options.dropMimeTypes)
+
 			? Options.dropMimeTypes.map(String)
+
 			: [],
 
 		async handleDrag(Handles, OperationUuid) {
@@ -979,6 +1016,7 @@ const CreateTreeViewDragAndDropController = (
  * the controller on `cel:tree-view:dispose`.
  */
 const InstallTreeViewDOM = (): (() => void) => {
+
 	if (typeof document === "undefined") return () => {};
 
 	const OnCreate = (Event: Event): void => {
@@ -986,6 +1024,7 @@ const InstallTreeViewDOM = (): (() => void) => {
 			const Detail = (Event as CustomEvent).detail as any;
 
 			const Entries: any[] = Array.isArray(Detail?.views)
+
 				? Detail.views
 				: [Detail];
 
@@ -1095,6 +1134,7 @@ const RegisteredOutputChannels = new Set<string>();
  * buffer as the only sink; the next call retries registration.
  */
 const EnsureOutputChannel = (ID: string, Name?: string): void => {
+
 	if (!ID) return;
 
 	const Services = GetServices();
@@ -1130,6 +1170,7 @@ const EnsureOutputChannel = (ID: string, Name?: string): void => {
 // idle time from `_InstallSkyBridgeOnce` so the diagnostics-only chunk
 // stays off the boot waterfall.
 const InstallProbeServices = async (): Promise<void> => {
+
 	(await import("../ProbeServices.js")).default(
 		() => GetServices() as Record<string, unknown> | null,
 	);
@@ -1170,6 +1211,7 @@ let OutputChannels = new Map<string, string[]>();
 
 /** Return the output channel buffer for `<ID>`, creating it when absent. */
 let GetOrCreateChannel: (ID: string, Name?: string) => string[] = (ID) => {
+
 	if (!OutputChannels.has(ID)) OutputChannels.set(ID, []);
 
 	return OutputChannels.get(ID)!;
@@ -1209,6 +1251,7 @@ let _SkyBridgeInstallPromise: Promise<void> | null = null;
  * DOM event without a second listener.
  */
 const DOMMirrorChannels: Readonly<Record<string, string>> = {
+
 	[SkyEvent.DiagnosticsChanged]: "cel:diagnostics:changed",
 
 	[SkyEvent.EditorApplyEdits]: "cel:editor:applyEdits",
@@ -1232,6 +1275,7 @@ const DOMMirrorChannels: Readonly<Record<string, string>> = {
  * `astro.config.ts`), or `"1"` / `"true"` in `localStorage`.
  */
 const ResolveLandDisabled = (): boolean => {
+
 	try {
 		const Meta = (import.meta as { env?: Record<string, unknown> }).env;
 
@@ -1266,6 +1310,7 @@ const ResolveLandDisabled = (): boolean => {
  * share the in-flight install.
  */
 export default async function InstallSkyBridge(): Promise<void> {
+
 	if (ResolveLandDisabled()) {
 		try {
 			if (typeof process !== "undefined" && process.stdout) {
@@ -1310,6 +1355,7 @@ export default async function InstallSkyBridge(): Promise<void> {
  * bridge is complete.
  */
 async function _InstallSkyBridgeOnce(): Promise<void> {
+
 	const Cleanups: Array<() => void> = [];
 
 	// Tree-view DOM half: the `cel:tree-view:create` payload carries the
@@ -1713,14 +1759,18 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		),
 
 		// Commands bridge - implementation in `Bridge/InstallCommands.ts`.
-		RunInstaller("InstallCommands", async () =>
-			(await import("../InstallCommands.js")).default({
+		RunInstaller("InstallCommands", async () => {
+			if ((globalThis as any).__LAND_EXTHOST_NATIVE_RPC__ === true) {
+				return;
+			}
+
+			await (await import("../InstallCommands.js")).default({
 				GetServices,
 				Invoke: invoke,
 				Register,
 				ResolveUIRequest,
-			}),
-		),
+			});
+		}),
 
 		// ---- Webview extensions ----
 		// Implementation in `Bridge/InstallWebView.ts`. Covers
@@ -1775,9 +1825,13 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		// the `cel:scm:*` CustomEvents fan out for any Sky-side component
 		// that wants to mirror SCM state in its own UI.
 		// Implementation in `Bridge/InstallSCM.ts`.
-		RunInstaller("InstallSCM", async () =>
-			(await import("../InstallSCM.js")).default({ Register }),
-		),
+		RunInstaller("InstallSCM", async () => {
+			if ((globalThis as any).__LAND_EXTHOST_NATIVE_RPC__ === true) {
+				return;
+			}
+
+			await (await import("../InstallSCM.js")).default({ Register });
+		}),
 
 		// ---- Tests bridge ----
 		// Cocoon's `vscode.tests.createTestController(id, label)` keeps
@@ -1992,15 +2046,17 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// forwards to Cocoon's registered
 	// `vscode.languages.registerInlineCompletionItemProvider` providers.
 	// Non-fatal: a failure leaves ghost text unavailable and boot unaffected.
-	void (async () => {
-		try {
-			await (
-				await import("../InstallInlineCompletions.js")
-			).default({ GetServices, Invoke: invoke });
-		} catch {
-			/* non-fatal: inline ghost text won't work but boot is unaffected */
-		}
-	})();
+	if ((globalThis as any).__LAND_EXTHOST_NATIVE_RPC__ !== true) {
+		void (async () => {
+			try {
+				await (
+					await import("../InstallInlineCompletions.js")
+				).default({ GetServices, Invoke: invoke });
+			} catch {
+				/* non-fatal: inline ghost text won't work but boot is unaffected */
+			}
+		})();
+	}
 
 	// ---- Language features (hover, completion, definition, ...) ----
 	// Registers wildcard Monaco providers with the workbench's
@@ -2008,15 +2064,17 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// `language:provide*` IPC bridge, which dispatches to the Cocoon provider
 	// registered through `vscode.languages.register*Provider`. Non-fatal: a
 	// failure leaves language features unavailable and boot unaffected.
-	void (async () => {
-		try {
-			await (
-				await import("../InstallLanguageFeatures.js")
-			).default({ GetServices, Invoke: invoke });
-		} catch {
-			/* non-fatal: language features won't work but boot is unaffected */
-		}
-	})();
+	if ((globalThis as any).__LAND_EXTHOST_NATIVE_RPC__ !== true) {
+		void (async () => {
+			try {
+				await (
+					await import("../InstallLanguageFeatures.js")
+				).default({ GetServices, Invoke: invoke });
+			} catch {
+				/* non-fatal: language features won't work but boot is unaffected */
+			}
+		})();
+	}
 
 	// Cleanup helper (call on Tauri window close)
 	(window as any).__CEL_SKY_BRIDGE_CLEANUP__ = () =>

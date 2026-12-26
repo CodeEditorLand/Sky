@@ -3,6 +3,7 @@
 
 // Global window properties for the application
 declare global {
+
 	/** Rest workbench file root (manifest runtime root in manifest mode). */
 	var _VSCODE_FILE_ROOT: string | undefined;
 

@@ -8,16 +8,20 @@
 export default (
 	Raw: unknown,
 ): { value: number; tooltip?: string } | undefined => {
+
 	if (Raw === null || Raw === undefined) return undefined;
 
 	if (typeof Raw === "number")
+
 		return Number.isFinite(Raw) ? { value: Raw } : undefined;
 
 	if (typeof Raw === "string") {
 		const Numeric = Number(Raw);
 
 		return Raw.trim() !== "" && Number.isFinite(Numeric)
+
 			? { value: Numeric }
+
 			: undefined;
 	}
 
@@ -30,6 +34,7 @@ export default (
 
 		return typeof Wire.tooltip === "string"
 			? { tooltip: Wire.tooltip, value: Value }
+
 			: { value: Value };
 	}
 

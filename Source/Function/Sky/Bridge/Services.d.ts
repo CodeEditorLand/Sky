@@ -722,6 +722,10 @@ interface MessageActionPayload {
 	};
 	useCustom?: boolean;
 	notificationId?: string;
+	/** PascalCase mirror of `useCustom` for DTO-shaped payloads. */
+	UseCustom?: boolean;
+	/** PascalCase mirror of `notificationId` for DTO-shaped payloads. */
+	NotificationId?: string;
 }
 interface ShowMessageRequest {
 	RequestIdentifier?: string;

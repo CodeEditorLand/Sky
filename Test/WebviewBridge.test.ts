@@ -20,6 +20,13 @@
  *   `Webview` effect routes the same family and `CustomEditorProvider` emits
  *   `sky://editor/apply-text-edits` (cross-package source contract checks;
  *   the workbench custom-editor service is not executed).
+ * - Providers advertising `capabilities.supportsOutline` get a
+ *   workbench-compatible `outline` on the resolved input, resolved through
+ *   `ExtHostCustomEditors$resolveCustomEditorOutline` and updated from
+ *   Mountain's `outline` snapshots; providers advertising
+ *   `capabilities.supportsNavigation` get an `ICustomTextEditorNavigation`
+ *   installed after `ExtHostCustomEditors$resolveCustomTextEditorNavigation`
+ *   and forward reveal/view-state/dispose to the mapped Cocoon routes.
  * - `MUST` fail on any violation; no silent skip.
  *
  * ## Limits
@@ -264,7 +271,9 @@ describe("custom editor effect family contracts", () => {
  * resolver passed to `WebviewPanels.registerResolver` and answers the Cocoon
  * reverse-route requests the outline/navigation wiring issues.
  */
-const InstallCustomEditorHarness = async (Capabilities: Record<string, boolean>) => {
+const InstallCustomEditorHarness = async (
+	Capabilities: Record<string, boolean>,
+) => {
 	const { Document } = InstallFakeDOM();
 
 	const Resolvers: any[] = [];
@@ -304,13 +313,19 @@ const InstallCustomEditorHarness = async (Capabilities: Record<string, boolean>)
 	const Invoke = vi.fn(async (Command: string, Args?: any) => {
 		Calls.push({ Args, Command });
 
-		if (Command === "MountainIPCInvoke" && Args?.method === "cocoon:request") {
+		if (
+			Command === "MountainIPCInvoke" &&
+			Args?.method === "cocoon:request"
+		) {
 			const [Method] = Args.params ?? [];
 
 			if (Method === "ExtHostCustomEditors$resolveCustomEditorOutline")
 				return true;
 
-			if (Method === "ExtHostCustomEditors$resolveCustomTextEditorNavigation")
+			if (
+				Method ===
+				"ExtHostCustomEditors$resolveCustomTextEditorNavigation"
+			)
 				return {
 					selection: {
 						endColumn: 4,
@@ -323,12 +338,14 @@ const InstallCustomEditorHarness = async (Capabilities: Record<string, boolean>)
 					},
 				};
 
-			if (Method === "ExtHostCustomEditors$captureCustomTextEditorViewState")
+			if (
+				Method ===
+				"ExtHostCustomEditors$captureCustomTextEditorViewState"
+			)
 				return true;
 		}
 
-		if (Command === "DispatchFrontendCommand")
-			return { editable: true };
+		if (Command === "DispatchFrontendCommand") return { editable: true };
 
 		return undefined;
 	});
@@ -401,14 +418,23 @@ const InstallCustomEditorHarness = async (Capabilities: Record<string, boolean>)
 
 	return {
 		Bridge,
+
 		Calls,
+
 		Document,
+
 		Focus,
+
 		Invoke,
+
 		MakeInput,
+
 		Notifications,
+
 		Requests,
+
 		Resolvers,
+
 		ViewType,
 	};
 };
@@ -426,7 +452,11 @@ describe("custom editor outline and navigation wiring", () => {
 
 		await Flush();
 
-		expect(Input.outline, "outline installed on CustomEditorInput").toBeDefined();
+		expect(
+			Input.outline,
+
+			"outline installed on CustomEditorInput",
+		).toBeDefined();
 
 		expect(typeof Input.outline.onDidChange).toBe("function");
 
@@ -482,9 +512,9 @@ describe("custom editor outline and navigation wiring", () => {
 
 		expect(Input.outline.symbols).toHaveLength(1);
 
-		expect(Input.outline.allSymbols.map((Symbol: any) => Symbol.name)).toEqual(
-			["Root", "Child"],
-		);
+		expect(
+			Input.outline.allSymbols.map((Symbol: any) => Symbol.name),
+		).toEqual(["Root", "Child"]);
 
 		expect(Input.outline.activeSymbol?.name).toBe("Child");
 
@@ -546,14 +576,17 @@ describe("custom editor outline and navigation wiring", () => {
 			Notifications,
 			Requests,
 			Resolvers,
-		} =
-			await InstallCustomEditorHarness({ supportsNavigation: true });
+		} = await InstallCustomEditorHarness({ supportsNavigation: true });
 
 		const Input = MakeInput();
 
 		await Resolvers[0]!.resolveWebview(Input);
 
-		expect(Input.navigation, "navigation installed on CustomEditorInput").toBeDefined();
+		expect(
+			Input.navigation,
+
+			"navigation installed on CustomEditorInput",
+		).toBeDefined();
 
 		expect(Input.outline).toBeUndefined();
 

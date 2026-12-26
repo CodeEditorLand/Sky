@@ -578,163 +578,165 @@ export default async (Dependencies: {
 			// subscriptions caused the service event to fire twice on every editor
 			// switch - once per listener - doubling all downstream IPC calls.
 			{
-			let SelectionDisposable: (() => void) | null = null;
+				let SelectionDisposable: (() => void) | null = null;
 
-			// Shared across editor switches so the teardown below can
-			// clear a flush still pending from the previous editor.
-			let ScrollFlushTimer: ReturnType<typeof setTimeout> | null = null;
+				// Shared across editor switches so the teardown below can
+				// clear a flush still pending from the previous editor.
+				let ScrollFlushTimer: ReturnType<typeof setTimeout> | null =
+					null;
 
-			CodeEditorService.onDidChangeActiveCodeEditor((Ed: any) => {
-				// Fire active-editor IPC (was the first standalone subscription).
-				try {
-					const URI = Ed?.getModel?.()?.uri?.toString?.();
-
-					if (URI) {
-						Invoke("MountainIPCInvoke", {
-							method: "sky:editor:activeChanged",
-							params: [
-								{
-									selections: Ed?.getSelections?.() ?? [],
-									uri: URI,
-									viewColumn: GetViewColumn(),
-								},
-							],
-						}).catch(() => {});
-					}
-				} catch {}
-
-				// Dispose the previous editor's selection listener to prevent
-				// unbounded accumulation (one permanent listener per switch).
-				try {
-					SelectionDisposable?.();
-				} catch {}
-
-				SelectionDisposable = null;
-
-				if (ScrollFlushTimer !== null) {
-					clearTimeout(ScrollFlushTimer);
-
-					ScrollFlushTimer = null;
-				}
-
-				if (!Ed) return;
-
-				const D = Ed.onDidChangeCursorSelection?.((E: any) => {
+				CodeEditorService.onDidChangeActiveCodeEditor((Ed: any) => {
+					// Fire active-editor IPC (was the first standalone subscription).
 					try {
-						const URI = Ed.getModel?.()?.uri?.toString?.();
+						const URI = Ed?.getModel?.()?.uri?.toString?.();
 
-						if (!URI) return;
-
-						Invoke("MountainIPCInvoke", {
-							method: "sky:editor:selectionChanged",
-							params: [
-								{
-									selections: E?.selection
-										? [
-												E.selection,
-												...(E.secondarySelections ??
-													[]),
-											]
-										: [],
-									uri: URI,
-									viewColumn: GetViewColumn(),
-								},
-							],
-						}).catch(() => {});
+						if (URI) {
+							Invoke("MountainIPCInvoke", {
+								method: "sky:editor:activeChanged",
+								params: [
+									{
+										selections: Ed?.getSelections?.() ?? [],
+										uri: URI,
+										viewColumn: GetViewColumn(),
+									},
+								],
+							}).catch(() => {});
+						}
 					} catch {}
-				});
 
-				// Scroll / visible-ranges change. Monaco's
-				// `onDidScrollChange` fires per frame while the user
-				// scrolls; debounce to 60ms so we ship at most ~16fps
-				// of IPC. Payload mirrors VS Code's
-				// `TextEditorVisibleRangesChangeEvent` shape - a
-				// single `visibleRanges` array. Subscribers (code lens
-				// providers, "Open Reference in Peek View", `vscode.git`'s
-				// minimap) consume this to lazy-load decorations.
-				Ed.onDidScrollChange?.(() => {
-					if (ScrollFlushTimer !== null) return;
+					// Dispose the previous editor's selection listener to prevent
+					// unbounded accumulation (one permanent listener per switch).
+					try {
+						SelectionDisposable?.();
+					} catch {}
 
-					ScrollFlushTimer = setTimeout(() => {
+					SelectionDisposable = null;
+
+					if (ScrollFlushTimer !== null) {
+						clearTimeout(ScrollFlushTimer);
+
 						ScrollFlushTimer = null;
+					}
 
+					if (!Ed) return;
+
+					const D = Ed.onDidChangeCursorSelection?.((E: any) => {
 						try {
 							const URI = Ed.getModel?.()?.uri?.toString?.();
 
 							if (!URI) return;
 
-							const VisibleRanges =
-								typeof Ed.getVisibleRanges === "function"
-									? Ed.getVisibleRanges()
-									: [];
-
 							Invoke("MountainIPCInvoke", {
-								method: "sky:editor:visibleRangesChanged",
+								method: "sky:editor:selectionChanged",
 								params: [
 									{
+										selections: E?.selection
+											? [
+													E.selection,
+													...(E.secondarySelections ??
+														[]),
+												]
+											: [],
 										uri: URI,
 										viewColumn: GetViewColumn(),
-										visibleRanges: VisibleRanges,
+									},
+								],
+							}).catch(() => {});
+						} catch {}
+					});
+
+					// Scroll / visible-ranges change. Monaco's
+					// `onDidScrollChange` fires per frame while the user
+					// scrolls; debounce to 60ms so we ship at most ~16fps
+					// of IPC. Payload mirrors VS Code's
+					// `TextEditorVisibleRangesChangeEvent` shape - a
+					// single `visibleRanges` array. Subscribers (code lens
+					// providers, "Open Reference in Peek View", `vscode.git`'s
+					// minimap) consume this to lazy-load decorations.
+					Ed.onDidScrollChange?.(() => {
+						if (ScrollFlushTimer !== null) return;
+
+						ScrollFlushTimer = setTimeout(() => {
+							ScrollFlushTimer = null;
+
+							try {
+								const URI = Ed.getModel?.()?.uri?.toString?.();
+
+								if (!URI) return;
+
+								const VisibleRanges =
+									typeof Ed.getVisibleRanges === "function"
+										? Ed.getVisibleRanges()
+										: [];
+
+								Invoke("MountainIPCInvoke", {
+									method: "sky:editor:visibleRangesChanged",
+									params: [
+										{
+											uri: URI,
+											viewColumn: GetViewColumn(),
+											visibleRanges: VisibleRanges,
+										},
+									],
+								}).catch(() => {});
+							} catch {
+								/* swallow */
+							}
+						}, 60);
+					});
+
+					// Editor option changes (tab size, word wrap, etc.).
+					// VS Code exposes `TextEditorOptions`; the workbench's
+					// option-mutation surfaces fire `onDidChangeConfiguration`
+					// on Monaco. Forward the resolved options so the
+					// `vscode.window.onDidChangeTextEditorOptions` event
+					// fires for extensions reading active editor options.
+					Ed.onDidChangeConfiguration?.((E: any) => {
+						try {
+							const URI = Ed.getModel?.()?.uri?.toString?.();
+
+							if (!URI) return;
+
+							const TabSize = Ed.getOptions?.()?.get?.(
+								/* EditorOption.tabSize */ undefined,
+							);
+
+							const InsertSpaces =
+								Ed.getModel?.()?.getOptions?.()?.insertSpaces;
+
+							Invoke("MountainIPCInvoke", {
+								method: "sky:editor:optionsChanged",
+								params: [
+									{
+										options: {
+											changedConfiguration: E,
+											insertSpaces:
+												typeof InsertSpaces ===
+												"boolean"
+													? InsertSpaces
+													: undefined,
+											tabSize:
+												typeof TabSize === "number"
+													? TabSize
+													: undefined,
+										},
+										uri: URI,
+										viewColumn: GetViewColumn(),
 									},
 								],
 							}).catch(() => {});
 						} catch {
 							/* swallow */
 						}
-					}, 60);
-				});
+					});
 
-				// Editor option changes (tab size, word wrap, etc.).
-				// VS Code exposes `TextEditorOptions`; the workbench's
-				// option-mutation surfaces fire `onDidChangeConfiguration`
-				// on Monaco. Forward the resolved options so the
-				// `vscode.window.onDidChangeTextEditorOptions` event
-				// fires for extensions reading active editor options.
-				Ed.onDidChangeConfiguration?.((E: any) => {
-					try {
-						const URI = Ed.getModel?.()?.uri?.toString?.();
-
-						if (!URI) return;
-
-						const TabSize = Ed.getOptions?.()?.get?.(
-							/* EditorOption.tabSize */ undefined,
-						);
-
-						const InsertSpaces =
-							Ed.getModel?.()?.getOptions?.()?.insertSpaces;
-
-						Invoke("MountainIPCInvoke", {
-							method: "sky:editor:optionsChanged",
-							params: [
-								{
-									options: {
-										changedConfiguration: E,
-										insertSpaces:
-											typeof InsertSpaces === "boolean"
-												? InsertSpaces
-												: undefined,
-										tabSize:
-											typeof TabSize === "number"
-												? TabSize
-												: undefined,
-									},
-									uri: URI,
-									viewColumn: GetViewColumn(),
-								},
-							],
-						}).catch(() => {});
-					} catch {
-						/* swallow */
+					// IDisposable from Monaco is either { dispose() } or a function.
+					if (D && typeof D.dispose === "function") {
+						SelectionDisposable = () => D.dispose();
+					} else if (typeof D === "function") {
+						SelectionDisposable = D;
 					}
 				});
-
-				// IDisposable from Monaco is either { dispose() } or a function.
-				if (D && typeof D.dispose === "function") {
-					SelectionDisposable = () => D.dispose();
-				} else if (typeof D === "function") {
-					SelectionDisposable = D;
-				}
-			});
 			}
 		} catch {
 			/* workbench events unavailable at install */
@@ -770,387 +772,403 @@ export default async (Dependencies: {
 			// ship them incrementally instead; full text is only sent when a delta
 			// cannot be trusted (first flush, empty/oversized delta, invoke error).
 			{
-			const PendingChanges = new Map<
-				string,
-				ReturnType<typeof setTimeout>
-			>();
+				const PendingChanges = new Map<
+					string,
+					ReturnType<typeof setTimeout>
+				>();
 
-			// Last version id shipped per URI - undo coalescing and no-op
-			// edits leave the version unchanged, so the resend can be skipped.
-			const LastFlushedVersion = new Map<string, number>();
+				// Last version id shipped per URI - undo coalescing and no-op
+				// edits leave the version unchanged, so the resend can be skipped.
+				const LastFlushedVersion = new Map<string, number>();
 
-			// Ordered batches accumulated during the debounce window. Each
-			// batch keeps its own model version because Monaco's change ranges
-			// are relative to the document state after the previous batch.
-			const PendingBatches = new Map<
-				string,
-				Array<{ changes: any[]; version: number }>
-			>();
+				// Ordered batches accumulated during the debounce window. Each
+				// batch keeps its own model version because Monaco's change ranges
+				// are relative to the document state after the previous batch.
+				const PendingBatches = new Map<
+					string,
+					Array<{ changes: any[]; version: number }>
+				>();
 
-			// URIs whose pending window must fall back to full text because an
-			// event carried no usable change list.
-			const ForceFull = new Set<string>();
+				// URIs whose pending window must fall back to full text because an
+				// event carried no usable change list.
+				const ForceFull = new Set<string>();
 
-			// Content-listener disposables keyed per editor, mirroring how
-			// `SelectionDisposable` above is stored and disposed - torn
-			// down in `onCodeEditorRemove` so stale closures stop firing.
-			const ContentDisposables = new Map<unknown, () => void>();
+				// Content-listener disposables keyed per editor, mirroring how
+				// `SelectionDisposable` above is stored and disposed - torn
+				// down in `onCodeEditorRemove` so stale closures stop firing.
+				const ContentDisposables = new Map<unknown, () => void>();
 
-			// Largest delta worth shipping; beyond these limits a full-text
-			// replace is cheaper and avoids huge JSON change payloads.
-			const MaxDeltaBytes = 262_144;
+				// Largest delta worth shipping; beyond these limits a full-text
+				// replace is cheaper and avoids huge JSON change payloads.
+				const MaxDeltaBytes = 262_144;
 
-			/** Normalises one Monaco change into the 1-based wire shape. */
-			const NormalizeChange = (Change: any): any => {
-				const Range = Change?.range ?? {};
+				/** Normalises one Monaco change into the 1-based wire shape. */
+				const NormalizeChange = (Change: any): any => {
+					const Range = Change?.range ?? {};
 
-				return {
-					range: {
-						endColumn: Range.endColumn ?? 1,
+					return {
+						range: {
+							endColumn: Range.endColumn ?? 1,
 
-						endLineNumber: Range.endLineNumber ?? 1,
+							endLineNumber: Range.endLineNumber ?? 1,
 
-						startColumn: Range.startColumn ?? 1,
+							startColumn: Range.startColumn ?? 1,
 
-						startLineNumber: Range.startLineNumber ?? 1,
-					},
+							startLineNumber: Range.startLineNumber ?? 1,
+						},
 
-					rangeLength:
-						typeof Change?.rangeLength === "number"
-							? Change.rangeLength
-							: 0,
+						rangeLength:
+							typeof Change?.rangeLength === "number"
+								? Change.rangeLength
+								: 0,
 
-					rangeOffset:
-						typeof Change?.rangeOffset === "number"
-							? Change.rangeOffset
-							: 0,
+						rangeOffset:
+							typeof Change?.rangeOffset === "number"
+								? Change.rangeOffset
+								: 0,
 
-					text: typeof Change?.text === "string" ? Change.text : "",
+						text:
+							typeof Change?.text === "string" ? Change.text : "",
+					};
 				};
-			};
 
-			/** Normalises a list of Monaco changes, dropping non-objects. */
-			const NormalizeChanges = (Changes: any): any[] =>
-				Array.isArray(Changes)
-					? Changes.filter(
-							(Change) => Change && typeof Change === "object",
-						).map(NormalizeChange)
-					: [];
+				/** Normalises a list of Monaco changes, dropping non-objects. */
+				const NormalizeChanges = (Changes: any): any[] =>
+					Array.isArray(Changes)
+						? Changes.filter(
+								(Change) =>
+									Change && typeof Change === "object",
+							).map(NormalizeChange)
+						: [];
 
-			/**
-			 * Reads `model.getContentChanges()` when the runtime provides it.
-			 * Newer Monaco builds expose the accumulated event list there;
-			 * the vendored tree does not, so the accumulator below is primary
-			 * and this is a best-effort upgrade.
-			 */
-			const ReadModelContentChanges = (
-				Model: any,
+				/**
+				 * Reads `model.getContentChanges()` when the runtime provides it.
+				 * Newer Monaco builds expose the accumulated event list there;
+				 * the vendored tree does not, so the accumulator below is primary
+				 * and this is a best-effort upgrade.
+				 */
+				const ReadModelContentChanges = (
+					Model: any,
 
-				FallbackVersion: number,
+					FallbackVersion: number,
 
-				AfterVersion: number | undefined,
-			): Array<{ changes: any[]; version: number }> | null => {
-				if (typeof Model?.getContentChanges !== "function") return null;
-
-				try {
-					const Raw = Model.getContentChanges();
-
-					if (!Array.isArray(Raw) || !Raw.length) return null;
-
-					// Shape A: array of event objects `{ changes, versionId }`.
-					if (
-						Raw[0] &&
-						typeof Raw[0] === "object" &&
-						Array.isArray(Raw[0].changes)
-					) {
-						const Batches = Raw.map((Entry: any) => ({
-							changes: NormalizeChanges(Entry?.changes),
-							version:
-								typeof Entry?.versionId === "number"
-									? Entry.versionId
-									: typeof Entry?.version === "number"
-										? Entry.version
-										: FallbackVersion,
-						})).filter(
-							(Batch: { changes: any[]; version: number }) =>
-								Batch.changes.length > 0 &&
-								(AfterVersion === undefined ||
-									Batch.version > AfterVersion),
-						);
-
-						return Batches.length ? Batches : null;
-					}
-
-					// Shape B: a flat array of changes.
-					const Flat = NormalizeChanges(Raw);
-
-					if (!Flat.length) return null;
-
-					if (
-						AfterVersion !== undefined &&
-						FallbackVersion <= AfterVersion
-					)
+					AfterVersion: number | undefined,
+				): Array<{ changes: any[]; version: number }> | null => {
+					if (typeof Model?.getContentChanges !== "function")
 						return null;
 
-					return [{ changes: Flat, version: FallbackVersion }];
-				} catch {
-					return null;
-				}
-			};
+					try {
+						const Raw = Model.getContentChanges();
 
-			/** Sends the full model text as the fallback payload. */
-			const SendFullContent = (Ed: any, URI: string, Version: number) => {
-				try {
-					Invoke("MountainIPCInvoke", {
-						method: "sky:model:contentChanged",
-						params: [
-							{
-								content: Ed?.getModel?.()?.getValue?.() ?? "",
-								uri: URI,
-								version: Version,
-							},
-						],
-					}).catch(() => {});
-				} catch {
-					/* swallow */
-				}
-			};
+						if (!Array.isArray(Raw) || !Raw.length) return null;
 
-			/** Sends the model content for `Ed` if its version changed since the last flush. */
-			const FlushChanges = (Ed: any) => {
-				const Model = Ed?.getModel?.();
+						// Shape A: array of event objects `{ changes, versionId }`.
+						if (
+							Raw[0] &&
+							typeof Raw[0] === "object" &&
+							Array.isArray(Raw[0].changes)
+						) {
+							const Batches = Raw.map((Entry: any) => ({
+								changes: NormalizeChanges(Entry?.changes),
+								version:
+									typeof Entry?.versionId === "number"
+										? Entry.versionId
+										: typeof Entry?.version === "number"
+											? Entry.version
+											: FallbackVersion,
+							})).filter(
+								(Batch: { changes: any[]; version: number }) =>
+									Batch.changes.length > 0 &&
+									(AfterVersion === undefined ||
+										Batch.version > AfterVersion),
+							);
 
-				const URI = Model?.uri?.toString?.();
+							return Batches.length ? Batches : null;
+						}
 
-				if (!URI) return;
+						// Shape B: a flat array of changes.
+						const Flat = NormalizeChanges(Raw);
 
-				const Version = Model?.getVersionId?.() ?? 1;
+						if (!Flat.length) return null;
 
-				if (LastFlushedVersion.get(URI) === Version) {
-					PendingBatches.delete(URI);
+						if (
+							AfterVersion !== undefined &&
+							FallbackVersion <= AfterVersion
+						)
+							return null;
 
-					ForceFull.delete(URI);
+						return [{ changes: Flat, version: FallbackVersion }];
+					} catch {
+						return null;
+					}
+				};
 
-					return;
-				}
+				/** Sends the full model text as the fallback payload. */
+				const SendFullContent = (
+					Ed: any,
 
-				const PreviousVersion = LastFlushedVersion.get(URI);
+					URI: string,
 
-				const Forced = ForceFull.has(URI);
-
-				ForceFull.delete(URI);
-
-				let Batches = PendingBatches.get(URI) ?? [];
-
-				PendingBatches.delete(URI);
-
-				// Prefer the runtime's accumulated changes when available; they
-				// may be coalesced more tightly than our per-event accumulator.
-				const RuntimeBatches = Forced
-					? null
-					: ReadModelContentChanges(Model, Version, PreviousVersion);
-
-				if (RuntimeBatches) Batches = RuntimeBatches;
-
-				// Dedupe by version and drop empty batches; an empty list means
-				// there is no safe delta to apply.
-				const Seen = new Set<number>();
-
-				Batches = Batches.filter((Batch) => {
-					if (
-						!Batch ||
-						!Array.isArray(Batch.changes) ||
-						!Batch.changes.length
-					)
-						return false;
-
-					if (Seen.has(Batch.version)) return false;
-
-					Seen.add(Batch.version);
-
-					return true;
-				});
-
-				const ChangeCount = Batches.reduce(
-					(Total, Batch) => Total + Batch.changes.length,
-
-					0,
-				);
-
-				const DeltaBytes = Batches.reduce(
-					(Total, Batch) =>
-						Total +
-						Batch.changes.reduce(
-							(Sum, Change) =>
-								Sum +
-								(typeof Change?.text === "string"
-									? Change.text.length
-									: 0),
-
-							0,
-						),
-
-					0,
-				);
-
-				// First flush has no trusted baseline in Mountain; empty or
-				// oversized deltas fall back to full text.
-				const UseDelta =
-					PreviousVersion !== undefined &&
-					!Forced &&
-					Batches.length > 0 &&
-					ChangeCount <= 2_048 &&
-					DeltaBytes <= MaxDeltaBytes;
-
-				LastFlushedVersion.set(URI, Version);
-
-				if (!UseDelta) {
-					SendFullContent(Ed, URI, Version);
-
-					return;
-				}
-
-				// A failed delta must not silently drop the edit: resend the
-				// full text for the same version.
-				Invoke("MountainIPCInvoke", {
-					method: "sky:model:contentChanged",
-					params: [
-						Batches.length === 1
-							? {
-									changes: Batches[0]!.changes,
-
+					Version: number,
+				) => {
+					try {
+						Invoke("MountainIPCInvoke", {
+							method: "sky:model:contentChanged",
+							params: [
+								{
+									content:
+										Ed?.getModel?.()?.getValue?.() ?? "",
 									uri: URI,
-
 									version: Version,
-								}
-							: ({
-									batches: Batches.map((Batch) => ({
-										changes: Batch.changes,
-										version: Batch.version,
-									})),
+								},
+							],
+						}).catch(() => {});
+					} catch {
+						/* swallow */
+					}
+				};
 
-									uri: URI,
-
-									version: Version,
-								} satisfies any),
-					],
-				}).catch(() => {
-					SendFullContent(Ed, URI, Version);
-				});
-			};
-
-			/** Wires a debounced content listener onto `Ed` once and stores its disposable. */
-			const SetupEditorListener = (Ed: any) => {
-				if (!Ed || (Ed as any).__celContentListened) return;
-
-				(Ed as any).__celContentListened = true;
-
-				const D = Ed.onDidChangeModelContent?.((E: any) => {
+				/** Sends the model content for `Ed` if its version changed since the last flush. */
+				const FlushChanges = (Ed: any) => {
 					const Model = Ed?.getModel?.();
 
-					const URI = Model?.uri?.toString?.() ?? "";
+					const URI = Model?.uri?.toString?.();
 
 					if (!URI) return;
 
-					const Version =
-						typeof E?.versionId === "number"
-							? E.versionId
-							: (Model?.getVersionId?.() ?? 1);
+					const Version = Model?.getVersionId?.() ?? 1;
 
-					// Dedupe by version: repeated events for the same model
-					// version carry nothing new.
-					const Flushed = LastFlushedVersion.get(URI);
-
-					if (Flushed !== undefined && Version <= Flushed) return;
-
-					const Changes = NormalizeChanges(E?.changes);
-
-					if (!Changes.length) {
-						// No delta available: this window must send full text.
-						PendingBatches.delete(URI);
-
-						ForceFull.add(URI);
-					} else if (!ForceFull.has(URI)) {
-						const Queued = PendingBatches.get(URI) ?? [];
-
-						const Last = Queued.length
-							? Queued[Queued.length - 1]!.version
-							: undefined;
-
-						if (Last !== undefined && Version <= Last) return;
-
-						Queued.push({ changes: Changes, version: Version });
-
-						PendingBatches.set(URI, Queued);
-					}
-
-					if (PendingChanges.has(URI))
-						clearTimeout(PendingChanges.get(URI)!);
-
-					PendingChanges.set(
-						URI,
-
-						setTimeout(() => {
-							PendingChanges.delete(URI);
-
-							FlushChanges(Ed);
-						}, 300),
-					);
-				});
-
-				// IDisposable from Monaco is either { dispose() } or a function.
-				if (D && typeof D.dispose === "function") {
-					ContentDisposables.set(Ed, () => D.dispose());
-				} else if (typeof D === "function") {
-					ContentDisposables.set(Ed, D);
-				}
-			};
-
-			// Wire into all currently-open editors
-			const ExistingEditors: any[] =
-				CodeEditorService.listCodeEditors?.() ?? [];
-
-			for (const Ed of ExistingEditors) {
-				try {
-					SetupEditorListener(Ed);
-				} catch {}
-			}
-
-			// Wire into future editors
-			CodeEditorService.onCodeEditorAdd?.((Ed: any) => {
-				try {
-					SetupEditorListener(Ed);
-				} catch {}
-			});
-
-			// Dispose the content listener and drop the per-URI bookkeeping
-			// when an editor goes away; clearing the flag lets a re-added
-			// editor be re-wired.
-			CodeEditorService.onCodeEditorRemove?.((Ed: any) => {
-				try {
-					const URI = Ed?.getModel?.()?.uri?.toString?.() ?? "";
-
-					if (URI) {
-						const Pending = PendingChanges.get(URI);
-
-						if (Pending !== undefined) clearTimeout(Pending);
-
-						PendingChanges.delete(URI);
-
+					if (LastFlushedVersion.get(URI) === Version) {
 						PendingBatches.delete(URI);
 
 						ForceFull.delete(URI);
 
-						LastFlushedVersion.delete(URI);
+						return;
 					}
 
-					ContentDisposables.get(Ed)?.();
+					const PreviousVersion = LastFlushedVersion.get(URI);
 
-					ContentDisposables.delete(Ed);
+					const Forced = ForceFull.has(URI);
 
-					(Ed as any).__celContentListened = false;
-				} catch {}
-			});
+					ForceFull.delete(URI);
+
+					let Batches = PendingBatches.get(URI) ?? [];
+
+					PendingBatches.delete(URI);
+
+					// Prefer the runtime's accumulated changes when available; they
+					// may be coalesced more tightly than our per-event accumulator.
+					const RuntimeBatches = Forced
+						? null
+						: ReadModelContentChanges(
+								Model,
+
+								Version,
+
+								PreviousVersion,
+							);
+
+					if (RuntimeBatches) Batches = RuntimeBatches;
+
+					// Dedupe by version and drop empty batches; an empty list means
+					// there is no safe delta to apply.
+					const Seen = new Set<number>();
+
+					Batches = Batches.filter((Batch) => {
+						if (
+							!Batch ||
+							!Array.isArray(Batch.changes) ||
+							!Batch.changes.length
+						)
+							return false;
+
+						if (Seen.has(Batch.version)) return false;
+
+						Seen.add(Batch.version);
+
+						return true;
+					});
+
+					const ChangeCount = Batches.reduce(
+						(Total, Batch) => Total + Batch.changes.length,
+
+						0,
+					);
+
+					const DeltaBytes = Batches.reduce(
+						(Total, Batch) =>
+							Total +
+							Batch.changes.reduce(
+								(Sum, Change) =>
+									Sum +
+									(typeof Change?.text === "string"
+										? Change.text.length
+										: 0),
+
+								0,
+							),
+
+						0,
+					);
+
+					// First flush has no trusted baseline in Mountain; empty or
+					// oversized deltas fall back to full text.
+					const UseDelta =
+						PreviousVersion !== undefined &&
+						!Forced &&
+						Batches.length > 0 &&
+						ChangeCount <= 2_048 &&
+						DeltaBytes <= MaxDeltaBytes;
+
+					LastFlushedVersion.set(URI, Version);
+
+					if (!UseDelta) {
+						SendFullContent(Ed, URI, Version);
+
+						return;
+					}
+
+					// A failed delta must not silently drop the edit: resend the
+					// full text for the same version.
+					Invoke("MountainIPCInvoke", {
+						method: "sky:model:contentChanged",
+						params: [
+							Batches.length === 1
+								? {
+										changes: Batches[0]!.changes,
+
+										uri: URI,
+
+										version: Version,
+									}
+								: ({
+										batches: Batches.map((Batch) => ({
+											changes: Batch.changes,
+											version: Batch.version,
+										})),
+
+										uri: URI,
+
+										version: Version,
+									} satisfies any),
+						],
+					}).catch(() => {
+						SendFullContent(Ed, URI, Version);
+					});
+				};
+
+				/** Wires a debounced content listener onto `Ed` once and stores its disposable. */
+				const SetupEditorListener = (Ed: any) => {
+					if (!Ed || (Ed as any).__celContentListened) return;
+
+					(Ed as any).__celContentListened = true;
+
+					const D = Ed.onDidChangeModelContent?.((E: any) => {
+						const Model = Ed?.getModel?.();
+
+						const URI = Model?.uri?.toString?.() ?? "";
+
+						if (!URI) return;
+
+						const Version =
+							typeof E?.versionId === "number"
+								? E.versionId
+								: (Model?.getVersionId?.() ?? 1);
+
+						// Dedupe by version: repeated events for the same model
+						// version carry nothing new.
+						const Flushed = LastFlushedVersion.get(URI);
+
+						if (Flushed !== undefined && Version <= Flushed) return;
+
+						const Changes = NormalizeChanges(E?.changes);
+
+						if (!Changes.length) {
+							// No delta available: this window must send full text.
+							PendingBatches.delete(URI);
+
+							ForceFull.add(URI);
+						} else if (!ForceFull.has(URI)) {
+							const Queued = PendingBatches.get(URI) ?? [];
+
+							const Last = Queued.length
+								? Queued[Queued.length - 1]!.version
+								: undefined;
+
+							if (Last !== undefined && Version <= Last) return;
+
+							Queued.push({ changes: Changes, version: Version });
+
+							PendingBatches.set(URI, Queued);
+						}
+
+						if (PendingChanges.has(URI))
+							clearTimeout(PendingChanges.get(URI)!);
+
+						PendingChanges.set(
+							URI,
+
+							setTimeout(() => {
+								PendingChanges.delete(URI);
+
+								FlushChanges(Ed);
+							}, 300),
+						);
+					});
+
+					// IDisposable from Monaco is either { dispose() } or a function.
+					if (D && typeof D.dispose === "function") {
+						ContentDisposables.set(Ed, () => D.dispose());
+					} else if (typeof D === "function") {
+						ContentDisposables.set(Ed, D);
+					}
+				};
+
+				// Wire into all currently-open editors
+				const ExistingEditors: any[] =
+					CodeEditorService.listCodeEditors?.() ?? [];
+
+				for (const Ed of ExistingEditors) {
+					try {
+						SetupEditorListener(Ed);
+					} catch {}
+				}
+
+				// Wire into future editors
+				CodeEditorService.onCodeEditorAdd?.((Ed: any) => {
+					try {
+						SetupEditorListener(Ed);
+					} catch {}
+				});
+
+				// Dispose the content listener and drop the per-URI bookkeeping
+				// when an editor goes away; clearing the flag lets a re-added
+				// editor be re-wired.
+				CodeEditorService.onCodeEditorRemove?.((Ed: any) => {
+					try {
+						const URI = Ed?.getModel?.()?.uri?.toString?.() ?? "";
+
+						if (URI) {
+							const Pending = PendingChanges.get(URI);
+
+							if (Pending !== undefined) clearTimeout(Pending);
+
+							PendingChanges.delete(URI);
+
+							PendingBatches.delete(URI);
+
+							ForceFull.delete(URI);
+
+							LastFlushedVersion.delete(URI);
+						}
+
+						ContentDisposables.get(Ed)?.();
+
+						ContentDisposables.delete(Ed);
+
+						(Ed as any).__celContentListened = false;
+					} catch {}
+				});
 			}
 		} catch {
 			/* workbench events unavailable at install */
@@ -1183,6 +1201,7 @@ export default async (Dependencies: {
 
 			if (typeof OnDidSave === "function") {
 				SaveAttached = true;
+
 				OnDidSave((E: any) => {
 					try {
 						const Resource = E?.model?.resource ?? E?.resource;
@@ -1241,9 +1260,7 @@ export default async (Dependencies: {
 		try {
 			const EditorService = (GetServices() as any)?.Editor;
 
-			if (
-				typeof EditorService?.onDidActiveEditorChange !== "function"
-			)
+			if (typeof EditorService?.onDidActiveEditorChange !== "function")
 				return;
 
 			DiffAttached = true;
@@ -1251,101 +1268,101 @@ export default async (Dependencies: {
 			{
 				let DiffDisposable: (() => void) | null = null;
 
-			/** Re-hooks the active diff editor control, tearing down the previous subscription first. */
-			const HookDiff = () => {
-				// Tear down any previous diff subscription so we never
-				// accumulate listeners across editor switches.
-				try {
-					DiffDisposable?.();
-				} catch {
-					/* swallow */
-				}
-
-				DiffDisposable = null;
-
-				try {
-					const Control =
-						EditorService.activeEditorPane?.getControl?.();
-
-					// Diff widgets expose both `getOriginalEditor()` and
-					// `getModifiedEditor()` plus `onDidUpdateDiff`.
-					if (
-						!Control ||
-						typeof Control.onDidUpdateDiff !== "function" ||
-						typeof Control.getModifiedEditor !== "function"
-					) {
-						return;
+				/** Re-hooks the active diff editor control, tearing down the previous subscription first. */
+				const HookDiff = () => {
+					// Tear down any previous diff subscription so we never
+					// accumulate listeners across editor switches.
+					try {
+						DiffDisposable?.();
+					} catch {
+						/* swallow */
 					}
 
-					const ModifiedURI =
-						Control.getModifiedEditor()
+					DiffDisposable = null;
 
-							?.getModel?.()
+					try {
+						const Control =
+							EditorService.activeEditorPane?.getControl?.();
 
-							?.uri?.toString?.() ?? null;
-
-					const OriginalURI =
-						Control.getOriginalEditor?.()
-
-							?.getModel?.()
-
-							?.uri?.toString?.() ?? null;
-
-					/** Sends the current line changes and diff URIs to Mountain. */
-					const Emit = () => {
-						try {
-							// `getLineChanges()` returns the diff hunk
-							// array (or null while a computation is in
-							// flight). The shape mirrors VS Code's
-							// `LineChange[]`: `{
-							//   originalStartLineNumber,
-							//   originalEndLineNumber,
-							//   modifiedStartLineNumber,
-							//   modifiedEndLineNumber,
-							//   charChanges?
-							// }`.
-							const Changes =
-								typeof Control.getLineChanges === "function"
-									? (Control.getLineChanges() ?? [])
-									: [];
-
-							Invoke("MountainIPCInvoke", {
-								method: "sky:editor:diffInformationChanged",
-								params: [
-									{
-										changes: Changes,
-										modifiedUri: ModifiedURI,
-										originalUri: OriginalURI,
-									},
-								],
-							}).catch(() => {});
-						} catch {
-							/* swallow */
+						// Diff widgets expose both `getOriginalEditor()` and
+						// `getModifiedEditor()` plus `onDidUpdateDiff`.
+						if (
+							!Control ||
+							typeof Control.onDidUpdateDiff !== "function" ||
+							typeof Control.getModifiedEditor !== "function"
+						) {
+							return;
 						}
-					};
 
-					// Emit once at hook-time (initial diff is settled by
-					// the time `onDidActiveEditorChange` fires for a diff
-					// pane), then again on every recomputation.
-					Emit();
+						const ModifiedURI =
+							Control.getModifiedEditor()
 
-					const D = Control.onDidUpdateDiff(Emit);
+								?.getModel?.()
 
-					if (D && typeof D.dispose === "function") {
-						DiffDisposable = () => D.dispose();
-					} else if (typeof D === "function") {
-						DiffDisposable = D;
+								?.uri?.toString?.() ?? null;
+
+						const OriginalURI =
+							Control.getOriginalEditor?.()
+
+								?.getModel?.()
+
+								?.uri?.toString?.() ?? null;
+
+						/** Sends the current line changes and diff URIs to Mountain. */
+						const Emit = () => {
+							try {
+								// `getLineChanges()` returns the diff hunk
+								// array (or null while a computation is in
+								// flight). The shape mirrors VS Code's
+								// `LineChange[]`: `{
+								//   originalStartLineNumber,
+								//   originalEndLineNumber,
+								//   modifiedStartLineNumber,
+								//   modifiedEndLineNumber,
+								//   charChanges?
+								// }`.
+								const Changes =
+									typeof Control.getLineChanges === "function"
+										? (Control.getLineChanges() ?? [])
+										: [];
+
+								Invoke("MountainIPCInvoke", {
+									method: "sky:editor:diffInformationChanged",
+									params: [
+										{
+											changes: Changes,
+											modifiedUri: ModifiedURI,
+											originalUri: OriginalURI,
+										},
+									],
+								}).catch(() => {});
+							} catch {
+								/* swallow */
+							}
+						};
+
+						// Emit once at hook-time (initial diff is settled by
+						// the time `onDidActiveEditorChange` fires for a diff
+						// pane), then again on every recomputation.
+						Emit();
+
+						const D = Control.onDidUpdateDiff(Emit);
+
+						if (D && typeof D.dispose === "function") {
+							DiffDisposable = () => D.dispose();
+						} else if (typeof D === "function") {
+							DiffDisposable = D;
+						}
+					} catch {
+						/* swallow - diff editor may have torn down mid-hook */
 					}
-				} catch {
-					/* swallow - diff editor may have torn down mid-hook */
-				}
-			};
+				};
 
-			EditorService.onDidActiveEditorChange(HookDiff);
+				EditorService.onDidActiveEditorChange(HookDiff);
 
-			// And hook the current active pane on first wire-up so a diff
-			// that was already open at boot fires immediately.
-			HookDiff();
+				// And hook the current active pane on first wire-up so a diff
+				// that was already open at boot fires immediately.
+				HookDiff();
 			}
 		} catch {
 			/* IEditorService absent at install */
@@ -1374,59 +1391,57 @@ export default async (Dependencies: {
 		try {
 			const EditorService = (GetServices() as any)?.Editor;
 
-			if (
-				typeof EditorService?.onDidVisibleEditorsChange !== "function"
-			)
+			if (typeof EditorService?.onDidVisibleEditorsChange !== "function")
 				return;
 
 			VisibleEditorsAttached = true;
 
 			{
-			// Dedupe consecutive identical snapshots - the workbench fires
-			// `onDidVisibleEditorsChange` from multiple internal sources for
-			// a single user action (active editor change, group focus change,
-			// tab reorder). Sending the same URI array repeatedly produces
-			// duplicated `$acceptVisibleEditorsChanged` callbacks in Cocoon
-			// for every interaction, which inflates IPC traffic and (with
-			// the `applyDecorations` re-run cost) shows up as input lag.
-			let LastVisibleSerialized = "";
+				// Dedupe consecutive identical snapshots - the workbench fires
+				// `onDidVisibleEditorsChange` from multiple internal sources for
+				// a single user action (active editor change, group focus change,
+				// tab reorder). Sending the same URI array repeatedly produces
+				// duplicated `$acceptVisibleEditorsChanged` callbacks in Cocoon
+				// for every interaction, which inflates IPC traffic and (with
+				// the `applyDecorations` re-run cost) shows up as input lag.
+				let LastVisibleSerialized = "";
 
-			EditorService.onDidVisibleEditorsChange(() => {
-				try {
-					const Visible: any[] =
-						EditorService.visibleTextEditorControls ??
-						EditorService.visibleEditorPanes ??
-						[];
+				EditorService.onDidVisibleEditorsChange(() => {
+					try {
+						const Visible: any[] =
+							EditorService.visibleTextEditorControls ??
+							EditorService.visibleEditorPanes ??
+							[];
 
-					const URIs: string[] = [];
+						const URIs: string[] = [];
 
-					for (const Pane of Visible) {
-						try {
-							const URI =
-								Pane?.getModel?.()?.uri?.toString?.() ??
-								Pane?.input?.resource?.toString?.() ??
-								Pane?.input?.editorInput?.resource?.toString?.();
+						for (const Pane of Visible) {
+							try {
+								const URI =
+									Pane?.getModel?.()?.uri?.toString?.() ??
+									Pane?.input?.resource?.toString?.() ??
+									Pane?.input?.editorInput?.resource?.toString?.();
 
-							if (URI) URIs.push(URI);
-						} catch {
-							/* one pane failed, keep iterating */
+								if (URI) URIs.push(URI);
+							} catch {
+								/* one pane failed, keep iterating */
+							}
 						}
+
+						const Serialized = URIs.join("\n");
+
+						if (Serialized === LastVisibleSerialized) return;
+
+						LastVisibleSerialized = Serialized;
+
+						Invoke("MountainIPCInvoke", {
+							method: "sky:editor:visibleChanged",
+							params: [{ uris: URIs }],
+						}).catch(() => {});
+					} catch {
+						/* swallow - workbench may be tearing down */
 					}
-
-					const Serialized = URIs.join("\n");
-
-					if (Serialized === LastVisibleSerialized) return;
-
-					LastVisibleSerialized = Serialized;
-
-					Invoke("MountainIPCInvoke", {
-						method: "sky:editor:visibleChanged",
-						params: [{ uris: URIs }],
-					}).catch(() => {});
-				} catch {
-					/* swallow - workbench may be tearing down */
-				}
-			});
+				});
 			}
 		} catch {
 			/* IEditorService absent at install */
@@ -1462,236 +1477,237 @@ export default async (Dependencies: {
 			TabsAttached = true;
 
 			{
-			// `FlushTabs` is bound to three group-level events plus every
-			// per-group `onDidModelChange`. A single tab-click fires three to
-			// four of these in close succession; without a snapshot dedupe
-			// every click sends three identical `sky:editor:tabsChanged`
-			// payloads to Mountain, which re-fans to Cocoon and re-runs every
-			// extension's tab/diagnostic listener. Compare the serialised
-			// snapshot to the last one we shipped and bail when they match.
-			let LastTabsSerialized = "";
+				// `FlushTabs` is bound to three group-level events plus every
+				// per-group `onDidModelChange`. A single tab-click fires three to
+				// four of these in close succession; without a snapshot dedupe
+				// every click sends three identical `sky:editor:tabsChanged`
+				// payloads to Mountain, which re-fans to Cocoon and re-runs every
+				// extension's tab/diagnostic listener. Compare the serialised
+				// snapshot to the last one we shipped and bail when they match.
+				let LastTabsSerialized = "";
 
-			let TabsFlushTimer: ReturnType<typeof setTimeout> | null = null;
+				let TabsFlushTimer: ReturnType<typeof setTimeout> | null = null;
 
-			/** Builds and sends the current tab-group snapshot if it differs from the last sent one. */
-			const FlushTabsNow = () => {
-				try {
-					const Groups: any[] = EditorGroups.groups ?? [];
+				/** Builds and sends the current tab-group snapshot if it differs from the last sent one. */
+				const FlushTabsNow = () => {
+					try {
+						const Groups: any[] = EditorGroups.groups ?? [];
 
-					const Snapshot = Groups.map((G, GroupIndex) => {
-						const GroupID = G?.id ?? GroupIndex;
+						const Snapshot = Groups.map((G, GroupIndex) => {
+							const GroupID = G?.id ?? GroupIndex;
 
-						const Tabs = (G?.editors ?? []).map(
-							(E: any, TabIndex: number) => {
-								let URI = "";
+							const Tabs = (G?.editors ?? []).map(
+								(E: any, TabIndex: number) => {
+									let URI = "";
 
-								try {
-									URI =
-										E?.resource?.toString?.() ??
-										E?.editorInput?.resource?.toString?.() ??
-										"";
-								} catch {
-									URI = "";
-								}
+									try {
+										URI =
+											E?.resource?.toString?.() ??
+											E?.editorInput?.resource?.toString?.() ??
+											"";
+									} catch {
+										URI = "";
+									}
 
-								const EditorID =
-									typeof E?.editorId === "string"
-										? E.editorId
-										: "";
+									const EditorID =
+										typeof E?.editorId === "string"
+											? E.editorId
+											: "";
 
-								const TypeID =
-									typeof E?.typeId === "string"
-										? E.typeId
-										: "";
+									const TypeID =
+										typeof E?.typeId === "string"
+											? E.typeId
+											: "";
 
-								let IsActive = false;
+									let IsActive = false;
 
-								try {
-									IsActive =
-										typeof G?.isActive === "function"
-											? !!G.isActive(E)
-											: G?.activeEditor === E;
-								} catch {
-									IsActive = false;
-								}
+									try {
+										IsActive =
+											typeof G?.isActive === "function"
+												? !!G.isActive(E)
+												: G?.activeEditor === E;
+									} catch {
+										IsActive = false;
+									}
 
-								let IsDirty = false;
+									let IsDirty = false;
 
-								try {
-									IsDirty =
-										typeof E?.isDirty === "function"
-											? !!E.isDirty()
-											: false;
-								} catch {
-									IsDirty = false;
-								}
+									try {
+										IsDirty =
+											typeof E?.isDirty === "function"
+												? !!E.isDirty()
+												: false;
+									} catch {
+										IsDirty = false;
+									}
 
-								let IsPinned = false;
+									let IsPinned = false;
 
-								try {
-									IsPinned =
-										typeof G?.isSticky === "function"
-											? !!G.isSticky(TabIndex)
-											: false;
-								} catch {
-									IsPinned = false;
-								}
+									try {
+										IsPinned =
+											typeof G?.isSticky === "function"
+												? !!G.isSticky(TabIndex)
+												: false;
+									} catch {
+										IsPinned = false;
+									}
 
-								let IsPreview = false;
+									let IsPreview = false;
 
-								try {
-									IsPreview =
-										typeof G?.isPinned === "function"
-											? !G.isPinned(TabIndex)
-											: false;
-								} catch {
-									IsPreview = false;
-								}
+									try {
+										IsPreview =
+											typeof G?.isPinned === "function"
+												? !G.isPinned(TabIndex)
+												: false;
+									} catch {
+										IsPreview = false;
+									}
 
-								let Label = "";
+									let Label = "";
 
-								try {
-									Label =
-										typeof E?.getName === "function"
-											? E.getName()
-											: (E?.name ?? "");
-								} catch {
-									Label = "";
-								}
+									try {
+										Label =
+											typeof E?.getName === "function"
+												? E.getName()
+												: (E?.name ?? "");
+									} catch {
+										Label = "";
+									}
 
-								return {
-									id: `${GroupID}~${EditorID}-${TypeID}-${URI}`,
-									input: DescribeTabInput(E, URI),
-									isActive: IsActive,
-									isDirty: IsDirty,
-									isPinned: IsPinned,
-									isPreview: IsPreview,
-									label: Label,
-									uri: URI,
-								};
-							},
-						);
+									return {
+										id: `${GroupID}~${EditorID}-${TypeID}-${URI}`,
+										input: DescribeTabInput(E, URI),
+										isActive: IsActive,
+										isDirty: IsDirty,
+										isPinned: IsPinned,
+										isPreview: IsPreview,
+										label: Label,
+										uri: URI,
+									};
+								},
+							);
 
-						return {
-							id: GroupID,
-							isActive: GroupID === EditorGroups.activeGroup?.id,
-							tabs: Tabs,
-							viewColumn:
-								(typeof G?.index === "number"
-									? G.index
-									: GroupIndex) + 1,
-						};
-					});
+							return {
+								id: GroupID,
+								isActive:
+									GroupID === EditorGroups.activeGroup?.id,
+								tabs: Tabs,
+								viewColumn:
+									(typeof G?.index === "number"
+										? G.index
+										: GroupIndex) + 1,
+							};
+						});
 
-					// Dedupe on the full snapshot so active-tab, dirty, pin,
-					// preview, input-kind and view-column changes are not
-					// swallowed; the SENT payload below is the untouched
-					// snapshot.
-					const Serialized = JSON.stringify(Snapshot);
+						// Dedupe on the full snapshot so active-tab, dirty, pin,
+						// preview, input-kind and view-column changes are not
+						// swallowed; the SENT payload below is the untouched
+						// snapshot.
+						const Serialized = JSON.stringify(Snapshot);
 
-					if (Serialized === LastTabsSerialized) return;
+						if (Serialized === LastTabsSerialized) return;
 
-					LastTabsSerialized = Serialized;
+						LastTabsSerialized = Serialized;
 
-					Invoke("MountainIPCInvoke", {
-						method: "sky:editor:tabsChanged",
-						params: [{ groups: Snapshot }],
-					}).catch(() => {});
-				} catch {
-					/* swallow */
-				}
-			};
+						Invoke("MountainIPCInvoke", {
+							method: "sky:editor:tabsChanged",
+							params: [{ groups: Snapshot }],
+						}).catch(() => {});
+					} catch {
+						/* swallow */
+					}
+				};
 
-			// One click fires up to four of the wired events in close
-			// succession - coalesce them into a single flush per frame;
-			// the snapshot dedupe above stays as the second guard.
-			/** Coalesces tab-change events into one `FlushTabsNow` call 16 ms later. */
-			const FlushTabs = () => {
-				if (TabsFlushTimer !== null) clearTimeout(TabsFlushTimer);
+				// One click fires up to four of the wired events in close
+				// succession - coalesce them into a single flush per frame;
+				// the snapshot dedupe above stays as the second guard.
+				/** Coalesces tab-change events into one `FlushTabsNow` call 16 ms later. */
+				const FlushTabs = () => {
+					if (TabsFlushTimer !== null) clearTimeout(TabsFlushTimer);
 
-				TabsFlushTimer = setTimeout(() => {
-					TabsFlushTimer = null;
+					TabsFlushTimer = setTimeout(() => {
+						TabsFlushTimer = null;
 
-					FlushTabsNow();
-				}, 16);
-			};
+						FlushTabsNow();
+					}, 16);
+				};
 
-			EditorGroups.onDidChangeActiveGroup?.(FlushTabs);
+				EditorGroups.onDidChangeActiveGroup?.(FlushTabs);
 
-			EditorGroups.onDidAddGroup?.(FlushTabs);
+				EditorGroups.onDidAddGroup?.(FlushTabs);
 
-			EditorGroups.onDidRemoveGroup?.(FlushTabs);
+				EditorGroups.onDidRemoveGroup?.(FlushTabs);
 
-			// Wire per-group model changes so opening / closing / moving
-			// a tab inside a group triggers FlushTabs. The wiring lasts
-			// for the lifetime of the group; new groups inherit the
-			// hook via `onDidAddGroup` re-flushing the snapshot.
-			//
-			// Per-group `onDidMoveEditor` covers the
-			// `vscode.window.onDidChangeTextEditorViewColumn` event.
-			// Stock VS Code fires when an editor is moved between groups
-			// (split-view shuffle, drag-and-drop tab to another column,
-			// `View: Move Editor to Group` command). The group's event
-			// carries `{editor, target?}` - target identifies the
-			// destination group when the move is cross-group.
-			/** Sends the destination view column for an editor moved between groups. */
-			const NotifyViewColumnChange = (
-				MovedEditor: any,
+				// Wire per-group model changes so opening / closing / moving
+				// a tab inside a group triggers FlushTabs. The wiring lasts
+				// for the lifetime of the group; new groups inherit the
+				// hook via `onDidAddGroup` re-flushing the snapshot.
+				//
+				// Per-group `onDidMoveEditor` covers the
+				// `vscode.window.onDidChangeTextEditorViewColumn` event.
+				// Stock VS Code fires when an editor is moved between groups
+				// (split-view shuffle, drag-and-drop tab to another column,
+				// `View: Move Editor to Group` command). The group's event
+				// carries `{editor, target?}` - target identifies the
+				// destination group when the move is cross-group.
+				/** Sends the destination view column for an editor moved between groups. */
+				const NotifyViewColumnChange = (
+					MovedEditor: any,
 
-				TargetGroup: any,
-			) => {
-				try {
-					const URI =
-						MovedEditor?.resource?.toString?.() ??
-						MovedEditor?.editorInput?.resource?.toString?.() ??
-						null;
+					TargetGroup: any,
+				) => {
+					try {
+						const URI =
+							MovedEditor?.resource?.toString?.() ??
+							MovedEditor?.editorInput?.resource?.toString?.() ??
+							null;
 
-					if (!URI) return;
+						if (!URI) return;
 
-					// Destination group's index → 1-based viewColumn.
-					// Fall back to current activeGroup index if target
-					// is omitted (intra-group move).
-					const DestIdx =
-						typeof TargetGroup?.index === "number"
-							? TargetGroup.index
-							: typeof EditorGroups.activeGroup?.index ===
-								  "number"
-								? EditorGroups.activeGroup.index
-								: 0;
+						// Destination group's index → 1-based viewColumn.
+						// Fall back to current activeGroup index if target
+						// is omitted (intra-group move).
+						const DestIdx =
+							typeof TargetGroup?.index === "number"
+								? TargetGroup.index
+								: typeof EditorGroups.activeGroup?.index ===
+									  "number"
+									? EditorGroups.activeGroup.index
+									: 0;
 
-					Invoke("MountainIPCInvoke", {
-						method: "sky:editor:viewColumnChanged",
-						params: [{ uri: URI, viewColumn: DestIdx + 1 }],
-					}).catch(() => {});
-				} catch {
-					/* swallow */
-				}
-			};
+						Invoke("MountainIPCInvoke", {
+							method: "sky:editor:viewColumnChanged",
+							params: [{ uri: URI, viewColumn: DestIdx + 1 }],
+						}).catch(() => {});
+					} catch {
+						/* swallow */
+					}
+				};
 
-			/** Wires tab-change and editor-move listeners onto a group once. */
-			const HookGroup = (G: any) => {
-				try {
-					if (!G || G.__celTabsHooked) return;
+				/** Wires tab-change and editor-move listeners onto a group once. */
+				const HookGroup = (G: any) => {
+					try {
+						if (!G || G.__celTabsHooked) return;
 
-					G.__celTabsHooked = true;
+						G.__celTabsHooked = true;
 
-					G.onDidModelChange?.(FlushTabs);
+						G.onDidModelChange?.(FlushTabs);
 
-					G.onDidMoveEditor?.((E: any) => {
-						NotifyViewColumnChange(
-							E?.editor ?? null,
+						G.onDidMoveEditor?.((E: any) => {
+							NotifyViewColumnChange(
+								E?.editor ?? null,
 
-							E?.target ?? G,
-						);
-					});
-				} catch {
-					/* swallow */
-				}
-			};
+								E?.target ?? G,
+							);
+						});
+					} catch {
+						/* swallow */
+					}
+				};
 
-			for (const G of EditorGroups.groups ?? []) HookGroup(G);
+				for (const G of EditorGroups.groups ?? []) HookGroup(G);
 
-			EditorGroups.onDidAddGroup?.(HookGroup);
+				EditorGroups.onDidAddGroup?.(HookGroup);
 			}
 		} catch {
 			/* IEditorGroupsService absent at install */
@@ -2277,50 +2293,50 @@ export default async (Dependencies: {
 	// `$disposeEditorInset(handle)` back to Mountain.
 	/** Notifies the ext host when the editor hosting an inset is closed. */
 	const CloseInsetForEditor = (Closed: any): void => {
-			const Editor = Closed?.editor ?? Closed;
+		const Editor = Closed?.editor ?? Closed;
 
-			const EditorID = String(
-				Editor?.getId?.() ?? Editor?.id ?? "",
-			).split(",")[0];
+		const EditorID = String(Editor?.getId?.() ?? Editor?.id ?? "").split(
+			",",
+		)[0];
 
-			const URI = String(
-				Editor?.resource?.toString?.() ??
-					Editor?.editorInput?.resource?.toString?.() ??
-					Closed?.resource?.toString?.() ??
+		const URI = String(
+			Editor?.resource?.toString?.() ??
+				Editor?.editorInput?.resource?.toString?.() ??
+				Closed?.resource?.toString?.() ??
+				"",
+		);
+
+		for (const [Handle, Record] of InsetRecords) {
+			const RecordID = String(Record?.editorId ?? "").split(",")[0];
+
+			const RecordURI = String(
+				Record?.uri?.toString?.() ??
+					Record?.uri?.external ??
+					Record?.uri?.path ??
+					Record?.uri ??
 					"",
 			);
 
-			for (const [Handle, Record] of InsetRecords) {
-				const RecordID = String(Record?.editorId ?? "").split(",")[0];
+			const Matches =
+				(EditorID && RecordID && EditorID === RecordID) ||
+				(URI && RecordURI && URI === RecordURI);
 
-				const RecordURI = String(
-					Record?.uri?.toString?.() ??
-						Record?.uri?.external ??
-						Record?.uri?.path ??
-						Record?.uri ??
-						"",
-				);
+			if (!Matches) continue;
 
-				const Matches =
-					(EditorID && RecordID && EditorID === RecordID) ||
-					(URI && RecordURI && URI === RecordURI);
+			DisposeInsetPaint(Record);
 
-				if (!Matches) continue;
+			InsetRecords.delete(Handle);
 
-				DisposeInsetPaint(Record);
+			NotifyCocoon("ExtHostEditorInsets$onDidDispose", {
+				handle: Handle,
+				shape: "ExtHostEditorInsets",
+			});
 
-				InsetRecords.delete(Handle);
-
-				NotifyCocoon("ExtHostEditorInsets$onDidDispose", {
-					handle: Handle,
-					shape: "ExtHostEditorInsets",
-				});
-
-				DispatchEditorDOM("cel:editor:inset-disposed", {
-					handle: Handle,
-				});
-			}
-		};
+			DispatchEditorDOM("cel:editor:inset-disposed", {
+				handle: Handle,
+			});
+		}
+	};
 
 	let InsetEditorCloseAttached = false;
 

@@ -15,6 +15,8 @@ export interface Dialogs_Message_Struct {
 	isModal?: boolean;
 	detail?: string;
 	itemList?: string[];
+	useCustom?: boolean;
+	notificationId?: string;
 }
 export type Dialogs_Severity_Enum = "Info" | "Warning" | "Error";
 export interface Dialogs_OpenDialog_Struct {
@@ -48,6 +50,12 @@ export interface Prompts_QuickPickItem_Struct {
 	detail?: string;
 	picked?: boolean;
 	alwaysShow?: boolean;
+	type?: string;
+	iconPath?: unknown;
+	buttons?: unknown[];
+	tooltip?: unknown;
+	resourceUri?: unknown;
+	handle?: number;
 }
 export interface Prompts_QuickPick_Struct {
 	title?: string;

@@ -9,9 +9,10 @@
  * - Every request carrying a `RequestIdentifier` MUST be answered with `ResolveUIRequest(RequestIdentifier, Result)`; message requests resolve the clicked action title or `null` (Mountain maps the title to the ext host's numeric handle), input boxes resolve the entered string or `undefined`, quick picks resolve the selected item(s) or `null`.
  * - Show-message requests with actions prefer `__CEL_SERVICES__.Notification.notify` with a 60 s null fallback, then fall back to `window.confirm`/`window.prompt`; requests without actions call `ShowNotification` and resolve `null`. Actions may be plain titles or `{ title, isCloseAffordance }` objects and keep the offered order; the options may also be the bare action array. Clicking an `isCloseAffordance` action, or closing the notification without clicking, resolves `null` (the ext host's dismissed/`undefined` result).
  * - Message options `detail`, `modal` and `title` are forwarded: a `modal: true` message with the workbench `__CEL_SERVICES__.Dialog.prompt` service renders an `IDialogService.prompt` with the `detail` text and the offered buttons (the pressed title resolves back, `isCloseAffordance`/cancel resolves `null`); without the service it falls through to the notification path. A blank/missing message uses the detail as the body, else `FIDDEE needs your attention.`; the detail is only attached as the secondary text when a non-empty message exists, so it is never shown twice. Blank action titles display `OK`/`Option N` while the original title still resolves back.
+ * - Message options `useCustom` and `notificationId` are read from the merged options (camelCase/PascalCase, including a nested `options` object): `useCustom: true` adds `custom: true` to the modal `Dialog.prompt` (the only place upstream VS Code consumes it). `notificationId` is kept in `MessageActionPayload`/`ShowMessageRequest` typing and read here, but is not attached to `INotificationService.notify`: the workbench notification service accepts neither `notificationId` nor `useCustom`, and upstream only passes `notificationId` to the allowlisted `extensionNotificationTelemetry` helper, which is not exposed through `__CEL_SERVICES__` (see Limits).
  * - Input-box requests prefer `__CEL_SERVICES__.QuickInput.createInputBox`, then fall back to `window.prompt`; the workbench widget receives `title`, `placeholder`/`placeHolder`, `prompt`, `value`, `valueSelection`, `password`/`isPassword` and `ignoreFocusOut`. Quick-pick requests prefer `createQuickPick`, then fall back to `Relay("cel:quickpick:show", ...)` with a 30 s timer and a `cel:quickpick:resolve` listener.
  * - Quick-pick item icons: `MapItems` maps an ext-host `iconPath` ThemeIcon to `iconClass` via `ThemeIcon.asClassName` rules (a `~modifier` suffix becomes a separate `codicon-modifier-<name>` class) and a URI icon to `{ dark, light }` `iconPath`; the one-shot `sky://quickpick/show` handler assigns `MapItems(Items)` to the workbench picker so `showQuickPick` entries keep their icons.
- * - Live ext-host quick input is driven by long-polling the `quickInput.poll` reverse route (`cocoon:request`): `show` opens a one-shot quick pick (items arriving later via `setItems`), `input` opens a one-shot input box whose value is validated through `quickInput.validate` and applied to `validationMessage`/`severity`, `createOrUpdate` opens/updates a live quick pick or input box session, and `dispose` tears it down. Selection/hide/value/button/active/selection/item-button events are sent back as `cocoon:notify` `quickInput.*` notifications; one-shot results resolve through `quickInput.resolveShow` / `quickInput.resolveInput`.
+ * - Live ext-host quick input is driven by long-polling the `quickInput.poll` reverse route (`cocoon:request`): `show` opens a one-shot quick pick (items arriving later via `setItems`), `input` opens a one-shot input box whose value is validated through `quickInput.validate` and applied to `validationMessage`/`severity`, `createOrUpdate` opens/updates a live quick pick or input box session, and `dispose` tears it down. Both live quick-pick and input-box updates apply `valueSelection` only as a valid non-negative integer `[start, end]` pair and `busy` only as a boolean, so malformed snapshot fields are ignored while `busy: false` and `[0, 0]` still apply. Selection/hide/value/button/active/selection/item-button events are sent back as `cocoon:notify` `quickInput.*` notifications; one-shot results resolve through `quickInput.resolveShow` / `quickInput.resolveInput`.
  * - Quick-input hide/dispose: `sky://quickpick/hide` and `sky://input-box/hide` carry `{ id, sessionId, type, visible: false, dispose }` (emitted by `WindowProvider.HideQuickInput` with `dispose: false` and by `DisposeQuickInput` with `dispose: true`). `dispose: false` calls `hide()` on the live picker/box and keeps the session in `LiveSessions` so a later show reuses it; `dispose: true` removes the session and calls `dispose()`. A payload with no finite `id`/`sessionId` is ignored. The 19 forward-compatible `sky://ui/quick-pick/*`/`sky://ui/input-box/*` and `sky://quickpick/*`/`sky://input-box/*` session alias listeners (`createOrUpdate`, `setItems`, `setError`, `show`, `dispose`, `input`) were removed after verifying no Mountain/Vine emitter or `SkyEvent` variant exists for them (only `sky://quickpick/show|hide` and `sky://input-box/show|hide` are emitted); add an emitter and a `SkyEvent` variant together if a new wire is ever needed.
  *
  * ## Limits
@@ -20,6 +21,7 @@
  * - `window.confirm`/`window.prompt` and the DOM quick-pick path are blocking/synchronous browser dialogs; the DOM quick-pick resolves from items marked `picked` if no `cel:quickpick:resolve` arrives.
  * - Service calls are wrapped in `try`/`catch` and fall through to the browser fallback on error.
  * - Polling only starts when a Tauri invoke function exists; a failed poll backs off 500 ms and retries. If Cocoon's `Protocol/Relay` never forwards quick-open calls (for example before the ext-host handshake), one-shot `$show`/`$input` calls fall back to the 120 s cancellation timeout in Cocoon.
+ * - `INotificationService.notify` has no `useCustom` or `notificationId` input, and upstream's extension-notification telemetry helper is not on `__CEL_SERVICES__`, so a non-modal message's `useCustom` hint and every message's `notificationId` hint have no workbench toast effect in Sky; they are parsed and typed but only the modal `custom: true` hint is forwarded.
  * - OS deep-link delivery is owned by Mountain's `Binary::DeepLink::Route`, which emits `sky://command/execute` for `workbench.action.url.openUrl`; this installer does not register a `sky://uri/handle` listener (the channel has no emitter and is absent from `SkyChannels.ts`). Cocoon's `uri.handle` reverse route remains the extension-URI-handler entry point when a caller supplies a handle or extension id.
  * - A hide/dispose payload for an unknown session id is ignored; the workbench widget's own `onDidHide` still reports `quickInput.onDidHide` to Cocoon.
  */
@@ -300,6 +302,32 @@ export default async (Dependencies: {
 			.filter((Item): Item is QuickPickItemLike => !!Item);
 	};
 
+	/**
+	 * Normalise a live quick-pick/input-box `valueSelection` snapshot to the
+	 * non-negative integer `[start, end]` pair the workbench widgets expect;
+	 * malformed pairs are refused (matching the Rust DTO's validation).
+	 */
+	const NormalizeValueSelection = (
+		Value: unknown,
+	): [number, number] | undefined => {
+		if (!Array.isArray(Value) || Value.length !== 2) return undefined;
+
+		const [Start, End] = Value;
+
+		if (
+			typeof Start !== "number" ||
+			typeof End !== "number" ||
+			!Number.isInteger(Start) ||
+			!Number.isInteger(End) ||
+			Start < 0 ||
+			End < 0
+		) {
+			return undefined;
+		}
+
+		return [Start, End];
+	};
+
 	/** Apply one ext-host quick-input update object to a picker or input box. */
 	const ApplyUpdate = (
 		Target: any,
@@ -401,6 +429,28 @@ export default async (Dependencies: {
 			if (!Has(Key)) continue;
 
 			let Value = Params[Key] === null ? undefined : Params[Key];
+
+			if (Key === "valueSelection") {
+				if (Value === undefined) {
+					Set(Key, undefined);
+
+					continue;
+				}
+
+				const Selection = NormalizeValueSelection(Value);
+
+				if (Selection !== undefined) Set(Key, Selection);
+
+				continue;
+			}
+
+			if (Key === "busy") {
+				if (typeof Value === "boolean" || Value === undefined) {
+					Set(Key, Value);
+				}
+
+				continue;
+			}
 
 			// Live ext-host updates can carry blank prompt/placeholder/title
 			// strings; keep the widget's guidance text non-empty.
@@ -1121,6 +1171,26 @@ export default async (Dependencies: {
 				OptionsRecord?.["Title"] ??
 				OptionsRecord?.["options"]?.["title"];
 
+			// Ext-host `MainThreadMessageOptions` hints. `useCustom` is only
+			// meaningful for modal dialogs (forwarded below as `custom: true`);
+			// `notificationId` is telemetry-only upstream and has no
+			// `INotificationService.notify` field to carry it.
+			const UseCustom =
+				OptionsRecord?.["useCustom"] ??
+				OptionsRecord?.["UseCustom"] ??
+				OptionsRecord?.["options"]?.["useCustom"] ??
+				false;
+
+			const NotificationId =
+				OptionsRecord?.["notificationId"] ??
+				OptionsRecord?.["NotificationId"] ??
+				OptionsRecord?.["options"]?.["notificationId"];
+
+			// Read for forward-compatibility: upstream VS Code only hands this
+			// to extension-notification telemetry, and the workbench
+			// `INotificationService.notify` input has no matching field.
+			void NotificationId;
+
 			const Message = ResolveMessageText(RawMessage, Detail);
 
 			// A detail-only payload promotes the detail to the body above; it
@@ -1208,6 +1278,10 @@ export default async (Dependencies: {
 						Prompt["title"] = Title.trim();
 					}
 
+					if (UseCustom === true) {
+						Prompt["custom"] = true;
+					}
+
 					if (Close) {
 						Prompt["cancelButton"] = {
 							label: ResolveActionLabel(Close.title, 0, "Cancel"),
@@ -1253,7 +1327,11 @@ export default async (Dependencies: {
 			}
 
 			// Prefer INotificationService for proper VS Code notification
-			// toasts with clickable action buttons.
+			// toasts with clickable action buttons. `INotificationService.notify`
+			// has no `useCustom`/`notificationId` fields: upstream uses
+			// `useCustom` only for modal dialogs and `notificationId` only as
+			// allowlisted extension telemetry metadata (helper not exposed to
+			// Sky), so those hints cannot be passed here.
 			const NotificationSvc = globalThis.__CEL_SERVICES__?.Notification;
 
 			if (

@@ -2265,9 +2265,7 @@ export default async (Dependencies: {
 			update: (NextVersion: number, Symbols: any, Active: any) => {
 				if (Symbols) {
 					Version =
-						typeof NextVersion === "number"
-							? NextVersion
-							: Version;
+						typeof NextVersion === "number" ? NextVersion : Version;
 
 					Outline.symbols = Array.isArray(Symbols) ? Symbols : [];
 
@@ -2349,7 +2347,10 @@ export default async (Dependencies: {
 					// The ext host did not capture a state for this id (the
 					// controller is gone or the request failed): drop it so a
 					// later dispose does not ask to restore nothing.
-					if (Captured === undefined && !Disposed) {
+					if (
+						(Captured === undefined || Captured === null) &&
+						!Disposed
+					) {
 						States.delete(StateID);
 					}
 				});
@@ -3226,9 +3227,7 @@ export default async (Dependencies: {
 									);
 
 									try {
-										if (
-											WebviewInput.outline === Outline
-										) {
+										if (WebviewInput.outline === Outline) {
 											WebviewInput.outline = undefined;
 										}
 									} catch {
@@ -3295,8 +3294,7 @@ export default async (Dependencies: {
 									NavigationSurface = Surface;
 
 									try {
-										WebviewInput.navigation =
-											Navigation;
+										WebviewInput.navigation = Navigation;
 									} catch {
 										/* input may be frozen on a host */
 									}

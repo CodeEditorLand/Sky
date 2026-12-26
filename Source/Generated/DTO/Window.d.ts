@@ -70,6 +70,8 @@ export interface Session_QuickPickSession_Struct {
 	canSelectMany: boolean;
 	validationMessage: string | null;
 	severity: number | null;
+	valueSelection?: [number, number];
+	busy?: boolean;
 }
 export interface Session_InputBoxSession_Struct {
 	iD: number;
@@ -80,6 +82,8 @@ export interface Session_InputBoxSession_Struct {
 	password: boolean;
 	validationMessage: string | null;
 	severity: number | null;
+	valueSelection?: [number, number];
+	busy?: boolean;
 }
 export type State_ColorThemeKind_Enum = "Light" | "Dark" | "HighContrast" | "HighContrastLight";
 export interface State_WindowState_Struct {

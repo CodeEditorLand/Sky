@@ -28,14 +28,34 @@ export default async (Dependencies: {
 	GetServices: () => Record<string, unknown> | null;
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
+
+	RegisterCleanup?: (Cleanup: () => void) => void;
 }): Promise<void> => {
-	const { GetServices, Invoke } = Dependencies;
+	const { GetServices, Invoke, RegisterCleanup } = Dependencies;
 
 	// Wildcard selector: match every language so every extension's
 	// registered inline completion provider is reachable regardless of
 	// which language is active. VS Code's workbench uses the same pattern
 	// internally for Copilot's `InlineCompletionItem` bridge.
 	const Selector = { exclusive: false, language: "*" };
+
+	/**
+	 * The disposable returned by the inline-completions registry, retained for
+	 * the page's lifetime so the workbench's GC-based disposable tracker does
+	 * not report it as leaked and disposed when the bridge tears down.
+	 */
+	let Registration: { dispose?: () => void } | undefined;
+
+	/** Dispose the retained registration once. */
+	const DisposeRegistration = (): void => {
+		try {
+			Registration?.dispose?.();
+		} catch {
+			/* the registry may already be torn down */
+		}
+
+		Registration = undefined;
+	};
 
 	let RequestSequence = 0;
 
@@ -555,7 +575,7 @@ export default async (Dependencies: {
 		}
 
 		try {
-			LanguageFeatures.inlineCompletionsProvider.register(
+			Registration = LanguageFeatures.inlineCompletionsProvider.register(
 				Selector,
 
 				Provider,
@@ -578,6 +598,14 @@ export default async (Dependencies: {
 
 			{ once: true },
 		);
+	}
+
+	if (typeof RegisterCleanup === "function") {
+		RegisterCleanup(DisposeRegistration);
+	} else if (typeof window !== "undefined") {
+		window.addEventListener("pagehide", DisposeRegistration, {
+			once: true,
+		});
 	}
 
 	// ===== Inline-completions unification state relay =====

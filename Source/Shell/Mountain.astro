@@ -87,6 +87,22 @@ const Worker = "/Worker.js";
 				if (/^[A-Za-z]:\//.test(UriPath)) {
 					UriPath = "/" + UriPath;
 				}
+				// VS Code's web WorkspaceProvider reads the `folder` query
+				// parameter directly and parses it as a URI. A raw Windows
+				// path (`D:\...`) would be parsed as scheme `D` with a
+				// relative path, so publish the normalized absolute path
+				// (`/D:/...`) in the URL as well as in the config below.
+				try {
+					var Address = new URL(window.location.href);
+					Address.searchParams.set("folder", UriPath);
+					window.history.replaceState(
+						window.history.state,
+						"",
+						Address.toString(),
+					);
+				} catch (_Error) {
+					/* history may be unavailable on a locked-down host */
+				}
 				var Element = document.getElementById(
 					"vscode-workbench-web-configuration",
 				);
@@ -111,7 +127,7 @@ const Worker = "/Worker.js";
 	<!-- VSCode Auth Session -->
 	<meta
 		id="vscode-workbench-auth-session"
-		data-settings={JSON.stringify({})}
+		data-settings=""
 		slot="Meta"
 	/>
 

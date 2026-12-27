@@ -1905,11 +1905,16 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		// the `cel:scm:*` CustomEvents fan out for any Sky-side component
 		// that wants to mirror SCM state in its own UI.
 		// Implementation in `Bridge/InstallSCM.ts`.
+		// The native Cocoon-backed MessagePort carries the renderer-side
+		// MainThread* proxies, but the ext host's SCM MainThread RPCs still
+		// travel through Mountain's gRPC Relay and reach Sky only as
+		// `sky://scm/*` events. Skipping this installer under
+		// `__LAND_EXTHOST_NATIVE_RPC__` left the workbench ISCMService with
+		// zero repositories (`scm.providerCount == 0`) even though Git opened
+		// the repository and Mountain retained its SCM commands. Always
+		// install the SCM bridge; its services-readiness gate queues payloads
+		// until `__CEL_SERVICES__.SCM` exists.
 		RunInstaller("InstallSCM", async () => {
-			if ((globalThis as any).__LAND_EXTHOST_NATIVE_RPC__ === true) {
-				return;
-			}
-
 			await (await import("../InstallSCM.js")).default({ Register });
 		}),
 
@@ -2131,7 +2136,11 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			try {
 				await (
 					await import("../InstallInlineCompletions.js")
-				).default({ GetServices, Invoke: invoke });
+				).default({
+					GetServices,
+					Invoke: invoke,
+					RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup),
+				});
 			} catch {
 				/* non-fatal: inline ghost text won't work but boot is unaffected */
 			}
@@ -2149,7 +2158,11 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			try {
 				await (
 					await import("../InstallLanguageFeatures.js")
-				).default({ GetServices, Invoke: invoke });
+				).default({
+					GetServices,
+					Invoke: invoke,
+					RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup),
+				});
 			} catch {
 				/* non-fatal: language features won't work but boot is unaffected */
 			}

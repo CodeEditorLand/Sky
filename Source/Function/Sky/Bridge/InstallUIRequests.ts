@@ -7,7 +7,7 @@
  *
  * - Default export `(Dependencies) -> Promise<void>` registers handlers for `SkyEvent.UIShowMessageRequest`, `SkyEvent.InputBoxShow` and `SkyEvent.QuickPickShow`, plus the literal hide wires `sky://quickpick/hide` and `sky://input-box/hide` (`SkyEvent.QuickPickHide` / `SkyEvent.InputBoxHide` in the catalog; the literals are used so the bridge still registers when the Wind `Target/` bundle predates the new enum entries). The show/hide pairs are the live Mountain channels (`sky://input-box/show`, `sky://quickpick/show`, `sky://input-box/hide`, `sky://quickpick/hide`) and replace the removed legacy `sky://ui/show-input-box-request` / `sky://ui/show-quick-pick-request` aliases. `UIShowMessageRequest` stays live because `UserInterfaceProvider` and `WindowUI` still emit it.
  * - Every request carrying a `RequestIdentifier` MUST be answered with `ResolveUIRequest(RequestIdentifier, Result)`; message requests resolve the clicked action title or `null` (Mountain maps the title to the ext host's numeric handle), input boxes resolve the entered string or `undefined`, quick picks resolve the selected item(s) or `null`.
- * - Show-message requests with actions prefer `__CEL_SERVICES__.Notification.notify` with a 60 s null fallback, then fall back to `window.confirm`/`window.prompt`; requests without actions call `ShowNotification` and resolve `null`. Actions may be plain titles or `{ title, isCloseAffordance }` objects and keep the offered order; the options may also be the bare action array. Clicking an `isCloseAffordance` action, or closing the notification without clicking, resolves `null` (the ext host's dismissed/`undefined` result).
+ * - Show-message requests with actions prefer `__CEL_SERVICES__.Notification.notify` with a 60 s null fallback, then fall back to `window.confirm`/`window.prompt`; requests without actions also use `__CEL_SERVICES__.Notification.notify` (with the normalized `source` and numeric severity) and resolve `null`, falling back to `ShowNotification` only when the service is unavailable. Actions may be plain titles or `{ title, isCloseAffordance }` objects and keep the offered order; the options may also be the bare action array. Clicking an `isCloseAffordance` action, or closing the notification without clicking, resolves `null` (the ext host's dismissed/`undefined` result).
  * - Message options `detail`, `modal` and `title` are forwarded: a `modal: true` message with the workbench `__CEL_SERVICES__.Dialog.prompt` service renders an `IDialogService.prompt` with the `detail` text and the offered buttons (the pressed title resolves back, `isCloseAffordance`/cancel resolves `null`); without the service it falls through to the notification path. A blank/missing message uses the detail as the body, else `FIDDEE needs your attention.`; the detail is only attached as the secondary text when a non-empty message exists, so it is never shown twice. Blank action titles display `OK`/`Option N` while the original title still resolves back.
  * - Message options `useCustom` and `notificationId` are read from the merged options (camelCase/PascalCase, including a nested `options` object): `useCustom: true` adds `custom: true` to the modal `Dialog.prompt` (the only place upstream VS Code consumes it). `notificationId` is kept in `MessageActionPayload`/`ShowMessageRequest` typing and read here, but is not attached to `INotificationService.notify`: the workbench notification service accepts neither `notificationId` nor `useCustom`, and upstream only passes `notificationId` to the allowlisted `extensionNotificationTelemetry` helper, which is not exposed through `__CEL_SERVICES__` (see Limits).
  * - Input-box requests prefer `__CEL_SERVICES__.QuickInput.createInputBox`, then fall back to `window.prompt`; the workbench widget receives `title`, `placeholder`/`placeHolder`, `prompt`, `value`, `valueSelection`, `password`/`isPassword` and `ignoreFocusOut`. Quick-pick requests prefer `createQuickPick`, then fall back to `Relay("cel:quickpick:show", ...)` with a 30 s timer and a `cel:quickpick:resolve` listener.
@@ -33,10 +33,11 @@ import { HostInvoke } from "../../Polyfill/Host.js";
 import { Relay } from "./Relay.js";
 
 import {
-	NormalizeNotificationSource,
+	FirstNotificationSource,
 	ResolveActionLabel,
 	ResolveMessageDetail,
 	ResolveMessageText,
+	SeverityLevelOf,
 } from "./Notification.js";
 
 type InputBoxOptionsLike = InputBoxOptions & { placeholder?: string };
@@ -1193,10 +1194,10 @@ export default async (Dependencies: {
 
 			// Ext-host `MainThreadMessageOptions.source` is `{ identifier, label }`;
 			// the workbench `INotification.source` accepts a string or `{ id, label }`.
-			const Source = NormalizeNotificationSource(
-				OptionsRecord?.["source"] ??
-					OptionsRecord?.["Source"] ??
-					OptionsRecord?.["options"]?.["source"],
+			const Source = FirstNotificationSource(
+				OptionsRecord?.["source"],
+				OptionsRecord?.["Source"],
+				OptionsRecord?.["options"]?.["source"],
 			);
 
 			const Message = ResolveMessageText(RawMessage, Detail);
@@ -1327,6 +1328,33 @@ export default async (Dependencies: {
 			}
 
 			if (Actions.length === 0) {
+				// Message-only requests are the common case for language-server
+				// errors (`showErrorMessage(message)`). Drive the workbench
+				// notification service so they reach the Notifications Center
+				// with the owning extension's source and severity; the legacy
+				// DOM toast is only a fallback when the service is unavailable.
+				const NotificationSvc =
+					globalThis.__CEL_SERVICES__?.Notification;
+
+				if (
+					NotificationSvc &&
+					typeof NotificationSvc.notify === "function"
+				) {
+					try {
+						NotificationSvc.notify({
+							message: Message,
+							severity: SeverityLevelOf(Severity),
+							source: Source,
+						});
+
+						void ResolveUIRequest(Raw.RequestIdentifier, null);
+
+						return;
+					} catch {
+						/* fall through to the DOM toast */
+					}
+				}
+
 				ShowNotification(Severity, Message, []);
 
 				void ResolveUIRequest(Raw.RequestIdentifier, null);
@@ -1347,14 +1375,7 @@ export default async (Dependencies: {
 				typeof NotificationSvc.notify === "function"
 			) {
 				try {
-					const SeverityEnum: Record<string, number> = {
-						error: 3,
-						info: 1,
-						warn: 2,
-						warning: 2,
-					};
-
-					const Level = SeverityEnum[Severity.toLowerCase()] ?? 1;
+					const Level = SeverityLevelOf(Severity);
 
 					const RequestID = Raw.RequestIdentifier;
 

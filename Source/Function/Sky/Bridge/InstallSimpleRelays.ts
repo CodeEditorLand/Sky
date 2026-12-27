@@ -31,9 +31,10 @@ import { Invoke, InvokeMountain } from "../../Polyfill/Tauri.js";
 import ToMountain from "./Diagnostic.js";
 
 import {
-	NormalizeNotificationSource,
+	FirstNotificationSource,
 	ResolveMessageDetail,
 	ResolveMessageText,
+	SeverityLevelOf,
 } from "./Notification.js";
 
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
@@ -52,25 +53,6 @@ const PhaseRelay: Handler = (Payload: any): void => {
 	});
 };
 
-/**
- * Map a Cocoon-side severity string to VS Code's `Severity` enum value
- * (`Ignore=0`, `Info=1`, `Warning=2`, `Error=3`). `INotificationService`'s
- * `notify(notification)` reads the `severity` field as a number; passing a
- * string makes the workbench fall back to `Info` and drops the
- * `error`/`warning` styling for `showErrorMessage` calls.
- */
-const SeverityFromString = (Raw: unknown): number => {
-	if (typeof Raw === "number") return Raw;
-
-	const DecodedText = String(Raw ?? "").toLowerCase();
-
-	if (DecodedText === "error") return 3;
-
-	if (DecodedText === "warning" || DecodedText === "warn") return 2;
-
-	return 1;
-};
-
 /** Relay a notification and drive the live workbench toast when possible. */
 const NotificationShowHandler: Handler = (Payload: any): void => {
 	Relay("cel:notification:show", Payload);
@@ -82,7 +64,7 @@ const NotificationShowHandler: Handler = (Payload: any): void => {
 	try {
 		const Svc = (globalThis as any).__CEL_SERVICES__?.Notification;
 
-		const Severity = SeverityFromString(
+		const Severity = SeverityLevelOf(
 			Payload?.severity ?? Payload?.Severity,
 		);
 
@@ -112,12 +94,12 @@ const NotificationShowHandler: Handler = (Payload: any): void => {
 		// not also be passed as the secondary detail text.
 		const ExtraDetail = ResolveMessageDetail(RawMessage, Detail);
 
-		const Source = NormalizeNotificationSource(
-			Payload?.source ??
-				Payload?.Source ??
-				Options?.source ??
-				Options?.Source ??
-				Payload?.extension,
+		const Source = FirstNotificationSource(
+			Payload?.source,
+			Payload?.Source,
+			Options?.source,
+			Options?.Source,
+			Payload?.extension,
 		);
 
 		const DialogSvc =

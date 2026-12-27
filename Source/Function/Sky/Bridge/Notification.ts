@@ -12,6 +12,7 @@
  * ## Limits
  *
  * - The toast is plain DOM with inline styles; severity only picks the left-border color (`error`, `info`, `warning`, default `info`).
+ * - `SeverityLevelOf`, `NormalizeNotificationSource` and `FirstNotificationSource` are shared by the workbench `Notification.notify` bridges (`InstallUIRequests`, `InstallSimpleRelays`); the internal `nullExtensionDescription` sentinel is omitted instead of rendered as a source.
  * - The `workbench.action.showMessages` call is best-effort: its result is cast to `{ catch? }` and a rejection or missing handler is ignored.
  * - No toast is deduplicated; each call appends a new element.
  */
@@ -78,6 +79,24 @@ export const ResolveActionLabel = (
 };
 
 /**
+ * VS Code `Severity` numeric value (`Ignore=0`, `Info=1`, `Warning=2`,
+ * `Error=3`) for a wire severity (number or `info`/`warning`/`error` string).
+ * `INotificationService.notify` reads `severity` as a number; a string makes
+ * the workbench fall back to `Info` and drops the error/warning styling.
+ */
+export const SeverityLevelOf = (Value: unknown): number => {
+	if (typeof Value === "number" && Number.isFinite(Value)) return Value;
+
+	const Text = String(Value ?? "").toLowerCase();
+
+	if (Text === "error") return 3;
+
+	if (Text === "warning" || Text === "warn") return 2;
+
+	return 1;
+};
+
+/**
  * Normalize an ext-host notification source (`{ identifier, label }`) or a
  * workbench source (`string` / `{ id, label }`) into the `INotification.source`
  * shape the workbench renders. Returns `undefined` for malformed/empty input.
@@ -117,9 +136,32 @@ export const NormalizeNotificationSource = (
 					? Identifier.value
 					: "";
 
+	// The extension host falls back to this sentinel when it cannot attribute
+	// a `require('vscode')` call to an extension. It is not a user-facing
+	// source; omit it rather than rendering "Null Extension Description".
+	if (
+		ID === "nullExtensionDescription" ||
+		Label === "Null Extension Description"
+	) {
+		return undefined;
+	}
+
 	if (ID && Label) return { id: ID, label: Label };
 
 	return Label || undefined;
+};
+
+/** Normalize the first usable notification source among candidate wire values. */
+export const FirstNotificationSource = (
+	...Values: unknown[]
+): string | { id: string; label: string } | undefined => {
+	for (const Value of Values) {
+		const Source = NormalizeNotificationSource(Value);
+
+		if (Source !== undefined) return Source;
+	}
+
+	return undefined;
 };
 
 /** Build a toast function bound to `<GetWorkbench>`. */

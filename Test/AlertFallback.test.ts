@@ -379,6 +379,19 @@ describe("InstallSimpleRelays NotificationShow fallbacks", () => {
 		expect(Notify).toHaveBeenLastCalledWith(
 			expect.objectContaining({ source: "Plain Source" }),
 		);
+
+		Show({
+			message: "Crashed",
+			severity: "error",
+			source: {
+				identifier: { value: "nullExtensionDescription" },
+				label: "Null Extension Description",
+			},
+		});
+
+		expect(Notify).toHaveBeenLastCalledWith(
+			expect.objectContaining({ source: undefined }),
+		);
 	});
 });
 
@@ -671,5 +684,51 @@ describe("InstallUIRequests message fallbacks", () => {
 				source: { id: "pub.ext", label: "My Ext" },
 			}),
 		);
+	});
+
+	it("routes message-only requests through the workbench notification with source and severity", async () => {
+		const Notify = vi.fn();
+
+		InstallFakeServices({ Notification: { notify: Notify } });
+
+		const Resolve = vi.fn(async () => undefined);
+
+		const Handle = (await RegisterHandlers(vi.fn(), Resolve)).get(
+			"sky://ui/show-message-request",
+		)!;
+
+		Handle({
+			Payload: {
+				Message: "JSON Language Server crashed",
+
+				Options: {
+					source: {
+						identifier: { value: "vscode.json-language-features" },
+						label: "JSON Language Features",
+					},
+				},
+
+				Severity: "error",
+			},
+
+			RequestIdentifier: "req-message-only",
+		});
+
+		await Flush();
+
+		expect(Notify).toHaveBeenCalledWith(
+			expect.objectContaining({
+				message: "JSON Language Server crashed",
+
+				severity: 3,
+
+				source: {
+					id: "vscode.json-language-features",
+					label: "JSON Language Features",
+				},
+			}),
+		);
+
+		expect(Resolve).toHaveBeenCalledWith("req-message-only", null);
 	});
 });

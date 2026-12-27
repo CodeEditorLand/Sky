@@ -279,10 +279,31 @@ export default async (Dependencies: {
 	GetServices: () => Record<string, unknown> | null;
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
+
+	RegisterCleanup?: (Cleanup: () => void) => void;
 }): Promise<void> => {
-	const { GetServices, Invoke } = Dependencies;
+	const { GetServices, Invoke, RegisterCleanup } = Dependencies;
 
 	const Selector = { exclusive: false, language: "*" };
+
+	/**
+	 * The disposables returned by every registry `register` call. They are
+	 * retained for the lifetime of the page so the workbench's GC-based
+	 * disposable tracker sees each registration as owned, and are disposed on
+	 * the bridge's teardown (or `pagehide` when no cleanup hook was supplied).
+	 */
+	const Registrations: Array<{ dispose?: () => void }> = [];
+
+	/** Dispose every retained registration once. */
+	const DisposeRegistrations = (): void => {
+		for (const Registration of Registrations.splice(0)) {
+			try {
+				Registration?.dispose?.();
+			} catch {
+				/* the registry may already be torn down */
+			}
+		}
+	};
 
 	let RequestSequence = 0;
 
@@ -3692,7 +3713,10 @@ export default async (Dependencies: {
 			if (!Registry || typeof Registry.register !== "function") return;
 
 			try {
-				Registry.register(Selector, Provider);
+				const Registration = Registry.register(Selector, Provider);
+
+				if (Registration && typeof Registration.dispose === "function")
+					Registrations.push(Registration);
 
 				Registered += 1;
 			} catch {
@@ -3710,7 +3734,10 @@ export default async (Dependencies: {
 			if (!Registry || typeof Registry.register !== "function") return;
 
 			try {
-				Registry.register(Provider);
+				const Registration = Registry.register(Provider);
+
+				if (Registration && typeof Registration.dispose === "function")
+					Registrations.push(Registration);
 
 				Registered += 1;
 			} catch {
@@ -3749,5 +3776,11 @@ export default async (Dependencies: {
 		);
 	} else {
 		void RefreshMetadata();
+	}
+
+	if (typeof RegisterCleanup === "function") {
+		RegisterCleanup(DisposeRegistrations);
+	} else if (typeof window !== "undefined") {
+		window.addEventListener("pagehide", DisposeRegistrations, { once: true });
 	}
 };

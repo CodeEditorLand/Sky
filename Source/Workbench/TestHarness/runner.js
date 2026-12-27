@@ -1,60 +1,67 @@
-// # Land test harness runner: Mocha TDD subset + report builder
+// # Land test harness runner: real Mocha browser execution + report builder
 //
 // Contract:
-// - `run(moduleId, opts, deps) -> Promise<Report>`: installs the Mocha TDD
-//   globals (`suite`, `suite.skip`, `test`, `test.skip`, `setup`, `teardown`,
-//   `suiteSetup`, `suiteTeardown`), dynamically imports the compiled upstream
-//   test module, executes its registered suites/tests and returns one JSON
-//   report. It never throws for a failing test or a module that fails to
-//   load: those become `state: "failed"` / `state: "errored"` in the report.
-//   Only an invalid module id throws.
-// - `opts`: `{ base?, nonce?, grep?, case_timeout_ms?, host? }`. `base`
-//   defaults to two levels above this file (`<origin>/Static/Application/`);
-//   `grep` is a substring filter on the full test title; `case_timeout_ms`
-//   defaults to 5000.
-// - `deps.importModule(url, moduleId)` overrides dynamic import (used by the
-//   Node harness tests); the browser default is `(url) => import(url)`.
+// - `run(moduleId, opts, deps) -> Promise<Report>`: creates a fresh Mocha
+//   instance (TDD interface, like upstream `test/unit/browser/renderer.html`),
+//   emits Mocha's file lifecycle events around a dynamic import of the
+//   compiled upstream test module, runs it, and returns one JSON report. It
+//   never throws for a failing test or a module that fails to load: those
+//   become `state: "failed"` / `state: "errored"` in the report. Only an
+//   invalid module id throws from `normaliseModule`; `run` reports it as
+//   errored.
+// - `opts`: `{ base?, nonce?, grep?, case_timeout_ms?, timeout_ms?, timeout?,
+//   host?, include_tests?, includeTests?, env? }`. `base` defaults to two
+//   levels above this file (`<origin>/Static/Application/` or `/`); `grep`
+//   uses Mocha's full-title grep semantics (plain text or `/regex/flags`);
+//   `case_timeout_ms` (alias `timeout`) is Mocha's per-test timeout, default
+//   5000; `timeout_ms` is only used by the bridge to bound the whole run.
+//   `env` optionally supplies `{ product, package, fileRoot?, nlsMessages? }`
+//   so the iframe does not need to fetch `env.json`.
+// - `deps.Mocha` overrides the Mocha constructor (Node harness tests pass the
+//   real `mocha` package); the browser default is the global `Mocha` loaded by
+//   `harness.html` from `vendor/mocha.js`.
+// - `deps.importModule(url, moduleId)` overrides dynamic import.
+// - `deps.loadEnv()` overrides the host environment fetch.
 // - Report: `{schema:1, module, layer, host, state, passed, failed, pending,
-//   filtered, duration_ms, failures:[{suite,title,full_title,message,stack}],
-//   error}`.
-// - `this` in a test/hook is a Mocha-like context: `timeout(ms)`, `skip()`,
-//   `retries()`, `slow()`, `test {title, fullTitle()}`, `currentTest {state,
-//   title, fullTitle()}`. A test may be synchronous, return a Promise, or take
-//   a `done` callback. `this.skip()` marks the test pending, not failed.
+//   filtered, duration_ms, failures:[{type?, suite, title, full_title, message,
+//   stack}], error, tests?}`. `tests` is present when `include_tests` is set.
+//
+// Host environment:
+// - Before the module is imported, `loadHostEnvironment` applies
+//   `_VSCODE_PRODUCT_JSON`, `_VSCODE_PACKAGE_JSON`, `_VSCODE_FILE_ROOT` (and
+//   `_VSCODE_NLS_MESSAGES` when present). Sources, in order: `opts.env`,
+//   `deps.loadEnv()`, `./env.json` (written/served by the browser lane), then
+//   `../../product.json` / `../../package.json`; missing values fall back to
+//   `{}`.
+//
+// Uncaught errors:
+// - Window `error` / `unhandledrejection` events raised while the module runs
+//   are captured. Mocha attributes errors thrown in a test to that test; any
+//   uncaught error not already present in `failures` is appended as a
+//   `type: "uncaught"` failure so a module cannot pass with a swallowed async
+//   error. `Canceled` rejections are ignored like upstream renderer.html.
 //
 // Limits:
-// - A subset of Mocha TDD: no `suite.only`/`test.only` (they throw at
-//   registration), no retries, no per-test `slow`; `this.timeout(ms)` arms the
-//   timer when called before the test awaits, and a timeout does not adjust a
-//   timer already running.
-// - `suiteSetup` failure marks the suite's runnable tests failed with one
-//   `(suiteSetup)` failure entry; `suiteTeardown` failures are reported as
-//   `(suiteTeardown)` entries.
-// - Hooks are inherited root-to-leaf for `setup` and leaf-to-root for
-//   `teardown`; `suiteSetup`/`suiteTeardown` run for their own suite only.
-// - `grep` filters before `pending` is counted: a skipped test whose full
-//   title does not contain `grep` is counted as `filtered`, not `pending`.
+// - A module that never settles is bounded by Mocha's per-test timeout; the
+//   bridge/standalone lane bounds the whole module run separately.
+// - `filtered` is derived after the run: registered tests minus
+//   passed/pending/failed tests; a failing hook is counted in `failed` but not
+//   as a test.
 // - Loaded by harness.html as an ES module in a same-origin iframe; it also
 //   attaches `globalThis.__LAND_TEST_RUN__`. Node tests import `run` directly.
 //
-// Because: the upstream tests are Mocha TDD files; running them without a
-// browser test runner or CDP needs only these globals and one report shape.
+// Because: upstream tests are Mocha TDD files, so the harness runs real Mocha
+// with the upstream renderer's host setup instead of emulating Mocha.
 
 const TDD_NAMES = [
 	"suite",
-
 	"suiteSetup",
-
 	"suiteTeardown",
-
 	"setup",
-
 	"teardown",
-
 	"test",
+	"run",
 ];
-
-const SKIP = Symbol.for("land.test.skip");
 
 /** The upstream layer of a module id: common | browser | node | electron | unknown. */
 export function layerOf(moduleId) {
@@ -118,10 +125,6 @@ export function moduleUrl(module, opts = {}) {
 	)}`;
 }
 
-function isSkip(error) {
-	return Boolean(error && error[SKIP]);
-}
-
 function positive(value) {
 	const number = Number(value);
 
@@ -135,12 +138,25 @@ function now() {
 		: Date.now();
 }
 
-function messageOf(error) {
-	return error instanceof Error ? error.message : String(error);
-}
+function describeParts(error) {
+	if (error instanceof Error) {
+		return {
+			message: error.message,
+			stack: error.stack ? String(error.stack) : "",
+		};
+	}
 
-function stackOf(error) {
-	return error instanceof Error && error.stack ? String(error.stack) : "";
+	if (error && typeof error === "object") {
+		const message =
+			typeof error.message === "string" ? error.message : String(error);
+
+		return {
+			message,
+			stack: typeof error.stack === "string" ? error.stack : "",
+		};
+	}
+
+	return { message: String(error), stack: "" };
 }
 
 function describe(error) {
@@ -148,10 +164,24 @@ function describe(error) {
 		return error.stack || `${error.name}: ${error.message}`;
 	}
 
+	if (error && typeof error === "object" && typeof error.stack === "string") {
+		return error.stack;
+	}
+
 	return String(error);
 }
 
-function restoreGlobals(saved) {
+function saveTdd() {
+	const saved = {};
+
+	for (const name of TDD_NAMES) {
+		saved[name] = Object.getOwnPropertyDescriptor(globalThis, name);
+	}
+
+	return saved;
+}
+
+function restoreTdd(saved) {
 	for (const name of TDD_NAMES) {
 		if (saved[name]) {
 			Object.defineProperty(globalThis, name, saved[name]);
@@ -161,464 +191,252 @@ function restoreGlobals(saved) {
 	}
 }
 
-function createSuite(title, parent) {
-	return {
-		items: [],
+const environment = { applied: false, promise: null };
 
-		parent,
+function applyEnvironment(env) {
+	const source = env && typeof env === "object" ? env : {};
 
-		pending: false,
+	globalThis._VSCODE_PRODUCT_JSON =
+		source.product && typeof source.product === "object"
+			? source.product
+			: {};
 
-		setup: [],
+	globalThis._VSCODE_PACKAGE_JSON =
+		source.package && typeof source.package === "object"
+			? source.package
+			: {};
 
-		suiteSetup: [],
-
-		suiteTeardown: [],
-
-		teardown: [],
-
-		title,
-
-		type: "suite",
-	};
-}
-
-function suiteFullTitle(suite) {
-	const titles = [];
-
-	for (let each = suite; each && each.parent; each = each.parent) {
-		titles.unshift(each.title);
+	if (typeof source.fileRoot === "string" && source.fileRoot.length > 0) {
+		globalThis._VSCODE_FILE_ROOT = source.fileRoot;
 	}
 
-	return titles.join(" ");
-}
-
-function fullTitleOf(suite, title) {
-	const prefix = suiteFullTitle(suite);
-
-	return prefix ? `${prefix} ${title}` : title;
-}
-
-function chainOf(suite) {
-	const chain = [];
-
-	for (let each = suite; each; each = each.parent) {
-		chain.unshift(each);
+	if (source.nlsMessages && typeof source.nlsMessages === "object") {
+		globalThis._VSCODE_NLS_MESSAGES = source.nlsMessages;
 	}
 
-	return chain;
+	environment.applied = true;
 }
 
-function makeContext(env, state, testTitle, fullTitle) {
-	const context = {
-		timeout(ms) {
-			return context;
-		},
+async function fetchJson(url) {
+	try {
+		const response = await fetch(url, { cache: "no-store" });
 
-		slow() {
-			return context;
-		},
+		if (!response.ok) {
+			return null;
+		}
 
-		retries() {
-			return context;
-		},
-
-		skip() {
-			throw (() => {
-				const error = new Error("pending");
-
-				error[SKIP] = true;
-
-				return error;
-			})();
-		},
-
-		test:
-			testTitle === undefined
-				? undefined
-				: { fullTitle: () => fullTitle, title: testTitle },
-
-		currentTest: state,
-	};
-
-	return context;
+		return await response.json();
+	} catch {
+		return null;
+	}
 }
 
 /**
- * Calls a test or hook with a Mocha-like `this`, awaiting a returned promise
- * or a `done` callback, bounded by `timeoutMs` (or `this.timeout(ms)`).
+ * Apply product/package JSON and file-root globals before a module imports
+ * product code. See the file header for the source order.
  */
-function invoke(fn, context, timeoutMs) {
-	return new Promise((resolve, reject) => {
-		let settled = false;
+export async function loadHostEnvironment(opts = {}, deps = {}) {
+	if (opts.env && typeof opts.env === "object") {
+		applyEnvironment(opts.env);
 
-		let timer = null;
+		return;
+	}
 
-		const finish = (error) => {
-			if (settled) {
+	if (typeof deps.loadEnv === "function") {
+		applyEnvironment(await deps.loadEnv());
+
+		return;
+	}
+
+	if (!environment.promise) {
+		environment.promise = (async () => {
+			// The standalone lane serves ./env.json next to runner.js.
+			const local = await fetchJson(
+				new URL("./env.json", import.meta.url).href,
+			);
+
+			if (local && typeof local === "object") {
+				return local;
+			}
+
+			// Tauri/workbench: product/package metadata may sit beside the
+			// compiled tree (<out>/product.json, <out>/package.json).
+			const [product, packageJson] = await Promise.all([
+				fetchJson(new URL("../../product.json", import.meta.url).href),
+				fetchJson(new URL("../../package.json", import.meta.url).href),
+			]);
+
+			return {
+				package: packageJson ?? {},
+				product: product ?? {},
+			};
+		})();
+	}
+
+	applyEnvironment(await environment.promise);
+}
+
+/** The active collector; Mocha instantiates the reporter synchronously. */
+let activeCollector = null;
+
+function createCollector(report, opts) {
+	const includeTests = Boolean(opts.include_tests ?? opts.includeTests);
+	const tests = [];
+	const testEntries = new WeakMap();
+	const passedTests = new WeakSet();
+
+	const recordTest = (test, state) => {
+		if (!includeTests) {
+			return;
+		}
+
+		const existing = testEntries.get(test);
+		const entry = existing ?? {
+			durationMs: 0,
+			state,
+			title: typeof test.fullTitle === "function" ? test.fullTitle() : String(test.title ?? ""),
+		};
+
+		entry.state = state;
+
+		if (typeof test.duration === "number" && test.duration > 0) {
+			entry.durationMs = test.duration;
+		}
+
+		if (!existing) {
+			tests.push(entry);
+			testEntries.set(test, entry);
+		}
+	};
+
+	return {
+		failedTests: 0,
+
+		get tests() {
+			return tests;
+		},
+
+		totalTests: 0,
+
+		onFail(runnable, error) {
+			const isHook = Boolean(runnable && runnable.type === "hook");
+			const parts = describeParts(error);
+			const fullTitle =
+				runnable && typeof runnable.fullTitle === "function"
+					? runnable.fullTitle()
+					: String((runnable && runnable.title) ?? "unknown");
+			const parent = runnable && runnable.parent;
+			const suiteTitle =
+				parent && typeof parent.fullTitle === "function"
+					? parent.fullTitle()
+					: "";
+
+			if (!isHook && passedTests.has(runnable)) {
+				// A test that passed and then failed in a hook is not a pass.
+				report.passed = Math.max(0, report.passed - 1);
+				passedTests.delete(runnable);
+			}
+
+			report.failed += 1;
+
+			if (!isHook) {
+				this.failedTests += 1;
+			}
+
+			const failure = {
+				full_title: fullTitle,
+				message: parts.message,
+				stack: parts.stack,
+				suite: suiteTitle,
+				title: String((runnable && runnable.title) ?? fullTitle),
+				type: isHook ? "hook" : "test",
+			};
+
+			report.failures.push(failure);
+
+			if (!isHook) {
+				recordTest(runnable, "failed");
+			}
+		},
+
+		onPass(test) {
+			if (!test || test.type === "hook") {
 				return;
 			}
 
-			settled = true;
+			report.passed += 1;
+			passedTests.add(test);
+			recordTest(test, "passed");
+		},
 
-			if (timer !== null) {
-				clearTimeout(timer);
+		onPending(test) {
+			if (!test || test.type === "hook") {
+				return;
 			}
 
-			if (error) {
-				reject(error);
-			} else {
-				resolve();
-			}
-		};
-
-		const arm = (ms) => {
-			if (timer !== null) {
-				clearTimeout(timer);
-			}
-
-			const limit = positive(ms) ?? timeoutMs;
-
-			timer = setTimeout(
-				() => finish(new Error(`timeout of ${limit}ms exceeded`)),
-
-				limit,
-			);
-		};
-
-		context.timeout = (ms) => {
-			arm(Number(ms));
-
-			return context;
-		};
-
-		arm(timeoutMs);
-
-		try {
-			if (fn.length >= 1) {
-				fn.call(context, (error) =>
-					finish(
-						error
-							? error instanceof Error
-								? error
-								: new Error(String(error))
-							: undefined,
-					),
-				);
-			} else {
-				const result = fn.call(context);
-
-				if (result && typeof result.then === "function") {
-					result.then(
-						() => finish(),
-
-						(error) =>
-							finish(
-								error ??
-									new Error(
-										"test rejected with a falsy reason",
-									),
-							),
-					);
-				} else {
-					finish();
-				}
-			}
-		} catch (error) {
-			finish(error ?? new Error("thrown falsy value"));
-		}
-	});
+			report.pending += 1;
+			recordTest(test, "pending");
+		},
+	};
 }
 
-async function runHook(hook, state, env) {
-	await invoke(
-		hook.fn,
+/**
+ * Mocha reporter constructor. Mocha calls `new Reporter(runner, options)`
+ * synchronously inside `mocha.run`, before any test event fires.
+ */
+function LandReporter(runner) {
+	const collector = activeCollector;
 
-		makeContext(env, state, undefined, undefined),
+	if (!collector) {
+		return;
+	}
 
-		env.caseTimeout,
+	runner.on("pass", (test) => collector.onPass(test));
+	runner.on("pending", (test) => collector.onPending(test));
+	runner.on("fail", (runnable, error) =>
+		collector.onFail(runnable, error),
 	);
 }
 
-function installTdd(root) {
-	let current = root;
+function countTests(suite) {
+	let count = Array.isArray(suite.tests) ? suite.tests.length : 0;
 
-	const registerSuite = (title, fn, pending) => {
-		const parent = current;
-
-		const child = createSuite(String(title), parent);
-
-		child.pending = pending;
-
-		parent.items.push(child);
-
-		if (typeof fn === "function") {
-			current = child;
-
-			try {
-				// Mocha's suite callback has `this` with timeout/retries/slow.
-				fn.call({ timeout() {}, retries() {}, slow() {} });
-			} finally {
-				current = parent;
-			}
-		}
-	};
-
-	const suite = (title, fn) => registerSuite(title, fn, false);
-
-	suite.skip = (title, fn) => registerSuite(title, fn, true);
-
-	suite.only = () => {
-		throw new Error("suite.only is not supported by the land-test runner");
-	};
-
-	const test = (title, fn) => {
-		current.items.push({
-			fn,
-			pending: false,
-			title: String(title),
-			type: "test",
-		});
-	};
-
-	test.skip = (title, fn) => {
-		current.items.push({
-			fn: typeof fn === "function" ? fn : () => {},
-			pending: true,
-			title: String(title),
-			type: "test",
-		});
-	};
-
-	test.only = () => {
-		throw new Error("test.only is not supported by the land-test runner");
-	};
-
-	const hook = (kind) => (fn) => {
-		current[kind].push({ fn });
-	};
-
-	Object.assign(globalThis, {
-		setup: hook("setup"),
-		suite,
-		suiteSetup: hook("suiteSetup"),
-		suiteTeardown: hook("suiteTeardown"),
-		teardown: hook("teardown"),
-		test,
-	});
-}
-
-function markPending(suite, env) {
-	for (const item of suite.items) {
-		if (item.type === "suite") {
-			markPending(item, env);
-
-			continue;
-		}
-
-		if (env.grep && !fullTitleOf(suite, item.title).includes(env.grep)) {
-			env.report.filtered += 1;
-
-			continue;
-		}
-
-		env.report.pending += 1;
-	}
-}
-
-function countRunnable(suite, grep) {
-	let count = 0;
-
-	for (const item of suite.items) {
-		if (item.type === "suite") {
-			count += countRunnable(item, grep);
-
-			continue;
-		}
-
-		if (item.pending) {
-			continue;
-		}
-
-		if (grep && !fullTitleOf(suite, item.title).includes(grep)) {
-			continue;
-		}
-
-		count += 1;
+	for (const child of suite.suites ?? []) {
+		count += countTests(child);
 	}
 
 	return count;
 }
 
-async function runTest(suite, test, fullTitle, env) {
-	const state = {
-		fullTitle: () => fullTitle,
+function countFiltered(suite, grep) {
+	if (!(grep instanceof RegExp)) {
+		return 0;
+	}
 
-		state: "pending",
+	let filtered = 0;
 
-		title: test.title,
+	const visit = (current) => {
+		for (const test of current.tests ?? []) {
+			grep.lastIndex = 0;
+
+			if (!grep.test(test.fullTitle())) {
+				filtered += 1;
+			}
+		}
+
+		for (const child of current.suites ?? []) {
+			visit(child);
+		}
 	};
 
-	const chain = chainOf(suite);
+	visit(suite);
 
-	let failure = null;
-
-	let skipped = false;
-
-	for (const level of chain) {
-		for (const hook of level.setup) {
-			try {
-				await runHook(hook, state, env);
-			} catch (error) {
-				if (isSkip(error)) {
-					skipped = true;
-				} else {
-					failure = error;
-				}
-
-				break;
-			}
-		}
-
-		if (failure || skipped) {
-			break;
-		}
-	}
-
-	if (!failure && !skipped) {
-		const context = makeContext(env, state, test.title, fullTitle);
-
-		try {
-			await invoke(test.fn, context, env.caseTimeout);
-		} catch (error) {
-			if (isSkip(error)) {
-				skipped = true;
-			} else {
-				failure = error;
-			}
-		}
-	}
-
-	state.state = failure ? "failed" : skipped ? "pending" : "passed";
-
-	for (const level of chain.slice().reverse()) {
-		for (const hook of level.teardown) {
-			try {
-				await runHook(hook, state, env);
-			} catch (error) {
-				if (isSkip(error)) {
-					continue;
-				}
-
-				if (!failure) {
-					failure = error;
-
-					state.state = "failed";
-				}
-			}
-		}
-	}
-
-	if (skipped) {
-		env.report.pending += 1;
-
-		return;
-	}
-
-	if (failure) {
-		env.report.failed += 1;
-
-		env.report.failures.push({
-			full_title: fullTitle,
-			message: messageOf(failure),
-			stack: stackOf(failure),
-			suite: suiteFullTitle(suite),
-			title: test.title,
-		});
-	} else {
-		env.report.passed += 1;
-	}
-}
-
-async function executeSuite(suite, env) {
-	if (suite.pending) {
-		markPending(suite, env);
-
-		return;
-	}
-
-	let suiteFailure = null;
-
-	for (const hook of suite.suiteSetup) {
-		try {
-			await runHook(hook, null, env);
-		} catch (error) {
-			if (!isSkip(error)) {
-				suiteFailure = error;
-			}
-
-			break;
-		}
-	}
-
-	if (suiteFailure) {
-		env.report.failed += countRunnable(suite, env.grep);
-
-		env.report.failures.push({
-			full_title: `${suiteFullTitle(suite)} (suiteSetup)`.trim(),
-			message: messageOf(suiteFailure),
-			stack: stackOf(suiteFailure),
-			suite: suiteFullTitle(suite),
-			title: "(suiteSetup)",
-		});
-	} else {
-		for (const item of suite.items) {
-			if (item.type === "suite") {
-				await executeSuite(item, env);
-
-				continue;
-			}
-
-			if (item.pending) {
-				env.report.pending += 1;
-
-				continue;
-			}
-
-			const fullTitle = fullTitleOf(suite, item.title);
-
-			if (env.grep && !fullTitle.includes(env.grep)) {
-				env.report.filtered += 1;
-
-				continue;
-			}
-
-			await runTest(suite, item, fullTitle, env);
-		}
-	}
-
-	for (const hook of suite.suiteTeardown) {
-		try {
-			await runHook(hook, null, env);
-		} catch (error) {
-			if (!isSkip(error)) {
-				env.report.failed += 1;
-
-				env.report.failures.push({
-					full_title:
-						`${suiteFullTitle(suite)} (suiteTeardown)`.trim(),
-					message: messageOf(error),
-					stack: stackOf(error),
-					suite: suiteFullTitle(suite),
-					title: "(suiteTeardown)",
-				});
-			}
-		}
-	}
+	return filtered;
 }
 
 /**
- * Runs one compiled upstream test module and returns its report.
+ * Runs one compiled upstream test module with real Mocha and returns its
+ * report. Never rejects for a failing test or a load error.
  */
 export async function run(moduleId, opts = {}, deps = {}) {
 	const started = now();
@@ -649,17 +467,40 @@ export async function run(moduleId, opts = {}, deps = {}) {
 		state: "passed",
 	};
 
-	const importModule = deps.importModule ?? ((url) => import(url));
+	const saved = saveTdd();
 
-	const saved = (() => {
-		const saved = {};
+	const uncaught = [];
 
-		for (const name of TDD_NAMES) {
-			saved[name] = Object.getOwnPropertyDescriptor(globalThis, name);
+	const onWindowError = (event) => {
+		const error = event && (event.error ?? event.reason ?? event.message);
+		const name = error && typeof error === "object" ? error.name : "";
+
+		if (name === "Canceled") {
+			return;
 		}
 
-		return saved;
-	})();
+		uncaught.push({ kind: "error", ...describeParts(error) });
+	};
+
+	const onUnhandledRejection = (event) => {
+		const reason = event && event.reason;
+		const name = reason && typeof reason === "object" ? reason.name : "";
+
+		if (name === "Canceled") {
+			return;
+		}
+
+		uncaught.push({
+			kind: "unhandledrejection",
+			...describeParts(reason),
+		});
+	};
+
+	const hasWindow =
+		typeof window !== "undefined" &&
+		typeof window.addEventListener === "function";
+
+	let collector = null;
 
 	try {
 		const module = normaliseModule(moduleId);
@@ -668,34 +509,148 @@ export async function run(moduleId, opts = {}, deps = {}) {
 
 		report.layer = layerOf(module);
 
-		const root = createSuite("", null);
+		const MochaConstructor = deps.Mocha ?? globalThis.Mocha;
 
-		installTdd(root);
+		if (typeof MochaConstructor !== "function") {
+			throw new Error(
+				"Mocha browser build is not loaded: harness.html must load vendor/mocha.js before runner.js",
+			);
+		}
 
-		await importModule(moduleUrl(module, opts), module);
+		await loadHostEnvironment(opts, deps);
 
-		restoreGlobals(saved);
+		const timeout =
+			positive(opts.case_timeout_ms ?? opts.timeout) ?? 5000;
 
-		await executeSuite(root, {
-			caseTimeout: positive(opts.case_timeout_ms) ?? 5000,
+		collector = createCollector(report, opts);
+		activeCollector = collector;
 
-			grep:
-				typeof opts.grep === "string" && opts.grep.length > 0
-					? opts.grep
-					: null,
+		/** @type {Record<string, unknown>} */
+		const mochaOptions = {
+			color: false,
+			failZero: false,
+			reporter: LandReporter,
+			timeout,
+			ui: "tdd",
+		};
 
-			report,
+		if (typeof opts.grep === "string" && opts.grep.length > 0) {
+			mochaOptions.grep = opts.grep;
+		}
+
+		const mocha = new MochaConstructor(mochaOptions);
+		const constants = MochaConstructor.Suite?.constants;
+
+		if (!constants) {
+			throw new Error(
+				"Mocha browser build does not expose Mocha.Suite.constants",
+			);
+		}
+
+		if (hasWindow) {
+			window.addEventListener("error", onWindowError);
+			window.addEventListener(
+				"unhandledrejection",
+				onUnhandledRejection,
+			);
+		}
+
+		const importModule = deps.importModule ?? ((url) => import(url));
+
+		// Mirror upstream renderer.html loadModules(): the TDD interface is
+		// installed on globalThis by the pre-require file event, and the
+		// module id becomes `test.file` for snapshot helpers.
+		mocha.suite.emit(
+			constants.EVENT_FILE_PRE_REQUIRE,
+			globalThis,
+			module,
+			mocha,
+		);
+
+		const loaded = await importModule(moduleUrl(module, opts), module);
+
+		mocha.suite.emit(constants.EVENT_FILE_REQUIRE, loaded, module, mocha);
+		mocha.suite.emit(
+			constants.EVENT_FILE_POST_REQUIRE,
+			globalThis,
+			module,
+			mocha,
+		);
+
+		restoreTdd(saved);
+
+		// Rest's CSS rewrite calls _LOAD_CSS_WORKER during module evaluation;
+		// wait for those stylesheets before running the tests.
+		if (typeof globalThis.__LAND_TEST_CSS_IDLE__ === "function") {
+			try {
+				await globalThis.__LAND_TEST_CSS_IDLE__(5000);
+			} catch {
+				// CSS loading is best-effort; tests report real failures.
+			}
+		}
+
+		collector.totalTests = countTests(mocha.suite);
+
+		await new Promise((resolve, reject) => {
+			try {
+				mocha.run((failureCount) => resolve(failureCount));
+			} catch (error) {
+				reject(error);
+			}
 		});
 
-		if (report.failed > 0) {
-			report.state = "failed";
+		const knownMessages = new Set(
+			report.failures.map((failure) => failure.message),
+		);
+
+		for (const item of uncaught) {
+			if (knownMessages.has(item.message)) {
+				continue;
+			}
+
+			report.failed += 1;
+			report.failures.push({
+				full_title: item.kind,
+				message: item.message,
+				stack: item.stack,
+				suite: "",
+				title: item.kind,
+				type: "uncaught",
+			});
+			knownMessages.add(item.message);
+		}
+
+		if (uncaught.length > 0) {
+			report.uncaught = uncaught;
+		}
+
+		report.filtered = countFiltered(mocha.suite, mocha.options.grep);
+
+		report.state = report.failed > 0 ? "failed" : "passed";
+
+		if (opts.include_tests ?? opts.includeTests) {
+			report.tests = collector.tests.map((entry) => ({
+				durationMs: entry.durationMs,
+				state: entry.state,
+				title: entry.title,
+			}));
 		}
 	} catch (error) {
 		report.state = "errored";
 
 		report.error = describe(error);
 	} finally {
-		restoreGlobals(saved);
+		activeCollector = null;
+
+		restoreTdd(saved);
+
+		if (hasWindow) {
+			window.removeEventListener("error", onWindowError);
+			window.removeEventListener(
+				"unhandledrejection",
+				onUnhandledRejection,
+			);
+		}
 
 		report.duration_ms = Math.max(0, Math.round(now() - started));
 	}

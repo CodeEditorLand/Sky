@@ -10,12 +10,14 @@
 //   One-shot form without a separate bootstrap:
 //     eval return import('/Static/Application/vs/land-test/bridge.js').then(m => m.run('vs/base/test/common/strings.test'))
 // - `run(module, opts) -> Promise<Report>`: creates a fresh same-origin iframe
-//   at `vs/land-test/harness.html` (clean realm, fresh module cache), calls the
-//   runner in that frame with `opts`, removes the iframe, and resolves with the
-//   JSON report. It never rejects: an invalid module id, a missing harness, a
-//   blocked frame or a timeout resolves with `state: "errored"` and `error`
-//   naming the cause. `opts`: `{ grep?, case_timeout_ms?, timeout_ms? }`;
-//   `timeout_ms` defaults to 60000 and bounds the whole run.
+//   at `vs/land-test/harness.html` (clean realm, fresh Mocha instance, fresh
+//   module cache), calls the runner in that frame with `opts`, removes the
+//   iframe, and resolves with the JSON report. It never rejects: an invalid
+//   module id, a missing harness, a blocked frame or a timeout resolves with
+//   `state: "errored"` and `error` naming the cause. `opts`: `{ grep?,
+//   case_timeout_ms?, timeout_ms?, include_tests? }`; `timeout_ms` defaults to
+//   60000 and bounds the whole run. The workbench's product/package JSON
+//   globals are forwarded to the fresh realm when present.
 // - `inventory() -> Promise<Manifest>`: fetches `vs/land-test/manifest.json`
 //   (written by Rest's test stage) and caches it.
 // - `last() -> Report | null`: the last report produced by `run`.
@@ -186,7 +188,28 @@ export async function run(module, opts = {}) {
 		}
 
 		const report = await withTimeout(
-			Promise.resolve().then(() => runner(clean, { ...opts, nonce })),
+			Promise.resolve().then(() => {
+				/** @type {Record<string, unknown>} */
+				const runnerOptions = { ...opts, nonce };
+				const product = globalThis._VSCODE_PRODUCT_JSON;
+				const packageJson = globalThis._VSCODE_PACKAGE_JSON;
+
+				// The iframe is a new realm; hand it the workbench's
+				// metadata so product.ts sees the same configuration.
+				if (
+					product &&
+					typeof product === "object" &&
+					packageJson &&
+					typeof packageJson === "object"
+				) {
+					runnerOptions.env = {
+						package: packageJson,
+						product,
+					};
+				}
+
+				return runner(clean, runnerOptions);
+			}),
 
 			limit,
 

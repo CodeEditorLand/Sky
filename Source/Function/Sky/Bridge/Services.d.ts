@@ -166,6 +166,26 @@ interface CelServicesProbe {
 		containerSample?: string[];
 		viewSample?: string[];
 	};
+	AiSettingsSearch?: unknown;
+	ApplyTestCoverage?: unknown;
+	ConfigurationResolver?: unknown;
+	DataChannel?: unknown;
+	DataChannelService?: unknown;
+	EditorResolver?: unknown;
+	IFileCoverage?: unknown;
+	InlineCompletionsUnification?: unknown;
+	InlineCompletionsUnificationService?: unknown;
+	LinkPresentation?: unknown;
+	LinkPresentationService?: unknown;
+	LiveTestResult?: unknown;
+	ObservableValue?: unknown;
+	ProblemMatcherRegistry?: unknown;
+	Range?: unknown;
+	TestCoverage?: unknown;
+	TestLiveTestResult?: unknown;
+	Title?: unknown;
+	UndoRedo?: unknown;
+	observableValue?: unknown;
 }
 /** The subset of `ITextFileService` the Sky bridge calls to save by URI. */
 interface CelTextFileServiceLike {

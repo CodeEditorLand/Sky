@@ -32,6 +32,8 @@ import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { TauriInvoke } from "../../Polyfill/Tauri.js";
 
+import { IsNativeExtensionHostRpc } from "./NativeExtensionHostRpc.js";
+
 import { Relay } from "./Relay.js";
 
 import { CreateKeyedRetryQueue } from "./ServiceReadiness.js";
@@ -1291,7 +1293,7 @@ const ScheduleTaskReconnectFallback = (TaskSvc: any): void => {
 /** Installs the task-service bootstrap and terminal launch adapter; returns whether the services were present. */
 export const InstallTaskServiceBootstrap = (): boolean => {
 	try {
-		if ((globalThis as any).__LAND_EXTHOST_NATIVE_RPC__ === true) {
+		if (IsNativeExtensionHostRpc()) {
 			// Stock MainThreadTask owns task-system registration and reconnect
 			// once extension-host RPC is live; skip private-field patches.
 			return true;

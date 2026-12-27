@@ -49,8 +49,9 @@ import ResolveRoute from "../Wind/Source/Configuration/Route/Resolve/ResolveRout
 import { ChannelRouteTier } from "../Wind/Source/IPC/ChannelRouteMap";
 
 // Generated complete prefix → tier dispatch helper (capability projection plus
-// the Mountain-owned pins), shared with the knowledge DCE machine
-// (`Script/KnowledgeDce.mjs`) so `__LAND_ROUTE_DISPATCH__` and the machine's
+// the Mountain-owned pins), shared with the Rust knowledge DCE machine
+// (`Maintain`'s `KnowledgeDce` in `Element/Maintain/Configuration/Source/
+// KnowledgeDce/`) so `__LAND_ROUTE_DISPATCH__` and the machine's
 // `RouteDispatch` plan cannot drift.
 import { RouteDispatchOf } from "../Wind/Source/Service/TauriMainProcessService/Tier/Generated/RouteDispatch";
 
@@ -116,6 +117,24 @@ const BakedBundledVariant = RestBundleState
 	: BundledVariantFor(BakedVariant, process.env);
 
 const BakedPages = PagesFor(process.env);
+
+// Shell pages whose boot graph loads Wind's preload/Install, which is the only
+// code that sets `globalThis.__LAND_EXTHOST_NATIVE_RPC__ = true` at runtime.
+const NativeRpcShellPages: ReadonlySet<string> = new Set([
+	"Electron",
+	"Mountain",
+	"BrowserProxy",
+	"Bundled/Electron",
+]);
+
+// Native extension-host RPC can only become active in a page that loads Wind's
+// preload: the Tauri/Electron/BrowserProxy shells, the bundled Electron page,
+// and an electron manifest. Every other emitted page (Browser/Node shells,
+// bundled browser/sessions/workbench pages, browser manifests) can never set
+// the flag, so the define below bakes `false` for them.
+const NativeRpcPossible =
+	BakedPages.some((Page) => NativeRpcShellPages.has(Page)) ||
+	RestBundleState?.Manifest.variant === "electron";
 
 // Static route-prefix → tier table: `_RouteTier.ts` would otherwise build it
 // from `ChannelRouteTier` + the resolved route tiers at module load.
@@ -1000,6 +1019,19 @@ export default defineConfig({
 			__LAND_SHELL__: JSON.stringify(BakedRoute.Shell),
 
 			__LAND_TAURI__: JSON.stringify(BakedRoute.Shell === "Tauri"),
+
+			// Wind's preload/Install sets `__LAND_EXTHOST_NATIVE_RPC__ = true` on
+			// `globalThis` at runtime after it installs the native Cocoon-backed
+			// extension-host RPC. When no emitted page loads that preload the
+			// flag can never be true, so bake `false` and let the bridge
+			// installers fold their native-RPC guards (and drop the legacy-shim
+			// branches). Tauri/Electron/BrowserProxy pages omit the define and
+			// keep the runtime read in `Bridge/NativeExtensionHostRpc.ts`.
+			...(NativeRpcPossible
+				? {}
+				: {
+						__LAND_EXTHOST_NATIVE_RPC__: JSON.stringify(false),
+					}),
 
 			__LAND_BUNDLE__: JSON.stringify(BakedBundle),
 

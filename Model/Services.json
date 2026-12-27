@@ -1402,6 +1402,203 @@
 						"SourceSha256": "b479051d00f57c9b3f47014b35d4dd66526b702b235c02bccf26cdd3e577bbd2"
 					},
 					"FactMember": null
+				},
+				{
+					"Name": "AiSettingsSearch",
+					"TS": "\tAiSettingsSearch?: unknown;",
+					"Fact": {
+						"Table": "services",
+						"ID": "IAiSettingsSearchService",
+						"Symbol": "IAiSettingsSearchService",
+						"Module": "vs/workbench/services/aiSettingsSearch/common/aiSettingsSearch.ts",
+						"Line": 11,
+						"SourceSha256": "f763bcd8e8daea67da6ca4ffab1221f89c9a43d85497d601c3c80f4791f2f7f8"
+					},
+					"FactMember": null
+				},
+				{
+					"Name": "ApplyTestCoverage",
+					"TS": "\tApplyTestCoverage?: unknown;",
+					"Fact": null,
+					"FactMember": null
+				},
+				{
+					"Name": "ConfigurationResolver",
+					"TS": "\tConfigurationResolver?: unknown;",
+					"Fact": {
+						"Table": "services",
+						"ID": "configurationResolverService",
+						"Symbol": "IConfigurationResolverService",
+						"Module": "vs/workbench/services/configurationResolver/common/configurationResolver.ts",
+						"Line": 14,
+						"SourceSha256": "ca94ac5981d404024229dd2d8943f43401cded5762714e64d348882ad40396c5"
+					},
+					"FactMember": null
+				},
+				{
+					"Name": "DataChannel",
+					"TS": "\tDataChannel?: unknown;",
+					"Fact": {
+						"Table": "services",
+						"ID": "dataChannelService",
+						"Symbol": "IDataChannelService",
+						"Module": "vs/platform/dataChannel/common/dataChannel.ts",
+						"Line": 12,
+						"SourceSha256": "e0a9994cee000a0b7cf2e22ab6f3a46b91be976861427f334109aae3bb79c333"
+					},
+					"FactMember": null
+				},
+				{
+					"Name": "DataChannelService",
+					"TS": "\tDataChannelService?: unknown;",
+					"Fact": {
+						"Table": "services",
+						"ID": "dataChannelService",
+						"Symbol": "IDataChannelService",
+						"Module": "vs/platform/dataChannel/common/dataChannel.ts",
+						"Line": 12,
+						"SourceSha256": "e0a9994cee000a0b7cf2e22ab6f3a46b91be976861427f334109aae3bb79c333"
+					},
+					"FactMember": null
+				},
+				{
+					"Name": "EditorResolver",
+					"TS": "\tEditorResolver?: unknown;",
+					"Fact": {
+						"Table": "services",
+						"ID": "editorResolverService",
+						"Symbol": "IEditorResolverService",
+						"Module": "vs/workbench/services/editor/common/editorResolverService.ts",
+						"Line": 26,
+						"SourceSha256": "3d8b5661ed7a2ce14cf91437a9e655f4b6fe5573c36724e42403382ee488c59d"
+					},
+					"FactMember": null
+				},
+				{
+					"Name": "IFileCoverage",
+					"TS": "\tIFileCoverage?: unknown;",
+					"Fact": null,
+					"FactMember": null
+				},
+				{
+					"Name": "InlineCompletionsUnification",
+					"TS": "\tInlineCompletionsUnification?: unknown;",
+					"Fact": {
+						"Table": "services",
+						"ID": "inlineCompletionsUnificationService",
+						"Symbol": "IInlineCompletionsUnificationService",
+						"Module": "vs/workbench/services/inlineCompletions/common/inlineCompletionsUnification.ts",
+						"Line": 20,
+						"SourceSha256": "d1fca51f080ec8245a44c88b680f3c4191c29e67ebb954e69934c1f7cc1a02dc"
+					},
+					"FactMember": null
+				},
+				{
+					"Name": "InlineCompletionsUnificationService",
+					"TS": "\tInlineCompletionsUnificationService?: unknown;",
+					"Fact": {
+						"Table": "services",
+						"ID": "inlineCompletionsUnificationService",
+						"Symbol": "IInlineCompletionsUnificationService",
+						"Module": "vs/workbench/services/inlineCompletions/common/inlineCompletionsUnification.ts",
+						"Line": 20,
+						"SourceSha256": "d1fca51f080ec8245a44c88b680f3c4191c29e67ebb954e69934c1f7cc1a02dc"
+					},
+					"FactMember": null
+				},
+				{
+					"Name": "LinkPresentation",
+					"TS": "\tLinkPresentation?: unknown;",
+					"Fact": {
+						"Table": "services",
+						"ID": "linkPresentationService",
+						"Symbol": "ILinkPresentationService",
+						"Module": "vs/platform/dataChannel/common/dataChannel.ts",
+						"Line": 31,
+						"SourceSha256": "e0a9994cee000a0b7cf2e22ab6f3a46b91be976861427f334109aae3bb79c333"
+					},
+					"FactMember": null
+				},
+				{
+					"Name": "LinkPresentationService",
+					"TS": "\tLinkPresentationService?: unknown;",
+					"Fact": {
+						"Table": "services",
+						"ID": "linkPresentationService",
+						"Symbol": "ILinkPresentationService",
+						"Module": "vs/platform/dataChannel/common/dataChannel.ts",
+						"Line": 31,
+						"SourceSha256": "e0a9994cee000a0b7cf2e22ab6f3a46b91be976861427f334109aae3bb79c333"
+					},
+					"FactMember": null
+				},
+				{
+					"Name": "LiveTestResult",
+					"TS": "\tLiveTestResult?: unknown;",
+					"Fact": null,
+					"FactMember": null
+				},
+				{
+					"Name": "ObservableValue",
+					"TS": "\tObservableValue?: unknown;",
+					"Fact": null,
+					"FactMember": null
+				},
+				{
+					"Name": "ProblemMatcherRegistry",
+					"TS": "\tProblemMatcherRegistry?: unknown;",
+					"Fact": null,
+					"FactMember": null
+				},
+				{
+					"Name": "Range",
+					"TS": "\tRange?: unknown;",
+					"Fact": null,
+					"FactMember": null
+				},
+				{
+					"Name": "TestCoverage",
+					"TS": "\tTestCoverage?: unknown;",
+					"Fact": null,
+					"FactMember": null
+				},
+				{
+					"Name": "TestLiveTestResult",
+					"TS": "\tTestLiveTestResult?: unknown;",
+					"Fact": null,
+					"FactMember": null
+				},
+				{
+					"Name": "Title",
+					"TS": "\tTitle?: unknown;",
+					"Fact": {
+						"Table": "services",
+						"ID": "titleService",
+						"Symbol": "ITitleService",
+						"Module": "vs/workbench/services/title/browser/titleService.ts",
+						"Line": 11,
+						"SourceSha256": "66a0d3dbeb6bbe4771b791c334096f67821e28843338f53d545cb58e7541db1d"
+					},
+					"FactMember": null
+				},
+				{
+					"Name": "UndoRedo",
+					"TS": "\tUndoRedo?: unknown;",
+					"Fact": {
+						"Table": "services",
+						"ID": "undoRedoService",
+						"Symbol": "IUndoRedoService",
+						"Module": "vs/platform/undoRedo/common/undoRedo.ts",
+						"Line": 10,
+						"SourceSha256": "4dec7d09a00032a0702ecb815223b4bf78fc8705bbf26b4896b64d52e82a5b75"
+					},
+					"FactMember": null
+				},
+				{
+					"Name": "observableValue",
+					"TS": "\tobservableValue?: unknown;",
+					"Fact": null,
+					"FactMember": null
 				}
 			]
 		},

@@ -4,8 +4,9 @@
  * ## Contract
  *
  * - `CreateServiceGate(<Options>) -> <Gate>`: readiness is derived once from `Ready` (or the `Requires` key list) and evaluated against the live `__CEL_SERVICES__` bag at dispatch time. `WhenReady(<Apply>, <Key>?)` runs `<Apply>` immediately when the gate is ready and has no backlog; otherwise it queues the call. Queued calls run in FIFO order, except that a keyed call replaces the earlier pending call with the same key in place (latest payload wins). The queue drains on `cel:services-ready` / `cel:workbench-ready` and on a bounded poll (`RetryMs`, default 50 ms; `MaxRetries`, default 400). One rejected call never drops the rest. A call returning `false` is retained for the next attempt; `void`/`true` is dropped.
+ * - `CreateServiceGate(<Options>) -> <Gate>`: readiness is derived once from `Ready` (or the `Requires` key list) and evaluated against the live `__CEL_SERVICES__` bag at dispatch time. `WhenReady(<Apply>, <Key>?)` runs `<Apply>` immediately when the gate is ready and has no backlog; otherwise it queues the call. Queued calls run in FIFO order, except that a keyed call replaces the earlier pending call with the same key in place (latest payload wins). The queue drains on `cel:services-ready` / `cel:workbench-ready` and on a bounded poll (`RetryMs`, default 50 ms; `MaxRetries`, default 400). One rejected call never drops the rest. A call returning `false` is retained for the next attempt; `void`/`true` is dropped. The pending queue is bounded (`MaxPending`, default 4096; `Overflow`, default `"DropOldest"`) and `Stats()` returns a typed snapshot of the actor counters (enqueued, coalesced, applied, retained, failed, cancelled, dropped, poll attempts, pending).
  * - `WaitForServices(<Options>) -> Promise<Resolved | undefined>`: checks immediately, on the ready events and on a bounded poll; resolves once `Resolve` returns a defined value, or `undefined` after `TimeoutMs`. Always removes its listeners and timers.
- * - `CreateKeyedRetryQueue(<Options>) -> <Queue>`: latest-value queue for per-resource readiness (tree-view create options and data-provider attach). `Set(<Key>, <Value>)` retries immediately and resets the attempt budget; `Retry()` re-applies every entry and drops the ones whose `TryApply` returns `true`; `Delete(<Key>)` drops one entry; `Dispose()` clears the timer, the queue and the ready-event listeners.
+ * - `CreateKeyedRetryQueue(<Options>) -> <Queue>`: latest-value queue for per-resource readiness (tree-view create options and data-provider attach). `Set(<Key>, <Value>)` retries immediately and resets the attempt budget; `Retry()` re-applies every entry and drops the ones whose `TryApply` returns `true`; `Delete(<Key>)` drops one entry; `Dispose()` clears the timer, the queue and the ready-event listeners. Keys are bounded (`MaxKeys`, default 4096; `Overflow`, default `"DropOldest"`) and `Stats()` returns the same kind of typed counters.
  * - `OnServicesReady(<Callback>, <Options>?) -> () => void`: subscribes to the ready events (`READY_EVENTS` by default, or the supplied `Events`) and returns a cleanup function. `Once` defaults to `true`.
  * - `DisposeServiceGates()`: disposes every gate created by `CreateServiceGate`. The bridge cleanup calls it and a one-shot `pagehide` listener calls it as a safety net.
  *
@@ -116,6 +117,39 @@ export const ServicesHave = (Services: unknown, ...Keys: string[]): boolean => {
 /** Result of one `WhenReady` apply: `false` keeps the call queued for a retry. */
 export type GateApply = () => boolean | void;
 
+/** Overflow policy once a bounded pending queue reaches its capacity. */
+export type QueueOverflow = "DropOldest" | "DropNewest";
+
+/** Typed counter snapshot for one service gate (monotonic except `Pending`). */
+export interface ServiceGateStats {
+	/** Calls currently waiting in the queue. */
+	readonly Pending: number;
+
+	/** Calls admitted to the pending queue. */
+	readonly Enqueued: number;
+
+	/** Keyed calls that replaced a queued/older call for the same key. */
+	readonly Coalesced: number;
+
+	/** Apply runs that returned `void`/`true`. */
+	readonly Applied: number;
+
+	/** Apply runs that returned `false` and were retained for a retry. */
+	readonly Retained: number;
+
+	/** Apply runs that threw (dropped after the failure is isolated). */
+	readonly Failed: number;
+
+	/** Pending calls dropped through `Cancel`, a keyed supersede or `Dispose`. */
+	readonly Cancelled: number;
+
+	/** Pending calls evicted/refused by the bounded queue. */
+	readonly Dropped: number;
+
+	/** Poll timer ticks run by this gate. */
+	readonly PollAttempts: number;
+}
+
 /** Options for `CreateServiceGate`. */
 export interface ServiceGateOptions<T = any> {
 	/** Read the live services bag at readiness-check time. */
@@ -135,6 +169,12 @@ export interface ServiceGateOptions<T = any> {
 
 	/** Maximum poll attempts; default 400. `0` disables polling. */
 	MaxRetries?: number;
+
+	/** Maximum pending calls before overflow; default 4096. `0` or `Infinity` disables the bound. */
+	MaxPending?: number;
+
+	/** Which call to drop at capacity; default `"DropOldest"`. */
+	Overflow?: QueueOverflow;
 
 	/** Explicit event target (tests / non-DOM hosts); defaults to `window` then `globalThis`. */
 	Target?: ReadyEventTarget | null;
@@ -162,6 +202,9 @@ export interface ServiceGate<T = any> {
 
 	/** Number of queued calls. */
 	PendingCount(): number;
+
+	/** Typed snapshot of the gate's queue and outcome counters. */
+	Stats(): ServiceGateStats;
 }
 
 /** Gates created by `CreateServiceGate`, disposed together on bridge cleanup. */
@@ -215,6 +258,12 @@ export const CreateServiceGate = <T = any>(
 
 	const MaxRetries = Options.MaxRetries ?? 400;
 
+	const MaxPending = Options.MaxPending ?? 4096;
+
+	const Overflow: QueueOverflow = Options.Overflow ?? "DropOldest";
+
+	const Bounded = Number.isFinite(MaxPending) && MaxPending > 0;
+
 	const Requires = Options.Requires ?? [];
 
 	type Entry = { Key?: string; Apply: GateApply };
@@ -228,6 +277,24 @@ export const CreateServiceGate = <T = any>(
 	let RemoveListeners: (() => void) | undefined;
 
 	let Disposed = false;
+
+	const Counters = {
+		Applied: 0,
+
+		Cancelled: 0,
+
+		Coalesced: 0,
+
+		Dropped: 0,
+
+		Enqueued: 0,
+
+		Failed: 0,
+
+		PollAttempts: 0,
+
+		Retained: 0,
+	};
 
 	/** Read the live services bag without throwing. */
 	const Read = (): T | null | undefined => {
@@ -323,6 +390,8 @@ export const CreateServiceGate = <T = any>(
 		Timer = setInterval(() => {
 			Attempts += 1;
 
+			Counters.PollAttempts += 1;
+
 			Flush();
 
 			if (Pending.length === 0 || Attempts > MaxRetries) {
@@ -339,11 +408,27 @@ export const CreateServiceGate = <T = any>(
 			if (Existing) {
 				Existing.Apply = Apply;
 
+				Counters.Coalesced += 1;
+
 				return;
 			}
 		}
 
+		if (Bounded && Pending.length >= MaxPending) {
+			if (Overflow === "DropNewest") {
+				Counters.Dropped += 1;
+
+				return;
+			}
+
+			Pending.shift();
+
+			Counters.Dropped += 1;
+		}
+
 		Pending.push({ Apply, Key });
+
+		Counters.Enqueued += 1;
 	};
 
 	/** Drain the queue in order when the gate is ready. */
@@ -366,8 +451,16 @@ export const CreateServiceGate = <T = any>(
 
 		for (const Entry of Batch) {
 			try {
-				if (Entry.Apply() === false) Retained.push(Entry);
+				if (Entry.Apply() === false) {
+					Counters.Retained += 1;
+
+					Retained.push(Entry);
+				} else {
+					Counters.Applied += 1;
+				}
 			} catch {
+				Counters.Failed += 1;
+
 				/* one rejected payload must not drop the rest */
 			}
 		}
@@ -393,8 +486,14 @@ export const CreateServiceGate = <T = any>(
 			// older queued call for the same key.
 			if (Apply() !== false) {
 				for (let Index = Pending.length - 1; Index >= 0; Index -= 1) {
-					if (Pending[Index]!.Key === Key) Pending.splice(Index, 1);
+					if (Pending[Index]!.Key === Key) {
+						Pending.splice(Index, 1);
+
+						Counters.Coalesced += 1;
+					}
 				}
+
+				Counters.Applied += 1;
 
 				if (Pending.length === 0) {
 					StopTimer();
@@ -405,7 +504,13 @@ export const CreateServiceGate = <T = any>(
 				return;
 			}
 		} else if (Ready && Pending.length === 0) {
-			if (Apply() !== false) return;
+			if (Apply() !== false) {
+				Counters.Applied += 1;
+
+				return;
+			}
+
+			Counters.Retained += 1;
 		}
 
 		Enqueue(Apply, Key);
@@ -418,7 +523,11 @@ export const CreateServiceGate = <T = any>(
 	/** Drop the pending call for one key. */
 	const Cancel = (Key: string): void => {
 		for (let Index = Pending.length - 1; Index >= 0; Index -= 1) {
-			if (Pending[Index]!.Key === Key) Pending.splice(Index, 1);
+			if (Pending[Index]!.Key === Key) {
+				Pending.splice(Index, 1);
+
+				Counters.Cancelled += 1;
+			}
 		}
 
 		if (Pending.length === 0) {
@@ -433,6 +542,8 @@ export const CreateServiceGate = <T = any>(
 		if (Disposed) return;
 
 		Disposed = true;
+
+		Counters.Cancelled += Pending.length;
 
 		Pending.length = 0;
 
@@ -455,6 +566,12 @@ export const CreateServiceGate = <T = any>(
 		PendingCount: () => Pending.length,
 
 		Read,
+
+		Stats: () => ({
+			...Counters,
+
+			Pending: Pending.length,
+		}),
 
 		WhenReady,
 	};
@@ -577,11 +694,47 @@ export interface KeyedRetryQueueOptions<Value = any> {
 	/** Maximum retries after the last `Set`/`Delete`; default 40. */
 	MaxRetries?: number;
 
+	/** Maximum pending keys before overflow; default 4096. `0` or `Infinity` disables the bound. */
+	MaxKeys?: number;
+
+	/** Which key to drop at capacity; default `"DropOldest"`. */
+	Overflow?: QueueOverflow;
+
 	/** Ready events that trigger an immediate retry; defaults to `READY_EVENTS`. */
 	Events?: readonly string[];
 
 	/** Explicit event target; defaults to `window` then `globalThis`. */
 	Target?: ReadyEventTarget | null;
+}
+
+/** Typed counter snapshot for one keyed retry queue (monotonic except `Pending`). */
+export interface KeyedRetryQueueStats {
+	/** Values currently waiting in the queue. */
+	readonly Pending: number;
+
+	/** `Set` calls that stored a new key. */
+	readonly Submitted: number;
+
+	/** `Set` calls that replaced an existing key (latest value wins). */
+	readonly Replaced: number;
+
+	/** Retry runs whose `TryApply` returned `true` and dropped the entry. */
+	readonly Applied: number;
+
+	/** Retry runs whose `TryApply` threw. */
+	readonly Failed: number;
+
+	/** Entries removed through `Delete`. */
+	readonly Deleted: number;
+
+	/** Entries evicted/refused by the bounded queue. */
+	readonly Dropped: number;
+
+	/** Entries removed through `Clear` or `Dispose`. */
+	readonly Cleared: number;
+
+	/** Retry sweeps run while work was pending. */
+	readonly Retries: number;
 }
 
 /** Handle returned by `CreateKeyedRetryQueue`. */
@@ -603,6 +756,9 @@ export interface KeyedRetryQueue<Value = any> {
 
 	/** Number of pending values. */
 	Size(): number;
+
+	/** Typed snapshot of the queue's counters. */
+	Stats(): KeyedRetryQueueStats;
 }
 
 /**
@@ -617,6 +773,12 @@ export const CreateKeyedRetryQueue = <Value = any>(
 
 	const MaxRetries = Options.MaxRetries ?? 40;
 
+	const MaxKeys = Options.MaxKeys ?? 4096;
+
+	const Overflow: QueueOverflow = Options.Overflow ?? "DropOldest";
+
+	const Bounded = Number.isFinite(MaxKeys) && MaxKeys > 0;
+
 	const Events = Options.Events ?? READY_EVENTS;
 
 	let Timer: ReturnType<typeof setTimeout> | undefined;
@@ -626,6 +788,24 @@ export const CreateKeyedRetryQueue = <Value = any>(
 	let RemoveListeners: (() => void) | undefined;
 
 	let Disposed = false;
+
+	const Counters = {
+		Applied: 0,
+
+		Cleared: 0,
+
+		Deleted: 0,
+
+		Dropped: 0,
+
+		Failed: 0,
+
+		Replaced: 0,
+
+		Retries: 0,
+
+		Submitted: 0,
+	};
 
 	/** Stop the retry timer and reset its attempt budget. */
 	const StopTimer = (): void => {
@@ -690,16 +870,24 @@ export const CreateKeyedRetryQueue = <Value = any>(
 	const Retry = (): void => {
 		if (Disposed || Pending.size === 0) return;
 
+		Counters.Retries += 1;
+
 		for (const [Key, Value] of Array.from(Pending)) {
 			let Applied = false;
 
 			try {
 				Applied = Options.TryApply(Key, Value) === true;
 			} catch {
+				Counters.Failed += 1;
+
 				Applied = false;
 			}
 
-			if (Applied) Pending.delete(Key);
+			if (Applied) {
+				Counters.Applied += 1;
+
+				Pending.delete(Key);
+			}
 		}
 
 		if (Pending.size === 0) {
@@ -725,6 +913,26 @@ export const CreateKeyedRetryQueue = <Value = any>(
 	const Set = (Key: string, Value: Value): void => {
 		if (Disposed) return;
 
+		if (Pending.has(Key)) {
+			Counters.Replaced += 1;
+		} else {
+			if (Bounded && Pending.size >= MaxKeys) {
+				if (Overflow === "DropNewest") {
+					Counters.Dropped += 1;
+
+					return;
+				}
+
+				const Oldest = Pending.keys().next().value;
+
+				if (Oldest !== undefined) Pending.delete(Oldest);
+
+				Counters.Dropped += 1;
+			}
+
+			Counters.Submitted += 1;
+		}
+
 		Pending.set(Key, Value);
 
 		Attempts = 0;
@@ -736,7 +944,7 @@ export const CreateKeyedRetryQueue = <Value = any>(
 
 	/** Drop one pending value. */
 	const Delete = (Key: string): void => {
-		Pending.delete(Key);
+		if (Pending.delete(Key)) Counters.Deleted += 1;
 
 		if (Pending.size === 0) {
 			StopTimer();
@@ -747,6 +955,8 @@ export const CreateKeyedRetryQueue = <Value = any>(
 
 	/** Drop every pending value, timer and listener. */
 	const Clear = (): void => {
+		Counters.Cleared += Pending.size;
+
 		Pending.clear();
 
 		StopTimer();
@@ -759,6 +969,8 @@ export const CreateKeyedRetryQueue = <Value = any>(
 		if (Disposed) return;
 
 		Disposed = true;
+
+		Counters.Cleared += Pending.size;
 
 		Pending.clear();
 
@@ -779,6 +991,12 @@ export const CreateKeyedRetryQueue = <Value = any>(
 		Set,
 
 		Size: () => Pending.size,
+
+		Stats: () => ({
+			...Counters,
+
+			Pending: Pending.size,
+		}),
 	};
 };
 

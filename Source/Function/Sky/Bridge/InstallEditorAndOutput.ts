@@ -32,6 +32,8 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import ToMountain from "./Diagnostic.js";
 
+import { IsNativeExtensionHostRpc } from "./NativeExtensionHostRpc.js";
+
 import { Relay } from "./Relay.js";
 
 import { CreateServiceGate } from "./ServiceReadiness.js";
@@ -831,7 +833,7 @@ export default async (Dependencies: {
 		async ({ RequestIdentifier, Payload }: any) => {
 			if (!RequestIdentifier) return;
 
-			if ((globalThis as any).__LAND_EXTHOST_NATIVE_RPC__ === true) {
+			if (IsNativeExtensionHostRpc()) {
 				void ResolveUIRequest(RequestIdentifier, true);
 
 				return;
@@ -1435,7 +1437,7 @@ export default async (Dependencies: {
 	// Fire-and-forget sibling of `sky://workspace/applyEdit` - same
 	// IBulkEditService / direct-model apply path, no round-trip resolve.
 	await Register(SkyEvent.EditorApplyEdits, async ({ edits }: any) => {
-		if ((globalThis as any).__LAND_EXTHOST_NATIVE_RPC__ === true) return;
+		if (IsNativeExtensionHostRpc()) return;
 
 		if (!Array.isArray(edits) || !edits.length) return;
 

@@ -29,6 +29,8 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import ToMountain from "./Diagnostic.js";
 
+import { IsNativeExtensionHostRpc } from "./NativeExtensionHostRpc.js";
+
 import { OnServicesReady } from "./ServiceReadiness.js";
 
 /**
@@ -368,7 +370,7 @@ export default async (Dependencies: {
 }): Promise<void> => {
 	const { Register, GetServices, Invoke } = Dependencies;
 
-	const NativeRpc = (globalThis as any).__LAND_EXTHOST_NATIVE_RPC__ === true;
+	const NativeRpc = IsNativeExtensionHostRpc();
 
 	// ---- setDecorations (apply ranges to a decoration type) ----
 	// Mountain emits this when an extension calls

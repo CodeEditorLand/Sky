@@ -22,6 +22,8 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import ToMountain from "./Diagnostic.js";
 
+import { IsNativeExtensionHostRpc } from "./NativeExtensionHostRpc.js";
+
 import { CreateServiceGate } from "./ServiceReadiness.js";
 
 /** The invoke shape this installer uses. */
@@ -102,7 +104,7 @@ export default async (Dependencies: {
 	// `sky://command/execute` to the workbench's `vscode:runAction` listener.
 	// Registering this handler as well would execute every such command
 	// twice, so only the command-catalogue handlers below run in that mode.
-	const NativeRpc = (globalThis as any).__LAND_EXTHOST_NATIVE_RPC__ === true;
+	const NativeRpc = IsNativeExtensionHostRpc();
 
 	if (!NativeRpc) {
 		await GatedRegister(

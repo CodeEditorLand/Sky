@@ -25,11 +25,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import InstallCommands from "../Source/Function/Sky/Bridge/InstallCommands.js";
 
-import {
-	CreateFakeBridge,
-	Flush,
-	InstallFakeServices,
-} from "./FakeBridge.js";
+import { CreateFakeBridge, Flush, InstallFakeServices } from "./FakeBridge.js";
 
 const Install = async (Services: Record<string, unknown>) => {
 	InstallFakeServices(Services);
@@ -67,7 +63,9 @@ describe("Sky command bridge behavior", () => {
 
 		expect(Execute).toHaveBeenCalledWith(
 			"workbench.action.files.save",
+
 			"one",
+
 			2,
 		);
 
@@ -82,7 +80,10 @@ describe("Sky command bridge behavior", () => {
 		});
 
 		await Bridge.Emit("sky://command/execute", {
-			Payload: { args: { single: true }, id: "workbench.action.openSettings" },
+			Payload: {
+				args: { single: true },
+				id: "workbench.action.openSettings",
+			},
 			RequestIdentifier: "req-1",
 		});
 
@@ -90,6 +91,7 @@ describe("Sky command bridge behavior", () => {
 
 		expect(Execute).toHaveBeenCalledWith(
 			"workbench.action.openSettings",
+
 			{ single: true },
 		);
 

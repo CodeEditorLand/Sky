@@ -374,7 +374,7 @@ describe("InstallSimpleRelays NotificationShow fallbacks", () => {
 			}),
 		);
 
-		Show({ message: "Saved", source: "Plain Source", severity: "info" });
+		Show({ message: "Saved", severity: "info", source: "Plain Source" });
 
 		expect(Notify).toHaveBeenLastCalledWith(
 			expect.objectContaining({ source: "Plain Source" }),
@@ -654,7 +654,10 @@ describe("InstallUIRequests message fallbacks", () => {
 				Options: {
 					Actions: [{ title: "OK" }],
 
-					source: { identifier: { value: "pub.ext" }, label: "My Ext" },
+					source: {
+						identifier: { value: "pub.ext" },
+						label: "My Ext",
+					},
 				},
 
 				Severity: "info",

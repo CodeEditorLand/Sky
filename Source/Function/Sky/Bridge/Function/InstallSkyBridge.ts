@@ -20,7 +20,7 @@
  * - Installs the comment-state mirror and viewlet bridge through `Bridge/InstallComments.ts`: `sky://comments/threads-changed` updates an in-memory controller/thread mirror, fans out `cel:comments:threads-changed`, and (when `__CEL_SERVICES__.Comment`/`CommentService` exposes `ICommentService`) registers bridge controllers and applies `updateComments` so the workbench Comments viewlet paints the mirrored threads. `revealThread` becomes the active/current thread; pre-install state is replayed by fetching Mountain's `sky:comments:snapshot` command on install and `cel:services-ready` (`CommentLoaded` -> `Synced`), and a local `__CEL_COMMENTS_SEED__`/`cel:comments:seed` seed remains supported.
  * - Installs the notebook lifecycle mirror through `Bridge/InstallNotebooks.ts`: `sky://notebook/opened`, `sky://notebook/closed` and `sky://notebook/cell-status-bar` fan out as `cel:notebook:*` DOM events, a `cel:notebook:close` DOM event forwards `{ uri }` to Mountain's `sky:notebook:closed` IPC command, and the installer binds opened notebooks to the workbench notebook services exposed on `__CEL_SERVICES__` and drives save/kernel-source-action/variable/renderer-message requests through Mountain's `sky:notebook:*` IPC commands. `sky://notebook/editor-properties-changed` and `sky://notebook/document-changed` are forwarded to Cocoon (`ExtHostNotebookEditors$acceptEditorPropertiesChanged`/`$acceptEditorViewColumns`, `ExtHostNotebookDocuments$acceptModelChanged`), and workbench `INotebookEditor` selection/visible-range listeners forward directly. The kernel channels `sky://notebook/kernel-registered`/`kernel-updated`/`kernel-removed`/`kernel-affinity` register and update workbench kernels through `INotebookKernelService` (`NotebookKernel`/`NotebookKernelService`), forward execute/cancel to `ExtHostNotebookKernels$executeCells`/`$cancelCells`, mirror selection through `$acceptNotebookAssociation`, and apply kind 8/9 output `rawEvents` to the workbench notebook model.
  * - Also runs the shipped icon-theme fallback through `Bridge/InstallIconThemes.ts`: when the workbench `fileIconThemeRegistry` / `productIconThemeRegistry` have no contributions, it reads the shipped theme extensions' `package.json` from the on-disk built-in extensions root and appends their `contributes.iconThemes` / `contributes.productIconThemes` through the registry's own `onThemes`, then restores the configured theme. Non-fatal and skipped when the extension registry already registered that extension.
- * - Sets `window.__CEL_SKY_BRIDGE_CLEANUP__`, which unlistens every registered channel, and calls it on `pagehide` (`unload` is blocked by the Permissions Policy).
+ * - Sets `window.__CEL_SKY_BRIDGE_CLEANUP__`, which unlistens every registered channel, and calls it on `pagehide` (`unload` is blocked by the Permissions Policy). The cleanup pass sets `window.__LAND_FORCE_POSTMESSAGE_IPC__ = true` so Tauri's IPC script routes the synchronous unlisten burst through the postMessage transport instead of starting fetches that the navigation aborts.
  * - `RendererBridge` (`TauriBridge` default, `gRPCBridge` for
  *   `Transport=VineGRPC|VineGRPCWeb`, `BrowserBridge` for a browser route
  *   without Tauri/gRPC) is selected at route time by `SelectRendererBridge`
@@ -1427,8 +1427,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 
 			(async () => (await import("../BuildOpenArg.js")).default)(),
 
-			(async () =>
-				(await import("../OutputChannels.js")).default())(),
+			(async () => (await import("../OutputChannels.js")).default())(),
 
 			(async () => (await import("../ApplyHTMLToWebView.js")).default)(),
 		]);
@@ -2157,9 +2156,31 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		})();
 	}
 
-	// Cleanup helper (call on Tauri window close)
-	(window as any).__CEL_SKY_BRIDGE_CLEANUP__ = () =>
-		Cleanups.forEach((F) => F());
+	// Cleanup helper (call on Tauri window close). During `pagehide` the
+	// document is being torn down, so the async fetch-based IPC transport is
+	// aborted by navigation; each unlisten would warn and fall back. Tell the
+	// Tauri IPC script (ipc-protocol.js) to use the synchronous postMessage
+	// transport for this pass so the unlisten commands are delivered without
+	// a warning per listener.
+	(window as any).__CEL_SKY_BRIDGE_CLEANUP__ = () => {
+		const Host = window as any;
+
+		const Previous = Host.__LAND_FORCE_POSTMESSAGE_IPC__;
+
+		Host.__LAND_FORCE_POSTMESSAGE_IPC__ = true;
+
+		try {
+			for (const Cleanup of Cleanups.splice(0)) {
+				try {
+					Cleanup();
+				} catch {
+					/* one failing cleanup must not skip the remaining unlistens */
+				}
+			}
+		} finally {
+			Host.__LAND_FORCE_POSTMESSAGE_IPC__ = Previous;
+		}
+	};
 
 	window.addEventListener(
 		"pagehide",

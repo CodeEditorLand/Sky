@@ -507,9 +507,25 @@ export default defineConfig({
 					// having side effects so Rollup preserves the init
 					// order verbatim.
 					moduleSideEffects: (ID: string) => {
+						// Module IDs arrive in several shapes for the same
+						// file. `resolve.preserveSymlinks` is false, so Vite
+						// follows the workspace symlink
+						// (`node_modules/@codeeditorland/rest` -> `Element/
+						// Rest`) and hands Rollup an absolute disk path such as
+						// `.../Element/Rest/Target/Microsoft/VSCode/out/...`
+						// instead of the authored `@codeeditorland/rest/...`
+						// specifier. Windows adds backslashes and casing that
+						// need not match the specifier. Fold slashes and case
+						// once here so every branch below matches the same
+						// module on Windows, macOS and Linux.
+						const NormalisedID = ID.replace(
+							/\\/g,
+							"/",
+						).toLowerCase();
+
 						if (
-							ID.includes("@codeeditorland/worker") ||
-							ID.includes("Element/Worker")
+							NormalisedID.includes("@codeeditorland/worker") ||
+							NormalisedID.includes("element/worker")
 						) {
 							return true;
 						}
@@ -525,19 +541,30 @@ export default defineConfig({
 						// Activity Bar comes up empty even though
 						// `extensions:getInstalled` returns 113 entries.
 						//
-						// Match both shapes Rollup might resolve to:
-						//   - disk path: `/Rest/Target/Microsoft/VSCode/`
-						//   - package spec: `@codeeditorland/rest/Target/
-						//     Microsoft/VSCode/`
+						// The same mechanism registers the browser services:
+						// `workbench.web.main.js` side-effect-imports ~25
+						// modules whose only top-level statement is
+						// `registerSingleton(...)` (BrowserLifecycleService,
+						// BrowserHostService, LocaleService, ...). Pruning
+						// them leaves `Workbench.initServices` throwing
+						// `[invokeFunction] unknown service 'lifecycleService'`
+						// before the workbench ever mounts.
+						//
+						// Match both shapes Rollup can hand us, after folding
+						// slashes and case (see NormalisedID above):
+						//   - resolved disk path, the real workspace symlink
+						//     target: `.../Element/Rest/Target/Microsoft/
+						//     VSCode/...` -> `.../rest/target/microsoft/
+						//     vscode/...`
+						//   - authored package spec: `@codeeditorland/rest/
+						//     Target/Microsoft/VSCode/...`
 						if (BundledActive) {
-							const NormalisedID = ID.replace(/\\/g, "/");
-
 							if (
 								NormalisedID.includes(
-									"@codeeditorland/rest/Target/Microsoft/VSCode/",
+									"@codeeditorland/rest/target/microsoft/vscode/",
 								) ||
 								NormalisedID.includes(
-									"/rest/Target/Microsoft/VSCode/",
+									"/rest/target/microsoft/vscode/",
 								)
 							) {
 								return true;

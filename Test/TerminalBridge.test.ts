@@ -387,7 +387,8 @@ describe("progress/terminal bridge behavior", () => {
 	});
 
 	it("resolves a cancellable progress task when its cancel callback runs", async () => {
-		const { Bridge, DismissProgress, OnDidCancel, Task } = await BuildInstall();
+		const { Bridge, DismissProgress, OnDidCancel, Task } =
+			await BuildInstall();
 
 		await Bridge.Emit("sky://progress/begin", {
 			cancellable: true,

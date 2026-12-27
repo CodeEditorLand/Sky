@@ -95,7 +95,9 @@ export const NormalizeNotificationSource = (
 
 	const Source = Value as {
 		id?: unknown;
+
 		identifier?: { id?: unknown; value?: unknown } | unknown;
+
 		label?: unknown;
 	};
 

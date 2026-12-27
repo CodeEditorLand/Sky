@@ -809,8 +809,7 @@ export default async (Dependencies: {
 						preserveFocus: Payload?.preserveFocus,
 						viewColumn: Payload?.viewColumn,
 					}
-				: Payload?.args?.[4] &&
-					  typeof Payload.args[4] === "object"
+				: Payload?.args?.[4] && typeof Payload.args[4] === "object"
 					? Payload.args[4]
 					: {};
 
@@ -2019,9 +2018,11 @@ export default async (Dependencies: {
 					) {
 						void Services.Editor.openEditor(
 							Entry.input,
+
 							{
 								preserveFocus: PreserveFocus,
 							},
+
 							ShowGroup,
 						);
 					}

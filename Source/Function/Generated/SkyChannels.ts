@@ -30,7 +30,8 @@ export const SkyChannels = [
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/Command/Bootstrap/Commands/CommandSetContext.rs",
 			"Element/Mountain/Configuration/Source/Command/Relay/SkyCommandRelay/ImplCommandRelay.rs",
-			"Element/Mountain/Configuration/Source/Environment/Workspace/CommandProvider/Contract/ImplExecutor.rs"
+			"Element/Mountain/Configuration/Source/Environment/Workspace/CommandProvider/Contract/ImplExecutor.rs",
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/Fn.rs"
 		],
 		"ListenedFromSky": true
 	},
@@ -657,8 +658,8 @@ export const SkyChannels = [
 	},
 	{
 		"Name": "sky://scm/command",
-		"EmittedFrom": [],
-		"ListenedFromSky": true
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/Fn.rs"],
+		"ListenedFromSky": false
 	},
 	{
 		"Name": "sky://scm/group/changed",

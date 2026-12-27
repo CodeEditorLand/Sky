@@ -1,10 +1,10 @@
 /**
- * # Sky/Source/Workbench/Bundled/Workbench/Entry.ts: Rollup graph root for the bundled base workbench module.
+ * # Sky/Source/Workbench/Bundled/Workbench/Entry.ts: Rollup graph root for the bundled workbench boot entry.
  *
  * ## Contract
  *
  * - Fills `globalThis._VSCODE_FILE_ROOT` with the module URL and `globalThis._VSCODE_PRODUCT_JSON` with `{}` only when unset (`??=`).
- * - Marks `land:bundled:workbench:start`, imports `@codeeditorland/rest/.../out/vs/workbench/browser/workbench.js`, then marks `land:bundled:workbench:imported` and measures `land:bundled:workbench:import`.
+ * - Marks `land:bundled:workbench:start`, imports `@codeeditorland/rest/.../out/vs/code/browser/workbench/workbench.js` (the working web boot; `out/vs/workbench/browser/workbench.js` is the non-booting `Workbench` class module), then marks `land:bundled:workbench:imported` and measures `land:bundled:workbench:import`.
  * - Default-exports `{}`.
  *
  * ## Limits
@@ -23,7 +23,7 @@
 
 performance.mark("land:bundled:workbench:start");
 
-await import("@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/workbench/browser/workbench.js");
+await import("@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/code/browser/workbench/workbench.js");
 
 performance.mark("land:bundled:workbench:imported");
 

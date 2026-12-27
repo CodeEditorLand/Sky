@@ -14,6 +14,7 @@ import { Relay } from "./Relay.js";
  * - `default(<Dependencies>) -> Promise<void>`: registers handlers for `sky://scm/register`, `registerGroup`, `unregister`, `updateGroup`, `provider/changed` and the round-trip `sky://scm/command` channel (main-thread group registration, resource splices, input box, validation, history/artifact notifications and quick diff).
  * - `MUST` relay every SCM payload as a DOM `CustomEvent` on `cel:scm:*`.
  * - When `__CEL_SERVICES__.SCM` is present, registers a shim `ISCMProvider` per repository, keyed by `scmId#handle` when a handle is supplied, and keeps its groups and resources in sync with emitted payloads.
+ * - SCM payloads received before `__CEL_SERVICES__.SCM`/`URI`/`Emitter` exist are queued and applied in arrival order once the workbench services are published (`cel:services-ready`/`cel:workbench-ready` plus a bounded 50 ms retry); this lets the `sky:replay-events` pass repopulate the SCM view after a renderer reload even though `InstallSkyBridge` runs before the workbench finishes booting.
  * - Provider observables (`count`, `commitTemplate`, `contextValue`, `activeRepositoryName`, `actionButton`, `statusBarCommands`, `historyProvider`, `artifactProvider`) are real workbench `observableValue`s when `__CEL_SERVICES__.ObservableValue`/`observableValue` is exposed (Rest `CELExposeAccessor`), updated by `ApplyFeatures`, `sky://scm/provider/changed` and group/resource updates so autorun readers track them; otherwise they are live-derived `StaticObservable`s whose `onDidChange` is the provider `ChangeEmitter` event and whose `map()` preserves it.
  * - `sky://scm/provider/changed` applies the provider's input-box value (skipping unchanged values so `ITextModel.setValue` does not clear undo history; a changed value on an `active: true` selection event is applied through `applyEdits` to preserve the undo stack and is skipped when the model cannot apply edits), commit template, count override and input-box `visible`/`enabled` flags, then fires the provider change emitter.
  * - Watches each registered repository's `input.onDidChange` and reports the workbench input-box value through Mountain's `$scm:onInputBoxValueChange` effect (`DispatchFrontendCommand`), which updates the Mountain provider state and sends `$onInputBoxValueChange` to `cocoon-main`; a failed effect falls back to a direct `cocoon:notify` `$onInputBoxValueChange`. State machine: `InputBoxIdle -> ValueChanged -> Notified`; duplicate consecutive values are not re-notified.
@@ -37,7 +38,7 @@ import { Relay } from "./Relay.js";
  * - History/artifact notifications update the shim's observables and emitters but do not refetch history items or artifact groups; the workbench asks for those through the provider methods.
  * - Quick-diff provider registration is best-effort: when `IQuickDiffService` is unavailable the shim still relays `cel:scm:quickDiff:*` DOM events but no workbench provider is registered. Contributed-provider selectors are forwarded as received from the ext host.
  * - Quick-diff registrations are typed through `CelQuickDiffServiceLike` (Services.d.ts) and retained as `{ dispose?: () => void }`; the services bag itself is still read through the bridge's dynamic `__CEL_SERVICES__` access.
- * - Does not create a provider when `__CEL_SERVICES__.SCM`, `URI`, `Emitter` or `Models` are absent; those events remain DOM-only.
+ * - Does not create a provider when `__CEL_SERVICES__.SCM`, `URI`, `Emitter` or `Models` are absent; payloads are queued until those services appear (bounded retry of ~20 s), and stay DOM-only when they never do.
  *
  * Because: the stock workbench SCM viewlet renders natively only when a provider is registered with the live `ISCMService`, while DOM events keep Sky-side consumers decoupled from Tauri.
  */
@@ -2726,7 +2727,93 @@ export default async (Dependencies: {
 		}
 	};
 
-	await Register(SkyEvent.SCMRegister, (RawPayload: any) => {
+	// ── Services-readiness gate ────────────────────────────────────────────
+	// `InstallSkyBridge` runs as soon as the workbench module has been
+	// imported, while the workbench's asynchronous `open()` publishes
+	// `__CEL_SERVICES__` (through `CELExposeAccessor`) later. On a renderer
+	// reload the `sky:replay-events` pass can therefore deliver the retained
+	// SCM providers/groups/resources before `__CEL_SERVICES__.SCM` exists;
+	// the handlers below resolve the services bag at call time and would
+	// silently drop those payloads, leaving the SCM view empty
+	// (`repositoryCount === 0`). Queue every SCM payload until the workbench
+	// SCM services exist, then apply the queue in arrival order. Live
+	// payloads arriving after services are ready run immediately.
+	const SCMReady = (): boolean => {
+		const Services: any = (globalThis as any).__CEL_SERVICES__;
+
+		return !!(Services && Services.SCM && Services.URI && Services.Emitter);
+	};
+
+	const PendingSCMPayloads: Array<() => void> = [];
+
+	const FlushPendingSCM = (): void => {
+		if (!SCMReady()) return;
+
+		const Pending = PendingSCMPayloads.splice(0, PendingSCMPayloads.length);
+
+		for (const Apply of Pending) {
+			try {
+				Apply();
+			} catch {
+				/* one rejected payload must not drop the rest */
+			}
+		}
+	};
+
+	let FlushTimer: any = undefined;
+
+	let FlushAttempts = 0;
+
+	const EnsureFlushTimer = (): void => {
+		if (FlushTimer !== undefined) return;
+
+		FlushAttempts = 0;
+
+		FlushTimer = setInterval(() => {
+			FlushAttempts += 1;
+
+			FlushPendingSCM();
+
+			if (PendingSCMPayloads.length === 0 || FlushAttempts > 400) {
+				clearInterval(FlushTimer);
+
+				FlushTimer = undefined;
+			}
+		}, 50);
+	};
+
+	if (
+		typeof window !== "undefined" &&
+		typeof window.addEventListener === "function"
+	) {
+		window.addEventListener("cel:services-ready", FlushPendingSCM);
+
+		window.addEventListener("cel:workbench-ready", FlushPendingSCM);
+	}
+
+	const WhenSCMReady = (Apply: () => void): void => {
+		if (SCMReady()) {
+			Apply();
+
+			return;
+		}
+
+		PendingSCMPayloads.push(Apply);
+
+		EnsureFlushTimer();
+	};
+
+	const GatedRegister = async (
+		Channel: string,
+
+		Handler: (RawPayload: any) => void,
+	): Promise<void> => {
+		await Register(Channel, (RawPayload: any) => {
+			WhenSCMReady(() => Handler(RawPayload));
+		});
+	};
+
+	await GatedRegister(SkyEvent.SCMRegister, (RawPayload: any) => {
 		const { Body, RequestIdentifier } = Unwrap(RawPayload);
 
 		Relay("cel:scm:register", Body);
@@ -2736,7 +2823,7 @@ export default async (Dependencies: {
 		ResolveUIRequest(RequestIdentifier, true);
 	});
 
-	await Register(SkyEvent.SCMRegisterGroup, (RawPayload: any) => {
+	await GatedRegister(SkyEvent.SCMRegisterGroup, (RawPayload: any) => {
 		const { Body, RequestIdentifier } = Unwrap(RawPayload);
 
 		Relay("cel:scm:registerGroup", Body);
@@ -2746,7 +2833,7 @@ export default async (Dependencies: {
 		ResolveUIRequest(RequestIdentifier, true);
 	});
 
-	await Register(SkyEvent.SCMUnregister, (RawPayload: any) => {
+	await GatedRegister(SkyEvent.SCMUnregister, (RawPayload: any) => {
 		const { Body, RequestIdentifier } = Unwrap(RawPayload);
 
 		Relay("cel:scm:unregister", Body);
@@ -2756,7 +2843,7 @@ export default async (Dependencies: {
 		ResolveUIRequest(RequestIdentifier, true);
 	});
 
-	await Register(SkyEvent.SCMUpdateGroup, (RawPayload: any) => {
+	await GatedRegister(SkyEvent.SCMUpdateGroup, (RawPayload: any) => {
 		const { Body, RequestIdentifier } = Unwrap(RawPayload);
 
 		Relay("cel:scm:updateGroup", Body);
@@ -2769,7 +2856,7 @@ export default async (Dependencies: {
 	// `sky://scm/command` carries the main-thread SCM operations that have no
 	// dedicated channel (groups, resource splices, input box, validation,
 	// history/artifact notifications and quick diff).
-	await Register("sky://scm/command", (RawPayload: any) => {
+	await GatedRegister("sky://scm/command", (RawPayload: any) => {
 		const { Body, RequestIdentifier } = Unwrap(RawPayload);
 
 		let Result: any = null;
@@ -2789,7 +2876,7 @@ export default async (Dependencies: {
 	// updates `sourceControl.inputBox.value`, `commitTemplate`, or similar
 	// via `$scm:updateSourceControl`. We find the matching shim's InputModel
 	// and apply the new value so the workbench commit input shows the extension-set text.
-	await Register(SkyEvent.SCMProviderChanged, (RawPayload: any) => {
+	await GatedRegister(SkyEvent.SCMProviderChanged, (RawPayload: any) => {
 		const { Body: Payload, RequestIdentifier } = Unwrap(RawPayload);
 
 		Relay("cel:scm:provider:changed", Payload);

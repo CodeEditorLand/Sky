@@ -576,7 +576,30 @@ export default async (Dependencies: {
 			// subscriptions caused the service event to fire twice on every editor
 			// switch - once per listener - doubling all downstream IPC calls.
 			{
-				let SelectionDisposable: (() => void) | null = null;
+				// Disposers for the active editor's selection, scroll and
+				// options listeners. All of them are released on the next
+				// editor switch; dropping the scroll/options disposables made
+				// VS Code's dev disposable tracker report `[LEAKED DISPOSABLE]`
+				// once the previous editor was collected.
+				const ActiveEditorDisposables: Array<() => void> = [];
+
+				/** Track an event subscription returned as IDisposable or a cleanup function. */
+				const KeepDisposable = (Value: any): void => {
+					if (Value && typeof Value.dispose === "function") {
+						ActiveEditorDisposables.push(() => Value.dispose());
+					} else if (typeof Value === "function") {
+						ActiveEditorDisposables.push(Value);
+					}
+				};
+
+				/** Release every listener owned by the previously active editor. */
+				const ReleaseActiveEditorDisposables = (): void => {
+					for (const Dispose of ActiveEditorDisposables.splice(0)) {
+						try {
+							Dispose();
+						} catch {}
+					}
+				};
 
 				// Shared across editor switches so the teardown below can
 				// clear a flush still pending from the previous editor.
@@ -602,13 +625,10 @@ export default async (Dependencies: {
 						}
 					} catch {}
 
-					// Dispose the previous editor's selection listener to prevent
-					// unbounded accumulation (one permanent listener per switch).
-					try {
-						SelectionDisposable?.();
-					} catch {}
-
-					SelectionDisposable = null;
+					// Dispose the previous editor's listeners to prevent
+					// unbounded accumulation (one permanent listener set per
+					// switch) and to release their disposables.
+					ReleaseActiveEditorDisposables();
 
 					if (ScrollFlushTimer !== null) {
 						clearTimeout(ScrollFlushTimer);
@@ -643,6 +663,8 @@ export default async (Dependencies: {
 						} catch {}
 					});
 
+					KeepDisposable(D);
+
 					// Scroll / visible-ranges change. Monaco's
 					// `onDidScrollChange` fires per frame while the user
 					// scrolls; debounce to 60ms so we ship at most ~16fps
@@ -651,7 +673,7 @@ export default async (Dependencies: {
 					// single `visibleRanges` array. Subscribers (code lens
 					// providers, "Open Reference in Peek View", `vscode.git`'s
 					// minimap) consume this to lazy-load decorations.
-					Ed.onDidScrollChange?.(() => {
+					const ScrollDisposable = Ed.onDidScrollChange?.(() => {
 						if (ScrollFlushTimer !== null) return;
 
 						ScrollFlushTimer = setTimeout(() => {
@@ -683,57 +705,56 @@ export default async (Dependencies: {
 						}, 60);
 					});
 
+					KeepDisposable(ScrollDisposable);
+
 					// Editor option changes (tab size, word wrap, etc.).
 					// VS Code exposes `TextEditorOptions`; the workbench's
 					// option-mutation surfaces fire `onDidChangeConfiguration`
 					// on Monaco. Forward the resolved options so the
 					// `vscode.window.onDidChangeTextEditorOptions` event
 					// fires for extensions reading active editor options.
-					Ed.onDidChangeConfiguration?.((E: any) => {
-						try {
-							const URI = Ed.getModel?.()?.uri?.toString?.();
+					const ConfigurationDisposable =
+						Ed.onDidChangeConfiguration?.((E: any) => {
+							try {
+								const URI = Ed.getModel?.()?.uri?.toString?.();
 
-							if (!URI) return;
+								if (!URI) return;
 
-							const TabSize = Ed.getOptions?.()?.get?.(
-								/* EditorOption.tabSize */ undefined,
-							);
+								const TabSize = Ed.getOptions?.()?.get?.(
+									/* EditorOption.tabSize */ undefined,
+								);
 
-							const InsertSpaces =
-								Ed.getModel?.()?.getOptions?.()?.insertSpaces;
+								const InsertSpaces =
+									Ed.getModel?.()?.getOptions?.()
+										?.insertSpaces;
 
-							Invoke("MountainIPCInvoke", {
-								method: "sky:editor:optionsChanged",
-								params: [
-									{
-										options: {
-											changedConfiguration: E,
-											insertSpaces:
-												typeof InsertSpaces ===
-												"boolean"
-													? InsertSpaces
-													: undefined,
-											tabSize:
-												typeof TabSize === "number"
-													? TabSize
-													: undefined,
+								Invoke("MountainIPCInvoke", {
+									method: "sky:editor:optionsChanged",
+									params: [
+										{
+											options: {
+												changedConfiguration: E,
+												insertSpaces:
+													typeof InsertSpaces ===
+													"boolean"
+														? InsertSpaces
+														: undefined,
+												tabSize:
+													typeof TabSize === "number"
+														? TabSize
+														: undefined,
+											},
+											uri: URI,
+											viewColumn: GetViewColumn(),
 										},
-										uri: URI,
-										viewColumn: GetViewColumn(),
-									},
-								],
-							}).catch(() => {});
-						} catch {
-							/* swallow */
-						}
-					});
+									],
+								}).catch(() => {});
+							} catch {
+								/* swallow */
+							}
+						});
 
-					// IDisposable from Monaco is either { dispose() } or a function.
-					if (D && typeof D.dispose === "function") {
-						SelectionDisposable = () => D.dispose();
-					} else if (typeof D === "function") {
-						SelectionDisposable = D;
-					}
+					KeepDisposable(ConfigurationDisposable);
 				});
 			}
 		} catch {
@@ -1630,11 +1651,26 @@ export default async (Dependencies: {
 					}, 16);
 				};
 
-				EditorGroups.onDidChangeActiveGroup?.(FlushTabs);
+				/** Converts an event subscription (IDisposable or cleanup function) into a disposer. */
+				const AsDisposer = (Value: any): (() => void) | null => {
+					if (typeof Value === "function") return Value;
 
-				EditorGroups.onDidAddGroup?.(FlushTabs);
+					if (Value && typeof Value.dispose === "function") {
+						return () => Value.dispose();
+					}
 
-				EditorGroups.onDidRemoveGroup?.(FlushTabs);
+					return null;
+				};
+
+				// The EditorGroups service lives for the page lifetime, but keep
+				// its subscription disposables so they are not dropped.
+				const ServiceDisposables: Array<() => void> = [];
+
+				const TrackServiceDisposable = (Value: any): void => {
+					const Dispose = AsDisposer(Value);
+
+					if (Dispose) ServiceDisposables.push(Dispose);
+				};
 
 				// Wire per-group model changes so opening / closing / moving
 				// a tab inside a group triggers FlushTabs. The wiring lasts
@@ -1689,23 +1725,77 @@ export default async (Dependencies: {
 
 						G.__celTabsHooked = true;
 
-						G.onDidModelChange?.(FlushTabs);
+						const GroupDisposables: Array<() => void> = [];
 
-						G.onDidMoveEditor?.((E: any) => {
-							NotifyViewColumnChange(
-								E?.editor ?? null,
+						const TrackGroupDisposable = (Value: any): void => {
+							const Dispose = AsDisposer(Value);
 
-								E?.target ?? G,
-							);
-						});
+							if (Dispose) GroupDisposables.push(Dispose);
+						};
+
+						// Event subscriptions return an IDisposable. Discarding it
+						// leaked the listener and made VS Code's GC-based tracker
+						// warn `[LEAKED DISPOSABLE]`
+						// (EditorGroupView.onDidModelChange) when a closed group was
+						// collected.
+						TrackGroupDisposable(G.onDidModelChange?.(FlushTabs));
+
+						TrackGroupDisposable(
+							G.onDidMoveEditor?.((E: any) => {
+								NotifyViewColumnChange(
+									E?.editor ?? null,
+
+									E?.target ?? G,
+								);
+							}),
+						);
+
+						G.__celTabDisposers = GroupDisposables;
 					} catch {
 						/* swallow */
 					}
 				};
 
+				/** Releases the per-group listeners when the group is removed. */
+				const UnhookGroup = (G: any) => {
+					try {
+						const GroupDisposables = G?.__celTabDisposers;
+
+						if (Array.isArray(GroupDisposables)) {
+							for (const Dispose of GroupDisposables.splice(0)) {
+								try {
+									Dispose();
+								} catch {}
+							}
+						}
+
+						if (G) {
+							G.__celTabsHooked = false;
+
+							G.__celTabDisposers = undefined;
+						}
+					} catch {
+						/* swallow */
+					}
+				};
+
+				TrackServiceDisposable(
+					EditorGroups.onDidChangeActiveGroup?.(FlushTabs),
+				);
+
+				TrackServiceDisposable(EditorGroups.onDidAddGroup?.(FlushTabs));
+
+				TrackServiceDisposable(
+					EditorGroups.onDidRemoveGroup?.((G: any) => {
+						UnhookGroup(G);
+
+						FlushTabs();
+					}),
+				);
+
 				for (const G of EditorGroups.groups ?? []) HookGroup(G);
 
-				EditorGroups.onDidAddGroup?.(HookGroup);
+				TrackServiceDisposable(EditorGroups.onDidAddGroup?.(HookGroup));
 			}
 		} catch {
 			/* IEditorGroupsService absent at install */

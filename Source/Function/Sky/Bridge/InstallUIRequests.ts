@@ -1362,6 +1362,13 @@ export default async (Dependencies: {
 
 					let FallbackTimer: number | undefined;
 
+					// Disposable returned by `INotificationHandle.onDidClose`.
+					// Upstream dev builds track disposables with
+					// `GCBasedDisposableTracker`; dropping this subscription
+					// reports `[LEAKED DISPOSABLE]` once the notification is
+					// collected. Release it as soon as the request settles.
+					let CloseSubscription: { dispose?: () => void } | undefined;
+
 					const ResolveOnce = (Title: string | null) => {
 						if (Resolved) return;
 
@@ -1370,6 +1377,10 @@ export default async (Dependencies: {
 						if (FallbackTimer !== undefined) {
 							window.clearTimeout(FallbackTimer);
 						}
+
+						CloseSubscription?.dispose?.();
+
+						CloseSubscription = undefined;
 
 						void ResolveUIRequest(RequestID, Title);
 					};
@@ -1418,7 +1429,9 @@ export default async (Dependencies: {
 						source: Source,
 					}) as unknown as
 						| {
-								onDidClose?: (Listener: () => void) => unknown;
+								onDidClose?: (
+									Listener: () => void,
+								) => { dispose?: () => void } | undefined;
 						  }
 						| undefined;
 
@@ -1436,9 +1449,24 @@ export default async (Dependencies: {
 					// dismiss: resolve null immediately instead of waiting for
 					// the fallback timer.
 					try {
-						NotificationHandle?.onDidClose?.(() =>
-							ResolveOnce(null),
+						const Subscription = NotificationHandle?.onDidClose?.(
+							() => ResolveOnce(null),
 						);
+
+						if (
+							Subscription &&
+							typeof Subscription.dispose === "function"
+						) {
+							CloseSubscription = Subscription;
+
+							// A handle that was already closed may fire the
+							// listener synchronously during subscription.
+							if (Resolved) {
+								CloseSubscription.dispose?.();
+
+								CloseSubscription = undefined;
+							}
+						}
 					} catch {
 						/* handle without onDidClose: the fallback still resolves */
 					}

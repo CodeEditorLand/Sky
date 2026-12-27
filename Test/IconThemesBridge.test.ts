@@ -6,12 +6,14 @@
  * ## Contract
  *
  * - `InstallIconThemes` finds the shipped extensions root on disk from the
- *   renderer environment, reads each theme extension's `package.json`, and
- *   appends its `contributes.iconThemes` / `contributes.productIconThemes`
- *   through the registry's `onThemes` even when the extension registry
- *   contributed nothing.
- * - `%key%` labels resolve through `package.nls.json`; theme ids use the
- *   manifest publisher/name (`vscode.vscode-theme-seti-vs-seti`).
+ *   renderer environment (one existence probe for the `theme-seti` sentinel),
+ *   then appends the compile-time rows of the generated `Asset/Themes.ts`
+ *   table (`Maintain.AssetTables`) through the registry's `onThemes` even
+ *   when the extension registry contributed nothing.
+ * - `%key%` labels are already resolved from `package.nls.json` in the
+ *   generated table; theme ids use the manifest publisher/name
+ *   (`vscode.vscode-theme-seti-vs-seti`). No `package.json` or
+ *   `package.nls.json` is read or parsed at runtime.
  * - The registry change event fires with the added themes and
  *   `restoreFileIconTheme` / `restoreProductIconTheme` run once.
  * - An extension already present in the registry is skipped, and a missing
@@ -20,8 +22,8 @@
  *
  * ## Limits
  *
- * - Uses fake URI/file/registry objects; the real workbench theme service and
- *   disk are not executed.
+ * - Uses fake URI/file/registry objects and the real generated theme table;
+ *   the real workbench theme service and disk are not executed.
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -88,109 +90,20 @@ const CreateFileService = (Files: Record<string, string>) => ({
 	}),
 });
 
-/** The shipped theme manifests used by the tests. */
-const Manifests: Record<string, string> = {
-	"theme-defaults/package.json": JSON.stringify({
-		contributes: {
-			iconThemes: [
-				{
-					id: "vs-minimal",
-
-					label: "%minimalIconThemeLabel%",
-
-					path: "./fileicons/vs_minimal-icon-theme.json",
-				},
-			],
-
-			productIconThemes: [
-				{
-					id: "vscode-codicons",
-
-					label: "%productIconThemeLabel%",
-
-					path: "./producticons/codicons.json",
-				},
-			],
-
-			themes: [
-				{
-					id: "Dark 2026",
-
-					label: "%dark2026ThemeLabel%",
-
-					path: "./themes/2026-dark.json",
-
-					uiTheme: "vs-dark",
-				},
-			],
-		},
-
-		name: "theme-defaults",
-
-		publisher: "vscode",
-	}),
-
-	"theme-defaults/package.nls.json": JSON.stringify({
-		dark2026ThemeLabel: "Dark 2026",
-
-		minimalIconThemeLabel: "Minimal (Visual Studio Code)",
-
-		productIconThemeLabel: "Default Product Icons",
-	}),
-
-	"theme-modern-icons/package.json": JSON.stringify({
-		contributes: {
-			iconThemes: [
-				{
-					id: "vscode-modern-icons",
-
-					label: "VS Code Modern Icons",
-
-					path: "./fileicons/vscode-modern-icons-icon-theme.json",
-				},
-
-				{
-					id: "vscode-modern-color-icons",
-
-					label: "VS Code Modern Color Icons",
-
-					path: "./fileicons/vscode-modern-color-icons-icon-theme.json",
-				},
-			],
-		},
-
-		name: "vscode-modern-icons",
-
-		publisher: "vscode",
-	}),
-
-	"theme-seti/package.json": JSON.stringify({
-		contributes: {
-			iconThemes: [
-				{
-					id: "vs-seti",
-
-					label: "%themeLabel%",
-
-					path: "./icons/vs-seti-icon-theme.json",
-				},
-			],
-		},
-
-		name: "vscode-theme-seti",
-
-		publisher: "vscode",
-	}),
-
-	"theme-seti/package.nls.json": JSON.stringify({
-		themeLabel: "Seti (Visual Studio Code)",
-	}),
+/**
+ * The only file the fallback still probes: the `theme-seti/package.json`
+ * existence sentinel that anchors the shipped extensions root. Manifests and
+ * label tables come from the generated `Asset/Themes.ts` table, so the fake
+ * file service carries no readable manifest content.
+ */
+const Sentinel: Record<string, string> = {
+	"theme-seti/package.json": "{}",
 };
 
-/** Prefix the manifests with the on-disk extensions root. */
+/** Prefix the sentinel with the on-disk extensions root. */
 const FilesAt = (Prefix: string): Record<string, string> =>
 	Object.fromEntries(
-		Object.entries(Manifests).map(([Key, Value]) => [
+		Object.entries(Sentinel).map(([Key, Value]) => [
 			`${Prefix}/${Key}`,
 
 			Value,
@@ -255,7 +168,7 @@ afterEach(() => {
 });
 
 describe("shipped icon theme fallback", () => {
-	it("registers the built-in color, file and product themes without extensions", async () => {
+	it("registers the generated built-in color and file icon themes without extensions", async () => {
 		const {
 			Services,
 			File,
@@ -272,11 +185,27 @@ describe("shipped icon theme fallback", () => {
 		).toEqual([
 			"vscode.vscode-theme-seti-vs-seti",
 
+			"vscode.theme-defaults-Light 2026",
+
 			"vscode.theme-defaults-Dark 2026",
 
-			"vscode.theme-defaults-vs-minimal",
+			"vscode.theme-defaults-Dark+",
 
-			"vscode.theme-defaults-vscode-codicons",
+			"vscode.theme-defaults-Dark Modern",
+
+			"vscode.theme-defaults-Light+",
+
+			"vscode.theme-defaults-Light Modern",
+
+			"vscode.theme-defaults-Visual Studio Dark",
+
+			"vscode.theme-defaults-Visual Studio Light",
+
+			"vscode.theme-defaults-Default High Contrast",
+
+			"vscode.theme-defaults-Default High Contrast Light",
+
+			"vscode.theme-defaults-vs-minimal",
 
 			"vscode.vscode-modern-icons-vscode-modern-icons",
 
@@ -307,20 +236,36 @@ describe("shipped icon theme fallback", () => {
 			"vscode.vscode-theme-seti",
 		);
 
-		expect(ProductRegistry.extensionThemes).toHaveLength(1);
+		// The shipped theme-defaults manifest contributes no product icon
+		// theme; the generated table carries exactly the upstream rows.
+		expect(ProductRegistry.extensionThemes).toHaveLength(0);
 
-		expect(ProductRegistry.extensionThemes[0]).toMatchObject({
-			id: "vscode.theme-defaults-vscode-codicons",
+		expect(ProductRegistry.onDidChangeEmitter.fire).not.toHaveBeenCalled();
 
-			label: "Default Product Icons",
-		});
-
-		expect(ColorRegistry.extensionThemes).toHaveLength(1);
+		expect(ColorRegistry.extensionThemes).toHaveLength(10);
 
 		expect(ColorRegistry.extensionThemes[0]).toMatchObject({
+			id: "vscode.theme-defaults-Light 2026",
+
+			label: "Light 2026",
+		});
+
+		expect(ColorRegistry.extensionThemes[1]).toMatchObject({
 			id: "vscode.theme-defaults-Dark 2026",
 
 			label: "Dark 2026",
+		});
+
+		expect(ColorRegistry.extensionThemes[6]).toMatchObject({
+			id: "vscode.theme-defaults-Visual Studio Dark",
+
+			label: "Dark (Visual Studio)",
+		});
+
+		expect(ColorRegistry.extensionThemes[8]).toMatchObject({
+			id: "vscode.theme-defaults-Default High Contrast",
+
+			label: "Dark High Contrast",
 		});
 
 		expect(ColorRegistry.onDidChangeEmitter.fire).toHaveBeenCalledTimes(1);
@@ -337,7 +282,7 @@ describe("shipped icon theme fallback", () => {
 		).toBe(4);
 
 		expect(ProductRegistry.onDidChangeEmitter.fire).toHaveBeenCalledTimes(
-			1,
+			0,
 		);
 
 		expect(Theme.restoreFileIconTheme).toHaveBeenCalledTimes(1);
@@ -346,7 +291,10 @@ describe("shipped icon theme fallback", () => {
 
 		expect(Theme.restoreColorTheme).toHaveBeenCalledTimes(1);
 
-		expect(File.readFile).toHaveBeenCalled();
+		// Only the root sentinel is probed; no manifest or label table is read.
+		expect(File.exists).toHaveBeenCalled();
+
+		expect(File.readFile).not.toHaveBeenCalled();
 
 		// A second call is an idempotent no-op.
 		await expect(

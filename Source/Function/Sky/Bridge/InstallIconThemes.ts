@@ -9,16 +9,15 @@
  *   (`cel:services-ready` / `cel:workbench-ready` plus a 50 ms poll, bounded
  *   by `TimeoutMs` = 30000 ms) because bundled layouts can
  *   install the bridge before `ExposeAccessor` runs, locates the shipped
- *   extensions root on disk, reads the
- *   `package.json` of each theme extension that ships themes (`theme-seti`,
- *   `theme-defaults`, `theme-modern-icons`) and appends its
- *   `contributes.themes` / `contributes.iconThemes` /
- *   `contributes.productIconThemes` to the live
- *   `WorkbenchTheme.colorThemeRegistry` / `fileIconThemeRegistry` /
- *   `productIconThemeRegistry` through the registry's own `onThemes(...)`,
- *   then fires the registry's change event and calls `restoreColorTheme()` /
- *   `restoreFileIconTheme()` / `restoreProductIconTheme()` so the configured
- *   theme is applied.
+ *   extensions root on disk, then appends the compile-time theme rows for
+ *   `theme-seti`, `theme-defaults` and `theme-modern-icons` from the generated
+ *   `Generated/Asset/Themes.ts` table (`Maintain.AssetTables`, projected from
+ *   the Rest contribution fact and the pinned extensions' `package.nls.json`)
+ *   to the live `WorkbenchTheme.colorThemeRegistry` /
+ *   `fileIconThemeRegistry` / `productIconThemeRegistry` through the registry's
+ *   own `onThemes(...)`, then fires the registry's change event and calls
+ *   `restoreColorTheme()` / `restoreFileIconTheme()` /
+ *   `restoreProductIconTheme()` so the configured theme is applied.
  * - MUST skip a contribution whose `extensionData.extensionId` is already
  *   registered, so a real built-in-extension scan and this fallback never
  *   duplicate a theme; a later real scan replaces `extensionThemes` wholesale
@@ -26,28 +25,35 @@
  * - MUST NOT rely on the extension registry, extension point users or the
  *   scanner: file/product icon themes are static assets that must render even
  *   when `extensions` is empty.
- * - Resolves `%key%` labels from the extension's `package.nls.json` so the
- *   theme picker shows `Seti (Visual Studio Code)` rather than `%themeLabel%`.
+ * - MUST NOT read or JSON-parse `package.json` / `package.nls.json` at
+ *   runtime: labels arrive already localized in the generated table (a
+ *   `%key%` label resolved through `package.nls.json`, falling back to the
+ *   theme id, else the raw label).
  * - The shipped root is probed from the renderer's environment (`_args.cwd`,
  *   `_args.execPath`, `builtinExtensionsPath`, `appRoot` plus the
  *   `Static/extensions`, `Static/Application/extensions`,
  *   `resources/app/extensions` and `extensions` layouts) with
  *   `IFileService.exists`; the first root that holds
- *   `theme-seti/package.json` wins.
+ *   `theme-seti/package.json` wins. The probe only anchors the theme file
+ *   locations (`URI.file(<root>/<directory>)`); no file is read.
  * - Non-fatal: every failure is swallowed and the result is the list of theme
  *   ids actually added (empty on no-op/failure). Idempotent through the
  *   `__LAND_SHIPPED_ICON_THEMES__` global once a root has been found.
  *
  * ## Limits
  *
- * - Only the three shipped theme extensions are considered; marketplace and
- *   user-extension themes still arrive through the extension registry.
- * - Registers color, file icon and product icon themes from those shipped
- *   manifests; language contributions and other extension points are untouched.
+ * - The generated table carries every built-in extension with theme
+ *   contributions; `ShippedThemeExtensions` selects the three directories this
+ *   fallback registers. Marketplace and user-extension themes still arrive
+ *   through the extension registry.
+ * - Registers color, file icon and product icon themes from those rows;
+ *   language contributions and other extension points are untouched.
  * - When no candidate root exists on disk (for example a Node server whose
  *   extensions are not beside its executable) the function returns `[]` and
  *   the normal extension-contributed path is left untouched.
  */
+
+import { THEME_ROWS } from "../../../Generated/Asset/Themes.js";
 
 import { WaitForServices } from "./ServiceReadiness.js";
 
@@ -56,7 +62,7 @@ type ThemeContribution = {
 	/** Theme id as used in settings. */
 	id?: string;
 
-	/** Display label, possibly an NLS placeholder. */
+	/** Display label, already localized by the generated table. */
 	label?: string;
 
 	/** Path relative to the extension folder. */
@@ -64,27 +70,6 @@ type ThemeContribution = {
 
 	/** Color theme base type (`vs`, `vs-dark`, `hc-black`, `hc-light`). */
 	uiTheme?: string;
-};
-
-/** The subset of a built-in theme extension's `package.json` read here. */
-type ThemeExtensionManifest = {
-	/** Manifest name (not the directory name). */
-	name?: string;
-
-	/** Manifest publisher. */
-	publisher?: string;
-
-	/** Contributed themes. */
-	contributes?: {
-		/** Color themes. */
-		themes?: ThemeContribution[];
-
-		/** File icon themes. */
-		iconThemes?: ThemeContribution[];
-
-		/** Product icon themes. */
-		productIconThemes?: ThemeContribution[];
-	};
 };
 
 /** The built-in extensions that ship icon themes, by directory name. */
@@ -153,35 +138,6 @@ const CandidateRoots = (Environment: any): string[] => {
 	return Roots;
 };
 
-/** Read one file as UTF-8 text, or `undefined` when it cannot be read. */
-const ReadText = async (
-	File: any,
-
-	URI: any,
-
-	Path: string,
-): Promise<string | undefined> => {
-	try {
-		const Result = await File.readFile(URI.file(Path));
-
-		const Value = Result?.value ?? Result;
-
-		const Bytes = Value?.buffer ?? Value;
-
-		if (typeof Value === "string") return Value;
-
-		if (Bytes instanceof Uint8Array) return new TextDecoder().decode(Bytes);
-
-		if (Bytes && typeof Bytes.byteLength === "number") {
-			return new TextDecoder().decode(new Uint8Array(Bytes));
-		}
-	} catch {
-		/* missing/unreadable file - caller skips this extension */
-	}
-
-	return undefined;
-};
-
 /** Whether `Path` exists according to the workbench file service. */
 const Exists = async (
 	File: any,
@@ -197,55 +153,41 @@ const Exists = async (
 	}
 };
 
-/** Resolve a `%key%` label through the extension's NLS table. */
-const LocalizeLabel = (
-	Theme: ThemeContribution,
-
-	Nls: Record<string, unknown> | undefined,
-): string => {
-	const Raw = typeof Theme?.label === "string" ? Theme.label : "";
-
-	const Match = /^%(.+)%$/.exec(Raw);
-
-	if (!Match) return Raw || String(Theme?.id ?? "");
-
-	const Key = Match[1];
-
-	if (Key === undefined) return String(Theme?.id ?? Raw);
-
-	const Value = Nls?.[Key];
-
-	if (typeof Value === "string") return Value;
-
-	return String(Theme?.id ?? Raw);
-};
+/** The generated rows of one shipped theme extension. */
+type ThemeRow = (typeof THEME_ROWS)[number];
 
 /** The `ExtensionData` shape the theme registry records for one extension. */
-const ExtensionDataFor = (
-	Manifest: ThemeExtensionManifest,
+const ExtensionDataFor = (Row: ThemeRow): Record<string, unknown> => ({
+	extensionId: Row.ExtensionID,
 
-	Directory: string,
-): Record<string, unknown> => {
-	const Publisher =
-		typeof Manifest?.publisher === "string" && Manifest.publisher.length > 0
-			? Manifest.publisher
-			: "vscode";
+	extensionIsBuiltin: true,
 
-	const Name =
-		typeof Manifest?.name === "string" && Manifest.name.length > 0
-			? Manifest.name
-			: Directory;
+	extensionName: Row.Name,
 
-	return {
-		extensionId: `${Publisher}.${Name}`,
+	extensionPublisher: Row.Publisher,
+});
 
-		extensionIsBuiltin: true,
+/** Map generated rows to the contribution shape the registry consumes. */
+const ContributionsOf = (Rows: readonly ThemeRow[]): ThemeContribution[] =>
+	Rows.map((Row) =>
+		Row.Kind === "theme"
+			? {
+					id: Row.ID,
 
-		extensionName: Name,
+					label: Row.Label,
 
-		extensionPublisher: Publisher,
-	};
-};
+					path: Row.Path,
+
+					uiTheme: Row.UITheme,
+				}
+			: {
+					id: Row.ID,
+
+					label: Row.Label,
+
+					path: Row.Path,
+				},
+	);
 
 /** Whether the registry already holds a contribution from `ExtensionId`. */
 const HasExtension = (Registry: any, ExtensionId: string): boolean =>
@@ -384,90 +326,31 @@ export default async (Dependencies: {
 		Global[BootstrapFlag] = true;
 
 		for (const Directory of ShippedThemeExtensions) {
-			const Base = `${Root}/${Directory}`;
-
-			const ManifestText = await ReadText(
-				File,
-
-				URI,
-
-				`${Base}/package.json`,
+			const Rows = THEME_ROWS.filter(
+				(Row) => Row.Directory === Directory,
 			);
 
-			if (!ManifestText) continue;
+			const First = Rows[0];
 
-			let Manifest: ThemeExtensionManifest;
+			if (First === undefined) continue;
 
-			try {
-				Manifest = JSON.parse(ManifestText);
-			} catch {
-				continue;
-			}
+			const ExtensionData = ExtensionDataFor(First);
 
-			const Contributes = Manifest?.contributes ?? {};
+			const ExtensionId = First.ExtensionID;
 
-			const ColorThemes: ThemeContribution[] = Array.isArray(
-				Contributes.themes,
-			)
-				? Contributes.themes
-				: [];
+			const Location = URI.file(`${Root}/${Directory}`);
 
-			const IconThemes: ThemeContribution[] = Array.isArray(
-				Contributes.iconThemes,
-			)
-				? Contributes.iconThemes
-				: [];
+			const ColorThemes = ContributionsOf(
+				Rows.filter((Row) => Row.Kind === "theme"),
+			);
 
-			const ProductThemes: ThemeContribution[] = Array.isArray(
-				Contributes.productIconThemes,
-			)
-				? Contributes.productIconThemes
-				: [];
+			const IconThemes = ContributionsOf(
+				Rows.filter((Row) => Row.Kind === "iconTheme"),
+			);
 
-			if (
-				ColorThemes.length === 0 &&
-				IconThemes.length === 0 &&
-				ProductThemes.length === 0
-			) {
-				continue;
-			}
-
-			const ExtensionData = ExtensionDataFor(Manifest, Directory);
-
-			const ExtensionId = String(ExtensionData["extensionId"]);
-
-			const Location = URI.file(Base);
-
-			let Nls: Record<string, unknown> | undefined;
-
-			if (
-				[...ColorThemes, ...IconThemes, ...ProductThemes].some(
-					(Theme) => /^%.+%$/.test(String(Theme?.label ?? "")),
-				)
-			) {
-				try {
-					Nls = JSON.parse(
-						(await ReadText(
-							File,
-
-							URI,
-
-							`${Base}/package.nls.json`,
-						)) ?? "{}",
-					);
-				} catch {
-					Nls = undefined;
-				}
-			}
-
-			const Localized = (
-				Themes: ThemeContribution[],
-			): ThemeContribution[] =>
-				Themes.map((Theme) => ({
-					...Theme,
-
-					label: LocalizeLabel(Theme, Nls),
-				}));
+			const ProductThemes = ContributionsOf(
+				Rows.filter((Row) => Row.Kind === "productIconTheme"),
+			);
 
 			if (
 				ColorThemes.length > 0 &&
@@ -481,7 +364,7 @@ export default async (Dependencies: {
 
 						Location,
 
-						Localized(ColorThemes),
+						ColorThemes,
 					),
 				);
 			}
@@ -498,7 +381,7 @@ export default async (Dependencies: {
 
 						Location,
 
-						Localized(IconThemes),
+						IconThemes,
 					),
 				);
 			}
@@ -515,7 +398,7 @@ export default async (Dependencies: {
 
 						Location,
 
-						Localized(ProductThemes),
+						ProductThemes,
 					),
 				);
 			}

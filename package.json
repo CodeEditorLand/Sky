@@ -28,6 +28,7 @@
 		"Run": "sh Source/Run.sh",
 		"prepublishOnly": "sh Source/prepublishOnly.sh",
 		"test": "vitest --run",
+		"test:harness": "node Source/Workbench/TestHarness/selftest.mjs",
 		"type-check": "tsc --noEmit -p tsconfig.check.json"
 	},
 	"dependencies": {

@@ -4,19 +4,19 @@
 export type Session_ChatSessionStatus_Enum = "Failed" | "Completed" | "InProgress" | "NeedsInput";
 export type Session_ChatCopyKind_Enum = "Action" | "CodeBlock";
 export interface Session_ChatParticipant_Struct {
-	iD: string;
+	id: string;
 	name: string;
 	description: string | null;
 	iconPath: string | null;
 }
 export interface Session_ChatSessionItem_Struct {
-	iD: string;
+	id: string;
 	label: string;
 	status: Session_ChatSessionStatus_Enum | null;
 	description: string | null;
 }
 export interface Session_ChatSession_Struct {
-	iD: string;
+	id: string;
 	title: string;
 	status: Session_ChatSessionStatus_Enum | null;
 }
@@ -31,23 +31,23 @@ export interface Session_ChatResponse_Struct {
 	metadata: unknown | null;
 }
 export interface Session_ChatDebugEvent_Struct {
-	iD: string;
+	id: string;
 	timestamp: number | null;
 	data: unknown | null;
 }
 export interface Resource_ChatResource_Struct {
-	uRI: string;
+	uri: string;
 	when: string | null;
 	sessionTypes: string[];
 }
 export interface Resource_ChatCustomAgent_Struct {
-	uRI: string;
+	uri: string;
 	name: string;
 	description: string | null;
 	source: string;
 	sessionTypes: string[];
-	extensionID: string | null;
-	pluginURI: string | null;
+	extensionId: string | null;
+	pluginUri: string | null;
 	argumentHint: string | null;
 	tools: string[];
 	model: string[];
@@ -56,50 +56,50 @@ export interface Resource_ChatCustomAgent_Struct {
 	enabled: boolean;
 }
 export interface Resource_ChatInstruction_Struct {
-	uRI: string;
+	uri: string;
 	name: string;
 	description: string | null;
 	source: string;
 	sessionTypes: string[];
-	extensionID: string | null;
-	pluginURI: string | null;
+	extensionId: string | null;
+	pluginUri: string | null;
 	pattern: string | null;
 }
 export interface Resource_ChatSkill_Struct {
-	uRI: string;
+	uri: string;
 	name: string;
 	description: string | null;
 	source: string;
 	sessionTypes: string[];
-	extensionID: string | null;
-	pluginURI: string | null;
+	extensionId: string | null;
+	pluginUri: string | null;
 	userInvocable: boolean | null;
 	disableModelInvocation: boolean;
 }
 export interface Resource_ChatSlashCommand_Struct {
-	uRI: string;
+	uri: string;
 	name: string;
 	description: string | null;
 	source: string;
 	sessionTypes: string[];
-	extensionID: string | null;
-	pluginURI: string | null;
+	extensionId: string | null;
+	pluginUri: string | null;
 	argumentHint: string | null;
 	userInvocable: boolean | null;
 }
 export interface Resource_ChatHook_Struct {
-	uRI: string;
+	uri: string;
 	sessionTypes: string[];
 	source: string;
-	extensionID: string | null;
-	pluginURI: string | null;
+	extensionId: string | null;
+	pluginUri: string | null;
 }
 export interface Resource_ChatPlugin_Struct {
-	uRI: string;
+	uri: string;
 	sessionTypes: string[];
 }
 export interface Resource_ChatStatusItem_Struct {
-	iD: string;
+	id: string;
 	text: string | null;
 	detail: string | null;
 	busy: boolean;
@@ -142,9 +142,9 @@ export interface Quota_RemoteAgentHost_Struct {
 export interface Quota_ChatMappedEditsRequest_Struct {
 	codeBlocks: unknown[];
 	location: string | null;
-	chatRequestID: string | null;
+	chatRequestId: string | null;
 	chatRequestModel: string | null;
-	chatSessionID: string | null;
+	chatSessionId: string | null;
 }
 export interface Quota_ChatMappedEditsResult_Struct {
 	errorMessage: string | null;

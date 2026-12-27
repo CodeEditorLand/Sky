@@ -3,24 +3,24 @@
 // Do not edit by hand; run `Maintain Codegen DTO`.
 export type Session_DebugConfigurationProviderTriggerKind_Enum = "Initial" | "Dynamic";
 export interface Session_DebugSession_Struct {
-	iD: string;
+	id: string;
 	type: string;
 	name: string;
 	workspaceFolder: string | null;
 	configuration: unknown | null;
 }
 export interface Session_DebugSessionCustomEvent_Struct {
-	sessionID: string;
+	sessionId: string;
 	event: string;
 	body: unknown | null;
 }
 export interface Session_DebugSessionOptions_Struct {
-	parentSessionID: string | null;
+	parentSessionId: string | null;
 	lifecycleManagedByParent: boolean | null;
 	noDebug: boolean | null;
 	suppressDebugUI: boolean | null;
 	consoleMode: string | null;
-	testRunID: string | null;
+	testRunId: string | null;
 }
 export interface Session_DebugConsoleMessage_Struct {
 	message: string;
@@ -29,15 +29,15 @@ export interface Session_DebugConsoleMessage_Struct {
 	category: string | null;
 }
 export interface Inspect_DebugStackFrame_Struct {
-	iD: number;
-	threadID: number;
+	id: number;
+	threadId: number;
 	name: string;
-	sourceURI: string | null;
+	sourceUri: string | null;
 	line: number;
 	column: number;
 }
 export interface Inspect_DebugThread_Struct {
-	iD: number;
+	id: number;
 	name: string;
 }
 export interface Inspect_DebugScope_Struct {
@@ -52,7 +52,7 @@ export interface Inspect_DebugVariable_Struct {
 	variablesReference: number | null;
 }
 export interface Breakpoint_Breakpoint_Struct {
-	iD: string;
+	id: string;
 	enabled: boolean;
 	condition: string | null;
 	hitCondition: string | null;
@@ -60,7 +60,7 @@ export interface Breakpoint_Breakpoint_Struct {
 }
 export interface Breakpoint_SourceBreakpoint_Struct {
 	breakpoint: Breakpoint_Breakpoint_Struct;
-	uRI: string;
+	uri: string;
 	line: number;
 	column: number | null;
 }
@@ -80,7 +80,7 @@ export interface Adapter_DebugAdapterExecutable_Struct {
 	command: string;
 	args: string[];
 	env: unknown | null;
-	cWD: string | null;
+	cwd: string | null;
 }
 export interface Adapter_DebugAdapterServer_Struct {
 	host: string;

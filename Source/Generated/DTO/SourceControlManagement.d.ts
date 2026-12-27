@@ -4,7 +4,7 @@
 export interface Create_Struct {
 	id: string;
 	label: string;
-	rootURI: string;
+	rootUri: string;
 	handle?: number;
 }
 export interface Group_Struct {
@@ -40,8 +40,8 @@ export interface QuickDiff_QuickDiffProvider_Struct {
 	label: string | null;
 }
 export interface QuickDiff_QuickDiffState_Struct {
-	modifiedURI: string;
-	originalURI: string | null;
+	modifiedUri: string;
+	originalUri: string | null;
 	changes: unknown[];
 }
 export interface Resource_Struct {

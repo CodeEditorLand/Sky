@@ -27,14 +27,14 @@ export interface Execution_Task_Struct {
 	isBackground: boolean;
 }
 export interface Execution_TaskExecution_Struct {
-	iD: string;
+	id: string;
 	task: Execution_Task_Struct;
-	processID: number | null;
+	processId: number | null;
 	exitCode: number | null;
 	isCompleted: boolean;
 }
 export interface Execution_TaskProcess_Struct {
 	name: string;
-	processID: number | null;
+	processId: number | null;
 	exitCode: number | null;
 }

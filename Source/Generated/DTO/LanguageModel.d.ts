@@ -13,7 +13,7 @@ export interface Chat_LanguageModelChatTool_Struct {
 	inputSchema: unknown | null;
 }
 export interface Chat_LanguageModelToolCall_Struct {
-	callID: string;
+	callId: string;
 	name: string;
 	input: unknown;
 }
@@ -29,7 +29,7 @@ export interface Tool_MCPStdioServerDefinition_Struct {
 }
 export interface Tool_MCPHTTPServerDefinition_Struct {
 	label: string;
-	uRI: string;
+	uri: string;
 	headers: unknown | null;
 	version: string | null;
 }
@@ -54,6 +54,6 @@ export interface Tool_LanguageModelToolDefinition_Struct {
 	toolSet: string | null;
 }
 export interface Tool_LanguageModelProxy_Struct {
-	uRI: string;
+	uri: string;
 	key: string;
 }

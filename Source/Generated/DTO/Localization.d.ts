@@ -3,9 +3,9 @@
 // Do not edit by hand; run `Maintain Codegen DTO`.
 export interface Bundle_Struct {
 	contents: unknown;
-	uRI: string | null;
+	uri: string | null;
 }
 export interface Locale_Struct {
-	iD: string;
+	id: string;
 	label: string;
 }

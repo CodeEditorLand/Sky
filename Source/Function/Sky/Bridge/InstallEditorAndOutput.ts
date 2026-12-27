@@ -1440,6 +1440,80 @@ export default async (Dependencies: {
 		await ApplyEntriesToModels(edits);
 	});
 
+	// `InstallSkyBridge` can run before `__CEL_SERVICES__` is published, and
+	// `sky:replay-events` emits retained output channels at that moment.
+	// Keep the service-side work (channel registration, append/replace/show)
+	// until `IOutputService` exists; the in-memory buffer is updated
+	// immediately as before.
+	const OutputReady = (): boolean =>
+		!!(globalThis as any).__CEL_SERVICES__?.Output;
+
+	const PendingOutputApplies: Array<() => void> = [];
+
+	const FlushPendingOutput = (): void => {
+		if (!OutputReady()) return;
+
+		const Pending = PendingOutputApplies.splice(
+			0,
+
+			PendingOutputApplies.length,
+		);
+
+		for (const Apply of Pending) {
+			try {
+				Apply();
+			} catch {
+				/* one rejected payload must not drop the rest */
+			}
+		}
+	};
+
+	let OutputFlushTimer: any = undefined;
+
+	let OutputFlushAttempts = 0;
+
+	const EnsureOutputFlushTimer = (): void => {
+		if (OutputFlushTimer !== undefined) return;
+
+		OutputFlushAttempts = 0;
+
+		OutputFlushTimer = setInterval(() => {
+			OutputFlushAttempts += 1;
+
+			FlushPendingOutput();
+
+			if (
+				PendingOutputApplies.length === 0 ||
+				OutputFlushAttempts > 400
+			) {
+				clearInterval(OutputFlushTimer);
+
+				OutputFlushTimer = undefined;
+			}
+		}, 50);
+	};
+
+	if (
+		typeof window !== "undefined" &&
+		typeof window.addEventListener === "function"
+	) {
+		window.addEventListener("cel:services-ready", FlushPendingOutput);
+
+		window.addEventListener("cel:workbench-ready", FlushPendingOutput);
+	}
+
+	const WhenOutputReady = (Apply: () => void): void => {
+		if (OutputReady()) {
+			Apply();
+
+			return;
+		}
+
+		PendingOutputApplies.push(Apply);
+
+		EnsureOutputFlushTimer();
+	};
+
 	await Register(SkyEvent.OutputCreate, (Payload: any) => {
 		// Producers send either `{id, name}` (Mountain `output:create` arm)
 		// or `{handle, name}` (Cocoon `outputChannel.create`). Normalise so
@@ -1458,6 +1532,8 @@ export default async (Dependencies: {
 		if (!ID) return;
 
 		GetOrCreateChannel(ID, Name);
+
+		WhenOutputReady(() => GetOrCreateChannel(ID, Name));
 	});
 
 	// Re-route through the real `IOutputService` exposed on
@@ -1484,14 +1560,16 @@ export default async (Dependencies: {
 
 		GetOrCreateChannel(Channel).push(Text);
 
-		try {
-			(
-				(globalThis as any).__CEL_SERVICES__ satisfies any
-			)?.Output?.getChannel?.(Channel)?.append?.(Text);
-		} catch {
-			/* swallow - never throw out of an append; the in-memory
-			   snapshot above keeps the bridge consistent */
-		}
+		WhenOutputReady(() => {
+			try {
+				(
+					(globalThis as any).__CEL_SERVICES__ satisfies any
+				)?.Output?.getChannel?.(Channel)?.append?.(Text);
+			} catch {
+				/* swallow - never throw out of an append; the in-memory
+				   snapshot above keeps the bridge consistent */
+			}
+		});
 
 		ToMountain(
 			"output",
@@ -1509,13 +1587,15 @@ export default async (Dependencies: {
 
 		OutputChannels.set(Channel, []);
 
-		try {
-			(
-				(globalThis as any).__CEL_SERVICES__ satisfies any
-			)?.Output?.getChannel?.(Channel)?.clear?.();
-		} catch {
-			/* swallow */
-		}
+		WhenOutputReady(() => {
+			try {
+				(
+					(globalThis as any).__CEL_SERVICES__ satisfies any
+				)?.Output?.getChannel?.(Channel)?.clear?.();
+			} catch {
+				/* swallow */
+			}
+		});
 	});
 
 	// `outputChannel.replace(value)` is atomic in upstream VS Code:
@@ -1533,16 +1613,18 @@ export default async (Dependencies: {
 
 		OutputChannels.set(Channel, [Text]);
 
-		try {
-			(
-				(globalThis as any).__CEL_SERVICES__ satisfies any
-			)?.Output?.getChannel?.(Channel)?.replace?.(Text);
-		} catch {
-			/* swallow */
-		}
+		WhenOutputReady(() => {
+			try {
+				(
+					(globalThis as any).__CEL_SERVICES__ satisfies any
+				)?.Output?.getChannel?.(Channel)?.replace?.(Text);
+			} catch {
+				/* swallow */
+			}
+		});
 	});
 
-	await Register(SkyEvent.OutputShow, (Payload: any) => {
+	const ShowOutput = (Payload: any): void => {
 		if (Payload?.visible === false) return;
 
 		const Channel = String(
@@ -1583,6 +1665,12 @@ export default async (Dependencies: {
 		SwallowCatch(
 			Wb.commands.executeCommand("workbench.action.output.show"),
 		);
+	};
+
+	await Register(SkyEvent.OutputShow, (Payload: any) => {
+		if (Payload?.visible === false) return;
+
+		WhenOutputReady(() => ShowOutput(Payload));
 	});
 
 	await Register(SkyEvent.OutputDispose, (Payload: any) => {
@@ -1594,13 +1682,15 @@ export default async (Dependencies: {
 
 		OutputChannels.delete(Channel);
 
-		try {
-			(
-				(globalThis as any).__CEL_SERVICES__ satisfies any
-			)?.Output?.getChannel?.(Channel)?.dispose?.();
-		} catch {
-			/* swallow - channel may already be disposed */
-		}
+		WhenOutputReady(() => {
+			try {
+				(
+					(globalThis as any).__CEL_SERVICES__ satisfies any
+				)?.Output?.getChannel?.(Channel)?.dispose?.();
+			} catch {
+				/* swallow - channel may already be disposed */
+			}
+		});
 	});
 
 	// `outputChannel.hide()` -> Mountain `output:hide` -> `sky://output/hide`.

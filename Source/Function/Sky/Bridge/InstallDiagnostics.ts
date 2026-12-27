@@ -8,7 +8,7 @@
  * - `InstallDiagnostics({ Register, GetServices, Invoke }) -> Promise<void>`: registers `sky://diagnostics/changed`.
  * - For each entry in `payload.changedURIs`, calls `Markers.changeOne(<owner>, <URI>, <markers>)`, replacing that URI's marker set under the owner; `<URI>` is parsed from a string, kept when it has `.with`, or built with `URI.from`.
  * - Revives `relatedInformation[].resource` values with `URI.revive` / `URI.parse` / `URI.from` before storing so the Problems panel can render the links.
- * - Refuses to push when `Markers.changeOne` or `URI` is absent: reports `owner`, URI count and `pushable=false` through `ToMountain` and returns (mechanism: the `if (!Markers?.changeOne || !URICtor)` guard).
+ * - Queues payloads until `Markers.changeOne` and `URI` exist (woken by `cel:services-ready`/`cel:workbench-ready` and a bounded 50 ms retry) so the `sky:replay-events` diagnostics leg is not dropped when `InstallSkyBridge` runs before the workbench publishes `__CEL_SERVICES__`.
  *
  * ## Limits
  *
@@ -18,8 +18,6 @@
  */
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-
-import ToMountain from "./Diagnostic.js";
 
 /** Register the diagnostics listener that writes markers through `IMarkerService.changeOne`. */
 export default async (Dependencies: {
@@ -84,28 +82,103 @@ export default async (Dependencies: {
 		});
 	};
 
-	await Register(SkyEvent.DiagnosticsChanged, (Payload: any) => {
+	// `InstallSkyBridge` can run before `__CEL_SERVICES__` is published, and
+	// `sky:replay-events` emits retained diagnostics at that moment. Queue
+	// payloads until the marker service exists instead of dropping them.
+	const MarkersReady = (): boolean => {
+		const Services: any = GetServices();
+
+		return !!(Services?.Markers?.changeOne && Services?.URI);
+	};
+
+	const PendingDiagnosticPayloads: Array<() => void> = [];
+
+	const FlushPendingDiagnostics = (): void => {
+		if (!MarkersReady()) return;
+
+		const Pending = PendingDiagnosticPayloads.splice(
+			0,
+
+			PendingDiagnosticPayloads.length,
+		);
+
+		for (const Apply of Pending) {
+			try {
+				Apply();
+			} catch {
+				/* one rejected payload must not drop the rest */
+			}
+		}
+	};
+
+	let DiagnosticFlushTimer: any = undefined;
+
+	let DiagnosticFlushAttempts = 0;
+
+	const EnsureDiagnosticFlushTimer = (): void => {
+		if (DiagnosticFlushTimer !== undefined) return;
+
+		DiagnosticFlushAttempts = 0;
+
+		DiagnosticFlushTimer = setInterval(() => {
+			DiagnosticFlushAttempts += 1;
+
+			FlushPendingDiagnostics();
+
+			if (
+				PendingDiagnosticPayloads.length === 0 ||
+				DiagnosticFlushAttempts > 400
+			) {
+				clearInterval(DiagnosticFlushTimer);
+
+				DiagnosticFlushTimer = undefined;
+			}
+		}, 50);
+	};
+
+	if (
+		typeof window !== "undefined" &&
+		typeof window.addEventListener === "function"
+	) {
+		window.addEventListener("cel:services-ready", FlushPendingDiagnostics);
+
+		window.addEventListener(
+			"cel:workbench-ready",
+
+			FlushPendingDiagnostics,
+		);
+	}
+
+	const WhenMarkersReady = (Apply: () => void): void => {
+		if (MarkersReady()) {
+			Apply();
+
+			return;
+		}
+
+		PendingDiagnosticPayloads.push(Apply);
+
+		EnsureDiagnosticFlushTimer();
+	};
+
+	const HandleDiagnostics = (Payload: any): void => {
 		const Services = GetServices();
 
 		const Markers = (Services as any)?.Markers;
 
 		const URICtor = (Services as any)?.URI;
 
+		if (!Markers?.changeOne || !URICtor) {
+			WhenMarkersReady(() => HandleDiagnostics(Payload));
+
+			return;
+		}
+
 		const Owner = String(Payload?.owner ?? "");
 
 		const Changed = Array.isArray(Payload?.changedURIs)
 			? Payload.changedURIs
 			: [];
-
-		if (!Markers?.changeOne || !URICtor) {
-			ToMountain(
-				"markers-bridge",
-
-				`owner=${Owner} uris=${Changed.length} pushable=false markers=${typeof Markers?.changeOne} uri=${!!URICtor}`,
-			);
-
-			return;
-		}
 
 		for (const Entry of Changed) {
 			try {
@@ -149,5 +222,7 @@ export default async (Dependencies: {
 				// Swallow - one bad entry must not stop the rest.
 			}
 		}
-	});
+	};
+
+	await Register(SkyEvent.DiagnosticsChanged, HandleDiagnostics);
 };

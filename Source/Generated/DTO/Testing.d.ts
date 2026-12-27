@@ -4,9 +4,9 @@
 export type Item_TestRunProfileKind_Enum = "Run" | "Debug" | "Coverage";
 export type Item_TestResultState_Enum = "Queued" | "Running" | "Passed" | "Failed" | "Skipped" | "Errored";
 export interface Item_TestItem_Struct {
-	iD: string;
+	id: string;
 	label: string;
-	uRI: string | null;
+	uri: string | null;
 	children: Item_TestItem_Struct[];
 	description: string | null;
 	sortText: string | null;
@@ -25,7 +25,7 @@ export interface Item_TestMessage_Struct {
 }
 export interface Item_TestMessageStackFrame_Struct {
 	label: string;
-	uRI: string | null;
+	uri: string | null;
 	position: unknown | null;
 }
 export interface Item_TestCoverageCount_Struct {
@@ -33,8 +33,8 @@ export interface Item_TestCoverageCount_Struct {
 	total: number;
 }
 export interface Run_TestRun_Struct {
-	iD: number;
-	controllerID: string;
+	id: number;
+	controllerId: string;
 	name: string | null;
 	isDebug: boolean;
 	completed: boolean;

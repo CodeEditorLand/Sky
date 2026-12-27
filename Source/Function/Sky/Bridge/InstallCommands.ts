@@ -160,6 +160,13 @@ export default async (Dependencies: {
 		});
 	};
 
+	// Under `__LAND_EXTHOST_NATIVE_RPC__` Rest's IPCRenderer already bridges
+	// `sky://command/execute` to the workbench's `vscode:runAction` listener.
+	// Registering this handler as well would execute every such command
+	// twice, so only the command-catalogue handlers below run in that mode.
+	const NativeRpc = (globalThis as any).__LAND_EXTHOST_NATIVE_RPC__ === true;
+
+	if (!NativeRpc) {
 	await GatedRegister(SkyEvent.CommandExecute, async (RawPayload: any) => {
 		const Services = GetServices();
 
@@ -219,6 +226,7 @@ export default async (Dependencies: {
 			}
 		}
 	});
+	}
 
 	const RegisterOneCommand = (Entry: any): void => {
 		const Services = GetServices();

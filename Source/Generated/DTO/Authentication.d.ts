@@ -2,14 +2,14 @@
 // Common DTO declarations generated from Element/Common/Configuration/DTO.json.
 // Do not edit by hand; run `Maintain Codegen DTO`.
 export interface Account_AuthenticationAccount_Struct {
-	iD: string;
+	id: string;
 	label: string;
 }
 export interface Account_AuthenticationProviderOptions_Struct {
 	supportsMultipleAccounts: boolean;
 }
 export interface Session_AuthenticationSession_Struct {
-	iD: string;
+	id: string;
 	accessToken: string;
 	account: Account_AuthenticationAccount_Struct;
 	scopes: string[];
@@ -21,7 +21,7 @@ export interface Session_AuthenticationSessionOptions_Struct {
 	clearSessionPreference: boolean | null;
 }
 export interface Session_AuthenticationSessionChangeEvent_Struct {
-	providerID: string;
+	providerId: string;
 	added: Session_AuthenticationSession_Struct[];
 	removed: Session_AuthenticationSession_Struct[];
 	changed: Session_AuthenticationSession_Struct[];

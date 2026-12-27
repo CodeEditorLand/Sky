@@ -1837,11 +1837,14 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		),
 
 		// Commands bridge - implementation in `Bridge/InstallCommands.ts`.
+		// Under `__LAND_EXTHOST_NATIVE_RPC__` the installer still registers
+		// `sky://command/register` / `unregister` (Mountain's command registry
+		// emits them so the workbench palette sees extension commands); the
+		// installer itself suppresses only the `sky://command/execute` handler,
+		// because Rest's IPCRenderer already bridges that channel to
+		// `vscode:runAction` and handling it here too would run the command
+		// twice.
 		RunInstaller("InstallCommands", async () => {
-			if ((globalThis as any).__LAND_EXTHOST_NATIVE_RPC__ === true) {
-				return;
-			}
-
 			await (
 				await import("../InstallCommands.js")
 			).default({

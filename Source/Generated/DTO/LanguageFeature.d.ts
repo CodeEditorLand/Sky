@@ -35,7 +35,7 @@ export interface Span_MarkdownString_Struct {
 	uris?: Record<string, unknown>;
 }
 export interface Span_Location_Struct {
-	uRI: string;
+	uri: string;
 	range: Span_Range_Struct;
 }
 export interface Span_Position_Struct {
@@ -54,7 +54,7 @@ export interface Span_TextEdit_Struct {
 }
 export type Language_LanguageStatusItem_LanguageStatusSeverity_Enum = "Information" | "Warning" | "Error";
 export interface Language_LanguageStatusItem_Struct {
-	iD: string;
+	id: string;
 	name: string | null;
 	selector: unknown;
 	severity: Language_LanguageStatusItem_LanguageStatusSeverity_Enum;

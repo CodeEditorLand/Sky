@@ -6,7 +6,7 @@ export type Thread_CommentThreadState_Enum = "Unresolved" | "Resolved";
 export type Thread_CommentThreadCollapsibleState_Enum = "Collapsed" | "Expanded";
 export type Thread_CommentThreadApplicability_Enum = "Current" | "Outdated";
 export interface Thread_CommentThread_Struct {
-	uRI: string;
+	uri: string;
 	range: unknown;
 	comments: Content_Comment_Struct[];
 	collapsibleState: Thread_CommentThreadCollapsibleState_Enum | null;

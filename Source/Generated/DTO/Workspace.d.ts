@@ -8,8 +8,8 @@ export interface FileEvent_FileDeleteEvent_Struct {
 	files: string[];
 }
 export interface FileEvent_FileRenamePair_Struct {
-	oldURI: string;
-	newURI: string;
+	oldUri: string;
+	newUri: string;
 }
 export interface FileEvent_FileRenameEvent_Struct {
 	files: FileEvent_FileRenamePair_Struct[];
@@ -79,7 +79,7 @@ export interface TextDiff_TextDiffResponse_Struct {
 	complete: TextDiff_TextDiffComplete_Struct;
 }
 export interface Folder_WorkspaceFolder_Struct {
-	uRI: string;
+	uri: string;
 	name: string;
 	index: number;
 }
@@ -145,7 +145,7 @@ export interface Search_TextSearch_TextSearchOptions_Struct {
 	encoding: string | null;
 }
 export interface Search_TextSearch_TextSearchResult_Struct {
-	uRI: string;
+	uri: string;
 	range: unknown | null;
 	preview: unknown | null;
 }

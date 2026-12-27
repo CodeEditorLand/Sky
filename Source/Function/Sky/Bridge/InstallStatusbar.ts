@@ -88,6 +88,63 @@ export default async (Dependencies: {
 	/** Accessors by entry id, so updates reuse the handle returned by `addEntry`. */
 	const StatusbarAccessors = new Map<string, StatusbarAccessor>();
 
+	// `InstallSkyBridge` can run before `__CEL_SERVICES__` is published and
+	// `sky:replay-events` emits the retained status-bar entries at that
+	// moment. Keep the latest payload per id until `IStatusbarService` exists
+	// (woken by the ready events and a bounded 50 ms retry) instead of
+	// dropping the replayed items.
+	const PendingEntries = new Map<string, any>();
+
+	const FlushPendingEntries = (): void => {
+		if (!GetServices()?.Statusbar) return;
+
+		const Pending = Array.from(PendingEntries.entries());
+
+		PendingEntries.clear();
+
+		for (const [, Payload] of Pending) {
+			try {
+				SetOrUpdateEntry(Payload);
+			} catch {
+				/* one rejected payload must not drop the rest */
+			}
+		}
+	};
+
+	let StatusbarFlushTimer: any = undefined;
+
+	let StatusbarFlushAttempts = 0;
+
+	const EnsureStatusbarFlushTimer = (): void => {
+		if (StatusbarFlushTimer !== undefined) return;
+
+		StatusbarFlushAttempts = 0;
+
+		StatusbarFlushTimer = setInterval(() => {
+			StatusbarFlushAttempts += 1;
+
+			FlushPendingEntries();
+
+			if (
+				PendingEntries.size === 0 ||
+				StatusbarFlushAttempts > 400
+			) {
+				clearInterval(StatusbarFlushTimer);
+
+				StatusbarFlushTimer = undefined;
+			}
+		}, 50);
+	};
+
+	if (
+		typeof window !== "undefined" &&
+		typeof window.addEventListener === "function"
+	) {
+		window.addEventListener("cel:services-ready", FlushPendingEntries);
+
+		window.addEventListener("cel:workbench-ready", FlushPendingEntries);
+	}
+
 	/** Transient message accessors and their optional auto-hide timers. */
 	const MessageAccessors = new Map<
 		string,
@@ -155,13 +212,21 @@ export default async (Dependencies: {
 	const SetOrUpdateEntry = (Payload: any): void => {
 		const Services = GetServices();
 
-		if (!Services?.Statusbar) return;
-
 		const ID = String(
 			Payload?.id ?? Payload?.handle ?? Payload?.entryId ?? "",
 		);
 
 		if (!ID) return;
+
+		if (!Services?.Statusbar) {
+			PendingEntries.set(ID, Payload);
+
+			EnsureStatusbarFlushTimer();
+
+			return;
+		}
+
+		PendingEntries.delete(ID);
 
 		// `item.hide()` arrives as `visible: false` - stock VS Code maps
 		// hide to `$disposeEntry`, so drop the accessor; the next
@@ -226,6 +291,8 @@ export default async (Dependencies: {
 		);
 
 		if (!ID) return;
+
+		PendingEntries.delete(ID);
 
 		const Accessor = StatusbarAccessors.get(ID);
 

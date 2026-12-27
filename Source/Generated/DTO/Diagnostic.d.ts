@@ -2,7 +2,7 @@
 // Common DTO declarations generated from Element/Common/Configuration/DTO.json.
 // Do not edit by hand; run `Maintain Codegen DTO`.
 export interface DiagnosticChangeEvent_Struct {
-	uRIs: string[];
+	uris: string[];
 }
 export interface DiagnosticCollection_Struct {
 	handle: number;
@@ -18,7 +18,7 @@ export interface MarkerData_Struct {
 	endColumn: number;
 	source?: string;
 	code?: unknown;
-	modelVersionID?: number;
+	modelVersionId?: number;
 	relatedInformation?: unknown;
 	tags?: number[];
 	origin?: string;

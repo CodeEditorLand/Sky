@@ -6,7 +6,7 @@ export type Cell_NotebookCellExecutionState_Enum = "Idle" | "Pending" | "Executi
 export interface Cell_NotebookCellData_Struct {
 	kind: Cell_NotebookCellKind_Enum;
 	value: string;
-	languageID: string;
+	languageId: string;
 	metadata: unknown | null;
 	outputs: Cell_NotebookCellOutput_Struct[] | null;
 	executionSummary: unknown | null;
@@ -22,7 +22,7 @@ export interface Cell_NotebookCellOutputItem_Struct {
 export interface Cell_NotebookCell_Struct {
 	index: number;
 	kind: Cell_NotebookCellKind_Enum | null;
-	documentURI: string;
+	documentUri: string;
 	metadata: unknown | null;
 	executionSummary: unknown | null;
 }
@@ -36,7 +36,7 @@ export interface Document_NotebookData_Struct {
 	metadata: unknown | null;
 }
 export interface Document_NotebookDocument_Struct {
-	uRI: string;
+	uri: string;
 	notebookType: string;
 	version: number;
 	cells: Cell_NotebookCell_Struct[];

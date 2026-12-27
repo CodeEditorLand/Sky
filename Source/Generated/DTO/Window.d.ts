@@ -22,28 +22,28 @@ export interface Link_LinkPresentationData_Struct {
 	isLoading: boolean | null;
 }
 export interface Link_LinkPresentationRule_Struct {
-	iD: string;
-	uRIPattern: string;
+	id: string;
+	uriPattern: string;
 	kind: string;
 }
 export interface Share_ShareProvider_Struct {
-	iD: string;
+	id: string;
 	label: string;
 	priority: number;
 }
 export interface Share_ShareableItem_Struct {
-	resourceURI: string;
+	resourceUri: string;
 	selection: unknown | null;
 }
 export interface Share_ProfileContentHandler_Struct {
-	iD: string;
+	id: string;
 	name: string;
 	description: string | null;
 }
 export type Editor_TextEditorSelectionChangeKind_Enum = "Keyboard" | "Mouse" | "Command";
 export type Editor_TextEditorRevealType_Enum = "Default" | "InCenter" | "InCenterIfOutsideViewport" | "AtTop";
 export interface Editor_TextEditor_Struct {
-	documentURI: string;
+	documentUri: string;
 	viewColumn: number;
 	isActive: boolean;
 	isVisible: boolean;
@@ -52,15 +52,15 @@ export interface Editor_TextEditor_Struct {
 	visibleRanges: unknown[];
 }
 export interface Session_BrowserTab_Struct {
-	iD: string;
-	uRL: string;
+	id: string;
+	url: string;
 	title: string;
 	viewColumn: number | null;
 	active: boolean;
 	state: unknown | null;
 }
 export interface Session_QuickPickSession_Struct {
-	iD: number;
+	id: number;
 	items: unknown[];
 	activeItems: string[];
 	selectedItems: string[];
@@ -74,7 +74,7 @@ export interface Session_QuickPickSession_Struct {
 	busy?: boolean;
 }
 export interface Session_InputBoxSession_Struct {
-	iD: number;
+	id: number;
 	value: string;
 	title: string | null;
 	placeHolder: string | null;
@@ -93,7 +93,7 @@ export interface State_WindowState_Struct {
 export interface State_ColorTheme_Struct {
 	kind: State_ColorThemeKind_Enum;
 	label: string;
-	iD: string;
+	id: string;
 }
 export interface State_WindowStateSnapshot_Struct {
 	isFocused: boolean;

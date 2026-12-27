@@ -4,9 +4,10 @@
  * ## Contract
  *
  * - Default export `InstallIconThemes({ GetServices, TimeoutMs? }) -> Promise<string[]>`:
- *   waits for the workbench theme service and file service to appear on
- *   `__CEL_SERVICES__` (`cel:services-ready` / `cel:workbench-ready` plus a
- *   50 ms poll, bounded by `TimeoutMs` = 30000 ms) because bundled layouts can
+ *   waits through the shared `ServiceReadiness` `WaitForServices` for the workbench
+ *   theme service and file service to appear on `__CEL_SERVICES__`
+ *   (`cel:services-ready` / `cel:workbench-ready` plus a 50 ms poll, bounded
+ *   by `TimeoutMs` = 30000 ms) because bundled layouts can
  *   install the bridge before `ExposeAccessor` runs, locates the shipped
  *   extensions root on disk, reads the
  *   `package.json` of each theme extension that ships themes (`theme-seti`,
@@ -47,6 +48,8 @@
  *   extensions are not beside its executable) the function returns `[]` and
  *   the normal extension-contributed path is left untouched.
  */
+
+import { WaitForServices } from "./ServiceReadiness.js";
 
 /** One `contributes.iconThemes` / `contributes.productIconThemes` row. */
 type ThemeContribution = {
@@ -313,124 +316,6 @@ type ReadyServices = {
 };
 
 /**
- * Resolve the workbench services, waiting for `cel:services-ready` /
- * `cel:workbench-ready` (and polling as a fallback) when the bridge was
- * installed before `ExposeAccessor` populated `__CEL_SERVICES__`.
- *
- * `Bundled/Electron/Layout.astro` calls `InstallSkyBridge()` directly after
- * `Entry.js`, which can resolve before the workbench exposes its services; a
- * one-shot read of `GetServices()` there returned `null` and silently skipped
- * every icon theme. Returns `undefined` after `TimeoutMs` when the services
- * never appear.
- */
-const WaitForReady = async (
-	GetServices: (() => any) | undefined,
-
-	TimeoutMs: number,
-): Promise<ReadyServices | undefined> => {
-	const Resolve = (): ReadyServices | undefined => {
-		const Services = GetServices?.();
-
-		const Theme = Services?.WorkbenchTheme ?? Services?.Theme;
-
-		const URI = Services?.URI ?? (globalThis as any).__CEL_SERVICES__?.URI;
-
-		const File =
-			Services?.File ?? (globalThis as any).__CEL_SERVICES__?.File;
-
-		return Theme && URI && File
-			? { File, Services, Theme, URI }
-			: undefined;
-	};
-
-	const Immediate = Resolve();
-
-	if (Immediate) return Immediate;
-
-	if (typeof setTimeout !== "function") return undefined;
-
-	return await new Promise<ReadyServices | undefined>((Finish) => {
-		let Done = false;
-
-		const OnReady = (): void => {
-			if (Done) return;
-
-			const Ready = Resolve();
-
-			if (!Ready) return;
-
-			Done = true;
-
-			clearTimeout(Timeout);
-
-			clearInterval(Poll);
-
-			try {
-				(globalThis as any).removeEventListener?.(
-					"cel:services-ready",
-
-					OnReady,
-				);
-
-				(globalThis as any).removeEventListener?.(
-					"cel:workbench-ready",
-
-					OnReady,
-				);
-			} catch {
-				/* listener cleanup is best-effort */
-			}
-
-			Finish(Ready);
-		};
-
-		const Timeout = setTimeout(() => {
-			if (Done) return;
-
-			Done = true;
-
-			clearInterval(Poll);
-
-			try {
-				(globalThis as any).removeEventListener?.(
-					"cel:services-ready",
-
-					OnReady,
-				);
-
-				(globalThis as any).removeEventListener?.(
-					"cel:workbench-ready",
-
-					OnReady,
-				);
-			} catch {
-				/* listener cleanup is best-effort */
-			}
-
-			Finish(undefined);
-		}, TimeoutMs);
-
-		const Poll = setInterval(OnReady, 50);
-
-		try {
-			(globalThis as any).addEventListener?.(
-				"cel:services-ready",
-
-				OnReady,
-			);
-
-			(globalThis as any).addEventListener?.(
-				"cel:workbench-ready",
-
-				OnReady,
-			);
-		} catch {
-			/* polling still covers a host without DOM events */
-		}
-	});
-};
-
-/**
  * Register the shipped icon themes when the extension registry contributed
  * none. Returns the ids of the themes actually added.
  */
@@ -447,11 +332,26 @@ export default async (Dependencies: {
 
 		if (Global[BootstrapFlag]) return Registered;
 
-		const Ready = await WaitForReady(
-			Dependencies?.GetServices,
+		const Ready = await WaitForServices<any, ReadyServices>({
+			GetServices: () => Dependencies?.GetServices?.(),
 
-			Dependencies?.TimeoutMs ?? 30000,
-		);
+			Resolve: (Services) => {
+				const Theme = Services?.WorkbenchTheme ?? Services?.Theme;
+
+				const URI =
+					Services?.URI ?? (globalThis as any).__CEL_SERVICES__?.URI;
+
+				const File =
+					Services?.File ??
+					(globalThis as any).__CEL_SERVICES__?.File;
+
+				return Theme && URI && File
+					? { File, Services, Theme, URI }
+					: undefined;
+			},
+
+			TimeoutMs: Dependencies?.TimeoutMs ?? 30000,
+		});
 
 		if (!Ready) return Registered;
 

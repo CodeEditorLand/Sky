@@ -36,14 +36,11 @@ const ServiceVersion = ProductVersion;
 
 /** True only when the `Capture` env value is exactly `"true"`; defaults to false. */
 const TelemetryCaptureEnabled =
-	((import.meta.env as Record<string, string | undefined>)["Capture"] ??
-		"false") === "true";
+	(import.meta.env.Capture ?? "false") === "true";
 
 /** True when `Capture` is enabled and the `Emit` env value is exactly `"true"`; defaults to false. */
 const OTLPPipeEnabled =
-	TelemetryCaptureEnabled &&
-	((import.meta.env as Record<string, string | undefined>)["Emit"] ??
-		"false") === "true";
+	TelemetryCaptureEnabled && (import.meta.env.Emit ?? "false") === "true";
 
 // Build-baked endpoint from `import.meta.env.Pipe`
 // (`astro.config.ts` Vite define). Falls back to the docker-compose
@@ -51,9 +48,7 @@ const OTLPPipeEnabled =
 // is proxied; in Tauri desktop it must be the real collector URL.
 
 /** Raw `Pipe` env value or `http://127.0.0.1:4318` when unset. */
-const ConfiguredPipe =
-	(import.meta.env as Record<string, string | undefined>)["Pipe"] ??
-	"http://127.0.0.1:4318";
+const ConfiguredPipe = import.meta.env.Pipe ?? "http://127.0.0.1:4318";
 
 /** OTLP/HTTP traces URL: absolute under Tauri, root-relative `/v1/traces` in a plain browser. */
 const Pipe =

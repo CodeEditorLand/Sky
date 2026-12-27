@@ -8,6 +8,7 @@
  * - `register`: accepts `{ commands: [...] }` or a single `{ id | commandId }` entry; registers each id once through `Services.CommandRegistry.registerCommand`, dropping the leading `ServicesAccessor` argument and forwarding the remaining arguments to Mountain's `commands:execute` IPC (`params: [id, ...args]`) so an extension-contributed command runs when the workbench invokes it.
  * - `unregister`: disposes and forgets the registered disposable for `<ID>`.
  * - MUST ignore a command id that is already registered.
+ * - Command payloads are gated through the shared `ServiceReadiness` gate: they run immediately once `__CEL_SERVICES__.Commands` exists, otherwise they queue in arrival order and drain on `cel:services-ready` / `cel:workbench-ready` or the shared bounded poll.
  *
  * ## Limits
  *
@@ -20,6 +21,8 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import ToMountain from "./Diagnostic.js";
+
+import { CreateServiceGate } from "./ServiceReadiness.js";
 
 /** The invoke shape this installer uses. */
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
@@ -74,81 +77,16 @@ export default async (Dependencies: {
 	// `InstallSkyBridge` drains `sky:replay-events` (including retained
 	// `_setContext` keys and extension commands) while the workbench may still
 	// be publishing `__CEL_SERVICES__`; `Commands`/`CommandRegistry` come from
-	// that bag. Queue payloads until the command service exists, then apply
-	// them in arrival order (bounded 50 ms retry, also woken by the ready
-	// events). Without this the replayed context keys were dropped and the
-	// SCM view stayed on "Scanning folder for Git repositories...".
-	const CommandsReady = (): boolean => {
-		const Services = GetServices();
+	// that bag. The shared gate queues payloads until the command service
+	// exists, then applies them in arrival order (bounded 50 ms retry, also
+	// woken by the ready events). Without this the replayed context keys were
+	// dropped and the SCM view stayed on "Scanning folder for Git
+	// repositories...".
+	const CommandsGate = CreateServiceGate<ServicesProbe>({
+		GetServices,
 
-		return !!Services?.Commands;
-	};
-
-	const PendingCommandPayloads: Array<() => void> = [];
-
-	const FlushPendingCommands = (): void => {
-		if (!CommandsReady()) return;
-
-		const Pending = PendingCommandPayloads.splice(
-			0,
-
-			PendingCommandPayloads.length,
-		);
-
-		for (const Apply of Pending) {
-			try {
-				Apply();
-			} catch {
-				/* one rejected payload must not drop the rest */
-			}
-		}
-	};
-
-	let CommandFlushTimer: any = undefined;
-
-	let CommandFlushAttempts = 0;
-
-	const EnsureCommandFlushTimer = (): void => {
-		if (CommandFlushTimer !== undefined) return;
-
-		CommandFlushAttempts = 0;
-
-		CommandFlushTimer = setInterval(() => {
-			CommandFlushAttempts += 1;
-
-			FlushPendingCommands();
-
-			if (
-				PendingCommandPayloads.length === 0 ||
-				CommandFlushAttempts > 400
-			) {
-				clearInterval(CommandFlushTimer);
-
-				CommandFlushTimer = undefined;
-			}
-		}, 50);
-	};
-
-	if (
-		typeof window !== "undefined" &&
-		typeof window.addEventListener === "function"
-	) {
-		window.addEventListener("cel:services-ready", FlushPendingCommands);
-
-		window.addEventListener("cel:workbench-ready", FlushPendingCommands);
-	}
-
-	const WhenCommandsReady = (Apply: () => void): void => {
-		if (CommandsReady()) {
-			Apply();
-
-			return;
-		}
-
-		PendingCommandPayloads.push(Apply);
-
-		EnsureCommandFlushTimer();
-	};
+		Requires: ["Commands"],
+	});
 
 	const GatedRegister = async (
 		Channel: string,
@@ -156,7 +94,7 @@ export default async (Dependencies: {
 		Handler: (RawPayload: any) => void,
 	): Promise<void> => {
 		await Register(Channel, (RawPayload: any) => {
-			WhenCommandsReady(() => Handler(RawPayload));
+			CommandsGate.WhenReady(() => Handler(RawPayload));
 		});
 	};
 

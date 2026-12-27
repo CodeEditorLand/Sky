@@ -6,6 +6,8 @@ import ToMountain from "./Diagnostic.js";
 
 import { Relay } from "./Relay.js";
 
+import { OnServicesReady } from "./ServiceReadiness.js";
+
 /**
  * # Sky/Source/Function/Sky/Bridge/InstallNotebooks.ts: notebook lifecycle bridge from Mountain to Sky
  *
@@ -1989,15 +1991,17 @@ export default async (Dependencies: {
 
 	// Bind the workbench kernel service once it is available; kernels that
 	// arrived before `cel:services-ready` register from the mirror.
-	if (typeof window !== "undefined" && window.addEventListener) {
-		window.addEventListener("cel:services-ready", () => {
+	OnServicesReady(
+		() => {
 			try {
 				BindKernelService();
 			} catch {
 				/* kernel binding is best-effort */
 			}
-		});
-	}
+		},
+
+		{ Once: false },
+	);
 
 	try {
 		BindKernelService();
@@ -2261,8 +2265,8 @@ export default async (Dependencies: {
 	// Re-bind opened notebooks when the workbench services appear late: the
 	// `sky://notebook/opened` event can arrive before `__CEL_SERVICES__` is
 	// populated, so the editor property listeners are attached here too.
-	if (typeof window !== "undefined" && window.addEventListener) {
-		window.addEventListener("cel:services-ready", () => {
+	OnServicesReady(
+		() => {
 			try {
 				for (const Entry of OpenedNotebooks.values()) {
 					const Context = ResolveNotebookContext(Entry.uri);
@@ -2280,8 +2284,10 @@ export default async (Dependencies: {
 			} catch {
 				/* swallow - binding is best-effort */
 			}
-		});
-	}
+		},
+
+		{ Once: false },
+	);
 
 	// Workbench-native renderer messaging: `INotebookRendererMessagingService`
 	// fires `onShouldPostMessage` when a notebook renderer posts to its
@@ -3263,20 +3269,20 @@ const BindNotebookModels = (): void => {
 			);
 		}
 
-		if (
-			!NotebookModelServicesReadyHooked &&
-			typeof window !== "undefined" &&
-			window.addEventListener
-		) {
+		if (!NotebookModelServicesReadyHooked) {
 			NotebookModelServicesReadyHooked = true;
 
-			window.addEventListener("cel:services-ready", () => {
-				try {
-					BindNotebookModels();
-				} catch {
-					/* best-effort rebind */
-				}
-			});
+			OnServicesReady(
+				() => {
+					try {
+						BindNotebookModels();
+					} catch {
+						/* best-effort rebind */
+					}
+				},
+
+				{ Once: false },
+			);
 		}
 
 		const Bag = Services();

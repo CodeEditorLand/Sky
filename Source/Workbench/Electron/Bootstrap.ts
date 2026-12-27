@@ -3,7 +3,7 @@
  *
  * ## Contract
  *
- * - When `import.meta.env["Render"] === "false"`, marks `land:bootstrap:skipped-wind-disabled` and does nothing else.
+ * - When `import.meta.env.Render === "false"`, marks `land:bootstrap:skipped-wind-disabled` and does nothing else.
  * - Otherwise marks `land:bootstrap:start` and `land:bootstrap:done` and measures `land:bootstrap`.
  * - Fires a detached async IIFE that invokes `MountainIPCInvoke` with `Channel.NativeHostGetWebSocketConfig` through the bridge-installed `__LAND_HOST__` seam and, when `port > 0` and `secret` are returned, calls `InitializeWebSocket(port, secret)`.
  * - `MUST NOT` write to `console.*`; failures mark `land:bootstrap:error` (outer `catch`) or are swallowed (IIFE `catch`).
@@ -18,7 +18,7 @@
  * Because: Vite inlines `import.meta.env.Render` at build time, so the skipped branch tree-shakes the startup code out of production builds.
  */
 
-if (import.meta.env["Render"] === "false") {
+if (import.meta.env.Render === "false") {
 	performance.mark("land:bootstrap:skipped-wind-disabled");
 } else {
 	try {

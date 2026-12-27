@@ -34,6 +34,8 @@ import ToMountain from "./Diagnostic.js";
 
 import { Relay } from "./Relay.js";
 
+import { CreateServiceGate } from "./ServiceReadiness.js";
+
 /** Invokes a Mountain IPC command. */
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 
@@ -1444,75 +1446,13 @@ export default async (Dependencies: {
 	// `sky:replay-events` emits retained output channels at that moment.
 	// Keep the service-side work (channel registration, append/replace/show)
 	// until `IOutputService` exists; the in-memory buffer is updated
-	// immediately as before.
-	const OutputReady = (): boolean =>
-		!!(globalThis as any).__CEL_SERVICES__?.Output;
+	// immediately as before. The shared gate owns the FIFO queue, ready-event
+	// listeners and bounded retry.
+	const OutputGate = CreateServiceGate<any>({
+		GetServices: () => (globalThis as any).__CEL_SERVICES__,
 
-	const PendingOutputApplies: Array<() => void> = [];
-
-	const FlushPendingOutput = (): void => {
-		if (!OutputReady()) return;
-
-		const Pending = PendingOutputApplies.splice(
-			0,
-
-			PendingOutputApplies.length,
-		);
-
-		for (const Apply of Pending) {
-			try {
-				Apply();
-			} catch {
-				/* one rejected payload must not drop the rest */
-			}
-		}
-	};
-
-	let OutputFlushTimer: any = undefined;
-
-	let OutputFlushAttempts = 0;
-
-	const EnsureOutputFlushTimer = (): void => {
-		if (OutputFlushTimer !== undefined) return;
-
-		OutputFlushAttempts = 0;
-
-		OutputFlushTimer = setInterval(() => {
-			OutputFlushAttempts += 1;
-
-			FlushPendingOutput();
-
-			if (
-				PendingOutputApplies.length === 0 ||
-				OutputFlushAttempts > 400
-			) {
-				clearInterval(OutputFlushTimer);
-
-				OutputFlushTimer = undefined;
-			}
-		}, 50);
-	};
-
-	if (
-		typeof window !== "undefined" &&
-		typeof window.addEventListener === "function"
-	) {
-		window.addEventListener("cel:services-ready", FlushPendingOutput);
-
-		window.addEventListener("cel:workbench-ready", FlushPendingOutput);
-	}
-
-	const WhenOutputReady = (Apply: () => void): void => {
-		if (OutputReady()) {
-			Apply();
-
-			return;
-		}
-
-		PendingOutputApplies.push(Apply);
-
-		EnsureOutputFlushTimer();
-	};
+		Requires: ["Output"],
+	});
 
 	await Register(SkyEvent.OutputCreate, (Payload: any) => {
 		// Producers send either `{id, name}` (Mountain `output:create` arm)
@@ -1533,7 +1473,7 @@ export default async (Dependencies: {
 
 		GetOrCreateChannel(ID, Name);
 
-		WhenOutputReady(() => GetOrCreateChannel(ID, Name));
+		OutputGate.WhenReady(() => GetOrCreateChannel(ID, Name));
 	});
 
 	// Re-route through the real `IOutputService` exposed on
@@ -1560,7 +1500,7 @@ export default async (Dependencies: {
 
 		GetOrCreateChannel(Channel).push(Text);
 
-		WhenOutputReady(() => {
+		OutputGate.WhenReady(() => {
 			try {
 				(
 					(globalThis as any).__CEL_SERVICES__ satisfies any
@@ -1587,7 +1527,7 @@ export default async (Dependencies: {
 
 		OutputChannels.set(Channel, []);
 
-		WhenOutputReady(() => {
+		OutputGate.WhenReady(() => {
 			try {
 				(
 					(globalThis as any).__CEL_SERVICES__ satisfies any
@@ -1613,7 +1553,7 @@ export default async (Dependencies: {
 
 		OutputChannels.set(Channel, [Text]);
 
-		WhenOutputReady(() => {
+		OutputGate.WhenReady(() => {
 			try {
 				(
 					(globalThis as any).__CEL_SERVICES__ satisfies any
@@ -1670,7 +1610,7 @@ export default async (Dependencies: {
 	await Register(SkyEvent.OutputShow, (Payload: any) => {
 		if (Payload?.visible === false) return;
 
-		WhenOutputReady(() => ShowOutput(Payload));
+		OutputGate.WhenReady(() => ShowOutput(Payload));
 	});
 
 	await Register(SkyEvent.OutputDispose, (Payload: any) => {
@@ -1682,7 +1622,7 @@ export default async (Dependencies: {
 
 		OutputChannels.delete(Channel);
 
-		WhenOutputReady(() => {
+		OutputGate.WhenReady(() => {
 			try {
 				(
 					(globalThis as any).__CEL_SERVICES__ satisfies any

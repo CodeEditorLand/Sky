@@ -29,6 +29,8 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import ToMountain from "./Diagnostic.js";
 
+import { OnServicesReady } from "./ServiceReadiness.js";
+
 /**
  * Vanilla `TabInputKind` numeric values (compiled
  * `vs/workbench/api/common/extHost.protocol.js`): `UnknownInput` 0,
@@ -2346,11 +2348,13 @@ export default async (Dependencies: {
 	// A service that was absent when the inset arrived (or an editor that was
 	// not yet created) gets one repaint pass when the accessor publishes its
 	// services.
-	if (typeof window !== "undefined" && window.addEventListener) {
-		window.addEventListener("cel:services-ready", () => {
+	OnServicesReady(
+		() => {
 			for (const Record of InsetRecords.values()) PaintInset(Record);
-		});
-	}
+		},
+
+		{ Once: false },
+	);
 
 	// A Sky-side inset webview (or test harness) posts a message back to the
 	// extension host through this DOM event. The `shape` marker keeps the bare
@@ -2525,11 +2529,15 @@ export default async (Dependencies: {
 
 	AttachDataChannelServices();
 
-	if (typeof window !== "undefined" && window.addEventListener) {
-		window.addEventListener("cel:services-ready", () => {
+	OnServicesReady(
+		() => {
 			AttachDataChannelServices();
-		});
+		},
 
+		{ Once: false },
+	);
+
+	if (typeof window !== "undefined" && window.addEventListener) {
 		window.addEventListener("cel:data-channel:send", (Event: any) => {
 			const Detail = Event?.detail ?? {};
 
@@ -2983,8 +2991,8 @@ export default async (Dependencies: {
 	// save, active-editor, model-content, diff, visible-editor, tab/group and
 	// inset-close listeners attach when the services arrive late. Each section
 	// guards itself, so services present at install are never double-subscribed.
-	if (typeof window !== "undefined" && window.addEventListener) {
-		window.addEventListener("cel:services-ready", () => {
+	OnServicesReady(
+		() => {
 			AttachCodeEditorEvents();
 
 			AttachModelContent();
@@ -2998,6 +3006,8 @@ export default async (Dependencies: {
 			AttachTabEvents();
 
 			AttachInsetCloseEvents();
-		});
-	}
+		},
+
+		{ Once: false },
+	);
 };

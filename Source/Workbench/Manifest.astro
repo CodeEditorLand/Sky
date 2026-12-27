@@ -29,9 +29,7 @@ if (!State) {
 	);
 }
 
-const Disable =
-	(import.meta.env as Record<string, string | undefined>)["Disable"] ===
-	"true";
+const Disable = import.meta.env.Disable === "true";
 ---
 
 <Fragment>

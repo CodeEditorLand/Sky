@@ -1,18 +1,21 @@
 /**
- * # Element/Sky/Source/Function/Sky/Bridge/Notification.ts: DOM-rendered notification toast helper with a workbench command attempt first.
+ * # Element/Sky/Source/Function/Sky/Bridge/Notification.ts: shared notification normalization, workbench dispatch and DOM toast fallback.
  *
  * ## Contract
  *
- * - `Notification(<GetWorkbench>) -> (<Severity>, <Message>, <Actions>?, <OnAction>?) => void`: calls `workbench.action.showMessages` when the workbench exists, then appends a fixed toast to `document.body`.
- * - Action buttons call `OnAction(<Label>)` and remove the toast; after 6 seconds the toast is removed and, if no action was taken, `OnAction(null)` is called.
- * - MUST swallow `OnAction` throws so a button click or timer never throws.
- * - MUST never render blank: a missing/whitespace message shows `FIDDEE needs your attention.`, and a blank action label displays `OK`/`Option N` while `OnAction` still receives the caller's original label.
- * - `ResolveMessageText`, `ResolveMessageDetail` and `ResolveActionLabel` are the shared pure fallback rules used by the toast and the Sky message-dialog bridge.
+ * - `Notification(<GetWorkbench>) -> (<Severity>, <Message>, <Actions>?, <OnAction>?) => void`: calls `workbench.action.showMessages` when the workbench exists, then appends a fixed toast to `document.body`. Action buttons call `OnAction(<Label>)` and remove the toast; after 6 seconds the toast is removed and, if no action was taken, `OnAction(null)` is called.
+ * - `MUST` swallow `OnAction` throws so a button click or timer never throws.
+ * - `MUST` never render blank: a missing/whitespace message shows `FIDDEE needs your attention.`, and a blank action label displays `OK`/`Option N` while `OnAction` still receives the caller's original label.
+ * - `ResolveMessageText`, `ResolveMessageDetail`, `ResolveActionLabel`, `SeverityLevelOf`, `SeverityNameOf`, `NormalizeNotificationSource` and `FirstNotificationSource` are the single normalization helpers used by every notification path in the bridge.
+ * - `ReadNotificationMessage(<Raw>) -> <NotificationMessage>`: one wire reader for `sky://notification/show` (camelCase/PascalCase, flat or nested `options`) and `sky://ui/show-message-request` (`{ RequestIdentifier, Payload: { Severity, Message, Options, MessageOptions } }` or camelCase). It resolves the non-empty body/detail once, the numeric severity and dialog type name, the workbench source and the offered actions.
+ * - `DispatchNotificationShow(<Raw>)`: passive `sky://notification/show` path: modal prompts go through `Dialog.prompt`; otherwise `Notification.notify` receives the numeric severity, normalized source and silent/sticky flags; the shared DOM toast is the fallback when the notification service is unavailable or throws.
+ * - `DispatchMessageRequest(<Raw>, { ResolveUIRequest, ShowNotification })`: round-trip `sky://ui/show-message-request` path: modal prompts (buttons, close affordance, title, `custom`), message-only notifications, action-bearing notifications with a 60 s null fallback and close subscription, then `window.confirm`/`window.prompt` fallback; resolves the UI request exactly once. `DispatchLegacyNotification` keeps the legacy passive shape on the DOM toast only.
  *
  * ## Limits
  *
  * - The toast is plain DOM with inline styles; severity only picks the left-border color (`error`, `info`, `warning`, default `info`).
- * - `SeverityLevelOf`, `NormalizeNotificationSource` and `FirstNotificationSource` are shared by the workbench `Notification.notify` bridges (`InstallUIRequests`, `InstallSimpleRelays`); the internal `nullExtensionDescription` sentinel is omitted instead of rendered as a source.
+ * - The internal `nullExtensionDescription` sentinel is omitted instead of rendered as a source.
+ * - `INotificationService.notify` has no `useCustom` or `notificationId` input, and upstream's extension-notification telemetry helper is not on `__CEL_SERVICES__`, so a non-modal message's `useCustom` hint and every message's `notificationId` hint have no workbench toast effect in Sky; they are parsed and typed but only the modal `custom: true` hint is forwarded.
  * - The `workbench.action.showMessages` call is best-effort: its result is cast to `{ catch? }` and a rejection or missing handler is ignored.
  * - No toast is deduplicated; each call appends a new element.
  */
@@ -24,9 +27,16 @@ export const FALLBACK_MESSAGE = "FIDDEE needs your attention.";
 const TrimmedText = (Value: unknown): string =>
 	typeof Value === "string"
 		? Value.trim()
+
 		: typeof Value === "number" && Number.isFinite(Value)
+
 			? String(Value)
+
 			: "";
+
+/** True for a non-array object record. */
+const IsRecord = (Value: unknown): Value is Record<string, any> =>
+	!!Value && typeof Value === "object" && !Array.isArray(Value);
 
 /**
  * Resolve the body text for a toast or dialog: the trimmed message when
@@ -37,6 +47,7 @@ export const ResolveMessageText = (
 
 	Detail?: unknown,
 ): string => {
+
 	const RawMessage = TrimmedText(Message);
 
 	if (RawMessage) return RawMessage;
@@ -53,6 +64,7 @@ export const ResolveMessageDetail = (
 
 	Detail: unknown,
 ): string | undefined => {
+
 	const RawMessage = TrimmedText(Message);
 
 	const RawDetail = TrimmedText(Detail);
@@ -71,12 +83,22 @@ export const ResolveActionLabel = (
 
 	Fallback = "OK",
 ): string => {
+
 	const Text = TrimmedText(Label);
 
 	if (Text) return Text;
 
 	return Index > 0 ? `Option ${Index + 1}` : Fallback;
 };
+
+/** Static text-to-level table for wire severity strings (`Error=3`, `Warning=2`, `Info=1`). */
+const SEVERITY_LEVELS: Readonly<Record<string, number>> = Object.freeze({
+	error: 3,
+
+	warn: 2,
+
+	warning: 2,
+});
 
 /**
  * VS Code `Severity` numeric value (`Ignore=0`, `Info=1`, `Warning=2`,
@@ -85,16 +107,31 @@ export const ResolveActionLabel = (
  * the workbench fall back to `Info` and drops the error/warning styling.
  */
 export const SeverityLevelOf = (Value: unknown): number => {
+
 	if (typeof Value === "number" && Number.isFinite(Value)) return Value;
 
-	const Text = String(Value ?? "").toLowerCase();
-
-	if (Text === "error") return 3;
-
-	if (Text === "warning" || Text === "warn") return 2;
-
-	return 1;
+	return SEVERITY_LEVELS[String(Value ?? "").toLowerCase()] ?? 1;
 };
+
+/** Static level-to-dialog-type table (`IDialogService.prompt.type`). */
+const SEVERITY_NAMES: Readonly<Record<number, "error" | "warning" | "info">> =
+	Object.freeze({
+		2: "warning",
+
+		3: "error",
+	});
+
+/**
+ * Dialog prompt type for a wire severity or numeric level: `3` -> `error`,
+ * `2` -> `warning`, everything else -> `info`.
+ */
+export const SeverityNameOf = (
+	Value: unknown,
+): "error" | "warning" | "info" =>
+	SEVERITY_NAMES[SeverityLevelOf(Value)] ?? "info";
+
+/** Workbench `INotification.source` shape. */
+export type NotificationSource = string | { id: string; label: string };
 
 /**
  * Normalize an ext-host notification source (`{ identifier, label }`) or a
@@ -103,7 +140,8 @@ export const SeverityLevelOf = (Value: unknown): number => {
  */
 export const NormalizeNotificationSource = (
 	Value: unknown,
-): string | { id: string; label: string } | undefined => {
+): NotificationSource | undefined => {
+
 	if (typeof Value === "string") {
 		const Text = Value.trim();
 
@@ -125,6 +163,7 @@ export const NormalizeNotificationSource = (
 	const Identifier =
 		typeof Source.identifier === "object" && Source.identifier !== null
 			? (Source.identifier as { id?: unknown; value?: unknown })
+
 			: undefined;
 
 	const ID =
@@ -154,7 +193,8 @@ export const NormalizeNotificationSource = (
 /** Normalize the first usable notification source among candidate wire values. */
 export const FirstNotificationSource = (
 	...Values: unknown[]
-): string | { id: string; label: string } | undefined => {
+): NotificationSource | undefined => {
+
 	for (const Value of Values) {
 		const Source = NormalizeNotificationSource(Value);
 
@@ -164,11 +204,832 @@ export const FirstNotificationSource = (
 	return undefined;
 };
 
+/** One offered message action after wire normalization. */
+export interface NotificationAction {
+	/** Original action title (blank titles stay blank for resolve parity). */
+	title: string;
+
+	/** True for the dialog's close/cancel affordance. */
+	isCloseAffordance?: boolean;
+}
+
+/** Normalized notification request shared by passive and round-trip channels. */
+export interface NotificationMessage {
+	/** Non-empty body: trimmed message, else trimmed detail, else `FALLBACK_MESSAGE`. */
+	Message: string;
+
+	/** Secondary detail only when a non-empty message exists. */
+	Detail?: string;
+
+	/** VS Code numeric severity. */
+	Severity: number;
+
+	/** Dialog prompt type derived from `Severity`. */
+	SeverityName: "error" | "warning" | "info";
+
+	/** Normalized workbench notification source. */
+	Source?: NotificationSource;
+
+	/** True when the payload asks for a modal dialog. */
+	Modal: boolean;
+
+	/** Trimmed modal title, when present. */
+	Title?: string;
+
+	/** True when the modal prompt asks for `custom: true`. */
+	UseCustom: boolean;
+
+	/** Passive notification flag. */
+	Silent: boolean;
+
+	/** Passive notification flag. */
+	Sticky: boolean;
+
+	/** Offered actions in wire order. */
+	Actions: NotificationAction[];
+
+	/** `notificationId` hint read for forward-compatibility (telemetry-only upstream). */
+	NotificationId?: string;
+}
+
+/**
+ * Read one notification payload from either wire channel into the normalized
+ * `NotificationMessage` shape. Field precedence preserves both producer
+ * casings (`severity`/`Severity`, `message`/`Message`, `options`/`Options`).
+ */
+export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
+
+	const Envelope: Record<string, any> = IsRecord(Raw) ? Raw : {};
+
+	const IsRequest =
+		!!Envelope["RequestIdentifier"] && IsRecord(Envelope["Payload"]);
+
+	const Inner: Record<string, any> = IsRequest
+		? (Envelope["Payload"] as Record<string, any>)
+		: Envelope;
+
+	const RawSeverity = IsRequest
+		? (Inner["Severity"] ?? Inner["severity"] ?? "info")
+		: (Inner["severity"] ?? Inner["Severity"]);
+
+	const RawMessage = IsRequest
+		? (Inner["Message"] ?? Inner["message"] ?? "")
+		: (Inner["message"] ?? Inner["Message"] ?? Inner["text"] ?? "");
+
+	let Options: any;
+
+	if (IsRequest) {
+		const BaseOptions = Inner["Options"] ?? Inner["options"] ?? {};
+
+		const ExtraOptions = Inner["MessageOptions"] ?? Inner["messageOptions"];
+
+		Options =
+			IsRecord(ExtraOptions) && IsRecord(BaseOptions)
+				? { ...ExtraOptions, ...BaseOptions }
+				: BaseOptions;
+	} else {
+		Options = Inner["options"] ?? Inner["Options"] ?? Inner ?? {};
+	}
+
+	const OptionsRecord: Record<string, any> = IsRecord(Options)
+		? (Options as Record<string, any>)
+		: {};
+
+	const NestedOptions: Record<string, any> | undefined = IsRecord(
+		OptionsRecord["options"],
+	)
+		? (OptionsRecord["options"] as Record<string, any>)
+		: undefined;
+
+	const Detail = IsRequest
+		? (OptionsRecord["detail"] ??
+			OptionsRecord["Detail"] ??
+			NestedOptions?.["detail"])
+		: (OptionsRecord["detail"] ??
+			OptionsRecord["Detail"] ??
+			NestedOptions?.["detail"] ??
+			Inner["detail"] ??
+			Inner["Detail"]);
+
+	const Modal = IsRequest
+		? (OptionsRecord["modal"] ??
+			OptionsRecord["Modal"] ??
+			NestedOptions?.["modal"] ??
+			false)
+		: (OptionsRecord["modal"] ??
+			OptionsRecord["Modal"] ??
+			NestedOptions?.["modal"] ??
+			Inner["modal"] ??
+			Inner["Modal"] ??
+			false);
+
+	const Title = IsRequest
+		? (OptionsRecord["title"] ??
+			OptionsRecord["Title"] ??
+			NestedOptions?.["title"])
+		: (OptionsRecord["title"] ??
+			OptionsRecord["Title"] ??
+			NestedOptions?.["title"] ??
+			Inner["title"] ??
+			Inner["Title"]);
+
+	// Ext-host `MainThreadMessageOptions` hints. `useCustom` is only meaningful
+	// for modal dialogs (forwarded as `custom: true`); upstream VS Code only
+	// passes `notificationId` to the allowlisted `extensionNotificationTelemetry`
+	// helper, and the workbench `INotificationService.notify` input has no
+	// matching field, so `notificationId` is read and kept but not forwarded.
+	const UseCustom =
+		OptionsRecord["useCustom"] ??
+		OptionsRecord["UseCustom"] ??
+		NestedOptions?.["useCustom"] ??
+		(IsRequest ? false : (Inner["useCustom"] ?? false));
+
+	const NotificationId =
+		OptionsRecord["notificationId"] ??
+		OptionsRecord["NotificationId"] ??
+		NestedOptions?.["notificationId"];
+
+	void NotificationId;
+
+	// Ext-host `MainThreadMessageOptions.source` is `{ identifier, label }`;
+	// the workbench `INotification.source` accepts a string or `{ id, label }`.
+	const Source = IsRequest
+		? FirstNotificationSource(
+				OptionsRecord["source"],
+				OptionsRecord["Source"],
+				NestedOptions?.["source"],
+			)
+		: FirstNotificationSource(
+				Inner["source"],
+				Inner["Source"],
+				OptionsRecord["source"],
+				OptionsRecord["Source"],
+				NestedOptions?.["source"],
+				Inner["extension"],
+			);
+
+	const RawActions = IsRequest
+		? (Options?.Actions ??
+			Options?.actions ??
+			(Array.isArray(Options) ? Options : undefined))
+		: (Inner["actions"] ??
+			Inner["Actions"] ??
+			Inner["commands"] ??
+			OptionsRecord["actions"] ??
+			OptionsRecord["Actions"]);
+
+	const Actions: NotificationAction[] = Array.isArray(RawActions)
+		? (RawActions as Array<any>)
+				.map((Entry) =>
+					typeof Entry === "string" ? { title: Entry } : Entry,
+				)
+				.filter(
+					(Entry): Entry is NotificationAction =>
+						typeof Entry?.title === "string",
+				)
+		: [];
+
+	const TrimmedTitle = TrimmedText(Title);
+
+	return {
+		Actions,
+
+		Detail: ResolveMessageDetail(RawMessage, Detail),
+
+		Message: ResolveMessageText(RawMessage, Detail),
+
+		Modal: Modal === true,
+
+		NotificationId,
+
+		Severity: SeverityLevelOf(RawSeverity),
+
+		SeverityName: SeverityNameOf(RawSeverity),
+
+		Silent: Inner["silent"] === true,
+
+		Source,
+
+		Sticky: Inner["sticky"] === true,
+
+		Title: TrimmedTitle ? TrimmedTitle : undefined,
+
+		UseCustom: UseCustom === true,
+	};
+};
+
+/** One button offered to a modal prompt. */
+export interface DialogButton {
+	/** Display label. */
+	label: string;
+
+	/** Value returned through the dialog result when pressed. */
+	run: () => unknown;
+}
+
+/** Options for `PromptNotificationDialog`. */
+export interface DialogPromptOptions {
+	/** Offered buttons; omitted for a passive modal prompt. */
+	Buttons?: DialogButton[];
+
+	/** Cancel button label, or `true` for the workbench default. */
+	CancelButton?: unknown;
+
+	/** Called with the selected dialog result when the prompt resolves. */
+	OnResult?: (Selected: unknown) => void;
+
+	/** Called when the prompt rejects. */
+	OnError?: () => void;
+}
+
+/**
+ * Render a normalized message through the workbench `IDialogService.prompt`
+ * when it is modal and the dialog service is exposed. Returns true when the
+ * prompt was accepted (even if its promise later rejects).
+ */
+export const PromptNotificationDialog = (
+	Message: NotificationMessage,
+	Options: DialogPromptOptions = {},
+): boolean => {
+
+	const Services = (globalThis as any).__CEL_SERVICES__;
+
+	const DialogSvc = Services?.Dialog ?? Services?.DialogService;
+
+	if (
+		Message.Modal !== true ||
+		!DialogSvc ||
+		typeof DialogSvc.prompt !== "function"
+	) {
+		return false;
+	}
+
+	const Prompt: Record<string, unknown> = {
+		message: Message.Message,
+
+		type: Message.SeverityName,
+	};
+
+	if (Message.Detail !== undefined) {
+		Prompt["detail"] = Message.Detail;
+	}
+
+	if (Message.Title !== undefined) {
+		Prompt["title"] = Message.Title;
+	}
+
+	if (Message.UseCustom === true) {
+		Prompt["custom"] = true;
+	}
+
+	if (Options.Buttons !== undefined) {
+		Prompt["buttons"] = Options.Buttons;
+	}
+
+	if (Options.CancelButton !== undefined) {
+		Prompt["cancelButton"] = Options.CancelButton;
+	}
+
+	try {
+		const Result = Promise.resolve(DialogSvc.prompt(Prompt));
+
+		if (Options.OnResult || Options.OnError) {
+			Result.then(
+				(Value: any) => {
+					const Selected =
+						Value && typeof Value === "object"
+							? Value.result
+							: Value;
+
+					Options.OnResult?.(Selected);
+				},
+
+				() => {
+					Options.OnError?.();
+				},
+			);
+		} else {
+			Result.catch(() => {});
+		}
+
+		return true;
+	} catch {
+		return false;
+	}
+};
+
+/** One primary action handed to `INotificationService.notify`. */
+export interface NotifyAction {
+	/** Display label (non-empty). */
+	label: string;
+
+	/** Run when the action is pressed. */
+	run: () => void;
+
+	/** Tooltip text; defaults to `label`. */
+	tooltip?: string;
+}
+
+/** Options for `NotifyWorkbench`. */
+export interface NotifyOptions {
+	/** Primary actions; omitted for a message-only notification. */
+	Actions?: NotifyAction[];
+
+	/** Include the passive `silent`/`sticky` flags even when false. */
+	PassiveFlags?: boolean;
+}
+
+/** Result of calling `INotificationService.notify`. */
+export interface NotifyResult {
+	/** True when the notification service accepted the call. */
+	Handled: boolean;
+
+	/** Handle returned by `notify` (may be undefined with a fake/partial service). */
+	Handle?: any;
+}
+
+/**
+ * Show a notification through the workbench `INotificationService`; never
+ * throws. `Handled: false` means the service is unavailable or threw.
+ */
+export const NotifyWorkbench = (
+	Message: NotificationMessage,
+	Options: NotifyOptions = {},
+): NotifyResult => {
+
+	const NotificationSvc = (globalThis as any).__CEL_SERVICES__
+		?.Notification;
+
+	if (
+		!NotificationSvc ||
+		typeof NotificationSvc.notify !== "function"
+	) {
+		return { Handled: false };
+	}
+
+	const Payload: Record<string, unknown> = {
+		message: Message.Message,
+
+		severity: Message.Severity,
+
+		source: Message.Source,
+	};
+
+	if (Options.Actions && Options.Actions.length > 0) {
+		Payload["actions"] = {
+			primary: Options.Actions.map((Action, Index) => ({
+				checked: false,
+
+				class: undefined,
+
+				enabled: true,
+
+				id: `cel-msg-action-${Index}`,
+
+				label: Action.label,
+
+				run: Action.run,
+
+				tooltip: Action.tooltip ?? Action.label,
+			})),
+		};
+	}
+
+	if (Options.PassiveFlags === true) {
+		Payload["silent"] = Message.Silent;
+
+		Payload["sticky"] = Message.Sticky;
+	} else {
+		if (Message.Silent === true) Payload["silent"] = true;
+
+		if (Message.Sticky === true) Payload["sticky"] = true;
+	}
+
+	try {
+		const Handle = NotificationSvc.notify(Payload);
+
+		return { Handled: true, Handle };
+	} catch {
+		return { Handled: false };
+	}
+};
+
+/** Workbench shape needed by the DOM toast fallback. */
+export type ToastWorkbench = {
+	commands: { executeCommand: (id: string) => unknown };
+} | null;
+
+/** Render one DOM toast, attempting `workbench.action.showMessages` first. */
+export const ShowToast = (
+	GetWorkbench: () => ToastWorkbench,
+
+	Severity: string,
+
+	Message: string,
+
+	Actions?: string[],
+
+	OnAction?: (Label: string | null) => void,
+): void => {
+
+	const Wb = GetWorkbench();
+
+	if (Wb) {
+		// `executeCommand` returns a Thenable; `.catch` exists on real
+		// Promises but not every Thenable shape, so reach for it
+		// defensively and ignore a missing handler.
+		const ShowResult = Wb.commands.executeCommand(
+			"workbench.action.showMessages",
+		) as { catch?: (handler: () => unknown) => unknown };
+
+		ShowResult.catch?.(() => undefined);
+	}
+
+	const Toast = document.createElement("div");
+
+	Toast.style.cssText = `position:fixed;top:16px;right:16px;background:#1e1e1e;color:#ccc;border-left:3px solid ${
+		(
+			{
+				error: "#f44747",
+
+				info: "#007acc",
+
+				warning: "#ddb100",
+			} satisfies Record<string, string>
+		)[Severity] ?? "#007acc"
+	};border-radius:2px;padding:8px 12px;font-size:12px;z-index:10000;max-width:400px;box-shadow:0 2px 8px rgba(0,0,0,0.4);`;
+
+	// Never render an empty toast: callers occasionally send an empty
+	// message, and a blank popup looks like a crash to the user.
+	Toast.textContent = ResolveMessageText(Message);
+
+	// Track whether any action was taken so the auto-dismiss timeout
+	// can resolve the round-trip with null if the toast times out.
+	let ActionTaken = false;
+
+	if (Actions?.length) {
+		const ActionBar = document.createElement("div");
+
+		ActionBar.style.cssText = "display:flex;gap:8px;margin-top:6px;";
+
+		Actions.forEach((Label, Index) => {
+			const Btn = document.createElement("button");
+
+			// Display a generic label for a blank action title, but keep
+			// the caller's original label for OnAction so the message
+			// request resolves against the offered action list.
+			Btn.textContent = ResolveActionLabel(Label, Index);
+
+			Btn.style.cssText =
+				"background:#007acc;color:#fff;border:none;border-radius:2px;padding:2px 8px;font-size:11px;cursor:pointer;";
+
+			Btn.onclick = () => {
+				ActionTaken = true;
+
+				Toast.remove();
+
+				// Resolve the Mountain round-trip with the clicked label.
+				try {
+					OnAction?.(Label);
+				} catch {
+					/* never throw from a button click */
+				}
+			};
+
+			ActionBar.appendChild(Btn);
+		});
+
+		Toast.appendChild(ActionBar);
+	}
+
+	document.body.appendChild(Toast);
+
+	setTimeout(() => {
+		Toast.remove();
+
+		// If the toast auto-dismissed without a button click, resolve
+		// with null so Mountain's oneshot doesn't hang for 300 s.
+		if (!ActionTaken) {
+			try {
+				OnAction?.(null);
+			} catch {}
+		}
+	}, 6000);
+};
+
+/** Read the workbench global for the passive toast fallback. */
+const DefaultToastWorkbench = (): ToastWorkbench => {
+	try {
+		return typeof window === "undefined"
+			? null
+			: ((window as any).__CEL_WORKBENCH__ ?? null);
+	} catch {
+		return null;
+	}
+};
+
+/** DOM toast fallback for a normalized message when the workbench service is unavailable. */
+export const ShowFallbackToast = (
+	Message: NotificationMessage,
+	Actions?: string[],
+	OnAction?: (Label: string | null) => void,
+): void => {
+	try {
+		if (
+			typeof document === "undefined" ||
+			typeof document.createElement !== "function" ||
+			!document.body
+		) {
+			return;
+		}
+
+		ShowToast(
+			DefaultToastWorkbench,
+
+			Message.SeverityName,
+
+			Message.Message,
+
+			Actions,
+
+			OnAction,
+		);
+	} catch {
+		/* toast fallback is best-effort */
+	}
+};
+
+/**
+ * Drive the workbench surface for a passive `sky://notification/show`
+ * payload: modal prompt first, then the workbench notification service, then
+ * the shared DOM toast fallback.
+ */
+export const DispatchNotificationShow = (Raw: unknown): void => {
+	const Message = ReadNotificationMessage(Raw);
+
+	if (PromptNotificationDialog(Message)) return;
+
+	const Result = NotifyWorkbench(Message, { PassiveFlags: true });
+
+	if (!Result.Handled) ShowFallbackToast(Message);
+};
+
+/** Resolve one pending Mountain UI request by identifier. */
+export type ResolveUIRequest = (RequestID: string, Result: unknown) => unknown;
+
+/** Bound DOM toast fallback injected by the bridge. */
+export type ShowNotification = (
+	Severity: string,
+
+	Message: string,
+
+	Actions?: string[],
+
+	OnAction?: (Label: string | null) => void,
+) => void;
+
+/**
+ * Drive one round-trip `sky://ui/show-message-request` payload: modal prompt,
+ * message-only notification, action-bearing notification, then the confirm /
+ * prompt fallback. Always resolves the UI request exactly once.
+ */
+export const DispatchMessageRequest = (
+	Raw: any,
+
+	Dependencies: {
+		ResolveUIRequest: ResolveUIRequest;
+
+		ShowNotification: ShowNotification;
+	},
+): void => {
+	const { ResolveUIRequest, ShowNotification } = Dependencies;
+
+	const Message = ReadNotificationMessage(Raw);
+
+	const Actions = Message.Actions;
+
+	if (Message.Modal === true) {
+		const Close = Actions.find(
+			(Action) => Action.isCloseAffordance === true,
+		);
+
+		const Buttons: DialogButton[] = Actions.filter(
+			(Action) => Action.isCloseAffordance !== true,
+		).map((Action, Index) => ({
+			label: ResolveActionLabel(Action.title, Index, "OK"),
+
+			run: () => Action.title,
+		}));
+
+		const Handled = PromptNotificationDialog(Message, {
+			Buttons,
+
+			CancelButton: Close
+				? {
+						label: ResolveActionLabel(Close.title, 0, "Cancel"),
+
+						run: () => null,
+					}
+				: Buttons.length > 0
+					? true
+					: undefined,
+
+			OnError: () => {
+				void ResolveUIRequest(String(Raw.RequestIdentifier), null);
+			},
+
+			OnResult: (Selected) => {
+				void ResolveUIRequest(
+					String(Raw.RequestIdentifier),
+
+					typeof Selected === "string" ? Selected : null,
+				);
+			},
+		});
+
+		if (Handled) return;
+	}
+
+	if (Actions.length === 0) {
+		// Message-only requests are the common case for language-server
+		// errors (`showErrorMessage(message)`). Drive the workbench
+		// notification service so they reach the Notifications Center
+		// with the owning extension's source and severity; the legacy
+		// DOM toast is only a fallback when the service is unavailable.
+		const Result = NotifyWorkbench(Message);
+
+		if (!Result.Handled) {
+			ShowNotification(Message.SeverityName, Message.Message, []);
+		}
+
+		void ResolveUIRequest(Raw.RequestIdentifier, null);
+
+		return;
+	}
+
+	// Prefer INotificationService for proper VS Code notification toasts with
+	// clickable action buttons. `INotificationService.notify` has no
+	// `useCustom`/`notificationId` fields: upstream uses `useCustom` only for
+	// modal dialogs and `notificationId` only as allowlisted extension
+	// telemetry metadata (helper not exposed to Sky), so those hints cannot be
+	// passed here.
+	let Resolved = false;
+
+	let FallbackTimer: ReturnType<typeof setTimeout> | undefined;
+
+	// Disposable returned by `INotificationHandle.onDidClose`. Upstream dev
+	// builds track disposables with `GCBasedDisposableTracker`; dropping this
+	// subscription reports `[LEAKED DISPOSABLE]` once the notification is
+	// collected. Release it as soon as the request settles.
+	let CloseSubscription: { dispose?: () => void } | undefined;
+
+	const ResolveOnce = (Title: string | null) => {
+		if (Resolved) return;
+
+		Resolved = true;
+
+		if (FallbackTimer !== undefined) {
+			window.clearTimeout(FallbackTimer);
+		}
+
+		CloseSubscription?.dispose?.();
+
+		CloseSubscription = undefined;
+
+		void ResolveUIRequest(Raw.RequestIdentifier, Title);
+	};
+
+	const Result = NotifyWorkbench(Message, {
+		Actions: Actions.map((Action, Index) => {
+			const Label = ResolveActionLabel(Action.title, Index, "OK");
+
+			return {
+				label: Label,
+
+				run: () =>
+					ResolveOnce(
+						Action.isCloseAffordance === true
+							? null
+							: Action.title,
+					),
+
+				tooltip: Label,
+			};
+		}),
+	});
+
+	if (Result.Handled) {
+		const NotificationHandle = Result.Handle as
+			| {
+					onDidClose?: (
+						Listener: () => void,
+					) => { dispose?: () => void } | undefined;
+			  }
+			| undefined;
+
+		// Timeout fallback - if the toast is dismissed without clicking a
+		// button, resolve null after 60 s so Mountain doesn't hang. Cleared
+		// inside ResolveOnce when a button click resolves first.
+		FallbackTimer = window.setTimeout(() => ResolveOnce(null), 60_000);
+
+		// Closing the toast without clicking an action is a dismiss: resolve
+		// null immediately instead of waiting for the fallback timer.
+		try {
+			const Subscription = NotificationHandle?.onDidClose?.(() =>
+				ResolveOnce(null),
+			);
+
+			if (
+				Subscription &&
+				typeof Subscription.dispose === "function"
+			) {
+				CloseSubscription = Subscription;
+
+				// A handle that was already closed may fire the listener
+				// synchronously during subscription.
+				if (Resolved) {
+					CloseSubscription.dispose?.();
+
+					CloseSubscription = undefined;
+				}
+			}
+		} catch {
+			/* handle without onDidClose: the fallback still resolves */
+		}
+
+		return;
+	}
+
+	// Prompt fallback
+	let Picked: string | null = null;
+
+	const FirstAction = Actions[0];
+
+	const FirstTitle = FirstAction?.title ?? "";
+
+	const FirstLabel = ResolveActionLabel(FirstTitle, 0, "OK");
+
+	if (Actions.length === 1) {
+		if (
+			window.confirm(`${Message.Message}
+
+(${FirstLabel})`)
+		) {
+			Picked =
+				FirstAction?.isCloseAffordance === true ? null : FirstTitle;
+		}
+	} else {
+		const Choices = Actions.map((Action, Index) => ({
+			Action,
+
+			Display: ResolveActionLabel(Action.title, Index, "OK"),
+		}));
+
+		const Choice = window.prompt(
+			`${Message.Message}
+
+Choose: ${Choices.map((Each) => Each.Display).join(" / ")}`,
+
+			FirstLabel,
+		);
+
+		const Chosen = Choice
+			? Choices.find(
+					(Each) =>
+						Each.Display === Choice ||
+						Each.Action.title === Choice,
+				)
+			: undefined;
+
+		if (Chosen) {
+			Picked =
+				Chosen.Action.isCloseAffordance === true
+					? null
+					: Chosen.Action.title;
+		}
+	}
+
+	void ResolveUIRequest(String(Raw?.RequestIdentifier ?? ""), Picked);
+};
+
+/** Render the legacy passive `{ severity, message, actions }` shape through the DOM toast only. */
+export const DispatchLegacyNotification = (
+	Raw: any,
+
+	ShowNotification: ShowNotification,
+): void => {
+	const LegacyMessage = ResolveMessageText(
+		Raw?.message ?? Raw?.Message,
+
+		Raw?.detail ?? Raw?.Detail,
+	);
+
+	ShowNotification(Raw?.severity ?? "info", LegacyMessage, Raw?.actions);
+};
+
 /** Build a toast function bound to `<GetWorkbench>`. */
 export default (
-	GetWorkbench: () => {
-		commands: { executeCommand: (id: string) => unknown };
-	} | null,
+	GetWorkbench: () => ToastWorkbench,
 ): ((
 	Severity: string,
 
@@ -178,6 +1039,7 @@ export default (
 
 	OnAction?: (Label: string | null) => void,
 ) => void) => {
+
 	return (
 		Severity: string,
 
@@ -186,89 +1048,5 @@ export default (
 		Actions?: string[],
 
 		OnAction?: (Label: string | null) => void,
-	): void => {
-		const Wb = GetWorkbench();
-
-		if (Wb) {
-			// `executeCommand` returns a Thenable; `.catch` exists on real
-			// Promises but not every Thenable shape, so reach for it
-			// defensively and ignore a missing handler.
-			const ShowResult = Wb.commands.executeCommand(
-				"workbench.action.showMessages",
-			) as { catch?: (handler: () => unknown) => unknown };
-
-			ShowResult.catch?.(() => undefined);
-		}
-
-		const Toast = document.createElement("div");
-
-		Toast.style.cssText = `position:fixed;top:16px;right:16px;background:#1e1e1e;color:#ccc;border-left:3px solid ${
-			(
-				{
-					error: "#f44747",
-
-					info: "#007acc",
-
-					warning: "#ddb100",
-				} satisfies Record<string, string>
-			)[Severity] ?? "#007acc"
-		};border-radius:2px;padding:8px 12px;font-size:12px;z-index:10000;max-width:400px;box-shadow:0 2px 8px rgba(0,0,0,0.4);`;
-
-		// Never render an empty toast: callers occasionally send an empty
-		// message, and a blank popup looks like a crash to the user.
-		Toast.textContent = ResolveMessageText(Message);
-
-		// Track whether any action was taken so the auto-dismiss timeout
-		// can resolve the round-trip with null if the toast times out.
-		let ActionTaken = false;
-
-		if (Actions?.length) {
-			const ActionBar = document.createElement("div");
-
-			ActionBar.style.cssText = "display:flex;gap:8px;margin-top:6px;";
-
-			Actions.forEach((Label, Index) => {
-				const Btn = document.createElement("button");
-
-				// Display a generic label for a blank action title, but keep
-				// the caller's original label for OnAction so the message
-				// request resolves against the offered action list.
-				Btn.textContent = ResolveActionLabel(Label, Index);
-
-				Btn.style.cssText =
-					"background:#007acc;color:#fff;border:none;border-radius:2px;padding:2px 8px;font-size:11px;cursor:pointer;";
-
-				Btn.onclick = () => {
-					ActionTaken = true;
-
-					Toast.remove();
-
-					// Resolve the Mountain round-trip with the clicked label.
-					try {
-						OnAction?.(Label);
-					} catch {
-						/* never throw from a button click */
-					}
-				};
-
-				ActionBar.appendChild(Btn);
-			});
-
-			Toast.appendChild(ActionBar);
-		}
-
-		document.body.appendChild(Toast);
-
-		setTimeout(() => {
-			Toast.remove();
-
-			// If the toast auto-dismissed without a button click, resolve
-			// with null so Mountain's oneshot doesn't hang for 300 s.
-			if (!ActionTaken) {
-				try {
-					OnAction?.(null);
-				} catch {}
-			}
-		}, 6000);
-	};
+	): void => ShowToast(GetWorkbench, Severity, Message, Actions, OnAction);
 };

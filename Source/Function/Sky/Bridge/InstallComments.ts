@@ -171,6 +171,8 @@ import { HostInvoke } from "../../Polyfill/Host.js";
 
 import ToMountain from "./Diagnostic.js";
 
+import { OnServicesReady } from "./ServiceReadiness.js";
+
 import NormalizeBridgeError, {
 	type StructuredBridgeError,
 } from "./StructuredError.js";
@@ -1658,31 +1660,35 @@ export default async (Dependencies: {
 			},
 		);
 
-		window.addEventListener("cel:services-ready", () => {
-			try {
-				void FetchSnapshot();
+		OnServicesReady(
+			() => {
+				try {
+					void FetchSnapshot();
 
-				for (const Controller of Controllers.values()) {
-					if (!EnsureControllerRegistered(Controller)) continue;
+					for (const Controller of Controllers.values()) {
+						if (!EnsureControllerRegistered(Controller)) continue;
 
-					for (const [ThreadHandle, Raw] of Controller.threads) {
-						PushThread(
-							Controller,
+						for (const [ThreadHandle, Raw] of Controller.threads) {
+							PushThread(
+								Controller,
 
-							ThreadHandle,
+								ThreadHandle,
 
-							Raw,
+								Raw,
 
-							Controller.synced.has(ThreadHandle)
-								? "updateThread"
-								: "createThread",
-						);
+								Controller.synced.has(ThreadHandle)
+									? "updateThread"
+									: "createThread",
+							);
+						}
 					}
+				} catch {
+					/* swallow */
 				}
-			} catch {
-				/* swallow */
-			}
-		});
+			},
+
+			{ Once: false },
+		);
 
 		window.addEventListener(
 			"cel:comments:provide-commenting-ranges",

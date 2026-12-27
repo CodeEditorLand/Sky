@@ -163,6 +163,8 @@
  *   omits `fileData.data` and makes the extHost resolver fail explicitly.
  */
 
+import { OnServicesReady } from "./ServiceReadiness.js";
+
 /**
  * Canonical semantic-token types shared with Mountain's
  * `LanguageFeatureProvider::Metadata::CanonicalTokenTypes`.
@@ -3762,18 +3764,12 @@ export default async (Dependencies: {
 		return Registered > 0;
 	};
 
-	if (!TryRegisterAll() && typeof window !== "undefined") {
-		window.addEventListener(
-			"cel:services-ready",
+	if (!TryRegisterAll()) {
+		OnServicesReady(() => {
+			TryRegisterAll();
 
-			() => {
-				TryRegisterAll();
-
-				void RefreshMetadata();
-			},
-
-			{ once: true },
-		);
+			void RefreshMetadata();
+		});
 	} else {
 		void RefreshMetadata();
 	}

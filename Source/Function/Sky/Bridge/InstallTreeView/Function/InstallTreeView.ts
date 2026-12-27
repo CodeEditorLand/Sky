@@ -8,6 +8,11 @@ import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import Relay from "../../Relay/Function/Relay.js";
 
+import {
+	CreateKeyedRetryQueue,
+	SERVICES_READY_EVENT,
+} from "../../ServiceReadiness.js";
+
 import type CelTreeViewDescriptor from "../Interface/CelTreeViewDescriptor.js";
 
 import type CelServices from "../Type/CelServices.js";
@@ -298,14 +303,9 @@ export default async (Dependencies: {
 	};
 
 	// `cel:tree-view:create` may arrive before the workbench has created the
-	// tree pane (`ViewsRegistry.getView(id)?.treeView` is still null). Queue
-	// such view ids and attach once the view is resolvable.
-	const PendingAttach = new Set<string>();
-
-	let PendingTimer: ReturnType<typeof setTimeout> | undefined;
-
-	let PendingAttempts = 0;
-
+	// tree pane (`ViewsRegistry.getView(id)?.treeView` is still null). The
+	// shared keyed retry queue parks such view ids and attaches once the view
+	// is resolvable (ready event, view visibility or bounded poll).
 	let ViewEventsAttached = false;
 
 	/** Attaches the data provider and Mountain event forwarders to a resolved tree view. */
@@ -508,6 +508,16 @@ export default async (Dependencies: {
 		return false;
 	};
 
+	const PendingAttach = CreateKeyedRetryQueue<string>({
+		TryApply: (ViewID) => {
+			EnsureViewEvents();
+
+			return AttachDataProvider(ViewID);
+		},
+
+		Events: [SERVICES_READY_EVENT],
+	});
+
 	/** Subscribes to workbench view-visibility changes once the service is exposed. */
 	const EnsureViewEvents = (): void => {
 		if (ViewEventsAttached) return;
@@ -521,39 +531,10 @@ export default async (Dependencies: {
 		ViewEventsAttached = true;
 
 		try {
-			Views.onDidChangeViewVisibility(() => RetryPendingAttachments());
+			Views.onDidChangeViewVisibility(() => PendingAttach.Retry());
 		} catch {
 			ViewEventsAttached = false;
 		}
-	};
-
-	/** Retries every pending attach, rescheduling while views stay unresolved. */
-	const RetryPendingAttachments = (): void => {
-		if (PendingAttach.size === 0) return;
-
-		EnsureViewEvents();
-
-		for (const ViewID of Array.from(PendingAttach)) {
-			if (AttachDataProvider(ViewID)) PendingAttach.delete(ViewID);
-		}
-
-		if (PendingAttach.size === 0) {
-			PendingAttempts = 0;
-
-			return;
-		}
-
-		if (PendingAttempts >= 40 || PendingTimer !== undefined) {
-			return;
-		}
-
-		PendingAttempts += 1;
-
-		PendingTimer = setTimeout(() => {
-			PendingTimer = undefined;
-
-			RetryPendingAttachments();
-		}, 250);
 	};
 
 	/** Attaches the provider for a single `cel:tree-view:create` entry. */
@@ -572,21 +553,11 @@ export default async (Dependencies: {
 		// `tree:getChildren` IPC round-trip per view at boot for panes
 		// that may never become visible.
 		if (!AttachDataProvider(ViewID)) {
-			PendingAttach.add(ViewID);
-
-			PendingAttempts = 0;
-
-			RetryPendingAttachments();
+			PendingAttach.Set(ViewID, ViewID);
+		} else {
+			PendingAttach.Delete(ViewID);
 		}
 	};
-
-	if (typeof window !== "undefined" && window.addEventListener) {
-		window.addEventListener("cel:services-ready", () => {
-			EnsureViewEvents();
-
-			RetryPendingAttachments();
-		});
-	}
 
 	document.addEventListener("cel:tree-view:create", (Event: Event) => {
 		const Detail = (Event as CustomEvent).detail as
@@ -691,7 +662,7 @@ export default async (Dependencies: {
 
 		if (!ViewID) return;
 
-		PendingAttach.delete(ViewID);
+		PendingAttach.Delete(ViewID);
 
 		// Defensive: setter may throw if the workbench already
 		// torn down the view in a parallel disposal race.

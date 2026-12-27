@@ -38,6 +38,8 @@ import NormalizeBridgeError, {
 	type StructuredBridgeError,
 } from "./StructuredError.js";
 
+import { OnServicesReady } from "./ServiceReadiness.js";
+
 /** Minimal URI shape used by the provider. */
 interface CelURI {
 	/** URI scheme, e.g. `file`. */
@@ -726,20 +728,14 @@ export default async (Dependencies: {
 		}
 	};
 
-	if (!TryRegisterProvider() && typeof window !== "undefined") {
+	if (!TryRegisterProvider()) {
 		// Services can be exposed after the bridge installs (the workbench
 		// accessor dispatches `cel:services-ready` when it populates the
 		// bag). Retry once instead of leaving search without a provider for
 		// the rest of the session.
-		window.addEventListener(
-			"cel:services-ready",
-
-			() => {
-				TryRegisterProvider();
-			},
-
-			{ once: true },
-		);
+		OnServicesReady(() => {
+			TryRegisterProvider();
+		});
 	}
 
 	// ===== AI settings search dispatcher =====
@@ -978,11 +974,13 @@ export default async (Dependencies: {
 		});
 	}
 
-	if (typeof window !== "undefined" && window.addEventListener) {
-		window.addEventListener("cel:services-ready", () => {
+	OnServicesReady(
+		() => {
 			if (AiProviderCount > 0) {
 				RegisterAiBridgeProvider();
 			}
-		});
-	}
+		},
+
+		{ Once: false },
+	);
 };

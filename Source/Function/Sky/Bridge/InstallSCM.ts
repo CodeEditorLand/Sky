@@ -4,6 +4,8 @@ import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { Relay } from "./Relay.js";
 
+import { CreateServiceGate } from "./ServiceReadiness.js";
+
 /**
  * # Sky/Source/Function/Sky/Bridge/InstallSCM.ts: SCM bridge between Mountain events and the workbench SCM service
  *
@@ -2735,73 +2737,15 @@ export default async (Dependencies: {
 	// SCM providers/groups/resources before `__CEL_SERVICES__.SCM` exists;
 	// the handlers below resolve the services bag at call time and would
 	// silently drop those payloads, leaving the SCM view empty
-	// (`repositoryCount === 0`). Queue every SCM payload until the workbench
-	// SCM services exist, then apply the queue in arrival order. Live
-	// payloads arriving after services are ready run immediately.
-	const SCMReady = (): boolean => {
-		const Services: any = (globalThis as any).__CEL_SERVICES__;
+	// (`repositoryCount === 0`). The shared gate queues every SCM payload until
+	// the workbench SCM services exist, then applies the queue in arrival
+	// order. Live payloads arriving after services are ready run immediately.
+	const SCMGate = CreateServiceGate<any>({
+		GetServices: () => (globalThis as any).__CEL_SERVICES__,
 
-		return !!(Services && Services.SCM && Services.URI && Services.Emitter);
-	};
-
-	const PendingSCMPayloads: Array<() => void> = [];
-
-	const FlushPendingSCM = (): void => {
-		if (!SCMReady()) return;
-
-		const Pending = PendingSCMPayloads.splice(0, PendingSCMPayloads.length);
-
-		for (const Apply of Pending) {
-			try {
-				Apply();
-			} catch {
-				/* one rejected payload must not drop the rest */
-			}
-		}
-	};
-
-	let FlushTimer: any = undefined;
-
-	let FlushAttempts = 0;
-
-	const EnsureFlushTimer = (): void => {
-		if (FlushTimer !== undefined) return;
-
-		FlushAttempts = 0;
-
-		FlushTimer = setInterval(() => {
-			FlushAttempts += 1;
-
-			FlushPendingSCM();
-
-			if (PendingSCMPayloads.length === 0 || FlushAttempts > 400) {
-				clearInterval(FlushTimer);
-
-				FlushTimer = undefined;
-			}
-		}, 50);
-	};
-
-	if (
-		typeof window !== "undefined" &&
-		typeof window.addEventListener === "function"
-	) {
-		window.addEventListener("cel:services-ready", FlushPendingSCM);
-
-		window.addEventListener("cel:workbench-ready", FlushPendingSCM);
-	}
-
-	const WhenSCMReady = (Apply: () => void): void => {
-		if (SCMReady()) {
-			Apply();
-
-			return;
-		}
-
-		PendingSCMPayloads.push(Apply);
-
-		EnsureFlushTimer();
-	};
+		Ready: (Services) =>
+			!!(Services && Services.SCM && Services.URI && Services.Emitter),
+	});
 
 	const GatedRegister = async (
 		Channel: string,
@@ -2809,7 +2753,7 @@ export default async (Dependencies: {
 		Handler: (RawPayload: any) => void,
 	): Promise<void> => {
 		await Register(Channel, (RawPayload: any) => {
-			WhenSCMReady(() => Handler(RawPayload));
+			SCMGate.WhenReady(() => Handler(RawPayload));
 		});
 	};
 

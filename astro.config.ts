@@ -38,6 +38,12 @@ import { defineConfig } from "astro/config";
 
 import { ResolveDefines } from "../Wind/Source/Configuration/Defines";
 
+// Wind's single route record is a pure function of the build environment.
+// Resolve it once here and hand it to the client bundle as a literal define
+// (`__LAND_ROUTE__`), so production bundles never run `ResolveRoute`, the
+// profile/overlay/catalog tables it reads, or the route validator at startup.
+import ResolveRoute from "../Wind/Source/Configuration/Route/Resolve/ResolveRoute";
+
 // -----------------------------------------------------------------------------
 // IMPORT CONTEXT & TRIGGER DEBUG LOGGING
 // -----------------------------------------------------------------------------
@@ -57,6 +63,17 @@ import { CopyRestBundle, ReadRestBundle } from "./Source/Function/RestBundle";
 // and loads the workbench from the prebuilt Rest bundle. No manifest keeps the
 // existing modules-mode paths untouched.
 const RestBundleState = ReadRestBundle();
+
+// The route record Wind would resolve at module load, resolved at build time.
+// Any invalid route/dimension combination now fails the build instead of the
+// first browser module evaluation.
+const BakedRoute = ResolveRoute(process.env);
+
+// Optional build-time shim level. When the build names `TierShim`, Wind's
+// `Shim/Gate/Level.ts` reads this define directly so a `None` level folds
+// `IsEnabled` to false and the shim modules tree-shake out. Left undefined
+// when unset so the route-derived fallback keeps working.
+const BakedTierShim = (process.env["TierShim"] ?? "").trim();
 
 // PlayForm plugins load by a runtime specifier: a static `import("@playform/...")`
 // is followed by Vite's config bundler into the plugin package's TypeScript
@@ -886,6 +903,14 @@ export default defineConfig({
 			// `Common/.../Build/Define.rs` (`ResolveDefines`) - the same table
 			// Wind's `TargetConfig` and Cocoon read.
 			...ResolveDefines(process.env),
+			// The build-resolved Wind route record: a static literal in the
+			// client bundle, so `WindRoute.ts` never calls `ResolveRoute()` at
+			// runtime and the resolver tables are dead-code eliminated.
+			__LAND_ROUTE__: JSON.stringify(BakedRoute),
+			// Direct shim-level define for Wind's `Shim/Gate/Level.ts`.
+			...(BakedTierShim.length > 0
+				? { __LandTier_Shim__: JSON.stringify(BakedTierShim) }
+				: {}),
 			// Manifest mode: the manifest runtime URLs are baked as literals so
 			// `Workbench/Manifest.astro` can build the entry URL at runtime
 			// without Vite/Rollup resolving it. Modules mode keeps inert

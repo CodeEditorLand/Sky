@@ -92,6 +92,8 @@ import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { Relay } from "./Relay.js";
 
+import { OnServicesReady } from "./ServiceReadiness.js";
+
 /** Result of `executeCommand` as seen here: only an optional `catch` is used. */
 type ExecResult = { catch?: (handler: () => unknown) => unknown };
 
@@ -2193,23 +2195,17 @@ export default async (Dependencies: {
 			if (!TerminalSvc) {
 				// Services may not be exposed yet; retry once the workbench
 				// accessor announces them.
-				window.addEventListener(
-					"cel:services-ready",
+				OnServicesReady(() => {
+					CreateExtensionTerminalInstance(
+						HostID,
 
-					() => {
-						CreateExtensionTerminalInstance(
-							HostID,
+						ExtHostTerminalID,
 
-							ExtHostTerminalID,
+						Name,
 
-							Name,
-
-							IsExtensionPty,
-						);
-					},
-
-					{ once: true },
-				);
+						IsExtensionPty,
+					);
+				});
 
 				return;
 			}
@@ -3140,13 +3136,7 @@ export default async (Dependencies: {
 	if (globalThis.__CEL_SERVICES__?.Terminal) {
 		WireTerminalTracking();
 	} else {
-		window.addEventListener(
-			"cel:services-ready",
-
-			() => WireTerminalTracking(),
-
-			{ once: true },
-		);
+		OnServicesReady(() => WireTerminalTracking());
 	}
 
 	await Register(

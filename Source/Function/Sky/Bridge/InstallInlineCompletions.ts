@@ -23,6 +23,8 @@
  * - The unification-state relay is best-effort: a missing service is retried on `cel:services-ready`, a failed `cocoon:notify` is ignored, and a state that is not an object is skipped.
  */
 
+import { OnServicesReady } from "./ServiceReadiness.js";
+
 /** Register the wildcard inline-completions provider when the service is present. */
 export default async (Dependencies: {
 	GetServices: () => Record<string, unknown> | null;
@@ -588,16 +590,10 @@ export default async (Dependencies: {
 		}
 	};
 
-	if (!TryRegisterProvider() && typeof window !== "undefined") {
-		window.addEventListener(
-			"cel:services-ready",
-
-			() => {
-				TryRegisterProvider();
-			},
-
-			{ once: true },
-		);
+	if (!TryRegisterProvider()) {
+		OnServicesReady(() => {
+			TryRegisterProvider();
+		});
 	}
 
 	if (typeof RegisterCleanup === "function") {
@@ -666,11 +662,15 @@ export default async (Dependencies: {
 
 	AttachUnificationRelay();
 
-	if (typeof window !== "undefined" && window.addEventListener) {
-		window.addEventListener("cel:services-ready", () => {
+	OnServicesReady(
+		() => {
 			AttachUnificationRelay();
-		});
+		},
 
+		{ Once: false },
+	);
+
+	if (typeof window !== "undefined" && window.addEventListener) {
 		window.addEventListener(
 			"cel:inline-completions:unification-state",
 

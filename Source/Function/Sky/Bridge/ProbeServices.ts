@@ -16,6 +16,8 @@
  */
 import ToMountain from "./Diagnostic.js";
 
+import { OnServicesReady } from "./ServiceReadiness.js";
+
 /** Service keys reported in the shape line. */
 const ServiceKeys = [
 	"Statusbar",
@@ -165,9 +167,7 @@ export default (GetServices: () => Record<string, unknown> | null): void => {
 		if ((window as any).__CEL_SERVICES__) {
 			Probe();
 		} else {
-			window.addEventListener("cel:services-ready", () => Probe(), {
-				once: true,
-			});
+			OnServicesReady(() => Probe());
 		}
 	}
 };

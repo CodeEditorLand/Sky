@@ -6,6 +6,8 @@ import { ApplyTreeViewUIState } from "./InstallTreeView.js";
 
 import { Relay, SimpleRelay } from "./Relay.js";
 
+import { CreateServiceGate, SERVICES_READY_EVENT } from "./ServiceReadiness.js";
+
 /**
  * # Sky/Source/Function/Sky/Bridge/InstallDeadChannelListeners.ts: install Sky listeners for Mountain channels that had no handler
  *
@@ -17,14 +19,14 @@ import { Relay, SimpleRelay } from "./Relay.js";
  * - `MUST` re-dispatch every payload as a DOM `CustomEvent` on its `cel:<channel>` name.
  * - Workspace trust changes store the boolean in `globalThis.__CEL_WORKSPACE_TRUSTED__`, mirror it on `<html data-workspace-trusted>`, and call `WorkspaceTrust.setWorkspaceTrust(trusted)` (or `setTrust`) when the workbench exposes that service; window maximize changes store `globalThis.__CEL_WINDOW_MAXIMIZED__` and mirror it on `<html data-window-maximized>`.
  * - Configuration changes call `IConfigurationService.reloadConfiguration`; extension install/uninstall executes `workbench.extensions.action.refreshExtension`; security incidents call `INotificationService.error`/`warn`/`info`; statusbar create calls `SetOrUpdateEntry`; terminal pids are stored in `globalThis.__CEL_TERMINAL_PIDS__`.
- * - `MUST` defer a service-backed call made before `__CEL_SERVICES__` is populated and retry it once on `cel:services-ready` (keeping the latest payload per channel), while still dispatching the DOM event immediately.
+ * - `MUST` defer a service-backed call made before `__CEL_SERVICES__` is populated through the shared readiness gate and retry it on `cel:services-ready` (keeping the latest payload per channel), while still dispatching the DOM event immediately.
  * - Tree-view UI-state channels (`set-badge`, `set-message`, `set-title`, `restore-state`, `node-expanded`, `selection-changed`) are applied to the live workbench tree view through `ApplyTreeViewUIState` before their `cel:tree-view:*` DOM relay.
  * - `MUST NOT` throw from a listener: service calls are wrapped in `try`/`catch` and swallowed.
  *
  * ## Limits
  *
  * - Does not mint a debug adapter descriptor factory; debug start/register are DOM relays only.
- * - Service-dependent events (configuration, extension install/uninstall, security and workspace trust) queue their latest service call and retry once on the next `cel:services-ready`; a service that never becomes ready leaves the queued call pending, and no other handler in this module retries.
+ * - Service-dependent events (configuration, extension install/uninstall, security and workspace trust) queue their latest service call and retry on the next `cel:services-ready`; a call whose service is still absent stays queued for the following ready event (no polling), and no other handler in this module retries.
  */
 // `GetServices` returns a heterogenous bag whose actual interface
 // (`CelServices`) is private to Bridge.ts. Use a structural probe
@@ -68,60 +70,24 @@ export default async (Dependencies: {
 }): Promise<void> => {
 	const { Register, GetServices, SetOrUpdateEntry } = Dependencies;
 
-	/** Latest deferred service call per channel, flushed on services-ready. */
-	const Deferred = new Map<string, () => boolean>();
+	// Per-channel readiness is decided by each `Run` returning false while its
+	// service is absent; the shared gate keeps only the latest call per key and
+	// retries it on the next `cel:services-ready` (no polling).
+	const ServiceGate = CreateServiceGate<ServicesProbe>({
+		GetServices,
 
-	let DeferredArmed = false;
+		Ready: () => true,
+
+		Events: [SERVICES_READY_EVENT],
+
+		RetryMs: 0,
+
+		MaxRetries: 0,
+	});
 
 	/** Run one service-backed call now, or queue it for `cel:services-ready`. */
 	const WhenService = (Key: string, Run: () => boolean): void => {
-		try {
-			if (Run()) {
-				Deferred.delete(Key);
-
-				return;
-			}
-		} catch {
-			/* fall through to the deferred retry */
-		}
-
-		Deferred.set(Key, Run);
-
-		if (DeferredArmed) return;
-
-		DeferredArmed = true;
-
-		try {
-			if (typeof window !== "undefined") {
-				window.addEventListener(
-					"cel:services-ready",
-
-					(): void => {
-						DeferredArmed = false;
-
-						const Pending = [...Deferred.values()];
-
-						Deferred.clear();
-
-						for (const Each of Pending) {
-							try {
-								Each();
-							} catch {
-								/* one retry must not block the rest */
-							}
-						}
-					},
-
-					{
-						once: true,
-					},
-				);
-			}
-		} catch {
-			/* no window: the deferred call cannot be retried */
-
-			DeferredArmed = false;
-		}
+		ServiceGate.WhenReady(Run, Key);
 	};
 
 	// Tree-view create. The DOM handler in `Bridge.ts` reads

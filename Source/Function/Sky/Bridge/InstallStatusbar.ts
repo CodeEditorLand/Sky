@@ -17,6 +17,8 @@
  */
 import ToMountain from "./Diagnostic.js";
 
+import { CreateServiceGate } from "./ServiceReadiness.js";
+
 /** One statusbar entry in workbench shape. */
 type StatusbarEntry = {
 	/** Accessible name. */
@@ -90,57 +92,14 @@ export default async (Dependencies: {
 
 	// `InstallSkyBridge` can run before `__CEL_SERVICES__` is published and
 	// `sky:replay-events` emits the retained status-bar entries at that
-	// moment. Keep the latest payload per id until `IStatusbarService` exists
-	// (woken by the ready events and a bounded 50 ms retry) instead of
-	// dropping the replayed items.
-	const PendingEntries = new Map<string, any>();
+	// moment. The shared gate keeps the latest payload per id until
+	// `IStatusbarService` exists (woken by the ready events and a bounded
+	// 50 ms retry) instead of dropping the replayed items.
+	const StatusbarGate = CreateServiceGate<ServicesProbe>({
+		GetServices,
 
-	const FlushPendingEntries = (): void => {
-		if (!GetServices()?.Statusbar) return;
-
-		const Pending = Array.from(PendingEntries.entries());
-
-		PendingEntries.clear();
-
-		for (const [, Payload] of Pending) {
-			try {
-				SetOrUpdateEntry(Payload);
-			} catch {
-				/* one rejected payload must not drop the rest */
-			}
-		}
-	};
-
-	let StatusbarFlushTimer: any = undefined;
-
-	let StatusbarFlushAttempts = 0;
-
-	const EnsureStatusbarFlushTimer = (): void => {
-		if (StatusbarFlushTimer !== undefined) return;
-
-		StatusbarFlushAttempts = 0;
-
-		StatusbarFlushTimer = setInterval(() => {
-			StatusbarFlushAttempts += 1;
-
-			FlushPendingEntries();
-
-			if (PendingEntries.size === 0 || StatusbarFlushAttempts > 400) {
-				clearInterval(StatusbarFlushTimer);
-
-				StatusbarFlushTimer = undefined;
-			}
-		}, 50);
-	};
-
-	if (
-		typeof window !== "undefined" &&
-		typeof window.addEventListener === "function"
-	) {
-		window.addEventListener("cel:services-ready", FlushPendingEntries);
-
-		window.addEventListener("cel:workbench-ready", FlushPendingEntries);
-	}
+		Requires: ["Statusbar"],
+	});
 
 	/** Transient message accessors and their optional auto-hide timers. */
 	const MessageAccessors = new Map<
@@ -205,25 +164,17 @@ export default async (Dependencies: {
 		return 0;
 	};
 
-	/** Add or update the entry named by the payload; `visible: false` disposes it. */
-	const SetOrUpdateEntry = (Payload: any): void => {
+	/** Apply one entry once `IStatusbarService` exists; `visible: false` disposes it. */
+	const ApplyEntry = (Payload: any): boolean => {
 		const Services = GetServices();
 
 		const ID = String(
 			Payload?.id ?? Payload?.handle ?? Payload?.entryId ?? "",
 		);
 
-		if (!ID) return;
+		if (!ID) return true;
 
-		if (!Services?.Statusbar) {
-			PendingEntries.set(ID, Payload);
-
-			EnsureStatusbarFlushTimer();
-
-			return;
-		}
-
-		PendingEntries.delete(ID);
+		if (!Services?.Statusbar) return false;
 
 		// `item.hide()` arrives as `visible: false` - stock VS Code maps
 		// hide to `$disposeEntry`, so drop the accessor; the next
@@ -231,7 +182,7 @@ export default async (Dependencies: {
 		if (Payload?.visible === false) {
 			DisposeEntry(Payload);
 
-			return;
+			return true;
 		}
 
 		const Existing = StatusbarAccessors.get(ID);
@@ -251,7 +202,7 @@ export default async (Dependencies: {
 				);
 			}
 
-			return;
+			return true;
 		}
 
 		try {
@@ -279,6 +230,19 @@ export default async (Dependencies: {
 				Error,
 			);
 		}
+
+		return true;
+	};
+
+	/** Add or update the entry named by the payload; `visible: false` disposes it. */
+	const SetOrUpdateEntry = (Payload: any): void => {
+		const ID = String(
+			Payload?.id ?? Payload?.handle ?? Payload?.entryId ?? "",
+		);
+
+		if (!ID) return;
+
+		StatusbarGate.WhenReady(() => ApplyEntry(Payload), ID);
 	};
 
 	/** Dispose and forget the entry named by the payload. */
@@ -289,7 +253,7 @@ export default async (Dependencies: {
 
 		if (!ID) return;
 
-		PendingEntries.delete(ID);
+		StatusbarGate.Cancel(ID);
 
 		const Accessor = StatusbarAccessors.get(ID);
 

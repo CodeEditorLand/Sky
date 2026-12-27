@@ -63,6 +63,12 @@ import Relay from "../Relay/Function/Relay.js";
 
 import Renderer from "../Value/Renderer.js";
 
+import {
+	CreateKeyedRetryQueue,
+	DisposeServiceGates,
+	SERVICES_READY_EVENT,
+} from "../ServiceReadiness.js";
+
 import { ConsumeFromPayload as ConsumeTraceparent } from "../../../../Workbench/Electron/Traceparent/Bridge.js";
 
 // Every bridge module below receives this function as its `Invoke`
@@ -984,11 +990,11 @@ export const InstallTreeViewDOM = (): (() => void) => {
 	if (typeof document === "undefined") return () => {};
 
 	/** Create options whose view was not resolvable yet, retried until it is. */
-	const PendingOptions = new Map<string, CelTreeViewOptions>();
+	const PendingOptions = CreateKeyedRetryQueue<CelTreeViewOptions>({
+		TryApply: (ViewID, Options) => ApplyTreeViewOptions(ViewID, Options),
 
-	let PendingTimer: ReturnType<typeof setTimeout> | undefined;
-
-	let PendingAttempts = 0;
+		Events: [SERVICES_READY_EVENT],
+	});
 
 	/**
 	 * Applies one create payload's toolbar/selection flags and drag/drop
@@ -1039,37 +1045,6 @@ export const InstallTreeViewDOM = (): (() => void) => {
 		return true;
 	};
 
-	/** Retries pending create options, scheduling a bounded poll while views are absent. */
-	const RetryPendingOptions = (): void => {
-		if (PendingOptions.size === 0) return;
-
-		for (const [ViewID, Options] of Array.from(PendingOptions)) {
-			if (ApplyTreeViewOptions(ViewID, Options)) {
-				PendingOptions.delete(ViewID);
-			}
-		}
-
-		if (PendingOptions.size === 0) {
-			PendingAttempts = 0;
-
-			return;
-		}
-
-		if (PendingAttempts >= 40 || PendingTimer !== undefined) return;
-
-		PendingAttempts += 1;
-
-		PendingTimer = setTimeout(() => {
-			PendingTimer = undefined;
-
-			RetryPendingOptions();
-		}, 250);
-	};
-
-	const OnServicesReady = (): void => {
-		RetryPendingOptions();
-	};
-
 	const OnCreate = (Event: Event): void => {
 		try {
 			const Detail = (Event as CustomEvent).detail as any;
@@ -1086,13 +1061,9 @@ export const InstallTreeViewDOM = (): (() => void) => {
 				const Options = (Entry?.options ?? {}) as CelTreeViewOptions;
 
 				if (!ApplyTreeViewOptions(ViewID, Options)) {
-					PendingOptions.set(ViewID, Options);
-
-					PendingAttempts = 0;
-
-					RetryPendingOptions();
+					PendingOptions.Set(ViewID, Options);
 				} else {
-					PendingOptions.delete(ViewID);
+					PendingOptions.Delete(ViewID);
 				}
 			}
 		} catch {
@@ -1109,7 +1080,7 @@ export const InstallTreeViewDOM = (): (() => void) => {
 
 			if (!ViewID) return;
 
-			PendingOptions.delete(ViewID);
+			PendingOptions.Delete(ViewID);
 
 			const TreeView = GetServices()?.TreeViewByViewId?.(ViewID);
 
@@ -1129,26 +1100,12 @@ export const InstallTreeViewDOM = (): (() => void) => {
 
 	document.addEventListener("cel:tree-view:dispose", OnDispose);
 
-	if (typeof window !== "undefined" && window.addEventListener) {
-		window.addEventListener("cel:services-ready", OnServicesReady);
-	}
-
 	return () => {
-		if (PendingTimer !== undefined) {
-			clearTimeout(PendingTimer);
-
-			PendingTimer = undefined;
-		}
-
-		PendingOptions.clear();
+		PendingOptions.Dispose();
 
 		document.removeEventListener("cel:tree-view:create", OnCreate);
 
 		document.removeEventListener("cel:tree-view:dispose", OnDispose);
-
-		if (typeof window !== "undefined" && window.removeEventListener) {
-			window.removeEventListener("cel:services-ready", OnServicesReady);
-		}
 	};
 };
 
@@ -1394,6 +1351,10 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// clear any entry left by an interrupted drop when the bridge tears down.
 	Cleanups.push(() => TreeViewDropFiles.clear());
 
+	// Release every shared service-readiness gate (timers, queued payloads and
+	// ready-event listeners) when the bridge tears down.
+	Cleanups.push(() => DisposeServiceGates());
+
 	// Diagnostics-only modules (consumer tracking + services probe) are
 	// deferred to idle time so their chunks never sit on the boot
 	// waterfall.
@@ -1471,6 +1432,8 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	const InstallerRuns = new Map<string, () => Promise<unknown>>();
 
 	const MAX_WIRING_RETRIES = 40;
+
+	const WIRING_RETRY_DELAY_MS = 250;
 
 	let WiringRetriesLeft = MAX_WIRING_RETRIES;
 
@@ -2294,7 +2257,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 					`wiring retry failed: ${RetryError instanceof Error ? RetryError.message : String(RetryError)}`,
 				);
 			});
-		}, 250);
+		}, WIRING_RETRY_DELAY_MS);
 
 		(WiringRetryTimer as unknown as { unref?: () => void }).unref?.();
 	};

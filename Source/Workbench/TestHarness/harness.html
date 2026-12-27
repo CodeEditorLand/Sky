@@ -5,41 +5,258 @@
 		<title>Land test harness</title>
 		<!--
   Same-origin iframe document created by vs/land-test/bridge.js inside the
-  workbench page. It is NOT part of the default workbench: Rest's test stage
-  copies this directory to <out>/vs/land-test/ only when LandTestMode is on.
+  workbench page, and the page the standalone browser lane navigates to. It is
+  NOT part of the default workbench: Rest's test stage copies this directory to
+  <out>/vs/land-test/ only when LandTestMode is on.
 
-  The import map resolves the bare `assert` specifier used by compiled upstream
-  tests to the vendored upstream browser shim (assert.js, MIT, copied verbatim
-  from test/unit/assert.js). The first port batch imports nothing else bare.
-  `sinon` / `sinon-test` are intentionally absent: a module importing them
-  fails to load and is reported as state "errored".
+  This follows upstream Dependency/Microsoft/Dependency/Editor/test/unit/browser/
+  renderer.html: real Mocha (TDD interface), product safety overrides, the
+  bare-specifier import map used by compiled upstream tests, product/package
+  globals, CSS loader hooks and the fixture file-operation RPC globals.
+
+  Assets live next to this file (flat, so a staging step can copy a fixed file
+  list): vendor/mocha.js, vendor/mocha.css, vendor/sinon-esm.js,
+  vendor/sinon-test-es.js, vendor/xterm.mjs, vendor/iconv-lite-umd.js,
+  vendor/jschardet.min.js and assert.js (upstream test/unit/assert.js verbatim).
+-->
+		<link rel="stylesheet" href="./vendor/mocha.css" />
+		<!-- Mocha browser build (UMD): defines window.Mocha and window.mocha. -->
+		<script src="./vendor/mocha.js"></script>
+		<script>
+			// !!! Keep in sync with upstream renderer.html !!!
+			// Unit tests may run in environments without a display; tests must
+			// not be able to bring up native dialogs or open windows.
+			window.open = function () {
+				throw new Error("window.open() is not supported in tests!");
+			};
+
+			window.alert = function () {
+				throw new Error("window.alert() is not supported in tests!");
+			};
+
+			window.confirm = function () {
+				throw new Error("window.confirm() is not supported in tests!");
+			};
+
+			// Ignore uncaught cancelled promise errors (upstream renderer.html).
+			window.addEventListener("unhandledrejection", (event) => {
+				const name = event && event.reason && event.reason.name;
+
+				if (name === "Canceled") {
+					event.preventDefault();
+					event.stopPropagation();
+				}
+			});
+
+			const urlParams = new URLSearchParams(window.location.search);
+			const isCI = urlParams.get("ci");
+			const $globalThis = globalThis;
+			const setTimeout0IsFaster =
+				typeof $globalThis.postMessage === "function" &&
+				!$globalThis.importScripts;
+
+			/**
+			 * setTimeout(0) without the 4ms nesting delay after five nested
+			 * timers (upstream renderer.html).
+			 */
+			const setTimeout0 = (() => {
+				if (setTimeout0IsFaster) {
+					const pending = [];
+
+					$globalThis.addEventListener("message", (event) => {
+						if (
+							event.data &&
+							event.data.vscodeScheduleAsyncWork
+						) {
+							for (
+								let index = 0;
+								index < pending.length;
+								index++
+							) {
+								const candidate = pending[index];
+
+								if (
+									candidate.id ===
+									event.data.vscodeScheduleAsyncWork
+								) {
+									pending.splice(index, 1);
+									candidate.callback();
+									return;
+								}
+							}
+						}
+					});
+
+					let lastId = 0;
+
+					return (callback) => {
+						const id = ++lastId;
+
+						pending.push({ callback, id });
+						$globalThis.postMessage(
+							{ vscodeScheduleAsyncWork: id },
+							"*",
+						);
+					};
+				}
+
+				return (callback) => setTimeout(callback);
+			})();
+
+			if (globalThis.Mocha && Mocha.Runner) {
+				Mocha.Runner.immediately = setTimeout0;
+				// Configure the page-global Mocha instance like upstream. The
+				// runner creates a fresh Mocha per module; this keeps anything
+				// that inspects the global instance consistent.
+				mocha.setup({
+					timeout: isCI ? 30000 : 5000,
+					ui: "tdd",
+				});
+			}
+		</script>
+		<!--
+  Bare specifiers used by compiled upstream tests. Paths are relative to this
+  document (<out>/vs/land-test/harness.html), so ../../vs/ is <out>/vs/.
 -->
 		<script type="importmap">
 			{
 				"imports": {
-					"assert": "./assert.js"
+					"assert": "./assert.js",
+					"sinon": "./vendor/sinon-esm.js",
+					"sinon-test": "./vendor/sinon-test-es.js",
+					"@xterm/xterm": "./vendor/xterm.mjs",
+					"@vscode/iconv-lite-umd": "./vendor/iconv-lite-umd.js",
+					"jschardet": "./vendor/jschardet.min.js",
+					"vs": "../../vs",
+					"vs/": "../../vs/"
 				}
 			}
 		</script>
 	</head>
 	<body>
-		<script type="module">
-			// Globals upstream modules expect from the host (compare
+		<div id="mocha"></div>
+		<script>
+			// Host globals upstream modules expect (compare upstream
 			// test/unit/browser/renderer.html and test/unit/node/index.ts).
-			// This file lives at <base>/vs/land-test/harness.html, so <base> is two
-			// levels up: http://localhost:<port>/Static/Application/ (or
-			// http://tauri.localhost/Static/Application/ on the embedded route).
-			const base = new URL("../../", document.baseURI).href;
-			globalThis._VSCODE_FILE_ROOT = base;
-			globalThis._VSCODE_CSS_LOAD = function () {};
-			globalThis._VSCODE_PRODUCT_JSON =
-				globalThis._VSCODE_PRODUCT_JSON || {};
-			globalThis._VSCODE_PACKAGE_JSON =
-				globalThis._VSCODE_PACKAGE_JSON || {};
+			// This file lives at <base>/vs/land-test/harness.html, so <base> is
+			// two levels up: http://localhost:<port>/ (standalone server) or
+			// http://tauri.localhost/Static/Application/ (embedded route).
+			(function () {
+				const base = new URL("../../", document.baseURI).href;
+
+				globalThis._VSCODE_FILE_ROOT = base;
+				globalThis._VSCODE_PRODUCT_JSON =
+					globalThis._VSCODE_PRODUCT_JSON || {};
+				globalThis._VSCODE_PACKAGE_JSON =
+					globalThis._VSCODE_PACKAGE_JSON || {};
+
+				// ---- CSS handling ------------------------------------------
+				// Rest's test rewrite replaces a side-effect `.css` import with
+				// `window._LOAD_CSS_WORKER?.(new URL("...css", import.meta.url).pathname)`.
+				// We append a real <link> so the stylesheet actually loads, and
+				// track it so runner.js can wait before starting the tests.
+				const pendingCss = new Set();
+
+				const trackCss = (element) => {
+					pendingCss.add(element);
+
+					const done = () => pendingCss.delete(element);
+
+					element.addEventListener("load", done, { once: true });
+					element.addEventListener("error", done, { once: true });
+				};
+
+				globalThis._LOAD_CSS_WORKER = function (path) {
+					try {
+						const href = new URL(path, document.baseURI).href;
+						const link = document.createElement("link");
+
+						link.rel = "stylesheet";
+						link.href = href;
+						trackCss(link);
+						document.head.appendChild(link);
+					} catch (error) {
+						console.error(
+							`land-test: cannot load stylesheet ${path}: ${error}`,
+						);
+					}
+				};
+
+				let cssStyle = null;
+
+				// `@import` rules load asynchronously and an `@import` has no
+				// load event; the rule appears once loaded. Mirrors upstream.
+				globalThis._VSCODE_CSS_LOAD = function (url) {
+					try {
+						if (!cssStyle) {
+							cssStyle = document.createElement("style");
+							cssStyle.type = "text/css";
+							document.head.appendChild(cssStyle);
+						}
+
+						cssStyle.sheet.insertRule(`@import url(${url});`);
+					} catch (error) {
+						console.error(
+							`land-test: cannot load stylesheet ${url}: ${error}`,
+						);
+					}
+				};
+
+				globalThis.__LAND_TEST_CSS_IDLE__ = async function (
+					timeoutMs = 5000,
+				) {
+					const deadline = Date.now() + timeoutMs;
+
+					while (pendingCss.size > 0 && Date.now() < deadline) {
+						await new Promise((resolve) =>
+							setTimeout(resolve, 10),
+						);
+					}
+				};
+
+				// ---- Fixture file-operation RPC ----------------------------
+				// Upstream renderer.html globals. The standalone static server
+				// implements POST /<prefix>/remoteMethod/<method>; the workbench
+				// bridge has no host filesystem RPC, so those calls fail with a
+				// clear error there.
+				const remoteMethods = [
+					"__readFileInTests",
+					"__writeFileInTests",
+					"__readDirInTests",
+					"__unlinkInTests",
+					"__mkdirPInTests",
+				];
+				const prefix = window.location.pathname.split("/")[1];
+
+				for (const method of remoteMethods) {
+					globalThis[method] = async (...args) => {
+						const response = await fetch(
+							`/${prefix}/remoteMethod/${method}`,
+							{
+								body: JSON.stringify(args),
+								headers: {
+									"Content-Type": "application/json",
+								},
+								method: "POST",
+							},
+						);
+
+						if (!response.ok) {
+							throw new Error(
+								`${method} failed: ${response.status} ${await response.text()}`,
+							);
+						}
+
+						const text = await response.text();
+
+						return text.length > 0 ? JSON.parse(text) : null;
+					};
+				}
+			})();
 		</script>
-		<!-- runner.js is an ES module: module scripts execute in document order, so
-     the globals above exist before runner.js defines __LAND_TEST_RUN__, and
-     both exist before the iframe's load event fires. -->
+		<!-- runner.js is an ES module: module scripts execute in document order,
+     after the classic scripts above, so Mocha and the host globals exist
+     before runner.js defines __LAND_TEST_RUN__. -->
 		<script type="module" src="./runner.js"></script>
 	</body>
 </html>

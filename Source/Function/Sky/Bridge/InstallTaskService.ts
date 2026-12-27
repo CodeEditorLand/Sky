@@ -216,22 +216,22 @@ const AdaptShellLaunchConfig = (Config: any): any => {
 
 	const NeedsEnv = Config.env !== undefined && Config.env !== null;
 
-	const RawCwd = Config.cwd;
+	const RawCWD = Config.cwd;
 
-	const CwdPath =
-		typeof RawCwd === "string"
+	const CWDPath =
+		typeof RawCWD === "string"
 			? undefined
-			: RawCwd && typeof RawCwd === "object"
-				? typeof RawCwd.fsPath === "string" && RawCwd.fsPath.length > 0
-					? RawCwd.fsPath
-					: typeof RawCwd.path === "string" && RawCwd.path.length > 0
-						? RawCwd.path
+			: RawCWD && typeof RawCWD === "object"
+				? typeof RawCWD.fsPath === "string" && RawCWD.fsPath.length > 0
+					? RawCWD.fsPath
+					: typeof RawCWD.path === "string" && RawCWD.path.length > 0
+						? RawCWD.path
 						: undefined
 				: undefined;
 
-	const NeedsCwd = typeof CwdPath === "string" && CwdPath.length > 0;
+	const NeedsCWD = typeof CWDPath === "string" && CWDPath.length > 0;
 
-	if (!NeedsPath && !NeedsArgs && !NeedsEnv && !NeedsCwd) return Config;
+	if (!NeedsPath && !NeedsArgs && !NeedsEnv && !NeedsCWD) return Config;
 
 	const Adapted = { ...Config };
 
@@ -253,7 +253,7 @@ const AdaptShellLaunchConfig = (Config: any): any => {
 		if (Normalized) Adapted.env = Normalized;
 	}
 
-	if (NeedsCwd) Adapted.cwd = CwdPath;
+	if (NeedsCWD) Adapted.cwd = CWDPath;
 
 	return Adapted;
 };
@@ -315,7 +315,7 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 	findExecutable: async (
 		Command: string,
 
-		Cwd?: string,
+		CWD?: string,
 
 		Paths?: string[],
 	): Promise<string | undefined> => {
@@ -323,7 +323,7 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 			const Reply = await CocoonRequest("$findExecutable", [
 				Command,
 
-				Cwd,
+				CWD,
 
 				Paths,
 			]);
@@ -351,7 +351,7 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 		try {
 			const Uri = WorkspaceFolder?.uri;
 
-			const UriJSON =
+			const URIJSON =
 				typeof Uri?.toJSON === "function" ? Uri.toJSON() : Uri;
 
 			const Variables = Array.from(
@@ -359,7 +359,7 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 			) as string[];
 
 			const Reply = await CocoonRequest("$resolveVariables", [
-				UriJSON,
+				URIJSON,
 
 				{
 					process: ToResolve?.process,
@@ -508,9 +508,9 @@ const URIComponentsOf = (Value: any): any => {
 		if (!Value) return undefined;
 
 		if (typeof Value.toJSON === "function") {
-			const Json = Value.toJSON();
+			const JSON = Value.toJSON();
 
-			if (Json && typeof Json === "object" && Json !== Value) return Json;
+			if (JSON && typeof JSON === "object" && JSON !== Value) return JSON;
 		}
 
 		if (

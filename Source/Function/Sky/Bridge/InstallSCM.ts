@@ -162,7 +162,7 @@ export default async (Dependencies: {
 
 	// Serializes a workbench `URI` into the component object the ext host's
 	// `URI.revive` accepts.
-	const SerializeUri = (Uri: any): any => {
+	const SerializeURI = (Uri: any): any => {
 		if (!Uri) return undefined;
 
 		try {
@@ -1052,7 +1052,7 @@ export default async (Dependencies: {
 						{
 							handle: SCMHandleNumber,
 
-							uri: SerializeUri(uri),
+							uri: SerializeURI(uri),
 						},
 					);
 
@@ -1632,7 +1632,7 @@ export default async (Dependencies: {
 											{
 												handle: SCMHandleNumber,
 
-												uri: SerializeUri(uri),
+												uri: SerializeURI(uri),
 											},
 										);
 
@@ -2159,20 +2159,20 @@ export default async (Dependencies: {
 
 		const Uri = ToURI(Services, Change.uri);
 
-		const OriginalUri = Change.originalUri
+		const OriginalURI = Change.originalUri
 			? ToURI(Services, Change.originalUri)
 			: undefined;
 
-		const ModifiedUri = Change.modifiedUri
+		const ModifiedURI = Change.modifiedUri
 			? ToURI(Services, Change.modifiedUri)
 			: undefined;
 
 		return {
 			...Change,
 
-			modifiedUri: ModifiedUri ?? Change.modifiedUri,
+			modifiedUri: ModifiedURI ?? Change.modifiedUri,
 
-			originalUri: OriginalUri ?? Change.originalUri,
+			originalUri: OriginalURI ?? Change.originalUri,
 
 			uri: Uri ?? Change.uri,
 		};
@@ -2667,7 +2667,7 @@ export default async (Dependencies: {
 									{
 										handle: Handle,
 
-										uri: SerializeUri(uri),
+										uri: SerializeURI(uri),
 									},
 								);
 

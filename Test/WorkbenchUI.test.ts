@@ -41,7 +41,7 @@
  *   `sky://editor/inset-*` channels into `cel:editor:inset-*` DOM events and
  *   relays inset messages/dispose plus data-channel and link-presentation
  *   rules to Cocoon; `InstallSearch` registers the bridge
- *   `IAiSettingsSearchService` provider, dispatches `startAiSettingsSearch`
+ *   `IAiSettingsSearchService` provider, dispatches `startAISettingsSearch`
  *   and forwards `sky://aiSettingsSearch/result` to `handleSearchResult`.
  * - Bridge depth: `InstallComments` registers one bridge comment controller
  *   per Mountain controller through the exposed `ICommentService`
@@ -61,7 +61,7 @@
  *   Sky first, `InstallSimpleRelays` maps the options onto
  *   `IFileDialogService` with the native fallback, renders modal notifications
  *   through `Dialog.prompt`, and generic-request `ShowOpenDialog`/
- *   `ShowSaveDialog` reply `UriComponents` (or `null`).
+ *   `ShowSaveDialog` reply `URIComponents` (or `null`).
  * - Test follow-ups: the test Range uses the exposed `Range` service and
  *   TestProvider sidecar runs are handled.
  * - Ack shapes: `WindowDialogs::SaveAll` replies the boolean `true` (matching
@@ -526,7 +526,7 @@ describe("Sky workbench UI wiring", () => {
 		for (const Token of [
 			"registerSettingsSearchProvider",
 
-			"startAiSettingsSearch",
+			"startAISettingsSearch",
 
 			"handleSearchResult",
 
@@ -614,7 +614,7 @@ describe("Sky workbench UI wiring", () => {
 
 			"searchId: SearchID",
 
-			"startAiSettingsSearch",
+			"startAISettingsSearch",
 
 			"DispatchCancel",
 		]) {
@@ -632,7 +632,7 @@ describe("Sky workbench UI wiring", () => {
 
 			"CloseLiveSession",
 
-			"HideSessionIdFrom",
+			"HideSessionIDFrom",
 
 			"LiveSessions.delete",
 
@@ -710,7 +710,7 @@ describe("Sky workbench UI wiring", () => {
 		}
 	});
 
-	it("dialog options map end-to-end with UriComponents replies", () => {
+	it("dialog options map end-to-end with URIComponents replies", () => {
 		for (const Marker of [
 			"const DialogFilters = (",
 
@@ -780,7 +780,7 @@ describe("Sky workbench UI wiring", () => {
 
 			"crate::VSCode::base::common::uri::URI::file::Fn(",
 
-			"UriComponents",
+			"URIComponents",
 		]) {
 			expect(ShowSaveDialog, Marker).toContain(Marker);
 		}

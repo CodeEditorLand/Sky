@@ -211,13 +211,13 @@ describe("knowledge extraction environment (Sky)", () => {
 	});
 
 	it("includes the editor-inset and AI-settings-search rows", () => {
-		const EditorInsetAndAiSearchRows = SkyChannels.filter(
+		const EditorInsetAndAISearchRows = SkyChannels.filter(
 			(Each) =>
 				Each.Name.startsWith("sky://editor/inset-") ||
 				Each.Name.startsWith("sky://aiSettingsSearch/"),
 		);
 
-		expect(EditorInsetAndAiSearchRows.map((Each) => Each.Name)).toEqual([
+		expect(EditorInsetAndAISearchRows.map((Each) => Each.Name)).toEqual([
 			"sky://aiSettingsSearch/providerRegistered",
 
 			"sky://aiSettingsSearch/providerUnregistered",
@@ -237,7 +237,7 @@ describe("knowledge extraction environment (Sky)", () => {
 			"sky://editor/inset-set-options",
 		]);
 
-		for (const Each of EditorInsetAndAiSearchRows) {
+		for (const Each of EditorInsetAndAISearchRows) {
 			expect(Each.ListenedFromSky).toBe(true);
 
 			const Emitter = Each.Name.startsWith("sky://editor/inset-")

@@ -12,7 +12,7 @@
  * - Terminal provider callbacks: when `__CEL_SERVICES__` exposes `ITerminalLinkProviderService`/`ITerminalCompletionService`/`ITerminalQuickFixService`/`ITerminalProfileService` (Rest `CELExposeAccessor` publishes `TerminalLinkProvider`, `TerminalCompletion`, `TerminalQuickFix`, `TerminalProfile` and their `*Service` aliases), the bridge registers matching workbench providers and sends `cocoon:request` `$provideLinks`, `$provideTerminalCompletions`, `$provideTerminalQuickFixes` and `$createContributedProfileTerminal`, plus `cocoon:notify` `$activateLink`. The link provider is registered eagerly; completion/quick-fix/profile providers are refreshed from Mountain's `Terminal.GetProviders` snapshot at services-ready, terminal create, instance/active changes, one coalesced 500 ms catch-up after terminal create and a 5 s polling tick (so a provider registered by Cocoon without a terminal event is still picked up). Each profile provider also creates a workbench contributed-profile entry through `ITerminalProfileService.registerInternalContributedProfile` (`{ extensionIdentifier, id, title }`, title defaulting to the provider id) and disposes it when the provider leaves the snapshot. `__CEL_TERMINAL_PROVIDER_STATE__` publishes `{ states, errors, refresh }`; each family tracks `ProviderRegistered -> Requested -> Reply -> Activated` (completion and quick-fix end at `Reply`). A missing service or a failed request records an explicit error in `errors` and logs `[Sky][terminal-provider] ...` instead of throwing.
  * - Default terminal profile provider: the snapshot's `defaultProfile` (`{ name, path, args, automationProfile }`, resolved by Mountain from `terminal.integrated.*` and platform defaults) registers a built-in `land.default` profile provider plus an internal contributed-profile entry titled with the resolved profile name. `createContributedTerminalProfile` calls Mountain's `Terminal.CreateContributedProfileTerminal` effect (`{ providerId: "land.default", options }`) through `DispatchFrontendCommand` — not Cocoon, because `land.default` has no extension-host provider — and Mountain spawns a native terminal from the resolved shell. `ITerminalProfileService.overrideDefaultProfile("", "land.default")` is called once so the workbench's programmatic default resolves to the same provider; an unchanged snapshot re-registers nothing and a failed service access records `profile:land.default` in `errors`.
  * - `TerminalData` for an extension instance with a `customPtyImplementation` is also written directly to `instance.xterm.raw` (such instances have no `LocalTerminalBackend._ptys` entry); output that arrives before `xterm.raw.write` exists is buffered per terminal and flushed by a bounded 50 ms retry (and on instance wiring). `TerminalExit` disposes that instance and drops its buffer; `localPty`-backed instances keep the existing channel path.
- * - Shell integration data during an in-flight execution (between OSC 633 `C` and `D`) is forwarded to Cocoon as `$shellExecutionData` `{ id, data }`; `EnvJson` and `EnvSingleStart`/`EnvSingleEntry`/`EnvSingleEnd` sequences are parsed into `$shellEnvChange` `{ id, shellEnvKeys, shellEnvValues, isTrusted }`. The native terminal create payload carries `shellIntegrationNonce` (Mountain generates it and passes `VSCODE_NONCE` to the shell); the bridge remembers it per terminal and sets `isTrusted: true` only when the sequence's nonce matches, otherwise `false`. Env sequence parsing strips the nonce argument from the key/value pairs.
+ * - Shell integration data during an in-flight execution (between OSC 633 `C` and `D`) is forwarded to Cocoon as `$shellExecutionData` `{ id, data }`; `EnvJSON` and `EnvSingleStart`/`EnvSingleEntry`/`EnvSingleEnd` sequences are parsed into `$shellEnvChange` `{ id, shellEnvKeys, shellEnvValues, isTrusted }`. The native terminal create payload carries `shellIntegrationNonce` (Mountain generates it and passes `VSCODE_NONCE` to the shell); the bridge remembers it per terminal and sets `isTrusted: true` only when the sequence's nonce matches, otherwise `false`. Env sequence parsing strips the nonce argument from the key/value pairs.
  * - `TerminalData` whose string contains `\x1b]633;` is scanned for OSC 633 `A`/`B`/`C`/`D`/`E`/`P` sequences and reported through `MountainIPCInvoke` methods `localPty:setShellIntegrationActive`, `localPty:setInteracted`, `localPty:setCwd`, `localPty:shellExecutionStart` and `localPty:shellExecutionEnd`.
  * - `WorkSpacesChanged` relays `cel:workspaces:changed` with `{ added, folders, removed }`.
  * - `MUST NOT` let a handler throw: every service access and Tauri call is wrapped and failures are swallowed.
@@ -74,14 +74,14 @@
  * - Link/completion callbacks rely on `HostIDOfInstance`; a native terminal
  *   the workbench created without an `extHostTerminalId` falls back to the
  *   workbench instance id, which Cocoon may not know, so `$provideLinks` can
- *   answer `UnknownTerminalId` for those terminals.
+ *   answer `UnknownTerminalID` for those terminals.
  * - `$shellEnvChange` is trusted only when the OSC 633 sequence carries the
  *   nonce Mountain injected for that terminal; a terminal whose create payload
  *   predates the nonce (or a shell whose script does not emit it) stays
  *   untrusted.
  * - Selection is forwarded for every terminal with a numeric instance id; the
  *   workbench may emit it before Cocoon has processed `$acceptTerminalOpened`,
- *   in which case the reverse route answers `UnknownTerminalId` and the bridge
+ *   in which case the reverse route answers `UnknownTerminalID` and the bridge
  *   ignores the rejection.
  *
  * Because: each channel has one handler and grouping them here avoids sprawling across eleven tiny files.
@@ -584,7 +584,7 @@ export default async (Dependencies: {
 	const ShellIntegrationNonces = new globalThis.Map<number, string>();
 
 	/** Terminal ids announced as extension-PTY (custom pseudoterminal) terminals. */
-	const ExtensionPtyIDs = new globalThis.Set<number>();
+	const ExtensionPTYIDs = new globalThis.Set<number>();
 
 	/** Extension terminal ids whose workbench instance is being disposed after exit. */
 	const ClosingTerminals = new globalThis.Set<number>();
@@ -611,13 +611,13 @@ export default async (Dependencies: {
 	const PendingOutputRetries = new globalThis.Map<number, number>();
 
 	/** Pending cwd resolvers from the custom-PTY child process, keyed by host id. */
-	const PendingCwdResolvers = new globalThis.Map<
+	const PendingCWDResolvers = new globalThis.Map<
 		number,
 		Array<(Value: string) => void>
 	>();
 
 	/** Pending initial-cwd resolvers from the custom-PTY child process. */
-	const PendingInitialCwdResolvers = new globalThis.Map<
+	const PendingInitialCWDResolvers = new globalThis.Map<
 		number,
 		Array<(Value: string) => void>
 	>();
@@ -1904,9 +1904,9 @@ export default async (Dependencies: {
 
 		PendingOutputRetries.delete(ID);
 
-		PendingCwdResolvers.delete(ID);
+		PendingCWDResolvers.delete(ID);
 
-		PendingInitialCwdResolvers.delete(ID);
+		PendingInitialCWDResolvers.delete(ID);
 
 		ActiveExecutions.delete(ID);
 
@@ -1918,7 +1918,7 @@ export default async (Dependencies: {
 
 		ExtensionTerminalIDs.delete(ID);
 
-		ExtensionPtyIDs.delete(ID);
+		ExtensionPTYIDs.delete(ID);
 
 		ShellIntegrationNonces.delete(ID);
 
@@ -1946,7 +1946,7 @@ export default async (Dependencies: {
 	};
 
 	/** Resolves every pending cwd resolver for `ID` with `Value` and drops them. */
-	const ResolvePendingCwd = (
+	const ResolvePendingCWD = (
 		Resolvers: globalThis.Map<number, Array<(Value: string) => void>>,
 
 		ID: number,
@@ -2025,9 +2025,9 @@ export default async (Dependencies: {
 
 		const OnShutdown = CreateEvent<boolean>();
 
-		const OnRequestInitialCwd = CreateEvent<void>();
+		const OnRequestInitialCWD = CreateEvent<void>();
 
-		const OnRequestCwd = CreateEvent<void>();
+		const OnRequestCWD = CreateEvent<void>();
 
 		const OnDidChangeProperty = CreateEvent<unknown>();
 
@@ -2059,9 +2059,9 @@ export default async (Dependencies: {
 
 			getCwd: () =>
 				new Promise<string>((Resolve) => {
-					PushResolver(PendingCwdResolvers, Resolve);
+					PushResolver(PendingCWDResolvers, Resolve);
 
-					OnRequestCwd.Fire(undefined);
+					OnRequestCWD.Fire(undefined);
 
 					CocoonNotify("$acceptProcessRequestCwd", {
 						id: HostID,
@@ -2070,9 +2070,9 @@ export default async (Dependencies: {
 
 			getInitialCwd: () =>
 				new Promise<string>((Resolve) => {
-					PushResolver(PendingInitialCwdResolvers, Resolve);
+					PushResolver(PendingInitialCWDResolvers, Resolve);
 
-					OnRequestInitialCwd.Fire(undefined);
+					OnRequestInitialCWD.Fire(undefined);
 
 					CocoonNotify("$acceptProcessRequestInitialCwd", {
 						id: HostID,
@@ -2108,9 +2108,9 @@ export default async (Dependencies: {
 
 			onProcessReady: OnProcessReady.Event,
 
-			onRequestCwd: OnRequestCwd.Event,
+			onRequestCwd: OnRequestCWD.Event,
 
-			onRequestInitialCwd: OnRequestInitialCwd.Event,
+			onRequestInitialCwd: OnRequestInitialCWD.Event,
 
 			onResize: OnResize.Event,
 
@@ -2186,7 +2186,7 @@ export default async (Dependencies: {
 
 		Name: string | undefined,
 
-		IsExtensionPty: boolean,
+		IsExtensionPTY: boolean,
 	): void => {
 		try {
 			const TerminalSvc = (globalThis as any).__CEL_SERVICES__
@@ -2203,7 +2203,7 @@ export default async (Dependencies: {
 
 						Name,
 
-						IsExtensionPty,
+						IsExtensionPTY,
 					);
 				});
 
@@ -2245,7 +2245,7 @@ export default async (Dependencies: {
 				name: Name,
 			};
 
-			if (IsExtensionPty) {
+			if (IsExtensionPTY) {
 				Config["isExtensionCustomPtyTerminal"] = true;
 
 				Config["customPtyImplementation"] = () =>
@@ -2343,7 +2343,7 @@ export default async (Dependencies: {
 			ExtensionTerminalIDs.add(NumericID);
 
 			if (isExtensionTerminal === true) {
-				ExtensionPtyIDs.add(NumericID);
+				ExtensionPTYIDs.add(NumericID);
 
 				const Early = EarlyOutput.get(NumericID);
 
@@ -2389,7 +2389,7 @@ export default async (Dependencies: {
 	//   OSC 633 ; E ; <commandLine> = explicit command-line capture
 	//   OSC 633 ; P ; cwd=<path>  = current working directory update
 	/** Match OSC 633 `P` with `cwd=`; group 1 is the path. */
-	const OscCwdPattern = /\x1b\]633;P;cwd=([^\x07\x1b]*)\x07/g;
+	const OscCWDPattern = /\x1b\]633;P;cwd=([^\x07\x1b]*)\x07/g;
 
 	/** Match OSC 633 `D` with an optional exit code; group 1 is the code when present. */
 	const OscEndPattern = /\x1b\]633;D(?:;(-?\d+))?\x07/g;
@@ -2397,9 +2397,9 @@ export default async (Dependencies: {
 	/** Match OSC 633 `E` with the command line; group 1 is the percent-encoded command. */
 	const OscCmdLinePattern = /\x1b\]633;E;([^\x07\x1b]*)\x07/g;
 
-	/** Match OSC 633 `EnvJson`; group 1 is the escaped JSON object, group 2 the nonce. */
-	const OscEnvJsonPattern =
-		/\x1b\]633;EnvJson;([^\x07\x1b]*);([^\x07\x1b]*)\x07/g;
+	/** Match OSC 633 `EnvJSON`; group 1 is the escaped JSON object, group 2 the nonce. */
+	const OscEnvJSONPattern =
+		/\x1b\]633;EnvJSON;([^\x07\x1b]*);([^\x07\x1b]*)\x07/g;
 
 	/** Match one OSC 633 `EnvSingleEntry`; groups 1/2 are key/value, group 3 the nonce. */
 	const OscEnvEntryPattern =
@@ -2514,14 +2514,14 @@ export default async (Dependencies: {
 			}
 
 			// OSC 633 ; P ; cwd=<path> = CWD update.
-			OscCwdPattern.lastIndex = 0;
+			OscCWDPattern.lastIndex = 0;
 
 			let Match: RegExpExecArray | null;
 
-			while ((Match = OscCwdPattern.exec(Data)) !== null) {
-				const Cwd = decodeURIComponent(Match[1] ?? "");
+			while ((Match = OscCWDPattern.exec(Data)) !== null) {
+				const CWD = decodeURIComponent(Match[1] ?? "");
 
-				if (!Cwd) continue;
+				if (!CWD) continue;
 
 				// Stash for the next D-event so it carries the cwd
 				// at the time of execution.
@@ -2531,11 +2531,11 @@ export default async (Dependencies: {
 					cwd: "",
 				};
 
-				Inflight.cwd = Cwd;
+				Inflight.cwd = CWD;
 
 				InflightExecution.set(ID, Inflight);
 
-				void InvokeMountainWithRetry("localPty:setCwd", [ID, Cwd]);
+				void InvokeMountainWithRetry("localPty:setCwd", [ID, CWD]);
 			}
 
 			// OSC 633 ; E ; <commandLine> = the shell tells us exactly
@@ -2633,11 +2633,11 @@ export default async (Dependencies: {
 				});
 			}
 
-			// OSC 633 ; EnvJson ; <escaped json> ; <nonce> = full environment
+			// OSC 633 ; EnvJSON ; <escaped json> ; <nonce> = full environment
 			// snapshot (PowerShell). Forwarded to Cocoon as `$shellEnvChange`.
-			OscEnvJsonPattern.lastIndex = 0;
+			OscEnvJSONPattern.lastIndex = 0;
 
-			while ((Match = OscEnvJsonPattern.exec(Data)) !== null) {
+			while ((Match = OscEnvJSONPattern.exec(Data)) !== null) {
 				try {
 					const Parsed = JSON.parse(UnescapeOsc633(Match[1] ?? ""));
 
@@ -2664,7 +2664,7 @@ export default async (Dependencies: {
 						}
 					}
 				} catch {
-					/* ignore malformed EnvJson */
+					/* ignore malformed EnvJSON */
 				}
 			}
 
@@ -2772,7 +2772,7 @@ export default async (Dependencies: {
 				(Instance !== null
 					? Instance.shellLaunchConfig?.customPtyImplementation !==
 						undefined
-					: ExtensionPtyIDs.has(NumericID)) &&
+					: ExtensionPTYIDs.has(NumericID)) &&
 				typeof data === "string"
 			) {
 				const Raw = Instance?.xterm?.raw;
@@ -2847,16 +2847,16 @@ export default async (Dependencies: {
 			if (!Number.isFinite(NumericID) || !property) return;
 
 			if (property.type === "cwd") {
-				ResolvePendingCwd(
-					PendingCwdResolvers,
+				ResolvePendingCWD(
+					PendingCWDResolvers,
 
 					NumericID,
 
 					typeof property.value === "string" ? property.value : "",
 				);
 			} else if (property.type === "initialCwd") {
-				ResolvePendingCwd(
-					PendingInitialCwdResolvers,
+				ResolvePendingCWD(
+					PendingInitialCWDResolvers,
 
 					NumericID,
 
@@ -2951,7 +2951,7 @@ export default async (Dependencies: {
 						ExtensionTerminalIDs.has(ID()) ||
 						IsExtensionInstance(Instance);
 
-					const UsesCustomPty = (): boolean =>
+					const UsesCustomPTY = (): boolean =>
 						Instance.shellLaunchConfig?.customPtyImplementation !==
 						undefined;
 
@@ -2959,7 +2959,7 @@ export default async (Dependencies: {
 						try {
 							if (
 								IsExtension() &&
-								UsesCustomPty() &&
+								UsesCustomPTY() &&
 								!BridgeCreatedInstances.has(Instance)
 							) {
 								CocoonNotify("$acceptProcessInput", {
@@ -2995,7 +2995,7 @@ export default async (Dependencies: {
 								rows: Rows,
 							});
 
-							if (IsExtension() && UsesCustomPty()) {
+							if (IsExtension() && UsesCustomPTY()) {
 								CocoonNotify("$acceptProcessResize", {
 									cols: Cols,
 									id: ID(),

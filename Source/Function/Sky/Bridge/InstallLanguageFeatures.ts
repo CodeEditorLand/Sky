@@ -451,7 +451,7 @@ export default async (Dependencies: {
 	};
 
 	/** The model's URI string, or `""` when absent. */
-	const ModelUri = (Model: any): string => {
+	const ModelURI = (Model: any): string => {
 		const URI = Model?.uri;
 
 		if (!URI) return "";
@@ -554,7 +554,7 @@ export default async (Dependencies: {
 			return Candidate;
 		};
 
-		const LooksLikeUri = (Candidate: any): boolean =>
+		const LooksLikeURI = (Candidate: any): boolean =>
 			Candidate !== null &&
 			typeof Candidate === "object" &&
 			!Array.isArray(Candidate) &&
@@ -562,7 +562,7 @@ export default async (Dependencies: {
 				(typeof Candidate.scheme === "string" &&
 					typeof Candidate.path === "string"));
 
-		const UriKeys = new Set([
+		const URIKeys = new Set([
 			"documentUri",
 
 			"modifiedUri",
@@ -584,7 +584,7 @@ export default async (Dependencies: {
 			if (
 				typeof Input === "string" &&
 				Field !== undefined &&
-				UriKeys.has(Field) &&
+				URIKeys.has(Field) &&
 				typeof URI?.parse === "function"
 			) {
 				try {
@@ -595,7 +595,7 @@ export default async (Dependencies: {
 			}
 
 			if (Input !== null && typeof Input === "object") {
-				if (LooksLikeUri(Input)) return ReviveOne(Input);
+				if (LooksLikeURI(Input)) return ReviveOne(Input);
 
 				const Output: Record<string, unknown> = {};
 
@@ -922,7 +922,7 @@ export default async (Dependencies: {
 	};
 
 	/** Reads a non-negative integer result id as a string, else `null`. */
-	const SemanticResultIdOf = (Value: any): string | null => {
+	const SemanticResultIDOf = (Value: any): string | null => {
 		if (
 			typeof Value === "number" &&
 			Number.isInteger(Value) &&
@@ -963,7 +963,7 @@ export default async (Dependencies: {
 			return { raw: null };
 		}
 
-		const Raw = SemanticResultIdOf(State.rawResultId);
+		const Raw = SemanticResultIDOf(State.rawResultId);
 
 		return Raw === null
 			? { raw: null }
@@ -1280,9 +1280,9 @@ export default async (Dependencies: {
 		);
 
 		return {
-			get: (Mime: string) => Lower.get(String(Mime).toLowerCase()),
+			get: (MIME: string) => Lower.get(String(MIME).toLowerCase()),
 
-			has: (Mime: string) => Lower.has(String(Mime).toLowerCase()),
+			has: (MIME: string) => Lower.has(String(MIME).toLowerCase()),
 
 			matches: (Pattern: string) =>
 				Lower.has(String(Pattern).toLowerCase()),
@@ -1296,7 +1296,7 @@ export default async (Dependencies: {
 	};
 
 	/** Stable key for a workbench URI in the multi-document highlight map. */
-	const UriKeyOf = (Uri: any): string => {
+	const URIKeyOf = (Uri: any): string => {
 		if (Uri === null || Uri === undefined) return "";
 
 		try {
@@ -1337,7 +1337,7 @@ export default async (Dependencies: {
 		const Store = new Map<string, any[]>();
 
 		for (const Entry of ArrayOf(Response)) {
-			const Key = UriKeyOf(Entry?.uri);
+			const Key = URIKeyOf(Entry?.uri);
 
 			const Highlights = Array.isArray(Entry?.highlights)
 				? Entry.highlights
@@ -1353,7 +1353,7 @@ export default async (Dependencies: {
 		return {
 			clear: () => Store.clear(),
 
-			delete: (Uri: any) => Store.delete(UriKeyOf(Uri)),
+			delete: (Uri: any) => Store.delete(URIKeyOf(Uri)),
 
 			entries: () => Store.entries(),
 
@@ -1363,14 +1363,14 @@ export default async (Dependencies: {
 				}
 			},
 
-			get: (Uri: any) => Store.get(UriKeyOf(Uri)),
+			get: (Uri: any) => Store.get(URIKeyOf(Uri)),
 
-			has: (Uri: any) => Store.has(UriKeyOf(Uri)),
+			has: (Uri: any) => Store.has(URIKeyOf(Uri)),
 
 			keys: () => Store.keys(),
 
 			set: (Uri: any, Highlights: any) => {
-				Store.set(UriKeyOf(Uri), Highlights);
+				Store.set(URIKeyOf(Uri), Highlights);
 
 				return undefined;
 			},
@@ -1437,7 +1437,7 @@ export default async (Dependencies: {
 
 					Context: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return null;
 
@@ -1482,7 +1482,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return { incomplete: false, suggestions: [] };
 
@@ -1558,7 +1558,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return null;
 
@@ -1588,7 +1588,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return null;
 
@@ -1618,7 +1618,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return null;
 
@@ -1648,7 +1648,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return null;
 
@@ -1680,7 +1680,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return null;
 
@@ -1714,7 +1714,7 @@ export default async (Dependencies: {
 
 			{
 				provideDocumentSymbols: async (Model: any, Token: any) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return [];
 
@@ -1746,7 +1746,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return undefined;
 
@@ -1853,7 +1853,7 @@ export default async (Dependencies: {
 
 			{
 				provideCodeLenses: async (Model: any, Token: any) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return undefined;
 
@@ -1931,7 +1931,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return [];
 
@@ -1961,7 +1961,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return [];
 
@@ -1991,7 +1991,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return [];
 
@@ -2067,7 +2067,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return [];
 
@@ -2105,7 +2105,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return null;
 
@@ -2135,7 +2135,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return null;
 
@@ -2163,7 +2163,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return undefined;
 
@@ -2254,7 +2254,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return [];
 
@@ -2284,7 +2284,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return null;
 
@@ -2420,7 +2420,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return null;
 
@@ -2432,7 +2432,7 @@ export default async (Dependencies: {
 
 					const PreviousRaw =
 						Previous && Previous.phase !== "TokensRequested"
-							? SemanticResultIdOf(Previous.rawResultId)
+							? SemanticResultIDOf(Previous.rawResultId)
 							: null;
 
 					RequestSemanticTokens(
@@ -2504,7 +2504,7 @@ export default async (Dependencies: {
 
 					Context: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return undefined;
 
@@ -2558,7 +2558,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return [];
 
@@ -2590,7 +2590,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return null;
 
@@ -2640,7 +2640,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return [];
 
@@ -2670,7 +2670,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return undefined;
 
@@ -2679,7 +2679,7 @@ export default async (Dependencies: {
 
 						{
 							otherDocuments: (OtherModels ?? [])
-								.map(ModelUri)
+								.map(ModelURI)
 								.filter((Each: string) => Each.length > 0),
 
 							position: Position0(Position),
@@ -2706,7 +2706,7 @@ export default async (Dependencies: {
 
 			{
 				provideLinks: async (Model: any, Token: any) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return undefined;
 
@@ -2782,7 +2782,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Context?.document);
+					const URI = ModelURI(Context?.document);
 
 					if (!URI) return [];
 
@@ -2810,7 +2810,7 @@ export default async (Dependencies: {
 				},
 
 				provideDocumentColors: async (Model: any, Token: any) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return [];
 
@@ -2846,7 +2846,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return undefined;
 
@@ -2938,7 +2938,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return undefined;
 
@@ -2973,7 +2973,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return undefined;
 
@@ -3074,7 +3074,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return [];
 
@@ -3108,7 +3108,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return null;
 
@@ -3138,7 +3138,7 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const URI = ModelUri(Model);
+					const URI = ModelURI(Model);
 
 					if (!URI) return [];
 
@@ -3176,9 +3176,9 @@ export default async (Dependencies: {
 
 					Token: any,
 				) => {
-					const OriginalURI = ModelUri(OriginalModel);
+					const OriginalURI = ModelURI(OriginalModel);
 
-					const ModifiedURI = ModelUri(ModifiedModel);
+					const ModifiedURI = ModelURI(ModifiedModel);
 
 					if (!OriginalURI || !ModifiedURI) return null;
 
@@ -3485,7 +3485,7 @@ export default async (Dependencies: {
 
 			Token: any,
 		) => {
-			const URI = ModelUri(Model);
+			const URI = ModelURI(Model);
 
 			if (!URI) return undefined;
 
@@ -3599,7 +3599,7 @@ export default async (Dependencies: {
 
 			Token: any,
 		) => {
-			const URI = ModelUri(Model);
+			const URI = ModelURI(Model);
 
 			if (!URI) return undefined;
 

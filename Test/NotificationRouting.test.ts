@@ -386,15 +386,15 @@ describe("legacy generic notification routing contracts", () => {
 
 		expect(Dispatcher).toContain("SCM::UnregisterSCMProvider::Fn");
 
-		const Scm = Dispatcher.indexOf('"register_scm_provider" => {');
+		const SCM = Dispatcher.indexOf('"register_scm_provider" => {');
 
 		const Language = Dispatcher.indexOf(
 			"if IsLanguageProviderNotification(Method)",
 		);
 
-		expect(Scm).toBeGreaterThanOrEqual(0);
+		expect(SCM).toBeGreaterThanOrEqual(0);
 
-		expect(Language).toBeGreaterThan(Scm);
+		expect(Language).toBeGreaterThan(SCM);
 	});
 
 	it("routes outputChannel.hide and output.reveal", () => {

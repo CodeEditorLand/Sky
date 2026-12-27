@@ -24,7 +24,7 @@ import {
  * - `refreshTests` prefers Mountain's `sky:test:refresh` IPC command (which runs `Testing::Trait::RefreshTestController`, records reverse state and reverse-calls Cocoon `test.refreshTests`) and falls back to the direct `cocoon:request` `test.refreshTests` route when no Tauri invoke is available.
  * - Run lifecycle: `sky://tests/run-started` creates a live result through `ITestResultService.createLiveResult` only when no result with that run id already exists (a workbench-initiated run already owns its result); `sky://tests/task-started`/`task-finished` add and complete tasks; `sky://tests/run-updated` applies the ordered ext-host updates (`tests`, `state`, `messages`, `output`) to the live result with revived URIs, ranges, messages and buffers; `sky://tests/run-ended` completes only the results Sky created, leaving workbench-owned results to `ITestService.runResolvedTests`.
  * - Profiles are registered through `ITestProfileService` (`addProfile`/`updateProfile`/`removeProfile`), falling back to the `ITestService` implementation's `testProfiles` property; `sky://tests/profile` adds (or updates) a profile, `profile-updated` forwards `updateTestRunConfig`, `profile-removed` forwards `removeTestProfile`, and a profile received before its controller adapter is registered is queued and applied when the controller registers. Long-polling `test.poll` (`cocoon:request`) drains the same profile events plus controller registrations/unregistrations as a fallback; registration is idempotent per controller/profile id.
- * - Diffs: `sky://tests/diff` and poll `diff` batches are revived for every `TestsDiffOp` code (Add via `ReviveInternalTestItem`, Update via `ReviveTestItemUpdate`, DocumentSynced URI via `ReviveUri`, Remove/Retire/IncrementPendingExtHosts/AddTag/RemoveTag preserved) and passed to `ITestService.publishDiff(controllerId, diff)`; identical batches are applied once even when both Mountain and the poll deliver them.
+ * - Diffs: `sky://tests/diff` and poll `diff` batches are revived for every `TestsDiffOp` code (Add via `ReviveInternalTestItem`, Update via `ReviveTestItemUpdate`, DocumentSynced URI via `ReviveURI`, Remove/Retire/IncrementPendingExtHosts/AddTag/RemoveTag preserved) and passed to `ITestService.publishDiff(controllerId, diff)`; identical batches are applied once even when both Mountain and the poll deliver them.
  * - `sky://test/registered` stays a `cel:test:registered` DOM relay in `InstallFanOut`; this installer does not register it a second time.
  * - Ext-host testing callbacks: when `ITestService.registerExtHost` exists, the installer registers one workbench ext-host controller whose `provideTestFollowups`/`executeTestFollowup`/`disposeTestFollowups`/`getTestsRelatedToCode` relay to the new Cocoon routes `ExtHostTesting$provideTestFollowups` (`cocoon:request`), `ExtHostTesting$executeTestFollowup` (`cocoon:request`), `ExtHostTesting$disposeTestFollowups` (`cocoon:notify`) and `ExtHostTesting$getTestsRelatedToCode` (`cocoon:request`, URI serialized through `toJSON` and position normalized to `{ lineNumber, column }`), returning the real `{ title, id }` followup list and test-id strings. `ITestService.onDidCancelTestRun` is subscribed once and forwards `{ runId, taskId }` (absent ids as `null`, mapped to `undefined` by Cocoon) through Mountain's standalone `cancelExtensionTestRun` Track effect (`DispatchFrontendCommand`), falling back to `cocoon:notify` `ExtHostTesting$cancelExtensionTestRun` when the effect route is unavailable; the effect sends the Cocoon notification and finalizes Mountain's run record (`Cancelled` -> `ResultsPublished`). Registration is idempotent and runs at install and on controller registration.
  * - Result/profile forwarding: `ITestResultService.onResultsChanged` mirrors vanilla `MainThreadTesting`: a `completed` result that Sky did not create from `sky://tests/run-started` is serialized with `toJSONWithMessages()` and sent as `cocoon:notify` `ExtHostTesting$publishTestResults` (so the extension host's `vscode.tests.onDidChangeTestResults` fires with the real workbench result state), and a `removed` result is sent as `ExtHostTesting$disposeRun`. `ITestProfileService.onDidChange` sends `ExtHostTesting$setDefaultRunProfiles` with the `getGroupDefaultProfiles` map for the Run (2), Debug (4) and Coverage (8) bitsets. Sky-created results (Mountain's `sky://tests/run-started`) are skipped because Mountain publishes/disposes them from its own run registry. Rest's `CELExposeAccessor` now exposes the workbench `LiveTestResult` class as `__CEL_SERVICES__.LiveTestResult`/`TestLiveTestResult`.
@@ -188,7 +188,7 @@ const CocoonNotify = (Method: string, Payload: unknown): void => {
 };
 
 /** Revive a serialized URI component into the workbench URI object. */
-const ReviveUri = (Value: any): any => {
+const ReviveURI = (Value: any): any => {
 	if (!Value) return undefined;
 
 	const URI = (globalThis as any).__CEL_SERVICES__?.URI;
@@ -341,7 +341,7 @@ const ReviveTestItem = (Value: any): any => {
 
 		tags: Array.isArray(Item.tags) ? Item.tags : [],
 
-		uri: ReviveUri(Item.uri),
+		uri: ReviveURI(Item.uri),
 	};
 };
 
@@ -388,7 +388,7 @@ const ReviveTestItemUpdate = (Value: any): any => {
 		}
 
 		if (Patch.uri !== undefined && Patch.uri !== null) {
-			Item.uri = ReviveUri(Patch.uri);
+			Item.uri = ReviveURI(Patch.uri);
 		}
 
 		if (Patch.range !== undefined) {
@@ -461,7 +461,7 @@ const ReviveBuffer = (Value: any): any => {
 const ReviveLocation = (Value: any): any => {
 	if (!Value || typeof Value !== "object") return undefined;
 
-	const Uri = ReviveUri(Value.uri ?? Value.resource);
+	const Uri = ReviveURI(Value.uri ?? Value.resource);
 
 	const Range = Value.range ? ReviveRange(Value.range) : undefined;
 
@@ -506,7 +506,7 @@ const ReviveTestMessage = (Value: any): any => {
 								}
 							: undefined,
 
-						uri: ReviveUri(Frame?.uri),
+						uri: ReviveURI(Frame?.uri),
 					}))
 				: undefined,
 
@@ -553,7 +553,7 @@ const ReviveDiffOp = (Value: any): any => {
 
 			op: 2,
 
-			uri: ReviveUri(Value.uri),
+			uri: ReviveURI(Value.uri),
 		};
 	}
 
@@ -762,14 +762,14 @@ const UpdateTestProfile = (
 };
 
 /** Deterministic JSON key order for diff batch dedupe across Rust/JS paths. */
-const StableJson = (Value: any): any => {
-	if (Array.isArray(Value)) return Value.map(StableJson);
+const StableJSON = (Value: any): any => {
+	if (Array.isArray(Value)) return Value.map(StableJSON);
 
 	if (Value && typeof Value === "object") {
 		const Out: any = {};
 
 		for (const Key of Object.keys(Value).sort()) {
-			Out[Key] = StableJson(Value[Key]);
+			Out[Key] = StableJSON(Value[Key]);
 		}
 
 		return Out;
@@ -789,7 +789,7 @@ const PublishTestDiff = (ControllerID: string, Diff: unknown): void => {
 	let Signature = "";
 
 	try {
-		Signature = `${ControllerID}\u0000${JSON.stringify(StableJson(Diff))}`;
+		Signature = `${ControllerID}\u0000${JSON.stringify(StableJSON(Diff))}`;
 
 		if (AppliedDiffSignatures.has(Signature)) return;
 
@@ -873,7 +873,7 @@ const BuildTestController = (
 					? ReviveRange(Location.range)
 					: undefined,
 
-				uri: ReviveUri(Location?.uri),
+				uri: ReviveURI(Location?.uri),
 			}))
 			.filter((Location: any) => !!Location.uri);
 	},

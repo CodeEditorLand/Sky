@@ -7,7 +7,7 @@
  *
  * - `InstallSearch` mirrors `sky://aiSettingsSearch/providerRegistered` into
  *   the exposed `IAiSettingsSearchService` provider.
- * - A rejected `startAiSettingsSearch` dispatch rejects `searchSettings` with
+ * - A rejected `startAISettingsSearch` dispatch rejects `searchSettings` with
  *   the original structured error and dispatches `cel:ai-settings:error` with
  *   the normalized error, method, search id and `outcome: "Degraded"`.
  * - `MUST` fail on any violation; no silent skip.

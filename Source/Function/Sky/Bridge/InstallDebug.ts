@@ -189,7 +189,7 @@ const BreakpointKind = (
 };
 
 /** Reads a URI-shaped value into its string form. */
-const UriText = (Value: any): string => {
+const URIText = (Value: any): string => {
 	if (typeof Value === "string") return Value;
 
 	if (Value && typeof Value === "object") {
@@ -210,7 +210,7 @@ const UriText = (Value: any): string => {
 };
 
 /** Parses a URI string or revives a `URIComponents` object with `Services.URI`. */
-const ParseUri = (Services: any, Value: any): any => {
+const ParseURI = (Services: any, Value: any): any => {
 	const Uri = Services?.URI;
 
 	if (!Uri || Value === undefined || Value === null) return undefined;
@@ -239,7 +239,7 @@ const ParseUri = (Services: any, Value: any): any => {
 		}
 	}
 
-	const Text = UriText(Value);
+	const Text = URIText(Value);
 
 	if (!Text || typeof Uri.parse !== "function") return undefined;
 
@@ -321,7 +321,7 @@ const MatchSource = (
 		Record?.source?.uri;
 
 	const PayloadText =
-		ParseUri(Services, URIValue)?.toString?.() ??
+		ParseURI(Services, URIValue)?.toString?.() ??
 		(typeof URIValue === "string" ? URIValue : "");
 
 	const BpURI = Bp?.originalUri ?? Bp?.uri;
@@ -491,7 +491,7 @@ export default async (Dependencies: {
 
 				if (!Position) continue;
 
-				const URI = ParseUri(
+				const URI = ParseURI(
 					Services,
 
 					Record?.location?.uri ??

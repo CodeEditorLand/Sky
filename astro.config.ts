@@ -58,8 +58,8 @@ import { ChannelRouteTier } from "../Wind/Source/IPC/ChannelRouteMap";
 
 // Generated complete prefix → tier dispatch helper (capability projection plus
 // the Mountain-owned pins), shared with the Rust knowledge DCE machine
-// (`Maintain`'s `KnowledgeDce` in `Element/Maintain/Configuration/Source/
-// KnowledgeDce/`) so `__LAND_ROUTE_DISPATCH__` and the machine's
+// (`Maintain`'s `KnowledgeDCE` in `Element/Maintain/Configuration/Source/
+// KnowledgeDCE/`) so `__LAND_ROUTE_DISPATCH__` and the machine's
 // `RouteDispatch` plan cannot drift.
 import { RouteDispatchOf } from "../Wind/Source/Service/TauriMainProcessService/Tier/Generated/RouteDispatch";
 
@@ -135,7 +135,7 @@ const BakedPages = PagesFor(process.env);
 
 // Shell pages whose boot graph loads Wind's preload/Install, which is the only
 // code that sets `globalThis.__LAND_EXTHOST_NATIVE_RPC__ = true` at runtime.
-const NativeRpcShellPages: ReadonlySet<string> = new Set([
+const NativeRPCShellPages: ReadonlySet<string> = new Set([
 	"Electron",
 	"Mountain",
 	"BrowserProxy",
@@ -147,8 +147,8 @@ const NativeRpcShellPages: ReadonlySet<string> = new Set([
 // and an electron manifest. Every other emitted page (Browser/Node shells,
 // bundled browser/sessions/workbench pages, browser manifests) can never set
 // the flag, so the define below bakes `false` for them.
-const NativeRpcPossible =
-	BakedPages.some((Page) => NativeRpcShellPages.has(Page)) ||
+const NativeRPCPossible =
+	BakedPages.some((Page) => NativeRPCShellPages.has(Page)) ||
 	RestBundleState?.Manifest.variant === "electron";
 
 // Static route-prefix → tier table: `_RouteTier.ts` would otherwise build it
@@ -1048,7 +1048,7 @@ export default defineConfig({
 			// installers fold their native-RPC guards (and drop the legacy-shim
 			// branches). Tauri/Electron/BrowserProxy pages omit the define and
 			// keep the runtime read in `Bridge/NativeExtensionHostRpc.ts`.
-			...(NativeRpcPossible
+			...(NativeRPCPossible
 				? {}
 				: {
 						__LAND_EXTHOST_NATIVE_RPC__: JSON.stringify(false),
@@ -1161,7 +1161,7 @@ export default defineConfig({
 			...(BundledActive
 				? [
 						{
-							name: "RebaseBundledStylesheetUrls",
+							name: "RebaseBundledStylesheetURLs",
 							enforce: "post",
 							async generateBundle(
 								_Options: unknown,

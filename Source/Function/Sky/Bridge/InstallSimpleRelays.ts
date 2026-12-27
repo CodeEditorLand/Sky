@@ -194,8 +194,8 @@ const DialogOptions = (Payload: any): Record<string, any> => {
 /** Services exposed by the workbench (`__CEL_SERVICES__`). */
 const DialogServices = (): any => (globalThis as any).__CEL_SERVICES__;
 
-/** Revives an ext-host `UriComponents` value or path string into a workbench URI. */
-const DialogUri = (Value: any): any => {
+/** Revives an ext-host `URIComponents` value or path string into a workbench URI. */
+const DialogURI = (Value: any): any => {
 	if (!Value) return undefined;
 
 	const URI = DialogServices()?.URI;
@@ -338,7 +338,7 @@ const DialogFields = (Options: any) => {
 					? false
 					: true;
 
-	const DefaultUri = Options?.defaultUri ?? Options?.DefaultUri;
+	const DefaultURI = Options?.defaultUri ?? Options?.DefaultURI;
 
 	const DefaultPath = Options?.defaultPath ?? Options?.DefaultPath;
 
@@ -350,12 +350,12 @@ const DialogFields = (Options: any) => {
 		CanSelectMany,
 
 		DefaultPath:
-			DialogPath(DefaultUri) ??
+			DialogPath(DefaultURI) ??
 			(typeof DefaultPath === "string" && DefaultPath.length > 0
 				? DefaultPath
 				: undefined),
 
-		DefaultUri,
+		DefaultURI,
 
 		Filters: DialogFilters(Options),
 
@@ -394,13 +394,13 @@ const WorkbenchOpenDialog = async (
 
 	if (Fields.Filters.length > 0) Request["filters"] = Fields.Filters;
 
-	const DefaultUri = Fields.DefaultUri
-		? DialogUri(Fields.DefaultUri)
+	const DefaultURI = Fields.DefaultURI
+		? DialogURI(Fields.DefaultURI)
 		: Fields.DefaultPath
-			? DialogUri(Fields.DefaultPath)
+			? DialogURI(Fields.DefaultPath)
 			: undefined;
 
-	if (DefaultUri) Request["defaultUri"] = DefaultUri;
+	if (DefaultURI) Request["defaultUri"] = DefaultURI;
 
 	if (typeof Fields.OpenLabel === "string" && Fields.OpenLabel.length > 0) {
 		Request["openLabel"] = Fields.OpenLabel;
@@ -436,13 +436,13 @@ const WorkbenchSaveDialog = async (
 
 	if (Fields.Filters.length > 0) Request["filters"] = Fields.Filters;
 
-	const DefaultUri = Fields.DefaultUri
-		? DialogUri(Fields.DefaultUri)
+	const DefaultURI = Fields.DefaultURI
+		? DialogURI(Fields.DefaultURI)
 		: Fields.DefaultPath
-			? DialogUri(Fields.DefaultPath)
+			? DialogURI(Fields.DefaultPath)
 			: undefined;
 
-	if (DefaultUri) Request["defaultUri"] = DefaultUri;
+	if (DefaultURI) Request["defaultUri"] = DefaultURI;
 
 	if (typeof Fields.SaveLabel === "string" && Fields.SaveLabel.length > 0) {
 		Request["saveLabel"] = Fields.SaveLabel;

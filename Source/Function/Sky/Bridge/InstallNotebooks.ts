@@ -188,14 +188,14 @@ const Services = (): any => {
 
 /** Sends one `{ uri }` close request to Mountain's notebook close effect. */
 const CloseNotebook = async (URI: unknown): Promise<void> => {
-	const UriValue =
+	const URIValue =
 		typeof URI === "string"
 			? URI
 			: URI && typeof URI === "object"
 				? URI
 				: "";
 
-	if (!UriValue) return;
+	if (!URIValue) return;
 
 	try {
 		const Call = HostInvoke();
@@ -205,13 +205,13 @@ const CloseNotebook = async (URI: unknown): Promise<void> => {
 		await Call("MountainIPCInvoke", {
 			method: "sky:notebook:closed",
 
-			params: [{ uri: UriValue }],
+			params: [{ uri: URIValue }],
 		});
 	} catch (Caught) {
 		ToMountain(
 			"sky-bridge",
 
-			`[Sky:Notebooks] close request failed for ${String(UriValue)}: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+			`[Sky:Notebooks] close request failed for ${String(URIValue)}: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 		);
 	}
 };
@@ -428,7 +428,7 @@ const BindEditor = (Editor: any, EditorID: string): void => {
 };
 
 /** Reads a URI string/component/`URI` value into its text form. */
-const UriText = (Uri: unknown): string => {
+const URIText = (Uri: unknown): string => {
 	if (typeof Uri === "string") return Uri;
 
 	if (!Uri || typeof Uri !== "object") return "";
@@ -450,7 +450,7 @@ const UriText = (Uri: unknown): string => {
 };
 
 /** Revives a URI payload through the workbench `URI` class when exposed. */
-const ReviveUri = (Uri: unknown): unknown => {
+const ReviveURI = (Uri: unknown): unknown => {
 	const URI = Services()?.URI;
 
 	if (!URI) return Uri;
@@ -459,7 +459,7 @@ const ReviveUri = (Uri: unknown): unknown => {
 		if (typeof URI.revive === "function") return URI.revive(Uri);
 
 		if (typeof URI.parse === "function") {
-			const Text = UriText(Uri);
+			const Text = URIText(Uri);
 
 			return Text ? URI.parse(Text) : Uri;
 		}
@@ -483,7 +483,7 @@ const ResolveNotebookContext = (
 
 	const Editors = Bag?.NotebookEditor ?? Bag?.NotebookEditorService;
 
-	const Target = UriText(Uri);
+	const Target = URIText(Uri);
 
 	const EditorIDs: string[] = [];
 
@@ -492,16 +492,16 @@ const ResolveNotebookContext = (
 
 		if (Array.isArray(List)) {
 			for (const Editor of List) {
-				const EditorUri = UriText(
+				const EditorURI = URIText(
 					Editor?.getViewModel?.()?.notebookDocument?.uri,
 				);
 
 				if (
-					EditorUri &&
+					EditorURI &&
 					Target &&
-					(EditorUri === Target ||
-						EditorUri.endsWith(Target) ||
-						Target.endsWith(EditorUri))
+					(EditorURI === Target ||
+						EditorURI.endsWith(Target) ||
+						Target.endsWith(EditorURI))
 				) {
 					const ID = Editor?.getId?.();
 
@@ -520,7 +520,7 @@ const ResolveNotebookContext = (
 	let Model = false;
 
 	try {
-		Model = Boolean(Notebook?.getNotebookTextModel?.(ReviveUri(Uri)));
+		Model = Boolean(Notebook?.getNotebookTextModel?.(ReviveURI(Uri)));
 	} catch {
 		Model = false;
 	}
@@ -618,7 +618,7 @@ const KernelService = (): any =>
 	Services()?.NotebookKernel ?? Services()?.NotebookKernelService;
 
 /** Revives a URI string or component record into a workbench `URI`. */
-const ReviveNotebookUri = (Uri: unknown): unknown => {
+const ReviveNotebookURI = (Uri: unknown): unknown => {
 	if (typeof Uri === "string") {
 		const URI = Services()?.URI;
 
@@ -633,7 +633,7 @@ const ReviveNotebookUri = (Uri: unknown): unknown => {
 		return Uri;
 	}
 
-	return ReviveUri(Uri);
+	return ReviveURI(Uri);
 };
 
 /** Converts a Mountain handle string into the numeric handle the ext host expects. */
@@ -949,12 +949,12 @@ const NormalizeOutputItemOf = (Item: any): any => {
 
 	if (!Data) return undefined;
 
-	const Mime = Item.mime ?? Item.mimeType ?? "";
+	const MIME = Item.mime ?? Item.mimeType ?? "";
 
 	return {
 		data: Data,
 
-		mime: typeof Mime === "string" ? Mime : String(Mime ?? ""),
+		mime: typeof MIME === "string" ? MIME : String(MIME ?? ""),
 	};
 };
 
@@ -992,10 +992,10 @@ const NotebookModelFor = (Uri: unknown): any => {
 
 	const Notebook = Bag?.Notebook ?? Bag?.NotebookService;
 
-	const Target = UriText(Uri);
+	const Target = URIText(Uri);
 
 	try {
-		const Model = Notebook?.getNotebookTextModel?.(ReviveNotebookUri(Uri));
+		const Model = Notebook?.getNotebookTextModel?.(ReviveNotebookURI(Uri));
 
 		if (Model) return Model;
 	} catch {
@@ -1007,7 +1007,7 @@ const NotebookModelFor = (Uri: unknown): any => {
 
 		if (Array.isArray(Models) && Target) {
 			for (const Model of Models) {
-				const Text = UriText(Model?.uri);
+				const Text = URIText(Model?.uri);
 
 				if (
 					Text &&
@@ -1028,7 +1028,7 @@ const NotebookModelFor = (Uri: unknown): any => {
 
 /** Resolves the selected kernel handle for `Uri`, tolerating URI shape drift. */
 const SelectedKernelFor = (Uri: unknown): string | undefined => {
-	const Target = UriText(Uri);
+	const Target = URIText(Uri);
 
 	if (!Target) return undefined;
 
@@ -1148,14 +1148,14 @@ const ApplyNotebookOutputEvents = (Uri: unknown, RawEvents: any[]): boolean => {
 		const Handle = SelectedKernelFor(Uri);
 
 		if (Handle)
-			SetKernelState(Handle, "OutputApplied", { uri: UriText(Uri) });
+			SetKernelState(Handle, "OutputApplied", { uri: URIText(Uri) });
 
 		return true;
 	} catch (Caught) {
 		ToMountain(
 			"sky-bridge",
 
-			`[Sky:Notebooks] applying output rawEvents failed for ${UriText(Uri)}: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+			`[Sky:Notebooks] applying output rawEvents failed for ${URIText(Uri)}: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 		);
 
 		return false;
@@ -1236,14 +1236,14 @@ const UpdateKernelMetadata = (Kernel: any, Data: any, Emitter: any): void => {
 	}
 
 	if (Data?.extensionLocation !== undefined) {
-		Kernel.localResourceRoot = ReviveNotebookUri(Data.extensionLocation);
+		Kernel.localResourceRoot = ReviveNotebookURI(Data.extensionLocation);
 	}
 
 	if (Data?.preloads !== undefined) {
 		const Preloads = Array.isArray(Data.preloads) ? Data.preloads : [];
 
 		Kernel.preloadUris = Preloads.map((Each: any) =>
-			ReviveNotebookUri(Each?.uri ?? Each),
+			ReviveNotebookURI(Each?.uri ?? Each),
 		).filter((Each: any) => Each !== undefined && Each !== null);
 
 		Kernel.preloadProvides = Preloads.flatMap((Each: any) =>
@@ -1279,13 +1279,13 @@ const BuildKernelObject = (
 			SetKernelState(Handle, "Cancelled", {
 				cells: Handles,
 
-				uri: UriText(Uri),
+				uri: URIText(Uri),
 			});
 
 			await CocoonRequest("ExtHostNotebookKernels$cancelCells", [
 				HandleValue,
 
-				UriText(Uri),
+				URIText(Uri),
 
 				Handles,
 			]);
@@ -1305,13 +1305,13 @@ const BuildKernelObject = (
 			SetKernelState(Handle, "ExecuteRequested", {
 				cells: Handles,
 
-				uri: UriText(Uri),
+				uri: URIText(Uri),
 			});
 
 			await CocoonRequest("ExtHostNotebookKernels$executeCells", [
 				HandleValue,
 
-				UriText(Uri),
+				URIText(Uri),
 
 				Handles,
 			]);
@@ -1335,7 +1335,7 @@ const BuildKernelObject = (
 
 		label: String(Data?.label ?? Data?.id ?? `Notebook Kernel ${Handle}`),
 
-		localResourceRoot: ReviveNotebookUri(
+		localResourceRoot: ReviveNotebookURI(
 			Data?.extensionLocation ?? Data?.localResourceRoot,
 		),
 
@@ -1346,11 +1346,11 @@ const BuildKernelObject = (
 		),
 
 		preloadUris: Preloads.map((Each: any) =>
-			ReviveNotebookUri(Each?.uri ?? Each),
+			ReviveNotebookURI(Each?.uri ?? Each),
 		).filter((Each: any) => Each !== undefined && Each !== null),
 
 		provideVariables: (
-			NotebookUri: unknown,
+			NotebookURI: unknown,
 
 			ParentID: unknown,
 
@@ -1373,7 +1373,7 @@ const BuildKernelObject = (
 
 						RequestID,
 
-						UriText(NotebookUri),
+						URIText(NotebookURI),
 
 						ParentID ?? null,
 
@@ -1453,7 +1453,7 @@ const RegisterKernelMirror = (Handle: string): void => {
 					Service.updateKernelNotebookAffinity(
 						Built.kernel,
 
-						ReviveNotebookUri(Known.get(Key) ?? Key),
+						ReviveNotebookURI(Known.get(Key) ?? Key),
 
 						Priority,
 					);
@@ -1540,9 +1540,9 @@ const BindKernelSelection = (): void => {
 			try {
 				const Uri = Event?.notebook;
 
-				const UriKey = UriText(Uri);
+				const URIKey = URIText(Uri);
 
-				const UriValue = UriKey || Uri;
+				const URIValue = URIKey || Uri;
 
 				const OldID = Event?.oldKernel;
 
@@ -1556,18 +1556,18 @@ const BindKernelSelection = (): void => {
 						void NotifyCocoon(
 							"ExtHostNotebookKernels$acceptNotebookAssociation",
 
-							[KernelHandleValue(Handle), UriValue, false],
+							[KernelHandleValue(Handle), URIValue, false],
 						);
 
 						if (
-							UriKey &&
-							SelectedNotebookKernels.get(UriKey) === Handle
+							URIKey &&
+							SelectedNotebookKernels.get(URIKey) === Handle
 						) {
-							SelectedNotebookKernels.delete(UriKey);
+							SelectedNotebookKernels.delete(URIKey);
 						}
 
 						SetKernelState(Handle, "KernelRegistered", {
-							uri: UriKey,
+							uri: URIKey,
 						});
 					} else if (
 						NewID !== undefined &&
@@ -1577,14 +1577,14 @@ const BindKernelSelection = (): void => {
 						void NotifyCocoon(
 							"ExtHostNotebookKernels$acceptNotebookAssociation",
 
-							[KernelHandleValue(Handle), UriValue, true],
+							[KernelHandleValue(Handle), URIValue, true],
 						);
 
-						if (UriKey) {
-							SelectedNotebookKernels.set(UriKey, Handle);
+						if (URIKey) {
+							SelectedNotebookKernels.set(URIKey, Handle);
 						}
 
-						SetKernelState(Handle, "Selected", { uri: UriKey });
+						SetKernelState(Handle, "Selected", { uri: URIKey });
 					}
 				}
 
@@ -1593,7 +1593,7 @@ const BindKernelSelection = (): void => {
 
 					oldKernel: OldID,
 
-					uri: UriValue,
+					uri: URIValue,
 				});
 			} catch (Caught) {
 				ToMountain(
@@ -1640,11 +1640,11 @@ const SelectKernel = (Handle: string, Uri: unknown): boolean => {
 	try {
 		const Target = NotebookModelFor(Uri) ?? {
 			notebookType:
-				OpenedNotebooks.get(UriText(Uri))?.viewType ||
+				OpenedNotebooks.get(URIText(Uri))?.viewType ||
 				Entry.kernel.viewType ||
 				"*",
 
-			uri: ReviveNotebookUri(Uri),
+			uri: ReviveNotebookURI(Uri),
 		};
 
 		Service.selectKernelForNotebook(Entry.kernel, Target);
@@ -1696,7 +1696,7 @@ export default async (Dependencies: {
 		try {
 			const Uri = Payload?.uri ?? Payload;
 
-			OpenedNotebooks.set(UriText(Uri), {
+			OpenedNotebooks.set(URIText(Uri), {
 				uri: Uri,
 				viewType: Payload?.viewType ?? "",
 			});
@@ -1721,7 +1721,7 @@ export default async (Dependencies: {
 		Relay("cel:notebook:closed", Payload);
 
 		try {
-			OpenedNotebooks.delete(UriText(Payload?.uri ?? Payload));
+			OpenedNotebooks.delete(URIText(Payload?.uri ?? Payload));
 		} catch {
 			/* swallow */
 		}
@@ -1934,7 +1934,7 @@ export default async (Dependencies: {
 				const Entry = NotebookKernels.get(Handle);
 
 				if (Entry && Uri !== undefined && Uri !== null) {
-					const Key = UriText(Uri);
+					const Key = URIText(Uri);
 
 					const AffinityUris =
 						Entry.affinityUris ?? new Map<string, unknown>();
@@ -1974,7 +1974,7 @@ export default async (Dependencies: {
 					Service.updateKernelNotebookAffinity(
 						Kernel,
 
-						ReviveNotebookUri(Uri),
+						ReviveNotebookURI(Uri),
 
 						Preference,
 					);
@@ -2067,14 +2067,14 @@ export default async (Dependencies: {
 				const Uri =
 					Detail?.uri ?? Detail?.documentUri ?? Detail?.URI ?? Detail;
 
-				if (!UriText(Uri)) return;
+				if (!URIText(Uri)) return;
 
 				void DispatchEffect("trySaveNotebook", [Uri]).then((Result) => {
 					if (Result === false) {
 						ToMountain(
 							"sky-bridge",
 
-							`[Sky:Notebooks] save failed for ${UriText(Uri)}`,
+							`[Sky:Notebooks] save failed for ${URIText(Uri)}`,
 						);
 					}
 				});
@@ -2128,13 +2128,13 @@ export default async (Dependencies: {
 
 				const Handle = Detail?.handle ?? Detail?.kernelHandle;
 
-				const NotebookUri = Detail?.uri ?? Detail?.notebookUri;
+				const NotebookURI = Detail?.uri ?? Detail?.notebookUri;
 
 				if (
 					Handle === undefined ||
 					Handle === null ||
 					Handle === "" ||
-					!NotebookUri
+					!NotebookURI
 				) {
 					return;
 				}
@@ -2150,7 +2150,7 @@ export default async (Dependencies: {
 
 					RequestID,
 
-					NotebookUri,
+					NotebookURI,
 
 					Detail?.parentId ?? null,
 
@@ -2161,7 +2161,7 @@ export default async (Dependencies: {
 					DispatchDOM("cel:notebook:variables-result", {
 						handle: Handle,
 
-						notebookUri: NotebookUri,
+						notebookUri: NotebookURI,
 
 						requestId: RequestID,
 
@@ -2463,8 +2463,8 @@ let NotebookModelServicesReadyHooked = false;
 
 let NotebookModelOpenedHooked = false;
 
-/** JSON-safe URI components (`NormalizeUri` accepts this shape). */
-const NotebookUriPayload = (Uri: unknown): unknown => {
+/** JSON-safe URI components (`NormalizeURI` accepts this shape). */
+const NotebookURIPayload = (Uri: unknown): unknown => {
 	const Value = Uri as any;
 
 	if (
@@ -2487,17 +2487,17 @@ const NotebookUriPayload = (Uri: unknown): unknown => {
 		};
 	}
 
-	return UriText(Uri);
+	return URIText(Uri);
 };
 
 /**
  * Whether `sky://notebook/opened` announced the notebook for `Uri`. The opened
- * payload carries URI components (whose `UriText` is the path) while a
+ * payload carries URI components (whose `URIText` is the path) while a
  * workbench model URI stringifies to the full `scheme:path`, so both forms are
  * matched by suffix, the same way `ResolveNotebookContext` pairs editors.
  */
 const NotebookOpenedHas = (Uri: unknown): boolean => {
-	const Target = UriText(Uri);
+	const Target = URIText(Uri);
 
 	if (!Target) return false;
 
@@ -2632,7 +2632,7 @@ const NotebookValueBytes = (Value: unknown): Uint8Array | undefined => {
 
 /** Maps one workbench output item to `{ mime, valueBytes: "<base64>" }`. */
 const NotebookOutputItemDto = (Item: any): any => {
-	const Mime = typeof Item?.mime === "string" ? Item.mime : "";
+	const MIME = typeof Item?.mime === "string" ? Item.mime : "";
 
 	const Bytes = NotebookValueBytes(
 		Item?.data ??
@@ -2645,14 +2645,14 @@ const NotebookOutputItemDto = (Item: any): any => {
 	const Encoded = Bytes ? NotebookBytesBase64(Bytes) : undefined;
 
 	if (Encoded !== undefined) {
-		return { mime: Mime, valueBytes: Encoded };
+		return { mime: MIME, valueBytes: Encoded };
 	}
 
 	// Without a base64 codec, send the raw byte array: Cocoon's
 	// `BytesOf` decodes numeric arrays as well.
 	return Bytes
-		? { mime: Mime, valueBytes: Array.from(Bytes) }
-		: { mime: Mime };
+		? { mime: MIME, valueBytes: Array.from(Bytes) }
+		: { mime: MIME };
 };
 
 /** Maps one workbench output (DTO or model) to the ext-host output DTO. */
@@ -2751,7 +2751,7 @@ const NotebookCellDto = (Cell: any): any => {
 
 		source: NotebookCellSourceLines(Cell),
 
-		uri: NotebookUriPayload(
+		uri: NotebookURIPayload(
 			Cell?.uri ?? Cell?.document ?? Cell?.documentUri ?? "",
 		),
 	};
@@ -3052,7 +3052,7 @@ const AttachNotebookModel = (Model: any): void => {
 
 		const Uri = Model.uri;
 
-		const Key = UriText(Uri);
+		const Key = URIText(Uri);
 
 		const Binding: NotebookModelBinding = {
 			dispose: () => {},
@@ -3067,7 +3067,7 @@ const AttachNotebookModel = (Model: any): void => {
 			needsCatchUp:
 				typeof Model.versionId === "number" && Model.versionId > 0,
 
-			payload: NotebookUriPayload(Uri),
+			payload: NotebookURIPayload(Uri),
 
 			phase: "Opened",
 
@@ -3150,7 +3150,7 @@ const HookNotebookModelResolver = (): void => {
 					const Uri =
 						Model?.resource ?? Model?.notebook?.uri ?? Model?.uri;
 
-					const Key = UriText(Uri);
+					const Key = URIText(Uri);
 
 					if (
 						!Key ||
@@ -3170,13 +3170,13 @@ const HookNotebookModelResolver = (): void => {
 					void NotifyCocoon(
 						"ExtHostNotebookDocuments$acceptDirtyStateChanged",
 
-						[NotebookUriPayload(Uri), Dirty],
+						[NotebookURIPayload(Uri), Dirty],
 					);
 
 					DispatchDOM("cel:notebook:dirty-changed", {
 						dirty: Dirty,
 
-						uri: NotebookUriPayload(Uri),
+						uri: NotebookURIPayload(Uri),
 					});
 				} catch {
 					/* best-effort dirty mirror */
@@ -3187,7 +3187,7 @@ const HookNotebookModelResolver = (): void => {
 		if (typeof Resolver.onDidSaveNotebook === "function") {
 			Resolver.onDidSaveNotebook((Resource: any): void => {
 				try {
-					const Key = UriText(Resource);
+					const Key = URIText(Resource);
 
 					if (
 						!Key ||
@@ -3200,7 +3200,7 @@ const HookNotebookModelResolver = (): void => {
 					void NotifyCocoon(
 						"ExtHostNotebookDocuments$acceptModelSaved",
 
-						[NotebookUriPayload(Resource)],
+						[NotebookURIPayload(Resource)],
 					);
 				} catch {
 					/* best-effort save mirror */
@@ -3237,12 +3237,12 @@ const BindNotebookModels = (): void => {
 					try {
 						const Detail = (Event as CustomEvent).detail as any;
 
-						const Target = UriText(Detail?.uri ?? Detail);
+						const Target = URIText(Detail?.uri ?? Detail);
 
 						for (const Binding of NotebookModelBindings.values()) {
 							if (!Binding.needsCatchUp) continue;
 
-							const Bound = UriText(Binding.uri);
+							const Bound = URIText(Binding.uri);
 
 							if (
 								Target &&

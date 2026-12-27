@@ -104,9 +104,9 @@ export default async (Dependencies: {
 	// `sky://command/execute` to the workbench's `vscode:runAction` listener.
 	// Registering this handler as well would execute every such command
 	// twice, so only the command-catalogue handlers below run in that mode.
-	const NativeRpc = IsNativeExtensionHostRpc();
+	const NativeRPC = IsNativeExtensionHostRpc();
 
-	if (!NativeRpc) {
+	if (!NativeRPC) {
 		await GatedRegister(
 			SkyEvent.CommandExecute,
 			async (RawPayload: any) => {

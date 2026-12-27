@@ -115,7 +115,7 @@ export default async (Dependencies: {
 		Services()?.QuickInput ?? Services()?.QuickInputService;
 
 	/** Revive a serialized URI component into the workbench URI object. */
-	const ReviveUri = (Value: any): any => {
+	const ReviveURI = (Value: any): any => {
 		if (!Value) return undefined;
 
 		const URI = Services()?.URI;
@@ -171,15 +171,15 @@ export default async (Dependencies: {
 		if (typeof Icon.id === "string") return undefined;
 
 		if (typeof Icon.scheme === "string" || typeof Icon.path === "string") {
-			const Uri = ReviveUri(Icon);
+			const Uri = ReviveURI(Icon);
 
 			return Uri ? { dark: Uri, light: Uri } : undefined;
 		}
 
 		if (Icon.dark || Icon.light) {
-			const Dark = ReviveUri(Icon.dark);
+			const Dark = ReviveURI(Icon.dark);
 
-			const Light = ReviveUri(Icon.light);
+			const Light = ReviveURI(Icon.light);
 
 			if (!Dark && !Light) return undefined;
 
@@ -259,7 +259,7 @@ export default async (Dependencies: {
 					picked: !!Raw?.picked,
 
 					resourceUri: Raw?.resourceUri
-						? ReviveUri(Raw.resourceUri)
+						? ReviveURI(Raw.resourceUri)
 						: undefined,
 
 					tooltip: Raw?.tooltip,
@@ -1516,7 +1516,7 @@ export default async (Dependencies: {
 			? Payload.Payload
 			: Payload;
 
-	const HideSessionIdFrom = (Payload: any): number => {
+	const HideSessionIDFrom = (Payload: any): number => {
 		if (Array.isArray(Payload)) return Number(Payload[0]);
 
 		const Inner = HideInner(Payload);
@@ -1549,7 +1549,7 @@ export default async (Dependencies: {
 
 	/** Handles `sky://quickpick/hide` and `sky://input-box/hide`. */
 	const HandleHide = (Payload: any): void => {
-		const SessionID = HideSessionIdFrom(Payload);
+		const SessionID = HideSessionIDFrom(Payload);
 
 		if (!Number.isFinite(SessionID)) return;
 

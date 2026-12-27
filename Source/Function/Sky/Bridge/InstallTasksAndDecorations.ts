@@ -88,31 +88,31 @@ export default async (Dependencies: {
 
 	let DecorationFlushTimer: ReturnType<typeof setTimeout> | undefined;
 
-	const SerializeUri = (Uri: any): any => {
+	const SerializeURI = (Uri: any): any => {
 		if (!Uri) return undefined;
 
 		if (typeof Uri === "string") return Uri;
 
 		try {
-			const Json =
+			const JSON =
 				typeof Uri.toJSON === "function" ? Uri.toJSON() : undefined;
 
 			if (
-				Json &&
-				Json !== Uri &&
-				typeof Json.scheme === "string" &&
-				typeof Json.path === "string"
+				JSON &&
+				JSON !== Uri &&
+				typeof JSON.scheme === "string" &&
+				typeof JSON.path === "string"
 			) {
 				return {
-					authority: Json.authority ?? "",
+					authority: JSON.authority ?? "",
 
-					fragment: Json.fragment ?? "",
+					fragment: JSON.fragment ?? "",
 
-					path: Json.path,
+					path: JSON.path,
 
-					query: Json.query ?? "",
+					query: JSON.query ?? "",
 
-					scheme: Json.scheme,
+					scheme: JSON.scheme,
 				};
 			}
 		} catch {}
@@ -189,7 +189,7 @@ export default async (Dependencies: {
 								requests: Batch.map(({ ID, Uri }) => ({
 									id: ID,
 
-									uri: SerializeUri(Uri),
+									uri: SerializeURI(Uri),
 								})),
 							},
 						],

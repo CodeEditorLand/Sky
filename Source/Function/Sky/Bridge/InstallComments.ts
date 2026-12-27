@@ -548,8 +548,8 @@ const SchemeOf = (Value: unknown): string => {
 	return "";
 };
 
-/** Converts a workbench URI or URI string into `UriComponents` for the ext host. */
-const UriComponentsOf = (Value: unknown): any => {
+/** Converts a workbench URI or URI string into `URIComponents` for the ext host. */
+const URIComponentsOf = (Value: unknown): any => {
 	const URI = (globalThis as any).__CEL_SERVICES__?.URI;
 
 	try {
@@ -580,17 +580,17 @@ const UriComponentsOf = (Value: unknown): any => {
 			}
 
 			if (typeof Source.toJSON === "function") {
-				const Json = Source.toJSON();
+				const JSON = Source.toJSON();
 
-				if (Json && typeof Json === "object" && Json !== Source) {
-					return UriComponentsOf(Json);
+				if (JSON && typeof JSON === "object" && JSON !== Source) {
+					return URIComponentsOf(JSON);
 				}
 			}
 		}
 
 		if (typeof Value === "string" && Value.length > 0) {
 			if (typeof URI?.parse === "function") {
-				return UriComponentsOf(URI.parse(Value));
+				return URIComponentsOf(URI.parse(Value));
 			}
 		}
 	} catch {
@@ -915,7 +915,7 @@ const CommentingRangesOf = async (
 		};
 	}
 
-	const Components = UriComponentsOf(Resource);
+	const Components = URIComponentsOf(Resource);
 
 	const Handle = Number(Controller.handle);
 

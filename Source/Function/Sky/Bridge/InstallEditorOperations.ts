@@ -18,7 +18,7 @@
  * - Listener errors are swallowed; IPC failures are ignored via `.catch(() => {})`.
  * - Range conversion accepts both VS Code 0-based (`_start._line`/`_start._character`) and Monaco 1-based (`startLineNumber`/`startColumn`) shapes; missing values default to line/column `1`.
  * - `sky:editor:optionsChanged` reads `tabSize` via `getOptions().get(undefined)`, so the tab size is only reported if that call returns a number.
- * - `sky:editor:tabsChanged` carries `id`, `label`, `uri`, `input`, `isActive`, `isDirty`, `isPinned`, `isPreview` per tab and `viewColumn` (1-based) per group. The input kind is duck-typed from the editor input's `typeId`/`viewType`/`resource` (Sky cannot import the bundled workbench classes), so a future workbench input type outside the mapping list is reported as `UnknownInput` until added; URIs are sent as strings (Cocoon normalizes them to `UriComponents`).
+ * - `sky:editor:tabsChanged` carries `id`, `label`, `uri`, `input`, `isActive`, `isDirty`, `isPinned`, `isPreview` per tab and `viewColumn` (1-based) per group. The input kind is duck-typed from the editor input's `typeId`/`viewType`/`resource` (Sky cannot import the bundled workbench classes), so a future workbench input type outside the mapping list is reported as `UnknownInput` until added; URIs are sent as strings (Cocoon normalizes them to `URIComponents`).
  * - Editor insets and data channels: mirrors `sky://editor/inset-created`/`inset-disposed`/`inset-message`/`inset-set-html`/`inset-set-options` into a per-handle map and `cel:editor:inset-*` DOM events; relays `cel:editor:inset-from-webview` as `cocoon:notify` `ExtHostEditorInsets$onDidReceiveMessage` and host-editor close as `ExtHostEditorInsets$onDidDispose`; relays `DataChannelService.onDidSendData` and `cel:data-channel:send` as `ExtHostDataChannels$onDidReceiveData`; publishes `LinkPresentationService.linkPresentationRules` as `ExtHostDataChannels$acceptLinkPresentationRules`.
  * - Inset paint: when `__CEL_SERVICES__.WebviewService`/`Webview` (`IWebviewService`) and a matching code editor are exposed, `inset-created` paints a real editor view zone (vanilla `EditorWebviewZone`: `afterLineNumber = line`, `afterColumn = 1`, `heightInLines = height`, `zIndex = 10`) and mounts an `IWebviewElement` created with `createWebviewElement({ title: undefined, options: { enableFindWidget: false }, contentOptions, extension })`; `inset-set-html` calls `setHtml`, `inset-set-options` replaces `contentOptions`, `inset-message` calls `postMessage`, webview `onMessage` is relayed as `ExtHostEditorInsets$onDidReceiveMessage`, and `inset-disposed`/host-editor close removes the zone and disposes the webview. The state mirror and `cel:editor:inset-*` DOM events still fire in every case.
  * - No link-presentation preview UI exists; this section only publishes rules for the exposed services.
@@ -94,7 +94,7 @@ const InputTypeIDOf = (Input: any): string =>
 	typeof Input?.typeId === "string" ? Input.typeId : "";
 
 /** Converts a URI-like value to its string form. */
-const InputUriText = (Value: any): string => {
+const InputURIText = (Value: any): string => {
 	try {
 		if (typeof Value === "string") return Value;
 
@@ -106,7 +106,7 @@ const InputUriText = (Value: any): string => {
 
 /** Reads a workbench editor input's resource as a URI string. */
 const InputResourceText = (Input: any): string =>
-	InputUriText(Input?.resource ?? Input?.editorInput?.resource);
+	InputURIText(Input?.resource ?? Input?.editorInput?.resource);
 
 /**
  * Maps a workbench editor input to the vanilla `AnyInputDto` shape expected by
@@ -117,21 +117,21 @@ const InputResourceText = (Input: any): string =>
  * chat -> multi-diff. Only inputs outside every known kind become
  * `UnknownInput` (`kind: 0`).
  */
-const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
+const DescribeTabInput = (Editor: any, FallbackURI: string): any => {
 	try {
 		const TypeID = InputTypeIDOf(Editor);
 
-		const Resource = InputResourceText(Editor) || FallbackUri;
+		const Resource = InputResourceText(Editor) || FallbackURI;
 
 		if (TypeID === "mergeEditor.Input") {
-			const Base = InputUriText(Editor?.base);
+			const Base = InputURIText(Editor?.base);
 
-			const Input1 = InputUriText(Editor?.input1?.uri);
+			const Input1 = InputURIText(Editor?.input1?.uri);
 
-			const Input2 = InputUriText(Editor?.input2?.uri);
+			const Input2 = InputURIText(Editor?.input2?.uri);
 
 			const Result =
-				InputUriText(Editor?.resource ?? Editor?.result) || Resource;
+				InputURIText(Editor?.resource ?? Editor?.result) || Resource;
 
 			return Base && Input1 && Input2 && Result
 				? {
@@ -159,15 +159,15 @@ const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 
 			const Secondary = Editor?.secondary;
 
-			const PrimaryUri = InputResourceText(Primary);
+			const PrimaryURI = InputResourceText(Primary);
 
-			const SecondaryUri = InputResourceText(Secondary);
+			const SecondaryURI = InputResourceText(Secondary);
 
 			return TextInputTypeIDs.includes(InputTypeIDOf(Primary)) &&
 				TextInputTypeIDs.includes(InputTypeIDOf(Secondary)) &&
-				PrimaryUri &&
-				PrimaryUri === SecondaryUri
-				? { kind: TabInputKind.TextInput, uri: PrimaryUri }
+				PrimaryURI &&
+				PrimaryURI === SecondaryURI
+				? { kind: TabInputKind.TextInput, uri: PrimaryURI }
 				: { kind: TabInputKind.Unknown };
 		}
 
@@ -247,17 +247,17 @@ const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 				TextInputTypeIDs.includes(InputTypeIDOf(Original)) &&
 				TextInputTypeIDs.includes(InputTypeIDOf(Modified))
 			) {
-				const OriginalUri = InputResourceText(Original);
+				const OriginalURI = InputResourceText(Original);
 
-				const ModifiedUri = InputResourceText(Modified);
+				const ModifiedURI = InputResourceText(Modified);
 
-				if (OriginalUri && ModifiedUri) {
+				if (OriginalURI && ModifiedURI) {
 					return {
 						kind: TabInputKind.TextDiff,
 
-						modified: ModifiedUri,
+						modified: ModifiedURI,
 
-						original: OriginalUri,
+						original: OriginalURI,
 					};
 				}
 			}
@@ -266,19 +266,19 @@ const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 				NotebookInputTypeIDs.includes(InputTypeIDOf(Original)) &&
 				NotebookInputTypeIDs.includes(InputTypeIDOf(Modified))
 			) {
-				const OriginalUri = InputResourceText(Original);
+				const OriginalURI = InputResourceText(Original);
 
-				const ModifiedUri = InputResourceText(Modified);
+				const ModifiedURI = InputResourceText(Modified);
 
-				if (OriginalUri && ModifiedUri) {
+				if (OriginalURI && ModifiedURI) {
 					return {
 						kind: TabInputKind.NotebookDiff,
 
-						modified: ModifiedUri,
+						modified: ModifiedURI,
 
 						notebookType: String(Original?.viewType ?? ""),
 
-						original: OriginalUri,
+						original: OriginalURI,
 					};
 				}
 			}
@@ -287,11 +287,11 @@ const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 		}
 
 		if (TypeID === "workbench.input.interactive") {
-			const InputBoxUri = InputUriText(Editor?.inputResource);
+			const InputBoxURI = InputURIText(Editor?.inputResource);
 
-			return Resource && InputBoxUri
+			return Resource && InputBoxURI
 				? {
-						inputBoxUri: InputBoxUri,
+						inputBoxUri: InputBoxURI,
 
 						kind: TabInputKind.InteractiveEditor,
 
@@ -321,9 +321,9 @@ const DescribeTabInput = (Editor: any, FallbackUri: string): any => {
 
 			return {
 				diffEditors: Items.map((Item: any) => {
-					const Original = InputUriText(Item?.originalUri);
+					const Original = InputURIText(Item?.originalUri);
 
-					const Modified = InputUriText(Item?.modifiedUri);
+					const Modified = InputURIText(Item?.modifiedUri);
 
 					return Original && Modified
 						? {
@@ -370,7 +370,7 @@ export default async (Dependencies: {
 }): Promise<void> => {
 	const { Register, GetServices, Invoke } = Dependencies;
 
-	const NativeRpc = IsNativeExtensionHostRpc();
+	const NativeRPC = IsNativeExtensionHostRpc();
 
 	// ---- setDecorations (apply ranges to a decoration type) ----
 	// Mountain emits this when an extension calls
@@ -457,7 +457,7 @@ export default async (Dependencies: {
 	// Mountain emits this when an extension calls `editor.edit(cb)`.
 	// Payload: `{ uri, edits: [{range, text}] }`.
 	await Register(SkyEvent.EditorApplyTextEdits, (Payload: any) => {
-		if (NativeRpc) return;
+		if (NativeRPC) return;
 
 		const CodeEditorService = (GetServices() as any)?.CodeEditorService;
 
@@ -781,7 +781,7 @@ export default async (Dependencies: {
 		try {
 			const CodeEditorService = (GetServices() as any)?.CodeEditorService;
 
-			if (!CodeEditorService || NativeRpc) return;
+			if (!CodeEditorService || NativeRPC) return;
 
 			ModelContentAttached = true;
 
@@ -1215,7 +1215,7 @@ export default async (Dependencies: {
 	 * event is exposed. Idempotent for late `cel:services-ready`.
 	 */
 	const AttachSaveEvents = (): void => {
-		if (SaveAttached || NativeRpc) return;
+		if (SaveAttached || NativeRPC) return;
 
 		try {
 			const TextFile = (GetServices() as any)?.TextFile;
@@ -1932,7 +1932,7 @@ export default async (Dependencies: {
 	//   `cel:services-ready` event; a missing DOM `window` disables the
 	//   listeners but not the Cocoon relays.
 	//
-	// State machine: InsetCreated -> Html/OptionsUpdated -> MessageRelayed ->
+	// State machine: InsetCreated -> HTML/OptionsUpdated -> MessageRelayed ->
 	// Disposed; DataChannelIdle -> DataSent -> ExtHostNotified;
 	// LinkRulesLoaded -> RulesPublished.
 
@@ -1960,7 +1960,7 @@ export default async (Dependencies: {
 	};
 
 	/** Revives one serialized URI component through the exposed URI service. */
-	const ReviveInsetUri = (Value: any): any => {
+	const ReviveInsetURI = (Value: any): any => {
 		if (!Value) return undefined;
 
 		try {
@@ -1996,7 +1996,7 @@ export default async (Dependencies: {
 			forwardUntrustedKeypressEvents: true,
 
 			localResourceRoots: Array.isArray(Source.localResourceRoots)
-				? Source.localResourceRoots.map(ReviveInsetUri)
+				? Source.localResourceRoots.map(ReviveInsetURI)
 				: undefined,
 
 			portMapping: Source.portMapping,
@@ -2023,13 +2023,13 @@ export default async (Dependencies: {
 
 		const WantedID = String(EditorID ?? "").split(",")[0];
 
-		const WantedUri = ReviveInsetUri(Uri);
+		const WantedURI = ReviveInsetURI(Uri);
 
 		const Wanted = String(
-			WantedUri?.toString?.() ?? Uri?.external ?? Uri?.path ?? Uri ?? "",
+			WantedURI?.toString?.() ?? Uri?.external ?? Uri?.path ?? Uri ?? "",
 		);
 
-		let ByUri: any;
+		let ByURI: any;
 
 		for (const Candidate of Editors) {
 			try {
@@ -2042,27 +2042,27 @@ export default async (Dependencies: {
 
 				const CandidateID = String(Candidate.getId()).split(",")[0];
 
-				const CandidateUri = String(
+				const CandidateURI = String(
 					Candidate.getModel()?.uri?.toString?.() ?? "",
 				);
 
 				if (
 					WantedID &&
 					CandidateID === WantedID &&
-					(!Wanted || CandidateUri === Wanted)
+					(!Wanted || CandidateURI === Wanted)
 				) {
 					return Candidate;
 				}
 
-				if (!ByUri && Wanted && CandidateUri === Wanted) {
-					ByUri = Candidate;
+				if (!ByURI && Wanted && CandidateURI === Wanted) {
+					ByURI = Candidate;
 				}
 			} catch {
 				/* skip a broken editor */
 			}
 		}
 
-		return ByUri;
+		return ByURI;
 	};
 
 	/** Per-handle inset mirror. */
@@ -2102,7 +2102,7 @@ export default async (Dependencies: {
 					? {
 							id: NormalizeInsetExtensionID(ExtensionID),
 
-							location: ReviveInsetUri(Record.extensionLocation),
+							location: ReviveInsetURI(Record.extensionLocation),
 						}
 					: undefined,
 

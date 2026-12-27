@@ -6,7 +6,7 @@
  * ## Contract
  *
  * - Registers handlers for `WebviewCreate`, `WebviewSetHTML`, `WebviewSetTitle`, `WebviewSetIconPath`, `WebviewUpdateView`, `WebviewSetOptions`, `WebviewPostMessage`, `WebviewMessage`, `WebviewRegisterView`, `WebviewUnregisterView`, `WebviewReveal`, `WebviewDispose`, `WebviewRegisterCustomEditor` and `WebviewUnregisterCustomEditor`.
- * - `WebviewCreate` reads `{ handle, viewType, title, options, iconPath, viewColumn, preserveFocus }` or positional `args`, tries `__CEL_SERVICES__.WebviewPanels.openWebview` with origin `webview-panel-${ViewType}`, the payload icon as its fourth argument and `{ group, preserveFocus }` from the payload's 0-based `viewColumn` (`-2` = beside) and `preserveFocus` as its fifth argument, stores `{ input, webview }` in `__CEL_WEBVIEW_VIEWS_BY_HANDLE__`, wires `onMessage` → `cocoon:notify` `webview.message` with the serialized message and base64 `buffers`, `onWillDispose` → `webview.dispose`, active-editor changes → `webview.viewState`, and replays pending HTML; on failure stores a placeholder `{ _isPlaceholder: true, _pendingHtml }` with `html` getter/setter.
+ * - `WebviewCreate` reads `{ handle, viewType, title, options, iconPath, viewColumn, preserveFocus }` or positional `args`, tries `__CEL_SERVICES__.WebviewPanels.openWebview` with origin `webview-panel-${ViewType}`, the payload icon as its fourth argument and `{ group, preserveFocus }` from the payload's 0-based `viewColumn` (`-2` = beside) and `preserveFocus` as its fifth argument, stores `{ input, webview }` in `__CEL_WEBVIEW_VIEWS_BY_HANDLE__`, wires `onMessage` → `cocoon:notify` `webview.message` with the serialized message and base64 `buffers`, `onWillDispose` → `webview.dispose`, active-editor changes → `webview.viewState`, and replays pending HTML; on failure stores a placeholder `{ _isPlaceholder: true, _pendingHTML }` with `html` getter/setter.
  * - `WebviewSetHTML` relays `cel:webview:set-html`, caches HTML by viewId and handle in `__CEL_WEBVIEW_PENDING_HTML__`/`__CEL_WEBVIEW_PENDING_HTML_BY_HANDLE__`, and applies it through `ApplyHTMLToWebView` to a parked view; the first set-html logs a snapshot to `ToMountain` and `__CEL_LAST_SET_HTML_INFO__`.
  * - `WebviewSetTitle` calls `WebviewInput.setWebviewTitle` when the parked entry has an input, else `webview.setTitle`; `WebviewSetIconPath` revives `{light,dark}` URIs and assigns `WebviewInput.iconPath`; `WebviewUpdateView` resolves the parked view by viewId or handle and applies `title`/`description`/`badge`; `WebviewSetOptions` applies `contentOptions` to the parked overlay webview.
  * - `WebviewPostMessage` and `WebviewMessage` resolve the target by viewId or handle, decode base64 `buffers` into ArrayBuffers, revive `$$vscode_array_buffer_reference$$` placeholders (the ext-host `serializeWebviewMessage` shape), and post the message with its transfer list into the workbench overlay webview; a JSON-string message without buffers keeps the plain `JSON.parse` fast path. `WebviewMessage` also dispatches the `cel:webview:message` DOM mirror for the legacy `{ method, panelId, params }` shape (this installer is the sole owner of the channel).
@@ -19,7 +19,7 @@
  *
  * ## Limits
  *
- * - When `openWebview` is unavailable or throws, `WebviewCreate` falls back to a non-painting placeholder `{ _isPlaceholder: true, _pendingHtml }` instead of failing the channel; the handle stays parked so later set-html/title/postMessage calls do not throw, HTML is only cached (`_pendingHtml` and the global pending-HTML maps) for a later real overlay to replay, and only the first-create `ToMountain` diagnostic reports `backedBy=placeholder`.
+ * - When `openWebview` is unavailable or throws, `WebviewCreate` falls back to a non-painting placeholder `{ _isPlaceholder: true, _pendingHTML }` instead of failing the channel; the handle stays parked so later set-html/title/postMessage calls do not throw, HTML is only cached (`_pendingHTML` and the global pending-HTML maps) for a later real overlay to replay, and only the first-create `ToMountain` diagnostic reports `backedBy=placeholder`.
  * - The serializer reviver restores panels only when `__CEL_SERVICES__.WebviewPanels.registerResolver` is exposed; the panel title/options come from the revived `WebviewInput` and the ext host still needs a registered serializer for the view type.
  * - Binary payloads rely on the base64 codec (`Buffer` when present, else `btoa`/`atob`); without either codec the binary buffers are dropped and the message still crosses as plain JSON. Webview→ext messages are serialized on the Sky side with the same `$$vscode_array_buffer_reference$$` placeholders the ext host produces, so Cocoon's `$onMessage` receives a JSON string plus real `VSBuffer` entries.
  * - `WebviewUnregisterCustomEditor` disposes every registered capability when the payload carries no view type.
@@ -363,7 +363,7 @@ function SerializeWebviewMessageForExt(Message: unknown): {
 	};
 
 	try {
-		const Json = JSON.stringify(
+		const JSON = JSON.stringify(
 			Message,
 
 			(_Key: string, Value: unknown): unknown => {
@@ -405,7 +405,7 @@ function SerializeWebviewMessageForExt(Message: unknown): {
 			},
 		);
 
-		const Serialized = Json === undefined ? null : JSON.parse(Json);
+		const Serialized = JSON === undefined ? null : JSON.parse(JSON);
 
 		const Buffers: string[] = [];
 
@@ -416,12 +416,12 @@ function SerializeWebviewMessageForExt(Message: unknown): {
 		return { buffers: Buffers, message: Serialized };
 	} catch {
 		try {
-			const Json = JSON.stringify(Message);
+			const JSON = JSON.stringify(Message);
 
 			return {
 				buffers: [],
 
-				message: Json === undefined ? null : JSON.parse(Json),
+				message: JSON === undefined ? null : JSON.parse(JSON),
 			};
 		} catch {
 			return { buffers: [], message: null };
@@ -1000,19 +1000,19 @@ export default async (Dependencies: {
 			}
 		} else {
 			// Fallback placeholder used when openWebview is unavailable.
-			// The set-html listener writes to `_pendingHtml` via the html
+			// The set-html listener writes to `_pendingHTML` via the html
 			// setter; cached HTML in `__CEL_WEBVIEW_PENDING_HTML_BY_HANDLE__`
 			// can be replayed onto a real overlay's `setHtml(html)` if one
 			// is created later.
 			HandleRegistry.set(Handle, {
 				webview: {
 					_isPlaceholder: true,
-					_pendingHtml: "",
+					_pendingHTML: "",
 					set html(Value: string) {
-						this._pendingHtml = Value;
+						this._pendingHTML = Value;
 					},
 					get html() {
-						return this._pendingHtml;
+						return this._pendingHTML;
 					},
 				},
 			});
@@ -1495,7 +1495,7 @@ export default async (Dependencies: {
 			ToMountain(
 				"webview-bridge",
 
-				`first-registerView viewId=${ViewID} handle=${String(Handle)} hasArgs=${Array.isArray(Payload?.args)} hasViewIdKey=${typeof Payload?.viewId !== "undefined"} hasServices=${typeof (globalThis as any).__CEL_SERVICES__ === "object"} hasRegister=${typeof (globalThis as any).__CEL_SERVICES__?.WebviewViews?.register === "function"}`,
+				`first-registerView viewId=${ViewID} handle=${String(Handle)} hasArgs=${Array.isArray(Payload?.args)} hasViewIDKey=${typeof Payload?.viewId !== "undefined"} hasServices=${typeof (globalThis as any).__CEL_SERVICES__ === "object"} hasRegister=${typeof (globalThis as any).__CEL_SERVICES__?.WebviewViews?.register === "function"}`,
 			);
 		}
 
@@ -2164,20 +2164,20 @@ export default async (Dependencies: {
 
 	/** Builds the model-manager key for one custom editor document. */
 	const CustomEditorModelKey = (
-		ResourceUri: string,
+		ResourceURI: string,
 
 		ViewType: string,
-	): string => `${ResourceUri}@@@${ViewType}`;
+	): string => `${ResourceURI}@@@${ViewType}`;
 
 	/** Registers one live outline/navigation surface for a custom-editor document. */
 	const RegisterCustomEditorSurface = (
-		ResourceUri: string,
+		ResourceURI: string,
 
 		ViewType: string,
 
 		Surface: any,
 	): void => {
-		const Key = CustomEditorModelKey(ResourceUri, ViewType);
+		const Key = CustomEditorModelKey(ResourceURI, ViewType);
 
 		const Set = CustomEditorSurfaces.get(Key) ?? new Set<any>();
 
@@ -2188,13 +2188,13 @@ export default async (Dependencies: {
 
 	/** Drops one live outline/navigation surface from the fan-out registry. */
 	const UnregisterCustomEditorSurface = (
-		ResourceUri: string,
+		ResourceURI: string,
 
 		ViewType: string,
 
 		Surface: any,
 	): void => {
-		const Key = CustomEditorModelKey(ResourceUri, ViewType);
+		const Key = CustomEditorModelKey(ResourceURI, ViewType);
 
 		const Set = CustomEditorSurfaces.get(Key);
 
@@ -2566,7 +2566,7 @@ export default async (Dependencies: {
 	const CreateCustomEditorModel = (
 		Resource: any,
 
-		ResourceUri: string,
+		ResourceURI: string,
 
 		ViewType: string,
 
@@ -2593,7 +2593,7 @@ export default async (Dependencies: {
 
 			Resource,
 
-			ResourceUri,
+			ResourceURI,
 
 			SavePoint: -1,
 
@@ -2644,7 +2644,7 @@ export default async (Dependencies: {
 
 				CustomEditorModels.delete(
 					CustomEditorModelKey(
-						Record.ResourceUri,
+						Record.ResourceURI,
 
 						Record.ViewType,
 					),
@@ -2698,7 +2698,7 @@ export default async (Dependencies: {
 							"webview.customEditor.revert",
 
 							{
-								resource: Record.ResourceUri,
+								resource: Record.ResourceURI,
 
 								viewType: Record.ViewType,
 							},
@@ -2718,7 +2718,7 @@ export default async (Dependencies: {
 						"webview.customEditor.save",
 
 						{
-							resource: Record.ResourceUri,
+							resource: Record.ResourceURI,
 
 							viewType: Record.ViewType,
 						},
@@ -2734,21 +2734,21 @@ export default async (Dependencies: {
 			},
 
 			saveCustomEditorAs: async (_Source: any, Target: any) => {
-				const TargetUri =
+				const TargetURI =
 					typeof Target?.toString === "function"
 						? Target.toString()
 						: String(Target ?? "");
 
-				if (!TargetUri) return false;
+				if (!TargetURI) return false;
 
 				if (
 					(await MountainEffect(
 						"webview.customEditor.saveAs",
 
 						{
-							resource: Record.ResourceUri,
+							resource: Record.ResourceURI,
 
-							target: TargetUri,
+							target: TargetURI,
 
 							viewType: Record.ViewType,
 						},
@@ -2782,7 +2782,7 @@ export default async (Dependencies: {
 				void MountainEffect("webview.customEditor.disposeEdits", {
 					editIds: Removed,
 
-					resource: Record.ResourceUri,
+					resource: Record.ResourceURI,
 
 					viewType: Record.ViewType,
 				});
@@ -2818,7 +2818,7 @@ export default async (Dependencies: {
 
 							isDirty: Record.Dirty,
 
-							resource: Record.ResourceUri,
+							resource: Record.ResourceURI,
 
 							viewType: Record.ViewType,
 						});
@@ -2842,7 +2842,7 @@ export default async (Dependencies: {
 
 							isDirty: Record.Dirty,
 
-							resource: Record.ResourceUri,
+							resource: Record.ResourceURI,
 
 							viewType: Record.ViewType,
 						});
@@ -2860,7 +2860,7 @@ export default async (Dependencies: {
 			if (
 				!Detail ||
 				Detail.viewType !== Record.ViewType ||
-				String(Detail.uri) !== Record.ResourceUri
+				String(Detail.uri) !== Record.ResourceURI
 			) {
 				return;
 			}
@@ -2870,7 +2870,7 @@ export default async (Dependencies: {
 			// Fan them to the workbench outline/navigation surfaces before the
 			// phase handling below (which returns early for edit phases).
 			ApplyCustomEditorSurfaceSnapshot(
-				CustomEditorModelKey(Record.ResourceUri, Record.ViewType),
+				CustomEditorModelKey(Record.ResourceURI, Record.ViewType),
 
 				Detail,
 			);
@@ -2937,7 +2937,7 @@ export default async (Dependencies: {
 		}
 
 		CustomEditorModels.set(
-			CustomEditorModelKey(ResourceUri, ViewType),
+			CustomEditorModelKey(ResourceURI, ViewType),
 
 			Model,
 		);
@@ -3064,12 +3064,12 @@ export default async (Dependencies: {
 								WebviewInput?.modifiedResource ??
 								WebviewInput?.originalResource;
 
-							const ResourceUri =
+							const ResourceURI =
 								typeof Resource?.toString === "function"
 									? Resource.toString()
 									: String(Resource ?? "");
 
-							if (!ResourceUri) return;
+							if (!ResourceURI) return;
 
 							CustomEditorPanelCounter += 1;
 
@@ -3099,7 +3099,7 @@ export default async (Dependencies: {
 								{
 									backupId: BackupID,
 
-									resource: ResourceUri,
+									resource: ResourceURI,
 
 									untitledDocumentData: null,
 
@@ -3161,7 +3161,7 @@ export default async (Dependencies: {
 							const Model = CreateCustomEditorModel(
 								Resource,
 
-								ResourceUri,
+								ResourceURI,
 
 								ViewType,
 
@@ -3203,7 +3203,7 @@ export default async (Dependencies: {
 
 									position: Position,
 
-									resource: ResourceUri,
+									resource: ResourceURI,
 
 									viewType: ViewType,
 								},
@@ -3253,7 +3253,7 @@ export default async (Dependencies: {
 								}
 
 								RegisterCustomEditorSurface(
-									ResourceUri,
+									ResourceURI,
 
 									ViewType,
 
@@ -3266,7 +3266,7 @@ export default async (Dependencies: {
 									{
 										handle: Handle,
 
-										resource: ResourceUri,
+										resource: ResourceURI,
 
 										viewType: ViewType,
 									},
@@ -3278,7 +3278,7 @@ export default async (Dependencies: {
 									// remove the outline like upstream's
 									// `cleanup.dispose()` does.
 									UnregisterCustomEditorSurface(
-										ResourceUri,
+										ResourceURI,
 
 										ViewType,
 
@@ -3318,7 +3318,7 @@ export default async (Dependencies: {
 									{
 										handle: Handle,
 
-										resource: ResourceUri,
+										resource: ResourceURI,
 
 										viewType: ViewType,
 									},
@@ -3359,7 +3359,7 @@ export default async (Dependencies: {
 									}
 
 									RegisterCustomEditorSurface(
-										ResourceUri,
+										ResourceURI,
 
 										ViewType,
 
@@ -3395,7 +3395,7 @@ export default async (Dependencies: {
 										"webview.customEditor.dispose",
 
 										{
-											resource: ResourceUri,
+											resource: ResourceURI,
 
 											viewType: ViewType,
 										},
@@ -3427,7 +3427,7 @@ export default async (Dependencies: {
 
 									if (OutlineSurface) {
 										UnregisterCustomEditorSurface(
-											ResourceUri,
+											ResourceURI,
 
 											ViewType,
 
@@ -3437,7 +3437,7 @@ export default async (Dependencies: {
 
 									if (NavigationSurface) {
 										UnregisterCustomEditorSurface(
-											ResourceUri,
+											ResourceURI,
 
 											ViewType,
 

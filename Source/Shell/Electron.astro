@@ -13,9 +13,7 @@ import { ContentSecurityPolicy } from "../Function/CSP";
 import Layout from "../Function/Markup/Base.astro";
 import { ReadRestBundle } from "../Function/RestBundle";
 import { Bust, On } from "../Function/Shared";
-import ElectronWorkbench from "../Workbench/Electron/Layout.astro";
 import WorkerBundleImports from "../Workbench/Electron/WorkerBundleImports.astro";
-import ManifestWorkbench from "../Workbench/Manifest.astro";
 import { BundleOn } from "./RouteShell";
 
 // Worker-bundle flag from the shell manifest (`RouteShell.BundleOn`):
@@ -27,7 +25,13 @@ const Bundle = BundleOn();
 // Manifest mode: the prebuilt Rest bundle is the workbench; otherwise the
 // existing modules-mode Electron layout stays in place.
 const BundleState = ReadRestBundle();
-const RestBundlePresent = BundleState !== null;
+
+// Build-time layout pruning: `__LAND_REST_BUNDLE__` is a define literal, so
+// only the layout this build renders is imported; the other dynamic import is
+// removed with the dead branch before Rollup resolves it.
+const Workbench = __LAND_REST_BUNDLE__
+	? (await import("../Workbench/Manifest.astro")).default
+	: (await import("../Workbench/Electron/Layout.astro")).default;
 
 const EmbedderID = BundleState
 	? BundleState.Manifest.variant === "electron"
@@ -110,5 +114,5 @@ const Worker = "/Worker.js";
 		</Fragment>
 	)}
 
-	{RestBundlePresent ? <ManifestWorkbench /> : <ElectronWorkbench />}
+	<Workbench />
 </Layout>

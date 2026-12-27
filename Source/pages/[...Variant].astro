@@ -12,46 +12,60 @@
 //
 // `/` is `index.astro`, the app's own entry, which selects a workbench layout
 // from the same environment. These routes are the per-variant URLs beside it.
-import Browser from "../Shell/Browser.astro";
-import BrowserProxy from "../Shell/BrowserProxy.astro";
-import BundledBrowser from "../Shell/Bundled/Browser.astro";
-import BundledElectron from "../Shell/Bundled/Electron.astro";
-import BundledSessions from "../Shell/Bundled/Sessions.astro";
-import BundledWorkbench from "../Shell/Bundled/Workbench.astro";
-import Electron from "../Shell/Electron.astro";
-import Mountain from "../Shell/Mountain.astro";
-import WebviewHost from "../Shell/Mountain/WebviewHost.astro";
-import Node from "../Shell/Node.astro";
+//
+// Build-time entry pruning: each shell component is a dynamic import guarded by
+// its `__LAND_PAGE_<Variant>__` define (a literal boolean baked by
+// `astro.config.ts` from `PagesFor`). The bundler folds the inactive guards to
+// `false`, drops their dynamic imports, and never opens the shell's `.astro`
+// module or the `<script>` graph it carries. No static import of a shell
+// remains here, so one build never pays for the other nine variants' code.
 import { PagesFor } from "../Shell/Variants";
 
-const Shells: Record<string, any> = {
-	Browser,
-	BrowserProxy,
-	Electron,
-	Mountain,
-	"Node": Node,
-	"Bundled/Browser": BundledBrowser,
-	"Bundled/Electron": BundledElectron,
-	"Bundled/Sessions": BundledSessions,
-	"Bundled/Workbench": BundledWorkbench,
-	"Mountain/WebviewHost": WebviewHost,
-};
-
 export function getStaticPaths() {
-	// The emitted pages come from the single Route/Variant manifest (`PagesFor`):
-	// the selected shell variant (plus every bundled page with `Boot=true`), or
-	// the pages of Wind's `LandRoute` (shell page, `Mountain/WebviewHost` for
-	// Tauri routes, and the matching bundled page when `Boot=true` and `Pack`
-	// lists it). An unknown `Variant` throws there, naming the known variants.
 	return PagesFor().map((Each) => ({ params: { Variant: Each } }));
 }
 
-const { Variant } = Astro.params;
-const Shell = Shells[Variant ?? "Browser"];
+const Variant = Astro.params.Variant ?? "Browser";
+
+let Shell: any = null;
+
+if (Variant === "Browser" && __LAND_PAGE_BROWSER__) {
+	Shell = (await import("../Shell/Browser.astro")).default;
+} else if (Variant === "BrowserProxy" && __LAND_PAGE_BROWSERPROXY__) {
+	Shell = (await import("../Shell/BrowserProxy.astro")).default;
+} else if (Variant === "Electron" && __LAND_PAGE_ELECTRON__) {
+	Shell = (await import("../Shell/Electron.astro")).default;
+} else if (Variant === "Mountain" && __LAND_PAGE_MOUNTAIN__) {
+	Shell = (await import("../Shell/Mountain.astro")).default;
+} else if (Variant === "Node" && __LAND_PAGE_NODE__) {
+	Shell = (await import("../Shell/Node.astro")).default;
+} else if (Variant === "Bundled/Browser" && __LAND_PAGE_BUNDLED_BROWSER__) {
+	Shell = (await import("../Shell/Bundled/Browser.astro")).default;
+} else if (
+	Variant === "Bundled/Electron" &&
+	__LAND_PAGE_BUNDLED_ELECTRON__
+) {
+	Shell = (await import("../Shell/Bundled/Electron.astro")).default;
+} else if (
+	Variant === "Bundled/Sessions" &&
+	__LAND_PAGE_BUNDLED_SESSIONS__
+) {
+	Shell = (await import("../Shell/Bundled/Sessions.astro")).default;
+} else if (
+	Variant === "Bundled/Workbench" &&
+	__LAND_PAGE_BUNDLED_WORKBENCH__
+) {
+	Shell = (await import("../Shell/Bundled/Workbench.astro")).default;
+} else if (
+	Variant === "Mountain/WebviewHost" &&
+	__LAND_PAGE_MOUNTAIN_WEBVIEWHOST__
+) {
+	Shell = (await import("../Shell/Mountain/WebviewHost.astro")).default;
+}
 
 if (!Shell) {
 	throw new Error(
-		`Unknown Variant "${Variant}". Known: ${Object.keys(Shells).join(", ")}`,
+		`Unknown or unselected Variant "${Variant}". Emitted pages: ${PagesFor().join(", ")}`,
 	);
 }
 ---

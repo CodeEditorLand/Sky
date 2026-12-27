@@ -20,6 +20,13 @@
  * Rest bundle loaded by `Workbench/Manifest.astro`; the pack/bundled layout
  * imports below are skipped and the embedder comes from the manifest variant.
  *
+ * Variant entry pruning: the workbench layouts are NOT statically imported.
+ * The active layout is chosen at build time behind `__LAND_*__` defines baked
+ * by `astro.config.ts` (`__LAND_REST_BUNDLE__`, `__LAND_BUNDLE__`,
+ * `__LAND_BUNDLED_VARIANT__`, `__LAND_WORKBENCH_TYPE__`); every inactive
+ * `await import()` sits in a branch the bundler folds to `false`, so only the
+ * rendered layout's `.astro` module and `<script>` graph enter Vite/Rollup.
+ *
  * Routes: /, /Application
  */
 
@@ -27,20 +34,7 @@ import { ContentSecurityPolicy } from "../Function/CSP";
 import Layout from "../Function/Markup/Base.astro";
 import { ReadRestBundle } from "../Function/RestBundle";
 import { Bust, On } from "../Function/Shared";
-import {
-	Active,
-	BundledVariantFor,
-	BundleOn,
-	EmbedderOf,
-	PackList,
-	WorkbenchTypeOf,
-} from "../Shell/RouteShell";
-import BrowserWorkbench from "../Workbench/Browser.astro";
-import BrowserProxyWorkbench from "../Workbench/BrowserProxy/Layout.astro";
-import DefaultWorkbench from "../Workbench/Default.astro";
-import ElectronWorkbench from "../Workbench/Electron/Layout.astro";
-import ManifestWorkbench from "../Workbench/Manifest.astro";
-import MountainWorkbench from "../Workbench/Mountain.astro";
+import { Active, BundleOn, EmbedderOf, WorkbenchTypeOf } from "../Shell/RouteShell";
 
 // Selection comes from the single Route/Variant manifest (`Shell/RouteShell`):
 // `Variant` (or Wind's `LandRoute`, or the legacy `Mountain`/`Electron`/
@@ -48,61 +42,16 @@ import MountainWorkbench from "../Workbench/Mountain.astro";
 // embedder and bundled pack are derived from that row's Wind route shape.
 const Variant = Active();
 const Bundle = BundleOn();
-const BundledList = PackList();
-const RestBundleState = ReadRestBundle();
-
-// Conditional Bundled-Layout imports. Each Bundled/<Variant>/Layout.astro
-// emits a `<script>import "./Entry"</script>` block whose static graph
-// `await import()`s a VS Code workbench entry from the
-// `@codeeditorland/rest` package. Astro page-level scripts are bundled by
-// Vite/Rollup at build time regardless of whether the parent component is
-// rendered, so static `import` of all four layouts pulls every variant's
-// VS Code module graph through Rollup - including the Browser variant's
-// `vs/code/browser/workbench/workbench.js` which carries a static
-// `import { create } from "../../../workbench/workbench.web.main.internal.js"`.
-// `workbench.web.main.internal.js` is gulp-only (exists only in Dependency
-// `out/`, absent from `out-build/` and therefore from Output's release
-// emit), and even if backfilled the unmangled `out/` file references
-// upstream symbols by name where the rest of Output's tree carries
-// property-mangled names (`$Hp`, `$ZXb`, ...). The cross-tree symbol
-// mismatch is unfixable without re-running gulp's mangler, so the only
-// workable answer is to never let Rollup walk that subtree when the
-// active `Pack` does not include the variant.
-//
-// `await import()` in Astro frontmatter runs at build time, so the loaded
-// component is fully usable in the template below. Variants not in
-// `BundledList` resolve to `null` and never appear in Vite's module graph.
-const BundledElectronWorkbench =
-	!RestBundleState && BundledList.includes("electron")
-		? (await import("../Workbench/Bundled/Electron/Layout.astro")).default
-		: null;
-const BundledBrowserWorkbench =
-	!RestBundleState && BundledList.includes("browser")
-		? (await import("../Workbench/Bundled/Browser/Layout.astro")).default
-		: null;
-const BundledSessionsWorkbench =
-	!RestBundleState && BundledList.includes("sessions")
-		? (await import("../Workbench/Bundled/Sessions/Layout.astro")).default
-		: null;
-const BundledWorkbenchWorkbench =
-	!RestBundleState && BundledList.includes("workbench")
-		? (await import("../Workbench/Bundled/Workbench/Layout.astro")).default
-		: null;
-
-// Workbench layout and embedder come from the shell row's Wind route shape.
-// Mountain/Tauri shells use the Electron layout - it has the full IPC chain
-// (TauriMainProcessService → Mountain WindServiceHandlers → tokio::fs) for real
-// filesystem access; the browser workbench uses IndexedDB.
 const WorkbenchType = WorkbenchTypeOf(Variant);
 
-// Pick a bundled variant only when boot-flag is on AND the active workbench
-// layout has a corresponding entry in Pack (Mountain maps to `electron`).
-const BundledVariant = RestBundleState ? null : BundledVariantFor(Variant);
+// Build-time defines (literals after Vite's define substitution).
+const RestBundle = __LAND_REST_BUNDLE__;
 
-// Determine embedder identifier: the manifest variant is authoritative in
-// manifest mode; the shell row's Wind route shape is used otherwise.
-const EmbedderID = RestBundleState
-	? RestBundleState.Manifest.variant === "electron"
+// Manifest mode: the prebuilt Rest bundle is the workbench. Modules/bundled
+// mode: the embedder comes from the shell row's Wind route shape.
+const BundleState = ReadRestBundle();
+const EmbedderID = RestBundle
+	? BundleState?.Manifest.variant === "electron"
 		? "desktop"
 		: "browser"
 	: EmbedderOf(Variant);
@@ -111,6 +60,56 @@ const EmbedderID = RestBundleState
 // `Astro.url.origin` here is the origin the site was BUILT for, not the port
 // the app is served on.
 const Worker = "/Worker.js";
+
+// Resolve the ONE workbench layout this build renders. Each dynamic import is
+// behind a define literal so the bundler removes the dead branches before it
+// resolves the import; only the active layout is opened.
+let Workbench: any = null;
+
+if (__LAND_REST_BUNDLE__) {
+	Workbench = (await import("../Workbench/Manifest.astro")).default;
+} else if (__LAND_BUNDLE__) {
+	if (__LAND_BUNDLED_VARIANT__ === "electron") {
+		Workbench = (
+			await import("../Workbench/Bundled/Electron/Layout.astro")
+		).default;
+	} else if (__LAND_BUNDLED_VARIANT__ === "browser") {
+		Workbench = (
+			await import("../Workbench/Bundled/Browser/Layout.astro")
+		).default;
+	} else if (__LAND_BUNDLED_VARIANT__ === "sessions") {
+		Workbench = (
+			await import("../Workbench/Bundled/Sessions/Layout.astro")
+		).default;
+	} else if (__LAND_BUNDLED_VARIANT__ === "workbench") {
+		Workbench = (
+			await import("../Workbench/Bundled/Workbench/Layout.astro")
+		).default;
+	} else if (__LAND_WORKBENCH_TYPE__ === "Electron") {
+		Workbench = (await import("../Workbench/Electron/Layout.astro")).default;
+	} else if (__LAND_WORKBENCH_TYPE__ === "Mountain") {
+		Workbench = (await import("../Workbench/Mountain.astro")).default;
+	} else if (__LAND_WORKBENCH_TYPE__ === "BrowserProxy") {
+		Workbench = (await import("../Workbench/BrowserProxy/Layout.astro"))
+			.default;
+	} else if (__LAND_WORKBENCH_TYPE__ === "Browser") {
+		Workbench = (await import("../Workbench/Browser.astro")).default;
+	} else {
+		Workbench = (await import("../Workbench/Default.astro")).default;
+	}
+} else if (__LAND_WORKBENCH_TYPE__ === "Electron") {
+	Workbench = (await import("../Workbench/Electron/Layout.astro")).default;
+} else if (__LAND_WORKBENCH_TYPE__ === "Mountain") {
+	Workbench = (await import("../Workbench/Mountain.astro")).default;
+} else if (__LAND_WORKBENCH_TYPE__ === "BrowserProxy") {
+	Workbench = (await import("../Workbench/BrowserProxy/Layout.astro")).default;
+} else if (__LAND_WORKBENCH_TYPE__ === "Browser") {
+	// Non-bundled Browser: install the host seam, then load the static
+	// workbench entry from `/Static/Application/...` (see BrowserInline.astro).
+	Workbench = (await import("../Workbench/BrowserInline.astro")).default;
+} else {
+	Workbench = (await import("../Workbench/Default.astro")).default;
+}
 ---
 
 <Layout>
@@ -234,8 +233,8 @@ const Worker = "/Worker.js";
 		console.log("[Application] Workbench Type:", WorkbenchType);
 	</script>
 
-	<!-- Worker Scripts -->
-	{RestBundleState ? (
+	<!-- Worker Scripts + the one workbench layout this build renders -->
+	{RestBundle ? (
 		<Fragment>
 			{Bundle ? (
 				<script>
@@ -264,7 +263,7 @@ const Worker = "/Worker.js";
 					/>
 				</Fragment>
 			)}
-			<ManifestWorkbench />
+			<Workbench />
 		</Fragment>
 	) : Bundle ? (
 		<Fragment>
@@ -274,25 +273,7 @@ const Worker = "/Worker.js";
 				import "@codeeditorland/worker/Target/Worker/Register.js";
 			</script>
 
-			{BundledVariant === "electron" && BundledElectronWorkbench ? (
-				<BundledElectronWorkbench />
-			) : BundledVariant === "browser" && BundledBrowserWorkbench ? (
-				<BundledBrowserWorkbench />
-			) : BundledVariant === "sessions" && BundledSessionsWorkbench ? (
-				<BundledSessionsWorkbench />
-			) : BundledVariant === "workbench" && BundledWorkbenchWorkbench ? (
-				<BundledWorkbenchWorkbench />
-			) : WorkbenchType === "Electron" ? (
-				<ElectronWorkbench />
-			) : WorkbenchType === "Mountain" ? (
-				<MountainWorkbench />
-			) : WorkbenchType === "BrowserProxy" ? (
-				<BrowserProxyWorkbench />
-			) : WorkbenchType === "Browser" ? (
-				<BrowserWorkbench />
-			) : (
-				<DefaultWorkbench />
-			)}
+			<Workbench />
 		</Fragment>
 	) : (
 		<Fragment>
@@ -309,31 +290,8 @@ const Worker = "/Worker.js";
 				src={Bust("/Worker/Register.js")}
 				defer
 			/>
-			{WorkbenchType === "Electron" ? (
-				<ElectronWorkbench />
-			) : WorkbenchType === "Mountain" ? (
-				<MountainWorkbench />
-			) : WorkbenchType === "BrowserProxy" ? (
-				<BrowserProxyWorkbench />
-			) : WorkbenchType === "Browser" ? (
-				<Fragment>
-					<script type="module">
-						const { InstallHost } =
-							await import("../Function/Sky/Bridge.js");
 
-						InstallHost();
-					</script>
-					<script
-						is:inline
-						type="module"
-						src={Bust(
-							"/Static/Application/vs/code/browser/workbench/workbench.js",
-						)}
-					/>
-				</Fragment>
-			) : (
-				<DefaultWorkbench />
-			)}
+			<Workbench />
 		</Fragment>
 	)}
 </Layout>

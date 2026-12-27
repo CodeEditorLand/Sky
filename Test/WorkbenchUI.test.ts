@@ -35,8 +35,8 @@
  *   call per include glob per folder, and `InstallEditorAndOutput.OutputHide`
  *   closes the Output view via `IViewsService.closeView("workbench.panel.output")`.
  * - `InstallDeadChannelListeners` defers service-dependent calls made before
- *   `__CEL_SERVICES__` is populated and retries them once on
- *   `cel:services-ready`.
+ *   `__CEL_SERVICES__` is populated through the shared readiness gate and
+ *   retries them on `cel:services-ready`.
  * - Installer depth: `InstallEditorOperations` mirrors the five
  *   `sky://editor/inset-*` channels into `cel:editor:inset-*` DOM events and
  *   relays inset messages/dispose plus data-channel and link-presentation
@@ -175,6 +175,10 @@ const WindowUI = ReadTree(
 
 const SimpleRelays = Read(
 	"Element/Sky/Source/Function/Sky/Bridge/InstallSimpleRelays.ts",
+);
+
+const NotificationSource = Read(
+	"Element/Sky/Source/Function/Sky/Bridge/Notification.ts",
 );
 
 const UserInterfaceProvider = [
@@ -462,7 +466,7 @@ describe("Sky workbench UI wiring", () => {
 
 			"cel:services-ready",
 
-			"Deferred.set",
+			"WhenReady",
 
 			"workspace-trust",
 		]) {
@@ -683,9 +687,11 @@ describe("Sky workbench UI wiring", () => {
 			expect(WindowUI, Marker).toContain(Marker);
 		}
 
-		for (const Marker of [
+		expect(UIRequests, "Raw?.RequestIdentifier").toContain(
 			"Raw?.RequestIdentifier",
+		);
 
+		for (const Marker of [
 			"Options?.Actions ??",
 
 			"(Array.isArray(Options) ? Options : undefined)",
@@ -700,7 +706,7 @@ describe("Sky workbench UI wiring", () => {
 
 			"FallbackTimer",
 		]) {
-			expect(UIRequests, Marker).toContain(Marker);
+			expect(NotificationSource, Marker).toContain(Marker);
 		}
 	});
 

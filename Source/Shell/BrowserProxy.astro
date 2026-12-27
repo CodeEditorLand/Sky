@@ -13,8 +13,6 @@ import { ContentSecurityPolicy } from "../Function/CSP";
 import Layout from "../Function/Markup/Base.astro";
 import { ReadRestBundle } from "../Function/RestBundle";
 import { Bust, On } from "../Function/Shared";
-import BrowserProxyWorkbench from "../Workbench/BrowserProxy/Layout.astro";
-import ManifestWorkbench from "../Workbench/Manifest.astro";
 import { BundleOn } from "./RouteShell";
 
 // Worker-bundle flag from the shell manifest (`RouteShell.BundleOn`).
@@ -23,7 +21,11 @@ const Bundle = BundleOn();
 // Manifest mode: the prebuilt Rest bundle is the workbench; otherwise the
 // existing modules-mode BrowserProxy layout stays in place.
 const BundleState = ReadRestBundle();
-const RestBundlePresent = BundleState !== null;
+
+// Build-time layout pruning: only the layout this build renders is imported.
+const Workbench = __LAND_REST_BUNDLE__
+	? (await import("../Workbench/Manifest.astro")).default
+	: (await import("../Workbench/BrowserProxy/Layout.astro")).default;
 
 const EmbedderID =
 	BundleState?.Manifest.variant === "electron" ? "desktop" : "browser";
@@ -102,11 +104,7 @@ const Worker = "/Worker.js";
 				import "@codeeditorland/worker/Target/Worker/Register.js";
 			</script>
 
-			{RestBundlePresent ? (
-				<ManifestWorkbench />
-			) : (
-				<BrowserProxyWorkbench />
-			)}
+			<Workbench />
 		</Fragment>
 	) : (
 		<Fragment>
@@ -123,11 +121,7 @@ const Worker = "/Worker.js";
 				src={Bust("/Worker/Register.js")}
 				defer
 			/>
-			{RestBundlePresent ? (
-				<ManifestWorkbench />
-			) : (
-				<BrowserProxyWorkbench />
-			)}
+			<Workbench />
 		</Fragment>
 	)}
 </Layout>

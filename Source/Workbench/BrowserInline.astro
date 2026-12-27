@@ -1,0 +1,25 @@
+---
+/**
+ * # BrowserInline.astro: non-bundled Browser shell's inline boot scripts.
+ *
+ * Used by `pages/index.astro` only when the build selects the non-bundled
+ * Browser workbench (`__LAND_WORKBENCH_TYPE__ === "Browser"`, not bundled and
+ * not manifest mode). Kept as its own component so its scripts enter the Vite
+ * graph only for that build instead of every page.
+ */
+import { Bust } from "../Function/Shared";
+---
+
+<Fragment>
+	<script type="module">
+		const { default: InstallHost } =
+			await import("../Function/Sky/Bridge/Function/InstallHost.js");
+
+		InstallHost();
+	</script>
+	<script
+		is:inline
+		type="module"
+		src={Bust("/Static/Application/vs/code/browser/workbench/workbench.js")}
+	/>
+</Fragment>

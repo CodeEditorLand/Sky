@@ -8,12 +8,20 @@ import TauriInvoke from "../../../Function/Polyfill/Tauri/Function/TauriInvoke.j
 
 import type InvokeFn from "../Type/InvokeFn.js";
 
+declare const __LAND_TAURI__: boolean | undefined;
+
 /** Poll `TauriInvoke()` until the bridge appears or the budget expires. */
 export default async (
 	TimeoutMs = 5000,
 
 	IntervalMs = 25,
 ): Promise<InvokeFn | undefined> => {
+	// Non-Tauri builds have no bridge to wait for: resolve immediately instead
+	// of polling for the whole timeout budget.
+	if (typeof __LAND_TAURI__ !== "undefined" && !__LAND_TAURI__) {
+		return undefined;
+	}
+
 	let Call = TauriInvoke();
 
 	if (Call) return Call;

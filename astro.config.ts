@@ -44,16 +44,35 @@ import { ResolveDefines } from "../Wind/Source/Configuration/Defines";
 // profile/overlay/catalog tables it reads, or the route validator at startup.
 import ResolveRoute from "../Wind/Source/Configuration/Route/Resolve/ResolveRoute";
 
+// Generated prefix → tier-capability mirror; projected against the resolved
+// route tiers into the static `__LAND_ROUTE_TIER__` table.
+import { ChannelRouteTier } from "../Wind/Source/IPC/ChannelRouteMap";
+
+// Generated complete prefix → tier dispatch helper (capability projection plus
+// the Mountain-owned pins), shared with the knowledge DCE machine
+// (`Script/KnowledgeDce.mjs`) so `__LAND_ROUTE_DISPATCH__` and the machine's
+// `RouteDispatch` plan cannot drift.
+import { RouteDispatchOf } from "../Wind/Source/Service/TauriMainProcessService/Tier/Generated/RouteDispatch";
+
+// Generated channel registry; its wire values own the route-prefix list
+// projected into the static `__LAND_ROUTE_PREFIXES__` define.
+import Channel from "../Wind/Source/IPC/Channel";
+
 // -----------------------------------------------------------------------------
 // IMPORT CONTEXT & TRIGGER DEBUG LOGGING
 // -----------------------------------------------------------------------------
 import { Host, Link, On } from "./Source/Function/Debug";
 
 import {
+	Active,
+	BundledVariantFor,
 	BundledPages,
+	BundleOn,
 	Canonical,
 	PackForRoute,
 	PackList,
+	PagesFor,
+	WorkbenchTypeOf,
 } from "./Source/Shell/RouteShell";
 
 import { CopyRestBundle, ReadRestBundle } from "./Source/Function/RestBundle";
@@ -69,11 +88,74 @@ const RestBundleState = ReadRestBundle();
 // first browser module evaluation.
 const BakedRoute = ResolveRoute(process.env);
 
-// Optional build-time shim level. When the build names `TierShim`, Wind's
-// `Shim/Gate/Level.ts` reads this define directly so a `None` level folds
-// `IsEnabled` to false and the shim modules tree-shake out. Left undefined
-// when unset so the route-derived fallback keeps working.
-const BakedTierShim = (process.env["TierShim"] ?? "").trim();
+// Build-time shim level: the route record already merges `TierShim` (env and
+// overlay delta) over the defaults, so bake the resolved value. Always emitted
+// so `Shim/Gate/Level.ts` is a literal even when unset (`None`), which lets
+// Rollup drop the Shim/{EventInterceptor,AsyncProxy,QuickInputRedirect}
+// modules and their dynamic imports.
+const BakedTierShim = (BakedRoute.Tiers["Shim"] ?? "None").trim() || "None";
+
+// -----------------------------------------------------------------------------
+// BUILD-TIME PAGE / LAYOUT SELECTION DEFINES
+// -----------------------------------------------------------------------------
+// Sky's pages and Shell layouts branch on which shell, workbench layout and
+// bundled pack this build emits. Those branches used to read runtime helpers
+// over statically imported `.astro` components, so every layout's `<script>`
+// graph entered the Rollup build for every profile. The values below are pure
+// functions of the build environment: baking them as literal defines lets the
+// bundler fold the inactive branches and drop the dead dynamic imports (and
+// the chunks they would have produced).
+const BakedVariant = Active(process.env);
+
+const BakedBundle = BundleOn(process.env);
+
+const BakedWorkbenchType = WorkbenchTypeOf(BakedVariant);
+
+const BakedBundledVariant = RestBundleState
+	? null
+	: BundledVariantFor(BakedVariant, process.env);
+
+const BakedPages = PagesFor(process.env);
+
+// Static route-prefix → tier table: `_RouteTier.ts` would otherwise build it
+// from `ChannelRouteTier` + the resolved route tiers at module load.
+const BakedRouteTier: Record<string, string> = Object.fromEntries(
+	Object.entries(ChannelRouteTier).map(([Prefix, Capability]) => [
+		Prefix,
+
+		BakedRoute.Tiers[Capability] ?? "Mountain",
+	]),
+);
+
+// Static route-prefix set for `IPC/ChannelRoute.ts`: the generated `Channel`
+// registry is otherwise walked at module load just to collect these prefixes.
+const BakedRoutePrefixes = [
+	...new Set(
+		Object.values(Channel).map((Wire) =>
+			Wire.slice(0, Wire.indexOf(":")),
+		),
+	),
+];
+
+const PageKeys = [
+	"Browser",
+	"BrowserProxy",
+	"Electron",
+	"Mountain",
+	"Node",
+	"Bundled/Browser",
+	"Bundled/Electron",
+	"Bundled/Sessions",
+	"Bundled/Workbench",
+	"Mountain/WebviewHost",
+] as const;
+
+const PageDefines: Record<string, string> = Object.fromEntries(
+	PageKeys.map((Key) => [
+		`__LAND_PAGE_${Key.toUpperCase().replace(/[^A-Z0-9]/g, "_")}__`,
+		JSON.stringify(BakedPages.includes(Key)),
+	]),
+);
 
 // PlayForm plugins load by a runtime specifier: a static `import("@playform/...")`
 // is followed by Vite's config bundler into the plugin package's TypeScript
@@ -879,11 +961,12 @@ export default defineConfig({
 			transformer: "postcss",
 		},
 
-		// Tier:*:Resolution 🟢 Primary - mirror every Tier* env var into
-		// `import.meta.env.Tier<Capability>` so Wind's Utility/Tier.ts
-		// sees the same values Cocoon does. Vite substitutes these at
-		// build time; missing values fall through to Utility/Tier.ts's
-		// PascalCase defaults.
+		// Compile-time vocabulary: `ResolveDefines` (the Rust define table) plus
+		// the build-resolved Wind route (`__LAND_ROUTE__`, `__LandTier_*__`),
+		// the resolved Tier table (`import.meta.env.Tier<Capability>`), the
+		// precomputed route-prefix tables and the shell/workbench/page
+		// selection defines. Every value is a literal so Vite folds the
+		// corresponding runtime branches and tree-shakes the dead ones.
 		//
 		// Atom N2: additionally mirror `Render` so Sky's
 		// Electron/BrowserProxy bootstrap can drop the Wind import chain
@@ -907,10 +990,56 @@ export default defineConfig({
 			// client bundle, so `WindRoute.ts` never calls `ResolveRoute()` at
 			// runtime and the resolver tables are dead-code eliminated.
 			__LAND_ROUTE__: JSON.stringify(BakedRoute),
-			// Direct shim-level define for Wind's `Shim/Gate/Level.ts`.
-			...(BakedTierShim.length > 0
-				? { __LandTier_Shim__: JSON.stringify(BakedTierShim) }
-				: {}),
+			// Direct shim-level define for Wind's `Shim/Gate/Level.ts` and
+			// `ShimLevelOf`; `None` folds `IsEnabled` to false and removes
+			// the shim modules from the bundle.
+			__LandTier_Shim__: JSON.stringify(BakedTierShim),
+			// Build-time shell/workbench/page selection. Pages and Shell
+			// layouts compare these literals so only the active variant's
+			// module graph (and its scripts) enters Rollup.
+			__LAND_SHELL__: JSON.stringify(BakedRoute.Shell),
+
+			__LAND_TAURI__: JSON.stringify(BakedRoute.Shell === "Tauri"),
+
+			__LAND_BUNDLE__: JSON.stringify(BakedBundle),
+
+			__LAND_WORKBENCH_TYPE__: JSON.stringify(BakedWorkbenchType),
+
+			__LAND_BUNDLED_VARIANT__: JSON.stringify(BakedBundledVariant),
+
+			__LAND_REST_BUNDLE__: JSON.stringify(RestBundleState !== null),
+
+			...PageDefines,
+			// Per-capability tier literals for Wind's `_TierIPC`/`_TierWebSocket`
+			// (`__LandTier_<Capability>__` matches the token vocabulary Cocoon's
+			// `CocoonTierDefine` uses) and the precomputed prefix → tier table
+			// for `_RouteTier.ts`. `Shim` is emitted above as
+			// `__LandTier_Shim__`; absent/empty values keep the runtime fallback.
+			...Object.fromEntries(
+				Object.entries(BakedRoute.Tiers)
+					.filter(
+						([Capability, Value]) =>
+							Capability !== "Shim" &&
+							typeof Value === "string" &&
+							Value.length > 0,
+					)
+					.map(([Capability, Value]) => [
+						`__LandTier_${Capability}__`,
+						JSON.stringify(Value),
+					]),
+			),
+
+			__LAND_ROUTE_TIER__: JSON.stringify(BakedRouteTier),
+
+			// Complete prefix → tier dispatch table, Mountain-owned pins included.
+			// Wind's `_ResolveTierForRoute.ts` reads it directly so the per-call
+			// pin check and `_RouteTier` projection fold away; the generated
+			// helper is the same projection the knowledge DCE plan records.
+			__LAND_ROUTE_DISPATCH__: JSON.stringify(
+				RouteDispatchOf(BakedRoute.Tiers),
+			),
+
+			__LAND_ROUTE_PREFIXES__: JSON.stringify(BakedRoutePrefixes),
 			// Manifest mode: the manifest runtime URLs are baked as literals so
 			// `Workbench/Manifest.astro` can build the entry URL at runtime
 			// without Vite/Rollup resolving it. Modules mode keeps inert
@@ -931,19 +1060,21 @@ export default defineConfig({
 			__LAND_REST_BUNDLE_VARIANT__: JSON.stringify(
 				RestBundleState?.Manifest.variant ?? "",
 			),
-			// Tier:*:Resolution 🟢 Primary - mirror every Tier* env var into
-			// `import.meta.env.Tier<Capability>` so Wind's Utility/Tier.ts
-			// sees the same values Cocoon does. The Tier* names are dynamic
-			// (`TierEnvironment.sh` owns the list), so they cannot live in the
-			// static table.
+			// Tier:*:Resolution 🟢 Primary - bake the RESOLVED tier table
+			// (`BakedRoute.Tiers`: generated defaults merged with `Tier*` env
+			// values and overlay deltas) as `import.meta.env.Tier<Capability>`
+			// literals. Wind's Utility/Tier.ts reads `import.meta.env.TierX`
+			// directly, so every `Pick` folds to its literal and production
+			// bundles carry no runtime tier deduction. The key set is the
+			// static `Tier` table, not a scan of `process.env`; dev-only
+			// `globalThis.__LandTiers` injection stays gated by `__DEV__` in
+			// Utility/Tier.ts.
 			...Object.fromEntries(
-				Object.entries(process.env)
-					.filter(([Key]) => Key.startsWith("Tier"))
-					.map(([Key, Value]) => [
-						`import.meta.env.${Key}`,
+				Object.entries(BakedRoute.Tiers).map(([Capability, Value]) => [
+					`import.meta.env.Tier${Capability}`,
 
-						JSON.stringify(Value),
-					]),
+					JSON.stringify(Value),
+				]),
 			),
 		},
 

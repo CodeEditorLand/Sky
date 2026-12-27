@@ -13,7 +13,7 @@
  * - `Terminal.createTerminal` is wrapped once: VS Code's `IShellLaunchConfig` carries `executable` / `args` / `cwd` / `env`, while Mountain's `localPty:createProcess` -> `TerminalStateDTO::Create` reads `shellPath` / `shellArgs` / `cwd` / `env`. Without translation Mountain ignores the executable and argument list and spawns the default shell with no command, so a task terminal would never run its command line. The wrapper copies `executable` -> `shellPath`, `args` -> `shellArgs` (arrays copied; a Windows joined string is split quote-aware into argv tokens), normalizes a URI `cwd` to its `fsPath` string and normalizes `env` to a string map (`null`/`undefined` entries dropped) so the task command, working directory and environment reach Mountain's create payload, leaving `customPtyImplementation`, extension terminals and already-adapted configs untouched. It never mutates the caller's object. Because `__CEL_SERVICES__.Terminal` is VS Code's delayed-service `Proxy` (`InstantiationService`), whose `get` caches `obj[key].bind(obj)` on its target and whose `set` writes the underlying instance, the wrapper first deletes the cached `createTerminal` entry from the proxy target and then assigns the wrapper through `set`; without that, reads keep returning the cached bound original and the adapter is inert.
  * - Task lifecycle: `ITaskService.onDidStateChange` is subscribed once. `Start` sends `cocoon:notify` `ExtHostTaskService$onDidStartTask` with `[executionDTO, terminalId, definitionDTO]` (three elements so Cocoon's `startId` defaults to the execution id), `ProcessStarted` -> `$onDidStartTaskProcess` `{ id, processId }`, `ProcessEnded` -> `$onDidEndTaskProcess` `{ id, exitCode }`, `End`/`Terminated` (deduplicated per task+terminal) -> `$onDidEndTask` `[executionDTO]` plus a `sky://task/completed` Tauri event (`plugin:event|emit` `{ exitCode, id: 0, name, state: "ended", taskId }`), and `ProblemMatcherStarted`/`ProblemMatcherEnded`/`ProblemMatcherFoundErrors` -> `$onDidStartTaskProblemMatchers` / `$onDidEndTaskProblemMatchers`. The execution/task DTOs mirror vanilla `MainThreadTask` (`TaskDTO.from`: `_id`, `name`, `definition`, `source`, runtime `execution`, `presentationOptions`, `isBackground`, `problemMatchers`, `hasDefinedMatchers`, `runOptions`, `group`, `detail`) so Cocoon's `ExtHostTask.$onDidStartTask` revives a valid `vscode.Task` and fires `vscode.tasks.onDidStartTask` / `onDidEndTask` / process and problem-matcher events. `sky://task/completed` is emitted from the renderer through Tauri's event plugin (the capability grants `core:event:allow-emit`), so Sky's own `sky://task/completed` listener (`InstallDeadChannelListeners`) relays `cel:task:completed` exactly once; when Tauri emit is unavailable or rejects, the bridge relays `cel:task:completed` directly instead.
  * - Custom-execution provider tasks mirror vanilla `MainThreadTask`: `CustomExecutionAccepted` (or `Start` for a task whose runtime is `CustomExecution`) reserves one start per workbench task, sends `ExtHostTaskService$onWillStartTask` with `[taskId, startId]`, and passes that `startId` as the fourth `$onDidStartTask` argument; `CustomExecutionFinished`/`End`/`Terminated` ends the reservation through `$onDidEndTask` `[executionDTO, startId]` (once per run). JSON shell/process tasks keep the three-argument start and execution-id end shape.
- * - Re-runs are idempotent: flags live on the service / terminal instances (`__CEL_TASK_BOOTSTRAP__`, `__CEL_TASK_LAUNCH_ADAPTED__`, `__CEL_TASK_RECONNECT_SCHEDULED__`), and installation retries until `__CEL_SERVICES__` is published (immediate, `cel:services-ready`, and a bounded 500 ms timer).
+ * - Re-runs are idempotent: flags live on the service / terminal instances (`__CEL_TASK_BOOTSTRAP__`, `__CEL_TASK_LAUNCH_ADAPTED__`, `__CEL_TASK_RECONNECT_SCHEDULED__`), and installation retries through the shared keyed retry queue until `__CEL_SERVICES__` is published (immediate, ready events, and a bounded 500 ms timer).
  * - `MUST NOT` throw: every service access, wrapper and reverse request is guarded; a missing service leaves the bridge untouched for the next retry.
  *
  * ## Limits
@@ -33,6 +33,8 @@ import { HostInvoke } from "../../Polyfill/Host.js";
 import { TauriInvoke } from "../../Polyfill/Tauri.js";
 
 import { Relay } from "./Relay.js";
+
+import { CreateKeyedRetryQueue } from "./ServiceReadiness.js";
 
 /** Workbench services bag shape used by this installer. */
 type ServicesBag = Record<string, any>;
@@ -1341,8 +1343,6 @@ export default async (_Dependencies?: {
 }): Promise<void> => {
 	let Installed = false;
 
-	let Attempts = 0;
-
 	const TryInstall = (): boolean => {
 		if (Installed) return true;
 
@@ -1357,23 +1357,13 @@ export default async (_Dependencies?: {
 
 	if (TryInstall()) return;
 
-	const Retry = (): void => {
-		if (Installed || Attempts >= 20) return;
+	const RetryQueue = CreateKeyedRetryQueue<boolean>({
+		TryApply: () => TryInstall(),
 
-		Attempts += 1;
+		RetryMs: 500,
 
-		if (!TryInstall()) {
-			setTimeout(Retry, 500);
-		}
-	};
+		MaxRetries: 20,
+	});
 
-	try {
-		window.addEventListener("cel:services-ready", () => {
-			TryInstall();
-		});
-	} catch {
-		/* swallow - no window in a worker */
-	}
-
-	setTimeout(Retry, 500);
+	RetryQueue.Set("task-service-bootstrap", true);
 };

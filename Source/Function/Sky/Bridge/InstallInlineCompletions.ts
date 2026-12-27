@@ -5,7 +5,7 @@
  *
  * ## Contract
  *
- * - `InstallInlineCompletions({ GetServices, Invoke }) -> Promise<void>`: registers a provider for `{ exclusive: false, language: "*" }` on `Services.LanguageFeatures.inlineCompletionsProvider`; when that service or its `register` is absent at install, retries once on `cel:services-ready`.
+ * - `InstallInlineCompletions({ GetServices, Invoke }) -> Promise<void>`: registers a provider for `{ exclusive: false, language: "*" }` on `Services.LanguageFeatures.inlineCompletionsProvider`; when that service or its `register` is absent at install, retries once on the next workbench readiness event (`cel:services-ready` / `cel:workbench-ready`).
  * - `provideInlineCompletions(<Model>, <Position>, <Context>, <Token>)`: invokes `MountainIPCInvoke` with method `language:provideInlineCompletions` and one positional `{ uri, position: { line, character }, context: { triggerKind, selectedSuggestionInfo, requestId }, requestId }` (0-based line and character). A unique `requestId` is minted and `language:cancelRequest` is sent when the token cancels; Mountain binds the context `requestId` around the provider forward so the in-flight ghost-text request is cancelled.
  * - `MUST` preserve the extHost list/item identifiers (`pid`, `idx`) and the `_providerHandle` Mountain annotated on each item on the returned Monaco `InlineCompletions`/items so `disposeInlineCompletions`, `handleItemDidShow`, `handlePartialAccept`, `handleEndOfLifetime`, `handleRejection`, `setModelId` and `setProviderOption` can address the exact extension-host provider list.
  * - `disposeInlineCompletions(completions, reason)` MUST forward `language:freeInlineCompletionsList` with `{ handle, pid, reason }`; the `handle*` callbacks MUST forward `language:handleInlineCompletionDidShow`/`PartialAccept`/`EndOfLifetime`/`Rejection`; `setModelId`/`setProviderOption` MUST forward `language:handleInlineCompletionSetCurrentModelId`/`SetProviderOption` using the last observed provider handle.
@@ -20,7 +20,7 @@
  * - The list-level `commands`, `enableForwardStability`, `suppressSuggestions`, `keepOnSelectionChange` and `pid`/`_providerHandle` fields are forwarded when Mountain's reply carries them (Mountain's `language:provideInlineCompletions` wrapper forwards the whole annotated reply). List-level `commands` entries are normalized to Monaco's `{ command, icon }` shape and a per-item command is normalized to `{ id, title, ... }` whether Mountain sent the vanilla API shape or the extHost `ICommandDto`.
  * - `setModelId`/`setProviderOption` use the last provider handle observed in a provide response; only the latest issued provide request may update that handle, so an out-of-order older response cannot regress it. Before any response they are ignored because Monaco's wildcard provider has no per-extension handle.
  * - A cancelled request still discards the eventual response; Mountain cancels the sidecar forward through `language:cancelRequest` rather than the renderer aborting the invoke.
- * - The unification-state relay is best-effort: a missing service is retried on `cel:services-ready`, a failed `cocoon:notify` is ignored, and a state that is not an object is skipped.
+ * - The unification-state relay is best-effort: a missing service is retried on workbench readiness events, a failed `cocoon:notify` is ignored, and a state that is not an object is skipped.
  */
 
 import { OnServicesReady } from "./ServiceReadiness.js";

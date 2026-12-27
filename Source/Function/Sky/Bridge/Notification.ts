@@ -92,13 +92,13 @@ export const ResolveActionLabel = (
 };
 
 /** Static text-to-level table for wire severity strings (`Error=3`, `Warning=2`, `Info=1`). */
-const SEVERITY_LEVELS: Readonly<Record<string, number>> = Object.freeze({
+const SEVERITY_LEVELS: { [Key: string]: number } = {
 	error: 3,
 
 	warn: 2,
 
 	warning: 2,
-});
+};
 
 /**
  * VS Code `Severity` numeric value (`Ignore=0`, `Info=1`, `Warning=2`,
@@ -114,12 +114,11 @@ export const SeverityLevelOf = (Value: unknown): number => {
 };
 
 /** Static level-to-dialog-type table (`IDialogService.prompt.type`). */
-const SEVERITY_NAMES: Readonly<Record<number, "error" | "warning" | "info">> =
-	Object.freeze({
-		2: "warning",
+const SEVERITY_NAMES: { [Key: number]: "error" | "warning" | "info" } = {
+	2: "warning",
 
-		3: "error",
-	});
+	3: "error",
+};
 
 /**
  * Dialog prompt type for a wire severity or numeric level: `3` -> `error`,

@@ -32,7 +32,8 @@ import TelemetryBridge from "../TelemetryBridge.astro";
 	<script type="module">
 		// Install the route-selected host seam before the preload/workbench boot
 		// so Wind's config/IPC calls use Tauri, gRPC or the browser host per route.
-		const { InstallHost } = await import("../../Function/Sky/Bridge.js");
+		const { default: InstallHost } =
+			await import("../../Function/Sky/Bridge/Function/InstallHost.js");
 		InstallHost();
 
 		// 1. Wind Preload - must complete first (sets window.vscode).
@@ -56,8 +57,8 @@ import TelemetryBridge from "../TelemetryBridge.astro";
 		//    `await import()` by this point, so consumers wire up before
 		//    the workbench starts pumping events to empty listeners.
 		try {
-			const { InstallSkyBridge } =
-				await import("../../Function/Sky/Bridge.js");
+			const { default: InstallSkyBridge } =
+				await import("../../Function/Sky/Bridge/Function/InstallSkyBridge.js");
 			await InstallSkyBridge();
 			performance.mark("land:electron:skybridge:installed");
 		} catch (Error) {

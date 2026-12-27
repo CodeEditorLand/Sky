@@ -387,15 +387,25 @@ export const CreateServiceGate = <T = any>(
 
 		const Ready = IsReady();
 
-		if (Ready && (Pending.length === 0 || Key !== undefined)) {
-			const Existing =
-				Key !== undefined
-					? Pending.find((Entry) => Entry.Key === Key)
-					: undefined;
+		if (Ready && Key !== undefined) {
+			// Keyed gates (statusbar latest-per-id, per-channel service calls)
+			// always attempt the current call now; a success supersedes any
+			// older queued call for the same key.
+			if (Apply() !== false) {
+				for (let Index = Pending.length - 1; Index >= 0; Index -= 1) {
+					if (Pending[Index]!.Key === Key) Pending.splice(Index, 1);
+				}
 
-			if (!Existing) {
-				if (Apply() !== false) return;
+				if (Pending.length === 0) {
+					StopTimer();
+
+					DisarmListeners();
+				}
+
+				return;
 			}
+		} else if (Ready && Pending.length === 0) {
+			if (Apply() !== false) return;
 		}
 
 		Enqueue(Apply, Key);

@@ -32,7 +32,9 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 	<script type="module">
 		import { TauriInvoke } from "../Function/Polyfill/Tauri.js";
 
-		import { InstallHost, ResolveHost } from "../Function/Sky/Bridge.js";
+		import InstallHost from "../Function/Sky/Bridge/Function/InstallHost.js";
+
+		import ResolveHost from "../Function/Sky/Bridge/Function/ResolveHost.js";
 
 		InstallHost();
 
@@ -169,7 +171,8 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 	<script type="module">
 		performance.mark("land:mountain:workbench:start");
 		try {
-			const { InstallHost } = await import("../Function/Sky/Bridge.js");
+			const { default: InstallHost } =
+				await import("../Function/Sky/Bridge/Function/InstallHost.js");
 
 			InstallHost();
 

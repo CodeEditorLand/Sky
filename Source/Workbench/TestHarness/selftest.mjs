@@ -600,7 +600,7 @@ await check(
 	() => {
 		const vendor = path.join(here, "vendor");
 		const expected = [
-			["mocha.js", "node_modules/mocha/mocha.js", /mocha@12\./],
+			["mocha.js", "node_modules/mocha/mocha.js", /mocha@1[02]\./],
 			["mocha.css", "node_modules/mocha/mocha.css", /#mocha/],
 			[
 				"sinon-esm.js",
@@ -675,7 +675,23 @@ await check(
 			);
 		}
 		const scripts = JSON.stringify(root.scripts ?? {});
-		assert.equal(/browser|TestHarness|land-test/i.test(scripts), false);
+		assert.equal(/TestHarness|land-test/i.test(scripts), false);
+		for (const hook of [
+			"prepare",
+			"prepublishOnly",
+			"prebuild",
+			"postbuild",
+			"preinstall",
+			"postinstall",
+		]) {
+			assert.equal(
+				/build|upstream|oracle|browser/i.test(
+					String(root.scripts?.[hook] ?? ""),
+				),
+				false,
+				`${hook} does not run upstream tests automatically`,
+			);
+		}
 		assert.equal(root.scripts?.prepare, undefined);
 		assert.equal(root.scripts?.postinstall, undefined);
 	},

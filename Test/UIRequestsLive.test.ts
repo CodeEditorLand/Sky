@@ -388,7 +388,7 @@ describe("message option hints", () => {
 		}
 
 		const Source = Read(
-			"Element/Sky/Source/Function/Sky/Bridge/InstallUIRequests.ts",
+			"Element/Sky/Source/Function/Sky/Bridge/Notification.ts",
 		);
 
 		for (const Marker of [

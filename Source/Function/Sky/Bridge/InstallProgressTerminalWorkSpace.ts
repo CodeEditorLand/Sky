@@ -16,12 +16,12 @@
  * - `TerminalData` whose string contains `\x1b]633;` is scanned for OSC 633 `A`/`B`/`C`/`D`/`E`/`P` sequences and reported through `MountainIPCInvoke` methods `localPty:setShellIntegrationActive`, `localPty:setInteracted`, `localPty:setCwd`, `localPty:shellExecutionStart` and `localPty:shellExecutionEnd`.
  * - `WorkSpacesChanged` relays `cel:workspaces:changed` with `{ added, folders, removed }`.
  * - `MUST NOT` let a handler throw: every service access and Tauri call is wrapped and failures are swallowed.
- * - `MUST` wire `__CEL_SERVICES__.Terminal.onDidChangeActiveInstance` (sending `localPty:setActive` with the instance id or `null`) immediately when the service exists, else once on `cel:services-ready`.
+ * - `MUST` wire `__CEL_SERVICES__.Terminal.onDidChangeActiveInstance` (sending `localPty:setActive` with the instance id or `null`) immediately when the service exists, else once on the next workbench readiness event (`cel:services-ready` / `cel:workbench-ready`).
  *
  * ## Limits
  *
  * - Does not validate payload shapes: fields are read through casts and may be `undefined`.
- * - The `cel:services-ready` retry listeners are registered with `{ once: true }` and remove themselves when they fire; the `onDidChangeActiveInstance` subscription stays for the page lifetime because the bridge has no uninstall path.
+ * - The workbench-readiness retry listeners go through the shared `OnServicesReady` helper (once by default) and remove themselves when they fire; the `onDidChangeActiveInstance` subscription stays for the page lifetime because the bridge has no uninstall path.
  * - `IntegrationActivated`, `InteractedTerminals` and `InflightExecution` are sticky per terminal id while it is live and are cleared by `ForgetTerminalState` on `TerminalExit`; other terminal tracking is best effort for the page lifetime.
  * - Buffers an OSC 633 sequence split across terminal data chunks only when the chunk ends inside an unterminated `\x1b]` sequence (up to 8 KB); a tail larger than that is dropped rather than buffered. A `633;D` without an exit code still reports `-1`.
  * - `refreshProperty` throws and `updateProperty` resolves without effect, matching vanilla `extHostTerminalService.ts`, which rejects `refreshProperty` for extension-owned terminals; `sendSignal`/`setUnicodeVersion` are no-ops.

@@ -6,6 +6,12 @@ declare global {
 	/** Rest workbench file root (manifest runtime root in manifest mode). */
 	var _VSCODE_FILE_ROOT: string | undefined;
 
+	/**
+	 * Rest builtin-extension root (`<origin>/Static` in the bundled shell):
+	 * the directory holding `extensions.manifest.json` and `extensions/`.
+	 */
+	var __LAND_BUILTIN_EXTENSIONS_ROOT__: string | undefined;
+
 	/** Rest workbench product descriptor injected into the page. */
 	var _VSCODE_PRODUCT_JSON: Record<string, unknown> | undefined;
 

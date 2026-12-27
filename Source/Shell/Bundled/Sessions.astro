@@ -6,12 +6,17 @@
  */
 
 import Layout from "../../Function/Markup/Base.astro";
-import { ReadRestBundle } from "../../Function/RestBundle";
-import ManifestWorkbench from "../../Workbench/Manifest.astro";
 import { PackList } from "../RouteShell";
 
 const BundledList = PackList();
-const RestBundlePresent = ReadRestBundle() !== null;
+
+// Build-time layout pruning: the manifest layout is imported only in manifest
+// mode (`__LAND_REST_BUNDLE__` is a define literal).
+const RestBundlePresent = __LAND_REST_BUNDLE__;
+
+const ManifestWorkbench = __LAND_REST_BUNDLE__
+	? (await import("../../Workbench/Manifest.astro")).default
+	: null;
 
 const BundledSessionsLayout =
 	!RestBundlePresent && BundledList.includes("sessions")

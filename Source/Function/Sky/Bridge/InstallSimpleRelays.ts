@@ -9,7 +9,7 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
  *
  * - `default(<Dependencies>) -> Promise<void>`: registers every channel in `Relays` and awaits each `Register` call.
  * - `MUST` re-dispatch each payload as a `cel:*` DOM `CustomEvent`; lifecycle phase changes are normalised to `{ phase: <number> }`.
- * - `NotificationShow` also calls `__CEL_SERVICES__.Notification.notify` with a numeric severity; a payload whose `options.modal` is true renders through `__CEL_SERVICES__.Dialog.prompt` with `options.detail` instead. A blank/missing message uses the detail as the body, else `FIDDEE needs your attention.`; the detail is only attached as the secondary text when a non-empty message exists, so it is never shown twice. `LanguagesSetDocumentLanguage` calls `Monaco.editor.setModelLanguage`; `LanguageConfigure` calls `Monaco.languages.setLanguageConfiguration`.
+ * - `NotificationShow` relays `cel:notification:show` and then delegates to the shared `Notification.ts` `DispatchNotificationShow`: `__CEL_SERVICES__.Notification.notify` with a numeric severity and normalized source, a modal payload rendered through `__CEL_SERVICES__.Dialog.prompt` with `options.detail` instead, and the shared DOM toast fallback when the workbench service is unavailable. A blank/missing message uses the detail as the body, else `FIDDEE needs your attention.`; the detail is only attached as the secondary text when a non-empty message exists, so it is never shown twice. `LanguagesSetDocumentLanguage` calls `Monaco.editor.setModelLanguage`; `LanguageConfigure` calls `Monaco.languages.setLanguageConfiguration`.
  * - `DialogOpen` / `DialogSave` answer Mountain's `{ nonce, args }` (WindowUI) and `{ RequestIdentifier, Payload: { args } }` (UserInterfaceProvider) UI requests. They map the dialog options (`title`, `defaultUri`/`defaultPath`, `filters` map/array or `filterList`, `canSelectFiles`/`canSelectFolders`/`canSelectMany` or Electron `properties`, `openLabel`/`saveLabel`) onto the workbench `__CEL_SERVICES__.FileDialog.showOpenDialog` / `showSaveDialog` (or `FileDialogService`) and resolve the pending request with the chosen path array (or `[]`) and path string (or `null`). When the workbench service is unavailable or throws, they invoke `dialog:showOpenDialog` / `dialog:showSaveDialog` through `MountainIPCInvoke` with the normalized options; a failed invoke reports through `ToMountain` and still resolves the request so the caller never hangs.
  * - `TreeViewReveal` only relays `cel:tree-view:reveal`; `Bridge.ts` owns the `sky://tree-view/reveal` registration and opens the view, and `InstallTreeView` reveals the item from the DOM event.
  * - `NotificationProgressBegin`, `NotificationProgressUpdate` and `NotificationProgressEnd` are intentionally absent: `InstallProgressTerminalWorkSpace` owns those channels and routes them into the workbench progress handlers.
@@ -19,7 +19,7 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
  *
  * ## Limits
  *
- * - Does not handle notification actions or progress cancellation.
+ * - Does not resolve notification actions (those travel on `sky://ui/show-message-request`) or progress cancellation.
  * - Does not guarantee that a DOM listener exists for any `cel:*` event.
  * - The native dialog fallback depends on a Tauri invoke; a missing bridge reports through `ToMountain` and resolves the pending request with `[]`/`null` so the caller is never left waiting. The workbench `IFileDialogService` path converts URI results to filesystem paths, so non-file (remote) URIs degrade to their `path` text.
  * - `openLabel`/`saveLabel` reach the workbench `IFileDialogService` (which maps them to Electron `buttonLabel`), but Mountain's native dialog handlers ignore `buttonLabel` because `tauri-plugin-dialog` has no button-label API; the platform default button text remains.
@@ -30,12 +30,7 @@ import { Invoke, InvokeMountain } from "../../Polyfill/Tauri.js";
 
 import ToMountain from "./Diagnostic.js";
 
-import {
-	FirstNotificationSource,
-	ResolveMessageDetail,
-	ResolveMessageText,
-	SeverityLevelOf,
-} from "./Notification.js";
+import { DispatchNotificationShow } from "./Notification.js";
 
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
@@ -61,94 +56,7 @@ const NotificationShowHandler: Handler = (Payload: any): void => {
 	// `vscode.window.showInformationMessage(...)` without action buttons
 	// actually surface a notification - the prior CustomEvent-only relay
 	// reached no UI surface in production.
-	try {
-		const Svc = (globalThis as any).__CEL_SERVICES__?.Notification;
-
-		const Severity = SeverityLevelOf(
-			Payload?.severity ?? Payload?.Severity,
-		);
-
-		const Options = Payload?.options ?? Payload?.Options ?? Payload ?? {};
-
-		const Modal =
-			Options?.modal ??
-			Options?.Modal ??
-			Options?.options?.modal ??
-			Payload?.modal ??
-			Payload?.Modal ??
-			false;
-
-		const Detail =
-			Options?.detail ??
-			Options?.Detail ??
-			Options?.options?.detail ??
-			Payload?.detail ??
-			Payload?.Detail;
-
-		const RawMessage =
-			Payload?.message ?? Payload?.Message ?? Payload?.text ?? "";
-
-		const Message = ResolveMessageText(RawMessage, Detail);
-
-		// A detail-only payload promotes the detail to the body above; it must
-		// not also be passed as the secondary detail text.
-		const ExtraDetail = ResolveMessageDetail(RawMessage, Detail);
-
-		const Source = FirstNotificationSource(
-			Payload?.source,
-
-			Payload?.Source,
-
-			Options?.source,
-
-			Options?.Source,
-
-			Payload?.extension,
-		);
-
-		const DialogSvc =
-			(globalThis as any).__CEL_SERVICES__?.Dialog ??
-			(globalThis as any).__CEL_SERVICES__?.DialogService;
-
-		if (
-			Modal === true &&
-			DialogSvc &&
-			typeof DialogSvc.prompt === "function"
-		) {
-			const Prompt: Record<string, unknown> = {
-				message: Message,
-
-				type:
-					Severity === 3
-						? "error"
-						: Severity === 2
-							? "warning"
-							: "info",
-			};
-
-			if (ExtraDetail !== undefined) {
-				Prompt["detail"] = ExtraDetail;
-			}
-
-			try {
-				void Promise.resolve(DialogSvc.prompt(Prompt)).catch(() => {});
-
-				return;
-			} catch {
-				/* fall through to the notification */
-			}
-		}
-
-		Svc?.notify?.({
-			message: Message,
-			severity: Severity,
-			silent: Payload?.silent === true,
-			source: Source,
-			sticky: Payload?.sticky === true,
-		});
-	} catch {
-		/* swallow - notification service may not be live yet */
-	}
+	DispatchNotificationShow(Payload);
 };
 
 /** Resolve one pending Mountain UI request (`ResolveUIRequest` Tauri command). */

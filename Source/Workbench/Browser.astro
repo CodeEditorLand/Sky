@@ -8,7 +8,8 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 	<TelemetryBridge />
 
 	<script type="module">
-		const { InstallHost } = await import("../Function/Sky/Bridge.js");
+		const { default: InstallHost } =
+			await import("../Function/Sky/Bridge/Function/InstallHost.js");
 
 		InstallHost();
 	</script>

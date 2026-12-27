@@ -1296,40 +1296,40 @@ export default async (Dependencies: {
 	};
 
 	/** Stable key for a workbench URI in the multi-document highlight map. */
-	const URIKeyOf = (Uri: any): string => {
-		if (Uri === null || Uri === undefined) return "";
+	const URIKeyOf = (URI: any): string => {
+		if (URI === null || URI === undefined) return "";
 
 		try {
 			if (
-				typeof Uri.toString === "function" &&
-				Uri.toString !== Object.prototype.toString
+				typeof URI.toString === "function" &&
+				URI.toString !== Object.prototype.toString
 			) {
-				return Uri.toString();
+				return URI.toString();
 			}
 		} catch {
 			/* fall through to component serialization */
 		}
 
-		if (typeof Uri.external === "string") return Uri.external;
+		if (typeof URI.external === "string") return URI.external;
 
-		if (typeof Uri.scheme === "string" && typeof Uri.path === "string") {
+		if (typeof URI.scheme === "string" && typeof URI.path === "string") {
 			const Authority =
-				typeof Uri.authority === "string" ? Uri.authority : "";
+				typeof URI.authority === "string" ? URI.authority : "";
 
-			let Text = `${Uri.scheme}://${Authority}${Uri.path}`;
+			let Text = `${URI.scheme}://${Authority}${URI.path}`;
 
-			if (typeof Uri.query === "string" && Uri.query.length > 0) {
-				Text += `?${Uri.query}`;
+			if (typeof URI.query === "string" && URI.query.length > 0) {
+				Text += `?${URI.query}`;
 			}
 
-			if (typeof Uri.fragment === "string" && Uri.fragment.length > 0) {
-				Text += `#${Uri.fragment}`;
+			if (typeof URI.fragment === "string" && URI.fragment.length > 0) {
+				Text += `#${URI.fragment}`;
 			}
 
 			return Text;
 		}
 
-		return String(Uri);
+		return String(URI);
 	};
 
 	/** Build the `ResourceMap`-shaped reply the word highlighter iterates. */
@@ -1353,7 +1353,7 @@ export default async (Dependencies: {
 		return {
 			clear: () => Store.clear(),
 
-			delete: (Uri: any) => Store.delete(URIKeyOf(Uri)),
+			delete: (URI: any) => Store.delete(URIKeyOf(URI)),
 
 			entries: () => Store.entries(),
 
@@ -1363,14 +1363,14 @@ export default async (Dependencies: {
 				}
 			},
 
-			get: (Uri: any) => Store.get(URIKeyOf(Uri)),
+			get: (URI: any) => Store.get(URIKeyOf(URI)),
 
-			has: (Uri: any) => Store.has(URIKeyOf(Uri)),
+			has: (URI: any) => Store.has(URIKeyOf(URI)),
 
 			keys: () => Store.keys(),
 
-			set: (Uri: any, Highlights: any) => {
-				Store.set(URIKeyOf(Uri), Highlights);
+			set: (URI: any, Highlights: any) => {
+				Store.set(URIKeyOf(URI), Highlights);
 
 				return undefined;
 			},

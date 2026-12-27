@@ -361,7 +361,7 @@ describe("comments bridge behavior", () => {
 		const Controller = CommentService.registerCommentController.mock
 			.calls[0]![1] as {
 			toggleReaction: (
-				Uri: unknown,
+				URI: unknown,
 
 				Thread: unknown,
 

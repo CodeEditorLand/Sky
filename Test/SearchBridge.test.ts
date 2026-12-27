@@ -59,14 +59,14 @@ describe("Sky AI settings-search bridge", () => {
 			},
 		);
 
-		const AiSettingsSearch = {
+		const AISettingsSearch = {
 			handleSearchResult: vi.fn(),
 
 			registerSettingsSearchProvider: vi.fn(() => ({ dispose: vi.fn() })),
 		};
 
 		const Services: Record<string, unknown> = {
-			AiSettingsSearch,
+			AiSettingsSearch: AISettingsSearch,
 
 			Search: { registerSearchResultProvider: vi.fn() },
 		};
@@ -93,7 +93,7 @@ describe("Sky AI settings-search bridge", () => {
 			handle: "ai-1",
 		});
 
-		const Provider = AiSettingsSearch.registerSettingsSearchProvider.mock
+		const Provider = AISettingsSearch.registerSettingsSearchProvider.mock
 			.calls[0]?.[0] as {
 			searchSettings: (
 				Query: string,
@@ -139,7 +139,7 @@ describe("Sky AI settings-search bridge", () => {
 
 			outcome: "Degraded",
 
-			searchId: expect.stringMatching(/^ai-/),
+			searchID: expect.stringMatching(/^ai-/),
 		});
 	});
 });

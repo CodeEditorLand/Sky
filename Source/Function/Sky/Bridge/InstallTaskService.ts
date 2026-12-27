@@ -349,10 +349,10 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 		| undefined
 	> => {
 		try {
-			const Uri = WorkspaceFolder?.uri;
+			const URI = WorkspaceFolder?.uri;
 
 			const URIJSON =
-				typeof Uri?.toJSON === "function" ? Uri.toJSON() : Uri;
+				typeof URI?.toJSON === "function" ? URI.toJSON() : URI;
 
 			const Variables = Array.from(
 				ToResolve?.variables ?? [],

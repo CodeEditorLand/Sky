@@ -612,7 +612,7 @@ describe("Sky workbench UI wiring", () => {
 
 			"cancel: true",
 
-			"searchId: SearchID",
+			"searchID: SearchID",
 
 			"startAISettingsSearch",
 

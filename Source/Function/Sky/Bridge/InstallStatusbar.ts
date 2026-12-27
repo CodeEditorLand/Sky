@@ -4,7 +4,7 @@
  * ## Contract
  *
  * - `InstallStatusbar({ Register, GetServices }) -> Promise<{ SetOrUpdateEntry }>`: registers `sky://statusbar/update` and `sky://statusbar/set-entry` on `SetOrUpdateEntry`; `sky://statusbar/dispose` and `sky://statusbar/dispose-entry` on `DisposeEntry`; and `sky://statusbar/set-message` / `sky://statusbar/dispose-message` on `SetMessage` / `DisposeMessage`. Returns `SetOrUpdateEntry` for other installers (`InstallDeadChannelListeners` routes `sky://statusbar/create` through it). Dispose channels carry `{ id }`: Mountain's `SkyEmit::DisposeStatusBarItem` and `StatusBarLifecycle` (`statusBar.dispose`) emit `dispose`, Vine's `DisposeStatusBarItem` (`disposeStatusBarItem`) emits `dispose-entry`.
- * - `SetOrUpdateEntry(<Payload>)`: resolves the id from `id`, `handle` or `entryId`; updates the existing accessor, or calls `Statusbar.addEntry(entry, id, alignment, priority)` and stores the accessor; `visible: false` disposes the entry instead.
+ * - `SetOrUpdateEntry(<Payload>)`: resolves the id from `id`, `handle` or `entryID`; updates the existing accessor, or calls `Statusbar.addEntry(entry, id, alignment, priority)` and stores the accessor; `visible: false` disposes the entry instead.
  * - `DisposeEntry(<Payload>)`: disposes and forgets the accessor for the id.
  * - `SetMessage(<Payload>)`: renders Mountain's `{ id, text }` and Vine's `{ text, hideAfter }` status-bar messages through a separate `status.extensionMessage.<id>` accessor (left-aligned, `Number.MIN_VALUE` priority); a numeric `hideAfter` arms a dispose timer, an empty text or `visible: false` disposes it. `DisposeMessage(<Payload>)` clears the timer and accessor for `id` (default `status.extensionMessage`).
  * - `alignment`: numeric `0`/`1` is kept, `"right"`/`"RIGHT"` maps to `1`, anything else to `0` (LEFT).
@@ -169,7 +169,7 @@ export default async (Dependencies: {
 		const Services = GetServices();
 
 		const ID = String(
-			Payload?.id ?? Payload?.handle ?? Payload?.entryId ?? "",
+			Payload?.id ?? Payload?.handle ?? Payload?.entryID ?? "",
 		);
 
 		if (!ID) return true;
@@ -237,7 +237,7 @@ export default async (Dependencies: {
 	/** Add or update the entry named by the payload; `visible: false` disposes it. */
 	const SetOrUpdateEntry = (Payload: any): void => {
 		const ID = String(
-			Payload?.id ?? Payload?.handle ?? Payload?.entryId ?? "",
+			Payload?.id ?? Payload?.handle ?? Payload?.entryID ?? "",
 		);
 
 		if (!ID) return;
@@ -248,7 +248,7 @@ export default async (Dependencies: {
 	/** Dispose and forget the entry named by the payload. */
 	const DisposeEntry = (Payload: any): void => {
 		const ID = String(
-			Payload?.id ?? Payload?.handle ?? Payload?.entryId ?? "",
+			Payload?.id ?? Payload?.handle ?? Payload?.entryID ?? "",
 		);
 
 		if (!ID) return;
@@ -270,7 +270,7 @@ export default async (Dependencies: {
 
 	/** Resolve the message id from the Mountain or Vine payload shape. */
 	const MessageID = (Payload: any): string =>
-		String(Payload?.id ?? Payload?.messageId ?? "status.extensionMessage");
+		String(Payload?.id ?? Payload?.messageID ?? "status.extensionMessage");
 
 	/** Dispose a transient status-bar message and cancel its hide timer. */
 	const DisposeMessage = (Payload: any): void => {

@@ -261,7 +261,7 @@ export default async (Dependencies: {
 	// Terminal pid. Stash the pid in `globalThis.__CEL_TERMINAL_PIDS__`
 	// so synchronous lookups don't have to wait for an async DOM
 	// event round-trip.
-	await Register(SkyEvent.TerminalProcessId, (Payload: unknown) => {
+	await Register(SkyEvent.TerminalProcessID, (Payload: unknown) => {
 		try {
 			const Map_ =
 				globalThis.__CEL_TERMINAL_PIDS__ ??

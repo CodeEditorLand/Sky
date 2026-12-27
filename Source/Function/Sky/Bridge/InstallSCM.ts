@@ -15,7 +15,7 @@ import { CreateServiceGate } from "./ServiceReadiness.js";
  *
  * - `default(<Dependencies>) -> Promise<void>`: registers handlers for `sky://scm/register`, `registerGroup`, `unregister`, `updateGroup`, `provider/changed` and the round-trip `sky://scm/command` channel (main-thread group registration, resource splices, input box, validation, history/artifact notifications and quick diff).
  * - `MUST` relay every SCM payload as a DOM `CustomEvent` on `cel:scm:*`.
- * - When `__CEL_SERVICES__.SCM` is present, registers a shim `ISCMProvider` per repository, keyed by `scmId#handle` when a handle is supplied, and keeps its groups and resources in sync with emitted payloads.
+ * - When `__CEL_SERVICES__.SCM` is present, registers a shim `ISCMProvider` per repository, keyed by `scmID#handle` when a handle is supplied, and keeps its groups and resources in sync with emitted payloads.
  * - SCM payloads received before `__CEL_SERVICES__.SCM`/`URI`/`Emitter` exist are queued and applied in arrival order once the workbench services are published (`cel:services-ready`/`cel:workbench-ready` plus a bounded 50 ms retry); this lets the `sky:replay-events` pass repopulate the SCM view after a renderer reload even though `InstallSkyBridge` runs before the workbench finishes booting.
  * - Provider observables (`count`, `commitTemplate`, `contextValue`, `activeRepositoryName`, `actionButton`, `statusBarCommands`, `historyProvider`, `artifactProvider`) are real workbench `observableValue`s when `__CEL_SERVICES__.ObservableValue`/`observableValue` is exposed (Rest `CELExposeAccessor`), updated by `ApplyFeatures`, `sky://scm/provider/changed` and group/resource updates so autorun readers track them; otherwise they are live-derived `StaticObservable`s whose `onDidChange` is the provider `ChangeEmitter` event and whose `map()` preserves it.
  * - `sky://scm/provider/changed` applies the provider's input-box value (skipping unchanged values so `ITextModel.setValue` does not clear undo history; a changed value on an `active: true` selection event is applied through `applyEdits` to preserve the undo stack and is skipped when the model cannot apply edits), commit template, count override and input-box `visible`/`enabled` flags, then fires the provider change emitter.
@@ -162,28 +162,28 @@ export default async (Dependencies: {
 
 	// Serializes a workbench `URI` into the component object the ext host's
 	// `URI.revive` accepts.
-	const SerializeURI = (Uri: any): any => {
-		if (!Uri) return undefined;
+	const SerializeURI = (URI: any): any => {
+		if (!URI) return undefined;
 
 		try {
-			if (typeof Uri.toJSON === "function") return Uri.toJSON();
+			if (typeof URI.toJSON === "function") return URI.toJSON();
 		} catch {}
 
-		if (typeof Uri === "object") {
+		if (typeof URI === "object") {
 			return {
-				authority: Uri.authority ?? "",
+				authority: URI.authority ?? "",
 
-				fragment: Uri.fragment ?? "",
+				fragment: URI.fragment ?? "",
 
-				path: Uri.path ?? "",
+				path: URI.path ?? "",
 
-				query: Uri.query ?? "",
+				query: URI.query ?? "",
 
-				scheme: Uri.scheme ?? "file",
+				scheme: URI.scheme ?? "file",
 			};
 		}
 
-		return Uri;
+		return URI;
 	};
 
 	const SCMShimRegistry = new Map<string, CelSCMShim>();
@@ -621,7 +621,7 @@ export default async (Dependencies: {
 		if (!Services || !Services.SCM || !Services.URI || !Services.Emitter)
 			return;
 
-		const SCMID: string = String(Payload?.scmId ?? Payload?.id ?? "");
+		const SCMID: string = String(Payload?.scmID ?? Payload?.id ?? "");
 
 		if (!SCMID) return;
 
@@ -630,7 +630,7 @@ export default async (Dependencies: {
 
 		// Multi-repo workspaces (vscode.git scanning nested submodules under
 		// Land/Dependency/Microsoft) call `createSourceControl` once per
-		// repository, all with `scmId="git"` and a UNIQUE numeric handle.
+		// repository, all with `scmID="git"` and a UNIQUE numeric handle.
 		// Keying the shim by `SCMID` alone collapses every repo into a
 		// single workbench provider AND lets the per-handle group registers
 		// pile groups onto that shared provider, producing the visible
@@ -1707,7 +1707,7 @@ export default async (Dependencies: {
 	};
 
 	const TryUnregisterSCMProvider = (Payload: any): void => {
-		const SCMID: string = String(Payload?.scmId ?? Payload?.id ?? "");
+		const SCMID: string = String(Payload?.scmID ?? Payload?.id ?? "");
 
 		const SCMHandleNumber: number | undefined =
 			typeof Payload?.handle === "number" ? Payload.handle : undefined;
@@ -1715,7 +1715,7 @@ export default async (Dependencies: {
 		if (!SCMID && SCMHandleNumber === undefined) return;
 
 		// Prefer handle-keyed lookup (the multi-repo case) and fall back
-		// to the bare scmId for unregisters that arrived without a handle.
+		// to the bare scmID for unregisters that arrived without a handle.
 		let Entry: CelSCMShim | undefined;
 
 		let RegistryKey: string | undefined;
@@ -1782,7 +1782,7 @@ export default async (Dependencies: {
 	// Match the wire payload's `scmHandle` (numeric, from
 	// `RegisterSCMResourceGroup.rs:78`) against our registry. Each repo
 	// has a UNIQUE handle, so handle-lookup is the authoritative key in
-	// multi-repo workspaces; the legacy `scmId` fallback covers payloads
+	// multi-repo workspaces; the legacy `scmID` fallback covers payloads
 	// that arrived before the producer started emitting handles.
 	const ResolveSCMShim = (Payload: any): CelSCMShim | null => {
 		const Handle = Payload?.scmHandle ?? Payload?.handle;
@@ -1793,11 +1793,11 @@ export default async (Dependencies: {
 			if (ByHandle) return ByHandle;
 		}
 
-		const SCMID = Payload?.scmId ?? Payload?.providerId;
+		const SCMID = Payload?.scmID ?? Payload?.providerId;
 
 		if (typeof SCMID === "string") {
 			// With per-handle keys, `SCMID` alone is ambiguous; a bare
-			// `scmId` lookup only resolves when exactly one provider with
+			// `scmID` lookup only resolves when exactly one provider with
 			// that id is registered.
 			if (SCMShimRegistry.has(SCMID)) {
 				return SCMShimRegistry.get(SCMID) ?? null;
@@ -2157,7 +2157,7 @@ export default async (Dependencies: {
 	const ReviveHistoryChange = (Services: any, Change: any): any => {
 		if (!Change || typeof Change !== "object") return Change;
 
-		const Uri = ToURI(Services, Change.uri);
+		const URI = ToURI(Services, Change.uri);
 
 		const OriginalURI = Change.originalUri
 			? ToURI(Services, Change.originalUri)
@@ -2174,7 +2174,7 @@ export default async (Dependencies: {
 
 			originalUri: OriginalURI ?? Change.originalUri,
 
-			uri: Uri ?? Change.uri,
+			uri: URI ?? Change.uri,
 		};
 	};
 

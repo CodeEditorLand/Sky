@@ -9,7 +9,7 @@
  * - `WebviewCreate` reads `{ handle, viewType, title, options, iconPath, viewColumn, preserveFocus }` or positional `args`, tries `__CEL_SERVICES__.WebviewPanels.openWebview` with origin `webview-panel-${ViewType}`, the payload icon as its fourth argument and `{ group, preserveFocus }` from the payload's 0-based `viewColumn` (`-2` = beside) and `preserveFocus` as its fifth argument, stores `{ input, webview }` in `__CEL_WEBVIEW_VIEWS_BY_HANDLE__`, wires `onMessage` → `cocoon:notify` `webview.message` with the serialized message and base64 `buffers`, `onWillDispose` → `webview.dispose`, active-editor changes → `webview.viewState`, and replays pending HTML; on failure stores a placeholder `{ _isPlaceholder: true, _pendingHTML }` with `html` getter/setter.
  * - `WebviewSetHTML` relays `cel:webview:set-html`, caches HTML by viewId and handle in `__CEL_WEBVIEW_PENDING_HTML__`/`__CEL_WEBVIEW_PENDING_HTML_BY_HANDLE__`, and applies it through `ApplyHTMLToWebView` to a parked view; the first set-html logs a snapshot to `ToMountain` and `__CEL_LAST_SET_HTML_INFO__`.
  * - `WebviewSetTitle` calls `WebviewInput.setWebviewTitle` when the parked entry has an input, else `webview.setTitle`; `WebviewSetIconPath` revives `{light,dark}` URIs and assigns `WebviewInput.iconPath`; `WebviewUpdateView` resolves the parked view by viewId or handle and applies `title`/`description`/`badge`; `WebviewSetOptions` applies `contentOptions` to the parked overlay webview.
- * - `WebviewPostMessage` and `WebviewMessage` resolve the target by viewId or handle, decode base64 `buffers` into ArrayBuffers, revive `$$vscode_array_buffer_reference$$` placeholders (the ext-host `serializeWebviewMessage` shape), and post the message with its transfer list into the workbench overlay webview; a JSON-string message without buffers keeps the plain `JSON.parse` fast path. `WebviewMessage` also dispatches the `cel:webview:message` DOM mirror for the legacy `{ method, panelId, params }` shape (this installer is the sole owner of the channel).
+ * - `WebviewPostMessage` and `WebviewMessage` resolve the target by viewId or handle, decode base64 `buffers` into ArrayBuffers, revive `$$vscode_array_buffer_reference$$` placeholders (the ext-host `serializeWebviewMessage` shape), and post the message with its transfer list into the workbench overlay webview; a JSON-string message without buffers keeps the plain `JSON.parse` fast path. `WebviewMessage` also dispatches the `cel:webview:message` DOM mirror for the legacy `{ method, panelID, params }` shape (this installer is the sole owner of the channel).
  * - `WebviewRegisterView` normalises `[handle, viewId]` and `[extensionData, viewType, options]`, registers a resolver with `__CEL_SERVICES__.WebviewViews.register(ViewID, { resolve })`, stores the resolver disposable keyed by viewId, parks the resolved `WebviewView` by viewId and handle, replays pending HTML, subscribes to the workbench `onMessage` event (falling back to `onDidReceiveMessage`) and forwards message/viewState/dispose notifications to Cocoon with base64 `buffers`, and sends `cocoon:request` `webview.resolveView` with a 10 s timeout that always resolves; `WebviewUnregisterView` disposes that resolver.
  * - `WebviewRegisterCustomEditor` registers capabilities with `CustomEditor.registerCustomEditorCapabilities`, registers a `WebviewPanels.registerResolver` reviver for the view type (excluded from the serializer reviver), and, when a selector and priority exist, registers glob patterns with `EditorResolver.registerEditor` using `priority.option` and a `createEditorInput` that throws to defer to the built-in factory. The reviver calls Mountain's `webview.customEditor.create` and `webview.customEditor.resolve` effects through `DispatchFrontendCommand` (so `CustomEditorProvider` state and the provider registry stay in sync), parks the resolved `{ input, webview }` by handle, forwards message/dispose/viewState to Cocoon, and on dispose calls `webview.customEditor.dispose`. When the provider advertises `capabilities.supportsOutline` (custom editors) the reviver installs a workbench-compatible `CustomEditorOutline` on `WebviewInput.outline` and asks Cocoon's `ExtHostCustomEditors$resolveCustomEditorOutline` route to start outline resolution; when it advertises `capabilities.supportsNavigation` (custom text editors) the reviver awaits `ExtHostCustomEditors$resolveCustomTextEditorNavigation`, installs a workbench-compatible `ICustomTextEditorNavigation` on `WebviewInput.navigation` (selection, reveal range, view-state capture/restore) and releases/disposes the ext-host controller on dispose. Mountain's outline/selection snapshots on `sky://editor/apply-text-edits` (mirrored to `cel:editor:applyEdits`) update the installed surfaces through `ApplyCustomEditorSurfaceSnapshot`.
  * - The custom-editor reviver also registers a lightweight `ICustomEditorModel` in `ICustomEditorService.models` before resolving: its `saveCustomEditor` / `saveCustomEditorAs` / `revert` call Mountain's `webview.customEditor.save` / `.saveAs` / `.revert` effects, and edits observed on the `cel:editor:applyEdits` DOM mirror push undo/redo elements (`webview.customEditor.undo` / `.redo` / `.disposeEdits`) so the workbench's save, revert, undo and redo commands reach the extension host while the dirty state reflects Mountain's `Edited`/`Saved`/`Reverted`/`Undone`/`Redone` phases.
@@ -363,7 +363,7 @@ function SerializeWebviewMessageForExt(Message: unknown): {
 	};
 
 	try {
-		const JSON = JSON.stringify(
+		const JSONText = JSON.stringify(
 			Message,
 
 			(_Key: string, Value: unknown): unknown => {
@@ -405,7 +405,8 @@ function SerializeWebviewMessageForExt(Message: unknown): {
 			},
 		);
 
-		const Serialized = JSON === undefined ? null : JSON.parse(JSON);
+		const Serialized =
+			JSONText === undefined ? null : JSON.parse(JSONText);
 
 		const Buffers: string[] = [];
 
@@ -416,12 +417,13 @@ function SerializeWebviewMessageForExt(Message: unknown): {
 		return { buffers: Buffers, message: Serialized };
 	} catch {
 		try {
-			const JSON = JSON.stringify(Message);
+			const JSONText = JSON.stringify(Message);
 
 			return {
 				buffers: [],
 
-				message: JSON === undefined ? null : JSON.parse(JSON),
+				message:
+					JSONText === undefined ? null : JSON.parse(JSONText),
 			};
 		} catch {
 			return { buffers: [], message: null };
@@ -1384,21 +1386,21 @@ export default async (Dependencies: {
 
 	// Legacy `webview.postMessage` notification: Mountain's
 	// `SkyEmit::WebviewPostMessage` emits `sky://webview/message` with
-	// `{ method, panelId, params }`; `params` is the message. Post it into the
+	// `{ method, panelID, params }`; `params` is the message. Post it into the
 	// parked panel so the iframe receives it through the same path as the
 	// kebab-case `post-message` channel.
 	await Register(SkyEvent.WebviewMessage, (Payload: any) => {
 		const Handle: string | number =
-			Payload?.panelId || Payload?.handle || Payload?.viewId || "";
+			Payload?.panelID || Payload?.handle || Payload?.viewId || "";
 
-		// DOM mirror for the legacy `{ method, panelId, params }` shape. This
+		// DOM mirror for the legacy `{ method, panelID, params }` shape. This
 		// used to be a second `Register` in `InstallTasksAndDecorations.ts`
 		// that the first-owner-wins dedupe skipped; keeping the mirror beside
 		// the iframe post preserves `cel:webview:message` without a second
 		// listener.
 		Relay("cel:webview:message", {
 			method: Payload?.method,
-			panelId: Payload?.panelId,
+			panelID: Payload?.panelID,
 			params: Payload?.params,
 		});
 
@@ -2048,9 +2050,9 @@ export default async (Dependencies: {
 	// extension calls `panel.dispose()`. Drop the handle registry entry and
 	// pending HTML so stale DOM nodes and cached HTML do not accumulate.
 	await Register(SkyEvent.WebviewDispose, (Payload: any) => {
-		const PanelID = Payload?.panelId ?? Payload?.handle ?? "";
+		const PanelID = Payload?.panelID ?? Payload?.handle ?? "";
 
-		Relay("cel:webview:dispose", { panelId: PanelID });
+		Relay("cel:webview:dispose", { panelID: PanelID });
 
 		if (PanelID === "") return;
 
@@ -2402,7 +2404,7 @@ export default async (Dependencies: {
 					{
 						handle: Handle,
 
-						stateId: StateID,
+						stateID: StateID,
 
 						viewType: ViewType,
 					},
@@ -2428,7 +2430,7 @@ export default async (Dependencies: {
 							{
 								handle: Handle,
 
-								stateId: StateID,
+								stateID: StateID,
 
 								viewType: ViewType,
 							},
@@ -2506,7 +2508,7 @@ export default async (Dependencies: {
 							{
 								handle: Handle,
 
-								stateId: StateID,
+								stateID: StateID,
 
 								viewType: ViewType,
 							},
@@ -2780,7 +2782,7 @@ export default async (Dependencies: {
 
 			if (Removed.length > 0) {
 				void MountainEffect("webview.customEditor.disposeEdits", {
-					editIds: Removed,
+					editIDs: Removed,
 
 					resource: Record.ResourceURI,
 
@@ -2814,7 +2816,7 @@ export default async (Dependencies: {
 						SetDirty(Record.CurrentEditIndex !== Record.SavePoint);
 
 						await MountainEffect("webview.customEditor.redo", {
-							editId: Redone,
+							editID: Redone,
 
 							isDirty: Record.Dirty,
 
@@ -2838,7 +2840,7 @@ export default async (Dependencies: {
 						SetDirty(Record.CurrentEditIndex !== Record.SavePoint);
 
 						await MountainEffect("webview.customEditor.undo", {
-							editId: Undone,
+							editID: Undone,
 
 							isDirty: Record.Dirty,
 
@@ -2878,8 +2880,8 @@ export default async (Dependencies: {
 			const Phase = String(Detail.phase ?? "");
 
 			if (Phase === "Edited") {
-				if (typeof Detail.editId === "number" && Detail.editId >= 0) {
-					PushEdit(Detail.editId, String(Detail.label ?? ""));
+				if (typeof Detail.editID === "number" && Detail.editID >= 0) {
+					PushEdit(Detail.editID, String(Detail.label ?? ""));
 				} else {
 					SetDirty(true);
 				}

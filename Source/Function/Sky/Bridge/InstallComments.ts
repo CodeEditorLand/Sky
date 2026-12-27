@@ -1146,7 +1146,7 @@ const ControllerBridgeOf = (Controller: CommentControllerMirror): any => ({
 		}
 	},
 	toggleReaction: async (
-		Uri: unknown,
+		URI: unknown,
 
 		Thread: any,
 
@@ -1159,7 +1159,7 @@ const ControllerBridgeOf = (Controller: CommentControllerMirror): any => ({
 
 			Thread?.commentThreadHandle,
 
-			Uri,
+			URI,
 
 			Comment,
 

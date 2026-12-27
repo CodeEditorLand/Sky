@@ -12,8 +12,8 @@
  * - `MatchFromHit` also accepts per-match `captures` (`[{ index, start, end }]`) and appends them after the full-match `columns` in `rangeLocations`, so regex capture groups are available to the search view; absent `captures` behaves as before.
  * - `MUST` return real `URI` objects (via `__CEL_SERVICES__.URI.file`) so workbench dedup can call `.with()` and `.toString()`.
  * - Mirrors `sky://aiSettingsSearch/providerRegistered`/`providerUnregistered` into one bridge `IAiSettingsSearchService` provider (registered while at least one extension provider is announced), dispatches Mountain's `startAISettingsSearch` effect through `DispatchFrontendCommand`, and feeds `sky://aiSettingsSearch/result` into `handleSearchResult`.
- * - The bridge provider's `searchSettings(query, option, token)` forwards the workbench cancellation token. A token that is already cancelled suppresses the dispatch; a cancellation while the dispatch is in flight sends a second `startAISettingsSearch` effect with `{ cancel: true, searchId }` (the same Track method, so no new effect claim is needed) so Mountain stops fanning out to further settings-search providers and aborts the provider call already in flight through Vine's cancellable send. Each dispatch carries a fresh `searchId`.
- * - A failed `startAISettingsSearch` dispatch rejects `searchSettings` with the original structured error (preserving Wind's `RendererRPCError`/coverage fields) and dispatches `cel:ai-settings:error` with `{ error, method, outcome: "Degraded", searchId }`; a cancellation is not reported as a provider error.
+ * - The bridge provider's `searchSettings(query, option, token)` forwards the workbench cancellation token. A token that is already cancelled suppresses the dispatch; a cancellation while the dispatch is in flight sends a second `startAISettingsSearch` effect with `{ cancel: true, searchID }` (the same Track method, so no new effect claim is needed) so Mountain stops fanning out to further settings-search providers and aborts the provider call already in flight through Vine's cancellable send. Each dispatch carries a fresh `searchID`.
+ * - A failed `startAISettingsSearch` dispatch rejects `searchSettings` with the original structured error (preserving Wind's `RendererRPCError`/coverage fields) and dispatches `cel:ai-settings:error` with `{ error, method, outcome: "Degraded", searchID }`; a cancellation is not reported as a provider error.
  *
  * ## Limits
  *
@@ -22,7 +22,7 @@
  * - `fileSearch` sends one `search:findFiles` call per include glob per folder: a typed `filePattern` becomes one recursive glob (`**` root plus `*<pattern>*`), while an empty `filePattern` fans out over every `includePattern` key (or `**` when there are none). Mountain accepts one glob per call, so a multi-glob query is N×M calls and is not atomic: a failed call is logged and the other calls' results still return; `textSearch` forwards every include/exclude pattern key as an array.
  * - When `URI` is unavailable, `MakeFileURI` returns a POJO without `.with()`, which the workbench dedup path will reject.
  * - IPC errors are reported through `ToMountain` and return empty results rather than throwing.
- * - AI settings-search provider state is tracked by count only; a providerRegistered event that arrives before `__CEL_SERVICES__.AiSettingsSearch` is retried on workbench readiness events (`cel:services-ready` / `cel:workbench-ready`). Cancellation stops Mountain's provider fan-out between providers and aborts the in-flight provider call: the `{ cancel: true, searchId }` dispatch wakes a per-search watch signal that Mountain's `StartAISettingsSearch` passes to Vine's `SendRequest::Cancellable`, which sends `CancelOperation` for the request id; the `token` passed to Cocoon's `ExtHostAiSettingsSearch$startSearch` is the request-scoped `CancellationTokenStub`, so the ext-host token fires and the provider search stops. Results already streaming are still fed to `handleSearchResult`.
+ * - AI settings-search provider state is tracked by count only; a providerRegistered event that arrives before `__CEL_SERVICES__.AiSettingsSearch` is retried on workbench readiness events (`cel:services-ready` / `cel:workbench-ready`). Cancellation stops Mountain's provider fan-out between providers and aborts the in-flight provider call: the `{ cancel: true, searchID }` dispatch wakes a per-search watch signal that Mountain's `StartAISettingsSearch` passes to Vine's `SendRequest::Cancellable`, which sends `CancelOperation` for the request id; the `token` passed to Cocoon's `ExtHostAiSettingsSearch$startSearch` is the request-scoped `CancellationTokenStub`, so the ext-host token fires and the provider search stops. Results already streaming are still fed to `handleSearchResult`.
  */
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
@@ -125,7 +125,7 @@ const ReportAISettingsError = (
 
 						outcome: "Degraded",
 
-						searchId: SearchID,
+						searchID: SearchID,
 					},
 				}),
 			);
@@ -158,14 +158,14 @@ export default async (Dependencies: {
 	const { GetServices, Invoke, Register } = Dependencies;
 
 	// Progressive search results: Mountain emits `sky://search/progress`
-	// batches keyed by the clientId the caller passed; the handler feeds
+	// batches keyed by the clientID the caller passed; the handler feeds
 	// them to the workbench's OnProgress while the request is in flight.
 	const ProgressHandlers = new Map<string, (Files: any[]) => void>();
 
 	if (Register) {
 		void Register("sky://search/progress", (Payload: any) => {
 			const Handler = ProgressHandlers.get(
-				String(Payload?.clientId ?? ""),
+				String(Payload?.clientID ?? ""),
 			);
 
 			if (Handler && Array.isArray(Payload?.files)) {
@@ -758,7 +758,7 @@ export default async (Dependencies: {
 	// - `searchSettings` forwards the cancellation token. A token that
 	//   is already cancelled sends nothing; cancellation while the dispatch is
 	//   in flight dispatches `startAISettingsSearch` with
-	//   `{ cancel: true, searchId }`, which marks the search cancelled in
+	//   `{ cancel: true, searchID }`, which marks the search cancelled in
 	//   Mountain so `StartAISettingsSearch` stops before the next provider.
 	// - `sky://aiSettingsSearch/result` `{ handle, result }` feeds
 	//   `AiSettingsSearch.handleSearchResult(result)` so the workbench's pending
@@ -770,7 +770,7 @@ export default async (Dependencies: {
 	// registration is ignored, and an unregistration without a prior
 	// registration does not go negative. Cancellation stops further provider
 	// fan-out and aborts the in-flight provider request: Mountain's
-	// `StartAISettingsSearch` links the `searchId` cancel dispatch to the
+	// `StartAISettingsSearch` links the `searchID` cancel dispatch to the
 	// in-flight `$startSearch` call through Vine's `SendRequest::Cancellable`
 	// (`CancelOperation`), and Cocoon passes the request-scoped
 	// `CancellationTokenStub` to the ext host, so the provider token fires.
@@ -794,10 +794,10 @@ export default async (Dependencies: {
 	const RegisterAIBridgeProvider = (): void => {
 		if (AIBridgeProvider) return;
 
-		const AiSettingsSearch = (GetServices() as any)?.AiSettingsSearch;
+		const AISettingsSearch = (GetServices() as any)?.AiSettingsSearch;
 
 		if (
-			typeof AiSettingsSearch?.registerSettingsSearchProvider !==
+			typeof AISettingsSearch?.registerSettingsSearchProvider !==
 			"function"
 		) {
 			return;
@@ -837,7 +837,7 @@ export default async (Dependencies: {
 					}
 
 					Invoke("DispatchFrontendCommand", {
-						Argument: { cancel: true, searchId: SearchID },
+						Argument: { cancel: true, searchID: SearchID },
 						Command: "startAISettingsSearch",
 					}).catch((Error) => {
 						ReportAISettingsError(
@@ -870,7 +870,7 @@ export default async (Dependencies: {
 							limit: 5,
 						},
 						query: Query,
-						searchId: SearchID,
+						searchID: SearchID,
 					},
 					Command: "startAISettingsSearch",
 				})
@@ -903,7 +903,7 @@ export default async (Dependencies: {
 
 		try {
 			AIBridgeDisposable =
-				AiSettingsSearch.registerSettingsSearchProvider(
+				AISettingsSearch.registerSettingsSearchProvider(
 					AIBridgeProvider,
 				);
 		} catch {

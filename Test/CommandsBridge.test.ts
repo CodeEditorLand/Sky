@@ -110,7 +110,7 @@ describe("Sky command bridge behavior", () => {
 		});
 
 		await Bridge.Emit("sky://command/register", {
-			commands: [{ commandId: "ext.hello", id: "ext.hello" }],
+			commands: [{ commandID: "ext.hello", id: "ext.hello" }],
 		});
 
 		expect(RegisterCommand).toHaveBeenCalledTimes(1);

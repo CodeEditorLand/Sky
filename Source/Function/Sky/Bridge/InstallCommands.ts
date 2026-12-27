@@ -5,7 +5,7 @@
  *
  * - `InstallCommands({ Register, GetServices, Invoke, ResolveUIRequest }) -> Promise<void>`: registers the three command channels.
  * - `execute`: runs `Services.Commands.executeCommand(<ID>, ...<Args>)` for both fire-and-forget and round-trip payloads and, when the payload carried a `RequestIdentifier`, answers it with the result (`null` on failure); a missing `Commands` service resolves `null` for round-trip requests and drops fire-and-forget ones. `args` may be an array (spread as positional arguments) or a single value (wrapped in one).
- * - `register`: accepts `{ commands: [...] }` or a single `{ id | commandId }` entry; registers each id once through `Services.CommandRegistry.registerCommand`, dropping the leading `ServicesAccessor` argument and forwarding the remaining arguments to Mountain's `commands:execute` IPC (`params: [id, ...args]`) so an extension-contributed command runs when the workbench invokes it.
+ * - `register`: accepts `{ commands: [...] }` or a single `{ id | commandID }` entry; registers each id once through `Services.CommandRegistry.registerCommand`, dropping the leading `ServicesAccessor` argument and forwarding the remaining arguments to Mountain's `commands:execute` IPC (`params: [id, ...args]`) so an extension-contributed command runs when the workbench invokes it.
  * - `unregister`: disposes and forgets the registered disposable for `<ID>`.
  * - MUST ignore a command id that is already registered.
  * - Command payloads are gated through the shared `ServiceReadiness` gate: they run immediately once `__CEL_SERVICES__.Commands` exists, otherwise they queue in arrival order and drain on `cel:services-ready` / `cel:workbench-ready` or the shared bounded poll.
@@ -116,7 +116,7 @@ export default async (Dependencies: {
 
 				const Payload = RawPayload?.Payload ?? RawPayload;
 
-				const ID = String(Payload?.id ?? Payload?.commandId ?? "");
+				const ID = String(Payload?.id ?? Payload?.commandID ?? "");
 
 				if (!ID) {
 					if (RequestIdentifier)
@@ -186,13 +186,13 @@ export default async (Dependencies: {
 
 				"[SkyBridge] command register: CommandRegistry service unavailable",
 
-				String(Entry?.id ?? Entry?.commandId ?? ""),
+				String(Entry?.id ?? Entry?.commandID ?? ""),
 			);
 
 			return;
 		}
 
-		const ID = String(Entry?.id ?? Entry?.commandId ?? "");
+		const ID = String(Entry?.id ?? Entry?.commandID ?? "");
 
 		if (!ID) return;
 
@@ -233,7 +233,7 @@ export default async (Dependencies: {
 	});
 
 	await GatedRegister(SkyEvent.CommandUnregister, (Payload: any) => {
-		const ID = String(Payload?.id ?? Payload?.commandId ?? "");
+		const ID = String(Payload?.id ?? Payload?.commandID ?? "");
 
 		if (!ID) return;
 

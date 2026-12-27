@@ -410,7 +410,7 @@ const WorkbenchOpenDialog = async (
 
 	if (!Array.isArray(Result)) return [];
 
-	return Result.map((Uri: any) => DialogPath(Uri)).filter(
+	return Result.map((URI: any) => DialogPath(URI)).filter(
 		(Path: any): Path is string => typeof Path === "string",
 	);
 };

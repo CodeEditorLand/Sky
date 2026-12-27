@@ -7,16 +7,16 @@
  *
  * - Cocoon's init-data helpers resolve the same language and URI scheme as
  *   Mountain and advance the `InitDataBuilt -> LanguageResolved ->
- *   UriSchemeResolved -> Delivered` lifecycle (`ResolveLanguage`,
+ *   URISchemeResolved -> Delivered` lifecycle (`ResolveLanguage`,
  *   `ResolveURIScheme`, `CreateInitDataLifecycle`, `NormalizeInitData`).
  * - Window OpenUri: `WindowUI` routes external schemes straight to
  *   `NativeHost::OpenExternal` before any Sky UI request is built.
  * - Init data: `InitData.ResolveLanguage`/`ResolveURIScheme` mirror Mountain's
  *   `EnvironmentProvider` (`VSCODE_NLS_CONFIG`/`VSLANG`/`LC_ALL`/`LANG`,
- *   `ProductUrlProtocol`), `InitializationData` uses both, and the init-data
- *   lifecycle advances `InitDataBuilt -> LanguageResolved -> UriSchemeResolved
+ *   `ProductURLProtocol`), `InitializationData` uses both, and the init-data
+ *   lifecycle advances `InitDataBuilt -> LanguageResolved -> URISchemeResolved
  *   -> Delivered`.
- * - `asExternalUri`: `Providers::AsExternalUri::Components` returns the shared
+ * - `asExternalUri`: `Providers::AsExternalURI::Components` returns the shared
  *   `{ scheme, authority, path, query, fragment, uri }` reply and
  *   `ResolveWithTunnel` rewrites loopback URIs through existing or on-demand
  *   tunnels.
@@ -142,17 +142,17 @@ const InitializationData = [
 	),
 ].join("\n");
 
-const AsExternalUri = [
+const AsExternalURI = [
 	Read(
-		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Providers/AsExternalUri/Resolution/Components.rs",
+		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Providers/AsExternalURI/Resolution/Components.rs",
 	),
 
 	Read(
-		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Providers/AsExternalUri/Resolution/ResolveWithTunnel.rs",
+		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Providers/AsExternalURI/Resolution/ResolveWithTunnel.rs",
 	),
 
 	Read(
-		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Providers/AsExternalUri/Resolution/Resolve.rs",
+		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Providers/AsExternalURI/Resolution/Resolve.rs",
 	),
 ].join("\n");
 
@@ -176,7 +176,7 @@ const MaintainUpdater = [
 	Read("Element/Maintain/Configuration/Source/Script/Release/Updater.rs"),
 
 	Read(
-		"Element/Maintain/Configuration/Source/Script/Release/Updater/Decode/Minisign_Key_Id.rs",
+		"Element/Maintain/Configuration/Source/Script/Release/Updater/Decode/Minisign_Key_ID.rs",
 	),
 
 	Read(
@@ -297,13 +297,13 @@ describe("init-data language and URI scheme behavior", () => {
 	});
 
 	it("resolves the product URI scheme with the runtime override first", async () => {
-		await WithEnv({ ProductUrlProtocol: "Land-Dev" }, () => {
+		await WithEnv({ ProductURLProtocol: "Land-Dev" }, () => {
 			expect(ResolveURIScheme({ urlProtocol: "fiddee" })).toBe(
 				"land-dev",
 			);
 		});
 
-		await WithEnv({ ProductUrlProtocol: undefined }, () => {
+		await WithEnv({ ProductURLProtocol: undefined }, () => {
 			expect(ResolveURIScheme({ urlProtocol: "MyApp" })).toBe("myapp");
 
 			expect(ResolveURIScheme({ urlProtocol: "1bad" })).toBe("fiddee");
@@ -319,7 +319,7 @@ describe("init-data language and URI scheme behavior", () => {
 
 		expect(Lifecycle.Advance()).toBe("LanguageResolved");
 
-		expect(Lifecycle.Advance()).toBe("UriSchemeResolved");
+		expect(Lifecycle.Advance()).toBe("URISchemeResolved");
 
 		expect(Lifecycle.Advance()).toBe("Delivered");
 
@@ -328,7 +328,7 @@ describe("init-data language and URI scheme behavior", () => {
 
 			"LanguageResolved",
 
-			"UriSchemeResolved",
+			"URISchemeResolved",
 
 			"Delivered",
 		]);
@@ -435,13 +435,13 @@ describe("Sky platform bridge wiring", () => {
 
 			"export default (Product?: any): string => {",
 
-			'const FromEnv = process.env["ProductUrlProtocol"];',
+			'const FromEnv = process.env["ProductURLProtocol"];',
 
 			"type Type =",
 
 			'"LanguageResolved"',
 
-			'"UriSchemeResolved"',
+			'"URISchemeResolved"',
 
 			'"Delivered"',
 
@@ -465,7 +465,7 @@ describe("Sky platform bridge wiring", () => {
 
 			"pub fn Fn() -> String {",
 
-			'Resolve("ProductUrlProtocol")',
+			'Resolve("ProductURLProtocol")',
 		]) {
 			expect(EnvironmentProvider, Marker).toContain(Marker);
 		}
@@ -499,7 +499,7 @@ describe("Sky platform bridge wiring", () => {
 
 			"pub fn Fn(",
 		]) {
-			expect(AsExternalUri, Marker).toContain(Marker);
+			expect(AsExternalURI, Marker).toContain(Marker);
 		}
 	});
 
@@ -539,7 +539,7 @@ describe("Sky platform bridge wiring", () => {
 
 			"binary.updater.pubkey is not a minisign public key; cannot \\",
 
-			"Minisign_Key_Id::Fn(&SignatureBytes)",
+			"Minisign_Key_ID::Fn(&SignatureBytes)",
 		]) {
 			expect(MaintainUpdater, Marker).toContain(Marker);
 		}

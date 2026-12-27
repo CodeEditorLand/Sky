@@ -79,7 +79,7 @@ export default async (Dependencies: {
 
 		Resolve: (Value: any) => void;
 
-		Uri: any;
+		URI: any;
 	};
 
 	const DecorationBatch: PendingDecoration[] = [];
@@ -88,18 +88,18 @@ export default async (Dependencies: {
 
 	let DecorationFlushTimer: ReturnType<typeof setTimeout> | undefined;
 
-	const SerializeURI = (Uri: any): any => {
-		if (!Uri) return undefined;
+	const SerializeURI = (URI: any): any => {
+		if (!URI) return undefined;
 
-		if (typeof Uri === "string") return Uri;
+		if (typeof URI === "string") return URI;
 
 		try {
 			const JSON =
-				typeof Uri.toJSON === "function" ? Uri.toJSON() : undefined;
+				typeof URI.toJSON === "function" ? URI.toJSON() : undefined;
 
 			if (
 				JSON &&
-				JSON !== Uri &&
+				JSON !== URI &&
 				typeof JSON.scheme === "string" &&
 				typeof JSON.path === "string"
 			) {
@@ -117,21 +117,21 @@ export default async (Dependencies: {
 			}
 		} catch {}
 
-		if (typeof Uri === "object") {
+		if (typeof URI === "object") {
 			return {
-				authority: Uri.authority ?? "",
+				authority: URI.authority ?? "",
 
-				fragment: Uri.fragment ?? "",
+				fragment: URI.fragment ?? "",
 
-				path: Uri.path ?? "",
+				path: URI.path ?? "",
 
-				query: Uri.query ?? "",
+				query: URI.query ?? "",
 
-				scheme: Uri.scheme ?? "file",
+				scheme: URI.scheme ?? "file",
 			};
 		}
 
-		return Uri;
+		return URI;
 	};
 
 	const DecodeDecoration = (Entry: any): any => {
@@ -186,10 +186,10 @@ export default async (Dependencies: {
 							"decorations.provide",
 
 							{
-								requests: Batch.map(({ ID, Uri }) => ({
+								requests: Batch.map(({ ID, URI }) => ({
 									id: ID,
 
-									uri: SerializeURI(Uri),
+									uri: SerializeURI(URI),
 								})),
 							},
 						],
@@ -240,11 +240,11 @@ export default async (Dependencies: {
 					};
 				},
 
-				provideDecorations: (Uri: any, _Token: any) =>
+				provideDecorations: (URI: any, _Token: any) =>
 					new Promise((Resolve) => {
 						const ID = DecorationNextID++;
 
-						DecorationBatch.push({ ID, Resolve, Uri });
+						DecorationBatch.push({ ID, Resolve, URI });
 
 						if (DecorationFlushTimer === undefined) {
 							DecorationFlushTimer = setTimeout(

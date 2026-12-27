@@ -331,7 +331,7 @@ const ReviveTestItem = (Value: any): any => {
 
 		error: Item.error,
 
-		extId: Item.extId ?? Item.id,
+		extID: Item.extID ?? Item.id,
 
 		label: Item.label,
 
@@ -349,7 +349,7 @@ const ReviveTestItem = (Value: any): any => {
 const ReviveInternalTestItem = (Value: any): any => {
 	const Item = ReviveTestItem(Value?.item);
 
-	const ExtID = String(Item.extId ?? "");
+	const ExtID = String(Item.extID ?? "");
 
 	const Delimiter = ExtID.indexOf("\u0000");
 
@@ -399,7 +399,7 @@ const ReviveTestItemUpdate = (Value: any): any => {
 	return {
 		expand: Value?.expand,
 
-		extId: Value?.extId,
+		extID: Value?.extID,
 
 		item: Item,
 	};
@@ -461,13 +461,13 @@ const ReviveBuffer = (Value: any): any => {
 const ReviveLocation = (Value: any): any => {
 	if (!Value || typeof Value !== "object") return undefined;
 
-	const Uri = ReviveURI(Value.uri ?? Value.resource);
+	const URI = ReviveURI(Value.uri ?? Value.resource);
 
 	const Range = Value.range ? ReviveRange(Value.range) : undefined;
 
-	if (!Uri && !Range) return undefined;
+	if (!URI && !Range) return undefined;
 
-	return { range: Range, uri: Uri };
+	return { range: Range, uri: URI };
 };
 
 /** Revive one serialized `ITestMessage`. */
@@ -965,7 +965,7 @@ const RegisterExtHostTesting = (Svc: any): void => {
 			},
 
 			getTestsRelatedToCode: async (
-				Uri: any,
+				URI: any,
 
 				Position: any,
 
@@ -975,9 +975,9 @@ const RegisterExtHostTesting = (Svc: any): void => {
 					"ExtHostTesting$getTestsRelatedToCode",
 
 					[
-						Uri && typeof Uri.toJSON === "function"
-							? Uri.toJSON()
-							: Uri,
+						URI && typeof URI.toJSON === "function"
+							? URI.toJSON()
+							: URI,
 
 						Position && typeof Position === "object"
 							? {
@@ -1325,7 +1325,7 @@ const EnsureTask = (
 
 	try {
 		Result.addTask({
-			ctrlId: ControllerID,
+			ctrlID: ControllerID,
 
 			id: TaskID,
 
@@ -1354,7 +1354,7 @@ const ApplyRunUpdate = (
 		const Tests = Array.isArray(Update.tests)
 			? Update.tests
 					.map((Test: any) => ReviveTestItem(Test))
-					.filter((Test: any) => !!Test?.extId)
+					.filter((Test: any) => !!Test?.extID)
 			: [];
 
 		if (Tests.length && typeof Result.addTestChainToRun === "function") {
@@ -1817,7 +1817,7 @@ const HandleTaskStarted: Handler = (Payload: any): void => {
 
 			RunID,
 
-			String(Payload?.controllerId ?? Task?.ctrlId ?? ""),
+			String(Payload?.controllerId ?? Task?.ctrlID ?? ""),
 		);
 	}
 
@@ -1834,7 +1834,7 @@ const HandleTaskStarted: Handler = (Payload: any): void => {
 	if (Existing) {
 		if (Task.name) Existing.name = Task.name;
 
-		if (Task.ctrlId) Existing.ctrlId = Task.ctrlId;
+		if (Task.ctrlID) Existing.ctrlID = Task.ctrlID;
 
 		if (typeof Task.running === "boolean") {
 			Existing.running = Task.running;

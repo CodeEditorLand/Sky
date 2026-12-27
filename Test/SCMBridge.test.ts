@@ -200,7 +200,7 @@ describe("Sky SCM bridge behavior", () => {
 
 				rootUri: "file:///w",
 
-				scmId: "git",
+				scmID: "git",
 			},
 
 			RequestIdentifier: "req-register",
@@ -269,7 +269,7 @@ describe("Sky SCM bridge behavior", () => {
 
 				rootUri: "file:///w",
 
-				scmId: "git",
+				scmID: "git",
 			},
 		});
 
@@ -352,7 +352,7 @@ describe("Sky SCM bridge behavior", () => {
 		).toBe(true);
 
 		await Bridge.Emit("sky://scm/unregister", {
-			Payload: { handle: 12, scmId: "git" },
+			Payload: { handle: 12, scmID: "git" },
 		});
 
 		expect(PrimaryDisposable.dispose).toHaveBeenCalledTimes(1);
@@ -382,7 +382,7 @@ describe("Sky SCM bridge behavior", () => {
 
 				rootUri: "file:///w",
 
-				scmId: "git",
+				scmID: "git",
 			},
 		});
 

@@ -171,9 +171,9 @@ export default async (Dependencies: {
 		if (typeof Icon.id === "string") return undefined;
 
 		if (typeof Icon.scheme === "string" || typeof Icon.path === "string") {
-			const Uri = ReviveURI(Icon);
+			const URI = ReviveURI(Icon);
 
-			return Uri ? { dark: Uri, light: Uri } : undefined;
+			return URI ? { dark: URI, light: URI } : undefined;
 		}
 
 		if (Icon.dark || Icon.light) {
@@ -191,7 +191,7 @@ export default async (Dependencies: {
 
 	/** Map one ext-host quick-input button DTO. */
 	const MapButton = (Button: any): QuickInputButtonLike => {
-		const Icon = Button?.iconPathDto ?? Button?.iconPath;
+		const Icon = Button?.iconPathDTO ?? Button?.iconPath;
 
 		const Mapped: QuickInputButtonLike = {
 			handle:
@@ -236,7 +236,7 @@ export default async (Dependencies: {
 					};
 				}
 
-				const Icon = Raw?.iconPathDto ?? Raw?.iconPath;
+				const Icon = Raw?.iconPathDTO ?? Raw?.iconPath;
 
 				const Mapped: QuickPickItemLike = {
 					alwaysShow: !!Raw?.alwaysShow,

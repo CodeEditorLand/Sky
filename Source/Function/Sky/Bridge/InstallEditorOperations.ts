@@ -2013,7 +2013,7 @@ export default async (Dependencies: {
 	};
 
 	/** Finds the live workbench code editor hosting an inset. */
-	const FindInsetEditor = (EditorID: string, Uri: any): any => {
+	const FindInsetEditor = (EditorID: string, URI: any): any => {
 		const Services = GetServices() as any;
 
 		const Editors: any[] =
@@ -2023,10 +2023,10 @@ export default async (Dependencies: {
 
 		const WantedID = String(EditorID ?? "").split(",")[0];
 
-		const WantedURI = ReviveInsetURI(Uri);
+		const WantedURI = ReviveInsetURI(URI);
 
 		const Wanted = String(
-			WantedURI?.toString?.() ?? Uri?.external ?? Uri?.path ?? Uri ?? "",
+			WantedURI?.toString?.() ?? URI?.external ?? URI?.path ?? URI ?? "",
 		);
 
 		let ByURI: any;
@@ -2150,7 +2150,7 @@ export default async (Dependencies: {
 
 			Record.editor = Editor;
 
-			Record.zoneId = ZoneID;
+			Record.zoneID = ZoneID;
 
 			Record.webview = Webview;
 
@@ -2222,12 +2222,12 @@ export default async (Dependencies: {
 
 		try {
 			if (
-				Record.zoneId !== undefined &&
+				Record.zoneID !== undefined &&
 				Record.editor &&
 				typeof Record.editor.changeViewZones === "function"
 			) {
 				Record.editor.changeViewZones((Accessor: any) => {
-					Accessor.removeZone?.(Record.zoneId);
+					Accessor.removeZone?.(Record.zoneID);
 				});
 			}
 		} catch {
@@ -2242,7 +2242,7 @@ export default async (Dependencies: {
 
 		Record.webview = undefined;
 
-		Record.zoneId = undefined;
+		Record.zoneID = undefined;
 	};
 
 	/** Handles `sky://editor/inset-created`. */

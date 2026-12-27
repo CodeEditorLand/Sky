@@ -11,7 +11,7 @@
  *   `$$vscode_array_buffer_reference$$` placeholders in the JSON message,
  *   posts the message with its transfer list into the parked webview, and
  *   relays `cel:webview:post-message`.
- * - `WebviewMessage` posts the legacy `{ method, panelId, params }` message to
+ * - `WebviewMessage` posts the legacy `{ method, panelID, params }` message to
  *   the parked panel and relays `cel:webview:message`.
  * - `WebviewCreate` / `WebviewReveal` honor the payload's 0-based `viewColumn`
  *   (mapped to the workbench editor group) and `preserveFocus`.
@@ -297,7 +297,7 @@ describe("webview bridge behavior", () => {
 		await Bridge.Emit("sky://webview/message", {
 			method: "webview.postMessage",
 
-			panelId: 7,
+			panelID: 7,
 
 			params: { text: "hello" },
 		});
@@ -309,7 +309,7 @@ describe("webview bridge behavior", () => {
 				(Event) =>
 					Event.Target === "document" &&
 					Event.Type === "cel:webview:message" &&
-					(Event.Detail as any)?.panelId === 7 &&
+					(Event.Detail as any)?.panelID === 7 &&
 					(Event.Detail as any)?.method === "webview.postMessage",
 			),
 		).toBe(true);

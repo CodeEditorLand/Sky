@@ -46,7 +46,7 @@ const Relays: Array<readonly [string, Handler]> = [
 	// (including output events) on sky://debug/dap-message instead.
 	[SkyEvent.DebugConsoleAppend, SimpleRelay("cel:debug:consoleAppend")],
 
-	[SkyEvent.DebugDapMessage, SimpleRelay("cel:debug:dap-message")],
+	[SkyEvent.DebugDAPMessage, SimpleRelay("cel:debug:dap-message")],
 
 	[SkyEvent.CustomEditorSaved, SimpleRelay("cel:customEditor:saved")],
 ];
@@ -211,22 +211,22 @@ const URIText = (Value: any): string => {
 
 /** Parses a URI string or revives a `URIComponents` object with `Services.URI`. */
 const ParseURI = (Services: any, Value: any): any => {
-	const Uri = Services?.URI;
+	const URI = Services?.URI;
 
-	if (!Uri || Value === undefined || Value === null) return undefined;
+	if (!URI || Value === undefined || Value === null) return undefined;
 
 	if (typeof Value === "object" && typeof Value.scheme === "string") {
-		if (typeof Uri.revive === "function") {
+		if (typeof URI.revive === "function") {
 			try {
-				return Uri.revive(Value);
+				return URI.revive(Value);
 			} catch {
 				return undefined;
 			}
 		}
 
-		if (typeof Uri.from === "function") {
+		if (typeof URI.from === "function") {
 			try {
-				return Uri.from({
+				return URI.from({
 					authority: Value.authority,
 					fragment: Value.fragment,
 					path: Value.path,
@@ -241,10 +241,10 @@ const ParseURI = (Services: any, Value: any): any => {
 
 	const Text = URIText(Value);
 
-	if (!Text || typeof Uri.parse !== "function") return undefined;
+	if (!Text || typeof URI.parse !== "function") return undefined;
 
 	try {
-		return Uri.parse(Text);
+		return URI.parse(Text);
 	} catch {
 		return undefined;
 	}
@@ -427,7 +427,7 @@ export default async (Dependencies: {
 
 			if (Records.length === 0) return;
 
-			const SourceGroups = new Map<string, { Raw: any[]; Uri: any }>();
+			const SourceGroups = new Map<string, { Raw: any[]; URI: any }>();
 
 			const Functions: Array<{ ID: string | undefined; Opts: any }> = [];
 
@@ -507,7 +507,7 @@ export default async (Dependencies: {
 				let Group = SourceGroups.get(Key);
 
 				if (!Group) {
-					Group = { Raw: [], Uri: URI };
+					Group = { Raw: [], URI: URI };
 
 					SourceGroups.set(Key, Group);
 				}
@@ -533,7 +533,7 @@ export default async (Dependencies: {
 				}
 
 				void Promise.resolve(
-					DebugService.addBreakpoints(Group.Uri, Group.Raw),
+					DebugService.addBreakpoints(Group.URI, Group.Raw),
 				).catch(() => {});
 			}
 

@@ -33,7 +33,7 @@
  * - `LoadgRPCRendererClient` reads the renderer endpoint/token/shell injected by
  *   Mountain's `WindowBuild` (`window.__LAND_GRPC_ENDPOINT__`,
  *   `window.__LAND_GRPC_TOKEN__`, `window.__LAND_GRPC_SHELL__`), a host object
- *   (`__LAND_HOST__.GrpcEndpoint`/`GrpcToken`) or the process environment and
+ *   (`__LAND_HOST__.gRPCEndpoint`/`gRPCToken`) or the process environment and
  *   passes them to `CreategRPCChannelClient({ Endpoint, Token, Shell })`; the
  *   token is never read from the page URL.
  * - The selected host is installed once before workbench boot as

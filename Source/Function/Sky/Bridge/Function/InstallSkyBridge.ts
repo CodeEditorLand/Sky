@@ -604,7 +604,7 @@ interface CelTreeViewDragAndDropController {
 }
 
 /** Mime type carrying a newline-separated URI list. */
-const UriListMime = "text/uri-list";
+const URIListMIME = "text/uri-list";
 
 /** Monotonic request id for `$handleDrop` file-data correlation. */
 let TreeViewDropRequestID = 0;
@@ -802,7 +802,7 @@ const ToDataTransferDTO = async (
 				id: String(Item.id ?? `${Type}-${Items.length}`),
 			};
 
-			if (Type.toLowerCase() === UriListMime) {
+			if (Type.toLowerCase() === URIListMIME) {
 				DTO["uriListData"] = AsString.split(/\r?\n/).filter(
 					(Line) => Line.length > 0 && !Line.startsWith("#"),
 				);

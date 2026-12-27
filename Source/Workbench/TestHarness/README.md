@@ -100,7 +100,7 @@ node Script/Test/lanes/browser.mjs --mode tauri --port 5051 --out Target/out/vs 
 
 - **Product/package JSON**: `runner.js` applies `opts.env` (bridge forwards the
   workbench globals), else `deps.loadEnv()`, else fetches `./env.json` (the
-  standalone server serves it from the out tree/repo `resolveVscodeGlobals`),
+  standalone server serves it from the out tree/repo `resolveVSCodeGlobals`),
   else `../../product.json`/`../../package.json`; missing values fall back to
   `{}`.
 - **Fixture RPC**: standalone's static server implements the five upstream
@@ -122,7 +122,7 @@ node Script/Test/lanes/browser.mjs --mode tauri --port 5051 --out Target/out/vs 
 - **Isolation**: one fresh iframe (bridge) or fresh page navigation (standalone)
   per module gives each module a clean Mocha instance, module cache and globals.
 - **Not covered**: upstream parallel test-file claims/workers, reruns, coverage,
-  product CSS preloading via `_devCssData` (CSS loads on demand), and Electron.
+  product CSS preloading via `_devCSSData` (CSS loads on demand), and Electron.
 
 ## Default-off packaging isolation
 

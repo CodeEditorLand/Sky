@@ -5,7 +5,7 @@
  *
  * - `Notification(<GetWorkbench>) -> (<Severity>, <Message>, <Actions>?, <OnAction>?) => void`: calls `workbench.action.showMessages` when the workbench exists, then appends a fixed toast to `document.body`. Action buttons call `OnAction(<Label>)` and remove the toast; after 6 seconds the toast is removed and, if no action was taken, `OnAction(null)` is called.
  * - `MUST` swallow `OnAction` throws so a button click or timer never throws.
- * - `MUST` never render blank: a missing/whitespace message shows `FIDDEE needs your attention.`, and a blank action label displays `OK`/`Option N` while `OnAction` still receives the caller's original label.
+ * - `MUST` never render blank: a missing/whitespace message shows `<ProductNameLong> needs your attention.` (from the generated ProductIdentity), and a blank action label displays `OK`/`Option N` while `OnAction` still receives the caller's original label.
  * - `ResolveMessageText`, `ResolveMessageDetail`, `ResolveActionLabel`, `SeverityLevelOf`, `SeverityNameOf`, `NormalizeNotificationSource` and `FirstNotificationSource` are the single normalization helpers used by every notification path in the bridge.
  * - `ReadNotificationMessage(<Raw>) -> <NotificationMessage>`: one wire reader for `sky://notification/show` (camelCase/PascalCase, flat or nested `options`) and `sky://ui/show-message-request` (`{ RequestIdentifier, Payload: { Severity, Message, Options, MessageOptions } }` or camelCase). It resolves the non-empty body/detail once, the numeric severity and dialog type name, the workbench source and the offered actions.
  * - `DispatchNotificationShow(<Raw>)`: passive `sky://notification/show` path: modal prompts go through `Dialog.prompt`; otherwise `Notification.notify` receives the numeric severity, normalized source and silent/sticky flags; the shared DOM toast is the fallback when the notification service is unavailable or throws.
@@ -20,8 +20,10 @@
  * - No toast is deduplicated; each call appends a new element.
  */
 
+import { ProductNameLong } from "../../Generated/ProductIdentity.js";
+
 /** Fallback body when a notification or dialog has neither a message nor a detail. */
-export const FALLBACK_MESSAGE = "FIDDEE needs your attention.";
+export const FALLBACK_MESSAGE = `${ProductNameLong} needs your attention.`;
 
 /** Coerce a wire value into trimmed text (`""` when absent or not textual). */
 const TrimmedText = (Value: unknown): string =>

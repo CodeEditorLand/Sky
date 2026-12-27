@@ -4,9 +4,9 @@
  * @module Bridge/Value/Renderer
  */
 
-import SelectRendererBridge from "../Function/SelectRendererBridge.js";
+import SelectBakedRendererBridge from "../Function/SelectBakedRendererBridge.js";
 
-/** The route-selected renderer host (Tauri default; gRPC on VineGRPC routes; browser otherwise). */
-const Renderer = SelectRendererBridge();
+/** The selected renderer host (baked define when present; Tauri default, gRPC on VineGRPC routes, browser otherwise). */
+const Renderer = SelectBakedRendererBridge();
 
 export default Renderer;

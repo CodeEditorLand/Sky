@@ -70,6 +70,7 @@ export {
 	InstallHost,
 	InstallSkyBridge,
 	ResolveHost,
+	SelectBakedRendererBridge,
 	SelectRendererBridge,
 } from "./Bridge/Function.js";
 

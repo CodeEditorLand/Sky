@@ -1,0 +1,2234 @@
+{
+  "Schema": "Land.Certificate/1",
+  "Machine": "land-derivation/1",
+  "Domain": "Maintain.Codegen.DTO",
+  "Generator": "Maintain Codegen DTO",
+  "Version": "dto/1",
+  "Input": "100631a74a676155ec22867a857d9fb79ffb3fe272c4ae45e3c06b61c691f96e",
+  "Key": "100631a74a676155ec22867a857d9fb79ffb3fe272c4ae45e3c06b61c691f96e",
+  "Dependencies": [],
+  "Stages": [],
+  "Inputs": [
+    {
+      "Path": "Element/Common/Configuration/DTO.json",
+      "Kind": "File",
+      "Sha256": "3e840da7c6361b5f33a0e8c6d33a020a524d2a3ad682db4581b296c332473a86",
+      "Bytes": 15543
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Authentication/DTO.rs",
+      "Kind": "File",
+      "Sha256": "56207205c84343d3da9a9bedc00384e835071706e5e34594317a98ea2dabe1c0",
+      "Bytes": 1347
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Authentication/DTO/Account.rs",
+      "Kind": "File",
+      "Sha256": "3bed530f4bee9db4faf81d771b93ee4fdcb36ff8784b8237348bc9fda3e06abf",
+      "Bytes": 339
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Authentication/DTO/Account/AuthenticationAccount.rs",
+      "Kind": "File",
+      "Sha256": "8044683b8bbb3a71464b5842d584baa513317680106fa1b6f22966a0e73b6575",
+      "Bytes": 431
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Authentication/DTO/Account/AuthenticationProviderOptions.rs",
+      "Kind": "File",
+      "Sha256": "327929b5fe39d57257870b4d510779421a9ff729a34301afbee61525d3b6b216",
+      "Bytes": 428
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Authentication/DTO/Session.rs",
+      "Kind": "File",
+      "Sha256": "32c2ce6d015317ad64c3764dcc51a8061e0d0a2d35f33fc6b4cd8c7935777cea",
+      "Bytes": 499
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Authentication/DTO/Session/AuthenticationSession.rs",
+      "Kind": "File",
+      "Sha256": "4ea699c40b6a7547bd2cad608eccc57a3d202b5cc9ab6b7b9970ba23a38e2a9e",
+      "Bytes": 603
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Authentication/DTO/Session/AuthenticationSessionChangeEvent.rs",
+      "Kind": "File",
+      "Sha256": "7116d0c408bb3f525c40c46da32cd3fbca7bb658ca4b9357b20e9881198be624",
+      "Bytes": 760
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Authentication/DTO/Session/AuthenticationSessionOptions.rs",
+      "Kind": "File",
+      "Sha256": "6d569cde5696b6e7d9a7acf2585d62e62c2d6eaf945a32f92db4d9e827017884",
+      "Bytes": 635
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO.rs",
+      "Kind": "File",
+      "Sha256": "cd375d6f30784ec1466d5892a4aae0e721782643869a2738c5b45dcb4bd481bf",
+      "Bytes": 1991
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Quota.rs",
+      "Kind": "File",
+      "Sha256": "035fb7e72e79db6a0c1e677becafff0b14a00a592f0d72c37c185a252fa20d39",
+      "Bytes": 730
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Quota/ChatMappedEditsRequest.rs",
+      "Kind": "File",
+      "Sha256": "09d826feb1d1b70bbedd888b67689f927dafa78949acf3a6f695562cee33ae93",
+      "Bytes": 836
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Quota/ChatMappedEditsResult.rs",
+      "Kind": "File",
+      "Sha256": "f62a9cc3997cf8c5a5e0c230132c6e014782ed78b5b29673abf2cbdb3bd4b7de",
+      "Bytes": 402
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Quota/ChatQuotaSnapshot.rs",
+      "Kind": "File",
+      "Sha256": "f64b05f76ec5391da511be191d3d042b37cf47a45fe3c9e2961f97d7dd3303c4",
+      "Bytes": 787
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Quota/ChatQuotaSnapshots.rs",
+      "Kind": "File",
+      "Sha256": "f516d3fc64c9e15c6aaf55bbcb5c9255a5cf3f8b9bd9755627cd4ab96ecd75ae",
+      "Bytes": 1298
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Quota/ChatRateLimitSnapshot.rs",
+      "Kind": "File",
+      "Sha256": "ff7b74d826559ce6ed6d7b3250f050ec514f9d193d0e490dd4f864775305e817",
+      "Bytes": 503
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Quota/RemoteAgentHost.rs",
+      "Kind": "File",
+      "Sha256": "e9f0663248c4c5d3599efe5bad2d68c9e549e7e8f9cb79c44fa5979234c7e52d",
+      "Bytes": 504
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Resource.rs",
+      "Kind": "File",
+      "Sha256": "307d4d8287028214b0eb4901eb17cd43e32980cdeff8a82e29d60964aa1c8fff",
+      "Bytes": 833
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Resource/ChatCustomAgent.rs",
+      "Kind": "File",
+      "Sha256": "7e4106d62ad8302899b0bb21f71f48a7887c5be321dda8d083a67af21e9e9c7b",
+      "Bytes": 1419
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Resource/ChatHook.rs",
+      "Kind": "File",
+      "Sha256": "7cb4866a29218c6acb7cf303f441b4543770790dc8cb9085d38923de18034e3c",
+      "Bytes": 845
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Resource/ChatInstruction.rs",
+      "Kind": "File",
+      "Sha256": "4bb8f9fa76439b23f59829e4bae678d7ab0a9e92d559da5d6ea4291792832303",
+      "Bytes": 1016
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Resource/ChatPlugin.rs",
+      "Kind": "File",
+      "Sha256": "0d335c409202886aa24fbc43cceeda24e06a288dec3e1d96a58212e0990dcd6d",
+      "Bytes": 446
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Resource/ChatResource.rs",
+      "Kind": "File",
+      "Sha256": "55c8d02f92ec4d90cb0f4f8aafd26002f2486bb8f3cc4c31617a856328b7fb8e",
+      "Bytes": 579
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Resource/ChatSkill.rs",
+      "Kind": "File",
+      "Sha256": "53bba3f25ae11e073485bd9b4f133055ee46a6f2bd51d6aa8a5a65c2e49b2164",
+      "Bytes": 1084
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Resource/ChatSlashCommand.rs",
+      "Kind": "File",
+      "Sha256": "6004ff45bf44402e6b3f7a072216e0c0b977a55bef1742e50ed65158eec2f877",
+      "Bytes": 1106
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Resource/ChatStatusItem.rs",
+      "Kind": "File",
+      "Sha256": "fb9eee4517dbc9bcb1f8abf1cfb13f488d048e827db1a0d41f10786eab536d7f",
+      "Bytes": 770
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Session.rs",
+      "Kind": "File",
+      "Sha256": "f9911e2ee06834ad5ad3a37859971b2dbe1bb7c913998337d990a28b38d19bec",
+      "Bytes": 796
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Session/ChatCopyKind.rs",
+      "Kind": "File",
+      "Sha256": "aba8971697f1a65620ed6dc8242e439c966f8a84cda328ae7f067ab13117831a",
+      "Bytes": 358
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Session/ChatDebugEvent.rs",
+      "Kind": "File",
+      "Sha256": "4ffd2cd02fba710762a6702a6a06f798659d04fdab4659aaca9c595024fe8259",
+      "Bytes": 469
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Session/ChatParticipant.rs",
+      "Kind": "File",
+      "Sha256": "06265bb11861860f6b997594df7b03a1fb1569fb39b06053422aa61e3c20424a",
+      "Bytes": 576
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Session/ChatRequest.rs",
+      "Kind": "File",
+      "Sha256": "fad5b91a2833ff14c69235ac5aa3a2f40293bab786fa817a5f6eb6c82d4831a9",
+      "Bytes": 566
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Session/ChatResponse.rs",
+      "Kind": "File",
+      "Sha256": "95e4c3f51488b61cb0715c623617b686676df4a4a78144283db4bc43f500399f",
+      "Bytes": 427
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Session/ChatSession.rs",
+      "Kind": "File",
+      "Sha256": "6f3203c090d928151837746101146156c17267ec24807d99f316906d639327ff",
+      "Bytes": 485
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Session/ChatSessionItem.rs",
+      "Kind": "File",
+      "Sha256": "d408e5083eb712d071b83eff80e9abe113100df668a0c1f86670abcffededeb4",
+      "Bytes": 614
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Chat/DTO/Session/ChatSessionStatus.rs",
+      "Kind": "File",
+      "Sha256": "5009bdfdd4845bb52c8d4143fd61fb07e6b0e6b7ad92f1070e68734d6322c27d",
+      "Bytes": 460
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Comments/DTO.rs",
+      "Kind": "File",
+      "Sha256": "92f44a154f6a33c2af9e66515f291f277f63f9ead4b3e77e7aaa4f27787f1d00",
+      "Bytes": 1343
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Comments/DTO/Content.rs",
+      "Kind": "File",
+      "Sha256": "4cc142a65d7d94c84bb41a70f6a429712f02f5bf9475a18a16f9b44883422b6f",
+      "Bytes": 252
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Comments/DTO/Content/Comment.rs",
+      "Kind": "File",
+      "Sha256": "54ac2f89875f557423d274c2e317c9ce7283878028c81d8b18ec40de656a4363",
+      "Bytes": 700
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Comments/DTO/Content/CommentAuthorInformation.rs",
+      "Kind": "File",
+      "Sha256": "ad9f1e5c391339db8f090aeb65dab3e9c03ea3b1a226ecc8a719d122ea4cab8d",
+      "Bytes": 420
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Comments/DTO/Thread.rs",
+      "Kind": "File",
+      "Sha256": "f6ba0faa1ed605a3e5a8f16e1a36d6e7ed89ba3518bd96c6b0ce68acedc6f8ae",
+      "Bytes": 968
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Comments/DTO/Thread/CommentMode.rs",
+      "Kind": "File",
+      "Sha256": "81b947a3af735eb4409a7685a3fd385ed7b0db8fc6115dc944973134bb537ce4",
+      "Bytes": 375
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Comments/DTO/Thread/CommentThread.rs",
+      "Kind": "File",
+      "Sha256": "7ccd679b4af8c2239a2e21be1f3ec7e88d26bd9394e639cdc8ab5761ea37c6d2",
+      "Bytes": 958
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Comments/DTO/Thread/CommentThreadApplicability.rs",
+      "Kind": "File",
+      "Sha256": "5902eae6335a3fa759d1204c90e44d96729b0b004f4b6e5d6846fe2c1778e49f",
+      "Bytes": 483
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Comments/DTO/Thread/CommentThreadChangeEvent.rs",
+      "Kind": "File",
+      "Sha256": "c4e2e370514f5edae55a34fdae21f04f47afbc9b06bcc26e908ba6cc3197a974",
+      "Bytes": 613
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Comments/DTO/Thread/CommentThreadCollapsibleState.rs",
+      "Kind": "File",
+      "Sha256": "c78ef5c4e42f2b7e4869e552e85b43cd4329bb5be75ae3b30259c48f251071fa",
+      "Bytes": 371
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Comments/DTO/Thread/CommentThreadState.rs",
+      "Kind": "File",
+      "Sha256": "ef673d5d6f4b9469f2aeb897f69f30f9af63ff0a789f6735d2325a2d6b641227",
+      "Bytes": 388
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Comments/DTO/Thread/CommentThreadUpdate.rs",
+      "Kind": "File",
+      "Sha256": "393380a4600cc54b19184e8266fdd12d2da16709f3c8a38162371a89616eb055",
+      "Bytes": 936
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Configuration/DTO.rs",
+      "Kind": "File",
+      "Sha256": "71d170dcd472be51f029e19d58be1f6c49979acfbac7e69fca014a385c781db4",
+      "Bytes": 1405
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Configuration/DTO/Initialization.rs",
+      "Kind": "File",
+      "Sha256": "47b91de4ecb0e10d12e86ab7d73014ceeba372280a5eef7a75542b5a48a21ede",
+      "Bytes": 2318
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Configuration/DTO/InspectResult.rs",
+      "Kind": "File",
+      "Sha256": "34e1f4183a7a211928bb0887b5a7d5f1c58a9e61e38def8ecdb0a92443cb0022",
+      "Bytes": 3251
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Configuration/DTO/Overrides.rs",
+      "Kind": "File",
+      "Sha256": "16c85c15f3f1cdc01753b2ca16f1d6a212d928565f0674ed7c22f53ea0d9f997",
+      "Bytes": 1685
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Configuration/DTO/ProviderScope.rs",
+      "Kind": "File",
+      "Sha256": "4dee8f7e74fad3defcebcce2ebcfad8ecc8c849c557004908c5f67aa11a2ec84",
+      "Bytes": 1025
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Configuration/DTO/Scope.rs",
+      "Kind": "File",
+      "Sha256": "257c9f32a0110196899a5a51c2bd24bbb2c103420832c45bcf32c8d740528665",
+      "Bytes": 6196
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Configuration/DTO/Target.rs",
+      "Kind": "File",
+      "Sha256": "9bb2c8588956b49750882fd22bfdb717e40f711b4b9c96b259cdbd34e2246135",
+      "Bytes": 2291
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Configuration/DTO/Target/Mapping.rs",
+      "Kind": "File",
+      "Sha256": "b8ff7e9e4e1f97ec2bcaf4c47be7d2494d892dfd0205f8690b280bdf0d9d27c5",
+      "Bytes": 5598
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Configuration/DTO/Update.rs",
+      "Kind": "File",
+      "Sha256": "452508ad24c65f48740c54d89e9e20dac5ccd509310b181acb12a3dd45764922",
+      "Bytes": 1003
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO.rs",
+      "Kind": "File",
+      "Sha256": "fa9c2f10d00c395e83e6e44364a5db0faf903f88023a69af03d6ef871fe107eb",
+      "Bytes": 2467
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO/Adapter.rs",
+      "Kind": "File",
+      "Sha256": "4fa639c4652efe52e61de20211995c78669e59d470cb9d09ac179c1002c19a6a",
+      "Bytes": 579
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO/Adapter/DebugAdapterDescriptor.rs",
+      "Kind": "File",
+      "Sha256": "9949e900348edd4932d1955edb832c2d8b7da880fcbf5ba9cc367dddbc23c53c",
+      "Bytes": 606
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO/Adapter/DebugAdapterExecutable.rs",
+      "Kind": "File",
+      "Sha256": "7fb0ced31d155533f6aa4f625728eb37e671eceb7be54d9d400b71192a74896d",
+      "Bytes": 589
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO/Adapter/DebugAdapterNamedPipeServer.rs",
+      "Kind": "File",
+      "Sha256": "e2803d82402d0baf7ee8d938c01c182e257c27553927f0b0d10f5540978c7e98",
+      "Bytes": 370
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO/Adapter/DebugAdapterServer.rs",
+      "Kind": "File",
+      "Sha256": "ce4b0facc33b26c11a8e25f1318b76c5de7ff61fa5485b54879e3d2d1261c5a4",
+      "Bytes": 389
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO/Breakpoint.rs",
+      "Kind": "File",
+      "Sha256": "f4cf3a9058792fd7d29d31d19ceb9ee33d70d53f6bacc43d06bc6c1297719e55",
+      "Bytes": 695
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO/Breakpoint/Breakpoint.rs",
+      "Kind": "File",
+      "Sha256": "31a1e5e7a37f031a117d84f69a68195acc8f827e5825998764ce9445fe25fa54",
+      "Bytes": 701
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO/Breakpoint/BreakpointEntry.rs",
+      "Kind": "File",
+      "Sha256": "c3284b24678dfffbb79b3c2186d48a0b2c44d4b96ab4fd4c3098d6752709ac7a",
+      "Bytes": 1221
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO/Breakpoint/DefaultTrue.rs",
+      "Kind": "File",
+      "Sha256": "13970e32f14b6501204a9ed07a6242f740c59f52aa356168abb5fbc337c3fd42",
+      "Bytes": 296
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO/Breakpoint/FunctionBreakpoint.rs",
+      "Kind": "File",
+      "Sha256": "36f548659d12ca5b60f7f4f1388ca152cc6adafedbe217b23b30ab5196a213bb",
+      "Bytes": 427
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO/Breakpoint/SourceBreakpoint.rs",
+      "Kind": "File",
+      "Sha256": "ffb1a8b4cee97513c83d435cf55085f049c15fefb77a2eb3ae315aadf4032a8b",
+      "Bytes": 567
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO/Inspect.rs",
+      "Kind": "File",
+      "Sha256": "7f8dc38d6cfe4852708153e62e8b0b409dc09578b5956f0607f038d0139a107f",
+      "Bytes": 410
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO/Inspect/DebugScope.rs",
+      "Kind": "File",
+      "Sha256": "d0a2e83d93aa38b913d5ac391ef5565457e4ab650ec1735fb02eabfa1083a216",
+      "Bytes": 451
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO/Inspect/DebugStackFrame.rs",
+      "Kind": "File",
+      "Sha256": "239553a9172f495962ebfa7f3883297b8c3df74154d7d06ab2a8b32e069e6a0a",
+      "Bytes": 704
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO/Inspect/DebugThread.rs",
+      "Kind": "File",
+      "Sha256": "9d3c3f3c44b6fba0a05f62a32ee42cebb326ed87fae215b9de066aeabb0857a4",
+      "Bytes": 399
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO/Inspect/DebugVariable.rs",
+      "Kind": "File",
+      "Sha256": "e440f1a7d03a2fc2c24696a08a750b3c385cd6f49045235e366633991a00eb52",
+      "Bytes": 536
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO/Session.rs",
+      "Kind": "File",
+      "Sha256": "b55727ede195108d8e25e55b88dbc9f154b93aca97125a1ecc8c9da48aba2e55",
+      "Bytes": 645
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO/Session/DebugConfigurationProviderTriggerKind.rs",
+      "Kind": "File",
+      "Sha256": "395c1f3bf2ecc3502af149dec64f79fdaa9eb8c9722ec61ef06f4402f8c4af57",
+      "Bytes": 471
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO/Session/DebugConsoleMessage.rs",
+      "Kind": "File",
+      "Sha256": "940fdf5983b0a34b03a11e580dd1f47f66bb4c5c7ba5a71c73a1243ae7924423",
+      "Bytes": 508
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO/Session/DebugSession.rs",
+      "Kind": "File",
+      "Sha256": "0eda3d7aa8f7ca2d70742a3bd488e2885fec259489857407db961ed1721ce5f0",
+      "Bytes": 637
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO/Session/DebugSessionCustomEvent.rs",
+      "Kind": "File",
+      "Sha256": "4bc39c4572f076b6786e18a4974804034b16aad4d658cacc4365deb102c35e19",
+      "Bytes": 511
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Debug/DTO/Session/DebugSessionOptions.rs",
+      "Kind": "File",
+      "Sha256": "998047bcf6968031bfa0bb79d374064f76aa428c0cc829163fdcfd6758225d59",
+      "Bytes": 1073
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Decoration/DTO.rs",
+      "Kind": "File",
+      "Sha256": "eb7e626889b280339ff1d7f82ebf11daf65a35244f89aabe59b4c7ab0f9b568b",
+      "Bytes": 1039
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Diagnostic/DTO.rs",
+      "Kind": "File",
+      "Sha256": "f2fca24253a7a75203e233c93e33a90449d2e8c99404968e14fa18011610d4ff",
+      "Bytes": 1633
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Diagnostic/DTO/DiagnosticChangeEvent.rs",
+      "Kind": "File",
+      "Sha256": "2d74926221b7c75c3ea0635d98d0587c3ba9050d798e41f95de7f6e09ce7b7c6",
+      "Bytes": 419
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Diagnostic/DTO/DiagnosticCollection.rs",
+      "Kind": "File",
+      "Sha256": "dd6ea33d4bdb2d23112e6ceea21aa1a27c027dbdb1ac69fc1980443fc3a3970d",
+      "Bytes": 484
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Diagnostic/DTO/MarkerData.rs",
+      "Kind": "File",
+      "Sha256": "22a90696a3da9333528c0d724da890cf7b390a978c9f3260732c5a1bdad073a1",
+      "Bytes": 1808
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Document/DTO.rs",
+      "Kind": "File",
+      "Sha256": "6833ed76bbe7eabe311d1e9a4a7a5a6a4ac7d2ba70444f6f85681e63618fd487",
+      "Bytes": 1267
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Document/DTO/ModelContentChange.rs",
+      "Kind": "File",
+      "Sha256": "ae2aa01aab744f68acbcfb75ce33c2111c58a6368865679857988210ee194d1d",
+      "Bytes": 605
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Contract/Document/DTO/TextDocumentInfo.rs",
+      "Kind": "File",
+      "Sha256": "063d0dc2f4d4d9c506285c6d65761078ad515f28ac97bf104fa6795e2875403c",
+      "Bytes": 644
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Runtime/DTO.rs",
+      "Kind": "File",
+      "Sha256": "e2932a5b8e97e7f6861a10ab2b65d35d01ab625372ed612b3afb30840e40a7ca",
+      "Bytes": 905
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO.rs",
+      "Kind": "File",
+      "Sha256": "8a603a6a93924fbdedc3d097aee0b95245e687f2241c541e900aaff920fca900",
+      "Bytes": 1012
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO/Create.rs",
+      "Kind": "File",
+      "Sha256": "9b6506f586491a0fc580d45523d37e1aef1de2a05a91276e130dc83d6e6287f0",
+      "Bytes": 3441
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO/Group.rs",
+      "Kind": "File",
+      "Sha256": "53c5e1f8edbd8972ba36ee55537ff64cf653eb7b918fd9eb669e814a330f240d",
+      "Bytes": 1027
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO/GroupUpdate.rs",
+      "Kind": "File",
+      "Sha256": "d896a1d82927c565ae5b2e590d20dbbce7ac8cd17a8928a92480d1768e5648ac",
+      "Bytes": 1301
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO/InputBox.rs",
+      "Kind": "File",
+      "Sha256": "0a9afbbcee7200fb8c1fd97b1277a4d310c850d5db34e8ecdb343ec3ec3ec1e8",
+      "Bytes": 1518
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO/InputBox/DefaultEnabled.rs",
+      "Kind": "File",
+      "Sha256": "65eee3a42984aa844cd7a7ae969a5caff60598f757397b7ffeb4b6fc27f66495",
+      "Bytes": 326
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO/Provider.rs",
+      "Kind": "File",
+      "Sha256": "cdaf942580f6b821d8893b3a72375bdeb7faf967e9b60820333fecafbbc06f95",
+      "Bytes": 3307
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO/QuickDiff.rs",
+      "Kind": "File",
+      "Sha256": "893d2d6b052d5c2441650851e218a38b71db0864e8966f36fd7662959ea74ae6",
+      "Bytes": 815
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO/QuickDiff/QuickDiffProvider.rs",
+      "Kind": "File",
+      "Sha256": "e3f421ab2da4abc849240448272ab6689fb257215eb28a3f6e07dd267a49f6c6",
+      "Bytes": 594
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO/QuickDiff/QuickDiffState.rs",
+      "Kind": "File",
+      "Sha256": "d38e55cad09c52a0cf41411304ffc1ab68d49056bc40c609b733ef70441778b2",
+      "Bytes": 665
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO/Resource.rs",
+      "Kind": "File",
+      "Sha256": "1fcd399f1714c423533c9daac03198e355be6e890b8be1c1e704fe62accfb6ac",
+      "Bytes": 1420
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO/Update.rs",
+      "Kind": "File",
+      "Sha256": "931273728bfb0123eb6897612e01d107cd73aae97b772092f5daac2045b0786a",
+      "Bytes": 2006
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Storage/DTO.rs",
+      "Kind": "File",
+      "Sha256": "c16d394d366189ccea9a9e05f2d5542d285b6a64b8482433964244c6f841e08b",
+      "Bytes": 554
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Storage/DTO/StorageChangeEvent.rs",
+      "Kind": "File",
+      "Sha256": "3e6435a06239824b9afc8d36bf69ca8babfb80931966ebf25550cbd41e45b82a",
+      "Bytes": 448
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Storage/DTO/StorageEntry.rs",
+      "Kind": "File",
+      "Sha256": "e0fe3e387680cf3cd81d16cba3504db5cad4aad117e4d2fcce60ac6775225561",
+      "Bytes": 360
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Tasks/DTO.rs",
+      "Kind": "File",
+      "Sha256": "137e971e206ce4eec74d614aa14d9510b7fbbb1db4c8a259dff468306d94c089",
+      "Bytes": 1309
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Tasks/DTO/Execution.rs",
+      "Kind": "File",
+      "Sha256": "205c73a51e118f3e9061d73d6f0d73fbbc8d91c0d582ac7cc84ed1b00d982e70",
+      "Bytes": 249
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Tasks/DTO/Execution/Task.rs",
+      "Kind": "File",
+      "Sha256": "c3e51c5b33a15a2f52bc6a40a0c03cd235f9e0778081bfee4e8eb6fa6c014824",
+      "Bytes": 1098
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Tasks/DTO/Execution/TaskExecution.rs",
+      "Kind": "File",
+      "Sha256": "585636e2a6a15a1bf199e4f16a3bfb32eb17a6422aa4b85e7979fe04a2c059c7",
+      "Bytes": 725
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Tasks/DTO/Execution/TaskProcess.rs",
+      "Kind": "File",
+      "Sha256": "65f3978378d12b7b14a3b0c386f12b292d23ae9a6d6b64c17c99b4c4583ac9f2",
+      "Bytes": 559
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Tasks/DTO/Option.rs",
+      "Kind": "File",
+      "Sha256": "64032c0971624f50eae8b01457229d454d63f03431b4ca3ac5d14e4f7b07a76f",
+      "Bytes": 397
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Tasks/DTO/Option/TaskPanelKind.rs",
+      "Kind": "File",
+      "Sha256": "c6f050b7bb9afd34952d225dd25b99f90d316924a7c1fe255026ab55ef673986",
+      "Bytes": 409
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Tasks/DTO/Option/TaskPresentationOptions.rs",
+      "Kind": "File",
+      "Sha256": "0b40e9203805c8d0ff524007a1040119f4972145a5a93cc487eab277665c26ba",
+      "Bytes": 898
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Tasks/DTO/Option/TaskRevealKind.rs",
+      "Kind": "File",
+      "Sha256": "469b6e8640b7062792e166bb92dc4a050f928611ca1cbf18a665245d10c7e4bd",
+      "Bytes": 429
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Tasks/DTO/Option/TaskRunOn.rs",
+      "Kind": "File",
+      "Sha256": "95c7cdb8f904238a8eeaa40676b7b075414e91ce9d61a1deff7c4c2edef1cede",
+      "Bytes": 332
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Tasks/DTO/Option/TaskScope.rs",
+      "Kind": "File",
+      "Sha256": "9a81f799af7549bdd937fe9bf7bcfe065563a8549d4ad078eee471303a90acd5",
+      "Bytes": 448
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO.rs",
+      "Kind": "File",
+      "Sha256": "92829b8eb1199d551cee0c6bff64936d3a381c3a60cb4bb769ed26dc0d10fcbf",
+      "Bytes": 3313
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/FileEvent.rs",
+      "Kind": "File",
+      "Sha256": "3f0a9711ffa201341e7b8ea7183e6949d9cefd5cc2bbde16a2606954a782f211",
+      "Bytes": 500
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/FileEvent/FileCreateEvent.rs",
+      "Kind": "File",
+      "Sha256": "f24ebb227523a71d4e8b007b27e664ba49ce63520809efc0d17fed72191f3110",
+      "Bytes": 456
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/FileEvent/FileDeleteEvent.rs",
+      "Kind": "File",
+      "Sha256": "30bcb19e879a2894b2ebff8a6c1c15a711b1385e2c65b06ec9c7c71cd80cff03",
+      "Bytes": 456
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/FileEvent/FileRenameEvent.rs",
+      "Kind": "File",
+      "Sha256": "8b319bcbe32f122814ccf411901ddd43d55c465cf1110eb7d8eba2ab9103f10c",
+      "Bytes": 479
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/FileEvent/FileRenamePair.rs",
+      "Kind": "File",
+      "Sha256": "c2b56c22c0c0b191bf2ee5364275267343640c3adacbeab682e059ec21ddff5a",
+      "Bytes": 576
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Folder.rs",
+      "Kind": "File",
+      "Sha256": "e478e15836de1ceaaeb8c929154920f2ac5b3e5f2ab82ff85263f66f9e8a7feb",
+      "Bytes": 900
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Folder/RemoteExecServer.rs",
+      "Kind": "File",
+      "Sha256": "9c06fdf702ffd74f62f300a1b112b1d0c53db00e1e40103fc75f25b852cbefb5",
+      "Bytes": 660
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Folder/WorkspaceEditUndoStep.rs",
+      "Kind": "File",
+      "Sha256": "82d6e71b6b43f88b5ad48c3d448bca6d4e032fa02d89c34e866a37db36837121",
+      "Bytes": 510
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Folder/WorkspaceFolder.rs",
+      "Kind": "File",
+      "Sha256": "5d7dc9a100451e68dcb5228ea510c82c3d5d3a9abcaf8f67d6cc154d92addb34",
+      "Bytes": 597
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Folder/WorkspaceFolderRef.rs",
+      "Kind": "File",
+      "Sha256": "f6d14312debe6b62f191dbcde9a57f4228f8dca2d4d2c304267ee992fef188f3",
+      "Bytes": 715
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Folder/WorkspaceFoldersChangeEvent.rs",
+      "Kind": "File",
+      "Sha256": "2fc3b54da19638cc329b6d6b63991ababfd9a5f66bc1f831b8234446cb3b63bf",
+      "Bytes": 617
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Match.rs",
+      "Kind": "File",
+      "Sha256": "38f71fe6abdaf5b99a25d3444b6442c13869ab153438d7624d1347eb96380439",
+      "Bytes": 1032
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Match/CaptureGroup.rs",
+      "Kind": "File",
+      "Sha256": "ac0430d56661ee21442dd5a934d459ea1d391e3d70cd653f5fc1eaaae8fd2f05",
+      "Bytes": 545
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Match/ColumnRange.rs",
+      "Kind": "File",
+      "Sha256": "ade84bf569ec9c2857b6a42770124c578466f056af1747b83c5666ceb7e147cf",
+      "Bytes": 459
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Match/DeGlobList.rs",
+      "Kind": "File",
+      "Sha256": "e04c4c9fb0b5dc4b5ff0ee9aa3ec035ca1aebec9fcdad17b7b55d8ded364c918",
+      "Bytes": 1181
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Match/FileMatch.rs",
+      "Kind": "File",
+      "Sha256": "991ba25618d5c5aa26586a6a23562c39a08695e7828b6f0f341e3527dcf41675",
+      "Bytes": 526
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Match/TextMatch.rs",
+      "Kind": "File",
+      "Sha256": "951b3bfdae04dd63f275de1046f963db895aa07eed4e28a81a040dfbee1b19d6",
+      "Bytes": 1091
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Match/TextSearchRequestOptions.rs",
+      "Kind": "File",
+      "Sha256": "499f1f91aac0c913824427bc96b4a4fe6a375480e08ca901f5e4cbc6911d6cd9",
+      "Bytes": 2743
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Search.rs",
+      "Kind": "File",
+      "Sha256": "6611ab3c9a969fe3db970b21a1474f0174ffdd8c063f4a8fc58020b5d6d9345d",
+      "Bytes": 1043
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Search/ExcludeSettingOptions.rs",
+      "Kind": "File",
+      "Sha256": "9e505b4872a3da581f575868bdaba1c91a06f2839e460e146579ed74729d7a69",
+      "Bytes": 568
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Search/FileSearch.rs",
+      "Kind": "File",
+      "Sha256": "6a525e2519c065859101aa780d1822b5c7bb16f7e40a6de65e1545b2bde59616",
+      "Bytes": 782
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Search/FileSearchOptions.rs",
+      "Kind": "File",
+      "Sha256": "70d93e8864a94b64f399799a64a8e0be23b3eaf81f970f489a623524233d6870",
+      "Bytes": 569
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Search/FileSearchQuery.rs",
+      "Kind": "File",
+      "Sha256": "466753e2ac02b36720cf9551efdfc9f14aea20f652f7c90202b3eb6bfdf8076c",
+      "Bytes": 455
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Search/FindFiles2Options.rs",
+      "Kind": "File",
+      "Sha256": "0a4a18b668abcdafc038c61dac9e56677c4213ff5c809cbf57de8d277b2959a7",
+      "Bytes": 837
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Search/SearchOptions.rs",
+      "Kind": "File",
+      "Sha256": "68ece99b96771cc15ea18d9ff386d509f077029e50c8cdf27f617461dc983183",
+      "Bytes": 860
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Search/Shared.rs",
+      "Kind": "File",
+      "Sha256": "2d86944ee3256413915a29028f2815ed12147e481bce24403b18061dddce73cf",
+      "Bytes": 383
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Search/TextSearch.rs",
+      "Kind": "File",
+      "Sha256": "fcd432a27e6ec456cf4708d65a975f7eba3f18d9000983c3f00943ac3119566a",
+      "Bytes": 868
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Search/TextSearchComplete.rs",
+      "Kind": "File",
+      "Sha256": "6a8dba4e83c08744f9e6111ac3a17664f1576679b51d052c27a911c37e9aa6f4",
+      "Bytes": 528
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Search/TextSearchOptions.rs",
+      "Kind": "File",
+      "Sha256": "4705d9b5172181dcf9ebcc34f3696cc55fb5ee18096c50ac4b67366d19f4fa24",
+      "Bytes": 750
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Search/TextSearchPreviewOptions.rs",
+      "Kind": "File",
+      "Sha256": "55b6ea60aba7ff1cec1bd92115dee31166dc2ac6fffc04c4d658e1caf93deb39",
+      "Bytes": 473
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Search/TextSearchQuery.rs",
+      "Kind": "File",
+      "Sha256": "2a1d37378e54a18ce231009219b10694a7353950433f8d4fa5261c615cd60610",
+      "Bytes": 764
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Search/TextSearchResult.rs",
+      "Kind": "File",
+      "Sha256": "194bf0f3ee462ca0a1bb4c855c1a45f137b388cc4ada51bb19099768a7717420",
+      "Bytes": 539
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/TextDiff.rs",
+      "Kind": "File",
+      "Sha256": "5a10de6841b8d5dd2e37b18aa6dfc4efe9a18a6c2a96dabf169dad2b02a0b247",
+      "Bytes": 793
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/TextDiff/TextDiffChange.rs",
+      "Kind": "File",
+      "Sha256": "d1a3f8a86b26b13b9022b57050569e9cdce06047c94e6561beae0e9fc364afb4",
+      "Bytes": 664
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/TextDiff/TextDiffComplete.rs",
+      "Kind": "File",
+      "Sha256": "47d9d4edba62f9e55d14bbf90ff05c9cd422fa4af230df494e20a1b736afbf0b",
+      "Bytes": 693
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/TextDiff/TextDiffInnerChange.rs",
+      "Kind": "File",
+      "Sha256": "918d9fcc92c70a569d3af4b496471d4ac109c15faccf911da4e63e29586a68bb",
+      "Bytes": 553
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/TextDiff/TextDiffMove.rs",
+      "Kind": "File",
+      "Sha256": "002838006552fd121ca09c576c02dc1550241666c499c60409ec1ceb5a43c9e9",
+      "Bytes": 661
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/TextDiff/TextDiffOptions.rs",
+      "Kind": "File",
+      "Sha256": "9a5983a4cff98ebbd4fb2977a186354971fdf4f2d43cebaecffd4c1a91179836",
+      "Bytes": 667
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/TextDiff/TextDiffResponse.rs",
+      "Kind": "File",
+      "Sha256": "4464249a6eb9bd59015e1fd0455589503ed4915da9ede3432b3861772bd20b9c",
+      "Bytes": 596
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Quality/Testing/DTO.rs",
+      "Kind": "File",
+      "Sha256": "fe3b3a148ac3064fc4ac6ec23b0328db6eb435a29f0339ff6bd6178f1ed27f1b",
+      "Bytes": 1467
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Quality/Testing/DTO/Item.rs",
+      "Kind": "File",
+      "Sha256": "c72e33a6c3fb467c82d286fc194f93e0651bb097553c284595191ee3db089cdd",
+      "Bytes": 446
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Quality/Testing/DTO/Item/TestCoverageCount.rs",
+      "Kind": "File",
+      "Sha256": "7e57c205795b3acb027e4b941be4d00b4aea364d55aad803ce0b460b25494009",
+      "Bytes": 335
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Quality/Testing/DTO/Item/TestItem.rs",
+      "Kind": "File",
+      "Sha256": "1b2545f8b1889db98cee50a955468ab5298973507fef630774e0599630ad33b9",
+      "Bytes": 869
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Quality/Testing/DTO/Item/TestMessage.rs",
+      "Kind": "File",
+      "Sha256": "1a3a70104c04d7700be8324eed2e5a7e9764e29bce3c2634a2bb2f7d96e73def",
+      "Bytes": 476
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Quality/Testing/DTO/Item/TestMessageStackFrame.rs",
+      "Kind": "File",
+      "Sha256": "04bb5851ddf740645fe4ace6f7fd5f8bcc6d441e55551c15fd88dd851fc2f5c1",
+      "Bytes": 498
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Quality/Testing/DTO/Item/TestResultState.rs",
+      "Kind": "File",
+      "Sha256": "6c62ec44c3ca26a2e3b6e09a223dc56ac0c0611a24b1e0dde68d9d3c7b3e6373",
+      "Bytes": 504
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Quality/Testing/DTO/Item/TestRunProfileKind.rs",
+      "Kind": "File",
+      "Sha256": "7e99b7f5366f58c6b9dbe3b4bcc1a60183e4054addee0ea5a4c42e8ac23b8336",
+      "Bytes": 386
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Quality/Testing/DTO/Item/TestRunRequest.rs",
+      "Kind": "File",
+      "Sha256": "df49c6aecb3d572da8e5b94bbb09e6bcaf4369de36bfa85b1a6d5697f694867e",
+      "Bytes": 475
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Quality/Testing/DTO/Run.rs",
+      "Kind": "File",
+      "Sha256": "2b88726adbe785fc151946c20d60c18089f2c61465b9527648027d4fa34de495",
+      "Bytes": 327
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Quality/Testing/DTO/Run/TestResult.rs",
+      "Kind": "File",
+      "Sha256": "f0beead01b71f66e490547df26b1743263493660df55728da108d5ed9a0893da",
+      "Bytes": 917
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Quality/Testing/DTO/Run/TestRun.rs",
+      "Kind": "File",
+      "Sha256": "47af20644ca419f5ba67873800b69c4eff21801e1c2bd659fa3d2937303d566f",
+      "Bytes": 638
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/StatusBar/DTO.rs",
+      "Kind": "File",
+      "Sha256": "a1f9e2f46e6d7891d2cf19640a450acc7f8a5a16ec0decf319692877160784af",
+      "Bytes": 3128
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/TreeView/DTO.rs",
+      "Kind": "File",
+      "Sha256": "87513976e0e8f97383e08a55b7e70061ea4cc59eb98df8335ad47c3ac4ae7590",
+      "Bytes": 517
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/TreeView/DTO/Item.rs",
+      "Kind": "File",
+      "Sha256": "fc414a7494c68c66794026f32b2760f60e225375bb9a25df3f0ce10bde548303",
+      "Bytes": 2972
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/TreeView/DTO/Options.rs",
+      "Kind": "File",
+      "Sha256": "3825943a2662830dc3902d66436ea38e683dac2b3b93351bfaa15a571d2df4d5",
+      "Bytes": 1064
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO.rs",
+      "Kind": "File",
+      "Sha256": "a51264ab00f141aecc76c53e9d8118c9cc21a24e2fd3ad19c9bbdc936557ccb5",
+      "Bytes": 716
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO/Dialog.rs",
+      "Kind": "File",
+      "Sha256": "5e294849c7ec7651e0f7d14488daf0ed55b52584c657656630e544fdab434c3e",
+      "Bytes": 1772
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO/Dialogs.rs",
+      "Kind": "File",
+      "Sha256": "cb81a7d9bae2b8525915a35a1f28231c8810b57725e63d06d9cec210b392e6af",
+      "Bytes": 958
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO/FileFilter.rs",
+      "Kind": "File",
+      "Sha256": "6a974daff24bdd6386772121101eceeeeee517145b2710aacea6c4e775d11e36",
+      "Bytes": 1226
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO/InputBox.rs",
+      "Kind": "File",
+      "Sha256": "ede73097d369e0d121f922d4f8a38b4085ff98575ff927b328064755ef4d2fd4",
+      "Bytes": 4692
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO/Message.rs",
+      "Kind": "File",
+      "Sha256": "94c379ffb265548f607b8c1da0737d888f17442bad15ff0128cd4f4c8ff248f5",
+      "Bytes": 2666
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO/OpenDialog.rs",
+      "Kind": "File",
+      "Sha256": "ec0b6a6451c1ace61d1b5e6e5f47b86034a2fa175ef4a9b4d935b341b942d4d3",
+      "Bytes": 2199
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO/Prompts.rs",
+      "Kind": "File",
+      "Sha256": "c8f4f35b94982a2e1b51130f7afc62714c3aab5a2d80058bdf41eca78c28cd73",
+      "Bytes": 622
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO/QuickPick.rs",
+      "Kind": "File",
+      "Sha256": "b9ccf59d52bf3a2c89e84340bc44476574d30444ee40a915d06f379e9133a5ad",
+      "Bytes": 3941
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO/QuickPickItem.rs",
+      "Kind": "File",
+      "Sha256": "ff713237e96c2657002646f99bdef58623ebd5f61ab0e56a543d73ca4734c9db",
+      "Bytes": 4176
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO/SaveDialog.rs",
+      "Kind": "File",
+      "Sha256": "ea38d0ae2d6006c612496fbc1b55ca9f4caf93c8155617ab9e0c52488d5347ea",
+      "Bytes": 1093
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO/Severity.rs",
+      "Kind": "File",
+      "Sha256": "ca17a50f23b52c9e6ff11262625ff06eda40602dfb676ea849f536ec750b0822",
+      "Bytes": 842
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Webview/DTO.rs",
+      "Kind": "File",
+      "Sha256": "60646661ea03dd5ac22981ebf8347137ec06b97527ba4cd2be43a565bb26cac8",
+      "Bytes": 1928
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO.rs",
+      "Kind": "File",
+      "Sha256": "b66cf8b936c9889f447eda196fd793b4928ca7f8e47634874d8310d68a9166f4",
+      "Bytes": 2720
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/Editor.rs",
+      "Kind": "File",
+      "Sha256": "ac4f5802143923d3596ffd6dc82e35771a33b935dc6497205001598c215edbbb",
+      "Bytes": 277
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/Editor/TextEditor.rs",
+      "Kind": "File",
+      "Sha256": "a337f6827158840caf12e240001db101bc5a40c3666d4be307c1ccaf80151181",
+      "Bytes": 909
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/Editor/TextEditorRevealType.rs",
+      "Kind": "File",
+      "Sha256": "bb6d92cae546240942d402c788785e9fceff6b9a3a909528c0f8635d3c32f251",
+      "Bytes": 575
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/Editor/TextEditorSelectionChangeKind.rs",
+      "Kind": "File",
+      "Sha256": "1c2b5eaced73fd2df13a82132d9384cc4a79a7851dae2d7b6dcc145a95d56391",
+      "Bytes": 479
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/Link.rs",
+      "Kind": "File",
+      "Sha256": "8a42c3f2810469de852f2cd658f5e57d9f4d7c72447ddd3c94581e5159407e70",
+      "Bytes": 292
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/Link/LinkPresentationChanges.rs",
+      "Kind": "File",
+      "Sha256": "2d027dc30f262c966b18221533c92a1b9f49fd435b0f7785618e65af1cffdead",
+      "Bytes": 417
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/Link/LinkPresentationData.rs",
+      "Kind": "File",
+      "Sha256": "dda66783b5ec9be4b92398aadbf9f920ad9699e3202a6b5963575e007668a82f",
+      "Bytes": 1108
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/Link/LinkPresentationRule.rs",
+      "Kind": "File",
+      "Sha256": "55fe7983cc503d6f2034af647d4471922aca195a21094b38f86b00cfd23122a0",
+      "Bytes": 688
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/Link/LinkPresentationStatus.rs",
+      "Kind": "File",
+      "Sha256": "68571058578190bf0d65bfc63557f694bbf74a9495cb2f7f62782a479b2eb143",
+      "Bytes": 454
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/Session.rs",
+      "Kind": "File",
+      "Sha256": "8ca996fb77d87b5cddf51444651a36058c2563f1ab700dae5b6df8b9f6959d7f",
+      "Bytes": 431
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/Session/BrowserTab.rs",
+      "Kind": "File",
+      "Sha256": "77695b5340b0b1f1f207621b018a0077a45c25cd4c2c40d8185269a2b5a774bc",
+      "Bytes": 881
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/Session/InputBoxSession.rs",
+      "Kind": "File",
+      "Sha256": "4b20efcf252ab921fc519238e3c613692ab8195687f924d18c0f7744616bdb6a",
+      "Bytes": 2509
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/Session/QuickPickSession.rs",
+      "Kind": "File",
+      "Sha256": "81b567fd8815d2ed8c6ee5f816fc930928624ebd7a82e06e1f76e91b7b7a79df",
+      "Bytes": 2779
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/Share.rs",
+      "Kind": "File",
+      "Sha256": "6ded7117d0f82a2d1084303f6e081e6bb192c3d8271c442def91215c6087abea",
+      "Bytes": 266
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/Share/ProfileContentHandler.rs",
+      "Kind": "File",
+      "Sha256": "a616691cf1c5c757d892d1d951e421b5b24c285c9c2da4c90a33394d285798ba",
+      "Bytes": 595
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/Share/ShareProvider.rs",
+      "Kind": "File",
+      "Sha256": "9bbd371dc851ef120653a638f066a172230aaffe741ee49b5363b1e3be9f7509",
+      "Bytes": 564
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/Share/ShareableItem.rs",
+      "Kind": "File",
+      "Sha256": "ea31ad3f6253aed8b080a24f191f5262fe4ce49c66002adb097b09fb57340aaf",
+      "Bytes": 549
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/State.rs",
+      "Kind": "File",
+      "Sha256": "30a5b176bf56a7ef155b7f2d72a0bf71c3ac187a2d8cc24afbea3d4d5f011d89",
+      "Bytes": 889
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/State/ColorTheme.rs",
+      "Kind": "File",
+      "Sha256": "2b0cc83b40e238f9b39ba68ba84ace5de3e041d4cfb4dfcdc748f293e860ebff",
+      "Bytes": 529
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/State/ColorThemeKind.rs",
+      "Kind": "File",
+      "Sha256": "a2bb72d1520db09d2f3cfc44e65ab626bd142bb1876e97c7ea8307f0c1b1dee4",
+      "Bytes": 576
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/State/DefaultActive.rs",
+      "Kind": "File",
+      "Sha256": "bda22410eac4181730d955c11d71d53bb9da39df93f73ad61b752d1a620d957a",
+      "Bytes": 349
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/State/DefaultFocused.rs",
+      "Kind": "File",
+      "Sha256": "17cc0c7dd20e06573cdce574c15c8f946f75230dbc745de4ce9623a10b841d13",
+      "Bytes": 350
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/State/DefaultZoomLevel.rs",
+      "Kind": "File",
+      "Sha256": "f3f8c4314a09675aa63b8952683b42e1e6a5ddb7f721e6c3fa47f6df2a3bc260",
+      "Bytes": 350
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/State/WindowState.rs",
+      "Kind": "File",
+      "Sha256": "3aa2701a7803890d5e3621920b3a715d98d655546650947c88f758c86ad9dbef",
+      "Bytes": 454
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/State/WindowStateSnapshot.rs",
+      "Kind": "File",
+      "Sha256": "1fbedd5dcc8f6ed060f6cb048f09e043b3ad0e7804162d667f5706c2db52ba33",
+      "Bytes": 1125
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/State/WindowStateSnapshot/ImplDefault.rs",
+      "Kind": "File",
+      "Sha256": "eae18cc49120e4e4ceaa84cfcb74d2b4d1e7f5d04cf15d09b8a5e2c7b9218b59",
+      "Bytes": 433
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/Tab.rs",
+      "Kind": "File",
+      "Sha256": "d7629b3c81031551eb5e58c2fac80c942aa3eab4c344db4d1f893fc0b9163475",
+      "Bytes": 277
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/Tab/Tab.rs",
+      "Kind": "File",
+      "Sha256": "55c888af1fce8d46bbfe8ba2c41be09de55e92d9262d0a4b10fc1ee58c823f15",
+      "Bytes": 818
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/Tab/TabGroup.rs",
+      "Kind": "File",
+      "Sha256": "1610f4a4c6430af8cfca536c85ea82ec4560ad01f7721b44503e7ef72dc3a813",
+      "Bytes": 515
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/Tab/TabGroups.rs",
+      "Kind": "File",
+      "Sha256": "66e32620683fa599a3b134e4f505b1511fc4142784e1f4cbfb0993f6d172ea9a",
+      "Bytes": 503
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Surface/Window/DTO/Tab/TabInputKind.rs",
+      "Kind": "File",
+      "Sha256": "993e7f82ebe9d1d7524d561fb75e893a09886ea8fefcf6928275446c9b74cc1d",
+      "Bytes": 977
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO.rs",
+      "Kind": "File",
+      "Sha256": "f82fb0b317e2070e9d19f6c1cc5279861c7264405dfef682b856b2c882514e9d",
+      "Bytes": 454
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Stat.rs",
+      "Kind": "File",
+      "Sha256": "ecb0d9510e097b9081b2d2a466c54c6a19d8e5b59548596442f16a2d7aef1195",
+      "Bytes": 6618
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type.rs",
+      "Kind": "File",
+      "Sha256": "30ab56cf3ea446f12c5b9a840856982ec873ae8e2b96f893efad57efb1da42de",
+      "Bytes": 1926
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits.rs",
+      "Kind": "File",
+      "Sha256": "19cb29c5c1cda91a24254ef14c945909e8412dbc960a1d490a179ee25d7b3ffa",
+      "Bytes": 1716
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Directory.rs",
+      "Kind": "File",
+      "Sha256": "1d6243769f232ff77cee868cfbe14569e5a72e7f334867ce5a1fec6b7e16a1da",
+      "Bytes": 114
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/File.rs",
+      "Kind": "File",
+      "Sha256": "1f968b57f54a66b43e07dbd95cbdfa72bf477741aa34753775211fdca4d27c85",
+      "Bytes": 99
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Known.rs",
+      "Kind": "File",
+      "Sha256": "fc1b5086cc95c7fbd7bc42886b4c5987bfea5e1c0a24c9525fb12feee81ace20",
+      "Bytes": 209
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Record.rs",
+      "Kind": "File",
+      "Sha256": "11d92793504e6be957a3fa71de65213c6f14bcc2def9f50da1b7b54d1fda947f",
+      "Bytes": 497
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Record/Build.rs",
+      "Kind": "File",
+      "Sha256": "c7c17ec3130d1c547476e5bf99afac48f387d7c08e46480b63aae6aa384a5618",
+      "Bytes": 99
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Record/Build/New.rs",
+      "Kind": "File",
+      "Sha256": "f86ef41078d805f8047d1d1e9c6ebb85b6c34837ecc2ec850ad4f88fc7e7e27f",
+      "Bytes": 175
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Record/Impl.rs",
+      "Kind": "File",
+      "Sha256": "c6712d1c42fb6b16303263f82cba03cb656756083b8c51ce9313c33c2bcea5ec",
+      "Bytes": 274
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Record/Impl/ImplFromEnum.rs",
+      "Kind": "File",
+      "Sha256": "b30030ed5d3c7e1b6a33f33b8facaf21b6af504632f13a8be5aeafc8e2267510",
+      "Bytes": 261
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Record/Impl/ImplFromU8.rs",
+      "Kind": "File",
+      "Sha256": "163317dac2e4a2a1908a8e1597e75ea0984dd482a98de3a09a55736cbc254383",
+      "Bytes": 180
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Record/Impl/ImplIntoU8.rs",
+      "Kind": "File",
+      "Sha256": "6fb4097591d717f9fe0b8e1467a54e837b98501755116321adf8fb8595b6ee7e",
+      "Bytes": 208
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Record/Read.rs",
+      "Kind": "File",
+      "Sha256": "03f6e23cad55ccb6407e545e7798bc3ac683627aca32eb5fcf4ed7e1cb7f2388",
+      "Bytes": 512
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Record/Read/Contains.rs",
+      "Kind": "File",
+      "Sha256": "7e1b057a793eb58a70c6878c2cc0dbb40c610855f2607ec7e6f1180af2aa12ab",
+      "Bytes": 584
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Record/Read/IsAdmissible.rs",
+      "Kind": "File",
+      "Sha256": "da80cbd73fac5dd61e601d2349143a15c7e9ae537dffbf52987492326a88b9ea",
+      "Bytes": 841
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Record/Read/IsDirectory.rs",
+      "Kind": "File",
+      "Sha256": "e11d1e05627e5b93a73beaa430f12dae2b557d18255d4ed00f7f1c3e20a448eb",
+      "Bytes": 356
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Record/Read/IsFile.rs",
+      "Kind": "File",
+      "Sha256": "c88fcf86855fda232e22105aa51d33db3a864aa52dfbe912f5681cfe193bbd94",
+      "Bytes": 410
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Record/Read/IsSymbolicLink.rs",
+      "Kind": "File",
+      "Sha256": "5e43944c10b0cf874e3427d61d5e7ef11411e2e3a0268fd7fa574f39bd049714",
+      "Bytes": 324
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Record/Read/Raw.rs",
+      "Kind": "File",
+      "Sha256": "c8e357f9158baf2e6d976086b2517ea24a5e5a73587714fa8d793afd01cc934d",
+      "Bytes": 159
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Record/Read/ToEnum.rs",
+      "Kind": "File",
+      "Sha256": "70331ff3c4d64cc5bf01e3badafabc3270d4a3b61bb3345a63bdba17a528d832",
+      "Bytes": 308
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/SymbolicLink.rs",
+      "Kind": "File",
+      "Sha256": "bbceebdeb3b433ed689ce1d8519fd4bc2ea1a8c03d4600d98d1783c94c260a84",
+      "Bytes": 124
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Test.rs",
+      "Kind": "File",
+      "Sha256": "6e2570f5e0772ecb614090a6c3932aaab5c58713dd6ce5e5808ce3921b87681f",
+      "Bytes": 280
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Test/BothBaseBitsAreNotAdmissible.rs",
+      "Kind": "File",
+      "Sha256": "46db15f923eed6ba7abb921b472252c0ea6c509df7df8f88cdccca62e695b980",
+      "Bytes": 392
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Test/EnumRoundTrips.rs",
+      "Kind": "File",
+      "Sha256": "8e2a5bf0fd7d97e3429e455ca106c7afda19bee84f9b914e8374c0e50b644a05",
+      "Bytes": 484
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Test/IndividualFlags.rs",
+      "Kind": "File",
+      "Sha256": "9ef4d78e7a6a9b7457665a734fca9c2a5f4124ad5d6a550f45526bd3d7637dce",
+      "Bytes": 528
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Test/KnownValuesMapToTheEnum.rs",
+      "Kind": "File",
+      "Sha256": "48e37e1c7e9d898d480349d184509f4fb7fa3e51686c81084ab0a53e72809525",
+      "Bytes": 652
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Test/LinksAreAdmissible.rs",
+      "Kind": "File",
+      "Sha256": "123f9fdfa667b1d5a52cc182d1d02b9225964562ce50bec8d83f565b20903e98",
+      "Bytes": 820
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Test/SerdeIsNumeric.rs",
+      "Kind": "File",
+      "Sha256": "edab3197084076c1c51e18699d4eb3ebb2ea377bea2723d72c37ff24b1545fce",
+      "Bytes": 574
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Test/UnknownBitsAreNotAdmissible.rs",
+      "Kind": "File",
+      "Sha256": "b33c136ba3d12b803ae5ec62df5f7af4076e900b2a21798266d4fdb46fffc625",
+      "Bytes": 312
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Test/UnknownMatchesOnlyZero.rs",
+      "Kind": "File",
+      "Sha256": "5b8fa34ffe7768b6332e20f4fd40b321b0cbcbd8fdfa22f059021784b239e8bf",
+      "Bytes": 389
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/Bits/Unknown.rs",
+      "Kind": "File",
+      "Sha256": "e4126b963ef5a8e204c911a70141b1aa0f01fa6472c220d011b54ead53f7377e",
+      "Bytes": 148
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO/Type/FromRaw.rs",
+      "Kind": "File",
+      "Sha256": "1abcdf843a4a3af08377d43a03b49a970023a6ee48ebf02426e6e90dc8dae479",
+      "Bytes": 485
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/IPC/DTO.rs",
+      "Kind": "File",
+      "Sha256": "b00ad18100ef5b4a46c129c060d2942d51fc262ca18397e54b33324ddf8865aa",
+      "Bytes": 7455
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/IPC/DTO/HealthStatus.rs",
+      "Kind": "File",
+      "Sha256": "0da5a5dbceafba9d63a9f3fcdf93b9ea122f2d6f86407313e8e7829d348da0b8",
+      "Bytes": 1268
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/IPC/DTO/MessageType.rs",
+      "Kind": "File",
+      "Sha256": "c0f3884b9b2a44624ecb3a08fa2731a064c6f2f8341ac09f0d3928ad7c358195",
+      "Bytes": 1488
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO.rs",
+      "Kind": "File",
+      "Sha256": "682e04c268449eb765f919dd7c5ec38d2b008669eeea65f0f86fbb6f1a82c592",
+      "Bytes": 809
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/Completion.rs",
+      "Kind": "File",
+      "Sha256": "3649470a5ef5fbce9be522ba0fc59f93a2526c71fa2cd071f95f83ea576ca686",
+      "Bytes": 646
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/CompletionContext.rs",
+      "Kind": "File",
+      "Sha256": "b22d9093809486bbde566eb60ff1bdcae0a85ff16ebc56515ae7dcea639dd662",
+      "Bytes": 2041
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/CompletionItem.rs",
+      "Kind": "File",
+      "Sha256": "8dd480f5fb5a10fcde5d3643f284faa8c9ee4128afaf7db0a12723bd3c092724",
+      "Bytes": 2423
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/CompletionList.rs",
+      "Kind": "File",
+      "Sha256": "e325fd39793fc27070e3e4e96fab1d50d6bee2622e72c433ff7aef27325372db",
+      "Bytes": 1005
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/HoverResult.rs",
+      "Kind": "File",
+      "Sha256": "e4fa55fb83b402058bb14dd50d4ca73f30cdd357dd324a6607045b98f774f3cf",
+      "Bytes": 1048
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/Language.rs",
+      "Kind": "File",
+      "Sha256": "12809fed1791a1afd54969e50a666c96bfe096ac1e32bdd43f3e1162cf4b276c",
+      "Bytes": 644
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/LanguageStatusItem.rs",
+      "Kind": "File",
+      "Sha256": "3a4369575c4726d1cd55923cad49c170343aaebdf1afd019a7629cc64881f461",
+      "Bytes": 1986
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/LanguageStatusItem/LanguageStatusSeverity.rs",
+      "Kind": "File",
+      "Sha256": "884d148e8076884e265bee90fa81d8b6e7237b8dc26db2320caf693f4dd5336b",
+      "Bytes": 796
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/Location.rs",
+      "Kind": "File",
+      "Sha256": "197582559bb431dceca533beb978f0dc53a3c38bc77505a500ed4422e7b041f6",
+      "Bytes": 946
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/MarkdownString.rs",
+      "Kind": "File",
+      "Sha256": "6374e65c96b17c3b47d7bcc9bd2396c75fd2923c217863dbf1c5377d573fc3db",
+      "Bytes": 2131
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/Position.rs",
+      "Kind": "File",
+      "Sha256": "bf7f554634c5e1237a9d19d75de0e2c8e2d82dc99182512a16c32da16975851a",
+      "Bytes": 5690
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/ProviderType.rs",
+      "Kind": "File",
+      "Sha256": "292f4b3a0fa35f42497e824c126056716df82db9ffe036a16bb165306c7e5064",
+      "Bytes": 6196
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/ProviderType/ImplDisplay.rs",
+      "Kind": "File",
+      "Sha256": "7d54a3ba8c39d5150426888627b35aafedc8559a1ede22a3fac2cdedba3be82c",
+      "Bytes": 261
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/Range.rs",
+      "Kind": "File",
+      "Sha256": "178d2be04e41fdc91cd624105ade5b5ac65877a19bec6e57a436033b3b6f4cb7",
+      "Bytes": 1010
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/Span.rs",
+      "Kind": "File",
+      "Sha256": "76a337f2e1e52c20429a595096788b257db01fb5d77fe962241aaa605778c18e",
+      "Bytes": 918
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/SyntaxHighlighting.rs",
+      "Kind": "File",
+      "Sha256": "f5a8bcd7b6de5733ce5ffa42712d416ecb0bd1a5c64dec3b87ab6473a02c3579",
+      "Bytes": 1623
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/SyntaxHighlighting/SyntaxHighlightingTokenFontStyle.rs",
+      "Kind": "File",
+      "Sha256": "cb6661041305fbfbc0c00282336c0e096348be954f5ecb4876143f45e21c404f",
+      "Bytes": 831
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/SyntaxHighlighting/Token.rs",
+      "Kind": "File",
+      "Sha256": "59505c0bcd4dbafa6d79a771f4e4b9c38d9c953855dacb6453f1748f007155bd",
+      "Bytes": 744
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/TextEdit.rs",
+      "Kind": "File",
+      "Sha256": "87efd1b2c903eccc7486198b814dd73477c02d58b1bae4d964af8fcd459dbec8",
+      "Bytes": 771
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageModel/DTO.rs",
+      "Kind": "File",
+      "Sha256": "518ffd6f6e2c99b188810ecc825298925d3130c2a33298087c569bc50339537a",
+      "Bytes": 1394
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageModel/DTO/Chat.rs",
+      "Kind": "File",
+      "Sha256": "6d42cc0285dd86537d84ef406c10b2906c519c443860e812820749be7dacd875",
+      "Bytes": 445
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageModel/DTO/Chat/LanguageModelChatMessage.rs",
+      "Kind": "File",
+      "Sha256": "311b4c14b0e76b7f90c17f283c422a2cac40bbbc1fc281554d872d06030dc862",
+      "Bytes": 571
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageModel/DTO/Chat/LanguageModelChatMessageRole.rs",
+      "Kind": "File",
+      "Sha256": "0c069ffa5a0643b5670c2cedee9b149c56e444fdf5a1f2827674cfae62e2d11e",
+      "Bytes": 383
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageModel/DTO/Chat/LanguageModelChatTool.rs",
+      "Kind": "File",
+      "Sha256": "9f9f1bf3a2185bc990a441d1d6da0658a0b0bf9db51d1d48b6c0727facdde9c1",
+      "Bytes": 466
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageModel/DTO/Chat/LanguageModelToolCall.rs",
+      "Kind": "File",
+      "Sha256": "1c610b6117ea653fc1c7a89523a450e9f1d2bdd4a4a2d981da346dc94490f134",
+      "Bytes": 495
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageModel/DTO/Chat/LanguageModelToolResult.rs",
+      "Kind": "File",
+      "Sha256": "cb81e6293835b23f399e45619c372df8126fec17c391778607cff9424b6fc181",
+      "Bytes": 417
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageModel/DTO/Tool.rs",
+      "Kind": "File",
+      "Sha256": "a3267bdb28dd1d3eac79bf79ee429dad27806eecdd44b5c92cc9bd05f64d6af7",
+      "Bytes": 520
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageModel/DTO/Tool/LanguageModelProxy.rs",
+      "Kind": "File",
+      "Sha256": "0686bbedbb9d22602f48ef9fa2fcbee34d7ef7b6af4a640eff79a3437f994c0b",
+      "Bytes": 476
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageModel/DTO/Tool/LanguageModelToolDefinition.rs",
+      "Kind": "File",
+      "Sha256": "f6191deb04f7f74011b6e41afb0d45e797c4bef0cf801a2e8942334a59b5a0e5",
+      "Bytes": 1212
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageModel/DTO/Tool/LanguageModelToolInformation.rs",
+      "Kind": "File",
+      "Sha256": "2f9e9909bc00f9ea1c0659c2b34f1a452b63140017ba17a989d8d3d263669c75",
+      "Bytes": 738
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageModel/DTO/Tool/MCPHTTPServerDefinition.rs",
+      "Kind": "File",
+      "Sha256": "71418b3bd7fcea9083bf3f52104bf4fc756fc870fdf302c84fcd651dbd4267fa",
+      "Bytes": 554
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/LanguageModel/DTO/Tool/MCPStdioServerDefinition.rs",
+      "Kind": "File",
+      "Sha256": "c3e8a97dbf18f33690e2444e476cce16efe6e4c1cfe4dec589c2dfa0f5c40fc0",
+      "Bytes": 580
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/Localization/DTO.rs",
+      "Kind": "File",
+      "Sha256": "fc96c61ee50143061a45a655ec27c06cc3e12939748dc4487a2432065da0c28c",
+      "Bytes": 742
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/Localization/DTO/Bundle.rs",
+      "Kind": "File",
+      "Sha256": "ffafa46420cbd68d44f9022f2515c41b18c7a5dccb4b7c73bfc12cd4f6f00f26",
+      "Bytes": 467
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/Localization/DTO/Locale.rs",
+      "Kind": "File",
+      "Sha256": "28da5df5d7fabe544421112830591768842dacf86e36ac5ff8b8ca507c2c9cd2",
+      "Bytes": 440
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/Notebook/DTO.rs",
+      "Kind": "File",
+      "Sha256": "f57ba64e8f53886d52fdd1d4d3ec704aa819e3c7f407302e4c7be52189ea896f",
+      "Bytes": 1275
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/Notebook/DTO/Cell.rs",
+      "Kind": "File",
+      "Sha256": "e96cf9f69f085a93a42c6c1ab9244e22c94a35235f3b84e32a6661f31d6ac361",
+      "Bytes": 467
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/Notebook/DTO/Cell/NotebookCell.rs",
+      "Kind": "File",
+      "Sha256": "3ac7cf722401acf9cfec3d38ec16a65ddca6fa76972f493a9ad92f407f6ead13",
+      "Bytes": 663
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/Notebook/DTO/Cell/NotebookCellData.rs",
+      "Kind": "File",
+      "Sha256": "26c97a72578877c21a35013baab9be91db78bfa3abbd147823597b81c243f59c",
+      "Bytes": 750
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/Notebook/DTO/Cell/NotebookCellExecutionState.rs",
+      "Kind": "File",
+      "Sha256": "126da0118cccbd141498a57b13c5763231de2fbbf33fe7f3a0f8c21caeb6f5cb",
+      "Bytes": 435
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/Notebook/DTO/Cell/NotebookCellKind.rs",
+      "Kind": "File",
+      "Sha256": "6ed2416797af775974651f5a13a2401f83089525edbeb0b9fb351a4c56b309d7",
+      "Bytes": 364
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/Notebook/DTO/Cell/NotebookCellOutput.rs",
+      "Kind": "File",
+      "Sha256": "b0b985c867b564ec436ede05f614bc1c38c23fa8104ac0f9e075967d538ac725",
+      "Bytes": 427
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/Notebook/DTO/Cell/NotebookCellOutputItem.rs",
+      "Kind": "File",
+      "Sha256": "0442a7fbc4fc09fce3e34ed69cd0bdd48a419da2fa91e6829879c8f3d15fdb12",
+      "Bytes": 481
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/Notebook/DTO/Document.rs",
+      "Kind": "File",
+      "Sha256": "11b7baae4273156492e11e7f81e33aa8b27e902ec6c835c4b3476ef3a4af791b",
+      "Bytes": 307
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/Notebook/DTO/Document/NotebookControllerAffinity.rs",
+      "Kind": "File",
+      "Sha256": "2a56724f8a8cd4f3cd2b5ebeeaaef85941026208aa20002b2267a540bcf6e888",
+      "Bytes": 426
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/Notebook/DTO/Document/NotebookData.rs",
+      "Kind": "File",
+      "Sha256": "379f7622562d2607ad8c3997546935c566359e86c27ac240ed316fa2f722faaa",
+      "Bytes": 434
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/Notebook/DTO/Document/NotebookDocument.rs",
+      "Kind": "File",
+      "Sha256": "550e2ec941781ceaf07da8d93c229299fcef5fba4f5cd49499b88cd5431ad971",
+      "Bytes": 625
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/Notebook/DTO/Document/NotebookRange.rs",
+      "Kind": "File",
+      "Sha256": "6c8983d4c9c7245285302de380c893781027ae80a261a8609e6c578bd1233e01",
+      "Bytes": 344
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/Progress/DTO.rs",
+      "Kind": "File",
+      "Sha256": "e057cf541768cbfd35531f8ca4b9779001eff241d3d0382f703bdb71cc9515d6",
+      "Bytes": 811
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/Progress/DTO/ProgressLocation.rs",
+      "Kind": "File",
+      "Sha256": "091f1e915a04890ea0f114318a36c3052977efbc7a9a42943f123f3263cfba47",
+      "Bytes": 395
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Workbench/Progress/DTO/ProgressOptions.rs",
+      "Kind": "File",
+      "Sha256": "008c7f8722ca92d0c8e6b1d729425bd8a265dd1418b287f30447050733e8f937",
+      "Bytes": 582
+    },
+    {
+      "Path": "Element/Mountain/Configuration/DTO.json",
+      "Kind": "File",
+      "Sha256": "309b19ad54b9e26bdeb32ddcf1094426dfb1b4c0f9aa84c8934fb73ac2c22c77",
+      "Bytes": 25141
+    }
+  ],
+  "Outputs": [
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/Authentication.rs",
+      "Kind": "File",
+      "Sha256": "c01306873a6867e007c9d6439847310ff8c1df416c54f1bf6cf3944f059b39cc",
+      "Bytes": 833,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/Chat.rs",
+      "Kind": "File",
+      "Sha256": "e74f3f41fe262cb7400e7a3116726dbc331ff3e55d6bb05510c7bc7c959ac5ea",
+      "Bytes": 813,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/Comments.rs",
+      "Kind": "File",
+      "Sha256": "e73d42f88737ad3674e948907b340690138d5e7658ba3d842e78d5bbe748c2df",
+      "Bytes": 821,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/Configuration.rs",
+      "Kind": "File",
+      "Sha256": "4fd40287da722c09fd424abefc044d3f95fd000561ecf2cff09109395f1bf34e",
+      "Bytes": 1187,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/DTO.rs",
+      "Kind": "File",
+      "Sha256": "4b089e5103103d62b7c04a5134caf177de8ab67ad884643a5c58ecb786b38877",
+      "Bytes": 811,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/Debug.rs",
+      "Kind": "File",
+      "Sha256": "3f9d85b65d6a177a5d3d468dd19edd80bc1c88ef1c92cfb42f378cf3b0f72aef",
+      "Bytes": 1172,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/Decoration.rs",
+      "Kind": "File",
+      "Sha256": "907cfcf4c996ee07f57194fa4689eac3ff70208078ece2910fd5ff6cc4202b2f",
+      "Bytes": 1170,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/Diagnostic.rs",
+      "Kind": "File",
+      "Sha256": "fc394c57390bd0964d307065647baf4e78ad8c0a1f7803da00b0c2b50e38b753",
+      "Bytes": 1042,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/Document.rs",
+      "Kind": "File",
+      "Sha256": "6f80f017dc9f1bbd1e534cbb32c2257cea5443ac84ca2b40881ba34deb4eaa14",
+      "Bytes": 1275,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/FileSystem.rs",
+      "Kind": "File",
+      "Sha256": "6010f35ec4fecf8a86e13323a6b00d226a3785a959df5b1d7e1ec3ecb12b9720",
+      "Bytes": 825,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/IPC.rs",
+      "Kind": "File",
+      "Sha256": "32131e7873daca76e0aa8308312c9d0896e766c2ca6b451d536d5419c3981f51",
+      "Bytes": 1208,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/LanguageFeature.rs",
+      "Kind": "File",
+      "Sha256": "1e7cf00048077dc55811bd9f2aae3d3ebf5db99b40121b15278bd15fc2b53216",
+      "Bytes": 1058,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/LanguageModel.rs",
+      "Kind": "File",
+      "Sha256": "7d0c6bb2eeb449848806d0959586c7010a9286ac8945a5cb852a115e8eb61a2f",
+      "Bytes": 831,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/Localization.rs",
+      "Kind": "File",
+      "Sha256": "5022b27a9595c795583f109704cbd07d3378685dc7306ee1eb3632dc67592b05",
+      "Bytes": 829,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/Notebook.rs",
+      "Kind": "File",
+      "Sha256": "79ac45afaecdad2522a7182f957ad057be92207630ee67b205656c875074242e",
+      "Bytes": 821,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/Progress.rs",
+      "Kind": "File",
+      "Sha256": "45f8657834e286110d947d0ce59f5a0ac66b28d408cfc90477cc3d57d5aeebdb",
+      "Bytes": 821,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/SourceControlManagement.rs",
+      "Kind": "File",
+      "Sha256": "0095128c18d24f68ceed9042517a4f1b6efdaefef84630e1d53023881c0874e2",
+      "Bytes": 851,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/StatusBar.rs",
+      "Kind": "File",
+      "Sha256": "571b1cb401ad9693bce5189feeb7019f4632dba82b4da44c131fc5db1deff517",
+      "Bytes": 823,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/Storage.rs",
+      "Kind": "File",
+      "Sha256": "50c12eb7523be15f8dd61fbed74ba517518fd66aa4984fbd9c7bb3852728f813",
+      "Bytes": 819,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/Tasks.rs",
+      "Kind": "File",
+      "Sha256": "9516a826635edff4a3a1db692f9ef011ae9bd6c3c50d58e19f0fd2bb6bde7583",
+      "Bytes": 815,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/Testing.rs",
+      "Kind": "File",
+      "Sha256": "1b494cf88cd20eea3dd62b00958e913ef188bf5fb9195e7a265259121bb18188",
+      "Bytes": 1173,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/TreeView.rs",
+      "Kind": "File",
+      "Sha256": "dc9878dfa91f6ea1b446f8b6f321f6619f0cb2b70bb042b815cf0302a5c39c7a",
+      "Bytes": 821,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/UserInterface.rs",
+      "Kind": "File",
+      "Sha256": "2a7279076a9f130767d1a03a16cff57eb6536e8c191d5a4cf98f0aada8f7d7b1",
+      "Bytes": 831,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/Webview.rs",
+      "Kind": "File",
+      "Sha256": "8f666c798776254ed4367e6f6076981f861dc47fe37daa501569e7508c17026a",
+      "Bytes": 819,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/Window.rs",
+      "Kind": "File",
+      "Sha256": "ee879de9de150df8c99567ebb8dcffc5d140752c13402f25507cfc854c13e91f",
+      "Bytes": 1048,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/DTO/Workspace.rs",
+      "Kind": "File",
+      "Sha256": "9536fd2983953f28bdaf25583c20725c86fee4a04730116c95f700e71bf6b2ab",
+      "Bytes": 2644,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/Authentication.d.ts",
+      "Kind": "File",
+      "Sha256": "8f149d0251af016b20066544ddb57478e6a49fa593d0695f9bb6c2ff0c010d8e",
+      "Bytes": 967,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/Chat.d.ts",
+      "Kind": "File",
+      "Sha256": "867cf62437d27ae0ba71de56704b3bd227668fce7931b0c4e93282859e6388ab",
+      "Bytes": 4139,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/Comments.d.ts",
+      "Kind": "File",
+      "Sha256": "dbfaf242e34feb7e737cd3132d2fbeb0fbdd53efcf1bc70aecfc5b0a0f08f4d3",
+      "Bytes": 1691,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/Configuration.d.ts",
+      "Kind": "File",
+      "Sha256": "aa18a9039aaa9c659922af3c24e19fa65afde1c4b5d76f0a72e0c0e60bea8c7c",
+      "Bytes": 1579,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/DTO.d.ts",
+      "Kind": "File",
+      "Sha256": "b15bd2171ef313b25a77b03f96f209cb557cb74d5ad3ea83224cb47fafeff05d",
+      "Bytes": 244,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/Debug.d.ts",
+      "Kind": "File",
+      "Sha256": "51f75fe55d7ccc814cf57145b8d1328f6f75f6f16e5f0ae4b6ba0662f69be63e",
+      "Bytes": 2500,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/Decoration.d.ts",
+      "Kind": "File",
+      "Sha256": "1bb3b14c7204beddfed478662ced073a502e6504262458e90bf9600df41f5f34",
+      "Bytes": 319,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/Diagnostic.d.ts",
+      "Kind": "File",
+      "Sha256": "f6ab431be68259f5bbfcef55ebf3b09d3a652b0d3a8c0781dbc6777a38ae8843",
+      "Bytes": 649,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/Document.d.ts",
+      "Kind": "File",
+      "Sha256": "a1c68e8ee01a910dec1e81e6fcaabc7e0a6a0cedfbf53f86472e8b1c39de53ec",
+      "Bytes": 430,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/FileSystem.d.ts",
+      "Kind": "File",
+      "Sha256": "9e669c054fd28d18c9e638fb62465221202b6ddcb26dc4b2144beab22e449bfd",
+      "Bytes": 635,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/IPC.d.ts",
+      "Kind": "File",
+      "Sha256": "eece7fd79c2fa748400c62a7e7a482a5faf4f6c4d6dc6d518c24a4be471f782f",
+      "Bytes": 1730,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/LanguageFeature.d.ts",
+      "Kind": "File",
+      "Sha256": "af7850945ece2695f2104cecd728c97b00273b0aed4a990db942c4b6c6af560e",
+      "Bytes": 3383,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/LanguageModel.d.ts",
+      "Kind": "File",
+      "Sha256": "1c92193dc20155fc163d7946439d17bcea9560239a4bc30a8b1223ae55d8f43e",
+      "Bytes": 1611,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/Localization.d.ts",
+      "Kind": "File",
+      "Sha256": "c1149e6d110dbe09a8cfb31c138bf3ed3f73f0316daaf064622e7c686addb09c",
+      "Bytes": 324,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/Notebook.d.ts",
+      "Kind": "File",
+      "Sha256": "a57ffd4554ae94248611c1a17a39d2b9ab2bbd6b261afffcbaac05fcd7090b6e",
+      "Bytes": 1414,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/Progress.d.ts",
+      "Kind": "File",
+      "Sha256": "d776d402599d1592daf6d770d80c0b38570cf00eecfa450ba78d13fa2e236cc2",
+      "Bytes": 437,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/SourceControlManagement.d.ts",
+      "Kind": "File",
+      "Sha256": "575bcfb6807e9e802e8a4bb3e1b689cb7f07c15853b690d5173109c174842a3e",
+      "Bytes": 1559,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/StatusBar.d.ts",
+      "Kind": "File",
+      "Sha256": "cfc32b8552fa4ed0ea6cf3549f75c8537a44d31b9f36a54478f2c5ba5b44fbba",
+      "Bytes": 522,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/Storage.d.ts",
+      "Kind": "File",
+      "Sha256": "4e22c3c2cd0da6453934526bc363662a89f6b6732f7ebc0d332cae84f940bbd2",
+      "Bytes": 345,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/Tasks.d.ts",
+      "Kind": "File",
+      "Sha256": "35f73e62e7b54d3af976cc1203848df7717811c71ab8635f7def52a385046a14",
+      "Bytes": 1350,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/Testing.d.ts",
+      "Kind": "File",
+      "Sha256": "0326a97ae9e9844207e9dc7c24ef617754a38c5e15c9da57ebe2416ba491d6ac",
+      "Bytes": 1398,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/TreeView.d.ts",
+      "Kind": "File",
+      "Sha256": "a7a53d46a40f68df5db8899ea9e4c201a4cc1467a3c0115bb57f60b3f01da829",
+      "Bytes": 590,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/UserInterface.d.ts",
+      "Kind": "File",
+      "Sha256": "ec0d3dcbd7da47d214852e79843c2b02cd3ef363129596c3df02a16a975e0e48",
+      "Bytes": 1711,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/Webview.d.ts",
+      "Kind": "File",
+      "Sha256": "0ab02967363b34ed0a8840be12820bdde9ee9fe68f53d2be761166b02a0e782c",
+      "Bytes": 365,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/Window.d.ts",
+      "Kind": "File",
+      "Sha256": "a490a94270a5eb9845be6aa2ad82d133e36d1401727b93928322d554199e2d0b",
+      "Bytes": 3493,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Sky/Source/Generated/DTO/Workspace.d.ts",
+      "Kind": "File",
+      "Sha256": "b4e7c92993717a5f0d1cf644dc0c4f82cf4fed3ad364e603b705f6925b2491ad",
+      "Bytes": 4442,
+      "Policy": "CheckedIn"
+    }
+  ],
+  "Findings": [],
+  "Invariants": [
+    {
+      "Id": "Families",
+      "Ok": true,
+      "Detail": "26 Common DTO families"
+    },
+    {
+      "Id": "Items",
+      "Ok": true,
+      "Detail": "207 derived DTO items"
+    },
+    {
+      "Id": "Artifacts",
+      "Ok": true,
+      "Detail": "52 rendered artifacts for 26 families"
+    }
+  ],
+  "Regen": "cargo run -q -p Maintain -- Codegen DTO",
+  "Policy": "CheckedIn",
+  "Metadata": {
+    "Artifacts": 52,
+    "Families": 26,
+    "Items": 207
+  }
+}

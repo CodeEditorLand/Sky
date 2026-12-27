@@ -18,26 +18,28 @@ import CreategRPCBridge from "./CreategRPCBridge.js";
 
 import CreateTauriBridge from "./CreateTauriBridge.js";
 
+import { RendererBridgeKindOf } from "./RendererBridgeKind.js";
+
 /**
  * Select the renderer host from the resolved route: `gRPCChannelClient`
  * (Transport `VineGRPC`/`VineGRPCWeb`) selects `gRPCBridge`; Tauri transports
  * select `TauriBridge`; every other browser route gets `BrowserBridge`.
+ *
+ * This is the runtime/explicit-route selector. The module-load `Renderer`
+ * value goes through `SelectBakedRendererBridge`, which folds the build-time
+ * `__LAND_RENDERER_BRIDGE__` define and only reaches this function when the
+ * define is absent (tests, unbundled Node imports).
  */
 export default function SelectRendererBridge(
 	SelectedRoute: Route = WindRoute,
 ): RendererBridge {
-	const Selection = SelectTransport(SelectedRoute);
+	const Selection = RendererBridgeKindOf(SelectTransport(SelectedRoute));
 
-	if (Selection.MainProcessService === "GrpcChannelClient") {
+	if (Selection === "GrpcBridge") {
 		return CreategRPCBridge();
 	}
 
-	if (
-		Selection.Renderer === "TauriChannel" ||
-		Selection.Renderer === "TauriEvents" ||
-		Selection.MainProcessService === "TauriChannelClient" ||
-		Selection.MainProcessService === "TauriMainProcessService"
-	) {
+	if (Selection === "TauriBridge") {
 		return CreateTauriBridge();
 	}
 

@@ -12,6 +12,14 @@ export { default as CreateBrowserBridge } from "./Function/CreateBrowserBridge.j
 
 export { default as SelectRendererBridge } from "./Function/SelectRendererBridge.js";
 
+export { default as SelectBakedRendererBridge } from "./Function/SelectBakedRendererBridge.js";
+
+export {
+	RendererBridgeKindOf,
+	type RendererBridgeKind,
+	type TransportSelectionLike,
+} from "./Function/RendererBridgeKind.js";
+
 export { default as ResolveHost } from "./Function/ResolveHost.js";
 
 export { default as InstallHost } from "./Function/InstallHost.js";

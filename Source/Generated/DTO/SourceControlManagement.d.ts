@@ -6,6 +6,9 @@ export interface Create_Struct {
 	label: string;
 	rootUri: string;
 	handle?: number;
+	parentHandle?: number;
+	iconPath?: unknown;
+	inputBoxDocumentUri?: unknown;
 }
 export interface Group_Struct {
 	providerHandle: number;
@@ -28,6 +31,9 @@ export interface Provider_Struct {
 	identifier: string;
 	label: string;
 	rootUri: unknown | null;
+	parentHandle?: number;
+	iconPath?: unknown;
+	inputBoxDocumentUri?: unknown;
 	count?: number;
 	commitTemplate?: string;
 	acceptInputCommand?: unknown;

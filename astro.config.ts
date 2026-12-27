@@ -44,6 +44,14 @@ import { ResolveDefines } from "../Wind/Source/Configuration/Defines";
 // profile/overlay/catalog tables it reads, or the route validator at startup.
 import ResolveRoute from "../Wind/Source/Configuration/Route/Resolve/ResolveRoute";
 
+// Wind's transport selection for the resolved route; paired with Sky's pure
+// renderer-bridge mapping below so the bridge kind is baked, not re-derived
+// at runtime in every page chunk.
+import SelectTransport from "../Wind/Source/Configuration/Route/Plan/SelectTransport";
+
+// Pure route → renderer bridge kind mapping shared with the runtime selector.
+import { RendererBridgeKindOf } from "./Source/Function/Sky/Bridge/Function/RendererBridgeKind";
+
 // Generated prefix → tier-capability mirror; projected against the resolved
 // route tiers into the static `__LAND_ROUTE_TIER__` table.
 import { ChannelRouteTier } from "../Wind/Source/IPC/ChannelRouteMap";
@@ -88,6 +96,13 @@ const RestBundleState = ReadRestBundle();
 // Any invalid route/dimension combination now fails the build instead of the
 // first browser module evaluation.
 const BakedRoute = ResolveRoute(process.env);
+
+// Compile-time renderer bridge kind: `"TauriBridge" | "GrpcBridge" |
+// "BrowserBridge"`, resolved from the same pure mapping the runtime selector
+// uses. Emitted as `__LAND_RENDERER_BRIDGE__` so `SelectBakedRendererBridge`
+// folds to one factory call and Vite/Rollup drop the unused factories (and
+// their transport imports, e.g. `@tauri-apps/api/core` on gRPC/browser routes).
+const BakedRendererBridge = RendererBridgeKindOf(SelectTransport(BakedRoute));
 
 // Build-time shim level: the route record already merges `TierShim` (env and
 // overlay delta) over the defaults, so bake the resolved value. Always emitted
@@ -1009,6 +1024,12 @@ export default defineConfig({
 			// client bundle, so `WindRoute.ts` never calls `ResolveRoute()` at
 			// runtime and the resolver tables are dead-code eliminated.
 			__LAND_ROUTE__: JSON.stringify(BakedRoute),
+			// The renderer bridge kind selected by `BakedRoute`. With the literal
+			// present, `SelectBakedRendererBridge` folds to the one matching
+			// factory and the other two factories (plus their transport imports)
+			// become unreachable; absent in tests/unbundled imports, the selector
+			// falls back to the runtime `SelectRendererBridge`.
+			__LAND_RENDERER_BRIDGE__: JSON.stringify(BakedRendererBridge),
 			// Direct shim-level define for Wind's `Shim/Gate/Level.ts` and
 			// `ShimLevelOf`; `None` folds `IsEnabled` to false and removes
 			// the shim modules from the bundle.

@@ -1,29 +1,40 @@
 #!/usr/bin/env node
-// # selftest.mjs: focused tests for the land-test harness and its staging gate
+// # selftest.mjs: focused tests for the land-test harness and its opt-in gates
 //
 // Runnable with plain Node (no browser, no Mountain, no cargo):
 //
 //   node Element/Sky/Source/Workbench/TestHarness/selftest.mjs
 //
-// It exercises `runner.js` (Mocha TDD subset + report shape) against fixture
-// modules written to a temp directory, checks `bridge.js` exports and its
-// no-document error report, and runs static gates over the harness files and
-// the Rest test-mode gate/staging sources. Exit code 0 = all checks passed.
+// It exercises `runner.js` with the real Mocha package from the workspace
+// against fixture modules written to a temp directory, checks `bridge.js`
+// exports and its no-document error report, and runs static gates over the
+// harness files, the vendored browser assets and the default-off packaging
+// boundaries. Exit code 0 = all checks passed.
 //
-// Limits: the DOM path of bridge.js (iframe creation) is not exercised here;
-// it needs a live workbench. The Rest static gates read source text.
+// Limits: the DOM path of bridge.js (iframe creation) and the browser Mocha
+// build are exercised by `Script/Test/test/browser-lane.test.mjs` with a real
+// headless browser when one is installed; this file is the Node-only baseline.
 
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import Mocha from "mocha";
 
 import { run, layerOf, normaliseModule, moduleUrl } from "./runner.js";
 
+// Mocha's Node runner attaches process-level uncaught listeners per instance;
+// this self-test creates many short-lived Mocha instances sequentially.
+process.setMaxListeners(0);
+
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "../../../../.."); // Element/Sky/Source/Workbench/TestHarness -> repo root
-const rest = path.join(repo, "Element/Rest/Configuration/Source");
+const sky = path.resolve(here, "../../.."); // .../Element/Sky
+const editor = path.join(
+	repo,
+	"Dependency/Microsoft/Dependency/Editor",
+);
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "land-test-harness-"));
 
 let passed = 0;
@@ -63,6 +74,8 @@ const importFor = (fixtures) => {
 		return import(`${pathToFileURL(file).href}?run=${++seq}`);
 	};
 };
+
+const loadEnv = async () => ({ product: {}, package: {} });
 
 // ---- fixtures ---------------------------------------------------------------
 
@@ -141,6 +154,46 @@ suite('zeta', () => {
 `,
 );
 
+const suiteHooks = fixture(
+	"vs/base/test/common/suite-hooks.test",
+	`
+suite('hooks', () => {
+	let value = 0;
+	suiteSetup(() => { value = 1; });
+	suiteTeardown(() => { if (value === 99) { throw new Error('suite teardown saw wrong state'); } });
+	test('sees suiteSetup', () => { if (value !== 1) { throw new Error('value ' + value); } });
+	suite('nested', () => {
+		suiteSetup(() => { value += 1; });
+		test('sees both suiteSetups', () => { if (value !== 2) { throw new Error('value ' + value); } });
+	});
+});
+`,
+);
+
+const suiteTeardownFailure = fixture(
+	"vs/base/test/common/suite-teardown-fail.test",
+	`
+suite('eta', () => {
+	suiteTeardown(() => { throw new Error('suite teardown boom'); });
+	test('passes body', () => {});
+});
+`,
+);
+
+const onlyAndRetries = fixture(
+	"vs/base/test/common/only-retries.test",
+	`
+suite('theta', () => {
+	let attempts = 0;
+	test('retries then passes', function () {
+		this.retries(2);
+		attempts += 1;
+		if (attempts < 2) { throw new Error('flaky attempt ' + attempts); }
+	});
+});
+`,
+);
+
 const importModule = importFor([
 	pass,
 	failing,
@@ -148,14 +201,20 @@ const importModule = importFor([
 	setupFailure,
 	skipped,
 	teardownFailure,
+	suiteHooks,
+	suiteTeardownFailure,
+	onlyAndRetries,
 ]);
 
-// ---- runner semantics -------------------------------------------------------
+const deps = { Mocha, importModule, loadEnv };
+const runFixture = (id, opts = {}) => run(id, opts, deps);
+
+// ---- runner semantics (real Mocha) -----------------------------------------
 
 await check(
 	"passing module: counts, pending skips, nested setup inheritance",
 	async () => {
-		const report = await run(pass.id, {}, { importModule });
+		const report = await runFixture(pass.id);
 		assert.equal(report.schema, 1);
 		assert.equal(report.module, pass.id);
 		assert.equal(report.layer, "common");
@@ -164,6 +223,7 @@ await check(
 		assert.equal(report.passed, 5);
 		assert.equal(report.failed, 0);
 		assert.equal(report.pending, 2);
+		assert.equal(report.filtered, 0);
 		assert.deepEqual(report.failures, []);
 		assert.equal(report.error, null);
 		assert.ok(report.duration_ms >= 0);
@@ -173,7 +233,7 @@ await check(
 await check(
 	"failing module: failures carry suite/title/message and teardown sees failed state",
 	async () => {
-		const report = await run(failing.id, {}, { importModule });
+		const report = await runFixture(failing.id);
 		assert.equal(report.state, "failed");
 		assert.equal(report.passed, 1);
 		assert.equal(report.failed, 2);
@@ -183,6 +243,7 @@ await check(
 		);
 		assert.equal(report.failures[0].suite, "beta");
 		assert.equal(report.failures[0].full_title, "beta fails");
+		assert.equal(report.failures[0].type, "test");
 		assert.match(report.failures[0].message, /boom/);
 		assert.match(report.failures[1].message, /async boom/);
 		assert.ok(report.failures[0].stack.length > 0);
@@ -192,7 +253,7 @@ await check(
 await check(
 	"module that throws while loading: state errored, error names the throw",
 	async () => {
-		const report = await run(loadError.id, {}, { importModule });
+		const report = await runFixture(loadError.id);
 		assert.equal(report.state, "errored");
 		assert.equal(report.passed, 0);
 		assert.equal(report.failed, 0);
@@ -201,44 +262,79 @@ await check(
 );
 
 await check(
-	"failing setup: body does not run, one failure with the setup message",
+	"failing setup: body does not run, hook failure attributed with real Mocha title",
 	async () => {
-		const report = await run(setupFailure.id, {}, { importModule });
+		const report = await runFixture(setupFailure.id);
 		assert.equal(report.state, "failed");
 		assert.equal(report.failed, 1);
 		assert.equal(report.passed, 0);
+		assert.equal(report.filtered, 0);
 		assert.equal(report.failures.length, 1);
-		assert.equal(report.failures[0].title, "never runs");
+		assert.equal(report.failures[0].type, "hook");
+		assert.match(report.failures[0].title, /before each.*never runs/);
+		assert.equal(report.failures[0].suite, "gamma");
 		assert.equal(report.failures[0].message, "setup boom");
 	},
 );
 
 await check(
-	"failing teardown turns a passing body into a failure",
+	"failing teardown turns a passing body into a failed module with a hook failure",
 	async () => {
-		const report = await run(teardownFailure.id, {}, { importModule });
+		const report = await runFixture(teardownFailure.id);
 		assert.equal(report.state, "failed");
 		assert.equal(report.failed, 1);
-		assert.equal(report.passed, 0);
+		assert.equal(report.passed, 1);
+		assert.equal(report.failures[0].type, "hook");
+		assert.match(report.failures[0].title, /after each.*passing body/);
 		assert.equal(report.failures[0].message, "teardown boom");
 	},
 );
 
 await check(
+	"suiteSetup/suiteTeardown hooks run (real Mocha TDD)",
+	async () => {
+		const report = await runFixture(suiteHooks.id);
+		assert.equal(report.state, "passed");
+		assert.equal(report.passed, 2);
+		assert.equal(report.failed, 0);
+		assert.deepEqual(report.failures, []);
+
+		const failed = await runFixture(suiteTeardownFailure.id);
+		assert.equal(failed.state, "failed");
+		assert.equal(failed.failed, 1);
+		assert.equal(failed.passed, 1);
+		assert.equal(failed.failures[0].type, "hook");
+		assert.match(failed.failures[0].title, /after all.*passes body/);
+		assert.equal(failed.failures[0].message, "suite teardown boom");
+	},
+);
+
+await check("real Mocha retries and this.retries work", async () => {
+	const report = await runFixture(onlyAndRetries.id);
+	assert.equal(report.state, "passed");
+	assert.equal(report.passed, 1);
+	assert.equal(report.failed, 0);
+});
+
+await check(
 	"suite.skip marks tests pending; grep filters tests before pending is counted",
 	async () => {
-		const filteredReport = await run(
-			skipped.id,
-			{ grep: "matched" },
-			{ importModule },
-		);
+		const filteredReport = await runFixture(skipped.id, {
+			grep: "matched",
+		});
 		assert.equal(filteredReport.state, "passed");
 		assert.equal(filteredReport.passed, 1);
 		assert.equal(filteredReport.failed, 0);
 		assert.equal(filteredReport.pending, 0);
 		assert.equal(filteredReport.filtered, 3);
 
-		const allReport = await run(skipped.id, {}, { importModule });
+		const regexReport = await runFixture(skipped.id, {
+			grep: "/OTHER CASE/i",
+		});
+		assert.equal(regexReport.passed, 1);
+		assert.equal(regexReport.filtered, 3);
+
+		const allReport = await runFixture(skipped.id);
 		assert.equal(allReport.state, "passed");
 		assert.equal(allReport.passed, 2);
 		assert.equal(allReport.failed, 0);
@@ -246,6 +342,27 @@ await check(
 		assert.equal(allReport.filtered, 0);
 	},
 );
+
+await check("include_tests emits per-test outcomes", async () => {
+	const report = await runFixture(pass.id, { include_tests: true });
+	assert.equal(report.tests.length, 7);
+	assert.equal(
+		report.tests.filter((each) => each.state === "passed").length,
+		5,
+	);
+	assert.equal(
+		report.tests.filter((each) => each.state === "pending").length,
+		2,
+	);
+	const failingReport = await runFixture(failing.id, {
+		include_tests: true,
+	});
+	const failedEntry = failingReport.tests.find(
+		(each) => each.state === "failed",
+	);
+	assert.ok(failedEntry);
+	assert.match(failedEntry.title, /fails/);
+});
 
 await check("TDD globals are restored after a run", async () => {
 	for (const name of [
@@ -283,7 +400,7 @@ await check(
 			"electron",
 		);
 		assert.equal(layerOf("vs/base/common/x.test"), "unknown");
-		const report = await run("../etc/passwd", {}, { importModule });
+		const report = await runFixture("../etc/passwd");
 		assert.equal(report.state, "errored");
 		assert.match(report.error, /invalid module id/);
 	},
@@ -311,14 +428,59 @@ await check(
 suite('hang', () => { test('never resolves', () => new Promise(() => {})); });
 `,
 		);
-		const report = await run(
-			hang.id,
-			{ case_timeout_ms: 50 },
-			{ importModule: importFor([hang]) },
-		);
+		const report = await run(hang.id, { case_timeout_ms: 50 }, {
+			Mocha,
+			importModule: importFor([hang]),
+			loadEnv,
+		});
 		assert.equal(report.state, "failed");
 		assert.equal(report.failed, 1);
-		assert.match(report.failures[0].message, /timeout of 50ms exceeded/);
+		assert.equal(report.failures[0].title, "never resolves");
+		assert.match(report.failures[0].message, /Timeout of 50ms exceeded/i);
+	},
+);
+
+await check(
+	"host environment: opts.env and deps.loadEnv set product/package globals before import",
+	async () => {
+		const envFixture = fixture(
+			"vs/base/test/common/env.test",
+			`
+import assert from 'assert';
+suite('env', () => {
+	test('reads product/package', () => {
+		assert.strictEqual(globalThis._VSCODE_PRODUCT_JSON.nameShort, 'FromEnv');
+		assert.strictEqual(globalThis._VSCODE_PACKAGE_JSON.name, 'env-fixture');
+	});
+});
+`,
+		);
+		const report = await run(envFixture.id, {}, {
+			Mocha,
+			importModule: importFor([envFixture]),
+			loadEnv: async () => ({
+				package: { name: "env-fixture" },
+				product: { nameShort: "FromEnv" },
+			}),
+		});
+		assert.equal(report.state, "passed", report.error ?? "");
+		assert.equal(report.passed, 1);
+
+		const viaOpts = await run(
+			envFixture.id,
+			{
+				env: {
+					package: { name: "env-fixture" },
+					product: { nameShort: "FromEnv" },
+				},
+			},
+			{
+				Mocha,
+				importModule: importFor([envFixture]),
+				loadEnv: async () => ({ product: {}, package: {} }),
+			},
+		);
+		assert.equal(viaOpts.state, "passed", viaOpts.error ?? "");
 	},
 );
 
@@ -341,7 +503,9 @@ await check(
 	"bridge.run never rejects: no document yields an errored report",
 	async () => {
 		const bridge = await import("./bridge.js");
-		const report = await bridge.run("vs/base/test/common/strings.test");
+		const report = await bridge.run(
+			"vs/base/test/common/strings.test",
+		);
 		assert.equal(report.schema, 1);
 		assert.equal(report.state, "errored");
 		assert.equal(report.host, "workbench-iframe");
@@ -351,193 +515,233 @@ await check(
 );
 
 await check(
-	"harness.html: import map maps bare assert before any module script; host globals set",
+	"harness.html: real Mocha + upstream renderer setup + import map + host hooks",
 	() => {
 		const html = fs.readFileSync(path.join(here, "harness.html"), "utf8");
+		const mochaCss = html.indexOf('href="./vendor/mocha.css"');
+		const mochaJs = html.indexOf('src="./vendor/mocha.js"');
 		const map = html.indexOf('type="importmap"');
 		const firstModule = html.indexOf('type="module"');
-		assert.ok(map > 0, "import map present");
+		assert.ok(mochaCss > 0, "mocha.css linked");
+		assert.ok(mochaJs > 0, "mocha.js script present");
+		assert.ok(map > mochaJs, "import map after mocha script");
 		assert.ok(firstModule > map, "import map precedes module scripts");
-		assert.match(html, /"assert"\s*:\s*"\.\/assert\.js"/);
-		assert.match(html, /_VSCODE_FILE_ROOT/);
-		assert.match(html, /src="\.\/runner\.js"/);
-	},
-);
-
-await check(
-	"assert.js is the upstream ESM shim: default export, no imports",
-	() => {
-		const shim = fs.readFileSync(path.join(here, "assert.js"), "utf8");
-		assert.match(shim, /export default assert;/);
-		assert.equal(/^\s*import\s/m.test(shim), false);
-		assert.match(shim, /Copyright \(c\) Microsoft Corporation/);
-	},
-);
-
-await check(
-	"Rest stage lists exactly the staged harness files and all exist here",
-	() => {
-		const match = /pub const Files:&\[&str\] = &\[([^\]]+)\];/.exec(
-			fs.readFileSync(path.join(rest, "Test/Stage/Harness.rs"), "utf8"),
-		);
-		assert.ok(match, "Files constant found");
-		const files = [...match[1].matchAll(/"([^"]+)"/g)].map(
-			(each) => each[1],
-		);
-		assert.deepEqual(files, [
-			"harness.html",
-			"runner.js",
-			"bridge.js",
-			"assert.js",
-		]);
-		for (const file of files) {
-			assert.ok(
-				fs.existsSync(path.join(here, file)),
-				`${file} exists in the harness source`,
-			);
-		}
-		assert.equal(
-			files.includes("README.md"),
-			false,
-			"README is not staged",
-		);
-		assert.equal(
-			files.includes("selftest.mjs"),
-			false,
-			"selftest is not staged",
-		);
-	},
-);
-
-// ---- static gates over the Rest test-mode wiring ---------------------------
-
-const read = (relative) => fs.readFileSync(path.join(rest, relative), "utf8");
-
-await check(
-	"Rest: Server::Run::Fn gates the stage behind LandTestMode and clones the config",
-	() => {
-		const source = read("Server/Run/Fn.rs");
-		assert.match(
-			source,
-			/let TestMode = crate::Test::Gate::Enabled::Fn\(\);/,
-		);
-		assert.equal(
-			(source.match(/crate::Test::Stage::Run::Fn\(/g) || []).length,
-			1,
-			"one call site",
-		);
-		assert.match(
-			source,
-			/if TestMode \{\s*crate::Test::Stage::Run::Fn\(&Paths, &Profile\.Config\)\.await\?;\s*\}/,
-		);
-		assert.match(source, /Options\.Config = Profile\.Config\.clone\(\);/);
-		const call = source.indexOf("crate::Test::Stage::Run::Fn(");
-		assert.ok(
-			call > source.indexOf("Extension::Compile::Fn(&Paths).await?;"),
-			"stage runs after every product phase",
-		);
-		assert.ok(
-			call <
-				source.indexOf(
-					"Staging::Swap::Fn(Final, StagingRoot, Previous)?;",
-				),
-			"stage runs before the swap",
-		);
-	},
-);
-
-await check(
-	"Rest: product exclusion keeps /test/; the test gate lifts only that fragment",
-	() => {
-		assert.match(
-			read("Server/Gate/Exclude.rs"),
-			/pub\(crate\) const Const:&\[&str\] = &\["node_modules", "\.d\.ts", "\/test\/"\];/,
-		);
-		const gate = read("Test/Gate/Exclude.rs");
-		assert.match(gate, /\.filter\(\|Each\| \*Each != "\/test\/"\)/);
-		assert.match(gate, /crate::Server::Gate::Exclude::Const/);
-		assert.equal(
-			/pub const Const/.test(gate),
-			false,
-			"the test gate must not restate its own list",
-		);
-	},
-);
-
-await check("Rest: Enabled reads LandTestMode truthy spellings only", () => {
-	const enabled = read("Test/Gate/Enabled.rs");
-	assert.match(enabled, /std::env::var\("LandTestMode"\)/);
-	for (const spelling of ['"1"', '"on"', '"true"', '"yes"']) {
-		assert.ok(enabled.includes(spelling), `accepts ${spelling}`);
-	}
-});
-
-await check(
-	"Rest: Library declares the Test context; Test.rs routes Gate and Stage",
-	() => {
-		assert.match(read("Library.rs"), /pub mod Test;/);
-		const test = read("Test.rs");
-		assert.match(test, /pub mod Gate;/);
-		assert.match(test, /pub mod Stage;/);
-		assert.match(read("Test/Gate.rs"), /pub mod Enabled;/);
-		assert.match(read("Test/Gate.rs"), /pub mod Roots;/);
-		assert.match(read("Test/Gate.rs"), /pub mod Exclude;/);
-		for (const child of [
-			"Run",
-			"Compile",
-			"Harness",
-			"Manifest",
-			"Layer",
+		for (const specifier of [
+			'"assert": "./assert.js"',
+			'"sinon": "./vendor/sinon-esm.js"',
+			'"sinon-test": "./vendor/sinon-test-es.js"',
+			'"@xterm/xterm": "./vendor/xterm.mjs"',
+			'"@vscode/iconv-lite-umd": "./vendor/iconv-lite-umd.js"',
+			'"jschardet": "./vendor/jschardet.min.js"',
 		]) {
-			assert.match(
-				read("Test/Stage.rs"),
-				new RegExp(`pub mod ${child};`),
-			);
+			assert.ok(html.includes(specifier), `import map has ${specifier}`);
+		}
+		for (const token of [
+			"Mocha.Runner.immediately",
+			"mocha.setup({",
+			"window.open = function",
+			"window.alert = function",
+			"window.confirm = function",
+			"Canceled",
+			"_VSCODE_FILE_ROOT",
+			"_VSCODE_PRODUCT_JSON",
+			"_VSCODE_PACKAGE_JSON",
+			"_VSCODE_CSS_LOAD",
+			"_LOAD_CSS_WORKER",
+			"__LAND_TEST_CSS_IDLE__",
+			"__readFileInTests",
+			"__writeFileInTests",
+			"__readDirInTests",
+			"__unlinkInTests",
+			"__mkdirPInTests",
+			'src="./runner.js"',
+		]) {
+			assert.ok(html.includes(token), `harness.html has ${token}`);
 		}
 	},
 );
 
 await check(
-	"Rest: test compile is in place (no lifecycle Rebase) so product imports stay relative",
+	"assert.js is upstream test/unit/assert.js verbatim (ESM shim, no imports)",
 	() => {
-		const compile = read("Test/Stage/Compile.rs").replace(
-			/\/\/[^\n]*/g,
-			"",
-		);
-		assert.match(compile, /Compiler::Struct::Fn\(Config\.clone\(\)\)/);
-		assert.match(compile, /\.Compile\(&Text, Source, &Destination\)/);
+		const shim = fs.readFileSync(path.join(here, "assert.js"));
+		const upstream = path.join(editor, "test/unit/assert.js");
+		if (fs.existsSync(upstream)) {
+			assert.ok(
+				shim.equals(fs.readFileSync(upstream)),
+				"assert.js must be byte-identical to upstream test/unit/assert.js",
+			);
+		}
+		const text = shim.toString("utf8");
+		assert.match(text, /export default assert;/);
+		assert.equal(/^\s*import\s/m.test(text), false);
+		assert.match(text, /Copyright \(c\) Microsoft Corporation/);
+	},
+);
+
+await check(
+	"runner.js uses real Mocha (TDD pre-require, reporter events, no custom TDD subset)",
+	() => {
+		const source = fs.readFileSync(path.join(here, "runner.js"), "utf8");
+		assert.match(source, /EVENT_FILE_PRE_REQUIRE/);
+		assert.match(source, /mocha\.run\(/);
+		assert.match(source, /new MochaConstructor\(mochaOptions\)/);
+		assert.match(source, /ui: "tdd"/);
 		assert.equal(
-			/Lifecycle::Run|Rebase::Fn/.test(compile),
+			/function installTdd|executeSuite|createSuite/.test(source),
 			false,
-			"must not use the relocating lifecycle walker",
+			"the custom TDD subset must be gone",
 		);
+	},
+);
+
+await check(
+	"vendored browser assets exist, are ESM/browser builds and match node_modules provenance",
+	() => {
+		const vendor = path.join(here, "vendor");
+		const expected = [
+			["mocha.js", "node_modules/mocha/mocha.js", /mocha@12\./],
+			["mocha.css", "node_modules/mocha/mocha.css", /#mocha/],
+			["sinon-esm.js", "node_modules/sinon/pkg/sinon-esm.js", /export default/],
+			["sinon-test-es.js", "node_modules/sinon-test/dist/sinon-test-es.js", /export \{ lib as default \}/],
+			["xterm.mjs", "node_modules/@xterm/xterm/lib/xterm.mjs", /export\s*\{[^}]*Terminal/],
+			["iconv-lite-umd.js", "node_modules/@vscode/iconv-lite-umd/lib/iconv-lite-umd.js", /iconv-lite-umd/],
+			["jschardet.min.js", "node_modules/jschardet/dist/jschardet.min.js", /jschardet|\$jscomp/],
+		];
+		for (const [name, source, pattern] of expected) {
+			const vendored = path.join(vendor, name);
+			assert.ok(fs.existsSync(vendored), `${name} exists`);
+			const bytes = fs.readFileSync(vendored);
+			assert.ok(bytes.length > 1000, `${name} is non-trivial`);
+			assert.match(bytes.toString("utf8"), pattern, `${name} looks right`);
+			const upstream = path.join(repo, ...source.split("/"));
+			if (fs.existsSync(upstream)) {
+				assert.ok(
+					bytes.equals(fs.readFileSync(upstream)),
+					`${name} matches ${source}`,
+				);
+			}
+		}
+	},
+);
+
+// ---- default-off packaging gates -------------------------------------------
+
+await check(
+	"root package.json: browser test deps are devDependencies only, no lifecycle hooks added",
+	() => {
+		const root = JSON.parse(
+			fs.readFileSync(path.join(repo, "package.json"), "utf8"),
+		);
+		for (const [name, version] of [
+			["@xterm/xterm", "6.1.0-beta.340"],
+			["@vscode/iconv-lite-umd", "0.7.1"],
+			["jschardet", "3.1.4"],
+			["sinon-test", "4.0.0"],
+		]) {
+			assert.equal(root.devDependencies?.[name], version, `${name} devDependency`);
+			assert.equal(root.dependencies?.[name], undefined, `${name} is not a runtime dependency`);
+		}
+		const scripts = JSON.stringify(root.scripts ?? {});
+		assert.equal(/browser|TestHarness|land-test/i.test(scripts), false);
+		assert.equal(root.scripts?.prepare, undefined);
+		assert.equal(root.scripts?.postinstall, undefined);
+	},
+);
+
+await check(
+	"Sky package/config cannot pick up TestHarness/vendor in normal builds",
+	() => {
+		const skyPackage = JSON.parse(
+			fs.readFileSync(path.join(sky, "package.json"), "utf8"),
+		);
+		const allDeps = {
+			...(skyPackage.dependencies ?? {}),
+			...(skyPackage.devDependencies ?? {}),
+		};
+		for (const name of [
+			"mocha",
+			"sinon",
+			"sinon-test",
+			"@xterm/xterm",
+			"@vscode/iconv-lite-umd",
+			"jschardet",
+		]) {
+			assert.equal(allDeps[name], undefined, `Sky must not depend on ${name}`);
+		}
 		assert.equal(
-			/Compiler::Lifecycle/.test(
-				read("Test/Stage/Run.rs").replace(/\/\/[^\n]*/g, ""),
+			/browser|TestHarness|land-test/i.test(
+				JSON.stringify(skyPackage.scripts ?? {}),
 			),
 			false,
-			"Run does not invoke the lifecycle walker",
 		);
+		const astro = fs.readFileSync(
+			path.join(sky, "astro.config.ts"),
+			"utf8",
+		);
+		assert.match(astro, /publicDir:\s*"\.\/Public"/);
+		assert.equal(
+			/TestHarness|land-test/.test(astro),
+			false,
+			"Sky Astro config must not reference the harness",
+		);
+		assert.match(
+			fs.readFileSync(path.join(sky, ".npmignore"), "utf8"),
+			/^Source\/$/m,
+		);
+		const tsconfig = JSON.parse(
+			fs.readFileSync(path.join(sky, "tsconfig.json"), "utf8"),
+		);
+		assert.equal(tsconfig.compilerOptions?.checkJs, false);
 	},
 );
 
 await check(
-	"Rest: stage writes only under Paths.Target/Paths.Out and refuses bad roots",
+	"no Sky source outside TestHarness imports the harness or its vendor assets",
 	() => {
-		const run = read("Test/Stage/Run.rs");
-		assert.match(
-			run,
-			/let Out = crate::Join!\(Paths\.Target, Paths\.Out\);/,
+		const sourceRoot = path.join(sky, "Source");
+		const hits = [];
+		const walk = (dir) => {
+			for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+				const full = path.join(dir, entry.name);
+				if (entry.isDirectory()) {
+					if (entry.name === "TestHarness") {
+						continue;
+					}
+					walk(full);
+				} else if (/\.(?:ts|tsx|js|mjs|astro|json)$/.test(entry.name)) {
+					const text = fs.readFileSync(full, "utf8");
+					if (/TestHarness|land-test|vendor\/mocha/.test(text)) {
+						hits.push(path.relative(sky, full));
+					}
+				}
+			}
+		};
+		walk(sourceRoot);
+		assert.deepEqual(hits, []);
+	},
+);
+
+await check(
+	"harness file list includes every browser asset (Rest Harness.rs staging plan)",
+	async () => {
+		const { HARNESS_FILES, missingHarnessFiles } = await import(
+			pathToFileURL(
+				path.join(repo, "Script/Test/lib/browser-server.mjs"),
+			).href
 		);
-		assert.match(
-			run,
-			/let Source = crate::Join!\(Paths\.Dependency, Paths\.Source\);/,
-		);
-		assert.match(run, /Gate::Roots::Fn\(\)\?/);
-		const roots = read("Test/Gate/Roots.rs");
-		assert.match(roots, /pub const Const:&str = "vs\/base\/test\/common";/);
-		assert.match(roots, /LandTestRoots/);
-		assert.match(roots, /Each == "\.\."/);
+		for (const relative of HARNESS_FILES) {
+			assert.ok(
+				fs.existsSync(path.join(here, ...relative.split("/"))),
+				`${relative} exists in the harness source`,
+			);
+		}
+		assert.ok(HARNESS_FILES.includes("vendor/mocha.js"));
+		assert.ok(HARNESS_FILES.includes("vendor/sinon-test-es.js"));
+		assert.equal(HARNESS_FILES.includes("selftest.mjs"), false);
+		assert.equal(HARNESS_FILES.includes("README.md"), false);
+		const missing = missingHarnessFiles(path.join(tmp, "vs"));
+		assert.equal(missing.length, HARNESS_FILES.length);
 	},
 );
 

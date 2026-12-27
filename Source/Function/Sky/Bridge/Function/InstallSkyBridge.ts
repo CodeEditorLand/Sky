@@ -22,7 +22,7 @@
  * - Also runs the shipped icon-theme fallback through `Bridge/InstallIconThemes.ts`: when the workbench `fileIconThemeRegistry` / `productIconThemeRegistry` have no contributions, it locates the shipped extensions root with one existence probe and appends the compile-time color/file-icon/product-icon theme rows from the generated `Generated/Asset/Themes.ts` table (`Maintain.AssetTables`; labels already resolved from `package.nls.json`) through the registry's own `onThemes`, then restores the configured theme. No `package.json` or `package.nls.json` is read or parsed at runtime. Non-fatal and skipped when the extension registry already registered that extension.
  * - Sets `window.__CEL_SKY_BRIDGE_CLEANUP__`, which unlistens every registered channel, and calls it on `pagehide` (`unload` is blocked by the Permissions Policy). The cleanup pass sets `window.__LAND_FORCE_POSTMESSAGE_IPC__ = true` so Tauri's IPC script routes the synchronous unlisten burst through the postMessage transport instead of starting fetches that the navigation aborts.
  * - `RendererBridge` (`TauriBridge` default, `gRPCBridge` for
- *   `Transport=VineGRPC|VineGRPCWeb`, `BrowserBridge` for a browser route
+ *   `Transport=VinegRPC|VinegRPCWeb`, `BrowserBridge` for a browser route
  *   without Tauri/gRPC) is selected at route time by `SelectRendererBridge`
  *   from Wind's `SelectTransport(WindRoute)`: the Tauri bridge wraps the host
  *   `invoke`/`listen` unchanged, the gRPC bridge maps `MountainIPCInvoke` to
@@ -40,7 +40,7 @@
  *   `globalThis.__LAND_HOST__` (the bridge object) with
  *   `globalThis.__LAND_HOST_INVOKE__` set to its `Invoke` port: Rest's
  *   `__LAND_HOST_INVOKE__` boot/enablement programs resolve through that host
- *   on every route, so a Tauri route with `VineGRPC`/`VineGRPCWeb` sends
+ *   on every route, so a Tauri route with `VinegRPC`/`VinegRPCWeb` sends
  *   workbench calls over gRPC instead of Tauri IPC. `InstallHost()` is
  *   idempotent and `ResolveHost()` reads the installed host.
  * - `invoke` is `CorrelateInvoke(Renderer.Invoke)`: every Mountain call carries a correlation id.

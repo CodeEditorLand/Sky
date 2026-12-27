@@ -44,7 +44,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   bundle.
 - **Telemetry.** OTLP only, development-opt-in;
   `Source/Workbench/TelemetryBridge.astro` loads
-  `Source/Workbench/Electron/OTELBridge.ts` only in development.
+  `Source/Workbench/Electron/OTelBridge.ts` only in development.
 - **Build scripts.** [Sky][Sky] 🌌 keeps `Source/Run.sh` (dev server) and
   `Source/prepublishOnly.sh` (`Maintain Pages --Variant`);
   [Maintain][Maintain] 💪🏻 owns the build/update/format CLI.

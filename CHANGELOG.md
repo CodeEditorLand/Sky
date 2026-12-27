@@ -44,7 +44,7 @@ path to our local OTLP collector and PostHog.
 
 ### Added
 
-- **`Source/Workbench/Electron/OTELBridge.ts`** (~153 lines) - a
+- **`Source/Workbench/Electron/OTelBridge.ts`** (~153 lines) - a
   `PerformanceObserver` capturing `land:*` marks and forwarding them as
   OTLP/HTTP spans with retry logic.
 - **`Source/Workbench/Electron/PostHogBridge.ts`** (~159 lines) - error tracking
@@ -64,7 +64,7 @@ path to our local OTLP collector and PostHog.
   workspace-trust prompt assumes Electron's window-managed dialogs; we replace
   it with a Tauri-native flow elsewhere.
 - **Workbench loading instrumentation** moved from `console.log` to
-  `performance.mark()` so OTEL captures it without a parser pass.
+  `performance.mark()` so OTel captures it without a parser pass.
 - **[Wind][Wind] 🍃 import path** corrected to
   `@codeeditorland/wind/Target/Function/Install`.
 - **`astro.config.ts`** extended with 83+ lines for telemetry and a Vite OTLP

@@ -6,13 +6,13 @@
  * ## Contract
  *
  * - `SelectRendererBridge keeps TauriBridge for non-gRPC routes`: a default
- *   `TauriChannel` route selects `Kind: "TauriBridge"`; a `VineGRPC` or
- *   `VineGRPCWeb` route selects `Kind: "gRPCBridge"`; a browser route without
+ *   `TauriChannel` route selects `Kind: "TauriBridge"`; a `VinegRPC` or
+ *   `VinegRPCWeb` route selects `Kind: "gRPCBridge"`; a browser route without
  *   Tauri/gRPC selects `Kind: "BrowserBridge"`.
  * - `InstallHost installs the one host seam`: `globalThis.__LAND_HOST__` is the
  *   installed host, `globalThis.__LAND_HOST_INVOKE__` is its `Invoke` port and
  *   `ResolveHost()` returns the host.
- * - `A Tauri VineGRPC host does not call Tauri IPC for workbench calls`: the
+ * - `A Tauri VinegRPC host does not call Tauri IPC for workbench calls`: the
  *   installed gRPC host routes `MountainIPCInvoke` to `RendererService.Call`
  *   even when a Tauri invoke is present.
  * - `HostInvoke resolves the installed host before Tauri`: the shared
@@ -57,7 +57,7 @@ function RouteOf(Transport: string) {
 
 		ExtensionHost: "None",
 
-		Shell: Transport === "VineGRPCWeb" ? "Browser" : "Tauri",
+		Shell: Transport === "VinegRPCWeb" ? "Browser" : "Tauri",
 
 		Transport,
 
@@ -178,11 +178,11 @@ describe("Sky RendererBridge", () => {
 			"TauriBridge",
 		);
 
-		expect(SelectRendererBridge(RouteOf("VineGRPC")).Kind).toBe(
+		expect(SelectRendererBridge(RouteOf("VinegRPC")).Kind).toBe(
 			"gRPCBridge",
 		);
 
-		expect(SelectRendererBridge(RouteOf("VineGRPCWeb")).Kind).toBe(
+		expect(SelectRendererBridge(RouteOf("VinegRPCWeb")).Kind).toBe(
 			"gRPCBridge",
 		);
 
@@ -233,7 +233,7 @@ describe("Sky RendererBridge", () => {
 		expect(Fake.Calls[0]?.Method).toBe("commands:execute");
 	});
 
-	it("A Tauri VineGRPC host does not call Tauri IPC for workbench calls", async () => {
+	it("A Tauri VinegRPC host does not call Tauri IPC for workbench calls", async () => {
 		const Tauri = vi.fn(async () => "tauri");
 
 		(globalThis as any).window = {

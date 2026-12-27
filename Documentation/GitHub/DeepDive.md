@@ -115,7 +115,7 @@ graph TB
 | `Source/Workbench/Electron/Layout.astro`                          | Electron layout                                                                               |
 | `Source/Workbench/Electron/Bootstrap.ts`                          | Electron startup bootstrap                                                                    |
 | `Source/Workbench/Electron/Workbench.ts`                          | Electron workbench loader                                                                     |
-| `Source/Workbench/Electron/OTELBridge.ts`                         | OTLP bridge for the Electron shell                                                            |
+| `Source/Workbench/Electron/OTelBridge.ts`                         | OTLP bridge for the Electron shell                                                            |
 | `Source/Workbench/Electron/Traceparent/Bridge.ts`                 | W3C traceparent parse/build helpers                                                           |
 | `Source/Workbench/Electron/Wind/Preload.ts`                       | [Wind][Wind] 🍃 preload for the Electron workbench                                            |
 | `Source/Workbench/Electron/WorkerBundleImports.astro`             | Bundled worker-script imports                                                                 |
@@ -143,7 +143,7 @@ reported to [Mountain][Mountain] ⛰️ on failure, and
 `sky://` emit site (182 channels; excluded from CI for now).
 
 `RendererBridge` is selected from [Wind][Wind] 🍃's route transport:
-`TauriBridge` by default, `gRPCBridge` for `VineGRPC`/`VineGRPCWeb` routes, and
+`TauriBridge` by default, `gRPCBridge` for `VinegRPC`/`VinegRPCWeb` routes, and
 `BrowserBridge` for a browser route without Tauri or gRPC. `InstallHost()`
 installs the selected host once as `globalThis.__LAND_HOST__` and
 `globalThis.__LAND_HOST_INVOKE__` before workbench boot. The gRPC bridge reads
@@ -301,10 +301,10 @@ workbench entry at runtime from `manifest.base + manifest.entry`, and
 
 Telemetry is OTLP only and development-opt-in.
 `Source/Workbench/TelemetryBridge.astro` imports
-`Source/Workbench/Electron/OTELBridge.ts` only when `import.meta.env.DEV` is
+`Source/Workbench/Electron/OTelBridge.ts` only when `import.meta.env.DEV` is
 true.
 
-- `Source/Workbench/Electron/OTELBridge.ts` observes buffered `land:*` `mark`
+- `Source/Workbench/Electron/OTelBridge.ts` observes buffered `land:*` `mark`
   and `measure` performance entries, turns each into a span with a random
   16-hex-character span id and one 32-hex-character trace id per page, and POSTs
   one `resourceSpans` payload to the collector's /v1/traces endpoint. Span
@@ -352,7 +352,7 @@ true.
 | Connecting Element          | Direction                   | Mechanism                   | Description                                                                                 |
 | :-------------------------- | :-------------------------- | :-------------------------- | :------------------------------------------------------------------------------------------ |
 | [**Wind**][Wind] 🍃         | Inbound                     | Direct import               | [Sky][Sky] 🌌 consumes [Wind][Wind]'s route catalog, transport selection and route services |
-| [**Mountain**][Mountain] ⛰️ | Bidirectional               | Tauri IPC/events or gRPC    | Commands via `MountainIPCInvoke`; updates as `sky://` events; gRPC on `VineGRPC` routes     |
+| [**Mountain**][Mountain] ⛰️ | Bidirectional               | Tauri IPC/events or gRPC    | Commands via `MountainIPCInvoke`; updates as `sky://` events; gRPC on `VinegRPC` routes     |
 | [**Rest**][Rest] ⛱️         | Inbound                     | Compiled package + manifest | Workbench tree loaded from `@codeeditorland/rest`; manifest mode uses `land.rest.bundle.v1` |
 | [**Cocoon**][Cocoon] 🦋     | Via [Mountain][Mountain] ⛰️ | [Vine][Vine] 🌿 gRPC relay  | Single-process Node extension host                                                          |
 | [**Worker**][Worker] 🍩     | Inbound                     | Web Worker API              | Service worker scripts from `@codeeditorland/worker`                                        |

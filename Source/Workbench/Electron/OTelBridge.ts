@@ -1,5 +1,5 @@
 /**
- * # Sky/Source/Workbench/Electron/OTELBridge.ts: build-baked OTLP span bridge over `land:*` performance entries.
+ * # Sky/Source/Workbench/Electron/OTelBridge.ts: build-baked OTLP span bridge over `land:*` performance entries.
  *
  * ## Contract
  *

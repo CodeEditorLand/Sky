@@ -57,7 +57,7 @@ describe("baked renderer bridge kind", () => {
 			RendererBridgeKindOf({
 				MainProcessService: "gRPCChannelClient",
 
-				Renderer: "VineGRPC",
+				Renderer: "VinegRPC",
 			}),
 		).toBe("gRPCBridge");
 
@@ -65,7 +65,7 @@ describe("baked renderer bridge kind", () => {
 			RendererBridgeKindOf({
 				MainProcessService: "gRPCChannelClient",
 
-				Renderer: "VineGRPCWeb",
+				Renderer: "VinegRPCWeb",
 			}),
 		).toBe("gRPCBridge");
 	});

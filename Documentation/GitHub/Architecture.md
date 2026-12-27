@@ -101,7 +101,7 @@ Source/
 |   +-- Boot.ts
 |   +-- Boot/{Function,Type}/*
 |   +-- BrowserProxy/{Layout.astro,Workbench.ts,Services/Proxy.ts,Wind/Preload.ts}
-|   +-- Electron/{Layout.astro,Bootstrap.ts,Workbench.ts,OTELBridge.ts,WorkerBundleImports.astro,Wind/Preload.ts}
+|   +-- Electron/{Layout.astro,Bootstrap.ts,Workbench.ts,OTelBridge.ts,WorkerBundleImports.astro,Wind/Preload.ts}
 |   +-- Electron/Traceparent/Bridge.ts
 |   +-- Bundled/{Browser,Electron,Sessions,Workbench}/{Layout.astro,Entry.ts}
 +-- Function/
@@ -190,7 +190,7 @@ the Tauri isolation hook.
   (`Source/Workbench/Electron/Wind/Preload.ts`,
   `Source/Workbench/Electron/Bootstrap.ts`,
   `Source/Workbench/Electron/Workbench.ts`,
-  `Source/Workbench/Electron/OTELBridge.ts` and
+  `Source/Workbench/Electron/OTelBridge.ts` and
   `Source/Workbench/Electron/WorkerBundleImports.astro`) plus the
   `Source/Workbench/Electron/Traceparent/Bridge.ts` helper.
 - `Source/Workbench/Boot.ts` provides the shared host-seam install, invoke and
@@ -216,7 +216,7 @@ in `localStorage`.
   [Mountain][Mountain] ⛰️ `sky://` emit site (182 channels; excluded from CI for
   now).
 - `RendererBridge` is selected from [Wind][Wind] 🍃's route transport:
-  `TauriBridge` by default, `gRPCBridge` for `VineGRPC`/`VineGRPCWeb` routes,
+  `TauriBridge` by default, `gRPCBridge` for `VinegRPC`/`VinegRPCWeb` routes,
   and `BrowserBridge` for a browser route without Tauri or gRPC. `InstallHost()`
   installs the selected host once as `globalThis.__LAND_HOST__` and
   `globalThis.__LAND_HOST_INVOKE__` before workbench boot.

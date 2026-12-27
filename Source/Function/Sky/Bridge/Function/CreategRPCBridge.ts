@@ -95,7 +95,7 @@ async function LoadgRPCRendererClient(): Promise<gRPCRendererClient> {
  * Build the RendererService bridge: `MountainIPCInvoke` maps to
  * `RendererService.Call` (or the `OpenStream` session when the client exposes
  * one), `Listen` maps to `RendererService.Watch`, and Tauri-only commands fall
- * back to the Tauri host when present (VineGRPC on Tauri) or to `Call` with
+ * back to the Tauri host when present (VinegRPC on Tauri) or to `Call` with
  * the command name.
  */
 export default function CreategRPCBridge(
@@ -174,7 +174,7 @@ export default function CreategRPCBridge(
 
 			// Tauri-only commands (`ResolveUIRequest`, `RenderDevLog`,
 			// `DispatchFrontendCommand`): keep the Tauri host when one exists
-			// (VineGRPC on Tauri); a pure browser host maps the command name
+			// (VinegRPC on Tauri); a pure browser host maps the command name
 			// onto a RendererService call instead of silently dropping it.
 			const Tauri = ResolveTauriInvoke();
 

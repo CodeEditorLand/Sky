@@ -22,7 +22,7 @@ import { RendererBridgeKindOf } from "./RendererBridgeKind.js";
 
 /**
  * Select the renderer host from the resolved route: `gRPCChannelClient`
- * (Transport `VineGRPC`/`VineGRPCWeb`) selects `gRPCBridge`; Tauri transports
+ * (Transport `VinegRPC`/`VinegRPCWeb`) selects `gRPCBridge`; Tauri transports
  * select `TauriBridge`; every other browser route gets `BrowserBridge`.
  *
  * This is the runtime/explicit-route selector. The module-load `Renderer`

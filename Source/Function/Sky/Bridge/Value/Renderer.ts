@@ -6,7 +6,7 @@
 
 import SelectBakedRendererBridge from "../Function/SelectBakedRendererBridge.js";
 
-/** The selected renderer host (baked define when present; Tauri default, gRPC on VineGRPC routes, browser otherwise). */
+/** The selected renderer host (baked define when present; Tauri default, gRPC on VinegRPC routes, browser otherwise). */
 const Renderer = SelectBakedRendererBridge();
 
 export default Renderer;

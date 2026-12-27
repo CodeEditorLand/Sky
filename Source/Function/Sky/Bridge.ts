@@ -10,7 +10,7 @@
  *   once and resolves when the install (including the replay drain) finishes;
  *   concurrent calls share one in-flight promise.
  * - `RendererBridge` (`TauriBridge` default, `gRPCBridge` for
- *   `Transport=VineGRPC|VineGRPCWeb`, `BrowserBridge` for a browser route
+ *   `Transport=VinegRPC|VinegRPCWeb`, `BrowserBridge` for a browser route
  *   without Tauri/gRPC) is selected at route time by `SelectRendererBridge`
  *   from Wind's `SelectTransport(WindRoute)`: the Tauri bridge wraps the host
  *   `invoke`/`listen` unchanged, the gRPC bridge maps `MountainIPCInvoke` to

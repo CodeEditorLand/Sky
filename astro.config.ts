@@ -1418,8 +1418,8 @@ export default defineConfig({
 				}),
 			},
 
-			// OTLP proxy - OTELBridge sends to /v1/traces (same-origin),
-			// Vite forwards to the local Jaeger/OTEL collector. No CORS.
+			// OTLP proxy - OTelBridge sends to /v1/traces (same-origin),
+			// Vite forwards to the local Jaeger/OTel collector. No CORS.
 			port: 9999,
 
 			proxy: {

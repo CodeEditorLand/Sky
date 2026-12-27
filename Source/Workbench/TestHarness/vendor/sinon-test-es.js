@@ -2,30 +2,15 @@
  * Internal utilities for sinon-test
  */
 
-/**
- * From version 3.1 Sinon uses factory methods for sandboxes and deprecates
- * sinon.sandbox. It - and its exports - will in time be removed/internalized, but
- * we can still support backwards compatibility easily.
- * See Sinon pull request #1515
- */
-function isOlderSinonVersion(sinonObj) {
-    return (
-        typeof sinonObj.createSandbox === "undefined" &&
-        Boolean(sinonObj.sandbox) &&
-        typeof sinonObj.sandbox === "object" &&
-        typeof sinonObj.sandbox.create === "function"
-    );
-}
-
 var isPromise = function (object) {
     return typeof object === "object" && typeof object.then === "function";
 };
 
 var isSinon = function (obj) {
-    var isObject = Boolean(obj) && typeof obj === "object";
     return (
-        isObject &&
-        (isOlderSinonVersion(obj) || typeof obj.createSandbox === "function")
+        Boolean(obj) &&
+        typeof obj === "object" &&
+        typeof obj.createSandbox === "function"
     );
 };
 
@@ -35,10 +20,10 @@ var utils = {
 };
 
 var getConfig = function getConfig(defaultConfig, custom) {
-    var config = {};
-    var prop;
+    const config = {};
+    let prop;
 
-    var internalCustom = custom || {};
+    const internalCustom = custom || {};
 
     for (prop in defaultConfig) {
         if (defaultConfig.hasOwnProperty(prop)) {
@@ -59,8 +44,6 @@ var defaultConfig = {
         "stub",
         "mock",
         "clock",
-        "server",
-        "requests",
         "fake",
         "define",
         "replace",
@@ -69,28 +52,31 @@ var defaultConfig = {
         "createStubInstance",
     ],
     useFakeTimers: true,
-    useFakeServer: true,
 };
 defaultConfig.injectInto;
 defaultConfig.injectIntoThis;
 defaultConfig.properties;
 defaultConfig.useFakeTimers;
-defaultConfig.useFakeServer;
 
 const slice = Array.prototype.slice;
 
 function finish(sandbox, error, dontThrow) {
-    if (error) {
-        sandbox.restore();
+    try {
+        if (error) {
+            sandbox.restore();
 
-        if (dontThrow) {
-            return;
+            if (dontThrow) {
+                return;
+            }
+
+            throw error;
         }
 
-        throw error;
+        sandbox.verifyAndRestore();
+    } finally {
+        // Since Sinon 21.1, restore() leaves injected properties in place
+        sandbox.restoreContext();
     }
-
-    sandbox.verifyAndRestore();
 }
 
 function handleFn(sandbox, result) {
@@ -144,16 +130,14 @@ function configure(sinon, config) {
         throw new TypeError("expected sinon object");
     }
 
-    var sandboxFactory = sinon.createSandbox || sinon.sandbox.create;
-
     function callSandboxedFn(context, args, fn, handler) {
-        var internalConfig = getConfig(defaultConfig, config);
+        const internalConfig = getConfig(defaultConfig, config);
         internalConfig.injectInto =
             (internalConfig.injectIntoThis && context) ||
             internalConfig.injectInto;
-        var sandbox = sandboxFactory(internalConfig);
-        var done = args.length && args[args.length - 1];
-        var result;
+        const sandbox = sinon.createSandbox(internalConfig);
+        const done = args.length && args.at(-1);
+        let result;
 
         if (typeof done === "function") {
             args[args.length - 1] = function sinonDone(error) {
@@ -172,7 +156,7 @@ function configure(sinon, config) {
     }
 
     return function test(callback) {
-        var type = typeof callback;
+        const type = typeof callback;
 
         if (type !== "function") {
             throw new TypeError(
@@ -181,22 +165,18 @@ function configure(sinon, config) {
         }
 
         return callback.length
-            ? // eslint-disable-next-line no-unused-vars
+            ? // eslint-disable-next-line no-unused-vars -- length 1 tells mocha the test takes done
               function sinonAsyncSandboxedTest(_) {
                   return callSandboxedFn(
                       this,
+                      // eslint-disable-next-line prefer-rest-params -- a rest parameter would change length
                       slice.call(arguments),
                       callback,
                       handleAsyncFn
                   );
               }
-            : function sinonSandboxedTest() {
-                  return callSandboxedFn(
-                      this,
-                      slice.call(arguments),
-                      callback,
-                      handleFn
-                  );
+            : function sinonSandboxedTest(...args) {
+                  return callSandboxedFn(this, args, callback, handleFn);
               };
     };
 }

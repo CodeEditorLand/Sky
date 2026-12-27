@@ -12,7 +12,7 @@
  * - MUST preserve the `cel:*` DOM mirror of channels removed from `InstallFanOut`: `Register` relays `DiagnosticsChanged`, `EditorApplyEdits`/`EditorOpenDocument`/`EditorSaveAll`, `OutputReplace` and `StatusBarDispose`/`StatusBarDisposeEntry`/`StatusBarSetEntry` after the dedicated handler runs; the direct tree-view/native handlers relay `cel:tree-view:reveal`, `cel:tree-view:refresh` and `cel:native:openExternal`.
  * - MUST run each sub-installer through `RunInstaller` so one failure is logged and recorded without stopping the rest.
  * - MUST defer the replay drain while any channel or installer failed, retrying the failed wiring on a bounded 250 ms timer (40 attempts): failed channels keep their attach closure and failed installers keep their thunk; once both sets are empty the buffered events replay exactly once. When the retry budget is spent the drain stays skipped and the incomplete bridge is logged.
- * - Routes `sky://tree-view/reveal` to `Views.openView` and relays `cel:tree-view:reveal` for the item reveal, `sky://tree-view/refresh` to `TreeViewByViewId(...).refresh()`, and `sky://native/openExternal` to `window.open(url, "_blank", "noopener,noreferrer")`.
+ * - Routes `sky://tree-view/reveal` to `Views.openView` and relays `cel:tree-view:reveal` for the item reveal, `sky://tree-view/refresh` to `TreeViewByViewID(...).refresh()`, and `sky://native/openExternal` to `window.open(url, "_blank", "noopener,noreferrer")`.
  * - Attaches the tree-view options and `ITreeView.dragAndDropController` from the `cel:tree-view:create` payload (`showCollapseAll`, `canSelectMany`, `manuallyManageCheckboxes`, `dragMimeTypes`, `dropMimeTypes`, `hasHandleDrag`, `hasHandleDrop`) and clears the controller on `cel:tree-view:dispose`; drag/drop calls travel through `cocoon:request` methods `tree.handleDrag`/`tree.handleDrop` and the `cocoon:notify` method `tree.releaseDragOperation`. A create payload whose view is not resolvable yet keeps its options and is re-applied on `cel:services-ready` and a bounded 250 ms retry (40 attempts), so the toolbar flags and drag/drop controller are not lost when the pane is registered late.
  * - Retains every `asFile()` entry of a `tree.handleDrop` transfer under its `requestId` and `fileData.id` until the drop request settles, and answers `sky://tree-view/resolveDropFileData` UI requests with `{ buffer: base64 }` (or `null` when the request, view or file is unknown) through `ResolveUIRequest`.
  * - `GetServices()` exposes the workbench service bag under canonical aliases (`ViewsService`, `QuickInputService`, `ProgressService`, `EditorService`, `CommandService`, `SCMService`, `Tests`, `DecorationsService`, `OutputService`) without overwriting an exposed key, and `GetOrCreateChannel` registers the descriptor with `IOutputChannelRegistry` when that service is exposed before creating the live channel.
@@ -469,7 +469,7 @@ interface CelServices {
 	Tests?: unknown;
 
 	/** Look up a tree view by view id. */
-	TreeViewByViewId?: (viewId: string) => CelTreeView | null;
+	TreeViewByViewID?: (viewId: string) => CelTreeView | null;
 
 	/** URI class. */
 	URI?: CelURICtor;
@@ -1007,7 +1007,7 @@ export const InstallTreeViewDOM = (): (() => void) => {
 
 		Options: CelTreeViewOptions,
 	): boolean => {
-		const TreeView = GetServices()?.TreeViewByViewId?.(ViewID);
+		const TreeView = GetServices()?.TreeViewByViewID?.(ViewID);
 
 		if (!TreeView) return false;
 
@@ -1084,7 +1084,7 @@ export const InstallTreeViewDOM = (): (() => void) => {
 
 			PendingOptions.Delete(ViewID);
 
-			const TreeView = GetServices()?.TreeViewByViewId?.(ViewID);
+			const TreeView = GetServices()?.TreeViewByViewID?.(ViewID);
 
 			if (TreeView && TreeView.dragAndDropController !== undefined) {
 				try {
@@ -1650,7 +1650,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// ---- Tree view refresh ----
 	// Extension fired `_onDidChangeTreeData.fire(element)` to invalidate
 	// its tree. Cocoon forwarded this through Mountain → `sky://tree-view/refresh`.
-	// We use `TreeViewByViewId` to look up the workbench's `ITreeView` and
+	// We use `TreeViewByViewID` to look up the workbench's `ITreeView` and
 	// call its `refresh(element)` method - that triggers a fresh
 	// `getChildren()` round-trip back to the extension.
 	//
@@ -1663,7 +1663,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 
 			if (!ViewID) return;
 
-			const TreeView = GetServices()?.TreeViewByViewId?.(ViewID);
+			const TreeView = GetServices()?.TreeViewByViewID?.(ViewID);
 
 			if (TreeView && typeof TreeView.refresh === "function") {
 				try {

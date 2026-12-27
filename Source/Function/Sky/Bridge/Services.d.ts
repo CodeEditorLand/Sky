@@ -54,7 +54,7 @@ interface CelServicesProbe {
 	Search?: CelSearchServiceLike;
 	Views?: CelViewsServiceLike;
 	ViewsService?: CelViewsServiceLike;
-	TreeViewByViewId?: (ViewId: string) => CelTreeViewLike | null;
+	TreeViewByViewID?: (ViewId: string) => CelTreeViewLike | null;
 	URI?: CelURICtorLike;
 	Output?: CelOutputServiceLike;
 	OutputService?: CelOutputServiceLike;
@@ -166,7 +166,7 @@ interface CelServicesProbe {
 		containerSample?: string[];
 		viewSample?: string[];
 	};
-	AiSettingsSearch?: unknown;
+	AISettingsSearch?: unknown;
 	ApplyTestCoverage?: unknown;
 	ConfigurationResolver?: unknown;
 	DataChannel?: unknown;

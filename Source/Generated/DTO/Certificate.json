@@ -4,8 +4,8 @@
   "Domain": "Maintain.Codegen.DTO",
   "Generator": "Maintain Codegen DTO",
   "Version": "dto/1",
-  "Input": "100631a74a676155ec22867a857d9fb79ffb3fe272c4ae45e3c06b61c691f96e",
-  "Key": "100631a74a676155ec22867a857d9fb79ffb3fe272c4ae45e3c06b61c691f96e",
+  "Input": "88dd4a204633a63f758073e42a3cc9dcc6204999407763c2badab54b87699cf7",
+  "Key": "88dd4a204633a63f758073e42a3cc9dcc6204999407763c2badab54b87699cf7",
   "Dependencies": [],
   "Stages": [],
   "Inputs": [
@@ -1056,7 +1056,7 @@
     {
       "Path": "Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO/InputBox.rs",
       "Kind": "File",
-      "SHA256": "ede73097d369e0d121f922d4f8a38b4085ff98575ff927b328064755ef4d2fd4",
+      "SHA256": "897bb94625b208436c1f57f16c84ef585121571ec54fc207a05549f469a532c2",
       "Bytes": 4692
     },
     {
@@ -1080,14 +1080,14 @@
     {
       "Path": "Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO/QuickPick.rs",
       "Kind": "File",
-      "SHA256": "b9ccf59d52bf3a2c89e84340bc44476574d30444ee40a915d06f379e9133a5ad",
+      "SHA256": "db14456d3982400bbdfc29e080ff7f18d9506aa6c3883bfd14c78ed150a44760",
       "Bytes": 3941
     },
     {
       "Path": "Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO/QuickPickItem.rs",
       "Kind": "File",
-      "SHA256": "ff713237e96c2657002646f99bdef58623ebd5f61ab0e56a543d73ca4734c9db",
-      "Bytes": 4176
+      "SHA256": "f6685492f1b74e07a35f4a29c33931eba09433b4b5995644b01075ef14f6ac56",
+      "Bytes": 4232
     },
     {
       "Path": "Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO/SaveDialog.rs",

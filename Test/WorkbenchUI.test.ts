@@ -730,13 +730,27 @@ describe("Sky workbench UI wiring", () => {
 
 			"const DialogSaveHandler: Handler = (Payload: any): void => {",
 
-			'typeof DialogSvc.prompt === "function"',
+			// The workbench file dialogs are the canonical owner for
+			// open/save; the prompt owner lives in Notification.ts.
+			'typeof FileDialog.showOpenDialog !== "function"',
 
-			"void Promise.resolve(DialogSvc.prompt(Prompt)).catch(() => {});",
+			'typeof FileDialog.showSaveDialog !== "function"',
+
+			"FileDialog.showOpenDialog(Request)",
+
+			"FileDialog.showSaveDialog(Request)",
 
 			"ResolveDialogRequest(RequestID, Workbench);",
 		]) {
 			expect(SimpleRelays, Marker).toContain(Marker);
+		}
+
+		for (const Marker of [
+			"typeof DialogSvc.prompt !== \"function\"",
+
+			"Promise.resolve(DialogSvc.prompt(Prompt))",
+		]) {
+			expect(NotificationSource, Marker).toContain(Marker);
 		}
 
 		for (const Marker of [
@@ -810,7 +824,7 @@ describe("Sky workbench UI wiring", () => {
 
 			"&json!(true))",
 
-			'"includeUntitled": IncludeUntitled',
+			'"includeUntitled": super::super::super::Parameters::Flag::Fn(&Params, "includeUntitled", 0)',
 		]) {
 			expect(SaveAllAck, Marker).toContain(Marker);
 		}
@@ -820,7 +834,7 @@ describe("Sky workbench UI wiring", () => {
 
 			"super::super::super::FileSystem::Ok::Fn(RequestID, &json!(URIs))",
 
-			"&Value::Null,",
+			"FileSystem::Ok::Fn(RequestID, &Value::Null)",
 		]) {
 			expect(ShowOpenDialogAck, Marker).toContain(Marker);
 		}

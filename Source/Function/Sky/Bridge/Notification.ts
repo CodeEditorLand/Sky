@@ -8,14 +8,15 @@
  * - `MUST` never render blank: a missing/whitespace message shows `<ProductNameLong> needs your attention.` (from the generated ProductIdentity), and a blank action label displays `OK`/`Option N` while `OnAction` still receives the caller's original label.
  * - `ResolveMessageText`, `ResolveMessageDetail`, `ResolveActionLabel`, `SeverityLevelOf`, `SeverityNameOf`, `NormalizeNotificationSource` and `FirstNotificationSource` are the single normalization helpers used by every notification path in the bridge.
  * - `ReadNotificationMessage(<Raw>) -> <NotificationMessage>`: one wire reader for `sky://notification/show` (camelCase/PascalCase, flat or nested `options`) and `sky://ui/show-message-request` (`{ RequestIdentifier, Payload: { Severity, Message, Options, MessageOptions } }` or camelCase). It resolves the non-empty body/detail once, the numeric severity and dialog type name, the workbench source and the offered actions.
- * - `DispatchNotificationShow(<Raw>)`: passive `sky://notification/show` path: modal prompts go through `Dialog.prompt`; otherwise `Notification.notify` receives the numeric severity, normalized source and silent/sticky flags; the shared DOM toast is the fallback when the notification service is unavailable or throws.
+ * - `DispatchNotificationShow(<Raw>)`: passive `sky://notification/show` path: modal prompts go through `Dialog.prompt`; otherwise `Notification.notify` receives the numeric severity, normalized source, silent/sticky flags, the `notificationId` as the workbench `INotification.id` (upstream dedup key) and the offered actions as primary buttons (each click re-dispatches `cel:notification:action` with `{ id, action, index }` on `document`, since the passive channel has no reply channel); the shared DOM toast is the fallback when the notification service is unavailable or throws.
  * - `DispatchMessageRequest(<Raw>, { ResolveUIRequest, ShowNotification })`: round-trip `sky://ui/show-message-request` path: modal prompts (buttons, close affordance, title, `custom`), message-only notifications, action-bearing notifications with a 60 s null fallback and close subscription, then `window.confirm`/`window.prompt` fallback; resolves the UI request exactly once. `DispatchLegacyNotification` keeps the legacy passive shape on the DOM toast only.
  *
  * ## Limits
  *
  * - The toast is plain DOM with inline styles; severity only picks the left-border color (`error`, `info`, `warning`, default `info`).
  * - The internal `nullExtensionDescription` sentinel is omitted instead of rendered as a source.
- * - `INotificationService.notify` has no `useCustom` or `notificationId` input, and upstream's extension-notification telemetry helper is not on `__CEL_SERVICES__`, so a non-modal message's `useCustom` hint and every message's `notificationId` hint have no workbench toast effect in Sky; they are parsed and typed but only the modal `custom: true` hint is forwarded.
+ * - `useCustom` is forwarded only as the modal `custom: true` prompt hint (upstream `mainThreadMessageService` reads it only for modal dialogs); `notificationId` is forwarded as the workbench `INotification.id` so upstream deduplicates/replaces same-id notifications, while upstream's extension-notification telemetry helper is not on `__CEL_SERVICES__`, so the telemetry side of `notificationId` is not emitted.
+ * - A passive `sky://notification/show` action click has no reply channel to Mountain/Cocoon; it is observable only through the `cel:notification:action` DOM event (action-bearing round-trip requests use `sky://ui/show-message-request` instead).
  * - The `workbench.action.showMessages` call is best-effort: its result is cast to `{ catch? }` and a rejection or missing handler is ignored.
  * - No toast is deduplicated; each call appends a new element.
  */
@@ -335,22 +336,27 @@ export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
 			Inner["Title"]);
 
 	// Ext-host `MainThreadMessageOptions` hints. `useCustom` is only meaningful
-	// for modal dialogs (forwarded as `custom: true`); upstream VS Code only
-	// passes `notificationId` to the allowlisted `extensionNotificationTelemetry`
-	// helper, and the workbench `INotificationService.notify` input has no
-	// matching field, so `notificationId` is read and kept but not forwarded.
+	// for modal dialogs (forwarded as `custom: true`). `notificationId` is the
+	// ext-host name for the workbench `INotification.id`: upstream uses it to
+	// deduplicate/replace a notification with the same id, and also forwards it
+	// to the allowlisted `extensionNotificationTelemetry` helper (not exposed
+	// to Sky). It is normalized to a trimmed non-empty string here and sent as
+	// `id` by `NotifyWorkbench`.
 	const UseCustom =
 		OptionsRecord["useCustom"] ??
 		OptionsRecord["UseCustom"] ??
 		NestedOptions?.["useCustom"] ??
 		(IsRequest ? false : (Inner["useCustom"] ?? false));
 
-	const NotificationID =
+	const RawNotificationID =
 		OptionsRecord["notificationId"] ??
 		OptionsRecord["NotificationID"] ??
-		NestedOptions?.["notificationId"];
+		OptionsRecord["NotificationId"] ??
+		NestedOptions?.["notificationId"] ??
+		NestedOptions?.["notificationID"] ??
+		(IsRequest ? undefined : (Inner["notificationId"] ?? Inner["NotificationID"]));
 
-	void NotificationID;
+	const NotificationID = TrimmedText(RawNotificationID) || undefined;
 
 	// Ext-host `MainThreadMessageOptions.source` is `{ identifier, label }`;
 	// the workbench `INotification.source` accepts a string or `{ id, label }`.
@@ -576,6 +582,13 @@ export const NotifyWorkbench = (
 		source: Message.Source,
 	};
 
+	// `INotification.id`: upstream `NotificationsModel.findNotification`
+	// compares ids and closes the older same-id notification, so forwarding the
+	// ext-host `notificationId` gives deduplication/replacement parity.
+	if (Message.NotificationID !== undefined) {
+		Payload["id"] = Message.NotificationID;
+	}
+
 	if (Options.Actions && Options.Actions.length > 0) {
 		Payload["actions"] = {
 			primary: Options.Actions.map((Action, Index) => ({
@@ -770,9 +783,72 @@ export const DispatchNotificationShow = (Raw: unknown): void => {
 
 	if (PromptNotificationDialog(Message)) return;
 
-	const Result = NotifyWorkbench(Message, { PassiveFlags: true });
+	// Passive notifications have no reply channel; an offered action still
+	// renders as a workbench primary button and its click is observable through
+	// the `cel:notification:action` DOM event (round-trip requests use
+	// `sky://ui/show-message-request` and resolve through `ResolveUIRequest`).
+	const Actions: NotifyAction[] | undefined =
+		Message.Actions.length > 0
+			? Message.Actions.map((Action, Index) => {
+					const Label = ResolveActionLabel(Action.title, Index, "OK");
 
-	if (!Result.Handled) ShowFallbackToast(Message);
+					return {
+						label: Label,
+
+						run: () =>
+							EmitNotificationAction(
+								Message.NotificationID,
+								Action.isCloseAffordance === true
+									? null
+									: Action.title,
+								Index,
+							),
+
+						tooltip: Label,
+					};
+				})
+			: undefined;
+
+	const Result = NotifyWorkbench(Message, {
+		Actions,
+
+		PassiveFlags: true,
+	});
+
+	if (!Result.Handled) {
+		ShowFallbackToast(
+			Message,
+
+			Actions ? Message.Actions.map((Action) => Action.title) : undefined,
+		);
+	}
+};
+
+/** Dispatch the observable DOM event for a passive notification action click. */
+const EmitNotificationAction = (
+	NotificationID: string | undefined,
+
+	Action: string | null,
+
+	Index: number,
+): void => {
+	try {
+		if (
+			typeof document === "undefined" ||
+			typeof CustomEvent === "undefined" ||
+			typeof document.dispatchEvent !== "function"
+		) {
+			return;
+		}
+
+		document.dispatchEvent(
+			new CustomEvent("cel:notification:action", {
+				detail: { id: NotificationID, action: Action, index: Index },
+			}),
+		);
+	} catch {
+		/* the DOM event is best-effort; the button click never throws */
+	}
 };
 
 /** Resolve one pending Mountain UI request by identifier. */

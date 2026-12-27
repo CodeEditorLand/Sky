@@ -6,6 +6,8 @@ import ToMountain from "./Diagnostic.js";
 
 import { Relay } from "./Relay.js";
 
+import { OnServicesReady } from "./ServiceReadiness.js";
+
 import {
 	RequestWithCorrelation,
 	type CancellationTokenLike,
@@ -20,7 +22,7 @@ import {
  *
  * - `default(<Dependencies>) -> Promise<void>`: probes `ITestService`, `ITestProfileService` and `ITestResultService` at install and registers handlers for `sky://tests/controller-created`, `run-started`, `run-updated`, `run-ended`, `task-started`, `task-finished`, `result`, `coverage`, `profile`, `profile-updated`, `profile-removed` and `diff`, plus Mountain's `sky://test/run-started` and `sky://test/run-status-changed` lifecycle relays.
  * - `MUST` relay every payload as a `cel:tests:*` (Vine notification channels) or `cel:test:*` (Mountain TestProvider channels) DOM `CustomEvent`.
- * - When `globalThis.__CEL_SERVICES__.TestService` exists, registers each controller id once with an `ITestController` adapter whose `runTests`/`startContinuousRun`/`refreshTests`/`syncTests`/`configureRunProfile`/`expandTest`/`getRelatedCode` call Cocoon reverse routes `test.runTests`, `test.startContinuousRun`, `test.refreshTests`, `test.syncTests`, `test.configureRunProfile`, `test.expandTest` and `test.getRelatedCode`, and forwards `onTestRunStarted`, `onTestRunEnded` and `onTestResult` calls when those optional methods exist. `runTests` and `startContinuousRun` forward the workbench `CancellationToken` into `RequestWithCorrelation`: a cancelled token emits Mountain's `Cancel` envelope for the minted correlation id, abandons the pending `cocoon:request`, and resolves with the per-request fallback `{}` results instead of rejecting the workbench call. (Mountain's `cocoon:request` handler does not bind that cancel to its gRPC call yet, so the ext-host continuous run itself is still ended by the 30 s reply-timeout cancellation in Cocoon.)
+ * - When `globalThis.__CEL_SERVICES__.TestService` exists, registers each controller id once with an `ITestController` adapter whose `runTests`/`startContinuousRun`/`refreshTests`/`syncTests`/`configureRunProfile`/`expandTest`/`getRelatedCode` call Cocoon reverse routes `test.runTests`, `test.startContinuousRun`, `test.refreshTests`, `test.syncTests`, `test.configureRunProfile`, `test.expandTest` and `test.getRelatedCode`, and forwards `onTestRunStarted`, `onTestRunEnded` and `onTestResult` calls when those optional methods exist. `runTests` and `startContinuousRun` forward the workbench `CancellationToken` into `RequestWithCorrelation`: a cancelled token emits Mountain's `Cancel` envelope for the minted correlation id, abandons the pending `cocoon:request`, and resolves with the per-request fallback `{}` results instead of rejecting the workbench call. (Mountain's `cocoon:request` handler binds that cancel token to its cancellable gRPC send, so the cancellation reaches Cocoon's per-request scope and the ext host's `$startContinuousRun` token.) Until `__CEL_SERVICES__.TestService` is exposed, controller/profile/diff/run channel events are queued and replayed on `cel:services-ready`/`cel:workbench-ready`, and `test.poll` starts only once the service exists.
  * - `refreshTests` prefers Mountain's `sky:test:refresh` IPC command (which runs `Testing::Trait::RefreshTestController`, records reverse state and reverse-calls Cocoon `test.refreshTests`) and falls back to the direct `cocoon:request` `test.refreshTests` route when no Tauri invoke is available.
  * - Run lifecycle: `sky://tests/run-started` creates a live result through `ITestResultService.createLiveResult` only when no result with that run id already exists (a workbench-initiated run already owns its result); `sky://tests/task-started`/`task-finished` add and complete tasks; `sky://tests/run-updated` applies the ordered ext-host updates (`tests`, `state`, `messages`, `output`) to the live result with revived URIs, ranges, messages and buffers; `sky://tests/run-ended` completes only the results Sky created, leaving workbench-owned results to `ITestService.runResolvedTests`.
  * - Profiles are registered through `ITestProfileService` (`addProfile`/`updateProfile`/`removeProfile`), falling back to the `ITestService` implementation's `testProfiles` property; `sky://tests/profile` adds (or updates) a profile, `profile-updated` forwards `updateTestRunConfig`, `profile-removed` forwards `removeTestProfile`, and a profile received before its controller adapter is registered is queued and applied when the controller registers. Long-polling `test.poll` (`cocoon:request`) drains the same profile events plus controller registrations/unregistrations as a fallback; registration is idempotent per controller/profile id.
@@ -322,6 +324,10 @@ const ReviveRange = (Value: any): any => {
 const ReviveTestItem = (Value: any): any => {
 	const Item = Value && typeof Value === "object" ? Value : {};
 
+	// Upstream `ITestItem.Serialized` uses `extId`; accept the legacy
+	// `extID`/`id` aliases emitted by older Mountain records.
+	const ExtID = Item.extId ?? Item.extID ?? Item.id;
+
 	return {
 		busy: Item.busy,
 
@@ -331,7 +337,7 @@ const ReviveTestItem = (Value: any): any => {
 
 		error: Item.error,
 
-		extID: Item.extID ?? Item.id,
+		extId: ExtID,
 
 		label: Item.label,
 
@@ -349,12 +355,16 @@ const ReviveTestItem = (Value: any): any => {
 const ReviveInternalTestItem = (Value: any): any => {
 	const Item = ReviveTestItem(Value?.item);
 
-	const ExtID = String(Item.extID ?? "");
+	const ExtID = String(Item.extId ?? "");
 
 	const Delimiter = ExtID.indexOf("\u0000");
 
+	const DerivedControllerID = Delimiter === -1 ? ExtID : ExtID.slice(0, Delimiter);
+
 	return {
-		controllerID: Delimiter === -1 ? ExtID : ExtID.slice(0, Delimiter),
+		controllerID: String(
+			Value?.controllerId ?? Value?.controllerID ?? DerivedControllerID,
+		),
 
 		expand: typeof Value?.expand === "number" ? Value.expand : 0,
 
@@ -399,7 +409,7 @@ const ReviveTestItemUpdate = (Value: any): any => {
 	return {
 		expand: Value?.expand,
 
-		extID: Value?.extID,
+		extId: Value?.extId ?? Value?.extID ?? Value?.id,
 
 		item: Item,
 	};
@@ -420,17 +430,35 @@ const ReviveBuffer = (Value: any): any => {
 
 		if (Array.isArray(Value)) return VSBuffer.wrap(Uint8Array.from(Value));
 
-		if (Value && typeof Value === "object") {
-			const Bytes = Value.buffer ?? Value.data ?? Value.bytes;
+	if (Value && typeof Value === "object") {
+		const Bytes = Value.buffer ?? Value.data ?? Value.bytes;
 
-			if (Bytes instanceof Uint8Array) return VSBuffer.wrap(Bytes);
+		if (Bytes instanceof Uint8Array) return VSBuffer.wrap(Bytes);
 
-			if (Array.isArray(Bytes)) {
-				return VSBuffer.wrap(Uint8Array.from(Bytes));
+		if (Array.isArray(Bytes)) {
+			return VSBuffer.wrap(Uint8Array.from(Bytes));
+		}
+
+		if (typeof Bytes === "string") {
+			try {
+				const Binary = atob(Bytes);
+
+				return VSBuffer.wrap(
+					Uint8Array.from(Binary, (Character) =>
+						Character.charCodeAt(0),
+					),
+				);
+			} catch {
+				/* not base64; fall through */
 			}
+		}
 
-			if (Bytes && typeof Bytes === "object") {
-				const Numeric = Object.keys(Bytes)
+		if (Bytes && typeof Bytes === "object" && Bytes.data !== undefined) {
+			return ReviveBuffer({ buffer: Bytes.data });
+		}
+
+		if (Bytes && typeof Bytes === "object") {
+			const Numeric = Object.keys(Bytes)
 					.filter((Key) => /^\d+$/.test(Key))
 					.sort((A, B) => Number(A) - Number(B))
 					.map((Key) => Number(Bytes[Key]));
@@ -646,11 +674,41 @@ const RegisterTestProfile = (Profile: any): void => {
 
 	if (!Profiles || typeof Profiles.addProfile !== "function") return;
 
-	const ControllerID = String(Profile?.controllerID ?? "");
+	// Upstream `ITestRunProfile` uses `controllerId`/`profileId` (numeric);
+	// accept the legacy `controllerID`/`profileID` spellings too.
+	const ControllerID = String(
+		Profile?.controllerId ?? Profile?.controllerID ?? "",
+	);
 
-	const ProfileID = String(Profile?.profileID ?? "");
+	const ProfileIDValue = Profile?.profileId ?? Profile?.profileID;
+
+	const ProfileID = String(ProfileIDValue ?? "");
 
 	if (!ControllerID || !ProfileID) return;
+
+	const ProfileIDNumber = Number(ProfileIDValue);
+
+	const NormalizedProfile = {
+		...Profile,
+
+		controllerId: ControllerID,
+
+		group: Number.isFinite(Number(Profile.group)) ? Number(Profile.group) : 0,
+
+		hasConfigurationHandler: !!Profile.hasConfigurationHandler,
+
+		isDefault: !!Profile.isDefault,
+
+		label: String(Profile.label ?? ""),
+
+		profileId: Number.isFinite(ProfileIDNumber)
+			? ProfileIDNumber
+			: ProfileIDValue,
+
+		supportsContinuousRun: !!Profile.supportsContinuousRun,
+
+		tag: Profile.tag ?? null,
+	};
 
 	const Controller = RegisteredAdapters.get(ControllerID);
 
@@ -680,7 +738,9 @@ const RegisterTestProfile = (Profile: any): void => {
 				Known =
 					Array.isArray(Existing) &&
 					Existing.some(
-						(Each: any) => String(Each?.profileID) === ProfileID,
+						(Each: any) =>
+							String(Each?.profileId ?? Each?.profileID) ===
+							ProfileID,
 					);
 			} catch {
 				/* keep the local dedupe answer */
@@ -691,12 +751,12 @@ const RegisterTestProfile = (Profile: any): void => {
 			Profiles.updateProfile(
 				ControllerID,
 
-				Profile.profileID,
+				NormalizedProfile.profileId,
 
-				Profile,
+				NormalizedProfile,
 			);
 		} else {
-			Profiles.addProfile(Controller, Profile);
+			Profiles.addProfile(Controller, NormalizedProfile);
 
 			AppliedProfileKeys.add(Key);
 		}
@@ -715,28 +775,37 @@ const RemoveTestProfile = (
 
 	if (!Profiles || typeof Profiles.removeProfile !== "function") return;
 
+	const NormalizedProfileID =
+		ProfileID === undefined || ProfileID === null
+			? undefined
+			: Number.isFinite(Number(ProfileID))
+				? Number(ProfileID)
+				: ProfileID;
+
 	const Pending = PendingProfiles.get(ControllerID);
 
 	if (Pending) {
-		if (ProfileID === undefined || ProfileID === null) {
+		if (NormalizedProfileID === undefined) {
 			PendingProfiles.delete(ControllerID);
 		} else {
-			Pending.delete(String(ProfileID));
+			Pending.delete(String(NormalizedProfileID));
 		}
 	}
 
-	if (ProfileID === undefined || ProfileID === null) {
+	if (NormalizedProfileID === undefined) {
 		const Prefix = `${ControllerID}\u0000`;
 
 		for (const Key of AppliedProfileKeys) {
 			if (Key.indexOf(Prefix) === 0) AppliedProfileKeys.delete(Key);
 		}
 	} else {
-		AppliedProfileKeys.delete(`${ControllerID}\u0000${String(ProfileID)}`);
+		AppliedProfileKeys.delete(
+			`${ControllerID}\u0000${String(NormalizedProfileID)}`,
+		);
 	}
 
 	try {
-		Profiles.removeProfile(ControllerID, ProfileID);
+		Profiles.removeProfile(ControllerID, NormalizedProfileID);
 	} catch {
 		/* profile service may not know the controller */
 	}
@@ -754,8 +823,12 @@ const UpdateTestProfile = (
 
 	if (!Profiles || typeof Profiles.updateProfile !== "function") return;
 
+	const NormalizedProfileID = Number.isFinite(Number(ProfileID))
+		? Number(ProfileID)
+		: ProfileID;
+
 	try {
-		Profiles.updateProfile(ControllerID, ProfileID, Update ?? {});
+		Profiles.updateProfile(ControllerID, NormalizedProfileID, Update ?? {});
 	} catch {
 		/* profile service may not know the profile */
 	}
@@ -819,14 +892,46 @@ const PublishTestDiff = (ControllerID: string, Diff: unknown): void => {
 	}
 };
 
-/** Minimal readonly observable shape the Testing panel reads with `.get()` / `.read()`. */
-const MakeReadonlyObservable = <T>(Value: T) => ({
-	get: () => Value,
+/**
+ * Minimal observable shape the Testing panel reads with `.get()` / `.read()`.
+ * `set` notifies subscribers so controller label/capability updates from
+ * `$updateController` reach the workbench without re-registering.
+ */
+const MakeMutableObservable = <T>(Initial: T) => {
+	let Current = Initial;
 
-	onDidChange: () => ({ dispose: () => {} }),
+	const Listeners = new Set<(Value: T) => void>();
 
-	read: () => Value,
-});
+	return {
+		get: () => Current,
+
+		onDidChange: (Listener: (Value: T) => void) => {
+			Listeners.add(Listener);
+
+			return {
+				dispose: () => {
+					Listeners.delete(Listener);
+				},
+			};
+		},
+
+		read: () => Current,
+
+		set: (Next: T) => {
+			if (Object.is(Next, Current)) return;
+
+			Current = Next;
+
+			for (const Listener of [...Listeners]) {
+				try {
+					Listener(Next);
+				} catch {
+					/* one listener must not block the update */
+				}
+			}
+		},
+	};
+};
 
 /**
  * Build the minimal `ITestController` surface the workbench Testing panel
@@ -839,12 +944,19 @@ const BuildTestController = (
 	Label: string,
 
 	Capabilities?: number,
-) => ({
-	capabilities: MakeReadonlyObservable(
+) => {
+	const CapabilitiesObservable = MakeMutableObservable(
 		typeof Capabilities === "number" && Number.isFinite(Capabilities)
 			? Capabilities
 			: 2 /* Refresh */ | 4 /* CodeRelatedToTest */,
-	),
+	);
+
+	const LabelObservable = MakeMutableObservable(Label || ID);
+
+	return {
+		capabilities: CapabilitiesObservable,
+
+		capabilitiesObservable: CapabilitiesObservable,
 
 	configureRunProfile: async (ProfileID: string) => {
 		await CocoonRequest("test.configureRunProfile", {
@@ -878,9 +990,11 @@ const BuildTestController = (
 			.filter((Location: any) => !!Location.uri);
 	},
 
-	id: ID,
+		id: ID,
 
-	label: MakeReadonlyObservable(Label || ID),
+		label: LabelObservable,
+
+		labelObservable: LabelObservable,
 
 	refreshTests: async (_Token: unknown) => {
 		// No Tauri invoke (or the command is unavailable): fall back to the
@@ -933,10 +1047,31 @@ const BuildTestController = (
 			: Reqs.map(() => ({}) as { error?: string });
 	},
 
-	syncTests: async () => {
-		await CocoonRequest("test.syncTests", { controllerID: ID });
-	},
-});
+		syncTests: async () => {
+			await CocoonRequest("test.syncTests", { controllerID: ID });
+		},
+	};
+};
+
+/** Apply an ext-host `$updateController` label/capability patch to the adapter. */
+const UpdateController = (ID: string, Patch: any): void => {
+	if (!ID || !Patch || typeof Patch !== "object") return;
+
+	const Adapter = RegisteredAdapters.get(ID);
+
+	if (!Adapter) return;
+
+	if (typeof Patch.label === "string") {
+		Adapter.labelObservable?.set(Patch.label);
+	}
+
+	if (
+		typeof Patch.capabilities === "number" &&
+		Number.isFinite(Patch.capabilities)
+	) {
+		Adapter.capabilitiesObservable?.set(Patch.capabilities);
+	}
+};
 
 /**
  * Register the workbench ext-host testing controller (`ITestService.registerExtHost`)
@@ -1204,10 +1339,13 @@ const RegisterWorkbenchForwarders = (_Svc: any): void => {
 
 						for (const Profile of GroupDefaults) {
 							const ControllerID = String(
-								Profile?.controllerID ?? "",
+								Profile?.controllerId ??
+									Profile?.controllerID ??
+									"",
 							);
 
-							const ProfileID = Profile?.profileID;
+							const ProfileID =
+								Profile?.profileId ?? Profile?.profileID;
 
 							if (
 								!ControllerID ||
@@ -1285,7 +1423,7 @@ const EnsureLiveResult = (
 		const Created = Results.createLiveResult({
 			continuous: false,
 
-			controllerID: ControllerID,
+			controllerId: ControllerID,
 
 			exclude: [],
 
@@ -1325,7 +1463,7 @@ const EnsureTask = (
 
 	try {
 		Result.addTask({
-			ctrlID: ControllerID,
+			ctrlId: ControllerID,
 
 			id: TaskID,
 
@@ -1354,7 +1492,7 @@ const ApplyRunUpdate = (
 		const Tests = Array.isArray(Update.tests)
 			? Update.tests
 					.map((Test: any) => ReviveTestItem(Test))
-					.filter((Test: any) => !!Test?.extID)
+					.filter((Test: any) => !!Test?.extId)
 			: [];
 
 		if (Tests.length && typeof Result.addTestChainToRun === "function") {
@@ -1373,7 +1511,7 @@ const ApplyRunUpdate = (
 
 		if (typeof Result.updateState === "function") {
 			Result.updateState(
-				String(Update.testID ?? ""),
+				String(Update.testId ?? Update.testID ?? ""),
 
 				TaskID,
 
@@ -1402,7 +1540,7 @@ const ApplyRunUpdate = (
 				if (!Message) continue;
 
 				Result.appendMessage(
-					String(Update.testID ?? ""),
+					String(Update.testId ?? Update.testID ?? ""),
 
 					TaskID,
 
@@ -1431,7 +1569,9 @@ const ApplyRunUpdate = (
 
 				ReviveLocation(Update.location),
 
-				Update.testID ? String(Update.testID) : undefined,
+				(Update.testId ?? Update.testID)
+					? String(Update.testId ?? Update.testID)
+					: undefined,
 			);
 		}
 	}
@@ -1457,8 +1597,8 @@ const ApplyRunStarted = (Payload: any): void => {
 
 	const ControllerID = String(
 		Payload?.controllerID ??
+			Payload?.controllerId ??
 			Payload?.ControllerIdentifier ??
-			Payload?.controllerID ??
 			"",
 	);
 
@@ -1477,16 +1617,25 @@ const ApplyRunStarted = (Payload: any): void => {
 
 	const ProfileID = String(
 		Payload?.profileID ??
+			Payload?.profileId ??
 			Payload?.profile?.id ??
 			Payload?.ProfileIdentifier ??
 			"",
 	);
 
+	const ProfileNumber = Number(ProfileID);
+
+	const Group = Number.isFinite(Number(Payload?.group ?? Payload?.Group))
+		? Number(Payload?.group ?? Payload?.Group)
+		: 2;
+
 	const RawInclude = Array.isArray(Payload?.include)
 		? Payload.include
-		: Array.isArray(Payload?.testIDs)
-			? Payload.testIDs
-			: [];
+		: Array.isArray(Payload?.testIds)
+			? Payload.testIds
+			: Array.isArray(Payload?.testIDs)
+				? Payload.testIDs
+				: [];
 
 	const Include =
 		RawInclude.length > 0 ? RawInclude : ControllerID ? [ControllerID] : [];
@@ -1497,7 +1646,7 @@ const ApplyRunStarted = (Payload: any): void => {
 		Results.createLiveResult({
 			continuous: !!Payload?.continuous,
 
-			controllerID: ControllerID,
+			controllerId: ControllerID,
 
 			exclude: Exclude,
 
@@ -1509,7 +1658,10 @@ const ApplyRunStarted = (Payload: any): void => {
 
 			preserveFocus: Payload?.preserveFocus !== false,
 
-			profile: ProfileID ? { id: ProfileID } : undefined,
+			profile:
+				ProfileID && Number.isFinite(ProfileNumber)
+					? { group: Group, id: ProfileNumber }
+					: undefined,
 		});
 
 		SkyCreatedRuns.add(RunID);
@@ -1563,7 +1715,12 @@ const HandleControllerCreated: Handler = (Payload: any): void => {
 	try {
 		const { controllerID, label } = Payload ?? {};
 
-		const ID = String(controllerID ?? Payload?.ControllerIdentifier ?? "");
+		const ID = String(
+			controllerID ??
+				Payload?.controllerId ??
+				Payload?.ControllerIdentifier ??
+				"",
+		);
 
 		if (!ID) return;
 
@@ -1621,7 +1778,10 @@ const HandleRunUpdated: Handler = (Payload: any): void => {
 	);
 
 	const ControllerID = String(
-		Payload?.controllerID ?? Payload?.ControllerIdentifier ?? "",
+		Payload?.controllerID ??
+			Payload?.controllerId ??
+			Payload?.ControllerIdentifier ??
+			"",
 	);
 
 	let Updates = Payload?.updates ?? Payload?.value ?? [];
@@ -1725,7 +1885,10 @@ const HandleRunEnded: Handler = (Payload: any): void => {
 		);
 
 		const ControllerID = String(
-			Payload?.controllerID ?? Payload?.ControllerIdentifier ?? "",
+			Payload?.controllerID ??
+				Payload?.controllerId ??
+				Payload?.ControllerIdentifier ??
+				"",
 		);
 
 		if (!TaskID) {
@@ -1817,7 +1980,13 @@ const HandleTaskStarted: Handler = (Payload: any): void => {
 
 			RunID,
 
-			String(Payload?.controllerID ?? Task?.ctrlID ?? ""),
+			String(
+				Payload?.controllerID ??
+					Payload?.controllerId ??
+					Task?.ctrlId ??
+					Task?.ctrlID ??
+					"",
+			),
 		);
 	}
 
@@ -1834,7 +2003,13 @@ const HandleTaskStarted: Handler = (Payload: any): void => {
 	if (Existing) {
 		if (Task.name) Existing.name = Task.name;
 
-		if (Task.ctrlID) Existing.ctrlID = Task.ctrlID;
+		const TaskControllerID = Task.ctrlId ?? Task.ctrlID;
+
+		if (TaskControllerID) {
+			Existing.ctrlId = TaskControllerID;
+
+			Existing.ctrlID = TaskControllerID;
+		}
 
 		if (typeof Task.running === "boolean") {
 			Existing.running = Task.running;
@@ -1844,7 +2019,17 @@ const HandleTaskStarted: Handler = (Payload: any): void => {
 	}
 
 	try {
-		Result.addTask({ ...Task, id: TaskID });
+		const TaskControllerID = Task.ctrlId ?? Task.ctrlID;
+
+		Result.addTask({
+			...Task,
+
+			ctrlId: TaskControllerID,
+
+			ctrlID: TaskControllerID,
+
+			id: TaskID,
+		});
 	} catch {
 		/* task shape may be incomplete */
 	}
@@ -1913,7 +2098,9 @@ const HandleTestResult: Handler = (Payload: any): void => {
 
 	const RunID = String(Payload?.runId ?? Payload?.RunIdentifier ?? "");
 
-	const TestID = String(Payload?.testID ?? Payload?.testID ?? "");
+	const TestID = String(
+		Payload?.testID ?? Payload?.testId ?? Payload?.TestIdentifier ?? "",
+	);
 
 	if (!RunID || !TestID) return;
 
@@ -1935,7 +2122,10 @@ const HandleTestResult: Handler = (Payload: any): void => {
 	}
 
 	const ControllerID = String(
-		Payload?.controllerID ?? Payload?.ControllerIdentifier ?? "",
+		Payload?.controllerID ??
+			Payload?.controllerId ??
+			Payload?.ControllerIdentifier ??
+			"",
 	);
 
 	const Tasks = Array.isArray(Result.tasks) ? Result.tasks : [];
@@ -2045,14 +2235,16 @@ const HandleProfileUpdated: Handler = (Payload: any): void => {
 		/* swallow */
 	}
 
-	const ControllerID = String(Payload?.controllerID ?? "");
+	const ControllerID = String(
+		Payload?.controllerID ?? Payload?.controllerId ?? "",
+	);
 
 	if (!ControllerID) return;
 
 	UpdateTestProfile(
 		ControllerID,
 
-		Payload?.profileID,
+		Payload?.profileID ?? Payload?.profileId,
 
 		Payload?.update ?? {},
 	);
@@ -2066,11 +2258,16 @@ const HandleProfileRemoved: Handler = (Payload: any): void => {
 		/* swallow */
 	}
 
-	const ControllerID = String(Payload?.controllerID ?? "");
+	const ControllerID = String(
+		Payload?.controllerID ?? Payload?.controllerId ?? "",
+	);
 
 	if (!ControllerID) return;
 
-	RemoveTestProfile(ControllerID, Payload?.profileID);
+	RemoveTestProfile(
+		ControllerID,
+		Payload?.profileID ?? Payload?.profileId,
+	);
 };
 
 /** A test diff batch was published by Mountain. */
@@ -2083,6 +2280,7 @@ const HandleDiff: Handler = (Payload: any): void => {
 
 	const ControllerID = String(
 		Payload?.controllerID ??
+			Payload?.controllerId ??
 			Payload?.controllerIdentifier ??
 			Payload?.ControllerIdentifier ??
 			"",
@@ -2172,6 +2370,63 @@ const ProbeTestService = (): void => {
  *   - `sky://test/run-started`          → Mountain TestProvider run started
  *   - `sky://test/run-status-changed`   → Mountain TestProvider run status
  */
+const PendingEvents: Array<{ Channel: string; Payload: any }> = [];
+
+const EventHandlers = new Map<string, Handler>();
+
+let ReadinessHooked = false;
+
+const ReplayPendingEvents = (): void => {
+	const Svc = GetTestService();
+
+	if (!Svc) return;
+
+	RegisterExtHostTesting(Svc);
+
+	RegisterCancelForwarder(Svc);
+
+	RegisterWorkbenchForwarders(Svc);
+
+	const Events = PendingEvents.splice(0);
+
+	for (const Event of Events) {
+		try {
+			EventHandlers.get(Event.Channel)?.(Event.Payload);
+		} catch {
+			/* one bad queued event must not stop the replay */
+		}
+	}
+};
+
+const RegisterGuarded = async (
+	Register: (Channel: string, Handler: Handler) => Promise<void>,
+
+	Channel: string,
+
+	Handler: Handler,
+): Promise<void> => {
+	EventHandlers.set(Channel, Handler);
+
+	await Register(Channel, (Payload: any) => {
+		if (!GetTestService()) {
+			PendingEvents.push({ Channel, Payload });
+
+			if (!ReadinessHooked) {
+				ReadinessHooked = true;
+
+				// Keep listening: `cel:workbench-ready` can arrive before
+				// `__CEL_SERVICES__` is populated; `cel:services-ready` is
+				// the event that actually carries the testing services.
+				OnServicesReady(ReplayPendingEvents, { Once: false });
+			}
+
+			return;
+		}
+
+		Handler(Payload);
+	});
+};
+
 export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;
 }): Promise<void> => {
@@ -2221,6 +2476,13 @@ export default async (Dependencies: {
 									typeof Event.capabilities === "number"
 										? Event.capabilities
 										: undefined,
+								);
+							} else if (
+								Event?.kind === "controller-updated"
+							) {
+								UpdateController(
+									String(Event.controllerID ?? ""),
+									Event.patch,
 								);
 							} else if (
 								Event?.kind === "unregister-controller"
@@ -2278,40 +2540,76 @@ export default async (Dependencies: {
 	};
 
 	if (typeof HostInvoke() === "function") {
-		StartTestPolling();
+		let PollingStarted = false;
+
+		const StartPollingWhenReady = (): void => {
+			if (PollingStarted || !GetTestService()) return;
+
+			PollingStarted = true;
+
+			StartTestPolling();
+		};
+
+		if (GetTestService()) {
+			StartPollingWhenReady();
+		} else {
+			OnServicesReady(StartPollingWhenReady, { Once: false });
+		}
 	}
 
-	await Register(SkyEvent.TestsDiff, HandleDiff);
+	await RegisterGuarded(Register, SkyEvent.TestsDiff, HandleDiff);
 
-	await Register(SkyEvent.TestsRunUpdated, HandleRunUpdated);
+	await RegisterGuarded(Register, SkyEvent.TestsRunUpdated, HandleRunUpdated);
 
-	await Register(SkyEvent.TestsTaskStarted, HandleTaskStarted);
+	await RegisterGuarded(Register, SkyEvent.TestsTaskStarted, HandleTaskStarted);
 
-	await Register(SkyEvent.TestsTaskFinished, HandleTaskFinished);
+	await RegisterGuarded(
+		Register,
+		SkyEvent.TestsTaskFinished,
+		HandleTaskFinished,
+	);
 
-	await Register(SkyEvent.TestsCoverage, HandleCoverage);
+	await RegisterGuarded(Register, SkyEvent.TestsCoverage, HandleCoverage);
 
-	await Register(SkyEvent.TestsProfile, HandleProfile);
+	await RegisterGuarded(Register, SkyEvent.TestsProfile, HandleProfile);
 
-	await Register(SkyEvent.TestsProfileUpdated, HandleProfileUpdated);
+	await RegisterGuarded(
+		Register,
+		SkyEvent.TestsProfileUpdated,
+		HandleProfileUpdated,
+	);
 
-	await Register(SkyEvent.TestsProfileRemoved, HandleProfileRemoved);
+	await RegisterGuarded(
+		Register,
+		SkyEvent.TestsProfileRemoved,
+		HandleProfileRemoved,
+	);
 
-	await Register(SkyEvent.TestsControllerCreated, HandleControllerCreated);
+	await RegisterGuarded(
+		Register,
 
-	await Register(SkyEvent.TestsRunStarted, HandleRunStarted);
+		SkyEvent.TestsControllerCreated,
 
-	await Register(SkyEvent.TestsRunEnded, HandleRunEnded);
+		HandleControllerCreated,
+	);
 
-	await Register(SkyEvent.TestsResult, HandleTestResult);
+	await RegisterGuarded(Register, SkyEvent.TestsRunStarted, HandleRunStarted);
 
-	await Register(
+	await RegisterGuarded(Register, SkyEvent.TestsRunEnded, HandleRunEnded);
+
+	await RegisterGuarded(Register, SkyEvent.TestsResult, HandleTestResult);
+
+	await RegisterGuarded(
+		Register,
+
 		SkyEvent.TestRunStarted,
 
 		HandleTestProviderRunStarted,
 	);
 
-	await Register(
+	await RegisterGuarded(
+		Register,
+
 		SkyEvent.TestRunStatusChanged,
 
 		HandleTestProviderRunStatusChanged,

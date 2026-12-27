@@ -55,3 +55,14 @@ Thumbs.db
 # Dev server certificates (tracked despite the global *.pem rule)
 !dev-server-key.pem
 !dev-server.pem
+
+# Machine-local runtime state, databases, debug symbols and notes.
+*.redb
+*.sqlite
+*.sqlite3
+*.db
+*.pdb
+*.dmp
+*.node
+.notes/
+.inspections/

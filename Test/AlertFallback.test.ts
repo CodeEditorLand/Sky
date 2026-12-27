@@ -393,6 +393,113 @@ describe("InstallSimpleRelays NotificationShow fallbacks", () => {
 			expect.objectContaining({ source: undefined }),
 		);
 	});
+
+	it("forwards notificationId as the workbench notification id for dedup", async () => {
+		const Notify = vi.fn();
+
+		InstallFakeServices({ Notification: { notify: Notify } });
+
+		const Show = (await RegisterHandlers()).get("sky://notification/show")!;
+
+		Show({
+			message: "Indexing",
+
+			notificationId: "indexing-progress",
+
+			severity: "info",
+		});
+
+		expect(Notify).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				id: "indexing-progress",
+
+				message: "Indexing",
+			}),
+		);
+
+		// Nested options shape and surrounding whitespace normalize to the same id.
+		Show({
+			message: "Indexing",
+
+			options: { notificationId: "  indexing-progress  " },
+
+			severity: "info",
+		});
+
+		expect(Notify).toHaveBeenLastCalledWith(
+			expect.objectContaining({ id: "indexing-progress" }),
+		);
+
+		// A blank hint is omitted rather than sent as an empty id.
+		Show({ message: "No id", notificationId: "   ", severity: "info" });
+
+		const Last = Notify.mock.calls[Notify.mock.calls.length - 1]![0] as Record<
+			string,
+			unknown
+		>;
+
+		expect("id" in Last).toBe(false);
+	});
+
+	it("maps passive notification actions to workbench primary actions and re-dispatches clicks", async () => {
+		const Notify = vi.fn(() => ({
+			onDidClose: () => ({ dispose: () => {} }),
+		}));
+
+		InstallFakeServices({ Notification: { notify: Notify } });
+
+		const { Dispatched } = InstallFakeDOM();
+
+		const Show = (await RegisterHandlers()).get("sky://notification/show")!;
+
+		Show({
+			actions: ["Retry", { title: "Cancel", isCloseAffordance: true }],
+
+			message: "Indexing failed",
+
+			notificationId: "indexing-failed",
+
+			severity: "error",
+		});
+
+		expect(Notify).toHaveBeenCalledTimes(1);
+
+		const Payload = Notify.mock.calls[0]![0] as any;
+
+		const Primary = Payload.actions?.primary ?? [];
+
+		expect(Primary.map((Action: any) => Action.label)).toEqual([
+			"Retry",
+
+			"Cancel",
+		]);
+
+		expect(Primary[0].id).toBe("cel-msg-action-0");
+
+		Primary[0].run();
+
+		Primary[1].run();
+
+		expect(Dispatched).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({
+					Detail: { action: "Retry", id: "indexing-failed", index: 0 },
+
+					Target: "document",
+
+					Type: "cel:notification:action",
+				}),
+
+				expect.objectContaining({
+					Detail: { action: null, id: "indexing-failed", index: 1 },
+
+					Target: "document",
+
+					Type: "cel:notification:action",
+				}),
+			]),
+		);
+	});
 });
 
 describe("InstallUIRequests message fallbacks", () => {

@@ -12,5 +12,10 @@
 	"version": "1.118.0",
 	"commit": "dev",
 	"quality": "development",
-	"builtInExtensionsEnabledWithAutoUpdates": []
+	"builtInExtensionsEnabledWithAutoUpdates": [],
+	"extensionsGallery": {
+		"serviceUrl": "https://open-vsx.org/api",
+		"itemUrl": "https://open-vsx.org/extension/{publisher}/{name}",
+		"resourceUrlTemplate": "https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}"
+	}
 }

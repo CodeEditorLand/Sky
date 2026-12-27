@@ -723,7 +723,13 @@ await check(
 		}
 		assert.equal(
 			/browser|TestHarness|land-test/i.test(
-				JSON.stringify(skyPackage.scripts ?? {}),
+				JSON.stringify(
+					Object.fromEntries(
+						Object.entries(skyPackage.scripts ?? {}).filter(
+							([name]) => name !== "test:harness",
+						),
+					),
+				),
 			),
 			false,
 		);

@@ -19,7 +19,7 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
  *
  * ## Limits
  *
- * - Does not resolve notification actions (those travel on `sky://ui/show-message-request`) or progress cancellation.
+ * - Does not resolve notification actions back to Mountain/Cocoon (round-trip action choices travel on `sky://ui/show-message-request`); a passive `sky://notification/show` action renders as a workbench primary button whose click re-dispatches `cel:notification:action`. Progress cancellation is not resolved here.
  * - Does not guarantee that a DOM listener exists for any `cel:*` event.
  * - The native dialog fallback depends on a Tauri invoke; a missing bridge reports through `ToMountain` and resolves the pending request with `[]`/`null` so the caller is never left waiting. The workbench `IFileDialogService` path converts URI results to filesystem paths, so non-file (remote) URIs degrade to their `path` text.
  * - `openLabel`/`saveLabel` reach the workbench `IFileDialogService` (which maps them to Electron `buttonLabel`), but Mountain's native dialog handlers ignore `buttonLabel` because `tauri-plugin-dialog` has no button-label API; the platform default button text remains.

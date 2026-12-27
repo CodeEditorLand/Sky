@@ -8,7 +8,7 @@
  * - `register`: accepts `{ commands: [...] }` or a single `{ id | commandID }` entry; registers each id once through `Services.CommandRegistry.registerCommand`, dropping the leading `ServicesAccessor` argument and forwarding the remaining arguments to Mountain's `commands:execute` IPC (`params: [id, ...args]`) so an extension-contributed command runs when the workbench invokes it.
  * - `unregister`: disposes and forgets the registered disposable for `<ID>`.
  * - MUST ignore a command id that is already registered.
- * - Command payloads are gated through the shared `ServiceReadiness` gate: they run immediately once `__CEL_SERVICES__.Commands` exists, otherwise they queue in arrival order and drain on `cel:services-ready` / `cel:workbench-ready` or the shared bounded poll.
+ * - Command payloads are gated through the shared `ServiceReadiness` gate: `execute` runs immediately once `__CEL_SERVICES__.Commands` exists, `register`/`unregister` once `__CEL_SERVICES__.CommandRegistry` exists; otherwise they queue in arrival order and drain on `cel:services-ready` / `cel:workbench-ready` or the shared bounded poll.
  *
  * ## Limits
  *
@@ -90,13 +90,24 @@ export default async (Dependencies: {
 		Requires: ["Commands"],
 	});
 
+	// `register`/`unregister` only need the command registry; gating them on
+	// `Commands` too would defer registration (and drop it when only the
+	// registry is published, e.g. a minimal harness or a partial bag).
+	const RegistryGate = CreateServiceGate<ServicesProbe>({
+		GetServices,
+
+		Requires: ["CommandRegistry"],
+	});
+
 	const GatedRegister = async (
+		Gate: typeof CommandsGate,
+
 		Channel: string,
 
 		Handler: (RawPayload: any) => void,
 	): Promise<void> => {
 		await Register(Channel, (RawPayload: any) => {
-			CommandsGate.WhenReady(() => Handler(RawPayload));
+			Gate.WhenReady(() => Handler(RawPayload));
 		});
 	};
 
@@ -108,6 +119,8 @@ export default async (Dependencies: {
 
 	if (!NativeRPC) {
 		await GatedRegister(
+			CommandsGate,
+
 			SkyEvent.CommandExecute,
 			async (RawPayload: any) => {
 				const Services = GetServices();
@@ -224,7 +237,7 @@ export default async (Dependencies: {
 		}
 	};
 
-	await GatedRegister(SkyEvent.CommandRegister, (Payload: any) => {
+	await GatedRegister(RegistryGate, SkyEvent.CommandRegister, (Payload: any) => {
 		if (Array.isArray(Payload?.commands)) {
 			for (const Entry of Payload.commands) RegisterOneCommand(Entry);
 		} else {
@@ -232,7 +245,7 @@ export default async (Dependencies: {
 		}
 	});
 
-	await GatedRegister(SkyEvent.CommandUnregister, (Payload: any) => {
+	await GatedRegister(RegistryGate, SkyEvent.CommandUnregister, (Payload: any) => {
 		const ID = String(Payload?.id ?? Payload?.commandID ?? "");
 
 		if (!ID) return;

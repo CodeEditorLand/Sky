@@ -95,6 +95,12 @@ const Dispatcher = Read(
 	"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/Dispatcher.rs",
 );
 
+// The dotted output aliases (`outputChannel.hide`, `output.reveal`) resolve
+// through the `SkyEmitHandlers` table owned by the dispatcher directory.
+const SkyEmitHandlers = Read(
+	"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/Dispatcher/SkyEmitHandlers.rs",
+);
+
 const OutputHide = Read(
 	"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SkyEmit/Output/OutputHide.rs",
 );
@@ -103,8 +109,8 @@ const DebugLifecycle = Read(
 	"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SkyEmit/Lifecycle/DebugLifecycle.rs",
 );
 
-const TerminalResize = Read(
-	"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/TerminalResize.rs",
+const TerminalResize = ReadTree(
+	"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/TerminalResize",
 );
 
 const DebugEffect = ReadTree(
@@ -389,7 +395,7 @@ describe("legacy generic notification routing contracts", () => {
 		const SCM = Dispatcher.indexOf('"register_scm_provider" => {');
 
 		const Language = Dispatcher.indexOf(
-			"if IsLanguageProviderNotification(Method)",
+			"if IsLanguageProviderNotification::Fn(Method)",
 		);
 
 		expect(SCM).toBeGreaterThanOrEqual(0);
@@ -398,13 +404,15 @@ describe("legacy generic notification routing contracts", () => {
 	});
 
 	it("routes outputChannel.hide and output.reveal", () => {
-		expect(Dispatcher).toContain('"outputChannel.hide"');
+		expect(Dispatcher).toContain("SkyEmitHandlers");
 
-		expect(Dispatcher).toContain("SkyEmit::OutputHide::Fn");
+		expect(SkyEmitHandlers).toContain('"outputChannel.hide"');
 
-		expect(Dispatcher).toContain('"output.reveal"');
+		expect(SkyEmitHandlers).toContain("SkyEmit::OutputHide::Fn");
 
-		expect(Dispatcher).toContain("SkyEmit::OutputShow::Fn");
+		expect(SkyEmitHandlers).toContain('"output.reveal"');
+
+		expect(SkyEmitHandlers).toContain("SkyEmit::OutputShow::Fn");
 
 		expect(OutputHide).toContain('"sky://output/hide"');
 
@@ -446,9 +454,11 @@ describe("legacy generic notification routing contracts", () => {
 
 		expect(TerminalResize).toContain('"cols"');
 
-		expect(TerminalResize).toContain(".unwrap_or(80)");
+		// Defaults are applied by the legacy request parser
+		// (`TerminalResize/RequestFrom.rs`): cols 80, rows 24.
+		expect(TerminalResize).toContain("|> Or(80)) as u32;");
 
-		expect(TerminalResize).toContain(".unwrap_or(24)");
+		expect(TerminalResize).toContain('Numbered(Params, "rows", 24)');
 
 		expect(TerminalResize).toContain('trim_start_matches("terminal:")');
 	});

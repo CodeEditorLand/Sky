@@ -55,7 +55,7 @@ describe("Sky AI settings-search bridge", () => {
 
 				Method: "ExtHostAiSettingsSearch$startSearch",
 
-				name: "RendererRpcError",
+				name: "RendererRPCError",
 			},
 		);
 
@@ -132,7 +132,7 @@ describe("Sky AI settings-search bridge", () => {
 
 				method: "ExtHostAiSettingsSearch$startSearch",
 
-				name: "RendererRpcError",
+				name: "RendererRPCError",
 			},
 
 			method: "ExtHostAiSettingsSearch$startSearch",

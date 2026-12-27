@@ -109,7 +109,7 @@ Source/
 |   +-- CSP/{Function,Type,Value}/*
 |   +-- Sky/Bridge.ts              sky:// bridge router
 |   +-- Sky/Bridge/Install*.ts     22 domain installers
-|   +-- Sky/Bridge/Function/{InstallSkyBridge,InstallHost,SelectRendererBridge,CreateTauriBridge,CreateGrpcBridge,CreateBrowserBridge,ResolveHost}.ts
+|   +-- Sky/Bridge/Function/{InstallSkyBridge,InstallHost,SelectRendererBridge,CreateTauriBridge,CreategRPCBridge,CreateBrowserBridge,ResolveHost}.ts
 |   +-- Sky/Bridge/Value/{Renderer,HostGlobal,HostInvokeGlobal}.ts
 |   +-- Polyfill/{Host,Tauri}.ts
 |   +-- Generated/{ProductIdentity,SkyChannels}.ts
@@ -216,7 +216,7 @@ in `localStorage`.
   [Mountain][Mountain] ⛰️ `sky://` emit site (182 channels; excluded from CI for
   now).
 - `RendererBridge` is selected from [Wind][Wind] 🍃's route transport:
-  `TauriBridge` by default, `GrpcBridge` for `VineGRPC`/`VineGRPCWeb` routes,
+  `TauriBridge` by default, `gRPCBridge` for `VineGRPC`/`VineGRPCWeb` routes,
   and `BrowserBridge` for a browser route without Tauri or gRPC. `InstallHost()`
   installs the selected host once as `globalThis.__LAND_HOST__` and
   `globalThis.__LAND_HOST_INVOKE__` before workbench boot.

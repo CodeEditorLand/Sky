@@ -26,19 +26,19 @@ export default function InstallHost(
 	const Host: RendererBridge = {
 		...Bridge,
 
-		...(Bridge.GrpcEndpoint === undefined &&
+		...(Bridge.gRPCEndpoint === undefined &&
 		typeof Root.__LAND_GRPC_ENDPOINT__ === "string"
-			? { GrpcEndpoint: Root.__LAND_GRPC_ENDPOINT__ }
+			? { gRPCEndpoint: Root.__LAND_GRPC_ENDPOINT__ }
 			: {}),
 
-		...(Bridge.GrpcToken === undefined &&
+		...(Bridge.gRPCToken === undefined &&
 		typeof Root.__LAND_GRPC_TOKEN__ === "string"
-			? { GrpcToken: Root.__LAND_GRPC_TOKEN__ }
+			? { gRPCToken: Root.__LAND_GRPC_TOKEN__ }
 			: {}),
 
-		...(Bridge.GrpcShell === undefined &&
+		...(Bridge.gRPCShell === undefined &&
 		typeof Root.__LAND_GRPC_SHELL__ === "string"
-			? { GrpcShell: Root.__LAND_GRPC_SHELL__ }
+			? { gRPCShell: Root.__LAND_GRPC_SHELL__ }
 			: {}),
 	};
 

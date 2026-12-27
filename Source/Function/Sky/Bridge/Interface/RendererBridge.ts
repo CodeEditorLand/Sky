@@ -7,7 +7,7 @@
 /** One renderer bridge/host: Tauri invoke/listen, `Vine.RendererService` or the browser host. */
 export default interface RendererBridge {
 	/** `TauriBridge` (default), `gRPCBridge` (`Transport=VineGRPC|VineGRPCWeb`) or `BrowserBridge`. */
-	readonly Kind: "TauriBridge" | "GrpcBridge" | "BrowserBridge";
+	readonly Kind: "TauriBridge" | "gRPCBridge" | "BrowserBridge";
 
 	/** Invoke one Tauri-shaped command (`MountainIPCInvoke`, `ResolveUIRequest`, ...). */
 	Invoke<T = unknown>(
@@ -27,11 +27,11 @@ export default interface RendererBridge {
 	Close?(): void;
 
 	/** gRPC endpoint the bridge was configured with (gRPC routes only). */
-	readonly GrpcEndpoint?: string;
+	readonly gRPCEndpoint?: string;
 
 	/** Per-session gRPC auth token (gRPC routes only). */
-	readonly GrpcToken?: string;
+	readonly gRPCToken?: string;
 
 	/** gRPC shell selector (`Tauri`/`Browser`/`Node`). */
-	readonly GrpcShell?: string;
+	readonly gRPCShell?: string;
 }

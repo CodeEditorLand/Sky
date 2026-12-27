@@ -43,7 +43,7 @@ describe("Sky structured bridge errors", () => {
 
 					Method: "ExtHostComments$toggleReaction",
 
-					name: "RendererRpcError",
+					name: "RendererRPCError",
 				}),
 			),
 		).toEqual({
@@ -61,7 +61,7 @@ describe("Sky structured bridge errors", () => {
 
 			method: "ExtHostComments$toggleReaction",
 
-			name: "RendererRpcError",
+			name: "RendererRPCError",
 		});
 	});
 

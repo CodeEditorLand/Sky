@@ -97,7 +97,7 @@ const RestBundleState = ReadRestBundle();
 // first browser module evaluation.
 const BakedRoute = ResolveRoute(process.env);
 
-// Compile-time renderer bridge kind: `"TauriBridge" | "GrpcBridge" |
+// Compile-time renderer bridge kind: `"TauriBridge" | "gRPCBridge" |
 // "BrowserBridge"`, resolved from the same pure mapping the runtime selector
 // uses. Emitted as `__LAND_RENDERER_BRIDGE__` so `SelectBakedRendererBridge`
 // folds to one factory call and Vite/Rollup drop the unused factories (and

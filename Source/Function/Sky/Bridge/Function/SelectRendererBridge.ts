@@ -35,7 +35,7 @@ export default function SelectRendererBridge(
 ): RendererBridge {
 	const Selection = RendererBridgeKindOf(SelectTransport(SelectedRoute));
 
-	if (Selection === "GrpcBridge") {
+	if (Selection === "gRPCBridge") {
 		return CreategRPCBridge();
 	}
 

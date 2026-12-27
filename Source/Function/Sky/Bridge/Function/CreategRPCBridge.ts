@@ -29,9 +29,9 @@ function ResolvegRPCClientOptions(): Record<string, unknown> | undefined {
 			__LAND_GRPC_CA__?: unknown;
 
 			__LAND_HOST__?: {
-				GrpcEndpoint?: unknown;
+				gRPCEndpoint?: unknown;
 
-				GrpcToken?: unknown;
+				gRPCToken?: unknown;
 			};
 
 			process?: { env?: Record<string, string | undefined> };
@@ -42,15 +42,15 @@ function ResolvegRPCClientOptions(): Record<string, unknown> | undefined {
 		const Endpoint =
 			typeof Host.__LAND_GRPC_ENDPOINT__ === "string"
 				? Host.__LAND_GRPC_ENDPOINT__
-				: typeof Host.__LAND_HOST__?.GrpcEndpoint === "string"
-					? Host.__LAND_HOST__.GrpcEndpoint
+				: typeof Host.__LAND_HOST__?.gRPCEndpoint === "string"
+					? Host.__LAND_HOST__.gRPCEndpoint
 					: Env["LAND_MOUNTAIN_GRPC"];
 
 		const Token =
 			typeof Host.__LAND_GRPC_TOKEN__ === "string"
 				? Host.__LAND_GRPC_TOKEN__
-				: typeof Host.__LAND_HOST__?.GrpcToken === "string"
-					? Host.__LAND_HOST__.GrpcToken
+				: typeof Host.__LAND_HOST__?.gRPCToken === "string"
+					? Host.__LAND_HOST__.gRPCToken
 					: Env["VINE_AUTH_TOKEN"];
 
 		const CaPath =
@@ -153,9 +153,9 @@ export default function CreategRPCBridge(
 				const Params = Args?.["params"] ?? [];
 
 				const CorrelationID =
-					typeof Args?.["correlationId"] === "string" &&
-					Args["correlationId"].length > 0
-						? Args["correlationId"]
+					typeof Args?.["correlationID"] === "string" &&
+					Args["correlationID"].length > 0
+						? Args["correlationID"]
 						: undefined;
 
 				const Options =
@@ -183,7 +183,7 @@ export default function CreategRPCBridge(
 			return ClientInstance.Call<T>(Command, [Args ?? {}]);
 		},
 
-		Kind: "GrpcBridge",
+		Kind: "gRPCBridge",
 
 		Listen: async <T>(
 			Channel: string,

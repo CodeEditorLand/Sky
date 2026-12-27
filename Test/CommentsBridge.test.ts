@@ -298,7 +298,7 @@ describe("comments bridge behavior", () => {
 
 				Method: "ExtHostComments$toggleReaction",
 
-				name: "RendererRpcError",
+				name: "RendererRPCError",
 			},
 		);
 
@@ -411,7 +411,7 @@ describe("comments bridge behavior", () => {
 
 				method: "ExtHostComments$toggleReaction",
 
-				name: "RendererRpcError",
+				name: "RendererRPCError",
 			},
 
 			method: "ExtHostComments$provideCommentingRanges",

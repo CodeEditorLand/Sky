@@ -7,22 +7,22 @@
  *
  * - `CorrelateInvoke(<Base>) -> InvokeLike` (from
  *   `Correlation/Function/CorrelateInvoke.ts`): wraps a Tauri `invoke` so
- *   every `MountainIPCInvoke` call carries a `correlationId` sibling of
- *   `method`/`params`; an existing non-empty string `correlationId` is kept,
+ *   every `MountainIPCInvoke` call carries a `correlationID` sibling of
+ *   `method`/`params`; an existing non-empty string `correlationID` is kept,
  *   and any other command passes through untouched.
  * - `NextCorrelationID() -> string` (from
  *   `Correlation/Function/NextCorrelationID.ts`): mints `sky-<salt>-<counter>`,
  *   monotonic within the document and salted per document.
  * - `RequestWithCorrelation(<Invoke>, <Method>, <Params>, <Options>?) ->
  *   Promise<T>` (from `Correlation/Function/RequestWithCorrelation.ts`): sends
- *   `MountainIPCInvoke({ method, params, correlationId })` and rejects with
+ *   `MountainIPCInvoke({ method, params, correlationID })` and rejects with
  *   `CancelledError` when `Signal`, `Token` or `TimeoutMs` fires; the cancel
  *   envelope is sent with `EmitCancel`.
  * - `EmitCancel(<Invoke>, <CorrelationID>, <Reason>) -> void` (from
  *   `Correlation/Function/EmitCancel.ts`): fire-and-forget
  *   `MountainIPCReceiveMessage` carrying `{ channel: "sky", data: {
- *   CorrelationId, Kind: "Cancel", Type: "cancel", Reason } }`.
- * - MUST NOT put `correlationId` inside `params`: handlers read the positional
+ *   CorrelationID, Kind: "Cancel", Type: "cancel", Reason } }`.
+ * - MUST NOT put `correlationID` inside `params`: handlers read the positional
  *   array and must never see it.
  * - MUST send nothing when the caller is already cancelled; the promise
  *   rejects with `CancelledError` without a cancel envelope.
@@ -38,7 +38,7 @@
  * Request args of `MountainIPCInvoke`:
  *
  * ```jsonc
- * { "method": "search:findInFiles", "params": [ ... ], "correlationId": "sky-1a2b3c4d-17" }
+ * { "method": "search:findInFiles", "params": [ ... ], "correlationID": "sky-1a2b3c4d-17" }
  * ```
  *
  * Cancel args of `MountainIPCReceiveMessage`:
@@ -46,7 +46,7 @@
  * ```jsonc
  * { "message": {
  *     "channel": "sky",
- *     "data": { "CorrelationId": "sky-1a2b3c4d-17", "Kind": "Cancel",
+ *     "data": { "CorrelationID": "sky-1a2b3c4d-17", "Kind": "Cancel",
  *               "Type": "cancel", "Reason": "aborted" },
  *     "sender": "sky",
  *     "timestamp": 1700000000000

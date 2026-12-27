@@ -5,11 +5,11 @@
  *
  * ## Contract
  *
- * - `RequestWithCorrelation` stamps a fresh `correlationId` sibling on the
+ * - `RequestWithCorrelation` stamps a fresh `correlationID` sibling on the
  *   `MountainIPCInvoke` args and leaves `params` untouched.
  * - A workbench `CancellationToken` firing rejects with `CancelledError` and
  *   sends `MountainIPCReceiveMessage` with `{ channel: "sky", data: { Kind:
- *   "Cancel", CorrelationId, Reason } }` naming the same correlation id.
+ *   "Cancel", CorrelationID, Reason } }` naming the same correlation id.
  * - `MUST` fail on any violation; no silent skip.
  *
  * ## Limits
@@ -101,7 +101,7 @@ describe("Sky cancellable bridge requests", () => {
 			{ requests: [] },
 		]);
 
-		const CorrelationID = Request?.Args?.correlationId;
+		const CorrelationID = Request?.Args?.correlationID;
 
 		expect(typeof CorrelationID).toBe("string");
 
@@ -111,6 +111,6 @@ describe("Sky cancellable bridge requests", () => {
 
 		expect(Message?.data?.Kind).toBe("Cancel");
 
-		expect(Message?.data?.CorrelationId).toBe(CorrelationID);
+		expect(Message?.data?.CorrelationID).toBe(CorrelationID);
 	});
 });

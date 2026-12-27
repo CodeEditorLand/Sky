@@ -6,7 +6,7 @@
  * ## Contract
  *
  * - When the build-time `__LAND_RENDERER_BRIDGE__` define is present
- *   (`"TauriBridge" | "GrpcBridge" | "BrowserBridge"`, baked by
+ *   (`"TauriBridge" | "gRPCBridge" | "BrowserBridge"`, baked by
  *   `astro.config.ts` from the resolved `BakedRoute` through the same pure
  *   `RendererBridgeKindOf(SelectTransport(Route))` mapping), the literal
  *   comparisons fold to one factory call so Vite/Rollup drop the unused
@@ -35,14 +35,14 @@ import SelectRendererBridge from "./SelectRendererBridge.js";
 
 declare const __LAND_RENDERER_BRIDGE__:
 	| "TauriBridge"
-	| "GrpcBridge"
+	| "gRPCBridge"
 	| "BrowserBridge"
 	| undefined;
 
 /** Select the renderer bridge using the baked define when present, else the route at runtime. */
 export default function SelectBakedRendererBridge(): RendererBridge {
 	if (typeof __LAND_RENDERER_BRIDGE__ !== "undefined") {
-		if (__LAND_RENDERER_BRIDGE__ === "GrpcBridge") return CreategRPCBridge();
+		if (__LAND_RENDERER_BRIDGE__ === "gRPCBridge") return CreategRPCBridge();
 
 		if (__LAND_RENDERER_BRIDGE__ === "TauriBridge") return CreateTauriBridge();
 

@@ -6,7 +6,7 @@
  * ## Contract
  *
  * - `RendererBridgeKindOf` maps Wind's transport selection to exactly one
- *   bridge kind: `GrpcChannelClient` → `GrpcBridge`; Tauri renderer or Tauri
+ *   bridge kind: `gRPCChannelClient` → `gRPCBridge`; Tauri renderer or Tauri
  *   main-process service → `TauriBridge`; every other transport →
  *   `BrowserBridge`.
  * - `astro.config.ts` bakes `__LAND_RENDERER_BRIDGE__` from
@@ -52,22 +52,22 @@ const Read = (Relative: string): string =>
 	fs.readFileSync(path.join(BridgeRoot, Relative), "utf8");
 
 describe("baked renderer bridge kind", () => {
-	it("maps gRPC transports to GrpcBridge", () => {
+	it("maps gRPC transports to gRPCBridge", () => {
 		expect(
 			RendererBridgeKindOf({
-				MainProcessService: "GrpcChannelClient",
+				MainProcessService: "gRPCChannelClient",
 
 				Renderer: "VineGRPC",
 			}),
-		).toBe("GrpcBridge");
+		).toBe("gRPCBridge");
 
 		expect(
 			RendererBridgeKindOf({
-				MainProcessService: "GrpcChannelClient",
+				MainProcessService: "gRPCChannelClient",
 
 				Renderer: "VineGRPCWeb",
 			}),
-		).toBe("GrpcBridge");
+		).toBe("gRPCBridge");
 	});
 
 	it("maps Tauri transports to TauriBridge", () => {
@@ -149,7 +149,7 @@ describe("baked renderer bridge kind", () => {
 		);
 
 		expect(Baked).toContain(
-			'if (__LAND_RENDERER_BRIDGE__ === "GrpcBridge") return CreategRPCBridge();',
+			'if (__LAND_RENDERER_BRIDGE__ === "gRPCBridge") return CreategRPCBridge();',
 		);
 
 		expect(Baked).toContain(

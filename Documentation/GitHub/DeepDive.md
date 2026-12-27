@@ -78,7 +78,7 @@ graph TB
 | `Source/Function/CSP/Function/BuildContentSecurityPolicy.ts`      | Serialises the directive table into a header value                                            |
 | `Source/Function/Sky/Bridge.ts`                                   | `sky://` bridge router and renderer host exports                                              |
 | `Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts`         | Installs every `sky://` listener once, replays buffered events and owns the cleanup hook      |
-| `Source/Function/Sky/Bridge/Function/SelectRendererBridge.ts`     | Selects `TauriBridge`, `GrpcBridge` or `BrowserBridge` from [Wind][Wind] 🍃's route transport |
+| `Source/Function/Sky/Bridge/Function/SelectRendererBridge.ts`     | Selects `TauriBridge`, `gRPCBridge` or `BrowserBridge` from [Wind][Wind] 🍃's route transport |
 | `Source/Function/Generated/SkyChannels.ts`                        | Generated channel table (182 `sky://` channels)                                               |
 | `Source/Function/Generated/ProductIdentity.ts`                    | Generated product identity constants                                                          |
 | `Source/Function/RestBundle.ts`                                   | Build-time reader, validator and runtime mapper for `land.rest.bundle.v1`                     |
@@ -143,7 +143,7 @@ reported to [Mountain][Mountain] ⛰️ on failure, and
 `sky://` emit site (182 channels; excluded from CI for now).
 
 `RendererBridge` is selected from [Wind][Wind] 🍃's route transport:
-`TauriBridge` by default, `GrpcBridge` for `VineGRPC`/`VineGRPCWeb` routes, and
+`TauriBridge` by default, `gRPCBridge` for `VineGRPC`/`VineGRPCWeb` routes, and
 `BrowserBridge` for a browser route without Tauri or gRPC. `InstallHost()`
 installs the selected host once as `globalThis.__LAND_HOST__` and
 `globalThis.__LAND_HOST_INVOKE__` before workbench boot. The gRPC bridge reads

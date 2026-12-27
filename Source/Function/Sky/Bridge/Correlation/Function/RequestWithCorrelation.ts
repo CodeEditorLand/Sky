@@ -119,12 +119,12 @@ export default async <T>(
 	let Pending: Promise<Outcome<T>>;
 
 	try {
-		// `correlationId` is a sibling of `method`/`params`: Tauri deserialises
+		// `correlationID` is a sibling of `method`/`params`: Tauri deserialises
 		// command arguments by name, so the handler's positional `params` array
 		// is untouched and the field is available to the Rust side as a fourth
 		// (optional) argument.
 		Pending = Invoke(RequestCommand, {
-			correlationId: CorrelationID,
+			correlationID: CorrelationID,
 
 			method: Method,
 

@@ -7,7 +7,7 @@
  *
  * - `SelectRendererBridge keeps TauriBridge for non-gRPC routes`: a default
  *   `TauriChannel` route selects `Kind: "TauriBridge"`; a `VineGRPC` or
- *   `VineGRPCWeb` route selects `Kind: "GrpcBridge"`; a browser route without
+ *   `VineGRPCWeb` route selects `Kind: "gRPCBridge"`; a browser route without
  *   Tauri/gRPC selects `Kind: "BrowserBridge"`.
  * - `InstallHost installs the one host seam`: `globalThis.__LAND_HOST__` is the
  *   installed host, `globalThis.__LAND_HOST_INVOKE__` is its `Invoke` port and
@@ -23,7 +23,7 @@
  *   command and args to the host invoke; `Listen` registers the handler and
  *   resolves to the unlisten function.
  * - `CreategRPCBridge maps MountainIPCInvoke to Call and Listen to Watch`:
- *   `MountainIPCInvoke` unwraps `{ method, params, correlationId }` and calls
+ *   `MountainIPCInvoke` unwraps `{ method, params, correlationID }` and calls
  *   the RendererService client with the correlation id; `Listen` subscribes
  *   through `Watch` and delivers `payload`; dispose unsubscribes.
  * - `CreategRPCBridge prefers the OpenStream session when available`: a
@@ -179,11 +179,11 @@ describe("Sky RendererBridge", () => {
 		);
 
 		expect(SelectRendererBridge(RouteOf("VineGRPC")).Kind).toBe(
-			"GrpcBridge",
+			"gRPCBridge",
 		);
 
 		expect(SelectRendererBridge(RouteOf("VineGRPCWeb")).Kind).toBe(
-			"GrpcBridge",
+			"gRPCBridge",
 		);
 
 		expect(
@@ -298,11 +298,11 @@ describe("Sky RendererBridge", () => {
 
 		const Bridge = CreategRPCBridge(Fake.Client);
 
-		expect(Bridge.Kind).toBe("GrpcBridge");
+		expect(Bridge.Kind).toBe("gRPCBridge");
 
 		expect(
 			await Bridge.Invoke("MountainIPCInvoke", {
-				correlationId: "sky-c1",
+				correlationID: "sky-c1",
 
 				method: "commands:execute",
 
@@ -390,7 +390,7 @@ describe("Sky RendererBridge", () => {
 
 				Method: "ExtHostAiSettingsSearch$startSearch",
 
-				name: "RendererRpcError",
+				name: "RendererRPCError",
 			},
 		);
 
@@ -417,7 +417,7 @@ describe("Sky RendererBridge", () => {
 
 			Method: "ExtHostAiSettingsSearch$startSearch",
 
-			name: "RendererRpcError",
+			name: "RendererRPCError",
 		});
 	});
 

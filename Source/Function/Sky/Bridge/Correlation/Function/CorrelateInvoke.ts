@@ -31,7 +31,7 @@ export default (Base: InvokeLike): InvokeLike => {
 			return Base<T>(Command, Args, Options);
 		}
 
-		const Existing = Args?.["correlationId"];
+		const Existing = Args?.["correlationID"];
 
 		if (typeof Existing === "string" && Existing.length > 0) {
 			return Base<T>(Command, Args, Options);
@@ -40,7 +40,7 @@ export default (Base: InvokeLike): InvokeLike => {
 		return Base<T>(
 			Command,
 
-			{ ...(Args ?? {}), correlationId: NextCorrelationID() },
+			{ ...(Args ?? {}), correlationID: NextCorrelationID() },
 
 			Options,
 		);

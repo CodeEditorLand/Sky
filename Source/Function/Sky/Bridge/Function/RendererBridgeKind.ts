@@ -6,7 +6,7 @@
  * ## Contract
  *
  * - `RendererBridgeKindOf(Selection)` maps Wind's `SelectTransport` result to
- *   the one renderer bridge kind: `GrpcChannelClient` selects `GrpcBridge`;
+ *   the one renderer bridge kind: `gRPCChannelClient` selects `gRPCBridge`;
  *   a Tauri renderer (`TauriChannel`/`TauriEvents`) or a Tauri main-process
  *   service (`TauriChannelClient`/`TauriMainProcessService`) selects
  *   `TauriBridge`; every other transport selects `BrowserBridge`.
@@ -20,7 +20,7 @@
  */
 
 /** The renderer bridge kinds the route can select. */
-export type RendererBridgeKind = "TauriBridge" | "GrpcBridge" | "BrowserBridge";
+export type RendererBridgeKind = "TauriBridge" | "gRPCBridge" | "BrowserBridge";
 
 /** The transport fields of Wind's `SelectTransport` result this mapping reads. */
 export type TransportSelectionLike = {
@@ -33,8 +33,8 @@ export type TransportSelectionLike = {
 export function RendererBridgeKindOf(
 	Selection: TransportSelectionLike,
 ): RendererBridgeKind {
-	if (Selection.MainProcessService === "GrpcChannelClient") {
-		return "GrpcBridge";
+	if (Selection.MainProcessService === "gRPCChannelClient") {
+		return "gRPCBridge";
 	}
 
 	if (

@@ -35,7 +35,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   (excluded from CI for now).
 - **Route-selected host.**
   `Source/Function/Sky/Bridge/Function/SelectRendererBridge.ts` selects
-  `TauriBridge`, `GrpcBridge` ([Vine][Vine] 🌿 gRPC) or `BrowserBridge` from
+  `TauriBridge`, `gRPCBridge` ([Vine][Vine] 🌿 gRPC) or `BrowserBridge` from
   [Wind][Wind] 🍃's route transport; `InstallHost()` installs the host seam as
   `globalThis.__LAND_HOST__`.
 - **[Rest][Rest] ⛱️ owns the compiled tree.** [Sky][Sky] 🌌 loads the workbench

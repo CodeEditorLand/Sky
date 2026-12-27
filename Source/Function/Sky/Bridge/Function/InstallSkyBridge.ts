@@ -1428,7 +1428,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			(async () => (await import("../BuildOpenArg.js")).default)(),
 
 			(async () =>
-				(await import("../OutputChannels.js")).default(GetWorkbench))(),
+				(await import("../OutputChannels.js")).default())(),
 
 			(async () => (await import("../ApplyHTMLToWebView.js")).default)(),
 		]);

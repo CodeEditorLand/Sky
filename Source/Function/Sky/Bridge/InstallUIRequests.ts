@@ -33,6 +33,7 @@ import { HostInvoke } from "../../Polyfill/Host.js";
 import { Relay } from "./Relay.js";
 
 import {
+	NormalizeNotificationSource,
 	ResolveActionLabel,
 	ResolveMessageDetail,
 	ResolveMessageText,
@@ -1190,6 +1191,14 @@ export default async (Dependencies: {
 				OptionsRecord?.["options"]?.["notificationId"]
 			);
 
+			// Ext-host `MainThreadMessageOptions.source` is `{ identifier, label }`;
+			// the workbench `INotification.source` accepts a string or `{ id, label }`.
+			const Source = NormalizeNotificationSource(
+				OptionsRecord?.["source"] ??
+					OptionsRecord?.["Source"] ??
+					OptionsRecord?.["options"]?.["source"],
+			);
+
 			const Message = ResolveMessageText(RawMessage, Detail);
 
 			// A detail-only payload promotes the detail to the body above; it
@@ -1406,6 +1415,7 @@ export default async (Dependencies: {
 						},
 						message: Message,
 						severity: Level,
+						source: Source,
 					}) as unknown as
 						| {
 								onDidClose?: (Listener: () => void) => unknown;

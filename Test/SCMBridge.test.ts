@@ -19,7 +19,8 @@
  *   a changed input-box value through `ITextModel.applyEdits` (preserving the
  *   undo stack), updates `input.visible`/`input.enabled`, and the repository
  *   `input.onDidChange` reports the value through the
- *   `$scm:onInputBoxValueChange` effect.
+ *   `$scm:onInputBoxValueChange` effect; every provider-change payload also
+ *   relays `cel:scm:provider:changed` even when its handle is unknown.
  * - Mountain refuses unknown source-control provider handles with
  *   `InvalidArgument` (cross-package contract check; Mountain is not executed
  *   from Sky's test runner).
@@ -360,7 +361,7 @@ describe("Sky SCM bridge behavior", () => {
 	});
 
 	it("applies an active input-box change through applyEdits and reports input changes", async () => {
-		InstallFakeDOM();
+		const { Dispatched } = InstallFakeDOM();
 
 		const { Calls } = InstallFakeTauri();
 
@@ -404,6 +405,24 @@ describe("Sky SCM bridge behavior", () => {
 
 			RequestIdentifier: "req-changed",
 		});
+
+		expect(
+			Dispatched.some(
+				(Event) =>
+					Event.Target === "document" &&
+					Event.Type === "cel:scm:provider:changed",
+			),
+		).toBe(true);
+
+		await Bridge.Emit("sky://scm/provider/changed", {
+			Payload: { handle: 999, provider: { count: 2 } },
+		});
+
+		expect(
+			Dispatched.filter(
+				(Event) => Event.Type === "cel:scm:provider:changed",
+			),
+		).toHaveLength(2);
 
 		expect(InputModel.setValue).not.toHaveBeenCalled();
 

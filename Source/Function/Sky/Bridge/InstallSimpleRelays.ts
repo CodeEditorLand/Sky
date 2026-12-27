@@ -30,7 +30,11 @@ import { Invoke, InvokeMountain } from "../../Polyfill/Tauri.js";
 
 import ToMountain from "./Diagnostic.js";
 
-import { ResolveMessageDetail, ResolveMessageText } from "./Notification.js";
+import {
+	NormalizeNotificationSource,
+	ResolveMessageDetail,
+	ResolveMessageText,
+} from "./Notification.js";
 
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
@@ -108,6 +112,14 @@ const NotificationShowHandler: Handler = (Payload: any): void => {
 		// not also be passed as the secondary detail text.
 		const ExtraDetail = ResolveMessageDetail(RawMessage, Detail);
 
+		const Source = NormalizeNotificationSource(
+			Payload?.source ??
+				Payload?.Source ??
+				Options?.source ??
+				Options?.Source ??
+				Payload?.extension,
+		);
+
 		const DialogSvc =
 			(globalThis as any).__CEL_SERVICES__?.Dialog ??
 			(globalThis as any).__CEL_SERVICES__?.DialogService;
@@ -145,7 +157,7 @@ const NotificationShowHandler: Handler = (Payload: any): void => {
 			message: Message,
 			severity: Severity,
 			silent: Payload?.silent === true,
-			source: Payload?.source ?? Payload?.extension ?? undefined,
+			source: Source,
 			sticky: Payload?.sticky === true,
 		});
 	} catch {

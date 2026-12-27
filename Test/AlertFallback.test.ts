@@ -14,7 +14,8 @@
  * - `InstallSimpleRelays`' `NotificationShow` modal prompt and toast receive
  *   the resolved body/detail; `InstallUIRequests` resolves the same modal
  *   prompt, message actions and `window.confirm`/`window.prompt` fallbacks
- *   with non-empty text.
+ *   with non-empty text. Both notification paths normalize the ext-host
+ *   `source` hint to the workbench `INotification.source` shape.
  * - `MUST` fail on any violation; no silent skip.
  *
  * ## Limits
@@ -351,6 +352,34 @@ describe("InstallSimpleRelays NotificationShow fallbacks", () => {
 			}),
 		);
 	});
+
+	it("normalizes the ext-host notification source for the toast", async () => {
+		const Notify = vi.fn();
+
+		InstallFakeServices({ Notification: { notify: Notify } });
+
+		const Show = (await RegisterHandlers()).get("sky://notification/show")!;
+
+		Show({
+			message: "Saved",
+			options: {
+				source: { identifier: { value: "pub.ext" }, label: "My Ext" },
+			},
+			severity: "info",
+		});
+
+		expect(Notify).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				source: { id: "pub.ext", label: "My Ext" },
+			}),
+		);
+
+		Show({ message: "Saved", source: "Plain Source", severity: "info" });
+
+		expect(Notify).toHaveBeenLastCalledWith(
+			expect.objectContaining({ source: "Plain Source" }),
+		);
+	});
 });
 
 describe("InstallUIRequests message fallbacks", () => {
@@ -598,6 +627,46 @@ describe("InstallUIRequests message fallbacks", () => {
 			FALLBACK_MESSAGE,
 
 			undefined,
+		);
+	});
+
+	it("forwards the normalized message source to the action notification", async () => {
+		const Notify = vi.fn(() => ({
+			onDidClose: vi.fn(() => ({ dispose: vi.fn() })),
+		}));
+
+		InstallFakeServices({ Notification: { notify: Notify } });
+
+		(globalThis as any).window.setTimeout = vi.fn(() => 1);
+
+		(globalThis as any).window.clearTimeout = vi.fn();
+
+		const Resolve = vi.fn(async () => undefined);
+
+		const Handle = (await RegisterHandlers(vi.fn(), Resolve)).get(
+			"sky://ui/show-message-request",
+		)!;
+
+		Handle({
+			Payload: {
+				Message: "Saved",
+
+				Options: {
+					Actions: [{ title: "OK" }],
+
+					source: { identifier: { value: "pub.ext" }, label: "My Ext" },
+				},
+
+				Severity: "info",
+			},
+
+			RequestIdentifier: "req-source",
+		});
+
+		expect(Notify).toHaveBeenCalledWith(
+			expect.objectContaining({
+				source: { id: "pub.ext", label: "My Ext" },
+			}),
 		);
 	});
 });

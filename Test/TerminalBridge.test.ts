@@ -15,6 +15,10 @@
  *   true, location: 15, title })`, reports updates through the task's
  *   `report()`, resolves on end, and forwards a cancel click as
  *   `cocoon:notify` `progress.cancel` `{ handle }`.
+ * - A cancellable update that arrives before the task callback runs is
+ *   replayed when the task attaches its `Report`; cancelling resolves the
+ *   tracked task promise; stale task/cancel callbacks for a reused id are
+ *   ignored.
  * - `TerminalShow`/`TerminalHide` run `workbench.action.terminal.focus` /
  *   `workbench.action.closePanel`; `TerminalPropertyChanged` relays
  *   `cel:terminal:property-changed`.
@@ -346,6 +350,150 @@ describe("progress/terminal bridge behavior", () => {
 					Call.Args.params?.[1]?.handle === "p3",
 			),
 		).toBe(true);
+	});
+
+	it("replays a cancellable progress update that arrives before the task callback", async () => {
+		const { Bridge, Task, UpdateProgress } = await BuildInstall();
+
+		await Bridge.Emit("sky://progress/begin", {
+			cancellable: true,
+
+			id: "p-early",
+
+			title: "Early update",
+		});
+
+		await Bridge.Emit("sky://progress/update", {
+			id: "p-early",
+
+			increment: 25,
+
+			message: "before task",
+		});
+
+		expect(UpdateProgress).not.toHaveBeenCalled();
+
+		const Report = { report: vi.fn() };
+
+		void Task()!(Report);
+
+		expect(Report.report).toHaveBeenCalledWith({
+			increment: 25,
+
+			message: "before task",
+		});
+
+		await Bridge.Emit("sky://progress/complete", { id: "p-early" });
+	});
+
+	it("resolves a cancellable progress task when its cancel callback runs", async () => {
+		const { Bridge, DismissProgress, OnDidCancel, Task } = await BuildInstall();
+
+		await Bridge.Emit("sky://progress/begin", {
+			cancellable: true,
+
+			id: "p-cancel",
+
+			title: "Cancel me",
+		});
+
+		let Settled = false;
+
+		const TaskPromise = Task()!({ report: vi.fn() });
+
+		void TaskPromise.then(() => {
+			Settled = true;
+		});
+
+		expect(Settled).toBe(false);
+
+		OnDidCancel()?.();
+
+		await Flush();
+
+		expect(Settled).toBe(true);
+
+		expect(DismissProgress).not.toHaveBeenCalled();
+	});
+
+	it("ignores stale cancellable progress callbacks after the id is reused", async () => {
+		const { Bridge, Calls, Task, OnDidCancel } = await BuildInstall();
+
+		await Bridge.Emit("sky://progress/begin", {
+			cancellable: true,
+
+			id: "p-reuse",
+
+			title: "First",
+		});
+
+		const FirstTask = Task()!;
+
+		const FirstCancel = OnDidCancel()!;
+
+		await Bridge.Emit("sky://progress/begin", {
+			cancellable: true,
+
+			id: "p-reuse",
+
+			title: "Second",
+		});
+
+		const SecondTask = Task()!;
+
+		const FirstReport = { report: vi.fn() };
+
+		const SecondReport = { report: vi.fn() };
+
+		let FirstSettled = false;
+
+		let SecondSettled = false;
+
+		void FirstTask(FirstReport).then(() => {
+			FirstSettled = true;
+		});
+
+		await Flush();
+
+		expect(FirstSettled).toBe(true);
+
+		FirstCancel();
+
+		await Flush();
+
+		expect(
+			Calls.some(
+				(Call) =>
+					Call.Args?.method === "cocoon:notify" &&
+					Call.Args.params?.[0] === "progress.cancel",
+			),
+		).toBe(false);
+
+		void SecondTask(SecondReport).then(() => {
+			SecondSettled = true;
+		});
+
+		await Bridge.Emit("sky://progress/update", {
+			id: "p-reuse",
+
+			increment: 5,
+
+			message: "second",
+		});
+
+		expect(FirstReport.report).not.toHaveBeenCalled();
+
+		expect(SecondReport.report).toHaveBeenCalledWith({
+			increment: 5,
+
+			message: "second",
+		});
+
+		await Bridge.Emit("sky://progress/complete", { id: "p-reuse" });
+
+		await Flush();
+
+		expect(SecondSettled).toBe(true);
 	});
 
 	it("relays terminal property changes and workspace changes as DOM events", async () => {

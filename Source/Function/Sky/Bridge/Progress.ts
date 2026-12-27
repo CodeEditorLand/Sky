@@ -75,8 +75,14 @@ export default (): {
 
 		if (!Svc || typeof Svc.withProgress !== "function") return false;
 
+		// Reserve the entry before withProgress so updates and Dismiss calls that
+		// arrive before the task callback runs still reach this progress.
+		const Entry: NativeProgressEntry = { Resolve: () => {} };
+
+		NativeProgress.set(ID, Entry);
+
 		try {
-			Svc.withProgress(
+			const Started = Svc.withProgress(
 				{
 					cancellable: Cancellable === true,
 					// 15 = ProgressLocation.Notification (toast in the
@@ -95,10 +101,16 @@ export default (): {
 					}): void;
 				}) =>
 					new Promise<void>((Resolve) => {
-						NativeProgress.set(ID, {
-							ReportHandle: Report,
-							Resolve,
-						} satisfies NativeProgressEntry);
+						if (NativeProgress.get(ID) !== Entry) {
+							// Dismissed before the task callback ran.
+							Resolve();
+
+							return;
+						}
+
+						Entry.Resolve = Resolve;
+
+						Entry.ReportHandle = Report;
 
 						const Pending = PendingMessages.get(ID);
 
@@ -116,6 +128,8 @@ export default (): {
 
 				Cancellable === true
 					? () => {
+							if (NativeProgress.get(ID) !== Entry) return;
+
 							NotifyProgressCancel(ID);
 
 							Dismiss(ID);
@@ -123,8 +137,30 @@ export default (): {
 					: undefined,
 			);
 
+			void Promise.resolve(Started).catch(() => {
+				if (NativeProgress.get(ID) === Entry) {
+					NativeProgress.delete(ID);
+
+					PendingMessages.delete(ID);
+
+					try {
+						Entry.Resolve();
+					} catch {}
+				}
+			});
+
 			return true;
 		} catch {
+			if (NativeProgress.get(ID) === Entry) {
+				NativeProgress.delete(ID);
+
+				PendingMessages.delete(ID);
+
+				try {
+					Entry.Resolve();
+				} catch {}
+			}
+
 			return false;
 		}
 	};

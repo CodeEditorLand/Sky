@@ -2792,6 +2792,8 @@ export default async (Dependencies: {
 	await Register(SkyEvent.SCMProviderChanged, (RawPayload: any) => {
 		const { Body: Payload, RequestIdentifier } = Unwrap(RawPayload);
 
+		Relay("cel:scm:provider:changed", Payload);
+
 		const Handle: number | undefined =
 			typeof Payload?.handle === "number" ? Payload.handle : undefined;
 

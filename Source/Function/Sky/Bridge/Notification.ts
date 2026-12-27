@@ -77,6 +77,49 @@ export const ResolveActionLabel = (
 	return Index > 0 ? `Option ${Index + 1}` : Fallback;
 };
 
+/**
+ * Normalize an ext-host notification source (`{ identifier, label }`) or a
+ * workbench source (`string` / `{ id, label }`) into the `INotification.source`
+ * shape the workbench renders. Returns `undefined` for malformed/empty input.
+ */
+export const NormalizeNotificationSource = (
+	Value: unknown,
+): string | { id: string; label: string } | undefined => {
+	if (typeof Value === "string") {
+		const Text = Value.trim();
+
+		return Text || undefined;
+	}
+
+	if (!Value || typeof Value !== "object") return undefined;
+
+	const Source = Value as {
+		id?: unknown;
+		identifier?: { id?: unknown; value?: unknown } | unknown;
+		label?: unknown;
+	};
+
+	const Label = TrimmedText(Source.label);
+
+	const Identifier =
+		typeof Source.identifier === "object" && Source.identifier !== null
+			? (Source.identifier as { id?: unknown; value?: unknown })
+			: undefined;
+
+	const ID =
+		typeof Source.id === "string"
+			? Source.id
+			: typeof Identifier?.id === "string"
+				? Identifier.id
+				: typeof Identifier?.value === "string"
+					? Identifier.value
+					: "";
+
+	if (ID && Label) return { id: ID, label: Label };
+
+	return Label || undefined;
+};
+
 /** Build a toast function bound to `<GetWorkbench>`. */
 export default (
 	GetWorkbench: () => {

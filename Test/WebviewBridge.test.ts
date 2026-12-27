@@ -13,6 +13,8 @@
  *   relays `cel:webview:post-message`.
  * - `WebviewMessage` posts the legacy `{ method, panelId, params }` message to
  *   the parked panel and relays `cel:webview:message`.
+ * - `WebviewCreate` / `WebviewReveal` honor the payload's 0-based `viewColumn`
+ *   (mapped to the workbench editor group) and `preserveFocus`.
  * - Custom editors dispatch the `webview.customEditor.*` effect family
  *   (`create`, `resolve`, `dispose`, `save`, `saveAs`, `undo`, `redo`,
  *   `revert`, `disposeEdits`) through `DispatchFrontendCommand` and keep a
@@ -161,6 +163,92 @@ describe("webview bridge behavior", () => {
 		]) {
 			expect(Bridge.Channels.has(Channel), Channel).toBe(true);
 		}
+	});
+
+	it("opens and reveals panels in the requested editor group with preserveFocus", async () => {
+		InstallFakeDOM();
+
+		const Overlay = {
+			onMessage: vi.fn(),
+
+			setHtml: vi.fn(),
+		};
+
+		const OpenWebview = vi.fn((..._Args: any[]) => ({
+			onWillDispose: vi.fn(),
+
+			webview: Overlay,
+		}));
+
+		const RevealWebview = vi.fn();
+
+		const Groups = [
+			{ id: { groupId: 1 }, index: 0 },
+
+			{ id: { groupId: 2 }, index: 1 },
+		];
+
+		InstallFakeServices({
+			EditorGroups: { getGroups: vi.fn(() => Groups) },
+
+			WebviewPanels: {
+				openWebview: OpenWebview,
+
+				revealWebview: RevealWebview,
+			},
+		});
+
+		const Bridge = CreateFakeBridge();
+
+		await InstallWebView({
+			ApplyHTMLToWebView: (_View: any, HTML: string) => HTML,
+
+			Invoke: vi.fn(async () => undefined),
+
+			Register: Bridge.Register,
+		});
+
+		await Bridge.Emit("sky://webview/create", {
+			handle: "panel-1",
+
+			iconPath: null,
+
+			options: {},
+
+			preserveFocus: false,
+
+			title: "Panel",
+
+			viewColumn: 1,
+
+			viewType: "test.panel",
+		});
+
+		expect(OpenWebview).toHaveBeenCalledTimes(1);
+
+		expect(OpenWebview.mock.calls[0]![4]).toEqual({
+			group: { groupId: 2 },
+
+			preserveFocus: false,
+		});
+
+		await Bridge.Emit("sky://webview/reveal", {
+			handle: "panel-1",
+
+			preserveFocus: true,
+
+			viewColumn: 0,
+		});
+
+		expect(RevealWebview).toHaveBeenCalledWith(
+			expect.objectContaining({ webview: Overlay }),
+
+			{ groupId: 1 },
+
+			true,
+		);
+
+		InstallFakeServices(null);
 	});
 
 	it("decodes base64 buffers and revives array-buffer placeholders for postMessage", async () => {

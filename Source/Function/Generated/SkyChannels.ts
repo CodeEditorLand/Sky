@@ -27,7 +27,11 @@ export const SkyChannels = [
 	},
 	{
 		"Name": "sky://command/execute",
-		"EmittedFrom": ["Element/Mountain/Configuration/Source/Command/Relay/SkyCommandRelay/ImplCommandRelay.rs", "Element/Mountain/Configuration/Source/Environment/Workspace/CommandProvider/Contract/ImplExecutor.rs"],
+		"EmittedFrom": [
+			"Element/Mountain/Configuration/Source/Command/Bootstrap/Commands/CommandSetContext.rs",
+			"Element/Mountain/Configuration/Source/Command/Relay/SkyCommandRelay/ImplCommandRelay.rs",
+			"Element/Mountain/Configuration/Source/Environment/Workspace/CommandProvider/Contract/ImplExecutor.rs"
+		],
 		"ListenedFromSky": true
 	},
 	{
@@ -258,7 +262,6 @@ export const SkyChannels = [
 		"Name": "sky://editor/applyEdits",
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/Environment/Workspace/WorkspaceProvider/Contract/ImplWorkspaceEditApplier.rs",
-			"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Document/ApplyEdit.rs",
 			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadEditors/CreateEffect.rs",
 			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/CreateEffect.rs"
 		],

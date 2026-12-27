@@ -310,17 +310,18 @@ export default async (Dependencies: {
 	// so update/complete/end route to the same workbench progress, and the
 	// cancel click is forwarded to the extension host as a
 	// `progress.cancel` notification keyed by the start handle.
-	/** Tracked cancellable progress entries keyed by progress id. */
-	const CancellableProgress = new Map<
-		string,
-		{
-			Resolve: () => void;
+	interface CancellableProgressEntry {
+		Resolve: () => void;
 
-			Report?: {
-				report(Value: { message?: string; increment?: number }): void;
-			};
-		}
-	>();
+		Report?: {
+			report(Value: { message?: string; increment?: number }): void;
+		};
+
+		Pending?: { message?: string; increment?: number };
+	}
+
+	/** Tracked cancellable progress entries keyed by progress id. */
+	const CancellableProgress = new Map<string, CancellableProgressEntry>();
 
 	/** Tell the extension host that the user cancelled the progress with this handle. */
 	const NotifyProgressCancel = (Handle: string): void => {
@@ -345,11 +346,14 @@ export default async (Dependencies: {
 		if (typeof Svc?.withProgress !== "function") return false;
 
 		try {
-			// Placeholder entry so updates arriving before the task callback
-			// runs still resolve to this progress instead of falling through.
-			CancellableProgress.set(ID, { Resolve: () => {} });
+			// Reserve the entry so updates and cancellation arriving before the
+			// task callback runs still resolve to this progress. The captured
+			// identity keeps stale callbacks from touching a reused id.
+			const Entry: CancellableProgressEntry = { Resolve: () => {} };
 
-			Svc.withProgress(
+			CancellableProgress.set(ID, Entry);
+
+			const Started = Svc.withProgress(
 				{
 					cancellable: true,
 					// 15 = ProgressLocation.Notification.
@@ -365,9 +369,7 @@ export default async (Dependencies: {
 					}): void;
 				}) =>
 					new Promise<void>((Resolve) => {
-						const Entry = CancellableProgress.get(ID);
-
-						if (!Entry) {
+						if (CancellableProgress.get(ID) !== Entry) {
 							// Completed or cancelled before the task ran.
 							Resolve();
 
@@ -377,18 +379,60 @@ export default async (Dependencies: {
 						Entry.Resolve = Resolve;
 
 						Entry.Report = Report;
+
+						const Pending = Entry.Pending;
+
+						Entry.Pending = undefined;
+
+						if (Pending) {
+							try {
+								Report.report(Pending);
+							} catch {
+								/* swallow */
+							}
+						}
 					}),
 
 				() => {
+					if (CancellableProgress.get(ID) !== Entry) return;
+
 					CancellableProgress.delete(ID);
 
 					NotifyProgressCancel(ID);
+
+					try {
+						Entry.Resolve();
+					} catch {
+						/* swallow */
+					}
 				},
 			);
 
+			void Promise.resolve(Started).catch(() => {
+				if (CancellableProgress.get(ID) === Entry) {
+					CancellableProgress.delete(ID);
+
+					try {
+						Entry.Resolve();
+					} catch {
+						/* swallow */
+					}
+				}
+			});
+
 			return true;
 		} catch {
-			CancellableProgress.delete(ID);
+			const Entry = CancellableProgress.get(ID);
+
+			if (Entry) {
+				CancellableProgress.delete(ID);
+
+				try {
+					Entry.Resolve();
+				} catch {
+					/* swallow */
+				}
+			}
 
 			return false;
 		}
@@ -447,10 +491,16 @@ export default async (Dependencies: {
 		const Entry = CancellableProgress.get(ID);
 
 		if (Entry) {
-			try {
-				Entry.Report?.report({ increment, message });
-			} catch {
-				/* swallow */
+			if (Entry.Report) {
+				try {
+					Entry.Report.report({ increment, message });
+				} catch {
+					/* swallow */
+				}
+			} else {
+				// The task callback has not run yet; replay this report when it
+				// attaches instead of dropping the update.
+				Entry.Pending = { increment, message };
 			}
 
 			return;

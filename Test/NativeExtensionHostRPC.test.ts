@@ -1,11 +1,11 @@
 /**
- * # Sky/Test/NativeExtensionHostRpc.test.ts: native extension-host RPC accessor and build-define contract.
+ * # Sky/Test/NativeExtensionHostRPC.test.ts: native extension-host RPC accessor and build-define contract.
  *
- * @module Test/NativeExtensionHostRpc
+ * @module Test/NativeExtensionHostRPC
  *
  * ## Contract
  *
- * - `IsNativeExtensionHostRpc` reads the runtime `__LAND_EXTHOST_NATIVE_RPC__`
+ * - `IsNativeExtensionHostRPC` reads the runtime `__LAND_EXTHOST_NATIVE_RPC__`
  *   global only when the build-time define is absent, and treats only the
  *   boolean `true` as active.
  * - The five Sky bridge installers that skip legacy shims in native-RPC mode
@@ -29,7 +29,7 @@ import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { IsNativeExtensionHostRpc } from "../Source/Function/Sky/Bridge/NativeExtensionHostRpc.js";
+import { IsNativeExtensionHostRPC } from "../Source/Function/Sky/Bridge/NativeExtensionHostRPC.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -61,19 +61,19 @@ describe("native extension-host RPC accessor", () => {
 	it("reads the runtime global when the build define is absent", () => {
 		delete Global.__LAND_EXTHOST_NATIVE_RPC__;
 
-		expect(IsNativeExtensionHostRpc()).toBe(false);
+		expect(IsNativeExtensionHostRPC()).toBe(false);
 
 		Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
 
-		expect(IsNativeExtensionHostRpc()).toBe(true);
+		expect(IsNativeExtensionHostRPC()).toBe(true);
 
 		Global.__LAND_EXTHOST_NATIVE_RPC__ = "true";
 
-		expect(IsNativeExtensionHostRpc()).toBe(false);
+		expect(IsNativeExtensionHostRPC()).toBe(false);
 
 		Global.__LAND_EXTHOST_NATIVE_RPC__ = 1;
 
-		expect(IsNativeExtensionHostRpc()).toBe(false);
+		expect(IsNativeExtensionHostRPC()).toBe(false);
 	});
 
 	it("is the only reader of the runtime flag; every installer uses the accessor", () => {
@@ -88,14 +88,14 @@ describe("native extension-host RPC accessor", () => {
 		for (const Relative of Installers) {
 			const Source = Read(Relative);
 
-			expect(Source).toContain("IsNativeExtensionHostRpc()");
+			expect(Source).toContain("IsNativeExtensionHostRPC()");
 
 			expect(Source).not.toContain(
 				"(globalThis as any).__LAND_EXTHOST_NATIVE_RPC__",
 			);
 		}
 
-		const Helper = Read("NativeExtensionHostRpc.ts");
+		const Helper = Read("NativeExtensionHostRPC.ts");
 
 		expect(Helper).toContain(
 			'typeof __LAND_EXTHOST_NATIVE_RPC__ !== "undefined"',

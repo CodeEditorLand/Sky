@@ -1047,7 +1047,7 @@ export default defineConfig({
 			// flag can never be true, so bake `false` and let the bridge
 			// installers fold their native-RPC guards (and drop the legacy-shim
 			// branches). Tauri/Electron/BrowserProxy pages omit the define and
-			// keep the runtime read in `Bridge/NativeExtensionHostRpc.ts`.
+			// keep the runtime read in `Bridge/NativeExtensionHostRPC.ts`.
 			...(NativeRPCPossible
 				? {}
 				: {

@@ -1,9 +1,9 @@
 /**
- * # Element/Sky/Source/Function/Sky/Bridge/NativeExtensionHostRpc.ts: single reader of the native extension-host RPC mode.
+ * # Element/Sky/Source/Function/Sky/Bridge/NativeExtensionHostRPC.ts: single reader of the native extension-host RPC mode.
  *
  * ## Contract
  *
- * - `IsNativeExtensionHostRpc()` returns whether Wind installed the native
+ * - `IsNativeExtensionHostRPC()` returns whether Wind installed the native
  *   Cocoon-backed extension-host RPC (`window.vscode` plus the MessagePort
  *   relay). Wind's `Preload`/`Install` set
  *   `globalThis.__LAND_EXTHOST_NATIVE_RPC__ = true` at runtime after that
@@ -27,7 +27,7 @@
 declare const __LAND_EXTHOST_NATIVE_RPC__: boolean | undefined;
 
 /** Whether the native Cocoon-backed extension-host RPC is active in this page. */
-export const IsNativeExtensionHostRpc = (): boolean => {
+export const IsNativeExtensionHostRPC = (): boolean => {
 	if (typeof __LAND_EXTHOST_NATIVE_RPC__ !== "undefined") {
 		return __LAND_EXTHOST_NATIVE_RPC__ === true;
 	}

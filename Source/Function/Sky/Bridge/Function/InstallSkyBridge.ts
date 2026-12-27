@@ -59,7 +59,7 @@ import CorrelateInvoke from "../Correlation/Function/CorrelateInvoke.js";
 
 import ToMountain from "../Diagnostic.js";
 
-import { IsNativeExtensionHostRpc } from "../NativeExtensionHostRpc.js";
+import { IsNativeExtensionHostRPC } from "../NativeExtensionHostRPC.js";
 
 import Relay from "../Relay/Function/Relay.js";
 
@@ -2099,7 +2099,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// forwards to Cocoon's registered
 	// `vscode.languages.registerInlineCompletionItemProvider` providers.
 	// Non-fatal: a failure leaves ghost text unavailable and boot unaffected.
-	if (!IsNativeExtensionHostRpc()) {
+	if (!IsNativeExtensionHostRPC()) {
 		void (async () => {
 			try {
 				await (
@@ -2121,7 +2121,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// `language:provide*` IPC bridge, which dispatches to the Cocoon provider
 	// registered through `vscode.languages.register*Provider`. Non-fatal: a
 	// failure leaves language features unavailable and boot unaffected.
-	if (!IsNativeExtensionHostRpc()) {
+	if (!IsNativeExtensionHostRPC()) {
 		void (async () => {
 			try {
 				await (

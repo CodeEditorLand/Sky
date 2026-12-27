@@ -398,7 +398,7 @@ describe("message option hints", () => {
 
 			"INotificationService.notify",
 
-			"void NotificationId;",
+			"void NotificationID;",
 		]) {
 			expect(Source, Marker).toContain(Marker);
 		}

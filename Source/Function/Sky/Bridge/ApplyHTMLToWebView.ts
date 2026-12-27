@@ -9,7 +9,7 @@
  * ## Limits
  *
  * - Returns `"skipped"` when the setter throws; the caller sees only the strategy string, not the error.
- * - The property path exists for the panel-mode placeholder shape, which defines a setter on `_pendingHtml`.
+ * - The property path exists for the panel-mode placeholder shape, which defines a setter on `_pendingHTML`.
  *
  * Because: stock VS Code's `IOverlayWebview` exposes `setHtml(html)` as a method, so assigning to `webview.html` is a silent no-op on the real workbench webview.
  */

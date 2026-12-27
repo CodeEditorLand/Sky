@@ -129,7 +129,7 @@ export default async (Dependencies: {
 	};
 
 	/** The list pid, preferring the list object and falling back to its items. */
-	const ListPidOf = (Completions: any, Item?: any): any => {
+	const ListPIDOf = (Completions: any, Item?: any): any => {
 		if (typeof Completions?._pid === "number") return Completions._pid;
 
 		if (typeof Item?._pid === "number") return Item._pid;
@@ -165,7 +165,7 @@ export default async (Dependencies: {
 			Output["supersededBy"] = {
 				idx: ItemIdxOf(Superseded),
 
-				pid: ListPidOf(Superseded, Superseded),
+				pid: ListPIDOf(Superseded, Superseded),
 			};
 		}
 
@@ -309,7 +309,7 @@ export default async (Dependencies: {
 					};
 				});
 
-				const Pid =
+				const PID =
 					typeof Response?.pid === "number"
 						? Response.pid
 						: RawItems.find(
@@ -325,7 +325,7 @@ export default async (Dependencies: {
 
 				const Result: Record<string, unknown> = { items: Mapped };
 
-				if (typeof Pid === "number") Result["_pid"] = Pid;
+				if (typeof PID === "number") Result["_pid"] = PID;
 
 				if (Handle !== undefined) Result["_providerHandle"] = Handle;
 
@@ -366,14 +366,14 @@ export default async (Dependencies: {
 		disposeInlineCompletions(Completions: any, Reason: any) {
 			const Handle = ProviderHandleOf(Completions) ?? LastProviderHandle;
 
-			const Pid = ListPidOf(Completions);
+			const PID = ListPIDOf(Completions);
 
-			if (Handle === undefined || typeof Pid !== "number") return;
+			if (Handle === undefined || typeof PID !== "number") return;
 
 			InvokeNotification("language:freeInlineCompletionsList", {
 				handle: Handle,
 
-				pid: Pid,
+				pid: PID,
 
 				reason: Reason ?? { kind: "other" },
 			});
@@ -394,13 +394,13 @@ export default async (Dependencies: {
 				ProviderHandleOf(Item) ??
 				LastProviderHandle;
 
-			const Pid = ListPidOf(Completions, Item);
+			const PID = ListPIDOf(Completions, Item);
 
 			const Idx = ItemIdxOf(Item);
 
 			if (
 				Handle === undefined ||
-				typeof Pid !== "number" ||
+				typeof PID !== "number" ||
 				typeof Idx !== "number"
 			) {
 				return;
@@ -411,7 +411,7 @@ export default async (Dependencies: {
 
 				idx: Idx,
 
-				pid: Pid,
+				pid: PID,
 
 				updatedInsertText: UpdatedInsertText,
 			});
@@ -432,13 +432,13 @@ export default async (Dependencies: {
 				ProviderHandleOf(Item) ??
 				LastProviderHandle;
 
-			const Pid = ListPidOf(Completions, Item);
+			const PID = ListPIDOf(Completions, Item);
 
 			const Idx = ItemIdxOf(Item);
 
 			if (
 				Handle === undefined ||
-				typeof Pid !== "number" ||
+				typeof PID !== "number" ||
 				typeof Idx !== "number"
 			) {
 				return;
@@ -456,7 +456,7 @@ export default async (Dependencies: {
 
 					info: Info,
 
-					pid: Pid,
+					pid: PID,
 				},
 			);
 		},
@@ -476,13 +476,13 @@ export default async (Dependencies: {
 				ProviderHandleOf(Item) ??
 				LastProviderHandle;
 
-			const Pid = ListPidOf(Completions, Item);
+			const PID = ListPIDOf(Completions, Item);
 
 			const Idx = ItemIdxOf(Item);
 
 			if (
 				Handle === undefined ||
-				typeof Pid !== "number" ||
+				typeof PID !== "number" ||
 				typeof Idx !== "number"
 			) {
 				return;
@@ -496,7 +496,7 @@ export default async (Dependencies: {
 
 					idx: Idx,
 
-					pid: Pid,
+					pid: PID,
 
 					reason: EndOfLifetimeReasonOf(Reason),
 				},
@@ -510,13 +510,13 @@ export default async (Dependencies: {
 				ProviderHandleOf(Item) ??
 				LastProviderHandle;
 
-			const Pid = ListPidOf(Completions, Item);
+			const PID = ListPIDOf(Completions, Item);
 
 			const Idx = ItemIdxOf(Item);
 
 			if (
 				Handle === undefined ||
-				typeof Pid !== "number" ||
+				typeof PID !== "number" ||
 				typeof Idx !== "number"
 			) {
 				return;
@@ -530,7 +530,7 @@ export default async (Dependencies: {
 
 					idx: Idx,
 
-					pid: Pid,
+					pid: PID,
 				},
 			);
 		},

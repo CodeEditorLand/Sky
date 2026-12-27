@@ -5,8 +5,8 @@
  *
  * ## Contract
  *
- * - `InstallBootMarks({ Register, Invoke? }) -> Promise<void>`: registers `sky://diagnostic/get-boot-marks`; for a payload with a `requestId`, replies with `Invoke("MountainIPCInvoke", { method: "diagnostic:bootMarksResponse", params: [<RequestID>, <Marks>] })` when the bridge passes its correlated `Invoke`, else `InvokeMountain("diagnostic:bootMarksResponse", [<RequestID>, <Marks>])`.
- * - Refuses to answer a payload without `requestId`: returns without sending (mechanism: `if (!RequestID) return`).
+ * - `InstallBootMarks({ Register, Invoke? }) -> Promise<void>`: registers `sky://diagnostic/get-boot-marks`; for a payload with a `requestID`, replies with `Invoke("MountainIPCInvoke", { method: "diagnostic:bootMarksResponse", params: [<RequestID>, <Marks>] })` when the bridge passes its correlated `Invoke`, else `InvokeMountain("diagnostic:bootMarksResponse", [<RequestID>, <Marks>])`.
+ * - Refuses to answer a payload without `requestID`: returns without sending (mechanism: `if (!RequestID) return`).
  *
  * ## Limits
  *
@@ -74,7 +74,7 @@ export default async ({
 	) => Promise<unknown>;
 }): Promise<void> => {
 	await Register("sky://diagnostic/get-boot-marks", (Payload: any) => {
-		const RequestID = String(Payload?.requestId ?? "");
+		const RequestID = String(Payload?.requestID ?? "");
 
 		if (!RequestID) return;
 

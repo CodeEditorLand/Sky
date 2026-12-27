@@ -325,7 +325,7 @@ if (BundledActive) {
 
 if (RestBundleState) {
 	console.log(
-		`[Sky/RestBundle] Manifest mode: variant=${RestBundleState.Manifest.variant} mode=${RestBundleState.Manifest.mode} entry=${RestBundleState.Runtime.EntryUrl}`,
+		`[Sky/RestBundle] Manifest mode: variant=${RestBundleState.Manifest.variant} mode=${RestBundleState.Manifest.mode} entry=${RestBundleState.Runtime.EntryURL}`,
 	);
 }
 

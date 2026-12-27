@@ -27,11 +27,11 @@ import { ReadRestBundle } from "../Function/RestBundle";
 // (a JSON table cannot be loaded as `<script type="module">`); otherwise keep
 // the modules-mode `/Static/Application/vs/nls.js`.
 const BundleState = ReadRestBundle();
-const DeclaredNls = BundleState?.Runtime.Nls;
-const NlsSource =
-	DeclaredNls !== undefined && /\.m?js(?:\?|$)/.test(DeclaredNls)
-		? DeclaredNls
+const DeclaredNLS = BundleState?.Runtime.NLS;
+const NLSSource =
+	DeclaredNLS !== undefined && /\.m?js(?:\?|$)/.test(DeclaredNLS)
+		? DeclaredNLS
 		: "/Static/Application/vs/nls.js";
 ---
 
-<script is:inline type="module" src={Bust(NlsSource)}></script>
+<script is:inline type="module" src={Bust(NLSSource)}></script>

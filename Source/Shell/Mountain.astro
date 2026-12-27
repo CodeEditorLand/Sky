@@ -30,7 +30,7 @@ const Workbench = __LAND_REST_BUNDLE__
 const EmbedderID =
 	BundleState?.Manifest.variant === "electron" ? "desktop" : "browser";
 
-const FileRoot = BundleState?.Runtime.VscodeFileRoot ?? "/Static/Application/";
+const FileRoot = BundleState?.Runtime.VSCodeFileRoot ?? "/Static/Application/";
 
 // The worker path only. `BASE_REMOTE` is added at runtime, because
 // `Astro.url.origin` is the origin the site was BUILT for, not the port the
@@ -76,18 +76,18 @@ const Worker = "/Worker.js";
 				"folder",
 			);
 			if (FolderParam) {
-				var UriPath = FolderParam.replace(/\\/g, "/").replace(
+				var URIPath = FolderParam.replace(/\\/g, "/").replace(
 					/\/+$/,
 					"",
 				);
-				if (!UriPath) {
-					UriPath = "/";
+				if (!URIPath) {
+					URIPath = "/";
 				}
-				if (/^[A-Za-z]:$/.test(UriPath)) {
-					UriPath += "/";
+				if (/^[A-Za-z]:$/.test(URIPath)) {
+					URIPath += "/";
 				}
-				if (/^[A-Za-z]:\//.test(UriPath)) {
-					UriPath = "/" + UriPath;
+				if (/^[A-Za-z]:\//.test(URIPath)) {
+					URIPath = "/" + URIPath;
 				}
 				// VS Code's web WorkspaceProvider reads the `folder` query
 				// parameter directly and parses it as a URI. A raw Windows
@@ -96,7 +96,7 @@ const Worker = "/Worker.js";
 				// (`/D:/...`) in the URL as well as in the config below.
 				try {
 					var Address = new URL(window.location.href);
-					Address.searchParams.set("folder", UriPath);
+					Address.searchParams.set("folder", URIPath);
 					window.history.replaceState(
 						window.history.state,
 						"",
@@ -114,7 +114,7 @@ const Worker = "/Worker.js";
 					);
 					Settings.folderUri = {
 						scheme: "file",
-						path: UriPath,
+						path: URIPath,
 						authority: "",
 					};
 					Element.setAttribute(

@@ -105,7 +105,7 @@ interface SmokeTestSummary {
 	readonly missing: number;
 
 	/** The missing command ids, in catalog order. */
-	readonly missingIds: ReadonlyArray<string>;
+	readonly missingIDs: ReadonlyArray<string>;
 
 	/** Wall time of the run, rounded to whole milliseconds. */
 	readonly elapsedMilliseconds: number;
@@ -214,7 +214,7 @@ const RunOnce = async (): Promise<SmokeTestSummary> => {
 
 			missing: 0,
 
-			missingIds: [],
+			missingIDs: [],
 
 			total: 0,
 		};
@@ -230,7 +230,7 @@ const RunOnce = async (): Promise<SmokeTestSummary> => {
 
 			missing: Catalog.length,
 
-			missingIds: Catalog.map((entry) => entry.CommandIdentifier),
+			missingIDs: Catalog.map((entry) => entry.CommandIdentifier),
 
 			total: Catalog.length,
 		};
@@ -253,7 +253,7 @@ const RunOnce = async (): Promise<SmokeTestSummary> => {
 
 		missing: MissingIDs.length,
 
-		missingIds: MissingIDs,
+		missingIDs: MissingIDs,
 
 		total: Catalog.length,
 	};
@@ -269,8 +269,8 @@ const ReportSummary = (summary: SmokeTestSummary): void => {
 		`${Tag} ${summary.known}/${summary.total} commands known (${summary.missing} missing) in ${summary.elapsedMilliseconds}ms`,
 	);
 
-	if (summary.missing > 0 && summary.missingIds.length > 0) {
-		const Preview = summary.missingIds.slice(0, 50);
+	if (summary.missing > 0 && summary.missingIDs.length > 0) {
+		const Preview = summary.missingIDs.slice(0, 50);
 
 		console.info(`${Tag} first ${Preview.length} missing:`, Preview);
 	}

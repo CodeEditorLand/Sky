@@ -5,7 +5,7 @@ import { ReadRestBundle } from "../RestBundle";
 // Manifest mode points the workbench at the Rest bundle's runtime root;
 // modules mode keeps the served Rest tree under `/Static/Application/`.
 const BundleState = ReadRestBundle();
-const FileRoot = BundleState?.Runtime.VscodeFileRoot ?? "/Static/Application/";
+const FileRoot = BundleState?.Runtime.VSCodeFileRoot ?? "/Static/Application/";
 ---
 
 <!doctype html>

@@ -250,7 +250,7 @@ export interface NotificationMessage {
 	Actions: NotificationAction[];
 
 	/** `notificationId` hint read for forward-compatibility (telemetry-only upstream). */
-	NotificationId?: string;
+	NotificationID?: string;
 }
 
 /**
@@ -345,12 +345,12 @@ export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
 		NestedOptions?.["useCustom"] ??
 		(IsRequest ? false : (Inner["useCustom"] ?? false));
 
-	const NotificationId =
+	const NotificationID =
 		OptionsRecord["notificationId"] ??
-		OptionsRecord["NotificationId"] ??
+		OptionsRecord["NotificationID"] ??
 		NestedOptions?.["notificationId"];
 
-	void NotificationId;
+	void NotificationID;
 
 	// Ext-host `MainThreadMessageOptions.source` is `{ identifier, label }`;
 	// the workbench `INotification.source` accepts a string or `{ id, label }`.
@@ -401,7 +401,7 @@ export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
 
 		Modal: Modal === true,
 
-		NotificationId,
+		NotificationID,
 
 		Severity: SeverityLevelOf(RawSeverity),
 

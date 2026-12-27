@@ -4,7 +4,7 @@
  * ## Contract
  *
  * - `InstallFanOut({ Register, Channels, Tracking }) -> Promise<void>`: registers every channel in `Channels`; each payload is re-dispatched as a DOM CustomEvent named `ChannelToDOMEvent(<Channel>)`.
- * - Beside the DOM relay, channels with a live workbench target are handled: `sky://theme/change` calls `__CEL_SERVICES__.WorkbenchTheme.setColorTheme(<themeId>)` (falling back to `Theme`), and `sky://output/reveal` calls `__CEL_SERVICES__.Output.showChannel(channel, preserveFocus)` when visible and `hideChannel(channel)` when `visible === false` (falling back to `OutputService`); a hidden channel with no `hideChannel` closes `workbench.panel.output` through `Views.closeView` when that channel is active.
+ * - Beside the DOM relay, channels with a live workbench target are handled: `sky://theme/change` calls `__CEL_SERVICES__.WorkbenchTheme.setColorTheme(<themeID>)` (falling back to `Theme`), and `sky://output/reveal` calls `__CEL_SERVICES__.Output.showChannel(channel, preserveFocus)` when visible and `hideChannel(channel)` when `visible === false` (falling back to `OutputService`); a hidden channel with no `hideChannel` closes `workbench.panel.output` through `Views.closeView` when that channel is active.
  * - `ChannelToDOMEvent(<Channel>) -> string`: replaces the `sky://` prefix with `cel:` and every `/` with `:`.
  * - MUST wrap dispatch and the dispatch log separately: a dispatch failure is reported to the console and skips the log; a log failure is swallowed after the event has fired.
  *
@@ -37,7 +37,7 @@ const ChannelToDOMEvent = (Channel: string): string =>
 const WorkbenchHandlers: Readonly<Record<string, (Payload: any) => void>> = {
 	[SkyEvent.ThemeChange]: (Payload: any): void => {
 		try {
-			const ThemeID = String(Payload?.themeId ?? Payload?.theme ?? "");
+			const ThemeID = String(Payload?.themeID ?? Payload?.theme ?? "");
 
 			if (!ThemeID) return;
 

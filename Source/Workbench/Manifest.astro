@@ -41,7 +41,7 @@ const Disable = import.meta.env.Disable === "true";
 		// Resolve the entry URL at runtime so Vite/Rollup never resolve the
 		// import to a module graph even after the manifest literals are
 		// substituted.
-		const EntryUrl = new URL(
+		const EntryURL = new URL(
 			__LAND_REST_BUNDLE_ENTRY__,
 			new URL(__LAND_REST_BUNDLE_BASE__, window.location.origin),
 		).href;
@@ -93,12 +93,12 @@ const Disable = import.meta.env.Disable === "true";
 			}
 
 			// 3. Rest workbench bundle entry (manifest.base + manifest.entry).
-			//    `EntryUrl` is assembled at runtime so Rollup never resolves it.
-			await import(/* @vite-ignore */ EntryUrl);
+			//    `EntryURL` is assembled at runtime so Rollup never resolves it.
+			await import(/* @vite-ignore */ EntryURL);
 		} else {
 			// browser / sessions / workbench: NLS + TelemetryBridge around the
 			// manifest entry; no Electron shim chain.
-			await import(/* @vite-ignore */ EntryUrl);
+			await import(/* @vite-ignore */ EntryURL);
 		}
 
 		// 4. SkyBridge - event consumer for tree-view / SCM / debug on every

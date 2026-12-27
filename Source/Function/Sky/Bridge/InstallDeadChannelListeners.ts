@@ -278,7 +278,7 @@ export default async (Dependencies: {
 			/* swallow */
 		}
 
-		Relay("cel:terminal:processId", Payload);
+		Relay("cel:terminal:processID", Payload);
 	});
 
 	// Tree-view UI state. Mountain emits these when the extension host

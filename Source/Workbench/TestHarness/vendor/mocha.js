@@ -32,11 +32,14 @@
           //normal enviroments in sane situations
           return setTimeout(fun, 0);
       }
+
       // if setTimeout wasn't available but was latter defined
       if ((cachedSetTimeout === defaultSetTimout || !cachedSetTimeout) && setTimeout) {
           cachedSetTimeout = setTimeout;
+
           return setTimeout(fun, 0);
       }
+
       try {
           // when when somebody has screwed with setTimeout but no I.E. maddness
           return cachedSetTimeout(fun, 0);
@@ -57,11 +60,14 @@
           //normal enviroments in sane situations
           return clearTimeout(marker);
       }
+
       // if clearTimeout wasn't available but was latter defined
       if ((cachedClearTimeout === defaultClearTimeout || !cachedClearTimeout) && clearTimeout) {
           cachedClearTimeout = clearTimeout;
+
           return clearTimeout(marker);
       }
+
       try {
           // when when somebody has screwed with setTimeout but no I.E. maddness
           return cachedClearTimeout(marker);
@@ -88,12 +94,15 @@
       if (!draining || !currentQueue) {
           return;
       }
+
       draining = false;
+
       if (currentQueue.length) {
           queue = currentQueue.concat(queue);
       } else {
           queueIndex = -1;
       }
+
       if (queue.length) {
           drainQueue();
       }
@@ -103,33 +112,46 @@
       if (draining) {
           return;
       }
+
       var timeout = runTimeout(cleanUpNextTick);
+
       draining = true;
 
       var len = queue.length;
+
       while(len) {
           currentQueue = queue;
+
           queue = [];
+
           while (++queueIndex < len) {
               if (currentQueue) {
                   currentQueue[queueIndex].run();
               }
           }
+
           queueIndex = -1;
+
           len = queue.length;
       }
+
       currentQueue = null;
+
       draining = false;
+
       runClearTimeout(timeout);
   }
   function nextTick(fun) {
       var args = new Array(arguments.length - 1);
+
       if (arguments.length > 1) {
           for (var i = 1; i < arguments.length; i++) {
               args[i - 1] = arguments[i];
           }
       }
+
       queue.push(new Item(fun, args));
+
       if (queue.length === 1 && !draining) {
           runTimeout(drainQueue);
       }
@@ -137,6 +159,7 @@
   // v8 likes predictible objects
   function Item(fun, array) {
       this.fun = fun;
+
       this.array = array;
   }
   Item.prototype.run = function () {
@@ -185,50 +208,59 @@
   // see http://nodejs.org/api/process.html#process_process_hrtime
   function hrtime(previousTimestamp){
     var clocktime = performanceNow.call(performance)*1e-3;
+
     var seconds = Math.floor(clocktime);
+
     var nanoseconds = Math.floor((clocktime%1)*1e9);
+
     if (previousTimestamp) {
       seconds = seconds - previousTimestamp[0];
+
       nanoseconds = nanoseconds - previousTimestamp[1];
+
       if (nanoseconds<0) {
         seconds--;
+
         nanoseconds += 1e9;
       }
     }
+
     return [seconds,nanoseconds]
   }
 
   var startTime = new Date();
   function uptime() {
     var currentTime = new Date();
+
     var dif = currentTime - startTime;
+
     return dif / 1000;
   }
 
   var browser$1$1 = {
-    nextTick: nextTick,
-    title: title$1,
-    browser: browser$1,
-    env: env,
-    argv: argv,
-    version: version,
-    versions: versions,
-    on: on$1,
     addListener: addListener,
-    once: once,
-    off: off,
-    removeListener: removeListener,
-    removeAllListeners: removeAllListeners,
-    emit: emit,
+    argv: argv,
     binding: binding,
-    cwd: cwd,
+    browser: browser$1,
     chdir: chdir,
-    umask: umask,
+    config: config,
+    cwd: cwd,
+    emit: emit,
+    env: env,
     hrtime: hrtime,
+    nextTick: nextTick,
+    off: off,
+    on: on$1,
+    once: once,
     platform: platform,
     release: release,
-    config: config,
-    uptime: uptime
+    removeAllListeners: removeAllListeners,
+    removeListener: removeListener,
+    title: title$1,
+    umask: umask,
+    uptime: uptime,
+    version: version,
+    versions: versions
   };
 
   var commonjsGlobal = typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : typeof global !== 'undefined' ? global : typeof self !== 'undefined' ? self : {};
@@ -239,23 +271,32 @@
 
   function getAugmentedNamespace(n) {
     if (Object.prototype.hasOwnProperty.call(n, '__esModule')) return n;
+
     var f = n.default;
+
   	if (typeof f == "function") {
   		var a = function a () {
   			var isInstance = false;
+
         try {
           isInstance = this instanceof a;
         } catch {}
+
   			if (isInstance) {
           return Reflect.construct(f, arguments, this.constructor);
   			}
+
   			return f.apply(this, arguments);
   		};
+
   		a.prototype = f.prototype;
     } else a = {};
+
     Object.defineProperty(a, '__esModule', {value: true});
+
   	Object.keys(n).forEach(function (k) {
   		var d = Object.getOwnPropertyDescriptor(n, k);
+
   		Object.defineProperty(a, k, d.get ? d : {
   			enumerable: true,
   			get: function () {
@@ -263,6 +304,7 @@
   			}
   		});
   	});
+
   	return a;
   }
 
@@ -294,6 +336,7 @@
 
   EventEmitter.init = function() {
     this.domain = null;
+
     if (EventEmitter.usingDomains) {
       // if there is an active domain, then attach to it.
       if (domain.active && !(this instanceof domain.Domain)) {
@@ -303,6 +346,7 @@
 
     if (!this._events || this._events === Object.getPrototypeOf(this)._events) {
       this._events = new EventHandlers();
+
       this._eventsCount = 0;
     }
 
@@ -313,14 +357,19 @@
   // that to be increased. Set to zero for unlimited.
   EventEmitter.prototype.setMaxListeners = function setMaxListeners(n) {
     if (typeof n !== 'number' || n < 0 || isNaN(n))
+
       throw new TypeError('"n" argument must be a positive number');
+
     this._maxListeners = n;
+
     return this;
   };
 
   function $getMaxListeners(that) {
     if (that._maxListeners === undefined)
+
       return EventEmitter.defaultMaxListeners;
+
     return that._maxListeners;
   }
 
@@ -335,64 +384,94 @@
   // inside them can execute faster.
   function emitNone(handler, isFn, self) {
     if (isFn)
+
       handler.call(self);
+
     else {
       var len = handler.length;
+
       var listeners = arrayClone(handler, len);
+
       for (var i = 0; i < len; ++i)
+
         listeners[i].call(self);
     }
   }
   function emitOne(handler, isFn, self, arg1) {
     if (isFn)
+
       handler.call(self, arg1);
+
     else {
       var len = handler.length;
+
       var listeners = arrayClone(handler, len);
+
       for (var i = 0; i < len; ++i)
+
         listeners[i].call(self, arg1);
     }
   }
   function emitTwo(handler, isFn, self, arg1, arg2) {
     if (isFn)
+
       handler.call(self, arg1, arg2);
+
     else {
       var len = handler.length;
+
       var listeners = arrayClone(handler, len);
+
       for (var i = 0; i < len; ++i)
+
         listeners[i].call(self, arg1, arg2);
     }
   }
   function emitThree(handler, isFn, self, arg1, arg2, arg3) {
     if (isFn)
+
       handler.call(self, arg1, arg2, arg3);
+
     else {
       var len = handler.length;
+
       var listeners = arrayClone(handler, len);
+
       for (var i = 0; i < len; ++i)
+
         listeners[i].call(self, arg1, arg2, arg3);
     }
   }
 
   function emitMany(handler, isFn, self, args) {
     if (isFn)
+
       handler.apply(self, args);
+
     else {
       var len = handler.length;
+
       var listeners = arrayClone(handler, len);
+
       for (var i = 0; i < len; ++i)
+
         listeners[i].apply(self, args);
     }
   }
 
   EventEmitter.prototype.emit = function emit(type) {
     var er, handler, len, args, i, events, domain;
+
     var doError = (type === 'error');
 
     events = this._events;
+
     if (events)
+
       doError = (doError && events.error == null);
+
     else if (!doError)
+
       return false;
 
     domain = this.domain;
@@ -400,50 +479,73 @@
     // If there is no 'error' event listener then throw.
     if (doError) {
       er = arguments[1];
+
       if (domain) {
         if (!er)
+
           er = new Error('Uncaught, unspecified "error" event');
+
         er.domainEmitter = this;
+
         er.domain = domain;
+
         er.domainThrown = false;
+
         domain.emit('error', er);
       } else if (er instanceof Error) {
         throw er; // Unhandled 'error' event
       } else {
         // At least give some kind of context to the user
         var err = new Error('Uncaught, unspecified "error" event. (' + er + ')');
+
         err.context = er;
+
         throw err;
       }
+
       return false;
     }
 
     handler = events[type];
 
     if (!handler)
+
       return false;
 
     var isFn = typeof handler === 'function';
+
     len = arguments.length;
+
     switch (len) {
       // fast cases
       case 1:
         emitNone(handler, isFn, this);
+
         break;
+
       case 2:
         emitOne(handler, isFn, this, arguments[1]);
+
         break;
+
       case 3:
         emitTwo(handler, isFn, this, arguments[1], arguments[2]);
+
         break;
+
       case 4:
         emitThree(handler, isFn, this, arguments[1], arguments[2], arguments[3]);
+
         break;
+
       // slower
       default:
         args = new Array(len - 1);
+
         for (i = 1; i < len; i++)
+
           args[i - 1] = arguments[i];
+
         emitMany(handler, isFn, this, args);
     }
 
@@ -452,33 +554,41 @@
 
   function _addListener(target, type, listener, prepend) {
     var m;
+
     var events;
+
     var existing;
 
     if (typeof listener !== 'function')
+
       throw new TypeError('"listener" argument must be a function');
 
     events = target._events;
+
     if (!events) {
       events = target._events = new EventHandlers();
+
       target._eventsCount = 0;
     } else {
       // To avoid recursion in the case that type === "newListener"! Before
       // adding it to the listeners, first emit "newListener".
       if (events.newListener) {
         target.emit('newListener', type,
+
                     listener.listener ? listener.listener : listener);
 
         // Re-assign `events` because a newListener handler could have caused the
         // this._events to be assigned to a new object
         events = target._events;
       }
+
       existing = events[type];
     }
 
     if (!existing) {
       // Optimize the case of one listener. Don't need the extra array object.
       existing = events[type] = listener;
+
       ++target._eventsCount;
     } else {
       if (typeof existing === 'function') {
@@ -497,15 +607,22 @@
       // Check for listener leak
       if (!existing.warned) {
         m = $getMaxListeners(target);
+
         if (m && m > 0 && existing.length > m) {
           existing.warned = true;
+
           var w = new Error('Possible EventEmitter memory leak detected. ' +
                               existing.length + ' ' + type + ' listeners added. ' +
                               'Use emitter.setMaxListeners() to increase limit');
+
           w.name = 'MaxListenersExceededWarning';
+
           w.emitter = target;
+
           w.type = type;
+
           w.count = existing.length;
+
           emitWarning(w);
         }
       }
@@ -529,29 +646,40 @@
 
   function _onceWrap(target, type, listener) {
     var fired = false;
+
     function g() {
       target.removeListener(type, g);
+
       if (!fired) {
         fired = true;
+
         listener.apply(target, arguments);
       }
     }
+
     g.listener = listener;
+
     return g;
   }
 
   EventEmitter.prototype.once = function once(type, listener) {
     if (typeof listener !== 'function')
+
       throw new TypeError('"listener" argument must be a function');
+
     this.on(type, _onceWrap(this, type, listener));
+
     return this;
   };
 
   EventEmitter.prototype.prependOnceListener =
       function prependOnceListener(type, listener) {
         if (typeof listener !== 'function')
+
           throw new TypeError('"listener" argument must be a function');
+
         this.prependListener(type, _onceWrap(this, type, listener));
+
         return this;
       };
 
@@ -561,22 +689,31 @@
         var list, events, position, i, originalListener;
 
         if (typeof listener !== 'function')
+
           throw new TypeError('"listener" argument must be a function');
 
         events = this._events;
+
         if (!events)
+
           return this;
 
         list = events[type];
+
         if (!list)
+
           return this;
 
         if (list === listener || (list.listener && list.listener === listener)) {
           if (--this._eventsCount === 0)
+
             this._events = new EventHandlers();
+
           else {
             delete events[type];
+
             if (events.removeListener)
+
               this.emit('removeListener', type, list.listener || listener);
           }
         } else if (typeof list !== 'function') {
@@ -586,18 +723,23 @@
             if (list[i] === listener ||
                 (list[i].listener && list[i].listener === listener)) {
               originalListener = list[i].listener;
+
               position = i;
+
               break;
             }
           }
 
           if (position < 0)
+
             return this;
 
           if (list.length === 1) {
             list[0] = undefined;
+
             if (--this._eventsCount === 0) {
               this._events = new EventHandlers();
+
               return this;
             } else {
               delete events[type];
@@ -607,6 +749,7 @@
           }
 
           if (events.removeListener)
+
             this.emit('removeListener', type, originalListener || listener);
         }
 
@@ -624,34 +767,47 @@
         var listeners, events;
 
         events = this._events;
+
         if (!events)
+
           return this;
 
         // not listening for removeListener, no need to emit
         if (!events.removeListener) {
           if (arguments.length === 0) {
             this._events = new EventHandlers();
+
             this._eventsCount = 0;
           } else if (events[type]) {
             if (--this._eventsCount === 0)
+
               this._events = new EventHandlers();
+
             else
               delete events[type];
           }
+
           return this;
         }
 
         // emit removeListener for all listeners on all events
         if (arguments.length === 0) {
           var keys = Object.keys(events);
+
           for (var i = 0, key; i < keys.length; ++i) {
             key = keys[i];
+
             if (key === 'removeListener') continue;
+
             this.removeAllListeners(key);
           }
+
           this.removeAllListeners('removeListener');
+
           this._events = new EventHandlers();
+
           this._eventsCount = 0;
+
           return this;
         }
 
@@ -671,17 +827,26 @@
 
   EventEmitter.prototype.listeners = function listeners(type) {
     var evlistener;
+
     var ret;
+
     var events = this._events;
 
     if (!events)
+
       ret = [];
+
     else {
       evlistener = events[type];
+
       if (!evlistener)
+
         ret = [];
+
       else if (typeof evlistener === 'function')
+
         ret = [evlistener.listener || evlistener];
+
       else
         ret = unwrapListeners(evlistener);
     }
@@ -721,22 +886,29 @@
   // About 1.5x faster than the two-arg version of Array#splice().
   function spliceOne(list, index) {
     for (var i = index, k = i + 1, n = list.length; k < n; i += 1, k += 1)
+
       list[i] = list[k];
+
     list.pop();
   }
 
   function arrayClone(arr, i) {
     var copy = new Array(i);
+
     while (i--)
+
       copy[i] = arr[i];
+
     return copy;
   }
 
   function unwrapListeners(arr) {
     var ret = new Array(arr.length);
+
     for (var i = 0; i < ret.length; ++i) {
       ret[i] = arr[i].listener || arr[i];
     }
+
     return ret;
   }
 
@@ -746,13 +918,17 @@
   var inited = false;
   function init () {
     inited = true;
+
     var code = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
     for (var i = 0, len = code.length; i < len; ++i) {
       lookup[i] = code[i];
+
       revLookup[code.charCodeAt(i)] = i;
     }
 
     revLookup['-'.charCodeAt(0)] = 62;
+
     revLookup['_'.charCodeAt(0)] = 63;
   }
 
@@ -760,7 +936,9 @@
     if (!inited) {
       init();
     }
+
     var i, j, l, tmp, placeHolders, arr;
+
     var len = b64.length;
 
     if (len % 4 > 0) {
@@ -784,17 +962,23 @@
 
     for (i = 0, j = 0; i < l; i += 4, j += 3) {
       tmp = (revLookup[b64.charCodeAt(i)] << 18) | (revLookup[b64.charCodeAt(i + 1)] << 12) | (revLookup[b64.charCodeAt(i + 2)] << 6) | revLookup[b64.charCodeAt(i + 3)];
+
       arr[L++] = (tmp >> 16) & 0xFF;
+
       arr[L++] = (tmp >> 8) & 0xFF;
+
       arr[L++] = tmp & 0xFF;
     }
 
     if (placeHolders === 2) {
       tmp = (revLookup[b64.charCodeAt(i)] << 2) | (revLookup[b64.charCodeAt(i + 1)] >> 4);
+
       arr[L++] = tmp & 0xFF;
     } else if (placeHolders === 1) {
       tmp = (revLookup[b64.charCodeAt(i)] << 10) | (revLookup[b64.charCodeAt(i + 1)] << 4) | (revLookup[b64.charCodeAt(i + 2)] >> 2);
+
       arr[L++] = (tmp >> 8) & 0xFF;
+
       arr[L++] = tmp & 0xFF;
     }
 
@@ -807,11 +991,15 @@
 
   function encodeChunk (uint8, start, end) {
     var tmp;
+
     var output = [];
+
     for (var i = start; i < end; i += 3) {
       tmp = (uint8[i] << 16) + (uint8[i + 1] << 8) + (uint8[i + 2]);
+
       output.push(tripletToBase64(tmp));
     }
+
     return output.join('')
   }
 
@@ -819,11 +1007,17 @@
     if (!inited) {
       init();
     }
+
     var tmp;
+
     var len = uint8.length;
+
     var extraBytes = len % 3; // if we have 1 byte left, pad 2 bytes
+
     var output = '';
+
     var parts = [];
+
     var maxChunkLength = 16383; // must be multiple of 3
 
     // go through the array every three bytes, we'll deal with trailing stuff later
@@ -834,14 +1028,21 @@
     // pad the end with zeros, but make sure to not forget the extra bytes
     if (extraBytes === 1) {
       tmp = uint8[len - 1];
+
       output += lookup[tmp >> 2];
+
       output += lookup[(tmp << 4) & 0x3F];
+
       output += '==';
     } else if (extraBytes === 2) {
       tmp = (uint8[len - 2] << 8) + (uint8[len - 1]);
+
       output += lookup[tmp >> 10];
+
       output += lookup[(tmp >> 4) & 0x3F];
+
       output += lookup[(tmp << 2) & 0x3F];
+
       output += '=';
     }
 
@@ -852,24 +1053,37 @@
 
   function read (buffer, offset, isLE, mLen, nBytes) {
     var e, m;
+
     var eLen = nBytes * 8 - mLen - 1;
+
     var eMax = (1 << eLen) - 1;
+
     var eBias = eMax >> 1;
+
     var nBits = -7;
+
     var i = isLE ? (nBytes - 1) : 0;
+
     var d = isLE ? -1 : 1;
+
     var s = buffer[offset + i];
 
     i += d;
 
     e = s & ((1 << (-nBits)) - 1);
+
     s >>= (-nBits);
+
     nBits += eLen;
+
     for (; nBits > 0; e = e * 256 + buffer[offset + i], i += d, nBits -= 8) {}
 
     m = e & ((1 << (-nBits)) - 1);
+
     e >>= (-nBits);
+
     nBits += mLen;
+
     for (; nBits > 0; m = m * 256 + buffer[offset + i], i += d, nBits -= 8) {}
 
     if (e === 0) {
@@ -878,50 +1092,68 @@
       return m ? NaN : ((s ? -1 : 1) * Infinity)
     } else {
       m = m + Math.pow(2, mLen);
+
       e = e - eBias;
     }
+
     return (s ? -1 : 1) * m * Math.pow(2, e - mLen)
   }
 
   function write (buffer, value, offset, isLE, mLen, nBytes) {
     var e, m, c;
+
     var eLen = nBytes * 8 - mLen - 1;
+
     var eMax = (1 << eLen) - 1;
+
     var eBias = eMax >> 1;
+
     var rt = (mLen === 23 ? Math.pow(2, -24) - Math.pow(2, -77) : 0);
+
     var i = isLE ? 0 : (nBytes - 1);
+
     var d = isLE ? 1 : -1;
+
     var s = value < 0 || (value === 0 && 1 / value < 0) ? 1 : 0;
 
     value = Math.abs(value);
 
     if (isNaN(value) || value === Infinity) {
       m = isNaN(value) ? 1 : 0;
+
       e = eMax;
     } else {
       e = Math.floor(Math.log(value) / Math.LN2);
+
       if (value * (c = Math.pow(2, -e)) < 1) {
         e--;
+
         c *= 2;
       }
+
       if (e + eBias >= 1) {
         value += rt / c;
       } else {
         value += rt * Math.pow(2, 1 - eBias);
       }
+
       if (value * c >= 2) {
         e++;
+
         c /= 2;
       }
 
       if (e + eBias >= eMax) {
         m = 0;
+
         e = eMax;
       } else if (e + eBias >= 1) {
         m = (value * c - 1) * Math.pow(2, mLen);
+
         e = e + eBias;
       } else {
         m = value * Math.pow(2, eBias - 1) * Math.pow(2, mLen);
+
         e = 0;
       }
     }
@@ -929,7 +1161,9 @@
     for (; mLen >= 8; buffer[offset + i] = m & 0xff, i += d, m /= 256, mLen -= 8) {}
 
     e = (e << mLen) | m;
+
     eLen += mLen;
+
     for (; eLen > 0; buffer[offset + i] = e & 0xff, i += d, e /= 256, eLen -= 8) {}
 
     buffer[offset + i - d] |= s * 128;
@@ -995,15 +1229,18 @@
     if (kMaxLength() < length) {
       throw new RangeError('Invalid typed array length')
     }
+
     if (Buffer.TYPED_ARRAY_SUPPORT) {
       // Return an augmented `Uint8Array` instance, for best performance
       that = new Uint8Array(length);
+
       that.__proto__ = Buffer.prototype;
     } else {
       // Fallback: Return an object instance of the Buffer class
       if (that === null) {
         that = new Buffer(length);
       }
+
       that.length = length;
     }
 
@@ -1032,8 +1269,10 @@
           'If encoding is specified then the first argument must be a string'
         )
       }
+
       return allocUnsafe(this, arg)
     }
+
     return from(this, arg, encodingOrOffset, length)
   }
 
@@ -1042,6 +1281,7 @@
   // TODO: Legacy, not needed anymore. Remove in next major version.
   Buffer._augment = function (arr) {
     arr.__proto__ = Buffer.prototype;
+
     return arr
   };
 
@@ -1075,7 +1315,9 @@
 
   if (Buffer.TYPED_ARRAY_SUPPORT) {
     Buffer.prototype.__proto__ = Uint8Array.prototype;
+
     Buffer.__proto__ = Uint8Array;
+
     if (typeof Symbol !== 'undefined' && Symbol.species &&
         Buffer[Symbol.species] === Buffer) ;
   }
@@ -1090,17 +1332,21 @@
 
   function alloc (that, size, fill, encoding) {
     assertSize(size);
+
     if (size <= 0) {
       return createBuffer(that, size)
     }
+
     if (fill !== undefined) {
       // Only pay attention to encoding if it's a string. This
       // prevents accidentally sending in a number that would
       // be interpretted as a start offset.
       return typeof encoding === 'string'
         ? createBuffer(that, size).fill(fill, encoding)
+
         : createBuffer(that, size).fill(fill)
     }
+
     return createBuffer(that, size)
   }
 
@@ -1114,12 +1360,15 @@
 
   function allocUnsafe (that, size) {
     assertSize(size);
+
     that = createBuffer(that, size < 0 ? 0 : checked(size) | 0);
+
     if (!Buffer.TYPED_ARRAY_SUPPORT) {
       for (var i = 0; i < size; ++i) {
         that[i] = 0;
       }
     }
+
     return that
   }
 
@@ -1146,6 +1395,7 @@
     }
 
     var length = byteLength(string, encoding) | 0;
+
     that = createBuffer(that, length);
 
     var actual = that.write(string, encoding);
@@ -1162,10 +1412,13 @@
 
   function fromArrayLike (that, array) {
     var length = array.length < 0 ? 0 : checked(array.length) | 0;
+
     that = createBuffer(that, length);
+
     for (var i = 0; i < length; i += 1) {
       that[i] = array[i] & 255;
     }
+
     return that
   }
 
@@ -1191,17 +1444,20 @@
     if (Buffer.TYPED_ARRAY_SUPPORT) {
       // Return an augmented `Uint8Array` instance, for best performance
       that = array;
+
       that.__proto__ = Buffer.prototype;
     } else {
       // Fallback: Return an object instance of the Buffer class
       that = fromArrayLike(that, array);
     }
+
     return that
   }
 
   function fromObject (that, obj) {
     if (internalIsBuffer(obj)) {
       var len = checked(obj.length) | 0;
+
       that = createBuffer(that, len);
 
       if (that.length === 0) {
@@ -1209,6 +1465,7 @@
       }
 
       obj.copy(that, 0, 0, len);
+
       return that
     }
 
@@ -1218,6 +1475,7 @@
         if (typeof obj.length !== 'number' || isnan(obj.length)) {
           return createBuffer(that, 0)
         }
+
         return fromArrayLike(that, obj)
       }
 
@@ -1236,6 +1494,7 @@
       throw new RangeError('Attempt to allocate Buffer larger than maximum ' +
                            'size: 0x' + kMaxLength().toString(16) + ' bytes')
     }
+
     return length | 0
   }
   Buffer.isBuffer = isBuffer$1;
@@ -1251,12 +1510,15 @@
     if (a === b) return 0
 
     var x = a.length;
+
     var y = b.length;
 
     for (var i = 0, len = Math.min(x, y); i < len; ++i) {
       if (a[i] !== b[i]) {
         x = a[i];
+
         y = b[i];
+
         break
       }
     }
@@ -1295,23 +1557,31 @@
     }
 
     var i;
+
     if (length === undefined) {
       length = 0;
+
       for (i = 0; i < list.length; ++i) {
         length += list[i].length;
       }
     }
 
     var buffer = Buffer.allocUnsafe(length);
+
     var pos = 0;
+
     for (i = 0; i < list.length; ++i) {
       var buf = list[i];
+
       if (!internalIsBuffer(buf)) {
         throw new TypeError('"list" argument must be an Array of Buffers')
       }
+
       buf.copy(buffer, pos);
+
       pos += buf.length;
     }
+
     return buffer
   };
 
@@ -1319,19 +1589,23 @@
     if (internalIsBuffer(string)) {
       return string.length
     }
+
     if (typeof ArrayBuffer !== 'undefined' && typeof ArrayBuffer.isView === 'function' &&
         (ArrayBuffer.isView(string) || string instanceof ArrayBuffer)) {
       return string.byteLength
     }
+
     if (typeof string !== 'string') {
       string = '' + string;
     }
 
     var len = string.length;
+
     if (len === 0) return 0
 
     // Use a for loop to avoid recursion
     var loweredCase = false;
+
     for (;;) {
       switch (encoding) {
         case 'ascii':
@@ -1354,6 +1628,7 @@
         default:
           if (loweredCase) return utf8ToBytes(string).length // assume utf8
           encoding = ('' + encoding).toLowerCase();
+
           loweredCase = true;
       }
     }
@@ -1373,6 +1648,7 @@
     if (start === undefined || start < 0) {
       start = 0;
     }
+
     // Return early if start > this.length. Done here to prevent potential uint32
     // coercion fail below.
     if (start > this.length) {
@@ -1389,6 +1665,7 @@
 
     // Force coersion to uint32. This will also coerce falsey/NaN values to 0.
     end >>>= 0;
+
     start >>>= 0;
 
     if (end <= start) {
@@ -1424,7 +1701,9 @@
 
         default:
           if (loweredCase) throw new TypeError('Unknown encoding: ' + encoding)
+
           encoding = (encoding + '').toLowerCase();
+
           loweredCase = true;
       }
     }
@@ -1436,67 +1715,89 @@
 
   function swap (b, n, m) {
     var i = b[n];
+
     b[n] = b[m];
+
     b[m] = i;
   }
 
   Buffer.prototype.swap16 = function swap16 () {
     var len = this.length;
+
     if (len % 2 !== 0) {
       throw new RangeError('Buffer size must be a multiple of 16-bits')
     }
+
     for (var i = 0; i < len; i += 2) {
       swap(this, i, i + 1);
     }
+
     return this
   };
 
   Buffer.prototype.swap32 = function swap32 () {
     var len = this.length;
+
     if (len % 4 !== 0) {
       throw new RangeError('Buffer size must be a multiple of 32-bits')
     }
+
     for (var i = 0; i < len; i += 4) {
       swap(this, i, i + 3);
+
       swap(this, i + 1, i + 2);
     }
+
     return this
   };
 
   Buffer.prototype.swap64 = function swap64 () {
     var len = this.length;
+
     if (len % 8 !== 0) {
       throw new RangeError('Buffer size must be a multiple of 64-bits')
     }
+
     for (var i = 0; i < len; i += 8) {
       swap(this, i, i + 7);
+
       swap(this, i + 1, i + 6);
+
       swap(this, i + 2, i + 5);
+
       swap(this, i + 3, i + 4);
     }
+
     return this
   };
 
   Buffer.prototype.toString = function toString () {
     var length = this.length | 0;
+
     if (length === 0) return ''
     if (arguments.length === 0) return utf8Slice(this, 0, length)
+
     return slowToString.apply(this, arguments)
   };
 
   Buffer.prototype.equals = function equals (b) {
     if (!internalIsBuffer(b)) throw new TypeError('Argument must be a Buffer')
+
     if (this === b) return true
     return Buffer.compare(this, b) === 0
   };
 
   Buffer.prototype.inspect = function inspect () {
     var str = '';
+
     var max = INSPECT_MAX_BYTES;
+
     if (this.length > 0) {
       str = this.toString('hex', 0, max).match(/.{2}/g).join(' ');
+
       if (this.length > max) str += ' ... ';
     }
+
     return '<Buffer ' + str + '>'
   };
 
@@ -1508,12 +1809,15 @@
     if (start === undefined) {
       start = 0;
     }
+
     if (end === undefined) {
       end = target ? target.length : 0;
     }
+
     if (thisStart === undefined) {
       thisStart = 0;
     }
+
     if (thisEnd === undefined) {
       thisEnd = this.length;
     }
@@ -1525,31 +1829,41 @@
     if (thisStart >= thisEnd && start >= end) {
       return 0
     }
+
     if (thisStart >= thisEnd) {
       return -1
     }
+
     if (start >= end) {
       return 1
     }
 
     start >>>= 0;
+
     end >>>= 0;
+
     thisStart >>>= 0;
+
     thisEnd >>>= 0;
 
     if (this === target) return 0
 
     var x = thisEnd - thisStart;
+
     var y = end - start;
+
     var len = Math.min(x, y);
 
     var thisCopy = this.slice(thisStart, thisEnd);
+
     var targetCopy = target.slice(start, end);
 
     for (var i = 0; i < len; ++i) {
       if (thisCopy[i] !== targetCopy[i]) {
         x = thisCopy[i];
+
         y = targetCopy[i];
+
         break
       }
     }
@@ -1575,13 +1889,16 @@
     // Normalize byteOffset
     if (typeof byteOffset === 'string') {
       encoding = byteOffset;
+
       byteOffset = 0;
     } else if (byteOffset > 0x7fffffff) {
       byteOffset = 0x7fffffff;
     } else if (byteOffset < -2147483648) {
       byteOffset = -2147483648;
     }
+
     byteOffset = +byteOffset;  // Coerce to Number.
+
     if (isNaN(byteOffset)) {
       // byteOffset: it it's undefined, null, NaN, "foo", etc, search whole buffer
       byteOffset = dir ? 0 : (buffer.length - 1);
@@ -1589,11 +1906,13 @@
 
     // Normalize byteOffset: negative offsets start from the end of the buffer
     if (byteOffset < 0) byteOffset = buffer.length + byteOffset;
+
     if (byteOffset >= buffer.length) {
       if (dir) return -1
       else byteOffset = buffer.length - 1;
     } else if (byteOffset < 0) {
       if (dir) byteOffset = 0;
+
       else return -1
     }
 
@@ -1608,9 +1927,11 @@
       if (val.length === 0) {
         return -1
       }
+
       return arrayIndexOf(buffer, val, byteOffset, encoding, dir)
     } else if (typeof val === 'number') {
       val = val & 0xFF; // Search for a byte value [0-255]
+
       if (Buffer.TYPED_ARRAY_SUPPORT &&
           typeof Uint8Array.prototype.indexOf === 'function') {
         if (dir) {
@@ -1619,6 +1940,7 @@
           return Uint8Array.prototype.lastIndexOf.call(buffer, val, byteOffset)
         }
       }
+
       return arrayIndexOf(buffer, [ val ], byteOffset, encoding, dir)
     }
 
@@ -1627,19 +1949,26 @@
 
   function arrayIndexOf (arr, val, byteOffset, encoding, dir) {
     var indexSize = 1;
+
     var arrLength = arr.length;
+
     var valLength = val.length;
 
     if (encoding !== undefined) {
       encoding = String(encoding).toLowerCase();
+
       if (encoding === 'ucs2' || encoding === 'ucs-2' ||
           encoding === 'utf16le' || encoding === 'utf-16le') {
         if (arr.length < 2 || val.length < 2) {
           return -1
         }
+
         indexSize = 2;
+
         arrLength /= 2;
+
         valLength /= 2;
+
         byteOffset /= 2;
       }
     }
@@ -1653,27 +1982,35 @@
     }
 
     var i;
+
     if (dir) {
       var foundIndex = -1;
+
       for (i = byteOffset; i < arrLength; i++) {
         if (read(arr, i) === read(val, foundIndex === -1 ? 0 : i - foundIndex)) {
           if (foundIndex === -1) foundIndex = i;
+
           if (i - foundIndex + 1 === valLength) return foundIndex * indexSize
         } else {
           if (foundIndex !== -1) i -= i - foundIndex;
+
           foundIndex = -1;
         }
       }
     } else {
       if (byteOffset + valLength > arrLength) byteOffset = arrLength - valLength;
+
       for (i = byteOffset; i >= 0; i--) {
         var found = true;
+
         for (var j = 0; j < valLength; j++) {
           if (read(arr, i + j) !== read(val, j)) {
             found = false;
+
             break
           }
         }
+
         if (found) return i
       }
     }
@@ -1695,11 +2032,14 @@
 
   function hexWrite (buf, string, offset, length) {
     offset = Number(offset) || 0;
+
     var remaining = buf.length - offset;
+
     if (!length) {
       length = remaining;
     } else {
       length = Number(length);
+
       if (length > remaining) {
         length = remaining;
       }
@@ -1707,16 +2047,20 @@
 
     // must be an even number of digits
     var strLen = string.length;
+
     if (strLen % 2 !== 0) throw new TypeError('Invalid hex string')
 
     if (length > strLen / 2) {
       length = strLen / 2;
     }
+
     for (var i = 0; i < length; ++i) {
       var parsed = parseInt(string.substr(i * 2, 2), 16);
+
       if (isNaN(parsed)) return i
       buf[offset + i] = parsed;
     }
+
     return i
   }
 
@@ -1744,23 +2088,33 @@
     // Buffer#write(string)
     if (offset === undefined) {
       encoding = 'utf8';
+
       length = this.length;
+
       offset = 0;
+
     // Buffer#write(string, encoding)
     } else if (length === undefined && typeof offset === 'string') {
       encoding = offset;
+
       length = this.length;
+
       offset = 0;
+
     // Buffer#write(string, offset[, length][, encoding])
     } else if (isFinite(offset)) {
       offset = offset | 0;
+
       if (isFinite(length)) {
         length = length | 0;
+
         if (encoding === undefined) encoding = 'utf8';
       } else {
         encoding = length;
+
         length = undefined;
       }
+
     // legacy write(string, encoding, offset, length) - remove in v0.13
     } else {
       throw new Error(
@@ -1769,6 +2123,7 @@
     }
 
     var remaining = this.length - offset;
+
     if (length === undefined || length > remaining) length = remaining;
 
     if ((string.length > 0 && (length < 0 || offset < 0)) || offset > this.length) {
@@ -1778,6 +2133,7 @@
     if (!encoding) encoding = 'utf8';
 
     var loweredCase = false;
+
     for (;;) {
       switch (encoding) {
         case 'hex':
@@ -1806,7 +2162,9 @@
 
         default:
           if (loweredCase) throw new TypeError('Unknown encoding: ' + encoding)
+
           encoding = ('' + encoding).toLowerCase();
+
           loweredCase = true;
       }
     }
@@ -1814,8 +2172,8 @@
 
   Buffer.prototype.toJSON = function toJSON () {
     return {
-      type: 'Buffer',
-      data: Array.prototype.slice.call(this._arr || this, 0)
+      data: Array.prototype.slice.call(this._arr || this, 0),
+      type: 'Buffer'
     }
   };
 
@@ -1829,12 +2187,16 @@
 
   function utf8Slice (buf, start, end) {
     end = Math.min(buf.length, end);
+
     var res = [];
 
     var i = start;
+
     while (i < end) {
       var firstByte = buf[i];
+
       var codePoint = null;
+
       var bytesPerSequence = (firstByte > 0xEF) ? 4
         : (firstByte > 0xDF) ? 3
         : (firstByte > 0xBF) ? 2
@@ -1848,32 +2210,44 @@
             if (firstByte < 0x80) {
               codePoint = firstByte;
             }
+
             break
           case 2:
             secondByte = buf[i + 1];
+
             if ((secondByte & 0xC0) === 0x80) {
               tempCodePoint = (firstByte & 0x1F) << 0x6 | (secondByte & 0x3F);
+
               if (tempCodePoint > 0x7F) {
                 codePoint = tempCodePoint;
               }
             }
+
             break
           case 3:
             secondByte = buf[i + 1];
+
             thirdByte = buf[i + 2];
+
             if ((secondByte & 0xC0) === 0x80 && (thirdByte & 0xC0) === 0x80) {
               tempCodePoint = (firstByte & 0xF) << 0xC | (secondByte & 0x3F) << 0x6 | (thirdByte & 0x3F);
+
               if (tempCodePoint > 0x7FF && (tempCodePoint < 0xD800 || tempCodePoint > 0xDFFF)) {
                 codePoint = tempCodePoint;
               }
             }
+
             break
           case 4:
             secondByte = buf[i + 1];
+
             thirdByte = buf[i + 2];
+
             fourthByte = buf[i + 3];
+
             if ((secondByte & 0xC0) === 0x80 && (thirdByte & 0xC0) === 0x80 && (fourthByte & 0xC0) === 0x80) {
               tempCodePoint = (firstByte & 0xF) << 0x12 | (secondByte & 0x3F) << 0xC | (thirdByte & 0x3F) << 0x6 | (fourthByte & 0x3F);
+
               if (tempCodePoint > 0xFFFF && tempCodePoint < 0x110000) {
                 codePoint = tempCodePoint;
               }
@@ -1885,15 +2259,19 @@
         // we did not generate a valid codePoint so insert a
         // replacement char (U+FFFD) and advance only 1 byte
         codePoint = 0xFFFD;
+
         bytesPerSequence = 1;
       } else if (codePoint > 0xFFFF) {
         // encode to utf16 (surrogate pair dance)
         codePoint -= 0x10000;
+
         res.push(codePoint >>> 10 & 0x3FF | 0xD800);
+
         codePoint = 0xDC00 | codePoint & 0x3FF;
       }
 
       res.push(codePoint);
+
       i += bytesPerSequence;
     }
 
@@ -1907,39 +2285,48 @@
 
   function decodeCodePointsArray (codePoints) {
     var len = codePoints.length;
+
     if (len <= MAX_ARGUMENTS_LENGTH) {
       return String.fromCharCode.apply(String, codePoints) // avoid extra slice()
     }
 
     // Decode in chunks to avoid "call stack size exceeded".
     var res = '';
+
     var i = 0;
+
     while (i < len) {
       res += String.fromCharCode.apply(
         String,
+
         codePoints.slice(i, i += MAX_ARGUMENTS_LENGTH)
       );
     }
+
     return res
   }
 
   function asciiSlice (buf, start, end) {
     var ret = '';
+
     end = Math.min(buf.length, end);
 
     for (var i = start; i < end; ++i) {
       ret += String.fromCharCode(buf[i] & 0x7F);
     }
+
     return ret
   }
 
   function latin1Slice (buf, start, end) {
     var ret = '';
+
     end = Math.min(buf.length, end);
 
     for (var i = start; i < end; ++i) {
       ret += String.fromCharCode(buf[i]);
     }
+
     return ret
   }
 
@@ -1947,31 +2334,40 @@
     var len = buf.length;
 
     if (!start || start < 0) start = 0;
+
     if (!end || end < 0 || end > len) end = len;
 
     var out = '';
+
     for (var i = start; i < end; ++i) {
       out += toHex(buf[i]);
     }
+
     return out
   }
 
   function utf16leSlice (buf, start, end) {
     var bytes = buf.slice(start, end);
+
     var res = '';
+
     for (var i = 0; i < bytes.length; i += 2) {
       res += String.fromCharCode(bytes[i] + bytes[i + 1] * 256);
     }
+
     return res
   }
 
   Buffer.prototype.slice = function slice (start, end) {
     var len = this.length;
+
     start = ~~start;
+
     end = end === undefined ? len : ~~end;
 
     if (start < 0) {
       start += len;
+
       if (start < 0) start = 0;
     } else if (start > len) {
       start = len;
@@ -1979,6 +2375,7 @@
 
     if (end < 0) {
       end += len;
+
       if (end < 0) end = 0;
     } else if (end > len) {
       end = len;
@@ -1987,12 +2384,16 @@
     if (end < start) end = start;
 
     var newBuf;
+
     if (Buffer.TYPED_ARRAY_SUPPORT) {
       newBuf = this.subarray(start, end);
+
       newBuf.__proto__ = Buffer.prototype;
     } else {
       var sliceLen = end - start;
+
       newBuf = new Buffer(sliceLen, undefined);
+
       for (var i = 0; i < sliceLen; ++i) {
         newBuf[i] = this[i + start];
       }
@@ -2006,17 +2407,23 @@
    */
   function checkOffset (offset, ext, length) {
     if ((offset % 1) !== 0 || offset < 0) throw new RangeError('offset is not uint')
+
     if (offset + ext > length) throw new RangeError('Trying to access beyond buffer length')
   }
 
   Buffer.prototype.readUIntLE = function readUIntLE (offset, byteLength, noAssert) {
     offset = offset | 0;
+
     byteLength = byteLength | 0;
+
     if (!noAssert) checkOffset(offset, byteLength, this.length);
 
     var val = this[offset];
+
     var mul = 1;
+
     var i = 0;
+
     while (++i < byteLength && (mul *= 0x100)) {
       val += this[offset + i] * mul;
     }
@@ -2026,13 +2433,17 @@
 
   Buffer.prototype.readUIntBE = function readUIntBE (offset, byteLength, noAssert) {
     offset = offset | 0;
+
     byteLength = byteLength | 0;
+
     if (!noAssert) {
       checkOffset(offset, byteLength, this.length);
     }
 
     var val = this[offset + --byteLength];
+
     var mul = 1;
+
     while (byteLength > 0 && (mul *= 0x100)) {
       val += this[offset + --byteLength] * mul;
     }
@@ -2042,16 +2453,19 @@
 
   Buffer.prototype.readUInt8 = function readUInt8 (offset, noAssert) {
     if (!noAssert) checkOffset(offset, 1, this.length);
+
     return this[offset]
   };
 
   Buffer.prototype.readUInt16LE = function readUInt16LE (offset, noAssert) {
     if (!noAssert) checkOffset(offset, 2, this.length);
+
     return this[offset] | (this[offset + 1] << 8)
   };
 
   Buffer.prototype.readUInt16BE = function readUInt16BE (offset, noAssert) {
     if (!noAssert) checkOffset(offset, 2, this.length);
+
     return (this[offset] << 8) | this[offset + 1]
   };
 
@@ -2075,15 +2489,21 @@
 
   Buffer.prototype.readIntLE = function readIntLE (offset, byteLength, noAssert) {
     offset = offset | 0;
+
     byteLength = byteLength | 0;
+
     if (!noAssert) checkOffset(offset, byteLength, this.length);
 
     var val = this[offset];
+
     var mul = 1;
+
     var i = 0;
+
     while (++i < byteLength && (mul *= 0x100)) {
       val += this[offset + i] * mul;
     }
+
     mul *= 0x80;
 
     if (val >= mul) val -= Math.pow(2, 8 * byteLength);
@@ -2093,15 +2513,21 @@
 
   Buffer.prototype.readIntBE = function readIntBE (offset, byteLength, noAssert) {
     offset = offset | 0;
+
     byteLength = byteLength | 0;
+
     if (!noAssert) checkOffset(offset, byteLength, this.length);
 
     var i = byteLength;
+
     var mul = 1;
+
     var val = this[offset + --i];
+
     while (i > 0 && (mul *= 0x100)) {
       val += this[offset + --i] * mul;
     }
+
     mul *= 0x80;
 
     if (val >= mul) val -= Math.pow(2, 8 * byteLength);
@@ -2111,19 +2537,25 @@
 
   Buffer.prototype.readInt8 = function readInt8 (offset, noAssert) {
     if (!noAssert) checkOffset(offset, 1, this.length);
+
     if (!(this[offset] & 0x80)) return (this[offset])
+
     return ((0xff - this[offset] + 1) * -1)
   };
 
   Buffer.prototype.readInt16LE = function readInt16LE (offset, noAssert) {
     if (!noAssert) checkOffset(offset, 2, this.length);
+
     var val = this[offset] | (this[offset + 1] << 8);
+
     return (val & 0x8000) ? val | 0xFFFF0000 : val
   };
 
   Buffer.prototype.readInt16BE = function readInt16BE (offset, noAssert) {
     if (!noAssert) checkOffset(offset, 2, this.length);
+
     var val = this[offset + 1] | (this[offset] << 8);
+
     return (val & 0x8000) ? val | 0xFFFF0000 : val
   };
 
@@ -2147,42 +2579,55 @@
 
   Buffer.prototype.readFloatLE = function readFloatLE (offset, noAssert) {
     if (!noAssert) checkOffset(offset, 4, this.length);
+
     return read(this, offset, true, 23, 4)
   };
 
   Buffer.prototype.readFloatBE = function readFloatBE (offset, noAssert) {
     if (!noAssert) checkOffset(offset, 4, this.length);
+
     return read(this, offset, false, 23, 4)
   };
 
   Buffer.prototype.readDoubleLE = function readDoubleLE (offset, noAssert) {
     if (!noAssert) checkOffset(offset, 8, this.length);
+
     return read(this, offset, true, 52, 8)
   };
 
   Buffer.prototype.readDoubleBE = function readDoubleBE (offset, noAssert) {
     if (!noAssert) checkOffset(offset, 8, this.length);
+
     return read(this, offset, false, 52, 8)
   };
 
   function checkInt (buf, value, offset, ext, max, min) {
     if (!internalIsBuffer(buf)) throw new TypeError('"buffer" argument must be a Buffer instance')
+
     if (value > max || value < min) throw new RangeError('"value" argument is out of bounds')
+
     if (offset + ext > buf.length) throw new RangeError('Index out of range')
   }
 
   Buffer.prototype.writeUIntLE = function writeUIntLE (value, offset, byteLength, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     byteLength = byteLength | 0;
+
     if (!noAssert) {
       var maxBytes = Math.pow(2, 8 * byteLength) - 1;
+
       checkInt(this, value, offset, byteLength, maxBytes, 0);
     }
 
     var mul = 1;
+
     var i = 0;
+
     this[offset] = value & 0xFF;
+
     while (++i < byteLength && (mul *= 0x100)) {
       this[offset + i] = (value / mul) & 0xFF;
     }
@@ -2192,16 +2637,23 @@
 
   Buffer.prototype.writeUIntBE = function writeUIntBE (value, offset, byteLength, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     byteLength = byteLength | 0;
+
     if (!noAssert) {
       var maxBytes = Math.pow(2, 8 * byteLength) - 1;
+
       checkInt(this, value, offset, byteLength, maxBytes, 0);
     }
 
     var i = byteLength - 1;
+
     var mul = 1;
+
     this[offset + i] = value & 0xFF;
+
     while (--i >= 0 && (mul *= 0x100)) {
       this[offset + i] = (value / mul) & 0xFF;
     }
@@ -2211,15 +2663,21 @@
 
   Buffer.prototype.writeUInt8 = function writeUInt8 (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt(this, value, offset, 1, 0xff, 0);
+
     if (!Buffer.TYPED_ARRAY_SUPPORT) value = Math.floor(value);
+
     this[offset] = (value & 0xff);
+
     return offset + 1
   };
 
   function objectWriteUInt16 (buf, value, offset, littleEndian) {
     if (value < 0) value = 0xffff + value + 1;
+
     for (var i = 0, j = Math.min(buf.length - offset, 2); i < j; ++i) {
       buf[offset + i] = (value & (0xff << (8 * (littleEndian ? i : 1 - i)))) >>>
         (littleEndian ? i : 1 - i) * 8;
@@ -2228,32 +2686,43 @@
 
   Buffer.prototype.writeUInt16LE = function writeUInt16LE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt(this, value, offset, 2, 0xffff, 0);
+
     if (Buffer.TYPED_ARRAY_SUPPORT) {
       this[offset] = (value & 0xff);
+
       this[offset + 1] = (value >>> 8);
     } else {
       objectWriteUInt16(this, value, offset, true);
     }
+
     return offset + 2
   };
 
   Buffer.prototype.writeUInt16BE = function writeUInt16BE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt(this, value, offset, 2, 0xffff, 0);
+
     if (Buffer.TYPED_ARRAY_SUPPORT) {
       this[offset] = (value >>> 8);
+
       this[offset + 1] = (value & 0xff);
     } else {
       objectWriteUInt16(this, value, offset, false);
     }
+
     return offset + 2
   };
 
   function objectWriteUInt32 (buf, value, offset, littleEndian) {
     if (value < 0) value = 0xffffffff + value + 1;
+
     for (var i = 0, j = Math.min(buf.length - offset, 4); i < j; ++i) {
       buf[offset + i] = (value >>> (littleEndian ? i : 3 - i) * 8) & 0xff;
     }
@@ -2261,37 +2730,53 @@
 
   Buffer.prototype.writeUInt32LE = function writeUInt32LE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt(this, value, offset, 4, 0xffffffff, 0);
+
     if (Buffer.TYPED_ARRAY_SUPPORT) {
       this[offset + 3] = (value >>> 24);
+
       this[offset + 2] = (value >>> 16);
+
       this[offset + 1] = (value >>> 8);
+
       this[offset] = (value & 0xff);
     } else {
       objectWriteUInt32(this, value, offset, true);
     }
+
     return offset + 4
   };
 
   Buffer.prototype.writeUInt32BE = function writeUInt32BE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt(this, value, offset, 4, 0xffffffff, 0);
+
     if (Buffer.TYPED_ARRAY_SUPPORT) {
       this[offset] = (value >>> 24);
+
       this[offset + 1] = (value >>> 16);
+
       this[offset + 2] = (value >>> 8);
+
       this[offset + 3] = (value & 0xff);
     } else {
       objectWriteUInt32(this, value, offset, false);
     }
+
     return offset + 4
   };
 
   Buffer.prototype.writeIntLE = function writeIntLE (value, offset, byteLength, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) {
       var limit = Math.pow(2, 8 * byteLength - 1);
 
@@ -2299,13 +2784,18 @@
     }
 
     var i = 0;
+
     var mul = 1;
+
     var sub = 0;
+
     this[offset] = value & 0xFF;
+
     while (++i < byteLength && (mul *= 0x100)) {
       if (value < 0 && sub === 0 && this[offset + i - 1] !== 0) {
         sub = 1;
       }
+
       this[offset + i] = ((value / mul) >> 0) - sub & 0xFF;
     }
 
@@ -2314,7 +2804,9 @@
 
   Buffer.prototype.writeIntBE = function writeIntBE (value, offset, byteLength, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) {
       var limit = Math.pow(2, 8 * byteLength - 1);
 
@@ -2322,13 +2814,18 @@
     }
 
     var i = byteLength - 1;
+
     var mul = 1;
+
     var sub = 0;
+
     this[offset + i] = value & 0xFF;
+
     while (--i >= 0 && (mul *= 0x100)) {
       if (value < 0 && sub === 0 && this[offset + i + 1] !== 0) {
         sub = 1;
       }
+
       this[offset + i] = ((value / mul) >> 0) - sub & 0xFF;
     }
 
@@ -2337,73 +2834,105 @@
 
   Buffer.prototype.writeInt8 = function writeInt8 (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt(this, value, offset, 1, 0x7f, -128);
+
     if (!Buffer.TYPED_ARRAY_SUPPORT) value = Math.floor(value);
+
     if (value < 0) value = 0xff + value + 1;
+
     this[offset] = (value & 0xff);
+
     return offset + 1
   };
 
   Buffer.prototype.writeInt16LE = function writeInt16LE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt(this, value, offset, 2, 0x7fff, -32768);
+
     if (Buffer.TYPED_ARRAY_SUPPORT) {
       this[offset] = (value & 0xff);
+
       this[offset + 1] = (value >>> 8);
     } else {
       objectWriteUInt16(this, value, offset, true);
     }
+
     return offset + 2
   };
 
   Buffer.prototype.writeInt16BE = function writeInt16BE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt(this, value, offset, 2, 0x7fff, -32768);
+
     if (Buffer.TYPED_ARRAY_SUPPORT) {
       this[offset] = (value >>> 8);
+
       this[offset + 1] = (value & 0xff);
     } else {
       objectWriteUInt16(this, value, offset, false);
     }
+
     return offset + 2
   };
 
   Buffer.prototype.writeInt32LE = function writeInt32LE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt(this, value, offset, 4, 0x7fffffff, -2147483648);
+
     if (Buffer.TYPED_ARRAY_SUPPORT) {
       this[offset] = (value & 0xff);
+
       this[offset + 1] = (value >>> 8);
+
       this[offset + 2] = (value >>> 16);
+
       this[offset + 3] = (value >>> 24);
     } else {
       objectWriteUInt32(this, value, offset, true);
     }
+
     return offset + 4
   };
 
   Buffer.prototype.writeInt32BE = function writeInt32BE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt(this, value, offset, 4, 0x7fffffff, -2147483648);
+
     if (value < 0) value = 0xffffffff + value + 1;
+
     if (Buffer.TYPED_ARRAY_SUPPORT) {
       this[offset] = (value >>> 24);
+
       this[offset + 1] = (value >>> 16);
+
       this[offset + 2] = (value >>> 8);
+
       this[offset + 3] = (value & 0xff);
     } else {
       objectWriteUInt32(this, value, offset, false);
     }
+
     return offset + 4
   };
 
   function checkIEEE754 (buf, value, offset, ext, max, min) {
     if (offset + ext > buf.length) throw new RangeError('Index out of range')
+
     if (offset < 0) throw new RangeError('Index out of range')
   }
 
@@ -2411,7 +2940,9 @@
     if (!noAssert) {
       checkIEEE754(buf, value, offset, 4);
     }
+
     write(buf, value, offset, littleEndian, 23, 4);
+
     return offset + 4
   }
 
@@ -2427,7 +2958,9 @@
     if (!noAssert) {
       checkIEEE754(buf, value, offset, 8);
     }
+
     write(buf, value, offset, littleEndian, 52, 8);
+
     return offset + 8
   }
 
@@ -2442,9 +2975,13 @@
   // copy(targetBuffer, targetStart=0, sourceStart=0, sourceEnd=buffer.length)
   Buffer.prototype.copy = function copy (target, targetStart, start, end) {
     if (!start) start = 0;
+
     if (!end && end !== 0) end = this.length;
+
     if (targetStart >= target.length) targetStart = target.length;
+
     if (!targetStart) targetStart = 0;
+
     if (end > 0 && end < start) end = start;
 
     // Copy 0 bytes; we're done
@@ -2455,16 +2992,20 @@
     if (targetStart < 0) {
       throw new RangeError('targetStart out of bounds')
     }
+
     if (start < 0 || start >= this.length) throw new RangeError('sourceStart out of bounds')
+
     if (end < 0) throw new RangeError('sourceEnd out of bounds')
 
     // Are we oob?
     if (end > this.length) end = this.length;
+
     if (target.length - targetStart < end - start) {
       end = target.length - targetStart + start;
     }
 
     var len = end - start;
+
     var i;
 
     if (this === target && start < targetStart && targetStart < end) {
@@ -2480,7 +3021,9 @@
     } else {
       Uint8Array.prototype.set.call(
         target,
+
         this.subarray(start, start + len),
+
         targetStart
       );
     }
@@ -2497,21 +3040,28 @@
     if (typeof val === 'string') {
       if (typeof start === 'string') {
         encoding = start;
+
         start = 0;
+
         end = this.length;
       } else if (typeof end === 'string') {
         encoding = end;
+
         end = this.length;
       }
+
       if (val.length === 1) {
         var code = val.charCodeAt(0);
+
         if (code < 256) {
           val = code;
         }
       }
+
       if (encoding !== undefined && typeof encoding !== 'string') {
         throw new TypeError('encoding must be a string')
       }
+
       if (typeof encoding === 'string' && !Buffer.isEncoding(encoding)) {
         throw new TypeError('Unknown encoding: ' + encoding)
       }
@@ -2529,20 +3079,25 @@
     }
 
     start = start >>> 0;
+
     end = end === undefined ? this.length : end >>> 0;
 
     if (!val) val = 0;
 
     var i;
+
     if (typeof val === 'number') {
       for (i = start; i < end; ++i) {
         this[i] = val;
       }
     } else {
       var bytes = internalIsBuffer(val)
+
         ? val
         : utf8ToBytes(new Buffer(val, encoding).toString());
+
       var len = bytes.length;
+
       for (i = 0; i < end - start; ++i) {
         this[i + start] = bytes[i % len];
       }
@@ -2559,30 +3114,38 @@
   function base64clean (str) {
     // Node strips out invalid characters like \n and \t from the string, base64-js does not
     str = stringtrim(str).replace(INVALID_BASE64_RE, '');
+
     // Node converts strings with length < 2 to ''
     if (str.length < 2) return ''
     // Node allows for non-padded base64 strings (missing trailing ===), base64-js does not
     while (str.length % 4 !== 0) {
       str = str + '=';
     }
+
     return str
   }
 
   function stringtrim (str) {
     if (str.trim) return str.trim()
+
     return str.replace(/^\s+|\s+$/g, '')
   }
 
   function toHex (n) {
     if (n < 16) return '0' + n.toString(16)
+
     return n.toString(16)
   }
 
   function utf8ToBytes (string, units) {
     units = units || Infinity;
+
     var codePoint;
+
     var length = string.length;
+
     var leadSurrogate = null;
+
     var bytes = [];
 
     for (var i = 0; i < length; ++i) {
@@ -2596,10 +3159,12 @@
           if (codePoint > 0xDBFF) {
             // unexpected trail
             if ((units -= 3) > -1) bytes.push(0xEF, 0xBF, 0xBD);
+
             continue
           } else if (i + 1 === length) {
             // unpaired lead
             if ((units -= 3) > -1) bytes.push(0xEF, 0xBF, 0xBD);
+
             continue
           }
 
@@ -2612,7 +3177,9 @@
         // 2 leads in a row
         if (codePoint < 0xDC00) {
           if ((units -= 3) > -1) bytes.push(0xEF, 0xBF, 0xBD);
+
           leadSurrogate = codePoint;
+
           continue
         }
 
@@ -2633,21 +3200,27 @@
         if ((units -= 2) < 0) break
         bytes.push(
           codePoint >> 0x6 | 0xC0,
+
           codePoint & 0x3F | 0x80
         );
       } else if (codePoint < 0x10000) {
         if ((units -= 3) < 0) break
         bytes.push(
           codePoint >> 0xC | 0xE0,
+
           codePoint >> 0x6 & 0x3F | 0x80,
+
           codePoint & 0x3F | 0x80
         );
       } else if (codePoint < 0x110000) {
         if ((units -= 4) < 0) break
         bytes.push(
           codePoint >> 0x12 | 0xF0,
+
           codePoint >> 0xC & 0x3F | 0x80,
+
           codePoint >> 0x6 & 0x3F | 0x80,
+
           codePoint & 0x3F | 0x80
         );
       } else {
@@ -2660,23 +3233,31 @@
 
   function asciiToBytes (str) {
     var byteArray = [];
+
     for (var i = 0; i < str.length; ++i) {
       // Node's code seems to be doing this and not & 0x7F..
       byteArray.push(str.charCodeAt(i) & 0xFF);
     }
+
     return byteArray
   }
 
   function utf16leToBytes (str, units) {
     var c, hi, lo;
+
     var byteArray = [];
+
     for (var i = 0; i < str.length; ++i) {
       if ((units -= 2) < 0) break
 
       c = str.charCodeAt(i);
+
       hi = c >> 8;
+
       lo = c % 256;
+
       byteArray.push(lo);
+
       byteArray.push(hi);
     }
 
@@ -2693,6 +3274,7 @@
       if ((i + offset >= dst.length) || (i >= src.length)) break
       dst[i + offset] = src[i];
     }
+
     return i
   }
 
@@ -2722,21 +3304,26 @@
     inherits = function inherits(ctor, superCtor) {
       // implementation from standard node.js 'util' module
       ctor.super_ = superCtor;
+
       ctor.prototype = Object.create(superCtor.prototype, {
         constructor: {
-          value: ctor,
+          configurable: true,
           enumerable: false,
-          writable: true,
-          configurable: true
+          value: ctor,
+          writable: true
         }
       });
     };
   } else {
     inherits = function inherits(ctor, superCtor) {
       ctor.super_ = superCtor;
+
       var TempCtor = function () {};
+
       TempCtor.prototype = superCtor.prototype;
+
       ctor.prototype = new TempCtor();
+
       ctor.prototype.constructor = ctor;
     };
   }
@@ -2744,10 +3331,13 @@
   var getOwnPropertyDescriptors = Object.getOwnPropertyDescriptors ||
     function getOwnPropertyDescriptors(obj) {
       var keys = Object.keys(obj);
+
       var descriptors = {};
+
       for (var i = 0; i < keys.length; i++) {
         descriptors[keys[i]] = Object.getOwnPropertyDescriptor(obj, keys[i]);
       }
+
       return descriptors;
     };
 
@@ -2755,31 +3345,42 @@
   function format(f) {
     if (!isString$2(f)) {
       var objects = [];
+
       for (var i = 0; i < arguments.length; i++) {
         objects.push(inspect(arguments[i]));
       }
+
       return objects.join(' ');
     }
 
     var i = 1;
+
     var args = arguments;
+
     var len = args.length;
+
     var str = String(f).replace(formatRegExp, function(x) {
       if (x === '%%') return '%';
+
       if (i >= len) return x;
+
       switch (x) {
         case '%s': return String(args[i++]);
+
         case '%d': return Number(args[i++]);
+
         case '%j':
           try {
             return JSON.stringify(args[i++]);
           } catch (_) {
             return '[Circular]';
           }
+
         default:
           return x;
       }
     });
+
     for (var x = args[i]; i < len; x = args[++i]) {
       if (isNull(x) || !isObject(x)) {
         str += ' ' + x;
@@ -2787,6 +3388,7 @@
         str += ' ' + inspect(x);
       }
     }
+
     return str;
   }
 
@@ -2806,6 +3408,7 @@
     }
 
     var warned = false;
+
     function deprecated() {
       if (!warned) {
         if (browser$1$1.throwDeprecation) {
@@ -2815,8 +3418,10 @@
         } else {
           console.error(msg);
         }
+
         warned = true;
       }
+
       return fn.apply(this, arguments);
     }
 
@@ -2827,19 +3432,25 @@
   var debugEnviron;
   function debuglog(set) {
     if (isUndefined(debugEnviron))
+
       debugEnviron = browser$1$1.env.NODE_DEBUG || '';
+
     set = set.toUpperCase();
+
     if (!debugs[set]) {
       if (new RegExp('\\b' + set + '\\b', 'i').test(debugEnviron)) {
         var pid = 0;
+
         debugs[set] = function() {
           var msg = format.apply(null, arguments);
+
           console.error('%s %d: %s', set, pid, msg);
         };
       } else {
         debugs[set] = function() {};
       }
     }
+
     return debugs[set];
   }
 
@@ -2857,9 +3468,12 @@
       seen: [],
       stylize: stylizeNoColor
     };
+
     // legacy...
     if (arguments.length >= 3) ctx.depth = arguments[2];
+
     if (arguments.length >= 4) ctx.colors = arguments[3];
+
     if (isBoolean(opts)) {
       // legacy...
       ctx.showHidden = opts;
@@ -2867,43 +3481,49 @@
       // got an "options" object
       _extend(ctx, opts);
     }
+
     // set default options
     if (isUndefined(ctx.showHidden)) ctx.showHidden = false;
+
     if (isUndefined(ctx.depth)) ctx.depth = 2;
+
     if (isUndefined(ctx.colors)) ctx.colors = false;
+
     if (isUndefined(ctx.customInspect)) ctx.customInspect = true;
+
     if (ctx.colors) ctx.stylize = stylizeWithColor;
+
     return formatValue(ctx, obj, ctx.depth);
   }
 
   // http://en.wikipedia.org/wiki/ANSI_escape_code#graphics
   inspect.colors = {
-    'bold' : [1, 22],
-    'italic' : [3, 23],
-    'underline' : [4, 24],
-    'inverse' : [7, 27],
-    'white' : [37, 39],
-    'grey' : [90, 39],
     'black' : [30, 39],
     'blue' : [34, 39],
+    'bold' : [1, 22],
     'cyan' : [36, 39],
     'green' : [32, 39],
+    'grey' : [90, 39],
+    'inverse' : [7, 27],
+    'italic' : [3, 23],
     'magenta' : [35, 39],
     'red' : [31, 39],
+    'underline' : [4, 24],
+    'white' : [37, 39],
     'yellow' : [33, 39]
   };
 
   // Don't use 'blue' not visible on cmd.exe
   inspect.styles = {
-    'special': 'cyan',
-    'number': 'yellow',
     'boolean': 'yellow',
-    'undefined': 'grey',
-    'null': 'bold',
-    'string': 'green',
     'date': 'magenta',
+    'null': 'bold',
+    'number': 'yellow',
     // "name": intentionally not styling
-    'regexp': 'red'
+    'regexp': 'red',
+    'special': 'cyan',
+    'string': 'green',
+    'undefined': 'grey'
   };
 
 
@@ -2946,20 +3566,24 @@
         // Also filter out any prototype objects using the circular check.
         !(value.constructor && value.constructor.prototype === value)) {
       var ret = value.inspect(recurseTimes, ctx);
+
       if (!isString$2(ret)) {
         ret = formatValue(ctx, ret, recurseTimes);
       }
+
       return ret;
     }
 
     // Primitive types cannot have properties
     var primitive = formatPrimitive(ctx, value);
+
     if (primitive) {
       return primitive;
     }
 
     // Look up the keys of the object.
     var keys = Object.keys(value);
+
     var visibleKeys = arrayToHash(keys);
 
     if (ctx.showHidden) {
@@ -2977,14 +3601,18 @@
     if (keys.length === 0) {
       if (isFunction(value)) {
         var name = value.name ? ': ' + value.name : '';
+
         return ctx.stylize('[Function' + name + ']', 'special');
       }
+
       if (isRegExp(value)) {
         return ctx.stylize(RegExp.prototype.toString.call(value), 'regexp');
       }
+
       if (isDate(value)) {
         return ctx.stylize(Date.prototype.toString.call(value), 'date');
       }
+
       if (isError$1(value)) {
         return formatError(value);
       }
@@ -2995,12 +3623,14 @@
     // Make Array say that they are Array
     if (isArray(value)) {
       array = true;
+
       braces = ['[', ']'];
     }
 
     // Make functions say that they are functions
     if (isFunction(value)) {
       var n = value.name ? ': ' + value.name : '';
+
       base = ' [Function' + n + ']';
     }
 
@@ -3034,6 +3664,7 @@
     ctx.seen.push(value);
 
     var output;
+
     if (array) {
       output = formatArray(ctx, value, recurseTimes, visibleKeys, keys);
     } else {
@@ -3050,19 +3681,28 @@
 
   function formatPrimitive(ctx, value) {
     if (isUndefined(value))
+
       return ctx.stylize('undefined', 'undefined');
+
     if (isString$2(value)) {
       var simple = '\'' + JSON.stringify(value).replace(/^"|"$/g, '')
                                                .replace(/'/g, "\\'")
                                                .replace(/\\"/g, '"') + '\'';
+
       return ctx.stylize(simple, 'string');
     }
+
     if (isNumber(value))
+
       return ctx.stylize('' + value, 'number');
+
     if (isBoolean(value))
+
       return ctx.stylize('' + value, 'boolean');
+
     // For some reason typeof null is "object", so special case here.
     if (isNull(value))
+
       return ctx.stylize('null', 'null');
   }
 
@@ -3074,27 +3714,34 @@
 
   function formatArray(ctx, value, recurseTimes, visibleKeys, keys) {
     var output = [];
+
     for (var i = 0, l = value.length; i < l; ++i) {
       if (hasOwnProperty(value, String(i))) {
         output.push(formatProperty(ctx, value, recurseTimes, visibleKeys,
+
             String(i), true));
       } else {
         output.push('');
       }
     }
+
     keys.forEach(function(key) {
       if (!key.match(/^\d+$/)) {
         output.push(formatProperty(ctx, value, recurseTimes, visibleKeys,
+
             key, true));
       }
     });
+
     return output;
   }
 
 
   function formatProperty(ctx, value, recurseTimes, visibleKeys, key, array) {
     var name, str, desc;
+
     desc = Object.getOwnPropertyDescriptor(value, key) || { value: value[key] };
+
     if (desc.get) {
       if (desc.set) {
         str = ctx.stylize('[Getter/Setter]', 'special');
@@ -3106,9 +3753,11 @@
         str = ctx.stylize('[Setter]', 'special');
       }
     }
+
     if (!hasOwnProperty(visibleKeys, key)) {
       name = '[' + key + ']';
     }
+
     if (!str) {
       if (ctx.seen.indexOf(desc.value) < 0) {
         if (isNull(recurseTimes)) {
@@ -3116,6 +3765,7 @@
         } else {
           str = formatValue(ctx, desc.value, recurseTimes - 1);
         }
+
         if (str.indexOf('\n') > -1) {
           if (array) {
             str = str.split('\n').map(function(line) {
@@ -3131,18 +3781,23 @@
         str = ctx.stylize('[Circular]', 'special');
       }
     }
+
     if (isUndefined(name)) {
       if (array && key.match(/^\d+$/)) {
         return str;
       }
+
       name = JSON.stringify('' + key);
+
       if (name.match(/^"([a-zA-Z_][a-zA-Z_0-9]*)"$/)) {
         name = name.substr(1, name.length - 2);
+
         name = ctx.stylize(name, 'name');
       } else {
         name = name.replace(/'/g, "\\'")
                    .replace(/\\"/g, '"')
                    .replace(/(^"|"$)/g, "'");
+
         name = ctx.stylize(name, 'string');
       }
     }
@@ -3154,6 +3809,7 @@
   function reduceToSingleString(output, base, braces) {
     var length = output.reduce(function(prev, cur) {
       if (cur.indexOf('\n') >= 0) ;
+
       return prev + cur.replace(/\u001b\[\d\d?m/g, '').length + 1;
     }, 0);
 
@@ -3249,14 +3905,17 @@
 
 
   var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep',
+
                 'Oct', 'Nov', 'Dec'];
 
   // 26 Feb 16:19:34
   function timestamp() {
     var d = new Date();
+
     var time = [pad$1(d.getHours()),
                 pad$1(d.getMinutes()),
                 pad$1(d.getSeconds())].join(':');
+
     return [d.getDate(), months[d.getMonth()], time].join(' ');
   }
 
@@ -3271,10 +3930,13 @@
     if (!add || !isObject(add)) return origin;
 
     var keys = Object.keys(add);
+
     var i = keys.length;
+
     while (i--) {
       origin[keys[i]] = add[keys[i]];
     }
+
     return origin;
   }
   function hasOwnProperty(obj, prop) {
@@ -3285,30 +3947,38 @@
 
   function promisify(original) {
     if (typeof original !== 'function')
+
       throw new TypeError('The "original" argument must be of type Function');
 
     if (kCustomPromisifiedSymbol && original[kCustomPromisifiedSymbol]) {
       var fn = original[kCustomPromisifiedSymbol];
+
       if (typeof fn !== 'function') {
         throw new TypeError('The "util.promisify.custom" argument must be of type Function');
       }
+
       Object.defineProperty(fn, kCustomPromisifiedSymbol, {
-        value: fn, enumerable: false, writable: false, configurable: true
+        configurable: true, enumerable: false, value: fn, writable: false
       });
+
       return fn;
     }
 
     function fn() {
       var promiseResolve, promiseReject;
+
       var promise = new Promise(function (resolve, reject) {
         promiseResolve = resolve;
+
         promiseReject = reject;
       });
 
       var args = [];
+
       for (var i = 0; i < arguments.length; i++) {
         args.push(arguments[i]);
       }
+
       args.push(function (err, value) {
         if (err) {
           promiseReject(err);
@@ -3329,10 +3999,12 @@
     Object.setPrototypeOf(fn, Object.getPrototypeOf(original));
 
     if (kCustomPromisifiedSymbol) Object.defineProperty(fn, kCustomPromisifiedSymbol, {
-      value: fn, enumerable: false, writable: false, configurable: true
+      configurable: true, enumerable: false, value: fn, writable: false
     });
+
     return Object.defineProperties(
       fn,
+
       getOwnPropertyDescriptors(original)
     );
   }
@@ -3346,9 +4018,12 @@
     // "the promise rejected with null" or "the promise fulfilled with undefined".
     if (!reason) {
       var newReason = new Error('Promise was rejected with a falsy value');
+
       newReason.reason = reason;
+
       reason = newReason;
     }
+
     return cb(reason);
   }
 
@@ -3362,55 +4037,63 @@
     // and that the callback throwing will reject the promise.
     function callbackified() {
       var args = [];
+
       for (var i = 0; i < arguments.length; i++) {
         args.push(arguments[i]);
       }
 
       var maybeCb = args.pop();
+
       if (typeof maybeCb !== 'function') {
         throw new TypeError('The last argument must be of type Function');
       }
+
       var self = this;
+
       var cb = function() {
         return maybeCb.apply(self, arguments);
       };
+
       // In true node style we process the callback on `nextTick` with all the
       // implications (stack, `uncaughtException`, `async_hooks`)
       original.apply(this, args)
         .then(function(ret) { browser$1$1.nextTick(cb.bind(null, null, ret)); },
+
           function(rej) { browser$1$1.nextTick(callbackifyOnRejected.bind(null, rej, cb)); });
     }
 
     Object.setPrototypeOf(callbackified, Object.getPrototypeOf(original));
+
     Object.defineProperties(callbackified, getOwnPropertyDescriptors(original));
+
     return callbackified;
   }
 
   var util = {
-    inherits: inherits,
     _extend: _extend,
-    log: log,
-    isBuffer: isBuffer,
-    isPrimitive: isPrimitive,
-    isFunction: isFunction,
-    isError: isError$1,
-    isDate: isDate,
-    isObject: isObject,
-    isRegExp: isRegExp,
-    isUndefined: isUndefined,
-    isSymbol: isSymbol,
-    isString: isString$2,
-    isNumber: isNumber,
-    isNullOrUndefined: isNullOrUndefined,
-    isNull: isNull,
-    isBoolean: isBoolean,
-    isArray: isArray,
-    inspect: inspect,
+    callbackify: callbackify,
+    debuglog: debuglog,
     deprecate: deprecate,
     format: format,
-    debuglog: debuglog,
+    inherits: inherits,
+    inspect: inspect,
+    isArray: isArray,
+    isBoolean: isBoolean,
+    isBuffer: isBuffer,
+    isDate: isDate,
+    isError: isError$1,
+    isFunction: isFunction,
+    isNull: isNull,
+    isNullOrUndefined: isNullOrUndefined,
+    isNumber: isNumber,
+    isObject: isObject,
+    isPrimitive: isPrimitive,
+    isRegExp: isRegExp,
+    isString: isString$2,
+    isSymbol: isSymbol,
+    isUndefined: isUndefined,
+    log: log,
     promisify: promisify,
-    callbackify: callbackify,
   };
 
   var _polyfillNode_util = /*#__PURE__*/Object.freeze({
@@ -3444,41 +4127,57 @@
 
   function BufferList() {
     this.head = null;
+
     this.tail = null;
+
     this.length = 0;
   }
 
   BufferList.prototype.push = function (v) {
     var entry = { data: v, next: null };
+
     if (this.length > 0) this.tail.next = entry;else this.head = entry;
+
     this.tail = entry;
+
     ++this.length;
   };
 
   BufferList.prototype.unshift = function (v) {
     var entry = { data: v, next: this.head };
+
     if (this.length === 0) this.tail = entry;
+
     this.head = entry;
+
     ++this.length;
   };
 
   BufferList.prototype.shift = function () {
     if (this.length === 0) return;
+
     var ret = this.head.data;
+
     if (this.length === 1) this.head = this.tail = null;else this.head = this.head.next;
+
     --this.length;
+
     return ret;
   };
 
   BufferList.prototype.clear = function () {
     this.head = this.tail = null;
+
     this.length = 0;
   };
 
   BufferList.prototype.join = function (s) {
     if (this.length === 0) return '';
+
     var p = this.head;
+
     var ret = '' + p.data;
+
     while (p = p.next) {
       ret += s + p.data;
     }return ret;
@@ -3486,15 +4185,23 @@
 
   BufferList.prototype.concat = function (n) {
     if (this.length === 0) return Buffer.alloc(0);
+
     if (this.length === 1) return this.head.data;
+
     var ret = Buffer.allocUnsafe(n >>> 0);
+
     var p = this.head;
+
     var i = 0;
+
     while (p) {
       p.data.copy(ret, i);
+
       i += p.data.length;
+
       p = p.next;
     }
+
     return ret;
   };
 
@@ -3523,6 +4230,7 @@
     || function(encoding) {
          switch (encoding && encoding.toLowerCase()) {
            case 'hex': case 'utf8': case 'utf-8': case 'ascii': case 'binary': case 'base64': case 'ucs2': case 'ucs-2': case 'utf16le': case 'utf-16le': case 'raw': return true;
+
            default: return false;
          }
        };
@@ -3544,33 +4252,46 @@
   // points as used by CESU-8.
   function StringDecoder(encoding) {
     this.encoding = (encoding || 'utf8').toLowerCase().replace(/[-_]/, '');
+
     assertEncoding(encoding);
+
     switch (this.encoding) {
       case 'utf8':
         // CESU-8 represents each of Surrogate Pair by 3-bytes
         this.surrogateSize = 3;
+
         break;
+
       case 'ucs2':
       case 'utf16le':
         // UTF-16 represents each of Surrogate Pair by 2-bytes
         this.surrogateSize = 2;
+
         this.detectIncompleteChar = utf16DetectIncompleteChar;
+
         break;
+
       case 'base64':
         // Base-64 stores 3 bytes in 4 chars, and pads the remainder.
         this.surrogateSize = 3;
+
         this.detectIncompleteChar = base64DetectIncompleteChar;
+
         break;
+
       default:
         this.write = passThroughWrite;
+
         return;
     }
 
     // Enough space to store all bytes of a single character. UTF-8 needs 4
     // bytes, but CESU-8 may require up to 6 (3 bytes per surrogate).
     this.charBuffer = new Buffer(6);
+
     // Number of bytes received for the current incomplete multi-byte character.
     this.charReceived = 0;
+
     // Number of bytes expected for the current incomplete multi-byte character.
     this.charLength = 0;
   }
@@ -3586,6 +4307,7 @@
   // replacement character. See https://codereview.chromium.org/121173009/ .
   StringDecoder.prototype.write = function(buffer) {
     var charStr = '';
+
     // if our last write ended with an incomplete multibyte character
     while (this.charLength) {
       // determine how many remaining bytes this buffer has to offer for this char
@@ -3595,6 +4317,7 @@
 
       // add the new bytes to the char buffer
       buffer.copy(this.charBuffer, this.charReceived, 0, available);
+
       this.charReceived += available;
 
       if (this.charReceived < this.charLength) {
@@ -3610,17 +4333,22 @@
 
       // CESU-8: lead surrogate (D800-DBFF) is also the incomplete character
       var charCode = charStr.charCodeAt(charStr.length - 1);
+
       if (charCode >= 0xD800 && charCode <= 0xDBFF) {
         this.charLength += this.surrogateSize;
+
         charStr = '';
+
         continue;
       }
+
       this.charReceived = this.charLength = 0;
 
       // if there are no more bytes in this buffer, just emit our char
       if (buffer.length === 0) {
         return charStr;
       }
+
       break;
     }
 
@@ -3628,23 +4356,32 @@
     this.detectIncompleteChar(buffer);
 
     var end = buffer.length;
+
     if (this.charLength) {
       // buffer the incomplete character bytes we got
       buffer.copy(this.charBuffer, 0, buffer.length - this.charReceived, end);
+
       end -= this.charReceived;
     }
 
     charStr += buffer.toString(this.encoding, 0, end);
 
     var end = charStr.length - 1;
+
     var charCode = charStr.charCodeAt(end);
+
     // CESU-8: lead surrogate (D800-DBFF) is also the incomplete character
     if (charCode >= 0xD800 && charCode <= 0xDBFF) {
       var size = this.surrogateSize;
+
       this.charLength += size;
+
       this.charReceived += size;
+
       this.charBuffer.copy(this.charBuffer, size, 0, size);
+
       buffer.copy(this.charBuffer, 0, 0, size);
+
       return charStr.substring(0, end);
     }
 
@@ -3670,33 +4407,42 @@
       // 110XXXXX
       if (i == 1 && c >> 5 == 0x06) {
         this.charLength = 2;
+
         break;
       }
 
       // 1110XXXX
       if (i <= 2 && c >> 4 == 0x0E) {
         this.charLength = 3;
+
         break;
       }
 
       // 11110XXX
       if (i <= 3 && c >> 3 == 0x1E) {
         this.charLength = 4;
+
         break;
       }
     }
+
     this.charReceived = i;
   };
 
   StringDecoder.prototype.end = function(buffer) {
     var res = '';
+
     if (buffer && buffer.length)
+
       res = this.write(buffer);
 
     if (this.charReceived) {
       var cr = this.charReceived;
+
       var buf = this.charBuffer;
+
       var enc = this.encoding;
+
       res += buf.slice(0, cr).toString(enc);
     }
 
@@ -3709,11 +4455,13 @@
 
   function utf16DetectIncompleteChar(buffer) {
     this.charReceived = buffer.length % 2;
+
     this.charLength = this.charReceived ? 2 : 0;
   }
 
   function base64DetectIncompleteChar(buffer) {
     this.charReceived = buffer.length % 3;
+
     this.charLength = this.charReceived ? 3 : 0;
   }
 
@@ -3733,9 +4481,13 @@
       // to continue to work with older versions of Node.js that do not include
       // the prependListener() method. The goal is to eventually remove this hack.
       if (!emitter._events || !emitter._events[event])
+
         emitter.on(event, fn);
+
       else if (Array.isArray(emitter._events[event]))
+
         emitter._events[event].unshift(fn);
+
       else
         emitter._events[event] = [fn, emitter._events[event]];
     }
@@ -3756,7 +4508,9 @@
     // the point at which it stops calling _read() to fill the buffer
     // Note: 0 is a valid value, means "don't call _read preemptively ever"
     var hwm = options.highWaterMark;
+
     var defaultHwm = this.objectMode ? 16 : 16 * 1024;
+
     this.highWaterMark = hwm || hwm === 0 ? hwm : defaultHwm;
 
     // cast to ints.
@@ -3766,12 +4520,19 @@
     // linked list can remove elements from the beginning faster than
     // array.shift()
     this.buffer = new BufferList();
+
     this.length = 0;
+
     this.pipes = null;
+
     this.pipesCount = 0;
+
     this.flowing = null;
+
     this.ended = false;
+
     this.endEmitted = false;
+
     this.reading = false;
 
     // a flag to be able to tell if the onwrite cb is called immediately,
@@ -3783,8 +4544,11 @@
     // whenever we return null, then we set a flag to say
     // that we're awaiting a 'readable' event emission.
     this.needReadable = false;
+
     this.emittedReadable = false;
+
     this.readableListening = false;
+
     this.resumeScheduled = false;
 
     // Crypto is kind of old and crusty.  Historically, its default string
@@ -3803,9 +4567,12 @@
     this.readingMore = false;
 
     this.decoder = null;
+
     this.encoding = null;
+
     if (options.encoding) {
       this.decoder = new StringDecoder(options.encoding);
+
       this.encoding = options.encoding;
     }
   }
@@ -3832,8 +4599,10 @@
 
     if (!state.objectMode && typeof chunk === 'string') {
       encoding = encoding || state.defaultEncoding;
+
       if (encoding !== state.encoding) {
         chunk = Buffer.from(chunk, encoding);
+
         encoding = '';
       }
     }
@@ -3844,6 +4613,7 @@
   // Unshift should *always* be something directly out of read()
   Readable.prototype.unshift = function (chunk) {
     var state = this._readableState;
+
     return readableAddChunk(this, state, chunk, '', true);
   };
 
@@ -3853,22 +4623,28 @@
 
   function readableAddChunk(stream, state, chunk, encoding, addToFront) {
     var er = chunkInvalid(state, chunk);
+
     if (er) {
       stream.emit('error', er);
     } else if (chunk === null) {
       state.reading = false;
+
       onEofChunk(stream, state);
     } else if (state.objectMode || chunk && chunk.length > 0) {
       if (state.ended && !addToFront) {
         var e = new Error('stream.push() after EOF');
+
         stream.emit('error', e);
       } else if (state.endEmitted && addToFront) {
         var _e = new Error('stream.unshift() after end event');
+
         stream.emit('error', _e);
       } else {
         var skipAdd;
+
         if (state.decoder && !addToFront && !encoding) {
           chunk = state.decoder.write(chunk);
+
           skipAdd = !state.objectMode && chunk.length === 0;
         }
 
@@ -3880,10 +4656,12 @@
           // if we want the data now, just emit it.
           if (state.flowing && state.length === 0 && !state.sync) {
             stream.emit('data', chunk);
+
             stream.read(0);
           } else {
             // update the buffer info.
             state.length += state.objectMode ? 1 : chunk.length;
+
             if (addToFront) state.buffer.unshift(chunk);else state.buffer.push(chunk);
 
             if (state.needReadable) emitReadable(stream);
@@ -3913,7 +4691,9 @@
   // backwards compatibility.
   Readable.prototype.setEncoding = function (enc) {
     this._readableState.decoder = new StringDecoder(enc);
+
     this._readableState.encoding = enc;
+
     return this;
   };
 
@@ -3926,13 +4706,20 @@
       // Get the next highest power of 2 to prevent increasing hwm excessively in
       // tiny amounts
       n--;
+
       n |= n >>> 1;
+
       n |= n >>> 2;
+
       n |= n >>> 4;
+
       n |= n >>> 8;
+
       n |= n >>> 16;
+
       n++;
     }
+
     return n;
   }
 
@@ -3940,27 +4727,37 @@
   // changes to the function body.
   function howMuchToRead(n, state) {
     if (n <= 0 || state.length === 0 && state.ended) return 0;
+
     if (state.objectMode) return 1;
+
     if (n !== n) {
       // Only flow one buffer at a time
       if (state.flowing && state.length) return state.buffer.head.data.length;else return state.length;
     }
+
     // If we're asking for more than the current hwm, then raise the hwm.
     if (n > state.highWaterMark) state.highWaterMark = computeNewHighWaterMark(n);
+
     if (n <= state.length) return n;
+
     // Don't have enough
     if (!state.ended) {
       state.needReadable = true;
+
       return 0;
     }
+
     return state.length;
   }
 
   // you can override either this method, or the async _read(n) below.
   Readable.prototype.read = function (n) {
     debug$3('read', n);
+
     n = parseInt(n, 10);
+
     var state = this._readableState;
+
     var nOrig = n;
 
     if (n !== 0) state.emittedReadable = false;
@@ -3970,7 +4767,9 @@
     // the 'readable' event and move on.
     if (n === 0 && state.needReadable && (state.length >= state.highWaterMark || state.ended)) {
       debug$3('read: emitReadable', state.length, state.ended);
+
       if (state.length === 0 && state.ended) endReadable(this);else emitReadable(this);
+
       return null;
     }
 
@@ -3979,6 +4778,7 @@
     // if we've ended, and we're now clear, then finish it up.
     if (n === 0 && state.ended) {
       if (state.length === 0) endReadable(this);
+
       return null;
     }
 
@@ -4006,11 +4806,13 @@
 
     // if we need a readable event, then we need to do some reading.
     var doRead = state.needReadable;
+
     debug$3('need readable', doRead);
 
     // if we currently have less than the highWaterMark, then also read some
     if (state.length === 0 || state.length - n < state.highWaterMark) {
       doRead = true;
+
       debug$3('length less than watermark', doRead);
     }
 
@@ -4018,26 +4820,35 @@
     // reading, then it's unnecessary.
     if (state.ended || state.reading) {
       doRead = false;
+
       debug$3('reading or ended', doRead);
     } else if (doRead) {
       debug$3('do read');
+
       state.reading = true;
+
       state.sync = true;
+
       // if the length is currently zero, then we *need* a readable event.
       if (state.length === 0) state.needReadable = true;
+
       // call internal read method
       this._read(state.highWaterMark);
+
       state.sync = false;
+
       // If _read pushed data synchronously, then `reading` will be false,
       // and we need to re-evaluate how much data we can return to the user.
       if (!state.reading) n = howMuchToRead(nOrig, state);
     }
 
     var ret;
+
     if (n > 0) ret = fromList(n, state);else ret = null;
 
     if (ret === null) {
       state.needReadable = true;
+
       n = 0;
     } else {
       state.length -= n;
@@ -4059,21 +4870,27 @@
 
   function chunkInvalid(state, chunk) {
     var er = null;
+
     if (!Buffer.isBuffer(chunk) && typeof chunk !== 'string' && chunk !== null && chunk !== undefined && !state.objectMode) {
       er = new TypeError('Invalid non-string/buffer chunk');
     }
+
     return er;
   }
 
   function onEofChunk(stream, state) {
     if (state.ended) return;
+
     if (state.decoder) {
       var chunk = state.decoder.end();
+
       if (chunk && chunk.length) {
         state.buffer.push(chunk);
+
         state.length += state.objectMode ? 1 : chunk.length;
       }
     }
+
     state.ended = true;
 
     // emit 'readable' now to make sure it gets picked up.
@@ -4085,17 +4902,23 @@
   // a nextTick recursion warning, but that's not so bad.
   function emitReadable(stream) {
     var state = stream._readableState;
+
     state.needReadable = false;
+
     if (!state.emittedReadable) {
       debug$3('emitReadable', state.flowing);
+
       state.emittedReadable = true;
+
       if (state.sync) nextTick(emitReadable_, stream);else emitReadable_(stream);
     }
   }
 
   function emitReadable_(stream) {
     debug$3('emit readable');
+
     stream.emit('readable');
+
     flow(stream);
   }
 
@@ -4108,19 +4931,25 @@
   function maybeReadMore(stream, state) {
     if (!state.readingMore) {
       state.readingMore = true;
+
       nextTick(maybeReadMore_, stream, state);
     }
   }
 
   function maybeReadMore_(stream, state) {
     var len = state.length;
+
     while (!state.reading && !state.flowing && !state.ended && state.length < state.highWaterMark) {
       debug$3('maybeReadMore read 0');
+
       stream.read(0);
+
       if (len === state.length)
+
         // didn't get any data, stop spinning.
         break;else len = state.length;
     }
+
     state.readingMore = false;
   }
 
@@ -4134,30 +4963,41 @@
 
   Readable.prototype.pipe = function (dest, pipeOpts) {
     var src = this;
+
     var state = this._readableState;
 
     switch (state.pipesCount) {
       case 0:
         state.pipes = dest;
+
         break;
+
       case 1:
         state.pipes = [state.pipes, dest];
+
         break;
+
       default:
         state.pipes.push(dest);
+
         break;
     }
+
     state.pipesCount += 1;
+
     debug$3('pipe count=%d opts=%j', state.pipesCount, pipeOpts);
 
     var doEnd = (!pipeOpts || pipeOpts.end !== false);
 
     var endFn = doEnd ? onend : cleanup;
+
     if (state.endEmitted) nextTick(endFn);else src.once('end', endFn);
 
     dest.on('unpipe', onunpipe);
+
     function onunpipe(readable) {
       debug$3('onunpipe');
+
       if (readable === src) {
         cleanup();
       }
@@ -4165,6 +5005,7 @@
 
     function onend() {
       debug$3('onend');
+
       dest.end();
     }
 
@@ -4173,19 +5014,29 @@
     // handler in flow(), but adding and removing repeatedly is
     // too slow.
     var ondrain = pipeOnDrain(src);
+
     dest.on('drain', ondrain);
 
     var cleanedUp = false;
+
     function cleanup() {
       debug$3('cleanup');
+
       // cleanup event handlers once the pipe is broken
       dest.removeListener('close', onclose);
+
       dest.removeListener('finish', onfinish);
+
       dest.removeListener('drain', ondrain);
+
       dest.removeListener('error', onerror);
+
       dest.removeListener('unpipe', onunpipe);
+
       src.removeListener('end', onend);
+
       src.removeListener('end', cleanup);
+
       src.removeListener('data', ondata);
 
       cleanedUp = true;
@@ -4203,11 +5054,16 @@
     // dest will only emit one 'drain' event for the multiple writes.
     // => Introduce a guard on increasing awaitDrain.
     var increasedAwaitDrain = false;
+
     src.on('data', ondata);
+
     function ondata(chunk) {
       debug$3('ondata');
+
       increasedAwaitDrain = false;
+
       var ret = dest.write(chunk);
+
       if (false === ret && !increasedAwaitDrain) {
         // If the user unpiped during `dest.write()`, it is possible
         // to get stuck in a permanently paused state if that write
@@ -4215,9 +5071,12 @@
         // => Check whether `dest` is still a piping destination.
         if ((state.pipesCount === 1 && state.pipes === dest || state.pipesCount > 1 && indexOf(state.pipes, dest) !== -1) && !cleanedUp) {
           debug$3('false write response, pause', src._readableState.awaitDrain);
+
           src._readableState.awaitDrain++;
+
           increasedAwaitDrain = true;
         }
+
         src.pause();
       }
     }
@@ -4226,8 +5085,11 @@
     // however, don't suppress the throwing behavior for this.
     function onerror(er) {
       debug$3('onerror', er);
+
       unpipe();
+
       dest.removeListener('error', onerror);
+
       if (listenerCount(dest, 'error') === 0) dest.emit('error', er);
     }
 
@@ -4237,18 +5099,25 @@
     // Both close and finish should trigger unpipe, but only once.
     function onclose() {
       dest.removeListener('finish', onfinish);
+
       unpipe();
     }
+
     dest.once('close', onclose);
+
     function onfinish() {
       debug$3('onfinish');
+
       dest.removeListener('close', onclose);
+
       unpipe();
     }
+
     dest.once('finish', onfinish);
 
     function unpipe() {
       debug$3('unpipe');
+
       src.unpipe(dest);
     }
 
@@ -4258,6 +5127,7 @@
     // start the flow if it hasn't been started already.
     if (!state.flowing) {
       debug$3('pipe resume');
+
       src.resume();
     }
 
@@ -4267,10 +5137,14 @@
   function pipeOnDrain(src) {
     return function () {
       var state = src._readableState;
+
       debug$3('pipeOnDrain', state.awaitDrain);
+
       if (state.awaitDrain) state.awaitDrain--;
+
       if (state.awaitDrain === 0 && src.listeners('data').length) {
         state.flowing = true;
+
         flow(src);
       }
     };
@@ -4291,9 +5165,13 @@
 
       // got a match.
       state.pipes = null;
+
       state.pipesCount = 0;
+
       state.flowing = false;
+
       if (dest) dest.emit('unpipe', this);
+
       return this;
     }
 
@@ -4302,9 +5180,13 @@
     if (!dest) {
       // remove all.
       var dests = state.pipes;
+
       var len = state.pipesCount;
+
       state.pipes = null;
+
       state.pipesCount = 0;
+
       state.flowing = false;
 
       for (var _i = 0; _i < len; _i++) {
@@ -4314,10 +5196,13 @@
 
     // try to find the right one.
     var i = indexOf(state.pipes, dest);
+
     if (i === -1) return this;
 
     state.pipes.splice(i, 1);
+
     state.pipesCount -= 1;
+
     if (state.pipesCount === 1) state.pipes = state.pipes[0];
 
     dest.emit('unpipe', this);
@@ -4335,9 +5220,12 @@
       if (this._readableState.flowing !== false) this.resume();
     } else if (ev === 'readable') {
       var state = this._readableState;
+
       if (!state.endEmitted && !state.readableListening) {
         state.readableListening = state.needReadable = true;
+
         state.emittedReadable = false;
+
         if (!state.reading) {
           nextTick(nReadingNextTick, this);
         } else if (state.length) {
@@ -4352,6 +5240,7 @@
 
   function nReadingNextTick(self) {
     debug$3('readable nexttick read 0');
+
     self.read(0);
   }
 
@@ -4359,17 +5248,22 @@
   // If the user uses them, then switch into old mode.
   Readable.prototype.resume = function () {
     var state = this._readableState;
+
     if (!state.flowing) {
       debug$3('resume');
+
       state.flowing = true;
+
       resume(this, state);
     }
+
     return this;
   };
 
   function resume(stream, state) {
     if (!state.resumeScheduled) {
       state.resumeScheduled = true;
+
       nextTick(resume_, stream, state);
     }
   }
@@ -4377,29 +5271,40 @@
   function resume_(stream, state) {
     if (!state.reading) {
       debug$3('resume read 0');
+
       stream.read(0);
     }
 
     state.resumeScheduled = false;
+
     state.awaitDrain = 0;
+
     stream.emit('resume');
+
     flow(stream);
+
     if (state.flowing && !state.reading) stream.read(0);
   }
 
   Readable.prototype.pause = function () {
     debug$3('call pause flowing=%j', this._readableState.flowing);
+
     if (false !== this._readableState.flowing) {
       debug$3('pause');
+
       this._readableState.flowing = false;
+
       this.emit('pause');
     }
+
     return this;
   };
 
   function flow(stream) {
     var state = stream._readableState;
+
     debug$3('flow', state.flowing);
+
     while (state.flowing && stream.read() !== null) {}
   }
 
@@ -4408,13 +5313,17 @@
   // It is an ugly unfortunate mess of history.
   Readable.prototype.wrap = function (stream) {
     var state = this._readableState;
+
     var paused = false;
 
     var self = this;
+
     stream.on('end', function () {
       debug$3('wrapped end');
+
       if (state.decoder && !state.ended) {
         var chunk = state.decoder.end();
+
         if (chunk && chunk.length) self.push(chunk);
       }
 
@@ -4423,14 +5332,17 @@
 
     stream.on('data', function (chunk) {
       debug$3('wrapped data');
+
       if (state.decoder) chunk = state.decoder.write(chunk);
 
       // don't skip over falsy values in objectMode
       if (state.objectMode && (chunk === null || chunk === undefined)) return;else if (!state.objectMode && (!chunk || !chunk.length)) return;
 
       var ret = self.push(chunk);
+
       if (!ret) {
         paused = true;
+
         stream.pause();
       }
     });
@@ -4449,6 +5361,7 @@
 
     // proxy certain important events.
     var events = ['error', 'close', 'destroy', 'pause', 'resume'];
+
     forEach(events, function (ev) {
       stream.on(ev, self.emit.bind(self, ev));
     });
@@ -4457,8 +5370,10 @@
     // underlying stream.
     self._read = function (n) {
       debug$3('wrapped _read', n);
+
       if (paused) {
         paused = false;
+
         stream.resume();
       }
     };
@@ -4478,9 +5393,11 @@
     if (state.length === 0) return null;
 
     var ret;
+
     if (state.objectMode) ret = state.buffer.shift();else if (!n || n >= state.length) {
       // read it all, truncate the list
       if (state.decoder) ret = state.buffer.join('');else if (state.buffer.length === 1) ret = state.buffer.head.data;else ret = state.buffer.concat(state.length);
+
       state.buffer.clear();
     } else {
       // read part of list
@@ -4495,9 +5412,11 @@
   // changes to the function body.
   function fromListPartial(n, list, hasStrings) {
     var ret;
+
     if (n < list.head.data.length) {
       // slice is the same for buffers and strings
       ret = list.head.data.slice(0, n);
+
       list.head.data = list.head.data.slice(n);
     } else if (n === list.head.data.length) {
       // first chunk is a perfect match
@@ -4506,6 +5425,7 @@
       // result spans more than one buffer
       ret = hasStrings ? copyFromBufferString(n, list) : copyFromBuffer(n, list);
     }
+
     return ret;
   }
 
@@ -4515,27 +5435,41 @@
   // changes to the function body.
   function copyFromBufferString(n, list) {
     var p = list.head;
+
     var c = 1;
+
     var ret = p.data;
+
     n -= ret.length;
+
     while (p = p.next) {
       var str = p.data;
+
       var nb = n > str.length ? str.length : n;
+
       if (nb === str.length) ret += str;else ret += str.slice(0, n);
+
       n -= nb;
+
       if (n === 0) {
         if (nb === str.length) {
           ++c;
+
           if (p.next) list.head = p.next;else list.head = list.tail = null;
         } else {
           list.head = p;
+
           p.data = str.slice(nb);
         }
+
         break;
       }
+
       ++c;
     }
+
     list.length -= c;
+
     return ret;
   }
 
@@ -4544,28 +5478,43 @@
   // changes to the function body.
   function copyFromBuffer(n, list) {
     var ret = Buffer.allocUnsafe(n);
+
     var p = list.head;
+
     var c = 1;
+
     p.data.copy(ret);
+
     n -= p.data.length;
+
     while (p = p.next) {
       var buf = p.data;
+
       var nb = n > buf.length ? buf.length : n;
+
       buf.copy(ret, ret.length - n, 0, nb);
+
       n -= nb;
+
       if (n === 0) {
         if (nb === buf.length) {
           ++c;
+
           if (p.next) list.head = p.next;else list.head = list.tail = null;
         } else {
           list.head = p;
+
           p.data = buf.slice(nb);
         }
+
         break;
       }
+
       ++c;
     }
+
     list.length -= c;
+
     return ret;
   }
 
@@ -4578,6 +5527,7 @@
 
     if (!state.endEmitted) {
       state.ended = true;
+
       nextTick(endReadableNT, state, stream);
     }
   }
@@ -4586,7 +5536,9 @@
     // Check that we didn't get one last unshift.
     if (!state.endEmitted && state.length === 0) {
       state.endEmitted = true;
+
       stream.readable = false;
+
       stream.emit('end');
     }
   }
@@ -4601,6 +5553,7 @@
     for (var i = 0, l = xs.length; i < l; i++) {
       if (xs[i] === x) return i;
     }
+
     return -1;
   }
 
@@ -4615,8 +5568,11 @@
 
   function WriteReq(chunk, encoding, cb) {
     this.chunk = chunk;
+
     this.encoding = encoding;
+
     this.callback = cb;
+
     this.next = null;
   }
 
@@ -4626,6 +5582,7 @@
         return this.getBuffer();
       }, '_writableState.buffer is deprecated. Use _writableState.getBuffer ' + 'instead.')
     });
+
     options = options || {};
 
     // object stream flag to indicate whether or not this stream
@@ -4638,17 +5595,22 @@
     // Note: 0 is a valid value, means that we always return false if
     // the entire buffer is not flushed immediately on write()
     var hwm = options.highWaterMark;
+
     var defaultHwm = this.objectMode ? 16 : 16 * 1024;
+
     this.highWaterMark = hwm || hwm === 0 ? hwm : defaultHwm;
 
     // cast to ints.
     this.highWaterMark = ~ ~this.highWaterMark;
 
     this.needDrain = false;
+
     // at the start of calling end()
     this.ending = false;
+
     // when end() has been called, and returned
     this.ended = false;
+
     // when 'finish' is emitted
     this.finished = false;
 
@@ -4656,6 +5618,7 @@
     // this is here so that some node-core streams can optimize string
     // handling at a lower level.
     var noDecode = options.decodeStrings === false;
+
     this.decodeStrings = !noDecode;
 
     // Crypto is kind of old and crusty.  Historically, its default string
@@ -4697,6 +5660,7 @@
     this.writelen = 0;
 
     this.bufferedRequest = null;
+
     this.lastBufferedRequest = null;
 
     // number of pending user-supplied write callbacks
@@ -4720,11 +5684,15 @@
 
   WritableState.prototype.getBuffer = function writableStateGetBuffer() {
     var current = this.bufferedRequest;
+
     var out = [];
+
     while (current) {
       out.push(current);
+
       current = current.next;
     }
+
     return out;
   };
   function Writable(options) {
@@ -4754,8 +5722,10 @@
 
   function writeAfterEnd(stream, cb) {
     var er = new Error('write after end');
+
     // TODO: defer error events consistently everywhere, not just the cb
     stream.emit('error', er);
+
     nextTick(cb, er);
   }
 
@@ -4766,7 +5736,9 @@
   // how many bytes or characters.
   function validChunk(stream, state, chunk, cb) {
     var valid = true;
+
     var er = false;
+
     // Always throw error if a null is written
     // if we are not in object mode then throw
     // if it is not a buffer, string, or undefined.
@@ -4775,20 +5747,26 @@
     } else if (!Buffer.isBuffer(chunk) && typeof chunk !== 'string' && chunk !== undefined && !state.objectMode) {
       er = new TypeError('Invalid non-string/buffer chunk');
     }
+
     if (er) {
       stream.emit('error', er);
+
       nextTick(cb, er);
+
       valid = false;
     }
+
     return valid;
   }
 
   Writable.prototype.write = function (chunk, encoding, cb) {
     var state = this._writableState;
+
     var ret = false;
 
     if (typeof encoding === 'function') {
       cb = encoding;
+
       encoding = null;
     }
 
@@ -4798,6 +5776,7 @@
 
     if (state.ended) writeAfterEnd(this, cb);else if (validChunk(this, state, chunk, cb)) {
       state.pendingcb++;
+
       ret = writeOrBuffer(this, state, chunk, encoding, cb);
     }
 
@@ -4823,8 +5802,11 @@
   Writable.prototype.setDefaultEncoding = function setDefaultEncoding(encoding) {
     // node::ParseEncoding() requires lower case.
     if (typeof encoding === 'string') encoding = encoding.toLowerCase();
+
     if (!(['hex', 'utf8', 'utf-8', 'ascii', 'binary', 'base64', 'ucs2', 'ucs-2', 'utf16le', 'utf-16le', 'raw'].indexOf((encoding + '').toLowerCase()) > -1)) throw new TypeError('Unknown encoding: ' + encoding);
+
     this._writableState.defaultEncoding = encoding;
+
     return this;
   };
 
@@ -4832,6 +5814,7 @@
     if (!state.objectMode && state.decodeStrings !== false && typeof chunk === 'string') {
       chunk = Buffer.from(chunk, encoding);
     }
+
     return chunk;
   }
 
@@ -4842,22 +5825,27 @@
     chunk = decodeChunk(state, chunk, encoding);
 
     if (Buffer.isBuffer(chunk)) encoding = 'buffer';
+
     var len = state.objectMode ? 1 : chunk.length;
 
     state.length += len;
 
     var ret = state.length < state.highWaterMark;
+
     // we must ensure that previous needDrain will not be reset to false.
     if (!ret) state.needDrain = true;
 
     if (state.writing || state.corked) {
       var last = state.lastBufferedRequest;
+
       state.lastBufferedRequest = new WriteReq(chunk, encoding, cb);
+
       if (last) {
         last.next = state.lastBufferedRequest;
       } else {
         state.bufferedRequest = state.lastBufferedRequest;
       }
+
       state.bufferedRequestCount += 1;
     } else {
       doWrite(stream, state, false, len, chunk, encoding, cb);
@@ -4868,31 +5856,43 @@
 
   function doWrite(stream, state, writev, len, chunk, encoding, cb) {
     state.writelen = len;
+
     state.writecb = cb;
+
     state.writing = true;
+
     state.sync = true;
+
     if (writev) stream._writev(chunk, state.onwrite);else stream._write(chunk, encoding, state.onwrite);
+
     state.sync = false;
   }
 
   function onwriteError(stream, state, sync, er, cb) {
     --state.pendingcb;
+
     if (sync) nextTick(cb, er);else cb(er);
 
     stream._writableState.errorEmitted = true;
+
     stream.emit('error', er);
   }
 
   function onwriteStateUpdate(state) {
     state.writing = false;
+
     state.writecb = null;
+
     state.length -= state.writelen;
+
     state.writelen = 0;
   }
 
   function onwrite(stream, er) {
     var state = stream._writableState;
+
     var sync = state.sync;
+
     var cb = state.writecb;
 
     onwriteStateUpdate(state);
@@ -4908,6 +5908,7 @@
       if (sync) {
         /*<replacement>*/
           nextTick(afterWrite, stream, state, finished, cb);
+
         /*</replacement>*/
       } else {
           afterWrite(stream, state, finished, cb);
@@ -4917,8 +5918,11 @@
 
   function afterWrite(stream, state, finished, cb) {
     if (!finished) onwriteDrain(stream, state);
+
     state.pendingcb--;
+
     cb();
+
     finishMaybe(stream, state);
   }
 
@@ -4928,6 +5932,7 @@
   function onwriteDrain(stream, state) {
     if (state.length === 0 && state.needDrain) {
       state.needDrain = false;
+
       stream.emit('drain');
     }
   }
@@ -4935,19 +5940,26 @@
   // if there's something in the buffer waiting, then process it
   function clearBuffer(stream, state) {
     state.bufferProcessing = true;
+
     var entry = state.bufferedRequest;
 
     if (stream._writev && entry && entry.next) {
       // Fast case, write everything using _writev()
       var l = state.bufferedRequestCount;
+
       var buffer = new Array(l);
+
       var holder = state.corkedRequestsFree;
+
       holder.entry = entry;
 
       var count = 0;
+
       while (entry) {
         buffer[count] = entry;
+
         entry = entry.next;
+
         count += 1;
       }
 
@@ -4956,9 +5968,12 @@
       // doWrite is almost always async, defer these to save a bit of time
       // as the hot path ends with doWrite
       state.pendingcb++;
+
       state.lastBufferedRequest = null;
+
       if (holder.next) {
         state.corkedRequestsFree = holder.next;
+
         holder.next = null;
       } else {
         state.corkedRequestsFree = new CorkedRequest(state);
@@ -4967,12 +5982,17 @@
       // Slow case, write chunks one-by-one
       while (entry) {
         var chunk = entry.chunk;
+
         var encoding = entry.encoding;
+
         var cb = entry.callback;
+
         var len = state.objectMode ? 1 : chunk.length;
 
         doWrite(stream, state, false, len, chunk, encoding, cb);
+
         entry = entry.next;
+
         // if we didn't call the onwrite immediately, then
         // it means that we need to wait until it does.
         // also, that means that the chunk and cb are currently
@@ -4986,7 +6006,9 @@
     }
 
     state.bufferedRequestCount = 0;
+
     state.bufferedRequest = entry;
+
     state.bufferProcessing = false;
   }
 
@@ -5001,10 +6023,13 @@
 
     if (typeof chunk === 'function') {
       cb = chunk;
+
       chunk = null;
+
       encoding = null;
     } else if (typeof encoding === 'function') {
       cb = encoding;
+
       encoding = null;
     }
 
@@ -5013,6 +6038,7 @@
     // .end() fully uncorks
     if (state.corked) {
       state.corked = 1;
+
       this.uncork();
     }
 
@@ -5027,31 +6053,40 @@
   function prefinish(stream, state) {
     if (!state.prefinished) {
       state.prefinished = true;
+
       stream.emit('prefinish');
     }
   }
 
   function finishMaybe(stream, state) {
     var need = needFinish(state);
+
     if (need) {
       if (state.pendingcb === 0) {
         prefinish(stream, state);
+
         state.finished = true;
+
         stream.emit('finish');
       } else {
         prefinish(stream, state);
       }
     }
+
     return need;
   }
 
   function endWritable(stream, state, cb) {
     state.ending = true;
+
     finishMaybe(stream, state);
+
     if (cb) {
       if (state.finished) nextTick(cb);else stream.once('finish', cb);
     }
+
     state.ended = true;
+
     stream.writable = false;
   }
 
@@ -5061,17 +6096,24 @@
     var _this = this;
 
     this.next = null;
+
     this.entry = null;
 
     this.finish = function (err) {
       var entry = _this.entry;
+
       _this.entry = null;
+
       while (entry) {
         var cb = entry.callback;
+
         state.pendingcb--;
+
         cb(err);
+
         entry = entry.next;
       }
+
       if (state.corkedRequestsFree) {
         state.corkedRequestsFree.next = _this;
       } else {
@@ -5085,12 +6127,14 @@
   var keys = Object.keys(Writable.prototype);
   for (var v = 0; v < keys.length; v++) {
     var method = keys[v];
+
     if (!Duplex.prototype[method]) Duplex.prototype[method] = Writable.prototype[method];
   }
   function Duplex(options) {
     if (!(this instanceof Duplex)) return new Duplex(options);
 
     Readable.call(this, options);
+
     Writable.call(this, options);
 
     if (options && options.readable === false) this.readable = false;
@@ -5098,6 +6142,7 @@
     if (options && options.writable === false) this.writable = false;
 
     this.allowHalfOpen = true;
+
     if (options && options.allowHalfOpen === false) this.allowHalfOpen = false;
 
     this.once('end', onend);
@@ -5168,14 +6213,19 @@
     };
 
     this.needTransform = false;
+
     this.transforming = false;
+
     this.writecb = null;
+
     this.writechunk = null;
+
     this.writeencoding = null;
   }
 
   function afterTransform(stream, er, data) {
     var ts = stream._transformState;
+
     ts.transforming = false;
 
     var cb = ts.writecb;
@@ -5183,6 +6233,7 @@
     if (!cb) return stream.emit('error', new Error('no writecb in Transform class'));
 
     ts.writechunk = null;
+
     ts.writecb = null;
 
     if (data !== null && data !== undefined) stream.push(data);
@@ -5190,7 +6241,9 @@
     cb(er);
 
     var rs = stream._readableState;
+
     rs.reading = false;
+
     if (rs.needReadable || rs.length < rs.highWaterMark) {
       stream._read(rs.highWaterMark);
     }
@@ -5228,6 +6281,7 @@
 
   Transform.prototype.push = function (chunk, encoding) {
     this._transformState.needTransform = false;
+
     return Duplex.prototype.push.call(this, chunk, encoding);
   };
 
@@ -5247,11 +6301,16 @@
 
   Transform.prototype._write = function (chunk, encoding, cb) {
     var ts = this._transformState;
+
     ts.writecb = cb;
+
     ts.writechunk = chunk;
+
     ts.writeencoding = encoding;
+
     if (!ts.transforming) {
       var rs = this._readableState;
+
       if (ts.needTransform || rs.needReadable || rs.length < rs.highWaterMark) this._read(rs.highWaterMark);
     }
   };
@@ -5264,6 +6323,7 @@
 
     if (ts.writechunk !== null && ts.writecb && !ts.transforming) {
       ts.transforming = true;
+
       this._transform(ts.writechunk, ts.writeencoding, ts.afterTransform);
     } else {
       // mark that we need a transform, so that any data that comes in
@@ -5278,6 +6338,7 @@
     // if there's nothing in the write buffer, then that means
     // that nothing more will ever be provided
     var ws = stream._writableState;
+
     var ts = stream._transformState;
 
     if (ws.length) throw new Error('Calling transform done when ws.length != 0');
@@ -5340,12 +6401,15 @@
     // source gets the 'end' or 'close' events.  Only dest.end() once.
     if (!dest._isStdio && (!options || options.end !== false)) {
       source.on('end', onend);
+
       source.on('close', onclose);
     }
 
     var didOnEnd = false;
+
     function onend() {
       if (didOnEnd) return;
+
       didOnEnd = true;
 
       dest.end();
@@ -5354,6 +6418,7 @@
 
     function onclose() {
       if (didOnEnd) return;
+
       didOnEnd = true;
 
       if (typeof dest.destroy === 'function') dest.destroy();
@@ -5362,32 +6427,39 @@
     // don't leave dangling pipes when there are errors.
     function onerror(er) {
       cleanup();
+
       if (EventEmitter.listenerCount(this, 'error') === 0) {
         throw er; // Unhandled stream error in pipe.
       }
     }
 
     source.on('error', onerror);
+
     dest.on('error', onerror);
 
     // remove all the event listeners that were added.
     function cleanup() {
       source.removeListener('data', ondata);
+
       dest.removeListener('drain', ondrain);
 
       source.removeListener('end', onend);
+
       source.removeListener('close', onclose);
 
       source.removeListener('error', onerror);
+
       dest.removeListener('error', onerror);
 
       source.removeListener('end', cleanup);
+
       source.removeListener('close', cleanup);
 
       dest.removeListener('close', cleanup);
     }
 
     source.on('end', cleanup);
+
     source.on('close', cleanup);
 
     dest.on('close', cleanup);
@@ -5399,13 +6471,13 @@
   };
 
   var _polyfillNode_stream = /*#__PURE__*/Object.freeze({
-    __proto__: null,
     Duplex: Duplex,
     PassThrough: PassThrough,
     Readable: Readable,
     Stream: Stream,
     Transform: Transform,
     Writable: Writable,
+    __proto__: null,
     default: Stream
   });
 
@@ -5418,8 +6490,11 @@
 
   function requireBrowserStdout () {
   	if (hasRequiredBrowserStdout) return browserStdout;
+
   	hasRequiredBrowserStdout = 1;
+
   	var WritableStream = require$$0$2.Writable;
+
   	var inherits = require$$1$2.inherits;
 
   	browserStdout = BrowserStdout;
@@ -5431,19 +6506,24 @@
   	  if (!(this instanceof BrowserStdout)) return new BrowserStdout(opts)
 
   	  opts = opts || {};
+
   	  WritableStream.call(this, opts);
+
   	  this.label = (opts.label !== undefined) ? opts.label : 'stdout';
   	}
 
   	BrowserStdout.prototype._write = function(chunks, encoding, cb) {
   	  var output = chunks.toString ? chunks.toString() : chunks;
+
   	  if (this.label === false) {
   	    console.log(output);
   	  } else {
   	    console.log(this.label+':', output);
   	  }
+
   	  browser$1$1.nextTick(cb);
   	};
+
   	return browserStdout;
   }
 
@@ -5463,7 +6543,9 @@
       .split("&")
       .reduce(function (obj, pair) {
         var i = pair.indexOf("=");
+
         var key = pair.slice(0, i);
+
         var val = pair.slice(i + 1);
 
         // Due to how the URLSearchParams API treats spaces
@@ -5490,10 +6572,12 @@
       .replace(/(\d+)/gm, '<span class="number">$1</span>')
       .replace(
         /\bnew[ \t]+(\w+)/gm,
+
         '<span class="keyword">new</span> <span class="init">$1</span>',
       )
       .replace(
         /\b(function|new|throw|return|var|if|else)\b/gm,
+
         '<span class="keyword">$1</span>',
       );
   }
@@ -5506,6 +6590,7 @@
    */
   function highlightTags(name) {
     var code = document.getElementById("mocha").getElementsByTagName(name);
+
     for (var i = 0, len = code.length; i < len; ++i) {
       code[i].innerHTML = highlight(code[i].innerHTML);
     }
@@ -5567,15 +6652,19 @@
   function normalizeArray(parts, allowAboveRoot) {
     // if the path tries to go above the root, `up` ends up > 0
     var up = 0;
+
     for (var i = parts.length - 1; i >= 0; i--) {
       var last = parts[i];
+
       if (last === '.') {
         parts.splice(i, 1);
       } else if (last === '..') {
         parts.splice(i, 1);
+
         up++;
       } else if (up) {
         parts.splice(i, 1);
+
         up--;
       }
     }
@@ -5615,6 +6704,7 @@
       }
 
       resolvedPath = path + '/' + resolvedPath;
+
       resolvedAbsolute = path.charAt(0) === '/';
     }
 
@@ -5642,6 +6732,7 @@
     if (!path && !isPathAbsolute) {
       path = '.';
     }
+
     if (path && trailingSlash) {
       path += '/';
     }
@@ -5656,10 +6747,12 @@
   // posix version
   function join() {
     var paths = Array.prototype.slice.call(arguments, 0);
+
     return normalize(filter(paths, function(p, index) {
       if (typeof p !== 'string') {
         throw new TypeError('Arguments to path.join must be strings');
       }
+
       return p;
     }).join('/'));
   }
@@ -5669,36 +6762,45 @@
   // posix version
   function relative(from, to) {
     from = resolve(from).substr(1);
+
     to = resolve(to).substr(1);
 
     function trim(arr) {
       var start = 0;
+
       for (; start < arr.length; start++) {
         if (arr[start] !== '') break;
       }
 
       var end = arr.length - 1;
+
       for (; end >= 0; end--) {
         if (arr[end] !== '') break;
       }
 
       if (start > end) return [];
+
       return arr.slice(start, end - start + 1);
     }
 
     var fromParts = trim(from.split('/'));
+
     var toParts = trim(to.split('/'));
 
     var length = Math.min(fromParts.length, toParts.length);
+
     var samePartsLength = length;
+
     for (var i = 0; i < length; i++) {
       if (fromParts[i] !== toParts[i]) {
         samePartsLength = i;
+
         break;
       }
     }
 
     var outputParts = [];
+
     for (var i = samePartsLength; i < fromParts.length; i++) {
       outputParts.push('..');
     }
@@ -5731,10 +6833,12 @@
 
   function basename(path, ext) {
     var f = splitPath(path)[2];
+
     // TODO: make this comparison case-insensitive on windows?
     if (ext && f.substr(-1 * ext.length) === ext) {
       f = f.substr(0, f.length - ext.length);
     }
+
     return f;
   }
 
@@ -5743,23 +6847,26 @@
     return splitPath(path)[3];
   }
   var path = {
-    extname: extname,
     basename: basename,
-    dirname: dirname,
-    sep: sep,
     delimiter: delimiter,
-    relative: relative,
-    join: join,
+    dirname: dirname,
+    extname: extname,
     isAbsolute: isAbsolute,
+    join: join,
     normalize: normalize,
-    resolve: resolve
+    relative: relative,
+    resolve: resolve,
+    sep: sep
   };
   function filter (xs, f) {
       if (xs.filter) return xs.filter(f);
+
       var res = [];
+
       for (var i = 0; i < xs.length; i++) {
           if (f(xs[i], i, xs)) res.push(xs[i]);
       }
+
       return res;
   }
 
@@ -5768,6 +6875,7 @@
       function (str, start, len) { return str.substr(start, len) } :
       function (str, start, len) {
           if (start < 0) start = str.length + start;
+
           return str.substr(start, len);
       }
   ;
@@ -5793,50 +6901,74 @@
 
   class Diff {
       diff(oldStr, newStr, 
+
       // Type below is not accurate/complete - see above for full possibilities - but it compiles
       options = {}) {
           let callback;
+
           if (typeof options === 'function') {
               callback = options;
+
               options = {};
           }
+
           else if ('callback' in options) {
               callback = options.callback;
           }
+
           // Allow subclasses to massage the input prior to running
           const oldString = this.castInput(oldStr, options);
+
           const newString = this.castInput(newStr, options);
+
           const oldTokens = this.removeEmpty(this.tokenize(oldString, options));
+
           const newTokens = this.removeEmpty(this.tokenize(newString, options));
+
           return this.diffWithOptionsObj(oldTokens, newTokens, options, callback);
       }
+
       diffWithOptionsObj(oldTokens, newTokens, options, callback) {
           var _a;
+
           const done = (value) => {
               value = this.postProcess(value, options);
+
               if (callback) {
                   setTimeout(function () { callback(value); }, 0);
+
                   return undefined;
               }
+
               else {
                   return value;
               }
           };
+
           const newLen = newTokens.length, oldLen = oldTokens.length;
+
           let editLength = 1;
+
           let maxEditLength = newLen + oldLen;
+
           if (options.maxEditLength != null) {
               maxEditLength = Math.min(maxEditLength, options.maxEditLength);
           }
+
           const maxExecutionTime = (_a = options.timeout) !== null && _a !== void 0 ? _a : Infinity;
+
           const abortAfterTimestamp = Date.now() + maxExecutionTime;
-          const bestPath = [{ oldPos: -1, lastComponent: undefined }];
+
+          const bestPath = [{ lastComponent: undefined, oldPos: -1 }];
+
           // Seed editLength = 0, i.e. the content starts with the same values
           let newPos = this.extractCommon(bestPath[0], newTokens, oldTokens, 0, options);
+
           if (bestPath[0].oldPos + 1 >= oldLen && newPos + 1 >= newLen) {
               // Identity per the equality and tokenizer
               return done(this.buildValues(bestPath[0].lastComponent, newTokens, oldTokens));
           }
+
           // Once we hit the right edge of the edit graph on some diagonal k, we can
           // definitely reach the end of the edit graph in no more than k edits, so
           // there's no point in considering any moves to diagonal k+1 any more (from
@@ -5855,55 +6987,73 @@
           // original text of length n, the true Myers algorithm will take O(n+d^2)
           // time while this optimization needs only O(n+d) time.
           let minDiagonalToConsider = -Infinity, maxDiagonalToConsider = Infinity;
+
           // Main worker method. checks all permutations of a given edit length for acceptance.
           const execEditLength = () => {
               for (let diagonalPath = Math.max(minDiagonalToConsider, -editLength); diagonalPath <= Math.min(maxDiagonalToConsider, editLength); diagonalPath += 2) {
                   let basePath;
+
                   const removePath = bestPath[diagonalPath - 1], addPath = bestPath[diagonalPath + 1];
+
                   if (removePath) {
                       // No one else is going to attempt to use this value, clear it
                       // @ts-expect-error - perf optimisation. This type-violating value will never be read.
                       bestPath[diagonalPath - 1] = undefined;
                   }
+
                   let canAdd = false;
+
                   if (addPath) {
                       // what newPos will be after we do an insertion:
                       const addPathNewPos = addPath.oldPos - diagonalPath;
+
                       canAdd = addPath && 0 <= addPathNewPos && addPathNewPos < newLen;
                   }
+
                   const canRemove = removePath && removePath.oldPos + 1 < oldLen;
+
                   if (!canAdd && !canRemove) {
                       // If this path is a terminal then prune
                       // @ts-expect-error - perf optimisation. This type-violating value will never be read.
                       bestPath[diagonalPath] = undefined;
+
                       continue;
                   }
+
                   // Select the diagonal that we want to branch from. We select the prior
                   // path whose position in the old string is the farthest from the origin
                   // and does not pass the bounds of the diff graph
                   if (!canRemove || (canAdd && removePath.oldPos < addPath.oldPos)) {
                       basePath = this.addToPath(addPath, true, false, 0, options);
                   }
+
                   else {
                       basePath = this.addToPath(removePath, false, true, 1, options);
                   }
+
                   newPos = this.extractCommon(basePath, newTokens, oldTokens, diagonalPath, options);
+
                   if (basePath.oldPos + 1 >= oldLen && newPos + 1 >= newLen) {
                       // If we have hit the end of both strings, then we are done
                       return done(this.buildValues(basePath.lastComponent, newTokens, oldTokens)) || true;
                   }
+
                   else {
                       bestPath[diagonalPath] = basePath;
+
                       if (basePath.oldPos + 1 >= oldLen) {
                           maxDiagonalToConsider = Math.min(maxDiagonalToConsider, diagonalPath - 1);
                       }
+
                       if (newPos + 1 >= newLen) {
                           minDiagonalToConsider = Math.max(minDiagonalToConsider, diagonalPath + 1);
                       }
                   }
               }
+
               editLength++;
           };
+
           // Performs the length of edit iteration. Is a bit fugly as this has to support the
           // sync and async mode which is never fun. Loops over execEditLength until a value
           // is produced, or until the edit length exceeds options.maxEditLength (if given),
@@ -5914,79 +7064,102 @@
                       if (editLength > maxEditLength || Date.now() > abortAfterTimestamp) {
                           return callback(undefined);
                       }
+
                       if (!execEditLength()) {
                           exec();
                       }
                   }, 0);
               }());
           }
+
           else {
               while (editLength <= maxEditLength && Date.now() <= abortAfterTimestamp) {
                   const ret = execEditLength();
+
                   if (ret) {
                       return ret;
                   }
               }
           }
       }
+
       addToPath(path, added, removed, oldPosInc, options) {
           const last = path.lastComponent;
+
           if (last && !options.oneChangePerToken && last.added === added && last.removed === removed) {
               return {
-                  oldPos: path.oldPos + oldPosInc,
-                  lastComponent: { count: last.count + 1, added: added, removed: removed, previousComponent: last.previousComponent }
+                  lastComponent: { added: added, count: last.count + 1, previousComponent: last.previousComponent, removed: removed },
+                  oldPos: path.oldPos + oldPosInc
               };
           }
+
           else {
               return {
-                  oldPos: path.oldPos + oldPosInc,
-                  lastComponent: { count: 1, added: added, removed: removed, previousComponent: last }
+                  lastComponent: { added: added, count: 1, previousComponent: last, removed: removed },
+                  oldPos: path.oldPos + oldPosInc
               };
           }
       }
+
       extractCommon(basePath, newTokens, oldTokens, diagonalPath, options) {
           const newLen = newTokens.length, oldLen = oldTokens.length;
+
           let oldPos = basePath.oldPos, newPos = oldPos - diagonalPath, commonCount = 0;
+
           while (newPos + 1 < newLen && oldPos + 1 < oldLen && this.equals(oldTokens[oldPos + 1], newTokens[newPos + 1], options)) {
               newPos++;
+
               oldPos++;
+
               commonCount++;
+
               if (options.oneChangePerToken) {
-                  basePath.lastComponent = { count: 1, previousComponent: basePath.lastComponent, added: false, removed: false };
+                  basePath.lastComponent = { added: false, count: 1, previousComponent: basePath.lastComponent, removed: false };
               }
           }
+
           if (commonCount && !options.oneChangePerToken) {
-              basePath.lastComponent = { count: commonCount, previousComponent: basePath.lastComponent, added: false, removed: false };
+              basePath.lastComponent = { added: false, count: commonCount, previousComponent: basePath.lastComponent, removed: false };
           }
+
           basePath.oldPos = oldPos;
+
           return newPos;
       }
+
       equals(left, right, options) {
           if (options.comparator) {
               return options.comparator(left, right);
           }
+
           else {
               return left === right
                   || (!!options.ignoreCase && left.toLowerCase() === right.toLowerCase());
           }
       }
+
       removeEmpty(array) {
           const ret = [];
+
           for (let i = 0; i < array.length; i++) {
               if (array[i]) {
                   ret.push(array[i]);
               }
           }
+
           return ret;
       }
+
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       castInput(value, options) {
           return value;
       }
+
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       tokenize(value, options) {
           return Array.from(value);
       }
+
       join(chars) {
           // Assumes ValueT is string, which is the case for most subclasses.
           // When it's false, e.g. in diffArrays, this method needs to be overridden (e.g. with a no-op)
@@ -5994,53 +7167,76 @@
           // assume tokens and values are strings, but not completely - is weird and janky.
           return chars.join('');
       }
+
       postProcess(changeObjects, 
+
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       options) {
           return changeObjects;
       }
+
       get useLongestToken() {
           return false;
       }
+
       buildValues(lastComponent, newTokens, oldTokens) {
           // First we convert our linked list of components in reverse order to an
           // array in the right order:
           const components = [];
+
           let nextComponent;
+
           while (lastComponent) {
               components.push(lastComponent);
+
               nextComponent = lastComponent.previousComponent;
+
               delete lastComponent.previousComponent;
+
               lastComponent = nextComponent;
           }
+
           components.reverse();
+
           const componentLen = components.length;
+
           let componentPos = 0, newPos = 0, oldPos = 0;
+
           for (; componentPos < componentLen; componentPos++) {
               const component = components[componentPos];
+
               if (!component.removed) {
                   if (!component.added && this.useLongestToken) {
                       let value = newTokens.slice(newPos, newPos + component.count);
+
                       value = value.map(function (value, i) {
                           const oldValue = oldTokens[oldPos + i];
+
                           return oldValue.length > value.length ? oldValue : value;
                       });
+
                       component.value = this.join(value);
                   }
+
                   else {
                       component.value = this.join(newTokens.slice(newPos, newPos + component.count));
                   }
+
                   newPos += component.count;
+
                   // Common case
                   if (!component.added) {
                       oldPos += component.count;
                   }
               }
+
               else {
                   component.value = this.join(oldTokens.slice(oldPos, oldPos + component.count));
+
                   oldPos += component.count;
               }
           }
+
           return components;
       }
   }
@@ -6074,6 +7270,7 @@
           // in https://github.com/kpdecker/jsdiff/issues/180 &
           //    https://github.com/kpdecker/jsdiff/issues/211
           const regex = new RegExp(`(\\r?\\n)|[${extendedWordChars}]+|[^\\S\\n\\r]+|[^${extendedWordChars}]`, 'ug');
+
           return value.match(regex) || [];
       }
   }
@@ -6085,8 +7282,10 @@
   class LineDiff extends Diff {
       constructor() {
           super(...arguments);
+
           this.tokenize = tokenize;
       }
+
       equals(left, right, options) {
           // If we're ignoring whitespace, we need to normalise lines by stripping
           // whitespace before checking equality. (This has an annoying interaction
@@ -6099,18 +7298,22 @@
               if (!options.newlineIsToken || !left.includes('\n')) {
                   left = left.trim();
               }
+
               if (!options.newlineIsToken || !right.includes('\n')) {
                   right = right.trim();
               }
           }
+
           else if (options.ignoreNewlineAtEof && !options.newlineIsToken) {
               if (left.endsWith('\n')) {
                   left = left.slice(0, -1);
               }
+
               if (right.endsWith('\n')) {
                   right = right.slice(0, -1);
               }
           }
+
           return super.equals(left, right, options);
       }
   }
@@ -6124,21 +7327,27 @@
           // remove one \r before \n to match GNU diff's --strip-trailing-cr behavior
           value = value.replace(/\r\n/g, '\n');
       }
+
       const retLines = [], linesAndNewlines = value.split(/(\n|\r\n)/);
+
       // Ignore the final empty token that occurs if the string ends with a new line
       if (!linesAndNewlines[linesAndNewlines.length - 1]) {
           linesAndNewlines.pop();
       }
+
       // Merge the content and line separators into single tokens
       for (let i = 0; i < linesAndNewlines.length; i++) {
           const line = linesAndNewlines[i];
+
           if (i % 2 && !options.newlineIsToken) {
               retLines[retLines.length - 1] += line;
           }
+
           else {
               retLines.push(line);
           }
       }
+
       return retLines;
   }
 
@@ -6152,6 +7361,7 @@
               return true;
           }
       }
+
       return false;
   }
   /**
@@ -6170,125 +7380,168 @@
       if (!needsQuoting(s)) {
           return s;
       }
+
       let result = '"';
+
       const bytes = new TextEncoder().encode(s);
+
       let i = 0;
+
       while (i < bytes.length) {
           const b = bytes[i];
+
           // See https://en.wikipedia.org/wiki/Escape_sequences_in_C#Escape_sequences
           if (b === 0x07) {
               result += '\\a';
           }
+
           else if (b === 0x08) {
               result += '\\b';
           }
+
           else if (b === 0x09) {
               result += '\\t';
           }
+
           else if (b === 0x0a) {
               result += '\\n';
           }
+
           else if (b === 0x0b) {
               result += '\\v';
           }
+
           else if (b === 0x0c) {
               result += '\\f';
           }
+
           else if (b === 0x0d) {
               result += '\\r';
           }
+
           else if (b === 0x22) {
               result += '\\"';
           }
+
           else if (b === 0x5c) {
               result += '\\\\';
           }
+
           else if (b >= 0x20 && b <= 0x7e) {
               // Just a printable ASCII character that is neither a double quote nor a
               // backslash; no need to escape it.
               result += String.fromCharCode(b);
           }
+
           else {
               // Either part of a non-ASCII character or a control character without a
               // special escape sequence; needs escaping as a 3-digit octal escape
               result += '\\' + b.toString(8).padStart(3, '0');
           }
+
           i++;
       }
+
       result += '"';
+
       return result;
   }
   const INCLUDE_HEADERS = {
+      includeFileHeaders: true,
       includeIndex: true,
-      includeUnderline: true,
-      includeFileHeaders: true
+      includeUnderline: true
   };
   function structuredPatch(oldFileName, newFileName, oldStr, newStr, oldHeader, newHeader, options) {
       let optionsObj;
+
       {
           optionsObj = {};
       }
+
       if (typeof optionsObj.context === 'undefined') {
           optionsObj.context = 4;
       }
+
       // We copy this into its own variable to placate TypeScript, which thinks
       // optionsObj.context might be undefined in the callbacks below.
       const context = optionsObj.context;
+
       // @ts-expect-error (runtime check for something that is correctly a static type error)
       if (optionsObj.newlineIsToken) {
           throw new Error('newlineIsToken may not be used with patch-generation functions, only with diffing functions');
       }
+
       if (!optionsObj.callback) {
           return diffLinesResultToPatch(diffLines(oldStr, newStr, optionsObj));
       }
+
       else {
           const { callback } = optionsObj;
+
           diffLines(oldStr, newStr, Object.assign(Object.assign({}, optionsObj), { callback: (diff) => {
                   const patch = diffLinesResultToPatch(diff);
+
                   // TypeScript is unhappy without the cast because it does not understand that `patch` may
                   // be undefined here only if `callback` is StructuredPatchCallbackAbortable:
                   callback(patch);
               } }));
       }
+
       function diffLinesResultToPatch(diff) {
           // STEP 1: Build up the patch with no "\ No newline at end of file" lines and with the arrays
           //         of lines containing trailing newline characters. We'll tidy up later...
           if (!diff) {
               return;
           }
-          diff.push({ value: '', lines: [] }); // Append an empty value to make cleanup easier
+
+          diff.push({ lines: [], value: '' }); // Append an empty value to make cleanup easier
+
           function contextLines(lines) {
               return lines.map(function (entry) { return ' ' + entry; });
           }
+
           const hunks = [];
+
           let oldRangeStart = 0, newRangeStart = 0, curRange = [], oldLine = 1, newLine = 1;
+
           for (let i = 0; i < diff.length; i++) {
               const current = diff[i], lines = current.lines || splitLines(current.value);
+
               current.lines = lines;
+
               if (current.added || current.removed) {
                   // If we have previous context, start with that
                   if (!oldRangeStart) {
                       const prev = diff[i - 1];
+
                       oldRangeStart = oldLine;
+
                       newRangeStart = newLine;
+
                       if (prev) {
                           curRange = context > 0 ? contextLines(prev.lines.slice(-context)) : [];
+
                           oldRangeStart -= curRange.length;
+
                           newRangeStart -= curRange.length;
                       }
                   }
+
                   // Output our changes
                   for (const line of lines) {
                       curRange.push((current.added ? '+' : '-') + line);
                   }
+
                   // Track the updated file position
                   if (current.added) {
                       newLine += lines.length;
                   }
+
                   else {
                       oldLine += lines.length;
                   }
               }
+
               else {
                   // Identical context lines. Track line changes
                   if (oldRangeStart) {
@@ -6299,29 +7552,39 @@
                               curRange.push(line);
                           }
                       }
+
                       else {
                           // end the range and output
                           const contextSize = Math.min(lines.length, context);
+
                           for (const line of contextLines(lines.slice(0, contextSize))) {
                               curRange.push(line);
                           }
+
                           const hunk = {
-                              oldStart: oldRangeStart,
-                              oldLines: (oldLine - oldRangeStart + contextSize),
-                              newStart: newRangeStart,
+                              lines: curRange,
                               newLines: (newLine - newRangeStart + contextSize),
-                              lines: curRange
+                              newStart: newRangeStart,
+                              oldLines: (oldLine - oldRangeStart + contextSize),
+                              oldStart: oldRangeStart
                           };
+
                           hunks.push(hunk);
+
                           oldRangeStart = 0;
+
                           newRangeStart = 0;
+
                           curRange = [];
                       }
                   }
+
                   oldLine += lines.length;
+
                   newLine += lines.length;
               }
           }
+
           // Step 2: eliminate the trailing `\n` from each line of each hunk, and, where needed, add
           //         "\ No newline at end of file".
           for (const hunk of hunks) {
@@ -6329,16 +7592,19 @@
                   if (hunk.lines[i].endsWith('\n')) {
                       hunk.lines[i] = hunk.lines[i].slice(0, -1);
                   }
+
                   else {
                       hunk.lines.splice(i + 1, 0, '\\ No newline at end of file');
+
                       i++; // Skip the line we just added, then continue iterating
                   }
               }
           }
+
           return {
-              oldFileName: oldFileName, newFileName: newFileName,
-              oldHeader: oldHeader, newHeader: newHeader,
-              hunks: hunks
+              hunks: hunks, newFileName: newFileName,
+              newHeader: newHeader, oldFileName: oldFileName,
+              oldHeader: oldHeader
           };
       }
   }
@@ -6357,97 +7623,130 @@
    */
   function formatPatch(patch, headerOptions) {
       var _a, _b, _c, _d, _e, _f;
+
       if (!headerOptions) {
           headerOptions = INCLUDE_HEADERS;
       }
+
       if (Array.isArray(patch)) {
           if (patch.length > 1 && !headerOptions.includeFileHeaders && !patch.every(p => p.isGit)) {
               throw new Error('Cannot omit file headers on a multi-file patch. '
                   + '(The result would be unparseable; how would a tool trying to apply '
                   + 'the patch know which changes are to which file?)');
           }
+
           return patch.map(p => formatPatch(p, headerOptions)).join('\n');
       }
+
       const ret = [];
+
       // Git patches have a fixed header format (diff --git, extended headers,
       // and ---/+++ when hunks are present), so headerOptions is ignored.
       if (patch.isGit) {
           headerOptions = INCLUDE_HEADERS;
+
           // Emit Git-style diff --git header and extended headers.
           // Git never puts /dev/null in the "diff --git" line; for file
           // creations/deletions it uses the real filename on both sides.
           if (!patch.oldFileName) {
               throw new Error('oldFileName must be specified for Git patches');
           }
+
           if (!patch.newFileName) {
               throw new Error('newFileName must be specified for Git patches');
           }
+
           let gitOldName = patch.oldFileName;
+
           let gitNewName = patch.newFileName;
+
           if (patch.isCreate && gitOldName === '/dev/null') {
               gitOldName = gitNewName.replace(/^b\//, 'a/');
           }
+
           else if (patch.isDelete && gitNewName === '/dev/null') {
               gitNewName = gitOldName.replace(/^a\//, 'b/');
           }
+
           ret.push('diff --git ' + quoteFileNameIfNeeded(gitOldName) + ' ' + quoteFileNameIfNeeded(gitNewName));
+
           if (patch.isDelete) {
               ret.push('deleted file mode ' + ((_a = patch.oldMode) !== null && _a !== void 0 ? _a : '100644'));
           }
+
           if (patch.isCreate) {
               ret.push('new file mode ' + ((_b = patch.newMode) !== null && _b !== void 0 ? _b : '100644'));
           }
+
           if (patch.oldMode && patch.newMode && !patch.isDelete && !patch.isCreate) {
               ret.push('old mode ' + patch.oldMode);
+
               ret.push('new mode ' + patch.newMode);
           }
+
           if (patch.isRename) {
               ret.push('rename from ' + quoteFileNameIfNeeded(((_c = patch.oldFileName) !== null && _c !== void 0 ? _c : '').replace(/^a\//, '')));
+
               ret.push('rename to ' + quoteFileNameIfNeeded(((_d = patch.newFileName) !== null && _d !== void 0 ? _d : '').replace(/^b\//, '')));
           }
+
           if (patch.isCopy) {
               ret.push('copy from ' + quoteFileNameIfNeeded(((_e = patch.oldFileName) !== null && _e !== void 0 ? _e : '').replace(/^a\//, '')));
+
               ret.push('copy to ' + quoteFileNameIfNeeded(((_f = patch.newFileName) !== null && _f !== void 0 ? _f : '').replace(/^b\//, '')));
           }
       }
+
       else {
           if (headerOptions.includeIndex && patch.oldFileName == patch.newFileName && patch.oldFileName !== undefined) {
               ret.push('Index: ' + patch.oldFileName);
           }
+
           if (headerOptions.includeUnderline) {
               ret.push('===================================================================');
           }
       }
+
       // Emit --- / +++ file headers. For Git patches with no hunks (e.g.
       // pure renames, mode-only changes), Git omits these, so we do too.
       const hasHunks = patch.hunks.length > 0;
+
       if (headerOptions.includeFileHeaders && patch.oldFileName !== undefined && patch.newFileName !== undefined
           && (!patch.isGit || hasHunks)) {
           ret.push('--- ' + quoteFileNameIfNeeded(patch.oldFileName) + (patch.oldHeader ? '\t' + patch.oldHeader : ''));
+
           ret.push('+++ ' + quoteFileNameIfNeeded(patch.newFileName) + (patch.newHeader ? '\t' + patch.newHeader : ''));
       }
+
       for (let i = 0; i < patch.hunks.length; i++) {
           const hunk = patch.hunks[i];
+
           // Unified Diff Format quirk: If the chunk size is 0,
           // the first number is one lower than one would expect.
           // https://www.artima.com/weblogs/viewpost.jsp?thread=164293
           const oldStart = hunk.oldLines === 0 ? hunk.oldStart - 1 : hunk.oldStart;
+
           const newStart = hunk.newLines === 0 ? hunk.newStart - 1 : hunk.newStart;
+
           ret.push('@@ -' + oldStart + ',' + hunk.oldLines
               + ' +' + newStart + ',' + hunk.newLines
               + ' @@');
+
           for (const line of hunk.lines) {
               ret.push(line);
           }
       }
+
       return ret.join('\n') + '\n';
   }
   function createTwoFilesPatch(oldFileName, newFileName, oldStr, newStr, oldHeader, newHeader, options) {
       {
           const patchObj = structuredPatch(oldFileName, newFileName, oldStr, newStr, oldHeader, newHeader);
+
           if (!patchObj) {
               return;
           }
+
           return formatPatch(patchObj, void 0 );
       }
   }
@@ -6459,13 +7758,17 @@
    */
   function splitLines(text) {
       const hasTrailingNl = text.endsWith('\n');
+
       const result = text.split('\n').map(line => line + '\n');
+
       if (hasTrailingNl) {
           result.pop();
       }
+
       else {
           result.push(result.pop().slice(0, -1));
       }
+
       return result;
   }
 
@@ -6478,12 +7781,19 @@
 
   function requireMs () {
   	if (hasRequiredMs) return ms$1;
+
   	hasRequiredMs = 1;
+
   	var s = 1000;
+
   	var m = s * 60;
+
   	var h = m * 60;
+
   	var d = h * 24;
+
   	var w = d * 7;
+
   	var y = d * 365.25;
 
   	/**
@@ -6502,12 +7812,15 @@
 
   	ms$1 = function (val, options) {
   	  options = options || {};
+
   	  var type = typeof val;
+
   	  if (type === 'string' && val.length > 0) {
   	    return parse(val);
   	  } else if (type === 'number' && isFinite(val)) {
   	    return options.long ? fmtLong(val) : fmtShort(val);
   	  }
+
   	  throw new Error(
   	    'val is not a non-empty string or a valid number. val=' +
   	      JSON.stringify(val)
@@ -6524,17 +7837,23 @@
 
   	function parse(str) {
   	  str = String(str);
+
   	  if (str.length > 100) {
   	    return;
   	  }
+
   	  var match = /^(-?(?:\d+)?\.?\d+) *(milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|years?|yrs?|y)?$/i.exec(
   	    str
   	  );
+
   	  if (!match) {
   	    return;
   	  }
+
   	  var n = parseFloat(match[1]);
+
   	  var type = (match[2] || 'ms').toLowerCase();
+
   	  switch (type) {
   	    case 'years':
   	    case 'year':
@@ -6542,38 +7861,45 @@
   	    case 'yr':
   	    case 'y':
   	      return n * y;
+
   	    case 'weeks':
   	    case 'week':
   	    case 'w':
   	      return n * w;
+
   	    case 'days':
   	    case 'day':
   	    case 'd':
   	      return n * d;
+
   	    case 'hours':
   	    case 'hour':
   	    case 'hrs':
   	    case 'hr':
   	    case 'h':
   	      return n * h;
+
   	    case 'minutes':
   	    case 'minute':
   	    case 'mins':
   	    case 'min':
   	    case 'm':
   	      return n * m;
+
   	    case 'seconds':
   	    case 'second':
   	    case 'secs':
   	    case 'sec':
   	    case 's':
   	      return n * s;
+
   	    case 'milliseconds':
   	    case 'millisecond':
   	    case 'msecs':
   	    case 'msec':
   	    case 'ms':
   	      return n;
+
   	    default:
   	      return undefined;
   	  }
@@ -6589,18 +7915,23 @@
 
   	function fmtShort(ms) {
   	  var msAbs = Math.abs(ms);
+
   	  if (msAbs >= d) {
   	    return Math.round(ms / d) + 'd';
   	  }
+
   	  if (msAbs >= h) {
   	    return Math.round(ms / h) + 'h';
   	  }
+
   	  if (msAbs >= m) {
   	    return Math.round(ms / m) + 'm';
   	  }
+
   	  if (msAbs >= s) {
   	    return Math.round(ms / s) + 's';
   	  }
+
   	  return ms + 'ms';
   	}
 
@@ -6614,18 +7945,23 @@
 
   	function fmtLong(ms) {
   	  var msAbs = Math.abs(ms);
+
   	  if (msAbs >= d) {
   	    return plural(ms, msAbs, d, 'day');
   	  }
+
   	  if (msAbs >= h) {
   	    return plural(ms, msAbs, h, 'hour');
   	  }
+
   	  if (msAbs >= m) {
   	    return plural(ms, msAbs, m, 'minute');
   	  }
+
   	  if (msAbs >= s) {
   	    return plural(ms, msAbs, s, 'second');
   	  }
+
   	  return ms + ' ms';
   	}
 
@@ -6635,8 +7971,10 @@
 
   	function plural(ms, msAbs, n, name) {
   	  var isPlural = msAbs >= n * 1.5;
+
   	  return Math.round(ms / n) + ' ' + name + (isPlural ? 's' : '');
   	}
+
   	return ms$1;
   }
 
@@ -6651,11 +7989,17 @@
 
   function requirePicocolors_browser () {
   	if (hasRequiredPicocolors_browser) return picocolors_browser.exports;
+
   	hasRequiredPicocolors_browser = 1;
+
   	var x=String;
-  	var create=function() {return {isColorSupported:false,reset:x,bold:x,dim:x,italic:x,underline:x,inverse:x,hidden:x,strikethrough:x,black:x,red:x,green:x,yellow:x,blue:x,magenta:x,cyan:x,white:x,gray:x,bgBlack:x,bgRed:x,bgGreen:x,bgYellow:x,bgBlue:x,bgMagenta:x,bgCyan:x,bgWhite:x,blackBright:x,redBright:x,greenBright:x,yellowBright:x,blueBright:x,magentaBright:x,cyanBright:x,whiteBright:x,bgBlackBright:x,bgRedBright:x,bgGreenBright:x,bgYellowBright:x,bgBlueBright:x,bgMagentaBright:x,bgCyanBright:x,bgWhiteBright:x}};
+
+  	var create=function() {return {bgBlack:x,bgBlackBright:x,bgBlue:x,bgBlueBright:x,bgCyan:x,bgCyanBright:x,bgGreen:x,bgGreenBright:x,bgMagenta:x,bgMagentaBright:x,bgRed:x,bgRedBright:x,bgWhite:x,bgWhiteBright:x,bgYellow:x,bgYellowBright:x,black:x,blackBright:x,blue:x,blueBright:x,bold:x,cyan:x,cyanBright:x,dim:x,gray:x,green:x,greenBright:x,hidden:x,inverse:x,isColorSupported:false,italic:x,magenta:x,magentaBright:x,red:x,redBright:x,reset:x,strikethrough:x,underline:x,white:x,whiteBright:x,yellow:x,yellowBright:x}};
+
   	picocolors_browser.exports=create();
+
   	picocolors_browser.exports.createColors = create;
+
   	return picocolors_browser.exports;
   }
 
@@ -6664,6 +8008,7 @@
 
   function requireIsUnicodeSupported () {
   	if (hasRequiredIsUnicodeSupported) return isUnicodeSupported;
+
   	hasRequiredIsUnicodeSupported = 1;
 
   	isUnicodeSupported = () => {
@@ -6677,6 +8022,7 @@
   			browser$1$1.env.TERM === 'xterm-256color' ||
   			browser$1$1.env.TERM === 'alacritty';
   	};
+
   	return isUnicodeSupported;
   }
 
@@ -6684,7 +8030,9 @@
 
   function requireUtils () {
   	if (hasRequiredUtils) return utils$1;
+
   	hasRequiredUtils = 1;
+
   	(function (exports) {
 
   		/**
@@ -6696,7 +8044,9 @@
   		 * Module dependencies.
   		 */
   		var path = require$$1$1;
+
   		var pc = /*@__PURE__*/ requirePicocolors_browser();
+
   		var isUnicodeSupported = requireIsUnicodeSupported()();
 
   		const MOCHA_ID_PROP_NAME = "__mocha_id__";
@@ -6736,6 +8086,7 @@
   		 */
   		exports.escape = function (html) {
   		  var string = String(html);
+
   		  var escaped = "";
 
   		  for (var index = 0; index < string.length; index++) {
@@ -6752,14 +8103,19 @@
   		        // Decode a UTF-16 surrogate pair into a single Unicode code point.
   		        // See https://mathiasbynens.be/notes/javascript-encoding#surrogate-formulae
   		        codePoint = (codePoint - 0xd800) * 0x400 + low - 0xdc00 + 0x10000;
+
   		        escaped += htmlCodePointEscape(codePoint);
+
   		        index++;
+
   		        continue;
   		      }
   		    }
 
   		    escaped += shouldEscapeHtmlChar(codePoint)
+
   		      ? htmlCodePointEscape(codePoint)
+
   		      : string.charAt(index);
   		  }
 
@@ -6802,16 +8158,21 @@
   		  str = str
   		    .replace(/\r\n?|[\n\u2028\u2029]/g, "\n")
   		    .replace(/^\uFEFF/, "")
+
   		    // (traditional)->  space/name     parameters    body     (lambda)-> parameters       body   multi-statement/single          keep body content
   		    .replace(
   		      /^function(?:\s*|\s[^(]*)\([^)]*\)\s*\{((?:.|\n)*?)\}$|^\([^)]*\)\s*=>\s*(?:\{((?:.|\n)*?)\}|((?:.|\n)*))$/,
+
   		      "$1$2$3",
   		    );
 
   		  var spaces = str.match(/^\n?( *)/)[1].length;
+
   		  var tabs = str.match(/^\n?(\t*)/)[1].length;
+
   		  var re = new RegExp(
   		    "^\n?" + (tabs ? "\t" : " ") + "{" + (tabs || spaces) + "}",
+
   		    "gm",
   		  );
 
@@ -6838,11 +8199,14 @@
   		  switch (typeHint) {
   		    case "function":
   		      return "[Function]";
+
   		    case "null-prototype":
   		    case "object":
   		      return "{}";
+
   		    case "array":
   		      return "[]";
+
   		    default:
   		      return value.toString();
   		  }
@@ -6911,19 +8275,31 @@
   		exports.type = function type(value) {
   		  // Null is special
   		  if (value === null) return "null";
+
   		  const primitives = new Set([
   		    "undefined",
+
   		    "boolean",
+
   		    "number",
+
   		    "string",
+
   		    "bigint",
+
   		    "symbol",
   		  ]);
+
   		  const _type = typeof value;
+
   		  if (_type === "function") return _type;
+
   		  if (primitives.has(_type)) return _type;
+
   		  if (value instanceof String) return "string";
+
   		  if (value instanceof Error) return "error";
+
   		  if (Array.isArray(value)) return "array";
 
   		  return _type;
@@ -6950,9 +8326,11 @@
   		  if (!~["object", "array", "function", "null-prototype"].indexOf(typeHint)) {
   		    if (typeHint === "buffer") {
   		      var json = Buffer.prototype.toJSON.call(value);
+
   		      // Based on the toJSON result
   		      return jsonStringify(
   		        json.data && json.type ? json.data : json,
+
   		        2,
   		      ).replace(/,(\n|$)/g, "$1");
   		    }
@@ -6961,8 +8339,10 @@
   		    if (typeHint === "string" && typeof value === "object") {
   		      value = value.split("").reduce(function (acc, char, idx) {
   		        acc[idx] = char;
+
   		        return acc;
   		      }, {});
+
   		      typeHint = "object";
   		    } else {
   		      return jsonStringify(value);
@@ -6973,6 +8353,7 @@
   		    if (Object.prototype.hasOwnProperty.call(value, prop)) {
   		      return jsonStringify(
   		        exports.canonicalize(value, null, typeHint),
+
   		        2,
   		      ).replace(/,(\n|$)/g, "$1");
   		    }
@@ -6997,23 +8378,32 @@
   		  }
 
   		  depth = depth || 1;
+
   		  var space = spaces * depth;
+
   		  var str = Array.isArray(object) ? "[" : "{";
+
   		  var end = Array.isArray(object) ? "]" : "}";
+
   		  var length =
   		    typeof object.length === "number"
   		      ? object.length
   		      : Object.keys(object).length;
+
   		  function _stringify(val) {
   		    switch (canonicalType(val)) {
   		      case "null":
   		      case "undefined":
   		        val = "[" + val + "]";
+
   		        break;
+
   		      case "array":
   		      case "object":
   		        val = jsonStringify(val, spaces, depth + 1);
+
   		        break;
+
   		      case "boolean":
   		      case "regexp":
   		      case "symbol":
@@ -7022,26 +8412,38 @@
   		          val === 0 && 1 / val === -Infinity // `-0`
   		            ? "-0"
   		            : val.toString();
+
   		        break;
+
   		      case "bigint":
   		        val = val.toString() + "n";
+
   		        break;
+
   		      case "date":
   		        var sDate = isNaN(val.getTime()) ? val.toString() : val.toISOString();
+
   		        val = "[Date: " + sDate + "]";
+
   		        break;
+
   		      case "buffer":
   		        var json = val.toJSON();
+
   		        // Based on the toJSON result
   		        json = json.data && json.type ? json.data : json;
+
   		        val = "[Buffer: " + jsonStringify(json, 2, depth + 1) + "]";
+
   		        break;
+
   		      default:
   		        val =
   		          val === "[Function]" || val === "[Circular]"
   		            ? val
   		            : JSON.stringify(val); // string
   		    }
+
   		    return val;
   		  }
 
@@ -7049,7 +8451,9 @@
   		    if (!Object.prototype.hasOwnProperty.call(object, i)) {
   		      continue; // not my business
   		    }
+
   		    --length;
+
   		    str +=
   		      "\n " +
   		      " ".repeat(space - 1) +
@@ -7090,9 +8494,12 @@
   		  var prop;
 
   		  typeHint = typeHint || canonicalType(value);
+
   		  function withStack(value, fn) {
   		    stack.push(value);
+
   		    fn();
+
   		    stack.pop();
   		  }
 
@@ -7107,32 +8514,41 @@
   		    case "buffer":
   		    case "null":
   		      canonicalizedObj = value;
+
   		      break;
+
   		    case "array":
   		      withStack(value, function () {
   		        canonicalizedObj = value.map(function (item) {
   		          return exports.canonicalize(item, stack);
   		        });
   		      });
+
   		      break;
+
   		    case "function":
   		      /* eslint-disable-next-line no-unused-vars */
   		      for (prop in value) {
   		        canonicalizedObj = {};
+
   		        break;
   		      }
 
   		      if (!canonicalizedObj) {
   		        canonicalizedObj = emptyRepresentation(value, typeHint);
+
   		        break;
   		      }
+
   		    /* falls through */
   		    case "null-prototype":
   		    case "object":
   		      canonicalizedObj = canonicalizedObj || {};
+
   		      if (typeHint === "null-prototype" && Symbol.toStringTag in value) {
   		        canonicalizedObj["[Symbol.toStringTag]"] = value[Symbol.toStringTag];
   		      }
+
   		      withStack(value, function () {
   		        Object.keys(value)
   		          .sort()
@@ -7140,14 +8556,18 @@
   		            canonicalizedObj[key] = exports.canonicalize(value[key], stack);
   		          });
   		      });
+
   		      break;
+
   		    case "date":
   		    case "number":
   		    case "regexp":
   		    case "boolean":
   		    case "symbol":
   		      canonicalizedObj = value;
+
   		      break;
+
   		    default:
   		      canonicalizedObj = value + "";
   		  }
@@ -7167,14 +8587,18 @@
   		exports.stackTraceFilter = function () {
   		  // TODO: Replace with `process.browser`
   		  var is = typeof document === "undefined" ? { node: true } : { };
+
   		  var slash = path.sep;
+
   		  var cwd;
+
   		  if (is.node) {
   		    cwd = exports.cwd() + slash;
   		  } else {
   		    cwd = (
   		      typeof location === "undefined" ? window.location : location
   		    ).href.replace(/\/[^/]*$/, "/");
+
   		    slash = "/";
   		  }
 
@@ -7215,6 +8639,7 @@
   		      }
 
   		      list.push(line);
+
   		      return list;
   		    }, []);
 
@@ -7271,6 +8696,7 @@
   		exports.createMap = function () {
   		  return Object.assign.apply(
   		    null,
+
   		    [Object.create(null)].concat(Array.prototype.slice.call(arguments)),
   		  );
   		};
@@ -7291,6 +8717,7 @@
   		  if (canonicalType(obj) !== "object" || !Object.keys(obj).length) {
   		    throw new TypeError("Invalid argument; expected a non-empty object");
   		  }
+
   		  return Object.freeze(exports.createMap(obj));
   		};
 
@@ -7329,15 +8756,18 @@
   		  if (value === undefined) {
   		    return [];
   		  }
+
   		  if (value === null) {
   		    return [null];
   		  }
+
   		  if (
   		    typeof value === "object" &&
   		    (typeof value[Symbol.iterator] === "function" || value.length !== undefined)
   		  ) {
   		    return Array.from(value);
   		  }
+
   		  return [value];
   		};
 
@@ -7356,19 +8786,23 @@
   		 */
   		exports.uniqueID = () => {
   		  let id = "";
+
   		  for (let i = 0; i < 21; i++) {
   		    id += uniqueIDBase[(Math.random() * 64) | 0];
   		  }
+
   		  return id;
   		};
 
   		exports.assignNewMochaID = (obj) => {
   		  const id = exports.uniqueID();
+
   		  Object.defineProperty(obj, MOCHA_ID_PROP_NAME, {
   		    get() {
   		      return id;
   		    },
   		  });
+
   		  return obj;
   		};
 
@@ -7399,6 +8833,7 @@
   		    }
 
   		    seen.add(obj);
+
   		    for (const k in obj) {
   		      const descriptor = Object.getOwnPropertyDescriptor(obj, k);
 
@@ -7409,6 +8844,7 @@
 
   		    // deleting means only a seen object that is its own child will be detected
   		    seen.delete(obj);
+
   		    return obj;
   		  }
 
@@ -7437,12 +8873,13 @@
   		};
 
   		exports.logSymbols = {
+  		  error: pc.red(isUnicodeSupported ? "✖" : "×"),
   		  info: pc.blue(isUnicodeSupported ? "ℹ" : "i"),
   		  success: pc.green(isUnicodeSupported ? "✔" : "√"),
   		  warning: pc.yellow(isUnicodeSupported ? "⚠" : "‼"),
-  		  error: pc.red(isUnicodeSupported ? "✖" : "×"),
   		}; 
   	} (utils$1));
+
   	return utils$1;
   }
 
@@ -7463,7 +8900,9 @@
 
   function requireCommon () {
   	if (hasRequiredCommon) return common;
+
   	hasRequiredCommon = 1;
+
   	/**
   	 * This is the common logic for both the Node.js and web browser
   	 * implementations of `debug()`.
@@ -7471,12 +8910,19 @@
 
   	function setup(env) {
   		createDebug.debug = createDebug;
+
   		createDebug.default = createDebug;
+
   		createDebug.coerce = coerce;
+
   		createDebug.disable = disable;
+
   		createDebug.enable = enable;
+
   		createDebug.enabled = enabled;
+
   		createDebug.humanize = requireMs();
+
   		createDebug.destroy = destroy;
 
   		Object.keys(env).forEach(key => {
@@ -7488,6 +8934,7 @@
   		*/
 
   		createDebug.names = [];
+
   		createDebug.skips = [];
 
   		/**
@@ -7508,11 +8955,13 @@
 
   			for (let i = 0; i < namespace.length; i++) {
   				hash = ((hash << 5) - hash) + namespace.charCodeAt(i);
+
   				hash |= 0; // Convert to 32bit integer
   			}
 
   			return createDebug.colors[Math.abs(hash) % createDebug.colors.length];
   		}
+
   		createDebug.selectColor = selectColor;
 
   		/**
@@ -7524,8 +8973,11 @@
   		*/
   		function createDebug(namespace) {
   			let prevTime;
+
   			let enableOverride = null;
+
   			let namespacesCache;
+
   			let enabledCache;
 
   			function debug(...args) {
@@ -7538,10 +8990,15 @@
 
   				// Set `diff` timestamp
   				const curr = Number(new Date());
+
   				const ms = curr - (prevTime || curr);
+
   				self.diff = ms;
+
   				self.prev = prevTime;
+
   				self.curr = curr;
+
   				prevTime = curr;
 
   				args[0] = createDebug.coerce(args[0]);
@@ -7553,21 +9010,28 @@
 
   				// Apply any `formatters` transformations
   				let index = 0;
+
   				args[0] = args[0].replace(/%([a-zA-Z%])/g, (match, format) => {
   					// If we encounter an escaped % then don't increase the array index
   					if (match === '%%') {
   						return '%';
   					}
+
   					index++;
+
   					const formatter = createDebug.formatters[format];
+
   					if (typeof formatter === 'function') {
   						const val = args[index];
+
   						match = formatter.call(self, val);
 
   						// Now we need to remove `args[index]` since it's inlined in the `format`
   						args.splice(index, 1);
+
   						index--;
   					}
+
   					return match;
   				});
 
@@ -7575,24 +9039,31 @@
   				createDebug.formatArgs.call(self, args);
 
   				const logFn = self.log || createDebug.log;
+
   				logFn.apply(self, args);
   			}
 
   			debug.namespace = namespace;
+
   			debug.useColors = createDebug.useColors();
+
   			debug.color = createDebug.selectColor(namespace);
+
   			debug.extend = extend;
+
   			debug.destroy = createDebug.destroy; // XXX Temporary. Will be removed in the next major release.
 
   			Object.defineProperty(debug, 'enabled', {
-  				enumerable: true,
   				configurable: false,
+  				enumerable: true,
   				get: () => {
   					if (enableOverride !== null) {
   						return enableOverride;
   					}
+
   					if (namespacesCache !== createDebug.namespaces) {
   						namespacesCache = createDebug.namespaces;
+
   						enabledCache = createDebug.enabled(namespace);
   					}
 
@@ -7613,7 +9084,9 @@
 
   		function extend(namespace, delimiter) {
   			const newDebug = createDebug(this.namespace + (typeof delimiter === 'undefined' ? ':' : delimiter) + namespace);
+
   			newDebug.log = this.log;
+
   			return newDebug;
   		}
 
@@ -7626,9 +9099,11 @@
   		*/
   		function enable(namespaces) {
   			createDebug.save(namespaces);
+
   			createDebug.namespaces = namespaces;
 
   			createDebug.names = [];
+
   			createDebug.skips = [];
 
   			const split = (typeof namespaces === 'string' ? namespaces : '')
@@ -7656,8 +9131,11 @@
   		 */
   		function matchesTemplate(search, template) {
   			let searchIndex = 0;
+
   			let templateIndex = 0;
+
   			let starIndex = -1;
+
   			let matchIndex = 0;
 
   			while (searchIndex < search.length) {
@@ -7665,16 +9143,21 @@
   					// Match character or proceed with wildcard
   					if (template[templateIndex] === '*') {
   						starIndex = templateIndex;
+
   						matchIndex = searchIndex;
+
   						templateIndex++; // Skip the '*'
   					} else {
   						searchIndex++;
+
   						templateIndex++;
   					}
   				} else if (starIndex !== -1) { // eslint-disable-line no-negated-condition
   					// Backtrack to the last '*' and try to match more characters
   					templateIndex = starIndex + 1;
+
   					matchIndex++;
+
   					searchIndex = matchIndex;
   				} else {
   					return false; // No match
@@ -7700,7 +9183,9 @@
   				...createDebug.names,
   				...createDebug.skips.map(namespace => '-' + namespace)
   			].join(',');
+
   			createDebug.enable('');
+
   			return namespaces;
   		}
 
@@ -7738,6 +9223,7 @@
   			if (val instanceof Error) {
   				return val.stack || val.message;
   			}
+
   			return val;
   		}
 
@@ -7755,6 +9241,7 @@
   	}
 
   	common = setup;
+
   	return common;
   }
 
@@ -7762,23 +9249,31 @@
 
   function requireBrowser () {
   	if (hasRequiredBrowser) return browser.exports;
+
   	hasRequiredBrowser = 1;
+
   	(function (module, exports) {
   		/**
   		 * This is the web browser implementation of `debug()`.
   		 */
 
   		exports.formatArgs = formatArgs;
+
   		exports.save = save;
+
   		exports.load = load;
+
   		exports.useColors = useColors;
+
   		exports.storage = localstorage();
+
   		exports.destroy = (() => {
   			let warned = false;
 
   			return () => {
   				if (!warned) {
   					warned = true;
+
   					console.warn('Instance method `debug.destroy()` is deprecated and no longer does anything. It will be removed in the next major version of `debug`.');
   				}
   			};
@@ -7923,18 +9418,23 @@
   			}
 
   			const c = 'color: ' + this.color;
+
   			args.splice(1, 0, c, 'color: inherit');
 
   			// The final "%c" is somewhat tricky, because there could be other
   			// arguments passed either before or after the %c, so we need to
   			// figure out the correct index to insert the CSS into
   			let index = 0;
+
   			let lastC = 0;
+
   			args[0].replace(/%[a-zA-Z%]/g, match => {
   				if (match === '%%') {
   					return;
   				}
+
   				index++;
+
   				if (match === '%c') {
   					// We only are interested in the *last* %c
   					// (the user may have provided their own)
@@ -7982,6 +9482,7 @@
   		 */
   		function load() {
   			let r;
+
   			try {
   				r = exports.storage.getItem('debug') || exports.storage.getItem('DEBUG') ;
   			} catch (error) {
@@ -8035,6 +9536,7 @@
   			}
   		}; 
   	} (browser, browser.exports));
+
   	return browser.exports;
   }
 
@@ -8053,6 +9555,7 @@
   class PendingError extends Error {
     constructor(message) {
       super(message);
+
       this.name = "PendingError";
     }
   }
@@ -8070,6 +9573,27 @@
      * @default
      */
     FATAL: "ERR_MOCHA_FATAL",
+
+    /**
+     * Use of `only()` w/ `--forbid-only` results in this error.
+     * @constant
+     * @default
+     */
+    FORBIDDEN_EXCLUSIVITY: "ERR_MOCHA_FORBIDDEN_EXCLUSIVITY",
+
+    /**
+     * Invalid state transition occurring in `Mocha` instance
+     * @constant
+     * @default
+     */
+    INSTANCE_ALREADY_DISPOSED: "ERR_MOCHA_INSTANCE_ALREADY_DISPOSED",
+
+    /**
+     * Invalid state transition occurring in `Mocha` instance
+     * @constant
+     * @default
+     */
+    INSTANCE_ALREADY_RUNNING: "ERR_MOCHA_INSTANCE_ALREADY_RUNNING",
 
     /**
      * The type of an argument to a function call is invalid
@@ -8100,6 +9624,20 @@
     INVALID_INTERFACE: "ERR_MOCHA_INVALID_INTERFACE",
 
     /**
+     * To be thrown when a builtin or third-party plugin definition (the _definition_ of `mochaHooks`) is invalid
+     * @constant
+     * @default
+     */
+    INVALID_PLUGIN_DEFINITION: "ERR_MOCHA_INVALID_PLUGIN_DEFINITION",
+
+    /**
+     * To be thrown when a user-defined plugin implementation (e.g., `mochaHooks`) is invalid
+     * @constant
+     * @default
+     */
+    INVALID_PLUGIN_IMPLEMENTATION: "ERR_MOCHA_INVALID_PLUGIN_IMPLEMENTATION",
+
+    /**
      * A reporter (.e.g, `Mocha.reporters`) is unknown or invalid
      * @constant
      * @default
@@ -8121,48 +9659,6 @@
     NO_FILES_MATCH_PATTERN: "ERR_MOCHA_NO_FILES_MATCH_PATTERN",
 
     /**
-     * Known, but unsupported behavior of some kind
-     * @constant
-     * @default
-     */
-    UNSUPPORTED: "ERR_MOCHA_UNSUPPORTED",
-
-    /**
-     * Invalid state transition occurring in `Mocha` instance
-     * @constant
-     * @default
-     */
-    INSTANCE_ALREADY_RUNNING: "ERR_MOCHA_INSTANCE_ALREADY_RUNNING",
-
-    /**
-     * Invalid state transition occurring in `Mocha` instance
-     * @constant
-     * @default
-     */
-    INSTANCE_ALREADY_DISPOSED: "ERR_MOCHA_INSTANCE_ALREADY_DISPOSED",
-
-    /**
-     * Use of `only()` w/ `--forbid-only` results in this error.
-     * @constant
-     * @default
-     */
-    FORBIDDEN_EXCLUSIVITY: "ERR_MOCHA_FORBIDDEN_EXCLUSIVITY",
-
-    /**
-     * To be thrown when a user-defined plugin implementation (e.g., `mochaHooks`) is invalid
-     * @constant
-     * @default
-     */
-    INVALID_PLUGIN_IMPLEMENTATION: "ERR_MOCHA_INVALID_PLUGIN_IMPLEMENTATION",
-
-    /**
-     * To be thrown when a builtin or third-party plugin definition (the _definition_ of `mochaHooks`) is invalid
-     * @constant
-     * @default
-     */
-    INVALID_PLUGIN_DEFINITION: "ERR_MOCHA_INVALID_PLUGIN_DEFINITION",
-
-    /**
      * When a runnable exceeds its allowed run time.
      * @constant
      * @default
@@ -8175,6 +9671,13 @@
      * @default
      */
     UNPARSABLE_FILE: "ERR_MOCHA_UNPARSABLE_FILE",
+
+    /**
+     * Known, but unsupported behavior of some kind
+     * @constant
+     * @default
+     */
+    UNSUPPORTED: "ERR_MOCHA_UNSUPPORTED",
   };
 
   /**
@@ -8207,8 +9710,11 @@
    */
   function createNoFilesMatchPatternError(message, pattern) {
     var err = new Error(message);
+
     err.code = constants$h.NO_FILES_MATCH_PATTERN;
+
     err.pattern = pattern;
+
     return err;
   }
 
@@ -8222,8 +9728,11 @@
    */
   function createInvalidReporterError(message, reporter) {
     var err = new TypeError(message);
+
     err.code = constants$h.INVALID_REPORTER;
+
     err.reporter = reporter;
+
     return err;
   }
 
@@ -8238,8 +9747,11 @@
    */
   function createInvalidInterfaceError(message, ui) {
     var err = new Error(message);
+
     err.code = constants$h.INVALID_INTERFACE;
+
     err.interface = ui;
+
     return err;
   }
 
@@ -8253,7 +9765,9 @@
    */
   function createUnsupportedError$2(message) {
     var err = new Error(message);
+
     err.code = constants$h.UNSUPPORTED;
+
     return err;
   }
 
@@ -8283,10 +9797,15 @@
    */
   function createInvalidArgumentTypeError(message, argument, expected) {
     var err = new TypeError(message);
+
     err.code = constants$h.INVALID_ARG_TYPE;
+
     err.argument = argument;
+
     err.expected = expected;
+
     err.actual = typeof argument;
+
     return err;
   }
 
@@ -8303,10 +9822,15 @@
    */
   function createInvalidArgumentValueError(message, argument, value, reason) {
     var err = new TypeError(message);
+
     err.code = constants$h.INVALID_ARG_VALUE;
+
     err.argument = argument;
+
     err.value = value;
+
     err.reason = typeof reason !== "undefined" ? reason : "is invalid";
+
     return err;
   }
 
@@ -8320,9 +9844,13 @@
    */
   function createInvalidExceptionError(message, value) {
     var err = new Error(message);
+
     err.code = constants$h.INVALID_EXCEPTION;
+
     err.valueType = typeof value;
+
     err.value = value;
+
     return err;
   }
 
@@ -8336,9 +9864,13 @@
    */
   function createFatalError(message, value) {
     var err = new Error(message);
+
     err.code = constants$h.FATAL;
+
     err.valueType = typeof value;
+
     err.value = value;
+
     return err;
   }
 
@@ -8356,8 +9888,10 @@
     switch (pluginType) {
       case "reporter":
         return createInvalidReporterError(message, pluginId);
+
       case "ui":
         return createInvalidInterfaceError(message, pluginId);
+
       default:
         throw new Error('unknown pluginType "' + pluginType + '"');
     }
@@ -8372,13 +9906,19 @@
    */
   function createMochaInstanceAlreadyDisposedError(
     message,
+
     cleanReferencesAfterRun,
+
     instance,
   ) {
     var err = new Error(message);
+
     err.code = constants$h.INSTANCE_ALREADY_DISPOSED;
+
     err.cleanReferencesAfterRun = cleanReferencesAfterRun;
+
     err.instance = instance;
+
     return err;
   }
 
@@ -8390,8 +9930,11 @@
    */
   function createMochaInstanceAlreadyRunningError(message, instance) {
     var err = new Error(message);
+
     err.code = constants$h.INSTANCE_ALREADY_RUNNING;
+
     err.instance = instance;
+
     return err;
   }
 
@@ -8406,30 +9949,41 @@
    */
   function createMultipleDoneError(runnable, originalErr) {
     var title;
+
     try {
       title = format("<%s>", runnable.fullTitle());
+
       if (runnable.parent.root) {
         title += " (of root suite)";
       }
     } catch {
       title = format("<%s> (of unknown suite)", runnable.title);
     }
+
     var message = format(
       "done() called multiple times in %s %s",
+
       runnable.type ? runnable.type : "unknown runnable",
+
       title,
     );
+
     if (runnable.file) {
       message += format(" of file %s", runnable.file);
     }
+
     if (originalErr) {
       message += format("; in addition, done() received error: %s", originalErr);
     }
 
     var err = new Error(message);
+
     err.code = constants$h.MULTIPLE_DONE;
+
     err.valueType = typeof originalErr;
+
     err.value = originalErr;
+
     return err;
   }
 
@@ -8443,17 +9997,21 @@
    */
   function createForbiddenExclusivityError(mocha) {
     var message;
+
     if (mocha.isWorker) {
       message = "`.only` is not supported in parallel mode";
     } else {
       message = "`.only` forbidden by --forbid-only";
+
       if (utilsExports.isCI()) {
         message += " (default in CI, add `--no-forbid-only` to allow `.only`)";
       }
     }
 
     var err = new Error(message);
+
     err.code = constants$h.FORBIDDEN_EXCLUSIVITY;
+
     return err;
   }
 
@@ -8467,8 +10025,11 @@
    */
   function createInvalidPluginDefinitionError(msg, pluginDef) {
     const err = new Error(msg);
+
     err.code = constants$h.INVALID_PLUGIN_DEFINITION;
+
     err.pluginDef = pluginDef;
+
     return err;
   }
 
@@ -8484,12 +10045,17 @@
    */
   function createInvalidPluginImplementationError(
     msg,
+
     { pluginDef, pluginImpl } = {},
   ) {
     const err = new Error(msg);
+
     err.code = constants$h.INVALID_PLUGIN_IMPLEMENTATION;
+
     err.pluginDef = pluginDef;
+
     err.pluginImpl = pluginImpl;
+
     return err;
   }
 
@@ -8503,9 +10069,13 @@
    */
   function createTimeoutError(msg, timeout, file) {
     const err = new Error(msg);
+
     err.code = constants$h.TIMEOUT;
+
     err.timeout = timeout;
+
     err.file = file;
+
     return err;
   }
 
@@ -8518,7 +10088,9 @@
    */
   function createUnparsableFileError(message) {
     var err = new Error(message);
+
     err.code = constants$h.UNPARSABLE_FILE;
+
     return err;
   }
 
@@ -8582,20 +10154,31 @@
      */
     constructor(title, fn) {
       super(title, fn);
+
       this.title = title;
+
       this.fn = fn;
+
       this.body = (fn || "").toString();
+
       this.async = fn && fn.length;
+
       this.sync = !this.async;
+
       this._timeout = 2000;
+
       this._slow = 75;
+
       this._retries = -1;
+
       utils.assignNewMochaID(this);
+
       Object.defineProperty(this, "id", {
         get() {
           return utils.getMochaID(this);
         },
       });
+
       this.reset();
     }
 
@@ -8604,9 +10187,13 @@
      */
     reset() {
       this.timedOut = false;
+
       this._currentRetry = 0;
+
       this.pending = false;
+
       delete this.state;
+
       delete this.err;
     }
 
@@ -8635,12 +10222,14 @@
       if (!arguments.length) {
         return this._timeout;
       }
+
       if (typeof ms$1 === "string") {
         ms$1 = ms(ms$1);
       }
 
       // Clamp to range
       var range = [0, MAX_TIMEOUT];
+
       ms$1 = utils.clamp(ms$1, range);
 
       // see #1652 for reasoning
@@ -8649,11 +10238,13 @@
       } else {
         this._timeout = ms$1;
       }
+
       debug$2("timeout %d", this._timeout);
 
       if (this.timer) {
         this.resetTimeout();
       }
+
       return this;
     }
 
@@ -8668,11 +10259,15 @@
       if (!arguments.length || typeof ms$1 === "undefined") {
         return this._slow;
       }
+
       if (typeof ms$1 === "string") {
         ms$1 = ms(ms$1);
       }
+
       debug$2("slow %d", ms$1);
+
       this._slow = ms$1;
+
       return this;
     }
 
@@ -8684,6 +10279,7 @@
      */
     skip() {
       this.pending = true;
+
       throw new PendingError("sync skip; aborting execution");
     }
 
@@ -8723,6 +10319,7 @@
       if (!arguments.length) {
         return this._retries;
       }
+
       this._retries = n;
     }
 
@@ -8735,6 +10332,7 @@
       if (!arguments.length) {
         return this._currentRetry;
       }
+
       this._currentRetry = n;
     }
 
@@ -8777,14 +10375,18 @@
      */
     resetTimeout() {
       var self = this;
+
       var ms = this.timeout() || MAX_TIMEOUT;
 
       this.clearTimeout();
+
       this.timer = setTimeout$2(function () {
         if (self.timeout() === 0) {
           return;
         }
+
         self.callback(self._timeoutError(ms));
+
         self.timedOut = true;
       }, ms);
     }
@@ -8799,6 +10401,7 @@
       if (!arguments.length) {
         return this._allowedGlobals;
       }
+
       this._allowedGlobals = globals;
     }
 
@@ -8810,9 +10413,13 @@
      */
     run(fn) {
       var self = this;
+
       var start = new Date$4();
+
       var ctx = this.ctx;
+
       var finished;
+
       var errorWasHandled = false;
 
       if (this.isPending()) return fn();
@@ -8827,13 +10434,16 @@
         if (errorWasHandled) {
           return;
         }
+
         errorWasHandled = true;
+
         self.emit("error", createMultipleDoneError(self, err));
       }
 
       // finished
       function done(err) {
         var ms = self.timeout();
+
         if (self.timedOut) {
           return;
         }
@@ -8843,11 +10453,15 @@
         }
 
         self.clearTimeout();
+
         self.duration = new Date$4() - start;
+
         finished = true;
+
         if (!err && self.duration > ms && ms > 0) {
           err = self._timeoutError(ms);
         }
+
         fn(err);
       }
 
@@ -8860,6 +10474,7 @@
             "A runnable must be passed a function as its second argument.",
           ),
         );
+
         return;
       }
 
@@ -8870,7 +10485,9 @@
         // allows skip() to be used in an explicit async context
         this.skip = function asyncSkip() {
           this.pending = true;
+
           done();
+
           // halt execution, the uncaught handler will ignore the failure.
           throw new PendingError("async skip; aborting execution");
         };
@@ -8880,13 +10497,16 @@
         } catch (err) {
           // handles async runnables which actually run synchronously
           errorWasHandled = true;
+
           if (err instanceof PendingError) {
             return; // done() is already called in this.skip()
           } else if (this.allowUncaught) {
             throw err;
           }
+
           done(Runnable.toValueOrError(err));
         }
+
         return;
       }
 
@@ -8895,25 +10515,31 @@
         callFn(this.fn);
       } catch (err) {
         errorWasHandled = true;
+
         if (err instanceof PendingError) {
           return done();
         } else if (this.allowUncaught) {
           throw err;
         }
+
         done(Runnable.toValueOrError(err));
       }
 
       function callFn(fn) {
         var result = fn.call(ctx);
+
         if (result && typeof result.then === "function") {
           self.resetTimeout();
+
           result.then(
             function () {
               done();
+
               // Return null so libraries like bluebird do not warn about
               // subsequently constructed Promises.
               return null;
             },
+
             function (reason) {
               done(
                 reason || new Error("Promise rejected with no or falsy reason"),
@@ -8938,6 +10564,7 @@
           if (err instanceof Error || toString.call(err) === "[object Error]") {
             return done(err);
           }
+
           if (err) {
             if (Object.prototype.toString.call(err) === "[object Object]") {
               return done(
@@ -8946,8 +10573,10 @@
                 ),
               );
             }
+
             return done(new Error("done() invoked with non-Error: " + err));
           }
+
           if (result && utils.isPromise(result)) {
             return done(
               new Error(
@@ -8970,9 +10599,11 @@
      */
     _timeoutError(ms) {
       let msg = `Timeout of ${ms}ms exceeded. For async tests and hooks, ensure "done()" is called; if returning a Promise, ensure it resolves.`;
+
       if (this.file) {
         msg += " (" + this.file + ")";
       }
+
       return createTimeoutError(msg, ms, this.file);
     }
 
@@ -9013,6 +10644,7 @@
         value ||
         createInvalidExceptionError(
           "Runnable failed with falsy or undefined exception. Please throw an Error instead.",
+
           value,
         )
       );
@@ -9020,8 +10652,8 @@
   }
 
   var runnable = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    Runnable: Runnable
+    Runnable: Runnable,
+    __proto__: null
   });
 
   const { MOCHA_ID_PROP_NAME: MOCHA_ID_PROP_NAME$2 } = utils.constants;
@@ -9036,6 +10668,7 @@
      */
     constructor(title, fn) {
       super(title, fn);
+
       this.type = "hook";
     }
 
@@ -9044,6 +10677,7 @@
      */
     reset() {
       super.reset(this);
+
       delete this._error;
     }
 
@@ -9058,7 +10692,9 @@
     error(err) {
       if (!arguments.length) {
         err = this._error;
+
         this._error = null;
+
         return err;
       }
 
@@ -9085,6 +10721,7 @@
                   [MOCHA_ID_PROP_NAME$2]: this.ctx.currentTest.id,
                 },
               }
+
             : {},
         duration: this.duration,
         file: this.file,
@@ -9101,8 +10738,8 @@
   }
 
   var hook = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    Hook: Hook
+    Hook: Hook,
+    __proto__: null
   });
 
   /**
@@ -9152,27 +10789,6 @@
         EVENT_ROOT_SUITE_RUN: "run",
 
         /**
-         * Namespace for collection of a `Suite`'s "after all" hooks.
-         */
-        HOOK_TYPE_AFTER_ALL: "afterAll",
-        /**
-         * Namespace for collection of a `Suite`'s "after each" hooks.
-         */
-        HOOK_TYPE_AFTER_EACH: "afterEach",
-        /**
-         * Namespace for collection of a `Suite`'s "before all" hooks.
-         */
-        HOOK_TYPE_BEFORE_ALL: "beforeAll",
-        /**
-         * Namespace for collection of a `Suite`'s "before each" hooks.
-         */
-        HOOK_TYPE_BEFORE_EACH: "beforeEach",
-
-        /**
-         * Emitted after a child `Suite` has been added to a `Suite`.
-         */
-        EVENT_SUITE_ADD_SUITE: "suite",
-        /**
          * Emitted after an "after all" `Hook` has been added to a `Suite`.
          */
         EVENT_SUITE_ADD_HOOK_AFTER_ALL: "afterAll",
@@ -9188,10 +10804,31 @@
          * Emitted after an "before each" `Hook` has been added to a `Suite`.
          */
         EVENT_SUITE_ADD_HOOK_BEFORE_EACH: "beforeEach",
+
+        /**
+         * Emitted after a child `Suite` has been added to a `Suite`.
+         */
+        EVENT_SUITE_ADD_SUITE: "suite",
         /**
          * Emitted after a `Test` has been added to a `Suite`.
          */
         EVENT_SUITE_ADD_TEST: "test",
+        /**
+         * Namespace for collection of a `Suite`'s "after all" hooks.
+         */
+        HOOK_TYPE_AFTER_ALL: "afterAll",
+        /**
+         * Namespace for collection of a `Suite`'s "after each" hooks.
+         */
+        HOOK_TYPE_AFTER_EACH: "afterEach",
+        /**
+         * Namespace for collection of a `Suite`'s "before all" hooks.
+         */
+        HOOK_TYPE_BEFORE_ALL: "beforeAll",
+        /**
+         * Namespace for collection of a `Suite`'s "before each" hooks.
+         */
+        HOOK_TYPE_BEFORE_EACH: "beforeEach",
       },
     );
 
@@ -9205,8 +10842,11 @@
      */
     static create(parent, title) {
       var suite = new Suite(title, parent.ctx);
+
       suite.parent = parent;
+
       parent.addSuite(suite);
+
       return suite;
     }
 
@@ -9226,29 +10866,51 @@
           'Suite argument "title" must be a string. Received type "' +
             typeof title +
             '"',
+
           "title",
+
           "string",
         );
       }
+
       super();
+
       this.title = title;
+
       function Context() {}
+
       Context.prototype = parentContext;
+
       this.ctx = new Context();
+
       this.suites = [];
+
       this.tests = [];
+
       this.root = isRoot === true;
+
       this.pending = false;
+
       this._retries = -1;
+
       this._beforeEach = [];
+
       this._beforeAll = [];
+
       this._afterEach = [];
+
       this._afterAll = [];
+
       this._timeout = 2000;
+
       this._slow = 75;
+
       this._bail = false;
+
       this._onlyTests = [];
+
       this._onlySuites = [];
+
       assignNewMochaID(this);
 
       Object.defineProperty(this, "id", {
@@ -9265,14 +10927,21 @@
      */
     reset() {
       this.delayed = false;
+
       function doReset(thingToReset) {
         thingToReset.reset();
       }
+
       this.suites.forEach(doReset);
+
       this.tests.forEach(doReset);
+
       this._beforeEach.forEach(doReset);
+
       this._afterEach.forEach(doReset);
+
       this._beforeAll.forEach(doReset);
+
       this._afterAll.forEach(doReset);
     }
 
@@ -9284,13 +10953,21 @@
      */
     clone() {
       var suite = new Suite(this.title);
+
       debug$1("clone");
+
       suite.ctx = this.ctx;
+
       suite.root = this.root;
+
       suite.timeout(this.timeout());
+
       suite.retries(this.retries());
+
       suite.slow(this.slow());
+
       suite.bail(this.bail());
+
       return suite;
     }
 
@@ -9306,16 +10983,20 @@
       if (!arguments.length) {
         return this._timeout;
       }
+
       if (typeof ms$1 === "string") {
         ms$1 = ms(ms$1);
       }
 
       // Clamp to range
       var INT_MAX = Math.pow(2, 31) - 1;
+
       var range = [0, INT_MAX];
+
       ms$1 = clamp(ms$1, range);
 
       debug$1("timeout %d", ms$1);
+
       this._timeout = parseInt(ms$1, 10);
 
       // Allow overriding inner/nested suites
@@ -9324,9 +11005,11 @@
       for (const t of this.tests) {
         t.timeout(this._timeout);
       }
+
       for (const s of this.suites) {
         s.timeout(this._timeout);
       }
+
       return this;
     }
 
@@ -9341,8 +11024,11 @@
       if (!arguments.length) {
         return this._retries;
       }
+
       debug$1("retries %d", n);
+
       this._retries = parseInt(n, 10) || 0;
+
       return this;
     }
 
@@ -9357,11 +11043,15 @@
       if (!arguments.length) {
         return this._slow;
       }
+
       if (typeof ms$1 === "string") {
         ms$1 = ms(ms$1);
       }
+
       debug$1("slow %d", ms$1);
+
       this._slow = ms$1;
+
       return this;
     }
 
@@ -9376,8 +11066,11 @@
       if (!arguments.length) {
         return this._bail;
       }
+
       debug$1("bail %s", bail);
+
       this._bail = bail;
+
       return this;
     }
 
@@ -9399,12 +11092,19 @@
      */
     _createHook(title, fn) {
       var hook = new Hook(title, fn);
+
       hook.parent = this;
+
       hook.timeout(this.timeout());
+
       hook.retries(this.retries());
+
       hook.slow(this.slow());
+
       hook.ctx = this.ctx;
+
       hook.file = this.file;
+
       return hook;
     }
 
@@ -9420,15 +11120,21 @@
       if (this.isPending()) {
         return this;
       }
+
       if (typeof title === "function") {
         fn = title;
+
         title = fn.name;
       }
+
       title = '"before all" hook' + (title ? ": " + title : "");
 
       var hook = this._createHook(title, fn);
+
       this._beforeAll.push(hook);
+
       this.emit(Suite.constants.EVENT_SUITE_ADD_HOOK_BEFORE_ALL, hook);
+
       return hook;
     }
 
@@ -9444,15 +11150,21 @@
       if (this.isPending()) {
         return this;
       }
+
       if (typeof title === "function") {
         fn = title;
+
         title = fn.name;
       }
+
       title = '"after all" hook' + (title ? ": " + title : "");
 
       var hook = this._createHook(title, fn);
+
       this._afterAll.push(hook);
+
       this.emit(Suite.constants.EVENT_SUITE_ADD_HOOK_AFTER_ALL, hook);
+
       return hook;
     }
 
@@ -9468,15 +11180,21 @@
       if (this.isPending()) {
         return this;
       }
+
       if (typeof title === "function") {
         fn = title;
+
         title = fn.name;
       }
+
       title = '"before each" hook' + (title ? ": " + title : "");
 
       var hook = this._createHook(title, fn);
+
       this._beforeEach.push(hook);
+
       this.emit(Suite.constants.EVENT_SUITE_ADD_HOOK_BEFORE_EACH, hook);
+
       return hook;
     }
 
@@ -9492,15 +11210,21 @@
       if (this.isPending()) {
         return this;
       }
+
       if (typeof title === "function") {
         fn = title;
+
         title = fn.name;
       }
+
       title = '"after each" hook' + (title ? ": " + title : "");
 
       var hook = this._createHook(title, fn);
+
       this._afterEach.push(hook);
+
       this.emit(Suite.constants.EVENT_SUITE_ADD_HOOK_AFTER_EACH, hook);
+
       return hook;
     }
 
@@ -9513,13 +11237,21 @@
      */
     addSuite(suite) {
       suite.parent = this;
+
       suite.root = false;
+
       suite.timeout(this.timeout());
+
       suite.retries(this.retries());
+
       suite.slow(this.slow());
+
       suite.bail(this.bail());
+
       this.suites.push(suite);
+
       this.emit(Suite.constants.EVENT_SUITE_ADD_SUITE, suite);
+
       return this;
     }
 
@@ -9532,12 +11264,19 @@
      */
     addTest(test) {
       test.parent = this;
+
       test.timeout(this.timeout());
+
       test.retries(this.retries());
+
       test.slow(this.slow());
+
       test.ctx = this.ctx;
+
       this.tests.push(test);
+
       this.emit(Suite.constants.EVENT_SUITE_ADD_TEST, test);
+
       return this;
     }
 
@@ -9563,12 +11302,15 @@
      */
     titlePath() {
       var result = [];
+
       if (this.parent) {
         result = result.concat(this.parent.titlePath());
       }
+
       if (!this.root) {
         result.push(this.title);
       }
+
       return result;
     }
 
@@ -9597,9 +11339,11 @@
      */
     eachTest(fn) {
       this.tests.forEach(fn);
+
       this.suites.forEach(function (suite) {
         suite.eachTest(fn);
       });
+
       return this;
     }
 
@@ -9639,10 +11383,12 @@
       if (this._onlyTests.length) {
         // If the suite contains `only` tests, run those and ignore any nested suites.
         this.tests = this._onlyTests;
+
         this.suites = [];
       } else {
         // Otherwise, do not run any of the tests in this suite.
         this.tests = [];
+
         this._onlySuites.forEach(function (onlySuite) {
           // If there are other `only` tests/suites nested in the current `only` suite, then filter that `only` suite.
           // Otherwise, all of the tests on this `only` suite should be run, so don't filter it.
@@ -9650,12 +11396,15 @@
             onlySuite.filterOnly();
           }
         });
+
         // Run the `only` suites, as well as any other suites that have `only` tests/suites as descendants.
         var onlySuites = this._onlySuites;
+
         this.suites = this.suites.filter(function (childSuite) {
           return onlySuites.indexOf(childSuite) !== -1 || childSuite.filterOnly();
         });
       }
+
       // Keep the suite only if there is something to run
       return this.tests.length > 0 || this.suites.length > 0;
     }
@@ -9704,6 +11453,7 @@
       this.suites.forEach(function (suite) {
         suite.dispose();
       });
+
       this.cleanReferences();
     }
 
@@ -9765,8 +11515,8 @@
   }
 
   var suite = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    Suite: Suite
+    Suite: Suite,
+    __proto__: null
   });
 
   const debug = debugModule("mocha:runner");
@@ -9789,12 +11539,19 @@
    */
   var globals = [
     "setTimeout",
+
     "clearTimeout",
+
     "setInterval",
+
     "clearInterval",
+
     "XMLHttpRequest",
+
     "Date",
+
     "setImmediate",
+
     "clearImmediate",
   ];
 
@@ -9842,6 +11599,14 @@
      */
     {
       /**
+       * Emitted when Root {@link Suite} execution has been delayed via `delay` option
+       */
+      EVENT_DELAY_BEGIN: "waiting",
+      /**
+       * Emitted when delayed Root {@link Suite} execution is triggered by user via `global.run()`
+       */
+      EVENT_DELAY_END: "ready",
+      /**
        * Emitted when {@link Hook} execution begins
        */
       EVENT_HOOK_BEGIN: "hook",
@@ -9853,14 +11618,6 @@
        * Emitted when Root {@link Suite} execution begins (all files have been parsed and hooks/tests are ready for execution)
        */
       EVENT_RUN_BEGIN: "start",
-      /**
-       * Emitted when Root {@link Suite} execution has been delayed via `delay` option
-       */
-      EVENT_DELAY_BEGIN: "waiting",
-      /**
-       * Emitted when delayed Root {@link Suite} execution is triggered by user via `global.run()`
-       */
-      EVENT_DELAY_END: "ready",
       /**
        * Emitted when Root {@link Suite} execution ends
        */
@@ -9937,49 +11694,71 @@
       super();
 
       var self = this;
+
       this._globals = [];
+
       this._abort = false;
+
       this.suite = suite;
+
       this._opts = opts;
+
       this.state = constants$g.STATE_IDLE;
+
       this.total = suite.total();
+
       this.failures = 0;
+
       /**
        * @type {Map<EventEmitter,Map<string,Set<EventListener>>>}
        */
       this._eventListeners = new Map();
+
       this.on(constants$g.EVENT_TEST_END, function (test) {
         if (test.type === "test" && test.retriedTest() && test.parent) {
           var idx =
             test.parent.tests && test.parent.tests.indexOf(test.retriedTest());
+
           if (idx > -1) test.parent.tests[idx] = test;
         }
+
         self.checkGlobals(test);
       });
+
       this.on(constants$g.EVENT_HOOK_END, function (hook) {
         self.checkGlobals(hook);
       });
+
       this._defaultGrep = /.*/;
+
       this.grep(this._defaultGrep);
+
       this.globals(this.globalProps());
 
       this.uncaught = this._uncaught.bind(this);
+
       this.unhandled = (reason, promise) => {
         if (isMochaError(reason)) {
           debug(
             "trapped unhandled rejection coming out of Mocha; forwarding to uncaught handler:",
+
             reason,
           );
+
           this.uncaught(reason);
         } else {
           debug(
             "trapped unhandled rejection from (probably) user code; re-emitting on process",
           );
+
           this._removeEventListener(
             browser$1$1,
+
             "unhandledRejection",
+
             this.unhandled,
           );
+
           try {
             browser$1$1.emit("unhandledRejection", reason, promise);
           } finally {
@@ -10008,9 +11787,12 @@
   Runner.prototype._addEventListener = function (target, eventName, listener) {
     debug(
       "_addEventListener(): adding for event %s; %d current listeners",
+
       eventName,
+
       target.listenerCount(eventName),
     );
+
     /* istanbul ignore next */
     if (
       this._eventListeners.has(target) &&
@@ -10019,19 +11801,31 @@
     ) {
       debug(
         "warning: tried to attach duplicate event listener for %s",
+
         eventName,
       );
+
       return;
     }
+
     target.on(eventName, listener);
+
     const targetListeners = this._eventListeners.has(target)
+
       ? this._eventListeners.get(target)
+
       : new Map();
+
     const targetEventListeners = targetListeners.has(eventName)
+
       ? targetListeners.get(eventName)
+
       : new Set();
+
     targetEventListeners.add(listener);
+
     targetListeners.set(eventName, targetEventListeners);
+
     this._eventListeners.set(target, targetListeners);
   };
 
@@ -10047,13 +11841,17 @@
 
     if (this._eventListeners.has(target)) {
       const targetListeners = this._eventListeners.get(target);
+
       if (targetListeners.has(eventName)) {
         const targetEventListeners = targetListeners.get(eventName);
+
         targetEventListeners.delete(listener);
+
         if (!targetEventListeners.size) {
           targetListeners.delete(eventName);
         }
       }
+
       if (!targetListeners.size) {
         this._eventListeners.delete(target);
       }
@@ -10068,6 +11866,7 @@
    */
   Runner.prototype.dispose = function () {
     this.removeAllListeners();
+
     this._eventListeners.forEach((targetListeners, target) => {
       targetListeners.forEach((targetEventListeners, eventName) => {
         targetEventListeners.forEach((listener) => {
@@ -10075,6 +11874,7 @@
         });
       });
     });
+
     this._eventListeners.clear();
   };
 
@@ -10090,9 +11890,13 @@
    */
   Runner.prototype.grep = function (re, invert) {
     debug("grep(): setting to %s", re);
+
     this._grep = re;
+
     this._invert = invert;
+
     this.total = this.grepTotal(this.suite);
+
     return this;
   };
 
@@ -10107,13 +11911,16 @@
    */
   Runner.prototype.grepTotal = function (suite) {
     var self = this;
+
     var total = 0;
 
     suite.eachTest(function (test) {
       var match = self._grep.test(test.fullTitle());
+
       if (self._invert) {
         match = !match;
       }
+
       if (match) {
         total++;
       }
@@ -10136,6 +11943,7 @@
       if (~props.indexOf(globals[i])) {
         continue;
       }
+
       props.push(globals[i]);
     }
 
@@ -10154,8 +11962,11 @@
     if (!arguments.length) {
       return this._globals;
     }
+
     debug("globals(): setting to %O", arr);
+
     this._globals = this._globals.concat(arr);
+
     return this;
   };
 
@@ -10168,9 +11979,11 @@
     if (!this.checkLeaks) {
       return;
     }
+
     var ok = this._globals;
 
     var globals = this.globalProps();
+
     var leaks;
 
     if (test) {
@@ -10180,13 +11993,16 @@
     if (this.prevGlobalsLength === globals.length) {
       return;
     }
+
     this.prevGlobalsLength = globals.length;
 
     leaks = filterLeaks(ok, globals);
+
     this._globals = this._globals.concat(leaks);
 
     if (leaks.length) {
       var msg = `global leak(s) detected: ${leaks.map((e) => `'${e}'`).join(", ")}`;
+
       this.fail(test, new Error(msg));
     }
   };
@@ -10204,9 +12020,11 @@
     if (!hookError) {
       hookError = createInvalidExceptionError(
         'Hook "' + hookTitle + '" failed with exception: ' + hookError,
+
         hookError,
       );
     }
+
     // Convert non-Error objects to Error
     else if (!isError(hookError)) {
       hookError = thrown2Error(hookError);
@@ -10217,8 +12035,11 @@
       hookTitle +
       '": ' +
       hookError.message;
+
     var testError = new Error(errorMessage);
+
     testError.stack = hookError.stack;
+
     return testError;
   }
 
@@ -10237,6 +12058,7 @@
     }
 
     var self = this;
+
     var testError = createHookSkipError(hookTitle, hookError);
 
     // Recursively fail all tests in this suite and its child suites
@@ -10245,9 +12067,13 @@
         // Only fail tests that haven't been executed yet
         if (!test.state) {
           test.state = STATE_FAILED$2;
+
           self.failures++;
+
           self.emit(constants$g.EVENT_TEST_BEGIN, test);
+
           self.emit(constants$g.EVENT_TEST_FAIL, test, testError);
+
           self.emit(constants$g.EVENT_TEST_END, test);
         }
       });
@@ -10281,21 +12107,27 @@
    */
   Runner.prototype.fail = function (test, err, force) {
     force = force === true;
+
     if (test.isPending() && !force) {
       return;
     }
+
     if (this.state === constants$g.STATE_STOPPED) {
       if (err.code === constants$h.MULTIPLE_DONE) {
         throw err;
       }
+
       throw createFatalError(
         "Test failed after root suite execution completed!",
+
         err,
       );
     }
 
     ++this.failures;
+
     debug("total number of failures: %d", this.failures);
+
     test.state = STATE_FAILED$2;
 
     if (!isError(err)) {
@@ -10305,6 +12137,7 @@
     // Filter the stack traces
     if (!this.fullStackTrace) {
       const alreadyFiltered = new Set();
+
       let currentErr = err;
 
       while (currentErr && currentErr.stack && !alreadyFiltered.has(currentErr)) {
@@ -10335,14 +12168,18 @@
     if (this._opts.dryRun) return fn();
 
     var suite = this.suite;
+
     var hooks = suite.getHooks(name);
+
     var self = this;
 
     function next(i) {
       var hook = hooks[i];
+
       if (!hook) {
         return fn();
       }
+
       self.currentRunnable = hook;
 
       if (name === HOOK_TYPE_BEFORE_ALL) {
@@ -10367,9 +12204,11 @@
 
       hook.run(function cbHookRun(err) {
         var testError = hook.error();
+
         if (testError) {
           self.fail(self.test, testError);
         }
+
         // conditional skip
         if (hook.pending) {
           if (name === HOOK_TYPE_AFTER_EACH) {
@@ -10381,25 +12220,34 @@
             if (self.test) {
               self.test.pending = true;
             }
+
             self.emit(constants$g.EVENT_HOOK_END, hook);
+
             hook.pending = false; // activates hook for next test
+
             return fn(new Error("abort hookDown"));
           } else if (name === HOOK_TYPE_BEFORE_ALL) {
             suite.tests.forEach(function (test) {
               test.pending = true;
             });
+
             suite.suites.forEach(function (suite) {
               suite.pending = true;
             });
+
             hooks = [];
           } else {
             hook.pending = false;
+
             var errForbid = createUnsupportedError$2("`this.skip` forbidden");
+
             self.fail(hook, errForbid);
+
             return fn(errForbid);
           }
         } else if (err) {
           self.fail(hook, err);
+
           // If failHookAffectedTests is enabled, mark affected tests as failed
           if (self._opts.failHookAffectedTests) {
             if (name === HOOK_TYPE_BEFORE_ALL) {
@@ -10410,11 +12258,16 @@
                 var testError = createHookSkipError(hook.title, err);
 
                 self.test.state = STATE_FAILED$2;
+
                 self.failures++;
+
                 self.emit(constants$g.EVENT_TEST_BEGIN, self.test);
+
                 self.emit(constants$g.EVENT_TEST_FAIL, self.test, testError);
+
                 self.emit(constants$g.EVENT_TEST_END, self.test);
               }
+
               // Store the hook error info for remaining tests
               self._failedBeforeEachHook = {
                 error: err,
@@ -10422,26 +12275,34 @@
               };
             }
           }
+
           // stop executing hooks, notify callee of hook err
           return fn(err);
         }
+
         self.emit(constants$g.EVENT_HOOK_END, hook);
+
         delete hook.ctx.currentTest;
+
         setHookTitle(hook);
+
         next(++i);
       });
 
       function setHookTitle(hook) {
         hook.originalTitle = hook.originalTitle || hook.title;
+
         if (hook.ctx && hook.ctx.currentTest) {
           hook.title = `${hook.originalTitle} for "${hook.ctx.currentTest.title}"`;
         } else {
           var parentTitle;
+
           if (hook.parent.title) {
             parentTitle = hook.parent.title;
           } else {
             parentTitle = hook.parent.root ? "{root}" : "";
           }
+
           hook.title = `${hook.originalTitle} in "${parentTitle}"`;
         }
       }
@@ -10463,6 +12324,7 @@
    */
   Runner.prototype.hooks = function (name, suites, fn) {
     var self = this;
+
     var orig = this.suite;
 
     function next(suite) {
@@ -10470,13 +12332,16 @@
 
       if (!suite) {
         self.suite = orig;
+
         return fn();
       }
 
       self.hook(name, function (err) {
         if (err) {
           var errSuite = self.suite;
+
           self.suite = orig;
+
           return fn(err, errSuite);
         }
 
@@ -10496,6 +12361,7 @@
    */
   Runner.prototype.hookUp = function (name, fn) {
     var suites = [this.suite].concat(this.parents()).reverse();
+
     this.hooks(name, suites, fn);
   };
 
@@ -10508,6 +12374,7 @@
    */
   Runner.prototype.hookDown = function (name, fn) {
     var suites = [this.suite].concat(this.parents());
+
     this.hooks(name, suites, fn);
   };
 
@@ -10520,11 +12387,15 @@
    */
   Runner.prototype.parents = function () {
     var suite = this.suite;
+
     var suites = [];
+
     while (suite.parent) {
       suite = suite.parent;
+
       suites.push(suite);
     }
+
     return suites;
   };
 
@@ -10538,6 +12409,7 @@
     if (this._opts.dryRun) return Runner.immediately(fn);
 
     var self = this;
+
     var test = this.test;
 
     if (!test) {
@@ -10547,13 +12419,17 @@
     if (this.asyncOnly) {
       test.asyncOnly = true;
     }
+
     this._addEventListener(test, "error", function (err) {
       self.fail(test, err);
     });
+
     if (this.allowUncaught) {
       test.allowUncaught = true;
+
       return test.run(fn);
     }
+
     try {
       test.run(fn);
     } catch (err) {
@@ -10570,7 +12446,9 @@
    */
   Runner.prototype.runTests = function (suite, fn) {
     var self = this;
+
     var tests = suite.tests.slice();
+
     var test;
 
     function hookErr(err, errSuite, after) {
@@ -10587,9 +12465,12 @@
         // Fail all remaining tests in the suite and its nested suites
         self.failAffectedTests(
           suite,
+
           self._failedBeforeEachHook.error,
+
           self._failedBeforeEachHook.title,
         );
+
         // Clear the stored hook info
         delete self._failedBeforeEachHook;
       }
@@ -10601,16 +12482,19 @@
       if (self.suite) {
         self.hookUp(HOOK_TYPE_AFTER_EACH, function (err2, errSuite2) {
           self.suite = orig;
+
           // some hooks may fail even now
           if (err2) {
             return hookErr(err2, errSuite2, true);
           }
+
           // report error suite
           fn(errSuite);
         });
       } else {
         // there is no need calling other 'after each' hooks
         self.suite = orig;
+
         fn(errSuite);
       }
     }
@@ -10639,9 +12523,11 @@
 
       // grep
       var match = self._grep.test(test.fullTitle());
+
       if (self._invert) {
         match = !match;
       }
+
       if (!match) {
         // Run immediately only if we have defined a grep. When we
         // define a grep — It can cause maximum callstack error if
@@ -10656,6 +12542,7 @@
         } else {
           next();
         }
+
         return;
       }
 
@@ -10665,14 +12552,18 @@
           self.fail(test, new Error("Pending test forbidden"), true);
         } else {
           test.state = STATE_PENDING;
+
           self.emit(constants$g.EVENT_TEST_PENDING, test);
         }
+
         self.emit(constants$g.EVENT_TEST_END, test);
+
         return next();
       }
 
       // execute test and hook(s)
       self.emit(constants$g.EVENT_TEST_BEGIN, (self.test = test));
+
       self.hookDown(HOOK_TYPE_BEFORE_EACH, function (err, errSuite) {
         // conditional skip within beforeEach
         if (test.isPending()) {
@@ -10680,38 +12571,54 @@
             self.fail(test, new Error("Pending test forbidden"), true);
           } else {
             test.state = STATE_PENDING;
+
             self.emit(constants$g.EVENT_TEST_PENDING, test);
           }
+
           self.emit(constants$g.EVENT_TEST_END, test);
+
           // skip inner afterEach hooks below errSuite level
           var origSuite = self.suite;
+
           self.suite = errSuite || self.suite;
+
           return self.hookUp(HOOK_TYPE_AFTER_EACH, function (e, eSuite) {
             self.suite = origSuite;
+
             next(e, eSuite);
           });
         }
+
         if (err) {
           return hookErr(err, errSuite, false);
         }
+
         self.currentRunnable = self.test;
+
         self.runTest(function (err) {
           test = self.test;
+
           // conditional skip within it
           if (test.pending) {
             if (self.forbidPending) {
               self.fail(test, new Error("Pending test forbidden"), true);
             } else {
               test.state = STATE_PENDING;
+
               self.emit(constants$g.EVENT_TEST_PENDING, test);
             }
+
             self.emit(constants$g.EVENT_TEST_END, test);
+
             return self.hookUp(HOOK_TYPE_AFTER_EACH, next);
           } else if (err) {
             var retry = test.currentRetry();
+
             if (retry < test.retries()) {
               var clonedTest = test.clone();
+
               clonedTest.currentRetry(retry + 1);
+
               tests.unshift(clonedTest);
 
               self.emit(constants$g.EVENT_TEST_RETRY, test, err);
@@ -10722,20 +12629,27 @@
             } else {
               self.fail(test, err);
             }
+
             self.emit(constants$g.EVENT_TEST_END, test);
+
             return self.hookUp(HOOK_TYPE_AFTER_EACH, next);
           }
 
           test.state = STATE_PASSED;
+
           self.emit(constants$g.EVENT_TEST_PASS, test);
+
           self.emit(constants$g.EVENT_TEST_END, test);
+
           self.hookUp(HOOK_TYPE_AFTER_EACH, next);
         });
       });
     }
 
     this.next = next;
+
     this.hookErr = hookErr;
+
     next();
   };
 
@@ -10748,13 +12662,16 @@
    */
   Runner.prototype.runSuite = function (suite, fn) {
     var i = 0;
+
     var self = this;
+
     var total = this.grepTotal(suite);
 
     debug("runSuite(): running %s", suite.fullTitle());
 
     if (!total || (self.failures && suite._bail)) {
       debug("runSuite(): bailing");
+
       return fn();
     }
 
@@ -10768,6 +12685,7 @@
           // continue to the next sibling suite
           return done();
         }
+
         // errSuite is among the parents of current suite
         // stop execution of errSuite and all sub-suites
         return done(errSuite);
@@ -10778,6 +12696,7 @@
       }
 
       var curr = suite.suites[i++];
+
       if (!curr) {
         return done();
       }
@@ -10796,6 +12715,7 @@
 
     function done(errSuite) {
       self.suite = suite;
+
       self.nextSuite = next;
 
       // remove reference to test
@@ -10803,6 +12723,7 @@
 
       self.hook(HOOK_TYPE_AFTER_ALL, function () {
         self.emit(constants$g.EVENT_SUITE_END, suite);
+
         fn(errSuite);
       });
     }
@@ -10813,6 +12734,7 @@
       if (err) {
         return done();
       }
+
       self.runTests(suite, next);
     });
   };
@@ -10841,21 +12763,27 @@
     if (!(this instanceof Runner)) {
       throw createFatalError(
         "Runner#uncaught() called with invalid context",
+
         this,
       );
     }
+
     if (err instanceof PendingError) {
       debug("uncaught(): caught a PendingError");
+
       return;
     }
+
     // browser does not exit script when throwing in global.onerror()
     if (this.allowUncaught && !utils.isBrowser()) {
       debug("uncaught(): bubbling exception due to --allow-uncaught");
+
       throw err;
     }
 
     if (this.state === constants$g.STATE_STOPPED) {
       debug("uncaught(): throwing after run has completed!");
+
       throw err;
     }
 
@@ -10863,36 +12791,47 @@
       debug("uncaught(): got truthy exception %O", err);
     } else {
       debug("uncaught(): undefined/falsy exception");
+
       err = createInvalidExceptionError(
         "Caught falsy/undefined exception which would otherwise be uncaught. No stack trace found; try a debugger",
+
         err,
       );
     }
 
     if (!isError(err)) {
       err = thrown2Error(err);
+
       debug('uncaught(): converted "error" %o to Error', err);
     }
+
     err.uncaught = true;
 
     var runnable = this.currentRunnable;
 
     if (!runnable) {
       runnable = new Runnable("Uncaught error outside test suite");
+
       debug("uncaught(): no current Runnable; created a phony one");
+
       runnable.parent = this.suite;
+
       if (err.file) {
         runnable.file = err.file;
       }
 
       if (this.state === constants$g.STATE_RUNNING) {
         debug("uncaught(): failing gracefully");
+
         this.fail(runnable, err);
       } else {
         // Can't recover from this failure
         debug("uncaught(): test run has not yet started; unrecoverable");
+
         this.emit(constants$g.EVENT_RUN_BEGIN);
+
         this.fail(runnable, err);
+
         this.emit(constants$g.EVENT_RUN_END);
       }
 
@@ -10903,12 +12842,15 @@
 
     if (runnable.isFailed()) {
       debug("uncaught(): Runnable has already failed");
+
       // Ignore error if already failed
       return;
     } else if (runnable.isPending()) {
       debug("uncaught(): pending Runnable wound up failing!");
+
       // report 'pending test' retrospectively as failed
       this.fail(runnable, err, true);
+
       return;
     }
 
@@ -10916,10 +12858,13 @@
     // then fails asynchronously
     if (runnable.isPassed()) {
       debug("uncaught(): Runnable has already passed; bailing gracefully");
+
       this.fail(runnable, err);
+
       this.abort();
     } else {
       debug("uncaught(): forcing Runnable to complete with Error");
+
       return runnable.callback(err);
     }
   };
@@ -10936,21 +12881,26 @@
    */
   Runner.prototype.run = function (fn, opts = {}) {
     var rootSuite = this.suite;
+
     var options = opts.options || {};
 
     debug("run(): got options: %O", options);
+
     fn = fn || function () {};
 
     const end = () => {
       if (!this.total && this._opts.failZero) this.failures = 1;
 
       debug("run(): root suite completed; emitting %s", constants$g.EVENT_RUN_END);
+
       this.emit(constants$g.EVENT_RUN_END);
     };
 
     const begin = () => {
       debug("run(): emitting %s", constants$g.EVENT_RUN_BEGIN);
+
       this.emit(constants$g.EVENT_RUN_BEGIN);
+
       debug("run(): emitted %s", constants$g.EVENT_RUN_BEGIN);
 
       this.runSuite(rootSuite, end);
@@ -10958,14 +12908,19 @@
 
     const prepare = () => {
       debug("run(): starting");
+
       // If there is an `only` filter
       if (rootSuite.hasOnly()) {
         rootSuite.filterOnly();
+
         debug("run(): filtered exclusive Runnables");
       }
+
       this.state = constants$g.STATE_RUNNING;
+
       if (this._opts.delay) {
         this.emit(constants$g.EVENT_DELAY_END);
+
         debug('run(): "delay" ended');
       }
 
@@ -10982,20 +12937,27 @@
     // callback
     this.on(constants$g.EVENT_RUN_END, function () {
       this.state = constants$g.STATE_STOPPED;
+
       debug("run(): emitted %s", constants$g.EVENT_RUN_END);
+
       fn(this.failures);
     });
 
     this._removeEventListener(browser$1$1, "uncaughtException", this.uncaught);
+
     this._removeEventListener(browser$1$1, "unhandledRejection", this.unhandled);
+
     this._addEventListener(browser$1$1, "uncaughtException", this.uncaught);
+
     this._addEventListener(browser$1$1, "unhandledRejection", this.unhandled);
 
     if (this._opts.delay) {
       // for reporters, I guess.
       // might be nice to debounce some dots while we wait.
       this.emit(constants$g.EVENT_DELAY_BEGIN, rootSuite);
+
       rootSuite.once(EVENT_ROOT_SUITE_RUN, prepare);
+
       debug("run(): waiting for green light due to --delay");
     } else {
       Runner.immediately(prepare);
@@ -11054,6 +13016,7 @@
    */
   Runner.prototype.abort = function () {
     debug("abort(): aborting");
+
     this._abort = true;
 
     return this;
@@ -11121,8 +13084,10 @@
         if (~ok.indexOf("*")) {
           return key.indexOf(ok.split("*")[0]) === 0;
         }
+
         return key === ok;
       });
+
       return !matched.length && (!global$1.navigator || key !== "onerror");
     });
   }
@@ -11158,8 +13123,8 @@
   Runner.constants = constants$g;
 
   var runner = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    Runner: Runner
+    Runner: Runner,
+    __proto__: null
   });
 
   const { constants: constants$f } = Runner;
@@ -11172,6 +13137,7 @@
     if ("innerHeight" in global$1) {
       return [global$1.innerHeight, global$1.innerWidth];
     }
+
     // In a Web Worker, the DOM Window is not available.
     return [640, 480];
   }
@@ -11207,12 +13173,16 @@
       if (!runner) {
         throw new TypeError("Missing runner argument");
       }
+
       this.options = options || {};
+
       this.runner = runner;
+
       this.stats = runner.stats; // assigned so Reporters keep a closer reference
 
       var maxDiffSizeOpt =
         this.options.reporterOption && this.options.reporterOption.maxDiffSize;
+
       if (maxDiffSizeOpt !== undefined && !isNaN(Number(maxDiffSizeOpt))) {
         Base.maxDiffSize = Number(maxDiffSizeOpt);
       }
@@ -11231,12 +13201,14 @@
         if (Base.showDiff(err)) {
           stringifyDiffObjs(err);
         }
+
         // more than one error per test
         if (test.err && err instanceof Error) {
           test.err.multiple = (test.err.multiple || []).concat(err);
         } else {
           test.err = err;
         }
+
         failures.push(test);
       });
     }
@@ -11249,6 +13221,7 @@
      */
     epilogue() {
       var stats = this.stats;
+
       var fmt;
 
       Base.consoleLog();
@@ -11275,6 +13248,7 @@
         Base.consoleLog(fmt, stats.failures);
 
         Base.list(this.failures);
+
         Base.consoleLog();
       }
 
@@ -11309,27 +13283,27 @@
    */
 
   Base.colors = {
-    pass: 90,
-    fail: 31,
-    "bright pass": 92,
     "bright fail": 91,
+    "bright pass": 92,
     "bright yellow": 93,
-    pending: 36,
-    suite: 0,
-    "error title": 0,
+    checkmark: 32,
+    "diff added": 32,
+    "diff added inline": "30;42",
+    "diff gutter": 90,
+    "diff removed": 31,
+    "diff removed inline": "30;41",
     "error message": 31,
     "error stack": 90,
-    checkmark: 32,
+    "error title": 0,
+    fail: 31,
     fast: 90,
-    medium: 33,
-    slow: 31,
     green: 32,
     light: 90,
-    "diff gutter": 90,
-    "diff added": 32,
-    "diff removed": 31,
-    "diff added inline": "30;42",
-    "diff removed inline": "30;41",
+    medium: 33,
+    pass: 90,
+    pending: 36,
+    slow: 31,
+    suite: 0,
   };
 
   /**
@@ -11337,11 +13311,11 @@
    */
 
   Base.symbols = {
-    ok: utils.logSymbols.success,
-    err: utils.logSymbols.error,
-    dot: ".",
-    comma: ",",
     bang: "!",
+    comma: ",",
+    dot: ".",
+    err: utils.logSymbols.error,
+    ok: utils.logSymbols.success,
   };
 
   /**
@@ -11359,6 +13333,7 @@
     if (!Base.useColors) {
       return String(str);
     }
+
     return "\u001b[" + Base.colors[type] + "m" + str + "\u001b[0m";
   };
 
@@ -11383,29 +13358,30 @@
    */
 
   Base.cursor = {
-    hide: function () {
-      isatty && browser$1$1.stdout.write("\u001b[?25l");
-    },
+    CR: function () {
+      if (isatty) {
+        Base.cursor.deleteLine();
 
-    show: function () {
-      isatty && browser$1$1.stdout.write("\u001b[?25h");
-    },
-
-    deleteLine: function () {
-      isatty && browser$1$1.stdout.write("\u001b[2K");
+        Base.cursor.beginningOfLine();
+      } else {
+        browser$1$1.stdout.write("\r");
+      }
     },
 
     beginningOfLine: function () {
       isatty && browser$1$1.stdout.write("\u001b[0G");
     },
 
-    CR: function () {
-      if (isatty) {
-        Base.cursor.deleteLine();
-        Base.cursor.beginningOfLine();
-      } else {
-        browser$1$1.stdout.write("\r");
-      }
+    deleteLine: function () {
+      isatty && browser$1$1.stdout.write("\u001b[2K");
+    },
+
+    hide: function () {
+      isatty && browser$1$1.stdout.write("\u001b[?25l");
+    },
+
+    show: function () {
+      isatty && browser$1$1.stdout.write("\u001b[?25h");
     },
   };
 
@@ -11434,13 +13410,17 @@
     seen = seen || new Set();
 
     const type = typeof val;
+
     if (type === "string") return val.length;
+
     if (type === "number" || type === "boolean") return 8;
+
     if (val === null || val === undefined) return 4;
 
     // Avoid circular references
     if (type === "object") {
       if (seen.has(val)) return -1;
+
       seen.add(val);
 
       // Special handling for Buffers - they can be massive
@@ -11449,14 +13429,19 @@
       }
 
       let size = 2; // {} or []
+
       try {
         const keys = Object.keys(val);
+
         if (keys.length > 1000) return -1; // Too many keys
 
         for (const key of keys) {
           const childSize = estimateSize(val[key], maxDepth - 1, seen);
+
           if (childSize === -1) return -1;
+
           size += key.length + childSize + 4; // key + value + formatting
+
           if (size > 100000) return -1; // Bail early if getting huge
         }
       } catch {
@@ -11464,6 +13449,7 @@
       }
 
       seen.delete(val);
+
       return size;
     }
 
@@ -11474,7 +13460,9 @@
     if (!utils.isString(err.actual) || !utils.isString(err.expected)) {
       // Estimate size before stringifying to avoid hangs
       const maxSafeSize = Base.maxDiffSize || 8192;
+
       const actualSize = estimateSize(err.actual, 10);
+
       const expectedSize = estimateSize(err.expected, 10);
 
       if (
@@ -11485,11 +13473,14 @@
       ) {
         // Values too large/complex - provide safe fallback
         err.actual = "[object too large to diff]";
+
         err.expected = "[object too large to diff]";
+
         return;
       }
 
       err.actual = utils.stringify(err.actual);
+
       err.expected = utils.stringify(err.expected);
     }
   }
@@ -11509,18 +13500,26 @@
   Base.generateDiff = function (actual, expected) {
     try {
       var maxLen = Base.maxDiffSize;
+
       var skipped = 0;
+
       if (maxLen > 0) {
         skipped = Math.max(actual.length - maxLen, expected.length - maxLen);
+
         actual = actual.slice(0, maxLen);
+
         expected = expected.slice(0, maxLen);
       }
+
       let result = Base.inlineDiffs
         ? inlineDiff(actual, expected)
+
         : unifiedDiff(actual, expected);
+
       if (skipped > 0) {
         result = `${result}\n      [mocha] output truncated to ${maxLen} characters, see "maxDiffSize" reporter-option\n`;
       }
+
       return result;
     } catch {
       var msg =
@@ -11529,6 +13528,7 @@
         " " +
         Base.color("diff removed", "- actual:  failed to generate Mocha diff") +
         "\n";
+
       return msg;
     }
   };
@@ -11547,10 +13547,12 @@
     }
 
     var message;
+
     var usedInspect = false;
 
     if (typeof err.inspect === "function") {
       message = err.inspect() + "";
+
       usedInspect = true;
     } else if (err.message && typeof err.message.toString === "function") {
       message = err.message + "";
@@ -11559,12 +13561,17 @@
     }
 
     var rawStack = err.stack || message;
+
     var lines = rawStack.split("\n");
+
     var lastLine = lines.length - 1;
+
     while (lastLine >= 0 && lines[lastLine] === "") {
       lastLine--;
     }
+
     var frameStart = lastLine + 1;
+
     for (var i = lastLine; i >= 0; i--) {
       if (/^\s+at\s/.test(lines[i])) {
         frameStart = i;
@@ -11574,32 +13581,45 @@
     }
 
     var msg;
+
     var stack;
+
     var splitSucceeded = false;
+
     if (frameStart <= lastLine) {
       stack = lines.slice(frameStart, lastLine + 1).join("\n");
+
       msg =
         usedInspect || frameStart === 0
           ? message
           : lines.slice(0, frameStart).join("\n");
+
       splitSucceeded = true;
     } else {
       var index = message ? rawStack.indexOf(message) : -1;
+
       if (index === -1) {
         msg = message;
+
         stack = rawStack;
       } else {
         index += message.length;
+
         msg = rawStack.slice(0, index);
+
         stack = rawStack.slice(index + 1);
+
         splitSucceeded = true;
       }
     }
 
     if (splitSucceeded && err.cause) {
       seen = seen || new Set();
+
       seen.add(err);
+
       const causeStack = getFullErrorStack(err.cause, seen);
+
       stack +=
         "\n   Caused by: " +
         causeStack.msg +
@@ -11624,7 +13644,9 @@
    */
   Base.list = function (failures) {
     var multipleErr, multipleTest;
+
     Base.consoleLog();
+
     failures.forEach(function (test, i) {
       // format
       var fmt =
@@ -11634,11 +13656,14 @@
 
       // msg
       var err;
+
       if (test.err && test.err.multiple) {
         if (multipleTest !== test) {
           multipleTest = test;
+
           multipleErr = [test.err].concat(test.err.multiple);
         }
+
         err = multipleErr.shift();
       } else {
         err = test.err;
@@ -11650,13 +13675,17 @@
       if (err.uncaught) {
         msg = "Uncaught " + msg;
       }
+
       // explicitly show diff
       if (!Base.hideDiff && Base.showDiff(err)) {
         stringifyDiffObjs(err);
+
         fmt =
           Base.color("error title", "  %s) %s:\n%s") +
           Base.color("error stack", "\n%s\n");
+
         var match = message.match(/^([^:]+): expected/);
+
         msg = "\n      " + Base.color("error message", match ? match[1] : msg);
 
         msg += Base.generateDiff(err.actual, err.expected);
@@ -11667,13 +13696,16 @@
 
       // indented test title
       var testTitle = "";
+
       test.titlePath().forEach(function (str, index) {
         if (index !== 0) {
           testTitle += "\n     ";
         }
+
         for (var i = 0; i < index; i++) {
           testTitle += "  ";
         }
+
         testTitle += str;
       });
 
@@ -11691,6 +13723,7 @@
    */
   function pad(str, len) {
     str = String(str);
+
     return Array(len - str.length + 1).join(" ") + str;
   }
 
@@ -11707,8 +13740,10 @@
 
     // linenos
     var lines = msg.split("\n");
+
     if (lines.length > 4) {
       var width = String(lines.length).length;
+
       msg = lines
         .map(function (str, i) {
           return pad(i + 1, width) + " |" + " " + str;
@@ -11728,6 +13763,7 @@
 
     // indent
     msg = msg.replace(/^/gm, "      ");
+
     return msg;
   }
 
@@ -11741,26 +13777,35 @@
    */
   function unifiedDiff(actual, expected) {
     var indent = "      ";
+
     function cleanUp(line) {
       if (line[0] === "+") {
         return indent + colorLines("diff added", line);
       }
+
       if (line[0] === "-") {
         return indent + colorLines("diff removed", line);
       }
+
       if (line.match(/@@/)) {
         return "--";
       }
+
       if (line.match(/\\ No newline/)) {
         return null;
       }
+
       return indent + line;
     }
+
     function notBlank(line) {
       return typeof line !== "undefined" && line !== null;
     }
+
     var msg = createPatch("string", actual, expected);
+
     var lines = msg.split("\n").splice(5);
+
     return (
       "\n      " +
       colorLines("diff added", "+ expected") +
@@ -11785,9 +13830,11 @@
         if (str.added) {
           return colorLines("diff added inline", str.value);
         }
+
         if (str.removed) {
           return colorLines("diff removed inline", str.value);
         }
+
         return str.value;
       })
       .join("");
@@ -11828,8 +13875,8 @@
   }
 
   var base = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    Base: Base
+    Base: Base,
+    __proto__: null
   });
 
   var require$$0 = /*@__PURE__*/getAugmentedNamespace(base);
@@ -11857,7 +13904,9 @@
       super(runner, options);
 
       var self = this;
+
       var width = (Base.window.width * 0.75) | 0;
+
       var n = -1;
 
       runner.on(EVENT_RUN_BEGIN$9, function () {
@@ -11868,6 +13917,7 @@
         if (++n % width === 0) {
           browser$1$1.stdout.write("\n  ");
         }
+
         browser$1$1.stdout.write(Base.color("pending", Base.symbols.comma));
       });
 
@@ -11875,6 +13925,7 @@
         if (++n % width === 0) {
           browser$1$1.stdout.write("\n  ");
         }
+
         if (test.speed === "slow") {
           browser$1$1.stdout.write(Base.color("bright yellow", Base.symbols.dot));
         } else {
@@ -11886,19 +13937,21 @@
         if (++n % width === 0) {
           browser$1$1.stdout.write("\n  ");
         }
+
         browser$1$1.stdout.write(Base.color("fail", Base.symbols.bang));
       });
 
       runner.once(EVENT_RUN_END$d, function () {
         browser$1$1.stdout.write("\n");
+
         self.epilogue();
       });
     }
   }
 
   var dot = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    Dot: Dot
+    Dot: Dot,
+    __proto__: null
   });
 
   var require$$1 = /*@__PURE__*/getAugmentedNamespace(dot);
@@ -11938,10 +13991,15 @@
         if (suite.root) {
           return;
         }
+
         ++indents;
+
         Base.consoleLog('%s<section class="suite">', indent());
+
         ++indents;
+
         Base.consoleLog("%s<h1>%s</h1>", indent(), utils.escape(suite.title));
+
         Base.consoleLog("%s<dl>", indent());
       });
 
@@ -11949,19 +14007,28 @@
         if (suite.root) {
           return;
         }
+
         Base.consoleLog("%s</dl>", indent());
+
         --indents;
+
         Base.consoleLog("%s</section>", indent());
+
         --indents;
       });
 
       runner.on(EVENT_TEST_PASS$a, function (test) {
         Base.consoleLog("%s  <dt>%s</dt>", indent(), utils.escape(test.title));
+
         Base.consoleLog("%s  <dt>%s</dt>", indent(), utils.escape(test.file));
+
         var code = utils.escape(utils.clean(test.body));
+
         Base.consoleLog(
           "%s  <dd><pre><code>%s</code></pre></dd>",
+
           indent(),
+
           code,
         );
       });
@@ -11969,23 +14036,35 @@
       runner.on(EVENT_TEST_FAIL$a, function (test, err) {
         Base.consoleLog(
           '%s  <dt class="error">%s</dt>',
+
           indent(),
+
           utils.escape(test.title),
         );
+
         Base.consoleLog(
           '%s  <dt class="error">%s</dt>',
+
           indent(),
+
           utils.escape(test.file),
         );
+
         var code = utils.escape(utils.clean(test.body));
+
         Base.consoleLog(
           '%s  <dd class="error"><pre><code>%s</code></pre></dd>',
+
           indent(),
+
           code,
         );
+
         Base.consoleLog(
           '%s  <dd class="error">%s</dd>',
+
           indent(),
+
           utils.escape(err),
         );
       });
@@ -11993,8 +14072,8 @@
   }
 
   var doc = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    Doc: Doc
+    Doc: Doc,
+    __proto__: null
   });
 
   var require$$2 = /*@__PURE__*/getAugmentedNamespace(doc);
@@ -12024,9 +14103,11 @@
       super(runner, options);
 
       var self = this;
+
       var n = 1;
 
       var tapVersion = "12";
+
       if (options && options.reporterOptions) {
         if (options.reporterOptions.tapVersion) {
           tapVersion = options.reporterOptions.tapVersion.toString();
@@ -12081,7 +14162,9 @@
    */
   function println() {
     var vargs = Array.from(arguments);
+
     vargs[0] += "\n";
+
     browser$1$1.stdout.write(sprintf.apply(null, vargs));
   }
 
@@ -12098,6 +14181,7 @@
       12: new TAP12Producer(),
       13: new TAP13Producer(),
     };
+
     var producer = producers[tapVersion];
 
     if (!producer) {
@@ -12179,9 +14263,12 @@
     writeEpilogue(stats) {
       // :TBD: Why is this not counting pending tests?
       println("# tests " + (stats.passes + stats.failures));
+
       println("# pass " + stats.passes);
+
       // :TBD: Why are we not showing pending results?
       println("# fail " + stats.failures);
+
       this.writePlan(stats.passes + stats.failures + stats.pending);
     }
   }
@@ -12202,9 +14289,11 @@
      */
     writeFail(n, test, err) {
       super.writeFail(n, test, err);
+
       if (err.message) {
         println(err.message.replace(/^/gm, "  "));
       }
+
       if (err.stack) {
         println(err.stack.replace(/^/gm, "  "));
       }
@@ -12238,17 +14327,24 @@
      */
     writeFail(n, test, err) {
       super.writeFail(n, test, err);
+
       var emitYamlBlock = err.message != null || err.stack != null;
+
       if (emitYamlBlock) {
         println(indent(1) + "---");
+
         if (err.message) {
           println(indent(2) + "message: |-");
+
           println(err.message.replace(/^/gm, indent(3)));
         }
+
         if (err.stack) {
           println(indent(2) + "stack: |-");
+
           println(err.stack.replace(/^/gm, indent(3)));
         }
+
         println(indent(1) + "...");
       }
     }
@@ -12259,8 +14355,8 @@
   }
 
   var tap = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    TAP: TAP
+    TAP: TAP,
+    __proto__: null
   });
 
   var require$$3 = /*@__PURE__*/getAugmentedNamespace(tap);
@@ -12291,16 +14387,22 @@
       super(runner, options);
 
       var self = this;
+
       var tests = [];
+
       var pending = [];
+
       var failures = [];
+
       var passes = [];
+
       var output;
 
       if (options.reporterOption && options.reporterOption.output) {
         if (utils.isBrowser()) {
           throw createUnsupportedError$1("file output not supported in browser");
         }
+
         output = options.reporterOption.output;
       }
 
@@ -12322,24 +14424,27 @@
 
       runner.once(EVENT_RUN_END$b, function () {
         var obj = {
-          stats: self.stats,
-          tests: tests.map(clean$1),
-          pending: pending.map(clean$1),
           failures: failures.map(clean$1),
           passes: passes.map(clean$1),
+          pending: pending.map(clean$1),
+          stats: self.stats,
+          tests: tests.map(clean$1),
         };
 
         runner.testResults = obj;
 
         var json = JSON.stringify(obj, null, 2);
+
         if (output) {
           try {
             fs.mkdirSync(path.dirname(output), { recursive: true });
+
             fs.writeFileSync(output, json);
           } catch (err) {
             console.error(
               `${Base.symbols.err} [mocha] writing output to "${output}" failed: ${err.message}\n`,
             );
+
             browser$1$1.stdout.write(json);
           }
         } else {
@@ -12359,18 +14464,19 @@
    */
   function clean$1(test) {
     var err = test.err || {};
+
     if (err instanceof Error) {
       err = errorJSON(err);
     }
 
     return {
-      title: test.title,
-      fullTitle: test.fullTitle(),
-      file: test.file,
-      duration: test.duration,
       currentRetry: test.currentRetry(),
-      speed: test.speed,
+      duration: test.duration,
       err: cleanCycles(err),
+      file: test.file,
+      fullTitle: test.fullTitle(),
+      speed: test.speed,
+      title: test.title,
     };
   }
 
@@ -12383,6 +14489,7 @@
    */
   function cleanCycles(obj) {
     var cache = [];
+
     return JSON.parse(
       JSON.stringify(obj, function (key, value) {
         if (typeof value === "object" && value !== null) {
@@ -12390,6 +14497,7 @@
             // Instead of going in a circle, we'll print [object Object]
             return "" + value;
           }
+
           cache.push(value);
         }
 
@@ -12407,15 +14515,17 @@
    */
   function errorJSON(err) {
     var res = {};
+
     Object.getOwnPropertyNames(err).forEach(function (key) {
       res[key] = err[key];
     }, err);
+
     return res;
   }
 
   var json = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    JSONReporter: JSONReporter
+    JSONReporter: JSONReporter,
+    __proto__: null
   });
 
   var require$$4$1 = /*@__PURE__*/getAugmentedNamespace(json);
@@ -12465,38 +14575,60 @@
       super(runner, options);
 
       var self = this;
+
       var stats = this.stats;
+
       var stat = fragment(statsTemplate);
+
       var items = stat.getElementsByTagName("li");
+
       const resultIndex = 0;
+
       const progressIndex = 1;
+
       const passesIndex = 2;
+
       const failuresIndex = 3;
+
       const durationIndex = 4;
+
       /** Stat item containing the root suite pass or fail indicator (hasFailures ? '✖' : '✓') */
       var resultIndicator = items[resultIndex];
+
       /** Passes text and count */
       const passesStat = items[passesIndex];
+
       /** Stat item containing the pass count (not the word, just the number) */
       const passesCount = passesStat.getElementsByTagName("em")[0];
+
       /** Stat item linking to filter to show only passing tests */
       const passesLink = passesStat.getElementsByTagName("a")[0];
+
       /** Failures text and count */
       const failuresStat = items[failuresIndex];
+
       /** Stat item containing the failure count (not the word, just the number) */
       const failuresCount = failuresStat.getElementsByTagName("em")[0];
+
       /** Stat item linking to filter to show only failing tests */
       const failuresLink = failuresStat.getElementsByTagName("a")[0];
+
       /** Stat item linking to the duration time (not the word or unit, just the number) */
       var duration = items[durationIndex].getElementsByTagName("em")[0];
+
       var report = fragment('<ul id="mocha-report"></ul>');
+
       var stack = [report];
+
       var progressText = items[progressIndex].getElementsByTagName("div")[0];
+
       var progressBar = items[progressIndex].getElementsByTagName("progress")[0];
+
       var progressRing = [
         items[progressIndex].getElementsByClassName("ring-flatlight")[0],
         items[progressIndex].getElementsByClassName("ring-highlight")[0],
       ];
+
       var root = document.getElementById("mocha");
 
       if (!root) {
@@ -12506,9 +14638,13 @@
       // pass toggle
       on(passesLink, "click", function (evt) {
         evt.preventDefault();
+
         unhide();
+
         var name = /pass/.test(report.className) ? "" : " pass";
+
         report.className = report.className.replace(/fail|pass/g, "") + name;
+
         if (report.className.trim()) {
           hideSuitesWithout("test pass");
         }
@@ -12517,15 +14653,20 @@
       // failure toggle
       on(failuresLink, "click", function (evt) {
         evt.preventDefault();
+
         unhide();
+
         var name = /fail/.test(report.className) ? "" : " fail";
+
         report.className = report.className.replace(/fail|pass/g, "") + name;
+
         if (report.className.trim()) {
           hideSuitesWithout("test fail");
         }
       });
 
       root.appendChild(stat);
+
       root.appendChild(report);
 
       runner.on(EVENT_SUITE_BEGIN$3, function (suite) {
@@ -12535,15 +14676,20 @@
 
         // suite
         var url = self.suiteURL(suite);
+
         var el = fragment(
           '<li class="suite"><h1><a href="%s">%s</a></h1></li>',
+
           url,
+
           escape$1(suite.title),
         );
 
         // container
         stack[0].appendChild(el);
+
         stack.unshift(document.createElement("ul"));
+
         el.appendChild(stack[0]);
       });
 
@@ -12551,40 +14697,54 @@
         if (suite.root) {
           if (stats.failures === 0) {
             text(resultIndicator, "✓");
+
             stat.className += " pass";
           }
+
           updateStats();
+
           return;
         }
+
         stack.shift();
       });
 
       runner.on(EVENT_TEST_PASS$7, function (test) {
         var url = self.testURL(test);
+
         var markup =
           '<li class="test pass %e"><h2>%e<span class="duration">%ems</span> ' +
           '<a href="%s" class="replay">' +
           playIcon +
           "</a></h2></li>";
+
         var el = fragment(markup, test.speed, test.title, test.duration, url);
+
         self.addCodeToggle(el, test.body);
+
         appendToStack(el);
+
         updateStats();
       });
 
       runner.on(EVENT_TEST_FAIL$7, function (test) {
         // Update stat items
         text(resultIndicator, "✖");
+
         stat.className += " fail";
 
         var el = fragment(
           '<li class="test fail"><h2>%e <a href="%e" class="replay">' +
             playIcon +
             "</a></h2></li>",
+
           test.title,
+
           self.testURL(test),
         );
+
         var stackString; // Note: Includes leading newline
+
         var message = test.err.toString();
 
         // <=IE7 stringifies to [Object Error]. Since it can be overloaded, we
@@ -12595,6 +14755,7 @@
 
         if (test.err.stack) {
           var indexOfMessage = test.err.stack.indexOf(test.err.message);
+
           if (indexOfMessage === -1) {
             stackString = test.err.stack;
           } else {
@@ -12613,7 +14774,9 @@
           el.appendChild(
             fragment(
               '<div class="html-error">%s\n<pre class="error">%e</pre></div>',
+
               test.err.htmlMessage,
+
               stackString,
             ),
           );
@@ -12628,16 +14791,21 @@
         }
 
         self.addCodeToggle(el, test.body);
+
         appendToStack(el);
+
         updateStats();
       });
 
       runner.on(EVENT_TEST_PENDING$5, function (test) {
         var el = fragment(
           '<li class="test pass pending"><h2>%e</h2></li>',
+
           test.title,
         );
+
         appendToStack(el);
+
         updateStats();
       });
 
@@ -12650,36 +14818,48 @@
 
       function updateStats() {
         var percent = ((stats.tests / runner.total) * 100) | 0;
+
         progressBar.value = percent;
+
         if (progressText) {
           // setting a toFixed that is too low, makes small changes to progress not shown
           // setting it too high, makes the progress text longer then it needs to
           // to address this, calculate the toFixed based on the magnitude of total
           var decimalPlaces = Math.ceil(Math.log10(runner.total / 100));
+
           text(
             progressText,
+
             percent.toFixed(Math.min(Math.max(decimalPlaces, 0), 100)) + "%",
           );
         }
+
         if (progressRing) {
           var radius = parseFloat(
             getComputedStyle(progressRing[0]).getPropertyValue("r"),
           );
+
           var wholeArc = Math.PI * 2 * radius;
+
           var highlightArc = percent * (wholeArc / 100);
+
           // The progress ring is in 2 parts, the flatlight color and highlight color.
           // Rendering both on top of the other, seems to make a 3rd color on the edges.
           // To create 1 whole ring with 2 colors, both parts are inverse of the other.
           progressRing[0].style["stroke-dasharray"] =
             `0,${highlightArc}px,${wholeArc}px`;
+
           progressRing[1].style["stroke-dasharray"] =
             `${highlightArc}px,${wholeArc}px`;
         }
 
         // update stats
         var ms = new Date$3() - stats.start;
+
         text(passesCount, stats.passes);
+
         text(failuresCount, stats.failures);
+
         text(duration, (ms / 1000).toFixed(2));
       }
     }
@@ -12716,7 +14896,9 @@
       });
 
       var pre = fragment("<pre><code>%e</code></pre>", utils.clean(contents));
+
       el.appendChild(pre);
+
       pre.style.display = "none";
     }
   }
@@ -12761,15 +14943,19 @@
    */
   function fragment(html) {
     var args = arguments;
+
     var div = document.createElement("div");
+
     var i = 1;
 
     div.innerHTML = html.replace(/%([se])/g, function (_, type) {
       switch (type) {
         case "s":
           return String(args[i++]);
+
         case "e":
           return escape$1(args[i++]);
+
         // no default
       }
     });
@@ -12785,8 +14971,10 @@
    */
   function hideSuitesWithout(classname) {
     var suites = document.getElementsByClassName("suite");
+
     for (var i = 0; i < suites.length; i++) {
       var els = suites[i].getElementsByClassName(classname);
+
       if (!els.length) {
         suites[i].className += " hidden";
       }
@@ -12798,6 +14986,7 @@
    */
   function unhide() {
     var els = document.getElementsByClassName("suite hidden");
+
     while (els.length > 0) {
       els[0].className = els[0].className.replace("suite hidden", "suite");
     }
@@ -12829,8 +15018,8 @@
   }
 
   var html = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    HTML: HTML
+    HTML: HTML,
+    __proto__: null
   });
 
   var require$$5$1 = /*@__PURE__*/getAugmentedNamespace(html);
@@ -12872,6 +15061,7 @@
 
       runner.on(EVENT_TEST_PENDING$4, function (test) {
         var fmt = color$3("checkmark", "  -") + color$3("pending", " %s");
+
         Base.consoleLog(fmt, test.fullTitle());
       });
 
@@ -12880,12 +15070,15 @@
           color$3("checkmark", "  " + Base.symbols.ok) +
           color$3("pass", " %s: ") +
           color$3(test.speed, "%dms");
+
         cursor$2.CR();
+
         Base.consoleLog(fmt, test.fullTitle(), test.duration);
       });
 
       runner.on(EVENT_TEST_FAIL$6, function (test) {
         cursor$2.CR();
+
         Base.consoleLog(color$3("fail", "  %d) %s"), ++n, test.fullTitle());
       });
 
@@ -12894,8 +15087,8 @@
   }
 
   var list = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    List: List
+    List: List,
+    __proto__: null
   });
 
   var require$$6 = /*@__PURE__*/getAugmentedNamespace(list);
@@ -12925,6 +15118,7 @@
       runner.on(EVENT_RUN_BEGIN$6, function () {
         // clear screen
         browser$1$1.stdout.write("\u001b[2J");
+
         // set cursor position
         browser$1$1.stdout.write("\u001b[1;3H");
       });
@@ -12934,8 +15128,8 @@
   }
 
   var min = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    Min: Min
+    Min: Min,
+    __proto__: null
   });
 
   var require$$7$1 = /*@__PURE__*/getAugmentedNamespace(min);
@@ -12971,6 +15165,7 @@
       super(runner, options);
 
       var indents = 0;
+
       var n = 0;
 
       function indent() {
@@ -12983,11 +15178,13 @@
 
       runner.on(EVENT_SUITE_BEGIN$2, function (suite) {
         ++indents;
+
         Base.consoleLog(color$2("suite", "%s%s"), indent(), suite.title);
       });
 
       runner.on(EVENT_SUITE_END$1, function () {
         --indents;
+
         if (indents === 1) {
           Base.consoleLog();
         }
@@ -12995,16 +15192,19 @@
 
       runner.on(EVENT_TEST_PENDING$3, function (test) {
         var fmt = indent() + color$2("pending", "  - %s");
+
         Base.consoleLog(fmt, test.title);
       });
 
       runner.on(EVENT_TEST_PASS$5, function (test) {
         var fmt;
+
         if (test.speed === "fast") {
           fmt =
             indent() +
             color$2("checkmark", "  " + Base.symbols.ok) +
             color$2("pass", " %s");
+
           Base.consoleLog(fmt, test.title);
         } else {
           fmt =
@@ -13012,6 +15212,7 @@
             color$2("checkmark", "  " + Base.symbols.ok) +
             color$2("pass", " %s") +
             color$2(test.speed, " (%dms)");
+
           Base.consoleLog(fmt, test.title, test.duration);
         }
       });
@@ -13025,8 +15226,8 @@
   }
 
   var spec = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    Spec: Spec
+    Spec: Spec,
+    __proto__: null
   });
 
   var require$$8$1 = /*@__PURE__*/getAugmentedNamespace(spec);
@@ -13054,19 +15255,28 @@
       super(runner, options);
 
       var self = this;
+
       var width = (Base.window.width * 0.75) | 0;
+
       var nyanCatWidth = (this.nyanCatWidth = 11);
 
       this.colorIndex = 0;
+
       this.numberOfLines = 4;
+
       this.rainbowColors = self.generateColors();
+
       this.scoreboardWidth = 5;
+
       this.tick = 0;
+
       this.trajectories = [[], [], [], []];
+
       this.trajectoryWidthMax = width - nyanCatWidth;
 
       runner.on(EVENT_RUN_BEGIN$4, function () {
         Base.cursor.hide();
+
         self.draw();
       });
 
@@ -13084,9 +15294,11 @@
 
       runner.once(EVENT_RUN_END$7, function () {
         Base.cursor.show();
+
         for (var i = 0; i < self.numberOfLines; i++) {
           browser$1$1.stdout.write("\n");
         }
+
         self.epilogue();
       });
     }
@@ -13099,9 +15311,13 @@
 
     draw() {
       this.appendRainbow();
+
       this.drawScoreboard();
+
       this.drawRainbow();
+
       this.drawNyanCat();
+
       this.tick = !this.tick;
     }
 
@@ -13117,13 +15333,18 @@
 
       function draw(type, n) {
         browser$1$1.stdout.write(" ");
+
         browser$1$1.stdout.write(Base.color(type, n));
+
         browser$1$1.stdout.write("\n");
       }
 
       draw("green", stats.passes);
+
       draw("fail", stats.failures);
+
       draw("pending", stats.pending);
+
       browser$1$1.stdout.write("\n");
 
       this.cursorUp(this.numberOfLines);
@@ -13137,13 +15358,16 @@
 
     appendRainbow() {
       var segment = this.tick ? "_" : "-";
+
       var rainbowified = this.rainbowify(segment);
 
       for (var index = 0; index < this.numberOfLines; index++) {
         var trajectory = this.trajectories[index];
+
         if (trajectory.length >= this.trajectoryWidthMax) {
           trajectory.shift();
         }
+
         trajectory.push(rainbowified);
       }
     }
@@ -13159,7 +15383,9 @@
 
       this.trajectories.forEach(function (line) {
         browser$1$1.stdout.write("\u001b[" + self.scoreboardWidth + "C");
+
         browser$1$1.stdout.write(line.join(""));
+
         browser$1$1.stdout.write("\n");
       });
 
@@ -13173,28 +15399,43 @@
      */
     drawNyanCat() {
       var self = this;
+
       var startWidth = this.scoreboardWidth + this.trajectories[0].length;
+
       var dist = "\u001b[" + startWidth + "C";
+
       var padding;
 
       browser$1$1.stdout.write(dist);
+
       browser$1$1.stdout.write("_,------,");
+
       browser$1$1.stdout.write("\n");
 
       browser$1$1.stdout.write(dist);
+
       padding = self.tick ? "  " : "   ";
+
       browser$1$1.stdout.write("_|" + padding + "/\\_/\\ ");
+
       browser$1$1.stdout.write("\n");
 
       browser$1$1.stdout.write(dist);
+
       padding = self.tick ? "_" : "__";
+
       var tail = self.tick ? "~" : "^";
+
       browser$1$1.stdout.write(tail + "|" + padding + this.face() + " ");
+
       browser$1$1.stdout.write("\n");
 
       browser$1$1.stdout.write(dist);
+
       padding = self.tick ? " " : "  ";
+
       browser$1$1.stdout.write(padding + '""  "" ');
+
       browser$1$1.stdout.write("\n");
 
       this.cursorUp(this.numberOfLines);
@@ -13209,6 +15450,7 @@
 
     face() {
       var stats = this.stats;
+
       if (stats.failures) {
         return "( x .x)";
       } else if (stats.pending) {
@@ -13216,6 +15458,7 @@
       } else if (stats.passes) {
         return "( ^ .^)";
       }
+
       return "( - .-)";
     }
 
@@ -13252,10 +15495,15 @@
 
       for (var i = 0; i < 6 * 7; i++) {
         var pi3 = Math.floor(Math.PI / 3);
+
         var n = i * (1.0 / 6);
+
         var r = Math.floor(3 * Math.sin(n) + 3);
+
         var g = Math.floor(3 * Math.sin(n + 2 * pi3) + 3);
+
         var b = Math.floor(3 * Math.sin(n + 4 * pi3) + 3);
+
         colors.push(36 * r + 6 * g + b + 16);
       }
 
@@ -13273,15 +15521,18 @@
       if (!Base.useColors) {
         return str;
       }
+
       var color = this.rainbowColors[this.colorIndex % this.rainbowColors.length];
+
       this.colorIndex += 1;
+
       return "\u001b[38;5;" + color + "m" + str + "\u001b[0m";
     }
   }
 
   var nyan = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    NyanCat: NyanCat
+    NyanCat: NyanCat,
+    __proto__: null
   });
 
   var require$$9 = /*@__PURE__*/getAugmentedNamespace(nyan);
@@ -13296,6 +15547,7 @@
   var escape = utils.escape;
   var ANSI_ESCAPE_SEQUENCE = new RegExp(
     String.fromCharCode(27) + "\\[[0-?]*[ -/]*[@-~]",
+
     "g",
   );
 
@@ -13320,7 +15572,9 @@
       super(runner, options);
 
       var stats = this.stats;
+
       var tests = [];
+
       var self = this;
 
       // the name of the test suite, as it will appear in the resulting XML file
@@ -13338,6 +15592,7 @@
           fs.mkdirSync(path.dirname(options.reporterOptions.output), {
             recursive: true,
           });
+
           self.fileStream = fs.createWriteStream(options.reporterOptions.output);
         }
 
@@ -13364,15 +15619,17 @@
         self.write(
           tag(
             "testsuite",
+
             {
-              name: suiteName,
-              tests: stats.tests,
-              failures: 0,
               errors: stats.failures,
+              failures: 0,
+              name: suiteName,
               skipped: stats.tests - stats.failures - stats.passes,
-              timestamp: new Date$2().toUTCString(),
+              tests: stats.tests,
               time: stats.duration / 1000 || 0,
+              timestamp: new Date$2().toUTCString(),
             },
+
             false,
           ),
         );
@@ -13426,26 +15683,36 @@
 
       var attrs = {
         classname: test.parent.fullTitle(),
-        name: test.title,
         file: testFilePath(test.file, options),
+        name: test.title,
         time: test.duration / 1000 || 0,
       };
 
       if (test.state === STATE_FAILED$1) {
         var err = test.err;
+
         var diff =
           !Base.hideDiff && Base.showDiff(err)
+
             ? "\n" + Base.generateDiff(err.actual, err.expected)
+
             : "";
+
         this.write(
           tag(
             "testcase",
+
             attrs,
+
             false,
+
             tag(
               "failure",
+
               {},
+
               false,
+
               escapeXml(err.message) +
                 escapeXml(diff) +
                 "\n" +
@@ -13472,7 +15739,9 @@
    */
   function tag(name, attrs, close, content) {
     var end = close ? "/>" : ">";
+
     var pairs = [];
+
     var tag;
 
     for (var key in attrs) {
@@ -13482,9 +15751,11 @@
     }
 
     tag = "<" + name + (pairs.length ? " " + pairs.join(" ") : "") + end;
+
     if (content) {
       tag += content + "</" + name + end;
     }
+
     return tag;
   }
 
@@ -13499,6 +15770,7 @@
 
     for (var i = 0; i < value.length; i += 1) {
       var charCode = value.charCodeAt(i);
+
       if (
         charCode === 0x09 ||
         charCode === 0x0a ||
@@ -13525,8 +15797,8 @@
   }
 
   var xunit = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    XUnit: XUnit
+    XUnit: XUnit,
+    __proto__: null
   });
 
   var require$$10$1 = /*@__PURE__*/getAugmentedNamespace(xunit);
@@ -13559,6 +15831,7 @@
       super(runner, options);
 
       var level = 0;
+
       var buf = "";
 
       function title(str) {
@@ -13567,9 +15840,11 @@
 
       function mapTOC(suite, obj) {
         var ret = obj;
+
         var key = SUITE_PREFIX + suite.title;
 
         obj = obj[key] = obj[key] || { suite };
+
         suite.suites.forEach(function (suite) {
           mapTOC(suite, obj);
         });
@@ -13579,24 +15854,33 @@
 
       function stringifyTOC(obj, level) {
         ++level;
+
         var buf = "";
+
         var link;
+
         for (var key in obj) {
           if (key === "suite") {
             continue;
           }
+
           if (key !== SUITE_PREFIX) {
             link = " - [" + key.substring(1) + "]";
+
             link += "(#" + utils.slug(obj[key].suite.fullTitle()) + ")\n";
+
             buf += Array(level).join("  ") + link;
           }
+
           buf += stringifyTOC(obj[key], level);
         }
+
         return buf;
       }
 
       function generateTOC(suite) {
         var obj = mapTOC(suite, {});
+
         return stringifyTOC(obj, 0);
       }
 
@@ -13604,8 +15888,11 @@
 
       runner.on(EVENT_SUITE_BEGIN$1, function (suite) {
         ++level;
+
         var slug = utils.slug(suite.fullTitle());
+
         buf += '<a name="' + slug + '"></a>' + "\n";
+
         buf += title(suite.title) + "\n";
       });
 
@@ -13615,23 +15902,29 @@
 
       runner.on(EVENT_TEST_PASS$2, function (test) {
         var code = utils.clean(test.body);
+
         buf += test.title + ".\n";
+
         buf += "\n```js\n";
+
         buf += code + "\n";
+
         buf += "```\n\n";
       });
 
       runner.once(EVENT_RUN_END$5, function () {
         browser$1$1.stdout.write("# TOC\n");
+
         browser$1$1.stdout.write(generateTOC(runner.suite));
+
         browser$1$1.stdout.write(buf);
       });
     }
   }
 
   var markdown = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    Markdown: Markdown
+    Markdown: Markdown,
+    __proto__: null
   });
 
   var require$$11$1 = /*@__PURE__*/getAugmentedNamespace(markdown);
@@ -13665,24 +15958,34 @@
       super(runner, options);
 
       var self = this;
+
       var width = (Base.window.width * 0.5) | 0;
+
       var total = runner.total;
+
       var complete = 0;
+
       var lastN = -1;
 
       // default chars
       options = options || {};
+
       var reporterOptions = options.reporterOptions || {};
 
       options.open = reporterOptions.open || "[";
+
       options.complete = reporterOptions.complete || "▬";
+
       options.incomplete = reporterOptions.incomplete || Base.symbols.dot;
+
       options.close = reporterOptions.close || "]";
+
       options.verbose = reporterOptions.verbose || false;
 
       // tests started
       runner.on(EVENT_RUN_BEGIN$3, function () {
         browser$1$1.stdout.write("\n");
+
         cursor$1.hide();
       });
 
@@ -13691,21 +15994,30 @@
         complete++;
 
         var percent = complete / total;
+
         var n = (width * percent) | 0;
+
         var i = width - n;
 
         if (n === lastN && !options.verbose) {
           // Don't re-render the line if it hasn't changed
           return;
         }
+
         lastN = n;
 
         cursor$1.CR();
+
         browser$1$1.stdout.write("\u001b[J");
+
         browser$1$1.stdout.write(color$1("progress", "  " + options.open));
+
         browser$1$1.stdout.write(Array(n).join(options.complete));
+
         browser$1$1.stdout.write(Array(i).join(options.incomplete));
+
         browser$1$1.stdout.write(color$1("progress", options.close));
+
         if (options.verbose) {
           browser$1$1.stdout.write(
             color$1("progress", " " + complete + " of " + total),
@@ -13717,15 +16029,17 @@
       // and the failures if any
       runner.once(EVENT_RUN_END$4, function () {
         cursor$1.show();
+
         browser$1$1.stdout.write("\n");
+
         self.epilogue();
       });
     }
   }
 
   var progress = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    Progress: Progress
+    Progress: Progress,
+    __proto__: null
   });
 
   var require$$12$1 = /*@__PURE__*/getAugmentedNamespace(progress);
@@ -13773,53 +16087,72 @@
       super(runner, options);
 
       var self = this;
+
       var width = (Base.window.width * 0.75) | 0;
+
       var stream = browser$1$1.stdout;
 
       var plane = color("plane", "✈");
+
       var crashed = -1;
+
       var n = 0;
+
       var total = 0;
 
       function runway() {
         var buf = Array(width).join("-");
+
         return "  " + color("runway", buf);
       }
 
       runner.on(EVENT_RUN_BEGIN$2, function () {
         stream.write("\n\n\n  ");
+
         cursor.hide();
       });
 
       runner.on(EVENT_TEST_END$1, function (test) {
         // check if the plane crashed
         var col = crashed === -1 ? ((width * ++n) / ++total) | 0 : crashed;
+
         // show the crash
         if (test.state === STATE_FAILED) {
           plane = color("plane crash", "✈");
+
           crashed = col;
         }
 
         // render landing strip
         stream.write("\u001b[" + (width + 1) + "D\u001b[2A");
+
         stream.write(runway());
+
         stream.write("\n  ");
+
         stream.write(color("runway", Array(col).join("⋅")));
+
         stream.write(plane);
+
         stream.write(color("runway", Array(width - col).join("⋅") + "\n"));
+
         stream.write(runway());
+
         stream.write("\u001b[0m");
       });
 
       runner.once(EVENT_RUN_END$3, function () {
         cursor.show();
+
         browser$1$1.stdout.write("\n");
+
         self.epilogue();
       });
 
       // if cursor is hidden when we ctrl-C, then it will remain hidden unless...
       browser$1$1.once("SIGINT", function () {
         cursor.show();
+
         browser$1$1.nextTick(function () {
           browser$1$1.kill(browser$1$1.pid, "SIGINT");
         });
@@ -13828,8 +16161,8 @@
   }
 
   var landing = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    Landing: Landing
+    Landing: Landing,
+    __proto__: null
   });
 
   var require$$13$1 = /*@__PURE__*/getAugmentedNamespace(landing);
@@ -13856,6 +16189,7 @@
       super(runner, options);
 
       var self = this;
+
       var total = runner.total;
 
       runner.once(EVENT_RUN_BEGIN$1, function () {
@@ -13868,8 +16202,11 @@
 
       runner.on(EVENT_TEST_FAIL$2, function (test, err) {
         test = clean(test);
+
         test.err = err.message;
+
         test.stack = err.stack || null;
+
         writeEvent(["fail", test]);
       });
 
@@ -13899,18 +16236,18 @@
    */
   function clean(test) {
     return {
-      title: test.title,
-      fullTitle: test.fullTitle(),
-      file: test.file,
-      duration: test.duration,
       currentRetry: test.currentRetry(),
+      duration: test.duration,
+      file: test.file,
+      fullTitle: test.fullTitle(),
       speed: test.speed,
+      title: test.title,
     };
   }
 
   var jsonStream = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    JSONStream: JSONStream
+    JSONStream: JSONStream,
+    __proto__: null
   });
 
   var require$$14$1 = /*@__PURE__*/getAugmentedNamespace(jsonStream);
@@ -13930,16 +16267,19 @@
     if (!stackTrace) {
       return {};
     }
+
     var matches =
       /^\s*at Context.*\(([^()]+):([0-9]+):([0-9]+)\)/gm.exec(stackTrace) ||
       /^\s*at.*\(([^()]+):([0-9]+):([0-9]+)\)/gm.exec(stackTrace);
+
     if (matches === null) {
       return {};
     }
+
     return {
+      col: matches[3],
       file: matches[1],
       line: matches[2],
-      col: matches[3],
     };
   }
 
@@ -14005,18 +16345,23 @@
 
           for (var test of ciFailures) {
             var location = extractLocation(test.err && test.err.stack);
+
             var props = [];
+
             if (location.file) {
               props.push("file=" + escapeWorkflowProperty(location.file));
             }
+
             if (location.line) {
               props.push("line=" + escapeWorkflowProperty(location.line));
             }
+
             if (location.col) {
               props.push("col=" + escapeWorkflowProperty(location.col));
             }
 
             var message = test.err ? escapeWorkflowValue(test.err.message) : "";
+
             browser$1$1.stdout.write(
               "::error " + props.join(",") + "::" + message + "\n",
             );
@@ -14026,8 +16371,10 @@
         }
 
         var summaryFile = browser$1$1.env.GITHUB_STEP_SUMMARY;
+
         if (summaryFile) {
           var lines = [];
+
           lines.push(
             ":white_check_mark: " +
               (this.stats.passes || 0) +
@@ -14035,12 +16382,15 @@
               ms(this.stats.duration) +
               ")",
           );
+
           if (this.stats.pending) {
             lines.push(":pause_button: " + this.stats.pending + " pending");
           }
+
           if (this.stats.failures) {
             lines.push(":x: " + this.stats.failures + " failing");
           }
+
           fs.appendFileSync(summaryFile, lines.join("\n") + "\n");
         }
       });
@@ -14048,8 +16398,8 @@
   }
 
   var githubActions = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    GithubActions: GithubActions
+    GithubActions: GithubActions,
+    __proto__: null
   });
 
   var require$$15$1 = /*@__PURE__*/getAugmentedNamespace(githubActions);
@@ -14058,51 +16408,87 @@
 
   function requireReporters () {
   	if (hasRequiredReporters) return reporters;
+
   	hasRequiredReporters = 1;
+
   	(function (exports) {
 
   		// Alias exports to a their normalized format Mocha#reporter to prevent a need
   		// for dynamic (try/catch) requires, which Browserify doesn't handle.
   		const { Base } = require$$0;
+
   		exports.Base = exports.base = Base;
+
   		const { Dot } = require$$1;
+
   		exports.Dot = exports.dot = Dot;
+
   		const { Doc } = require$$2;
+
   		exports.Doc = exports.doc = Doc;
+
   		const { TAP } = require$$3;
+
   		exports.TAP = exports.tap = TAP;
+
   		const { JSONReporter } = require$$4$1;
+
   		exports.JSON = exports.json = JSONReporter;
+
   		const { HTML } = require$$5$1;
+
   		exports.HTML = exports.html = HTML;
+
   		const { List } = require$$6;
+
   		exports.List = exports.list = List;
+
   		const { Min } = require$$7$1;
+
   		exports.Min = exports.min = Min;
+
   		const { Spec } = require$$8$1;
+
   		exports.Spec = exports.spec = Spec;
+
   		const { NyanCat } = require$$9;
+
   		exports.Nyan = exports.nyan = NyanCat;
+
   		const { XUnit } = require$$10$1;
+
   		exports.XUnit = exports.xunit = XUnit;
+
   		const { Markdown } = require$$11$1;
+
   		exports.Markdown = exports.markdown = Markdown;
+
   		const { Progress } = require$$12$1;
+
   		exports.Progress = exports.progress = Progress;
+
   		const { Landing } = require$$13$1;
+
   		exports.Landing = exports.landing = Landing;
+
   		const { JSONStream } = require$$14$1;
+
   		exports.JSONStream = exports["json-stream"] = JSONStream;
+
   		const { GithubActions } = require$$15$1;
+
   		exports.GithubActions = exports["github-actions"] = GithubActions; 
   	} (reporters));
+
   	return reporters;
   }
 
   var diff = true;
   var extension = [
   	"js",
+
   	"cjs",
+
   	"mjs"
   ];
   var reporter = "spec";
@@ -14155,11 +16541,11 @@
      * @type {StatsCollector}
      */
     var stats = {
-      suites: 0,
-      tests: 0,
+      failures: 0,
       passes: 0,
       pending: 0,
-      failures: 0,
+      suites: 0,
+      tests: 0,
     };
 
     if (!runner) {
@@ -14171,23 +16557,30 @@
     runner.once(EVENT_RUN_BEGIN, function () {
       stats.start = new Date();
     });
+
     runner.on(EVENT_SUITE_BEGIN, function (suite) {
       suite.root || stats.suites++;
     });
+
     runner.on(EVENT_TEST_PASS, function () {
       stats.passes++;
     });
+
     runner.on(EVENT_TEST_FAIL, function () {
       stats.failures++;
     });
+
     runner.on(EVENT_TEST_PENDING, function () {
       stats.pending++;
     });
+
     runner.on(EVENT_TEST_END, function () {
       stats.tests++;
     });
+
     runner.once(EVENT_RUN_END, function () {
       stats.end = new Date();
+
       stats.duration = stats.end - stats.start;
     });
   }
@@ -14219,12 +16612,17 @@
           'Test argument "title" should be a string. Received type "' +
             typeof title +
             '"',
+
           "title",
+
           "string",
         );
       }
+
       super(title, fn);
+
       this.type = "test";
+
       this.reset();
     }
 
@@ -14233,7 +16631,9 @@
      */
     reset() {
       super.reset();
+
       this.pending = !this.fn;
+
       delete this.state;
     }
 
@@ -14246,6 +16646,7 @@
       if (!arguments.length) {
         return this._retriedTest;
       }
+
       this._retriedTest = n;
     }
 
@@ -14260,15 +16661,25 @@
 
     clone() {
       var test = new Test(this.title, this.fn);
+
       test.timeout(this.timeout());
+
       test.slow(this.slow());
+
       test.retries(this.retries());
+
       test.currentRetry(this.currentRetry());
+
       test.retriedTest(this.retriedTest() || this);
+
       test.globals(this.globals());
+
       test.parent = this.parent;
+
       test.file = this.file;
+
       test.ctx = this.ctx;
+
       return test;
     }
 
@@ -14304,8 +16715,8 @@
   }
 
   var test = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    Test: Test
+    Test: Test,
+    __proto__: null
   });
 
   /**
@@ -14336,16 +16747,23 @@
 
     return {
       /**
-       * This is only present if flag --delay is passed into Mocha. It triggers
-       * root suite execution.
+       * Execute after running tests.
        *
-       * @param {Suite} suite The root suite.
-       * @return {Function} A function which runs the root suite
+       * @param {string} name
+       * @param {Function} fn
        */
-      runWithSuite: function runWithSuite(suite) {
-        return function run() {
-          suite.run();
-        };
+      after: function (name, fn) {
+        return suites[0].afterAll(name, fn);
+      },
+
+      /**
+       * Execute after each test case.
+       *
+       * @param {string} name
+       * @param {Function} fn
+       */
+      afterEach: function (name, fn) {
+        return suites[0].afterEach(name, fn);
       },
 
       /**
@@ -14359,16 +16777,6 @@
       },
 
       /**
-       * Execute after running tests.
-       *
-       * @param {string} name
-       * @param {Function} fn
-       */
-      after: function (name, fn) {
-        return suites[0].afterAll(name, fn);
-      },
-
-      /**
        * Execute before each test case.
        *
        * @param {string} name
@@ -14379,43 +16787,19 @@
       },
 
       /**
-       * Execute after each test case.
+       * This is only present if flag --delay is passed into Mocha. It triggers
+       * root suite execution.
        *
-       * @param {string} name
-       * @param {Function} fn
+       * @param {Suite} suite The root suite.
+       * @return {Function} A function which runs the root suite
        */
-      afterEach: function (name, fn) {
-        return suites[0].afterEach(name, fn);
+      runWithSuite: function runWithSuite(suite) {
+        return function run() {
+          suite.run();
+        };
       },
 
       suite: {
-        /**
-         * Create an exclusive Suite; convenience function
-         * See docstring for create() below.
-         *
-         * @param {Object} opts
-         * @returns {Suite}
-         */
-        only: function only(opts) {
-          if (mocha.options.forbidOnly) {
-            throw createForbiddenExclusivityError(mocha);
-          }
-          opts.isOnly = true;
-          return this.create(opts);
-        },
-
-        /**
-         * Create a Suite, but skip it; convenience function
-         * See docstring for create() below.
-         *
-         * @param {Object} opts
-         * @returns {Suite}
-         */
-        skip: function skip(opts) {
-          opts.pending = true;
-          return this.create(opts);
-        },
-
         /**
          * Creates a suite.
          *
@@ -14429,12 +16813,17 @@
          */
         create: function create(opts) {
           var suite = Suite.create(suites[0], opts.title);
+
           suite.pending = Boolean(opts.pending);
+
           suite.file = opts.file;
+
           suites.unshift(suite);
+
           if (opts.isOnly) {
             suite.markOnly();
           }
+
           if (
             suite.pending &&
             mocha.options.forbidPending &&
@@ -14442,8 +16831,10 @@
           ) {
             throw createUnsupportedError$2("Pending test forbidden");
           }
+
           if (typeof opts.fn === "function") {
             opts.fn.call(suite);
+
             suites.shift();
           } else if (typeof opts.fn === "undefined" && !suite.pending) {
             throw createMissingArgumentError(
@@ -14451,7 +16842,9 @@
                 suite.fullTitle() +
                 '" was defined but no callback was supplied. ' +
                 "Supply a callback or explicitly skip the suite.",
+
               "callback",
+
               "function",
             );
           } else if (!opts.fn && suite.pending) {
@@ -14459,6 +16852,36 @@
           }
 
           return suite;
+        },
+
+        /**
+         * Create an exclusive Suite; convenience function
+         * See docstring for create() below.
+         *
+         * @param {Object} opts
+         * @returns {Suite}
+         */
+        only: function only(opts) {
+          if (mocha.options.forbidOnly) {
+            throw createForbiddenExclusivityError(mocha);
+          }
+
+          opts.isOnly = true;
+
+          return this.create(opts);
+        },
+
+        /**
+         * Create a Suite, but skip it; convenience function
+         * See docstring for create() below.
+         *
+         * @param {Object} opts
+         * @returns {Suite}
+         */
+        skip: function skip(opts) {
+          opts.pending = true;
+
+          return this.create(opts);
         },
       },
 
@@ -14474,7 +16897,9 @@
           if (mocha.options.forbidOnly) {
             throw createForbiddenExclusivityError(mocha);
           }
+
           test.markOnly();
+
           return test;
         },
 
@@ -14516,10 +16941,15 @@
       var common = createCommon(suites, context, mocha);
 
       context.before = common.before;
+
       context.after = common.after;
+
       context.beforeEach = common.beforeEach;
+
       context.afterEach = common.afterEach;
+
       context.run = mocha.options.delay && common.runWithSuite(suite);
+
       /**
        * Describe a "suite" with the given `title`
        * and callback `fn` containing nested suites
@@ -14528,9 +16958,9 @@
 
       context.describe = context.context = function (title, fn) {
         return common.suite.create({
-          title,
           file,
           fn,
+          title,
         });
       };
 
@@ -14543,9 +16973,9 @@
         context.describe.skip =
           function (title, fn) {
             return common.suite.skip({
-              title,
               file,
               fn,
+              title,
             });
           };
 
@@ -14555,9 +16985,9 @@
 
       context.describe.only = function (title, fn) {
         return common.suite.only({
-          title,
           file,
           fn,
+          title,
         });
       };
 
@@ -14569,12 +16999,17 @@
 
       context.it = context.specify = function (title, fn) {
         var suite = suites[0];
+
         if (suite.isPending()) {
           fn = null;
         }
+
         var test = new Test(title, fn);
+
         test.file = file;
+
         suite.addTest(test);
+
         return test;
       };
 
@@ -14636,9 +17071,13 @@
       var common = createCommon(suites, context, mocha);
 
       context.setup = common.beforeEach;
+
       context.teardown = common.afterEach;
+
       context.suiteSetup = common.before;
+
       context.suiteTeardown = common.after;
+
       context.run = mocha.options.delay && common.runWithSuite(suite);
 
       /**
@@ -14647,9 +17086,9 @@
        */
       context.suite = function (title, fn) {
         return common.suite.create({
-          title,
           file,
           fn,
+          title,
         });
       };
 
@@ -14658,9 +17097,9 @@
        */
       context.suite.skip = function (title, fn) {
         return common.suite.skip({
-          title,
           file,
           fn,
+          title,
         });
       };
 
@@ -14669,9 +17108,9 @@
        */
       context.suite.only = function (title, fn) {
         return common.suite.only({
-          title,
           file,
           fn,
+          title,
         });
       };
 
@@ -14681,12 +17120,17 @@
        */
       context.test = function (title, fn) {
         var suite = suites[0];
+
         if (suite.isPending()) {
           fn = null;
         }
+
         var test = new Test(title, fn);
+
         test.file = file;
+
         suite.addTest(test);
+
         return test;
       };
 
@@ -14740,10 +17184,15 @@
       var common = createCommon(suites, context, mocha);
 
       context.before = common.before;
+
       context.after = common.after;
+
       context.beforeEach = common.beforeEach;
+
       context.afterEach = common.afterEach;
+
       context.run = mocha.options.delay && common.runWithSuite(suite);
+
       /**
        * Describe a "suite" with the given `title`.
        */
@@ -14752,10 +17201,11 @@
         if (suites.length > 1) {
           suites.shift();
         }
+
         return common.suite.create({
-          title,
           file,
           fn: false,
+          title,
         });
       };
 
@@ -14767,10 +17217,11 @@
         if (suites.length > 1) {
           suites.shift();
         }
+
         return common.suite.only({
-          title,
           file,
           fn: false,
+          title,
         });
       };
 
@@ -14782,8 +17233,11 @@
 
       context.test = function (title, fn) {
         var test = new Test(title, fn);
+
         test.file = file;
+
         suites[0].addTest(test);
+
         return test;
       };
 
@@ -14826,31 +17280,46 @@
 
     function visit(obj, file) {
       var suite;
+
       for (var key in obj) {
         if (typeof obj[key] === "function") {
           var fn = obj[key];
+
           switch (key) {
             case "before":
               suites[0].beforeAll(fn);
+
               break;
+
             case "after":
               suites[0].afterAll(fn);
+
               break;
+
             case "beforeEach":
               suites[0].beforeEach(fn);
+
               break;
+
             case "afterEach":
               suites[0].afterEach(fn);
+
               break;
+
             default:
               var test = new Test(key, fn);
+
               test.file = file;
+
               suites[0].addTest(test);
           }
         } else {
           suite = Suite.create(suites[0], key);
+
           suites.unshift(suite);
+
           visit(obj[key], file);
+
           suites.shift();
         }
       }
@@ -14883,6 +17352,7 @@
    */
   class Context {
     constructor() {}
+
     /**
      * Set or get the context `Runnable` to `runnable`.
      *
@@ -14894,9 +17364,12 @@
       if (!arguments.length) {
         return this._runnable;
       }
+
       this.test = this._runnable = runnable;
+
       return this;
     }
+
     /**
      * Set or get test timeout `ms`.
      *
@@ -14908,9 +17381,12 @@
       if (!arguments.length) {
         return this.runnable().timeout();
       }
+
       this.runnable().timeout(ms);
+
       return this;
     }
+
     /**
      * Set or get test slowness threshold `ms`.
      *
@@ -14922,9 +17398,12 @@
       if (!arguments.length) {
         return this.runnable().slow();
       }
+
       this.runnable().slow(ms);
+
       return this;
     }
+
     /**
      * Mark a test as skipped.
      *
@@ -14934,6 +17413,7 @@
     skip() {
       this.runnable().skip();
     }
+
     /**
      * Set or get a number of allowed retries on failed tests
      *
@@ -14945,14 +17425,16 @@
       if (!arguments.length) {
         return this.runnable().retries();
       }
+
       this.runnable().retries(n);
+
       return this;
     }
   }
 
   var context = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    Context: Context
+    Context: Context,
+    __proto__: null
   });
 
   var require$$12 = /*@__PURE__*/getAugmentedNamespace(context);
@@ -14971,7 +17453,9 @@
 
   function requireMocha () {
   	if (hasRequiredMocha) return mocha$1.exports;
+
   	hasRequiredMocha = 1;
+
   	(function (module, exports) {
 
   		/*!
@@ -14981,13 +17465,21 @@
   		 */
 
   		var { escapeRegExp } = require$$0$1;
+
   		var path = require$$1$1;
+
   		var builtinReporters = requireReporters();
+
   		var utils = requireUtils();
+
   		var mocharc = require$$4;
+
   		var { Suite } = require$$5;
+
   		var esmUtils = require$$18;
+
   		var createStatsCollector = require$$7.createStatsCollector;
+
   		const {
   		  createInvalidReporterError,
   		  createInvalidInterfaceError,
@@ -14995,8 +17487,10 @@
   		  createMochaInstanceAlreadyRunningError,
   		  createUnsupportedError,
   		} = require$$8;
+
   		const { EVENT_FILE_PRE_REQUIRE, EVENT_FILE_POST_REQUIRE, EVENT_FILE_REQUIRE } =
   		  Suite.constants;
+
   		var debug = requireBrowser()("mocha:mocha");
 
   		/**
@@ -15020,15 +17514,15 @@
   		 */
   		var mochaStates = utils.defineConstants({
   		  /**
+  		   * Mocha instance is disposed and can no longer be used.
+  		   * @private
+  		   */
+  		  DISPOSED: "disposed",
+  		  /**
   		   * Initial state of the mocha instance
   		   * @private
   		   */
   		  INIT: "init",
-  		  /**
-  		   * Mocha instance is running tests
-  		   * @private
-  		   */
-  		  RUNNING: "running",
   		  /**
   		   * Mocha instance is done running tests and references to test functions and hooks are cleaned.
   		   * You can reset this state by unloading the test files.
@@ -15036,10 +17530,10 @@
   		   */
   		  REFERENCES_CLEANED: "referencesCleaned",
   		  /**
-  		   * Mocha instance is disposed and can no longer be used.
+  		   * Mocha instance is running tests
   		   * @private
   		   */
-  		  DISPOSED: "disposed",
+  		  RUNNING: "running",
   		});
 
   		/**
@@ -15048,6 +17542,7 @@
 
   		if (!utils.isBrowser() && typeof module.paths !== "undefined") {
   		  var cwd = utils.cwd();
+
   		  module.paths.push(cwd, path.join(cwd, "node_modules"));
   		}
 
@@ -15057,76 +17552,107 @@
   		 */
 
   		exports.utils = utils;
+
   		// Must be extensible, see `should add the interface` test
   		// in `run-helpers.spec.js`
   		exports.interfaces = { ...require$$10 };
+
   		/**
   		 * @public
   		 * @memberof Mocha
   		 */
   		exports.reporters = builtinReporters;
+
   		exports.Runnable = require$$11.Runnable;
+
   		exports.Context = require$$12.Context;
+
   		/**
   		 *
   		 * @memberof Mocha
   		 */
   		exports.Runner = require$$13.Runner;
+
   		exports.Suite = Suite;
+
   		exports.Hook = require$$14.Hook;
+
   		exports.Test = require$$15.Test;
 
   		let currentContext;
+
   		exports.afterEach = function (...args) {
   		  return (currentContext.afterEach || currentContext.teardown).apply(
   		    this,
+
   		    args,
   		  );
   		};
+
   		exports.after = function (...args) {
   		  return (currentContext.after || currentContext.suiteTeardown).apply(
   		    this,
+
   		    args,
   		  );
   		};
+
   		exports.beforeEach = function (...args) {
   		  return (currentContext.beforeEach || currentContext.setup).apply(this, args);
   		};
+
   		exports.before = function (...args) {
   		  return (currentContext.before || currentContext.suiteSetup).apply(this, args);
   		};
+
   		exports.describe = function (...args) {
   		  return (currentContext.describe || currentContext.suite).apply(this, args);
   		};
+
   		exports.describe.only = function (...args) {
   		  return (currentContext.describe || currentContext.suite).only.apply(
   		    this,
+
   		    args,
   		  );
   		};
+
   		exports.describe.skip = function (...args) {
   		  return (currentContext.describe || currentContext.suite).skip.apply(
   		    this,
+
   		    args,
   		  );
   		};
+
   		exports.it = function (...args) {
   		  return (currentContext.it || currentContext.test).apply(this, args);
   		};
+
   		exports.it.only = function (...args) {
   		  return (currentContext.it || currentContext.test).only.apply(this, args);
   		};
+
   		exports.it.skip = function (...args) {
   		  return (currentContext.it || currentContext.test).skip.apply(this, args);
   		};
+
   		exports.xdescribe = exports.describe.skip;
+
   		exports.xit = exports.it.skip;
+
   		exports.setup = exports.beforeEach;
+
   		exports.suiteSetup = exports.before;
+
   		exports.suiteTeardown = exports.after;
+
   		exports.suite = exports.describe;
+
   		exports.teardown = exports.afterEach;
+
   		exports.test = exports.it;
+
   		exports.run = function (...args) {
   		  return currentContext.run.apply(this, args);
   		};
@@ -15140,11 +17666,16 @@
   		 */
   		function Mocha(options = {}) {
   		  options = { ...mocharc, ...options };
+
   		  this.files = [];
+
   		  this.options = options;
+
   		  // root suite
   		  this.suite = new exports.Suite("", new exports.Context(), true);
+
   		  this._cleanReferencesAfterRun = true;
+
   		  this._state = mochaStates.INIT;
 
   		  this.grep(options.grep)
@@ -15152,6 +17683,7 @@
   		    .ui(options.ui)
   		    .reporter(
   		      options.reporter,
+
   		      options["reporter-option"] ||
   		        options.reporterOption ||
   		        options.reporterOptions, // for backwards compatibility
@@ -15229,6 +17761,7 @@
   		    (typeof options.jobs === "undefined" || options.jobs > 1)
   		  ) {
   		    debug("attempting to enable parallel mode");
+
   		    this.parallelMode(true);
   		  }
   		}
@@ -15244,6 +17777,7 @@
   		 */
   		Mocha.prototype.bail = function (bail) {
   		  this.suite.bail(bail !== false);
+
   		  return this;
   		};
 
@@ -15262,6 +17796,7 @@
   		 */
   		Mocha.prototype.addFile = function (file) {
   		  this.files.push(file);
+
   		  return this;
   		};
 
@@ -15286,21 +17821,27 @@
   		    this._reporter = reporterName;
   		  } else {
   		    reporterName = reporterName || "spec";
+
   		    var reporter;
+
   		    // Try to load a built-in reporter.
   		    if (builtinReporters[reporterName]) {
   		      reporter = builtinReporters[reporterName];
   		    }
+
   		    // Try to load reporters from process.cwd() and node_modules
   		    if (!reporter) {
   		      let foundReporter;
+
   		      try {
   		        foundReporter = require.resolve(reporterName);
+
   		        reporter = commonjsRequire(foundReporter);
   		      } catch (err) {
   		        if (foundReporter) {
   		          throw createInvalidReporterError(err.message, foundReporter);
   		        }
+
   		        // Try to load reporters from a cwd-relative path
   		        try {
   		          reporter = commonjsRequire(path.resolve(reporterName));
@@ -15309,15 +17850,19 @@
   		        }
   		      }
   		    }
+
   		    if (reporter.default) {
   		      reporter = reporter.default;
   		    }
 
   		    this._reporter = reporter;
   		  }
+
   		  this.options.reporterOption = reporterOptions;
+
   		  // alias option name is used in built-in reporters xunit/tap/progress
   		  this.options.reporterOptions = reporterOptions;
+
   		  return this;
   		};
 
@@ -15334,11 +17879,14 @@
   		 */
   		Mocha.prototype.ui = function (ui) {
   		  var bindInterface;
+
   		  if (typeof ui === "function") {
   		    bindInterface = ui;
   		  } else {
   		    ui = ui || "bdd";
+
   		    bindInterface = exports.interfaces[ui];
+
   		    if (!bindInterface) {
   		      try {
   		        bindInterface = commonjsRequire(ui);
@@ -15347,6 +17895,7 @@
   		      }
   		    }
   		  }
+
   		  if (bindInterface.default) {
   		    bindInterface = bindInterface.default;
   		  }
@@ -15377,13 +17926,19 @@
   		 */
   		Mocha.prototype.loadFiles = function (fn) {
   		  var self = this;
+
   		  var suite = this.suite;
+
   		  this.files.forEach(function (file) {
   		    file = path.resolve(file);
+
   		    suite.emit(EVENT_FILE_PRE_REQUIRE, commonjsGlobal, file, self);
+
   		    suite.emit(EVENT_FILE_REQUIRE, commonjsRequire(file), file, self);
+
   		    suite.emit(EVENT_FILE_POST_REQUIRE, commonjsGlobal, file, self);
   		  });
+
   		  fn && fn();
   		};
 
@@ -15411,18 +17966,24 @@
   		 */
   		Mocha.prototype.loadFilesAsync = function ({ esmDecorator } = {}) {
   		  var self = this;
+
   		  var suite = this.suite;
+
   		  this.lazyLoadFiles(true);
 
   		  return esmUtils.loadFilesAsync(
   		    this.files,
+
   		    function (file) {
   		      suite.emit(EVENT_FILE_PRE_REQUIRE, commonjsGlobal, file, self);
   		    },
+
   		    function (file, resultModule) {
   		      suite.emit(EVENT_FILE_REQUIRE, resultModule, file, self);
+
   		      suite.emit(EVENT_FILE_POST_REQUIRE, commonjsGlobal, file, self);
   		    },
+
   		    esmDecorator,
   		  );
   		};
@@ -15441,7 +18002,9 @@
   		      "unloadFile() is only supported in a Node.js environment",
   		    );
   		  }
+
   		  const { unloadFile } = require$$18;
+
   		  return unloadFile(file);
   		};
 
@@ -15464,7 +18027,9 @@
   		  if (this._state === mochaStates.DISPOSED) {
   		    throw createMochaInstanceAlreadyDisposedError(
   		      "Mocha instance is already disposed, it cannot be used again.",
+
   		      this._cleanReferencesAfterRun,
+
   		      this,
   		    );
   		  }
@@ -15472,7 +18037,9 @@
   		  this.files.forEach(function (file) {
   		    Mocha.unloadFile(file);
   		  });
+
   		  this._state = mochaStates.INIT;
+
   		  return this;
   		};
 
@@ -15493,6 +18060,7 @@
   		  if (!str) {
   		    return this;
   		  }
+
   		  return this.grep(new RegExp(escapeRegExp(str)));
   		};
 
@@ -15534,10 +18102,12 @@
   		  if (utils.isString(re)) {
   		    // extract args if it's regex-like, i.e: [string, pattern, flag]
   		    var arg = re.match(/^\/(.*)\/([a-z]*)$|.*/);
+
   		    this.options.grep = new RegExp(arg[1] || arg[0], arg[2]);
   		  } else {
   		    this.options.grep = re;
   		  }
+
   		  return this;
   		};
 
@@ -15555,6 +18125,7 @@
   		 */
   		Mocha.prototype.invert = function () {
   		  this.options.invert = true;
+
   		  return this;
   		};
 
@@ -15569,6 +18140,7 @@
   		 */
   		Mocha.prototype.checkLeaks = function (checkLeaks) {
   		  this.options.checkLeaks = checkLeaks !== false;
+
   		  return this;
   		};
 
@@ -15584,6 +18156,7 @@
   		 */
   		Mocha.prototype.cleanReferencesAfterRun = function (cleanReferencesAfterRun) {
   		  this._cleanReferencesAfterRun = cleanReferencesAfterRun !== false;
+
   		  return this;
   		};
 
@@ -15598,9 +18171,13 @@
   		      "Cannot dispose while the mocha instance is still running tests.",
   		    );
   		  }
+
   		  this.unloadFiles();
+
   		  this._previousRunner && this._previousRunner.dispose();
+
   		  this.suite.dispose();
+
   		  this._state = mochaStates.DISPOSED;
   		};
 
@@ -15615,6 +18192,7 @@
   		 */
   		Mocha.prototype.fullTrace = function (fullTrace) {
   		  this.options.fullTrace = fullTrace !== false;
+
   		  return this;
   		};
 
@@ -15639,8 +18217,10 @@
   		    .filter(function (elt, idx, arr) {
   		      return arr.indexOf(elt) === idx;
   		    });
+
   		  return this;
   		};
+
   		// for backwards compatibility, 'globals' is an alias of 'global'
   		Mocha.prototype.globals = Mocha.prototype.global;
 
@@ -15655,6 +18235,7 @@
   		 */
   		Mocha.prototype.color = function (color) {
   		  this.options.color = color !== false;
+
   		  return this;
   		};
 
@@ -15670,6 +18251,7 @@
   		 */
   		Mocha.prototype.inlineDiffs = function (inlineDiffs) {
   		  this.options.inlineDiffs = inlineDiffs !== false;
+
   		  return this;
   		};
 
@@ -15684,6 +18266,7 @@
   		 */
   		Mocha.prototype.diff = function (diff) {
   		  this.options.diff = diff !== false;
+
   		  return this;
   		};
 
@@ -15712,6 +18295,7 @@
   		 */
   		Mocha.prototype.timeout = function (msecs) {
   		  this.suite.timeout(msecs);
+
   		  return this;
   		};
 
@@ -15731,6 +18315,7 @@
   		 */
   		Mocha.prototype.retries = function (retry) {
   		  this.suite.retries(retry);
+
   		  return this;
   		};
 
@@ -15753,6 +18338,7 @@
   		 */
   		Mocha.prototype.slow = function (msecs) {
   		  this.suite.slow(msecs);
+
   		  return this;
   		};
 
@@ -15767,6 +18353,7 @@
   		 */
   		Mocha.prototype.asyncOnly = function (asyncOnly) {
   		  this.options.asyncOnly = asyncOnly !== false;
+
   		  return this;
   		};
 
@@ -15779,6 +18366,7 @@
   		 */
   		Mocha.prototype.noHighlighting = function () {
   		  this.options.noHighlighting = true;
+
   		  return this;
   		};
 
@@ -15793,6 +18381,7 @@
   		 */
   		Mocha.prototype.allowUncaught = function (allowUncaught) {
   		  this.options.allowUncaught = allowUncaught !== false;
+
   		  return this;
   		};
 
@@ -15810,6 +18399,7 @@
   		 */
   		Mocha.prototype.delay = function delay() {
   		  this.options.delay = true;
+
   		  return this;
   		};
 
@@ -15824,6 +18414,7 @@
   		 */
   		Mocha.prototype.dryRun = function (dryRun) {
   		  this.options.dryRun = dryRun !== false;
+
   		  return this;
   		};
 
@@ -15838,6 +18429,7 @@
   		 */
   		Mocha.prototype.failHookAffectedTests = function (failHookAffectedTests) {
   		  this.options.failHookAffectedTests = failHookAffectedTests !== false;
+
   		  return this;
   		};
 
@@ -15852,6 +18444,7 @@
   		 */
   		Mocha.prototype.failZero = function (failZero) {
   		  this.options.failZero = failZero !== false;
+
   		  return this;
   		};
 
@@ -15866,6 +18459,7 @@
   		 */
   		Mocha.prototype.passOnFailingTestSuite = function (passOnFailingTestSuite) {
   		  this.options.passOnFailingTestSuite = passOnFailingTestSuite === true;
+
   		  return this;
   		};
 
@@ -15880,6 +18474,7 @@
   		 */
   		Mocha.prototype.forbidOnly = function (forbidOnly) {
   		  this.options.forbidOnly = forbidOnly !== false;
+
   		  return this;
   		};
 
@@ -15894,6 +18489,7 @@
   		 */
   		Mocha.prototype.forbidPending = function (forbidPending) {
   		  this.options.forbidPending = forbidPending !== false;
+
   		  return this;
   		};
 
@@ -15905,16 +18501,20 @@
   		  if (this._state === mochaStates.RUNNING) {
   		    throw createMochaInstanceAlreadyRunningError(
   		      "Mocha instance is currently running tests, cannot start a next test run until this one is done",
+
   		      this,
   		    );
   		  }
+
   		  if (
   		    this._state === mochaStates.DISPOSED ||
   		    this._state === mochaStates.REFERENCES_CLEANED
   		  ) {
   		    throw createMochaInstanceAlreadyDisposedError(
   		      "Mocha instance is already disposed, cannot start a new test run. Please create a new mocha instance. Be sure to set disable `cleanReferencesAfterRun` when you want to reuse the same mocha instance for multiple test runs.",
+
   		      this._cleanReferencesAfterRun,
+
   		      this,
   		    );
   		  }
@@ -15928,9 +18528,9 @@
   		 * @readonly
   		 */
   		Object.defineProperty(Mocha.prototype, "version", {
-  		  value: require$$17.version,
   		  configurable: false,
   		  enumerable: true,
+  		  value: require$$17.version,
   		  writable: false,
   		});
 
@@ -15954,17 +18554,25 @@
   		 */
   		Mocha.prototype.run = function (fn) {
   		  this._guardRunningStateTransition();
+
   		  this._state = mochaStates.RUNNING;
+
   		  if (this._previousRunner) {
   		    this._previousRunner.dispose();
+
   		    this.suite.reset();
   		  }
+
   		  if (this.files.length && !this._lazyLoadFiles) {
   		    this.loadFiles();
   		  }
+
   		  var suite = this.suite;
+
   		  var options = this.options;
+
   		  options.files = this.files;
+
   		  const runner = new this._runnerClass(suite, {
   		    cleanReferencesAfterRun: this._cleanReferencesAfterRun,
   		    delay: options.delay,
@@ -15972,32 +18580,48 @@
   		    failHookAffectedTests: options.failHookAffectedTests,
   		    failZero: options.failZero,
   		  });
+
   		  createStatsCollector(runner);
+
   		  var reporter = new this._reporter(runner, options);
+
   		  runner.checkLeaks = options.checkLeaks === true;
+
   		  runner.fullStackTrace = options.fullTrace;
+
   		  runner.asyncOnly = options.asyncOnly;
+
   		  runner.allowUncaught = options.allowUncaught;
+
   		  runner.forbidOnly = options.forbidOnly;
+
   		  runner.forbidPending = options.forbidPending;
+
   		  if (options.grep) {
   		    runner.grep(options.grep, options.invert);
   		  }
+
   		  if (options.global) {
   		    runner.globals(options.global);
   		  }
+
   		  if (options.color !== undefined) {
   		    exports.reporters.Base.useColors = options.color;
   		  }
+
   		  exports.reporters.Base.inlineDiffs = options.inlineDiffs;
+
   		  exports.reporters.Base.hideDiff = !options.diff;
 
   		  const done = (failures) => {
   		    this._previousRunner = runner;
+
   		    this._state = this._cleanReferencesAfterRun
   		      ? mochaStates.REFERENCES_CLEANED
   		      : mochaStates.INIT;
+
   		    fn = fn || utils.noop;
+
   		    if (typeof reporter.done === "function") {
   		      reporter.done(failures, fn);
   		    } else {
@@ -16013,26 +18637,32 @@
 
   		  const runAsync = async (runner) => {
   		    let context = {};
+
   		    if (this.options.enableGlobalSetup && this.hasGlobalSetupFixtures()) {
   		      try {
   		        context = await this.runGlobalSetup(runner);
   		      } catch (err) {
   		        reportFixtureError("setup", err);
+
   		        return 1;
   		      }
   		    }
+
   		    const failureCount = await runner.runAsync({
   		      files: this.files,
   		      options,
   		    });
+
   		    if (this.options.enableGlobalTeardown && this.hasGlobalTeardownFixtures()) {
   		      try {
   		        await this.runGlobalTeardown(runner, { context });
   		      } catch (err) {
   		        reportFixtureError("teardown", err);
+
   		        return failureCount + 1;
   		      }
   		    }
+
   		    return failureCount;
   		  };
 
@@ -16056,21 +18686,29 @@
   		  afterEach = [],
   		} = {}) {
   		  beforeAll = utils.castArray(beforeAll);
+
   		  beforeEach = utils.castArray(beforeEach);
+
   		  afterAll = utils.castArray(afterAll);
+
   		  afterEach = utils.castArray(afterEach);
+
   		  beforeAll.forEach((hook) => {
   		    this.suite.beforeAll(hook);
   		  });
+
   		  beforeEach.forEach((hook) => {
   		    this.suite.beforeEach(hook);
   		  });
+
   		  afterAll.forEach((hook) => {
   		    this.suite.afterAll(hook);
   		  });
+
   		  afterEach.forEach((hook) => {
   		    this.suite.afterEach(hook);
   		  });
+
   		  return this;
   		};
 
@@ -16093,7 +18731,9 @@
   		  if (utils.isBrowser()) {
   		    throw createUnsupportedError("parallel mode is only supported in Node.js");
   		  }
+
   		  const parallel = Boolean(enable);
+
   		  if (
   		    parallel === this.options.parallel &&
   		    this._lazyLoadFiles &&
@@ -16101,11 +18741,13 @@
   		  ) {
   		    return this;
   		  }
+
   		  if (this._state !== mochaStates.INIT) {
   		    throw createUnsupportedError(
   		      "cannot change parallel mode after having called run()",
   		    );
   		  }
+
   		  this.options.parallel = parallel;
 
   		  // swap Runner class
@@ -16130,7 +18772,9 @@
   		 */
   		Mocha.prototype.lazyLoadFiles = function lazyLoadFiles(enable) {
   		  this._lazyLoadFiles = enable === true;
+
   		  debug("set lazy load to %s", enable);
+
   		  return this;
   		};
 
@@ -16145,8 +18789,11 @@
   		 */
   		Mocha.prototype.globalSetup = function globalSetup(setupFns = []) {
   		  setupFns = utils.castArray(setupFns);
+
   		  this.options.globalSetup = setupFns;
+
   		  debug("configured %d global setup functions", setupFns.length);
+
   		  return this;
   		};
 
@@ -16161,8 +18808,11 @@
   		 */
   		Mocha.prototype.globalTeardown = function globalTeardown(teardownFns = []) {
   		  teardownFns = utils.castArray(teardownFns);
+
   		  this.options.globalTeardown = teardownFns;
+
   		  debug("configured %d global teardown functions", teardownFns.length);
+
   		  return this;
   		};
 
@@ -16178,11 +18828,15 @@
   		 */
   		Mocha.prototype.runGlobalSetup = async function runGlobalSetup(context = {}) {
   		  const { globalSetup } = this.options;
+
   		  if (globalSetup && globalSetup.length) {
   		    debug("run(): global setup starting");
+
   		    await this._runGlobalFixtures(globalSetup, context);
+
   		    debug("run(): global setup complete");
   		  }
+
   		  return context;
   		};
 
@@ -16200,11 +18854,15 @@
   		  context = {},
   		) {
   		  const { globalTeardown } = this.options;
+
   		  if (globalTeardown && globalTeardown.length) {
   		    debug("run(): global teardown starting");
+
   		    await this._runGlobalFixtures(globalTeardown, context);
   		  }
+
   		  debug("run(): global teardown complete");
+
   		  return context;
   		};
 
@@ -16217,11 +18875,13 @@
   		 */
   		Mocha.prototype._runGlobalFixtures = async function _runGlobalFixtures(
   		  fixtureFns = [],
+
   		  context = {},
   		) {
   		  for await (const fixtureFn of fixtureFns) {
   		    await fixtureFn.call(context);
   		  }
+
   		  return context;
   		};
 
@@ -16235,6 +18895,7 @@
   		 */
   		Mocha.prototype.enableGlobalSetup = function enableGlobalSetup(enabled = true) {
   		  this.options.enableGlobalSetup = Boolean(enabled);
+
   		  return this;
   		};
 
@@ -16250,6 +18911,7 @@
   		  enabled = true,
   		) {
   		  this.options.enableGlobalTeardown = Boolean(enabled);
+
   		  return this;
   		};
 
@@ -16272,6 +18934,7 @@
   		    return Boolean(this.options.globalTeardown.length);
   		  }; 
   	} (mocha$1, mocha$1.exports));
+
   	return mocha$1.exports;
   }
 
@@ -16314,7 +18977,9 @@
       } else {
         global$1.onerror = function () {};
       }
+
       var i = uncaughtExceptionHandlers.indexOf(fn);
+
       if (i !== -1) {
         uncaughtExceptionHandlers.splice(i, 1);
       }
@@ -16329,6 +18994,7 @@
     if (name === "uncaughtException") {
       return uncaughtExceptionHandlers.length;
     }
+
     return 0;
   };
 
@@ -16340,8 +19006,10 @@
     if (e === "uncaughtException") {
       global$1.onerror = function (msg, url, line, col, err) {
         fn(err || new Error(msg + " (" + url + ":" + line + ":" + col + ")"));
+
         return !mocha.options.allowUncaught;
       };
+
       uncaughtExceptionHandlers.push(fn);
     }
   };
@@ -16350,6 +19018,7 @@
     if (err === "uncaughtException") {
       return uncaughtExceptionHandlers;
     }
+
     return [];
   };
 
@@ -16363,9 +19032,11 @@
 
   function timeslice() {
     var immediateStart = new Date$1().getTime();
+
     while (immediateQueue.length && new Date$1().getTime() - immediateStart < 100) {
       immediateQueue.shift()();
     }
+
     if (immediateQueue.length) {
       immediateTimeout = setTimeout$1(timeslice, 0);
     } else {
@@ -16379,6 +19050,7 @@
 
   Mocha.Runner.immediately = function (callback) {
     immediateQueue.push(callback);
+
     if (!immediateTimeout) {
       immediateTimeout = setTimeout$1(timeslice, 0);
     }
@@ -16393,6 +19065,7 @@
     uncaughtExceptionHandlers.forEach(function (fn) {
       fn(err);
     });
+
     throw err;
   };
 
@@ -16403,7 +19076,9 @@
 
   mocha.ui = function (ui) {
     Mocha.prototype.ui.call(this, ui);
+
     this.suite.emit("pre-require", global$1, null, this);
+
     return this;
   };
 
@@ -16415,10 +19090,13 @@
     if (typeof opts === "string") {
       opts = { ui: opts };
     }
+
     if (opts.delay === true) {
       this.delay();
     }
+
     var self = this;
+
     Object.keys(opts)
       .filter(function (opt) {
         return opt !== "delay";
@@ -16428,6 +19106,7 @@
           self[opt](opts[opt]);
         }
       });
+
     return this;
   };
 
@@ -16437,15 +19116,19 @@
 
   mocha.run = function (fn) {
     var options = mocha.options;
+
     mocha.globals("location");
 
     var query = parseQuery(global$1.location.search || "");
+
     if (query.grep) {
       mocha.grep(query.grep);
     }
+
     if (query.fgrep) {
       mocha.fgrep(query.fgrep);
     }
+
     if (query.invert) {
       mocha.invert();
     }
@@ -16453,6 +19136,7 @@
     return Mocha.prototype.run.call(mocha, function (err) {
       // The DOM Document is not available in Web Workers.
       var document = global$1.document;
+
       if (
         document &&
         document.getElementById("mocha") &&
@@ -16460,6 +19144,7 @@
       ) {
         highlightTags("code");
       }
+
       if (fn) {
         fn(err);
       }
@@ -16484,7 +19169,9 @@
   // prettier-ignore
   [
     'describe', 'context', 'it', 'specify',
+
     'xdescribe', 'xcontext', 'xit', 'xspecify',
+
     'before', 'beforeEach', 'afterEach', 'after'
   ].forEach(function(key) {
     mocha[key] = global$1[key];
@@ -16493,4 +19180,5 @@
   return mocha;
 
 }));
+
 //# sourceMappingURL=mocha.js.map

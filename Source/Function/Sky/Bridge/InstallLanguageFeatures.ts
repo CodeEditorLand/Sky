@@ -3781,6 +3781,8 @@ export default async (Dependencies: {
 	if (typeof RegisterCleanup === "function") {
 		RegisterCleanup(DisposeRegistrations);
 	} else if (typeof window !== "undefined") {
-		window.addEventListener("pagehide", DisposeRegistrations, { once: true });
+		window.addEventListener("pagehide", DisposeRegistrations, {
+			once: true,
+		});
 	}
 };

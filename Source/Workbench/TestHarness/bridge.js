@@ -191,7 +191,9 @@ export async function run(module, opts = {}) {
 			Promise.resolve().then(() => {
 				/** @type {Record<string, unknown>} */
 				const runnerOptions = { ...opts, nonce };
+
 				const product = globalThis._VSCODE_PRODUCT_JSON;
+
 				const packageJson = globalThis._VSCODE_PACKAGE_JSON;
 
 				// The iframe is a new realm; hand it the workbench's

@@ -55,11 +55,17 @@
 
 const TDD_NAMES = [
 	"suite",
+
 	"suiteSetup",
+
 	"suiteTeardown",
+
 	"setup",
+
 	"teardown",
+
 	"test",
+
 	"run",
 ];
 
@@ -142,6 +148,7 @@ function describeParts(error) {
 	if (error instanceof Error) {
 		return {
 			message: error.message,
+
 			stack: error.stack ? String(error.stack) : "",
 		};
 	}
@@ -152,6 +159,7 @@ function describeParts(error) {
 
 		return {
 			message,
+
 			stack: typeof error.stack === "string" ? error.stack : "",
 		};
 	}
@@ -263,6 +271,7 @@ export async function loadHostEnvironment(opts = {}, deps = {}) {
 			// compiled tree (<out>/product.json, <out>/package.json).
 			const [product, packageJson] = await Promise.all([
 				fetchJson(new URL("../../product.json", import.meta.url).href),
+
 				fetchJson(new URL("../../package.json", import.meta.url).href),
 			]);
 
@@ -281,8 +290,11 @@ let activeCollector = null;
 
 function createCollector(report, opts) {
 	const includeTests = Boolean(opts.include_tests ?? opts.includeTests);
+
 	const tests = [];
+
 	const testEntries = new WeakMap();
+
 	const passedTests = new WeakSet();
 
 	const recordTest = (test, state) => {
@@ -291,10 +303,16 @@ function createCollector(report, opts) {
 		}
 
 		const existing = testEntries.get(test);
+
 		const entry = existing ?? {
 			durationMs: 0,
+
 			state,
-			title: typeof test.fullTitle === "function" ? test.fullTitle() : String(test.title ?? ""),
+
+			title:
+				typeof test.fullTitle === "function"
+					? test.fullTitle()
+					: String(test.title ?? ""),
 		};
 
 		entry.state = state;
@@ -305,6 +323,7 @@ function createCollector(report, opts) {
 
 		if (!existing) {
 			tests.push(entry);
+
 			testEntries.set(test, entry);
 		}
 	};
@@ -320,12 +339,16 @@ function createCollector(report, opts) {
 
 		onFail(runnable, error) {
 			const isHook = Boolean(runnable && runnable.type === "hook");
+
 			const parts = describeParts(error);
+
 			const fullTitle =
 				runnable && typeof runnable.fullTitle === "function"
 					? runnable.fullTitle()
 					: String((runnable && runnable.title) ?? "unknown");
+
 			const parent = runnable && runnable.parent;
+
 			const suiteTitle =
 				parent && typeof parent.fullTitle === "function"
 					? parent.fullTitle()
@@ -334,6 +357,7 @@ function createCollector(report, opts) {
 			if (!isHook && passedTests.has(runnable)) {
 				// A test that passed and then failed in a hook is not a pass.
 				report.passed = Math.max(0, report.passed - 1);
+
 				passedTests.delete(runnable);
 			}
 
@@ -345,10 +369,15 @@ function createCollector(report, opts) {
 
 			const failure = {
 				full_title: fullTitle,
+
 				message: parts.message,
+
 				stack: parts.stack,
+
 				suite: suiteTitle,
+
 				title: String((runnable && runnable.title) ?? fullTitle),
+
 				type: isHook ? "hook" : "test",
 			};
 
@@ -365,7 +394,9 @@ function createCollector(report, opts) {
 			}
 
 			report.passed += 1;
+
 			passedTests.add(test);
+
 			recordTest(test, "passed");
 		},
 
@@ -375,6 +406,7 @@ function createCollector(report, opts) {
 			}
 
 			report.pending += 1;
+
 			recordTest(test, "pending");
 		},
 	};
@@ -392,10 +424,10 @@ function LandReporter(runner) {
 	}
 
 	runner.on("pass", (test) => collector.onPass(test));
+
 	runner.on("pending", (test) => collector.onPending(test));
-	runner.on("fail", (runnable, error) =>
-		collector.onFail(runnable, error),
-	);
+
+	runner.on("fail", (runnable, error) => collector.onFail(runnable, error));
 }
 
 function countTests(suite) {
@@ -473,6 +505,7 @@ export async function run(moduleId, opts = {}, deps = {}) {
 
 	const onWindowError = (event) => {
 		const error = event && (event.error ?? event.reason ?? event.message);
+
 		const name = error && typeof error === "object" ? error.name : "";
 
 		if (name === "Canceled") {
@@ -484,6 +517,7 @@ export async function run(moduleId, opts = {}, deps = {}) {
 
 	const onUnhandledRejection = (event) => {
 		const reason = event && event.reason;
+
 		const name = reason && typeof reason === "object" ? reason.name : "";
 
 		if (name === "Canceled") {
@@ -519,18 +553,22 @@ export async function run(moduleId, opts = {}, deps = {}) {
 
 		await loadHostEnvironment(opts, deps);
 
-		const timeout =
-			positive(opts.case_timeout_ms ?? opts.timeout) ?? 5000;
+		const timeout = positive(opts.case_timeout_ms ?? opts.timeout) ?? 5000;
 
 		collector = createCollector(report, opts);
+
 		activeCollector = collector;
 
 		/** @type {Record<string, unknown>} */
 		const mochaOptions = {
 			color: false,
+
 			failZero: false,
+
 			reporter: LandReporter,
+
 			timeout,
+
 			ui: "tdd",
 		};
 
@@ -539,6 +577,7 @@ export async function run(moduleId, opts = {}, deps = {}) {
 		}
 
 		const mocha = new MochaConstructor(mochaOptions);
+
 		const constants = MochaConstructor.Suite?.constants;
 
 		if (!constants) {
@@ -549,8 +588,10 @@ export async function run(moduleId, opts = {}, deps = {}) {
 
 		if (hasWindow) {
 			window.addEventListener("error", onWindowError);
+
 			window.addEventListener(
 				"unhandledrejection",
+
 				onUnhandledRejection,
 			);
 		}
@@ -562,18 +603,25 @@ export async function run(moduleId, opts = {}, deps = {}) {
 		// module id becomes `test.file` for snapshot helpers.
 		mocha.suite.emit(
 			constants.EVENT_FILE_PRE_REQUIRE,
+
 			globalThis,
+
 			module,
+
 			mocha,
 		);
 
 		const loaded = await importModule(moduleUrl(module, opts), module);
 
 		mocha.suite.emit(constants.EVENT_FILE_REQUIRE, loaded, module, mocha);
+
 		mocha.suite.emit(
 			constants.EVENT_FILE_POST_REQUIRE,
+
 			globalThis,
+
 			module,
+
 			mocha,
 		);
 
@@ -609,6 +657,7 @@ export async function run(moduleId, opts = {}, deps = {}) {
 			}
 
 			report.failed += 1;
+
 			report.failures.push({
 				full_title: item.kind,
 				message: item.message,
@@ -617,6 +666,7 @@ export async function run(moduleId, opts = {}, deps = {}) {
 				title: item.kind,
 				type: "uncaught",
 			});
+
 			knownMessages.add(item.message);
 		}
 
@@ -646,8 +696,10 @@ export async function run(moduleId, opts = {}, deps = {}) {
 
 		if (hasWindow) {
 			window.removeEventListener("error", onWindowError);
+
 			window.removeEventListener(
 				"unhandledrejection",
+
 				onUnhandledRejection,
 			);
 		}

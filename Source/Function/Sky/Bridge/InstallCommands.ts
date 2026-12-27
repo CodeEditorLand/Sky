@@ -167,65 +167,74 @@ export default async (Dependencies: {
 	const NativeRpc = (globalThis as any).__LAND_EXTHOST_NATIVE_RPC__ === true;
 
 	if (!NativeRpc) {
-	await GatedRegister(SkyEvent.CommandExecute, async (RawPayload: any) => {
-		const Services = GetServices();
+		await GatedRegister(
+			SkyEvent.CommandExecute,
+			async (RawPayload: any) => {
+				const Services = GetServices();
 
-		const RequestIdentifier = RawPayload?.RequestIdentifier;
+				const RequestIdentifier = RawPayload?.RequestIdentifier;
 
-		const Payload = RawPayload?.Payload ?? RawPayload;
+				const Payload = RawPayload?.Payload ?? RawPayload;
 
-		const ID = String(Payload?.id ?? Payload?.commandId ?? "");
+				const ID = String(Payload?.id ?? Payload?.commandId ?? "");
 
-		if (!ID) {
-			if (RequestIdentifier)
-				void ResolveUIRequest(RequestIdentifier, null);
+				if (!ID) {
+					if (RequestIdentifier)
+						void ResolveUIRequest(RequestIdentifier, null);
 
-			return;
-		}
+					return;
+				}
 
-		if (!Services?.Commands) {
-			ToMountain(
-				"sky-bridge",
+				if (!Services?.Commands) {
+					ToMountain(
+						"sky-bridge",
 
-				"[SkyBridge] command execute: Commands service unavailable",
+						"[SkyBridge] command execute: Commands service unavailable",
 
-				ID,
-			);
+						ID,
+					);
 
-			if (RequestIdentifier)
-				void ResolveUIRequest(RequestIdentifier, null);
+					if (RequestIdentifier)
+						void ResolveUIRequest(RequestIdentifier, null);
 
-			return;
-		}
+					return;
+				}
 
-		const Args = Array.isArray(Payload?.args)
-			? Payload.args
-			: Payload?.args === undefined || Payload?.args === null
-				? []
-				: [Payload.args];
+				const Args = Array.isArray(Payload?.args)
+					? Payload.args
+					: Payload?.args === undefined || Payload?.args === null
+						? []
+						: [Payload.args];
 
-		try {
-			const Result = await Services.Commands.executeCommand(ID, ...Args);
+				try {
+					const Result = await Services.Commands.executeCommand(
+						ID,
+						...Args,
+					);
 
-			if (RequestIdentifier) {
-				void ResolveUIRequest(RequestIdentifier, Result ?? null);
-			}
-		} catch (Error) {
-			ToMountain(
-				"sky-bridge",
+					if (RequestIdentifier) {
+						void ResolveUIRequest(
+							RequestIdentifier,
+							Result ?? null,
+						);
+					}
+				} catch (Error) {
+					ToMountain(
+						"sky-bridge",
 
-				"[SkyBridge] command execute failed",
+						"[SkyBridge] command execute failed",
 
-				ID,
+						ID,
 
-				Error,
-			);
+						Error,
+					);
 
-			if (RequestIdentifier) {
-				void ResolveUIRequest(RequestIdentifier, null);
-			}
-		}
-	});
+					if (RequestIdentifier) {
+						void ResolveUIRequest(RequestIdentifier, null);
+					}
+				}
+			},
+		);
 	}
 
 	const RegisterOneCommand = (Entry: any): void => {

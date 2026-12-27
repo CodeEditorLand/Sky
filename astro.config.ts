@@ -520,6 +520,7 @@ export default defineConfig({
 						// module on Windows, macOS and Linux.
 						const NormalisedID = ID.replace(
 							/\\/g,
+
 							"/",
 						).toLowerCase();
 
@@ -955,28 +956,40 @@ export default defineConfig({
 							enforce: "post",
 							async generateBundle(
 								_Options: unknown,
+
 								Bundle: Record<string, any>,
 							) {
 								const RestOut = resolve(
 									process.cwd(),
+
 									"../Rest/Target/Microsoft/VSCode/out",
 								);
+
 								const Root = RestOut.replace(/\\/g, "/");
+
 								/** Stylesheet directories per original basename. */
 								const Index = new Map<string, string[]>();
+
 								const Directories = (
 									BaseName: string,
 								): string[] => {
 									const Cached = Index.get(BaseName);
+
 									if (Cached) return Cached;
+
 									const Found: string[] = [];
+
 									const Stack = [join(RestOut, "vs")];
+
 									while (Stack.length > 0) {
 										const Current = Stack.pop()!;
+
 										let Entries: Array<{
 											name: string;
+
 											isDirectory(): boolean;
 										}>;
+
 										try {
 											Entries = readdirSync(Current, {
 												withFileTypes: true,
@@ -984,16 +997,25 @@ export default defineConfig({
 										} catch {
 											continue;
 										}
+
 										for (const Entry of Entries) {
-											const Full = join(Current, Entry.name);
-											if (Entry.isDirectory()) Stack.push(Full);
+											const Full = join(
+												Current,
+												Entry.name,
+											);
+
+											if (Entry.isDirectory())
+												Stack.push(Full);
 											else if (Entry.name === BaseName)
 												Found.push(Current);
 										}
 									}
+
 									Index.set(BaseName, Found);
+
 									return Found;
 								};
+
 								for (const Each of Object.values(Bundle)) {
 									if (
 										!Each ||
@@ -1002,39 +1024,64 @@ export default defineConfig({
 										!Each.fileName.endsWith(".css")
 									)
 										continue;
+
 									const CSS =
 										typeof Each.source === "string"
 											? Each.source
-											: Buffer.from(Each.source).toString("utf8");
-									if (!/url\(\s*["']?\.{1,2}\//.test(CSS)) continue;
+											: Buffer.from(Each.source).toString(
+													"utf8",
+												);
+
+									if (!/url\(\s*["']?\.{1,2}\//.test(CSS))
+										continue;
+
 									const FileName = Each.fileName
 										.replace(/\\/g, "/")
 										.split("/")
 										.pop()!;
+
 									const BaseName = FileName.replace(
 										/\.[A-Za-z0-9_-]{8}\.css$/,
+
 										".css",
 									);
+
 									let Changed = CSS;
+
 									for (const Match of CSS.matchAll(
 										/url\(\s*(["']?)(\.{1,2}\/[^"')]+)\1\s*\)/g,
 									)) {
 										const Relative = Match[2]!;
-										const Directory = Directories(BaseName).find(
-											(Candidate) =>
-												existsSync(resolve(Candidate, Relative)),
+
+										const Directory = Directories(
+											BaseName,
+										).find((Candidate) =>
+											existsSync(
+												resolve(Candidate, Relative),
+											),
 										);
+
 										if (!Directory) continue;
-										const Target = resolve(Directory, Relative).replace(
+
+										const Target = resolve(
+											Directory,
+											Relative,
+										).replace(
 											/\\/g,
+
 											"/",
 										);
-										if (!Target.startsWith(`${Root}/`)) continue;
+
+										if (!Target.startsWith(`${Root}/`))
+											continue;
+
 										const Served = `/Static/Application/${Target.slice(Root.length + 1)}`;
+
 										Changed = Changed.split(Match[0]!).join(
 											`url("${Served}")`,
 										);
 									}
+
 									if (Changed !== CSS) Each.source = Changed;
 								}
 							},

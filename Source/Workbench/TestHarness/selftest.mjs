@@ -31,10 +31,7 @@ process.setMaxListeners(0);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "../../../../.."); // Element/Sky/Source/Workbench/TestHarness -> repo root
 const sky = path.resolve(here, "../../.."); // .../Element/Sky
-const editor = path.join(
-	repo,
-	"Dependency/Microsoft/Dependency/Editor",
-);
+const editor = path.join(repo, "Dependency/Microsoft/Dependency/Editor");
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "land-test-harness-"));
 
 let passed = 0;
@@ -75,7 +72,7 @@ const importFor = (fixtures) => {
 	};
 };
 
-const loadEnv = async () => ({ product: {}, package: {} });
+const loadEnv = async () => ({ package: {}, product: {} });
 
 // ---- fixtures ---------------------------------------------------------------
 
@@ -290,24 +287,21 @@ await check(
 	},
 );
 
-await check(
-	"suiteSetup/suiteTeardown hooks run (real Mocha TDD)",
-	async () => {
-		const report = await runFixture(suiteHooks.id);
-		assert.equal(report.state, "passed");
-		assert.equal(report.passed, 2);
-		assert.equal(report.failed, 0);
-		assert.deepEqual(report.failures, []);
+await check("suiteSetup/suiteTeardown hooks run (real Mocha TDD)", async () => {
+	const report = await runFixture(suiteHooks.id);
+	assert.equal(report.state, "passed");
+	assert.equal(report.passed, 2);
+	assert.equal(report.failed, 0);
+	assert.deepEqual(report.failures, []);
 
-		const failed = await runFixture(suiteTeardownFailure.id);
-		assert.equal(failed.state, "failed");
-		assert.equal(failed.failed, 1);
-		assert.equal(failed.passed, 1);
-		assert.equal(failed.failures[0].type, "hook");
-		assert.match(failed.failures[0].title, /after all.*passes body/);
-		assert.equal(failed.failures[0].message, "suite teardown boom");
-	},
-);
+	const failed = await runFixture(suiteTeardownFailure.id);
+	assert.equal(failed.state, "failed");
+	assert.equal(failed.failed, 1);
+	assert.equal(failed.passed, 1);
+	assert.equal(failed.failures[0].type, "hook");
+	assert.match(failed.failures[0].title, /after all.*passes body/);
+	assert.equal(failed.failures[0].message, "suite teardown boom");
+});
 
 await check("real Mocha retries and this.retries work", async () => {
 	const report = await runFixture(onlyAndRetries.id);
@@ -428,11 +422,15 @@ await check(
 suite('hang', () => { test('never resolves', () => new Promise(() => {})); });
 `,
 		);
-		const report = await run(hang.id, { case_timeout_ms: 50 }, {
-			Mocha,
-			importModule: importFor([hang]),
-			loadEnv,
-		});
+		const report = await run(
+			hang.id,
+			{ case_timeout_ms: 50 },
+			{
+				Mocha,
+				importModule: importFor([hang]),
+				loadEnv,
+			},
+		);
 		assert.equal(report.state, "failed");
 		assert.equal(report.failed, 1);
 		assert.equal(report.failures[0].title, "never resolves");
@@ -455,14 +453,18 @@ suite('env', () => {
 });
 `,
 		);
-		const report = await run(envFixture.id, {}, {
-			Mocha,
-			importModule: importFor([envFixture]),
-			loadEnv: async () => ({
-				package: { name: "env-fixture" },
-				product: { nameShort: "FromEnv" },
-			}),
-		});
+		const report = await run(
+			envFixture.id,
+			{},
+			{
+				Mocha,
+				importModule: importFor([envFixture]),
+				loadEnv: async () => ({
+					package: { name: "env-fixture" },
+					product: { nameShort: "FromEnv" },
+				}),
+			},
+		);
 		assert.equal(report.state, "passed", report.error ?? "");
 		assert.equal(report.passed, 1);
 
@@ -477,7 +479,7 @@ suite('env', () => {
 			{
 				Mocha,
 				importModule: importFor([envFixture]),
-				loadEnv: async () => ({ product: {}, package: {} }),
+				loadEnv: async () => ({ package: {}, product: {} }),
 			},
 		);
 		assert.equal(viaOpts.state, "passed", viaOpts.error ?? "");
@@ -503,9 +505,7 @@ await check(
 	"bridge.run never rejects: no document yields an errored report",
 	async () => {
 		const bridge = await import("./bridge.js");
-		const report = await bridge.run(
-			"vs/base/test/common/strings.test",
-		);
+		const report = await bridge.run("vs/base/test/common/strings.test");
 		assert.equal(report.schema, 1);
 		assert.equal(report.state, "errored");
 		assert.equal(report.host, "workbench-iframe");
@@ -602,18 +602,42 @@ await check(
 		const expected = [
 			["mocha.js", "node_modules/mocha/mocha.js", /mocha@12\./],
 			["mocha.css", "node_modules/mocha/mocha.css", /#mocha/],
-			["sinon-esm.js", "node_modules/sinon/pkg/sinon-esm.js", /export default/],
-			["sinon-test-es.js", "node_modules/sinon-test/dist/sinon-test-es.js", /export \{ lib as default \}/],
-			["xterm.mjs", "node_modules/@xterm/xterm/lib/xterm.mjs", /export\s*\{[^}]*Terminal/],
-			["iconv-lite-umd.js", "node_modules/@vscode/iconv-lite-umd/lib/iconv-lite-umd.js", /iconv-lite-umd/],
-			["jschardet.min.js", "node_modules/jschardet/dist/jschardet.min.js", /jschardet|\$jscomp/],
+			[
+				"sinon-esm.js",
+				"node_modules/sinon/pkg/sinon-esm.js",
+				/export default/,
+			],
+			[
+				"sinon-test-es.js",
+				"node_modules/sinon-test/dist/sinon-test-es.js",
+				/export \{ lib as default \}/,
+			],
+			[
+				"xterm.mjs",
+				"node_modules/@xterm/xterm/lib/xterm.mjs",
+				/export\s*\{[^}]*Terminal/,
+			],
+			[
+				"iconv-lite-umd.js",
+				"node_modules/@vscode/iconv-lite-umd/lib/iconv-lite-umd.js",
+				/iconv-lite-umd/,
+			],
+			[
+				"jschardet.min.js",
+				"node_modules/jschardet/dist/jschardet.min.js",
+				/jschardet|\$jscomp/,
+			],
 		];
 		for (const [name, source, pattern] of expected) {
 			const vendored = path.join(vendor, name);
 			assert.ok(fs.existsSync(vendored), `${name} exists`);
 			const bytes = fs.readFileSync(vendored);
 			assert.ok(bytes.length > 1000, `${name} is non-trivial`);
-			assert.match(bytes.toString("utf8"), pattern, `${name} looks right`);
+			assert.match(
+				bytes.toString("utf8"),
+				pattern,
+				`${name} looks right`,
+			);
 			const upstream = path.join(repo, ...source.split("/"));
 			if (fs.existsSync(upstream)) {
 				assert.ok(
@@ -639,8 +663,16 @@ await check(
 			["jschardet", "3.1.4"],
 			["sinon-test", "4.0.0"],
 		]) {
-			assert.equal(root.devDependencies?.[name], version, `${name} devDependency`);
-			assert.equal(root.dependencies?.[name], undefined, `${name} is not a runtime dependency`);
+			assert.equal(
+				root.devDependencies?.[name],
+				version,
+				`${name} devDependency`,
+			);
+			assert.equal(
+				root.dependencies?.[name],
+				undefined,
+				`${name} is not a runtime dependency`,
+			);
 		}
 		const scripts = JSON.stringify(root.scripts ?? {});
 		assert.equal(/browser|TestHarness|land-test/i.test(scripts), false);
@@ -667,7 +699,11 @@ await check(
 			"@vscode/iconv-lite-umd",
 			"jschardet",
 		]) {
-			assert.equal(allDeps[name], undefined, `Sky must not depend on ${name}`);
+			assert.equal(
+				allDeps[name],
+				undefined,
+				`Sky must not depend on ${name}`,
+			);
 		}
 		assert.equal(
 			/browser|TestHarness|land-test/i.test(
@@ -726,9 +762,8 @@ await check(
 	"harness file list includes every browser asset (Rest Harness.rs staging plan)",
 	async () => {
 		const { HARNESS_FILES, missingHarnessFiles } = await import(
-			pathToFileURL(
-				path.join(repo, "Script/Test/lib/browser-server.mjs"),
-			).href
+			pathToFileURL(path.join(repo, "Script/Test/lib/browser-server.mjs"))
+				.href
 		);
 		for (const relative of HARNESS_FILES) {
 			assert.ok(

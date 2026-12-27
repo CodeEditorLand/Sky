@@ -125,10 +125,7 @@ export default async (Dependencies: {
 
 			FlushPendingEntries();
 
-			if (
-				PendingEntries.size === 0 ||
-				StatusbarFlushAttempts > 400
-			) {
+			if (PendingEntries.size === 0 || StatusbarFlushAttempts > 400) {
 				clearInterval(StatusbarFlushTimer);
 
 				StatusbarFlushTimer = undefined;

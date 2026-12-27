@@ -1196,7 +1196,9 @@ export default async (Dependencies: {
 			// the workbench `INotification.source` accepts a string or `{ id, label }`.
 			const Source = FirstNotificationSource(
 				OptionsRecord?.["source"],
+
 				OptionsRecord?.["Source"],
+
 				OptionsRecord?.["options"]?.["source"],
 			);
 

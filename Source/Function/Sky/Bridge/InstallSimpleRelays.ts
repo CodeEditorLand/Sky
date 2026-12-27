@@ -96,9 +96,13 @@ const NotificationShowHandler: Handler = (Payload: any): void => {
 
 		const Source = FirstNotificationSource(
 			Payload?.source,
+
 			Payload?.Source,
+
 			Options?.source,
+
 			Options?.Source,
+
 			Payload?.extension,
 		);
 

@@ -9,28 +9,27 @@ upstream `test/unit/browser/renderer.html` conventions.
 output tree at `out/vs/land-test/` only when `Rest Server` runs with
 `LandTestMode=1` (`Element/Rest/Configuration/Source/Test/Stage/Harness.rs`),
 and reach a package only because Maintain already copies Rest's `out/vs` to
-`Static/Application/vs`. With the gate off no package contains this directory
-or the `vendor/` browser bundles. The standalone lane never stages anything
-unless `--stage-harness` is passed explicitly; there are no package lifecycle
-hooks.
+`Static/Application/vs`. With the gate off no package contains this directory or
+the `vendor/` browser bundles. The standalone lane never stages anything unless
+`--stage-harness` is passed explicitly; there are no package lifecycle hooks.
 
 ## Files
 
-| File                     | Role                                                                                                                                                                                                                                                                                                   |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `harness.html`           | Same-origin iframe document and standalone harness page. Loads `vendor/mocha.js` + `vendor/mocha.css`, applies the upstream renderer's `window.open/alert/confirm` throws, `Canceled` rejection ignore, `setTimeout0` / `Mocha.Runner.immediately`, `mocha.setup({ui:'tdd'})`, the bare-specifier import map (`assert`, `sinon`, `sinon-test`, `@xterm/xterm`, `@vscode/iconv-lite-umd`, `jschardet`, `vs/`), product/package/file-root globals, `_LOAD_CSS_WORKER`/`_VSCODE_CSS_LOAD` + `__LAND_TEST_CSS_IDLE__`, and the upstream `__readFileInTests`/`__writeFileInTests`/`__readDirInTests`/`__unlinkInTests`/`__mkdirPInTests` RPC globals. Loads `runner.js` as a module. |
-| `runner.js`              | ES module: `run(moduleId, opts, deps)` creates a fresh real Mocha instance (TDD interface), emits Mocha's file lifecycle events (`EVENT_FILE_PRE_REQUIRE/REQUIRE/POST_REQUIRE`) around a nonce-busted dynamic import, collects Mocha `pass`/`pending`/`fail` events through a reporter, attributes hook and uncaught failures, awaits CSS loads, and returns the schema-1 host report. Exports `layerOf`, `normaliseModule`, `moduleUrl`, `loadHostEnvironment`, `run`; sets `globalThis.__LAND_TEST_RUN__`.                                                                                  |
-| `bridge.js`              | ES module loaded into the workbench main world by the driver's `eval`: defines `globalThis.__LAND_TEST__ = { run, inventory, last }`. `run()` creates a fresh same-origin iframe per module, forwards the workbench's `_VSCODE_PRODUCT_JSON`/`_VSCODE_PACKAGE_JSON` to the fresh realm, and resolves with the report (never rejects for a failing test/harness error).                                                                      |
-| `assert.js`              | Upstream `test/unit/assert.js` browser assert shim, vendored **verbatim** (byte-identical; MIT header retained).                                                                                                                                                                                        |
-| `vendor/mocha.js`        | Mocha `12.0.3` browser UMD build (`Mocha`, `mocha`).                                                                                                                                                                                                                                                   |
-| `vendor/mocha.css`       | Mocha `12.0.3` browser CSS.                                                                                                                                                                                                                                                                           |
-| `vendor/sinon-esm.js`    | Sinon `22.1.0` browser ESM build (`node_modules/sinon/pkg/sinon-esm.js`).                                                                                                                                                                                                                               |
-| `vendor/sinon-test-es.js`| `sinon-test` `4.0.0` browser ESM build (works with the root Sinon 22; `sinonTest(sinon)`, `this.stub`, `this.clock`).                                                                                                                                                                                  |
-| `vendor/xterm.mjs`       | `@xterm/xterm` `6.1.0-beta.340` ESM build (`lib/xterm.mjs`; the UMD `lib/xterm.js` cannot satisfy `import { Terminal }`).                                                                                                                                                                              |
-| `vendor/iconv-lite-umd.js` | `@vscode/iconv-lite-umd` `0.7.1` browser bundle.                                                                                                                                                                                                                                                      |
-| `vendor/jschardet.min.js` | `jschardet` `3.1.4` browser bundle.                                                                                                                                                                                                                                                                   |
-| `manifest.json`          | Not in this directory: written by Rest's test stage next to these files, schema 2 with `host` and `requirements` per module.                                                                                                                                                                           |
-| `selftest.mjs`           | Node-only baseline using the real `mocha` package (not staged).                                                                                                                                                                                                                                        |
+| File                       | Role                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `harness.html`             | Same-origin iframe document and standalone harness page. Loads `vendor/mocha.js` + `vendor/mocha.css`, applies the upstream renderer's `window.open/alert/confirm` throws, `Canceled` rejection ignore, `setTimeout0` / `Mocha.Runner.immediately`, `mocha.setup({ui:'tdd'})`, the bare-specifier import map (`assert`, `sinon`, `sinon-test`, `@xterm/xterm`, `@vscode/iconv-lite-umd`, `jschardet`, `vs/`), product/package/file-root globals, `_LOAD_CSS_WORKER`/`_VSCODE_CSS_LOAD` + `__LAND_TEST_CSS_IDLE__`, and the upstream `__readFileInTests`/`__writeFileInTests`/`__readDirInTests`/`__unlinkInTests`/`__mkdirPInTests` RPC globals. Loads `runner.js` as a module. |
+| `runner.js`                | ES module: `run(moduleId, opts, deps)` creates a fresh real Mocha instance (TDD interface), emits Mocha's file lifecycle events (`EVENT_FILE_PRE_REQUIRE/REQUIRE/POST_REQUIRE`) around a nonce-busted dynamic import, collects Mocha `pass`/`pending`/`fail` events through a reporter, attributes hook and uncaught failures, awaits CSS loads, and returns the schema-1 host report. Exports `layerOf`, `normaliseModule`, `moduleUrl`, `loadHostEnvironment`, `run`; sets `globalThis.__LAND_TEST_RUN__`.                                                                                                                                                                    |
+| `bridge.js`                | ES module loaded into the workbench main world by the driver's `eval`: defines `globalThis.__LAND_TEST__ = { run, inventory, last }`. `run()` creates a fresh same-origin iframe per module, forwards the workbench's `_VSCODE_PRODUCT_JSON`/`_VSCODE_PACKAGE_JSON` to the fresh realm, and resolves with the report (never rejects for a failing test/harness error).                                                                                                                                                                                                                                                                                                          |
+| `assert.js`                | Upstream `test/unit/assert.js` browser assert shim, vendored **verbatim** (byte-identical; MIT header retained).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `vendor/mocha.js`          | Mocha `12.0.3` browser UMD build (`Mocha`, `mocha`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `vendor/mocha.css`         | Mocha `12.0.3` browser CSS.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `vendor/sinon-esm.js`      | Sinon `22.1.0` browser ESM build (`node_modules/sinon/pkg/sinon-esm.js`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `vendor/sinon-test-es.js`  | `sinon-test` `4.0.0` browser ESM build (works with the root Sinon 22; `sinonTest(sinon)`, `this.stub`, `this.clock`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `vendor/xterm.mjs`         | `@xterm/xterm` `6.1.0-beta.340` ESM build (`lib/xterm.mjs`; the UMD `lib/xterm.js` cannot satisfy `import { Terminal }`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `vendor/iconv-lite-umd.js` | `@vscode/iconv-lite-umd` `0.7.1` browser bundle.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `vendor/jschardet.min.js`  | `jschardet` `3.1.4` browser bundle.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `manifest.json`            | Not in this directory: written by Rest's test stage next to these files, schema 2 with `host` and `requirements` per module.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `selftest.mjs`             | Node-only baseline using the real `mocha` package (not staged).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 The browser vendor assets are reproduced from root `devDependencies` (added for
 the browser test lane only): `@xterm/xterm@6.1.0-beta.340`,
@@ -59,9 +58,9 @@ vendor/iconv-lite-umd.js
 vendor/jschardet.min.js
 ```
 
-`vendor/` needs `create_dir_all` on the destination (the current `Files` list
-is flat). `README.md` and `selftest.mjs` are never staged. Until Rest copies
-the vendor files, standalone runs can pass `--stage-harness`; a package built
+`vendor/` needs `create_dir_all` on the destination (the current `Files` list is
+flat). `README.md` and `selftest.mjs` are never staged. Until Rest copies the
+vendor files, standalone runs can pass `--stage-harness`; a package built
 without them will fail the bridge import with a clear missing-asset error.
 
 ## CLI usage
@@ -82,9 +81,9 @@ node Script/Test/lanes/browser.mjs --mode tauri --port 5051 --out Target/out/vs 
   --module vs/base/test/common/strings.test
 ```
 
-- Selection: `--module` (repeatable/comma-separated), `--grep <text|/regex/flags>`,
-  `--timeout <ms>` (Mocha per-test, default 5000 / 30000 in CI),
-  `--run-timeout <ms>` (whole module/bridge bound, default 60000).
+- Selection: `--module` (repeatable/comma-separated),
+  `--grep <text|/regex/flags>`, `--timeout <ms>` (Mocha per-test, default 5000 /
+  30000 in CI), `--run-timeout <ms>` (whole module/bridge bound, default 60000).
 - Manifest schema-2 `host.browser` (or universal host aliases) and
   `requirements.nodeBuiltin|electron` decide eligibility; ineligible modules are
   reported `not_applicable` with a reason and never sent to the browser.
@@ -102,7 +101,8 @@ node Script/Test/lanes/browser.mjs --mode tauri --port 5051 --out Target/out/vs 
 - **Product/package JSON**: `runner.js` applies `opts.env` (bridge forwards the
   workbench globals), else `deps.loadEnv()`, else fetches `./env.json` (the
   standalone server serves it from the out tree/repo `resolveVscodeGlobals`),
-  else `../../product.json`/`../../package.json`; missing values fall back to `{}`.
+  else `../../product.json`/`../../package.json`; missing values fall back to
+  `{}`.
 - **Fixture RPC**: standalone's static server implements the five upstream
   `/<prefix>/remoteMethod/<name>` file operations restricted to the compiled out
   tree. Paths containing `/src/vs/` (upstream snapshot helper) map to
@@ -114,7 +114,8 @@ node Script/Test/lanes/browser.mjs --mode tauri --port 5051 --out Target/out/vs 
   `_VSCODE_CSS_LOAD` mirrors upstream's `@import` style rule.
 - **Uncaught errors**: window `error`/`unhandledrejection` events are captured;
   Mocha-attributed errors stay on their test/hook; unattributed ones are added
-  as `type:"uncaught"` failures. `Canceled` rejections are ignored like upstream.
+  as `type:"uncaught"` failures. `Canceled` rejections are ignored like
+  upstream.
 - **Timeout**: Mocha bounds each test/hook; the bridge bounds the whole module
   (default 60000ms) and the standalone lane uses CDP's `Runtime.evaluate`
   timeout plus its own bound and relaunches the browser after a timeout.
@@ -132,8 +133,8 @@ node Script/Test/lanes/browser.mjs --mode tauri --port 5051 --out Target/out/vs 
   Sky's `package.json` does not depend on Mocha/Sinon/xterm/iconv/jschardet and
   has no harness script.
 - Root `package.json` lists the browser test packages only under
-  `devDependencies`; no `prepare`/`postinstall` or other lifecycle hook runs
-  the lane or copies vendor assets.
+  `devDependencies`; no `prepare`/`postinstall` or other lifecycle hook runs the
+  lane or copies vendor assets.
 - Rest's test stage (behind `LandTestMode`) is the only producer of
   `<out>/vs/land-test/`; the next normal Rest Server replaces the tree without
   it. `selftest.mjs` asserts these boundaries.
@@ -146,8 +147,8 @@ node --test Script/Test/test/browser-lane.test.mjs
 ```
 
 The first runs the runner with the real `mocha` package and static gates over
-the harness/opt-in boundaries. The second covers eligibility, report
-adaptation, fixture RPC/static server, the DebugREPL client against a fake
-loopback server, and (when a Chromium-family browser is installed) real
-headless runs of the standalone lane, `run.mjs --lane browser`, and the
-bridge iframe path (`run`/`inventory`/`last`, env forwarding).
+the harness/opt-in boundaries. The second covers eligibility, report adaptation,
+fixture RPC/static server, the DebugREPL client against a fake loopback server,
+and (when a Chromium-family browser is installed) real headless runs of the
+standalone lane, `run.mjs --lane browser`, and the bridge iframe path
+(`run`/`inventory`/`last`, env forwarding).

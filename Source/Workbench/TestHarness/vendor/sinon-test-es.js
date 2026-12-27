@@ -3,10 +3,12 @@
  */
 
 var isPromise = function (object) {
+
     return typeof object === "object" && typeof object.then === "function";
 };
 
 var isSinon = function (obj) {
+
     return (
         Boolean(obj) &&
         typeof obj === "object" &&
@@ -15,12 +17,16 @@ var isSinon = function (obj) {
 };
 
 var utils = {
+
 	isPromise: isPromise,
+
 	isSinon: isSinon
 };
 
 var getConfig = function getConfig(defaultConfig, custom) {
+
     const config = {};
+
     let prop;
 
     const internalCustom = custom || {};
@@ -28,6 +34,7 @@ var getConfig = function getConfig(defaultConfig, custom) {
     for (prop in defaultConfig) {
         if (defaultConfig.hasOwnProperty(prop)) {
             config[prop] = internalCustom.hasOwnProperty(prop)
+
                 ? internalCustom[prop]
                 : defaultConfig[prop];
         }
@@ -37,30 +44,48 @@ var getConfig = function getConfig(defaultConfig, custom) {
 };
 
 var defaultConfig = {
+
     injectInto: null,
+
     injectIntoThis: true,
+
     properties: [
         "spy",
+
         "stub",
+
         "mock",
+
         "clock",
+
         "fake",
+
         "define",
+
         "replace",
+
         "replaceSetter",
+
         "replaceGetter",
+
         "createStubInstance",
     ],
+
     useFakeTimers: true,
 };
+
 defaultConfig.injectInto;
+
 defaultConfig.injectIntoThis;
+
 defaultConfig.properties;
+
 defaultConfig.useFakeTimers;
 
 const slice = Array.prototype.slice;
 
 function finish(sandbox, error, dontThrow) {
+
     try {
         if (error) {
             sandbox.restore();
@@ -80,6 +105,7 @@ function finish(sandbox, error, dontThrow) {
 }
 
 function handleFn(sandbox, result) {
+
     if (result && utils.isPromise(result)) {
         return result.then(
             function sinonHandlePromiseResolve(value) {
@@ -87,9 +113,11 @@ function handleFn(sandbox, result) {
 
                 return value;
             },
+
             function sinonHandlePromiseReject(error) {
                 finish(
                     sandbox,
+
                     error || new Error("Promise rejected with no/falsy error")
                 );
             }
@@ -102,6 +130,7 @@ function handleFn(sandbox, result) {
 }
 
 function handleAsyncFn(sandbox, result, isAsync) {
+
     if (result && utils.isPromise(result)) {
         if (!isAsync) {
             // # issue #75
@@ -110,6 +139,7 @@ function handleAsyncFn(sandbox, result, isAsync) {
 
         finish(
             sandbox,
+
             new Error(
                 "Your test should take a callback *or* return a promise. " +
                     "It should not do both."
@@ -126,22 +156,28 @@ function handleAsyncFn(sandbox, result, isAsync) {
 }
 
 function configure(sinon, config) {
+
     if (!utils.isSinon(sinon)) {
         throw new TypeError("expected sinon object");
     }
 
     function callSandboxedFn(context, args, fn, handler) {
         const internalConfig = getConfig(defaultConfig, config);
+
         internalConfig.injectInto =
             (internalConfig.injectIntoThis && context) ||
             internalConfig.injectInto;
+
         const sandbox = sinon.createSandbox(internalConfig);
+
         const done = args.length && args.at(-1);
+
         let result;
 
         if (typeof done === "function") {
             args[args.length - 1] = function sinonDone(error) {
                 finish(sandbox, error, true);
+
                 done(error);
             };
         }
@@ -169,12 +205,16 @@ function configure(sinon, config) {
               function sinonAsyncSandboxedTest(_) {
                   return callSandboxedFn(
                       this,
+
                       // eslint-disable-next-line prefer-rest-params -- a rest parameter would change length
                       slice.call(arguments),
+
                       callback,
+
                       handleAsyncFn
                   );
               }
+
             : function sinonSandboxedTest(...args) {
                   return callSandboxedFn(this, args, callback, handleFn);
               };
@@ -184,10 +224,12 @@ function configure(sinon, config) {
 var configure_1 = configure;
 
 var test = {
+
 	configure: configure_1
 };
 
 function sinonTest(sinon, config) {
+
     return test.configure(sinon, config);
 }
 

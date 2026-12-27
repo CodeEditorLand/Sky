@@ -1,7 +1,7 @@
 // # Land test harness runner: real Mocha browser execution + report builder
 //
 // Contract:
-// - `run(moduleId, opts, deps) -> Promise<Report>`: creates a fresh Mocha
+// - `run(moduleID, opts, deps) -> Promise<Report>`: creates a fresh Mocha
 //   instance (TDD interface, like upstream `test/unit/browser/renderer.html`),
 //   emits Mocha's file lifecycle events around a dynamic import of the
 //   compiled upstream test module, runs it, and returns one JSON report. It
@@ -20,7 +20,7 @@
 // - `deps.Mocha` overrides the Mocha constructor (Node harness tests pass the
 //   real `mocha` package); the browser default is the global `Mocha` loaded by
 //   `harness.html` from `vendor/mocha.js`.
-// - `deps.importModule(url, moduleId)` overrides dynamic import.
+// - `deps.importModule(url, moduleID)` overrides dynamic import.
 // - `deps.loadEnv()` overrides the host environment fetch.
 // - Report: `{schema:1, module, layer, host, state, passed, failed, pending,
 //   filtered, duration_ms, failures:[{type?, suite, title, full_title, message,
@@ -70,8 +70,8 @@ const TDD_NAMES = [
 ];
 
 /** The upstream layer of a module id: common | browser | node | electron | unknown. */
-export function layerOf(moduleId) {
-	const segments = String(moduleId).split("/");
+export function layerOf(moduleID) {
+	const segments = String(moduleID).split("/");
 
 	const index = segments.indexOf("test");
 
@@ -89,12 +89,12 @@ export function layerOf(moduleId) {
 }
 
 /** Validates a module id and returns it without a trailing `.js`. */
-export function normaliseModule(moduleId) {
-	if (typeof moduleId !== "string") {
+export function normaliseModule(moduleID) {
+	if (typeof moduleID !== "string") {
 		throw new TypeError("module must be a string");
 	}
 
-	let module = moduleId.trim().replace(/^\/+/, "");
+	let module = moduleID.trim().replace(/^\/+/, "");
 
 	if (module.endsWith(".js")) {
 		module = module.slice(0, -3);
@@ -107,7 +107,7 @@ export function normaliseModule(moduleId) {
 		segments.some((each) => each === "" || each === "." || each === "..")
 	) {
 		throw new TypeError(
-			`invalid module id ${JSON.stringify(moduleId)}: expected vs/.../test/... without ..`,
+			`invalid module id ${JSON.stringify(moduleID)}: expected vs/.../test/... without ..`,
 		);
 	}
 
@@ -124,7 +124,7 @@ function defaultBase() {
 }
 
 /** The URL a compiled test module is imported from, cache-busted by nonce. */
-export function moduleUrl(module, opts = {}) {
+export function moduleURL(module, opts = {}) {
 	return `${opts.base || defaultBase()}${module}.js?run=${encodeURIComponent(
 		opts.nonce ||
 			`${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
@@ -225,7 +225,7 @@ function applyEnvironment(env) {
 	environment.applied = true;
 }
 
-async function fetchJson(url) {
+async function fetchJSON(url) {
 	try {
 		const response = await fetch(url, { cache: "no-store" });
 
@@ -259,7 +259,7 @@ export async function loadHostEnvironment(opts = {}, deps = {}) {
 	if (!environment.promise) {
 		environment.promise = (async () => {
 			// The standalone lane serves ./env.json next to runner.js.
-			const local = await fetchJson(
+			const local = await fetchJSON(
 				new URL("./env.json", import.meta.url).href,
 			);
 
@@ -269,14 +269,14 @@ export async function loadHostEnvironment(opts = {}, deps = {}) {
 
 			// Tauri/workbench: product/package metadata may sit beside the
 			// compiled tree (<out>/product.json, <out>/package.json).
-			const [product, packageJson] = await Promise.all([
-				fetchJson(new URL("../../product.json", import.meta.url).href),
+			const [product, packageJSON] = await Promise.all([
+				fetchJSON(new URL("../../product.json", import.meta.url).href),
 
-				fetchJson(new URL("../../package.json", import.meta.url).href),
+				fetchJSON(new URL("../../package.json", import.meta.url).href),
 			]);
 
 			return {
-				package: packageJson ?? {},
+				package: packageJSON ?? {},
 				product: product ?? {},
 			};
 		})();
@@ -470,7 +470,7 @@ function countFiltered(suite, grep) {
  * Runs one compiled upstream test module with real Mocha and returns its
  * report. Never rejects for a failing test or a load error.
  */
-export async function run(moduleId, opts = {}, deps = {}) {
+export async function run(moduleID, opts = {}, deps = {}) {
 	const started = now();
 
 	const report = {
@@ -488,7 +488,7 @@ export async function run(moduleId, opts = {}, deps = {}) {
 
 		layer: "unknown",
 
-		module: String(moduleId ?? ""),
+		module: String(moduleID ?? ""),
 
 		passed: 0,
 
@@ -537,7 +537,7 @@ export async function run(moduleId, opts = {}, deps = {}) {
 	let collector = null;
 
 	try {
-		const module = normaliseModule(moduleId);
+		const module = normaliseModule(moduleID);
 
 		report.module = module;
 
@@ -611,7 +611,7 @@ export async function run(moduleId, opts = {}, deps = {}) {
 			mocha,
 		);
 
-		const loaded = await importModule(moduleUrl(module, opts), module);
+		const loaded = await importModule(moduleURL(module, opts), module);
 
 		mocha.suite.emit(constants.EVENT_FILE_REQUIRE, loaded, module, mocha);
 
@@ -711,5 +711,5 @@ export async function run(moduleId, opts = {}, deps = {}) {
 }
 
 if (typeof globalThis !== "undefined") {
-	globalThis.__LAND_TEST_RUN__ = (moduleId, opts) => run(moduleId, opts);
+	globalThis.__LAND_TEST_RUN__ = (moduleID, opts) => run(moduleID, opts);
 }

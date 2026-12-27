@@ -76,8 +76,8 @@ function errorReport(module, error, started) {
 
 		host: "workbench-iframe",
 
-		layer: ((moduleId) => {
-			const segments = String(moduleId).split("/");
+		layer: ((moduleID) => {
+			const segments = String(moduleID).split("/");
 
 			const index = segments.indexOf("test");
 
@@ -194,18 +194,18 @@ export async function run(module, opts = {}) {
 
 				const product = globalThis._VSCODE_PRODUCT_JSON;
 
-				const packageJson = globalThis._VSCODE_PACKAGE_JSON;
+				const packageJSON = globalThis._VSCODE_PACKAGE_JSON;
 
 				// The iframe is a new realm; hand it the workbench's
 				// metadata so product.ts sees the same configuration.
 				if (
 					product &&
 					typeof product === "object" &&
-					packageJson &&
-					typeof packageJson === "object"
+					packageJSON &&
+					typeof packageJSON === "object"
 				) {
 					runnerOptions.env = {
-						package: packageJson,
+						package: packageJSON,
 						product,
 					};
 				}

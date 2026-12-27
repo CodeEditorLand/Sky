@@ -25,9 +25,9 @@ import {
 	ValidateRestBundleManifest,
 } from "../Source/Function/RestBundle.js";
 
-const Sha = "0".repeat(64);
+const SHA = "0".repeat(64);
 
-const BundledManifest = (VscodeFileRoot: string) => ({
+const BundledManifest = (VSCodeFileRoot: string) => ({
 	base: "/RestBundle/electron/",
 	entry: "workbench.entry.js",
 	files: [
@@ -35,14 +35,14 @@ const BundledManifest = (VscodeFileRoot: string) => ({
 			bytes: 1,
 			kind: "entry",
 			path: "workbench.entry.js",
-			sha256: Sha,
+			sha256: SHA,
 		},
 	],
 	mode: "bundled",
 	runtime: {
 		nls: "/Static/Application/vs/nls.js",
 		product: "/Static/Application/product.json",
-		vscodeFileRoot: VscodeFileRoot,
+		vscodeFileRoot: VSCodeFileRoot,
 		workerBase: "/Worker.js",
 	},
 	schema: "land.rest.bundle.v1",
@@ -73,9 +73,9 @@ describe("RestBundle", () => {
 
 		expect(Runtime.Base).toBe("/RestBundle/electron/");
 
-		expect(Runtime.VscodeFileRoot).toBe("/RestBundle/electron/");
+		expect(Runtime.VSCodeFileRoot).toBe("/RestBundle/electron/");
 
-		expect(Runtime.Nls).toBe("/Static/Application/vs/nls.js");
+		expect(Runtime.NLS).toBe("/Static/Application/vs/nls.js");
 
 		expect(Runtime.Product).toBe("/Static/Application/product.json");
 	});
@@ -100,7 +100,7 @@ describe("RestBundle", () => {
 				),
 
 				"/Bundle/electron/manifest.json",
-			).VscodeFileRoot,
+			).VSCodeFileRoot,
 		).toBe("/RestBundle/electron/vs/");
 	});
 
@@ -114,7 +114,7 @@ describe("RestBundle", () => {
 				),
 
 				"/Bundle/electron/manifest.json",
-			).VscodeFileRoot,
+			).VSCodeFileRoot,
 		).toBe("/RestBundle/electron/vs/");
 	});
 
@@ -131,6 +131,6 @@ describe("RestBundle", () => {
 
 		expect(Runtime.Base).toBe("/Static/Application/");
 
-		expect(Runtime.VscodeFileRoot).toBe("/Static/Application/");
+		expect(Runtime.VSCodeFileRoot).toBe("/Static/Application/");
 	});
 });

@@ -84,10 +84,10 @@
 						}
 					});
 
-					let lastId = 0;
+					let lastID = 0;
 
 					return (callback) => {
-						const id = ++lastId;
+						const id = ++lastID;
 
 						pending.push({ callback, id });
 						$globalThis.postMessage(
@@ -152,12 +152,12 @@
 				// `window._LOAD_CSS_WORKER?.(new URL("...css", import.meta.url).pathname)`.
 				// We append a real <link> so the stylesheet actually loads, and
 				// track it so runner.js can wait before starting the tests.
-				const pendingCss = new Set();
+				const pendingCSS = new Set();
 
-				const trackCss = (element) => {
-					pendingCss.add(element);
+				const trackCSS = (element) => {
+					pendingCSS.add(element);
 
-					const done = () => pendingCss.delete(element);
+					const done = () => pendingCSS.delete(element);
 
 					element.addEventListener("load", done, { once: true });
 					element.addEventListener("error", done, { once: true });
@@ -170,7 +170,7 @@
 
 						link.rel = "stylesheet";
 						link.href = href;
-						trackCss(link);
+						trackCSS(link);
 						document.head.appendChild(link);
 					} catch (error) {
 						console.error(
@@ -204,7 +204,7 @@
 				) {
 					const deadline = Date.now() + timeoutMs;
 
-					while (pendingCss.size > 0 && Date.now() < deadline) {
+					while (pendingCSS.size > 0 && Date.now() < deadline) {
 						await new Promise((resolve) => setTimeout(resolve, 10));
 					}
 				};

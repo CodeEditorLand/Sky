@@ -184,9 +184,9 @@ export default (
 			);
 		}
 
-		const Sha256 = Row["sha256"];
+		const SHA256 = Row["sha256"];
 
-		if (typeof Sha256 !== "string" || !/^[0-9a-f]{64}$/.test(Sha256)) {
+		if (typeof SHA256 !== "string" || !/^[0-9a-f]{64}$/.test(SHA256)) {
 			return Fail(
 				`${ManifestPath}: files[].sha256 for ${FilePath} must be 64 lowercase hex characters`,
 			);
@@ -196,7 +196,7 @@ export default (
 			bytes: Bytes,
 			kind: Kind,
 			path: FilePath,
-			sha256: Sha256,
+			sha256: SHA256,
 		});
 	}
 
@@ -218,28 +218,28 @@ export default (
 		return Fail(`${ManifestPath}: runtime must be an object`);
 	}
 
-	const VscodeFileRootRaw = RuntimeRaw["vscodeFileRoot"];
+	const VSCodeFileRootRaw = RuntimeRaw["vscodeFileRoot"];
 
 	if (
-		typeof VscodeFileRootRaw !== "string" ||
-		VscodeFileRootRaw.length === 0
+		typeof VSCodeFileRootRaw !== "string" ||
+		VSCodeFileRootRaw.length === 0
 	) {
 		return Fail(
 			`${ManifestPath}: runtime.vscodeFileRoot must be a non-empty string`,
 		);
 	}
 
-	const VscodeFileRoot = AbsoluteURL(VscodeFileRootRaw, Base);
+	const VSCodeFileRoot = AbsoluteURL(VSCodeFileRootRaw, Base);
 
-	if (!IsSafeURLPath(VscodeFileRoot)) {
+	if (!IsSafeURLPath(VSCodeFileRoot)) {
 		return Fail(
-			`${ManifestPath}: runtime.vscodeFileRoot is not a safe URL path (got ${JSON.stringify(VscodeFileRootRaw)})`,
+			`${ManifestPath}: runtime.vscodeFileRoot is not a safe URL path (got ${JSON.stringify(VSCodeFileRootRaw)})`,
 		);
 	}
 
-	if (Mode === "bundled" && !VscodeFileRoot.startsWith(Base)) {
+	if (Mode === "bundled" && !VSCodeFileRoot.startsWith(Base)) {
 		return Fail(
-			`${ManifestPath}: runtime.vscodeFileRoot ${VscodeFileRoot} must be under base ${Base} in bundled mode`,
+			`${ManifestPath}: runtime.vscodeFileRoot ${VSCodeFileRoot} must be under base ${Base} in bundled mode`,
 		);
 	}
 
@@ -261,26 +261,26 @@ export default (
 		return Raw;
 	};
 
-	const Nls = OptionalURL("nls");
+	const NLS = OptionalURL("nls");
 
 	const Product = OptionalURL("product");
 
 	const WorkerBase = OptionalURL("workerBase");
 
 	const Runtime: RestBundleRuntimeDeclaration = {
-		...(Nls === undefined ? {} : { nls: Nls }),
+		...(NLS === undefined ? {} : { nls: NLS }),
 
 		...(Product === undefined ? {} : { product: Product }),
 
-		vscodeFileRoot: VscodeFileRootRaw,
+		vscodeFileRoot: VSCodeFileRootRaw,
 
 		...(WorkerBase === undefined ? {} : { workerBase: WorkerBase }),
 	};
 
-	const BuildID = Document["buildId"];
+	const BuildID = Document["buildID"];
 
 	if (BuildID !== undefined && typeof BuildID !== "string") {
-		return Fail(`${ManifestPath}: buildId must be a string when present`);
+		return Fail(`${ManifestPath}: buildID must be a string when present`);
 	}
 
 	const Profile = Document["profile"];
@@ -296,7 +296,7 @@ export default (
 	}
 
 	return {
-		...(BuildID === undefined ? {} : { buildId: BuildID }),
+		...(BuildID === undefined ? {} : { buildID: BuildID }),
 
 		base: Base,
 

@@ -37,10 +37,10 @@ export default interface RestBundleRuntimeInfo {
 	readonly EntryURL: string;
 
 	/** `_VSCODE_FILE_ROOT` value (ends in `/`). */
-	readonly VscodeFileRoot: string;
+	readonly VSCodeFileRoot: string;
 
 	/** NLS runtime URL when declared. */
-	readonly Nls: string | undefined;
+	readonly NLS: string | undefined;
 
 	/** Product descriptor URL when declared. */
 	readonly Product: string | undefined;

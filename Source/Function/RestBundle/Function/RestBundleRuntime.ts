@@ -45,11 +45,11 @@ export default (
 		return Absolute;
 	};
 
-	const VscodeFileRootRaw = Rebase(Manifest.runtime.vscodeFileRoot)!;
+	const VSCodeFileRootRaw = Rebase(Manifest.runtime.vscodeFileRoot)!;
 
-	const VscodeFileRoot = VscodeFileRootRaw.endsWith("/")
-		? VscodeFileRootRaw
-		: `${VscodeFileRootRaw}/`;
+	const VSCodeFileRoot = VSCodeFileRootRaw.endsWith("/")
+		? VSCodeFileRootRaw
+		: `${VSCodeFileRootRaw}/`;
 
 	return {
 		Base,
@@ -66,13 +66,13 @@ export default (
 
 		Mode: Manifest.mode,
 
-		Nls: Rebase(Manifest.runtime.nls),
+		NLS: Rebase(Manifest.runtime.nls),
 
 		Product: Rebase(Manifest.runtime.product),
 
 		Variant: Manifest.variant,
 
-		VscodeFileRoot,
+		VSCodeFileRoot,
 
 		WorkerBase: Manifest.runtime.workerBase,
 	};

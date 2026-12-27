@@ -22,7 +22,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import Mocha from "mocha";
 
-import { run, layerOf, normaliseModule, moduleUrl } from "./runner.js";
+import { run, layerOf, normaliseModule, moduleURL } from "./runner.js";
 
 // Mocha's Node runner attaches process-level uncaught listeners per instance;
 // this self-test creates many short-lived Mocha instances sequentially.
@@ -59,12 +59,12 @@ function fixture(id, source) {
 }
 
 const importFor = (fixtures) => {
-	const byId = new Map(fixtures.map((each) => [each.id, each.file]));
+	const byID = new Map(fixtures.map((each) => [each.id, each.file]));
 	let seq = 0;
-	return async (_url, moduleId) => {
-		const file = byId.get(moduleId);
+	return async (_url, moduleID) => {
+		const file = byID.get(moduleID);
 		if (!file) {
-			throw new Error(`selftest: no fixture for ${moduleId}`);
+			throw new Error(`selftest: no fixture for ${moduleID}`);
 		}
 		// Like the browser harness (fresh iframe + ?run=nonce), every import
 		// re-evaluates the fixture instead of hitting the ESM cache.
@@ -401,10 +401,10 @@ await check(
 );
 
 await check(
-	"moduleUrl appends .js and a run nonce under the given base",
+	"moduleURL appends .js and a run nonce under the given base",
 	async () => {
 		assert.equal(
-			moduleUrl("vs/base/test/common/strings.test", {
+			moduleURL("vs/base/test/common/strings.test", {
 				base: "http://localhost:1234/Static/Application/",
 				nonce: "n1",
 			}),
@@ -518,11 +518,11 @@ await check(
 	"harness.html: real Mocha + upstream renderer setup + import map + host hooks",
 	() => {
 		const html = fs.readFileSync(path.join(here, "harness.html"), "utf8");
-		const mochaCss = html.indexOf('href="./vendor/mocha.css"');
+		const mochaCSS = html.indexOf('href="./vendor/mocha.css"');
 		const mochaJs = html.indexOf('src="./vendor/mocha.js"');
 		const map = html.indexOf('type="importmap"');
 		const firstModule = html.indexOf('type="module"');
-		assert.ok(mochaCss > 0, "mocha.css linked");
+		assert.ok(mochaCSS > 0, "mocha.css linked");
 		assert.ok(mochaJs > 0, "mocha.js script present");
 		assert.ok(map > mochaJs, "import map after mocha script");
 		assert.ok(firstModule > map, "import map precedes module scripts");

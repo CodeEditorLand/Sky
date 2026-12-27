@@ -18,7 +18,7 @@ export default interface RestBundleManifest {
 	readonly schema: string;
 
 	/** Stable bundle build identifier when the producer supplies one. */
-	readonly buildId?: string;
+	readonly buildID?: string;
 
 	/** Build profile name when the producer supplies one. */
 	readonly profile?: string;

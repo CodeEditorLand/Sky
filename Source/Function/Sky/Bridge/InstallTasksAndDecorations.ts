@@ -225,12 +225,12 @@ export default async (Dependencies: {
 
 			if ((globalThis as any).__CEL_DECORATION_PROVIDER__) return true;
 
-			const Listeners = new Set<(Uris: any[] | undefined) => void>();
+			const Listeners = new Set<(URIs: any[] | undefined) => void>();
 
 			const Disposable = Decorations.registerDecorationsProvider({
 				label: "Extensions",
 
-				onDidChange: (Listener: (Uris: any[] | undefined) => void) => {
+				onDidChange: (Listener: (URIs: any[] | undefined) => void) => {
 					Listeners.add(Listener);
 
 					return {
@@ -256,10 +256,10 @@ export default async (Dependencies: {
 					}),
 			});
 
-			const Fire = (Uris?: any[]): void => {
+			const Fire = (URIs?: any[]): void => {
 				for (const Listener of [...Listeners]) {
 					try {
-						Listener(Uris);
+						Listener(URIs);
 					} catch {
 						/* one listener must not block the rest */
 					}
@@ -339,7 +339,7 @@ export default async (Dependencies: {
 				Object.prototype.hasOwnProperty.call(Payload, "resources")
 					? Payload.resources
 					: (Payload?.uris ??
-						Payload?.Uris ??
+						Payload?.URIs ??
 						Payload?.Resources ??
 						Payload);
 

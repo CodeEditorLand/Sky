@@ -2560,7 +2560,7 @@ export default async (Dependencies: {
 	//
 	// Contract:
 	// - `SkyEvent.EditorTabClose` (`sky://editor/tab-close`) payload
-	//   `{ preserveFocus, tabIds, tabs: [{ id, groupId, index, uri }] }` is
+	//   `{ preserveFocus, tabIDs, tabs: [{ id, groupId, index, uri }] }` is
 	//   emitted by Mountain's `MainThreadEditors` `closeTab`. Each requested
 	//   tab is resolved against `__CEL_SERVICES__.EditorGroups`
 	//   (`IEditorGroupsService`) and closed through the workbench tab close
@@ -2571,7 +2571,7 @@ export default async (Dependencies: {
 	//   and falls back to the payload's `groupId`+`index` and full `uri`
 	//   equality.
 	// - `SkyEvent.EditorTabGroupClose` (`sky://editor/tab-group-close`) payload
-	//   `{ preserveFocus, groupIds, groups: [{ id, index }] }` is emitted by
+	//   `{ preserveFocus, groupIDs, groups: [{ id, index }] }` is emitted by
 	//   `closeGroup`. Each group is resolved by id (string/number equal) and
 	//   every tab is closed through `group.closeAllEditors()` (fallback
 	//   `group.closeEditors(group.editors, { preserveFocus })`); when the group
@@ -2883,8 +2883,8 @@ export default async (Dependencies: {
 
 			if (!EditorGroups) return;
 
-			const TabIDs: string[] = Array.isArray(Payload?.tabIds)
-				? Payload.tabIds.map((ID: any) => String(ID ?? ""))
+			const TabIDs: string[] = Array.isArray(Payload?.tabIDs)
+				? Payload.tabIDs.map((ID: any) => String(ID ?? ""))
 				: [];
 
 			const Hints: any[] = Array.isArray(Payload?.tabs)
@@ -2949,8 +2949,8 @@ export default async (Dependencies: {
 
 			if (!EditorGroups) return;
 
-			const GroupIDs: string[] = Array.isArray(Payload?.groupIds)
-				? Payload.groupIds.map((ID: any) => String(ID ?? ""))
+			const GroupIDs: string[] = Array.isArray(Payload?.groupIDs)
+				? Payload.groupIDs.map((ID: any) => String(ID ?? ""))
 				: [];
 
 			const Hints: any[] = Array.isArray(Payload?.groups)

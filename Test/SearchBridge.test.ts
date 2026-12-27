@@ -66,7 +66,7 @@ describe("Sky AI settings-search bridge", () => {
 		};
 
 		const Services: Record<string, unknown> = {
-			AiSettingsSearch: AISettingsSearch,
+			AISettingsSearch,
 
 			Search: { registerSearchResultProvider: vi.fn() },
 		};

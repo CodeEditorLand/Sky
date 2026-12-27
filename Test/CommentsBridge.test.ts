@@ -64,7 +64,7 @@ const CommentsProvider = [
 ].join("\n");
 
 const DispatchMatch = Read(
-	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIpcInvoke.rs",
+	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
 );
 
 const BuildInstall = async () => {

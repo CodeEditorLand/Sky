@@ -108,7 +108,7 @@ const DispatchMatch = [
 	),
 
 	Read(
-		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Tab/TabSnapshotDto.rs",
+	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Tab/TabSnapshotDTO.rs",
 	),
 
 	Read(
@@ -205,7 +205,7 @@ describe("editor tab close behavior", () => {
 		await Bridge.Emit("sky://editor/tab-close", {
 			preserveFocus: true,
 
-			tabIds: ["1~e1-text-file:///a.ts"],
+			tabIDs: ["1~e1-text-file:///a.ts"],
 		});
 
 		expect(Group.closeEditors).toHaveBeenCalledWith([Editor], {
@@ -233,7 +233,7 @@ describe("editor tab close behavior", () => {
 		});
 
 		await Bridge.Emit("sky://editor/tab-group-close", {
-			groupIds: ["1"],
+			groupIDs: ["1"],
 
 			preserveFocus: true,
 		});
@@ -617,11 +617,11 @@ describe("editor bridge cross-package contracts", () => {
 
 			'"sky://editor/tab-group-close"',
 
-			'"tabIds": Requested',
+			'"tabIDs": Requested',
 
 			'"tabs": CloseEntries',
 
-			'"groupIds": Requested',
+			'"groupIDs": Requested',
 
 			'"groups": CloseGroups',
 
@@ -635,7 +635,7 @@ describe("editor bridge cross-package contracts", () => {
 		for (const Token of [
 			"Input:Option<Value>",
 
-			'Dto["input"] = Input.clone()',
+			'DTO["input"] = Input.clone()',
 
 			'NormalizedTab["input"] = Input.clone()',
 

@@ -168,7 +168,7 @@ describe("tree-view wire normalization", () => {
 	it("applies the UI-state channels to the exposed tree view", () => {
 		const { TreeView } = BuildTree();
 
-		const GetServices = () => ({ TreeViewByViewId: () => TreeView });
+		const GetServices = () => ({ TreeViewByViewID: () => TreeView });
 
 		expect(
 			ApplyTreeViewUIState(GetServices, "sky://tree-view/set-badge", {
@@ -265,7 +265,7 @@ describe("tree-view installer behavior", () => {
 		const TreeView: any = {};
 
 		const Services: Record<string, unknown> = {
-			TreeViewByViewId: (ViewID: string) =>
+			TreeViewByViewID: (ViewID: string) =>
 				ViewID === "view" ? TreeView : null,
 
 			URI,
@@ -358,7 +358,7 @@ describe("tree-view installer behavior", () => {
 		const TreeView: any = {};
 
 		const Services: Record<string, unknown> = {
-			TreeViewByViewId: (ViewID: string) =>
+			TreeViewByViewID: (ViewID: string) =>
 				ViewID === "view" ? TreeView : null,
 
 			URI,
@@ -446,7 +446,7 @@ describe("tree-view installer behavior", () => {
 			let TreeView: any = null;
 
 			const Services: Record<string, unknown> = {
-				TreeViewByViewId: () => TreeView,
+				TreeViewByViewID: () => TreeView,
 
 				Views: { onDidChangeViewVisibility: vi.fn() },
 			};
@@ -481,7 +481,7 @@ describe("tree-view installer behavior", () => {
 		let TreeView: any = null;
 
 		InstallFakeServices({
-			TreeViewByViewId: () => TreeView,
+			TreeViewByViewID: () => TreeView,
 		} satisfies Record<string, unknown>);
 
 		const Cleanup = InstallTreeViewDOM();

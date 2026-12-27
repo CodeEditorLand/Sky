@@ -331,7 +331,7 @@ describe("Sky RendererBridge", () => {
 		expect(Fake.Watches[0]?.Filter).toBe("sky://configuration/changed");
 
 		Fake.Watches[0]?.Handler({
-			ChannelId: 1,
+			ChannelID: 1,
 
 			Method: "sky://configuration/changed",
 

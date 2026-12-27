@@ -22,7 +22,7 @@
  * - `fileSearch` sends one `search:findFiles` call per include glob per folder: a typed `filePattern` becomes one recursive glob (`**` root plus `*<pattern>*`), while an empty `filePattern` fans out over every `includePattern` key (or `**` when there are none). Mountain accepts one glob per call, so a multi-glob query is N×M calls and is not atomic: a failed call is logged and the other calls' results still return; `textSearch` forwards every include/exclude pattern key as an array.
  * - When `URI` is unavailable, `MakeFileURI` returns a POJO without `.with()`, which the workbench dedup path will reject.
  * - IPC errors are reported through `ToMountain` and return empty results rather than throwing.
- * - AI settings-search provider state is tracked by count only; a providerRegistered event that arrives before `__CEL_SERVICES__.AiSettingsSearch` is retried on workbench readiness events (`cel:services-ready` / `cel:workbench-ready`). Cancellation stops Mountain's provider fan-out between providers and aborts the in-flight provider call: the `{ cancel: true, searchID }` dispatch wakes a per-search watch signal that Mountain's `StartAISettingsSearch` passes to Vine's `SendRequest::Cancellable`, which sends `CancelOperation` for the request id; the `token` passed to Cocoon's `ExtHostAiSettingsSearch$startSearch` is the request-scoped `CancellationTokenStub`, so the ext-host token fires and the provider search stops. Results already streaming are still fed to `handleSearchResult`.
+ * - AI settings-search provider state is tracked by count only; a providerRegistered event that arrives before `__CEL_SERVICES__.AISettingsSearch` is retried on workbench readiness events (`cel:services-ready` / `cel:workbench-ready`). Cancellation stops Mountain's provider fan-out between providers and aborts the in-flight provider call: the `{ cancel: true, searchID }` dispatch wakes a per-search watch signal that Mountain's `StartAISettingsSearch` passes to Vine's `SendRequest::Cancellable`, which sends `CancelOperation` for the request id; the `token` passed to Cocoon's `ExtHostAiSettingsSearch$startSearch` is the request-scoped `CancellationTokenStub`, so the ext-host token fires and the provider search stops. Results already streaming are still fed to `handleSearchResult`.
  */
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
@@ -741,7 +741,7 @@ export default async (Dependencies: {
 	// ===== AI settings search dispatcher =====
 	//
 	// Contract:
-	// - When `__CEL_SERVICES__.AiSettingsSearch` (`IAiSettingsSearchService`)
+	// - When `__CEL_SERVICES__.AISettingsSearch` (`IAiSettingsSearchService`)
 	//   is exposed, the bridge mirrors extension settings-search providers:
 	//   `sky://aiSettingsSearch/providerRegistered` increments the provider
 	//   count and registers one bridge provider with
@@ -761,7 +761,7 @@ export default async (Dependencies: {
 	//   `{ cancel: true, searchID }`, which marks the search cancelled in
 	//   Mountain so `StartAISettingsSearch` stops before the next provider.
 	// - `sky://aiSettingsSearch/result` `{ handle, result }` feeds
-	//   `AiSettingsSearch.handleSearchResult(result)` so the workbench's pending
+	//   `AISettingsSearch.handleSearchResult(result)` so the workbench's pending
 	//   `getEmbeddingsResults`/`getLLMRankedResults` promises resolve.
 	// - `sky://aiSettingsSearch/started` is mirrored as
 	//   `cel:ai-settings:started`.
@@ -794,7 +794,7 @@ export default async (Dependencies: {
 	const RegisterAIBridgeProvider = (): void => {
 		if (AIBridgeProvider) return;
 
-		const AISettingsSearch = (GetServices() as any)?.AiSettingsSearch;
+		const AISettingsSearch = (GetServices() as any)?.AISettingsSearch;
 
 		if (
 			typeof AISettingsSearch?.registerSettingsSearchProvider !==
@@ -951,7 +951,7 @@ export default async (Dependencies: {
 
 		await Register("sky://aiSettingsSearch/result", (Payload: any) => {
 			try {
-				(GetServices() as any)?.AiSettingsSearch?.handleSearchResult?.(
+				(GetServices() as any)?.AISettingsSearch?.handleSearchResult?.(
 					Payload?.result,
 				);
 			} catch {

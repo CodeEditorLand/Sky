@@ -1106,7 +1106,7 @@ export default defineConfig({
 			),
 
 			__LAND_REST_BUNDLE_FILE_ROOT__: JSON.stringify(
-				RestBundleState?.Runtime.VscodeFileRoot ??
+				RestBundleState?.Runtime.VSCodeFileRoot ??
 					"/Static/Application/",
 			),
 

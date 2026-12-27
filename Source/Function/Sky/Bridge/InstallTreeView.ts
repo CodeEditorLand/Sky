@@ -9,7 +9,7 @@
  *   `InstallTreeView/Function/InstallTreeView.ts`) listens for
  *   `cel:tree-view:create`, `cel:tree-view:dispose` and `cel:tree-view:reveal`
  *   DOM events and attaches, clears or reveals on
- *   `__CEL_SERVICES__.TreeViewByViewId(viewId)`.
+ *   `__CEL_SERVICES__.TreeViewByViewID(viewId)`.
  * - `ProvideChildren(ViewID, Element?)` invokes `MountainIPCInvoke` with
  *   `Channel.TreeGetChildren` and `{ treeViewHandle, viewId }`, converts each
  *   raw item with `ToTreeItem`, skips malformed items individually, emits

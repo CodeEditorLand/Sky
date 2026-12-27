@@ -13,7 +13,7 @@
  * - Input-box requests prefer `__CEL_SERVICES__.QuickInput.createInputBox`, then fall back to `window.prompt`; the workbench widget receives `title`, `placeholder`/`placeHolder`, `prompt`, `value`, `valueSelection`, `password`/`isPassword` and `ignoreFocusOut`. Quick-pick requests prefer `createQuickPick`, then fall back to `Relay("cel:quickpick:show", ...)` with a 30 s timer and a `cel:quickpick:resolve` listener.
  * - Quick-pick item icons: `MapItems` maps an ext-host `iconPath` ThemeIcon to `iconClass` via `ThemeIcon.asClassName` rules (a `~modifier` suffix becomes a separate `codicon-modifier-<name>` class) and a URI icon to `{ dark, light }` `iconPath`; the one-shot `sky://quickpick/show` handler assigns `MapItems(Items)` to the workbench picker so `showQuickPick` entries keep their icons.
  * - Live ext-host quick input is driven by long-polling the `quickInput.poll` reverse route (`cocoon:request`): `show` opens a one-shot quick pick (items arriving later via `setItems`), `input` opens a one-shot input box whose value is validated through `quickInput.validate` and applied to `validationMessage`/`severity`, `createOrUpdate` opens/updates a live quick pick or input box session, and `dispose` tears it down. Both live quick-pick and input-box updates apply `valueSelection` only as a valid non-negative integer `[start, end]` pair and `busy` only as a boolean, so malformed snapshot fields are ignored while `busy: false` and `[0, 0]` still apply. Selection/hide/value/button/active/selection/item-button events are sent back as `cocoon:notify` `quickInput.*` notifications; one-shot results resolve through `quickInput.resolveShow` / `quickInput.resolveInput`.
- * - Quick-input hide/dispose: `sky://quickpick/hide` and `sky://input-box/hide` carry `{ id, sessionId, type, visible: false, dispose }` (emitted by `WindowProvider.HideQuickInput` with `dispose: false` and by `DisposeQuickInput` with `dispose: true`). `dispose: false` calls `hide()` on the live picker/box and keeps the session in `LiveSessions` so a later show reuses it; `dispose: true` removes the session and calls `dispose()`. A payload with no finite `id`/`sessionId` is ignored. The 19 forward-compatible `sky://ui/quick-pick/*`/`sky://ui/input-box/*` and `sky://quickpick/*`/`sky://input-box/*` session alias listeners (`createOrUpdate`, `setItems`, `setError`, `show`, `dispose`, `input`) were removed after verifying no Mountain/Vine emitter or `SkyEvent` variant exists for them (only `sky://quickpick/show|hide` and `sky://input-box/show|hide` are emitted); add an emitter and a `SkyEvent` variant together if a new wire is ever needed.
+ * - Quick-input hide/dispose: `sky://quickpick/hide` and `sky://input-box/hide` carry `{ id, sessionID, type, visible: false, dispose }` (emitted by `WindowProvider.HideQuickInput` with `dispose: false` and by `DisposeQuickInput` with `dispose: true`). `dispose: false` calls `hide()` on the live picker/box and keeps the session in `LiveSessions` so a later show reuses it; `dispose: true` removes the session and calls `dispose()`. A payload with no finite `id`/`sessionID` is ignored. The 19 forward-compatible `sky://ui/quick-pick/*`/`sky://ui/input-box/*` and `sky://quickpick/*`/`sky://input-box/*` session alias listeners (`createOrUpdate`, `setItems`, `setError`, `show`, `dispose`, `input`) were removed after verifying no Mountain/Vine emitter or `SkyEvent` variant exists for them (only `sky://quickpick/show|hide` and `sky://input-box/show|hide` are emitted); add an emitter and a `SkyEvent` variant together if a new wire is ever needed.
  *
  * ## Limits
  *
@@ -607,7 +607,7 @@ export default async (Dependencies: {
 		} catch {}
 
 		void CocoonRequest("quickInput.resolveInput", {
-			requestId: Request.RequestID,
+			requestID: Request.RequestID,
 
 			value: Value ?? null,
 		});
@@ -616,20 +616,20 @@ export default async (Dependencies: {
 	const WireLiveQuickPick = (ID: number, Picker: QuickPickLike): void => {
 		try {
 			Picker.onDidAccept?.(() => {
-				CocoonNotify("quickInput.onDidAccept", { sessionId: ID });
+				CocoonNotify("quickInput.onDidAccept", { sessionID: ID });
 			});
 		} catch {}
 
 		try {
 			Picker.onDidHide?.(() => {
-				CocoonNotify("quickInput.onDidHide", { sessionId: ID });
+				CocoonNotify("quickInput.onDidHide", { sessionID: ID });
 			});
 		} catch {}
 
 		try {
 			Picker.onDidChangeValue?.((Value) => {
 				CocoonNotify("quickInput.onDidChangeValue", {
-					sessionId: ID,
+					sessionID: ID,
 
 					value: Value,
 				});
@@ -643,7 +643,7 @@ export default async (Dependencies: {
 
 					handle: Button?.handle,
 
-					sessionId: ID,
+					sessionID: ID,
 				});
 			});
 		} catch {}
@@ -653,7 +653,7 @@ export default async (Dependencies: {
 				CocoonNotify("quickInput.onDidChangeActive", {
 					handles: HandlesOfItems(Items),
 
-					sessionId: ID,
+					sessionID: ID,
 				});
 			});
 		} catch {}
@@ -663,7 +663,7 @@ export default async (Dependencies: {
 				CocoonNotify("quickInput.onDidChangeSelection", {
 					handles: HandlesOfItems(Items),
 
-					sessionId: ID,
+					sessionID: ID,
 				});
 			});
 		} catch {}
@@ -677,7 +677,7 @@ export default async (Dependencies: {
 
 					itemHandle: Event?.item?.handle,
 
-					sessionId: ID,
+					sessionID: ID,
 				});
 			});
 		} catch {}
@@ -686,20 +686,20 @@ export default async (Dependencies: {
 	const WireLiveInputBox = (ID: number, Box: InputBoxLike): void => {
 		try {
 			Box.onDidAccept(() => {
-				CocoonNotify("quickInput.onDidAccept", { sessionId: ID });
+				CocoonNotify("quickInput.onDidAccept", { sessionID: ID });
 			});
 		} catch {}
 
 		try {
 			Box.onDidHide(() => {
-				CocoonNotify("quickInput.onDidHide", { sessionId: ID });
+				CocoonNotify("quickInput.onDidHide", { sessionID: ID });
 			});
 		} catch {}
 
 		try {
 			Box.onDidChangeValue?.((Value) => {
 				CocoonNotify("quickInput.onDidChangeValue", {
-					sessionId: ID,
+					sessionID: ID,
 
 					value: Value,
 				});
@@ -713,7 +713,7 @@ export default async (Dependencies: {
 
 					handle: Button?.handle,
 
-					sessionId: ID,
+					sessionID: ID,
 				});
 			});
 		} catch {}
@@ -820,7 +820,7 @@ export default async (Dependencies: {
 
 		if (!QI || typeof QI.createInputBox !== "function") {
 			void CocoonRequest("quickInput.resolveInput", {
-				requestId: RequestID,
+				requestID: RequestID,
 
 				value: null,
 			});
@@ -899,7 +899,7 @@ export default async (Dependencies: {
 			Box.show();
 		} catch {
 			void CocoonRequest("quickInput.resolveInput", {
-				requestId: RequestID,
+				requestID: RequestID,
 
 				value: null,
 			});
@@ -910,7 +910,7 @@ export default async (Dependencies: {
 	const HandleCreateOrUpdate = (Params: any): void => {
 		if (!Params || typeof Params !== "object") return;
 
-		const ID = Number(Params.id ?? Params.sessionId);
+		const ID = Number(Params.id ?? Params.sessionID);
 
 		if (!Number.isFinite(ID)) return;
 
@@ -1036,7 +1036,7 @@ export default async (Dependencies: {
 
 			case "input":
 				HandleInput(
-					Number(Event.requestId),
+					Number(Event.requestID),
 
 					Event.options,
 
@@ -1051,7 +1051,7 @@ export default async (Dependencies: {
 				break;
 
 			case "dispose": {
-				const SessionID = Number(Event.sessionId);
+				const SessionID = Number(Event.sessionID);
 
 				const Live = LiveSessions.get(SessionID);
 
@@ -1163,7 +1163,7 @@ export default async (Dependencies: {
 					Session &&
 					typeof Session === "object" &&
 					(Session["id"] !== undefined ||
-						Session["sessionId"] !== undefined)
+						Session["sessionID"] !== undefined)
 				) {
 					HandleCreateOrUpdate({
 						...Session,
@@ -1352,7 +1352,7 @@ export default async (Dependencies: {
 					Session &&
 					typeof Session === "object" &&
 					(Session["id"] !== undefined ||
-						Session["sessionId"] !== undefined)
+						Session["sessionID"] !== undefined)
 				) {
 					HandleCreateOrUpdate({
 						...Session,
@@ -1504,7 +1504,7 @@ export default async (Dependencies: {
 	//
 	// Mountain's `WindowProvider` emits these instead of re-emitting the show
 	// channel with `visible: false`:
-	// - `HideQuickInput` -> `{ id, sessionId, type, visible: false, dispose: false }`
+	// - `HideQuickInput` -> `{ id, sessionID, type, visible: false, dispose: false }`
 	// - `DisposeQuickInput` -> the same payload with `dispose: true` and the
 	//   session removed from Mountain state.
 	const HideInner = (Payload: any): any =>
@@ -1522,7 +1522,7 @@ export default async (Dependencies: {
 		const Inner = HideInner(Payload);
 
 		return Number(
-			Inner?.sessionId ?? Inner?.id ?? Inner?.SessionId ?? Inner?.Id,
+			Inner?.sessionID ?? Inner?.id ?? Inner?.SessionId ?? Inner?.Id,
 		);
 	};
 

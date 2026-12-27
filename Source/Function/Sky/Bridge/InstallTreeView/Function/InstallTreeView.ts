@@ -494,7 +494,7 @@ export default async (Dependencies: {
 
 	/** Resolves the tree view for `ViewID` and attaches to it when present. */
 	const AttachDataProvider = (ViewID: string): boolean => {
-		const GetTreeView = GetServices()?.TreeViewByViewId;
+		const GetTreeView = GetServices()?.TreeViewByViewID;
 
 		const TreeView =
 			typeof GetTreeView === "function" ? GetTreeView(ViewID) : null;
@@ -623,7 +623,7 @@ export default async (Dependencies: {
 		if (!Handle) return;
 
 		try {
-			const TreeView = GetServices()?.TreeViewByViewId?.(ViewID);
+			const TreeView = GetServices()?.TreeViewByViewID?.(ViewID);
 
 			if (TreeView) {
 				RevealTreeViewItem(TreeView, Handle, Detail?.options);
@@ -667,7 +667,7 @@ export default async (Dependencies: {
 		// Defensive: setter may throw if the workbench already
 		// torn down the view in a parallel disposal race.
 		try {
-			const TreeView = GetServices()?.TreeViewByViewId?.(ViewID);
+			const TreeView = GetServices()?.TreeViewByViewID?.(ViewID);
 
 			if (TreeView && TreeView.dataProvider !== undefined) {
 				TreeView.dataProvider = undefined;

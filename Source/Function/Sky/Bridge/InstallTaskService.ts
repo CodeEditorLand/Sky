@@ -1090,9 +1090,9 @@ const SubscribeTaskLifecycle = (TaskSvc: any): void => {
 const ProblemMatcherReadyTimeoutMs = 1500;
 
 /** Imports a runtime module URL without letting the Sky bundler resolve it at build time. */
-const ImportRuntimeModule = async (Url: string): Promise<any> => {
+const ImportRuntimeModule = async (URL: string): Promise<any> => {
 	try {
-		return await import(/* @vite-ignore */ Url);
+		return await import(/* @vite-ignore */ URL);
 	} catch {
 		return undefined;
 	}
@@ -1140,8 +1140,8 @@ const ResolveProblemMatcherRegistry = async (
 		/* swallow */
 	}
 
-	for (const Url of Candidates) {
-		const Module = await ImportRuntimeModule(Url);
+	for (const URL of Candidates) {
+		const Module = await ImportRuntimeModule(URL);
 
 		if (Module?.ProblemMatcherRegistry)
 			return Module.ProblemMatcherRegistry;

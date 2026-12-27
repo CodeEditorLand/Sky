@@ -24,7 +24,7 @@ import {
  * - `refreshTests` prefers Mountain's `sky:test:refresh` IPC command (which runs `Testing::Trait::RefreshTestController`, records reverse state and reverse-calls Cocoon `test.refreshTests`) and falls back to the direct `cocoon:request` `test.refreshTests` route when no Tauri invoke is available.
  * - Run lifecycle: `sky://tests/run-started` creates a live result through `ITestResultService.createLiveResult` only when no result with that run id already exists (a workbench-initiated run already owns its result); `sky://tests/task-started`/`task-finished` add and complete tasks; `sky://tests/run-updated` applies the ordered ext-host updates (`tests`, `state`, `messages`, `output`) to the live result with revived URIs, ranges, messages and buffers; `sky://tests/run-ended` completes only the results Sky created, leaving workbench-owned results to `ITestService.runResolvedTests`.
  * - Profiles are registered through `ITestProfileService` (`addProfile`/`updateProfile`/`removeProfile`), falling back to the `ITestService` implementation's `testProfiles` property; `sky://tests/profile` adds (or updates) a profile, `profile-updated` forwards `updateTestRunConfig`, `profile-removed` forwards `removeTestProfile`, and a profile received before its controller adapter is registered is queued and applied when the controller registers. Long-polling `test.poll` (`cocoon:request`) drains the same profile events plus controller registrations/unregistrations as a fallback; registration is idempotent per controller/profile id.
- * - Diffs: `sky://tests/diff` and poll `diff` batches are revived for every `TestsDiffOp` code (Add via `ReviveInternalTestItem`, Update via `ReviveTestItemUpdate`, DocumentSynced URI via `ReviveURI`, Remove/Retire/IncrementPendingExtHosts/AddTag/RemoveTag preserved) and passed to `ITestService.publishDiff(controllerId, diff)`; identical batches are applied once even when both Mountain and the poll deliver them.
+ * - Diffs: `sky://tests/diff` and poll `diff` batches are revived for every `TestsDiffOp` code (Add via `ReviveInternalTestItem`, Update via `ReviveTestItemUpdate`, DocumentSynced URI via `ReviveURI`, Remove/Retire/IncrementPendingExtHosts/AddTag/RemoveTag preserved) and passed to `ITestService.publishDiff(controllerID, diff)`; identical batches are applied once even when both Mountain and the poll deliver them.
  * - `sky://test/registered` stays a `cel:test:registered` DOM relay in `InstallFanOut`; this installer does not register it a second time.
  * - Ext-host testing callbacks: when `ITestService.registerExtHost` exists, the installer registers one workbench ext-host controller whose `provideTestFollowups`/`executeTestFollowup`/`disposeTestFollowups`/`getTestsRelatedToCode` relay to the new Cocoon routes `ExtHostTesting$provideTestFollowups` (`cocoon:request`), `ExtHostTesting$executeTestFollowup` (`cocoon:request`), `ExtHostTesting$disposeTestFollowups` (`cocoon:notify`) and `ExtHostTesting$getTestsRelatedToCode` (`cocoon:request`, URI serialized through `toJSON` and position normalized to `{ lineNumber, column }`), returning the real `{ title, id }` followup list and test-id strings. `ITestService.onDidCancelTestRun` is subscribed once and forwards `{ runId, taskId }` (absent ids as `null`, mapped to `undefined` by Cocoon) through Mountain's standalone `cancelExtensionTestRun` Track effect (`DispatchFrontendCommand`), falling back to `cocoon:notify` `ExtHostTesting$cancelExtensionTestRun` when the effect route is unavailable; the effect sends the Cocoon notification and finalizes Mountain's run record (`Cancelled` -> `ResultsPublished`). Registration is idempotent and runs at install and on controller registration.
  * - Result/profile forwarding: `ITestResultService.onResultsChanged` mirrors vanilla `MainThreadTesting`: a `completed` result that Sky did not create from `sky://tests/run-started` is serialized with `toJSONWithMessages()` and sent as `cocoon:notify` `ExtHostTesting$publishTestResults` (so the extension host's `vscode.tests.onDidChangeTestResults` fires with the real workbench result state), and a `removed` result is sent as `ExtHostTesting$disposeRun`. `ITestProfileService.onDidChange` sends `ExtHostTesting$setDefaultRunProfiles` with the `getGroupDefaultProfiles` map for the Run (2), Debug (4) and Coverage (8) bitsets. Sky-created results (Mountain's `sky://tests/run-started`) are skipped because Mountain publishes/disposes them from its own run registry. Rest's `CELExposeAccessor` now exposes the workbench `LiveTestResult` class as `__CEL_SERVICES__.LiveTestResult`/`TestLiveTestResult`.
@@ -36,7 +36,7 @@ import {
  * - Does not create or persist test controllers or runs in Mountain; it mirrors Cocoon's notifications and registers a controller adapter with the workbench.
  * - The ext-host callback relays are best-effort: a missing Tauri invoke, a failed `cocoon:request` or an unknown route yields `[]`/no-op for followups and related tests; the workbench cancel listener is only attached when `ITestService.onDidCancelTestRun` is a function. When `DispatchFrontendCommand` is unavailable the cancel falls back to the direct `$cancelExtensionTestRun` notification and Mountain's run record is finalized only when the ext host reports `$finishedExtensionTestRun`.
  * - Result/profile forwarding is best-effort and listener-scoped: a result without `toJSONWithMessages` (non-persisted) is skipped, `SkyCreatedRuns` membership remains the ownership test even though `LiveTestResult` is exposed (both workbench- and Sky-created live results are `LiveTestResult` instances, so the class cannot distinguish them), and the profile listener relies on `getGroupDefaultProfiles` existing. Duplicate `setDefaultRunProfiles` frames from Mountain and Sky are idempotent in the ext host; duplicate `$publishTestResults`/`$disposeRun` for one run are avoided by the `SkyCreatedRuns` split.
- * - Per-test states, messages and output are applied from `sky://tests/run-updated`; `sky://tests/result` is also relayed and applies its state when the test already exists (idempotent with `run-updated`). `sky://tests/coverage` applies the serialized file coverage to the live run task through `__CEL_SERVICES__.ApplyTestCoverage(Run, TaskID, Coverage)` (which constructs the workbench `TestCoverage` on first append); the serialized coverage's `id` (the ext-host coverage id, also accepted as `payload.coverageId`) is preserved so the workbench `TestCoverage.getCoverageDetails` callback can relay `test.getCoverageDetails` to Cocoon's `ExtHostTesting.$getCoverageDetails` and return real per-line details. The payload is still relayed as `cel:tests:coverage`, and a host without `ApplyTestCoverage` keeps the relay-only fallback.
+ * - Per-test states, messages and output are applied from `sky://tests/run-updated`; `sky://tests/result` is also relayed and applies its state when the test already exists (idempotent with `run-updated`). `sky://tests/coverage` applies the serialized file coverage to the live run task through `__CEL_SERVICES__.ApplyTestCoverage(Run, TaskID, Coverage)` (which constructs the workbench `TestCoverage` on first append); the serialized coverage's `id` (the ext-host coverage id, also accepted as `payload.coverageID`) is preserved so the workbench `TestCoverage.getCoverageDetails` callback can relay `test.getCoverageDetails` to Cocoon's `ExtHostTesting.$getCoverageDetails` and return real per-line details. The payload is still relayed as `cel:tests:coverage`, and a host without `ApplyTestCoverage` keeps the relay-only fallback.
  * - `ReviveRange` uses the workbench `Range` class exposed as `__CEL_SERVICES__.Range` (Rest `CELExposeAccessor`) when available; the local `RevivedRange` class is only a fallback for a host without that service and implements `getStartPosition`/`getEndPosition`/`isEmpty`/`setStartPosition`/`setEndPosition`/`toJSON`, which covers test decorations and diff revival but not the full workbench `Range` surface.
  * - `sky://tests/profile`/`profile-updated`/`profile-removed` and `sky://tests/diff` are also drained from `test.poll`; idempotent profile registration and bounded diff-batch signatures keep the two paths from double-applying.
  * - Every channel this installer registers (`controller-created`, `run-started`, `run-updated`, `run-ended`, `task-started`, `task-finished`, `result`, `coverage`, `profile`, `profile-updated`, `profile-removed`, `diff` and Mountain's `sky://test/run-started` / `sky://test/run-status-changed`) is declared in Common `SkyEvent.rs`, mirrored in Wind `SkyEvent.ts` and catalogued in generated `SkyChannels.ts`; the listener uses the `SkyEvent` constants rather than raw wire strings.
@@ -354,7 +354,7 @@ const ReviveInternalTestItem = (Value: any): any => {
 	const Delimiter = ExtID.indexOf("\u0000");
 
 	return {
-		controllerId: Delimiter === -1 ? ExtID : ExtID.slice(0, Delimiter),
+		controllerID: Delimiter === -1 ? ExtID : ExtID.slice(0, Delimiter),
 
 		expand: typeof Value?.expand === "number" ? Value.expand : 0,
 
@@ -646,9 +646,9 @@ const RegisterTestProfile = (Profile: any): void => {
 
 	if (!Profiles || typeof Profiles.addProfile !== "function") return;
 
-	const ControllerID = String(Profile?.controllerId ?? "");
+	const ControllerID = String(Profile?.controllerID ?? "");
 
-	const ProfileID = String(Profile?.profileId ?? "");
+	const ProfileID = String(Profile?.profileID ?? "");
 
 	if (!ControllerID || !ProfileID) return;
 
@@ -680,7 +680,7 @@ const RegisterTestProfile = (Profile: any): void => {
 				Known =
 					Array.isArray(Existing) &&
 					Existing.some(
-						(Each: any) => String(Each?.profileId) === ProfileID,
+						(Each: any) => String(Each?.profileID) === ProfileID,
 					);
 			} catch {
 				/* keep the local dedupe answer */
@@ -691,7 +691,7 @@ const RegisterTestProfile = (Profile: any): void => {
 			Profiles.updateProfile(
 				ControllerID,
 
-				Profile.profileId,
+				Profile.profileID,
 
 				Profile,
 			);
@@ -848,9 +848,9 @@ const BuildTestController = (
 
 	configureRunProfile: async (ProfileID: string) => {
 		await CocoonRequest("test.configureRunProfile", {
-			controllerId: ID,
+			controllerID: ID,
 
-			profileId: ProfileID,
+			profileID: ProfileID,
 		});
 	},
 
@@ -858,13 +858,13 @@ const BuildTestController = (
 		await CocoonRequest("test.expandTest", {
 			levels: Number.isFinite(Levels) ? Levels : -1,
 
-			testId: TestID,
+			testID: TestID,
 		});
 	},
 
 	getRelatedCode: async (TestID: string, _Token: unknown) => {
 		const Result = await CocoonRequest("test.getRelatedCode", {
-			testId: TestID,
+			testID: TestID,
 		});
 
 		return (Array.isArray(Result) ? Result : [])
@@ -888,11 +888,11 @@ const BuildTestController = (
 		// `$refreshTests` even though Mountain's reverse state is not updated.
 		if (
 			(await MountainRequest("sky:test:refresh", {
-				controllerId: ID,
+				controllerID: ID,
 			})) === undefined
 		) {
 			await CocoonRequest("test.refreshTests", {
-				controllerId: ID,
+				controllerID: ID,
 			});
 		}
 	},
@@ -934,7 +934,7 @@ const BuildTestController = (
 	},
 
 	syncTests: async () => {
-		await CocoonRequest("test.syncTests", { controllerId: ID });
+		await CocoonRequest("test.syncTests", { controllerID: ID });
 	},
 });
 
@@ -1204,10 +1204,10 @@ const RegisterWorkbenchForwarders = (_Svc: any): void => {
 
 						for (const Profile of GroupDefaults) {
 							const ControllerID = String(
-								Profile?.controllerId ?? "",
+								Profile?.controllerID ?? "",
 							);
 
-							const ProfileID = Profile?.profileId;
+							const ProfileID = Profile?.profileID;
 
 							if (
 								!ControllerID ||
@@ -1285,7 +1285,7 @@ const EnsureLiveResult = (
 		const Created = Results.createLiveResult({
 			continuous: false,
 
-			controllerId: ControllerID,
+			controllerID: ControllerID,
 
 			exclude: [],
 
@@ -1373,7 +1373,7 @@ const ApplyRunUpdate = (
 
 		if (typeof Result.updateState === "function") {
 			Result.updateState(
-				String(Update.testId ?? ""),
+				String(Update.testID ?? ""),
 
 				TaskID,
 
@@ -1402,7 +1402,7 @@ const ApplyRunUpdate = (
 				if (!Message) continue;
 
 				Result.appendMessage(
-					String(Update.testId ?? ""),
+					String(Update.testID ?? ""),
 
 					TaskID,
 
@@ -1431,7 +1431,7 @@ const ApplyRunUpdate = (
 
 				ReviveLocation(Update.location),
 
-				Update.testId ? String(Update.testId) : undefined,
+				Update.testID ? String(Update.testID) : undefined,
 			);
 		}
 	}
@@ -1456,7 +1456,7 @@ const ApplyRunStarted = (Payload: any): void => {
 	);
 
 	const ControllerID = String(
-		Payload?.controllerId ??
+		Payload?.controllerID ??
 			Payload?.ControllerIdentifier ??
 			Payload?.controllerID ??
 			"",
@@ -1476,7 +1476,7 @@ const ApplyRunStarted = (Payload: any): void => {
 	}
 
 	const ProfileID = String(
-		Payload?.profileId ??
+		Payload?.profileID ??
 			Payload?.profile?.id ??
 			Payload?.ProfileIdentifier ??
 			"",
@@ -1484,8 +1484,8 @@ const ApplyRunStarted = (Payload: any): void => {
 
 	const RawInclude = Array.isArray(Payload?.include)
 		? Payload.include
-		: Array.isArray(Payload?.testIds)
-			? Payload.testIds
+		: Array.isArray(Payload?.testIDs)
+			? Payload.testIDs
 			: [];
 
 	const Include =
@@ -1497,7 +1497,7 @@ const ApplyRunStarted = (Payload: any): void => {
 		Results.createLiveResult({
 			continuous: !!Payload?.continuous,
 
-			controllerId: ControllerID,
+			controllerID: ControllerID,
 
 			exclude: Exclude,
 
@@ -1561,9 +1561,9 @@ const HandleControllerCreated: Handler = (Payload: any): void => {
 	}
 
 	try {
-		const { controllerId, label } = Payload ?? {};
+		const { controllerID, label } = Payload ?? {};
 
-		const ID = String(controllerId ?? Payload?.ControllerIdentifier ?? "");
+		const ID = String(controllerID ?? Payload?.ControllerIdentifier ?? "");
 
 		if (!ID) return;
 
@@ -1621,7 +1621,7 @@ const HandleRunUpdated: Handler = (Payload: any): void => {
 	);
 
 	const ControllerID = String(
-		Payload?.controllerId ?? Payload?.ControllerIdentifier ?? "",
+		Payload?.controllerID ?? Payload?.ControllerIdentifier ?? "",
 	);
 
 	let Updates = Payload?.updates ?? Payload?.value ?? [];
@@ -1725,7 +1725,7 @@ const HandleRunEnded: Handler = (Payload: any): void => {
 		);
 
 		const ControllerID = String(
-			Payload?.controllerId ?? Payload?.ControllerIdentifier ?? "",
+			Payload?.controllerID ?? Payload?.ControllerIdentifier ?? "",
 		);
 
 		if (!TaskID) {
@@ -1817,7 +1817,7 @@ const HandleTaskStarted: Handler = (Payload: any): void => {
 
 			RunID,
 
-			String(Payload?.controllerId ?? Task?.ctrlID ?? ""),
+			String(Payload?.controllerID ?? Task?.ctrlID ?? ""),
 		);
 	}
 
@@ -1913,7 +1913,7 @@ const HandleTestResult: Handler = (Payload: any): void => {
 
 	const RunID = String(Payload?.runId ?? Payload?.RunIdentifier ?? "");
 
-	const TestID = String(Payload?.testId ?? Payload?.testID ?? "");
+	const TestID = String(Payload?.testID ?? Payload?.testID ?? "");
 
 	if (!RunID || !TestID) return;
 
@@ -1935,7 +1935,7 @@ const HandleTestResult: Handler = (Payload: any): void => {
 	}
 
 	const ControllerID = String(
-		Payload?.controllerId ?? Payload?.ControllerIdentifier ?? "",
+		Payload?.controllerID ?? Payload?.ControllerIdentifier ?? "",
 	);
 
 	const Tasks = Array.isArray(Result.tasks) ? Result.tasks : [];
@@ -2000,7 +2000,7 @@ const HandleCoverage: Handler = (Payload: any): void => {
 		// workbench `TestCoverage.getCoverageDetails` callback can pull the
 		// detailed per-line coverage through `test.getCoverageDetails`.
 		const CoverageID =
-			Coverage?.id ?? Payload?.coverageId ?? Payload?.CoverageId;
+			Coverage?.id ?? Payload?.coverageID ?? Payload?.CoverageId;
 
 		if (
 			CoverageID !== undefined &&
@@ -2045,14 +2045,14 @@ const HandleProfileUpdated: Handler = (Payload: any): void => {
 		/* swallow */
 	}
 
-	const ControllerID = String(Payload?.controllerId ?? "");
+	const ControllerID = String(Payload?.controllerID ?? "");
 
 	if (!ControllerID) return;
 
 	UpdateTestProfile(
 		ControllerID,
 
-		Payload?.profileId,
+		Payload?.profileID,
 
 		Payload?.update ?? {},
 	);
@@ -2066,11 +2066,11 @@ const HandleProfileRemoved: Handler = (Payload: any): void => {
 		/* swallow */
 	}
 
-	const ControllerID = String(Payload?.controllerId ?? "");
+	const ControllerID = String(Payload?.controllerID ?? "");
 
 	if (!ControllerID) return;
 
-	RemoveTestProfile(ControllerID, Payload?.profileId);
+	RemoveTestProfile(ControllerID, Payload?.profileID);
 };
 
 /** A test diff batch was published by Mountain. */
@@ -2082,7 +2082,7 @@ const HandleDiff: Handler = (Payload: any): void => {
 	}
 
 	const ControllerID = String(
-		Payload?.controllerId ??
+		Payload?.controllerID ??
 			Payload?.controllerIdentifier ??
 			Payload?.ControllerIdentifier ??
 			"",
@@ -2212,10 +2212,10 @@ export default async (Dependencies: {
 						try {
 							if (Event?.kind === "controller") {
 								RegisterController(
-									String(Event.controllerId ?? ""),
+									String(Event.controllerID ?? ""),
 
 									String(
-										Event.label ?? Event.controllerId ?? "",
+										Event.label ?? Event.controllerID ?? "",
 									),
 
 									typeof Event.capabilities === "number"
@@ -2225,7 +2225,7 @@ export default async (Dependencies: {
 							} else if (
 								Event?.kind === "unregister-controller"
 							) {
-								const ID = String(Event.controllerId ?? "");
+								const ID = String(Event.controllerID ?? "");
 
 								const Disposable =
 									RegisteredControllers.get(ID);
@@ -2243,7 +2243,7 @@ export default async (Dependencies: {
 								}
 							} else if (Event?.kind === "diff") {
 								PublishTestDiff(
-									String(Event.controllerId ?? ""),
+									String(Event.controllerID ?? ""),
 
 									Event.diff,
 								);
@@ -2251,15 +2251,15 @@ export default async (Dependencies: {
 								RegisterTestProfile(Event.profile);
 							} else if (Event?.kind === "remove-profile") {
 								RemoveTestProfile(
-									String(Event.controllerId ?? ""),
+									String(Event.controllerID ?? ""),
 
-									Event.profileId,
+									Event.profileID,
 								);
 							} else if (Event?.kind === "update-profile") {
 								UpdateTestProfile(
-									String(Event.controllerId ?? ""),
+									String(Event.controllerID ?? ""),
 
-									Event.profileId,
+									Event.profileID,
 
 									Event.update,
 								);

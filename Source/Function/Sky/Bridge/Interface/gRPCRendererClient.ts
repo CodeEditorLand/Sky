@@ -17,7 +17,7 @@ export default interface gRPCRendererClient {
 	Notify(Method: string, Params?: unknown): Promise<void>;
 
 	OpenStream?(Handlers?: Record<string, unknown>): {
-		readonly ChannelId?: number;
+		readonly ChannelID?: number;
 
 		Call<T = unknown>(
 			Method: string,
@@ -42,7 +42,7 @@ export default interface gRPCRendererClient {
 
 			Payload: unknown;
 
-			ChannelId: number;
+			ChannelID: number;
 		}) => void,
 	): { dispose(): void };
 

@@ -889,7 +889,7 @@ export default async (Dependencies: {
 
 								CocoonNotify("$activateLink", {
 									id: HostID,
-									linkId: DTO?.id,
+									linkID: DTO?.id,
 								});
 							},
 

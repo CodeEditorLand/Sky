@@ -678,7 +678,7 @@ const KernelDataOf = (Payload: any, Handle: string): any => {
 
 /** Returns the workbench kernel id for a mirrored DTO. */
 const KernelIDOf = (Data: any, Handle: string): string => {
-	const ID = Data?.id ?? Data?.controllerId ?? Data?.kernelId;
+	const ID = Data?.id ?? Data?.controllerID ?? Data?.kernelId;
 
 	return ID === undefined || ID === null || ID === ""
 		? `sky-notebook-kernel-${Handle}`

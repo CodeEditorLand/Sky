@@ -1324,9 +1324,9 @@ export default async (Dependencies: {
 								{
 									handle: SCMHandleNumber,
 
-									historyItemId: HistoryItemID,
+									historyItemID: HistoryItemID,
 
-									historyItemParentId: HistoryItemParentID,
+									historyItemParentID: HistoryItemParentID,
 								},
 							);
 
@@ -1394,7 +1394,7 @@ export default async (Dependencies: {
 								{
 									handle: SCMHandleNumber,
 
-									historyItemId: HistoryItemID,
+									historyItemID: HistoryItemID,
 								},
 							);
 
@@ -1418,9 +1418,9 @@ export default async (Dependencies: {
 								{
 									handle: SCMHandleNumber,
 
-									historyItemId: HistoryItemID,
+									historyItemID: HistoryItemID,
 
-									historyItemParentId: HistoryItemParentID,
+									historyItemParentID: HistoryItemParentID,
 
 									path: Path,
 								},
@@ -1438,7 +1438,7 @@ export default async (Dependencies: {
 								{
 									handle: SCMHandleNumber,
 
-									historyItemId: HistoryItemID,
+									historyItemID: HistoryItemID,
 								},
 							);
 						},

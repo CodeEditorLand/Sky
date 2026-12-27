@@ -92,7 +92,7 @@ export default async (Dependencies: {
 
 	// Tree-view create. The DOM handler in `Bridge.ts` reads
 	// `Detail.viewId` and binds a `dataProvider` against the
-	// workbench's `TreeViewByViewId` map - dispatching the event is
+	// workbench's `TreeViewByViewID` map - dispatching the event is
 	// the only signal it needs.
 	await Register(
 		SkyEvent.TreeViewCreate,

@@ -78,7 +78,7 @@ const ServiceKeys = [
 
 	"URI",
 
-	"TreeViewByViewId",
+	"TreeViewByViewID",
 
 	"Debug",
 

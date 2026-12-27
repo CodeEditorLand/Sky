@@ -425,7 +425,7 @@ describe("Sky platform bridge wiring", () => {
 		for (const Marker of [
 			"export default (Configured?: unknown): string => {",
 
-			'const Nls = process.env["VSCODE_NLS_CONFIG"];',
+			'const NLS = process.env["VSCODE_NLS_CONFIG"];',
 
 			'const Vslang = process.env["VSLANG"];',
 

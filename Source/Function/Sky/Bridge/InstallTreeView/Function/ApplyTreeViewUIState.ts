@@ -37,7 +37,7 @@ export default (
 	let TreeView: CelTreeViewDescriptor | null | undefined;
 
 	try {
-		TreeView = GetServices?.()?.TreeViewByViewId?.(ViewID);
+		TreeView = GetServices?.()?.TreeViewByViewID?.(ViewID);
 	} catch {
 		return false;
 	}

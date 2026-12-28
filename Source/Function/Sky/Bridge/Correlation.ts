@@ -66,7 +66,7 @@ export type { default as CancellationTokenLike } from "./Correlation/Type/Cancel
 
 export type { default as Cancellation } from "./Correlation/Type/Cancellation.js";
 
-export { default as CancelledError } from "./Correlation/Class/CancelledError.js";
+export { default as CancelledError } from "@codeeditorland/wind/Target/Service/Correlation/Class/CancelledError.js";
 
 export { default as NextCorrelationID } from "./Correlation/Function/NextCorrelationID.js";
 

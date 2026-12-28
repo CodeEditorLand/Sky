@@ -20,7 +20,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import CancelledError from "../Source/Function/Sky/Bridge/Correlation/Class/CancelledError.js";
+import CancelledError from "@codeeditorland/wind/Target/Service/Correlation/Class/CancelledError.js";
 
 import RequestWithCorrelation from "../Source/Function/Sky/Bridge/Correlation/Function/RequestWithCorrelation.js";
 

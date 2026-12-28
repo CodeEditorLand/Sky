@@ -7,8 +7,8 @@
  *
  * - `InstallSkyBridge() -> Promise<void>`: installs every `sky://*` listener once and resolves when the install (including the replay drain) finishes; concurrent calls share one in-flight promise.
  * - MUST skip installation and resolve when `Disable` is `"true"`, `true` or `"1"` in `import.meta.env`, or `"1"`/`"true"` in `localStorage`.
- * - MUST register each channel through `Register`, which wraps the handler in a try/catch, reports a thrown handler with `ToMountain`, and records the channel in `FailedChannels` when `listen()` rejects.
- * - MUST keep exactly one listener per `sky://` channel: a channel already registered in this install pass is reported through `ToMountain` and skipped (the first owner wins; `InstallSkyBridge.ts` registers its own tree-view/native channels before the sub-installers run).
+ * - MUST register each channel through `Register`, which wraps the handler in a try/catch, reports a thrown handler with `RecordDiagnostic`, and records the channel in `FailedChannels` when `listen()` rejects.
+ * - MUST keep exactly one listener per `sky://` channel: a channel already registered in this install pass is reported through `RecordDiagnostic` and skipped (the first owner wins; `InstallSkyBridge.ts` registers its own tree-view/native channels before the sub-installers run).
  * - MUST preserve the `cel:*` DOM mirror of channels removed from `InstallFanOut`: `Register` relays `DiagnosticsChanged`, `EditorApplyEdits`/`EditorOpenDocument`/`EditorSaveAll`, `OutputReplace` and `StatusBarDispose`/`StatusBarDisposeEntry`/`StatusBarSetEntry` after the dedicated handler runs; the direct tree-view/native handlers relay `cel:tree-view:reveal`, `cel:tree-view:refresh` and `cel:native:openExternal`.
  * - MUST run each sub-installer through `RunInstaller` so one failure is logged and recorded without stopping the rest.
  * - MUST defer the replay drain while any channel or installer failed, retrying the failed wiring on a bounded 250 ms timer (40 attempts): failed channels keep their attach closure and failed installers keep their thunk; once both sets are empty the buffered events replay exactly once. When the retry budget is spent the drain stays skipped and the incomplete bridge is logged.
@@ -73,7 +73,9 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import CorrelateInvoke from "../Correlation/Function/CorrelateInvoke.js";
 
-import ToMountain from "../Diagnostic.js";
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import Relay from "../Relay/Function/Relay.js";
 
@@ -1452,10 +1454,15 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		Handler: (Payload: any) => void,
 	) => {
 		if (RegisteredChannels.has(Channel)) {
-			ToMountain(
-				"sky-bridge",
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
 
 				`duplicate registration ignored for ${Channel} (one owner per channel)`,
+
+				{
+					Source: "Function/InstallSkyBridge.ts:1455",
+					Tag: "sky-bridge",
+				},
 			);
 
 			return;
@@ -1478,10 +1485,15 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			try {
 				Handler(CleanPayload);
 			} catch (HandlerError) {
-				ToMountain(
-					"sky-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeHandlerFailed,
 
 					`handler for ${Channel} threw: ${HandlerError instanceof Error ? HandlerError.message : String(HandlerError)}`,
+
+					{
+						Source: "Function/InstallSkyBridge.ts:1481",
+						Tag: "sky-bridge",
+					},
 				);
 			}
 
@@ -1517,10 +1529,15 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 				// still complete so other channels work. The failure is
 				// recorded so the replay gate can refuse an incomplete set
 				// and the bounded retry loop can re-attach the channel.
-				ToMountain(
-					"sky-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeListenerRegisterFailed,
 
 					`failed to register listener for ${Channel}: ${RegisterError instanceof Error ? RegisterError.message : String(RegisterError)}`,
+
+					{
+						Source: "Function/InstallSkyBridge.ts:1520",
+						Tag: "sky-bridge",
+					},
 				);
 
 				if (!FailedChannels.includes(Channel)) {
@@ -1558,10 +1575,15 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			RequestID: RequestIdentifier,
 			Result,
 		}).catch((Error) => {
-			ToMountain(
-				"sky-bridge",
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
 
 				`ResolveUIRequest failed reqId=${RequestIdentifier} err=${Error instanceof globalThis.Error ? Error.message : String(Error)}`,
+
+				{
+					Source: "Function/InstallSkyBridge.ts:1561",
+					Tag: "sky-bridge",
+				},
 			);
 		});
 
@@ -1580,10 +1602,15 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 
 			if (FailedAt !== -1) FailedInstallers.splice(FailedAt, 1);
 		} catch (InstallError) {
-			ToMountain(
-				"sky-bridge",
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
 
 				`installer ${Name} failed: ${InstallError instanceof Error ? InstallError.message : String(InstallError)}`,
+
+				{
+					Source: "Function/InstallSkyBridge.ts:1583",
+					Tag: "sky-bridge",
+				},
 			);
 
 			if (!FailedInstallers.includes(Name)) FailedInstallers.push(Name);
@@ -2295,10 +2322,15 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		}
 
 		if (WiringRetriesLeft <= 0) {
-			ToMountain(
-				"sky-bridge",
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeReplayEventsFailed,
 
 				`replay skipped: incomplete bridge after ${MAX_WIRING_RETRIES} wiring retries (${IncompleteSummary()})`,
+
+				{
+					Source: "Function/InstallSkyBridge.ts:2298",
+					Tag: "sky-bridge",
+				},
 			);
 
 			return;
@@ -2312,10 +2344,15 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 				WiringRetryTimer = undefined;
 
 				void RetryFailedWiring().catch((RetryError) => {
-					ToMountain(
-						"sky-bridge",
+					RecordDiagnostic(
+						DiagnosticEvent.BridgeServiceCallFailed,
 
 						`wiring retry failed: ${RetryError instanceof Error ? RetryError.message : String(RetryError)}`,
+
+						{
+							Source: "Function/InstallSkyBridge.ts:2315",
+							Tag: "sky-bridge",
+						},
 					);
 				});
 			},
@@ -2332,10 +2369,15 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	});
 
 	if (FailedChannels.length > 0 || FailedInstallers.length > 0) {
-		ToMountain(
-			"sky-bridge",
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeReplayEventsFailed,
 
 			`replay deferred: incomplete bridge (${IncompleteSummary()}); retrying up to ${MAX_WIRING_RETRIES} times`,
+
+			{
+				Source: "Function/InstallSkyBridge.ts:2335",
+				Tag: "sky-bridge",
+			},
 		);
 
 		ScheduleWiringRetry();

@@ -12,7 +12,7 @@ import { SkyDialogsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.j
  * - `default(<Dependencies>) -> Promise<void>`: registers every channel in `Relays` and awaits each `Register` call.
  * - `MUST` re-dispatch each payload as a `cel:*` DOM `CustomEvent`; lifecycle phase changes are normalised to `{ phase: <number> }`.
  * - `NotificationShow` relays `cel:notification:show` and then delegates to the shared `Notification.ts` `DispatchNotificationShow`: `__CEL_SERVICES__.Notification.notify` with a numeric severity and normalized source, a modal payload rendered through `__CEL_SERVICES__.Dialog.prompt` with `options.detail` instead, and the shared DOM toast fallback when the workbench service is unavailable. A blank/missing message uses the detail as the body, else the generated-product fallback `<ProductNameLong> needs your attention.`; the detail is only attached as the secondary text when a non-empty message exists, so it is never shown twice. `LanguagesSetDocumentLanguage` calls `Monaco.editor.setModelLanguage`; `LanguageConfigure` calls `Monaco.languages.setLanguageConfiguration`.
- * - `DialogOpen` / `DialogSave` answer Mountain's `{ nonce, args }` (WindowUI) and `{ RequestIdentifier, Payload: { args } }` (UserInterfaceProvider) UI requests. They map the dialog options (`title`, `defaultUri`/`defaultPath`, `filters` map/array or `filterList`, `canSelectFiles`/`canSelectFolders`/`canSelectMany` or Electron `properties`, `openLabel`/`saveLabel`) onto the workbench `__CEL_SERVICES__.FileDialog.showOpenDialog` / `showSaveDialog` (or `FileDialogService`) and resolve the pending request with the chosen path array (or `[]`) and path string (or `null`). Under the generated `SkyDialogsAdapter.NativeExtensionHostOwns()` guard a stamped `extHost` dialog is a duplicate of the stock `$showOpenDialog`/`$showSaveDialog` and is dropped without fabricating `[]`/`null`; the stock renderer owns the real user selection and settles the request. When the workbench service is unavailable or throws, they invoke `dialog:showOpenDialog` / `dialog:showSaveDialog` through `MountainIPCInvoke` with the normalized options; a failed invoke reports through `ToMountain` and still resolves the request so the caller never hangs.
+ * - `DialogOpen` / `DialogSave` answer Mountain's `{ nonce, args }` (WindowUI) and `{ RequestIdentifier, Payload: { args } }` (UserInterfaceProvider) UI requests. They map the dialog options (`title`, `defaultUri`/`defaultPath`, `filters` map/array or `filterList`, `canSelectFiles`/`canSelectFolders`/`canSelectMany` or Electron `properties`, `openLabel`/`saveLabel`) onto the workbench `__CEL_SERVICES__.FileDialog.showOpenDialog` / `showSaveDialog` (or `FileDialogService`) and resolve the pending request with the chosen path array (or `[]`) and path string (or `null`). Under the generated `SkyDialogsAdapter.NativeExtensionHostOwns()` guard a stamped `extHost` dialog is a duplicate of the stock `$showOpenDialog`/`$showSaveDialog` and is dropped without fabricating `[]`/`null`; the stock renderer owns the real user selection and settles the request. When the workbench service is unavailable or throws, they invoke `dialog:showOpenDialog` / `dialog:showSaveDialog` through `MountainIPCInvoke` with the normalized options; a failed invoke reports through `RecordDiagnostic` and still resolves the request so the caller never hangs.
  * - `TreeViewReveal` only relays `cel:tree-view:reveal`; `Bridge.ts` owns the `sky://tree-view/reveal` registration and opens the view, and `InstallTreeView` reveals the item from the DOM event.
  * - `NotificationProgressBegin`, `NotificationProgressUpdate` and `NotificationProgressEnd` are intentionally absent: `InstallProgressTerminalWorkSpace` owns those channels and routes them into the workbench progress handlers.
  * - `StatusBarSetMessage` is intentionally absent: `InstallStatusbar` owns it so the message renders through the workbench status bar and its auto-hide timer.
@@ -23,14 +23,16 @@ import { SkyDialogsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.j
  *
  * - Does not resolve notification actions back to Mountain/Cocoon (round-trip action choices travel on `sky://ui/show-message-request`); a passive `sky://notification/show` action renders as a workbench primary button whose click re-dispatches `cel:notification:action`. Progress cancellation is not resolved here.
  * - Does not guarantee that a DOM listener exists for any `cel:*` event.
- * - The native dialog fallback depends on a Tauri invoke; a missing bridge reports through `ToMountain` and resolves the pending request with `[]`/`null` so the caller is never left waiting. The workbench `IFileDialogService` path converts URI results to filesystem paths, so non-file (remote) URIs degrade to their `path` text.
+ * - The native dialog fallback depends on a Tauri invoke; a missing bridge reports through `RecordDiagnostic` and resolves the pending request with `[]`/`null` so the caller is never left waiting. The workbench `IFileDialogService` path converts URI results to filesystem paths, so non-file (remote) URIs degrade to their `path` text.
  * - `openLabel`/`saveLabel` reach the workbench `IFileDialogService` (which maps them to Electron `buttonLabel`), but Mountain's native dialog handlers ignore `buttonLabel` because `tauri-plugin-dialog` has no button-label API; the platform default button text remains.
  *
  * Because: each channel is a thin relay with no routing logic; splitting them into separate modules would multiply trivial files.
  */
 import { Invoke, InvokeMountain } from "../../Polyfill/Tauri.js";
 
-import ToMountain from "./Diagnostic.js";
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { DispatchNotificationShow } from "./Notification.js";
 
@@ -81,22 +83,30 @@ const ResolveDialogRequest = (RequestID: string, Result: unknown): void => {
 	try {
 		void Invoke("ResolveUIRequest", { RequestID, Result }).catch(
 			(Error) => {
-				ToMountain(
-					"sky-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`[SkyBridge] dialog resolve failed id=${RequestID}`,
 
-					Error,
+					{
+						Source: "InstallSimpleRelays.ts:84",
+						Tag: "sky-bridge",
+						Detail: Error instanceof Error ? Error.message : String(Error),
+					},
 				);
 			},
 		);
 	} catch (Error) {
-		ToMountain(
-			"sky-bridge",
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
 
 			`[SkyBridge] dialog resolve failed id=${RequestID}`,
 
-			Error,
+			{
+				Source: "InstallSimpleRelays.ts:94",
+				Tag: "sky-bridge",
+				Detail: Error instanceof Error ? Error.message : String(Error),
+			},
 		);
 	}
 };
@@ -559,19 +569,33 @@ const DialogOpenHandler: Handler = (Payload: any): void => {
 				return;
 			}
 		} catch (Error) {
-			ToMountain(
-				"sky-bridge",
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
 
 				"[SkyBridge] dialog/open workbench failed",
 
-				Error,
+				{
+					Source: "InstallSimpleRelays.ts:562",
+					Tag: "sky-bridge",
+					Detail: Error instanceof Error ? Error.message : String(Error),
+				},
 			);
 		}
 
 		try {
 			ResolveDialogRequest(RequestID, await NativeOpenDialog(Options));
 		} catch (Error) {
-			ToMountain("sky-bridge", "[SkyBridge] dialog/open failed", Error);
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
+
+				"[SkyBridge] dialog/open failed",
+
+				{
+					Source: "InstallSimpleRelays.ts:574",
+					Tag: "sky-bridge",
+					Detail: Error instanceof Error ? Error.message : String(Error),
+				},
+			);
 
 			ResolveDialogRequest(RequestID, []);
 		}
@@ -614,19 +638,33 @@ const DialogSaveHandler: Handler = (Payload: any): void => {
 				return;
 			}
 		} catch (Error) {
-			ToMountain(
-				"sky-bridge",
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
 
 				"[SkyBridge] dialog/save workbench failed",
 
-				Error,
+				{
+					Source: "InstallSimpleRelays.ts:617",
+					Tag: "sky-bridge",
+					Detail: Error instanceof Error ? Error.message : String(Error),
+				},
 			);
 		}
 
 		try {
 			ResolveDialogRequest(RequestID, await NativeSaveDialog(Options));
 		} catch (Error) {
-			ToMountain("sky-bridge", "[SkyBridge] dialog/save failed", Error);
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
+
+				"[SkyBridge] dialog/save failed",
+
+				{
+					Source: "InstallSimpleRelays.ts:629",
+					Tag: "sky-bridge",
+					Detail: Error instanceof Error ? Error.message : String(Error),
+				},
+			);
 
 			ResolveDialogRequest(RequestID, null);
 		}

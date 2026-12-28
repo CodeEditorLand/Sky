@@ -17,7 +17,9 @@ import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { SkyTestingAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
 
-import ToMountain from "./Diagnostic.js";
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { Relay } from "./Relay.js";
 
@@ -45,7 +47,7 @@ import {
  * - `sky://test/registered` stays a `cel:test:registered` DOM relay in `InstallFanOut`; this installer does not register it a second time.
  * - Ext-host testing callbacks: when `ITestService.registerExtHost` exists, the installer registers one workbench ext-host controller whose `provideTestFollowups`/`executeTestFollowup`/`disposeTestFollowups`/`getTestsRelatedToCode` relay to the new Cocoon routes `ExtHostTesting$provideTestFollowups` (`cocoon:request`), `ExtHostTesting$executeTestFollowup` (`cocoon:request`), `ExtHostTesting$disposeTestFollowups` (`cocoon:notify`) and `ExtHostTesting$getTestsRelatedToCode` (`cocoon:request`, URI serialized through `toJSON` and position normalized to `{ lineNumber, column }`), returning the real `{ title, id }` followup list and test-id strings. `ITestService.onDidCancelTestRun` is subscribed once and forwards `{ runId, taskId }` (absent ids as `null`, mapped to `undefined` by Cocoon) through Mountain's standalone `cancelExtensionTestRun` Track effect (`DispatchFrontendCommand`), falling back to `cocoon:notify` `ExtHostTesting$cancelExtensionTestRun` when the effect route is unavailable; the effect sends the Cocoon notification and finalizes Mountain's run record (`Cancelled` -> `ResultsPublished`). Registration is idempotent and runs at install and on controller registration.
  * - Result/profile forwarding: `ITestResultService.onResultsChanged` mirrors vanilla `MainThreadTesting`: a `completed` result that Sky did not create from `sky://tests/run-started` is serialized with `toJSONWithMessages()` and sent as `cocoon:notify` `ExtHostTesting$publishTestResults` (so the extension host's `vscode.tests.onDidChangeTestResults` fires with the real workbench result state), and a `removed` result is sent as `ExtHostTesting$disposeRun`. `ITestProfileService.onDidChange` sends `ExtHostTesting$setDefaultRunProfiles` with the `getGroupDefaultProfiles` map for the Run (2), Debug (4) and Coverage (8) bitsets. Sky-created results (Mountain's `sky://tests/run-started`) are skipped because Mountain publishes/disposes them from its own run registry. Rest's `CELExposeAccessor` now exposes the workbench `LiveTestResult` class as `__CEL_SERVICES__.LiveTestResult`/`TestLiveTestResult`.
- * - `MUST NOT` throw when the service or a method is missing; failures are swallowed and the gap is logged once through `ToMountain`.
+ * - `MUST NOT` throw when the service or a method is missing; failures are swallowed and the gap is logged once through `RecordDiagnostic`.
  *
  * ## Limits
  *
@@ -685,10 +687,15 @@ const RegisterController = (
 			}
 		}
 	} catch (Error) {
-		ToMountain(
-			"sky-bridge",
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
 
 			`[Sky:Tests] RegisterController failed: ${String(Error)}`,
+
+			{
+				Source: "InstallTests.ts:688",
+				Tag: "sky-bridge",
+			},
 		);
 	}
 };
@@ -915,10 +922,15 @@ const PublishTestDiff = (ControllerID: string, Diff: unknown): void => {
 			Diff.map(ReviveDiffOp),
 		);
 	} catch (Error) {
-		ToMountain(
-			"sky-bridge",
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
 
 			`[Sky:Tests] PublishTestDiff failed: ${String(Error)}`,
+
+			{
+				Source: "InstallTests.ts:918",
+				Tag: "sky-bridge",
+			},
 		);
 	}
 };
@@ -1187,10 +1199,15 @@ const RegisterExtHostTesting = (Svc: any): void => {
 			},
 		});
 	} catch (Error) {
-		ToMountain(
-			"sky-bridge",
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
 
 			`[Sky:Tests] registerExtHost failed: ${String(Error)}`,
+
+			{
+				Source: "InstallTests.ts:1190",
+				Tag: "sky-bridge",
+			},
 		);
 	}
 };
@@ -1246,10 +1263,15 @@ const RegisterCancelForwarder = (Svc: any): void => {
 	} catch (Error) {
 		CancelForwarderRegistered = false;
 
-		ToMountain(
-			"sky-bridge",
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
 
 			`[Sky:Tests] onDidCancelTestRun failed: ${String(Error)}`,
+
+			{
+				Source: "InstallTests.ts:1249",
+				Tag: "sky-bridge",
+			},
 		);
 	}
 };
@@ -1697,10 +1719,15 @@ const ApplyRunStarted = (Payload: any): void => {
 
 		SkyCreatedRuns.add(RunID);
 	} catch (Error) {
-		ToMountain(
-			"sky-bridge",
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
 
 			`[Sky:Tests] createLiveResult failed: ${String(Error)}`,
+
+			{
+				Source: "InstallTests.ts:1700",
+				Tag: "sky-bridge",
+			},
 		);
 	}
 };
@@ -1727,10 +1754,15 @@ const HandleControllerCreated: Handler = (Payload: any): void => {
 		}
 
 		if (!Logged) {
-			ToMountain(
-				"sky-bridge",
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
 
 				"[Sky:Tests] ITestService not exposed in __CEL_SERVICES__ - test lifecycle dispatched as cel:tests:* DOM events only (no Testing panel rendering)",
+
+				{
+					Source: "InstallTests.ts:1730",
+					Tag: "sky-bridge",
+				},
 			);
 
 			try {
@@ -1765,10 +1797,15 @@ const HandleControllerCreated: Handler = (Payload: any): void => {
 				: undefined,
 		);
 	} catch (Error) {
-		ToMountain(
-			"sky-bridge",
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
 
 			`[Sky:Tests] HandleControllerCreated failed: ${String(Error)}`,
+
+			{
+				Source: "InstallTests.ts:1768",
+				Tag: "sky-bridge",
+			},
 		);
 	}
 };
@@ -2369,8 +2406,8 @@ const ProbeTestService = (): void => {
 	const Results = GetTestResultService();
 
 	if (Svc) {
-		ToMountain(
-			"cel-services",
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
 
 			`TestService=object methods=${
 				Object.keys(Svc)
@@ -2379,6 +2416,11 @@ const ProbeTestService = (): void => {
 			} TestProfileService=${Profiles ? "object" : "null"} TestResultService=${
 				Results ? "object" : "null"
 			}`,
+
+			{
+				Source: "InstallTests.ts:2372",
+				Tag: "cel-services",
+			},
 		);
 	}
 };

@@ -12,7 +12,9 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
 
-import ToMountain from "./Diagnostic.js";
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { Relay } from "./Relay.js";
 
@@ -41,7 +43,7 @@ import { OnServicesReady } from "./ServiceReadiness.js";
  *   `{ uri }` to Mountain's `sky:notebook:closed` IPC command (the
  *   `MainThreadNotebooks` close effect evicts the document, its editors and
  *   its executions and emits `sky://notebook/closed` back). A missing Tauri
- *   invoke or a failed command is reported through `ToMountain` and swallowed.
+ *   invoke or a failed command is reported through `RecordDiagnostic` and swallowed.
  * - `MUST` drive the workbench notebook service exposed on
  *   `__CEL_SERVICES__` (`Notebook`/`NotebookService` = `INotebookService`,
  *   `NotebookEditor`/`NotebookEditorService` = `INotebookEditorService`,
@@ -218,10 +220,15 @@ const CloseNotebook = async (URI: unknown): Promise<void> => {
 			params: [{ uri: URIValue }],
 		});
 	} catch (Caught) {
-		ToMountain(
-			"sky-bridge",
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
 
 			`[Sky:Notebooks] close request failed for ${String(URIValue)}: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+			{
+				Source: "InstallNotebooks.ts:221",
+				Tag: "sky-bridge",
+			},
 		);
 	}
 };
@@ -382,10 +389,15 @@ const ForwardEditorProperties = (
 			);
 		}
 	} catch (Caught) {
-		ToMountain(
-			"sky-bridge",
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
 
 			`[Sky:Notebooks] editor properties forward failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+			{
+				Source: "InstallNotebooks.ts:385",
+				Tag: "sky-bridge",
+			},
 		);
 	}
 };
@@ -1135,10 +1147,15 @@ const ApplyNotebookOutputEvents = (URI: unknown, RawEvents: any[]): boolean => {
 
 		return true;
 	} catch (Caught) {
-		ToMountain(
-			"sky-bridge",
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
 
 			`[Sky:Notebooks] applying output rawEvents failed for ${URIText(URI)}: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+			{
+				Source: "InstallNotebooks.ts:1138",
+				Tag: "sky-bridge",
+			},
 		);
 
 		return false;
@@ -1446,10 +1463,15 @@ const RegisterKernelMirror = (Handle: string): void => {
 			}
 		}
 	} catch (Caught) {
-		ToMountain(
-			"sky-bridge",
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
 
 			`[Sky:Notebooks] kernel ${Handle} registration failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+			{
+				Source: "InstallNotebooks.ts:1449",
+				Tag: "sky-bridge",
+			},
 		);
 	}
 };
@@ -1469,10 +1491,15 @@ const UpdateKernelMirror = (Handle: string): void => {
 	try {
 		UpdateKernelMetadata(Entry.kernel, Entry.data, Entry.emitter);
 	} catch (Caught) {
-		ToMountain(
-			"sky-bridge",
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
 
 			`[Sky:Notebooks] kernel ${Handle} update failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+			{
+				Source: "InstallNotebooks.ts:1472",
+				Tag: "sky-bridge",
+			},
 		);
 	}
 };
@@ -1579,20 +1606,30 @@ const BindKernelSelection = (): void => {
 					uri: URIValue,
 				});
 			} catch (Caught) {
-				ToMountain(
-					"sky-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`[Sky:Notebooks] kernel selection forward failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+					{
+						Source: "InstallNotebooks.ts:1582",
+						Tag: "sky-bridge",
+					},
 				);
 			}
 		});
 	} catch (Caught) {
 		KernelSelectionBound = false;
 
-		ToMountain(
-			"sky-bridge",
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
 
 			`[Sky:Notebooks] kernel selection listener failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+			{
+				Source: "InstallNotebooks.ts:1592",
+				Tag: "sky-bridge",
+			},
 		);
 	}
 };
@@ -1634,10 +1671,15 @@ const SelectKernel = (Handle: string, URI: unknown): boolean => {
 
 		return true;
 	} catch (Caught) {
-		ToMountain(
-			"sky-bridge",
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
 
 			`[Sky:Notebooks] kernel select failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+			{
+				Source: "InstallNotebooks.ts:1637",
+				Tag: "sky-bridge",
+			},
 		);
 
 		return false;
@@ -1783,10 +1825,15 @@ export default async (Dependencies: {
 					Args,
 				);
 			} catch (Caught) {
-				ToMountain(
-					"sky-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`[Sky:Notebooks] document change forward failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+					{
+						Source: "InstallNotebooks.ts:1786",
+						Tag: "sky-bridge",
+					},
 				);
 			}
 		},
@@ -1842,10 +1889,15 @@ export default async (Dependencies: {
 					RegisterKernelMirror(Handle);
 				}
 			} catch (Caught) {
-				ToMountain(
-					"sky-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`[Sky:Notebooks] kernel-registered handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+					{
+						Source: "InstallNotebooks.ts:1845",
+						Tag: "sky-bridge",
+					},
 				);
 			}
 		},
@@ -1880,10 +1932,15 @@ export default async (Dependencies: {
 
 				UpdateKernelMirror(Handle);
 			} catch (Caught) {
-				ToMountain(
-					"sky-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`[Sky:Notebooks] kernel-updated handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+					{
+						Source: "InstallNotebooks.ts:1883",
+						Tag: "sky-bridge",
+					},
 				);
 			}
 		},
@@ -1900,10 +1957,15 @@ export default async (Dependencies: {
 
 				if (Handle) RemoveKernelMirror(Handle);
 			} catch (Caught) {
-				ToMountain(
-					"sky-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`[Sky:Notebooks] kernel-removed handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+					{
+						Source: "InstallNotebooks.ts:1903",
+						Tag: "sky-bridge",
+					},
 				);
 			}
 		},
@@ -1976,10 +2038,15 @@ export default async (Dependencies: {
 					);
 				}
 			} catch (Caught) {
-				ToMountain(
-					"sky-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`[Sky:Notebooks] kernel-affinity handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+					{
+						Source: "InstallNotebooks.ts:1979",
+						Tag: "sky-bridge",
+					},
 				);
 			}
 		},
@@ -2029,10 +2096,15 @@ export default async (Dependencies: {
 
 					SelectKernel(String(Handle), URI);
 				} catch (Caught) {
-					ToMountain(
-						"sky-bridge",
+					RecordDiagnostic(
+						DiagnosticEvent.BridgeServiceCallFailed,
 
 						`[Sky:Notebooks] cel:notebook:select-kernel handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+						{
+							Source: "InstallNotebooks.ts:2032",
+							Tag: "sky-bridge",
+						},
 					);
 				}
 			},
@@ -2048,10 +2120,15 @@ export default async (Dependencies: {
 					Detail?.uri ?? Detail?.documentUri ?? Detail?.URI ?? Detail,
 				);
 			} catch (Caught) {
-				ToMountain(
-					"sky-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`[Sky:Notebooks] cel:notebook:close handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+					{
+						Source: "InstallNotebooks.ts:2051",
+						Tag: "sky-bridge",
+					},
 				);
 			}
 		};
@@ -2067,18 +2144,28 @@ export default async (Dependencies: {
 
 				void DispatchEffect("trySaveNotebook", [URI]).then((Result) => {
 					if (Result === false) {
-						ToMountain(
-							"sky-bridge",
+						RecordDiagnostic(
+							DiagnosticEvent.BridgeServiceCallFailed,
 
 							`[Sky:Notebooks] save failed for ${URIText(URI)}`,
+
+							{
+								Source: "InstallNotebooks.ts:2070",
+								Tag: "sky-bridge",
+							},
 						);
 					}
 				});
 			} catch (Caught) {
-				ToMountain(
-					"sky-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`[Sky:Notebooks] cel:notebook:save handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+					{
+						Source: "InstallNotebooks.ts:2078",
+						Tag: "sky-bridge",
+					},
 				);
 			}
 		};
@@ -2110,10 +2197,15 @@ export default async (Dependencies: {
 					});
 				});
 			} catch (Caught) {
-				ToMountain(
-					"sky-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`[Sky:Notebooks] cel:notebook:kernel-source-actions handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+					{
+						Source: "InstallNotebooks.ts:2113",
+						Tag: "sky-bridge",
+					},
 				);
 			}
 		};
@@ -2169,10 +2261,15 @@ export default async (Dependencies: {
 					});
 				});
 			} catch (Caught) {
-				ToMountain(
-					"sky-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`[Sky:Notebooks] cel:notebook:variables handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+					{
+						Source: "InstallNotebooks.ts:2172",
+						Tag: "sky-bridge",
+					},
 				);
 			}
 		};
@@ -2197,10 +2294,15 @@ export default async (Dependencies: {
 					Message,
 				]);
 			} catch (Caught) {
-				ToMountain(
-					"sky-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`[Sky:Notebooks] cel:notebook:post-renderer-message handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+					{
+						Source: "InstallNotebooks.ts:2200",
+						Tag: "sky-bridge",
+					},
 				);
 			}
 		};
@@ -2225,10 +2327,15 @@ export default async (Dependencies: {
 					[Handle, EditorID, Message],
 				);
 			} catch (Caught) {
-				ToMountain(
-					"sky-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`[Sky:Notebooks] cel:notebook:kernel-message handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+					{
+						Source: "InstallNotebooks.ts:2228",
+						Tag: "sky-bridge",
+					},
 				);
 			}
 		};
@@ -2314,10 +2421,15 @@ export default async (Dependencies: {
 						Event?.message ?? null,
 					]);
 				} catch (Caught) {
-					ToMountain(
-						"sky-bridge",
+					RecordDiagnostic(
+						DiagnosticEvent.BridgeServiceCallFailed,
 
 						`[Sky:Notebooks] renderer onShouldPostMessage failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+						{
+							Source: "InstallNotebooks.ts:2317",
+							Tag: "sky-bridge",
+						},
 					);
 				}
 			});
@@ -2996,10 +3108,15 @@ const OnNotebookModelContentChanged = (
 			Converted.metadata,
 		);
 	} catch (Caught) {
-		ToMountain(
-			"sky-bridge",
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
 
 			`[Sky:Notebooks] workbench model change forward failed for ${Binding.key}: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+			{
+				Source: "InstallNotebooks.ts:2999",
+				Tag: "sky-bridge",
+			},
 		);
 
 		// Invariant: never lose an edit; fall back to a full-state resync.
@@ -3071,10 +3188,15 @@ const AttachNotebookModel = (Model: any): void => {
 			ResyncNotebookModel(Binding, Binding.lastVersionId);
 		}
 	} catch (Caught) {
-		ToMountain(
-			"sky-bridge",
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
 
 			`[Sky:Notebooks] workbench model bind failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+			{
+				Source: "InstallNotebooks.ts:3074",
+				Tag: "sky-bridge",
+			},
 		);
 	}
 };
@@ -3305,10 +3427,15 @@ const BindNotebookModels = (): void => {
 
 		for (const Model of Models) AttachNotebookModel(Model);
 	} catch (Caught) {
-		ToMountain(
-			"sky-bridge",
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
 
 			`[Sky:Notebooks] workbench model scan failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+			{
+				Source: "InstallNotebooks.ts:3308",
+				Tag: "sky-bridge",
+			},
 		);
 	}
 };

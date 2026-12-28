@@ -8,6 +8,8 @@ import type RestBundleState from "../Type/State.js";
 
 import ReadRestBundleManifest from "./ReadRestBundleManifest.js";
 
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 import RestBundleManifestPath from "./RestBundleManifestPath.js";
 
 import RestBundleRuntime from "./RestBundleRuntime.js";
@@ -21,7 +23,7 @@ let CachedState: RestBundleState | null = null;
  * when `LAND_REST_BUNDLE_MANIFEST` is unset.
  */
 export default (
-	Env: Readonly<Record<string, string | undefined>> = process.env,
+	Env: Readonly<Record<string, string | undefined>> = ReadEnvironment(),
 ): RestBundleState | null => {
 	const ManifestPath = RestBundleManifestPath(Env);
 

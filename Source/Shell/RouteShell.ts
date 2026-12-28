@@ -41,7 +41,7 @@
  *   `LegacyEnvMapping`/`BundledPages` preserve the old env-flag and pack-name
  *   mappings.
  * - `MUST` be the only Sky module reading the shell/variant env flags; the
- *   pages and `Shell/*.astro` import these helpers instead of `process.env`.
+ *   pages and `Shell/*.astro` import these helpers instead of the process environment directly.
  *
  * ## Limits
  *

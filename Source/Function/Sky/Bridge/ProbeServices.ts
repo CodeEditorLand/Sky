@@ -4,7 +4,7 @@
  * ## Contract
  *
  * - `ProbeServices(<GetServices>) -> void`: runs immediately when `window.__CEL_SERVICES__` exists, otherwise waits once for `cel:services-ready`.
- * - Logs each key in `ServiceKeys` as `<Key>=null|<typeof>` (including the output registry, decorations, editor, quick input, progress, test and SCM services) and the types of `WebviewViews.register`, `Markers.changeOne` and `OutputChannelRegistry.registerChannel` through `ToMountain` (tags `sky-bridge` and `cel-services`).
+ * - Logs each key in `ServiceKeys` as `<Key>=null|<typeof>` (including the output registry, decorations, editor, quick input, progress, test and SCM services) and the types of `WebviewViews.register`, `Markers.changeOne` and `OutputChannelRegistry.registerChannel` through `RecordDiagnostic` (tags `sky-bridge` and `cel-services`).
  * - Reports `__CEL_SERVICES__ missing on probe` when no services are exposed.
  * - After 5 s, calls `__CEL_SERVICES__.ViewRegistrySnapshot()` and logs `containers`, `views` and samples under the `view-registry` tag.
  *
@@ -16,7 +16,9 @@
  */
 import { ReadCelService } from "./Services.Registry.js";
 
-import ToMountain from "./Diagnostic.js";
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { OnServicesReady } from "./ServiceReadiness.js";
 
@@ -111,13 +113,27 @@ export default (GetServices: () => Record<string, unknown> | null): void => {
 		const S = GetServices();
 
 		if (!S) {
-			ToMountain(
-				"sky-bridge",
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
 
 				"[Sky:CEL] __CEL_SERVICES__ missing on probe",
+
+				{
+					Source: "ProbeServices.ts:114",
+					Tag: "sky-bridge",
+				},
 			);
 
-			ToMountain("cel-services", "__CEL_SERVICES__ missing on probe");
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
+
+				"__CEL_SERVICES__ missing on probe",
+
+				{
+					Source: "ProbeServices.ts:120",
+					Tag: "cel-services",
+				},
+			);
 
 			return;
 		}
@@ -126,14 +142,37 @@ export default (GetServices: () => Record<string, unknown> | null): void => {
 			(K) => `${K}=${S[K] == null ? "null" : typeof S[K]}`,
 		).join(" ");
 
-		ToMountain("sky-bridge", `[Sky:CEL] services-ready ${Shape}`);
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
 
-		ToMountain("cel-services", `shape ${Shape}`);
+			`[Sky:CEL] services-ready ${Shape}`,
 
-		ToMountain(
-			"cel-services",
+			{
+				Source: "ProbeServices.ts:129",
+				Tag: "sky-bridge",
+			},
+		);
+
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
+
+			`shape ${Shape}`,
+
+			{
+				Source: "ProbeServices.ts:131",
+				Tag: "cel-services",
+			},
+		);
+
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
 
 			`WebviewViews.register=${typeof (S["WebviewViews"] as any)?.register} Markers.changeOne=${typeof (S["Markers"] as any)?.changeOne} OutputChannelRegistry.registerChannel=${typeof (S["OutputChannelRegistry"] as any)?.registerChannel}`,
+
+			{
+				Source: "ProbeServices.ts:133",
+				Tag: "cel-services",
+			},
 		);
 
 		setTimeout(() => {
@@ -141,25 +180,40 @@ export default (GetServices: () => Record<string, unknown> | null): void => {
 				const Snapshot = (S as any)?.ViewRegistrySnapshot?.();
 
 				if (!Snapshot) {
-					ToMountain(
-						"view-registry",
+					RecordDiagnostic(
+						DiagnosticEvent.BridgeServiceCallFailed,
 
 						"snapshot accessor missing on __CEL_SERVICES__",
+
+						{
+							Source: "ProbeServices.ts:144",
+							Tag: "view-registry",
+						},
 					);
 
 					return;
 				}
 
-				ToMountain(
-					"view-registry",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`containers=${Snapshot.containers} views=${Snapshot.views} containerSample=${(Snapshot.containerSample ?? []).join(",")} viewSample=${(Snapshot.viewSample ?? []).join(",")}`,
+
+					{
+						Source: "ProbeServices.ts:153",
+						Tag: "view-registry",
+					},
 				);
 			} catch (Error) {
-				ToMountain(
-					"view-registry",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`probe failed: ${(Error as Error)?.message ?? String(Error)}`,
+
+					{
+						Source: "ProbeServices.ts:159",
+						Tag: "view-registry",
+					},
 				);
 			}
 		}, 5000);

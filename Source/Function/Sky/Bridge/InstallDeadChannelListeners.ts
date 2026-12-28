@@ -1,6 +1,8 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import ToMountain from "./Diagnostic.js";
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { ApplyTreeViewUIState } from "./InstallTreeView.js";
 
@@ -245,12 +247,16 @@ export default async (Dependencies: {
 		try {
 			SetOrUpdateEntry(Payload);
 		} catch (Error) {
-			ToMountain(
-				"sky-bridge",
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
 
 				"[SkyBridge] statusbar/create failed",
 
-				Error,
+				{
+					Source: "InstallDeadChannelListeners.ts:248",
+					Tag: "sky-bridge",
+					Detail: Error instanceof Error ? Error.message : String(Error),
+				},
 			);
 		}
 

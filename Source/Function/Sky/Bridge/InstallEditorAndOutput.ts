@@ -23,7 +23,7 @@
  * - `WorkspaceSaveAs` resolves the requested payload URI into the workbench `URI` and calls `ITextFileService.saveAs(source)` (the compiled `saveAs(source, target?, options?)` shape) when the service and `URI` are present; it never falls back to `workbench.action.files.saveAs` when a URI was requested, because that command acts on the active editor and ignores the requested URI. State machine: `SaveRequested` (payload URI) -> `TargetResolved` (source workbench `URI`) -> `Saved` (target URI returned by `saveAs`); the active-editor fallback runs only when the payload carries no URI. When `saveAs` returns `undefined` (cancelled) or the service is unavailable, the resolve carries `URIArg` and no other file is saved. `WorkspaceSave`, `WorkspaceSaveAll` and `WorkspaceSaveAs` drop a stamped `extHost` duplicate under the generated native-RPC guard without saving or resolving a second time.
  * - `OutputDispose` removes the in-memory map entry and disposes the live `IOutputService` channel when the exposed channel object has `dispose()`.
  * - `OutputHide` does not dispose or clear the channel; its content stays in the in-memory map and the live channel. When `IOutputService`/`IViewsService` are not exposed it only relays `cel:output:hide`; when the view is already closed or another channel is active it leaves the view alone and only relays the event.
- * - Handler errors are logged through `ToMountain` and swallowed; output service calls are wrapped in `try`/`catch`.
+ * - Handler errors are logged through `RecordDiagnostic` and swallowed; output service calls are wrapped in `try`/`catch`.
  * - `EditorOpenDocument` resolves after dispatching `_workbench.open` (or its `vscode.open` fallback), so a workbench command failure is not reflected in the resolved value; the external route awaits `nativeHost:openExternal` and resolves `false` on rejection.
  */
 import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
@@ -49,7 +49,9 @@ import {
 	type OutputShowDTO,
 } from "@codeeditorland/common/Generated/Contract/CrossLanguage.js";
 
-import ToMountain from "./Diagnostic.js";
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { SkyEditorAndOutputAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
 
@@ -1048,7 +1050,17 @@ export default async (Dependencies: {
 				})) !== false
 			);
 		} catch (Error) {
-			ToMountain("sky-bridge", "[SkyBridge] openExternal failed", Error);
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
+
+				"[SkyBridge] openExternal failed",
+
+				{
+					Source: "InstallEditorAndOutput.ts:1051",
+					Tag: "sky-bridge",
+					Detail: Error instanceof Error ? Error.message : String(Error),
+				},
+			);
 
 			return false;
 		}
@@ -1179,7 +1191,17 @@ export default async (Dependencies: {
 
 			Resolve(true);
 		} catch (Error) {
-			ToMountain("sky-bridge", "[SkyBridge] openDocument failed", Error);
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
+
+				"[SkyBridge] openDocument failed",
+
+				{
+					Source: "InstallEditorAndOutput.ts:1182",
+					Tag: "sky-bridge",
+					Detail: Error instanceof Error ? Error.message : String(Error),
+				},
+			);
 
 			Resolve(false);
 		}
@@ -1925,12 +1947,16 @@ export default async (Dependencies: {
 
 				void ResolveUIRequest(RequestIdentifier, AppliedAll);
 			} catch (Error) {
-				ToMountain(
-					"sky-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					"[SkyBridge] applyEdit failed",
 
-					Error,
+					{
+						Source: "InstallEditorAndOutput.ts:1928",
+						Tag: "sky-bridge",
+						Detail: Error instanceof Error ? Error.message : String(Error),
+					},
 				);
 
 				void ResolveUIRequest(RequestIdentifier, false);
@@ -2168,12 +2194,16 @@ export default async (Dependencies: {
 				viewColumn: ViewColumn,
 			});
 		} catch (Error) {
-			ToMountain(
-				"sky-bridge",
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
 
 				"[SkyBridge] showTextDocument failed",
 
-				Error,
+				{
+					Source: "InstallEditorAndOutput.ts:2171",
+					Tag: "sky-bridge",
+					Detail: Error instanceof Error ? Error.message : String(Error),
+				},
 			);
 
 			Resolve(null);
@@ -2256,7 +2286,17 @@ export default async (Dependencies: {
 				});
 			}
 		} catch (Error) {
-			ToMountain("sky-bridge", "[SkyBridge] vscode.diff failed", Error);
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
+
+				"[SkyBridge] vscode.diff failed",
+
+				{
+					Source: "InstallEditorAndOutput.ts:2259",
+					Tag: "sky-bridge",
+					Detail: Error instanceof Error ? Error.message : String(Error),
+				},
+			);
 
 			if (RequestIdentifier) {
 				void ResolveUIRequest(RequestIdentifier, null);
@@ -2415,10 +2455,15 @@ export default async (Dependencies: {
 			}
 		});
 
-		ToMountain(
-			"output",
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
 
 			`[SkyBridge] output/append channel=${Channel} len=${Text.length}`,
+
+			{
+				Source: "InstallEditorAndOutput.ts:2418",
+				Tag: "output",
+			},
 		);
 	});
 

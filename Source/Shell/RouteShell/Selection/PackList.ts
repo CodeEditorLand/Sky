@@ -4,8 +4,10 @@
  * @module Shell/RouteShell/Selection/PackList
  */
 
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Parse the `Pack` env value into lower-case pack names. */
-export default (Env: NodeJS.ProcessEnv = process.env): string[] => {
+export default (Env: NodeJS.ProcessEnv = ReadEnvironment()): string[] => {
 	return (Env["Pack"] ?? "")
 		.split(/\s+/)
 		.map((Name) => Name.trim().toLowerCase())

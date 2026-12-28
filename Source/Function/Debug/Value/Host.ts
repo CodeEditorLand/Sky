@@ -6,7 +6,9 @@
 
 import On from "../../Shared/Value/On.js";
 
+import { ReadHost } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Host for the site URL and dev server; `HOST` env or localhost in development. */
-const Host = process.env["HOST"] ?? (On ? "http://localhost:9999" : undefined);
+const Host = ReadHost() ?? (On ? "http://localhost:9999" : undefined);
 
 export default Host;

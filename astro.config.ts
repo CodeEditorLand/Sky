@@ -38,6 +38,8 @@ import { defineConfig } from "astro/config";
 
 import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
 
+import { ReadEnvironment, ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 // Wind's single route record is a pure function of the build environment.
 // Resolve it once here and hand it to the client bundle as a literal define
 // (`__LAND_ROUTE__`), so production bundles never run `ResolveRoute`, the
@@ -95,7 +97,7 @@ const RestBundleState = ReadRestBundle();
 // The route record Wind would resolve at module load, resolved at build time.
 // Any invalid route/dimension combination now fails the build instead of the
 // first browser module evaluation.
-const BakedRoute = ResolveRoute(process.env);
+const BakedRoute = ResolveRoute(ReadEnvironment());
 
 // Compile-time renderer bridge kind: `"TauriBridge" | "gRPCBridge" |
 // "BrowserBridge"`, resolved from the same pure mapping the runtime selector
@@ -121,17 +123,17 @@ const BakedTierShim = (BakedRoute.Tiers["Shim"] ?? "None").trim() || "None";
 // functions of the build environment: baking them as literal defines lets the
 // bundler fold the inactive branches and drop the dead dynamic imports (and
 // the chunks they would have produced).
-const BakedVariant = Active(process.env);
+const BakedVariant = Active(ReadEnvironment());
 
-const BakedBundle = BundleOn(process.env);
+const BakedBundle = BundleOn(ReadEnvironment());
 
 const BakedWorkbenchType = WorkbenchTypeOf(BakedVariant);
 
 const BakedBundledVariant = RestBundleState
 	? null
-	: BundledVariantFor(BakedVariant, process.env);
+	: BundledVariantFor(BakedVariant, ReadEnvironment());
 
-const BakedPages = PagesFor(process.env);
+const BakedPages = PagesFor(ReadEnvironment());
 
 // Shell pages whose boot graph loads Wind's preload/Install, which is the only
 // code that sets `globalThis.__LAND_EXTHOST_NATIVE_RPC__ = true` at runtime.
@@ -249,13 +251,13 @@ if (!RestBundleState && UnknownPack.length > 0) {
 	);
 }
 
-const ExplicitVariant = (process.env["Variant"] ?? "").trim();
+const ExplicitVariant = (ReadEnvironmentText("Variant") ?? "").trim();
 
 if (ExplicitVariant) {
 	Canonical(ExplicitVariant);
 }
 
-const LandRoute = (process.env["LandRoute"] ?? "").trim();
+const LandRoute = (ReadEnvironmentText("LandRoute") ?? "").trim();
 
 const DerivedPack =
 	!RestBundleState && RequestedPack.length === 0 && LandRoute
@@ -1030,7 +1032,7 @@ export default defineConfig({
 			// and diagnostic keys) is generated from
 			// `Common/.../Build/Define.rs` (`ResolveDefines`) - the same table
 			// Wind's `TargetConfig` and Cocoon read.
-			...ResolveDefines(process.env),
+			...ResolveDefines(ReadEnvironment()),
 			// The build-resolved Wind route record: a static literal in the
 			// client bundle, so `WindRoute.ts` never calls `ResolveRoute()` at
 			// runtime and the resolver tables are dead-code eliminated.

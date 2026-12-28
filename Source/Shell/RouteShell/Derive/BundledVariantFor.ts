@@ -6,6 +6,8 @@
 
 import type PackName from "../Type/PackName.js";
 
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 import type Variant from "../Type/Variant.js";
 
 import ShellTable from "../Value/ShellTable.js";
@@ -26,7 +28,7 @@ import WorkbenchTypeOf from "./WorkbenchTypeOf.js";
 export default (
 	Variant: Variant = Active(),
 
-	Env: NodeJS.ProcessEnv = process.env,
+	Env: NodeJS.ProcessEnv = ReadEnvironment(),
 ): PackName | null => {
 	if (Env["Boot"] !== "true") return null;
 

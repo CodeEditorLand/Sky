@@ -178,7 +178,9 @@ import { VSCodeNotebookCell } from "@codeeditorland/common/Generated/URISchemeRe
 
 import { HostInvoke } from "../../Polyfill/Host.js";
 
-import ToMountain from "./Diagnostic.js";
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
@@ -333,10 +335,15 @@ const ReportCommentsError = (
 ): StructuredBridgeError => {
 	const Structured = NormalizeBridgeError(Error, Method);
 
-	ToMountain(
-		"sky-bridge",
+	RecordDiagnostic(
+		DiagnosticEvent.BridgeServiceCallFailed,
 
 		`comments bridge ${Method} failed: ${Structured.message}`,
+
+		{
+			Source: "InstallComments.ts:336",
+			Tag: "sky-bridge",
+		},
 	);
 
 	DispatchDOM("cel:comments:error", {

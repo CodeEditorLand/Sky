@@ -7,7 +7,7 @@
  *
  * - Registers handlers for `WebviewCreate`, `WebviewSetHTML`, `WebviewSetTitle`, `WebviewSetIconPath`, `WebviewUpdateView`, `WebviewSetOptions`, `WebviewPostMessage`, `WebviewMessage`, `WebviewRegisterView`, `WebviewUnregisterView`, `WebviewReveal`, `WebviewDispose`, `WebviewRegisterCustomEditor` and `WebviewUnregisterCustomEditor`.
  * - `WebviewCreate` reads `{ handle, viewType, title, options, iconPath, viewColumn, preserveFocus }` or positional `args`, tries `__CEL_SERVICES__.WebviewPanels.openWebview` with origin `webview-panel-${ViewType}`, the payload icon as its fourth argument and `{ group, preserveFocus }` from the payload's 0-based `viewColumn` (`-2` = beside) and `preserveFocus` as its fifth argument, stores `{ input, webview }` in `__CEL_WEBVIEW_VIEWS_BY_HANDLE__`, wires `onMessage` → `cocoon:notify` `webview.message` with the serialized message and base64 `buffers`, `onWillDispose` → `webview.dispose`, active-editor changes → `webview.viewState`, and replays pending HTML; on failure stores a placeholder `{ _isPlaceholder: true, _pendingHTML }` with `html` getter/setter.
- * - `WebviewSetHTML` relays `cel:webview:set-html`, caches HTML by viewId and handle in `__CEL_WEBVIEW_PENDING_HTML__`/`__CEL_WEBVIEW_PENDING_HTML_BY_HANDLE__`, and applies it through `ApplyHTMLToWebView` to a parked view; the first set-html logs a snapshot to `ToMountain` and `__CEL_LAST_SET_HTML_INFO__`.
+ * - `WebviewSetHTML` relays `cel:webview:set-html`, caches HTML by viewId and handle in `__CEL_WEBVIEW_PENDING_HTML__`/`__CEL_WEBVIEW_PENDING_HTML_BY_HANDLE__`, and applies it through `ApplyHTMLToWebView` to a parked view; the first set-html logs a snapshot to `RecordDiagnostic` and `__CEL_LAST_SET_HTML_INFO__`.
  * - `WebviewSetTitle` calls `WebviewInput.setWebviewTitle` when the parked entry has an input, else `webview.setTitle`; `WebviewSetIconPath` revives `{light,dark}` URIs and assigns `WebviewInput.iconPath`; `WebviewUpdateView` resolves the parked view by viewId or handle and applies `title`/`description`/`badge`; `WebviewSetOptions` applies `contentOptions` to the parked overlay webview.
  * - `WebviewPostMessage` and `WebviewMessage` resolve the target by viewId or handle, decode base64 `buffers` into ArrayBuffers, revive `$$vscode_array_buffer_reference$$` placeholders (the ext-host `serializeWebviewMessage` shape), and post the message with its transfer list into the workbench overlay webview; a JSON-string message without buffers keeps the plain `JSON.parse` fast path. `WebviewMessage` also dispatches the `cel:webview:message` DOM mirror for the legacy `{ method, panelID, params }` shape (this installer is the sole owner of the channel).
  * - `WebviewRegisterView` normalises `[handle, viewId]` and `[extensionData, viewType, options]`, registers a resolver with `__CEL_SERVICES__.WebviewViews.register(ViewID, { resolve })`, stores the resolver disposable keyed by viewId, parks the resolved `WebviewView` by viewId and handle, replays pending HTML, subscribes to the workbench `onMessage` event (falling back to `onDidReceiveMessage`) and forwards message/viewState/dispose notifications to Cocoon with base64 `buffers`, and sends `cocoon:request` `webview.resolveView` with a 10 s timeout that always resolves; `WebviewUnregisterView` disposes that resolver.
@@ -19,7 +19,7 @@
  *
  * ## Limits
  *
- * - When `openWebview` is unavailable or throws, `WebviewCreate` falls back to a non-painting placeholder `{ _isPlaceholder: true, _pendingHTML }` instead of failing the channel; the handle stays parked so later set-html/title/postMessage calls do not throw, HTML is only cached (`_pendingHTML` and the global pending-HTML maps) for a later real overlay to replay, and only the first-create `ToMountain` diagnostic reports `backedBy=placeholder`.
+ * - When `openWebview` is unavailable or throws, `WebviewCreate` falls back to a non-painting placeholder `{ _isPlaceholder: true, _pendingHTML }` instead of failing the channel; the handle stays parked so later set-html/title/postMessage calls do not throw, HTML is only cached (`_pendingHTML` and the global pending-HTML maps) for a later real overlay to replay, and only the first-create `RecordDiagnostic` diagnostic reports `backedBy=placeholder`.
  * - The serializer reviver restores panels only when `__CEL_SERVICES__.WebviewPanels.registerResolver` is exposed; the panel title/options come from the revived `WebviewInput` and the ext host still needs a registered serializer for the view type.
  * - Binary payloads rely on the base64 codec (`Buffer` when present, else `btoa`/`atob`); without either codec the binary buffers are dropped and the message still crosses as plain JSON. Webview→ext messages are serialized on the Sky side with the same `$$vscode_array_buffer_reference$$` placeholders the ext host produces, so Cocoon's `$onMessage` receives a JSON string plus real `VSBuffer` entries.
  * - `WebviewUnregisterCustomEditor` disposes every registered capability when the payload carries no view type.
@@ -27,7 +27,7 @@
  * - The custom-editor model is a lightweight Sky-side working copy, not vanilla's `MainThreadCustomEditorModel`: it mirrors edit ids and dirty/save state from Mountain's `sky://editor/apply-text-edits` metadata but does not persist backups (`canHotExit` is false), and untitled save-as depends on the workbench's own dialog before `saveCustomEditorAs` is called. When `ICustomEditorService.models` or `IUndoRedoService` is not exposed, the model/undo wiring is skipped and the corresponding workbench command has no target; the ext-host relays still carry no document text, so the `edits` array in `sky://editor/apply-text-edits` stays empty for custom editors and the extension updates its webview content over the webview channels.
  * - For custom editors, `webview.message`, `webview.viewState` and `webview.dispose` still travel through `cocoon:notify` directly (Mountain's custom-editor mirror does not track per-message traffic); only create/resolve/dispose-document/save/save-as/undo/redo/revert/dispose-edits go through Mountain's `webview.customEditor.*` effects.
  * - Custom-editor navigation/outline is duck-typed on the workbench `CustomEditorInput` (`input.outline` / `input.navigation`), because the workbench `ICustomTextEditorNavigation`/`CustomEditorOutline` classes are not exposed in `__CEL_SERVICES__` (the navigation surface is a proposed API). The reviver therefore calls the mapped Cocoon reverse routes directly through `cocoon:request` (`ExtHostCustomEditors$resolveCustomEditorOutline`, `$resolveCustomTextEditorNavigation`, `$revealCustomEditorOutlineSymbol`, `$revealCustomTextEditorRange`, `$captureCustomTextEditorViewState`, `$restoreCustomTextEditorViewState`) and `cocoon:notify` (`$releaseCustomTextEditorViewState`, `$disposeCustomTextEditorNavigation`), rather than Mountain's internal `ResolveCustomEditorOutline`/`ResolveCustomTextEditorNavigation` helpers. Mountain's `ResolveCustomEditorDetailed` still does not itself trigger outline/navigation resolution and no `webview.customEditor.*` effect/accessor exists for them; a Mountain effect (or exposing the workbench outline/navigation classes) would let those calls go through the effect dispatcher instead of the generic `cocoon:request` bridge. `captureViewState`/`restoreViewState`/`revealRange` are best-effort (the `CancellationToken` is not forwarded to Cocoon; the reverse route uses its cancellation stub) and the outline is installed only when the registration payload carries `capabilities.supportsOutline`; without that flag (or without the workbench `CustomEditorOutlineCreator` contribution) the Outline view/breadcrumbs stay empty. `input.outline`/`input.navigation` are plain properties on the workbench input, so a workbench build that freezes the input silently drops the install.
- * - Most handler failures are swallowed; diagnostic output goes through `ToMountain`.
+ * - Most handler failures are swallowed; diagnostic output goes through `RecordDiagnostic`.
  */
 
 import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
@@ -48,7 +48,9 @@ import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { SkyWebViewAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
 
-import ToMountain from "./Diagnostic.js";
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { Relay } from "./Relay.js";
 
@@ -561,12 +563,16 @@ export default async (Dependencies: {
 				command: Method,
 			});
 		} catch (Error) {
-			ToMountain(
-				"sky-bridge",
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
 
 				`[SkyBridge] ${Method} failed`,
 
-				Error,
+				{
+					Source: "InstallWebView.ts:564",
+					Tag: "sky-bridge",
+					Detail: Error instanceof Error ? Error.message : String(Error),
+				},
 			);
 
 			return undefined;
@@ -920,10 +926,15 @@ export default async (Dependencies: {
 		if (!WebViewCreateFirstLogged) {
 			WebViewCreateFirstLogged = true;
 
-			ToMountain(
-				"webview-bridge",
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
 
 				`first-create handle=${String(Handle)} viewType=${ViewType} title=${Title} backedBy=${RealOverlayWebview ? "WebviewInput" : "placeholder"}`,
+
+				{
+					Source: "InstallWebView.ts:923",
+					Tag: "webview-bridge",
+				},
 			);
 		}
 	});
@@ -1016,10 +1027,15 @@ export default async (Dependencies: {
 				/<script[^>]+src=["']([^"']+)["']/,
 			);
 
-			ToMountain(
-				"webview-bridge",
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
 
 				`first-set-html viewId=${ViewID} handle=${String(Handle)} htmlLen=${HTMLString.length} parkedViewFound=${!!ParkedView} applied=${Applied} hasRegistry=${!!Registry} hasHandleRegistry=${!!HandleRegistry} scriptSrc=${ScriptMatch?.[1] ?? "<none>"} snapshot=${JSON.stringify(Snapshot)}`,
+
+				{
+					Source: "InstallWebView.ts:1019",
+					Tag: "webview-bridge",
+				},
 			);
 
 			// Store globally so the debug server /eval can query it
@@ -1391,10 +1407,15 @@ export default async (Dependencies: {
 		if (!WebViewRegisterViewFirstLogged) {
 			WebViewRegisterViewFirstLogged = true;
 
-			ToMountain(
-				"webview-bridge",
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
 
 				`first-registerView viewId=${ViewID} handle=${String(Handle)} hasArgs=${Array.isArray(Payload?.args)} hasViewIDKey=${typeof Payload?.viewId !== "undefined"} hasServices=${typeof ReadCelService() === "object"} hasRegister=${typeof ReadCelService(CelServiceKey.WebviewViews)?.register === "function"}`,
+
+				{
+					Source: "InstallWebView.ts:1394",
+					Tag: "webview-bridge",
+				},
 			);
 		}
 
@@ -1425,10 +1446,15 @@ export default async (Dependencies: {
 				viewId: ViewID,
 			});
 		} catch (DispatchError) {
-			ToMountain(
-				"sky-bridge",
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
 
 				`webview/registerView CustomEvent dispatch failed for ${ViewID}: ${DispatchError instanceof Error ? DispatchError.message : String(DispatchError)}`,
+
+				{
+					Source: "InstallWebView.ts:1428",
+					Tag: "sky-bridge",
+				},
 			);
 		}
 
@@ -1441,10 +1467,15 @@ export default async (Dependencies: {
 			const Services: any = ReadCelService();
 
 			if (!Services?.WebviewViews?.register) {
-				ToMountain(
-					"webview-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`registerView viewId=${ViewID} handle=${Handle} hasRegister=false`,
+
+					{
+						Source: "InstallWebView.ts:1444",
+						Tag: "webview-bridge",
+					},
 				);
 
 				return;
@@ -1456,10 +1487,15 @@ export default async (Dependencies: {
 			);
 
 			if (!Accepted.Ok) {
-				ToMountain(
-					"webview-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`registerView refused viewId=${ViewID} code=${Accepted.Refusal.Code} message=${Accepted.Refusal.Message}`,
+
+					{
+						Source: "InstallWebView.ts:1459",
+						Tag: "webview-bridge",
+					},
 				);
 
 				return;
@@ -1505,10 +1541,15 @@ export default async (Dependencies: {
 							// "workbench never called us" from "workbench called
 							// us but something inside this callback errored".
 							try {
-								ToMountain(
-									"webview-bridge",
+								RecordDiagnostic(
+									DiagnosticEvent.BridgeServiceCallFailed,
 
 									`resolve-enter viewId=${ViewID} handle=${String(ViewHandle)} hasWebView=${!!WebviewView?.webview}`,
+
+									{
+										Source: "InstallWebView.ts:1508",
+										Tag: "webview-bridge",
+									},
 								);
 							} catch {
 								/* invoke may be unavailable mid-teardown */
@@ -1593,10 +1634,15 @@ export default async (Dependencies: {
 									);
 								}
 
-								ToMountain(
-									"webview-bridge",
+								RecordDiagnostic(
+									DiagnosticEvent.BridgeServiceCallFailed,
 
 									`resolve viewId=${ViewID} handle=${String(ViewHandle)} hasWebView=${!!WebviewView?.webview} replayApplied=${String(ReplayApplied)} replayLen=${PendingHTML.length}`,
+
+									{
+										Source: "InstallWebView.ts:1596",
+										Tag: "webview-bridge",
+									},
 								);
 							} catch (_e) {
 								/* ignore */
@@ -1739,10 +1785,15 @@ export default async (Dependencies: {
 											ResolveViewTimeout =
 												window.setTimeout(
 													() => {
-														ToMountain(
-															"webview-bridge",
+														RecordDiagnostic(
+															DiagnosticEvent.BridgeServiceCallFailed,
 
 															`resolveView timeout viewId=${ViewID} handle=${String(ViewHandle)} - resolving anyway; set-html will repaint`,
+
+															{
+																Source: "InstallWebView.ts:1742",
+																Tag: "webview-bridge",
+															},
 														);
 
 														TimeoutResolve();
@@ -1816,17 +1867,27 @@ export default async (Dependencies: {
 							? AwaitingRevival.has(ViewID)
 							: undefined;
 
-					ToMountain(
-						"webview-bridge",
+					RecordDiagnostic(
+						DiagnosticEvent.BridgeServiceCallFailed,
 
 						`registerView verified viewId=${ViewID} hasResolver=${String(HasResolver)} hasPending=${String(HasPending)} disposable=${typeof Disposable} resolversSize=${Resolvers?.size} awaitingSize=${AwaitingRevival?.size}`,
+
+						{
+							Source: "InstallWebView.ts:1819",
+							Tag: "webview-bridge",
+						},
 					);
 				} catch (ProbeError) {
 					try {
-						ToMountain(
-							"webview-bridge",
+						RecordDiagnostic(
+							DiagnosticEvent.BridgeServiceCallFailed,
 
 							`registerView probe-failed viewId=${ViewID} message=${String((ProbeError as any)?.message ?? ProbeError).slice(0, 200)}`,
+
+							{
+								Source: "InstallWebView.ts:1826",
+								Tag: "webview-bridge",
+							},
 						);
 					} catch {
 						/* invoke may be unavailable mid-teardown */
@@ -1843,10 +1904,15 @@ export default async (Dependencies: {
 				const Message =
 					(RegisterError as any)?.message ?? String(RegisterError);
 
-				ToMountain(
-					"webview-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`registerView error viewId=${ViewID} message=${String(Message).slice(0, 200)}`,
+
+					{
+						Source: "InstallWebView.ts:1846",
+						Tag: "webview-bridge",
+					},
 				);
 			} catch {
 				/* invoke may be unavailable mid-teardown */
@@ -3603,10 +3669,15 @@ export default async (Dependencies: {
 		);
 
 		if (!Accepted.Ok) {
-			ToMountain(
-				"webview-bridge",
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
 
 				`registerSerializer refused viewType=${ViewType} code=${Accepted.Refusal.Code} message=${Accepted.Refusal.Message}`,
+
+				{
+					Source: "InstallWebView.ts:3606",
+					Tag: "webview-bridge",
+				},
 			);
 
 			return;
@@ -3629,10 +3700,15 @@ export default async (Dependencies: {
 				!WebviewPanels ||
 				typeof WebviewPanels.registerResolver !== "function"
 			) {
-				ToMountain(
-					"webview-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`registerSerializer viewType=${ViewType} hasRegisterResolver=false`,
+
+					{
+						Source: "InstallWebView.ts:3632",
+						Tag: "webview-bridge",
+					},
 				);
 
 				return;
@@ -3809,10 +3885,15 @@ export default async (Dependencies: {
 							},
 						)) === undefined
 					) {
-						ToMountain(
-							"webview-bridge",
+						RecordDiagnostic(
+							DiagnosticEvent.BridgeServiceCallFailed,
 
 							`deserialize failed viewType=${ExternalViewType} handle=${Handle}`,
+
+							{
+								Source: "InstallWebView.ts:3812",
+								Tag: "webview-bridge",
+							},
 						);
 
 						HandleRegistry.delete(Handle);
@@ -3835,13 +3916,18 @@ export default async (Dependencies: {
 			}
 		} catch (Error) {
 			try {
-				ToMountain(
-					"webview-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`registerSerializer failed viewType=${ViewType} message=${
 						(Error as { message?: string })?.message ??
 						String(Error)
 					}`,
+
+					{
+						Source: "InstallWebView.ts:3838",
+						Tag: "webview-bridge",
+					},
 				);
 			} catch {}
 		}

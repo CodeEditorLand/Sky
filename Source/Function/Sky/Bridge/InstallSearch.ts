@@ -21,7 +21,7 @@
  * - `FoldersFromQuery` extracts every folder query; a multi-root query fans out one `search:findFiles` call per folder and merges the results. A single query with no folder query walks every workspace folder. A query with more than one folder is not atomic: one folder's failure is logged and the other folders' results still return.
  * - `fileSearch` sends one `search:findFiles` call per include glob per folder: a typed `filePattern` becomes one recursive glob (`**` root plus `*<pattern>*`), while an empty `filePattern` fans out over every `includePattern` key (or `**` when there are none). Mountain accepts one glob per call, so a multi-glob query is N×M calls and is not atomic: a failed call is logged and the other calls' results still return; `textSearch` forwards every include/exclude pattern key as an array.
  * - When `URI` is unavailable, `MakeFileURI` returns a POJO without `.with()`, which the workbench dedup path will reject.
- * - IPC errors are reported through `ToMountain` and return empty results rather than throwing.
+ * - IPC errors are reported through `RecordDiagnostic` and return empty results rather than throwing.
  * - AI settings-search provider state is tracked by count only; a providerRegistered event that arrives before `__CEL_SERVICES__.AISettingsSearch` is retried on workbench readiness events (`cel:services-ready` / `cel:workbench-ready`). Cancellation stops Mountain's provider fan-out between providers and aborts the in-flight provider call: the `{ cancel: true, searchID }` dispatch wakes a per-search watch signal that Mountain's `StartAISettingsSearch` passes to Vine's `SendRequest::Cancellable`, which sends `CancelOperation` for the request id; the `token` passed to Cocoon's `ExtHostAiSettingsSearch$startSearch` is the request-scoped `CancellationTokenStub`, so the ext-host token fires and the provider search stops. Results already streaming are still fed to `handleSearchResult`.
  */
 
@@ -34,7 +34,9 @@ import {
 	type CancellationTokenLike,
 } from "./Correlation.js";
 
-import ToMountain from "./Diagnostic.js";
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import NormalizeBridgeError, {
 	type StructuredBridgeError,
@@ -110,10 +112,15 @@ const ReportAISettingsError = (
 ): StructuredBridgeError => {
 	const Structured = NormalizeBridgeError(Error, Method);
 
-	ToMountain(
-		"sky-bridge",
+	RecordDiagnostic(
+		DiagnosticEvent.BridgeServiceCallFailed,
 
 		`[SkyBridge] ${Method} failed: ${Structured.message}`,
+
+		{
+			Source: "InstallSearch.ts:113",
+			Tag: "sky-bridge",
+		},
 	);
 
 	try {
@@ -488,10 +495,15 @@ export default async (Dependencies: {
 
 								return Array.isArray(Files) ? Files : [];
 							} catch (Error) {
-								ToMountain(
-									"sky-bridge",
+								RecordDiagnostic(
+									DiagnosticEvent.BridgeServiceCallFailed,
 
 									`fileSearch failed: ${Error instanceof globalThis.Error ? Error.message : String(Error)}`,
+
+									{
+										Source: "InstallSearch.ts:491",
+										Tag: "sky-bridge",
+									},
 								);
 
 								return [];
@@ -532,10 +544,15 @@ export default async (Dependencies: {
 					results: Results,
 				};
 			} catch (Error) {
-				ToMountain(
-					"sky-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`fileSearch failed: ${Error instanceof globalThis.Error ? Error.message : String(Error)}`,
+
+					{
+						Source: "InstallSearch.ts:535",
+						Tag: "sky-bridge",
+					},
 				);
 
 				return { limitHit: false, messages: [], results: [] };
@@ -590,10 +607,15 @@ export default async (Dependencies: {
 						try {
 							OnProgress?.(MatchFromHit(Hit));
 						} catch (ProgressErr) {
-							ToMountain(
-								"sky-bridge",
+							RecordDiagnostic(
+								DiagnosticEvent.BridgeServiceCallFailed,
 
 								`OnProgress threw on progress file ${Hit?.resource}: ${ProgressErr instanceof Error ? ProgressErr.message : String(ProgressErr)}`,
+
+								{
+									Source: "InstallSearch.ts:593",
+									Tag: "sky-bridge",
+								},
 							);
 						}
 					}
@@ -654,10 +676,15 @@ export default async (Dependencies: {
 
 							OnProgressCalled++;
 						} catch (ProgressErr) {
-							ToMountain(
-								"sky-bridge",
+							RecordDiagnostic(
+								DiagnosticEvent.BridgeServiceCallFailed,
 
 								`OnProgress threw on file ${(Hit as any)?.resource}: ${ProgressErr instanceof Error ? ProgressErr.message : String(ProgressErr)}`,
+
+								{
+									Source: "InstallSearch.ts:657",
+									Tag: "sky-bridge",
+								},
 							);
 						}
 					}
@@ -677,10 +704,15 @@ export default async (Dependencies: {
 					results: Results,
 				};
 			} catch (Error) {
-				ToMountain(
-					"sky-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`textSearch failed: ${Error instanceof globalThis.Error ? Error.message : String(Error)}`,
+
+					{
+						Source: "InstallSearch.ts:680",
+						Tag: "sky-bridge",
+					},
 				);
 
 				return { limitHit: false, messages: [], results: [] };

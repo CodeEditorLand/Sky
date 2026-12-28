@@ -8,6 +8,8 @@ import { existsSync } from "node:fs";
 
 import { isAbsolute, resolve } from "node:path";
 
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /**
  * Read the manifest path from the environment, or `null` when unset. A
  * relative path is tried against the current directory first (Sky's package
@@ -15,7 +17,7 @@ import { isAbsolute, resolve } from "node:path";
  * (`../../`), because Maintain may pass either spelling.
  */
 export default (
-	Env: Readonly<Record<string, string | undefined>> = process.env,
+	Env: Readonly<Record<string, string | undefined>> = ReadEnvironment(),
 ): string | null => {
 	const Raw = (Env["LAND_REST_BUNDLE_MANIFEST"] ?? "").trim();
 

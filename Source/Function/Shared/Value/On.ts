@@ -8,19 +8,21 @@
  * - `On`: `true` for development/debug builds, `false` for release builds. The
  *   bundler's compile-time `__DEV__` define (resolved by `ResolveDefines` from
  *   `Common/.../Build/Define`) is the primary source, so every `On` branch in a
- *   built page/component folds to a literal and the `process.env` fallback is
+ *   built page/component folds to a literal and the process-environment fallback is
  *   dead-code eliminated.
  * - When the module is evaluated in Node without the define (Astro config load,
- *   unit tests), `On` falls back to `process.env["__DEV__"] === "true"`, the
+ *   unit tests), `On` falls back to `__DEV__ === "true"` in the process environment, the
  *   value Maintain's Pages provider exports to the build.
  */
 
 declare const __DEV__: boolean | undefined;
 
+import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /** Development/debug flag from the build's `__DEV__` define. */
 const On: boolean =
 	typeof __DEV__ !== "undefined"
 		? __DEV__
-		: process.env["__DEV__"] === "true";
+		: ReadEnvironmentText("__DEV__") === "true";
 
 export default On;

@@ -12,8 +12,8 @@
  *
  * ## Limits
  *
- * - A missing `CommandRegistry` or empty id skips registration; failures are reported with `ToMountain` and do not throw.
- * - A fire-and-forget execute has no completion channel; failures are reported with `ToMountain` only. A round-trip command failure is reported with `ToMountain` and resolves `null`, because `ResolveUIRequest` carries only a result value.
+ * - A missing `CommandRegistry` or empty id skips registration; failures are reported with `RecordDiagnostic` and do not throw.
+ * - A fire-and-forget execute has no completion channel; failures are reported with `RecordDiagnostic` only. A round-trip command failure is reported with `RecordDiagnostic` and resolves `null`, because `ResolveUIRequest` carries only a result value.
  * - `RegisteredCommands` is per-install state; a second install starts empty.
  *
  * Because: batch registration avoids saturating Tauri's shared WKWebView IPC channel, where a per-command emit queued behind 1000+ register events.
@@ -29,7 +29,9 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { SkyCommandsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
 
-import ToMountain from "./Diagnostic.js";
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { CelServiceKey } from "./Services.Registry.js";
 
@@ -106,14 +108,16 @@ const SerializeCommandResult = (ID: string, Value: unknown): unknown => {
 
 		return Decoded.Value;
 	} catch (Error) {
-		ToMountain(
-			"sky-bridge",
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
 
 			"[SkyBridge] command result is not serializable",
 
-			ID,
-
-			Error,
+			{
+				Source: "InstallCommands.ts:109",
+				Tag: "sky-bridge",
+				Detail: [ID, Error].map((Each) => (Each instanceof Error ? Each.message : String(Each))).join(" | "),
+			},
 		);
 
 		return null;
@@ -227,12 +231,16 @@ export default async (Dependencies: {
 			}
 
 			if (!Services?.Commands) {
-				ToMountain(
-					"sky-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					"[SkyBridge] command execute: Commands service unavailable",
 
-					ID,
+					{
+						Source: "InstallCommands.ts:230",
+						Tag: "sky-bridge",
+						Detail: ID instanceof Error ? ID.message : String(ID),
+					},
 				);
 
 				if (RequestIdentifier)
@@ -270,14 +278,16 @@ export default async (Dependencies: {
 					);
 				}
 			} catch (Error) {
-				ToMountain(
-					"sky-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					"[SkyBridge] command execute failed",
 
-					ID,
-
-					Error,
+					{
+						Source: "InstallCommands.ts:273",
+						Tag: "sky-bridge",
+						Detail: [ID, Error].map((Each) => (Each instanceof Error ? Each.message : String(Each))).join(" | "),
+					},
 				);
 
 				if (RequestIdentifier) {
@@ -297,12 +307,16 @@ export default async (Dependencies: {
 		const Services = GetServices();
 
 		if (!Services?.CommandRegistry) {
-			ToMountain(
-				"sky-bridge",
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
 
 				"[SkyBridge] command register: CommandRegistry service unavailable",
 
-				String(Entry?.id ?? Entry?.commandID ?? ""),
+				{
+					Source: "InstallCommands.ts:300",
+					Tag: "sky-bridge",
+					Detail: String(Entry?.id ?? Entry?.commandID ?? "") instanceof Error ? String(Entry?.id ?? Entry?.commandID ?? "").message : String(String(Entry?.id ?? Entry?.commandID ?? "")),
+				},
 			);
 
 			return;
@@ -328,14 +342,16 @@ export default async (Dependencies: {
 
 			RegisteredCommands.set(ID, Disposable);
 		} catch (Error) {
-			ToMountain(
-				"sky-bridge",
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
 
 				"[SkyBridge] command register failed",
 
-				ID,
-
-				Error,
+				{
+					Source: "InstallCommands.ts:331",
+					Tag: "sky-bridge",
+					Detail: [ID, Error].map((Each) => (Each instanceof Error ? Each.message : String(Each))).join(" | "),
+				},
 			);
 		}
 	};

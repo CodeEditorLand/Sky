@@ -8,6 +8,8 @@ import { readFileSync } from "node:fs";
 
 import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
 
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 import type RestBundleManifest from "../Type/Manifest.js";
 
 import Fail from "./Fail.js";
@@ -18,7 +20,7 @@ import ValidateRestBundleManifest from "./ValidateRestBundleManifest.js";
 
 /** Read and validate the manifest; returns `null` in modules mode (env unset). */
 export default (
-	Env: Readonly<Record<string, string | undefined>> = process.env,
+	Env: Readonly<Record<string, string | undefined>> = ReadEnvironment(),
 ): RestBundleManifest | null => {
 	const ManifestPath = RestBundleManifestPath(Env);
 

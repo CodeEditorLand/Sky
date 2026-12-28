@@ -200,7 +200,9 @@ import {
 	type SkyLanguageFeatureRegistryKey,
 } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
 
-import ToMountain from "./Diagnostic.js";
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { OnServicesReady } from "./ServiceReadiness.js";
 
@@ -3783,10 +3785,15 @@ export default async (Dependencies: {
 				);
 
 			if (!Accepted.Ok) {
-				ToMountain(
-					"language-features",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`provider registration refused key=${RegistryKey} code=${Accepted.Refusal.Code} message=${Accepted.Refusal.Message}`,
+
+					{
+						Source: "InstallLanguageFeatures.ts:3786",
+						Tag: "language-features",
+					},
 				);
 
 				return;
@@ -3845,10 +3852,15 @@ export default async (Dependencies: {
 				);
 
 			if (!Accepted.Ok) {
-				ToMountain(
-					"language-features",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					`provider registration refused key=${RegistryKey} code=${Accepted.Refusal.Code} message=${Accepted.Refusal.Message}`,
+
+					{
+						Source: "InstallLanguageFeatures.ts:3848",
+						Tag: "language-features",
+					},
 				);
 
 				return;

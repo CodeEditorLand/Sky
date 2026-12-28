@@ -6,6 +6,8 @@
 
 import { ResolveRoute } from "@codeeditorland/wind/Target/Configuration/Route.js";
 
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 import ShellForRoute from "../Derive/ShellForRoute.js";
 
 import type Variant from "../Type/Variant.js";
@@ -17,7 +19,7 @@ import Canonical from "./Canonical.js";
  * Wind `LandRoute` (route id or preset), else `Mountain`/`Electron`/
  * `BrowserProxy` profile flags, else `Browser`.
  */
-export default (Env: NodeJS.ProcessEnv = process.env): Variant => {
+export default (Env: NodeJS.ProcessEnv = ReadEnvironment()): Variant => {
 	const Explicit = (Env["Variant"] ?? "").trim();
 
 	if (Explicit) return Canonical(Explicit);

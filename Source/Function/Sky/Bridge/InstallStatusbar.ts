@@ -9,13 +9,15 @@
  *
  * ## Limits
  *
- * - A missing `Statusbar` service or empty id is a silent no-op for messages; `addEntry`/`update` throws are reported with `ToMountain`.
+ * - A missing `Statusbar` service or empty id is a silent no-op for messages; `addEntry`/`update` throws are reported with `RecordDiagnostic`.
  * - Entry payloads are intentionally dropped by the workbench path; they remain observable only as `cel:statusbar:*` DOM events.
  * - `$(icon)` markers in message text are passed through unchanged; the workbench paints them through `renderLabelWithIcons`.
  */
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import ToMountain from "./Diagnostic.js";
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 /** One statusbar entry in workbench shape. */
 type StatusbarEntry = {
@@ -158,14 +160,16 @@ export default async (Dependencies: {
 			try {
 				Existing.Accessor.update(Entry);
 			} catch (Error) {
-				ToMountain(
-					"sky-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					"[SkyBridge] statusbar message update failed",
 
-					ID,
-
-					Error,
+					{
+						Source: "InstallStatusbar.ts:161",
+						Tag: "sky-bridge",
+						Detail: [ID, Error].map((Each) => (Each instanceof Error ? Each.message : String(Each))).join(" | "),
+					},
 				);
 			}
 
@@ -186,14 +190,16 @@ export default async (Dependencies: {
 
 				MessageAccessors.set(ID, { Accessor });
 			} catch (Error) {
-				ToMountain(
-					"sky-bridge",
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
 					"[SkyBridge] statusbar message addEntry failed",
 
-					ID,
-
-					Error,
+					{
+						Source: "InstallStatusbar.ts:189",
+						Tag: "sky-bridge",
+						Detail: [ID, Error].map((Each) => (Each instanceof Error ? Each.message : String(Each))).join(" | "),
+					},
 				);
 
 				return;

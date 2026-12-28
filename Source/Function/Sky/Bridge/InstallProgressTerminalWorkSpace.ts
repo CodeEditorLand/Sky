@@ -278,6 +278,15 @@ interface TerminalProfileServiceLike {
 }
 
 /** Register the progress, terminal and workspace handlers on the shared Sky bridge. */
+/**
+ * Upstream `MainThreadTerminalService` receives raw ext-host terminal frames
+ * via Cocoon's reply relay and owns extension terminals, profile/completion/
+ * quick-fix providers and shell-integration forwarding. Sky keeps the DOM
+ * `cel:terminal:*` relays and Mountain-native default profile path, but does
+ * not create a second workbench terminal instance or provider.
+ */
+const NativeTerminalStockOwnsExtHost = true;
+
 export default async (Dependencies: {
 	Register: (
 		Channel: string,
@@ -821,6 +830,8 @@ export default async (Dependencies: {
 	 * DTOs to workbench links whose `activate` sends `$activateLink`.
 	 */
 	const RegisterTerminalLinkProvider = (): void => {
+		if (NativeTerminalStockOwnsExtHost) return;
+
 		try {
 			const Service = (globalThis as any).__CEL_SERVICES__
 				?.TerminalLinkProvider as
@@ -936,6 +947,8 @@ export default async (Dependencies: {
 
 		triggerCharacters?: unknown;
 	}): void => {
+		if (NativeTerminalStockOwnsExtHost) return;
+
 		const Key = `completion:${Entry.providerId}`;
 
 		try {
@@ -1108,6 +1121,8 @@ export default async (Dependencies: {
 
 		extensionId?: string;
 	}): void => {
+		if (NativeTerminalStockOwnsExtHost) return;
+
 		const Key = `quickFix:${Entry.providerId}`;
 
 		try {
@@ -1268,6 +1283,8 @@ export default async (Dependencies: {
 
 		extensionId?: string;
 	}): void => {
+		if (NativeTerminalStockOwnsExtHost) return;
+
 		const Key = `profile:${Entry.providerId}`;
 
 		try {
@@ -1356,6 +1373,8 @@ export default async (Dependencies: {
 
 		title?: string;
 	}): void => {
+		if (NativeTerminalStockOwnsExtHost) return;
+
 		const Key = `profile:${Entry.providerId}`;
 
 		if (ProfileEntries.has(Key)) return;
@@ -2188,6 +2207,8 @@ export default async (Dependencies: {
 
 		IsExtensionPTY: boolean,
 	): void => {
+		if (NativeTerminalStockOwnsExtHost) return;
+
 		try {
 			const TerminalSvc = (globalThis as any).__CEL_SERVICES__
 				?.Terminal as TerminalServiceLike | undefined;
@@ -2738,6 +2759,14 @@ export default async (Dependencies: {
 
 	await Register(SkyEvent.TerminalData, (Raw: unknown) => {
 		const { id, data } = Raw as { id: number; data?: string };
+
+		if (NativeTerminalStockOwnsExtHost) {
+			// Keep the DOM diagnostic relay; the stock terminal owns output
+			// painting and shell-integration reverse callbacks.
+			TerminalDispatch("cel:terminal:data")({ data, id });
+
+			return;
+		}
 
 		const NumericID = Number(id);
 

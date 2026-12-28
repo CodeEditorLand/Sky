@@ -1,0 +1,87 @@
+{
+  "Schema": "Land.Certificate/1",
+  "Machine": "land-derivation/1",
+  "Domain": "Maintain.Contract.CrossLanguage",
+  "Generator": "Maintain Contract CrossLanguage",
+  "Version": "cross-language/1",
+  "Input": "97cd03566e1cb7854a77e61a11238c21e6736b6d73097b4bc98a4765dcfcc778",
+  "Key": "97cd03566e1cb7854a77e61a11238c21e6736b6d73097b4bc98a4765dcfcc778",
+  "Dependencies": [],
+  "Stages": [],
+  "Inputs": [
+    {
+      "Path": "Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
+      "Kind": "File",
+      "SHA256": "09290a90249789825d352578d19b153b6db48c3e3744df71abd366f3f3fe02a6",
+      "Bytes": 216506
+    },
+    {
+      "Path": "Dependency/Microsoft/Dependency/Editor/src/vs/platform/accessibility/common/accessibility.ts",
+      "Kind": "File",
+      "SHA256": "a6c75af1908277b1c1a11abc4d12a24d7b551891b08f9c3ab71100424141825c",
+      "Bytes": 2111
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Storage/DTO/StorageEntry.rs",
+      "Kind": "File",
+      "SHA256": "e0fe3e387680cf3cd81d16cba3504db5cad4aad117e4d2fcce60ac6775225561",
+      "Bytes": 360
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Services/Project/Storage/DTO/StorageChangeEvent.rs",
+      "Kind": "File",
+      "SHA256": "3e6435a06239824b9afc8d36bf69ca8babfb80931966ebf25550cbd41e45b82a",
+      "Bytes": 448
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/Fn.rs",
+      "Kind": "File",
+      "SHA256": "6bf1ec764cc9b9ca434ca24188cfc8dd1f3f3d0635435f111bbd25cff82acc8c",
+      "Bytes": 21350
+    }
+  ],
+  "Outputs": [
+    {
+      "Path": "Element/Sky/Source/Generated/Contract/CrossLanguage.ts",
+      "Kind": "File",
+      "SHA256": "bf1518670edc4d229d140525a8f1d347e224f16ad768dbc3620e205a85e34108",
+      "Bytes": 26907,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Common/Configuration/Source/Generated/Contract/CrossLanguage.rs",
+      "Kind": "File",
+      "SHA256": "82d4014deb8eb76eab60caf58393990c79e4020fa3e9e2cd7c46d3e086bf8ec4",
+      "Bytes": 8818,
+      "Policy": "CheckedIn"
+    }
+  ],
+  "Findings": [],
+  "Invariants": [
+    {
+      "ID": "Schema",
+      "Ok": true,
+      "Detail": "Land.CrossLanguage/1"
+    },
+    {
+      "ID": "Types",
+      "Ok": true,
+      "Detail": "types=11 contracts=3"
+    },
+    {
+      "ID": "Checks",
+      "Ok": true,
+      "Detail": "pass=11 errors=0 warnings=0"
+    }
+  ],
+  "Regen": "cargo run -q -p Maintain -- Contract",
+  "Policy": "CheckedIn",
+  "Metadata": {
+    "Checks": 11,
+    "Contracts": 3,
+    "Errors": 0,
+    "Pins": 10,
+    "Schema": "Land.CrossLanguage/1",
+    "Types": 11
+  }
+}

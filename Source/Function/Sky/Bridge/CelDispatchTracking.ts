@@ -16,7 +16,7 @@
  */
 import RecordDiagnostic, {
 	DiagnosticEvent,
-} from "../../../../../Common/TypeScript/Function/RecordDiagnostic.js";
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 /** The invoke shape this tracker uses to report a dispatch line. */
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
@@ -25,10 +25,12 @@ type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 export default (
 	Invoke: Invoke,
 ): {
+
 	HasConsumer: (DOMEvent: string) => boolean;
 
 	Log: (DOMEvent: string, HasConsumer: boolean) => void;
 } => {
+
 	const Consumers = new Set<string>();
 
 	const HasDOM =

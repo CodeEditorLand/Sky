@@ -12,6 +12,7 @@ import type RestBundleVariant from "./Variant.js";
 
 /** Resolved build-time and runtime facts for one manifest. */
 export default interface RestBundleRuntimeInfo {
+
 	/** Directory the manifest's files live in. */
 	readonly Directory: string;
 

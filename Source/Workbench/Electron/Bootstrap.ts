@@ -21,8 +21,10 @@
 import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
 
 if (import.meta.env.Render === "false") {
+
 	performance.mark(TelemetryEvents.MarkBootstrapSkippedWindDisabled);
 } else {
+
 	try {
 		performance.mark(TelemetryEvents.MarkBootstrapStart);
 

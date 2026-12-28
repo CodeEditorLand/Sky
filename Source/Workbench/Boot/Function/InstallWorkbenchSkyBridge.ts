@@ -27,6 +27,7 @@ export default async (
 	TimeoutMs = ResolveOperationClass("Boot.ServiceReadiness")
 		.TimeoutMilliseconds,
 ): Promise<void> => {
+
 	await InstallWorkbenchHost();
 
 	const Host = ResolveInstalledHost();

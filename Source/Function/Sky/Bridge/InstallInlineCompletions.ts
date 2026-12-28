@@ -39,6 +39,7 @@ export default async (Dependencies: {
 
 	RegisterCleanup?: (Cleanup: () => void) => void;
 }): Promise<void> => {
+
 	const { GetServices, Invoke, RegisterCleanup } = Dependencies;
 
 	/** Stock `MainThreadLanguageFeatures` owns inline completions under native RPC. */
@@ -147,6 +148,7 @@ export default async (Dependencies: {
 		if (typeof Item?.pid === "number") return Item.pid;
 
 		const First = Array.isArray(Completions?.items)
+
 			? Completions.items[0]
 			: undefined;
 
@@ -223,6 +225,7 @@ export default async (Dependencies: {
 					requestId: RequestID,
 
 					selectedSuggestionInfo: (Context as any)
+
 						?.selectedSuggestionInfo,
 
 					triggerKind: (Context as any)?.triggerKind ?? 0,
@@ -274,6 +277,7 @@ export default async (Dependencies: {
 
 							keepOnSelectionChange?: boolean;
 					  }
+
 					| null
 					| undefined;
 
@@ -282,7 +286,9 @@ export default async (Dependencies: {
 				}
 
 				const RawItems = Array.isArray(Response?.items)
+
 					? (Response!.items as any[])
+
 					: [];
 
 				const Mapped = RawItems.map((Item: any) => {
@@ -300,6 +306,7 @@ export default async (Dependencies: {
 					const InsertText =
 						Item?.isSnippet === true
 							? { snippet: RawText }
+
 							: RawText;
 
 					return {

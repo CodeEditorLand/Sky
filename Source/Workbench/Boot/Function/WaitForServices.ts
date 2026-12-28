@@ -23,6 +23,7 @@ export default (
 
 	Clock: Clock = SystemClock,
 ): Promise<boolean> => {
+
 	/** Whether the workbench accessor has populated the service bag. */
 	const ServicesReady = (): boolean => {
 		try {

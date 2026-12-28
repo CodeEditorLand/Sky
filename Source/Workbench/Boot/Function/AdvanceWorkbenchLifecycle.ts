@@ -30,6 +30,7 @@ export default async (
 
 	Clock: Clock = SystemClock,
 ): Promise<void> => {
+
 	await InstallWorkbenchHost();
 
 	const Invoke = await WaitForHostInvoke(TimeoutMs, 25, Clock);

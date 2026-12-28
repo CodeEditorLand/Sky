@@ -6,6 +6,7 @@
 
 /** Minimal event-target stand-in with listener bookkeeping. */
 type FakeEventTarget = {
+
 	addEventListener: (
 		Type: string,
 
@@ -23,6 +24,7 @@ type FakeEventTarget = {
 
 	Listeners: Map<
 		string,
+
 		Array<{ Handler: (Event: any) => void; Once: boolean }>
 	>;
 };

@@ -27,6 +27,7 @@ import { SkyChannels } from "../Generated/SkyChannels.js";
 /** Sky channels emitted through dynamic helpers with no `SkyEvent` variant. */
 const NonDispatchChannels: ReadonlySet<string> = new Set([
 	"sky://test/emit-failure-diagnostics",
+
 	"sky://test/emit-success-diagnostics",
 ]);
 

@@ -8,6 +8,7 @@ import type CancellationTokenLike from "./CancellationTokenLike.js";
 
 /** Where a caller's abandonment can come from. */
 type Cancellation = {
+
 	readonly Signal?: AbortSignal;
 
 	readonly Token?: CancellationTokenLike;

@@ -37,7 +37,9 @@ describe("SkyChannels DispatchGraph consumption", () => {
 	it("keys every SkyEvent dispatch row by its channel wire", () => {
 		for (const [Wire, Row] of SkyChannelDispatchRows) {
 			expect(Row.Key).toBe(`SkyEvent/${Wire}`);
+
 			expect(Row.Method).toBe(Wire);
+
 			expect(HasSkyChannelDispatchRow(Wire)).toBe(true);
 		}
 	});
@@ -46,9 +48,11 @@ describe("SkyChannels DispatchGraph consumption", () => {
 		expect(
 			HasSkyChannelDispatchRow("sky://test/emit-failure-diagnostics"),
 		).toBe(true);
+
 		expect(
 			HasSkyChannelDispatchRow("sky://test/emit-success-diagnostics"),
 		).toBe(true);
+
 		expect(HasSkyChannelDispatchRow("sky://missing/channel")).toBe(false);
 	});
 });

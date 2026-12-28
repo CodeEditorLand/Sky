@@ -36,6 +36,7 @@ const Install = async (
 
 	Options: { Services?: boolean; RejectInvoke?: boolean } = {},
 ) => {
+
 	let Handler: ((Payload: any) => void) | undefined;
 
 	const Invoke = vi.fn(async () => {
@@ -89,6 +90,7 @@ const Install = async (
 };
 
 const Features = {
+
 	elevation: false,
 
 	privacyOptions: [{ id: "private", label: "Private" }],
@@ -97,6 +99,7 @@ const Features = {
 };
 
 const ExtHostTunnel = {
+
 	localAddress: "http://127.0.0.1:4100",
 
 	privacy: "private",

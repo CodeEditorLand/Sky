@@ -12,9 +12,11 @@ import type ShellRow from "../Type/ShellRow.js";
 
 /** Whether a shell row's shape validates against Wind's route invariants. */
 export default (Row: ShellRow): string[] => {
+
 	const Entry = RouteCatalog[Row.RouteID];
 
 	if (Entry === undefined)
+
 		return [`RouteShell: unknown RouteID ${Row.RouteID}`];
 
 	const Axes = {

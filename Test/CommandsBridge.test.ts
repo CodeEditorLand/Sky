@@ -34,6 +34,7 @@ import InstallCommands from "../Source/Function/Sky/Bridge/InstallCommands.js";
 import { CreateFakeBridge, Flush, InstallFakeServices } from "./FakeBridge.js";
 
 const Global = globalThis as unknown as {
+
 	__LAND_EXTHOST_NATIVE_RPC__?: unknown;
 };
 
@@ -41,7 +42,9 @@ const OriginalNativeRPC = Global.__LAND_EXTHOST_NATIVE_RPC__;
 
 afterEach(() => {
 	if (OriginalNativeRPC === undefined)
+
 		delete Global.__LAND_EXTHOST_NATIVE_RPC__;
+
 	else Global.__LAND_EXTHOST_NATIVE_RPC__ = OriginalNativeRPC;
 });
 
@@ -50,7 +53,9 @@ const Install = async (
 
 	NativeRPC = false,
 ) => {
+
 	if (NativeRPC) Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
+
 	else delete Global.__LAND_EXTHOST_NATIVE_RPC__;
 
 	InstallFakeServices(Services);

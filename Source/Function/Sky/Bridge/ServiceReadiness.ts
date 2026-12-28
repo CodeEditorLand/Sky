@@ -34,6 +34,7 @@ import RecordDiagnostic, {
 
 /** Minimal event target the readiness helpers subscribe to (`window` or `globalThis`). */
 export type ReadyEventTarget = {
+
 	addEventListener: (
 		Type: string,
 
@@ -60,6 +61,7 @@ export const READY_EVENTS: readonly string[] = Object.freeze([
 
 /** Resolve the event target that carries the readiness events. */
 const ResolveReadyTarget = (Explicit?: ReadyEventTarget | null): any => {
+
 	if (Explicit) return Explicit;
 
 	try {
@@ -88,6 +90,7 @@ const ResolveReadyTarget = (Explicit?: ReadyEventTarget | null): any => {
 
 /** Return true when every named service key holds a non-nullish value. */
 export const ServicesHave = (Services: unknown, ...Keys: string[]): boolean => {
+
 	if (!Services || typeof Services !== "object") return false;
 
 	for (const Key of Keys) {
@@ -107,6 +110,7 @@ export type QueueOverflow = "DropOldest" | "DropNewest";
 
 /** Typed counter snapshot for one service gate (monotonic except `Pending`). */
 export interface ServiceGateStats {
+
 	/** Calls currently waiting in the queue. */
 	readonly Pending: number;
 
@@ -137,6 +141,7 @@ export interface ServiceGateStats {
 
 /** Options for `CreateServiceGate`. */
 export interface ServiceGateOptions<T = any> {
+
 	/** Read the live services bag at readiness-check time. */
 	GetServices: () => T | null | undefined;
 
@@ -170,6 +175,7 @@ export interface ServiceGateOptions<T = any> {
 
 /** Handle returned by `CreateServiceGate`. */
 export interface ServiceGate<T = any> {
+
 	/** True when the gate's readiness predicate currently passes. */
 	IsReady(): boolean;
 
@@ -202,6 +208,7 @@ let PagehideArmed = false;
 
 /** Dispose every live service gate. */
 export const DisposeServiceGates = (): void => {
+
 	for (const Gate of [...ActiveGates]) {
 		try {
 			Gate.Dispose();
@@ -215,6 +222,7 @@ export const DisposeServiceGates = (): void => {
 
 /** Arm the one-shot `pagehide` cleanup for gates. */
 const ArmPagehideCleanup = (): void => {
+
 	if (PagehideArmed) return;
 
 	const Target = ResolveReadyTarget();
@@ -246,6 +254,7 @@ const ArmPagehideCleanup = (): void => {
 export const CreateServiceGate = <T = any>(
 	Options: ServiceGateOptions<T>,
 ): ServiceGate<T> => {
+
 	const Requires = Options.Requires ?? [];
 
 	const Inner = CreateReadinessGate<T>({
@@ -332,6 +341,7 @@ export const CreateServiceGate = <T = any>(
 
 /** Options for `WaitForServices`. */
 export interface WaitForServicesOptions<T = any, R = T> {
+
 	/** Read the live services bag. */
 	GetServices: () => T | null | undefined;
 
@@ -364,6 +374,7 @@ export interface WaitForServicesOptions<T = any, R = T> {
 export const WaitForServices = async <T = any, R = T>(
 	Options: WaitForServicesOptions<T, R>,
 ): Promise<R | undefined> => {
+
 	return await WaitForReadiness<T, R>({
 		Clock: Options.Clock,
 
@@ -408,6 +419,7 @@ export const WaitForServices = async <T = any, R = T>(
 
 /** Options for `CreateKeyedRetryQueue`. */
 export interface KeyedRetryQueueOptions<Value = any> {
+
 	/** Apply one entry; return `true` when it can be dropped from the queue. */
 	TryApply: (Key: string, Value: Value) => boolean;
 
@@ -435,6 +447,7 @@ export interface KeyedRetryQueueOptions<Value = any> {
 
 /** Typed counter snapshot for one keyed retry queue (monotonic except `Pending`). */
 export interface KeyedRetryQueueStats {
+
 	/** Values currently waiting in the queue. */
 	readonly Pending: number;
 
@@ -465,6 +478,7 @@ export interface KeyedRetryQueueStats {
 
 /** Handle returned by `CreateKeyedRetryQueue`. */
 export interface KeyedRetryQueue<Value = any> {
+
 	/** Store/replace one value and retry immediately, resetting the attempt budget. */
 	Set(Key: string, Value: Value): void;
 
@@ -493,6 +507,7 @@ export interface KeyedRetryQueue<Value = any> {
 export const CreateKeyedRetryQueue = <Value = any>(
 	Options: KeyedRetryQueueOptions<Value>,
 ): KeyedRetryQueue<Value> => {
+
 	const Pending = new Map<string, Value>();
 
 	const RetryMs = Options.RetryMs ?? 250;
@@ -736,6 +751,7 @@ export const CreateKeyedRetryQueue = <Value = any>(
 
 /** Options for `OnServicesReady`. */
 export interface OnServicesReadyOptions {
+
 	/** Remove the listener after the first event; default `true`. */
 	Once?: boolean;
 
@@ -755,6 +771,7 @@ export const OnServicesReady = (
 
 	Options: OnServicesReadyOptions = {},
 ): (() => void) => {
+
 	const Target = ResolveReadyTarget(Options.Target);
 
 	if (!Target) return () => {};

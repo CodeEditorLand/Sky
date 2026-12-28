@@ -20,6 +20,7 @@ import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchem
 declare const __DEV__: boolean | undefined;
 
 try {
+
 	performance.mark(TelemetryEvents.MarkWorkbenchStart);
 
 	const WorkbenchURL =
@@ -55,6 +56,7 @@ try {
 		}
 	}
 } catch {
+
 	performance.mark(TelemetryEvents.MarkWorkbenchError);
 }
 

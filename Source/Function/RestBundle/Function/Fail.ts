@@ -6,5 +6,6 @@
 
 /** Throw one prefixed manifest error. */
 export default (Message: string): never => {
+
 	throw new Error(`[Sky/RestBundle] ${Message}`);
 };

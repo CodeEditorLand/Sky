@@ -25,6 +25,7 @@ let CachedState: RestBundleState | null = null;
 export default (
 	Env: Readonly<Record<string, string | undefined>> = ReadEnvironment(),
 ): RestBundleState | null => {
+
 	const ManifestPath = RestBundleManifestPath(Env);
 
 	if (ManifestPath === null) {

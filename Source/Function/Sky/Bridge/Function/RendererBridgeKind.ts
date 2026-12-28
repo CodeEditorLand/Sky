@@ -24,6 +24,7 @@ export type RendererBridgeKind = "TauriBridge" | "gRPCBridge" | "BrowserBridge";
 
 /** The transport fields of Wind's `SelectTransport` result this mapping reads. */
 export type TransportSelectionLike = {
+
 	readonly MainProcessService: string;
 
 	readonly Renderer: string;
@@ -33,6 +34,7 @@ export type TransportSelectionLike = {
 export function RendererBridgeKindOf(
 	Selection: TransportSelectionLike,
 ): RendererBridgeKind {
+
 	if (Selection.MainProcessService === "gRPCChannelClient") {
 		return "gRPCBridge";
 	}

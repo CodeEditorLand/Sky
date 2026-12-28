@@ -70,6 +70,7 @@ import { Relay } from "./Relay.js";
 
 /** Numeric `WebviewMessageArrayBufferViewType` values from extHost.protocol. */
 const WebviewArrayBufferViewTypes: Record<string, number> = {
+
 	BigInt64Array: 10,
 
 	BigUint64Array: 11,
@@ -95,6 +96,7 @@ const WebviewArrayBufferViewTypes: Record<string, number> = {
 
 /** Normalizes a `buffers`/`transfer`/`arrayBuffers` value to byte arrays. */
 function WebviewBufferList(Value: unknown): Uint8Array[] {
+
 	if (Value === null || Value === undefined) return [];
 
 	if (Array.isArray(Value)) {
@@ -139,6 +141,7 @@ function WebviewBufferList(Value: unknown): Uint8Array[] {
 
 /** Copies byte arrays into freshly owned ArrayBuffers. */
 function WebviewArrayBuffers(BytesList: Uint8Array[]): ArrayBuffer[] {
+
 	return BytesList.map((Bytes) => {
 		const Copy = new Uint8Array(Bytes.byteLength);
 
@@ -152,6 +155,7 @@ function WebviewArrayBuffers(BytesList: Uint8Array[]): ArrayBuffer[] {
 function ArrayBufferReviver(
 	ArrayBuffers: ArrayBuffer[],
 ): ((Key: string, Value: any) => any) | undefined {
+
 	if (ArrayBuffers.length === 0) return undefined;
 
 	const BigInt64 = (globalThis as any).BigInt64Array;
@@ -218,11 +222,13 @@ function ArrayBufferReviver(
 			case WebviewArrayBufferViewTypes["BigInt64Array"]:
 				return typeof BigInt64 === "function"
 					? new BigInt64(ArrayBufferValue, Offset, Length / 8)
+
 					: Value;
 
 			case WebviewArrayBufferViewTypes["BigUint64Array"]:
 				return typeof BigUint64 === "function"
 					? new BigUint64(ArrayBufferValue, Offset, Length / 8)
+
 					: Value;
 
 			default:
@@ -237,10 +243,12 @@ function ArrayBufferReviver(
  * with `$$vscode_array_buffer_reference$$` placeholders.
  */
 function SerializeWebviewMessageForExt(Message: unknown): {
+
 	message: unknown;
 
 	buffers: string[];
 } {
+
 	const ArrayBuffers: ArrayBuffer[] = [];
 
 	const AddBuffer = (Buffer: ArrayBuffer): number => {
@@ -324,10 +332,12 @@ function SerializeWebviewMessageForExt(Message: unknown): {
 
 /** Splits a workbench `onMessage` event (`{ message, transfer }`) into its message and transfer list. */
 function SplitWebviewEvent(Raw: unknown): {
+
 	message: unknown;
 
 	transfer: unknown;
 } {
+
 	if (
 		Raw &&
 		typeof Raw === "object" &&
@@ -355,10 +365,12 @@ function SplitWebviewEvent(Raw: unknown): {
  * and the base64 buffers are also exposed as the top-level `buffers` field.
  */
 function EncodeWebviewReceivedMessage(Raw: unknown): {
+
 	message: { message: unknown; transfer: string[] };
 
 	buffers: string[];
 } {
+
 	const { message } = SplitWebviewEvent(Raw);
 
 	const Serialized = SerializeWebviewMessageForExt(message);
@@ -385,6 +397,7 @@ function DecodeWebviewPostedMessage(
 
 	RawBuffers: unknown,
 ): { message: any; arrayBuffers: ArrayBuffer[] } {
+
 	const ArrayBuffers = WebviewArrayBuffers(WebviewBufferList(RawBuffers));
 
 	let Message: any = RawMessage;
@@ -423,6 +436,7 @@ function UnwrapWebviewMessagePayload(
 
 	RawBuffers: unknown,
 ): { message: unknown; buffers: unknown } {
+
 	if (
 		RawMessage &&
 		typeof RawMessage === "object" &&
@@ -443,6 +457,7 @@ function UnwrapWebviewMessagePayload(
 					? RawBuffers.length > 0
 					: RawBuffers !== undefined && RawBuffers !== null
 			)
+
 				? RawBuffers
 				: (WrappedBuffers ?? RawBuffers),
 
@@ -459,6 +474,7 @@ function UnwrapWebviewMessagePayload(
  * kept when every alias is empty so "no binary" stays empty.
  */
 function WebviewBuffersField(Payload: any): unknown {
+
 	const Candidates = [
 		Payload?.buffers,
 
@@ -508,6 +524,7 @@ export default async (Dependencies: {
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 }): Promise<void> => {
+
 	const { ApplyHTMLToWebView, Invoke, Register } = Dependencies;
 
 	// Sends one `cocoon:request` through Mountain's generic reverse bridge and
@@ -569,9 +586,9 @@ export default async (Dependencies: {
 				`[SkyBridge] ${Method} failed`,
 
 				{
+					Detail: Error instanceof Error ? Error.message : String(Error),
 					Source: "InstallWebView.ts:564",
 					Tag: "sky-bridge",
-					Detail: Error instanceof Error ? Error.message : String(Error),
 				},
 			);
 
@@ -626,7 +643,9 @@ export default async (Dependencies: {
 			Groups =
 				typeof EditorGroups?.getGroups === "function"
 					? (EditorGroups.getGroups(2) ?? [])
+
 					: Array.isArray(EditorGroups?.groups)
+
 						? EditorGroups.groups
 						: [];
 		} catch {
@@ -641,6 +660,7 @@ export default async (Dependencies: {
 			Payload?.handle != null
 				? Payload.handle
 				: Array.isArray(Payload?.args)
+
 					? Payload.args[0]
 					: undefined;
 
@@ -699,7 +719,9 @@ export default async (Dependencies: {
 			Payload?.options != null &&
 			typeof Payload.options === "object" &&
 			!Array.isArray(Payload.options)
+
 				? (Payload.options as Record<string, unknown>)
+
 				: {};
 
 		// `$createWebviewPanel` may carry an initial icon; the workbench's
@@ -717,6 +739,7 @@ export default async (Dependencies: {
 						preserveFocus: Payload?.preserveFocus,
 						viewColumn: Payload?.viewColumn,
 					}
+
 				: Payload?.args?.[4] && typeof Payload.args[4] === "object"
 					? Payload.args[4]
 					: {};
@@ -1098,6 +1121,7 @@ export default async (Dependencies: {
 				const Webview = Entry?.webview ?? Entry;
 
 				if (typeof Webview?.setTitle === "function")
+
 					Webview.setTitle(Title);
 			}
 		} catch {}
@@ -1137,6 +1161,7 @@ export default async (Dependencies: {
 							dark: URI.revive((RawIcon as any).dark),
 							light: URI.revive((RawIcon as any).light),
 						}
+
 					: RawIcon;
 
 			if (Entry?.input) Entry.input.iconPath = Icon;
@@ -1175,9 +1200,11 @@ export default async (Dependencies: {
 
 		try {
 			if (Payload?.title != null)
+
 				ParkedView.title = String(Payload.title);
 
 			if (Payload?.description != null)
+
 				ParkedView.description = String(Payload.description);
 
 			if (Payload?.badge != null) ParkedView.badge = Payload.badge;
@@ -1483,6 +1510,7 @@ export default async (Dependencies: {
 
 			const Accepted = GlobalProviderRegistrationBroker.ReplaceWebview(
 				ViewID,
+
 				"Sky/Bridge",
 			);
 
@@ -1517,6 +1545,7 @@ export default async (Dependencies: {
 			WebviewViewResolverDisposables.delete(ViewID);
 
 			const Disposable = SkyWebViewAdapter.NativeExtensionHostOwns()
+
 				? undefined
 				: Services.WebviewViews.register(ViewID, {
 						resolve: async (
@@ -1612,6 +1641,7 @@ export default async (Dependencies: {
 								const ApplyHTML = (globalThis as any)
 									.__CEL_WEBVIEW_APPLY_HTML__ as
 									| ((view: any, html: string) => string)
+
 									| undefined;
 
 								const PendingHTML =
@@ -1857,6 +1887,7 @@ export default async (Dependencies: {
 					const HasResolver =
 						typeof Resolvers?.has === "function"
 							? Resolvers.has(ViewID)
+
 							: undefined;
 
 					const AwaitingRevival =
@@ -1865,6 +1896,7 @@ export default async (Dependencies: {
 					const HasPending =
 						typeof AwaitingRevival?.has === "function"
 							? AwaitingRevival.has(ViewID)
+
 							: undefined;
 
 					RecordDiagnostic(
@@ -2038,6 +2070,7 @@ export default async (Dependencies: {
 					const Webview = Entry?.webview ?? Entry;
 
 					if (typeof Webview?.focus === "function" && !PreserveFocus)
+
 						Webview.focus();
 				}
 			}
@@ -2265,11 +2298,13 @@ export default async (Dependencies: {
 		/** Flattens the symbol tree in document order (ids are preorder indices). */
 		const Flatten = (Level: any): any[] =>
 			Array.isArray(Level)
+
 				? Level.flatMap((Symbol: any) => [
 						Symbol,
 
 						...Flatten(Symbol?.children ?? []),
 					])
+
 				: [];
 
 		let Version = 0;
@@ -2706,6 +2741,7 @@ export default async (Dependencies: {
 							},
 						)) === undefined
 					)
+
 						return;
 				}
 
@@ -2726,6 +2762,7 @@ export default async (Dependencies: {
 						},
 					)) === undefined
 				)
+
 					return undefined;
 
 				Record.SavePoint = Record.CurrentEditIndex;
@@ -2739,6 +2776,7 @@ export default async (Dependencies: {
 				const TargetURI =
 					typeof Target?.toString === "function"
 						? Target.toString()
+
 						: String(Target ?? "");
 
 				if (!TargetURI) return false;
@@ -2756,6 +2794,7 @@ export default async (Dependencies: {
 						},
 					)) === undefined
 				)
+
 					return false;
 
 				Record.SavePoint = Record.CurrentEditIndex;
@@ -2806,6 +2845,7 @@ export default async (Dependencies: {
 
 					redo: async () => {
 						if (Record.CurrentEditIndex >= Record.Edits.length - 1)
+
 							return;
 
 						const Redone =
@@ -2958,6 +2998,7 @@ export default async (Dependencies: {
 			const Services: any = ReadCelService();
 
 			if (!Services?.CustomEditor?.registerCustomEditorCapabilities)
+
 				return;
 
 			// Resolve viewType from either payload format defensively.
@@ -2966,6 +3007,7 @@ export default async (Dependencies: {
 			// The old code read ONLY Args[1], which was always "" after Cocoon
 			// switched to named-key payloads, silently skipping registration.
 			const Args: unknown[] = Array.isArray(Payload?.args)
+
 				? Payload.args
 				: [];
 
@@ -2982,12 +3024,15 @@ export default async (Dependencies: {
 				Payload?.options !== null &&
 				typeof Payload?.options === "object"
 					? (Payload.options as Record<string, unknown>)
+
 					: Args[2] !== null && typeof Args[2] === "object"
 						? (Args[2] as Record<string, unknown>)
+
 						: {};
 
 			// Selector: glob patterns like [{ filenamePattern: "*.{png,...}" }]
 			const Selector: unknown[] = Array.isArray(Payload?.selector)
+
 				? Payload.selector
 				: [];
 
@@ -3000,8 +3045,10 @@ export default async (Dependencies: {
 				Payload?.capabilities !== null &&
 				typeof Payload?.capabilities === "object"
 					? (Payload.capabilities as Record<string, unknown>)
+
 					: Args[3] !== null && typeof Args[3] === "object"
 						? (Args[3] as Record<string, unknown>)
+
 						: {};
 
 			const SupportsOutline = Boolean(Capabilities["supportsOutline"]);
@@ -3011,6 +3058,7 @@ export default async (Dependencies: {
 			);
 
 			if (!ViewType || CustomEditorCapabilityHandles.has(ViewType))
+
 				return;
 
 			// Register capabilities (metadata used by VS Code's
@@ -3071,6 +3119,7 @@ export default async (Dependencies: {
 							const ResourceURI =
 								typeof Resource?.toString === "function"
 									? Resource.toString()
+
 									: String(Resource ?? "");
 
 							if (!ResourceURI) return;
@@ -3125,6 +3174,7 @@ export default async (Dependencies: {
 								title:
 									typeof WebviewInput?.getTitle === "function"
 										? WebviewInput.getTitle()
+
 										: String(
 												WebviewInput?.getName?.() ??
 													ViewType,
@@ -3178,6 +3228,7 @@ export default async (Dependencies: {
 
 							try {
 								const ModelManager = (Services as any)
+
 									?.CustomEditor?.models;
 
 								if (typeof ModelManager?.add === "function") {
@@ -3594,6 +3645,7 @@ export default async (Dependencies: {
 
 		try {
 			const Args: unknown[] = Array.isArray(Payload?.args)
+
 				? Payload.args
 				: [];
 
@@ -3665,6 +3717,7 @@ export default async (Dependencies: {
 
 		const Accepted = GlobalProviderRegistrationBroker.ReplaceWebview(
 			`serializer:${ViewType}`,
+
 			"Sky/Bridge",
 		);
 
@@ -3736,7 +3789,9 @@ export default async (Dependencies: {
 					const ExternalViewType = RawViewType.startsWith(
 						"mainThreadWebview-",
 					)
+
 						? RawViewType.slice("mainThreadWebview-".length)
+
 						: RawViewType || ViewType;
 
 					RestoredPanelCounter += 1;
@@ -3870,6 +3925,7 @@ export default async (Dependencies: {
 										typeof WebviewInput?.getTitle ===
 										"function"
 											? WebviewInput.getTitle()
+
 											: String(
 													WebviewInput?.getName?.() ??
 														"",

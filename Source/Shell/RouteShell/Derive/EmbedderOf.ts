@@ -12,6 +12,7 @@ import ShellTable from "../Value/ShellTable.js";
 
 /** Embedder identifier of a shell variant (`desktop` for Electron/Tauri shells). */
 export default (Variant: Variant): Embedder => {
+
 	const Shell = ShellTable[Variant].Shape.Shell;
 
 	return Shell === "Electron" || Shell === "Tauri" ? "desktop" : "browser";

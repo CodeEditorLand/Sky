@@ -9,6 +9,7 @@
  * import the workbench to name the type. The search provider receives one.
  */
 type CancellationTokenLike = {
+
 	readonly isCancellationRequested?: boolean;
 
 	onCancellationRequested?: (

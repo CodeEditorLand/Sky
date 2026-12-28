@@ -32,6 +32,7 @@ import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchem
 
 /** Structural shape of the installed proxy. */
 interface MountainProxy {
+
 	readonly available: boolean;
 
 	invoke(Command: string, Args?: unknown): Promise<unknown>;
@@ -51,6 +52,7 @@ const CallHost = async (
 
 	Args?: unknown,
 ): Promise<unknown> => {
+
 	try {
 		const Invoke = HostInvoke();
 
@@ -93,6 +95,7 @@ const BuildProxy = (): MountainProxy => ({
 });
 
 try {
+
 	if (
 		typeof window !== "undefined" &&
 		(window as any).__MOUNTAIN_PROXY__ === undefined
@@ -102,6 +105,7 @@ try {
 		performance.mark(TelemetryEvents.MarkBrowserProxyProxyInstalled);
 	}
 } catch {
+
 	/* the workbench may run without performance or a writable window */
 }
 

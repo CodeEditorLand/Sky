@@ -23,6 +23,7 @@ export default (
 
 	TargetDir: string,
 ): void => {
+
 	const { Manifest, ManifestPath } = State;
 
 	if (Manifest.mode !== "bundled") return;

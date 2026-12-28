@@ -83,6 +83,7 @@ export default async (Dependencies: {
 		Result: unknown,
 	) => Promise<void>;
 }): Promise<void> => {
+
 	const { Register, ShowNotification, ResolveUIRequest } = Dependencies;
 
 	// ---- Cocoon reverse helpers ----
@@ -260,6 +261,7 @@ export default async (Dependencies: {
 
 					resourceUri: Raw?.resourceUri
 						? ReviveURI(Raw.resourceUri)
+
 						: undefined,
 
 					tooltip: Raw?.tooltip,
@@ -469,6 +471,7 @@ export default async (Dependencies: {
 		if (Has("visible")) {
 			try {
 				if (Params.visible) Target.show?.();
+
 				else Target.hide?.();
 			} catch {
 				/* hide/show failures are non-fatal */
@@ -1506,6 +1509,7 @@ export default async (Dependencies: {
 
 			const FallbackTimer = window.setTimeout(() => {
 				const PickedLabels = Array.isArray(Items)
+
 					? Items.filter(
 							(Item) =>
 								!!(Item as { picked?: unknown } | undefined)
@@ -1515,6 +1519,7 @@ export default async (Dependencies: {
 								(Item as { label?: unknown } | undefined)
 									?.label ?? null,
 						)
+
 					: [];
 
 				const Fallback = Options?.canPickMany
@@ -1530,6 +1535,7 @@ export default async (Dependencies: {
 				(Event: Event) => {
 					const Detail = (Event as CustomEvent).detail as
 						| { RequestIdentifier?: unknown; Result?: unknown }
+
 						| undefined;
 
 					if (Detail?.RequestIdentifier !== RequestIdentifier) return;

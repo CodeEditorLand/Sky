@@ -9,6 +9,7 @@ import type Variant from "../Type/Variant.js";
 import Variants from "../Value/Variants.js";
 
 const Aliases: Readonly<Record<string, Variant>> = {
+
 	browser: "Browser",
 
 	browserproxy: "BrowserProxy",
@@ -34,6 +35,7 @@ const Aliases: Readonly<Record<string, Variant>> = {
 
 /** Resolve a variant name (case-insensitive, aliases included) or throw naming the known variants. */
 export default (Value: string): Variant => {
+
 	const Match = Aliases[Value.trim().toLowerCase()];
 
 	if (Match !== undefined) return Match;

@@ -6,6 +6,7 @@
 
 /** Decoded W3C traceparent fields; `TraceID` and `ParentSpanID` are lowercase hex. */
 type TraceContext = {
+
 	/** 32-hex-character trace ID shared with the parent span. */
 	readonly TraceID: string;
 

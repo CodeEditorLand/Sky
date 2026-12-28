@@ -6,6 +6,7 @@
  */
 
 export declare enum Platform {
+
 	Web = 0,
 
 	Mac = 1,

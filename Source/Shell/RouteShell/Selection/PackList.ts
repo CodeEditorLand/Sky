@@ -8,6 +8,7 @@ import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentReg
 
 /** Parse the `Pack` env value into lower-case pack names. */
 export default (Env: NodeJS.ProcessEnv = ReadEnvironment()): string[] => {
+
 	return (Env["Pack"] ?? "")
 		.split(/\s+/)
 		.map((Name) => Name.trim().toLowerCase())

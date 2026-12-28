@@ -23,6 +23,7 @@ declare const __LAND_TAURI__: boolean | undefined;
 
 /** The live Tauri invoke function, or undefined outside Tauri. */
 export default (): InvokeFn | undefined => {
+
 	if (typeof window === "undefined") return undefined;
 
 	if (typeof __LAND_TAURI__ !== "undefined" && !__LAND_TAURI__) {

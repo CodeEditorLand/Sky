@@ -18,6 +18,7 @@ export default (
 
 	ManifestPath: string,
 ): RestBundleRuntimeInfo => {
+
 	const Directory = dirname(resolve(ManifestPath));
 
 	// Sky mounts a bundled manifest at `/RestBundle/<variant>/` (outside
@@ -48,6 +49,7 @@ export default (
 	const VSCodeFileRootRaw = Rebase(Manifest.runtime.vscodeFileRoot)!;
 
 	const VSCodeFileRoot = VSCodeFileRootRaw.endsWith("/")
+
 		? VSCodeFileRootRaw
 		: `${VSCodeFileRootRaw}/`;
 

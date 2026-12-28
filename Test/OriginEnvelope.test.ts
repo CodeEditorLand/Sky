@@ -37,6 +37,7 @@ import {
 } from "./FakeBridge.js";
 
 const Global = globalThis as unknown as {
+
 	__LAND_EXTHOST_NATIVE_RPC__?: unknown;
 
 	__CEL_SERVICES__?: unknown;
@@ -48,10 +49,13 @@ const OriginalServices = Global.__CEL_SERVICES__;
 
 afterEach(() => {
 	if (OriginalNativeRPC === undefined)
+
 		delete Global.__LAND_EXTHOST_NATIVE_RPC__;
+
 	else Global.__LAND_EXTHOST_NATIVE_RPC__ = OriginalNativeRPC;
 
 	if (OriginalServices === undefined) delete Global.__CEL_SERVICES__;
+
 	else Global.__CEL_SERVICES__ = OriginalServices;
 
 	vi.resetModules();
@@ -131,7 +135,9 @@ describe("shared Origin provenance helper", () => {
 });
 
 const InstallCommands = async (NativeRPC: boolean) => {
+
 	if (NativeRPC) Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
+
 	else delete Global.__LAND_EXTHOST_NATIVE_RPC__;
 
 	const Execute = vi.fn(async (..._Args: unknown[]) => "result");

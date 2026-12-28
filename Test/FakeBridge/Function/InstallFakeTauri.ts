@@ -12,10 +12,12 @@ import type FakeTauriCall from "../Type/FakeTauriCall.js";
 export default (
 	Responder?: (Command: string, Args: any) => unknown,
 ): {
+
 	Calls: FakeTauriCall[];
 
 	Invoke: ReturnType<typeof vi.fn>;
 } => {
+
 	const Calls: FakeTauriCall[] = [];
 
 	const Invoke = vi.fn(async (Command: string, Args?: any) => {

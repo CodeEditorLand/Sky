@@ -19,6 +19,7 @@ export default (
 
 	HTMLString: string,
 ): "method" | "setter" | "skipped" => {
+
 	if (!ParkedView?.webview) {
 		return "skipped";
 	}

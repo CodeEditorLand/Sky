@@ -35,7 +35,6 @@ import {
 } from "../Source/Function/Sky/Bridge/InstallAccessibility.js";
 
 type FakeElement = {
-
 	tagName: string;
 
 	attributes: Map<string, string>;
@@ -78,7 +77,6 @@ const CreateElement = (
 		focus?: () => void;
 	} = {},
 ): FakeElement => {
-
 	const Attributes = new Map<string, string>(
 		Object.entries(options.attributes ?? {}),
 	);
@@ -349,7 +347,6 @@ describe("AccessibilityParity", () => {
 		Tab.querySelector = (selector) =>
 			selector === ".tab-actions"
 				? (Actions as unknown as FakeElement)
-
 				: null;
 
 		expect(FocusTabAction(Tab as unknown as HTMLElement)).toBe(true);
@@ -407,7 +404,6 @@ describe("AccessibilityParity", () => {
 			Tab.querySelector = (selector) =>
 				selector === ".tab-actions"
 					? (Actions as unknown as FakeElement)
-
 					: null;
 
 			return Tab;

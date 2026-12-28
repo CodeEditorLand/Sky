@@ -22,7 +22,6 @@
 
 /** One snapshot of the focused input target and its typing prediction. */
 interface InputDiagnostic {
-
 	/** Lowercase tag name of the focused element. */
 	readonly elementTag: string;
 
@@ -61,7 +60,6 @@ interface InputDiagnostic {
 
 /** True when `Disable` is set in `import.meta.env` or `localStorage`. */
 const ResolveDisabled = (): boolean => {
-
 	try {
 		// Static dotted read so Vite's `import.meta.env.Disable` define folds.
 		if (typeof import.meta.env === "object") {
@@ -90,7 +88,6 @@ const ResolveDisabled = (): boolean => {
 const ClassifyEditor = (
 	El: Element | null,
 ): { mode: InputDiagnostic["mode"]; typingExpected: boolean; hint: string } => {
-
 	if (!El) {
 		return {
 			hint: "no input target found - click into a file editor first",
@@ -159,7 +156,6 @@ const ClassifyEditor = (
 
 /** Snapshot the focused element; `null` when nothing suitable is focused or `document` is undefined. */
 const Snapshot = (): InputDiagnostic | null => {
-
 	if (typeof document === "undefined") return null;
 
 	const Active = document.activeElement;
@@ -214,7 +210,6 @@ const Snapshot = (): InputDiagnostic | null => {
 
 /** Log one snapshot as four `console.info` lines tagged with the trigger reason. */
 const Report = (Snap: InputDiagnostic, Reason: string): void => {
-
 	if (typeof console === "undefined") return;
 
 	const Tag = "[Land/AutoDiagnose]";
@@ -236,7 +231,6 @@ const Report = (Snap: InputDiagnostic, Reason: string): void => {
 
 /** Install the auto-diagnose probe when `Disable` is set; no-op otherwise. */
 export default (): void => {
-
 	if (!ResolveDisabled()) return;
 
 	if (typeof document === "undefined") return;

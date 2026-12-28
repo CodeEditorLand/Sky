@@ -21,7 +21,6 @@ import RecordDiagnostic, {
 
 /** One statusbar entry in workbench shape. */
 type StatusbarEntry = {
-
 	/** Accessible name. */
 	name: string;
 
@@ -49,7 +48,6 @@ type StatusbarEntry = {
 
 /** The accessor returned by `IStatusbarService.addEntry`. */
 interface StatusbarAccessor {
-
 	/** Replace the entry. */
 	update(Entry: StatusbarEntry): void;
 
@@ -59,7 +57,6 @@ interface StatusbarAccessor {
 
 /** The subset of `IStatusbarService` this installer writes to. */
 interface StatusbarService {
-
 	/** Add an entry under `<ID>` and return its accessor. */
 	addEntry(
 		Entry: StatusbarEntry,
@@ -74,7 +71,6 @@ interface StatusbarService {
 
 /** Service handles this installer reads from `__CEL_SERVICES__`. */
 interface ServicesProbe {
-
 	/** Statusbar service. */
 	Statusbar?: StatusbarService;
 }
@@ -89,19 +85,16 @@ export default async (Dependencies: {
 
 	GetServices: () => ServicesProbe | null;
 }): Promise<{ SetOrUpdateEntry: (Payload: any) => void }> => {
-
 	const { Register, GetServices } = Dependencies;
 
 	/** Transient message accessors and their optional auto-hide timers. */
 	const MessageAccessors = new Map<
 		string,
-
 		{
 			Accessor: StatusbarAccessor;
 
 			Timer?: ReturnType<typeof setTimeout>;
 		}
-
 	>();
 
 	/** Resolve the message id from the Mountain or Vine payload shape. */
@@ -173,7 +166,13 @@ export default async (Dependencies: {
 					"[SkyBridge] statusbar message update failed",
 
 					{
-						Detail: [ID, Error].map((Each) => (Each instanceof Error ? Each.message : String(Each))).join(" | "),
+						Detail: [ID, Error]
+							.map((Each) =>
+								Each instanceof Error
+									? Each.message
+									: String(Each),
+							)
+							.join(" | "),
 						Source: "InstallStatusbar.ts:161",
 						Tag: "sky-bridge",
 					},
@@ -203,7 +202,13 @@ export default async (Dependencies: {
 					"[SkyBridge] statusbar message addEntry failed",
 
 					{
-						Detail: [ID, Error].map((Each) => (Each instanceof Error ? Each.message : String(Each))).join(" | "),
+						Detail: [ID, Error]
+							.map((Each) =>
+								Each instanceof Error
+									? Each.message
+									: String(Each),
+							)
+							.join(" | "),
 						Source: "InstallStatusbar.ts:189",
 						Tag: "sky-bridge",
 					},

@@ -33,14 +33,12 @@ import CreateProgress from "../Source/Function/Sky/Bridge/Progress.js";
 import { Flush, InstallFakeServices } from "./FakeBridge.js";
 
 type ReportLike = {
-
 	report(Value: { message?: string; increment?: number }): void;
 };
 
 type TaskFn = (Report: ReportLike) => Promise<void>;
 
 const CreateDeferredProgressService = () => {
-
 	let Task: TaskFn | undefined;
 
 	let OnDidCancel: (() => void) | undefined;

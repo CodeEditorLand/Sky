@@ -18,13 +18,11 @@ import Install from "@codeeditorland/wind/Target/Function/Install/Function/Insta
 import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
 
 try {
-
 	performance.mark(TelemetryEvents.MarkBrowserProxyPreloadStart);
 
 	await Install();
 
 	performance.mark(TelemetryEvents.MarkBrowserProxyPreloadDone);
 } catch {
-
 	performance.mark(TelemetryEvents.MarkBrowserProxyPreloadError);
 }

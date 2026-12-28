@@ -9,7 +9,6 @@
 const create =
 	Object.create ||
 	function (p) {
-
 		if (!p) {
 			throw Error("no type");
 		}
@@ -23,7 +22,6 @@ const create =
 
 // UTILITY
 var util = {
-
 	inherits: function (ctor, superCtor) {
 		ctor.super_ = superCtor;
 
@@ -174,7 +172,6 @@ const assert = ok;
 //                             expected: expected })
 
 assert.AssertionError = function AssertionError(options) {
-
 	this.name = "AssertionError";
 
 	this.actual = options.actual;
@@ -210,7 +207,6 @@ assert.AssertionError = function AssertionError(options) {
 util.inherits(assert.AssertionError, Error);
 
 function replacer(key, value) {
-
 	if (util.isUndefined(value)) {
 		return "" + value;
 	}
@@ -227,7 +223,6 @@ function replacer(key, value) {
 }
 
 function truncate(s, n) {
-
 	if (util.isString(s)) {
 		return s.length < n ? s : s.slice(0, n);
 	} else {
@@ -236,7 +231,6 @@ function truncate(s, n) {
 }
 
 function getMessage(self) {
-
 	return (
 		truncate(JSON.stringify(self.actual, replacer), 128) +
 		" " +
@@ -258,7 +252,6 @@ function getMessage(self) {
 // display purposes.
 
 export function fail(actual, expected, message, operator, stackStartFunction) {
-
 	throw new assert.AssertionError({
 		actual: actual,
 		expected: expected,
@@ -279,7 +272,6 @@ assert.fail = fail;
 // assert.strictEqual(true, guard, message_opt);.
 
 export function ok(value, message) {
-
 	if (!value) {
 		fail(value, true, message, "==", assert.ok);
 	}
@@ -292,7 +284,6 @@ assert.ok = ok;
 // assert.equal(actual, expected, message_opt);
 
 assert.equal = function equal(actual, expected, message) {
-
 	if (actual != expected) {
 		fail(actual, expected, message, "==", assert.equal);
 	}
@@ -302,7 +293,6 @@ assert.equal = function equal(actual, expected, message) {
 // with != assert.notEqual(actual, expected, message_opt);
 
 assert.notEqual = function notEqual(actual, expected, message) {
-
 	if (actual == expected) {
 		fail(actual, expected, message, "!=", assert.notEqual);
 	}
@@ -312,14 +302,12 @@ assert.notEqual = function notEqual(actual, expected, message) {
 // assert.deepEqual(actual, expected, message_opt);
 
 assert.deepEqual = function deepEqual(actual, expected, message) {
-
 	if (!_deepEqual(actual, expected, false)) {
 		fail(actual, expected, message, "deepEqual", assert.deepEqual);
 	}
 };
 
 assert.deepStrictEqual = function deepStrictEqual(actual, expected, message) {
-
 	if (!_deepEqual(actual, expected, true)) {
 		fail(
 			actual,
@@ -336,7 +324,6 @@ assert.deepStrictEqual = function deepStrictEqual(actual, expected, message) {
 };
 
 function _deepEqual(actual, expected, strict) {
-
 	// 7.1. All identical values are equivalent, as determined by ===.
 	if (actual === expected) {
 		return true;
@@ -381,12 +368,10 @@ function _deepEqual(actual, expected, strict) {
 }
 
 function isArguments(object) {
-
 	return Object.prototype.toString.call(object) == "[object Arguments]";
 }
 
 function objEquiv(a, b, strict) {
-
 	if (a === null || a === undefined || b === null || b === undefined) {
 		return false;
 	}
@@ -401,7 +386,6 @@ function objEquiv(a, b, strict) {
 	}
 
 	const aIsArgs = isArguments(a),
-
 		bIsArgs = isArguments(b);
 
 	if ((aIsArgs && !bIsArgs) || (!aIsArgs && bIsArgs)) {
@@ -417,11 +401,8 @@ function objEquiv(a, b, strict) {
 	}
 
 	let ka = Object.keys(a),
-
 		kb = Object.keys(b),
-
 		key,
-
 		i;
 
 	// having the same number of owned properties (keys incorporates
@@ -459,7 +440,6 @@ function objEquiv(a, b, strict) {
 // assert.notDeepEqual(actual, expected, message_opt);
 
 assert.notDeepEqual = function notDeepEqual(actual, expected, message) {
-
 	if (_deepEqual(actual, expected, false)) {
 		fail(actual, expected, message, "notDeepEqual", assert.notDeepEqual);
 	}
@@ -468,7 +448,6 @@ assert.notDeepEqual = function notDeepEqual(actual, expected, message) {
 assert.notDeepStrictEqual = notDeepStrictEqual;
 
 export function notDeepStrictEqual(actual, expected, message) {
-
 	if (_deepEqual(actual, expected, true)) {
 		fail(
 			actual,
@@ -488,7 +467,6 @@ export function notDeepStrictEqual(actual, expected, message) {
 // assert.strictEqual(actual, expected, message_opt);
 
 assert.strictEqual = function strictEqual(actual, expected, message) {
-
 	if (actual !== expected) {
 		fail(actual, expected, message, "===", assert.strictEqual);
 	}
@@ -498,14 +476,12 @@ assert.strictEqual = function strictEqual(actual, expected, message) {
 // determined by !==.  assert.notStrictEqual(actual, expected, message_opt);
 
 assert.notStrictEqual = function notStrictEqual(actual, expected, message) {
-
 	if (actual === expected) {
 		fail(actual, expected, message, "!==", assert.notStrictEqual);
 	}
 };
 
 function expectedException(actual, expected) {
-
 	if (!actual || !expected) {
 		return false;
 	}
@@ -522,7 +498,6 @@ function expectedException(actual, expected) {
 }
 
 function _throws(shouldThrow, block, expected, message) {
-
 	let actual;
 
 	if (typeof block !== "function") {
@@ -568,25 +543,21 @@ function _throws(shouldThrow, block, expected, message) {
 // assert.throws(block, Error_opt, message_opt);
 
 assert.throws = function (block, /*optional*/ error, /*optional*/ message) {
-
 	_throws.apply(this, [true].concat(pSlice.call(arguments)));
 };
 
 // EXTENSION! This is annoying to write outside this module.
 assert.doesNotThrow = function (block, /*optional*/ message) {
-
 	_throws.apply(this, [false].concat(pSlice.call(arguments)));
 };
 
 assert.ifError = function (err) {
-
 	if (err) {
 		throw err;
 	}
 };
 
 function checkIsPromise(obj) {
-
 	return (
 		obj !== null &&
 		typeof obj === "object" &&
@@ -598,7 +569,6 @@ function checkIsPromise(obj) {
 const NO_EXCEPTION_SENTINEL = {};
 
 async function waitForActual(promiseFn) {
-
 	let resultPromise;
 
 	if (typeof promiseFn === "function") {
@@ -631,7 +601,6 @@ async function waitForActual(promiseFn) {
 }
 
 function expectsError(shouldHaveError, actual, message) {
-
 	if (shouldHaveError && actual === NO_EXCEPTION_SENTINEL) {
 		fail(
 			undefined,
@@ -652,17 +621,14 @@ function expectsError(shouldHaveError, actual, message) {
 }
 
 assert.rejects = async function rejects(promiseFn, message) {
-
 	expectsError(true, await waitForActual(promiseFn), message);
 };
 
 assert.doesNotReject = async function doesNotReject(fn, message) {
-
 	expectsError(false, await waitForActual(fn), message);
 };
 
 assert.match = function match(string, regexp, message) {
-
 	if (typeof string !== "string") {
 		throw new TypeError(
 			`The "string" argument must be of type string. Received type ${typeof string}`,
@@ -681,7 +647,6 @@ assert.match = function match(string, regexp, message) {
 };
 
 assert.doesNotMatch = function doesNotMatch(string, regexp, message) {
-
 	if (typeof string !== "string") {
 		throw new TypeError(
 			`The "string" argument must be of type string. Received type ${typeof string}`,

@@ -12,7 +12,6 @@ import type Variant from "../Type/Variant.js";
 
 /** The Sky shell table: every shell preserved as a mapping onto Wind's Route catalog. */
 const ShellTable: Readonly<Record<Variant, ShellRow>> = {
-
 	Browser: Row("Browser", "/Browser", "R1", ["R1", "R15", "R23", "R40"]),
 
 	BrowserProxy: Row("BrowserProxy", "/BrowserProxy", "R8", ["R8"]),

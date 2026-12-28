@@ -14,7 +14,6 @@ export default (
 
 	Handles: readonly string[],
 ): boolean => {
-
 	const Items = Handles.map((Handle) =>
 		FindTreeItemByHandle(TreeView, Handle),
 	).filter((Item) => Item !== undefined);

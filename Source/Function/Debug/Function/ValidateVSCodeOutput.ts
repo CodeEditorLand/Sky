@@ -18,7 +18,6 @@ const VSCodeOutputRelative =
  * Returns `false` and logs the missing path when either is absent.
  */
 export default async (): Promise<boolean> => {
-
 	try {
 		const fs = await import("node:fs");
 

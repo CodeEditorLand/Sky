@@ -10,7 +10,6 @@ import Version from "../Value/Version.js";
 
 /** Generate `Bytes` random bytes as lowercase hex. */
 const RandomHex = (Bytes: number): string => {
-
 	const Buffer = new Uint8Array(Bytes);
 
 	crypto.getRandomValues(Buffer);
@@ -24,7 +23,6 @@ const RandomHex = (Bytes: number): string => {
  * Returns `""` outside dev.
  */
 export default (): string => {
-
 	if (!import.meta.env.DEV) return "";
 
 	return `${Version}-${CurrentContext.Current?.TraceID ?? RandomHex(16)}-${RandomHex(8)}-01`;

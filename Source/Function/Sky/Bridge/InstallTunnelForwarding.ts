@@ -27,7 +27,6 @@ import { OnServicesReady } from "./ServiceReadiness.js";
 
 /** One `vscode.TunnelOptions`-shaped request. */
 interface TunnelOptions {
-
 	remoteAddress: { host: string; port: number };
 
 	localAddressPort?: number;
@@ -43,13 +42,11 @@ interface TunnelOptions {
 
 /** One `vscode.TunnelCreationOptions`-shaped request. */
 interface TunnelCreationOptions {
-
 	elevationRequired?: boolean;
 }
 
 /** The `RemoteTunnel` shape the workbench `ITunnelService` consumes. */
 interface WorkbenchRemoteTunnel {
-
 	tunnelRemotePort: number;
 
 	tunnelRemoteHost: string;
@@ -65,7 +62,6 @@ interface WorkbenchRemoteTunnel {
 
 /** Unwraps a possible `{ value }` reverse-request envelope. */
 const UnwrapReply = (Raw: any): any => {
-
 	if (
 		Raw &&
 		typeof Raw === "object" &&
@@ -81,7 +77,6 @@ const UnwrapReply = (Raw: any): any => {
 
 /** Normalizes the extHost `localAddress` (string or `{ host, port }`) to one string. */
 const LocalAddressOf = (Raw: any): string | undefined => {
-
 	if (typeof Raw === "string" && Raw.length > 0) return Raw;
 
 	if (Raw && typeof Raw === "object") {
@@ -109,7 +104,6 @@ export default async (Dependencies: {
 
 	RegisterCleanup?: (Cleanup: () => void) => void;
 }): Promise<void> => {
-
 	const { GetServices, Invoke, Register, RegisterCleanup } = Dependencies;
 
 	/** The live `ITunnelService`, when the workbench has one. */

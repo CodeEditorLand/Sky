@@ -23,7 +23,6 @@ import { NormalizeURIComponents } from "@codeeditorland/common/Target/Function/N
 // compile-time and would couple this module's emit ordering.
 /** Minimal structural shape - the helper only needs `URI?.from(parts)`. */
 interface ServicesProbe {
-
 	URI?: {
 		from(parts: {
 			scheme: string;
@@ -45,7 +44,6 @@ export default (
 
 	Source: unknown,
 ): unknown => {
-
 	const Constructor = GetServices()?.URI;
 
 	const ExtractParts = (

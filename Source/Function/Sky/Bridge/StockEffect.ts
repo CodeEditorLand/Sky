@@ -40,7 +40,6 @@ export const IsExtHostEffect = (Raw: unknown): boolean =>
 
 /** Whether `Raw` is a stamped extension-host effect (legacy unstamped frames return false). */
 export const IsStampedExtHostEffect = (Raw: unknown): boolean => {
-
 	const Resolved = ResolveOrigin(Raw);
 
 	return (

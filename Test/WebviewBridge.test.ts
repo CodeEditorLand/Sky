@@ -63,7 +63,6 @@ const Read = (Relative: string): string =>
 
 /** Reads `<Relative>.rs` plus every `.rs` file under `<Relative>/` in sorted order. */
 const ReadTree = (Relative: string): string => {
-
 	const Files: string[] = [];
 
 	const File = path.join(LandRoot, `${Relative}.rs`);
@@ -108,7 +107,6 @@ const CustomEditorProvider = Read(
 );
 
 const Install = async () => {
-
 	const { Dispatched } = InstallFakeDOM();
 
 	const PostMessage = vi.fn();
@@ -364,7 +362,6 @@ describe("custom editor effect family contracts", () => {
 const InstallCustomEditorHarness = async (
 	Capabilities: Record<string, boolean>,
 ) => {
-
 	const { Document } = InstallFakeDOM();
 
 	const Resolvers: any[] = [];
@@ -409,14 +406,12 @@ const InstallCustomEditorHarness = async (
 			const [Method] = Args.params ?? [];
 
 			if (Method === "ExtHostCustomEditors$resolveCustomEditorOutline")
-
 				return true;
 
 			if (
 				Method ===
 				"ExtHostCustomEditors$resolveCustomTextEditorNavigation"
 			)
-
 				return {
 					selection: {
 						endColumn: 4,
@@ -433,7 +428,6 @@ const InstallCustomEditorHarness = async (
 				Method ===
 				"ExtHostCustomEditors$captureCustomTextEditorViewState"
 			)
-
 				return true;
 		}
 

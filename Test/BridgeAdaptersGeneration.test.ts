@@ -144,7 +144,6 @@ const Shapes = [
 
 /** Read the generated MainThreadProtocol method-row object. */
 const ParseProtocolObjects = (): Record<string, any> => {
-
 	const Declaration =
 		"export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>> = ";
 
@@ -167,18 +166,14 @@ const ParseProtocolObjects = (): Record<string, any> => {
 
 		if (InString) {
 			if (Escaped) Escaped = false;
-
 			else if (Character === "\\") Escaped = true;
-
 			else if (Character === '"') InString = false;
 
 			continue;
 		}
 
 		if (Character === '"') InString = true;
-
 		else if (Character === "{") Depth += 1;
-
 		else if (Character === "}") {
 			Depth -= 1;
 
@@ -209,7 +204,6 @@ const ShapeRows = (Shape: string): any[] =>
 	Object.values(ProtocolObjects).filter((Row) => Row.Shape === Shape);
 
 const IsRegistration = (Method: string): boolean => {
-
 	const Bare = Method.replace(/^\$/, "").toLowerCase();
 
 	return Bare.startsWith("register") || Bare.startsWith("unregister");
@@ -559,9 +553,7 @@ describe("Sky bridge adapter generation", () => {
 			}
 		} finally {
 			if (Original === undefined)
-
 				delete Global.__LAND_EXTHOST_NATIVE_RPC__;
-
 			else Global.__LAND_EXTHOST_NATIVE_RPC__ = Original;
 		}
 	});

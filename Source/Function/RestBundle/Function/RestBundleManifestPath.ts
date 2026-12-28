@@ -19,7 +19,6 @@ import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentReg
 export default (
 	Env: Readonly<Record<string, string | undefined>> = ReadEnvironment(),
 ): string | null => {
-
 	const Raw = (Env["LAND_REST_BUNDLE_MANIFEST"] ?? "").trim();
 
 	if (Raw.length === 0) return null;

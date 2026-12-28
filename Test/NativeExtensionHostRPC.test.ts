@@ -61,7 +61,6 @@ const Read = (Relative: string): string =>
 	fs.readFileSync(path.join(BridgeRoot, Relative), "utf8");
 
 const Global = globalThis as unknown as {
-
 	__LAND_EXTHOST_NATIVE_RPC__?: unknown;
 };
 
@@ -69,7 +68,6 @@ const Original = Global.__LAND_EXTHOST_NATIVE_RPC__;
 
 afterEach(() => {
 	if (Original === undefined) delete Global.__LAND_EXTHOST_NATIVE_RPC__;
-
 	else Global.__LAND_EXTHOST_NATIVE_RPC__ = Original;
 });
 

@@ -42,7 +42,6 @@ const Root = path.resolve(Here, "..");
 const RestPrefix = "@codeeditorland/rest/";
 
 function Walk(Directory: string, Extensions: string[]): string[] {
-
 	if (!fs.existsSync(Directory)) return [];
 
 	const Out: string[] = [];
@@ -65,17 +64,14 @@ function Walk(Directory: string, Extensions: string[]): string[] {
 }
 
 function StripComments(Text: string): string {
-
 	return Text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 }
 
 function Relative(File: string): string {
-
 	return path.relative(Root, File);
 }
 
 function StaticRestImports(Code: string): string[] {
-
 	const Found: string[] = [];
 
 	const Patterns = [

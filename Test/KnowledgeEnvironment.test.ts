@@ -226,7 +226,6 @@ describe("knowledge extraction environment (Sky)", () => {
 
 		const Opened =
 			Notebook.find((Each) => Each.Name === "sky://notebook/opened")
-
 				?.EmittedFrom ?? [];
 
 		expect(Opened[0]).toBe(
@@ -303,9 +302,7 @@ describe("knowledge extraction environment (Sky)", () => {
 			expect(Each.ListenedFromSky).toBe(true);
 
 			const Emitter = Each.Name.startsWith("sky://editor/inset-")
-
 				? TrackTree("MainThread/MainThreadEditors")
-
 				: TrackTree("MainThread/MainThreadLanguageModels");
 
 			expect(Each.EmittedFrom.some((Path) => InTree(Path, Emitter))).toBe(

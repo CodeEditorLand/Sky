@@ -8,7 +8,6 @@ import type ContentSecurityPolicyTable from "../Type/ContentSecurityPolicyTable.
 
 /** The single policy every Sky shell page emits. */
 const ContentSecurityPolicyConfiguration: ContentSecurityPolicyTable = {
-
 	"block-all-mixed-content": true,
 
 	"connect-src": [

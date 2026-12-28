@@ -30,7 +30,6 @@ export default (
 
 	Env: NodeJS.ProcessEnv = ReadEnvironment(),
 ): PackName | null => {
-
 	if (Env["Boot"] !== "true") return null;
 
 	if (RestBundleOn(Env)) return null;
@@ -44,7 +43,6 @@ export default (
 		const OwnPack = ShellTable[Variant].PackName;
 
 		return OwnPack !== undefined && Packs.includes(OwnPack)
-
 			? OwnPack
 			: null;
 	}

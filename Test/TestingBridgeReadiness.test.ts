@@ -33,7 +33,6 @@ import {
 const PendingPolls: Array<(Value: any) => void> = [];
 
 const TestService = {
-
 	onDidCancelTestRun: vi.fn(() => ({ dispose: vi.fn() })),
 
 	publishDiff: vi.fn(),
@@ -44,7 +43,6 @@ const TestService = {
 };
 
 const Services: Record<string, unknown> = {
-
 	Range: class FakeRange {},
 
 	TestProfileService: {

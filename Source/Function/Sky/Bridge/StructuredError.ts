@@ -27,7 +27,6 @@
 
 /** Parsed fields of Mountain's structured `IPC coverage unavailable` rejection. */
 export interface StructuredCoverageReport {
-
 	readonly Method: string;
 
 	readonly Route: string;
@@ -55,7 +54,6 @@ export interface StructuredCoverageReport {
 
 /** Serializable outcome for a failed bridge operation. */
 export interface StructuredBridgeError {
-
 	readonly name: string;
 
 	readonly message: string;
@@ -75,12 +73,10 @@ export interface StructuredBridgeError {
 const AsRecord = (Value: unknown): Record<string, any> | undefined =>
 	Value !== null && typeof Value === "object"
 		? (Value as Record<string, any>)
-
 		: undefined;
 
 /** Parse Mountain's structured coverage-gap rejection text. */
 const ParseCoverage = (Message: string): StructuredCoverageReport | null => {
-
 	const Match =
 		/^IPC coverage unavailable: method='(?<Method>.*?)' route=(?<Route>\S+) requested=(?<Requested>\S+) fell_back=(?<FellBack>true|false) reason='(?<Reason>.*)' confidence=(?<Confidence>\S+) channel=(?<Channel>\S+) claim=(?<Claim>\S+) water_gap=(?<WaterGap>\S+) priority=(?<Priority>\S+) flags=0x(?<Flags>[0-9A-Fa-f]+) gap_total=(?<GapTotal>\d+)$/.exec(
 			Message,
@@ -121,7 +117,6 @@ const ParseCoverage = (Message: string): StructuredCoverageReport | null => {
 const CoverageFieldsOf = (
 	Record: Record<string, any>,
 ): StructuredCoverageReport | null => {
-
 	if (
 		typeof Record["Route"] !== "string" ||
 		typeof Record["GapTotal"] !== "number"
@@ -166,7 +161,6 @@ const CoverageFieldsOf = (
 export const IsStructuredBridgeError = (
 	Value: unknown,
 ): Value is StructuredBridgeError => {
-
 	const Record = AsRecord(Value);
 
 	return (
@@ -188,7 +182,6 @@ export default function NormalizeBridgeError(
 
 	FallbackMethod?: string,
 ): StructuredBridgeError {
-
 	if (IsStructuredBridgeError(Error)) return Error;
 
 	const Record = AsRecord(Error);
@@ -247,7 +240,6 @@ export default function NormalizeBridgeError(
 					? ParseCoverage(RawMessage)
 					: null) ??
 				ParseCoverage(RawMessage))
-
 			: ParseCoverage(RawMessage);
 
 	return {

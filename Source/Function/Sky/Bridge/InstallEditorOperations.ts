@@ -50,7 +50,6 @@ import { ReviveURIOrValue } from "./URI.js";
  * `MultiDiffEditorInput` 11.
  */
 const TabInputKind = {
-
 	ChatEditor: 10,
 
 	CustomEditor: 6,
@@ -104,7 +103,6 @@ const InputTypeIDOf = (Input: any): string =>
 
 /** Converts a URI-like value to its string form. */
 const InputURIText = (Value: any): string => {
-
 	try {
 		if (typeof Value === "string") return Value;
 
@@ -128,7 +126,6 @@ const InputResourceText = (Input: any): string =>
  * `UnknownInput` (`kind: 0`).
  */
 const DescribeTabInput = (Editor: any, FallbackURI: string): any => {
-
 	try {
 		const TypeID = InputTypeIDOf(Editor);
 
@@ -156,14 +153,12 @@ const DescribeTabInput = (Editor: any, FallbackURI: string): any => {
 
 						result: Result,
 					}
-
 				: { kind: TabInputKind.Unknown };
 		}
 
 		if (TextInputTypeIDs.includes(TypeID)) {
 			return Resource
 				? { kind: TabInputKind.TextInput, uri: Resource }
-
 				: { kind: TabInputKind.Unknown };
 		}
 
@@ -181,7 +176,6 @@ const DescribeTabInput = (Editor: any, FallbackURI: string): any => {
 				PrimaryURI &&
 				PrimaryURI === SecondaryURI
 				? { kind: TabInputKind.TextInput, uri: PrimaryURI }
-
 				: { kind: TabInputKind.Unknown };
 		}
 
@@ -194,7 +188,6 @@ const DescribeTabInput = (Editor: any, FallbackURI: string): any => {
 
 						uri: Resource,
 					}
-
 				: { kind: TabInputKind.Unknown };
 		}
 
@@ -207,7 +200,6 @@ const DescribeTabInput = (Editor: any, FallbackURI: string): any => {
 
 						viewType: String(Editor?.viewType ?? ""),
 					}
-
 				: { kind: TabInputKind.Unknown };
 		}
 
@@ -251,7 +243,6 @@ const DescribeTabInput = (Editor: any, FallbackURI: string): any => {
 
 						original: Original,
 					}
-
 				: { kind: TabInputKind.Unknown };
 		}
 
@@ -314,7 +305,6 @@ const DescribeTabInput = (Editor: any, FallbackURI: string): any => {
 
 						uri: Resource,
 					}
-
 				: { kind: TabInputKind.Unknown };
 		}
 
@@ -351,7 +341,6 @@ const DescribeTabInput = (Editor: any, FallbackURI: string): any => {
 
 								original: Original,
 							}
-
 						: undefined;
 				}).filter(Boolean),
 
@@ -387,7 +376,6 @@ export default async (Dependencies: {
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 }): Promise<void> => {
-
 	const { Register, GetServices, Invoke } = Dependencies;
 
 	// ---- setDecorations (apply ranges to a decoration type) ----
@@ -407,7 +395,6 @@ export default async (Dependencies: {
 		const CodeEditorService = (GetServices() as any)?.CodeEditorService;
 
 		const Entries: any[] = Array.isArray(Payload?.batch)
-
 			? Payload.batch
 			: [Payload];
 
@@ -500,7 +487,6 @@ export default async (Dependencies: {
 				SkyEditorOperationsAdapter.NativeExtensionHostOwns(),
 			)
 		)
-
 			return;
 
 		const Services: any = GetServices() as any;
@@ -615,7 +601,6 @@ export default async (Dependencies: {
 				const Parsed =
 					typeof Services?.URI?.parse === "function"
 						? Services.URI.parse(Text)
-
 						: null;
 
 				if (Parsed) {
@@ -666,7 +651,6 @@ export default async (Dependencies: {
 				Path = Path.replace(/\\/g, "/");
 
 				if (/^\/[a-zA-Z]%3[aA](\/|$)/.test(Path))
-
 					Path = Path.replace(/^(\/[a-zA-Z])%3[aA]/, "$1:");
 
 				if (/^\/[a-zA-Z]:(\/|$)/.test(Path)) Path = Path.toLowerCase();
@@ -723,7 +707,6 @@ export default async (Dependencies: {
 				}
 
 				if (EditorText !== WantedText && EditorKey !== WantedKey)
-
 					continue;
 
 				if (typeof Ed.executeEdits !== "function") continue;
@@ -836,7 +819,6 @@ export default async (Dependencies: {
 			CodeEditorEventsAttached ||
 			SkyEditorOperationsAdapter.NativeExtensionHostOwns()
 		)
-
 			return;
 
 		try {
@@ -846,7 +828,6 @@ export default async (Dependencies: {
 				typeof CodeEditorService?.onDidChangeActiveCodeEditor !==
 				"function"
 			)
-
 				return;
 
 			CodeEditorEventsAttached = true;
@@ -982,7 +963,6 @@ export default async (Dependencies: {
 								const VisibleRanges =
 									typeof Ed.getVisibleRanges === "function"
 										? Ed.getVisibleRanges()
-
 										: [];
 
 								Invoke("MountainIPCInvoke", {
@@ -1022,7 +1002,6 @@ export default async (Dependencies: {
 
 								const InsertSpaces =
 									Ed.getModel?.()?.getOptions?.()
-
 										?.insertSpaces;
 
 								Invoke("MountainIPCInvoke", {
@@ -1078,7 +1057,6 @@ export default async (Dependencies: {
 				!CodeEditorService ||
 				SkyEditorOperationsAdapter.NativeExtensionHostOwns()
 			)
-
 				return;
 
 			ModelContentAttached = true;
@@ -1095,7 +1073,6 @@ export default async (Dependencies: {
 			{
 				const PendingChanges = new Map<
 					string,
-
 					ReturnType<typeof setTimeout>
 				>();
 
@@ -1108,7 +1085,6 @@ export default async (Dependencies: {
 				// are relative to the document state after the previous batch.
 				const PendingBatches = new Map<
 					string,
-
 					Array<{ changes: any[]; version: number }>
 				>();
 
@@ -1158,12 +1134,10 @@ export default async (Dependencies: {
 				/** Normalises a list of Monaco changes, dropping non-objects. */
 				const NormalizeChanges = (Changes: any): any[] =>
 					Array.isArray(Changes)
-
 						? Changes.filter(
 								(Change) =>
 									Change && typeof Change === "object",
 							).map(NormalizeChange)
-
 						: [];
 
 				/**
@@ -1180,7 +1154,6 @@ export default async (Dependencies: {
 					AfterVersion: number | undefined,
 				): Array<{ changes: any[]; version: number }> | null => {
 					if (typeof Model?.getContentChanges !== "function")
-
 						return null;
 
 					try {
@@ -1221,7 +1194,6 @@ export default async (Dependencies: {
 							AfterVersion !== undefined &&
 							FallbackVersion <= AfterVersion
 						)
-
 							return null;
 
 						return [{ changes: Flat, version: FallbackVersion }];
@@ -1307,7 +1279,6 @@ export default async (Dependencies: {
 							!Array.isArray(Batch.changes) ||
 							!Batch.changes.length
 						)
-
 							return false;
 
 						if (Seen.has(Batch.version)) return false;
@@ -1369,7 +1340,6 @@ export default async (Dependencies: {
 
 										version: Version,
 									}
-
 								: ({
 										batches: Batches.map((Batch) => ({
 											changes: Batch.changes,
@@ -1432,7 +1402,6 @@ export default async (Dependencies: {
 						}
 
 						if (PendingChanges.has(URI))
-
 							clearTimeout(PendingChanges.get(URI)!);
 
 						PendingChanges.set(
@@ -1526,7 +1495,6 @@ export default async (Dependencies: {
 			SaveAttached ||
 			SkyEditorOperationsAdapter.NativeExtensionHostOwns()
 		)
-
 			return;
 
 		try {
@@ -1596,7 +1564,6 @@ export default async (Dependencies: {
 			const EditorService = (GetServices() as any)?.Editor;
 
 			if (typeof EditorService?.onDidActiveEditorChange !== "function")
-
 				return;
 
 			DiffAttached = true;
@@ -1660,7 +1627,6 @@ export default async (Dependencies: {
 								const Changes =
 									typeof Control.getLineChanges === "function"
 										? (Control.getLineChanges() ?? [])
-
 										: [];
 
 								Invoke("MountainIPCInvoke", {
@@ -1727,14 +1693,12 @@ export default async (Dependencies: {
 			VisibleEditorsAttached ||
 			SkyEditorOperationsAdapter.NativeExtensionHostOwns()
 		)
-
 			return;
 
 		try {
 			const EditorService = (GetServices() as any)?.Editor;
 
 			if (typeof EditorService?.onDidVisibleEditorsChange !== "function")
-
 				return;
 
 			VisibleEditorsAttached = true;
@@ -1813,14 +1777,12 @@ export default async (Dependencies: {
 			TabsAttached ||
 			SkyEditorOperationsAdapter.NativeExtensionHostOwns()
 		)
-
 			return;
 
 		try {
 			const EditorGroups = (GetServices() as any)?.EditorGroups;
 
 			if (typeof EditorGroups?.onDidChangeActiveGroup !== "function")
-
 				return;
 
 			TabsAttached = true;
@@ -1874,7 +1836,6 @@ export default async (Dependencies: {
 										IsActive =
 											typeof G?.isActive === "function"
 												? !!G.isActive(E)
-
 												: G?.activeEditor === E;
 									} catch {
 										IsActive = false;
@@ -1886,7 +1847,6 @@ export default async (Dependencies: {
 										IsDirty =
 											typeof E?.isDirty === "function"
 												? !!E.isDirty()
-
 												: false;
 									} catch {
 										IsDirty = false;
@@ -1898,7 +1858,6 @@ export default async (Dependencies: {
 										IsPinned =
 											typeof G?.isSticky === "function"
 												? !!G.isSticky(TabIndex)
-
 												: false;
 									} catch {
 										IsPinned = false;
@@ -1910,7 +1869,6 @@ export default async (Dependencies: {
 										IsPreview =
 											typeof G?.isPinned === "function"
 												? !G.isPinned(TabIndex)
-
 												: false;
 									} catch {
 										IsPreview = false;
@@ -1922,7 +1880,6 @@ export default async (Dependencies: {
 										Label =
 											typeof E?.getName === "function"
 												? E.getName()
-
 												: (E?.name ?? "");
 									} catch {
 										Label = "";
@@ -2313,9 +2270,7 @@ export default async (Dependencies: {
 			forwardUntrustedKeypressEvents: true,
 
 			localResourceRoots: Array.isArray(Source.localResourceRoots)
-
 				? Source.localResourceRoots.map(ReviveInsetURI)
-
 				: undefined,
 
 			portMapping: Source.portMapping,
@@ -2423,7 +2378,6 @@ export default async (Dependencies: {
 
 							location: ReviveInsetURI(Record.extensionLocation),
 						}
-
 					: undefined,
 
 				options: { enableFindWidget: false },
@@ -2975,9 +2929,7 @@ export default async (Dependencies: {
 				const Numeric = Number(Wanted);
 
 				const Group = Number.isFinite(Numeric)
-
 					? EditorGroups.getGroup(Numeric)
-
 					: undefined;
 
 				if (Group) {
@@ -3021,7 +2973,6 @@ export default async (Dependencies: {
 
 		if (Found) {
 			const Editors = Array.isArray(Found.Group?.editors)
-
 				? Found.Group.editors
 				: [];
 
@@ -3052,7 +3003,6 @@ export default async (Dependencies: {
 		if (Hint?.uri) {
 			for (const Group of Groups) {
 				const Editors = Array.isArray(Group?.editors)
-
 					? Group.editors
 					: [];
 
@@ -3158,7 +3108,6 @@ export default async (Dependencies: {
 					typeof Group.count === "number"
 						? Group.count
 						: Array.isArray(Group.editors)
-
 							? Group.editors.length
 							: -1;
 
@@ -3167,7 +3116,6 @@ export default async (Dependencies: {
 				const Still =
 					typeof EditorGroups?.getGroup === "function"
 						? EditorGroups.getGroup(Group.id)
-
 						: Group;
 
 				if (Still && typeof EditorGroups?.removeGroup === "function") {
@@ -3210,13 +3158,10 @@ export default async (Dependencies: {
 			if (!EditorGroups) return;
 
 			const TabIDs: string[] = Array.isArray(Payload?.tabIDs)
-
 				? Payload.tabIDs.map((ID: any) => String(ID ?? ""))
-
 				: [];
 
 			const Hints: any[] = Array.isArray(Payload?.tabs)
-
 				? Payload.tabs
 				: [];
 
@@ -3279,13 +3224,10 @@ export default async (Dependencies: {
 			if (!EditorGroups) return;
 
 			const GroupIDs: string[] = Array.isArray(Payload?.groupIDs)
-
 				? Payload.groupIDs.map((ID: any) => String(ID ?? ""))
-
 				: [];
 
 			const Hints: any[] = Array.isArray(Payload?.groups)
-
 				? Payload.groups
 				: [];
 

@@ -17,7 +17,6 @@ import type PackName from "../Type/PackName.js";
  * for Tauri+Bundled, otherwise none.
  */
 export default (Input: Route | string): PackName[] => {
-
 	const Route =
 		typeof Input === "string" ? ResolveRoute({ LandRoute: Input }) : Input;
 

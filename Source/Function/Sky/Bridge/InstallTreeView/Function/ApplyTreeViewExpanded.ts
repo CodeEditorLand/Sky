@@ -16,7 +16,6 @@ export default (
 
 	Expanded: boolean,
 ): boolean => {
-
 	const Item = FindTreeItemByHandle(TreeView, Handle);
 
 	if (!Item) return false;

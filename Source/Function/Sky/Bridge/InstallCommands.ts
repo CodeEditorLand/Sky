@@ -47,14 +47,12 @@ type ResolveUIRequest = (RequestID: string, Result: unknown) => unknown;
 
 /** The subset of `ICommandService` this installer calls. */
 interface CommandsService {
-
 	/** Run command `<ID>` with `<Args>`. */
 	executeCommand(ID: string, ...Args: unknown[]): Promise<unknown>;
 }
 
 /** The subset of `CommandsRegistry` this installer calls. */
 interface CommandRegistry {
-
 	/** Register a handler under `<ID>`; the returned disposable unregisters it. */
 	registerCommand(
 		ID: string,
@@ -65,7 +63,6 @@ interface CommandRegistry {
 
 /** Service handles this installer reads from `__CEL_SERVICES__`. */
 interface ServicesProbe {
-
 	/** Command service. */
 	Commands?: CommandsService;
 
@@ -75,7 +72,6 @@ interface ServicesProbe {
 
 /** Read a non-empty round-trip request identifier from one raw command payload. */
 const ReadRequestIdentifier = (RawPayload: any): string | undefined => {
-
 	const Identifier = RawPayload?.RequestIdentifier;
 
 	return typeof Identifier === "string" && Identifier.length > 0
@@ -91,7 +87,6 @@ const ReadRequestIdentifier = (RawPayload: any): string | undefined => {
  * unanswered until its timeout.
  */
 const SerializeCommandResult = (ID: string, Value: unknown): unknown => {
-
 	if (Value === undefined || Value === null) return null;
 
 	try {
@@ -119,7 +114,11 @@ const SerializeCommandResult = (ID: string, Value: unknown): unknown => {
 			"[SkyBridge] command result is not serializable",
 
 			{
-				Detail: [ID, Error].map((Each) => (Each instanceof Error ? Each.message : String(Each))).join(" | "),
+				Detail: [ID, Error]
+					.map((Each) =>
+						Each instanceof Error ? Each.message : String(Each),
+					)
+					.join(" | "),
 				Source: "InstallCommands.ts:109",
 				Tag: "sky-bridge",
 			},
@@ -143,7 +142,6 @@ export default async (Dependencies: {
 
 	ResolveUIRequest: ResolveUIRequest;
 }): Promise<void> => {
-
 	const { Register, GetServices, Invoke, ResolveUIRequest } = Dependencies;
 
 	/** Disposables for the commands registered through this installer. */
@@ -231,7 +229,6 @@ export default async (Dependencies: {
 
 			if (!ID) {
 				if (RequestIdentifier)
-
 					void ResolveUIRequest(RequestIdentifier, null);
 
 				return;
@@ -251,14 +248,12 @@ export default async (Dependencies: {
 				);
 
 				if (RequestIdentifier)
-
 					void ResolveUIRequest(RequestIdentifier, null);
 
 				return;
 			}
 
 			const Args = Array.isArray(Payload?.args)
-
 				? Payload.args
 				: Payload?.args === undefined || Payload?.args === null
 					? []
@@ -293,7 +288,13 @@ export default async (Dependencies: {
 					"[SkyBridge] command execute failed",
 
 					{
-						Detail: [ID, Error].map((Each) => (Each instanceof Error ? Each.message : String(Each))).join(" | "),
+						Detail: [ID, Error]
+							.map((Each) =>
+								Each instanceof Error
+									? Each.message
+									: String(Each),
+							)
+							.join(" | "),
 						Source: "InstallCommands.ts:273",
 						Tag: "sky-bridge",
 					},
@@ -322,7 +323,14 @@ export default async (Dependencies: {
 				"[SkyBridge] command register: CommandRegistry service unavailable",
 
 				{
-					Detail: String(Entry?.id ?? Entry?.commandID ?? "") instanceof Error ? String(Entry?.id ?? Entry?.commandID ?? "").message : String(String(Entry?.id ?? Entry?.commandID ?? "")),
+					Detail:
+						String(Entry?.id ?? Entry?.commandID ?? "") instanceof
+						Error
+							? String(Entry?.id ?? Entry?.commandID ?? "")
+									.message
+							: String(
+									String(Entry?.id ?? Entry?.commandID ?? ""),
+								),
 					Source: "InstallCommands.ts:300",
 					Tag: "sky-bridge",
 				},
@@ -357,7 +365,11 @@ export default async (Dependencies: {
 				"[SkyBridge] command register failed",
 
 				{
-					Detail: [ID, Error].map((Each) => (Each instanceof Error ? Each.message : String(Each))).join(" | "),
+					Detail: [ID, Error]
+						.map((Each) =>
+							Each instanceof Error ? Each.message : String(Each),
+						)
+						.join(" | "),
 					Source: "InstallCommands.ts:331",
 					Tag: "sky-bridge",
 				},

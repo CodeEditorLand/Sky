@@ -191,7 +191,6 @@ import { OnServicesReady } from "./ServiceReadiness.js";
 
 /** Resolves the live `__CEL_SERVICES__` bag, or `undefined` when absent. */
 const Services = (): any => {
-
 	try {
 		return ReadCelService();
 	} catch {
@@ -201,7 +200,6 @@ const Services = (): any => {
 
 /** Sends one `{ uri }` close request to Mountain's notebook close effect. */
 const CloseNotebook = async (URI: unknown): Promise<void> => {
-
 	const URIValue =
 		typeof URI === "string"
 			? URI
@@ -241,7 +239,6 @@ const InvokeMountain = async (
 
 	Params: unknown[],
 ): Promise<any> => {
-
 	try {
 		const Call = HostInvoke();
 
@@ -263,7 +260,6 @@ const NotifyCocoon = async (
 
 	Payload: unknown,
 ): Promise<void> => {
-
 	try {
 		const Call = HostInvoke();
 
@@ -285,7 +281,6 @@ const DispatchEffect = async (
 
 	Argument: unknown,
 ): Promise<any> => {
-
 	try {
 		const Call = HostInvoke();
 
@@ -307,7 +302,6 @@ const DispatchEffect = async (
 
 /** Dispatches one custom DOM event when a window is available. */
 const DispatchDOM = (Name: string, Detail: unknown): void => {
-
 	try {
 		if (typeof window !== "undefined" && window.dispatchEvent) {
 			window.dispatchEvent(new CustomEvent(Name, { detail: Detail }));
@@ -325,7 +319,6 @@ const OpenedNotebooks = new Map<string, { uri: unknown; viewType: string }>();
 
 /** Normalizes cell-range lists (`{ start, end }`) from arrays or envelopes. */
 const RangeListOf = (Value: unknown): any[] => {
-
 	return (
 		Array.isArray(Value)
 			? Value
@@ -350,7 +343,6 @@ const RangeListOf = (Value: unknown): any[] => {
 
 /** Builds `INotebookEditorPropertiesChangeData` from a Mountain/DOM payload. */
 const PropertiesDataOf = (Payload: any): any => {
-
 	const Data: any = {};
 
 	if (Payload?.selections !== undefined) {
@@ -370,7 +362,6 @@ const ForwardEditorProperties = (
 
 	EditorIDOverride?: string,
 ): void => {
-
 	try {
 		const EditorID = String(
 			EditorIDOverride ?? Payload?.editorId ?? Payload?.id ?? "",
@@ -416,7 +407,6 @@ const ForwardEditorProperties = (
  * workbench changes reach the extension host without a Mountain round-trip.
  */
 const BindEditor = (Editor: any, EditorID: string): void => {
-
 	try {
 		if (!Editor || typeof Editor !== "object" || BoundEditors.has(Editor)) {
 			return;
@@ -432,11 +422,9 @@ const BindEditor = (Editor: any, EditorID: string): void => {
 					Payload.selections =
 						typeof Editor.getSelections === "function"
 							? Editor.getSelections()
-
 							: [];
 				} else {
 					Payload.visibleRanges = Array.isArray(Editor.visibleRanges)
-
 						? Editor.visibleRanges
 						: [];
 				}
@@ -463,7 +451,6 @@ const BindEditor = (Editor: any, EditorID: string): void => {
 
 /** Reads a URI string/component/`URI` value into its text form. */
 const URIText = (URI: unknown): string => {
-
 	if (typeof URI === "string") return URI;
 
 	if (!URI || typeof URI !== "object") return "";
@@ -486,14 +473,12 @@ const URIText = (URI: unknown): string => {
 
 /** Revives a URI payload through the workbench `URI` class when exposed. */
 const ReviveURI = (URI: unknown): unknown => {
-
 	const URIService = Services()?.URI;
 
 	if (!URIService) return URI;
 
 	try {
 		if (typeof URIService.revive === "function")
-
 			return URIService.revive(URI);
 
 		if (typeof URIService.parse === "function") {
@@ -515,7 +500,6 @@ const ReviveURI = (URI: unknown): unknown => {
 const ResolveNotebookContext = (
 	URI: unknown,
 ): { editorIDs: string[]; model: boolean } => {
-
 	const Bag = Services();
 
 	const Notebook = Bag?.Notebook ?? Bag?.NotebookService;
@@ -624,7 +608,6 @@ const ResolveNotebookContext = (
 
 /** Mountain kernel handles mirrored from the `sky://notebook/kernel-*` channels. */
 interface NotebookKernelMirror {
-
 	handle: string;
 
 	data: any;
@@ -659,7 +642,6 @@ const KernelService = (): any =>
 
 /** Revives a URI string or component record into a workbench `URI`. */
 const ReviveNotebookURI = (URI: unknown): unknown => {
-
 	if (typeof URI === "string") {
 		const URIService = Services()?.URI;
 
@@ -679,7 +661,6 @@ const ReviveNotebookURI = (URI: unknown): unknown => {
 
 /** Converts a Mountain handle string into the numeric handle the ext host expects. */
 const KernelHandleValue = (Handle: string): number | string => {
-
 	const Text = String(Handle ?? "");
 
 	return /^\d+$/.test(Text) ? Number(Text) : Text;
@@ -687,7 +668,6 @@ const KernelHandleValue = (Handle: string): number | string => {
 
 /** Reads the kernel handle from a flat or `{ kernel }` payload. */
 const KernelHandleOf = (Payload: any): string => {
-
 	const Source =
 		Payload?.kernel && typeof Payload.kernel === "object"
 			? Payload.kernel
@@ -704,7 +684,6 @@ const KernelHandleOf = (Payload: any): string => {
 
 /** Normalizes a kernel payload into the mirrored DTO. */
 const KernelDataOf = (Payload: any, Handle: string): any => {
-
 	const Source =
 		Payload?.kernel && typeof Payload.kernel === "object"
 			? Payload.kernel
@@ -712,9 +691,7 @@ const KernelDataOf = (Payload: any, Handle: string): any => {
 
 	const Data: any =
 		Source && typeof Source === "object" && !Array.isArray(Source)
-
 			? { ...Source }
-
 			: {};
 
 	if (Data.handle === undefined) Data.handle = Handle;
@@ -724,7 +701,6 @@ const KernelDataOf = (Payload: any, Handle: string): any => {
 
 /** Returns the workbench kernel id for a mirrored DTO. */
 const KernelIDOf = (Data: any, Handle: string): string => {
-
 	const ID = Data?.id ?? Data?.controllerID ?? Data?.kernelId;
 
 	return ID === undefined || ID === null || ID === ""
@@ -734,7 +710,6 @@ const KernelIDOf = (Data: any, Handle: string): string => {
 
 /** Normalizes an extension id (string or identifier record) for kernel metadata. */
 const KernelExtensionOf = (Value: any): any => {
-
 	if (typeof Value === "string") {
 		return { _lower: Value.toLowerCase(), value: Value };
 	}
@@ -753,7 +728,6 @@ const KernelExtensionOf = (Value: any): any => {
 
 /** Reads the registered language ids from the exposed `ILanguageService`. */
 const KernelLanguages = (): string[] => {
-
 	try {
 		const Languages = Services()?.Languages as any;
 
@@ -780,13 +754,10 @@ const KernelLanguages = (): string[] => {
 
 /** Resolves `supportedLanguages`, defaulting to the workbench language ids. */
 const KernelSupportedLanguages = (Data: any): string[] => {
-
 	const Declared = Array.isArray(Data?.supportedLanguages)
-
 		? Data.supportedLanguages.filter(
 				(Each: any) => typeof Each === "string" && Each.length > 0,
 			)
-
 		: [];
 
 	return Declared.length > 0 ? Declared : KernelLanguages();
@@ -798,7 +769,6 @@ const CocoonRequest = async (
 
 	Payload: unknown,
 ): Promise<unknown> => {
-
 	try {
 		const Call = HostInvoke();
 
@@ -816,12 +786,10 @@ const CocoonRequest = async (
 
 /** Creates the minimal `Emitter`-like `onDidChange` source for one kernel. */
 const CreateKernelEmitter = (): {
-
 	event: (Listener: (Event: any) => void) => { dispose: () => void };
 
 	fire: (Event: any) => void;
 } => {
-
 	const Listeners = new Set<(Event: any) => void>();
 
 	return {
@@ -849,7 +817,6 @@ const CreateKernelEmitter = (): {
 
 /** Extracts bytes from a base64 string, byte array, numeric map or buffer envelope. */
 const BytesOf = (Value: any, Depth = 0): Uint8Array | undefined => {
-
 	if (Value === undefined || Value === null || Depth > 5) return undefined;
 
 	if (typeof Value === "string") {
@@ -940,7 +907,6 @@ const BytesOf = (Value: any, Depth = 0): Uint8Array | undefined => {
 
 /** Wraps bytes in the workbench `VSBuffer` class, or `undefined`. */
 const BufferOf = (Value: any): any => {
-
 	const VSBuffer = Services()?.VSBuffer;
 
 	if (!VSBuffer) return undefined;
@@ -966,7 +932,6 @@ const BufferOf = (Value: any): any => {
 
 /** Normalizes one output item into the workbench `{ mime, data }` shape. */
 const NormalizeOutputItemOf = (Item: any): any => {
-
 	if (!Item || typeof Item !== "object") return undefined;
 
 	const Data = BufferOf(
@@ -990,7 +955,6 @@ const NormalizeOutputItemOf = (Item: any): any => {
 
 /** Normalizes one output DTO into the workbench `{ outputId, metadata, outputs }` shape. */
 const NormalizeOutputOf = (Output: any): any => {
-
 	if (!Output || typeof Output !== "object") return undefined;
 
 	const Normalized: any = {
@@ -1019,7 +983,6 @@ const NormalizeOutputOf = (Output: any): any => {
 
 /** Resolves the live workbench notebook text model for `URI`. */
 const NotebookModelFor = (URI: unknown): any => {
-
 	const Bag = Services();
 
 	const Notebook = Bag?.Notebook ?? Bag?.NotebookService;
@@ -1060,7 +1023,6 @@ const NotebookModelFor = (URI: unknown): any => {
 
 /** Resolves the selected kernel handle for `URI`, tolerating URI shape drift. */
 const SelectedKernelFor = (URI: unknown): string | undefined => {
-
 	const Target = URIText(URI);
 
 	if (!Target) return undefined;
@@ -1086,7 +1048,6 @@ const SelectedKernelFor = (URI: unknown): string | undefined => {
  * `sky://notebook/document-changed` to the workbench notebook model.
  */
 const ApplyNotebookOutputEvents = (URI: unknown, RawEvents: any[]): boolean => {
-
 	if (!Array.isArray(RawEvents) || RawEvents.length === 0) return false;
 
 	if (!Services()?.VSBuffer) return false;
@@ -1131,10 +1092,8 @@ const ApplyNotebookOutputEvents = (URI: unknown, RawEvents: any[]): boolean => {
 			});
 		} else if (Kind === 9) {
 			const RawItems = Array.isArray(Event.outputItems)
-
 				? Event.outputItems
 				: Array.isArray(Event.items)
-
 					? Event.items
 					: undefined;
 
@@ -1184,7 +1143,6 @@ const ApplyNotebookOutputEvents = (URI: unknown, RawEvents: any[]): boolean => {
 		const Handle = SelectedKernelFor(URI);
 
 		if (Handle)
-
 			SetKernelState(Handle, "OutputApplied", { uri: URIText(URI) });
 
 		return true;
@@ -1212,7 +1170,6 @@ const SetKernelState = (
 
 	Detail?: Record<string, unknown>,
 ): void => {
-
 	const Entry = NotebookKernels.get(Handle);
 
 	if (Entry) Entry.state = State;
@@ -1230,7 +1187,6 @@ const SetKernelState = (
 
 /** Applies a partial kernel DTO to the live workbench kernel object. */
 const UpdateKernelMetadata = (Kernel: any, Data: any, Emitter: any): void => {
-
 	const Changed: Record<string, boolean> = {};
 
 	if (Data?.label !== undefined) {
@@ -1306,7 +1262,6 @@ const BuildKernelObject = (
 
 	Data: any,
 ): { emitter: any; kernel: any } => {
-
 	const Emitter = CreateKernelEmitter();
 
 	const HandleValue = KernelHandleValue(Handle);
@@ -1429,10 +1384,8 @@ const BuildKernelObject = (
 				);
 
 				const Variables = Array.isArray(Result)
-
 					? Result
 					: Array.isArray(Result?.value)
-
 						? Result.value
 						: [];
 
@@ -1450,7 +1403,6 @@ const BuildKernelObject = (
 
 /** Registers a mirrored kernel with `INotebookKernelService` when possible. */
 const RegisterKernelMirror = (Handle: string): void => {
-
 	const Entry = NotebookKernels.get(Handle);
 
 	if (!Entry || Entry.kernel) return;
@@ -1526,7 +1478,6 @@ const RegisterKernelMirror = (Handle: string): void => {
 
 /** Updates a mirrored kernel's metadata, registering it when needed. */
 const UpdateKernelMirror = (Handle: string): void => {
-
 	const Entry = NotebookKernels.get(Handle);
 
 	if (!Entry) return;
@@ -1555,7 +1506,6 @@ const UpdateKernelMirror = (Handle: string): void => {
 
 /** Disposes one mirrored kernel registration and forgets its state. */
 const RemoveKernelMirror = (Handle: string): void => {
-
 	const Entry = NotebookKernels.get(Handle);
 
 	if (!Entry) return;
@@ -1582,7 +1532,6 @@ let KernelSelectionBound = false;
 
 /** Subscribes once to `INotebookKernelService.onDidChangeSelectedNotebooks`. */
 const BindKernelSelection = (): void => {
-
 	if (KernelSelectionBound) return;
 
 	const Service = KernelService();
@@ -1687,7 +1636,6 @@ const BindKernelSelection = (): void => {
 
 /** Attaches the kernel service listeners and registers any pending mirrors. */
 const BindKernelService = (): void => {
-
 	BindKernelSelection();
 
 	for (const Handle of Array.from(NotebookKernels.keys())) {
@@ -1697,7 +1645,6 @@ const BindKernelService = (): void => {
 
 /** Selects a mirrored kernel for `URI` through the workbench kernel service. */
 const SelectKernel = (Handle: string, URI: unknown): boolean => {
-
 	const Entry = NotebookKernels.get(Handle);
 
 	const Service = KernelService();
@@ -1740,7 +1687,6 @@ const SelectKernel = (Handle: string, URI: unknown): boolean => {
 };
 
 try {
-
 	if (typeof window !== "undefined") {
 		(window as any).__CEL_NOTEBOOK_KERNELS__ = {
 			get: (Handle: unknown) => NotebookKernels.get(String(Handle ?? "")),
@@ -1753,7 +1699,6 @@ try {
 		};
 	}
 } catch {
-
 	/* diagnostics only */
 }
 
@@ -1770,7 +1715,6 @@ export default async (Dependencies: {
 
 	RegisterCleanup?: (Cleanup: () => void) => void;
 }): Promise<void> => {
-
 	const { Register, RegisterCleanup } = Dependencies;
 
 	const Cleanup = (): void => ResetNotebooksSession();
@@ -1847,7 +1791,6 @@ export default async (Dependencies: {
 				if (!URI) return;
 
 				const RawEvents = Array.isArray(Payload?.rawEvents)
-
 					? Payload.rawEvents
 					: [];
 
@@ -2245,10 +2188,8 @@ export default async (Dependencies: {
 				).then((Result) => {
 					DispatchDOM("cel:notebook:kernel-source-actions-result", {
 						actions: Array.isArray(Result)
-
 							? Result
 							: Array.isArray(Result?.value)
-
 								? Result.value
 								: [],
 
@@ -2313,10 +2254,8 @@ export default async (Dependencies: {
 						requestId: RequestID,
 
 						variables: Array.isArray(Result)
-
 							? Result
 							: Array.isArray(Result?.value)
-
 								? Result.value
 								: [],
 					});
@@ -2571,7 +2510,6 @@ export default async (Dependencies: {
 
 /** `NotebookCellsChangeType` values from the compiled workbench enum. */
 const NotebookCellsChangeKind = {
-
 	ChangeCellContent: 10,
 
 	ChangeCellInternalMetadata: 12,
@@ -2602,7 +2540,6 @@ const NotebookResyncDeleteCount = 1000000000;
 
 /** One bound workbench notebook model and its listener state. */
 interface NotebookModelBinding {
-
 	model: any;
 
 	uri: any;
@@ -2636,7 +2573,6 @@ let NotebookModelOpenedHooked = false;
 
 /** JSON-safe URI components (`NormalizeURI` accepts this shape). */
 const NotebookURIPayload = (URI: unknown): unknown => {
-
 	const Value = URI as any;
 
 	if (
@@ -2669,7 +2605,6 @@ const NotebookURIPayload = (URI: unknown): unknown => {
  * matched by suffix, the same way `ResolveNotebookContext` pairs editors.
  */
 const NotebookOpenedHas = (URI: unknown): boolean => {
-
 	const Target = URIText(URI);
 
 	if (!Target) return false;
@@ -2693,7 +2628,6 @@ const NotebookOpenedHas = (URI: unknown): boolean => {
 
 /** Base64-encodes bytes, or `undefined` when no codec is available. */
 const NotebookBytesBase64 = (Bytes: Uint8Array): string | undefined => {
-
 	try {
 		return EncodeBytesBase64(Bytes);
 	} catch {
@@ -2703,7 +2637,6 @@ const NotebookBytesBase64 = (Bytes: Uint8Array): string | undefined => {
 
 /** Extracts bytes from a VSBuffer-like, view, array or base64/text value. */
 const NotebookValueBytes = (Value: unknown): Uint8Array | undefined => {
-
 	if (Value === null || Value === undefined) return undefined;
 
 	if (typeof Value === "string") {
@@ -2781,7 +2714,6 @@ const NotebookValueBytes = (Value: unknown): Uint8Array | undefined => {
 
 /** Maps one workbench output item to `{ mime, valueBytes: "<base64>" }`. */
 const NotebookOutputItemDto = (Item: any): any => {
-
 	const MIME = typeof Item?.mime === "string" ? Item.mime : "";
 
 	const Bytes = NotebookValueBytes(
@@ -2802,13 +2734,11 @@ const NotebookOutputItemDto = (Item: any): any => {
 	// `BytesOf` decodes numeric arrays as well.
 	return Bytes
 		? { mime: MIME, valueBytes: Array.from(Bytes) }
-
 		: { mime: MIME };
 };
 
 /** Maps one workbench output (DTO or model) to the ext-host output DTO. */
 const NotebookOutputDto = (Output: any): any => {
-
 	return {
 		items: (Array.isArray(Output?.outputs)
 			? Output.outputs
@@ -2825,7 +2755,6 @@ const NotebookOutputDto = (Output: any): any => {
 
 /** Reads one cell's source as the ext-host line array. */
 const NotebookCellSourceLines = (Cell: any): string[] => {
-
 	try {
 		if (
 			Cell?.textBuffer &&
@@ -2844,7 +2773,6 @@ const NotebookCellSourceLines = (Cell: any): string[] => {
 	const Text =
 		typeof Cell?.getValue === "function"
 			? Cell.getValue()
-
 			: (Cell?.source ?? Cell?.value);
 
 	if (Array.isArray(Text)) return Text.map((Each: any) => String(Each));
@@ -2856,7 +2784,6 @@ const NotebookCellSourceLines = (Cell: any): string[] => {
 
 /** Reads one cell's EOL from its text buffer. */
 const NotebookCellEol = (Cell: any): string => {
-
 	try {
 		if (Cell?.textBuffer && typeof Cell.textBuffer.getEOL === "function") {
 			const Eol = Cell.textBuffer.getEOL();
@@ -2872,7 +2799,6 @@ const NotebookCellEol = (Cell: any): string => {
 
 /** Maps one workbench cell to the ext-host `NotebookCellDto` shape. */
 const NotebookCellDto = (Cell: any): any => {
-
 	const Kind =
 		typeof Cell?.cellKind === "number"
 			? Cell.cellKind
@@ -2902,9 +2828,7 @@ const NotebookCellDto = (Cell: any): any => {
 		metadata: Cell?.metadata ?? {},
 
 		outputs: Array.isArray(Cell?.outputs)
-
 			? Cell.outputs.map(NotebookOutputDto)
-
 			: [],
 
 		source: NotebookCellSourceLines(Cell),
@@ -2917,7 +2841,6 @@ const NotebookCellDto = (Cell: any): any => {
 
 /** Maps every cell of a workbench model to the ext-host cell DTO list. */
 const NotebookModelCellsDto = (Model: any): any[] => {
-
 	return (Array.isArray(Model?.cells) ? Model.cells : []).map(
 		NotebookCellDto,
 	);
@@ -2927,14 +2850,12 @@ const NotebookModelCellsDto = (Model: any): any[] => {
 const ConvertNotebookRawEvents = (
 	RawEvents: any[],
 ): {
-
 	metadata: any | undefined;
 
 	metadataChanged: boolean;
 
 	rawEvents: any[];
 } => {
-
 	const Out: any[] = [];
 
 	let Metadata: any = undefined;
@@ -3029,7 +2950,6 @@ const ConvertNotebookRawEvents = (
 
 /** Reads the current dirty flag of one bound workbench notebook model. */
 const NotebookModelDirtyOf = (Binding: NotebookModelBinding): boolean => {
-
 	try {
 		const Bag = Services();
 
@@ -3061,7 +2981,6 @@ const SendNotebookModelChanged = (
 
 	Metadata?: any,
 ): void => {
-
 	const Dirty = NotebookModelDirtyOf(Binding);
 
 	const Args: any[] = [
@@ -3074,7 +2993,6 @@ const SendNotebookModelChanged = (
 
 	const NewMetadata = MetadataChanged
 		? (Metadata ?? Binding.model?.metadata ?? {})
-
 		: undefined;
 
 	if (MetadataChanged) Args.push(NewMetadata);
@@ -3112,7 +3030,6 @@ const ResyncNotebookModel = (
 
 	VersionID?: number,
 ): void => {
-
 	const Version =
 		typeof VersionID === "number"
 			? VersionID
@@ -3147,10 +3064,8 @@ const OnNotebookModelContentChanged = (
 
 	Event: any,
 ): void => {
-
 	try {
 		const RawEvents = Array.isArray(Event?.rawEvents)
-
 			? Event.rawEvents
 			: [];
 
@@ -3215,7 +3130,6 @@ const OnNotebookModelContentChanged = (
 
 /** Attaches one `onDidChangeContent` listener to a workbench notebook model. */
 const AttachNotebookModel = (Model: any): void => {
-
 	try {
 		if (!Model || typeof Model !== "object") return;
 
@@ -3289,7 +3203,6 @@ const AttachNotebookModel = (Model: any): void => {
 
 /** Disposes one bound model's listener when the workbench removes it. */
 const DetachNotebookModel = (Model: any): void => {
-
 	try {
 		const Binding = BoundNotebookModels.get(Model);
 
@@ -3312,7 +3225,6 @@ const DetachNotebookModel = (Model: any): void => {
  * for URIs the ext host already knows.
  */
 const HookNotebookModelResolver = (): void => {
-
 	if (NotebookModelResolverHooked) return;
 
 	try {
@@ -3343,10 +3255,8 @@ const HookNotebookModelResolver = (): void => {
 					const Dirty =
 						typeof Model?.isDirty === "function"
 							? Boolean(Model.isDirty())
-
 							: typeof Resolver.isDirty === "function"
 								? Boolean(Resolver.isDirty(URI))
-
 								: true;
 
 					void NotifyCocoon(
@@ -3401,7 +3311,6 @@ const HookNotebookModelResolver = (): void => {
  * services-ready rebinding (idempotent).
  */
 const BindNotebookModels = (): void => {
-
 	try {
 		if (
 			!NotebookModelOpenedHooked &&
@@ -3536,7 +3445,6 @@ const BindNotebookModels = (): void => {
  * clear the mirror so a later bridge session starts from empty notebook state.
  */
 export const ResetNotebooksSession = (): void => {
-
 	for (const Entry of NotebookKernels.values()) {
 		try {
 			Entry.registration?.dispose?.();

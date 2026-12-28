@@ -53,7 +53,6 @@ const Install = async (
 		Reply?: (Command: string, Args?: any) => Promise<unknown> | unknown;
 	} = {},
 ) => {
-
 	const Handlers = new Map<string, (Payload: any) => void>();
 
 	const Invoke = vi.fn(async (Command: string, Args?: any) => {
@@ -202,7 +201,6 @@ const Install = async (
 
 /** A cancellation token whose listener can be fired by the test. */
 const CreateToken = () => {
-
 	const Listeners: Array<() => void> = [];
 
 	const Token = {
@@ -233,7 +231,6 @@ const CreateToken = () => {
 };
 
 const Request = {
-
 	agentId: "test.participant",
 
 	command: undefined,
@@ -249,7 +246,6 @@ const Request = {
 
 const History = [
 	{
-
 		request: Request,
 
 		response: [{ content: { value: "earlier" }, kind: "markdownContent" }],
@@ -629,7 +625,6 @@ describe("chat agents bridge", () => {
 			{
 				Reply: (Command: string, Args?: any) => {
 					if (Args?.method === "sky:chat:agents")
-
 						return { agents: [] };
 
 					if (Args?.method === "cocoon:request") {
@@ -696,20 +691,17 @@ describe("chat agents bridge", () => {
 					if (
 						Args.params[0] === "ExtHostChatAgents2$provideFollowups"
 					)
-
 						return [{ prompt: "next", title: "Next" }];
 
 					if (
 						Args.params[0] === "ExtHostChatAgents2$provideChatTitle"
 					)
-
 						return "A title";
 
 					if (
 						Args.params[0] ===
 						"ExtHostChatAgents2$provideChatSummary"
 					)
-
 						return "A summary";
 				}
 
@@ -813,7 +805,6 @@ describe("chat agents bridge", () => {
 				if (Args?.method === "sky:chat:agents") return { agents: [] };
 
 				if (Args?.method === "cocoon:request")
-
 					return new Promise(() => {});
 
 				return {};
@@ -920,7 +911,6 @@ describe("chat agents bridge", () => {
 			GetAgent: (ID) =>
 				StaticReady && ID === "test.participant"
 					? { id: ID, isDefault: true, metadata: {} }
-
 					: undefined,
 		});
 

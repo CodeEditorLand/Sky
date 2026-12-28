@@ -1821,7 +1821,7 @@
 		{
 			"Name": "CelQuickDiffProviderRegistration",
 			"Kind": "Interface",
- "Doc": "/** The quick-diff provider shape registered with `IQuickDiffService`. */",
+			"Doc": "/** The quick-diff provider shape registered with `IQuickDiffService`. */",
 			"Fact": {
 				"Table": "schemas",
 				"ID": "vs/workbench/contrib/scm/common/quickDiff.ts#QuickDiffProvider",

@@ -6,7 +6,6 @@
 
 /** Normalise selected items or handles into a list of tree item handles. */
 export default (Raw: unknown): string[] => {
-
 	const List = Array.isArray(Raw) ? Raw : Raw === undefined ? [] : [Raw];
 
 	const Handles: string[] = [];
@@ -19,7 +18,6 @@ export default (Raw: unknown): string[] => {
 		}
 
 		const Handle = (Entry as { handle?: unknown } | null | undefined)
-
 			?.handle;
 
 		if (typeof Handle === "string" && Handle.length > 0) {

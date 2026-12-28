@@ -6,7 +6,6 @@
 
 /** Fake bridge capture returned by `CreateFakeBridge`. */
 export default interface FakeBridge {
-
 	Channels: Map<string, (Payload: any) => unknown>;
 
 	Order: string[];

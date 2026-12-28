@@ -10,9 +10,7 @@ import type WorkbenchType from "../Type/WorkbenchType.js";
 
 /** Workbench layout kind for a shell variant, derived from its Wind route shape. */
 export default (Shape: ShellRow["Shape"]): WorkbenchType => {
-
 	if (Shape.Shell === "Electron" || Shape.Shell === "Tauri")
-
 		return "Electron";
 
 	if (Shape.Shell === "Node") return "Default";

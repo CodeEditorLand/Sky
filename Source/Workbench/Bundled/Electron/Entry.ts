@@ -22,6 +22,10 @@
  * Because: `workbench.js`'s `load()` sets the loader globals, NLS and configuration before importing `workbench.desktop.main.js`, so pre-importing `desktop.main.js` made it evaluate before the Electron service registrations were live.
  */
 
+import ResolveHost from "../../../Function/Sky/Bridge/Function/ResolveHost.js";
+
+import { ReadCelService } from "../../../Function/Sky/Bridge/Services.Registry.js";
+
 import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
 
 // The `__name` shim, WKWebView polyfills (requestIdleCallback, cancelIdleCallback,
@@ -133,19 +137,9 @@ if (!LandDisabled) {
 			// Initialize the Mist WebSocket for the direct Sky <-> Cocoon path.
 			void (async () => {
 				try {
-					const Host = (
-						globalThis as unknown as {
-							__LAND_HOST__?: {
-								Invoke?: <T>(
-									Command: string,
+					const Host = ResolveHost();
 
-									Args?: Record<string, unknown>,
-								) => Promise<T>;
-							};
-						}
-					).__LAND_HOST__;
-
-					if (!Host || typeof Host.Invoke !== "function") return;
+					if (!Host) return;
 
 					const { default: Channel } =
 						await import("@codeeditorland/wind/Target/IPC/Channel.js");
@@ -176,7 +170,7 @@ if (!LandDisabled) {
 	// that dispatch - the workbench import above is awaited - so a listener
 	// alone can miss the event and Mist would never initialise. The populated
 	// global is the persistent readiness test; the event is only the wake-up.
-	if ((globalThis as any).__CEL_SERVICES__ !== undefined) Install();
+	if (ReadCelService() !== undefined) Install();
 	else window.addEventListener("cel:services-ready", Install, { once: true });
 }
 

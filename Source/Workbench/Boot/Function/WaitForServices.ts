@@ -4,6 +4,8 @@
  * @module Workbench/Boot/Function/WaitForServices
  */
 
+import { ReadCelService } from "../../../Function/Sky/Bridge/Services.Registry.js";
+
 import {
 	ScheduleTimeout,
 	SystemClock,
@@ -26,10 +28,7 @@ export default (
 	/** Whether the workbench accessor has populated the service bag. */
 	const ServicesReady = (): boolean => {
 		try {
-			return (
-				(globalThis as unknown as { __CEL_SERVICES__?: unknown })
-					.__CEL_SERVICES__ !== undefined
-			);
+			return ReadCelService() !== undefined;
 		} catch {
 			return false;
 		}

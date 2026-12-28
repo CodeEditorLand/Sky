@@ -18,6 +18,8 @@
  * Because: Vite inlines `import.meta.env.Render` at build time, so the skipped branch tree-shakes the startup code out of production builds.
  */
 
+import ResolveHost from "../../Function/Sky/Bridge/Function/ResolveHost.js";
+
 import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
 
 if (import.meta.env.Render === "false") {
@@ -39,19 +41,9 @@ if (import.meta.env.Render === "false") {
 		// Initialize the Mist WebSocket for the direct Sky <-> Cocoon path.
 		void (async () => {
 			try {
-				const Host = (
-					globalThis as unknown as {
-						__LAND_HOST__?: {
-							Invoke?: <T>(
-								Command: string,
+				const Host = ResolveHost();
 
-								Args?: Record<string, unknown>,
-							) => Promise<T>;
-						};
-					}
-				).__LAND_HOST__;
-
-				if (!Host || typeof Host.Invoke !== "function") return;
+				if (!Host) return;
 
 				const { default: Channel } =
 					await import("@codeeditorland/wind/Target/IPC/Channel.js");

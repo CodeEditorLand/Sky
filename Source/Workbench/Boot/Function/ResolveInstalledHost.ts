@@ -4,17 +4,10 @@
  * @module Workbench/Boot/Function/ResolveInstalledHost
  */
 
+import ResolveHost from "../../../Function/Sky/Bridge/Function/ResolveHost.js";
+
 import type InstalledHost from "../Type/InstalledHost.js";
 
 /** Read the installed route-selected host, or `undefined` before install. */
-export default (): InstalledHost | undefined => {
-	try {
-		const Host = (
-			globalThis as unknown as { __LAND_HOST__?: InstalledHost }
-		).__LAND_HOST__;
-
-		return Host && typeof Host.Invoke === "function" ? Host : undefined;
-	} catch {
-		return undefined;
-	}
-};
+export default (): InstalledHost | undefined =>
+	ResolveHost() as InstalledHost | undefined;

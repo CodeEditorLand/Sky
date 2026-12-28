@@ -333,6 +333,35 @@ describe("editor open/show behavior", () => {
 		return { Bridge, Invoke, ResolveUIRequest, Workbench };
 	};
 
+	/** Builds a fake Monaco text model whose URI string is percent-encoded like upstream `URI.toString()`. */
+	const CreateModel = (URIText: string, Path: string, VersionID = 1) => {
+		const ModelURI: any = {
+			authority: "",
+
+			fragment: "",
+
+			fsPath: Path.replace(/^\//, "").replace(/\//g, "\\"),
+
+			path: Path,
+
+			query: "",
+
+			scheme: "file",
+
+			toString: () => URIText,
+
+			with: (Change: any) => ({ ...ModelURI, ...Change }),
+		};
+
+		return {
+			applyEdits: vi.fn(),
+
+			getVersionId: vi.fn(() => VersionID),
+
+			uri: ModelURI,
+		};
+	};
+
 	it("routes external EditorOpenDocument schemes to nativeHost:openExternal without an editor tab", async () => {
 		const { Bridge, Invoke, ResolveUIRequest, Workbench } =
 			await BuildInstall();
@@ -495,6 +524,860 @@ describe("editor open/show behavior", () => {
 
 			false,
 		);
+	});
+
+	it("converts grouped text edits into flat ResourceTextEdit entries for BulkEdit.apply", async () => {
+		const Model = CreateModel(
+			"file:///c%3A/Users/Nikola/Work/file.ts",
+
+			"/c:/Users/Nikola/Work/file.ts",
+		);
+
+		const Captured: any[][] = [];
+
+		const BulkEdit = {
+			apply: vi.fn(async (Edits: any[]) => {
+				Captured.push(Edits);
+
+				return { ariaSummary: "", isApplied: true };
+			}),
+		};
+
+		const { Bridge, ResolveUIRequest } = await BuildInstall({
+			BulkEdit,
+
+			Models: { getModel: vi.fn(), getModels: () => [Model] },
+		});
+
+		await Bridge.Emit("sky://workspace/applyEdit", {
+			Payload: {
+				edits: [
+					{
+						edits: [
+							{
+								newText: "hello",
+
+								range: {
+									end: { character: 0, line: 0 },
+
+									start: { character: 0, line: 0 },
+								},
+							},
+						],
+
+						resource: "file:///c%3A/Users/Nikola/Work/file.ts",
+					},
+				],
+			},
+
+			RequestIdentifier: "apply-grouped",
+		});
+
+		expect(BulkEdit.apply).toHaveBeenCalledTimes(1);
+
+		expect(Captured[0]).toHaveLength(1);
+
+		expect(Captured[0]![0].resource).toBe(Model.uri);
+
+		expect(Captured[0]![0].textEdit).toEqual({
+			range: {
+				endColumn: 1,
+				endLineNumber: 1,
+				startColumn: 1,
+				startLineNumber: 1,
+			},
+
+			text: "hello",
+		});
+
+		expect(Captured[0]![0]).not.toHaveProperty("edits");
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith("apply-grouped", true);
+	});
+
+	it("applies grouped edits for multiple resources through one BulkEdit.apply call", async () => {
+		const ModelA = CreateModel(
+			"file:///c%3A/Work/a.ts",
+
+			"/c:/Work/a.ts",
+		);
+
+		const ModelB = CreateModel(
+			"file:///d%3A/Work/b.ts",
+
+			"/d:/Work/b.ts",
+		);
+
+		const Captured: any[][] = [];
+
+		const BulkEdit = {
+			apply: vi.fn(async (Edits: any[]) => {
+				Captured.push(Edits);
+
+				return { ariaSummary: "", isApplied: true };
+			}),
+		};
+
+		const { Bridge } = await BuildInstall({
+			BulkEdit,
+
+			Models: { getModel: vi.fn(), getModels: () => [ModelA, ModelB] },
+		});
+
+		await Bridge.Emit("sky://editor/applyEdits", {
+			edits: [
+				{
+					edits: [
+						{
+							newText: "A",
+
+							range: {
+								endColumn: 1,
+								endLineNumber: 2,
+								startColumn: 1,
+								startLineNumber: 2,
+							},
+
+							text: "A",
+						},
+					],
+
+					resource: {
+						_path: "/c:/Work/a.ts",
+
+						_scheme: "file",
+
+						authority: "",
+
+						path: "/c:/Work/a.ts",
+
+						scheme: "file",
+					},
+				},
+
+				{
+					edits: [
+						{
+							range: {
+								end: { character: 0, line: 0 },
+
+								start: { character: 0, line: 0 },
+							},
+
+							text: "B",
+						},
+					],
+
+					resource: "file:///d%3A/Work/b.ts",
+				},
+			],
+		});
+
+		expect(BulkEdit.apply).toHaveBeenCalledTimes(1);
+
+		expect(Captured[0]).toHaveLength(2);
+
+		expect(Captured[0]![0].resource).toBe(ModelA.uri);
+
+		expect(Captured[0]![0].textEdit).toEqual({
+			range: {
+				endColumn: 1,
+				endLineNumber: 2,
+				startColumn: 1,
+				startLineNumber: 2,
+			},
+
+			text: "A",
+		});
+
+		expect(Captured[0]![1].resource).toBe(ModelB.uri);
+
+		expect(Captured[0]![1].textEdit).toEqual({
+			range: {
+				endColumn: 1,
+				endLineNumber: 1,
+				startColumn: 1,
+				startLineNumber: 1,
+			},
+
+			text: "B",
+		});
+	});
+
+	it("converts extHostTypes _type:2 workspace edit entries into flat ResourceTextEdit entries", async () => {
+		const Model = CreateModel(
+			"file:///c%3A/Users/Nikola/Work/file.ts",
+
+			"/c:/Users/Nikola/Work/file.ts",
+		);
+
+		const Captured: any[][] = [];
+
+		const BulkEdit = {
+			apply: vi.fn(async (Edits: any[]) => {
+				Captured.push(Edits);
+
+				return { ariaSummary: "", isApplied: true };
+			}),
+		};
+
+		const { Bridge, ResolveUIRequest } = await BuildInstall({
+			BulkEdit,
+
+			Models: { getModel: vi.fn(), getModels: () => [Model] },
+		});
+
+		const Metadata = {
+			description: "insert",
+
+			label: "Insert probe",
+
+			needsConfirmation: false,
+		};
+
+		await Bridge.Emit("sky://workspace/applyEdit", {
+			Payload: {
+				edits: [
+					{
+						_type: 2,
+
+						edit: {
+							_newText: "runtime-probe-applyEdit",
+
+							_range: {
+								_end: { _character: 0, _line: 0 },
+
+								_start: { _character: 0, _line: 0 },
+							},
+						},
+
+						metadata: Metadata,
+
+						uri: {
+							_path: "/c:/Users/Nikola/Work/file.ts",
+
+							_scheme: "file",
+
+							authority: "",
+
+							path: "/c:/Users/Nikola/Work/file.ts",
+
+							scheme: "file",
+						},
+					},
+				],
+			},
+
+			RequestIdentifier: "apply-type-two",
+		});
+
+		expect(Captured[0]).toHaveLength(1);
+
+		expect(Captured[0]![0].resource).toBe(Model.uri);
+
+		expect(Captured[0]![0].textEdit).toEqual({
+			range: {
+				endColumn: 1,
+				endLineNumber: 1,
+				startColumn: 1,
+				startLineNumber: 1,
+			},
+
+			text: "runtime-probe-applyEdit",
+		});
+
+		expect(Captured[0]![0].metadata).toBe(Metadata);
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith("apply-type-two", true);
+	});
+
+	it("preserves version ids and metadata on flat ResourceTextEdit entries", async () => {
+		const Model = CreateModel(
+			"file:///c%3A/Users/Nikola/Work/file.ts",
+
+			"/c:/Users/Nikola/Work/file.ts",
+			7,
+		);
+
+		const Captured: any[][] = [];
+
+		const BulkEdit = {
+			apply: vi.fn(async (Edits: any[]) => {
+				Captured.push(Edits);
+
+				return { ariaSummary: "", isApplied: true };
+			}),
+		};
+
+		const { Bridge, ResolveUIRequest } = await BuildInstall({
+			BulkEdit,
+
+			Models: { getModel: vi.fn(), getModels: () => [Model] },
+		});
+
+		const Metadata = {
+			description: "replace",
+
+			label: "Edit file",
+
+			needsConfirmation: false,
+		};
+
+		await Bridge.Emit("sky://workspace/applyEdit", {
+			Payload: {
+				edits: [
+					{
+						metadata: Metadata,
+
+						resource: "file:///c%3A/Users/Nikola/Work/file.ts",
+
+						textEdit: {
+							range: {
+								end: { character: 0, line: 0 },
+
+								start: { character: 0, line: 0 },
+							},
+
+							text: "versioned",
+						},
+
+						versionId: 7,
+					},
+				],
+			},
+
+			RequestIdentifier: "apply-flat",
+		});
+
+		expect(Captured[0]).toHaveLength(1);
+
+		expect(Captured[0]![0].resource).toBe(Model.uri);
+
+		expect(Captured[0]![0].versionId).toBe(7);
+
+		expect(Captured[0]![0].metadata).toBe(Metadata);
+
+		expect(Captured[0]![0].textEdit).toEqual({
+			range: {
+				endColumn: 1,
+				endLineNumber: 1,
+				startColumn: 1,
+				startLineNumber: 1,
+			},
+
+			text: "versioned",
+		});
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith("apply-flat", true);
+	});
+
+	it("converts file edit entries into flat ResourceFileEdit shapes for BulkEdit.apply", async () => {
+		const Captured: any[][] = [];
+
+		const BulkEdit = {
+			apply: vi.fn(async (Edits: any[]) => {
+				Captured.push(Edits);
+
+				return { ariaSummary: "", isApplied: true };
+			}),
+		};
+
+		const { Bridge } = await BuildInstall({ BulkEdit });
+
+		const Metadata = {
+			description: "rename",
+
+			label: "Rename file",
+
+			needsConfirmation: false,
+		};
+
+		await Bridge.Emit("sky://editor/applyEdits", {
+			edits: [
+				{
+					newResource: "file:///c%3A/Work/new.ts",
+
+					options: { ignoreIfExists: true, overwrite: false },
+				},
+
+				{
+					_type: 1,
+
+					from: "file:///c%3A/Work/a.ts",
+
+					metadata: Metadata,
+
+					options: { overwrite: true },
+
+					to: "file:///c%3A/Work/b.ts",
+				},
+
+				{
+					newResource: "file:///c%3A/Work/copy.ts",
+
+					oldResource: "file:///c%3A/Work/b.ts",
+
+					options: { copy: true, overwrite: true },
+				},
+
+				{
+					oldResource: "file:///c%3A/Work/old.ts",
+
+					options: { recursive: true, skipTrashBin: true },
+				},
+			],
+		});
+
+		expect(BulkEdit.apply).toHaveBeenCalledTimes(1);
+
+		expect(Captured[0]).toHaveLength(4);
+
+		expect(Captured[0]![0].oldResource).toBeUndefined();
+
+		expect(Captured[0]![0].newResource.toString()).toBe(
+			"file:///c%3A/Work/new.ts",
+		);
+
+		expect(Captured[0]![0].options).toEqual({
+			ignoreIfExists: true,
+			overwrite: false,
+		});
+
+		expect(Captured[0]![1]).toMatchObject({
+			metadata: Metadata,
+
+			options: { overwrite: true },
+		});
+
+		expect(Captured[0]![1].oldResource.toString()).toBe(
+			"file:///c%3A/Work/a.ts",
+		);
+
+		expect(Captured[0]![1].newResource.toString()).toBe(
+			"file:///c%3A/Work/b.ts",
+		);
+
+		expect(Captured[0]![1]).not.toHaveProperty("from");
+
+		expect(Captured[0]![1]).not.toHaveProperty("to");
+
+		expect(Captured[0]![1]).not.toHaveProperty("_type");
+
+		expect(Captured[0]![2].oldResource.toString()).toBe(
+			"file:///c%3A/Work/b.ts",
+		);
+
+		expect(Captured[0]![2].newResource.toString()).toBe(
+			"file:///c%3A/Work/copy.ts",
+		);
+
+		expect(Captured[0]![2].options).toEqual({
+			copy: true,
+			overwrite: true,
+		});
+
+		expect(Captured[0]![3].newResource).toBeUndefined();
+
+		expect(Captured[0]![3].oldResource.toString()).toBe(
+			"file:///c%3A/Work/old.ts",
+		);
+
+		expect(Captured[0]![3].options).toEqual({
+			recursive: true,
+			skipTrashBin: true,
+		});
+	});
+
+	it("matches open models across URI case and encoding differences and uses the model URI", async () => {
+		const ModelA = CreateModel(
+			"file:///c%3A/Users/Nikola/Work/file.ts",
+
+			"/c:/Users/Nikola/Work/file.ts",
+		);
+
+		const ModelB = CreateModel(
+			"file:///d%3A/Users/Nikola/Work/other%20file.ts",
+
+			"/d:/Users/Nikola/Work/other file.ts",
+		);
+
+		const Captured: any[][] = [];
+
+		const BulkEdit = {
+			apply: vi.fn(async (Edits: any[]) => {
+				Captured.push(Edits);
+
+				return { ariaSummary: "", isApplied: true };
+			}),
+		};
+
+		const { Bridge } = await BuildInstall({
+			BulkEdit,
+
+			Models: { getModel: vi.fn(), getModels: () => [ModelA, ModelB] },
+		});
+
+		await Bridge.Emit("sky://editor/applyEdits", {
+			edits: [
+				{
+					edits: [
+						{
+							newText: "case",
+
+							range: {
+								end: { character: 0, line: 0 },
+
+								start: { character: 0, line: 0 },
+							},
+						},
+					],
+
+					resource: {
+						authority: "",
+
+						path: "/C:/Users/Nikola/Work/file.ts",
+
+						scheme: "file",
+					},
+				},
+
+				{
+					edits: [
+						{
+							newText: "encoded",
+
+							range: {
+								end: { character: 0, line: 0 },
+
+								start: { character: 0, line: 0 },
+							},
+						},
+					],
+
+					resource: "file:///D:/Users/Nikola/Work/other file.ts",
+				},
+			],
+		});
+
+		expect(BulkEdit.apply).toHaveBeenCalledTimes(1);
+
+		expect(Captured[0]).toHaveLength(2);
+
+		expect(Captured[0]![0].resource).toBe(ModelA.uri);
+
+		expect(Captured[0]![0].resource.toString()).toBe(
+			"file:///c%3A/Users/Nikola/Work/file.ts",
+		);
+
+		expect(Captured[0]![1].resource).toBe(ModelB.uri);
+
+		expect(Captured[0]![1].resource.toString()).toBe(
+			"file:///d%3A/Users/Nikola/Work/other%20file.ts",
+		);
+	});
+
+	it("falls back to direct model edits with canonical URI matching when BulkEdit rejects", async () => {
+		const Model = CreateModel(
+			"file:///c%3A/Users/Nikola/Work/file.ts",
+
+			"/c:/Users/Nikola/Work/file.ts",
+		);
+
+		const BulkEdit = {
+			apply: vi.fn(async () => {
+				throw new Error("Unsupported edit");
+			}),
+		};
+
+		const { Bridge, ResolveUIRequest } = await BuildInstall({
+			BulkEdit,
+
+			Models: { getModel: vi.fn(), getModels: () => [Model] },
+		});
+
+		await Bridge.Emit("sky://workspace/applyEdit", {
+			Payload: {
+				edits: [
+					{
+						edits: [
+							{
+								newText: "patched",
+
+								range: {
+									end: { character: 0, line: 0 },
+
+									start: { character: 0, line: 0 },
+								},
+							},
+						],
+
+						resource: {
+							authority: "",
+
+							path: "/C:/Users/Nikola/Work/file.ts",
+
+							scheme: "file",
+						},
+					},
+				],
+			},
+
+			RequestIdentifier: "apply-fallback",
+		});
+
+		expect(BulkEdit.apply).toHaveBeenCalledTimes(1);
+
+		expect(Model.applyEdits).toHaveBeenCalledTimes(1);
+
+		expect(Model.applyEdits).toHaveBeenCalledWith([
+			{
+				forceMoveMarkers: true,
+
+				range: {
+					endColumn: 1,
+					endLineNumber: 1,
+					startColumn: 1,
+					startLineNumber: 1,
+				},
+
+				text: "patched",
+			},
+		]);
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith("apply-fallback", true);
+	});
+
+	it("applies Mountain's raw { uri, edits } editor/applyEdits shape", async () => {
+		const Model = CreateModel(
+			"file:///c%3A/Users/Nikola/Work/file.ts",
+
+			"/c:/Users/Nikola/Work/file.ts",
+		);
+
+		const Captured: any[][] = [];
+
+		const BulkEdit = {
+			apply: vi.fn(async (Edits: any[]) => {
+				Captured.push(Edits);
+
+				return { ariaSummary: "", isApplied: true };
+			}),
+		};
+
+		const { Bridge } = await BuildInstall({
+			BulkEdit,
+
+			Models: { getModel: vi.fn(), getModels: () => [Model] },
+		});
+
+		await Bridge.Emit("sky://editor/applyEdits", {
+			edits: [
+				{
+					newText: "raw",
+
+					range: {
+						end: { character: 0, line: 0 },
+
+						start: { character: 0, line: 0 },
+					},
+				},
+			],
+
+			uri: "file:///C:/Users/Nikola/Work/file.ts",
+		});
+
+		expect(BulkEdit.apply).toHaveBeenCalledTimes(1);
+
+		expect(Captured[0]).toHaveLength(1);
+
+		expect(Captured[0]![0].resource).toBe(Model.uri);
+
+		expect(Captured[0]![0].textEdit).toEqual({
+			range: {
+				endColumn: 1,
+				endLineNumber: 1,
+				startColumn: 1,
+				startLineNumber: 1,
+			},
+
+			text: "raw",
+		});
+	});
+
+	it("applies flat upstream file edits through Mountain IPC and routes copy through BulkEdit", async () => {
+		const Captured: any[][] = [];
+
+		const BulkEdit = {
+			apply: vi.fn(async (Edits: any[]) => {
+				Captured.push(Edits);
+
+				return { ariaSummary: "", isApplied: true };
+			}),
+		};
+
+		const { Bridge, Invoke, ResolveUIRequest } = await BuildInstall({
+			BulkEdit,
+		});
+
+		await Bridge.Emit("sky://workspace/applyEdit", {
+			Payload: {
+				edits: [
+					{
+						metadata: {
+							label: "Rename",
+
+							needsConfirmation: false,
+						},
+
+						newResource: "file:///c%3A/Work/b.ts",
+
+						oldResource: "file:///c%3A/Work/a.ts",
+
+						options: { overwrite: true },
+					},
+
+					{
+						newResource: "file:///c%3A/Work/copy.ts",
+
+						oldResource: "file:///c%3A/Work/b.ts",
+
+						options: { copy: true },
+					},
+				],
+			},
+
+			RequestIdentifier: "apply-file-edits",
+		});
+
+		expect(Invoke).toHaveBeenCalledWith("MountainIPCInvoke", {
+			method: "file:rename",
+
+			params: [
+				"file:///c%3A/Work/a.ts",
+
+				"file:///c%3A/Work/b.ts",
+
+				{ overwrite: true },
+			],
+		});
+
+		expect(BulkEdit.apply).toHaveBeenCalledTimes(1);
+
+		expect(Captured[0]).toHaveLength(1);
+
+		expect(Captured[0]![0].oldResource.toString()).toBe(
+			"file:///c%3A/Work/b.ts",
+		);
+
+		expect(Captured[0]![0].newResource.toString()).toBe(
+			"file:///c%3A/Work/copy.ts",
+		);
+
+		expect(Captured[0]![0].options).toEqual({ copy: true });
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith(
+			"apply-file-edits",
+
+			true,
+		);
+	});
+
+	it("resolves false when BulkEdit reports isApplied false", async () => {
+		const Model = CreateModel(
+			"file:///c%3A/Work/file.ts",
+
+			"/c:/Work/file.ts",
+		);
+
+		const BulkEdit = {
+			apply: vi.fn(async () => ({
+				ariaSummary: "not applied",
+
+				isApplied: false,
+			})),
+		};
+
+		const { Bridge, ResolveUIRequest } = await BuildInstall({
+			BulkEdit,
+
+			Models: { getModel: vi.fn(), getModels: () => [Model] },
+		});
+
+		await Bridge.Emit("sky://workspace/applyEdit", {
+			Payload: {
+				edits: [
+					{
+						edits: [
+							{
+								newText: "x",
+
+								range: {
+									end: { character: 0, line: 0 },
+
+									start: { character: 0, line: 0 },
+								},
+							},
+						],
+
+						resource: "file:///c%3A/Work/file.ts",
+					},
+				],
+			},
+
+			RequestIdentifier: "apply-not-applied",
+		});
+
+		expect(BulkEdit.apply).toHaveBeenCalledTimes(1);
+
+		expect(Model.applyEdits).not.toHaveBeenCalled();
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith(
+			"apply-not-applied",
+
+			false,
+		);
+	});
+
+	it("resolves false when BulkEdit rejects and no open model matches the URI", async () => {
+		const BulkEdit = {
+			apply: vi.fn(async () => {
+				throw new Error("Unsupported edit");
+			}),
+		};
+
+		const { Bridge, ResolveUIRequest } = await BuildInstall({
+			BulkEdit,
+
+			Models: { getModel: vi.fn(() => null), getModels: () => [] },
+		});
+
+		await Bridge.Emit("sky://workspace/applyEdit", {
+			Payload: {
+				edits: [
+					{
+						edits: [
+							{
+								newText: "x",
+
+								range: {
+									end: { character: 0, line: 0 },
+
+									start: { character: 0, line: 0 },
+								},
+							},
+						],
+
+						resource: "file:///c%3A/Work/missing.ts",
+					},
+				],
+			},
+
+			RequestIdentifier: "apply-missing",
+		});
+
+		expect(BulkEdit.apply).toHaveBeenCalledTimes(1);
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith("apply-missing", false);
 	});
 
 	it("showTextDocument normalizes position/options and replies with the editor id", async () => {

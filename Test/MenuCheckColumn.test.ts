@@ -1,25 +1,25 @@
 /**
- * # Sky/Test/MenuCheckColumn.test.ts: pins the menu check-column contract in the WorkbenchInteractivity payload
+ * # Sky/Test/MenuCheckColumn.test.ts: pins the menu check-column contract in the WorkbenchInteractivity stylesheet
  *
  * @module MenuCheckColumn Tests
  *
  * ## Contract
  *
- * - The Rest `WorkbenchInteractivity` payload must not force `visibility` or
- *   `opacity` on workbench internals. VS Code's menu CSS hides
+ * - The Rest `WorkbenchInteractivity` stylesheet asset must not force
+ *   `visibility` or `opacity` on workbench internals. VS Code's menu CSS hides
  *   `.menu-item-check` until its `.action-menu-item` is `.checked`; a blanket
  *   `!important` visibility override on `.codicon` makes the check-column
  *   codicon tick render on every menu row (an extra tick beside unchecked
  *   checkbox items and a tick on every other menu row).
- * - The payload must not style `.monaco-menu` / `.menu-item-check` or inject
+ * - The stylesheet must not style `.monaco-menu` / `.menu-item-check` or inject
  *   any `content:` glyph: the menu check column belongs to upstream VS Code.
- * - The payload still forces `pointer-events: auto` on the workbench input and
- *   action surfaces.
+ * - The stylesheet still forces `pointer-events: auto` on the workbench input
+ *   and action surfaces.
  *
  * ## Limits
  *
- * - Reads the payload source as text and extracts its injected CSS string
- *   literals; it does not run the TypeScript compiler or a browser.
+ * - Reads the real CSS asset as text; it does not run the TypeScript compiler,
+ *   Lightning CSS, or a browser.
  */
 
 import { readFileSync } from "node:fs";
@@ -28,10 +28,10 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-const Payload = readFileSync(
+const Stylesheet = readFileSync(
 	fileURLToPath(
 		new URL(
-			"../../Rest/Configuration/Source/Rewrite/Program/Payload/WorkbenchInteractivity.ts",
+			"../../Rest/Configuration/Source/Rewrite/Style/WorkbenchInteractivity.css",
 
 			import.meta.url,
 		),
@@ -40,30 +40,9 @@ const Payload = readFileSync(
 	"utf8",
 );
 
-/** Extract the CSS built by `Style.textContent = [ ... ].join("\n")`. */
-const InjectedCSS = (): string => {
-	const Start = Payload.indexOf("Style.textContent = [");
-
-	const End = Payload.indexOf("].join", Start);
-
-	expect(
-		Start,
-
-		"payload assigns Style.textContent from a literal array",
-	).toBeGreaterThanOrEqual(0);
-
-	expect(End, "payload closes the Style.textContent array").toBeGreaterThan(
-		Start,
-	);
-
-	return [
-		...Payload.slice(Start, End).matchAll(
-			/^\s*"((?:[^"\\]|\\.)*)",?\s*$/gm,
-		),
-	]
-		.map((Match) => JSON.parse(`"${Match[1]}"`) as string)
-		.join("\n");
-};
+/** The stylesheet with its comments removed, so rules parse as flat CSS. */
+const InjectedCSS = (): string =>
+	Stylesheet.replace(/\/\*[\s\S]*?\*\//g, "").trim();
 
 /** Split a flat CSS string into `{ selectors, declarations }` rules. */
 const Rules = (CSS: string) =>

@@ -83,6 +83,8 @@ interface CelServicesProbe {
 	NotebookKernelService?: CelNotebookKernelServiceLike;
 	BulkEdit?: Record<string, unknown>;
 	Languages?: Record<string, unknown>;
+	/** Upstream `MainThreadLanguages` delegate from `vs/workbench/api/browser/mainThreadLanguages.js`; Sky forwards the two tokenization queries to it. */
+	MainThreadLanguages?: Record<string, unknown>;
 	LanguageFeatures?: CelLanguageFeaturesServiceLike;
 	/** Module singleton from `vs/workbench/contrib/search/common/search.js` (provider-only `register`). */
 	WorkspaceSymbolProviderRegistry?: CelWorkspaceSymbolProviderRegistryLike;

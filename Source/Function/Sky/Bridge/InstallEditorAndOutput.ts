@@ -11,7 +11,7 @@
  * - `EditorOpenDocument` is wrapper-aware: it accepts Mountain's round-trip `{ RequestIdentifier, Payload }` envelope with `Payload = { uri, viewColumn }` (or `[uri, viewColumn]`) and the bare `{ uri, viewColumn }` object emitted by deep-link/workspace paths, and always calls `ResolveUIRequest` exactly once when a `RequestIdentifier` is present. It routes external schemes (`http`, `https`, `mailto`, `ftp`, `tel`, `callto`, `ssh`, `slack`, `teams`, `zoommtg`, `x-github-client`, `github-windows`, `vsls`, ...) through Mountain's `nativeHost:openExternal` and returns `true`/`false`, and routes `file`, `untitled` and other schemes through the renderer's `_workbench.open` with `BuildOpenArg(OpenDocumentTarget(uri))` (lifting `scheme:path` strings such as `untitled:Untitled-1` into URI components) and `[EditorGroupColumn, { preserveFocus: false }]` (1-based `viewColumn` converted to the 0-based column, active when absent), falling back to the partial `vscode.open` command when `_workbench.open` is unavailable; it resolves `true` after dispatching (or `false` when no URI/workbench exists). State machine: `OpenRequested` -> `Routed(External|Editor)` -> `Opened`/`Resolved`; a round-trip request can never be left pending by this handler.
  * - `WindowShowTextDocument` accepts `{ RequestIdentifier, Payload }` with `Payload` either `{ uri, viewColumn, preserveFocus, selection, pinned, position, options }` or `[uri, options]` (the ext-host `TextDocumentShowOptions` shape), opens external schemes through `OpenExternalURI`, and otherwise calls the renderer's `_workbench.open` with `BuildOpenArg(OpenDocumentTarget(uri))` and `[EditorGroupColumn, options]` (0-based position from the 1-based `viewColumn`, `-2` = `Beside`, active when absent; `preserveFocus`, `pinned` and `selection` forwarded), falling back to the partial `vscode.open` command when `_workbench.open` is unavailable. It resolves `{ editorId, uri, viewColumn, preserveFocus }` after the command, where `editorId` is the workbench tab id `<groupId>~<editorId>-<typeId>-<uri>` when computable (`Protocol/Relay` maps the URI to the ext-host editor id), or `null` on failure/no URI. State machine: `OpenRequested` -> `EditorShown` -> `EditorIDReturned`.
  * - `WorkspaceSave` accepts a URI payload (a string, `{ uri }`/`{ external }`, a URIComponents object or a URI instance) and a notebook save payload `{ uri, bytes, versionId, viewType }` from Mountain's `MainThreadNotebooks` (`trySaveNotebook` serializes through `ExtHostNotebook$notebookToData`): when `bytes` is a base64 string it decodes them and writes through `IFileService.writeFile(URI.revive(uri), VSBuffer.wrap(bytes))`; otherwise it saves the requested resource through `ITextFileService.save(URI)` looked up as `TextFileService`, `textFileService` or `TextFile`. State machine: `SaveRequested` (payload URI) -> `TargetResolved` (workbench `URI`) -> `Saved` (`ITextFileService.save(URI)` result); the active-editor `workbench.action.files.save` fallback runs only when the payload carries no URI.
- * - `ApplyEntriesToModels(Entries) -> { Bulk, Applied }` prefers `__CEL_SERVICES__.BulkEdit.apply` for text edits and otherwise applies Monaco model edits through `__CEL_SERVICES__.Models`, converting 0-based VS Code ranges (`_start._line`/`_start._character`) to 1-based Monaco ranges.
+ * - `ApplyEntriesToModels(Entries) -> { Bulk, Applied }` normalizes grouped (`{ resource|uri, edits|textEdits }`), flat upstream (`{ resource, textEdit, versionId, metadata }` / `{ oldResource, newResource, options, metadata }`) and extHostTypes (`_type: 2`/`_type: 1`) entries into the flat upstream `ResourceTextEdit` / `ResourceFileEdit` shapes that `IBulkEditService.apply` accepts (preserving `versionId` and `metadata`, and file-operation `overwrite`/`ignoreIf*`/`recursive`/`copy`/`folder`/`skipTrashBin`/`maxSize` options), converting 0-based VS Code ranges (`_start._line`/`_start._character`) to 1-based Monaco ranges and expanding one grouped entry into one flat edit per text edit. Each incoming resource is hydrated through `__CEL_SERVICES__.URI` and resolved to the actual open model URI (exact string match first, then a canonical comparison that decodes the path and folds Windows drive-letter case) so the workbench's `toString()`-keyed model lookup hits; the fallback direct Monaco path uses the same resolved model and applies `Model.applyEdits`. `Applied` is `true` only when `BulkEdit.apply` reported `isApplied` (or resolved without a false result) or every fallback text entry applied to a model; a rejected `BulkEdit.apply`, a missing model, a version mismatch or an `isApplied: false` result yields `false`.
  * - `WorkSpaceApplyEdit` resolves `true` when every text edit was applied (or there were no text edits) and every workbench file operation succeeded, and `false` when a text edit or file operation failed; a malformed file-op entry with no URI is skipped. It applies through `ApplyEntriesToModels` in every mode, including native extension-host RPC: Cocoon relays `MainThreadBulkEdits` to Mountain, which emits `sky://workspace/applyEdit`, so resolving `true` before applying would lose extension edits.
  * - `OutputAppend` appends to the in-memory `OutputChannels` map and forwards to `__CEL_SERVICES__.Output.getChannel(channel).append(text)`; `OutputReplace` and `OutputClear` update the map and call `replace`/`clear` when available; `OutputShow` prefers `Output.showChannel(channel, preserveFocus)` and falls back to `workbench.action.output.show`.
  * - `OutputHide` resolves the channel from `channel`/`name`/`handle`; when it is the active output channel and the Output view is visible, it closes the view through `IViewsService.closeView("workbench.panel.output")` (the same effect as upstream `MainThreadOutputService.$close`), then relays `cel:output:hide`.
@@ -19,7 +19,7 @@
  *
  * ## Limits
  *
- * - `WorkSpaceApplyEdit` file operations (`_type = 1` or `fileEdits`) are awaited one by one and sent to `Channel.FileWriteFile`/`Channel.FileRename`/`Channel.FileDelete`; a rejected invoke marks the edit failed and the resolve becomes `false`. A file op whose URI field is missing is skipped without marking failure. Text edits and file operations from `_edits` are applied in ext-host order as contiguous text batches separated by file operations, so a `WorkspaceEdit` that mixes `IBulkEditService.apply` text edits with create/rename/delete operations applies both and resolves `true` only when every text batch and file operation succeeded; legacy `fileEdits` are appended after the `_edits` stream. `EditorApplyEdits` awaits `ApplyEntriesToModels(edits)` in every mode, including native extension-host RPC.
+ * - `WorkSpaceApplyEdit` accepts grouped entries, flat upstream text/file edits, legacy typed file ops (`type = "create"|"rename"|"move"|"copy"|"delete"`) and extHostTypes `_type = 2`/`_type = 1` entries, preserving `versionId`/`metadata` on text batches. File operations are awaited one by one: create/rename/delete are sent to `Channel.FileWriteFile`/`Channel.FileRename`/`Channel.FileDelete` (a rejected invoke marks the edit failed and the resolve becomes `false`; a file op whose URI field is missing is skipped without marking failure), and copy (no Mountain copy channel) routes through `ApplyEntriesToModels` as a `ResourceFileEdit` to `IBulkEditService.apply`. Text edits and file operations from `_edits` are applied in ext-host order as contiguous text batches separated by file operations, so a `WorkspaceEdit` that mixes `IBulkEditService.apply` text edits with create/rename/delete operations applies both and resolves `true` only when every text batch and file operation succeeded; legacy `fileEdits` are appended after the `_edits` stream. `EditorApplyEdits` awaits `ApplyEntriesToModels` in every mode, including native extension-host RPC, and accepts both grouped `{ edits: [...] }` entries and Mountain's `{ uri, edits: [rawTextEdit] }` shape.
  * - `WorkspaceSaveAs` resolves the requested payload URI into the workbench `URI` and calls `ITextFileService.saveAs(source)` (the compiled `saveAs(source, target?, options?)` shape) when the service and `URI` are present; it never falls back to `workbench.action.files.saveAs` when a URI was requested, because that command acts on the active editor and ignores the requested URI. State machine: `SaveRequested` (payload URI) -> `TargetResolved` (source workbench `URI`) -> `Saved` (target URI returned by `saveAs`); the active-editor fallback runs only when the payload carries no URI. When `saveAs` returns `undefined` (cancelled) or the service is unavailable, the resolve carries `URIArg` and no other file is saved.
  * - `OutputDispose` removes the in-memory map entry and disposes the live `IOutputService` channel when the exposed channel object has `dispose()`.
  * - `OutputHide` does not dispose or clear the channel; its content stays in the in-memory map and the live channel. When `IOutputService`/`IViewsService` are not exposed it only relays `cel:output:hide`; when the view is already closed or another channel is active it leaves the view alone and only relays the event.
@@ -93,159 +93,725 @@ export default async (Dependencies: {
 
 	// Shared apply path for `sky://workspace/applyEdit` and
 	// `sky://editor/applyEdits`: IBulkEditService when exposed, direct
-	// Monaco model edits as fallback. Entries carry `{ resource|uri,
-	// edits|textEdits }`; ranges may be VS Code 0-based (`_start._line`)
-	// or Monaco 1-based (`startLineNumber`).
-	/** Applies entry text edits via `BulkEdit.apply` when available, else direct Monaco model edits. */
+	// Monaco model edits as fallback. Incoming entries may be grouped
+	// (`{ resource|uri, edits|textEdits }`), flat upstream
+	// (`{ resource, textEdit, versionId, metadata }` /
+	// `{ oldResource, newResource, options, metadata }`) or extHostTypes
+	// entries (`{ _type: 2, uri, edit }` / `{ _type: 1, from, to }`).
+	// Ranges may be VS Code 0-based (`_start._line`) or Monaco 1-based
+	// (`startLineNumber`). `IBulkEditService.apply` only accepts flat
+	// `ResourceTextEdit` / `ResourceFileEdit` entries, so grouped entries
+	// are expanded into that shape and each resource is resolved to the
+	// actual open model URI before applying.
+	/** Applies edit entries via `BulkEdit.apply` when available, else direct Monaco model edits. */
 	const ApplyEntriesToModels = async (
 		Entries: any[],
 	): Promise<{ Bulk: boolean; Applied: boolean }> => {
 		const Services: any = (globalThis as any).__CEL_SERVICES__;
 
-		// Prefer IBulkEditService when accessible (handles rename/create/delete too).
 		const BulkEdit = Services?.BulkEdit ?? Services?.bulkEditService;
+
+		const ModelService = Services?.Models ?? Services?.ModelService;
+
+		const URI = Services?.URI ?? (globalThis as any).__cel_URI;
+
+		/** Builds a real workbench URI from a URI string, URI instance or serialized URI components. */
+		const HydrateEditURI = (Raw: any): any => {
+			if (!Raw) return null;
+
+			if (typeof Raw === "string") {
+				const Text = Raw.trim();
+
+				if (!Text) return null;
+
+				const IsWindowsPath = /^[a-zA-Z]:[\\/]/.test(Text);
+
+				if (
+					!IsWindowsPath &&
+					/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(Text)
+				) {
+					if (typeof URI?.parse === "function") {
+						try {
+							const Parsed = URI.parse(Text);
+
+							if (Parsed) return Parsed;
+						} catch {
+							/* fall through to URI.file */
+						}
+					}
+				}
+
+				if (typeof URI?.file === "function") {
+					try {
+						return URI.file(Text);
+					} catch {
+						/* unparseable path */
+					}
+				}
+
+				return null;
+			}
+
+			if (typeof Raw !== "object") return null;
+
+			if (typeof URI === "function" && Raw instanceof URI) return Raw;
+
+			const SchemeValue = Raw.scheme ?? Raw._scheme;
+
+			const PathValue = Raw.path ?? Raw._path;
+
+			const FileSystemPath =
+				typeof Raw.fsPath === "string" ? Raw.fsPath : undefined;
+
+			if (
+				typeof SchemeValue !== "string" &&
+				typeof PathValue !== "string"
+			) {
+				if (FileSystemPath) {
+					if (typeof URI?.file === "function") {
+						try {
+							return URI.file(FileSystemPath);
+						} catch {
+							/* unparseable path */
+						}
+					}
+
+					return null;
+				}
+
+				if (
+					Raw.uri &&
+					typeof Raw.uri === "object" &&
+					Raw.uri !== Raw
+				) {
+					const Inner = HydrateEditURI(Raw.uri);
+
+					if (Inner) return Inner;
+				}
+
+				if (
+					typeof Raw.toString === "function" &&
+					Raw.toString !== Object.prototype.toString
+				) {
+					const Text = Raw.toString();
+
+					if (
+						typeof Text === "string" &&
+						Text &&
+						Text !== "[object Object]"
+					) {
+						return HydrateEditURI(Text);
+					}
+				}
+
+				return null;
+			}
+
+			const NormalizedPath =
+				typeof PathValue === "string" && PathValue
+					? PathValue
+					: FileSystemPath
+						? FileSystemPath.startsWith("/")
+							? FileSystemPath.replace(/\\/g, "/")
+							: `/${FileSystemPath.replace(/\\/g, "/")}`
+						: "";
+
+			const Components = {
+				authority: Raw.authority ?? Raw._authority ?? "",
+
+				fragment: Raw.fragment ?? Raw._fragment ?? "",
+
+				path: NormalizedPath,
+
+				query: Raw.query ?? Raw._query ?? "",
+
+				scheme:
+					typeof SchemeValue === "string" && SchemeValue
+						? SchemeValue
+						: "file",
+			};
+
+			try {
+				if (typeof URI?.revive === "function") {
+					const Revived = URI.revive(Components);
+
+					if (Revived) return Revived;
+				}
+			} catch {
+				/* fall through to URI.from */
+			}
+
+			try {
+				if (typeof URI?.from === "function") {
+					const Built = URI.from(Components);
+
+					if (Built) return Built;
+				}
+			} catch {
+				/* unparseable URI */
+			}
+
+			return null;
+		};
+
+		/** Canonical comparison key: decoded path, lowercased scheme/authority, Windows drive-letter case folded. */
+		const CanonicalizeResourceKey = (Resource: any): string | null => {
+			if (!Resource) return null;
+
+			let Candidate = Resource;
+
+			if (typeof Candidate === "string") {
+				const Hydrated = HydrateEditURI(Candidate);
+
+				if (Hydrated) {
+					Candidate = Hydrated;
+				} else {
+					const Match =
+						/^([a-zA-Z][a-zA-Z0-9+.-]*):(?:\/\/([^/?#]*))?([^?#]*)(?:\?([^#]*))?(?:#(.*))?$/.exec(
+							Candidate,
+						);
+
+					if (!Match) return null;
+
+					let DecodedPath = Match[3] ?? "";
+
+					try {
+						DecodedPath = decodeURIComponent(DecodedPath);
+					} catch {
+						/* keep the raw path */
+					}
+
+					Candidate = {
+						authority: Match[2] ?? "",
+						fragment: Match[5] ?? "",
+						path: DecodedPath,
+						query: Match[4] ?? "",
+						scheme: Match[1],
+					};
+				}
+			}
+
+			if (!Candidate || typeof Candidate !== "object") return null;
+
+			let Scheme = String(Candidate.scheme ?? Candidate._scheme ?? "file");
+
+			let Authority = String(
+				Candidate.authority ?? Candidate._authority ?? "",
+			);
+
+			let Path = String(Candidate.path ?? Candidate._path ?? "");
+
+			const Query = String(Candidate.query ?? Candidate._query ?? "");
+
+			const Fragment = String(
+				Candidate.fragment ?? Candidate._fragment ?? "",
+			);
+
+			if (!Path && typeof Candidate.fsPath === "string" && Candidate.fsPath) {
+				Path = Candidate.fsPath.replace(/\\/g, "/");
+
+				if (!Path.startsWith("/")) Path = `/${Path}`;
+			}
+
+			Scheme = Scheme.toLowerCase();
+
+			if (Scheme === "file") {
+				Authority = Authority.toLowerCase();
+
+				Path = Path.replace(/\\/g, "/");
+
+				if (/^\/[a-zA-Z]%3[aA](\/|$)/.test(Path)) {
+					Path = Path.replace(/^(\/[a-zA-Z])%3[aA]/, "$1:");
+				}
+
+				if (/^\/[a-zA-Z]:(\/|$)/.test(Path)) Path = Path.toLowerCase();
+			}
+
+			return `${Scheme}://${Authority}${Path}?${Query}#${Fragment}`;
+		};
+
+		/** Finds the open Monaco model whose URI denotes the same resource. */
+		const FindOpenModel = (Hydrated: any, Raw: any): any => {
+			let Models: any[] = [];
+
+			if (typeof ModelService?.getModels === "function") {
+				try {
+					Models = ModelService.getModels() ?? [];
+				} catch {
+					Models = [];
+				}
+			}
+
+			if (Models.length === 0) {
+				if (
+					Hydrated &&
+					typeof ModelService?.getModel === "function"
+				) {
+					try {
+						return ModelService.getModel(Hydrated) ?? null;
+					} catch {
+						return null;
+					}
+				}
+
+				return null;
+			}
+
+			const ExactTexts = new Set<string>();
+
+			if (typeof Raw === "string") ExactTexts.add(Raw);
+
+			if (Hydrated && typeof Hydrated.toString === "function") {
+				try {
+					const Text = Hydrated.toString();
+
+					if (Text && Text !== "[object Object]") ExactTexts.add(Text);
+				} catch {
+					/* ignore non-printing URI */
+				}
+			}
+
+			if (ExactTexts.size > 0) {
+				for (const Model of Models) {
+					let ModelText = "";
+
+					try {
+						ModelText = Model?.uri?.toString?.() ?? "";
+					} catch {
+						ModelText = "";
+					}
+
+					if (ModelText && ExactTexts.has(ModelText)) return Model;
+				}
+			}
+
+			const WantedKey = CanonicalizeResourceKey(Hydrated ?? Raw);
+
+			if (!WantedKey) return null;
+
+			for (const Model of Models) {
+				const ModelKey = CanonicalizeResourceKey(Model?.uri);
+
+				if (ModelKey && ModelKey === WantedKey) return Model;
+			}
+
+			return null;
+		};
+
+		/** Resolves one incoming resource to the open model URI when possible, else the hydrated URI. */
+		const ResolveEditResource = (
+			Raw: any,
+		): { URI: any; Model: any; Key: string } | null => {
+			const Hydrated = HydrateEditURI(Raw);
+
+			const Model = FindOpenModel(Hydrated, Raw);
+
+			if (Model?.uri) {
+				return {
+					Key: CanonicalizeResourceKey(Model.uri) ?? String(Model.uri),
+					Model,
+					URI: Model.uri,
+				};
+			}
+
+			const Candidate =
+				Hydrated ??
+				(Raw &&
+				typeof Raw === "object" &&
+				typeof (Raw.scheme ?? Raw._scheme ?? Raw.fsPath) === "string"
+					? Raw
+					: null);
+
+			if (!Candidate) return null;
+
+			const Key = CanonicalizeResourceKey(Candidate);
+
+			if (!Key) return null;
+
+			return { Key, Model: null, URI: Candidate };
+		};
+
+		/** Converts a VS Code 0-based or Monaco 1-based range into an upstream 1-based IRange. */
+		const NormalizeTextEditRange = (Edit: any): any => {
+			const Range = Edit?.range ?? Edit?._range;
+
+			if (!Range || typeof Range !== "object") {
+				return {
+					endColumn: 1,
+					endLineNumber: 1,
+					startColumn: 1,
+					startLineNumber: 1,
+				};
+			}
+
+			if (
+				typeof Range.startLineNumber === "number" ||
+				typeof Range.endLineNumber === "number"
+			) {
+				return {
+					endColumn:
+						typeof Range.endColumn === "number"
+							? Range.endColumn
+							: 1,
+					endLineNumber:
+						typeof Range.endLineNumber === "number"
+							? Range.endLineNumber
+							: 1,
+					startColumn:
+						typeof Range.startColumn === "number"
+							? Range.startColumn
+							: 1,
+					startLineNumber:
+						typeof Range.startLineNumber === "number"
+							? Range.startLineNumber
+							: 1,
+				};
+			}
+
+			const Start = Range._start ?? Range.start ?? {};
+
+			const End = Range._end ?? Range.end ?? {};
+
+			const StartLine =
+				typeof Start._line === "number"
+					? Start._line
+					: typeof Start.line === "number"
+						? Start.line
+						: 0;
+
+			const StartCharacter =
+				typeof Start._character === "number"
+					? Start._character
+					: typeof Start.character === "number"
+						? Start.character
+						: 0;
+
+			const EndLine =
+				typeof End._line === "number"
+					? End._line
+					: typeof End.line === "number"
+						? End.line
+						: 0;
+
+			const EndCharacter =
+				typeof End._character === "number"
+					? End._character
+					: typeof End.character === "number"
+						? End.character
+						: 0;
+
+			return {
+				endColumn: EndCharacter + 1,
+				endLineNumber: EndLine + 1,
+				startColumn: StartCharacter + 1,
+				startLineNumber: StartLine + 1,
+			};
+		};
+
+		/** Reads the replacement text of a text edit across wire spellings. */
+		const NormalizeTextEditText = (Edit: any): string => {
+			const Value = Edit?.text ?? Edit?.newText ?? Edit?._newText;
+
+			return typeof Value === "string" ? Value : "";
+		};
+
+		/** Converts one text edit into the upstream `TextEdit` shape. */
+		const BuildTextEdit = (Edit: any): any => {
+			const TextEdit: any = {
+				range: NormalizeTextEditRange(Edit),
+				text: NormalizeTextEditText(Edit),
+			};
+
+			if (Edit?.insertAsSnippet === true) TextEdit.insertAsSnippet = true;
+
+			if (Edit?.keepWhitespace === true) TextEdit.keepWhitespace = true;
+
+			if (typeof Edit?.eol === "number") TextEdit.eol = Edit.eol;
+
+			return TextEdit;
+		};
+
+		/** Keeps the upstream `WorkspaceFileEditOptions` keys from an incoming options object. */
+		const NormalizeFileOptions = (Raw: any): Record<string, unknown> => {
+			const Options: Record<string, unknown> = {};
+
+			if (!Raw || typeof Raw !== "object") return Options;
+
+			for (const Key of [
+				"overwrite",
+				"ignoreIfNotExists",
+				"ignoreIfExists",
+				"recursive",
+				"copy",
+				"folder",
+				"skipTrashBin",
+				"maxSize",
+			]) {
+				if (Raw[Key] !== undefined) Options[Key] = Raw[Key];
+			}
+
+			return Options;
+		};
+
+		/** Whether an entry denotes a file operation rather than text edits. */
+		const IsFileEditEntry = (Entry: any): boolean => {
+			if (Entry.oldResource !== undefined || Entry.newResource !== undefined)
+				return true;
+
+			if (Entry._type !== undefined && Number(Entry._type) === 1)
+				return true;
+
+			return (
+				typeof Entry.type === "string" &&
+				["create", "rename", "move", "copy", "delete"].includes(
+					Entry.type,
+				)
+			);
+		};
+
+		/** Converts a file edit entry into the flat upstream `ResourceFileEdit` shape. */
+		const BuildResourceFileEdit = (Entry: any): any | null => {
+			const Options = NormalizeFileOptions(Entry.options);
+
+			const DeclaredType =
+				typeof Entry.type === "string" ? Entry.type : "";
+
+			let OldRaw: any;
+
+			let NewRaw: any;
+
+			if (
+				Entry.oldResource !== undefined ||
+				Entry.newResource !== undefined
+			) {
+				OldRaw = Entry.oldResource;
+
+				NewRaw = Entry.newResource;
+			} else if (
+				Entry._type !== undefined &&
+				Number(Entry._type) === 1
+			) {
+				OldRaw = Entry.from ?? Entry.oldResource;
+
+				NewRaw = Entry.to ?? Entry.newResource;
+			} else {
+				const TargetsSource =
+					DeclaredType === "delete" ||
+					DeclaredType === "rename" ||
+					DeclaredType === "move" ||
+					DeclaredType === "copy";
+
+				OldRaw =
+					Entry.oldUri ??
+					Entry.from ??
+					(TargetsSource ? Entry.uri : undefined);
+
+				NewRaw =
+					Entry.newUri ??
+					Entry.to ??
+					(DeclaredType === "create" || DeclaredType === "copy"
+						? Entry.uri
+						: undefined);
+			}
+
+			if (DeclaredType === "copy") Options["copy"] = true;
+
+			const OldResolved =
+				OldRaw !== undefined && OldRaw !== null
+					? ResolveEditResource(OldRaw)
+					: null;
+
+			const NewResolved =
+				NewRaw !== undefined && NewRaw !== null
+					? ResolveEditResource(NewRaw)
+					: null;
+
+			const FlatEdit: any = { options: Options };
+
+			if (OldResolved?.URI) FlatEdit.oldResource = OldResolved.URI;
+
+			if (NewResolved?.URI) FlatEdit.newResource = NewResolved.URI;
+
+			if (!FlatEdit.oldResource && !FlatEdit.newResource) return null;
+
+			if (Entry.metadata !== undefined) FlatEdit.metadata = Entry.metadata;
+
+			return FlatEdit;
+		};
+
+		const FlatEdits: any[] = [];
+
+		const TextEntries: {
+			Edits: any[];
+			Metadata: any;
+			RawResource: any;
+			Resolved: { URI: any; Model: any; Key: string } | null;
+			VersionID: number | undefined;
+		}[] = [];
+
+		for (const Entry of Array.isArray(Entries) ? Entries : []) {
+			if (!Entry || typeof Entry !== "object") continue;
+
+			if (IsFileEditEntry(Entry)) {
+				const FileEdit = BuildResourceFileEdit(Entry);
+
+				if (FileEdit) FlatEdits.push(FileEdit);
+
+				continue;
+			}
+
+			const RawResource = Entry.resource ?? Entry.uri;
+
+			const GroupEdits: any[] = Array.isArray(Entry.edits)
+				? Entry.edits
+				: Array.isArray(Entry.textEdits)
+					? Entry.textEdits
+					: Entry.textEdit && typeof Entry.textEdit === "object"
+						? [Entry.textEdit]
+						: Entry._type !== undefined &&
+							  Number(Entry._type) === 2 &&
+							  (Entry.edit ?? Entry.textEdit)
+							? [Entry.edit ?? Entry.textEdit]
+							: [];
+
+			if (!RawResource || GroupEdits.length === 0) continue;
+
+			const Resolved = ResolveEditResource(RawResource);
+
+			const VersionID =
+				typeof Entry.versionId === "number"
+					? Entry.versionId
+					: undefined;
+
+			const Metadata = Entry.metadata;
+
+			TextEntries.push({
+				Edits: GroupEdits,
+				Metadata,
+				RawResource,
+				Resolved,
+				VersionID,
+			});
+
+			for (const Edit of GroupEdits) {
+				if (!Edit || typeof Edit !== "object") continue;
+
+				const FlatEdit: any = {
+					resource: Resolved?.URI ?? RawResource,
+					textEdit: BuildTextEdit(Edit),
+				};
+
+				const EditVersionID =
+					typeof Edit.versionId === "number"
+						? Edit.versionId
+						: VersionID;
+
+				if (typeof EditVersionID === "number")
+					FlatEdit.versionId = EditVersionID;
+
+				const EditMetadata = Edit.metadata ?? Metadata;
+
+				if (EditMetadata !== undefined)
+					FlatEdit.metadata = EditMetadata;
+
+				FlatEdits.push(FlatEdit);
+			}
+		}
 
 		if (
 			BulkEdit &&
 			typeof BulkEdit.apply === "function" &&
-			Entries.length > 0
+			FlatEdits.length > 0
 		) {
 			try {
-				// Build VS Code resource text edit array for IBulkEditService.
-				const ExtractURIForBulk = (Raw: any): any => {
-					if (!Raw) return null;
+				const Result = await BulkEdit.apply(FlatEdits);
 
-					// Try to hydrate into a real URI using workbench's URI ctor.
-					const URICtor =
-						Services?.URI ?? (globalThis as any).__cel_URI;
+				const Applied =
+					Result &&
+					typeof Result === "object" &&
+					typeof Result.isApplied === "boolean"
+						? Result.isApplied
+						: Result === false
+							? false
+							: true;
 
-					const Scheme = Raw._scheme ?? Raw.scheme ?? "file";
-
-					if (URICtor?.from)
-						return URICtor.from({
-							authority: Raw._authority ?? Raw.authority ?? "",
-							path: Raw._path ?? Raw.path ?? "",
-							scheme: Scheme,
-						});
-
-					return Raw;
-				};
-
-				await BulkEdit.apply(
-					Entries.filter((E: any) => E?.resource || E?.uri).map(
-						(E: any) => ({
-							edits: (E.edits ?? E.textEdits ?? []) as any[],
-							resource: ExtractURIForBulk(E.resource ?? E.uri),
-						}),
-					),
-				);
-
-				return { Applied: true, Bulk: true };
+				return { Applied, Bulk: true };
 			} catch {
 				// Fall through to direct model path.
 			}
 		}
 
-		// Direct model path: find Monaco model by URI, execute edits.
-		const ModelService = Services?.Models ?? Services?.ModelService;
+		// Direct model path: match the actual open model (tolerant URI
+		// comparison) and apply the edits through Monaco.
+		let AppliedAny = false;
 
-		const ExtractURIString = (Raw: any): string | null => {
-			if (!Raw) return null;
+		let FailedAny = false;
 
-			if (typeof Raw === "string") return Raw;
+		for (const Entry of TextEntries) {
+			if (!Entry.Edits.length) continue;
 
-			// Real toString method (not Object.prototype.toString)
-			if (
-				typeof Raw.toString === "function" &&
-				Raw.toString !== Object.prototype.toString
-			) {
-				const S = Raw.toString();
+			let Model = Entry.Resolved?.Model ?? null;
 
-				if (S && S !== "[object Object]") return S;
-			}
-
-			// Serialized vscode.Uri: has _scheme, _path etc.
-			const Scheme = Raw._scheme ?? Raw.scheme ?? "file";
-
-			const Authority = Raw._authority ?? Raw.authority ?? "";
-
-			const Path = Raw._path ?? Raw.path ?? Raw.fsPath ?? "";
-
-			if (Path) return `${Scheme}://${Authority}${Path}`;
-
-			return null;
-		};
-
-		// Handle VS Code 0-based ranges (_start._line from extHostTypes)
-		// and already-1-based Monaco ranges (startLineNumber).
-		/** Converts a VS Code 0-based line or 1-based Monaco line to 1-based Monaco, falling back to `Fb`. */
-		const ExtL2 = (Value: any, Fb: number): number =>
-			typeof Value?._line === "number"
-				? Value._line + 1
-				: typeof Value?.line === "number"
-					? Value.line + 1
-					: Fb;
-
-		/** Converts a VS Code 0-based character or 1-based Monaco column to 1-based Monaco, falling back to `Fb`. */
-		const ExtC2 = (Value: any, Fb: number): number =>
-			typeof Value?._character === "number"
-				? Value._character + 1
-				: typeof Value?.character === "number"
-					? Value.character + 1
-					: Fb;
-
-		let Applied = false;
-
-		for (const Entry of Entries) {
-			const URIStr =
-				ExtractURIString(Entry?.resource) ??
-				ExtractURIString(Entry?.uri);
-
-			const TextEdits: any[] = Array.isArray(Entry?.edits)
-				? Entry.edits
-				: Array.isArray(Entry?.textEdits)
-					? Entry.textEdits
-					: [];
-
-			if (!URIStr || !TextEdits.length) continue;
-
-			try {
-				const Model =
-					ModelService?.getModel?.({
-						toString: () => URIStr,
-					}) ?? ModelService?.getModel?.(URIStr);
-
-				if (!Model) continue;
-
-				Model.applyEdits?.(
-					TextEdits.map((E: any) => {
-						const R = E.range ?? E._range ?? {};
-
-						const S = R._start ?? R.start ?? {};
-
-						const En = R._end ?? R.end ?? {};
-
-						return {
-							forceMoveMarkers: true,
-							range: {
-								endColumn: R.endColumn ?? ExtC2(En, 1),
-								endLineNumber: R.endLineNumber ?? ExtL2(En, 1),
-								startColumn: R.startColumn ?? ExtC2(S, 1),
-								startLineNumber:
-									R.startLineNumber ?? ExtL2(S, 1),
-							},
-							text: E.newText ?? E.text ?? "",
-						};
-					}),
+			if (!Model)
+				Model = FindOpenModel(
+					Entry.Resolved?.URI ?? null,
+					Entry.RawResource,
 				);
 
-				Applied = true;
+			if (
+				!Model &&
+				Entry.Resolved?.URI &&
+				typeof ModelService?.getModel === "function"
+			) {
+				try {
+					Model = ModelService.getModel(Entry.Resolved.URI) ?? null;
+				} catch {
+					Model = null;
+				}
+			}
+
+			if (!Model || typeof Model.applyEdits !== "function") {
+				FailedAny = true;
+
+				continue;
+			}
+
+			if (
+				typeof Entry.VersionID === "number" &&
+				typeof Model.getVersionId === "function" &&
+				Model.getVersionId() !== Entry.VersionID
+			) {
+				FailedAny = true;
+
+				continue;
+			}
+
+			const Operations = Entry.Edits.filter(
+				(Edit: any) => Edit && typeof Edit === "object",
+			).map((Edit: any) => ({
+				forceMoveMarkers: true,
+				range: NormalizeTextEditRange(Edit),
+				text: NormalizeTextEditText(Edit),
+			}));
+
+			if (!Operations.length) continue;
+
+			try {
+				const Result = Model.applyEdits(Operations);
+
+				if (Result === null) {
+					FailedAny = true;
+
+					continue;
+				}
+
+				AppliedAny = true;
 			} catch {
-				/* skip bad entry */
+				FailedAny = true;
 			}
 		}
 
-		return { Applied, Bulk: false };
+		return { Applied: AppliedAny && !FailedAny, Bulk: false };
 	};
 
 	await Register(SkyEvent.WindowCloseRequested, async () => {
@@ -834,10 +1400,17 @@ export default async (Dependencies: {
 			try {
 				// Normalize WorkspaceEdit to an ordered list of contiguous text
 				// batches and file operations. Handles multiple wire shapes:
-				//  1. { edits: [{resource|uri, edits|textEdits}] } - standard
-				//  2. Raw array of entries
-				//  3. { _edits: [{_type, uri, textEdit}] } - extHostTypes.WorkspaceEdit internal
-				type TextEntry = { resource: unknown; edits: unknown[] };
+				//  1. { edits: [{resource|uri, edits|textEdits}] } - grouped entries
+				//  2. { edits: [{resource, textEdit, versionId, metadata}] } - flat upstream text edits
+				//  3. { edits: [{oldResource?, newResource?, options?, metadata?}] } - flat upstream file edits
+				//  4. { _edits: [{_type, uri, edit|textEdit}] } - extHostTypes.WorkspaceEdit internal
+				//  5. Raw array of entries
+				type TextEntry = {
+					resource: unknown;
+					edits: unknown[];
+					metadata?: unknown;
+					versionId?: number;
+				};
 
 				type WorkspaceOperation =
 					| { kind: "text"; entries: TextEntry[] }
@@ -850,7 +1423,29 @@ export default async (Dependencies: {
 					Resource: unknown,
 
 					Edit: unknown,
+
+					Details?: { metadata?: unknown; versionId?: number },
 				): void => {
+					const StoredEdit =
+						Edit &&
+						typeof Edit === "object" &&
+						(Details?.metadata !== undefined ||
+							Details?.versionId !== undefined)
+							? {
+									...(Edit as Record<string, unknown>),
+
+									...(Details.metadata !== undefined &&
+									(Edit as any).metadata === undefined
+										? { metadata: Details.metadata }
+										: {}),
+
+									...(Details.versionId !== undefined &&
+									typeof (Edit as any).versionId !== "number"
+										? { versionId: Details.versionId }
+										: {}),
+								}
+							: Edit;
+
 					const Last =
 						Operations.length > 0
 							? Operations[Operations.length - 1]
@@ -882,9 +1477,32 @@ export default async (Dependencies: {
 					);
 
 					if (Existing) {
-						Existing.edits.push(Edit);
+						Existing.edits.push(StoredEdit);
+
+						if (
+							Existing.metadata === undefined &&
+							Details?.metadata !== undefined
+						)
+							Existing.metadata = Details.metadata;
+
+						if (
+							Existing.versionId === undefined &&
+							Details?.versionId !== undefined
+						)
+							Existing.versionId = Details.versionId;
 					} else {
-						Batch.push({ edits: [Edit], resource: Resource });
+						const Entry: TextEntry = {
+							edits: [StoredEdit],
+							resource: Resource,
+						};
+
+						if (Details?.metadata !== undefined)
+							Entry.metadata = Details.metadata;
+
+						if (Details?.versionId !== undefined)
+							Entry.versionId = Details.versionId;
+
+						Batch.push(Entry);
 					}
 				};
 
@@ -917,54 +1535,20 @@ export default async (Dependencies: {
 						typeof E._type === "string"
 					) {
 						if (Number(E._type) === 2) {
-							// Text edit: normalize TextEdit from extHostTypes format
+							// Text edit: keep the raw TextEdit (`_range`/`_newText`
+							// or `range`/`newText`); ApplyEntriesToModels converts
+							// it to the upstream 1-based TextEdit shape.
 							const URI = NormalizeURI(E.uri);
 
 							const RawEdit = E.edit ?? E.textEdit;
 
 							if (URI && RawEdit) {
-								// TextEdit has _range ({_start:{_line,_character},_end:{...}}) and _newText
-								const RawRange =
-									RawEdit._range ?? RawEdit.range;
-
-								const NewText =
-									RawEdit._newText ??
-									RawEdit.newText ??
-									RawEdit.newText ??
-									"";
-
-								PushTextEdit(URI, {
-									newText: NewText,
-									range: RawRange
-										? {
-												endColumn:
-													(RawRange._end
-														?._character ??
-														RawRange.end
-															?.character ??
-														0) + 1,
-												endLineNumber:
-													(RawRange._end?._line ??
-														RawRange.end?.line ??
-														0) + 1,
-												startColumn:
-													(RawRange._start
-														?._character ??
-														RawRange.start
-															?.character ??
-														0) + 1,
-												startLineNumber:
-													(RawRange._start?._line ??
-														RawRange.start?.line ??
-														0) + 1,
-											}
-										: {
-												endColumn: 1,
-												endLineNumber: 1,
-												startColumn: 1,
-												startLineNumber: 1,
-											},
-									text: NewText,
+								PushTextEdit(URI, RawEdit, {
+									metadata: E.metadata,
+									versionId:
+										typeof E.versionId === "number"
+											? E.versionId
+											: undefined,
 								});
 							}
 						}
@@ -975,19 +1559,48 @@ export default async (Dependencies: {
 							Operations.push({ kind: "file", op: E });
 						}
 					} else {
+						// Flat upstream file edits and legacy typed file
+						// operations: { oldResource?, newResource?, options?,
+						// metadata? } / { type, uri?, oldUri?, newUri? }.
+						if (
+							E.oldResource !== undefined ||
+							E.newResource !== undefined ||
+							typeof E.type === "string" ||
+							E.from !== undefined ||
+							E.to !== undefined
+						) {
+							Operations.push({ kind: "file", op: E });
+
+							continue;
+						}
+
 						const Resource = E.resource ?? E.uri;
 
 						const Edits = Array.isArray(E.edits)
 							? E.edits
 							: Array.isArray(E.textEdits)
 								? E.textEdits
-								: [];
+								: E.textEdit &&
+									  typeof E.textEdit === "object"
+									? [E.textEdit]
+									: [];
 
 						if (Resource && Edits.length > 0) {
 							const Last =
 								Operations.length > 0
 									? Operations[Operations.length - 1]
 									: undefined;
+
+							const Entry: TextEntry = {
+								edits: Edits,
+								resource: NormalizeURI(Resource),
+							};
+
+							if (E.metadata !== undefined)
+								Entry.metadata = E.metadata;
+
+							if (typeof E.versionId === "number")
+								Entry.versionId = E.versionId;
 
 							(Last?.kind === "text"
 								? Last.entries
@@ -1001,10 +1614,7 @@ export default async (Dependencies: {
 
 										return Created;
 									})()
-							).push({
-								edits: Edits,
-								resource: NormalizeURI(Resource),
-							});
+							).push(Entry);
 						}
 					}
 				}
@@ -1022,29 +1632,68 @@ export default async (Dependencies: {
 				/** Applies one workbench file operation; returns false on invoke failure. */
 				const ApplyFileOp = async (FileOp: any): Promise<boolean> => {
 					try {
-						// extHostTypes FileEditType.File = 1, with from/to fields.
-						// Legacy format: type = "create"|"rename"|"delete", uri/oldUri/newUri fields.
-						const IsCreate =
-							FileOp.type === "create" ||
-							(Number(FileOp._type) === 1 &&
-								!FileOp.from &&
-								FileOp.to);
+						// extHostTypes FileEditType.File = 1 (`from`/`to`),
+						// flat upstream `oldResource`/`newResource`, and legacy
+						// `type = "create"|"rename"|"move"|"copy"|"delete"`
+						// with `uri`/`oldUri`/`newUri` fields all normalize to
+						// the same source/target/options view.
+						const Options =
+							FileOp.options && typeof FileOp.options === "object"
+								? FileOp.options
+								: {};
 
-						const IsRename =
-							FileOp.type === "rename" ||
-							(Number(FileOp._type) === 1 &&
-								FileOp.from &&
-								FileOp.to);
+						const FromURI =
+							FileOp.oldUri ??
+							FileOp.oldResource ??
+							FileOp.from;
+
+						const ToURI =
+							FileOp.newUri ??
+							FileOp.newResource ??
+							FileOp.to;
+
+						const DeclaredType =
+							typeof FileOp.type === "string"
+								? FileOp.type
+								: "";
+
+						const IsCopy =
+							DeclaredType === "copy" ||
+							Boolean(FromURI && ToURI && Options.copy === true);
+
+						const IsCreate =
+							DeclaredType === "create" ||
+							(!FromURI && Boolean(ToURI || FileOp.uri));
 
 						const IsDelete =
-							FileOp.type === "delete" ||
-							(Number(FileOp._type) === 1 &&
-								FileOp.from &&
-								!FileOp.to);
+							DeclaredType === "delete" ||
+							(Boolean(FromURI) && !ToURI && !IsCopy && !IsCreate);
+
+						const IsMove =
+							DeclaredType === "rename" ||
+							DeclaredType === "move" ||
+							(Boolean(FromURI) && Boolean(ToURI) && !IsCopy);
+
+						if (IsCopy) {
+							if (!FromURI || !ToURI) return true;
+
+							// No Mountain copy channel: route through the
+							// workbench IBulkEditService as a ResourceFileEdit.
+							const Result = await ApplyEntriesToModels([
+								{
+									metadata: FileOp.metadata,
+									newResource: ToURI,
+									oldResource: FromURI,
+									options: { ...Options, copy: true },
+								},
+							]);
+
+							return Result.Applied;
+						}
 
 						if (IsCreate) {
 							const TargetURI =
-								FileOp.uri ?? FileOp.newUri ?? FileOp.to;
+								FileOp.uri ?? ToURI ?? undefined;
 
 							if (TargetURI) {
 								await Invoke("MountainIPCInvoke", {
@@ -1052,11 +1701,7 @@ export default async (Dependencies: {
 									params: [TargetURI, ""],
 								});
 							}
-						} else if (IsRename) {
-							const FromURI = FileOp.oldUri ?? FileOp.from;
-
-							const ToURI = FileOp.newUri ?? FileOp.to;
-
+						} else if (IsMove) {
 							if (FromURI && ToURI) {
 								await Invoke("MountainIPCInvoke", {
 									method: Channel.FileRename,
@@ -1065,15 +1710,17 @@ export default async (Dependencies: {
 										ToURI,
 										{
 											overwrite:
-												FileOp.options?.overwrite ??
-												false,
+												Options.overwrite ?? false,
 										},
 									],
 								});
 							}
 						} else if (IsDelete) {
 							const TargetURI =
-								FileOp.uri ?? FileOp.oldUri ?? FileOp.from;
+								FileOp.uri ??
+								FileOp.oldUri ??
+								FromURI ??
+								undefined;
 
 							if (TargetURI) {
 								await Invoke("MountainIPCInvoke", {
@@ -1082,8 +1729,7 @@ export default async (Dependencies: {
 										TargetURI,
 										{
 											recursive:
-												FileOp.options?.recursive ??
-												false,
+												Options.recursive ?? false,
 										},
 									],
 								});
@@ -1428,10 +2074,65 @@ export default async (Dependencies: {
 
 	// Fire-and-forget sibling of `sky://workspace/applyEdit` - same
 	// IBulkEditService / direct-model apply path, no round-trip resolve.
-	await Register(SkyEvent.EditorApplyEdits, async ({ edits }: any) => {
-		if (!Array.isArray(edits) || !edits.length) return;
+	// Accepts grouped entries `{ edits: [{ resource|uri, edits|textEdits }] }`
+	// (probe/legacy) and Mountain's `{ uri, edits: [rawTextEdit] }` shape
+	// (`tryApplyEdits`, `WorkspaceProvider` and legacy `ApplyEdit` emit raw
+	// edits with one top-level `uri`).
+	await Register(SkyEvent.EditorApplyEdits, async (Payload: any) => {
+		const RawEdits: any[] = Array.isArray(Payload)
+			? Payload
+			: Array.isArray(Payload?.edits)
+				? Payload.edits
+				: [];
 
-		await ApplyEntriesToModels(edits);
+		if (!RawEdits.length) return;
+
+		const SharedResource =
+			Payload && !Array.isArray(Payload)
+				? (Payload.resource ?? Payload.uri ?? null)
+				: null;
+
+		const Entries: any[] = [];
+
+		let RawBatch: any[] = [];
+
+		const FlushRawBatch = (): void => {
+			if (RawBatch.length === 0) return;
+
+			Entries.push({ edits: RawBatch, resource: SharedResource });
+
+			RawBatch = [];
+		};
+
+		for (const Entry of RawEdits) {
+			if (!Entry || typeof Entry !== "object") continue;
+
+			const IsRawTextEdit =
+				Entry.resource === undefined &&
+				Entry.uri === undefined &&
+				Entry.edits === undefined &&
+				Entry.textEdits === undefined &&
+				Entry.textEdit === undefined &&
+				Entry.oldResource === undefined &&
+				Entry.newResource === undefined &&
+				Entry._type === undefined &&
+				Entry.type === undefined &&
+				(Entry.range !== undefined || Entry._range !== undefined);
+
+			if (IsRawTextEdit && SharedResource) {
+				RawBatch.push(Entry);
+			} else {
+				FlushRawBatch();
+
+				Entries.push(Entry);
+			}
+		}
+
+		FlushRawBatch();
+
+		if (Entries.length === 0) return;
+
+		await ApplyEntriesToModels(Entries);
 	});
 
 	// `InstallSkyBridge` can run before `__CEL_SERVICES__` is published, and

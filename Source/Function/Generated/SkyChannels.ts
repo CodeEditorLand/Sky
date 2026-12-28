@@ -372,7 +372,7 @@ export const SkyChannels = [
 	},
 	{
 		"Name": "sky://language/computeFullSyntaxHighlighting",
-		"EmittedFrom": ["Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Languages/ComputeFullSyntaxHighlighting.rs"],
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Languages/ComputeFullSyntaxHighlighting.rs", "Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Dispatcher.rs"],
 		"ListenedFromSky": true
 	},
 	{
@@ -392,7 +392,7 @@ export const SkyChannels = [
 	},
 	{
 		"Name": "sky://language/tokensAtPosition",
-		"EmittedFrom": ["Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Languages/TokensAtPosition.rs"],
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Languages/TokensAtPosition.rs", "Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Dispatcher.rs"],
 		"ListenedFromSky": true
 	},
 	{

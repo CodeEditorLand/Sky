@@ -16,11 +16,12 @@
  * - Does not report `Increment` through the DOM fallback; only the label text changes.
  * - Does not re-check `__CEL_SERVICES__` for an existing DOM toast: a service bound after `Show` is never adopted.
  * - Fixes `location` at `15` (Notification); the declared `1` and `10` values are unused.
- * - Does not remove the injected `cel-spin-style` element on `Dismiss`.
  * - The cancel notification is best-effort: without a host invoke port (or with a failing `cocoon:notify`) the progress still closes locally and the extension host keeps waiting for its own cancellation.
  *
  * Because: the factory shape (rather than module-level statics) keeps the helper tree-shakable and avoids cross-test bleed if a test harness mounts the bridge twice.
  */
+
+import "./Toast.css";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
 
@@ -223,13 +224,9 @@ export default (): {
 
 		El.className = "cel-progress-toast";
 
-		El.style.cssText =
-			"position:fixed;bottom:28px;right:16px;background:#1e1e1e;color:#ccc;border:1px solid #454545;border-radius:4px;padding:8px 12px;font-size:12px;z-index:9998;max-width:320px;display:flex;align-items:center;gap:8px;";
-
 		const Spinner = document.createElement("span");
 
-		Spinner.style.cssText =
-			"width:14px;height:14px;border:2px solid #555;border-top-color:#007acc;border-radius:50%;animation:cel-spin 0.8s linear infinite;flex-shrink:0;";
+		Spinner.className = "cel-progress-spinner";
 
 		El.appendChild(Spinner);
 
@@ -246,8 +243,7 @@ export default (): {
 
 			CancelBtn.textContent = "✕";
 
-			CancelBtn.style.cssText =
-				"background:none;border:none;color:#ccc;cursor:pointer;font-size:10px;margin-left:auto;padding:0 2px;";
+			CancelBtn.className = "cel-progress-cancel";
 
 			CancelBtn.onclick = () => {
 				NotifyProgressCancel(ID);
@@ -256,17 +252,6 @@ export default (): {
 			};
 
 			El.appendChild(CancelBtn);
-		}
-
-		if (!document.getElementById("cel-spin-style")) {
-			const Style = document.createElement("style");
-
-			Style.id = "cel-spin-style";
-
-			Style.textContent =
-				"@keyframes cel-spin{to{transform:rotate(360deg)}}";
-
-			document.head.appendChild(Style);
 		}
 
 		document.body.appendChild(El);

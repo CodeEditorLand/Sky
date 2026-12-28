@@ -598,6 +598,12 @@
 					"FactMember": null
 				},
 				{
+					"Name": "MainThreadLanguages",
+					"TS": "\t/** Upstream `MainThreadLanguages` delegate from `vs/workbench/api/browser/mainThreadLanguages.js`; Sky forwards the two tokenization queries to it. */\n\tMainThreadLanguages?: Record<string, unknown>;",
+					"Fact": null,
+					"FactMember": null
+				},
+				{
 					"Name": "LanguageFeatures",
 					"TS": "\tLanguageFeatures?: CelLanguageFeaturesServiceLike;",
 					"Fact": {

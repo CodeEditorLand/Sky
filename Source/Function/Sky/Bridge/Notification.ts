@@ -13,13 +13,15 @@
  *
  * ## Limits
  *
- * - The toast is plain DOM with inline styles; severity only picks the left-border color (`error`, `info`, `warning`, default `info`).
+ * - The toast is plain DOM styled by the bundled `Toast.css` classes; severity only picks the left-border color (`error`, `info`, `warning`, default `info`).
  * - The internal `nullExtensionDescription` sentinel is omitted instead of rendered as a source.
  * - `useCustom` is forwarded only as the modal `custom: true` prompt hint (upstream `mainThreadMessageService` reads it only for modal dialogs); `notificationId` is forwarded as the workbench `INotification.id` so upstream deduplicates/replaces same-id notifications, while upstream's extension-notification telemetry helper is not on `__CEL_SERVICES__`, so the telemetry side of `notificationId` is not emitted.
  * - A passive `sky://notification/show` action click has no reply channel to Mountain/Cocoon; it is observable only through the `cel:notification:action` DOM event (action-bearing round-trip requests use `sky://ui/show-message-request` instead).
  * - The `workbench.action.showMessages` call is best-effort: its result is cast to `{ catch? }` and a rejection or missing handler is ignored.
  * - No toast is deduplicated; each call appends a new element.
  */
+
+import "./Toast.css";
 
 import { ProductNameLong } from "../../Generated/ProductIdentity.js";
 
@@ -661,17 +663,15 @@ export const ShowToast = (
 
 	const Toast = document.createElement("div");
 
-	Toast.style.cssText = `position:fixed;top:16px;right:16px;background:#1e1e1e;color:#ccc;border-left:3px solid ${
-		(
-			{
-				error: "#f44747",
+	Toast.className = "cel-toast";
 
-				info: "#007acc",
-
-				warning: "#ddb100",
-			} satisfies Record<string, string>
-		)[Severity] ?? "#007acc"
-	};border-radius:2px;padding:8px 12px;font-size:12px;z-index:10000;max-width:400px;box-shadow:0 2px 8px rgba(0,0,0,0.4);`;
+	Toast.classList.add(
+		Severity === "error"
+			? "cel-toast--error"
+			: Severity === "warning"
+				? "cel-toast--warning"
+				: "cel-toast--info",
+	);
 
 	// Never render an empty toast: callers occasionally send an empty
 	// message, and a blank popup looks like a crash to the user.
@@ -684,7 +684,7 @@ export const ShowToast = (
 	if (Actions?.length) {
 		const ActionBar = document.createElement("div");
 
-		ActionBar.style.cssText = "display:flex;gap:8px;margin-top:6px;";
+		ActionBar.className = "cel-toast-actions";
 
 		Actions.forEach((Label, Index) => {
 			const Btn = document.createElement("button");
@@ -694,8 +694,7 @@ export const ShowToast = (
 			// request resolves against the offered action list.
 			Btn.textContent = ResolveActionLabel(Label, Index);
 
-			Btn.style.cssText =
-				"background:#007acc;color:#fff;border:none;border-radius:2px;padding:2px 8px;font-size:11px;cursor:pointer;";
+			Btn.className = "cel-toast-action";
 
 			Btn.onclick = () => {
 				ActionTaken = true;

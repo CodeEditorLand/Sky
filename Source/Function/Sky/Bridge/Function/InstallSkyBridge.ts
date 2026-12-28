@@ -1933,6 +1933,18 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			}),
 		),
 
+		// ---- Language tokenization round-trips ----
+		// Implementation in `Bridge/InstallLanguageTokenization.ts`. Forwards
+		// Mountain's `sky://language/computeFullSyntaxHighlighting` and
+		// `sky://language/tokensAtPosition` requests to the upstream workbench
+		// `MainThreadLanguages` delegate exposed on `__CEL_SERVICES__`.
+		RunInstaller("InstallLanguageTokenization", async () =>
+			(await import("../InstallLanguageTokenization.js")).default({
+				Register,
+				ResolveUIRequest,
+			}),
+		),
+
 		// Generic `sky://*` → `cel:*` fan-out for the long tail of channels
 		// that need only a DOM CustomEvent dispatch + consumer-presence
 		// log. Implementation in `Bridge/InstallFanOut.ts`. Channel set

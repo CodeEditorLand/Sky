@@ -15,9 +15,11 @@
  *   commands return the real serialized result); the applyEdit, editor-edit,
  *   task-bootstrap, language-feature and inline-completion installers run in
  *   every mode and never read the runtime global directly.
- *   `InstallEditorOperations` keeps only the two
- *   stock-renderer duplicate-forward skips (`AttachModelContent`,
- *   `AttachSaveEvents`) behind the accessor.
+ *   `InstallEditorOperations` keeps the stock-renderer duplicate-forward skips
+ *   (`AttachModelContent`, `AttachSaveEvents`, and the legacy
+ *   `AttachCodeEditorEvents`/`AttachVisibleEditorsEvents`/`AttachTabEvents`
+ *   editor-state forwarders) behind the accessor, while the
+ *   `EditorApplyTextEdits` handler still runs in every mode.
  * - `astro.config.ts` bakes `__LAND_EXTHOST_NATIVE_RPC__` as `false` only when
  *   no emitted page can load Wind's preload (the pages that do are
  *   Electron, Mountain, BrowserProxy, Bundled/Electron and an electron manifest).
@@ -167,12 +169,25 @@ describe("native extension-host RPC accessor", () => {
 		// The editor.edit / $tryApplyEdits handler must not return early.
 		expect(Operations).not.toContain("if (NativeRPC) return;");
 
-		// The two stock-renderer duplicate-forward skips stay in place.
+		// The stock-renderer duplicate-forward skips stay in place.
 		expect(Operations).toContain(
 			"if (!CodeEditorService || NativeRPC) return;",
 		);
 
 		expect(Operations).toContain("if (SaveAttached || NativeRPC) return;");
+
+		// The legacy editor-state forwarders are also skipped: the stock
+		// renderer MainThread* notifications over the native MessagePort are
+		// the single writer of ext-host documents/editors/tabs.
+		expect(Operations).toContain(
+			"if (CodeEditorEventsAttached || NativeRPC) return;",
+		);
+
+		expect(Operations).toContain(
+			"if (VisibleEditorsAttached || NativeRPC) return;",
+		);
+
+		expect(Operations).toContain("if (TabsAttached || NativeRPC) return;");
 	});
 
 	it("bakes the flag false only when no emitted page can load Wind's preload", () => {

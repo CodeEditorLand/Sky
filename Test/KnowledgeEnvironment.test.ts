@@ -84,9 +84,9 @@ describe("knowledge extraction environment (Sky)", () => {
 	it("channel mirror count matches its rows", () => {
 		expect(SkyChannels.length).toBe(SkyChannelCount);
 
-		expect(SkyChannels.length).toBe(184);
+		expect(SkyChannels.length).toBe(186);
 
-		expect(SkyChannelCount).toBe(184);
+		expect(SkyChannelCount).toBe(186);
 
 		expect(SkyChannels.length).toBeGreaterThan(50);
 	});

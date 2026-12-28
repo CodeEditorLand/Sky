@@ -371,6 +371,11 @@ export const SkyChannels = [
 		"ListenedFromSky": true
 	},
 	{
+		"Name": "sky://language/computeFullSyntaxHighlighting",
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Languages/ComputeFullSyntaxHighlighting.rs"],
+		"ListenedFromSky": true
+	},
+	{
 		"Name": "sky://language/configure",
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/Environment/Language/LanguageFeatureProvider/Methods/Documents/SetLanguageConfigurationImpl.rs",
@@ -383,6 +388,11 @@ export const SkyChannels = [
 	{
 		"Name": "sky://language/server-status",
 		"EmittedFrom": ["Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SkyEmit/Notification/LanguageServerStatus.rs", "Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService/MountainVinegRPCService/Impl/ImplMountainService.rs"],
+		"ListenedFromSky": true
+	},
+	{
+		"Name": "sky://language/tokensAtPosition",
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Languages/TokensAtPosition.rs"],
 		"ListenedFromSky": true
 	},
 	{
@@ -875,6 +885,11 @@ export const SkyChannels = [
 		"ListenedFromSky": true
 	},
 	{
+		"Name": "sky://test/emit-failure-diagnostics",
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/IPC/SkyEmit/Test.rs"],
+		"ListenedFromSky": false
+	},
+	{
 		"Name": "sky://test/emit-success-diagnostics",
 		"EmittedFrom": ["Element/Mountain/Configuration/Source/IPC/SkyEmit/Test.rs"],
 		"ListenedFromSky": false
@@ -1318,4 +1333,4 @@ export const SkyChannels = [
 	}
 ] as const;
 
-export const SkyChannelCount = 183;
+export const SkyChannelCount = 186;

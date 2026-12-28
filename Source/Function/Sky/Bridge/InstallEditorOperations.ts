@@ -7,9 +7,9 @@
  *
  * - Registers `SkyEvent.DecorationSetRanges` (routes each batch entry to matching editors via `setDecorationsByType("ext", key, rangesOrOptions)`, falling back to `setDecorations`), `SkyEvent.EditorApplyTextEdits` (applies `{ uri, edits }` through `executeEdits("extension-host", Ops)` in every mode, including native extension-host RPC), and `SkyEvent.EditorRevealRange` (calls `revealRange(MonacoRange, RevealType)`).
  * - Editor lookup MUST use full URI equality; unmatched URIs are reported through `ToMountain`.
- * - Subscribes `CodeEditorService.onDidChangeActiveCodeEditor` to send `sky:editor:activeChanged`, re-subscribes the active editor's cursor selection (`sky:editor:selectionChanged`), scroll (`sky:editor:visibleRangesChanged`, debounced 60 ms) and options (`sky:editor:optionsChanged`) events, disposing the previous selection listener on each switch.
+ * - Subscribes `CodeEditorService.onDidChangeActiveCodeEditor` to send `sky:editor:activeChanged`, re-subscribes the active editor's cursor selection (`sky:editor:selectionChanged`), scroll (`sky:editor:visibleRangesChanged`, debounced 60 ms) and options (`sky:editor:optionsChanged`) events, disposing the previous selection listener on each switch. Skipped under `__LAND_EXTHOST_NATIVE_RPC__`: the stock renderer `MainThreadDocumentsAndEditors`/`MainThreadTextEditors` already send `$acceptDocumentsAndEditorsDelta`/`$acceptEditorPropertiesChanged`/`$acceptEditorPositionData` over the native MessagePort, so this legacy forwarder would be a second writer of the same ext-host state.
  * - Wires `onDidChangeModelContent` on existing and added editors, debounced 300 ms per URI and deduped by model version id; accumulates per-event change batches (or uses `getContentChanges()` when present) and sends incremental `{ uri, version, changes | batches }` on `sky:model:contentChanged`, falling back to `{ content, uri, version }` on first flush, empty/oversized delta or invoke failure; `onCodeEditorRemove` clears pending timers, version bookkeeping and listeners.
- * - Subscribes `TextFile.files.onDidSave`/`TextFile.onDidSave` to send `textFile:save`, `Editor.onDidActiveEditorChange` to hook diff `onDidUpdateDiff` and send `sky:editor:diffInformationChanged`, `Editor.onDidVisibleEditorsChange` to send `sky:editor:visibleChanged` (deduped), and `EditorGroups` group/tab events to send `sky:editor:tabsChanged` (coalesced 16 ms and deduped) and `sky:editor:viewColumnChanged` on moves. The tab snapshot carries per-group `viewColumn` (1-based) and per-tab stable `id`, `input`, `isActive`, `isDirty`, `isPinned` and `isPreview`, so Mountain can diff it into `$acceptTabOperation` / `$acceptTabGroupUpdate` callbacks. `input` is the vanilla `AnyInputDto` (`kind` = `TabInputKind`) derived from the workbench editor input: merge, text, side-by-side text, notebook, custom editor (including custom-editor-compatible inputs), webview, terminal, diff (text or notebook), interactive, chat, and multi-diff; only inputs outside every known kind become `{ kind: 0 }` (`UnknownInput`). State machine: `TabOpened` (workbench group-model snapshot) -> `InputResolved` (`DescribeTabInput` attaches the `AnyInputDto`) -> `Notified` (`sky:editor:tabsChanged`).
+ * - Subscribes `TextFile.files.onDidSave`/`TextFile.onDidSave` to send `textFile:save`, `Editor.onDidActiveEditorChange` to hook diff `onDidUpdateDiff` and send `sky:editor:diffInformationChanged`, `Editor.onDidVisibleEditorsChange` to send `sky:editor:visibleChanged` (deduped), and `EditorGroups` group/tab events to send `sky:editor:tabsChanged` (coalesced 16 ms and deduped) and `sky:editor:viewColumnChanged` on moves. `AttachVisibleEditorsEvents` and `AttachTabEvents` are skipped under `__LAND_EXTHOST_NATIVE_RPC__`: the stock renderer `MainThreadDocumentsAndEditors`/`MainThreadEditorTabs` already send `$acceptVisibleEditorsChanged`/`$acceptEditorTabModel`/`$acceptTabOperation` over the native MessagePort, and the legacy tab ids (no trailing space) differ from stock ids, so a second writer would make the other path's `$acceptTabOperation` fail. The tab snapshot carries per-group `viewColumn` (1-based) and per-tab stable `id`, `input`, `isActive`, `isDirty`, `isPinned` and `isPreview`, so Mountain can diff it into `$acceptTabOperation` / `$acceptTabGroupUpdate` callbacks. `input` is the vanilla `AnyInputDto` (`kind` = `TabInputKind`) derived from the workbench editor input: merge, text, side-by-side text, notebook, custom editor (including custom-editor-compatible inputs), webview, terminal, diff (text or notebook), interactive, chat, and multi-diff; only inputs outside every known kind become `{ kind: 0 }` (`UnknownInput`). State machine: `TabOpened` (workbench group-model snapshot) -> `InputResolved` (`DescribeTabInput` attaches the `AnyInputDto`) -> `Notified` (`sky:editor:tabsChanged`).
  * - Tab close: registers `SkyEvent.EditorTabClose` (`sky://editor/tab-close`) and `SkyEvent.EditorTabGroupClose` (`sky://editor/tab-group-close`) emitted by `MainThreadEditors` `closeTab`/`closeGroup`; resolves the requested tabs/groups against `__CEL_SERVICES__.EditorGroups` and closes them through `group.closeEditors(editors, { preserveFocus })` / `group.closeAllEditors()` (falling back to `IEditorService.closeEditors`/`closeEditor`), then removes emptied groups with `EditorGroups.removeGroup(group)`.
  *
  * ## Limits
@@ -545,7 +545,7 @@ export default async (Dependencies: {
 	 * re-run from `cel:services-ready` when the workbench services arrive late.
 	 */
 	const AttachCodeEditorEvents = (): void => {
-		if (CodeEditorEventsAttached) return;
+		if (CodeEditorEventsAttached || NativeRPC) return;
 
 		try {
 			const CodeEditorService = (GetServices() as any)?.CodeEditorService;
@@ -1407,7 +1407,7 @@ export default async (Dependencies: {
 	 * `IEditorService.onDidVisibleEditorsChange` is exposed. Idempotent.
 	 */
 	const AttachVisibleEditorsEvents = (): void => {
-		if (VisibleEditorsAttached) return;
+		if (VisibleEditorsAttached || NativeRPC) return;
 
 		try {
 			const EditorService = (GetServices() as any)?.Editor;
@@ -1487,7 +1487,7 @@ export default async (Dependencies: {
 	 * double-hook a group.
 	 */
 	const AttachTabEvents = (): void => {
-		if (TabsAttached) return;
+		if (TabsAttached || NativeRPC) return;
 
 		try {
 			const EditorGroups = (GetServices() as any)?.EditorGroups;

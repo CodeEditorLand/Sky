@@ -370,15 +370,21 @@ describe("init-data language and URI scheme behavior", () => {
 describe("Sky platform bridge wiring", () => {
 	it("routes WindowUI OpenUri external schemes straight to OpenExternal", () => {
 		for (const Marker of [
-			"fn IsExternalOpenScheme(Scheme:&str) -> bool {",
+			"pub fn Fn(Scheme:&str) -> bool {",
 
-			'| "ftps" | "tel" | "callto" | "sms"',
+			'| "ftps"',
+
+			'| "tel"',
+
+			'| "callto"',
+
+			'| "sms"',
 
 			'"Window.OpenUri" | "openUri" => {',
 
-			"if IsExternalOpenScheme(&Scheme) {",
+			"if super::OpenURI::IsExternalOpenScheme::Fn(&Scheme) {",
 
-			"crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Fn(",
+			"crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal::Dispatch::Fn::Fn(",
 
 			"Ok(json!(Opened)),",
 
@@ -396,7 +402,7 @@ describe("Sky platform bridge wiring", () => {
 		const Arm = WindowUI.indexOf('"Window.OpenUri" | "openUri" => {');
 
 		const External = WindowUI.indexOf(
-			"if IsExternalOpenScheme(&Scheme) {",
+			"if super::OpenURI::IsExternalOpenScheme::Fn(&Scheme) {",
 
 			Arm,
 		);
@@ -461,7 +467,7 @@ describe("Sky platform bridge wiring", () => {
 
 			'if let Ok(Config) = std::env::var("VSCODE_NLS_CONFIG") {',
 
-			'for Key in ["VSLANG", "LC_ALL", "LANG"] {',
+			'for Key in ["VSLANG", "LC_ALL", "LC_MESSAGES", "LANG"] {',
 
 			"pub fn Fn() -> String {",
 
@@ -505,7 +511,7 @@ describe("Sky platform bridge wiring", () => {
 
 	it("HostMisc uses notify-send", () => {
 		for (const Marker of [
-			'std::process::Command::new("notify-send")',
+			'crate::ProcessManagement::HiddenCommand::Std("notify-send")',
 
 			'Command.args(["--app-name", "Land", "--", Title]);',
 		]) {
@@ -539,7 +545,7 @@ describe("Sky platform bridge wiring", () => {
 
 			"binary.updater.pubkey is not a minisign public key; cannot \\",
 
-			"Minisign_Key_ID::Fn(&SignatureBytes)",
+			"Minisign_Key_ID::Fn(\n\t\t\t&SignatureBytes,\n\t\t)",
 		]) {
 			expect(MaintainUpdater, Marker).toContain(Marker);
 		}

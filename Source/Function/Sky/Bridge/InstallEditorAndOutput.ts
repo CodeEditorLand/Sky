@@ -12,14 +12,14 @@
  * - `WindowShowTextDocument` accepts `{ RequestIdentifier, Payload }` with `Payload` either `{ uri, viewColumn, preserveFocus, selection, pinned, position, options }` or `[uri, options]` (the ext-host `TextDocumentShowOptions` shape), opens external schemes through `OpenExternalURI`, and otherwise calls the renderer's `_workbench.open` with `BuildOpenArg(OpenDocumentTarget(uri))` and `[EditorGroupColumn, options]` (0-based position from the 1-based `viewColumn`, `-2` = `Beside`, active when absent; `preserveFocus`, `pinned` and `selection` forwarded), falling back to the partial `vscode.open` command when `_workbench.open` is unavailable. It resolves `{ editorId, uri, viewColumn, preserveFocus }` after the command, where `editorId` is the workbench tab id `<groupId>~<editorId>-<typeId>-<uri>` when computable (`Protocol/Relay` maps the URI to the ext-host editor id), or `null` on failure/no URI. State machine: `OpenRequested` -> `EditorShown` -> `EditorIDReturned`.
  * - `WorkspaceSave` accepts a URI payload (a string, `{ uri }`/`{ external }`, a URIComponents object or a URI instance) and a notebook save payload `{ uri, bytes, versionId, viewType }` from Mountain's `MainThreadNotebooks` (`trySaveNotebook` serializes through `ExtHostNotebook$notebookToData`): when `bytes` is a base64 string it decodes them and writes through `IFileService.writeFile(URI.revive(uri), VSBuffer.wrap(bytes))`; otherwise it saves the requested resource through `ITextFileService.save(URI)` looked up as `TextFileService`, `textFileService` or `TextFile`. State machine: `SaveRequested` (payload URI) -> `TargetResolved` (workbench `URI`) -> `Saved` (`ITextFileService.save(URI)` result); the active-editor `workbench.action.files.save` fallback runs only when the payload carries no URI.
  * - `ApplyEntriesToModels(Entries) -> { Bulk, Applied }` prefers `__CEL_SERVICES__.BulkEdit.apply` for text edits and otherwise applies Monaco model edits through `__CEL_SERVICES__.Models`, converting 0-based VS Code ranges (`_start._line`/`_start._character`) to 1-based Monaco ranges.
- * - `WorkSpaceApplyEdit` resolves `true` when every text edit was applied (or there were no text edits) and every workbench file operation succeeded, and `false` when a text edit or file operation failed; a malformed file-op entry with no URI is skipped.
+ * - `WorkSpaceApplyEdit` resolves `true` when every text edit was applied (or there were no text edits) and every workbench file operation succeeded, and `false` when a text edit or file operation failed; a malformed file-op entry with no URI is skipped. It applies through `ApplyEntriesToModels` in every mode, including native extension-host RPC: Cocoon relays `MainThreadBulkEdits` to Mountain, which emits `sky://workspace/applyEdit`, so resolving `true` before applying would lose extension edits.
  * - `OutputAppend` appends to the in-memory `OutputChannels` map and forwards to `__CEL_SERVICES__.Output.getChannel(channel).append(text)`; `OutputReplace` and `OutputClear` update the map and call `replace`/`clear` when available; `OutputShow` prefers `Output.showChannel(channel, preserveFocus)` and falls back to `workbench.action.output.show`.
  * - `OutputHide` resolves the channel from `channel`/`name`/`handle`; when it is the active output channel and the Output view is visible, it closes the view through `IViewsService.closeView("workbench.panel.output")` (the same effect as upstream `MainThreadOutputService.$close`), then relays `cel:output:hide`.
  * - `OutputHide` intentionally does not call a channel-hide API: upstream `MainThreadOutputService.$close` only closes the Output view when the hidden channel is active and visible, and `IOutputService` exposes no `hideChannel`; the channel and its buffer stay alive for a later reveal.
  *
  * ## Limits
  *
- * - `WorkSpaceApplyEdit` file operations (`_type = 1` or `fileEdits`) are awaited one by one and sent to `Channel.FileWriteFile`/`Channel.FileRename`/`Channel.FileDelete`; a rejected invoke marks the edit failed and the resolve becomes `false`. A file op whose URI field is missing is skipped without marking failure. Text edits and file operations from `_edits` are applied in ext-host order as contiguous text batches separated by file operations, so a `WorkspaceEdit` that mixes `IBulkEditService.apply` text edits with create/rename/delete operations applies both and resolves `true` only when every text batch and file operation succeeded; legacy `fileEdits` are appended after the `_edits` stream.
+ * - `WorkSpaceApplyEdit` file operations (`_type = 1` or `fileEdits`) are awaited one by one and sent to `Channel.FileWriteFile`/`Channel.FileRename`/`Channel.FileDelete`; a rejected invoke marks the edit failed and the resolve becomes `false`. A file op whose URI field is missing is skipped without marking failure. Text edits and file operations from `_edits` are applied in ext-host order as contiguous text batches separated by file operations, so a `WorkspaceEdit` that mixes `IBulkEditService.apply` text edits with create/rename/delete operations applies both and resolves `true` only when every text batch and file operation succeeded; legacy `fileEdits` are appended after the `_edits` stream. `EditorApplyEdits` awaits `ApplyEntriesToModels(edits)` in every mode, including native extension-host RPC.
  * - `WorkspaceSaveAs` resolves the requested payload URI into the workbench `URI` and calls `ITextFileService.saveAs(source)` (the compiled `saveAs(source, target?, options?)` shape) when the service and `URI` are present; it never falls back to `workbench.action.files.saveAs` when a URI was requested, because that command acts on the active editor and ignores the requested URI. State machine: `SaveRequested` (payload URI) -> `TargetResolved` (source workbench `URI`) -> `Saved` (target URI returned by `saveAs`); the active-editor fallback runs only when the payload carries no URI. When `saveAs` returns `undefined` (cancelled) or the service is unavailable, the resolve carries `URIArg` and no other file is saved.
  * - `OutputDispose` removes the in-memory map entry and disposes the live `IOutputService` channel when the exposed channel object has `dispose()`.
  * - `OutputHide` does not dispose or clear the channel; its content stays in the in-memory map and the live channel. When `IOutputService`/`IViewsService` are not exposed it only relays `cel:output:hide`; when the view is already closed or another channel is active it leaves the view alone and only relays the event.
@@ -31,8 +31,6 @@ import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import ToMountain from "./Diagnostic.js";
-
-import { IsNativeExtensionHostRPC } from "./NativeExtensionHostRPC.js";
 
 import { Relay } from "./Relay.js";
 
@@ -833,12 +831,6 @@ export default async (Dependencies: {
 		async ({ RequestIdentifier, Payload }: any) => {
 			if (!RequestIdentifier) return;
 
-			if (IsNativeExtensionHostRPC()) {
-				void ResolveUIRequest(RequestIdentifier, true);
-
-				return;
-			}
-
 			try {
 				// Normalize WorkspaceEdit to an ordered list of contiguous text
 				// batches and file operations. Handles multiple wire shapes:
@@ -1437,8 +1429,6 @@ export default async (Dependencies: {
 	// Fire-and-forget sibling of `sky://workspace/applyEdit` - same
 	// IBulkEditService / direct-model apply path, no round-trip resolve.
 	await Register(SkyEvent.EditorApplyEdits, async ({ edits }: any) => {
-		if (IsNativeExtensionHostRPC()) return;
-
 		if (!Array.isArray(edits) || !edits.length) return;
 
 		await ApplyEntriesToModels(edits);
@@ -1475,7 +1465,9 @@ export default async (Dependencies: {
 
 		GetOrCreateChannel(ID, Name);
 
-		OutputGate.WhenReady(() => GetOrCreateChannel(ID, Name));
+		OutputGate.WhenReady(() => {
+			GetOrCreateChannel(ID, Name);
+		});
 	});
 
 	// Re-route through the real `IOutputService` exposed on

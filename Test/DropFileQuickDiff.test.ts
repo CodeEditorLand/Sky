@@ -50,6 +50,7 @@ import InstallSCM from "../Source/Function/Sky/Bridge/InstallSCM.js";
 import {
 	CreateFakeBridge,
 	CreateFakeURI,
+	FakeEmitter,
 	InstallFakeDOM,
 	InstallFakeServices,
 	InstallFakeTauri,
@@ -186,7 +187,11 @@ describe("SCM contributed quick diff behavior", () => {
 		};
 
 		InstallFakeServices({
+			Emitter: FakeEmitter,
+
 			QuickDiff,
+
+			SCM: { registerSCMProvider: vi.fn() },
 
 			URI: CreateFakeURI(),
 		} satisfies Record<string, unknown>);

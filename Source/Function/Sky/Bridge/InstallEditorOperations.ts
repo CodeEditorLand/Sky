@@ -5,7 +5,7 @@
  *
  * ## Contract
  *
- * - Registers `SkyEvent.DecorationSetRanges` (routes each batch entry to matching editors via `setDecorationsByType("ext", key, rangesOrOptions)`, falling back to `setDecorations`), `SkyEvent.EditorApplyTextEdits` (applies `{ uri, edits }` through `executeEdits("extension-host", Ops)`), and `SkyEvent.EditorRevealRange` (calls `revealRange(MonacoRange, RevealType)`).
+ * - Registers `SkyEvent.DecorationSetRanges` (routes each batch entry to matching editors via `setDecorationsByType("ext", key, rangesOrOptions)`, falling back to `setDecorations`), `SkyEvent.EditorApplyTextEdits` (applies `{ uri, edits }` through `executeEdits("extension-host", Ops)` in every mode, including native extension-host RPC), and `SkyEvent.EditorRevealRange` (calls `revealRange(MonacoRange, RevealType)`).
  * - Editor lookup MUST use full URI equality; unmatched URIs are reported through `ToMountain`.
  * - Subscribes `CodeEditorService.onDidChangeActiveCodeEditor` to send `sky:editor:activeChanged`, re-subscribes the active editor's cursor selection (`sky:editor:selectionChanged`), scroll (`sky:editor:visibleRangesChanged`, debounced 60 ms) and options (`sky:editor:optionsChanged`) events, disposing the previous selection listener on each switch.
  * - Wires `onDidChangeModelContent` on existing and added editors, debounced 300 ms per URI and deduped by model version id; accumulates per-event change batches (or uses `getContentChanges()` when present) and sends incremental `{ uri, version, changes | batches }` on `sky:model:contentChanged`, falling back to `{ content, uri, version }` on first flush, empty/oversized delta or invoke failure; `onCodeEditorRemove` clears pending timers, version bookkeeping and listeners.
@@ -457,8 +457,6 @@ export default async (Dependencies: {
 	// Mountain emits this when an extension calls `editor.edit(cb)`.
 	// Payload: `{ uri, edits: [{range, text}] }`.
 	await Register(SkyEvent.EditorApplyTextEdits, (Payload: any) => {
-		if (NativeRPC) return;
-
 		const CodeEditorService = (GetServices() as any)?.CodeEditorService;
 
 		const URI = Payload?.uri;

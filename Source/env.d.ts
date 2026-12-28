@@ -34,6 +34,23 @@ declare global {
 	var __LAND_POLYFILL_TELEMETRY__:
 		{ On: (Name: string, ...Args: unknown[]) => void } | undefined;
 
+	/**
+	 * Build-baked Wind defines read through `import.meta.env` (single source of
+	 * truth: `Element/Wind/Source/Configuration/Defines.ts`, generated from
+	 * Common's `Build::Define::Table`). Vite substitutes each member with a
+	 * string literal at build time; they stay optional because unbundled test
+	 * harnesses may omit them and the readers fall back on `??`.
+	 */
+	interface ImportMetaEnv {
+		readonly Capture?: string;
+
+		readonly Emit?: string;
+
+		readonly Pipe?: string;
+
+		readonly Render?: string;
+	}
+
 	/** Tauri 2.x bridge surface (`core.invoke`, events, shell, dialog, clipboard). */
 	interface TauriWindow {
 		core?: {

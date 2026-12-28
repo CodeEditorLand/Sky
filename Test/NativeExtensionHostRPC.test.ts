@@ -8,8 +8,16 @@
  * - `IsNativeExtensionHostRPC` reads the runtime `__LAND_EXTHOST_NATIVE_RPC__`
  *   global only when the build-time define is absent, and treats only the
  *   boolean `true` as active.
- * - The five Sky bridge installers that skip legacy shims in native-RPC mode
- *   go through the accessor and never read the runtime global directly.
+ * - Only `InstallCommands` still consults the accessor (in native-RPC mode it
+ *   leaves fire-and-forget `sky://command/execute` payloads to Rest's
+ *   IPCRenderer listener and owns only round-trip payloads carrying a
+ *   `RequestIdentifier`, so each request executes exactly once and awaited
+ *   commands return the real serialized result); the applyEdit, editor-edit,
+ *   task-bootstrap, language-feature and inline-completion installers run in
+ *   every mode and never read the runtime global directly.
+ *   `InstallEditorOperations` keeps only the two
+ *   stock-renderer duplicate-forward skips (`AttachModelContent`,
+ *   `AttachSaveEvents`) behind the accessor.
  * - `astro.config.ts` bakes `__LAND_EXTHOST_NATIVE_RPC__` as `false` only when
  *   no emitted page can load Wind's preload (the pages that do are
  *   Electron, Mountain, BrowserProxy, Bundled/Electron and an electron manifest).
@@ -76,14 +84,8 @@ describe("native extension-host RPC accessor", () => {
 		expect(IsNativeExtensionHostRPC()).toBe(false);
 	});
 
-	it("is the only reader of the runtime flag; every installer uses the accessor", () => {
-		const Installers = [
-			"Function/InstallSkyBridge.ts",
-			"InstallCommands.ts",
-			"InstallEditorAndOutput.ts",
-			"InstallEditorOperations.ts",
-			"InstallTaskService.ts",
-		];
+	it("is the only reader of the runtime flag; InstallCommands uses the accessor", () => {
+		const Installers = ["InstallCommands.ts"];
 
 		for (const Relative of Installers) {
 			const Source = Read(Relative);
@@ -100,6 +102,77 @@ describe("native extension-host RPC accessor", () => {
 		expect(Helper).toContain(
 			'typeof __LAND_EXTHOST_NATIVE_RPC__ !== "undefined"',
 		);
+	});
+
+	it("splits sky://command/execute ownership so round-trip replies are answered once", () => {
+		const Commands = Read("InstallCommands.ts");
+
+		expect(Commands).not.toContain("if (!NativeRPC) {");
+
+		expect(Commands).toContain(
+			"!NativeRPC || ReadRequestIdentifier(RawPayload) !== undefined",
+		);
+
+		expect(Commands).toContain("SerializeCommandResult(ID, Result)");
+
+		const RestRenderer = fs.readFileSync(
+			path.join(
+				SkyRoot,
+				"..",
+				"Rest",
+				"Configuration",
+				"Source",
+				"Rewrite",
+				"Polyfill",
+				"IPCRenderer.ts",
+			),
+			"utf8",
+		);
+
+		// Rest's listener must leave reply-bearing payloads to Sky and must
+		// never resolve Mountain's pending request with a hard-coded null.
+		expect(RestRenderer).not.toContain("Result: null");
+
+		expect(RestRenderer).toContain("if (RequestIdentifier) return;");
+	});
+
+	it("no longer skips applyEdit, editor edits, task bootstrap, language features or inline completions", () => {
+		for (const Relative of [
+			"InstallEditorAndOutput.ts",
+			"InstallTaskService.ts",
+		]) {
+			const Source = Read(Relative);
+
+			expect(Source, Relative).not.toContain("IsNativeExtensionHostRPC");
+
+			expect(Source, Relative).not.toContain(
+				"__LAND_EXTHOST_NATIVE_RPC__",
+			);
+		}
+
+		const Bridge = Read("Function/InstallSkyBridge.ts");
+
+		expect(Bridge).not.toContain("IsNativeExtensionHostRPC");
+
+		expect(Bridge).not.toContain("if (!IsNativeExtensionHostRPC())");
+
+		expect(Bridge).toContain(
+			'await import("../InstallInlineCompletions.js")',
+		);
+
+		expect(Bridge).toContain('await import("../InstallLanguageFeatures.js")');
+
+		const Operations = Read("InstallEditorOperations.ts");
+
+		// The editor.edit / $tryApplyEdits handler must not return early.
+		expect(Operations).not.toContain("if (NativeRPC) return;");
+
+		// The two stock-renderer duplicate-forward skips stay in place.
+		expect(Operations).toContain(
+			"if (!CodeEditorService || NativeRPC) return;",
+		);
+
+		expect(Operations).toContain("if (SaveAttached || NativeRPC) return;");
 	});
 
 	it("bakes the flag false only when no emitted page can load Wind's preload", () => {

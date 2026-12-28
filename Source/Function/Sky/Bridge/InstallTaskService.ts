@@ -6,7 +6,7 @@
  * ## Contract
  *
  * - `default(<Dependencies>) -> Promise<void>`: installs the workbench task-service bootstrap and returns immediately; `Dependencies.Register` is accepted for signature parity with the other bridge installers.
- * - The workbench `ITaskService` resolved by Rest `CELExposeAccessor` is the real VS Code task service, but its extension-host bootstrap never reaches it: Cocoon's `ExtHostTask` calls `MainThreadTask.$registerTaskSystem("file", ...)` and `$registerSupportedExecutions(true, true, true)`, and Mountain's `Track/Effect/CreateEffectForRequest/Task/CreateEffect.rs` stores those values in `ApplicationState.Feature.MainThread.Services` without forwarding them to the workbench. Without them `hasTaskSystemInfo` stays false (`getWorkspaceTasks()` waits forever on `_whenTaskSystemReady`, so `Tasks: Run Task` closes the palette without a picker), `shellExecutionSupported`/`processExecutionSupported` stay false (`_jsonTasksSupported` is false, so `.vscode/tasks.json` custom tasks are dropped; `TaskExecutionSupportedContext` is false, so `Tasks: Run Test Task`/build/test commands are not listed in the palette).
+ * - The workbench `ITaskService` resolved by Rest `CELExposeAccessor` is the real VS Code task service, but its extension-host bootstrap never reaches it: Cocoon's `ExtHostTask` calls `MainThreadTask.$registerTaskSystem("file", ...)` and `$registerSupportedExecutions(true, true, true)`, and Mountain's `Track/Effect/CreateEffectForRequest/Task/CreateEffect.rs` stores those values in `ApplicationState.Feature.MainThread.Services` without forwarding them to the workbench. Without them `hasTaskSystemInfo` stays false (`getWorkspaceTasks()` waits forever on `_whenTaskSystemReady`, so `Tasks: Run Task` closes the palette without a picker), `shellExecutionSupported`/`processExecutionSupported` stay false (`_jsonTasksSupported` is false, so `.vscode/tasks.json` custom tasks are dropped; `TaskExecutionSupportedContext` is false, so `Tasks: Run Test Task`/build/test commands are not listed in the palette). The bootstrap therefore runs in every mode, including native extension-host RPC: Cocoon relays the ext host's `MainThreadTask` calls to Mountain, so the stock renderer `MainThreadTask` never receives them and this installer is the sole feeder of the workbench task service.
  * - `InstallTaskServiceBootstrap()` therefore calls `TaskService.registerSupportedExecutions(true, true, true)` and `TaskService.registerTaskSystem("file", { platform, uriProvider, resolveVariables, findExecutable, context })` once per service instance. `platform` is the numeric `Platform` enum value (`win32` -> 3 Windows, `darwin` -> 1 Mac, else 2 Linux) because `ITaskSystemInfo.platform` is `Platform`, not the string `process.platform`. `resolveVariables` and `findExecutable` forward through the existing `cocoon:request` reverse routes `$resolveVariables` / `$findExecutable` (Cocoon `LowFrequencyCallbackRequestRoutes` -> `ExtHostTask`), falling back to the exposed `IConfigurationResolverService.resolveWithInteraction` for variables when Cocoon is unavailable; a failed lookup returns `undefined` instead of throwing.
  * - `TaskService._runTaskCommand` returns immediately while `_tasksReconnected` is false. That flag is normally set from `Terminal.whenConnected`; when the terminal service never completes its reconnect (the blank-terminal condition) the command is a silent no-op. The bootstrap schedules a 1500 ms fallback that sets `_tasksReconnected = true` and fires `_onDidReconnectToTasks` only if the flag is still false, so a normal terminal reconnect is unaffected and the picker opens either way.
  * - Problem-matcher ready gate: `AbstractTaskService` awaits `ProblemMatcherRegistry.onReady()` in `getWorkspaceTasks()` (`_computeWorkspaceFolderTasks`), `_executeTask()` and `_reRunTaskCommand()`. In Land the workbench never invokes the `problemMatchers` / `problemPatterns` extension-point handlers (`ExtensionsRegistry` users stay `null`), so `readyPromise` stays pending forever and all three paths hang even after `hasTaskSystemInfo` / `_jsonTasksSupported` / `_tasksReconnected` are fixed. `ReleaseProblemMatcherReady` replaces `readyPromise` with a race of the original promise and a 1500 ms timeout, so task listing, picker and execution proceed with the built-in matchers; if extension-point processing starts working the original promise still wins when it settles first. Because `getWorkspaceTasks()` caches `_workspaceTasksPromise`, the bootstrap also clears `TaskService._workspaceTasksPromise` when it releases the gate so a promise cached against the old pending `readyPromise` is recomputed. The registry comes from `__CEL_SERVICES__.ProblemMatcherRegistry` (exposed by `CELExposeAccessor`) or, when the packaged accessor predates that exposure, from a runtime `import()` of the already-loaded workbench module at `<origin>/Static/Application/vs/workbench/contrib/tasks/common/problemMatcher.js`; `__CEL_TASK_MATCHER_STATE__` records `{ source: "exposed"|"imported"|"missing", released, cacheCleared }`.
@@ -31,8 +31,6 @@
 import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { TauriInvoke } from "../../Polyfill/Tauri.js";
-
-import { IsNativeExtensionHostRPC } from "./NativeExtensionHostRPC.js";
 
 import { Relay } from "./Relay.js";
 
@@ -1293,12 +1291,6 @@ const ScheduleTaskReconnectFallback = (TaskSvc: any): void => {
 /** Installs the task-service bootstrap and terminal launch adapter; returns whether the services were present. */
 export const InstallTaskServiceBootstrap = (): boolean => {
 	try {
-		if (IsNativeExtensionHostRPC()) {
-			// Stock MainThreadTask owns task-system registration and reconnect
-			// once extension-host RPC is live; skip private-field patches.
-			return true;
-		}
-
 		const Services: any = (globalThis as any).__CEL_SERVICES__;
 
 		const TaskSvc = Services?.TaskService ?? Services?.Tasks;

@@ -55,6 +55,7 @@ import {
 	CreateFakeURI,
 	InstallFakeDOM,
 	InstallFakeServices,
+	InstallFakeTauri,
 } from "./FakeBridge.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
@@ -845,4 +846,132 @@ describe("inline completions installer behavior", () => {
 			),
 		).toHaveLength(3);
 	});
+
+	it("registers language-feature and inline-completion providers under native extension-host RPC", async () => {
+		const Global = globalThis as unknown as {
+			__LAND_EXTHOST_NATIVE_RPC__?: unknown;
+		};
+
+		const Original = Global.__LAND_EXTHOST_NATIVE_RPC__;
+
+		Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
+
+		try {
+			InstallFakeDOM();
+
+			const { Registries, Services } = BuildServices();
+
+			InstallFakeServices(Services);
+
+			const Invoke = vi.fn(async () => ({}));
+
+			await InstallLanguageFeatures({
+				GetServices: () => Services,
+
+				Invoke,
+			});
+
+			await InstallInlineCompletions({
+				GetServices: () => Services,
+
+				Invoke,
+			});
+
+			for (const Field of [
+				"hoverProvider",
+
+				"completionProvider",
+
+				"definitionProvider",
+
+				"documentSymbolProvider",
+
+				"inlineCompletionsProvider",
+			]) {
+				expect(Registries[Field]!.register, Field).toHaveBeenCalledTimes(
+					1,
+				);
+
+				expect(
+					Registries[Field]!.register.mock.calls[0]![0],
+					Field,
+				).toEqual({ exclusive: false, language: "*" });
+			}
+		} finally {
+			if (Original === undefined)
+				delete Global.__LAND_EXTHOST_NATIVE_RPC__;
+			else Global.__LAND_EXTHOST_NATIVE_RPC__ = Original;
+		}
+	});
+});
+
+describe("native extension-host RPC bridge install", () => {
+	it("runs the language-feature and inline-completion installers from InstallSkyBridge", async () => {
+		const Global = globalThis as unknown as {
+			__LAND_EXTHOST_NATIVE_RPC__?: unknown;
+		};
+
+		const Original = Global.__LAND_EXTHOST_NATIVE_RPC__;
+
+		Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
+
+		const { Window } = InstallFakeDOM();
+
+		const { Registries, Services } = BuildServices();
+
+		InstallFakeServices(Services);
+
+		InstallFakeTauri(async () => undefined);
+
+		try {
+			const { default: InstallSkyBridge } = await import(
+				"../Source/Function/Sky/Bridge/Function/InstallSkyBridge.js"
+			);
+
+			await InstallSkyBridge();
+
+			await vi.waitFor(
+				() => {
+					expect(
+						Registries["hoverProvider"]!.register,
+					).toHaveBeenCalledTimes(1);
+
+					expect(
+						Registries["inlineCompletionsProvider"]!.register,
+					).toHaveBeenCalledTimes(1);
+				},
+
+				{ timeout: 4000 },
+			);
+
+			for (const Field of [
+				"hoverProvider",
+
+				"completionProvider",
+
+				"definitionProvider",
+
+				"documentSymbolProvider",
+
+				"inlineCompletionsProvider",
+			]) {
+				expect(Registries[Field]!.register, Field).toHaveBeenCalledTimes(
+					1,
+				);
+
+				expect(
+					Registries[Field]!.register.mock.calls[0]![0],
+					Field,
+				).toEqual({ exclusive: false, language: "*" });
+			}
+		} finally {
+			(Window as any).__CEL_SKY_BRIDGE_CLEANUP__?.();
+
+			if (Original === undefined)
+				delete Global.__LAND_EXTHOST_NATIVE_RPC__;
+			else Global.__LAND_EXTHOST_NATIVE_RPC__ = Original;
+
+			InstallFakeServices(null);
+		}
+	}, 20000);
 });

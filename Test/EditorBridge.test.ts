@@ -44,7 +44,7 @@ import path from "node:path";
 
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import InstallEditorAndOutput from "../Source/Function/Sky/Bridge/InstallEditorAndOutput.js";
 
@@ -608,6 +608,244 @@ describe("editor open/show behavior", () => {
 
 		expect(Workbench.commands.executeCommand).not.toHaveBeenCalled();
 	});
+
+describe("native extension-host RPC keeps editor apply paths active", () => {
+	const Global = globalThis as unknown as {
+		__LAND_EXTHOST_NATIVE_RPC__?: unknown;
+	};
+
+	const Original = Global.__LAND_EXTHOST_NATIVE_RPC__;
+
+	afterEach(() => {
+		if (Original === undefined) delete Global.__LAND_EXTHOST_NATIVE_RPC__;
+		else Global.__LAND_EXTHOST_NATIVE_RPC__ = Original;
+	});
+
+	it("applies WorkspaceEdit through BulkEdit.apply under native RPC and resolves only after it", async () => {
+		Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
+
+		let ReleaseApply: (() => void) | undefined;
+
+		const BulkEdit = {
+			apply: vi.fn(
+				() =>
+					new Promise<void>((Resolve) => {
+						ReleaseApply = Resolve;
+					}),
+			),
+		};
+
+		const { Bridge, ResolveUIRequest } = await BuildInstall({ BulkEdit });
+
+		const Emission = Bridge.Emit("sky://workspace/applyEdit", {
+			Payload: {
+				edits: [
+					{
+						edits: [
+							{
+								range: {
+									endColumn: 1,
+
+									endLineNumber: 1,
+
+									startColumn: 1,
+
+									startLineNumber: 1,
+								},
+
+								text: "applied",
+							},
+						],
+
+						resource: "file:///native.ts",
+					},
+				],
+			},
+
+			RequestIdentifier: "apply-native",
+		});
+
+		await Flush();
+
+		expect(BulkEdit.apply).toHaveBeenCalledTimes(1);
+
+		expect(ResolveUIRequest).not.toHaveBeenCalled();
+
+		ReleaseApply?.();
+
+		await Emission;
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith("apply-native", true);
+	});
+
+	it("resolves false under native RPC when BulkEdit.apply rejects and no model matches", async () => {
+		Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
+
+		const BulkEdit = {
+			apply: vi.fn(async () => {
+				throw new Error("apply rejected");
+			}),
+		};
+
+		const { Bridge, ResolveUIRequest } = await BuildInstall({ BulkEdit });
+
+		await Bridge.Emit("sky://workspace/applyEdit", {
+			Payload: {
+				edits: [
+					{
+						edits: [
+							{
+								range: {
+									endColumn: 1,
+
+									endLineNumber: 1,
+
+									startColumn: 1,
+
+									startLineNumber: 1,
+								},
+
+								text: "lost",
+							},
+						],
+
+						resource: "file:///missing.ts",
+					},
+				],
+			},
+
+			RequestIdentifier: "apply-native-fail",
+		});
+
+		expect(BulkEdit.apply).toHaveBeenCalledTimes(1);
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith(
+			"apply-native-fail",
+
+			false,
+		);
+	});
+
+	it("applies fire-and-forget editor/applyEdits under native RPC", async () => {
+		Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
+
+		const BulkEdit = { apply: vi.fn(async () => undefined) };
+
+		const { Bridge } = await BuildInstall({ BulkEdit });
+
+		await Bridge.Emit("sky://editor/applyEdits", {
+			edits: [
+				{
+					edits: [
+						{
+							range: {
+								endColumn: 1,
+
+								endLineNumber: 1,
+
+								startColumn: 1,
+
+								startLineNumber: 1,
+							},
+
+							text: "fire-and-forget",
+						},
+					],
+
+					resource: "file:///native.ts",
+				},
+			],
+		});
+
+		expect(BulkEdit.apply).toHaveBeenCalledTimes(1);
+	});
+
+	it("applies editor/apply-text-edits under native RPC while keeping the stock-renderer forwarders skipped", async () => {
+		Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
+
+		InstallFakeDOM();
+
+		const ExecuteEdits = vi.fn();
+
+		const onDidChangeModelContent = vi.fn();
+
+		const FakeEditor: any = {
+			executeEdits: ExecuteEdits,
+
+			getModel: () => ({ uri: { toString: () => "file:///native.ts" } }),
+
+			onDidChangeModelContent,
+		};
+
+		const onCodeEditorAdd = vi.fn();
+
+		const onCodeEditorRemove = vi.fn();
+
+		const onDidSave = vi.fn();
+
+		const Services: Record<string, any> = {
+			CodeEditorService: {
+				listCodeEditors: () => [FakeEditor],
+
+				onCodeEditorAdd,
+
+				onCodeEditorRemove,
+			},
+
+			TextFile: { files: { onDidSave } },
+		};
+
+		InstallFakeServices(Services);
+
+		const Bridge = CreateFakeBridge();
+
+		await InstallEditorOperations({
+			GetServices: () => Services,
+
+			Invoke: vi.fn(async () => undefined),
+
+			Register: Bridge.Register,
+		});
+
+		await Bridge.Emit("sky://editor/apply-text-edits", {
+			edits: [
+				{
+					range: {
+						endColumn: 1,
+
+						endLineNumber: 1,
+
+						startColumn: 1,
+
+						startLineNumber: 1,
+					},
+
+					text: "hello",
+				},
+			],
+
+			uri: "file:///native.ts",
+		});
+
+		expect(ExecuteEdits).toHaveBeenCalledTimes(1);
+
+		expect(ExecuteEdits.mock.calls[0]![0]).toBe("extension-host");
+
+		expect(ExecuteEdits.mock.calls[0]![1]).toEqual([
+			expect.objectContaining({ text: "hello" }),
+		]);
+
+		// Stock renderer owns document sync and save in native mode: the legacy
+		// `sky:model:contentChanged` and `textFile:save` forwarders stay skipped.
+		expect(onCodeEditorAdd).not.toHaveBeenCalled();
+
+		expect(onCodeEditorRemove).not.toHaveBeenCalled();
+
+		expect(onDidSave).not.toHaveBeenCalled();
+
+		expect(onDidChangeModelContent).not.toHaveBeenCalled();
+	});
+});
 });
 
 describe("editor bridge cross-package contracts", () => {
@@ -669,15 +907,15 @@ describe("editor bridge cross-package contracts", () => {
 
 	it("Mountain mirrors the showTextDocument normalization and RPC shape", () => {
 		for (const Marker of [
-			"fn ShowViewColumnFromPosition(Position:i64) -> Option<i64> {",
+			"pub fn Fn(Position:i64) -> Option<i64> {",
 
 			"Some(Position + 1)",
 
 			"Some(-2)",
 
-			"fn ShowTextDocumentPayload(Parameters:&Value) -> Value {",
+			"pub fn Fn(Parameters:&Value) -> Value {",
 
-			'"preserveFocus": PreserveFocus,',
+			'"preserveFocus": Options',
 
 			'"uri": URI,',
 
@@ -685,7 +923,7 @@ describe("editor bridge cross-package contracts", () => {
 
 			'Payload["selection"] = Selection;',
 
-			'Payload["pinned"] = Pinned;',
+			'Payload["pinned"] = serde_json::Value::Bool(Pinned);',
 
 			'"sky://window/showTextDocument"',
 

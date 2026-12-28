@@ -853,7 +853,7 @@ export const SkyChannels = [
 	{
 		"Name": "sky://terminal/processId",
 		"EmittedFrom": ["Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Terminal/CreateEffect.rs"],
-		"ListenedFromSky": false
+		"ListenedFromSky": true
 	},
 	{
 		"Name": "sky://terminal/property-changed",

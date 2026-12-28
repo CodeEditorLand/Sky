@@ -285,6 +285,74 @@ describe("InstallTaskService bootstrap", () => {
 		expect(TaskService.registerTaskSystem).toHaveBeenCalledTimes(1);
 	});
 
+	it("bootstraps the workbench task service under native extension-host RPC", async () => {
+		const Global = globalThis as unknown as {
+			__LAND_EXTHOST_NATIVE_RPC__?: unknown;
+		};
+
+		const Original = Global.__LAND_EXTHOST_NATIVE_RPC__;
+
+		Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
+
+		try {
+			const { Service: TaskService } = CreateFakeTaskService();
+
+			const Terminal = CreateFakeTerminalService();
+
+			const RawCreateTerminal = Terminal.createTerminal;
+
+			InstallFakeServices({ TaskService, Terminal });
+
+			expect(InstallTaskServiceBootstrap()).toBe(true);
+
+			expect(
+				TaskService.registerSupportedExecutions,
+			).toHaveBeenCalledWith(true, true, true);
+
+			expect(TaskService.registerTaskSystem).toHaveBeenCalledTimes(1);
+
+			expect(TaskService.registerTaskSystem.mock.calls[0]![0]).toBe(
+				"file",
+			);
+
+			expect(TaskService.Listeners).toHaveLength(1);
+
+			await Terminal.createTerminal({
+				config: {
+					args: ["-Command", "echo native"],
+
+					executable:
+						"C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+
+					name: "Native: run task",
+
+					type: "Task",
+				},
+			});
+
+			const Sent = RawCreateTerminal.mock.calls[0]![0].config;
+
+			expect(Sent.shellPath).toBe(
+				"C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+			);
+
+			expect(Sent.shellArgs).toEqual(["-Command", "echo native"]);
+
+			// Idempotent: a second call must not register duplicate entries.
+			expect(InstallTaskServiceBootstrap()).toBe(true);
+
+			expect(
+				TaskService.registerSupportedExecutions,
+			).toHaveBeenCalledTimes(1);
+
+			expect(TaskService.registerTaskSystem).toHaveBeenCalledTimes(1);
+		} finally {
+			if (Original === undefined)
+				delete Global.__LAND_EXTHOST_NATIVE_RPC__;
+			else Global.__LAND_EXTHOST_NATIVE_RPC__ = Original;
+		}
+	});
+
 	it("forwards task variable and executable lookups through cocoon:request", async () => {
 		const { Calls } = InstallFakeTauri(async (Command, Args) => {
 			if (Command !== "MountainIPCInvoke") return undefined;

@@ -7,13 +7,18 @@
  *   Cocoon-backed extension-host RPC (`window.vscode` plus the MessagePort
  *   relay). Wind's `Preload`/`Install` set
  *   `globalThis.__LAND_EXTHOST_NATIVE_RPC__ = true` at runtime after that
- *   install succeeds; Sky's bridge installers consult this accessor to skip
- *   legacy shims that would duplicate the stock `MainThread*` RPC.
+ *   install succeeds. Cocoon intercepts every `MainThread*` RPC and relays it
+ *   to Mountain, so the stock renderer `MainThread*` implementations never
+ *   receive those calls and Sky's bridge installers must keep feeding the
+ *   workbench in every mode. The only remaining caller is `InstallCommands`,
+ *   which in native-RPC mode leaves fire-and-forget `sky://command/execute`
+ *   payloads to Rest's IPCRenderer bridge and owns only round-trip payloads
+ *   (`RequestIdentifier`) so each request executes exactly once.
  * - `__LAND_EXTHOST_NATIVE_RPC__` is a build-time define emitted by
  *   `astro.config.ts` as the literal `false` when no emitted page can load
  *   Wind's preload (`Browser`/`Node` shells, bundled browser/sessions/workbench
- *   pages, non-electron manifests). The guarded installer branches then fold
- *   away. In Tauri/Electron/BrowserProxy/manifest-electron builds the define is
+ *   pages, non-electron manifests). The guarded command-execute branch then
+ *   folds away. In Tauri/Electron/BrowserProxy/manifest-electron builds the define is
  *   absent and the runtime global is read unchanged, so a preload that failed
  *   to load still falls back to the legacy shims.
  *

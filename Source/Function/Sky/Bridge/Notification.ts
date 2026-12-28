@@ -952,7 +952,7 @@ export const DispatchMessageRequest = (
 	// passed here.
 	let Resolved = false;
 
-	let FallbackTimer: ReturnType<typeof setTimeout> | undefined;
+	let FallbackTimer: number | undefined;
 
 	// Disposable returned by `INotificationHandle.onDidClose`. Upstream dev
 	// builds track disposables with `GCBasedDisposableTracker`; dropping this

@@ -145,14 +145,17 @@ describe("service gate actor bounds and counters", () => {
 
 		let RetainedCalls = 0;
 
+		// Keyed coalescing keeps the latest call for a key: the older callback
+		// below is replaced before it ever runs. The latest callback returns
+		// `false`, so it is the one retained for the next drain.
+		Gate.WhenReady(() => {
+			RetainedCalls += 100;
+		}, "k");
+
 		Gate.WhenReady(() => {
 			RetainedCalls += 1;
 
 			return false;
-		}, "k");
-
-		Gate.WhenReady(() => {
-			RetainedCalls += 100;
 		}, "k");
 
 		expect(Gate.PendingCount()).toBe(1);

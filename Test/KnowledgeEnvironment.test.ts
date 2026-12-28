@@ -24,7 +24,7 @@
  *     `sky://task/terminate`) and the two dead terminal channels
  *     (`sky://terminal/closed`, `sky://terminal/opened`) are absent from the
  *     mirror and both wire tables.
- *   - Common's `Channel` registry holds 572 entries (568 colon wires),
+ *   - Common's `Channel` registry holds 586 entries (582 colon wires),
  *     including the `model:revert` / `model:setEncoding` /
  *     `model:setReadonly` wires;
  *   - every `Name` starts with `sky://`, is unique and the list is sorted;
@@ -366,14 +366,14 @@ describe("knowledge extraction environment (Sky)", () => {
 		}
 	});
 
-	it("Common's Channel registry holds 572 entries and 568 colon wires", () => {
+	it("Common's Channel registry holds 586 entries and 582 colon wires", () => {
 		const Rows = CommonChannel.match(/=>\s*"[^"]+"/g) ?? [];
 
 		const Colon = CommonChannel.match(/=>\s*"[^"]*:[^"]*"/g) ?? [];
 
-		expect(Rows.length).toBe(572);
+		expect(Rows.length).toBe(586);
 
-		expect(Colon.length).toBe(568);
+		expect(Colon.length).toBe(582);
 
 		for (const Wire of [
 			"model:revert",

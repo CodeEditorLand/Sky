@@ -40,11 +40,14 @@
  * - `astro.config consumes RouteShell`: the config imports `BundledPages`,
  *   `Canonical`, `PackForRoute`, `PackList` from `./Source/Shell/RouteShell`
  *   and carries no hardcoded bundled-variant list or `Pack` env parse.
- * - `Maintain Pages and Build consume the Route record`: the `Route_Of` table
- *   in `Maintain/Configuration/Source/Build/Variant.rs` matches
- *   `ShellTable[Variant].RouteID` for every shell; `Apply_Shell` writes
- *   `LandRoute`; `Knowledge/Pages.rs` resolves `--Variant` through
- *   `Route_Env` instead of passing a raw `Variant` env name.
+ * - `Maintain Pages and Build consume the Route record`: the authored
+ *   `AUTHORED_ROUTES` fallback in
+ *   `Maintain/Configuration/Source/Build/Resolution/Route/Shell/AUTHORED_ROUTES.rs`
+ *   matches `ShellTable[Variant].RouteID` for every shell; `Route_Of`
+ *   delegates to `Route::Preset::Route_Of::Fn` (which reads the reflected
+ *   `routeShell.json` fact first); `Apply_Shell` writes `LandRoute`;
+ *   `Knowledge/Pages/Fn.rs` resolves `--Variant` through `Route_Env::Fn`
+ *   instead of passing a raw `Variant` env name.
  * - `BundledVariantFor selects pack names only when Boot`: `electron` for
  *   Electron/Mountain layouts, `browser` for Browser, `null` for BrowserProxy/
  *   Node or without Boot or without the pack; an explicit `Bundled/*` shell
@@ -57,8 +60,9 @@
  *   `Source/pages/[...Variant].astro`, `Source/Shell/Variants.ts` and every
  *   `Source/Shell/*.astro`/`Bundled/*.astro` contain no `process.env`; the
  *   `RouteShell` leaves import Wind's `Route.js` and `RouteCatalog.js`; the
- *   `Shells` component map in `[...Variant].astro` has exactly the `Variants`
- *   keys.
+ *   guarded `Variant` branches in `[...Variant].astro` cover exactly the
+ *   `Variants`, each importing its own `../Shell/<Variant>.astro` under the
+ *   canonical `__LAND_PAGE_<Variant>__` define.
  * - `MUST` fail on any violation; no silent skip.
  *
  * ## Limits
@@ -613,24 +617,48 @@ describe("Sky RouteShell", () => {
 	});
 
 	it("Maintain Pages and Build consume the Route record", () => {
-		const Rust = fs.readFileSync(
-			path.resolve(
-				Root,
+		const Resolution = path.resolve(
+			Root,
 
-				"../Maintain/Configuration/Source/Build/Resolution/Variant.rs",
-			),
+			"../Maintain/Configuration/Source/Build/Resolution",
+		);
+
+		const RouteOf = fs.readFileSync(
+			path.join(Resolution, "Variant/Route/Route_Of.rs"),
 
 			"utf8",
 		);
 
-		const Table = Rust.match(
-			/pub fn Route_Of\(Shell:&str\) -> &'static str \{[\s\S]*?\n\}/,
-		)?.[0];
+		expect(RouteOf).toMatch(/pub fn Fn\(Shell:&str\) -> &'static str \{/);
 
-		expect(Table, "Route_Of table").toBeDefined();
+		expect(RouteOf).toMatch(
+			/crate::Build::Resolution::Route::Preset::Route_Of::Fn\(Shell\)/,
+		);
+
+		// The canonical preset lookup reads the reflected `routeShell.json`
+		// fact first and falls back to the authored table below.
+		const Preset = fs.readFileSync(
+			path.join(Resolution, "Route/Preset/Route_Of.rs"),
+
+			"utf8",
+		);
+
+		expect(Preset).toMatch(/Shell_Routes\(\)\.iter\(\)\.find\(/);
+
+		const Authored = fs.readFileSync(
+			path.join(Resolution, "Route/Shell/AUTHORED_ROUTES.rs"),
+
+			"utf8",
+		);
+
+		const Table = Authored.match(
+			/pub\(crate\) const Const:&\[\(&str, &str\)\] = &\[([\s\S]*?)\n\];/,
+		)?.[1];
+
+		expect(Table, "AUTHORED_ROUTES table").toBeDefined();
 
 		const Entries = Array.from(
-			Table!.matchAll(/		"([^"]+)" => "(R\d+)",/g),
+			Table!.matchAll(/\("([^"]+)", "(R\d+)"\),/g),
 		).map((Match) => [Match[1]!, Match[2]!] as const);
 
 		expect(Entries.length).toBe(Variants.length);
@@ -649,21 +677,29 @@ describe("Sky RouteShell", () => {
 			).toBe(Route);
 		}
 
-		expect(Rust).toMatch(
-			/Environment\.insert\("LandRoute"\.to_string\(\), Route_Of\(Shell\)/,
+		const ApplyShell = fs.readFileSync(
+			path.join(Resolution, "Variant/Shell/Apply_Shell.rs"),
+
+			"utf8",
+		);
+
+		expect(ApplyShell).toMatch(
+			/Environment\.insert\("LandRoute"\.to_string\(\), Route_Of\(Shell\)\.to_string\(\)\);/,
 		);
 
 		const Pages = fs.readFileSync(
 			path.resolve(
 				Root,
 
-				"../Maintain/Configuration/Source/Knowledge/Pages.rs",
+				"../Maintain/Configuration/Source/Knowledge/Pages/Fn.rs",
 			),
 
 			"utf8",
 		);
 
-		expect(Pages).toMatch(/Route_Env\(Variant\)/);
+		expect(Pages).toMatch(
+			/crate::Build::Resolution::Variant::Route::Route_Env::Fn\(Variant\)/,
+		);
 
 		expect(Pages).not.toMatch(/\("Variant", Variant\)/);
 	});
@@ -757,23 +793,38 @@ describe("Sky RouteShell", () => {
 			/@codeeditorland\/wind\/Target\/Configuration\/RouteCatalog\.js/,
 		);
 
-		expect(
-			Array.from(
-				(
-					fs
-						.readFileSync(
-							path.join(Root, "Source/pages/[...Variant].astro"),
+		const Page = fs.readFileSync(
+			path.join(Root, "Source/pages/[...Variant].astro"),
 
-							"utf8",
-						)
-						.match(/const Shells[\s\S]*?\n\};/)?.[0] ?? ""
-				).matchAll(/\n\t(?:"([^"]+)"|(\w+))[:,]/g),
-			)
-				.map((Match) => Match[1] ?? Match[2]!)
+			"utf8",
+		);
+
+		const Shells = Array.from(
+			Page.matchAll(
+				/Variant === "([^"]+)" &&\s*__LAND_PAGE_([A-Z0-9_]+)__\s*\)\s*\{\s*Shell = \(await import\("\.\.\/Shell\/([^"]+)\.astro"\)\)\.default;/g,
+			),
+		).map((Match) => ({
+			Guard: Match[2]!,
+
+			Path: Match[3]!,
+
+			Variant: Match[1]!,
+		}));
+
+		expect(
+			Shells.map((Entry) => Entry.Variant)
 				.slice()
 				.sort(),
 		).toEqual(
 			[...Variants].slice().sort((A, B) => (A < B ? -1 : A > B ? 1 : 0)),
 		);
+
+		for (const Entry of Shells) {
+			expect(Entry.Path, Entry.Variant).toBe(Entry.Variant);
+
+			expect(Entry.Guard, Entry.Variant).toBe(
+				Entry.Variant.toUpperCase().replace(/[^A-Z0-9]/g, "_"),
+			);
+		}
 	});
 });

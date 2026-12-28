@@ -16,7 +16,7 @@
  * - Attaches the tree-view options and `ITreeView.dragAndDropController` from the `cel:tree-view:create` payload (`showCollapseAll`, `canSelectMany`, `manuallyManageCheckboxes`, `dragMimeTypes`, `dropMimeTypes`, `hasHandleDrag`, `hasHandleDrop`) and clears the controller on `cel:tree-view:dispose`; drag/drop calls travel through `cocoon:request` methods `tree.handleDrag`/`tree.handleDrop` and the `cocoon:notify` method `tree.releaseDragOperation`. A create payload whose view is not resolvable yet keeps its options and is re-applied on `cel:services-ready` and a bounded 250 ms retry (40 attempts), so the toolbar flags and drag/drop controller are not lost when the pane is registered late.
  * - Retains every `asFile()` entry of a `tree.handleDrop` transfer under its `requestId` and `fileData.id` until the drop request settles, and answers `sky://tree-view/resolveDropFileData` UI requests with `{ buffer: base64 }` (or `null` when the request, view or file is unknown) through `ResolveUIRequest`.
  * - `GetServices()` exposes the workbench service bag under canonical aliases (`ViewsService`, `QuickInputService`, `ProgressService`, `EditorService`, `CommandService`, `SCMService`, `Tests`, `DecorationsService`, `OutputService`) without overwriting an exposed key, and `GetOrCreateChannel` registers the descriptor with `IOutputChannelRegistry` when that service is exposed before creating the live channel.
- * - Also installs the wildcard Monaco language-feature providers through `Bridge/InstallLanguageFeatures.ts` (and inline completions through `Bridge/InstallInlineCompletions.ts`) only when Wind did not install the native Cocoon MessagePort; both are non-fatal and forward to Mountain's `language:*` IPC bridge.
+ * - Also installs the wildcard Monaco language-feature providers through `Bridge/InstallLanguageFeatures.ts` (and inline completions through `Bridge/InstallInlineCompletions.ts`) in every mode, including native extension-host RPC: Cocoon relays the ext host's `MainThreadLanguageFeatures` calls to Mountain, so the stock renderer registers no extension providers and these wildcard providers are the only callers of Mountain's `language:*` IPC bridge; both are non-fatal.
  * - Installs the comment-state mirror and viewlet bridge through `Bridge/InstallComments.ts`: `sky://comments/threads-changed` updates an in-memory controller/thread mirror, fans out `cel:comments:threads-changed`, and (when `__CEL_SERVICES__.Comment`/`CommentService` exposes `ICommentService`) registers bridge controllers and applies `updateComments` so the workbench Comments viewlet paints the mirrored threads. `revealThread` becomes the active/current thread; pre-install state is replayed by fetching Mountain's `sky:comments:snapshot` command on install and `cel:services-ready` (`CommentLoaded` -> `Synced`), and a local `__CEL_COMMENTS_SEED__`/`cel:comments:seed` seed remains supported.
  * - Installs the notebook lifecycle mirror through `Bridge/InstallNotebooks.ts`: `sky://notebook/opened`, `sky://notebook/closed` and `sky://notebook/cell-status-bar` fan out as `cel:notebook:*` DOM events, a `cel:notebook:close` DOM event forwards `{ uri }` to Mountain's `sky:notebook:closed` IPC command, and the installer binds opened notebooks to the workbench notebook services exposed on `__CEL_SERVICES__` and drives save/kernel-source-action/variable/renderer-message requests through Mountain's `sky:notebook:*` IPC commands. `sky://notebook/editor-properties-changed` and `sky://notebook/document-changed` are forwarded to Cocoon (`ExtHostNotebookEditors$acceptEditorPropertiesChanged`/`$acceptEditorViewColumns`, `ExtHostNotebookDocuments$acceptModelChanged`), and workbench `INotebookEditor` selection/visible-range listeners forward directly. The kernel channels `sky://notebook/kernel-registered`/`kernel-updated`/`kernel-removed`/`kernel-affinity` register and update workbench kernels through `INotebookKernelService` (`NotebookKernel`/`NotebookKernelService`), forward execute/cancel to `ExtHostNotebookKernels$executeCells`/`$cancelCells`, mirror selection through `$acceptNotebookAssociation`, and apply kind 8/9 output `rawEvents` to the workbench notebook model.
  * - Also runs the shipped icon-theme fallback through `Bridge/InstallIconThemes.ts`: when the workbench `fileIconThemeRegistry` / `productIconThemeRegistry` have no contributions, it locates the shipped extensions root with one existence probe and appends the compile-time color/file-icon/product-icon theme rows from the generated `Generated/Asset/Themes.ts` table (`Maintain.AssetTables`; labels already resolved from `package.nls.json`) through the registry's own `onThemes`, then restores the configured theme. No `package.json` or `package.nls.json` is read or parsed at runtime. Non-fatal and skipped when the extension registry already registered that extension.
@@ -58,8 +58,6 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 import CorrelateInvoke from "../Correlation/Function/CorrelateInvoke.js";
 
 import ToMountain from "../Diagnostic.js";
-
-import { IsNativeExtensionHostRPC } from "../NativeExtensionHostRPC.js";
 
 import Relay from "../Relay/Function/Relay.js";
 
@@ -1805,10 +1803,11 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		// Under `__LAND_EXTHOST_NATIVE_RPC__` the installer still registers
 		// `sky://command/register` / `unregister` (Mountain's command registry
 		// emits them so the workbench palette sees extension commands); the
-		// installer itself suppresses only the `sky://command/execute` handler,
-		// because Rest's IPCRenderer already bridges that channel to
-		// `vscode:runAction` and handling it here too would run the command
-		// twice.
+		// installer leaves fire-and-forget `sky://command/execute` payloads to
+		// Rest's IPCRenderer bridge (which forwards them to `vscode:runAction`)
+		// and owns the round-trip payloads (`RequestIdentifier`) itself, so
+		// each request executes exactly once and awaited commands get the real
+		// serialized result.
 		RunInstaller("InstallCommands", async () => {
 			await (
 				await import("../InstallCommands.js")
@@ -2098,44 +2097,48 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// ILanguageFeaturesService that forwards requests to Mountain, which
 	// forwards to Cocoon's registered
 	// `vscode.languages.registerInlineCompletionItemProvider` providers.
+	// Always installed, including under `__LAND_EXTHOST_NATIVE_RPC__`:
+	// Cocoon relays `MainThreadLanguageFeatures.$registerInlineCompletionsSupport`
+	// to Mountain, so the stock renderer never registers a provider and this
+	// wildcard registration is the only caller of `language:provideInlineCompletions`.
 	// Non-fatal: a failure leaves ghost text unavailable and boot unaffected.
-	if (!IsNativeExtensionHostRPC()) {
-		void (async () => {
-			try {
-				await (
-					await import("../InstallInlineCompletions.js")
-				).default({
-					GetServices,
-					Invoke: invoke,
-					RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup),
-				});
-			} catch {
-				/* non-fatal: inline ghost text won't work but boot is unaffected */
-			}
-		})();
-	}
+	void (async () => {
+		try {
+			await (
+				await import("../InstallInlineCompletions.js")
+			).default({
+				GetServices,
+				Invoke: invoke,
+				RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup),
+			});
+		} catch {
+			/* non-fatal: inline ghost text won't work but boot is unaffected */
+		}
+	})();
 
 	// ---- Language features (hover, completion, definition, ...) ----
 	// Registers wildcard Monaco providers with the workbench's
 	// ILanguageFeaturesService registries; each provider forwards to Mountain's
 	// `language:provide*` IPC bridge, which dispatches to the Cocoon provider
-	// registered through `vscode.languages.register*Provider`. Non-fatal: a
-	// failure leaves language features unavailable and boot unaffected.
-	if (!IsNativeExtensionHostRPC()) {
-		void (async () => {
-			try {
-				await (
-					await import("../InstallLanguageFeatures.js")
-				).default({
-					GetServices,
-					Invoke: invoke,
-					RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup),
-				});
-			} catch {
-				/* non-fatal: language features won't work but boot is unaffected */
-			}
-		})();
-	}
+	// registered through `vscode.languages.register*Provider`. Always installed,
+	// including under `__LAND_EXTHOST_NATIVE_RPC__`: Cocoon relays
+	// `MainThreadLanguageFeatures.$register*Provider` to Mountain, so the stock
+	// renderer registers no extension providers and these wildcard providers
+	// are the only callers of `language:provide*`. Non-fatal: a failure leaves
+	// language features unavailable and boot unaffected.
+	void (async () => {
+		try {
+			await (
+				await import("../InstallLanguageFeatures.js")
+			).default({
+				GetServices,
+				Invoke: invoke,
+				RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup),
+			});
+		} catch {
+			/* non-fatal: language features won't work but boot is unaffected */
+		}
+	})();
 
 	// Cleanup helper (call on Tauri window close). During `pagehide` the
 	// document is being torn down, so the async fetch-based IPC transport is

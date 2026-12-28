@@ -8,7 +8,13 @@
  * - `sky://command/execute` runs `Services.Commands.executeCommand` for both
  *   fire-and-forget `{ id, args }` payloads and round-trip
  *   `{ RequestIdentifier, Payload }` envelopes; only the round-trip request is
- *   answered through `ResolveUIRequest`.
+ *   answered through `ResolveUIRequest` with the JSON-serialized result.
+ * - Under `__LAND_EXTHOST_NATIVE_RPC__` the installer leaves fire-and-forget
+ *   payloads to Rest's `IPCRenderer` listener and owns only round-trip
+ *   payloads, so each request executes exactly once and provider results come
+ *   back instead of `null`.
+ * - A command rejection or a non-JSON-serializable result resolves `null`
+ *   instead of leaving Mountain's pending request unanswered.
  * - `sky://command/register` registers each command once and its workbench
  *   handler forwards the arguments (after the services accessor) to Mountain's
  *   `commands:execute` IPC so extension-contributed commands actually run.
@@ -21,13 +27,31 @@
  *   workbench command palette and extension host are not executed.
  */
 
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import InstallCommands from "../Source/Function/Sky/Bridge/InstallCommands.js";
 
 import { CreateFakeBridge, Flush, InstallFakeServices } from "./FakeBridge.js";
 
-const Install = async (Services: Record<string, unknown>) => {
+const Global = globalThis as unknown as {
+	__LAND_EXTHOST_NATIVE_RPC__?: unknown;
+};
+
+const OriginalNativeRPC = Global.__LAND_EXTHOST_NATIVE_RPC__;
+
+afterEach(() => {
+	if (OriginalNativeRPC === undefined)
+		delete Global.__LAND_EXTHOST_NATIVE_RPC__;
+	else Global.__LAND_EXTHOST_NATIVE_RPC__ = OriginalNativeRPC;
+});
+
+const Install = async (
+	Services: Record<string, unknown>,
+	NativeRPC = false,
+) => {
+	if (NativeRPC) Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
+	else delete Global.__LAND_EXTHOST_NATIVE_RPC__;
+
 	InstallFakeServices(Services);
 
 	const Bridge = CreateFakeBridge();
@@ -96,6 +120,142 @@ describe("Sky command bridge behavior", () => {
 		);
 
 		expect(ResolveUIRequest).toHaveBeenCalledWith("req-1", "result");
+	});
+
+	it("leaves fire-and-forget commands to Rest in native-RPC mode", async () => {
+		const Execute = vi.fn(async (..._Args: unknown[]) => "result");
+
+		const { Bridge, ResolveUIRequest } = await Install(
+			{ Commands: { executeCommand: Execute } },
+			true,
+		);
+
+		await Bridge.Emit("sky://command/execute", {
+			args: ["one", 2],
+			id: "workbench.action.files.save",
+		});
+
+		await Flush();
+
+		expect(Execute).not.toHaveBeenCalled();
+
+		expect(ResolveUIRequest).not.toHaveBeenCalled();
+	});
+
+	it("resolves an awaited provider result once in native-RPC mode", async () => {
+		const ProviderResult = [
+			{
+				range: {
+					end: { character: 5, line: 1 },
+					start: { character: 2, line: 1 },
+				},
+				uri: "file:///a.ts",
+			},
+		];
+
+		const Execute = vi.fn(async (..._Args: unknown[]) => ProviderResult);
+
+		const { Bridge, ResolveUIRequest } = await Install(
+			{ Commands: { executeCommand: Execute } },
+			true,
+		);
+
+		await Bridge.Emit("sky://command/execute", {
+			Payload: {
+				args: [{ uri: "file:///a.ts" }, { character: 2, line: 1 }],
+				id: "_executeDefinitionProvider",
+			},
+			RequestIdentifier: "req-provider",
+		});
+
+		await Flush();
+
+		expect(Execute).toHaveBeenCalledTimes(1);
+
+		expect(Execute).toHaveBeenCalledWith(
+			"_executeDefinitionProvider",
+			{ uri: "file:///a.ts" },
+			{ character: 2, line: 1 },
+		);
+
+		expect(ResolveUIRequest).toHaveBeenCalledTimes(1);
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith(
+			"req-provider",
+			ProviderResult,
+		);
+	});
+
+	it("resolves null for a non-serializable awaited result", async () => {
+		const Circular: Record<string, unknown> = { pane: "settings" };
+
+		Circular.self = Circular;
+
+		const Execute = vi.fn(async (..._Args: unknown[]) => Circular);
+
+		const { Bridge, ResolveUIRequest } = await Install(
+			{ Commands: { executeCommand: Execute } },
+			true,
+		);
+
+		await Bridge.Emit("sky://command/execute", {
+			Payload: { id: "workbench.action.openSettings" },
+			RequestIdentifier: "req-circular",
+		});
+
+		await Flush();
+
+		expect(Execute).toHaveBeenCalledTimes(1);
+
+		expect(ResolveUIRequest).toHaveBeenCalledTimes(1);
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith("req-circular", null);
+	});
+
+	it("resolves null when an awaited command rejects", async () => {
+		const Execute = vi.fn(async (..._Args: unknown[]) => {
+			throw new Error("provider failed");
+		});
+
+		const { Bridge, ResolveUIRequest } = await Install(
+			{ Commands: { executeCommand: Execute } },
+			true,
+		);
+
+		await expect(
+			Bridge.Emit("sky://command/execute", {
+				Payload: { id: "_executeHoverProvider" },
+				RequestIdentifier: "req-rejected",
+			}),
+		).resolves.toBeUndefined();
+
+		await Flush();
+
+		expect(Execute).toHaveBeenCalledTimes(1);
+
+		expect(ResolveUIRequest).toHaveBeenCalledTimes(1);
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith("req-rejected", null);
+	});
+
+	it("resolves null for a void awaited command", async () => {
+		const Execute = vi.fn(async (..._Args: unknown[]) => undefined);
+
+		const { Bridge, ResolveUIRequest } = await Install(
+			{ Commands: { executeCommand: Execute } },
+			true,
+		);
+
+		await Bridge.Emit("sky://command/execute", {
+			Payload: { id: "inlineChat.start" },
+			RequestIdentifier: "req-void",
+		});
+
+		await Flush();
+
+		expect(Execute).toHaveBeenCalledTimes(1);
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith("req-void", null);
 	});
 
 	it("forwards registered extension commands to Mountain commands:execute", async () => {

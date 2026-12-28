@@ -4,7 +4,7 @@
  * ## Contract
  *
  * - `InstallCommands({ Register, GetServices, Invoke, ResolveUIRequest }) -> Promise<void>`: registers the three command channels.
- * - `execute`: runs `Services.Commands.executeCommand(<ID>, ...<Args>)` for both fire-and-forget and round-trip payloads and, when the payload carried a `RequestIdentifier`, answers it with the result (`null` on failure); a missing `Commands` service resolves `null` for round-trip requests and drops fire-and-forget ones. `args` may be an array (spread as positional arguments) or a single value (wrapped in one).
+ * - `execute`: runs `Services.Commands.executeCommand(<ID>, ...<Args>)` and, when the payload carried a `RequestIdentifier`, answers it with the JSON-serialized result (`null` when the result is `undefined` or not JSON-serializable, or on failure); a missing `Commands` service resolves `null` for round-trip requests and drops fire-and-forget ones. Under `__LAND_EXTHOST_NATIVE_RPC__` the installer leaves fire-and-forget payloads to Rest's `IPCRenderer` listener and owns only the round-trip payloads, so every request executes exactly once. `args` may be an array (spread as positional arguments) or a single value (wrapped in one).
  * - `register`: accepts `{ commands: [...] }` or a single `{ id | commandID }` entry; registers each id once through `Services.CommandRegistry.registerCommand`, dropping the leading `ServicesAccessor` argument and forwarding the remaining arguments to Mountain's `commands:execute` IPC (`params: [id, ...args]`) so an extension-contributed command runs when the workbench invokes it.
  * - `unregister`: disposes and forgets the registered disposable for `<ID>`.
  * - MUST ignore a command id that is already registered.
@@ -13,7 +13,7 @@
  * ## Limits
  *
  * - A missing `CommandRegistry` or empty id skips registration; failures are reported with `ToMountain` and do not throw.
- * - A fire-and-forget execute has no completion channel; failures are reported with `ToMountain` only.
+ * - A fire-and-forget execute has no completion channel; failures are reported with `ToMountain` only. A round-trip command failure is reported with `ToMountain` and resolves `null`, because `ResolveUIRequest` carries only a result value.
  * - `RegisteredCommands` is per-install state; a second install starts empty.
  *
  * Because: batch registration avoids saturating Tauri's shared WKWebView IPC channel, where a per-command emit queued behind 1000+ register events.
@@ -56,6 +56,44 @@ interface ServicesProbe {
 	/** Command registry. */
 	CommandRegistry?: CommandRegistry;
 }
+
+/** Read a non-empty round-trip request identifier from one raw command payload. */
+const ReadRequestIdentifier = (RawPayload: any): string | undefined => {
+	const Identifier = RawPayload?.RequestIdentifier;
+
+	return typeof Identifier === "string" && Identifier.length > 0
+		? Identifier
+		: undefined;
+};
+
+/**
+ * Convert one workbench command result into the JSON-serializable value
+ * `ResolveUIRequest` can carry. `undefined`, functions and symbols become
+ * `null`; circular or BigInt results are reported and become `null` instead
+ * of failing Tauri's IPC serialization and leaving Mountain's pending request
+ * unanswered until its timeout.
+ */
+const SerializeCommandResult = (ID: string, Value: unknown): unknown => {
+	if (Value === undefined || Value === null) return null;
+
+	try {
+		const Serialized = JSON.stringify(Value);
+
+		return Serialized === undefined ? null : JSON.parse(Serialized);
+	} catch (Error) {
+		ToMountain(
+			"sky-bridge",
+
+			"[SkyBridge] command result is not serializable",
+
+			ID,
+
+			Error,
+		);
+
+		return null;
+	}
+};
 
 /** Register the command execute, register and unregister listeners. */
 export default async (Dependencies: {
@@ -105,90 +143,97 @@ export default async (Dependencies: {
 		Channel: string,
 
 		Handler: (RawPayload: any) => void,
+
+		Accept?: (RawPayload: any) => boolean,
 	): Promise<void> => {
 		await Register(Channel, (RawPayload: any) => {
+			if (Accept && !Accept(RawPayload)) return;
+
 			Gate.WhenReady(() => Handler(RawPayload));
 		});
 	};
 
-	// Under `__LAND_EXTHOST_NATIVE_RPC__` Rest's IPCRenderer already bridges
-	// `sky://command/execute` to the workbench's `vscode:runAction` listener.
-	// Registering this handler as well would execute every such command
-	// twice, so only the command-catalogue handlers below run in that mode.
+	// Under `__LAND_EXTHOST_NATIVE_RPC__` Rest's IPCRenderer bridges
+	// fire-and-forget `sky://command/execute` payloads to the workbench's
+	// `vscode:runAction` listener, whose async return value is void. This
+	// handler owns every round-trip payload (one carrying a
+	// `RequestIdentifier`): it runs the command once and answers Mountain
+	// with the real serialized result. Rest ignores round-trip payloads, so
+	// each request executes exactly once and neither side races the reply.
 	const NativeRPC = IsNativeExtensionHostRPC();
 
-	if (!NativeRPC) {
-		await GatedRegister(
-			CommandsGate,
+	await GatedRegister(
+		CommandsGate,
 
-			SkyEvent.CommandExecute,
-			async (RawPayload: any) => {
-				const Services = GetServices();
+		SkyEvent.CommandExecute,
+		async (RawPayload: any) => {
+			const Services = GetServices();
 
-				const RequestIdentifier = RawPayload?.RequestIdentifier;
+			const RequestIdentifier = ReadRequestIdentifier(RawPayload);
 
-				const Payload = RawPayload?.Payload ?? RawPayload;
+			const Payload = RawPayload?.Payload ?? RawPayload;
 
-				const ID = String(Payload?.id ?? Payload?.commandID ?? "");
+			const ID = String(Payload?.id ?? Payload?.commandID ?? "");
 
-				if (!ID) {
-					if (RequestIdentifier)
-						void ResolveUIRequest(RequestIdentifier, null);
+			if (!ID) {
+				if (RequestIdentifier)
+					void ResolveUIRequest(RequestIdentifier, null);
 
-					return;
-				}
+				return;
+			}
 
-				if (!Services?.Commands) {
-					ToMountain(
-						"sky-bridge",
+			if (!Services?.Commands) {
+				ToMountain(
+					"sky-bridge",
 
-						"[SkyBridge] command execute: Commands service unavailable",
+					"[SkyBridge] command execute: Commands service unavailable",
 
-						ID,
+					ID,
+				);
+
+				if (RequestIdentifier)
+					void ResolveUIRequest(RequestIdentifier, null);
+
+				return;
+			}
+
+			const Args = Array.isArray(Payload?.args)
+				? Payload.args
+				: Payload?.args === undefined || Payload?.args === null
+					? []
+					: [Payload.args];
+
+			try {
+				const Result = await Services.Commands.executeCommand(
+					ID,
+					...Args,
+				);
+
+				if (RequestIdentifier) {
+					void ResolveUIRequest(
+						RequestIdentifier,
+						SerializeCommandResult(ID, Result),
 					);
-
-					if (RequestIdentifier)
-						void ResolveUIRequest(RequestIdentifier, null);
-
-					return;
 				}
+			} catch (Error) {
+				ToMountain(
+					"sky-bridge",
 
-				const Args = Array.isArray(Payload?.args)
-					? Payload.args
-					: Payload?.args === undefined || Payload?.args === null
-						? []
-						: [Payload.args];
+					"[SkyBridge] command execute failed",
 
-				try {
-					const Result = await Services.Commands.executeCommand(
-						ID,
-						...Args,
-					);
+					ID,
 
-					if (RequestIdentifier) {
-						void ResolveUIRequest(
-							RequestIdentifier,
-							Result ?? null,
-						);
-					}
-				} catch (Error) {
-					ToMountain(
-						"sky-bridge",
+					Error,
+				);
 
-						"[SkyBridge] command execute failed",
-
-						ID,
-
-						Error,
-					);
-
-					if (RequestIdentifier) {
-						void ResolveUIRequest(RequestIdentifier, null);
-					}
+				if (RequestIdentifier) {
+					void ResolveUIRequest(RequestIdentifier, null);
 				}
-			},
-		);
-	}
+			}
+		},
+		(RawPayload: any) =>
+			!NativeRPC || ReadRequestIdentifier(RawPayload) !== undefined,
+	);
 
 	const RegisterOneCommand = (Entry: any): void => {
 		const Services = GetServices();

@@ -821,7 +821,7 @@ export default async (Dependencies: {
 
 		const ShowGroup = ResolveShowGroup(ShowSource?.viewColumn);
 
-		if (ShowGroup !== undefined) ShowOptions.group = ShowGroup;
+		if (ShowGroup !== undefined) ShowOptions["group"] = ShowGroup;
 
 		let RealOverlayWebview: any = null;
 
@@ -2181,11 +2181,11 @@ export default async (Dependencies: {
 	): void => {
 		const Key = CustomEditorModelKey(ResourceURI, ViewType);
 
-		const Set = CustomEditorSurfaces.get(Key) ?? new Set<any>();
+		const SurfaceSet = CustomEditorSurfaces.get(Key) ?? new Set<any>();
 
-		Set.add(Surface);
+		SurfaceSet.add(Surface);
 
-		CustomEditorSurfaces.set(Key, Set);
+		CustomEditorSurfaces.set(Key, SurfaceSet);
 	};
 
 	/** Drops one live outline/navigation surface from the fan-out registry. */
@@ -2198,13 +2198,13 @@ export default async (Dependencies: {
 	): void => {
 		const Key = CustomEditorModelKey(ResourceURI, ViewType);
 
-		const Set = CustomEditorSurfaces.get(Key);
+		const SurfaceSet = CustomEditorSurfaces.get(Key);
 
-		if (!Set) return;
+		if (!SurfaceSet) return;
 
-		Set.delete(Surface);
+		SurfaceSet.delete(Surface);
 
-		if (Set.size === 0) CustomEditorSurfaces.delete(Key);
+		if (SurfaceSet.size === 0) CustomEditorSurfaces.delete(Key);
 	};
 
 	/**
@@ -2217,11 +2217,11 @@ export default async (Dependencies: {
 
 		Detail: any,
 	): void => {
-		const Set = CustomEditorSurfaces.get(Key);
+		const SurfaceSet = CustomEditorSurfaces.get(Key);
 
-		if (!Set) return;
+		if (!SurfaceSet) return;
 
-		for (const Surface of [...Set]) {
+		for (const Surface of [...SurfaceSet]) {
 			try {
 				if (
 					Detail?.outline &&

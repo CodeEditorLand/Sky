@@ -522,11 +522,11 @@ describe("notebook bridge installer behavior", () => {
 describe("notebook bridge cross-package contracts", () => {
 	it("Mountain emits the notebook document and kernel channels", () => {
 		for (const Token of [
-			"fn EmitNotebookEditorProperties",
+			"Transport::EmitNotebookEditorProperties: notebook editor properties emit",
 
 			'"sky://notebook/editor-properties-changed"',
 
-			"fn EmitNotebookDocumentChanged",
+			"Transport::EmitNotebookDocumentChanged: notebook document change emit",
 
 			'"sky://notebook/document-changed"',
 
@@ -562,7 +562,7 @@ describe("notebook bridge cross-package contracts", () => {
 
 			"WrapSerializable({",
 
-			"VersionID",
+			"versionId:",
 
 			"NewMetadata",
 		]) {
@@ -580,7 +580,7 @@ describe("notebook bridge cross-package contracts", () => {
 
 			"NotebookModelChangeRoute",
 
-			"Documents.$acceptModelChanged(",
+			'ProxyOf(State, "ExtHostNotebookDocuments").$acceptModelChanged(',
 		]) {
 			expect(ReverseNotebook, Marker).toContain(Marker);
 		}

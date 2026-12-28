@@ -6,6 +6,8 @@
 
 import { readFileSync } from "node:fs";
 
+import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
+
 import type RestBundleManifest from "../Type/Manifest.js";
 
 import Fail from "./Fail.js";
@@ -30,13 +32,13 @@ export default (
 		return Fail(`cannot read manifest ${ManifestPath}: ${String(Cause)}`);
 	}
 
-	let Parsed: unknown;
+	const Decoded = DecodeBoundaryJSON(Text);
 
-	try {
-		Parsed = JSON.parse(Text);
-	} catch (Cause) {
-		return Fail(`cannot parse manifest ${ManifestPath}: ${String(Cause)}`);
+	if (!Decoded.Accept) {
+		return Fail(
+			`cannot parse manifest ${ManifestPath}: ${Decoded.Diagnostic.Path}: ${Decoded.Diagnostic.Message}`,
+		);
 	}
 
-	return ValidateRestBundleManifest(Parsed, ManifestPath);
+	return ValidateRestBundleManifest(Decoded.Value, ManifestPath);
 };

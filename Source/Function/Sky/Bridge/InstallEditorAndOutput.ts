@@ -30,6 +30,11 @@ import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
+import {
+	Origin,
+	ResolveOrigin,
+} from "@codeeditorland/common/Target/Function/Origin.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import ToMountain from "./Diagnostic.js";
@@ -1100,14 +1105,25 @@ export default async (Dependencies: {
 			}
 		};
 
-		if (
-			NativeExtensionHostOwnsEditorOpen &&
-			!RequestIdentifier &&
-			Payload !== null &&
-			typeof Payload === "object" &&
-			!Array.isArray(Payload) &&
-			Object.prototype.hasOwnProperty.call(Payload, "preserveFocus")
-		) {
+		// Typed provenance: a stamped ext-host open is the duplicate of the raw
+		// `$openDocument` the stock renderer already handled over the native
+		// relay. Settle any round-trip request with a neutral `false` and never
+		// open it again. Wind / Mountain frames open here; unstamped legacy
+		// frames keep the historical `preserveFocus` shape fallback.
+		const OpenOrigin = ResolveOrigin(RawPayload);
+
+		const IsDuplicateExtHostOpen =
+			OpenOrigin.Provenance === "stamped"
+				? OpenOrigin.Origin === Origin.ExtHost
+				: !RequestIdentifier &&
+					Payload !== null &&
+					typeof Payload === "object" &&
+					!Array.isArray(Payload) &&
+					Object.prototype.hasOwnProperty.call(Payload, "preserveFocus");
+
+		if (NativeExtensionHostOwnsEditorOpen && IsDuplicateExtHostOpen) {
+			Resolve(false);
+
 			return;
 		}
 

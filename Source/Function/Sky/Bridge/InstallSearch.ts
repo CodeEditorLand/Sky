@@ -25,6 +25,7 @@
  * - AI settings-search provider state is tracked by count only; a providerRegistered event that arrives before `__CEL_SERVICES__.AISettingsSearch` is retried on workbench readiness events (`cel:services-ready` / `cel:workbench-ready`). Cancellation stops Mountain's provider fan-out between providers and aborts the in-flight provider call: the `{ cancel: true, searchID }` dispatch wakes a per-search watch signal that Mountain's `StartAISettingsSearch` passes to Vine's `SendRequest::Cancellable`, which sends `CancelOperation` for the request id; the `token` passed to Cocoon's `ExtHostAiSettingsSearch$startSearch` is the request-scoped `CancellationTokenStub`, so the ext-host token fires and the provider search stops. Results already streaming are still fed to `handleSearchResult`.
  */
 
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import {
@@ -163,7 +164,7 @@ export default async (Dependencies: {
 	const ProgressHandlers = new Map<string, (Files: any[]) => void>();
 
 	if (Register) {
-		void Register("sky://search/progress", (Payload: any) => {
+		void Register(SkyEvent.SearchProgress, (Payload: any) => {
 			const Handler = ProgressHandlers.get(
 				String(Payload?.clientID ?? ""),
 			);
@@ -928,7 +929,7 @@ export default async (Dependencies: {
 
 	if (Register) {
 		await Register(
-			"sky://aiSettingsSearch/providerRegistered",
+			SkyEvent.AISettingsSearchProviderRegistered,
 
 			() => {
 				AIProviderCount += 1;
@@ -938,7 +939,7 @@ export default async (Dependencies: {
 		);
 
 		await Register(
-			"sky://aiSettingsSearch/providerUnregistered",
+			SkyEvent.AISettingsSearchProviderUnregistered,
 
 			() => {
 				AIProviderCount = Math.max(0, AIProviderCount - 1);
@@ -949,7 +950,7 @@ export default async (Dependencies: {
 			},
 		);
 
-		await Register("sky://aiSettingsSearch/result", (Payload: any) => {
+		await Register(SkyEvent.AISettingsSearchResult, (Payload: any) => {
 			try {
 				(GetServices() as any)?.AISettingsSearch?.handleSearchResult?.(
 					Payload?.result,
@@ -959,7 +960,7 @@ export default async (Dependencies: {
 			}
 		});
 
-		await Register("sky://aiSettingsSearch/started", (Payload: any) => {
+		await Register(SkyEvent.AISettingsSearchStarted, (Payload: any) => {
 			try {
 				if (typeof window !== "undefined" && window.dispatchEvent) {
 					window.dispatchEvent(

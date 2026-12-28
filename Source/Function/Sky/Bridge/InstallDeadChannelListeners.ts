@@ -237,11 +237,10 @@ export default async (Dependencies: {
 		Relay("cel:security:incident", Payload);
 	});
 
-	// Statusbar create. Forwards through the install-time
-	// `SetOrUpdateEntry` helper so creation calls
-	// `IStatusbarService.addEntry(...)` and stashes the accessor in
-	// the shared `StatusbarAccessors` map - identical to the path
-	// `sky://statusbar/set-entry` already takes.
+	// Statusbar create. The install-time `SetOrUpdateEntry` helper is an
+	// explicit no-op because stock `MainThreadStatusBar` owns extension
+	// entries under native RPC; this channel now only keeps the diagnostic
+	// `cel:statusbar:create` DOM relay.
 	await Register(SkyEvent.StatusBarCreate, (Payload: unknown) => {
 		try {
 			SetOrUpdateEntry(Payload);

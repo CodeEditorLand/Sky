@@ -1,3 +1,8 @@
+import {
+	Origin,
+	ResolveOrigin,
+} from "@codeeditorland/common/Target/Function/Origin.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { IsNativeExtensionHostRPC } from "./NativeExtensionHostRPC.js";
@@ -531,10 +536,18 @@ const DialogOpenHandler: Handler = (Payload: any): void => {
 
 	if (!RequestID) return;
 
-	if (
-		NativeExtensionHostOwnsDialogs &&
-		typeof Payload?.RequestIdentifier === "string"
-	) {
+	// Typed provenance: a stamped ext-host dialog is the duplicate round trip
+	// of the raw `$showOpenDialog` the stock renderer already opened over the
+	// native relay, so only settle Mountain's pending request. Wind / Mountain
+	// frames run here; unstamped legacy frames keep the shape fallback.
+	const Resolved = ResolveOrigin(Payload);
+
+	const IsDuplicateExtHostDialog =
+		Resolved.Provenance === "stamped"
+			? Resolved.Origin === Origin.ExtHost
+			: typeof Payload?.RequestIdentifier === "string";
+
+	if (NativeExtensionHostOwnsDialogs && IsDuplicateExtHostDialog) {
 		ResolveDialogRequest(RequestID, []);
 
 		return;
@@ -583,10 +596,14 @@ const DialogSaveHandler: Handler = (Payload: any): void => {
 
 	if (!RequestID) return;
 
-	if (
-		NativeExtensionHostOwnsDialogs &&
-		typeof Payload?.RequestIdentifier === "string"
-	) {
+	const Resolved = ResolveOrigin(Payload);
+
+	const IsDuplicateExtHostDialog =
+		Resolved.Provenance === "stamped"
+			? Resolved.Origin === Origin.ExtHost
+			: typeof Payload?.RequestIdentifier === "string";
+
+	if (NativeExtensionHostOwnsDialogs && IsDuplicateExtHostDialog) {
 		ResolveDialogRequest(RequestID, null);
 
 		return;

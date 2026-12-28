@@ -4,6 +4,8 @@
  * @module Function/Polyfill/Tauri/Function/InvokeMountain
  */
 
+import { Origin } from "@codeeditorland/common/Target/Function/Origin.js";
+
 import TauriInvoke from "./TauriInvoke.js";
 
 /** Invoke one Mountain method with its positional parameter array. */
@@ -19,6 +21,8 @@ export default async <T>(
 	}
 
 	return (await Call("MountainIPCInvoke", {
+		// Typed origin stamp: Sky's renderer shell is the Wind ingress.
+		Origin: Origin.Wind,
 		method: Method,
 		params: Parameters,
 	})) as T;

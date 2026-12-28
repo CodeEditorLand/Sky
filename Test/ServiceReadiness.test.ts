@@ -5,8 +5,9 @@
  *
  * ## Contract
  *
- * - `CreateServiceGate` runs applies immediately when ready, queues them FIFO otherwise, keeps only the latest apply per key, drains on `cel:services-ready` / `cel:workbench-ready`, polls on a bounded timer and releases listeners/queue on `Dispose`.
- * - `WaitForServices` resolves on the first defined value, removes its listeners, and resolves `undefined` on timeout.
+ * - `CreateServiceGate` runs applies immediately when ready, queues them FIFO otherwise, keeps only the latest apply per key, drains on `cel:services-ready` / `cel:workbench-ready`, creates no timer unless the legacy fallback is explicitly requested, and releases listeners/queue on `Dispose`.
+ * - Reordered and duplicate readiness events are deterministic: an early `cel:workbench-ready` never drains work before `__CEL_SERVICES__` satisfies the predicate, a later event drains it exactly once, and late events after `Dispose` are ignored.
+ * - `WaitForServices` resolves on the first defined value, ignores duplicate/reordered events, removes its listeners, resolves `undefined` on timeout or `AbortSignal`, and cleans up both.
  * - `CreateKeyedRetryQueue` keeps the latest value per key and drops entries whose `TryApply` succeeds.
  * - `MUST` fail on any violation; no silent skip.
  *
@@ -323,5 +324,186 @@ describe("shared ready-event subscription", () => {
 		expect(Window.Listeners.has("cel:services-ready")).toBe(false);
 
 		expect(Window.Listeners.has("cel:workbench-ready")).toBe(false);
+	});
+});
+
+describe("deterministic readiness ordering", () => {
+	it("drains SCM-like queued payloads once when services-ready arrives after an early workbench-ready", () => {
+		const { Window } = InstallFakeDOM();
+
+		const Services: Record<string, unknown> = {};
+
+		const Applied: string[] = [];
+
+		const Gate = CreateServiceGate({
+			GetServices: () => Services,
+
+			Ready: (Bag: any) =>
+				!!(Bag && Bag.SCM && Bag.URI && Bag.Emitter),
+		});
+
+		Gate.WhenReady(() => {
+			Applied.push("register:scm0");
+		});
+
+		Gate.WhenReady(() => {
+			Applied.push("registerGroup:scm0");
+		});
+
+		// Reordered: workbench-ready fires before the workbench accessor has
+		// published the SCM services; nothing may be applied or lost.
+		Window.Dispatch("cel:workbench-ready");
+
+		expect(Applied).toEqual([]);
+
+		expect(Gate.PendingCount()).toBe(2);
+
+		Services["SCM"] = {};
+
+		Services["URI"] = {};
+
+		// Still incomplete: no Emitter yet, so the duplicate event is a no-op.
+		Window.Dispatch("cel:workbench-ready");
+
+		expect(Applied).toEqual([]);
+
+		Services["Emitter"] = {};
+
+		Window.Dispatch("cel:services-ready");
+
+		expect(Applied).toEqual(["register:scm0", "registerGroup:scm0"]);
+
+		expect(Gate.PendingCount()).toBe(0);
+
+		// Duplicate and late events after the drain must not re-apply payloads.
+		Window.Dispatch("cel:services-ready");
+
+		Window.Dispatch("cel:workbench-ready");
+
+		expect(Applied).toEqual(["register:scm0", "registerGroup:scm0"]);
+
+		Gate.Dispose();
+	});
+
+	it("ignores late events after Dispose and never double-applies a retained call on duplicate events", () => {
+		const { Window } = InstallFakeDOM();
+
+		const Services: Record<string, unknown> = {};
+
+		const Applied: string[] = [];
+
+		const Gate = CreateServiceGate({
+			GetServices: () => Services,
+
+			Requires: ["Commands"],
+		});
+
+		Gate.WhenReady(() => {
+			Applied.push("queued");
+		});
+
+		Services["Commands"] = {};
+
+		Window.Dispatch("cel:services-ready");
+
+		Window.Dispatch("cel:services-ready");
+
+		expect(Applied).toEqual(["queued"]);
+
+		Gate.WhenReady(() => {
+			Applied.push("disposed");
+		}, "pending-key");
+
+		// The keyed call is applied immediately (ready); now test a queued one
+		// that is still pending when Dispose runs.
+		expect(Applied).toEqual(["queued", "disposed"]);
+
+		const Never = CreateServiceGate({
+			GetServices: () => ({}),
+
+			Requires: ["Missing"],
+		});
+
+		Never.WhenReady(() => {
+			Applied.push("late");
+		});
+
+		Never.Dispose();
+
+		Window.Dispatch("cel:services-ready");
+
+		expect(Applied).toEqual(["queued", "disposed"]);
+
+		expect(Never.PendingCount()).toBe(0);
+
+		expect(Window.Listeners.has("cel:services-ready")).toBe(false);
+
+		expect(Window.Listeners.has("cel:workbench-ready")).toBe(false);
+	});
+
+	it("WaitForServices ignores duplicate/reordered events and settles undefined on abort", async () => {
+		vi.useFakeTimers();
+
+		const { Window } = InstallFakeDOM();
+
+		const Services: Record<string, unknown> = {};
+
+		let Settled = false;
+
+		const Pending = WaitForServices({
+			GetServices: () => Services,
+
+			Resolve: (Bag: any) => (Bag?.Theme ? Bag.Theme : undefined),
+
+			TimeoutMs: 1000,
+		});
+
+		void Pending.then(() => {
+			Settled = true;
+		});
+
+		Window.Dispatch("cel:workbench-ready");
+
+		Window.Dispatch("cel:workbench-ready");
+
+		await Promise.resolve();
+
+		expect(Settled).toBe(false);
+
+		expect(Window.Listeners.has("cel:services-ready")).toBe(true);
+
+		Services["Theme"] = { name: "dark" };
+
+		Window.Dispatch("cel:services-ready");
+
+		Window.Dispatch("cel:services-ready");
+
+		expect(await Pending).toEqual({ name: "dark" });
+
+		expect(Window.Listeners.has("cel:services-ready")).toBe(false);
+
+		expect(Window.Listeners.has("cel:workbench-ready")).toBe(false);
+
+		const Controller = new AbortController();
+
+		const Aborted = WaitForServices({
+			GetServices: () => ({}),
+
+			Resolve: () => undefined,
+
+			TimeoutMs: 1000,
+
+			Signal: Controller.signal,
+		});
+
+		Controller.abort();
+
+		expect(await Aborted).toBeUndefined();
+
+		expect(Window.Listeners.has("cel:services-ready")).toBe(false);
+
+		expect(Window.Listeners.has("cel:workbench-ready")).toBe(false);
+
+		expect(vi.getTimerCount()).toBe(0);
 	});
 });

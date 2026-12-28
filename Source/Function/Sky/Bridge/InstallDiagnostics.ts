@@ -6,7 +6,8 @@
  * ## Contract
  *
  * - `InstallDiagnostics({ Register, GetServices, Invoke }) -> Promise<void>`: registers `sky://diagnostics/changed`.
- * - For each entry in `payload.changedURIs`, calls `Markers.changeOne(<owner>, <URI>, <markers>)`, replacing that URI's marker set under the owner; `<URI>` is parsed from a string, kept when it has `.with`, or built with `URI.from`.
+ * - When `IsNativeExtensionHostRPC()` is true, stock renderer `MainThreadDiagnostics` owns extension marker updates: Cocoon's ownership policy relays `$changeMany`/`$clear` raw frames to it and skips Mountain forwarding. The Mountain-origin mirror is therefore disabled for ext-host-shaped owners in native mode; only Mountain-native task problem-matcher owners (`$`-prefixed, e.g. `$tsc`) are still projected into `IMarkerService`. Non-native shells mirror every owner.
+ * - For each mirrored entry in `payload.changedURIs`, calls `Markers.changeOne(<owner>, <URI>, <markers>)`, replacing that URI's marker set under the owner; `<URI>` is parsed from a string, kept when it has `.with`, or built with `URI.from`.
  * - Revives `relatedInformation[].resource` values with `URI.revive` / `URI.parse` / `URI.from` before storing so the Problems panel can render the links.
  * - Queues payloads through the shared `ServiceReadiness` gate until `Markers.changeOne` and `URI` exist (woken by `cel:services-ready`/`cel:workbench-ready` and a bounded 50 ms retry) so the `sky:replay-events` diagnostics leg is not dropped when `InstallSkyBridge` runs before the workbench publishes `__CEL_SERVICES__`.
  *
@@ -15,9 +16,12 @@
  * - A malformed entry is swallowed; the rest of `changedURIs` still applies.
  * - Nothing here opens the Problems panel or changes its `activeFile` filter: markers are only written through `changeOne`, and the panel refreshes from `onMarkerChanged` / `reInitialize()`.
  * - The `Invoke` dependency is accepted but unused.
+ * - In native-RPC mode ext-host-shaped owners are intentionally not written here; the `cel:diagnostics:changed` DOM relay still fires from `InstallSkyBridge.Register` after this handler returns.
  */
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
+import { IsNativeExtensionHostRPC } from "./NativeExtensionHostRPC.js";
 
 import { CreateServiceGate } from "./ServiceReadiness.js";
 
@@ -50,6 +54,17 @@ export default async (Dependencies: {
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 }): Promise<void> => {
 	const { Register, GetServices } = Dependencies;
+
+	/** Stock `MainThreadDiagnostics` owns ext-host marker updates under native RPC. */
+	const NativeExtensionHostOwnsDiagnostics = IsNativeExtensionHostRPC();
+
+	/**
+	 * Mountain's own task problem-matcher owners are `$`-prefixed (`$tsc`,
+	 * `$eslint`, ...). They have no ext-host collection, so their markers
+	 * still need this Mountain-origin projection even when stock owns
+	 * extension diagnostics.
+	 */
+	const IsMountainTaskOwner = (Owner: string): boolean => Owner.startsWith("$");
 
 	/**
 	 * Revive each `relatedInformation[].resource` into a real URI; an entry
@@ -158,6 +173,12 @@ export default async (Dependencies: {
 	};
 
 	await Register(SkyEvent.DiagnosticsChanged, (Payload: any) => {
+		const Owner = String(Payload?.owner ?? Payload?.Owner ?? "");
+
+		if (NativeExtensionHostOwnsDiagnostics && !IsMountainTaskOwner(Owner)) {
+			return;
+		}
+
 		MarkersGate.WhenReady(() => HandleDiagnostics(Payload));
 	});
 };

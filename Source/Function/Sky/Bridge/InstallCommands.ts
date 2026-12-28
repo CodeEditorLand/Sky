@@ -18,6 +18,11 @@
  *
  * Because: batch registration avoids saturating Tauri's shared WKWebView IPC channel, where a per-command emit queued behind 1000+ register events.
  */
+import {
+	Origin,
+	ResolveOrigin,
+} from "@codeeditorland/common/Target/Function/Origin.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import ToMountain from "./Diagnostic.js";
@@ -185,6 +190,26 @@ export default async (Dependencies: {
 			const RequestIdentifier = ReadRequestIdentifier(RawPayload);
 
 			const Payload = RawPayload?.Payload ?? RawPayload;
+
+			// Typed provenance: a stamped ext-host round trip is a duplicate of
+			// the raw `$executeCommand` the stock renderer already ran over the
+			// native MessagePort relay. Settle Mountain's pending request with a
+			// neutral `null` and do not execute it a second time. Stamped Wind /
+			// Mountain / Test / Native frames (and unstamped legacy frames, which
+			// keep the historical behavior) are executed here exactly once.
+			const Resolved = ResolveOrigin(RawPayload);
+
+			if (
+				NativeRPC &&
+				Resolved.Provenance === "stamped" &&
+				Resolved.Origin === Origin.ExtHost
+			) {
+				if (RequestIdentifier) {
+					void ResolveUIRequest(RequestIdentifier, null);
+				}
+
+				return;
+			}
 
 			const ID = String(Payload?.id ?? Payload?.commandID ?? "");
 

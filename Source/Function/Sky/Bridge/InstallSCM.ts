@@ -17,6 +17,7 @@ import { CreateServiceGate } from "./ServiceReadiness.js";
  *
  * - `default(<Dependencies>) -> Promise<void>`: registers handlers for `sky://scm/register`, `registerGroup`, `unregister`, `updateGroup`, `provider/changed` and the round-trip `sky://scm/command` channel (main-thread group registration, resource splices, input box, validation, history/artifact notifications and quick diff).
  * - `MUST` relay every SCM payload as a DOM `CustomEvent` on `cel:scm:*`.
+ * - Native ownership (current): `NativeSCMProviderOwnsRepository` is the literal `true`, so the installer is diagnostic-only. `TryRegisterSCMProvider` returns before touching `ISCMService`, and all shim registration/update branches below are unreachable while the gate holds; the `cel:scm:*` DOM relays and round-trip replies remain live. The shim text below documents the disabled fallback, not active workbench ownership.
  * - When `__CEL_SERVICES__.SCM` is present, registers a shim `ISCMProvider` per repository, keyed by `scmID#handle` when a handle is supplied, and keeps its groups and resources in sync with emitted payloads.
  * - SCM payloads received before `__CEL_SERVICES__.SCM`/`URI`/`Emitter` exist are queued and applied in arrival order once the workbench services are published (`cel:services-ready`/`cel:workbench-ready` plus a bounded 50 ms retry); this lets the `sky:replay-events` pass repopulate the SCM view after a renderer reload even though `InstallSkyBridge` runs before the workbench finishes booting.
  * - Provider observables (`count`, `commitTemplate`, `contextValue`, `activeRepositoryName`, `actionButton`, `statusBarCommands`, `historyProvider`, `artifactProvider`) are real workbench `observableValue`s when `__CEL_SERVICES__.ObservableValue`/`observableValue` is exposed (Rest `CELExposeAccessor`), updated by `ApplyFeatures`, `sky://scm/provider/changed` and group/resource updates so autorun readers track them; otherwise they are live-derived `StaticObservable`s whose `onDidChange` is the provider `ChangeEmitter` event and whose `map()` preserves it.
@@ -2851,7 +2852,7 @@ export default async (Dependencies: {
 	// `sky://scm/command` carries the main-thread SCM operations that have no
 	// dedicated channel (groups, resource splices, input box, validation,
 	// history/artifact notifications and quick diff).
-	await GatedRegister("sky://scm/command", (RawPayload: any) => {
+	await GatedRegister(SkyEvent.SCMCommand, (RawPayload: any) => {
 		const { Body, RequestIdentifier } = Unwrap(RawPayload);
 
 		let Result: any = null;

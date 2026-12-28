@@ -6,12 +6,17 @@
  * ## Contract
  *
  * - `ToMountain(<Tag>, <Message>, ...<Extras>) -> void`: calls `InvokeMountain("diagnostic:log", [<Tag>, <Message>, ...<Extras>])` without awaiting.
- * - MUST never throw and never await: the invoke rejection is swallowed.
+ * - MUST never throw and never await: a rejected or throwing invoke is recorded as a bounded structured `sky.bridge.diagnostic-delivery-failed` event through the shared Common `RecordDiagnostic` primitive instead of disappearing.
  *
  * ## Limits
  *
- * - A missing Tauri runtime or a failed invoke is silent; nothing is buffered or retried.
+ * - A missing Tauri runtime or a failed invoke is still not retried; only the failure is recorded locally.
+ * - No ambient session/run/request correlation is attached here; callers that have IDs pass them through the shared recorder explicitly.
  */
+
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "../../../../../Common/TypeScript/Function/RecordDiagnostic.js";
 
 import { InvokeMountain } from "../../Polyfill/Tauri.js";
 
@@ -24,9 +29,31 @@ export default function ToMountain(
 ): void {
 	try {
 		void InvokeMountain("diagnostic:log", [Tag, Message, ...Extras]).catch(
-			() => {},
+			(Error: unknown) => {
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeDiagnosticDeliveryFailed,
+
+					"diagnostic line was not delivered to Mountain",
+
+					{
+						Tag,
+
+						Error: Error instanceof Error ? Error.message : String(Error),
+					},
+				);
+			},
 		);
-	} catch {
-		/* swallow */
+	} catch (Error: unknown) {
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeDiagnosticDeliveryFailed,
+
+			"diagnostic line threw before delivery to Mountain",
+
+			{
+				Tag,
+
+				Error: Error instanceof Error ? Error.message : String(Error),
+			},
+		);
 	}
 }

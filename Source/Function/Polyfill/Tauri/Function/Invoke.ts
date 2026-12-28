@@ -4,6 +4,8 @@
  * @module Function/Polyfill/Tauri/Function/Invoke
  */
 
+import { Origin } from "@codeeditorland/common/Target/Function/Origin.js";
+
 import TauriInvoke from "./TauriInvoke.js";
 
 /**
@@ -23,6 +25,8 @@ export default async <T>(
 
 	if (Command.includes(":")) {
 		return (await Call("MountainIPCInvoke", {
+			// Typed origin stamp: Sky's renderer shell is the Wind ingress.
+			Origin: Origin.Wind,
 			method: Command,
 			params: Args,
 		})) as T;

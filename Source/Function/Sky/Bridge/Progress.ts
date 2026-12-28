@@ -9,6 +9,7 @@
  * - `Update(ID, Message?, Increment?) -> void`: reports through the native `ReportHandle`, caches the value in `PendingMessages` while the native callback has not yet run, else updates the DOM toast label.
  * - `Dismiss(ID) -> void`: resolves the native `withProgress` promise, drops cached messages and removes the DOM toast.
  * - `MUST` call `Resolve` on `Dismiss` for a native entry: the promise handed to `withProgress` never settles otherwise and the notification stays open.
+ * - Swallowed `Progress` service lookup, `withProgress`, `report`, and cancel-notification failures are recorded through Common's `RecordDiagnostic` (`sky.progress.*` codes) instead of disappearing.
  *
  * ## Limits
  *
@@ -24,6 +25,25 @@
 import "./Toast.css";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
+
+import RecordDiagnostic, {
+	type DiagnosticEventCode,
+	DiagnosticEvent,
+} from "../../../../../Common/TypeScript/Function/RecordDiagnostic.js";
+
+/** Normalize one swallowed progress failure into a bounded Common diagnostic record. */
+const RecordProgressFailure = (
+	Failure: unknown,
+	Code: DiagnosticEventCode,
+	Source: string,
+	Policy?: string,
+): void => {
+	RecordDiagnostic(Code, Failure instanceof Error ? Failure.message : String(Failure), {
+		FailureName: Failure instanceof Error ? Failure.name : typeof Failure,
+		Policy,
+		Source,
+	});
+};
 
 /** VS Code `ProgressLocation` values: 1 = SourceControl, 10 = Window (status bar), 15 = Notification. */
 type ProgressLocation = 1 | 10 | 15;
@@ -60,7 +80,13 @@ export default (): {
 	const ResolveProgressService = (): any => {
 		try {
 			return (globalThis as any).__CEL_SERVICES__?.Progress ?? null;
-		} catch {
+		} catch (Failure) {
+			RecordProgressFailure(
+				Failure,
+				DiagnosticEvent.ProgressResolveServiceFailed,
+				"Progress.ts:ResolveProgressService",
+			);
+
 			return null;
 		}
 	};
@@ -123,7 +149,13 @@ export default (): {
 									increment: Pending.increment,
 									message: Pending.message,
 								});
-							} catch {}
+							} catch (Failure) {
+								RecordProgressFailure(
+									Failure,
+									DiagnosticEvent.ProgressReportPendingFailed,
+									"Progress.ts:StartNativeProgress",
+								);
+							}
 						}
 					}),
 
@@ -138,7 +170,13 @@ export default (): {
 					: undefined,
 			);
 
-			void Promise.resolve(Started).catch(() => {
+			void Promise.resolve(Started).catch((Failure) => {
+				RecordProgressFailure(
+					Failure,
+					DiagnosticEvent.ProgressWithProgressFailed,
+					"Progress.ts:StartNativeProgress",
+				);
+
 				if (NativeProgress.get(ID) === Entry) {
 					NativeProgress.delete(ID);
 
@@ -146,12 +184,20 @@ export default (): {
 
 					try {
 						Entry.Resolve();
-					} catch {}
+					} catch {
+						/* swallow-policy: justified idempotent promise resolve during cleanup */
+					}
 				}
 			});
 
 			return true;
-		} catch {
+		} catch (Failure) {
+			RecordProgressFailure(
+				Failure,
+				DiagnosticEvent.ProgressWithProgressFailed,
+				"Progress.ts:StartNativeProgress",
+			);
+
 			if (NativeProgress.get(ID) === Entry) {
 				NativeProgress.delete(ID);
 
@@ -159,7 +205,9 @@ export default (): {
 
 				try {
 					Entry.Resolve();
-				} catch {}
+				} catch {
+					/* swallow-policy: justified idempotent promise resolve during cleanup */
+				}
 			}
 
 			return false;
@@ -177,9 +225,21 @@ export default (): {
 				method: "cocoon:notify",
 
 				params: ["progress.cancel", { handle: Handle }],
-			}).catch(() => {});
-		} catch {
-			/* swallow */
+			}).catch((Failure) => {
+				RecordProgressFailure(
+					Failure,
+					DiagnosticEvent.ProgressNotifyCancelFailed,
+					"Progress.ts:NotifyProgressCancel",
+					"cancel notification is best-effort; the progress still closes locally",
+				);
+			});
+		} catch (Failure) {
+			RecordProgressFailure(
+				Failure,
+				DiagnosticEvent.ProgressNotifyCancelFailed,
+				"Progress.ts:NotifyProgressCancel",
+				"cancel notification is best-effort; the progress still closes locally",
+			);
 		}
 	};
 
@@ -199,7 +259,9 @@ export default (): {
 		if (Native) {
 			try {
 				Native.Resolve();
-			} catch {}
+			} catch {
+				/* swallow-policy: justified idempotent promise resolve after dismissal */
+			}
 
 			NativeProgress.delete(ID);
 		}
@@ -286,7 +348,13 @@ export default (): {
 					increment: Increment,
 					message: Message,
 				});
-			} catch {}
+			} catch (Failure) {
+				RecordProgressFailure(
+					Failure,
+					DiagnosticEvent.ProgressReportUpdateFailed,
+					"Progress.ts:Update",
+				);
+			}
 
 			return;
 		}

@@ -80,24 +80,39 @@ describe("state authority matrix", () => {
 		for (const Retired of [
 			path.join(
 				LandRoot,
+
 				".config",
+
 				"land",
+
 				"state-authority",
+
 				"Derive.mjs",
 			),
+
 			path.join(
 				LandRoot,
+
 				".config",
+
 				"land",
+
 				"state-authority",
+
 				"Generate.mjs",
 			),
+
 			path.join(
 				LandRoot,
+
 				".config",
+
 				"land",
+
 				"generated",
+
 				"state-authority",
+
 				"Matrix.json",
 			),
 		]) {
@@ -107,13 +122,20 @@ describe("state authority matrix", () => {
 		const Projection = fs.readFileSync(
 			path.join(
 				LandRoot,
+
 				"Element",
+
 				"Common",
+
 				"TypeScript",
+
 				"Generated",
+
 				"StateAuthority",
+
 				"StateAuthority.ts",
 			),
+
 			"utf8",
 		);
 
@@ -150,7 +172,9 @@ describe("state authority matrix", () => {
 
 			[
 				"sky://statusbar/set-entry",
+
 				"StatusBarSetEntry",
+
 				"IgnoreOwnedEntry",
 			],
 
@@ -158,19 +182,25 @@ describe("state authority matrix", () => {
 
 			[
 				"sky://statusbar/dispose-entry",
+
 				"StatusBarDisposeEntry",
+
 				"IgnoreOwnedEntry",
 			],
 
 			[
 				"sky://statusbar/set-message",
+
 				"StatusBarSetMessage",
+
 				"SetMessage",
 			],
 
 			[
 				"sky://statusbar/dispose-message",
+
 				"StatusBarDisposeMessage",
+
 				"DisposeMessage",
 			],
 		]) {
@@ -202,6 +232,7 @@ describe("state authority matrix", () => {
 		]) {
 			expect(
 				Statusbar.DomMirrors.map((Entry: any) => Entry.DomEvent),
+
 				DomEvent,
 			).toContain(DomEvent);
 		}
@@ -245,53 +276,13 @@ describe("state authority matrix", () => {
 		});
 	});
 
-	it("SCM provider and quick-diff registration stay diagnostic-only", () => {
-		const Source = ReadBridge("InstallSCM.ts");
-
-		expect(Source).not.toContain("registerSCMProvider");
-
-		expect(Source).not.toContain("SCMShimRegistry");
-
-		expect(Source).not.toContain("TryRegisterSCMProvider");
-
-		expect(Source).toContain("SkySCMAdapter.NativeExtensionHostOwns()");
-
-		expect(Domain("scm.repositories").Projections[0].Gate).toMatchObject({
-			Symbol: "SkySCMAdapter.NativeProviderOwnsRepository",
-
-			Expression: "SkySCMAdapter.NativeProviderOwnsRepository",
-
-			Present: true,
-
-			NativeRPC: true,
-		});
-
-		expect(Domain("scm.quickDiff").Projections[0].Gate).toMatchObject({
-			Symbol: "NativeExtensionHostOwnsQuickDiff",
-
-			Expression: "SkySCMAdapter.NativeExtensionHostOwns()",
-
-			Present: true,
-
-			NativeRPC: true,
-		});
-
-		expect(Domain("scm.repositories").Services[0].Upstream.Symbol).toBe(
-			"ISCMService",
-		);
-
-		expect(Domain("scm.quickDiff").Services[0].Upstream.Symbol).toBe(
-			"IQuickDiffService",
-		);
-	});
-
 	it("decorations and terminal mirrors are gated to stock ownership", () => {
 		expect(ReadBridge("InstallTasksAndDecorations.ts")).toContain(
 			"SkyDecorationsAdapter.NativeExtensionHostOwns()",
 		);
 
 		expect(ReadBridge("InstallProgressTerminalWorkSpace.ts")).toContain(
-			"SkyTerminalAdapter.StockOwnsExtHost",
+			"SkyTerminalAdapter.NativeExtensionHostOwns()",
 		);
 
 		expect(
@@ -307,7 +298,9 @@ describe("state authority matrix", () => {
 		).toEqual(
 			expect.arrayContaining([
 				"registerDecorationProvider",
+
 				"unregisterDecorationProvider",
+
 				"onDidChange",
 			]),
 		);
@@ -315,7 +308,7 @@ describe("state authority matrix", () => {
 		expect(Domain("decorations.providers").CocoonOwnership.Methods).toBe(3);
 
 		expect(Domain("terminal.state").Projections[0].Gate).toMatchObject({
-			Expression: "SkyTerminalAdapter.StockOwnsExtHost",
+			Expression: "SkyTerminalAdapter.NativeExtensionHostOwns()",
 
 			Present: true,
 		});
@@ -380,11 +373,13 @@ describe("state authority matrix", () => {
 			for (const Service of Entry.Services) {
 				expect(
 					Service.Present,
+
 					`${Entry.Domain}:${Service.BagKey}`,
 				).toBe(true);
 
 				expect(
 					Service.Upstream?.Symbol,
+
 					`${Entry.Domain}:${Service.BagKey}`,
 				).toBeTruthy();
 

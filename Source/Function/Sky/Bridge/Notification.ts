@@ -8,7 +8,7 @@
  * - `MUST` never render blank: a missing/whitespace message shows `<ProductNameLong> needs your attention.` (from the generated ProductIdentity), and a blank action label displays `OK`/`Option N` while `OnAction` still receives the caller's original label.
  * - `ResolveMessageText`, `ResolveMessageDetail`, `ResolveActionLabel`, `SeverityLevelOf`, `SeverityNameOf`, `NormalizeNotificationSource` and `FirstNotificationSource` are the single normalization helpers used by every notification path in the bridge.
  * - `ReadNotificationMessage(<Raw>) -> <NotificationMessage>`: one wire reader for `sky://notification/show` (camelCase/PascalCase, flat or nested `options`) and `sky://ui/show-message-request` (`{ RequestIdentifier, Payload: { Severity, Message, Options, MessageOptions } }` or camelCase). It resolves the non-empty body/detail once, the numeric severity and dialog type name, the workbench source and the offered actions.
- * - `DispatchNotificationShow(<Raw>)`: passive `sky://notification/show` path: modal prompts go through `Dialog.prompt`; otherwise `Notification.notify` receives the numeric severity, normalized source, silent/sticky flags, the `notificationId` as the workbench `INotification.id` (upstream dedup key) and the offered actions as primary buttons (each click re-dispatches `cel:notification:action` with `{ id, action, index }` on `document`, since the passive channel has no reply channel); the shared DOM toast is the fallback when the notification service is unavailable or throws.
+ * - `DispatchNotificationShow(<Raw>)`: passive `sky://notification/show` path: under the generated `SkyMessagesAdapter.NativeExtensionHostOwns()` guard the stock renderer / Rest's `vscode:showInfoMessage` listener owns the wire, so Sky only relays the DOM event; otherwise modal prompts go through `Dialog.prompt`, `Notification.notify` receives the numeric severity, normalized source, silent/sticky flags, the `notificationId` as the workbench `INotification.id` (upstream dedup key) and the offered actions as primary buttons (each click re-dispatches `cel:notification:action` with `{ id, action, index }` on `document`, since the passive channel has no reply channel), and the shared DOM toast is the fallback when the notification service is unavailable or throws.
  * - `DispatchMessageRequest(<Raw>, { ResolveUIRequest, ShowNotification })`: round-trip `sky://ui/show-message-request` path: modal prompts (buttons, close affordance, title, `custom`), message-only notifications, action-bearing notifications with a 60 s null fallback and close subscription, then `window.confirm`/`window.prompt` fallback; resolves the UI request exactly once. `DispatchLegacyNotification` keeps the legacy passive shape on the DOM toast only.
  *
  * ## Limits
@@ -583,14 +583,6 @@ export const NotifyWorkbench = (
 
 	Options: NotifyOptions = {},
 ): NotifyResult => {
-	// Stock MainThreadMessageService/NotificationService owns ext-host
-	// notifications from the raw reply relay while the generated Messages
-	// ownership policy is stock-owned. Suppress a second native notification
-	// and the DOM fallback toast for that path.
-	if (SkyMessagesAdapter.StockOwnsExtHost) {
-		return { Handled: true };
-	}
-
 	const NotificationSvc = (globalThis as any).__CEL_SERVICES__?.Notification;
 
 	if (!NotificationSvc || typeof NotificationSvc.notify !== "function") {
@@ -845,6 +837,13 @@ export const ShowFallbackToast = (
  * the shared DOM toast fallback.
  */
 export const DispatchNotificationShow = (Raw: unknown): void => {
+	// Stock renderer `MainThreadMessageService` owns ext-host messages from the
+	// raw reply relay, and Rest's `vscode:showInfoMessage` listener owns the
+	// passive `sky://notification/show` wire in native-RPC mode. Suppress the
+	// second workbench notification/toast for that mode only; non-native shells
+	// keep the Sky-owned notification path.
+	if (SkyMessagesAdapter.NativeExtensionHostOwns()) return;
+
 	const Message = ReadNotificationMessage(Raw);
 
 	if (PromptNotificationDialog(Message)) return;

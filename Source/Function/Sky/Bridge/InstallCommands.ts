@@ -19,11 +19,6 @@
  * Because: batch registration avoids saturating Tauri's shared WKWebView IPC channel, where a per-command emit queued behind 1000+ register events.
  */
 import {
-	Origin,
-	ResolveOrigin,
-} from "@codeeditorland/common/Target/Function/Origin.js";
-
-import {
 	DecodeBoundaryJSON,
 	FailBoundary,
 } from "@codeeditorland/common/Target/Function/Boundary.js";
@@ -35,6 +30,8 @@ import { SkyCommandsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.
 import ToMountain from "./Diagnostic.js";
 
 import { CreateServiceGate } from "./ServiceReadiness.js";
+
+import { IsStampedExtHostEffect } from "./StockEffect.js";
 
 /** The invoke shape this installer uses. */
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
@@ -96,7 +93,9 @@ const SerializeCommandResult = (ID: string, Value: unknown): unknown => {
 		if (!Decoded.Accept) {
 			return FailBoundary(
 				Decoded.Diagnostic.Path,
+
 				Decoded.Diagnostic.Message,
+
 				Decoded.Diagnostic.Code,
 			);
 		}
@@ -202,21 +201,15 @@ export default async (Dependencies: {
 
 			// Typed provenance: a stamped ext-host round trip is a duplicate of
 			// the raw `$executeCommand` the stock renderer already ran over the
-			// native MessagePort relay. Settle Mountain's pending request with a
-			// neutral `null` and do not execute it a second time. Stamped Wind /
-			// Mountain / Test / Native frames (and unstamped legacy frames, which
-			// keep the historical behavior) are executed here exactly once.
-			const Resolved = ResolveOrigin(RawPayload);
-
+			// native MessagePort relay. Drop it without fabricating a result:
+			// the stock renderer owns the real command result and settles the
+			// request through the shared reply routing. Stamped Wind / Mountain /
+			// Test / Native frames (and unstamped legacy frames, which keep the
+			// historical behavior) are executed here exactly once.
 			if (
 				SkyCommandsAdapter.NativeExtensionHostOwns() &&
-				Resolved.Provenance === "stamped" &&
-				Resolved.Origin === Origin.ExtHost
+				IsStampedExtHostEffect(RawPayload)
 			) {
-				if (RequestIdentifier) {
-					void ResolveUIRequest(RequestIdentifier, null);
-				}
-
 				return;
 			}
 

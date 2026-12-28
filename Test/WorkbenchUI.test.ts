@@ -445,9 +445,7 @@ describe("Sky workbench UI wiring", () => {
 			"TelemetryEvents.MarkBrowserProxyWorkbenchError",
 		);
 
-		expect(WorkbenchSource).toContain(
-			"TelemetryAttributes.Available",
-		);
+		expect(WorkbenchSource).toContain("TelemetryAttributes.Available");
 	});
 
 	it("installer depth covers multi-glob search and OutputHide", () => {

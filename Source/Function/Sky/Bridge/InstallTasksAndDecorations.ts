@@ -302,14 +302,6 @@ export default async (Dependencies: {
 
 				"cel:documents:renamed",
 
-				"cel:scm:group-changed",
-
-				"cel:scm:provider:changed",
-
-				"cel:scm:provider:added",
-
-				"cel:scm:provider:removed",
-
 				"cel:extensions:installed",
 
 				"cel:extensions:uninstalled",

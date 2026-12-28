@@ -7,7 +7,7 @@
 // Authored policy: Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json
 // Schema: Land.SkyBridgeAdapters/1
 // Shapes: MainThreadDiagnosticsShape, MainThreadSCMShape, MainThreadLanguageFeaturesShape, MainThreadCommandsShape, MainThreadDiaglogsShape, MainThreadMessageServiceShape, MainThreadDecorationsShape, MainThreadTextEditorsShape, MainThreadBulkEditsShape, MainThreadDocumentsShape, MainThreadEditorTabsShape, MainThreadWorkspaceShape, MainThreadDebugServiceShape, MainThreadTestingShape, MainThreadTaskShape, MainThreadTerminalServiceShape, MainThreadWebviewPanelsShape, MainThreadWebviewsShape, MainThreadWebviewViewsShape, MainThreadCustomEditorsShape
-// Methods: 219; registration rows: 80
+// Methods: 225; registration rows: 80
 //
 // Every method row (parameters, return type, register/event flags, wire name,
 // owner) is derived from the Rest facts and the generated MainThreadProtocol
@@ -60,7 +60,7 @@ export const SkyBridgeAdaptersProvenance: SkyBridgeAdaptersProvenance = {
 	"FactsPath": "Target/Knowledge.redb#Upstream.VSCodeProtocol",
 	"ProtocolRowsPath": "Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 	"PolicyPath": "Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json",
-	"MethodCount": 219,
+	"MethodCount": 225,
 	"RegistrationCount": 80
 };
 
@@ -1073,6 +1073,84 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 			{ "Name": "options", "Type": "MainThreadDialogSaveOptions", "Optional": true, "Rest": false }
 		],
 		"ReturnType": "Promise<UriComponents | undefined>"
+	},
+	"MainThreadQuickOpenShape/$createOrUpdate": {
+		"Shape": "MainThreadQuickOpenShape",
+		"Method": "$createOrUpdate",
+		"Wire": "createOrUpdate",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "params", "Type": "TransferQuickInput", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadQuickOpenShape/$dispose": {
+		"Shape": "MainThreadQuickOpenShape",
+		"Method": "$dispose",
+		"Wire": "MainThreadQuickOpenShape.dispose",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "number", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadQuickOpenShape/$input": {
+		"Shape": "MainThreadQuickOpenShape",
+		"Method": "$input",
+		"Wire": "input",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "options", "Type": "IInputBoxOptions | undefined", "Optional": false, "Rest": false },
+			{ "Name": "validateInput", "Type": "boolean", "Optional": false, "Rest": false },
+			{ "Name": "token", "Type": "CancellationToken", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<string | undefined>"
+	},
+	"MainThreadQuickOpenShape/$setError": {
+		"Shape": "MainThreadQuickOpenShape",
+		"Method": "$setError",
+		"Wire": "setError",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "instance", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "error", "Type": "Error", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadQuickOpenShape/$setItems": {
+		"Shape": "MainThreadQuickOpenShape",
+		"Method": "$setItems",
+		"Wire": "setItems",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "instance", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "items", "Type": "TransferQuickPickItemOrSeparator[]", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadQuickOpenShape/$show": {
+		"Shape": "MainThreadQuickOpenShape",
+		"Method": "$show",
+		"Wire": "MainThreadQuickOpenShape.show",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "instance", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "quickInput.IPickOptions<TransferQuickPickItem>", "Optional": false, "Rest": false },
+			{ "Name": "token", "Type": "CancellationToken", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<number | number[] | undefined>"
 	},
 	"MainThreadMessageServiceShape/$showMessage": {
 		"Shape": "MainThreadMessageServiceShape",
@@ -4769,8 +4847,7 @@ export const SkyDialogsStockOwnsExtHost: boolean = true;
 export const SkyDialogsNativeExtensionHostOwns = (): boolean => SkyDialogsStockOwnsExtHost && IsNativeExtensionHostRPC();
 
 export const SkyDialogsAdapter = {
-	Shape: "MainThreadDiaglogsShape",
-	Shapes: ["MainThreadDiaglogsShape"],
+	Shapes: ["MainThreadDiaglogsShape", "MainThreadQuickOpenShape"],
 	Owner: "StockRenderer",
 	StockOwnsExtHost: SkyDialogsStockOwnsExtHost,
 	NativeExtensionHostOwns: SkyDialogsNativeExtensionHostOwns,
@@ -4989,4 +5066,3 @@ export const SkyWebViewAdapter = {
 	Channels: SkyWebViewChannels,
 	ShouldProject: SkyWebViewShouldProject
 } as const;
-

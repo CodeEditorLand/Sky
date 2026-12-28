@@ -62,8 +62,9 @@ type Handler = (Payload: any) => void;
  * controllers, diffs and runs in `ITestService`. Sky keeps `cel:tests:*` DOM
  * events and Mountain-native profile/callback paths, but does not register a
  * second controller or publish the same diff/run state. The yield decision is
- * the generated `SkyTestingAdapter.StockOwnsExtHost` policy consequence of the
- * ownership rows.
+ * the generated `SkyTestingAdapter.NativeExtensionHostOwns()` policy
+ * consequence of the ownership rows (runtime native-RPC gate; non-native
+ * shells keep the Sky controller/diff path).
  */
 
 /** Controller ids already handed to the workbench `ITestService`. */
@@ -638,7 +639,7 @@ const RegisterController = (
 
 	Capabilities?: number,
 ): void => {
-	if (SkyTestingAdapter.StockOwnsExtHost) return;
+	if (SkyTestingAdapter.NativeExtensionHostOwns()) return;
 
 	const Svc = GetTestService();
 
@@ -874,7 +875,7 @@ const StableJSON = (Value: any): any => {
 
 /** Publish one ext-host test diff batch to the workbench `ITestService`. */
 const PublishTestDiff = (ControllerID: string, Diff: unknown): void => {
-	if (SkyTestingAdapter.StockOwnsExtHost) return;
+	if (SkyTestingAdapter.NativeExtensionHostOwns()) return;
 
 	const Svc = GetTestService();
 
@@ -2480,8 +2481,9 @@ export default async (Dependencies: {
 
 				try {
 					Response = await CocoonRequest("test.poll", {
-						timeoutMs: ResolveOperationClass("Rpc.Request")
-							.TimeoutMilliseconds,
+						timeoutMs:
+							ResolveOperationClass("Rpc.Request")
+								.TimeoutMilliseconds,
 					});
 				} catch {
 					Response = undefined;
@@ -2560,6 +2562,7 @@ export default async (Dependencies: {
 
 				await Sleep(
 					SystemClock,
+
 					ResolveOperationClass("Bridge.ServiceReadiness.Retry")
 						.RetryMilliseconds,
 				);

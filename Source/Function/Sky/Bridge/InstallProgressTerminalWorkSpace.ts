@@ -288,11 +288,10 @@ interface TerminalProfileServiceLike {
  * quick-fix providers and shell-integration forwarding. Sky keeps the DOM
  * `cel:terminal:*` relays and Mountain-native default profile path, but does
  * not create a second workbench terminal instance or provider. The yield
- * decision is the generated `SkyTerminalAdapter.StockOwnsExtHost` policy
- * consequence of the ownership rows.
+ * decision is the generated `SkyTerminalAdapter.NativeExtensionHostOwns()`
+ * policy consequence of the ownership rows (runtime native-RPC gate;
+ * non-native shells keep the Sky terminal path).
  */
-const NativeTerminalStockOwnsExtHost = SkyTerminalAdapter.StockOwnsExtHost;
-
 export default async (Dependencies: {
 	Register: (
 		Channel: string,
@@ -836,7 +835,7 @@ export default async (Dependencies: {
 	 * DTOs to workbench links whose `activate` sends `$activateLink`.
 	 */
 	const RegisterTerminalLinkProvider = (): void => {
-		if (NativeTerminalStockOwnsExtHost) return;
+		if (SkyTerminalAdapter.NativeExtensionHostOwns()) return;
 
 		try {
 			const Service = (globalThis as any).__CEL_SERVICES__
@@ -953,7 +952,7 @@ export default async (Dependencies: {
 
 		triggerCharacters?: unknown;
 	}): void => {
-		if (NativeTerminalStockOwnsExtHost) return;
+		if (SkyTerminalAdapter.NativeExtensionHostOwns()) return;
 
 		const Key = `completion:${Entry.providerId}`;
 
@@ -1127,7 +1126,7 @@ export default async (Dependencies: {
 
 		extensionId?: string;
 	}): void => {
-		if (NativeTerminalStockOwnsExtHost) return;
+		if (SkyTerminalAdapter.NativeExtensionHostOwns()) return;
 
 		const Key = `quickFix:${Entry.providerId}`;
 
@@ -1289,7 +1288,7 @@ export default async (Dependencies: {
 
 		extensionId?: string;
 	}): void => {
-		if (NativeTerminalStockOwnsExtHost) return;
+		if (SkyTerminalAdapter.NativeExtensionHostOwns()) return;
 
 		const Key = `profile:${Entry.providerId}`;
 
@@ -1379,7 +1378,7 @@ export default async (Dependencies: {
 
 		title?: string;
 	}): void => {
-		if (NativeTerminalStockOwnsExtHost) return;
+		if (SkyTerminalAdapter.NativeExtensionHostOwns()) return;
 
 		const Key = `profile:${Entry.providerId}`;
 
@@ -2193,7 +2192,7 @@ export default async (Dependencies: {
 
 		IsExtensionPTY: boolean,
 	): void => {
-		if (NativeTerminalStockOwnsExtHost) return;
+		if (SkyTerminalAdapter.NativeExtensionHostOwns()) return;
 
 		try {
 			const TerminalSvc = (globalThis as any).__CEL_SERVICES__
@@ -2746,7 +2745,7 @@ export default async (Dependencies: {
 	await Register(SkyEvent.TerminalData, (Raw: unknown) => {
 		const { id, data } = Raw as { id: number; data?: string };
 
-		if (NativeTerminalStockOwnsExtHost) {
+		if (SkyTerminalAdapter.NativeExtensionHostOwns()) {
 			// Keep the DOM diagnostic relay; the stock terminal owns output
 			// painting and shell-integration reverse callbacks.
 			TerminalDispatch("cel:terminal:data")({ data, id });
@@ -2831,7 +2830,14 @@ export default async (Dependencies: {
 		}
 
 		try {
-			if (Instance?.shellLaunchConfig?.customPtyImplementation) {
+			// Under native RPC the stock `MainThreadTerminalService` owns the
+			// workbench terminal instance lifecycle; Sky keeps the DOM relay
+			// and its local bookkeeping but must not dispose the same instance
+			// a second time.
+			if (
+				!SkyTerminalAdapter.NativeExtensionHostOwns() &&
+				Instance?.shellLaunchConfig?.customPtyImplementation
+			) {
 				ClosingTerminals.add(NumericID);
 
 				try {
@@ -2879,7 +2885,8 @@ export default async (Dependencies: {
 				);
 			} else if (
 				property.type === "title" &&
-				typeof property.value === "string"
+				typeof property.value === "string" &&
+				!SkyTerminalAdapter.NativeExtensionHostOwns()
 			) {
 				FindTerminalInstance(NumericID)?.rename?.(property.value);
 			}

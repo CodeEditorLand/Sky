@@ -691,71 +691,48 @@ export const SkyChannels = [
 	},
 	{
 		"Name": "sky://scm/command",
-		"EmittedFrom": ["Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/Fn.rs"],
+		"EmittedFrom": [],
 		"ListenedFromSky": false
 	},
 	{
 		"Name": "sky://scm/group/changed",
-		"EmittedFrom": ["Element/Mountain/Configuration/Source/Environment/Transport/SourceControlManagementProvider.rs"],
-		"ListenedFromSky": true
+		"EmittedFrom": [],
+		"ListenedFromSky": false
 	},
 	{
 		"Name": "sky://scm/provider/added",
-		"EmittedFrom": ["Element/Mountain/Configuration/Source/Environment/Transport/SourceControlManagementProvider.rs"],
-		"ListenedFromSky": true
+		"EmittedFrom": [],
+		"ListenedFromSky": false
 	},
 	{
 		"Name": "sky://scm/provider/changed",
-		"EmittedFrom": ["Element/Mountain/Configuration/Source/Environment/Transport/SourceControlManagementProvider.rs"],
-		"ListenedFromSky": true
+		"EmittedFrom": [],
+		"ListenedFromSky": false
 	},
 	{
 		"Name": "sky://scm/provider/removed",
-		"EmittedFrom": ["Element/Mountain/Configuration/Source/Environment/Transport/SourceControlManagementProvider.rs"],
-		"ListenedFromSky": true
+		"EmittedFrom": [],
+		"ListenedFromSky": false
 	},
 	{
 		"Name": "sky://scm/register",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/Fn.rs",
-			"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SCM/RegisterSCMProvider.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/SCM/RegisterSCMProvider.rs",
-			"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService/MountainVinegRPCService/Impl/ImplMountainService.rs"
-		],
-		"ListenedFromSky": true
+		"EmittedFrom": [],
+		"ListenedFromSky": false
 	},
 	{
 		"Name": "sky://scm/registerGroup",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/ReplaySCMGroups.rs",
-			"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SCM/RegisterSCMResourceGroup.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/SCM/RegisterSCMResourceGroup.rs",
-			"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService/MountainVinegRPCService/Impl/ImplMountainService.rs"
-		],
-		"ListenedFromSky": true
+		"EmittedFrom": [],
+		"ListenedFromSky": false
 	},
 	{
 		"Name": "sky://scm/unregister",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SCM/UnregisterSCMProvider.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/SCM/UnregisterSCMProvider.rs",
-			"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService/MountainVinegRPCService/Impl/ImplMountainService.rs"
-		],
-		"ListenedFromSky": true
+		"EmittedFrom": [],
+		"ListenedFromSky": false
 	},
 	{
 		"Name": "sky://scm/updateGroup",
-		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/Fn.rs",
-			"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/SCM/UpdateSCMGroup.rs",
-			"Element/Vine/Configuration/Source/Server/Notification/SCM/UpdateSCMGroup.rs",
-			"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/Dispatcher.rs",
-			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService/MountainVinegRPCService/Impl/ImplMountainService.rs"
-		],
-		"ListenedFromSky": true
+		"EmittedFrom": [],
+		"ListenedFromSky": false
 	},
 	{
 		"Name": "sky://search/progress",

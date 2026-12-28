@@ -33,6 +33,8 @@ import ToMountain from "./Diagnostic.js";
 
 import { OnServicesReady } from "./ServiceReadiness.js";
 
+import { ShouldYieldToStockRenderer } from "./StockEffect.js";
+
 import { ReviveURIOrValue } from "./URI.js";
 
 /**
@@ -466,9 +468,17 @@ export default async (Dependencies: {
 	await Register(SkyEvent.EditorApplyTextEdits, async (Payload: any) => {
 		// Stock renderer `MainThreadTextEditors` already applies the raw
 		// `$tryApplyEdits` / `$tryInsertSnippet` mutations under native RPC.
-		// Executing the same operations through `executeEdits` / `Model.applyEdits`
-		// a second time duplicates inserted text and corrupts version/undo state.
-		if (SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;
+		// A stamped ext-host duplicate would insert the text twice and corrupt
+		// version/undo state, so drop it. Mountain/Wind-origin and legacy
+		// unstamped frames still apply here with the real editor result.
+		if (
+			ShouldYieldToStockRenderer(
+				Payload,
+
+				SkyEditorOperationsAdapter.NativeExtensionHostOwns(),
+			)
+		)
+			return;
 
 		const Services: any = GetServices() as any;
 

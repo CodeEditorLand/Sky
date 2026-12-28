@@ -1420,8 +1420,8 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 
 	const MAX_WIRING_RETRIES = 40;
 
-	const WIRING_RETRY_DELAY_MS = ResolveOperationClass("Bridge.WiringRetry")
-		.RetryMilliseconds;
+	const WIRING_RETRY_DELAY_MS =
+		ResolveOperationClass("Bridge.WiringRetry").RetryMilliseconds;
 
 	let WiringRetriesLeft = MAX_WIRING_RETRIES;
 
@@ -1849,30 +1849,6 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			}),
 		),
 
-		// ---- SCM bridge (diagnostic only) ----
-		// Mountain emits `sky://scm/{register,unregister,updateGroup}` when
-		// extensions call `vscode.scm.createSourceControl(...)`, but the stock
-		// VS Code workbench's `ISCMService` is populated by its own in-process
-		// `MainThreadSCM.$registerSourceControl` path and never sees our
-		// events. Until we route Cocoon's SCM traffic into the workbench's
-		// service directly, subscribe here so the channels have a consumer
-		// and the `sky-emit` DevLog tag stops reporting "0 listeners" drops -
-		// the `cel:scm:*` CustomEvents fan out for any Sky-side component
-		// that wants to mirror SCM state in its own UI.
-		// Implementation in `Bridge/InstallSCM.ts`.
-		// The native Cocoon-backed MessagePort carries the renderer-side
-		// MainThread* proxies, but the ext host's SCM MainThread RPCs still
-		// travel through Mountain's gRPC Relay and reach Sky only as
-		// `sky://scm/*` events. Skipping this installer under
-		// `__LAND_EXTHOST_NATIVE_RPC__` left the workbench ISCMService with
-		// zero repositories (`scm.providerCount == 0`) even though Git opened
-		// the repository and Mountain retained its SCM commands. Always
-		// install the SCM bridge; its services-readiness gate queues payloads
-		// until `__CEL_SERVICES__.SCM` exists.
-		RunInstaller("InstallSCM", async () => {
-			await (await import("../InstallSCM.js")).default({ Register });
-		}),
-
 		// ---- Tests bridge ----
 		// Cocoon's `vscode.tests.createTestController(id, label)` keeps
 		// controller state in `Context.ExtensionRegistry`. When test runs
@@ -1956,8 +1932,6 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 					SkyEvent.ThemeChange,
 					SkyEvent.TreeViewDispose,
 					SkyEvent.TestRegistered,
-					SkyEvent.SCMProviderAdded,
-					SkyEvent.SCMProviderRemoved,
 					SkyEvent.DocumentsOpen,
 					SkyEvent.DocumentsSaved,
 					SkyEvent.OutputReveal,
@@ -2315,17 +2289,21 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 
 		WiringRetriesLeft -= 1;
 
-		WiringRetryTimer = ScheduleTimeout(SystemClock, () => {
-			WiringRetryTimer = undefined;
+		WiringRetryTimer = ScheduleTimeout(
+			SystemClock,
+			() => {
+				WiringRetryTimer = undefined;
 
-			void RetryFailedWiring().catch((RetryError) => {
-				ToMountain(
-					"sky-bridge",
+				void RetryFailedWiring().catch((RetryError) => {
+					ToMountain(
+						"sky-bridge",
 
-					`wiring retry failed: ${RetryError instanceof Error ? RetryError.message : String(RetryError)}`,
-				);
-			});
-		}, WIRING_RETRY_DELAY_MS);
+						`wiring retry failed: ${RetryError instanceof Error ? RetryError.message : String(RetryError)}`,
+					);
+				});
+			},
+			WIRING_RETRY_DELAY_MS,
+		);
 	};
 
 	Cleanups.push(() => {

@@ -484,8 +484,9 @@ function WebviewBuffersField(Payload: any): unknown {
  * providers in the workbench. Sky keeps `cel:webview:*` DOM relays and the
  * Mountain-native panel map, but does not open/register a second workbench
  * object for ext-host-originated flows. The yield decision is the generated
- * `SkyWebViewAdapter.StockOwnsExtHost` policy consequence of the ownership
- * rows.
+ * `SkyWebViewAdapter.NativeExtensionHostOwns()` policy consequence of the
+ * ownership rows (runtime native-RPC gate; non-native shells keep the Sky
+ * webview/custom-editor path).
  */
 
 export default async (Dependencies: {
@@ -727,7 +728,7 @@ export default async (Dependencies: {
 			)?.WebviewPanels;
 
 			if (
-				!SkyWebViewAdapter.StockOwnsExtHost &&
+				!SkyWebViewAdapter.NativeExtensionHostOwns() &&
 				ViewType &&
 				WebviewPanels &&
 				typeof WebviewPanels.openWebview === "function"
@@ -1463,11 +1464,12 @@ export default async (Dependencies: {
 
 			WebviewViewResolverDisposables.delete(ViewID);
 
-			const Disposable = SkyWebViewAdapter.StockOwnsExtHost
+			const Disposable = SkyWebViewAdapter.NativeExtensionHostOwns()
 				? undefined
 				: Services.WebviewViews.register(ViewID, {
 						resolve: async (
 							WebviewView: any,
+
 							_Cancellation: any,
 						) => {
 							// Stock `$registerWebviewViewProvider` has no handle yet:
@@ -1570,6 +1572,7 @@ export default async (Dependencies: {
 								) {
 									ReplayApplied = ApplyHTML(
 										WebviewView,
+
 										PendingHTML,
 									);
 								}
@@ -1592,6 +1595,7 @@ export default async (Dependencies: {
 							// calls don't paint into a dead view.
 							const Notify = (
 								Method: string,
+
 								NotifyPayload: any,
 							) => {
 								try {
@@ -2874,7 +2878,7 @@ export default async (Dependencies: {
 	await Register(SkyEvent.WebviewRegisterCustomEditor, (Payload: any) => {
 		Relay("cel:webview:registerCustomEditor", Payload);
 
-		if (SkyWebViewAdapter.StockOwnsExtHost) return;
+		if (SkyWebViewAdapter.NativeExtensionHostOwns()) return;
 
 		try {
 			const Services: any = (globalThis as any).__CEL_SERVICES__;
@@ -3579,7 +3583,7 @@ export default async (Dependencies: {
 	await Register("sky://webview/registerSerializer", (Payload: any) => {
 		Relay("cel:webview:registerSerializer", Payload);
 
-		if (SkyWebViewAdapter.StockOwnsExtHost) return;
+		if (SkyWebViewAdapter.NativeExtensionHostOwns()) return;
 
 		const ViewType = String(Payload?.viewType ?? "");
 

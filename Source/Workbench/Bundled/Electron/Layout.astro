@@ -117,7 +117,9 @@ const Disable = import.meta.env.Disable === "true";
 				console.error(
 					"[Bundled/Electron/Layout] Tauri IPC bridge never appeared on window.__TAURI_INTERNALS__ / __TAURI__.{core,}.invoke - every Mountain action (Open Folder, terminal, dialogs, lifecycle) will fail. Mountain's 8s phase fallback will paint the workbench but actions will be no-ops. Likely cause: tauri-runtime-wry / tauri-plugin-localhost mismatch with the loaded URL scheme.",
 				);
-				performance.mark(TelemetryEvents.MarkBundledElectronTauriMissing);
+				performance.mark(
+					TelemetryEvents.MarkBundledElectronTauriMissing,
+				);
 				return;
 			}
 			performance.mark(TelemetryEvents.MarkBundledElectronTauriResolved);
@@ -178,9 +180,13 @@ const Disable = import.meta.env.Disable === "true";
 				const { default: InstallSkyBridge } =
 					await import("../../../Function/Sky/Bridge/Function/InstallSkyBridge.js");
 				await InstallSkyBridge();
-				performance.mark(TelemetryEvents.MarkBundledElectronSkyBridgeInstalled);
+				performance.mark(
+					TelemetryEvents.MarkBundledElectronSkyBridgeInstalled,
+				);
 			} catch (Error) {
-				performance.mark(TelemetryEvents.MarkBundledElectronSkyBridgeError);
+				performance.mark(
+					TelemetryEvents.MarkBundledElectronSkyBridgeError,
+				);
 				// eslint-disable-next-line no-console
 				console.warn(
 					"[Bundled/Electron/Layout.astro] InstallSkyBridge failed:",
@@ -188,7 +194,9 @@ const Disable = import.meta.env.Disable === "true";
 				);
 			}
 		} else {
-			performance.mark(TelemetryEvents.MarkBundledElectronDisabledModeLoaded);
+			performance.mark(
+				TelemetryEvents.MarkBundledElectronDisabledModeLoaded,
+			);
 		}
 	</script>
 </Fragment>

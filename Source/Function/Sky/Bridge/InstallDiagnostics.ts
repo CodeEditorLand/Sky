@@ -169,6 +169,7 @@ export default async (Dependencies: {
 		if (
 			!SkyDiagnosticsAdapter.ShouldProject(
 				Decoded.Owner ?? "",
+
 				NativeExtensionHostOwnsDiagnostics,
 			)
 		) {

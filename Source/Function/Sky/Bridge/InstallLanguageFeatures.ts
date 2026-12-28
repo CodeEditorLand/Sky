@@ -3806,7 +3806,8 @@ export default async (Dependencies: {
 		for (const Row of SkyLanguageFeaturesAdapter.ProviderRows) {
 			const Provider = ProvidersByKey.get(Row.RegistryKey);
 
-			if (Provider) Register(LanguageFeatures?.[Row.RegistryKey], Provider);
+			if (Provider)
+				Register(LanguageFeatures?.[Row.RegistryKey], Provider);
 		}
 
 		RegisterProvider(

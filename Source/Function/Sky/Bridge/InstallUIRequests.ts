@@ -6,8 +6,8 @@
  * ## Contract
  *
  * - Default export `(Dependencies) -> Promise<void>` registers handlers for `SkyEvent.UIShowMessageRequest`, `SkyEvent.InputBoxShow` and `SkyEvent.QuickPickShow`, plus the literal hide wires `sky://quickpick/hide` and `sky://input-box/hide` (`SkyEvent.QuickPickHide` / `SkyEvent.InputBoxHide` in the catalog; the literals are used so the bridge still registers when the Wind `Target/` bundle predates the new enum entries). The show/hide pairs are the live Mountain channels (`sky://input-box/show`, `sky://quickpick/show`, `sky://input-box/hide`, `sky://quickpick/hide`) and replace the removed legacy `sky://ui/show-input-box-request` / `sky://ui/show-quick-pick-request` aliases. `UIShowMessageRequest` stays live because `UserInterfaceProvider` and `WindowUI` still emit it.
- * - Every request carrying a `RequestIdentifier` MUST be answered with `ResolveUIRequest(RequestIdentifier, Result)`; message requests resolve the clicked action title or `null` (Mountain maps the title to the ext host's numeric handle), input boxes resolve the entered string or `undefined`, quick picks resolve the selected item(s) or `null`.
- * - Show-message requests are normalized and dispatched by the shared `Notification.ts` path (`DispatchMessageRequest`): actions prefer `__CEL_SERVICES__.Notification.notify` with a 60 s null fallback, then fall back to `window.confirm`/`window.prompt`; requests without actions also use `__CEL_SERVICES__.Notification.notify` (with the normalized `source` and numeric severity) and resolve `null`, falling back to `ShowNotification` only when the service is unavailable. Actions may be plain titles or `{ title, isCloseAffordance }` objects and keep the offered order; the options may also be the bare action array. Clicking an `isCloseAffordance` action, or closing the notification without clicking, resolves `null` (the ext host's dismissed/`undefined` result).
+ * - Every non-duplicate request carrying a `RequestIdentifier` MUST be answered with `ResolveUIRequest(RequestIdentifier, Result)`; message requests resolve the clicked action title or `null` (Mountain maps the title to the ext host's numeric handle), input boxes resolve the entered string or `undefined`, quick picks resolve the selected item(s) or `null`. Under the generated `SkyMessagesAdapter`/`SkyDialogsAdapter.NativeExtensionHostOwns()` guards a stamped `extHost` message or quick-input request is a duplicate of the stock renderer's raw frame and is dropped without settling or fabricating a result; the stock renderer owns the real result.
+ * - Show-message requests are normalized and dispatched by the shared `Notification.ts` path (`DispatchMessageRequest`): actions prefer `__CEL_SERVICES__.Notification.notify` with a 60 s null fallback, then fall back to `window.confirm`/`window.prompt`; requests without actions also use `__CEL_SERVICES__.Notification.notify` (with the normalized `source` and numeric severity) and resolve `null`, falling back to `ShowNotification` only when the service is unavailable. Actions may be plain titles or `{ title, isCloseAffordance }` objects and keep the offered order; the options may also be the bare action array. Clicking an `isCloseAffordance` action, or closing the notification without clicking, resolves `null` (the ext host's dismissed/`undefined` result). The passive legacy shape is suppressed only when the generated native-RPC guard is active (Rest's `vscode:showInfoMessage` bridge owns it there); non-native shells keep `DispatchLegacyNotification`.
  * - Message options `detail`, `modal` and `title` are forwarded by the shared path: a `modal: true` message with the workbench `__CEL_SERVICES__.Dialog.prompt` service renders an `IDialogService.prompt` with the `detail` text and the offered buttons (the pressed title resolves back, `isCloseAffordance`/cancel resolves `null`); without the service it falls through to the notification path. A blank/missing message uses the detail as the body, else the generated-product fallback `<ProductNameLong> needs your attention.`; the detail is only attached as the secondary text when a non-empty message exists, so it is never shown twice. Blank action titles display `OK`/`Option N` while the original title still resolves back.
  * - Message options `useCustom` and `notificationId` are read from the merged options (camelCase/PascalCase, including a nested `options` object) by `Notification.ts`: `useCustom: true` adds `custom: true` to the modal `Dialog.prompt` (the only place upstream VS Code consumes it). `notificationId` is kept in `MessageActionPayload`/`ShowMessageRequest` typing and read by the shared reader, but is not attached to `INotificationService.notify`: the workbench notification service accepts neither `notificationId` nor `useCustom`, and upstream only passes `notificationId` to the allowlisted `extensionNotificationTelemetry` helper, which is not exposed through `__CEL_SERVICES__` (see Limits).
  * - Input-box requests prefer `__CEL_SERVICES__.QuickInput.createInputBox`, then fall back to `window.prompt`; the workbench widget receives `title`, `placeholder`/`placeHolder`, `prompt`, `value`, `valueSelection`, `password`/`isPassword` and `ignoreFocusOut`. Quick-pick requests prefer `createQuickPick`, then fall back to `Relay("cel:quickpick:show", ...)` with a 30 s timer and a `cel:quickpick:resolve` listener.
@@ -35,7 +35,10 @@ import {
 
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
 
-import { SkyMessagesAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+import {
+	SkyDialogsAdapter,
+	SkyMessagesAdapter,
+} from "../../../Generated/Bridge/SkyBridgeAdapters.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
 
@@ -47,6 +50,8 @@ import {
 	DispatchLegacyNotification,
 	DispatchMessageRequest,
 } from "./Notification.js";
+
+import { ShouldYieldToStockRenderer } from "./StockEffect.js";
 
 type InputBoxOptionsLike = InputBoxOptions & { placeholder?: string };
 
@@ -1077,8 +1082,9 @@ export default async (Dependencies: {
 
 				try {
 					Response = await CocoonRequest("quickInput.poll", {
-						timeoutMs: ResolveOperationClass("Rpc.Request")
-							.TimeoutMilliseconds,
+						timeoutMs:
+							ResolveOperationClass("Rpc.Request")
+								.TimeoutMilliseconds,
 					});
 				} catch {
 					Response = undefined;
@@ -1098,6 +1104,7 @@ export default async (Dependencies: {
 
 				await Sleep(
 					SystemClock,
+
 					ResolveOperationClass("Bridge.ServiceReadiness.Retry")
 						.RetryMilliseconds,
 				);
@@ -1120,12 +1127,18 @@ export default async (Dependencies: {
 
 		if (Raw?.RequestIdentifier) {
 			// Stock MainThreadMessageService already displays ext-host
-			// messages and dialogs from the raw reply relay. Resolve the
-			// Mountain round-trip without opening a second native dialog while
-			// the generated Messages ownership policy is stock-owned.
-			if (SkyMessagesAdapter.StockOwnsExtHost) {
-				void ResolveUIRequest(String(Raw.RequestIdentifier), null);
+			// messages and dialogs from the raw reply relay. Drop an ext-host
+			// duplicate without fabricating `null`: the stock renderer owns the
+			// real selected action and settles the request. Mountain-origin
+			// requests (stamped mountain/wind/test/native) execute here with the
+			// real user result.
+			if (
+				ShouldYieldToStockRenderer(
+					Raw,
 
+					SkyMessagesAdapter.NativeExtensionHostOwns(),
+				)
+			) {
 				return;
 			}
 
@@ -1135,7 +1148,7 @@ export default async (Dependencies: {
 		}
 
 		// Legacy passive shape - still used by telemetry / toast channels.
-		if (SkyMessagesAdapter.StockOwnsExtHost) {
+		if (SkyMessagesAdapter.NativeExtensionHostOwns()) {
 			return;
 		}
 
@@ -1164,6 +1177,17 @@ export default async (Dependencies: {
 				Envelope.RequestIdentifier ?? Envelope.nonce ?? Envelope.Nonce;
 
 			const Payload = Envelope.Payload;
+
+			if (
+				RequestIdentifier &&
+				ShouldYieldToStockRenderer(
+					Raw,
+
+					SkyDialogsAdapter.NativeExtensionHostOwns(),
+				)
+			) {
+				return;
+			}
 
 			if (!RequestIdentifier) {
 				const Session = (Payload ?? Raw) as Record<string, any>;
@@ -1353,6 +1377,17 @@ export default async (Dependencies: {
 
 				Payload?: Record<string, unknown>;
 			};
+
+			if (
+				RequestIdentifier &&
+				ShouldYieldToStockRenderer(
+					Raw,
+
+					SkyDialogsAdapter.NativeExtensionHostOwns(),
+				)
+			) {
+				return;
+			}
 
 			if (!RequestIdentifier) {
 				const Session = (Payload ?? Raw) as Record<string, any>;

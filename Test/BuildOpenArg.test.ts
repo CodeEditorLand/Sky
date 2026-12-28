@@ -76,10 +76,7 @@ describe("BuildOpenArg", () => {
 	});
 
 	it("keeps an unparseable URL or malformed percent escape as the original source", () => {
-		for (const Source of [
-			"file:///D:/bad%ZZ.ts",
-			"http://[invalid",
-		]) {
+		for (const Source of ["file:///D:/bad%ZZ.ts", "http://[invalid"]) {
 			expect(BuildOpenArg(() => null, Source)).toBe(Source);
 		}
 	});

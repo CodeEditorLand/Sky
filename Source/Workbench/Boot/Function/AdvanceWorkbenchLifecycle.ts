@@ -64,9 +64,11 @@ export default async (
 
 	ScheduleTimeout(
 		Clock,
+
 		() => {
 			void Advance(4);
 		},
+
 		1500,
 	);
 };

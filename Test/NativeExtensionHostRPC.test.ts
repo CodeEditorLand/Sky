@@ -113,16 +113,25 @@ describe("native extension-host RPC accessor", () => {
 
 		for (const Relative of [
 			"InstallCommands.ts",
+
 			"InstallSimpleRelays.ts",
+
 			"InstallTasksAndDecorations.ts",
+
 			"InstallDiagnostics.ts",
+
 			"InstallEditorAndOutput.ts",
+
 			"InstallEditorOperations.ts",
-			"InstallSCM.ts",
+
 			"InstallDebug.ts",
+
 			"InstallTests.ts",
+
 			"InstallTaskService.ts",
+
 			"InstallProgressTerminalWorkSpace.ts",
+
 			"InstallWebView.ts",
 		]) {
 			const Source = Read(Relative);

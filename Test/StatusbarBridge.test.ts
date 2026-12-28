@@ -39,7 +39,13 @@ const Install = async () => {
 	const Statusbar = {
 		addEntry: vi.fn(
 			(Entry: any, ID: string, Alignment: number, Priority?: number) => {
-				const Record: any = { Alignment, Entry, ID, Priority, disposed: false };
+				const Record: any = {
+					Alignment,
+					Entry,
+					ID,
+					Priority,
+					disposed: false,
+				};
 
 				Entries.push(Record);
 

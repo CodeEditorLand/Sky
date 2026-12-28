@@ -14,6 +14,7 @@
  * - `$(icon)` markers in message text are passed through unchanged; the workbench paints them through `renderLabelWithIcons`.
  */
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 import ToMountain from "./Diagnostic.js";
 
 /** One statusbar entry in workbench shape. */

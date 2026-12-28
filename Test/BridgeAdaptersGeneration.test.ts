@@ -74,42 +74,72 @@ const Read = (...Parts: string[]): string =>
 const Policy = JSON.parse(
 	Read(
 		"Element",
+
 		"Maintain",
+
 		"Configuration",
+
 		"Codegen",
+
 		"SkyBridgeAdaptersPolicy.json",
 	),
 ) as any;
 
 const ProtocolText = Read(
 	"Element",
+
 	"Cocoon",
+
 	"Source",
+
 	"Protocol",
+
 	"Generated",
+
 	"MainThreadProtocol.ts",
 );
 
 const Shapes = [
 	"MainThreadDiagnosticsShape",
+
 	"MainThreadSCMShape",
+
 	"MainThreadLanguageFeaturesShape",
+
 	"MainThreadCommandsShape",
+
 	"MainThreadDiaglogsShape",
+
+	"MainThreadQuickOpenShape",
+
 	"MainThreadMessageServiceShape",
+
 	"MainThreadDecorationsShape",
+
 	"MainThreadTextEditorsShape",
+
 	"MainThreadBulkEditsShape",
+
 	"MainThreadDocumentsShape",
+
 	"MainThreadEditorTabsShape",
+
 	"MainThreadWorkspaceShape",
+
 	"MainThreadDebugServiceShape",
+
 	"MainThreadTestingShape",
+
 	"MainThreadTaskShape",
+
 	"MainThreadTerminalServiceShape",
+
 	"MainThreadWebviewPanelsShape",
+
 	"MainThreadWebviewsShape",
+
 	"MainThreadWebviewViewsShape",
+
 	"MainThreadCustomEditorsShape",
 ] as const;
 
@@ -166,6 +196,7 @@ const ProtocolObjects = ParseProtocolObjects();
 const ProtocolRows = new Map<string, [string, string]>(
 	Object.entries(ProtocolObjects).map(([Key, Row]) => [
 		Key,
+
 		[Row.Owner, Row.Wire],
 	]),
 );
@@ -308,6 +339,7 @@ describe("Sky bridge adapter generation", () => {
 		const LanguageMethods = Object.fromEntries(
 			ShapeRows("MainThreadLanguageFeaturesShape").map((Row) => [
 				Row.Method,
+
 				Row,
 			]),
 		) as Record<string, any>;
@@ -338,18 +370,26 @@ describe("Sky bridge adapter generation", () => {
 
 		const Installer = Read(
 			"Element",
+
 			"Sky",
+
 			"Source",
+
 			"Function",
+
 			"Sky",
+
 			"Bridge",
+
 			"InstallLanguageFeatures.ts",
 		);
 
 		const Block = Installer.slice(
 			Installer.indexOf("const Providers: Array<"),
+
 			Installer.indexOf(
 				"\t];",
+
 				Installer.indexOf("const Providers: Array<"),
 			),
 		);
@@ -384,9 +424,9 @@ describe("Sky bridge adapter generation", () => {
 
 		expect(
 			SkyDiagnosticsAdapter.DecodeChanged({
-				changedURIs: [],
-
 				Owner: "eslint",
+
+				changedURIs: [],
 			}),
 		).toEqual({ ChangedURIs: [], Owner: "eslint" });
 
@@ -530,8 +570,8 @@ describe("Sky bridge adapter generation", () => {
 			Commands: SkyCommandsAdapter,
 			Debug: SkyDebugAdapter,
 			Decorations: SkyDecorationsAdapter,
-			Dialogs: SkyDialogsAdapter,
 			Diagnostics: SkyDiagnosticsAdapter,
+			Dialogs: SkyDialogsAdapter,
 			EditorAndOutput: SkyEditorAndOutputAdapter,
 			EditorOperations: SkyEditorOperationsAdapter,
 			LanguageFeatures: SkyLanguageFeaturesAdapter,
@@ -562,6 +602,7 @@ describe("Sky bridge adapter generation", () => {
 
 					expect(
 						ShapeRows(Shape).length,
+
 						`${Name} ${Shape}`,
 					).toBeGreaterThan(0);
 				}
@@ -582,10 +623,15 @@ describe("Sky bridge adapter generation", () => {
 	it("is wired into Maintain codegen and consumed by the migrated installers", () => {
 		const Generator = Read(
 			"Element",
+
 			"Maintain",
+
 			"Configuration",
+
 			"Source",
+
 			"Codegen",
+
 			"Generator.rs",
 		);
 
@@ -593,11 +639,17 @@ describe("Sky bridge adapter generation", () => {
 
 		const Verb = Read(
 			"Element",
+
 			"Maintain",
+
 			"Configuration",
+
 			"Source",
+
 			"Codegen",
+
 			"Engine",
+
 			"Verb.rs",
 		);
 
@@ -605,11 +657,17 @@ describe("Sky bridge adapter generation", () => {
 
 		const Run = Read(
 			"Element",
+
 			"Maintain",
+
 			"Configuration",
+
 			"Source",
+
 			"Codegen",
+
 			"Engine",
+
 			"Run.rs",
 		);
 
@@ -617,9 +675,13 @@ describe("Sky bridge adapter generation", () => {
 
 		const Registry = Read(
 			"Element",
+
 			"Maintain",
+
 			"Configuration",
+
 			"Source",
+
 			"Registry.rs",
 		);
 
@@ -633,12 +695,19 @@ describe("Sky bridge adapter generation", () => {
 
 		const Operations = Read(
 			"Element",
+
 			"Maintain",
+
 			"Configuration",
+
 			"Source",
+
 			"Codegen",
+
 			"Engine",
+
 			"All",
+
 			"Operations.rs",
 		);
 
@@ -648,11 +717,17 @@ describe("Sky bridge adapter generation", () => {
 
 		const Diagnostics = Read(
 			"Element",
+
 			"Sky",
+
 			"Source",
+
 			"Function",
+
 			"Sky",
+
 			"Bridge",
+
 			"InstallDiagnostics.ts",
 		);
 
@@ -672,41 +747,19 @@ describe("Sky bridge adapter generation", () => {
 
 		expect(Diagnostics).not.toContain("SkyEvent");
 
-		const SCM = Read(
-			"Element",
-			"Sky",
-			"Source",
-			"Function",
-			"Sky",
-			"Bridge",
-			"InstallSCM.ts",
-		);
-
-		expect(SCM).toContain("SkySCMAdapter.RegisterChannel");
-
-		expect(SCM).toContain("SkySCMAdapter.ProviderChangedChannel");
-
-		expect(SCM).toContain("DecodeBridgeEnvelope");
-
-		expect(SCM).toContain("new SkyBridgeHandleMap<number, any>()");
-
-		expect(SCM).not.toContain("const Unwrap =");
-
-		expect(SCM).not.toContain("new Map<number, CelSCMShim>()");
-
-		expect(SCM).not.toContain("NativeSCMProviderOwnsRepository = true");
-
-		expect(SCM).toContain("SkySCMAdapter.NativeExtensionHostOwns()");
-
-		expect(SCM).not.toContain("IsNativeExtensionHostRPC");
-
 		const LanguageFeatures = Read(
 			"Element",
+
 			"Sky",
+
 			"Source",
+
 			"Function",
+
 			"Sky",
+
 			"Bridge",
+
 			"InstallLanguageFeatures.ts",
 		);
 
@@ -723,12 +776,18 @@ describe("Sky bridge adapter generation", () => {
 		const Migrated: Array<[string, string]> = [
 			[
 				"InstallProgressTerminalWorkSpace.ts",
-				"SkyTerminalAdapter.StockOwnsExtHost",
+				"SkyTerminalAdapter.NativeExtensionHostOwns()",
 			],
-			["InstallDebug.ts", "SkyDebugAdapter.StockOwnsExtHost"],
-			["InstallTaskService.ts", "SkyTaskAdapter.StockOwnsExtHost"],
-			["InstallTests.ts", "SkyTestingAdapter.StockOwnsExtHost"],
-			["InstallWebView.ts", "SkyWebViewAdapter.StockOwnsExtHost"],
+			["InstallDebug.ts", "SkyDebugAdapter.NativeExtensionHostOwns()"],
+			[
+				"InstallTaskService.ts",
+				"SkyTaskAdapter.NativeExtensionHostOwns()",
+			],
+			["InstallTests.ts", "SkyTestingAdapter.NativeExtensionHostOwns()"],
+			[
+				"InstallWebView.ts",
+				"SkyWebViewAdapter.NativeExtensionHostOwns()",
+			],
 			[
 				"InstallCommands.ts",
 				"SkyCommandsAdapter.NativeExtensionHostOwns()",
@@ -753,19 +812,27 @@ describe("Sky bridge adapter generation", () => {
 				"InstallEditorOperations.ts",
 				"SkyEditorOperationsAdapter.NativeExtensionHostOwns()",
 			],
-			["InstallSCM.ts", "SkySCMAdapter.NativeExtensionHostOwns()"],
-			["InstallUIRequests.ts", "SkyMessagesAdapter.StockOwnsExtHost"],
-			["Notification.ts", "SkyMessagesAdapter.StockOwnsExtHost"],
+			[
+				"InstallUIRequests.ts",
+				"SkyMessagesAdapter.NativeExtensionHostOwns()",
+			],
+			["Notification.ts", "SkyMessagesAdapter.NativeExtensionHostOwns()"],
 		];
 
 		for (const [File, Generated] of Migrated) {
 			const Source = Read(
 				"Element",
+
 				"Sky",
+
 				"Source",
+
 				"Function",
+
 				"Sky",
+
 				"Bridge",
+
 				File,
 			);
 
@@ -779,9 +846,13 @@ describe("Sky bridge adapter generation", () => {
 
 			for (const Removed of [
 				"NativeDebugStockOwnsBreakpoints",
+
 				"NativeTaskStockOwnsExtHost",
+
 				"NativeTestStockOwnsExtHost",
+
 				"NativeWebviewStockOwnsExtHost",
+
 				"NativeExtensionHostOwnsCommandRegistry",
 			]) {
 				expect(Source, `${File} ${Removed}`).not.toContain(Removed);
@@ -811,6 +882,7 @@ describe("Sky bridge adapter generation", () => {
 				expect(
 					Row.Owner === "Split" &&
 						Row.SideEffect === "NonOverlapping",
+
 					Key,
 				).toBe(true);
 			}
@@ -825,8 +897,8 @@ describe("Sky bridge adapter generation", () => {
 			Commands: SkyCommandsAdapter,
 			Debug: SkyDebugAdapter,
 			Decorations: SkyDecorationsAdapter,
-			Dialogs: SkyDialogsAdapter,
 			Diagnostics: SkyDiagnosticsAdapter,
+			Dialogs: SkyDialogsAdapter,
 			EditorAndOutput: SkyEditorAndOutputAdapter,
 			EditorOperations: SkyEditorOperationsAdapter,
 			LanguageFeatures: SkyLanguageFeaturesAdapter,

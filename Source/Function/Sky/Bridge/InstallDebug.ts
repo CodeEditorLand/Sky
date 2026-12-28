@@ -350,7 +350,9 @@ const MatchData = (Bp: any, Record: BreakpointRecord): boolean => {
  * owns `IDebugService` breakpoint mutations. Sky keeps `cel:debug:*` DOM
  * relays and session/DAP notifications but must not add/remove the same
  * breakpoint a second time. The yield decision is the generated
- * `SkyDebugAdapter.StockOwnsExtHost` policy consequence of the ownership rows.
+ * `SkyDebugAdapter.NativeExtensionHostOwns()` policy consequence of the
+ * ownership rows (runtime native-RPC gate; non-native shells keep the Sky
+ * breakpoint model path).
  */
 
 export default async (Dependencies: {
@@ -370,7 +372,7 @@ export default async (Dependencies: {
 	await Register(SkyEvent.DebugAddBreakpoints, (Payload: any) => {
 		Relay("cel:debug:addBreakpoints", Payload);
 
-		if (SkyDebugAdapter.StockOwnsExtHost) return;
+		if (SkyDebugAdapter.NativeExtensionHostOwns()) return;
 
 		try {
 			const Services = GetServices();
@@ -516,7 +518,7 @@ export default async (Dependencies: {
 	await Register(SkyEvent.DebugRemoveBreakpoints, (Payload: any) => {
 		Relay("cel:debug:removeBreakpoints", Payload);
 
-		if (SkyDebugAdapter.StockOwnsExtHost) return;
+		if (SkyDebugAdapter.NativeExtensionHostOwns()) return;
 
 		try {
 			const Services = GetServices();

@@ -36,15 +36,23 @@ import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 /** Normalize one swallowed progress failure into a bounded Common diagnostic record. */
 const RecordProgressFailure = (
 	Failure: unknown,
+
 	Code: DiagnosticEventCode,
+
 	Source: string,
+
 	Policy?: string,
 ): void => {
-	RecordDiagnostic(Code, Failure instanceof Error ? Failure.message : String(Failure), {
-		FailureName: Failure instanceof Error ? Failure.name : typeof Failure,
-		Policy,
-		Source,
-	});
+	RecordDiagnostic(
+		Code,
+		Failure instanceof Error ? Failure.message : String(Failure),
+		{
+			FailureName:
+				Failure instanceof Error ? Failure.name : typeof Failure,
+			Policy,
+			Source,
+		},
+	);
 };
 
 /** VS Code `ProgressLocation` values: 1 = SourceControl, 10 = Window (status bar), 15 = Notification. */
@@ -85,7 +93,9 @@ export default (): {
 		} catch (Failure) {
 			RecordProgressFailure(
 				Failure,
+
 				DiagnosticEvent.ProgressResolveServiceFailed,
+
 				"Progress.ts:ResolveProgressService",
 			);
 
@@ -154,7 +164,9 @@ export default (): {
 							} catch (Failure) {
 								RecordProgressFailure(
 									Failure,
+
 									DiagnosticEvent.ProgressReportPendingFailed,
+
 									"Progress.ts:StartNativeProgress",
 								);
 							}
@@ -175,7 +187,9 @@ export default (): {
 			void Promise.resolve(Started).catch((Failure) => {
 				RecordProgressFailure(
 					Failure,
+
 					DiagnosticEvent.ProgressWithProgressFailed,
+
 					"Progress.ts:StartNativeProgress",
 				);
 
@@ -196,7 +210,9 @@ export default (): {
 		} catch (Failure) {
 			RecordProgressFailure(
 				Failure,
+
 				DiagnosticEvent.ProgressWithProgressFailed,
+
 				"Progress.ts:StartNativeProgress",
 			);
 
@@ -230,16 +246,22 @@ export default (): {
 			}).catch((Failure) => {
 				RecordProgressFailure(
 					Failure,
+
 					DiagnosticEvent.ProgressNotifyCancelFailed,
+
 					"Progress.ts:NotifyProgressCancel",
+
 					"cancel notification is best-effort; the progress still closes locally",
 				);
 			});
 		} catch (Failure) {
 			RecordProgressFailure(
 				Failure,
+
 				DiagnosticEvent.ProgressNotifyCancelFailed,
+
 				"Progress.ts:NotifyProgressCancel",
+
 				"cancel notification is best-effort; the progress still closes locally",
 			);
 		}
@@ -353,7 +375,9 @@ export default (): {
 			} catch (Failure) {
 				RecordProgressFailure(
 					Failure,
+
 					DiagnosticEvent.ProgressReportUpdateFailed,
+
 					"Progress.ts:Update",
 				);
 			}

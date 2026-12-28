@@ -48,7 +48,9 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 				? (Command, Args) => PhaseHost.Invoke(Command, Args)
 				: (TauriInvoke() ?? null);
 		if (!PhaseInvoke) {
-			performance.mark(TelemetryEvents.MarkMountainPhaseInvokeUnavailable);
+			performance.mark(
+				TelemetryEvents.MarkMountainPhaseInvokeUnavailable,
+			);
 			console.warn(
 				"[Mountain.astro] Tauri invoke not available; phase advance skipped",
 			);
@@ -141,7 +143,8 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 			// simultaneously.
 			setTimeout(() => {
 				Advance(4).then((Succeeded) => {
-					if (Succeeded) Mark(TelemetryEvents.MarkMountainPhaseEventually);
+					if (Succeeded)
+						Mark(TelemetryEvents.MarkMountainPhaseEventually);
 				});
 			}, 1500);
 		}

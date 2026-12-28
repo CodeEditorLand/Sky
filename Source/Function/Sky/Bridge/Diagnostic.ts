@@ -36,9 +36,12 @@ export default function ToMountain(
 					"diagnostic line was not delivered to Mountain",
 
 					{
-						Tag,
+						Error:
+							Error instanceof Error
+								? Error.message
+								: String(Error),
 
-						Error: Error instanceof Error ? Error.message : String(Error),
+						Tag,
 					},
 				);
 			},
@@ -50,9 +53,9 @@ export default function ToMountain(
 			"diagnostic line threw before delivery to Mountain",
 
 			{
-				Tag,
-
 				Error: Error instanceof Error ? Error.message : String(Error),
+
+				Tag,
 			},
 		);
 	}

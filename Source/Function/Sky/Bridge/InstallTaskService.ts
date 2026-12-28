@@ -63,8 +63,9 @@ type ServicesBag = Record<string, any>;
  * task-provider registration and custom-execution callbacks. Sky keeps the
  * workbench bootstrap/launch adapter for workbench-started tasks, but must not
  * forward a second custom-execution/lifecycle notification to Cocoon. The
- * yield decision is the generated `SkyTaskAdapter.StockOwnsExtHost` policy
- * consequence of the ownership rows.
+ * yield decision is the generated `SkyTaskAdapter.NativeExtensionHostOwns()`
+ * policy consequence of the ownership rows (runtime native-RPC gate;
+ * non-native shells keep the Sky custom-execution path).
  */
 
 const CocoonRequest = async (
@@ -85,7 +86,9 @@ const CocoonRequest = async (
 	} catch (Failure) {
 		RecordDiagnostic(
 			DiagnosticEvent.BridgeServiceCallFailed,
+
 			Failure instanceof Error ? Failure.message : String(Failure),
+
 			{
 				FailureName:
 					Failure instanceof Error ? Failure.name : typeof Failure,
@@ -116,7 +119,9 @@ const CocoonNotify = (Method: string, Payload: unknown): void => {
 		Result?.catch?.((Failure?: unknown) => {
 			RecordDiagnostic(
 				DiagnosticEvent.BridgeServiceCallFailed,
+
 				Failure instanceof Error ? Failure.message : String(Failure),
+
 				{
 					FailureName:
 						Failure instanceof Error
@@ -130,7 +135,9 @@ const CocoonNotify = (Method: string, Payload: unknown): void => {
 	} catch (Failure) {
 		RecordDiagnostic(
 			DiagnosticEvent.BridgeServiceCallFailed,
+
 			Failure instanceof Error ? Failure.message : String(Failure),
+
 			{
 				FailureName:
 					Failure instanceof Error ? Failure.name : typeof Failure,
@@ -812,7 +819,7 @@ const ReserveCustomExecution = (
 
 	Execution: () => any,
 ): TaskStart => {
-	if (SkyTaskAdapter.StockOwnsExtHost) {
+	if (SkyTaskAdapter.NativeExtensionHostOwns()) {
 		return { execution: Execution(), id: MintUUID() };
 	}
 
@@ -842,7 +849,7 @@ const EndCustomExecution = (
 
 	State: TaskLifecycleState,
 ): boolean => {
-	if (SkyTaskAdapter.StockOwnsExtHost) return false;
+	if (SkyTaskAdapter.NativeExtensionHostOwns()) return false;
 
 	const Starting = State.taskStarts.get(Task);
 
@@ -903,7 +910,7 @@ const ForwardTaskEvent = (
 
 	State: TaskLifecycleState,
 ): void => {
-	if (SkyTaskAdapter.StockOwnsExtHost) return;
+	if (SkyTaskAdapter.NativeExtensionHostOwns()) return;
 
 	try {
 		const Task = Event?.__task;
@@ -1112,8 +1119,9 @@ const SubscribeTaskLifecycle = (TaskSvc: any): void => {
 };
 
 /** Timeout for the problem-matcher ready gate when extension-point handlers never run. */
-const ProblemMatcherReadyTimeoutMs =
-	ResolveOperationClass("ProblemMatcher.Ready").TimeoutMilliseconds;
+const ProblemMatcherReadyTimeoutMs = ResolveOperationClass(
+	"ProblemMatcher.Ready",
+).TimeoutMilliseconds;
 
 /** Imports a runtime module URL without letting the Sky bundler resolve it at build time. */
 const ImportRuntimeModule = async (URL: string): Promise<any> => {
@@ -1207,6 +1215,7 @@ const ReleaseRegistryReady = (Registry: any, TaskSvc?: any): boolean => {
 			new Promise((Resolve) =>
 				ScheduleTimeout(
 					SystemClock,
+
 					() => Resolve(undefined),
 
 					ProblemMatcherReadyTimeoutMs,
@@ -1313,7 +1322,9 @@ const ScheduleTaskReconnectFallback = (TaskSvc: any): void => {
 
 		ScheduleTimeout(
 			SystemClock,
+
 			() => ForceTaskReconnected(TaskSvc),
+
 			ResolveOperationClass("ProblemMatcher.Ready").TimeoutMilliseconds,
 		);
 	} catch {

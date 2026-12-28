@@ -7,20 +7,20 @@
  *
  * - Registers handlers for `WindowCloseRequested`, `EditorOpenDocument`, `EditorSaveAll`, `WorkspaceSave`, `WorkspaceSaveAll`, `WorkspaceSaveAs`, `WorkSpaceApplyEdit`, `WindowShowTextDocument`, `EditorDiff`, `EditorApplyEdits`, and the `OutputCreate`/`OutputAppend`/`OutputClear`/`OutputReplace`/`OutputShow`/`OutputHide`/`OutputDispose` channels.
  * - `WindowCloseRequested` tries `workbench.action.closeActiveEditor` when a workbench exists and the active editor count is not `0`, otherwise invokes `nativeHost:closeWindow`.
- * - Round-trip channels carrying `RequestIdentifier` MUST call `ResolveUIRequest`: `WorkspaceSave` resolves the URI returned by `ITextFileService.save(URI)` (as a string) or `URIArg ?? null`, `WorkspaceSaveAll` resolves `true`, `WorkspaceSaveAs` resolves the target URI returned by `ITextFileService.saveAs(source)` (as a string) or `URIArg ?? null`, `WorkSpaceApplyEdit` resolves `true`/`false`, `WindowShowTextDocument` resolves `{ editorId, uri, viewColumn, preserveFocus }` or `null`, and `EditorDiff` resolves `{ viewColumn }` or `null`.
- * - `EditorOpenDocument` is wrapper-aware: it accepts Mountain's round-trip `{ RequestIdentifier, Payload }` envelope with `Payload = { uri, viewColumn }` (or `[uri, viewColumn]`) and the bare `{ uri, viewColumn }` object emitted by deep-link/workspace paths, and always calls `ResolveUIRequest` exactly once when a `RequestIdentifier` is present. It routes external schemes (`http`, `https`, `mailto`, `ftp`, `tel`, `callto`, `ssh`, `slack`, `teams`, `zoommtg`, `x-github-client`, `github-windows`, `vsls`, ...) through Mountain's `nativeHost:openExternal` and returns `true`/`false`, and routes `file`, `untitled` and other schemes through the renderer's `_workbench.open` with `BuildOpenArg(OpenDocumentTarget(uri))` (lifting `scheme:path` strings such as `untitled:Untitled-1` into URI components) and `[EditorGroupColumn, { preserveFocus: false }]` (1-based `viewColumn` converted to the 0-based column, active when absent), falling back to the partial `vscode.open` command when `_workbench.open` is unavailable; it resolves `true` after dispatching (or `false` when no URI/workbench exists). State machine: `OpenRequested` -> `Routed(External|Editor)` -> `Opened`/`Resolved`; a round-trip request can never be left pending by this handler.
+ * - Round-trip channels carrying `RequestIdentifier` answer non-duplicate requests through `ResolveUIRequest` with the real result: `WorkspaceSave` resolves the URI returned by `ITextFileService.save(URI)` (as a string) or `URIArg ?? null`, `WorkspaceSaveAll` resolves `true`, `WorkspaceSaveAs` resolves the target URI returned by `ITextFileService.saveAs(source)` (as a string) or `URIArg ?? null`, `WorkSpaceApplyEdit` resolves `true`/`false`, `WindowShowTextDocument` resolves `{ editorId, uri, viewColumn, preserveFocus }` or `null`, and `EditorDiff` resolves `{ viewColumn }` or `null`. Under the generated `SkyEditorAndOutputAdapter.NativeExtensionHostOwns()` guard a stamped `extHost` frame is a duplicate of the stock renderer's raw frame and is dropped without fabricating a result (`StockEffect.ShouldYieldToStockRenderer`): the stock renderer owns the real result and settles the request. Stamped `wind`/`mountain`/`test`/`native` and unstamped legacy frames execute here.
+ * - `EditorOpenDocument` is wrapper-aware: it accepts Mountain's round-trip `{ RequestIdentifier, Payload }` envelope with `Payload = { uri, viewColumn }` (or `[uri, viewColumn]`) and the bare `{ uri, viewColumn }` object emitted by deep-link/workspace paths, and calls `ResolveUIRequest` exactly once when a `RequestIdentifier` is present, except for a stamped `extHost` duplicate or the legacy bare `preserveFocus` shape under the generated native-RPC guard (dropped without settling; the stock renderer owns the real open result). It routes external schemes (`http`, `https`, `mailto`, `ftp`, `tel`, `callto`, `ssh`, `slack`, `teams`, `zoommtg`, `x-github-client`, `github-windows`, `vsls`, ...) through Mountain's `nativeHost:openExternal` and returns `true`/`false`, and routes `file`, `untitled` and other schemes through the renderer's `_workbench.open` with `BuildOpenArg(OpenDocumentTarget(uri))` (lifting `scheme:path` strings such as `untitled:Untitled-1` into URI components) and `[EditorGroupColumn, { preserveFocus: false }]` (1-based `viewColumn` converted to the 0-based column, active when absent), falling back to the partial `vscode.open` command when `_workbench.open` is unavailable; it resolves `true` after dispatching (or `false` when no URI/workbench exists). State machine: `OpenRequested` -> `Routed(External|Editor)` -> `Opened`/`Resolved`; a non-duplicate round-trip request can never be left pending by this handler.
  * - `WindowShowTextDocument` accepts `{ RequestIdentifier, Payload }` with `Payload` either `{ uri, viewColumn, preserveFocus, selection, pinned, position, options }` or `[uri, options]` (the ext-host `TextDocumentShowOptions` shape), opens external schemes through `OpenExternalURI`, and otherwise calls the renderer's `_workbench.open` with `BuildOpenArg(OpenDocumentTarget(uri))` and `[EditorGroupColumn, options]` (0-based position from the 1-based `viewColumn`, `-2` = `Beside`, active when absent; `preserveFocus`, `pinned` and `selection` forwarded), falling back to the partial `vscode.open` command when `_workbench.open` is unavailable. It resolves `{ editorId, uri, viewColumn, preserveFocus }` after the command, where `editorId` is the workbench tab id `<groupId>~<editorId>-<typeId>-<uri>` when computable (`Protocol/Relay` maps the URI to the ext-host editor id), or `null` on failure/no URI. State machine: `OpenRequested` -> `EditorShown` -> `EditorIDReturned`.
  * - `WorkspaceSave` accepts a URI payload (a string, `{ uri }`/`{ external }`, a URIComponents object or a URI instance) and a notebook save payload `{ uri, bytes, versionId, viewType }` from Mountain's `MainThreadNotebooks` (`trySaveNotebook` serializes through `ExtHostNotebook$notebookToData`): when `bytes` is a base64 string it decodes them and writes through `IFileService.writeFile(URI.revive(uri), VSBuffer.wrap(bytes))`; otherwise it saves the requested resource through `ITextFileService.save(URI)` looked up as `TextFileService`, `textFileService` or `TextFile`. State machine: `SaveRequested` (payload URI) -> `TargetResolved` (workbench `URI`) -> `Saved` (`ITextFileService.save(URI)` result); the active-editor `workbench.action.files.save` fallback runs only when the payload carries no URI.
  * - `ApplyEntriesToModels(Entries) -> { Bulk, Applied }` normalizes grouped (`{ resource|uri, edits|textEdits }`), flat upstream (`{ resource, textEdit, versionId, metadata }` / `{ oldResource, newResource, options, metadata }`) and extHostTypes (`_type: 2`/`_type: 1`) entries into the flat upstream `ResourceTextEdit` / `ResourceFileEdit` shapes that `IBulkEditService.apply` accepts (preserving `versionId` and `metadata`, and file-operation `overwrite`/`ignoreIf*`/`recursive`/`copy`/`folder`/`skipTrashBin`/`maxSize` options), converting 0-based VS Code ranges (`_start._line`/`_start._character`) to 1-based Monaco ranges and expanding one grouped entry into one flat edit per text edit. Each incoming resource is hydrated through `__CEL_SERVICES__.URI` and resolved to the actual open model URI (exact string match first, then a canonical comparison that decodes the path and folds Windows drive-letter case) so the workbench's `toString()`-keyed model lookup hits; the fallback direct Monaco path uses the same resolved model and applies `Model.applyEdits`. `Applied` is `true` only when `BulkEdit.apply` reported `isApplied` (or resolved without a false result) or every fallback text entry applied to a model; a rejected `BulkEdit.apply`, a missing model, a version mismatch or an `isApplied: false` result yields `false`.
- * - `WorkSpaceApplyEdit` resolves `true` when every text edit was applied (or there were no text edits) and every workbench file operation succeeded, and `false` when a text edit or file operation failed; a malformed file-op entry with no URI is skipped. It applies through `ApplyEntriesToModels` in every mode, including native extension-host RPC: Cocoon relays `MainThreadBulkEdits` to Mountain, which emits `sky://workspace/applyEdit`, so resolving `true` before applying would lose extension edits.
+ * - `WorkSpaceApplyEdit` resolves `true` when every text edit was applied (or there were no text edits) and every workbench file operation succeeded, and `false` when a text edit or file operation failed; a malformed file-op entry with no URI is skipped. It applies through `ApplyEntriesToModels` for Mountain/Wind-origin and legacy unstamped frames, including native extension-host RPC; a stamped `extHost` duplicate of the stock `MainThreadBulkEdits` apply is dropped without resolving, so it is neither applied twice nor acknowledged with a fabricated success.
  * - `OutputCreate`, `OutputAppend`, `OutputReplace`, `OutputClear`, `OutputShow`, `OutputHide` and `OutputDispose` decode their payloads through the generated `OutputCreate`/`OutputAppend`/`OutputReplace`/`OutputClear`/`OutputShow`/`OutputHide`/`OutputDispose` DTO codecs from `@codeeditorland/common/Generated/Contract/CrossLanguage.js` (`Element/Common/TypeScript/Generated/Contract/CrossLanguage.ts`; canonical `{ channel, value }` and generated aliases for `text`/`name`/`handle`/`label`/`id`); the generated `OutputShowDTO` carries optional `preserveFocus`/`visible`. `OutputAppend` appends to the in-memory `OutputChannels` map and forwards to `__CEL_SERVICES__.Output.getChannel(channel).append(text)`; `OutputReplace` and `OutputClear` update the map and call `replace`/`clear` when available; `OutputShow` prefers `Output.showChannel(channel, preserveFocus)` and falls back to `workbench.action.output.show`.
  * - `OutputHide` resolves the channel through the generated `OutputHideDTOCodec`; when it is the active output channel and the Output view is visible, it closes the view through `IViewsService.closeView("workbench.panel.output")` (the same effect as upstream `MainThreadOutputService.$close`), then relays `cel:output:hide`.
  * - `OutputHide` intentionally does not call a channel-hide API: upstream `MainThreadOutputService.$close` only closes the Output view when the hidden channel is active and visible, and `IOutputService` exposes no `hideChannel`; the channel and its buffer stay alive for a later reveal.
  *
  * ## Limits
  *
- * - `WorkSpaceApplyEdit` accepts grouped entries, flat upstream text/file edits, legacy typed file ops (`type = "create"|"rename"|"move"|"copy"|"delete"`) and extHostTypes `_type = 2`/`_type = 1` entries, preserving `versionId`/`metadata` on text batches. File operations are awaited one by one: create/rename/delete are sent to `Channel.FileWriteFile`/`Channel.FileRename`/`Channel.FileDelete` (a rejected invoke marks the edit failed and the resolve becomes `false`; a file op whose URI field is missing is skipped without marking failure), and copy (no Mountain copy channel) routes through `ApplyEntriesToModels` as a `ResourceFileEdit` to `IBulkEditService.apply`. Text edits and file operations from `_edits` are applied in ext-host order as contiguous text batches separated by file operations, so a `WorkspaceEdit` that mixes `IBulkEditService.apply` text edits with create/rename/delete operations applies both and resolves `true` only when every text batch and file operation succeeded; legacy `fileEdits` are appended after the `_edits` stream. `EditorApplyEdits` awaits `ApplyEntriesToModels` in every mode, including native extension-host RPC, and accepts both grouped `{ edits: [...] }` entries and Mountain's `{ uri, edits: [rawTextEdit] }` shape.
- * - `WorkspaceSaveAs` resolves the requested payload URI into the workbench `URI` and calls `ITextFileService.saveAs(source)` (the compiled `saveAs(source, target?, options?)` shape) when the service and `URI` are present; it never falls back to `workbench.action.files.saveAs` when a URI was requested, because that command acts on the active editor and ignores the requested URI. State machine: `SaveRequested` (payload URI) -> `TargetResolved` (source workbench `URI`) -> `Saved` (target URI returned by `saveAs`); the active-editor fallback runs only when the payload carries no URI. When `saveAs` returns `undefined` (cancelled) or the service is unavailable, the resolve carries `URIArg` and no other file is saved.
+ * - `WorkSpaceApplyEdit` accepts grouped entries, flat upstream text/file edits, legacy typed file ops (`type = "create"|"rename"|"move"|"copy"|"delete"`) and extHostTypes `_type = 2`/`_type = 1` entries, preserving `versionId`/`metadata` on text batches. File operations are awaited one by one: create/rename/delete are sent to `Channel.FileWriteFile`/`Channel.FileRename`/`Channel.FileDelete` (a rejected invoke marks the edit failed and the resolve becomes `false`; a file op whose URI field is missing is skipped without marking failure), and copy (no Mountain copy channel) routes through `ApplyEntriesToModels` as a `ResourceFileEdit` to `IBulkEditService.apply`. Text edits and file operations from `_edits` are applied in ext-host order as contiguous text batches separated by file operations, so a `WorkspaceEdit` that mixes `IBulkEditService.apply` text edits with create/rename/delete operations applies both and resolves `true` only when every text batch and file operation succeeded; legacy `fileEdits` are appended after the `_edits` stream. `EditorApplyEdits` awaits `ApplyEntriesToModels` for Mountain/Wind-origin and legacy unstamped frames, including native extension-host RPC, and accepts both grouped `{ edits: [...] }` entries and Mountain's `{ uri, edits: [rawTextEdit] }` shape; a stamped `extHost` duplicate of the stock `$tryApplyEdits` mutation is dropped so the same entries are not applied twice.
+ * - `WorkspaceSaveAs` resolves the requested payload URI into the workbench `URI` and calls `ITextFileService.saveAs(source)` (the compiled `saveAs(source, target?, options?)` shape) when the service and `URI` are present; it never falls back to `workbench.action.files.saveAs` when a URI was requested, because that command acts on the active editor and ignores the requested URI. State machine: `SaveRequested` (payload URI) -> `TargetResolved` (source workbench `URI`) -> `Saved` (target URI returned by `saveAs`); the active-editor fallback runs only when the payload carries no URI. When `saveAs` returns `undefined` (cancelled) or the service is unavailable, the resolve carries `URIArg` and no other file is saved. `WorkspaceSave`, `WorkspaceSaveAll` and `WorkspaceSaveAs` drop a stamped `extHost` duplicate under the generated native-RPC guard without saving or resolving a second time.
  * - `OutputDispose` removes the in-memory map entry and disposes the live `IOutputService` channel when the exposed channel object has `dispose()`.
  * - `OutputHide` does not dispose or clear the channel; its content stays in the in-memory map and the live channel. When `IOutputService`/`IViewsService` are not exposed it only relays `cel:output:hide`; when the view is already closed or another channel is active it leaves the view alone and only relays the event.
  * - Handler errors are logged through `ToMountain` and swallowed; output service calls are wrapped in `try`/`catch`.
@@ -28,12 +28,9 @@
  */
 import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
 
-import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+import { IsExternalOpenScheme } from "@codeeditorland/common/Generated/URISchemeRegistry.js";
 
-import {
-	Origin,
-	ResolveOrigin,
-} from "@codeeditorland/common/Target/Function/Origin.js";
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
@@ -55,6 +52,8 @@ import { SkyEditorAndOutputAdapter } from "../../../Generated/Bridge/SkyBridgeAd
 import { Relay } from "./Relay.js";
 
 import { CreateServiceGate } from "./ServiceReadiness.js";
+
+import { ShouldYieldToStockRenderer } from "./StockEffect.js";
 
 /** Invokes a Mountain IPC command. */
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
@@ -943,40 +942,8 @@ export default async (Dependencies: {
 	// round-trip and the fire-and-forget deep-link/workspace emitters. External
 	// schemes go to the OS opener through Mountain's `nativeHost:openExternal`;
 	// `file`, `untitled` and other schemes open in the workbench. State machine:
-	// OpenRequested -> Routed(External|Editor) -> Opened/Resolved.
-	// Keep in sync with `IsExternalOpenScheme` in
-	// `Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI/OpenUri/IsExternalOpenScheme.rs`.
-	const EditorOpenExternalSchemes = new Set([
-		"http",
-
-		"https",
-
-		"mailto",
-
-		"ftp",
-
-		"ftps",
-
-		"tel",
-
-		"callto",
-
-		"sms",
-
-		"ssh",
-
-		"slack",
-
-		"teams",
-
-		"zoommtg",
-
-		"x-github-client",
-
-		"github-windows",
-
-		"vsls",
-	]);
+	// OpenRequested -> Routed(External|Editor) -> Opened/Resolved. The external
+	// scheme set is owned by the generated URI-scheme registry.
 
 	/** Renders a URI-shaped value (string, URI components or `{ uri }` wrapper) as text. */
 	const OpenDocumentURIText = (Value: any): string => {
@@ -1120,29 +1087,30 @@ export default async (Dependencies: {
 
 		// Typed provenance: a stamped ext-host open is the duplicate of the raw
 		// `$openDocument` the stock renderer already handled over the native
-		// relay. Settle any round-trip request with a neutral `false` and never
-		// open it again. Wind / Mountain frames open here; unstamped legacy
-		// frames keep the historical `preserveFocus` shape fallback.
-		const OpenOrigin = ResolveOrigin(RawPayload);
+		// relay. Drop it without fabricating `false`: the stock renderer owns
+		// the real open result and settles the round trip. Wind / Mountain
+		// frames open here; unstamped legacy frames keep the historical
+		// `preserveFocus` shape fallback.
+		const LegacyPreserveFocusOpen =
+			typeof RawPayload?.RequestIdentifier !== "string" &&
+			RawPayload !== null &&
+			typeof RawPayload === "object" &&
+			!Array.isArray(RawPayload) &&
+			Object.prototype.hasOwnProperty.call(
+				RawPayload,
 
-		const IsDuplicateExtHostOpen =
-			OpenOrigin.Provenance === "stamped"
-				? OpenOrigin.Origin === Origin.ExtHost
-				: !RequestIdentifier &&
-					Payload !== null &&
-					typeof Payload === "object" &&
-					!Array.isArray(Payload) &&
-					Object.prototype.hasOwnProperty.call(
-						Payload,
-						"preserveFocus",
-					);
+				"preserveFocus",
+			);
 
 		if (
-			SkyEditorAndOutputAdapter.NativeExtensionHostOwns() &&
-			IsDuplicateExtHostOpen
-		) {
-			Resolve(false);
+			ShouldYieldToStockRenderer(
+				RawPayload,
 
+				SkyEditorAndOutputAdapter.NativeExtensionHostOwns(),
+			) ||
+			(SkyEditorAndOutputAdapter.NativeExtensionHostOwns() &&
+				LegacyPreserveFocusOpen)
+		) {
 			return;
 		}
 
@@ -1155,7 +1123,7 @@ export default async (Dependencies: {
 				return;
 			}
 
-			if (EditorOpenExternalSchemes.has(OpenDocumentScheme(URIString))) {
+			if (IsExternalOpenScheme(OpenDocumentScheme(URIString))) {
 				// Routed(External): the OS opener owns the URI; no editor tab.
 				const Opened = await OpenExternalURI(URIString);
 
@@ -1213,7 +1181,17 @@ export default async (Dependencies: {
 		}
 	});
 
-	await Register(SkyEvent.EditorSaveAll, () => {
+	await Register(SkyEvent.EditorSaveAll, (RawPayload: any) => {
+		if (
+			ShouldYieldToStockRenderer(
+				RawPayload,
+
+				SkyEditorAndOutputAdapter.NativeExtensionHostOwns(),
+			)
+		) {
+			return;
+		}
+
 		const Wb = GetWorkbench();
 
 		if (!Wb) return;
@@ -1319,7 +1297,24 @@ export default async (Dependencies: {
 	await Register(
 		SkyEvent.WorkspaceSave,
 
-		async ({ RequestIdentifier, Payload }: any) => {
+		async (RawPayload: any) => {
+			const RequestIdentifier =
+				typeof RawPayload?.RequestIdentifier === "string"
+					? RawPayload.RequestIdentifier
+					: undefined;
+
+			const Payload = RawPayload?.Payload ?? RawPayload;
+
+			if (
+				ShouldYieldToStockRenderer(
+					RawPayload,
+
+					SkyEditorAndOutputAdapter.NativeExtensionHostOwns(),
+				)
+			) {
+				return;
+			}
+
 			const URIArg = ExtractSaveURIArg(Payload);
 
 			const NotebookBytes =
@@ -1411,7 +1406,22 @@ export default async (Dependencies: {
 	await Register(
 		SkyEvent.WorkspaceSaveAll,
 
-		async ({ RequestIdentifier }: any) => {
+		async (RawPayload: any) => {
+			const RequestIdentifier =
+				typeof RawPayload?.RequestIdentifier === "string"
+					? RawPayload.RequestIdentifier
+					: undefined;
+
+			if (
+				ShouldYieldToStockRenderer(
+					RawPayload,
+
+					SkyEditorAndOutputAdapter.NativeExtensionHostOwns(),
+				)
+			) {
+				return;
+			}
+
 			try {
 				const Wb = GetWorkbench();
 
@@ -1439,7 +1449,24 @@ export default async (Dependencies: {
 	await Register(
 		SkyEvent.WorkspaceSaveAs,
 
-		async ({ RequestIdentifier, Payload }: any) => {
+		async (RawPayload: any) => {
+			const RequestIdentifier =
+				typeof RawPayload?.RequestIdentifier === "string"
+					? RawPayload.RequestIdentifier
+					: undefined;
+
+			const Payload = RawPayload?.Payload ?? RawPayload;
+
+			if (
+				ShouldYieldToStockRenderer(
+					RawPayload,
+
+					SkyEditorAndOutputAdapter.NativeExtensionHostOwns(),
+				)
+			) {
+				return;
+			}
+
 			const URIArg = ExtractSaveURIArg(Payload);
 
 			let Resolved: unknown = URIArg ?? null;
@@ -1499,12 +1526,27 @@ export default async (Dependencies: {
 	await Register(
 		SkyEvent.WorkSpaceApplyEdit,
 
-		async ({ RequestIdentifier, Payload }: any) => {
+		async (RawPayload: any) => {
+			const RequestIdentifier =
+				typeof RawPayload?.RequestIdentifier === "string"
+					? RawPayload.RequestIdentifier
+					: undefined;
+
+			const Payload = RawPayload?.Payload ?? RawPayload;
+
 			if (!RequestIdentifier) return;
 
-			if (SkyEditorAndOutputAdapter.NativeExtensionHostOwns()) {
-				void ResolveUIRequest(RequestIdentifier, true);
+			// Ext-host duplicate of the stock `MainThreadBulkEdits` apply:
+			// drop it without fabricating `true`. The stock renderer owns the
+			// real applied result and settles the round trip. Mountain/Wind
+			// requests apply here and resolve the real result.
+			if (
+				ShouldYieldToStockRenderer(
+					RawPayload,
 
+					SkyEditorAndOutputAdapter.NativeExtensionHostOwns(),
+				)
+			) {
 				return;
 			}
 
@@ -1955,12 +1997,16 @@ export default async (Dependencies: {
 			}
 		};
 
+		// Ext-host duplicate of the stock `MainThreadTextEditors.$tryShowTextDocument`:
+		// drop it without fabricating a partial editor result. The stock
+		// renderer owns the real editor id/selection and settles the round trip.
 		if (
-			SkyEditorAndOutputAdapter.NativeExtensionHostOwns() &&
-			RequestIdentifier
-		) {
-			Resolve({ uri: URIValue, viewColumn: ViewColumn });
+			ShouldYieldToStockRenderer(
+				RawPayload,
 
+				SkyEditorAndOutputAdapter.NativeExtensionHostOwns(),
+			)
+		) {
 			return;
 		}
 
@@ -2039,7 +2085,7 @@ export default async (Dependencies: {
 				return;
 			}
 
-			if (EditorOpenExternalSchemes.has(OpenDocumentScheme(URIString))) {
+			if (IsExternalOpenScheme(OpenDocumentScheme(URIString))) {
 				Resolve(
 					(await OpenExternalURI(URIString))
 						? { uri: URIString, viewColumn: ViewColumn }
@@ -2137,6 +2183,18 @@ export default async (Dependencies: {
 
 		const Payload = RawPayload?.Payload ?? RawPayload;
 
+		// Ext-host duplicate of the stock `vscode.diff` command execution:
+		// drop it without opening the diff twice; the stock renderer replies.
+		if (
+			ShouldYieldToStockRenderer(
+				RawPayload,
+
+				SkyEditorAndOutputAdapter.NativeExtensionHostOwns(),
+			)
+		) {
+			return;
+		}
+
 		// Payload is the raw positional-args array from the extension call.
 		// Mountain wraps it: { RequestIdentifier, Payload: [left, right, title?, opts?] }
 		// but may also arrive unwrapped as a bare array for fire-and-forget paths.
@@ -2197,7 +2255,18 @@ export default async (Dependencies: {
 	// (`tryApplyEdits`, `WorkspaceProvider` and legacy `ApplyEdit` emit raw
 	// edits with one top-level `uri`).
 	await Register(SkyEvent.EditorApplyEdits, async (Payload: any) => {
-		if (SkyEditorAndOutputAdapter.NativeExtensionHostOwns()) return;
+		// Fire-and-forget sibling of the stock `$tryApplyEdits` mutation: an
+		// ext-host duplicate must not apply the same entries a second time.
+		// Mountain/Wind-origin frames still apply here.
+		if (
+			ShouldYieldToStockRenderer(
+				Payload,
+
+				SkyEditorAndOutputAdapter.NativeExtensionHostOwns(),
+			)
+		) {
+			return;
+		}
 
 		const RawEdits: any[] = Array.isArray(Payload)
 			? Payload

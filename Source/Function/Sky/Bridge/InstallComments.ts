@@ -167,6 +167,8 @@
  */
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
+import { VSCodeNotebookCell } from "@codeeditorland/common/Generated/URISchemeRegistry.js";
+
 import { HostInvoke } from "../../Polyfill/Host.js";
 
 import ToMountain from "./Diagnostic.js";
@@ -963,7 +965,7 @@ const ControllerBridgeOf = (Controller: CommentControllerMirror): any => ({
 		// Notebook cell resources are served through `getNotebookComments`;
 		// upstream `MainThreadCommentController.getDocumentComments` returns no
 		// document threads and no commenting ranges for them either.
-		if (SchemeOf(Resource) === "vscode-notebook-cell") {
+		if (SchemeOf(Resource) === VSCodeNotebookCell) {
 			return {
 				commentingRanges: {
 					fileComments: false,
@@ -1011,7 +1013,7 @@ const ControllerBridgeOf = (Controller: CommentControllerMirror): any => ({
 	getNotebookComments: async (Resource: unknown) => {
 		const Threads: unknown[] = [];
 
-		if (SchemeOf(Resource) === "vscode-notebook-cell") {
+		if (SchemeOf(Resource) === VSCodeNotebookCell) {
 			const ResourceText = String(
 				(Resource as any)?.toString?.() ?? Resource ?? "",
 			);

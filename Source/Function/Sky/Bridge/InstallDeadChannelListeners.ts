@@ -451,8 +451,6 @@ export default async (Dependencies: {
 
 		[SkyEvent.StorageChanged, "cel:storage:changed"],
 
-		[SkyEvent.SCMGroupChanged, "cel:scm:group-changed"],
-
 		[SkyEvent.TaskCompleted, "cel:task:completed"],
 
 		[SkyEvent.TestPayload, "cel:test:payload"],

@@ -1,8 +1,3 @@
-import {
-	Origin,
-	ResolveOrigin,
-} from "@codeeditorland/common/Target/Function/Origin.js";
-
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { SkyDialogsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
@@ -17,7 +12,7 @@ import { SkyDialogsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.j
  * - `default(<Dependencies>) -> Promise<void>`: registers every channel in `Relays` and awaits each `Register` call.
  * - `MUST` re-dispatch each payload as a `cel:*` DOM `CustomEvent`; lifecycle phase changes are normalised to `{ phase: <number> }`.
  * - `NotificationShow` relays `cel:notification:show` and then delegates to the shared `Notification.ts` `DispatchNotificationShow`: `__CEL_SERVICES__.Notification.notify` with a numeric severity and normalized source, a modal payload rendered through `__CEL_SERVICES__.Dialog.prompt` with `options.detail` instead, and the shared DOM toast fallback when the workbench service is unavailable. A blank/missing message uses the detail as the body, else the generated-product fallback `<ProductNameLong> needs your attention.`; the detail is only attached as the secondary text when a non-empty message exists, so it is never shown twice. `LanguagesSetDocumentLanguage` calls `Monaco.editor.setModelLanguage`; `LanguageConfigure` calls `Monaco.languages.setLanguageConfiguration`.
- * - `DialogOpen` / `DialogSave` answer Mountain's `{ nonce, args }` (WindowUI) and `{ RequestIdentifier, Payload: { args } }` (UserInterfaceProvider) UI requests. They map the dialog options (`title`, `defaultUri`/`defaultPath`, `filters` map/array or `filterList`, `canSelectFiles`/`canSelectFolders`/`canSelectMany` or Electron `properties`, `openLabel`/`saveLabel`) onto the workbench `__CEL_SERVICES__.FileDialog.showOpenDialog` / `showSaveDialog` (or `FileDialogService`) and resolve the pending request with the chosen path array (or `[]`) and path string (or `null`). When the workbench service is unavailable or throws, they invoke `dialog:showOpenDialog` / `dialog:showSaveDialog` through `MountainIPCInvoke` with the normalized options; a failed invoke reports through `ToMountain` and still resolves the request so the caller never hangs.
+ * - `DialogOpen` / `DialogSave` answer Mountain's `{ nonce, args }` (WindowUI) and `{ RequestIdentifier, Payload: { args } }` (UserInterfaceProvider) UI requests. They map the dialog options (`title`, `defaultUri`/`defaultPath`, `filters` map/array or `filterList`, `canSelectFiles`/`canSelectFolders`/`canSelectMany` or Electron `properties`, `openLabel`/`saveLabel`) onto the workbench `__CEL_SERVICES__.FileDialog.showOpenDialog` / `showSaveDialog` (or `FileDialogService`) and resolve the pending request with the chosen path array (or `[]`) and path string (or `null`). Under the generated `SkyDialogsAdapter.NativeExtensionHostOwns()` guard a stamped `extHost` dialog is a duplicate of the stock `$showOpenDialog`/`$showSaveDialog` and is dropped without fabricating `[]`/`null`; the stock renderer owns the real user selection and settles the request. When the workbench service is unavailable or throws, they invoke `dialog:showOpenDialog` / `dialog:showSaveDialog` through `MountainIPCInvoke` with the normalized options; a failed invoke reports through `ToMountain` and still resolves the request so the caller never hangs.
  * - `TreeViewReveal` only relays `cel:tree-view:reveal`; `Bridge.ts` owns the `sky://tree-view/reveal` registration and opens the view, and `InstallTreeView` reveals the item from the DOM event.
  * - `NotificationProgressBegin`, `NotificationProgressUpdate` and `NotificationProgressEnd` are intentionally absent: `InstallProgressTerminalWorkSpace` owns those channels and routes them into the workbench progress handlers.
  * - `StatusBarSetMessage` is intentionally absent: `InstallStatusbar` owns it so the message renders through the workbench status bar and its auto-hide timer.
@@ -40,6 +35,8 @@ import ToMountain from "./Diagnostic.js";
 import { DispatchNotificationShow } from "./Notification.js";
 
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
+
+import { ShouldYieldToStockRenderer } from "./StockEffect.js";
 
 // Stock renderer `MainThreadDiaglogsShape` already opens the workbench file
 // dialog for the raw ext-host `$showOpenDialog` / `$showSaveDialog` frames
@@ -534,23 +531,18 @@ const DialogOpenHandler: Handler = (Payload: any): void => {
 
 	if (!RequestID) return;
 
-	// Typed provenance: a stamped ext-host dialog is the duplicate round trip
-	// of the raw `$showOpenDialog` the stock renderer already opened over the
-	// native relay, so only settle Mountain's pending request. Wind / Mountain
-	// frames run here; unstamped legacy frames keep the shape fallback.
-	const Resolved = ResolveOrigin(Payload);
-
-	const IsDuplicateExtHostDialog =
-		Resolved.Provenance === "stamped"
-			? Resolved.Origin === Origin.ExtHost
-			: typeof Payload?.RequestIdentifier === "string";
-
+	// Typed provenance: an ext-host dialog is the duplicate round trip of the
+	// raw `$showOpenDialog` the stock renderer already opened over the native
+	// relay. Drop it without fabricating `[]`: the stock renderer owns the real
+	// user selection and settles the request. Wind / Mountain frames run here;
+	// unstamped legacy frames keep the shape fallback.
 	if (
-		SkyDialogsAdapter.NativeExtensionHostOwns() &&
-		IsDuplicateExtHostDialog
-	) {
-		ResolveDialogRequest(RequestID, []);
+		ShouldYieldToStockRenderer(
+			Payload,
 
+			SkyDialogsAdapter.NativeExtensionHostOwns(),
+		)
+	) {
 		return;
 	}
 
@@ -597,19 +589,15 @@ const DialogSaveHandler: Handler = (Payload: any): void => {
 
 	if (!RequestID) return;
 
-	const Resolved = ResolveOrigin(Payload);
-
-	const IsDuplicateExtHostDialog =
-		Resolved.Provenance === "stamped"
-			? Resolved.Origin === Origin.ExtHost
-			: typeof Payload?.RequestIdentifier === "string";
-
+	// Ext-host duplicate of the stock `$showSaveDialog`: drop without
+	// fabricating `null`; the stock renderer owns the real user selection.
 	if (
-		SkyDialogsAdapter.NativeExtensionHostOwns() &&
-		IsDuplicateExtHostDialog
-	) {
-		ResolveDialogRequest(RequestID, null);
+		ShouldYieldToStockRenderer(
+			Payload,
 
+			SkyDialogsAdapter.NativeExtensionHostOwns(),
+		)
+	) {
 		return;
 	}
 

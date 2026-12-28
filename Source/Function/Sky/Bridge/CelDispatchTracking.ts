@@ -95,7 +95,9 @@ export default (
 				}).catch((Failure: unknown) => {
 					RecordDiagnostic(
 						DiagnosticEvent.BridgeDiagnosticDeliveryFailed,
+
 						"[CelDispatch] RenderDevLog delivery failed",
+
 						{
 							Error:
 								Failure instanceof Error
@@ -108,7 +110,9 @@ export default (
 			} catch (Failure) {
 				RecordDiagnostic(
 					DiagnosticEvent.BridgeDiagnosticDeliveryFailed,
+
 					`[CelDispatch] RenderDevLog failed: ${String(Failure)}`,
+
 					{
 						Error:
 							Failure instanceof Error

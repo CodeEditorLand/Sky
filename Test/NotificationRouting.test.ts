@@ -371,38 +371,6 @@ describe("debug breakpoint routing behavior", () => {
 });
 
 describe("legacy generic notification routing contracts", () => {
-	it("routes SCM notifications before the register_* language branch", () => {
-		for (const Method of [
-			"register_scm_provider",
-
-			"register_scm_resource_group",
-
-			"update_scm_group",
-
-			"unregister_scm_provider",
-		]) {
-			expect(Dispatcher, Method).toContain(`"${Method}" => {`);
-		}
-
-		expect(Dispatcher).toContain("SCM::RegisterSCMProvider::Fn");
-
-		expect(Dispatcher).toContain("SCM::RegisterSCMResourceGroup::Fn");
-
-		expect(Dispatcher).toContain("SCM::UpdateSCMGroup::Fn");
-
-		expect(Dispatcher).toContain("SCM::UnregisterSCMProvider::Fn");
-
-		const SCM = Dispatcher.indexOf('"register_scm_provider" => {');
-
-		const Language = Dispatcher.indexOf(
-			"if IsLanguageProviderNotification::Fn(Method)",
-		);
-
-		expect(SCM).toBeGreaterThanOrEqual(0);
-
-		expect(Language).toBeGreaterThan(SCM);
-	});
-
 	it("routes outputChannel.hide and output.reveal", () => {
 		expect(Dispatcher).toContain("SkyEmitHandlers");
 

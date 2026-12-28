@@ -65,65 +65,65 @@ graph TB
 
 ## Key Modules 🗺️
 
-| Path                                                              | Description                                                                                   |
-| :---------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
-| `Source/Shell/Variants.ts`                                        | Facade re-exporting the route-shell selection and table                                       |
-| `Source/Shell/RouteShell.ts`                                      | Shell table, selection order and page derivation over [Wind][Wind] 🍃's Route catalog         |
-| `Source/Shell/RouteShell/Value/Variants.ts`                       | The ten shell variant names                                                                   |
-| `Source/Shell/RouteShell/Value/ShellTable.ts`                     | Shell rows mapped onto [Wind][Wind] 🍃 route ids                                              |
-| `Source/Shell/RouteShell/Selection/Active.ts`                     | Resolves `Variant`, `LandRoute`, profile flags, else `Browser`                                |
-| `Source/Function/CSP.ts`                                          | Shared CSP table, builder and pre-built policy                                                |
-| `Source/Function/CSP/Value/ContentSecurityPolicyConfiguration.ts` | The single directive table                                                                    |
-| `Source/Function/CSP/Value/ContentSecurityPolicy.ts`              | The pre-built policy value                                                                    |
-| `Source/Function/CSP/Function/BuildContentSecurityPolicy.ts`      | Serialises the directive table into a header value                                            |
-| `Source/Function/Sky/Bridge.ts`                                   | `sky://` bridge router and renderer host exports                                              |
-| `Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts`         | Installs every `sky://` listener once, replays buffered events and owns the cleanup hook      |
-| `Source/Function/Sky/Bridge/Function/SelectRendererBridge.ts`     | Selects `TauriBridge`, `gRPCBridge` or `BrowserBridge` from [Wind][Wind] 🍃's route transport |
-| `Source/Function/Generated/SkyChannels.ts`                        | Generated channel table (182 `sky://` channels)                                               |
-| `@codeeditorland/common/Generated/ProductIdentity.js` (`Element/Common/TypeScript/Generated/ProductIdentity.ts`) | Generated product identity constants (single Common package; no Sky mirror) |
-| `Source/Function/RestBundle.ts`                                   | Build-time reader, validator and runtime mapper for `land.rest.bundle.v1`                     |
-| `Source/Function/Polyfill/Host.ts`                                | Host invoke accessor (`__LAND_HOST__`, falling back to Tauri)                                 |
-| `Source/Function/Polyfill/Tauri.ts`                               | Tauri invoke accessors and `MountainIPCInvoke` helpers                                        |
-| `Source/Function/Markup/Base.astro`                               | Base document markup                                                                          |
-| `Source/Function/Meta.astro`                                      | Shared metadata markup                                                                        |
-| `Source/Function/Shared.ts`                                       | `On` and `Bust` build-time helpers                                                            |
-| `Source/Function/Debug.ts`                                        | Build-time constants and output validation                                                    |
-| `Source/pages/index.astro`                                        | Default entry point; selects the shell and workbench layout                                   |
-| `Source/pages/[...Variant].astro`                                 | Variant-routed shell page                                                                     |
-| `Source/pages/Isolation.astro`                                    | Tauri isolation hook page                                                                     |
-| `Source/Shell/Browser.astro`                                      | Browser shell                                                                                 |
-| `Source/Shell/BrowserProxy.astro`                                 | Browser shell with service proxy                                                              |
-| `Source/Shell/Electron.astro`                                     | Electron-compatible shell                                                                     |
-| `Source/Shell/Mountain.astro`                                     | Tauri shell                                                                                   |
-| `Source/Shell/Node.astro`                                         | Node-hosted shell                                                                             |
-| `Source/Shell/Bundled/Browser.astro`                              | Bundled browser shell                                                                         |
-| `Source/Shell/Bundled/Electron.astro`                             | Bundled Electron shell                                                                        |
-| `Source/Shell/Bundled/Sessions.astro`                             | Bundled sessions shell                                                                        |
-| `Source/Shell/Bundled/Workbench.astro`                            | Bundled workbench shell                                                                       |
-| `Source/Shell/Mountain/WebviewHost.astro`                         | Tauri webview-host shell                                                                      |
-| `Source/Workbench/Browser.astro`                                  | Browser workbench component                                                                   |
-| `Source/Workbench/Default.astro`                                  | Base workbench entry                                                                          |
-| `Source/Workbench/Mountain.astro`                                 | [Mountain][Mountain] ⛰️ workbench component                                                   |
-| `Source/Workbench/Manifest.astro`                                 | Manifest-mode workbench shell                                                                 |
-| `Source/Workbench/NLS.astro`                                      | NLS preload                                                                                   |
-| `Source/Workbench/TelemetryBridge.astro`                          | Development-only OTLP loader                                                                  |
-| `Source/Workbench/BrowserTest.astro`                              | Browser workbench diagnostic page                                                             |
-| `Source/Workbench/Boot.ts`                                        | Shared boot helpers for the workbench layouts                                                 |
-| `Source/Workbench/BrowserProxy/Layout.astro`                      | Proxy layout                                                                                  |
-| `Source/Workbench/BrowserProxy/Workbench.ts`                      | Proxy workbench bootstrap                                                                     |
-| `Source/Workbench/BrowserProxy/Services/Proxy.ts`                 | [Mountain][Mountain] ⛰️ services proxy                                                        |
-| `Source/Workbench/Electron/Layout.astro`                          | Electron layout                                                                               |
-| `Source/Workbench/Electron/Bootstrap.ts`                          | Electron startup bootstrap                                                                    |
-| `Source/Workbench/Electron/Workbench.ts`                          | Electron workbench loader                                                                     |
-| `Source/Workbench/Electron/OTelBridge.ts`                         | OTLP bridge for the Electron shell                                                            |
-| `Source/Workbench/Electron/Traceparent/Bridge.ts`                 | W3C traceparent parse/build helpers                                                           |
-| `Source/Workbench/Electron/Wind/Preload.ts`                       | [Wind][Wind] 🍃 preload for the Electron workbench                                            |
-| `Source/Workbench/Electron/WorkerBundleImports.astro`             | Bundled worker-script imports                                                                 |
-| `Source/Workbench/Bundled/Browser/Layout.astro`                   | Bundled browser layout                                                                        |
-| `Source/Workbench/Bundled/Electron/Layout.astro`                  | Bundled Electron layout                                                                       |
-| `Source/Workbench/Bundled/Sessions/Layout.astro`                  | Bundled sessions layout                                                                       |
-| `Source/Workbench/Bundled/Workbench/Layout.astro`                 | Bundled workbench layout                                                                      |
-| `Source/Function/Sky/Bridge/Install*.ts`                          | 22 domain installers under `Source/Function/Sky/Bridge/`                                      |
+| Path                                                                                                             | Description                                                                                   |
+| :--------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
+| `Source/Shell/Variants.ts`                                                                                       | Facade re-exporting the route-shell selection and table                                       |
+| `Source/Shell/RouteShell.ts`                                                                                     | Shell table, selection order and page derivation over [Wind][Wind] 🍃's Route catalog         |
+| `Source/Shell/RouteShell/Value/Variants.ts`                                                                      | The ten shell variant names                                                                   |
+| `Source/Shell/RouteShell/Value/ShellTable.ts`                                                                    | Shell rows mapped onto [Wind][Wind] 🍃 route ids                                              |
+| `Source/Shell/RouteShell/Selection/Active.ts`                                                                    | Resolves `Variant`, `LandRoute`, profile flags, else `Browser`                                |
+| `Source/Function/CSP.ts`                                                                                         | Shared CSP table, builder and pre-built policy                                                |
+| `Source/Function/CSP/Value/ContentSecurityPolicyConfiguration.ts`                                                | The single directive table                                                                    |
+| `Source/Function/CSP/Value/ContentSecurityPolicy.ts`                                                             | The pre-built policy value                                                                    |
+| `Source/Function/CSP/Function/BuildContentSecurityPolicy.ts`                                                     | Serialises the directive table into a header value                                            |
+| `Source/Function/Sky/Bridge.ts`                                                                                  | `sky://` bridge router and renderer host exports                                              |
+| `Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts`                                                        | Installs every `sky://` listener once, replays buffered events and owns the cleanup hook      |
+| `Source/Function/Sky/Bridge/Function/SelectRendererBridge.ts`                                                    | Selects `TauriBridge`, `gRPCBridge` or `BrowserBridge` from [Wind][Wind] 🍃's route transport |
+| `Source/Function/Generated/SkyChannels.ts`                                                                       | Generated channel table (182 `sky://` channels)                                               |
+| `@codeeditorland/common/Generated/ProductIdentity.js` (`Element/Common/TypeScript/Generated/ProductIdentity.ts`) | Generated product identity constants (single Common package; no Sky mirror)                   |
+| `Source/Function/RestBundle.ts`                                                                                  | Build-time reader, validator and runtime mapper for `land.rest.bundle.v1`                     |
+| `Source/Function/Polyfill/Host.ts`                                                                               | Host invoke accessor (`__LAND_HOST__`, falling back to Tauri)                                 |
+| `Source/Function/Polyfill/Tauri.ts`                                                                              | Tauri invoke accessors and `MountainIPCInvoke` helpers                                        |
+| `Source/Function/Markup/Base.astro`                                                                              | Base document markup                                                                          |
+| `Source/Function/Meta.astro`                                                                                     | Shared metadata markup                                                                        |
+| `Source/Function/Shared.ts`                                                                                      | `On` and `Bust` build-time helpers                                                            |
+| `Source/Function/Debug.ts`                                                                                       | Build-time constants and output validation                                                    |
+| `Source/pages/index.astro`                                                                                       | Default entry point; selects the shell and workbench layout                                   |
+| `Source/pages/[...Variant].astro`                                                                                | Variant-routed shell page                                                                     |
+| `Source/pages/Isolation.astro`                                                                                   | Tauri isolation hook page                                                                     |
+| `Source/Shell/Browser.astro`                                                                                     | Browser shell                                                                                 |
+| `Source/Shell/BrowserProxy.astro`                                                                                | Browser shell with service proxy                                                              |
+| `Source/Shell/Electron.astro`                                                                                    | Electron-compatible shell                                                                     |
+| `Source/Shell/Mountain.astro`                                                                                    | Tauri shell                                                                                   |
+| `Source/Shell/Node.astro`                                                                                        | Node-hosted shell                                                                             |
+| `Source/Shell/Bundled/Browser.astro`                                                                             | Bundled browser shell                                                                         |
+| `Source/Shell/Bundled/Electron.astro`                                                                            | Bundled Electron shell                                                                        |
+| `Source/Shell/Bundled/Sessions.astro`                                                                            | Bundled sessions shell                                                                        |
+| `Source/Shell/Bundled/Workbench.astro`                                                                           | Bundled workbench shell                                                                       |
+| `Source/Shell/Mountain/WebviewHost.astro`                                                                        | Tauri webview-host shell                                                                      |
+| `Source/Workbench/Browser.astro`                                                                                 | Browser workbench component                                                                   |
+| `Source/Workbench/Default.astro`                                                                                 | Base workbench entry                                                                          |
+| `Source/Workbench/Mountain.astro`                                                                                | [Mountain][Mountain] ⛰️ workbench component                                                   |
+| `Source/Workbench/Manifest.astro`                                                                                | Manifest-mode workbench shell                                                                 |
+| `Source/Workbench/NLS.astro`                                                                                     | NLS preload                                                                                   |
+| `Source/Workbench/TelemetryBridge.astro`                                                                         | Development-only OTLP loader                                                                  |
+| `Source/Workbench/BrowserTest.astro`                                                                             | Browser workbench diagnostic page                                                             |
+| `Source/Workbench/Boot.ts`                                                                                       | Shared boot helpers for the workbench layouts                                                 |
+| `Source/Workbench/BrowserProxy/Layout.astro`                                                                     | Proxy layout                                                                                  |
+| `Source/Workbench/BrowserProxy/Workbench.ts`                                                                     | Proxy workbench bootstrap                                                                     |
+| `Source/Workbench/BrowserProxy/Services/Proxy.ts`                                                                | [Mountain][Mountain] ⛰️ services proxy                                                        |
+| `Source/Workbench/Electron/Layout.astro`                                                                         | Electron layout                                                                               |
+| `Source/Workbench/Electron/Bootstrap.ts`                                                                         | Electron startup bootstrap                                                                    |
+| `Source/Workbench/Electron/Workbench.ts`                                                                         | Electron workbench loader                                                                     |
+| `Source/Workbench/Electron/OTelBridge.ts`                                                                        | OTLP bridge for the Electron shell                                                            |
+| `Source/Workbench/Electron/Traceparent/Bridge.ts`                                                                | W3C traceparent parse/build helpers                                                           |
+| `Source/Workbench/Electron/Wind/Preload.ts`                                                                      | [Wind][Wind] 🍃 preload for the Electron workbench                                            |
+| `Source/Workbench/Electron/WorkerBundleImports.astro`                                                            | Bundled worker-script imports                                                                 |
+| `Source/Workbench/Bundled/Browser/Layout.astro`                                                                  | Bundled browser layout                                                                        |
+| `Source/Workbench/Bundled/Electron/Layout.astro`                                                                 | Bundled Electron layout                                                                       |
+| `Source/Workbench/Bundled/Sessions/Layout.astro`                                                                 | Bundled sessions layout                                                                       |
+| `Source/Workbench/Bundled/Workbench/Layout.astro`                                                                | Bundled workbench layout                                                                      |
+| `Source/Function/Sky/Bridge/Install*.ts`                                                                         | 22 domain installers under `Source/Function/Sky/Bridge/`                                      |
 
 ---
 

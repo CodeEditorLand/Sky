@@ -13,7 +13,7 @@
  * - Missing counts in the returned summary are printed as `0`, so an absent reply is indistinguishable from an empty replay.
  * - Does not wait for either `RenderDevLog` call to settle.
  *
- * Because: Tauri's `app.emit` is fire-and-forget, so `sky://tree-view/create` and `sky://scm/register` emitted while the Sky bundle boots are dropped unless replayed.
+ * Because: Tauri's `app.emit` is fire-and-forget, so `sky://tree-view/create` emitted while the Sky bundle boots is dropped unless replayed.
  */
 
 import RecordDiagnostic, {
@@ -64,7 +64,9 @@ export default async (Invoke: Invoke): Promise<void> => {
 		}).catch((Failure: unknown) => {
 			RecordDiagnostic(
 				DiagnosticEvent.BridgeReplayEventsFailed,
+
 				"[SkyBridge] replay-events log delivery failed",
+
 				{
 					Error:
 						Failure instanceof Error
@@ -76,11 +78,14 @@ export default async (Invoke: Invoke): Promise<void> => {
 	} catch (Error) {
 		RecordDiagnostic(
 			DiagnosticEvent.BridgeReplayEventsFailed,
+
 			`[SkyBridge] replay-events failed: ${String(Error)}`,
+
 			{
 				Error: Error instanceof Error ? Error.message : String(Error),
 			},
 		);
+
 		Invoke("RenderDevLog", {
 			Message: `[SkyBridge] replay-events failed: ${String(Error)}`,
 			Tag: "sky-emit",
@@ -89,7 +94,9 @@ export default async (Invoke: Invoke): Promise<void> => {
 		}).catch((Failure: unknown) => {
 			RecordDiagnostic(
 				DiagnosticEvent.BridgeReplayEventsFailed,
+
 				"[SkyBridge] replay-events log delivery failed",
+
 				{
 					Error:
 						Failure instanceof Error

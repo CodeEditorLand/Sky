@@ -26,6 +26,7 @@
  */
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import {

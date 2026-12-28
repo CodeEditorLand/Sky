@@ -243,23 +243,12 @@ export const CreateServiceGate = <T = any>(
 	const Requires = Options.Requires ?? [];
 
 	const Inner = CreateReadinessGate<T>({
-		Read: () => {
-			try {
-				return Options.GetServices();
-			} catch (Failure) {
-				RecordDiagnostic(
-					DiagnosticEvent.BridgeServiceCallFailed,
-					Failure instanceof Error ? Failure.message : String(Failure),
-					{
-						FailureName:
-							Failure instanceof Error ? Failure.name : typeof Failure,
-						Source: "ServiceReadiness.ts:CreateServiceGate.GetServices",
-					},
-				);
+		Clock: Options.Clock,
 
-				return undefined;
-			}
-		},
+		Events: Options.Events ?? READY_EVENTS,
+
+		// Event-only by default: callers must opt in to a bounded legacy fallback.
+		FallbackIntervalMs: Options.RetryMs ?? 0,
 
 		IsReady: (Services: T | null | undefined) => {
 			if (Options.Ready) {
@@ -273,20 +262,37 @@ export const CreateServiceGate = <T = any>(
 			return ServicesHave(Services, ...Requires);
 		},
 
-		Events: Options.Events ?? READY_EVENTS,
-
-		Target: Options.Target as any,
+		MaxFallbackChecks: Options.MaxRetries ?? 0,
 
 		MaxPending: Options.MaxPending,
 
 		Overflow: Options.Overflow,
 
-		// Event-only by default: callers must opt in to a bounded legacy fallback.
-		FallbackIntervalMs: Options.RetryMs ?? 0,
+		Read: () => {
+			try {
+				return Options.GetServices();
+			} catch (Failure) {
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
 
-		MaxFallbackChecks: Options.MaxRetries ?? 0,
+					Failure instanceof Error
+						? Failure.message
+						: String(Failure),
 
-		Clock: Options.Clock,
+					{
+						FailureName:
+							Failure instanceof Error
+								? Failure.name
+								: typeof Failure,
+						Source: "ServiceReadiness.ts:CreateServiceGate.GetServices",
+					},
+				);
+
+				return undefined;
+			}
+		},
+
+		Target: Options.Target as any,
 	});
 
 	const Gate: ServiceGate<T> = {
@@ -353,16 +359,29 @@ export const WaitForServices = async <T = any, R = T>(
 	Options: WaitForServicesOptions<T, R>,
 ): Promise<R | undefined> => {
 	return await WaitForReadiness<T, R>({
+		Clock: Options.Clock,
+
+		Events: Options.Events ?? READY_EVENTS,
+
+		// Event-only by default; an explicit RetryMs keeps the legacy fallback.
+		FallbackIntervalMs: Options.RetryMs ?? 0,
+
 		Read: () => {
 			try {
 				return Options.GetServices();
 			} catch (Failure) {
 				RecordDiagnostic(
 					DiagnosticEvent.BridgeServiceCallFailed,
-					Failure instanceof Error ? Failure.message : String(Failure),
+
+					Failure instanceof Error
+						? Failure.message
+						: String(Failure),
+
 					{
 						FailureName:
-							Failure instanceof Error ? Failure.name : typeof Failure,
+							Failure instanceof Error
+								? Failure.name
+								: typeof Failure,
 						Source: "ServiceReadiness.ts:WaitForServices.GetServices",
 					},
 				);
@@ -373,18 +392,11 @@ export const WaitForServices = async <T = any, R = T>(
 
 		Resolve: Options.Resolve,
 
-		Events: Options.Events ?? READY_EVENTS,
-
-		TimeoutMs: Options.TimeoutMs ?? 30000,
+		Signal: Options.Signal,
 
 		Target: Options.Target as any,
 
-		Signal: Options.Signal,
-
-		// Event-only by default; an explicit RetryMs keeps the legacy fallback.
-		FallbackIntervalMs: Options.RetryMs ?? 0,
-
-		Clock: Options.Clock,
+		TimeoutMs: Options.TimeoutMs ?? 30000,
 	});
 };
 
@@ -614,11 +626,13 @@ export const CreateKeyedRetryQueue = <Value = any>(
 
 		Timer = ScheduleTimeout(
 			Clock,
+
 			() => {
 				Timer = undefined;
 
 				Retry();
 			},
+
 			RetryMs,
 		);
 	};
@@ -773,10 +787,14 @@ export const OnServicesReady = (
 			// is recorded through the shared structured diagnostic registry.
 			RecordDiagnostic(
 				DiagnosticEvent.BridgeHandlerFailed,
+
 				Failure instanceof Error ? Failure.message : String(Failure),
+
 				{
 					FailureName:
-						Failure instanceof Error ? Failure.name : typeof Failure,
+						Failure instanceof Error
+							? Failure.name
+							: typeof Failure,
 					Source: "ServiceReadiness.ts:OnServicesReady.Callback",
 				},
 			);

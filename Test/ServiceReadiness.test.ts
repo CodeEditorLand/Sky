@@ -340,6 +340,7 @@ describe("shared ready-event subscription", () => {
 			() => {
 				throw new Error("readiness listener failed");
 			},
+
 			{ Once: false },
 		);
 
@@ -402,8 +403,7 @@ describe("deterministic readiness ordering", () => {
 		const Gate = CreateServiceGate({
 			GetServices: () => Services,
 
-			Ready: (Bag: any) =>
-				!!(Bag && Bag.SCM && Bag.URI && Bag.Emitter),
+			Ready: (Bag: any) => !!(Bag && Bag.SCM && Bag.URI && Bag.Emitter),
 		});
 
 		Gate.WhenReady(() => {
@@ -555,9 +555,9 @@ describe("deterministic readiness ordering", () => {
 
 			Resolve: () => undefined,
 
-			TimeoutMs: 1000,
-
 			Signal: Controller.signal,
+
+			TimeoutMs: 1000,
 		});
 
 		Controller.abort();

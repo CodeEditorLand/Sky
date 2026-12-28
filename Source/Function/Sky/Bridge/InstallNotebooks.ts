@@ -301,7 +301,7 @@ const DispatchDOM = (Name: string, Detail: unknown): void => {
 };
 
 /** Workbench notebook editors that already have property listeners attached. */
-const BoundEditors = new WeakSet<object>();
+let BoundEditors = new WeakSet<object>();
 
 /** Notebooks announced through `sky://notebook/opened`, keyed by URI text. */
 const OpenedNotebooks = new Map<string, { uri: unknown; viewType: string }>();
@@ -1666,8 +1666,21 @@ export default async (Dependencies: {
 
 		Handler: (Payload: any) => void,
 	) => Promise<void>;
+
+	RegisterCleanup?: (Cleanup: () => void) => void;
 }): Promise<void> => {
-	const { Register } = Dependencies;
+	const { Register, RegisterCleanup } = Dependencies;
+
+	const Cleanup = (): void => ResetNotebooksSession();
+
+	if (typeof RegisterCleanup === "function") {
+		RegisterCleanup(Cleanup);
+	} else if (
+		typeof window !== "undefined" &&
+		typeof window.addEventListener === "function"
+	) {
+		window.addEventListener("pagehide", Cleanup, { once: true });
+	}
 
 	await Register(SkyEvent.NotebookOpened, (Payload: any): void => {
 		Relay("cel:notebook:opened", Payload);
@@ -2429,7 +2442,7 @@ interface NotebookModelBinding {
 }
 
 /** Bound models by instance and by URI text. */
-const BoundNotebookModels = new WeakMap<object, NotebookModelBinding>();
+let BoundNotebookModels = new WeakMap<object, NotebookModelBinding>();
 
 const NotebookModelBindings = new Map<string, NotebookModelBinding>();
 
@@ -3294,6 +3307,46 @@ const BindNotebookModels = (): void => {
 			`[Sky:Notebooks] workbench model scan failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 		);
 	}
+};
+
+/**
+ * Dispose every notebook kernel registration and workbench model listener and
+ * clear the mirror so a later bridge session starts from empty notebook state.
+ */
+export const ResetNotebooksSession = (): void => {
+	for (const Entry of NotebookKernels.values()) {
+		try {
+			Entry.registration?.dispose?.();
+		} catch {
+			/* swallow - the workbench kernel service may already be torn down */
+		}
+	}
+
+	NotebookKernels.clear();
+
+	SelectedNotebookKernels.clear();
+
+	NotebookKernelStates.clear();
+
+	for (const Binding of NotebookModelBindings.values()) {
+		try {
+			Binding.dispose();
+		} catch {
+			/* swallow - the workbench model listener may already be disposed */
+		}
+	}
+
+	NotebookModelBindings.clear();
+
+	BoundEditors = new WeakSet<object>();
+
+	BoundNotebookModels = new WeakMap<object, NotebookModelBinding>();
+
+	OpenedNotebooks.clear();
+
+	NotebookModelEventsHooked = false;
+
+	NotebookModelResolverHooked = false;
 };
 
 // ===== End workbench notebook model edits forwarded to the ext host =====

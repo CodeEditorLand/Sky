@@ -97,6 +97,11 @@
  *   yields threads, and only threads whose resource matches the cell and that
  *   are not document threads (snapshot `isDocumentCommentThread === false` or
  *   a non-`IRange` `range`). Any other resource returns an empty thread list.
+ * - `ResetCommentsSession()` unregisters every bridge comment controller from
+ *   the workbench `ICommentService` and clears the controller/thread mirror.
+ *   The installer registers it through `RegisterCleanup` (or a one-shot
+ *   `pagehide` fallback) so no comment controller from a previous extension-host
+ *   session survives a bridge teardown or reinstall.
  * - `MUST NOT` throw: a malformed payload or missing `window` is ignored.
  *
  * ## Limits
@@ -275,6 +280,26 @@ interface CommentingRangesSnapshot {
 
 /** Per-page comment mirror keyed by controller handle. */
 const Controllers = new Map<string, CommentControllerMirror>();
+
+/**
+ * Unregister every mirrored bridge comment controller and clear the mirror so
+ * a later bridge session starts from empty comment state.
+ */
+export const ResetCommentsSession = (): void => {
+	const Service = CommentServiceOf();
+
+	for (const Controller of Controllers.values()) {
+		if (!Controller.registered) continue;
+
+		try {
+			Service?.unregisterCommentController?.(Controller.uniqueOwner);
+		} catch {
+			/* swallow - the workbench service may already be torn down */
+		}
+	}
+
+	Controllers.clear();
+};
 
 /** Returns the workbench comment service when exposed. */
 const CommentServiceOf = (): CommentServiceLike | undefined => {
@@ -1358,8 +1383,21 @@ export default async (Dependencies: {
 
 		Handler: (Payload: unknown) => void,
 	) => Promise<void>;
+
+	RegisterCleanup?: (Cleanup: () => void) => void;
 }): Promise<void> => {
-	const { Register } = Dependencies;
+	const { Register, RegisterCleanup } = Dependencies;
+
+	const Cleanup = (): void => ResetCommentsSession();
+
+	if (typeof RegisterCleanup === "function") {
+		RegisterCleanup(Cleanup);
+	} else if (
+		typeof window !== "undefined" &&
+		typeof window.addEventListener === "function"
+	) {
+		window.addEventListener("pagehide", Cleanup, { once: true });
+	}
 
 	/** Apply one Mountain comment snapshot to the mirror and fan it out. */
 	const HandleCommentsChanged = (Raw: unknown): void => {

@@ -7,7 +7,7 @@
  * - `WaitForServices(<Options>) -> Promise<Resolved | undefined>`: thin adapter over the shared `WaitForReadiness`; checks immediately and on the ready events, resolves once `Resolve` returns a defined value, or `undefined` after `TimeoutMs`. Always removes its listeners and timers. Polling is disabled unless the caller explicitly passes `RetryMs > 0`.
  * - `CreateKeyedRetryQueue(<Options>) -> <Queue>`: latest-value queue for per-resource readiness (tree-view create options and data-provider attach). `Set(<Key>, <Value>)` retries immediately and resets the attempt budget; `Retry()` re-applies every entry and drops the ones whose `TryApply` returns `true`; `Delete(<Key>)` drops one entry; `Dispose()` clears the timer, the queue and the ready-event listeners. Keys are bounded (`MaxKeys`, default 4096; `Overflow`, default `"DropOldest"`) and `Stats()` returns the same kind of typed counters.
  * - `OnServicesReady(<Callback>, <Options>?) -> () => void`: subscribes to the ready events (`READY_EVENTS` by default, or the supplied `Events`) and returns a cleanup function. `Once` defaults to `true`.
- * - `DisposeServiceGates()`: disposes every gate created by `CreateServiceGate`. The bridge cleanup calls it and a one-shot `pagehide` listener calls it as a safety net.
+ * - `DisposeServiceGates()`: disposes every gate created by `CreateServiceGate` and clears the active-gate registry. The bridge cleanup calls it and a one-shot `pagehide` listener calls it as a safety net, re-arming the listener for a later bridge session.
  *
  * ## Limits
  *
@@ -209,6 +209,8 @@ export const DisposeServiceGates = (): void => {
 			/* one failing dispose must not skip the rest */
 		}
 	}
+
+	ActiveGates.clear();
 };
 
 /** Arm the one-shot `pagehide` cleanup for gates. */
@@ -223,7 +225,11 @@ const ArmPagehideCleanup = (): void => {
 		Target.addEventListener(
 			"pagehide",
 
-			() => DisposeServiceGates(),
+			() => {
+				DisposeServiceGates();
+
+				PagehideArmed = false;
+			},
 
 			{ once: true },
 		);

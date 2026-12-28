@@ -25,6 +25,8 @@
  * - The unification-state relay is best-effort: a missing service is retried on workbench readiness events, a failed `cocoon:notify` is ignored, and a state that is not an object is skipped.
  */
 
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 import { SkyLanguageFeaturesAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
 
 import { OnServicesReady } from "./ServiceReadiness.js";
@@ -636,7 +638,7 @@ export default async (Dependencies: {
 
 		try {
 			void Invoke("MountainIPCInvoke", {
-				method: "cocoon:notify",
+				method: Channel.CocoonNotify,
 				params: [
 					"ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState",
 					State,

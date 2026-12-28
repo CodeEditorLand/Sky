@@ -28,6 +28,10 @@
  * - `getWorkspaceTasks()` keeps the vanilla VS Code `Map<string, IWorkspaceFolderTaskResult>` shape: keys are workspace-folder URI strings plus `USER_TASKS_GROUP_KEY` (`settings` for user tasks), and each value is `{ workspaceFolder, set: { tasks }, configurations: { byIdentifier }, hasErrors }`. Labels live on `value.set.tasks[i]._label` / `configurationProperties.name` (and on `value.configurations.byIdentifier` entries), never on the map value itself; `tasks()` / `getKnownTasks()` return the flattened labeled `Task[]`.
  */
 
+import { ReadCelService } from "./Services.Registry.js";
+
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { TauriInvoke } from "../../Polyfill/Tauri.js";
@@ -79,7 +83,7 @@ const CocoonRequest = async (
 		if (typeof Call !== "function") return undefined;
 
 		return await Call("MountainIPCInvoke", {
-			method: "cocoon:request",
+			method: Channel.CocoonRequest,
 
 			params: [Method, Payload],
 		});
@@ -109,7 +113,7 @@ const CocoonNotify = (Method: string, Payload: unknown): void => {
 		if (typeof Call !== "function") return;
 
 		const Result = Call("MountainIPCInvoke", {
-			method: "cocoon:notify",
+			method: Channel.CocoonNotify,
 
 			params: [Method, Payload],
 		}) as
@@ -1335,7 +1339,7 @@ const ScheduleTaskReconnectFallback = (TaskSvc: any): void => {
 /** Installs the task-service bootstrap and terminal launch adapter; returns whether the services were present. */
 export const InstallTaskServiceBootstrap = (): boolean => {
 	try {
-		const Services: any = (globalThis as any).__CEL_SERVICES__;
+		const Services: any = ReadCelService();
 
 		const TaskSvc = Services?.TaskService ?? Services?.Tasks;
 

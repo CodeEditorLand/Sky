@@ -10,13 +10,21 @@
 // Methods: 225; registration rows: 80
 //
 // Every method row (parameters, return type, register/event flags, wire name,
-// owner) is derived from the Rest facts and the generated MainThreadProtocol
+// owner, RawRelay, MountainForward, Guard and Origin) is derived from the Rest
+// facts and the generated MainThreadProtocol
 // rows; the authored policy only names Sky channels, DOM relays, registry keys
 // and payload field paths. Do not add hand rows here.
 
 import { IsNativeExtensionHostRPC } from "../../Function/Sky/Bridge/NativeExtensionHostRPC.js";
 
 export type SkyBridgeOwner = "StockRenderer" | "Mountain" | "Split";
+
+export type SkyBridgeOrigin = "ExtHost" | "MountainNative" | "Wind" | "Test" | "Native" | "Any";
+
+export interface SkyBridgeGuard {
+	readonly Condition: "NativeExtensionHostRPC" | "OriginExtHost";
+	readonly YieldTo: "Stock" | "Mountain";
+}
 
 export interface SkyBridgeParameter {
 	readonly Name: string;
@@ -30,6 +38,10 @@ export interface SkyBridgeMethodRow {
 	readonly Method: string;
 	readonly Wire: string;
 	readonly Owner: SkyBridgeOwner;
+	readonly RawRelay: boolean;
+	readonly MountainForward: boolean;
+	readonly Guard: SkyBridgeGuard | null;
+	readonly Origin: SkyBridgeOrigin;
 	readonly Register: boolean;
 	readonly Event: boolean;
 	readonly Parameters: readonly SkyBridgeParameter[];
@@ -54,6 +66,8 @@ export interface SkyBridgeAdaptersProvenance {
 	readonly RegistrationCount: number;
 }
 
+export const SkyBridgeProviderMintedOwnerPrefix: string | null = "$";
+
 export const SkyBridgeAdaptersProvenance: SkyBridgeAdaptersProvenance = {
 	"Schema": "Land.SkyBridgeAdapters/1",
 	"Producer": "Maintain Codegen SkyBridgeAdapters",
@@ -70,6 +84,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$changeMany",
 		"Wire": "changeMany",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -83,6 +104,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$clear",
 		"Wire": "MainThreadDiagnosticsShape.clear",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -95,6 +123,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$onDidChangeArtifacts",
 		"Wire": "$scm:onDidChangeArtifacts",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": true,
 		"Parameters": [
@@ -108,6 +143,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$onDidChangeHistoryProviderCurrentHistoryItemRefs",
 		"Wire": "$scm:onDidChangeHistoryProviderCurrentHistoryItemRefs",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": true,
 		"Parameters": [
@@ -123,6 +165,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$onDidChangeHistoryProviderHistoryItemRefs",
 		"Wire": "$scm:onDidChangeHistoryProviderHistoryItemRefs",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": true,
 		"Parameters": [
@@ -136,6 +185,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerGroups",
 		"Wire": "$scm:registerGroups",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -150,6 +206,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerSourceControl",
 		"Wire": "$scm:registerSourceControl",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -168,6 +231,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$setInputBoxEnablement",
 		"Wire": "$scm:setInputBoxEnablement",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -181,6 +251,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$setInputBoxPlaceholder",
 		"Wire": "$scm:setInputBoxPlaceholder",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -194,6 +271,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$setInputBoxValue",
 		"Wire": "$scm:setInputBoxValue",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -207,6 +291,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$setInputBoxVisibility",
 		"Wire": "$scm:setInputBoxVisibility",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -220,6 +311,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$setValidationProviderIsEnabled",
 		"Wire": "$scm:setValidationProviderIsEnabled",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -233,6 +331,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$showValidationMessage",
 		"Wire": "$scm:showValidationMessage",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -247,6 +352,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$spliceResourceStates",
 		"Wire": "$scm:spliceResourceStates",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -260,6 +372,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$unregisterGroup",
 		"Wire": "$scm:unregisterGroup",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -273,6 +392,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$unregisterSourceControl",
 		"Wire": "$scm:unregisterSourceControl",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -285,6 +411,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$updateGroup",
 		"Wire": "$scm:updateGroup",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -299,6 +432,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$updateGroupLabel",
 		"Wire": "$scm:updateGroupLabel",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -313,6 +453,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$updateSourceControl",
 		"Wire": "$scm:updateSourceControl",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -326,6 +473,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$emitCodeLensEvent",
 		"Wire": "emitCodeLensEvent",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -339,6 +493,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$emitDocumentRangeSemanticTokensEvent",
 		"Wire": "emitDocumentRangeSemanticTokensEvent",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -351,6 +512,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$emitDocumentSemanticTokensEvent",
 		"Wire": "emitDocumentSemanticTokensEvent",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -363,6 +531,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$emitFoldingRangeEvent",
 		"Wire": "emitFoldingRangeEvent",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -376,6 +551,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$emitInlayHintsEvent",
 		"Wire": "emitInlayHintsEvent",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -388,6 +570,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$emitInlineCompletionModelInfoChange",
 		"Wire": "emitInlineCompletionModelInfoChange",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -401,6 +590,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$emitInlineCompletionProviderOptionsChange",
 		"Wire": "emitInlineCompletionProviderOptionsChange",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -414,6 +610,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$emitInlineCompletionsChange",
 		"Wire": "emitInlineCompletionsChange",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -427,6 +630,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$emitInlineValuesEvent",
 		"Wire": "emitInlineValuesEvent",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -440,6 +650,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerCallHierarchyProvider",
 		"Wire": "registerCallHierarchyProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -453,6 +670,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerCodeActionSupport",
 		"Wire": "registerCodeActionSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -470,6 +694,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerCodeLensSupport",
 		"Wire": "registerCodeLensSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -484,6 +715,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerCompletionsProvider",
 		"Wire": "registerCompletionsProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -500,6 +738,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerDeclarationSupport",
 		"Wire": "registerDeclarationSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -513,6 +758,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerDefinitionSupport",
 		"Wire": "registerDefinitionSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -526,6 +778,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerDocumentColorProvider",
 		"Wire": "registerDocumentColorProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -539,6 +798,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerDocumentFormattingSupport",
 		"Wire": "registerDocumentFormattingSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -554,6 +820,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerDocumentHighlightProvider",
 		"Wire": "registerDocumentHighlightProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -567,6 +840,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerDocumentLinkProvider",
 		"Wire": "registerDocumentLinkProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -581,6 +861,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerDocumentOnDropEditProvider",
 		"Wire": "registerDocumentOnDropEditProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -595,6 +882,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerDocumentRangeSemanticTokensProvider",
 		"Wire": "registerDocumentRangeSemanticTokensProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -610,6 +904,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerDocumentSemanticTokensProvider",
 		"Wire": "registerDocumentSemanticTokensProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -625,6 +926,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerDocumentSymbolProvider",
 		"Wire": "registerDocumentSymbolProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -639,6 +947,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerEvaluatableExpressionProvider",
 		"Wire": "registerEvaluatableExpressionProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -652,6 +967,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerFoldingRangeProvider",
 		"Wire": "registerFoldingRangeProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -667,6 +989,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerHoverProvider",
 		"Wire": "registerHoverProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -680,6 +1009,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerImplementationSupport",
 		"Wire": "registerImplementationSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -693,6 +1029,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerInlayHintsProvider",
 		"Wire": "registerInlayHintsProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -709,6 +1052,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerInlineCompletionsSupport",
 		"Wire": "registerInlineCompletionsSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -737,6 +1087,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerInlineValuesProvider",
 		"Wire": "registerInlineValuesProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -751,6 +1108,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerLinkedEditingRangeProvider",
 		"Wire": "registerLinkedEditingRangeProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -764,6 +1128,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerMultiDocumentHighlightProvider",
 		"Wire": "registerMultiDocumentHighlightProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -777,6 +1148,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerNavigateTypeSupport",
 		"Wire": "registerNavigateTypeSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -790,6 +1168,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerNewSymbolNamesProvider",
 		"Wire": "registerNewSymbolNamesProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -803,6 +1188,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerOnTypeFormattingSupport",
 		"Wire": "registerOnTypeFormattingSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -818,6 +1210,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerPasteEditProvider",
 		"Wire": "registerPasteEditProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -832,6 +1231,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerRangeFormattingSupport",
 		"Wire": "registerRangeFormattingSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -848,6 +1254,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerReferenceSupport",
 		"Wire": "registerReferenceSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -861,6 +1274,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerRenameSupport",
 		"Wire": "registerRenameSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -875,6 +1295,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerSelectionRangeProvider",
 		"Wire": "registerSelectionRangeProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -888,6 +1315,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerSignatureHelpProvider",
 		"Wire": "registerSignatureHelpProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -902,6 +1336,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerStructuralDiffProvider",
 		"Wire": "registerStructuralDiffProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -915,6 +1356,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerTypeDefinitionSupport",
 		"Wire": "registerTypeDefinitionSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -928,6 +1376,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerTypeHierarchyProvider",
 		"Wire": "registerTypeHierarchyProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -941,6 +1396,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$resolveDocumentOnDropFileData",
 		"Wire": "resolveDocumentOnDropFileData",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -955,6 +1417,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$resolvePasteFileData",
 		"Wire": "resolvePasteFileData",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -969,6 +1438,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$setLanguageConfiguration",
 		"Wire": "setLanguageConfiguration",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -983,6 +1459,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$unregister",
 		"Wire": "unregister",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -995,6 +1478,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$executeCommand",
 		"Wire": "executeCommand",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1009,6 +1499,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$fireCommandActivationEvent",
 		"Wire": "fireCommandActivationEvent",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1021,6 +1518,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$getCommands",
 		"Wire": "getCommands",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [],
@@ -1031,6 +1535,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerCommand",
 		"Wire": "registerCommand",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -1043,6 +1554,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$unregisterCommand",
 		"Wire": "unregisterCommand",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1055,6 +1573,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$showOpenDialog",
 		"Wire": "UserInterface.ShowOpenDialog",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1067,6 +1592,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$showSaveDialog",
 		"Wire": "UserInterface.ShowSaveDialog",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1079,6 +1611,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$createOrUpdate",
 		"Wire": "createOrUpdate",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1091,6 +1630,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$dispose",
 		"Wire": "MainThreadQuickOpenShape.dispose",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1103,6 +1649,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$input",
 		"Wire": "input",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1117,6 +1670,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$setError",
 		"Wire": "setError",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1130,6 +1690,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$setItems",
 		"Wire": "setItems",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1143,6 +1710,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$show",
 		"Wire": "MainThreadQuickOpenShape.show",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1157,6 +1731,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$showMessage",
 		"Wire": "showMessage",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1172,6 +1753,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$onDidChange",
 		"Wire": "onDidChange",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": true,
 		"Parameters": [
@@ -1185,6 +1773,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerDecorationProvider",
 		"Wire": "registerDecorationProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -1198,6 +1793,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$unregisterDecorationProvider",
 		"Wire": "unregisterDecorationProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1210,6 +1812,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$getDiffInformation",
 		"Wire": "getDiffInformation",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1222,6 +1831,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerTextEditorDecorationType",
 		"Wire": "registerTextEditorDecorationType",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -1236,6 +1852,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$removeTextEditorDecorationType",
 		"Wire": "removeTextEditorDecorationType",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1248,6 +1871,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$tryApplyEdits",
 		"Wire": "tryApplyEdits",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1263,6 +1893,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$tryHideEditor",
 		"Wire": "tryHideEditor",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1275,6 +1912,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$tryInsertSnippet",
 		"Wire": "tryInsertSnippet",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1291,6 +1935,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$tryRevealRange",
 		"Wire": "tryRevealRange",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1305,6 +1956,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$trySetDecorations",
 		"Wire": "trySetDecorations",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1319,6 +1977,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$trySetDecorationsFast",
 		"Wire": "trySetDecorationsFast",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1333,6 +1998,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$trySetOptions",
 		"Wire": "trySetOptions",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1346,6 +2018,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$trySetSelections",
 		"Wire": "trySetSelections",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1359,6 +2038,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$tryShowEditor",
 		"Wire": "tryShowEditor",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1372,6 +2058,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$tryShowTextDocument",
 		"Wire": "showTextDocument",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1385,6 +2078,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$tryApplyWorkspaceEdit",
 		"Wire": "tryApplyWorkspaceEdit",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1401,6 +2101,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$tryApplyWorkspaceEditSequence",
 		"Wire": "tryApplyWorkspaceEditSequence",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1413,6 +2120,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$tryCreateDocument",
 		"Wire": "tryCreateDocument",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1425,6 +2139,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$tryOpenDocument",
 		"Wire": "tryOpenDocument",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1438,6 +2159,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$trySaveDocument",
 		"Wire": "trySaveDocument",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1450,6 +2178,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$closeGroup",
 		"Wire": "closeGroup",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1463,6 +2198,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$closeTab",
 		"Wire": "closeTab",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1476,6 +2218,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$moveTab",
 		"Wire": "moveTab",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1491,6 +2240,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$checkExists",
 		"Wire": "checkExists",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1505,6 +2261,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$getWorkspaceFolderLocations",
 		"Wire": "getWorkspaceFolderLocations",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [],
@@ -1515,6 +2278,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$isResourceTrusted",
 		"Wire": "Workspace.IsResourceTrusted",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1527,6 +2297,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$loadCertificates",
 		"Wire": "loadCertificates",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [],
@@ -1537,6 +2314,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$lookupAuthorization",
 		"Wire": "lookupAuthorization",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1549,6 +2333,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$lookupKerberosAuthorization",
 		"Wire": "lookupKerberosAuthorization",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1561,6 +2352,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerCanonicalUriProvider",
 		"Wire": "registerCanonicalUriProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -1574,6 +2372,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerEditSessionIdentityProvider",
 		"Wire": "registerEditSessionIdentityProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -1587,6 +2392,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$requestResourceTrust",
 		"Wire": "Workspace.RequestResourceTrust",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1599,6 +2411,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$requestWorkspaceTrust",
 		"Wire": "requestWorkspaceTrust",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1611,6 +2430,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$resolveDecoding",
 		"Wire": "resolveDecoding",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1624,6 +2450,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$resolveEncoding",
 		"Wire": "resolveEncoding",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1637,6 +2470,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$resolveProxy",
 		"Wire": "resolveProxy",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1649,6 +2489,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$save",
 		"Wire": "Workspace.Save",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1662,6 +2509,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$saveAll",
 		"Wire": "saveAll",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1674,6 +2528,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$startFileSearch",
 		"Wire": "findFiles",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1688,6 +2549,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$startTextSearch",
 		"Wire": "findTextInFiles",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1704,6 +2572,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$unregisterCanonicalUriProvider",
 		"Wire": "unregisterCanonicalUriProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1716,6 +2591,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$unregisterEditSessionIdentityProvider",
 		"Wire": "unregisterEditSessionIdentityProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1728,6 +2610,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$updateWorkspaceFolders",
 		"Wire": "$updateWorkspaceFolders",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1743,6 +2632,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$validateDetectedEncoding",
 		"Wire": "validateDetectedEncoding",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1757,6 +2653,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$acceptDAError",
 		"Wire": "acceptDAError",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1772,6 +2675,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$acceptDAExit",
 		"Wire": "acceptDAExit",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1786,6 +2696,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$acceptDAMessage",
 		"Wire": "acceptDAMessage",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1799,6 +2716,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$appendDebugConsole",
 		"Wire": "appendDebugConsole",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1811,6 +2735,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$customDebugAdapterRequest",
 		"Wire": "customDebugAdapterRequest",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1825,6 +2756,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$getDebugProtocolBreakpoint",
 		"Wire": "getDebugProtocolBreakpoint",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1838,6 +2776,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerBreakpoints",
 		"Wire": "registerBreakpoints",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -1850,6 +2795,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerDebugAdapterDescriptorFactory",
 		"Wire": "registerDebugAdapterDescriptorFactory",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -1863,6 +2815,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerDebugConfigurationProvider",
 		"Wire": "registerDebugConfigurationProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -1881,6 +2840,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerDebugTypes",
 		"Wire": "registerDebugTypes",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -1893,6 +2859,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerDebugVisualizer",
 		"Wire": "registerDebugVisualizer",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -1906,6 +2879,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerDebugVisualizerTree",
 		"Wire": "registerDebugVisualizerTree",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -1919,6 +2899,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$sessionCached",
 		"Wire": "sessionCached",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1931,6 +2918,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$setDebugSessionName",
 		"Wire": "setDebugSessionName",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1944,6 +2938,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$startDebugging",
 		"Wire": "startDebugging",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1958,6 +2959,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$stopDebugging",
 		"Wire": "stopDebugging",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1970,6 +2978,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$unregisterBreakpoints",
 		"Wire": "unregisterBreakpoints",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1984,6 +2999,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$unregisterDebugAdapterDescriptorFactory",
 		"Wire": "unregisterDebugAdapterDescriptorFactory",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1996,6 +3018,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$unregisterDebugConfigurationProvider",
 		"Wire": "unregisterDebugConfigurationProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2008,6 +3037,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$unregisterDebugVisualizer",
 		"Wire": "unregisterDebugVisualizer",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2021,6 +3057,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$unregisterDebugVisualizerTree",
 		"Wire": "unregisterDebugVisualizerTree",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2033,6 +3076,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$addTestsToRun",
 		"Wire": "addTestsToRun",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2047,6 +3097,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$appendCoverage",
 		"Wire": "appendCoverage",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2061,6 +3118,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$appendOutputToRun",
 		"Wire": "appendOutputToRun",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2077,6 +3141,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$appendTestMessagesInRun",
 		"Wire": "appendTestMessagesInRun",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2092,6 +3163,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$applyTestRunUpdates",
 		"Wire": "applyTestRunUpdates",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2106,6 +3184,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$finishedExtensionTestRun",
 		"Wire": "finishedExtensionTestRun",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2118,6 +3203,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$finishedTestRunTask",
 		"Wire": "finishedTestRunTask",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2131,6 +3223,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$getCoverageDetails",
 		"Wire": "getCoverageDetails",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2146,6 +3245,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$markTestRetired",
 		"Wire": "markTestRetired",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2158,6 +3264,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$publishDiff",
 		"Wire": "publishDiff",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2171,6 +3284,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$publishTestRunProfile",
 		"Wire": "publishTestRunProfile",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2183,6 +3303,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerTestController",
 		"Wire": "registerTestController",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -2197,6 +3324,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$removeTestProfile",
 		"Wire": "removeTestProfile",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2210,6 +3344,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$runTests",
 		"Wire": "runTests",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2223,6 +3364,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$startedExtensionTestRun",
 		"Wire": "startedExtensionTestRun",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2235,6 +3383,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$startedTestRunTask",
 		"Wire": "startedTestRunTask",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2248,6 +3403,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$subscribeToDiffs",
 		"Wire": "subscribeToDiffs",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [],
@@ -2258,6 +3420,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$unregisterTestController",
 		"Wire": "unregisterTestController",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2270,6 +3439,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$unsubscribeFromDiffs",
 		"Wire": "unsubscribeFromDiffs",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [],
@@ -2280,6 +3456,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$updateController",
 		"Wire": "updateController",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2293,6 +3476,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$updateTestRunConfig",
 		"Wire": "updateTestRunConfig",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2307,6 +3497,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$updateTestStateInRun",
 		"Wire": "updateTestStateInRun",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2323,6 +3520,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$createTaskId",
 		"Wire": "createTaskId",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2335,6 +3539,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$customExecutionComplete",
 		"Wire": "customExecutionComplete",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2348,6 +3559,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$executeTask",
 		"Wire": "executeTask",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2360,6 +3578,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$fetchTasks",
 		"Wire": "fetchTasks",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2372,6 +3597,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$getTaskExecution",
 		"Wire": "getTaskExecution",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2384,6 +3616,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerSupportedExecutions",
 		"Wire": "registerSupportedExecutions",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -2398,6 +3637,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerTaskProvider",
 		"Wire": "registerTaskProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -2411,6 +3657,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerTaskSystem",
 		"Wire": "registerTaskSystem",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -2424,6 +3677,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$terminateTask",
 		"Wire": "terminateTask",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2436,6 +3696,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$unregisterTaskProvider",
 		"Wire": "unregisterTaskProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2448,6 +3715,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$createTerminal",
 		"Wire": "$terminal:create",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2461,6 +3735,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$dispose",
 		"Wire": "$terminal:dispose",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2473,6 +3754,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$hide",
 		"Wire": "Terminal.Hide",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2485,6 +3773,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerCompletionProvider",
 		"Wire": "registerCompletionProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -2499,6 +3794,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerProcessSupport",
 		"Wire": "registerProcessSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -2511,6 +3813,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerProfileProvider",
 		"Wire": "Terminal.RegisterProfileProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -2524,6 +3833,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerQuickFixProvider",
 		"Wire": "registerQuickFixProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -2537,6 +3853,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$sendProcessData",
 		"Wire": "sendProcessData",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2550,6 +3873,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$sendProcessExit",
 		"Wire": "sendProcessExit",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2563,6 +3893,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$sendProcessProperty",
 		"Wire": "sendProcessProperty",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2576,6 +3913,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$sendProcessReady",
 		"Wire": "sendProcessReady",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2591,6 +3935,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$sendText",
 		"Wire": "$terminal:sendText",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2605,6 +3956,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$setEnvironmentVariableCollection",
 		"Wire": "$terminal:setEnvironmentVariableCollection",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2620,6 +3978,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$show",
 		"Wire": "Terminal.Show",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2633,6 +3998,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$startLinkProvider",
 		"Wire": "startLinkProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [],
@@ -2643,6 +4015,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$startSendingCommandEvents",
 		"Wire": "startSendingCommandEvents",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [],
@@ -2653,6 +4032,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$startSendingDataEvents",
 		"Wire": "startSendingDataEvents",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [],
@@ -2663,6 +4049,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$stopLinkProvider",
 		"Wire": "stopLinkProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [],
@@ -2673,6 +4066,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$stopSendingCommandEvents",
 		"Wire": "stopSendingCommandEvents",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [],
@@ -2683,6 +4083,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$stopSendingDataEvents",
 		"Wire": "stopSendingDataEvents",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [],
@@ -2693,6 +4100,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$unregisterCompletionProvider",
 		"Wire": "unregisterCompletionProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2705,6 +4119,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$unregisterProfileProvider",
 		"Wire": "Terminal.UnregisterProfileProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2717,6 +4138,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$unregisterQuickFixProvider",
 		"Wire": "unregisterQuickFixProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2729,6 +4157,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$createWebviewPanel",
 		"Wire": "$webview:create",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2745,6 +4180,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$disposeWebview",
 		"Wire": "webview.dispose",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2757,6 +4199,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerSerializer",
 		"Wire": "registerSerializer",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -2770,6 +4219,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$reveal",
 		"Wire": "webview.reveal",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2783,6 +4239,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$setIconPath",
 		"Wire": "webview.setIconPath",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2796,6 +4259,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$setTitle",
 		"Wire": "webview.setTitle",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2809,6 +4279,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$unregisterSerializer",
 		"Wire": "unregisterSerializer",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2821,6 +4298,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$postMessage",
 		"Wire": "webview.postMessage",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2835,6 +4319,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$setHtml",
 		"Wire": "webview.setHtml",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2848,6 +4339,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$setOptions",
 		"Wire": "webview.setOptions",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2861,6 +4359,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerWebviewViewProvider",
 		"Wire": "webview.registerView",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -2875,6 +4380,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$setWebviewViewBadge",
 		"Wire": "webview.setViewBadge",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2888,6 +4400,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$setWebviewViewDescription",
 		"Wire": "webview.setViewDescription",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2901,6 +4420,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$setWebviewViewTitle",
 		"Wire": "webview.setViewTitle",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2914,6 +4440,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$show",
 		"Wire": "webview.show",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2927,6 +4460,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$unregisterWebviewViewProvider",
 		"Wire": "webview.unregisterView",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -2939,6 +4479,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$onContentChange",
 		"Wire": "onContentChange",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": true,
 		"Parameters": [
@@ -2952,6 +4499,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$onDidChangeCustomEditorOutline",
 		"Wire": "onDidChangeCustomEditorOutline",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": true,
 		"Parameters": [
@@ -2967,6 +4521,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$onDidChangeCustomTextEditorSelection",
 		"Wire": "onDidChangeCustomTextEditorSelection",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": true,
 		"Parameters": [
@@ -2980,6 +4541,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$onDidEdit",
 		"Wire": "onDidEdit",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": true,
 		"Parameters": [
@@ -2995,6 +4563,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerCustomEditorProvider",
 		"Wire": "registerCustomEditorProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3012,6 +4587,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$registerTextEditorProvider",
 		"Wire": "registerTextEditorProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3028,6 +4610,13 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Method": "$unregisterEditorProvider",
 		"Wire": "unregisterEditorProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -3043,6 +4632,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerGroups",
 		"Wire": "$scm:registerGroups",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3057,6 +4653,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerSourceControl",
 		"Wire": "$scm:registerSourceControl",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3075,6 +4678,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$unregisterGroup",
 		"Wire": "$scm:unregisterGroup",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -3088,6 +4698,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$unregisterSourceControl",
 		"Wire": "$scm:unregisterSourceControl",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -3100,6 +4717,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerCallHierarchyProvider",
 		"Wire": "registerCallHierarchyProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3113,6 +4737,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerCodeActionSupport",
 		"Wire": "registerCodeActionSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3130,6 +4761,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerCodeLensSupport",
 		"Wire": "registerCodeLensSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3144,6 +4782,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerCompletionsProvider",
 		"Wire": "registerCompletionsProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3160,6 +4805,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerDeclarationSupport",
 		"Wire": "registerDeclarationSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3173,6 +4825,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerDefinitionSupport",
 		"Wire": "registerDefinitionSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3186,6 +4845,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerDocumentColorProvider",
 		"Wire": "registerDocumentColorProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3199,6 +4865,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerDocumentFormattingSupport",
 		"Wire": "registerDocumentFormattingSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3214,6 +4887,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerDocumentHighlightProvider",
 		"Wire": "registerDocumentHighlightProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3227,6 +4907,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerDocumentLinkProvider",
 		"Wire": "registerDocumentLinkProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3241,6 +4928,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerDocumentOnDropEditProvider",
 		"Wire": "registerDocumentOnDropEditProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3255,6 +4949,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerDocumentRangeSemanticTokensProvider",
 		"Wire": "registerDocumentRangeSemanticTokensProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3270,6 +4971,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerDocumentSemanticTokensProvider",
 		"Wire": "registerDocumentSemanticTokensProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3285,6 +4993,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerDocumentSymbolProvider",
 		"Wire": "registerDocumentSymbolProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3299,6 +5014,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerEvaluatableExpressionProvider",
 		"Wire": "registerEvaluatableExpressionProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3312,6 +5034,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerFoldingRangeProvider",
 		"Wire": "registerFoldingRangeProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3327,6 +5056,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerHoverProvider",
 		"Wire": "registerHoverProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3340,6 +5076,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerImplementationSupport",
 		"Wire": "registerImplementationSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3353,6 +5096,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerInlayHintsProvider",
 		"Wire": "registerInlayHintsProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3369,6 +5119,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerInlineCompletionsSupport",
 		"Wire": "registerInlineCompletionsSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3397,6 +5154,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerInlineValuesProvider",
 		"Wire": "registerInlineValuesProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3411,6 +5175,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerLinkedEditingRangeProvider",
 		"Wire": "registerLinkedEditingRangeProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3424,6 +5195,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerMultiDocumentHighlightProvider",
 		"Wire": "registerMultiDocumentHighlightProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3437,6 +5215,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerNavigateTypeSupport",
 		"Wire": "registerNavigateTypeSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3450,6 +5235,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerNewSymbolNamesProvider",
 		"Wire": "registerNewSymbolNamesProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3463,6 +5255,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerOnTypeFormattingSupport",
 		"Wire": "registerOnTypeFormattingSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3478,6 +5277,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerPasteEditProvider",
 		"Wire": "registerPasteEditProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3492,6 +5298,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerRangeFormattingSupport",
 		"Wire": "registerRangeFormattingSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3508,6 +5321,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerReferenceSupport",
 		"Wire": "registerReferenceSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3521,6 +5341,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerRenameSupport",
 		"Wire": "registerRenameSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3535,6 +5362,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerSelectionRangeProvider",
 		"Wire": "registerSelectionRangeProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3548,6 +5382,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerSignatureHelpProvider",
 		"Wire": "registerSignatureHelpProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3562,6 +5403,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerStructuralDiffProvider",
 		"Wire": "registerStructuralDiffProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3575,6 +5423,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerTypeDefinitionSupport",
 		"Wire": "registerTypeDefinitionSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3588,6 +5443,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerTypeHierarchyProvider",
 		"Wire": "registerTypeHierarchyProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3601,6 +5463,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$unregister",
 		"Wire": "unregister",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -3613,6 +5482,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerCommand",
 		"Wire": "registerCommand",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3625,6 +5501,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$unregisterCommand",
 		"Wire": "unregisterCommand",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -3637,6 +5520,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerDecorationProvider",
 		"Wire": "registerDecorationProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3650,6 +5540,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$unregisterDecorationProvider",
 		"Wire": "unregisterDecorationProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -3662,6 +5559,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerTextEditorDecorationType",
 		"Wire": "registerTextEditorDecorationType",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3676,6 +5580,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerCanonicalUriProvider",
 		"Wire": "registerCanonicalUriProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3689,6 +5600,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerEditSessionIdentityProvider",
 		"Wire": "registerEditSessionIdentityProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3702,6 +5620,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$unregisterCanonicalUriProvider",
 		"Wire": "unregisterCanonicalUriProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -3714,6 +5639,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$unregisterEditSessionIdentityProvider",
 		"Wire": "unregisterEditSessionIdentityProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -3726,6 +5658,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerBreakpoints",
 		"Wire": "registerBreakpoints",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3738,6 +5677,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerDebugAdapterDescriptorFactory",
 		"Wire": "registerDebugAdapterDescriptorFactory",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3751,6 +5697,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerDebugConfigurationProvider",
 		"Wire": "registerDebugConfigurationProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3769,6 +5722,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerDebugTypes",
 		"Wire": "registerDebugTypes",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3781,6 +5741,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerDebugVisualizer",
 		"Wire": "registerDebugVisualizer",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3794,6 +5761,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerDebugVisualizerTree",
 		"Wire": "registerDebugVisualizerTree",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3807,6 +5781,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$unregisterBreakpoints",
 		"Wire": "unregisterBreakpoints",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -3821,6 +5802,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$unregisterDebugAdapterDescriptorFactory",
 		"Wire": "unregisterDebugAdapterDescriptorFactory",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -3833,6 +5821,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$unregisterDebugConfigurationProvider",
 		"Wire": "unregisterDebugConfigurationProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -3845,6 +5840,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$unregisterDebugVisualizer",
 		"Wire": "unregisterDebugVisualizer",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -3858,6 +5860,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$unregisterDebugVisualizerTree",
 		"Wire": "unregisterDebugVisualizerTree",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -3870,6 +5879,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerTestController",
 		"Wire": "registerTestController",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3884,6 +5900,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$unregisterTestController",
 		"Wire": "unregisterTestController",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -3896,6 +5919,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerSupportedExecutions",
 		"Wire": "registerSupportedExecutions",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3910,6 +5940,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerTaskProvider",
 		"Wire": "registerTaskProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3923,6 +5960,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerTaskSystem",
 		"Wire": "registerTaskSystem",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3936,6 +5980,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$unregisterTaskProvider",
 		"Wire": "unregisterTaskProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -3948,6 +5999,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerCompletionProvider",
 		"Wire": "registerCompletionProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3962,6 +6020,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerProcessSupport",
 		"Wire": "registerProcessSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3974,6 +6039,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerProfileProvider",
 		"Wire": "Terminal.RegisterProfileProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -3987,6 +6059,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerQuickFixProvider",
 		"Wire": "registerQuickFixProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -4000,6 +6079,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$unregisterCompletionProvider",
 		"Wire": "unregisterCompletionProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -4012,6 +6098,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$unregisterProfileProvider",
 		"Wire": "Terminal.UnregisterProfileProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -4024,6 +6117,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$unregisterQuickFixProvider",
 		"Wire": "unregisterQuickFixProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -4036,6 +6136,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerSerializer",
 		"Wire": "registerSerializer",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -4049,6 +6156,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$unregisterSerializer",
 		"Wire": "unregisterSerializer",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -4061,6 +6175,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerWebviewViewProvider",
 		"Wire": "webview.registerView",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -4075,6 +6196,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$unregisterWebviewViewProvider",
 		"Wire": "webview.unregisterView",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -4087,6 +6215,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerCustomEditorProvider",
 		"Wire": "registerCustomEditorProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -4104,6 +6239,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$registerTextEditorProvider",
 		"Wire": "registerTextEditorProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -4120,6 +6262,13 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Method": "$unregisterEditorProvider",
 		"Wire": "unregisterEditorProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -4242,8 +6391,12 @@ export const SkyDiagnosticsChannels: readonly SkyBridgeChannelRow[] = [
 	}
 ];
 
+export const SkyDiagnosticsNativeYieldToStock: boolean = true;
+
 export const SkyDiagnosticsShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
-	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+	if (NativeExtensionHostOwns && SkyDiagnosticsNativeYieldToStock) {
+		return SkyBridgeProviderMintedOwnerPrefix !== null && Owner.startsWith(SkyBridgeProviderMintedOwnerPrefix);
+	}
 
 	return true;
 };
@@ -4258,6 +6411,7 @@ export const SkyDiagnosticsAdapter = {
 	Owner: "StockRenderer",
 	StockOwnsExtHost: SkyDiagnosticsStockOwnsExtHost,
 	NativeExtensionHostOwns: SkyDiagnosticsNativeExtensionHostOwns,
+	NativeYieldToStock: SkyDiagnosticsNativeYieldToStock,
 	Channels: SkyDiagnosticsChannels,
 	ChangedChannel: SkyDiagnosticsChannels[0].Channel,
 	DecodeChanged: DecodeSkyDiagnosticsChanged,
@@ -4333,8 +6487,12 @@ export const SkySCMChannels: readonly SkyBridgeChannelRow[] = [
 	}
 ];
 
+export const SkySCMNativeYieldToStock: boolean = true;
+
 export const SkySCMShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
-	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+	if (NativeExtensionHostOwns && SkySCMNativeYieldToStock) {
+		return SkyBridgeProviderMintedOwnerPrefix !== null && Owner.startsWith(SkyBridgeProviderMintedOwnerPrefix);
+	}
 
 	return true;
 };
@@ -4349,6 +6507,7 @@ export const SkySCMAdapter = {
 	Owner: "StockRenderer",
 	StockOwnsExtHost: SkySCMStockOwnsExtHost,
 	NativeExtensionHostOwns: SkySCMNativeExtensionHostOwns,
+	NativeYieldToStock: SkySCMNativeYieldToStock,
 	Channels: SkySCMChannels,
 	RegisterChannel: SkySCMChannels[0].Channel,
 	RegisterGroupChannel: SkySCMChannels[1].Channel,
@@ -4376,8 +6535,12 @@ export const SkyLanguageFeaturesChannels: readonly SkyBridgeChannelRow[] = [
 	}
 ];
 
+export const SkyLanguageFeaturesNativeYieldToStock: boolean = true;
+
 export const SkyLanguageFeaturesShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
-	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+	if (NativeExtensionHostOwns && SkyLanguageFeaturesNativeYieldToStock) {
+		return SkyBridgeProviderMintedOwnerPrefix !== null && Owner.startsWith(SkyBridgeProviderMintedOwnerPrefix);
+	}
 
 	return true;
 };
@@ -4394,6 +6557,10 @@ export interface SkyLanguageFeatureProviderRow {
 	readonly UpstreamRegister: string;
 	readonly Wire: string;
 	readonly Owner: SkyBridgeOwner;
+	readonly RawRelay: boolean;
+	readonly MountainForward: boolean;
+	readonly Guard: SkyBridgeGuard | null;
+	readonly Origin: SkyBridgeOrigin;
 	readonly Parameters: readonly SkyBridgeParameter[];
 }
 
@@ -4404,6 +6571,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerHoverProvider",
 		"Wire": "registerHoverProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
@@ -4415,6 +6589,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerCompletionsProvider",
 		"Wire": "registerCompletionsProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
@@ -4429,6 +6610,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerDefinitionSupport",
 		"Wire": "registerDefinitionSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
@@ -4440,6 +6628,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerTypeDefinitionSupport",
 		"Wire": "registerTypeDefinitionSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
@@ -4451,6 +6646,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerDeclarationSupport",
 		"Wire": "registerDeclarationSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
@@ -4462,6 +6664,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerImplementationSupport",
 		"Wire": "registerImplementationSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
@@ -4473,6 +6682,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerReferenceSupport",
 		"Wire": "registerReferenceSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
@@ -4484,6 +6700,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerDocumentSymbolProvider",
 		"Wire": "registerDocumentSymbolProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
@@ -4496,6 +6719,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerCodeActionSupport",
 		"Wire": "registerCodeActionSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
@@ -4511,6 +6741,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerCodeLensSupport",
 		"Wire": "registerCodeLensSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
@@ -4523,6 +6760,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerDocumentFormattingSupport",
 		"Wire": "registerDocumentFormattingSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
@@ -4536,6 +6780,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerRangeFormattingSupport",
 		"Wire": "registerRangeFormattingSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
@@ -4550,6 +6801,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerOnTypeFormattingSupport",
 		"Wire": "registerOnTypeFormattingSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
@@ -4563,6 +6821,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerRenameSupport",
 		"Wire": "registerRenameSupport",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
@@ -4575,6 +6840,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerInlayHintsProvider",
 		"Wire": "registerInlayHintsProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
@@ -4589,6 +6861,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerFoldingRangeProvider",
 		"Wire": "registerFoldingRangeProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
@@ -4602,6 +6881,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerDocumentSemanticTokensProvider",
 		"Wire": "registerDocumentSemanticTokensProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
@@ -4615,6 +6901,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerDocumentRangeSemanticTokensProvider",
 		"Wire": "registerDocumentRangeSemanticTokensProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
@@ -4628,6 +6921,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerSignatureHelpProvider",
 		"Wire": "registerSignatureHelpProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
@@ -4640,6 +6940,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerSelectionRangeProvider",
 		"Wire": "registerSelectionRangeProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
@@ -4651,6 +6958,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerLinkedEditingRangeProvider",
 		"Wire": "registerLinkedEditingRangeProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
@@ -4662,6 +6976,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerDocumentHighlightProvider",
 		"Wire": "registerDocumentHighlightProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
@@ -4673,6 +6994,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerMultiDocumentHighlightProvider",
 		"Wire": "registerMultiDocumentHighlightProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
@@ -4684,6 +7012,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerDocumentLinkProvider",
 		"Wire": "registerDocumentLinkProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
@@ -4696,6 +7031,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerDocumentColorProvider",
 		"Wire": "registerDocumentColorProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
@@ -4707,6 +7049,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerDocumentOnDropEditProvider",
 		"Wire": "registerDocumentOnDropEditProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
@@ -4719,6 +7068,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerPasteEditProvider",
 		"Wire": "registerPasteEditProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
@@ -4731,6 +7087,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerInlineValuesProvider",
 		"Wire": "registerInlineValuesProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
@@ -4743,6 +7106,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerEvaluatableExpressionProvider",
 		"Wire": "registerEvaluatableExpressionProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
@@ -4754,6 +7124,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerNewSymbolNamesProvider",
 		"Wire": "registerNewSymbolNamesProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
@@ -4765,6 +7142,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerStructuralDiffProvider",
 		"Wire": "registerStructuralDiffProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
@@ -4776,6 +7160,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerCallHierarchyProvider",
 		"Wire": "registerCallHierarchyProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
@@ -4787,6 +7178,13 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 		"UpstreamRegister": "$registerTypeHierarchyProvider",
 		"Wire": "registerTypeHierarchyProvider",
 		"Owner": "StockRenderer",
+		"RawRelay": true,
+		"MountainForward": false,
+		"Guard": {
+			"Condition": "NativeExtensionHostRPC",
+			"YieldTo": "Stock"
+		},
+		"Origin": "ExtHost",
 		"Parameters": [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
 			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
@@ -4800,6 +7198,7 @@ export const SkyLanguageFeaturesAdapter = {
 	Owner: "StockRenderer",
 	StockOwnsExtHost: SkyLanguageFeaturesStockOwnsExtHost,
 	NativeExtensionHostOwns: SkyLanguageFeaturesNativeExtensionHostOwns,
+	NativeYieldToStock: SkyLanguageFeaturesNativeYieldToStock,
 	Channels: SkyLanguageFeaturesChannels,
 	CancelRequestChannel: SkyLanguageFeaturesChannels[0].Channel,
 	GetRegistrationMetadataChannel: SkyLanguageFeaturesChannels[1].Channel,
@@ -4812,8 +7211,12 @@ export const SkyCommandsChannels: readonly SkyBridgeChannelRow[] = [
 
 ];
 
+export const SkyCommandsNativeYieldToStock: boolean = true;
+
 export const SkyCommandsShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
-	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+	if (NativeExtensionHostOwns && SkyCommandsNativeYieldToStock) {
+		return SkyBridgeProviderMintedOwnerPrefix !== null && Owner.startsWith(SkyBridgeProviderMintedOwnerPrefix);
+	}
 
 	return true;
 };
@@ -4828,6 +7231,7 @@ export const SkyCommandsAdapter = {
 	Owner: "StockRenderer",
 	StockOwnsExtHost: SkyCommandsStockOwnsExtHost,
 	NativeExtensionHostOwns: SkyCommandsNativeExtensionHostOwns,
+	NativeYieldToStock: SkyCommandsNativeYieldToStock,
 	Channels: SkyCommandsChannels,
 	ShouldProject: SkyCommandsShouldProject
 } as const;
@@ -4836,8 +7240,12 @@ export const SkyDialogsChannels: readonly SkyBridgeChannelRow[] = [
 
 ];
 
+export const SkyDialogsNativeYieldToStock: boolean = true;
+
 export const SkyDialogsShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
-	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+	if (NativeExtensionHostOwns && SkyDialogsNativeYieldToStock) {
+		return SkyBridgeProviderMintedOwnerPrefix !== null && Owner.startsWith(SkyBridgeProviderMintedOwnerPrefix);
+	}
 
 	return true;
 };
@@ -4851,6 +7259,7 @@ export const SkyDialogsAdapter = {
 	Owner: "StockRenderer",
 	StockOwnsExtHost: SkyDialogsStockOwnsExtHost,
 	NativeExtensionHostOwns: SkyDialogsNativeExtensionHostOwns,
+	NativeYieldToStock: SkyDialogsNativeYieldToStock,
 	Channels: SkyDialogsChannels,
 	ShouldProject: SkyDialogsShouldProject
 } as const;
@@ -4859,8 +7268,12 @@ export const SkyMessagesChannels: readonly SkyBridgeChannelRow[] = [
 
 ];
 
+export const SkyMessagesNativeYieldToStock: boolean = true;
+
 export const SkyMessagesShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
-	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+	if (NativeExtensionHostOwns && SkyMessagesNativeYieldToStock) {
+		return SkyBridgeProviderMintedOwnerPrefix !== null && Owner.startsWith(SkyBridgeProviderMintedOwnerPrefix);
+	}
 
 	return true;
 };
@@ -4875,6 +7288,7 @@ export const SkyMessagesAdapter = {
 	Owner: "StockRenderer",
 	StockOwnsExtHost: SkyMessagesStockOwnsExtHost,
 	NativeExtensionHostOwns: SkyMessagesNativeExtensionHostOwns,
+	NativeYieldToStock: SkyMessagesNativeYieldToStock,
 	Channels: SkyMessagesChannels,
 	ShouldProject: SkyMessagesShouldProject
 } as const;
@@ -4883,8 +7297,12 @@ export const SkyDecorationsChannels: readonly SkyBridgeChannelRow[] = [
 
 ];
 
+export const SkyDecorationsNativeYieldToStock: boolean = true;
+
 export const SkyDecorationsShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
-	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+	if (NativeExtensionHostOwns && SkyDecorationsNativeYieldToStock) {
+		return SkyBridgeProviderMintedOwnerPrefix !== null && Owner.startsWith(SkyBridgeProviderMintedOwnerPrefix);
+	}
 
 	return true;
 };
@@ -4898,6 +7316,7 @@ export const SkyDecorationsAdapter = {
 	Owner: "StockRenderer",
 	StockOwnsExtHost: SkyDecorationsStockOwnsExtHost,
 	NativeExtensionHostOwns: SkyDecorationsNativeExtensionHostOwns,
+	NativeYieldToStock: SkyDecorationsNativeYieldToStock,
 	Channels: SkyDecorationsChannels,
 	ShouldProject: SkyDecorationsShouldProject
 } as const;
@@ -4906,8 +7325,12 @@ export const SkyEditorAndOutputChannels: readonly SkyBridgeChannelRow[] = [
 
 ];
 
+export const SkyEditorAndOutputNativeYieldToStock: boolean = true;
+
 export const SkyEditorAndOutputShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
-	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+	if (NativeExtensionHostOwns && SkyEditorAndOutputNativeYieldToStock) {
+		return SkyBridgeProviderMintedOwnerPrefix !== null && Owner.startsWith(SkyBridgeProviderMintedOwnerPrefix);
+	}
 
 	return true;
 };
@@ -4921,6 +7344,7 @@ export const SkyEditorAndOutputAdapter = {
 	Owner: "StockRenderer",
 	StockOwnsExtHost: SkyEditorAndOutputStockOwnsExtHost,
 	NativeExtensionHostOwns: SkyEditorAndOutputNativeExtensionHostOwns,
+	NativeYieldToStock: SkyEditorAndOutputNativeYieldToStock,
 	Channels: SkyEditorAndOutputChannels,
 	ShouldProject: SkyEditorAndOutputShouldProject
 } as const;
@@ -4929,8 +7353,12 @@ export const SkyEditorOperationsChannels: readonly SkyBridgeChannelRow[] = [
 
 ];
 
+export const SkyEditorOperationsNativeYieldToStock: boolean = true;
+
 export const SkyEditorOperationsShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
-	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+	if (NativeExtensionHostOwns && SkyEditorOperationsNativeYieldToStock) {
+		return SkyBridgeProviderMintedOwnerPrefix !== null && Owner.startsWith(SkyBridgeProviderMintedOwnerPrefix);
+	}
 
 	return true;
 };
@@ -4944,6 +7372,7 @@ export const SkyEditorOperationsAdapter = {
 	Owner: "StockRenderer",
 	StockOwnsExtHost: SkyEditorOperationsStockOwnsExtHost,
 	NativeExtensionHostOwns: SkyEditorOperationsNativeExtensionHostOwns,
+	NativeYieldToStock: SkyEditorOperationsNativeYieldToStock,
 	Channels: SkyEditorOperationsChannels,
 	ShouldProject: SkyEditorOperationsShouldProject
 } as const;
@@ -4952,8 +7381,12 @@ export const SkyDebugChannels: readonly SkyBridgeChannelRow[] = [
 
 ];
 
+export const SkyDebugNativeYieldToStock: boolean = true;
+
 export const SkyDebugShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
-	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+	if (NativeExtensionHostOwns && SkyDebugNativeYieldToStock) {
+		return SkyBridgeProviderMintedOwnerPrefix !== null && Owner.startsWith(SkyBridgeProviderMintedOwnerPrefix);
+	}
 
 	return true;
 };
@@ -4968,6 +7401,7 @@ export const SkyDebugAdapter = {
 	Owner: "StockRenderer",
 	StockOwnsExtHost: SkyDebugStockOwnsExtHost,
 	NativeExtensionHostOwns: SkyDebugNativeExtensionHostOwns,
+	NativeYieldToStock: SkyDebugNativeYieldToStock,
 	Channels: SkyDebugChannels,
 	ShouldProject: SkyDebugShouldProject
 } as const;
@@ -4976,8 +7410,12 @@ export const SkyTestingChannels: readonly SkyBridgeChannelRow[] = [
 
 ];
 
+export const SkyTestingNativeYieldToStock: boolean = true;
+
 export const SkyTestingShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
-	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+	if (NativeExtensionHostOwns && SkyTestingNativeYieldToStock) {
+		return SkyBridgeProviderMintedOwnerPrefix !== null && Owner.startsWith(SkyBridgeProviderMintedOwnerPrefix);
+	}
 
 	return true;
 };
@@ -4992,6 +7430,7 @@ export const SkyTestingAdapter = {
 	Owner: "StockRenderer",
 	StockOwnsExtHost: SkyTestingStockOwnsExtHost,
 	NativeExtensionHostOwns: SkyTestingNativeExtensionHostOwns,
+	NativeYieldToStock: SkyTestingNativeYieldToStock,
 	Channels: SkyTestingChannels,
 	ShouldProject: SkyTestingShouldProject
 } as const;
@@ -5000,8 +7439,12 @@ export const SkyTaskChannels: readonly SkyBridgeChannelRow[] = [
 
 ];
 
+export const SkyTaskNativeYieldToStock: boolean = true;
+
 export const SkyTaskShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
-	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+	if (NativeExtensionHostOwns && SkyTaskNativeYieldToStock) {
+		return SkyBridgeProviderMintedOwnerPrefix !== null && Owner.startsWith(SkyBridgeProviderMintedOwnerPrefix);
+	}
 
 	return true;
 };
@@ -5016,6 +7459,7 @@ export const SkyTaskAdapter = {
 	Owner: "StockRenderer",
 	StockOwnsExtHost: SkyTaskStockOwnsExtHost,
 	NativeExtensionHostOwns: SkyTaskNativeExtensionHostOwns,
+	NativeYieldToStock: SkyTaskNativeYieldToStock,
 	Channels: SkyTaskChannels,
 	ShouldProject: SkyTaskShouldProject
 } as const;
@@ -5024,8 +7468,12 @@ export const SkyTerminalChannels: readonly SkyBridgeChannelRow[] = [
 
 ];
 
+export const SkyTerminalNativeYieldToStock: boolean = true;
+
 export const SkyTerminalShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
-	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+	if (NativeExtensionHostOwns && SkyTerminalNativeYieldToStock) {
+		return SkyBridgeProviderMintedOwnerPrefix !== null && Owner.startsWith(SkyBridgeProviderMintedOwnerPrefix);
+	}
 
 	return true;
 };
@@ -5040,6 +7488,7 @@ export const SkyTerminalAdapter = {
 	Owner: "StockRenderer",
 	StockOwnsExtHost: SkyTerminalStockOwnsExtHost,
 	NativeExtensionHostOwns: SkyTerminalNativeExtensionHostOwns,
+	NativeYieldToStock: SkyTerminalNativeYieldToStock,
 	Channels: SkyTerminalChannels,
 	ShouldProject: SkyTerminalShouldProject
 } as const;
@@ -5048,8 +7497,12 @@ export const SkyWebViewChannels: readonly SkyBridgeChannelRow[] = [
 
 ];
 
+export const SkyWebViewNativeYieldToStock: boolean = true;
+
 export const SkyWebViewShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
-	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+	if (NativeExtensionHostOwns && SkyWebViewNativeYieldToStock) {
+		return SkyBridgeProviderMintedOwnerPrefix !== null && Owner.startsWith(SkyBridgeProviderMintedOwnerPrefix);
+	}
 
 	return true;
 };
@@ -5063,6 +7516,7 @@ export const SkyWebViewAdapter = {
 	Owner: "StockRenderer",
 	StockOwnsExtHost: SkyWebViewStockOwnsExtHost,
 	NativeExtensionHostOwns: SkyWebViewNativeExtensionHostOwns,
+	NativeYieldToStock: SkyWebViewNativeYieldToStock,
 	Channels: SkyWebViewChannels,
 	ShouldProject: SkyWebViewShouldProject
 } as const;

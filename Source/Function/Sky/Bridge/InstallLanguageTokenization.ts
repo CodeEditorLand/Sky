@@ -52,6 +52,10 @@
  *   this installer is a non-native fallback only.
  */
 
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
+
 /** Resolve one pending Mountain UI request (`ResolveUIRequest` Tauri command). */
 type ResolveUIRequest = (RequestID: string, Result: unknown) => unknown;
 
@@ -81,10 +85,10 @@ export default async ({
 }): Promise<void> => {
 	/** Live upstream delegate; `null` until the workbench services exist. */
 	const DelegateOf = (): any =>
-		(globalThis as any).__CEL_SERVICES__?.MainThreadLanguages;
+		ReadCelService(CelServiceKey.MainThreadLanguages);
 
 	await Register(
-		"sky://language/computeFullSyntaxHighlighting",
+		SkyEvent.LanguageComputeFullSyntaxHighlighting,
 
 		(RawPayload: any) => {
 			const RequestIdentifier = RequestIdentifierOf(RawPayload);
@@ -135,7 +139,7 @@ export default async ({
 	);
 
 	await Register(
-		"sky://language/tokensAtPosition",
+		SkyEvent.LanguageTokensAtPosition,
 
 		(RawPayload: any) => {
 			const RequestIdentifier = RequestIdentifierOf(RawPayload);

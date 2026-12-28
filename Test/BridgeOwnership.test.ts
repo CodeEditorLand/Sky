@@ -10,10 +10,9 @@
  *   `TreeViewRefresh`, `NativeOpenExternal`, `EditorApplyEdits`,
  *   `EditorOpenDocument`, `EditorSaveAll`, `OutputReplace`,
  *   `StatusBarCreate`, `StatusBarDispose`, `StatusBarDisposeEntry`,
- *   `StatusBarSetEntry`, `WebviewSetHTML` and `SCMCommand`, and keeps
- *   `ThemeChange`, `TreeViewDispose`, `TestRegistered`, `SCMProviderAdded`,
- *   `SCMProviderRemoved`, `DocumentsOpen`, `DocumentsSaved` and
- *   `OutputReveal`.
+ *   `StatusBarSetEntry` and `WebviewSetHTML`, and keeps `ThemeChange`,
+ *   `TreeViewDispose`, `TestRegistered`, `DocumentsOpen`, `DocumentsSaved`
+ *   and `OutputReveal`.
  * - `Bridge registers one listener per channel`: `InstallSkyBridge.ts` carries the
  *   `RegisteredChannels` dedupe guard and reports duplicates; the DOM mirrors
  *   of pruned fan-out channels live in `DOMMirrorChannels` and the direct
@@ -125,8 +124,6 @@ describe("Sky bridge channel ownership and wiring", () => {
 			"StatusBarSetEntry",
 
 			"WebviewSetHTML",
-
-			"SCMCommand",
 		]) {
 			expect(Channels, Pruned).not.toContain(Pruned);
 		}
@@ -137,10 +134,6 @@ describe("Sky bridge channel ownership and wiring", () => {
 			"TreeViewDispose",
 
 			"TestRegistered",
-
-			"SCMProviderAdded",
-
-			"SCMProviderRemoved",
 
 			"DocumentsOpen",
 

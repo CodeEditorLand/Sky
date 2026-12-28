@@ -36,6 +36,8 @@ import { DispatchNotificationShow } from "./Notification.js";
 
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
+
 import { ShouldYieldToStockRenderer } from "./StockEffect.js";
 
 // Stock renderer `MainThreadDiaglogsShape` already opens the workbench file
@@ -204,14 +206,11 @@ const DialogOptions = (Payload: any): Record<string, any> => {
 	return {};
 };
 
-/** Services exposed by the workbench (`__CEL_SERVICES__`). */
-const DialogServices = (): any => (globalThis as any).__CEL_SERVICES__;
-
 /** Revives an ext-host `URIComponents` value or path string into a workbench URI. */
 const DialogURI = (Value: any): any => {
 	if (!Value) return undefined;
 
-	const URI = DialogServices()?.URI;
+	const URI = ReadCelService(CelServiceKey.URI);
 
 	try {
 		if (typeof Value === "string") {
@@ -385,7 +384,8 @@ const WorkbenchOpenDialog = async (
 	Options: any,
 ): Promise<string[] | undefined> => {
 	const FileDialog =
-		DialogServices()?.FileDialog ?? DialogServices()?.FileDialogService;
+		ReadCelService(CelServiceKey.FileDialog) ??
+		ReadCelService(CelServiceKey.FileDialogService);
 
 	if (!FileDialog || typeof FileDialog.showOpenDialog !== "function") {
 		return undefined;
@@ -433,7 +433,8 @@ const WorkbenchSaveDialog = async (
 	Options: any,
 ): Promise<string | null | undefined> => {
 	const FileDialog =
-		DialogServices()?.FileDialog ?? DialogServices()?.FileDialogService;
+		ReadCelService(CelServiceKey.FileDialog) ??
+		ReadCelService(CelServiceKey.FileDialogService);
 
 	if (!FileDialog || typeof FileDialog.showSaveDialog !== "function") {
 		return undefined;
@@ -656,8 +657,6 @@ const Relays: Array<readonly [string, Handler]> = [
 			Relay("cel:languages:setDocumentLanguage", Payload);
 
 			try {
-				const Services = (globalThis as any).__CEL_SERVICES__;
-
 				const Monaco =
 					(globalThis as any).monaco ?? (window as any).monaco;
 
@@ -670,17 +669,22 @@ const Relays: Array<readonly [string, Handler]> = [
 				if (!URI || !Language) return;
 
 				const ParsedURI =
-					Services?.URI && typeof Services.URI.parse === "function"
-						? Services.URI.parse(URI)
+					ReadCelService(CelServiceKey.URI) &&
+					typeof ReadCelService(CelServiceKey.URI).parse ===
+						"function"
+						? ReadCelService(CelServiceKey.URI).parse(URI)
 						: null;
 
 				const Model = (() => {
 					try {
 						if (
 							ParsedURI &&
-							typeof Services?.Models?.getModel === "function"
+							typeof ReadCelService(CelServiceKey.Models)
+								?.getModel === "function"
 						)
-							return Services.Models.getModel(ParsedURI);
+							return ReadCelService(
+								CelServiceKey.Models,
+							).getModel(ParsedURI);
 
 						if (Monaco?.editor?.getModel && ParsedURI)
 							return Monaco.editor.getModel(ParsedURI);

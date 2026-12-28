@@ -170,6 +170,8 @@
  *   request commenting ranges (upstream `MainThreadCommentController` does
  *   not either).
  */
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { VSCodeNotebookCell } from "@codeeditorland/common/Generated/URISchemeRegistry.js";
@@ -177,6 +179,8 @@ import { VSCodeNotebookCell } from "@codeeditorland/common/Generated/URISchemeRe
 import { HostInvoke } from "../../Polyfill/Host.js";
 
 import ToMountain from "./Diagnostic.js";
+
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 import { OnServicesReady } from "./ServiceReadiness.js";
 
@@ -304,11 +308,13 @@ export const ResetCommentsSession = (): void => {
 /** Returns the workbench comment service when exposed. */
 const CommentServiceOf = (): CommentServiceLike | undefined => {
 	try {
-		const Services = (globalThis as any).__CEL_SERVICES__;
-
 		return (
-			(Services?.Comment as CommentServiceLike | undefined) ??
-			(Services?.CommentService as CommentServiceLike | undefined)
+			(ReadCelService(CelServiceKey.Comment) as
+				| CommentServiceLike
+				| undefined) ??
+			(ReadCelService(CelServiceKey.CommentService) as
+				| CommentServiceLike
+				| undefined)
 		);
 	} catch {
 		return undefined;
@@ -358,7 +364,7 @@ const CocoonRequest = async (
 		}
 
 		return await Call("MountainIPCInvoke", {
-			method: "cocoon:request",
+			method: Channel.CocoonRequest,
 
 			params: [Method, Payload],
 		});
@@ -383,7 +389,7 @@ const CocoonNotify = async (
 		}
 
 		return await Call("MountainIPCInvoke", {
-			method: "cocoon:notify",
+			method: Channel.CocoonNotify,
 
 			params: [Method, Payload],
 		});
@@ -541,18 +547,18 @@ const SchemeOf = (Value: unknown): string => {
 /** Returns a document version fingerprint, or `""` when unavailable. */
 const DocumentVersionOf = (Resource: unknown): string => {
 	try {
-		const Services = (globalThis as any).__CEL_SERVICES__;
-
-		const Models = Services?.Models;
+		const Models = ReadCelService(CelServiceKey.Models);
 
 		let Model = Models?.getModel?.(Resource);
 
 		if (
 			!Model &&
 			typeof Resource === "string" &&
-			typeof Services?.URI?.parse === "function"
+			typeof ReadCelService(CelServiceKey.URI)?.parse === "function"
 		) {
-			Model = Models?.getModel?.(Services.URI.parse(Resource));
+			Model = Models?.getModel?.(
+				ReadCelService(CelServiceKey.URI).parse(Resource),
+			);
 		}
 
 		const Version = Model?.getVersionId?.();
@@ -613,7 +619,7 @@ const ReviveRange = (Value: unknown): any => {
 		return null;
 	}
 
-	const RangeCtor = (globalThis as any).__CEL_SERVICES__?.Range;
+	const RangeCtor = ReadCelService(CelServiceKey.Range);
 
 	if (typeof RangeCtor === "function") {
 		try {

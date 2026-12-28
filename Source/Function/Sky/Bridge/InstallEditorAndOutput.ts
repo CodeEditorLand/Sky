@@ -26,6 +26,8 @@
  * - Handler errors are logged through `ToMountain` and swallowed; output service calls are wrapped in `try`/`catch`.
  * - `EditorOpenDocument` resolves after dispatching `_workbench.open` (or its `vscode.open` fallback), so a workbench command failure is not reflected in the resolved value; the external route awaits `nativeHost:openExternal` and resolves `false` on rejection.
  */
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
+
 import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
 
 import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
@@ -159,7 +161,7 @@ export default async (Dependencies: {
 	const ApplyEntriesToModels = async (
 		Entries: any[],
 	): Promise<{ Bulk: boolean; Applied: boolean }> => {
-		const Services: any = (globalThis as any).__CEL_SERVICES__;
+		const Services: any = ReadCelService();
 
 		const BulkEdit = Services?.BulkEdit ?? Services?.bulkEditService;
 
@@ -897,7 +899,7 @@ export default async (Dependencies: {
 	await Register(SkyEvent.WindowCloseRequested, async () => {
 		const Workbench = GetWorkbench();
 
-		const Services: any = (globalThis as any).__CEL_SERVICES__;
+		const Services: any = ReadCelService();
 
 		if (
 			Workbench &&
@@ -1327,7 +1329,7 @@ export default async (Dependencies: {
 			let Resolved: unknown = URIArg ?? null;
 
 			try {
-				const Services: any = (globalThis as any).__CEL_SERVICES__;
+				const Services: any = ReadCelService();
 
 				const FileService = Services?.File ?? Services?.FileService;
 
@@ -1474,7 +1476,7 @@ export default async (Dependencies: {
 			let Resolved: unknown = URIArg ?? null;
 
 			try {
-				const Services: any = (globalThis as any).__CEL_SERVICES__;
+				const Services: any = ReadCelService();
 
 				const TextFileService =
 					Services?.TextFileService ??
@@ -2029,7 +2031,7 @@ export default async (Dependencies: {
 		// workbench exposes its editor groups. `Protocol/Relay` maps the URI to
 		// the ext-host editor id that `ExtHostDocumentsAndEditors` knows.
 		const ComputeEditorID = (): string | undefined => {
-			const Services: any = (globalThis as any).__CEL_SERVICES__;
+			const Services: any = ReadCelService();
 
 			const Groups: any[] = Array.isArray(Services?.EditorGroups?.groups)
 				? Services.EditorGroups.groups
@@ -2364,9 +2366,9 @@ export default async (Dependencies: {
 	// immediately as before. The shared gate owns the FIFO queue, ready-event
 	// listeners and bounded retry.
 	const OutputGate = CreateServiceGate<any>({
-		GetServices: () => (globalThis as any).__CEL_SERVICES__,
+		GetServices: () => ReadCelService(),
 
-		Requires: ["Output"],
+		Requires: [CelServiceKey.Output],
 	});
 
 	await Register(SkyEvent.OutputCreate, (Payload: any) => {
@@ -2406,9 +2408,7 @@ export default async (Dependencies: {
 
 		OutputGate.WhenReady(() => {
 			try {
-				(
-					(globalThis as any).__CEL_SERVICES__ satisfies any
-				)?.Output?.getChannel?.(Channel)?.append?.(Text);
+				ReadCelService(CelServiceKey.Output)?.getChannel?.(Channel)?.append?.(Text);
 			} catch {
 				/* swallow - never throw out of an append; the in-memory
 				   snapshot above keeps the bridge consistent */
@@ -2431,9 +2431,7 @@ export default async (Dependencies: {
 
 		OutputGate.WhenReady(() => {
 			try {
-				(
-					(globalThis as any).__CEL_SERVICES__ satisfies any
-				)?.Output?.getChannel?.(Channel)?.clear?.();
+				ReadCelService(CelServiceKey.Output)?.getChannel?.(Channel)?.clear?.();
 			} catch {
 				/* swallow */
 			}
@@ -2457,9 +2455,7 @@ export default async (Dependencies: {
 
 		OutputGate.WhenReady(() => {
 			try {
-				(
-					(globalThis as any).__CEL_SERVICES__ satisfies any
-				)?.Output?.getChannel?.(Channel)?.replace?.(Text);
+				ReadCelService(CelServiceKey.Output)?.getChannel?.(Channel)?.replace?.(Text);
 			} catch {
 				/* swallow */
 			}
@@ -2476,7 +2472,7 @@ export default async (Dependencies: {
 		// the generic `workbench.action.output.show` command can't do
 		// without an extra argument shape that varies by VS Code version.
 		try {
-			const Services: any = (globalThis as any).__CEL_SERVICES__;
+			const Services: any = ReadCelService();
 
 			if (
 				Channel &&
@@ -2524,9 +2520,7 @@ export default async (Dependencies: {
 
 		OutputGate.WhenReady(() => {
 			try {
-				(
-					(globalThis as any).__CEL_SERVICES__ satisfies any
-				)?.Output?.getChannel?.(Channel)?.dispose?.();
+				ReadCelService(CelServiceKey.Output)?.getChannel?.(Channel)?.dispose?.();
 			} catch {
 				/* swallow - channel may already be disposed */
 			}
@@ -2542,7 +2536,7 @@ export default async (Dependencies: {
 		const Channel = OutputHideDTOCodec.decode(Payload).channel;
 
 		try {
-			const Services: any = (globalThis as any).__CEL_SERVICES__;
+			const Services: any = ReadCelService();
 
 			const ActiveID = String(
 				Services?.Output?.getActiveChannel?.()?.id ?? "",

@@ -21,6 +21,8 @@
  * - No toast is deduplicated; each call appends a new element.
  */
 
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
+
 import "./Toast.css";
 
 import { ProductNameLong } from "@codeeditorland/common/Generated/ProductIdentity.js";
@@ -465,7 +467,7 @@ export const PromptNotificationDialog = (
 
 	Options: DialogPromptOptions = {},
 ): boolean => {
-	const Services = (globalThis as any).__CEL_SERVICES__;
+	const Services = ReadCelService();
 
 	const DialogSvc = Services?.Dialog ?? Services?.DialogService;
 
@@ -585,7 +587,7 @@ export const NotifyWorkbench = (
 
 	Options: NotifyOptions = {},
 ): NotifyResult => {
-	const NotificationSvc = (globalThis as any).__CEL_SERVICES__?.Notification;
+	const NotificationSvc = ReadCelService(CelServiceKey.Notification);
 
 	if (!NotificationSvc || typeof NotificationSvc.notify !== "function") {
 		return { Handled: false };

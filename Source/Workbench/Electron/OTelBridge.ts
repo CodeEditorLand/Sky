@@ -21,14 +21,15 @@
 
 import {
 	ProductApplicationName,
-	ProductVersion,
 } from "@codeeditorland/common/Generated/ProductIdentity.js";
+
+import { BuildInfo } from "@codeeditorland/common/Generated/BuildInfo.js";
 
 /** `service.name` attribute reported on every exported span. */
 const ServiceName = ProductApplicationName;
 
 /** `service.version` attribute reported on every exported span. */
-const ServiceVersion = ProductVersion;
+const ServiceVersion = BuildInfo.Version;
 
 // `Capture=false` is the master telemetry kill shared with Mountain /
 // Cocoon. `Emit=false` disables only this pipe.

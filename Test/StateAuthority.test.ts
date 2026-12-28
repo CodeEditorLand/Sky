@@ -16,9 +16,8 @@
  * - `diagnostics yields ext-host owners to stock MainThreadDiagnostics`: the
  *   native-RPC gate and `$`-prefixed Mountain task-owner predicate exist, and
  *   Cocoon's `StockRendererDiagnosticsMethods` set carries `changeMany`/`clear`.
- * - `SCM provider and quick-diff registration stay diagnostic-only`: the SCM
- *   provider gate is the literal `true`, quick-diff follows native RPC, and
- *   decorations/terminal gates are present.
+ * - `decorations and terminal gates are present`: the decoration/terminal
+ *   ownership gates remain recorded in the matrix.
  * - `language providers are still pending`: the generated ownership rows for
  *   `MainThreadLanguageFeaturesShape` are recorded while Sky's wildcard
  *   providers have no native gate yet, so the matrix reports them as pending.

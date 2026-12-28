@@ -19,6 +19,10 @@
  * - The provider handle is not routed through the renderer's upstream `MainThreadTunnelService` (its ext-host proxy is not connected in Land); Mountain owns the MainThread side and this installer only mirrors the resulting provider state.
  */
 
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 import { OnServicesReady } from "./ServiceReadiness.js";
 
 /** One `vscode.TunnelOptions`-shaped request. */
@@ -125,7 +129,7 @@ export default async (Dependencies: {
 	const Notify = (Method: string, Payload: Record<string, unknown>): void => {
 		try {
 			void Invoke("MountainIPCInvoke", {
-				method: "cocoon:notify",
+				method: Channel.CocoonNotify,
 				params: [Method, Payload],
 			}).catch(() => {});
 		} catch {
@@ -145,7 +149,7 @@ export default async (Dependencies: {
 			try {
 				Reply = UnwrapReply(
 					await Invoke("MountainIPCInvoke", {
-						method: "cocoon:request",
+						method: Channel.CocoonRequest,
 						params: [
 							"tunnel.forwardPort",
 							{
@@ -272,7 +276,7 @@ export default async (Dependencies: {
 	};
 
 	if (typeof Register === "function") {
-		await Register("sky://tunnel/provider-changed", ApplyState);
+		await Register(SkyEvent.TunnelProviderChanged, ApplyState);
 	}
 
 	// A provider registered before the bridge listener attached is recovered

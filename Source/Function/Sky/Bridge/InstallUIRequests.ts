@@ -26,6 +26,10 @@
  * - A hide/dispose payload for an unknown session id is ignored; the workbench widget's own `onDidHide` still reports `quickInput.onDidHide` to Cocoon.
  */
 
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
+
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import {
@@ -100,7 +104,7 @@ export default async (Dependencies: {
 			if (!Call) return undefined;
 
 			return await Call("MountainIPCInvoke", {
-				method: "cocoon:request",
+				method: Channel.CocoonRequest,
 
 				params: [Method, Payload],
 			});
@@ -116,7 +120,7 @@ export default async (Dependencies: {
 			if (!Call) return;
 
 			void Call("MountainIPCInvoke", {
-				method: "cocoon:notify",
+				method: Channel.CocoonNotify,
 
 				params: [Method, Payload],
 			}).catch(() => {});
@@ -125,7 +129,7 @@ export default async (Dependencies: {
 		}
 	};
 
-	const Services = (): any => (globalThis as any).__CEL_SERVICES__;
+	const Services = (): any => ReadCelService();
 
 	const QuickInputService = (): any =>
 		Services()?.QuickInput ?? Services()?.QuickInputService;
@@ -1292,7 +1296,7 @@ export default async (Dependencies: {
 			// Prefer IQuickInputService.createInputBox() for a native VS Code
 			// input box experience. Falls back to window.prompt() when the
 			// workbench service isn't available yet.
-			const QI = globalThis.__CEL_SERVICES__?.QuickInput;
+			const QI = ReadCelService(CelServiceKey.QuickInput);
 
 			if (QI && typeof QI.createInputBox === "function") {
 				try {
@@ -1421,7 +1425,7 @@ export default async (Dependencies: {
 			// Prefer IQuickInputService.createQuickPick() so the native VS Code
 			// quick-pick widget renders (keyboard nav, fuzzy-match, theming).
 			// Fall back to the existing CustomEvent+DOM path when unavailable.
-			const QI = globalThis.__CEL_SERVICES__?.QuickInput;
+			const QI = ReadCelService(CelServiceKey.QuickInput);
 
 			if (QI && typeof QI.createQuickPick === "function") {
 				try {

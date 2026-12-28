@@ -1,3 +1,7 @@
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
+
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
@@ -197,7 +201,7 @@ export default async (Dependencies: {
 
 				if (typeof Call === "function") {
 					Result = await Call("MountainIPCInvoke", {
-						method: "cocoon:request",
+						method: Channel.CocoonRequest,
 
 						params: [
 							"decorations.provide",
@@ -230,7 +234,7 @@ export default async (Dependencies: {
 		if (NativeExtensionHostOwnsDecorations) return true;
 
 		try {
-			const Services: any = (globalThis as any).__CEL_SERVICES__;
+			const Services: any = ReadCelService();
 
 			const Decorations =
 				Services?.Decorations ?? Services?.DecorationsService;
@@ -360,7 +364,7 @@ export default async (Dependencies: {
 				return;
 			}
 
-			const Services: any = (globalThis as any).__CEL_SERVICES__;
+			const Services: any = ReadCelService();
 
 			Provider.Fire(
 				(Array.isArray(Raw) ? Raw : [Raw])
@@ -416,9 +420,7 @@ export default async (Dependencies: {
 				? Payload.batch
 				: [Payload];
 
-			const CodeEditor = (
-				(globalThis as any).__CEL_SERVICES__ satisfies any
-			)?.CodeEditor;
+			const CodeEditor = ReadCelService(CelServiceKey.CodeEditor);
 
 			if (!CodeEditor?.registerDecorationType) {
 				DispatchDecorationBatch("cel:decoration:create", Payload);
@@ -462,9 +464,7 @@ export default async (Dependencies: {
 				? Payload.batch
 				: [Payload];
 
-			const CodeEditor = (
-				(globalThis as any).__CEL_SERVICES__ satisfies any
-			)?.CodeEditor;
+			const CodeEditor = ReadCelService(CelServiceKey.CodeEditor);
 
 			if (CodeEditor?.removeDecorationType) {
 				for (const Entry of Entries) {

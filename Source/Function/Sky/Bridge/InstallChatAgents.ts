@@ -27,6 +27,10 @@ import {
 	type CancellationTokenLike,
 } from "./Correlation.js";
 
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 import { OnServicesReady } from "./ServiceReadiness.js";
 
 /** One registered extension chat agent mirrored from Mountain. */
@@ -221,7 +225,7 @@ export default async (Dependencies: {
 	const Notify = (Method: string, Payload: Record<string, unknown>): void => {
 		try {
 			void Invoke("MountainIPCInvoke", {
-				method: "cocoon:notify",
+				method: Channel.CocoonNotify,
 				params: [Method, Payload],
 			}).catch(() => {});
 		} catch {
@@ -240,7 +244,7 @@ export default async (Dependencies: {
 		const Reply = await RequestWithCorrelation<T>(
 			Invoke,
 
-			"cocoon:request",
+			Channel.CocoonRequest,
 
 			[Method, Payload],
 
@@ -934,17 +938,17 @@ export default async (Dependencies: {
 	};
 
 	if (typeof Register === "function") {
-		await Register("sky://chat/agent-registered", ApplyRegistered);
+		await Register(SkyEvent.ChatAgentRegistered, ApplyRegistered);
 
-		await Register("sky://chat/agent-updated", ApplyUpdated);
+		await Register(SkyEvent.ChatAgentUpdated, ApplyUpdated);
 
-		await Register("sky://chat/agent-unregistered", ApplyUnregistered);
+		await Register(SkyEvent.ChatAgentUnregistered, ApplyUnregistered);
 
-		await Register("sky://chat/progress", ApplyProgress);
+		await Register(SkyEvent.ChatProgress, ApplyProgress);
 
-		await Register("sky://chat/anchor-resolve", ApplyAnchorResolve);
+		await Register(SkyEvent.ChatAnchorResolve, ApplyAnchorResolve);
 
-		await Register("sky://chat/progress-complete", ApplyProgressComplete);
+		await Register(SkyEvent.ChatProgressComplete, ApplyProgressComplete);
 	}
 
 	void LoadSnapshot();

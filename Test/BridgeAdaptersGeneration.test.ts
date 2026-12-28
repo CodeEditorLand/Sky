@@ -18,7 +18,7 @@
  *   `UpstreamRegister` exists in the facts and matches the hand-authored
  *   `Providers` keys in `InstallLanguageFeatures.ts`.
  * - `generated decoders, handle map and guards behave`: runtime checks of
- *   `SkyDiagnosticsAdapter`, `SkySCMAdapter`, `SkyBridgeHandleMap`,
+ *   `SkyDiagnosticsAdapter`, `SkyBridgeHandleMap`,
  *   `DecodeBridgeEnvelope` and `DecodeSkyProviderHandle`.
  * - `installers consume generated adapters`: the migrated installers import the
  *   generated module and no longer carry the deleted hand-written plumbing, and
@@ -55,7 +55,6 @@ import {
 	SkyEditorOperationsAdapter,
 	SkyLanguageFeaturesAdapter,
 	SkyMessagesAdapter,
-	SkySCMAdapter,
 	SkyTaskAdapter,
 	SkyTerminalAdapter,
 	SkyTestingAdapter,
@@ -261,6 +260,16 @@ describe("Sky bridge adapter generation", () => {
 				expect(Row.ReturnType).toBe(ProtocolRow.ReturnType);
 
 				expect(Row.Parameters).toEqual(ProtocolRow.Parameters);
+
+				expect(Row.RawRelay).toBe(ProtocolRow.RawRelay === true);
+
+				expect(Row.MountainForward).toBe(
+					ProtocolRow.MountainForward === true,
+				);
+
+				expect(Row.Guard).toEqual(ProtocolRow.Guard ?? null);
+
+				expect(Row.Origin).toBe(ProtocolRow.Origin);
 			}
 		}
 
@@ -307,28 +316,6 @@ describe("Sky bridge adapter generation", () => {
 
 		expect(SkyDiagnosticsAdapter.Owner).toBe("StockRenderer");
 
-		const SCMChannels = Policy.Families.SCM.Channels.map(
-			(Row: any) => Row.Channel,
-		);
-
-		expect(SkySCMAdapter.Channels.map((Row) => Row.Channel)).toEqual(
-			SCMChannels,
-		);
-
-		expect(SkySCMAdapter.RegisterChannel).toBe("sky://scm/register");
-
-		expect(SkySCMAdapter.ProviderChangedChannel).toBe(
-			"sky://scm/provider/changed",
-		);
-
-		expect(SkySCMAdapter.Owner).toBe(
-			ShapeRows("MainThreadSCMShape")[0].Owner,
-		);
-
-		expect(SkySCMAdapter.NativeProviderOwnsRepository).toBe(true);
-
-		expect(SkySCMAdapter.NativeExtensionHostOwnsQuickDiff).toBe(true);
-
 		const PolicyProviders = Policy.Families.LanguageFeatures
 			.Providers as any[];
 
@@ -366,6 +353,16 @@ describe("Sky bridge adapter generation", () => {
 			expect(Row!.Owner).toBe(ProtocolRow.Owner);
 
 			expect(Row!.Parameters).toEqual(ProtocolRow.Parameters);
+
+			expect(Row!.RawRelay).toBe(ProtocolRow.RawRelay === true);
+
+			expect(Row!.MountainForward).toBe(
+				ProtocolRow.MountainForward === true,
+			);
+
+			expect(Row!.Guard).toEqual(ProtocolRow.Guard ?? null);
+
+			expect(Row!.Origin).toBe(ProtocolRow.Origin);
 		}
 
 		const Installer = Read(
@@ -443,64 +440,6 @@ describe("Sky bridge adapter generation", () => {
 		expect(SkyDiagnosticsAdapter.ShouldProject("eslint", false)).toBe(true);
 	});
 
-	it("decodes SCM handles and provider-change payloads", () => {
-		expect(SkySCMAdapter.DecodeHandle({ handle: 3 })).toBe(3);
-
-		expect(SkySCMAdapter.DecodeHandle({ scmHandle: 4 })).toBe(4);
-
-		expect(SkySCMAdapter.DecodeHandle({ sourceControlHandle: 5 })).toBe(5);
-
-		expect(SkySCMAdapter.DecodeHandle({ handle: "6" })).toBeUndefined();
-
-		expect(SkySCMAdapter.DecodeHandle(null)).toBeUndefined();
-
-		expect(
-			SkySCMAdapter.DecodeProviderChanged({
-				active: true,
-
-				handle: 7,
-
-				provider: {
-					commitTemplate: "Template",
-
-					count: 3,
-
-					inputBox: {
-						enabled: false,
-
-						value: "message",
-
-						visible: true,
-					},
-				},
-			}),
-		).toEqual({
-			Active: true,
-
-			CommitTemplate: "Template",
-
-			Count: 3,
-
-			Enabled: false,
-
-			Handle: 7,
-
-			InputBoxValue: "message",
-
-			Visible: true,
-		});
-
-		expect(
-			SkySCMAdapter.DecodeProviderChanged({ count: null }),
-		).toMatchObject({ Active: false, Count: null, Handle: undefined });
-
-		expect(SkySCMAdapter.DecodeProviderChanged(null)).toMatchObject({
-			Active: false,
-
-			Handle: undefined,
-		});
-	});
-
 	it("provides the generated envelope decoder, provider handle decoder and handle map", () => {
 		const Body = { value: 1 };
 
@@ -576,7 +515,6 @@ describe("Sky bridge adapter generation", () => {
 			EditorOperations: SkyEditorOperationsAdapter,
 			LanguageFeatures: SkyLanguageFeaturesAdapter,
 			Messages: SkyMessagesAdapter,
-			SCM: SkySCMAdapter,
 			Task: SkyTaskAdapter,
 			Terminal: SkyTerminalAdapter,
 			Testing: SkyTestingAdapter,
@@ -903,7 +841,6 @@ describe("Sky bridge adapter generation", () => {
 			EditorOperations: SkyEditorOperationsAdapter,
 			LanguageFeatures: SkyLanguageFeaturesAdapter,
 			Messages: SkyMessagesAdapter,
-			SCM: SkySCMAdapter,
 			Task: SkyTaskAdapter,
 			Terminal: SkyTerminalAdapter,
 			Testing: SkyTestingAdapter,
@@ -918,7 +855,10 @@ describe("Sky bridge adapter generation", () => {
 			expect(FamilyRows.length, Name).toBeGreaterThan(0);
 
 			expect(Adapter.StockOwnsExtHost, Name).toBe(
-				FamilyRows.every((Row) => Row.RawRelay === true),
+				FamilyRows.every(
+					(Row) =>
+						Row.RawRelay === true && Row.MountainForward === false,
+				),
 			);
 
 			const Owner = (Adapter as unknown as { Owner?: string }).Owner;

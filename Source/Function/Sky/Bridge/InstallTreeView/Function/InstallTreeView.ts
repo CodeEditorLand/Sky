@@ -4,6 +4,8 @@
  * @module Bridge/InstallTreeView/Function/InstallTreeView
  */
 
+import { CelServiceKey, ReadCelService } from "../../Services.Registry.js";
+
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import Relay from "../../Relay/Function/Relay.js";
@@ -146,7 +148,7 @@ export default async (Dependencies: {
 				try {
 					const URI =
 						(GetServices() as any)?.URI ??
-						(globalThis as any).__CEL_SERVICES__?.URI;
+						ReadCelService(CelServiceKey.URI);
 
 					const Resolved = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(Name)
 						? URI?.parse?.(Name)

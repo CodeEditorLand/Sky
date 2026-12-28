@@ -25,6 +25,8 @@
  * - Close intent is best-effort and not awaited: without an exposed `EditorGroups`/`Editor` service, or without a matching tab/group, the request is dropped and the next `sky:editor:tabsChanged` snapshot restores Mountain's mirror (a closed tab re-opens); a dirty-editor veto likewise re-opens the tab on the next snapshot. Only the main editor part's groups (`EditorGroups.groups`) are resolved.
  */
 
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { SkyEditorOperationsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
@@ -2225,7 +2227,7 @@ export default async (Dependencies: {
 	const NotifyCocoon = (Method: string, Payload: unknown): void => {
 		try {
 			Invoke("MountainIPCInvoke", {
-				method: "cocoon:notify",
+				method: Channel.CocoonNotify,
 				params: [Method, Payload],
 			}).catch(() => {});
 		} catch {

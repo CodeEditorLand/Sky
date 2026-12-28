@@ -87,6 +87,10 @@
  *
  * Because: each channel has one handler and grouping them here avoids sprawling across eleven tiny files.
  */
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
+
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
@@ -347,7 +351,7 @@ export default async (Dependencies: {
 			if (typeof Tauri !== "function") return;
 
 			Tauri("MountainIPCInvoke", {
-				method: "cocoon:notify",
+				method: Channel.CocoonNotify,
 				params: ["progress.cancel", { handle: Handle }],
 			}).catch(() => {});
 		} catch {
@@ -357,7 +361,7 @@ export default async (Dependencies: {
 
 	/** Open a cancellable workbench notification; `false` when `IProgressService` is unavailable. */
 	const StartCancellableProgress = (ID: string, Title?: string): boolean => {
-		const Svc = globalThis.__CEL_SERVICES__?.Progress;
+		const Svc = ReadCelService(CelServiceKey.Progress);
 
 		if (typeof Svc?.withProgress !== "function") return false;
 
@@ -656,7 +660,7 @@ export default async (Dependencies: {
 			if (typeof Tauri !== "function") return;
 
 			Tauri("MountainIPCInvoke", {
-				method: "cocoon:notify",
+				method: Channel.CocoonNotify,
 				params: [Method, Payload],
 			}).catch(() => {});
 		} catch {
@@ -782,7 +786,7 @@ export default async (Dependencies: {
 				ok: true,
 
 				value: await Tauri("MountainIPCInvoke", {
-					method: "cocoon:request",
+					method: Channel.CocoonRequest,
 					params: [Method, Payload],
 				}),
 			};
@@ -838,8 +842,7 @@ export default async (Dependencies: {
 		if (SkyTerminalAdapter.NativeExtensionHostOwns()) return;
 
 		try {
-			const Service = (globalThis as any).__CEL_SERVICES__
-				?.TerminalLinkProvider as
+			const Service = ReadCelService(CelServiceKey.TerminalLinkProvider) as
 				TerminalLinkProviderServiceLike | undefined;
 
 			if (
@@ -957,8 +960,7 @@ export default async (Dependencies: {
 		const Key = `completion:${Entry.providerId}`;
 
 		try {
-			const Service = (globalThis as any).__CEL_SERVICES__
-				?.TerminalCompletion as
+			const Service = ReadCelService(CelServiceKey.TerminalCompletion) as
 				TerminalCompletionServiceLike | undefined;
 
 			if (
@@ -1097,7 +1099,7 @@ export default async (Dependencies: {
 
 		if (FixCopy.uri) {
 			try {
-				const URIType = (globalThis as any).__CEL_SERVICES__?.URI;
+				const URIType = ReadCelService(CelServiceKey.URI);
 
 				if (typeof URIType?.revive === "function") {
 					FixCopy.uri = URIType.revive(FixCopy.uri);
@@ -1131,8 +1133,7 @@ export default async (Dependencies: {
 		const Key = `quickFix:${Entry.providerId}`;
 
 		try {
-			const Service = (globalThis as any).__CEL_SERVICES__
-				?.TerminalQuickFix as TerminalQuickFixServiceLike | undefined;
+			const Service = ReadCelService(CelServiceKey.TerminalQuickFix) as TerminalQuickFixServiceLike | undefined;
 
 			if (
 				!Service ||
@@ -1293,8 +1294,7 @@ export default async (Dependencies: {
 		const Key = `profile:${Entry.providerId}`;
 
 		try {
-			const Service = (globalThis as any).__CEL_SERVICES__
-				?.TerminalProfile as TerminalProfileServiceLike | undefined;
+			const Service = ReadCelService(CelServiceKey.TerminalProfile) as TerminalProfileServiceLike | undefined;
 
 			if (
 				!Service ||
@@ -1385,8 +1385,7 @@ export default async (Dependencies: {
 		if (ProfileEntries.has(Key)) return;
 
 		try {
-			const Service = (globalThis as any).__CEL_SERVICES__
-				?.TerminalProfile as
+			const Service = ReadCelService(CelServiceKey.TerminalProfile) as
 				| {
 						registerInternalContributedProfile?: (Profile: {
 							extensionIdentifier: string;
@@ -1442,8 +1441,7 @@ export default async (Dependencies: {
 		const Key = `profile:${ProviderID}`;
 
 		try {
-			const Service = (globalThis as any).__CEL_SERVICES__
-				?.TerminalProfile as TerminalProfileServiceLike | undefined;
+			const Service = ReadCelService(CelServiceKey.TerminalProfile) as TerminalProfileServiceLike | undefined;
 
 			if (
 				!Service ||
@@ -1812,8 +1810,7 @@ export default async (Dependencies: {
 
 			if (Mapped) return Mapped;
 
-			const TerminalSvc = (globalThis as any).__CEL_SERVICES__
-				?.Terminal as TerminalServiceLike | undefined;
+			const TerminalSvc = ReadCelService(CelServiceKey.Terminal) as TerminalServiceLike | undefined;
 
 			return (
 				(Array.isArray(TerminalSvc?.instances)
@@ -2195,8 +2192,7 @@ export default async (Dependencies: {
 		if (SkyTerminalAdapter.NativeExtensionHostOwns()) return;
 
 		try {
-			const TerminalSvc = (globalThis as any).__CEL_SERVICES__
-				?.Terminal as TerminalServiceLike | undefined;
+			const TerminalSvc = ReadCelService(CelServiceKey.Terminal) as TerminalServiceLike | undefined;
 
 			if (!TerminalSvc) {
 				// Services may not be exposed yet; retry once the workbench
@@ -2903,7 +2899,7 @@ export default async (Dependencies: {
 	/** Subscribe to active-terminal changes so `localPty:setActive` follows tab switches; swallows every error. */
 	const WireActiveTerminalTracking = (): void => {
 		try {
-			const TerminalSvc = globalThis.__CEL_SERVICES__?.Terminal;
+			const TerminalSvc = ReadCelService(CelServiceKey.Terminal);
 
 			if (!TerminalSvc?.onDidChangeActiveInstance) {
 				return;
@@ -2935,8 +2931,7 @@ export default async (Dependencies: {
 	/** Subscribe to terminal instance events for extension-PTY forwarding; swallows every error. */
 	const WireTerminalInstanceTracking = (): void => {
 		try {
-			const TerminalSvc = (globalThis as any).__CEL_SERVICES__
-				?.Terminal as TerminalServiceLike | undefined;
+			const TerminalSvc = ReadCelService(CelServiceKey.Terminal) as TerminalServiceLike | undefined;
 
 			if (!TerminalSvc) return;
 
@@ -3153,8 +3148,7 @@ export default async (Dependencies: {
 		ScheduleTerminalProviderRefresh();
 
 		try {
-			const ProfileSvc = (globalThis as any).__CEL_SERVICES__
-				?.TerminalProfile;
+			const ProfileSvc = ReadCelService(CelServiceKey.TerminalProfile);
 
 			ProfileSvc?.onDidChangeAvailableProfiles?.(() => {
 				ScheduleTerminalProviderRefresh();
@@ -3164,7 +3158,7 @@ export default async (Dependencies: {
 		}
 	};
 
-	if (globalThis.__CEL_SERVICES__?.Terminal) {
+	if (ReadCelService(CelServiceKey.Terminal)) {
 		WireTerminalTracking();
 	} else {
 		OnServicesReady(() => WireTerminalTracking());

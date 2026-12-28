@@ -31,6 +31,8 @@ import { SkyCommandsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.
 
 import ToMountain from "./Diagnostic.js";
 
+import { CelServiceKey } from "./Services.Registry.js";
+
 import { CreateServiceGate } from "./ServiceReadiness.js";
 
 import { IsStampedExtHostEffect } from "./StockEffect.js";
@@ -148,7 +150,7 @@ export default async (Dependencies: {
 	const CommandsGate = CreateServiceGate<ServicesProbe>({
 		GetServices,
 
-		Requires: ["Commands"],
+		Requires: [CelServiceKey.Commands],
 	});
 
 	// `register`/`unregister` only need the command registry; gating them on
@@ -157,7 +159,7 @@ export default async (Dependencies: {
 	const RegistryGate = CreateServiceGate<ServicesProbe>({
 		GetServices,
 
-		Requires: ["CommandRegistry"],
+		Requires: [CelServiceKey.CommandRegistry],
 	});
 
 	const GatedRegister = async (

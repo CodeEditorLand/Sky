@@ -17,6 +17,8 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { Relay } from "./Relay.js";
 
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
+
 /** The payload handler this installer registers. */
 type Handler = (Payload: any) => void;
 
@@ -41,9 +43,9 @@ const WorkbenchHandlers: Readonly<Record<string, (Payload: any) => void>> = {
 
 			if (!ThemeID) return;
 
-			const Services = (globalThis as any).__CEL_SERVICES__;
-
-			const Theme = Services?.WorkbenchTheme ?? Services?.Theme;
+			const Theme =
+				ReadCelService(CelServiceKey.WorkbenchTheme) ??
+				ReadCelService(CelServiceKey.Theme);
 
 			if (typeof Theme?.setColorTheme !== "function") return;
 
@@ -63,9 +65,9 @@ const WorkbenchHandlers: Readonly<Record<string, (Payload: any) => void>> = {
 
 			if (!Channel) return;
 
-			const Services = (globalThis as any).__CEL_SERVICES__;
-
-			const Output = Services?.Output ?? Services?.OutputService;
+			const Output =
+				ReadCelService(CelServiceKey.Output) ??
+				ReadCelService(CelServiceKey.OutputService);
 
 			if (!Output) return;
 
@@ -80,9 +82,12 @@ const WorkbenchHandlers: Readonly<Record<string, (Payload: any) => void>> = {
 
 					if (
 						(!Active || Active?.id === Channel) &&
-						typeof Services?.Views?.closeView === "function"
+						typeof ReadCelService(CelServiceKey.Views)?.closeView ===
+							"function"
 					) {
-						const Result = Services.Views.closeView(
+						const Result = ReadCelService(
+							CelServiceKey.Views,
+						).closeView(
 							"workbench.panel.output",
 						);
 

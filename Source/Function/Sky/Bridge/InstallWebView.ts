@@ -30,6 +30,8 @@
  * - Most handler failures are swallowed; diagnostic output goes through `ToMountain`.
  */
 
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
+
 import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
 
 import BufferBytes from "@codeeditorland/common/Target/Function/BufferBytes.js";
@@ -37,6 +39,8 @@ import BufferBytes from "@codeeditorland/common/Target/Function/BufferBytes.js";
 import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
 
 import { GlobalProviderRegistrationBroker } from "@codeeditorland/common/Generated/ProviderRegistration/ProviderRegistration.js";
+
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
@@ -513,7 +517,7 @@ export default async (Dependencies: {
 	): Promise<any> => {
 		try {
 			return await Invoke("MountainIPCInvoke", {
-				method: "cocoon:request",
+				method: Channel.CocoonRequest,
 
 				params: [Method, Payload],
 			});
@@ -526,7 +530,7 @@ export default async (Dependencies: {
 	const NotifyCocoon = (Method: string, Payload: unknown): void => {
 		try {
 			void Invoke("MountainIPCInvoke", {
-				method: "cocoon:notify",
+				method: Channel.CocoonNotify,
 
 				params: [Method, Payload],
 			}).catch(() => null);
@@ -608,8 +612,7 @@ export default async (Dependencies: {
 
 		if (ViewColumn < 0) return undefined;
 
-		const EditorGroups: any = (globalThis as any).__CEL_SERVICES__
-			?.EditorGroups;
+		const EditorGroups: any = ReadCelService(CelServiceKey.EditorGroups);
 
 		let Groups: any[] = [];
 
@@ -673,7 +676,7 @@ export default async (Dependencies: {
 				if (typeof Inv !== "function") return;
 
 				Inv("MountainIPCInvoke", {
-					method: "cocoon:notify",
+					method: Channel.CocoonNotify,
 					params: [Method, NotifyPayload],
 				}).catch(() => null);
 			} catch {
@@ -725,9 +728,7 @@ export default async (Dependencies: {
 		let RealWebviewInput: any = null;
 
 		try {
-			const WebviewPanels = (
-				(globalThis as any).__CEL_SERVICES__ satisfies any
-			)?.WebviewPanels;
+			const WebviewPanels = ReadCelService(CelServiceKey.WebviewPanels);
 
 			if (
 				!SkyWebViewAdapter.NativeExtensionHostOwns() &&
@@ -851,9 +852,7 @@ export default async (Dependencies: {
 			// visibility event; the active-change emitter is the closest
 			// approximation upstream's MainThreadWebviewPanels uses too.
 			try {
-				const EditorService = (
-					(globalThis as any).__CEL_SERVICES__ satisfies any
-				)?.Editor;
+				const EditorService = ReadCelService(CelServiceKey.Editor);
 
 				if (
 					EditorService &&
@@ -1108,7 +1107,7 @@ export default async (Dependencies: {
 		if (!Entry) return;
 
 		try {
-			const URI = (globalThis as any).__CEL_SERVICES__?.URI;
+			const URI = ReadCelService(CelServiceKey.URI);
 
 			// The ext host sends serialized URIs (`{ scheme, path, ... }`);
 			// `WebviewInput.iconPath` expects revived `URI` instances (or a
@@ -1395,7 +1394,7 @@ export default async (Dependencies: {
 			ToMountain(
 				"webview-bridge",
 
-				`first-registerView viewId=${ViewID} handle=${String(Handle)} hasArgs=${Array.isArray(Payload?.args)} hasViewIDKey=${typeof Payload?.viewId !== "undefined"} hasServices=${typeof (globalThis as any).__CEL_SERVICES__ === "object"} hasRegister=${typeof (globalThis as any).__CEL_SERVICES__?.WebviewViews?.register === "function"}`,
+				`first-registerView viewId=${ViewID} handle=${String(Handle)} hasArgs=${Array.isArray(Payload?.args)} hasViewIDKey=${typeof Payload?.viewId !== "undefined"} hasServices=${typeof ReadCelService() === "object"} hasRegister=${typeof ReadCelService(CelServiceKey.WebviewViews)?.register === "function"}`,
 			);
 		}
 
@@ -1439,7 +1438,7 @@ export default async (Dependencies: {
 		// `hasRegister=false` case: when the workbench service is
 		// missing we want to know why webviews aren't attaching.
 		try {
-			const Services: any = (globalThis as any).__CEL_SERVICES__;
+			const Services: any = ReadCelService();
 
 			if (!Services?.WebviewViews?.register) {
 				ToMountain(
@@ -1621,7 +1620,7 @@ export default async (Dependencies: {
 									if (typeof Inv !== "function") return;
 
 									Inv("MountainIPCInvoke", {
-										method: "cocoon:notify",
+										method: Channel.CocoonNotify,
 										params: [Method, NotifyPayload],
 									}).catch(() => null);
 								} catch (_e) {
@@ -1721,7 +1720,7 @@ export default async (Dependencies: {
 
 									await Promise.race([
 										Inv("MountainIPCInvoke", {
-											method: "cocoon:request",
+											method: Channel.CocoonRequest,
 											params: [
 												"webview.resolveView",
 												{
@@ -1926,7 +1925,7 @@ export default async (Dependencies: {
 		const ShowGroup = ResolveShowGroup(Payload?.viewColumn);
 
 		try {
-			const Services: any = (globalThis as any).__CEL_SERVICES__;
+			const Services: any = ReadCelService();
 
 			if (ViewID && Services?.Views) {
 				Services.Views.openView?.(ViewID, !PreserveFocus);
@@ -2472,11 +2471,9 @@ export default async (Dependencies: {
 				if (!PreserveFocus && !Disposed) {
 					try {
 						(Input?.group !== undefined
-							? (
-									globalThis as any
-								).__CEL_SERVICES__?.EditorGroups?.getGroup?.(
-									Input.group,
-								)
+							? ReadCelService(
+									CelServiceKey.EditorGroups,
+								)?.getGroup?.(Input.group)
 							: undefined
 						)?.focus?.();
 					} catch {
@@ -2731,7 +2728,7 @@ export default async (Dependencies: {
 
 			SetDirty(true);
 
-			const UndoRedo = (globalThis as any).__CEL_SERVICES__?.UndoRedo;
+			const UndoRedo = ReadCelService(CelServiceKey.UndoRedo);
 
 			if (typeof UndoRedo?.pushElement !== "function") return;
 
@@ -2892,7 +2889,7 @@ export default async (Dependencies: {
 		if (SkyWebViewAdapter.NativeExtensionHostOwns()) return;
 
 		try {
-			const Services: any = (globalThis as any).__CEL_SERVICES__;
+			const Services: any = ReadCelService();
 
 			if (!Services?.CustomEditor?.registerCustomEditorCapabilities)
 				return;
@@ -3624,7 +3621,7 @@ export default async (Dependencies: {
 		SerializerResolvers.delete(ViewType);
 
 		try {
-			const Services: any = (globalThis as any).__CEL_SERVICES__;
+			const Services: any = ReadCelService();
 
 			const WebviewPanels = Services?.WebviewPanels;
 

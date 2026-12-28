@@ -16,6 +16,8 @@
  * - A remove record without `id` is matched by URI + line + column (source), function name (+ condition/hitCondition), or data id/label, and only when exactly one model breakpoint matches; a record with neither `id` nor a position removes nothing.
  * - The DAP relay forwards `{ sessionId, message }` unchanged; it does not decode or frame DAP.
  */
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
@@ -753,7 +755,7 @@ export default async (Dependencies: {
 					if (typeof Inv !== "function") return;
 
 					void Inv("MountainIPCInvoke", {
-						method: "cocoon:request",
+						method: Channel.CocoonRequest,
 
 						params: [
 							"debug.focusStackFrame",

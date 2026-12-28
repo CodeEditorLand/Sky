@@ -55,6 +55,8 @@
 
 import { THEME_ROWS } from "../../../Generated/Asset/Themes.js";
 
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
+
 import { WaitForServices } from "./ServiceReadiness.js";
 
 /** One `contributes.iconThemes` / `contributes.productIconThemes` row. */
@@ -280,12 +282,9 @@ export default async (Dependencies: {
 			Resolve: (Services) => {
 				const Theme = Services?.WorkbenchTheme ?? Services?.Theme;
 
-				const URI =
-					Services?.URI ?? (globalThis as any).__CEL_SERVICES__?.URI;
+				const URI = ReadCelService(CelServiceKey.URI, Services);
 
-				const File =
-					Services?.File ??
-					(globalThis as any).__CEL_SERVICES__?.File;
+				const File = ReadCelService(CelServiceKey.File, Services);
 
 				return Theme && URI && File
 					? { File, Services, Theme, URI }

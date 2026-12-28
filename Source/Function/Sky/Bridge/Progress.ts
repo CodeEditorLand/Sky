@@ -26,6 +26,8 @@ import "./Toast.css";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
 
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 import RecordDiagnostic, {
 	type DiagnosticEventCode,
 	DiagnosticEvent,
@@ -240,7 +242,7 @@ export default (): {
 			if (typeof Tauri !== "function") return;
 
 			Tauri("MountainIPCInvoke", {
-				method: "cocoon:notify",
+				method: Channel.CocoonNotify,
 
 				params: ["progress.cancel", { handle: Handle }],
 			}).catch((Failure) => {

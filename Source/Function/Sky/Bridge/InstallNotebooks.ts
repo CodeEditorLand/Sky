@@ -1,8 +1,12 @@
+import { ReadCelService } from "./Services.Registry.js";
+
 import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
 
 import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
 
 import LooksBase64 from "@codeeditorland/common/Target/Function/LooksBase64.js";
+
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
@@ -186,7 +190,7 @@ import { OnServicesReady } from "./ServiceReadiness.js";
 /** Resolves the live `__CEL_SERVICES__` bag, or `undefined` when absent. */
 const Services = (): any => {
 	try {
-		return (globalThis as any).__CEL_SERVICES__;
+		return ReadCelService();
 	} catch {
 		return undefined;
 	}
@@ -255,7 +259,7 @@ const NotifyCocoon = async (
 		if (typeof Call !== "function") return;
 
 		await Call("MountainIPCInvoke", {
-			method: "cocoon:notify",
+			method: Channel.CocoonNotify,
 
 			params: [Method, Payload],
 		});
@@ -759,7 +763,7 @@ const CocoonRequest = async (
 		if (typeof Call !== "function") return undefined;
 
 		return await Call("MountainIPCInvoke", {
-			method: "cocoon:request",
+			method: Channel.CocoonRequest,
 
 			params: [Method, Payload],
 		});

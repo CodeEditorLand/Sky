@@ -22,7 +22,11 @@
  *   keeps the existing object.
  */
 
+import { ReadCelService } from "../../../Function/Sky/Bridge/Services.Registry.js";
+
 import { HostInvoke } from "../../../Function/Polyfill/Host.js";
+
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
 
@@ -73,19 +77,19 @@ const BuildProxy = (): MountainProxy => ({
 
 	notify: (Method: string, Payload?: unknown) =>
 		CallHost("MountainIPCInvoke", {
-			method: "cocoon:notify",
+			method: Channel.CocoonNotify,
 
 			params: [Method, Payload],
 		}),
 
 	request: (Method: string, Payload?: unknown) =>
 		CallHost("MountainIPCInvoke", {
-			method: "cocoon:request",
+			method: Channel.CocoonRequest,
 
 			params: [Method, Payload],
 		}),
 
-	services: () => (globalThis as any).__CEL_SERVICES__,
+	services: () => ReadCelService(),
 });
 
 try {

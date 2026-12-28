@@ -1,5 +1,7 @@
 ---
-const { Title = "FIDDEE", Description = "" } = Astro.props;
+import { BuildInfo } from "@codeeditorland/common/Generated/BuildInfo.js";
+
+const { Title = BuildInfo.Product, Description = "" } = Astro.props;
 
 interface Props {
 	Title?: string;
@@ -24,3 +26,9 @@ interface Props {
 <meta name="theme-color" content="#ffffff" />
 <meta name="format-detection" content="telephone=no" />
 <meta name="twitter:dnt" content="on" />
+
+<meta
+	name="land-build-info"
+	content={`product=${BuildInfo.Product};version=${BuildInfo.Version};channel=${BuildInfo.Channel};commit=${BuildInfo.Commit};buildDate=${BuildInfo.Build_Date};buildKind=${BuildInfo.Build_Kind};platform=${BuildInfo.Platform};features=${BuildInfo.Features.join(",")}`}
+/>
+<meta name="land-product-version" content={BuildInfo.Version} />

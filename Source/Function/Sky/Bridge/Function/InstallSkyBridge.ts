@@ -55,6 +55,8 @@
  * - `IOutputChannelRegistry` and `IDecorationsService` are exposed by `Rest`'s `CELExposeAccessor` as `OutputChannelRegistry` and `Decorations`/`DecorationsService`; the registry path is live when those keys appear in `__CEL_SERVICES__` and stays dormant on a host that omits them.
  */
 
+import { ReadCelService } from "../Services.Registry.js";
+
 import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
 
 import {
@@ -64,6 +66,8 @@ import {
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
@@ -522,10 +526,7 @@ function GetServices(): CelServices | null {
 	let Bag: Record<string, unknown> | undefined;
 
 	try {
-		Bag =
-			(window as any).__CEL_SERVICES__ ??
-			(globalThis as any).__CEL_SERVICES__ ??
-			undefined;
+		Bag = ReadCelService();
 	} catch {
 		return null;
 	}
@@ -874,7 +875,7 @@ const CreateTreeViewDragAndDropController = (
 		async handleDrag(Handles, OperationUuid) {
 			try {
 				const DTO = await invoke("MountainIPCInvoke", {
-					method: "cocoon:request",
+					method: Channel.CocoonRequest,
 
 					params: [
 						"tree.handleDrag",
@@ -897,7 +898,7 @@ const CreateTreeViewDragAndDropController = (
 
 		handleDragEnd(OperationUuid) {
 			void invoke("MountainIPCInvoke", {
-				method: "cocoon:notify",
+				method: Channel.CocoonNotify,
 
 				params: [
 					"tree.releaseDragOperation",
@@ -935,7 +936,7 @@ const CreateTreeViewDragAndDropController = (
 				);
 
 				await invoke("MountainIPCInvoke", {
-					method: "cocoon:request",
+					method: Channel.CocoonRequest,
 
 					params: [
 						"tree.handleDrop",
@@ -1337,6 +1338,16 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// Drop-file bytes live only while their `tree.handleDrop` request runs;
 	// clear any entry left by an interrupted drop when the bridge tears down.
 	Cleanups.push(() => TreeViewDropFiles.clear());
+
+	// Output-channel descriptors and buffers are bridge-session state: clear the
+	// registry and reset the hydrated buffer map when the bridge tears down.
+	Cleanups.push(() => {
+		RegisteredOutputChannels.clear();
+
+		OutputChannels.clear();
+
+		OutputChannels = new Map<string, string[]>();
+	});
 
 	// Release every shared service-readiness gate (timers, queued payloads and
 	// ready-event listeners) when the bridge tears down.
@@ -1863,6 +1874,8 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		RunInstaller("InstallTests", async () =>
 			(await import("../InstallTests.js")).default({
 				Register,
+
+				RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup),
 			}),
 		),
 
@@ -2029,6 +2042,8 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		RunInstaller("InstallComments", async () =>
 			(await import("../InstallComments.js")).default({
 				Register,
+
+				RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup),
 			}),
 		),
 
@@ -2046,6 +2061,8 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		RunInstaller("InstallNotebooks", async () =>
 			(await import("../InstallNotebooks.js")).default({
 				Register,
+
+				RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup),
 			}),
 		),
 

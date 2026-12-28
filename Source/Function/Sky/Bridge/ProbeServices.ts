@@ -14,6 +14,8 @@
  * - A missing `ViewRegistrySnapshot` or a throwing snapshot is reported under `view-registry` and not retried.
  * - Does nothing when `window` is undefined (SSR).
  */
+import { ReadCelService } from "./Services.Registry.js";
+
 import ToMountain from "./Diagnostic.js";
 
 import { OnServicesReady } from "./ServiceReadiness.js";
@@ -164,7 +166,7 @@ export default (GetServices: () => Record<string, unknown> | null): void => {
 	};
 
 	if (typeof window !== "undefined") {
-		if ((window as any).__CEL_SERVICES__) {
+		if (ReadCelService()) {
 			Probe();
 		} else {
 			OnServicesReady(() => Probe());

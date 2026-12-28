@@ -1,3 +1,5 @@
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
+
 import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
 
 import {
@@ -6,6 +8,8 @@ import {
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
@@ -94,6 +98,9 @@ let CancelForwarderRegistered = false;
 /** Whether the workbench result/profile forwarding listeners are attached. */
 let WorkbenchForwardersRegistered = false;
 
+/** Generation fence for the test-poll loop; bumped by every session reset. */
+let TestsSessionGeneration = 0;
+
 // ---- Cocoon reverse helpers ----
 //
 // The ext host's `MainThreadTestingShape` calls are captured by Cocoon's
@@ -120,7 +127,7 @@ const CocoonRequest = async (
 			return await RequestWithCorrelation(
 				Call,
 
-				"cocoon:request",
+				Channel.CocoonRequest,
 
 				[Method, Payload],
 
@@ -129,7 +136,7 @@ const CocoonRequest = async (
 		}
 
 		return await Call("MountainIPCInvoke", {
-			method: "cocoon:request",
+			method: Channel.CocoonRequest,
 
 			params: [Method, Payload],
 		});
@@ -201,7 +208,7 @@ const CocoonNotify = (Method: string, Payload: unknown): void => {
 		if (typeof Tauri !== "function") return;
 
 		Tauri("MountainIPCInvoke", {
-			method: "cocoon:notify",
+			method: Channel.CocoonNotify,
 
 			params: [Method, Payload],
 		}).catch(() => {});
@@ -214,7 +221,7 @@ const CocoonNotify = (Method: string, Payload: unknown): void => {
 const ReviveURI = (Value: any): any => {
 	if (!Value) return undefined;
 
-	const URI = (globalThis as any).__CEL_SERVICES__?.URI;
+	const URI = ReadCelService(CelServiceKey.URI);
 
 	try {
 		if (typeof Value === "string") {
@@ -312,7 +319,7 @@ const ReviveRange = (Value: any): any => {
 		return null;
 	}
 
-	const RangeCtor = (globalThis as any).__CEL_SERVICES__?.Range;
+	const RangeCtor = ReadCelService(CelServiceKey.Range);
 
 	if (typeof RangeCtor === "function") {
 		try {
@@ -441,7 +448,7 @@ const ReviveTestItemUpdate = (Value: any): any => {
 const ReviveBuffer = (Value: any): any => {
 	if (Value === undefined || Value === null) return null;
 
-	const VSBuffer = (globalThis as any).__CEL_SERVICES__?.VSBuffer;
+	const VSBuffer = ReadCelService(CelServiceKey.VSBuffer);
 
 	if (!VSBuffer) return null;
 
@@ -1253,7 +1260,7 @@ const RegisterCancelForwarder = (Svc: any): void => {
  */
 const GetTestService = (): any => {
 	try {
-		return (globalThis as any).__CEL_SERVICES__?.TestService ?? null;
+		return ReadCelService(CelServiceKey.TestService) ?? null;
 	} catch {
 		return null;
 	}
@@ -1265,7 +1272,7 @@ const GetTestService = (): any => {
  */
 const GetTestProfileService = (): any => {
 	try {
-		const Services = (globalThis as any).__CEL_SERVICES__;
+		const Services = ReadCelService();
 
 		return (
 			Services?.TestProfileService ??
@@ -1284,7 +1291,7 @@ const GetTestProfileService = (): any => {
  */
 const GetTestResultService = (): any => {
 	try {
-		const Services = (globalThis as any).__CEL_SERVICES__;
+		const Services = ReadCelService();
 
 		return Services?.TestResultService ?? Services?.TestResults ?? null;
 	} catch {
@@ -2194,7 +2201,7 @@ const HandleCoverage: Handler = (Payload: any): void => {
 	}
 
 	try {
-		const Apply = (globalThis as any).__CEL_SERVICES__?.ApplyTestCoverage;
+		const Apply = ReadCelService(CelServiceKey.ApplyTestCoverage);
 
 		if (typeof Apply !== "function") return;
 
@@ -2401,6 +2408,53 @@ const EventHandlers = new Map<string, Handler>();
 
 let ReadinessHooked = false;
 
+/**
+ * Dispose every registered test controller, listener and pending event and
+ * advance the session generation so an in-flight poll from the previous
+ * extension-host session cannot write into the next session.
+ */
+export const ResetTestsSession = (): void => {
+	TestsSessionGeneration += 1;
+
+	for (const Disposable of RegisteredControllers.values()) {
+		try {
+			Disposable?.dispose?.();
+		} catch {
+			/* controller already disposed */
+		}
+	}
+
+	RegisteredControllers.clear();
+
+	RegisteredAdapters.clear();
+
+	SkyCreatedRuns.clear();
+
+	PendingProfiles.clear();
+
+	AppliedProfileKeys.clear();
+
+	AppliedDiffSignatures.clear();
+
+	PendingEvents.splice(0);
+
+	EventHandlers.clear();
+
+	ReadinessHooked = false;
+
+	try {
+		ExtHostTestingRegistration?.dispose?.();
+	} catch {
+		/* ext-host testing registration already disposed */
+	}
+
+	ExtHostTestingRegistration = null;
+
+	CancelForwarderRegistered = false;
+
+	WorkbenchForwardersRegistered = false;
+};
+
 const ReplayPendingEvents = (): void => {
 	const Svc = GetTestService();
 
@@ -2454,8 +2508,21 @@ const RegisterGuarded = async (
 
 export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;
+
+	RegisterCleanup?: (Cleanup: () => void) => void;
 }): Promise<void> => {
-	const { Register } = Dependencies;
+	const { Register, RegisterCleanup } = Dependencies;
+
+	const Cleanup = (): void => ResetTestsSession();
+
+	if (typeof RegisterCleanup === "function") {
+		RegisterCleanup(Cleanup);
+	} else if (
+		typeof window !== "undefined" &&
+		typeof window.addEventListener === "function"
+	) {
+		window.addEventListener("pagehide", Cleanup, { once: true });
+	}
 
 	ProbeTestService();
 
@@ -2471,12 +2538,20 @@ export default async (Dependencies: {
 	const StartTestPolling = (): void => {
 		let Running = false;
 
+		const Generation = TestsSessionGeneration;
+
 		void (async (): Promise<void> => {
 			if (Running) return;
 
 			Running = true;
 
 			for (;;) {
+				if (Generation !== TestsSessionGeneration) {
+					Running = false;
+
+					return;
+				}
+
 				let Response: any;
 
 				try {
@@ -2487,6 +2562,12 @@ export default async (Dependencies: {
 					});
 				} catch {
 					Response = undefined;
+				}
+
+				if (Generation !== TestsSessionGeneration) {
+					Running = false;
+
+					return;
 				}
 
 				if (Response && Array.isArray(Response.events)) {

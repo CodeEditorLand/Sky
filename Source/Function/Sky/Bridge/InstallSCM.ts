@@ -1694,7 +1694,7 @@ export default async (Dependencies: {
 			try {
 				const W = globalThis as any;
 
-				if (W?.process?.env?.Trace?.includes?.("cel-scm")) {
+				if (import.meta.env.Trace?.includes?.("cel-scm")) {
 					(W.console || console).warn(
 						`[Sky:CEL-SCM] registerSCMProvider failed for "${SCMID}": ${
 							(Error as { message?: string })?.message ??
@@ -1977,7 +1977,7 @@ export default async (Dependencies: {
 			try {
 				const W = globalThis as any;
 
-				if (W?.process?.env?.Trace?.includes?.("cel-scm")) {
+				if (import.meta.env.Trace?.includes?.("cel-scm")) {
 					(W.console || console).warn(
 						`[Sky:CEL-SCM] registerGroup failed for "${GroupID}": ${
 							(Error as { message?: string })?.message ??

@@ -15,7 +15,9 @@ import ResolveTauriInvoke from "./ResolveTauriInvoke.js";
 /**
  * Resolve the renderer gRPC endpoint/token/shell injected by Mountain's
  * `WindowBuild` initialization script (`window.__LAND_GRPC_*`), a host object,
- * or the process environment. The token never comes from the page URL.
+ * or Wind's route. The token never comes from the page URL. The
+ * process-environment fallback belongs to Wind's gRPC channel client, which
+ * applies it only for options this bridge leaves unset.
  */
 function ResolvegRPCClientOptions(): Record<string, unknown> | undefined {
 	try {
@@ -33,30 +35,26 @@ function ResolvegRPCClientOptions(): Record<string, unknown> | undefined {
 
 				gRPCToken?: unknown;
 			};
-
-			process?: { env?: Record<string, string | undefined> };
 		};
-
-		const Env = Host.process?.env ?? {};
 
 		const Endpoint =
 			typeof Host.__LAND_GRPC_ENDPOINT__ === "string"
 				? Host.__LAND_GRPC_ENDPOINT__
 				: typeof Host.__LAND_HOST__?.gRPCEndpoint === "string"
 					? Host.__LAND_HOST__.gRPCEndpoint
-					: Env["LAND_MOUNTAIN_GRPC"];
+					: undefined;
 
 		const Token =
 			typeof Host.__LAND_GRPC_TOKEN__ === "string"
 				? Host.__LAND_GRPC_TOKEN__
 				: typeof Host.__LAND_HOST__?.gRPCToken === "string"
 					? Host.__LAND_HOST__.gRPCToken
-					: Env["VINE_AUTH_TOKEN"];
+					: undefined;
 
 		const CaPath =
 			typeof Host.__LAND_GRPC_CA__ === "string"
 				? Host.__LAND_GRPC_CA__
-				: Env["LAND_MOUNTAIN_GRPC_CA"];
+				: undefined;
 
 		const Shell =
 			typeof Host.__LAND_GRPC_SHELL__ === "string"

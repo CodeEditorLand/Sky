@@ -16,7 +16,8 @@
 	"extensionsGallery": {
 		"serviceUrl": "https://open-vsx.org/api",
 		"itemUrl": "https://open-vsx.org/extension/{publisher}/{name}",
-		"resourceUrlTemplate": "https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}"
+		"resourceUrlTemplate": "https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}",
+		"trustedSignerSHA256": []
 	},
 	"extensionEnabledApiProposals": {
 		"vscode.configuration-editing": [

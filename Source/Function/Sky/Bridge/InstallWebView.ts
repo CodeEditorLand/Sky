@@ -3575,7 +3575,7 @@ export default async (Dependencies: {
 			try {
 				const W = globalThis as any;
 
-				if (W?.process?.env?.Trace?.includes?.("cel-customeditor")) {
+				if (import.meta.env.Trace?.includes?.("cel-customeditor")) {
 					(W.console || console).warn(
 						`[Sky:CEL-CustomEditor] registerCapability failed: ${
 							(Error as { message?: string })?.message ??

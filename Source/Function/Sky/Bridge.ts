@@ -27,8 +27,9 @@
  *   renderer endpoint/token/shell injected by Mountain's `WindowBuild`
  *   (`window.__LAND_GRPC_ENDPOINT__`, `window.__LAND_GRPC_TOKEN__`,
  *   `window.__LAND_GRPC_SHELL__`), a host object
- *   (`__LAND_HOST__.gRPCEndpoint`/`gRPCToken`) or the process environment and
- *   passes them to `CreategRPCChannelClient({ Endpoint, Token, Shell })`; the
+ *   (`__LAND_HOST__.gRPCEndpoint`/`gRPCToken`) or Wind's route and passes them
+ *   to `CreategRPCChannelClient({ Endpoint, Token, Shell })`; Wind's channel
+ *   client owns the process-environment fallback for options left unset. The
  *   token is never read from the page URL.
  * - `invoke` inside `InstallSkyBridge` is `CorrelateInvoke(Renderer.Invoke)`:
  *   every Mountain call carries a correlation id.

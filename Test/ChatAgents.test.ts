@@ -43,9 +43,13 @@ import InstallChatAgents from "../Source/Function/Sky/Bridge/InstallChatAgents.j
 const Install = async (
 	Options: {
 		Services?: boolean;
+
 		StaticAgent?: boolean;
+
 		ChatService?: boolean;
+
 		GetAgent?: (ID: string) => any;
+
 		Reply?: (Command: string, Args?: any) => Promise<unknown> | unknown;
 	} = {},
 ) => {
@@ -169,17 +173,28 @@ const Install = async (
 
 	return {
 		ChatService,
+
 		Cleanups,
+
 		Dynamic,
+
 		Emit: (Channel: string, Payload: any) =>
 			Handlers.get(Channel)?.(Payload),
+
 		Handlers,
+
 		Implementations,
+
 		Invoke,
+
 		Registrations,
+
 		ResolveInlineReference,
+
 		Service,
+
 		Services,
+
 		Updated,
 	};
 };
@@ -190,6 +205,7 @@ const CreateToken = () => {
 
 	const Token = {
 		isCancellationRequested: false,
+
 		onCancellationRequested: vi.fn((Listener: () => void) => {
 			Listeners.push(Listener);
 
@@ -209,6 +225,7 @@ const CreateToken = () => {
 
 			for (const Listener of [...Listeners]) Listener();
 		},
+
 		Token,
 	};
 };
@@ -231,7 +248,7 @@ const History = [
 	{
 		request: Request,
 
-		response: [{ kind: "markdownContent", content: { value: "earlier" } }],
+		response: [{ content: { value: "earlier" }, kind: "markdownContent" }],
 
 		result: {},
 	},
@@ -400,8 +417,11 @@ describe("chat agents bridge", () => {
 
 		const Result = await Impl.invoke(
 			Request,
+
 			Progress,
+
 			History,
+
 			CreateToken().Token,
 		);
 
@@ -466,8 +486,11 @@ describe("chat agents bridge", () => {
 
 		const Result = await Implementations.get("test.participant").invoke(
 			Request,
+
 			vi.fn(),
+
 			[],
+
 			CreateToken().Token,
 		);
 
@@ -511,8 +534,11 @@ describe("chat agents bridge", () => {
 
 		const Pending = Impl.invoke(
 			Request,
+
 			Progress,
+
 			History,
+
 			CreateToken().Token,
 		);
 
@@ -623,8 +649,11 @@ describe("chat agents bridge", () => {
 
 		const Pending = Implementations.get("test.participant").invoke(
 			Request,
+
 			vi.fn(),
+
 			History,
+
 			CreateToken().Token,
 		);
 
@@ -696,8 +725,11 @@ describe("chat agents bridge", () => {
 		expect(
 			await Impl.provideFollowups(
 				Request,
+
 				{ metadata: {} },
+
 				History,
+
 				Token,
 			),
 		).toEqual([{ prompt: "next", title: "Next" }]);
@@ -755,11 +787,13 @@ describe("chat agents bridge", () => {
 		expect(Notifications.map(([, Args]: any[]) => Args.params)).toEqual([
 			[
 				"ExtHostChatAgents2$setRequestTools",
+
 				{ requestId: "request-1", tools: { tool: true } },
 			],
 
 			[
 				"ExtHostChatAgents2$setYieldRequested",
+
 				{ requestId: "request-1", value: true },
 			],
 		]);
@@ -792,8 +826,11 @@ describe("chat agents bridge", () => {
 
 		const Pending = Implementations.get("test.participant").invoke(
 			Request,
+
 			Progress,
+
 			History,
+
 			Token,
 		);
 

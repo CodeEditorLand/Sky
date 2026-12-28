@@ -32,11 +32,8 @@ export const FALLBACK_MESSAGE = `${ProductNameLong} needs your attention.`;
 const TrimmedText = (Value: unknown): string =>
 	typeof Value === "string"
 		? Value.trim()
-
 		: typeof Value === "number" && Number.isFinite(Value)
-
 			? String(Value)
-
 			: "";
 
 /** True for a non-array object record. */
@@ -52,7 +49,6 @@ export const ResolveMessageText = (
 
 	Detail?: unknown,
 ): string => {
-
 	const RawMessage = TrimmedText(Message);
 
 	if (RawMessage) return RawMessage;
@@ -69,7 +65,6 @@ export const ResolveMessageDetail = (
 
 	Detail: unknown,
 ): string | undefined => {
-
 	const RawMessage = TrimmedText(Message);
 
 	const RawDetail = TrimmedText(Detail);
@@ -88,7 +83,6 @@ export const ResolveActionLabel = (
 
 	Fallback = "OK",
 ): string => {
-
 	const Text = TrimmedText(Label);
 
 	if (Text) return Text;
@@ -112,7 +106,6 @@ const SEVERITY_LEVELS: { [Key: string]: number } = {
  * the workbench fall back to `Info` and drops the error/warning styling.
  */
 export const SeverityLevelOf = (Value: unknown): number => {
-
 	if (typeof Value === "number" && Number.isFinite(Value)) return Value;
 
 	return SEVERITY_LEVELS[String(Value ?? "").toLowerCase()] ?? 1;
@@ -129,9 +122,7 @@ const SEVERITY_NAMES: { [Key: number]: "error" | "warning" | "info" } = {
  * Dialog prompt type for a wire severity or numeric level: `3` -> `error`,
  * `2` -> `warning`, everything else -> `info`.
  */
-export const SeverityNameOf = (
-	Value: unknown,
-): "error" | "warning" | "info" =>
+export const SeverityNameOf = (Value: unknown): "error" | "warning" | "info" =>
 	SEVERITY_NAMES[SeverityLevelOf(Value)] ?? "info";
 
 /** Workbench `INotification.source` shape. */
@@ -145,7 +136,6 @@ export type NotificationSource = string | { id: string; label: string };
 export const NormalizeNotificationSource = (
 	Value: unknown,
 ): NotificationSource | undefined => {
-
 	if (typeof Value === "string") {
 		const Text = Value.trim();
 
@@ -167,7 +157,6 @@ export const NormalizeNotificationSource = (
 	const Identifier =
 		typeof Source.identifier === "object" && Source.identifier !== null
 			? (Source.identifier as { id?: unknown; value?: unknown })
-
 			: undefined;
 
 	const ID =
@@ -198,7 +187,6 @@ export const NormalizeNotificationSource = (
 export const FirstNotificationSource = (
 	...Values: unknown[]
 ): NotificationSource | undefined => {
-
 	for (const Value of Values) {
 		const Source = NormalizeNotificationSource(Value);
 
@@ -262,7 +250,6 @@ export interface NotificationMessage {
  * casings (`severity`/`Severity`, `message`/`Message`, `options`/`Options`).
  */
 export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
-
 	const Envelope: Record<string, any> = IsRecord(Raw) ? Raw : {};
 
 	const IsRequest =
@@ -356,7 +343,9 @@ export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
 		OptionsRecord["NotificationId"] ??
 		NestedOptions?.["notificationId"] ??
 		NestedOptions?.["notificationID"] ??
-		(IsRequest ? undefined : (Inner["notificationId"] ?? Inner["NotificationID"]));
+		(IsRequest
+			? undefined
+			: (Inner["notificationId"] ?? Inner["NotificationID"]));
 
 	const NotificationID = TrimmedText(RawNotificationID) || undefined;
 
@@ -365,15 +354,22 @@ export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
 	const Source = IsRequest
 		? FirstNotificationSource(
 				OptionsRecord["source"],
+
 				OptionsRecord["Source"],
+
 				NestedOptions?.["source"],
 			)
 		: FirstNotificationSource(
 				Inner["source"],
+
 				Inner["Source"],
+
 				OptionsRecord["source"],
+
 				OptionsRecord["Source"],
+
 				NestedOptions?.["source"],
+
 				Inner["extension"],
 			);
 
@@ -458,9 +454,9 @@ export interface DialogPromptOptions {
  */
 export const PromptNotificationDialog = (
 	Message: NotificationMessage,
+
 	Options: DialogPromptOptions = {},
 ): boolean => {
-
 	const Services = (globalThis as any).__CEL_SERVICES__;
 
 	const DialogSvc = Services?.Dialog ?? Services?.DialogService;
@@ -563,16 +559,12 @@ export interface NotifyResult {
  */
 export const NotifyWorkbench = (
 	Message: NotificationMessage,
+
 	Options: NotifyOptions = {},
 ): NotifyResult => {
+	const NotificationSvc = (globalThis as any).__CEL_SERVICES__?.Notification;
 
-	const NotificationSvc = (globalThis as any).__CEL_SERVICES__
-		?.Notification;
-
-	if (
-		!NotificationSvc ||
-		typeof NotificationSvc.notify !== "function"
-	) {
+	if (!NotificationSvc || typeof NotificationSvc.notify !== "function") {
 		return { Handled: false };
 	}
 
@@ -624,7 +616,7 @@ export const NotifyWorkbench = (
 	try {
 		const Handle = NotificationSvc.notify(Payload);
 
-		return { Handled: true, Handle };
+		return { Handle, Handled: true };
 	} catch {
 		return { Handled: false };
 	}
@@ -647,7 +639,6 @@ export const ShowToast = (
 
 	OnAction?: (Label: string | null) => void,
 ): void => {
-
 	const Wb = GetWorkbench();
 
 	if (Wb) {
@@ -744,7 +735,9 @@ const DefaultToastWorkbench = (): ToastWorkbench => {
 /** DOM toast fallback for a normalized message when the workbench service is unavailable. */
 export const ShowFallbackToast = (
 	Message: NotificationMessage,
+
 	Actions?: string[],
+
 	OnAction?: (Label: string | null) => void,
 ): void => {
 	try {
@@ -797,9 +790,11 @@ export const DispatchNotificationShow = (Raw: unknown): void => {
 						run: () =>
 							EmitNotificationAction(
 								Message.NotificationID,
+
 								Action.isCloseAffordance === true
 									? null
 									: Action.title,
+
 								Index,
 							),
 
@@ -842,7 +837,7 @@ const EmitNotificationAction = (
 
 		document.dispatchEvent(
 			new CustomEvent("cel:notification:action", {
-				detail: { id: NotificationID, action: Action, index: Index },
+				detail: { action: Action, id: NotificationID, index: Index },
 			}),
 		);
 	} catch {
@@ -984,9 +979,7 @@ export const DispatchMessageRequest = (
 
 				run: () =>
 					ResolveOnce(
-						Action.isCloseAffordance === true
-							? null
-							: Action.title,
+						Action.isCloseAffordance === true ? null : Action.title,
 					),
 
 				tooltip: Label,
@@ -1015,10 +1008,7 @@ export const DispatchMessageRequest = (
 				ResolveOnce(null),
 			);
 
-			if (
-				Subscription &&
-				typeof Subscription.dispose === "function"
-			) {
+			if (Subscription && typeof Subscription.dispose === "function") {
 				CloseSubscription = Subscription;
 
 				// A handle that was already closed may fire the listener
@@ -1072,8 +1062,7 @@ Choose: ${Choices.map((Each) => Each.Display).join(" / ")}`,
 		const Chosen = Choice
 			? Choices.find(
 					(Each) =>
-						Each.Display === Choice ||
-						Each.Action.title === Choice,
+						Each.Display === Choice || Each.Action.title === Choice,
 				)
 			: undefined;
 
@@ -1115,7 +1104,6 @@ export default (
 
 	OnAction?: (Label: string | null) => void,
 ) => void) => {
-
 	return (
 		Severity: string,
 

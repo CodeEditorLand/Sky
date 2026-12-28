@@ -1722,7 +1722,8 @@ export default async (Dependencies: {
 					// extension host event loop). Wait up to ~11.8 s for those
 					// languages; plaintext/unknown models keep the short
 					// ~3 s budget so an empty outline settles quickly.
-					const Extended = Language.length > 0 && Language !== "plaintext";
+					const Extended =
+						Language.length > 0 && Language !== "plaintext";
 
 					const RetryDelays = Extended
 						? [0, 400, 600, 800, 1000, 1200, 1500, 1800, 2000, 2500]

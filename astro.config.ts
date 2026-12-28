@@ -137,8 +137,11 @@ const BakedPages = PagesFor(process.env);
 // code that sets `globalThis.__LAND_EXTHOST_NATIVE_RPC__ = true` at runtime.
 const NativeRPCShellPages: ReadonlySet<string> = new Set([
 	"Electron",
+
 	"Mountain",
+
 	"BrowserProxy",
+
 	"Bundled/Electron",
 ]);
 
@@ -165,28 +168,36 @@ const BakedRouteTier: Record<string, string> = Object.fromEntries(
 // registry is otherwise walked at module load just to collect these prefixes.
 const BakedRoutePrefixes = [
 	...new Set(
-		Object.values(Channel).map((Wire) =>
-			Wire.slice(0, Wire.indexOf(":")),
-		),
+		Object.values(Channel).map((Wire) => Wire.slice(0, Wire.indexOf(":"))),
 	),
 ];
 
 const PageKeys = [
 	"Browser",
+
 	"BrowserProxy",
+
 	"Electron",
+
 	"Mountain",
+
 	"Node",
+
 	"Bundled/Browser",
+
 	"Bundled/Electron",
+
 	"Bundled/Sessions",
+
 	"Bundled/Workbench",
+
 	"Mountain/WebviewHost",
 ] as const;
 
 const PageDefines: Record<string, string> = Object.fromEntries(
 	PageKeys.map((Key) => [
 		`__LAND_PAGE_${Key.toUpperCase().replace(/[^A-Z0-9]/g, "_")}__`,
+
 		JSON.stringify(BakedPages.includes(Key)),
 	]),
 );
@@ -1078,6 +1089,7 @@ export default defineConfig({
 					)
 					.map(([Capability, Value]) => [
 						`__LandTier_${Capability}__`,
+
 						JSON.stringify(Value),
 					]),
 			),
@@ -1210,6 +1222,7 @@ export default defineConfig({
 										for (const Entry of Entries) {
 											const Full = join(
 												Current,
+
 												Entry.name,
 											);
 
@@ -1274,6 +1287,7 @@ export default defineConfig({
 
 										const Target = resolve(
 											Directory,
+
 											Relative,
 										).replace(
 											/\\/g,

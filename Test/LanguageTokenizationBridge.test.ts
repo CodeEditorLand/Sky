@@ -50,10 +50,9 @@ const CreateBridge = () => {
 	return {
 		Channels,
 
-		Resolved,
-
 		Register: async (
 			Channel: string,
+
 			Handler: (Payload: any) => void,
 		): Promise<void> => {
 			Channels.set(Channel, Handler);
@@ -61,10 +60,13 @@ const CreateBridge = () => {
 
 		ResolveUIRequest: async (
 			RequestID: string,
+
 			Result: unknown,
 		): Promise<void> => {
 			Resolved.push({ RequestID, Result });
 		},
+
+		Resolved,
 	};
 };
 
@@ -87,15 +89,13 @@ describe("language tokenization bridge", () => {
 	});
 
 	it("forwards computeFullSyntaxHighlighting and resolves the upstream shape verbatim", async () => {
-		const Compute = vi.fn(
-			async (Source: string, LanguageID: string) => ({
-				tokens: [{ length: Source.length, foreground: 1, fontStyle: 0 }],
+		const Compute = vi.fn(async (Source: string, LanguageID: string) => ({
+			LanguageID,
 
-				colorMap: ["#000000", "#ff0000"],
+			colorMap: ["#000000", "#ff0000"],
 
-				LanguageID,
-			}),
-		);
+			tokens: [{ fontStyle: 0, foreground: 1, length: Source.length }],
+		}));
 
 		InstallFakeServices({
 			MainThreadLanguages: {
@@ -111,12 +111,10 @@ describe("language tokenization bridge", () => {
 			"sky://language/tokensAtPosition",
 		]);
 
-		Bridge.Channels.get(
-			"sky://language/computeFullSyntaxHighlighting",
-		)!({
-			RequestIdentifier: "request-1",
+		Bridge.Channels.get("sky://language/computeFullSyntaxHighlighting")!({
+			Payload: { languageId: "typescript", source: "const" },
 
-			Payload: { source: "const", languageId: "typescript" },
+			RequestIdentifier: "request-1",
 		});
 
 		await Flush();
@@ -128,35 +126,31 @@ describe("language tokenization bridge", () => {
 				RequestID: "request-1",
 
 				Result: {
-					tokens: [
-						{ length: 5, foreground: 1, fontStyle: 0 },
-					],
+					LanguageID: "typescript",
 
 					colorMap: ["#000000", "#ff0000"],
 
-					LanguageID: "typescript",
+					tokens: [{ fontStyle: 0, foreground: 1, length: 5 }],
 				},
 			},
 		]);
 	});
 
 	it("forwards tokensAtPosition and resolves an undefined upstream result as null", async () => {
-		const Tokens = vi.fn(
-			async (Resource: unknown, Position: unknown) => ({
-				type: 2,
+		const Tokens = vi.fn(async (Resource: unknown, Position: unknown) => ({
+			Position,
 
-				range: {
-					startLineNumber: 1,
-					startColumn: 1,
-					endLineNumber: 1,
-					endColumn: 6,
-				},
+			Resource,
 
-				Resource,
+			range: {
+				endColumn: 6,
+				endLineNumber: 1,
+				startColumn: 1,
+				startLineNumber: 1,
+			},
 
-				Position,
-			}),
-		);
+			type: 2,
+		}));
 
 		InstallFakeServices({
 			MainThreadLanguages: { $tokensAtPosition: Tokens },
@@ -164,14 +158,14 @@ describe("language tokenization bridge", () => {
 
 		const Bridge = await InstallBridge();
 
-		const Resource = { scheme: "file", path: "/a.ts" };
+		const Resource = { path: "/a.ts", scheme: "file" };
 
-		const Position = { lineNumber: 1, column: 3 };
+		const Position = { column: 3, lineNumber: 1 };
 
 		Bridge.Channels.get("sky://language/tokensAtPosition")!({
-			RequestIdentifier: "request-2",
+			Payload: { position: Position, resource: Resource },
 
-			Payload: { resource: Resource, position: Position },
+			RequestIdentifier: "request-2",
 		});
 
 		await Flush();
@@ -183,18 +177,18 @@ describe("language tokenization bridge", () => {
 				RequestID: "request-2",
 
 				Result: {
-					type: 2,
-
-					range: {
-						startLineNumber: 1,
-						startColumn: 1,
-						endLineNumber: 1,
-						endColumn: 6,
-					},
+					Position,
 
 					Resource,
 
-					Position,
+					range: {
+						endColumn: 6,
+						endLineNumber: 1,
+						startColumn: 1,
+						startLineNumber: 1,
+					},
+
+					type: 2,
 				},
 			},
 		]);
@@ -206,9 +200,9 @@ describe("language tokenization bridge", () => {
 		});
 
 		Bridge.Channels.get("sky://language/tokensAtPosition")!({
-			RequestIdentifier: "request-3",
+			Payload: { position: Position, resource: Resource },
 
-			Payload: { resource: Resource, position: Position },
+			RequestIdentifier: "request-3",
 		});
 
 		await Flush();
@@ -225,22 +219,20 @@ describe("language tokenization bridge", () => {
 
 		const Bridge = await InstallBridge();
 
-		Bridge.Channels.get(
-			"sky://language/computeFullSyntaxHighlighting",
-		)!({
-			RequestIdentifier: "request-4",
+		Bridge.Channels.get("sky://language/computeFullSyntaxHighlighting")!({
+			Payload: { languageId: "plaintext", source: "x" },
 
-			Payload: { source: "x", languageId: "plaintext" },
+			RequestIdentifier: "request-4",
 		});
 
 		Bridge.Channels.get("sky://language/tokensAtPosition")!({
-			RequestIdentifier: "request-5",
-
 			Payload: {
-				resource: { scheme: "file", path: "/a.ts" },
+				position: { column: 1, lineNumber: 1 },
 
-				position: { lineNumber: 1, column: 1 },
+				resource: { path: "/a.ts", scheme: "file" },
 			},
+
+			RequestIdentifier: "request-5",
 		});
 
 		await Flush();
@@ -268,19 +260,19 @@ describe("language tokenization bridge", () => {
 		const Bridge = await InstallBridge();
 
 		Bridge.Channels.get("sky://language/tokensAtPosition")!({
-			RequestIdentifier: "request-6",
-
 			Payload: {
-				resource: { scheme: "file", path: "/a.ts" },
+				position: { column: 1, lineNumber: 1 },
 
-				position: { lineNumber: 1, column: 1 },
+				resource: { path: "/a.ts", scheme: "file" },
 			},
+
+			RequestIdentifier: "request-6",
 		});
 
 		Bridge.Channels.get("sky://language/tokensAtPosition")!({
-			RequestIdentifier: "request-7",
-
 			Payload: {},
+
+			RequestIdentifier: "request-7",
 		});
 
 		await Flush();
@@ -305,7 +297,7 @@ describe("language tokenization bridge", () => {
 	});
 
 	it("ignores a payload without a RequestIdentifier", async () => {
-		const Compute = vi.fn(async () => ({ tokens: [], colorMap: [] }));
+		const Compute = vi.fn(async () => ({ colorMap: [], tokens: [] }));
 
 		InstallFakeServices({
 			MainThreadLanguages: {
@@ -315,9 +307,9 @@ describe("language tokenization bridge", () => {
 
 		const Bridge = await InstallBridge();
 
-		Bridge.Channels.get(
-			"sky://language/computeFullSyntaxHighlighting",
-		)!({ Payload: { source: "x", languageId: "plaintext" } });
+		Bridge.Channels.get("sky://language/computeFullSyntaxHighlighting")!({
+			Payload: { languageId: "plaintext", source: "x" },
+		});
 
 		await Flush();
 
@@ -331,6 +323,7 @@ describe("language tokenization bridge", () => {
 			fileURLToPath(
 				new URL(
 					"../Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
+
 					import.meta.url,
 				),
 			),

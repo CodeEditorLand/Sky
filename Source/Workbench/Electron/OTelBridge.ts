@@ -35,8 +35,7 @@ const ServiceVersion = ProductVersion;
 // explicitly opted in.
 
 /** True only when the `Capture` env value is exactly `"true"`; defaults to false. */
-const TelemetryCaptureEnabled =
-	(import.meta.env.Capture ?? "false") === "true";
+const TelemetryCaptureEnabled = (import.meta.env.Capture ?? "false") === "true";
 
 /** True when `Capture` is enabled and the `Emit` env value is exactly `"true"`; defaults to false. */
 const OTLPPipeEnabled =

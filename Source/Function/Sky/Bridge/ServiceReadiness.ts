@@ -21,7 +21,9 @@
 export type ReadyEventTarget = {
 	addEventListener: (
 		Type: string,
+
 		Handler: () => void,
+
 		Options?: { once?: boolean },
 	) => void;
 
@@ -37,6 +39,7 @@ export const WORKBENCH_READY_EVENT = "cel:workbench-ready";
 /** Default readiness events, in registration order. */
 export const READY_EVENTS: readonly string[] = Object.freeze([
 	SERVICES_READY_EVENT,
+
 	WORKBENCH_READY_EVENT,
 ]);
 
@@ -71,7 +74,9 @@ const ResolveReadyTarget = (Explicit?: ReadyEventTarget | null): any => {
 /** Attach one handler to every event; returns the cleanup function. */
 const AddReadyListeners = (
 	Events: readonly string[],
+
 	Handler: () => void,
+
 	Explicit?: ReadyEventTarget | null,
 ): (() => void) => {
 	const Target = ResolveReadyTarget(Explicit);
@@ -381,7 +386,12 @@ export const CreateServiceGate = <T = any>(
 
 	/** Start the bounded poll timer while work is pending. */
 	const EnsureTimer = (): void => {
-		if (Disposed || Timer !== undefined || RetryMs <= 0 || MaxRetries <= 0) {
+		if (
+			Disposed ||
+			Timer !== undefined ||
+			RetryMs <= 0 ||
+			MaxRetries <= 0
+		) {
 			return;
 		}
 
@@ -1018,6 +1028,7 @@ export interface OnServicesReadyOptions {
  */
 export const OnServicesReady = (
 	Callback: () => void,
+
 	Options: OnServicesReadyOptions = {},
 ): (() => void) => {
 	const Target = ResolveReadyTarget(Options.Target);

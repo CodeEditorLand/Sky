@@ -171,9 +171,8 @@ const Disable = import.meta.env.Disable === "true";
 		await import("./Entry.js");
 		if (import.meta.env.Disable !== "true") {
 			try {
-				const { default: InstallSkyBridge } = await import(
-					"../../../Function/Sky/Bridge/Function/InstallSkyBridge.js"
-				);
+				const { default: InstallSkyBridge } =
+					await import("../../../Function/Sky/Bridge/Function/InstallSkyBridge.js");
 				await InstallSkyBridge();
 				performance.mark("land:bundled:electron:skybridge:installed");
 			} catch (Error) {

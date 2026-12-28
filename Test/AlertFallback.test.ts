@@ -433,10 +433,9 @@ describe("InstallSimpleRelays NotificationShow fallbacks", () => {
 		// A blank hint is omitted rather than sent as an empty id.
 		Show({ message: "No id", notificationId: "   ", severity: "info" });
 
-		const Last = Notify.mock.calls[Notify.mock.calls.length - 1]![0] as Record<
-			string,
-			unknown
-		>;
+		const Last = Notify.mock.calls[
+			Notify.mock.calls.length - 1
+		]![0] as Record<string, unknown>;
 
 		expect("id" in Last).toBe(false);
 	});
@@ -453,7 +452,7 @@ describe("InstallSimpleRelays NotificationShow fallbacks", () => {
 		const Show = (await RegisterHandlers()).get("sky://notification/show")!;
 
 		Show({
-			actions: ["Retry", { title: "Cancel", isCloseAffordance: true }],
+			actions: ["Retry", { isCloseAffordance: true, title: "Cancel" }],
 
 			message: "Indexing failed",
 
@@ -483,7 +482,11 @@ describe("InstallSimpleRelays NotificationShow fallbacks", () => {
 		expect(Dispatched).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({
-					Detail: { action: "Retry", id: "indexing-failed", index: 0 },
+					Detail: {
+						action: "Retry",
+						id: "indexing-failed",
+						index: 0,
+					},
 
 					Target: "document",
 

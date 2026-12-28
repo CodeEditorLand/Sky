@@ -112,6 +112,7 @@ export const WrapListItems = (List: HTMLElement, Doc: Document): void => {
 /** Patch every getting-started index list under `Root`. */
 export const ApplyGettingStartedListMarkup = (
 	Root: ParentNode,
+
 	Doc: Document,
 ): void => {
 	for (const List of Array.from(
@@ -126,6 +127,7 @@ export const ApplyGettingStartedListMarkup = (
 /** Remove `tabindex` from descendants of editor tabs, keeping a focused action. */
 export const StripTabActionTabIndex = (
 	Root: ParentNode,
+
 	Doc: Document,
 ): void => {
 	const Active = Doc.activeElement;
@@ -183,6 +185,7 @@ export const FocusTabAction = (Tab: HTMLElement): boolean => {
 /** Handle the capture-phase Tab bridge for a focused editor tab. */
 export const HandleAccessibilityKeyDown = (
 	Event: KeyboardEvent,
+
 	Doc: Document,
 ): boolean => {
 	if (
@@ -207,7 +210,11 @@ export const HandleAccessibilityKeyDown = (
 };
 
 /** Clear tab-action tab stops when focus leaves the action bar. */
-const ClearFocusedTabActions = (Target: EventTarget | null, Doc: Document): void => {
+const ClearFocusedTabActions = (
+	Target: EventTarget | null,
+
+	Doc: Document,
+): void => {
 	const Element = Target as HTMLElement | null;
 
 	const Actions = Element?.closest?.<HTMLElement>(".tab-actions");

@@ -361,7 +361,8 @@ const ReviveInternalTestItem = (Value: any): any => {
 
 	const Delimiter = ExtID.indexOf("\u0000");
 
-	const DerivedControllerID = Delimiter === -1 ? ExtID : ExtID.slice(0, Delimiter);
+	const DerivedControllerID =
+		Delimiter === -1 ? ExtID : ExtID.slice(0, Delimiter);
 
 	return {
 		controllerID: String(
@@ -432,27 +433,31 @@ const ReviveBuffer = (Value: any): any => {
 
 		if (Array.isArray(Value)) return VSBuffer.wrap(Uint8Array.from(Value));
 
-	if (Value && typeof Value === "object") {
-		const Bytes = Value.buffer ?? Value.data ?? Value.bytes;
+		if (Value && typeof Value === "object") {
+			const Bytes = Value.buffer ?? Value.data ?? Value.bytes;
 
-		if (Bytes instanceof Uint8Array) return VSBuffer.wrap(Bytes);
+			if (Bytes instanceof Uint8Array) return VSBuffer.wrap(Bytes);
 
-		if (Array.isArray(Bytes)) {
-			return VSBuffer.wrap(Uint8Array.from(Bytes));
-		}
+			if (Array.isArray(Bytes)) {
+				return VSBuffer.wrap(Uint8Array.from(Bytes));
+			}
 
-		if (typeof Bytes === "string") {
-			const Decoded = DecodeBase64(Bytes);
+			if (typeof Bytes === "string") {
+				const Decoded = DecodeBase64(Bytes);
 
-			if (Decoded) return VSBuffer.wrap(Decoded);
-		}
+				if (Decoded) return VSBuffer.wrap(Decoded);
+			}
 
-		if (Bytes && typeof Bytes === "object" && Bytes.data !== undefined) {
-			return ReviveBuffer({ buffer: Bytes.data });
-		}
+			if (
+				Bytes &&
+				typeof Bytes === "object" &&
+				Bytes.data !== undefined
+			) {
+				return ReviveBuffer({ buffer: Bytes.data });
+			}
 
-		if (Bytes && typeof Bytes === "object") {
-			const Numeric = Object.keys(Bytes)
+			if (Bytes && typeof Bytes === "object") {
+				const Numeric = Object.keys(Bytes)
 					.filter((Key) => /^\d+$/.test(Key))
 					.sort((A, B) => Number(A) - Number(B))
 					.map((Key) => Number(Bytes[Key]));
@@ -687,7 +692,9 @@ const RegisterTestProfile = (Profile: any): void => {
 
 		controllerId: ControllerID,
 
-		group: Number.isFinite(Number(Profile.group)) ? Number(Profile.group) : 0,
+		group: Number.isFinite(Number(Profile.group))
+			? Number(Profile.group)
+			: 0,
 
 		hasConfigurationHandler: !!Profile.hasConfigurationHandler,
 
@@ -952,37 +959,37 @@ const BuildTestController = (
 
 		capabilitiesObservable: CapabilitiesObservable,
 
-	configureRunProfile: async (ProfileID: string) => {
-		await CocoonRequest("test.configureRunProfile", {
-			controllerID: ID,
+		configureRunProfile: async (ProfileID: string) => {
+			await CocoonRequest("test.configureRunProfile", {
+				controllerID: ID,
 
-			profileID: ProfileID,
-		});
-	},
+				profileID: ProfileID,
+			});
+		},
 
-	expandTest: async (TestID: string, Levels: number) => {
-		await CocoonRequest("test.expandTest", {
-			levels: Number.isFinite(Levels) ? Levels : -1,
+		expandTest: async (TestID: string, Levels: number) => {
+			await CocoonRequest("test.expandTest", {
+				levels: Number.isFinite(Levels) ? Levels : -1,
 
-			testID: TestID,
-		});
-	},
+				testID: TestID,
+			});
+		},
 
-	getRelatedCode: async (TestID: string, _Token: unknown) => {
-		const Result = await CocoonRequest("test.getRelatedCode", {
-			testID: TestID,
-		});
+		getRelatedCode: async (TestID: string, _Token: unknown) => {
+			const Result = await CocoonRequest("test.getRelatedCode", {
+				testID: TestID,
+			});
 
-		return (Array.isArray(Result) ? Result : [])
-			.map((Location: any) => ({
-				range: Location?.range
-					? ReviveRange(Location.range)
-					: undefined,
+			return (Array.isArray(Result) ? Result : [])
+				.map((Location: any) => ({
+					range: Location?.range
+						? ReviveRange(Location.range)
+						: undefined,
 
-				uri: ReviveURI(Location?.uri),
-			}))
-			.filter((Location: any) => !!Location.uri);
-	},
+					uri: ReviveURI(Location?.uri),
+				}))
+				.filter((Location: any) => !!Location.uri);
+		},
 
 		id: ID,
 
@@ -990,56 +997,56 @@ const BuildTestController = (
 
 		labelObservable: LabelObservable,
 
-	refreshTests: async (_Token: unknown) => {
-		// No Tauri invoke (or the command is unavailable): fall back to the
-		// direct Cocoon reverse route, which still invokes the ext host's
-		// `$refreshTests` even though Mountain's reverse state is not updated.
-		if (
-			(await MountainRequest("sky:test:refresh", {
-				controllerID: ID,
-			})) === undefined
-		) {
-			await CocoonRequest("test.refreshTests", {
-				controllerID: ID,
-			});
-		}
-	},
+		refreshTests: async (_Token: unknown) => {
+			// No Tauri invoke (or the command is unavailable): fall back to the
+			// direct Cocoon reverse route, which still invokes the ext host's
+			// `$refreshTests` even though Mountain's reverse state is not updated.
+			if (
+				(await MountainRequest("sky:test:refresh", {
+					controllerID: ID,
+				})) === undefined
+			) {
+				await CocoonRequest("test.refreshTests", {
+					controllerID: ID,
+				});
+			}
+		},
 
-	runTests: async (Requests: unknown, Token: unknown) => {
-		const Reqs = Array.isArray(Requests) ? Requests : [];
+		runTests: async (Requests: unknown, Token: unknown) => {
+			const Reqs = Array.isArray(Requests) ? Requests : [];
 
-		const Result = await CocoonRequest(
-			"test.runTests",
+			const Result = await CocoonRequest(
+				"test.runTests",
 
-			{
-				requests: Reqs,
-			},
+				{
+					requests: Reqs,
+				},
 
-			Token,
-		);
+				Token,
+			);
 
-		return Array.isArray(Result)
-			? Result
-			: Reqs.map(() => ({}) as { error?: string });
-	},
+			return Array.isArray(Result)
+				? Result
+				: Reqs.map(() => ({}) as { error?: string });
+		},
 
-	startContinuousRun: async (Requests: unknown, Token: unknown) => {
-		const Reqs = Array.isArray(Requests) ? Requests : [];
+		startContinuousRun: async (Requests: unknown, Token: unknown) => {
+			const Reqs = Array.isArray(Requests) ? Requests : [];
 
-		const Result = await CocoonRequest(
-			"test.startContinuousRun",
+			const Result = await CocoonRequest(
+				"test.startContinuousRun",
 
-			{
-				requests: Reqs,
-			},
+				{
+					requests: Reqs,
+				},
 
-			Token,
-		);
+				Token,
+			);
 
-		return Array.isArray(Result)
-			? Result
-			: Reqs.map(() => ({}) as { error?: string });
-	},
+			return Array.isArray(Result)
+				? Result
+				: Reqs.map(() => ({}) as { error?: string });
+		},
 
 		syncTests: async () => {
 			await CocoonRequest("test.syncTests", { controllerID: ID });
@@ -2260,6 +2267,7 @@ const HandleProfileRemoved: Handler = (Payload: any): void => {
 
 	RemoveTestProfile(
 		ControllerID,
+
 		Payload?.profileID ?? Payload?.profileId,
 	);
 };
@@ -2471,11 +2479,10 @@ export default async (Dependencies: {
 										? Event.capabilities
 										: undefined,
 								);
-							} else if (
-								Event?.kind === "controller-updated"
-							) {
+							} else if (Event?.kind === "controller-updated") {
 								UpdateController(
 									String(Event.controllerID ?? ""),
+
 									Event.patch,
 								);
 							} else if (
@@ -2555,11 +2562,19 @@ export default async (Dependencies: {
 
 	await RegisterGuarded(Register, SkyEvent.TestsRunUpdated, HandleRunUpdated);
 
-	await RegisterGuarded(Register, SkyEvent.TestsTaskStarted, HandleTaskStarted);
+	await RegisterGuarded(
+		Register,
+
+		SkyEvent.TestsTaskStarted,
+
+		HandleTaskStarted,
+	);
 
 	await RegisterGuarded(
 		Register,
+
 		SkyEvent.TestsTaskFinished,
+
 		HandleTaskFinished,
 	);
 
@@ -2569,13 +2584,17 @@ export default async (Dependencies: {
 
 	await RegisterGuarded(
 		Register,
+
 		SkyEvent.TestsProfileUpdated,
+
 		HandleProfileUpdated,
 	);
 
 	await RegisterGuarded(
 		Register,
+
 		SkyEvent.TestsProfileRemoved,
+
 		HandleProfileRemoved,
 	);
 

@@ -51,13 +51,15 @@ const Collect = (Directory: string, Out: string[] = []): string[] => {
 
 const Readers: ReadonlyArray<readonly [string, string]> = [
 	["Function/Sky/Bridge/Function/InstallSkyBridge.ts", "Disable"],
+
 	["Function/Sky/Bridge/Function/InstallSkyBridge.ts", "PROD"],
+
 	["Workbench/Bundled/Electron/Entry.ts", "Disable"],
+
 	["Workbench/Bundled/Electron/Entry.ts", "PROD"],
-	[
-		"Function/SmokeTest/Run/Command/Catalog/Smoke/Test.ts",
-		"Smoke",
-	],
+
+	["Function/SmokeTest/Run/Command/Catalog/Smoke/Test.ts", "Smoke"],
+
 	["Function/SmokeTest/Auto/Diagnose/Input.ts", "Disable"],
 ];
 
@@ -65,6 +67,7 @@ describe("build-baked Sky flags fold at build time", () => {
 	it("no authored source uses a dynamic import.meta env alias", () => {
 		for (const Full of Collect(SourceRoot)) {
 			const Source = fs.readFileSync(Full, "utf8");
+
 			const Relative = path.relative(SourceRoot, Full);
 
 			expect(Source, Relative).not.toMatch(/import\.meta as\s*\{/);

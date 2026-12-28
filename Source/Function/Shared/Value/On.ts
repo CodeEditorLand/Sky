@@ -19,6 +19,8 @@ declare const __DEV__: boolean | undefined;
 
 /** Development/debug flag from the build's `__DEV__` define. */
 const On: boolean =
-	typeof __DEV__ !== "undefined" ? __DEV__ : process.env["__DEV__"] === "true";
+	typeof __DEV__ !== "undefined"
+		? __DEV__
+		: process.env["__DEV__"] === "true";
 
 export default On;

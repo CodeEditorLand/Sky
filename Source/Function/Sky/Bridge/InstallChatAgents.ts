@@ -232,7 +232,9 @@ export default async (Dependencies: {
 	/** Sends one cancellable `cocoon:request` and unwraps the reply envelope. */
 	const SendRequest = async <T>(
 		Method: string,
+
 		Payload: Record<string, unknown>,
+
 		Token?: CancellationTokenLike,
 	): Promise<T> => {
 		const Reply = await RequestWithCorrelation<T>(
@@ -274,9 +276,13 @@ export default async (Dependencies: {
 
 		for (const Key of [
 			"details",
+
 			"errorDetails",
+
 			"metadata",
+
 			"nextQuestion",
+
 			"timings",
 		]) {
 			if (Key in Reply) Result[Key] = (Reply as any)[Key];
@@ -308,6 +314,7 @@ export default async (Dependencies: {
 
 			extensionId: {
 				_lower: ExtensionID.toLowerCase(),
+
 				value: ExtensionID,
 			},
 
@@ -341,8 +348,11 @@ export default async (Dependencies: {
 	const ImplementationOf = (Record: ChatAgentRegistration): any => ({
 		invoke: async (
 			Request: any,
+
 			Progress: (parts: any[]) => void,
+
 			History: any[],
+
 			Token: CancellationTokenLike,
 		): Promise<any> => {
 			if (Token?.isCancellationRequested) {
@@ -401,29 +411,53 @@ export default async (Dependencies: {
 			}
 		},
 
-		setRequestTools: (
-			RequestID: string,
-			Tools: Record<string, boolean>,
-		): void => {
-			Notify("ExtHostChatAgents2$setRequestTools", {
-				requestId: RequestID,
+		provideChatSummary: async (
+			History: any[],
 
-				tools: Tools ?? {},
-			});
+			Token: CancellationTokenLike,
+		): Promise<string | undefined> => {
+			try {
+				const Reply = await SendRequest<any>(
+					"ExtHostChatAgents2$provideChatSummary",
+
+					{ handle: Record.handle, history: HistoryDTOOf(History) },
+
+					Token,
+				);
+
+				return typeof Reply === "string" ? Reply : undefined;
+			} catch {
+				return undefined;
+			}
 		},
 
-		setYieldRequested: (RequestID: string, Value: boolean): void => {
-			Notify("ExtHostChatAgents2$setYieldRequested", {
-				requestId: RequestID,
+		provideChatTitle: async (
+			History: any[],
 
-				value: Value === true,
-			});
+			Token: CancellationTokenLike,
+		): Promise<string | undefined> => {
+			try {
+				const Reply = await SendRequest<any>(
+					"ExtHostChatAgents2$provideChatTitle",
+
+					{ handle: Record.handle, history: HistoryDTOOf(History) },
+
+					Token,
+				);
+
+				return typeof Reply === "string" ? Reply : undefined;
+			} catch {
+				return undefined;
+			}
 		},
 
 		provideFollowups: async (
 			Request: any,
+
 			Result: any,
+
 			History: any[],
+
 			Token: CancellationTokenLike,
 		): Promise<any[]> => {
 			if (!Record.metadata?.["hasFollowups"]) return [];
@@ -451,42 +485,24 @@ export default async (Dependencies: {
 			}
 		},
 
-		provideChatTitle: async (
-			History: any[],
-			Token: CancellationTokenLike,
-		): Promise<string | undefined> => {
-			try {
-				const Reply = await SendRequest<any>(
-					"ExtHostChatAgents2$provideChatTitle",
+		setRequestTools: (
+			RequestID: string,
 
-					{ handle: Record.handle, history: HistoryDTOOf(History) },
+			Tools: Record<string, boolean>,
+		): void => {
+			Notify("ExtHostChatAgents2$setRequestTools", {
+				requestId: RequestID,
 
-					Token,
-				);
-
-				return typeof Reply === "string" ? Reply : undefined;
-			} catch {
-				return undefined;
-			}
+				tools: Tools ?? {},
+			});
 		},
 
-		provideChatSummary: async (
-			History: any[],
-			Token: CancellationTokenLike,
-		): Promise<string | undefined> => {
-			try {
-				const Reply = await SendRequest<any>(
-					"ExtHostChatAgents2$provideChatSummary",
+		setYieldRequested: (RequestID: string, Value: boolean): void => {
+			Notify("ExtHostChatAgents2$setYieldRequested", {
+				requestId: RequestID,
 
-					{ handle: Record.handle, history: HistoryDTOOf(History) },
-
-					Token,
-				);
-
-				return typeof Reply === "string" ? Reply : undefined;
-			} catch {
-				return undefined;
-			}
+				value: Value === true,
+			});
 		},
 	});
 
@@ -529,6 +545,7 @@ export default async (Dependencies: {
 	/** Registers the record on the live `IChatAgentService`; false when unavailable. */
 	const RegisterAgent = (
 		Record: ChatAgentRegistration,
+
 		Ready = false,
 	): boolean => {
 		if (Record.disposed || Disposed) return false;

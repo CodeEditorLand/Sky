@@ -57,6 +57,7 @@ export default async ({
 }: {
 	Register: (
 		Channel: string,
+
 		Handler: (Payload: any) => void,
 	) => Promise<void>;
 
@@ -101,6 +102,7 @@ export default async ({
 					const Result =
 						await Delegate.$computeFullSyntaxHighlighting(
 							Source,
+
 							LanguageID,
 						);
 
@@ -108,6 +110,7 @@ export default async ({
 				} catch (Failure) {
 					await ResolveUIRequest(
 						RequestIdentifier,
+
 						ErrorReply(Failure),
 					);
 				}
@@ -153,16 +156,19 @@ export default async ({
 
 					const Result = await Delegate.$tokensAtPosition(
 						Resource,
+
 						Position,
 					);
 
 					await ResolveUIRequest(
 						RequestIdentifier,
+
 						Result === undefined ? null : Result,
 					);
 				} catch (Failure) {
 					await ResolveUIRequest(
 						RequestIdentifier,
+
 						ErrorReply(Failure),
 					);
 				}

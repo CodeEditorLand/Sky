@@ -122,6 +122,7 @@ describe("Sky testing bridge readiness", () => {
 
 		expect(TestService.registerTestController).toHaveBeenCalledWith(
 			"rust-ready",
+
 			expect.objectContaining({
 				id: "rust-ready",
 				label: expect.objectContaining({ get: expect.any(Function) }),

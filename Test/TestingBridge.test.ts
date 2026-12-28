@@ -102,7 +102,9 @@ const TestResultService = {
 			completedAt: undefined,
 
 			getStateById: vi.fn((ID: string) => {
-				return ID.includes("testA") ? { item: { extId: ID } } : undefined;
+				return ID.includes("testA")
+					? { item: { extId: ID } }
+					: undefined;
 			}),
 
 			markComplete: vi.fn(),
@@ -132,8 +134,11 @@ const Services: Record<string, unknown> = {
 	Range: class FakeRange {
 		constructor(
 			public startLineNumber: number,
+
 			public startColumn: number,
+
 			public endLineNumber: number,
+
 			public endColumn: number,
 		) {}
 	},
@@ -160,10 +165,7 @@ const Bridge = CreateFakeBridge();
 const Invoke = vi.fn((Command: string, Args: any) => {
 	Calls.push({ Args, Command });
 
-	if (
-		Command === "MountainIPCInvoke" &&
-		Args?.method === "cocoon:request"
-	) {
+	if (Command === "MountainIPCInvoke" && Args?.method === "cocoon:request") {
 		const Method = Args.params?.[0];
 
 		if (Method === "test.poll") {
@@ -231,7 +233,9 @@ describe("Sky testing bridge upstream shapes", () => {
 
 		const CapabilityChanges: number[] = [];
 
-		Controller.label.onDidChange((Value: string) => LabelChanges.push(Value));
+		Controller.label.onDidChange((Value: string) =>
+			LabelChanges.push(Value),
+		);
 
 		Controller.capabilities.onDidChange((Value: number) =>
 			CapabilityChanges.push(Value),
@@ -317,7 +321,9 @@ describe("Sky testing bridge upstream shapes", () => {
 
 		expect(TestProfileService.updateProfile).toHaveBeenCalledWith(
 			"rust-profile",
+
 			7,
+
 			{ label: "Run Tests" },
 		);
 
@@ -328,6 +334,7 @@ describe("Sky testing bridge upstream shapes", () => {
 
 		expect(TestProfileService.removeProfile).toHaveBeenCalledWith(
 			"rust-profile",
+
 			7,
 		);
 
@@ -341,6 +348,7 @@ describe("Sky testing bridge upstream shapes", () => {
 
 		expect(TestProfileService.removeProfile).toHaveBeenCalledWith(
 			"rust-profile",
+
 			8,
 		);
 	});
@@ -385,7 +393,8 @@ describe("Sky testing bridge upstream shapes", () => {
 
 		expect(TestService.publishDiff).toHaveBeenCalledTimes(1);
 
-		const [ControllerID, Diff] = TestService.publishDiff.mock.calls[0] as any;
+		const [ControllerID, Diff] = TestService.publishDiff.mock
+			.calls[0] as any;
 
 		expect(ControllerID).toBe("rust-diff");
 
@@ -471,6 +480,7 @@ describe("Sky testing bridge upstream shapes", () => {
 
 		expect(Result.addTestChainToRun).toHaveBeenCalledWith(
 			"rust-run",
+
 			[expect.objectContaining({ extId: ExtID, label: "testA" })],
 		);
 
@@ -482,21 +492,31 @@ describe("Sky testing bridge upstream shapes", () => {
 
 		expect(Result.appendMessage).toHaveBeenCalledWith(
 			ExtID,
+
 			"run",
+
 			expect.objectContaining({ message: "boom", type: 0 }),
 		);
 
 		expect(Result.appendOutput).toHaveBeenCalledWith(
 			expect.objectContaining({ text: "hello from test" }),
+
 			"run",
+
 			undefined,
+
 			ExtID,
 		);
 
 		await Bridge.Emit("sky://tests/run-ended", {
 			controllerID: "rust-run",
 			results: {
-				[ExtID]: { duration: 12, state: 3, taskId: "run", testID: ExtID },
+				[ExtID]: {
+					duration: 12,
+					state: 3,
+					taskId: "run",
+					testID: ExtID,
+				},
 			},
 			runId: "test-run-41",
 			status: "passed",
@@ -518,7 +538,8 @@ describe("Sky testing bridge upstream shapes", () => {
 		await Flush(2);
 
 		const ProfileNotifications = Notifications().filter(
-			([Method]: any) => Method === "ExtHostTesting$setDefaultRunProfiles",
+			([Method]: any) =>
+				Method === "ExtHostTesting$setDefaultRunProfiles",
 		);
 
 		expect(ProfileNotifications.length).toBeGreaterThan(0);

@@ -47,6 +47,7 @@ afterEach(() => {
 
 const Install = async (
 	Services: Record<string, unknown>,
+
 	NativeRPC = false,
 ) => {
 	if (NativeRPC) Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
@@ -127,6 +128,7 @@ describe("Sky command bridge behavior", () => {
 
 		const { Bridge, ResolveUIRequest } = await Install(
 			{ Commands: { executeCommand: Execute } },
+
 			true,
 		);
 
@@ -157,6 +159,7 @@ describe("Sky command bridge behavior", () => {
 
 		const { Bridge, ResolveUIRequest } = await Install(
 			{ Commands: { executeCommand: Execute } },
+
 			true,
 		);
 
@@ -174,7 +177,9 @@ describe("Sky command bridge behavior", () => {
 
 		expect(Execute).toHaveBeenCalledWith(
 			"_executeDefinitionProvider",
+
 			{ uri: "file:///a.ts" },
+
 			{ character: 2, line: 1 },
 		);
 
@@ -182,6 +187,7 @@ describe("Sky command bridge behavior", () => {
 
 		expect(ResolveUIRequest).toHaveBeenCalledWith(
 			"req-provider",
+
 			ProviderResult,
 		);
 	});
@@ -195,6 +201,7 @@ describe("Sky command bridge behavior", () => {
 
 		const { Bridge, ResolveUIRequest } = await Install(
 			{ Commands: { executeCommand: Execute } },
+
 			true,
 		);
 
@@ -219,6 +226,7 @@ describe("Sky command bridge behavior", () => {
 
 		const { Bridge, ResolveUIRequest } = await Install(
 			{ Commands: { executeCommand: Execute } },
+
 			true,
 		);
 
@@ -243,6 +251,7 @@ describe("Sky command bridge behavior", () => {
 
 		const { Bridge, ResolveUIRequest } = await Install(
 			{ Commands: { executeCommand: Execute } },
+
 			true,
 		);
 

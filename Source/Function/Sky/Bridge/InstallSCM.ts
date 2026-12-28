@@ -615,7 +615,24 @@ export default async (Dependencies: {
 		};
 	};
 
+	/**
+	 * Upstream VS Code's `MainThreadSCM` in the renderer owns SCM providers.
+	 * Cocoon's ext-host reply relay delivers the raw `MainThreadSCMShape`
+	 * frames (`$registerSourceControl`, `$registerGroups`,
+	 * `$spliceResourceStates`, ...) to the stock renderer, which registers a
+	 * provider under `scm<handle>`. Registering a second shim provider under
+	 * the same id makes `ISCMService.registerSCMProvider` throw
+	 * (`SCM Provider scm<handle> already exists`), so whichever path loses
+	 * the race stops updating and the Changes tree becomes unreliable. Keep
+	 * the diagnostic `cel:scm:*` DOM events below, but do not create a
+	 * competing provider; the native MainThreadSCM projection owns groups,
+	 * resources, input box and commands.
+	 */
+	const NativeSCMProviderOwnsRepository = true;
+
 	const TryRegisterSCMProvider = (Payload: any): void => {
+		if (NativeSCMProviderOwnsRepository) return;
+
 		const Services: any = (globalThis as any).__CEL_SERVICES__;
 
 		if (!Services || !Services.SCM || !Services.URI || !Services.Emitter)
@@ -1273,7 +1290,9 @@ export default async (Dependencies: {
 				// feature patches. Mirror upstream `MainThreadSCM`: only an
 				// explicitly present value (`[]` clears) updates the observable.
 				if (typeof Features.statusBarCommands !== "undefined") {
-					StatusBarCommands = Array.isArray(Features.statusBarCommands)
+					StatusBarCommands = Array.isArray(
+						Features.statusBarCommands,
+					)
 						? Features.statusBarCommands
 						: [];
 

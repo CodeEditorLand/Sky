@@ -462,7 +462,8 @@ const ReviveURI = (URI: unknown): unknown => {
 	if (!URIService) return URI;
 
 	try {
-		if (typeof URIService.revive === "function") return URIService.revive(URI);
+		if (typeof URIService.revive === "function")
+			return URIService.revive(URI);
 
 		if (typeof URIService.parse === "function") {
 			const Text = URIText(URI);

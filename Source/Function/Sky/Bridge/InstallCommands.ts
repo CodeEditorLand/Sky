@@ -166,6 +166,7 @@ export default async (Dependencies: {
 		CommandsGate,
 
 		SkyEvent.CommandExecute,
+
 		async (RawPayload: any) => {
 			const Services = GetServices();
 
@@ -212,6 +213,7 @@ export default async (Dependencies: {
 				if (RequestIdentifier) {
 					void ResolveUIRequest(
 						RequestIdentifier,
+
 						SerializeCommandResult(ID, Result),
 					);
 				}
@@ -231,6 +233,7 @@ export default async (Dependencies: {
 				}
 			}
 		},
+
 		(RawPayload: any) =>
 			!NativeRPC || ReadRequestIdentifier(RawPayload) !== undefined,
 	);
@@ -282,29 +285,41 @@ export default async (Dependencies: {
 		}
 	};
 
-	await GatedRegister(RegistryGate, SkyEvent.CommandRegister, (Payload: any) => {
-		if (Array.isArray(Payload?.commands)) {
-			for (const Entry of Payload.commands) RegisterOneCommand(Entry);
-		} else {
-			RegisterOneCommand(Payload);
-		}
-	});
+	await GatedRegister(
+		RegistryGate,
 
-	await GatedRegister(RegistryGate, SkyEvent.CommandUnregister, (Payload: any) => {
-		const ID = String(Payload?.id ?? Payload?.commandID ?? "");
+		SkyEvent.CommandRegister,
 
-		if (!ID) return;
-
-		const Disposable = RegisteredCommands.get(ID);
-
-		if (Disposable) {
-			try {
-				Disposable.dispose();
-			} catch {
-				/* swallow */
+		(Payload: any) => {
+			if (Array.isArray(Payload?.commands)) {
+				for (const Entry of Payload.commands) RegisterOneCommand(Entry);
+			} else {
+				RegisterOneCommand(Payload);
 			}
+		},
+	);
 
-			RegisteredCommands.delete(ID);
-		}
-	});
+	await GatedRegister(
+		RegistryGate,
+
+		SkyEvent.CommandUnregister,
+
+		(Payload: any) => {
+			const ID = String(Payload?.id ?? Payload?.commandID ?? "");
+
+			if (!ID) return;
+
+			const Disposable = RegisteredCommands.get(ID);
+
+			if (Disposable) {
+				try {
+					Disposable.dispose();
+				} catch {
+					/* swallow */
+				}
+
+				RegisteredCommands.delete(ID);
+			}
+		},
+	);
 };

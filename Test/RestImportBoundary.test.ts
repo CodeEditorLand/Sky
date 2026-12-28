@@ -100,7 +100,9 @@ describe("Sky browser bridge Rest import boundary", () => {
 	it("Source contains no static value import or re-export from Rest", () => {
 		const Files = Walk(path.join(Root, "Source"), [
 			".ts",
+
 			".tsx",
+
 			".astro",
 		]);
 

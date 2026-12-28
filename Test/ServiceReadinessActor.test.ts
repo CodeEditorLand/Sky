@@ -44,11 +44,11 @@ describe("service gate actor bounds and counters", () => {
 		const Gate = CreateServiceGate({
 			GetServices: () => Services,
 
-			Requires: ["Ready"],
-
 			MaxPending: 2,
 
 			Overflow: "DropOldest",
+
+			Requires: ["Ready"],
 		});
 
 		const Order: string[] = [];
@@ -98,11 +98,11 @@ describe("service gate actor bounds and counters", () => {
 		const Gate = CreateServiceGate({
 			GetServices: () => Services,
 
-			Requires: ["Ready"],
-
 			MaxPending: 1,
 
 			Overflow: "DropNewest",
+
+			Requires: ["Ready"],
 		});
 
 		const Order: string[] = [];
@@ -214,11 +214,11 @@ describe("service gate actor bounds and counters", () => {
 		const Gate = CreateServiceGate({
 			GetServices: () => ({}),
 
+			MaxRetries: 2,
+
 			Requires: ["Missing"],
 
 			RetryMs: 50,
-
-			MaxRetries: 2,
 		});
 
 		Gate.WhenReady(() => {});
@@ -250,19 +250,19 @@ describe("keyed retry queue actor bounds and counters", () => {
 		const Resolved = new Set<string>();
 
 		const Queue = CreateKeyedRetryQueue<string>({
+			MaxKeys: 2,
+
+			MaxRetries: 3,
+
+			Overflow: "DropOldest",
+
+			RetryMs: 250,
+
 			TryApply: (Key, Value) => {
 				if (Key === "bad") throw new Error("boom");
 
 				return Resolved.has(Key) && Value.length > 0;
 			},
-
-			RetryMs: 250,
-
-			MaxRetries: 3,
-
-			MaxKeys: 2,
-
-			Overflow: "DropOldest",
 		});
 
 		Queue.Set("a", "1");
@@ -330,15 +330,15 @@ describe("keyed retry queue actor bounds and counters", () => {
 		InstallFakeDOM();
 
 		const Queue = CreateKeyedRetryQueue<string>({
-			TryApply: () => false,
-
-			RetryMs: 1000,
+			MaxKeys: 1,
 
 			MaxRetries: 1,
 
-			MaxKeys: 1,
-
 			Overflow: "DropNewest",
+
+			RetryMs: 1000,
+
+			TryApply: () => false,
 		});
 
 		Queue.Set("a", "1");

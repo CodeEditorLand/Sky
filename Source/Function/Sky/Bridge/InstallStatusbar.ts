@@ -234,8 +234,24 @@ export default async (Dependencies: {
 		return true;
 	};
 
+	/**
+	 * Extension status-bar entries are owned by upstream VS Code's
+	 * `MainThreadStatusBar` in the renderer. Cocoon's ext-host reply relay
+	 * delivers `MainThreadStatusBarShape/$setEntry` and `$disposeEntry`
+	 * directly to the stock renderer, which already builds the entry's
+	 * icon, text and accessible label and manages its lifecycle. Adding the
+	 * same entry here from Mountain's translated `sky://statusbar/*` events
+	 * produced a second DOM item under the same id for every extension item
+	 * (Prettier showed up twice, once with a normalized aria-label and once
+	 * with the stock label). Keep this bridge's message channels, but leave
+	 * extension entries to the stock workbench owner.
+	 */
+	const NativeStatusBarOwnsEntries = true;
+
 	/** Add or update the entry named by the payload; `visible: false` disposes it. */
 	const SetOrUpdateEntry = (Payload: any): void => {
+		if (NativeStatusBarOwnsEntries) return;
+
 		const ID = String(
 			Payload?.id ?? Payload?.handle ?? Payload?.entryID ?? "",
 		);

@@ -108,7 +108,7 @@ const DispatchMatch = [
 	),
 
 	Read(
-	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Tab/TabSnapshotDTO.rs",
+		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Tab/TabSnapshotDTO.rs",
 	),
 
 	Read(
@@ -796,6 +796,7 @@ describe("editor open/show behavior", () => {
 			"file:///c%3A/Users/Nikola/Work/file.ts",
 
 			"/c:/Users/Nikola/Work/file.ts",
+
 			7,
 		);
 
@@ -1492,36 +1493,136 @@ describe("editor open/show behavior", () => {
 		expect(Workbench.commands.executeCommand).not.toHaveBeenCalled();
 	});
 
-describe("native extension-host RPC keeps editor apply paths active", () => {
-	const Global = globalThis as unknown as {
-		__LAND_EXTHOST_NATIVE_RPC__?: unknown;
-	};
-
-	const Original = Global.__LAND_EXTHOST_NATIVE_RPC__;
-
-	afterEach(() => {
-		if (Original === undefined) delete Global.__LAND_EXTHOST_NATIVE_RPC__;
-		else Global.__LAND_EXTHOST_NATIVE_RPC__ = Original;
-	});
-
-	it("applies WorkspaceEdit through BulkEdit.apply under native RPC and resolves only after it", async () => {
-		Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
-
-		let ReleaseApply: (() => void) | undefined;
-
-		const BulkEdit = {
-			apply: vi.fn(
-				() =>
-					new Promise<void>((Resolve) => {
-						ReleaseApply = Resolve;
-					}),
-			),
+	describe("native extension-host RPC keeps editor apply paths active", () => {
+		const Global = globalThis as unknown as {
+			__LAND_EXTHOST_NATIVE_RPC__?: unknown;
 		};
 
-		const { Bridge, ResolveUIRequest } = await BuildInstall({ BulkEdit });
+		const Original = Global.__LAND_EXTHOST_NATIVE_RPC__;
 
-		const Emission = Bridge.Emit("sky://workspace/applyEdit", {
-			Payload: {
+		afterEach(() => {
+			if (Original === undefined)
+				delete Global.__LAND_EXTHOST_NATIVE_RPC__;
+			else Global.__LAND_EXTHOST_NATIVE_RPC__ = Original;
+		});
+
+		it("applies WorkspaceEdit through BulkEdit.apply under native RPC and resolves only after it", async () => {
+			Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
+
+			let ReleaseApply: (() => void) | undefined;
+
+			const BulkEdit = {
+				apply: vi.fn(
+					() =>
+						new Promise<void>((Resolve) => {
+							ReleaseApply = Resolve;
+						}),
+				),
+			};
+
+			const { Bridge, ResolveUIRequest } = await BuildInstall({
+				BulkEdit,
+			});
+
+			const Emission = Bridge.Emit("sky://workspace/applyEdit", {
+				Payload: {
+					edits: [
+						{
+							edits: [
+								{
+									range: {
+										endColumn: 1,
+
+										endLineNumber: 1,
+
+										startColumn: 1,
+
+										startLineNumber: 1,
+									},
+
+									text: "applied",
+								},
+							],
+
+							resource: "file:///native.ts",
+						},
+					],
+				},
+
+				RequestIdentifier: "apply-native",
+			});
+
+			await Flush();
+
+			expect(BulkEdit.apply).toHaveBeenCalledTimes(1);
+
+			expect(ResolveUIRequest).not.toHaveBeenCalled();
+
+			ReleaseApply?.();
+
+			await Emission;
+
+			expect(ResolveUIRequest).toHaveBeenCalledWith("apply-native", true);
+		});
+
+		it("resolves false under native RPC when BulkEdit.apply rejects and no model matches", async () => {
+			Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
+
+			const BulkEdit = {
+				apply: vi.fn(async () => {
+					throw new Error("apply rejected");
+				}),
+			};
+
+			const { Bridge, ResolveUIRequest } = await BuildInstall({
+				BulkEdit,
+			});
+
+			await Bridge.Emit("sky://workspace/applyEdit", {
+				Payload: {
+					edits: [
+						{
+							edits: [
+								{
+									range: {
+										endColumn: 1,
+
+										endLineNumber: 1,
+
+										startColumn: 1,
+
+										startLineNumber: 1,
+									},
+
+									text: "lost",
+								},
+							],
+
+							resource: "file:///missing.ts",
+						},
+					],
+				},
+
+				RequestIdentifier: "apply-native-fail",
+			});
+
+			expect(BulkEdit.apply).toHaveBeenCalledTimes(1);
+
+			expect(ResolveUIRequest).toHaveBeenCalledWith(
+				"apply-native-fail",
+
+				false,
+			);
+		});
+
+		it("applies fire-and-forget editor/applyEdits under native RPC", async () => {
+			Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
+
+			const BulkEdit = { apply: vi.fn(async () => undefined) };
+
+			const { Bridge } = await BuildInstall({ BulkEdit });
+
+			await Bridge.Emit("sky://editor/applyEdits", {
 				edits: [
 					{
 						edits: [
@@ -1536,354 +1637,261 @@ describe("native extension-host RPC keeps editor apply paths active", () => {
 									startLineNumber: 1,
 								},
 
-								text: "applied",
+								text: "fire-and-forget",
 							},
 						],
 
 						resource: "file:///native.ts",
 					},
 				],
-			},
+			});
 
-			RequestIdentifier: "apply-native",
+			expect(BulkEdit.apply).toHaveBeenCalledTimes(1);
 		});
 
-		await Flush();
+		it("applies editor/apply-text-edits under native RPC while keeping the stock-renderer forwarders skipped", async () => {
+			Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
 
-		expect(BulkEdit.apply).toHaveBeenCalledTimes(1);
+			InstallFakeDOM();
 
-		expect(ResolveUIRequest).not.toHaveBeenCalled();
+			const ExecuteEdits = vi.fn();
 
-		ReleaseApply?.();
+			const onDidChangeModelContent = vi.fn();
 
-		await Emission;
+			const FakeEditor: any = {
+				executeEdits: ExecuteEdits,
 
-		expect(ResolveUIRequest).toHaveBeenCalledWith("apply-native", true);
-	});
+				getModel: () => ({
+					uri: { toString: () => "file:///native.ts" },
+				}),
 
-	it("resolves false under native RPC when BulkEdit.apply rejects and no model matches", async () => {
-		Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
+				onDidChangeModelContent,
+			};
 
-		const BulkEdit = {
-			apply: vi.fn(async () => {
-				throw new Error("apply rejected");
-			}),
-		};
+			const onCodeEditorAdd = vi.fn();
 
-		const { Bridge, ResolveUIRequest } = await BuildInstall({ BulkEdit });
+			const onCodeEditorRemove = vi.fn();
 
-		await Bridge.Emit("sky://workspace/applyEdit", {
-			Payload: {
+			const onDidSave = vi.fn();
+
+			const Services: Record<string, any> = {
+				CodeEditorService: {
+					listCodeEditors: () => [FakeEditor],
+
+					onCodeEditorAdd,
+
+					onCodeEditorRemove,
+				},
+
+				TextFile: { files: { onDidSave } },
+			};
+
+			InstallFakeServices(Services);
+
+			const Bridge = CreateFakeBridge();
+
+			await InstallEditorOperations({
+				GetServices: () => Services,
+
+				Invoke: vi.fn(async () => undefined),
+
+				Register: Bridge.Register,
+			});
+
+			await Bridge.Emit("sky://editor/apply-text-edits", {
 				edits: [
 					{
-						edits: [
-							{
-								range: {
-									endColumn: 1,
+						range: {
+							endColumn: 1,
 
-									endLineNumber: 1,
+							endLineNumber: 1,
 
-									startColumn: 1,
+							startColumn: 1,
 
-									startLineNumber: 1,
-								},
+							startLineNumber: 1,
+						},
 
-								text: "lost",
-							},
-						],
-
-						resource: "file:///missing.ts",
+						text: "hello",
 					},
 				],
-			},
 
-			RequestIdentifier: "apply-native-fail",
+				uri: "file:///native.ts",
+			});
+
+			expect(ExecuteEdits).toHaveBeenCalledTimes(1);
+
+			expect(ExecuteEdits.mock.calls[0]![0]).toBe("extension-host");
+
+			expect(ExecuteEdits.mock.calls[0]![1]).toEqual([
+				expect.objectContaining({ text: "hello" }),
+			]);
+
+			// Stock renderer owns document sync and save in native mode: the legacy
+			// `sky:model:contentChanged` and `textFile:save` forwarders stay skipped.
+			expect(onCodeEditorAdd).not.toHaveBeenCalled();
+
+			expect(onCodeEditorRemove).not.toHaveBeenCalled();
+
+			expect(onDidSave).not.toHaveBeenCalled();
+
+			expect(onDidChangeModelContent).not.toHaveBeenCalled();
 		});
 
-		expect(BulkEdit.apply).toHaveBeenCalledTimes(1);
+		it("falls back to flat BulkEdit.apply for editor/apply-text-edits when executeEdits is refused", async () => {
+			InstallFakeDOM();
 
-		expect(ResolveUIRequest).toHaveBeenCalledWith(
-			"apply-native-fail",
+			const ModelURI: any = {
+				authority: "",
+				fragment: "",
+				fsPath: "c:\\Work\\file.ts",
+				path: "/c:/Work/file.ts",
+				query: "",
+				scheme: "file",
+				toString: () => "file:///c%3A/Work/file.ts",
+				with: (Change: any) => ({ ...ModelURI, ...Change }),
+			};
 
-			false,
-		);
-	});
+			const ExecuteEdits = vi.fn(() => false);
 
-	it("applies fire-and-forget editor/applyEdits under native RPC", async () => {
-		Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
+			const FakeEditor: any = {
+				executeEdits: ExecuteEdits,
+				getModel: () => ({ uri: ModelURI }),
+			};
 
-		const BulkEdit = { apply: vi.fn(async () => undefined) };
+			const Captured: any[][] = [];
 
-		const { Bridge } = await BuildInstall({ BulkEdit });
+			const BulkEdit = {
+				apply: vi.fn(async (Edits: any[]) => {
+					Captured.push(Edits);
 
-		await Bridge.Emit("sky://editor/applyEdits", {
-			edits: [
-				{
-					edits: [
-						{
-							range: {
-								endColumn: 1,
+					return { ariaSummary: "", isApplied: true };
+				}),
+			};
 
-								endLineNumber: 1,
+			const Services: Record<string, any> = {
+				BulkEdit,
+				CodeEditorService: {
+					listCodeEditors: () => [FakeEditor],
+					onCodeEditorAdd: vi.fn(),
+					onCodeEditorRemove: vi.fn(),
+				},
+				Models: {
+					getModel: vi.fn(),
+					getModels: () => [{ applyEdits: vi.fn(), uri: ModelURI }],
+				},
+				TextFile: { files: { onDidSave: vi.fn() } },
+				URI: CreateFakeURI(),
+			};
 
-								startColumn: 1,
+			InstallFakeServices(Services);
 
-								startLineNumber: 1,
-							},
+			const Bridge = CreateFakeBridge();
 
-							text: "fire-and-forget",
+			await InstallEditorOperations({
+				GetServices: () => Services,
+				Invoke: vi.fn(async () => undefined),
+				Register: Bridge.Register,
+			});
+
+			await Bridge.Emit("sky://editor/apply-text-edits", {
+				edits: [
+					{
+						range: {
+							_end: { _character: 0, _line: 0 },
+							_start: { _character: 0, _line: 0 },
 						},
-					],
-
-					resource: "file:///native.ts",
-				},
-			],
-		});
-
-		expect(BulkEdit.apply).toHaveBeenCalledTimes(1);
-	});
-
-	it("applies editor/apply-text-edits under native RPC while keeping the stock-renderer forwarders skipped", async () => {
-		Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
-
-		InstallFakeDOM();
-
-		const ExecuteEdits = vi.fn();
-
-		const onDidChangeModelContent = vi.fn();
-
-		const FakeEditor: any = {
-			executeEdits: ExecuteEdits,
-
-			getModel: () => ({ uri: { toString: () => "file:///native.ts" } }),
-
-			onDidChangeModelContent,
-		};
-
-		const onCodeEditorAdd = vi.fn();
-
-		const onCodeEditorRemove = vi.fn();
-
-		const onDidSave = vi.fn();
-
-		const Services: Record<string, any> = {
-			CodeEditorService: {
-				listCodeEditors: () => [FakeEditor],
-
-				onCodeEditorAdd,
-
-				onCodeEditorRemove,
-			},
-
-			TextFile: { files: { onDidSave } },
-		};
-
-		InstallFakeServices(Services);
-
-		const Bridge = CreateFakeBridge();
-
-		await InstallEditorOperations({
-			GetServices: () => Services,
-
-			Invoke: vi.fn(async () => undefined),
-
-			Register: Bridge.Register,
-		});
-
-		await Bridge.Emit("sky://editor/apply-text-edits", {
-			edits: [
-				{
-					range: {
-						endColumn: 1,
-
-						endLineNumber: 1,
-
-						startColumn: 1,
-
-						startLineNumber: 1,
+						text: "runtime-probe-editorEdit",
 					},
+				],
+				uri: "file:///C:/Work/file.ts",
+			});
 
-					text: "hello",
+			expect(ExecuteEdits).toHaveBeenCalledTimes(1);
+
+			expect(BulkEdit.apply).toHaveBeenCalledTimes(1);
+
+			expect(Captured[0]).toHaveLength(1);
+
+			expect(Captured[0]![0].resource).toBe(ModelURI);
+
+			expect(Captured[0]![0].textEdit).toEqual({
+				range: {
+					endColumn: 1,
+					endLineNumber: 1,
+					startColumn: 1,
+					startLineNumber: 1,
 				},
-			],
-
-			uri: "file:///native.ts",
+				text: "runtime-probe-editorEdit",
+			});
 		});
 
-		expect(ExecuteEdits).toHaveBeenCalledTimes(1);
+		it("applies editor/apply-text-edits through BulkEdit when no editor is listed", async () => {
+			InstallFakeDOM();
 
-		expect(ExecuteEdits.mock.calls[0]![0]).toBe("extension-host");
+			const ModelURI: any = {
+				authority: "",
+				fragment: "",
+				fsPath: "c:\\Work\\file.ts",
+				path: "/c:/Work/file.ts",
+				query: "",
+				scheme: "file",
+				toString: () => "file:///c%3A/Work/file.ts",
+				with: (Change: any) => ({ ...ModelURI, ...Change }),
+			};
 
-		expect(ExecuteEdits.mock.calls[0]![1]).toEqual([
-			expect.objectContaining({ text: "hello" }),
-		]);
+			const Captured: any[][] = [];
 
-		// Stock renderer owns document sync and save in native mode: the legacy
-		// `sky:model:contentChanged` and `textFile:save` forwarders stay skipped.
-		expect(onCodeEditorAdd).not.toHaveBeenCalled();
+			const BulkEdit = {
+				apply: vi.fn(async (Edits: any[]) => {
+					Captured.push(Edits);
 
-		expect(onCodeEditorRemove).not.toHaveBeenCalled();
+					return { ariaSummary: "", isApplied: true };
+				}),
+			};
 
-		expect(onDidSave).not.toHaveBeenCalled();
+			const Services: Record<string, any> = {
+				BulkEdit,
+				CodeEditorService: {
+					listCodeEditors: () => [],
+					onCodeEditorAdd: vi.fn(),
+					onCodeEditorRemove: vi.fn(),
+				},
+				Models: {
+					getModel: vi.fn(),
+					getModels: () => [{ applyEdits: vi.fn(), uri: ModelURI }],
+				},
+				TextFile: { files: { onDidSave: vi.fn() } },
+				URI: CreateFakeURI(),
+			};
 
-		expect(onDidChangeModelContent).not.toHaveBeenCalled();
-	});
+			InstallFakeServices(Services);
 
-	it("falls back to flat BulkEdit.apply for editor/apply-text-edits when executeEdits is refused", async () => {
-		InstallFakeDOM();
+			const Bridge = CreateFakeBridge();
 
-		const ModelURI: any = {
-			authority: "",
-			fragment: "",
-			fsPath: "c:\\Work\\file.ts",
-			path: "/c:/Work/file.ts",
-			query: "",
-			scheme: "file",
-			toString: () => "file:///c%3A/Work/file.ts",
-			with: (Change: any) => ({ ...ModelURI, ...Change }),
-		};
+			await InstallEditorOperations({
+				GetServices: () => Services,
+				Invoke: vi.fn(async () => undefined),
+				Register: Bridge.Register,
+			});
 
-		const ExecuteEdits = vi.fn(() => false);
-
-		const FakeEditor: any = {
-			executeEdits: ExecuteEdits,
-			getModel: () => ({ uri: ModelURI }),
-		};
-
-		const Captured: any[][] = [];
-
-		const BulkEdit = {
-			apply: vi.fn(async (Edits: any[]) => {
-				Captured.push(Edits);
-
-				return { ariaSummary: "", isApplied: true };
-			}),
-		};
-
-		const Services: Record<string, any> = {
-			BulkEdit,
-			CodeEditorService: {
-				listCodeEditors: () => [FakeEditor],
-				onCodeEditorAdd: vi.fn(),
-				onCodeEditorRemove: vi.fn(),
-			},
-			Models: {
-				getModel: vi.fn(),
-				getModels: () => [{ applyEdits: vi.fn(), uri: ModelURI }],
-			},
-			TextFile: { files: { onDidSave: vi.fn() } },
-			URI: CreateFakeURI(),
-		};
-
-		InstallFakeServices(Services);
-
-		const Bridge = CreateFakeBridge();
-
-		await InstallEditorOperations({
-			GetServices: () => Services,
-			Invoke: vi.fn(async () => undefined),
-			Register: Bridge.Register,
-		});
-
-		await Bridge.Emit("sky://editor/apply-text-edits", {
-			edits: [
-				{
-					range: {
-						_end: { _character: 0, _line: 0 },
-						_start: { _character: 0, _line: 0 },
+			await Bridge.Emit("sky://editor/apply-text-edits", {
+				edits: [
+					{
+						range: {
+							_end: { _character: 0, _line: 0 },
+							_start: { _character: 0, _line: 0 },
+						},
+						text: "runtime-probe-editorEdit",
 					},
-					text: "runtime-probe-editorEdit",
-				},
-			],
-			uri: "file:///C:/Work/file.ts",
-		});
+				],
+				uri: "file:///C:/Work/file.ts",
+			});
 
-		expect(ExecuteEdits).toHaveBeenCalledTimes(1);
+			expect(BulkEdit.apply).toHaveBeenCalledTimes(1);
 
-		expect(BulkEdit.apply).toHaveBeenCalledTimes(1);
-
-		expect(Captured[0]).toHaveLength(1);
-
-		expect(Captured[0]![0].resource).toBe(ModelURI);
-
-		expect(Captured[0]![0].textEdit).toEqual({
-			range: {
-				endColumn: 1,
-				endLineNumber: 1,
-				startColumn: 1,
-				startLineNumber: 1,
-			},
-			text: "runtime-probe-editorEdit",
+			expect(Captured[0]![0].resource).toBe(ModelURI);
 		});
 	});
-
-	it("applies editor/apply-text-edits through BulkEdit when no editor is listed", async () => {
-		InstallFakeDOM();
-
-		const ModelURI: any = {
-			authority: "",
-			fragment: "",
-			fsPath: "c:\\Work\\file.ts",
-			path: "/c:/Work/file.ts",
-			query: "",
-			scheme: "file",
-			toString: () => "file:///c%3A/Work/file.ts",
-			with: (Change: any) => ({ ...ModelURI, ...Change }),
-		};
-
-		const Captured: any[][] = [];
-
-		const BulkEdit = {
-			apply: vi.fn(async (Edits: any[]) => {
-				Captured.push(Edits);
-
-				return { ariaSummary: "", isApplied: true };
-			}),
-		};
-
-		const Services: Record<string, any> = {
-			BulkEdit,
-			CodeEditorService: {
-				listCodeEditors: () => [],
-				onCodeEditorAdd: vi.fn(),
-				onCodeEditorRemove: vi.fn(),
-			},
-			Models: {
-				getModel: vi.fn(),
-				getModels: () => [{ applyEdits: vi.fn(), uri: ModelURI }],
-			},
-			TextFile: { files: { onDidSave: vi.fn() } },
-			URI: CreateFakeURI(),
-		};
-
-		InstallFakeServices(Services);
-
-		const Bridge = CreateFakeBridge();
-
-		await InstallEditorOperations({
-			GetServices: () => Services,
-			Invoke: vi.fn(async () => undefined),
-			Register: Bridge.Register,
-		});
-
-		await Bridge.Emit("sky://editor/apply-text-edits", {
-			edits: [
-				{
-					range: {
-						_end: { _character: 0, _line: 0 },
-						_start: { _character: 0, _line: 0 },
-					},
-					text: "runtime-probe-editorEdit",
-				},
-			],
-			uri: "file:///C:/Work/file.ts",
-		});
-
-		expect(BulkEdit.apply).toHaveBeenCalledTimes(1);
-
-		expect(Captured[0]![0].resource).toBe(ModelURI);
-	});
-});
 });
 
 describe("editor bridge cross-package contracts", () => {

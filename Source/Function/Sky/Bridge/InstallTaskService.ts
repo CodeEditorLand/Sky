@@ -1326,11 +1326,11 @@ export default async (_Dependencies?: {
 	if (TryInstall()) return;
 
 	const RetryQueue = CreateKeyedRetryQueue<boolean>({
-		TryApply: () => TryInstall(),
+		MaxRetries: 20,
 
 		RetryMs: 500,
 
-		MaxRetries: 20,
+		TryApply: () => TryInstall(),
 	});
 
 	RetryQueue.Set("task-service-bootstrap", true);

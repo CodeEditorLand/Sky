@@ -34,7 +34,12 @@ import { ContentSecurityPolicy } from "../Function/CSP";
 import Layout from "../Function/Markup/Base.astro";
 import { ReadRestBundle } from "../Function/RestBundle";
 import { Bust, On } from "../Function/Shared";
-import { Active, BundleOn, EmbedderOf, WorkbenchTypeOf } from "../Shell/RouteShell";
+import {
+	Active,
+	BundleOn,
+	EmbedderOf,
+	WorkbenchTypeOf,
+} from "../Shell/RouteShell";
 
 // Selection comes from the single Route/Variant manifest (`Shell/RouteShell`):
 // `Variant` (or Wind's `LandRoute`, or the legacy `Mountain`/`Electron`/
@@ -70,23 +75,21 @@ if (__LAND_REST_BUNDLE__) {
 	Workbench = (await import("../Workbench/Manifest.astro")).default;
 } else if (__LAND_BUNDLE__) {
 	if (__LAND_BUNDLED_VARIANT__ === "electron") {
-		Workbench = (
-			await import("../Workbench/Bundled/Electron/Layout.astro")
-		).default;
+		Workbench = (await import("../Workbench/Bundled/Electron/Layout.astro"))
+			.default;
 	} else if (__LAND_BUNDLED_VARIANT__ === "browser") {
-		Workbench = (
-			await import("../Workbench/Bundled/Browser/Layout.astro")
-		).default;
+		Workbench = (await import("../Workbench/Bundled/Browser/Layout.astro"))
+			.default;
 	} else if (__LAND_BUNDLED_VARIANT__ === "sessions") {
-		Workbench = (
-			await import("../Workbench/Bundled/Sessions/Layout.astro")
-		).default;
+		Workbench = (await import("../Workbench/Bundled/Sessions/Layout.astro"))
+			.default;
 	} else if (__LAND_BUNDLED_VARIANT__ === "workbench") {
 		Workbench = (
 			await import("../Workbench/Bundled/Workbench/Layout.astro")
 		).default;
 	} else if (__LAND_WORKBENCH_TYPE__ === "Electron") {
-		Workbench = (await import("../Workbench/Electron/Layout.astro")).default;
+		Workbench = (await import("../Workbench/Electron/Layout.astro"))
+			.default;
 	} else if (__LAND_WORKBENCH_TYPE__ === "Mountain") {
 		Workbench = (await import("../Workbench/Mountain.astro")).default;
 	} else if (__LAND_WORKBENCH_TYPE__ === "BrowserProxy") {
@@ -102,7 +105,8 @@ if (__LAND_REST_BUNDLE__) {
 } else if (__LAND_WORKBENCH_TYPE__ === "Mountain") {
 	Workbench = (await import("../Workbench/Mountain.astro")).default;
 } else if (__LAND_WORKBENCH_TYPE__ === "BrowserProxy") {
-	Workbench = (await import("../Workbench/BrowserProxy/Layout.astro")).default;
+	Workbench = (await import("../Workbench/BrowserProxy/Layout.astro"))
+		.default;
 } else if (__LAND_WORKBENCH_TYPE__ === "Browser") {
 	// Non-bundled Browser: install the host seam, then load the static
 	// workbench entry from `/Static/Application/...` (see BrowserInline.astro).
@@ -290,7 +294,6 @@ if (__LAND_REST_BUNDLE__) {
 				src={Bust("/Worker/Register.js")}
 				defer
 			/>
-
 			<Workbench />
 		</Fragment>
 	)}

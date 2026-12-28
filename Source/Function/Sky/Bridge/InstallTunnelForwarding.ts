@@ -24,10 +24,15 @@ import { OnServicesReady } from "./ServiceReadiness.js";
 /** One `vscode.TunnelOptions`-shaped request. */
 interface TunnelOptions {
 	remoteAddress: { host: string; port: number };
+
 	localAddressPort?: number;
+
 	label?: string;
+
 	public?: boolean;
+
 	privacy?: string;
+
 	protocol?: string;
 }
 
@@ -39,10 +44,15 @@ interface TunnelCreationOptions {
 /** The `RemoteTunnel` shape the workbench `ITunnelService` consumes. */
 interface WorkbenchRemoteTunnel {
 	tunnelRemotePort: number;
+
 	tunnelRemoteHost: string;
+
 	localAddress: string;
+
 	privacy: string;
+
 	protocol: string;
+
 	dispose(silent?: boolean): Promise<void>;
 }
 

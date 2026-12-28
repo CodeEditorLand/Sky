@@ -971,9 +971,9 @@ export const InstallTreeViewDOM = (): (() => void) => {
 
 	/** Create options whose view was not resolvable yet, retried until it is. */
 	const PendingOptions = CreateKeyedRetryQueue<CelTreeViewOptions>({
-		TryApply: (ViewID, Options) => ApplyTreeViewOptions(ViewID, Options),
-
 		Events: [SERVICES_READY_EVENT],
+
+		TryApply: (ViewID, Options) => ApplyTreeViewOptions(ViewID, Options),
 	});
 
 	/**

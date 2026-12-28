@@ -1073,12 +1073,15 @@ describe("inline completions installer behavior", () => {
 
 				"inlineCompletionsProvider",
 			]) {
-				expect(Registries[Field]!.register, Field).toHaveBeenCalledTimes(
-					1,
-				);
+				expect(
+					Registries[Field]!.register,
+
+					Field,
+				).toHaveBeenCalledTimes(1);
 
 				expect(
 					Registries[Field]!.register.mock.calls[0]![0],
+
 					Field,
 				).toEqual({ exclusive: false, language: "*" });
 			}
@@ -1109,9 +1112,8 @@ describe("native extension-host RPC bridge install", () => {
 		InstallFakeTauri(async () => undefined);
 
 		try {
-			const { default: InstallSkyBridge } = await import(
-				"../Source/Function/Sky/Bridge/Function/InstallSkyBridge.js"
-			);
+			const { default: InstallSkyBridge } =
+				await import("../Source/Function/Sky/Bridge/Function/InstallSkyBridge.js");
 
 			await InstallSkyBridge();
 
@@ -1140,12 +1142,15 @@ describe("native extension-host RPC bridge install", () => {
 
 				"inlineCompletionsProvider",
 			]) {
-				expect(Registries[Field]!.register, Field).toHaveBeenCalledTimes(
-					1,
-				);
+				expect(
+					Registries[Field]!.register,
+
+					Field,
+				).toHaveBeenCalledTimes(1);
 
 				expect(
 					Registries[Field]!.register.mock.calls[0]![0],
+
 					Field,
 				).toEqual({ exclusive: false, language: "*" });
 			}

@@ -746,7 +746,7 @@ describe("Sky workbench UI wiring", () => {
 		}
 
 		for (const Marker of [
-			"typeof DialogSvc.prompt !== \"function\"",
+			'typeof DialogSvc.prompt !== "function"',
 
 			"Promise.resolve(DialogSvc.prompt(Prompt))",
 		]) {

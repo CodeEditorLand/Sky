@@ -544,7 +544,7 @@ describe("Sky SCM bridge behavior", () => {
 		// bar item.
 		await Bridge.Emit("sky://scm/command", {
 			Payload: {
-				features: { count: 4, contextValue: "git:repository" },
+				features: { contextValue: "git:repository", count: 4 },
 
 				handle: 21,
 

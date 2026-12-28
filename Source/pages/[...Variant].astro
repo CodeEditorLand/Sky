@@ -41,20 +41,11 @@ if (Variant === "Browser" && __LAND_PAGE_BROWSER__) {
 	Shell = (await import("../Shell/Node.astro")).default;
 } else if (Variant === "Bundled/Browser" && __LAND_PAGE_BUNDLED_BROWSER__) {
 	Shell = (await import("../Shell/Bundled/Browser.astro")).default;
-} else if (
-	Variant === "Bundled/Electron" &&
-	__LAND_PAGE_BUNDLED_ELECTRON__
-) {
+} else if (Variant === "Bundled/Electron" && __LAND_PAGE_BUNDLED_ELECTRON__) {
 	Shell = (await import("../Shell/Bundled/Electron.astro")).default;
-} else if (
-	Variant === "Bundled/Sessions" &&
-	__LAND_PAGE_BUNDLED_SESSIONS__
-) {
+} else if (Variant === "Bundled/Sessions" && __LAND_PAGE_BUNDLED_SESSIONS__) {
 	Shell = (await import("../Shell/Bundled/Sessions.astro")).default;
-} else if (
-	Variant === "Bundled/Workbench" &&
-	__LAND_PAGE_BUNDLED_WORKBENCH__
-) {
+} else if (Variant === "Bundled/Workbench" && __LAND_PAGE_BUNDLED_WORKBENCH__) {
 	Shell = (await import("../Shell/Bundled/Workbench.astro")).default;
 } else if (
 	Variant === "Mountain/WebviewHost" &&

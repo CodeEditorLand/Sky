@@ -36,11 +36,14 @@
           //normal enviroments in sane situations
           return setTimeout(fun, 0);
       }
+
       // if setTimeout wasn't available but was latter defined
       if ((cachedSetTimeout$1 === defaultSetTimout$1 || !cachedSetTimeout$1) && setTimeout) {
           cachedSetTimeout$1 = setTimeout;
+
           return setTimeout(fun, 0);
       }
+
       try {
           // when when somebody has screwed with setTimeout but no I.E. maddness
           return cachedSetTimeout$1(fun, 0);
@@ -61,11 +64,14 @@
           //normal enviroments in sane situations
           return clearTimeout(marker);
       }
+
       // if clearTimeout wasn't available but was latter defined
       if ((cachedClearTimeout$1 === defaultClearTimeout$1 || !cachedClearTimeout$1) && clearTimeout) {
           cachedClearTimeout$1 = clearTimeout;
+
           return clearTimeout(marker);
       }
+
       try {
           // when when somebody has screwed with setTimeout but no I.E. maddness
           return cachedClearTimeout$1(marker);
@@ -92,12 +98,15 @@
       if (!draining$1 || !currentQueue$1) {
           return;
       }
+
       draining$1 = false;
+
       if (currentQueue$1.length) {
           queue$1 = currentQueue$1.concat(queue$1);
       } else {
           queueIndex$1 = -1;
       }
+
       if (queue$1.length) {
           drainQueue$1();
       }
@@ -107,33 +116,46 @@
       if (draining$1) {
           return;
       }
+
       var timeout = runTimeout$1(cleanUpNextTick$1);
+
       draining$1 = true;
 
       var len = queue$1.length;
+
       while(len) {
           currentQueue$1 = queue$1;
+
           queue$1 = [];
+
           while (++queueIndex$1 < len) {
               if (currentQueue$1) {
                   currentQueue$1[queueIndex$1].run();
               }
           }
+
           queueIndex$1 = -1;
+
           len = queue$1.length;
       }
+
       currentQueue$1 = null;
+
       draining$1 = false;
+
       runClearTimeout$1(timeout);
   }
   function nextTick$1(fun) {
       var args = new Array(arguments.length - 1);
+
       if (arguments.length > 1) {
           for (var i = 1; i < arguments.length; i++) {
               args[i - 1] = arguments[i];
           }
       }
+
       queue$1.push(new Item$1(fun, args));
+
       if (queue$1.length === 1 && !draining$1) {
           runTimeout$1(drainQueue$1);
       }
@@ -141,6 +163,7 @@
   // v8 likes predictible objects
   function Item$1(fun, array) {
       this.fun = fun;
+
       this.array = array;
   }
   Item$1.prototype.run = function () {
@@ -189,59 +212,71 @@
   // see http://nodejs.org/api/process.html#process_process_hrtime
   function hrtime$1(previousTimestamp){
     var clocktime = performanceNow$1.call(performance$1)*1e-3;
+
     var seconds = Math.floor(clocktime);
+
     var nanoseconds = Math.floor((clocktime%1)*1e9);
+
     if (previousTimestamp) {
       seconds = seconds - previousTimestamp[0];
+
       nanoseconds = nanoseconds - previousTimestamp[1];
+
       if (nanoseconds<0) {
         seconds--;
+
         nanoseconds += 1e9;
       }
     }
+
     return [seconds,nanoseconds]
   }
 
   var startTime$1 = new Date();
   function uptime$1() {
     var currentTime = new Date();
+
     var dif = currentTime - startTime$1;
+
     return dif / 1000;
   }
 
   var process = {
-    nextTick: nextTick$1,
-    title: title$1,
-    browser: browser$4,
-    env: env$1,
-    argv: argv$1,
-    version: version$2,
-    versions: versions$1,
-    on: on$1,
     addListener: addListener$1,
-    once: once$1,
-    off: off$1,
-    removeListener: removeListener$1,
-    removeAllListeners: removeAllListeners$1,
-    emit: emit$1,
+    argv: argv$1,
     binding: binding$1,
-    cwd: cwd$1,
+    browser: browser$4,
     chdir: chdir$1,
-    umask: umask$1,
+    config: config$1,
+    cwd: cwd$1,
+    emit: emit$1,
+    env: env$1,
     hrtime: hrtime$1,
+    nextTick: nextTick$1,
+    off: off$1,
+    on: on$1,
+    once: once$1,
     platform: platform$1,
     release: release$1,
-    config: config$1,
-    uptime: uptime$1
+    removeAllListeners: removeAllListeners$1,
+    removeListener: removeListener$1,
+    title: title$1,
+    umask: umask$1,
+    uptime: uptime$1,
+    version: version$2,
+    versions: versions$1
   };
 
   var commonjsGlobal = typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : typeof global !== 'undefined' ? global : typeof self !== 'undefined' ? self : {};
 
   function getAugmentedNamespace(n) {
   	if (n.__esModule) return n;
+
   	var a = Object.defineProperty({}, '__esModule', {value: true});
+
   	Object.keys(n).forEach(function (k) {
   		var d = Object.getOwnPropertyDescriptor(n, k);
+
   		Object.defineProperty(a, k, d.get ? d : {
   			enumerable: true,
   			get: function () {
@@ -249,6 +284,7 @@
   			}
   		});
   	});
+
   	return a;
   }
 
@@ -284,6 +320,7 @@
 
   EventEmitter$2.init = function() {
     this.domain = null;
+
     if (EventEmitter$2.usingDomains) {
       // if there is an active domain, then attach to it.
       if (domain.active ) ;
@@ -291,6 +328,7 @@
 
     if (!this._events || this._events === Object.getPrototypeOf(this)._events) {
       this._events = new EventHandlers();
+
       this._eventsCount = 0;
     }
 
@@ -301,14 +339,19 @@
   // that to be increased. Set to zero for unlimited.
   EventEmitter$2.prototype.setMaxListeners = function setMaxListeners(n) {
     if (typeof n !== 'number' || n < 0 || isNaN(n))
+
       throw new TypeError('"n" argument must be a positive number');
+
     this._maxListeners = n;
+
     return this;
   };
 
   function $getMaxListeners(that) {
     if (that._maxListeners === undefined)
+
       return EventEmitter$2.defaultMaxListeners;
+
     return that._maxListeners;
   }
 
@@ -323,64 +366,94 @@
   // inside them can execute faster.
   function emitNone(handler, isFn, self) {
     if (isFn)
+
       handler.call(self);
+
     else {
       var len = handler.length;
+
       var listeners = arrayClone(handler, len);
+
       for (var i = 0; i < len; ++i)
+
         listeners[i].call(self);
     }
   }
   function emitOne(handler, isFn, self, arg1) {
     if (isFn)
+
       handler.call(self, arg1);
+
     else {
       var len = handler.length;
+
       var listeners = arrayClone(handler, len);
+
       for (var i = 0; i < len; ++i)
+
         listeners[i].call(self, arg1);
     }
   }
   function emitTwo(handler, isFn, self, arg1, arg2) {
     if (isFn)
+
       handler.call(self, arg1, arg2);
+
     else {
       var len = handler.length;
+
       var listeners = arrayClone(handler, len);
+
       for (var i = 0; i < len; ++i)
+
         listeners[i].call(self, arg1, arg2);
     }
   }
   function emitThree(handler, isFn, self, arg1, arg2, arg3) {
     if (isFn)
+
       handler.call(self, arg1, arg2, arg3);
+
     else {
       var len = handler.length;
+
       var listeners = arrayClone(handler, len);
+
       for (var i = 0; i < len; ++i)
+
         listeners[i].call(self, arg1, arg2, arg3);
     }
   }
 
   function emitMany(handler, isFn, self, args) {
     if (isFn)
+
       handler.apply(self, args);
+
     else {
       var len = handler.length;
+
       var listeners = arrayClone(handler, len);
+
       for (var i = 0; i < len; ++i)
+
         listeners[i].apply(self, args);
     }
   }
 
   EventEmitter$2.prototype.emit = function emit(type) {
     var er, handler, len, args, i, events, domain;
+
     var doError = (type === 'error');
 
     events = this._events;
+
     if (events)
+
       doError = (doError && events.error == null);
+
     else if (!doError)
+
       return false;
 
     domain = this.domain;
@@ -388,50 +461,73 @@
     // If there is no 'error' event listener then throw.
     if (doError) {
       er = arguments[1];
+
       if (domain) {
         if (!er)
+
           er = new Error('Uncaught, unspecified "error" event');
+
         er.domainEmitter = this;
+
         er.domain = domain;
+
         er.domainThrown = false;
+
         domain.emit('error', er);
       } else if (er instanceof Error) {
         throw er; // Unhandled 'error' event
       } else {
         // At least give some kind of context to the user
         var err = new Error('Uncaught, unspecified "error" event. (' + er + ')');
+
         err.context = er;
+
         throw err;
       }
+
       return false;
     }
 
     handler = events[type];
 
     if (!handler)
+
       return false;
 
     var isFn = typeof handler === 'function';
+
     len = arguments.length;
+
     switch (len) {
       // fast cases
       case 1:
         emitNone(handler, isFn, this);
+
         break;
+
       case 2:
         emitOne(handler, isFn, this, arguments[1]);
+
         break;
+
       case 3:
         emitTwo(handler, isFn, this, arguments[1], arguments[2]);
+
         break;
+
       case 4:
         emitThree(handler, isFn, this, arguments[1], arguments[2], arguments[3]);
+
         break;
+
       // slower
       default:
         args = new Array(len - 1);
+
         for (i = 1; i < len; i++)
+
           args[i - 1] = arguments[i];
+
         emitMany(handler, isFn, this, args);
     }
 
@@ -440,33 +536,41 @@
 
   function _addListener(target, type, listener, prepend) {
     var m;
+
     var events;
+
     var existing;
 
     if (typeof listener !== 'function')
+
       throw new TypeError('"listener" argument must be a function');
 
     events = target._events;
+
     if (!events) {
       events = target._events = new EventHandlers();
+
       target._eventsCount = 0;
     } else {
       // To avoid recursion in the case that type === "newListener"! Before
       // adding it to the listeners, first emit "newListener".
       if (events.newListener) {
         target.emit('newListener', type,
+
                     listener.listener ? listener.listener : listener);
 
         // Re-assign `events` because a newListener handler could have caused the
         // this._events to be assigned to a new object
         events = target._events;
       }
+
       existing = events[type];
     }
 
     if (!existing) {
       // Optimize the case of one listener. Don't need the extra array object.
       existing = events[type] = listener;
+
       ++target._eventsCount;
     } else {
       if (typeof existing === 'function') {
@@ -485,15 +589,22 @@
       // Check for listener leak
       if (!existing.warned) {
         m = $getMaxListeners(target);
+
         if (m && m > 0 && existing.length > m) {
           existing.warned = true;
+
           var w = new Error('Possible EventEmitter memory leak detected. ' +
                               existing.length + ' ' + type + ' listeners added. ' +
                               'Use emitter.setMaxListeners() to increase limit');
+
           w.name = 'MaxListenersExceededWarning';
+
           w.emitter = target;
+
           w.type = type;
+
           w.count = existing.length;
+
           emitWarning$1(w);
         }
       }
@@ -517,29 +628,40 @@
 
   function _onceWrap(target, type, listener) {
     var fired = false;
+
     function g() {
       target.removeListener(type, g);
+
       if (!fired) {
         fired = true;
+
         listener.apply(target, arguments);
       }
     }
+
     g.listener = listener;
+
     return g;
   }
 
   EventEmitter$2.prototype.once = function once(type, listener) {
     if (typeof listener !== 'function')
+
       throw new TypeError('"listener" argument must be a function');
+
     this.on(type, _onceWrap(this, type, listener));
+
     return this;
   };
 
   EventEmitter$2.prototype.prependOnceListener =
       function prependOnceListener(type, listener) {
         if (typeof listener !== 'function')
+
           throw new TypeError('"listener" argument must be a function');
+
         this.prependListener(type, _onceWrap(this, type, listener));
+
         return this;
       };
 
@@ -549,22 +671,31 @@
         var list, events, position, i, originalListener;
 
         if (typeof listener !== 'function')
+
           throw new TypeError('"listener" argument must be a function');
 
         events = this._events;
+
         if (!events)
+
           return this;
 
         list = events[type];
+
         if (!list)
+
           return this;
 
         if (list === listener || (list.listener && list.listener === listener)) {
           if (--this._eventsCount === 0)
+
             this._events = new EventHandlers();
+
           else {
             delete events[type];
+
             if (events.removeListener)
+
               this.emit('removeListener', type, list.listener || listener);
           }
         } else if (typeof list !== 'function') {
@@ -574,18 +705,23 @@
             if (list[i] === listener ||
                 (list[i].listener && list[i].listener === listener)) {
               originalListener = list[i].listener;
+
               position = i;
+
               break;
             }
           }
 
           if (position < 0)
+
             return this;
 
           if (list.length === 1) {
             list[0] = undefined;
+
             if (--this._eventsCount === 0) {
               this._events = new EventHandlers();
+
               return this;
             } else {
               delete events[type];
@@ -595,6 +731,7 @@
           }
 
           if (events.removeListener)
+
             this.emit('removeListener', type, originalListener || listener);
         }
 
@@ -612,34 +749,47 @@
         var listeners, events;
 
         events = this._events;
+
         if (!events)
+
           return this;
 
         // not listening for removeListener, no need to emit
         if (!events.removeListener) {
           if (arguments.length === 0) {
             this._events = new EventHandlers();
+
             this._eventsCount = 0;
           } else if (events[type]) {
             if (--this._eventsCount === 0)
+
               this._events = new EventHandlers();
+
             else
               delete events[type];
           }
+
           return this;
         }
 
         // emit removeListener for all listeners on all events
         if (arguments.length === 0) {
           var keys = Object.keys(events);
+
           for (var i = 0, key; i < keys.length; ++i) {
             key = keys[i];
+
             if (key === 'removeListener') continue;
+
             this.removeAllListeners(key);
           }
+
           this.removeAllListeners('removeListener');
+
           this._events = new EventHandlers();
+
           this._eventsCount = 0;
+
           return this;
         }
 
@@ -659,17 +809,26 @@
 
   EventEmitter$2.prototype.listeners = function listeners(type) {
     var evlistener;
+
     var ret;
+
     var events = this._events;
 
     if (!events)
+
       ret = [];
+
     else {
       evlistener = events[type];
+
       if (!evlistener)
+
         ret = [];
+
       else if (typeof evlistener === 'function')
+
         ret = [evlistener.listener || evlistener];
+
       else
         ret = unwrapListeners(evlistener);
     }
@@ -709,29 +868,36 @@
   // About 1.5x faster than the two-arg version of Array#splice().
   function spliceOne(list, index) {
     for (var i = index, k = i + 1, n = list.length; k < n; i += 1, k += 1)
+
       list[i] = list[k];
+
     list.pop();
   }
 
   function arrayClone(arr, i) {
     var copy = new Array(i);
+
     while (i--)
+
       copy[i] = arr[i];
+
     return copy;
   }
 
   function unwrapListeners(arr) {
     var ret = new Array(arr.length);
+
     for (var i = 0; i < ret.length; ++i) {
       ret[i] = arr[i].listener || arr[i];
     }
+
     return ret;
   }
 
   var _polyfillNode_events = /*#__PURE__*/Object.freeze({
+    EventEmitter: EventEmitter$2,
     __proto__: null,
-    'default': EventEmitter$2,
-    EventEmitter: EventEmitter$2
+    'default': EventEmitter$2
   });
 
   var lookup$1 = [];
@@ -740,13 +906,17 @@
   var inited$1 = false;
   function init$1 () {
     inited$1 = true;
+
     var code = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
     for (var i = 0, len = code.length; i < len; ++i) {
       lookup$1[i] = code[i];
+
       revLookup$1[code.charCodeAt(i)] = i;
     }
 
     revLookup$1['-'.charCodeAt(0)] = 62;
+
     revLookup$1['_'.charCodeAt(0)] = 63;
   }
 
@@ -754,7 +924,9 @@
     if (!inited$1) {
       init$1();
     }
+
     var i, j, l, tmp, placeHolders, arr;
+
     var len = b64.length;
 
     if (len % 4 > 0) {
@@ -778,17 +950,23 @@
 
     for (i = 0, j = 0; i < l; i += 4, j += 3) {
       tmp = (revLookup$1[b64.charCodeAt(i)] << 18) | (revLookup$1[b64.charCodeAt(i + 1)] << 12) | (revLookup$1[b64.charCodeAt(i + 2)] << 6) | revLookup$1[b64.charCodeAt(i + 3)];
+
       arr[L++] = (tmp >> 16) & 0xFF;
+
       arr[L++] = (tmp >> 8) & 0xFF;
+
       arr[L++] = tmp & 0xFF;
     }
 
     if (placeHolders === 2) {
       tmp = (revLookup$1[b64.charCodeAt(i)] << 2) | (revLookup$1[b64.charCodeAt(i + 1)] >> 4);
+
       arr[L++] = tmp & 0xFF;
     } else if (placeHolders === 1) {
       tmp = (revLookup$1[b64.charCodeAt(i)] << 10) | (revLookup$1[b64.charCodeAt(i + 1)] << 4) | (revLookup$1[b64.charCodeAt(i + 2)] >> 2);
+
       arr[L++] = (tmp >> 8) & 0xFF;
+
       arr[L++] = tmp & 0xFF;
     }
 
@@ -801,11 +979,15 @@
 
   function encodeChunk$1 (uint8, start, end) {
     var tmp;
+
     var output = [];
+
     for (var i = start; i < end; i += 3) {
       tmp = (uint8[i] << 16) + (uint8[i + 1] << 8) + (uint8[i + 2]);
+
       output.push(tripletToBase64$1(tmp));
     }
+
     return output.join('')
   }
 
@@ -813,11 +995,17 @@
     if (!inited$1) {
       init$1();
     }
+
     var tmp;
+
     var len = uint8.length;
+
     var extraBytes = len % 3; // if we have 1 byte left, pad 2 bytes
+
     var output = '';
+
     var parts = [];
+
     var maxChunkLength = 16383; // must be multiple of 3
 
     // go through the array every three bytes, we'll deal with trailing stuff later
@@ -828,14 +1016,21 @@
     // pad the end with zeros, but make sure to not forget the extra bytes
     if (extraBytes === 1) {
       tmp = uint8[len - 1];
+
       output += lookup$1[tmp >> 2];
+
       output += lookup$1[(tmp << 4) & 0x3F];
+
       output += '==';
     } else if (extraBytes === 2) {
       tmp = (uint8[len - 2] << 8) + (uint8[len - 1]);
+
       output += lookup$1[tmp >> 10];
+
       output += lookup$1[(tmp >> 4) & 0x3F];
+
       output += lookup$1[(tmp << 2) & 0x3F];
+
       output += '=';
     }
 
@@ -846,24 +1041,37 @@
 
   function read$1 (buffer, offset, isLE, mLen, nBytes) {
     var e, m;
+
     var eLen = nBytes * 8 - mLen - 1;
+
     var eMax = (1 << eLen) - 1;
+
     var eBias = eMax >> 1;
+
     var nBits = -7;
+
     var i = isLE ? (nBytes - 1) : 0;
+
     var d = isLE ? -1 : 1;
+
     var s = buffer[offset + i];
 
     i += d;
 
     e = s & ((1 << (-nBits)) - 1);
+
     s >>= (-nBits);
+
     nBits += eLen;
+
     for (; nBits > 0; e = e * 256 + buffer[offset + i], i += d, nBits -= 8) {}
 
     m = e & ((1 << (-nBits)) - 1);
+
     e >>= (-nBits);
+
     nBits += mLen;
+
     for (; nBits > 0; m = m * 256 + buffer[offset + i], i += d, nBits -= 8) {}
 
     if (e === 0) {
@@ -872,50 +1080,68 @@
       return m ? NaN : ((s ? -1 : 1) * Infinity)
     } else {
       m = m + Math.pow(2, mLen);
+
       e = e - eBias;
     }
+
     return (s ? -1 : 1) * m * Math.pow(2, e - mLen)
   }
 
   function write$1 (buffer, value, offset, isLE, mLen, nBytes) {
     var e, m, c;
+
     var eLen = nBytes * 8 - mLen - 1;
+
     var eMax = (1 << eLen) - 1;
+
     var eBias = eMax >> 1;
+
     var rt = (mLen === 23 ? Math.pow(2, -24) - Math.pow(2, -77) : 0);
+
     var i = isLE ? 0 : (nBytes - 1);
+
     var d = isLE ? 1 : -1;
+
     var s = value < 0 || (value === 0 && 1 / value < 0) ? 1 : 0;
 
     value = Math.abs(value);
 
     if (isNaN(value) || value === Infinity) {
       m = isNaN(value) ? 1 : 0;
+
       e = eMax;
     } else {
       e = Math.floor(Math.log(value) / Math.LN2);
+
       if (value * (c = Math.pow(2, -e)) < 1) {
         e--;
+
         c *= 2;
       }
+
       if (e + eBias >= 1) {
         value += rt / c;
       } else {
         value += rt * Math.pow(2, 1 - eBias);
       }
+
       if (value * c >= 2) {
         e++;
+
         c /= 2;
       }
 
       if (e + eBias >= eMax) {
         m = 0;
+
         e = eMax;
       } else if (e + eBias >= 1) {
         m = (value * c - 1) * Math.pow(2, mLen);
+
         e = e + eBias;
       } else {
         m = value * Math.pow(2, eBias - 1) * Math.pow(2, mLen);
+
         e = 0;
       }
     }
@@ -923,7 +1149,9 @@
     for (; mLen >= 8; buffer[offset + i] = m & 0xff, i += d, m /= 256, mLen -= 8) {}
 
     e = (e << mLen) | m;
+
     eLen += mLen;
+
     for (; eLen > 0; buffer[offset + i] = e & 0xff, i += d, e /= 256, eLen -= 8) {}
 
     buffer[offset + i - d] |= s * 128;
@@ -987,15 +1215,18 @@
     if (kMaxLength$1() < length) {
       throw new RangeError('Invalid typed array length')
     }
+
     if (Buffer$1.TYPED_ARRAY_SUPPORT) {
       // Return an augmented `Uint8Array` instance, for best performance
       that = new Uint8Array(length);
+
       that.__proto__ = Buffer$1.prototype;
     } else {
       // Fallback: Return an object instance of the Buffer class
       if (that === null) {
         that = new Buffer$1(length);
       }
+
       that.length = length;
     }
 
@@ -1024,8 +1255,10 @@
           'If encoding is specified then the first argument must be a string'
         )
       }
+
       return allocUnsafe$1(this, arg)
     }
+
     return from$1(this, arg, encodingOrOffset, length)
   }
 
@@ -1034,6 +1267,7 @@
   // TODO: Legacy, not needed anymore. Remove in next major version.
   Buffer$1._augment = function (arr) {
     arr.__proto__ = Buffer$1.prototype;
+
     return arr
   };
 
@@ -1067,6 +1301,7 @@
 
   if (Buffer$1.TYPED_ARRAY_SUPPORT) {
     Buffer$1.prototype.__proto__ = Uint8Array.prototype;
+
     Buffer$1.__proto__ = Uint8Array;
   }
 
@@ -1080,17 +1315,21 @@
 
   function alloc$1 (that, size, fill, encoding) {
     assertSize$1(size);
+
     if (size <= 0) {
       return createBuffer$1(that, size)
     }
+
     if (fill !== undefined) {
       // Only pay attention to encoding if it's a string. This
       // prevents accidentally sending in a number that would
       // be interpretted as a start offset.
       return typeof encoding === 'string'
         ? createBuffer$1(that, size).fill(fill, encoding)
+
         : createBuffer$1(that, size).fill(fill)
     }
+
     return createBuffer$1(that, size)
   }
 
@@ -1104,12 +1343,15 @@
 
   function allocUnsafe$1 (that, size) {
     assertSize$1(size);
+
     that = createBuffer$1(that, size < 0 ? 0 : checked$1(size) | 0);
+
     if (!Buffer$1.TYPED_ARRAY_SUPPORT) {
       for (var i = 0; i < size; ++i) {
         that[i] = 0;
       }
     }
+
     return that
   }
 
@@ -1136,6 +1378,7 @@
     }
 
     var length = byteLength$1(string, encoding) | 0;
+
     that = createBuffer$1(that, length);
 
     var actual = that.write(string, encoding);
@@ -1152,10 +1395,13 @@
 
   function fromArrayLike$1 (that, array) {
     var length = array.length < 0 ? 0 : checked$1(array.length) | 0;
+
     that = createBuffer$1(that, length);
+
     for (var i = 0; i < length; i += 1) {
       that[i] = array[i] & 255;
     }
+
     return that
   }
 
@@ -1181,17 +1427,20 @@
     if (Buffer$1.TYPED_ARRAY_SUPPORT) {
       // Return an augmented `Uint8Array` instance, for best performance
       that = array;
+
       that.__proto__ = Buffer$1.prototype;
     } else {
       // Fallback: Return an object instance of the Buffer class
       that = fromArrayLike$1(that, array);
     }
+
     return that
   }
 
   function fromObject$1 (that, obj) {
     if (internalIsBuffer$1(obj)) {
       var len = checked$1(obj.length) | 0;
+
       that = createBuffer$1(that, len);
 
       if (that.length === 0) {
@@ -1199,6 +1448,7 @@
       }
 
       obj.copy(that, 0, 0, len);
+
       return that
     }
 
@@ -1208,6 +1458,7 @@
         if (typeof obj.length !== 'number' || isnan$1(obj.length)) {
           return createBuffer$1(that, 0)
         }
+
         return fromArrayLike$1(that, obj)
       }
 
@@ -1226,6 +1477,7 @@
       throw new RangeError('Attempt to allocate Buffer larger than maximum ' +
                            'size: 0x' + kMaxLength$1().toString(16) + ' bytes')
     }
+
     return length | 0
   }
   Buffer$1.isBuffer = isBuffer$2;
@@ -1241,12 +1493,15 @@
     if (a === b) return 0
 
     var x = a.length;
+
     var y = b.length;
 
     for (var i = 0, len = Math.min(x, y); i < len; ++i) {
       if (a[i] !== b[i]) {
         x = a[i];
+
         y = b[i];
+
         break
       }
     }
@@ -1285,23 +1540,31 @@
     }
 
     var i;
+
     if (length === undefined) {
       length = 0;
+
       for (i = 0; i < list.length; ++i) {
         length += list[i].length;
       }
     }
 
     var buffer = Buffer$1.allocUnsafe(length);
+
     var pos = 0;
+
     for (i = 0; i < list.length; ++i) {
       var buf = list[i];
+
       if (!internalIsBuffer$1(buf)) {
         throw new TypeError('"list" argument must be an Array of Buffers')
       }
+
       buf.copy(buffer, pos);
+
       pos += buf.length;
     }
+
     return buffer
   };
 
@@ -1309,19 +1572,23 @@
     if (internalIsBuffer$1(string)) {
       return string.length
     }
+
     if (typeof ArrayBuffer !== 'undefined' && typeof ArrayBuffer.isView === 'function' &&
         (ArrayBuffer.isView(string) || string instanceof ArrayBuffer)) {
       return string.byteLength
     }
+
     if (typeof string !== 'string') {
       string = '' + string;
     }
 
     var len = string.length;
+
     if (len === 0) return 0
 
     // Use a for loop to avoid recursion
     var loweredCase = false;
+
     for (;;) {
       switch (encoding) {
         case 'ascii':
@@ -1344,6 +1611,7 @@
         default:
           if (loweredCase) return utf8ToBytes$1(string).length // assume utf8
           encoding = ('' + encoding).toLowerCase();
+
           loweredCase = true;
       }
     }
@@ -1363,6 +1631,7 @@
     if (start === undefined || start < 0) {
       start = 0;
     }
+
     // Return early if start > this.length. Done here to prevent potential uint32
     // coercion fail below.
     if (start > this.length) {
@@ -1379,6 +1648,7 @@
 
     // Force coersion to uint32. This will also coerce falsey/NaN values to 0.
     end >>>= 0;
+
     start >>>= 0;
 
     if (end <= start) {
@@ -1414,7 +1684,9 @@
 
         default:
           if (loweredCase) throw new TypeError('Unknown encoding: ' + encoding)
+
           encoding = (encoding + '').toLowerCase();
+
           loweredCase = true;
       }
     }
@@ -1426,67 +1698,89 @@
 
   function swap$1 (b, n, m) {
     var i = b[n];
+
     b[n] = b[m];
+
     b[m] = i;
   }
 
   Buffer$1.prototype.swap16 = function swap16 () {
     var len = this.length;
+
     if (len % 2 !== 0) {
       throw new RangeError('Buffer size must be a multiple of 16-bits')
     }
+
     for (var i = 0; i < len; i += 2) {
       swap$1(this, i, i + 1);
     }
+
     return this
   };
 
   Buffer$1.prototype.swap32 = function swap32 () {
     var len = this.length;
+
     if (len % 4 !== 0) {
       throw new RangeError('Buffer size must be a multiple of 32-bits')
     }
+
     for (var i = 0; i < len; i += 4) {
       swap$1(this, i, i + 3);
+
       swap$1(this, i + 1, i + 2);
     }
+
     return this
   };
 
   Buffer$1.prototype.swap64 = function swap64 () {
     var len = this.length;
+
     if (len % 8 !== 0) {
       throw new RangeError('Buffer size must be a multiple of 64-bits')
     }
+
     for (var i = 0; i < len; i += 8) {
       swap$1(this, i, i + 7);
+
       swap$1(this, i + 1, i + 6);
+
       swap$1(this, i + 2, i + 5);
+
       swap$1(this, i + 3, i + 4);
     }
+
     return this
   };
 
   Buffer$1.prototype.toString = function toString () {
     var length = this.length | 0;
+
     if (length === 0) return ''
     if (arguments.length === 0) return utf8Slice$1(this, 0, length)
+
     return slowToString$1.apply(this, arguments)
   };
 
   Buffer$1.prototype.equals = function equals (b) {
     if (!internalIsBuffer$1(b)) throw new TypeError('Argument must be a Buffer')
+
     if (this === b) return true
     return Buffer$1.compare(this, b) === 0
   };
 
   Buffer$1.prototype.inspect = function inspect () {
     var str = '';
+
     var max = INSPECT_MAX_BYTES$1;
+
     if (this.length > 0) {
       str = this.toString('hex', 0, max).match(/.{2}/g).join(' ');
+
       if (this.length > max) str += ' ... ';
     }
+
     return '<Buffer ' + str + '>'
   };
 
@@ -1498,12 +1792,15 @@
     if (start === undefined) {
       start = 0;
     }
+
     if (end === undefined) {
       end = target ? target.length : 0;
     }
+
     if (thisStart === undefined) {
       thisStart = 0;
     }
+
     if (thisEnd === undefined) {
       thisEnd = this.length;
     }
@@ -1515,31 +1812,41 @@
     if (thisStart >= thisEnd && start >= end) {
       return 0
     }
+
     if (thisStart >= thisEnd) {
       return -1
     }
+
     if (start >= end) {
       return 1
     }
 
     start >>>= 0;
+
     end >>>= 0;
+
     thisStart >>>= 0;
+
     thisEnd >>>= 0;
 
     if (this === target) return 0
 
     var x = thisEnd - thisStart;
+
     var y = end - start;
+
     var len = Math.min(x, y);
 
     var thisCopy = this.slice(thisStart, thisEnd);
+
     var targetCopy = target.slice(start, end);
 
     for (var i = 0; i < len; ++i) {
       if (thisCopy[i] !== targetCopy[i]) {
         x = thisCopy[i];
+
         y = targetCopy[i];
+
         break
       }
     }
@@ -1565,13 +1872,16 @@
     // Normalize byteOffset
     if (typeof byteOffset === 'string') {
       encoding = byteOffset;
+
       byteOffset = 0;
     } else if (byteOffset > 0x7fffffff) {
       byteOffset = 0x7fffffff;
     } else if (byteOffset < -0x80000000) {
       byteOffset = -0x80000000;
     }
+
     byteOffset = +byteOffset;  // Coerce to Number.
+
     if (isNaN(byteOffset)) {
       // byteOffset: it it's undefined, null, NaN, "foo", etc, search whole buffer
       byteOffset = dir ? 0 : (buffer.length - 1);
@@ -1579,11 +1889,13 @@
 
     // Normalize byteOffset: negative offsets start from the end of the buffer
     if (byteOffset < 0) byteOffset = buffer.length + byteOffset;
+
     if (byteOffset >= buffer.length) {
       if (dir) return -1
       else byteOffset = buffer.length - 1;
     } else if (byteOffset < 0) {
       if (dir) byteOffset = 0;
+
       else return -1
     }
 
@@ -1598,9 +1910,11 @@
       if (val.length === 0) {
         return -1
       }
+
       return arrayIndexOf$1(buffer, val, byteOffset, encoding, dir)
     } else if (typeof val === 'number') {
       val = val & 0xFF; // Search for a byte value [0-255]
+
       if (Buffer$1.TYPED_ARRAY_SUPPORT &&
           typeof Uint8Array.prototype.indexOf === 'function') {
         if (dir) {
@@ -1609,6 +1923,7 @@
           return Uint8Array.prototype.lastIndexOf.call(buffer, val, byteOffset)
         }
       }
+
       return arrayIndexOf$1(buffer, [ val ], byteOffset, encoding, dir)
     }
 
@@ -1617,19 +1932,26 @@
 
   function arrayIndexOf$1 (arr, val, byteOffset, encoding, dir) {
     var indexSize = 1;
+
     var arrLength = arr.length;
+
     var valLength = val.length;
 
     if (encoding !== undefined) {
       encoding = String(encoding).toLowerCase();
+
       if (encoding === 'ucs2' || encoding === 'ucs-2' ||
           encoding === 'utf16le' || encoding === 'utf-16le') {
         if (arr.length < 2 || val.length < 2) {
           return -1
         }
+
         indexSize = 2;
+
         arrLength /= 2;
+
         valLength /= 2;
+
         byteOffset /= 2;
       }
     }
@@ -1643,27 +1965,35 @@
     }
 
     var i;
+
     if (dir) {
       var foundIndex = -1;
+
       for (i = byteOffset; i < arrLength; i++) {
         if (read(arr, i) === read(val, foundIndex === -1 ? 0 : i - foundIndex)) {
           if (foundIndex === -1) foundIndex = i;
+
           if (i - foundIndex + 1 === valLength) return foundIndex * indexSize
         } else {
           if (foundIndex !== -1) i -= i - foundIndex;
+
           foundIndex = -1;
         }
       }
     } else {
       if (byteOffset + valLength > arrLength) byteOffset = arrLength - valLength;
+
       for (i = byteOffset; i >= 0; i--) {
         var found = true;
+
         for (var j = 0; j < valLength; j++) {
           if (read(arr, i + j) !== read(val, j)) {
             found = false;
+
             break
           }
         }
+
         if (found) return i
       }
     }
@@ -1685,11 +2015,14 @@
 
   function hexWrite$1 (buf, string, offset, length) {
     offset = Number(offset) || 0;
+
     var remaining = buf.length - offset;
+
     if (!length) {
       length = remaining;
     } else {
       length = Number(length);
+
       if (length > remaining) {
         length = remaining;
       }
@@ -1697,16 +2030,20 @@
 
     // must be an even number of digits
     var strLen = string.length;
+
     if (strLen % 2 !== 0) throw new TypeError('Invalid hex string')
 
     if (length > strLen / 2) {
       length = strLen / 2;
     }
+
     for (var i = 0; i < length; ++i) {
       var parsed = parseInt(string.substr(i * 2, 2), 16);
+
       if (isNaN(parsed)) return i
       buf[offset + i] = parsed;
     }
+
     return i
   }
 
@@ -1734,23 +2071,33 @@
     // Buffer#write(string)
     if (offset === undefined) {
       encoding = 'utf8';
+
       length = this.length;
+
       offset = 0;
+
     // Buffer#write(string, encoding)
     } else if (length === undefined && typeof offset === 'string') {
       encoding = offset;
+
       length = this.length;
+
       offset = 0;
+
     // Buffer#write(string, offset[, length][, encoding])
     } else if (isFinite(offset)) {
       offset = offset | 0;
+
       if (isFinite(length)) {
         length = length | 0;
+
         if (encoding === undefined) encoding = 'utf8';
       } else {
         encoding = length;
+
         length = undefined;
       }
+
     // legacy write(string, encoding, offset, length) - remove in v0.13
     } else {
       throw new Error(
@@ -1759,6 +2106,7 @@
     }
 
     var remaining = this.length - offset;
+
     if (length === undefined || length > remaining) length = remaining;
 
     if ((string.length > 0 && (length < 0 || offset < 0)) || offset > this.length) {
@@ -1768,6 +2116,7 @@
     if (!encoding) encoding = 'utf8';
 
     var loweredCase = false;
+
     for (;;) {
       switch (encoding) {
         case 'hex':
@@ -1796,7 +2145,9 @@
 
         default:
           if (loweredCase) throw new TypeError('Unknown encoding: ' + encoding)
+
           encoding = ('' + encoding).toLowerCase();
+
           loweredCase = true;
       }
     }
@@ -1804,8 +2155,8 @@
 
   Buffer$1.prototype.toJSON = function toJSON () {
     return {
-      type: 'Buffer',
-      data: Array.prototype.slice.call(this._arr || this, 0)
+      data: Array.prototype.slice.call(this._arr || this, 0),
+      type: 'Buffer'
     }
   };
 
@@ -1819,12 +2170,16 @@
 
   function utf8Slice$1 (buf, start, end) {
     end = Math.min(buf.length, end);
+
     var res = [];
 
     var i = start;
+
     while (i < end) {
       var firstByte = buf[i];
+
       var codePoint = null;
+
       var bytesPerSequence = (firstByte > 0xEF) ? 4
         : (firstByte > 0xDF) ? 3
         : (firstByte > 0xBF) ? 2
@@ -1838,32 +2193,44 @@
             if (firstByte < 0x80) {
               codePoint = firstByte;
             }
+
             break
           case 2:
             secondByte = buf[i + 1];
+
             if ((secondByte & 0xC0) === 0x80) {
               tempCodePoint = (firstByte & 0x1F) << 0x6 | (secondByte & 0x3F);
+
               if (tempCodePoint > 0x7F) {
                 codePoint = tempCodePoint;
               }
             }
+
             break
           case 3:
             secondByte = buf[i + 1];
+
             thirdByte = buf[i + 2];
+
             if ((secondByte & 0xC0) === 0x80 && (thirdByte & 0xC0) === 0x80) {
               tempCodePoint = (firstByte & 0xF) << 0xC | (secondByte & 0x3F) << 0x6 | (thirdByte & 0x3F);
+
               if (tempCodePoint > 0x7FF && (tempCodePoint < 0xD800 || tempCodePoint > 0xDFFF)) {
                 codePoint = tempCodePoint;
               }
             }
+
             break
           case 4:
             secondByte = buf[i + 1];
+
             thirdByte = buf[i + 2];
+
             fourthByte = buf[i + 3];
+
             if ((secondByte & 0xC0) === 0x80 && (thirdByte & 0xC0) === 0x80 && (fourthByte & 0xC0) === 0x80) {
               tempCodePoint = (firstByte & 0xF) << 0x12 | (secondByte & 0x3F) << 0xC | (thirdByte & 0x3F) << 0x6 | (fourthByte & 0x3F);
+
               if (tempCodePoint > 0xFFFF && tempCodePoint < 0x110000) {
                 codePoint = tempCodePoint;
               }
@@ -1875,15 +2242,19 @@
         // we did not generate a valid codePoint so insert a
         // replacement char (U+FFFD) and advance only 1 byte
         codePoint = 0xFFFD;
+
         bytesPerSequence = 1;
       } else if (codePoint > 0xFFFF) {
         // encode to utf16 (surrogate pair dance)
         codePoint -= 0x10000;
+
         res.push(codePoint >>> 10 & 0x3FF | 0xD800);
+
         codePoint = 0xDC00 | codePoint & 0x3FF;
       }
 
       res.push(codePoint);
+
       i += bytesPerSequence;
     }
 
@@ -1897,39 +2268,48 @@
 
   function decodeCodePointsArray$1 (codePoints) {
     var len = codePoints.length;
+
     if (len <= MAX_ARGUMENTS_LENGTH$1) {
       return String.fromCharCode.apply(String, codePoints) // avoid extra slice()
     }
 
     // Decode in chunks to avoid "call stack size exceeded".
     var res = '';
+
     var i = 0;
+
     while (i < len) {
       res += String.fromCharCode.apply(
         String,
+
         codePoints.slice(i, i += MAX_ARGUMENTS_LENGTH$1)
       );
     }
+
     return res
   }
 
   function asciiSlice$1 (buf, start, end) {
     var ret = '';
+
     end = Math.min(buf.length, end);
 
     for (var i = start; i < end; ++i) {
       ret += String.fromCharCode(buf[i] & 0x7F);
     }
+
     return ret
   }
 
   function latin1Slice$1 (buf, start, end) {
     var ret = '';
+
     end = Math.min(buf.length, end);
 
     for (var i = start; i < end; ++i) {
       ret += String.fromCharCode(buf[i]);
     }
+
     return ret
   }
 
@@ -1937,31 +2317,40 @@
     var len = buf.length;
 
     if (!start || start < 0) start = 0;
+
     if (!end || end < 0 || end > len) end = len;
 
     var out = '';
+
     for (var i = start; i < end; ++i) {
       out += toHex$1(buf[i]);
     }
+
     return out
   }
 
   function utf16leSlice$1 (buf, start, end) {
     var bytes = buf.slice(start, end);
+
     var res = '';
+
     for (var i = 0; i < bytes.length; i += 2) {
       res += String.fromCharCode(bytes[i] + bytes[i + 1] * 256);
     }
+
     return res
   }
 
   Buffer$1.prototype.slice = function slice (start, end) {
     var len = this.length;
+
     start = ~~start;
+
     end = end === undefined ? len : ~~end;
 
     if (start < 0) {
       start += len;
+
       if (start < 0) start = 0;
     } else if (start > len) {
       start = len;
@@ -1969,6 +2358,7 @@
 
     if (end < 0) {
       end += len;
+
       if (end < 0) end = 0;
     } else if (end > len) {
       end = len;
@@ -1977,12 +2367,16 @@
     if (end < start) end = start;
 
     var newBuf;
+
     if (Buffer$1.TYPED_ARRAY_SUPPORT) {
       newBuf = this.subarray(start, end);
+
       newBuf.__proto__ = Buffer$1.prototype;
     } else {
       var sliceLen = end - start;
+
       newBuf = new Buffer$1(sliceLen, undefined);
+
       for (var i = 0; i < sliceLen; ++i) {
         newBuf[i] = this[i + start];
       }
@@ -1996,17 +2390,23 @@
    */
   function checkOffset$1 (offset, ext, length) {
     if ((offset % 1) !== 0 || offset < 0) throw new RangeError('offset is not uint')
+
     if (offset + ext > length) throw new RangeError('Trying to access beyond buffer length')
   }
 
   Buffer$1.prototype.readUIntLE = function readUIntLE (offset, byteLength, noAssert) {
     offset = offset | 0;
+
     byteLength = byteLength | 0;
+
     if (!noAssert) checkOffset$1(offset, byteLength, this.length);
 
     var val = this[offset];
+
     var mul = 1;
+
     var i = 0;
+
     while (++i < byteLength && (mul *= 0x100)) {
       val += this[offset + i] * mul;
     }
@@ -2016,13 +2416,17 @@
 
   Buffer$1.prototype.readUIntBE = function readUIntBE (offset, byteLength, noAssert) {
     offset = offset | 0;
+
     byteLength = byteLength | 0;
+
     if (!noAssert) {
       checkOffset$1(offset, byteLength, this.length);
     }
 
     var val = this[offset + --byteLength];
+
     var mul = 1;
+
     while (byteLength > 0 && (mul *= 0x100)) {
       val += this[offset + --byteLength] * mul;
     }
@@ -2032,16 +2436,19 @@
 
   Buffer$1.prototype.readUInt8 = function readUInt8 (offset, noAssert) {
     if (!noAssert) checkOffset$1(offset, 1, this.length);
+
     return this[offset]
   };
 
   Buffer$1.prototype.readUInt16LE = function readUInt16LE (offset, noAssert) {
     if (!noAssert) checkOffset$1(offset, 2, this.length);
+
     return this[offset] | (this[offset + 1] << 8)
   };
 
   Buffer$1.prototype.readUInt16BE = function readUInt16BE (offset, noAssert) {
     if (!noAssert) checkOffset$1(offset, 2, this.length);
+
     return (this[offset] << 8) | this[offset + 1]
   };
 
@@ -2065,15 +2472,21 @@
 
   Buffer$1.prototype.readIntLE = function readIntLE (offset, byteLength, noAssert) {
     offset = offset | 0;
+
     byteLength = byteLength | 0;
+
     if (!noAssert) checkOffset$1(offset, byteLength, this.length);
 
     var val = this[offset];
+
     var mul = 1;
+
     var i = 0;
+
     while (++i < byteLength && (mul *= 0x100)) {
       val += this[offset + i] * mul;
     }
+
     mul *= 0x80;
 
     if (val >= mul) val -= Math.pow(2, 8 * byteLength);
@@ -2083,15 +2496,21 @@
 
   Buffer$1.prototype.readIntBE = function readIntBE (offset, byteLength, noAssert) {
     offset = offset | 0;
+
     byteLength = byteLength | 0;
+
     if (!noAssert) checkOffset$1(offset, byteLength, this.length);
 
     var i = byteLength;
+
     var mul = 1;
+
     var val = this[offset + --i];
+
     while (i > 0 && (mul *= 0x100)) {
       val += this[offset + --i] * mul;
     }
+
     mul *= 0x80;
 
     if (val >= mul) val -= Math.pow(2, 8 * byteLength);
@@ -2101,19 +2520,25 @@
 
   Buffer$1.prototype.readInt8 = function readInt8 (offset, noAssert) {
     if (!noAssert) checkOffset$1(offset, 1, this.length);
+
     if (!(this[offset] & 0x80)) return (this[offset])
+
     return ((0xff - this[offset] + 1) * -1)
   };
 
   Buffer$1.prototype.readInt16LE = function readInt16LE (offset, noAssert) {
     if (!noAssert) checkOffset$1(offset, 2, this.length);
+
     var val = this[offset] | (this[offset + 1] << 8);
+
     return (val & 0x8000) ? val | 0xFFFF0000 : val
   };
 
   Buffer$1.prototype.readInt16BE = function readInt16BE (offset, noAssert) {
     if (!noAssert) checkOffset$1(offset, 2, this.length);
+
     var val = this[offset + 1] | (this[offset] << 8);
+
     return (val & 0x8000) ? val | 0xFFFF0000 : val
   };
 
@@ -2137,42 +2562,55 @@
 
   Buffer$1.prototype.readFloatLE = function readFloatLE (offset, noAssert) {
     if (!noAssert) checkOffset$1(offset, 4, this.length);
+
     return read$1(this, offset, true, 23, 4)
   };
 
   Buffer$1.prototype.readFloatBE = function readFloatBE (offset, noAssert) {
     if (!noAssert) checkOffset$1(offset, 4, this.length);
+
     return read$1(this, offset, false, 23, 4)
   };
 
   Buffer$1.prototype.readDoubleLE = function readDoubleLE (offset, noAssert) {
     if (!noAssert) checkOffset$1(offset, 8, this.length);
+
     return read$1(this, offset, true, 52, 8)
   };
 
   Buffer$1.prototype.readDoubleBE = function readDoubleBE (offset, noAssert) {
     if (!noAssert) checkOffset$1(offset, 8, this.length);
+
     return read$1(this, offset, false, 52, 8)
   };
 
   function checkInt$1 (buf, value, offset, ext, max, min) {
     if (!internalIsBuffer$1(buf)) throw new TypeError('"buffer" argument must be a Buffer instance')
+
     if (value > max || value < min) throw new RangeError('"value" argument is out of bounds')
+
     if (offset + ext > buf.length) throw new RangeError('Index out of range')
   }
 
   Buffer$1.prototype.writeUIntLE = function writeUIntLE (value, offset, byteLength, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     byteLength = byteLength | 0;
+
     if (!noAssert) {
       var maxBytes = Math.pow(2, 8 * byteLength) - 1;
+
       checkInt$1(this, value, offset, byteLength, maxBytes, 0);
     }
 
     var mul = 1;
+
     var i = 0;
+
     this[offset] = value & 0xFF;
+
     while (++i < byteLength && (mul *= 0x100)) {
       this[offset + i] = (value / mul) & 0xFF;
     }
@@ -2182,16 +2620,23 @@
 
   Buffer$1.prototype.writeUIntBE = function writeUIntBE (value, offset, byteLength, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     byteLength = byteLength | 0;
+
     if (!noAssert) {
       var maxBytes = Math.pow(2, 8 * byteLength) - 1;
+
       checkInt$1(this, value, offset, byteLength, maxBytes, 0);
     }
 
     var i = byteLength - 1;
+
     var mul = 1;
+
     this[offset + i] = value & 0xFF;
+
     while (--i >= 0 && (mul *= 0x100)) {
       this[offset + i] = (value / mul) & 0xFF;
     }
@@ -2201,15 +2646,21 @@
 
   Buffer$1.prototype.writeUInt8 = function writeUInt8 (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt$1(this, value, offset, 1, 0xff, 0);
+
     if (!Buffer$1.TYPED_ARRAY_SUPPORT) value = Math.floor(value);
+
     this[offset] = (value & 0xff);
+
     return offset + 1
   };
 
   function objectWriteUInt16$1 (buf, value, offset, littleEndian) {
     if (value < 0) value = 0xffff + value + 1;
+
     for (var i = 0, j = Math.min(buf.length - offset, 2); i < j; ++i) {
       buf[offset + i] = (value & (0xff << (8 * (littleEndian ? i : 1 - i)))) >>>
         (littleEndian ? i : 1 - i) * 8;
@@ -2218,32 +2669,43 @@
 
   Buffer$1.prototype.writeUInt16LE = function writeUInt16LE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt$1(this, value, offset, 2, 0xffff, 0);
+
     if (Buffer$1.TYPED_ARRAY_SUPPORT) {
       this[offset] = (value & 0xff);
+
       this[offset + 1] = (value >>> 8);
     } else {
       objectWriteUInt16$1(this, value, offset, true);
     }
+
     return offset + 2
   };
 
   Buffer$1.prototype.writeUInt16BE = function writeUInt16BE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt$1(this, value, offset, 2, 0xffff, 0);
+
     if (Buffer$1.TYPED_ARRAY_SUPPORT) {
       this[offset] = (value >>> 8);
+
       this[offset + 1] = (value & 0xff);
     } else {
       objectWriteUInt16$1(this, value, offset, false);
     }
+
     return offset + 2
   };
 
   function objectWriteUInt32$1 (buf, value, offset, littleEndian) {
     if (value < 0) value = 0xffffffff + value + 1;
+
     for (var i = 0, j = Math.min(buf.length - offset, 4); i < j; ++i) {
       buf[offset + i] = (value >>> (littleEndian ? i : 3 - i) * 8) & 0xff;
     }
@@ -2251,37 +2713,53 @@
 
   Buffer$1.prototype.writeUInt32LE = function writeUInt32LE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt$1(this, value, offset, 4, 0xffffffff, 0);
+
     if (Buffer$1.TYPED_ARRAY_SUPPORT) {
       this[offset + 3] = (value >>> 24);
+
       this[offset + 2] = (value >>> 16);
+
       this[offset + 1] = (value >>> 8);
+
       this[offset] = (value & 0xff);
     } else {
       objectWriteUInt32$1(this, value, offset, true);
     }
+
     return offset + 4
   };
 
   Buffer$1.prototype.writeUInt32BE = function writeUInt32BE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt$1(this, value, offset, 4, 0xffffffff, 0);
+
     if (Buffer$1.TYPED_ARRAY_SUPPORT) {
       this[offset] = (value >>> 24);
+
       this[offset + 1] = (value >>> 16);
+
       this[offset + 2] = (value >>> 8);
+
       this[offset + 3] = (value & 0xff);
     } else {
       objectWriteUInt32$1(this, value, offset, false);
     }
+
     return offset + 4
   };
 
   Buffer$1.prototype.writeIntLE = function writeIntLE (value, offset, byteLength, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) {
       var limit = Math.pow(2, 8 * byteLength - 1);
 
@@ -2289,13 +2767,18 @@
     }
 
     var i = 0;
+
     var mul = 1;
+
     var sub = 0;
+
     this[offset] = value & 0xFF;
+
     while (++i < byteLength && (mul *= 0x100)) {
       if (value < 0 && sub === 0 && this[offset + i - 1] !== 0) {
         sub = 1;
       }
+
       this[offset + i] = ((value / mul) >> 0) - sub & 0xFF;
     }
 
@@ -2304,7 +2787,9 @@
 
   Buffer$1.prototype.writeIntBE = function writeIntBE (value, offset, byteLength, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) {
       var limit = Math.pow(2, 8 * byteLength - 1);
 
@@ -2312,13 +2797,18 @@
     }
 
     var i = byteLength - 1;
+
     var mul = 1;
+
     var sub = 0;
+
     this[offset + i] = value & 0xFF;
+
     while (--i >= 0 && (mul *= 0x100)) {
       if (value < 0 && sub === 0 && this[offset + i + 1] !== 0) {
         sub = 1;
       }
+
       this[offset + i] = ((value / mul) >> 0) - sub & 0xFF;
     }
 
@@ -2327,73 +2817,105 @@
 
   Buffer$1.prototype.writeInt8 = function writeInt8 (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt$1(this, value, offset, 1, 0x7f, -0x80);
+
     if (!Buffer$1.TYPED_ARRAY_SUPPORT) value = Math.floor(value);
+
     if (value < 0) value = 0xff + value + 1;
+
     this[offset] = (value & 0xff);
+
     return offset + 1
   };
 
   Buffer$1.prototype.writeInt16LE = function writeInt16LE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt$1(this, value, offset, 2, 0x7fff, -0x8000);
+
     if (Buffer$1.TYPED_ARRAY_SUPPORT) {
       this[offset] = (value & 0xff);
+
       this[offset + 1] = (value >>> 8);
     } else {
       objectWriteUInt16$1(this, value, offset, true);
     }
+
     return offset + 2
   };
 
   Buffer$1.prototype.writeInt16BE = function writeInt16BE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt$1(this, value, offset, 2, 0x7fff, -0x8000);
+
     if (Buffer$1.TYPED_ARRAY_SUPPORT) {
       this[offset] = (value >>> 8);
+
       this[offset + 1] = (value & 0xff);
     } else {
       objectWriteUInt16$1(this, value, offset, false);
     }
+
     return offset + 2
   };
 
   Buffer$1.prototype.writeInt32LE = function writeInt32LE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt$1(this, value, offset, 4, 0x7fffffff, -0x80000000);
+
     if (Buffer$1.TYPED_ARRAY_SUPPORT) {
       this[offset] = (value & 0xff);
+
       this[offset + 1] = (value >>> 8);
+
       this[offset + 2] = (value >>> 16);
+
       this[offset + 3] = (value >>> 24);
     } else {
       objectWriteUInt32$1(this, value, offset, true);
     }
+
     return offset + 4
   };
 
   Buffer$1.prototype.writeInt32BE = function writeInt32BE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt$1(this, value, offset, 4, 0x7fffffff, -0x80000000);
+
     if (value < 0) value = 0xffffffff + value + 1;
+
     if (Buffer$1.TYPED_ARRAY_SUPPORT) {
       this[offset] = (value >>> 24);
+
       this[offset + 1] = (value >>> 16);
+
       this[offset + 2] = (value >>> 8);
+
       this[offset + 3] = (value & 0xff);
     } else {
       objectWriteUInt32$1(this, value, offset, false);
     }
+
     return offset + 4
   };
 
   function checkIEEE754$1 (buf, value, offset, ext, max, min) {
     if (offset + ext > buf.length) throw new RangeError('Index out of range')
+
     if (offset < 0) throw new RangeError('Index out of range')
   }
 
@@ -2401,7 +2923,9 @@
     if (!noAssert) {
       checkIEEE754$1(buf, value, offset, 4);
     }
+
     write$1(buf, value, offset, littleEndian, 23, 4);
+
     return offset + 4
   }
 
@@ -2417,7 +2941,9 @@
     if (!noAssert) {
       checkIEEE754$1(buf, value, offset, 8);
     }
+
     write$1(buf, value, offset, littleEndian, 52, 8);
+
     return offset + 8
   }
 
@@ -2432,9 +2958,13 @@
   // copy(targetBuffer, targetStart=0, sourceStart=0, sourceEnd=buffer.length)
   Buffer$1.prototype.copy = function copy (target, targetStart, start, end) {
     if (!start) start = 0;
+
     if (!end && end !== 0) end = this.length;
+
     if (targetStart >= target.length) targetStart = target.length;
+
     if (!targetStart) targetStart = 0;
+
     if (end > 0 && end < start) end = start;
 
     // Copy 0 bytes; we're done
@@ -2445,16 +2975,20 @@
     if (targetStart < 0) {
       throw new RangeError('targetStart out of bounds')
     }
+
     if (start < 0 || start >= this.length) throw new RangeError('sourceStart out of bounds')
+
     if (end < 0) throw new RangeError('sourceEnd out of bounds')
 
     // Are we oob?
     if (end > this.length) end = this.length;
+
     if (target.length - targetStart < end - start) {
       end = target.length - targetStart + start;
     }
 
     var len = end - start;
+
     var i;
 
     if (this === target && start < targetStart && targetStart < end) {
@@ -2470,7 +3004,9 @@
     } else {
       Uint8Array.prototype.set.call(
         target,
+
         this.subarray(start, start + len),
+
         targetStart
       );
     }
@@ -2487,21 +3023,28 @@
     if (typeof val === 'string') {
       if (typeof start === 'string') {
         encoding = start;
+
         start = 0;
+
         end = this.length;
       } else if (typeof end === 'string') {
         encoding = end;
+
         end = this.length;
       }
+
       if (val.length === 1) {
         var code = val.charCodeAt(0);
+
         if (code < 256) {
           val = code;
         }
       }
+
       if (encoding !== undefined && typeof encoding !== 'string') {
         throw new TypeError('encoding must be a string')
       }
+
       if (typeof encoding === 'string' && !Buffer$1.isEncoding(encoding)) {
         throw new TypeError('Unknown encoding: ' + encoding)
       }
@@ -2519,20 +3062,25 @@
     }
 
     start = start >>> 0;
+
     end = end === undefined ? this.length : end >>> 0;
 
     if (!val) val = 0;
 
     var i;
+
     if (typeof val === 'number') {
       for (i = start; i < end; ++i) {
         this[i] = val;
       }
     } else {
       var bytes = internalIsBuffer$1(val)
+
         ? val
         : utf8ToBytes$1(new Buffer$1(val, encoding).toString());
+
       var len = bytes.length;
+
       for (i = 0; i < end - start; ++i) {
         this[i + start] = bytes[i % len];
       }
@@ -2549,30 +3097,38 @@
   function base64clean$1 (str) {
     // Node strips out invalid characters like \n and \t from the string, base64-js does not
     str = stringtrim$1(str).replace(INVALID_BASE64_RE$1, '');
+
     // Node converts strings with length < 2 to ''
     if (str.length < 2) return ''
     // Node allows for non-padded base64 strings (missing trailing ===), base64-js does not
     while (str.length % 4 !== 0) {
       str = str + '=';
     }
+
     return str
   }
 
   function stringtrim$1 (str) {
     if (str.trim) return str.trim()
+
     return str.replace(/^\s+|\s+$/g, '')
   }
 
   function toHex$1 (n) {
     if (n < 16) return '0' + n.toString(16)
+
     return n.toString(16)
   }
 
   function utf8ToBytes$1 (string, units) {
     units = units || Infinity;
+
     var codePoint;
+
     var length = string.length;
+
     var leadSurrogate = null;
+
     var bytes = [];
 
     for (var i = 0; i < length; ++i) {
@@ -2586,10 +3142,12 @@
           if (codePoint > 0xDBFF) {
             // unexpected trail
             if ((units -= 3) > -1) bytes.push(0xEF, 0xBF, 0xBD);
+
             continue
           } else if (i + 1 === length) {
             // unpaired lead
             if ((units -= 3) > -1) bytes.push(0xEF, 0xBF, 0xBD);
+
             continue
           }
 
@@ -2602,7 +3160,9 @@
         // 2 leads in a row
         if (codePoint < 0xDC00) {
           if ((units -= 3) > -1) bytes.push(0xEF, 0xBF, 0xBD);
+
           leadSurrogate = codePoint;
+
           continue
         }
 
@@ -2623,21 +3183,27 @@
         if ((units -= 2) < 0) break
         bytes.push(
           codePoint >> 0x6 | 0xC0,
+
           codePoint & 0x3F | 0x80
         );
       } else if (codePoint < 0x10000) {
         if ((units -= 3) < 0) break
         bytes.push(
           codePoint >> 0xC | 0xE0,
+
           codePoint >> 0x6 & 0x3F | 0x80,
+
           codePoint & 0x3F | 0x80
         );
       } else if (codePoint < 0x110000) {
         if ((units -= 4) < 0) break
         bytes.push(
           codePoint >> 0x12 | 0xF0,
+
           codePoint >> 0xC & 0x3F | 0x80,
+
           codePoint >> 0x6 & 0x3F | 0x80,
+
           codePoint & 0x3F | 0x80
         );
       } else {
@@ -2650,23 +3216,31 @@
 
   function asciiToBytes$1 (str) {
     var byteArray = [];
+
     for (var i = 0; i < str.length; ++i) {
       // Node's code seems to be doing this and not & 0x7F..
       byteArray.push(str.charCodeAt(i) & 0xFF);
     }
+
     return byteArray
   }
 
   function utf16leToBytes$1 (str, units) {
     var c, hi, lo;
+
     var byteArray = [];
+
     for (var i = 0; i < str.length; ++i) {
       if ((units -= 2) < 0) break
 
       c = str.charCodeAt(i);
+
       hi = c >> 8;
+
       lo = c % 256;
+
       byteArray.push(lo);
+
       byteArray.push(hi);
     }
 
@@ -2683,6 +3257,7 @@
       if ((i + offset >= dst.length) || (i >= src.length)) break
       dst[i + offset] = src[i];
     }
+
     return i
   }
 
@@ -2730,11 +3305,14 @@
           //normal enviroments in sane situations
           return setTimeout(fun, 0);
       }
+
       // if setTimeout wasn't available but was latter defined
       if ((cachedSetTimeout === defaultSetTimout || !cachedSetTimeout) && setTimeout) {
           cachedSetTimeout = setTimeout;
+
           return setTimeout(fun, 0);
       }
+
       try {
           // when when somebody has screwed with setTimeout but no I.E. maddness
           return cachedSetTimeout(fun, 0);
@@ -2755,11 +3333,14 @@
           //normal enviroments in sane situations
           return clearTimeout(marker);
       }
+
       // if clearTimeout wasn't available but was latter defined
       if ((cachedClearTimeout === defaultClearTimeout || !cachedClearTimeout) && clearTimeout) {
           cachedClearTimeout = clearTimeout;
+
           return clearTimeout(marker);
       }
+
       try {
           // when when somebody has screwed with setTimeout but no I.E. maddness
           return cachedClearTimeout(marker);
@@ -2786,12 +3367,15 @@
       if (!draining || !currentQueue) {
           return;
       }
+
       draining = false;
+
       if (currentQueue.length) {
           queue = currentQueue.concat(queue);
       } else {
           queueIndex = -1;
       }
+
       if (queue.length) {
           drainQueue();
       }
@@ -2801,33 +3385,46 @@
       if (draining) {
           return;
       }
+
       var timeout = runTimeout(cleanUpNextTick);
+
       draining = true;
 
       var len = queue.length;
+
       while(len) {
           currentQueue = queue;
+
           queue = [];
+
           while (++queueIndex < len) {
               if (currentQueue) {
                   currentQueue[queueIndex].run();
               }
           }
+
           queueIndex = -1;
+
           len = queue.length;
       }
+
       currentQueue = null;
+
       draining = false;
+
       runClearTimeout(timeout);
   }
   function nextTick(fun) {
       var args = new Array(arguments.length - 1);
+
       if (arguments.length > 1) {
           for (var i = 1; i < arguments.length; i++) {
               args[i - 1] = arguments[i];
           }
       }
+
       queue.push(new Item(fun, args));
+
       if (queue.length === 1 && !draining) {
           runTimeout(drainQueue);
       }
@@ -2835,6 +3432,7 @@
   // v8 likes predictible objects
   function Item(fun, array) {
       this.fun = fun;
+
       this.array = array;
   }
   Item.prototype.run = function () {
@@ -2883,50 +3481,59 @@
   // see http://nodejs.org/api/process.html#process_process_hrtime
   function hrtime(previousTimestamp){
     var clocktime = performanceNow.call(performance)*1e-3;
+
     var seconds = Math.floor(clocktime);
+
     var nanoseconds = Math.floor((clocktime%1)*1e9);
+
     if (previousTimestamp) {
       seconds = seconds - previousTimestamp[0];
+
       nanoseconds = nanoseconds - previousTimestamp[1];
+
       if (nanoseconds<0) {
         seconds--;
+
         nanoseconds += 1e9;
       }
     }
+
     return [seconds,nanoseconds]
   }
 
   var startTime = new Date();
   function uptime() {
     var currentTime = new Date();
+
     var dif = currentTime - startTime;
+
     return dif / 1000;
   }
 
   var browser$1$1 = {
-    nextTick: nextTick,
-    title: title,
-    browser: browser$3,
-    env: env,
-    argv: argv,
-    version: version$1,
-    versions: versions,
-    on: on,
     addListener: addListener,
-    once: once,
-    off: off,
-    removeListener: removeListener,
-    removeAllListeners: removeAllListeners,
-    emit: emit,
+    argv: argv,
     binding: binding,
-    cwd: cwd,
+    browser: browser$3,
     chdir: chdir,
-    umask: umask,
+    config: config,
+    cwd: cwd,
+    emit: emit,
+    env: env,
     hrtime: hrtime,
+    nextTick: nextTick,
+    off: off,
+    on: on,
+    once: once,
     platform: platform,
     release: release,
-    config: config,
-    uptime: uptime
+    removeAllListeners: removeAllListeners,
+    removeListener: removeListener,
+    title: title,
+    umask: umask,
+    uptime: uptime,
+    version: version$1,
+    versions: versions
   };
 
   var inherits$2;
@@ -2934,21 +3541,26 @@
     inherits$2 = function inherits(ctor, superCtor) {
       // implementation from standard node.js 'util' module
       ctor.super_ = superCtor;
+
       ctor.prototype = Object.create(superCtor.prototype, {
         constructor: {
-          value: ctor,
+          configurable: true,
           enumerable: false,
-          writable: true,
-          configurable: true
+          value: ctor,
+          writable: true
         }
       });
     };
   } else {
     inherits$2 = function inherits(ctor, superCtor) {
       ctor.super_ = superCtor;
+
       var TempCtor = function () {};
+
       TempCtor.prototype = superCtor.prototype;
+
       ctor.prototype = new TempCtor();
+
       ctor.prototype.constructor = ctor;
     };
   }
@@ -2958,31 +3570,42 @@
   function format$1(f) {
     if (!isString$1(f)) {
       var objects = [];
+
       for (var i = 0; i < arguments.length; i++) {
         objects.push(inspect(arguments[i]));
       }
+
       return objects.join(' ');
     }
 
     var i = 1;
+
     var args = arguments;
+
     var len = args.length;
+
     var str = String(f).replace(formatRegExp, function(x) {
       if (x === '%%') return '%';
+
       if (i >= len) return x;
+
       switch (x) {
         case '%s': return String(args[i++]);
+
         case '%d': return Number(args[i++]);
+
         case '%j':
           try {
             return JSON.stringify(args[i++]);
           } catch (_) {
             return '[Circular]';
           }
+
         default:
           return x;
       }
     });
+
     for (var x = args[i]; i < len; x = args[++i]) {
       if (isNull(x) || !isObject(x)) {
         str += ' ' + x;
@@ -2990,6 +3613,7 @@
         str += ' ' + inspect(x);
       }
     }
+
     return str;
   }
 
@@ -3009,6 +3633,7 @@
     }
 
     var warned = false;
+
     function deprecated() {
       if (!warned) {
         if (browser$1$1.throwDeprecation) {
@@ -3018,8 +3643,10 @@
         } else {
           console.error(msg);
         }
+
         warned = true;
       }
+
       return fn.apply(this, arguments);
     }
 
@@ -3030,19 +3657,25 @@
   var debugEnviron;
   function debuglog(set) {
     if (isUndefined(debugEnviron))
+
       debugEnviron = browser$1$1.env.NODE_DEBUG || '';
+
     set = set.toUpperCase();
+
     if (!debugs[set]) {
       if (new RegExp('\\b' + set + '\\b', 'i').test(debugEnviron)) {
         var pid = 0;
+
         debugs[set] = function() {
           var msg = format$1.apply(null, arguments);
+
           console.error('%s %d: %s', set, pid, msg);
         };
       } else {
         debugs[set] = function() {};
       }
     }
+
     return debugs[set];
   }
 
@@ -3060,9 +3693,12 @@
       seen: [],
       stylize: stylizeNoColor
     };
+
     // legacy...
     if (arguments.length >= 3) ctx.depth = arguments[2];
+
     if (arguments.length >= 4) ctx.colors = arguments[3];
+
     if (isBoolean(opts)) {
       // legacy...
       ctx.showHidden = opts;
@@ -3070,43 +3706,49 @@
       // got an "options" object
       _extend(ctx, opts);
     }
+
     // set default options
     if (isUndefined(ctx.showHidden)) ctx.showHidden = false;
+
     if (isUndefined(ctx.depth)) ctx.depth = 2;
+
     if (isUndefined(ctx.colors)) ctx.colors = false;
+
     if (isUndefined(ctx.customInspect)) ctx.customInspect = true;
+
     if (ctx.colors) ctx.stylize = stylizeWithColor;
+
     return formatValue(ctx, obj, ctx.depth);
   }
 
   // http://en.wikipedia.org/wiki/ANSI_escape_code#graphics
   inspect.colors = {
-    'bold' : [1, 22],
-    'italic' : [3, 23],
-    'underline' : [4, 24],
-    'inverse' : [7, 27],
-    'white' : [37, 39],
-    'grey' : [90, 39],
     'black' : [30, 39],
     'blue' : [34, 39],
+    'bold' : [1, 22],
     'cyan' : [36, 39],
     'green' : [32, 39],
+    'grey' : [90, 39],
+    'inverse' : [7, 27],
+    'italic' : [3, 23],
     'magenta' : [35, 39],
     'red' : [31, 39],
+    'underline' : [4, 24],
+    'white' : [37, 39],
     'yellow' : [33, 39]
   };
 
   // Don't use 'blue' not visible on cmd.exe
   inspect.styles = {
-    'special': 'cyan',
-    'number': 'yellow',
     'boolean': 'yellow',
-    'undefined': 'grey',
-    'null': 'bold',
-    'string': 'green',
     'date': 'magenta',
+    'null': 'bold',
+    'number': 'yellow',
     // "name": intentionally not styling
-    'regexp': 'red'
+    'regexp': 'red',
+    'special': 'cyan',
+    'string': 'green',
+    'undefined': 'grey'
   };
 
 
@@ -3149,20 +3791,24 @@
         // Also filter out any prototype objects using the circular check.
         !(value.constructor && value.constructor.prototype === value)) {
       var ret = value.inspect(recurseTimes, ctx);
+
       if (!isString$1(ret)) {
         ret = formatValue(ctx, ret, recurseTimes);
       }
+
       return ret;
     }
 
     // Primitive types cannot have properties
     var primitive = formatPrimitive(ctx, value);
+
     if (primitive) {
       return primitive;
     }
 
     // Look up the keys of the object.
     var keys = Object.keys(value);
+
     var visibleKeys = arrayToHash(keys);
 
     if (ctx.showHidden) {
@@ -3180,14 +3826,18 @@
     if (keys.length === 0) {
       if (isFunction(value)) {
         var name = value.name ? ': ' + value.name : '';
+
         return ctx.stylize('[Function' + name + ']', 'special');
       }
+
       if (isRegExp(value)) {
         return ctx.stylize(RegExp.prototype.toString.call(value), 'regexp');
       }
+
       if (isDate(value)) {
         return ctx.stylize(Date.prototype.toString.call(value), 'date');
       }
+
       if (isError$1(value)) {
         return formatError(value);
       }
@@ -3198,12 +3848,14 @@
     // Make Array say that they are Array
     if (isArray$1(value)) {
       array = true;
+
       braces = ['[', ']'];
     }
 
     // Make functions say that they are functions
     if (isFunction(value)) {
       var n = value.name ? ': ' + value.name : '';
+
       base = ' [Function' + n + ']';
     }
 
@@ -3237,6 +3889,7 @@
     ctx.seen.push(value);
 
     var output;
+
     if (array) {
       output = formatArray(ctx, value, recurseTimes, visibleKeys, keys);
     } else {
@@ -3253,19 +3906,28 @@
 
   function formatPrimitive(ctx, value) {
     if (isUndefined(value))
+
       return ctx.stylize('undefined', 'undefined');
+
     if (isString$1(value)) {
       var simple = '\'' + JSON.stringify(value).replace(/^"|"$/g, '')
                                                .replace(/'/g, "\\'")
                                                .replace(/\\"/g, '"') + '\'';
+
       return ctx.stylize(simple, 'string');
     }
+
     if (isNumber(value))
+
       return ctx.stylize('' + value, 'number');
+
     if (isBoolean(value))
+
       return ctx.stylize('' + value, 'boolean');
+
     // For some reason typeof null is "object", so special case here.
     if (isNull(value))
+
       return ctx.stylize('null', 'null');
   }
 
@@ -3277,27 +3939,34 @@
 
   function formatArray(ctx, value, recurseTimes, visibleKeys, keys) {
     var output = [];
+
     for (var i = 0, l = value.length; i < l; ++i) {
       if (hasOwnProperty(value, String(i))) {
         output.push(formatProperty(ctx, value, recurseTimes, visibleKeys,
+
             String(i), true));
       } else {
         output.push('');
       }
     }
+
     keys.forEach(function(key) {
       if (!key.match(/^\d+$/)) {
         output.push(formatProperty(ctx, value, recurseTimes, visibleKeys,
+
             key, true));
       }
     });
+
     return output;
   }
 
 
   function formatProperty(ctx, value, recurseTimes, visibleKeys, key, array) {
     var name, str, desc;
+
     desc = Object.getOwnPropertyDescriptor(value, key) || { value: value[key] };
+
     if (desc.get) {
       if (desc.set) {
         str = ctx.stylize('[Getter/Setter]', 'special');
@@ -3309,9 +3978,11 @@
         str = ctx.stylize('[Setter]', 'special');
       }
     }
+
     if (!hasOwnProperty(visibleKeys, key)) {
       name = '[' + key + ']';
     }
+
     if (!str) {
       if (ctx.seen.indexOf(desc.value) < 0) {
         if (isNull(recurseTimes)) {
@@ -3319,6 +3990,7 @@
         } else {
           str = formatValue(ctx, desc.value, recurseTimes - 1);
         }
+
         if (str.indexOf('\n') > -1) {
           if (array) {
             str = str.split('\n').map(function(line) {
@@ -3334,18 +4006,23 @@
         str = ctx.stylize('[Circular]', 'special');
       }
     }
+
     if (isUndefined(name)) {
       if (array && key.match(/^\d+$/)) {
         return str;
       }
+
       name = JSON.stringify('' + key);
+
       if (name.match(/^"([a-zA-Z_][a-zA-Z_0-9]*)"$/)) {
         name = name.substr(1, name.length - 2);
+
         name = ctx.stylize(name, 'name');
       } else {
         name = name.replace(/'/g, "\\'")
                    .replace(/\\"/g, '"')
                    .replace(/(^"|"$)/g, "'");
+
         name = ctx.stylize(name, 'string');
       }
     }
@@ -3357,6 +4034,7 @@
   function reduceToSingleString(output, base, braces) {
     var length = output.reduce(function(prev, cur) {
       if (cur.indexOf('\n') >= 0) ;
+
       return prev + cur.replace(/\u001b\[\d\d?m/g, '').length + 1;
     }, 0);
 
@@ -3452,14 +4130,17 @@
 
 
   var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep',
+
                 'Oct', 'Nov', 'Dec'];
 
   // 26 Feb 16:19:34
   function timestamp() {
     var d = new Date();
+
     var time = [pad(d.getHours()),
                 pad(d.getMinutes()),
                 pad(d.getSeconds())].join(':');
+
     return [d.getDate(), months[d.getMonth()], time].join(' ');
   }
 
@@ -3474,10 +4155,13 @@
     if (!add || !isObject(add)) return origin;
 
     var keys = Object.keys(add);
+
     var i = keys.length;
+
     while (i--) {
       origin[keys[i]] = add[keys[i]];
     }
+
     return origin;
   }
   function hasOwnProperty(obj, prop) {
@@ -3485,94 +4169,110 @@
   }
 
   var _polyfillNode_util = {
-    inherits: inherits$3,
     _extend: _extend,
-    log: log,
-    isBuffer: isBuffer$1,
-    isPrimitive: isPrimitive,
-    isFunction: isFunction,
-    isError: isError$1,
-    isDate: isDate,
-    isObject: isObject,
-    isRegExp: isRegExp,
-    isUndefined: isUndefined,
-    isSymbol: isSymbol,
-    isString: isString$1,
-    isNumber: isNumber,
-    isNullOrUndefined: isNullOrUndefined,
-    isNull: isNull,
-    isBoolean: isBoolean,
-    isArray: isArray$1,
-    inspect: inspect,
+    debuglog: debuglog,
     deprecate: deprecate$1,
     format: format$1,
-    debuglog: debuglog
+    inherits: inherits$3,
+    inspect: inspect,
+    isArray: isArray$1,
+    isBoolean: isBoolean,
+    isBuffer: isBuffer$1,
+    isDate: isDate,
+    isError: isError$1,
+    isFunction: isFunction,
+    isNull: isNull,
+    isNullOrUndefined: isNullOrUndefined,
+    isNumber: isNumber,
+    isObject: isObject,
+    isPrimitive: isPrimitive,
+    isRegExp: isRegExp,
+    isString: isString$1,
+    isSymbol: isSymbol,
+    isUndefined: isUndefined,
+    log: log
   };
 
   var _polyfillNode_util$1 = /*#__PURE__*/Object.freeze({
     __proto__: null,
-    format: format$1,
-    deprecate: deprecate$1,
+    _extend: _extend,
     debuglog: debuglog,
+    'default': _polyfillNode_util,
+    deprecate: deprecate$1,
+    format: format$1,
+    inherits: inherits$3,
     inspect: inspect,
     isArray: isArray$1,
     isBoolean: isBoolean,
-    isNull: isNull,
-    isNullOrUndefined: isNullOrUndefined,
-    isNumber: isNumber,
-    isString: isString$1,
-    isSymbol: isSymbol,
-    isUndefined: isUndefined,
-    isRegExp: isRegExp,
-    isObject: isObject,
+    isBuffer: isBuffer$1,
     isDate: isDate,
     isError: isError$1,
     isFunction: isFunction,
+    isNull: isNull,
+    isNullOrUndefined: isNullOrUndefined,
+    isNumber: isNumber,
+    isObject: isObject,
     isPrimitive: isPrimitive,
-    isBuffer: isBuffer$1,
-    log: log,
-    inherits: inherits$3,
-    _extend: _extend,
-    'default': _polyfillNode_util
+    isRegExp: isRegExp,
+    isString: isString$1,
+    isSymbol: isSymbol,
+    isUndefined: isUndefined,
+    log: log
   });
 
   function BufferList() {
     this.head = null;
+
     this.tail = null;
+
     this.length = 0;
   }
 
   BufferList.prototype.push = function (v) {
     var entry = { data: v, next: null };
+
     if (this.length > 0) this.tail.next = entry;else this.head = entry;
+
     this.tail = entry;
+
     ++this.length;
   };
 
   BufferList.prototype.unshift = function (v) {
     var entry = { data: v, next: this.head };
+
     if (this.length === 0) this.tail = entry;
+
     this.head = entry;
+
     ++this.length;
   };
 
   BufferList.prototype.shift = function () {
     if (this.length === 0) return;
+
     var ret = this.head.data;
+
     if (this.length === 1) this.head = this.tail = null;else this.head = this.head.next;
+
     --this.length;
+
     return ret;
   };
 
   BufferList.prototype.clear = function () {
     this.head = this.tail = null;
+
     this.length = 0;
   };
 
   BufferList.prototype.join = function (s) {
     if (this.length === 0) return '';
+
     var p = this.head;
+
     var ret = '' + p.data;
+
     while (p = p.next) {
       ret += s + p.data;
     }return ret;
@@ -3580,15 +4280,23 @@
 
   BufferList.prototype.concat = function (n) {
     if (this.length === 0) return Buffer$1.alloc(0);
+
     if (this.length === 1) return this.head.data;
+
     var ret = Buffer$1.allocUnsafe(n >>> 0);
+
     var p = this.head;
+
     var i = 0;
+
     while (p) {
       p.data.copy(ret, i);
+
       i += p.data.length;
+
       p = p.next;
     }
+
     return ret;
   };
 
@@ -3597,6 +4305,7 @@
     || function(encoding) {
          switch (encoding && encoding.toLowerCase()) {
            case 'hex': case 'utf8': case 'utf-8': case 'ascii': case 'binary': case 'base64': case 'ucs2': case 'ucs-2': case 'utf16le': case 'utf-16le': case 'raw': return true;
+
            default: return false;
          }
        };
@@ -3618,33 +4327,46 @@
   // points as used by CESU-8.
   function StringDecoder(encoding) {
     this.encoding = (encoding || 'utf8').toLowerCase().replace(/[-_]/, '');
+
     assertEncoding(encoding);
+
     switch (this.encoding) {
       case 'utf8':
         // CESU-8 represents each of Surrogate Pair by 3-bytes
         this.surrogateSize = 3;
+
         break;
+
       case 'ucs2':
       case 'utf16le':
         // UTF-16 represents each of Surrogate Pair by 2-bytes
         this.surrogateSize = 2;
+
         this.detectIncompleteChar = utf16DetectIncompleteChar;
+
         break;
+
       case 'base64':
         // Base-64 stores 3 bytes in 4 chars, and pads the remainder.
         this.surrogateSize = 3;
+
         this.detectIncompleteChar = base64DetectIncompleteChar;
+
         break;
+
       default:
         this.write = passThroughWrite;
+
         return;
     }
 
     // Enough space to store all bytes of a single character. UTF-8 needs 4
     // bytes, but CESU-8 may require up to 6 (3 bytes per surrogate).
     this.charBuffer = new Buffer$1(6);
+
     // Number of bytes received for the current incomplete multi-byte character.
     this.charReceived = 0;
+
     // Number of bytes expected for the current incomplete multi-byte character.
     this.charLength = 0;
   }
@@ -3660,6 +4382,7 @@
   // replacement character. See https://codereview.chromium.org/121173009/ .
   StringDecoder.prototype.write = function(buffer) {
     var charStr = '';
+
     // if our last write ended with an incomplete multibyte character
     while (this.charLength) {
       // determine how many remaining bytes this buffer has to offer for this char
@@ -3669,6 +4392,7 @@
 
       // add the new bytes to the char buffer
       buffer.copy(this.charBuffer, this.charReceived, 0, available);
+
       this.charReceived += available;
 
       if (this.charReceived < this.charLength) {
@@ -3684,17 +4408,22 @@
 
       // CESU-8: lead surrogate (D800-DBFF) is also the incomplete character
       var charCode = charStr.charCodeAt(charStr.length - 1);
+
       if (charCode >= 0xD800 && charCode <= 0xDBFF) {
         this.charLength += this.surrogateSize;
+
         charStr = '';
+
         continue;
       }
+
       this.charReceived = this.charLength = 0;
 
       // if there are no more bytes in this buffer, just emit our char
       if (buffer.length === 0) {
         return charStr;
       }
+
       break;
     }
 
@@ -3702,23 +4431,32 @@
     this.detectIncompleteChar(buffer);
 
     var end = buffer.length;
+
     if (this.charLength) {
       // buffer the incomplete character bytes we got
       buffer.copy(this.charBuffer, 0, buffer.length - this.charReceived, end);
+
       end -= this.charReceived;
     }
 
     charStr += buffer.toString(this.encoding, 0, end);
 
     var end = charStr.length - 1;
+
     var charCode = charStr.charCodeAt(end);
+
     // CESU-8: lead surrogate (D800-DBFF) is also the incomplete character
     if (charCode >= 0xD800 && charCode <= 0xDBFF) {
       var size = this.surrogateSize;
+
       this.charLength += size;
+
       this.charReceived += size;
+
       this.charBuffer.copy(this.charBuffer, size, 0, size);
+
       buffer.copy(this.charBuffer, 0, 0, size);
+
       return charStr.substring(0, end);
     }
 
@@ -3744,33 +4482,42 @@
       // 110XXXXX
       if (i == 1 && c >> 5 == 0x06) {
         this.charLength = 2;
+
         break;
       }
 
       // 1110XXXX
       if (i <= 2 && c >> 4 == 0x0E) {
         this.charLength = 3;
+
         break;
       }
 
       // 11110XXX
       if (i <= 3 && c >> 3 == 0x1E) {
         this.charLength = 4;
+
         break;
       }
     }
+
     this.charReceived = i;
   };
 
   StringDecoder.prototype.end = function(buffer) {
     var res = '';
+
     if (buffer && buffer.length)
+
       res = this.write(buffer);
 
     if (this.charReceived) {
       var cr = this.charReceived;
+
       var buf = this.charBuffer;
+
       var enc = this.encoding;
+
       res += buf.slice(0, cr).toString(enc);
     }
 
@@ -3783,11 +4530,13 @@
 
   function utf16DetectIncompleteChar(buffer) {
     this.charReceived = buffer.length % 2;
+
     this.charLength = this.charReceived ? 2 : 0;
   }
 
   function base64DetectIncompleteChar(buffer) {
     this.charReceived = buffer.length % 3;
+
     this.charLength = this.charReceived ? 3 : 0;
   }
 
@@ -3807,9 +4556,13 @@
       // to continue to work with older versions of Node.js that do not include
       // the prependListener() method. The goal is to eventually remove this hack.
       if (!emitter._events || !emitter._events[event])
+
         emitter.on(event, fn);
+
       else if (Array.isArray(emitter._events[event]))
+
         emitter._events[event].unshift(fn);
+
       else
         emitter._events[event] = [fn, emitter._events[event]];
     }
@@ -3830,7 +4583,9 @@
     // the point at which it stops calling _read() to fill the buffer
     // Note: 0 is a valid value, means "don't call _read preemptively ever"
     var hwm = options.highWaterMark;
+
     var defaultHwm = this.objectMode ? 16 : 16 * 1024;
+
     this.highWaterMark = hwm || hwm === 0 ? hwm : defaultHwm;
 
     // cast to ints.
@@ -3840,12 +4595,19 @@
     // linked list can remove elements from the beginning faster than
     // array.shift()
     this.buffer = new BufferList();
+
     this.length = 0;
+
     this.pipes = null;
+
     this.pipesCount = 0;
+
     this.flowing = null;
+
     this.ended = false;
+
     this.endEmitted = false;
+
     this.reading = false;
 
     // a flag to be able to tell if the onwrite cb is called immediately,
@@ -3857,8 +4619,11 @@
     // whenever we return null, then we set a flag to say
     // that we're awaiting a 'readable' event emission.
     this.needReadable = false;
+
     this.emittedReadable = false;
+
     this.readableListening = false;
+
     this.resumeScheduled = false;
 
     // Crypto is kind of old and crusty.  Historically, its default string
@@ -3877,9 +4642,12 @@
     this.readingMore = false;
 
     this.decoder = null;
+
     this.encoding = null;
+
     if (options.encoding) {
       this.decoder = new StringDecoder(options.encoding);
+
       this.encoding = options.encoding;
     }
   }
@@ -3906,8 +4674,10 @@
 
     if (!state.objectMode && typeof chunk === 'string') {
       encoding = encoding || state.defaultEncoding;
+
       if (encoding !== state.encoding) {
         chunk = Buffer$1.from(chunk, encoding);
+
         encoding = '';
       }
     }
@@ -3918,6 +4688,7 @@
   // Unshift should *always* be something directly out of read()
   Readable.prototype.unshift = function (chunk) {
     var state = this._readableState;
+
     return readableAddChunk(this, state, chunk, '', true);
   };
 
@@ -3927,22 +4698,28 @@
 
   function readableAddChunk(stream, state, chunk, encoding, addToFront) {
     var er = chunkInvalid(state, chunk);
+
     if (er) {
       stream.emit('error', er);
     } else if (chunk === null) {
       state.reading = false;
+
       onEofChunk(stream, state);
     } else if (state.objectMode || chunk && chunk.length > 0) {
       if (state.ended && !addToFront) {
         var e = new Error('stream.push() after EOF');
+
         stream.emit('error', e);
       } else if (state.endEmitted && addToFront) {
         var _e = new Error('stream.unshift() after end event');
+
         stream.emit('error', _e);
       } else {
         var skipAdd;
+
         if (state.decoder && !addToFront && !encoding) {
           chunk = state.decoder.write(chunk);
+
           skipAdd = !state.objectMode && chunk.length === 0;
         }
 
@@ -3954,10 +4731,12 @@
           // if we want the data now, just emit it.
           if (state.flowing && state.length === 0 && !state.sync) {
             stream.emit('data', chunk);
+
             stream.read(0);
           } else {
             // update the buffer info.
             state.length += state.objectMode ? 1 : chunk.length;
+
             if (addToFront) state.buffer.unshift(chunk);else state.buffer.push(chunk);
 
             if (state.needReadable) emitReadable(stream);
@@ -3987,7 +4766,9 @@
   // backwards compatibility.
   Readable.prototype.setEncoding = function (enc) {
     this._readableState.decoder = new StringDecoder(enc);
+
     this._readableState.encoding = enc;
+
     return this;
   };
 
@@ -4000,13 +4781,20 @@
       // Get the next highest power of 2 to prevent increasing hwm excessively in
       // tiny amounts
       n--;
+
       n |= n >>> 1;
+
       n |= n >>> 2;
+
       n |= n >>> 4;
+
       n |= n >>> 8;
+
       n |= n >>> 16;
+
       n++;
     }
+
     return n;
   }
 
@@ -4014,27 +4802,37 @@
   // changes to the function body.
   function howMuchToRead(n, state) {
     if (n <= 0 || state.length === 0 && state.ended) return 0;
+
     if (state.objectMode) return 1;
+
     if (n !== n) {
       // Only flow one buffer at a time
       if (state.flowing && state.length) return state.buffer.head.data.length;else return state.length;
     }
+
     // If we're asking for more than the current hwm, then raise the hwm.
     if (n > state.highWaterMark) state.highWaterMark = computeNewHighWaterMark(n);
+
     if (n <= state.length) return n;
+
     // Don't have enough
     if (!state.ended) {
       state.needReadable = true;
+
       return 0;
     }
+
     return state.length;
   }
 
   // you can override either this method, or the async _read(n) below.
   Readable.prototype.read = function (n) {
     debug$2('read', n);
+
     n = parseInt(n, 10);
+
     var state = this._readableState;
+
     var nOrig = n;
 
     if (n !== 0) state.emittedReadable = false;
@@ -4044,7 +4842,9 @@
     // the 'readable' event and move on.
     if (n === 0 && state.needReadable && (state.length >= state.highWaterMark || state.ended)) {
       debug$2('read: emitReadable', state.length, state.ended);
+
       if (state.length === 0 && state.ended) endReadable(this);else emitReadable(this);
+
       return null;
     }
 
@@ -4053,6 +4853,7 @@
     // if we've ended, and we're now clear, then finish it up.
     if (n === 0 && state.ended) {
       if (state.length === 0) endReadable(this);
+
       return null;
     }
 
@@ -4080,11 +4881,13 @@
 
     // if we need a readable event, then we need to do some reading.
     var doRead = state.needReadable;
+
     debug$2('need readable', doRead);
 
     // if we currently have less than the highWaterMark, then also read some
     if (state.length === 0 || state.length - n < state.highWaterMark) {
       doRead = true;
+
       debug$2('length less than watermark', doRead);
     }
 
@@ -4092,26 +4895,35 @@
     // reading, then it's unnecessary.
     if (state.ended || state.reading) {
       doRead = false;
+
       debug$2('reading or ended', doRead);
     } else if (doRead) {
       debug$2('do read');
+
       state.reading = true;
+
       state.sync = true;
+
       // if the length is currently zero, then we *need* a readable event.
       if (state.length === 0) state.needReadable = true;
+
       // call internal read method
       this._read(state.highWaterMark);
+
       state.sync = false;
+
       // If _read pushed data synchronously, then `reading` will be false,
       // and we need to re-evaluate how much data we can return to the user.
       if (!state.reading) n = howMuchToRead(nOrig, state);
     }
 
     var ret;
+
     if (n > 0) ret = fromList(n, state);else ret = null;
 
     if (ret === null) {
       state.needReadable = true;
+
       n = 0;
     } else {
       state.length -= n;
@@ -4133,21 +4945,27 @@
 
   function chunkInvalid(state, chunk) {
     var er = null;
+
     if (!Buffer$1.isBuffer(chunk) && typeof chunk !== 'string' && chunk !== null && chunk !== undefined && !state.objectMode) {
       er = new TypeError('Invalid non-string/buffer chunk');
     }
+
     return er;
   }
 
   function onEofChunk(stream, state) {
     if (state.ended) return;
+
     if (state.decoder) {
       var chunk = state.decoder.end();
+
       if (chunk && chunk.length) {
         state.buffer.push(chunk);
+
         state.length += state.objectMode ? 1 : chunk.length;
       }
     }
+
     state.ended = true;
 
     // emit 'readable' now to make sure it gets picked up.
@@ -4159,17 +4977,23 @@
   // a nextTick recursion warning, but that's not so bad.
   function emitReadable(stream) {
     var state = stream._readableState;
+
     state.needReadable = false;
+
     if (!state.emittedReadable) {
       debug$2('emitReadable', state.flowing);
+
       state.emittedReadable = true;
+
       if (state.sync) nextTick(emitReadable_, stream);else emitReadable_(stream);
     }
   }
 
   function emitReadable_(stream) {
     debug$2('emit readable');
+
     stream.emit('readable');
+
     flow(stream);
   }
 
@@ -4182,19 +5006,25 @@
   function maybeReadMore(stream, state) {
     if (!state.readingMore) {
       state.readingMore = true;
+
       nextTick(maybeReadMore_, stream, state);
     }
   }
 
   function maybeReadMore_(stream, state) {
     var len = state.length;
+
     while (!state.reading && !state.flowing && !state.ended && state.length < state.highWaterMark) {
       debug$2('maybeReadMore read 0');
+
       stream.read(0);
+
       if (len === state.length)
+
         // didn't get any data, stop spinning.
         break;else len = state.length;
     }
+
     state.readingMore = false;
   }
 
@@ -4208,30 +5038,41 @@
 
   Readable.prototype.pipe = function (dest, pipeOpts) {
     var src = this;
+
     var state = this._readableState;
 
     switch (state.pipesCount) {
       case 0:
         state.pipes = dest;
+
         break;
+
       case 1:
         state.pipes = [state.pipes, dest];
+
         break;
+
       default:
         state.pipes.push(dest);
+
         break;
     }
+
     state.pipesCount += 1;
+
     debug$2('pipe count=%d opts=%j', state.pipesCount, pipeOpts);
 
     var doEnd = (!pipeOpts || pipeOpts.end !== false);
 
     var endFn = doEnd ? onend : cleanup;
+
     if (state.endEmitted) nextTick(endFn);else src.once('end', endFn);
 
     dest.on('unpipe', onunpipe);
+
     function onunpipe(readable) {
       debug$2('onunpipe');
+
       if (readable === src) {
         cleanup();
       }
@@ -4239,6 +5080,7 @@
 
     function onend() {
       debug$2('onend');
+
       dest.end();
     }
 
@@ -4247,19 +5089,29 @@
     // handler in flow(), but adding and removing repeatedly is
     // too slow.
     var ondrain = pipeOnDrain(src);
+
     dest.on('drain', ondrain);
 
     var cleanedUp = false;
+
     function cleanup() {
       debug$2('cleanup');
+
       // cleanup event handlers once the pipe is broken
       dest.removeListener('close', onclose);
+
       dest.removeListener('finish', onfinish);
+
       dest.removeListener('drain', ondrain);
+
       dest.removeListener('error', onerror);
+
       dest.removeListener('unpipe', onunpipe);
+
       src.removeListener('end', onend);
+
       src.removeListener('end', cleanup);
+
       src.removeListener('data', ondata);
 
       cleanedUp = true;
@@ -4277,11 +5129,16 @@
     // dest will only emit one 'drain' event for the multiple writes.
     // => Introduce a guard on increasing awaitDrain.
     var increasedAwaitDrain = false;
+
     src.on('data', ondata);
+
     function ondata(chunk) {
       debug$2('ondata');
+
       increasedAwaitDrain = false;
+
       var ret = dest.write(chunk);
+
       if (false === ret && !increasedAwaitDrain) {
         // If the user unpiped during `dest.write()`, it is possible
         // to get stuck in a permanently paused state if that write
@@ -4289,9 +5146,12 @@
         // => Check whether `dest` is still a piping destination.
         if ((state.pipesCount === 1 && state.pipes === dest || state.pipesCount > 1 && indexOf(state.pipes, dest) !== -1) && !cleanedUp) {
           debug$2('false write response, pause', src._readableState.awaitDrain);
+
           src._readableState.awaitDrain++;
+
           increasedAwaitDrain = true;
         }
+
         src.pause();
       }
     }
@@ -4300,8 +5160,11 @@
     // however, don't suppress the throwing behavior for this.
     function onerror(er) {
       debug$2('onerror', er);
+
       unpipe();
+
       dest.removeListener('error', onerror);
+
       if (listenerCount(dest, 'error') === 0) dest.emit('error', er);
     }
 
@@ -4311,18 +5174,25 @@
     // Both close and finish should trigger unpipe, but only once.
     function onclose() {
       dest.removeListener('finish', onfinish);
+
       unpipe();
     }
+
     dest.once('close', onclose);
+
     function onfinish() {
       debug$2('onfinish');
+
       dest.removeListener('close', onclose);
+
       unpipe();
     }
+
     dest.once('finish', onfinish);
 
     function unpipe() {
       debug$2('unpipe');
+
       src.unpipe(dest);
     }
 
@@ -4332,6 +5202,7 @@
     // start the flow if it hasn't been started already.
     if (!state.flowing) {
       debug$2('pipe resume');
+
       src.resume();
     }
 
@@ -4341,10 +5212,14 @@
   function pipeOnDrain(src) {
     return function () {
       var state = src._readableState;
+
       debug$2('pipeOnDrain', state.awaitDrain);
+
       if (state.awaitDrain) state.awaitDrain--;
+
       if (state.awaitDrain === 0 && src.listeners('data').length) {
         state.flowing = true;
+
         flow(src);
       }
     };
@@ -4365,9 +5240,13 @@
 
       // got a match.
       state.pipes = null;
+
       state.pipesCount = 0;
+
       state.flowing = false;
+
       if (dest) dest.emit('unpipe', this);
+
       return this;
     }
 
@@ -4376,9 +5255,13 @@
     if (!dest) {
       // remove all.
       var dests = state.pipes;
+
       var len = state.pipesCount;
+
       state.pipes = null;
+
       state.pipesCount = 0;
+
       state.flowing = false;
 
       for (var _i = 0; _i < len; _i++) {
@@ -4388,10 +5271,13 @@
 
     // try to find the right one.
     var i = indexOf(state.pipes, dest);
+
     if (i === -1) return this;
 
     state.pipes.splice(i, 1);
+
     state.pipesCount -= 1;
+
     if (state.pipesCount === 1) state.pipes = state.pipes[0];
 
     dest.emit('unpipe', this);
@@ -4409,9 +5295,12 @@
       if (this._readableState.flowing !== false) this.resume();
     } else if (ev === 'readable') {
       var state = this._readableState;
+
       if (!state.endEmitted && !state.readableListening) {
         state.readableListening = state.needReadable = true;
+
         state.emittedReadable = false;
+
         if (!state.reading) {
           nextTick(nReadingNextTick, this);
         } else if (state.length) {
@@ -4426,6 +5315,7 @@
 
   function nReadingNextTick(self) {
     debug$2('readable nexttick read 0');
+
     self.read(0);
   }
 
@@ -4433,17 +5323,22 @@
   // If the user uses them, then switch into old mode.
   Readable.prototype.resume = function () {
     var state = this._readableState;
+
     if (!state.flowing) {
       debug$2('resume');
+
       state.flowing = true;
+
       resume(this, state);
     }
+
     return this;
   };
 
   function resume(stream, state) {
     if (!state.resumeScheduled) {
       state.resumeScheduled = true;
+
       nextTick(resume_, stream, state);
     }
   }
@@ -4451,29 +5346,40 @@
   function resume_(stream, state) {
     if (!state.reading) {
       debug$2('resume read 0');
+
       stream.read(0);
     }
 
     state.resumeScheduled = false;
+
     state.awaitDrain = 0;
+
     stream.emit('resume');
+
     flow(stream);
+
     if (state.flowing && !state.reading) stream.read(0);
   }
 
   Readable.prototype.pause = function () {
     debug$2('call pause flowing=%j', this._readableState.flowing);
+
     if (false !== this._readableState.flowing) {
       debug$2('pause');
+
       this._readableState.flowing = false;
+
       this.emit('pause');
     }
+
     return this;
   };
 
   function flow(stream) {
     var state = stream._readableState;
+
     debug$2('flow', state.flowing);
+
     while (state.flowing && stream.read() !== null) {}
   }
 
@@ -4482,13 +5388,17 @@
   // It is an ugly unfortunate mess of history.
   Readable.prototype.wrap = function (stream) {
     var state = this._readableState;
+
     var paused = false;
 
     var self = this;
+
     stream.on('end', function () {
       debug$2('wrapped end');
+
       if (state.decoder && !state.ended) {
         var chunk = state.decoder.end();
+
         if (chunk && chunk.length) self.push(chunk);
       }
 
@@ -4497,14 +5407,17 @@
 
     stream.on('data', function (chunk) {
       debug$2('wrapped data');
+
       if (state.decoder) chunk = state.decoder.write(chunk);
 
       // don't skip over falsy values in objectMode
       if (state.objectMode && (chunk === null || chunk === undefined)) return;else if (!state.objectMode && (!chunk || !chunk.length)) return;
 
       var ret = self.push(chunk);
+
       if (!ret) {
         paused = true;
+
         stream.pause();
       }
     });
@@ -4523,6 +5436,7 @@
 
     // proxy certain important events.
     var events = ['error', 'close', 'destroy', 'pause', 'resume'];
+
     forEach(events, function (ev) {
       stream.on(ev, self.emit.bind(self, ev));
     });
@@ -4531,8 +5445,10 @@
     // underlying stream.
     self._read = function (n) {
       debug$2('wrapped _read', n);
+
       if (paused) {
         paused = false;
+
         stream.resume();
       }
     };
@@ -4552,9 +5468,11 @@
     if (state.length === 0) return null;
 
     var ret;
+
     if (state.objectMode) ret = state.buffer.shift();else if (!n || n >= state.length) {
       // read it all, truncate the list
       if (state.decoder) ret = state.buffer.join('');else if (state.buffer.length === 1) ret = state.buffer.head.data;else ret = state.buffer.concat(state.length);
+
       state.buffer.clear();
     } else {
       // read part of list
@@ -4569,9 +5487,11 @@
   // changes to the function body.
   function fromListPartial(n, list, hasStrings) {
     var ret;
+
     if (n < list.head.data.length) {
       // slice is the same for buffers and strings
       ret = list.head.data.slice(0, n);
+
       list.head.data = list.head.data.slice(n);
     } else if (n === list.head.data.length) {
       // first chunk is a perfect match
@@ -4580,6 +5500,7 @@
       // result spans more than one buffer
       ret = hasStrings ? copyFromBufferString(n, list) : copyFromBuffer(n, list);
     }
+
     return ret;
   }
 
@@ -4589,27 +5510,41 @@
   // changes to the function body.
   function copyFromBufferString(n, list) {
     var p = list.head;
+
     var c = 1;
+
     var ret = p.data;
+
     n -= ret.length;
+
     while (p = p.next) {
       var str = p.data;
+
       var nb = n > str.length ? str.length : n;
+
       if (nb === str.length) ret += str;else ret += str.slice(0, n);
+
       n -= nb;
+
       if (n === 0) {
         if (nb === str.length) {
           ++c;
+
           if (p.next) list.head = p.next;else list.head = list.tail = null;
         } else {
           list.head = p;
+
           p.data = str.slice(nb);
         }
+
         break;
       }
+
       ++c;
     }
+
     list.length -= c;
+
     return ret;
   }
 
@@ -4618,28 +5553,43 @@
   // changes to the function body.
   function copyFromBuffer(n, list) {
     var ret = Buffer$1.allocUnsafe(n);
+
     var p = list.head;
+
     var c = 1;
+
     p.data.copy(ret);
+
     n -= p.data.length;
+
     while (p = p.next) {
       var buf = p.data;
+
       var nb = n > buf.length ? buf.length : n;
+
       buf.copy(ret, ret.length - n, 0, nb);
+
       n -= nb;
+
       if (n === 0) {
         if (nb === buf.length) {
           ++c;
+
           if (p.next) list.head = p.next;else list.head = list.tail = null;
         } else {
           list.head = p;
+
           p.data = buf.slice(nb);
         }
+
         break;
       }
+
       ++c;
     }
+
     list.length -= c;
+
     return ret;
   }
 
@@ -4652,6 +5602,7 @@
 
     if (!state.endEmitted) {
       state.ended = true;
+
       nextTick(endReadableNT, state, stream);
     }
   }
@@ -4660,7 +5611,9 @@
     // Check that we didn't get one last unshift.
     if (!state.endEmitted && state.length === 0) {
       state.endEmitted = true;
+
       stream.readable = false;
+
       stream.emit('end');
     }
   }
@@ -4675,6 +5628,7 @@
     for (var i = 0, l = xs.length; i < l; i++) {
       if (xs[i] === x) return i;
     }
+
     return -1;
   }
 
@@ -4686,8 +5640,11 @@
 
   function WriteReq(chunk, encoding, cb) {
     this.chunk = chunk;
+
     this.encoding = encoding;
+
     this.callback = cb;
+
     this.next = null;
   }
 
@@ -4697,6 +5654,7 @@
         return this.getBuffer();
       }, '_writableState.buffer is deprecated. Use _writableState.getBuffer ' + 'instead.')
     });
+
     options = options || {};
 
     // object stream flag to indicate whether or not this stream
@@ -4709,17 +5667,22 @@
     // Note: 0 is a valid value, means that we always return false if
     // the entire buffer is not flushed immediately on write()
     var hwm = options.highWaterMark;
+
     var defaultHwm = this.objectMode ? 16 : 16 * 1024;
+
     this.highWaterMark = hwm || hwm === 0 ? hwm : defaultHwm;
 
     // cast to ints.
     this.highWaterMark = ~ ~this.highWaterMark;
 
     this.needDrain = false;
+
     // at the start of calling end()
     this.ending = false;
+
     // when end() has been called, and returned
     this.ended = false;
+
     // when 'finish' is emitted
     this.finished = false;
 
@@ -4727,6 +5690,7 @@
     // this is here so that some node-core streams can optimize string
     // handling at a lower level.
     var noDecode = options.decodeStrings === false;
+
     this.decodeStrings = !noDecode;
 
     // Crypto is kind of old and crusty.  Historically, its default string
@@ -4768,6 +5732,7 @@
     this.writelen = 0;
 
     this.bufferedRequest = null;
+
     this.lastBufferedRequest = null;
 
     // number of pending user-supplied write callbacks
@@ -4791,11 +5756,15 @@
 
   WritableState.prototype.getBuffer = function writableStateGetBuffer() {
     var current = this.bufferedRequest;
+
     var out = [];
+
     while (current) {
       out.push(current);
+
       current = current.next;
     }
+
     return out;
   };
   function Writable(options) {
@@ -4825,8 +5794,10 @@
 
   function writeAfterEnd(stream, cb) {
     var er = new Error('write after end');
+
     // TODO: defer error events consistently everywhere, not just the cb
     stream.emit('error', er);
+
     nextTick(cb, er);
   }
 
@@ -4837,7 +5808,9 @@
   // how many bytes or characters.
   function validChunk(stream, state, chunk, cb) {
     var valid = true;
+
     var er = false;
+
     // Always throw error if a null is written
     // if we are not in object mode then throw
     // if it is not a buffer, string, or undefined.
@@ -4846,20 +5819,26 @@
     } else if (!Buffer$1.isBuffer(chunk) && typeof chunk !== 'string' && chunk !== undefined && !state.objectMode) {
       er = new TypeError('Invalid non-string/buffer chunk');
     }
+
     if (er) {
       stream.emit('error', er);
+
       nextTick(cb, er);
+
       valid = false;
     }
+
     return valid;
   }
 
   Writable.prototype.write = function (chunk, encoding, cb) {
     var state = this._writableState;
+
     var ret = false;
 
     if (typeof encoding === 'function') {
       cb = encoding;
+
       encoding = null;
     }
 
@@ -4869,6 +5848,7 @@
 
     if (state.ended) writeAfterEnd(this, cb);else if (validChunk(this, state, chunk, cb)) {
       state.pendingcb++;
+
       ret = writeOrBuffer(this, state, chunk, encoding, cb);
     }
 
@@ -4894,8 +5874,11 @@
   Writable.prototype.setDefaultEncoding = function setDefaultEncoding(encoding) {
     // node::ParseEncoding() requires lower case.
     if (typeof encoding === 'string') encoding = encoding.toLowerCase();
+
     if (!(['hex', 'utf8', 'utf-8', 'ascii', 'binary', 'base64', 'ucs2', 'ucs-2', 'utf16le', 'utf-16le', 'raw'].indexOf((encoding + '').toLowerCase()) > -1)) throw new TypeError('Unknown encoding: ' + encoding);
+
     this._writableState.defaultEncoding = encoding;
+
     return this;
   };
 
@@ -4903,6 +5886,7 @@
     if (!state.objectMode && state.decodeStrings !== false && typeof chunk === 'string') {
       chunk = Buffer$1.from(chunk, encoding);
     }
+
     return chunk;
   }
 
@@ -4913,22 +5897,27 @@
     chunk = decodeChunk(state, chunk, encoding);
 
     if (Buffer$1.isBuffer(chunk)) encoding = 'buffer';
+
     var len = state.objectMode ? 1 : chunk.length;
 
     state.length += len;
 
     var ret = state.length < state.highWaterMark;
+
     // we must ensure that previous needDrain will not be reset to false.
     if (!ret) state.needDrain = true;
 
     if (state.writing || state.corked) {
       var last = state.lastBufferedRequest;
+
       state.lastBufferedRequest = new WriteReq(chunk, encoding, cb);
+
       if (last) {
         last.next = state.lastBufferedRequest;
       } else {
         state.bufferedRequest = state.lastBufferedRequest;
       }
+
       state.bufferedRequestCount += 1;
     } else {
       doWrite(stream, state, false, len, chunk, encoding, cb);
@@ -4939,31 +5928,43 @@
 
   function doWrite(stream, state, writev, len, chunk, encoding, cb) {
     state.writelen = len;
+
     state.writecb = cb;
+
     state.writing = true;
+
     state.sync = true;
+
     if (writev) stream._writev(chunk, state.onwrite);else stream._write(chunk, encoding, state.onwrite);
+
     state.sync = false;
   }
 
   function onwriteError(stream, state, sync, er, cb) {
     --state.pendingcb;
+
     if (sync) nextTick(cb, er);else cb(er);
 
     stream._writableState.errorEmitted = true;
+
     stream.emit('error', er);
   }
 
   function onwriteStateUpdate(state) {
     state.writing = false;
+
     state.writecb = null;
+
     state.length -= state.writelen;
+
     state.writelen = 0;
   }
 
   function onwrite(stream, er) {
     var state = stream._writableState;
+
     var sync = state.sync;
+
     var cb = state.writecb;
 
     onwriteStateUpdate(state);
@@ -4979,6 +5980,7 @@
       if (sync) {
         /*<replacement>*/
           nextTick(afterWrite, stream, state, finished, cb);
+
         /*</replacement>*/
       } else {
           afterWrite(stream, state, finished, cb);
@@ -4988,8 +5990,11 @@
 
   function afterWrite(stream, state, finished, cb) {
     if (!finished) onwriteDrain(stream, state);
+
     state.pendingcb--;
+
     cb();
+
     finishMaybe(stream, state);
   }
 
@@ -4999,6 +6004,7 @@
   function onwriteDrain(stream, state) {
     if (state.length === 0 && state.needDrain) {
       state.needDrain = false;
+
       stream.emit('drain');
     }
   }
@@ -5006,19 +6012,26 @@
   // if there's something in the buffer waiting, then process it
   function clearBuffer(stream, state) {
     state.bufferProcessing = true;
+
     var entry = state.bufferedRequest;
 
     if (stream._writev && entry && entry.next) {
       // Fast case, write everything using _writev()
       var l = state.bufferedRequestCount;
+
       var buffer = new Array(l);
+
       var holder = state.corkedRequestsFree;
+
       holder.entry = entry;
 
       var count = 0;
+
       while (entry) {
         buffer[count] = entry;
+
         entry = entry.next;
+
         count += 1;
       }
 
@@ -5027,9 +6040,12 @@
       // doWrite is almost always async, defer these to save a bit of time
       // as the hot path ends with doWrite
       state.pendingcb++;
+
       state.lastBufferedRequest = null;
+
       if (holder.next) {
         state.corkedRequestsFree = holder.next;
+
         holder.next = null;
       } else {
         state.corkedRequestsFree = new CorkedRequest(state);
@@ -5038,12 +6054,17 @@
       // Slow case, write chunks one-by-one
       while (entry) {
         var chunk = entry.chunk;
+
         var encoding = entry.encoding;
+
         var cb = entry.callback;
+
         var len = state.objectMode ? 1 : chunk.length;
 
         doWrite(stream, state, false, len, chunk, encoding, cb);
+
         entry = entry.next;
+
         // if we didn't call the onwrite immediately, then
         // it means that we need to wait until it does.
         // also, that means that the chunk and cb are currently
@@ -5057,7 +6078,9 @@
     }
 
     state.bufferedRequestCount = 0;
+
     state.bufferedRequest = entry;
+
     state.bufferProcessing = false;
   }
 
@@ -5072,10 +6095,13 @@
 
     if (typeof chunk === 'function') {
       cb = chunk;
+
       chunk = null;
+
       encoding = null;
     } else if (typeof encoding === 'function') {
       cb = encoding;
+
       encoding = null;
     }
 
@@ -5084,6 +6110,7 @@
     // .end() fully uncorks
     if (state.corked) {
       state.corked = 1;
+
       this.uncork();
     }
 
@@ -5098,31 +6125,40 @@
   function prefinish(stream, state) {
     if (!state.prefinished) {
       state.prefinished = true;
+
       stream.emit('prefinish');
     }
   }
 
   function finishMaybe(stream, state) {
     var need = needFinish(state);
+
     if (need) {
       if (state.pendingcb === 0) {
         prefinish(stream, state);
+
         state.finished = true;
+
         stream.emit('finish');
       } else {
         prefinish(stream, state);
       }
     }
+
     return need;
   }
 
   function endWritable(stream, state, cb) {
     state.ending = true;
+
     finishMaybe(stream, state);
+
     if (cb) {
       if (state.finished) nextTick(cb);else stream.once('finish', cb);
     }
+
     state.ended = true;
+
     stream.writable = false;
   }
 
@@ -5132,17 +6168,24 @@
     var _this = this;
 
     this.next = null;
+
     this.entry = null;
 
     this.finish = function (err) {
       var entry = _this.entry;
+
       _this.entry = null;
+
       while (entry) {
         var cb = entry.callback;
+
         state.pendingcb--;
+
         cb(err);
+
         entry = entry.next;
       }
+
       if (state.corkedRequestsFree) {
         state.corkedRequestsFree.next = _this;
       } else {
@@ -5156,12 +6199,14 @@
   var keys = Object.keys(Writable.prototype);
   for (var v = 0; v < keys.length; v++) {
     var method = keys[v];
+
     if (!Duplex.prototype[method]) Duplex.prototype[method] = Writable.prototype[method];
   }
   function Duplex(options) {
     if (!(this instanceof Duplex)) return new Duplex(options);
 
     Readable.call(this, options);
+
     Writable.call(this, options);
 
     if (options && options.readable === false) this.readable = false;
@@ -5169,6 +6214,7 @@
     if (options && options.writable === false) this.writable = false;
 
     this.allowHalfOpen = true;
+
     if (options && options.allowHalfOpen === false) this.allowHalfOpen = false;
 
     this.once('end', onend);
@@ -5198,14 +6244,19 @@
     };
 
     this.needTransform = false;
+
     this.transforming = false;
+
     this.writecb = null;
+
     this.writechunk = null;
+
     this.writeencoding = null;
   }
 
   function afterTransform(stream, er, data) {
     var ts = stream._transformState;
+
     ts.transforming = false;
 
     var cb = ts.writecb;
@@ -5213,6 +6264,7 @@
     if (!cb) return stream.emit('error', new Error('no writecb in Transform class'));
 
     ts.writechunk = null;
+
     ts.writecb = null;
 
     if (data !== null && data !== undefined) stream.push(data);
@@ -5220,7 +6272,9 @@
     cb(er);
 
     var rs = stream._readableState;
+
     rs.reading = false;
+
     if (rs.needReadable || rs.length < rs.highWaterMark) {
       stream._read(rs.highWaterMark);
     }
@@ -5258,6 +6312,7 @@
 
   Transform.prototype.push = function (chunk, encoding) {
     this._transformState.needTransform = false;
+
     return Duplex.prototype.push.call(this, chunk, encoding);
   };
 
@@ -5277,11 +6332,16 @@
 
   Transform.prototype._write = function (chunk, encoding, cb) {
     var ts = this._transformState;
+
     ts.writecb = cb;
+
     ts.writechunk = chunk;
+
     ts.writeencoding = encoding;
+
     if (!ts.transforming) {
       var rs = this._readableState;
+
       if (ts.needTransform || rs.needReadable || rs.length < rs.highWaterMark) this._read(rs.highWaterMark);
     }
   };
@@ -5294,6 +6354,7 @@
 
     if (ts.writechunk !== null && ts.writecb && !ts.transforming) {
       ts.transforming = true;
+
       this._transform(ts.writechunk, ts.writeencoding, ts.afterTransform);
     } else {
       // mark that we need a transform, so that any data that comes in
@@ -5308,6 +6369,7 @@
     // if there's nothing in the write buffer, then that means
     // that nothing more will ever be provided
     var ws = stream._writableState;
+
     var ts = stream._transformState;
 
     if (ws.length) throw new Error('Calling transform done when ws.length != 0');
@@ -5370,12 +6432,15 @@
     // source gets the 'end' or 'close' events.  Only dest.end() once.
     if (!dest._isStdio && (!options || options.end !== false)) {
       source.on('end', onend);
+
       source.on('close', onclose);
     }
 
     var didOnEnd = false;
+
     function onend() {
       if (didOnEnd) return;
+
       didOnEnd = true;
 
       dest.end();
@@ -5384,6 +6449,7 @@
 
     function onclose() {
       if (didOnEnd) return;
+
       didOnEnd = true;
 
       if (typeof dest.destroy === 'function') dest.destroy();
@@ -5392,32 +6458,39 @@
     // don't leave dangling pipes when there are errors.
     function onerror(er) {
       cleanup();
+
       if (EventEmitter$2.listenerCount(this, 'error') === 0) {
         throw er; // Unhandled stream error in pipe.
       }
     }
 
     source.on('error', onerror);
+
     dest.on('error', onerror);
 
     // remove all the event listeners that were added.
     function cleanup() {
       source.removeListener('data', ondata);
+
       dest.removeListener('drain', ondrain);
 
       source.removeListener('end', onend);
+
       source.removeListener('close', onclose);
 
       source.removeListener('error', onerror);
+
       dest.removeListener('error', onerror);
 
       source.removeListener('end', cleanup);
+
       source.removeListener('close', cleanup);
 
       dest.removeListener('close', cleanup);
     }
 
     source.on('end', cleanup);
+
     source.on('close', cleanup);
 
     dest.on('close', cleanup);
@@ -5429,14 +6502,14 @@
   };
 
   var _polyfillNode_stream = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    'default': Stream,
-    Readable: Readable,
-    Writable: Writable,
     Duplex: Duplex,
-    Transform: Transform,
     PassThrough: PassThrough,
-    Stream: Stream
+    Readable: Readable,
+    Stream: Stream,
+    Transform: Transform,
+    Writable: Writable,
+    __proto__: null,
+    'default': Stream
   });
 
   var require$$0$2 = /*@__PURE__*/getAugmentedNamespace(_polyfillNode_stream);
@@ -5455,17 +6528,21 @@
     if (!(this instanceof BrowserStdout)) return new BrowserStdout(opts)
 
     opts = opts || {};
+
     WritableStream.call(this, opts);
+
     this.label = (opts.label !== undefined) ? opts.label : 'stdout';
   }
 
   BrowserStdout.prototype._write = function(chunks, encoding, cb) {
     var output = chunks.toString ? chunks.toString() : chunks;
+
     if (this.label === false) {
       console.log(output);
     } else {
       console.log(this.label+':', output);
     }
+
     nextTick$1(cb);
   };
 
@@ -5482,7 +6559,9 @@
       .split('&')
       .reduce(function (obj, pair) {
         var i = pair.indexOf('=');
+
         var key = pair.slice(0, i);
+
         var val = pair.slice(++i);
 
         // Due to how the URLSearchParams API treats spaces
@@ -5509,10 +6588,12 @@
       .replace(/(\d+)/gm, '<span class="number">$1</span>')
       .replace(
         /\bnew[ \t]+(\w+)/gm,
+
         '<span class="keyword">new</span> <span class="init">$1</span>'
       )
       .replace(
         /\b(function|new|throw|return|var|if|else)\b/gm,
+
         '<span class="keyword">$1</span>'
       );
   }
@@ -5525,6 +6606,7 @@
    */
   var highlightTags$1 = function highlightTags(name) {
     var code = document.getElementById('mocha').getElementsByTagName(name);
+
     for (var i = 0, len = code.length; i < len; ++i) {
       code[i].innerHTML = highlight(code[i].innerHTML);
     }
@@ -5572,15 +6654,19 @@
   function normalizeArray(parts, allowAboveRoot) {
     // if the path tries to go above the root, `up` ends up > 0
     var up = 0;
+
     for (var i = parts.length - 1; i >= 0; i--) {
       var last = parts[i];
+
       if (last === '.') {
         parts.splice(i, 1);
       } else if (last === '..') {
         parts.splice(i, 1);
+
         up++;
       } else if (up) {
         parts.splice(i, 1);
+
         up--;
       }
     }
@@ -5620,6 +6706,7 @@
       }
 
       resolvedPath = path + '/' + resolvedPath;
+
       resolvedAbsolute = path.charAt(0) === '/';
     }
 
@@ -5647,6 +6734,7 @@
     if (!path && !isPathAbsolute) {
       path = '.';
     }
+
     if (path && trailingSlash) {
       path += '/';
     }
@@ -5661,10 +6749,12 @@
   // posix version
   function join() {
     var paths = Array.prototype.slice.call(arguments, 0);
+
     return normalize(filter(paths, function(p, index) {
       if (typeof p !== 'string') {
         throw new TypeError('Arguments to path.join must be strings');
       }
+
       return p;
     }).join('/'));
   }
@@ -5674,36 +6764,45 @@
   // posix version
   function relative(from, to) {
     from = resolve(from).substr(1);
+
     to = resolve(to).substr(1);
 
     function trim(arr) {
       var start = 0;
+
       for (; start < arr.length; start++) {
         if (arr[start] !== '') break;
       }
 
       var end = arr.length - 1;
+
       for (; end >= 0; end--) {
         if (arr[end] !== '') break;
       }
 
       if (start > end) return [];
+
       return arr.slice(start, end - start + 1);
     }
 
     var fromParts = trim(from.split('/'));
+
     var toParts = trim(to.split('/'));
 
     var length = Math.min(fromParts.length, toParts.length);
+
     var samePartsLength = length;
+
     for (var i = 0; i < length; i++) {
       if (fromParts[i] !== toParts[i]) {
         samePartsLength = i;
+
         break;
       }
     }
 
     var outputParts = [];
+
     for (var i = samePartsLength; i < fromParts.length; i++) {
       outputParts.push('..');
     }
@@ -5736,10 +6835,12 @@
 
   function basename(path, ext) {
     var f = splitPath(path)[2];
+
     // TODO: make this comparison case-insensitive on windows?
     if (ext && f.substr(-1 * ext.length) === ext) {
       f = f.substr(0, f.length - ext.length);
     }
+
     return f;
   }
 
@@ -5748,23 +6849,26 @@
     return splitPath(path)[3];
   }
   var _polyfillNode_path = {
-    extname: extname,
     basename: basename,
-    dirname: dirname,
-    sep: sep,
     delimiter: delimiter,
-    relative: relative,
-    join: join,
+    dirname: dirname,
+    extname: extname,
     isAbsolute: isAbsolute,
+    join: join,
     normalize: normalize,
-    resolve: resolve
+    relative: relative,
+    resolve: resolve,
+    sep: sep
   };
   function filter (xs, f) {
       if (xs.filter) return xs.filter(f);
+
       var res = [];
+
       for (var i = 0; i < xs.length; i++) {
           if (f(xs[i], i, xs)) res.push(xs[i]);
       }
+
       return res;
   }
 
@@ -5773,23 +6877,24 @@
       function (str, start, len) { return str.substr(start, len) } :
       function (str, start, len) {
           if (start < 0) start = str.length + start;
+
           return str.substr(start, len);
       }
   ;
 
   var _polyfillNode_path$1 = /*#__PURE__*/Object.freeze({
     __proto__: null,
-    resolve: resolve,
-    normalize: normalize,
-    isAbsolute: isAbsolute,
-    join: join,
-    relative: relative,
-    sep: sep,
+    basename: basename,
+    'default': _polyfillNode_path,
     delimiter: delimiter,
     dirname: dirname,
-    basename: basename,
     extname: extname,
-    'default': _polyfillNode_path
+    isAbsolute: isAbsolute,
+    join: join,
+    normalize: normalize,
+    relative: relative,
+    resolve: resolve,
+    sep: sep
   });
 
   var require$$1 = /*@__PURE__*/getAugmentedNamespace(_polyfillNode_path$1);
@@ -5809,12 +6914,49 @@
   Object.defineProperty(exports, "__esModule", {
     value: true
   });
+
   exports["default"] = Diff;
 
   /*istanbul ignore end*/
   function Diff() {}
 
   Diff.prototype = {
+    /*istanbul ignore start*/
+
+    /*istanbul ignore end*/
+    addToPath: function addToPath(path, added, removed, oldPosInc) {
+      var last = path.lastComponent;
+
+      if (last && last.added === added && last.removed === removed) {
+        return {
+          lastComponent: {
+            added: added,
+            count: last.count + 1,
+            previousComponent: last.previousComponent,
+            removed: removed
+          },
+          oldPos: path.oldPos + oldPosInc
+        };
+      } else {
+        return {
+          lastComponent: {
+            added: added,
+            count: 1,
+            previousComponent: last,
+            removed: removed
+          },
+          oldPos: path.oldPos + oldPosInc
+        };
+      }
+    },
+
+    /*istanbul ignore start*/
+
+    /*istanbul ignore end*/
+    castInput: function castInput(value) {
+      return value;
+    },
+
     /*istanbul ignore start*/
 
     /*istanbul ignore end*/
@@ -5825,14 +6967,17 @@
       var
       /*istanbul ignore end*/
       options = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : {};
+
       var callback = options.callback;
 
       if (typeof options === 'function') {
         callback = options;
+
         options = {};
       }
 
       this.options = options;
+
       var self = this;
 
       function done(value) {
@@ -5840,6 +6985,7 @@
           setTimeout(function () {
             callback(undefined, value);
           }, 0);
+
           return true;
         } else {
           return value;
@@ -5848,12 +6994,18 @@
 
 
       oldString = this.castInput(oldString);
+
       newString = this.castInput(newString);
+
       oldString = this.removeEmpty(this.tokenize(oldString));
+
       newString = this.removeEmpty(this.tokenize(newString));
+
       var newLen = newString.length,
           oldLen = oldString.length;
+
       var editLength = 1;
+
       var maxEditLength = newLen + oldLen;
 
       if (options.maxEditLength) {
@@ -5865,10 +7017,12 @@
       (_options$timeout =
       /*istanbul ignore end*/
       options.timeout) !== null && _options$timeout !== void 0 ? _options$timeout : Infinity;
+
       var abortAfterTimestamp = Date.now() + maxExecutionTime;
+
       var bestPath = [{
-        oldPos: -1,
-        lastComponent: undefined
+        lastComponent: undefined,
+        oldPos: -1
       }]; // Seed editLength = 0, i.e. the content starts with the same values
 
       var newPos = this.extractCommon(bestPath[0], newString, oldString, 0);
@@ -5876,10 +7030,11 @@
       if (bestPath[0].oldPos + 1 >= oldLen && newPos + 1 >= newLen) {
         // Identity per the equality and tokenizer
         return done([{
-          value: this.join(newString),
-          count: newString.length
+          count: newString.length,
+          value: this.join(newString)
         }]);
       } // Once we hit the right edge of the edit graph on some diagonal k, we can
+
       // definitely reach the end of the edit graph in no more than k edits, so
       // there's no point in considering any moves to diagonal k+1 any more (from
       // which we're guaranteed to need at least k+1 more edits).
@@ -5908,6 +7063,7 @@
           void 0
           /*istanbul ignore end*/
           ;
+
           var removePath = bestPath[diagonalPath - 1],
               addPath = bestPath[diagonalPath + 1];
 
@@ -5921,6 +7077,7 @@
           if (addPath) {
             // what newPos will be after we do an insertion:
             var addPathNewPos = addPath.oldPos - diagonalPath;
+
             canAdd = addPath && 0 <= addPathNewPos && addPathNewPos < newLen;
           }
 
@@ -5929,8 +7086,10 @@
           if (!canAdd && !canRemove) {
             // If this path is a terminal then prune
             bestPath[diagonalPath] = undefined;
+
             continue;
           } // Select the diagonal that we want to branch from. We select the prior
+
           // path whose position in the old string is the farthest from the origin
           // and does not pass the bounds of the diff graph
           // TODO: Remove the `+ 1` here to make behavior match Myers algorithm
@@ -5963,6 +7122,7 @@
 
         editLength++;
       } // Performs the length of edit iteration. Is a bit fugly as this has to support the
+
       // sync and async mode which is never fun. Loops over execEditLength until a value
       // is produced, or until the edit length exceeds options.maxEditLength (if given),
       // in which case it will return undefined.
@@ -5994,29 +7154,11 @@
     /*istanbul ignore start*/
 
     /*istanbul ignore end*/
-    addToPath: function addToPath(path, added, removed, oldPosInc) {
-      var last = path.lastComponent;
-
-      if (last && last.added === added && last.removed === removed) {
-        return {
-          oldPos: path.oldPos + oldPosInc,
-          lastComponent: {
-            count: last.count + 1,
-            added: added,
-            removed: removed,
-            previousComponent: last.previousComponent
-          }
-        };
+    equals: function equals(left, right) {
+      if (this.options.comparator) {
+        return this.options.comparator(left, right);
       } else {
-        return {
-          oldPos: path.oldPos + oldPosInc,
-          lastComponent: {
-            count: 1,
-            added: added,
-            removed: removed,
-            previousComponent: last
-          }
-        };
+        return left === right || this.options.ignoreCase && left.toLowerCase() === right.toLowerCase();
       }
     },
 
@@ -6032,7 +7174,9 @@
 
       while (newPos + 1 < newLen && oldPos + 1 < oldLen && this.equals(newString[newPos + 1], oldString[oldPos + 1])) {
         newPos++;
+
         oldPos++;
+
         commonCount++;
       }
 
@@ -6044,18 +7188,15 @@
       }
 
       basePath.oldPos = oldPos;
+
       return newPos;
     },
 
     /*istanbul ignore start*/
 
     /*istanbul ignore end*/
-    equals: function equals(left, right) {
-      if (this.options.comparator) {
-        return this.options.comparator(left, right);
-      } else {
-        return left === right || this.options.ignoreCase && left.toLowerCase() === right.toLowerCase();
-      }
+    join: function join(chars) {
+      return chars.join('');
     },
 
     /*istanbul ignore start*/
@@ -6076,22 +7217,8 @@
     /*istanbul ignore start*/
 
     /*istanbul ignore end*/
-    castInput: function castInput(value) {
-      return value;
-    },
-
-    /*istanbul ignore start*/
-
-    /*istanbul ignore end*/
     tokenize: function tokenize(value) {
       return value.split('');
-    },
-
-    /*istanbul ignore start*/
-
-    /*istanbul ignore end*/
-    join: function join(chars) {
-      return chars.join('');
     }
   };
 
@@ -6099,16 +7226,21 @@
     // First we convert our linked list of components in reverse order to an
     // array in the right order:
     var components = [];
+
     var nextComponent;
 
     while (lastComponent) {
       components.push(lastComponent);
+
       nextComponent = lastComponent.previousComponent;
+
       delete lastComponent.previousComponent;
+
       lastComponent = nextComponent;
     }
 
     components.reverse();
+
     var componentPos = 0,
         componentLen = components.length,
         newPos = 0,
@@ -6120,10 +7252,13 @@
       if (!component.removed) {
         if (!component.added && useLongestToken) {
           var value = newString.slice(newPos, newPos + component.count);
+
           value = value.map(function (value, i) {
             var oldValue = oldString[oldPos + i];
+
             return oldValue.length > value.length ? oldValue : value;
           });
+
           component.value = diff.join(value);
         } else {
           component.value = diff.join(newString.slice(newPos, newPos + component.count));
@@ -6136,17 +7271,22 @@
         }
       } else {
         component.value = diff.join(oldString.slice(oldPos, oldPos + component.count));
+
         oldPos += component.count; // Reverse add and remove so removes are output first to match common convention
+
         // The diffing algorithm is tied to add then remove output and this is the simplest
         // route to get the desired output with minimal overhead.
 
         if (componentPos && components[componentPos - 1].added) {
           var tmp = components[componentPos - 1];
+
           components[componentPos - 1] = components[componentPos];
+
           components[componentPos] = tmp;
         }
       }
     } // Special case handle for when one terminal is ignored (i.e. whitespace).
+
     // For this case we merge the terminal into the prior string and drop the change.
     // This is only available for string mode.
 
@@ -6155,6 +7295,7 @@
 
     if (componentLen > 1 && typeof finalComponent.value === 'string' && (finalComponent.added || finalComponent.removed) && diff.equals('', finalComponent.value)) {
       components[componentLen - 2].value += finalComponent.value;
+
       components.pop();
     }
 
@@ -6290,6 +7431,7 @@
   wordDiff.equals = function (left, right) {
     if (this.options.ignoreCase) {
       left = left.toLowerCase();
+
       right = right.toLowerCase();
     }
 
@@ -6304,7 +7446,9 @@
       // If we have an empty string in the next field and we have only word chars before and after, merge
       if (!tokens[i + 1] && tokens[i + 2] && extendedWordChars.test(tokens[i]) && extendedWordChars.test(tokens[i + 2])) {
         tokens[i] += tokens[i + 2];
+
         tokens.splice(i + 1, 2);
+
         i--;
       }
     }
@@ -6323,10 +7467,12 @@
     .
     /*istanbul ignore start*/
     generateOptions)
+
     /*istanbul ignore end*/
     (options, {
       ignoreWhitespace: true
     });
+
     return wordDiff.diff(oldStr, newStr, options);
   }
 
@@ -6421,10 +7567,12 @@
     .
     /*istanbul ignore start*/
     generateOptions)
+
     /*istanbul ignore end*/
     (callback, {
       ignoreWhitespace: true
     });
+
     return lineDiff.diff(oldStr, newStr, options);
   }
 
@@ -6576,6 +7724,7 @@
         undefinedReplacement = _this$options.undefinedReplacement,
         _this$options$stringi = _this$options.stringifyReplacer,
         stringifyReplacer = _this$options$stringi === void 0 ? function (k, v)
+
     /*istanbul ignore start*/
     {
       return (
@@ -6583,6 +7732,7 @@
         typeof v === 'undefined' ? undefinedReplacement : v
       );
     } : _this$options$stringi;
+
     return typeof value === 'string' ? value : JSON.stringify(canonicalize(value, null, null, stringifyReplacer), stringifyReplacer, '  ');
   };
 
@@ -6607,6 +7757,7 @@
 
   function canonicalize(obj, stack, replacementStack, replacer, key) {
     stack = stack || [];
+
     replacementStack = replacementStack || [];
 
     if (replacer) {
@@ -6625,7 +7776,9 @@
 
     if ('[object Array]' === objectPrototypeToString.call(obj)) {
       stack.push(obj);
+
       canonicalizedObj = new Array(obj.length);
+
       replacementStack.push(canonicalizedObj);
 
       for (i = 0; i < obj.length; i += 1) {
@@ -6633,7 +7786,9 @@
       }
 
       stack.pop();
+
       replacementStack.pop();
+
       return canonicalizedObj;
     }
 
@@ -6647,7 +7802,9 @@
     /*istanbul ignore end*/
     obj) === 'object' && obj !== null) {
       stack.push(obj);
+
       canonicalizedObj = {};
+
       replacementStack.push(canonicalizedObj);
 
       var sortedKeys = [],
@@ -6664,10 +7821,12 @@
 
       for (i = 0; i < sortedKeys.length; i += 1) {
         _key = sortedKeys[i];
+
         canonicalizedObj[_key] = canonicalize(obj[_key], stack, replacementStack, replacer, _key);
       }
 
       stack.pop();
+
       replacementStack.pop();
     } else {
       canonicalizedObj = obj;
@@ -6739,6 +7898,7 @@
     var
     /*istanbul ignore end*/
     options = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
+
     var diffstr = uniDiff.split(/\r\n|[\n\v\f\r\x85]/),
         delimiters = uniDiff.match(/\r\n|[\n\v\f\r\x85]/g) || [],
         list = [],
@@ -6746,6 +7906,7 @@
 
     function parseIndex() {
       var index = {};
+
       list.push(index); // Parse diff metadata
 
       while (i < diffstr.length) {
@@ -6764,10 +7925,12 @@
 
         i++;
       } // Parse file headers if they are defined. Unified diff requires them, but
+
       // there's no technical issues to have an isolated hunk without file header
 
 
       parseFileHeader(index);
+
       parseFileHeader(index); // Parse hunks
 
       index.hunks = [];
@@ -6787,6 +7950,7 @@
         }
       }
     } // Parses the --- and +++ headers, if none are found, no lines
+
     // are consumed.
 
 
@@ -6795,7 +7959,9 @@
 
       if (fileHeader) {
         var keyPrefix = fileHeader[1] === '---' ? 'old' : 'new';
+
         var data = fileHeader[2].split('\t', 2);
+
         var fileName = data[0].replace(/\\\\/g, '\\');
 
         if (/^".*"$/.test(fileName)) {
@@ -6803,10 +7969,13 @@
         }
 
         index[keyPrefix + 'FileName'] = fileName;
+
         index[keyPrefix + 'Header'] = (data[1] || '').trim();
+
         i++;
       }
     } // Parses a hunk
+
     // This assumes that we are at the start of a hunk.
 
 
@@ -6814,14 +7983,16 @@
       var chunkHeaderIndex = i,
           chunkHeaderLine = diffstr[i++],
           chunkHeader = chunkHeaderLine.split(/@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/);
+
       var hunk = {
-        oldStart: +chunkHeader[1],
-        oldLines: typeof chunkHeader[2] === 'undefined' ? 1 : +chunkHeader[2],
-        newStart: +chunkHeader[3],
-        newLines: typeof chunkHeader[4] === 'undefined' ? 1 : +chunkHeader[4],
+        linedelimiters: [],
         lines: [],
-        linedelimiters: []
+        newLines: typeof chunkHeader[4] === 'undefined' ? 1 : +chunkHeader[4],
+        newStart: +chunkHeader[3],
+        oldLines: typeof chunkHeader[2] === 'undefined' ? 1 : +chunkHeader[2],
+        oldStart: +chunkHeader[1]
       }; // Unified Diff Format quirk: If the chunk size is 0,
+
       // the first number is one lower than one would expect.
       // https://www.artima.com/weblogs/viewpost.jsp?thread=164293
 
@@ -6847,6 +8018,7 @@
 
         if (operation === '+' || operation === '-' || operation === ' ' || operation === '\\') {
           hunk.lines.push(diffstr[i]);
+
           hunk.linedelimiters.push(delimiters[i] || '\n');
 
           if (operation === '+') {
@@ -6855,6 +8027,7 @@
             removeCount++;
           } else if (operation === ' ') {
             addCount++;
+
             removeCount++;
           }
         } else {
@@ -6901,6 +8074,7 @@
   Object.defineProperty(exports, "__esModule", {
     value: true
   });
+
   exports["default"] = _default;
 
   /*istanbul ignore end*/
@@ -6916,6 +8090,7 @@
         backwardExhausted = false,
         forwardExhausted = false,
         localOffset = 1;
+
     return function iterator() {
       if (wantForward && !forwardExhausted) {
         if (backwardExhausted) {
@@ -6923,6 +8098,7 @@
         } else {
           wantForward = false;
         } // Check if trying to fit beyond text length, and if not, check it fits
+
         // after offset location (or desired location on first iteration)
 
 
@@ -6937,6 +8113,7 @@
         if (!forwardExhausted) {
           wantForward = true;
         } // Check if trying to fit before text beginning, and if not, check it fits
+
         // before offset location
 
 
@@ -6945,8 +8122,10 @@
         }
 
         backwardExhausted = true;
+
         return iterator();
       } // We tried to fit hunk before text beginning and beyond text length, then
+
       // hunk can't fit on the text. Return undefined
 
     };
@@ -6995,6 +8174,7 @@
       .
       /*istanbul ignore start*/
       parsePatch)
+
       /*istanbul ignore end*/
       (uniDiff);
     }
@@ -7012,6 +8192,7 @@
         delimiters = source.match(/\r\n|[\n\v\f\r\x85]/g) || [],
         hunks = uniDiff.hunks,
         compareLine = options.compareLine || function (lineNumber, line, operation, patchContent)
+
     /*istanbul ignore start*/
     {
       return (
@@ -7025,6 +8206,7 @@
         offset = 0,
         removeEOFNL,
         addEOFNL;
+
     /**
      * Checks if the hunk exactly fits on the provided location
      */
@@ -7059,6 +8241,7 @@
           maxLine = lines.length - hunk.oldLines,
           localOffset = 0,
           toPos = offset + hunk.oldStart - 1;
+
       var iterator =
       /*istanbul ignore start*/
       (/*istanbul ignore end*/
@@ -7075,6 +8258,7 @@
       for (; localOffset !== undefined; localOffset = iterator()) {
         if (hunkFits(hunk, toPos + localOffset)) {
           hunk.offset = offset += localOffset;
+
           break;
         }
       }
@@ -7082,6 +8266,7 @@
       if (localOffset === undefined) {
         return false;
       } // Set lower text limit to end of the current hunk, so next ones don't try
+
       // to fit over already patched text
 
 
@@ -7107,11 +8292,15 @@
           _toPos++;
         } else if (operation === '-') {
           lines.splice(_toPos, 1);
+
           delimiters.splice(_toPos, 1);
+
           /* istanbul ignore else */
         } else if (operation === '+') {
           lines.splice(_toPos, 0, content);
+
           delimiters.splice(_toPos, 0, delimiter);
+
           _toPos++;
         } else if (operation === '\\') {
           var previousOperation = _hunk.lines[j - 1] ? _hunk.lines[j - 1][0] : null;
@@ -7129,10 +8318,12 @@
     if (removeEOFNL) {
       while (!lines[lines.length - 1]) {
         lines.pop();
+
         delimiters.pop();
       }
     } else if (addEOFNL) {
       lines.push('');
+
       delimiters.push('\n');
     }
 
@@ -7156,6 +8347,7 @@
       .
       /*istanbul ignore start*/
       parsePatch)
+
       /*istanbul ignore end*/
       (uniDiff);
     }
@@ -7175,6 +8367,7 @@
         }
 
         var updatedContent = applyPatch(data, index, options);
+
         options.patched(index, updatedContent, function (err) {
           if (err) {
             return options.complete(err);
@@ -7241,6 +8434,7 @@
     .
     /*istanbul ignore start*/
     diffLines)
+
     /*istanbul ignore end*/
     (oldStr, newStr, options);
 
@@ -7249,8 +8443,8 @@
     }
 
     diff.push({
-      value: '',
-      lines: []
+      lines: [],
+      value: ''
     }); // Append an empty value to make cleanup easier
 
     function contextLines(lines) {
@@ -7260,6 +8454,7 @@
     }
 
     var hunks = [];
+
     var oldRangeStart = 0,
         newRangeStart = 0,
         curRange = [],
@@ -7272,6 +8467,7 @@
     i) {
       var current = diff[i],
           lines = current.lines || current.value.replace(/\n$/, '').split('\n');
+
       current.lines = lines;
 
       if (current.added || current.removed) {
@@ -7282,12 +8478,16 @@
         // If we have previous context, start with that
         if (!oldRangeStart) {
           var prev = diff[i - 1];
+
           oldRangeStart = oldLine;
+
           newRangeStart = newLine;
 
           if (prev) {
             curRange = options.context > 0 ? contextLines(prev.lines.slice(-options.context)) : [];
+
             oldRangeStart -= curRange.length;
+
             newRangeStart -= curRange.length;
           }
         } // Output our changes
@@ -7305,6 +8505,7 @@
         _curRange
         /*istanbul ignore end*/
         ,
+
         /*istanbul ignore start*/
         _toConsumableArray$1(
         /*istanbul ignore end*/
@@ -7341,6 +8542,7 @@
             _curRange2
             /*istanbul ignore end*/
             ,
+
             /*istanbul ignore start*/
             _toConsumableArray$1(
             /*istanbul ignore end*/
@@ -7365,23 +8567,26 @@
             _curRange3
             /*istanbul ignore end*/
             ,
+
             /*istanbul ignore start*/
             _toConsumableArray$1(
             /*istanbul ignore end*/
             contextLines(lines.slice(0, contextSize))));
 
             var hunk = {
-              oldStart: oldRangeStart,
-              oldLines: oldLine - oldRangeStart + contextSize,
-              newStart: newRangeStart,
+              lines: curRange,
               newLines: newLine - newRangeStart + contextSize,
-              lines: curRange
+              newStart: newRangeStart,
+              oldLines: oldLine - oldRangeStart + contextSize,
+              oldStart: oldRangeStart
             };
 
             if (i >= diff.length - 2 && lines.length <= options.context) {
               // EOF is inside this hunk
               var oldEOFNewline = /\n$/.test(oldStr);
+
               var newEOFNewline = /\n$/.test(newStr);
+
               var noNlBeforeAdds = lines.length == 0 && curRange.length > hunk.oldLines;
 
               if (!oldEOFNewline && noNlBeforeAdds && oldStr.length > 0) {
@@ -7396,13 +8601,17 @@
             }
 
             hunks.push(hunk);
+
             oldRangeStart = 0;
+
             newRangeStart = 0;
+
             curRange = [];
           }
         }
 
         oldLine += lines.length;
+
         newLine += lines.length;
       }
     };
@@ -7415,11 +8624,11 @@
     }
 
     return {
-      oldFileName: oldFileName,
+      hunks: hunks,
       newFileName: newFileName,
-      oldHeader: oldHeader,
       newHeader: newHeader,
-      hunks: hunks
+      oldFileName: oldFileName,
+      oldHeader: oldHeader
     };
   }
 
@@ -7435,11 +8644,14 @@
     }
 
     ret.push('===================================================================');
+
     ret.push('--- ' + diff.oldFileName + (typeof diff.oldHeader === 'undefined' ? '' : '\t' + diff.oldHeader));
+
     ret.push('+++ ' + diff.newFileName + (typeof diff.newHeader === 'undefined' ? '' : '\t' + diff.newHeader));
 
     for (var i = 0; i < diff.hunks.length; i++) {
       var hunk = diff.hunks[i]; // Unified Diff Format quirk: If the chunk size is 0,
+
       // the first number is one lower than one would expect.
       // https://www.artima.com/weblogs/viewpost.jsp?thread=164293
 
@@ -7452,6 +8664,7 @@
       }
 
       ret.push('@@ -' + hunk.oldStart + ',' + hunk.oldLines + ' +' + hunk.newStart + ',' + hunk.newLines + ' @@');
+
       ret.push.apply(ret, hunk.lines);
     }
 
@@ -7562,8 +8775,11 @@
 
   function merge(mine, theirs, base) {
     mine = loadPatch(mine, base);
+
     theirs = loadPatch(theirs, base);
+
     var ret = {}; // For index we just let it pass through as it doesn't have any necessary meaning.
+
     // Leaving sanity checks on this to the API consumer that may know more about the
     // meaning in their own context.
 
@@ -7575,25 +8791,35 @@
       if (!fileNameChanged(mine)) {
         // No header or no change in ours, use theirs (and ours if theirs does not exist)
         ret.oldFileName = theirs.oldFileName || mine.oldFileName;
+
         ret.newFileName = theirs.newFileName || mine.newFileName;
+
         ret.oldHeader = theirs.oldHeader || mine.oldHeader;
+
         ret.newHeader = theirs.newHeader || mine.newHeader;
       } else if (!fileNameChanged(theirs)) {
         // No header or no change in theirs, use ours
         ret.oldFileName = mine.oldFileName;
+
         ret.newFileName = mine.newFileName;
+
         ret.oldHeader = mine.oldHeader;
+
         ret.newHeader = mine.newHeader;
       } else {
         // Both changed... figure it out
         ret.oldFileName = selectField(ret, mine.oldFileName, theirs.oldFileName);
+
         ret.newFileName = selectField(ret, mine.newFileName, theirs.newFileName);
+
         ret.oldHeader = selectField(ret, mine.oldHeader, theirs.oldHeader);
+
         ret.newHeader = selectField(ret, mine.newHeader, theirs.newHeader);
       }
     }
 
     ret.hunks = [];
+
     var mineIndex = 0,
         theirsIndex = 0,
         mineOffset = 0,
@@ -7610,25 +8836,33 @@
       if (hunkBefore(mineCurrent, theirsCurrent)) {
         // This patch does not overlap with any of the others, yay.
         ret.hunks.push(cloneHunk(mineCurrent, mineOffset));
+
         mineIndex++;
+
         theirsOffset += mineCurrent.newLines - mineCurrent.oldLines;
       } else if (hunkBefore(theirsCurrent, mineCurrent)) {
         // This patch does not overlap with any of the others, yay.
         ret.hunks.push(cloneHunk(theirsCurrent, theirsOffset));
+
         theirsIndex++;
+
         mineOffset += theirsCurrent.newLines - theirsCurrent.oldLines;
       } else {
         // Overlap, merge as best we can
         var mergedHunk = {
-          oldStart: Math.min(mineCurrent.oldStart, theirsCurrent.oldStart),
-          oldLines: 0,
-          newStart: Math.min(mineCurrent.newStart + mineOffset, theirsCurrent.oldStart + theirsOffset),
+          lines: [],
           newLines: 0,
-          lines: []
+          newStart: Math.min(mineCurrent.newStart + mineOffset, theirsCurrent.oldStart + theirsOffset),
+          oldLines: 0,
+          oldStart: Math.min(mineCurrent.oldStart, theirsCurrent.oldStart)
         };
+
         mergeLines(mergedHunk, mineCurrent.oldStart, mineCurrent.lines, theirsCurrent.oldStart, theirsCurrent.lines);
+
         theirsIndex++;
+
         mineIndex++;
+
         ret.hunks.push(mergedHunk);
       }
     }
@@ -7685,6 +8919,7 @@
       return mine;
     } else {
       index.conflict = true;
+
       return {
         mine: mine,
         theirs: theirs
@@ -7698,11 +8933,11 @@
 
   function cloneHunk(hunk, offset) {
     return {
-      oldStart: hunk.oldStart,
-      oldLines: hunk.oldLines,
-      newStart: hunk.newStart + offset,
+      lines: hunk.lines,
       newLines: hunk.newLines,
-      lines: hunk.lines
+      newStart: hunk.newStart + offset,
+      oldLines: hunk.oldLines,
+      oldStart: hunk.oldStart
     };
   }
 
@@ -7710,17 +8945,18 @@
     // This will generally result in a conflicted hunk, but there are cases where the context
     // is the only overlap where we can successfully merge the content here.
     var mine = {
-      offset: mineOffset,
+      index: 0,
       lines: mineLines,
-      index: 0
+      offset: mineOffset
     },
         their = {
-      offset: theirOffset,
+      index: 0,
       lines: theirLines,
-      index: 0
+      offset: theirOffset
     }; // Handle any leading content
 
     insertLeading(hunk, mine, their);
+
     insertLeading(hunk, their, mine); // Now in the overlap content. Scan through and select the best changes from each.
 
     while (mine.index < mine.lines.length && their.index < their.lines.length) {
@@ -7749,6 +8985,7 @@
         _hunk$lines
         /*istanbul ignore end*/
         ,
+
         /*istanbul ignore start*/
         _toConsumableArray(
         /*istanbul ignore end*/
@@ -7772,6 +9009,7 @@
         _hunk$lines2
         /*istanbul ignore end*/
         ,
+
         /*istanbul ignore start*/
         _toConsumableArray(
         /*istanbul ignore end*/
@@ -7785,7 +9023,9 @@
       } else if (mineCurrent === theirCurrent) {
         // Context identity
         hunk.lines.push(mineCurrent);
+
         mine.index++;
+
         their.index++;
       } else {
         // Context mismatch
@@ -7795,7 +9035,9 @@
 
 
     insertTrailing(hunk, mine);
+
     insertTrailing(hunk, their);
+
     calcLineCount(hunk);
   }
 
@@ -7834,6 +9076,7 @@
         _hunk$lines3
         /*istanbul ignore end*/
         ,
+
         /*istanbul ignore start*/
         _toConsumableArray(
         /*istanbul ignore end*/
@@ -7869,6 +9112,7 @@
         _hunk$lines4
         /*istanbul ignore end*/
         ,
+
         /*istanbul ignore start*/
         _toConsumableArray(
         /*istanbul ignore end*/
@@ -7905,6 +9149,7 @@
       _hunk$lines5
       /*istanbul ignore end*/
       ,
+
       /*istanbul ignore start*/
       _toConsumableArray(
       /*istanbul ignore end*/
@@ -7938,6 +9183,7 @@
       _hunk$lines6
       /*istanbul ignore end*/
       ,
+
       /*istanbul ignore start*/
       _toConsumableArray(
       /*istanbul ignore end*/
@@ -7949,6 +9195,7 @@
 
   function conflict(hunk, mine, their) {
     hunk.conflict = true;
+
     hunk.lines.push({
       conflict: true,
       mine: mine,
@@ -7959,7 +9206,9 @@
   function insertLeading(hunk, insert, their) {
     while (insert.offset < their.offset && insert.index < insert.lines.length) {
       var line = insert.lines[insert.index++];
+
       hunk.lines.push(line);
+
       insert.offset++;
     }
   }
@@ -7967,6 +9216,7 @@
   function insertTrailing(hunk, insert) {
     while (insert.index < insert.lines.length) {
       var line = insert.lines[insert.index++];
+
       hunk.lines.push(line);
     }
   }
@@ -7984,6 +9234,7 @@
 
       if (operation === line[0]) {
         ret.push(line);
+
         state.index++;
       } else {
         break;
@@ -8009,8 +9260,11 @@
       }
 
       contextChanges = contextChanges || change[0] !== ' ';
+
       merged.push(match);
+
       matchIndex++; // Consume any additions in the other block as a conflict to attempt
+
       // to pull in the remaining context after this
 
       if (change[0] === '+') {
@@ -8018,12 +9272,14 @@
 
         while (change[0] === '+') {
           changes.push(change);
+
           change = state.lines[++state.index];
         }
       }
 
       if (match.substr(1) === change.substr(1)) {
         changes.push(change);
+
         state.index++;
       } else {
         conflicted = true;
@@ -8043,8 +9299,8 @@
     }
 
     return {
-      merged: merged,
-      changes: changes
+      changes: changes,
+      merged: merged
     };
   }
 
@@ -8064,15 +9320,19 @@
     }
 
     state.index += delta;
+
     return true;
   }
 
   function calcOldNewLineCount(lines) {
     var oldLines = 0;
+
     var newLines = 0;
+
     lines.forEach(function (line) {
       if (typeof line !== 'string') {
         var myCount = calcOldNewLineCount(line.mine);
+
         var theirCount = calcOldNewLineCount(line.theirs);
 
         if (oldLines !== undefined) {
@@ -8100,9 +9360,10 @@
         }
       }
     });
+
     return {
-      oldLines: oldLines,
-      newLines: newLines
+      newLines: newLines,
+      oldLines: oldLines
     };
   }
 
@@ -8119,7 +9380,7 @@
 
   function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i] != null ? arguments[i] : {}; if (i % 2) { ownKeys(Object(source), true).forEach(function (key) { _defineProperty(target, key, source[key]); }); } else if (Object.getOwnPropertyDescriptors) { Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)); } else { ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } } return target; }
 
-  function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+  function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { configurable: true, enumerable: true, value: value, writable: true }); } else { obj[key] = value; } return obj; }
 
   /*istanbul ignore end*/
   function reversePatch(structuredPatch) {
@@ -8130,18 +9391,11 @@
     return (
       /*istanbul ignore start*/
       _objectSpread(_objectSpread({},
+
       /*istanbul ignore end*/
       structuredPatch), {}, {
-        oldFileName: structuredPatch.newFileName,
-        oldHeader: structuredPatch.newHeader,
-        newFileName: structuredPatch.oldFileName,
-        newHeader: structuredPatch.oldHeader,
         hunks: structuredPatch.hunks.map(function (hunk) {
           return {
-            oldLines: hunk.newLines,
-            oldStart: hunk.newStart,
-            newLines: hunk.oldLines,
-            newStart: hunk.oldStart,
             linedelimiters: hunk.linedelimiters,
             lines: hunk.lines.map(function (l) {
               if (l.startsWith('-')) {
@@ -8163,9 +9417,17 @@
               }
 
               return l;
-            })
+            }),
+            newLines: hunk.oldLines,
+            newStart: hunk.oldStart,
+            oldLines: hunk.newLines,
+            oldStart: hunk.newStart
           };
-        })
+        }),
+        newFileName: structuredPatch.oldFileName,
+        newHeader: structuredPatch.oldHeader,
+        oldFileName: structuredPatch.newFileName,
+        oldHeader: structuredPatch.newHeader
       })
     );
   }
@@ -8239,10 +9501,15 @@
 
   function escapeHTML(s) {
     var n = s;
+
     n = n.replace(/&/g, '&amp;');
+
     n = n.replace(/</g, '&lt;');
+
     n = n.replace(/>/g, '&gt;');
+
     n = n.replace(/"/g, '&quot;');
+
     return n;
   }
 
@@ -8253,132 +9520,154 @@
   Object.defineProperty(exports, "__esModule", {
     value: true
   });
+
   Object.defineProperty(exports, "Diff", {
     enumerable: true,
     get: function get() {
       return _base["default"];
     }
   });
+
   Object.defineProperty(exports, "diffChars", {
     enumerable: true,
     get: function get() {
       return _character.diffChars;
     }
   });
+
   Object.defineProperty(exports, "diffWords", {
     enumerable: true,
     get: function get() {
       return _word.diffWords;
     }
   });
+
   Object.defineProperty(exports, "diffWordsWithSpace", {
     enumerable: true,
     get: function get() {
       return _word.diffWordsWithSpace;
     }
   });
+
   Object.defineProperty(exports, "diffLines", {
     enumerable: true,
     get: function get() {
       return _line.diffLines;
     }
   });
+
   Object.defineProperty(exports, "diffTrimmedLines", {
     enumerable: true,
     get: function get() {
       return _line.diffTrimmedLines;
     }
   });
+
   Object.defineProperty(exports, "diffSentences", {
     enumerable: true,
     get: function get() {
       return _sentence.diffSentences;
     }
   });
+
   Object.defineProperty(exports, "diffCss", {
     enumerable: true,
     get: function get() {
       return _css.diffCss;
     }
   });
+
   Object.defineProperty(exports, "diffJson", {
     enumerable: true,
     get: function get() {
       return _json.diffJson;
     }
   });
+
   Object.defineProperty(exports, "canonicalize", {
     enumerable: true,
     get: function get() {
       return _json.canonicalize;
     }
   });
+
   Object.defineProperty(exports, "diffArrays", {
     enumerable: true,
     get: function get() {
       return _array.diffArrays;
     }
   });
+
   Object.defineProperty(exports, "applyPatch", {
     enumerable: true,
     get: function get() {
       return _apply.applyPatch;
     }
   });
+
   Object.defineProperty(exports, "applyPatches", {
     enumerable: true,
     get: function get() {
       return _apply.applyPatches;
     }
   });
+
   Object.defineProperty(exports, "parsePatch", {
     enumerable: true,
     get: function get() {
       return _parse.parsePatch;
     }
   });
+
   Object.defineProperty(exports, "merge", {
     enumerable: true,
     get: function get() {
       return _merge.merge;
     }
   });
+
   Object.defineProperty(exports, "reversePatch", {
     enumerable: true,
     get: function get() {
       return _reverse.reversePatch;
     }
   });
+
   Object.defineProperty(exports, "structuredPatch", {
     enumerable: true,
     get: function get() {
       return _create.structuredPatch;
     }
   });
+
   Object.defineProperty(exports, "createTwoFilesPatch", {
     enumerable: true,
     get: function get() {
       return _create.createTwoFilesPatch;
     }
   });
+
   Object.defineProperty(exports, "createPatch", {
     enumerable: true,
     get: function get() {
       return _create.createPatch;
     }
   });
+
   Object.defineProperty(exports, "formatPatch", {
     enumerable: true,
     get: function get() {
       return _create.formatPatch;
     }
   });
+
   Object.defineProperty(exports, "convertChangesToDMP", {
     enumerable: true,
     get: function get() {
       return _dmp.convertChangesToDMP;
     }
   });
+
   Object.defineProperty(exports, "convertChangesToXML", {
     enumerable: true,
     get: function get() {
@@ -8390,6 +9679,7 @@
   var
   /*istanbul ignore start*/
   _base = _interopRequireDefault(base)
+
   /*istanbul ignore end*/
   ;
 
@@ -8510,12 +9800,15 @@
 
   var ms$1 = function (val, options) {
     options = options || {};
+
     var type = typeof val;
+
     if (type === 'string' && val.length > 0) {
       return parse$1(val);
     } else if (type === 'number' && isFinite(val)) {
       return options.long ? fmtLong$1(val) : fmtShort$1(val);
     }
+
     throw new Error(
       'val is not a non-empty string or a valid number. val=' +
         JSON.stringify(val)
@@ -8532,17 +9825,23 @@
 
   function parse$1(str) {
     str = String(str);
+
     if (str.length > 100) {
       return;
     }
+
     var match = /^(-?(?:\d+)?\.?\d+) *(milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|years?|yrs?|y)?$/i.exec(
       str
     );
+
     if (!match) {
       return;
     }
+
     var n = parseFloat(match[1]);
+
     var type = (match[2] || 'ms').toLowerCase();
+
     switch (type) {
       case 'years':
       case 'year':
@@ -8550,38 +9849,45 @@
       case 'yr':
       case 'y':
         return n * y$1;
+
       case 'weeks':
       case 'week':
       case 'w':
         return n * w$1;
+
       case 'days':
       case 'day':
       case 'd':
         return n * d$1;
+
       case 'hours':
       case 'hour':
       case 'hrs':
       case 'hr':
       case 'h':
         return n * h$1;
+
       case 'minutes':
       case 'minute':
       case 'mins':
       case 'min':
       case 'm':
         return n * m$1;
+
       case 'seconds':
       case 'second':
       case 'secs':
       case 'sec':
       case 's':
         return n * s$1;
+
       case 'milliseconds':
       case 'millisecond':
       case 'msecs':
       case 'msec':
       case 'ms':
         return n;
+
       default:
         return undefined;
     }
@@ -8597,18 +9903,23 @@
 
   function fmtShort$1(ms) {
     var msAbs = Math.abs(ms);
+
     if (msAbs >= d$1) {
       return Math.round(ms / d$1) + 'd';
     }
+
     if (msAbs >= h$1) {
       return Math.round(ms / h$1) + 'h';
     }
+
     if (msAbs >= m$1) {
       return Math.round(ms / m$1) + 'm';
     }
+
     if (msAbs >= s$1) {
       return Math.round(ms / s$1) + 's';
     }
+
     return ms + 'ms';
   }
 
@@ -8622,18 +9933,23 @@
 
   function fmtLong$1(ms) {
     var msAbs = Math.abs(ms);
+
     if (msAbs >= d$1) {
       return plural$1(ms, msAbs, d$1, 'day');
     }
+
     if (msAbs >= h$1) {
       return plural$1(ms, msAbs, h$1, 'hour');
     }
+
     if (msAbs >= m$1) {
       return plural$1(ms, msAbs, m$1, 'minute');
     }
+
     if (msAbs >= s$1) {
       return plural$1(ms, msAbs, s$1, 'second');
     }
+
     return ms + ' ms';
   }
 
@@ -8643,6 +9959,7 @@
 
   function plural$1(ms, msAbs, n, name) {
     var isPlural = msAbs >= n * 1.5;
+
     return Math.round(ms / n) + ' ' + name + (isPlural ? 's' : '');
   }
 
@@ -8652,13 +9969,17 @@
   var inited = false;
   function init () {
     inited = true;
+
     var code = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
     for (var i = 0, len = code.length; i < len; ++i) {
       lookup[i] = code[i];
+
       revLookup[code.charCodeAt(i)] = i;
     }
 
     revLookup['-'.charCodeAt(0)] = 62;
+
     revLookup['_'.charCodeAt(0)] = 63;
   }
 
@@ -8666,7 +9987,9 @@
     if (!inited) {
       init();
     }
+
     var i, j, l, tmp, placeHolders, arr;
+
     var len = b64.length;
 
     if (len % 4 > 0) {
@@ -8690,17 +10013,23 @@
 
     for (i = 0, j = 0; i < l; i += 4, j += 3) {
       tmp = (revLookup[b64.charCodeAt(i)] << 18) | (revLookup[b64.charCodeAt(i + 1)] << 12) | (revLookup[b64.charCodeAt(i + 2)] << 6) | revLookup[b64.charCodeAt(i + 3)];
+
       arr[L++] = (tmp >> 16) & 0xFF;
+
       arr[L++] = (tmp >> 8) & 0xFF;
+
       arr[L++] = tmp & 0xFF;
     }
 
     if (placeHolders === 2) {
       tmp = (revLookup[b64.charCodeAt(i)] << 2) | (revLookup[b64.charCodeAt(i + 1)] >> 4);
+
       arr[L++] = tmp & 0xFF;
     } else if (placeHolders === 1) {
       tmp = (revLookup[b64.charCodeAt(i)] << 10) | (revLookup[b64.charCodeAt(i + 1)] << 4) | (revLookup[b64.charCodeAt(i + 2)] >> 2);
+
       arr[L++] = (tmp >> 8) & 0xFF;
+
       arr[L++] = tmp & 0xFF;
     }
 
@@ -8713,11 +10042,15 @@
 
   function encodeChunk (uint8, start, end) {
     var tmp;
+
     var output = [];
+
     for (var i = start; i < end; i += 3) {
       tmp = (uint8[i] << 16) + (uint8[i + 1] << 8) + (uint8[i + 2]);
+
       output.push(tripletToBase64(tmp));
     }
+
     return output.join('')
   }
 
@@ -8725,11 +10058,17 @@
     if (!inited) {
       init();
     }
+
     var tmp;
+
     var len = uint8.length;
+
     var extraBytes = len % 3; // if we have 1 byte left, pad 2 bytes
+
     var output = '';
+
     var parts = [];
+
     var maxChunkLength = 16383; // must be multiple of 3
 
     // go through the array every three bytes, we'll deal with trailing stuff later
@@ -8740,14 +10079,21 @@
     // pad the end with zeros, but make sure to not forget the extra bytes
     if (extraBytes === 1) {
       tmp = uint8[len - 1];
+
       output += lookup[tmp >> 2];
+
       output += lookup[(tmp << 4) & 0x3F];
+
       output += '==';
     } else if (extraBytes === 2) {
       tmp = (uint8[len - 2] << 8) + (uint8[len - 1]);
+
       output += lookup[tmp >> 10];
+
       output += lookup[(tmp >> 4) & 0x3F];
+
       output += lookup[(tmp << 2) & 0x3F];
+
       output += '=';
     }
 
@@ -8758,24 +10104,37 @@
 
   function read (buffer, offset, isLE, mLen, nBytes) {
     var e, m;
+
     var eLen = nBytes * 8 - mLen - 1;
+
     var eMax = (1 << eLen) - 1;
+
     var eBias = eMax >> 1;
+
     var nBits = -7;
+
     var i = isLE ? (nBytes - 1) : 0;
+
     var d = isLE ? -1 : 1;
+
     var s = buffer[offset + i];
 
     i += d;
 
     e = s & ((1 << (-nBits)) - 1);
+
     s >>= (-nBits);
+
     nBits += eLen;
+
     for (; nBits > 0; e = e * 256 + buffer[offset + i], i += d, nBits -= 8) {}
 
     m = e & ((1 << (-nBits)) - 1);
+
     e >>= (-nBits);
+
     nBits += mLen;
+
     for (; nBits > 0; m = m * 256 + buffer[offset + i], i += d, nBits -= 8) {}
 
     if (e === 0) {
@@ -8784,50 +10143,68 @@
       return m ? NaN : ((s ? -1 : 1) * Infinity)
     } else {
       m = m + Math.pow(2, mLen);
+
       e = e - eBias;
     }
+
     return (s ? -1 : 1) * m * Math.pow(2, e - mLen)
   }
 
   function write (buffer, value, offset, isLE, mLen, nBytes) {
     var e, m, c;
+
     var eLen = nBytes * 8 - mLen - 1;
+
     var eMax = (1 << eLen) - 1;
+
     var eBias = eMax >> 1;
+
     var rt = (mLen === 23 ? Math.pow(2, -24) - Math.pow(2, -77) : 0);
+
     var i = isLE ? 0 : (nBytes - 1);
+
     var d = isLE ? 1 : -1;
+
     var s = value < 0 || (value === 0 && 1 / value < 0) ? 1 : 0;
 
     value = Math.abs(value);
 
     if (isNaN(value) || value === Infinity) {
       m = isNaN(value) ? 1 : 0;
+
       e = eMax;
     } else {
       e = Math.floor(Math.log(value) / Math.LN2);
+
       if (value * (c = Math.pow(2, -e)) < 1) {
         e--;
+
         c *= 2;
       }
+
       if (e + eBias >= 1) {
         value += rt / c;
       } else {
         value += rt * Math.pow(2, 1 - eBias);
       }
+
       if (value * c >= 2) {
         e++;
+
         c /= 2;
       }
 
       if (e + eBias >= eMax) {
         m = 0;
+
         e = eMax;
       } else if (e + eBias >= 1) {
         m = (value * c - 1) * Math.pow(2, mLen);
+
         e = e + eBias;
       } else {
         m = value * Math.pow(2, eBias - 1) * Math.pow(2, mLen);
+
         e = 0;
       }
     }
@@ -8835,7 +10212,9 @@
     for (; mLen >= 8; buffer[offset + i] = m & 0xff, i += d, m /= 256, mLen -= 8) {}
 
     e = (e << mLen) | m;
+
     eLen += mLen;
+
     for (; eLen > 0; buffer[offset + i] = e & 0xff, i += d, e /= 256, eLen -= 8) {}
 
     buffer[offset + i - d] |= s * 128;
@@ -8892,15 +10271,18 @@
     if (kMaxLength() < length) {
       throw new RangeError('Invalid typed array length')
     }
+
     if (Buffer.TYPED_ARRAY_SUPPORT) {
       // Return an augmented `Uint8Array` instance, for best performance
       that = new Uint8Array(length);
+
       that.__proto__ = Buffer.prototype;
     } else {
       // Fallback: Return an object instance of the Buffer class
       if (that === null) {
         that = new Buffer(length);
       }
+
       that.length = length;
     }
 
@@ -8929,8 +10311,10 @@
           'If encoding is specified then the first argument must be a string'
         )
       }
+
       return allocUnsafe(this, arg)
     }
+
     return from(this, arg, encodingOrOffset, length)
   }
 
@@ -8939,6 +10323,7 @@
   // TODO: Legacy, not needed anymore. Remove in next major version.
   Buffer._augment = function (arr) {
     arr.__proto__ = Buffer.prototype;
+
     return arr
   };
 
@@ -8972,7 +10357,9 @@
 
   if (Buffer.TYPED_ARRAY_SUPPORT) {
     Buffer.prototype.__proto__ = Uint8Array.prototype;
+
     Buffer.__proto__ = Uint8Array;
+
     if (typeof Symbol !== 'undefined' && Symbol.species &&
         Buffer[Symbol.species] === Buffer) ;
   }
@@ -8987,17 +10374,21 @@
 
   function alloc (that, size, fill, encoding) {
     assertSize(size);
+
     if (size <= 0) {
       return createBuffer(that, size)
     }
+
     if (fill !== undefined) {
       // Only pay attention to encoding if it's a string. This
       // prevents accidentally sending in a number that would
       // be interpretted as a start offset.
       return typeof encoding === 'string'
         ? createBuffer(that, size).fill(fill, encoding)
+
         : createBuffer(that, size).fill(fill)
     }
+
     return createBuffer(that, size)
   }
 
@@ -9011,12 +10402,15 @@
 
   function allocUnsafe (that, size) {
     assertSize(size);
+
     that = createBuffer(that, size < 0 ? 0 : checked(size) | 0);
+
     if (!Buffer.TYPED_ARRAY_SUPPORT) {
       for (var i = 0; i < size; ++i) {
         that[i] = 0;
       }
     }
+
     return that
   }
 
@@ -9043,6 +10437,7 @@
     }
 
     var length = byteLength(string, encoding) | 0;
+
     that = createBuffer(that, length);
 
     var actual = that.write(string, encoding);
@@ -9059,10 +10454,13 @@
 
   function fromArrayLike (that, array) {
     var length = array.length < 0 ? 0 : checked(array.length) | 0;
+
     that = createBuffer(that, length);
+
     for (var i = 0; i < length; i += 1) {
       that[i] = array[i] & 255;
     }
+
     return that
   }
 
@@ -9088,17 +10486,20 @@
     if (Buffer.TYPED_ARRAY_SUPPORT) {
       // Return an augmented `Uint8Array` instance, for best performance
       that = array;
+
       that.__proto__ = Buffer.prototype;
     } else {
       // Fallback: Return an object instance of the Buffer class
       that = fromArrayLike(that, array);
     }
+
     return that
   }
 
   function fromObject (that, obj) {
     if (internalIsBuffer(obj)) {
       var len = checked(obj.length) | 0;
+
       that = createBuffer(that, len);
 
       if (that.length === 0) {
@@ -9106,6 +10507,7 @@
       }
 
       obj.copy(that, 0, 0, len);
+
       return that
     }
 
@@ -9115,6 +10517,7 @@
         if (typeof obj.length !== 'number' || isnan(obj.length)) {
           return createBuffer(that, 0)
         }
+
         return fromArrayLike(that, obj)
       }
 
@@ -9133,6 +10536,7 @@
       throw new RangeError('Attempt to allocate Buffer larger than maximum ' +
                            'size: 0x' + kMaxLength().toString(16) + ' bytes')
     }
+
     return length | 0
   }
   Buffer.isBuffer = isBuffer;
@@ -9148,12 +10552,15 @@
     if (a === b) return 0
 
     var x = a.length;
+
     var y = b.length;
 
     for (var i = 0, len = Math.min(x, y); i < len; ++i) {
       if (a[i] !== b[i]) {
         x = a[i];
+
         y = b[i];
+
         break
       }
     }
@@ -9192,23 +10599,31 @@
     }
 
     var i;
+
     if (length === undefined) {
       length = 0;
+
       for (i = 0; i < list.length; ++i) {
         length += list[i].length;
       }
     }
 
     var buffer = Buffer.allocUnsafe(length);
+
     var pos = 0;
+
     for (i = 0; i < list.length; ++i) {
       var buf = list[i];
+
       if (!internalIsBuffer(buf)) {
         throw new TypeError('"list" argument must be an Array of Buffers')
       }
+
       buf.copy(buffer, pos);
+
       pos += buf.length;
     }
+
     return buffer
   };
 
@@ -9216,19 +10631,23 @@
     if (internalIsBuffer(string)) {
       return string.length
     }
+
     if (typeof ArrayBuffer !== 'undefined' && typeof ArrayBuffer.isView === 'function' &&
         (ArrayBuffer.isView(string) || string instanceof ArrayBuffer)) {
       return string.byteLength
     }
+
     if (typeof string !== 'string') {
       string = '' + string;
     }
 
     var len = string.length;
+
     if (len === 0) return 0
 
     // Use a for loop to avoid recursion
     var loweredCase = false;
+
     for (;;) {
       switch (encoding) {
         case 'ascii':
@@ -9251,6 +10670,7 @@
         default:
           if (loweredCase) return utf8ToBytes(string).length // assume utf8
           encoding = ('' + encoding).toLowerCase();
+
           loweredCase = true;
       }
     }
@@ -9270,6 +10690,7 @@
     if (start === undefined || start < 0) {
       start = 0;
     }
+
     // Return early if start > this.length. Done here to prevent potential uint32
     // coercion fail below.
     if (start > this.length) {
@@ -9286,6 +10707,7 @@
 
     // Force coersion to uint32. This will also coerce falsey/NaN values to 0.
     end >>>= 0;
+
     start >>>= 0;
 
     if (end <= start) {
@@ -9321,7 +10743,9 @@
 
         default:
           if (loweredCase) throw new TypeError('Unknown encoding: ' + encoding)
+
           encoding = (encoding + '').toLowerCase();
+
           loweredCase = true;
       }
     }
@@ -9333,67 +10757,89 @@
 
   function swap (b, n, m) {
     var i = b[n];
+
     b[n] = b[m];
+
     b[m] = i;
   }
 
   Buffer.prototype.swap16 = function swap16 () {
     var len = this.length;
+
     if (len % 2 !== 0) {
       throw new RangeError('Buffer size must be a multiple of 16-bits')
     }
+
     for (var i = 0; i < len; i += 2) {
       swap(this, i, i + 1);
     }
+
     return this
   };
 
   Buffer.prototype.swap32 = function swap32 () {
     var len = this.length;
+
     if (len % 4 !== 0) {
       throw new RangeError('Buffer size must be a multiple of 32-bits')
     }
+
     for (var i = 0; i < len; i += 4) {
       swap(this, i, i + 3);
+
       swap(this, i + 1, i + 2);
     }
+
     return this
   };
 
   Buffer.prototype.swap64 = function swap64 () {
     var len = this.length;
+
     if (len % 8 !== 0) {
       throw new RangeError('Buffer size must be a multiple of 64-bits')
     }
+
     for (var i = 0; i < len; i += 8) {
       swap(this, i, i + 7);
+
       swap(this, i + 1, i + 6);
+
       swap(this, i + 2, i + 5);
+
       swap(this, i + 3, i + 4);
     }
+
     return this
   };
 
   Buffer.prototype.toString = function toString () {
     var length = this.length | 0;
+
     if (length === 0) return ''
     if (arguments.length === 0) return utf8Slice(this, 0, length)
+
     return slowToString.apply(this, arguments)
   };
 
   Buffer.prototype.equals = function equals (b) {
     if (!internalIsBuffer(b)) throw new TypeError('Argument must be a Buffer')
+
     if (this === b) return true
     return Buffer.compare(this, b) === 0
   };
 
   Buffer.prototype.inspect = function inspect () {
     var str = '';
+
     var max = INSPECT_MAX_BYTES;
+
     if (this.length > 0) {
       str = this.toString('hex', 0, max).match(/.{2}/g).join(' ');
+
       if (this.length > max) str += ' ... ';
     }
+
     return '<Buffer ' + str + '>'
   };
 
@@ -9405,12 +10851,15 @@
     if (start === undefined) {
       start = 0;
     }
+
     if (end === undefined) {
       end = target ? target.length : 0;
     }
+
     if (thisStart === undefined) {
       thisStart = 0;
     }
+
     if (thisEnd === undefined) {
       thisEnd = this.length;
     }
@@ -9422,31 +10871,41 @@
     if (thisStart >= thisEnd && start >= end) {
       return 0
     }
+
     if (thisStart >= thisEnd) {
       return -1
     }
+
     if (start >= end) {
       return 1
     }
 
     start >>>= 0;
+
     end >>>= 0;
+
     thisStart >>>= 0;
+
     thisEnd >>>= 0;
 
     if (this === target) return 0
 
     var x = thisEnd - thisStart;
+
     var y = end - start;
+
     var len = Math.min(x, y);
 
     var thisCopy = this.slice(thisStart, thisEnd);
+
     var targetCopy = target.slice(start, end);
 
     for (var i = 0; i < len; ++i) {
       if (thisCopy[i] !== targetCopy[i]) {
         x = thisCopy[i];
+
         y = targetCopy[i];
+
         break
       }
     }
@@ -9472,13 +10931,16 @@
     // Normalize byteOffset
     if (typeof byteOffset === 'string') {
       encoding = byteOffset;
+
       byteOffset = 0;
     } else if (byteOffset > 0x7fffffff) {
       byteOffset = 0x7fffffff;
     } else if (byteOffset < -0x80000000) {
       byteOffset = -0x80000000;
     }
+
     byteOffset = +byteOffset;  // Coerce to Number.
+
     if (isNaN(byteOffset)) {
       // byteOffset: it it's undefined, null, NaN, "foo", etc, search whole buffer
       byteOffset = dir ? 0 : (buffer.length - 1);
@@ -9486,11 +10948,13 @@
 
     // Normalize byteOffset: negative offsets start from the end of the buffer
     if (byteOffset < 0) byteOffset = buffer.length + byteOffset;
+
     if (byteOffset >= buffer.length) {
       if (dir) return -1
       else byteOffset = buffer.length - 1;
     } else if (byteOffset < 0) {
       if (dir) byteOffset = 0;
+
       else return -1
     }
 
@@ -9505,9 +10969,11 @@
       if (val.length === 0) {
         return -1
       }
+
       return arrayIndexOf(buffer, val, byteOffset, encoding, dir)
     } else if (typeof val === 'number') {
       val = val & 0xFF; // Search for a byte value [0-255]
+
       if (Buffer.TYPED_ARRAY_SUPPORT &&
           typeof Uint8Array.prototype.indexOf === 'function') {
         if (dir) {
@@ -9516,6 +10982,7 @@
           return Uint8Array.prototype.lastIndexOf.call(buffer, val, byteOffset)
         }
       }
+
       return arrayIndexOf(buffer, [ val ], byteOffset, encoding, dir)
     }
 
@@ -9524,19 +10991,26 @@
 
   function arrayIndexOf (arr, val, byteOffset, encoding, dir) {
     var indexSize = 1;
+
     var arrLength = arr.length;
+
     var valLength = val.length;
 
     if (encoding !== undefined) {
       encoding = String(encoding).toLowerCase();
+
       if (encoding === 'ucs2' || encoding === 'ucs-2' ||
           encoding === 'utf16le' || encoding === 'utf-16le') {
         if (arr.length < 2 || val.length < 2) {
           return -1
         }
+
         indexSize = 2;
+
         arrLength /= 2;
+
         valLength /= 2;
+
         byteOffset /= 2;
       }
     }
@@ -9550,27 +11024,35 @@
     }
 
     var i;
+
     if (dir) {
       var foundIndex = -1;
+
       for (i = byteOffset; i < arrLength; i++) {
         if (read(arr, i) === read(val, foundIndex === -1 ? 0 : i - foundIndex)) {
           if (foundIndex === -1) foundIndex = i;
+
           if (i - foundIndex + 1 === valLength) return foundIndex * indexSize
         } else {
           if (foundIndex !== -1) i -= i - foundIndex;
+
           foundIndex = -1;
         }
       }
     } else {
       if (byteOffset + valLength > arrLength) byteOffset = arrLength - valLength;
+
       for (i = byteOffset; i >= 0; i--) {
         var found = true;
+
         for (var j = 0; j < valLength; j++) {
           if (read(arr, i + j) !== read(val, j)) {
             found = false;
+
             break
           }
         }
+
         if (found) return i
       }
     }
@@ -9592,11 +11074,14 @@
 
   function hexWrite (buf, string, offset, length) {
     offset = Number(offset) || 0;
+
     var remaining = buf.length - offset;
+
     if (!length) {
       length = remaining;
     } else {
       length = Number(length);
+
       if (length > remaining) {
         length = remaining;
       }
@@ -9604,16 +11089,20 @@
 
     // must be an even number of digits
     var strLen = string.length;
+
     if (strLen % 2 !== 0) throw new TypeError('Invalid hex string')
 
     if (length > strLen / 2) {
       length = strLen / 2;
     }
+
     for (var i = 0; i < length; ++i) {
       var parsed = parseInt(string.substr(i * 2, 2), 16);
+
       if (isNaN(parsed)) return i
       buf[offset + i] = parsed;
     }
+
     return i
   }
 
@@ -9641,23 +11130,33 @@
     // Buffer#write(string)
     if (offset === undefined) {
       encoding = 'utf8';
+
       length = this.length;
+
       offset = 0;
+
     // Buffer#write(string, encoding)
     } else if (length === undefined && typeof offset === 'string') {
       encoding = offset;
+
       length = this.length;
+
       offset = 0;
+
     // Buffer#write(string, offset[, length][, encoding])
     } else if (isFinite(offset)) {
       offset = offset | 0;
+
       if (isFinite(length)) {
         length = length | 0;
+
         if (encoding === undefined) encoding = 'utf8';
       } else {
         encoding = length;
+
         length = undefined;
       }
+
     // legacy write(string, encoding, offset, length) - remove in v0.13
     } else {
       throw new Error(
@@ -9666,6 +11165,7 @@
     }
 
     var remaining = this.length - offset;
+
     if (length === undefined || length > remaining) length = remaining;
 
     if ((string.length > 0 && (length < 0 || offset < 0)) || offset > this.length) {
@@ -9675,6 +11175,7 @@
     if (!encoding) encoding = 'utf8';
 
     var loweredCase = false;
+
     for (;;) {
       switch (encoding) {
         case 'hex':
@@ -9703,7 +11204,9 @@
 
         default:
           if (loweredCase) throw new TypeError('Unknown encoding: ' + encoding)
+
           encoding = ('' + encoding).toLowerCase();
+
           loweredCase = true;
       }
     }
@@ -9711,8 +11214,8 @@
 
   Buffer.prototype.toJSON = function toJSON () {
     return {
-      type: 'Buffer',
-      data: Array.prototype.slice.call(this._arr || this, 0)
+      data: Array.prototype.slice.call(this._arr || this, 0),
+      type: 'Buffer'
     }
   };
 
@@ -9726,12 +11229,16 @@
 
   function utf8Slice (buf, start, end) {
     end = Math.min(buf.length, end);
+
     var res = [];
 
     var i = start;
+
     while (i < end) {
       var firstByte = buf[i];
+
       var codePoint = null;
+
       var bytesPerSequence = (firstByte > 0xEF) ? 4
         : (firstByte > 0xDF) ? 3
         : (firstByte > 0xBF) ? 2
@@ -9745,32 +11252,44 @@
             if (firstByte < 0x80) {
               codePoint = firstByte;
             }
+
             break
           case 2:
             secondByte = buf[i + 1];
+
             if ((secondByte & 0xC0) === 0x80) {
               tempCodePoint = (firstByte & 0x1F) << 0x6 | (secondByte & 0x3F);
+
               if (tempCodePoint > 0x7F) {
                 codePoint = tempCodePoint;
               }
             }
+
             break
           case 3:
             secondByte = buf[i + 1];
+
             thirdByte = buf[i + 2];
+
             if ((secondByte & 0xC0) === 0x80 && (thirdByte & 0xC0) === 0x80) {
               tempCodePoint = (firstByte & 0xF) << 0xC | (secondByte & 0x3F) << 0x6 | (thirdByte & 0x3F);
+
               if (tempCodePoint > 0x7FF && (tempCodePoint < 0xD800 || tempCodePoint > 0xDFFF)) {
                 codePoint = tempCodePoint;
               }
             }
+
             break
           case 4:
             secondByte = buf[i + 1];
+
             thirdByte = buf[i + 2];
+
             fourthByte = buf[i + 3];
+
             if ((secondByte & 0xC0) === 0x80 && (thirdByte & 0xC0) === 0x80 && (fourthByte & 0xC0) === 0x80) {
               tempCodePoint = (firstByte & 0xF) << 0x12 | (secondByte & 0x3F) << 0xC | (thirdByte & 0x3F) << 0x6 | (fourthByte & 0x3F);
+
               if (tempCodePoint > 0xFFFF && tempCodePoint < 0x110000) {
                 codePoint = tempCodePoint;
               }
@@ -9782,15 +11301,19 @@
         // we did not generate a valid codePoint so insert a
         // replacement char (U+FFFD) and advance only 1 byte
         codePoint = 0xFFFD;
+
         bytesPerSequence = 1;
       } else if (codePoint > 0xFFFF) {
         // encode to utf16 (surrogate pair dance)
         codePoint -= 0x10000;
+
         res.push(codePoint >>> 10 & 0x3FF | 0xD800);
+
         codePoint = 0xDC00 | codePoint & 0x3FF;
       }
 
       res.push(codePoint);
+
       i += bytesPerSequence;
     }
 
@@ -9804,39 +11327,48 @@
 
   function decodeCodePointsArray (codePoints) {
     var len = codePoints.length;
+
     if (len <= MAX_ARGUMENTS_LENGTH) {
       return String.fromCharCode.apply(String, codePoints) // avoid extra slice()
     }
 
     // Decode in chunks to avoid "call stack size exceeded".
     var res = '';
+
     var i = 0;
+
     while (i < len) {
       res += String.fromCharCode.apply(
         String,
+
         codePoints.slice(i, i += MAX_ARGUMENTS_LENGTH)
       );
     }
+
     return res
   }
 
   function asciiSlice (buf, start, end) {
     var ret = '';
+
     end = Math.min(buf.length, end);
 
     for (var i = start; i < end; ++i) {
       ret += String.fromCharCode(buf[i] & 0x7F);
     }
+
     return ret
   }
 
   function latin1Slice (buf, start, end) {
     var ret = '';
+
     end = Math.min(buf.length, end);
 
     for (var i = start; i < end; ++i) {
       ret += String.fromCharCode(buf[i]);
     }
+
     return ret
   }
 
@@ -9844,31 +11376,40 @@
     var len = buf.length;
 
     if (!start || start < 0) start = 0;
+
     if (!end || end < 0 || end > len) end = len;
 
     var out = '';
+
     for (var i = start; i < end; ++i) {
       out += toHex(buf[i]);
     }
+
     return out
   }
 
   function utf16leSlice (buf, start, end) {
     var bytes = buf.slice(start, end);
+
     var res = '';
+
     for (var i = 0; i < bytes.length; i += 2) {
       res += String.fromCharCode(bytes[i] + bytes[i + 1] * 256);
     }
+
     return res
   }
 
   Buffer.prototype.slice = function slice (start, end) {
     var len = this.length;
+
     start = ~~start;
+
     end = end === undefined ? len : ~~end;
 
     if (start < 0) {
       start += len;
+
       if (start < 0) start = 0;
     } else if (start > len) {
       start = len;
@@ -9876,6 +11417,7 @@
 
     if (end < 0) {
       end += len;
+
       if (end < 0) end = 0;
     } else if (end > len) {
       end = len;
@@ -9884,12 +11426,16 @@
     if (end < start) end = start;
 
     var newBuf;
+
     if (Buffer.TYPED_ARRAY_SUPPORT) {
       newBuf = this.subarray(start, end);
+
       newBuf.__proto__ = Buffer.prototype;
     } else {
       var sliceLen = end - start;
+
       newBuf = new Buffer(sliceLen, undefined);
+
       for (var i = 0; i < sliceLen; ++i) {
         newBuf[i] = this[i + start];
       }
@@ -9903,17 +11449,23 @@
    */
   function checkOffset (offset, ext, length) {
     if ((offset % 1) !== 0 || offset < 0) throw new RangeError('offset is not uint')
+
     if (offset + ext > length) throw new RangeError('Trying to access beyond buffer length')
   }
 
   Buffer.prototype.readUIntLE = function readUIntLE (offset, byteLength, noAssert) {
     offset = offset | 0;
+
     byteLength = byteLength | 0;
+
     if (!noAssert) checkOffset(offset, byteLength, this.length);
 
     var val = this[offset];
+
     var mul = 1;
+
     var i = 0;
+
     while (++i < byteLength && (mul *= 0x100)) {
       val += this[offset + i] * mul;
     }
@@ -9923,13 +11475,17 @@
 
   Buffer.prototype.readUIntBE = function readUIntBE (offset, byteLength, noAssert) {
     offset = offset | 0;
+
     byteLength = byteLength | 0;
+
     if (!noAssert) {
       checkOffset(offset, byteLength, this.length);
     }
 
     var val = this[offset + --byteLength];
+
     var mul = 1;
+
     while (byteLength > 0 && (mul *= 0x100)) {
       val += this[offset + --byteLength] * mul;
     }
@@ -9939,16 +11495,19 @@
 
   Buffer.prototype.readUInt8 = function readUInt8 (offset, noAssert) {
     if (!noAssert) checkOffset(offset, 1, this.length);
+
     return this[offset]
   };
 
   Buffer.prototype.readUInt16LE = function readUInt16LE (offset, noAssert) {
     if (!noAssert) checkOffset(offset, 2, this.length);
+
     return this[offset] | (this[offset + 1] << 8)
   };
 
   Buffer.prototype.readUInt16BE = function readUInt16BE (offset, noAssert) {
     if (!noAssert) checkOffset(offset, 2, this.length);
+
     return (this[offset] << 8) | this[offset + 1]
   };
 
@@ -9972,15 +11531,21 @@
 
   Buffer.prototype.readIntLE = function readIntLE (offset, byteLength, noAssert) {
     offset = offset | 0;
+
     byteLength = byteLength | 0;
+
     if (!noAssert) checkOffset(offset, byteLength, this.length);
 
     var val = this[offset];
+
     var mul = 1;
+
     var i = 0;
+
     while (++i < byteLength && (mul *= 0x100)) {
       val += this[offset + i] * mul;
     }
+
     mul *= 0x80;
 
     if (val >= mul) val -= Math.pow(2, 8 * byteLength);
@@ -9990,15 +11555,21 @@
 
   Buffer.prototype.readIntBE = function readIntBE (offset, byteLength, noAssert) {
     offset = offset | 0;
+
     byteLength = byteLength | 0;
+
     if (!noAssert) checkOffset(offset, byteLength, this.length);
 
     var i = byteLength;
+
     var mul = 1;
+
     var val = this[offset + --i];
+
     while (i > 0 && (mul *= 0x100)) {
       val += this[offset + --i] * mul;
     }
+
     mul *= 0x80;
 
     if (val >= mul) val -= Math.pow(2, 8 * byteLength);
@@ -10008,19 +11579,25 @@
 
   Buffer.prototype.readInt8 = function readInt8 (offset, noAssert) {
     if (!noAssert) checkOffset(offset, 1, this.length);
+
     if (!(this[offset] & 0x80)) return (this[offset])
+
     return ((0xff - this[offset] + 1) * -1)
   };
 
   Buffer.prototype.readInt16LE = function readInt16LE (offset, noAssert) {
     if (!noAssert) checkOffset(offset, 2, this.length);
+
     var val = this[offset] | (this[offset + 1] << 8);
+
     return (val & 0x8000) ? val | 0xFFFF0000 : val
   };
 
   Buffer.prototype.readInt16BE = function readInt16BE (offset, noAssert) {
     if (!noAssert) checkOffset(offset, 2, this.length);
+
     var val = this[offset + 1] | (this[offset] << 8);
+
     return (val & 0x8000) ? val | 0xFFFF0000 : val
   };
 
@@ -10044,42 +11621,55 @@
 
   Buffer.prototype.readFloatLE = function readFloatLE (offset, noAssert) {
     if (!noAssert) checkOffset(offset, 4, this.length);
+
     return read(this, offset, true, 23, 4)
   };
 
   Buffer.prototype.readFloatBE = function readFloatBE (offset, noAssert) {
     if (!noAssert) checkOffset(offset, 4, this.length);
+
     return read(this, offset, false, 23, 4)
   };
 
   Buffer.prototype.readDoubleLE = function readDoubleLE (offset, noAssert) {
     if (!noAssert) checkOffset(offset, 8, this.length);
+
     return read(this, offset, true, 52, 8)
   };
 
   Buffer.prototype.readDoubleBE = function readDoubleBE (offset, noAssert) {
     if (!noAssert) checkOffset(offset, 8, this.length);
+
     return read(this, offset, false, 52, 8)
   };
 
   function checkInt (buf, value, offset, ext, max, min) {
     if (!internalIsBuffer(buf)) throw new TypeError('"buffer" argument must be a Buffer instance')
+
     if (value > max || value < min) throw new RangeError('"value" argument is out of bounds')
+
     if (offset + ext > buf.length) throw new RangeError('Index out of range')
   }
 
   Buffer.prototype.writeUIntLE = function writeUIntLE (value, offset, byteLength, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     byteLength = byteLength | 0;
+
     if (!noAssert) {
       var maxBytes = Math.pow(2, 8 * byteLength) - 1;
+
       checkInt(this, value, offset, byteLength, maxBytes, 0);
     }
 
     var mul = 1;
+
     var i = 0;
+
     this[offset] = value & 0xFF;
+
     while (++i < byteLength && (mul *= 0x100)) {
       this[offset + i] = (value / mul) & 0xFF;
     }
@@ -10089,16 +11679,23 @@
 
   Buffer.prototype.writeUIntBE = function writeUIntBE (value, offset, byteLength, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     byteLength = byteLength | 0;
+
     if (!noAssert) {
       var maxBytes = Math.pow(2, 8 * byteLength) - 1;
+
       checkInt(this, value, offset, byteLength, maxBytes, 0);
     }
 
     var i = byteLength - 1;
+
     var mul = 1;
+
     this[offset + i] = value & 0xFF;
+
     while (--i >= 0 && (mul *= 0x100)) {
       this[offset + i] = (value / mul) & 0xFF;
     }
@@ -10108,15 +11705,21 @@
 
   Buffer.prototype.writeUInt8 = function writeUInt8 (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt(this, value, offset, 1, 0xff, 0);
+
     if (!Buffer.TYPED_ARRAY_SUPPORT) value = Math.floor(value);
+
     this[offset] = (value & 0xff);
+
     return offset + 1
   };
 
   function objectWriteUInt16 (buf, value, offset, littleEndian) {
     if (value < 0) value = 0xffff + value + 1;
+
     for (var i = 0, j = Math.min(buf.length - offset, 2); i < j; ++i) {
       buf[offset + i] = (value & (0xff << (8 * (littleEndian ? i : 1 - i)))) >>>
         (littleEndian ? i : 1 - i) * 8;
@@ -10125,32 +11728,43 @@
 
   Buffer.prototype.writeUInt16LE = function writeUInt16LE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt(this, value, offset, 2, 0xffff, 0);
+
     if (Buffer.TYPED_ARRAY_SUPPORT) {
       this[offset] = (value & 0xff);
+
       this[offset + 1] = (value >>> 8);
     } else {
       objectWriteUInt16(this, value, offset, true);
     }
+
     return offset + 2
   };
 
   Buffer.prototype.writeUInt16BE = function writeUInt16BE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt(this, value, offset, 2, 0xffff, 0);
+
     if (Buffer.TYPED_ARRAY_SUPPORT) {
       this[offset] = (value >>> 8);
+
       this[offset + 1] = (value & 0xff);
     } else {
       objectWriteUInt16(this, value, offset, false);
     }
+
     return offset + 2
   };
 
   function objectWriteUInt32 (buf, value, offset, littleEndian) {
     if (value < 0) value = 0xffffffff + value + 1;
+
     for (var i = 0, j = Math.min(buf.length - offset, 4); i < j; ++i) {
       buf[offset + i] = (value >>> (littleEndian ? i : 3 - i) * 8) & 0xff;
     }
@@ -10158,37 +11772,53 @@
 
   Buffer.prototype.writeUInt32LE = function writeUInt32LE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt(this, value, offset, 4, 0xffffffff, 0);
+
     if (Buffer.TYPED_ARRAY_SUPPORT) {
       this[offset + 3] = (value >>> 24);
+
       this[offset + 2] = (value >>> 16);
+
       this[offset + 1] = (value >>> 8);
+
       this[offset] = (value & 0xff);
     } else {
       objectWriteUInt32(this, value, offset, true);
     }
+
     return offset + 4
   };
 
   Buffer.prototype.writeUInt32BE = function writeUInt32BE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt(this, value, offset, 4, 0xffffffff, 0);
+
     if (Buffer.TYPED_ARRAY_SUPPORT) {
       this[offset] = (value >>> 24);
+
       this[offset + 1] = (value >>> 16);
+
       this[offset + 2] = (value >>> 8);
+
       this[offset + 3] = (value & 0xff);
     } else {
       objectWriteUInt32(this, value, offset, false);
     }
+
     return offset + 4
   };
 
   Buffer.prototype.writeIntLE = function writeIntLE (value, offset, byteLength, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) {
       var limit = Math.pow(2, 8 * byteLength - 1);
 
@@ -10196,13 +11826,18 @@
     }
 
     var i = 0;
+
     var mul = 1;
+
     var sub = 0;
+
     this[offset] = value & 0xFF;
+
     while (++i < byteLength && (mul *= 0x100)) {
       if (value < 0 && sub === 0 && this[offset + i - 1] !== 0) {
         sub = 1;
       }
+
       this[offset + i] = ((value / mul) >> 0) - sub & 0xFF;
     }
 
@@ -10211,7 +11846,9 @@
 
   Buffer.prototype.writeIntBE = function writeIntBE (value, offset, byteLength, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) {
       var limit = Math.pow(2, 8 * byteLength - 1);
 
@@ -10219,13 +11856,18 @@
     }
 
     var i = byteLength - 1;
+
     var mul = 1;
+
     var sub = 0;
+
     this[offset + i] = value & 0xFF;
+
     while (--i >= 0 && (mul *= 0x100)) {
       if (value < 0 && sub === 0 && this[offset + i + 1] !== 0) {
         sub = 1;
       }
+
       this[offset + i] = ((value / mul) >> 0) - sub & 0xFF;
     }
 
@@ -10234,73 +11876,105 @@
 
   Buffer.prototype.writeInt8 = function writeInt8 (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt(this, value, offset, 1, 0x7f, -0x80);
+
     if (!Buffer.TYPED_ARRAY_SUPPORT) value = Math.floor(value);
+
     if (value < 0) value = 0xff + value + 1;
+
     this[offset] = (value & 0xff);
+
     return offset + 1
   };
 
   Buffer.prototype.writeInt16LE = function writeInt16LE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt(this, value, offset, 2, 0x7fff, -0x8000);
+
     if (Buffer.TYPED_ARRAY_SUPPORT) {
       this[offset] = (value & 0xff);
+
       this[offset + 1] = (value >>> 8);
     } else {
       objectWriteUInt16(this, value, offset, true);
     }
+
     return offset + 2
   };
 
   Buffer.prototype.writeInt16BE = function writeInt16BE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt(this, value, offset, 2, 0x7fff, -0x8000);
+
     if (Buffer.TYPED_ARRAY_SUPPORT) {
       this[offset] = (value >>> 8);
+
       this[offset + 1] = (value & 0xff);
     } else {
       objectWriteUInt16(this, value, offset, false);
     }
+
     return offset + 2
   };
 
   Buffer.prototype.writeInt32LE = function writeInt32LE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt(this, value, offset, 4, 0x7fffffff, -0x80000000);
+
     if (Buffer.TYPED_ARRAY_SUPPORT) {
       this[offset] = (value & 0xff);
+
       this[offset + 1] = (value >>> 8);
+
       this[offset + 2] = (value >>> 16);
+
       this[offset + 3] = (value >>> 24);
     } else {
       objectWriteUInt32(this, value, offset, true);
     }
+
     return offset + 4
   };
 
   Buffer.prototype.writeInt32BE = function writeInt32BE (value, offset, noAssert) {
     value = +value;
+
     offset = offset | 0;
+
     if (!noAssert) checkInt(this, value, offset, 4, 0x7fffffff, -0x80000000);
+
     if (value < 0) value = 0xffffffff + value + 1;
+
     if (Buffer.TYPED_ARRAY_SUPPORT) {
       this[offset] = (value >>> 24);
+
       this[offset + 1] = (value >>> 16);
+
       this[offset + 2] = (value >>> 8);
+
       this[offset + 3] = (value & 0xff);
     } else {
       objectWriteUInt32(this, value, offset, false);
     }
+
     return offset + 4
   };
 
   function checkIEEE754 (buf, value, offset, ext, max, min) {
     if (offset + ext > buf.length) throw new RangeError('Index out of range')
+
     if (offset < 0) throw new RangeError('Index out of range')
   }
 
@@ -10308,7 +11982,9 @@
     if (!noAssert) {
       checkIEEE754(buf, value, offset, 4);
     }
+
     write(buf, value, offset, littleEndian, 23, 4);
+
     return offset + 4
   }
 
@@ -10324,7 +12000,9 @@
     if (!noAssert) {
       checkIEEE754(buf, value, offset, 8);
     }
+
     write(buf, value, offset, littleEndian, 52, 8);
+
     return offset + 8
   }
 
@@ -10339,9 +12017,13 @@
   // copy(targetBuffer, targetStart=0, sourceStart=0, sourceEnd=buffer.length)
   Buffer.prototype.copy = function copy (target, targetStart, start, end) {
     if (!start) start = 0;
+
     if (!end && end !== 0) end = this.length;
+
     if (targetStart >= target.length) targetStart = target.length;
+
     if (!targetStart) targetStart = 0;
+
     if (end > 0 && end < start) end = start;
 
     // Copy 0 bytes; we're done
@@ -10352,16 +12034,20 @@
     if (targetStart < 0) {
       throw new RangeError('targetStart out of bounds')
     }
+
     if (start < 0 || start >= this.length) throw new RangeError('sourceStart out of bounds')
+
     if (end < 0) throw new RangeError('sourceEnd out of bounds')
 
     // Are we oob?
     if (end > this.length) end = this.length;
+
     if (target.length - targetStart < end - start) {
       end = target.length - targetStart + start;
     }
 
     var len = end - start;
+
     var i;
 
     if (this === target && start < targetStart && targetStart < end) {
@@ -10377,7 +12063,9 @@
     } else {
       Uint8Array.prototype.set.call(
         target,
+
         this.subarray(start, start + len),
+
         targetStart
       );
     }
@@ -10394,21 +12082,28 @@
     if (typeof val === 'string') {
       if (typeof start === 'string') {
         encoding = start;
+
         start = 0;
+
         end = this.length;
       } else if (typeof end === 'string') {
         encoding = end;
+
         end = this.length;
       }
+
       if (val.length === 1) {
         var code = val.charCodeAt(0);
+
         if (code < 256) {
           val = code;
         }
       }
+
       if (encoding !== undefined && typeof encoding !== 'string') {
         throw new TypeError('encoding must be a string')
       }
+
       if (typeof encoding === 'string' && !Buffer.isEncoding(encoding)) {
         throw new TypeError('Unknown encoding: ' + encoding)
       }
@@ -10426,20 +12121,25 @@
     }
 
     start = start >>> 0;
+
     end = end === undefined ? this.length : end >>> 0;
 
     if (!val) val = 0;
 
     var i;
+
     if (typeof val === 'number') {
       for (i = start; i < end; ++i) {
         this[i] = val;
       }
     } else {
       var bytes = internalIsBuffer(val)
+
         ? val
         : utf8ToBytes(new Buffer(val, encoding).toString());
+
       var len = bytes.length;
+
       for (i = 0; i < end - start; ++i) {
         this[i + start] = bytes[i % len];
       }
@@ -10456,30 +12156,38 @@
   function base64clean (str) {
     // Node strips out invalid characters like \n and \t from the string, base64-js does not
     str = stringtrim(str).replace(INVALID_BASE64_RE, '');
+
     // Node converts strings with length < 2 to ''
     if (str.length < 2) return ''
     // Node allows for non-padded base64 strings (missing trailing ===), base64-js does not
     while (str.length % 4 !== 0) {
       str = str + '=';
     }
+
     return str
   }
 
   function stringtrim (str) {
     if (str.trim) return str.trim()
+
     return str.replace(/^\s+|\s+$/g, '')
   }
 
   function toHex (n) {
     if (n < 16) return '0' + n.toString(16)
+
     return n.toString(16)
   }
 
   function utf8ToBytes (string, units) {
     units = units || Infinity;
+
     var codePoint;
+
     var length = string.length;
+
     var leadSurrogate = null;
+
     var bytes = [];
 
     for (var i = 0; i < length; ++i) {
@@ -10493,10 +12201,12 @@
           if (codePoint > 0xDBFF) {
             // unexpected trail
             if ((units -= 3) > -1) bytes.push(0xEF, 0xBF, 0xBD);
+
             continue
           } else if (i + 1 === length) {
             // unpaired lead
             if ((units -= 3) > -1) bytes.push(0xEF, 0xBF, 0xBD);
+
             continue
           }
 
@@ -10509,7 +12219,9 @@
         // 2 leads in a row
         if (codePoint < 0xDC00) {
           if ((units -= 3) > -1) bytes.push(0xEF, 0xBF, 0xBD);
+
           leadSurrogate = codePoint;
+
           continue
         }
 
@@ -10530,21 +12242,27 @@
         if ((units -= 2) < 0) break
         bytes.push(
           codePoint >> 0x6 | 0xC0,
+
           codePoint & 0x3F | 0x80
         );
       } else if (codePoint < 0x10000) {
         if ((units -= 3) < 0) break
         bytes.push(
           codePoint >> 0xC | 0xE0,
+
           codePoint >> 0x6 & 0x3F | 0x80,
+
           codePoint & 0x3F | 0x80
         );
       } else if (codePoint < 0x110000) {
         if ((units -= 4) < 0) break
         bytes.push(
           codePoint >> 0x12 | 0xF0,
+
           codePoint >> 0xC & 0x3F | 0x80,
+
           codePoint >> 0x6 & 0x3F | 0x80,
+
           codePoint & 0x3F | 0x80
         );
       } else {
@@ -10557,23 +12275,31 @@
 
   function asciiToBytes (str) {
     var byteArray = [];
+
     for (var i = 0; i < str.length; ++i) {
       // Node's code seems to be doing this and not & 0x7F..
       byteArray.push(str.charCodeAt(i) & 0xFF);
     }
+
     return byteArray
   }
 
   function utf16leToBytes (str, units) {
     var c, hi, lo;
+
     var byteArray = [];
+
     for (var i = 0; i < str.length; ++i) {
       if ((units -= 2) < 0) break
 
       c = str.charCodeAt(i);
+
       hi = c >> 8;
+
       lo = c % 256;
+
       byteArray.push(lo);
+
       byteArray.push(hi);
     }
 
@@ -10590,6 +12316,7 @@
       if ((i + offset >= dst.length) || (i >= src.length)) break
       dst[i + offset] = src[i];
     }
+
     return i
   }
 
@@ -10635,6 +12362,7 @@
   	// Detect free variable `global`, from Node.js or Browserified code,
   	// and use it as `root`.
   	var freeGlobal = typeof commonjsGlobal == 'object' && commonjsGlobal;
+
   	if (freeGlobal.global === freeGlobal || freeGlobal.window === freeGlobal) {
   		root = freeGlobal;
   	}
@@ -10643,19 +12371,23 @@
 
   	// All astral symbols.
   	var regexAstralSymbols = /[\uD800-\uDBFF][\uDC00-\uDFFF]/g;
+
   	// All ASCII symbols (not just printable ASCII) except those listed in the
   	// first column of the overrides table.
   	// https://html.spec.whatwg.org/multipage/syntax.html#table-charref-overrides
   	var regexAsciiWhitelist = /[\x01-\x7F]/g;
+
   	// All BMP symbols that are not ASCII newlines, printable ASCII symbols, or
   	// code points listed in the first column of the overrides table on
   	// https://html.spec.whatwg.org/multipage/syntax.html#table-charref-overrides.
   	var regexBmpWhitelist = /[\x01-\t\x0B\f\x0E-\x1F\x7F\x81\x8D\x8F\x90\x9D\xA0-\uFFFF]/g;
 
   	var regexEncodeNonAscii = /<\u20D2|=\u20E5|>\u20D2|\u205F\u200A|\u219D\u0338|\u2202\u0338|\u2220\u20D2|\u2229\uFE00|\u222A\uFE00|\u223C\u20D2|\u223D\u0331|\u223E\u0333|\u2242\u0338|\u224B\u0338|\u224D\u20D2|\u224E\u0338|\u224F\u0338|\u2250\u0338|\u2261\u20E5|\u2264\u20D2|\u2265\u20D2|\u2266\u0338|\u2267\u0338|\u2268\uFE00|\u2269\uFE00|\u226A\u0338|\u226A\u20D2|\u226B\u0338|\u226B\u20D2|\u227F\u0338|\u2282\u20D2|\u2283\u20D2|\u228A\uFE00|\u228B\uFE00|\u228F\u0338|\u2290\u0338|\u2293\uFE00|\u2294\uFE00|\u22B4\u20D2|\u22B5\u20D2|\u22D8\u0338|\u22D9\u0338|\u22DA\uFE00|\u22DB\uFE00|\u22F5\u0338|\u22F9\u0338|\u2933\u0338|\u29CF\u0338|\u29D0\u0338|\u2A6D\u0338|\u2A70\u0338|\u2A7D\u0338|\u2A7E\u0338|\u2AA1\u0338|\u2AA2\u0338|\u2AAC\uFE00|\u2AAD\uFE00|\u2AAF\u0338|\u2AB0\u0338|\u2AC5\u0338|\u2AC6\u0338|\u2ACB\uFE00|\u2ACC\uFE00|\u2AFD\u20E5|[\xA0-\u0113\u0116-\u0122\u0124-\u012B\u012E-\u014D\u0150-\u017E\u0192\u01B5\u01F5\u0237\u02C6\u02C7\u02D8-\u02DD\u0311\u0391-\u03A1\u03A3-\u03A9\u03B1-\u03C9\u03D1\u03D2\u03D5\u03D6\u03DC\u03DD\u03F0\u03F1\u03F5\u03F6\u0401-\u040C\u040E-\u044F\u0451-\u045C\u045E\u045F\u2002-\u2005\u2007-\u2010\u2013-\u2016\u2018-\u201A\u201C-\u201E\u2020-\u2022\u2025\u2026\u2030-\u2035\u2039\u203A\u203E\u2041\u2043\u2044\u204F\u2057\u205F-\u2063\u20AC\u20DB\u20DC\u2102\u2105\u210A-\u2113\u2115-\u211E\u2122\u2124\u2127-\u2129\u212C\u212D\u212F-\u2131\u2133-\u2138\u2145-\u2148\u2153-\u215E\u2190-\u219B\u219D-\u21A7\u21A9-\u21AE\u21B0-\u21B3\u21B5-\u21B7\u21BA-\u21DB\u21DD\u21E4\u21E5\u21F5\u21FD-\u2205\u2207-\u2209\u220B\u220C\u220F-\u2214\u2216-\u2218\u221A\u221D-\u2238\u223A-\u2257\u2259\u225A\u225C\u225F-\u2262\u2264-\u228B\u228D-\u229B\u229D-\u22A5\u22A7-\u22B0\u22B2-\u22BB\u22BD-\u22DB\u22DE-\u22E3\u22E6-\u22F7\u22F9-\u22FE\u2305\u2306\u2308-\u2310\u2312\u2313\u2315\u2316\u231C-\u231F\u2322\u2323\u232D\u232E\u2336\u233D\u233F\u237C\u23B0\u23B1\u23B4-\u23B6\u23DC-\u23DF\u23E2\u23E7\u2423\u24C8\u2500\u2502\u250C\u2510\u2514\u2518\u251C\u2524\u252C\u2534\u253C\u2550-\u256C\u2580\u2584\u2588\u2591-\u2593\u25A1\u25AA\u25AB\u25AD\u25AE\u25B1\u25B3-\u25B5\u25B8\u25B9\u25BD-\u25BF\u25C2\u25C3\u25CA\u25CB\u25EC\u25EF\u25F8-\u25FC\u2605\u2606\u260E\u2640\u2642\u2660\u2663\u2665\u2666\u266A\u266D-\u266F\u2713\u2717\u2720\u2736\u2758\u2772\u2773\u27C8\u27C9\u27E6-\u27ED\u27F5-\u27FA\u27FC\u27FF\u2902-\u2905\u290C-\u2913\u2916\u2919-\u2920\u2923-\u292A\u2933\u2935-\u2939\u293C\u293D\u2945\u2948-\u294B\u294E-\u2976\u2978\u2979\u297B-\u297F\u2985\u2986\u298B-\u2996\u299A\u299C\u299D\u29A4-\u29B7\u29B9\u29BB\u29BC\u29BE-\u29C5\u29C9\u29CD-\u29D0\u29DC-\u29DE\u29E3-\u29E5\u29EB\u29F4\u29F6\u2A00-\u2A02\u2A04\u2A06\u2A0C\u2A0D\u2A10-\u2A17\u2A22-\u2A27\u2A29\u2A2A\u2A2D-\u2A31\u2A33-\u2A3C\u2A3F\u2A40\u2A42-\u2A4D\u2A50\u2A53-\u2A58\u2A5A-\u2A5D\u2A5F\u2A66\u2A6A\u2A6D-\u2A75\u2A77-\u2A9A\u2A9D-\u2AA2\u2AA4-\u2AB0\u2AB3-\u2AC8\u2ACB\u2ACC\u2ACF-\u2ADB\u2AE4\u2AE6-\u2AE9\u2AEB-\u2AF3\u2AFD\uFB00-\uFB04]|\uD835[\uDC9C\uDC9E\uDC9F\uDCA2\uDCA5\uDCA6\uDCA9-\uDCAC\uDCAE-\uDCB9\uDCBB\uDCBD-\uDCC3\uDCC5-\uDCCF\uDD04\uDD05\uDD07-\uDD0A\uDD0D-\uDD14\uDD16-\uDD1C\uDD1E-\uDD39\uDD3B-\uDD3E\uDD40-\uDD44\uDD46\uDD4A-\uDD50\uDD52-\uDD6B]/g;
-  	var encodeMap = {'\xAD':'shy','\u200C':'zwnj','\u200D':'zwj','\u200E':'lrm','\u2063':'ic','\u2062':'it','\u2061':'af','\u200F':'rlm','\u200B':'ZeroWidthSpace','\u2060':'NoBreak','\u0311':'DownBreve','\u20DB':'tdot','\u20DC':'DotDot','\t':'Tab','\n':'NewLine','\u2008':'puncsp','\u205F':'MediumSpace','\u2009':'thinsp','\u200A':'hairsp','\u2004':'emsp13','\u2002':'ensp','\u2005':'emsp14','\u2003':'emsp','\u2007':'numsp','\xA0':'nbsp','\u205F\u200A':'ThickSpace','\u203E':'oline','_':'lowbar','\u2010':'dash','\u2013':'ndash','\u2014':'mdash','\u2015':'horbar',',':'comma',';':'semi','\u204F':'bsemi',':':'colon','\u2A74':'Colone','!':'excl','\xA1':'iexcl','?':'quest','\xBF':'iquest','.':'period','\u2025':'nldr','\u2026':'mldr','\xB7':'middot','\'':'apos','\u2018':'lsquo','\u2019':'rsquo','\u201A':'sbquo','\u2039':'lsaquo','\u203A':'rsaquo','"':'quot','\u201C':'ldquo','\u201D':'rdquo','\u201E':'bdquo','\xAB':'laquo','\xBB':'raquo','(':'lpar',')':'rpar','[':'lsqb',']':'rsqb','{':'lcub','}':'rcub','\u2308':'lceil','\u2309':'rceil','\u230A':'lfloor','\u230B':'rfloor','\u2985':'lopar','\u2986':'ropar','\u298B':'lbrke','\u298C':'rbrke','\u298D':'lbrkslu','\u298E':'rbrksld','\u298F':'lbrksld','\u2990':'rbrkslu','\u2991':'langd','\u2992':'rangd','\u2993':'lparlt','\u2994':'rpargt','\u2995':'gtlPar','\u2996':'ltrPar','\u27E6':'lobrk','\u27E7':'robrk','\u27E8':'lang','\u27E9':'rang','\u27EA':'Lang','\u27EB':'Rang','\u27EC':'loang','\u27ED':'roang','\u2772':'lbbrk','\u2773':'rbbrk','\u2016':'Vert','\xA7':'sect','\xB6':'para','@':'commat','*':'ast','/':'sol','undefined':null,'&':'amp','#':'num','%':'percnt','\u2030':'permil','\u2031':'pertenk','\u2020':'dagger','\u2021':'Dagger','\u2022':'bull','\u2043':'hybull','\u2032':'prime','\u2033':'Prime','\u2034':'tprime','\u2057':'qprime','\u2035':'bprime','\u2041':'caret','`':'grave','\xB4':'acute','\u02DC':'tilde','^':'Hat','\xAF':'macr','\u02D8':'breve','\u02D9':'dot','\xA8':'die','\u02DA':'ring','\u02DD':'dblac','\xB8':'cedil','\u02DB':'ogon','\u02C6':'circ','\u02C7':'caron','\xB0':'deg','\xA9':'copy','\xAE':'reg','\u2117':'copysr','\u2118':'wp','\u211E':'rx','\u2127':'mho','\u2129':'iiota','\u2190':'larr','\u219A':'nlarr','\u2192':'rarr','\u219B':'nrarr','\u2191':'uarr','\u2193':'darr','\u2194':'harr','\u21AE':'nharr','\u2195':'varr','\u2196':'nwarr','\u2197':'nearr','\u2198':'searr','\u2199':'swarr','\u219D':'rarrw','\u219D\u0338':'nrarrw','\u219E':'Larr','\u219F':'Uarr','\u21A0':'Rarr','\u21A1':'Darr','\u21A2':'larrtl','\u21A3':'rarrtl','\u21A4':'mapstoleft','\u21A5':'mapstoup','\u21A6':'map','\u21A7':'mapstodown','\u21A9':'larrhk','\u21AA':'rarrhk','\u21AB':'larrlp','\u21AC':'rarrlp','\u21AD':'harrw','\u21B0':'lsh','\u21B1':'rsh','\u21B2':'ldsh','\u21B3':'rdsh','\u21B5':'crarr','\u21B6':'cularr','\u21B7':'curarr','\u21BA':'olarr','\u21BB':'orarr','\u21BC':'lharu','\u21BD':'lhard','\u21BE':'uharr','\u21BF':'uharl','\u21C0':'rharu','\u21C1':'rhard','\u21C2':'dharr','\u21C3':'dharl','\u21C4':'rlarr','\u21C5':'udarr','\u21C6':'lrarr','\u21C7':'llarr','\u21C8':'uuarr','\u21C9':'rrarr','\u21CA':'ddarr','\u21CB':'lrhar','\u21CC':'rlhar','\u21D0':'lArr','\u21CD':'nlArr','\u21D1':'uArr','\u21D2':'rArr','\u21CF':'nrArr','\u21D3':'dArr','\u21D4':'iff','\u21CE':'nhArr','\u21D5':'vArr','\u21D6':'nwArr','\u21D7':'neArr','\u21D8':'seArr','\u21D9':'swArr','\u21DA':'lAarr','\u21DB':'rAarr','\u21DD':'zigrarr','\u21E4':'larrb','\u21E5':'rarrb','\u21F5':'duarr','\u21FD':'loarr','\u21FE':'roarr','\u21FF':'hoarr','\u2200':'forall','\u2201':'comp','\u2202':'part','\u2202\u0338':'npart','\u2203':'exist','\u2204':'nexist','\u2205':'empty','\u2207':'Del','\u2208':'in','\u2209':'notin','\u220B':'ni','\u220C':'notni','\u03F6':'bepsi','\u220F':'prod','\u2210':'coprod','\u2211':'sum','+':'plus','\xB1':'pm','\xF7':'div','\xD7':'times','<':'lt','\u226E':'nlt','<\u20D2':'nvlt','=':'equals','\u2260':'ne','=\u20E5':'bne','\u2A75':'Equal','>':'gt','\u226F':'ngt','>\u20D2':'nvgt','\xAC':'not','|':'vert','\xA6':'brvbar','\u2212':'minus','\u2213':'mp','\u2214':'plusdo','\u2044':'frasl','\u2216':'setmn','\u2217':'lowast','\u2218':'compfn','\u221A':'Sqrt','\u221D':'prop','\u221E':'infin','\u221F':'angrt','\u2220':'ang','\u2220\u20D2':'nang','\u2221':'angmsd','\u2222':'angsph','\u2223':'mid','\u2224':'nmid','\u2225':'par','\u2226':'npar','\u2227':'and','\u2228':'or','\u2229':'cap','\u2229\uFE00':'caps','\u222A':'cup','\u222A\uFE00':'cups','\u222B':'int','\u222C':'Int','\u222D':'tint','\u2A0C':'qint','\u222E':'oint','\u222F':'Conint','\u2230':'Cconint','\u2231':'cwint','\u2232':'cwconint','\u2233':'awconint','\u2234':'there4','\u2235':'becaus','\u2236':'ratio','\u2237':'Colon','\u2238':'minusd','\u223A':'mDDot','\u223B':'homtht','\u223C':'sim','\u2241':'nsim','\u223C\u20D2':'nvsim','\u223D':'bsim','\u223D\u0331':'race','\u223E':'ac','\u223E\u0333':'acE','\u223F':'acd','\u2240':'wr','\u2242':'esim','\u2242\u0338':'nesim','\u2243':'sime','\u2244':'nsime','\u2245':'cong','\u2247':'ncong','\u2246':'simne','\u2248':'ap','\u2249':'nap','\u224A':'ape','\u224B':'apid','\u224B\u0338':'napid','\u224C':'bcong','\u224D':'CupCap','\u226D':'NotCupCap','\u224D\u20D2':'nvap','\u224E':'bump','\u224E\u0338':'nbump','\u224F':'bumpe','\u224F\u0338':'nbumpe','\u2250':'doteq','\u2250\u0338':'nedot','\u2251':'eDot','\u2252':'efDot','\u2253':'erDot','\u2254':'colone','\u2255':'ecolon','\u2256':'ecir','\u2257':'cire','\u2259':'wedgeq','\u225A':'veeeq','\u225C':'trie','\u225F':'equest','\u2261':'equiv','\u2262':'nequiv','\u2261\u20E5':'bnequiv','\u2264':'le','\u2270':'nle','\u2264\u20D2':'nvle','\u2265':'ge','\u2271':'nge','\u2265\u20D2':'nvge','\u2266':'lE','\u2266\u0338':'nlE','\u2267':'gE','\u2267\u0338':'ngE','\u2268\uFE00':'lvnE','\u2268':'lnE','\u2269':'gnE','\u2269\uFE00':'gvnE','\u226A':'ll','\u226A\u0338':'nLtv','\u226A\u20D2':'nLt','\u226B':'gg','\u226B\u0338':'nGtv','\u226B\u20D2':'nGt','\u226C':'twixt','\u2272':'lsim','\u2274':'nlsim','\u2273':'gsim','\u2275':'ngsim','\u2276':'lg','\u2278':'ntlg','\u2277':'gl','\u2279':'ntgl','\u227A':'pr','\u2280':'npr','\u227B':'sc','\u2281':'nsc','\u227C':'prcue','\u22E0':'nprcue','\u227D':'sccue','\u22E1':'nsccue','\u227E':'prsim','\u227F':'scsim','\u227F\u0338':'NotSucceedsTilde','\u2282':'sub','\u2284':'nsub','\u2282\u20D2':'vnsub','\u2283':'sup','\u2285':'nsup','\u2283\u20D2':'vnsup','\u2286':'sube','\u2288':'nsube','\u2287':'supe','\u2289':'nsupe','\u228A\uFE00':'vsubne','\u228A':'subne','\u228B\uFE00':'vsupne','\u228B':'supne','\u228D':'cupdot','\u228E':'uplus','\u228F':'sqsub','\u228F\u0338':'NotSquareSubset','\u2290':'sqsup','\u2290\u0338':'NotSquareSuperset','\u2291':'sqsube','\u22E2':'nsqsube','\u2292':'sqsupe','\u22E3':'nsqsupe','\u2293':'sqcap','\u2293\uFE00':'sqcaps','\u2294':'sqcup','\u2294\uFE00':'sqcups','\u2295':'oplus','\u2296':'ominus','\u2297':'otimes','\u2298':'osol','\u2299':'odot','\u229A':'ocir','\u229B':'oast','\u229D':'odash','\u229E':'plusb','\u229F':'minusb','\u22A0':'timesb','\u22A1':'sdotb','\u22A2':'vdash','\u22AC':'nvdash','\u22A3':'dashv','\u22A4':'top','\u22A5':'bot','\u22A7':'models','\u22A8':'vDash','\u22AD':'nvDash','\u22A9':'Vdash','\u22AE':'nVdash','\u22AA':'Vvdash','\u22AB':'VDash','\u22AF':'nVDash','\u22B0':'prurel','\u22B2':'vltri','\u22EA':'nltri','\u22B3':'vrtri','\u22EB':'nrtri','\u22B4':'ltrie','\u22EC':'nltrie','\u22B4\u20D2':'nvltrie','\u22B5':'rtrie','\u22ED':'nrtrie','\u22B5\u20D2':'nvrtrie','\u22B6':'origof','\u22B7':'imof','\u22B8':'mumap','\u22B9':'hercon','\u22BA':'intcal','\u22BB':'veebar','\u22BD':'barvee','\u22BE':'angrtvb','\u22BF':'lrtri','\u22C0':'Wedge','\u22C1':'Vee','\u22C2':'xcap','\u22C3':'xcup','\u22C4':'diam','\u22C5':'sdot','\u22C6':'Star','\u22C7':'divonx','\u22C8':'bowtie','\u22C9':'ltimes','\u22CA':'rtimes','\u22CB':'lthree','\u22CC':'rthree','\u22CD':'bsime','\u22CE':'cuvee','\u22CF':'cuwed','\u22D0':'Sub','\u22D1':'Sup','\u22D2':'Cap','\u22D3':'Cup','\u22D4':'fork','\u22D5':'epar','\u22D6':'ltdot','\u22D7':'gtdot','\u22D8':'Ll','\u22D8\u0338':'nLl','\u22D9':'Gg','\u22D9\u0338':'nGg','\u22DA\uFE00':'lesg','\u22DA':'leg','\u22DB':'gel','\u22DB\uFE00':'gesl','\u22DE':'cuepr','\u22DF':'cuesc','\u22E6':'lnsim','\u22E7':'gnsim','\u22E8':'prnsim','\u22E9':'scnsim','\u22EE':'vellip','\u22EF':'ctdot','\u22F0':'utdot','\u22F1':'dtdot','\u22F2':'disin','\u22F3':'isinsv','\u22F4':'isins','\u22F5':'isindot','\u22F5\u0338':'notindot','\u22F6':'notinvc','\u22F7':'notinvb','\u22F9':'isinE','\u22F9\u0338':'notinE','\u22FA':'nisd','\u22FB':'xnis','\u22FC':'nis','\u22FD':'notnivc','\u22FE':'notnivb','\u2305':'barwed','\u2306':'Barwed','\u230C':'drcrop','\u230D':'dlcrop','\u230E':'urcrop','\u230F':'ulcrop','\u2310':'bnot','\u2312':'profline','\u2313':'profsurf','\u2315':'telrec','\u2316':'target','\u231C':'ulcorn','\u231D':'urcorn','\u231E':'dlcorn','\u231F':'drcorn','\u2322':'frown','\u2323':'smile','\u232D':'cylcty','\u232E':'profalar','\u2336':'topbot','\u233D':'ovbar','\u233F':'solbar','\u237C':'angzarr','\u23B0':'lmoust','\u23B1':'rmoust','\u23B4':'tbrk','\u23B5':'bbrk','\u23B6':'bbrktbrk','\u23DC':'OverParenthesis','\u23DD':'UnderParenthesis','\u23DE':'OverBrace','\u23DF':'UnderBrace','\u23E2':'trpezium','\u23E7':'elinters','\u2423':'blank','\u2500':'boxh','\u2502':'boxv','\u250C':'boxdr','\u2510':'boxdl','\u2514':'boxur','\u2518':'boxul','\u251C':'boxvr','\u2524':'boxvl','\u252C':'boxhd','\u2534':'boxhu','\u253C':'boxvh','\u2550':'boxH','\u2551':'boxV','\u2552':'boxdR','\u2553':'boxDr','\u2554':'boxDR','\u2555':'boxdL','\u2556':'boxDl','\u2557':'boxDL','\u2558':'boxuR','\u2559':'boxUr','\u255A':'boxUR','\u255B':'boxuL','\u255C':'boxUl','\u255D':'boxUL','\u255E':'boxvR','\u255F':'boxVr','\u2560':'boxVR','\u2561':'boxvL','\u2562':'boxVl','\u2563':'boxVL','\u2564':'boxHd','\u2565':'boxhD','\u2566':'boxHD','\u2567':'boxHu','\u2568':'boxhU','\u2569':'boxHU','\u256A':'boxvH','\u256B':'boxVh','\u256C':'boxVH','\u2580':'uhblk','\u2584':'lhblk','\u2588':'block','\u2591':'blk14','\u2592':'blk12','\u2593':'blk34','\u25A1':'squ','\u25AA':'squf','\u25AB':'EmptyVerySmallSquare','\u25AD':'rect','\u25AE':'marker','\u25B1':'fltns','\u25B3':'xutri','\u25B4':'utrif','\u25B5':'utri','\u25B8':'rtrif','\u25B9':'rtri','\u25BD':'xdtri','\u25BE':'dtrif','\u25BF':'dtri','\u25C2':'ltrif','\u25C3':'ltri','\u25CA':'loz','\u25CB':'cir','\u25EC':'tridot','\u25EF':'xcirc','\u25F8':'ultri','\u25F9':'urtri','\u25FA':'lltri','\u25FB':'EmptySmallSquare','\u25FC':'FilledSmallSquare','\u2605':'starf','\u2606':'star','\u260E':'phone','\u2640':'female','\u2642':'male','\u2660':'spades','\u2663':'clubs','\u2665':'hearts','\u2666':'diams','\u266A':'sung','\u2713':'check','\u2717':'cross','\u2720':'malt','\u2736':'sext','\u2758':'VerticalSeparator','\u27C8':'bsolhsub','\u27C9':'suphsol','\u27F5':'xlarr','\u27F6':'xrarr','\u27F7':'xharr','\u27F8':'xlArr','\u27F9':'xrArr','\u27FA':'xhArr','\u27FC':'xmap','\u27FF':'dzigrarr','\u2902':'nvlArr','\u2903':'nvrArr','\u2904':'nvHarr','\u2905':'Map','\u290C':'lbarr','\u290D':'rbarr','\u290E':'lBarr','\u290F':'rBarr','\u2910':'RBarr','\u2911':'DDotrahd','\u2912':'UpArrowBar','\u2913':'DownArrowBar','\u2916':'Rarrtl','\u2919':'latail','\u291A':'ratail','\u291B':'lAtail','\u291C':'rAtail','\u291D':'larrfs','\u291E':'rarrfs','\u291F':'larrbfs','\u2920':'rarrbfs','\u2923':'nwarhk','\u2924':'nearhk','\u2925':'searhk','\u2926':'swarhk','\u2927':'nwnear','\u2928':'toea','\u2929':'tosa','\u292A':'swnwar','\u2933':'rarrc','\u2933\u0338':'nrarrc','\u2935':'cudarrr','\u2936':'ldca','\u2937':'rdca','\u2938':'cudarrl','\u2939':'larrpl','\u293C':'curarrm','\u293D':'cularrp','\u2945':'rarrpl','\u2948':'harrcir','\u2949':'Uarrocir','\u294A':'lurdshar','\u294B':'ldrushar','\u294E':'LeftRightVector','\u294F':'RightUpDownVector','\u2950':'DownLeftRightVector','\u2951':'LeftUpDownVector','\u2952':'LeftVectorBar','\u2953':'RightVectorBar','\u2954':'RightUpVectorBar','\u2955':'RightDownVectorBar','\u2956':'DownLeftVectorBar','\u2957':'DownRightVectorBar','\u2958':'LeftUpVectorBar','\u2959':'LeftDownVectorBar','\u295A':'LeftTeeVector','\u295B':'RightTeeVector','\u295C':'RightUpTeeVector','\u295D':'RightDownTeeVector','\u295E':'DownLeftTeeVector','\u295F':'DownRightTeeVector','\u2960':'LeftUpTeeVector','\u2961':'LeftDownTeeVector','\u2962':'lHar','\u2963':'uHar','\u2964':'rHar','\u2965':'dHar','\u2966':'luruhar','\u2967':'ldrdhar','\u2968':'ruluhar','\u2969':'rdldhar','\u296A':'lharul','\u296B':'llhard','\u296C':'rharul','\u296D':'lrhard','\u296E':'udhar','\u296F':'duhar','\u2970':'RoundImplies','\u2971':'erarr','\u2972':'simrarr','\u2973':'larrsim','\u2974':'rarrsim','\u2975':'rarrap','\u2976':'ltlarr','\u2978':'gtrarr','\u2979':'subrarr','\u297B':'suplarr','\u297C':'lfisht','\u297D':'rfisht','\u297E':'ufisht','\u297F':'dfisht','\u299A':'vzigzag','\u299C':'vangrt','\u299D':'angrtvbd','\u29A4':'ange','\u29A5':'range','\u29A6':'dwangle','\u29A7':'uwangle','\u29A8':'angmsdaa','\u29A9':'angmsdab','\u29AA':'angmsdac','\u29AB':'angmsdad','\u29AC':'angmsdae','\u29AD':'angmsdaf','\u29AE':'angmsdag','\u29AF':'angmsdah','\u29B0':'bemptyv','\u29B1':'demptyv','\u29B2':'cemptyv','\u29B3':'raemptyv','\u29B4':'laemptyv','\u29B5':'ohbar','\u29B6':'omid','\u29B7':'opar','\u29B9':'operp','\u29BB':'olcross','\u29BC':'odsold','\u29BE':'olcir','\u29BF':'ofcir','\u29C0':'olt','\u29C1':'ogt','\u29C2':'cirscir','\u29C3':'cirE','\u29C4':'solb','\u29C5':'bsolb','\u29C9':'boxbox','\u29CD':'trisb','\u29CE':'rtriltri','\u29CF':'LeftTriangleBar','\u29CF\u0338':'NotLeftTriangleBar','\u29D0':'RightTriangleBar','\u29D0\u0338':'NotRightTriangleBar','\u29DC':'iinfin','\u29DD':'infintie','\u29DE':'nvinfin','\u29E3':'eparsl','\u29E4':'smeparsl','\u29E5':'eqvparsl','\u29EB':'lozf','\u29F4':'RuleDelayed','\u29F6':'dsol','\u2A00':'xodot','\u2A01':'xoplus','\u2A02':'xotime','\u2A04':'xuplus','\u2A06':'xsqcup','\u2A0D':'fpartint','\u2A10':'cirfnint','\u2A11':'awint','\u2A12':'rppolint','\u2A13':'scpolint','\u2A14':'npolint','\u2A15':'pointint','\u2A16':'quatint','\u2A17':'intlarhk','\u2A22':'pluscir','\u2A23':'plusacir','\u2A24':'simplus','\u2A25':'plusdu','\u2A26':'plussim','\u2A27':'plustwo','\u2A29':'mcomma','\u2A2A':'minusdu','\u2A2D':'loplus','\u2A2E':'roplus','\u2A2F':'Cross','\u2A30':'timesd','\u2A31':'timesbar','\u2A33':'smashp','\u2A34':'lotimes','\u2A35':'rotimes','\u2A36':'otimesas','\u2A37':'Otimes','\u2A38':'odiv','\u2A39':'triplus','\u2A3A':'triminus','\u2A3B':'tritime','\u2A3C':'iprod','\u2A3F':'amalg','\u2A40':'capdot','\u2A42':'ncup','\u2A43':'ncap','\u2A44':'capand','\u2A45':'cupor','\u2A46':'cupcap','\u2A47':'capcup','\u2A48':'cupbrcap','\u2A49':'capbrcup','\u2A4A':'cupcup','\u2A4B':'capcap','\u2A4C':'ccups','\u2A4D':'ccaps','\u2A50':'ccupssm','\u2A53':'And','\u2A54':'Or','\u2A55':'andand','\u2A56':'oror','\u2A57':'orslope','\u2A58':'andslope','\u2A5A':'andv','\u2A5B':'orv','\u2A5C':'andd','\u2A5D':'ord','\u2A5F':'wedbar','\u2A66':'sdote','\u2A6A':'simdot','\u2A6D':'congdot','\u2A6D\u0338':'ncongdot','\u2A6E':'easter','\u2A6F':'apacir','\u2A70':'apE','\u2A70\u0338':'napE','\u2A71':'eplus','\u2A72':'pluse','\u2A73':'Esim','\u2A77':'eDDot','\u2A78':'equivDD','\u2A79':'ltcir','\u2A7A':'gtcir','\u2A7B':'ltquest','\u2A7C':'gtquest','\u2A7D':'les','\u2A7D\u0338':'nles','\u2A7E':'ges','\u2A7E\u0338':'nges','\u2A7F':'lesdot','\u2A80':'gesdot','\u2A81':'lesdoto','\u2A82':'gesdoto','\u2A83':'lesdotor','\u2A84':'gesdotol','\u2A85':'lap','\u2A86':'gap','\u2A87':'lne','\u2A88':'gne','\u2A89':'lnap','\u2A8A':'gnap','\u2A8B':'lEg','\u2A8C':'gEl','\u2A8D':'lsime','\u2A8E':'gsime','\u2A8F':'lsimg','\u2A90':'gsiml','\u2A91':'lgE','\u2A92':'glE','\u2A93':'lesges','\u2A94':'gesles','\u2A95':'els','\u2A96':'egs','\u2A97':'elsdot','\u2A98':'egsdot','\u2A99':'el','\u2A9A':'eg','\u2A9D':'siml','\u2A9E':'simg','\u2A9F':'simlE','\u2AA0':'simgE','\u2AA1':'LessLess','\u2AA1\u0338':'NotNestedLessLess','\u2AA2':'GreaterGreater','\u2AA2\u0338':'NotNestedGreaterGreater','\u2AA4':'glj','\u2AA5':'gla','\u2AA6':'ltcc','\u2AA7':'gtcc','\u2AA8':'lescc','\u2AA9':'gescc','\u2AAA':'smt','\u2AAB':'lat','\u2AAC':'smte','\u2AAC\uFE00':'smtes','\u2AAD':'late','\u2AAD\uFE00':'lates','\u2AAE':'bumpE','\u2AAF':'pre','\u2AAF\u0338':'npre','\u2AB0':'sce','\u2AB0\u0338':'nsce','\u2AB3':'prE','\u2AB4':'scE','\u2AB5':'prnE','\u2AB6':'scnE','\u2AB7':'prap','\u2AB8':'scap','\u2AB9':'prnap','\u2ABA':'scnap','\u2ABB':'Pr','\u2ABC':'Sc','\u2ABD':'subdot','\u2ABE':'supdot','\u2ABF':'subplus','\u2AC0':'supplus','\u2AC1':'submult','\u2AC2':'supmult','\u2AC3':'subedot','\u2AC4':'supedot','\u2AC5':'subE','\u2AC5\u0338':'nsubE','\u2AC6':'supE','\u2AC6\u0338':'nsupE','\u2AC7':'subsim','\u2AC8':'supsim','\u2ACB\uFE00':'vsubnE','\u2ACB':'subnE','\u2ACC\uFE00':'vsupnE','\u2ACC':'supnE','\u2ACF':'csub','\u2AD0':'csup','\u2AD1':'csube','\u2AD2':'csupe','\u2AD3':'subsup','\u2AD4':'supsub','\u2AD5':'subsub','\u2AD6':'supsup','\u2AD7':'suphsub','\u2AD8':'supdsub','\u2AD9':'forkv','\u2ADA':'topfork','\u2ADB':'mlcp','\u2AE4':'Dashv','\u2AE6':'Vdashl','\u2AE7':'Barv','\u2AE8':'vBar','\u2AE9':'vBarv','\u2AEB':'Vbar','\u2AEC':'Not','\u2AED':'bNot','\u2AEE':'rnmid','\u2AEF':'cirmid','\u2AF0':'midcir','\u2AF1':'topcir','\u2AF2':'nhpar','\u2AF3':'parsim','\u2AFD':'parsl','\u2AFD\u20E5':'nparsl','\u266D':'flat','\u266E':'natur','\u266F':'sharp','\xA4':'curren','\xA2':'cent','$':'dollar','\xA3':'pound','\xA5':'yen','\u20AC':'euro','\xB9':'sup1','\xBD':'half','\u2153':'frac13','\xBC':'frac14','\u2155':'frac15','\u2159':'frac16','\u215B':'frac18','\xB2':'sup2','\u2154':'frac23','\u2156':'frac25','\xB3':'sup3','\xBE':'frac34','\u2157':'frac35','\u215C':'frac38','\u2158':'frac45','\u215A':'frac56','\u215D':'frac58','\u215E':'frac78','\uD835\uDCB6':'ascr','\uD835\uDD52':'aopf','\uD835\uDD1E':'afr','\uD835\uDD38':'Aopf','\uD835\uDD04':'Afr','\uD835\uDC9C':'Ascr','\xAA':'ordf','\xE1':'aacute','\xC1':'Aacute','\xE0':'agrave','\xC0':'Agrave','\u0103':'abreve','\u0102':'Abreve','\xE2':'acirc','\xC2':'Acirc','\xE5':'aring','\xC5':'angst','\xE4':'auml','\xC4':'Auml','\xE3':'atilde','\xC3':'Atilde','\u0105':'aogon','\u0104':'Aogon','\u0101':'amacr','\u0100':'Amacr','\xE6':'aelig','\xC6':'AElig','\uD835\uDCB7':'bscr','\uD835\uDD53':'bopf','\uD835\uDD1F':'bfr','\uD835\uDD39':'Bopf','\u212C':'Bscr','\uD835\uDD05':'Bfr','\uD835\uDD20':'cfr','\uD835\uDCB8':'cscr','\uD835\uDD54':'copf','\u212D':'Cfr','\uD835\uDC9E':'Cscr','\u2102':'Copf','\u0107':'cacute','\u0106':'Cacute','\u0109':'ccirc','\u0108':'Ccirc','\u010D':'ccaron','\u010C':'Ccaron','\u010B':'cdot','\u010A':'Cdot','\xE7':'ccedil','\xC7':'Ccedil','\u2105':'incare','\uD835\uDD21':'dfr','\u2146':'dd','\uD835\uDD55':'dopf','\uD835\uDCB9':'dscr','\uD835\uDC9F':'Dscr','\uD835\uDD07':'Dfr','\u2145':'DD','\uD835\uDD3B':'Dopf','\u010F':'dcaron','\u010E':'Dcaron','\u0111':'dstrok','\u0110':'Dstrok','\xF0':'eth','\xD0':'ETH','\u2147':'ee','\u212F':'escr','\uD835\uDD22':'efr','\uD835\uDD56':'eopf','\u2130':'Escr','\uD835\uDD08':'Efr','\uD835\uDD3C':'Eopf','\xE9':'eacute','\xC9':'Eacute','\xE8':'egrave','\xC8':'Egrave','\xEA':'ecirc','\xCA':'Ecirc','\u011B':'ecaron','\u011A':'Ecaron','\xEB':'euml','\xCB':'Euml','\u0117':'edot','\u0116':'Edot','\u0119':'eogon','\u0118':'Eogon','\u0113':'emacr','\u0112':'Emacr','\uD835\uDD23':'ffr','\uD835\uDD57':'fopf','\uD835\uDCBB':'fscr','\uD835\uDD09':'Ffr','\uD835\uDD3D':'Fopf','\u2131':'Fscr','\uFB00':'fflig','\uFB03':'ffilig','\uFB04':'ffllig','\uFB01':'filig','fj':'fjlig','\uFB02':'fllig','\u0192':'fnof','\u210A':'gscr','\uD835\uDD58':'gopf','\uD835\uDD24':'gfr','\uD835\uDCA2':'Gscr','\uD835\uDD3E':'Gopf','\uD835\uDD0A':'Gfr','\u01F5':'gacute','\u011F':'gbreve','\u011E':'Gbreve','\u011D':'gcirc','\u011C':'Gcirc','\u0121':'gdot','\u0120':'Gdot','\u0122':'Gcedil','\uD835\uDD25':'hfr','\u210E':'planckh','\uD835\uDCBD':'hscr','\uD835\uDD59':'hopf','\u210B':'Hscr','\u210C':'Hfr','\u210D':'Hopf','\u0125':'hcirc','\u0124':'Hcirc','\u210F':'hbar','\u0127':'hstrok','\u0126':'Hstrok','\uD835\uDD5A':'iopf','\uD835\uDD26':'ifr','\uD835\uDCBE':'iscr','\u2148':'ii','\uD835\uDD40':'Iopf','\u2110':'Iscr','\u2111':'Im','\xED':'iacute','\xCD':'Iacute','\xEC':'igrave','\xCC':'Igrave','\xEE':'icirc','\xCE':'Icirc','\xEF':'iuml','\xCF':'Iuml','\u0129':'itilde','\u0128':'Itilde','\u0130':'Idot','\u012F':'iogon','\u012E':'Iogon','\u012B':'imacr','\u012A':'Imacr','\u0133':'ijlig','\u0132':'IJlig','\u0131':'imath','\uD835\uDCBF':'jscr','\uD835\uDD5B':'jopf','\uD835\uDD27':'jfr','\uD835\uDCA5':'Jscr','\uD835\uDD0D':'Jfr','\uD835\uDD41':'Jopf','\u0135':'jcirc','\u0134':'Jcirc','\u0237':'jmath','\uD835\uDD5C':'kopf','\uD835\uDCC0':'kscr','\uD835\uDD28':'kfr','\uD835\uDCA6':'Kscr','\uD835\uDD42':'Kopf','\uD835\uDD0E':'Kfr','\u0137':'kcedil','\u0136':'Kcedil','\uD835\uDD29':'lfr','\uD835\uDCC1':'lscr','\u2113':'ell','\uD835\uDD5D':'lopf','\u2112':'Lscr','\uD835\uDD0F':'Lfr','\uD835\uDD43':'Lopf','\u013A':'lacute','\u0139':'Lacute','\u013E':'lcaron','\u013D':'Lcaron','\u013C':'lcedil','\u013B':'Lcedil','\u0142':'lstrok','\u0141':'Lstrok','\u0140':'lmidot','\u013F':'Lmidot','\uD835\uDD2A':'mfr','\uD835\uDD5E':'mopf','\uD835\uDCC2':'mscr','\uD835\uDD10':'Mfr','\uD835\uDD44':'Mopf','\u2133':'Mscr','\uD835\uDD2B':'nfr','\uD835\uDD5F':'nopf','\uD835\uDCC3':'nscr','\u2115':'Nopf','\uD835\uDCA9':'Nscr','\uD835\uDD11':'Nfr','\u0144':'nacute','\u0143':'Nacute','\u0148':'ncaron','\u0147':'Ncaron','\xF1':'ntilde','\xD1':'Ntilde','\u0146':'ncedil','\u0145':'Ncedil','\u2116':'numero','\u014B':'eng','\u014A':'ENG','\uD835\uDD60':'oopf','\uD835\uDD2C':'ofr','\u2134':'oscr','\uD835\uDCAA':'Oscr','\uD835\uDD12':'Ofr','\uD835\uDD46':'Oopf','\xBA':'ordm','\xF3':'oacute','\xD3':'Oacute','\xF2':'ograve','\xD2':'Ograve','\xF4':'ocirc','\xD4':'Ocirc','\xF6':'ouml','\xD6':'Ouml','\u0151':'odblac','\u0150':'Odblac','\xF5':'otilde','\xD5':'Otilde','\xF8':'oslash','\xD8':'Oslash','\u014D':'omacr','\u014C':'Omacr','\u0153':'oelig','\u0152':'OElig','\uD835\uDD2D':'pfr','\uD835\uDCC5':'pscr','\uD835\uDD61':'popf','\u2119':'Popf','\uD835\uDD13':'Pfr','\uD835\uDCAB':'Pscr','\uD835\uDD62':'qopf','\uD835\uDD2E':'qfr','\uD835\uDCC6':'qscr','\uD835\uDCAC':'Qscr','\uD835\uDD14':'Qfr','\u211A':'Qopf','\u0138':'kgreen','\uD835\uDD2F':'rfr','\uD835\uDD63':'ropf','\uD835\uDCC7':'rscr','\u211B':'Rscr','\u211C':'Re','\u211D':'Ropf','\u0155':'racute','\u0154':'Racute','\u0159':'rcaron','\u0158':'Rcaron','\u0157':'rcedil','\u0156':'Rcedil','\uD835\uDD64':'sopf','\uD835\uDCC8':'sscr','\uD835\uDD30':'sfr','\uD835\uDD4A':'Sopf','\uD835\uDD16':'Sfr','\uD835\uDCAE':'Sscr','\u24C8':'oS','\u015B':'sacute','\u015A':'Sacute','\u015D':'scirc','\u015C':'Scirc','\u0161':'scaron','\u0160':'Scaron','\u015F':'scedil','\u015E':'Scedil','\xDF':'szlig','\uD835\uDD31':'tfr','\uD835\uDCC9':'tscr','\uD835\uDD65':'topf','\uD835\uDCAF':'Tscr','\uD835\uDD17':'Tfr','\uD835\uDD4B':'Topf','\u0165':'tcaron','\u0164':'Tcaron','\u0163':'tcedil','\u0162':'Tcedil','\u2122':'trade','\u0167':'tstrok','\u0166':'Tstrok','\uD835\uDCCA':'uscr','\uD835\uDD66':'uopf','\uD835\uDD32':'ufr','\uD835\uDD4C':'Uopf','\uD835\uDD18':'Ufr','\uD835\uDCB0':'Uscr','\xFA':'uacute','\xDA':'Uacute','\xF9':'ugrave','\xD9':'Ugrave','\u016D':'ubreve','\u016C':'Ubreve','\xFB':'ucirc','\xDB':'Ucirc','\u016F':'uring','\u016E':'Uring','\xFC':'uuml','\xDC':'Uuml','\u0171':'udblac','\u0170':'Udblac','\u0169':'utilde','\u0168':'Utilde','\u0173':'uogon','\u0172':'Uogon','\u016B':'umacr','\u016A':'Umacr','\uD835\uDD33':'vfr','\uD835\uDD67':'vopf','\uD835\uDCCB':'vscr','\uD835\uDD19':'Vfr','\uD835\uDD4D':'Vopf','\uD835\uDCB1':'Vscr','\uD835\uDD68':'wopf','\uD835\uDCCC':'wscr','\uD835\uDD34':'wfr','\uD835\uDCB2':'Wscr','\uD835\uDD4E':'Wopf','\uD835\uDD1A':'Wfr','\u0175':'wcirc','\u0174':'Wcirc','\uD835\uDD35':'xfr','\uD835\uDCCD':'xscr','\uD835\uDD69':'xopf','\uD835\uDD4F':'Xopf','\uD835\uDD1B':'Xfr','\uD835\uDCB3':'Xscr','\uD835\uDD36':'yfr','\uD835\uDCCE':'yscr','\uD835\uDD6A':'yopf','\uD835\uDCB4':'Yscr','\uD835\uDD1C':'Yfr','\uD835\uDD50':'Yopf','\xFD':'yacute','\xDD':'Yacute','\u0177':'ycirc','\u0176':'Ycirc','\xFF':'yuml','\u0178':'Yuml','\uD835\uDCCF':'zscr','\uD835\uDD37':'zfr','\uD835\uDD6B':'zopf','\u2128':'Zfr','\u2124':'Zopf','\uD835\uDCB5':'Zscr','\u017A':'zacute','\u0179':'Zacute','\u017E':'zcaron','\u017D':'Zcaron','\u017C':'zdot','\u017B':'Zdot','\u01B5':'imped','\xFE':'thorn','\xDE':'THORN','\u0149':'napos','\u03B1':'alpha','\u0391':'Alpha','\u03B2':'beta','\u0392':'Beta','\u03B3':'gamma','\u0393':'Gamma','\u03B4':'delta','\u0394':'Delta','\u03B5':'epsi','\u03F5':'epsiv','\u0395':'Epsilon','\u03DD':'gammad','\u03DC':'Gammad','\u03B6':'zeta','\u0396':'Zeta','\u03B7':'eta','\u0397':'Eta','\u03B8':'theta','\u03D1':'thetav','\u0398':'Theta','\u03B9':'iota','\u0399':'Iota','\u03BA':'kappa','\u03F0':'kappav','\u039A':'Kappa','\u03BB':'lambda','\u039B':'Lambda','\u03BC':'mu','\xB5':'micro','\u039C':'Mu','\u03BD':'nu','\u039D':'Nu','\u03BE':'xi','\u039E':'Xi','\u03BF':'omicron','\u039F':'Omicron','\u03C0':'pi','\u03D6':'piv','\u03A0':'Pi','\u03C1':'rho','\u03F1':'rhov','\u03A1':'Rho','\u03C3':'sigma','\u03A3':'Sigma','\u03C2':'sigmaf','\u03C4':'tau','\u03A4':'Tau','\u03C5':'upsi','\u03A5':'Upsilon','\u03D2':'Upsi','\u03C6':'phi','\u03D5':'phiv','\u03A6':'Phi','\u03C7':'chi','\u03A7':'Chi','\u03C8':'psi','\u03A8':'Psi','\u03C9':'omega','\u03A9':'ohm','\u0430':'acy','\u0410':'Acy','\u0431':'bcy','\u0411':'Bcy','\u0432':'vcy','\u0412':'Vcy','\u0433':'gcy','\u0413':'Gcy','\u0453':'gjcy','\u0403':'GJcy','\u0434':'dcy','\u0414':'Dcy','\u0452':'djcy','\u0402':'DJcy','\u0435':'iecy','\u0415':'IEcy','\u0451':'iocy','\u0401':'IOcy','\u0454':'jukcy','\u0404':'Jukcy','\u0436':'zhcy','\u0416':'ZHcy','\u0437':'zcy','\u0417':'Zcy','\u0455':'dscy','\u0405':'DScy','\u0438':'icy','\u0418':'Icy','\u0456':'iukcy','\u0406':'Iukcy','\u0457':'yicy','\u0407':'YIcy','\u0439':'jcy','\u0419':'Jcy','\u0458':'jsercy','\u0408':'Jsercy','\u043A':'kcy','\u041A':'Kcy','\u045C':'kjcy','\u040C':'KJcy','\u043B':'lcy','\u041B':'Lcy','\u0459':'ljcy','\u0409':'LJcy','\u043C':'mcy','\u041C':'Mcy','\u043D':'ncy','\u041D':'Ncy','\u045A':'njcy','\u040A':'NJcy','\u043E':'ocy','\u041E':'Ocy','\u043F':'pcy','\u041F':'Pcy','\u0440':'rcy','\u0420':'Rcy','\u0441':'scy','\u0421':'Scy','\u0442':'tcy','\u0422':'Tcy','\u045B':'tshcy','\u040B':'TSHcy','\u0443':'ucy','\u0423':'Ucy','\u045E':'ubrcy','\u040E':'Ubrcy','\u0444':'fcy','\u0424':'Fcy','\u0445':'khcy','\u0425':'KHcy','\u0446':'tscy','\u0426':'TScy','\u0447':'chcy','\u0427':'CHcy','\u045F':'dzcy','\u040F':'DZcy','\u0448':'shcy','\u0428':'SHcy','\u0449':'shchcy','\u0429':'SHCHcy','\u044A':'hardcy','\u042A':'HARDcy','\u044B':'ycy','\u042B':'Ycy','\u044C':'softcy','\u042C':'SOFTcy','\u044D':'ecy','\u042D':'Ecy','\u044E':'yucy','\u042E':'YUcy','\u044F':'yacy','\u042F':'YAcy','\u2135':'aleph','\u2136':'beth','\u2137':'gimel','\u2138':'daleth'};
+
+  	var encodeMap = {'\t':'Tab','\n':'NewLine','!':'excl','"':'quot','#':'num','$':'dollar','%':'percnt','&':'amp','\'':'apos','(':'lpar',')':'rpar','*':'ast','+':'plus',',':'comma','.':'period','/':'sol',':':'colon',';':'semi','<':'lt','<\u20D2':'nvlt','=':'equals','=\u20E5':'bne','>':'gt','>\u20D2':'nvgt','?':'quest','@':'commat','[':'lsqb',']':'rsqb','^':'Hat','_':'lowbar','`':'grave','fj':'fjlig','undefined':null,'{':'lcub','|':'vert','}':'rcub','\xA0':'nbsp','\xA1':'iexcl','\xA2':'cent','\xA3':'pound','\xA4':'curren','\xA5':'yen','\xA6':'brvbar','\xA7':'sect','\xA8':'die','\xA9':'copy','\xAA':'ordf','\xAB':'laquo','\xAC':'not','\xAD':'shy','\xAE':'reg','\xAF':'macr','\xB0':'deg','\xB1':'pm','\xB2':'sup2','\xB3':'sup3','\xB4':'acute','\xB5':'micro','\xB6':'para','\xB7':'middot','\xB8':'cedil','\xB9':'sup1','\xBA':'ordm','\xBB':'raquo','\xBC':'frac14','\xBD':'half','\xBE':'frac34','\xBF':'iquest','\xC0':'Agrave','\xC1':'Aacute','\xC2':'Acirc','\xC3':'Atilde','\xC4':'Auml','\xC5':'angst','\xC6':'AElig','\xC7':'Ccedil','\xC8':'Egrave','\xC9':'Eacute','\xCA':'Ecirc','\xCB':'Euml','\xCC':'Igrave','\xCD':'Iacute','\xCE':'Icirc','\xCF':'Iuml','\xD0':'ETH','\xD1':'Ntilde','\xD2':'Ograve','\xD3':'Oacute','\xD4':'Ocirc','\xD5':'Otilde','\xD6':'Ouml','\xD7':'times','\xD8':'Oslash','\xD9':'Ugrave','\xDA':'Uacute','\xDB':'Ucirc','\xDC':'Uuml','\xDD':'Yacute','\xDE':'THORN','\xDF':'szlig','\xE0':'agrave','\xE1':'aacute','\xE2':'acirc','\xE3':'atilde','\xE4':'auml','\xE5':'aring','\xE6':'aelig','\xE7':'ccedil','\xE8':'egrave','\xE9':'eacute','\xEA':'ecirc','\xEB':'euml','\xEC':'igrave','\xED':'iacute','\xEE':'icirc','\xEF':'iuml','\xF0':'eth','\xF1':'ntilde','\xF2':'ograve','\xF3':'oacute','\xF4':'ocirc','\xF5':'otilde','\xF6':'ouml','\xF7':'div','\xF8':'oslash','\xF9':'ugrave','\xFA':'uacute','\xFB':'ucirc','\xFC':'uuml','\xFD':'yacute','\xFE':'thorn','\xFF':'yuml','\u0100':'Amacr','\u0101':'amacr','\u0102':'Abreve','\u0103':'abreve','\u0104':'Aogon','\u0105':'aogon','\u0106':'Cacute','\u0107':'cacute','\u0108':'Ccirc','\u0109':'ccirc','\u010A':'Cdot','\u010B':'cdot','\u010C':'Ccaron','\u010D':'ccaron','\u010E':'Dcaron','\u010F':'dcaron','\u0110':'Dstrok','\u0111':'dstrok','\u0112':'Emacr','\u0113':'emacr','\u0116':'Edot','\u0117':'edot','\u0118':'Eogon','\u0119':'eogon','\u011A':'Ecaron','\u011B':'ecaron','\u011C':'Gcirc','\u011D':'gcirc','\u011E':'Gbreve','\u011F':'gbreve','\u0120':'Gdot','\u0121':'gdot','\u0122':'Gcedil','\u0124':'Hcirc','\u0125':'hcirc','\u0126':'Hstrok','\u0127':'hstrok','\u0128':'Itilde','\u0129':'itilde','\u012A':'Imacr','\u012B':'imacr','\u012E':'Iogon','\u012F':'iogon','\u0130':'Idot','\u0131':'imath','\u0132':'IJlig','\u0133':'ijlig','\u0134':'Jcirc','\u0135':'jcirc','\u0136':'Kcedil','\u0137':'kcedil','\u0138':'kgreen','\u0139':'Lacute','\u013A':'lacute','\u013B':'Lcedil','\u013C':'lcedil','\u013D':'Lcaron','\u013E':'lcaron','\u013F':'Lmidot','\u0140':'lmidot','\u0141':'Lstrok','\u0142':'lstrok','\u0143':'Nacute','\u0144':'nacute','\u0145':'Ncedil','\u0146':'ncedil','\u0147':'Ncaron','\u0148':'ncaron','\u0149':'napos','\u014A':'ENG','\u014B':'eng','\u014C':'Omacr','\u014D':'omacr','\u0150':'Odblac','\u0151':'odblac','\u0152':'OElig','\u0153':'oelig','\u0154':'Racute','\u0155':'racute','\u0156':'Rcedil','\u0157':'rcedil','\u0158':'Rcaron','\u0159':'rcaron','\u015A':'Sacute','\u015B':'sacute','\u015C':'Scirc','\u015D':'scirc','\u015E':'Scedil','\u015F':'scedil','\u0160':'Scaron','\u0161':'scaron','\u0162':'Tcedil','\u0163':'tcedil','\u0164':'Tcaron','\u0165':'tcaron','\u0166':'Tstrok','\u0167':'tstrok','\u0168':'Utilde','\u0169':'utilde','\u016A':'Umacr','\u016B':'umacr','\u016C':'Ubreve','\u016D':'ubreve','\u016E':'Uring','\u016F':'uring','\u0170':'Udblac','\u0171':'udblac','\u0172':'Uogon','\u0173':'uogon','\u0174':'Wcirc','\u0175':'wcirc','\u0176':'Ycirc','\u0177':'ycirc','\u0178':'Yuml','\u0179':'Zacute','\u017A':'zacute','\u017B':'Zdot','\u017C':'zdot','\u017D':'Zcaron','\u017E':'zcaron','\u0192':'fnof','\u01B5':'imped','\u01F5':'gacute','\u0237':'jmath','\u02C6':'circ','\u02C7':'caron','\u02D8':'breve','\u02D9':'dot','\u02DA':'ring','\u02DB':'ogon','\u02DC':'tilde','\u02DD':'dblac','\u0311':'DownBreve','\u0391':'Alpha','\u0392':'Beta','\u0393':'Gamma','\u0394':'Delta','\u0395':'Epsilon','\u0396':'Zeta','\u0397':'Eta','\u0398':'Theta','\u0399':'Iota','\u039A':'Kappa','\u039B':'Lambda','\u039C':'Mu','\u039D':'Nu','\u039E':'Xi','\u039F':'Omicron','\u03A0':'Pi','\u03A1':'Rho','\u03A3':'Sigma','\u03A4':'Tau','\u03A5':'Upsilon','\u03A6':'Phi','\u03A7':'Chi','\u03A8':'Psi','\u03A9':'ohm','\u03B1':'alpha','\u03B2':'beta','\u03B3':'gamma','\u03B4':'delta','\u03B5':'epsi','\u03B6':'zeta','\u03B7':'eta','\u03B8':'theta','\u03B9':'iota','\u03BA':'kappa','\u03BB':'lambda','\u03BC':'mu','\u03BD':'nu','\u03BE':'xi','\u03BF':'omicron','\u03C0':'pi','\u03C1':'rho','\u03C2':'sigmaf','\u03C3':'sigma','\u03C4':'tau','\u03C5':'upsi','\u03C6':'phi','\u03C7':'chi','\u03C8':'psi','\u03C9':'omega','\u03D1':'thetav','\u03D2':'Upsi','\u03D5':'phiv','\u03D6':'piv','\u03DC':'Gammad','\u03DD':'gammad','\u03F0':'kappav','\u03F1':'rhov','\u03F5':'epsiv','\u03F6':'bepsi','\u0401':'IOcy','\u0402':'DJcy','\u0403':'GJcy','\u0404':'Jukcy','\u0405':'DScy','\u0406':'Iukcy','\u0407':'YIcy','\u0408':'Jsercy','\u0409':'LJcy','\u040A':'NJcy','\u040B':'TSHcy','\u040C':'KJcy','\u040E':'Ubrcy','\u040F':'DZcy','\u0410':'Acy','\u0411':'Bcy','\u0412':'Vcy','\u0413':'Gcy','\u0414':'Dcy','\u0415':'IEcy','\u0416':'ZHcy','\u0417':'Zcy','\u0418':'Icy','\u0419':'Jcy','\u041A':'Kcy','\u041B':'Lcy','\u041C':'Mcy','\u041D':'Ncy','\u041E':'Ocy','\u041F':'Pcy','\u0420':'Rcy','\u0421':'Scy','\u0422':'Tcy','\u0423':'Ucy','\u0424':'Fcy','\u0425':'KHcy','\u0426':'TScy','\u0427':'CHcy','\u0428':'SHcy','\u0429':'SHCHcy','\u042A':'HARDcy','\u042B':'Ycy','\u042C':'SOFTcy','\u042D':'Ecy','\u042E':'YUcy','\u042F':'YAcy','\u0430':'acy','\u0431':'bcy','\u0432':'vcy','\u0433':'gcy','\u0434':'dcy','\u0435':'iecy','\u0436':'zhcy','\u0437':'zcy','\u0438':'icy','\u0439':'jcy','\u043A':'kcy','\u043B':'lcy','\u043C':'mcy','\u043D':'ncy','\u043E':'ocy','\u043F':'pcy','\u0440':'rcy','\u0441':'scy','\u0442':'tcy','\u0443':'ucy','\u0444':'fcy','\u0445':'khcy','\u0446':'tscy','\u0447':'chcy','\u0448':'shcy','\u0449':'shchcy','\u044A':'hardcy','\u044B':'ycy','\u044C':'softcy','\u044D':'ecy','\u044E':'yucy','\u044F':'yacy','\u0451':'iocy','\u0452':'djcy','\u0453':'gjcy','\u0454':'jukcy','\u0455':'dscy','\u0456':'iukcy','\u0457':'yicy','\u0458':'jsercy','\u0459':'ljcy','\u045A':'njcy','\u045B':'tshcy','\u045C':'kjcy','\u045E':'ubrcy','\u045F':'dzcy','\u2002':'ensp','\u2003':'emsp','\u2004':'emsp13','\u2005':'emsp14','\u2007':'numsp','\u2008':'puncsp','\u2009':'thinsp','\u200A':'hairsp','\u200B':'ZeroWidthSpace','\u200C':'zwnj','\u200D':'zwj','\u200E':'lrm','\u200F':'rlm','\u2010':'dash','\u2013':'ndash','\u2014':'mdash','\u2015':'horbar','\u2016':'Vert','\u2018':'lsquo','\u2019':'rsquo','\u201A':'sbquo','\u201C':'ldquo','\u201D':'rdquo','\u201E':'bdquo','\u2020':'dagger','\u2021':'Dagger','\u2022':'bull','\u2025':'nldr','\u2026':'mldr','\u2030':'permil','\u2031':'pertenk','\u2032':'prime','\u2033':'Prime','\u2034':'tprime','\u2035':'bprime','\u2039':'lsaquo','\u203A':'rsaquo','\u203E':'oline','\u2041':'caret','\u2043':'hybull','\u2044':'frasl','\u204F':'bsemi','\u2057':'qprime','\u205F':'MediumSpace','\u205F\u200A':'ThickSpace','\u2060':'NoBreak','\u2061':'af','\u2062':'it','\u2063':'ic','\u20AC':'euro','\u20DB':'tdot','\u20DC':'DotDot','\u2102':'Copf','\u2105':'incare','\u210A':'gscr','\u210B':'Hscr','\u210C':'Hfr','\u210D':'Hopf','\u210E':'planckh','\u210F':'hbar','\u2110':'Iscr','\u2111':'Im','\u2112':'Lscr','\u2113':'ell','\u2115':'Nopf','\u2116':'numero','\u2117':'copysr','\u2118':'wp','\u2119':'Popf','\u211A':'Qopf','\u211B':'Rscr','\u211C':'Re','\u211D':'Ropf','\u211E':'rx','\u2122':'trade','\u2124':'Zopf','\u2127':'mho','\u2128':'Zfr','\u2129':'iiota','\u212C':'Bscr','\u212D':'Cfr','\u212F':'escr','\u2130':'Escr','\u2131':'Fscr','\u2133':'Mscr','\u2134':'oscr','\u2135':'aleph','\u2136':'beth','\u2137':'gimel','\u2138':'daleth','\u2145':'DD','\u2146':'dd','\u2147':'ee','\u2148':'ii','\u2153':'frac13','\u2154':'frac23','\u2155':'frac15','\u2156':'frac25','\u2157':'frac35','\u2158':'frac45','\u2159':'frac16','\u215A':'frac56','\u215B':'frac18','\u215C':'frac38','\u215D':'frac58','\u215E':'frac78','\u2190':'larr','\u2191':'uarr','\u2192':'rarr','\u2193':'darr','\u2194':'harr','\u2195':'varr','\u2196':'nwarr','\u2197':'nearr','\u2198':'searr','\u2199':'swarr','\u219A':'nlarr','\u219B':'nrarr','\u219D':'rarrw','\u219D\u0338':'nrarrw','\u219E':'Larr','\u219F':'Uarr','\u21A0':'Rarr','\u21A1':'Darr','\u21A2':'larrtl','\u21A3':'rarrtl','\u21A4':'mapstoleft','\u21A5':'mapstoup','\u21A6':'map','\u21A7':'mapstodown','\u21A9':'larrhk','\u21AA':'rarrhk','\u21AB':'larrlp','\u21AC':'rarrlp','\u21AD':'harrw','\u21AE':'nharr','\u21B0':'lsh','\u21B1':'rsh','\u21B2':'ldsh','\u21B3':'rdsh','\u21B5':'crarr','\u21B6':'cularr','\u21B7':'curarr','\u21BA':'olarr','\u21BB':'orarr','\u21BC':'lharu','\u21BD':'lhard','\u21BE':'uharr','\u21BF':'uharl','\u21C0':'rharu','\u21C1':'rhard','\u21C2':'dharr','\u21C3':'dharl','\u21C4':'rlarr','\u21C5':'udarr','\u21C6':'lrarr','\u21C7':'llarr','\u21C8':'uuarr','\u21C9':'rrarr','\u21CA':'ddarr','\u21CB':'lrhar','\u21CC':'rlhar','\u21CD':'nlArr','\u21CE':'nhArr','\u21CF':'nrArr','\u21D0':'lArr','\u21D1':'uArr','\u21D2':'rArr','\u21D3':'dArr','\u21D4':'iff','\u21D5':'vArr','\u21D6':'nwArr','\u21D7':'neArr','\u21D8':'seArr','\u21D9':'swArr','\u21DA':'lAarr','\u21DB':'rAarr','\u21DD':'zigrarr','\u21E4':'larrb','\u21E5':'rarrb','\u21F5':'duarr','\u21FD':'loarr','\u21FE':'roarr','\u21FF':'hoarr','\u2200':'forall','\u2201':'comp','\u2202':'part','\u2202\u0338':'npart','\u2203':'exist','\u2204':'nexist','\u2205':'empty','\u2207':'Del','\u2208':'in','\u2209':'notin','\u220B':'ni','\u220C':'notni','\u220F':'prod','\u2210':'coprod','\u2211':'sum','\u2212':'minus','\u2213':'mp','\u2214':'plusdo','\u2216':'setmn','\u2217':'lowast','\u2218':'compfn','\u221A':'Sqrt','\u221D':'prop','\u221E':'infin','\u221F':'angrt','\u2220':'ang','\u2220\u20D2':'nang','\u2221':'angmsd','\u2222':'angsph','\u2223':'mid','\u2224':'nmid','\u2225':'par','\u2226':'npar','\u2227':'and','\u2228':'or','\u2229':'cap','\u2229\uFE00':'caps','\u222A':'cup','\u222A\uFE00':'cups','\u222B':'int','\u222C':'Int','\u222D':'tint','\u222E':'oint','\u222F':'Conint','\u2230':'Cconint','\u2231':'cwint','\u2232':'cwconint','\u2233':'awconint','\u2234':'there4','\u2235':'becaus','\u2236':'ratio','\u2237':'Colon','\u2238':'minusd','\u223A':'mDDot','\u223B':'homtht','\u223C':'sim','\u223C\u20D2':'nvsim','\u223D':'bsim','\u223D\u0331':'race','\u223E':'ac','\u223E\u0333':'acE','\u223F':'acd','\u2240':'wr','\u2241':'nsim','\u2242':'esim','\u2242\u0338':'nesim','\u2243':'sime','\u2244':'nsime','\u2245':'cong','\u2246':'simne','\u2247':'ncong','\u2248':'ap','\u2249':'nap','\u224A':'ape','\u224B':'apid','\u224B\u0338':'napid','\u224C':'bcong','\u224D':'CupCap','\u224D\u20D2':'nvap','\u224E':'bump','\u224E\u0338':'nbump','\u224F':'bumpe','\u224F\u0338':'nbumpe','\u2250':'doteq','\u2250\u0338':'nedot','\u2251':'eDot','\u2252':'efDot','\u2253':'erDot','\u2254':'colone','\u2255':'ecolon','\u2256':'ecir','\u2257':'cire','\u2259':'wedgeq','\u225A':'veeeq','\u225C':'trie','\u225F':'equest','\u2260':'ne','\u2261':'equiv','\u2261\u20E5':'bnequiv','\u2262':'nequiv','\u2264':'le','\u2264\u20D2':'nvle','\u2265':'ge','\u2265\u20D2':'nvge','\u2266':'lE','\u2266\u0338':'nlE','\u2267':'gE','\u2267\u0338':'ngE','\u2268':'lnE','\u2268\uFE00':'lvnE','\u2269':'gnE','\u2269\uFE00':'gvnE','\u226A':'ll','\u226A\u0338':'nLtv','\u226A\u20D2':'nLt','\u226B':'gg','\u226B\u0338':'nGtv','\u226B\u20D2':'nGt','\u226C':'twixt','\u226D':'NotCupCap','\u226E':'nlt','\u226F':'ngt','\u2270':'nle','\u2271':'nge','\u2272':'lsim','\u2273':'gsim','\u2274':'nlsim','\u2275':'ngsim','\u2276':'lg','\u2277':'gl','\u2278':'ntlg','\u2279':'ntgl','\u227A':'pr','\u227B':'sc','\u227C':'prcue','\u227D':'sccue','\u227E':'prsim','\u227F':'scsim','\u227F\u0338':'NotSucceedsTilde','\u2280':'npr','\u2281':'nsc','\u2282':'sub','\u2282\u20D2':'vnsub','\u2283':'sup','\u2283\u20D2':'vnsup','\u2284':'nsub','\u2285':'nsup','\u2286':'sube','\u2287':'supe','\u2288':'nsube','\u2289':'nsupe','\u228A':'subne','\u228A\uFE00':'vsubne','\u228B':'supne','\u228B\uFE00':'vsupne','\u228D':'cupdot','\u228E':'uplus','\u228F':'sqsub','\u228F\u0338':'NotSquareSubset','\u2290':'sqsup','\u2290\u0338':'NotSquareSuperset','\u2291':'sqsube','\u2292':'sqsupe','\u2293':'sqcap','\u2293\uFE00':'sqcaps','\u2294':'sqcup','\u2294\uFE00':'sqcups','\u2295':'oplus','\u2296':'ominus','\u2297':'otimes','\u2298':'osol','\u2299':'odot','\u229A':'ocir','\u229B':'oast','\u229D':'odash','\u229E':'plusb','\u229F':'minusb','\u22A0':'timesb','\u22A1':'sdotb','\u22A2':'vdash','\u22A3':'dashv','\u22A4':'top','\u22A5':'bot','\u22A7':'models','\u22A8':'vDash','\u22A9':'Vdash','\u22AA':'Vvdash','\u22AB':'VDash','\u22AC':'nvdash','\u22AD':'nvDash','\u22AE':'nVdash','\u22AF':'nVDash','\u22B0':'prurel','\u22B2':'vltri','\u22B3':'vrtri','\u22B4':'ltrie','\u22B4\u20D2':'nvltrie','\u22B5':'rtrie','\u22B5\u20D2':'nvrtrie','\u22B6':'origof','\u22B7':'imof','\u22B8':'mumap','\u22B9':'hercon','\u22BA':'intcal','\u22BB':'veebar','\u22BD':'barvee','\u22BE':'angrtvb','\u22BF':'lrtri','\u22C0':'Wedge','\u22C1':'Vee','\u22C2':'xcap','\u22C3':'xcup','\u22C4':'diam','\u22C5':'sdot','\u22C6':'Star','\u22C7':'divonx','\u22C8':'bowtie','\u22C9':'ltimes','\u22CA':'rtimes','\u22CB':'lthree','\u22CC':'rthree','\u22CD':'bsime','\u22CE':'cuvee','\u22CF':'cuwed','\u22D0':'Sub','\u22D1':'Sup','\u22D2':'Cap','\u22D3':'Cup','\u22D4':'fork','\u22D5':'epar','\u22D6':'ltdot','\u22D7':'gtdot','\u22D8':'Ll','\u22D8\u0338':'nLl','\u22D9':'Gg','\u22D9\u0338':'nGg','\u22DA':'leg','\u22DA\uFE00':'lesg','\u22DB':'gel','\u22DB\uFE00':'gesl','\u22DE':'cuepr','\u22DF':'cuesc','\u22E0':'nprcue','\u22E1':'nsccue','\u22E2':'nsqsube','\u22E3':'nsqsupe','\u22E6':'lnsim','\u22E7':'gnsim','\u22E8':'prnsim','\u22E9':'scnsim','\u22EA':'nltri','\u22EB':'nrtri','\u22EC':'nltrie','\u22ED':'nrtrie','\u22EE':'vellip','\u22EF':'ctdot','\u22F0':'utdot','\u22F1':'dtdot','\u22F2':'disin','\u22F3':'isinsv','\u22F4':'isins','\u22F5':'isindot','\u22F5\u0338':'notindot','\u22F6':'notinvc','\u22F7':'notinvb','\u22F9':'isinE','\u22F9\u0338':'notinE','\u22FA':'nisd','\u22FB':'xnis','\u22FC':'nis','\u22FD':'notnivc','\u22FE':'notnivb','\u2305':'barwed','\u2306':'Barwed','\u2308':'lceil','\u2309':'rceil','\u230A':'lfloor','\u230B':'rfloor','\u230C':'drcrop','\u230D':'dlcrop','\u230E':'urcrop','\u230F':'ulcrop','\u2310':'bnot','\u2312':'profline','\u2313':'profsurf','\u2315':'telrec','\u2316':'target','\u231C':'ulcorn','\u231D':'urcorn','\u231E':'dlcorn','\u231F':'drcorn','\u2322':'frown','\u2323':'smile','\u232D':'cylcty','\u232E':'profalar','\u2336':'topbot','\u233D':'ovbar','\u233F':'solbar','\u237C':'angzarr','\u23B0':'lmoust','\u23B1':'rmoust','\u23B4':'tbrk','\u23B5':'bbrk','\u23B6':'bbrktbrk','\u23DC':'OverParenthesis','\u23DD':'UnderParenthesis','\u23DE':'OverBrace','\u23DF':'UnderBrace','\u23E2':'trpezium','\u23E7':'elinters','\u2423':'blank','\u24C8':'oS','\u2500':'boxh','\u2502':'boxv','\u250C':'boxdr','\u2510':'boxdl','\u2514':'boxur','\u2518':'boxul','\u251C':'boxvr','\u2524':'boxvl','\u252C':'boxhd','\u2534':'boxhu','\u253C':'boxvh','\u2550':'boxH','\u2551':'boxV','\u2552':'boxdR','\u2553':'boxDr','\u2554':'boxDR','\u2555':'boxdL','\u2556':'boxDl','\u2557':'boxDL','\u2558':'boxuR','\u2559':'boxUr','\u255A':'boxUR','\u255B':'boxuL','\u255C':'boxUl','\u255D':'boxUL','\u255E':'boxvR','\u255F':'boxVr','\u2560':'boxVR','\u2561':'boxvL','\u2562':'boxVl','\u2563':'boxVL','\u2564':'boxHd','\u2565':'boxhD','\u2566':'boxHD','\u2567':'boxHu','\u2568':'boxhU','\u2569':'boxHU','\u256A':'boxvH','\u256B':'boxVh','\u256C':'boxVH','\u2580':'uhblk','\u2584':'lhblk','\u2588':'block','\u2591':'blk14','\u2592':'blk12','\u2593':'blk34','\u25A1':'squ','\u25AA':'squf','\u25AB':'EmptyVerySmallSquare','\u25AD':'rect','\u25AE':'marker','\u25B1':'fltns','\u25B3':'xutri','\u25B4':'utrif','\u25B5':'utri','\u25B8':'rtrif','\u25B9':'rtri','\u25BD':'xdtri','\u25BE':'dtrif','\u25BF':'dtri','\u25C2':'ltrif','\u25C3':'ltri','\u25CA':'loz','\u25CB':'cir','\u25EC':'tridot','\u25EF':'xcirc','\u25F8':'ultri','\u25F9':'urtri','\u25FA':'lltri','\u25FB':'EmptySmallSquare','\u25FC':'FilledSmallSquare','\u2605':'starf','\u2606':'star','\u260E':'phone','\u2640':'female','\u2642':'male','\u2660':'spades','\u2663':'clubs','\u2665':'hearts','\u2666':'diams','\u266A':'sung','\u266D':'flat','\u266E':'natur','\u266F':'sharp','\u2713':'check','\u2717':'cross','\u2720':'malt','\u2736':'sext','\u2758':'VerticalSeparator','\u2772':'lbbrk','\u2773':'rbbrk','\u27C8':'bsolhsub','\u27C9':'suphsol','\u27E6':'lobrk','\u27E7':'robrk','\u27E8':'lang','\u27E9':'rang','\u27EA':'Lang','\u27EB':'Rang','\u27EC':'loang','\u27ED':'roang','\u27F5':'xlarr','\u27F6':'xrarr','\u27F7':'xharr','\u27F8':'xlArr','\u27F9':'xrArr','\u27FA':'xhArr','\u27FC':'xmap','\u27FF':'dzigrarr','\u2902':'nvlArr','\u2903':'nvrArr','\u2904':'nvHarr','\u2905':'Map','\u290C':'lbarr','\u290D':'rbarr','\u290E':'lBarr','\u290F':'rBarr','\u2910':'RBarr','\u2911':'DDotrahd','\u2912':'UpArrowBar','\u2913':'DownArrowBar','\u2916':'Rarrtl','\u2919':'latail','\u291A':'ratail','\u291B':'lAtail','\u291C':'rAtail','\u291D':'larrfs','\u291E':'rarrfs','\u291F':'larrbfs','\u2920':'rarrbfs','\u2923':'nwarhk','\u2924':'nearhk','\u2925':'searhk','\u2926':'swarhk','\u2927':'nwnear','\u2928':'toea','\u2929':'tosa','\u292A':'swnwar','\u2933':'rarrc','\u2933\u0338':'nrarrc','\u2935':'cudarrr','\u2936':'ldca','\u2937':'rdca','\u2938':'cudarrl','\u2939':'larrpl','\u293C':'curarrm','\u293D':'cularrp','\u2945':'rarrpl','\u2948':'harrcir','\u2949':'Uarrocir','\u294A':'lurdshar','\u294B':'ldrushar','\u294E':'LeftRightVector','\u294F':'RightUpDownVector','\u2950':'DownLeftRightVector','\u2951':'LeftUpDownVector','\u2952':'LeftVectorBar','\u2953':'RightVectorBar','\u2954':'RightUpVectorBar','\u2955':'RightDownVectorBar','\u2956':'DownLeftVectorBar','\u2957':'DownRightVectorBar','\u2958':'LeftUpVectorBar','\u2959':'LeftDownVectorBar','\u295A':'LeftTeeVector','\u295B':'RightTeeVector','\u295C':'RightUpTeeVector','\u295D':'RightDownTeeVector','\u295E':'DownLeftTeeVector','\u295F':'DownRightTeeVector','\u2960':'LeftUpTeeVector','\u2961':'LeftDownTeeVector','\u2962':'lHar','\u2963':'uHar','\u2964':'rHar','\u2965':'dHar','\u2966':'luruhar','\u2967':'ldrdhar','\u2968':'ruluhar','\u2969':'rdldhar','\u296A':'lharul','\u296B':'llhard','\u296C':'rharul','\u296D':'lrhard','\u296E':'udhar','\u296F':'duhar','\u2970':'RoundImplies','\u2971':'erarr','\u2972':'simrarr','\u2973':'larrsim','\u2974':'rarrsim','\u2975':'rarrap','\u2976':'ltlarr','\u2978':'gtrarr','\u2979':'subrarr','\u297B':'suplarr','\u297C':'lfisht','\u297D':'rfisht','\u297E':'ufisht','\u297F':'dfisht','\u2985':'lopar','\u2986':'ropar','\u298B':'lbrke','\u298C':'rbrke','\u298D':'lbrkslu','\u298E':'rbrksld','\u298F':'lbrksld','\u2990':'rbrkslu','\u2991':'langd','\u2992':'rangd','\u2993':'lparlt','\u2994':'rpargt','\u2995':'gtlPar','\u2996':'ltrPar','\u299A':'vzigzag','\u299C':'vangrt','\u299D':'angrtvbd','\u29A4':'ange','\u29A5':'range','\u29A6':'dwangle','\u29A7':'uwangle','\u29A8':'angmsdaa','\u29A9':'angmsdab','\u29AA':'angmsdac','\u29AB':'angmsdad','\u29AC':'angmsdae','\u29AD':'angmsdaf','\u29AE':'angmsdag','\u29AF':'angmsdah','\u29B0':'bemptyv','\u29B1':'demptyv','\u29B2':'cemptyv','\u29B3':'raemptyv','\u29B4':'laemptyv','\u29B5':'ohbar','\u29B6':'omid','\u29B7':'opar','\u29B9':'operp','\u29BB':'olcross','\u29BC':'odsold','\u29BE':'olcir','\u29BF':'ofcir','\u29C0':'olt','\u29C1':'ogt','\u29C2':'cirscir','\u29C3':'cirE','\u29C4':'solb','\u29C5':'bsolb','\u29C9':'boxbox','\u29CD':'trisb','\u29CE':'rtriltri','\u29CF':'LeftTriangleBar','\u29CF\u0338':'NotLeftTriangleBar','\u29D0':'RightTriangleBar','\u29D0\u0338':'NotRightTriangleBar','\u29DC':'iinfin','\u29DD':'infintie','\u29DE':'nvinfin','\u29E3':'eparsl','\u29E4':'smeparsl','\u29E5':'eqvparsl','\u29EB':'lozf','\u29F4':'RuleDelayed','\u29F6':'dsol','\u2A00':'xodot','\u2A01':'xoplus','\u2A02':'xotime','\u2A04':'xuplus','\u2A06':'xsqcup','\u2A0C':'qint','\u2A0D':'fpartint','\u2A10':'cirfnint','\u2A11':'awint','\u2A12':'rppolint','\u2A13':'scpolint','\u2A14':'npolint','\u2A15':'pointint','\u2A16':'quatint','\u2A17':'intlarhk','\u2A22':'pluscir','\u2A23':'plusacir','\u2A24':'simplus','\u2A25':'plusdu','\u2A26':'plussim','\u2A27':'plustwo','\u2A29':'mcomma','\u2A2A':'minusdu','\u2A2D':'loplus','\u2A2E':'roplus','\u2A2F':'Cross','\u2A30':'timesd','\u2A31':'timesbar','\u2A33':'smashp','\u2A34':'lotimes','\u2A35':'rotimes','\u2A36':'otimesas','\u2A37':'Otimes','\u2A38':'odiv','\u2A39':'triplus','\u2A3A':'triminus','\u2A3B':'tritime','\u2A3C':'iprod','\u2A3F':'amalg','\u2A40':'capdot','\u2A42':'ncup','\u2A43':'ncap','\u2A44':'capand','\u2A45':'cupor','\u2A46':'cupcap','\u2A47':'capcup','\u2A48':'cupbrcap','\u2A49':'capbrcup','\u2A4A':'cupcup','\u2A4B':'capcap','\u2A4C':'ccups','\u2A4D':'ccaps','\u2A50':'ccupssm','\u2A53':'And','\u2A54':'Or','\u2A55':'andand','\u2A56':'oror','\u2A57':'orslope','\u2A58':'andslope','\u2A5A':'andv','\u2A5B':'orv','\u2A5C':'andd','\u2A5D':'ord','\u2A5F':'wedbar','\u2A66':'sdote','\u2A6A':'simdot','\u2A6D':'congdot','\u2A6D\u0338':'ncongdot','\u2A6E':'easter','\u2A6F':'apacir','\u2A70':'apE','\u2A70\u0338':'napE','\u2A71':'eplus','\u2A72':'pluse','\u2A73':'Esim','\u2A74':'Colone','\u2A75':'Equal','\u2A77':'eDDot','\u2A78':'equivDD','\u2A79':'ltcir','\u2A7A':'gtcir','\u2A7B':'ltquest','\u2A7C':'gtquest','\u2A7D':'les','\u2A7D\u0338':'nles','\u2A7E':'ges','\u2A7E\u0338':'nges','\u2A7F':'lesdot','\u2A80':'gesdot','\u2A81':'lesdoto','\u2A82':'gesdoto','\u2A83':'lesdotor','\u2A84':'gesdotol','\u2A85':'lap','\u2A86':'gap','\u2A87':'lne','\u2A88':'gne','\u2A89':'lnap','\u2A8A':'gnap','\u2A8B':'lEg','\u2A8C':'gEl','\u2A8D':'lsime','\u2A8E':'gsime','\u2A8F':'lsimg','\u2A90':'gsiml','\u2A91':'lgE','\u2A92':'glE','\u2A93':'lesges','\u2A94':'gesles','\u2A95':'els','\u2A96':'egs','\u2A97':'elsdot','\u2A98':'egsdot','\u2A99':'el','\u2A9A':'eg','\u2A9D':'siml','\u2A9E':'simg','\u2A9F':'simlE','\u2AA0':'simgE','\u2AA1':'LessLess','\u2AA1\u0338':'NotNestedLessLess','\u2AA2':'GreaterGreater','\u2AA2\u0338':'NotNestedGreaterGreater','\u2AA4':'glj','\u2AA5':'gla','\u2AA6':'ltcc','\u2AA7':'gtcc','\u2AA8':'lescc','\u2AA9':'gescc','\u2AAA':'smt','\u2AAB':'lat','\u2AAC':'smte','\u2AAC\uFE00':'smtes','\u2AAD':'late','\u2AAD\uFE00':'lates','\u2AAE':'bumpE','\u2AAF':'pre','\u2AAF\u0338':'npre','\u2AB0':'sce','\u2AB0\u0338':'nsce','\u2AB3':'prE','\u2AB4':'scE','\u2AB5':'prnE','\u2AB6':'scnE','\u2AB7':'prap','\u2AB8':'scap','\u2AB9':'prnap','\u2ABA':'scnap','\u2ABB':'Pr','\u2ABC':'Sc','\u2ABD':'subdot','\u2ABE':'supdot','\u2ABF':'subplus','\u2AC0':'supplus','\u2AC1':'submult','\u2AC2':'supmult','\u2AC3':'subedot','\u2AC4':'supedot','\u2AC5':'subE','\u2AC5\u0338':'nsubE','\u2AC6':'supE','\u2AC6\u0338':'nsupE','\u2AC7':'subsim','\u2AC8':'supsim','\u2ACB':'subnE','\u2ACB\uFE00':'vsubnE','\u2ACC':'supnE','\u2ACC\uFE00':'vsupnE','\u2ACF':'csub','\u2AD0':'csup','\u2AD1':'csube','\u2AD2':'csupe','\u2AD3':'subsup','\u2AD4':'supsub','\u2AD5':'subsub','\u2AD6':'supsup','\u2AD7':'suphsub','\u2AD8':'supdsub','\u2AD9':'forkv','\u2ADA':'topfork','\u2ADB':'mlcp','\u2AE4':'Dashv','\u2AE6':'Vdashl','\u2AE7':'Barv','\u2AE8':'vBar','\u2AE9':'vBarv','\u2AEB':'Vbar','\u2AEC':'Not','\u2AED':'bNot','\u2AEE':'rnmid','\u2AEF':'cirmid','\u2AF0':'midcir','\u2AF1':'topcir','\u2AF2':'nhpar','\u2AF3':'parsim','\u2AFD':'parsl','\u2AFD\u20E5':'nparsl','\uFB00':'fflig','\uFB01':'filig','\uFB02':'fllig','\uFB03':'ffilig','\uFB04':'ffllig','\uD835\uDC9C':'Ascr','\uD835\uDC9E':'Cscr','\uD835\uDC9F':'Dscr','\uD835\uDCA2':'Gscr','\uD835\uDCA5':'Jscr','\uD835\uDCA6':'Kscr','\uD835\uDCA9':'Nscr','\uD835\uDCAA':'Oscr','\uD835\uDCAB':'Pscr','\uD835\uDCAC':'Qscr','\uD835\uDCAE':'Sscr','\uD835\uDCAF':'Tscr','\uD835\uDCB0':'Uscr','\uD835\uDCB1':'Vscr','\uD835\uDCB2':'Wscr','\uD835\uDCB3':'Xscr','\uD835\uDCB4':'Yscr','\uD835\uDCB5':'Zscr','\uD835\uDCB6':'ascr','\uD835\uDCB7':'bscr','\uD835\uDCB8':'cscr','\uD835\uDCB9':'dscr','\uD835\uDCBB':'fscr','\uD835\uDCBD':'hscr','\uD835\uDCBE':'iscr','\uD835\uDCBF':'jscr','\uD835\uDCC0':'kscr','\uD835\uDCC1':'lscr','\uD835\uDCC2':'mscr','\uD835\uDCC3':'nscr','\uD835\uDCC5':'pscr','\uD835\uDCC6':'qscr','\uD835\uDCC7':'rscr','\uD835\uDCC8':'sscr','\uD835\uDCC9':'tscr','\uD835\uDCCA':'uscr','\uD835\uDCCB':'vscr','\uD835\uDCCC':'wscr','\uD835\uDCCD':'xscr','\uD835\uDCCE':'yscr','\uD835\uDCCF':'zscr','\uD835\uDD04':'Afr','\uD835\uDD05':'Bfr','\uD835\uDD07':'Dfr','\uD835\uDD08':'Efr','\uD835\uDD09':'Ffr','\uD835\uDD0A':'Gfr','\uD835\uDD0D':'Jfr','\uD835\uDD0E':'Kfr','\uD835\uDD0F':'Lfr','\uD835\uDD10':'Mfr','\uD835\uDD11':'Nfr','\uD835\uDD12':'Ofr','\uD835\uDD13':'Pfr','\uD835\uDD14':'Qfr','\uD835\uDD16':'Sfr','\uD835\uDD17':'Tfr','\uD835\uDD18':'Ufr','\uD835\uDD19':'Vfr','\uD835\uDD1A':'Wfr','\uD835\uDD1B':'Xfr','\uD835\uDD1C':'Yfr','\uD835\uDD1E':'afr','\uD835\uDD1F':'bfr','\uD835\uDD20':'cfr','\uD835\uDD21':'dfr','\uD835\uDD22':'efr','\uD835\uDD23':'ffr','\uD835\uDD24':'gfr','\uD835\uDD25':'hfr','\uD835\uDD26':'ifr','\uD835\uDD27':'jfr','\uD835\uDD28':'kfr','\uD835\uDD29':'lfr','\uD835\uDD2A':'mfr','\uD835\uDD2B':'nfr','\uD835\uDD2C':'ofr','\uD835\uDD2D':'pfr','\uD835\uDD2E':'qfr','\uD835\uDD2F':'rfr','\uD835\uDD30':'sfr','\uD835\uDD31':'tfr','\uD835\uDD32':'ufr','\uD835\uDD33':'vfr','\uD835\uDD34':'wfr','\uD835\uDD35':'xfr','\uD835\uDD36':'yfr','\uD835\uDD37':'zfr','\uD835\uDD38':'Aopf','\uD835\uDD39':'Bopf','\uD835\uDD3B':'Dopf','\uD835\uDD3C':'Eopf','\uD835\uDD3D':'Fopf','\uD835\uDD3E':'Gopf','\uD835\uDD40':'Iopf','\uD835\uDD41':'Jopf','\uD835\uDD42':'Kopf','\uD835\uDD43':'Lopf','\uD835\uDD44':'Mopf','\uD835\uDD46':'Oopf','\uD835\uDD4A':'Sopf','\uD835\uDD4B':'Topf','\uD835\uDD4C':'Uopf','\uD835\uDD4D':'Vopf','\uD835\uDD4E':'Wopf','\uD835\uDD4F':'Xopf','\uD835\uDD50':'Yopf','\uD835\uDD52':'aopf','\uD835\uDD53':'bopf','\uD835\uDD54':'copf','\uD835\uDD55':'dopf','\uD835\uDD56':'eopf','\uD835\uDD57':'fopf','\uD835\uDD58':'gopf','\uD835\uDD59':'hopf','\uD835\uDD5A':'iopf','\uD835\uDD5B':'jopf','\uD835\uDD5C':'kopf','\uD835\uDD5D':'lopf','\uD835\uDD5E':'mopf','\uD835\uDD5F':'nopf','\uD835\uDD60':'oopf','\uD835\uDD61':'popf','\uD835\uDD62':'qopf','\uD835\uDD63':'ropf','\uD835\uDD64':'sopf','\uD835\uDD65':'topf','\uD835\uDD66':'uopf','\uD835\uDD67':'vopf','\uD835\uDD68':'wopf','\uD835\uDD69':'xopf','\uD835\uDD6A':'yopf','\uD835\uDD6B':'zopf'};
 
   	var regexEscape = /["&'<>`]/g;
+
   	var escapeMap = {
   		'"': '&quot;',
   		'&': '&amp;',
@@ -10674,11 +12406,17 @@
   	};
 
   	var regexInvalidEntity = /&#(?:[xX][^a-fA-F0-9]|[^0-9xX])/;
+
   	var regexInvalidRawCodePoint = /[\0-\x08\x0B\x0E-\x1F\x7F-\x9F\uFDD0-\uFDEF\uFFFE\uFFFF]|[\uD83F\uD87F\uD8BF\uD8FF\uD93F\uD97F\uD9BF\uD9FF\uDA3F\uDA7F\uDABF\uDAFF\uDB3F\uDB7F\uDBBF\uDBFF][\uDFFE\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF]/;
+
   	var regexDecode = /&(CounterClockwiseContourIntegral|DoubleLongLeftRightArrow|ClockwiseContourIntegral|NotNestedGreaterGreater|NotSquareSupersetEqual|DiacriticalDoubleAcute|NotRightTriangleEqual|NotSucceedsSlantEqual|NotPrecedesSlantEqual|CloseCurlyDoubleQuote|NegativeVeryThinSpace|DoubleContourIntegral|FilledVerySmallSquare|CapitalDifferentialD|OpenCurlyDoubleQuote|EmptyVerySmallSquare|NestedGreaterGreater|DoubleLongRightArrow|NotLeftTriangleEqual|NotGreaterSlantEqual|ReverseUpEquilibrium|DoubleLeftRightArrow|NotSquareSubsetEqual|NotDoubleVerticalBar|RightArrowLeftArrow|NotGreaterFullEqual|NotRightTriangleBar|SquareSupersetEqual|DownLeftRightVector|DoubleLongLeftArrow|leftrightsquigarrow|LeftArrowRightArrow|NegativeMediumSpace|blacktriangleright|RightDownVectorBar|PrecedesSlantEqual|RightDoubleBracket|SucceedsSlantEqual|NotLeftTriangleBar|RightTriangleEqual|SquareIntersection|RightDownTeeVector|ReverseEquilibrium|NegativeThickSpace|longleftrightarrow|Longleftrightarrow|LongLeftRightArrow|DownRightTeeVector|DownRightVectorBar|GreaterSlantEqual|SquareSubsetEqual|LeftDownVectorBar|LeftDoubleBracket|VerticalSeparator|rightleftharpoons|NotGreaterGreater|NotSquareSuperset|blacktriangleleft|blacktriangledown|NegativeThinSpace|LeftDownTeeVector|NotLessSlantEqual|leftrightharpoons|DoubleUpDownArrow|DoubleVerticalBar|LeftTriangleEqual|FilledSmallSquare|twoheadrightarrow|NotNestedLessLess|DownLeftTeeVector|DownLeftVectorBar|RightAngleBracket|NotTildeFullEqual|NotReverseElement|RightUpDownVector|DiacriticalTilde|NotSucceedsTilde|circlearrowright|NotPrecedesEqual|rightharpoondown|DoubleRightArrow|NotSucceedsEqual|NonBreakingSpace|NotRightTriangle|LessEqualGreater|RightUpTeeVector|LeftAngleBracket|GreaterFullEqual|DownArrowUpArrow|RightUpVectorBar|twoheadleftarrow|GreaterEqualLess|downharpoonright|RightTriangleBar|ntrianglerighteq|NotSupersetEqual|LeftUpDownVector|DiacriticalAcute|rightrightarrows|vartriangleright|UpArrowDownArrow|DiacriticalGrave|UnderParenthesis|EmptySmallSquare|LeftUpVectorBar|leftrightarrows|DownRightVector|downharpoonleft|trianglerighteq|ShortRightArrow|OverParenthesis|DoubleLeftArrow|DoubleDownArrow|NotSquareSubset|bigtriangledown|ntrianglelefteq|UpperRightArrow|curvearrowright|vartriangleleft|NotLeftTriangle|nleftrightarrow|LowerRightArrow|NotHumpDownHump|NotGreaterTilde|rightthreetimes|LeftUpTeeVector|NotGreaterEqual|straightepsilon|LeftTriangleBar|rightsquigarrow|ContourIntegral|rightleftarrows|CloseCurlyQuote|RightDownVector|LeftRightVector|nLeftrightarrow|leftharpoondown|circlearrowleft|SquareSuperset|OpenCurlyQuote|hookrightarrow|HorizontalLine|DiacriticalDot|NotLessGreater|ntriangleright|DoubleRightTee|InvisibleComma|InvisibleTimes|LowerLeftArrow|DownLeftVector|NotSubsetEqual|curvearrowleft|trianglelefteq|NotVerticalBar|TildeFullEqual|downdownarrows|NotGreaterLess|RightTeeVector|ZeroWidthSpace|looparrowright|LongRightArrow|doublebarwedge|ShortLeftArrow|ShortDownArrow|RightVectorBar|GreaterGreater|ReverseElement|rightharpoonup|LessSlantEqual|leftthreetimes|upharpoonright|rightarrowtail|LeftDownVector|Longrightarrow|NestedLessLess|UpperLeftArrow|nshortparallel|leftleftarrows|leftrightarrow|Leftrightarrow|LeftRightArrow|longrightarrow|upharpoonleft|RightArrowBar|ApplyFunction|LeftTeeVector|leftarrowtail|NotEqualTilde|varsubsetneqq|varsupsetneqq|RightTeeArrow|SucceedsEqual|SucceedsTilde|LeftVectorBar|SupersetEqual|hookleftarrow|DifferentialD|VerticalTilde|VeryThinSpace|blacktriangle|bigtriangleup|LessFullEqual|divideontimes|leftharpoonup|UpEquilibrium|ntriangleleft|RightTriangle|measuredangle|shortparallel|longleftarrow|Longleftarrow|LongLeftArrow|DoubleLeftTee|Poincareplane|PrecedesEqual|triangleright|DoubleUpArrow|RightUpVector|fallingdotseq|looparrowleft|PrecedesTilde|NotTildeEqual|NotTildeTilde|smallsetminus|Proportional|triangleleft|triangledown|UnderBracket|NotHumpEqual|exponentiale|ExponentialE|NotLessTilde|HilbertSpace|RightCeiling|blacklozenge|varsupsetneq|HumpDownHump|GreaterEqual|VerticalLine|LeftTeeArrow|NotLessEqual|DownTeeArrow|LeftTriangle|varsubsetneq|Intersection|NotCongruent|DownArrowBar|LeftUpVector|LeftArrowBar|risingdotseq|GreaterTilde|RoundImplies|SquareSubset|ShortUpArrow|NotSuperset|quaternions|precnapprox|backepsilon|preccurlyeq|OverBracket|blacksquare|MediumSpace|VerticalBar|circledcirc|circleddash|CircleMinus|CircleTimes|LessGreater|curlyeqprec|curlyeqsucc|diamondsuit|UpDownArrow|Updownarrow|RuleDelayed|Rrightarrow|updownarrow|RightVector|nRightarrow|nrightarrow|eqslantless|LeftCeiling|Equilibrium|SmallCircle|expectation|NotSucceeds|thickapprox|GreaterLess|SquareUnion|NotPrecedes|NotLessLess|straightphi|succnapprox|succcurlyeq|SubsetEqual|sqsupseteq|Proportion|Laplacetrf|ImaginaryI|supsetneqq|NotGreater|gtreqqless|NotElement|ThickSpace|TildeEqual|TildeTilde|Fouriertrf|rmoustache|EqualTilde|eqslantgtr|UnderBrace|LeftVector|UpArrowBar|nLeftarrow|nsubseteqq|subsetneqq|nsupseteqq|nleftarrow|succapprox|lessapprox|UpTeeArrow|upuparrows|curlywedge|lesseqqgtr|varepsilon|varnothing|RightFloor|complement|CirclePlus|sqsubseteq|Lleftarrow|circledast|RightArrow|Rightarrow|rightarrow|lmoustache|Bernoullis|precapprox|mapstoleft|mapstodown|longmapsto|dotsquare|downarrow|DoubleDot|nsubseteq|supsetneq|leftarrow|nsupseteq|subsetneq|ThinSpace|ngeqslant|subseteqq|HumpEqual|NotSubset|triangleq|NotCupCap|lesseqgtr|heartsuit|TripleDot|Leftarrow|Coproduct|Congruent|varpropto|complexes|gvertneqq|LeftArrow|LessTilde|supseteqq|MinusPlus|CircleDot|nleqslant|NotExists|gtreqless|nparallel|UnionPlus|LeftFloor|checkmark|CenterDot|centerdot|Mellintrf|gtrapprox|bigotimes|OverBrace|spadesuit|therefore|pitchfork|rationals|PlusMinus|Backslash|Therefore|DownBreve|backsimeq|backprime|DownArrow|nshortmid|Downarrow|lvertneqq|eqvparsl|imagline|imagpart|infintie|integers|Integral|intercal|LessLess|Uarrocir|intlarhk|sqsupset|angmsdaf|sqsubset|llcorner|vartheta|cupbrcap|lnapprox|Superset|SuchThat|succnsim|succneqq|angmsdag|biguplus|curlyvee|trpezium|Succeeds|NotTilde|bigwedge|angmsdah|angrtvbd|triminus|cwconint|fpartint|lrcorner|smeparsl|subseteq|urcorner|lurdshar|laemptyv|DDotrahd|approxeq|ldrushar|awconint|mapstoup|backcong|shortmid|triangle|geqslant|gesdotol|timesbar|circledR|circledS|setminus|multimap|naturals|scpolint|ncongdot|RightTee|boxminus|gnapprox|boxtimes|andslope|thicksim|angmsdaa|varsigma|cirfnint|rtriltri|angmsdab|rppolint|angmsdac|barwedge|drbkarow|clubsuit|thetasym|bsolhsub|capbrcup|dzigrarr|doteqdot|DotEqual|dotminus|UnderBar|NotEqual|realpart|otimesas|ulcorner|hksearow|hkswarow|parallel|PartialD|elinters|emptyset|plusacir|bbrktbrk|angmsdad|pointint|bigoplus|angmsdae|Precedes|bigsqcup|varkappa|notindot|supseteq|precneqq|precnsim|profalar|profline|profsurf|leqslant|lesdotor|raemptyv|subplus|notnivb|notnivc|subrarr|zigrarr|vzigzag|submult|subedot|Element|between|cirscir|larrbfs|larrsim|lotimes|lbrksld|lbrkslu|lozenge|ldrdhar|dbkarow|bigcirc|epsilon|simrarr|simplus|ltquest|Epsilon|luruhar|gtquest|maltese|npolint|eqcolon|npreceq|bigodot|ddagger|gtrless|bnequiv|harrcir|ddotseq|equivDD|backsim|demptyv|nsqsube|nsqsupe|Upsilon|nsubset|upsilon|minusdu|nsucceq|swarrow|nsupset|coloneq|searrow|boxplus|napprox|natural|asympeq|alefsym|congdot|nearrow|bigstar|diamond|supplus|tritime|LeftTee|nvinfin|triplus|NewLine|nvltrie|nvrtrie|nwarrow|nexists|Diamond|ruluhar|Implies|supmult|angzarr|suplarr|suphsub|questeq|because|digamma|Because|olcross|bemptyv|omicron|Omicron|rotimes|NoBreak|intprod|angrtvb|orderof|uwangle|suphsol|lesdoto|orslope|DownTee|realine|cudarrl|rdldhar|OverBar|supedot|lessdot|supdsub|topfork|succsim|rbrkslu|rbrksld|pertenk|cudarrr|isindot|planckh|lessgtr|pluscir|gesdoto|plussim|plustwo|lesssim|cularrp|rarrsim|Cayleys|notinva|notinvb|notinvc|UpArrow|Uparrow|uparrow|NotLess|dwangle|precsim|Product|curarrm|Cconint|dotplus|rarrbfs|ccupssm|Cedilla|cemptyv|notniva|quatint|frac35|frac38|frac45|frac56|frac58|frac78|tridot|xoplus|gacute|gammad|Gammad|lfisht|lfloor|bigcup|sqsupe|gbreve|Gbreve|lharul|sqsube|sqcups|Gcedil|apacir|llhard|lmidot|Lmidot|lmoust|andand|sqcaps|approx|Abreve|spades|circeq|tprime|divide|topcir|Assign|topbot|gesdot|divonx|xuplus|timesd|gesles|atilde|solbar|SOFTcy|loplus|timesb|lowast|lowbar|dlcorn|dlcrop|softcy|dollar|lparlt|thksim|lrhard|Atilde|lsaquo|smashp|bigvee|thinsp|wreath|bkarow|lsquor|lstrok|Lstrok|lthree|ltimes|ltlarr|DotDot|simdot|ltrPar|weierp|xsqcup|angmsd|sigmav|sigmaf|zeetrf|Zcaron|zcaron|mapsto|vsupne|thetav|cirmid|marker|mcomma|Zacute|vsubnE|there4|gtlPar|vsubne|bottom|gtrarr|SHCHcy|shchcy|midast|midcir|middot|minusb|minusd|gtrdot|bowtie|sfrown|mnplus|models|colone|seswar|Colone|mstpos|searhk|gtrsim|nacute|Nacute|boxbox|telrec|hairsp|Tcedil|nbumpe|scnsim|ncaron|Ncaron|ncedil|Ncedil|hamilt|Scedil|nearhk|hardcy|HARDcy|tcedil|Tcaron|commat|nequiv|nesear|tcaron|target|hearts|nexist|varrho|scedil|Scaron|scaron|hellip|Sacute|sacute|hercon|swnwar|compfn|rtimes|rthree|rsquor|rsaquo|zacute|wedgeq|homtht|barvee|barwed|Barwed|rpargt|horbar|conint|swarhk|roplus|nltrie|hslash|hstrok|Hstrok|rmoust|Conint|bprime|hybull|hyphen|iacute|Iacute|supsup|supsub|supsim|varphi|coprod|brvbar|agrave|Supset|supset|igrave|Igrave|notinE|Agrave|iiiint|iinfin|copysr|wedbar|Verbar|vangrt|becaus|incare|verbar|inodot|bullet|drcorn|intcal|drcrop|cularr|vellip|Utilde|bumpeq|cupcap|dstrok|Dstrok|CupCap|cupcup|cupdot|eacute|Eacute|supdot|iquest|easter|ecaron|Ecaron|ecolon|isinsv|utilde|itilde|Itilde|curarr|succeq|Bumpeq|cacute|ulcrop|nparsl|Cacute|nprcue|egrave|Egrave|nrarrc|nrarrw|subsup|subsub|nrtrie|jsercy|nsccue|Jsercy|kappav|kcedil|Kcedil|subsim|ulcorn|nsimeq|egsdot|veebar|kgreen|capand|elsdot|Subset|subset|curren|aacute|lacute|Lacute|emptyv|ntilde|Ntilde|lagran|lambda|Lambda|capcap|Ugrave|langle|subdot|emsp13|numero|emsp14|nvdash|nvDash|nVdash|nVDash|ugrave|ufisht|nvHarr|larrfs|nvlArr|larrhk|larrlp|larrpl|nvrArr|Udblac|nwarhk|larrtl|nwnear|oacute|Oacute|latail|lAtail|sstarf|lbrace|odblac|Odblac|lbrack|udblac|odsold|eparsl|lcaron|Lcaron|ograve|Ograve|lcedil|Lcedil|Aacute|ssmile|ssetmn|squarf|ldquor|capcup|ominus|cylcty|rharul|eqcirc|dagger|rfloor|rfisht|Dagger|daleth|equals|origof|capdot|equest|dcaron|Dcaron|rdquor|oslash|Oslash|otilde|Otilde|otimes|Otimes|urcrop|Ubreve|ubreve|Yacute|Uacute|uacute|Rcedil|rcedil|urcorn|parsim|Rcaron|Vdashl|rcaron|Tstrok|percnt|period|permil|Exists|yacute|rbrack|rbrace|phmmat|ccaron|Ccaron|planck|ccedil|plankv|tstrok|female|plusdo|plusdu|ffilig|plusmn|ffllig|Ccedil|rAtail|dfisht|bernou|ratail|Rarrtl|rarrtl|angsph|rarrpl|rarrlp|rarrhk|xwedge|xotime|forall|ForAll|Vvdash|vsupnE|preceq|bigcap|frac12|frac13|frac14|primes|rarrfs|prnsim|frac15|Square|frac16|square|lesdot|frac18|frac23|propto|prurel|rarrap|rangle|puncsp|frac25|Racute|qprime|racute|lesges|frac34|abreve|AElig|eqsim|utdot|setmn|urtri|Equal|Uring|seArr|uring|searr|dashv|Dashv|mumap|nabla|iogon|Iogon|sdote|sdotb|scsim|napid|napos|equiv|natur|Acirc|dblac|erarr|nbump|iprod|erDot|ucirc|awint|esdot|angrt|ncong|isinE|scnap|Scirc|scirc|ndash|isins|Ubrcy|nearr|neArr|isinv|nedot|ubrcy|acute|Ycirc|iukcy|Iukcy|xutri|nesim|caret|jcirc|Jcirc|caron|twixt|ddarr|sccue|exist|jmath|sbquo|ngeqq|angst|ccaps|lceil|ngsim|UpTee|delta|Delta|rtrif|nharr|nhArr|nhpar|rtrie|jukcy|Jukcy|kappa|rsquo|Kappa|nlarr|nlArr|TSHcy|rrarr|aogon|Aogon|fflig|xrarr|tshcy|ccirc|nleqq|filig|upsih|nless|dharl|nlsim|fjlig|ropar|nltri|dharr|robrk|roarr|fllig|fltns|roang|rnmid|subnE|subne|lAarr|trisb|Ccirc|acirc|ccups|blank|VDash|forkv|Vdash|langd|cedil|blk12|blk14|laquo|strns|diams|notin|vDash|larrb|blk34|block|disin|uplus|vdash|vBarv|aelig|starf|Wedge|check|xrArr|lates|lbarr|lBarr|notni|lbbrk|bcong|frasl|lbrke|frown|vrtri|vprop|vnsup|gamma|Gamma|wedge|xodot|bdquo|srarr|doteq|ldquo|boxdl|boxdL|gcirc|Gcirc|boxDl|boxDL|boxdr|boxdR|boxDr|TRADE|trade|rlhar|boxDR|vnsub|npart|vltri|rlarr|boxhd|boxhD|nprec|gescc|nrarr|nrArr|boxHd|boxHD|boxhu|boxhU|nrtri|boxHu|clubs|boxHU|times|colon|Colon|gimel|xlArr|Tilde|nsime|tilde|nsmid|nspar|THORN|thorn|xlarr|nsube|nsubE|thkap|xhArr|comma|nsucc|boxul|boxuL|nsupe|nsupE|gneqq|gnsim|boxUl|boxUL|grave|boxur|boxuR|boxUr|boxUR|lescc|angle|bepsi|boxvh|varpi|boxvH|numsp|Theta|gsime|gsiml|theta|boxVh|boxVH|boxvl|gtcir|gtdot|boxvL|boxVl|boxVL|crarr|cross|Cross|nvsim|boxvr|nwarr|nwArr|sqsup|dtdot|Uogon|lhard|lharu|dtrif|ocirc|Ocirc|lhblk|duarr|odash|sqsub|Hacek|sqcup|llarr|duhar|oelig|OElig|ofcir|boxvR|uogon|lltri|boxVr|csube|uuarr|ohbar|csupe|ctdot|olarr|olcir|harrw|oline|sqcap|omacr|Omacr|omega|Omega|boxVR|aleph|lneqq|lnsim|loang|loarr|rharu|lobrk|hcirc|operp|oplus|rhard|Hcirc|orarr|Union|order|ecirc|Ecirc|cuepr|szlig|cuesc|breve|reals|eDDot|Breve|hoarr|lopar|utrif|rdquo|Umacr|umacr|efDot|swArr|ultri|alpha|rceil|ovbar|swarr|Wcirc|wcirc|smtes|smile|bsemi|lrarr|aring|parsl|lrhar|bsime|uhblk|lrtri|cupor|Aring|uharr|uharl|slarr|rbrke|bsolb|lsime|rbbrk|RBarr|lsimg|phone|rBarr|rbarr|icirc|lsquo|Icirc|emacr|Emacr|ratio|simne|plusb|simlE|simgE|simeq|pluse|ltcir|ltdot|empty|xharr|xdtri|iexcl|Alpha|ltrie|rarrw|pound|ltrif|xcirc|bumpe|prcue|bumpE|asymp|amacr|cuvee|Sigma|sigma|iiint|udhar|iiota|ijlig|IJlig|supnE|imacr|Imacr|prime|Prime|image|prnap|eogon|Eogon|rarrc|mdash|mDDot|cuwed|imath|supne|imped|Amacr|udarr|prsim|micro|rarrb|cwint|raquo|infin|eplus|range|rangd|Ucirc|radic|minus|amalg|veeeq|rAarr|epsiv|ycirc|quest|sharp|quot|zwnj|Qscr|race|qscr|Qopf|qopf|qint|rang|Rang|Zscr|zscr|Zopf|zopf|rarr|rArr|Rarr|Pscr|pscr|prop|prod|prnE|prec|ZHcy|zhcy|prap|Zeta|zeta|Popf|popf|Zdot|plus|zdot|Yuml|yuml|phiv|YUcy|yucy|Yscr|yscr|perp|Yopf|yopf|part|para|YIcy|Ouml|rcub|yicy|YAcy|rdca|ouml|osol|Oscr|rdsh|yacy|real|oscr|xvee|andd|rect|andv|Xscr|oror|ordm|ordf|xscr|ange|aopf|Aopf|rHar|Xopf|opar|Oopf|xopf|xnis|rhov|oopf|omid|xmap|oint|apid|apos|ogon|ascr|Ascr|odot|odiv|xcup|xcap|ocir|oast|nvlt|nvle|nvgt|nvge|nvap|Wscr|wscr|auml|ntlg|ntgl|nsup|nsub|nsim|Nscr|nscr|nsce|Wopf|ring|npre|wopf|npar|Auml|Barv|bbrk|Nopf|nopf|nmid|nLtv|beta|ropf|Ropf|Beta|beth|nles|rpar|nleq|bnot|bNot|nldr|NJcy|rscr|Rscr|Vscr|vscr|rsqb|njcy|bopf|nisd|Bopf|rtri|Vopf|nGtv|ngtr|vopf|boxh|boxH|boxv|nges|ngeq|boxV|bscr|scap|Bscr|bsim|Vert|vert|bsol|bull|bump|caps|cdot|ncup|scnE|ncap|nbsp|napE|Cdot|cent|sdot|Vbar|nang|vBar|chcy|Mscr|mscr|sect|semi|CHcy|Mopf|mopf|sext|circ|cire|mldr|mlcp|cirE|comp|shcy|SHcy|vArr|varr|cong|copf|Copf|copy|COPY|malt|male|macr|lvnE|cscr|ltri|sime|ltcc|simg|Cscr|siml|csub|Uuml|lsqb|lsim|uuml|csup|Lscr|lscr|utri|smid|lpar|cups|smte|lozf|darr|Lopf|Uscr|solb|lopf|sopf|Sopf|lneq|uscr|spar|dArr|lnap|Darr|dash|Sqrt|LJcy|ljcy|lHar|dHar|Upsi|upsi|diam|lesg|djcy|DJcy|leqq|dopf|Dopf|dscr|Dscr|dscy|ldsh|ldca|squf|DScy|sscr|Sscr|dsol|lcub|late|star|Star|Uopf|Larr|lArr|larr|uopf|dtri|dzcy|sube|subE|Lang|lang|Kscr|kscr|Kopf|kopf|KJcy|kjcy|KHcy|khcy|DZcy|ecir|edot|eDot|Jscr|jscr|succ|Jopf|jopf|Edot|uHar|emsp|ensp|Iuml|iuml|eopf|isin|Iscr|iscr|Eopf|epar|sung|epsi|escr|sup1|sup2|sup3|Iota|iota|supe|supE|Iopf|iopf|IOcy|iocy|Escr|esim|Esim|imof|Uarr|QUOT|uArr|uarr|euml|IEcy|iecy|Idot|Euml|euro|excl|Hscr|hscr|Hopf|hopf|TScy|tscy|Tscr|hbar|tscr|flat|tbrk|fnof|hArr|harr|half|fopf|Fopf|tdot|gvnE|fork|trie|gtcc|fscr|Fscr|gdot|gsim|Gscr|gscr|Gopf|gopf|gneq|Gdot|tosa|gnap|Topf|topf|geqq|toea|GJcy|gjcy|tint|gesl|mid|Sfr|ggg|top|ges|gla|glE|glj|geq|gne|gEl|gel|gnE|Gcy|gcy|gap|Tfr|tfr|Tcy|tcy|Hat|Tau|Ffr|tau|Tab|hfr|Hfr|ffr|Fcy|fcy|icy|Icy|iff|ETH|eth|ifr|Ifr|Eta|eta|int|Int|Sup|sup|ucy|Ucy|Sum|sum|jcy|ENG|ufr|Ufr|eng|Jcy|jfr|els|ell|egs|Efr|efr|Jfr|uml|kcy|Kcy|Ecy|ecy|kfr|Kfr|lap|Sub|sub|lat|lcy|Lcy|leg|Dot|dot|lEg|leq|les|squ|div|die|lfr|Lfr|lgE|Dfr|dfr|Del|deg|Dcy|dcy|lne|lnE|sol|loz|smt|Cup|lrm|cup|lsh|Lsh|sim|shy|map|Map|mcy|Mcy|mfr|Mfr|mho|gfr|Gfr|sfr|cir|Chi|chi|nap|Cfr|vcy|Vcy|cfr|Scy|scy|ncy|Ncy|vee|Vee|Cap|cap|nfr|scE|sce|Nfr|nge|ngE|nGg|vfr|Vfr|ngt|bot|nGt|nis|niv|Rsh|rsh|nle|nlE|bne|Bfr|bfr|nLl|nlt|nLt|Bcy|bcy|not|Not|rlm|wfr|Wfr|npr|nsc|num|ocy|ast|Ocy|ofr|xfr|Xfr|Ofr|ogt|ohm|apE|olt|Rho|ape|rho|Rfr|rfr|ord|REG|ang|reg|orv|And|and|AMP|Rcy|amp|Afr|ycy|Ycy|yen|yfr|Yfr|rcy|par|pcy|Pcy|pfr|Pfr|phi|Phi|afr|Acy|acy|zcy|Zcy|piv|acE|acd|zfr|Zfr|pre|prE|psi|Psi|qfr|Qfr|zwj|Or|ge|Gg|gt|gg|el|oS|lt|Lt|LT|Re|lg|gl|eg|ne|Im|it|le|DD|wp|wr|nu|Nu|dd|lE|Sc|sc|pi|Pi|ee|af|ll|Ll|rx|gE|xi|pm|Xi|ic|pr|Pr|in|ni|mp|mu|ac|Mu|or|ap|Gt|GT|ii);|&(Aacute|Agrave|Atilde|Ccedil|Eacute|Egrave|Iacute|Igrave|Ntilde|Oacute|Ograve|Oslash|Otilde|Uacute|Ugrave|Yacute|aacute|agrave|atilde|brvbar|ccedil|curren|divide|eacute|egrave|frac12|frac14|frac34|iacute|igrave|iquest|middot|ntilde|oacute|ograve|oslash|otilde|plusmn|uacute|ugrave|yacute|AElig|Acirc|Aring|Ecirc|Icirc|Ocirc|THORN|Ucirc|acirc|acute|aelig|aring|cedil|ecirc|icirc|iexcl|laquo|micro|ocirc|pound|raquo|szlig|thorn|times|ucirc|Auml|COPY|Euml|Iuml|Ouml|QUOT|Uuml|auml|cent|copy|euml|iuml|macr|nbsp|ordf|ordm|ouml|para|quot|sect|sup1|sup2|sup3|uuml|yuml|AMP|ETH|REG|amp|deg|eth|not|reg|shy|uml|yen|GT|LT|gt|lt)(?!;)([=a-zA-Z0-9]?)|&#([0-9]+)(;?)|&#[xX]([a-fA-F0-9]+)(;?)|&([0-9a-zA-Z]+)/g;
-  	var decodeMap = {'aacute':'\xE1','Aacute':'\xC1','abreve':'\u0103','Abreve':'\u0102','ac':'\u223E','acd':'\u223F','acE':'\u223E\u0333','acirc':'\xE2','Acirc':'\xC2','acute':'\xB4','acy':'\u0430','Acy':'\u0410','aelig':'\xE6','AElig':'\xC6','af':'\u2061','afr':'\uD835\uDD1E','Afr':'\uD835\uDD04','agrave':'\xE0','Agrave':'\xC0','alefsym':'\u2135','aleph':'\u2135','alpha':'\u03B1','Alpha':'\u0391','amacr':'\u0101','Amacr':'\u0100','amalg':'\u2A3F','amp':'&','AMP':'&','and':'\u2227','And':'\u2A53','andand':'\u2A55','andd':'\u2A5C','andslope':'\u2A58','andv':'\u2A5A','ang':'\u2220','ange':'\u29A4','angle':'\u2220','angmsd':'\u2221','angmsdaa':'\u29A8','angmsdab':'\u29A9','angmsdac':'\u29AA','angmsdad':'\u29AB','angmsdae':'\u29AC','angmsdaf':'\u29AD','angmsdag':'\u29AE','angmsdah':'\u29AF','angrt':'\u221F','angrtvb':'\u22BE','angrtvbd':'\u299D','angsph':'\u2222','angst':'\xC5','angzarr':'\u237C','aogon':'\u0105','Aogon':'\u0104','aopf':'\uD835\uDD52','Aopf':'\uD835\uDD38','ap':'\u2248','apacir':'\u2A6F','ape':'\u224A','apE':'\u2A70','apid':'\u224B','apos':'\'','ApplyFunction':'\u2061','approx':'\u2248','approxeq':'\u224A','aring':'\xE5','Aring':'\xC5','ascr':'\uD835\uDCB6','Ascr':'\uD835\uDC9C','Assign':'\u2254','ast':'*','asymp':'\u2248','asympeq':'\u224D','atilde':'\xE3','Atilde':'\xC3','auml':'\xE4','Auml':'\xC4','awconint':'\u2233','awint':'\u2A11','backcong':'\u224C','backepsilon':'\u03F6','backprime':'\u2035','backsim':'\u223D','backsimeq':'\u22CD','Backslash':'\u2216','Barv':'\u2AE7','barvee':'\u22BD','barwed':'\u2305','Barwed':'\u2306','barwedge':'\u2305','bbrk':'\u23B5','bbrktbrk':'\u23B6','bcong':'\u224C','bcy':'\u0431','Bcy':'\u0411','bdquo':'\u201E','becaus':'\u2235','because':'\u2235','Because':'\u2235','bemptyv':'\u29B0','bepsi':'\u03F6','bernou':'\u212C','Bernoullis':'\u212C','beta':'\u03B2','Beta':'\u0392','beth':'\u2136','between':'\u226C','bfr':'\uD835\uDD1F','Bfr':'\uD835\uDD05','bigcap':'\u22C2','bigcirc':'\u25EF','bigcup':'\u22C3','bigodot':'\u2A00','bigoplus':'\u2A01','bigotimes':'\u2A02','bigsqcup':'\u2A06','bigstar':'\u2605','bigtriangledown':'\u25BD','bigtriangleup':'\u25B3','biguplus':'\u2A04','bigvee':'\u22C1','bigwedge':'\u22C0','bkarow':'\u290D','blacklozenge':'\u29EB','blacksquare':'\u25AA','blacktriangle':'\u25B4','blacktriangledown':'\u25BE','blacktriangleleft':'\u25C2','blacktriangleright':'\u25B8','blank':'\u2423','blk12':'\u2592','blk14':'\u2591','blk34':'\u2593','block':'\u2588','bne':'=\u20E5','bnequiv':'\u2261\u20E5','bnot':'\u2310','bNot':'\u2AED','bopf':'\uD835\uDD53','Bopf':'\uD835\uDD39','bot':'\u22A5','bottom':'\u22A5','bowtie':'\u22C8','boxbox':'\u29C9','boxdl':'\u2510','boxdL':'\u2555','boxDl':'\u2556','boxDL':'\u2557','boxdr':'\u250C','boxdR':'\u2552','boxDr':'\u2553','boxDR':'\u2554','boxh':'\u2500','boxH':'\u2550','boxhd':'\u252C','boxhD':'\u2565','boxHd':'\u2564','boxHD':'\u2566','boxhu':'\u2534','boxhU':'\u2568','boxHu':'\u2567','boxHU':'\u2569','boxminus':'\u229F','boxplus':'\u229E','boxtimes':'\u22A0','boxul':'\u2518','boxuL':'\u255B','boxUl':'\u255C','boxUL':'\u255D','boxur':'\u2514','boxuR':'\u2558','boxUr':'\u2559','boxUR':'\u255A','boxv':'\u2502','boxV':'\u2551','boxvh':'\u253C','boxvH':'\u256A','boxVh':'\u256B','boxVH':'\u256C','boxvl':'\u2524','boxvL':'\u2561','boxVl':'\u2562','boxVL':'\u2563','boxvr':'\u251C','boxvR':'\u255E','boxVr':'\u255F','boxVR':'\u2560','bprime':'\u2035','breve':'\u02D8','Breve':'\u02D8','brvbar':'\xA6','bscr':'\uD835\uDCB7','Bscr':'\u212C','bsemi':'\u204F','bsim':'\u223D','bsime':'\u22CD','bsol':'\\','bsolb':'\u29C5','bsolhsub':'\u27C8','bull':'\u2022','bullet':'\u2022','bump':'\u224E','bumpe':'\u224F','bumpE':'\u2AAE','bumpeq':'\u224F','Bumpeq':'\u224E','cacute':'\u0107','Cacute':'\u0106','cap':'\u2229','Cap':'\u22D2','capand':'\u2A44','capbrcup':'\u2A49','capcap':'\u2A4B','capcup':'\u2A47','capdot':'\u2A40','CapitalDifferentialD':'\u2145','caps':'\u2229\uFE00','caret':'\u2041','caron':'\u02C7','Cayleys':'\u212D','ccaps':'\u2A4D','ccaron':'\u010D','Ccaron':'\u010C','ccedil':'\xE7','Ccedil':'\xC7','ccirc':'\u0109','Ccirc':'\u0108','Cconint':'\u2230','ccups':'\u2A4C','ccupssm':'\u2A50','cdot':'\u010B','Cdot':'\u010A','cedil':'\xB8','Cedilla':'\xB8','cemptyv':'\u29B2','cent':'\xA2','centerdot':'\xB7','CenterDot':'\xB7','cfr':'\uD835\uDD20','Cfr':'\u212D','chcy':'\u0447','CHcy':'\u0427','check':'\u2713','checkmark':'\u2713','chi':'\u03C7','Chi':'\u03A7','cir':'\u25CB','circ':'\u02C6','circeq':'\u2257','circlearrowleft':'\u21BA','circlearrowright':'\u21BB','circledast':'\u229B','circledcirc':'\u229A','circleddash':'\u229D','CircleDot':'\u2299','circledR':'\xAE','circledS':'\u24C8','CircleMinus':'\u2296','CirclePlus':'\u2295','CircleTimes':'\u2297','cire':'\u2257','cirE':'\u29C3','cirfnint':'\u2A10','cirmid':'\u2AEF','cirscir':'\u29C2','ClockwiseContourIntegral':'\u2232','CloseCurlyDoubleQuote':'\u201D','CloseCurlyQuote':'\u2019','clubs':'\u2663','clubsuit':'\u2663','colon':':','Colon':'\u2237','colone':'\u2254','Colone':'\u2A74','coloneq':'\u2254','comma':',','commat':'@','comp':'\u2201','compfn':'\u2218','complement':'\u2201','complexes':'\u2102','cong':'\u2245','congdot':'\u2A6D','Congruent':'\u2261','conint':'\u222E','Conint':'\u222F','ContourIntegral':'\u222E','copf':'\uD835\uDD54','Copf':'\u2102','coprod':'\u2210','Coproduct':'\u2210','copy':'\xA9','COPY':'\xA9','copysr':'\u2117','CounterClockwiseContourIntegral':'\u2233','crarr':'\u21B5','cross':'\u2717','Cross':'\u2A2F','cscr':'\uD835\uDCB8','Cscr':'\uD835\uDC9E','csub':'\u2ACF','csube':'\u2AD1','csup':'\u2AD0','csupe':'\u2AD2','ctdot':'\u22EF','cudarrl':'\u2938','cudarrr':'\u2935','cuepr':'\u22DE','cuesc':'\u22DF','cularr':'\u21B6','cularrp':'\u293D','cup':'\u222A','Cup':'\u22D3','cupbrcap':'\u2A48','cupcap':'\u2A46','CupCap':'\u224D','cupcup':'\u2A4A','cupdot':'\u228D','cupor':'\u2A45','cups':'\u222A\uFE00','curarr':'\u21B7','curarrm':'\u293C','curlyeqprec':'\u22DE','curlyeqsucc':'\u22DF','curlyvee':'\u22CE','curlywedge':'\u22CF','curren':'\xA4','curvearrowleft':'\u21B6','curvearrowright':'\u21B7','cuvee':'\u22CE','cuwed':'\u22CF','cwconint':'\u2232','cwint':'\u2231','cylcty':'\u232D','dagger':'\u2020','Dagger':'\u2021','daleth':'\u2138','darr':'\u2193','dArr':'\u21D3','Darr':'\u21A1','dash':'\u2010','dashv':'\u22A3','Dashv':'\u2AE4','dbkarow':'\u290F','dblac':'\u02DD','dcaron':'\u010F','Dcaron':'\u010E','dcy':'\u0434','Dcy':'\u0414','dd':'\u2146','DD':'\u2145','ddagger':'\u2021','ddarr':'\u21CA','DDotrahd':'\u2911','ddotseq':'\u2A77','deg':'\xB0','Del':'\u2207','delta':'\u03B4','Delta':'\u0394','demptyv':'\u29B1','dfisht':'\u297F','dfr':'\uD835\uDD21','Dfr':'\uD835\uDD07','dHar':'\u2965','dharl':'\u21C3','dharr':'\u21C2','DiacriticalAcute':'\xB4','DiacriticalDot':'\u02D9','DiacriticalDoubleAcute':'\u02DD','DiacriticalGrave':'`','DiacriticalTilde':'\u02DC','diam':'\u22C4','diamond':'\u22C4','Diamond':'\u22C4','diamondsuit':'\u2666','diams':'\u2666','die':'\xA8','DifferentialD':'\u2146','digamma':'\u03DD','disin':'\u22F2','div':'\xF7','divide':'\xF7','divideontimes':'\u22C7','divonx':'\u22C7','djcy':'\u0452','DJcy':'\u0402','dlcorn':'\u231E','dlcrop':'\u230D','dollar':'$','dopf':'\uD835\uDD55','Dopf':'\uD835\uDD3B','dot':'\u02D9','Dot':'\xA8','DotDot':'\u20DC','doteq':'\u2250','doteqdot':'\u2251','DotEqual':'\u2250','dotminus':'\u2238','dotplus':'\u2214','dotsquare':'\u22A1','doublebarwedge':'\u2306','DoubleContourIntegral':'\u222F','DoubleDot':'\xA8','DoubleDownArrow':'\u21D3','DoubleLeftArrow':'\u21D0','DoubleLeftRightArrow':'\u21D4','DoubleLeftTee':'\u2AE4','DoubleLongLeftArrow':'\u27F8','DoubleLongLeftRightArrow':'\u27FA','DoubleLongRightArrow':'\u27F9','DoubleRightArrow':'\u21D2','DoubleRightTee':'\u22A8','DoubleUpArrow':'\u21D1','DoubleUpDownArrow':'\u21D5','DoubleVerticalBar':'\u2225','downarrow':'\u2193','Downarrow':'\u21D3','DownArrow':'\u2193','DownArrowBar':'\u2913','DownArrowUpArrow':'\u21F5','DownBreve':'\u0311','downdownarrows':'\u21CA','downharpoonleft':'\u21C3','downharpoonright':'\u21C2','DownLeftRightVector':'\u2950','DownLeftTeeVector':'\u295E','DownLeftVector':'\u21BD','DownLeftVectorBar':'\u2956','DownRightTeeVector':'\u295F','DownRightVector':'\u21C1','DownRightVectorBar':'\u2957','DownTee':'\u22A4','DownTeeArrow':'\u21A7','drbkarow':'\u2910','drcorn':'\u231F','drcrop':'\u230C','dscr':'\uD835\uDCB9','Dscr':'\uD835\uDC9F','dscy':'\u0455','DScy':'\u0405','dsol':'\u29F6','dstrok':'\u0111','Dstrok':'\u0110','dtdot':'\u22F1','dtri':'\u25BF','dtrif':'\u25BE','duarr':'\u21F5','duhar':'\u296F','dwangle':'\u29A6','dzcy':'\u045F','DZcy':'\u040F','dzigrarr':'\u27FF','eacute':'\xE9','Eacute':'\xC9','easter':'\u2A6E','ecaron':'\u011B','Ecaron':'\u011A','ecir':'\u2256','ecirc':'\xEA','Ecirc':'\xCA','ecolon':'\u2255','ecy':'\u044D','Ecy':'\u042D','eDDot':'\u2A77','edot':'\u0117','eDot':'\u2251','Edot':'\u0116','ee':'\u2147','efDot':'\u2252','efr':'\uD835\uDD22','Efr':'\uD835\uDD08','eg':'\u2A9A','egrave':'\xE8','Egrave':'\xC8','egs':'\u2A96','egsdot':'\u2A98','el':'\u2A99','Element':'\u2208','elinters':'\u23E7','ell':'\u2113','els':'\u2A95','elsdot':'\u2A97','emacr':'\u0113','Emacr':'\u0112','empty':'\u2205','emptyset':'\u2205','EmptySmallSquare':'\u25FB','emptyv':'\u2205','EmptyVerySmallSquare':'\u25AB','emsp':'\u2003','emsp13':'\u2004','emsp14':'\u2005','eng':'\u014B','ENG':'\u014A','ensp':'\u2002','eogon':'\u0119','Eogon':'\u0118','eopf':'\uD835\uDD56','Eopf':'\uD835\uDD3C','epar':'\u22D5','eparsl':'\u29E3','eplus':'\u2A71','epsi':'\u03B5','epsilon':'\u03B5','Epsilon':'\u0395','epsiv':'\u03F5','eqcirc':'\u2256','eqcolon':'\u2255','eqsim':'\u2242','eqslantgtr':'\u2A96','eqslantless':'\u2A95','Equal':'\u2A75','equals':'=','EqualTilde':'\u2242','equest':'\u225F','Equilibrium':'\u21CC','equiv':'\u2261','equivDD':'\u2A78','eqvparsl':'\u29E5','erarr':'\u2971','erDot':'\u2253','escr':'\u212F','Escr':'\u2130','esdot':'\u2250','esim':'\u2242','Esim':'\u2A73','eta':'\u03B7','Eta':'\u0397','eth':'\xF0','ETH':'\xD0','euml':'\xEB','Euml':'\xCB','euro':'\u20AC','excl':'!','exist':'\u2203','Exists':'\u2203','expectation':'\u2130','exponentiale':'\u2147','ExponentialE':'\u2147','fallingdotseq':'\u2252','fcy':'\u0444','Fcy':'\u0424','female':'\u2640','ffilig':'\uFB03','fflig':'\uFB00','ffllig':'\uFB04','ffr':'\uD835\uDD23','Ffr':'\uD835\uDD09','filig':'\uFB01','FilledSmallSquare':'\u25FC','FilledVerySmallSquare':'\u25AA','fjlig':'fj','flat':'\u266D','fllig':'\uFB02','fltns':'\u25B1','fnof':'\u0192','fopf':'\uD835\uDD57','Fopf':'\uD835\uDD3D','forall':'\u2200','ForAll':'\u2200','fork':'\u22D4','forkv':'\u2AD9','Fouriertrf':'\u2131','fpartint':'\u2A0D','frac12':'\xBD','frac13':'\u2153','frac14':'\xBC','frac15':'\u2155','frac16':'\u2159','frac18':'\u215B','frac23':'\u2154','frac25':'\u2156','frac34':'\xBE','frac35':'\u2157','frac38':'\u215C','frac45':'\u2158','frac56':'\u215A','frac58':'\u215D','frac78':'\u215E','frasl':'\u2044','frown':'\u2322','fscr':'\uD835\uDCBB','Fscr':'\u2131','gacute':'\u01F5','gamma':'\u03B3','Gamma':'\u0393','gammad':'\u03DD','Gammad':'\u03DC','gap':'\u2A86','gbreve':'\u011F','Gbreve':'\u011E','Gcedil':'\u0122','gcirc':'\u011D','Gcirc':'\u011C','gcy':'\u0433','Gcy':'\u0413','gdot':'\u0121','Gdot':'\u0120','ge':'\u2265','gE':'\u2267','gel':'\u22DB','gEl':'\u2A8C','geq':'\u2265','geqq':'\u2267','geqslant':'\u2A7E','ges':'\u2A7E','gescc':'\u2AA9','gesdot':'\u2A80','gesdoto':'\u2A82','gesdotol':'\u2A84','gesl':'\u22DB\uFE00','gesles':'\u2A94','gfr':'\uD835\uDD24','Gfr':'\uD835\uDD0A','gg':'\u226B','Gg':'\u22D9','ggg':'\u22D9','gimel':'\u2137','gjcy':'\u0453','GJcy':'\u0403','gl':'\u2277','gla':'\u2AA5','glE':'\u2A92','glj':'\u2AA4','gnap':'\u2A8A','gnapprox':'\u2A8A','gne':'\u2A88','gnE':'\u2269','gneq':'\u2A88','gneqq':'\u2269','gnsim':'\u22E7','gopf':'\uD835\uDD58','Gopf':'\uD835\uDD3E','grave':'`','GreaterEqual':'\u2265','GreaterEqualLess':'\u22DB','GreaterFullEqual':'\u2267','GreaterGreater':'\u2AA2','GreaterLess':'\u2277','GreaterSlantEqual':'\u2A7E','GreaterTilde':'\u2273','gscr':'\u210A','Gscr':'\uD835\uDCA2','gsim':'\u2273','gsime':'\u2A8E','gsiml':'\u2A90','gt':'>','Gt':'\u226B','GT':'>','gtcc':'\u2AA7','gtcir':'\u2A7A','gtdot':'\u22D7','gtlPar':'\u2995','gtquest':'\u2A7C','gtrapprox':'\u2A86','gtrarr':'\u2978','gtrdot':'\u22D7','gtreqless':'\u22DB','gtreqqless':'\u2A8C','gtrless':'\u2277','gtrsim':'\u2273','gvertneqq':'\u2269\uFE00','gvnE':'\u2269\uFE00','Hacek':'\u02C7','hairsp':'\u200A','half':'\xBD','hamilt':'\u210B','hardcy':'\u044A','HARDcy':'\u042A','harr':'\u2194','hArr':'\u21D4','harrcir':'\u2948','harrw':'\u21AD','Hat':'^','hbar':'\u210F','hcirc':'\u0125','Hcirc':'\u0124','hearts':'\u2665','heartsuit':'\u2665','hellip':'\u2026','hercon':'\u22B9','hfr':'\uD835\uDD25','Hfr':'\u210C','HilbertSpace':'\u210B','hksearow':'\u2925','hkswarow':'\u2926','hoarr':'\u21FF','homtht':'\u223B','hookleftarrow':'\u21A9','hookrightarrow':'\u21AA','hopf':'\uD835\uDD59','Hopf':'\u210D','horbar':'\u2015','HorizontalLine':'\u2500','hscr':'\uD835\uDCBD','Hscr':'\u210B','hslash':'\u210F','hstrok':'\u0127','Hstrok':'\u0126','HumpDownHump':'\u224E','HumpEqual':'\u224F','hybull':'\u2043','hyphen':'\u2010','iacute':'\xED','Iacute':'\xCD','ic':'\u2063','icirc':'\xEE','Icirc':'\xCE','icy':'\u0438','Icy':'\u0418','Idot':'\u0130','iecy':'\u0435','IEcy':'\u0415','iexcl':'\xA1','iff':'\u21D4','ifr':'\uD835\uDD26','Ifr':'\u2111','igrave':'\xEC','Igrave':'\xCC','ii':'\u2148','iiiint':'\u2A0C','iiint':'\u222D','iinfin':'\u29DC','iiota':'\u2129','ijlig':'\u0133','IJlig':'\u0132','Im':'\u2111','imacr':'\u012B','Imacr':'\u012A','image':'\u2111','ImaginaryI':'\u2148','imagline':'\u2110','imagpart':'\u2111','imath':'\u0131','imof':'\u22B7','imped':'\u01B5','Implies':'\u21D2','in':'\u2208','incare':'\u2105','infin':'\u221E','infintie':'\u29DD','inodot':'\u0131','int':'\u222B','Int':'\u222C','intcal':'\u22BA','integers':'\u2124','Integral':'\u222B','intercal':'\u22BA','Intersection':'\u22C2','intlarhk':'\u2A17','intprod':'\u2A3C','InvisibleComma':'\u2063','InvisibleTimes':'\u2062','iocy':'\u0451','IOcy':'\u0401','iogon':'\u012F','Iogon':'\u012E','iopf':'\uD835\uDD5A','Iopf':'\uD835\uDD40','iota':'\u03B9','Iota':'\u0399','iprod':'\u2A3C','iquest':'\xBF','iscr':'\uD835\uDCBE','Iscr':'\u2110','isin':'\u2208','isindot':'\u22F5','isinE':'\u22F9','isins':'\u22F4','isinsv':'\u22F3','isinv':'\u2208','it':'\u2062','itilde':'\u0129','Itilde':'\u0128','iukcy':'\u0456','Iukcy':'\u0406','iuml':'\xEF','Iuml':'\xCF','jcirc':'\u0135','Jcirc':'\u0134','jcy':'\u0439','Jcy':'\u0419','jfr':'\uD835\uDD27','Jfr':'\uD835\uDD0D','jmath':'\u0237','jopf':'\uD835\uDD5B','Jopf':'\uD835\uDD41','jscr':'\uD835\uDCBF','Jscr':'\uD835\uDCA5','jsercy':'\u0458','Jsercy':'\u0408','jukcy':'\u0454','Jukcy':'\u0404','kappa':'\u03BA','Kappa':'\u039A','kappav':'\u03F0','kcedil':'\u0137','Kcedil':'\u0136','kcy':'\u043A','Kcy':'\u041A','kfr':'\uD835\uDD28','Kfr':'\uD835\uDD0E','kgreen':'\u0138','khcy':'\u0445','KHcy':'\u0425','kjcy':'\u045C','KJcy':'\u040C','kopf':'\uD835\uDD5C','Kopf':'\uD835\uDD42','kscr':'\uD835\uDCC0','Kscr':'\uD835\uDCA6','lAarr':'\u21DA','lacute':'\u013A','Lacute':'\u0139','laemptyv':'\u29B4','lagran':'\u2112','lambda':'\u03BB','Lambda':'\u039B','lang':'\u27E8','Lang':'\u27EA','langd':'\u2991','langle':'\u27E8','lap':'\u2A85','Laplacetrf':'\u2112','laquo':'\xAB','larr':'\u2190','lArr':'\u21D0','Larr':'\u219E','larrb':'\u21E4','larrbfs':'\u291F','larrfs':'\u291D','larrhk':'\u21A9','larrlp':'\u21AB','larrpl':'\u2939','larrsim':'\u2973','larrtl':'\u21A2','lat':'\u2AAB','latail':'\u2919','lAtail':'\u291B','late':'\u2AAD','lates':'\u2AAD\uFE00','lbarr':'\u290C','lBarr':'\u290E','lbbrk':'\u2772','lbrace':'{','lbrack':'[','lbrke':'\u298B','lbrksld':'\u298F','lbrkslu':'\u298D','lcaron':'\u013E','Lcaron':'\u013D','lcedil':'\u013C','Lcedil':'\u013B','lceil':'\u2308','lcub':'{','lcy':'\u043B','Lcy':'\u041B','ldca':'\u2936','ldquo':'\u201C','ldquor':'\u201E','ldrdhar':'\u2967','ldrushar':'\u294B','ldsh':'\u21B2','le':'\u2264','lE':'\u2266','LeftAngleBracket':'\u27E8','leftarrow':'\u2190','Leftarrow':'\u21D0','LeftArrow':'\u2190','LeftArrowBar':'\u21E4','LeftArrowRightArrow':'\u21C6','leftarrowtail':'\u21A2','LeftCeiling':'\u2308','LeftDoubleBracket':'\u27E6','LeftDownTeeVector':'\u2961','LeftDownVector':'\u21C3','LeftDownVectorBar':'\u2959','LeftFloor':'\u230A','leftharpoondown':'\u21BD','leftharpoonup':'\u21BC','leftleftarrows':'\u21C7','leftrightarrow':'\u2194','Leftrightarrow':'\u21D4','LeftRightArrow':'\u2194','leftrightarrows':'\u21C6','leftrightharpoons':'\u21CB','leftrightsquigarrow':'\u21AD','LeftRightVector':'\u294E','LeftTee':'\u22A3','LeftTeeArrow':'\u21A4','LeftTeeVector':'\u295A','leftthreetimes':'\u22CB','LeftTriangle':'\u22B2','LeftTriangleBar':'\u29CF','LeftTriangleEqual':'\u22B4','LeftUpDownVector':'\u2951','LeftUpTeeVector':'\u2960','LeftUpVector':'\u21BF','LeftUpVectorBar':'\u2958','LeftVector':'\u21BC','LeftVectorBar':'\u2952','leg':'\u22DA','lEg':'\u2A8B','leq':'\u2264','leqq':'\u2266','leqslant':'\u2A7D','les':'\u2A7D','lescc':'\u2AA8','lesdot':'\u2A7F','lesdoto':'\u2A81','lesdotor':'\u2A83','lesg':'\u22DA\uFE00','lesges':'\u2A93','lessapprox':'\u2A85','lessdot':'\u22D6','lesseqgtr':'\u22DA','lesseqqgtr':'\u2A8B','LessEqualGreater':'\u22DA','LessFullEqual':'\u2266','LessGreater':'\u2276','lessgtr':'\u2276','LessLess':'\u2AA1','lesssim':'\u2272','LessSlantEqual':'\u2A7D','LessTilde':'\u2272','lfisht':'\u297C','lfloor':'\u230A','lfr':'\uD835\uDD29','Lfr':'\uD835\uDD0F','lg':'\u2276','lgE':'\u2A91','lHar':'\u2962','lhard':'\u21BD','lharu':'\u21BC','lharul':'\u296A','lhblk':'\u2584','ljcy':'\u0459','LJcy':'\u0409','ll':'\u226A','Ll':'\u22D8','llarr':'\u21C7','llcorner':'\u231E','Lleftarrow':'\u21DA','llhard':'\u296B','lltri':'\u25FA','lmidot':'\u0140','Lmidot':'\u013F','lmoust':'\u23B0','lmoustache':'\u23B0','lnap':'\u2A89','lnapprox':'\u2A89','lne':'\u2A87','lnE':'\u2268','lneq':'\u2A87','lneqq':'\u2268','lnsim':'\u22E6','loang':'\u27EC','loarr':'\u21FD','lobrk':'\u27E6','longleftarrow':'\u27F5','Longleftarrow':'\u27F8','LongLeftArrow':'\u27F5','longleftrightarrow':'\u27F7','Longleftrightarrow':'\u27FA','LongLeftRightArrow':'\u27F7','longmapsto':'\u27FC','longrightarrow':'\u27F6','Longrightarrow':'\u27F9','LongRightArrow':'\u27F6','looparrowleft':'\u21AB','looparrowright':'\u21AC','lopar':'\u2985','lopf':'\uD835\uDD5D','Lopf':'\uD835\uDD43','loplus':'\u2A2D','lotimes':'\u2A34','lowast':'\u2217','lowbar':'_','LowerLeftArrow':'\u2199','LowerRightArrow':'\u2198','loz':'\u25CA','lozenge':'\u25CA','lozf':'\u29EB','lpar':'(','lparlt':'\u2993','lrarr':'\u21C6','lrcorner':'\u231F','lrhar':'\u21CB','lrhard':'\u296D','lrm':'\u200E','lrtri':'\u22BF','lsaquo':'\u2039','lscr':'\uD835\uDCC1','Lscr':'\u2112','lsh':'\u21B0','Lsh':'\u21B0','lsim':'\u2272','lsime':'\u2A8D','lsimg':'\u2A8F','lsqb':'[','lsquo':'\u2018','lsquor':'\u201A','lstrok':'\u0142','Lstrok':'\u0141','lt':'<','Lt':'\u226A','LT':'<','ltcc':'\u2AA6','ltcir':'\u2A79','ltdot':'\u22D6','lthree':'\u22CB','ltimes':'\u22C9','ltlarr':'\u2976','ltquest':'\u2A7B','ltri':'\u25C3','ltrie':'\u22B4','ltrif':'\u25C2','ltrPar':'\u2996','lurdshar':'\u294A','luruhar':'\u2966','lvertneqq':'\u2268\uFE00','lvnE':'\u2268\uFE00','macr':'\xAF','male':'\u2642','malt':'\u2720','maltese':'\u2720','map':'\u21A6','Map':'\u2905','mapsto':'\u21A6','mapstodown':'\u21A7','mapstoleft':'\u21A4','mapstoup':'\u21A5','marker':'\u25AE','mcomma':'\u2A29','mcy':'\u043C','Mcy':'\u041C','mdash':'\u2014','mDDot':'\u223A','measuredangle':'\u2221','MediumSpace':'\u205F','Mellintrf':'\u2133','mfr':'\uD835\uDD2A','Mfr':'\uD835\uDD10','mho':'\u2127','micro':'\xB5','mid':'\u2223','midast':'*','midcir':'\u2AF0','middot':'\xB7','minus':'\u2212','minusb':'\u229F','minusd':'\u2238','minusdu':'\u2A2A','MinusPlus':'\u2213','mlcp':'\u2ADB','mldr':'\u2026','mnplus':'\u2213','models':'\u22A7','mopf':'\uD835\uDD5E','Mopf':'\uD835\uDD44','mp':'\u2213','mscr':'\uD835\uDCC2','Mscr':'\u2133','mstpos':'\u223E','mu':'\u03BC','Mu':'\u039C','multimap':'\u22B8','mumap':'\u22B8','nabla':'\u2207','nacute':'\u0144','Nacute':'\u0143','nang':'\u2220\u20D2','nap':'\u2249','napE':'\u2A70\u0338','napid':'\u224B\u0338','napos':'\u0149','napprox':'\u2249','natur':'\u266E','natural':'\u266E','naturals':'\u2115','nbsp':'\xA0','nbump':'\u224E\u0338','nbumpe':'\u224F\u0338','ncap':'\u2A43','ncaron':'\u0148','Ncaron':'\u0147','ncedil':'\u0146','Ncedil':'\u0145','ncong':'\u2247','ncongdot':'\u2A6D\u0338','ncup':'\u2A42','ncy':'\u043D','Ncy':'\u041D','ndash':'\u2013','ne':'\u2260','nearhk':'\u2924','nearr':'\u2197','neArr':'\u21D7','nearrow':'\u2197','nedot':'\u2250\u0338','NegativeMediumSpace':'\u200B','NegativeThickSpace':'\u200B','NegativeThinSpace':'\u200B','NegativeVeryThinSpace':'\u200B','nequiv':'\u2262','nesear':'\u2928','nesim':'\u2242\u0338','NestedGreaterGreater':'\u226B','NestedLessLess':'\u226A','NewLine':'\n','nexist':'\u2204','nexists':'\u2204','nfr':'\uD835\uDD2B','Nfr':'\uD835\uDD11','nge':'\u2271','ngE':'\u2267\u0338','ngeq':'\u2271','ngeqq':'\u2267\u0338','ngeqslant':'\u2A7E\u0338','nges':'\u2A7E\u0338','nGg':'\u22D9\u0338','ngsim':'\u2275','ngt':'\u226F','nGt':'\u226B\u20D2','ngtr':'\u226F','nGtv':'\u226B\u0338','nharr':'\u21AE','nhArr':'\u21CE','nhpar':'\u2AF2','ni':'\u220B','nis':'\u22FC','nisd':'\u22FA','niv':'\u220B','njcy':'\u045A','NJcy':'\u040A','nlarr':'\u219A','nlArr':'\u21CD','nldr':'\u2025','nle':'\u2270','nlE':'\u2266\u0338','nleftarrow':'\u219A','nLeftarrow':'\u21CD','nleftrightarrow':'\u21AE','nLeftrightarrow':'\u21CE','nleq':'\u2270','nleqq':'\u2266\u0338','nleqslant':'\u2A7D\u0338','nles':'\u2A7D\u0338','nless':'\u226E','nLl':'\u22D8\u0338','nlsim':'\u2274','nlt':'\u226E','nLt':'\u226A\u20D2','nltri':'\u22EA','nltrie':'\u22EC','nLtv':'\u226A\u0338','nmid':'\u2224','NoBreak':'\u2060','NonBreakingSpace':'\xA0','nopf':'\uD835\uDD5F','Nopf':'\u2115','not':'\xAC','Not':'\u2AEC','NotCongruent':'\u2262','NotCupCap':'\u226D','NotDoubleVerticalBar':'\u2226','NotElement':'\u2209','NotEqual':'\u2260','NotEqualTilde':'\u2242\u0338','NotExists':'\u2204','NotGreater':'\u226F','NotGreaterEqual':'\u2271','NotGreaterFullEqual':'\u2267\u0338','NotGreaterGreater':'\u226B\u0338','NotGreaterLess':'\u2279','NotGreaterSlantEqual':'\u2A7E\u0338','NotGreaterTilde':'\u2275','NotHumpDownHump':'\u224E\u0338','NotHumpEqual':'\u224F\u0338','notin':'\u2209','notindot':'\u22F5\u0338','notinE':'\u22F9\u0338','notinva':'\u2209','notinvb':'\u22F7','notinvc':'\u22F6','NotLeftTriangle':'\u22EA','NotLeftTriangleBar':'\u29CF\u0338','NotLeftTriangleEqual':'\u22EC','NotLess':'\u226E','NotLessEqual':'\u2270','NotLessGreater':'\u2278','NotLessLess':'\u226A\u0338','NotLessSlantEqual':'\u2A7D\u0338','NotLessTilde':'\u2274','NotNestedGreaterGreater':'\u2AA2\u0338','NotNestedLessLess':'\u2AA1\u0338','notni':'\u220C','notniva':'\u220C','notnivb':'\u22FE','notnivc':'\u22FD','NotPrecedes':'\u2280','NotPrecedesEqual':'\u2AAF\u0338','NotPrecedesSlantEqual':'\u22E0','NotReverseElement':'\u220C','NotRightTriangle':'\u22EB','NotRightTriangleBar':'\u29D0\u0338','NotRightTriangleEqual':'\u22ED','NotSquareSubset':'\u228F\u0338','NotSquareSubsetEqual':'\u22E2','NotSquareSuperset':'\u2290\u0338','NotSquareSupersetEqual':'\u22E3','NotSubset':'\u2282\u20D2','NotSubsetEqual':'\u2288','NotSucceeds':'\u2281','NotSucceedsEqual':'\u2AB0\u0338','NotSucceedsSlantEqual':'\u22E1','NotSucceedsTilde':'\u227F\u0338','NotSuperset':'\u2283\u20D2','NotSupersetEqual':'\u2289','NotTilde':'\u2241','NotTildeEqual':'\u2244','NotTildeFullEqual':'\u2247','NotTildeTilde':'\u2249','NotVerticalBar':'\u2224','npar':'\u2226','nparallel':'\u2226','nparsl':'\u2AFD\u20E5','npart':'\u2202\u0338','npolint':'\u2A14','npr':'\u2280','nprcue':'\u22E0','npre':'\u2AAF\u0338','nprec':'\u2280','npreceq':'\u2AAF\u0338','nrarr':'\u219B','nrArr':'\u21CF','nrarrc':'\u2933\u0338','nrarrw':'\u219D\u0338','nrightarrow':'\u219B','nRightarrow':'\u21CF','nrtri':'\u22EB','nrtrie':'\u22ED','nsc':'\u2281','nsccue':'\u22E1','nsce':'\u2AB0\u0338','nscr':'\uD835\uDCC3','Nscr':'\uD835\uDCA9','nshortmid':'\u2224','nshortparallel':'\u2226','nsim':'\u2241','nsime':'\u2244','nsimeq':'\u2244','nsmid':'\u2224','nspar':'\u2226','nsqsube':'\u22E2','nsqsupe':'\u22E3','nsub':'\u2284','nsube':'\u2288','nsubE':'\u2AC5\u0338','nsubset':'\u2282\u20D2','nsubseteq':'\u2288','nsubseteqq':'\u2AC5\u0338','nsucc':'\u2281','nsucceq':'\u2AB0\u0338','nsup':'\u2285','nsupe':'\u2289','nsupE':'\u2AC6\u0338','nsupset':'\u2283\u20D2','nsupseteq':'\u2289','nsupseteqq':'\u2AC6\u0338','ntgl':'\u2279','ntilde':'\xF1','Ntilde':'\xD1','ntlg':'\u2278','ntriangleleft':'\u22EA','ntrianglelefteq':'\u22EC','ntriangleright':'\u22EB','ntrianglerighteq':'\u22ED','nu':'\u03BD','Nu':'\u039D','num':'#','numero':'\u2116','numsp':'\u2007','nvap':'\u224D\u20D2','nvdash':'\u22AC','nvDash':'\u22AD','nVdash':'\u22AE','nVDash':'\u22AF','nvge':'\u2265\u20D2','nvgt':'>\u20D2','nvHarr':'\u2904','nvinfin':'\u29DE','nvlArr':'\u2902','nvle':'\u2264\u20D2','nvlt':'<\u20D2','nvltrie':'\u22B4\u20D2','nvrArr':'\u2903','nvrtrie':'\u22B5\u20D2','nvsim':'\u223C\u20D2','nwarhk':'\u2923','nwarr':'\u2196','nwArr':'\u21D6','nwarrow':'\u2196','nwnear':'\u2927','oacute':'\xF3','Oacute':'\xD3','oast':'\u229B','ocir':'\u229A','ocirc':'\xF4','Ocirc':'\xD4','ocy':'\u043E','Ocy':'\u041E','odash':'\u229D','odblac':'\u0151','Odblac':'\u0150','odiv':'\u2A38','odot':'\u2299','odsold':'\u29BC','oelig':'\u0153','OElig':'\u0152','ofcir':'\u29BF','ofr':'\uD835\uDD2C','Ofr':'\uD835\uDD12','ogon':'\u02DB','ograve':'\xF2','Ograve':'\xD2','ogt':'\u29C1','ohbar':'\u29B5','ohm':'\u03A9','oint':'\u222E','olarr':'\u21BA','olcir':'\u29BE','olcross':'\u29BB','oline':'\u203E','olt':'\u29C0','omacr':'\u014D','Omacr':'\u014C','omega':'\u03C9','Omega':'\u03A9','omicron':'\u03BF','Omicron':'\u039F','omid':'\u29B6','ominus':'\u2296','oopf':'\uD835\uDD60','Oopf':'\uD835\uDD46','opar':'\u29B7','OpenCurlyDoubleQuote':'\u201C','OpenCurlyQuote':'\u2018','operp':'\u29B9','oplus':'\u2295','or':'\u2228','Or':'\u2A54','orarr':'\u21BB','ord':'\u2A5D','order':'\u2134','orderof':'\u2134','ordf':'\xAA','ordm':'\xBA','origof':'\u22B6','oror':'\u2A56','orslope':'\u2A57','orv':'\u2A5B','oS':'\u24C8','oscr':'\u2134','Oscr':'\uD835\uDCAA','oslash':'\xF8','Oslash':'\xD8','osol':'\u2298','otilde':'\xF5','Otilde':'\xD5','otimes':'\u2297','Otimes':'\u2A37','otimesas':'\u2A36','ouml':'\xF6','Ouml':'\xD6','ovbar':'\u233D','OverBar':'\u203E','OverBrace':'\u23DE','OverBracket':'\u23B4','OverParenthesis':'\u23DC','par':'\u2225','para':'\xB6','parallel':'\u2225','parsim':'\u2AF3','parsl':'\u2AFD','part':'\u2202','PartialD':'\u2202','pcy':'\u043F','Pcy':'\u041F','percnt':'%','period':'.','permil':'\u2030','perp':'\u22A5','pertenk':'\u2031','pfr':'\uD835\uDD2D','Pfr':'\uD835\uDD13','phi':'\u03C6','Phi':'\u03A6','phiv':'\u03D5','phmmat':'\u2133','phone':'\u260E','pi':'\u03C0','Pi':'\u03A0','pitchfork':'\u22D4','piv':'\u03D6','planck':'\u210F','planckh':'\u210E','plankv':'\u210F','plus':'+','plusacir':'\u2A23','plusb':'\u229E','pluscir':'\u2A22','plusdo':'\u2214','plusdu':'\u2A25','pluse':'\u2A72','PlusMinus':'\xB1','plusmn':'\xB1','plussim':'\u2A26','plustwo':'\u2A27','pm':'\xB1','Poincareplane':'\u210C','pointint':'\u2A15','popf':'\uD835\uDD61','Popf':'\u2119','pound':'\xA3','pr':'\u227A','Pr':'\u2ABB','prap':'\u2AB7','prcue':'\u227C','pre':'\u2AAF','prE':'\u2AB3','prec':'\u227A','precapprox':'\u2AB7','preccurlyeq':'\u227C','Precedes':'\u227A','PrecedesEqual':'\u2AAF','PrecedesSlantEqual':'\u227C','PrecedesTilde':'\u227E','preceq':'\u2AAF','precnapprox':'\u2AB9','precneqq':'\u2AB5','precnsim':'\u22E8','precsim':'\u227E','prime':'\u2032','Prime':'\u2033','primes':'\u2119','prnap':'\u2AB9','prnE':'\u2AB5','prnsim':'\u22E8','prod':'\u220F','Product':'\u220F','profalar':'\u232E','profline':'\u2312','profsurf':'\u2313','prop':'\u221D','Proportion':'\u2237','Proportional':'\u221D','propto':'\u221D','prsim':'\u227E','prurel':'\u22B0','pscr':'\uD835\uDCC5','Pscr':'\uD835\uDCAB','psi':'\u03C8','Psi':'\u03A8','puncsp':'\u2008','qfr':'\uD835\uDD2E','Qfr':'\uD835\uDD14','qint':'\u2A0C','qopf':'\uD835\uDD62','Qopf':'\u211A','qprime':'\u2057','qscr':'\uD835\uDCC6','Qscr':'\uD835\uDCAC','quaternions':'\u210D','quatint':'\u2A16','quest':'?','questeq':'\u225F','quot':'"','QUOT':'"','rAarr':'\u21DB','race':'\u223D\u0331','racute':'\u0155','Racute':'\u0154','radic':'\u221A','raemptyv':'\u29B3','rang':'\u27E9','Rang':'\u27EB','rangd':'\u2992','range':'\u29A5','rangle':'\u27E9','raquo':'\xBB','rarr':'\u2192','rArr':'\u21D2','Rarr':'\u21A0','rarrap':'\u2975','rarrb':'\u21E5','rarrbfs':'\u2920','rarrc':'\u2933','rarrfs':'\u291E','rarrhk':'\u21AA','rarrlp':'\u21AC','rarrpl':'\u2945','rarrsim':'\u2974','rarrtl':'\u21A3','Rarrtl':'\u2916','rarrw':'\u219D','ratail':'\u291A','rAtail':'\u291C','ratio':'\u2236','rationals':'\u211A','rbarr':'\u290D','rBarr':'\u290F','RBarr':'\u2910','rbbrk':'\u2773','rbrace':'}','rbrack':']','rbrke':'\u298C','rbrksld':'\u298E','rbrkslu':'\u2990','rcaron':'\u0159','Rcaron':'\u0158','rcedil':'\u0157','Rcedil':'\u0156','rceil':'\u2309','rcub':'}','rcy':'\u0440','Rcy':'\u0420','rdca':'\u2937','rdldhar':'\u2969','rdquo':'\u201D','rdquor':'\u201D','rdsh':'\u21B3','Re':'\u211C','real':'\u211C','realine':'\u211B','realpart':'\u211C','reals':'\u211D','rect':'\u25AD','reg':'\xAE','REG':'\xAE','ReverseElement':'\u220B','ReverseEquilibrium':'\u21CB','ReverseUpEquilibrium':'\u296F','rfisht':'\u297D','rfloor':'\u230B','rfr':'\uD835\uDD2F','Rfr':'\u211C','rHar':'\u2964','rhard':'\u21C1','rharu':'\u21C0','rharul':'\u296C','rho':'\u03C1','Rho':'\u03A1','rhov':'\u03F1','RightAngleBracket':'\u27E9','rightarrow':'\u2192','Rightarrow':'\u21D2','RightArrow':'\u2192','RightArrowBar':'\u21E5','RightArrowLeftArrow':'\u21C4','rightarrowtail':'\u21A3','RightCeiling':'\u2309','RightDoubleBracket':'\u27E7','RightDownTeeVector':'\u295D','RightDownVector':'\u21C2','RightDownVectorBar':'\u2955','RightFloor':'\u230B','rightharpoondown':'\u21C1','rightharpoonup':'\u21C0','rightleftarrows':'\u21C4','rightleftharpoons':'\u21CC','rightrightarrows':'\u21C9','rightsquigarrow':'\u219D','RightTee':'\u22A2','RightTeeArrow':'\u21A6','RightTeeVector':'\u295B','rightthreetimes':'\u22CC','RightTriangle':'\u22B3','RightTriangleBar':'\u29D0','RightTriangleEqual':'\u22B5','RightUpDownVector':'\u294F','RightUpTeeVector':'\u295C','RightUpVector':'\u21BE','RightUpVectorBar':'\u2954','RightVector':'\u21C0','RightVectorBar':'\u2953','ring':'\u02DA','risingdotseq':'\u2253','rlarr':'\u21C4','rlhar':'\u21CC','rlm':'\u200F','rmoust':'\u23B1','rmoustache':'\u23B1','rnmid':'\u2AEE','roang':'\u27ED','roarr':'\u21FE','robrk':'\u27E7','ropar':'\u2986','ropf':'\uD835\uDD63','Ropf':'\u211D','roplus':'\u2A2E','rotimes':'\u2A35','RoundImplies':'\u2970','rpar':')','rpargt':'\u2994','rppolint':'\u2A12','rrarr':'\u21C9','Rrightarrow':'\u21DB','rsaquo':'\u203A','rscr':'\uD835\uDCC7','Rscr':'\u211B','rsh':'\u21B1','Rsh':'\u21B1','rsqb':']','rsquo':'\u2019','rsquor':'\u2019','rthree':'\u22CC','rtimes':'\u22CA','rtri':'\u25B9','rtrie':'\u22B5','rtrif':'\u25B8','rtriltri':'\u29CE','RuleDelayed':'\u29F4','ruluhar':'\u2968','rx':'\u211E','sacute':'\u015B','Sacute':'\u015A','sbquo':'\u201A','sc':'\u227B','Sc':'\u2ABC','scap':'\u2AB8','scaron':'\u0161','Scaron':'\u0160','sccue':'\u227D','sce':'\u2AB0','scE':'\u2AB4','scedil':'\u015F','Scedil':'\u015E','scirc':'\u015D','Scirc':'\u015C','scnap':'\u2ABA','scnE':'\u2AB6','scnsim':'\u22E9','scpolint':'\u2A13','scsim':'\u227F','scy':'\u0441','Scy':'\u0421','sdot':'\u22C5','sdotb':'\u22A1','sdote':'\u2A66','searhk':'\u2925','searr':'\u2198','seArr':'\u21D8','searrow':'\u2198','sect':'\xA7','semi':';','seswar':'\u2929','setminus':'\u2216','setmn':'\u2216','sext':'\u2736','sfr':'\uD835\uDD30','Sfr':'\uD835\uDD16','sfrown':'\u2322','sharp':'\u266F','shchcy':'\u0449','SHCHcy':'\u0429','shcy':'\u0448','SHcy':'\u0428','ShortDownArrow':'\u2193','ShortLeftArrow':'\u2190','shortmid':'\u2223','shortparallel':'\u2225','ShortRightArrow':'\u2192','ShortUpArrow':'\u2191','shy':'\xAD','sigma':'\u03C3','Sigma':'\u03A3','sigmaf':'\u03C2','sigmav':'\u03C2','sim':'\u223C','simdot':'\u2A6A','sime':'\u2243','simeq':'\u2243','simg':'\u2A9E','simgE':'\u2AA0','siml':'\u2A9D','simlE':'\u2A9F','simne':'\u2246','simplus':'\u2A24','simrarr':'\u2972','slarr':'\u2190','SmallCircle':'\u2218','smallsetminus':'\u2216','smashp':'\u2A33','smeparsl':'\u29E4','smid':'\u2223','smile':'\u2323','smt':'\u2AAA','smte':'\u2AAC','smtes':'\u2AAC\uFE00','softcy':'\u044C','SOFTcy':'\u042C','sol':'/','solb':'\u29C4','solbar':'\u233F','sopf':'\uD835\uDD64','Sopf':'\uD835\uDD4A','spades':'\u2660','spadesuit':'\u2660','spar':'\u2225','sqcap':'\u2293','sqcaps':'\u2293\uFE00','sqcup':'\u2294','sqcups':'\u2294\uFE00','Sqrt':'\u221A','sqsub':'\u228F','sqsube':'\u2291','sqsubset':'\u228F','sqsubseteq':'\u2291','sqsup':'\u2290','sqsupe':'\u2292','sqsupset':'\u2290','sqsupseteq':'\u2292','squ':'\u25A1','square':'\u25A1','Square':'\u25A1','SquareIntersection':'\u2293','SquareSubset':'\u228F','SquareSubsetEqual':'\u2291','SquareSuperset':'\u2290','SquareSupersetEqual':'\u2292','SquareUnion':'\u2294','squarf':'\u25AA','squf':'\u25AA','srarr':'\u2192','sscr':'\uD835\uDCC8','Sscr':'\uD835\uDCAE','ssetmn':'\u2216','ssmile':'\u2323','sstarf':'\u22C6','star':'\u2606','Star':'\u22C6','starf':'\u2605','straightepsilon':'\u03F5','straightphi':'\u03D5','strns':'\xAF','sub':'\u2282','Sub':'\u22D0','subdot':'\u2ABD','sube':'\u2286','subE':'\u2AC5','subedot':'\u2AC3','submult':'\u2AC1','subne':'\u228A','subnE':'\u2ACB','subplus':'\u2ABF','subrarr':'\u2979','subset':'\u2282','Subset':'\u22D0','subseteq':'\u2286','subseteqq':'\u2AC5','SubsetEqual':'\u2286','subsetneq':'\u228A','subsetneqq':'\u2ACB','subsim':'\u2AC7','subsub':'\u2AD5','subsup':'\u2AD3','succ':'\u227B','succapprox':'\u2AB8','succcurlyeq':'\u227D','Succeeds':'\u227B','SucceedsEqual':'\u2AB0','SucceedsSlantEqual':'\u227D','SucceedsTilde':'\u227F','succeq':'\u2AB0','succnapprox':'\u2ABA','succneqq':'\u2AB6','succnsim':'\u22E9','succsim':'\u227F','SuchThat':'\u220B','sum':'\u2211','Sum':'\u2211','sung':'\u266A','sup':'\u2283','Sup':'\u22D1','sup1':'\xB9','sup2':'\xB2','sup3':'\xB3','supdot':'\u2ABE','supdsub':'\u2AD8','supe':'\u2287','supE':'\u2AC6','supedot':'\u2AC4','Superset':'\u2283','SupersetEqual':'\u2287','suphsol':'\u27C9','suphsub':'\u2AD7','suplarr':'\u297B','supmult':'\u2AC2','supne':'\u228B','supnE':'\u2ACC','supplus':'\u2AC0','supset':'\u2283','Supset':'\u22D1','supseteq':'\u2287','supseteqq':'\u2AC6','supsetneq':'\u228B','supsetneqq':'\u2ACC','supsim':'\u2AC8','supsub':'\u2AD4','supsup':'\u2AD6','swarhk':'\u2926','swarr':'\u2199','swArr':'\u21D9','swarrow':'\u2199','swnwar':'\u292A','szlig':'\xDF','Tab':'\t','target':'\u2316','tau':'\u03C4','Tau':'\u03A4','tbrk':'\u23B4','tcaron':'\u0165','Tcaron':'\u0164','tcedil':'\u0163','Tcedil':'\u0162','tcy':'\u0442','Tcy':'\u0422','tdot':'\u20DB','telrec':'\u2315','tfr':'\uD835\uDD31','Tfr':'\uD835\uDD17','there4':'\u2234','therefore':'\u2234','Therefore':'\u2234','theta':'\u03B8','Theta':'\u0398','thetasym':'\u03D1','thetav':'\u03D1','thickapprox':'\u2248','thicksim':'\u223C','ThickSpace':'\u205F\u200A','thinsp':'\u2009','ThinSpace':'\u2009','thkap':'\u2248','thksim':'\u223C','thorn':'\xFE','THORN':'\xDE','tilde':'\u02DC','Tilde':'\u223C','TildeEqual':'\u2243','TildeFullEqual':'\u2245','TildeTilde':'\u2248','times':'\xD7','timesb':'\u22A0','timesbar':'\u2A31','timesd':'\u2A30','tint':'\u222D','toea':'\u2928','top':'\u22A4','topbot':'\u2336','topcir':'\u2AF1','topf':'\uD835\uDD65','Topf':'\uD835\uDD4B','topfork':'\u2ADA','tosa':'\u2929','tprime':'\u2034','trade':'\u2122','TRADE':'\u2122','triangle':'\u25B5','triangledown':'\u25BF','triangleleft':'\u25C3','trianglelefteq':'\u22B4','triangleq':'\u225C','triangleright':'\u25B9','trianglerighteq':'\u22B5','tridot':'\u25EC','trie':'\u225C','triminus':'\u2A3A','TripleDot':'\u20DB','triplus':'\u2A39','trisb':'\u29CD','tritime':'\u2A3B','trpezium':'\u23E2','tscr':'\uD835\uDCC9','Tscr':'\uD835\uDCAF','tscy':'\u0446','TScy':'\u0426','tshcy':'\u045B','TSHcy':'\u040B','tstrok':'\u0167','Tstrok':'\u0166','twixt':'\u226C','twoheadleftarrow':'\u219E','twoheadrightarrow':'\u21A0','uacute':'\xFA','Uacute':'\xDA','uarr':'\u2191','uArr':'\u21D1','Uarr':'\u219F','Uarrocir':'\u2949','ubrcy':'\u045E','Ubrcy':'\u040E','ubreve':'\u016D','Ubreve':'\u016C','ucirc':'\xFB','Ucirc':'\xDB','ucy':'\u0443','Ucy':'\u0423','udarr':'\u21C5','udblac':'\u0171','Udblac':'\u0170','udhar':'\u296E','ufisht':'\u297E','ufr':'\uD835\uDD32','Ufr':'\uD835\uDD18','ugrave':'\xF9','Ugrave':'\xD9','uHar':'\u2963','uharl':'\u21BF','uharr':'\u21BE','uhblk':'\u2580','ulcorn':'\u231C','ulcorner':'\u231C','ulcrop':'\u230F','ultri':'\u25F8','umacr':'\u016B','Umacr':'\u016A','uml':'\xA8','UnderBar':'_','UnderBrace':'\u23DF','UnderBracket':'\u23B5','UnderParenthesis':'\u23DD','Union':'\u22C3','UnionPlus':'\u228E','uogon':'\u0173','Uogon':'\u0172','uopf':'\uD835\uDD66','Uopf':'\uD835\uDD4C','uparrow':'\u2191','Uparrow':'\u21D1','UpArrow':'\u2191','UpArrowBar':'\u2912','UpArrowDownArrow':'\u21C5','updownarrow':'\u2195','Updownarrow':'\u21D5','UpDownArrow':'\u2195','UpEquilibrium':'\u296E','upharpoonleft':'\u21BF','upharpoonright':'\u21BE','uplus':'\u228E','UpperLeftArrow':'\u2196','UpperRightArrow':'\u2197','upsi':'\u03C5','Upsi':'\u03D2','upsih':'\u03D2','upsilon':'\u03C5','Upsilon':'\u03A5','UpTee':'\u22A5','UpTeeArrow':'\u21A5','upuparrows':'\u21C8','urcorn':'\u231D','urcorner':'\u231D','urcrop':'\u230E','uring':'\u016F','Uring':'\u016E','urtri':'\u25F9','uscr':'\uD835\uDCCA','Uscr':'\uD835\uDCB0','utdot':'\u22F0','utilde':'\u0169','Utilde':'\u0168','utri':'\u25B5','utrif':'\u25B4','uuarr':'\u21C8','uuml':'\xFC','Uuml':'\xDC','uwangle':'\u29A7','vangrt':'\u299C','varepsilon':'\u03F5','varkappa':'\u03F0','varnothing':'\u2205','varphi':'\u03D5','varpi':'\u03D6','varpropto':'\u221D','varr':'\u2195','vArr':'\u21D5','varrho':'\u03F1','varsigma':'\u03C2','varsubsetneq':'\u228A\uFE00','varsubsetneqq':'\u2ACB\uFE00','varsupsetneq':'\u228B\uFE00','varsupsetneqq':'\u2ACC\uFE00','vartheta':'\u03D1','vartriangleleft':'\u22B2','vartriangleright':'\u22B3','vBar':'\u2AE8','Vbar':'\u2AEB','vBarv':'\u2AE9','vcy':'\u0432','Vcy':'\u0412','vdash':'\u22A2','vDash':'\u22A8','Vdash':'\u22A9','VDash':'\u22AB','Vdashl':'\u2AE6','vee':'\u2228','Vee':'\u22C1','veebar':'\u22BB','veeeq':'\u225A','vellip':'\u22EE','verbar':'|','Verbar':'\u2016','vert':'|','Vert':'\u2016','VerticalBar':'\u2223','VerticalLine':'|','VerticalSeparator':'\u2758','VerticalTilde':'\u2240','VeryThinSpace':'\u200A','vfr':'\uD835\uDD33','Vfr':'\uD835\uDD19','vltri':'\u22B2','vnsub':'\u2282\u20D2','vnsup':'\u2283\u20D2','vopf':'\uD835\uDD67','Vopf':'\uD835\uDD4D','vprop':'\u221D','vrtri':'\u22B3','vscr':'\uD835\uDCCB','Vscr':'\uD835\uDCB1','vsubne':'\u228A\uFE00','vsubnE':'\u2ACB\uFE00','vsupne':'\u228B\uFE00','vsupnE':'\u2ACC\uFE00','Vvdash':'\u22AA','vzigzag':'\u299A','wcirc':'\u0175','Wcirc':'\u0174','wedbar':'\u2A5F','wedge':'\u2227','Wedge':'\u22C0','wedgeq':'\u2259','weierp':'\u2118','wfr':'\uD835\uDD34','Wfr':'\uD835\uDD1A','wopf':'\uD835\uDD68','Wopf':'\uD835\uDD4E','wp':'\u2118','wr':'\u2240','wreath':'\u2240','wscr':'\uD835\uDCCC','Wscr':'\uD835\uDCB2','xcap':'\u22C2','xcirc':'\u25EF','xcup':'\u22C3','xdtri':'\u25BD','xfr':'\uD835\uDD35','Xfr':'\uD835\uDD1B','xharr':'\u27F7','xhArr':'\u27FA','xi':'\u03BE','Xi':'\u039E','xlarr':'\u27F5','xlArr':'\u27F8','xmap':'\u27FC','xnis':'\u22FB','xodot':'\u2A00','xopf':'\uD835\uDD69','Xopf':'\uD835\uDD4F','xoplus':'\u2A01','xotime':'\u2A02','xrarr':'\u27F6','xrArr':'\u27F9','xscr':'\uD835\uDCCD','Xscr':'\uD835\uDCB3','xsqcup':'\u2A06','xuplus':'\u2A04','xutri':'\u25B3','xvee':'\u22C1','xwedge':'\u22C0','yacute':'\xFD','Yacute':'\xDD','yacy':'\u044F','YAcy':'\u042F','ycirc':'\u0177','Ycirc':'\u0176','ycy':'\u044B','Ycy':'\u042B','yen':'\xA5','yfr':'\uD835\uDD36','Yfr':'\uD835\uDD1C','yicy':'\u0457','YIcy':'\u0407','yopf':'\uD835\uDD6A','Yopf':'\uD835\uDD50','yscr':'\uD835\uDCCE','Yscr':'\uD835\uDCB4','yucy':'\u044E','YUcy':'\u042E','yuml':'\xFF','Yuml':'\u0178','zacute':'\u017A','Zacute':'\u0179','zcaron':'\u017E','Zcaron':'\u017D','zcy':'\u0437','Zcy':'\u0417','zdot':'\u017C','Zdot':'\u017B','zeetrf':'\u2128','ZeroWidthSpace':'\u200B','zeta':'\u03B6','Zeta':'\u0396','zfr':'\uD835\uDD37','Zfr':'\u2128','zhcy':'\u0436','ZHcy':'\u0416','zigrarr':'\u21DD','zopf':'\uD835\uDD6B','Zopf':'\u2124','zscr':'\uD835\uDCCF','Zscr':'\uD835\uDCB5','zwj':'\u200D','zwnj':'\u200C'};
-  	var decodeMapLegacy = {'aacute':'\xE1','Aacute':'\xC1','acirc':'\xE2','Acirc':'\xC2','acute':'\xB4','aelig':'\xE6','AElig':'\xC6','agrave':'\xE0','Agrave':'\xC0','amp':'&','AMP':'&','aring':'\xE5','Aring':'\xC5','atilde':'\xE3','Atilde':'\xC3','auml':'\xE4','Auml':'\xC4','brvbar':'\xA6','ccedil':'\xE7','Ccedil':'\xC7','cedil':'\xB8','cent':'\xA2','copy':'\xA9','COPY':'\xA9','curren':'\xA4','deg':'\xB0','divide':'\xF7','eacute':'\xE9','Eacute':'\xC9','ecirc':'\xEA','Ecirc':'\xCA','egrave':'\xE8','Egrave':'\xC8','eth':'\xF0','ETH':'\xD0','euml':'\xEB','Euml':'\xCB','frac12':'\xBD','frac14':'\xBC','frac34':'\xBE','gt':'>','GT':'>','iacute':'\xED','Iacute':'\xCD','icirc':'\xEE','Icirc':'\xCE','iexcl':'\xA1','igrave':'\xEC','Igrave':'\xCC','iquest':'\xBF','iuml':'\xEF','Iuml':'\xCF','laquo':'\xAB','lt':'<','LT':'<','macr':'\xAF','micro':'\xB5','middot':'\xB7','nbsp':'\xA0','not':'\xAC','ntilde':'\xF1','Ntilde':'\xD1','oacute':'\xF3','Oacute':'\xD3','ocirc':'\xF4','Ocirc':'\xD4','ograve':'\xF2','Ograve':'\xD2','ordf':'\xAA','ordm':'\xBA','oslash':'\xF8','Oslash':'\xD8','otilde':'\xF5','Otilde':'\xD5','ouml':'\xF6','Ouml':'\xD6','para':'\xB6','plusmn':'\xB1','pound':'\xA3','quot':'"','QUOT':'"','raquo':'\xBB','reg':'\xAE','REG':'\xAE','sect':'\xA7','shy':'\xAD','sup1':'\xB9','sup2':'\xB2','sup3':'\xB3','szlig':'\xDF','thorn':'\xFE','THORN':'\xDE','times':'\xD7','uacute':'\xFA','Uacute':'\xDA','ucirc':'\xFB','Ucirc':'\xDB','ugrave':'\xF9','Ugrave':'\xD9','uml':'\xA8','uuml':'\xFC','Uuml':'\xDC','yacute':'\xFD','Yacute':'\xDD','yen':'\xA5','yuml':'\xFF'};
+
+  	var decodeMap = {'AElig':'\xC6','AMP':'&','Aacute':'\xC1','Abreve':'\u0102','Acirc':'\xC2','Acy':'\u0410','Afr':'\uD835\uDD04','Agrave':'\xC0','Alpha':'\u0391','Amacr':'\u0100','And':'\u2A53','Aogon':'\u0104','Aopf':'\uD835\uDD38','ApplyFunction':'\u2061','Aring':'\xC5','Ascr':'\uD835\uDC9C','Assign':'\u2254','Atilde':'\xC3','Auml':'\xC4','Backslash':'\u2216','Barv':'\u2AE7','Barwed':'\u2306','Bcy':'\u0411','Because':'\u2235','Bernoullis':'\u212C','Beta':'\u0392','Bfr':'\uD835\uDD05','Bopf':'\uD835\uDD39','Breve':'\u02D8','Bscr':'\u212C','Bumpeq':'\u224E','CHcy':'\u0427','COPY':'\xA9','Cacute':'\u0106','Cap':'\u22D2','CapitalDifferentialD':'\u2145','Cayleys':'\u212D','Ccaron':'\u010C','Ccedil':'\xC7','Ccirc':'\u0108','Cconint':'\u2230','Cdot':'\u010A','Cedilla':'\xB8','CenterDot':'\xB7','Cfr':'\u212D','Chi':'\u03A7','CircleDot':'\u2299','CircleMinus':'\u2296','CirclePlus':'\u2295','CircleTimes':'\u2297','ClockwiseContourIntegral':'\u2232','CloseCurlyDoubleQuote':'\u201D','CloseCurlyQuote':'\u2019','Colon':'\u2237','Colone':'\u2A74','Congruent':'\u2261','Conint':'\u222F','ContourIntegral':'\u222E','Copf':'\u2102','Coproduct':'\u2210','CounterClockwiseContourIntegral':'\u2233','Cross':'\u2A2F','Cscr':'\uD835\uDC9E','Cup':'\u22D3','CupCap':'\u224D','DD':'\u2145','DDotrahd':'\u2911','DJcy':'\u0402','DScy':'\u0405','DZcy':'\u040F','Dagger':'\u2021','Darr':'\u21A1','Dashv':'\u2AE4','Dcaron':'\u010E','Dcy':'\u0414','Del':'\u2207','Delta':'\u0394','Dfr':'\uD835\uDD07','DiacriticalAcute':'\xB4','DiacriticalDot':'\u02D9','DiacriticalDoubleAcute':'\u02DD','DiacriticalGrave':'`','DiacriticalTilde':'\u02DC','Diamond':'\u22C4','DifferentialD':'\u2146','Dopf':'\uD835\uDD3B','Dot':'\xA8','DotDot':'\u20DC','DotEqual':'\u2250','DoubleContourIntegral':'\u222F','DoubleDot':'\xA8','DoubleDownArrow':'\u21D3','DoubleLeftArrow':'\u21D0','DoubleLeftRightArrow':'\u21D4','DoubleLeftTee':'\u2AE4','DoubleLongLeftArrow':'\u27F8','DoubleLongLeftRightArrow':'\u27FA','DoubleLongRightArrow':'\u27F9','DoubleRightArrow':'\u21D2','DoubleRightTee':'\u22A8','DoubleUpArrow':'\u21D1','DoubleUpDownArrow':'\u21D5','DoubleVerticalBar':'\u2225','DownArrow':'\u2193','DownArrowBar':'\u2913','DownArrowUpArrow':'\u21F5','DownBreve':'\u0311','DownLeftRightVector':'\u2950','DownLeftTeeVector':'\u295E','DownLeftVector':'\u21BD','DownLeftVectorBar':'\u2956','DownRightTeeVector':'\u295F','DownRightVector':'\u21C1','DownRightVectorBar':'\u2957','DownTee':'\u22A4','DownTeeArrow':'\u21A7','Downarrow':'\u21D3','Dscr':'\uD835\uDC9F','Dstrok':'\u0110','ENG':'\u014A','ETH':'\xD0','Eacute':'\xC9','Ecaron':'\u011A','Ecirc':'\xCA','Ecy':'\u042D','Edot':'\u0116','Efr':'\uD835\uDD08','Egrave':'\xC8','Element':'\u2208','Emacr':'\u0112','EmptySmallSquare':'\u25FB','EmptyVerySmallSquare':'\u25AB','Eogon':'\u0118','Eopf':'\uD835\uDD3C','Epsilon':'\u0395','Equal':'\u2A75','EqualTilde':'\u2242','Equilibrium':'\u21CC','Escr':'\u2130','Esim':'\u2A73','Eta':'\u0397','Euml':'\xCB','Exists':'\u2203','ExponentialE':'\u2147','Fcy':'\u0424','Ffr':'\uD835\uDD09','FilledSmallSquare':'\u25FC','FilledVerySmallSquare':'\u25AA','Fopf':'\uD835\uDD3D','ForAll':'\u2200','Fouriertrf':'\u2131','Fscr':'\u2131','GJcy':'\u0403','GT':'>','Gamma':'\u0393','Gammad':'\u03DC','Gbreve':'\u011E','Gcedil':'\u0122','Gcirc':'\u011C','Gcy':'\u0413','Gdot':'\u0120','Gfr':'\uD835\uDD0A','Gg':'\u22D9','Gopf':'\uD835\uDD3E','GreaterEqual':'\u2265','GreaterEqualLess':'\u22DB','GreaterFullEqual':'\u2267','GreaterGreater':'\u2AA2','GreaterLess':'\u2277','GreaterSlantEqual':'\u2A7E','GreaterTilde':'\u2273','Gscr':'\uD835\uDCA2','Gt':'\u226B','HARDcy':'\u042A','Hacek':'\u02C7','Hat':'^','Hcirc':'\u0124','Hfr':'\u210C','HilbertSpace':'\u210B','Hopf':'\u210D','HorizontalLine':'\u2500','Hscr':'\u210B','Hstrok':'\u0126','HumpDownHump':'\u224E','HumpEqual':'\u224F','IEcy':'\u0415','IJlig':'\u0132','IOcy':'\u0401','Iacute':'\xCD','Icirc':'\xCE','Icy':'\u0418','Idot':'\u0130','Ifr':'\u2111','Igrave':'\xCC','Im':'\u2111','Imacr':'\u012A','ImaginaryI':'\u2148','Implies':'\u21D2','Int':'\u222C','Integral':'\u222B','Intersection':'\u22C2','InvisibleComma':'\u2063','InvisibleTimes':'\u2062','Iogon':'\u012E','Iopf':'\uD835\uDD40','Iota':'\u0399','Iscr':'\u2110','Itilde':'\u0128','Iukcy':'\u0406','Iuml':'\xCF','Jcirc':'\u0134','Jcy':'\u0419','Jfr':'\uD835\uDD0D','Jopf':'\uD835\uDD41','Jscr':'\uD835\uDCA5','Jsercy':'\u0408','Jukcy':'\u0404','KHcy':'\u0425','KJcy':'\u040C','Kappa':'\u039A','Kcedil':'\u0136','Kcy':'\u041A','Kfr':'\uD835\uDD0E','Kopf':'\uD835\uDD42','Kscr':'\uD835\uDCA6','LJcy':'\u0409','LT':'<','Lacute':'\u0139','Lambda':'\u039B','Lang':'\u27EA','Laplacetrf':'\u2112','Larr':'\u219E','Lcaron':'\u013D','Lcedil':'\u013B','Lcy':'\u041B','LeftAngleBracket':'\u27E8','LeftArrow':'\u2190','LeftArrowBar':'\u21E4','LeftArrowRightArrow':'\u21C6','LeftCeiling':'\u2308','LeftDoubleBracket':'\u27E6','LeftDownTeeVector':'\u2961','LeftDownVector':'\u21C3','LeftDownVectorBar':'\u2959','LeftFloor':'\u230A','LeftRightArrow':'\u2194','LeftRightVector':'\u294E','LeftTee':'\u22A3','LeftTeeArrow':'\u21A4','LeftTeeVector':'\u295A','LeftTriangle':'\u22B2','LeftTriangleBar':'\u29CF','LeftTriangleEqual':'\u22B4','LeftUpDownVector':'\u2951','LeftUpTeeVector':'\u2960','LeftUpVector':'\u21BF','LeftUpVectorBar':'\u2958','LeftVector':'\u21BC','LeftVectorBar':'\u2952','Leftarrow':'\u21D0','Leftrightarrow':'\u21D4','LessEqualGreater':'\u22DA','LessFullEqual':'\u2266','LessGreater':'\u2276','LessLess':'\u2AA1','LessSlantEqual':'\u2A7D','LessTilde':'\u2272','Lfr':'\uD835\uDD0F','Ll':'\u22D8','Lleftarrow':'\u21DA','Lmidot':'\u013F','LongLeftArrow':'\u27F5','LongLeftRightArrow':'\u27F7','LongRightArrow':'\u27F6','Longleftarrow':'\u27F8','Longleftrightarrow':'\u27FA','Longrightarrow':'\u27F9','Lopf':'\uD835\uDD43','LowerLeftArrow':'\u2199','LowerRightArrow':'\u2198','Lscr':'\u2112','Lsh':'\u21B0','Lstrok':'\u0141','Lt':'\u226A','Map':'\u2905','Mcy':'\u041C','MediumSpace':'\u205F','Mellintrf':'\u2133','Mfr':'\uD835\uDD10','MinusPlus':'\u2213','Mopf':'\uD835\uDD44','Mscr':'\u2133','Mu':'\u039C','NJcy':'\u040A','Nacute':'\u0143','Ncaron':'\u0147','Ncedil':'\u0145','Ncy':'\u041D','NegativeMediumSpace':'\u200B','NegativeThickSpace':'\u200B','NegativeThinSpace':'\u200B','NegativeVeryThinSpace':'\u200B','NestedGreaterGreater':'\u226B','NestedLessLess':'\u226A','NewLine':'\n','Nfr':'\uD835\uDD11','NoBreak':'\u2060','NonBreakingSpace':'\xA0','Nopf':'\u2115','Not':'\u2AEC','NotCongruent':'\u2262','NotCupCap':'\u226D','NotDoubleVerticalBar':'\u2226','NotElement':'\u2209','NotEqual':'\u2260','NotEqualTilde':'\u2242\u0338','NotExists':'\u2204','NotGreater':'\u226F','NotGreaterEqual':'\u2271','NotGreaterFullEqual':'\u2267\u0338','NotGreaterGreater':'\u226B\u0338','NotGreaterLess':'\u2279','NotGreaterSlantEqual':'\u2A7E\u0338','NotGreaterTilde':'\u2275','NotHumpDownHump':'\u224E\u0338','NotHumpEqual':'\u224F\u0338','NotLeftTriangle':'\u22EA','NotLeftTriangleBar':'\u29CF\u0338','NotLeftTriangleEqual':'\u22EC','NotLess':'\u226E','NotLessEqual':'\u2270','NotLessGreater':'\u2278','NotLessLess':'\u226A\u0338','NotLessSlantEqual':'\u2A7D\u0338','NotLessTilde':'\u2274','NotNestedGreaterGreater':'\u2AA2\u0338','NotNestedLessLess':'\u2AA1\u0338','NotPrecedes':'\u2280','NotPrecedesEqual':'\u2AAF\u0338','NotPrecedesSlantEqual':'\u22E0','NotReverseElement':'\u220C','NotRightTriangle':'\u22EB','NotRightTriangleBar':'\u29D0\u0338','NotRightTriangleEqual':'\u22ED','NotSquareSubset':'\u228F\u0338','NotSquareSubsetEqual':'\u22E2','NotSquareSuperset':'\u2290\u0338','NotSquareSupersetEqual':'\u22E3','NotSubset':'\u2282\u20D2','NotSubsetEqual':'\u2288','NotSucceeds':'\u2281','NotSucceedsEqual':'\u2AB0\u0338','NotSucceedsSlantEqual':'\u22E1','NotSucceedsTilde':'\u227F\u0338','NotSuperset':'\u2283\u20D2','NotSupersetEqual':'\u2289','NotTilde':'\u2241','NotTildeEqual':'\u2244','NotTildeFullEqual':'\u2247','NotTildeTilde':'\u2249','NotVerticalBar':'\u2224','Nscr':'\uD835\uDCA9','Ntilde':'\xD1','Nu':'\u039D','OElig':'\u0152','Oacute':'\xD3','Ocirc':'\xD4','Ocy':'\u041E','Odblac':'\u0150','Ofr':'\uD835\uDD12','Ograve':'\xD2','Omacr':'\u014C','Omega':'\u03A9','Omicron':'\u039F','Oopf':'\uD835\uDD46','OpenCurlyDoubleQuote':'\u201C','OpenCurlyQuote':'\u2018','Or':'\u2A54','Oscr':'\uD835\uDCAA','Oslash':'\xD8','Otilde':'\xD5','Otimes':'\u2A37','Ouml':'\xD6','OverBar':'\u203E','OverBrace':'\u23DE','OverBracket':'\u23B4','OverParenthesis':'\u23DC','PartialD':'\u2202','Pcy':'\u041F','Pfr':'\uD835\uDD13','Phi':'\u03A6','Pi':'\u03A0','PlusMinus':'\xB1','Poincareplane':'\u210C','Popf':'\u2119','Pr':'\u2ABB','Precedes':'\u227A','PrecedesEqual':'\u2AAF','PrecedesSlantEqual':'\u227C','PrecedesTilde':'\u227E','Prime':'\u2033','Product':'\u220F','Proportion':'\u2237','Proportional':'\u221D','Pscr':'\uD835\uDCAB','Psi':'\u03A8','QUOT':'"','Qfr':'\uD835\uDD14','Qopf':'\u211A','Qscr':'\uD835\uDCAC','RBarr':'\u2910','REG':'\xAE','Racute':'\u0154','Rang':'\u27EB','Rarr':'\u21A0','Rarrtl':'\u2916','Rcaron':'\u0158','Rcedil':'\u0156','Rcy':'\u0420','Re':'\u211C','ReverseElement':'\u220B','ReverseEquilibrium':'\u21CB','ReverseUpEquilibrium':'\u296F','Rfr':'\u211C','Rho':'\u03A1','RightAngleBracket':'\u27E9','RightArrow':'\u2192','RightArrowBar':'\u21E5','RightArrowLeftArrow':'\u21C4','RightCeiling':'\u2309','RightDoubleBracket':'\u27E7','RightDownTeeVector':'\u295D','RightDownVector':'\u21C2','RightDownVectorBar':'\u2955','RightFloor':'\u230B','RightTee':'\u22A2','RightTeeArrow':'\u21A6','RightTeeVector':'\u295B','RightTriangle':'\u22B3','RightTriangleBar':'\u29D0','RightTriangleEqual':'\u22B5','RightUpDownVector':'\u294F','RightUpTeeVector':'\u295C','RightUpVector':'\u21BE','RightUpVectorBar':'\u2954','RightVector':'\u21C0','RightVectorBar':'\u2953','Rightarrow':'\u21D2','Ropf':'\u211D','RoundImplies':'\u2970','Rrightarrow':'\u21DB','Rscr':'\u211B','Rsh':'\u21B1','RuleDelayed':'\u29F4','SHCHcy':'\u0429','SHcy':'\u0428','SOFTcy':'\u042C','Sacute':'\u015A','Sc':'\u2ABC','Scaron':'\u0160','Scedil':'\u015E','Scirc':'\u015C','Scy':'\u0421','Sfr':'\uD835\uDD16','ShortDownArrow':'\u2193','ShortLeftArrow':'\u2190','ShortRightArrow':'\u2192','ShortUpArrow':'\u2191','Sigma':'\u03A3','SmallCircle':'\u2218','Sopf':'\uD835\uDD4A','Sqrt':'\u221A','Square':'\u25A1','SquareIntersection':'\u2293','SquareSubset':'\u228F','SquareSubsetEqual':'\u2291','SquareSuperset':'\u2290','SquareSupersetEqual':'\u2292','SquareUnion':'\u2294','Sscr':'\uD835\uDCAE','Star':'\u22C6','Sub':'\u22D0','Subset':'\u22D0','SubsetEqual':'\u2286','Succeeds':'\u227B','SucceedsEqual':'\u2AB0','SucceedsSlantEqual':'\u227D','SucceedsTilde':'\u227F','SuchThat':'\u220B','Sum':'\u2211','Sup':'\u22D1','Superset':'\u2283','SupersetEqual':'\u2287','Supset':'\u22D1','THORN':'\xDE','TRADE':'\u2122','TSHcy':'\u040B','TScy':'\u0426','Tab':'\t','Tau':'\u03A4','Tcaron':'\u0164','Tcedil':'\u0162','Tcy':'\u0422','Tfr':'\uD835\uDD17','Therefore':'\u2234','Theta':'\u0398','ThickSpace':'\u205F\u200A','ThinSpace':'\u2009','Tilde':'\u223C','TildeEqual':'\u2243','TildeFullEqual':'\u2245','TildeTilde':'\u2248','Topf':'\uD835\uDD4B','TripleDot':'\u20DB','Tscr':'\uD835\uDCAF','Tstrok':'\u0166','Uacute':'\xDA','Uarr':'\u219F','Uarrocir':'\u2949','Ubrcy':'\u040E','Ubreve':'\u016C','Ucirc':'\xDB','Ucy':'\u0423','Udblac':'\u0170','Ufr':'\uD835\uDD18','Ugrave':'\xD9','Umacr':'\u016A','UnderBar':'_','UnderBrace':'\u23DF','UnderBracket':'\u23B5','UnderParenthesis':'\u23DD','Union':'\u22C3','UnionPlus':'\u228E','Uogon':'\u0172','Uopf':'\uD835\uDD4C','UpArrow':'\u2191','UpArrowBar':'\u2912','UpArrowDownArrow':'\u21C5','UpDownArrow':'\u2195','UpEquilibrium':'\u296E','UpTee':'\u22A5','UpTeeArrow':'\u21A5','Uparrow':'\u21D1','Updownarrow':'\u21D5','UpperLeftArrow':'\u2196','UpperRightArrow':'\u2197','Upsi':'\u03D2','Upsilon':'\u03A5','Uring':'\u016E','Uscr':'\uD835\uDCB0','Utilde':'\u0168','Uuml':'\xDC','VDash':'\u22AB','Vbar':'\u2AEB','Vcy':'\u0412','Vdash':'\u22A9','Vdashl':'\u2AE6','Vee':'\u22C1','Verbar':'\u2016','Vert':'\u2016','VerticalBar':'\u2223','VerticalLine':'|','VerticalSeparator':'\u2758','VerticalTilde':'\u2240','VeryThinSpace':'\u200A','Vfr':'\uD835\uDD19','Vopf':'\uD835\uDD4D','Vscr':'\uD835\uDCB1','Vvdash':'\u22AA','Wcirc':'\u0174','Wedge':'\u22C0','Wfr':'\uD835\uDD1A','Wopf':'\uD835\uDD4E','Wscr':'\uD835\uDCB2','Xfr':'\uD835\uDD1B','Xi':'\u039E','Xopf':'\uD835\uDD4F','Xscr':'\uD835\uDCB3','YAcy':'\u042F','YIcy':'\u0407','YUcy':'\u042E','Yacute':'\xDD','Ycirc':'\u0176','Ycy':'\u042B','Yfr':'\uD835\uDD1C','Yopf':'\uD835\uDD50','Yscr':'\uD835\uDCB4','Yuml':'\u0178','ZHcy':'\u0416','Zacute':'\u0179','Zcaron':'\u017D','Zcy':'\u0417','Zdot':'\u017B','ZeroWidthSpace':'\u200B','Zeta':'\u0396','Zfr':'\u2128','Zopf':'\u2124','Zscr':'\uD835\uDCB5','aacute':'\xE1','abreve':'\u0103','ac':'\u223E','acE':'\u223E\u0333','acd':'\u223F','acirc':'\xE2','acute':'\xB4','acy':'\u0430','aelig':'\xE6','af':'\u2061','afr':'\uD835\uDD1E','agrave':'\xE0','alefsym':'\u2135','aleph':'\u2135','alpha':'\u03B1','amacr':'\u0101','amalg':'\u2A3F','amp':'&','and':'\u2227','andand':'\u2A55','andd':'\u2A5C','andslope':'\u2A58','andv':'\u2A5A','ang':'\u2220','ange':'\u29A4','angle':'\u2220','angmsd':'\u2221','angmsdaa':'\u29A8','angmsdab':'\u29A9','angmsdac':'\u29AA','angmsdad':'\u29AB','angmsdae':'\u29AC','angmsdaf':'\u29AD','angmsdag':'\u29AE','angmsdah':'\u29AF','angrt':'\u221F','angrtvb':'\u22BE','angrtvbd':'\u299D','angsph':'\u2222','angst':'\xC5','angzarr':'\u237C','aogon':'\u0105','aopf':'\uD835\uDD52','ap':'\u2248','apE':'\u2A70','apacir':'\u2A6F','ape':'\u224A','apid':'\u224B','apos':'\'','approx':'\u2248','approxeq':'\u224A','aring':'\xE5','ascr':'\uD835\uDCB6','ast':'*','asymp':'\u2248','asympeq':'\u224D','atilde':'\xE3','auml':'\xE4','awconint':'\u2233','awint':'\u2A11','bNot':'\u2AED','backcong':'\u224C','backepsilon':'\u03F6','backprime':'\u2035','backsim':'\u223D','backsimeq':'\u22CD','barvee':'\u22BD','barwed':'\u2305','barwedge':'\u2305','bbrk':'\u23B5','bbrktbrk':'\u23B6','bcong':'\u224C','bcy':'\u0431','bdquo':'\u201E','becaus':'\u2235','because':'\u2235','bemptyv':'\u29B0','bepsi':'\u03F6','bernou':'\u212C','beta':'\u03B2','beth':'\u2136','between':'\u226C','bfr':'\uD835\uDD1F','bigcap':'\u22C2','bigcirc':'\u25EF','bigcup':'\u22C3','bigodot':'\u2A00','bigoplus':'\u2A01','bigotimes':'\u2A02','bigsqcup':'\u2A06','bigstar':'\u2605','bigtriangledown':'\u25BD','bigtriangleup':'\u25B3','biguplus':'\u2A04','bigvee':'\u22C1','bigwedge':'\u22C0','bkarow':'\u290D','blacklozenge':'\u29EB','blacksquare':'\u25AA','blacktriangle':'\u25B4','blacktriangledown':'\u25BE','blacktriangleleft':'\u25C2','blacktriangleright':'\u25B8','blank':'\u2423','blk12':'\u2592','blk14':'\u2591','blk34':'\u2593','block':'\u2588','bne':'=\u20E5','bnequiv':'\u2261\u20E5','bnot':'\u2310','bopf':'\uD835\uDD53','bot':'\u22A5','bottom':'\u22A5','bowtie':'\u22C8','boxDL':'\u2557','boxDR':'\u2554','boxDl':'\u2556','boxDr':'\u2553','boxH':'\u2550','boxHD':'\u2566','boxHU':'\u2569','boxHd':'\u2564','boxHu':'\u2567','boxUL':'\u255D','boxUR':'\u255A','boxUl':'\u255C','boxUr':'\u2559','boxV':'\u2551','boxVH':'\u256C','boxVL':'\u2563','boxVR':'\u2560','boxVh':'\u256B','boxVl':'\u2562','boxVr':'\u255F','boxbox':'\u29C9','boxdL':'\u2555','boxdR':'\u2552','boxdl':'\u2510','boxdr':'\u250C','boxh':'\u2500','boxhD':'\u2565','boxhU':'\u2568','boxhd':'\u252C','boxhu':'\u2534','boxminus':'\u229F','boxplus':'\u229E','boxtimes':'\u22A0','boxuL':'\u255B','boxuR':'\u2558','boxul':'\u2518','boxur':'\u2514','boxv':'\u2502','boxvH':'\u256A','boxvL':'\u2561','boxvR':'\u255E','boxvh':'\u253C','boxvl':'\u2524','boxvr':'\u251C','bprime':'\u2035','breve':'\u02D8','brvbar':'\xA6','bscr':'\uD835\uDCB7','bsemi':'\u204F','bsim':'\u223D','bsime':'\u22CD','bsol':'\\','bsolb':'\u29C5','bsolhsub':'\u27C8','bull':'\u2022','bullet':'\u2022','bump':'\u224E','bumpE':'\u2AAE','bumpe':'\u224F','bumpeq':'\u224F','cacute':'\u0107','cap':'\u2229','capand':'\u2A44','capbrcup':'\u2A49','capcap':'\u2A4B','capcup':'\u2A47','capdot':'\u2A40','caps':'\u2229\uFE00','caret':'\u2041','caron':'\u02C7','ccaps':'\u2A4D','ccaron':'\u010D','ccedil':'\xE7','ccirc':'\u0109','ccups':'\u2A4C','ccupssm':'\u2A50','cdot':'\u010B','cedil':'\xB8','cemptyv':'\u29B2','cent':'\xA2','centerdot':'\xB7','cfr':'\uD835\uDD20','chcy':'\u0447','check':'\u2713','checkmark':'\u2713','chi':'\u03C7','cir':'\u25CB','cirE':'\u29C3','circ':'\u02C6','circeq':'\u2257','circlearrowleft':'\u21BA','circlearrowright':'\u21BB','circledR':'\xAE','circledS':'\u24C8','circledast':'\u229B','circledcirc':'\u229A','circleddash':'\u229D','cire':'\u2257','cirfnint':'\u2A10','cirmid':'\u2AEF','cirscir':'\u29C2','clubs':'\u2663','clubsuit':'\u2663','colon':':','colone':'\u2254','coloneq':'\u2254','comma':',','commat':'@','comp':'\u2201','compfn':'\u2218','complement':'\u2201','complexes':'\u2102','cong':'\u2245','congdot':'\u2A6D','conint':'\u222E','copf':'\uD835\uDD54','coprod':'\u2210','copy':'\xA9','copysr':'\u2117','crarr':'\u21B5','cross':'\u2717','cscr':'\uD835\uDCB8','csub':'\u2ACF','csube':'\u2AD1','csup':'\u2AD0','csupe':'\u2AD2','ctdot':'\u22EF','cudarrl':'\u2938','cudarrr':'\u2935','cuepr':'\u22DE','cuesc':'\u22DF','cularr':'\u21B6','cularrp':'\u293D','cup':'\u222A','cupbrcap':'\u2A48','cupcap':'\u2A46','cupcup':'\u2A4A','cupdot':'\u228D','cupor':'\u2A45','cups':'\u222A\uFE00','curarr':'\u21B7','curarrm':'\u293C','curlyeqprec':'\u22DE','curlyeqsucc':'\u22DF','curlyvee':'\u22CE','curlywedge':'\u22CF','curren':'\xA4','curvearrowleft':'\u21B6','curvearrowright':'\u21B7','cuvee':'\u22CE','cuwed':'\u22CF','cwconint':'\u2232','cwint':'\u2231','cylcty':'\u232D','dArr':'\u21D3','dHar':'\u2965','dagger':'\u2020','daleth':'\u2138','darr':'\u2193','dash':'\u2010','dashv':'\u22A3','dbkarow':'\u290F','dblac':'\u02DD','dcaron':'\u010F','dcy':'\u0434','dd':'\u2146','ddagger':'\u2021','ddarr':'\u21CA','ddotseq':'\u2A77','deg':'\xB0','delta':'\u03B4','demptyv':'\u29B1','dfisht':'\u297F','dfr':'\uD835\uDD21','dharl':'\u21C3','dharr':'\u21C2','diam':'\u22C4','diamond':'\u22C4','diamondsuit':'\u2666','diams':'\u2666','die':'\xA8','digamma':'\u03DD','disin':'\u22F2','div':'\xF7','divide':'\xF7','divideontimes':'\u22C7','divonx':'\u22C7','djcy':'\u0452','dlcorn':'\u231E','dlcrop':'\u230D','dollar':'$','dopf':'\uD835\uDD55','dot':'\u02D9','doteq':'\u2250','doteqdot':'\u2251','dotminus':'\u2238','dotplus':'\u2214','dotsquare':'\u22A1','doublebarwedge':'\u2306','downarrow':'\u2193','downdownarrows':'\u21CA','downharpoonleft':'\u21C3','downharpoonright':'\u21C2','drbkarow':'\u2910','drcorn':'\u231F','drcrop':'\u230C','dscr':'\uD835\uDCB9','dscy':'\u0455','dsol':'\u29F6','dstrok':'\u0111','dtdot':'\u22F1','dtri':'\u25BF','dtrif':'\u25BE','duarr':'\u21F5','duhar':'\u296F','dwangle':'\u29A6','dzcy':'\u045F','dzigrarr':'\u27FF','eDDot':'\u2A77','eDot':'\u2251','eacute':'\xE9','easter':'\u2A6E','ecaron':'\u011B','ecir':'\u2256','ecirc':'\xEA','ecolon':'\u2255','ecy':'\u044D','edot':'\u0117','ee':'\u2147','efDot':'\u2252','efr':'\uD835\uDD22','eg':'\u2A9A','egrave':'\xE8','egs':'\u2A96','egsdot':'\u2A98','el':'\u2A99','elinters':'\u23E7','ell':'\u2113','els':'\u2A95','elsdot':'\u2A97','emacr':'\u0113','empty':'\u2205','emptyset':'\u2205','emptyv':'\u2205','emsp':'\u2003','emsp13':'\u2004','emsp14':'\u2005','eng':'\u014B','ensp':'\u2002','eogon':'\u0119','eopf':'\uD835\uDD56','epar':'\u22D5','eparsl':'\u29E3','eplus':'\u2A71','epsi':'\u03B5','epsilon':'\u03B5','epsiv':'\u03F5','eqcirc':'\u2256','eqcolon':'\u2255','eqsim':'\u2242','eqslantgtr':'\u2A96','eqslantless':'\u2A95','equals':'=','equest':'\u225F','equiv':'\u2261','equivDD':'\u2A78','eqvparsl':'\u29E5','erDot':'\u2253','erarr':'\u2971','escr':'\u212F','esdot':'\u2250','esim':'\u2242','eta':'\u03B7','eth':'\xF0','euml':'\xEB','euro':'\u20AC','excl':'!','exist':'\u2203','expectation':'\u2130','exponentiale':'\u2147','fallingdotseq':'\u2252','fcy':'\u0444','female':'\u2640','ffilig':'\uFB03','fflig':'\uFB00','ffllig':'\uFB04','ffr':'\uD835\uDD23','filig':'\uFB01','fjlig':'fj','flat':'\u266D','fllig':'\uFB02','fltns':'\u25B1','fnof':'\u0192','fopf':'\uD835\uDD57','forall':'\u2200','fork':'\u22D4','forkv':'\u2AD9','fpartint':'\u2A0D','frac12':'\xBD','frac13':'\u2153','frac14':'\xBC','frac15':'\u2155','frac16':'\u2159','frac18':'\u215B','frac23':'\u2154','frac25':'\u2156','frac34':'\xBE','frac35':'\u2157','frac38':'\u215C','frac45':'\u2158','frac56':'\u215A','frac58':'\u215D','frac78':'\u215E','frasl':'\u2044','frown':'\u2322','fscr':'\uD835\uDCBB','gE':'\u2267','gEl':'\u2A8C','gacute':'\u01F5','gamma':'\u03B3','gammad':'\u03DD','gap':'\u2A86','gbreve':'\u011F','gcirc':'\u011D','gcy':'\u0433','gdot':'\u0121','ge':'\u2265','gel':'\u22DB','geq':'\u2265','geqq':'\u2267','geqslant':'\u2A7E','ges':'\u2A7E','gescc':'\u2AA9','gesdot':'\u2A80','gesdoto':'\u2A82','gesdotol':'\u2A84','gesl':'\u22DB\uFE00','gesles':'\u2A94','gfr':'\uD835\uDD24','gg':'\u226B','ggg':'\u22D9','gimel':'\u2137','gjcy':'\u0453','gl':'\u2277','glE':'\u2A92','gla':'\u2AA5','glj':'\u2AA4','gnE':'\u2269','gnap':'\u2A8A','gnapprox':'\u2A8A','gne':'\u2A88','gneq':'\u2A88','gneqq':'\u2269','gnsim':'\u22E7','gopf':'\uD835\uDD58','grave':'`','gscr':'\u210A','gsim':'\u2273','gsime':'\u2A8E','gsiml':'\u2A90','gt':'>','gtcc':'\u2AA7','gtcir':'\u2A7A','gtdot':'\u22D7','gtlPar':'\u2995','gtquest':'\u2A7C','gtrapprox':'\u2A86','gtrarr':'\u2978','gtrdot':'\u22D7','gtreqless':'\u22DB','gtreqqless':'\u2A8C','gtrless':'\u2277','gtrsim':'\u2273','gvertneqq':'\u2269\uFE00','gvnE':'\u2269\uFE00','hArr':'\u21D4','hairsp':'\u200A','half':'\xBD','hamilt':'\u210B','hardcy':'\u044A','harr':'\u2194','harrcir':'\u2948','harrw':'\u21AD','hbar':'\u210F','hcirc':'\u0125','hearts':'\u2665','heartsuit':'\u2665','hellip':'\u2026','hercon':'\u22B9','hfr':'\uD835\uDD25','hksearow':'\u2925','hkswarow':'\u2926','hoarr':'\u21FF','homtht':'\u223B','hookleftarrow':'\u21A9','hookrightarrow':'\u21AA','hopf':'\uD835\uDD59','horbar':'\u2015','hscr':'\uD835\uDCBD','hslash':'\u210F','hstrok':'\u0127','hybull':'\u2043','hyphen':'\u2010','iacute':'\xED','ic':'\u2063','icirc':'\xEE','icy':'\u0438','iecy':'\u0435','iexcl':'\xA1','iff':'\u21D4','ifr':'\uD835\uDD26','igrave':'\xEC','ii':'\u2148','iiiint':'\u2A0C','iiint':'\u222D','iinfin':'\u29DC','iiota':'\u2129','ijlig':'\u0133','imacr':'\u012B','image':'\u2111','imagline':'\u2110','imagpart':'\u2111','imath':'\u0131','imof':'\u22B7','imped':'\u01B5','in':'\u2208','incare':'\u2105','infin':'\u221E','infintie':'\u29DD','inodot':'\u0131','int':'\u222B','intcal':'\u22BA','integers':'\u2124','intercal':'\u22BA','intlarhk':'\u2A17','intprod':'\u2A3C','iocy':'\u0451','iogon':'\u012F','iopf':'\uD835\uDD5A','iota':'\u03B9','iprod':'\u2A3C','iquest':'\xBF','iscr':'\uD835\uDCBE','isin':'\u2208','isinE':'\u22F9','isindot':'\u22F5','isins':'\u22F4','isinsv':'\u22F3','isinv':'\u2208','it':'\u2062','itilde':'\u0129','iukcy':'\u0456','iuml':'\xEF','jcirc':'\u0135','jcy':'\u0439','jfr':'\uD835\uDD27','jmath':'\u0237','jopf':'\uD835\uDD5B','jscr':'\uD835\uDCBF','jsercy':'\u0458','jukcy':'\u0454','kappa':'\u03BA','kappav':'\u03F0','kcedil':'\u0137','kcy':'\u043A','kfr':'\uD835\uDD28','kgreen':'\u0138','khcy':'\u0445','kjcy':'\u045C','kopf':'\uD835\uDD5C','kscr':'\uD835\uDCC0','lAarr':'\u21DA','lArr':'\u21D0','lAtail':'\u291B','lBarr':'\u290E','lE':'\u2266','lEg':'\u2A8B','lHar':'\u2962','lacute':'\u013A','laemptyv':'\u29B4','lagran':'\u2112','lambda':'\u03BB','lang':'\u27E8','langd':'\u2991','langle':'\u27E8','lap':'\u2A85','laquo':'\xAB','larr':'\u2190','larrb':'\u21E4','larrbfs':'\u291F','larrfs':'\u291D','larrhk':'\u21A9','larrlp':'\u21AB','larrpl':'\u2939','larrsim':'\u2973','larrtl':'\u21A2','lat':'\u2AAB','latail':'\u2919','late':'\u2AAD','lates':'\u2AAD\uFE00','lbarr':'\u290C','lbbrk':'\u2772','lbrace':'{','lbrack':'[','lbrke':'\u298B','lbrksld':'\u298F','lbrkslu':'\u298D','lcaron':'\u013E','lcedil':'\u013C','lceil':'\u2308','lcub':'{','lcy':'\u043B','ldca':'\u2936','ldquo':'\u201C','ldquor':'\u201E','ldrdhar':'\u2967','ldrushar':'\u294B','ldsh':'\u21B2','le':'\u2264','leftarrow':'\u2190','leftarrowtail':'\u21A2','leftharpoondown':'\u21BD','leftharpoonup':'\u21BC','leftleftarrows':'\u21C7','leftrightarrow':'\u2194','leftrightarrows':'\u21C6','leftrightharpoons':'\u21CB','leftrightsquigarrow':'\u21AD','leftthreetimes':'\u22CB','leg':'\u22DA','leq':'\u2264','leqq':'\u2266','leqslant':'\u2A7D','les':'\u2A7D','lescc':'\u2AA8','lesdot':'\u2A7F','lesdoto':'\u2A81','lesdotor':'\u2A83','lesg':'\u22DA\uFE00','lesges':'\u2A93','lessapprox':'\u2A85','lessdot':'\u22D6','lesseqgtr':'\u22DA','lesseqqgtr':'\u2A8B','lessgtr':'\u2276','lesssim':'\u2272','lfisht':'\u297C','lfloor':'\u230A','lfr':'\uD835\uDD29','lg':'\u2276','lgE':'\u2A91','lhard':'\u21BD','lharu':'\u21BC','lharul':'\u296A','lhblk':'\u2584','ljcy':'\u0459','ll':'\u226A','llarr':'\u21C7','llcorner':'\u231E','llhard':'\u296B','lltri':'\u25FA','lmidot':'\u0140','lmoust':'\u23B0','lmoustache':'\u23B0','lnE':'\u2268','lnap':'\u2A89','lnapprox':'\u2A89','lne':'\u2A87','lneq':'\u2A87','lneqq':'\u2268','lnsim':'\u22E6','loang':'\u27EC','loarr':'\u21FD','lobrk':'\u27E6','longleftarrow':'\u27F5','longleftrightarrow':'\u27F7','longmapsto':'\u27FC','longrightarrow':'\u27F6','looparrowleft':'\u21AB','looparrowright':'\u21AC','lopar':'\u2985','lopf':'\uD835\uDD5D','loplus':'\u2A2D','lotimes':'\u2A34','lowast':'\u2217','lowbar':'_','loz':'\u25CA','lozenge':'\u25CA','lozf':'\u29EB','lpar':'(','lparlt':'\u2993','lrarr':'\u21C6','lrcorner':'\u231F','lrhar':'\u21CB','lrhard':'\u296D','lrm':'\u200E','lrtri':'\u22BF','lsaquo':'\u2039','lscr':'\uD835\uDCC1','lsh':'\u21B0','lsim':'\u2272','lsime':'\u2A8D','lsimg':'\u2A8F','lsqb':'[','lsquo':'\u2018','lsquor':'\u201A','lstrok':'\u0142','lt':'<','ltcc':'\u2AA6','ltcir':'\u2A79','ltdot':'\u22D6','lthree':'\u22CB','ltimes':'\u22C9','ltlarr':'\u2976','ltquest':'\u2A7B','ltrPar':'\u2996','ltri':'\u25C3','ltrie':'\u22B4','ltrif':'\u25C2','lurdshar':'\u294A','luruhar':'\u2966','lvertneqq':'\u2268\uFE00','lvnE':'\u2268\uFE00','mDDot':'\u223A','macr':'\xAF','male':'\u2642','malt':'\u2720','maltese':'\u2720','map':'\u21A6','mapsto':'\u21A6','mapstodown':'\u21A7','mapstoleft':'\u21A4','mapstoup':'\u21A5','marker':'\u25AE','mcomma':'\u2A29','mcy':'\u043C','mdash':'\u2014','measuredangle':'\u2221','mfr':'\uD835\uDD2A','mho':'\u2127','micro':'\xB5','mid':'\u2223','midast':'*','midcir':'\u2AF0','middot':'\xB7','minus':'\u2212','minusb':'\u229F','minusd':'\u2238','minusdu':'\u2A2A','mlcp':'\u2ADB','mldr':'\u2026','mnplus':'\u2213','models':'\u22A7','mopf':'\uD835\uDD5E','mp':'\u2213','mscr':'\uD835\uDCC2','mstpos':'\u223E','mu':'\u03BC','multimap':'\u22B8','mumap':'\u22B8','nGg':'\u22D9\u0338','nGt':'\u226B\u20D2','nGtv':'\u226B\u0338','nLeftarrow':'\u21CD','nLeftrightarrow':'\u21CE','nLl':'\u22D8\u0338','nLt':'\u226A\u20D2','nLtv':'\u226A\u0338','nRightarrow':'\u21CF','nVDash':'\u22AF','nVdash':'\u22AE','nabla':'\u2207','nacute':'\u0144','nang':'\u2220\u20D2','nap':'\u2249','napE':'\u2A70\u0338','napid':'\u224B\u0338','napos':'\u0149','napprox':'\u2249','natur':'\u266E','natural':'\u266E','naturals':'\u2115','nbsp':'\xA0','nbump':'\u224E\u0338','nbumpe':'\u224F\u0338','ncap':'\u2A43','ncaron':'\u0148','ncedil':'\u0146','ncong':'\u2247','ncongdot':'\u2A6D\u0338','ncup':'\u2A42','ncy':'\u043D','ndash':'\u2013','ne':'\u2260','neArr':'\u21D7','nearhk':'\u2924','nearr':'\u2197','nearrow':'\u2197','nedot':'\u2250\u0338','nequiv':'\u2262','nesear':'\u2928','nesim':'\u2242\u0338','nexist':'\u2204','nexists':'\u2204','nfr':'\uD835\uDD2B','ngE':'\u2267\u0338','nge':'\u2271','ngeq':'\u2271','ngeqq':'\u2267\u0338','ngeqslant':'\u2A7E\u0338','nges':'\u2A7E\u0338','ngsim':'\u2275','ngt':'\u226F','ngtr':'\u226F','nhArr':'\u21CE','nharr':'\u21AE','nhpar':'\u2AF2','ni':'\u220B','nis':'\u22FC','nisd':'\u22FA','niv':'\u220B','njcy':'\u045A','nlArr':'\u21CD','nlE':'\u2266\u0338','nlarr':'\u219A','nldr':'\u2025','nle':'\u2270','nleftarrow':'\u219A','nleftrightarrow':'\u21AE','nleq':'\u2270','nleqq':'\u2266\u0338','nleqslant':'\u2A7D\u0338','nles':'\u2A7D\u0338','nless':'\u226E','nlsim':'\u2274','nlt':'\u226E','nltri':'\u22EA','nltrie':'\u22EC','nmid':'\u2224','nopf':'\uD835\uDD5F','not':'\xAC','notin':'\u2209','notinE':'\u22F9\u0338','notindot':'\u22F5\u0338','notinva':'\u2209','notinvb':'\u22F7','notinvc':'\u22F6','notni':'\u220C','notniva':'\u220C','notnivb':'\u22FE','notnivc':'\u22FD','npar':'\u2226','nparallel':'\u2226','nparsl':'\u2AFD\u20E5','npart':'\u2202\u0338','npolint':'\u2A14','npr':'\u2280','nprcue':'\u22E0','npre':'\u2AAF\u0338','nprec':'\u2280','npreceq':'\u2AAF\u0338','nrArr':'\u21CF','nrarr':'\u219B','nrarrc':'\u2933\u0338','nrarrw':'\u219D\u0338','nrightarrow':'\u219B','nrtri':'\u22EB','nrtrie':'\u22ED','nsc':'\u2281','nsccue':'\u22E1','nsce':'\u2AB0\u0338','nscr':'\uD835\uDCC3','nshortmid':'\u2224','nshortparallel':'\u2226','nsim':'\u2241','nsime':'\u2244','nsimeq':'\u2244','nsmid':'\u2224','nspar':'\u2226','nsqsube':'\u22E2','nsqsupe':'\u22E3','nsub':'\u2284','nsubE':'\u2AC5\u0338','nsube':'\u2288','nsubset':'\u2282\u20D2','nsubseteq':'\u2288','nsubseteqq':'\u2AC5\u0338','nsucc':'\u2281','nsucceq':'\u2AB0\u0338','nsup':'\u2285','nsupE':'\u2AC6\u0338','nsupe':'\u2289','nsupset':'\u2283\u20D2','nsupseteq':'\u2289','nsupseteqq':'\u2AC6\u0338','ntgl':'\u2279','ntilde':'\xF1','ntlg':'\u2278','ntriangleleft':'\u22EA','ntrianglelefteq':'\u22EC','ntriangleright':'\u22EB','ntrianglerighteq':'\u22ED','nu':'\u03BD','num':'#','numero':'\u2116','numsp':'\u2007','nvDash':'\u22AD','nvHarr':'\u2904','nvap':'\u224D\u20D2','nvdash':'\u22AC','nvge':'\u2265\u20D2','nvgt':'>\u20D2','nvinfin':'\u29DE','nvlArr':'\u2902','nvle':'\u2264\u20D2','nvlt':'<\u20D2','nvltrie':'\u22B4\u20D2','nvrArr':'\u2903','nvrtrie':'\u22B5\u20D2','nvsim':'\u223C\u20D2','nwArr':'\u21D6','nwarhk':'\u2923','nwarr':'\u2196','nwarrow':'\u2196','nwnear':'\u2927','oS':'\u24C8','oacute':'\xF3','oast':'\u229B','ocir':'\u229A','ocirc':'\xF4','ocy':'\u043E','odash':'\u229D','odblac':'\u0151','odiv':'\u2A38','odot':'\u2299','odsold':'\u29BC','oelig':'\u0153','ofcir':'\u29BF','ofr':'\uD835\uDD2C','ogon':'\u02DB','ograve':'\xF2','ogt':'\u29C1','ohbar':'\u29B5','ohm':'\u03A9','oint':'\u222E','olarr':'\u21BA','olcir':'\u29BE','olcross':'\u29BB','oline':'\u203E','olt':'\u29C0','omacr':'\u014D','omega':'\u03C9','omicron':'\u03BF','omid':'\u29B6','ominus':'\u2296','oopf':'\uD835\uDD60','opar':'\u29B7','operp':'\u29B9','oplus':'\u2295','or':'\u2228','orarr':'\u21BB','ord':'\u2A5D','order':'\u2134','orderof':'\u2134','ordf':'\xAA','ordm':'\xBA','origof':'\u22B6','oror':'\u2A56','orslope':'\u2A57','orv':'\u2A5B','oscr':'\u2134','oslash':'\xF8','osol':'\u2298','otilde':'\xF5','otimes':'\u2297','otimesas':'\u2A36','ouml':'\xF6','ovbar':'\u233D','par':'\u2225','para':'\xB6','parallel':'\u2225','parsim':'\u2AF3','parsl':'\u2AFD','part':'\u2202','pcy':'\u043F','percnt':'%','period':'.','permil':'\u2030','perp':'\u22A5','pertenk':'\u2031','pfr':'\uD835\uDD2D','phi':'\u03C6','phiv':'\u03D5','phmmat':'\u2133','phone':'\u260E','pi':'\u03C0','pitchfork':'\u22D4','piv':'\u03D6','planck':'\u210F','planckh':'\u210E','plankv':'\u210F','plus':'+','plusacir':'\u2A23','plusb':'\u229E','pluscir':'\u2A22','plusdo':'\u2214','plusdu':'\u2A25','pluse':'\u2A72','plusmn':'\xB1','plussim':'\u2A26','plustwo':'\u2A27','pm':'\xB1','pointint':'\u2A15','popf':'\uD835\uDD61','pound':'\xA3','pr':'\u227A','prE':'\u2AB3','prap':'\u2AB7','prcue':'\u227C','pre':'\u2AAF','prec':'\u227A','precapprox':'\u2AB7','preccurlyeq':'\u227C','preceq':'\u2AAF','precnapprox':'\u2AB9','precneqq':'\u2AB5','precnsim':'\u22E8','precsim':'\u227E','prime':'\u2032','primes':'\u2119','prnE':'\u2AB5','prnap':'\u2AB9','prnsim':'\u22E8','prod':'\u220F','profalar':'\u232E','profline':'\u2312','profsurf':'\u2313','prop':'\u221D','propto':'\u221D','prsim':'\u227E','prurel':'\u22B0','pscr':'\uD835\uDCC5','psi':'\u03C8','puncsp':'\u2008','qfr':'\uD835\uDD2E','qint':'\u2A0C','qopf':'\uD835\uDD62','qprime':'\u2057','qscr':'\uD835\uDCC6','quaternions':'\u210D','quatint':'\u2A16','quest':'?','questeq':'\u225F','quot':'"','rAarr':'\u21DB','rArr':'\u21D2','rAtail':'\u291C','rBarr':'\u290F','rHar':'\u2964','race':'\u223D\u0331','racute':'\u0155','radic':'\u221A','raemptyv':'\u29B3','rang':'\u27E9','rangd':'\u2992','range':'\u29A5','rangle':'\u27E9','raquo':'\xBB','rarr':'\u2192','rarrap':'\u2975','rarrb':'\u21E5','rarrbfs':'\u2920','rarrc':'\u2933','rarrfs':'\u291E','rarrhk':'\u21AA','rarrlp':'\u21AC','rarrpl':'\u2945','rarrsim':'\u2974','rarrtl':'\u21A3','rarrw':'\u219D','ratail':'\u291A','ratio':'\u2236','rationals':'\u211A','rbarr':'\u290D','rbbrk':'\u2773','rbrace':'}','rbrack':']','rbrke':'\u298C','rbrksld':'\u298E','rbrkslu':'\u2990','rcaron':'\u0159','rcedil':'\u0157','rceil':'\u2309','rcub':'}','rcy':'\u0440','rdca':'\u2937','rdldhar':'\u2969','rdquo':'\u201D','rdquor':'\u201D','rdsh':'\u21B3','real':'\u211C','realine':'\u211B','realpart':'\u211C','reals':'\u211D','rect':'\u25AD','reg':'\xAE','rfisht':'\u297D','rfloor':'\u230B','rfr':'\uD835\uDD2F','rhard':'\u21C1','rharu':'\u21C0','rharul':'\u296C','rho':'\u03C1','rhov':'\u03F1','rightarrow':'\u2192','rightarrowtail':'\u21A3','rightharpoondown':'\u21C1','rightharpoonup':'\u21C0','rightleftarrows':'\u21C4','rightleftharpoons':'\u21CC','rightrightarrows':'\u21C9','rightsquigarrow':'\u219D','rightthreetimes':'\u22CC','ring':'\u02DA','risingdotseq':'\u2253','rlarr':'\u21C4','rlhar':'\u21CC','rlm':'\u200F','rmoust':'\u23B1','rmoustache':'\u23B1','rnmid':'\u2AEE','roang':'\u27ED','roarr':'\u21FE','robrk':'\u27E7','ropar':'\u2986','ropf':'\uD835\uDD63','roplus':'\u2A2E','rotimes':'\u2A35','rpar':')','rpargt':'\u2994','rppolint':'\u2A12','rrarr':'\u21C9','rsaquo':'\u203A','rscr':'\uD835\uDCC7','rsh':'\u21B1','rsqb':']','rsquo':'\u2019','rsquor':'\u2019','rthree':'\u22CC','rtimes':'\u22CA','rtri':'\u25B9','rtrie':'\u22B5','rtrif':'\u25B8','rtriltri':'\u29CE','ruluhar':'\u2968','rx':'\u211E','sacute':'\u015B','sbquo':'\u201A','sc':'\u227B','scE':'\u2AB4','scap':'\u2AB8','scaron':'\u0161','sccue':'\u227D','sce':'\u2AB0','scedil':'\u015F','scirc':'\u015D','scnE':'\u2AB6','scnap':'\u2ABA','scnsim':'\u22E9','scpolint':'\u2A13','scsim':'\u227F','scy':'\u0441','sdot':'\u22C5','sdotb':'\u22A1','sdote':'\u2A66','seArr':'\u21D8','searhk':'\u2925','searr':'\u2198','searrow':'\u2198','sect':'\xA7','semi':';','seswar':'\u2929','setminus':'\u2216','setmn':'\u2216','sext':'\u2736','sfr':'\uD835\uDD30','sfrown':'\u2322','sharp':'\u266F','shchcy':'\u0449','shcy':'\u0448','shortmid':'\u2223','shortparallel':'\u2225','shy':'\xAD','sigma':'\u03C3','sigmaf':'\u03C2','sigmav':'\u03C2','sim':'\u223C','simdot':'\u2A6A','sime':'\u2243','simeq':'\u2243','simg':'\u2A9E','simgE':'\u2AA0','siml':'\u2A9D','simlE':'\u2A9F','simne':'\u2246','simplus':'\u2A24','simrarr':'\u2972','slarr':'\u2190','smallsetminus':'\u2216','smashp':'\u2A33','smeparsl':'\u29E4','smid':'\u2223','smile':'\u2323','smt':'\u2AAA','smte':'\u2AAC','smtes':'\u2AAC\uFE00','softcy':'\u044C','sol':'/','solb':'\u29C4','solbar':'\u233F','sopf':'\uD835\uDD64','spades':'\u2660','spadesuit':'\u2660','spar':'\u2225','sqcap':'\u2293','sqcaps':'\u2293\uFE00','sqcup':'\u2294','sqcups':'\u2294\uFE00','sqsub':'\u228F','sqsube':'\u2291','sqsubset':'\u228F','sqsubseteq':'\u2291','sqsup':'\u2290','sqsupe':'\u2292','sqsupset':'\u2290','sqsupseteq':'\u2292','squ':'\u25A1','square':'\u25A1','squarf':'\u25AA','squf':'\u25AA','srarr':'\u2192','sscr':'\uD835\uDCC8','ssetmn':'\u2216','ssmile':'\u2323','sstarf':'\u22C6','star':'\u2606','starf':'\u2605','straightepsilon':'\u03F5','straightphi':'\u03D5','strns':'\xAF','sub':'\u2282','subE':'\u2AC5','subdot':'\u2ABD','sube':'\u2286','subedot':'\u2AC3','submult':'\u2AC1','subnE':'\u2ACB','subne':'\u228A','subplus':'\u2ABF','subrarr':'\u2979','subset':'\u2282','subseteq':'\u2286','subseteqq':'\u2AC5','subsetneq':'\u228A','subsetneqq':'\u2ACB','subsim':'\u2AC7','subsub':'\u2AD5','subsup':'\u2AD3','succ':'\u227B','succapprox':'\u2AB8','succcurlyeq':'\u227D','succeq':'\u2AB0','succnapprox':'\u2ABA','succneqq':'\u2AB6','succnsim':'\u22E9','succsim':'\u227F','sum':'\u2211','sung':'\u266A','sup':'\u2283','sup1':'\xB9','sup2':'\xB2','sup3':'\xB3','supE':'\u2AC6','supdot':'\u2ABE','supdsub':'\u2AD8','supe':'\u2287','supedot':'\u2AC4','suphsol':'\u27C9','suphsub':'\u2AD7','suplarr':'\u297B','supmult':'\u2AC2','supnE':'\u2ACC','supne':'\u228B','supplus':'\u2AC0','supset':'\u2283','supseteq':'\u2287','supseteqq':'\u2AC6','supsetneq':'\u228B','supsetneqq':'\u2ACC','supsim':'\u2AC8','supsub':'\u2AD4','supsup':'\u2AD6','swArr':'\u21D9','swarhk':'\u2926','swarr':'\u2199','swarrow':'\u2199','swnwar':'\u292A','szlig':'\xDF','target':'\u2316','tau':'\u03C4','tbrk':'\u23B4','tcaron':'\u0165','tcedil':'\u0163','tcy':'\u0442','tdot':'\u20DB','telrec':'\u2315','tfr':'\uD835\uDD31','there4':'\u2234','therefore':'\u2234','theta':'\u03B8','thetasym':'\u03D1','thetav':'\u03D1','thickapprox':'\u2248','thicksim':'\u223C','thinsp':'\u2009','thkap':'\u2248','thksim':'\u223C','thorn':'\xFE','tilde':'\u02DC','times':'\xD7','timesb':'\u22A0','timesbar':'\u2A31','timesd':'\u2A30','tint':'\u222D','toea':'\u2928','top':'\u22A4','topbot':'\u2336','topcir':'\u2AF1','topf':'\uD835\uDD65','topfork':'\u2ADA','tosa':'\u2929','tprime':'\u2034','trade':'\u2122','triangle':'\u25B5','triangledown':'\u25BF','triangleleft':'\u25C3','trianglelefteq':'\u22B4','triangleq':'\u225C','triangleright':'\u25B9','trianglerighteq':'\u22B5','tridot':'\u25EC','trie':'\u225C','triminus':'\u2A3A','triplus':'\u2A39','trisb':'\u29CD','tritime':'\u2A3B','trpezium':'\u23E2','tscr':'\uD835\uDCC9','tscy':'\u0446','tshcy':'\u045B','tstrok':'\u0167','twixt':'\u226C','twoheadleftarrow':'\u219E','twoheadrightarrow':'\u21A0','uArr':'\u21D1','uHar':'\u2963','uacute':'\xFA','uarr':'\u2191','ubrcy':'\u045E','ubreve':'\u016D','ucirc':'\xFB','ucy':'\u0443','udarr':'\u21C5','udblac':'\u0171','udhar':'\u296E','ufisht':'\u297E','ufr':'\uD835\uDD32','ugrave':'\xF9','uharl':'\u21BF','uharr':'\u21BE','uhblk':'\u2580','ulcorn':'\u231C','ulcorner':'\u231C','ulcrop':'\u230F','ultri':'\u25F8','umacr':'\u016B','uml':'\xA8','uogon':'\u0173','uopf':'\uD835\uDD66','uparrow':'\u2191','updownarrow':'\u2195','upharpoonleft':'\u21BF','upharpoonright':'\u21BE','uplus':'\u228E','upsi':'\u03C5','upsih':'\u03D2','upsilon':'\u03C5','upuparrows':'\u21C8','urcorn':'\u231D','urcorner':'\u231D','urcrop':'\u230E','uring':'\u016F','urtri':'\u25F9','uscr':'\uD835\uDCCA','utdot':'\u22F0','utilde':'\u0169','utri':'\u25B5','utrif':'\u25B4','uuarr':'\u21C8','uuml':'\xFC','uwangle':'\u29A7','vArr':'\u21D5','vBar':'\u2AE8','vBarv':'\u2AE9','vDash':'\u22A8','vangrt':'\u299C','varepsilon':'\u03F5','varkappa':'\u03F0','varnothing':'\u2205','varphi':'\u03D5','varpi':'\u03D6','varpropto':'\u221D','varr':'\u2195','varrho':'\u03F1','varsigma':'\u03C2','varsubsetneq':'\u228A\uFE00','varsubsetneqq':'\u2ACB\uFE00','varsupsetneq':'\u228B\uFE00','varsupsetneqq':'\u2ACC\uFE00','vartheta':'\u03D1','vartriangleleft':'\u22B2','vartriangleright':'\u22B3','vcy':'\u0432','vdash':'\u22A2','vee':'\u2228','veebar':'\u22BB','veeeq':'\u225A','vellip':'\u22EE','verbar':'|','vert':'|','vfr':'\uD835\uDD33','vltri':'\u22B2','vnsub':'\u2282\u20D2','vnsup':'\u2283\u20D2','vopf':'\uD835\uDD67','vprop':'\u221D','vrtri':'\u22B3','vscr':'\uD835\uDCCB','vsubnE':'\u2ACB\uFE00','vsubne':'\u228A\uFE00','vsupnE':'\u2ACC\uFE00','vsupne':'\u228B\uFE00','vzigzag':'\u299A','wcirc':'\u0175','wedbar':'\u2A5F','wedge':'\u2227','wedgeq':'\u2259','weierp':'\u2118','wfr':'\uD835\uDD34','wopf':'\uD835\uDD68','wp':'\u2118','wr':'\u2240','wreath':'\u2240','wscr':'\uD835\uDCCC','xcap':'\u22C2','xcirc':'\u25EF','xcup':'\u22C3','xdtri':'\u25BD','xfr':'\uD835\uDD35','xhArr':'\u27FA','xharr':'\u27F7','xi':'\u03BE','xlArr':'\u27F8','xlarr':'\u27F5','xmap':'\u27FC','xnis':'\u22FB','xodot':'\u2A00','xopf':'\uD835\uDD69','xoplus':'\u2A01','xotime':'\u2A02','xrArr':'\u27F9','xrarr':'\u27F6','xscr':'\uD835\uDCCD','xsqcup':'\u2A06','xuplus':'\u2A04','xutri':'\u25B3','xvee':'\u22C1','xwedge':'\u22C0','yacute':'\xFD','yacy':'\u044F','ycirc':'\u0177','ycy':'\u044B','yen':'\xA5','yfr':'\uD835\uDD36','yicy':'\u0457','yopf':'\uD835\uDD6A','yscr':'\uD835\uDCCE','yucy':'\u044E','yuml':'\xFF','zacute':'\u017A','zcaron':'\u017E','zcy':'\u0437','zdot':'\u017C','zeetrf':'\u2128','zeta':'\u03B6','zfr':'\uD835\uDD37','zhcy':'\u0436','zigrarr':'\u21DD','zopf':'\uD835\uDD6B','zscr':'\uD835\uDCCF','zwj':'\u200D','zwnj':'\u200C'};
+
+  	var decodeMapLegacy = {'AElig':'\xC6','AMP':'&','Aacute':'\xC1','Acirc':'\xC2','Agrave':'\xC0','Aring':'\xC5','Atilde':'\xC3','Auml':'\xC4','COPY':'\xA9','Ccedil':'\xC7','ETH':'\xD0','Eacute':'\xC9','Ecirc':'\xCA','Egrave':'\xC8','Euml':'\xCB','GT':'>','Iacute':'\xCD','Icirc':'\xCE','Igrave':'\xCC','Iuml':'\xCF','LT':'<','Ntilde':'\xD1','Oacute':'\xD3','Ocirc':'\xD4','Ograve':'\xD2','Oslash':'\xD8','Otilde':'\xD5','Ouml':'\xD6','QUOT':'"','REG':'\xAE','THORN':'\xDE','Uacute':'\xDA','Ucirc':'\xDB','Ugrave':'\xD9','Uuml':'\xDC','Yacute':'\xDD','aacute':'\xE1','acirc':'\xE2','acute':'\xB4','aelig':'\xE6','agrave':'\xE0','amp':'&','aring':'\xE5','atilde':'\xE3','auml':'\xE4','brvbar':'\xA6','ccedil':'\xE7','cedil':'\xB8','cent':'\xA2','copy':'\xA9','curren':'\xA4','deg':'\xB0','divide':'\xF7','eacute':'\xE9','ecirc':'\xEA','egrave':'\xE8','eth':'\xF0','euml':'\xEB','frac12':'\xBD','frac14':'\xBC','frac34':'\xBE','gt':'>','iacute':'\xED','icirc':'\xEE','iexcl':'\xA1','igrave':'\xEC','iquest':'\xBF','iuml':'\xEF','laquo':'\xAB','lt':'<','macr':'\xAF','micro':'\xB5','middot':'\xB7','nbsp':'\xA0','not':'\xAC','ntilde':'\xF1','oacute':'\xF3','ocirc':'\xF4','ograve':'\xF2','ordf':'\xAA','ordm':'\xBA','oslash':'\xF8','otilde':'\xF5','ouml':'\xF6','para':'\xB6','plusmn':'\xB1','pound':'\xA3','quot':'"','raquo':'\xBB','reg':'\xAE','sect':'\xA7','shy':'\xAD','sup1':'\xB9','sup2':'\xB2','sup3':'\xB3','szlig':'\xDF','thorn':'\xFE','times':'\xD7','uacute':'\xFA','ucirc':'\xFB','ugrave':'\xF9','uml':'\xA8','uuml':'\xFC','yacute':'\xFD','yen':'\xA5','yuml':'\xFF'};
+
   	var decodeMapNumeric = {'0':'\uFFFD','128':'\u20AC','130':'\u201A','131':'\u0192','132':'\u201E','133':'\u2026','134':'\u2020','135':'\u2021','136':'\u02C6','137':'\u2030','138':'\u0160','139':'\u2039','140':'\u0152','142':'\u017D','145':'\u2018','146':'\u2019','147':'\u201C','148':'\u201D','149':'\u2022','150':'\u2013','151':'\u2014','152':'\u02DC','153':'\u2122','154':'\u0161','155':'\u203A','156':'\u0153','158':'\u017E','159':'\u0178'};
+
   	var invalidReferenceCodePoints = [1,2,3,4,5,6,7,8,11,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,64976,64977,64978,64979,64980,64981,64982,64983,64984,64985,64986,64987,64988,64989,64990,64991,64992,64993,64994,64995,64996,64997,64998,64999,65000,65001,65002,65003,65004,65005,65006,65007,65534,65535,131070,131071,196606,196607,262142,262143,327678,327679,393214,393215,458750,458751,524286,524287,589822,589823,655358,655359,720894,720895,786430,786431,851966,851967,917502,917503,983038,983039,1048574,1048575,1114110,1114111];
 
   	/*--------------------------------------------------------------------------*/
@@ -10686,19 +12424,24 @@
   	var stringFromCharCode = String.fromCharCode;
 
   	var object = {};
+
   	var hasOwnProperty = object.hasOwnProperty;
+
   	var has = function(object, propertyName) {
   		return hasOwnProperty.call(object, propertyName);
   	};
 
   	var contains = function(array, value) {
   		var index = -1;
+
   		var length = array.length;
+
   		while (++index < length) {
   			if (array[index] == value) {
   				return true;
   			}
   		}
+
   		return false;
   	};
 
@@ -10706,19 +12449,24 @@
   		if (!options) {
   			return defaults;
   		}
+
   		var result = {};
+
   		var key;
+
   		for (key in defaults) {
   			// A `hasOwnProperty` check is not needed here, since only recognized
   			// option names are used anyway. Any others are ignored.
   			result[key] = has(options, key) ? options[key] : defaults[key];
   		}
+
   		return result;
   	};
 
   	// Modified version of `ucs2encode`; see https://mths.be/punycode.
   	var codePointToSymbol = function(codePoint, strict) {
   		var output = '';
+
   		if ((codePoint >= 0xD800 && codePoint <= 0xDFFF) || codePoint > 0x10FFFF) {
   			// See issue #4:
   			// “Otherwise, if the number is in the range 0xD800 to 0xDFFF or is
@@ -10727,23 +12475,32 @@
   			if (strict) {
   				parseError('character reference outside the permissible Unicode range');
   			}
+
   			return '\uFFFD';
   		}
+
   		if (has(decodeMapNumeric, codePoint)) {
   			if (strict) {
   				parseError('disallowed character reference');
   			}
+
   			return decodeMapNumeric[codePoint];
   		}
+
   		if (strict && contains(invalidReferenceCodePoints, codePoint)) {
   			parseError('disallowed character reference');
   		}
+
   		if (codePoint > 0xFFFF) {
   			codePoint -= 0x10000;
+
   			output += stringFromCharCode(codePoint >>> 10 & 0x3FF | 0xD800);
+
   			codePoint = 0xDC00 | codePoint & 0x3FF;
   		}
+
   		output += stringFromCharCode(codePoint);
+
   		return output;
   	};
 
@@ -10763,13 +12520,19 @@
 
   	var encode = function(string, options) {
   		options = merge(options, encode.options);
+
   		var strict = options.strict;
+
   		if (strict && regexInvalidRawCodePoint.test(string)) {
   			parseError('forbidden code point');
   		}
+
   		var encodeEverything = options.encodeEverything;
+
   		var useNamedReferences = options.useNamedReferences;
+
   		var allowUnsafeSymbols = options.allowUnsafeSymbols;
+
   		var escapeCodePoint = options.decimal ? decEscape : hexEscape;
 
   		var escapeBmpSymbol = function(symbol) {
@@ -10783,8 +12546,10 @@
   				if (useNamedReferences && has(encodeMap, symbol)) {
   					return '&' + encodeMap[symbol] + ';';
   				}
+
   				return escapeBmpSymbol(symbol);
   			});
+
   			// Shorten a few escapes that represent two symbols, of which at least one
   			// is within the ASCII range.
   			if (useNamedReferences) {
@@ -10793,6 +12558,7 @@
   					.replace(/&lt;\u20D2/g, '&nvlt;')
   					.replace(/&#x66;&#x6A;/g, '&fjlig;');
   			}
+
   			// Encode non-ASCII symbols.
   			if (useNamedReferences) {
   				// Encode non-ASCII symbols that can be replaced with a named reference.
@@ -10801,6 +12567,7 @@
   					return '&' + encodeMap[string] + ';';
   				});
   			}
+
   			// Note: any remaining non-ASCII symbols are handled outside of the `if`.
   		} else if (useNamedReferences) {
   			// Apply named character references.
@@ -10810,11 +12577,13 @@
   					return '&' + encodeMap[string] + ';'; // no need to check `has()` here
   				});
   			}
+
   			// Shorten escapes that represent two symbols, of which at least one is
   			// `<>"'&`.
   			string = string
   				.replace(/&gt;\u20D2/g, '&nvgt;')
   				.replace(/&lt;\u20D2/g, '&nvlt;');
+
   			// Encode non-ASCII symbols that can be replaced with a named reference.
   			string = string.replace(regexEncodeNonAscii, function(string) {
   				// Note: there is no need to check `has(encodeMap, string)` here.
@@ -10825,44 +12594,59 @@
   			// using named character references.
   			string = string.replace(regexEscape, escapeBmpSymbol);
   		}
+
   		return string
   			// Encode astral symbols.
   			.replace(regexAstralSymbols, function($0) {
   				// https://mathiasbynens.be/notes/javascript-encoding#surrogate-formulae
   				var high = $0.charCodeAt(0);
+
   				var low = $0.charCodeAt(1);
+
   				var codePoint = (high - 0xD800) * 0x400 + low - 0xDC00 + 0x10000;
+
   				return escapeCodePoint(codePoint);
   			})
+
   			// Encode any remaining BMP symbols that are not printable ASCII symbols
   			// using a hexadecimal escape.
   			.replace(regexBmpWhitelist, escapeBmpSymbol);
   	};
+
   	// Expose default options (so they can be overridden globally).
   	encode.options = {
   		'allowUnsafeSymbols': false,
+  		'decimal' : false,
   		'encodeEverything': false,
   		'strict': false,
-  		'useNamedReferences': false,
-  		'decimal' : false
+  		'useNamedReferences': false
   	};
 
   	var decode = function(html, options) {
   		options = merge(options, decode.options);
+
   		var strict = options.strict;
+
   		if (strict && regexInvalidEntity.test(html)) {
   			parseError('malformed character reference');
   		}
+
   		return html.replace(regexDecode, function($0, $1, $2, $3, $4, $5, $6, $7, $8) {
   			var codePoint;
+
   			var semicolon;
+
   			var decDigits;
+
   			var hexDigits;
+
   			var reference;
+
   			var next;
 
   			if ($1) {
   				reference = $1;
+
   				// Note: there is no need to check `has(decodeMap, reference)`.
   				return decodeMap[reference];
   			}
@@ -10872,11 +12656,14 @@
   				// This is only a parse error if it gets converted to `&`, or if it is
   				// followed by `=` in an attribute context.
   				reference = $2;
+
   				next = $3;
+
   				if (next && options.isAttributeValue) {
   					if (strict && next == '=') {
   						parseError('`&` did not start a character reference');
   					}
+
   					return $0;
   				} else {
   					if (strict) {
@@ -10884,6 +12671,7 @@
   							'named character reference was not terminated by a semicolon'
   						);
   					}
+
   					// Note: there is no need to check `has(decodeMapLegacy, reference)`.
   					return decodeMapLegacy[reference] + (next || '');
   				}
@@ -10892,22 +12680,30 @@
   			if ($4) {
   				// Decode decimal escapes, e.g. `&#119558;`.
   				decDigits = $4;
+
   				semicolon = $5;
+
   				if (strict && !semicolon) {
   					parseError('character reference was not terminated by a semicolon');
   				}
+
   				codePoint = parseInt(decDigits, 10);
+
   				return codePointToSymbol(codePoint, strict);
   			}
 
   			if ($6) {
   				// Decode hexadecimal escapes, e.g. `&#x1D306;`.
   				hexDigits = $6;
+
   				semicolon = $7;
+
   				if (strict && !semicolon) {
   					parseError('character reference was not terminated by a semicolon');
   				}
+
   				codePoint = parseInt(hexDigits, 16);
+
   				return codePointToSymbol(codePoint, strict);
   			}
 
@@ -10918,9 +12714,11 @@
   					'named character reference was not terminated by a semicolon'
   				);
   			}
+
   			return $0;
   		});
   	};
+
   	// Expose default options (so they can be overridden globally).
   	decode.options = {
   		'isAttributeValue': false,
@@ -10937,11 +12735,11 @@
   	/*--------------------------------------------------------------------------*/
 
   	var he = {
-  		'version': '1.2.0',
-  		'encode': encode,
   		'decode': decode,
+  		'encode': encode,
   		'escape': escape,
-  		'unescape': decode
+  		'unescape': decode,
+  		'version': '1.2.0'
   	};
 
   	// Some AMD build optimizers, like r.js, check for specific condition patterns
@@ -10972,7 +12770,9 @@
    * Module dependencies.
    */
   var path = require$$1;
+
   var util = require$$0$1;
+
   var he$1 = he.exports;
 
   const MOCHA_ID_PROP_NAME = '__mocha_id__';
@@ -11035,16 +12835,21 @@
     str = str
       .replace(/\r\n?|[\n\u2028\u2029]/g, '\n')
       .replace(/^\uFEFF/, '')
+
       // (traditional)->  space/name     parameters    body     (lambda)-> parameters       body   multi-statement/single          keep body content
       .replace(
         /^function(?:\s*|\s[^(]*)\([^)]*\)\s*\{((?:.|\n)*?)\}$|^\([^)]*\)\s*=>\s*(?:\{((?:.|\n)*?)\}|((?:.|\n)*))$/,
+
         '$1$2$3'
       );
 
     var spaces = str.match(/^\n?( *)/)[1].length;
+
     var tabs = str.match(/^\n?(\t*)/)[1].length;
+
     var re = new RegExp(
       '^\n?' + (tabs ? '\t' : ' ') + '{' + (tabs || spaces) + '}',
+
       'gm'
     );
 
@@ -11071,10 +12876,13 @@
     switch (typeHint) {
       case 'function':
         return '[Function]';
+
       case 'object':
         return '{}';
+
       case 'array':
         return '[]';
+
       default:
         return value.toString();
     }
@@ -11143,19 +12951,31 @@
   exports.type = function type(value) {
     // Null is special
     if (value === null) return 'null';
+
     const primitives = new Set([
       'undefined',
+
       'boolean',
+
       'number',
+
       'string',
+
       'bigint',
+
       'symbol'
     ]);
+
     const _type = typeof value;
+
     if (_type === 'function') return _type;
+
     if (primitives.has(_type)) return _type;
+
     if (value instanceof String) return 'string';
+
     if (value instanceof Error) return 'error';
+
     if (Array.isArray(value)) return 'array';
 
     return _type;
@@ -11182,9 +13002,11 @@
     if (!~['object', 'array', 'function', 'null-prototype'].indexOf(typeHint)) {
       if (typeHint === 'buffer') {
         var json = Buffer.prototype.toJSON.call(value);
+
         // Based on the toJSON result
         return jsonStringify(
           json.data && json.type ? json.data : json,
+
           2
         ).replace(/,(\n|$)/g, '$1');
       }
@@ -11194,8 +13016,10 @@
       if (typeHint === 'string' && typeof value === 'object') {
         value = value.split('').reduce(function (acc, char, idx) {
           acc[idx] = char;
+
           return acc;
         }, {});
+
         typeHint = 'object';
       } else {
         return jsonStringify(value);
@@ -11206,6 +13030,7 @@
       if (Object.prototype.hasOwnProperty.call(value, prop)) {
         return jsonStringify(
           exports.canonicalize(value, null, typeHint),
+
           2
         ).replace(/,(\n|$)/g, '$1');
       }
@@ -11230,13 +13055,18 @@
     }
 
     depth = depth || 1;
+
     var space = spaces * depth;
+
     var str = Array.isArray(object) ? '[' : '{';
+
     var end = Array.isArray(object) ? ']' : '}';
+
     var length =
       typeof object.length === 'number'
         ? object.length
         : Object.keys(object).length;
+
     // `.repeat()` polyfill
     function repeat(s, n) {
       return new Array(n).join(s);
@@ -11247,11 +13077,15 @@
         case 'null':
         case 'undefined':
           val = '[' + val + ']';
+
           break;
+
         case 'array':
         case 'object':
           val = jsonStringify(val, spaces, depth + 1);
+
           break;
+
         case 'boolean':
         case 'regexp':
         case 'symbol':
@@ -11260,26 +13094,38 @@
             val === 0 && 1 / val === -Infinity // `-0`
               ? '-0'
               : val.toString();
+
           break;
+
         case 'bigint':
           val = val.toString() + 'n';
+
           break;
+
         case 'date':
           var sDate = isNaN(val.getTime()) ? val.toString() : val.toISOString();
+
           val = '[Date: ' + sDate + ']';
+
           break;
+
         case 'buffer':
           var json = val.toJSON();
+
           // Based on the toJSON result
           json = json.data && json.type ? json.data : json;
+
           val = '[Buffer: ' + jsonStringify(json, 2, depth + 1) + ']';
+
           break;
+
         default:
           val =
             val === '[Function]' || val === '[Circular]'
               ? val
               : JSON.stringify(val); // string
       }
+
       return val;
     }
 
@@ -11287,7 +13133,9 @@
       if (!Object.prototype.hasOwnProperty.call(object, i)) {
         continue; // not my business
       }
+
       --length;
+
       str +=
         '\n ' +
         repeat(' ', space) +
@@ -11324,13 +13172,18 @@
    */
   exports.canonicalize = function canonicalize(value, stack, typeHint) {
     var canonicalizedObj;
+
     /* eslint-disable no-unused-vars */
     var prop;
+
     /* eslint-enable no-unused-vars */
     typeHint = typeHint || canonicalType(value);
+
     function withStack(value, fn) {
       stack.push(value);
+
       fn();
+
       stack.pop();
     }
 
@@ -11345,32 +13198,42 @@
       case 'buffer':
       case 'null':
         canonicalizedObj = value;
+
         break;
+
       case 'array':
         withStack(value, function () {
           canonicalizedObj = value.map(function (item) {
             return exports.canonicalize(item, stack);
           });
         });
+
         break;
+
       case 'function':
         /* eslint-disable-next-line no-unused-vars, no-unreachable-loop */
         for (prop in value) {
           canonicalizedObj = {};
+
           break;
         }
+
         /* eslint-enable guard-for-in */
         if (!canonicalizedObj) {
           canonicalizedObj = emptyRepresentation(value, typeHint);
+
           break;
         }
+
       /* falls through */
       case 'null-prototype':
       case 'object':
         canonicalizedObj = canonicalizedObj || {};
+
         if (typeHint === 'null-prototype' && Symbol.toStringTag in value) {
           canonicalizedObj['[Symbol.toStringTag]'] = value[Symbol.toStringTag];
         }
+
         withStack(value, function () {
           Object.keys(value)
             .sort()
@@ -11378,14 +13241,18 @@
               canonicalizedObj[key] = exports.canonicalize(value[key], stack);
             });
         });
+
         break;
+
       case 'date':
       case 'number':
       case 'regexp':
       case 'boolean':
       case 'symbol':
         canonicalizedObj = value;
+
         break;
+
       default:
         canonicalizedObj = value + '';
     }
@@ -11405,14 +13272,18 @@
   exports.stackTraceFilter = function () {
     // TODO: Replace with `process.browser`
     var is = typeof document === 'undefined' ? {node: true} : {browser: true};
+
     var slash = path.sep;
+
     var cwd;
+
     if (is.node) {
       cwd = exports.cwd() + slash;
     } else {
       cwd = (
         typeof location === 'undefined' ? window.location : location
       ).href.replace(/\/[^/]*$/, '/');
+
       slash = '/';
     }
 
@@ -11453,6 +13324,7 @@
         }
 
         list.push(line);
+
         return list;
       }, []);
 
@@ -11509,6 +13381,7 @@
   exports.createMap = function (obj) {
     return Object.assign.apply(
       null,
+
       [Object.create(null)].concat(Array.prototype.slice.call(arguments))
     );
   };
@@ -11529,6 +13402,7 @@
     if (canonicalType(obj) !== 'object' || !Object.keys(obj).length) {
       throw new TypeError('Invalid argument; expected a non-empty object');
     }
+
     return Object.freeze(exports.createMap(obj));
   };
 
@@ -11567,15 +13441,18 @@
     if (value === undefined) {
       return [];
     }
+
     if (value === null) {
       return [null];
     }
+
     if (
       typeof value === 'object' &&
       (typeof value[Symbol.iterator] === 'function' || value.length !== undefined)
     ) {
       return Array.from(value);
     }
+
     return [value];
   };
 
@@ -11594,19 +13471,23 @@
    */
   exports.uniqueID = () => {
     let id = '';
+
     for (let i = 0; i < 21; i++) {
       id += uniqueIDBase[(Math.random() * 64) | 0];
     }
+
     return id;
   };
 
   exports.assignNewMochaID = obj => {
     const id = exports.uniqueID();
+
     Object.defineProperty(obj, MOCHA_ID_PROP_NAME, {
       get() {
         return id;
       }
     });
+
     return obj;
   };
 
@@ -11637,6 +13518,7 @@
       }
 
       seen.add(obj);
+
       for (const k in obj) {
         const descriptor = Object.getOwnPropertyDescriptor(obj, k);
 
@@ -11647,6 +13529,7 @@
 
       // deleting means only a seen object that is its own child will be detected
       seen.delete(obj);
+
       return obj;
     }
 
@@ -11664,10 +13547,10 @@
   var require$$18 = /*@__PURE__*/getAugmentedNamespace(_nodeResolve_empty$1);
 
   var browser$1 = {
+  	error: '❌️',
   	info: 'ℹ️',
   	success: '✅',
-  	warning: '⚠️',
-  	error: '❌️'
+  	warning: '⚠️'
   };
 
   var require$$0 = /*@__PURE__*/getAugmentedNamespace(_polyfillNode_events);
@@ -11716,12 +13599,15 @@
 
   var ms = function(val, options) {
     options = options || {};
+
     var type = typeof val;
+
     if (type === 'string' && val.length > 0) {
       return parse(val);
     } else if (type === 'number' && isFinite(val)) {
       return options.long ? fmtLong(val) : fmtShort(val);
     }
+
     throw new Error(
       'val is not a non-empty string or a valid number. val=' +
         JSON.stringify(val)
@@ -11738,17 +13624,23 @@
 
   function parse(str) {
     str = String(str);
+
     if (str.length > 100) {
       return;
     }
+
     var match = /^(-?(?:\d+)?\.?\d+) *(milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|years?|yrs?|y)?$/i.exec(
       str
     );
+
     if (!match) {
       return;
     }
+
     var n = parseFloat(match[1]);
+
     var type = (match[2] || 'ms').toLowerCase();
+
     switch (type) {
       case 'years':
       case 'year':
@@ -11756,38 +13648,45 @@
       case 'yr':
       case 'y':
         return n * y;
+
       case 'weeks':
       case 'week':
       case 'w':
         return n * w;
+
       case 'days':
       case 'day':
       case 'd':
         return n * d;
+
       case 'hours':
       case 'hour':
       case 'hrs':
       case 'hr':
       case 'h':
         return n * h;
+
       case 'minutes':
       case 'minute':
       case 'mins':
       case 'min':
       case 'm':
         return n * m;
+
       case 'seconds':
       case 'second':
       case 'secs':
       case 'sec':
       case 's':
         return n * s;
+
       case 'milliseconds':
       case 'millisecond':
       case 'msecs':
       case 'msec':
       case 'ms':
         return n;
+
       default:
         return undefined;
     }
@@ -11803,18 +13702,23 @@
 
   function fmtShort(ms) {
     var msAbs = Math.abs(ms);
+
     if (msAbs >= d) {
       return Math.round(ms / d) + 'd';
     }
+
     if (msAbs >= h) {
       return Math.round(ms / h) + 'h';
     }
+
     if (msAbs >= m) {
       return Math.round(ms / m) + 'm';
     }
+
     if (msAbs >= s) {
       return Math.round(ms / s) + 's';
     }
+
     return ms + 'ms';
   }
 
@@ -11828,18 +13732,23 @@
 
   function fmtLong(ms) {
     var msAbs = Math.abs(ms);
+
     if (msAbs >= d) {
       return plural(ms, msAbs, d, 'day');
     }
+
     if (msAbs >= h) {
       return plural(ms, msAbs, h, 'hour');
     }
+
     if (msAbs >= m) {
       return plural(ms, msAbs, m, 'minute');
     }
+
     if (msAbs >= s) {
       return plural(ms, msAbs, s, 'second');
     }
+
     return ms + ' ms';
   }
 
@@ -11849,6 +13758,7 @@
 
   function plural(ms, msAbs, n, name) {
     var isPlural = msAbs >= n * 1.5;
+
     return Math.round(ms / n) + ' ' + name + (isPlural ? 's' : '');
   }
 
@@ -11859,12 +13769,19 @@
 
   function setup(env) {
   	createDebug.debug = createDebug;
+
   	createDebug.default = createDebug;
+
   	createDebug.coerce = coerce;
+
   	createDebug.disable = disable;
+
   	createDebug.enable = enable;
+
   	createDebug.enabled = enabled;
+
   	createDebug.humanize = ms;
+
   	createDebug.destroy = destroy;
 
   	Object.keys(env).forEach(key => {
@@ -11876,6 +13793,7 @@
   	*/
 
   	createDebug.names = [];
+
   	createDebug.skips = [];
 
   	/**
@@ -11896,11 +13814,13 @@
 
   		for (let i = 0; i < namespace.length; i++) {
   			hash = ((hash << 5) - hash) + namespace.charCodeAt(i);
+
   			hash |= 0; // Convert to 32bit integer
   		}
 
   		return createDebug.colors[Math.abs(hash) % createDebug.colors.length];
   	}
+
   	createDebug.selectColor = selectColor;
 
   	/**
@@ -11912,8 +13832,11 @@
   	*/
   	function createDebug(namespace) {
   		let prevTime;
+
   		let enableOverride = null;
+
   		let namespacesCache;
+
   		let enabledCache;
 
   		function debug(...args) {
@@ -11926,10 +13849,15 @@
 
   			// Set `diff` timestamp
   			const curr = Number(new Date());
+
   			const ms = curr - (prevTime || curr);
+
   			self.diff = ms;
+
   			self.prev = prevTime;
+
   			self.curr = curr;
+
   			prevTime = curr;
 
   			args[0] = createDebug.coerce(args[0]);
@@ -11941,21 +13869,28 @@
 
   			// Apply any `formatters` transformations
   			let index = 0;
+
   			args[0] = args[0].replace(/%([a-zA-Z%])/g, (match, format) => {
   				// If we encounter an escaped % then don't increase the array index
   				if (match === '%%') {
   					return '%';
   				}
+
   				index++;
+
   				const formatter = createDebug.formatters[format];
+
   				if (typeof formatter === 'function') {
   					const val = args[index];
+
   					match = formatter.call(self, val);
 
   					// Now we need to remove `args[index]` since it's inlined in the `format`
   					args.splice(index, 1);
+
   					index--;
   				}
+
   				return match;
   			});
 
@@ -11963,24 +13898,31 @@
   			createDebug.formatArgs.call(self, args);
 
   			const logFn = self.log || createDebug.log;
+
   			logFn.apply(self, args);
   		}
 
   		debug.namespace = namespace;
+
   		debug.useColors = createDebug.useColors();
+
   		debug.color = createDebug.selectColor(namespace);
+
   		debug.extend = extend;
+
   		debug.destroy = createDebug.destroy; // XXX Temporary. Will be removed in the next major release.
 
   		Object.defineProperty(debug, 'enabled', {
-  			enumerable: true,
   			configurable: false,
+  			enumerable: true,
   			get: () => {
   				if (enableOverride !== null) {
   					return enableOverride;
   				}
+
   				if (namespacesCache !== createDebug.namespaces) {
   					namespacesCache = createDebug.namespaces;
+
   					enabledCache = createDebug.enabled(namespace);
   				}
 
@@ -12001,7 +13943,9 @@
 
   	function extend(namespace, delimiter) {
   		const newDebug = createDebug(this.namespace + (typeof delimiter === 'undefined' ? ':' : delimiter) + namespace);
+
   		newDebug.log = this.log;
+
   		return newDebug;
   	}
 
@@ -12014,13 +13958,17 @@
   	*/
   	function enable(namespaces) {
   		createDebug.save(namespaces);
+
   		createDebug.namespaces = namespaces;
 
   		createDebug.names = [];
+
   		createDebug.skips = [];
 
   		let i;
+
   		const split = (typeof namespaces === 'string' ? namespaces : '').split(/[\s,]+/);
+
   		const len = split.length;
 
   		for (i = 0; i < len; i++) {
@@ -12050,7 +13998,9 @@
   			...createDebug.names.map(toNamespace),
   			...createDebug.skips.map(toNamespace).map(namespace => '-' + namespace)
   		].join(',');
+
   		createDebug.enable('');
+
   		return namespaces;
   	}
 
@@ -12067,6 +14017,7 @@
   		}
 
   		let i;
+
   		let len;
 
   		for (i = 0, len = createDebug.skips.length; i < len; i++) {
@@ -12108,6 +14059,7 @@
   		if (val instanceof Error) {
   			return val.stack || val.message;
   		}
+
   		return val;
   	}
 
@@ -12132,16 +14084,22 @@
    */
 
   exports.formatArgs = formatArgs;
+
   exports.save = save;
+
   exports.load = load;
+
   exports.useColors = useColors;
+
   exports.storage = localstorage();
+
   exports.destroy = (() => {
   	let warned = false;
 
   	return () => {
   		if (!warned) {
   			warned = true;
+
   			console.warn('Instance method `debug.destroy()` is deprecated and no longer does anything. It will be removed in the next major version of `debug`.');
   		}
   	};
@@ -12283,18 +14241,23 @@
   	}
 
   	const c = 'color: ' + this.color;
+
   	args.splice(1, 0, c, 'color: inherit');
 
   	// The final "%c" is somewhat tricky, because there could be other
   	// arguments passed either before or after the %c, so we need to
   	// figure out the correct index to insert the CSS into
   	let index = 0;
+
   	let lastC = 0;
+
   	args[0].replace(/%[a-zA-Z%]/g, match => {
   		if (match === '%%') {
   			return;
   		}
+
   		index++;
+
   		if (match === '%c') {
   			// We only are interested in the *last* %c
   			// (the user may have provided their own)
@@ -12342,6 +14305,7 @@
    */
   function load() {
   	let r;
+
   	try {
   		r = exports.storage.getItem('debug');
   	} catch (error) {
@@ -12429,8 +14393,10 @@
    */
   const deprecate = msg => {
     msg = String(msg);
+
     if (msg && !deprecate.cache[msg]) {
       deprecate.cache[msg] = true;
+
       emitWarning(msg, 'DeprecationWarning');
     }
   };
@@ -12464,6 +14430,27 @@
     FATAL: 'ERR_MOCHA_FATAL',
 
     /**
+     * Use of `only()` w/ `--forbid-only` results in this error.
+     * @constant
+     * @default
+     */
+    FORBIDDEN_EXCLUSIVITY: 'ERR_MOCHA_FORBIDDEN_EXCLUSIVITY',
+
+    /**
+     * Invalid state transition occurring in `Mocha` instance
+     * @constant
+     * @default
+     */
+    INSTANCE_ALREADY_DISPOSED: 'ERR_MOCHA_INSTANCE_ALREADY_DISPOSED',
+
+    /**
+     * Invalid state transition occurring in `Mocha` instance
+     * @constant
+     * @default
+     */
+    INSTANCE_ALREADY_RUNNING: 'ERR_MOCHA_INSTANCE_ALREADY_RUNNING',
+
+    /**
      * The type of an argument to a function call is invalid
      * @constant
      * @default
@@ -12492,6 +14479,20 @@
     INVALID_INTERFACE: 'ERR_MOCHA_INVALID_INTERFACE',
 
     /**
+     * To be thrown when a builtin or third-party plugin definition (the _definition_ of `mochaHooks`) is invalid
+     * @constant
+     * @default
+     */
+    INVALID_PLUGIN_DEFINITION: 'ERR_MOCHA_INVALID_PLUGIN_DEFINITION',
+
+    /**
+     * To be thrown when a user-defined plugin implementation (e.g., `mochaHooks`) is invalid
+     * @constant
+     * @default
+     */
+    INVALID_PLUGIN_IMPLEMENTATION: 'ERR_MOCHA_INVALID_PLUGIN_IMPLEMENTATION',
+
+    /**
      * A reporter (.e.g, `Mocha.reporters`) is unknown or invalid
      * @constant
      * @default
@@ -12513,48 +14514,6 @@
     NO_FILES_MATCH_PATTERN: 'ERR_MOCHA_NO_FILES_MATCH_PATTERN',
 
     /**
-     * Known, but unsupported behavior of some kind
-     * @constant
-     * @default
-     */
-    UNSUPPORTED: 'ERR_MOCHA_UNSUPPORTED',
-
-    /**
-     * Invalid state transition occurring in `Mocha` instance
-     * @constant
-     * @default
-     */
-    INSTANCE_ALREADY_RUNNING: 'ERR_MOCHA_INSTANCE_ALREADY_RUNNING',
-
-    /**
-     * Invalid state transition occurring in `Mocha` instance
-     * @constant
-     * @default
-     */
-    INSTANCE_ALREADY_DISPOSED: 'ERR_MOCHA_INSTANCE_ALREADY_DISPOSED',
-
-    /**
-     * Use of `only()` w/ `--forbid-only` results in this error.
-     * @constant
-     * @default
-     */
-    FORBIDDEN_EXCLUSIVITY: 'ERR_MOCHA_FORBIDDEN_EXCLUSIVITY',
-
-    /**
-     * To be thrown when a user-defined plugin implementation (e.g., `mochaHooks`) is invalid
-     * @constant
-     * @default
-     */
-    INVALID_PLUGIN_IMPLEMENTATION: 'ERR_MOCHA_INVALID_PLUGIN_IMPLEMENTATION',
-
-    /**
-     * To be thrown when a builtin or third-party plugin definition (the _definition_ of `mochaHooks`) is invalid
-     * @constant
-     * @default
-     */
-    INVALID_PLUGIN_DEFINITION: 'ERR_MOCHA_INVALID_PLUGIN_DEFINITION',
-
-    /**
      * When a runnable exceeds its allowed run time.
      * @constant
      * @default
@@ -12566,7 +14525,14 @@
      * @constant
      * @default
      */
-    UNPARSABLE_FILE: 'ERR_MOCHA_UNPARSABLE_FILE'
+    UNPARSABLE_FILE: 'ERR_MOCHA_UNPARSABLE_FILE',
+
+    /**
+     * Known, but unsupported behavior of some kind
+     * @constant
+     * @default
+     */
+    UNSUPPORTED: 'ERR_MOCHA_UNSUPPORTED'
   };
 
   /**
@@ -12586,8 +14552,11 @@
    */
   function createNoFilesMatchPatternError(message, pattern) {
     var err = new Error(message);
+
     err.code = constants$4.NO_FILES_MATCH_PATTERN;
+
     err.pattern = pattern;
+
     return err;
   }
 
@@ -12601,8 +14570,11 @@
    */
   function createInvalidReporterError(message, reporter) {
     var err = new TypeError(message);
+
     err.code = constants$4.INVALID_REPORTER;
+
     err.reporter = reporter;
+
     return err;
   }
 
@@ -12617,8 +14589,11 @@
    */
   function createInvalidInterfaceError(message, ui) {
     var err = new Error(message);
+
     err.code = constants$4.INVALID_INTERFACE;
+
     err.interface = ui;
+
     return err;
   }
 
@@ -12632,7 +14607,9 @@
    */
   function createUnsupportedError$2(message) {
     var err = new Error(message);
+
     err.code = constants$4.UNSUPPORTED;
+
     return err;
   }
 
@@ -12662,10 +14639,15 @@
    */
   function createInvalidArgumentTypeError$1(message, argument, expected) {
     var err = new TypeError(message);
+
     err.code = constants$4.INVALID_ARG_TYPE;
+
     err.argument = argument;
+
     err.expected = expected;
+
     err.actual = typeof argument;
+
     return err;
   }
 
@@ -12682,10 +14664,15 @@
    */
   function createInvalidArgumentValueError(message, argument, value, reason) {
     var err = new TypeError(message);
+
     err.code = constants$4.INVALID_ARG_VALUE;
+
     err.argument = argument;
+
     err.value = value;
+
     err.reason = typeof reason !== 'undefined' ? reason : 'is invalid';
+
     return err;
   }
 
@@ -12699,9 +14686,13 @@
    */
   function createInvalidExceptionError$2(message, value) {
     var err = new Error(message);
+
     err.code = constants$4.INVALID_EXCEPTION;
+
     err.valueType = typeof value;
+
     err.value = value;
+
     return err;
   }
 
@@ -12715,9 +14706,13 @@
    */
   function createFatalError$1(message, value) {
     var err = new Error(message);
+
     err.code = constants$4.FATAL;
+
     err.valueType = typeof value;
+
     err.value = value;
+
     return err;
   }
 
@@ -12735,8 +14730,10 @@
     switch (pluginType) {
       case 'reporter':
         return createInvalidReporterError(message, pluginId);
+
       case 'ui':
         return createInvalidInterfaceError(message, pluginId);
+
       default:
         throw new Error('unknown pluginType "' + pluginType + '"');
     }
@@ -12755,6 +14752,7 @@
    */
   function createInvalidPluginError(...args) {
     deprecate('Use createInvalidLegacyPluginError() instead');
+
     return createInvalidLegacyPluginError(...args);
   }
 
@@ -12767,13 +14765,19 @@
    */
   function createMochaInstanceAlreadyDisposedError(
     message,
+
     cleanReferencesAfterRun,
+
     instance
   ) {
     var err = new Error(message);
+
     err.code = constants$4.INSTANCE_ALREADY_DISPOSED;
+
     err.cleanReferencesAfterRun = cleanReferencesAfterRun;
+
     err.instance = instance;
+
     return err;
   }
 
@@ -12785,8 +14789,11 @@
    */
   function createMochaInstanceAlreadyRunningError(message, instance) {
     var err = new Error(message);
+
     err.code = constants$4.INSTANCE_ALREADY_RUNNING;
+
     err.instance = instance;
+
     return err;
   }
 
@@ -12801,30 +14808,41 @@
    */
   function createMultipleDoneError$1(runnable, originalErr) {
     var title;
+
     try {
       title = format('<%s>', runnable.fullTitle());
+
       if (runnable.parent.root) {
         title += ' (of root suite)';
       }
     } catch (ignored) {
       title = format('<%s> (of unknown suite)', runnable.title);
     }
+
     var message = format(
       'done() called multiple times in %s %s',
+
       runnable.type ? runnable.type : 'unknown runnable',
+
       title
     );
+
     if (runnable.file) {
       message += format(' of file %s', runnable.file);
     }
+
     if (originalErr) {
       message += format('; in addition, done() received error: %s', originalErr);
     }
 
     var err = new Error(message);
+
     err.code = constants$4.MULTIPLE_DONE;
+
     err.valueType = typeof originalErr;
+
     err.value = originalErr;
+
     return err;
   }
 
@@ -12842,7 +14860,9 @@
         ? '`.only` is not supported in parallel mode'
         : '`.only` forbidden by --forbid-only'
     );
+
     err.code = constants$4.FORBIDDEN_EXCLUSIVITY;
+
     return err;
   }
 
@@ -12856,8 +14876,11 @@
    */
   function createInvalidPluginDefinitionError(msg, pluginDef) {
     const err = new Error(msg);
+
     err.code = constants$4.INVALID_PLUGIN_DEFINITION;
+
     err.pluginDef = pluginDef;
+
     return err;
   }
 
@@ -12873,12 +14896,17 @@
    */
   function createInvalidPluginImplementationError(
     msg,
+
     {pluginDef, pluginImpl} = {}
   ) {
     const err = new Error(msg);
+
     err.code = constants$4.INVALID_PLUGIN_IMPLEMENTATION;
+
     err.pluginDef = pluginDef;
+
     err.pluginImpl = pluginImpl;
+
     return err;
   }
 
@@ -12892,9 +14920,13 @@
    */
   function createTimeoutError$1(msg, timeout, file) {
     const err = new Error(msg);
+
     err.code = constants$4.TIMEOUT;
+
     err.timeout = timeout;
+
     err.file = file;
+
     return err;
   }
 
@@ -12908,7 +14940,9 @@
    */
   function createUnparsableFileError(message, filename) {
     var err = new Error(message);
+
     err.code = constants$4.UNPARSABLE_FILE;
+
     return err;
   }
 
@@ -12984,19 +15018,29 @@
    */
   function Runnable$3(title, fn) {
     this.title = title;
+
     this.fn = fn;
+
     this.body = (fn || '').toString();
+
     this.async = fn && fn.length;
+
     this.sync = !this.async;
+
     this._timeout = 2000;
+
     this._slow = 75;
+
     this._retries = -1;
+
     utils$2.assignNewMochaID(this);
+
     Object.defineProperty(this, 'id', {
       get() {
         return utils$2.getMochaID(this);
       }
     });
+
     this.reset();
   }
 
@@ -13010,9 +15054,13 @@
    */
   Runnable$3.prototype.reset = function () {
     this.timedOut = false;
+
     this._currentRetry = 0;
+
     this.pending = false;
+
     delete this.state;
+
     delete this.err;
   };
 
@@ -13041,12 +15089,14 @@
     if (!arguments.length) {
       return this._timeout;
     }
+
     if (typeof ms === 'string') {
       ms = milliseconds(ms);
     }
 
     // Clamp to range
     var range = [0, MAX_TIMEOUT];
+
     ms = utils$2.clamp(ms, range);
 
     // see #1652 for reasoning
@@ -13055,11 +15105,13 @@
     } else {
       this._timeout = ms;
     }
+
     debug$1('timeout %d', this._timeout);
 
     if (this.timer) {
       this.resetTimeout();
     }
+
     return this;
   };
 
@@ -13074,11 +15126,15 @@
     if (!arguments.length || typeof ms === 'undefined') {
       return this._slow;
     }
+
     if (typeof ms === 'string') {
       ms = milliseconds(ms);
     }
+
     debug$1('slow %d', ms);
+
     this._slow = ms;
+
     return this;
   };
 
@@ -13090,6 +15146,7 @@
    */
   Runnable$3.prototype.skip = function () {
     this.pending = true;
+
     throw new Pending$1('sync skip; aborting execution');
   };
 
@@ -13129,6 +15186,7 @@
     if (!arguments.length) {
       return this._retries;
     }
+
     this._retries = n;
   };
 
@@ -13141,6 +15199,7 @@
     if (!arguments.length) {
       return this._currentRetry;
     }
+
     this._currentRetry = n;
   };
 
@@ -13183,14 +15242,18 @@
    */
   Runnable$3.prototype.resetTimeout = function () {
     var self = this;
+
     var ms = this.timeout() || MAX_TIMEOUT;
 
     this.clearTimeout();
+
     this.timer = setTimeout$2(function () {
       if (self.timeout() === 0) {
         return;
       }
+
       self.callback(self._timeoutError(ms));
+
       self.timedOut = true;
     }, ms);
   };
@@ -13205,6 +15268,7 @@
     if (!arguments.length) {
       return this._allowedGlobals;
     }
+
     this._allowedGlobals = globals;
   };
 
@@ -13216,9 +15280,13 @@
    */
   Runnable$3.prototype.run = function (fn) {
     var self = this;
+
     var start = new Date$3();
+
     var ctx = this.ctx;
+
     var finished;
+
     var errorWasHandled = false;
 
     if (this.isPending()) return fn();
@@ -13233,13 +15301,16 @@
       if (errorWasHandled) {
         return;
       }
+
       errorWasHandled = true;
+
       self.emit('error', createMultipleDoneError(self, err));
     }
 
     // finished
     function done(err) {
       var ms = self.timeout();
+
       if (self.timedOut) {
         return;
       }
@@ -13249,11 +15320,15 @@
       }
 
       self.clearTimeout();
+
       self.duration = new Date$3() - start;
+
       finished = true;
+
       if (!err && self.duration > ms && ms > 0) {
         err = self._timeoutError(ms);
       }
+
       fn(err);
     }
 
@@ -13266,6 +15341,7 @@
           'A runnable must be passed a function as its second argument.'
         )
       );
+
       return;
     }
 
@@ -13276,7 +15352,9 @@
       // allows skip() to be used in an explicit async context
       this.skip = function asyncSkip() {
         this.pending = true;
+
         done();
+
         // halt execution, the uncaught handler will ignore the failure.
         throw new Pending$1('async skip; aborting execution');
       };
@@ -13286,13 +15364,16 @@
       } catch (err) {
         // handles async runnables which actually run synchronously
         errorWasHandled = true;
+
         if (err instanceof Pending$1) {
           return; // done() is already called in this.skip()
         } else if (this.allowUncaught) {
           throw err;
         }
+
         done(Runnable$3.toValueOrError(err));
       }
+
       return;
     }
 
@@ -13301,25 +15382,31 @@
       callFn(this.fn);
     } catch (err) {
       errorWasHandled = true;
+
       if (err instanceof Pending$1) {
         return done();
       } else if (this.allowUncaught) {
         throw err;
       }
+
       done(Runnable$3.toValueOrError(err));
     }
 
     function callFn(fn) {
       var result = fn.call(ctx);
+
       if (result && typeof result.then === 'function') {
         self.resetTimeout();
+
         result.then(
           function () {
             done();
+
             // Return null so libraries like bluebird do not warn about
             // subsequently constructed Promises.
             return null;
           },
+
           function (reason) {
             done(reason || new Error('Promise rejected with no or falsy reason'));
           }
@@ -13342,14 +15429,17 @@
         if (err instanceof Error || toString.call(err) === '[object Error]') {
           return done(err);
         }
+
         if (err) {
           if (Object.prototype.toString.call(err) === '[object Object]') {
             return done(
               new Error('done() invoked with non-Error: ' + JSON.stringify(err))
             );
           }
+
           return done(new Error('done() invoked with non-Error: ' + err));
         }
+
         if (result && utils$2.isPromise(result)) {
           return done(
             new Error(
@@ -13372,9 +15462,11 @@
    */
   Runnable$3.prototype._timeoutError = function (ms) {
     let msg = `Timeout of ${ms}ms exceeded. For async tests and hooks, ensure "done()" is called; if returning a Promise, ensure it resolves.`;
+
     if (this.file) {
       msg += ' (' + this.file + ')';
     }
+
     return createTimeoutError(msg, ms, this.file);
   };
 
@@ -13415,6 +15507,7 @@
       value ||
       createInvalidExceptionError$1(
         'Runnable failed with falsy or undefined exception. Please throw an Error instead.',
+
         value
       )
     );
@@ -13444,6 +15537,7 @@
    */
   function Hook(title, fn) {
     Runnable$2.call(this, title, fn);
+
     this.type = 'hook';
   }
 
@@ -13457,6 +15551,7 @@
    */
   Hook.prototype.reset = function () {
     Runnable$2.prototype.reset.call(this);
+
     delete this._error;
   };
 
@@ -13471,7 +15566,9 @@
   Hook.prototype.error = function (err) {
     if (!arguments.length) {
       err = this._error;
+
       this._error = null;
+
       return err;
     }
 
@@ -13498,6 +15595,7 @@
                 [MOCHA_ID_PROP_NAME$1]: this.ctx.currentTest.id
               }
             }
+
           : {},
       duration: this.duration,
       file: this.file,
@@ -13519,7 +15617,9 @@
    * @private
    */
   const {EventEmitter} = require$$0;
+
   const Hook = hook;
+
   var {
     assignNewMochaID,
     clamp,
@@ -13529,8 +15629,11 @@
     inherits,
     isString
   } = utils$3;
+
   const debug = browser.exports('mocha:suite');
+
   const milliseconds = ms$1;
+
   const errors = errors$2;
 
   const {MOCHA_ID_PROP_NAME} = utilsConstants;
@@ -13551,9 +15654,13 @@
    */
   Suite.create = function (parent, title) {
     var suite = new Suite(title, parent.ctx);
+
     suite.parent = parent;
+
     title = suite.fullTitle();
+
     parent.addSuite(suite);
+
     return suite;
   };
 
@@ -13574,28 +15681,49 @@
         'Suite argument "title" must be a string. Received type "' +
           typeof title +
           '"',
+
         'title',
+
         'string'
       );
     }
+
     this.title = title;
+
     function Context() {}
+
     Context.prototype = parentContext;
+
     this.ctx = new Context();
+
     this.suites = [];
+
     this.tests = [];
+
     this.root = isRoot === true;
+
     this.pending = false;
+
     this._retries = -1;
+
     this._beforeEach = [];
+
     this._beforeAll = [];
+
     this._afterEach = [];
+
     this._afterAll = [];
+
     this._timeout = 2000;
+
     this._slow = 75;
+
     this._bail = false;
+
     this._onlyTests = [];
+
     this._onlySuites = [];
+
     assignNewMochaID(this);
 
     Object.defineProperty(this, 'id', {
@@ -13617,14 +15745,21 @@
    */
   Suite.prototype.reset = function () {
     this.delayed = false;
+
     function doReset(thingToReset) {
       thingToReset.reset();
     }
+
     this.suites.forEach(doReset);
+
     this.tests.forEach(doReset);
+
     this._beforeEach.forEach(doReset);
+
     this._afterEach.forEach(doReset);
+
     this._beforeAll.forEach(doReset);
+
     this._afterAll.forEach(doReset);
   };
 
@@ -13636,13 +15771,21 @@
    */
   Suite.prototype.clone = function () {
     var suite = new Suite(this.title);
+
     debug('clone');
+
     suite.ctx = this.ctx;
+
     suite.root = this.root;
+
     suite.timeout(this.timeout());
+
     suite.retries(this.retries());
+
     suite.slow(this.slow());
+
     suite.bail(this.bail());
+
     return suite;
   };
 
@@ -13658,17 +15801,22 @@
     if (!arguments.length) {
       return this._timeout;
     }
+
     if (typeof ms === 'string') {
       ms = milliseconds(ms);
     }
 
     // Clamp to range
     var INT_MAX = Math.pow(2, 31) - 1;
+
     var range = [0, INT_MAX];
+
     ms = clamp(ms, range);
 
     debug('timeout %d', ms);
+
     this._timeout = parseInt(ms, 10);
+
     return this;
   };
 
@@ -13683,8 +15831,11 @@
     if (!arguments.length) {
       return this._retries;
     }
+
     debug('retries %d', n);
+
     this._retries = parseInt(n, 10) || 0;
+
     return this;
   };
 
@@ -13699,11 +15850,15 @@
     if (!arguments.length) {
       return this._slow;
     }
+
     if (typeof ms === 'string') {
       ms = milliseconds(ms);
     }
+
     debug('slow %d', ms);
+
     this._slow = ms;
+
     return this;
   };
 
@@ -13718,8 +15873,11 @@
     if (!arguments.length) {
       return this._bail;
     }
+
     debug('bail %s', bail);
+
     this._bail = bail;
+
     return this;
   };
 
@@ -13741,12 +15899,19 @@
    */
   Suite.prototype._createHook = function (title, fn) {
     var hook = new Hook(title, fn);
+
     hook.parent = this;
+
     hook.timeout(this.timeout());
+
     hook.retries(this.retries());
+
     hook.slow(this.slow());
+
     hook.ctx = this.ctx;
+
     hook.file = this.file;
+
     return hook;
   };
 
@@ -13762,15 +15927,21 @@
     if (this.isPending()) {
       return this;
     }
+
     if (typeof title === 'function') {
       fn = title;
+
       title = fn.name;
     }
+
     title = '"before all" hook' + (title ? ': ' + title : '');
 
     var hook = this._createHook(title, fn);
+
     this._beforeAll.push(hook);
+
     this.emit(constants.EVENT_SUITE_ADD_HOOK_BEFORE_ALL, hook);
+
     return this;
   };
 
@@ -13786,15 +15957,21 @@
     if (this.isPending()) {
       return this;
     }
+
     if (typeof title === 'function') {
       fn = title;
+
       title = fn.name;
     }
+
     title = '"after all" hook' + (title ? ': ' + title : '');
 
     var hook = this._createHook(title, fn);
+
     this._afterAll.push(hook);
+
     this.emit(constants.EVENT_SUITE_ADD_HOOK_AFTER_ALL, hook);
+
     return this;
   };
 
@@ -13810,15 +15987,21 @@
     if (this.isPending()) {
       return this;
     }
+
     if (typeof title === 'function') {
       fn = title;
+
       title = fn.name;
     }
+
     title = '"before each" hook' + (title ? ': ' + title : '');
 
     var hook = this._createHook(title, fn);
+
     this._beforeEach.push(hook);
+
     this.emit(constants.EVENT_SUITE_ADD_HOOK_BEFORE_EACH, hook);
+
     return this;
   };
 
@@ -13834,15 +16017,21 @@
     if (this.isPending()) {
       return this;
     }
+
     if (typeof title === 'function') {
       fn = title;
+
       title = fn.name;
     }
+
     title = '"after each" hook' + (title ? ': ' + title : '');
 
     var hook = this._createHook(title, fn);
+
     this._afterEach.push(hook);
+
     this.emit(constants.EVENT_SUITE_ADD_HOOK_AFTER_EACH, hook);
+
     return this;
   };
 
@@ -13855,13 +16044,21 @@
    */
   Suite.prototype.addSuite = function (suite) {
     suite.parent = this;
+
     suite.root = false;
+
     suite.timeout(this.timeout());
+
     suite.retries(this.retries());
+
     suite.slow(this.slow());
+
     suite.bail(this.bail());
+
     this.suites.push(suite);
+
     this.emit(constants.EVENT_SUITE_ADD_SUITE, suite);
+
     return this;
   };
 
@@ -13874,12 +16071,19 @@
    */
   Suite.prototype.addTest = function (test) {
     test.parent = this;
+
     test.timeout(this.timeout());
+
     test.retries(this.retries());
+
     test.slow(this.slow());
+
     test.ctx = this.ctx;
+
     this.tests.push(test);
+
     this.emit(constants.EVENT_SUITE_ADD_TEST, test);
+
     return this;
   };
 
@@ -13905,12 +16109,15 @@
    */
   Suite.prototype.titlePath = function () {
     var result = [];
+
     if (this.parent) {
       result = result.concat(this.parent.titlePath());
     }
+
     if (!this.root) {
       result.push(this.title);
     }
+
     return result;
   };
 
@@ -13939,9 +16146,11 @@
    */
   Suite.prototype.eachTest = function (fn) {
     this.tests.forEach(fn);
+
     this.suites.forEach(function (suite) {
       suite.eachTest(fn);
     });
+
     return this;
   };
 
@@ -13981,10 +16190,12 @@
     if (this._onlyTests.length) {
       // If the suite contains `only` tests, run those and ignore any nested suites.
       this.tests = this._onlyTests;
+
       this.suites = [];
     } else {
       // Otherwise, do not run any of the tests in this suite.
       this.tests = [];
+
       this._onlySuites.forEach(function (onlySuite) {
         // If there are other `only` tests/suites nested in the current `only` suite, then filter that `only` suite.
         // Otherwise, all of the tests on this `only` suite should be run, so don't filter it.
@@ -13992,12 +16203,15 @@
           onlySuite.filterOnly();
         }
       });
+
       // Run the `only` suites, as well as any other suites that have `only` tests/suites as descendants.
       var onlySuites = this._onlySuites;
+
       this.suites = this.suites.filter(function (childSuite) {
         return onlySuites.indexOf(childSuite) !== -1 || childSuite.filterOnly();
       });
     }
+
     // Keep the suite only if there is something to run
     return this.tests.length > 0 || this.suites.length > 0;
   };
@@ -14046,6 +16260,7 @@
     this.suites.forEach(function (suite) {
       suite.dispose();
     });
+
     this.cleanReferences();
   };
 
@@ -14134,27 +16349,6 @@
       EVENT_ROOT_SUITE_RUN: 'run',
 
       /**
-       * Namespace for collection of a `Suite`'s "after all" hooks.
-       */
-      HOOK_TYPE_AFTER_ALL: 'afterAll',
-      /**
-       * Namespace for collection of a `Suite`'s "after each" hooks.
-       */
-      HOOK_TYPE_AFTER_EACH: 'afterEach',
-      /**
-       * Namespace for collection of a `Suite`'s "before all" hooks.
-       */
-      HOOK_TYPE_BEFORE_ALL: 'beforeAll',
-      /**
-       * Namespace for collection of a `Suite`'s "before each" hooks.
-       */
-      HOOK_TYPE_BEFORE_EACH: 'beforeEach',
-
-      /**
-       * Emitted after a child `Suite` has been added to a `Suite`.
-       */
-      EVENT_SUITE_ADD_SUITE: 'suite',
-      /**
        * Emitted after an "after all" `Hook` has been added to a `Suite`.
        */
       EVENT_SUITE_ADD_HOOK_AFTER_ALL: 'afterAll',
@@ -14170,10 +16364,31 @@
        * Emitted after an "before each" `Hook` has been added to a `Suite`.
        */
       EVENT_SUITE_ADD_HOOK_BEFORE_EACH: 'beforeEach',
+
+      /**
+       * Emitted after a child `Suite` has been added to a `Suite`.
+       */
+      EVENT_SUITE_ADD_SUITE: 'suite',
       /**
        * Emitted after a `Test` has been added to a `Suite`.
        */
-      EVENT_SUITE_ADD_TEST: 'test'
+      EVENT_SUITE_ADD_TEST: 'test',
+      /**
+       * Namespace for collection of a `Suite`'s "after all" hooks.
+       */
+      HOOK_TYPE_AFTER_ALL: 'afterAll',
+      /**
+       * Namespace for collection of a `Suite`'s "after each" hooks.
+       */
+      HOOK_TYPE_AFTER_EACH: 'afterEach',
+      /**
+       * Namespace for collection of a `Suite`'s "before all" hooks.
+       */
+      HOOK_TYPE_BEFORE_ALL: 'beforeAll',
+      /**
+       * Namespace for collection of a `Suite`'s "before each" hooks.
+       */
+      HOOK_TYPE_BEFORE_EACH: 'beforeEach'
     }
   );
 
@@ -14216,12 +16431,19 @@
    */
   var globals = [
     'setTimeout',
+
     'clearTimeout',
+
     'setInterval',
+
     'clearInterval',
+
     'XMLHttpRequest',
+
     'Date',
+
     'setImmediate',
+
     'clearImmediate'
   ];
 
@@ -14237,6 +16459,14 @@
      */
     {
       /**
+       * Emitted when Root {@link Suite} execution has been delayed via `delay` option
+       */
+      EVENT_DELAY_BEGIN: 'waiting',
+      /**
+       * Emitted when delayed Root {@link Suite} execution is triggered by user via `global.run()`
+       */
+      EVENT_DELAY_END: 'ready',
+      /**
        * Emitted when {@link Hook} execution begins
        */
       EVENT_HOOK_BEGIN: 'hook',
@@ -14248,14 +16478,6 @@
        * Emitted when Root {@link Suite} execution begins (all files have been parsed and hooks/tests are ready for execution)
        */
       EVENT_RUN_BEGIN: 'start',
-      /**
-       * Emitted when Root {@link Suite} execution has been delayed via `delay` option
-       */
-      EVENT_DELAY_BEGIN: 'waiting',
-      /**
-       * Emitted when delayed Root {@link Suite} execution is triggered by user via `global.run()`
-       */
-      EVENT_DELAY_END: 'ready',
       /**
        * Emitted when Root {@link Suite} execution ends
        */
@@ -14325,49 +16547,71 @@
       super();
 
       var self = this;
+
       this._globals = [];
+
       this._abort = false;
+
       this.suite = suite;
+
       this._opts = opts;
+
       this.state = constants$1.STATE_IDLE;
+
       this.total = suite.total();
+
       this.failures = 0;
+
       /**
        * @type {Map<EventEmitter,Map<string,Set<EventListener>>>}
        */
       this._eventListeners = new Map();
+
       this.on(constants$1.EVENT_TEST_END, function (test) {
         if (test.type === 'test' && test.retriedTest() && test.parent) {
           var idx =
             test.parent.tests && test.parent.tests.indexOf(test.retriedTest());
+
           if (idx > -1) test.parent.tests[idx] = test;
         }
+
         self.checkGlobals(test);
       });
+
       this.on(constants$1.EVENT_HOOK_END, function (hook) {
         self.checkGlobals(hook);
       });
+
       this._defaultGrep = /.*/;
+
       this.grep(this._defaultGrep);
+
       this.globals(this.globalProps());
 
       this.uncaught = this._uncaught.bind(this);
+
       this.unhandled = (reason, promise) => {
         if (isMochaError(reason)) {
           debug(
             'trapped unhandled rejection coming out of Mocha; forwarding to uncaught handler:',
+
             reason
           );
+
           this.uncaught(reason);
         } else {
           debug(
             'trapped unhandled rejection from (probably) user code; re-emitting on process'
           );
+
           this._removeEventListener(
             process,
+
             'unhandledRejection',
+
             this.unhandled
           );
+
           try {
             process.emit('unhandledRejection', reason, promise);
           } finally {
@@ -14396,9 +16640,12 @@
   Runner.prototype._addEventListener = function (target, eventName, listener) {
     debug(
       '_addEventListener(): adding for event %s; %d current listeners',
+
       eventName,
+
       target.listenerCount(eventName)
     );
+
     /* istanbul ignore next */
     if (
       this._eventListeners.has(target) &&
@@ -14407,19 +16654,31 @@
     ) {
       debug(
         'warning: tried to attach duplicate event listener for %s',
+
         eventName
       );
+
       return;
     }
+
     target.on(eventName, listener);
+
     const targetListeners = this._eventListeners.has(target)
+
       ? this._eventListeners.get(target)
+
       : new Map();
+
     const targetEventListeners = targetListeners.has(eventName)
+
       ? targetListeners.get(eventName)
+
       : new Set();
+
     targetEventListeners.add(listener);
+
     targetListeners.set(eventName, targetEventListeners);
+
     this._eventListeners.set(target, targetListeners);
   };
 
@@ -14435,13 +16694,17 @@
 
     if (this._eventListeners.has(target)) {
       const targetListeners = this._eventListeners.get(target);
+
       if (targetListeners.has(eventName)) {
         const targetEventListeners = targetListeners.get(eventName);
+
         targetEventListeners.delete(listener);
+
         if (!targetEventListeners.size) {
           targetListeners.delete(eventName);
         }
       }
+
       if (!targetListeners.size) {
         this._eventListeners.delete(target);
       }
@@ -14456,6 +16719,7 @@
    */
   Runner.prototype.dispose = function () {
     this.removeAllListeners();
+
     this._eventListeners.forEach((targetListeners, target) => {
       targetListeners.forEach((targetEventListeners, eventName) => {
         targetEventListeners.forEach(listener => {
@@ -14463,6 +16727,7 @@
         });
       });
     });
+
     this._eventListeners.clear();
   };
 
@@ -14478,9 +16743,13 @@
    */
   Runner.prototype.grep = function (re, invert) {
     debug('grep(): setting to %s', re);
+
     this._grep = re;
+
     this._invert = invert;
+
     this.total = this.grepTotal(this.suite);
+
     return this;
   };
 
@@ -14495,13 +16764,16 @@
    */
   Runner.prototype.grepTotal = function (suite) {
     var self = this;
+
     var total = 0;
 
     suite.eachTest(function (test) {
       var match = self._grep.test(test.fullTitle());
+
       if (self._invert) {
         match = !match;
       }
+
       if (match) {
         total++;
       }
@@ -14524,6 +16796,7 @@
       if (~props.indexOf(globals[i])) {
         continue;
       }
+
       props.push(globals[i]);
     }
 
@@ -14542,8 +16815,11 @@
     if (!arguments.length) {
       return this._globals;
     }
+
     debug('globals(): setting to %O', arr);
+
     this._globals = this._globals.concat(arr);
+
     return this;
   };
 
@@ -14556,9 +16832,11 @@
     if (!this.checkLeaks) {
       return;
     }
+
     var ok = this._globals;
 
     var globals = this.globalProps();
+
     var leaks;
 
     if (test) {
@@ -14568,13 +16846,16 @@
     if (this.prevGlobalsLength === globals.length) {
       return;
     }
+
     this.prevGlobalsLength = globals.length;
 
     leaks = filterLeaks(ok, globals);
+
     this._globals = this._globals.concat(leaks);
 
     if (leaks.length) {
       var msg = `global leak(s) detected: ${leaks.map(e => `'${e}'`).join(', ')}`;
+
       this.fail(test, new Error(msg));
     }
   };
@@ -14602,21 +16883,27 @@
    */
   Runner.prototype.fail = function (test, err, force) {
     force = force === true;
+
     if (test.isPending() && !force) {
       return;
     }
+
     if (this.state === constants$1.STATE_STOPPED) {
       if (err.code === errorConstants.MULTIPLE_DONE) {
         throw err;
       }
+
       throw createFatalError(
         'Test failed after root suite execution completed!',
+
         err
       );
     }
 
     ++this.failures;
+
     debug('total number of failures: %d', this.failures);
+
     test.state = STATE_FAILED;
 
     if (!isError(err)) {
@@ -14626,6 +16913,7 @@
     // Filter the stack traces
     if (!this.fullStackTrace) {
       const alreadyFiltered = new Set();
+
       let currentErr = err;
 
       while (currentErr && currentErr.stack && !alreadyFiltered.has(currentErr)) {
@@ -14656,14 +16944,18 @@
     if (this._opts.dryRun) return fn();
 
     var suite = this.suite;
+
     var hooks = suite.getHooks(name);
+
     var self = this;
 
     function next(i) {
       var hook = hooks[i];
+
       if (!hook) {
         return fn();
       }
+
       self.currentRunnable = hook;
 
       if (name === HOOK_TYPE_BEFORE_ALL) {
@@ -14688,9 +16980,11 @@
 
       hook.run(function cbHookRun(err) {
         var testError = hook.error();
+
         if (testError) {
           self.fail(self.test, testError);
         }
+
         // conditional skip
         if (hook.pending) {
           if (name === HOOK_TYPE_AFTER_EACH) {
@@ -14702,45 +16996,61 @@
             if (self.test) {
               self.test.pending = true;
             }
+
             self.emit(constants$1.EVENT_HOOK_END, hook);
+
             hook.pending = false; // activates hook for next test
+
             return fn(new Error('abort hookDown'));
           } else if (name === HOOK_TYPE_BEFORE_ALL) {
             suite.tests.forEach(function (test) {
               test.pending = true;
             });
+
             suite.suites.forEach(function (suite) {
               suite.pending = true;
             });
+
             hooks = [];
           } else {
             hook.pending = false;
+
             var errForbid = createUnsupportedError$1('`this.skip` forbidden');
+
             self.fail(hook, errForbid);
+
             return fn(errForbid);
           }
         } else if (err) {
           self.fail(hook, err);
+
           // stop executing hooks, notify callee of hook err
           return fn(err);
         }
+
         self.emit(constants$1.EVENT_HOOK_END, hook);
+
         delete hook.ctx.currentTest;
+
         setHookTitle(hook);
+
         next(++i);
       });
 
       function setHookTitle(hook) {
         hook.originalTitle = hook.originalTitle || hook.title;
+
         if (hook.ctx && hook.ctx.currentTest) {
           hook.title = `${hook.originalTitle} for "${hook.ctx.currentTest.title}"`;
         } else {
           var parentTitle;
+
           if (hook.parent.title) {
             parentTitle = hook.parent.title;
           } else {
             parentTitle = hook.parent.root ? '{root}' : '';
           }
+
           hook.title = `${hook.originalTitle} in "${parentTitle}"`;
         }
       }
@@ -14762,6 +17072,7 @@
    */
   Runner.prototype.hooks = function (name, suites, fn) {
     var self = this;
+
     var orig = this.suite;
 
     function next(suite) {
@@ -14769,13 +17080,16 @@
 
       if (!suite) {
         self.suite = orig;
+
         return fn();
       }
 
       self.hook(name, function (err) {
         if (err) {
           var errSuite = self.suite;
+
           self.suite = orig;
+
           return fn(err, errSuite);
         }
 
@@ -14795,6 +17109,7 @@
    */
   Runner.prototype.hookUp = function (name, fn) {
     var suites = [this.suite].concat(this.parents()).reverse();
+
     this.hooks(name, suites, fn);
   };
 
@@ -14807,6 +17122,7 @@
    */
   Runner.prototype.hookDown = function (name, fn) {
     var suites = [this.suite].concat(this.parents());
+
     this.hooks(name, suites, fn);
   };
 
@@ -14819,11 +17135,15 @@
    */
   Runner.prototype.parents = function () {
     var suite = this.suite;
+
     var suites = [];
+
     while (suite.parent) {
       suite = suite.parent;
+
       suites.push(suite);
     }
+
     return suites;
   };
 
@@ -14837,6 +17157,7 @@
     if (this._opts.dryRun) return Runner.immediately(fn);
 
     var self = this;
+
     var test = this.test;
 
     if (!test) {
@@ -14846,13 +17167,17 @@
     if (this.asyncOnly) {
       test.asyncOnly = true;
     }
+
     this._addEventListener(test, 'error', function (err) {
       self.fail(test, err);
     });
+
     if (this.allowUncaught) {
       test.allowUncaught = true;
+
       return test.run(fn);
     }
+
     try {
       test.run(fn);
     } catch (err) {
@@ -14869,7 +17194,9 @@
    */
   Runner.prototype.runTests = function (suite, fn) {
     var self = this;
+
     var tests = suite.tests.slice();
+
     var test;
 
     function hookErr(_, errSuite, after) {
@@ -14883,16 +17210,19 @@
       if (self.suite) {
         self.hookUp(HOOK_TYPE_AFTER_EACH, function (err2, errSuite2) {
           self.suite = orig;
+
           // some hooks may fail even now
           if (err2) {
             return hookErr(err2, errSuite2, true);
           }
+
           // report error suite
           fn(errSuite);
         });
       } else {
         // there is no need calling other 'after each' hooks
         self.suite = orig;
+
         fn(errSuite);
       }
     }
@@ -14921,9 +17251,11 @@
 
       // grep
       var match = self._grep.test(test.fullTitle());
+
       if (self._invert) {
         match = !match;
       }
+
       if (!match) {
         // Run immediately only if we have defined a grep. When we
         // define a grep — It can cause maximum callstack error if
@@ -14938,6 +17270,7 @@
         } else {
           next();
         }
+
         return;
       }
 
@@ -14947,14 +17280,18 @@
           self.fail(test, new Error('Pending test forbidden'), true);
         } else {
           test.state = STATE_PENDING;
+
           self.emit(constants$1.EVENT_TEST_PENDING, test);
         }
+
         self.emit(constants$1.EVENT_TEST_END, test);
+
         return next();
       }
 
       // execute test and hook(s)
       self.emit(constants$1.EVENT_TEST_BEGIN, (self.test = test));
+
       self.hookDown(HOOK_TYPE_BEFORE_EACH, function (err, errSuite) {
         // conditional skip within beforeEach
         if (test.isPending()) {
@@ -14962,38 +17299,54 @@
             self.fail(test, new Error('Pending test forbidden'), true);
           } else {
             test.state = STATE_PENDING;
+
             self.emit(constants$1.EVENT_TEST_PENDING, test);
           }
+
           self.emit(constants$1.EVENT_TEST_END, test);
+
           // skip inner afterEach hooks below errSuite level
           var origSuite = self.suite;
+
           self.suite = errSuite || self.suite;
+
           return self.hookUp(HOOK_TYPE_AFTER_EACH, function (e, eSuite) {
             self.suite = origSuite;
+
             next(e, eSuite);
           });
         }
+
         if (err) {
           return hookErr(err, errSuite, false);
         }
+
         self.currentRunnable = self.test;
+
         self.runTest(function (err) {
           test = self.test;
+
           // conditional skip within it
           if (test.pending) {
             if (self.forbidPending) {
               self.fail(test, new Error('Pending test forbidden'), true);
             } else {
               test.state = STATE_PENDING;
+
               self.emit(constants$1.EVENT_TEST_PENDING, test);
             }
+
             self.emit(constants$1.EVENT_TEST_END, test);
+
             return self.hookUp(HOOK_TYPE_AFTER_EACH, next);
           } else if (err) {
             var retry = test.currentRetry();
+
             if (retry < test.retries()) {
               var clonedTest = test.clone();
+
               clonedTest.currentRetry(retry + 1);
+
               tests.unshift(clonedTest);
 
               self.emit(constants$1.EVENT_TEST_RETRY, test, err);
@@ -15004,20 +17357,27 @@
             } else {
               self.fail(test, err);
             }
+
             self.emit(constants$1.EVENT_TEST_END, test);
+
             return self.hookUp(HOOK_TYPE_AFTER_EACH, next);
           }
 
           test.state = STATE_PASSED;
+
           self.emit(constants$1.EVENT_TEST_PASS, test);
+
           self.emit(constants$1.EVENT_TEST_END, test);
+
           self.hookUp(HOOK_TYPE_AFTER_EACH, next);
         });
       });
     }
 
     this.next = next;
+
     this.hookErr = hookErr;
+
     next();
   };
 
@@ -15030,13 +17390,16 @@
    */
   Runner.prototype.runSuite = function (suite, fn) {
     var i = 0;
+
     var self = this;
+
     var total = this.grepTotal(suite);
 
     debug('runSuite(): running %s', suite.fullTitle());
 
     if (!total || (self.failures && suite._bail)) {
       debug('runSuite(): bailing');
+
       return fn();
     }
 
@@ -15050,6 +17413,7 @@
           // continue to the next sibling suite
           return done();
         }
+
         // errSuite is among the parents of current suite
         // stop execution of errSuite and all sub-suites
         return done(errSuite);
@@ -15060,6 +17424,7 @@
       }
 
       var curr = suite.suites[i++];
+
       if (!curr) {
         return done();
       }
@@ -15078,6 +17443,7 @@
 
     function done(errSuite) {
       self.suite = suite;
+
       self.nextSuite = next;
 
       // remove reference to test
@@ -15085,6 +17451,7 @@
 
       self.hook(HOOK_TYPE_AFTER_ALL, function () {
         self.emit(constants$1.EVENT_SUITE_END, suite);
+
         fn(errSuite);
       });
     }
@@ -15095,6 +17462,7 @@
       if (err) {
         return done();
       }
+
       self.runTests(suite, next);
     });
   };
@@ -15123,21 +17491,27 @@
     if (!(this instanceof Runner)) {
       throw createFatalError(
         'Runner#uncaught() called with invalid context',
+
         this
       );
     }
+
     if (err instanceof Pending) {
       debug('uncaught(): caught a Pending');
+
       return;
     }
+
     // browser does not exit script when throwing in global.onerror()
     if (this.allowUncaught && !utils$1.isBrowser()) {
       debug('uncaught(): bubbling exception due to --allow-uncaught');
+
       throw err;
     }
 
     if (this.state === constants$1.STATE_STOPPED) {
       debug('uncaught(): throwing after run has completed!');
+
       throw err;
     }
 
@@ -15145,33 +17519,43 @@
       debug('uncaught(): got truthy exception %O', err);
     } else {
       debug('uncaught(): undefined/falsy exception');
+
       err = createInvalidExceptionError(
         'Caught falsy/undefined exception which would otherwise be uncaught. No stack trace found; try a debugger',
+
         err
       );
     }
 
     if (!isError(err)) {
       err = thrown2Error(err);
+
       debug('uncaught(): converted "error" %o to Error', err);
     }
+
     err.uncaught = true;
 
     var runnable = this.currentRunnable;
 
     if (!runnable) {
       runnable = new Runnable$1('Uncaught error outside test suite');
+
       debug('uncaught(): no current Runnable; created a phony one');
+
       runnable.parent = this.suite;
 
       if (this.state === constants$1.STATE_RUNNING) {
         debug('uncaught(): failing gracefully');
+
         this.fail(runnable, err);
       } else {
         // Can't recover from this failure
         debug('uncaught(): test run has not yet started; unrecoverable');
+
         this.emit(constants$1.EVENT_RUN_BEGIN);
+
         this.fail(runnable, err);
+
         this.emit(constants$1.EVENT_RUN_END);
       }
 
@@ -15182,12 +17566,15 @@
 
     if (runnable.isFailed()) {
       debug('uncaught(): Runnable has already failed');
+
       // Ignore error if already failed
       return;
     } else if (runnable.isPending()) {
       debug('uncaught(): pending Runnable wound up failing!');
+
       // report 'pending test' retrospectively as failed
       this.fail(runnable, err, true);
+
       return;
     }
 
@@ -15195,10 +17582,13 @@
     // then fails asynchronously
     if (runnable.isPassed()) {
       debug('uncaught(): Runnable has already passed; bailing gracefully');
+
       this.fail(runnable, err);
+
       this.abort();
     } else {
       debug('uncaught(): forcing Runnable to complete with Error');
+
       return runnable.callback(err);
     }
   };
@@ -15217,21 +17607,26 @@
    */
   Runner.prototype.run = function (fn, opts = {}) {
     var rootSuite = this.suite;
+
     var options = opts.options || {};
 
     debug('run(): got options: %O', options);
+
     fn = fn || function () {};
 
     const end = () => {
       if (!this.total && this._opts.failZero) this.failures = 1;
 
       debug('run(): root suite completed; emitting %s', constants$1.EVENT_RUN_END);
+
       this.emit(constants$1.EVENT_RUN_END);
     };
 
     const begin = () => {
       debug('run(): emitting %s', constants$1.EVENT_RUN_BEGIN);
+
       this.emit(constants$1.EVENT_RUN_BEGIN);
+
       debug('run(): emitted %s', constants$1.EVENT_RUN_BEGIN);
 
       this.runSuite(rootSuite, end);
@@ -15239,14 +17634,19 @@
 
     const prepare = () => {
       debug('run(): starting');
+
       // If there is an `only` filter
       if (rootSuite.hasOnly()) {
         rootSuite.filterOnly();
+
         debug('run(): filtered exclusive Runnables');
       }
+
       this.state = constants$1.STATE_RUNNING;
+
       if (this._opts.delay) {
         this.emit(constants$1.EVENT_DELAY_END);
+
         debug('run(): "delay" ended');
       }
 
@@ -15263,20 +17663,27 @@
     // callback
     this.on(constants$1.EVENT_RUN_END, function () {
       this.state = constants$1.STATE_STOPPED;
+
       debug('run(): emitted %s', constants$1.EVENT_RUN_END);
+
       fn(this.failures);
     });
 
     this._removeEventListener(process, 'uncaughtException', this.uncaught);
+
     this._removeEventListener(process, 'unhandledRejection', this.unhandled);
+
     this._addEventListener(process, 'uncaughtException', this.uncaught);
+
     this._addEventListener(process, 'unhandledRejection', this.unhandled);
 
     if (this._opts.delay) {
       // for reporters, I guess.
       // might be nice to debounce some dots while we wait.
       this.emit(constants$1.EVENT_DELAY_BEGIN, rootSuite);
+
       rootSuite.once(EVENT_ROOT_SUITE_RUN, prepare);
+
       debug('run(): waiting for green light due to --delay');
     } else {
       Runner.immediately(prepare);
@@ -15335,6 +17742,7 @@
    */
   Runner.prototype.abort = function () {
     debug('abort(): aborting');
+
     this._abort = true;
 
     return this;
@@ -15402,8 +17810,10 @@
         if (~ok.indexOf('*')) {
           return key.indexOf(ok.split('*')[0]) === 0;
         }
+
         return key === ok;
       });
+
       return !matched.length && (!commonjsGlobal.navigator || key !== 'onerror');
     });
   }
@@ -15455,12 +17865,19 @@
    */
 
   var diff = lib;
+
   var milliseconds = ms$1;
+
   var utils = utils$3;
+
   var supportsColor = require$$18;
+
   var symbols = browser$1;
+
   var constants = runner.constants;
+
   var EVENT_TEST_PASS = constants.EVENT_TEST_PASS;
+
   var EVENT_TEST_FAIL = constants.EVENT_TEST_FAIL;
 
   const isBrowser = utils.isBrowser();
@@ -15469,6 +17886,7 @@
     if ('innerHeight' in commonjsGlobal) {
       return [commonjsGlobal.innerHeight, commonjsGlobal.innerWidth];
     }
+
     // In a Web Worker, the DOM Window is not available.
     return [640, 480];
   }
@@ -15514,27 +17932,27 @@
    */
 
   exports.colors = {
-    pass: 90,
-    fail: 31,
-    'bright pass': 92,
     'bright fail': 91,
+    'bright pass': 92,
     'bright yellow': 93,
-    pending: 36,
-    suite: 0,
-    'error title': 0,
+    checkmark: 32,
+    'diff added': 32,
+    'diff added inline': '30;42',
+    'diff gutter': 90,
+    'diff removed': 31,
+    'diff removed inline': '30;41',
     'error message': 31,
     'error stack': 90,
-    checkmark: 32,
+    'error title': 0,
+    fail: 31,
     fast: 90,
-    medium: 33,
-    slow: 31,
     green: 32,
     light: 90,
-    'diff gutter': 90,
-    'diff added': 32,
-    'diff removed': 31,
-    'diff added inline': '30;42',
-    'diff removed inline': '30;41'
+    medium: 33,
+    pass: 90,
+    pending: 36,
+    slow: 31,
+    suite: 0
   };
 
   /**
@@ -15542,11 +17960,11 @@
    */
 
   exports.symbols = {
-    ok: symbols.success,
-    err: symbols.error,
-    dot: '.',
+    bang: '!',
     comma: ',',
-    bang: '!'
+    dot: '.',
+    err: symbols.error,
+    ok: symbols.success
   };
 
   /**
@@ -15564,6 +17982,7 @@
     if (!exports.useColors) {
       return String(str);
     }
+
     return '\u001b[' + exports.colors[type] + 'm' + str + '\u001b[0m';
   });
 
@@ -15588,29 +18007,30 @@
    */
 
   exports.cursor = {
-    hide: function () {
-      isatty && process.stdout.write('\u001b[?25l');
-    },
+    CR: function () {
+      if (isatty) {
+        exports.cursor.deleteLine();
 
-    show: function () {
-      isatty && process.stdout.write('\u001b[?25h');
-    },
-
-    deleteLine: function () {
-      isatty && process.stdout.write('\u001b[2K');
+        exports.cursor.beginningOfLine();
+      } else {
+        process.stdout.write('\r');
+      }
     },
 
     beginningOfLine: function () {
       isatty && process.stdout.write('\u001b[0G');
     },
 
-    CR: function () {
-      if (isatty) {
-        exports.cursor.deleteLine();
-        exports.cursor.beginningOfLine();
-      } else {
-        process.stdout.write('\r');
-      }
+    deleteLine: function () {
+      isatty && process.stdout.write('\u001b[2K');
+    },
+
+    hide: function () {
+      isatty && process.stdout.write('\u001b[?25l');
+    },
+
+    show: function () {
+      isatty && process.stdout.write('\u001b[?25h');
     }
   };
 
@@ -15626,6 +18046,7 @@
   function stringifyDiffObjs(err) {
     if (!utils.isString(err.actual) || !utils.isString(err.expected)) {
       err.actual = utils.stringify(err.actual);
+
       err.expected = utils.stringify(err.expected);
     }
   }
@@ -15645,18 +18066,26 @@
   var generateDiff = (exports.generateDiff = function (actual, expected) {
     try {
       var maxLen = exports.maxDiffSize;
+
       var skipped = 0;
+
       if (maxLen > 0) {
         skipped = Math.max(actual.length - maxLen, expected.length - maxLen);
+
         actual = actual.slice(0, maxLen);
+
         expected = expected.slice(0, maxLen);
       }
+
       let result = exports.inlineDiffs
         ? inlineDiff(actual, expected)
+
         : unifiedDiff(actual, expected);
+
       if (skipped > 0) {
         result = `${result}\n      [mocha] output truncated to ${maxLen} characters, see "maxDiffSize" reporter-option\n`;
       }
+
       return result;
     } catch (err) {
       var msg =
@@ -15665,6 +18094,7 @@
         ' ' +
         color('diff removed', '- actual:  failed to generate Mocha diff') +
         '\n';
+
       return msg;
     }
   });
@@ -15693,21 +18123,28 @@
     }
 
     var msg;
+
     var stack = err.stack || message;
+
     var index = message ? stack.indexOf(message) : -1;
 
     if (index === -1) {
       msg = message;
     } else {
       index += message.length;
+
       msg = stack.slice(0, index);
+
       // remove msg from stack
       stack = stack.slice(index + 1);
 
       if (err.cause) {
         seen = seen || new Set();
+
         seen.add(err);
+
         const causeStack = getFullErrorStack(err.cause, seen);
+
         stack += '\n   Caused by: ' + causeStack.msg + (causeStack.stack ? '\n' + causeStack.stack : '');
       }
     }
@@ -15730,7 +18167,9 @@
    */
   exports.list = function (failures) {
     var multipleErr, multipleTest;
+
     Base.consoleLog();
+
     failures.forEach(function (test, i) {
       // format
       var fmt =
@@ -15740,11 +18179,14 @@
 
       // msg
       var err;
+
       if (test.err && test.err.multiple) {
         if (multipleTest !== test) {
           multipleTest = test;
+
           multipleErr = [test.err].concat(test.err.multiple);
         }
+
         err = multipleErr.shift();
       } else {
         err = test.err;
@@ -15756,12 +18198,16 @@
       if (err.uncaught) {
         msg = 'Uncaught ' + msg;
       }
+
       // explicitly show diff
       if (!exports.hideDiff && showDiff(err)) {
         stringifyDiffObjs(err);
+
         fmt =
           color('error title', '  %s) %s:\n%s') + color('error stack', '\n%s\n');
+
         var match = message.match(/^([^:]+): expected/);
+
         msg = '\n      ' + color('error message', match ? match[1] : msg);
 
         msg += generateDiff(err.actual, err.expected);
@@ -15772,13 +18218,16 @@
 
       // indented test title
       var testTitle = '';
+
       test.titlePath().forEach(function (str, index) {
         if (index !== 0) {
           testTitle += '\n     ';
         }
+
         for (var i = 0; i < index; i++) {
           testTitle += '  ';
         }
+
         testTitle += str;
       });
 
@@ -15804,12 +18253,16 @@
     if (!runner) {
       throw new TypeError('Missing runner argument');
     }
+
     this.options = options || {};
+
     this.runner = runner;
+
     this.stats = runner.stats; // assigned so Reporters keep a closer reference
 
     var maxDiffSizeOpt =
       this.options.reporterOption && this.options.reporterOption.maxDiffSize;
+
     if (maxDiffSizeOpt !== undefined && !isNaN(Number(maxDiffSizeOpt))) {
       exports.maxDiffSize = Number(maxDiffSizeOpt);
     }
@@ -15828,12 +18281,14 @@
       if (showDiff(err)) {
         stringifyDiffObjs(err);
       }
+
       // more than one error per test
       if (test.err && err instanceof Error) {
         test.err.multiple = (test.err.multiple || []).concat(err);
       } else {
         test.err = err;
       }
+
       failures.push(test);
     });
   }
@@ -15846,6 +18301,7 @@
    */
   Base.prototype.epilogue = function () {
     var stats = this.stats;
+
     var fmt;
 
     Base.consoleLog();
@@ -15872,6 +18328,7 @@
       Base.consoleLog(fmt, stats.failures);
 
       Base.list(this.failures);
+
       Base.consoleLog();
     }
 
@@ -15888,6 +18345,7 @@
    */
   function pad(str, len) {
     str = String(str);
+
     return Array(len - str.length + 1).join(' ') + str;
   }
 
@@ -15904,8 +18362,10 @@
 
     // linenos
     var lines = msg.split('\n');
+
     if (lines.length > 4) {
       var width = String(lines.length).length;
+
       msg = lines
         .map(function (str, i) {
           return pad(++i, width) + ' |' + ' ' + str;
@@ -15925,6 +18385,7 @@
 
     // indent
     msg = msg.replace(/^/gm, '      ');
+
     return msg;
   }
 
@@ -15938,26 +18399,35 @@
    */
   function unifiedDiff(actual, expected) {
     var indent = '      ';
+
     function cleanUp(line) {
       if (line[0] === '+') {
         return indent + colorLines('diff added', line);
       }
+
       if (line[0] === '-') {
         return indent + colorLines('diff removed', line);
       }
+
       if (line.match(/@@/)) {
         return '--';
       }
+
       if (line.match(/\\ No newline/)) {
         return null;
       }
+
       return indent + line;
     }
+
     function notBlank(line) {
       return typeof line !== 'undefined' && line !== null;
     }
+
     var msg = diff.createPatch('string', actual, expected);
+
     var lines = msg.split('\n').splice(5);
+
     return (
       '\n      ' +
       colorLines('diff added', '+ expected') +
@@ -15983,9 +18453,11 @@
         if (str.added) {
           return colorLines('diff added inline', str.value);
         }
+
         if (str.removed) {
           return colorLines('diff removed inline', str.value);
         }
+
         return str.value;
       })
       .join('');
@@ -16050,12 +18522,19 @@
    */
 
   var Base = base$1.exports;
+
   var inherits = utils$3.inherits;
+
   var constants = runner.constants;
+
   var EVENT_TEST_PASS = constants.EVENT_TEST_PASS;
+
   var EVENT_TEST_FAIL = constants.EVENT_TEST_FAIL;
+
   var EVENT_RUN_BEGIN = constants.EVENT_RUN_BEGIN;
+
   var EVENT_TEST_PENDING = constants.EVENT_TEST_PENDING;
+
   var EVENT_RUN_END = constants.EVENT_RUN_END;
 
   /**
@@ -16078,7 +18557,9 @@
     Base.call(this, runner, options);
 
     var self = this;
+
     var width = (Base.window.width * 0.75) | 0;
+
     var n = -1;
 
     runner.on(EVENT_RUN_BEGIN, function () {
@@ -16089,6 +18570,7 @@
       if (++n % width === 0) {
         process.stdout.write('\n  ');
       }
+
       process.stdout.write(Base.color('pending', Base.symbols.comma));
     });
 
@@ -16096,6 +18578,7 @@
       if (++n % width === 0) {
         process.stdout.write('\n  ');
       }
+
       if (test.speed === 'slow') {
         process.stdout.write(Base.color('bright yellow', Base.symbols.dot));
       } else {
@@ -16107,11 +18590,13 @@
       if (++n % width === 0) {
         process.stdout.write('\n  ');
       }
+
       process.stdout.write(Base.color('fail', Base.symbols.bang));
     });
 
     runner.once(EVENT_RUN_END, function () {
       process.stdout.write('\n');
+
       self.epilogue();
     });
   }
@@ -16135,11 +18620,17 @@
    */
 
   var Base = base$1.exports;
+
   var utils = utils$3;
+
   var constants = runner.constants;
+
   var EVENT_TEST_PASS = constants.EVENT_TEST_PASS;
+
   var EVENT_TEST_FAIL = constants.EVENT_TEST_FAIL;
+
   var EVENT_SUITE_BEGIN = constants.EVENT_SUITE_BEGIN;
+
   var EVENT_SUITE_END = constants.EVENT_SUITE_END;
 
   /**
@@ -16171,10 +18662,15 @@
       if (suite.root) {
         return;
       }
+
       ++indents;
+
       Base.consoleLog('%s<section class="suite">', indent());
+
       ++indents;
+
       Base.consoleLog('%s<h1>%s</h1>', indent(), utils.escape(suite.title));
+
       Base.consoleLog('%s<dl>', indent());
     });
 
@@ -16182,39 +18678,58 @@
       if (suite.root) {
         return;
       }
+
       Base.consoleLog('%s</dl>', indent());
+
       --indents;
+
       Base.consoleLog('%s</section>', indent());
+
       --indents;
     });
 
     runner.on(EVENT_TEST_PASS, function (test) {
       Base.consoleLog('%s  <dt>%s</dt>', indent(), utils.escape(test.title));
+
       Base.consoleLog('%s  <dt>%s</dt>', indent(), utils.escape(test.file));
+
       var code = utils.escape(utils.clean(test.body));
+
       Base.consoleLog('%s  <dd><pre><code>%s</code></pre></dd>', indent(), code);
     });
 
     runner.on(EVENT_TEST_FAIL, function (test, err) {
       Base.consoleLog(
         '%s  <dt class="error">%s</dt>',
+
         indent(),
+
         utils.escape(test.title)
       );
+
       Base.consoleLog(
         '%s  <dt class="error">%s</dt>',
+
         indent(),
+
         utils.escape(test.file)
       );
+
       var code = utils.escape(utils.clean(test.body));
+
       Base.consoleLog(
         '%s  <dd class="error"><pre><code>%s</code></pre></dd>',
+
         indent(),
+
         code
       );
+
       Base.consoleLog(
         '%s  <dd class="error">%s</dd>',
+
         indent(),
+
         utils.escape(err)
       );
     });
@@ -16234,15 +18749,25 @@
    */
 
   var util = require$$0$1;
+
   var Base = base$1.exports;
+
   var constants = runner.constants;
+
   var EVENT_TEST_PASS = constants.EVENT_TEST_PASS;
+
   var EVENT_TEST_FAIL = constants.EVENT_TEST_FAIL;
+
   var EVENT_RUN_BEGIN = constants.EVENT_RUN_BEGIN;
+
   var EVENT_RUN_END = constants.EVENT_RUN_END;
+
   var EVENT_TEST_PENDING = constants.EVENT_TEST_PENDING;
+
   var EVENT_TEST_END = constants.EVENT_TEST_END;
+
   var inherits = utils$3.inherits;
+
   var sprintf = util.format;
 
   /**
@@ -16265,9 +18790,11 @@
     Base.call(this, runner, options);
 
     var self = this;
+
     var n = 1;
 
     var tapVersion = '12';
+
     if (options && options.reporterOptions) {
       if (options.reporterOptions.tapVersion) {
         tapVersion = options.reporterOptions.tapVersion.toString();
@@ -16326,7 +18853,9 @@
    */
   function println(format, varArgs) {
     var vargs = Array.from(arguments);
+
     vargs[0] += '\n';
+
     process.stdout.write(sprintf.apply(null, vargs));
   }
 
@@ -16343,6 +18872,7 @@
       12: new TAP12Producer(),
       13: new TAP13Producer()
     };
+
     var producer = producers[tapVersion];
 
     if (!producer) {
@@ -16426,9 +18956,12 @@
   TAPProducer.prototype.writeEpilogue = function (stats) {
     // :TBD: Why is this not counting pending tests?
     println('# tests ' + (stats.passes + stats.failures));
+
     println('# pass ' + stats.passes);
+
     // :TBD: Why are we not showing pending results?
     println('# fail ' + stats.failures);
+
     this.writePlan(stats.passes + stats.failures + stats.pending);
   };
 
@@ -16451,9 +18984,11 @@
      */
     this.writeFail = function (n, test, err) {
       TAPProducer.prototype.writeFail.call(this, n, test, err);
+
       if (err.message) {
         println(err.message.replace(/^/gm, '  '));
       }
+
       if (err.stack) {
         println(err.stack.replace(/^/gm, '  '));
       }
@@ -16492,17 +19027,24 @@
      */
     this.writeFail = function (n, test, err) {
       TAPProducer.prototype.writeFail.call(this, n, test, err);
+
       var emitYamlBlock = err.message != null || err.stack != null;
+
       if (emitYamlBlock) {
         println(indent(1) + '---');
+
         if (err.message) {
           println(indent(2) + 'message: |-');
+
           println(err.message.replace(/^/gm, indent(3)));
         }
+
         if (err.stack) {
           println(indent(2) + 'stack: |-');
+
           println(err.stack.replace(/^/gm, indent(3)));
         }
+
         println(indent(1) + '...');
       }
     };
@@ -16540,15 +19082,25 @@
    */
 
   var Base = base$1.exports;
+
   var fs = require$$2;
+
   var path = require$$1;
+
   const createUnsupportedError = errors$2.createUnsupportedError;
+
   const utils = utils$3;
+
   var constants = runner.constants;
+
   var EVENT_TEST_PASS = constants.EVENT_TEST_PASS;
+
   var EVENT_TEST_PENDING = constants.EVENT_TEST_PENDING;
+
   var EVENT_TEST_FAIL = constants.EVENT_TEST_FAIL;
+
   var EVENT_TEST_END = constants.EVENT_TEST_END;
+
   var EVENT_RUN_END = constants.EVENT_RUN_END;
 
   /**
@@ -16571,16 +19123,22 @@
     Base.call(this, runner, options);
 
     var self = this;
+
     var tests = [];
+
     var pending = [];
+
     var failures = [];
+
     var passes = [];
+
     var output;
 
     if (options.reporterOption && options.reporterOption.output) {
       if (utils.isBrowser()) {
         throw createUnsupportedError('file output not supported in browser');
       }
+
       output = options.reporterOption.output;
     }
 
@@ -16602,24 +19160,27 @@
 
     runner.once(EVENT_RUN_END, function () {
       var obj = {
-        stats: self.stats,
-        tests: tests.map(clean),
-        pending: pending.map(clean),
         failures: failures.map(clean),
-        passes: passes.map(clean)
+        passes: passes.map(clean),
+        pending: pending.map(clean),
+        stats: self.stats,
+        tests: tests.map(clean)
       };
 
       runner.testResults = obj;
 
       var json = JSON.stringify(obj, null, 2);
+
       if (output) {
         try {
           fs.mkdirSync(path.dirname(output), {recursive: true});
+
           fs.writeFileSync(output, json);
         } catch (err) {
           console.error(
             `${Base.symbols.err} [mocha] writing output to "${output}" failed: ${err.message}\n`
           );
+
           process.stdout.write(json);
         }
       } else {
@@ -16638,18 +19199,19 @@
    */
   function clean(test) {
     var err = test.err || {};
+
     if (err instanceof Error) {
       err = errorJSON(err);
     }
 
     return {
-      title: test.title,
-      fullTitle: test.fullTitle(),
-      file: test.file,
-      duration: test.duration,
       currentRetry: test.currentRetry(),
+      duration: test.duration,
+      err: cleanCycles(err),
+      file: test.file,
+      fullTitle: test.fullTitle(),
       speed: test.speed,
-      err: cleanCycles(err)
+      title: test.title
     };
   }
 
@@ -16662,6 +19224,7 @@
    */
   function cleanCycles(obj) {
     var cache = [];
+
     return JSON.parse(
       JSON.stringify(obj, function (key, value) {
         if (typeof value === 'object' && value !== null) {
@@ -16669,6 +19232,7 @@
             // Instead of going in a circle, we'll print [object Object]
             return '' + value;
           }
+
           cache.push(value);
         }
 
@@ -16686,9 +19250,11 @@
    */
   function errorJSON(err) {
     var res = {};
+
     Object.getOwnPropertyNames(err).forEach(function (key) {
       res[key] = err[key];
     }, err);
+
     return res;
   }
 
@@ -16708,14 +19274,23 @@
    */
 
   var Base = base$1.exports;
+
   var utils = utils$3;
+
   var escapeRe = escapeStringRegexp;
+
   var constants = runner.constants;
+
   var EVENT_TEST_PASS = constants.EVENT_TEST_PASS;
+
   var EVENT_TEST_FAIL = constants.EVENT_TEST_FAIL;
+
   var EVENT_SUITE_BEGIN = constants.EVENT_SUITE_BEGIN;
+
   var EVENT_SUITE_END = constants.EVENT_SUITE_END;
+
   var EVENT_TEST_PENDING = constants.EVENT_TEST_PENDING;
+
   var escape = utils.escape;
 
   /**
@@ -16759,38 +19334,60 @@
     Base.call(this, runner, options);
 
     var self = this;
+
     var stats = this.stats;
+
     var stat = fragment(statsTemplate);
+
     var items = stat.getElementsByTagName('li');
+
     const resultIndex = 0;
+
     const progressIndex = 1;
+
     const passesIndex = 2;
+
     const failuresIndex = 3;
+
     const durationIndex = 4;
+
     /** Stat item containing the root suite pass or fail indicator (hasFailures ? '✖' : '✓') */
     var resultIndicator = items[resultIndex];
+
     /** Passes text and count */
     const passesStat = items[passesIndex];
+
     /** Stat item containing the pass count (not the word, just the number) */
     const passesCount = passesStat.getElementsByTagName('em')[0];
+
     /** Stat item linking to filter to show only passing tests */
     const passesLink = passesStat.getElementsByTagName('a')[0];
+
     /** Failures text and count */
     const failuresStat = items[failuresIndex];
+
     /** Stat item containing the failure count (not the word, just the number) */
     const failuresCount = failuresStat.getElementsByTagName('em')[0];
+
     /** Stat item linking to filter to show only failing tests */
     const failuresLink = failuresStat.getElementsByTagName('a')[0];
+
     /** Stat item linking to the duration time (not the word or unit, just the number) */
     var duration = items[durationIndex].getElementsByTagName('em')[0];
+
     var report = fragment('<ul id="mocha-report"></ul>');
+
     var stack = [report];
+
     var progressText = items[progressIndex].getElementsByTagName('div')[0];
+
     var progressBar = items[progressIndex].getElementsByTagName('progress')[0];
+
     var progressRing = [
       items[progressIndex].getElementsByClassName('ring-flatlight')[0],
       items[progressIndex].getElementsByClassName('ring-highlight')[0]
     ];
+
     var root = document.getElementById('mocha');
 
     if (!root) {
@@ -16800,9 +19397,13 @@
     // pass toggle
     on(passesLink, 'click', function (evt) {
       evt.preventDefault();
+
       unhide();
+
       var name = /pass/.test(report.className) ? '' : ' pass';
+
       report.className = report.className.replace(/fail|pass/g, '') + name;
+
       if (report.className.trim()) {
         hideSuitesWithout('test pass');
       }
@@ -16811,15 +19412,20 @@
     // failure toggle
     on(failuresLink, 'click', function (evt) {
       evt.preventDefault();
+
       unhide();
+
       var name = /fail/.test(report.className) ? '' : ' fail';
+
       report.className = report.className.replace(/fail|pass/g, '') + name;
+
       if (report.className.trim()) {
         hideSuitesWithout('test fail');
       }
     });
 
     root.appendChild(stat);
+
     root.appendChild(report);
 
     runner.on(EVENT_SUITE_BEGIN, function (suite) {
@@ -16829,15 +19435,20 @@
 
       // suite
       var url = self.suiteURL(suite);
+
       var el = fragment(
         '<li class="suite"><h1><a href="%s">%s</a></h1></li>',
+
         url,
+
         escape(suite.title)
       );
 
       // container
       stack[0].appendChild(el);
+
       stack.unshift(document.createElement('ul'));
+
       el.appendChild(stack[0]);
     });
 
@@ -16845,40 +19456,54 @@
       if (suite.root) {
         if (stats.failures === 0) {
           text(resultIndicator, '✓');
+
           stat.className += ' pass';
         }
+
         updateStats();
+
         return;
       }
+
       stack.shift();
     });
 
     runner.on(EVENT_TEST_PASS, function (test) {
       var url = self.testURL(test);
+
       var markup =
         '<li class="test pass %e"><h2>%e<span class="duration">%ems</span> ' +
         '<a href="%s" class="replay">' +
         playIcon +
         '</a></h2></li>';
+
       var el = fragment(markup, test.speed, test.title, test.duration, url);
+
       self.addCodeToggle(el, test.body);
+
       appendToStack(el);
+
       updateStats();
     });
 
     runner.on(EVENT_TEST_FAIL, function (test) {
       // Update stat items
       text(resultIndicator, '✖');
+
       stat.className += ' fail';
 
       var el = fragment(
         '<li class="test fail"><h2>%e <a href="%e" class="replay">' +
           playIcon +
           '</a></h2></li>',
+
         test.title,
+
         self.testURL(test)
       );
+
       var stackString; // Note: Includes leading newline
+
       var message = test.err.toString();
 
       // <=IE7 stringifies to [Object Error]. Since it can be overloaded, we
@@ -16889,6 +19514,7 @@
 
       if (test.err.stack) {
         var indexOfMessage = test.err.stack.indexOf(test.err.message);
+
         if (indexOfMessage === -1) {
           stackString = test.err.stack;
         } else {
@@ -16907,7 +19533,9 @@
         el.appendChild(
           fragment(
             '<div class="html-error">%s\n<pre class="error">%e</pre></div>',
+
             test.err.htmlMessage,
+
             stackString
           )
         );
@@ -16922,16 +19550,21 @@
       }
 
       self.addCodeToggle(el, test.body);
+
       appendToStack(el);
+
       updateStats();
     });
 
     runner.on(EVENT_TEST_PENDING, function (test) {
       var el = fragment(
         '<li class="test pass pending"><h2>%e</h2></li>',
+
         test.title
       );
+
       appendToStack(el);
+
       updateStats();
     });
 
@@ -16944,32 +19577,44 @@
 
     function updateStats() {
       var percent = ((stats.tests / runner.total) * 100) | 0;
+
       progressBar.value = percent;
+
       if (progressText) {
         // setting a toFixed that is too low, makes small changes to progress not shown
         // setting it too high, makes the progress text longer then it needs to
         // to address this, calculate the toFixed based on the magnitude of total
         var decimalPlaces = Math.ceil(Math.log10(runner.total / 100));
+
         text(
           progressText,
+
           percent.toFixed(Math.min(Math.max(decimalPlaces, 0), 100)) + '%'
         );
       }
+
       if (progressRing) {
         var radius = parseFloat(getComputedStyle(progressRing[0]).getPropertyValue('r'));
+
         var wholeArc = Math.PI * 2 * radius;
+
         var highlightArc = percent * (wholeArc / 100);
+
         // The progress ring is in 2 parts, the flatlight color and highlight color.
         // Rendering both on top of the other, seems to make a 3rd color on the edges.
         // To create 1 whole ring with 2 colors, both parts are inverse of the other.
         progressRing[0].style['stroke-dasharray'] = `0,${highlightArc}px,${wholeArc}px`;
+
         progressRing[1].style['stroke-dasharray'] = `${highlightArc}px,${wholeArc}px`;
       }
 
       // update stats
       var ms = new Date() - stats.start;
+
       text(passesCount, stats.passes);
+
       text(failuresCount, stats.failures);
+
       text(duration, (ms / 1000).toFixed(2));
     }
   }
@@ -17028,7 +19673,9 @@
     });
 
     var pre = fragment('<pre><code>%e</code></pre>', utils.clean(contents));
+
     el.appendChild(pre);
+
     pre.style.display = 'none';
   };
 
@@ -17048,15 +19695,19 @@
    */
   function fragment(html) {
     var args = arguments;
+
     var div = document.createElement('div');
+
     var i = 1;
 
     div.innerHTML = html.replace(/%([se])/g, function (_, type) {
       switch (type) {
         case 's':
           return String(args[i++]);
+
         case 'e':
           return escape(args[i++]);
+
         // no default
       }
     });
@@ -17072,8 +19723,10 @@
    */
   function hideSuitesWithout(classname) {
     var suites = document.getElementsByClassName('suite');
+
     for (var i = 0; i < suites.length; i++) {
       var els = suites[i].getElementsByClassName(classname);
+
       if (!els.length) {
         suites[i].className += ' hidden';
       }
@@ -17085,6 +19738,7 @@
    */
   function unhide() {
     var els = document.getElementsByClassName('suite hidden');
+
     while (els.length > 0) {
       els[0].className = els[0].className.replace('suite hidden', 'suite');
     }
@@ -17129,15 +19783,25 @@
    */
 
   var Base = base$1.exports;
+
   var inherits = utils$3.inherits;
+
   var constants = runner.constants;
+
   var EVENT_RUN_BEGIN = constants.EVENT_RUN_BEGIN;
+
   var EVENT_RUN_END = constants.EVENT_RUN_END;
+
   var EVENT_TEST_BEGIN = constants.EVENT_TEST_BEGIN;
+
   var EVENT_TEST_FAIL = constants.EVENT_TEST_FAIL;
+
   var EVENT_TEST_PASS = constants.EVENT_TEST_PASS;
+
   var EVENT_TEST_PENDING = constants.EVENT_TEST_PENDING;
+
   var color = Base.color;
+
   var cursor = Base.cursor;
 
   /**
@@ -17160,6 +19824,7 @@
     Base.call(this, runner, options);
 
     var self = this;
+
     var n = 0;
 
     runner.on(EVENT_RUN_BEGIN, function () {
@@ -17172,6 +19837,7 @@
 
     runner.on(EVENT_TEST_PENDING, function (test) {
       var fmt = color('checkmark', '  -') + color('pending', ' %s');
+
       Base.consoleLog(fmt, test.fullTitle());
     });
 
@@ -17180,12 +19846,15 @@
         color('checkmark', '  ' + Base.symbols.ok) +
         color('pass', ' %s: ') +
         color(test.speed, '%dms');
+
       cursor.CR();
+
       Base.consoleLog(fmt, test.fullTitle(), test.duration);
     });
 
     runner.on(EVENT_TEST_FAIL, function (test) {
       cursor.CR();
+
       Base.consoleLog(color('fail', '  %d) %s'), ++n, test.fullTitle());
     });
 
@@ -17211,9 +19880,13 @@
    */
 
   var Base = base$1.exports;
+
   var inherits = utils$3.inherits;
+
   var constants = runner.constants;
+
   var EVENT_RUN_END = constants.EVENT_RUN_END;
+
   var EVENT_RUN_BEGIN = constants.EVENT_RUN_BEGIN;
 
   /**
@@ -17241,6 +19914,7 @@
     runner.on(EVENT_RUN_BEGIN, function () {
       // clear screen
       process.stdout.write('\u001b[2J');
+
       // set cursor position
       process.stdout.write('\u001b[1;3H');
     });
@@ -17267,15 +19941,25 @@
    */
 
   var Base = base$1.exports;
+
   var constants = runner.constants;
+
   var EVENT_RUN_BEGIN = constants.EVENT_RUN_BEGIN;
+
   var EVENT_RUN_END = constants.EVENT_RUN_END;
+
   var EVENT_SUITE_BEGIN = constants.EVENT_SUITE_BEGIN;
+
   var EVENT_SUITE_END = constants.EVENT_SUITE_END;
+
   var EVENT_TEST_FAIL = constants.EVENT_TEST_FAIL;
+
   var EVENT_TEST_PASS = constants.EVENT_TEST_PASS;
+
   var EVENT_TEST_PENDING = constants.EVENT_TEST_PENDING;
+
   var inherits = utils$3.inherits;
+
   var color = Base.color;
 
   /**
@@ -17298,7 +19982,9 @@
     Base.call(this, runner, options);
 
     var self = this;
+
     var indents = 0;
+
     var n = 0;
 
     function indent() {
@@ -17311,11 +19997,13 @@
 
     runner.on(EVENT_SUITE_BEGIN, function (suite) {
       ++indents;
+
       Base.consoleLog(color('suite', '%s%s'), indent(), suite.title);
     });
 
     runner.on(EVENT_SUITE_END, function () {
       --indents;
+
       if (indents === 1) {
         Base.consoleLog();
       }
@@ -17323,16 +20011,19 @@
 
     runner.on(EVENT_TEST_PENDING, function (test) {
       var fmt = indent() + color('pending', '  - %s');
+
       Base.consoleLog(fmt, test.title);
     });
 
     runner.on(EVENT_TEST_PASS, function (test) {
       var fmt;
+
       if (test.speed === 'fast') {
         fmt =
           indent() +
           color('checkmark', '  ' + Base.symbols.ok) +
           color('pass', ' %s');
+
         Base.consoleLog(fmt, test.title);
       } else {
         fmt =
@@ -17340,6 +20031,7 @@
           color('checkmark', '  ' + Base.symbols.ok) +
           color('pass', ' %s') +
           color(test.speed, ' (%dms)');
+
         Base.consoleLog(fmt, test.title, test.duration);
       }
     });
@@ -17370,12 +20062,19 @@
    */
 
   var Base = base$1.exports;
+
   var constants = runner.constants;
+
   var inherits = utils$3.inherits;
+
   var EVENT_RUN_BEGIN = constants.EVENT_RUN_BEGIN;
+
   var EVENT_TEST_PENDING = constants.EVENT_TEST_PENDING;
+
   var EVENT_TEST_PASS = constants.EVENT_TEST_PASS;
+
   var EVENT_RUN_END = constants.EVENT_RUN_END;
+
   var EVENT_TEST_FAIL = constants.EVENT_TEST_FAIL;
 
   /**
@@ -17398,19 +20097,28 @@
     Base.call(this, runner, options);
 
     var self = this;
+
     var width = (Base.window.width * 0.75) | 0;
+
     var nyanCatWidth = (this.nyanCatWidth = 11);
 
     this.colorIndex = 0;
+
     this.numberOfLines = 4;
+
     this.rainbowColors = self.generateColors();
+
     this.scoreboardWidth = 5;
+
     this.tick = 0;
+
     this.trajectories = [[], [], [], []];
+
     this.trajectoryWidthMax = width - nyanCatWidth;
 
     runner.on(EVENT_RUN_BEGIN, function () {
       Base.cursor.hide();
+
       self.draw();
     });
 
@@ -17428,9 +20136,11 @@
 
     runner.once(EVENT_RUN_END, function () {
       Base.cursor.show();
+
       for (var i = 0; i < self.numberOfLines; i++) {
         process.stdout.write('\n');
       }
+
       self.epilogue();
     });
   }
@@ -17448,9 +20158,13 @@
 
   NyanCat.prototype.draw = function () {
     this.appendRainbow();
+
     this.drawScoreboard();
+
     this.drawRainbow();
+
     this.drawNyanCat();
+
     this.tick = !this.tick;
   };
 
@@ -17466,13 +20180,18 @@
 
     function draw(type, n) {
       process.stdout.write(' ');
+
       process.stdout.write(Base.color(type, n));
+
       process.stdout.write('\n');
     }
 
     draw('green', stats.passes);
+
     draw('fail', stats.failures);
+
     draw('pending', stats.pending);
+
     process.stdout.write('\n');
 
     this.cursorUp(this.numberOfLines);
@@ -17486,13 +20205,16 @@
 
   NyanCat.prototype.appendRainbow = function () {
     var segment = this.tick ? '_' : '-';
+
     var rainbowified = this.rainbowify(segment);
 
     for (var index = 0; index < this.numberOfLines; index++) {
       var trajectory = this.trajectories[index];
+
       if (trajectory.length >= this.trajectoryWidthMax) {
         trajectory.shift();
       }
+
       trajectory.push(rainbowified);
     }
   };
@@ -17508,7 +20230,9 @@
 
     this.trajectories.forEach(function (line) {
       process.stdout.write('\u001b[' + self.scoreboardWidth + 'C');
+
       process.stdout.write(line.join(''));
+
       process.stdout.write('\n');
     });
 
@@ -17522,28 +20246,43 @@
    */
   NyanCat.prototype.drawNyanCat = function () {
     var self = this;
+
     var startWidth = this.scoreboardWidth + this.trajectories[0].length;
+
     var dist = '\u001b[' + startWidth + 'C';
+
     var padding = '';
 
     process.stdout.write(dist);
+
     process.stdout.write('_,------,');
+
     process.stdout.write('\n');
 
     process.stdout.write(dist);
+
     padding = self.tick ? '  ' : '   ';
+
     process.stdout.write('_|' + padding + '/\\_/\\ ');
+
     process.stdout.write('\n');
 
     process.stdout.write(dist);
+
     padding = self.tick ? '_' : '__';
+
     var tail = self.tick ? '~' : '^';
+
     process.stdout.write(tail + '|' + padding + this.face() + ' ');
+
     process.stdout.write('\n');
 
     process.stdout.write(dist);
+
     padding = self.tick ? ' ' : '  ';
+
     process.stdout.write(padding + '""  "" ');
+
     process.stdout.write('\n');
 
     this.cursorUp(this.numberOfLines);
@@ -17558,6 +20297,7 @@
 
   NyanCat.prototype.face = function () {
     var stats = this.stats;
+
     if (stats.failures) {
       return '( x .x)';
     } else if (stats.pending) {
@@ -17565,6 +20305,7 @@
     } else if (stats.passes) {
       return '( ^ .^)';
     }
+
     return '( - .-)';
   };
 
@@ -17601,10 +20342,15 @@
 
     for (var i = 0; i < 6 * 7; i++) {
       var pi3 = Math.floor(Math.PI / 3);
+
       var n = i * (1.0 / 6);
+
       var r = Math.floor(3 * Math.sin(n) + 3);
+
       var g = Math.floor(3 * Math.sin(n + 2 * pi3) + 3);
+
       var b = Math.floor(3 * Math.sin(n + 4 * pi3) + 3);
+
       colors.push(36 * r + 6 * g + b + 16);
     }
 
@@ -17622,8 +20368,11 @@
     if (!Base.useColors) {
       return str;
     }
+
     var color = this.rainbowColors[this.colorIndex % this.rainbowColors.length];
+
     this.colorIndex += 1;
+
     return '\u001b[38;5;' + color + 'm' + str + '\u001b[0m';
   };
 
@@ -17641,18 +20390,31 @@
    */
 
   var Base = base$1.exports;
+
   var utils = utils$3;
+
   var fs = require$$2;
+
   var path = require$$1;
+
   var errors = errors$2;
+
   var createUnsupportedError = errors.createUnsupportedError;
+
   var constants = runner.constants;
+
   var EVENT_TEST_PASS = constants.EVENT_TEST_PASS;
+
   var EVENT_TEST_FAIL = constants.EVENT_TEST_FAIL;
+
   var EVENT_RUN_END = constants.EVENT_RUN_END;
+
   var EVENT_TEST_PENDING = constants.EVENT_TEST_PENDING;
+
   var STATE_FAILED = runnable.constants.STATE_FAILED;
+
   var inherits = utils.inherits;
+
   var escape = utils.escape;
 
   /**
@@ -17680,7 +20442,9 @@
     Base.call(this, runner, options);
 
     var stats = this.stats;
+
     var tests = [];
+
     var self = this;
 
     // the name of the test suite, as it will appear in the resulting XML file
@@ -17698,6 +20462,7 @@
         fs.mkdirSync(path.dirname(options.reporterOptions.output), {
           recursive: true
         });
+
         self.fileStream = fs.createWriteStream(options.reporterOptions.output);
       }
 
@@ -17724,15 +20489,17 @@
       self.write(
         tag(
           'testsuite',
+
           {
-            name: suiteName,
-            tests: stats.tests,
-            failures: 0,
             errors: stats.failures,
+            failures: 0,
+            name: suiteName,
             skipped: stats.tests - stats.failures - stats.passes,
-            timestamp: new Date().toUTCString(),
-            time: stats.duration / 1000 || 0
+            tests: stats.tests,
+            time: stats.duration / 1000 || 0,
+            timestamp: new Date().toUTCString()
           },
+
           false
         )
       );
@@ -17791,26 +20558,36 @@
 
     var attrs = {
       classname: test.parent.fullTitle(),
-      name: test.title,
       file: test.file,
+      name: test.title,
       time: test.duration / 1000 || 0
     };
 
     if (test.state === STATE_FAILED) {
       var err = test.err;
+
       var diff =
         !Base.hideDiff && Base.showDiff(err)
+
           ? '\n' + Base.generateDiff(err.actual, err.expected)
+
           : '';
+
       this.write(
         tag(
           'testcase',
+
           attrs,
+
           false,
+
           tag(
             'failure',
+
             {},
+
             false,
+
             escape(err.message) + escape(diff) + '\n' + escape(err.stack)
           )
         )
@@ -17833,7 +20610,9 @@
    */
   function tag(name, attrs, close, content) {
     var end = close ? '/>' : '>';
+
     var pairs = [];
+
     var tag;
 
     for (var key in attrs) {
@@ -17843,9 +20622,11 @@
     }
 
     tag = '<' + name + (pairs.length ? ' ' + pairs.join(' ') : '') + end;
+
     if (content) {
       tag += content + '</' + name + end;
     }
+
     return tag;
   }
 
@@ -17863,11 +20644,17 @@
    */
 
   var Base = base$1.exports;
+
   var utils = utils$3;
+
   var constants = runner.constants;
+
   var EVENT_RUN_END = constants.EVENT_RUN_END;
+
   var EVENT_SUITE_BEGIN = constants.EVENT_SUITE_BEGIN;
+
   var EVENT_SUITE_END = constants.EVENT_SUITE_END;
+
   var EVENT_TEST_PASS = constants.EVENT_TEST_PASS;
 
   /**
@@ -17896,6 +20683,7 @@
     Base.call(this, runner, options);
 
     var level = 0;
+
     var buf = '';
 
     function title(str) {
@@ -17904,9 +20692,11 @@
 
     function mapTOC(suite, obj) {
       var ret = obj;
+
       var key = SUITE_PREFIX + suite.title;
 
       obj = obj[key] = obj[key] || {suite};
+
       suite.suites.forEach(function (suite) {
         mapTOC(suite, obj);
       });
@@ -17916,24 +20706,33 @@
 
     function stringifyTOC(obj, level) {
       ++level;
+
       var buf = '';
+
       var link;
+
       for (var key in obj) {
         if (key === 'suite') {
           continue;
         }
+
         if (key !== SUITE_PREFIX) {
           link = ' - [' + key.substring(1) + ']';
+
           link += '(#' + utils.slug(obj[key].suite.fullTitle()) + ')\n';
+
           buf += Array(level).join('  ') + link;
         }
+
         buf += stringifyTOC(obj[key], level);
       }
+
       return buf;
     }
 
     function generateTOC(suite) {
       var obj = mapTOC(suite, {});
+
       return stringifyTOC(obj, 0);
     }
 
@@ -17941,8 +20740,11 @@
 
     runner.on(EVENT_SUITE_BEGIN, function (suite) {
       ++level;
+
       var slug = utils.slug(suite.fullTitle());
+
       buf += '<a name="' + slug + '"></a>' + '\n';
+
       buf += title(suite.title) + '\n';
     });
 
@@ -17952,15 +20754,21 @@
 
     runner.on(EVENT_TEST_PASS, function (test) {
       var code = utils.clean(test.body);
+
       buf += test.title + '.\n';
+
       buf += '\n```js\n';
+
       buf += code + '\n';
+
       buf += '```\n\n';
     });
 
     runner.once(EVENT_RUN_END, function () {
       process.stdout.write('# TOC\n');
+
       process.stdout.write(generateTOC(runner.suite));
+
       process.stdout.write(buf);
     });
   }
@@ -17979,12 +20787,19 @@
    */
 
   var Base = base$1.exports;
+
   var constants = runner.constants;
+
   var EVENT_RUN_BEGIN = constants.EVENT_RUN_BEGIN;
+
   var EVENT_TEST_END = constants.EVENT_TEST_END;
+
   var EVENT_RUN_END = constants.EVENT_RUN_END;
+
   var inherits = utils$3.inherits;
+
   var color = Base.color;
+
   var cursor = Base.cursor;
 
   /**
@@ -18013,24 +20828,34 @@
     Base.call(this, runner, options);
 
     var self = this;
+
     var width = (Base.window.width * 0.5) | 0;
+
     var total = runner.total;
+
     var complete = 0;
+
     var lastN = -1;
 
     // default chars
     options = options || {};
+
     var reporterOptions = options.reporterOptions || {};
 
     options.open = reporterOptions.open || '[';
+
     options.complete = reporterOptions.complete || '▬';
+
     options.incomplete = reporterOptions.incomplete || Base.symbols.dot;
+
     options.close = reporterOptions.close || ']';
+
     options.verbose = reporterOptions.verbose || false;
 
     // tests started
     runner.on(EVENT_RUN_BEGIN, function () {
       process.stdout.write('\n');
+
       cursor.hide();
     });
 
@@ -18039,21 +20864,30 @@
       complete++;
 
       var percent = complete / total;
+
       var n = (width * percent) | 0;
+
       var i = width - n;
 
       if (n === lastN && !options.verbose) {
         // Don't re-render the line if it hasn't changed
         return;
       }
+
       lastN = n;
 
       cursor.CR();
+
       process.stdout.write('\u001b[J');
+
       process.stdout.write(color('progress', '  ' + options.open));
+
       process.stdout.write(Array(n).join(options.complete));
+
       process.stdout.write(Array(i).join(options.incomplete));
+
       process.stdout.write(color('progress', options.close));
+
       if (options.verbose) {
         process.stdout.write(color('progress', ' ' + complete + ' of ' + total));
       }
@@ -18063,7 +20897,9 @@
     // and the failures if any
     runner.once(EVENT_RUN_END, function () {
       cursor.show();
+
       process.stdout.write('\n');
+
       self.epilogue();
     });
   }
@@ -18087,14 +20923,21 @@
    */
 
   var Base = base$1.exports;
+
   var inherits = utils$3.inherits;
+
   var constants = runner.constants;
+
   var EVENT_RUN_BEGIN = constants.EVENT_RUN_BEGIN;
+
   var EVENT_RUN_END = constants.EVENT_RUN_END;
+
   var EVENT_TEST_END = constants.EVENT_TEST_END;
+
   var STATE_FAILED = runnable.constants.STATE_FAILED;
 
   var cursor = Base.cursor;
+
   var color = Base.color;
 
   /**
@@ -18135,53 +20978,72 @@
     Base.call(this, runner, options);
 
     var self = this;
+
     var width = (Base.window.width * 0.75) | 0;
+
     var stream = process.stdout;
 
     var plane = color('plane', '✈');
+
     var crashed = -1;
+
     var n = 0;
+
     var total = 0;
 
     function runway() {
       var buf = Array(width).join('-');
+
       return '  ' + color('runway', buf);
     }
 
     runner.on(EVENT_RUN_BEGIN, function () {
       stream.write('\n\n\n  ');
+
       cursor.hide();
     });
 
     runner.on(EVENT_TEST_END, function (test) {
       // check if the plane crashed
       var col = crashed === -1 ? ((width * ++n) / ++total) | 0 : crashed;
+
       // show the crash
       if (test.state === STATE_FAILED) {
         plane = color('plane crash', '✈');
+
         crashed = col;
       }
 
       // render landing strip
       stream.write('\u001b[' + (width + 1) + 'D\u001b[2A');
+
       stream.write(runway());
+
       stream.write('\n  ');
+
       stream.write(color('runway', Array(col).join('⋅')));
+
       stream.write(plane);
+
       stream.write(color('runway', Array(width - col).join('⋅') + '\n'));
+
       stream.write(runway());
+
       stream.write('\u001b[0m');
     });
 
     runner.once(EVENT_RUN_END, function () {
       cursor.show();
+
       process.stdout.write('\n');
+
       self.epilogue();
     });
 
     // if cursor is hidden when we ctrl-C, then it will remain hidden unless...
     process.once('SIGINT', function () {
       cursor.show();
+
       nextTick$1(function () {
         process.kill(process.pid, 'SIGINT');
       });
@@ -18207,10 +21069,15 @@
    */
 
   var Base = base$1.exports;
+
   var constants = runner.constants;
+
   var EVENT_TEST_PASS = constants.EVENT_TEST_PASS;
+
   var EVENT_TEST_FAIL = constants.EVENT_TEST_FAIL;
+
   var EVENT_RUN_BEGIN = constants.EVENT_RUN_BEGIN;
+
   var EVENT_RUN_END = constants.EVENT_RUN_END;
 
   /**
@@ -18233,6 +21100,7 @@
     Base.call(this, runner, options);
 
     var self = this;
+
     var total = runner.total;
 
     runner.once(EVENT_RUN_BEGIN, function () {
@@ -18245,8 +21113,11 @@
 
     runner.on(EVENT_TEST_FAIL, function (test, err) {
       test = clean(test);
+
       test.err = err.message;
+
       test.stack = err.stack || null;
+
       writeEvent(['fail', test]);
     });
 
@@ -18280,12 +21151,12 @@
    */
   function clean(test) {
     return {
-      title: test.title,
-      fullTitle: test.fullTitle(),
-      file: test.file,
-      duration: test.duration,
       currentRetry: test.currentRetry(),
-      speed: test.speed
+      duration: test.duration,
+      file: test.file,
+      fullTitle: test.fullTitle(),
+      speed: test.speed,
+      title: test.title
     };
   }
 
@@ -18297,26 +21168,42 @@
   // Alias exports to a their normalized format Mocha#reporter to prevent a need
   // for dynamic (try/catch) requires, which Browserify doesn't handle.
   exports.Base = exports.base = base$1.exports;
+
   exports.Dot = exports.dot = dot.exports;
+
   exports.Doc = exports.doc = doc.exports;
+
   exports.TAP = exports.tap = tap.exports;
+
   exports.JSON = exports.json = json.exports;
+
   exports.HTML = exports.html = html.exports;
+
   exports.List = exports.list = list.exports;
+
   exports.Min = exports.min = min.exports;
+
   exports.Spec = exports.spec = spec.exports;
+
   exports.Nyan = exports.nyan = nyan.exports;
+
   exports.XUnit = exports.xunit = xunit.exports;
+
   exports.Markdown = exports.markdown = markdown.exports;
+
   exports.Progress = exports.progress = progress.exports;
+
   exports.Landing = exports.landing = landing.exports;
+
   exports.JSONStream = exports['json-stream'] = jsonStream.exports;
   }(reporters));
 
   var diff = true;
   var extension = [
   	"js",
+
   	"cjs",
+
   	"mjs"
   ];
   var reporter = "spec";
@@ -18380,11 +21267,11 @@
      * @type StatsCollector
      */
     var stats = {
-      suites: 0,
-      tests: 0,
+      failures: 0,
       passes: 0,
       pending: 0,
-      failures: 0
+      suites: 0,
+      tests: 0
     };
 
     if (!runner) {
@@ -18396,23 +21283,30 @@
     runner.once(EVENT_RUN_BEGIN, function () {
       stats.start = new Date$2();
     });
+
     runner.on(EVENT_SUITE_BEGIN, function (suite) {
       suite.root || stats.suites++;
     });
+
     runner.on(EVENT_TEST_PASS, function () {
       stats.passes++;
     });
+
     runner.on(EVENT_TEST_FAIL, function () {
       stats.failures++;
     });
+
     runner.on(EVENT_TEST_PENDING, function () {
       stats.pending++;
     });
+
     runner.on(EVENT_TEST_END, function () {
       stats.tests++;
     });
+
     runner.once(EVENT_RUN_END, function () {
       stats.end = new Date$2();
+
       stats.duration = stats.end - stats.start;
     });
   }
@@ -18448,12 +21342,17 @@
         'Test argument "title" should be a string. Received type "' +
           typeof title +
           '"',
+
         'title',
+
         'string'
       );
     }
+
     this.type = 'test';
+
     Runnable.call(this, title, fn);
+
     this.reset();
   }
 
@@ -18467,7 +21366,9 @@
    */
   Test$4.prototype.reset = function () {
     Runnable.prototype.reset.call(this);
+
     this.pending = !this.fn;
+
     delete this.state;
   };
 
@@ -18480,6 +21381,7 @@
     if (!arguments.length) {
       return this._retriedTest;
     }
+
     this._retriedTest = n;
   };
 
@@ -18494,15 +21396,25 @@
 
   Test$4.prototype.clone = function () {
     var test = new Test$4(this.title, this.fn);
+
     test.timeout(this.timeout());
+
     test.slow(this.slow());
+
     test.retries(this.retries());
+
     test.currentRetry(this.currentRetry());
+
     test.retriedTest(this.retriedTest() || this);
+
     test.globals(this.globals());
+
     test.parent = this.parent;
+
     test.file = this.file;
+
     test.ctx = this.ctx;
+
     return test;
   };
 
@@ -18574,16 +21486,23 @@
 
     return {
       /**
-       * This is only present if flag --delay is passed into Mocha. It triggers
-       * root suite execution.
+       * Execute after running tests.
        *
-       * @param {Suite} suite The root suite.
-       * @return {Function} A function which runs the root suite
+       * @param {string} name
+       * @param {Function} fn
        */
-      runWithSuite: function runWithSuite(suite) {
-        return function run() {
-          suite.run();
-        };
+      after: function (name, fn) {
+        suites[0].afterAll(name, fn);
+      },
+
+      /**
+       * Execute after each test case.
+       *
+       * @param {string} name
+       * @param {Function} fn
+       */
+      afterEach: function (name, fn) {
+        suites[0].afterEach(name, fn);
       },
 
       /**
@@ -18597,16 +21516,6 @@
       },
 
       /**
-       * Execute after running tests.
-       *
-       * @param {string} name
-       * @param {Function} fn
-       */
-      after: function (name, fn) {
-        suites[0].afterAll(name, fn);
-      },
-
-      /**
        * Execute before each test case.
        *
        * @param {string} name
@@ -18617,43 +21526,19 @@
       },
 
       /**
-       * Execute after each test case.
+       * This is only present if flag --delay is passed into Mocha. It triggers
+       * root suite execution.
        *
-       * @param {string} name
-       * @param {Function} fn
+       * @param {Suite} suite The root suite.
+       * @return {Function} A function which runs the root suite
        */
-      afterEach: function (name, fn) {
-        suites[0].afterEach(name, fn);
+      runWithSuite: function runWithSuite(suite) {
+        return function run() {
+          suite.run();
+        };
       },
 
       suite: {
-        /**
-         * Create an exclusive Suite; convenience function
-         * See docstring for create() below.
-         *
-         * @param {Object} opts
-         * @returns {Suite}
-         */
-        only: function only(opts) {
-          if (mocha.options.forbidOnly) {
-            throw createForbiddenExclusivityError(mocha);
-          }
-          opts.isOnly = true;
-          return this.create(opts);
-        },
-
-        /**
-         * Create a Suite, but skip it; convenience function
-         * See docstring for create() below.
-         *
-         * @param {Object} opts
-         * @returns {Suite}
-         */
-        skip: function skip(opts) {
-          opts.pending = true;
-          return this.create(opts);
-        },
-
         /**
          * Creates a suite.
          *
@@ -18667,12 +21552,17 @@
          */
         create: function create(opts) {
           var suite = Suite$1.create(suites[0], opts.title);
+
           suite.pending = Boolean(opts.pending);
+
           suite.file = opts.file;
+
           suites.unshift(suite);
+
           if (opts.isOnly) {
             suite.markOnly();
           }
+
           if (
             suite.pending &&
             mocha.options.forbidPending &&
@@ -18680,8 +21570,10 @@
           ) {
             throw createUnsupportedError('Pending test forbidden');
           }
+
           if (typeof opts.fn === 'function') {
             opts.fn.call(suite);
+
             suites.shift();
           } else if (typeof opts.fn === 'undefined' && !suite.pending) {
             throw createMissingArgumentError(
@@ -18689,7 +21581,9 @@
                 suite.fullTitle() +
                 '" was defined but no callback was supplied. ' +
                 'Supply a callback or explicitly skip the suite.',
+
               'callback',
+
               'function'
             );
           } else if (!opts.fn && suite.pending) {
@@ -18697,6 +21591,36 @@
           }
 
           return suite;
+        },
+
+        /**
+         * Create an exclusive Suite; convenience function
+         * See docstring for create() below.
+         *
+         * @param {Object} opts
+         * @returns {Suite}
+         */
+        only: function only(opts) {
+          if (mocha.options.forbidOnly) {
+            throw createForbiddenExclusivityError(mocha);
+          }
+
+          opts.isOnly = true;
+
+          return this.create(opts);
+        },
+
+        /**
+         * Create a Suite, but skip it; convenience function
+         * See docstring for create() below.
+         *
+         * @param {Object} opts
+         * @returns {Suite}
+         */
+        skip: function skip(opts) {
+          opts.pending = true;
+
+          return this.create(opts);
         }
       },
 
@@ -18712,7 +21636,9 @@
           if (mocha.options.forbidOnly) {
             throw createForbiddenExclusivityError(mocha);
           }
+
           test.markOnly();
+
           return test;
         },
 
@@ -18756,10 +21682,15 @@
       var common$1 = common(suites, context, mocha);
 
       context.before = common$1.before;
+
       context.after = common$1.after;
+
       context.beforeEach = common$1.beforeEach;
+
       context.afterEach = common$1.afterEach;
+
       context.run = mocha.options.delay && common$1.runWithSuite(suite);
+
       /**
        * Describe a "suite" with the given `title`
        * and callback `fn` containing nested suites
@@ -18768,9 +21699,9 @@
 
       context.describe = context.context = function (title, fn) {
         return common$1.suite.create({
-          title,
           file,
-          fn
+          fn,
+          title
         });
       };
 
@@ -18783,9 +21714,9 @@
         context.describe.skip =
           function (title, fn) {
             return common$1.suite.skip({
-              title,
               file,
-              fn
+              fn,
+              title
             });
           };
 
@@ -18795,9 +21726,9 @@
 
       context.describe.only = function (title, fn) {
         return common$1.suite.only({
-          title,
           file,
-          fn
+          fn,
+          title
         });
       };
 
@@ -18809,12 +21740,17 @@
 
       context.it = context.specify = function (title, fn) {
         var suite = suites[0];
+
         if (suite.isPending()) {
           fn = null;
         }
+
         var test = new Test$3(title, fn);
+
         test.file = file;
+
         suite.addTest(test);
+
         return test;
       };
 
@@ -18879,9 +21815,13 @@
       var common$1 = common(suites, context, mocha);
 
       context.setup = common$1.beforeEach;
+
       context.teardown = common$1.afterEach;
+
       context.suiteSetup = common$1.before;
+
       context.suiteTeardown = common$1.after;
+
       context.run = mocha.options.delay && common$1.runWithSuite(suite);
 
       /**
@@ -18890,9 +21830,9 @@
        */
       context.suite = function (title, fn) {
         return common$1.suite.create({
-          title,
           file,
-          fn
+          fn,
+          title
         });
       };
 
@@ -18901,9 +21841,9 @@
        */
       context.suite.skip = function (title, fn) {
         return common$1.suite.skip({
-          title,
           file,
-          fn
+          fn,
+          title
         });
       };
 
@@ -18912,9 +21852,9 @@
        */
       context.suite.only = function (title, fn) {
         return common$1.suite.only({
-          title,
           file,
-          fn
+          fn,
+          title
         });
       };
 
@@ -18924,12 +21864,17 @@
        */
       context.test = function (title, fn) {
         var suite = suites[0];
+
         if (suite.isPending()) {
           fn = null;
         }
+
         var test = new Test$2(title, fn);
+
         test.file = file;
+
         suite.addTest(test);
+
         return test;
       };
 
@@ -18986,10 +21931,15 @@
       var common$1 = common(suites, context, mocha);
 
       context.before = common$1.before;
+
       context.after = common$1.after;
+
       context.beforeEach = common$1.beforeEach;
+
       context.afterEach = common$1.afterEach;
+
       context.run = mocha.options.delay && common$1.runWithSuite(suite);
+
       /**
        * Describe a "suite" with the given `title`.
        */
@@ -18998,10 +21948,11 @@
         if (suites.length > 1) {
           suites.shift();
         }
+
         return common$1.suite.create({
-          title,
           file,
-          fn: false
+          fn: false,
+          title
         });
       };
 
@@ -19013,10 +21964,11 @@
         if (suites.length > 1) {
           suites.shift();
         }
+
         return common$1.suite.only({
-          title,
           file,
-          fn: false
+          fn: false,
+          title
         });
       };
 
@@ -19028,8 +21980,11 @@
 
       context.test = function (title, fn) {
         var test = new Test$1(title, fn);
+
         test.file = file;
+
         suites[0].addTest(test);
+
         return test;
       };
 
@@ -19076,31 +22031,46 @@
 
     function visit(obj, file) {
       var suite;
+
       for (var key in obj) {
         if (typeof obj[key] === 'function') {
           var fn = obj[key];
+
           switch (key) {
             case 'before':
               suites[0].beforeAll(fn);
+
               break;
+
             case 'after':
               suites[0].afterAll(fn);
+
               break;
+
             case 'beforeEach':
               suites[0].beforeEach(fn);
+
               break;
+
             case 'afterEach':
               suites[0].afterEach(fn);
+
               break;
+
             default:
               var test = new Test(key, fn);
+
               test.file = file;
+
               suites[0].addTest(test);
           }
         } else {
           suite = Suite.create(suites[0], key);
+
           suites.unshift(suite);
+
           visit(obj[key], file);
+
           suites.shift();
         }
       }
@@ -19141,7 +22111,9 @@
     if (!arguments.length) {
       return this._runnable;
     }
+
     this.test = this._runnable = runnable;
+
     return this;
   };
 
@@ -19156,7 +22128,9 @@
     if (!arguments.length) {
       return this.runnable().timeout();
     }
+
     this.runnable().timeout(ms);
+
     return this;
   };
 
@@ -19171,7 +22145,9 @@
     if (!arguments.length) {
       return this.runnable().slow();
     }
+
     this.runnable().slow(ms);
+
     return this;
   };
 
@@ -19196,7 +22172,9 @@
     if (!arguments.length) {
       return this.runnable().retries();
     }
+
     this.runnable().retries(n);
+
     return this;
   };
 
@@ -19205,10 +22183,10 @@
   var homepage = "https://mochajs.org/";
   var notifyLogo = "https://ibin.co/4QuRuGjXvl36.png";
   var require$$17 = {
-  	name: name,
-  	version: version,
   	homepage: homepage,
-  	notifyLogo: notifyLogo
+  	name: name,
+  	notifyLogo: notifyLogo,
+  	version: version
   };
 
   (function (module, exports) {
@@ -19220,13 +22198,21 @@
    */
 
   var escapeRe = escapeStringRegexp;
+
   var path = require$$1;
+
   var builtinReporters = reporters;
+
   var utils = utils$3;
+
   var mocharc = require$$4;
+
   var Suite = suite.exports;
+
   var esmUtils = require$$18;
+
   var createStatsCollector = statsCollector;
+
   const {
     createInvalidReporterError,
     createInvalidInterfaceError,
@@ -19234,8 +22220,10 @@
     createMochaInstanceAlreadyRunningError,
     createUnsupportedError
   } = errors$2;
+
   const {EVENT_FILE_PRE_REQUIRE, EVENT_FILE_POST_REQUIRE, EVENT_FILE_REQUIRE} =
     Suite.constants;
+
   var debug = browser.exports('mocha:mocha');
 
   exports = module.exports = Mocha;
@@ -19247,15 +22235,15 @@
    */
   var mochaStates = utils.defineConstants({
     /**
+     * Mocha instance is disposed and can no longer be used.
+     * @private
+     */
+    DISPOSED: 'disposed',
+    /**
      * Initial state of the mocha instance
      * @private
      */
     INIT: 'init',
-    /**
-     * Mocha instance is running tests
-     * @private
-     */
-    RUNNING: 'running',
     /**
      * Mocha instance is done running tests and references to test functions and hooks are cleaned.
      * You can reset this state by unloading the test files.
@@ -19263,10 +22251,10 @@
      */
     REFERENCES_CLEANED: 'referencesCleaned',
     /**
-     * Mocha instance is disposed and can no longer be used.
+     * Mocha instance is running tests
      * @private
      */
-    DISPOSED: 'disposed'
+    RUNNING: 'running'
   });
 
   /**
@@ -19275,6 +22263,7 @@
 
   if (!utils.isBrowser() && typeof module.paths !== 'undefined') {
     var cwd = utils.cwd();
+
     module.paths.push(cwd, path.join(cwd, 'node_modules'));
   }
 
@@ -19284,74 +22273,105 @@
    */
 
   exports.utils = utils;
+
   exports.interfaces = interfaces;
+
   /**
    * @public
    * @memberof Mocha
    */
   exports.reporters = builtinReporters;
+
   exports.Runnable = runnable;
+
   exports.Context = context;
+
   /**
    *
    * @memberof Mocha
    */
   exports.Runner = runner;
+
   exports.Suite = Suite;
+
   exports.Hook = hook;
+
   exports.Test = test;
 
   let currentContext;
+
   exports.afterEach = function (...args) {
     return (currentContext.afterEach || currentContext.teardown).apply(
       this,
+
       args
     );
   };
+
   exports.after = function (...args) {
     return (currentContext.after || currentContext.suiteTeardown).apply(
       this,
+
       args
     );
   };
+
   exports.beforeEach = function (...args) {
     return (currentContext.beforeEach || currentContext.setup).apply(this, args);
   };
+
   exports.before = function (...args) {
     return (currentContext.before || currentContext.suiteSetup).apply(this, args);
   };
+
   exports.describe = function (...args) {
     return (currentContext.describe || currentContext.suite).apply(this, args);
   };
+
   exports.describe.only = function (...args) {
     return (currentContext.describe || currentContext.suite).only.apply(
       this,
+
       args
     );
   };
+
   exports.describe.skip = function (...args) {
     return (currentContext.describe || currentContext.suite).skip.apply(
       this,
+
       args
     );
   };
+
   exports.it = function (...args) {
     return (currentContext.it || currentContext.test).apply(this, args);
   };
+
   exports.it.only = function (...args) {
     return (currentContext.it || currentContext.test).only.apply(this, args);
   };
+
   exports.it.skip = function (...args) {
     return (currentContext.it || currentContext.test).skip.apply(this, args);
   };
+
   exports.xdescribe = exports.describe.skip;
+
   exports.xit = exports.it.skip;
+
   exports.setup = exports.beforeEach;
+
   exports.suiteSetup = exports.before;
+
   exports.suiteTeardown = exports.after;
+
   exports.suite = exports.describe;
+
   exports.teardown = exports.afterEach;
+
   exports.test = exports.it;
+
   exports.run = function (...args) {
     return currentContext.run.apply(this, args);
   };
@@ -19395,11 +22415,16 @@
    */
   function Mocha(options = {}) {
     options = {...mocharc, ...options};
+
     this.files = [];
+
     this.options = options;
+
     // root suite
     this.suite = new exports.Suite('', new exports.Context(), true);
+
     this._cleanReferencesAfterRun = true;
+
     this._state = mochaStates.INIT;
 
     this.grep(options.grep)
@@ -19407,6 +22432,7 @@
       .ui(options.ui)
       .reporter(
         options.reporter,
+
         options.reporterOption || options.reporterOptions // for backwards compatibility
       )
       .slow(options.slow)
@@ -19482,6 +22508,7 @@
       (typeof options.jobs === 'undefined' || options.jobs > 1)
     ) {
       debug('attempting to enable parallel mode');
+
       this.parallelMode(true);
     }
   }
@@ -19497,6 +22524,7 @@
    */
   Mocha.prototype.bail = function (bail) {
     this.suite.bail(bail !== false);
+
     return this;
   };
 
@@ -19515,6 +22543,7 @@
    */
   Mocha.prototype.addFile = function (file) {
     this.files.push(file);
+
     return this;
   };
 
@@ -19539,21 +22568,27 @@
       this._reporter = reporterName;
     } else {
       reporterName = reporterName || 'spec';
+
       var reporter;
+
       // Try to load a built-in reporter.
       if (builtinReporters[reporterName]) {
         reporter = builtinReporters[reporterName];
       }
+
       // Try to load reporters from process.cwd() and node_modules
       if (!reporter) {
         let foundReporter;
+
         try {
           foundReporter = require.resolve(reporterName);
+
           reporter = commonjsRequire(foundReporter);
         } catch (err) {
           if (foundReporter) {
             throw createInvalidReporterError(err.message, foundReporter);
           }
+
           // Try to load reporters from a cwd-relative path
           try {
             reporter = commonjsRequire(path.resolve(reporterName));
@@ -19562,11 +22597,15 @@
           }
         }
       }
+
       this._reporter = reporter;
     }
+
     this.options.reporterOption = reporterOptions;
+
     // alias option name is used in built-in reporters xunit/tap/progress
     this.options.reporterOptions = reporterOptions;
+
     return this;
   };
 
@@ -19583,11 +22622,14 @@
    */
   Mocha.prototype.ui = function (ui) {
     var bindInterface;
+
     if (typeof ui === 'function') {
       bindInterface = ui;
     } else {
       ui = ui || 'bdd';
+
       bindInterface = exports.interfaces[ui];
+
       if (!bindInterface) {
         try {
           bindInterface = commonjsRequire(ui);
@@ -19596,6 +22638,7 @@
         }
       }
     }
+
     bindInterface(this.suite);
 
     this.suite.on(EVENT_FILE_PRE_REQUIRE, function (context) {
@@ -19622,13 +22665,19 @@
    */
   Mocha.prototype.loadFiles = function (fn) {
     var self = this;
+
     var suite = this.suite;
+
     this.files.forEach(function (file) {
       file = path.resolve(file);
+
       suite.emit(EVENT_FILE_PRE_REQUIRE, commonjsGlobal, file, self);
+
       suite.emit(EVENT_FILE_REQUIRE, commonjsRequire(file), file, self);
+
       suite.emit(EVENT_FILE_POST_REQUIRE, commonjsGlobal, file, self);
     });
+
     fn && fn();
   };
 
@@ -19656,18 +22705,24 @@
    */
   Mocha.prototype.loadFilesAsync = function ({esmDecorator} = {}) {
     var self = this;
+
     var suite = this.suite;
+
     this.lazyLoadFiles(true);
 
     return esmUtils.loadFilesAsync(
       this.files,
+
       function (file) {
         suite.emit(EVENT_FILE_PRE_REQUIRE, commonjsGlobal, file, self);
       },
+
       function (file, resultModule) {
         suite.emit(EVENT_FILE_REQUIRE, resultModule, file, self);
+
         suite.emit(EVENT_FILE_POST_REQUIRE, commonjsGlobal, file, self);
       },
+
       esmDecorator
     );
   };
@@ -19686,6 +22741,7 @@
         'unloadFile() is only supported in a Node.js environment'
       );
     }
+
     return require$$18.unloadFile(file);
   };
 
@@ -19708,7 +22764,9 @@
     if (this._state === mochaStates.DISPOSED) {
       throw createMochaInstanceAlreadyDisposedError(
         'Mocha instance is already disposed, it cannot be used again.',
+
         this._cleanReferencesAfterRun,
+
         this
       );
     }
@@ -19716,7 +22774,9 @@
     this.files.forEach(function (file) {
       Mocha.unloadFile(file);
     });
+
     this._state = mochaStates.INIT;
+
     return this;
   };
 
@@ -19737,6 +22797,7 @@
     if (!str) {
       return this;
     }
+
     return this.grep(new RegExp(escapeRe(str)));
   };
 
@@ -19778,10 +22839,12 @@
     if (utils.isString(re)) {
       // extract args if it's regex-like, i.e: [string, pattern, flag]
       var arg = re.match(/^\/(.*)\/([gimy]{0,4})$|.*/);
+
       this.options.grep = new RegExp(arg[1] || arg[0], arg[2]);
     } else {
       this.options.grep = re;
     }
+
     return this;
   };
 
@@ -19799,6 +22862,7 @@
    */
   Mocha.prototype.invert = function () {
     this.options.invert = true;
+
     return this;
   };
 
@@ -19813,6 +22877,7 @@
    */
   Mocha.prototype.checkLeaks = function (checkLeaks) {
     this.options.checkLeaks = checkLeaks !== false;
+
     return this;
   };
 
@@ -19828,6 +22893,7 @@
    */
   Mocha.prototype.cleanReferencesAfterRun = function (cleanReferencesAfterRun) {
     this._cleanReferencesAfterRun = cleanReferencesAfterRun !== false;
+
     return this;
   };
 
@@ -19842,9 +22908,13 @@
         'Cannot dispose while the mocha instance is still running tests.'
       );
     }
+
     this.unloadFiles();
+
     this._previousRunner && this._previousRunner.dispose();
+
     this.suite.dispose();
+
     this._state = mochaStates.DISPOSED;
   };
 
@@ -19859,6 +22929,7 @@
    */
   Mocha.prototype.fullTrace = function (fullTrace) {
     this.options.fullTrace = fullTrace !== false;
+
     return this;
   };
 
@@ -19883,8 +22954,10 @@
       .filter(function (elt, idx, arr) {
         return arr.indexOf(elt) === idx;
       });
+
     return this;
   };
+
   // for backwards compatibility, 'globals' is an alias of 'global'
   Mocha.prototype.globals = Mocha.prototype.global;
 
@@ -19899,6 +22972,7 @@
    */
   Mocha.prototype.color = function (color) {
     this.options.color = color !== false;
+
     return this;
   };
 
@@ -19914,6 +22988,7 @@
    */
   Mocha.prototype.inlineDiffs = function (inlineDiffs) {
     this.options.inlineDiffs = inlineDiffs !== false;
+
     return this;
   };
 
@@ -19928,6 +23003,7 @@
    */
   Mocha.prototype.diff = function (diff) {
     this.options.diff = diff !== false;
+
     return this;
   };
 
@@ -19956,6 +23032,7 @@
    */
   Mocha.prototype.timeout = function (msecs) {
     this.suite.timeout(msecs);
+
     return this;
   };
 
@@ -19975,6 +23052,7 @@
    */
   Mocha.prototype.retries = function (retry) {
     this.suite.retries(retry);
+
     return this;
   };
 
@@ -19997,6 +23075,7 @@
    */
   Mocha.prototype.slow = function (msecs) {
     this.suite.slow(msecs);
+
     return this;
   };
 
@@ -20011,6 +23090,7 @@
    */
   Mocha.prototype.asyncOnly = function (asyncOnly) {
     this.options.asyncOnly = asyncOnly !== false;
+
     return this;
   };
 
@@ -20023,6 +23103,7 @@
    */
   Mocha.prototype.noHighlighting = function () {
     this.options.noHighlighting = true;
+
     return this;
   };
 
@@ -20037,6 +23118,7 @@
    */
   Mocha.prototype.allowUncaught = function (allowUncaught) {
     this.options.allowUncaught = allowUncaught !== false;
+
     return this;
   };
 
@@ -20054,6 +23136,7 @@
    */
   Mocha.prototype.delay = function delay() {
     this.options.delay = true;
+
     return this;
   };
 
@@ -20068,6 +23151,7 @@
    */
   Mocha.prototype.dryRun = function (dryRun) {
     this.options.dryRun = dryRun !== false;
+
     return this;
   };
 
@@ -20082,6 +23166,7 @@
    */
   Mocha.prototype.failZero = function (failZero) {
     this.options.failZero = failZero !== false;
+
     return this;
   };
 
@@ -20096,6 +23181,7 @@
    */
   Mocha.prototype.passOnFailingTestSuite = function(passOnFailingTestSuite) {
     this.options.passOnFailingTestSuite = passOnFailingTestSuite === true;
+
     return this;
   };
 
@@ -20110,6 +23196,7 @@
    */
   Mocha.prototype.forbidOnly = function (forbidOnly) {
     this.options.forbidOnly = forbidOnly !== false;
+
     return this;
   };
 
@@ -20124,6 +23211,7 @@
    */
   Mocha.prototype.forbidPending = function (forbidPending) {
     this.options.forbidPending = forbidPending !== false;
+
     return this;
   };
 
@@ -20135,16 +23223,20 @@
     if (this._state === mochaStates.RUNNING) {
       throw createMochaInstanceAlreadyRunningError(
         'Mocha instance is currently running tests, cannot start a next test run until this one is done',
+
         this
       );
     }
+
     if (
       this._state === mochaStates.DISPOSED ||
       this._state === mochaStates.REFERENCES_CLEANED
     ) {
       throw createMochaInstanceAlreadyDisposedError(
         'Mocha instance is already disposed, cannot start a new test run. Please create a new mocha instance. Be sure to set disable `cleanReferencesAfterRun` when you want to reuse the same mocha instance for multiple test runs.',
+
         this._cleanReferencesAfterRun,
+
         this
       );
     }
@@ -20158,9 +23250,9 @@
    * @readonly
    */
   Object.defineProperty(Mocha.prototype, 'version', {
-    value: require$$17.version,
     configurable: false,
     enumerable: true,
+    value: require$$17.version,
     writable: false
   });
 
@@ -20192,49 +23284,73 @@
    */
   Mocha.prototype.run = function (fn) {
     this._guardRunningStateTransition();
+
     this._state = mochaStates.RUNNING;
+
     if (this._previousRunner) {
       this._previousRunner.dispose();
+
       this.suite.reset();
     }
+
     if (this.files.length && !this._lazyLoadFiles) {
       this.loadFiles();
     }
+
     var suite = this.suite;
+
     var options = this.options;
+
     options.files = this.files;
+
     const runner = new this._runnerClass(suite, {
       cleanReferencesAfterRun: this._cleanReferencesAfterRun,
       delay: options.delay,
       dryRun: options.dryRun,
       failZero: options.failZero
     });
+
     createStatsCollector(runner);
+
     var reporter = new this._reporter(runner, options);
+
     runner.checkLeaks = options.checkLeaks === true;
+
     runner.fullStackTrace = options.fullTrace;
+
     runner.asyncOnly = options.asyncOnly;
+
     runner.allowUncaught = options.allowUncaught;
+
     runner.forbidOnly = options.forbidOnly;
+
     runner.forbidPending = options.forbidPending;
+
     if (options.grep) {
       runner.grep(options.grep, options.invert);
     }
+
     if (options.global) {
       runner.globals(options.global);
     }
+
     if (options.color !== undefined) {
       exports.reporters.Base.useColors = options.color;
     }
+
     exports.reporters.Base.inlineDiffs = options.inlineDiffs;
+
     exports.reporters.Base.hideDiff = !options.diff;
 
     const done = failures => {
       this._previousRunner = runner;
+
       this._state = this._cleanReferencesAfterRun
         ? mochaStates.REFERENCES_CLEANED
         : mochaStates.INIT;
+
       fn = fn || utils.noop;
+
       if (typeof reporter.done === 'function') {
         reporter.done(failures, fn);
       } else {
@@ -20245,15 +23361,20 @@
     const runAsync = async runner => {
       const context =
         this.options.enableGlobalSetup && this.hasGlobalSetupFixtures()
+
           ? await this.runGlobalSetup(runner)
+
           : {};
+
       const failureCount = await runner.runAsync({
         files: this.files,
         options
       });
+
       if (this.options.enableGlobalTeardown && this.hasGlobalTeardownFixtures()) {
         await this.runGlobalTeardown(runner, {context});
       }
+
       return failureCount;
     };
 
@@ -20279,21 +23400,29 @@
     afterEach = []
   } = {}) {
     beforeAll = utils.castArray(beforeAll);
+
     beforeEach = utils.castArray(beforeEach);
+
     afterAll = utils.castArray(afterAll);
+
     afterEach = utils.castArray(afterEach);
+
     beforeAll.forEach(hook => {
       this.suite.beforeAll(hook);
     });
+
     beforeEach.forEach(hook => {
       this.suite.beforeEach(hook);
     });
+
     afterAll.forEach(hook => {
       this.suite.afterAll(hook);
     });
+
     afterEach.forEach(hook => {
       this.suite.afterEach(hook);
     });
+
     return this;
   };
 
@@ -20316,7 +23445,9 @@
     if (utils.isBrowser()) {
       throw createUnsupportedError('parallel mode is only supported in Node.js');
     }
+
     const parallel = Boolean(enable);
+
     if (
       parallel === this.options.parallel &&
       this._lazyLoadFiles &&
@@ -20324,11 +23455,13 @@
     ) {
       return this;
     }
+
     if (this._state !== mochaStates.INIT) {
       throw createUnsupportedError(
         'cannot change parallel mode after having called run()'
       );
     }
+
     this.options.parallel = parallel;
 
     // swap Runner class
@@ -20353,7 +23486,9 @@
    */
   Mocha.prototype.lazyLoadFiles = function lazyLoadFiles(enable) {
     this._lazyLoadFiles = enable === true;
+
     debug('set lazy load to %s', enable);
+
     return this;
   };
 
@@ -20368,8 +23503,11 @@
    */
   Mocha.prototype.globalSetup = function globalSetup(setupFns = []) {
     setupFns = utils.castArray(setupFns);
+
     this.options.globalSetup = setupFns;
+
     debug('configured %d global setup functions', setupFns.length);
+
     return this;
   };
 
@@ -20384,8 +23522,11 @@
    */
   Mocha.prototype.globalTeardown = function globalTeardown(teardownFns = []) {
     teardownFns = utils.castArray(teardownFns);
+
     this.options.globalTeardown = teardownFns;
+
     debug('configured %d global teardown functions', teardownFns.length);
+
     return this;
   };
 
@@ -20401,11 +23542,15 @@
    */
   Mocha.prototype.runGlobalSetup = async function runGlobalSetup(context = {}) {
     const {globalSetup} = this.options;
+
     if (globalSetup && globalSetup.length) {
       debug('run(): global setup starting');
+
       await this._runGlobalFixtures(globalSetup, context);
+
       debug('run(): global setup complete');
     }
+
     return context;
   };
 
@@ -20423,11 +23568,15 @@
     context = {}
   ) {
     const {globalTeardown} = this.options;
+
     if (globalTeardown && globalTeardown.length) {
       debug('run(): global teardown starting');
+
       await this._runGlobalFixtures(globalTeardown, context);
     }
+
     debug('run(): global teardown complete');
+
     return context;
   };
 
@@ -20440,11 +23589,13 @@
    */
   Mocha.prototype._runGlobalFixtures = async function _runGlobalFixtures(
     fixtureFns = [],
+
     context = {}
   ) {
     for await (const fixtureFn of fixtureFns) {
       await fixtureFn.call(context);
     }
+
     return context;
   };
 
@@ -20458,6 +23609,7 @@
    */
   Mocha.prototype.enableGlobalSetup = function enableGlobalSetup(enabled = true) {
     this.options.enableGlobalSetup = Boolean(enabled);
+
     return this;
   };
 
@@ -20473,6 +23625,7 @@
     enabled = true
   ) {
     this.options.enableGlobalTeardown = Boolean(enabled);
+
     return this;
   };
 
@@ -20592,7 +23745,9 @@
       } else {
         commonjsGlobal.onerror = function () {};
       }
+
       var i = uncaughtExceptionHandlers.indexOf(fn);
+
       if (i !== -1) {
         uncaughtExceptionHandlers.splice(i, 1);
       }
@@ -20607,6 +23762,7 @@
     if (name === 'uncaughtException') {
       return uncaughtExceptionHandlers.length;
     }
+
     return 0;
   };
 
@@ -20618,8 +23774,10 @@
     if (e === 'uncaughtException') {
       commonjsGlobal.onerror = function (msg, url, line, col, err) {
         fn(err || new Error(msg + ' (' + url + ':' + line + ':' + col + ')'));
+
         return !mocha.options.allowUncaught;
       };
+
       uncaughtExceptionHandlers.push(fn);
     }
   };
@@ -20628,6 +23786,7 @@
     if (e === 'uncaughtException') {
       return uncaughtExceptionHandlers;
     }
+
     return [];
   };
 
@@ -20641,9 +23800,11 @@
 
   function timeslice() {
     var immediateStart = new Date$1().getTime();
+
     while (immediateQueue.length && new Date$1().getTime() - immediateStart < 100) {
       immediateQueue.shift()();
     }
+
     if (immediateQueue.length) {
       immediateTimeout = setTimeout$1(timeslice, 0);
     } else {
@@ -20657,6 +23818,7 @@
 
   Mocha.Runner.immediately = function (callback) {
     immediateQueue.push(callback);
+
     if (!immediateTimeout) {
       immediateTimeout = setTimeout$1(timeslice, 0);
     }
@@ -20671,6 +23833,7 @@
     uncaughtExceptionHandlers.forEach(function (fn) {
       fn(err);
     });
+
     throw err;
   };
 
@@ -20681,7 +23844,9 @@
 
   mocha.ui = function (ui) {
     Mocha.prototype.ui.call(this, ui);
+
     this.suite.emit('pre-require', commonjsGlobal, null, this);
+
     return this;
   };
 
@@ -20693,10 +23858,13 @@
     if (typeof opts === 'string') {
       opts = {ui: opts};
     }
+
     if (opts.delay === true) {
       this.delay();
     }
+
     var self = this;
+
     Object.keys(opts)
       .filter(function (opt) {
         return opt !== 'delay';
@@ -20706,6 +23874,7 @@
           self[opt](opts[opt]);
         }
       });
+
     return this;
   };
 
@@ -20715,15 +23884,19 @@
 
   mocha.run = function (fn) {
     var options = mocha.options;
+
     mocha.globals('location');
 
     var query = parseQuery(commonjsGlobal.location.search || '');
+
     if (query.grep) {
       mocha.grep(query.grep);
     }
+
     if (query.fgrep) {
       mocha.fgrep(query.fgrep);
     }
+
     if (query.invert) {
       mocha.invert();
     }
@@ -20731,6 +23904,7 @@
     return Mocha.prototype.run.call(mocha, function (err) {
       // The DOM Document is not available in Web Workers.
       var document = commonjsGlobal.document;
+
       if (
         document &&
         document.getElementById('mocha') &&
@@ -20738,6 +23912,7 @@
       ) {
         highlightTags('code');
       }
+
       if (fn) {
         fn(err);
       }
@@ -20762,7 +23937,9 @@
   // prettier-ignore
   [ 
     'describe', 'context', 'it', 'specify',
+
     'xdescribe', 'xcontext', 'xit', 'xspecify',
+
     'before', 'beforeEach', 'afterEach', 'after'
   ].forEach(function(key) {
     mocha[key] = commonjsGlobal[key];
@@ -20773,4 +23950,5 @@
   return browserEntry;
 
 }));
+
 //# sourceMappingURL=mocha.js.map

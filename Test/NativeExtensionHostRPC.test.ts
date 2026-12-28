@@ -47,9 +47,13 @@ const SkyRoot = path.resolve(Here, "..");
 
 const BridgeRoot = path.join(
 	SkyRoot,
+
 	"Source",
+
 	"Function",
+
 	"Sky",
+
 	"Bridge",
 );
 
@@ -120,14 +124,22 @@ describe("native extension-host RPC accessor", () => {
 		const RestRenderer = fs.readFileSync(
 			path.join(
 				SkyRoot,
+
 				"..",
+
 				"Rest",
+
 				"Configuration",
+
 				"Source",
+
 				"Rewrite",
+
 				"Polyfill",
+
 				"IPCRenderer.ts",
 			),
+
 			"utf8",
 		);
 
@@ -141,6 +153,7 @@ describe("native extension-host RPC accessor", () => {
 	it("no longer skips applyEdit, editor edits, task bootstrap, language features or inline completions", () => {
 		for (const Relative of [
 			"InstallEditorAndOutput.ts",
+
 			"InstallTaskService.ts",
 		]) {
 			const Source = Read(Relative);
@@ -162,7 +175,9 @@ describe("native extension-host RPC accessor", () => {
 			'await import("../InstallInlineCompletions.js")',
 		);
 
-		expect(Bridge).toContain('await import("../InstallLanguageFeatures.js")');
+		expect(Bridge).toContain(
+			'await import("../InstallLanguageFeatures.js")',
+		);
 
 		const Operations = Read("InstallEditorOperations.ts");
 
@@ -193,6 +208,7 @@ describe("native extension-host RPC accessor", () => {
 	it("bakes the flag false only when no emitted page can load Wind's preload", () => {
 		const Config = fs.readFileSync(
 			path.join(SkyRoot, "astro.config.ts"),
+
 			"utf8",
 		);
 

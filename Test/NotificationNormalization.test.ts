@@ -29,7 +29,10 @@ describe("shared notification normalization", () => {
 				Message: "Save failed",
 
 				MessageOptions: {
-					source: { identifier: { value: "pub.ext" }, label: "My Ext" },
+					source: {
+						identifier: { value: "pub.ext" },
+						label: "My Ext",
+					},
 
 					useCustom: true,
 				},

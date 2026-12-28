@@ -321,8 +321,7 @@ describe("InstallTaskService bootstrap", () => {
 				config: {
 					args: ["-Command", "echo native"],
 
-					executable:
-						"C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+					executable: "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
 
 					name: "Native: run task",
 

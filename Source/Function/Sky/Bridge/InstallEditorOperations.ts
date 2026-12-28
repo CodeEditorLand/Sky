@@ -749,11 +749,7 @@ export default async (Dependencies: {
 			}
 		}
 
-		if (
-			!Applied &&
-			Model &&
-			typeof Model.applyEdits === "function"
-		) {
+		if (!Applied && Model && typeof Model.applyEdits === "function") {
 			try {
 				Model.applyEdits(Operations);
 

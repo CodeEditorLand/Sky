@@ -74,15 +74,15 @@ export default async (Dependencies: {
 	// service is absent; the shared gate keeps only the latest call per key and
 	// retries it on the next `cel:services-ready` (no polling).
 	const ServiceGate = CreateServiceGate<ServicesProbe>({
+		Events: [SERVICES_READY_EVENT],
+
 		GetServices,
+
+		MaxRetries: 0,
 
 		Ready: () => true,
 
-		Events: [SERVICES_READY_EVENT],
-
 		RetryMs: 0,
-
-		MaxRetries: 0,
 	});
 
 	/** Run one service-backed call now, or queue it for `cel:services-ready`. */

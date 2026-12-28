@@ -34,17 +34,16 @@ import CreateTauriBridge from "./CreateTauriBridge.js";
 import SelectRendererBridge from "./SelectRendererBridge.js";
 
 declare const __LAND_RENDERER_BRIDGE__:
-	| "TauriBridge"
-	| "gRPCBridge"
-	| "BrowserBridge"
-	| undefined;
+	"TauriBridge" | "gRPCBridge" | "BrowserBridge" | undefined;
 
 /** Select the renderer bridge using the baked define when present, else the route at runtime. */
 export default function SelectBakedRendererBridge(): RendererBridge {
 	if (typeof __LAND_RENDERER_BRIDGE__ !== "undefined") {
-		if (__LAND_RENDERER_BRIDGE__ === "gRPCBridge") return CreategRPCBridge();
+		if (__LAND_RENDERER_BRIDGE__ === "gRPCBridge")
+			return CreategRPCBridge();
 
-		if (__LAND_RENDERER_BRIDGE__ === "TauriBridge") return CreateTauriBridge();
+		if (__LAND_RENDERER_BRIDGE__ === "TauriBridge")
+			return CreateTauriBridge();
 
 		if (__LAND_RENDERER_BRIDGE__ === "BrowserBridge")
 			return CreateBrowserBridge();

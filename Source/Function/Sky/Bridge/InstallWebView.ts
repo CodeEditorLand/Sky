@@ -286,8 +286,7 @@ function SerializeWebviewMessageForExt(Message: unknown): {
 			},
 		);
 
-		const Serialized =
-			JSONText === undefined ? null : JSON.parse(JSONText);
+		const Serialized = JSONText === undefined ? null : JSON.parse(JSONText);
 
 		const Buffers: string[] = [];
 
@@ -303,8 +302,7 @@ function SerializeWebviewMessageForExt(Message: unknown): {
 			return {
 				buffers: [],
 
-				message:
-					JSONText === undefined ? null : JSON.parse(JSONText),
+				message: JSONText === undefined ? null : JSON.parse(JSONText),
 			};
 		} catch {
 			return { buffers: [], message: null };

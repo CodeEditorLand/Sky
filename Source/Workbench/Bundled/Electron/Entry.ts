@@ -191,8 +191,7 @@ if (!LandDisabled) {
 const Release = (() => {
 	try {
 		return (
-			typeof import.meta.env === "object" &&
-			import.meta.env.PROD === true
+			typeof import.meta.env === "object" && import.meta.env.PROD === true
 		);
 	} catch {
 		return false;

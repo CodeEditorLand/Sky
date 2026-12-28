@@ -70,9 +70,9 @@ export default (
 
 		Product: Rebase(Manifest.runtime.product),
 
-		Variant: Manifest.variant,
-
 		VSCodeFileRoot,
+
+		Variant: Manifest.variant,
 
 		WorkerBase: Manifest.runtime.workerBase,
 	};

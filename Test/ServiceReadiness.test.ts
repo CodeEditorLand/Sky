@@ -123,11 +123,11 @@ describe("shared service gate", () => {
 		const Gate = CreateServiceGate({
 			GetServices: () => Services,
 
+			MaxRetries: 2,
+
 			Requires: ["Output"],
 
 			RetryMs: 50,
-
-			MaxRetries: 2,
 		});
 
 		const Apply = vi.fn();
@@ -151,11 +151,11 @@ describe("shared service gate", () => {
 		const Never = CreateServiceGate({
 			GetServices: () => Services,
 
+			MaxRetries: 2,
+
 			Requires: ["Missing"],
 
 			RetryMs: 50,
-
-			MaxRetries: 2,
 		});
 
 		Never.WhenReady(Apply);
@@ -273,17 +273,17 @@ describe("shared keyed retry queue", () => {
 		const Resolved = new Set<string>();
 
 		const Queue = CreateKeyedRetryQueue<string>({
+			Events: ["cel:services-ready"],
+
+			MaxRetries: 3,
+
+			RetryMs: 250,
+
 			TryApply: (Key, Value) => {
 				Seen.push(`${Key}:${Value}`);
 
 				return Resolved.has(Key);
 			},
-
-			RetryMs: 250,
-
-			MaxRetries: 3,
-
-			Events: ["cel:services-ready"],
 		});
 
 		Queue.Set("v", "1");

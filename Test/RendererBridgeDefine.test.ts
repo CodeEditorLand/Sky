@@ -42,9 +42,13 @@ const SkyRoot = path.resolve(Here, "..");
 
 const BridgeRoot = path.join(
 	SkyRoot,
+
 	"Source",
+
 	"Function",
+
 	"Sky",
+
 	"Bridge",
 );
 
@@ -113,6 +117,7 @@ describe("baked renderer bridge kind", () => {
 	it("bakes __LAND_RENDERER_BRIDGE__ in astro.config.ts from the shared mapping", () => {
 		const Config = fs.readFileSync(
 			path.join(SkyRoot, "astro.config.ts"),
+
 			"utf8",
 		);
 
@@ -156,9 +161,7 @@ describe("baked renderer bridge kind", () => {
 			'if (__LAND_RENDERER_BRIDGE__ === "TauriBridge") return CreateTauriBridge();',
 		);
 
-		expect(Baked).toContain(
-			'return CreateBrowserBridge();',
-		);
+		expect(Baked).toContain("return CreateBrowserBridge();");
 
 		expect(Baked).toContain("return SelectRendererBridge();");
 

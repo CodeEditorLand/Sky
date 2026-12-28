@@ -43,9 +43,8 @@ try {
 
 		for (const Delay of CheckIntervals) {
 			setTimeout(() => {
-				const HasWorkbench = !!document.querySelector(
-					".monaco-workbench",
-				);
+				const HasWorkbench =
+					!!document.querySelector(".monaco-workbench");
 
 				performance.mark(`land:workbench:check:${Delay}ms`, {
 					detail: { rendered: HasWorkbench },

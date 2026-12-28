@@ -509,13 +509,13 @@ export default async (Dependencies: {
 	};
 
 	const PendingAttach = CreateKeyedRetryQueue<string>({
+		Events: [SERVICES_READY_EVENT],
+
 		TryApply: (ViewID) => {
 			EnsureViewEvents();
 
 			return AttachDataProvider(ViewID);
 		},
-
-		Events: [SERVICES_READY_EVENT],
 	});
 
 	/** Subscribes to workbench view-visibility changes once the service is exposed. */

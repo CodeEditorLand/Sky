@@ -128,10 +128,7 @@ export default async (Dependencies: {
 
 				const IsWindowsPath = /^[a-zA-Z]:[\\/]/.test(Text);
 
-				if (
-					!IsWindowsPath &&
-					/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(Text)
-				) {
+				if (!IsWindowsPath && /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(Text)) {
 					if (typeof URI?.parse === "function") {
 						try {
 							const Parsed = URI.parse(Text);
@@ -181,11 +178,7 @@ export default async (Dependencies: {
 					return null;
 				}
 
-				if (
-					Raw.uri &&
-					typeof Raw.uri === "object" &&
-					Raw.uri !== Raw
-				) {
+				if (Raw.uri && typeof Raw.uri === "object" && Raw.uri !== Raw) {
 					const Inner = HydrateEditURI(Raw.uri);
 
 					if (Inner) return Inner;
@@ -285,9 +278,13 @@ export default async (Dependencies: {
 
 					Candidate = {
 						authority: Match[2] ?? "",
+
 						fragment: Match[5] ?? "",
+
 						path: DecodedPath,
+
 						query: Match[4] ?? "",
+
 						scheme: Match[1],
 					};
 				}
@@ -295,7 +292,9 @@ export default async (Dependencies: {
 
 			if (!Candidate || typeof Candidate !== "object") return null;
 
-			let Scheme = String(Candidate.scheme ?? Candidate._scheme ?? "file");
+			let Scheme = String(
+				Candidate.scheme ?? Candidate._scheme ?? "file",
+			);
 
 			let Authority = String(
 				Candidate.authority ?? Candidate._authority ?? "",
@@ -309,7 +308,11 @@ export default async (Dependencies: {
 				Candidate.fragment ?? Candidate._fragment ?? "",
 			);
 
-			if (!Path && typeof Candidate.fsPath === "string" && Candidate.fsPath) {
+			if (
+				!Path &&
+				typeof Candidate.fsPath === "string" &&
+				Candidate.fsPath
+			) {
 				Path = Candidate.fsPath.replace(/\\/g, "/");
 
 				if (!Path.startsWith("/")) Path = `/${Path}`;
@@ -345,10 +348,7 @@ export default async (Dependencies: {
 			}
 
 			if (Models.length === 0) {
-				if (
-					Hydrated &&
-					typeof ModelService?.getModel === "function"
-				) {
+				if (Hydrated && typeof ModelService?.getModel === "function") {
 					try {
 						return ModelService.getModel(Hydrated) ?? null;
 					} catch {
@@ -367,7 +367,8 @@ export default async (Dependencies: {
 				try {
 					const Text = Hydrated.toString();
 
-					if (Text && Text !== "[object Object]") ExactTexts.add(Text);
+					if (Text && Text !== "[object Object]")
+						ExactTexts.add(Text);
 				} catch {
 					/* ignore non-printing URI */
 				}
@@ -410,8 +411,11 @@ export default async (Dependencies: {
 
 			if (Model?.uri) {
 				return {
-					Key: CanonicalizeResourceKey(Model.uri) ?? String(Model.uri),
+					Key:
+						CanonicalizeResourceKey(Model.uri) ?? String(Model.uri),
+
 					Model,
+
 					URI: Model.uri,
 				};
 			}
@@ -440,8 +444,11 @@ export default async (Dependencies: {
 			if (!Range || typeof Range !== "object") {
 				return {
 					endColumn: 1,
+
 					endLineNumber: 1,
+
 					startColumn: 1,
+
 					startLineNumber: 1,
 				};
 			}
@@ -455,14 +462,17 @@ export default async (Dependencies: {
 						typeof Range.endColumn === "number"
 							? Range.endColumn
 							: 1,
+
 					endLineNumber:
 						typeof Range.endLineNumber === "number"
 							? Range.endLineNumber
 							: 1,
+
 					startColumn:
 						typeof Range.startColumn === "number"
 							? Range.startColumn
 							: 1,
+
 					startLineNumber:
 						typeof Range.startLineNumber === "number"
 							? Range.startLineNumber
@@ -504,8 +514,11 @@ export default async (Dependencies: {
 
 			return {
 				endColumn: EndCharacter + 1,
+
 				endLineNumber: EndLine + 1,
+
 				startColumn: StartCharacter + 1,
+
 				startLineNumber: StartLine + 1,
 			};
 		};
@@ -521,6 +534,7 @@ export default async (Dependencies: {
 		const BuildTextEdit = (Edit: any): any => {
 			const TextEdit: any = {
 				range: NormalizeTextEditRange(Edit),
+
 				text: NormalizeTextEditText(Edit),
 			};
 
@@ -541,12 +555,19 @@ export default async (Dependencies: {
 
 			for (const Key of [
 				"overwrite",
+
 				"ignoreIfNotExists",
+
 				"ignoreIfExists",
+
 				"recursive",
+
 				"copy",
+
 				"folder",
+
 				"skipTrashBin",
+
 				"maxSize",
 			]) {
 				if (Raw[Key] !== undefined) Options[Key] = Raw[Key];
@@ -557,7 +578,10 @@ export default async (Dependencies: {
 
 		/** Whether an entry denotes a file operation rather than text edits. */
 		const IsFileEditEntry = (Entry: any): boolean => {
-			if (Entry.oldResource !== undefined || Entry.newResource !== undefined)
+			if (
+				Entry.oldResource !== undefined ||
+				Entry.newResource !== undefined
+			)
 				return true;
 
 			if (Entry._type !== undefined && Number(Entry._type) === 1)
@@ -589,10 +613,7 @@ export default async (Dependencies: {
 				OldRaw = Entry.oldResource;
 
 				NewRaw = Entry.newResource;
-			} else if (
-				Entry._type !== undefined &&
-				Number(Entry._type) === 1
-			) {
+			} else if (Entry._type !== undefined && Number(Entry._type) === 1) {
 				OldRaw = Entry.from ?? Entry.oldResource;
 
 				NewRaw = Entry.to ?? Entry.newResource;
@@ -636,7 +657,8 @@ export default async (Dependencies: {
 
 			if (!FlatEdit.oldResource && !FlatEdit.newResource) return null;
 
-			if (Entry.metadata !== undefined) FlatEdit.metadata = Entry.metadata;
+			if (Entry.metadata !== undefined)
+				FlatEdit.metadata = Entry.metadata;
 
 			return FlatEdit;
 		};
@@ -645,9 +667,13 @@ export default async (Dependencies: {
 
 		const TextEntries: {
 			Edits: any[];
+
 			Metadata: any;
+
 			RawResource: any;
+
 			Resolved: { URI: any; Model: any; Key: string } | null;
+
 			VersionID: number | undefined;
 		}[] = [];
 
@@ -700,6 +726,7 @@ export default async (Dependencies: {
 
 				const FlatEdit: any = {
 					resource: Resolved?.URI ?? RawResource,
+
 					textEdit: BuildTextEdit(Edit),
 				};
 
@@ -757,6 +784,7 @@ export default async (Dependencies: {
 			if (!Model)
 				Model = FindOpenModel(
 					Entry.Resolved?.URI ?? null,
+
 					Entry.RawResource,
 				);
 
@@ -1407,8 +1435,11 @@ export default async (Dependencies: {
 				//  5. Raw array of entries
 				type TextEntry = {
 					resource: unknown;
+
 					edits: unknown[];
+
 					metadata?: unknown;
+
 					versionId?: number;
 				};
 
@@ -1580,8 +1611,7 @@ export default async (Dependencies: {
 							? E.edits
 							: Array.isArray(E.textEdits)
 								? E.textEdits
-								: E.textEdit &&
-									  typeof E.textEdit === "object"
+								: E.textEdit && typeof E.textEdit === "object"
 									? [E.textEdit]
 									: [];
 
@@ -1643,19 +1673,13 @@ export default async (Dependencies: {
 								: {};
 
 						const FromURI =
-							FileOp.oldUri ??
-							FileOp.oldResource ??
-							FileOp.from;
+							FileOp.oldUri ?? FileOp.oldResource ?? FileOp.from;
 
 						const ToURI =
-							FileOp.newUri ??
-							FileOp.newResource ??
-							FileOp.to;
+							FileOp.newUri ?? FileOp.newResource ?? FileOp.to;
 
 						const DeclaredType =
-							typeof FileOp.type === "string"
-								? FileOp.type
-								: "";
+							typeof FileOp.type === "string" ? FileOp.type : "";
 
 						const IsCopy =
 							DeclaredType === "copy" ||
@@ -1667,7 +1691,10 @@ export default async (Dependencies: {
 
 						const IsDelete =
 							DeclaredType === "delete" ||
-							(Boolean(FromURI) && !ToURI && !IsCopy && !IsCreate);
+							(Boolean(FromURI) &&
+								!ToURI &&
+								!IsCopy &&
+								!IsCreate);
 
 						const IsMove =
 							DeclaredType === "rename" ||
@@ -1692,8 +1719,7 @@ export default async (Dependencies: {
 						}
 
 						if (IsCreate) {
-							const TargetURI =
-								FileOp.uri ?? ToURI ?? undefined;
+							const TargetURI = FileOp.uri ?? ToURI ?? undefined;
 
 							if (TargetURI) {
 								await Invoke("MountainIPCInvoke", {

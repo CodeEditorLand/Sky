@@ -1263,17 +1263,26 @@ export default async (Dependencies: {
 					SetObservable(ActionButtonObservable, ActionButton);
 				}
 
-				if (Array.isArray(Features.statusBarCommands)) {
-					StatusBarCommands = Features.statusBarCommands;
-				} else if (Features.statusBarCommands === undefined) {
-					StatusBarCommands = [];
+				// `statusBarCommands` is a full-list update, not a partial delta:
+				// an omitted field belongs to a different partial update
+				// (`count`, `contextValue`, `actionButton`, ...) and MUST leave
+				// the previously published commands untouched. Clearing on
+				// `undefined` disposed the `status.scm.*` status bar entry right
+				// after the git extension registered it, because the git
+				// extension sends the commands once and then many unrelated
+				// feature patches. Mirror upstream `MainThreadSCM`: only an
+				// explicitly present value (`[]` clears) updates the observable.
+				if (typeof Features.statusBarCommands !== "undefined") {
+					StatusBarCommands = Array.isArray(Features.statusBarCommands)
+						? Features.statusBarCommands
+						: [];
+
+					SetObservable(
+						StatusBarCommandsObservable,
+
+						StatusBarCommands,
+					);
 				}
-
-				SetObservable(
-					StatusBarCommandsObservable,
-
-					StatusBarCommands,
-				);
 
 				if (typeof Features.acceptInputCommand !== "undefined") {
 					AcceptInputCommand = Features.acceptInputCommand;

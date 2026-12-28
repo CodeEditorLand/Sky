@@ -173,6 +173,8 @@ import ToMountain from "./Diagnostic.js";
 
 import { OnServicesReady } from "./ServiceReadiness.js";
 
+import { ExtractURIComponents, ReviveURI } from "./URI.js";
+
 import NormalizeBridgeError, {
 	type StructuredBridgeError,
 } from "./StructuredError.js";
@@ -472,45 +474,6 @@ const ApplyControllerMeta = (
 	Controller.uniqueOwner = Controller.handle;
 };
 
-/** Revives a Mountain URI value into the workbench URI object when possible. */
-const URIOf = (Value: unknown): any => {
-	try {
-		const URI = (globalThis as any).__CEL_SERVICES__?.URI;
-
-		if (Value && typeof Value === "object") {
-			const Candidate = Value as any;
-
-			if (
-				typeof Candidate.with === "function" &&
-				typeof Candidate.toString === "function"
-			) {
-				return Candidate;
-			}
-
-			if (typeof URI?.revive === "function") {
-				const Revived = URI.revive(Candidate);
-
-				if (Revived) return Revived;
-			}
-
-			if (
-				typeof URI?.from === "function" &&
-				typeof Candidate.scheme === "string"
-			) {
-				return URI.from(Candidate);
-			}
-		}
-
-		if (typeof Value === "string" && Value.length > 0) {
-			if (typeof URI?.parse === "function") return URI.parse(Value);
-		}
-	} catch {
-		/* swallow - fall back to a string resource below */
-	}
-
-	return undefined;
-};
-
 /** Flattens a Mountain `changes` object over the stored thread snapshot. */
 const NormalizeThreadRaw = (Raw: unknown): any => {
 	if (!Raw || typeof Raw !== "object") return {};
@@ -546,58 +509,6 @@ const SchemeOf = (Value: unknown): string => {
 	}
 
 	return "";
-};
-
-/** Converts a workbench URI or URI string into `URIComponents` for the ext host. */
-const URIComponentsOf = (Value: unknown): any => {
-	const URI = (globalThis as any).__CEL_SERVICES__?.URI;
-
-	try {
-		if (Value && typeof Value === "object") {
-			const Source = Value as any;
-
-			if (
-				typeof Source.scheme === "string" &&
-				typeof Source.path === "string"
-			) {
-				return {
-					authority:
-						typeof Source.authority === "string"
-							? Source.authority
-							: "",
-
-					fragment:
-						typeof Source.fragment === "string"
-							? Source.fragment
-							: "",
-
-					path: Source.path,
-
-					query: typeof Source.query === "string" ? Source.query : "",
-
-					scheme: Source.scheme,
-				};
-			}
-
-			if (typeof Source.toJSON === "function") {
-				const JSON = Source.toJSON();
-
-				if (JSON && typeof JSON === "object" && JSON !== Source) {
-					return URIComponentsOf(JSON);
-				}
-			}
-		}
-
-		if (typeof Value === "string" && Value.length > 0) {
-			if (typeof URI?.parse === "function") {
-				return URIComponentsOf(URI.parse(Value));
-			}
-		}
-	} catch {
-		/* swallow - the caller treats `undefined` as no ranges */
-	}
-
-	return undefined;
 };
 
 /** Returns a document version fingerprint, or `""` when unavailable. */
@@ -736,7 +647,7 @@ const ConvertCommentingRanges = (Answer: unknown): CommentingRangesSnapshot => {
 
 /** Reads the textual resource of a thread snapshot. */
 const ThreadResourceTextOf = (Snapshot: any): string => {
-	const Resource = URIOf(Snapshot.uri ?? Snapshot.resource);
+	const Resource = ReviveURI(Snapshot.uri ?? Snapshot.resource);
 
 	if (Resource && typeof Resource.toString === "function") {
 		return String(Resource.toString());
@@ -915,7 +826,7 @@ const CommentingRangesOf = async (
 		};
 	}
 
-	const Components = URIComponentsOf(Resource);
+	const Components = ExtractURIComponents(Resource);
 
 	const Handle = Number(Controller.handle);
 

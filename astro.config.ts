@@ -1388,6 +1388,12 @@ export default defineConfig({
 		},
 
 		resolve: {
+			alias: {
+				"@codeeditorland/common/Target/Function": fileURLToPath(
+					new URL("../Common/TypeScript/Function", import.meta.url),
+				),
+			},
+
 			preserveSymlinks: false,
 		},
 

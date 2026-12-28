@@ -96,10 +96,9 @@ performance.measure(
 /** True when the `Disable` build flag or `localStorage.Disable` asks for a probe-free workbench. */
 const LandDisabled = (() => {
 	try {
-		const Meta = (import.meta as { env?: Record<string, unknown> }).env;
-
-		if (Meta) {
-			const Flag = Meta["Disable"];
+		// Static dotted read so Vite's `import.meta.env.Disable` define folds.
+		if (typeof import.meta.env === "object") {
+			const Flag = import.meta.env.Disable;
 
 			if (Flag === "true" || Flag === true || Flag === "1") return true;
 		}
@@ -191,7 +190,10 @@ if (!LandDisabled) {
 /** True only when `import.meta.env.PROD === true`; a missing env keeps the instruments enabled. */
 const Release = (() => {
 	try {
-		return (import.meta as { env?: { PROD?: boolean } }).env?.PROD === true;
+		return (
+			typeof import.meta.env === "object" &&
+			import.meta.env.PROD === true
+		);
 	} catch {
 		return false;
 	}

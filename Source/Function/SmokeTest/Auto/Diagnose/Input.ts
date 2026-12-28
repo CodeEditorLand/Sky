@@ -61,10 +61,9 @@ interface InputDiagnostic {
 /** True when `Disable` is set in `import.meta.env` or `localStorage`. */
 const ResolveDisabled = (): boolean => {
 	try {
-		const Meta = (import.meta as { env?: Record<string, unknown> }).env;
-
-		if (Meta) {
-			const Flag = Meta["Disable"];
+		// Static dotted read so Vite's `import.meta.env.Disable` define folds.
+		if (typeof import.meta.env === "object") {
+			const Flag = import.meta.env.Disable;
 
 			if (Flag === "true" || Flag === true || Flag === "1") return true;
 		}

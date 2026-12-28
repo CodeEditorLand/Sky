@@ -1,3 +1,9 @@
+import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
+
+import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
+
+import LooksBase64 from "@codeeditorland/common/Target/Function/LooksBase64.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
@@ -790,34 +796,6 @@ const CreateKernelEmitter = (): {
 			}
 		},
 	};
-};
-
-/** Decodes a base64 string into bytes, or `undefined` when invalid. */
-const DecodeBase64 = (Text: string): Uint8Array | undefined => {
-	try {
-		const Binary = atob(Text.replace(/\s+/g, ""));
-
-		const Bytes = new Uint8Array(Binary.length);
-
-		for (let Index = 0; Index < Binary.length; Index++) {
-			Bytes[Index] = Binary.charCodeAt(Index);
-		}
-
-		return Bytes;
-	} catch {
-		return undefined;
-	}
-};
-
-/** Whether `Text` looks like padded standard base64. */
-const LooksBase64 = (Text: string): boolean => {
-	const Compact = Text.replace(/\s+/g, "");
-
-	return (
-		Compact.length > 0 &&
-		Compact.length % 4 === 0 &&
-		/^[A-Za-z0-9+/]+={0,2}$/.test(Compact)
-	);
 };
 
 /** Extracts bytes from a base64 string, byte array, numeric map or buffer envelope. */
@@ -2518,39 +2496,13 @@ const NotebookOpenedHas = (URI: unknown): boolean => {
 	return false;
 };
 
-/** Base64-encodes bytes (`Buffer` when present, else `btoa`). */
+/** Base64-encodes bytes, or `undefined` when no codec is available. */
 const NotebookBytesBase64 = (Bytes: Uint8Array): string | undefined => {
-	const NodeBuffer = (globalThis as any).Buffer;
-
-	if (NodeBuffer?.from) {
-		return NodeBuffer.from(
-			Bytes.buffer,
-
-			Bytes.byteOffset,
-
-			Bytes.byteLength,
-		).toString("base64");
+	try {
+		return EncodeBytesBase64(Bytes);
+	} catch {
+		return undefined;
 	}
-
-	const Btoa = (globalThis as any).btoa;
-
-	if (typeof Btoa === "function") {
-		let Binary = "";
-
-		const Chunk = 0x2000;
-
-		for (let Offset = 0; Offset < Bytes.length; Offset += Chunk) {
-			const Part = Bytes.subarray(Offset, Offset + Chunk);
-
-			for (let Index = 0; Index < Part.length; Index += 1) {
-				Binary += String.fromCharCode(Part[Index]!);
-			}
-		}
-
-		return Btoa(Binary);
-	}
-
-	return undefined;
 };
 
 /** Extracts bytes from a VSBuffer-like, view, array or base64/text value. */

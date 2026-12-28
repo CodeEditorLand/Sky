@@ -7,10 +7,15 @@
  *
  * - The knowledge-extraction test lives in the consuming package (Sky):
  *   - `SkyChannelCount` equals the number of `SkyChannels` rows;
- *   - the mirror holds 184 rows: the 182 `SkyEvent` wires plus the two
- *     unlistened emit-diagnostic test channels
- *     (`sky://test/emit-failure-diagnostics`,
- *     `sky://test/emit-success-diagnostics`), including the nine `sky://notebook/*` rows
+ *   - the mirror holds 193 rows: the 182 `SkyEvent` wires plus eleven
+ *     non-`SkyEvent` rows — the two language rows
+ *     (`sky://language/computeFullSyntaxHighlighting`,
+ *     `sky://language/tokensAtPosition`), the six `sky://chat/*` rows emitted
+ *     by `MainThreadChat` and listened by Sky's `InstallChatAgents` bridge,
+ *     the `sky://tunnel/provider-changed` row emitted by `MainThreadServices`
+ *     and listened by `InstallTunnelForwarding`, and the two unlistened
+ *     emit-diagnostic test channels (`sky://test/emit-failure-diagnostics`,
+ *     `sky://test/emit-success-diagnostics`) — including the nine `sky://notebook/*` rows
  *     (five earlier rows plus the four kernel rows
  *     `sky://notebook/kernel-registered`, `sky://notebook/kernel-updated`,
  *     `sky://notebook/kernel-removed` and `sky://notebook/kernel-affinity`),
@@ -84,9 +89,9 @@ describe("knowledge extraction environment (Sky)", () => {
 	it("channel mirror count matches its rows", () => {
 		expect(SkyChannels.length).toBe(SkyChannelCount);
 
-		expect(SkyChannels.length).toBe(186);
+		expect(SkyChannels.length).toBe(193);
 
-		expect(SkyChannelCount).toBe(186);
+		expect(SkyChannelCount).toBe(193);
 
 		expect(SkyChannels.length).toBeGreaterThan(50);
 	});
@@ -112,6 +117,62 @@ describe("knowledge extraction environment (Sky)", () => {
 			expect(CommonSkyEvent).not.toContain(`"${Each.Name}"`);
 
 			expect(WindSkyEvent).not.toContain(`"${Each.Name}"`);
+		}
+	});
+
+	it("includes the chat-agent and tunnel-provider rows", () => {
+		const ChatRows = SkyChannels.filter((Each) =>
+			Each.Name.startsWith("sky://chat/"),
+		);
+
+		expect(ChatRows.map((Each) => Each.Name)).toEqual([
+			"sky://chat/agent-registered",
+
+			"sky://chat/agent-unregistered",
+
+			"sky://chat/agent-updated",
+
+			"sky://chat/anchor-resolve",
+
+			"sky://chat/progress",
+
+			"sky://chat/progress-complete",
+		]);
+
+		const MainThreadChat = TrackTree("MainThread/MainThreadChat");
+
+		const MainThreadRoot = `${TrackTree("MainThread")}/CreateEffect.rs`;
+
+		for (const Each of ChatRows) {
+			expect(Each.ListenedFromSky, Each.Name).toBe(true);
+
+			expect(Each.EmittedFrom, Each.Name).toEqual([
+				`${MainThreadChat}/CreateEffect.rs`,
+
+				MainThreadRoot,
+			]);
+
+			for (const Mirror of [CommonSkyEvent, WindSkyEvent]) {
+				expect(Mirror, Each.Name).not.toContain(`"${Each.Name}"`);
+			}
+		}
+
+		const Tunnel = SkyChannels.filter(
+			(Each) => Each.Name === "sky://tunnel/provider-changed",
+		);
+
+		expect(Tunnel.length).toBe(1);
+
+		expect(Tunnel[0].ListenedFromSky).toBe(true);
+
+		expect(Tunnel[0].EmittedFrom).toEqual([
+			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/CreateEffect.rs",
+
+			MainThreadRoot,
+		]);
+
+		for (const Mirror of [CommonSkyEvent, WindSkyEvent]) {
+			expect(Mirror).not.toContain('"sky://tunnel/provider-changed"');
 		}
 	});
 

@@ -504,6 +504,191 @@ describe("wildcard Monaco language-feature install", () => {
 		});
 	});
 
+	it("inflates the real upstream compressed suggest result DTO", async () => {
+		InstallFakeDOM();
+
+		const { Registries, Services } = BuildServices();
+
+		InstallFakeServices(Services);
+
+		const InsertRange = {
+			endColumn: 3,
+
+			endLineNumber: 1,
+
+			startColumn: 1,
+
+			startLineNumber: 1,
+		};
+
+		const ReplaceRange = {
+			endColumn: 4,
+
+			endLineNumber: 1,
+
+			startColumn: 1,
+
+			startLineNumber: 1,
+		};
+
+		const Invoke = vi.fn(async (Command: string, Args?: any) => {
+			if (Command !== "MountainIPCInvoke") return undefined;
+
+			if (Args?.method === "language:provideCompletions") {
+				// Shape returned by `ExtHostLanguageFeatures.$provideCompletionItems`
+				// after Mountain's `RecordAndAnnotate`: `a` default ranges,
+				// `b` completions, `c` isIncomplete, `d` duration, `x` cache id.
+				return {
+					_providerHandle: 7,
+
+					a: { insert: InsertRange, replace: ReplaceRange },
+
+					b: [
+						{
+							a: "alpha",
+
+							b: 2,
+
+							c: "detail",
+
+							e: "a",
+
+							f: "alpha",
+
+							g: true,
+
+							h: "alpha(",
+
+							i: 4,
+
+							j: ReplaceRange,
+
+							k: ".,;",
+
+							l: [],
+
+							m: [1],
+
+							n: "ident",
+
+							o: "cmd.id",
+
+							p: ["arg"],
+
+							x: [12, 0],
+						},
+
+						{
+							a: { detail: "fn", label: "beta" },
+
+							b: 3,
+
+							x: [12, 1],
+						},
+					],
+
+					c: true,
+
+					d: 4,
+
+					x: 12,
+				};
+			}
+
+			return undefined;
+		});
+
+		await InstallLanguageFeatures({
+			GetServices: () => Services,
+
+			Invoke,
+		});
+
+		const Result = await Registries[
+			"completionProvider"
+		]!.register.mock.calls[0]![1].provideCompletionItems(
+			{ uri: { toString: () => "file:///a.ts" } },
+
+			{ column: 4, lineNumber: 2 },
+
+			{ triggerCharacter: ".", triggerKind: 1 },
+
+			TokenOf(),
+		);
+
+		expect(
+			MethodCalls(Invoke, "language:provideCompletions")[0].params[0],
+		).toMatchObject({
+			context: { triggerCharacter: ".", triggerKind: 1 },
+
+			position: { character: 3, line: 1 },
+
+			uri: "file:///a.ts",
+		});
+
+		expect(Result.incomplete).toBe(true);
+
+		expect(Result.suggestions).toHaveLength(2);
+
+		expect(Result.suggestions[0]).toMatchObject({
+			_id: [12, 0],
+
+			_providerHandle: 7,
+
+			additionalTextEdits: [],
+
+			command: { arguments: ["ident"], id: "cmd.id", title: "" },
+
+			commitCharacters: [".", ",", ";"],
+
+			detail: "detail",
+
+			filterText: "alpha",
+
+			insertText: "alpha(",
+
+			insertTextRules: 4,
+
+			kind: 2,
+
+			label: "alpha",
+
+			preselect: true,
+
+			range: ReplaceRange,
+
+			sortText: "a",
+
+			tags: [1],
+		});
+
+		expect(Result.suggestions[1]).toMatchObject({
+			_id: [12, 1],
+
+			_providerHandle: 7,
+
+			insertText: "beta",
+
+			kind: 3,
+
+			label: { detail: "fn", label: "beta" },
+
+			range: { insert: InsertRange, replace: ReplaceRange },
+		});
+
+		expect(Result.dispose).toBeTypeOf("function");
+
+		Result.dispose();
+
+		expect(MethodCalls(Invoke, "language:releaseCompletionItems")).toEqual([
+			{
+				method: "language:releaseCompletionItems",
+
+				params: [{ handle: 7, id: 12 }],
+			},
+		]);
+	});
+
 	it("queries workspace symbols and revives their URIs", async () => {
 		InstallFakeDOM();
 
@@ -974,4 +1159,98 @@ describe("native extension-host RPC bridge install", () => {
 			InstallFakeServices(null);
 		}
 	}, 20000);
+});
+
+describe("document symbol outline readiness", () => {
+	it("retries a transient null reply until real symbols arrive", async () => {
+		InstallFakeDOM();
+
+		const { Registries, Services } = BuildServices();
+
+		InstallFakeServices(Services);
+
+		const Symbols = [
+			{ kind: 4, name: ".foo", range: {}, selectionRange: {} },
+
+			{ kind: 4, name: "body", range: {}, selectionRange: {} },
+		];
+
+		let SymbolCalls = 0;
+
+		const Invoke = vi.fn(async (Command: string, Args?: any) => {
+			if (Command !== "MountainIPCInvoke") return undefined;
+
+			if (Args?.method === "language:provideDocumentSymbols") {
+				SymbolCalls += 1;
+
+				return SymbolCalls === 1 ? null : Symbols;
+			}
+
+			return undefined;
+		});
+
+		await InstallLanguageFeatures({
+			GetServices: () => Services,
+
+			Invoke,
+		});
+
+		const SymbolsProvider =
+			Registries["documentSymbolProvider"]!.register.mock.calls[0]![1];
+
+		const Result = await SymbolsProvider.provideDocumentSymbols(
+			{ uri: { toString: () => "file:///style.css" } },
+
+			TokenOf(),
+		);
+
+		expect(SymbolCalls).toBe(2);
+
+		expect(Result.map((Each: any) => Each.name)).toEqual([".foo", "body"]);
+	});
+
+	it("stops retrying when the outline token is cancelled", async () => {
+		InstallFakeDOM();
+
+		const { Registries, Services } = BuildServices();
+
+		InstallFakeServices(Services);
+
+		const Token = TokenOf();
+
+		let SymbolCalls = 0;
+
+		const Invoke = vi.fn(async (Command: string, Args?: any) => {
+			if (Command !== "MountainIPCInvoke") return undefined;
+
+			if (Args?.method === "language:provideDocumentSymbols") {
+				SymbolCalls += 1;
+
+				Token.isCancellationRequested = true;
+
+				return null;
+			}
+
+			return undefined;
+		});
+
+		await InstallLanguageFeatures({
+			GetServices: () => Services,
+
+			Invoke,
+		});
+
+		const SymbolsProvider =
+			Registries["documentSymbolProvider"]!.register.mock.calls[0]![1];
+
+		const Result = await SymbolsProvider.provideDocumentSymbols(
+			{ uri: { toString: () => "file:///style.css" } },
+
+			Token,
+		);
+
+		expect(SymbolCalls).toBe(1);
+
+		expect(Result).toEqual([]);
+	});
 });

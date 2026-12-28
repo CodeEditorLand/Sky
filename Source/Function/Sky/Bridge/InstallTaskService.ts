@@ -7,7 +7,7 @@
  *
  * - `default(<Dependencies>) -> Promise<void>`: installs the workbench task-service bootstrap and returns immediately; `Dependencies.Register` is accepted for signature parity with the other bridge installers.
  * - The workbench `ITaskService` resolved by Rest `CELExposeAccessor` is the real VS Code task service, but its extension-host bootstrap never reaches it: Cocoon's `ExtHostTask` calls `MainThreadTask.$registerTaskSystem("file", ...)` and `$registerSupportedExecutions(true, true, true)`, and Mountain's `Track/Effect/CreateEffectForRequest/Task/CreateEffect.rs` stores those values in `ApplicationState.Feature.MainThread.Services` without forwarding them to the workbench. Without them `hasTaskSystemInfo` stays false (`getWorkspaceTasks()` waits forever on `_whenTaskSystemReady`, so `Tasks: Run Task` closes the palette without a picker), `shellExecutionSupported`/`processExecutionSupported` stay false (`_jsonTasksSupported` is false, so `.vscode/tasks.json` custom tasks are dropped; `TaskExecutionSupportedContext` is false, so `Tasks: Run Test Task`/build/test commands are not listed in the palette). The bootstrap therefore runs in every mode, including native extension-host RPC: Cocoon relays the ext host's `MainThreadTask` calls to Mountain, so the stock renderer `MainThreadTask` never receives them and this installer is the sole feeder of the workbench task service.
- * - `InstallTaskServiceBootstrap()` therefore calls `TaskService.registerSupportedExecutions(true, true, true)` and `TaskService.registerTaskSystem("file", { platform, uriProvider, resolveVariables, findExecutable, context })` once per service instance. `platform` is the numeric `Platform` enum value (`win32` -> 3 Windows, `darwin` -> 1 Mac, else 2 Linux) because `ITaskSystemInfo.platform` is `Platform`, not the string `process.platform`. `resolveVariables` and `findExecutable` forward through the existing `cocoon:request` reverse routes `$resolveVariables` / `$findExecutable` (Cocoon `LowFrequencyCallbackRequestRoutes` -> `ExtHostTask`), falling back to the exposed `IConfigurationResolverService.resolveWithInteraction` for variables when Cocoon is unavailable; a failed lookup returns `undefined` instead of throwing.
+ * - `InstallTaskServiceBootstrap()` therefore calls `TaskService.registerSupportedExecutions(true, true, true)` and `TaskService.registerTaskSystem("file", { platform, uriProvider, resolveVariables, findExecutable, context })` once per service instance. `platform` is the numeric `Platform` enum value (`win32` -> 3 Windows, `darwin` -> 1 Mac, else 2 Linux) because `ITaskSystemInfo.platform` is `Platform`, not the string `process.platform`. The numeric values are kept local instead of statically importing upstream `vs/base/common/platform.js`: Sky's non-bundled Vite build externalizes `@codeeditorland/rest/` specifiers, so a static Rest import would remain a bare browser specifier and fail this whole installer chunk at module evaluation (taking the task bootstrap and decorations down with it). `resolveVariables` and `findExecutable` forward through the existing `cocoon:request` reverse routes `$resolveVariables` / `$findExecutable` (Cocoon `LowFrequencyCallbackRequestRoutes` -> `ExtHostTask`), falling back to the exposed `IConfigurationResolverService.resolveWithInteraction` for variables when Cocoon is unavailable; a failed lookup returns `undefined` instead of throwing.
  * - `TaskService._runTaskCommand` returns immediately while `_tasksReconnected` is false. That flag is normally set from `Terminal.whenConnected`; when the terminal service never completes its reconnect (the blank-terminal condition) the command is a silent no-op. The bootstrap schedules a 1500 ms fallback that sets `_tasksReconnected = true` and fires `_onDidReconnectToTasks` only if the flag is still false, so a normal terminal reconnect is unaffected and the picker opens either way.
  * - Problem-matcher ready gate: `AbstractTaskService` awaits `ProblemMatcherRegistry.onReady()` in `getWorkspaceTasks()` (`_computeWorkspaceFolderTasks`), `_executeTask()` and `_reRunTaskCommand()`. In Land the workbench never invokes the `problemMatchers` / `problemPatterns` extension-point handlers (`ExtensionsRegistry` users stay `null`), so `readyPromise` stays pending forever and all three paths hang even after `hasTaskSystemInfo` / `_jsonTasksSupported` / `_tasksReconnected` are fixed. `ReleaseProblemMatcherReady` replaces `readyPromise` with a race of the original promise and a 1500 ms timeout, so task listing, picker and execution proceed with the built-in matchers; if extension-point processing starts working the original promise still wins when it settles first. Because `getWorkspaceTasks()` caches `_workspaceTasksPromise`, the bootstrap also clears `TaskService._workspaceTasksPromise` when it releases the gate so a promise cached against the old pending `readyPromise` is recomputed. The registry comes from `__CEL_SERVICES__.ProblemMatcherRegistry` (exposed by `CELExposeAccessor`) or, when the packaged accessor predates that exposure, from a runtime `import()` of the already-loaded workbench module at `<origin>/Static/Application/vs/workbench/contrib/tasks/common/problemMatcher.js`; `__CEL_TASK_MATCHER_STATE__` records `{ source: "exposed"|"imported"|"missing", released, cacheCleared }`.
  * - `Terminal.createTerminal` is wrapped once: VS Code's `IShellLaunchConfig` carries `executable` / `args` / `cwd` / `env`, while Mountain's `localPty:createProcess` -> `TerminalStateDTO::Create` reads `shellPath` / `shellArgs` / `cwd` / `env`. Without translation Mountain ignores the executable and argument list and spawns the default shell with no command, so a task terminal would never run its command line. The wrapper copies `executable` -> `shellPath`, `args` -> `shellArgs` (arrays copied; a Windows joined string is split quote-aware into argv tokens), normalizes a URI `cwd` to its `fsPath` string and normalizes `env` to a string map (`null`/`undefined` entries dropped) so the task command, working directory and environment reach Mountain's create payload, leaving `customPtyImplementation`, extension terminals and already-adapted configs untouched. It never mutates the caller's object. Because `__CEL_SERVICES__.Terminal` is VS Code's delayed-service `Proxy` (`InstantiationService`), whose `get` caches `obj[key].bind(obj)` on its target and whose `set` writes the underlying instance, the wrapper first deletes the cached `createTerminal` entry from the proxy target and then assigns the wrapper through `set`; without that, reads keep returning the cached bound original and the adapter is inert.
@@ -35,6 +35,8 @@ import { TauriInvoke } from "../../Polyfill/Tauri.js";
 import { Relay } from "./Relay.js";
 
 import { CreateKeyedRetryQueue } from "./ServiceReadiness.js";
+
+import { ExtractURIComponents } from "./URI.js";
 
 /** Workbench services bag shape used by this installer. */
 type ServicesBag = Record<string, any>;
@@ -79,7 +81,13 @@ const CocoonNotify = (Method: string, Payload: unknown): void => {
 	}
 };
 
-/** Numeric VS Code `Platform` enum: Web=0, Mac=1, Linux=2, Windows=3. */
+/**
+ * Numeric VS Code `Platform` enum: Web=0, Mac=1, Linux=2, Windows=3.
+ *
+ * Kept numeric on purpose: a static import of upstream `platform.js` from
+ * `@codeeditorland/rest/...` is externalized by Sky's non-bundled Vite build and
+ * survives as a bare browser specifier, so this chunk would never evaluate.
+ */
 const PlatformOf = (): number => {
 	try {
 		const Proc = (globalThis as any).process;
@@ -500,40 +508,6 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 	},
 });
 
-/** Serializes a URI-like value into URI components the ext host can `URI.revive`. */
-const URIComponentsOf = (Value: any): any => {
-	try {
-		if (!Value) return undefined;
-
-		if (typeof Value.toJSON === "function") {
-			const JSON = Value.toJSON();
-
-			if (JSON && typeof JSON === "object" && JSON !== Value) return JSON;
-		}
-
-		if (
-			typeof Value.scheme === "string" &&
-			typeof Value.path === "string"
-		) {
-			return {
-				authority: Value.authority ?? "",
-
-				fragment: Value.fragment ?? "",
-
-				path: Value.path,
-
-				query: Value.query ?? "",
-
-				scheme: Value.scheme,
-			};
-		}
-	} catch {
-		/* swallow */
-	}
-
-	return undefined;
-};
-
 /** Mirrors `TaskDefinitionDTO.from`: the task identifier without `_key`, always carrying `type`. */
 const TaskDefinitionOf = (Task: any): any => {
 	const Definition: any = {};
@@ -584,7 +558,7 @@ const TaskSourceOf = (Task: any): any => {
 			const Folder = Source.workspaceFolder;
 
 			const Scope = Folder?.uri
-				? URIComponentsOf(Folder.uri)
+				? ExtractURIComponents(Folder.uri)
 				: Source.scope;
 
 			if (Scope !== undefined) Result.scope = Scope;
@@ -601,8 +575,8 @@ const TaskSourceOf = (Task: any): any => {
 					: undefined);
 
 			const Scope = Folder?.uri
-				? URIComponentsOf(Folder.uri)
-				: URIComponentsOf(Source.config?.workspace?.configuration);
+				? ExtractURIComponents(Folder.uri)
+				: ExtractURIComponents(Source.config?.workspace?.configuration);
 
 			Result.scope = Scope !== undefined ? Scope : 2;
 		} else if (Source.kind === "user") {

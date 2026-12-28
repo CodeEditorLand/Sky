@@ -32,6 +32,8 @@ import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { Relay } from "./Relay.js";
 
+import { ReviveURIOrValue } from "./URI.js";
+
 import {
 	DispatchLegacyNotification,
 	DispatchMessageRequest,
@@ -115,27 +117,7 @@ export default async (Dependencies: {
 		Services()?.QuickInput ?? Services()?.QuickInputService;
 
 	/** Revive a serialized URI component into the workbench URI object. */
-	const ReviveURI = (Value: any): any => {
-		if (!Value) return undefined;
-
-		const URI = Services()?.URI;
-
-		try {
-			if (typeof Value === "string") {
-				return typeof URI?.parse === "function"
-					? URI.parse(Value)
-					: Value;
-			}
-
-			if (typeof URI?.revive === "function") return URI.revive(Value);
-
-			if (typeof URI?.from === "function") return URI.from(Value);
-		} catch {
-			/* fall back to the raw value */
-		}
-
-		return Value;
-	};
+	const ReviveURI = (Value: any): any => ReviveURIOrValue(Value, Services());
 
 	/**
 	 * Map an ext-host `IconPath` DTO to the codicon classes the workbench
@@ -1131,7 +1113,6 @@ export default async (Dependencies: {
 		// Legacy passive shape - still used by telemetry / toast channels.
 		DispatchLegacyNotification(Raw, ShowNotification);
 	});
-
 
 	await Register(
 		SkyEvent.InputBoxShow,

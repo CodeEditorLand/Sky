@@ -1,24 +1,12 @@
 /**
- * # Sky/Source/Function/Sky/Bridge/Correlation/Class/CancelledError.ts: the typed rejection a cancelled request produces.
+ * # Sky/Source/Function/Sky/Bridge/Correlation/Class/CancelledError.ts: re-export of Wind's typed cancellation rejection.
  *
  * @module Bridge/Correlation/Class/CancelledError
+ *
+ * ## Contract
+ *
+ * - Re-exports Wind's `CancelledError`; Sky and Wind share the same rejection
+ *   class so `instanceof` checks agree across the shared cancellation race.
  */
 
-/** The typed rejection a cancelled request produces. */
-export default class CancelledError extends Error {
-	/** The correlation id of the cancelled request. */
-	readonly CorrelationID: string;
-
-	/** Why the request was cancelled (`aborted`, `cancelled`, `timeout`). */
-	readonly Reason: string;
-
-	constructor(CorrelationID: string, Reason: string) {
-		super(`IPC request ${CorrelationID} cancelled (${Reason})`);
-
-		this.name = "CancelledError";
-
-		this.CorrelationID = CorrelationID;
-
-		this.Reason = Reason;
-	}
-}
+export { default } from "@codeeditorland/wind/Target/Service/Correlation/Class/CancelledError.js";

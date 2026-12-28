@@ -143,11 +143,10 @@ const ResolveBuildTimeFlag = (): boolean => {
 		// Vite/Astro replace `import.meta.env.Smoke` at build time with
 		// the value present at compile time. When undefined the
 		// expression evaluates to `undefined` and the gate stays off.
-		const Meta = (import.meta as { env?: Record<string, unknown> }).env;
+		// The read is a static dotted member so the define folds.
+		if (typeof import.meta.env !== "object") return false;
 
-		if (!Meta) return false;
-
-		const Flag = Meta["Smoke"];
+		const Flag = import.meta.env.Smoke;
 
 		return Flag === "1" || Flag === "true" || Flag === true;
 	} catch {

@@ -62,6 +62,15 @@
 			"workspaceFolderLocations",
 			"workspaceTrust"
 		],
+		"vscode.github": [
+			"canonicalUriProvider",
+			"chatSessionsProvider",
+			"contribEditSessions",
+			"contribShareMenu",
+			"contribSourceControlHistoryItemMenu",
+			"scmHistoryProvider",
+			"shareProvider"
+		],
 		"vscode.github-authentication": [
 			"authIssuers",
 			"authProviderSpecific",
@@ -94,6 +103,12 @@
 		"vscode.mermaid-markdown-features": [
 			"chatOutputRenderer",
 			"chatParticipantPrivate"
+		],
+		"ms-vscode.js-debug": [
+			"browser",
+			"portsAttributes",
+			"tunnels",
+			"workspaceTrust"
 		],
 		"vscode.npm": [
 			"terminalQuickFixProvider"

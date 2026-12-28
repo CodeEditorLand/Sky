@@ -44,11 +44,19 @@ declare global {
 	interface ImportMetaEnv {
 		readonly Capture?: string;
 
+		readonly Disable?: string | boolean;
+
+		readonly DisableUIFixes?: string | boolean;
+
 		readonly Emit?: string;
 
 		readonly Pipe?: string;
 
 		readonly Render?: string;
+
+		readonly Smoke?: string | boolean;
+
+		readonly Trace?: string;
 	}
 
 	/** Tauri 2.x bridge surface (`core.invoke`, events, shell, dialog, clipboard). */

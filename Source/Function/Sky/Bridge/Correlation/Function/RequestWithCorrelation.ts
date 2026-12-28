@@ -8,16 +8,13 @@ import type Cancellation from "../Type/Cancellation.js";
 
 import type InvokeFn from "../Type/InvokeFn.js";
 
-import CancelledError from "../Class/CancelledError.js";
-
 import RequestCommand from "../Value/RequestCommand.js";
 
 import EmitCancel from "./EmitCancel.js";
 
 import NextCorrelationID from "./NextCorrelationID.js";
 
-/** The two settled shapes `RequestWithCorrelation` races. */
-type Outcome<T> = { Ok: true; Value: T } | { Ok: false; Error: unknown };
+import RequestWithCancellation from "@codeeditorland/wind/Target/Service/Correlation/Function/RequestWithCancellation.js";
 
 /**
  * Send one request under a fresh correlation id, and cancel it if the caller
@@ -44,115 +41,24 @@ export default async <T>(
 ): Promise<T> => {
 	const CorrelationID = NextCorrelationID();
 
-	let Settled = false;
+	return RequestWithCancellation<T>(
+		CorrelationID,
 
-	let Detach: (() => void) | undefined;
+		Options,
 
-	let Timer: ReturnType<typeof setTimeout> | undefined;
+		() =>
+			// `correlationID` is a sibling of `method`/`params`: Tauri deserialises
+			// command arguments by name, so the handler's positional `params` array
+			// is untouched and the field is available to the Rust side as a fourth
+			// (optional) argument.
+			Invoke(RequestCommand, {
+				correlationID: CorrelationID,
 
-	let Fire: ((Reason: string) => void) | undefined;
+				method: Method,
 
-	let PreCancelled: string | undefined;
+				params: Params,
+			}) as Promise<T>,
 
-	const Abandoned = new Promise<Outcome<T>>((Resolve) => {
-		Fire = (Reason: string) => {
-			if (Settled) return;
-
-			Settled = true;
-
-			EmitCancel(Invoke, CorrelationID, Reason);
-
-			Resolve({
-				Error: new CancelledError(CorrelationID, Reason),
-				Ok: false,
-			});
-		};
-	});
-
-	const OnAbort = (): void => Fire?.("aborted");
-
-	if (Options.Signal) {
-		const Signal = Options.Signal;
-
-		if (Signal.aborted) {
-			PreCancelled = "aborted";
-		} else {
-			Signal.addEventListener("abort", OnAbort, { once: true });
-
-			Detach = () => Signal.removeEventListener("abort", OnAbort);
-		}
-	}
-
-	if (PreCancelled === undefined && Options.Token) {
-		const Token = Options.Token;
-
-		if (Token.isCancellationRequested) {
-			PreCancelled = "cancelled";
-		} else if (typeof Token.onCancellationRequested === "function") {
-			const Subscription = Token.onCancellationRequested(OnAbort);
-
-			const PreviousDetach = Detach;
-
-			Detach = () => {
-				PreviousDetach?.();
-
-				Subscription?.dispose?.();
-			};
-		}
-	}
-
-	if (PreCancelled === undefined) {
-		const TimeoutMs = Options.TimeoutMs;
-
-		if (typeof TimeoutMs === "number" && TimeoutMs > 0) {
-			Timer = setTimeout(() => Fire?.("timeout"), TimeoutMs);
-		}
-	}
-
-	// Nothing left the process, so there is nothing to cancel downstream.
-	if (PreCancelled !== undefined) {
-		Detach?.();
-
-		throw new CancelledError(CorrelationID, PreCancelled);
-	}
-
-	let Pending: Promise<Outcome<T>>;
-
-	try {
-		// `correlationID` is a sibling of `method`/`params`: Tauri deserialises
-		// command arguments by name, so the handler's positional `params` array
-		// is untouched and the field is available to the Rust side as a fourth
-		// (optional) argument.
-		Pending = Invoke(RequestCommand, {
-			correlationID: CorrelationID,
-
-			method: Method,
-
-			params: Params,
-		}).then(
-			(Value) => ({ Ok: true as const, Value: Value as T }),
-
-			(Error: unknown) => ({ Error, Ok: false as const }),
-		);
-	} catch (Error) {
-		Settled = true;
-
-		if (Timer !== undefined) clearTimeout(Timer);
-
-		Detach?.();
-
-		throw Error;
-	}
-
-	const SettledOutcome = await Promise.race([Pending, Abandoned]);
-
-	Settled = true;
-
-	if (Timer !== undefined) clearTimeout(Timer);
-
-	Detach?.();
-
-	if (!SettledOutcome.Ok) throw SettledOutcome.Error;
-
-	return SettledOutcome.Value;
+		(Reason: string) => EmitCancel(Invoke, CorrelationID, Reason),
+	);
 };

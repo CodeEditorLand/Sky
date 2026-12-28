@@ -10,7 +10,16 @@
 		"moduleResolution": "Bundler",
 		"outDir": "Target",
 		"paths": {
-			"@Function/*": ["../Common/TypeScript/Function/*"]
+			"@codeeditorland/common/Target/Function/*": [
+				"../Common/Target/Function/*"
+			],
+			"@Function/*": ["../Common/TypeScript/Function/*"],
+			"@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/base/common/platform.js": [
+				"./Source/Types/Upstream/Platform.d.ts"
+			],
+			"@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/base/common/uri.js": [
+				"./Source/Types/Upstream/URI.d.ts"
+			]
 		},
 		"plugins": [
 			{

@@ -465,6 +465,119 @@ describe("Sky SCM bridge behavior", () => {
 		).toBe(true);
 	});
 
+	it("keeps statusBarCommands across partial provider feature updates", async () => {
+		InstallFakeDOM();
+
+		InstallFakeTauri();
+
+		const { SCM, Services } = BuildSCMServices();
+
+		// Real workbench observables expose `set(value, tx)` and `read(reader)`;
+		// the bridge must only clear `statusBarCommands` when a payload carries
+		// the field explicitly.
+		const Sets: unknown[][] = [];
+
+		const ObservableValue = (Name: string, Initial: unknown) => {
+			let Value = Initial;
+
+			return {
+				_name: Name,
+
+				get: () => Value,
+
+				read: () => Value,
+
+				set: (Next: unknown) => {
+					Value = Next;
+
+					Sets.push(Next as unknown[]);
+				},
+			};
+		};
+
+		InstallFakeServices({ ...Services, ObservableValue });
+
+		const Bridge = CreateFakeBridge();
+
+		await InstallSCM({ Register: Bridge.Register });
+
+		await Bridge.Emit("sky://scm/register", {
+			Payload: {
+				handle: 21,
+
+				label: "Git",
+
+				rootUri: "file:///w",
+
+				scmID: "git",
+			},
+		});
+
+		const Provider = SCM.registerSCMProvider.mock.calls[0]![0] as any;
+
+		const Commands = [
+			{
+				id: "git.checkout /1",
+
+				title: "$(git-branch) main",
+
+				tooltip: "main, Checkout Branch/Tag...",
+			},
+		];
+
+		await Bridge.Emit("sky://scm/command", {
+			Payload: {
+				features: { statusBarCommands: Commands },
+
+				handle: 21,
+
+				op: "updateSourceControl",
+			},
+		});
+
+		expect(Provider.statusBarCommands.read(undefined)).toEqual(Commands);
+
+		// The git extension follows the command list with unrelated partial
+		// patches (`count`, `contextValue`, `actionButton`, ...). Those omit
+		// `statusBarCommands` and must not wipe it: doing so disposed the
+		// `status.scm.0` entry and left the workbench without the Git status
+		// bar item.
+		await Bridge.Emit("sky://scm/command", {
+			Payload: {
+				features: { count: 4, contextValue: "git:repository" },
+
+				handle: 21,
+
+				op: "updateSourceControl",
+			},
+		});
+
+		expect(Provider.statusBarCommands.read(undefined)).toEqual(Commands);
+
+		expect(Provider.count.read(undefined)).toBe(4);
+
+		expect(Provider.contextValue.read(undefined)).toBe("git:repository");
+
+		// An explicitly empty list still clears the commands.
+		await Bridge.Emit("sky://scm/command", {
+			Payload: {
+				features: { statusBarCommands: [] },
+
+				handle: 21,
+
+				op: "updateSourceControl",
+			},
+		});
+
+		expect(Provider.statusBarCommands.read(undefined)).toEqual([]);
+
+		expect(Sets.filter((Entry) => Array.isArray(Entry))).toEqual([
+			Commands,
+
+			[],
+		]);
+	});
+
 	it("Mountain refuses unknown provider handles with InvalidArgument", () => {
 		for (const Marker of [
 			'"Unknown source control provider handle: {}"',

@@ -17,6 +17,8 @@
  * - Retains every `asFile()` entry of a `tree.handleDrop` transfer under its `requestId` and `fileData.id` until the drop request settles, and answers `sky://tree-view/resolveDropFileData` UI requests with `{ buffer: base64 }` (or `null` when the request, view or file is unknown) through `ResolveUIRequest`.
  * - `GetServices()` exposes the workbench service bag under canonical aliases (`ViewsService`, `QuickInputService`, `ProgressService`, `EditorService`, `CommandService`, `SCMService`, `Tests`, `DecorationsService`, `OutputService`) without overwriting an exposed key, and `GetOrCreateChannel` registers the descriptor with `IOutputChannelRegistry` when that service is exposed before creating the live channel.
  * - Also installs the wildcard Monaco language-feature providers through `Bridge/InstallLanguageFeatures.ts` (and inline completions through `Bridge/InstallInlineCompletions.ts`) in every mode, including native extension-host RPC: Cocoon relays the ext host's `MainThreadLanguageFeatures` calls to Mountain, so the stock renderer registers no extension providers and these wildcard providers are the only callers of Mountain's `language:*` IPC bridge; both are non-fatal.
+ * - Mirrors extension tunnel providers onto the workbench `ITunnelService` through `Bridge/InstallTunnelForwarding.ts`: Mountain emits `sky://tunnel/provider-changed` from the ext-host `$setTunnelProvider` call, and the installer registers/disposes an `ITunnelProvider` on `Services.TunnelService` whose `forwardPort` sends `cocoon:request` `tunnel.forwardPort` to Cocoon's `ExtHostTunnelService.$forwardPort` and whose `dispose` sends `ExtHostTunnelService$closeTunnel`. No provider extension means no workbench provider (honest unavailable state); a provider error string is passed through.
+ * - Registers extension chat participants onto the workbench `IChatAgentService` through `Bridge/InstallChatAgents.ts`: Mountain emits `sky://chat/agent-registered`/`agent-updated`/`agent-unregistered` from the ext-host `MainThreadChatAgents2.$registerAgent`/`$updateAgent`/`$unregisterAgent` calls and `sky://chat/progress`/`anchor-resolve`/`progress-complete` from the ext-host progress callbacks. The installer calls `registerAgentImplementation` (static participant) or `registerDynamicAgent` (derived data), forwards `invoke`/`provideFollowups`/`provideChatTitle`/`provideChatSummary` through `cocoon:request` `ExtHostChatAgents2$*` and `setRequestTools`/`setYieldRequested` through `cocoon:notify`; cancelling the renderer token sends the correlated `Cancel` envelope so Cocoon cancels the ext-host token. `sky:chat:agents` replays registrations after a renderer reload; unregister and cleanup dispose the workbench registration. No participant extension means the service stays empty (honest no-provider state).
  * - Installs the comment-state mirror and viewlet bridge through `Bridge/InstallComments.ts`: `sky://comments/threads-changed` updates an in-memory controller/thread mirror, fans out `cel:comments:threads-changed`, and (when `__CEL_SERVICES__.Comment`/`CommentService` exposes `ICommentService`) registers bridge controllers and applies `updateComments` so the workbench Comments viewlet paints the mirrored threads. `revealThread` becomes the active/current thread; pre-install state is replayed by fetching Mountain's `sky:comments:snapshot` command on install and `cel:services-ready` (`CommentLoaded` -> `Synced`), and a local `__CEL_COMMENTS_SEED__`/`cel:comments:seed` seed remains supported.
  * - Installs the notebook lifecycle mirror through `Bridge/InstallNotebooks.ts`: `sky://notebook/opened`, `sky://notebook/closed` and `sky://notebook/cell-status-bar` fan out as `cel:notebook:*` DOM events, a `cel:notebook:close` DOM event forwards `{ uri }` to Mountain's `sky:notebook:closed` IPC command, and the installer binds opened notebooks to the workbench notebook services exposed on `__CEL_SERVICES__` and drives save/kernel-source-action/variable/renderer-message requests through Mountain's `sky:notebook:*` IPC commands. `sky://notebook/editor-properties-changed` and `sky://notebook/document-changed` are forwarded to Cocoon (`ExtHostNotebookEditors$acceptEditorPropertiesChanged`/`$acceptEditorViewColumns`, `ExtHostNotebookDocuments$acceptModelChanged`), and workbench `INotebookEditor` selection/visible-range listeners forward directly. The kernel channels `sky://notebook/kernel-registered`/`kernel-updated`/`kernel-removed`/`kernel-affinity` register and update workbench kernels through `INotebookKernelService` (`NotebookKernel`/`NotebookKernelService`), forward execute/cancel to `ExtHostNotebookKernels$executeCells`/`$cancelCells`, mirror selection through `$acceptNotebookAssociation`, and apply kind 8/9 output `rawEvents` to the workbench notebook model.
  * - Also runs the shipped icon-theme fallback through `Bridge/InstallIconThemes.ts`: when the workbench `fileIconThemeRegistry` / `productIconThemeRegistry` have no contributions, it locates the shipped extensions root with one existence probe and appends the compile-time color/file-icon/product-icon theme rows from the generated `Generated/Asset/Themes.ts` table (`Maintain.AssetTables`; labels already resolved from `package.nls.json`) through the registry's own `onThemes`, then restores the configured theme. No `package.json` or `package.nls.json` is read or parsed at runtime. Non-fatal and skipped when the extension registry already registered that extension.
@@ -52,6 +54,8 @@
  * - An exception thrown by a registered handler is reported to Mountain and swallowed; it does not reach the Tauri listener loop.
  * - `IOutputChannelRegistry` and `IDecorationsService` are exposed by `Rest`'s `CELExposeAccessor` as `OutputChannelRegistry` and `Decorations`/`DecorationsService`; the registry path is live when those keys appear in `__CEL_SERVICES__` and stays dormant on a host that omits them.
  */
+
+import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
@@ -105,7 +109,9 @@ const InstallCelDispatchTracking = async (): Promise<void> => {
 	// method to record observations nobody reads. Returning here also lets Vite
 	// drop the tracking chunk; `_CelDispatchLog` keeps its no-op placeholder and
 	// the fan-out log degrades to `consumer-present=?`.
-	if ((import.meta as { env?: { PROD?: boolean } }).env?.PROD === true)
+	// Static member read: Vite replaces `import.meta.env.PROD` with a boolean
+	// literal, so a Release bundle drops the tracking chunk below.
+	if (typeof import.meta.env === "object" && import.meta.env.PROD === true)
 		return;
 
 	const Tracking = (await import("../CelDispatchTracking.js")).default(
@@ -625,36 +631,10 @@ const TreeViewDropFiles = new Map<
 /** Base64-encode a byte view without relying on Node's `Buffer` in the webview. */
 const EncodeBase64 = (Bytes: Uint8Array): string => {
 	try {
-		if (typeof btoa === "function") {
-			let Binary = "";
-
-			const ChunkSize = 0x8000;
-
-			for (let Offset = 0; Offset < Bytes.length; Offset += ChunkSize) {
-				Binary += String.fromCharCode.apply(
-					null,
-
-					Array.from(Bytes.subarray(Offset, Offset + ChunkSize)),
-				);
-			}
-
-			return btoa(Binary);
-		}
+		return EncodeBytesBase64(Bytes);
 	} catch {
-		/* fall through to the Node buffer */
+		return "";
 	}
-
-	try {
-		const NodeBuffer = (globalThis as any).Buffer;
-
-		if (NodeBuffer?.from) {
-			return NodeBuffer.from(Bytes).toString("base64");
-		}
-	} catch {
-		/* no encoder available */
-	}
-
-	return "";
 };
 
 /**
@@ -1261,10 +1241,9 @@ const DOMMirrorChannels: Readonly<Record<string, string>> = {
  */
 const ResolveLandDisabled = (): boolean => {
 	try {
-		const Meta = (import.meta as { env?: Record<string, unknown> }).env;
-
-		if (Meta) {
-			const Flag = Meta["Disable"];
+		// Static dotted read so Vite's `import.meta.env.Disable` define folds.
+		if (typeof import.meta.env === "object") {
+			const Flag = import.meta.env.Disable;
 
 			if (Flag === "true" || Flag === true || Flag === "1") return true;
 		}
@@ -2086,6 +2065,17 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 				Register,
 			}),
 		),
+
+		// ---- Accessibility parity shim ----
+		// Implementation in `Bridge/InstallAccessibility.ts`. Patches the
+		// pinned upstream workbench DOM after mount: progressbar role/name,
+		// getting-started list item wrappers and editor-tab action tab stops.
+		// Styling overrides live in the Rest-owned workbench interactivity CSS.
+		RunInstaller("InstallAccessibility", async () =>
+			(await import("../InstallAccessibility.js")).default({
+				RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup),
+			}),
+		),
 	]);
 
 	// ---- Shipped icon themes ----
@@ -2125,6 +2115,56 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			});
 		} catch {
 			/* non-fatal: inline ghost text won't work but boot is unaffected */
+		}
+	})();
+
+	// ---- Forwarded ports (extension tunnel providers) ----
+	// Mirrors Mountain's `sky://tunnel/provider-changed` state onto the
+	// workbench `ITunnelService` (`TunnelService`/`Tunnel` on
+	// `__CEL_SERVICES__`). `forwardPort` forwards to Cocoon's
+	// `ExtHostTunnelService.$forwardPort` through `cocoon:request`
+	// `tunnel.forwardPort`, and tunnel disposal forwards
+	// `ExtHostTunnelService$closeTunnel` through `cocoon:notify`. With no
+	// extension tunnel provider active the workbench has no provider
+	// (honest unavailable state). Non-fatal: a failure leaves forwarded
+	// ports unavailable and boot unaffected.
+	void (async () => {
+		try {
+			await (
+				await import("../InstallTunnelForwarding.js")
+			).default({
+				GetServices,
+				Invoke: invoke,
+				Register,
+				RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup),
+			});
+		} catch {
+			/* non-fatal: forwarded ports won't work but boot is unaffected */
+		}
+	})();
+
+	// ---- Chat agents (extension chat participants) ----
+	// Mirrors Mountain's `MainThread.Chat` agent registrations onto the
+	// workbench `IChatAgentService` (`ChatAgentService`/`ChatAgent` on
+	// `__CEL_SERVICES__`). `invoke` forwards `cocoon:request`
+	// `ExtHostChatAgents2$invokeAgent`, routes `sky://chat/progress` chunks to
+	// the renderer progress callback and sends the correlated `Cancel`
+	// envelope when the token cancels; unregister disposes the registration.
+	// With no extension chat participant the service stays empty (honest
+	// no-provider state). Non-fatal: a failure leaves chat unavailable and
+	// boot unaffected.
+	void (async () => {
+		try {
+			await (
+				await import("../InstallChatAgents.js")
+			).default({
+				GetServices,
+				Invoke: invoke,
+				Register,
+				RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup),
+			});
+		} catch {
+			/* non-fatal: chat stays unavailable but boot is unaffected */
 		}
 	})();
 

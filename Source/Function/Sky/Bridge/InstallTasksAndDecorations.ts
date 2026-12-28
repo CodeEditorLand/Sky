@@ -32,6 +32,8 @@ import InstallTaskService from "./InstallTaskService.js";
 
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
+import { ReviveURIOrValue } from "./URI.js";
+
 /** Relay each entry of a `{ batch }` payload separately, or the payload itself. */
 const DispatchDecorationBatch = (
 	DOMEvent: string,
@@ -353,27 +355,7 @@ export default async (Dependencies: {
 
 			Provider.Fire(
 				(Array.isArray(Raw) ? Raw : [Raw])
-					.map((Entry: any) => {
-						if (typeof Entry === "string") {
-							try {
-								return Services?.URI?.parse?.(Entry) ?? Entry;
-							} catch {
-								return Entry;
-							}
-						}
-
-						try {
-							if (typeof Services?.URI?.revive === "function") {
-								return Services.URI.revive(Entry);
-							}
-
-							if (typeof Services?.URI?.from === "function") {
-								return Services.URI.from(Entry);
-							}
-						} catch {}
-
-						return Entry;
-					})
+					.map((Entry: any) => ReviveURIOrValue(Entry, Services))
 					.filter(Boolean),
 			);
 		} catch {

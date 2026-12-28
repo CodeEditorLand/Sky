@@ -26,6 +26,8 @@
  * - Handler errors are logged through `ToMountain` and swallowed; output service calls are wrapped in `try`/`catch`.
  * - `EditorOpenDocument` resolves after dispatching `_workbench.open` (or its `vscode.open` fallback), so a workbench command failure is not reflected in the resolved value; the external route awaits `nativeHost:openExternal` and resolves `false` on rejection.
  */
+import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
+
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
@@ -1250,12 +1252,10 @@ export default async (Dependencies: {
 					// Notebook save: Mountain already serialized the document
 					// through `ExtHostNotebook$notebookToData`; write the real
 					// bytes through the workbench file service.
-					const Binary = atob(NotebookBytes);
+					const Bytes = DecodeBase64(NotebookBytes);
 
-					const Bytes = new Uint8Array(Binary.length);
-
-					for (let Index = 0; Index < Binary.length; Index++) {
-						Bytes[Index] = Binary.charCodeAt(Index);
+					if (!Bytes) {
+						throw new Error("Sky:WorkspaceSave:InvalidBase64");
 					}
 
 					await FileService.writeFile(

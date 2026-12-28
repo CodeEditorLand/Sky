@@ -30,6 +30,10 @@
  * - Most handler failures are swallowed; diagnostic output goes through `ToMountain`.
  */
 
+import BufferBytes from "@codeeditorland/common/Target/Function/BufferBytes.js";
+
+import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
@@ -76,129 +80,6 @@ const WebviewArrayBufferViewTypes: Record<string, number> = {
 
 	Uint8ClampedArray: 3,
 };
-
-/** Base64-encodes bytes, using Node `Buffer` when present and `btoa` otherwise. */
-function EncodeBytesBase64(Bytes: Uint8Array): string {
-	const NodeBuffer = (globalThis as any).Buffer;
-
-	if (NodeBuffer?.from) {
-		return NodeBuffer.from(
-			Bytes.buffer,
-
-			Bytes.byteOffset,
-
-			Bytes.byteLength,
-		).toString("base64");
-	}
-
-	const Btoa = (globalThis as any).btoa;
-
-	if (typeof Btoa === "function") {
-		let Binary = "";
-
-		const Chunk = 0x2000;
-
-		for (let Offset = 0; Offset < Bytes.length; Offset += Chunk) {
-			const Part = Bytes.subarray(Offset, Offset + Chunk);
-
-			for (let Index = 0; Index < Part.length; Index += 1) {
-				Binary += String.fromCharCode(Part[Index]!);
-			}
-		}
-
-		return Btoa(Binary);
-	}
-
-	throw new Error("Sky:Webview:Base64Unavailable");
-}
-
-/** Decodes a base64 string into bytes (`undefined` when no codec is available). */
-function DecodeBase64(Base64: string): Uint8Array | undefined {
-	const NodeBuffer = (globalThis as any).Buffer;
-
-	if (NodeBuffer?.from) {
-		return new Uint8Array(NodeBuffer.from(Base64, "base64"));
-	}
-
-	const Atob = (globalThis as any).atob;
-
-	if (typeof Atob === "function") {
-		try {
-			const Binary = Atob(Base64);
-
-			const Decoded = new Uint8Array(Binary.length);
-
-			for (let Index = 0; Index < Binary.length; Index += 1) {
-				Decoded[Index] = Binary.charCodeAt(Index);
-			}
-
-			return Decoded;
-		} catch {
-			return undefined;
-		}
-	}
-
-	return undefined;
-}
-
-/** Extracts bytes from a base64 string, ArrayBuffer, view, VSBuffer-like or byte array. */
-function BufferBytes(Value: unknown): Uint8Array | undefined {
-	if (Value === null || Value === undefined) return undefined;
-
-	if (typeof Value === "string") return DecodeBase64(Value);
-
-	if (typeof ArrayBuffer !== "undefined" && Value instanceof ArrayBuffer) {
-		return new Uint8Array(Value);
-	}
-
-	if (ArrayBuffer.isView(Value)) {
-		return new Uint8Array(Value.buffer, Value.byteOffset, Value.byteLength);
-	}
-
-	if (Array.isArray(Value)) {
-		if (Value.every((Each) => typeof Each === "number")) {
-			return Uint8Array.from(Value as number[]);
-		}
-
-		return undefined;
-	}
-
-	if (typeof Value === "object") {
-		const Record = Value as Record<string, unknown>;
-
-		if (Record["buffer"] !== undefined) {
-			const FromBuffer = BufferBytes(Record["buffer"]);
-
-			if (FromBuffer) return FromBuffer;
-		}
-
-		if (typeof Record["base64"] === "string") {
-			return DecodeBase64(Record["base64"]);
-		}
-
-		if (typeof Record["data"] === "string") {
-			return DecodeBase64(Record["data"]);
-		}
-
-		if (Record["data"] !== undefined) {
-			const FromData = BufferBytes(Record["data"]);
-
-			if (FromData) return FromData;
-		}
-
-		if (typeof Record["bytes"] === "string") {
-			return DecodeBase64(Record["bytes"]);
-		}
-
-		if (Record["bytes"] !== undefined) {
-			const FromBytes = BufferBytes(Record["bytes"]);
-
-			if (FromBytes) return FromBytes;
-		}
-	}
-
-	return undefined;
-}
 
 /** Normalizes a `buffers`/`transfer`/`arrayBuffers` value to byte arrays. */
 function WebviewBufferList(Value: unknown): Uint8Array[] {

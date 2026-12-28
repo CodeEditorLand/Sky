@@ -22,6 +22,8 @@ import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
+import { ReviveURI } from "./URI.js";
+
 /** Pure DOM-event relays registered before the dedicated breakpoint handlers. */
 const Relays: Array<readonly [string, Handler]> = [
 	[SkyEvent.ExtHostDebugReload, SimpleRelay("cel:exthost:debug-reload")],
@@ -188,67 +190,8 @@ const BreakpointKind = (
 	return "source";
 };
 
-/** Reads a URI-shaped value into its string form. */
-const URIText = (Value: any): string => {
-	if (typeof Value === "string") return Value;
-
-	if (Value && typeof Value === "object") {
-		if (typeof Value.external === "string") return Value.external;
-
-		if (typeof Value.value === "string") return Value.value;
-
-		if (typeof Value.path === "string") {
-			if (typeof Value.scheme === "string") {
-				return `${Value.scheme}://${Value.authority ?? ""}${Value.path}`;
-			}
-
-			return Value.path;
-		}
-	}
-
-	return "";
-};
-
 /** Parses a URI string or revives a `URIComponents` object with `Services.URI`. */
-const ParseURI = (Services: any, Value: any): any => {
-	const URI = Services?.URI;
-
-	if (!URI || Value === undefined || Value === null) return undefined;
-
-	if (typeof Value === "object" && typeof Value.scheme === "string") {
-		if (typeof URI.revive === "function") {
-			try {
-				return URI.revive(Value);
-			} catch {
-				return undefined;
-			}
-		}
-
-		if (typeof URI.from === "function") {
-			try {
-				return URI.from({
-					authority: Value.authority,
-					fragment: Value.fragment,
-					path: Value.path,
-					query: Value.query,
-					scheme: Value.scheme,
-				});
-			} catch {
-				return undefined;
-			}
-		}
-	}
-
-	const Text = URIText(Value);
-
-	if (!Text || typeof URI.parse !== "function") return undefined;
-
-	try {
-		return URI.parse(Text);
-	} catch {
-		return undefined;
-	}
-};
+const ParseURI = (Services: any, Value: any): any => ReviveURI(Value, Services);
 
 /** Reads a 0-based line/character pair from a breakpoint record. */
 const BreakpointPosition = (

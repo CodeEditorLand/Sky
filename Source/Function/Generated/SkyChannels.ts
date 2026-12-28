@@ -26,6 +26,36 @@ export const SkyChannels = [
 		"ListenedFromSky": true
 	},
 	{
+		"Name": "sky://chat/agent-registered",
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadChat/CreateEffect.rs", "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/CreateEffect.rs"],
+		"ListenedFromSky": true
+	},
+	{
+		"Name": "sky://chat/agent-unregistered",
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadChat/CreateEffect.rs", "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/CreateEffect.rs"],
+		"ListenedFromSky": true
+	},
+	{
+		"Name": "sky://chat/agent-updated",
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadChat/CreateEffect.rs", "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/CreateEffect.rs"],
+		"ListenedFromSky": true
+	},
+	{
+		"Name": "sky://chat/anchor-resolve",
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadChat/CreateEffect.rs", "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/CreateEffect.rs"],
+		"ListenedFromSky": true
+	},
+	{
+		"Name": "sky://chat/progress",
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadChat/CreateEffect.rs", "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/CreateEffect.rs"],
+		"ListenedFromSky": true
+	},
+	{
+		"Name": "sky://chat/progress-complete",
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadChat/CreateEffect.rs", "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/CreateEffect.rs"],
+		"ListenedFromSky": true
+	},
+	{
 		"Name": "sky://command/execute",
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/Command/Bootstrap/Commands/CommandSetContext.rs",
@@ -39,9 +69,12 @@ export const SkyChannels = [
 		"Name": "sky://command/register",
 		"EmittedFrom": [
 			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/Fn.rs",
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Commands/CreateEffect.rs",
+			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Commands/Registration/EmitRegisteredCommand.rs",
 			"Element/Vine/Configuration/Source/Server/Notification/Command/RegisterCommand.rs",
 			"Element/Vine/Configuration/Source/Server/Notification/Command/RegisterCommand/FlushGroups.rs",
+			"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/Commands/RegisterCommand.rs",
+			"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Commands/RegisterCommand.rs",
+			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Commands/CreateEffect.rs",
 			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService/MountainVinegRPCService/Impl/ImplMountainService.rs"
 		],
 		"ListenedFromSky": true
@@ -49,8 +82,11 @@ export const SkyChannels = [
 	{
 		"Name": "sky://command/unregister",
 		"EmittedFrom": [
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Commands/CreateEffect.rs",
+			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Commands/Registration/EmitUnregisteredCommand.rs",
 			"Element/Vine/Configuration/Source/Server/Notification/Command/UnregisterCommand.rs",
+			"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/Commands/UnregisterCommand.rs",
+			"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Commands/UnregisterCommand.rs",
+			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Commands/CreateEffect.rs",
 			"Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService/MountainVinegRPCService/Impl/ImplMountainService.rs"
 		],
 		"ListenedFromSky": true
@@ -871,6 +907,11 @@ export const SkyChannels = [
 		"ListenedFromSky": true
 	},
 	{
+		"Name": "sky://terminal/replay",
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs"],
+		"ListenedFromSky": false
+	},
+	{
 		"Name": "sky://terminal/resize",
 		"EmittedFrom": ["Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Handler/Live/Terminal/ResizeTerminal.rs", "Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericNotification/TerminalResize.rs"],
 		"ListenedFromSky": true
@@ -1079,6 +1120,11 @@ export const SkyChannels = [
 	{
 		"Name": "sky://tree-view/set-title",
 		"EmittedFrom": ["Element/Mountain/Configuration/Source/Environment/Interface/TreeViewProvider/UIState/SetTreeViewTitle.rs", "Element/Mountain/Configuration/Source/Environment/Interface/TreeViewProvider.rs"],
+		"ListenedFromSky": true
+	},
+	{
+		"Name": "sky://tunnel/provider-changed",
+		"EmittedFrom": ["Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/CreateEffect.rs", "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/CreateEffect.rs"],
 		"ListenedFromSky": true
 	},
 	{
@@ -1333,4 +1379,4 @@ export const SkyChannels = [
 	}
 ] as const;
 
-export const SkyChannelCount = 186;
+export const SkyChannelCount = 194;

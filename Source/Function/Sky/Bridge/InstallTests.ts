@@ -1,3 +1,5 @@
+import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
@@ -440,17 +442,9 @@ const ReviveBuffer = (Value: any): any => {
 		}
 
 		if (typeof Bytes === "string") {
-			try {
-				const Binary = atob(Bytes);
+			const Decoded = DecodeBase64(Bytes);
 
-				return VSBuffer.wrap(
-					Uint8Array.from(Binary, (Character) =>
-						Character.charCodeAt(0),
-					),
-				);
-			} catch {
-				/* not base64; fall through */
-			}
+			if (Decoded) return VSBuffer.wrap(Decoded);
 		}
 
 		if (Bytes && typeof Bytes === "object" && Bytes.data !== undefined) {

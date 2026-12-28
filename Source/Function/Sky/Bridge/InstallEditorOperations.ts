@@ -33,6 +33,8 @@ import { IsNativeExtensionHostRPC } from "./NativeExtensionHostRPC.js";
 
 import { OnServicesReady } from "./ServiceReadiness.js";
 
+import { ReviveURIOrValue } from "./URI.js";
+
 /**
  * Vanilla `TabInputKind` numeric values (compiled
  * `vs/workbench/api/common/extHost.protocol.js`): `UnknownInput` 0,
@@ -456,8 +458,11 @@ export default async (Dependencies: {
 	// ---- editor.edit() text mutations ----
 	// Mountain emits this when an extension calls `editor.edit(cb)`.
 	// Payload: `{ uri, edits: [{range, text}] }`.
-	await Register(SkyEvent.EditorApplyTextEdits, (Payload: any) => {
-		const CodeEditorService = (GetServices() as any)?.CodeEditorService;
+	await Register(SkyEvent.EditorApplyTextEdits, async (Payload: any) => {
+		const Services: any = GetServices() as any;
+
+		const CodeEditorService =
+			Services?.CodeEditorService ?? Services?.CodeEditor;
 
 		const URI = Payload?.uri;
 
@@ -465,70 +470,304 @@ export default async (Dependencies: {
 
 		if (!URI || !Edits.length) return;
 
-		const Editors: any[] = CodeEditorService?.listCodeEditors?.() ?? [];
+		// Convert to Monaco edit operations (1-based ranges). Handles VS Code
+		// 0-based ranges (_start._line) and Monaco 1-based ranges.
+		const ExtL = (Value: any, Fb: number): number =>
+			typeof Value?._line === "number"
+				? Value._line + 1
+				: typeof Value?.line === "number"
+					? Value.line + 1
+					: Fb;
 
-		let Matched = false;
+		const ExtC = (Value: any, Fb: number): number =>
+			typeof Value?._character === "number"
+				? Value._character + 1
+				: typeof Value?.character === "number"
+					? Value.character + 1
+					: Fb;
 
-		for (const Ed of Editors) {
+		const Operations = Edits.filter(
+			(E: any) => E && typeof E === "object",
+		).map((E: any) => {
+			const R = E.range ?? E._range ?? {};
+
+			const S = R._start ?? R.start ?? {};
+
+			const En = R._end ?? R.end ?? {};
+
+			return {
+				forceMoveMarkers: true,
+
+				range: {
+					endColumn: R.endColumn ?? ExtC(En, 1),
+					endLineNumber: R.endLineNumber ?? ExtL(En, 1),
+					startColumn: R.startColumn ?? ExtC(S, 1),
+					startLineNumber: R.startLineNumber ?? ExtL(S, 1),
+				},
+
+				text: E.text ?? E._newText ?? E.newText ?? "",
+			};
+		});
+
+		if (!Operations.length) return;
+
+		/** Text form of a URI string, URI instance or serialized components. */
+		const ResourceText = (Raw: any): string => {
+			if (!Raw) return "";
+
+			if (typeof Raw === "string") return Raw;
+
+			if (typeof Raw === "object") {
+				const Scheme = Raw.scheme ?? Raw._scheme;
+
+				const Path = Raw.path ?? Raw._path;
+
+				if (
+					typeof Scheme === "string" &&
+					typeof Path === "string" &&
+					Path
+				) {
+					const Authority = Raw.authority ?? Raw._authority ?? "";
+
+					const Query = Raw.query ?? Raw._query ?? "";
+
+					const Fragment = Raw.fragment ?? Raw._fragment ?? "";
+
+					return `${Scheme}://${Authority}${Path}${
+						Query ? `?${Query}` : ""
+					}${Fragment ? `#${Fragment}` : ""}`;
+				}
+
+				if (
+					typeof Raw.toString === "function" &&
+					Raw.toString !== Object.prototype.toString
+				) {
+					const Text = Raw.toString();
+
+					if (Text && Text !== "[object Object]") return Text;
+				}
+			}
+
+			return "";
+		};
+
+		/** Decoded, drive-case-folded key used to match the open model URI. */
+		const CanonicalKey = (Raw: any): string => {
+			const Text = ResourceText(Raw);
+
+			if (!Text) return "";
+
+			let Scheme = "file";
+
+			let Authority = "";
+
+			let Path = "";
+
+			let Query = "";
+
+			let Fragment = "";
+
 			try {
-				// Full-URI equality only - suffix matching applied edits
-				// to unrelated editors that merely share a basename.
-				if (Ed?.getModel?.()?.uri?.toString?.() !== URI) continue;
+				const Parsed =
+					typeof Services?.URI?.parse === "function"
+						? Services.URI.parse(Text)
+						: null;
 
-				Matched = true;
+				if (Parsed) {
+					Scheme = String(Parsed.scheme ?? "file");
 
-				// Convert to Monaco edit operations and apply.
-				// Handles both VS Code 0-based Range (_start._line) and
-				// already-1-based Monaco ranges (startLineNumber).
-				const ExtL = (Value: any, Fb: number): number =>
-					typeof Value?._line === "number"
-						? Value._line + 1
-						: typeof Value?.line === "number"
-							? Value.line + 1
-							: Fb;
+					Authority = String(Parsed.authority ?? "");
 
-				const ExtC = (Value: any, Fb: number): number =>
-					typeof Value?._character === "number"
-						? Value._character + 1
-						: typeof Value?.character === "number"
-							? Value.character + 1
-							: Fb;
+					Path = String(Parsed.path ?? "");
 
-				Ed.executeEdits?.(
-					"extension-host",
+					Query = String(Parsed.query ?? "");
 
-					Edits.map((E: any) => {
-						const R = E.range ?? E._range ?? {};
-
-						const S = R._start ?? R.start ?? {};
-
-						const En = R._end ?? R.end ?? {};
-
-						return {
-							forceMoveMarkers: true,
-							range: {
-								endColumn: R.endColumn ?? ExtC(En, 1),
-								endLineNumber: R.endLineNumber ?? ExtL(En, 1),
-								startColumn: R.startColumn ?? ExtC(S, 1),
-								startLineNumber:
-									R.startLineNumber ?? ExtL(S, 1),
-							},
-							text: E.text ?? E._newText ?? E.newText ?? "",
-						};
-					}),
-				);
-
-				break;
+					Fragment = String(Parsed.fragment ?? "");
+				}
 			} catch {
-				/* skip */
+				/* fall back to the regex below */
+			}
+
+			if (!Path) {
+				const Match =
+					/^([a-zA-Z][a-zA-Z0-9+.-]*):(?:\/\/([^/?#]*))?([^?#]*)(?:\?([^#]*))?(?:#(.*))?$/.exec(
+						Text,
+					);
+
+				if (Match) {
+					Scheme = Match[1] ?? "file";
+
+					Authority = Match[2] ?? "";
+
+					Path = Match[3] ?? "";
+
+					Query = Match[4] ?? "";
+
+					Fragment = Match[5] ?? "";
+
+					try {
+						Path = decodeURIComponent(Path);
+					} catch {
+						/* keep raw */
+					}
+				}
+			}
+
+			Scheme = Scheme.toLowerCase();
+
+			if (Scheme === "file") {
+				Authority = Authority.toLowerCase();
+
+				Path = Path.replace(/\\/g, "/");
+
+				if (/^\/[a-zA-Z]%3[aA](\/|$)/.test(Path))
+					Path = Path.replace(/^(\/[a-zA-Z])%3[aA]/, "$1:");
+
+				if (/^\/[a-zA-Z]:(\/|$)/.test(Path)) Path = Path.toLowerCase();
+			}
+
+			return `${Scheme}://${Authority}${Path}?${Query}#${Fragment}`;
+		};
+
+		const WantedText = ResourceText(URI);
+
+		const WantedKey = CanonicalKey(URI);
+
+		let Models: any[] = [];
+
+		try {
+			Models = Services?.Models?.getModels?.() ?? [];
+		} catch {
+			Models = [];
+		}
+
+		let Model: any = null;
+
+		for (const Candidate of Models) {
+			try {
+				if (
+					String(Candidate?.uri ?? "") === WantedText ||
+					(WantedKey && CanonicalKey(Candidate?.uri) === WantedKey)
+				) {
+					Model = Candidate;
+
+					break;
+				}
+			} catch {
+				/* skip candidate */
 			}
 		}
 
-		if (!Matched) {
+		let Applied = false;
+
+		const Editors: any[] = CodeEditorService?.listCodeEditors?.() ?? [];
+
+		for (const Ed of Editors) {
+			try {
+				let EditorText = "";
+
+				let EditorKey = "";
+
+				try {
+					EditorText = String(Ed?.getModel?.()?.uri ?? "");
+
+					EditorKey = CanonicalKey(Ed?.getModel?.()?.uri);
+				} catch {
+					continue;
+				}
+
+				if (EditorText !== WantedText && EditorKey !== WantedKey)
+					continue;
+
+				if (typeof Ed.executeEdits !== "function") continue;
+
+				const Result = Ed.executeEdits("extension-host", Operations);
+
+				if (Result !== false) {
+					Applied = true;
+
+					break;
+				}
+			} catch {
+				/* try the next editor or the model fallback */
+			}
+		}
+
+		// `executeEdits` returns false when the editor is read-only or detached,
+		// and a canonical-only match may miss the editor list. Fall back to the
+		// same flat ResourceTextEdit path that `sky://editor/applyEdits` uses.
+		let Resource: any = Model?.uri ?? null;
+
+		if (!Resource) {
+			try {
+				if (typeof Services?.URI?.revive === "function") {
+					Resource = Services.URI.revive({
+						authority: URI?.authority ?? URI?._authority ?? "",
+
+						fragment: URI?.fragment ?? URI?._fragment ?? "",
+
+						path: URI?.path ?? URI?._path ?? "",
+
+						query: URI?.query ?? URI?._query ?? "",
+
+						scheme: URI?.scheme ?? URI?._scheme ?? "file",
+					});
+				}
+			} catch {
+				Resource = null;
+			}
+		}
+
+		if (
+			!Applied &&
+			Resource &&
+			typeof Services?.BulkEdit?.apply === "function"
+		) {
+			try {
+				const Result = await Services.BulkEdit.apply(
+					Operations.map((Operation: any) => ({
+						resource: Resource,
+
+						textEdit: {
+							range: Operation.range,
+
+							text: Operation.text,
+						},
+					})),
+				);
+
+				Applied =
+					Result &&
+					typeof Result === "object" &&
+					typeof Result.isApplied === "boolean"
+						? Result.isApplied
+						: Result === false
+							? false
+							: true;
+			} catch {
+				Applied = false;
+			}
+		}
+
+		if (
+			!Applied &&
+			Model &&
+			typeof Model.applyEdits === "function"
+		) {
+			try {
+				Model.applyEdits(Operations);
+
+				Applied = true;
+			} catch {
+				Applied = false;
+			}
+		}
+
+		if (!Applied) {
 			ToMountain(
 				"sky-bridge",
 
-				`[SkyBridge] editor/apply-text-edits: no editor matches ${URI}`,
+				`[SkyBridge] editor/apply-text-edits: no editor matches ${WantedText || URI}`,
 			);
 		}
 	});
@@ -1958,27 +2197,8 @@ export default async (Dependencies: {
 	};
 
 	/** Revives one serialized URI component through the exposed URI service. */
-	const ReviveInsetURI = (Value: any): any => {
-		if (!Value) return undefined;
-
-		try {
-			const URI = (GetServices() as any)?.URI;
-
-			if (typeof Value === "string") {
-				return typeof URI?.parse === "function"
-					? URI.parse(Value)
-					: Value;
-			}
-
-			if (typeof URI?.revive === "function") return URI.revive(Value);
-
-			if (typeof URI?.from === "function") return URI.from(Value);
-		} catch {
-			/* fall back to the raw value */
-		}
-
-		return Value;
-	};
+	const ReviveInsetURI = (Value: any): any =>
+		ReviveURIOrValue(Value, GetServices());
 
 	/** Translates ext-host webview options into the workbench `contentOptions` shape. */
 	const ReviveInsetContentOptions = (Options: any): any => {

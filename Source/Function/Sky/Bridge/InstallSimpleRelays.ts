@@ -1,5 +1,7 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
+import { IsNativeExtensionHostRPC } from "./NativeExtensionHostRPC.js";
+
 /**
  * # Sky/Source/Function/Sky/Bridge/InstallSimpleRelays.ts: one-line DOM relays for the long tail of Mountain → Sky channels
  *
@@ -33,6 +35,17 @@ import ToMountain from "./Diagnostic.js";
 import { DispatchNotificationShow } from "./Notification.js";
 
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
+
+/**
+ * Stock renderer `MainThreadDiaglogsShape` already opens the workbench file
+ * dialog for the raw ext-host `$showOpenDialog` / `$showSaveDialog` frames
+ * when native RPC is active. UserInterfaceProvider round trips arrive wrapped
+ * as `{ RequestIdentifier, Payload }`; the WindowUI nonce shape
+ * (`{ nonce, args }`) and bare Wind IPC payloads keep the Sky workbench/native
+ * dialog path. Under native RPC the wrapped ext-host copy only answers its
+ * pending Mountain request so the duplicate round trip settles promptly.
+ */
+const NativeExtensionHostOwnsDialogs = IsNativeExtensionHostRPC();
 
 /** Normalise the phase payload (number, `{ phase }` or `{ Phase }`) and relay it. */
 const PhaseRelay: Handler = (Payload: any): void => {
@@ -518,6 +531,15 @@ const DialogOpenHandler: Handler = (Payload: any): void => {
 
 	if (!RequestID) return;
 
+	if (
+		NativeExtensionHostOwnsDialogs &&
+		typeof Payload?.RequestIdentifier === "string"
+	) {
+		ResolveDialogRequest(RequestID, []);
+
+		return;
+	}
+
 	const Options = DialogOptions(Payload);
 
 	void (async () => {
@@ -560,6 +582,15 @@ const DialogSaveHandler: Handler = (Payload: any): void => {
 	const RequestID = DialogRequestID(Payload);
 
 	if (!RequestID) return;
+
+	if (
+		NativeExtensionHostOwnsDialogs &&
+		typeof Payload?.RequestIdentifier === "string"
+	) {
+		ResolveDialogRequest(RequestID, null);
+
+		return;
+	}
 
 	const Options = DialogOptions(Payload);
 

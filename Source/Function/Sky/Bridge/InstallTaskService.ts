@@ -42,6 +42,14 @@ import { ExtractURIComponents } from "./URI.js";
 type ServicesBag = Record<string, any>;
 
 /** Sends one `cocoon:request` through Mountain's generic reverse bridge; resolves `undefined` on failure. */
+/**
+ * Stock `MainThreadTask` receives raw ext-host task frames and owns
+ * task-provider registration and custom-execution callbacks. Sky keeps the
+ * workbench bootstrap/launch adapter for workbench-started tasks, but must not
+ * forward a second custom-execution/lifecycle notification to Cocoon.
+ */
+const NativeTaskStockOwnsExtHost = true;
+
 const CocoonRequest = async (
 	Method: string,
 
@@ -767,6 +775,10 @@ const ReserveCustomExecution = (
 
 	Execution: () => any,
 ): TaskStart => {
+	if (NativeTaskStockOwnsExtHost) {
+		return { execution: Execution(), id: NewStartID() };
+	}
+
 	const Existing = State.taskStarts.get(Task);
 
 	if (Existing) return Existing;
@@ -793,6 +805,8 @@ const EndCustomExecution = (
 
 	State: TaskLifecycleState,
 ): boolean => {
+	if (NativeTaskStockOwnsExtHost) return false;
+
 	const Starting = State.taskStarts.get(Task);
 
 	if (!Starting) return false;
@@ -852,6 +866,8 @@ const ForwardTaskEvent = (
 
 	State: TaskLifecycleState,
 ): void => {
+	if (NativeTaskStockOwnsExtHost) return;
+
 	try {
 		const Task = Event?.__task;
 

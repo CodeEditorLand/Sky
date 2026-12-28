@@ -562,6 +562,13 @@ export const NotifyWorkbench = (
 
 	Options: NotifyOptions = {},
 ): NotifyResult => {
+	// Stock MainThreadMessageService/NotificationService owns ext-host
+	// notifications from the raw reply relay. Suppress a second native
+	// notification and the DOM fallback toast for that path.
+	if ((globalThis as any).__CEL_NATIVE_MESSAGE_OWNER__ !== false) {
+		return { Handled: true };
+	}
+
 	const NotificationSvc = (globalThis as any).__CEL_SERVICES__?.Notification;
 
 	if (!NotificationSvc || typeof NotificationSvc.notify !== "function") {

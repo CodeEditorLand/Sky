@@ -342,6 +342,14 @@ const MatchData = (Bp: any, Record: BreakpointRecord): boolean => {
 };
 
 /** Register the debug and custom-editor relays plus the breakpoint handlers. */
+/**
+ * Stock `MainThreadDebugService` receives raw ext-host breakpoint frames and
+ * owns `IDebugService` breakpoint mutations. Sky keeps `cel:debug:*` DOM
+ * relays and session/DAP notifications but must not add/remove the same
+ * breakpoint a second time.
+ */
+const NativeDebugStockOwnsBreakpoints = true;
+
 export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;
 
@@ -358,6 +366,8 @@ export default async (Dependencies: {
 	// `vscode.debug.addBreakpoints()` / `removeBreakpoints()`.
 	await Register(SkyEvent.DebugAddBreakpoints, (Payload: any) => {
 		Relay("cel:debug:addBreakpoints", Payload);
+
+		if (NativeDebugStockOwnsBreakpoints) return;
 
 		try {
 			const Services = GetServices();
@@ -502,6 +512,8 @@ export default async (Dependencies: {
 
 	await Register(SkyEvent.DebugRemoveBreakpoints, (Payload: any) => {
 		Relay("cel:debug:removeBreakpoints", Payload);
+
+		if (NativeDebugStockOwnsBreakpoints) return;
 
 		try {
 			const Services = GetServices();

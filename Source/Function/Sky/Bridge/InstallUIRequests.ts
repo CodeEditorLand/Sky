@@ -1105,12 +1105,25 @@ export default async (Dependencies: {
 		const Raw = RawPayload as ShowMessageRequest | undefined;
 
 		if (Raw?.RequestIdentifier) {
+			// Stock MainThreadMessageService already displays ext-host
+			// messages and dialogs from the raw reply relay. Resolve the
+			// Mountain round-trip without opening a second native dialog.
+			if ((globalThis as any).__CEL_NATIVE_MESSAGE_OWNER__ !== false) {
+				void ResolveUIRequest(String(Raw.RequestIdentifier), null);
+
+				return;
+			}
+
 			DispatchMessageRequest(Raw, { ResolveUIRequest, ShowNotification });
 
 			return;
 		}
 
 		// Legacy passive shape - still used by telemetry / toast channels.
+		if ((globalThis as any).__CEL_NATIVE_MESSAGE_OWNER__ !== false) {
+			return;
+		}
+
 		DispatchLegacyNotification(Raw, ShowNotification);
 	});
 

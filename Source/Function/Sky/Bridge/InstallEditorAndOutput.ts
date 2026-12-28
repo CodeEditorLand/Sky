@@ -34,6 +34,8 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import ToMountain from "./Diagnostic.js";
 
+import { IsNativeExtensionHostRPC } from "./NativeExtensionHostRPC.js";
+
 import { Relay } from "./Relay.js";
 
 import { CreateServiceGate } from "./ServiceReadiness.js";
@@ -88,6 +90,35 @@ export default async (Dependencies: {
 
 		OutputChannels,
 	} = Dependencies;
+
+	/**
+	 * Stock renderer `MainThreadTextEditors` / `MainThreadNotebooks` already
+	 * receives the raw ext-host editor-open frames when native RPC is active.
+	 * Ext-host round trips arrive wrapped as `{ RequestIdentifier, Payload }`;
+	 * the bare `sky://editor/openDocument` ext-host emitters carry an explicit
+	 * `preserveFocus` field, while Wind/deep-link emitters send either a
+	 * wrapped request or only `{ uri, viewColumn }`. Yield the actual open to
+	 * stock for those ext-host shapes and settle the duplicate round trip with
+	 * a neutral stub.
+	 */
+	const NativeExtensionHostOwnsEditorOpen = IsNativeExtensionHostRPC();
+
+	/**
+	 * Stock renderer `MainThreadBulkEdits` already applies the raw
+	 * `$tryApplyWorkspaceEdit` / `$tryApplyWorkspaceEditSequence` frames under
+	 * native RPC. Every producer of `sky://workspace/applyEdit` is the
+	 * ext-host Relay/Mountain round trip, so Sky acknowledges that duplicate
+	 * request without applying the edit a second time.
+	 */
+	const NativeExtensionHostOwnsWorkspaceEdits = IsNativeExtensionHostRPC();
+
+	/**
+	 * Stock renderer `MainThreadTextEditors` already applies the raw
+	 * `$tryApplyEdits` mutations under native RPC. `sky://editor/applyEdits`
+	 * is its fire-and-forget sibling and would otherwise apply the same
+	 * entries to the same models through `ApplyEntriesToModels`.
+	 */
+	const NativeExtensionHostOwnsEditorEdits = IsNativeExtensionHostRPC();
 
 	/** Swallows rejection from an optional promise-like value. */
 	const SwallowCatch = (Promise: { catch?: (h: () => void) => void }) =>
@@ -1069,6 +1100,17 @@ export default async (Dependencies: {
 			}
 		};
 
+		if (
+			NativeExtensionHostOwnsEditorOpen &&
+			!RequestIdentifier &&
+			Payload !== null &&
+			typeof Payload === "object" &&
+			!Array.isArray(Payload) &&
+			Object.prototype.hasOwnProperty.call(Payload, "preserveFocus")
+		) {
+			return;
+		}
+
 		try {
 			const URIString = OpenDocumentURIText(URIValue);
 
@@ -1424,6 +1466,12 @@ export default async (Dependencies: {
 
 		async ({ RequestIdentifier, Payload }: any) => {
 			if (!RequestIdentifier) return;
+
+			if (NativeExtensionHostOwnsWorkspaceEdits) {
+				void ResolveUIRequest(RequestIdentifier, true);
+
+				return;
+			}
 
 			try {
 				// Normalize WorkspaceEdit to an ordered list of contiguous text
@@ -1872,6 +1920,12 @@ export default async (Dependencies: {
 			}
 		};
 
+		if (NativeExtensionHostOwnsEditorOpen && RequestIdentifier) {
+			Resolve({ uri: URIValue, viewColumn: ViewColumn });
+
+			return;
+		}
+
 		// Recomputes the workbench tab id `<groupId>~<editorId>-<typeId>-<uri>`
 		// (the id `FlushTabsNow` sends) for the opened document, if the
 		// workbench exposes its editor groups. `Protocol/Relay` maps the URI to
@@ -2105,6 +2159,8 @@ export default async (Dependencies: {
 	// (`tryApplyEdits`, `WorkspaceProvider` and legacy `ApplyEdit` emit raw
 	// edits with one top-level `uri`).
 	await Register(SkyEvent.EditorApplyEdits, async (Payload: any) => {
+		if (NativeExtensionHostOwnsEditorEdits) return;
+
 		const RawEdits: any[] = Array.isArray(Payload)
 			? Payload
 			: Array.isArray(Payload?.edits)

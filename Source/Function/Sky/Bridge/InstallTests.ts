@@ -48,6 +48,14 @@ import {
 
 type Handler = (Payload: any) => void;
 
+/**
+ * Stock `MainThreadTesting` receives raw ext-host test frames and owns test
+ * controllers, diffs and runs in `ITestService`. Sky keeps `cel:tests:*` DOM
+ * events and Mountain-native profile/callback paths, but does not register a
+ * second controller or publish the same diff/run state.
+ */
+const NativeTestStockOwnsExtHost = true;
+
 /** Controller ids already handed to the workbench `ITestService`. */
 const RegisteredControllers = new Map<string, any>();
 
@@ -620,6 +628,8 @@ const RegisterController = (
 
 	Capabilities?: number,
 ): void => {
+	if (NativeTestStockOwnsExtHost) return;
+
 	const Svc = GetTestService();
 
 	if (!Svc) return;
@@ -854,6 +864,8 @@ const StableJSON = (Value: any): any => {
 
 /** Publish one ext-host test diff batch to the workbench `ITestService`. */
 const PublishTestDiff = (ControllerID: string, Diff: unknown): void => {
+	if (NativeTestStockOwnsExtHost) return;
+
 	const Svc = GetTestService();
 
 	if (!Svc || typeof Svc.publishDiff !== "function" || !Array.isArray(Diff)) {

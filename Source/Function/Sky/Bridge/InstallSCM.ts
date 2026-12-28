@@ -2,6 +2,8 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
 
+import { IsNativeExtensionHostRPC } from "./NativeExtensionHostRPC.js";
+
 import { Relay } from "./Relay.js";
 
 import { CreateServiceGate } from "./ServiceReadiness.js";
@@ -90,6 +92,15 @@ export default async (Dependencies: {
 	) => Promise<void>;
 }): Promise<void> => {
 	const { Register } = Dependencies;
+
+	/**
+	 * Stock renderer `MainThreadQuickDiff` already receives the raw
+	 * `$registerQuickDiffProvider` / `$unregisterQuickDiffProvider` frames
+	 * under native RPC and owns the contributed quick-diff registration.
+	 * Keep the `cel:scm:quickDiff:*` DOM relays, but do not add a second
+	 * provider with the same id to `IQuickDiffService`.
+	 */
+	const NativeExtensionHostOwnsQuickDiff = IsNativeExtensionHostRPC();
 
 	// Resolve one Mountain `SendUserInterfaceRequest` round-trip. The bridge
 	// installer is not passed `ResolveUIRequest` from Bridge.ts, so invoke the
@@ -2665,6 +2676,12 @@ export default async (Dependencies: {
 			case "registerQuickDiffProvider": {
 				const Handle = Number(Body?.handle ?? 0);
 
+				if (NativeExtensionHostOwnsQuickDiff) {
+					Relay("cel:scm:quickDiff:register", Body);
+
+					return true;
+				}
+
 				// Re-registration under the same handle replaces the earlier
 				// contributed provider; dispose it first so the IQuickDiffService
 				// registration does not leak.
@@ -2728,6 +2745,12 @@ export default async (Dependencies: {
 
 			case "unregisterQuickDiffProvider": {
 				const Handle = Number(Body?.handle ?? 0);
+
+				if (NativeExtensionHostOwnsQuickDiff) {
+					Relay("cel:scm:quickDiff:unregister", Body);
+
+					return true;
+				}
 
 				try {
 					SCMQuickDiffProviders.get(Handle)?.Disposable?.dispose?.();

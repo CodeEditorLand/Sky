@@ -473,6 +473,15 @@ function WebviewBuffersField(Payload: any): unknown {
 }
 
 /** Installs the webview panel, webview view and custom-editor handlers. */
+/**
+ * Stock `MainThreadWebview*`/`MainThreadCustomEditors` receive raw ext-host
+ * frames and own webview panels, views, serializers and custom-editor
+ * providers in the workbench. Sky keeps `cel:webview:*` DOM relays and the
+ * Mountain-native panel map, but does not open/register a second workbench
+ * object for ext-host-originated flows.
+ */
+const NativeWebviewStockOwnsExtHost = true;
+
 export default async (Dependencies: {
 	Register: (
 		Channel: string,
@@ -712,6 +721,7 @@ export default async (Dependencies: {
 			)?.WebviewPanels;
 
 			if (
+				!NativeWebviewStockOwnsExtHost &&
 				ViewType &&
 				WebviewPanels &&
 				typeof WebviewPanels.openWebview === "function"
@@ -1447,7 +1457,9 @@ export default async (Dependencies: {
 
 			WebviewViewResolverDisposables.delete(ViewID);
 
-			const Disposable = Services.WebviewViews.register(ViewID, {
+			const Disposable = NativeWebviewStockOwnsExtHost
+				? undefined
+				: Services.WebviewViews.register(ViewID, {
 				resolve: async (WebviewView: any, _Cancellation: any) => {
 					// Stock `$registerWebviewViewProvider` has no handle yet:
 					// the handle is minted when the workbench resolves the
@@ -2831,6 +2843,8 @@ export default async (Dependencies: {
 	await Register(SkyEvent.WebviewRegisterCustomEditor, (Payload: any) => {
 		Relay("cel:webview:registerCustomEditor", Payload);
 
+		if (NativeWebviewStockOwnsExtHost) return;
+
 		try {
 			const Services: any = (globalThis as any).__CEL_SERVICES__;
 
@@ -3533,6 +3547,8 @@ export default async (Dependencies: {
 
 	await Register("sky://webview/registerSerializer", (Payload: any) => {
 		Relay("cel:webview:registerSerializer", Payload);
+
+		if (NativeWebviewStockOwnsExtHost) return;
 
 		const ViewType = String(Payload?.viewType ?? "");
 

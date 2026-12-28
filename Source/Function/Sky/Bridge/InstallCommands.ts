@@ -162,6 +162,18 @@ export default async (Dependencies: {
 	// each request executes exactly once and neither side races the reply.
 	const NativeRPC = IsNativeExtensionHostRPC();
 
+	/**
+	 * Stock renderer `MainThreadCommands` already registers every
+	 * ext-host `$registerCommand` id in the workbench `CommandsRegistry`
+	 * (and disposes it on `$unregisterCommand`) when native RPC is active.
+	 * Registering the same id here throws "command already exists" or
+	 * replaces the stock owner's disposable, so the bridge yields the
+	 * registry under native RPC. The `sky://command/register` /
+	 * `sky://command/unregister` channels remain available for non-native
+	 * shells where the stock renderer receives no raw ext-host frames.
+	 */
+	const NativeExtensionHostOwnsCommandRegistry = NativeRPC;
+
 	await GatedRegister(
 		CommandsGate,
 
@@ -239,6 +251,8 @@ export default async (Dependencies: {
 	);
 
 	const RegisterOneCommand = (Entry: any): void => {
+		if (NativeExtensionHostOwnsCommandRegistry) return;
+
 		const Services = GetServices();
 
 		if (!Services?.CommandRegistry) {
@@ -308,6 +322,8 @@ export default async (Dependencies: {
 			const ID = String(Payload?.id ?? Payload?.commandID ?? "");
 
 			if (!ID) return;
+
+			if (NativeExtensionHostOwnsCommandRegistry) return;
 
 			const Disposable = RegisteredCommands.get(ID);
 

@@ -381,6 +381,13 @@ export default async (Dependencies: {
 	// `editor.setDecorationsByType("ext", key, ranges)`. The payload is
 	// `{ batch: [{ decorationTypeKey, uri, rangesOrOptions }] }`.
 	await Register(SkyEvent.DecorationSetRanges, (Payload: any) => {
+		// Stock renderer `MainThreadEditors` already applies the raw
+		// `$trySetDecorations` / `$trySetDecorationsFast` ranges under native
+		// RPC. Applying the same ranges here would paint every decoration twice
+		// and race the stock owner's removal. Keep the handler for non-native
+		// shells only.
+		if (NativeRPC) return;
+
 		const CodeEditorService = (GetServices() as any)?.CodeEditorService;
 
 		const Entries: any[] = Array.isArray(Payload?.batch)
@@ -459,6 +466,12 @@ export default async (Dependencies: {
 	// Mountain emits this when an extension calls `editor.edit(cb)`.
 	// Payload: `{ uri, edits: [{range, text}] }`.
 	await Register(SkyEvent.EditorApplyTextEdits, async (Payload: any) => {
+		// Stock renderer `MainThreadTextEditors` already applies the raw
+		// `$tryApplyEdits` / `$tryInsertSnippet` mutations under native RPC.
+		// Executing the same operations through `executeEdits` / `Model.applyEdits`
+		// a second time duplicates inserted text and corrupts version/undo state.
+		if (NativeRPC) return;
+
 		const Services: any = GetServices() as any;
 
 		const CodeEditorService =

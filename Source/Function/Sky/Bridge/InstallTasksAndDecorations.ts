@@ -2,6 +2,8 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
 
+import { IsNativeExtensionHostRPC } from "./NativeExtensionHostRPC.js";
+
 /**
  * # Sky/Source/Function/Sky/Bridge/InstallTasksAndDecorations.ts: relays for decoration and output-channel events
  *
@@ -58,6 +60,16 @@ export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;
 }): Promise<void> => {
 	const { Register } = Dependencies;
+
+	/**
+	 * Stock renderer `MainThreadEditors` / `MainThreadDecorations` already
+	 * receives the raw ext-host decoration frames (`$registerTextEditorDecorationType`,
+	 * `$removeTextEditorDecorationType`, `$trySetDecorations` and the file
+	 * decoration provider calls) when native RPC is active. Keep the bridge's
+	 * DOM relays, but do not register a second decoration type or a second
+	 * `IDecorationsService` provider on the same workbench services.
+	 */
+	const NativeExtensionHostOwnsDecorations = IsNativeExtensionHostRPC();
 
 	// ---- Workbench task service bootstrap ----
 	//
@@ -212,6 +224,8 @@ export default async (Dependencies: {
 	};
 
 	const RegisterDecorationsProvider = (): boolean => {
+		if (NativeExtensionHostOwnsDecorations) return true;
+
 		try {
 			const Services: any = (globalThis as any).__CEL_SERVICES__;
 
@@ -396,6 +410,12 @@ export default async (Dependencies: {
 		SkyEvent.DecorationCreateTextEditorDecorationType,
 
 		(Payload: any) => {
+			if (NativeExtensionHostOwnsDecorations) {
+				DispatchDecorationBatch("cel:decoration:create", Payload);
+
+				return;
+			}
+
 			// Batch may carry many decoration registrations in one tick.
 			const Entries: any[] = Array.isArray(Payload?.batch)
 				? Payload.batch
@@ -437,6 +457,12 @@ export default async (Dependencies: {
 		SkyEvent.DecorationDisposeTextEditorDecorationType,
 
 		(Payload: any) => {
+			if (NativeExtensionHostOwnsDecorations) {
+				DispatchDecorationBatch("cel:decoration:dispose", Payload);
+
+				return;
+			}
+
 			const Entries: any[] = Array.isArray(Payload?.batch)
 				? Payload.batch
 				: [Payload];

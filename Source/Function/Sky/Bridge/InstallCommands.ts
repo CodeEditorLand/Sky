@@ -23,6 +23,8 @@ import {
 	FailBoundary,
 } from "@codeeditorland/common/Target/Function/Boundary.js";
 
+import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { SkyCommandsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
@@ -248,6 +250,15 @@ export default async (Dependencies: {
 					ID,
 					...Args,
 				);
+
+				// Runtime effect ledger: one CommandExecuted effect per command
+				// this bridge actually executed, correlated by the round-trip
+				// request identifier (else the command id).
+				RecordEffect("CommandExecuted", {
+					requestId: RequestIdentifier ?? ID,
+
+					id: ID,
+				});
 
 				if (RequestIdentifier) {
 					void ResolveUIRequest(

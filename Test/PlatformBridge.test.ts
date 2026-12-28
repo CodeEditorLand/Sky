@@ -465,9 +465,11 @@ describe("Sky platform bridge wiring", () => {
 
 			"pub fn Fn(Configured:Option<&str>) -> String {",
 
-			'if let Ok(Config) = std::env::var("VSCODE_NLS_CONFIG") {',
+			"Common::Localization::NormalizeLanguage(Raw)",
 
-			'for Key in ["VSLANG", "LC_ALL", "LC_MESSAGES", "LANG"] {',
+			"Common::Localization::ResolveLanguage(Chosen, &Environment, None)",
+
+			"Hosted::Environment::Read::String(",
 
 			"pub fn Fn() -> String {",
 

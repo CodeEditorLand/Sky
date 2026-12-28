@@ -29,6 +29,8 @@ import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
+import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
+
 import { SkyMessagesAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
 
 /** Fallback body when a notification or dialog has neither a message nor a detail. */
@@ -659,6 +661,8 @@ export const ShowToast = (
 	Actions?: string[],
 
 	OnAction?: (Label: string | null) => void,
+
+	RequestID?: string,
 ): void => {
 	const Wb = GetWorkbench();
 
@@ -688,6 +692,8 @@ export const ShowToast = (
 	// Never render an empty toast: callers occasionally send an empty
 	// message, and a blank popup looks like a crash to the user.
 	Toast.textContent = ResolveMessageText(Message);
+
+	if (RequestID) Toast.setAttribute("data-request-id", RequestID);
 
 	// Track whether any action was taken so the auto-dismiss timeout
 	// can resolve the round-trip with null if the toast times out.
@@ -813,6 +819,8 @@ export const ShowFallbackToast = (
 			Actions,
 
 			OnAction,
+
+			Message.NotificationID,
 		);
 	} catch (Failure) {
 		/* toast fallback is best-effort; record the failure without throwing */
@@ -837,14 +845,35 @@ export const ShowFallbackToast = (
  * the shared DOM toast fallback.
  */
 export const DispatchNotificationShow = (Raw: unknown): void => {
+	const Message = ReadNotificationMessage(Raw);
+
+	// Runtime effect ledger: one Toast or Dialog effect per notification
+	// request, correlated by the round-trip request identifier, the ext-host
+	// notification id, or the message text when neither is present. Recorded
+	// before the ownership guard because the stock renderer showing the same
+	// message is still this request's one user-visible effect.
+	const RequestID = String(
+		(Raw as any)?.RequestIdentifier ??
+			Message.NotificationID ??
+			Message.Message,
+	);
+
+	RecordEffect(Message.Modal === true ? "Dialog" : "Toast", {
+		requestId: RequestID,
+
+		id: Message.NotificationID ?? RequestID,
+
+		message: Message.Message,
+
+		title: Message.Title,
+	});
+
 	// Stock renderer `MainThreadMessageService` owns ext-host messages from the
 	// raw reply relay, and Rest's `vscode:showInfoMessage` listener owns the
 	// passive `sky://notification/show` wire in native-RPC mode. Suppress the
 	// second workbench notification/toast for that mode only; non-native shells
 	// keep the Sky-owned notification path.
 	if (SkyMessagesAdapter.NativeExtensionHostOwns()) return;
-
-	const Message = ReadNotificationMessage(Raw);
 
 	if (PromptNotificationDialog(Message)) return;
 
@@ -961,6 +990,24 @@ export const DispatchMessageRequest = (
 	const { ResolveUIRequest, ShowNotification } = Dependencies;
 
 	const Message = ReadNotificationMessage(Raw);
+
+	// Runtime effect ledger: one Toast or Dialog effect per round-trip
+	// show-message request, correlated by `RequestIdentifier`. The passive
+	// `sky://notification/show` path records in `DispatchNotificationShow`;
+	// both paths firing for the same request produce a duplicate count.
+	const RequestID = String(
+		Raw?.RequestIdentifier ?? Message.NotificationID ?? Message.Message,
+	);
+
+	RecordEffect(Message.Modal === true ? "Dialog" : "Toast", {
+		requestId: RequestID,
+
+		id: Message.NotificationID ?? RequestID,
+
+		message: Message.Message,
+
+		title: Message.Title,
+	});
 
 	const Actions = Message.Actions;
 

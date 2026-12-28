@@ -28,6 +28,8 @@
  */
 import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
 
+import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
+
 import { IsExternalOpenScheme } from "@codeeditorland/common/Generated/URISchemeRegistry.js";
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
@@ -1907,6 +1909,18 @@ export default async (Dependencies: {
 					}
 				}
 
+				// Runtime effect ledger: one WorkspaceEdit effect per round-trip
+				// apply request that actually applied, correlated by the
+				// request identifier. A duplicate application of the same
+				// request increments the retained count.
+				if (AppliedAll) {
+					RecordEffect("WorkspaceEdit", {
+						requestId: RequestIdentifier,
+
+						id: RequestIdentifier,
+					});
+				}
+
 				void ResolveUIRequest(RequestIdentifier, AppliedAll);
 			} catch (Error) {
 				ToMountain(
@@ -2321,7 +2335,26 @@ export default async (Dependencies: {
 
 		if (Entries.length === 0) return;
 
-		await ApplyEntriesToModels(Entries);
+		const Applied = await ApplyEntriesToModels(Entries);
+
+		// Runtime effect ledger: one EditApplied effect per fire-and-forget
+		// apply that applied, correlated by the frame's correlation id when
+		// present, else by the target resource URI.
+		if (Applied.Applied) {
+			const Correlation =
+				Payload?.correlationID ??
+				Payload?.CorrelationID ??
+				Payload?.correlationId ??
+				Payload?.RequestIdentifier ??
+				SharedResource ??
+				"editor/applyEdits";
+
+			RecordEffect("EditApplied", {
+				requestId: String(Correlation),
+
+				id: String(SharedResource ?? Correlation),
+			});
+		}
 	});
 
 	// `InstallSkyBridge` can run before `__CEL_SERVICES__` is published, and

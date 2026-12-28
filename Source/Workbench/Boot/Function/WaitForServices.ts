@@ -4,11 +4,25 @@
  * @module Workbench/Boot/Function/WaitForServices
  */
 
+import {
+	ScheduleTimeout,
+	SystemClock,
+	type Clock,
+	type Timer,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+
 /**
  * Wait until the workbench services are exposed (`__CEL_SERVICES__` or the
  * `cel:services-ready` / `cel:workbench-ready` event), or the timeout expires.
  */
-export default (TimeoutMs = 5000): Promise<boolean> => {
+export default (
+	TimeoutMs = ResolveOperationClass("Boot.ServiceReadiness")
+		.TimeoutMilliseconds,
+
+	Clock: Clock = SystemClock,
+): Promise<boolean> => {
 	/** Whether the workbench accessor has populated the service bag. */
 	const ServicesReady = (): boolean => {
 		try {
@@ -28,14 +42,14 @@ export default (TimeoutMs = 5000): Promise<boolean> => {
 	return new Promise<boolean>((Resolve) => {
 		let Settled = false;
 
-		let Timer: ReturnType<typeof setTimeout> | undefined;
+		let Timer: Timer | undefined;
 
 		const Finish = (Ready: boolean): void => {
 			if (Settled) return;
 
 			Settled = true;
 
-			if (Timer !== undefined) clearTimeout(Timer);
+			Timer?.Cancel();
 
 			window.removeEventListener("cel:services-ready", OnReady);
 
@@ -50,6 +64,10 @@ export default (TimeoutMs = 5000): Promise<boolean> => {
 
 		window.addEventListener("cel:workbench-ready", OnReady, { once: true });
 
-		Timer = setTimeout(() => Finish(ServicesReady()), TimeoutMs);
+		Timer = ScheduleTimeout(
+			Clock,
+			() => Finish(ServicesReady()),
+			TimeoutMs,
+		);
 	});
 };

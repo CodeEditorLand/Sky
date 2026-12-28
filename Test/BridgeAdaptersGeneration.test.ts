@@ -46,9 +46,20 @@ import {
 	SkyBridgeHandleMap,
 	SkyBridgeMethodRows,
 	SkyBridgeRegistrationRows,
+	SkyCommandsAdapter,
+	SkyDebugAdapter,
+	SkyDecorationsAdapter,
+	SkyDialogsAdapter,
 	SkyDiagnosticsAdapter,
+	SkyEditorAndOutputAdapter,
+	SkyEditorOperationsAdapter,
 	SkyLanguageFeaturesAdapter,
+	SkyMessagesAdapter,
 	SkySCMAdapter,
+	SkyTaskAdapter,
+	SkyTerminalAdapter,
+	SkyTestingAdapter,
+	SkyWebViewAdapter,
 } from "../Source/Generated/Bridge/SkyBridgeAdapters.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
@@ -59,10 +70,6 @@ const LandRoot = path.resolve(SkyRoot, "..", "..");
 
 const Read = (...Parts: string[]): string =>
 	fs.readFileSync(path.join(LandRoot, ...Parts), "utf8");
-
-const Facts = JSON.parse(
-	Read("Element", "Rest", "Generated", "Fact", "vscode-protocol.json"),
-) as any;
 
 const Policy = JSON.parse(
 	Read(
@@ -77,64 +84,94 @@ const Policy = JSON.parse(
 const ProtocolText = Read(
 	"Element",
 	"Cocoon",
-		"Source",
-		"Protocol",
-		"Generated",
-		"MainThreadProtocol.ts",
+	"Source",
+	"Protocol",
+	"Generated",
+	"MainThreadProtocol.ts",
 );
 
 const Shapes = [
 	"MainThreadDiagnosticsShape",
 	"MainThreadSCMShape",
 	"MainThreadLanguageFeaturesShape",
+	"MainThreadCommandsShape",
+	"MainThreadDiaglogsShape",
+	"MainThreadMessageServiceShape",
+	"MainThreadDecorationsShape",
+	"MainThreadTextEditorsShape",
+	"MainThreadBulkEditsShape",
+	"MainThreadDocumentsShape",
+	"MainThreadEditorTabsShape",
+	"MainThreadWorkspaceShape",
+	"MainThreadDebugServiceShape",
+	"MainThreadTestingShape",
+	"MainThreadTaskShape",
+	"MainThreadTerminalServiceShape",
+	"MainThreadWebviewPanelsShape",
+	"MainThreadWebviewsShape",
+	"MainThreadWebviewViewsShape",
+	"MainThreadCustomEditorsShape",
 ] as const;
 
-/** Read `Owner` and `Wire` from each generated MainThreadProtocol method row. */
-const ParseProtocolRows = (): Map<string, [string, string]> => {
-	const Rows = new Map<string, [string, string]>();
+/** Read the generated MainThreadProtocol method-row object. */
+const ParseProtocolObjects = (): Record<string, any> => {
+	const Declaration =
+		"export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>> = ";
 
-	let Current: string | undefined;
+	const Start = ProtocolText.indexOf(Declaration);
 
-	for (const Raw of ProtocolText.split(/\r?\n/)) {
-		const Line = Raw.trim();
+	expect(Start).toBeGreaterThanOrEqual(0);
 
-		if (Line.endsWith(": {")) {
-			const Rest = Line.slice(0, -3);
+	const Open = ProtocolText.indexOf("{", Start);
 
-			if (Rest.startsWith('"') && Rest.endsWith('"')) {
-				const Key = Rest.slice(1, -1);
+	let Depth = 0;
 
-				if (Key.includes("/")) {
-					Current = Key;
+	let End = -1;
 
-					continue;
-				}
+	let InString = false;
+
+	let Escaped = false;
+
+	for (let Index = Open; Index < ProtocolText.length; Index += 1) {
+		const Character = ProtocolText[Index];
+
+		if (InString) {
+			if (Escaped) Escaped = false;
+			else if (Character === "\\") Escaped = true;
+			else if (Character === '"') InString = false;
+
+			continue;
+		}
+
+		if (Character === '"') InString = true;
+		else if (Character === "{") Depth += 1;
+		else if (Character === "}") {
+			Depth -= 1;
+
+			if (Depth === 0) {
+				End = Index;
+
+				break;
 			}
-		}
-
-		if (!Current) continue;
-
-		const Owner = Line.match(/^"Owner": "([^"]*)"/);
-
-		if (Owner) {
-			if (!Rows.has(Current)) Rows.set(Current, ["", ""]);
-
-			Rows.get(Current)![0] = Owner[1];
-		}
-
-		const Wire = Line.match(/^"Wire": "([^"]*)"/);
-
-		if (Wire) {
-			if (!Rows.has(Current)) Rows.set(Current, ["", ""]);
-
-			Rows.get(Current)![1] = Wire[1];
 		}
 	}
 
-	return Rows;
+	expect(End).toBeGreaterThan(Open);
+
+	return JSON.parse(ProtocolText.slice(Open, End + 1)) as Record<string, any>;
 };
 
-const ProtocolRows = ParseProtocolRows();
+const ProtocolObjects = ParseProtocolObjects();
+
+const ProtocolRows = new Map<string, [string, string]>(
+	Object.entries(ProtocolObjects).map(([Key, Row]) => [
+		Key,
+		[Row.Owner, Row.Wire],
+	]),
+);
+
+const ShapeRows = (Shape: string): any[] =>
+	Object.values(ProtocolObjects).filter((Row) => Row.Shape === Shape);
 
 const IsRegistration = (Method: string): boolean => {
 	const Bare = Method.replace(/^\$/, "").toLowerCase();
@@ -153,7 +190,7 @@ describe("Sky bridge adapter generation", () => {
 		);
 
 		expect(SkyBridgeAdaptersProvenance.FactsPath).toBe(
-			"Element/Rest/Generated/Fact/vscode-protocol.json",
+			"Target/Knowledge.redb#Upstream.VSCodeProtocol",
 		);
 
 		expect(SkyBridgeAdaptersProvenance.ProtocolRowsPath).toBe(
@@ -167,12 +204,9 @@ describe("Sky bridge adapter generation", () => {
 		const ExpectedKeys: string[] = [];
 
 		for (const Shape of Shapes) {
-			const Methods = Facts.protocol.shapes[Shape].methods as Record<
-				string,
-				any
-			>;
+			for (const ProtocolRow of ShapeRows(Shape)) {
+				const Method = ProtocolRow.Method;
 
-			for (const [Method, Fact] of Object.entries(Methods)) {
 				const Key = `${Shape}/${Method}`;
 
 				ExpectedKeys.push(Key);
@@ -181,35 +215,21 @@ describe("Sky bridge adapter generation", () => {
 
 				expect(Row, Key).toBeDefined();
 
-				const ProtocolRow = ProtocolRows.get(Key);
-
-				expect(ProtocolRow, `protocol row ${Key}`).toBeDefined();
-
 				expect(Row.Shape).toBe(Shape);
 
 				expect(Row.Method).toBe(Method);
 
-				expect(Row.Owner).toBe(ProtocolRow![0]);
+				expect(Row.Owner).toBe(ProtocolRow.Owner);
 
-				expect(Row.Wire).toBe(ProtocolRow![1]);
+				expect(Row.Wire).toBe(ProtocolRow.Wire);
 
-				expect(Row.Register).toBe(Fact.register === true);
+				expect(Row.Register).toBe(ProtocolRow.Register === true);
 
-				expect(Row.Event).toBe(Fact.event === true);
+				expect(Row.Event).toBe(ProtocolRow.Event === true);
 
-				expect(Row.ReturnType).toBe(Fact.return ?? "unknown");
+				expect(Row.ReturnType).toBe(ProtocolRow.ReturnType);
 
-				expect(Row.Parameters).toEqual(
-					(Fact.params ?? []).map((Parameter: any) => ({
-						Name: Parameter.name,
-
-						Type: Parameter.type,
-
-						Optional: Parameter.optional === true,
-
-						Rest: Parameter.rest === true,
-					})),
-				);
+				expect(Row.Parameters).toEqual(ProtocolRow.Parameters);
 			}
 		}
 
@@ -270,7 +290,9 @@ describe("Sky bridge adapter generation", () => {
 			"sky://scm/provider/changed",
 		);
 
-		expect(SkySCMAdapter.Owner).toBe("Split");
+		expect(SkySCMAdapter.Owner).toBe(
+			ShapeRows("MainThreadSCMShape")[0].Owner,
+		);
 
 		expect(SkySCMAdapter.NativeProviderOwnsRepository).toBe(true);
 
@@ -283,8 +305,12 @@ describe("Sky bridge adapter generation", () => {
 			PolicyProviders.length,
 		);
 
-		const LanguageMethods = Facts.protocol.shapes
-			.MainThreadLanguageFeaturesShape.methods as Record<string, any>;
+		const LanguageMethods = Object.fromEntries(
+			ShapeRows("MainThreadLanguageFeaturesShape").map((Row) => [
+				Row.Method,
+				Row,
+			]),
+		) as Record<string, any>;
 
 		for (const Provider of PolicyProviders) {
 			const Row = SkyLanguageFeaturesAdapter.ProviderRows.find(
@@ -299,29 +325,15 @@ describe("Sky bridge adapter generation", () => {
 
 			expect(LanguageMethods[Provider.UpstreamRegister]).toBeDefined();
 
-			const ProtocolRow = ProtocolRows.get(
-				`MainThreadLanguageFeaturesShape/${Provider.UpstreamRegister}`,
-			);
+			const ProtocolRow = LanguageMethods[Provider.UpstreamRegister];
 
 			expect(ProtocolRow).toBeDefined();
 
-			expect(Row!.Wire).toBe(ProtocolRow![1]);
+			expect(Row!.Wire).toBe(ProtocolRow.Wire);
 
-			expect(Row!.Owner).toBe(ProtocolRow![0]);
+			expect(Row!.Owner).toBe(ProtocolRow.Owner);
 
-			expect(Row!.Parameters).toEqual(
-				(LanguageMethods[Provider.UpstreamRegister].params ?? []).map(
-					(Parameter: any) => ({
-						Name: Parameter.name,
-
-						Type: Parameter.type,
-
-						Optional: Parameter.optional === true,
-
-						Rest: Parameter.rest === true,
-					}),
-				),
-			);
+			expect(Row!.Parameters).toEqual(ProtocolRow.Parameters);
 		}
 
 		const Installer = Read(
@@ -336,12 +348,15 @@ describe("Sky bridge adapter generation", () => {
 
 		const Block = Installer.slice(
 			Installer.indexOf("const Providers: Array<"),
-			Installer.indexOf("\t];", Installer.indexOf("const Providers: Array<")),
+			Installer.indexOf(
+				"\t];",
+				Installer.indexOf("const Providers: Array<"),
+			),
 		);
 
-		const HandKeys = [
-			...Block.matchAll(/^\t\t\t"([A-Za-z]+)",?$/gm),
-		].map((Match) => Match[1]);
+		const HandKeys = [...Block.matchAll(/^\t\t\t"([A-Za-z]+)",?$/gm)].map(
+			(Match) => Match[1],
+		);
 
 		const HandRows = SkyLanguageFeaturesAdapter.ProviderRows.filter(
 			(Row) =>
@@ -383,13 +398,9 @@ describe("Sky bridge adapter generation", () => {
 
 		expect(SkyDiagnosticsAdapter.ShouldProject("$tsc", true)).toBe(true);
 
-		expect(SkyDiagnosticsAdapter.ShouldProject("eslint", true)).toBe(
-			false,
-		);
+		expect(SkyDiagnosticsAdapter.ShouldProject("eslint", true)).toBe(false);
 
-		expect(SkyDiagnosticsAdapter.ShouldProject("eslint", false)).toBe(
-			true,
-		);
+		expect(SkyDiagnosticsAdapter.ShouldProject("eslint", false)).toBe(true);
 	});
 
 	it("decodes SCM handles and provider-change payloads", () => {
@@ -397,9 +408,7 @@ describe("Sky bridge adapter generation", () => {
 
 		expect(SkySCMAdapter.DecodeHandle({ scmHandle: 4 })).toBe(4);
 
-		expect(SkySCMAdapter.DecodeHandle({ sourceControlHandle: 5 })).toBe(
-			5,
-		);
+		expect(SkySCMAdapter.DecodeHandle({ sourceControlHandle: 5 })).toBe(5);
 
 		expect(SkySCMAdapter.DecodeHandle({ handle: "6" })).toBeUndefined();
 
@@ -485,7 +494,9 @@ describe("Sky bridge adapter generation", () => {
 
 		expect(DecodeSkyProviderHandle({ providerHandle: "4" })).toBe(4);
 
-		expect(DecodeSkyProviderHandle({ providerHandle: "x" })).toBeUndefined();
+		expect(
+			DecodeSkyProviderHandle({ providerHandle: "x" }),
+		).toBeUndefined();
 
 		expect(DecodeSkyProviderHandle(null)).toBeUndefined();
 
@@ -512,6 +523,60 @@ describe("Sky bridge adapter generation", () => {
 		Map.clear();
 
 		expect(Map.size).toBe(0);
+	});
+
+	it("derives generated ownership policy guards from protocol rows", () => {
+		const Adapters = {
+			Commands: SkyCommandsAdapter,
+			Debug: SkyDebugAdapter,
+			Decorations: SkyDecorationsAdapter,
+			Dialogs: SkyDialogsAdapter,
+			Diagnostics: SkyDiagnosticsAdapter,
+			EditorAndOutput: SkyEditorAndOutputAdapter,
+			EditorOperations: SkyEditorOperationsAdapter,
+			LanguageFeatures: SkyLanguageFeaturesAdapter,
+			Messages: SkyMessagesAdapter,
+			SCM: SkySCMAdapter,
+			Task: SkyTaskAdapter,
+			Terminal: SkyTerminalAdapter,
+			Testing: SkyTestingAdapter,
+			WebView: SkyWebViewAdapter,
+		} as const;
+
+		const Global = globalThis as unknown as {
+			__LAND_EXTHOST_NATIVE_RPC__?: unknown;
+		};
+
+		const Original = Global.__LAND_EXTHOST_NATIVE_RPC__;
+
+		try {
+			delete Global.__LAND_EXTHOST_NATIVE_RPC__;
+
+			for (const [Name, Adapter] of Object.entries(Adapters)) {
+				expect(Adapter.StockOwnsExtHost, Name).toBe(true);
+
+				expect(Adapter.NativeExtensionHostOwns(), Name).toBe(false);
+
+				for (const Shape of Adapter.Shapes) {
+					expect(Shapes, Name).toContain(Shape);
+
+					expect(
+						ShapeRows(Shape).length,
+						`${Name} ${Shape}`,
+					).toBeGreaterThan(0);
+				}
+			}
+
+			Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
+
+			for (const [Name, Adapter] of Object.entries(Adapters)) {
+				expect(Adapter.NativeExtensionHostOwns(), Name).toBe(true);
+			}
+		} finally {
+			if (Original === undefined)
+				delete Global.__LAND_EXTHOST_NATIVE_RPC__;
+			else Global.__LAND_EXTHOST_NATIVE_RPC__ = Original;
+		}
 	});
 
 	it("is wired into Maintain codegen and consumed by the migrated installers", () => {
@@ -548,7 +613,23 @@ describe("Sky bridge adapter generation", () => {
 			"Run.rs",
 		);
 
-		expect(Run).toContain("SkyBridgeAdapters::Fn::Fn(LandRoot, DryRun)");
+		expect(Run).toContain("Registry::Find_Codegen");
+
+		const Registry = Read(
+			"Element",
+			"Maintain",
+			"Configuration",
+			"Source",
+			"Registry.rs",
+		);
+
+		expect(Registry).toContain('ID:"Maintain.Codegen.SkyBridgeAdapters"');
+
+		expect(Registry).toContain("Run_SkyBridgeAdapters");
+
+		expect(Registry).toContain(
+			"crate::Codegen::Generator::SkyBridgeAdapters::Fn(Root, DryRun)",
+		);
 
 		const Operations = Read(
 			"Element",
@@ -581,6 +662,12 @@ describe("Sky bridge adapter generation", () => {
 
 		expect(Diagnostics).toContain("SkyDiagnosticsAdapter.ShouldProject");
 
+		expect(Diagnostics).toContain(
+			"SkyDiagnosticsAdapter.NativeExtensionHostOwns()",
+		);
+
+		expect(Diagnostics).not.toContain("IsNativeExtensionHostRPC");
+
 		expect(Diagnostics).not.toContain("IsMountainTaskOwner");
 
 		expect(Diagnostics).not.toContain("SkyEvent");
@@ -597,17 +684,21 @@ describe("Sky bridge adapter generation", () => {
 
 		expect(SCM).toContain("SkySCMAdapter.RegisterChannel");
 
-		expect(SCM).toContain("SkySCMAdapter.DecodeProviderChanged");
+		expect(SCM).toContain("SkySCMAdapter.ProviderChangedChannel");
 
 		expect(SCM).toContain("DecodeBridgeEnvelope");
 
-		expect(SCM).toContain("new SkyBridgeHandleMap<number, CelSCMShim>()");
+		expect(SCM).toContain("new SkyBridgeHandleMap<number, any>()");
 
 		expect(SCM).not.toContain("const Unwrap =");
 
 		expect(SCM).not.toContain("new Map<number, CelSCMShim>()");
 
 		expect(SCM).not.toContain("NativeSCMProviderOwnsRepository = true");
+
+		expect(SCM).toContain("SkySCMAdapter.NativeExtensionHostOwns()");
+
+		expect(SCM).not.toContain("IsNativeExtensionHostRPC");
 
 		const LanguageFeatures = Read(
 			"Element",
@@ -628,5 +719,161 @@ describe("Sky bridge adapter generation", () => {
 		);
 
 		expect(LanguageFeatures).not.toContain("Value?._providerHandle");
+
+		const Migrated: Array<[string, string]> = [
+			[
+				"InstallProgressTerminalWorkSpace.ts",
+				"SkyTerminalAdapter.StockOwnsExtHost",
+			],
+			["InstallDebug.ts", "SkyDebugAdapter.StockOwnsExtHost"],
+			["InstallTaskService.ts", "SkyTaskAdapter.StockOwnsExtHost"],
+			["InstallTests.ts", "SkyTestingAdapter.StockOwnsExtHost"],
+			["InstallWebView.ts", "SkyWebViewAdapter.StockOwnsExtHost"],
+			[
+				"InstallCommands.ts",
+				"SkyCommandsAdapter.NativeExtensionHostOwns()",
+			],
+			[
+				"InstallSimpleRelays.ts",
+				"SkyDialogsAdapter.NativeExtensionHostOwns()",
+			],
+			[
+				"InstallTasksAndDecorations.ts",
+				"SkyDecorationsAdapter.NativeExtensionHostOwns()",
+			],
+			[
+				"InstallDiagnostics.ts",
+				"SkyDiagnosticsAdapter.NativeExtensionHostOwns()",
+			],
+			[
+				"InstallEditorAndOutput.ts",
+				"SkyEditorAndOutputAdapter.NativeExtensionHostOwns()",
+			],
+			[
+				"InstallEditorOperations.ts",
+				"SkyEditorOperationsAdapter.NativeExtensionHostOwns()",
+			],
+			["InstallSCM.ts", "SkySCMAdapter.NativeExtensionHostOwns()"],
+			["InstallUIRequests.ts", "SkyMessagesAdapter.StockOwnsExtHost"],
+			["Notification.ts", "SkyMessagesAdapter.StockOwnsExtHost"],
+		];
+
+		for (const [File, Generated] of Migrated) {
+			const Source = Read(
+				"Element",
+				"Sky",
+				"Source",
+				"Function",
+				"Sky",
+				"Bridge",
+				File,
+			);
+
+			expect(Source, File).toContain(Generated);
+
+			expect(Source, File).not.toContain("IsNativeExtensionHostRPC");
+
+			expect(Source, File).not.toContain(
+				"(globalThis as any).__LAND_EXTHOST_NATIVE_RPC__",
+			);
+
+			for (const Removed of [
+				"NativeDebugStockOwnsBreakpoints",
+				"NativeTaskStockOwnsExtHost",
+				"NativeTestStockOwnsExtHost",
+				"NativeWebviewStockOwnsExtHost",
+				"NativeExtensionHostOwnsCommandRegistry",
+			]) {
+				expect(Source, `${File} ${Removed}`).not.toContain(Removed);
+			}
+
+			expect(Source, File).not.toMatch(/const Native\w+\s*=\s*true;/);
+
+			expect(Source, File).not.toMatch(
+				/const Native\w+\s*=\s*IsNativeExtensionHostRPC\(\);/,
+			);
+
+			expect(Source, File).not.toContain("__CEL_NATIVE_MESSAGE_OWNER__");
+		}
+	});
+
+	it("keeps every generated ownership guard derived from explicit protocol fields", () => {
+		const Rows = Object.values(ProtocolObjects);
+
+		expect(Rows.length).toBe(565);
+
+		for (const Row of Rows) {
+			const Key = `${Row.Shape}/${Row.Method}`;
+
+			expect(Row.RawRelay || Row.MountainForward, Key).toBe(true);
+
+			if (Row.RawRelay && Row.MountainForward) {
+				expect(
+					Row.Owner === "Split" &&
+						Row.SideEffect === "NonOverlapping",
+					Key,
+				).toBe(true);
+			}
+
+			expect(Row.RequiresReplyRouting, Key).toBe(
+				Row.StockReply === "AwaitRenderer" ||
+					Row.MountainReply === "RelayResult",
+			);
+		}
+
+		const Adapters = {
+			Commands: SkyCommandsAdapter,
+			Debug: SkyDebugAdapter,
+			Decorations: SkyDecorationsAdapter,
+			Dialogs: SkyDialogsAdapter,
+			Diagnostics: SkyDiagnosticsAdapter,
+			EditorAndOutput: SkyEditorAndOutputAdapter,
+			EditorOperations: SkyEditorOperationsAdapter,
+			LanguageFeatures: SkyLanguageFeaturesAdapter,
+			Messages: SkyMessagesAdapter,
+			SCM: SkySCMAdapter,
+			Task: SkyTaskAdapter,
+			Terminal: SkyTerminalAdapter,
+			Testing: SkyTestingAdapter,
+			WebView: SkyWebViewAdapter,
+		} as const;
+
+		for (const [Name, Adapter] of Object.entries(Adapters)) {
+			const FamilyRows = Adapter.Shapes.flatMap((Shape) =>
+				ShapeRows(Shape),
+			);
+
+			expect(FamilyRows.length, Name).toBeGreaterThan(0);
+
+			expect(Adapter.StockOwnsExtHost, Name).toBe(
+				FamilyRows.every((Row) => Row.RawRelay === true),
+			);
+
+			const Owner = (Adapter as unknown as { Owner?: string }).Owner;
+
+			if (Owner !== undefined) {
+				const Owners = new Set(FamilyRows.map((Row) => Row.Owner));
+
+				expect(Owners.size, Name).toBe(1);
+
+				expect(Owner, Name).toBe([...Owners][0]);
+			}
+
+			for (const Row of FamilyRows) {
+				const Key = `${Row.Shape}/${Row.Method}`;
+
+				const Generated = SkyBridgeMethodRows[Key];
+
+				expect(Generated, `${Name} ${Key}`).toBeDefined();
+
+				expect(Generated!.Owner, `${Name} ${Key}`).toBe(Row.Owner);
+
+				expect(Generated!.Wire, `${Name} ${Key}`).toBe(Row.Wire);
+			}
+		}
+
+		expect(SkyBridgeAdaptersProvenance.MethodCount).toBe(
+			Object.keys(SkyBridgeMethodRows).length,
+		);
 	});
 });

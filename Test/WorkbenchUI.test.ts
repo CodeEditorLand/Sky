@@ -407,7 +407,11 @@ describe("Sky workbench UI wiring", () => {
 	it("BrowserProxy installs the Mountain proxy and loads the workbench", () => {
 		expect(ProxySource).toContain("__MOUNTAIN_PROXY__");
 
-		expect(ProxySource).toContain("land:browserproxy:proxy:installed");
+		expect(ProxySource).toContain(
+			"TelemetryEvents.MarkBrowserProxyProxyInstalled",
+		);
+
+		expect(ProxySource).toContain("Generated/TelemetrySchema.js");
 
 		expect(ProxySource).toContain("MountainIPCInvoke");
 
@@ -425,13 +429,25 @@ describe("Sky workbench UI wiring", () => {
 			'const WorkbenchURL = "/vs/code/browser/workbench/workbench.js";',
 		);
 
-		expect(WorkbenchSource).toContain("land:browserproxy:workbench:start");
+		expect(WorkbenchSource).toContain(
+			"TelemetryEvents.MarkBrowserProxyWorkbenchStart",
+		);
 
-		expect(WorkbenchSource).toContain("land:browserproxy:workbench:loaded");
+		expect(WorkbenchSource).toContain(
+			"TelemetryEvents.MarkBrowserProxyWorkbenchLoaded",
+		);
 
-		expect(WorkbenchSource).toContain("land:browserproxy:proxy:probe");
+		expect(WorkbenchSource).toContain(
+			"TelemetryEvents.MarkBrowserProxyProxyProbe",
+		);
 
-		expect(WorkbenchSource).toContain("land:browserproxy:workbench:error");
+		expect(WorkbenchSource).toContain(
+			"TelemetryEvents.MarkBrowserProxyWorkbenchError",
+		);
+
+		expect(WorkbenchSource).toContain(
+			"TelemetryAttributes.Available",
+		);
 	});
 
 	it("installer depth covers multi-glob search and OutputHide", () => {

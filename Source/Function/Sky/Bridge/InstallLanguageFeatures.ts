@@ -6,7 +6,8 @@
  * ## Contract
  *
  * - `InstallLanguageFeatures({ GetServices, Invoke }) -> Promise<void>`:
- *   registers wildcard (`{ exclusive: false, language: "*" }`) providers on the
+ *   in a non-native shell (`IsNativeExtensionHostRPC()` false), registers
+ *   wildcard (`{ exclusive: false, language: "*" }`) providers on the
  *   `__CEL_SERVICES__.LanguageFeatures` registries (hover, completion,
  *   definition/type-definition/declaration/implementation, references,
  *   document symbols, code actions, code lenses, document/range/multi-range/
@@ -22,6 +23,21 @@
  *   `register(provider)` (one argument), not on `ILanguageFeaturesService`;
  *   when no provider registry is exposed at install it retries once on
  *   `cel:services-ready`.
+ * - Under native extension-host RPC (`IsNativeExtensionHostRPC()` true),
+ *   `NativeExtensionHostOwnsLanguageFeatures` is true and the installer
+ *   returns before creating any provider or registration. Cocoon's ownership
+ *   policy raw-relays every StockRenderer `MainThreadLanguageFeatures`
+ *   `$register*` and `$emit*` frame to the stock renderer, so the stock
+ *   `MainThreadLanguageFeatures` is the single owner of all 35 extension
+ *   provider registrations and all nine provider-refresh events
+ *   (`$emitCodeLensEvent`, `$emitDocumentSemanticTokensEvent`,
+ *   `$emitDocumentRangeSemanticTokensEvent`, `$emitFoldingRangeEvent`,
+ *   `$emitInlayHintsEvent`, `$emitInlineValuesEvent`,
+ *   `$emitInlineCompletionsChange`, `$emitInlineCompletionModelInfoChange`,
+ *   `$emitInlineCompletionProviderOptionsChange`). The wildcard providers are
+ *   an explicit non-native fallback only; registering them under native RPC
+ *   would duplicate every provider and leave them stale because those emit
+ *   frames never reach Mountain.
  * - Each provider calls `MountainIPCInvoke` with one positional payload
  *   `{ uri, position: { line, character }, requestId, ... }` where `line` and
  *   `character` are zero-based (converted from Monaco's one-based position).
@@ -119,6 +135,9 @@
  *
  * ## Limits
  *
+ * - Native extension-host RPC registers no Sky language provider at all; the
+ *   stock workbench providers serve every extension registration and refresh
+ *   event. Non-native shells retain the legacy wildcard provider path below.
  * - Workspace-symbol and call/type hierarchy registration is dormant unless
  *   the workbench exposes `__CEL_SERVICES__.WorkspaceSymbolProviderRegistry` /
  *   `CallHierarchyProviderRegistry` / `TypeHierarchyProviderRegistry` (or the
@@ -290,7 +309,7 @@ interface SemanticTokenState {
 	tokens?: any;
 }
 
-/** Register the wildcard language-feature providers when the service is present. */
+/** Register the non-native fallback wildcard providers; native RPC yields to stock. */
 export default async (Dependencies: {
 	GetServices: () => Record<string, unknown> | null;
 
@@ -299,6 +318,12 @@ export default async (Dependencies: {
 	RegisterCleanup?: (Cleanup: () => void) => void;
 }): Promise<void> => {
 	const { GetServices, Invoke, RegisterCleanup } = Dependencies;
+
+	/** Stock `MainThreadLanguageFeatures` owns every provider under native RPC. */
+	const NativeExtensionHostOwnsLanguageFeatures =
+		SkyLanguageFeaturesAdapter.NativeExtensionHostOwns();
+
+	if (NativeExtensionHostOwnsLanguageFeatures) return;
 
 	const Selector = { exclusive: false, language: "*" };
 

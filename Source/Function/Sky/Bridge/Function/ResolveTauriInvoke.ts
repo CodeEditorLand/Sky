@@ -18,6 +18,7 @@ export default (): RendererBridgeInvoke | undefined => {
 
 		return Invoke ? (Invoke as RendererBridgeInvoke) : undefined;
 	} catch {
+		/* swallow-policy: justified expected host probe fallback */
 		return undefined;
 	}
 };

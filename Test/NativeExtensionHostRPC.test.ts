@@ -8,18 +8,18 @@
  * - `IsNativeExtensionHostRPC` reads the runtime `__LAND_EXTHOST_NATIVE_RPC__`
  *   global only when the build-time define is absent, and treats only the
  *   boolean `true` as active.
- * - Only `InstallCommands` still consults the accessor (in native-RPC mode it
- *   leaves fire-and-forget `sky://command/execute` payloads to Rest's
- *   IPCRenderer listener and owns only round-trip payloads carrying a
- *   `RequestIdentifier`, so each request executes exactly once and awaited
- *   commands return the real serialized result); the applyEdit, editor-edit,
- *   task-bootstrap, language-feature and inline-completion installers run in
- *   every mode and never read the runtime global directly.
- *   `InstallEditorOperations` keeps the stock-renderer duplicate-forward skips
- *   (`AttachModelContent`, `AttachSaveEvents`, and the legacy
- *   `AttachCodeEditorEvents`/`AttachVisibleEditorsEvents`/`AttachTabEvents`
- *   editor-state forwarders) behind the accessor, while the
- *   `EditorApplyTextEdits` handler still runs in every mode.
+ * - The generated `SkyBridgeAdapters.ts` policy guards consume the accessor:
+ *   each family adapter exposes `NativeExtensionHostOwns()` (ownership rows AND
+ *   native-RPC mode) and `StockOwnsExtHost` (ownership rows only). Migrated
+ *   installers no longer import `IsNativeExtensionHostRPC` directly.
+ *   `InstallCommands` keeps the round-trip-only `sky://command/execute`
+ *   ownership behind `SkyCommandsAdapter.NativeExtensionHostOwns()`, so each
+ *   request executes exactly once and awaited commands return the real
+ *   serialized result. `InstallEditorOperations` keeps the stock-renderer
+ *   duplicate-forward skips (`AttachModelContent`, `AttachSaveEvents`, and the
+ *   legacy `AttachCodeEditorEvents`/`AttachVisibleEditorsEvents`/`AttachTabEvents`
+ *   editor-state forwarders) behind
+ *   `SkyEditorOperationsAdapter.NativeExtensionHostOwns()`.
  * - `astro.config.ts` bakes `__LAND_EXTHOST_NATIVE_RPC__` as `false` only when
  *   no emitted page can load Wind's preload (the pages that do are
  *   Electron, Mountain, BrowserProxy, Bundled/Electron and an electron manifest).
@@ -90,15 +90,46 @@ describe("native extension-host RPC accessor", () => {
 		expect(IsNativeExtensionHostRPC()).toBe(false);
 	});
 
-	it("is the only reader of the runtime flag; InstallCommands uses the accessor", () => {
-		const Installers = ["InstallCommands.ts"];
+	it("is the only reader of the runtime flag; generated adapters consume the accessor", () => {
+		const Generated = fs.readFileSync(
+			path.join(
+				SkyRoot,
 
-		for (const Relative of Installers) {
+				"Source",
+
+				"Generated",
+
+				"Bridge",
+
+				"SkyBridgeAdapters.ts",
+			),
+
+			"utf8",
+		);
+
+		expect(Generated).toContain(
+			'import { IsNativeExtensionHostRPC } from "../../Function/Sky/Bridge/NativeExtensionHostRPC.js";',
+		);
+
+		for (const Relative of [
+			"InstallCommands.ts",
+			"InstallSimpleRelays.ts",
+			"InstallTasksAndDecorations.ts",
+			"InstallDiagnostics.ts",
+			"InstallEditorAndOutput.ts",
+			"InstallEditorOperations.ts",
+			"InstallSCM.ts",
+			"InstallDebug.ts",
+			"InstallTests.ts",
+			"InstallTaskService.ts",
+			"InstallProgressTerminalWorkSpace.ts",
+			"InstallWebView.ts",
+		]) {
 			const Source = Read(Relative);
 
-			expect(Source).toContain("IsNativeExtensionHostRPC()");
+			expect(Source, Relative).not.toContain("IsNativeExtensionHostRPC");
 
-			expect(Source).not.toContain(
+			expect(Source, Relative).not.toContain(
 				"(globalThis as any).__LAND_EXTHOST_NATIVE_RPC__",
 			);
 		}
@@ -116,7 +147,11 @@ describe("native extension-host RPC accessor", () => {
 		expect(Commands).not.toContain("if (!NativeRPC) {");
 
 		expect(Commands).toContain(
-			"!NativeRPC || ReadRequestIdentifier(RawPayload) !== undefined",
+			"!SkyCommandsAdapter.NativeExtensionHostOwns() ||",
+		);
+
+		expect(Commands).toContain(
+			"ReadRequestIdentifier(RawPayload) !== undefined",
 		);
 
 		expect(Commands).toContain("SerializeCommandResult(ID, Result)");
@@ -150,7 +185,7 @@ describe("native extension-host RPC accessor", () => {
 		expect(RestRenderer).toContain("if (RequestIdentifier) return;");
 	});
 
-	it("no longer skips applyEdit, editor edits, task bootstrap, language features or inline completions", () => {
+	it("does not skip applyEdit, editor edits or task bootstrap; language providers yield to stock under native RPC", () => {
 		for (const Relative of [
 			"InstallEditorAndOutput.ts",
 
@@ -179,30 +214,62 @@ describe("native extension-host RPC accessor", () => {
 			'await import("../InstallLanguageFeatures.js")',
 		);
 
+		const LanguageFeatures = Read("InstallLanguageFeatures.ts");
+
+		expect(LanguageFeatures).toContain(
+			"SkyLanguageFeaturesAdapter.NativeExtensionHostOwns();",
+		);
+
+		expect(LanguageFeatures).toContain(
+			"if (NativeExtensionHostOwnsLanguageFeatures) return;",
+		);
+
+		const InlineCompletions = Read("InstallInlineCompletions.ts");
+
+		expect(InlineCompletions).toContain(
+			"SkyLanguageFeaturesAdapter.NativeExtensionHostOwns();",
+		);
+
+		expect(InlineCompletions).toContain(
+			"if (!NativeExtensionHostOwnsInlineCompletions) {",
+		);
+
 		const Operations = Read("InstallEditorOperations.ts");
+
+		const CompactOperations = Operations.replace(/\s+/g, " ")
+			.replace(/\( /g, "(")
+			.replace(/ \)/g, ")");
 
 		// The editor.edit / $tryApplyEdits handler must not return early.
 		expect(Operations).not.toContain("if (NativeRPC) return;");
 
-		// The stock-renderer duplicate-forward skips stay in place.
-		expect(Operations).toContain(
-			"if (!CodeEditorService || NativeRPC) return;",
+		expect(Operations).not.toContain("const NativeRPC =");
+
+		expect(Operations).not.toContain("IsNativeExtensionHostRPC");
+
+		// The stock-renderer duplicate-forward skips use the generated policy.
+		expect(CompactOperations).toContain(
+			"if (!CodeEditorService || SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;",
 		);
 
-		expect(Operations).toContain("if (SaveAttached || NativeRPC) return;");
+		expect(CompactOperations).toContain(
+			"if (SaveAttached || SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;",
+		);
 
 		// The legacy editor-state forwarders are also skipped: the stock
 		// renderer MainThread* notifications over the native MessagePort are
 		// the single writer of ext-host documents/editors/tabs.
-		expect(Operations).toContain(
-			"if (CodeEditorEventsAttached || NativeRPC) return;",
+		expect(CompactOperations).toContain(
+			"if (CodeEditorEventsAttached || SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;",
 		);
 
-		expect(Operations).toContain(
-			"if (VisibleEditorsAttached || NativeRPC) return;",
+		expect(CompactOperations).toContain(
+			"if (VisibleEditorsAttached || SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;",
 		);
 
-		expect(Operations).toContain("if (TabsAttached || NativeRPC) return;");
+		expect(CompactOperations).toContain(
+			"if (TabsAttached || SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;",
+		);
 	});
 
 	it("bakes the flag false only when no emitted page can load Wind's preload", () => {

@@ -1,8 +1,17 @@
 import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
 
+import {
+	Sleep,
+	SystemClock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
+
+import { SkyTestingAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
 
 import ToMountain from "./Diagnostic.js";
 
@@ -52,9 +61,10 @@ type Handler = (Payload: any) => void;
  * Stock `MainThreadTesting` receives raw ext-host test frames and owns test
  * controllers, diffs and runs in `ITestService`. Sky keeps `cel:tests:*` DOM
  * events and Mountain-native profile/callback paths, but does not register a
- * second controller or publish the same diff/run state.
+ * second controller or publish the same diff/run state. The yield decision is
+ * the generated `SkyTestingAdapter.StockOwnsExtHost` policy consequence of the
+ * ownership rows.
  */
-const NativeTestStockOwnsExtHost = true;
 
 /** Controller ids already handed to the workbench `ITestService`. */
 const RegisteredControllers = new Map<string, any>();
@@ -628,7 +638,7 @@ const RegisterController = (
 
 	Capabilities?: number,
 ): void => {
-	if (NativeTestStockOwnsExtHost) return;
+	if (SkyTestingAdapter.StockOwnsExtHost) return;
 
 	const Svc = GetTestService();
 
@@ -864,7 +874,7 @@ const StableJSON = (Value: any): any => {
 
 /** Publish one ext-host test diff batch to the workbench `ITestService`. */
 const PublishTestDiff = (ControllerID: string, Diff: unknown): void => {
-	if (NativeTestStockOwnsExtHost) return;
+	if (SkyTestingAdapter.StockOwnsExtHost) return;
 
 	const Svc = GetTestService();
 
@@ -2470,7 +2480,8 @@ export default async (Dependencies: {
 
 				try {
 					Response = await CocoonRequest("test.poll", {
-						timeoutMs: 15000,
+						timeoutMs: ResolveOperationClass("Rpc.Request")
+							.TimeoutMilliseconds,
 					});
 				} catch {
 					Response = undefined;
@@ -2547,7 +2558,11 @@ export default async (Dependencies: {
 					continue;
 				}
 
-				await new Promise((Resolve) => setTimeout(Resolve, 500));
+				await Sleep(
+					SystemClock,
+					ResolveOperationClass("Bridge.ServiceReadiness.Retry")
+						.RetryMilliseconds,
+				);
 			}
 		})();
 	};

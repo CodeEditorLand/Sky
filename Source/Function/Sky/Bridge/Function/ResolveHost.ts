@@ -17,6 +17,7 @@ export default function ResolveHost(): RendererBridge | undefined {
 			? (Host as RendererBridge)
 			: undefined;
 	} catch {
+		/* swallow-policy: justified expected host probe fallback */
 		return undefined;
 	}
 }

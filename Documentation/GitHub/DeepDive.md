@@ -80,7 +80,7 @@ graph TB
 | `Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts`         | Installs every `sky://` listener once, replays buffered events and owns the cleanup hook      |
 | `Source/Function/Sky/Bridge/Function/SelectRendererBridge.ts`     | Selects `TauriBridge`, `gRPCBridge` or `BrowserBridge` from [Wind][Wind] 🍃's route transport |
 | `Source/Function/Generated/SkyChannels.ts`                        | Generated channel table (182 `sky://` channels)                                               |
-| `Source/Function/Generated/ProductIdentity.ts`                    | Generated product identity constants                                                          |
+| `@codeeditorland/common/Generated/ProductIdentity.js` (`Element/Common/TypeScript/Generated/ProductIdentity.ts`) | Generated product identity constants (single Common package; no Sky mirror) |
 | `Source/Function/RestBundle.ts`                                   | Build-time reader, validator and runtime mapper for `land.rest.bundle.v1`                     |
 | `Source/Function/Polyfill/Host.ts`                                | Host invoke accessor (`__LAND_HOST__`, falling back to Tauri)                                 |
 | `Source/Function/Polyfill/Tauri.ts`                               | Tauri invoke accessors and `MountainIPCInvoke` helpers                                        |

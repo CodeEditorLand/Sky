@@ -25,6 +25,12 @@ import "./Toast.css";
 
 import { ProductNameLong } from "@codeeditorland/common/Generated/ProductIdentity.js";
 
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+
+import { SkyMessagesAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+
 /** Fallback body when a notification or dialog has neither a message nor a detail. */
 export const FALLBACK_MESSAGE = `${ProductNameLong} needs your attention.`;
 
@@ -514,7 +520,22 @@ export const PromptNotificationDialog = (
 				},
 			);
 		} else {
-			Result.catch(() => {});
+			Result.catch((Failure: unknown) => {
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
+
+					"notification dialog prompt rejected",
+
+					{
+						FailureName:
+							Failure instanceof Error
+								? Failure.name
+								: typeof Failure,
+
+						Source: "Notification.ts:PromptNotificationDialog",
+					},
+				);
+			});
 		}
 
 		return true;
@@ -563,9 +584,10 @@ export const NotifyWorkbench = (
 	Options: NotifyOptions = {},
 ): NotifyResult => {
 	// Stock MainThreadMessageService/NotificationService owns ext-host
-	// notifications from the raw reply relay. Suppress a second native
-	// notification and the DOM fallback toast for that path.
-	if ((globalThis as any).__CEL_NATIVE_MESSAGE_OWNER__ !== false) {
+	// notifications from the raw reply relay while the generated Messages
+	// ownership policy is stock-owned. Suppress a second native notification
+	// and the DOM fallback toast for that path.
+	if (SkyMessagesAdapter.StockOwnsExtHost) {
 		return { Handled: true };
 	}
 
@@ -702,8 +724,24 @@ export const ShowToast = (
 				// Resolve the Mountain round-trip with the clicked label.
 				try {
 					OnAction?.(Label);
-				} catch {
-					/* never throw from a button click */
+				} catch (Failure) {
+					/* never throw from a button click; record the failure instead */
+					RecordDiagnostic(
+						DiagnosticEvent.BridgeHandlerFailed,
+
+						Failure instanceof Error
+							? Failure.message
+							: String(Failure),
+
+						{
+							FailureName:
+								Failure instanceof Error
+									? Failure.name
+									: typeof Failure,
+
+							Source: "Notification.ts:OnAction",
+						},
+					);
 				}
 			};
 
@@ -723,7 +761,24 @@ export const ShowToast = (
 		if (!ActionTaken) {
 			try {
 				OnAction?.(null);
-			} catch {}
+			} catch (Failure) {
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeHandlerFailed,
+
+					Failure instanceof Error
+						? Failure.message
+						: String(Failure),
+
+					{
+						FailureName:
+							Failure instanceof Error
+								? Failure.name
+								: typeof Failure,
+
+						Source: "Notification.ts:OnActionAutoDismiss",
+					},
+				);
+			}
 		}
 	}, 6000);
 };
@@ -767,8 +822,20 @@ export const ShowFallbackToast = (
 
 			OnAction,
 		);
-	} catch {
-		/* toast fallback is best-effort */
+	} catch (Failure) {
+		/* toast fallback is best-effort; record the failure without throwing */
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeHandlerFailed,
+
+			Failure instanceof Error ? Failure.message : String(Failure),
+
+			{
+				FailureName:
+					Failure instanceof Error ? Failure.name : typeof Failure,
+
+				Source: "Notification.ts:ShowPassiveToast",
+			},
+		);
 	}
 };
 
@@ -847,8 +914,20 @@ const EmitNotificationAction = (
 				detail: { action: Action, id: NotificationID, index: Index },
 			}),
 		);
-	} catch {
+	} catch (Failure) {
 		/* the DOM event is best-effort; the button click never throws */
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeHandlerFailed,
+
+			Failure instanceof Error ? Failure.message : String(Failure),
+
+			{
+				FailureName:
+					Failure instanceof Error ? Failure.name : typeof Failure,
+
+				Source: "Notification.ts:EmitNotificationAction",
+			},
+		);
 	}
 };
 
@@ -1027,7 +1106,7 @@ export const DispatchMessageRequest = (
 				}
 			}
 		} catch {
-			/* handle without onDidClose: the fallback still resolves */
+			/* swallow-policy: justified expected handle without onDidClose; the fallback still resolves */
 		}
 
 		return;

@@ -30,6 +30,8 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 	     masks real issues and pushes everything gated on phase 3 /
 	     4 out by seconds. -->
 	<script type="module">
+		import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+
 		import { TauriInvoke } from "../Function/Polyfill/Tauri.js";
 
 		import InstallHost from "../Function/Sky/Bridge/Function/InstallHost.js";
@@ -38,7 +40,7 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 
 		InstallHost();
 
-		performance.mark("land:mountain:phase:script:start");
+		performance.mark(TelemetryEvents.MarkMountainPhaseScriptStart);
 		const PhaseHost = ResolveHost();
 
 		const PhaseInvoke =
@@ -46,7 +48,7 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 				? (Command, Args) => PhaseHost.Invoke(Command, Args)
 				: (TauriInvoke() ?? null);
 		if (!PhaseInvoke) {
-			performance.mark("land:mountain:phase:invoke-unavailable");
+			performance.mark(TelemetryEvents.MarkMountainPhaseInvokeUnavailable);
 			console.warn(
 				"[Mountain.astro] Tauri invoke not available; phase advance skipped",
 			);
@@ -131,7 +133,7 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 			// first-paint is imminent. Fire early - Mountain rejects
 			// backwards / same-phase advances, so races are safe.
 			Advance(3).then((Succeeded) => {
-				if (Succeeded) Mark("land:mountain:phase:restored");
+				if (Succeeded) Mark(TelemetryEvents.MarkMountainPhaseRestored);
 			});
 			// Phase 4 = Eventually: long tail background work can
 			// start. Delayed so Mountain sees a monotonic 3 → 4
@@ -139,7 +141,7 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 			// simultaneously.
 			setTimeout(() => {
 				Advance(4).then((Succeeded) => {
-					if (Succeeded) Mark("land:mountain:phase:eventually");
+					if (Succeeded) Mark(TelemetryEvents.MarkMountainPhaseEventually);
 				});
 			}, 1500);
 		}
@@ -147,29 +149,33 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 
 	<!-- Wind Preload -->
 	<script type="module">
-		performance.mark("land:mountain:preload:start");
+		import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+
+		performance.mark(TelemetryEvents.MarkMountainPreloadStart);
 		try {
 			const { default: Install } =
 				await import("@codeeditorland/wind/Target/Function/Install/Function/Install");
 			await Install();
-			performance.mark("land:mountain:preload:done");
+			performance.mark(TelemetryEvents.MarkMountainPreloadDone);
 			performance.measure(
-				"land:mountain:preload",
-				"land:mountain:preload:start",
-				"land:mountain:preload:done",
+				TelemetryEvents.MarkMountainPreload,
+				TelemetryEvents.MarkMountainPreloadStart,
+				TelemetryEvents.MarkMountainPreloadDone,
 			);
 		} catch (Error) {
 			console.warn(
 				"[Mountain.astro] Wind preload import failed; continuing without preload:",
 				Error,
 			);
-			performance.mark("land:mountain:preload:error");
+			performance.mark(TelemetryEvents.MarkMountainPreloadError);
 		}
 	</script>
 
 	<!-- Browser Workbench -->
 	<script type="module">
-		performance.mark("land:mountain:workbench:start");
+		import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+
+		performance.mark(TelemetryEvents.MarkMountainWorkbenchStart);
 		try {
 			const { default: InstallHost } =
 				await import("../Function/Sky/Bridge/Function/InstallHost.js");
@@ -179,7 +185,7 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 			const WorkbenchURL =
 				"/Static/Application/vs/code/browser/workbench/workbench.js";
 			await import(WorkbenchURL);
-			performance.mark("land:mountain:workbench:loaded");
+			performance.mark(TelemetryEvents.MarkMountainWorkbenchLoaded);
 
 			// Install SkyBridge once the accessor has populated
 			// `__CEL_SERVICES__` (or the 5s fallback fires). The old
@@ -196,7 +202,7 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 				"[Mountain.astro] Browser workbench script failed to load:",
 				Error,
 			);
-			performance.mark("land:mountain:workbench:error");
+			performance.mark(TelemetryEvents.MarkMountainWorkbenchError);
 		}
 	</script>
 </Fragment>

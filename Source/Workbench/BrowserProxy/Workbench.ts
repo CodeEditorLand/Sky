@@ -13,13 +13,18 @@
  * - Does not retry a failed import.
  */
 
+import {
+	TelemetryAttributes,
+	TelemetryEvents,
+} from "@codeeditorland/common/Generated/TelemetrySchema.js";
+
 /** `Window` widened with the optional Mountain proxy handle read after load. */
 interface MountainProxyWindow extends Window {
 	__MOUNTAIN_PROXY__?: unknown;
 }
 
 try {
-	performance.mark("land:browserproxy:workbench:start");
+	performance.mark(TelemetryEvents.MarkBrowserProxyWorkbenchStart);
 
 	// Variable URL: Rollup only analyzes string literals - an identifier
 	// reference is treated as truly dynamic and never resolved at build time.
@@ -27,13 +32,13 @@ try {
 
 	await import(WorkbenchURL);
 
-	performance.mark("land:browserproxy:workbench:loaded");
+	performance.mark(TelemetryEvents.MarkBrowserProxyWorkbenchLoaded);
 
 	setTimeout(() => {
 		try {
-			performance.mark("land:browserproxy:proxy:probe", {
+			performance.mark(TelemetryEvents.MarkBrowserProxyProxyProbe, {
 				detail: {
-					available:
+					[TelemetryAttributes.Available]:
 						(window as MountainProxyWindow)[
 							"__MOUNTAIN_PROXY__"
 						] !== undefined,
@@ -44,7 +49,7 @@ try {
 		}
 	}, 2000);
 } catch (error: unknown) {
-	performance.mark("land:browserproxy:workbench:error");
+	performance.mark(TelemetryEvents.MarkBrowserProxyWorkbenchError);
 
 	try {
 		console.warn(

@@ -16,7 +16,7 @@
  * - Attaches the tree-view options and `ITreeView.dragAndDropController` from the `cel:tree-view:create` payload (`showCollapseAll`, `canSelectMany`, `manuallyManageCheckboxes`, `dragMimeTypes`, `dropMimeTypes`, `hasHandleDrag`, `hasHandleDrop`) and clears the controller on `cel:tree-view:dispose`; drag/drop calls travel through `cocoon:request` methods `tree.handleDrag`/`tree.handleDrop` and the `cocoon:notify` method `tree.releaseDragOperation`. A create payload whose view is not resolvable yet keeps its options and is re-applied on `cel:services-ready` and a bounded 250 ms retry (40 attempts), so the toolbar flags and drag/drop controller are not lost when the pane is registered late.
  * - Retains every `asFile()` entry of a `tree.handleDrop` transfer under its `requestId` and `fileData.id` until the drop request settles, and answers `sky://tree-view/resolveDropFileData` UI requests with `{ buffer: base64 }` (or `null` when the request, view or file is unknown) through `ResolveUIRequest`.
  * - `GetServices()` exposes the workbench service bag under canonical aliases (`ViewsService`, `QuickInputService`, `ProgressService`, `EditorService`, `CommandService`, `SCMService`, `Tests`, `DecorationsService`, `OutputService`) without overwriting an exposed key, and `GetOrCreateChannel` registers the descriptor with `IOutputChannelRegistry` when that service is exposed before creating the live channel.
- * - Also installs the wildcard Monaco language-feature providers through `Bridge/InstallLanguageFeatures.ts` (and inline completions through `Bridge/InstallInlineCompletions.ts`) in every mode, including native extension-host RPC: Cocoon relays the ext host's `MainThreadLanguageFeatures` calls to Mountain, so the stock renderer registers no extension providers and these wildcard providers are the only callers of Mountain's `language:*` IPC bridge; both are non-fatal.
+ * - Also invokes `Bridge/InstallLanguageFeatures.ts` and `Bridge/InstallInlineCompletions.ts` in every mode; both installers remain invoked but become no-ops for provider registration under native extension-host RPC (`__LAND_EXTHOST_NATIVE_RPC__` true), where Cocoon raw-relays the stock `MainThreadLanguageFeatures` `$register*`/`$emit*` rows to the stock renderer and the stock renderer is the single owner. In non-native shells only, Sky registers the wildcard Monaco providers as an explicit fallback. The inline-completions unification-state relay stays active in both modes; both installers are non-fatal.
  * - Mirrors extension tunnel providers onto the workbench `ITunnelService` through `Bridge/InstallTunnelForwarding.ts`: Mountain emits `sky://tunnel/provider-changed` from the ext-host `$setTunnelProvider` call, and the installer registers/disposes an `ITunnelProvider` on `Services.TunnelService` whose `forwardPort` sends `cocoon:request` `tunnel.forwardPort` to Cocoon's `ExtHostTunnelService.$forwardPort` and whose `dispose` sends `ExtHostTunnelService$closeTunnel`. No provider extension means no workbench provider (honest unavailable state); a provider error string is passed through.
  * - Registers extension chat participants onto the workbench `IChatAgentService` through `Bridge/InstallChatAgents.ts`: Mountain emits `sky://chat/agent-registered`/`agent-updated`/`agent-unregistered` from the ext-host `MainThreadChatAgents2.$registerAgent`/`$updateAgent`/`$unregisterAgent` calls and `sky://chat/progress`/`anchor-resolve`/`progress-complete` from the ext-host progress callbacks. The installer calls `registerAgentImplementation` (static participant) or `registerDynamicAgent` (derived data), forwards `invoke`/`provideFollowups`/`provideChatTitle`/`provideChatSummary` through `cocoon:request` `ExtHostChatAgents2$*` and `setRequestTools`/`setYieldRequested` through `cocoon:notify`; cancelling the renderer token sends the correlated `Cancel` envelope so Cocoon cancels the ext-host token. `sky:chat:agents` replays registrations after a renderer reload; unregister and cleanup dispose the workbench registration. No participant extension means the service stays empty (honest no-provider state).
  * - Installs the comment-state mirror and viewlet bridge through `Bridge/InstallComments.ts`: `sky://comments/threads-changed` updates an in-memory controller/thread mirror, fans out `cel:comments:threads-changed`, and (when `__CEL_SERVICES__.Comment`/`CommentService` exposes `ICommentService`) registers bridge controllers and applies `updateComments` so the workbench Comments viewlet paints the mirrored threads. `revealThread` becomes the active/current thread; pre-install state is replayed by fetching Mountain's `sky:comments:snapshot` command on install and `cel:services-ready` (`CommentLoaded` -> `Synced`), and a local `__CEL_COMMENTS_SEED__`/`cel:comments:seed` seed remains supported.
@@ -56,6 +56,14 @@
  */
 
 import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
+
+import {
+	ScheduleTimeout,
+	SystemClock,
+	type Timer,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
@@ -1412,11 +1420,12 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 
 	const MAX_WIRING_RETRIES = 40;
 
-	const WIRING_RETRY_DELAY_MS = 250;
+	const WIRING_RETRY_DELAY_MS = ResolveOperationClass("Bridge.WiringRetry")
+		.RetryMilliseconds;
 
 	let WiringRetriesLeft = MAX_WIRING_RETRIES;
 
-	let WiringRetryTimer: ReturnType<typeof setTimeout> | undefined;
+	let WiringRetryTimer: Timer | undefined;
 
 	let Replayed = false;
 
@@ -2099,10 +2108,11 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// ILanguageFeaturesService that forwards requests to Mountain, which
 	// forwards to Cocoon's registered
 	// `vscode.languages.registerInlineCompletionItemProvider` providers.
-	// Always installed, including under `__LAND_EXTHOST_NATIVE_RPC__`:
-	// Cocoon relays `MainThreadLanguageFeatures.$registerInlineCompletionsSupport`
-	// to Mountain, so the stock renderer never registers a provider and this
-	// wildcard registration is the only caller of `language:provideInlineCompletions`.
+	// The installer is invoked in every mode, but under native extension-host
+	// RPC the generated ownership policy yields provider registration to the
+	// stock renderer, which receives the raw
+	// `MainThreadLanguageFeatures.$registerInlineCompletionsSupport` row.
+	// Only non-native shells register the wildcard fallback provider.
 	// Non-fatal: a failure leaves ghost text unavailable and boot unaffected.
 	void (async () => {
 		try {
@@ -2172,12 +2182,13 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// Registers wildcard Monaco providers with the workbench's
 	// ILanguageFeaturesService registries; each provider forwards to Mountain's
 	// `language:provide*` IPC bridge, which dispatches to the Cocoon provider
-	// registered through `vscode.languages.register*Provider`. Always installed,
-	// including under `__LAND_EXTHOST_NATIVE_RPC__`: Cocoon relays
-	// `MainThreadLanguageFeatures.$register*Provider` to Mountain, so the stock
-	// renderer registers no extension providers and these wildcard providers
-	// are the only callers of `language:provide*`. Non-fatal: a failure leaves
-	// language features unavailable and boot unaffected.
+	// registered through `vscode.languages.register*Provider`. The installer is
+	// invoked in every mode, but under native extension-host RPC the generated
+	// ownership policy yields provider registration to the stock renderer,
+	// which receives the raw `MainThreadLanguageFeatures.$register*` and
+	// `$emit*` rows. Only non-native shells register the wildcard fallback
+	// providers. Non-fatal: a failure leaves language features unavailable and
+	// boot unaffected.
 	void (async () => {
 		try {
 			await (
@@ -2304,7 +2315,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 
 		WiringRetriesLeft -= 1;
 
-		WiringRetryTimer = setTimeout(() => {
+		WiringRetryTimer = ScheduleTimeout(SystemClock, () => {
 			WiringRetryTimer = undefined;
 
 			void RetryFailedWiring().catch((RetryError) => {
@@ -2315,13 +2326,11 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 				);
 			});
 		}, WIRING_RETRY_DELAY_MS);
-
-		(WiringRetryTimer as unknown as { unref?: () => void }).unref?.();
 	};
 
 	Cleanups.push(() => {
 		if (WiringRetryTimer !== undefined) {
-			clearTimeout(WiringRetryTimer);
+			WiringRetryTimer.Cancel();
 
 			WiringRetryTimer = undefined;
 		}

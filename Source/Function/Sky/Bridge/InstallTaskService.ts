@@ -36,6 +36,17 @@ import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
+import { MintUUID } from "@codeeditorland/common/Target/Function/Identity.js";
+
+import {
+	ScheduleTimeout,
+	SystemClock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+
+import { SkyTaskAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+
 import { Relay } from "./Relay.js";
 
 import { CreateKeyedRetryQueue } from "./ServiceReadiness.js";
@@ -45,14 +56,16 @@ import { ExtractURIComponents } from "./URI.js";
 /** Workbench services bag shape used by this installer. */
 type ServicesBag = Record<string, any>;
 
-/** Sends one `cocoon:request` through Mountain's generic reverse bridge; resolves `undefined` on failure. */
 /**
+ * Sends one `cocoon:request` through Mountain's generic reverse bridge; resolves `undefined` on failure.
+ *
  * Stock `MainThreadTask` receives raw ext-host task frames and owns
  * task-provider registration and custom-execution callbacks. Sky keeps the
  * workbench bootstrap/launch adapter for workbench-started tasks, but must not
- * forward a second custom-execution/lifecycle notification to Cocoon.
+ * forward a second custom-execution/lifecycle notification to Cocoon. The
+ * yield decision is the generated `SkyTaskAdapter.StockOwnsExtHost` policy
+ * consequence of the ownership rows.
  */
-const NativeTaskStockOwnsExtHost = true;
 
 const CocoonRequest = async (
 	Method: string,
@@ -774,21 +787,6 @@ interface TaskLifecycleState {
 	taskStarts: globalThis.Map<object, TaskStart>;
 }
 
-/** Mints a start id for one custom-execution reservation. */
-const NewStartID = (): string => {
-	try {
-		const Random = (
-			globalThis.crypto as { randomUUID?: () => string } | undefined
-		)?.randomUUID?.();
-
-		if (typeof Random === "string" && Random.length > 0) return Random;
-	} catch {
-		/* fall back to a counter-based id */
-	}
-
-	return `task-start-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-};
-
 /** Whether a workbench task runs an extension-provided `CustomExecution`. */
 const IsCustomExecutionTask = (Task: any): boolean => {
 	try {
@@ -814,15 +812,15 @@ const ReserveCustomExecution = (
 
 	Execution: () => any,
 ): TaskStart => {
-	if (NativeTaskStockOwnsExtHost) {
-		return { execution: Execution(), id: NewStartID() };
+	if (SkyTaskAdapter.StockOwnsExtHost) {
+		return { execution: Execution(), id: MintUUID() };
 	}
 
 	const Existing = State.taskStarts.get(Task);
 
 	if (Existing) return Existing;
 
-	const Starting: TaskStart = { execution: Execution(), id: NewStartID() };
+	const Starting: TaskStart = { execution: Execution(), id: MintUUID() };
 
 	State.taskStarts.set(Task, Starting);
 
@@ -844,7 +842,7 @@ const EndCustomExecution = (
 
 	State: TaskLifecycleState,
 ): boolean => {
-	if (NativeTaskStockOwnsExtHost) return false;
+	if (SkyTaskAdapter.StockOwnsExtHost) return false;
 
 	const Starting = State.taskStarts.get(Task);
 
@@ -905,7 +903,7 @@ const ForwardTaskEvent = (
 
 	State: TaskLifecycleState,
 ): void => {
-	if (NativeTaskStockOwnsExtHost) return;
+	if (SkyTaskAdapter.StockOwnsExtHost) return;
 
 	try {
 		const Task = Event?.__task;
@@ -1114,7 +1112,8 @@ const SubscribeTaskLifecycle = (TaskSvc: any): void => {
 };
 
 /** Timeout for the problem-matcher ready gate when extension-point handlers never run. */
-const ProblemMatcherReadyTimeoutMs = 1500;
+const ProblemMatcherReadyTimeoutMs =
+	ResolveOperationClass("ProblemMatcher.Ready").TimeoutMilliseconds;
 
 /** Imports a runtime module URL without letting the Sky bundler resolve it at build time. */
 const ImportRuntimeModule = async (URL: string): Promise<any> => {
@@ -1206,7 +1205,8 @@ const ReleaseRegistryReady = (Registry: any, TaskSvc?: any): boolean => {
 			Promise.resolve(Ready).catch(() => undefined),
 
 			new Promise((Resolve) =>
-				setTimeout(
+				ScheduleTimeout(
+					SystemClock,
 					() => Resolve(undefined),
 
 					ProblemMatcherReadyTimeoutMs,
@@ -1311,7 +1311,11 @@ const ScheduleTaskReconnectFallback = (TaskSvc: any): void => {
 
 		TaskSvc.__CEL_TASK_RECONNECT_SCHEDULED__ = true;
 
-		setTimeout(() => ForceTaskReconnected(TaskSvc), 1500);
+		ScheduleTimeout(
+			SystemClock,
+			() => ForceTaskReconnected(TaskSvc),
+			ResolveOperationClass("ProblemMatcher.Ready").TimeoutMilliseconds,
+		);
 	} catch {
 		/* swallow */
 	}
@@ -1383,7 +1387,8 @@ export default async (_Dependencies?: {
 	const RetryQueue = CreateKeyedRetryQueue<boolean>({
 		MaxRetries: 20,
 
-		RetryMs: 500,
+		RetryMs: ResolveOperationClass("Bridge.ServiceReadiness.Retry")
+			.RetryMilliseconds,
 
 		TryApply: () => TryInstall(),
 	});

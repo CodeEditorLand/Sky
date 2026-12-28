@@ -30,6 +30,8 @@
  * - Most handler failures are swallowed; diagnostic output goes through `ToMountain`.
  */
 
+import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
+
 import BufferBytes from "@codeeditorland/common/Target/Function/BufferBytes.js";
 
 import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
@@ -37,6 +39,8 @@ import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeByte
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
+
+import { SkyWebViewAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
 
 import ToMountain from "./Diagnostic.js";
 
@@ -472,15 +476,17 @@ function WebviewBuffersField(Payload: any): unknown {
 	return FirstDefined;
 }
 
-/** Installs the webview panel, webview view and custom-editor handlers. */
 /**
+ * Installs the webview panel, webview view and custom-editor handlers.
+ *
  * Stock `MainThreadWebview*`/`MainThreadCustomEditors` receive raw ext-host
  * frames and own webview panels, views, serializers and custom-editor
  * providers in the workbench. Sky keeps `cel:webview:*` DOM relays and the
  * Mountain-native panel map, but does not open/register a second workbench
- * object for ext-host-originated flows.
+ * object for ext-host-originated flows. The yield decision is the generated
+ * `SkyWebViewAdapter.StockOwnsExtHost` policy consequence of the ownership
+ * rows.
  */
-const NativeWebviewStockOwnsExtHost = true;
 
 export default async (Dependencies: {
 	Register: (
@@ -721,7 +727,7 @@ export default async (Dependencies: {
 			)?.WebviewPanels;
 
 			if (
-				!NativeWebviewStockOwnsExtHost &&
+				!SkyWebViewAdapter.StockOwnsExtHost &&
 				ViewType &&
 				WebviewPanels &&
 				typeof WebviewPanels.openWebview === "function"
@@ -1457,260 +1463,285 @@ export default async (Dependencies: {
 
 			WebviewViewResolverDisposables.delete(ViewID);
 
-			const Disposable = NativeWebviewStockOwnsExtHost
+			const Disposable = SkyWebViewAdapter.StockOwnsExtHost
 				? undefined
 				: Services.WebviewViews.register(ViewID, {
-				resolve: async (WebviewView: any, _Cancellation: any) => {
-					// Stock `$registerWebviewViewProvider` has no handle yet:
-					// the handle is minted when the workbench resolves the
-					// view and is passed to `$resolveWebviewView`. Mint one
-					// here so the extension host, the reverse request and the
-					// handle registry all agree on the same value.
-					const ViewHandle =
-						Handle != null && Handle !== ""
-							? Handle
-							: `cel-view-${ViewID}-${Date.now().toString(36)}`;
+						resolve: async (
+							WebviewView: any,
+							_Cancellation: any,
+						) => {
+							// Stock `$registerWebviewViewProvider` has no handle yet:
+							// the handle is minted when the workbench resolves the
+							// view and is passed to `$resolveWebviewView`. Mint one
+							// here so the extension host, the reverse request and the
+							// handle registry all agree on the same value.
+							const ViewHandle =
+								Handle != null && Handle !== ""
+									? Handle
+									: `cel-view-${ViewID}-${Date.now().toString(36)}`;
 
-					// Unconditional entry trace - fires the moment the
-					// workbench's WebviewViewService.register / resolve
-					// path invokes our resolver, BEFORE any local logic
-					// can throw. Without this we cannot distinguish
-					// "workbench never called us" from "workbench called
-					// us but something inside this callback errored".
-					try {
-						ToMountain(
-							"webview-bridge",
+							// Unconditional entry trace - fires the moment the
+							// workbench's WebviewViewService.register / resolve
+							// path invokes our resolver, BEFORE any local logic
+							// can throw. Without this we cannot distinguish
+							// "workbench never called us" from "workbench called
+							// us but something inside this callback errored".
+							try {
+								ToMountain(
+									"webview-bridge",
 
-							`resolve-enter viewId=${ViewID} handle=${String(ViewHandle)} hasWebView=${!!WebviewView?.webview}`,
-						);
-					} catch {
-						/* invoke may be unavailable mid-teardown */
-					}
-
-					// Bridge the workbench-supplied WebviewView into a
-					// Cocoon-visible reference. The extension's
-					// `resolveWebviewView(view, ctx)` callback runs in
-					// Cocoon and sets `view.webview.html = '<html>'`,
-					// `view.webview.postMessage(msg)`, etc. These calls
-					// can't cross the IPC boundary directly because the
-					// real `view.webview` is a workbench-internal object.
-					// Park the workbench view in a window-scoped registry
-					// keyed by viewId; when Cocoon's provider populates
-					// `view.webview.html` the webview sends a
-					// `webview.setHtml` notification that Mountain
-					// forwards to `sky://webview/set-html` - a listener
-					// downstream applies the html to this parked view.
-					try {
-						(
-							((globalThis as any).__CEL_WEBVIEW_VIEWS__ ??=
-								new Map()) satisfies Map<string, any>
-						).set(ViewID, WebviewView);
-
-						// Also register by handle so the set-html listener
-						// can fall back to a handle lookup for payloads that
-						// don't carry viewId (panel-mode webviews).
-						const HandleRegistry: Map<string | number, any> = ((
-							globalThis as any
-						).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ ??= new Map());
-
-						if (ViewHandle != null && ViewHandle !== "") {
-							HandleRegistry.set(ViewHandle, WebviewView);
-						}
-
-						// Drain any pending HTML that arrived BEFORE this
-						// resolver fired. Cocoon's `view.webview.html =
-						// "<html>"` setter inside `resolveWebviewView` runs
-						// synchronously after the extension's activate(),
-						// which can race ahead of our resolver callback;
-						// without the replay the very first iframe content
-						// is dropped and the panel sits at the spinner
-						// even though the chain is wired correctly.
-						const PendingByViewID: Map<string, string> | undefined =
-							(globalThis as any).__CEL_WEBVIEW_PENDING_HTML__;
-
-						const PendingByHandle:
-							Map<string | number, string> | undefined = (
-							globalThis as any
-						).__CEL_WEBVIEW_PENDING_HTML_BY_HANDLE__;
-
-						const ApplyHTML = (globalThis as any)
-							.__CEL_WEBVIEW_APPLY_HTML__ as
-							((view: any, html: string) => string) | undefined;
-
-						const PendingHTML =
-							(ViewID && PendingByViewID?.get(ViewID)) ||
-							(ViewHandle != null &&
-								ViewHandle !== "" &&
-								PendingByHandle?.get(ViewHandle)) ||
-							"";
-
-						let ReplayApplied: string | "none" = "none";
-
-						if (PendingHTML && typeof ApplyHTML === "function") {
-							ReplayApplied = ApplyHTML(WebviewView, PendingHTML);
-						}
-
-						ToMountain(
-							"webview-bridge",
-
-							`resolve viewId=${ViewID} handle=${String(ViewHandle)} hasWebView=${!!WebviewView?.webview} replayApplied=${String(ReplayApplied)} replayLen=${PendingHTML.length}`,
-						);
-					} catch (_e) {
-						/* ignore */
-					}
-
-					// Forward workbench → extension events into Cocoon's
-					// notification stream. Each subscribe returns a
-					// disposable; the workbench will dispose the View
-					// when the panel goes away which triggers `onDispose`
-					// here, where we send the dispose notification AND
-					// drop the registry entry so subsequent setHtml
-					// calls don't paint into a dead view.
-					const Notify = (Method: string, NotifyPayload: any) => {
-						try {
-							const Inv = HostInvoke();
-
-							if (typeof Inv !== "function") return;
-
-							Inv("MountainIPCInvoke", {
-								method: "cocoon:notify",
-								params: [Method, NotifyPayload],
-							}).catch(() => null);
-						} catch (_e) {
-							/* swallow */
-						}
-					};
-
-					try {
-						const Webview = WebviewView.webview;
-
-						(typeof Webview?.onMessage === "function"
-							? Webview.onMessage.bind(Webview)
-							: typeof Webview?.onDidReceiveMessage === "function"
-								? Webview.onDidReceiveMessage.bind(Webview)
-								: undefined)?.((Message: unknown) => {
-							const Encoded =
-								EncodeWebviewReceivedMessage(Message);
-
-							Notify("webview.message", {
-								buffers: Encoded.buffers,
-								handle: ViewHandle,
-								message: Encoded.message,
-								viewId: ViewID,
-							});
-						});
-					} catch (_e) {
-						/* swallow */
-					}
-
-					try {
-						WebviewView.onDidChangeVisibility?.(() => {
-							Notify("webview.viewState", {
-								handle: ViewHandle,
-								viewId: ViewID,
-								visible: !!WebviewView.visible,
-							});
-						});
-
-						// Stock workbench `WebviewViewService.resolve` is
-						// only invoked when the pane is being revealed -
-						// `WebviewView.visible` is `true` at that moment by
-						// construction. Cocoon's WebviewView shim defaults
-						// `visible` to `true` so the extension's React
-						// mount path (Roo, Claude, GitLens, Continue all
-						// short-circuit `getHtmlContent` on a falsy
-						// `view.visible`) sees the right initial value.
-						// Mirror that with an explicit visible=true notify
-						// so the extension-host channel agrees with both
-						// ends, even on workbench builds where the
-						// internal `_visible` flag flips later than the
-						// resolve callback.
-						Notify("webview.viewState", {
-							handle: ViewHandle,
-							viewId: ViewID,
-							visible: true,
-						});
-					} catch (_e) {
-						/* swallow */
-					}
-
-					try {
-						WebviewView.onDispose?.(() => {
-							Notify("webview.dispose", {
-								handle: ViewHandle,
-								viewId: ViewID,
-							});
-
-							(
-								(globalThis as any)
-									.__CEL_WEBVIEW_VIEWS__ satisfies
-									Map<string, any> | undefined
-							)?.delete(ViewID);
-						});
-					} catch (_e) {
-						/* swallow */
-					}
-
-					// Trigger the Cocoon provider's resolveWebviewView
-					// callback by dispatching a `webview.resolveView`
-					// request via Mountain → Cocoon. Failure logs to
-					// dev-log but doesn't surface - the workbench's
-					// resolver promise must still resolve so the panel
-					// pane unblocks. The round-trip is bounded by a 10 s
-					// timeout that RESOLVES (never rejects): a hung
-					// Cocoon request must not pin this resolver past the
-					// workbench's resolve deadline and permanently fail
-					// the view - the parked view repaints when the
-					// extension's `sky://webview/set-html` arrives.
-					try {
-						const Inv = HostInvoke();
-
-						if (typeof Inv === "function") {
-							let ResolveViewTimeout: number | undefined;
-
-							await Promise.race([
-								Inv("MountainIPCInvoke", {
-									method: "cocoon:request",
-									params: [
-										"webview.resolveView",
-										{
-											handle: ViewHandle,
-											title:
-												typeof WebviewView?.title ===
-												"string"
-													? WebviewView.title
-													: ViewID,
-											viewId: ViewID,
-										},
-									],
-								}).catch(() => null),
-
-								new Promise<void>((TimeoutResolve) => {
-									ResolveViewTimeout = window.setTimeout(
-										() => {
-											ToMountain(
-												"webview-bridge",
-
-												`resolveView timeout viewId=${ViewID} handle=${String(ViewHandle)} - resolving anyway; set-html will repaint`,
-											);
-
-											TimeoutResolve();
-										},
-
-										10_000,
-									);
-								}),
-							]);
-
-							if (ResolveViewTimeout !== undefined) {
-								window.clearTimeout(ResolveViewTimeout);
+									`resolve-enter viewId=${ViewID} handle=${String(ViewHandle)} hasWebView=${!!WebviewView?.webview}`,
+								);
+							} catch {
+								/* invoke may be unavailable mid-teardown */
 							}
-						}
-					} catch (_e) {
-						/* swallow */
-					}
-				},
-			});
+
+							// Bridge the workbench-supplied WebviewView into a
+							// Cocoon-visible reference. The extension's
+							// `resolveWebviewView(view, ctx)` callback runs in
+							// Cocoon and sets `view.webview.html = '<html>'`,
+							// `view.webview.postMessage(msg)`, etc. These calls
+							// can't cross the IPC boundary directly because the
+							// real `view.webview` is a workbench-internal object.
+							// Park the workbench view in a window-scoped registry
+							// keyed by viewId; when Cocoon's provider populates
+							// `view.webview.html` the webview sends a
+							// `webview.setHtml` notification that Mountain
+							// forwards to `sky://webview/set-html` - a listener
+							// downstream applies the html to this parked view.
+							try {
+								(
+									((
+										globalThis as any
+									).__CEL_WEBVIEW_VIEWS__ ??=
+										new Map()) satisfies Map<string, any>
+								).set(ViewID, WebviewView);
+
+								// Also register by handle so the set-html listener
+								// can fall back to a handle lookup for payloads that
+								// don't carry viewId (panel-mode webviews).
+								const HandleRegistry: Map<
+									string | number,
+									any
+								> = ((
+									globalThis as any
+								).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ ??=
+									new Map());
+
+								if (ViewHandle != null && ViewHandle !== "") {
+									HandleRegistry.set(ViewHandle, WebviewView);
+								}
+
+								// Drain any pending HTML that arrived BEFORE this
+								// resolver fired. Cocoon's `view.webview.html =
+								// "<html>"` setter inside `resolveWebviewView` runs
+								// synchronously after the extension's activate(),
+								// which can race ahead of our resolver callback;
+								// without the replay the very first iframe content
+								// is dropped and the panel sits at the spinner
+								// even though the chain is wired correctly.
+								const PendingByViewID:
+									Map<string, string> | undefined = (
+									globalThis as any
+								).__CEL_WEBVIEW_PENDING_HTML__;
+
+								const PendingByHandle:
+									Map<string | number, string> | undefined = (
+									globalThis as any
+								).__CEL_WEBVIEW_PENDING_HTML_BY_HANDLE__;
+
+								const ApplyHTML = (globalThis as any)
+									.__CEL_WEBVIEW_APPLY_HTML__ as
+									| ((view: any, html: string) => string)
+									| undefined;
+
+								const PendingHTML =
+									(ViewID && PendingByViewID?.get(ViewID)) ||
+									(ViewHandle != null &&
+										ViewHandle !== "" &&
+										PendingByHandle?.get(ViewHandle)) ||
+									"";
+
+								let ReplayApplied: string | "none" = "none";
+
+								if (
+									PendingHTML &&
+									typeof ApplyHTML === "function"
+								) {
+									ReplayApplied = ApplyHTML(
+										WebviewView,
+										PendingHTML,
+									);
+								}
+
+								ToMountain(
+									"webview-bridge",
+
+									`resolve viewId=${ViewID} handle=${String(ViewHandle)} hasWebView=${!!WebviewView?.webview} replayApplied=${String(ReplayApplied)} replayLen=${PendingHTML.length}`,
+								);
+							} catch (_e) {
+								/* ignore */
+							}
+
+							// Forward workbench → extension events into Cocoon's
+							// notification stream. Each subscribe returns a
+							// disposable; the workbench will dispose the View
+							// when the panel goes away which triggers `onDispose`
+							// here, where we send the dispose notification AND
+							// drop the registry entry so subsequent setHtml
+							// calls don't paint into a dead view.
+							const Notify = (
+								Method: string,
+								NotifyPayload: any,
+							) => {
+								try {
+									const Inv = HostInvoke();
+
+									if (typeof Inv !== "function") return;
+
+									Inv("MountainIPCInvoke", {
+										method: "cocoon:notify",
+										params: [Method, NotifyPayload],
+									}).catch(() => null);
+								} catch (_e) {
+									/* swallow */
+								}
+							};
+
+							try {
+								const Webview = WebviewView.webview;
+
+								(typeof Webview?.onMessage === "function"
+									? Webview.onMessage.bind(Webview)
+									: typeof Webview?.onDidReceiveMessage ===
+										  "function"
+										? Webview.onDidReceiveMessage.bind(
+												Webview,
+											)
+										: undefined)?.((Message: unknown) => {
+									const Encoded =
+										EncodeWebviewReceivedMessage(Message);
+
+									Notify("webview.message", {
+										buffers: Encoded.buffers,
+										handle: ViewHandle,
+										message: Encoded.message,
+										viewId: ViewID,
+									});
+								});
+							} catch (_e) {
+								/* swallow */
+							}
+
+							try {
+								WebviewView.onDidChangeVisibility?.(() => {
+									Notify("webview.viewState", {
+										handle: ViewHandle,
+										viewId: ViewID,
+										visible: !!WebviewView.visible,
+									});
+								});
+
+								// Stock workbench `WebviewViewService.resolve` is
+								// only invoked when the pane is being revealed -
+								// `WebviewView.visible` is `true` at that moment by
+								// construction. Cocoon's WebviewView shim defaults
+								// `visible` to `true` so the extension's React
+								// mount path (Roo, Claude, GitLens, Continue all
+								// short-circuit `getHtmlContent` on a falsy
+								// `view.visible`) sees the right initial value.
+								// Mirror that with an explicit visible=true notify
+								// so the extension-host channel agrees with both
+								// ends, even on workbench builds where the
+								// internal `_visible` flag flips later than the
+								// resolve callback.
+								Notify("webview.viewState", {
+									handle: ViewHandle,
+									viewId: ViewID,
+									visible: true,
+								});
+							} catch (_e) {
+								/* swallow */
+							}
+
+							try {
+								WebviewView.onDispose?.(() => {
+									Notify("webview.dispose", {
+										handle: ViewHandle,
+										viewId: ViewID,
+									});
+
+									(
+										(globalThis as any)
+											.__CEL_WEBVIEW_VIEWS__ satisfies
+											Map<string, any> | undefined
+									)?.delete(ViewID);
+								});
+							} catch (_e) {
+								/* swallow */
+							}
+
+							// Trigger the Cocoon provider's resolveWebviewView
+							// callback by dispatching a `webview.resolveView`
+							// request via Mountain → Cocoon. Failure logs to
+							// dev-log but doesn't surface - the workbench's
+							// resolver promise must still resolve so the panel
+							// pane unblocks. The round-trip is bounded by a 10 s
+							// timeout that RESOLVES (never rejects): a hung
+							// Cocoon request must not pin this resolver past the
+							// workbench's resolve deadline and permanently fail
+							// the view - the parked view repaints when the
+							// extension's `sky://webview/set-html` arrives.
+							try {
+								const Inv = HostInvoke();
+
+								if (typeof Inv === "function") {
+									let ResolveViewTimeout: number | undefined;
+
+									await Promise.race([
+										Inv("MountainIPCInvoke", {
+											method: "cocoon:request",
+											params: [
+												"webview.resolveView",
+												{
+													handle: ViewHandle,
+													title:
+														typeof WebviewView?.title ===
+														"string"
+															? WebviewView.title
+															: ViewID,
+													viewId: ViewID,
+												},
+											],
+										}).catch(() => null),
+
+										new Promise<void>((TimeoutResolve) => {
+											ResolveViewTimeout =
+												window.setTimeout(
+													() => {
+														ToMountain(
+															"webview-bridge",
+
+															`resolveView timeout viewId=${ViewID} handle=${String(ViewHandle)} - resolving anyway; set-html will repaint`,
+														);
+
+														TimeoutResolve();
+													},
+
+													10_000,
+												);
+										}),
+									]);
+
+									if (ResolveViewTimeout !== undefined) {
+										window.clearTimeout(ResolveViewTimeout);
+									}
+								}
+							} catch (_e) {
+								/* swallow */
+							}
+						},
+					});
 
 			if (Disposable != null) {
 				WebviewViewResolverDisposables.set(ViewID, Disposable);
@@ -2843,7 +2874,7 @@ export default async (Dependencies: {
 	await Register(SkyEvent.WebviewRegisterCustomEditor, (Payload: any) => {
 		Relay("cel:webview:registerCustomEditor", Payload);
 
-		if (NativeWebviewStockOwnsExtHost) return;
+		if (SkyWebViewAdapter.StockOwnsExtHost) return;
 
 		try {
 			const Services: any = (globalThis as any).__CEL_SERVICES__;
@@ -3548,7 +3579,7 @@ export default async (Dependencies: {
 	await Register("sky://webview/registerSerializer", (Payload: any) => {
 		Relay("cel:webview:registerSerializer", Payload);
 
-		if (NativeWebviewStockOwnsExtHost) return;
+		if (SkyWebViewAdapter.StockOwnsExtHost) return;
 
 		const ViewType = String(Payload?.viewType ?? "");
 
@@ -3685,11 +3716,11 @@ export default async (Dependencies: {
 					let State: any;
 
 					if (Webview?.state) {
-						try {
-							State = JSON.parse(Webview.state);
-						} catch {
-							State = undefined;
-						}
+						const DecodedState = DecodeBoundaryJSON(Webview.state);
+
+						State = DecodedState.Accept
+							? DecodedState.Value
+							: undefined;
 					}
 
 					const Group = WebviewInput?.group;

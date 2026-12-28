@@ -26,6 +26,16 @@
  *   `try`/`catch` + `ResolveUIRequest`).
  * - `MUST` keep the upstream result shapes unchanged (mechanism: pass-through
  *   of the awaited delegate result).
+ * - This installer registers no Monaco provider and implements no tokenizer:
+ *   it only answers Mountain's Split `MainThreadLanguages` round-trips by
+ *   delegating to the stock `MainThreadLanguages` delegate. Under native RPC
+ *   Cocoon raw-relays `$computeFullSyntaxHighlighting`/`$tokensAtPosition` to
+ *   the stock `MainThreadLanguages` as well, so the stock tokenizer is invoked
+ *   twice (once by the raw relay, once by Mountain's Split forwarding through
+ *   this round-trip). That duplicate invocation is owned by Cocoon's
+ *   `MainThreadLanguages` ownership rows; it is not a duplicate provider
+ *   registration. The handlers stay installed until those two rows stop being
+ *   forwarded to Mountain, so an awaited Mountain request never hangs.
  *
  * ## Limits
  *
@@ -34,6 +44,12 @@
  *   rejects with the explicit unavailable message.
  * - Does not tokenize, merge or post-process tokens; color conversion and
  *   grammar selection stay inside the upstream workbench implementation.
+ * - `MainThreadLanguages` `$computeFullSyntaxHighlighting` and
+ *   `$tokensAtPosition` are generated as Split rows today: stock raw relay and
+ *   Mountain forwarding both execute. Mountain's `Track/Effect/Languages.rs`
+ *   already retired its tokenization claims, so once the generated ownership
+ *   contract marks those rows raw-only, Mountain stops forwarding them and
+ *   this installer is a non-native fallback only.
  */
 
 /** Resolve one pending Mountain UI request (`ResolveUIRequest` Tauri command). */

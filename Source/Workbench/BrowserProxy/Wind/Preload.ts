@@ -15,12 +15,14 @@
 
 import Install from "@codeeditorland/wind/Target/Function/Install/Function/Install";
 
+import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+
 try {
-	performance.mark("land:browserproxy:preload:start");
+	performance.mark(TelemetryEvents.MarkBrowserProxyPreloadStart);
 
 	await Install();
 
-	performance.mark("land:browserproxy:preload:done");
+	performance.mark(TelemetryEvents.MarkBrowserProxyPreloadDone);
 } catch {
-	performance.mark("land:browserproxy:preload:error");
+	performance.mark(TelemetryEvents.MarkBrowserProxyPreloadError);
 }

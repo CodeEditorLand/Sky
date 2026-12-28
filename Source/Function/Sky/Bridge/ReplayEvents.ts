@@ -5,7 +5,7 @@
  *
  * - Default export `(Invoke) -> Promise<void>`: invokes `MountainIPCInvoke` with `{ method: "sky:replay-events", params: [] }` and reads the returned counts.
  * - Reports the replay summary through `RenderDevLog` under tag `sky-emit`, passing both `Message`/`Tag` and `message`/`tag` keys.
- * - `MUST NOT` throw: a rejected invoke or a missing summary is caught and reported as `replay-events failed: <error>`; log failures are discarded.
+ * - `MUST NOT` throw: a rejected invoke or a missing summary is caught and reported as `replay-events failed: <error>`; log delivery failures are recorded through `RecordDiagnostic` as `sky.bridge.replay-events-failed`.
  *
  * ## Limits
  *
@@ -15,6 +15,10 @@
  *
  * Because: Tauri's `app.emit` is fire-and-forget, so `sky://tree-view/create` and `sky://scm/register` emitted while the Sky bundle boots are dropped unless replayed.
  */
+
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "../../../../../Common/TypeScript/Function/RecordDiagnostic.js";
 
 /** Invoke one Mountain IPC command and resolve with its reply. */
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
@@ -57,13 +61,42 @@ export default async (Invoke: Invoke): Promise<void> => {
 			Tag: "sky-emit",
 			message: `[SkyBridge] replay-events ${Summary}`,
 			tag: "sky-emit",
-		}).catch(() => {});
+		}).catch((Failure: unknown) => {
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeReplayEventsFailed,
+				"[SkyBridge] replay-events log delivery failed",
+				{
+					Error:
+						Failure instanceof Error
+							? Failure.message
+							: String(Failure),
+				},
+			);
+		});
 	} catch (Error) {
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeReplayEventsFailed,
+			`[SkyBridge] replay-events failed: ${String(Error)}`,
+			{
+				Error: Error instanceof Error ? Error.message : String(Error),
+			},
+		);
 		Invoke("RenderDevLog", {
 			Message: `[SkyBridge] replay-events failed: ${String(Error)}`,
 			Tag: "sky-emit",
 			message: `[SkyBridge] replay-events failed: ${String(Error)}`,
 			tag: "sky-emit",
-		}).catch(() => {});
+		}).catch((Failure: unknown) => {
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeReplayEventsFailed,
+				"[SkyBridge] replay-events log delivery failed",
+				{
+					Error:
+						Failure instanceof Error
+							? Failure.message
+							: String(Failure),
+				},
+			);
+		});
 	}
 };

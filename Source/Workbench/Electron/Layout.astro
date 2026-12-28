@@ -30,6 +30,8 @@ import TelemetryBridge from "../TelemetryBridge.astro";
 
 	<!-- Sequential: Preload → Bootstrap → Workbench → SkyBridge -->
 	<script type="module">
+		import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+
 		// Install the route-selected host seam before the preload/workbench boot
 		// so Wind's config/IPC calls use Tauri, gRPC or the browser host per route.
 		const { default: InstallHost } =
@@ -60,9 +62,9 @@ import TelemetryBridge from "../TelemetryBridge.astro";
 			const { default: InstallSkyBridge } =
 				await import("../../Function/Sky/Bridge/Function/InstallSkyBridge.js");
 			await InstallSkyBridge();
-			performance.mark("land:electron:skybridge:installed");
+			performance.mark(TelemetryEvents.MarkElectronSkyBridgeInstalled);
 		} catch (Error) {
-			performance.mark("land:electron:skybridge:error");
+			performance.mark(TelemetryEvents.MarkElectronSkyBridgeError);
 			// eslint-disable-next-line no-console
 			console.warn(
 				"[Electron/Layout.astro] InstallSkyBridge failed:",

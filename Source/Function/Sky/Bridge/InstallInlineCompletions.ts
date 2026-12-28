@@ -5,7 +5,8 @@
  *
  * ## Contract
  *
- * - `InstallInlineCompletions({ GetServices, Invoke }) -> Promise<void>`: registers a provider for `{ exclusive: false, language: "*" }` on `Services.LanguageFeatures.inlineCompletionsProvider`; when that service or its `register` is absent at install, retries once on the next workbench readiness event (`cel:services-ready` / `cel:workbench-ready`).
+ * - In a non-native shell, `InstallInlineCompletions({ GetServices, Invoke }) -> Promise<void>`: registers a provider for `{ exclusive: false, language: "*" }` on `Services.LanguageFeatures.inlineCompletionsProvider`; when that service or its `register` is absent at install, retries once on the next workbench readiness event (`cel:services-ready` / `cel:workbench-ready`).
+ * - Under native extension-host RPC (`IsNativeExtensionHostRPC()` true), `NativeExtensionHostOwnsInlineCompletions` is true and the wildcard provider registration is skipped: Cocoon raw-relays the StockRenderer `MainThreadLanguageFeatures.$registerInlineCompletionsSupport` and `$emitInlineCompletionsChange` frames to the stock renderer, so the stock `MainThreadLanguageFeatures` owns inline completions and its refresh events. The unification-state relay below still runs in both modes because it carries workbench experiment state to Cocoon, not a provider registration.
  * - `provideInlineCompletions(<Model>, <Position>, <Context>, <Token>)`: invokes `MountainIPCInvoke` with method `language:provideInlineCompletions` and one positional `{ uri, position: { line, character }, context: { triggerKind, selectedSuggestionInfo, requestId }, requestId }` (0-based line and character). A unique `requestId` is minted and `language:cancelRequest` is sent when the token cancels; Mountain binds the context `requestId` around the provider forward so the in-flight ghost-text request is cancelled.
  * - `MUST` preserve the extHost list/item identifiers (`pid`, `idx`) and the `_providerHandle` Mountain annotated on each item on the returned Monaco `InlineCompletions`/items so `disposeInlineCompletions`, `handleItemDidShow`, `handlePartialAccept`, `handleEndOfLifetime`, `handleRejection`, `setModelId` and `setProviderOption` can address the exact extension-host provider list.
  * - `disposeInlineCompletions(completions, reason)` MUST forward `language:freeInlineCompletionsList` with `{ handle, pid, reason }`; the `handle*` callbacks MUST forward `language:handleInlineCompletionDidShow`/`PartialAccept`/`EndOfLifetime`/`Rejection`; `setModelId`/`setProviderOption` MUST forward `language:handleInlineCompletionSetCurrentModelId`/`SetProviderOption` using the last observed provider handle.
@@ -16,6 +17,7 @@
  *
  * ## Limits
  *
+ * - Native extension-host RPC registers no Sky inline-completions provider; the stock renderer's registered inline-completion providers serve requests and refresh. The wildcard provider is an explicit non-native fallback only.
  * - Any provide invoke failure resolves `{ items: [] }`; a registration throw is swallowed. Lifecycle notifications are fire-and-forget and a failed send is ignored.
  * - The list-level `commands`, `enableForwardStability`, `suppressSuggestions`, `keepOnSelectionChange` and `pid`/`_providerHandle` fields are forwarded when Mountain's reply carries them (Mountain's `language:provideInlineCompletions` wrapper forwards the whole annotated reply). List-level `commands` entries are normalized to Monaco's `{ command, icon }` shape and a per-item command is normalized to `{ id, title, ... }` whether Mountain sent the vanilla API shape or the extHost `ICommandDto`.
  * - `setModelId`/`setProviderOption` use the last provider handle observed in a provide response; only the latest issued provide request may update that handle, so an out-of-order older response cannot regress it. Before any response they are ignored because Monaco's wildcard provider has no per-extension handle.
@@ -23,9 +25,11 @@
  * - The unification-state relay is best-effort: a missing service is retried on workbench readiness events, a failed `cocoon:notify` is ignored, and a state that is not an object is skipped.
  */
 
+import { SkyLanguageFeaturesAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+
 import { OnServicesReady } from "./ServiceReadiness.js";
 
-/** Register the wildcard inline-completions provider when the service is present. */
+/** Register the non-native fallback wildcard inline-completions provider. */
 export default async (Dependencies: {
 	GetServices: () => Record<string, unknown> | null;
 
@@ -34,6 +38,10 @@ export default async (Dependencies: {
 	RegisterCleanup?: (Cleanup: () => void) => void;
 }): Promise<void> => {
 	const { GetServices, Invoke, RegisterCleanup } = Dependencies;
+
+	/** Stock `MainThreadLanguageFeatures` owns inline completions under native RPC. */
+	const NativeExtensionHostOwnsInlineCompletions =
+		SkyLanguageFeaturesAdapter.NativeExtensionHostOwns();
 
 	// Wildcard selector: match every language so every extension's
 	// registered inline completion provider is reachable regardless of
@@ -590,18 +598,20 @@ export default async (Dependencies: {
 		}
 	};
 
-	if (!TryRegisterProvider()) {
-		OnServicesReady(() => {
-			TryRegisterProvider();
-		});
-	}
+	if (!NativeExtensionHostOwnsInlineCompletions) {
+		if (!TryRegisterProvider()) {
+			OnServicesReady(() => {
+				TryRegisterProvider();
+			});
+		}
 
-	if (typeof RegisterCleanup === "function") {
-		RegisterCleanup(DisposeRegistration);
-	} else if (typeof window !== "undefined") {
-		window.addEventListener("pagehide", DisposeRegistration, {
-			once: true,
-		});
+		if (typeof RegisterCleanup === "function") {
+			RegisterCleanup(DisposeRegistration);
+		} else if (typeof window !== "undefined") {
+			window.addEventListener("pagehide", DisposeRegistration, {
+				once: true,
+			});
+		}
 	}
 
 	// ===== Inline-completions unification state relay =====

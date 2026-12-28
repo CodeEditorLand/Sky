@@ -6,6 +6,14 @@
 
 import TauriInvoke from "../../../Function/Polyfill/Tauri/Function/TauriInvoke.js";
 
+import {
+	Sleep,
+	SystemClock,
+	type Clock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+
 import type InvokeFn from "../Type/InvokeFn.js";
 
 import ResolveInstalledHost from "./ResolveInstalledHost.js";
@@ -17,9 +25,12 @@ import WaitForTauriInvoke from "./WaitForTauriInvoke.js";
  * a gRPC/browser host answers immediately (its client is created lazily).
  */
 export default async (
-	TimeoutMs = 5000,
+	TimeoutMs = ResolveOperationClass("Boot.ServiceReadiness")
+		.TimeoutMilliseconds,
 
 	IntervalMs = 25,
+
+	Clock: Clock = SystemClock,
 ): Promise<InvokeFn | undefined> => {
 	/** The host invoke, falling back to Tauri only when no host was installed. */
 	const HostInvoke = (): InvokeFn | undefined => {
@@ -38,7 +49,7 @@ export default async (
 
 	if (Host?.Kind === "TauriBridge") {
 		if (
-			!(await WaitForTauriInvoke(TimeoutMs, IntervalMs)) ||
+			!(await WaitForTauriInvoke(TimeoutMs, IntervalMs, Clock)) ||
 			typeof Host.Invoke !== "function"
 		)
 			return undefined;
@@ -52,20 +63,14 @@ export default async (
 
 	if (Call) return Call;
 
-	const Start =
-		typeof performance !== "undefined" ? performance.now() : Date.now();
+	const Start = Clock.Uptime();
 
 	while (!Call) {
-		if (
-			(typeof performance !== "undefined"
-				? performance.now()
-				: Date.now()) -
-				Start >=
-			TimeoutMs
-		)
-			break;
+		if (Clock.Uptime() - Start >= TimeoutMs) break;
 
-		await new Promise<void>((Resolve) => setTimeout(Resolve, IntervalMs));
+		const Slept = await Sleep(Clock, IntervalMs);
+
+		if (Slept !== "Elapsed") break;
 
 		Call = HostInvoke();
 	}

@@ -23,11 +23,16 @@ import {
 	ResolveOrigin,
 } from "@codeeditorland/common/Target/Function/Origin.js";
 
+import {
+	DecodeBoundaryJSON,
+	FailBoundary,
+} from "@codeeditorland/common/Target/Function/Boundary.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import ToMountain from "./Diagnostic.js";
+import { SkyCommandsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
 
-import { IsNativeExtensionHostRPC } from "./NativeExtensionHostRPC.js";
+import ToMountain from "./Diagnostic.js";
 
 import { CreateServiceGate } from "./ServiceReadiness.js";
 
@@ -84,7 +89,19 @@ const SerializeCommandResult = (ID: string, Value: unknown): unknown => {
 	try {
 		const Serialized = JSON.stringify(Value);
 
-		return Serialized === undefined ? null : JSON.parse(Serialized);
+		if (Serialized === undefined) return null;
+
+		const Decoded = DecodeBoundaryJSON(Serialized);
+
+		if (!Decoded.Accept) {
+			return FailBoundary(
+				Decoded.Diagnostic.Path,
+				Decoded.Diagnostic.Message,
+				Decoded.Diagnostic.Code,
+			);
+		}
+
+		return Decoded.Value;
 	} catch (Error) {
 		ToMountain(
 			"sky-bridge",
@@ -158,26 +175,18 @@ export default async (Dependencies: {
 		});
 	};
 
-	// Under `__LAND_EXTHOST_NATIVE_RPC__` Rest's IPCRenderer bridges
-	// fire-and-forget `sky://command/execute` payloads to the workbench's
-	// `vscode:runAction` listener, whose async return value is void. This
-	// handler owns every round-trip payload (one carrying a
-	// `RequestIdentifier`): it runs the command once and answers Mountain
-	// with the real serialized result. Rest ignores round-trip payloads, so
-	// each request executes exactly once and neither side races the reply.
-	const NativeRPC = IsNativeExtensionHostRPC();
-
-	/**
-	 * Stock renderer `MainThreadCommands` already registers every
-	 * ext-host `$registerCommand` id in the workbench `CommandsRegistry`
-	 * (and disposes it on `$unregisterCommand`) when native RPC is active.
-	 * Registering the same id here throws "command already exists" or
-	 * replaces the stock owner's disposable, so the bridge yields the
-	 * registry under native RPC. The `sky://command/register` /
-	 * `sky://command/unregister` channels remain available for non-native
-	 * shells where the stock renderer receives no raw ext-host frames.
-	 */
-	const NativeExtensionHostOwnsCommandRegistry = NativeRPC;
+	// Under native extension-host RPC Rest's IPCRenderer bridges fire-and-forget
+	// `sky://command/execute` payloads to the workbench's `vscode:runAction`
+	// listener, whose async return value is void. This handler owns every
+	// round-trip payload (one carrying a `RequestIdentifier`): it runs the
+	// command once and answers Mountain with the real serialized result. Rest
+	// ignores round-trip payloads, so each request executes exactly once and
+	// neither side races the reply. Stock renderer `MainThreadCommands` owns the
+	// registry and raw `$executeCommand` when the generated
+	// `SkyCommandsAdapter.NativeExtensionHostOwns()` policy consequence is true;
+	// the `sky://command/register` / `sky://command/unregister` channels remain
+	// available for non-native shells where the stock renderer receives no raw
+	// ext-host frames.
 
 	await GatedRegister(
 		CommandsGate,
@@ -200,7 +209,7 @@ export default async (Dependencies: {
 			const Resolved = ResolveOrigin(RawPayload);
 
 			if (
-				NativeRPC &&
+				SkyCommandsAdapter.NativeExtensionHostOwns() &&
 				Resolved.Provenance === "stamped" &&
 				Resolved.Origin === Origin.ExtHost
 			) {
@@ -272,11 +281,12 @@ export default async (Dependencies: {
 		},
 
 		(RawPayload: any) =>
-			!NativeRPC || ReadRequestIdentifier(RawPayload) !== undefined,
+			!SkyCommandsAdapter.NativeExtensionHostOwns() ||
+			ReadRequestIdentifier(RawPayload) !== undefined,
 	);
 
 	const RegisterOneCommand = (Entry: any): void => {
-		if (NativeExtensionHostOwnsCommandRegistry) return;
+		if (SkyCommandsAdapter.NativeExtensionHostOwns()) return;
 
 		const Services = GetServices();
 
@@ -348,7 +358,7 @@ export default async (Dependencies: {
 
 			if (!ID) return;
 
-			if (NativeExtensionHostOwnsCommandRegistry) return;
+			if (SkyCommandsAdapter.NativeExtensionHostOwns()) return;
 
 			const Disposable = RegisteredCommands.get(ID);
 

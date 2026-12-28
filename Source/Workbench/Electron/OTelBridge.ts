@@ -4,6 +4,7 @@
  * ## Contract
  *
  * - `PerformanceObserver` listens for buffered `mark` and `measure` entries whose name starts with `land:`; each becomes a pending span with a random 16-hex-character `spanId` and one per-module random 32-hex-character `traceId`.
+ * - First-party Sky marks are emitted through generated `TelemetryEvents`/`TelemetryAttributes` constants from `@codeeditorland/common/Generated/TelemetrySchema.js`. The observer also sees Rest/Wind/dynamic diagnostic marks (`land:wb:*`, `land:desktop:*`, `land:install:*`, `land:<Tag>:<Message>`, render-check marks) that are outside the closed 103-row schema; it keeps exporting those entries unchanged until their rows/templates are added to the schema owner.
  * - `Flush() -> void`: POSTs one `resourceSpans` payload to `Pipe`; status code is `2` when the span name contains `error`, else `1`.
  * - `Pipe` is `${Pipe env}/v1/traces` under Tauri (`__TAURI_INTERNALS__` defined) and `/v1/traces` otherwise; the env fallback is `http://127.0.0.1:4318`.
  * - `MUST` observe and flush only when `import.meta.env.DEV` is true and both `Capture` and `Emit` env values equal `"true"` (default `"false"`).

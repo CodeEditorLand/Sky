@@ -14,6 +14,8 @@
  * - Does not define `globalThis.__name`: the page-level shim in `Function/Markup/Base.astro` owns it.
  */
 
+import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+
 (globalThis as never as { _VSCODE_FILE_ROOT?: string })._VSCODE_FILE_ROOT ??=
 	new URL("./", import.meta.url).href;
 
@@ -21,18 +23,18 @@
 	globalThis as never as { _VSCODE_PRODUCT_JSON?: object }
 )._VSCODE_PRODUCT_JSON ??= {};
 
-performance.mark("land:bundled:browser:start");
+performance.mark(TelemetryEvents.MarkBundledBrowserStart);
 
 await import("@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/code/browser/workbench/workbench.js");
 
-performance.mark("land:bundled:browser:imported");
+performance.mark(TelemetryEvents.MarkBundledBrowserImported);
 
 performance.measure(
-	"land:bundled:browser:import",
+	TelemetryEvents.MarkBundledBrowserImport,
 
-	"land:bundled:browser:start",
+	TelemetryEvents.MarkBundledBrowserStart,
 
-	"land:bundled:browser:imported",
+	TelemetryEvents.MarkBundledBrowserImported,
 );
 
 export default {};

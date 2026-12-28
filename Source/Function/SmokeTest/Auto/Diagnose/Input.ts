@@ -68,7 +68,7 @@ const ResolveDisabled = (): boolean => {
 			if (Flag === "true" || Flag === true || Flag === "1") return true;
 		}
 	} catch {
-		/* no-op */
+		/* swallow-policy: justified expected import.meta.env probe fallback */
 	}
 
 	try {
@@ -78,7 +78,7 @@ const ResolveDisabled = (): boolean => {
 			if (Stored === "1" || Stored === "true") return true;
 		}
 	} catch {
-		/* no-op */
+		/* swallow-policy: justified expected localStorage probe fallback */
 	}
 
 	return false;

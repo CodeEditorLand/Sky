@@ -27,9 +27,9 @@
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import ToMountain from "./Diagnostic.js";
+import { SkyEditorOperationsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
 
-import { IsNativeExtensionHostRPC } from "./NativeExtensionHostRPC.js";
+import ToMountain from "./Diagnostic.js";
 
 import { OnServicesReady } from "./ServiceReadiness.js";
 
@@ -372,8 +372,6 @@ export default async (Dependencies: {
 }): Promise<void> => {
 	const { Register, GetServices, Invoke } = Dependencies;
 
-	const NativeRPC = IsNativeExtensionHostRPC();
-
 	// ---- setDecorations (apply ranges to a decoration type) ----
 	// Mountain emits this when an extension calls
 	// `editor.setDecorations(type, ranges)`. We route each entry to
@@ -386,7 +384,7 @@ export default async (Dependencies: {
 		// RPC. Applying the same ranges here would paint every decoration twice
 		// and race the stock owner's removal. Keep the handler for non-native
 		// shells only.
-		if (NativeRPC) return;
+		if (SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;
 
 		const CodeEditorService = (GetServices() as any)?.CodeEditorService;
 
@@ -470,7 +468,7 @@ export default async (Dependencies: {
 		// `$tryApplyEdits` / `$tryInsertSnippet` mutations under native RPC.
 		// Executing the same operations through `executeEdits` / `Model.applyEdits`
 		// a second time duplicates inserted text and corrupts version/undo state.
-		if (NativeRPC) return;
+		if (SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;
 
 		const Services: any = GetServices() as any;
 
@@ -793,7 +791,11 @@ export default async (Dependencies: {
 	 * re-run from `cel:services-ready` when the workbench services arrive late.
 	 */
 	const AttachCodeEditorEvents = (): void => {
-		if (CodeEditorEventsAttached || NativeRPC) return;
+		if (
+			CodeEditorEventsAttached ||
+			SkyEditorOperationsAdapter.NativeExtensionHostOwns()
+		)
+			return;
 
 		try {
 			const CodeEditorService = (GetServices() as any)?.CodeEditorService;
@@ -1027,7 +1029,11 @@ export default async (Dependencies: {
 		try {
 			const CodeEditorService = (GetServices() as any)?.CodeEditorService;
 
-			if (!CodeEditorService || NativeRPC) return;
+			if (
+				!CodeEditorService ||
+				SkyEditorOperationsAdapter.NativeExtensionHostOwns()
+			)
+				return;
 
 			ModelContentAttached = true;
 
@@ -1461,7 +1467,11 @@ export default async (Dependencies: {
 	 * event is exposed. Idempotent for late `cel:services-ready`.
 	 */
 	const AttachSaveEvents = (): void => {
-		if (SaveAttached || NativeRPC) return;
+		if (
+			SaveAttached ||
+			SkyEditorOperationsAdapter.NativeExtensionHostOwns()
+		)
+			return;
 
 		try {
 			const TextFile = (GetServices() as any)?.TextFile;
@@ -1655,7 +1665,11 @@ export default async (Dependencies: {
 	 * `IEditorService.onDidVisibleEditorsChange` is exposed. Idempotent.
 	 */
 	const AttachVisibleEditorsEvents = (): void => {
-		if (VisibleEditorsAttached || NativeRPC) return;
+		if (
+			VisibleEditorsAttached ||
+			SkyEditorOperationsAdapter.NativeExtensionHostOwns()
+		)
+			return;
 
 		try {
 			const EditorService = (GetServices() as any)?.Editor;
@@ -1735,7 +1749,11 @@ export default async (Dependencies: {
 	 * double-hook a group.
 	 */
 	const AttachTabEvents = (): void => {
-		if (TabsAttached || NativeRPC) return;
+		if (
+			TabsAttached ||
+			SkyEditorOperationsAdapter.NativeExtensionHostOwns()
+		)
+			return;
 
 		try {
 			const EditorGroups = (GetServices() as any)?.EditorGroups;

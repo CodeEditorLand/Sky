@@ -22,6 +22,8 @@
  * Because: `workbench.js`'s `load()` sets the loader globals, NLS and configuration before importing `workbench.desktop.main.js`, so pre-importing `desktop.main.js` made it evaluate before the Electron service registrations were live.
  */
 
+import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+
 // The `__name` shim, WKWebView polyfills (requestIdleCallback, cancelIdleCallback,
 // queryLocalFonts) and Blob worker URL rewrite now come from Rest's
 // `Rewrite::Payload` (`Payload/WebViewPolyfills.ts`), prepended to
@@ -42,7 +44,7 @@
 	globalThis as never as { _VSCODE_PRODUCT_JSON?: object }
 )._VSCODE_PRODUCT_JSON ??= {};
 
-performance.mark("land:bundled:electron:start");
+performance.mark(TelemetryEvents.MarkBundledElectronStart);
 
 // Just load `workbench.js` - its `load()` function (rewritten by the build's
 // transform pass) does the dynamic import of
@@ -64,14 +66,14 @@ performance.mark("land:bundled:electron:start");
 // Electron registration, and surfaced as ENOPRO file-system errors.
 await import("@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/code/electron-browser/workbench/workbench.js");
 
-performance.mark("land:bundled:electron:imported");
+performance.mark(TelemetryEvents.MarkBundledElectronImported);
 
 performance.measure(
-	"land:bundled:electron:import",
+	TelemetryEvents.MarkBundledElectronImport,
 
-	"land:bundled:electron:start",
+	TelemetryEvents.MarkBundledElectronStart,
 
-	"land:bundled:electron:imported",
+	TelemetryEvents.MarkBundledElectronImported,
 );
 
 // Boot-time smoke harness. Walks Wind's generated `CommandCatalog` and

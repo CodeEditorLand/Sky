@@ -6,7 +6,7 @@
  * ## Contract
  *
  * - `InstallDiagnostics({ Register, GetServices, Invoke }) -> Promise<void>`: registers `sky://diagnostics/changed`.
- * - When `IsNativeExtensionHostRPC()` is true, stock renderer `MainThreadDiagnostics` owns extension marker updates: Cocoon's ownership policy relays `$changeMany`/`$clear` raw frames to it and skips Mountain forwarding. The Mountain-origin mirror is therefore disabled for ext-host-shaped owners in native mode; only Mountain-native task problem-matcher owners (`$`-prefixed, e.g. `$tsc`) are still projected into `IMarkerService`. Non-native shells mirror every owner.
+ * - When the generated `SkyDiagnosticsAdapter.NativeExtensionHostOwns()` policy consequence is true, stock renderer `MainThreadDiagnostics` owns extension marker updates: Cocoon's ownership policy relays `$changeMany`/`$clear` raw frames to it and skips Mountain forwarding. The Mountain-origin mirror is therefore disabled for ext-host-shaped owners in native mode; only Mountain-native task problem-matcher owners (`$`-prefixed, e.g. `$tsc`) are still projected into `IMarkerService`. Non-native shells mirror every owner.
  * - For each mirrored entry in `payload.changedURIs`, calls `Markers.changeOne(<owner>, <URI>, <markers>)`, replacing that URI's marker set under the owner; `<URI>` is parsed from a string, kept when it has `.with`, or built with `URI.from`.
  * - Revives `relatedInformation[].resource` values with `URI.revive` / `URI.parse` / `URI.from` before storing so the Problems panel can render the links.
  * - Queues payloads through the shared `ServiceReadiness` gate until `Markers.changeOne` and `URI` exist (woken by `cel:services-ready`/`cel:workbench-ready` and a bounded 50 ms retry) so the `sky:replay-events` diagnostics leg is not dropped when `InstallSkyBridge` runs before the workbench publishes `__CEL_SERVICES__`.
@@ -20,8 +20,6 @@
  */
 
 import { SkyDiagnosticsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
-
-import { IsNativeExtensionHostRPC } from "./NativeExtensionHostRPC.js";
 
 import { CreateServiceGate } from "./ServiceReadiness.js";
 
@@ -55,8 +53,9 @@ export default async (Dependencies: {
 }): Promise<void> => {
 	const { Register, GetServices } = Dependencies;
 
-	/** Stock `MainThreadDiagnostics` owns ext-host marker updates under native RPC. */
-	const NativeExtensionHostOwnsDiagnostics = IsNativeExtensionHostRPC();
+	/** Stock `MainThreadDiagnostics` owns ext-host marker updates by generated policy. */
+	const NativeExtensionHostOwnsDiagnostics =
+		SkyDiagnosticsAdapter.NativeExtensionHostOwns();
 
 	/**
 	 * Revive each `relatedInformation[].resource` into a real URI; an entry

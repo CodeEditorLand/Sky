@@ -2,7 +2,7 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
 
-import { IsNativeExtensionHostRPC } from "./NativeExtensionHostRPC.js";
+import { SkyDecorationsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
 
 /**
  * # Sky/Source/Function/Sky/Bridge/InstallTasksAndDecorations.ts: relays for decoration and output-channel events
@@ -67,9 +67,12 @@ export default async (Dependencies: {
 	 * `$removeTextEditorDecorationType`, `$trySetDecorations` and the file
 	 * decoration provider calls) when native RPC is active. Keep the bridge's
 	 * DOM relays, but do not register a second decoration type or a second
-	 * `IDecorationsService` provider on the same workbench services.
+	 * `IDecorationsService` provider on the same workbench services. The
+	 * yield decision is the generated `SkyDecorationsAdapter` policy
+	 * consequence of the ownership rows, not a hand constant.
 	 */
-	const NativeExtensionHostOwnsDecorations = IsNativeExtensionHostRPC();
+	const NativeExtensionHostOwnsDecorations =
+		SkyDecorationsAdapter.NativeExtensionHostOwns();
 
 	// ---- Workbench task service bootstrap ----
 	//

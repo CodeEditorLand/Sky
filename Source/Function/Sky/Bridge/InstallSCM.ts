@@ -6,8 +6,6 @@ import {
 	SkySCMAdapter,
 } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
 
-import { IsNativeExtensionHostRPC } from "./NativeExtensionHostRPC.js";
-
 import { Relay } from "./Relay.js";
 
 import { CreateServiceGate } from "./ServiceReadiness.js";
@@ -21,9 +19,9 @@ import { CreateServiceGate } from "./ServiceReadiness.js";
  *
  * - `default(<Dependencies>) -> Promise<void>`: registers handlers for `sky://scm/register`, `registerGroup`, `unregister`, `updateGroup`, `provider/changed` and the round-trip `sky://scm/command` channel.
  * - `MUST` relay every SCM payload as a DOM `CustomEvent` on `cel:scm:*`.
- * - Native ownership: `SkySCMAdapter.NativeProviderOwnsRepository` is derived from the generated `MainThreadSCMShape` ownership row (`Split`) and is always true. Upstream `MainThreadSCM` owns the workbench providers, groups, resources, input box and commands; this installer never registers a competing `ISCMProvider`. It only relays the diagnostic `cel:scm:*` DOM events and answers every round-trip `ResolveUIRequest` (provider registration/update/unregister replies with `true`, commands with the quick-diff relay result or `null`).
+ * - Native ownership: `SkySCMAdapter.NativeProviderOwnsRepository` is derived from the generated `MainThreadSCMShape` ownership rows and is true while those rows raw-relay to the stock renderer. Upstream `MainThreadSCM` owns the workbench providers, groups, resources, input box and commands; this installer never registers a competing `ISCMProvider`. It only relays the diagnostic `cel:scm:*` DOM events and answers every round-trip `ResolveUIRequest` (provider registration/update/unregister replies with `true`, commands with the quick-diff relay result or `null`).
  * - SCM payloads received before `__CEL_SERVICES__.SCM`/`URI`/`Emitter` exist are queued in arrival order through the shared `ServiceReadiness` gate (`cel:services-ready`/`cel:workbench-ready` plus a bounded retry), so the `sky:replay-events` pass keeps its relay ordering after a renderer reload.
- * - Quick-diff relays: `registerQuickDiffProvider` and `unregisterQuickDiffProvider` keep their `cel:scm:quickDiff:*` DOM events. Under native extension-host RPC (`IsNativeExtensionHostRPC()` and `SkySCMAdapter.NativeExtensionHostOwnsQuickDiff`), upstream `MainThreadQuickDiff` owns the `IQuickDiffService` registration and Sky only relays. In a non-native shell the legacy `IQuickDiffService` contributed-provider adapter remains as a fallback and calls `cocoon:request` `quickDiff.provideOriginalResource`. `createSourceControlDiffInformation`/`disposeSourceControlDiffInformation` are relay-only.
+ * - Quick-diff relays: `registerQuickDiffProvider` and `unregisterQuickDiffProvider` keep their `cel:scm:quickDiff:*` DOM events. Under native extension-host RPC (`SkySCMAdapter.NativeExtensionHostOwns()`), upstream `MainThreadQuickDiff` owns the `IQuickDiffService` registration and Sky only relays. In a non-native shell the legacy `IQuickDiffService` contributed-provider adapter remains as a fallback and calls `cocoon:request` `quickDiff.provideOriginalResource`. `createSourceControlDiffInformation`/`disposeSourceControlDiffInformation` are relay-only.
  * - Round-trip payloads carrying `RequestIdentifier` MUST be answered with `ResolveUIRequest` so Mountain's awaited main-thread SCM calls settle.
  * - `MUST NOT` throw when a workbench service is missing; failures fall back to the DOM relay path (mechanism: `try`/`catch`).
  *
@@ -56,8 +54,7 @@ export default async (Dependencies: {
 	 * provider with the same id to `IQuickDiffService`.
 	 */
 	const NativeExtensionHostOwnsQuickDiff =
-		IsNativeExtensionHostRPC() &&
-		SkySCMAdapter.NativeExtensionHostOwnsQuickDiff;
+		SkySCMAdapter.NativeExtensionHostOwns();
 
 	// Resolve one Mountain `SendUserInterfaceRequest` round-trip. The bridge
 	// installer is not passed `ResolveUIRequest` from Bridge.ts, so invoke the
@@ -314,13 +311,17 @@ export default async (Dependencies: {
 		ResolveUIRequest(RequestIdentifier, true);
 	});
 
-	await GatedRegister(SkySCMAdapter.RegisterGroupChannel, (RawPayload: any) => {
-		const { Body, RequestIdentifier } = DecodeBridgeEnvelope(RawPayload);
+	await GatedRegister(
+		SkySCMAdapter.RegisterGroupChannel,
+		(RawPayload: any) => {
+			const { Body, RequestIdentifier } =
+				DecodeBridgeEnvelope(RawPayload);
 
-		Relay("cel:scm:registerGroup", Body);
+			Relay("cel:scm:registerGroup", Body);
 
-		ResolveUIRequest(RequestIdentifier, true);
-	});
+			ResolveUIRequest(RequestIdentifier, true);
+		},
+	);
 
 	await GatedRegister(SkySCMAdapter.UnregisterChannel, (RawPayload: any) => {
 		const { Body, RequestIdentifier } = DecodeBridgeEnvelope(RawPayload);
@@ -360,11 +361,15 @@ export default async (Dependencies: {
 
 	// `sky://scm/provider/changed` is a diagnostic relay: upstream
 	// `MainThreadSCM` updates the live provider's input box and observables.
-	await GatedRegister(SkySCMAdapter.ProviderChangedChannel, (RawPayload: any) => {
-		const { Body: Payload, RequestIdentifier } = DecodeBridgeEnvelope(RawPayload);
+	await GatedRegister(
+		SkySCMAdapter.ProviderChangedChannel,
+		(RawPayload: any) => {
+			const { Body: Payload, RequestIdentifier } =
+				DecodeBridgeEnvelope(RawPayload);
 
-		Relay("cel:scm:provider:changed", Payload);
+			Relay("cel:scm:provider:changed", Payload);
 
-		ResolveUIRequest(RequestIdentifier, true);
-	});
+			ResolveUIRequest(RequestIdentifier, true);
+		},
+	);
 };

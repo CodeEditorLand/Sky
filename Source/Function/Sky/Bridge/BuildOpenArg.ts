@@ -144,7 +144,7 @@ export default (
 				scheme: Parts.Scheme,
 			});
 		} catch {
-			/* fall through to POJO */
+			/* swallow-policy: justified expected URI.from fallback to POJO */
 		}
 	}
 

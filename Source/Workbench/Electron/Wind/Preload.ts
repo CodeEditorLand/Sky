@@ -18,24 +18,26 @@
 
 import Install from "@codeeditorland/wind/Target/Function/Install/Function/Install";
 
-performance.mark("land:preload:start");
+import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+
+performance.mark(TelemetryEvents.MarkPreloadStart);
 
 /** Resolves after `Install()` settles; a failed install marks `land:preload:error` instead of rejecting. */
 const Ready: Promise<void> = Promise.resolve()
 	.then(() => Install())
 	.then(() => {
-		performance.mark("land:preload:done");
+		performance.mark(TelemetryEvents.MarkPreloadDone);
 
 		performance.measure(
-			"land:preload",
+			TelemetryEvents.MarkPreload,
 
-			"land:preload:start",
+			TelemetryEvents.MarkPreloadStart,
 
-			"land:preload:done",
+			TelemetryEvents.MarkPreloadDone,
 		);
 	})
 	.catch(() => {
-		performance.mark("land:preload:error");
+		performance.mark(TelemetryEvents.MarkPreloadError);
 	});
 
 /** Default export: `Ready`, so a default import can be awaited directly. */

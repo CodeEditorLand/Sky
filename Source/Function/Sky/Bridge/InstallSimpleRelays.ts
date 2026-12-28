@@ -5,7 +5,7 @@ import {
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { IsNativeExtensionHostRPC } from "./NativeExtensionHostRPC.js";
+import { SkyDialogsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
 
 /**
  * # Sky/Source/Function/Sky/Bridge/InstallSimpleRelays.ts: one-line DOM relays for the long tail of Mountain → Sky channels
@@ -41,16 +41,14 @@ import { DispatchNotificationShow } from "./Notification.js";
 
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
-/**
- * Stock renderer `MainThreadDiaglogsShape` already opens the workbench file
- * dialog for the raw ext-host `$showOpenDialog` / `$showSaveDialog` frames
- * when native RPC is active. UserInterfaceProvider round trips arrive wrapped
- * as `{ RequestIdentifier, Payload }`; the WindowUI nonce shape
- * (`{ nonce, args }`) and bare Wind IPC payloads keep the Sky workbench/native
- * dialog path. Under native RPC the wrapped ext-host copy only answers its
- * pending Mountain request so the duplicate round trip settles promptly.
- */
-const NativeExtensionHostOwnsDialogs = IsNativeExtensionHostRPC();
+// Stock renderer `MainThreadDiaglogsShape` already opens the workbench file
+// dialog for the raw ext-host `$showOpenDialog` / `$showSaveDialog` frames
+// when native RPC is active. UserInterfaceProvider round trips arrive wrapped
+// as `{ RequestIdentifier, Payload }`; the WindowUI nonce shape
+// (`{ nonce, args }`) and bare Wind IPC payloads keep the Sky workbench/native
+// dialog path. Under native RPC the wrapped ext-host copy only answers its
+// pending Mountain request so the duplicate round trip settles promptly. The
+// yield decision comes from the generated `SkyDialogsAdapter` ownership policy.
 
 /** Normalise the phase payload (number, `{ phase }` or `{ Phase }`) and relay it. */
 const PhaseRelay: Handler = (Payload: any): void => {
@@ -547,7 +545,10 @@ const DialogOpenHandler: Handler = (Payload: any): void => {
 			? Resolved.Origin === Origin.ExtHost
 			: typeof Payload?.RequestIdentifier === "string";
 
-	if (NativeExtensionHostOwnsDialogs && IsDuplicateExtHostDialog) {
+	if (
+		SkyDialogsAdapter.NativeExtensionHostOwns() &&
+		IsDuplicateExtHostDialog
+	) {
 		ResolveDialogRequest(RequestID, []);
 
 		return;
@@ -603,7 +604,10 @@ const DialogSaveHandler: Handler = (Payload: any): void => {
 			? Resolved.Origin === Origin.ExtHost
 			: typeof Payload?.RequestIdentifier === "string";
 
-	if (NativeExtensionHostOwnsDialogs && IsDuplicateExtHostDialog) {
+	if (
+		SkyDialogsAdapter.NativeExtensionHostOwns() &&
+		IsDuplicateExtHostDialog
+	) {
 		ResolveDialogRequest(RequestID, null);
 
 		return;

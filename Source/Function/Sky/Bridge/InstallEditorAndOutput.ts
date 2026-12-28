@@ -50,7 +50,7 @@ import {
 
 import ToMountain from "./Diagnostic.js";
 
-import { IsNativeExtensionHostRPC } from "./NativeExtensionHostRPC.js";
+import { SkyEditorAndOutputAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
 
 import { Relay } from "./Relay.js";
 
@@ -115,26 +115,28 @@ export default async (Dependencies: {
 	 * `preserveFocus` field, while Wind/deep-link emitters send either a
 	 * wrapped request or only `{ uri, viewColumn }`. Yield the actual open to
 	 * stock for those ext-host shapes and settle the duplicate round trip with
-	 * a neutral stub.
+	 * a neutral stub. The decision is the generated
+	 * `SkyEditorAndOutputAdapter.NativeExtensionHostOwns()` policy consequence.
 	 */
-	const NativeExtensionHostOwnsEditorOpen = IsNativeExtensionHostRPC();
 
 	/**
 	 * Stock renderer `MainThreadBulkEdits` already applies the raw
 	 * `$tryApplyWorkspaceEdit` / `$tryApplyWorkspaceEditSequence` frames under
 	 * native RPC. Every producer of `sky://workspace/applyEdit` is the
 	 * ext-host Relay/Mountain round trip, so Sky acknowledges that duplicate
-	 * request without applying the edit a second time.
+	 * request without applying the edit a second time. The decision is the
+	 * generated `SkyEditorAndOutputAdapter.NativeExtensionHostOwns()` policy
+	 * consequence.
 	 */
-	const NativeExtensionHostOwnsWorkspaceEdits = IsNativeExtensionHostRPC();
 
 	/**
 	 * Stock renderer `MainThreadTextEditors` already applies the raw
 	 * `$tryApplyEdits` mutations under native RPC. `sky://editor/applyEdits`
 	 * is its fire-and-forget sibling and would otherwise apply the same
-	 * entries to the same models through `ApplyEntriesToModels`.
+	 * entries to the same models through `ApplyEntriesToModels`. The decision is
+	 * the generated `SkyEditorAndOutputAdapter.NativeExtensionHostOwns()`
+	 * policy consequence.
 	 */
-	const NativeExtensionHostOwnsEditorEdits = IsNativeExtensionHostRPC();
 
 	/** Swallows rejection from an optional promise-like value. */
 	const SwallowCatch = (Promise: { catch?: (h: () => void) => void }) =>
@@ -1130,9 +1132,15 @@ export default async (Dependencies: {
 					Payload !== null &&
 					typeof Payload === "object" &&
 					!Array.isArray(Payload) &&
-					Object.prototype.hasOwnProperty.call(Payload, "preserveFocus");
+					Object.prototype.hasOwnProperty.call(
+						Payload,
+						"preserveFocus",
+					);
 
-		if (NativeExtensionHostOwnsEditorOpen && IsDuplicateExtHostOpen) {
+		if (
+			SkyEditorAndOutputAdapter.NativeExtensionHostOwns() &&
+			IsDuplicateExtHostOpen
+		) {
 			Resolve(false);
 
 			return;
@@ -1494,7 +1502,7 @@ export default async (Dependencies: {
 		async ({ RequestIdentifier, Payload }: any) => {
 			if (!RequestIdentifier) return;
 
-			if (NativeExtensionHostOwnsWorkspaceEdits) {
+			if (SkyEditorAndOutputAdapter.NativeExtensionHostOwns()) {
 				void ResolveUIRequest(RequestIdentifier, true);
 
 				return;
@@ -1947,7 +1955,10 @@ export default async (Dependencies: {
 			}
 		};
 
-		if (NativeExtensionHostOwnsEditorOpen && RequestIdentifier) {
+		if (
+			SkyEditorAndOutputAdapter.NativeExtensionHostOwns() &&
+			RequestIdentifier
+		) {
 			Resolve({ uri: URIValue, viewColumn: ViewColumn });
 
 			return;
@@ -2186,7 +2197,7 @@ export default async (Dependencies: {
 	// (`tryApplyEdits`, `WorkspaceProvider` and legacy `ApplyEdit` emit raw
 	// edits with one top-level `uri`).
 	await Register(SkyEvent.EditorApplyEdits, async (Payload: any) => {
-		if (NativeExtensionHostOwnsEditorEdits) return;
+		if (SkyEditorAndOutputAdapter.NativeExtensionHostOwns()) return;
 
 		const RawEdits: any[] = Array.isArray(Payload)
 			? Payload

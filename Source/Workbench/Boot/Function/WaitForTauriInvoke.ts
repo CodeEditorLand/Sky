@@ -6,15 +6,26 @@
 
 import TauriInvoke from "../../../Function/Polyfill/Tauri/Function/TauriInvoke.js";
 
+import {
+	Sleep,
+	SystemClock,
+	type Clock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+
 import type InvokeFn from "../Type/InvokeFn.js";
 
 declare const __LAND_TAURI__: boolean | undefined;
 
 /** Poll `TauriInvoke()` until the bridge appears or the budget expires. */
 export default async (
-	TimeoutMs = 5000,
+	TimeoutMs = ResolveOperationClass("Boot.ServiceReadiness")
+		.TimeoutMilliseconds,
 
 	IntervalMs = 25,
+
+	Clock: Clock = SystemClock,
 ): Promise<InvokeFn | undefined> => {
 	// Non-Tauri builds have no bridge to wait for: resolve immediately instead
 	// of polling for the whole timeout budget.
@@ -26,20 +37,14 @@ export default async (
 
 	if (Call) return Call;
 
-	const Start =
-		typeof performance !== "undefined" ? performance.now() : Date.now();
+	const Start = Clock.Uptime();
 
 	while (!Call) {
-		if (
-			(typeof performance !== "undefined"
-				? performance.now()
-				: Date.now()) -
-				Start >=
-			TimeoutMs
-		)
-			break;
+		if (Clock.Uptime() - Start >= TimeoutMs) break;
 
-		await new Promise<void>((Resolve) => setTimeout(Resolve, IntervalMs));
+		const Slept = await Sleep(Clock, IntervalMs);
+
+		if (Slept !== "Elapsed") break;
 
 		Call = TauriInvoke();
 	}

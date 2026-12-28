@@ -6,6 +6,14 @@
 
 import InstallWorkbenchHost from "./InstallWorkbenchHost.js";
 
+import {
+	ScheduleTimeout,
+	SystemClock,
+	type Clock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+
 import Mark from "./Mark.js";
 
 import WaitForHostInvoke from "./WaitForHostInvoke.js";
@@ -17,11 +25,14 @@ import WaitForHostInvoke from "./WaitForHostInvoke.js";
 export default async (
 	Tag: string,
 
-	TimeoutMs = 5000,
+	TimeoutMs = ResolveOperationClass("Boot.ServiceReadiness")
+		.TimeoutMilliseconds,
+
+	Clock: Clock = SystemClock,
 ): Promise<void> => {
 	await InstallWorkbenchHost();
 
-	const Invoke = await WaitForHostInvoke(TimeoutMs);
+	const Invoke = await WaitForHostInvoke(TimeoutMs, 25, Clock);
 
 	if (typeof Invoke !== "function") return;
 
@@ -51,7 +62,11 @@ export default async (
 
 	await Advance(3);
 
-	setTimeout(() => {
-		void Advance(4);
-	}, 1500);
+	ScheduleTimeout(
+		Clock,
+		() => {
+			void Advance(4);
+		},
+		1500,
+	);
 };

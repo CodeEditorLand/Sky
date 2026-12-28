@@ -46,13 +46,7 @@ const SkyRoot = path.resolve(Here, "..");
 
 const LandRoot = path.resolve(SkyRoot, "../..");
 
-const BridgeRoot = path.join(
-	SkyRoot,
-	"Source",
-	"Function",
-	"Sky",
-	"Bridge",
-);
+const BridgeRoot = path.join(SkyRoot, "Source", "Function", "Sky", "Bridge");
 
 const ReadBridge = (Name: string): string =>
 	fs.readFileSync(path.join(BridgeRoot, Name), "utf8");
@@ -75,9 +69,7 @@ describe("state authority matrix", () => {
 
 		expect(Matrix.GeneratedBy).toBe("Maintain StateAuthority");
 
-		expect(Matrix.Regen).toBe(
-			"cargo run -q -p Maintain -- StateAuthority",
-		);
+		expect(Matrix.Regen).toBe("cargo run -q -p Maintain -- StateAuthority");
 
 		expect(Matrix.Digest).toMatch(/^[0-9a-f]{64}$/);
 
@@ -86,8 +78,20 @@ describe("state authority matrix", () => {
 		);
 
 		for (const Retired of [
-			path.join(LandRoot, ".config", "land", "state-authority", "Derive.mjs"),
-			path.join(LandRoot, ".config", "land", "state-authority", "Generate.mjs"),
+			path.join(
+				LandRoot,
+				".config",
+				"land",
+				"state-authority",
+				"Derive.mjs",
+			),
+			path.join(
+				LandRoot,
+				".config",
+				"land",
+				"state-authority",
+				"Generate.mjs",
+			),
 			path.join(
 				LandRoot,
 				".config",
@@ -144,7 +148,11 @@ describe("state authority matrix", () => {
 		for (const [Channel, EventName, Handler] of [
 			["sky://statusbar/update", "StatusBarUpdate", "IgnoreOwnedEntry"],
 
-			["sky://statusbar/set-entry", "StatusBarSetEntry", "IgnoreOwnedEntry"],
+			[
+				"sky://statusbar/set-entry",
+				"StatusBarSetEntry",
+				"IgnoreOwnedEntry",
+			],
 
 			["sky://statusbar/dispose", "StatusBarDispose", "IgnoreOwnedEntry"],
 
@@ -154,7 +162,11 @@ describe("state authority matrix", () => {
 				"IgnoreOwnedEntry",
 			],
 
-			["sky://statusbar/set-message", "StatusBarSetMessage", "SetMessage"],
+			[
+				"sky://statusbar/set-message",
+				"StatusBarSetMessage",
+				"SetMessage",
+			],
 
 			[
 				"sky://statusbar/dispose-message",
@@ -173,9 +185,7 @@ describe("state authority matrix", () => {
 
 		expect(Statusbar.Authority).toContain("MainThreadStatusBar");
 
-		expect(Statusbar.Services[0].Upstream.Symbol).toBe(
-			"IStatusbarService",
-		);
+		expect(Statusbar.Services[0].Upstream.Symbol).toBe("IStatusbarService");
 
 		expect(
 			Statusbar.RemovedSymbols.every((Entry: any) => Entry.Absent),
@@ -201,23 +211,21 @@ describe("state authority matrix", () => {
 		const Source = ReadBridge("InstallDiagnostics.ts");
 
 		expect(Source).toContain(
-			"const NativeExtensionHostOwnsDiagnostics = IsNativeExtensionHostRPC();",
+			"SkyDiagnosticsAdapter.NativeExtensionHostOwns()",
 		);
 
 		expect(Source).toContain("SkyDiagnosticsAdapter.ChangedChannel");
 
 		expect(Source).toContain("SkyDiagnosticsAdapter.DecodeChanged");
 
-		expect(Source).toContain(
-			"!SkyDiagnosticsAdapter.ShouldProject(",
-		);
+		expect(Source).toContain("!SkyDiagnosticsAdapter.ShouldProject(");
 
 		expect(Source).not.toContain("IsMountainTaskOwner");
 
 		const Diagnostics = Domain("diagnostics.markers");
 
 		expect(Diagnostics.Projections[0].Gate.Expression).toBe(
-			"IsNativeExtensionHostRPC()",
+			"SkyDiagnosticsAdapter.NativeExtensionHostOwns()",
 		);
 
 		expect(Diagnostics.CocoonOwnership.Set).toBe(
@@ -246,24 +254,26 @@ describe("state authority matrix", () => {
 
 		expect(Source).not.toContain("TryRegisterSCMProvider");
 
-		expect(Source).toContain(
-			"SkySCMAdapter.NativeExtensionHostOwnsQuickDiff",
-		);
+		expect(Source).toContain("SkySCMAdapter.NativeExtensionHostOwns()");
 
 		expect(Domain("scm.repositories").Projections[0].Gate).toMatchObject({
-			Symbol: "NativeSCMProviderOwnsRepository",
+			Symbol: "SkySCMAdapter.NativeProviderOwnsRepository",
 
-			Expression: "true",
+			Expression: "SkySCMAdapter.NativeProviderOwnsRepository",
 
 			Present: true,
+
+			NativeRPC: true,
 		});
 
 		expect(Domain("scm.quickDiff").Projections[0].Gate).toMatchObject({
 			Symbol: "NativeExtensionHostOwnsQuickDiff",
 
-			Expression: "IsNativeExtensionHostRPC()",
+			Expression: "SkySCMAdapter.NativeExtensionHostOwns()",
 
 			Present: true,
+
+			NativeRPC: true,
 		});
 
 		expect(Domain("scm.repositories").Services[0].Upstream.Symbol).toBe(
@@ -277,20 +287,20 @@ describe("state authority matrix", () => {
 
 	it("decorations and terminal mirrors are gated to stock ownership", () => {
 		expect(ReadBridge("InstallTasksAndDecorations.ts")).toContain(
-			"const NativeExtensionHostOwnsDecorations = IsNativeExtensionHostRPC();",
+			"SkyDecorationsAdapter.NativeExtensionHostOwns()",
 		);
 
 		expect(ReadBridge("InstallProgressTerminalWorkSpace.ts")).toContain(
-			"const NativeTerminalStockOwnsExtHost = true;",
+			"SkyTerminalAdapter.StockOwnsExtHost",
 		);
 
-		expect(Domain("decorations.providers").Projections[0].Gate).toMatchObject(
-			{
-				Expression: "IsNativeExtensionHostRPC()",
+		expect(
+			Domain("decorations.providers").Projections[0].Gate,
+		).toMatchObject({
+			Expression: "SkyDecorationsAdapter.NativeExtensionHostOwns()",
 
-				Present: true,
-			},
-		);
+			Present: true,
+		});
 
 		expect(
 			Domain("decorations.providers").CocoonOwnership.MethodNames,
@@ -305,18 +315,20 @@ describe("state authority matrix", () => {
 		expect(Domain("decorations.providers").CocoonOwnership.Methods).toBe(3);
 
 		expect(Domain("terminal.state").Projections[0].Gate).toMatchObject({
-			Expression: "true",
+			Expression: "SkyTerminalAdapter.StockOwnsExtHost",
 
 			Present: true,
 		});
 	});
 
-	it("reports wildcard language providers as pending against Cocoon ownership", () => {
+	it("reports wildcard language providers as gated against Cocoon ownership", () => {
 		const Language = Domain("language.providers");
 
 		expect(Language.Authority).toContain("MainThreadLanguageFeatures");
 
-		expect(Language.CocoonOwnership.Set).toBe("StockRendererLanguageMethods");
+		expect(Language.CocoonOwnership.Set).toBe(
+			"StockRendererLanguageMethods",
+		);
 
 		expect(Language.CocoonOwnership.Methods).toBeGreaterThanOrEqual(36);
 
@@ -329,22 +341,32 @@ describe("state authority matrix", () => {
 
 			"unregister",
 		]) {
-			expect(Language.CocoonOwnership.MethodNames, Method).toContain(Method);
+			expect(Language.CocoonOwnership.MethodNames, Method).toContain(
+				Method,
+			);
 		}
 
-		expect(Language.Projections.every((Entry: any) => !Entry.Gate.Present)).toBe(
-			true,
-		);
-
 		expect(
-			Language.Mirrors.every((Entry: any) =>
-				Entry.Status.startsWith("pending"),
+			Language.Projections.every(
+				(Entry: any) =>
+					Entry.Gate.Present &&
+					Entry.Gate.NativeRPC &&
+					Entry.Gate.Expression ===
+						"SkyLanguageFeaturesAdapter.NativeExtensionHostOwns()",
 			),
 		).toBe(true);
 
-		expect(Language.InstallSites.every((Entry: any) => !Entry.NativeGatePresent)).toBe(
-			true,
-		);
+		expect(
+			Language.Mirrors.every((Entry: any) =>
+				Entry.Status.startsWith("gated by NativeExtensionHostOwns"),
+			),
+		).toBe(true);
+
+		expect(
+			Language.InstallSites.every(
+				(Entry: any) => Entry.NativeGatePresent,
+			),
+		).toBe(true);
 	});
 
 	it("every domain carries an authority, an upstream service fact and a mirror verdict", () => {
@@ -356,14 +378,19 @@ describe("state authority matrix", () => {
 			expect(Entry.Services.length, Entry.Domain).toBeGreaterThan(0);
 
 			for (const Service of Entry.Services) {
-				expect(Service.Present, `${Entry.Domain}:${Service.BagKey}`).toBe(true);
+				expect(
+					Service.Present,
+					`${Entry.Domain}:${Service.BagKey}`,
+				).toBe(true);
 
 				expect(
 					Service.Upstream?.Symbol,
 					`${Entry.Domain}:${Service.BagKey}`,
 				).toBeTruthy();
 
-				expect(Service.Upstream?.SourceSHA256).toMatch(/^[0-9a-f]{64}$/);
+				expect(Service.Upstream?.SourceSHA256).toMatch(
+					/^[0-9a-f]{64}$/,
+				);
 			}
 
 			expect(Entry.Mirrors.length, Entry.Domain).toBeGreaterThan(0);

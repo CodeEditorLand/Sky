@@ -9,7 +9,7 @@
  * - Because the workbench `MainThreadTerminalService` is an ext-host shim with dead RPC, the bridge is the terminal UI consumer of `cel:terminal:create`: when `__CEL_SERVICES__.Terminal.createTerminal` exists and the payload is an extension terminal (`isExtensionTerminal === true` or an `extHostTerminalId` string), it creates the workbench instance with `extHostTerminalId` (and `isExtensionCustomPtyTerminal: true` plus a `customPtyImplementation` for extension PTYs), so the extension-PTY path activates instead of spawning a local PTY; native extension terminals keep the `localPty` path (their `extHostTerminalId` lets Mountain reuse the already-spawned PTY). The host terminal id is mapped to the workbench instance id for the event forwarding below; an existing instance carrying the same `extHostTerminalId` is reused instead of duplicated.
  * - When `__CEL_SERVICES__.Terminal` exposes instances/events, the bridge subscribes to `onAnyInstanceSelectionChange` (sends `cocoon:notify` `$acceptTerminalSelection` `{ id, selection }` for every terminal) and, per terminal instance, to `onDidInputData`, `onDimensionsChanged`, `onMaximumDimensionsChanged`, `onTitleChanged` and `onDidChangeShellType`. For extension terminals whose workbench instance uses a `customPtyImplementation`, input and resize are sent directly to Cocoon as `$acceptProcessInput` and `$acceptProcessResize`/`$acceptTerminalDimensions`; instances backed by `localPty` stay on Mountain's native/extension-forwarding path. Title and shell-type changes are forwarded only for extension instances.
  * - The `customPtyImplementation` child process drives the extension-PTY lifecycle: `start()` emits `onProcessReady` (`pid: 0`), `input(data)` sends `$acceptProcessInput` (every workbench write — typing, `sendText`, `runCommand`, the pre-launch queue — reaches the child process, so the instance `onDidInputData` listener skips bridge-created instances to avoid a double send), `shutdown(immediate)` sends `$acceptProcessShutdown` unless the instance is being disposed after exit, `getCwd()` / `getInitialCwd()` send `$acceptProcessRequestCwd` / `$acceptProcessRequestInitialCwd` and resolve from the `sky://terminal/property-changed` `cwd`/`initialCwd` property; `resize` stays a no-op because the instance `onDimensionsChanged` listener forwards `$acceptProcessResize`/`$acceptTerminalDimensions`; `acknowledgeDataEvent(charCount)` forwards `$acceptProcessAckDataEvent` for extension PTYs, and `$acceptProcessRequestLatency` has no workbench caller in the compiled workbench and is not sent.
- * - Terminal provider callbacks: when `__CEL_SERVICES__` exposes `ITerminalLinkProviderService`/`ITerminalCompletionService`/`ITerminalQuickFixService`/`ITerminalProfileService` (Rest `CELExposeAccessor` publishes `TerminalLinkProvider`, `TerminalCompletion`, `TerminalQuickFix`, `TerminalProfile` and their `*Service` aliases), the bridge registers matching workbench providers and sends `cocoon:request` `$provideLinks`, `$provideTerminalCompletions`, `$provideTerminalQuickFixes` and `$createContributedProfileTerminal`, plus `cocoon:notify` `$activateLink`. The link provider is registered eagerly; completion/quick-fix/profile providers are refreshed from Mountain's `Terminal.GetProviders` snapshot at services-ready, terminal create, instance/active changes, one coalesced 500 ms catch-up after terminal create and a 5 s polling tick (so a provider registered by Cocoon without a terminal event is still picked up). Each profile provider also creates a workbench contributed-profile entry through `ITerminalProfileService.registerInternalContributedProfile` (`{ extensionIdentifier, id, title }`, title defaulting to the provider id) and disposes it when the provider leaves the snapshot. `__CEL_TERMINAL_PROVIDER_STATE__` publishes `{ states, errors, refresh }`; each family tracks `ProviderRegistered -> Requested -> Reply -> Activated` (completion and quick-fix end at `Reply`). A missing service or a failed request records an explicit error in `errors` and logs `[Sky][terminal-provider] ...` instead of throwing.
+ * - Terminal provider callbacks: when `__CEL_SERVICES__` exposes `ITerminalLinkProviderService`/`ITerminalCompletionService`/`ITerminalQuickFixService`/`ITerminalProfileService` (Rest `CELExposeAccessor` publishes `TerminalLinkProvider`, `TerminalCompletion`, `TerminalQuickFix`, `TerminalProfile` and their `*Service` aliases), the bridge registers matching workbench providers and sends `cocoon:request` `$provideLinks`, `$provideTerminalCompletions`, `$provideTerminalQuickFixes` and `$createContributedProfileTerminal`, plus `cocoon:notify` `$activateLink`. The link provider is registered eagerly; completion/quick-fix/profile providers are refreshed from Mountain's `Terminal.GetProviders` snapshot at services-ready, terminal create, instance/active changes and `ITerminalProfileService.onDidChangeAvailableProfiles`; there is no polling timer (the coalesced catch-up after terminal create is a microtask). Each profile provider also creates a workbench contributed-profile entry through `ITerminalProfileService.registerInternalContributedProfile` (`{ extensionIdentifier, id, title }`, title defaulting to the provider id) and disposes it when the provider leaves the snapshot. `__CEL_TERMINAL_PROVIDER_STATE__` publishes `{ states, errors, refresh }`; each family tracks `ProviderRegistered -> Requested -> Reply -> Activated` (completion and quick-fix end at `Reply`). A missing service or a failed request records an explicit error in `errors` and logs `[Sky][terminal-provider] ...` instead of throwing.
  * - Default terminal profile provider: the snapshot's `defaultProfile` (`{ name, path, args, automationProfile }`, resolved by Mountain from `terminal.integrated.*` and platform defaults) registers a built-in `land.default` profile provider plus an internal contributed-profile entry titled with the resolved profile name. `createContributedTerminalProfile` calls Mountain's `Terminal.CreateContributedProfileTerminal` effect (`{ providerId: "land.default", options }`) through `DispatchFrontendCommand` — not Cocoon, because `land.default` has no extension-host provider — and Mountain spawns a native terminal from the resolved shell. `ITerminalProfileService.overrideDefaultProfile("", "land.default")` is called once so the workbench's programmatic default resolves to the same provider; an unchanged snapshot re-registers nothing and a failed service access records `profile:land.default` in `errors`.
  * - `TerminalData` for an extension instance with a `customPtyImplementation` is also written directly to `instance.xterm.raw` (such instances have no `LocalTerminalBackend._ptys` entry); output that arrives before `xterm.raw.write` exists is buffered per terminal and flushed by a bounded 50 ms retry (and on instance wiring). `TerminalExit` disposes that instance and drops its buffer; `localPty`-backed instances keep the existing channel path.
  * - Shell integration data during an in-flight execution (between OSC 633 `C` and `D`) is forwarded to Cocoon as `$shellExecutionData` `{ id, data }`; `EnvJSON` and `EnvSingleStart`/`EnvSingleEntry`/`EnvSingleEnd` sequences are parsed into `$shellEnvChange` `{ id, shellEnvKeys, shellEnvValues, isTrusted }`. The native terminal create payload carries `shellIntegrationNonce` (Mountain generates it and passes `VSCODE_NONCE` to the shell); the bridge remembers it per terminal and sets `isTrusted: true` only when the sequence's nonce matches, otherwise `false`. Env sequence parsing strips the nonce argument from the key/value pairs.
@@ -43,11 +43,12 @@
  *   `getCwd()`/`getInitialCwd()` stay pending until the ext host sends the
  *   matching `$sendProcessProperty` (`cwd`/`initialCwd`) through
  *   `sky://terminal/property-changed`.
- * - Terminal provider callbacks have no push notification: a provider
+ * - Terminal provider callbacks have no dedicated push wire: a provider
  *   registered by Cocoon after the last `Terminal.GetProviders` refresh is
- *   picked up on the next terminal create/instance/active change or the
- *   coalesced 500 ms catch-up; `stopLinkProvider` is not mirrored by disposing
- *   the eager link provider (the ext host answers `[]` instead).
+ *   picked up on the next terminal create/instance/active change, the
+ *   services-ready event, or `ITerminalProfileService.onDidChangeAvailableProfiles`
+ *   (profile providers); `stopLinkProvider` is not mirrored by disposing the
+ *   eager link provider (the ext host answers `[]` instead).
  * - `$acceptProcessRequestLatency` is not emitted: compiled
  *   `mainThreadTerminalService.js` has no caller. `$acceptProcessAckDataEvent`
  *   is sent only for custom-PTY extension terminals whose workbench
@@ -89,6 +90,8 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
+
+import { SkyTerminalAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
 
 import { Relay } from "./Relay.js";
 
@@ -277,15 +280,18 @@ interface TerminalProfileServiceLike {
 	) => { dispose?: () => void };
 }
 
-/** Register the progress, terminal and workspace handlers on the shared Sky bridge. */
 /**
+ * Register the progress, terminal and workspace handlers on the shared Sky bridge.
+ *
  * Upstream `MainThreadTerminalService` receives raw ext-host terminal frames
  * via Cocoon's reply relay and owns extension terminals, profile/completion/
  * quick-fix providers and shell-integration forwarding. Sky keeps the DOM
  * `cel:terminal:*` relays and Mountain-native default profile path, but does
- * not create a second workbench terminal instance or provider.
+ * not create a second workbench terminal instance or provider. The yield
+ * decision is the generated `SkyTerminalAdapter.StockOwnsExtHost` policy
+ * consequence of the ownership rows.
  */
-const NativeTerminalStockOwnsExtHost = true;
+const NativeTerminalStockOwnsExtHost = SkyTerminalAdapter.StockOwnsExtHost;
 
 export default async (Dependencies: {
 	Register: (
@@ -1536,8 +1542,8 @@ export default async (Dependencies: {
 		}
 	};
 
-	/** Handle for the coalesced delayed provider refresh. */
-	let ProviderRefreshTimer: any = null;
+	/** Whether one coalesced microtask provider refresh is pending. */
+	let ProviderRefreshScheduled = false;
 
 	/** Disposes and forgets workbench providers in one family that are no longer registered by Cocoon. */
 	const PruneProviderFamily = (
@@ -1746,38 +1752,18 @@ export default async (Dependencies: {
 		}
 	};
 
-	/** Schedules one coalesced delayed provider refresh after registration churn. */
+	/** Schedules one coalesced provider refresh after registration churn. */
 	const ScheduleTerminalProviderRefresh = (): void => {
 		try {
-			if (ProviderRefreshTimer !== null) {
-				clearTimeout(ProviderRefreshTimer);
-			}
+			if (ProviderRefreshScheduled) return;
 
-			ProviderRefreshTimer = setTimeout(() => {
-				ProviderRefreshTimer = null;
+			ProviderRefreshScheduled = true;
+
+			queueMicrotask(() => {
+				ProviderRefreshScheduled = false;
 
 				void RefreshTerminalProviders();
-			}, 500);
-		} catch {
-			/* swallow */
-		}
-	};
-
-	/** Handle for the periodic provider-refresh poll. */
-	let ProviderPollTimer: any = null;
-
-	/**
-	 * Starts one page-lifetime poll so a provider registered by Cocoon without
-	 * a terminal event (or after a Cocoon restart) is picked up within 5 s.
-	 * Registration is idempotent per key and the snapshot request is cheap.
-	 */
-	const StartTerminalProviderPolling = (): void => {
-		try {
-			if (ProviderPollTimer !== null) return;
-
-			ProviderPollTimer = setInterval(() => {
-				void RefreshTerminalProviders();
-			}, 5000);
+			});
 		} catch {
 			/* swallow */
 		}
@@ -3159,7 +3145,16 @@ export default async (Dependencies: {
 
 		ScheduleTerminalProviderRefresh();
 
-		StartTerminalProviderPolling();
+		try {
+			const ProfileSvc = (globalThis as any).__CEL_SERVICES__
+				?.TerminalProfile;
+
+			ProfileSvc?.onDidChangeAvailableProfiles?.(() => {
+				ScheduleTerminalProviderRefresh();
+			});
+		} catch {
+			/* swallow - ITerminalProfileService may not expose the event */
+		}
 	};
 
 	if (globalThis.__CEL_SERVICES__?.Terminal) {

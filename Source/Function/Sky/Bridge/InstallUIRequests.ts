@@ -28,6 +28,15 @@
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
+import {
+	Sleep,
+	SystemClock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+
+import { SkyMessagesAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+
 import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { Relay } from "./Relay.js";
@@ -1068,7 +1077,8 @@ export default async (Dependencies: {
 
 				try {
 					Response = await CocoonRequest("quickInput.poll", {
-						timeoutMs: 15000,
+						timeoutMs: ResolveOperationClass("Rpc.Request")
+							.TimeoutMilliseconds,
 					});
 				} catch {
 					Response = undefined;
@@ -1086,7 +1096,11 @@ export default async (Dependencies: {
 					continue;
 				}
 
-				await new Promise((Resolve) => setTimeout(Resolve, 500));
+				await Sleep(
+					SystemClock,
+					ResolveOperationClass("Bridge.ServiceReadiness.Retry")
+						.RetryMilliseconds,
+				);
 			}
 		})();
 	};
@@ -1107,8 +1121,9 @@ export default async (Dependencies: {
 		if (Raw?.RequestIdentifier) {
 			// Stock MainThreadMessageService already displays ext-host
 			// messages and dialogs from the raw reply relay. Resolve the
-			// Mountain round-trip without opening a second native dialog.
-			if ((globalThis as any).__CEL_NATIVE_MESSAGE_OWNER__ !== false) {
+			// Mountain round-trip without opening a second native dialog while
+			// the generated Messages ownership policy is stock-owned.
+			if (SkyMessagesAdapter.StockOwnsExtHost) {
 				void ResolveUIRequest(String(Raw.RequestIdentifier), null);
 
 				return;
@@ -1120,7 +1135,7 @@ export default async (Dependencies: {
 		}
 
 		// Legacy passive shape - still used by telemetry / toast channels.
-		if ((globalThis as any).__CEL_NATIVE_MESSAGE_OWNER__ !== false) {
+		if (SkyMessagesAdapter.StockOwnsExtHost) {
 			return;
 		}
 

@@ -20,6 +20,8 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
 
+import { SkyDebugAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
 import { ReviveURI } from "./URI.js";
@@ -341,14 +343,15 @@ const MatchData = (Bp: any, Record: BreakpointRecord): boolean => {
 	);
 };
 
-/** Register the debug and custom-editor relays plus the breakpoint handlers. */
 /**
+ * Register the debug and custom-editor relays plus the breakpoint handlers.
+ *
  * Stock `MainThreadDebugService` receives raw ext-host breakpoint frames and
  * owns `IDebugService` breakpoint mutations. Sky keeps `cel:debug:*` DOM
  * relays and session/DAP notifications but must not add/remove the same
- * breakpoint a second time.
+ * breakpoint a second time. The yield decision is the generated
+ * `SkyDebugAdapter.StockOwnsExtHost` policy consequence of the ownership rows.
  */
-const NativeDebugStockOwnsBreakpoints = true;
 
 export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;
@@ -367,7 +370,7 @@ export default async (Dependencies: {
 	await Register(SkyEvent.DebugAddBreakpoints, (Payload: any) => {
 		Relay("cel:debug:addBreakpoints", Payload);
 
-		if (NativeDebugStockOwnsBreakpoints) return;
+		if (SkyDebugAdapter.StockOwnsExtHost) return;
 
 		try {
 			const Services = GetServices();
@@ -513,7 +516,7 @@ export default async (Dependencies: {
 	await Register(SkyEvent.DebugRemoveBreakpoints, (Payload: any) => {
 		Relay("cel:debug:removeBreakpoints", Payload);
 
-		if (NativeDebugStockOwnsBreakpoints) return;
+		if (SkyDebugAdapter.StockOwnsExtHost) return;
 
 		try {
 			const Services = GetServices();

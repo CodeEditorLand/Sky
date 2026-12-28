@@ -15,24 +15,26 @@
  * - Does not install webview polyfills: `requestIdleCallback`, `cancelIdleCallback`, `queryLocalFonts` and the Blob worker URL rewrite are prepended to `workbench.js` by Rest's `Rewrite::Payload` (`Payload/WebViewPolyfills.ts`), and the page-level `__name` shim comes from `Function/Markup/Base.astro`.
  */
 
+import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+
 declare const __DEV__: boolean | undefined;
 
 try {
-	performance.mark("land:workbench:start");
+	performance.mark(TelemetryEvents.MarkWorkbenchStart);
 
 	const WorkbenchURL =
 		"/Static/Application/vs/code/electron-browser/workbench/workbench.js";
 
 	await import(/* @vite-ignore */ WorkbenchURL);
 
-	performance.mark("land:workbench:imported");
+	performance.mark(TelemetryEvents.MarkWorkbenchImported);
 
 	performance.measure(
-		"land:workbench:import",
+		TelemetryEvents.MarkWorkbenchImport,
 
-		"land:workbench:start",
+		TelemetryEvents.MarkWorkbenchStart,
 
-		"land:workbench:imported",
+		TelemetryEvents.MarkWorkbenchImported,
 	);
 
 	// Diagnostic: poll for workbench render state via performance marks.
@@ -53,7 +55,7 @@ try {
 		}
 	}
 } catch {
-	performance.mark("land:workbench:error");
+	performance.mark(TelemetryEvents.MarkWorkbenchError);
 }
 
 export default {};

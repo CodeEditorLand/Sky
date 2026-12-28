@@ -6,6 +6,8 @@
 
 import InstallWorkbenchHost from "./InstallWorkbenchHost.js";
 
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+
 import Mark from "./Mark.js";
 
 import ResolveInstalledHost from "./ResolveInstalledHost.js";
@@ -22,7 +24,8 @@ import WaitForTauriInvoke from "./WaitForTauriInvoke.js";
 export default async (
 	Tag: string,
 
-	TimeoutMs = 5000,
+	TimeoutMs = ResolveOperationClass("Boot.ServiceReadiness")
+		.TimeoutMilliseconds,
 ): Promise<void> => {
 	await InstallWorkbenchHost();
 

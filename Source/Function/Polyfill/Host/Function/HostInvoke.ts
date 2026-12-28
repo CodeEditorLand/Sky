@@ -25,7 +25,7 @@ export default (): HostInvokeFn | undefined => {
 			): Promise<T> => Host!.Invoke!(Command, Args);
 		}
 	} catch {
-		/* fall through to Tauri */
+		/* swallow-policy: justified expected host probe fallback to Tauri */
 	}
 
 	return TauriInvoke() as HostInvokeFn | undefined;

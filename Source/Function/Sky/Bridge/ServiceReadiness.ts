@@ -11,7 +11,7 @@
  *
  * ## Limits
  *
- * - Timers come from the ambient realm; the default is event-only (`RetryMs: 0`, `MaxRetries: 0`). A gate whose optional fallback budget is spent keeps its ready-event listeners while work remains queued, so a later `cel:services-ready` can still drain it.
+ * - Timers come from the injected `Clock` (`Options.Clock`, default `SystemClock`) through the shared `ScheduleTimeout`/`ScheduleInterval` owners; the default is event-only (`RetryMs: 0`, `MaxRetries: 0`). A gate whose optional fallback budget is spent keeps its ready-event listeners while work remains queued, so a later `cel:services-ready` can still drain it.
  * - The gate never interprets the services bag beyond the supplied predicate; each apply closure reads its service handles again at dispatch time.
  * - `WaitForServices` has no global registry: it resolves or times out and cleans itself up. `CreateKeyedRetryQueue` is owned by its caller and cleaned up through `Dispose`.
  */
@@ -20,6 +20,13 @@ import {
 	CreateReadinessGate,
 	WaitForReadiness,
 } from "@codeeditorland/common/Target/Function/CoordinateReadiness.js";
+
+import {
+	ScheduleTimeout,
+	SystemClock,
+	type Clock,
+	type Timer,
+} from "@codeeditorland/common/Target/Function/Clock.js";
 
 import RecordDiagnostic, {
 	DiagnosticEvent,
@@ -73,7 +80,7 @@ const ResolveReadyTarget = (Explicit?: ReadyEventTarget | null): any => {
 			return Global;
 		}
 	} catch {
-		/* no DOM events available */
+		/* swallow-policy: justified expected host without DOM events */
 	}
 
 	return undefined;
@@ -156,6 +163,9 @@ export interface ServiceGateOptions<T = any> {
 
 	/** Explicit event target (tests / non-DOM hosts); defaults to `window` then `globalThis`. */
 	Target?: ReadyEventTarget | null;
+
+	/** Clock that schedules the optional legacy fallback timer; default `SystemClock`. */
+	Clock?: Clock;
 }
 
 /** Handle returned by `CreateServiceGate`. */
@@ -220,7 +230,7 @@ const ArmPagehideCleanup = (): void => {
 
 		PagehideArmed = true;
 	} catch {
-		/* no pagehide on this host */
+		/* swallow-policy: justified expected host without pagehide */
 	}
 };
 
@@ -275,6 +285,8 @@ export const CreateServiceGate = <T = any>(
 		FallbackIntervalMs: Options.RetryMs ?? 0,
 
 		MaxFallbackChecks: Options.MaxRetries ?? 0,
+
+		Clock: Options.Clock,
 	});
 
 	const Gate: ServiceGate<T> = {
@@ -328,6 +340,9 @@ export interface WaitForServicesOptions<T = any, R = T> {
 
 	/** Optional cancellation signal; aborting resolves `undefined` and releases listeners and timers. */
 	Signal?: AbortSignal;
+
+	/** Clock that schedules the wait timeout and optional fallback timer; default `SystemClock`. */
+	Clock?: Clock;
 }
 
 /**
@@ -368,6 +383,8 @@ export const WaitForServices = async <T = any, R = T>(
 
 		// Event-only by default; an explicit RetryMs keeps the legacy fallback.
 		FallbackIntervalMs: Options.RetryMs ?? 0,
+
+		Clock: Options.Clock,
 	});
 };
 
@@ -393,6 +410,9 @@ export interface KeyedRetryQueueOptions<Value = any> {
 
 	/** Explicit event target; defaults to `window` then `globalThis`. */
 	Target?: ReadyEventTarget | null;
+
+	/** Clock that schedules the retry timer; default `SystemClock`. */
+	Clock?: Clock;
 }
 
 /** Typed counter snapshot for one keyed retry queue (monotonic except `Pending`). */
@@ -469,7 +489,9 @@ export const CreateKeyedRetryQueue = <Value = any>(
 
 	const Events = Options.Events ?? READY_EVENTS;
 
-	let Timer: ReturnType<typeof setTimeout> | undefined;
+	const Clock = Options.Clock ?? SystemClock;
+
+	let Timer: Timer | undefined;
 
 	let Attempts = 0;
 
@@ -498,7 +520,7 @@ export const CreateKeyedRetryQueue = <Value = any>(
 	/** Stop the retry timer and reset its attempt budget. */
 	const StopTimer = (): void => {
 		if (Timer !== undefined) {
-			clearTimeout(Timer);
+			Timer.Cancel();
 
 			Timer = undefined;
 		}
@@ -537,7 +559,7 @@ export const CreateKeyedRetryQueue = <Value = any>(
 
 				Attached.push(Event);
 			} catch {
-				/* skip this event */
+				/* swallow-policy: justified expected event unsupported on this host */
 			}
 		}
 
@@ -590,11 +612,15 @@ export const CreateKeyedRetryQueue = <Value = any>(
 
 		Attempts += 1;
 
-		Timer = setTimeout(() => {
-			Timer = undefined;
+		Timer = ScheduleTimeout(
+			Clock,
+			() => {
+				Timer = undefined;
 
-			Retry();
-		}, RetryMs);
+				Retry();
+			},
+			RetryMs,
+		);
 	};
 
 	/** Store/replace one value and retry immediately. */
@@ -769,7 +795,7 @@ export const OnServicesReady = (
 
 			Attached.push(Event);
 		} catch {
-			/* skip this event */
+			/* swallow-policy: justified expected event unsupported on this host */
 		}
 	}
 

@@ -112,7 +112,7 @@ Source/
 |   +-- Sky/Bridge/Function/{InstallSkyBridge,InstallHost,SelectRendererBridge,CreateTauriBridge,CreategRPCBridge,CreateBrowserBridge,ResolveHost}.ts
 |   +-- Sky/Bridge/Value/{Renderer,HostGlobal,HostInvokeGlobal}.ts
 |   +-- Polyfill/{Host,Tauri}.ts
-|   +-- Generated/{ProductIdentity,SkyChannels}.ts
+|   +-- Generated/SkyChannels.ts   generated 182 sky:// channels (ProductIdentity is generated into Element/Common/TypeScript/Generated)
 |   +-- RestBundle.ts
 |   +-- Markup/Base.astro
 |   +-- Meta.astro, Shared.ts, Debug.ts

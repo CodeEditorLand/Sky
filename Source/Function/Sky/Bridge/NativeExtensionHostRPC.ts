@@ -7,13 +7,20 @@
  *   Cocoon-backed extension-host RPC (`window.vscode` plus the MessagePort
  *   relay). Wind's `Preload`/`Install` set
  *   `globalThis.__LAND_EXTHOST_NATIVE_RPC__ = true` at runtime after that
- *   install succeeds. Cocoon intercepts every `MainThread*` RPC and relays it
- *   to Mountain, so the stock renderer `MainThread*` implementations never
- *   receive those calls and Sky's bridge installers must keep feeding the
- *   workbench in every mode. The only remaining caller is `InstallCommands`,
- *   which in native-RPC mode leaves fire-and-forget `sky://command/execute`
- *   payloads to Rest's IPCRenderer bridge and owns only round-trip payloads
- *   (`RequestIdentifier`) so each request executes exactly once.
+ *   install succeeds. Cocoon's generated ownership policy raw-relays
+ *   `StockRenderer` `MainThread*` rows to the stock renderer, so the stock
+ *   `MainThread*` implementations are the single owner for those methods and
+ *   Sky's bridge installers must yield to them instead of feeding the
+ *   workbench a second implementation. For
+ *   `MainThreadLanguageFeatures` in particular, all 35 `$register*` and all
+ *   nine `$emit*` rows are `StockRenderer`: `InstallLanguageFeatures` and
+ *   `InstallInlineCompletions` check this accessor and register no wildcard
+ *   provider under native RPC, keeping the wildcard providers as an explicit
+ *   non-native fallback only. `InstallCommands` in native-RPC mode leaves
+ *   fire-and-forget `sky://command/execute` payloads to Rest's IPCRenderer
+ *   bridge and owns only round-trip payloads (`RequestIdentifier`) so each
+ *   request executes exactly once. Other installers use the accessor as a
+ *   hand ownership guard until the generated adapter guards replace them.
  * - `__LAND_EXTHOST_NATIVE_RPC__` is a build-time define emitted by
  *   `astro.config.ts` as the literal `false` when no emitted page can load
  *   Wind's preload (`Browser`/`Node` shells, bundled browser/sessions/workbench

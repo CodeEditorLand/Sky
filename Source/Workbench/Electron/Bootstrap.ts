@@ -18,20 +18,22 @@
  * Because: Vite inlines `import.meta.env.Render` at build time, so the skipped branch tree-shakes the startup code out of production builds.
  */
 
+import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+
 if (import.meta.env.Render === "false") {
-	performance.mark("land:bootstrap:skipped-wind-disabled");
+	performance.mark(TelemetryEvents.MarkBootstrapSkippedWindDisabled);
 } else {
 	try {
-		performance.mark("land:bootstrap:start");
+		performance.mark(TelemetryEvents.MarkBootstrapStart);
 
-		performance.mark("land:bootstrap:done");
+		performance.mark(TelemetryEvents.MarkBootstrapDone);
 
 		performance.measure(
-			"land:bootstrap",
+			TelemetryEvents.MarkBootstrap,
 
-			"land:bootstrap:start",
+			TelemetryEvents.MarkBootstrapStart,
 
-			"land:bootstrap:done",
+			TelemetryEvents.MarkBootstrapDone,
 		);
 
 		// Initialize the Mist WebSocket for the direct Sky <-> Cocoon path.
@@ -77,7 +79,7 @@ if (import.meta.env.Render === "false") {
 			} catch {}
 		})();
 	} catch {
-		performance.mark("land:bootstrap:error");
+		performance.mark(TelemetryEvents.MarkBootstrapError);
 	}
 }
 

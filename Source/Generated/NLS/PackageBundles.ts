@@ -19,6 +19,9 @@ export const PACKAGE_NLS_BUNDLE_COUNT: number = 92;
 /** Number of pinned extension manifest NLS messages. */
 export const PACKAGE_NLS_KEY_COUNT: number = 1875;
 
+/** Number of distinct message keys across the pinned extension bundles. */
+export const PACKAGE_NLS_MESSAGE_KEY_COUNT: number = 1673;
+
 /** One upstream extension manifest NLS message. */
 export type PackageNLSRow = {
 	readonly Extension: string;
@@ -1907,10 +1910,3368 @@ export const PACKAGE_NLS_ROWS: readonly PackageNLSRow[] = [
 	{ Extension: "yaml", Locale: "default", Key: "displayName", Message: "YAML Language Basics", Comment: "" },
 ];
 
-/** The default-locale message for one extension directory and key. */
+/** One validated extension manifest NLS message key. */
+export type PackageNLSKey =
+	| "addCellOutputToChat.title"
+	| "category"
+	| "cleanInvalidImageAttachment.title"
+	| "cmd.category.references"
+	| "cmd.references-view.clear"
+	| "cmd.references-view.clearHistory"
+	| "cmd.references-view.copy"
+	| "cmd.references-view.copyAll"
+	| "cmd.references-view.copyPath"
+	| "cmd.references-view.findImplementations"
+	| "cmd.references-view.findReferences"
+	| "cmd.references-view.next"
+	| "cmd.references-view.pickFromHistory"
+	| "cmd.references-view.prev"
+	| "cmd.references-view.refind"
+	| "cmd.references-view.refresh"
+	| "cmd.references-view.removeCallItem"
+	| "cmd.references-view.removeReferenceItem"
+	| "cmd.references-view.removeTypeItem"
+	| "cmd.references-view.showCallHierarchy"
+	| "cmd.references-view.showIncomingCalls"
+	| "cmd.references-view.showOutgoingCalls"
+	| "cmd.references-view.showSubtypes"
+	| "cmd.references-view.showSupertypes"
+	| "cmd.references-view.showTypeHierarchy"
+	| "colorThemeLabel"
+	| "colors.added"
+	| "colors.blameEditorDecoration"
+	| "colors.conflict"
+	| "colors.deleted"
+	| "colors.ignored"
+	| "colors.incomingAdded"
+	| "colors.incomingDeleted"
+	| "colors.incomingModified"
+	| "colors.incomingRenamed"
+	| "colors.modified"
+	| "colors.renamed"
+	| "colors.stageDeleted"
+	| "colors.stageModified"
+	| "colors.submodule"
+	| "colors.untracked"
+	| "command.accept.all-both"
+	| "command.accept.all-current"
+	| "command.accept.all-incoming"
+	| "command.accept.both"
+	| "command.accept.current"
+	| "command.accept.incoming"
+	| "command.accept.selection"
+	| "command.addRemote"
+	| "command.api.getRemoteSources"
+	| "command.api.getRepositories"
+	| "command.api.getRepositoryState"
+	| "command.artifactCopyBranchName"
+	| "command.artifactCopyCommitHash"
+	| "command.artifactCopyStashName"
+	| "command.artifactCopyTagName"
+	| "command.artifactCopyWorktreePath"
+	| "command.balanceIn"
+	| "command.balanceOut"
+	| "command.blameToggleEditorDecoration"
+	| "command.blameToggleStatusBarItem"
+	| "command.branch"
+	| "command.branchFrom"
+	| "command.category"
+	| "command.checkout"
+	| "command.checkoutDetached"
+	| "command.cherryPick"
+	| "command.cherryPickAbort"
+	| "command.clean"
+	| "command.cleanAll"
+	| "command.cleanAllTracked"
+	| "command.cleanAllUntracked"
+	| "command.clone"
+	| "command.cloneRecursive"
+	| "command.close"
+	| "command.closeAllDiffEditors"
+	| "command.closeAllUnmodifiedEditors"
+	| "command.closeOtherRepositories"
+	| "command.commit"
+	| "command.commitAll"
+	| "command.commitAllAmend"
+	| "command.commitAllAmendNoVerify"
+	| "command.commitAllNoVerify"
+	| "command.commitAllSigned"
+	| "command.commitAllSignedNoVerify"
+	| "command.commitAmend"
+	| "command.commitAmendNoVerify"
+	| "command.commitEmpty"
+	| "command.commitEmptyNoVerify"
+	| "command.commitMessageAccept"
+	| "command.commitMessageDiscard"
+	| "command.commitNoVerify"
+	| "command.commitSigned"
+	| "command.commitSignedNoVerify"
+	| "command.commitStaged"
+	| "command.commitStagedAmend"
+	| "command.commitStagedAmendNoVerify"
+	| "command.commitStagedNoVerify"
+	| "command.commitStagedSigned"
+	| "command.commitStagedSignedNoVerify"
+	| "command.compare"
+	| "command.compareWithWorkspace"
+	| "command.continueInLocalClone"
+	| "command.continueInLocalClone.qualifiedName"
+	| "command.copySource.title"
+	| "command.copyVscodeDevLink"
+	| "command.createFrom"
+	| "command.createPullRequest"
+	| "command.createTag"
+	| "command.createWorktree"
+	| "command.debug"
+	| "command.decrementNumberByOne"
+	| "command.decrementNumberByOneTenth"
+	| "command.decrementNumberByTen"
+	| "command.delete"
+	| "command.deleteBranch"
+	| "command.deleteRef"
+	| "command.deleteRemoteBranch"
+	| "command.deleteRemoteTag"
+	| "command.deleteTag"
+	| "command.deleteWorktree"
+	| "command.deleteWorktree2"
+	| "command.evaluateMathExpression"
+	| "command.fetch"
+	| "command.fetchAll"
+	| "command.fetchPrune"
+	| "command.find"
+	| "command.findNext"
+	| "command.findPrevious"
+	| "command.git.acceptMerge"
+	| "command.git.openMergeEditor"
+	| "command.git.runGitMerge"
+	| "command.git.runGitMergeDiff3"
+	| "command.goToPage"
+	| "command.goToSection"
+	| "command.graphCheckout"
+	| "command.graphCheckoutDetached"
+	| "command.graphCherryPick"
+	| "command.graphCompareRef"
+	| "command.graphCompareWithMergeBase"
+	| "command.graphCompareWithRemote"
+	| "command.graphDeleteBranch"
+	| "command.graphDeleteTag"
+	| "command.ignore"
+	| "command.incrementNumberByOne"
+	| "command.incrementNumberByOneTenth"
+	| "command.incrementNumberByTen"
+	| "command.init"
+	| "command.manageUnsafeRepositories"
+	| "command.matchTag"
+	| "command.merge"
+	| "command.merge2"
+	| "command.mergeAbort"
+	| "command.mergeLines"
+	| "command.migrateWorktreeChanges"
+	| "command.next"
+	| "command.nextEditPoint"
+	| "command.openAllChanges"
+	| "command.openChange"
+	| "command.openFile"
+	| "command.openHEADFile"
+	| "command.openInEditor.title"
+	| "command.openOnGitHub"
+	| "command.openOnVscodeDev"
+	| "command.openPullRequest"
+	| "command.openRepositoriesInParentFolders"
+	| "command.openRepository"
+	| "command.openScript"
+	| "command.openWorktree"
+	| "command.openWorktreeInNewWindow"
+	| "command.packageManager"
+	| "command.prevEditPoint"
+	| "command.previous"
+	| "command.publish"
+	| "command.pull"
+	| "command.pullFrom"
+	| "command.pullRebase"
+	| "command.push"
+	| "command.pushFollowTags"
+	| "command.pushFollowTagsForce"
+	| "command.pushForce"
+	| "command.pushTags"
+	| "command.pushTo"
+	| "command.pushToForce"
+	| "command.rebase"
+	| "command.rebase2"
+	| "command.rebaseAbort"
+	| "command.reflectCSSValue"
+	| "command.refresh"
+	| "command.removeRemote"
+	| "command.removeTag"
+	| "command.rename"
+	| "command.renameBranch"
+	| "command.reopenClosedRepositories"
+	| "command.resetPanZoom.title"
+	| "command.restart"
+	| "command.restoreCommitTemplate"
+	| "command.revealFileInOS.linux"
+	| "command.revealFileInOS.mac"
+	| "command.revealFileInOS.windows"
+	| "command.revealInExplorer"
+	| "command.revertChange"
+	| "command.revertSelectedRanges"
+	| "command.run"
+	| "command.runInstall"
+	| "command.runScriptFromFolder"
+	| "command.runSelectedScript"
+	| "command.selectNextItem"
+	| "command.selectPrevItem"
+	| "command.selectZoom"
+	| "command.showEmmetCommands"
+	| "command.showLog"
+	| "command.showOutput"
+	| "command.splitJoinTag"
+	| "command.stage"
+	| "command.stageAll"
+	| "command.stageAllMerge"
+	| "command.stageAllTracked"
+	| "command.stageAllUntracked"
+	| "command.stageBlock"
+	| "command.stageChange"
+	| "command.stageSelectedRanges"
+	| "command.stageSelection"
+	| "command.stash"
+	| "command.stashApply"
+	| "command.stashApplyEditor"
+	| "command.stashApplyLatest"
+	| "command.stashDrop"
+	| "command.stashDropAll"
+	| "command.stashDropEditor"
+	| "command.stashIncludeUntracked"
+	| "command.stashPop"
+	| "command.stashPopEditor"
+	| "command.stashPopLatest"
+	| "command.stashStaged"
+	| "command.stashView"
+	| "command.stashView2"
+	| "command.sync"
+	| "command.syncRebase"
+	| "command.timelineCompareWithSelected"
+	| "command.timelineCopyCommitId"
+	| "command.timelineCopyCommitMessage"
+	| "command.timelineOpenDiff"
+	| "command.timelineSelectForCompare"
+	| "command.toggleComment"
+	| "command.undoCommit"
+	| "command.unstage"
+	| "command.unstageAll"
+	| "command.unstageChange"
+	| "command.unstageSelectedRanges"
+	| "command.untrustValidationExecutable"
+	| "command.updateImageSize"
+	| "command.updateTag"
+	| "command.viewChanges"
+	| "command.viewCommit"
+	| "command.viewStagedChanges"
+	| "command.viewUntrackedChanges"
+	| "command.wrapWithAbbreviation"
+	| "command.zoomIn"
+	| "command.zoomOut"
+	| "commands.categroy.php"
+	| "config.addAICoAuthor"
+	| "config.addAICoAuthor.all"
+	| "config.addAICoAuthor.chatAndAgent"
+	| "config.addAICoAuthor.off"
+	| "config.allowForcePush"
+	| "config.allowNoVerifyCommit"
+	| "config.alwaysShowStagedChangesResourceGroup"
+	| "config.alwaysSignOff"
+	| "config.autoNavigateNextConflictEnabled"
+	| "config.autoRepositoryDetection"
+	| "config.autoRepositoryDetection.false"
+	| "config.autoRepositoryDetection.openEditors"
+	| "config.autoRepositoryDetection.subFolders"
+	| "config.autoRepositoryDetection.true"
+	| "config.autoStash"
+	| "config.autofetch"
+	| "config.autofetchPeriod"
+	| "config.autorefresh"
+	| "config.blameEditorDecoration.disableHover"
+	| "config.blameEditorDecoration.enabled"
+	| "config.blameEditorDecoration.template"
+	| "config.blameIgnoreWhitespace"
+	| "config.blameStatusBarItem.enabled"
+	| "config.blameStatusBarItem.template"
+	| "config.branchPrefix"
+	| "config.branchProtection"
+	| "config.branchProtectionPrompt"
+	| "config.branchProtectionPrompt.alwaysCommit"
+	| "config.branchProtectionPrompt.alwaysCommitToNewBranch"
+	| "config.branchProtectionPrompt.alwaysPrompt"
+	| "config.branchRandomNameDictionary"
+	| "config.branchRandomNameDictionary.adjectives"
+	| "config.branchRandomNameDictionary.animals"
+	| "config.branchRandomNameDictionary.colors"
+	| "config.branchRandomNameDictionary.numbers"
+	| "config.branchRandomNameEnable"
+	| "config.branchSortOrder"
+	| "config.branchValidationRegex"
+	| "config.branchWhitespaceChar"
+	| "config.checkoutType"
+	| "config.checkoutType.local"
+	| "config.checkoutType.remote"
+	| "config.checkoutType.tags"
+	| "config.closeDiffOnOperation"
+	| "config.codeLensEnabled"
+	| "config.commandsToLog"
+	| "config.commitShortHashLength"
+	| "config.confirmCommittedDelete"
+	| "config.confirmEmptyCommits"
+	| "config.confirmForcePush"
+	| "config.confirmNoVerifyCommit"
+	| "config.confirmSync"
+	| "config.countBadge"
+	| "config.countBadge.all"
+	| "config.countBadge.off"
+	| "config.countBadge.tracked"
+	| "config.decorations.enabled"
+	| "config.decoratorsEnabled"
+	| "config.defaultBranchName"
+	| "config.defaultCloneDirectory"
+	| "config.detectSubmodules"
+	| "config.detectSubmodulesLimit"
+	| "config.detectWorktrees"
+	| "config.detectWorktreesLimit"
+	| "config.diagnosticsCommitHook.enabled"
+	| "config.diagnosticsCommitHook.sources"
+	| "config.diffViewPosition"
+	| "config.diffViewPosition.below"
+	| "config.diffViewPosition.beside"
+	| "config.diffViewPosition.current"
+	| "config.discardAllScope"
+	| "config.discardUntrackedChangesToTrash"
+	| "config.enableCommitSigning"
+	| "config.enableSmartCommit"
+	| "config.enableStatusBarSync"
+	| "config.enabled"
+	| "config.experimental.installGuide"
+	| "config.fetchOnPull"
+	| "config.followTagsWhenSync"
+	| "config.gitAuthentication"
+	| "config.gitProtocol"
+	| "config.github-authentication.preferDeviceCodeFlow.description"
+	| "config.github-authentication.useElectronFetch.description"
+	| "config.github-enterprise.title"
+	| "config.github-enterprise.uri.deprecation"
+	| "config.github-enterprise.uri.description"
+	| "config.github-enterprise.uris.description"
+	| "config.grunt.autoDetect"
+	| "config.gulp.autoDetect"
+	| "config.ignoreLegacyWarning"
+	| "config.ignoreLimitWarning"
+	| "config.ignoreMissingGitWarning"
+	| "config.ignoreRebaseWarning"
+	| "config.ignoreSubmodules"
+	| "config.ignoreWindowsGit27Warning"
+	| "config.ignoredRepositories"
+	| "config.inputValidation"
+	| "config.inputValidationLength"
+	| "config.inputValidationSubjectLength"
+	| "config.jake.autoDetect"
+	| "config.markdown-mermaid.controls.show.always"
+	| "config.markdown-mermaid.controls.show.description"
+	| "config.markdown-mermaid.controls.show.never"
+	| "config.markdown-mermaid.controls.show.onHoverOrFocus"
+	| "config.markdown-mermaid.darkModeTheme.description"
+	| "config.markdown-mermaid.interactiveEditing.enabled.description"
+	| "config.markdown-mermaid.languages.description"
+	| "config.markdown-mermaid.lightModeTheme.description"
+	| "config.markdown-mermaid.maxHeight.markdownDescription"
+	| "config.markdown-mermaid.maxTextSize.description"
+	| "config.markdown-mermaid.mouseNavigation.enabled.alt"
+	| "config.markdown-mermaid.mouseNavigation.enabled.always"
+	| "config.markdown-mermaid.mouseNavigation.enabled.description"
+	| "config.markdown-mermaid.mouseNavigation.enabled.never"
+	| "config.markdown-mermaid.resizable.description"
+	| "config.markdown-mermaid.theme.base.description"
+	| "config.markdown-mermaid.theme.dark.description"
+	| "config.markdown-mermaid.theme.default.description"
+	| "config.markdown-mermaid.theme.forest.description"
+	| "config.markdown-mermaid.theme.neutral.description"
+	| "config.markdown-mermaid.theme.vscode.description"
+	| "config.markdown.math.enabled"
+	| "config.markdown.math.macros"
+	| "config.mergeEditor"
+	| "config.npm.autoDetect"
+	| "config.npm.enableRunFromFolder"
+	| "config.npm.exclude"
+	| "config.npm.fetchOnlinePackageInfo"
+	| "config.npm.packageManager"
+	| "config.npm.packageManager.auto"
+	| "config.npm.packageManager.bun"
+	| "config.npm.packageManager.npm"
+	| "config.npm.packageManager.pnpm"
+	| "config.npm.packageManager.yarn"
+	| "config.npm.runSilent"
+	| "config.npm.scriptExplorerAction"
+	| "config.npm.scriptExplorerExclude"
+	| "config.npm.scriptHover"
+	| "config.npm.scriptRunner"
+	| "config.npm.scriptRunner.auto"
+	| "config.npm.scriptRunner.bun"
+	| "config.npm.scriptRunner.node"
+	| "config.npm.scriptRunner.npm"
+	| "config.npm.scriptRunner.pnpm"
+	| "config.npm.scriptRunner.vp"
+	| "config.npm.scriptRunner.yarn"
+	| "config.openAfterClone"
+	| "config.openAfterClone.always"
+	| "config.openAfterClone.alwaysNewWindow"
+	| "config.openAfterClone.prompt"
+	| "config.openAfterClone.whenNoFolderOpen"
+	| "config.openDiffOnClick"
+	| "config.openRepositoryInParentFolders"
+	| "config.openRepositoryInParentFolders.always"
+	| "config.openRepositoryInParentFolders.never"
+	| "config.openRepositoryInParentFolders.prompt"
+	| "config.optimisticUpdate"
+	| "config.path"
+	| "config.postCommitCommand"
+	| "config.postCommitCommand.none"
+	| "config.postCommitCommand.push"
+	| "config.postCommitCommand.sync"
+	| "config.promptToSaveFilesBeforeCommit"
+	| "config.promptToSaveFilesBeforeCommit.always"
+	| "config.promptToSaveFilesBeforeCommit.never"
+	| "config.promptToSaveFilesBeforeCommit.staged"
+	| "config.promptToSaveFilesBeforeStash"
+	| "config.promptToSaveFilesBeforeStash.always"
+	| "config.promptToSaveFilesBeforeStash.never"
+	| "config.promptToSaveFilesBeforeStash.staged"
+	| "config.pruneOnFetch"
+	| "config.publishBeforeContinueOn"
+	| "config.publishBeforeContinueOn.always"
+	| "config.publishBeforeContinueOn.never"
+	| "config.publishBeforeContinueOn.prompt"
+	| "config.pullBeforeCheckout"
+	| "config.pullTags"
+	| "config.rebaseWhenSync"
+	| "config.references.preferredLocation"
+	| "config.references.preferredLocation.peek"
+	| "config.references.preferredLocation.view"
+	| "config.rememberPostCommitCommand"
+	| "config.replaceTagsWhenPull"
+	| "config.repositoryScanIgnoredFolders"
+	| "config.repositoryScanMaxDepth"
+	| "config.requireGitUserConfig"
+	| "config.scanRepositories"
+	| "config.showActionButton"
+	| "config.showActionButton.commit"
+	| "config.showActionButton.publish"
+	| "config.showActionButton.sync"
+	| "config.showAvatar"
+	| "config.showCommitInput"
+	| "config.showInlineOpenFileAction"
+	| "config.showProgress"
+	| "config.showPushSuccessNotification"
+	| "config.showReferenceDetails"
+	| "config.similarityThreshold"
+	| "config.smartCommitChanges"
+	| "config.smartCommitChanges.all"
+	| "config.smartCommitChanges.tracked"
+	| "config.statusLimit"
+	| "config.suggestSmartCommit"
+	| "config.supportCancellation"
+	| "config.terminalAuthentication"
+	| "config.terminalGitEditor"
+	| "config.timeline.date"
+	| "config.timeline.date.authored"
+	| "config.timeline.date.committed"
+	| "config.timeline.showAuthor"
+	| "config.timeline.showUncommitted"
+	| "config.title"
+	| "config.untrackedChanges"
+	| "config.untrackedChanges.hidden"
+	| "config.untrackedChanges.mixed"
+	| "config.untrackedChanges.separate"
+	| "config.useCommitInputAsStashMessage"
+	| "config.useEditorAsCommitInput"
+	| "config.useForcePushIfIncludes"
+	| "config.useForcePushWithLease"
+	| "config.useIntegratedAskPass"
+	| "config.verboseCommit"
+	| "config.worktreeIncludeFiles"
+	| "config.worktreeSymlinkFolders"
+	| "configuration.advanced"
+	| "configuration.autoClosingTags.enabled.unifiedDeprecationMessage"
+	| "configuration.automaticTypeAcquisition.enabled"
+	| "configuration.codeLens"
+	| "configuration.copyIntoWorkspace.mediaFiles"
+	| "configuration.copyIntoWorkspace.never"
+	| "configuration.editor"
+	| "configuration.focusLockIndicator.enabled.description"
+	| "configuration.format"
+	| "configuration.format.enable.unifiedDeprecationMessage"
+	| "configuration.format.indentSwitchCase.unifiedDeprecationMessage"
+	| "configuration.format.insertSpaceAfterCommaDelimiter.unifiedDeprecationMessage"
+	| "configuration.format.insertSpaceAfterConstructor.unifiedDeprecationMessage"
+	| "configuration.format.insertSpaceAfterFunctionKeywordForAnonymousFunctions.unifiedDeprecationMessage"
+	| "configuration.format.insertSpaceAfterKeywordsInControlFlowStatements.unifiedDeprecationMessage"
+	| "configuration.format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces.unifiedDeprecationMessage"
+	| "configuration.format.insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces.unifiedDeprecationMessage"
+	| "configuration.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBraces.unifiedDeprecationMessage"
+	| "configuration.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets.unifiedDeprecationMessage"
+	| "configuration.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis.unifiedDeprecationMessage"
+	| "configuration.format.insertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces.unifiedDeprecationMessage"
+	| "configuration.format.insertSpaceAfterSemicolonInForStatements.unifiedDeprecationMessage"
+	| "configuration.format.insertSpaceAfterTypeAssertion.unifiedDeprecationMessage"
+	| "configuration.format.insertSpaceBeforeAndAfterBinaryOperators.unifiedDeprecationMessage"
+	| "configuration.format.insertSpaceBeforeFunctionParenthesis.unifiedDeprecationMessage"
+	| "configuration.format.placeOpenBraceOnNewLineForControlBlocks.unifiedDeprecationMessage"
+	| "configuration.format.placeOpenBraceOnNewLineForFunctions.unifiedDeprecationMessage"
+	| "configuration.format.semicolons.unifiedDeprecationMessage"
+	| "configuration.hover.maximumLength"
+	| "configuration.implementationsCodeLens.enabled"
+	| "configuration.implementationsCodeLens.enabled.unifiedDeprecationMessage"
+	| "configuration.implementationsCodeLens.showOnAllClassMethods"
+	| "configuration.implementationsCodeLens.showOnAllClassMethods.unifiedDeprecationMessage"
+	| "configuration.implementationsCodeLens.showOnInterfaceMethods"
+	| "configuration.implementationsCodeLens.showOnInterfaceMethods.unifiedDeprecationMessage"
+	| "configuration.implicitProjectConfig"
+	| "configuration.implicitProjectConfig.checkJs"
+	| "configuration.implicitProjectConfig.experimentalDecorators"
+	| "configuration.implicitProjectConfig.module"
+	| "configuration.implicitProjectConfig.strict"
+	| "configuration.implicitProjectConfig.strictFunctionTypes"
+	| "configuration.implicitProjectConfig.strictNullChecks"
+	| "configuration.implicitProjectConfig.target"
+	| "configuration.inlayHints"
+	| "configuration.inlayHints.enumMemberValues.enabled"
+	| "configuration.inlayHints.enumMemberValues.enabled.unifiedDeprecationMessage"
+	| "configuration.inlayHints.functionLikeReturnTypes.enabled"
+	| "configuration.inlayHints.functionLikeReturnTypes.enabled.unifiedDeprecationMessage"
+	| "configuration.inlayHints.parameterNames.enabled"
+	| "configuration.inlayHints.parameterNames.enabled.unifiedDeprecationMessage"
+	| "configuration.inlayHints.parameterNames.suppressWhenArgumentMatchesName"
+	| "configuration.inlayHints.parameterNames.suppressWhenArgumentMatchesName.unifiedDeprecationMessage"
+	| "configuration.inlayHints.parameterTypes.enabled"
+	| "configuration.inlayHints.parameterTypes.enabled.unifiedDeprecationMessage"
+	| "configuration.inlayHints.propertyDeclarationTypes.enabled"
+	| "configuration.inlayHints.propertyDeclarationTypes.enabled.unifiedDeprecationMessage"
+	| "configuration.inlayHints.variableTypes.enabled"
+	| "configuration.inlayHints.variableTypes.enabled.unifiedDeprecationMessage"
+	| "configuration.inlayHints.variableTypes.suppressWhenTypeMatchesName"
+	| "configuration.inlayHints.variableTypes.suppressWhenTypeMatchesName.unifiedDeprecationMessage"
+	| "configuration.languageFeatures"
+	| "configuration.markdown.copyFiles.destination"
+	| "configuration.markdown.copyFiles.overwriteBehavior"
+	| "configuration.markdown.copyFiles.overwriteBehavior.nameIncrementally"
+	| "configuration.markdown.copyFiles.overwriteBehavior.overwrite"
+	| "configuration.markdown.editor.drop.copyIntoWorkspace"
+	| "configuration.markdown.editor.drop.enabled"
+	| "configuration.markdown.editor.drop.enabled.always"
+	| "configuration.markdown.editor.drop.enabled.never"
+	| "configuration.markdown.editor.drop.enabled.smart"
+	| "configuration.markdown.editor.filePaste.audioSnippet"
+	| "configuration.markdown.editor.filePaste.copyIntoWorkspace"
+	| "configuration.markdown.editor.filePaste.enabled"
+	| "configuration.markdown.editor.filePaste.enabled.always"
+	| "configuration.markdown.editor.filePaste.enabled.never"
+	| "configuration.markdown.editor.filePaste.enabled.smart"
+	| "configuration.markdown.editor.filePaste.videoSnippet"
+	| "configuration.markdown.editor.highlightActiveBlock"
+	| "configuration.markdown.editor.initialMode"
+	| "configuration.markdown.editor.initialMode.edit"
+	| "configuration.markdown.editor.initialMode.read"
+	| "configuration.markdown.editor.insertActions.enabled"
+	| "configuration.markdown.editor.pasteUrlAsFormattedLink.enabled"
+	| "configuration.markdown.editor.quickSuggestions"
+	| "configuration.markdown.editor.renderWhitespace"
+	| "configuration.markdown.editor.updateLinksOnPaste.enabled"
+	| "configuration.markdown.editor.zoom"
+	| "configuration.markdown.experimental.richLinks.enabled"
+	| "configuration.markdown.links.openLocation.beside"
+	| "configuration.markdown.links.openLocation.currentGroup"
+	| "configuration.markdown.links.openLocation.description"
+	| "configuration.markdown.occurrencesHighlight.enabled"
+	| "configuration.markdown.preferredMdPathExtensionStyle"
+	| "configuration.markdown.preferredMdPathExtensionStyle.auto"
+	| "configuration.markdown.preferredMdPathExtensionStyle.includeExtension"
+	| "configuration.markdown.preferredMdPathExtensionStyle.removeExtension"
+	| "configuration.markdown.preview.frontMatter.codeBlock"
+	| "configuration.markdown.preview.frontMatter.description"
+	| "configuration.markdown.preview.frontMatter.hide"
+	| "configuration.markdown.preview.frontMatter.table"
+	| "configuration.markdown.preview.openMarkdownLinks.description"
+	| "configuration.markdown.preview.openMarkdownLinks.inEditor"
+	| "configuration.markdown.preview.openMarkdownLinks.inPreview"
+	| "configuration.markdown.suggest.paths.enabled.description"
+	| "configuration.markdown.suggest.paths.includeWorkspaceHeaderCompletions"
+	| "configuration.markdown.suggest.paths.includeWorkspaceHeaderCompletions.never"
+	| "configuration.markdown.suggest.paths.includeWorkspaceHeaderCompletions.onDoubleHash"
+	| "configuration.markdown.suggest.paths.includeWorkspaceHeaderCompletions.onSingleOrDoubleHash"
+	| "configuration.markdown.updateLinksOnFileMove.enableForDirectories"
+	| "configuration.markdown.updateLinksOnFileMove.enabled"
+	| "configuration.markdown.updateLinksOnFileMove.enabled.always"
+	| "configuration.markdown.updateLinksOnFileMove.enabled.never"
+	| "configuration.markdown.updateLinksOnFileMove.enabled.prompt"
+	| "configuration.markdown.updateLinksOnFileMove.include"
+	| "configuration.markdown.updateLinksOnFileMove.include.property"
+	| "configuration.markdown.validate.duplicateLinkDefinitions.description"
+	| "configuration.markdown.validate.enabled.description"
+	| "configuration.markdown.validate.fileLinks.enabled.description"
+	| "configuration.markdown.validate.fileLinks.markdownFragmentLinks.description"
+	| "configuration.markdown.validate.fragmentLinks.enabled.description"
+	| "configuration.markdown.validate.ignoredLinks.description"
+	| "configuration.markdown.validate.referenceLinks.enabled.description"
+	| "configuration.markdown.validate.unusedLinkDefinitions.description"
+	| "configuration.pasteUrlAsFormattedLink.always"
+	| "configuration.pasteUrlAsFormattedLink.never"
+	| "configuration.pasteUrlAsFormattedLink.smart"
+	| "configuration.pasteUrlAsFormattedLink.smartWithSelection"
+	| "configuration.preferGoToSourceDefinition"
+	| "configuration.preferGoToSourceDefinition.unifiedDeprecationMessage"
+	| "configuration.preferences"
+	| "configuration.preferences.autoImportFileExcludePatterns.unifiedDeprecationMessage"
+	| "configuration.preferences.autoImportSpecifierExcludeRegexes.unifiedDeprecationMessage"
+	| "configuration.preferences.importModuleSpecifier.unifiedDeprecationMessage"
+	| "configuration.preferences.importModuleSpecifierEnding.unifiedDeprecationMessage"
+	| "configuration.preferences.includePackageJsonAutoImports.unifiedDeprecationMessage"
+	| "configuration.preferences.jsxAttributeCompletionStyle.auto"
+	| "configuration.preferences.jsxAttributeCompletionStyle.unifiedDeprecationMessage"
+	| "configuration.preferences.organizeImports.unifiedDeprecationMessage"
+	| "configuration.preferences.preferTypeOnlyAutoImports.unifiedDeprecationMessage"
+	| "configuration.preferences.quoteStyle.unifiedDeprecationMessage"
+	| "configuration.preferences.renameMatchingJsxTags.unifiedDeprecationMessage"
+	| "configuration.preferences.useAliasesForRenames.unifiedDeprecationMessage"
+	| "configuration.preview"
+	| "configuration.referencesCodeLens.enabled"
+	| "configuration.referencesCodeLens.enabled.unifiedDeprecationMessage"
+	| "configuration.referencesCodeLens.showOnAllFunctions"
+	| "configuration.referencesCodeLens.showOnAllFunctions.unifiedDeprecationMessage"
+	| "configuration.reportStyleChecksAsWarnings.unifiedDeprecationMessage"
+	| "configuration.serverAdvanced"
+	| "configuration.suggest"
+	| "configuration.suggest.autoImports"
+	| "configuration.suggest.autoImports.unifiedDeprecationMessage"
+	| "configuration.suggest.basic"
+	| "configuration.suggest.classMemberSnippets.enabled"
+	| "configuration.suggest.classMemberSnippets.enabled.unifiedDeprecationMessage"
+	| "configuration.suggest.completeFunctionCalls"
+	| "configuration.suggest.completeFunctionCalls.unifiedDeprecationMessage"
+	| "configuration.suggest.completeJSDocs.unifiedDeprecationMessage"
+	| "configuration.suggest.enabled.unifiedDeprecationMessage"
+	| "configuration.suggest.includeAutomaticOptionalChainCompletions"
+	| "configuration.suggest.includeAutomaticOptionalChainCompletions.unifiedDeprecationMessage"
+	| "configuration.suggest.includeCompletionsForImportStatements"
+	| "configuration.suggest.includeCompletionsForImportStatements.unifiedDeprecationMessage"
+	| "configuration.suggest.jsdoc.enabled"
+	| "configuration.suggest.jsdoc.generateReturns"
+	| "configuration.suggest.jsdoc.generateReturns.unifiedDeprecationMessage"
+	| "configuration.suggest.names"
+	| "configuration.suggest.names.unifiedDeprecationMessage"
+	| "configuration.suggest.objectLiteralMethodSnippets.enabled"
+	| "configuration.suggest.objectLiteralMethodSnippets.enabled.unifiedDeprecationMessage"
+	| "configuration.suggest.paths"
+	| "configuration.suggest.paths.unifiedDeprecationMessage"
+	| "configuration.suggestionActions.enabled"
+	| "configuration.suggestionActions.enabled.unifiedDeprecationMessage"
+	| "configuration.title"
+	| "configuration.tsserver.diagnosticDir"
+	| "configuration.tsserver.experimental.enableProjectDiagnostics"
+	| "configuration.tsserver.experimental.enableProjectDiagnostics.unifiedDeprecationMessage"
+	| "configuration.tsserver.heapProfile"
+	| "configuration.tsserver.heapProfile.dir"
+	| "configuration.tsserver.heapProfile.enabled"
+	| "configuration.tsserver.heapProfile.interval"
+	| "configuration.tsserver.heapSnapshot"
+	| "configuration.tsserver.maxMemory"
+	| "configuration.tsserver.maxTsServerMemory"
+	| "configuration.tsserver.maxTsServerMemory.unifiedDeprecationMessage"
+	| "configuration.tsserver.nodePath"
+	| "configuration.tsserver.nodePath.unifiedDeprecationMessage"
+	| "configuration.tsserver.useSeparateSyntaxServer"
+	| "configuration.tsserver.useSyntaxServer"
+	| "configuration.tsserver.useSyntaxServer.always"
+	| "configuration.tsserver.useSyntaxServer.auto"
+	| "configuration.tsserver.useSyntaxServer.never"
+	| "configuration.tsserver.useSyntaxServer.unifiedDeprecationMessage"
+	| "configuration.tsserver.useVsCodeWatcher"
+	| "configuration.tsserver.watchOptions"
+	| "configuration.tsserver.watchOptions.fallbackPolling"
+	| "configuration.tsserver.watchOptions.fallbackPolling.dynamicPriorityPolling "
+	| "configuration.tsserver.watchOptions.fallbackPolling.fixedPollingInterval"
+	| "configuration.tsserver.watchOptions.fallbackPolling.priorityPollingInterval"
+	| "configuration.tsserver.watchOptions.synchronousWatchDirectory"
+	| "configuration.tsserver.watchOptions.unifiedDeprecationMessage"
+	| "configuration.tsserver.watchOptions.vscode"
+	| "configuration.tsserver.watchOptions.watchDirectory"
+	| "configuration.tsserver.watchOptions.watchDirectory.dynamicPriorityPolling"
+	| "configuration.tsserver.watchOptions.watchDirectory.fixedChunkSizePolling"
+	| "configuration.tsserver.watchOptions.watchDirectory.fixedPollingInterval"
+	| "configuration.tsserver.watchOptions.watchDirectory.useFsEvents"
+	| "configuration.tsserver.watchOptions.watchFile"
+	| "configuration.tsserver.watchOptions.watchFile.dynamicPriorityPolling"
+	| "configuration.tsserver.watchOptions.watchFile.fixedChunkSizePolling"
+	| "configuration.tsserver.watchOptions.watchFile.fixedPollingInterval"
+	| "configuration.tsserver.watchOptions.watchFile.priorityPollingInterval"
+	| "configuration.tsserver.watchOptions.watchFile.useFsEvents"
+	| "configuration.tsserver.watchOptions.watchFile.useFsEventsOnParentDirectory"
+	| "configuration.tsserver.web.projectWideIntellisense.enabled"
+	| "configuration.tsserver.web.projectWideIntellisense.enabled.unifiedDeprecationMessage"
+	| "configuration.tsserver.web.projectWideIntellisense.suppressSemanticErrors"
+	| "configuration.tsserver.web.projectWideIntellisense.suppressSemanticErrors.unifiedDeprecationMessage"
+	| "configuration.tsserver.web.typeAcquisition.enabled"
+	| "configuration.tsserver.web.typeAcquisition.enabled.unifiedDeprecationMessage"
+	| "configuration.updateImportsOnFileMove.enabled.unifiedDeprecationMessage"
+	| "configuration.updateImportsOnPaste"
+	| "configuration.updateImportsOnPaste.enabled.unifiedDeprecationMessage"
+	| "configuration.validate.enable"
+	| "configuration.validate.enable.unifiedDeprecationMessage"
+	| "configuration.validate.executablePath"
+	| "configuration.validate.run"
+	| "configuration.validation"
+	| "configuration.workspaceSymbols.excludeLibrarySymbols.unifiedDeprecationMessage"
+	| "configuration.workspaceSymbols.scope.unifiedDeprecationMessage"
+	| "container.title"
+	| "copilot.agent.compact.description"
+	| "copilot.agent.description"
+	| "copilot.codebase.tool.description"
+	| "copilot.description"
+	| "copilot.edits.description"
+	| "copilot.terminal.description"
+	| "copilot.terminal.explain.description"
+	| "copilot.terminal.explain.sampleRequest"
+	| "copilot.terminal.sampleRequest"
+	| "copilot.terminalPanel.description"
+	| "copilot.title"
+	| "copilot.toolSet.editing.description"
+	| "copilot.toolSet.read.description"
+	| "copilot.toolSet.search.description"
+	| "copilot.toolSet.web.description"
+	| "copilot.tools.applyPatch.description"
+	| "copilot.tools.applyPatch.name"
+	| "copilot.tools.changes.description"
+	| "copilot.tools.createDirectory.description"
+	| "copilot.tools.createDirectory.name"
+	| "copilot.tools.createFile.description"
+	| "copilot.tools.createFile.name"
+	| "copilot.tools.editNotebook.description"
+	| "copilot.tools.editNotebook.name"
+	| "copilot.tools.editNotebook.userDescription"
+	| "copilot.tools.errors.description"
+	| "copilot.tools.executionSubagent.description"
+	| "copilot.tools.executionSubagent.name"
+	| "copilot.tools.fetchWebPage.description"
+	| "copilot.tools.fetchWebPage.name"
+	| "copilot.tools.findFiles.name"
+	| "copilot.tools.findFiles.userDescription"
+	| "copilot.tools.findTestFiles.description"
+	| "copilot.tools.findTestFiles.name"
+	| "copilot.tools.findTextInFiles.name"
+	| "copilot.tools.findTextInFiles.userDescription"
+	| "copilot.tools.getChangedFiles.name"
+	| "copilot.tools.getErrors.name"
+	| "copilot.tools.getNotebookCellOutput.description"
+	| "copilot.tools.getNotebookCellOutput.name"
+	| "copilot.tools.getTaskOutput.name"
+	| "copilot.tools.getVSCodeAPI.name"
+	| "copilot.tools.insertEdit.name"
+	| "copilot.tools.listDirectory.name"
+	| "copilot.tools.listDirectory.userDescription"
+	| "copilot.tools.memory.description"
+	| "copilot.tools.memory.name"
+	| "copilot.tools.multiReplaceString.name"
+	| "copilot.tools.newJupyterNotebook.description"
+	| "copilot.tools.readFile.name"
+	| "copilot.tools.readFile.userDescription"
+	| "copilot.tools.readProjectStructure.name"
+	| "copilot.tools.replaceString.name"
+	| "copilot.tools.runNotebookCell.description"
+	| "copilot.tools.runNotebookCell.name"
+	| "copilot.tools.runSubagent.description"
+	| "copilot.tools.runSubagent.name"
+	| "copilot.tools.searchCodebase.name"
+	| "copilot.tools.searchSubagent.description"
+	| "copilot.tools.searchSubagent.name"
+	| "copilot.tools.searchWorkspaceSymbols.name"
+	| "copilot.tools.skill.description"
+	| "copilot.tools.skill.name"
+	| "copilot.tools.switchAgent.description"
+	| "copilot.tools.switchAgent.name"
+	| "copilot.tools.viewImage.name"
+	| "copilot.tools.viewImage.userDescription"
+	| "copilot.vscode.api.description"
+	| "copilot.vscode.api.sampleRequest"
+	| "copilot.vscode.description"
+	| "copilot.vscode.sampleRequest"
+	| "copilot.vscode.search.description"
+	| "copilot.vscode.search.sampleRequest"
+	| "copilot.vscode.setupTests.description"
+	| "copilot.vscode.setupTests.sampleRequest"
+	| "copilot.vscode.tool.description"
+	| "copilot.workspace.edit.description"
+	| "copilot.workspace.edit.inline.description"
+	| "copilot.workspace.explain.description"
+	| "copilot.workspace.fix.description"
+	| "copilot.workspace.fix.sampleRequest"
+	| "copilot.workspace.generate.description"
+	| "copilot.workspace.newNotebook.description"
+	| "copilot.workspace.newNotebook.sampleRequest"
+	| "copilot.workspace.review.description"
+	| "copilot.workspace.semanticSearch.description"
+	| "copilot.workspace.semanticSearch.sampleRequest"
+	| "copilot.workspace.tests.description"
+	| "copilot.workspaceSymbols.tool.description"
+	| "copyCellOutput.title"
+	| "css.colorDecorators.enable.deprecationMessage"
+	| "css.completion.completePropertyWithSemicolon.desc"
+	| "css.completion.triggerPropertyValueCompletion.desc"
+	| "css.customData.desc"
+	| "css.format.braceStyle.desc"
+	| "css.format.enable.desc"
+	| "css.format.maxPreserveNewLines.desc"
+	| "css.format.newlineBetweenRules.desc"
+	| "css.format.newlineBetweenSelectors.desc"
+	| "css.format.preserveNewLines.desc"
+	| "css.format.spaceAroundSelectorSeparator.desc"
+	| "css.hover.documentation"
+	| "css.hover.references"
+	| "css.lint.argumentsInColorFunction.desc"
+	| "css.lint.boxModel.desc"
+	| "css.lint.compatibleVendorPrefixes.desc"
+	| "css.lint.duplicateProperties.desc"
+	| "css.lint.emptyRules.desc"
+	| "css.lint.float.desc"
+	| "css.lint.fontFaceProperties.desc"
+	| "css.lint.hexColorLength.desc"
+	| "css.lint.idSelector.desc"
+	| "css.lint.ieHack.desc"
+	| "css.lint.importStatement.desc"
+	| "css.lint.important.desc"
+	| "css.lint.propertyIgnoredDueToDisplay.desc"
+	| "css.lint.universalSelector.desc"
+	| "css.lint.unknownAtRules.desc"
+	| "css.lint.unknownProperties.desc"
+	| "css.lint.unknownVendorSpecificProperties.desc"
+	| "css.lint.validProperties.desc"
+	| "css.lint.vendorPrefix.desc"
+	| "css.lint.zeroUnits.desc"
+	| "css.title"
+	| "css.trace.server.desc"
+	| "css.validate.desc"
+	| "css.validate.title"
+	| "customEditor.accessibilityHelpContent"
+	| "dark2026ThemeLabel"
+	| "darkColorThemeLabel"
+	| "darkModernThemeLabel"
+	| "darkPlusColorThemeLabel"
+	| "debug.server.ready.action.debugWithChrome.description"
+	| "debug.server.ready.action.description"
+	| "debug.server.ready.action.openExternally.description"
+	| "debug.server.ready.action.openIntegratedBrowser.description"
+	| "debug.server.ready.action.startDebugging.description"
+	| "debug.server.ready.debugConfig.description"
+	| "debug.server.ready.debugConfigName.description"
+	| "debug.server.ready.killOnServerStop.description"
+	| "debug.server.ready.pattern.description"
+	| "debug.server.ready.serverReadyAction.description"
+	| "debug.server.ready.uriFormat.description"
+	| "debug.server.ready.webRoot.description"
+	| "description"
+	| "displayName"
+	| "emmetExclude"
+	| "emmetExtensionsPath"
+	| "emmetExtensionsPathItem"
+	| "emmetIncludeLanguages"
+	| "emmetOptimizeStylesheetParsing"
+	| "emmetPreferences"
+	| "emmetPreferencesAllowCompactBoolean"
+	| "emmetPreferencesBemElementSeparator"
+	| "emmetPreferencesBemModifierSeparator"
+	| "emmetPreferencesCssAfter"
+	| "emmetPreferencesCssBetween"
+	| "emmetPreferencesCssColorShort"
+	| "emmetPreferencesCssFuzzySearchMinScore"
+	| "emmetPreferencesCssMozProperties"
+	| "emmetPreferencesCssMsProperties"
+	| "emmetPreferencesCssOProperties"
+	| "emmetPreferencesCssWebkitProperties"
+	| "emmetPreferencesFilterCommentAfter"
+	| "emmetPreferencesFilterCommentBefore"
+	| "emmetPreferencesFilterCommentTrigger"
+	| "emmetPreferencesFloatUnit"
+	| "emmetPreferencesFormatForceIndentTags"
+	| "emmetPreferencesFormatNoIndentTags"
+	| "emmetPreferencesIntUnit"
+	| "emmetPreferencesOutputInlineBreak"
+	| "emmetPreferencesOutputReverseAttributes"
+	| "emmetPreferencesOutputSelfClosingStyle"
+	| "emmetPreferencesSassAfter"
+	| "emmetPreferencesSassBetween"
+	| "emmetPreferencesStylusAfter"
+	| "emmetPreferencesStylusBetween"
+	| "emmetShowAbbreviationSuggestions"
+	| "emmetShowExpandedAbbreviation"
+	| "emmetShowSuggestionsAsSnippets"
+	| "emmetSyntaxProfiles"
+	| "emmetTriggerExpansionOnTab"
+	| "emmetUseInlineCompletions"
+	| "emmetVariables"
+	| "format.enable"
+	| "format.indentSwitchCase"
+	| "format.insertSpaceAfterCommaDelimiter"
+	| "format.insertSpaceAfterConstructor"
+	| "format.insertSpaceAfterFunctionKeywordForAnonymousFunctions"
+	| "format.insertSpaceAfterKeywordsInControlFlowStatements"
+	| "format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces"
+	| "format.insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces"
+	| "format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBraces"
+	| "format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets"
+	| "format.insertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis"
+	| "format.insertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces"
+	| "format.insertSpaceAfterSemicolonInForStatements"
+	| "format.insertSpaceAfterTypeAssertion"
+	| "format.insertSpaceBeforeAndAfterBinaryOperators"
+	| "format.insertSpaceBeforeFunctionParenthesis"
+	| "format.placeOpenBraceOnNewLineForControlBlocks"
+	| "format.placeOpenBraceOnNewLineForFunctions"
+	| "format.semicolons"
+	| "format.semicolons.ignore"
+	| "format.semicolons.insert"
+	| "format.semicolons.remove"
+	| "github.copilot.badge.signUp"
+	| "github.copilot.badge.star"
+	| "github.copilot.badge.twitter"
+	| "github.copilot.badge.youtube"
+	| "github.copilot.chat.attachFile"
+	| "github.copilot.chat.attachSelection"
+	| "github.copilot.chat.completionContext.typescript.mode"
+	| "github.copilot.chat.copilotDebugCommand.enabled"
+	| "github.copilot.chat.languageContext.fix.typescript.enabled"
+	| "github.copilot.chat.languageContext.inline.typescript.enabled"
+	| "github.copilot.chat.languageContext.typescript.cacheTimeout"
+	| "github.copilot.chat.languageContext.typescript.enabled"
+	| "github.copilot.chat.languageContext.typescript.includeDocumentation"
+	| "github.copilot.chat.languageContext.typescript.items"
+	| "github.copilot.chat.languageContext.typescript7.enabled"
+	| "github.copilot.chat.tools.grepSearch.defaultMaxResults"
+	| "github.copilot.chat.tools.grepSearch.maxResultsCap"
+	| "github.copilot.chat.tools.grepSearch.outputFormat"
+	| "github.copilot.chat.tools.readFile.allowLineAdjustments"
+	| "github.copilot.command.applyReviewSuggestion"
+	| "github.copilot.command.applyReviewSuggestionAndNext"
+	| "github.copilot.command.applySuggestionWithCopilot"
+	| "github.copilot.command.buildRemoteWorkspaceIndex"
+	| "github.copilot.command.chat.copilotCLI.acceptDiff"
+	| "github.copilot.command.chat.copilotCLI.addFileReference"
+	| "github.copilot.command.chat.copilotCLI.addSelection"
+	| "github.copilot.command.chat.copilotCLI.rejectDiff"
+	| "github.copilot.command.checkoutPullRequestReroute.title"
+	| "github.copilot.command.chronicle.reindex"
+	| "github.copilot.command.clearMemories"
+	| "github.copilot.command.cli.newSession"
+	| "github.copilot.command.cli.newSessionToSide"
+	| "github.copilot.command.cli.openInCopilotCLI"
+	| "github.copilot.command.closeChatSessionPullRequest.title"
+	| "github.copilot.command.cloudSessions.clearCaches.title"
+	| "github.copilot.command.cloudSessions.createPullRequestForTask.title"
+	| "github.copilot.command.cloudSessions.openPullRequestForTask.title"
+	| "github.copilot.command.cloudSessions.openRepository.title"
+	| "github.copilot.command.codeReviewRun"
+	| "github.copilot.command.collectDiagnostics"
+	| "github.copilot.command.collectWorkspaceIndexDiagnostics"
+	| "github.copilot.command.compactConversation"
+	| "github.copilot.command.continueReviewInChat"
+	| "github.copilot.command.continueReviewInInlineChat"
+	| "github.copilot.command.deleteExternalIngestWorkspaceIndex"
+	| "github.copilot.command.discardAllReviewSuggestion"
+	| "github.copilot.command.discardReviewSuggestion"
+	| "github.copilot.command.discardReviewSuggestionAndNext"
+	| "github.copilot.command.explainTerminalLastCommand"
+	| "github.copilot.command.explainThis"
+	| "github.copilot.command.extensionState"
+	| "github.copilot.command.fixTestFailure"
+	| "github.copilot.command.fixThis"
+	| "github.copilot.command.generateConfiguration"
+	| "github.copilot.command.generateSTest"
+	| "github.copilot.command.generateThis"
+	| "github.copilot.command.gotoNextReviewSuggestion"
+	| "github.copilot.command.gotoPreviousReviewSuggestion"
+	| "github.copilot.command.helpfulReviewSuggestion"
+	| "github.copilot.command.inlineEdit.clearCache"
+	| "github.copilot.command.inlineEdit.reportNotebookNESIssue"
+	| "github.copilot.command.installPRExtension.title"
+	| "github.copilot.command.logTypeScriptContainers"
+	| "github.copilot.command.openCopilotAgentSessionsInBrowser"
+	| "github.copilot.command.openMemoryFolder"
+	| "github.copilot.command.openUserPreferences"
+	| "github.copilot.command.openWalkthrough"
+	| "github.copilot.command.rerunWithCopilotDebug"
+	| "github.copilot.command.resetCloudAgentWorkspaceConfirmations"
+	| "github.copilot.command.resetVirtualToolGroups"
+	| "github.copilot.command.reviewAndComment"
+	| "github.copilot.command.reviewChanges"
+	| "github.copilot.command.reviewFileChange"
+	| "github.copilot.command.reviewStagedChanges"
+	| "github.copilot.command.reviewUnstagedChanges"
+	| "github.copilot.command.sendChatFeedback"
+	| "github.copilot.command.sessionSync.deleteSessions"
+	| "github.copilot.command.showChatLogView"
+	| "github.copilot.command.showContextInspectorView"
+	| "github.copilot.command.showMemories"
+	| "github.copilot.command.showNotebookLog"
+	| "github.copilot.command.showOutputChannel"
+	| "github.copilot.command.togglePowerSaveBlocker"
+	| "github.copilot.command.triggerPermissiveSignIn"
+	| "github.copilot.command.unhelpfulReviewSuggestion"
+	| "github.copilot.command.validateNesRename"
+	| "github.copilot.completions.chat.enabled"
+	| "github.copilot.config.additionalReadAccessPaths"
+	| "github.copilot.config.agent.backgroundTodoAgent.enabled"
+	| "github.copilot.config.agent.currentEditorContext.enabled"
+	| "github.copilot.config.agent.largeToolResultsToDisk.enabled"
+	| "github.copilot.config.agent.largeToolResultsToDisk.thresholdBytes"
+	| "github.copilot.config.agent.longToolCallCachePreservation.enabled"
+	| "github.copilot.config.agent.longToolCallCachePreservation.maxProbes"
+	| "github.copilot.config.agent.omitFileAttachmentContents"
+	| "github.copilot.config.agent.temperature"
+	| "github.copilot.config.agentHistorySummarizationMode"
+	| "github.copilot.config.alternateGeminiModelFPrompt.enabled"
+	| "github.copilot.config.alternateGptPrompt.enabled"
+	| "github.copilot.config.anthropic.contextEditing.mode"
+	| "github.copilot.config.anthropic.promptCaching.extendedTtl"
+	| "github.copilot.config.anthropic.promptCaching.extendedTtlMessages"
+	| "github.copilot.config.anthropic.tools.websearch.allowedDomains"
+	| "github.copilot.config.anthropic.tools.websearch.blockedDomains"
+	| "github.copilot.config.anthropic.tools.websearch.enabled"
+	| "github.copilot.config.anthropic.tools.websearch.maxUses"
+	| "github.copilot.config.anthropic.tools.websearch.userLocation"
+	| "github.copilot.config.askAgent.additionalTools"
+	| "github.copilot.config.askAgent.model"
+	| "github.copilot.config.autoFix"
+	| "github.copilot.config.backgroundAgent.enabled"
+	| "github.copilot.config.backgroundAgent.enabled.deprecationMessage"
+	| "github.copilot.config.chat.agentDebugLog.fileLogging.enabled"
+	| "github.copilot.config.chat.agentDebugLog.fileLogging.flushIntervalMs"
+	| "github.copilot.config.chat.agentDebugLog.fileLogging.maxRetainedSessionLogs"
+	| "github.copilot.config.chat.agentDebugLog.fileLogging.maxSessionLogSizeMB"
+	| "github.copilot.config.chatCompletionsTokenParameter"
+	| "github.copilot.config.chatCompletionsTokenParameter.maxCompletionTokens"
+	| "github.copilot.config.chatCompletionsTokenParameter.maxTokens"
+	| "github.copilot.config.claudeOpus5Prompt.enabled"
+	| "github.copilot.config.claudeSonnet5Prompt.enabled"
+	| "github.copilot.config.cli.terminalLinks.enabled"
+	| "github.copilot.config.cloudAgent.enabled"
+	| "github.copilot.config.codeGeneration.instruction.file"
+	| "github.copilot.config.codeGeneration.instruction.text"
+	| "github.copilot.config.codeGeneration.instructions"
+	| "github.copilot.config.codeGeneration.instructions.deprecated"
+	| "github.copilot.config.codeGeneration.useInstructionFiles"
+	| "github.copilot.config.codesearch.agent.enabled"
+	| "github.copilot.config.codesearch.enabled"
+	| "github.copilot.config.commitMessageGeneration.instruction.file"
+	| "github.copilot.config.commitMessageGeneration.instruction.text"
+	| "github.copilot.config.commitMessageGeneration.instructions"
+	| "github.copilot.config.completionsFetcher"
+	| "github.copilot.config.customInstructionsInSystemMessage"
+	| "github.copilot.config.debug.overrideChatEngine"
+	| "github.copilot.config.debug.requestLogger.maxEntries"
+	| "github.copilot.config.debugTerminalCommandPatterns"
+	| "github.copilot.config.debugTerminalCommands"
+	| "github.copilot.config.editRecording.enabled"
+	| "github.copilot.config.edits.enabled"
+	| "github.copilot.config.editsNewNotebook.enabled"
+	| "github.copilot.config.enableAskAgent"
+	| "github.copilot.config.enableCodeActions"
+	| "github.copilot.config.enableReadFileV2"
+	| "github.copilot.config.enableUserPreferences"
+	| "github.copilot.config.executionSubagent.enabled"
+	| "github.copilot.config.executionSubagent.model"
+	| "github.copilot.config.executionSubagent.toolCallLimit"
+	| "github.copilot.config.executionSubagent.turnWisePrompting"
+	| "github.copilot.config.executionSubagent.useAgenticProxy"
+	| "github.copilot.config.experimental.testGeneration.instruction.file"
+	| "github.copilot.config.experimental.testGeneration.instruction.text"
+	| "github.copilot.config.exploreAgent.enabled"
+	| "github.copilot.config.exploreAgent.model"
+	| "github.copilot.config.feedback.onChange"
+	| "github.copilot.config.gemini35FlashReducedToolUsePrompt.enabled"
+	| "github.copilot.config.gemini3GetChangedFilesTool.enabled"
+	| "github.copilot.config.geminiFlashPromptAdditions.enabled"
+	| "github.copilot.config.getChangedFilesTool.enabled"
+	| "github.copilot.config.githubMcpServer.channel"
+	| "github.copilot.config.githubMcpServer.channel.insiders"
+	| "github.copilot.config.githubMcpServer.channel.stable"
+	| "github.copilot.config.githubMcpServer.enabled"
+	| "github.copilot.config.githubMcpServer.lockdown"
+	| "github.copilot.config.githubMcpServer.readonly"
+	| "github.copilot.config.githubMcpServer.toolsets"
+	| "github.copilot.config.gpt55GetChangedFilesTool.enabled"
+	| "github.copilot.config.gpt55ReadFileTool.enabled"
+	| "github.copilot.config.gpt56Verbosity.enabled"
+	| "github.copilot.config.gpt5AlternativePatch"
+	| "github.copilot.config.gpt5CodexAlternatePrompt"
+	| "github.copilot.config.imageUpload.enabled"
+	| "github.copilot.config.implementAgent.model"
+	| "github.copilot.config.inlineChat.enableThinking"
+	| "github.copilot.config.inlineEdits.chatSessionContextProvider.enabled"
+	| "github.copilot.config.inlineEdits.diagnosticsContextProvider.enabled"
+	| "github.copilot.config.inlineEdits.nextCursorPrediction.currentFileMaxTokens"
+	| "github.copilot.config.inlineEdits.renameSymbolSuggestions"
+	| "github.copilot.config.inlineEdits.triggerOnEditorChangeAfterSeconds"
+	| "github.copilot.config.inlineEdits.xtabProvider.modelConfiguration"
+	| "github.copilot.config.instantApply.shortContextLimit"
+	| "github.copilot.config.instantApply.shortContextModelName"
+	| "github.copilot.config.localIndex.enabled"
+	| "github.copilot.config.localWorkspaceRecording.enabled"
+	| "github.copilot.config.localeOverride"
+	| "github.copilot.config.modelCapabilityOverrides"
+	| "github.copilot.config.nesFetcher"
+	| "github.copilot.config.nextEditSuggestions.eagerness"
+	| "github.copilot.config.nextEditSuggestions.eagerness.auto"
+	| "github.copilot.config.nextEditSuggestions.eagerness.auto.label"
+	| "github.copilot.config.nextEditSuggestions.eagerness.high"
+	| "github.copilot.config.nextEditSuggestions.eagerness.high.label"
+	| "github.copilot.config.nextEditSuggestions.eagerness.low"
+	| "github.copilot.config.nextEditSuggestions.eagerness.low.label"
+	| "github.copilot.config.nextEditSuggestions.eagerness.medium"
+	| "github.copilot.config.nextEditSuggestions.eagerness.medium.label"
+	| "github.copilot.config.nextEditSuggestions.preferredModel"
+	| "github.copilot.config.notebook.alternativeFormat"
+	| "github.copilot.config.notebook.alternativeNESFormat.enabled"
+	| "github.copilot.config.notebook.enhancedNextEditSuggestions"
+	| "github.copilot.config.notebook.followCellExecution"
+	| "github.copilot.config.notebook.inlineEditAgent.enabled"
+	| "github.copilot.config.notebook.summaryExperimentEnabled"
+	| "github.copilot.config.notebook.variableFilteringEnabled"
+	| "github.copilot.config.omitBaseAgentInstructions"
+	| "github.copilot.config.organizationCustomAgents.enabled"
+	| "github.copilot.config.organizationInstructions.enabled"
+	| "github.copilot.config.planAgent.additionalTools"
+	| "github.copilot.config.projectLabels.chat"
+	| "github.copilot.config.projectLabels.expanded"
+	| "github.copilot.config.projectLabels.inline"
+	| "github.copilot.config.promptFileContextProvider.enabled"
+	| "github.copilot.config.pullRequestDescriptionGeneration.instruction.file"
+	| "github.copilot.config.pullRequestDescriptionGeneration.instruction.text"
+	| "github.copilot.config.pullRequestDescriptionGeneration.instructions"
+	| "github.copilot.config.rateLimitAutoSwitchToAuto"
+	| "github.copilot.config.recordVideoSkill.enabled"
+	| "github.copilot.config.renameSuggestions.triggerAutomatically"
+	| "github.copilot.config.responsesApi.promptCacheBreakpoint.enabled"
+	| "github.copilot.config.responsesApi.promptCacheKey.enabled"
+	| "github.copilot.config.responsesApiContextManagement.enabled"
+	| "github.copilot.config.review.intent"
+	| "github.copilot.config.reviewAgent.enabled"
+	| "github.copilot.config.reviewSelection.enabled"
+	| "github.copilot.config.reviewSelection.instruction.file"
+	| "github.copilot.config.reviewSelection.instruction.text"
+	| "github.copilot.config.reviewSelection.instructions"
+	| "github.copilot.config.scopeSelection"
+	| "github.copilot.config.searchSubagent.enabled"
+	| "github.copilot.config.searchSubagent.model"
+	| "github.copilot.config.searchSubagent.subagentSemanticSearchEnabled"
+	| "github.copilot.config.searchSubagent.thoroughnessEnabled"
+	| "github.copilot.config.searchSubagent.toolCallLimit"
+	| "github.copilot.config.searchSubagent.useAgenticProxy"
+	| "github.copilot.config.sessionSearch.cloudSync.enabled"
+	| "github.copilot.config.sessionSearch.cloudSync.excludeRepositories"
+	| "github.copilot.config.sessionSearch.enabled"
+	| "github.copilot.config.sessionSearch.localIndex.enabled"
+	| "github.copilot.config.setupTests.enabled"
+	| "github.copilot.config.skill.enabled"
+	| "github.copilot.config.summarizeAgentConversationHistory.enabled"
+	| "github.copilot.config.summarizeAgentConversationHistoryThreshold"
+	| "github.copilot.config.switchAgent.enabled"
+	| "github.copilot.config.terminalChatLocation"
+	| "github.copilot.config.terminalChatLocation.chatView"
+	| "github.copilot.config.terminalChatLocation.quickChat"
+	| "github.copilot.config.terminalChatLocation.terminal"
+	| "github.copilot.config.testGeneration.instructions"
+	| "github.copilot.config.testGeneration.instructions.deprecated"
+	| "github.copilot.config.thinkingInHistory"
+	| "github.copilot.config.tools.defaultToolsGrouped"
+	| "github.copilot.config.tools.viewImage.enabled"
+	| "github.copilot.config.updated53CodexPrompt.enabled"
+	| "github.copilot.config.useMessagesApi"
+	| "github.copilot.config.useResponsesApi"
+	| "github.copilot.config.useResponsesApiTruncation"
+	| "github.copilot.config.virtualTools.threshold"
+	| "github.copilot.config.workspace.codeSearchExternalIngest.enabled"
+	| "github.copilot.config.workspace.enableCodeSearch"
+	| "github.copilot.config.workspace.maxLocalIndexSize"
+	| "github.copilot.config.workspace.preferredEmbeddingsModel"
+	| "github.copilot.devcontainer.generateDevContainerConfig"
+	| "github.copilot.git.generateCommitMessage"
+	| "github.copilot.git.resolveMergeConflicts"
+	| "github.copilot.icon"
+	| "github.copilot.nextEditSuggestions.allowWhitespaceOnlyChanges"
+	| "github.copilot.nextEditSuggestions.enabled"
+	| "github.copilot.nextEditSuggestions.extendedRange"
+	| "github.copilot.nextEditSuggestions.fixes"
+	| "github.copilot.resetAutomaticCommandExecutionPrompt"
+	| "github.copilot.session.providerDescription.cloud"
+	| "github.copilot.submenu.copilot.label"
+	| "github.copilot.submenu.reviewComment.applyAndNext.label"
+	| "github.copilot.submenu.reviewComment.discard.label"
+	| "github.copilot.submenu.reviewComment.discardAndNext.label"
+	| "github.copilot.tools.createAndRunTask.description"
+	| "github.copilot.tools.createAndRunTask.name"
+	| "github.copilot.tools.createAndRunTask.userDescription"
+	| "github.copilot.tools.githubRepo.name"
+	| "github.copilot.tools.githubRepo.userDescription"
+	| "github.copilot.tools.githubTextSearch.name"
+	| "github.copilot.tools.githubTextSearch.userDescription"
+	| "github.copilot.tools.openEmptyFolder.name"
+	| "github.copilot.viewsWelcome.chatDisabled"
+	| "github.copilot.viewsWelcome.contactSupport"
+	| "github.copilot.viewsWelcome.debug"
+	| "github.copilot.viewsWelcome.enterprise"
+	| "github.copilot.viewsWelcome.gitHubLoginFailed"
+	| "github.copilot.viewsWelcome.individual.expired"
+	| "github.copilot.viewsWelcome.invalidToken"
+	| "github.copilot.viewsWelcome.offline"
+	| "github.copilot.viewsWelcome.rateLimited"
+	| "github.copilot.viewsWelcome.switchToReleaseChannel"
+	| "github.copilot.walkthrough.description"
+	| "github.copilot.walkthrough.edits.description"
+	| "github.copilot.walkthrough.edits.media.altText"
+	| "github.copilot.walkthrough.edits.title"
+	| "github.copilot.walkthrough.firstSuggest.description"
+	| "github.copilot.walkthrough.firstSuggest.media.altText"
+	| "github.copilot.walkthrough.firstSuggest.title"
+	| "github.copilot.walkthrough.inlineChatMac.description"
+	| "github.copilot.walkthrough.inlineChatMac.media.altText"
+	| "github.copilot.walkthrough.inlineChatMac.title"
+	| "github.copilot.walkthrough.inlineChatNotMac.description"
+	| "github.copilot.walkthrough.inlineChatNotMac.media.altText"
+	| "github.copilot.walkthrough.inlineChatNotMac.title"
+	| "github.copilot.walkthrough.panelChat.description"
+	| "github.copilot.walkthrough.panelChat.media.altText"
+	| "github.copilot.walkthrough.panelChat.title"
+	| "github.copilot.walkthrough.setup.noAction.description"
+	| "github.copilot.walkthrough.setup.signIn.description"
+	| "github.copilot.walkthrough.setup.signIn.title"
+	| "github.copilot.walkthrough.setup.signUp.description"
+	| "github.copilot.walkthrough.setup.signUp.title"
+	| "github.copilot.walkthrough.signIn.description"
+	| "github.copilot.walkthrough.signIn.media.altText"
+	| "github.copilot.walkthrough.signIn.title"
+	| "github.copilot.walkthrough.sparkle.description"
+	| "github.copilot.walkthrough.sparkle.media.altText"
+	| "github.copilot.walkthrough.sparkle.title"
+	| "github.copilot.walkthrough.title"
+	| "grunt.taskDefinition.args.description"
+	| "grunt.taskDefinition.file.description"
+	| "grunt.taskDefinition.type.description"
+	| "gulp.taskDefinition.file.description"
+	| "gulp.taskDefinition.type.description"
+	| "hcColorThemeLabel"
+	| "html.autoClosingTags"
+	| "html.autoCreateQuotes"
+	| "html.completion.attributeDefaultValue"
+	| "html.completion.attributeDefaultValue.doublequotes"
+	| "html.completion.attributeDefaultValue.empty"
+	| "html.completion.attributeDefaultValue.singlequotes"
+	| "html.customData.desc"
+	| "html.format.contentUnformatted.desc"
+	| "html.format.enable.desc"
+	| "html.format.extraLiners.desc"
+	| "html.format.indentHandlebars.desc"
+	| "html.format.indentInnerHtml.desc"
+	| "html.format.maxPreserveNewLines.desc"
+	| "html.format.preserveNewLines.desc"
+	| "html.format.templating.desc"
+	| "html.format.unformatted.desc"
+	| "html.format.unformattedContentDelimiter.desc"
+	| "html.format.wrapAttributes.alignedmultiple"
+	| "html.format.wrapAttributes.auto"
+	| "html.format.wrapAttributes.desc"
+	| "html.format.wrapAttributes.force"
+	| "html.format.wrapAttributes.forcealign"
+	| "html.format.wrapAttributes.forcemultiline"
+	| "html.format.wrapAttributes.preserve"
+	| "html.format.wrapAttributes.preservealigned"
+	| "html.format.wrapAttributesIndentSize.desc"
+	| "html.format.wrapLineLength.desc"
+	| "html.hover.documentation"
+	| "html.hover.references"
+	| "html.suggest.hideEndTagSuggestions.desc"
+	| "html.suggest.html5.desc"
+	| "html.trace.server.desc"
+	| "html.validate.scripts"
+	| "html.validate.styles"
+	| "inlayHints.parameterNames.all"
+	| "inlayHints.parameterNames.literals"
+	| "inlayHints.parameterNames.none"
+	| "ipynb.experimental.serialization"
+	| "ipynb.pasteImagesAsAttachments.enabled"
+	| "jake.taskDefinition.file.description"
+	| "jake.taskDefinition.type.description"
+	| "javascript.format.enable"
+	| "javascript.goToProjectConfig.title"
+	| "javascript.preferences.jsxAttributeCompletionStyle.auto"
+	| "javascript.preferences.organizeImports"
+	| "javascript.suggestionActions.enabled"
+	| "javascript.validate.enable"
+	| "json.clickToRetry"
+	| "json.colorDecorators.enable.deprecationMessage"
+	| "json.colorDecorators.enable.desc"
+	| "json.command.clearCache"
+	| "json.command.sort"
+	| "json.enableSchemaDownload.desc"
+	| "json.format.enable.desc"
+	| "json.format.keepLines.desc"
+	| "json.maxItemsComputed.desc"
+	| "json.maxItemsExceededInformation.desc"
+	| "json.schemaDownload.trustedDomains.desc"
+	| "json.schemaResolutionErrorMessage"
+	| "json.schemas.desc"
+	| "json.schemas.fileMatch.desc"
+	| "json.schemas.fileMatch.item.desc"
+	| "json.schemas.schema.desc"
+	| "json.schemas.url.desc"
+	| "json.tracing.desc"
+	| "json.validate.enable.desc"
+	| "json.workspaceTrust"
+	| "less.colorDecorators.enable.deprecationMessage"
+	| "less.completion.completePropertyWithSemicolon.desc"
+	| "less.completion.triggerPropertyValueCompletion.desc"
+	| "less.format.braceStyle.desc"
+	| "less.format.enable.desc"
+	| "less.format.maxPreserveNewLines.desc"
+	| "less.format.newlineBetweenRules.desc"
+	| "less.format.newlineBetweenSelectors.desc"
+	| "less.format.preserveNewLines.desc"
+	| "less.format.spaceAroundSelectorSeparator.desc"
+	| "less.hover.documentation"
+	| "less.hover.references"
+	| "less.lint.argumentsInColorFunction.desc"
+	| "less.lint.boxModel.desc"
+	| "less.lint.compatibleVendorPrefixes.desc"
+	| "less.lint.duplicateProperties.desc"
+	| "less.lint.emptyRules.desc"
+	| "less.lint.float.desc"
+	| "less.lint.fontFaceProperties.desc"
+	| "less.lint.hexColorLength.desc"
+	| "less.lint.idSelector.desc"
+	| "less.lint.ieHack.desc"
+	| "less.lint.importStatement.desc"
+	| "less.lint.important.desc"
+	| "less.lint.propertyIgnoredDueToDisplay.desc"
+	| "less.lint.universalSelector.desc"
+	| "less.lint.unknownAtRules.desc"
+	| "less.lint.unknownProperties.desc"
+	| "less.lint.unknownVendorSpecificProperties.desc"
+	| "less.lint.validProperties.desc"
+	| "less.lint.vendorPrefix.desc"
+	| "less.lint.zeroUnits.desc"
+	| "less.title"
+	| "less.validate.desc"
+	| "less.validate.title"
+	| "light2026ThemeLabel"
+	| "lightColorThemeLabel"
+	| "lightHcColorThemeLabel"
+	| "lightModernThemeLabel"
+	| "lightPlusColorThemeLabel"
+	| "markdown.copyImage.title"
+	| "markdown.editor.copyLinesDown.title"
+	| "markdown.editor.copyLinesUp.title"
+	| "markdown.editor.cursorDocumentEnd.title"
+	| "markdown.editor.cursorDocumentEndSelect.title"
+	| "markdown.editor.cursorDocumentStart.title"
+	| "markdown.editor.cursorDocumentStartSelect.title"
+	| "markdown.editor.cursorDown.title"
+	| "markdown.editor.cursorDownSelect.title"
+	| "markdown.editor.cursorLeft.title"
+	| "markdown.editor.cursorLeftSelect.title"
+	| "markdown.editor.cursorLogicalLineEnd.title"
+	| "markdown.editor.cursorLogicalLineEndSelect.title"
+	| "markdown.editor.cursorLogicalLineStart.title"
+	| "markdown.editor.cursorLogicalLineStartSelect.title"
+	| "markdown.editor.cursorRight.title"
+	| "markdown.editor.cursorRightSelect.title"
+	| "markdown.editor.cursorUp.title"
+	| "markdown.editor.cursorUpSelect.title"
+	| "markdown.editor.cursorVisualLineEnd.title"
+	| "markdown.editor.cursorVisualLineEndSelect.title"
+	| "markdown.editor.cursorVisualLineStart.title"
+	| "markdown.editor.cursorVisualLineStartSelect.title"
+	| "markdown.editor.cursorWordLeft.title"
+	| "markdown.editor.cursorWordLeftSelect.title"
+	| "markdown.editor.cursorWordRight.title"
+	| "markdown.editor.cursorWordRightSelect.title"
+	| "markdown.editor.deleteLeft.title"
+	| "markdown.editor.deleteLineLeft.title"
+	| "markdown.editor.deleteLineRight.title"
+	| "markdown.editor.deleteLines.title"
+	| "markdown.editor.deleteRight.title"
+	| "markdown.editor.deleteWordLeft.title"
+	| "markdown.editor.deleteWordRight.title"
+	| "markdown.editor.insertHardLineBreak.title"
+	| "markdown.editor.insertImageFromWorkspace"
+	| "markdown.editor.insertLinkFromWorkspace"
+	| "markdown.editor.insertParagraph.title"
+	| "markdown.editor.insertTab.title"
+	| "markdown.editor.insertTable.title"
+	| "markdown.editor.joinLines.title"
+	| "markdown.editor.moveLinesDown.title"
+	| "markdown.editor.moveLinesUp.title"
+	| "markdown.editor.openInsertMenu.title"
+	| "markdown.editor.outdent.title"
+	| "markdown.editor.redo.title"
+	| "markdown.editor.rename"
+	| "markdown.editor.resetZoom"
+	| "markdown.editor.selectAll.title"
+	| "markdown.editor.smartEnter.title"
+	| "markdown.editor.table.alignColumnCenter.title"
+	| "markdown.editor.table.alignColumnLeft.title"
+	| "markdown.editor.table.alignColumnNone.title"
+	| "markdown.editor.table.alignColumnRight.title"
+	| "markdown.editor.table.deleteColumn.title"
+	| "markdown.editor.table.deleteRow.title"
+	| "markdown.editor.table.insertColumnLeft.title"
+	| "markdown.editor.table.insertColumnRight.title"
+	| "markdown.editor.table.insertRowAbove.title"
+	| "markdown.editor.table.insertRowBelow.title"
+	| "markdown.editor.toggleBold.title"
+	| "markdown.editor.toggleInlineCode.title"
+	| "markdown.editor.toggleItalic.title"
+	| "markdown.editor.toggleLink.title"
+	| "markdown.editor.toggleLocked.title"
+	| "markdown.editor.toggleTabFocus.title"
+	| "markdown.editor.triggerSuggest"
+	| "markdown.editor.undo.title"
+	| "markdown.editor.zoomIn"
+	| "markdown.editor.zoomOut"
+	| "markdown.findAllFileReferences"
+	| "markdown.openFrontMatterSettings.title"
+	| "markdown.openImage.title"
+	| "markdown.preview.breaks.desc"
+	| "markdown.preview.doubleClickToSwitchToEditor.desc"
+	| "markdown.preview.fontFamily.desc"
+	| "markdown.preview.fontSize.desc"
+	| "markdown.preview.lineHeight.desc"
+	| "markdown.preview.linkify"
+	| "markdown.preview.markEditorSelection.desc"
+	| "markdown.preview.refresh.title"
+	| "markdown.preview.scrollEditorWithPreview.desc"
+	| "markdown.preview.scrollPreviewWithEditor.desc"
+	| "markdown.preview.title"
+	| "markdown.preview.toggleLock.title"
+	| "markdown.preview.typographer"
+	| "markdown.previewSide.title"
+	| "markdown.reopenAsPreview.title"
+	| "markdown.reopenAsSource.title"
+	| "markdown.server.log.desc"
+	| "markdown.showLockedPreviewToSide.title"
+	| "markdown.showPreviewSecuritySelector.title"
+	| "markdown.showSource.title"
+	| "markdown.styles.dec"
+	| "markdown.togglePreview.title"
+	| "markdown.trace.extension.desc"
+	| "markdown.trace.server.desc"
+	| "markdownAttachmentRenderer.displayName"
+	| "microsoft-authentication.implementation.description"
+	| "microsoft-authentication.implementation.enumDescriptions.msal"
+	| "microsoft-authentication.implementation.enumDescriptions.msal-no-broker"
+	| "microsoft-sovereign-cloud.customEnvironment.activeDirectoryEndpointUrl.description"
+	| "microsoft-sovereign-cloud.customEnvironment.activeDirectoryResourceId.description"
+	| "microsoft-sovereign-cloud.customEnvironment.description"
+	| "microsoft-sovereign-cloud.customEnvironment.managementEndpointUrl.description"
+	| "microsoft-sovereign-cloud.customEnvironment.name.description"
+	| "microsoft-sovereign-cloud.customEnvironment.portalUrl.description"
+	| "microsoft-sovereign-cloud.customEnvironment.resourceManagerEndpointUrl.description"
+	| "microsoft-sovereign-cloud.environment.description"
+	| "microsoft-sovereign-cloud.environment.enumDescriptions.AzureChinaCloud"
+	| "microsoft-sovereign-cloud.environment.enumDescriptions.AzureUSGovernment"
+	| "microsoft-sovereign-cloud.environment.enumDescriptions.custom"
+	| "minimalIconThemeLabel"
+	| "newUntitledIpynb.shortTitle"
+	| "newUntitledIpynb.title"
+	| "npm.parseError"
+	| "openCellOutput.title"
+	| "openIpynbInNotebookEditor.title"
+	| "reloadProjects.title"
+	| "scss.colorDecorators.enable.deprecationMessage"
+	| "scss.completion.completePropertyWithSemicolon.desc"
+	| "scss.completion.triggerPropertyValueCompletion.desc"
+	| "scss.format.braceStyle.desc"
+	| "scss.format.enable.desc"
+	| "scss.format.maxPreserveNewLines.desc"
+	| "scss.format.newlineBetweenRules.desc"
+	| "scss.format.newlineBetweenSelectors.desc"
+	| "scss.format.preserveNewLines.desc"
+	| "scss.format.spaceAroundSelectorSeparator.desc"
+	| "scss.hover.documentation"
+	| "scss.hover.references"
+	| "scss.lint.argumentsInColorFunction.desc"
+	| "scss.lint.boxModel.desc"
+	| "scss.lint.compatibleVendorPrefixes.desc"
+	| "scss.lint.duplicateProperties.desc"
+	| "scss.lint.emptyRules.desc"
+	| "scss.lint.float.desc"
+	| "scss.lint.fontFaceProperties.desc"
+	| "scss.lint.hexColorLength.desc"
+	| "scss.lint.idSelector.desc"
+	| "scss.lint.ieHack.desc"
+	| "scss.lint.importStatement.desc"
+	| "scss.lint.important.desc"
+	| "scss.lint.propertyIgnoredDueToDisplay.desc"
+	| "scss.lint.universalSelector.desc"
+	| "scss.lint.unknownAtRules.desc"
+	| "scss.lint.unknownProperties.desc"
+	| "scss.lint.unknownVendorSpecificProperties.desc"
+	| "scss.lint.validProperties.desc"
+	| "scss.lint.vendorPrefix.desc"
+	| "scss.lint.zeroUnits.desc"
+	| "scss.title"
+	| "scss.validate.desc"
+	| "scss.validate.title"
+	| "signIn"
+	| "signOut"
+	| "submenu.branch"
+	| "submenu.changes"
+	| "submenu.commit"
+	| "submenu.commit.amend"
+	| "submenu.commit.signoff"
+	| "submenu.explorer"
+	| "submenu.pullpush"
+	| "submenu.remotes"
+	| "submenu.stash"
+	| "submenu.tags"
+	| "submenu.worktrees"
+	| "taskDefinition.tsconfig.description"
+	| "taskdef.path"
+	| "taskdef.script"
+	| "terminal.integrated.suggest.clearCachedGlobals"
+	| "themeLabel"
+	| "toggle.auto.attach"
+	| "typescript.autoClosingTags"
+	| "typescript.check.npmIsInstalled"
+	| "typescript.check.npmIsInstalled.unifiedDeprecationMessage"
+	| "typescript.disableAutomaticTypeAcquisition"
+	| "typescript.disableAutomaticTypeAcquisition.unifiedDeprecationMessage"
+	| "typescript.enablePromptUseWorkspaceTsdk"
+	| "typescript.enablePromptUseWorkspaceTsdk.unifiedDeprecationMessage"
+	| "typescript.findAllFileReferences"
+	| "typescript.format.enable"
+	| "typescript.goToProjectConfig.title"
+	| "typescript.goToSourceDefinition"
+	| "typescript.locale"
+	| "typescript.locale.auto"
+	| "typescript.locale.unifiedDeprecationMessage"
+	| "typescript.npm"
+	| "typescript.npm.unifiedDeprecationMessage"
+	| "typescript.openTsServerLog.title"
+	| "typescript.preferences.autoImportFileExcludePatterns"
+	| "typescript.preferences.autoImportSpecifierExcludeRegexes"
+	| "typescript.preferences.importModuleSpecifier"
+	| "typescript.preferences.importModuleSpecifier.nonRelative"
+	| "typescript.preferences.importModuleSpecifier.projectRelative"
+	| "typescript.preferences.importModuleSpecifier.relative"
+	| "typescript.preferences.importModuleSpecifier.shortest"
+	| "typescript.preferences.importModuleSpecifierEnding"
+	| "typescript.preferences.importModuleSpecifierEnding.auto"
+	| "typescript.preferences.importModuleSpecifierEnding.index"
+	| "typescript.preferences.importModuleSpecifierEnding.js"
+	| "typescript.preferences.importModuleSpecifierEnding.label.js"
+	| "typescript.preferences.importModuleSpecifierEnding.minimal"
+	| "typescript.preferences.includePackageJsonAutoImports"
+	| "typescript.preferences.includePackageJsonAutoImports.auto"
+	| "typescript.preferences.includePackageJsonAutoImports.off"
+	| "typescript.preferences.includePackageJsonAutoImports.on"
+	| "typescript.preferences.jsxAttributeCompletionStyle"
+	| "typescript.preferences.jsxAttributeCompletionStyle.auto"
+	| "typescript.preferences.jsxAttributeCompletionStyle.braces"
+	| "typescript.preferences.jsxAttributeCompletionStyle.none"
+	| "typescript.preferences.organizeImports"
+	| "typescript.preferences.organizeImports.accentCollation"
+	| "typescript.preferences.organizeImports.caseFirst"
+	| "typescript.preferences.organizeImports.caseFirst.default"
+	| "typescript.preferences.organizeImports.caseFirst.lower"
+	| "typescript.preferences.organizeImports.caseFirst.upper"
+	| "typescript.preferences.organizeImports.caseSensitivity"
+	| "typescript.preferences.organizeImports.caseSensitivity.auto"
+	| "typescript.preferences.organizeImports.caseSensitivity.insensitive"
+	| "typescript.preferences.organizeImports.caseSensitivity.sensitive"
+	| "typescript.preferences.organizeImports.locale"
+	| "typescript.preferences.organizeImports.numericCollation"
+	| "typescript.preferences.organizeImports.typeOrder"
+	| "typescript.preferences.organizeImports.typeOrder.auto"
+	| "typescript.preferences.organizeImports.typeOrder.first"
+	| "typescript.preferences.organizeImports.typeOrder.inline"
+	| "typescript.preferences.organizeImports.typeOrder.last"
+	| "typescript.preferences.organizeImports.unicodeCollation"
+	| "typescript.preferences.organizeImports.unicodeCollation.ordinal"
+	| "typescript.preferences.organizeImports.unicodeCollation.unicode"
+	| "typescript.preferences.preferTypeOnlyAutoImports"
+	| "typescript.preferences.quoteStyle"
+	| "typescript.preferences.quoteStyle.auto"
+	| "typescript.preferences.quoteStyle.double"
+	| "typescript.preferences.quoteStyle.single"
+	| "typescript.preferences.renameMatchingJsxTags"
+	| "typescript.preferences.useAliasesForRenames"
+	| "typescript.problemMatchers.tsc.label"
+	| "typescript.problemMatchers.tscWatch.label"
+	| "typescript.problemMatchers.tsgo-watch.label"
+	| "typescript.removeUnusedImports"
+	| "typescript.reportStyleChecksAsWarnings"
+	| "typescript.restartTsServer"
+	| "typescript.selectTypeScriptVersion.title"
+	| "typescript.sortImports"
+	| "typescript.suggest.enabled"
+	| "typescript.suggestionActions.enabled"
+	| "typescript.tsc.autoDetect"
+	| "typescript.tsc.autoDetect.build"
+	| "typescript.tsc.autoDetect.off"
+	| "typescript.tsc.autoDetect.on"
+	| "typescript.tsc.autoDetect.unifiedDeprecationMessage"
+	| "typescript.tsc.autoDetect.watch"
+	| "typescript.tsdk.desc"
+	| "typescript.tsdk.unifiedDeprecationMessage"
+	| "typescript.tsserver.enableTracing"
+	| "typescript.tsserver.enableTracing.unifiedDeprecationMessage"
+	| "typescript.tsserver.log"
+	| "typescript.tsserver.log.unifiedDeprecationMessage"
+	| "typescript.tsserver.pluginPaths"
+	| "typescript.tsserver.pluginPaths.item"
+	| "typescript.tsserver.pluginPaths.unifiedDeprecationMessage"
+	| "typescript.tsserver.trace"
+	| "typescript.updateImportsOnFileMove.enabled"
+	| "typescript.updateImportsOnFileMove.enabled.always"
+	| "typescript.updateImportsOnFileMove.enabled.never"
+	| "typescript.updateImportsOnFileMove.enabled.prompt"
+	| "typescript.useTsgo"
+	| "typescript.useTsgo.unifiedDeprecationMessage"
+	| "typescript.validate.enable"
+	| "typescript.workspaceSymbols.excludeLibrarySymbols"
+	| "typescript.workspaceSymbols.scope"
+	| "typescript.workspaceSymbols.scope.allOpenProjects"
+	| "typescript.workspaceSymbols.scope.currentProject"
+	| "view.name"
+	| "view.title"
+	| "view.workbench.cloneRepository"
+	| "view.workbench.learnMore"
+	| "view.workbench.scm.closedRepositories"
+	| "view.workbench.scm.closedRepository"
+	| "view.workbench.scm.disabled"
+	| "view.workbench.scm.empty"
+	| "view.workbench.scm.emptyWorkspace"
+	| "view.workbench.scm.folder"
+	| "view.workbench.scm.missing"
+	| "view.workbench.scm.missing.linux"
+	| "view.workbench.scm.missing.mac"
+	| "view.workbench.scm.missing.windows"
+	| "view.workbench.scm.openingLocation"
+	| "view.workbench.scm.repositoriesInParentFolders"
+	| "view.workbench.scm.repositoryInParentFolders"
+	| "view.workbench.scm.scanFolderForRepositories"
+	| "view.workbench.scm.scanWorkspaceForRepositories"
+	| "view.workbench.scm.unsafeRepositories"
+	| "view.workbench.scm.unsafeRepository"
+	| "view.workbench.scm.workspace"
+	| "virtualWorkspaces"
+	| "walkthroughs.nodejsWelcome.debugJsFile.altText"
+	| "walkthroughs.nodejsWelcome.debugJsFile.description"
+	| "walkthroughs.nodejsWelcome.debugJsFile.title"
+	| "walkthroughs.nodejsWelcome.description"
+	| "walkthroughs.nodejsWelcome.downloadNode.forLinux.description"
+	| "walkthroughs.nodejsWelcome.downloadNode.forLinux.title"
+	| "walkthroughs.nodejsWelcome.downloadNode.forMacOrWindows.description"
+	| "walkthroughs.nodejsWelcome.downloadNode.forMacOrWindows.title"
+	| "walkthroughs.nodejsWelcome.learnMoreAboutJs.altText"
+	| "walkthroughs.nodejsWelcome.learnMoreAboutJs.description"
+	| "walkthroughs.nodejsWelcome.learnMoreAboutJs.title"
+	| "walkthroughs.nodejsWelcome.makeJsFile.description"
+	| "walkthroughs.nodejsWelcome.makeJsFile.title"
+	| "walkthroughs.nodejsWelcome.title"
+	| "welcome.publishFolder"
+	| "welcome.publishWorkspaceFolder"
+	| "workspaceTrust";
+
+/** Every distinct message key across the pinned extension bundles, sorted. */
+export const PACKAGE_NLS_KEYS: readonly PackageNLSKey[] = [
+	"addCellOutputToChat.title",
+	"category",
+	"cleanInvalidImageAttachment.title",
+	"cmd.category.references",
+	"cmd.references-view.clear",
+	"cmd.references-view.clearHistory",
+	"cmd.references-view.copy",
+	"cmd.references-view.copyAll",
+	"cmd.references-view.copyPath",
+	"cmd.references-view.findImplementations",
+	"cmd.references-view.findReferences",
+	"cmd.references-view.next",
+	"cmd.references-view.pickFromHistory",
+	"cmd.references-view.prev",
+	"cmd.references-view.refind",
+	"cmd.references-view.refresh",
+	"cmd.references-view.removeCallItem",
+	"cmd.references-view.removeReferenceItem",
+	"cmd.references-view.removeTypeItem",
+	"cmd.references-view.showCallHierarchy",
+	"cmd.references-view.showIncomingCalls",
+	"cmd.references-view.showOutgoingCalls",
+	"cmd.references-view.showSubtypes",
+	"cmd.references-view.showSupertypes",
+	"cmd.references-view.showTypeHierarchy",
+	"colorThemeLabel",
+	"colors.added",
+	"colors.blameEditorDecoration",
+	"colors.conflict",
+	"colors.deleted",
+	"colors.ignored",
+	"colors.incomingAdded",
+	"colors.incomingDeleted",
+	"colors.incomingModified",
+	"colors.incomingRenamed",
+	"colors.modified",
+	"colors.renamed",
+	"colors.stageDeleted",
+	"colors.stageModified",
+	"colors.submodule",
+	"colors.untracked",
+	"command.accept.all-both",
+	"command.accept.all-current",
+	"command.accept.all-incoming",
+	"command.accept.both",
+	"command.accept.current",
+	"command.accept.incoming",
+	"command.accept.selection",
+	"command.addRemote",
+	"command.api.getRemoteSources",
+	"command.api.getRepositories",
+	"command.api.getRepositoryState",
+	"command.artifactCopyBranchName",
+	"command.artifactCopyCommitHash",
+	"command.artifactCopyStashName",
+	"command.artifactCopyTagName",
+	"command.artifactCopyWorktreePath",
+	"command.balanceIn",
+	"command.balanceOut",
+	"command.blameToggleEditorDecoration",
+	"command.blameToggleStatusBarItem",
+	"command.branch",
+	"command.branchFrom",
+	"command.category",
+	"command.checkout",
+	"command.checkoutDetached",
+	"command.cherryPick",
+	"command.cherryPickAbort",
+	"command.clean",
+	"command.cleanAll",
+	"command.cleanAllTracked",
+	"command.cleanAllUntracked",
+	"command.clone",
+	"command.cloneRecursive",
+	"command.close",
+	"command.closeAllDiffEditors",
+	"command.closeAllUnmodifiedEditors",
+	"command.closeOtherRepositories",
+	"command.commit",
+	"command.commitAll",
+	"command.commitAllAmend",
+	"command.commitAllAmendNoVerify",
+	"command.commitAllNoVerify",
+	"command.commitAllSigned",
+	"command.commitAllSignedNoVerify",
+	"command.commitAmend",
+	"command.commitAmendNoVerify",
+	"command.commitEmpty",
+	"command.commitEmptyNoVerify",
+	"command.commitMessageAccept",
+	"command.commitMessageDiscard",
+	"command.commitNoVerify",
+	"command.commitSigned",
+	"command.commitSignedNoVerify",
+	"command.commitStaged",
+	"command.commitStagedAmend",
+	"command.commitStagedAmendNoVerify",
+	"command.commitStagedNoVerify",
+	"command.commitStagedSigned",
+	"command.commitStagedSignedNoVerify",
+	"command.compare",
+	"command.compareWithWorkspace",
+	"command.continueInLocalClone",
+	"command.continueInLocalClone.qualifiedName",
+	"command.copySource.title",
+	"command.copyVscodeDevLink",
+	"command.createFrom",
+	"command.createPullRequest",
+	"command.createTag",
+	"command.createWorktree",
+	"command.debug",
+	"command.decrementNumberByOne",
+	"command.decrementNumberByOneTenth",
+	"command.decrementNumberByTen",
+	"command.delete",
+	"command.deleteBranch",
+	"command.deleteRef",
+	"command.deleteRemoteBranch",
+	"command.deleteRemoteTag",
+	"command.deleteTag",
+	"command.deleteWorktree",
+	"command.deleteWorktree2",
+	"command.evaluateMathExpression",
+	"command.fetch",
+	"command.fetchAll",
+	"command.fetchPrune",
+	"command.find",
+	"command.findNext",
+	"command.findPrevious",
+	"command.git.acceptMerge",
+	"command.git.openMergeEditor",
+	"command.git.runGitMerge",
+	"command.git.runGitMergeDiff3",
+	"command.goToPage",
+	"command.goToSection",
+	"command.graphCheckout",
+	"command.graphCheckoutDetached",
+	"command.graphCherryPick",
+	"command.graphCompareRef",
+	"command.graphCompareWithMergeBase",
+	"command.graphCompareWithRemote",
+	"command.graphDeleteBranch",
+	"command.graphDeleteTag",
+	"command.ignore",
+	"command.incrementNumberByOne",
+	"command.incrementNumberByOneTenth",
+	"command.incrementNumberByTen",
+	"command.init",
+	"command.manageUnsafeRepositories",
+	"command.matchTag",
+	"command.merge",
+	"command.merge2",
+	"command.mergeAbort",
+	"command.mergeLines",
+	"command.migrateWorktreeChanges",
+	"command.next",
+	"command.nextEditPoint",
+	"command.openAllChanges",
+	"command.openChange",
+	"command.openFile",
+	"command.openHEADFile",
+	"command.openInEditor.title",
+	"command.openOnGitHub",
+	"command.openOnVscodeDev",
+	"command.openPullRequest",
+	"command.openRepositoriesInParentFolders",
+	"command.openRepository",
+	"command.openScript",
+	"command.openWorktree",
+	"command.openWorktreeInNewWindow",
+	"command.packageManager",
+	"command.prevEditPoint",
+	"command.previous",
+	"command.publish",
+	"command.pull",
+	"command.pullFrom",
+	"command.pullRebase",
+	"command.push",
+	"command.pushFollowTags",
+	"command.pushFollowTagsForce",
+	"command.pushForce",
+	"command.pushTags",
+	"command.pushTo",
+	"command.pushToForce",
+	"command.rebase",
+	"command.rebase2",
+	"command.rebaseAbort",
+	"command.reflectCSSValue",
+	"command.refresh",
+	"command.removeRemote",
+	"command.removeTag",
+	"command.rename",
+	"command.renameBranch",
+	"command.reopenClosedRepositories",
+	"command.resetPanZoom.title",
+	"command.restart",
+	"command.restoreCommitTemplate",
+	"command.revealFileInOS.linux",
+	"command.revealFileInOS.mac",
+	"command.revealFileInOS.windows",
+	"command.revealInExplorer",
+	"command.revertChange",
+	"command.revertSelectedRanges",
+	"command.run",
+	"command.runInstall",
+	"command.runScriptFromFolder",
+	"command.runSelectedScript",
+	"command.selectNextItem",
+	"command.selectPrevItem",
+	"command.selectZoom",
+	"command.showEmmetCommands",
+	"command.showLog",
+	"command.showOutput",
+	"command.splitJoinTag",
+	"command.stage",
+	"command.stageAll",
+	"command.stageAllMerge",
+	"command.stageAllTracked",
+	"command.stageAllUntracked",
+	"command.stageBlock",
+	"command.stageChange",
+	"command.stageSelectedRanges",
+	"command.stageSelection",
+	"command.stash",
+	"command.stashApply",
+	"command.stashApplyEditor",
+	"command.stashApplyLatest",
+	"command.stashDrop",
+	"command.stashDropAll",
+	"command.stashDropEditor",
+	"command.stashIncludeUntracked",
+	"command.stashPop",
+	"command.stashPopEditor",
+	"command.stashPopLatest",
+	"command.stashStaged",
+	"command.stashView",
+	"command.stashView2",
+	"command.sync",
+	"command.syncRebase",
+	"command.timelineCompareWithSelected",
+	"command.timelineCopyCommitId",
+	"command.timelineCopyCommitMessage",
+	"command.timelineOpenDiff",
+	"command.timelineSelectForCompare",
+	"command.toggleComment",
+	"command.undoCommit",
+	"command.unstage",
+	"command.unstageAll",
+	"command.unstageChange",
+	"command.unstageSelectedRanges",
+	"command.untrustValidationExecutable",
+	"command.updateImageSize",
+	"command.updateTag",
+	"command.viewChanges",
+	"command.viewCommit",
+	"command.viewStagedChanges",
+	"command.viewUntrackedChanges",
+	"command.wrapWithAbbreviation",
+	"command.zoomIn",
+	"command.zoomOut",
+	"commands.categroy.php",
+	"config.addAICoAuthor",
+	"config.addAICoAuthor.all",
+	"config.addAICoAuthor.chatAndAgent",
+	"config.addAICoAuthor.off",
+	"config.allowForcePush",
+	"config.allowNoVerifyCommit",
+	"config.alwaysShowStagedChangesResourceGroup",
+	"config.alwaysSignOff",
+	"config.autoNavigateNextConflictEnabled",
+	"config.autoRepositoryDetection",
+	"config.autoRepositoryDetection.false",
+	"config.autoRepositoryDetection.openEditors",
+	"config.autoRepositoryDetection.subFolders",
+	"config.autoRepositoryDetection.true",
+	"config.autoStash",
+	"config.autofetch",
+	"config.autofetchPeriod",
+	"config.autorefresh",
+	"config.blameEditorDecoration.disableHover",
+	"config.blameEditorDecoration.enabled",
+	"config.blameEditorDecoration.template",
+	"config.blameIgnoreWhitespace",
+	"config.blameStatusBarItem.enabled",
+	"config.blameStatusBarItem.template",
+	"config.branchPrefix",
+	"config.branchProtection",
+	"config.branchProtectionPrompt",
+	"config.branchProtectionPrompt.alwaysCommit",
+	"config.branchProtectionPrompt.alwaysCommitToNewBranch",
+	"config.branchProtectionPrompt.alwaysPrompt",
+	"config.branchRandomNameDictionary",
+	"config.branchRandomNameDictionary.adjectives",
+	"config.branchRandomNameDictionary.animals",
+	"config.branchRandomNameDictionary.colors",
+	"config.branchRandomNameDictionary.numbers",
+	"config.branchRandomNameEnable",
+	"config.branchSortOrder",
+	"config.branchValidationRegex",
+	"config.branchWhitespaceChar",
+	"config.checkoutType",
+	"config.checkoutType.local",
+	"config.checkoutType.remote",
+	"config.checkoutType.tags",
+	"config.closeDiffOnOperation",
+	"config.codeLensEnabled",
+	"config.commandsToLog",
+	"config.commitShortHashLength",
+	"config.confirmCommittedDelete",
+	"config.confirmEmptyCommits",
+	"config.confirmForcePush",
+	"config.confirmNoVerifyCommit",
+	"config.confirmSync",
+	"config.countBadge",
+	"config.countBadge.all",
+	"config.countBadge.off",
+	"config.countBadge.tracked",
+	"config.decorations.enabled",
+	"config.decoratorsEnabled",
+	"config.defaultBranchName",
+	"config.defaultCloneDirectory",
+	"config.detectSubmodules",
+	"config.detectSubmodulesLimit",
+	"config.detectWorktrees",
+	"config.detectWorktreesLimit",
+	"config.diagnosticsCommitHook.enabled",
+	"config.diagnosticsCommitHook.sources",
+	"config.diffViewPosition",
+	"config.diffViewPosition.below",
+	"config.diffViewPosition.beside",
+	"config.diffViewPosition.current",
+	"config.discardAllScope",
+	"config.discardUntrackedChangesToTrash",
+	"config.enableCommitSigning",
+	"config.enableSmartCommit",
+	"config.enableStatusBarSync",
+	"config.enabled",
+	"config.experimental.installGuide",
+	"config.fetchOnPull",
+	"config.followTagsWhenSync",
+	"config.gitAuthentication",
+	"config.gitProtocol",
+	"config.github-authentication.preferDeviceCodeFlow.description",
+	"config.github-authentication.useElectronFetch.description",
+	"config.github-enterprise.title",
+	"config.github-enterprise.uri.deprecation",
+	"config.github-enterprise.uri.description",
+	"config.github-enterprise.uris.description",
+	"config.grunt.autoDetect",
+	"config.gulp.autoDetect",
+	"config.ignoreLegacyWarning",
+	"config.ignoreLimitWarning",
+	"config.ignoreMissingGitWarning",
+	"config.ignoreRebaseWarning",
+	"config.ignoreSubmodules",
+	"config.ignoreWindowsGit27Warning",
+	"config.ignoredRepositories",
+	"config.inputValidation",
+	"config.inputValidationLength",
+	"config.inputValidationSubjectLength",
+	"config.jake.autoDetect",
+	"config.markdown-mermaid.controls.show.always",
+	"config.markdown-mermaid.controls.show.description",
+	"config.markdown-mermaid.controls.show.never",
+	"config.markdown-mermaid.controls.show.onHoverOrFocus",
+	"config.markdown-mermaid.darkModeTheme.description",
+	"config.markdown-mermaid.interactiveEditing.enabled.description",
+	"config.markdown-mermaid.languages.description",
+	"config.markdown-mermaid.lightModeTheme.description",
+	"config.markdown-mermaid.maxHeight.markdownDescription",
+	"config.markdown-mermaid.maxTextSize.description",
+	"config.markdown-mermaid.mouseNavigation.enabled.alt",
+	"config.markdown-mermaid.mouseNavigation.enabled.always",
+	"config.markdown-mermaid.mouseNavigation.enabled.description",
+	"config.markdown-mermaid.mouseNavigation.enabled.never",
+	"config.markdown-mermaid.resizable.description",
+	"config.markdown-mermaid.theme.base.description",
+	"config.markdown-mermaid.theme.dark.description",
+	"config.markdown-mermaid.theme.default.description",
+	"config.markdown-mermaid.theme.forest.description",
+	"config.markdown-mermaid.theme.neutral.description",
+	"config.markdown-mermaid.theme.vscode.description",
+	"config.markdown.math.enabled",
+	"config.markdown.math.macros",
+	"config.mergeEditor",
+	"config.npm.autoDetect",
+	"config.npm.enableRunFromFolder",
+	"config.npm.exclude",
+	"config.npm.fetchOnlinePackageInfo",
+	"config.npm.packageManager",
+	"config.npm.packageManager.auto",
+	"config.npm.packageManager.bun",
+	"config.npm.packageManager.npm",
+	"config.npm.packageManager.pnpm",
+	"config.npm.packageManager.yarn",
+	"config.npm.runSilent",
+	"config.npm.scriptExplorerAction",
+	"config.npm.scriptExplorerExclude",
+	"config.npm.scriptHover",
+	"config.npm.scriptRunner",
+	"config.npm.scriptRunner.auto",
+	"config.npm.scriptRunner.bun",
+	"config.npm.scriptRunner.node",
+	"config.npm.scriptRunner.npm",
+	"config.npm.scriptRunner.pnpm",
+	"config.npm.scriptRunner.vp",
+	"config.npm.scriptRunner.yarn",
+	"config.openAfterClone",
+	"config.openAfterClone.always",
+	"config.openAfterClone.alwaysNewWindow",
+	"config.openAfterClone.prompt",
+	"config.openAfterClone.whenNoFolderOpen",
+	"config.openDiffOnClick",
+	"config.openRepositoryInParentFolders",
+	"config.openRepositoryInParentFolders.always",
+	"config.openRepositoryInParentFolders.never",
+	"config.openRepositoryInParentFolders.prompt",
+	"config.optimisticUpdate",
+	"config.path",
+	"config.postCommitCommand",
+	"config.postCommitCommand.none",
+	"config.postCommitCommand.push",
+	"config.postCommitCommand.sync",
+	"config.promptToSaveFilesBeforeCommit",
+	"config.promptToSaveFilesBeforeCommit.always",
+	"config.promptToSaveFilesBeforeCommit.never",
+	"config.promptToSaveFilesBeforeCommit.staged",
+	"config.promptToSaveFilesBeforeStash",
+	"config.promptToSaveFilesBeforeStash.always",
+	"config.promptToSaveFilesBeforeStash.never",
+	"config.promptToSaveFilesBeforeStash.staged",
+	"config.pruneOnFetch",
+	"config.publishBeforeContinueOn",
+	"config.publishBeforeContinueOn.always",
+	"config.publishBeforeContinueOn.never",
+	"config.publishBeforeContinueOn.prompt",
+	"config.pullBeforeCheckout",
+	"config.pullTags",
+	"config.rebaseWhenSync",
+	"config.references.preferredLocation",
+	"config.references.preferredLocation.peek",
+	"config.references.preferredLocation.view",
+	"config.rememberPostCommitCommand",
+	"config.replaceTagsWhenPull",
+	"config.repositoryScanIgnoredFolders",
+	"config.repositoryScanMaxDepth",
+	"config.requireGitUserConfig",
+	"config.scanRepositories",
+	"config.showActionButton",
+	"config.showActionButton.commit",
+	"config.showActionButton.publish",
+	"config.showActionButton.sync",
+	"config.showAvatar",
+	"config.showCommitInput",
+	"config.showInlineOpenFileAction",
+	"config.showProgress",
+	"config.showPushSuccessNotification",
+	"config.showReferenceDetails",
+	"config.similarityThreshold",
+	"config.smartCommitChanges",
+	"config.smartCommitChanges.all",
+	"config.smartCommitChanges.tracked",
+	"config.statusLimit",
+	"config.suggestSmartCommit",
+	"config.supportCancellation",
+	"config.terminalAuthentication",
+	"config.terminalGitEditor",
+	"config.timeline.date",
+	"config.timeline.date.authored",
+	"config.timeline.date.committed",
+	"config.timeline.showAuthor",
+	"config.timeline.showUncommitted",
+	"config.title",
+	"config.untrackedChanges",
+	"config.untrackedChanges.hidden",
+	"config.untrackedChanges.mixed",
+	"config.untrackedChanges.separate",
+	"config.useCommitInputAsStashMessage",
+	"config.useEditorAsCommitInput",
+	"config.useForcePushIfIncludes",
+	"config.useForcePushWithLease",
+	"config.useIntegratedAskPass",
+	"config.verboseCommit",
+	"config.worktreeIncludeFiles",
+	"config.worktreeSymlinkFolders",
+	"configuration.advanced",
+	"configuration.autoClosingTags.enabled.unifiedDeprecationMessage",
+	"configuration.automaticTypeAcquisition.enabled",
+	"configuration.codeLens",
+	"configuration.copyIntoWorkspace.mediaFiles",
+	"configuration.copyIntoWorkspace.never",
+	"configuration.editor",
+	"configuration.focusLockIndicator.enabled.description",
+	"configuration.format",
+	"configuration.format.enable.unifiedDeprecationMessage",
+	"configuration.format.indentSwitchCase.unifiedDeprecationMessage",
+	"configuration.format.insertSpaceAfterCommaDelimiter.unifiedDeprecationMessage",
+	"configuration.format.insertSpaceAfterConstructor.unifiedDeprecationMessage",
+	"configuration.format.insertSpaceAfterFunctionKeywordForAnonymousFunctions.unifiedDeprecationMessage",
+	"configuration.format.insertSpaceAfterKeywordsInControlFlowStatements.unifiedDeprecationMessage",
+	"configuration.format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces.unifiedDeprecationMessage",
+	"configuration.format.insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces.unifiedDeprecationMessage",
+	"configuration.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBraces.unifiedDeprecationMessage",
+	"configuration.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets.unifiedDeprecationMessage",
+	"configuration.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis.unifiedDeprecationMessage",
+	"configuration.format.insertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces.unifiedDeprecationMessage",
+	"configuration.format.insertSpaceAfterSemicolonInForStatements.unifiedDeprecationMessage",
+	"configuration.format.insertSpaceAfterTypeAssertion.unifiedDeprecationMessage",
+	"configuration.format.insertSpaceBeforeAndAfterBinaryOperators.unifiedDeprecationMessage",
+	"configuration.format.insertSpaceBeforeFunctionParenthesis.unifiedDeprecationMessage",
+	"configuration.format.placeOpenBraceOnNewLineForControlBlocks.unifiedDeprecationMessage",
+	"configuration.format.placeOpenBraceOnNewLineForFunctions.unifiedDeprecationMessage",
+	"configuration.format.semicolons.unifiedDeprecationMessage",
+	"configuration.hover.maximumLength",
+	"configuration.implementationsCodeLens.enabled",
+	"configuration.implementationsCodeLens.enabled.unifiedDeprecationMessage",
+	"configuration.implementationsCodeLens.showOnAllClassMethods",
+	"configuration.implementationsCodeLens.showOnAllClassMethods.unifiedDeprecationMessage",
+	"configuration.implementationsCodeLens.showOnInterfaceMethods",
+	"configuration.implementationsCodeLens.showOnInterfaceMethods.unifiedDeprecationMessage",
+	"configuration.implicitProjectConfig",
+	"configuration.implicitProjectConfig.checkJs",
+	"configuration.implicitProjectConfig.experimentalDecorators",
+	"configuration.implicitProjectConfig.module",
+	"configuration.implicitProjectConfig.strict",
+	"configuration.implicitProjectConfig.strictFunctionTypes",
+	"configuration.implicitProjectConfig.strictNullChecks",
+	"configuration.implicitProjectConfig.target",
+	"configuration.inlayHints",
+	"configuration.inlayHints.enumMemberValues.enabled",
+	"configuration.inlayHints.enumMemberValues.enabled.unifiedDeprecationMessage",
+	"configuration.inlayHints.functionLikeReturnTypes.enabled",
+	"configuration.inlayHints.functionLikeReturnTypes.enabled.unifiedDeprecationMessage",
+	"configuration.inlayHints.parameterNames.enabled",
+	"configuration.inlayHints.parameterNames.enabled.unifiedDeprecationMessage",
+	"configuration.inlayHints.parameterNames.suppressWhenArgumentMatchesName",
+	"configuration.inlayHints.parameterNames.suppressWhenArgumentMatchesName.unifiedDeprecationMessage",
+	"configuration.inlayHints.parameterTypes.enabled",
+	"configuration.inlayHints.parameterTypes.enabled.unifiedDeprecationMessage",
+	"configuration.inlayHints.propertyDeclarationTypes.enabled",
+	"configuration.inlayHints.propertyDeclarationTypes.enabled.unifiedDeprecationMessage",
+	"configuration.inlayHints.variableTypes.enabled",
+	"configuration.inlayHints.variableTypes.enabled.unifiedDeprecationMessage",
+	"configuration.inlayHints.variableTypes.suppressWhenTypeMatchesName",
+	"configuration.inlayHints.variableTypes.suppressWhenTypeMatchesName.unifiedDeprecationMessage",
+	"configuration.languageFeatures",
+	"configuration.markdown.copyFiles.destination",
+	"configuration.markdown.copyFiles.overwriteBehavior",
+	"configuration.markdown.copyFiles.overwriteBehavior.nameIncrementally",
+	"configuration.markdown.copyFiles.overwriteBehavior.overwrite",
+	"configuration.markdown.editor.drop.copyIntoWorkspace",
+	"configuration.markdown.editor.drop.enabled",
+	"configuration.markdown.editor.drop.enabled.always",
+	"configuration.markdown.editor.drop.enabled.never",
+	"configuration.markdown.editor.drop.enabled.smart",
+	"configuration.markdown.editor.filePaste.audioSnippet",
+	"configuration.markdown.editor.filePaste.copyIntoWorkspace",
+	"configuration.markdown.editor.filePaste.enabled",
+	"configuration.markdown.editor.filePaste.enabled.always",
+	"configuration.markdown.editor.filePaste.enabled.never",
+	"configuration.markdown.editor.filePaste.enabled.smart",
+	"configuration.markdown.editor.filePaste.videoSnippet",
+	"configuration.markdown.editor.highlightActiveBlock",
+	"configuration.markdown.editor.initialMode",
+	"configuration.markdown.editor.initialMode.edit",
+	"configuration.markdown.editor.initialMode.read",
+	"configuration.markdown.editor.insertActions.enabled",
+	"configuration.markdown.editor.pasteUrlAsFormattedLink.enabled",
+	"configuration.markdown.editor.quickSuggestions",
+	"configuration.markdown.editor.renderWhitespace",
+	"configuration.markdown.editor.updateLinksOnPaste.enabled",
+	"configuration.markdown.editor.zoom",
+	"configuration.markdown.experimental.richLinks.enabled",
+	"configuration.markdown.links.openLocation.beside",
+	"configuration.markdown.links.openLocation.currentGroup",
+	"configuration.markdown.links.openLocation.description",
+	"configuration.markdown.occurrencesHighlight.enabled",
+	"configuration.markdown.preferredMdPathExtensionStyle",
+	"configuration.markdown.preferredMdPathExtensionStyle.auto",
+	"configuration.markdown.preferredMdPathExtensionStyle.includeExtension",
+	"configuration.markdown.preferredMdPathExtensionStyle.removeExtension",
+	"configuration.markdown.preview.frontMatter.codeBlock",
+	"configuration.markdown.preview.frontMatter.description",
+	"configuration.markdown.preview.frontMatter.hide",
+	"configuration.markdown.preview.frontMatter.table",
+	"configuration.markdown.preview.openMarkdownLinks.description",
+	"configuration.markdown.preview.openMarkdownLinks.inEditor",
+	"configuration.markdown.preview.openMarkdownLinks.inPreview",
+	"configuration.markdown.suggest.paths.enabled.description",
+	"configuration.markdown.suggest.paths.includeWorkspaceHeaderCompletions",
+	"configuration.markdown.suggest.paths.includeWorkspaceHeaderCompletions.never",
+	"configuration.markdown.suggest.paths.includeWorkspaceHeaderCompletions.onDoubleHash",
+	"configuration.markdown.suggest.paths.includeWorkspaceHeaderCompletions.onSingleOrDoubleHash",
+	"configuration.markdown.updateLinksOnFileMove.enableForDirectories",
+	"configuration.markdown.updateLinksOnFileMove.enabled",
+	"configuration.markdown.updateLinksOnFileMove.enabled.always",
+	"configuration.markdown.updateLinksOnFileMove.enabled.never",
+	"configuration.markdown.updateLinksOnFileMove.enabled.prompt",
+	"configuration.markdown.updateLinksOnFileMove.include",
+	"configuration.markdown.updateLinksOnFileMove.include.property",
+	"configuration.markdown.validate.duplicateLinkDefinitions.description",
+	"configuration.markdown.validate.enabled.description",
+	"configuration.markdown.validate.fileLinks.enabled.description",
+	"configuration.markdown.validate.fileLinks.markdownFragmentLinks.description",
+	"configuration.markdown.validate.fragmentLinks.enabled.description",
+	"configuration.markdown.validate.ignoredLinks.description",
+	"configuration.markdown.validate.referenceLinks.enabled.description",
+	"configuration.markdown.validate.unusedLinkDefinitions.description",
+	"configuration.pasteUrlAsFormattedLink.always",
+	"configuration.pasteUrlAsFormattedLink.never",
+	"configuration.pasteUrlAsFormattedLink.smart",
+	"configuration.pasteUrlAsFormattedLink.smartWithSelection",
+	"configuration.preferGoToSourceDefinition",
+	"configuration.preferGoToSourceDefinition.unifiedDeprecationMessage",
+	"configuration.preferences",
+	"configuration.preferences.autoImportFileExcludePatterns.unifiedDeprecationMessage",
+	"configuration.preferences.autoImportSpecifierExcludeRegexes.unifiedDeprecationMessage",
+	"configuration.preferences.importModuleSpecifier.unifiedDeprecationMessage",
+	"configuration.preferences.importModuleSpecifierEnding.unifiedDeprecationMessage",
+	"configuration.preferences.includePackageJsonAutoImports.unifiedDeprecationMessage",
+	"configuration.preferences.jsxAttributeCompletionStyle.auto",
+	"configuration.preferences.jsxAttributeCompletionStyle.unifiedDeprecationMessage",
+	"configuration.preferences.organizeImports.unifiedDeprecationMessage",
+	"configuration.preferences.preferTypeOnlyAutoImports.unifiedDeprecationMessage",
+	"configuration.preferences.quoteStyle.unifiedDeprecationMessage",
+	"configuration.preferences.renameMatchingJsxTags.unifiedDeprecationMessage",
+	"configuration.preferences.useAliasesForRenames.unifiedDeprecationMessage",
+	"configuration.preview",
+	"configuration.referencesCodeLens.enabled",
+	"configuration.referencesCodeLens.enabled.unifiedDeprecationMessage",
+	"configuration.referencesCodeLens.showOnAllFunctions",
+	"configuration.referencesCodeLens.showOnAllFunctions.unifiedDeprecationMessage",
+	"configuration.reportStyleChecksAsWarnings.unifiedDeprecationMessage",
+	"configuration.serverAdvanced",
+	"configuration.suggest",
+	"configuration.suggest.autoImports",
+	"configuration.suggest.autoImports.unifiedDeprecationMessage",
+	"configuration.suggest.basic",
+	"configuration.suggest.classMemberSnippets.enabled",
+	"configuration.suggest.classMemberSnippets.enabled.unifiedDeprecationMessage",
+	"configuration.suggest.completeFunctionCalls",
+	"configuration.suggest.completeFunctionCalls.unifiedDeprecationMessage",
+	"configuration.suggest.completeJSDocs.unifiedDeprecationMessage",
+	"configuration.suggest.enabled.unifiedDeprecationMessage",
+	"configuration.suggest.includeAutomaticOptionalChainCompletions",
+	"configuration.suggest.includeAutomaticOptionalChainCompletions.unifiedDeprecationMessage",
+	"configuration.suggest.includeCompletionsForImportStatements",
+	"configuration.suggest.includeCompletionsForImportStatements.unifiedDeprecationMessage",
+	"configuration.suggest.jsdoc.enabled",
+	"configuration.suggest.jsdoc.generateReturns",
+	"configuration.suggest.jsdoc.generateReturns.unifiedDeprecationMessage",
+	"configuration.suggest.names",
+	"configuration.suggest.names.unifiedDeprecationMessage",
+	"configuration.suggest.objectLiteralMethodSnippets.enabled",
+	"configuration.suggest.objectLiteralMethodSnippets.enabled.unifiedDeprecationMessage",
+	"configuration.suggest.paths",
+	"configuration.suggest.paths.unifiedDeprecationMessage",
+	"configuration.suggestionActions.enabled",
+	"configuration.suggestionActions.enabled.unifiedDeprecationMessage",
+	"configuration.title",
+	"configuration.tsserver.diagnosticDir",
+	"configuration.tsserver.experimental.enableProjectDiagnostics",
+	"configuration.tsserver.experimental.enableProjectDiagnostics.unifiedDeprecationMessage",
+	"configuration.tsserver.heapProfile",
+	"configuration.tsserver.heapProfile.dir",
+	"configuration.tsserver.heapProfile.enabled",
+	"configuration.tsserver.heapProfile.interval",
+	"configuration.tsserver.heapSnapshot",
+	"configuration.tsserver.maxMemory",
+	"configuration.tsserver.maxTsServerMemory",
+	"configuration.tsserver.maxTsServerMemory.unifiedDeprecationMessage",
+	"configuration.tsserver.nodePath",
+	"configuration.tsserver.nodePath.unifiedDeprecationMessage",
+	"configuration.tsserver.useSeparateSyntaxServer",
+	"configuration.tsserver.useSyntaxServer",
+	"configuration.tsserver.useSyntaxServer.always",
+	"configuration.tsserver.useSyntaxServer.auto",
+	"configuration.tsserver.useSyntaxServer.never",
+	"configuration.tsserver.useSyntaxServer.unifiedDeprecationMessage",
+	"configuration.tsserver.useVsCodeWatcher",
+	"configuration.tsserver.watchOptions",
+	"configuration.tsserver.watchOptions.fallbackPolling",
+	"configuration.tsserver.watchOptions.fallbackPolling.dynamicPriorityPolling ",
+	"configuration.tsserver.watchOptions.fallbackPolling.fixedPollingInterval",
+	"configuration.tsserver.watchOptions.fallbackPolling.priorityPollingInterval",
+	"configuration.tsserver.watchOptions.synchronousWatchDirectory",
+	"configuration.tsserver.watchOptions.unifiedDeprecationMessage",
+	"configuration.tsserver.watchOptions.vscode",
+	"configuration.tsserver.watchOptions.watchDirectory",
+	"configuration.tsserver.watchOptions.watchDirectory.dynamicPriorityPolling",
+	"configuration.tsserver.watchOptions.watchDirectory.fixedChunkSizePolling",
+	"configuration.tsserver.watchOptions.watchDirectory.fixedPollingInterval",
+	"configuration.tsserver.watchOptions.watchDirectory.useFsEvents",
+	"configuration.tsserver.watchOptions.watchFile",
+	"configuration.tsserver.watchOptions.watchFile.dynamicPriorityPolling",
+	"configuration.tsserver.watchOptions.watchFile.fixedChunkSizePolling",
+	"configuration.tsserver.watchOptions.watchFile.fixedPollingInterval",
+	"configuration.tsserver.watchOptions.watchFile.priorityPollingInterval",
+	"configuration.tsserver.watchOptions.watchFile.useFsEvents",
+	"configuration.tsserver.watchOptions.watchFile.useFsEventsOnParentDirectory",
+	"configuration.tsserver.web.projectWideIntellisense.enabled",
+	"configuration.tsserver.web.projectWideIntellisense.enabled.unifiedDeprecationMessage",
+	"configuration.tsserver.web.projectWideIntellisense.suppressSemanticErrors",
+	"configuration.tsserver.web.projectWideIntellisense.suppressSemanticErrors.unifiedDeprecationMessage",
+	"configuration.tsserver.web.typeAcquisition.enabled",
+	"configuration.tsserver.web.typeAcquisition.enabled.unifiedDeprecationMessage",
+	"configuration.updateImportsOnFileMove.enabled.unifiedDeprecationMessage",
+	"configuration.updateImportsOnPaste",
+	"configuration.updateImportsOnPaste.enabled.unifiedDeprecationMessage",
+	"configuration.validate.enable",
+	"configuration.validate.enable.unifiedDeprecationMessage",
+	"configuration.validate.executablePath",
+	"configuration.validate.run",
+	"configuration.validation",
+	"configuration.workspaceSymbols.excludeLibrarySymbols.unifiedDeprecationMessage",
+	"configuration.workspaceSymbols.scope.unifiedDeprecationMessage",
+	"container.title",
+	"copilot.agent.compact.description",
+	"copilot.agent.description",
+	"copilot.codebase.tool.description",
+	"copilot.description",
+	"copilot.edits.description",
+	"copilot.terminal.description",
+	"copilot.terminal.explain.description",
+	"copilot.terminal.explain.sampleRequest",
+	"copilot.terminal.sampleRequest",
+	"copilot.terminalPanel.description",
+	"copilot.title",
+	"copilot.toolSet.editing.description",
+	"copilot.toolSet.read.description",
+	"copilot.toolSet.search.description",
+	"copilot.toolSet.web.description",
+	"copilot.tools.applyPatch.description",
+	"copilot.tools.applyPatch.name",
+	"copilot.tools.changes.description",
+	"copilot.tools.createDirectory.description",
+	"copilot.tools.createDirectory.name",
+	"copilot.tools.createFile.description",
+	"copilot.tools.createFile.name",
+	"copilot.tools.editNotebook.description",
+	"copilot.tools.editNotebook.name",
+	"copilot.tools.editNotebook.userDescription",
+	"copilot.tools.errors.description",
+	"copilot.tools.executionSubagent.description",
+	"copilot.tools.executionSubagent.name",
+	"copilot.tools.fetchWebPage.description",
+	"copilot.tools.fetchWebPage.name",
+	"copilot.tools.findFiles.name",
+	"copilot.tools.findFiles.userDescription",
+	"copilot.tools.findTestFiles.description",
+	"copilot.tools.findTestFiles.name",
+	"copilot.tools.findTextInFiles.name",
+	"copilot.tools.findTextInFiles.userDescription",
+	"copilot.tools.getChangedFiles.name",
+	"copilot.tools.getErrors.name",
+	"copilot.tools.getNotebookCellOutput.description",
+	"copilot.tools.getNotebookCellOutput.name",
+	"copilot.tools.getTaskOutput.name",
+	"copilot.tools.getVSCodeAPI.name",
+	"copilot.tools.insertEdit.name",
+	"copilot.tools.listDirectory.name",
+	"copilot.tools.listDirectory.userDescription",
+	"copilot.tools.memory.description",
+	"copilot.tools.memory.name",
+	"copilot.tools.multiReplaceString.name",
+	"copilot.tools.newJupyterNotebook.description",
+	"copilot.tools.readFile.name",
+	"copilot.tools.readFile.userDescription",
+	"copilot.tools.readProjectStructure.name",
+	"copilot.tools.replaceString.name",
+	"copilot.tools.runNotebookCell.description",
+	"copilot.tools.runNotebookCell.name",
+	"copilot.tools.runSubagent.description",
+	"copilot.tools.runSubagent.name",
+	"copilot.tools.searchCodebase.name",
+	"copilot.tools.searchSubagent.description",
+	"copilot.tools.searchSubagent.name",
+	"copilot.tools.searchWorkspaceSymbols.name",
+	"copilot.tools.skill.description",
+	"copilot.tools.skill.name",
+	"copilot.tools.switchAgent.description",
+	"copilot.tools.switchAgent.name",
+	"copilot.tools.viewImage.name",
+	"copilot.tools.viewImage.userDescription",
+	"copilot.vscode.api.description",
+	"copilot.vscode.api.sampleRequest",
+	"copilot.vscode.description",
+	"copilot.vscode.sampleRequest",
+	"copilot.vscode.search.description",
+	"copilot.vscode.search.sampleRequest",
+	"copilot.vscode.setupTests.description",
+	"copilot.vscode.setupTests.sampleRequest",
+	"copilot.vscode.tool.description",
+	"copilot.workspace.edit.description",
+	"copilot.workspace.edit.inline.description",
+	"copilot.workspace.explain.description",
+	"copilot.workspace.fix.description",
+	"copilot.workspace.fix.sampleRequest",
+	"copilot.workspace.generate.description",
+	"copilot.workspace.newNotebook.description",
+	"copilot.workspace.newNotebook.sampleRequest",
+	"copilot.workspace.review.description",
+	"copilot.workspace.semanticSearch.description",
+	"copilot.workspace.semanticSearch.sampleRequest",
+	"copilot.workspace.tests.description",
+	"copilot.workspaceSymbols.tool.description",
+	"copyCellOutput.title",
+	"css.colorDecorators.enable.deprecationMessage",
+	"css.completion.completePropertyWithSemicolon.desc",
+	"css.completion.triggerPropertyValueCompletion.desc",
+	"css.customData.desc",
+	"css.format.braceStyle.desc",
+	"css.format.enable.desc",
+	"css.format.maxPreserveNewLines.desc",
+	"css.format.newlineBetweenRules.desc",
+	"css.format.newlineBetweenSelectors.desc",
+	"css.format.preserveNewLines.desc",
+	"css.format.spaceAroundSelectorSeparator.desc",
+	"css.hover.documentation",
+	"css.hover.references",
+	"css.lint.argumentsInColorFunction.desc",
+	"css.lint.boxModel.desc",
+	"css.lint.compatibleVendorPrefixes.desc",
+	"css.lint.duplicateProperties.desc",
+	"css.lint.emptyRules.desc",
+	"css.lint.float.desc",
+	"css.lint.fontFaceProperties.desc",
+	"css.lint.hexColorLength.desc",
+	"css.lint.idSelector.desc",
+	"css.lint.ieHack.desc",
+	"css.lint.importStatement.desc",
+	"css.lint.important.desc",
+	"css.lint.propertyIgnoredDueToDisplay.desc",
+	"css.lint.universalSelector.desc",
+	"css.lint.unknownAtRules.desc",
+	"css.lint.unknownProperties.desc",
+	"css.lint.unknownVendorSpecificProperties.desc",
+	"css.lint.validProperties.desc",
+	"css.lint.vendorPrefix.desc",
+	"css.lint.zeroUnits.desc",
+	"css.title",
+	"css.trace.server.desc",
+	"css.validate.desc",
+	"css.validate.title",
+	"customEditor.accessibilityHelpContent",
+	"dark2026ThemeLabel",
+	"darkColorThemeLabel",
+	"darkModernThemeLabel",
+	"darkPlusColorThemeLabel",
+	"debug.server.ready.action.debugWithChrome.description",
+	"debug.server.ready.action.description",
+	"debug.server.ready.action.openExternally.description",
+	"debug.server.ready.action.openIntegratedBrowser.description",
+	"debug.server.ready.action.startDebugging.description",
+	"debug.server.ready.debugConfig.description",
+	"debug.server.ready.debugConfigName.description",
+	"debug.server.ready.killOnServerStop.description",
+	"debug.server.ready.pattern.description",
+	"debug.server.ready.serverReadyAction.description",
+	"debug.server.ready.uriFormat.description",
+	"debug.server.ready.webRoot.description",
+	"description",
+	"displayName",
+	"emmetExclude",
+	"emmetExtensionsPath",
+	"emmetExtensionsPathItem",
+	"emmetIncludeLanguages",
+	"emmetOptimizeStylesheetParsing",
+	"emmetPreferences",
+	"emmetPreferencesAllowCompactBoolean",
+	"emmetPreferencesBemElementSeparator",
+	"emmetPreferencesBemModifierSeparator",
+	"emmetPreferencesCssAfter",
+	"emmetPreferencesCssBetween",
+	"emmetPreferencesCssColorShort",
+	"emmetPreferencesCssFuzzySearchMinScore",
+	"emmetPreferencesCssMozProperties",
+	"emmetPreferencesCssMsProperties",
+	"emmetPreferencesCssOProperties",
+	"emmetPreferencesCssWebkitProperties",
+	"emmetPreferencesFilterCommentAfter",
+	"emmetPreferencesFilterCommentBefore",
+	"emmetPreferencesFilterCommentTrigger",
+	"emmetPreferencesFloatUnit",
+	"emmetPreferencesFormatForceIndentTags",
+	"emmetPreferencesFormatNoIndentTags",
+	"emmetPreferencesIntUnit",
+	"emmetPreferencesOutputInlineBreak",
+	"emmetPreferencesOutputReverseAttributes",
+	"emmetPreferencesOutputSelfClosingStyle",
+	"emmetPreferencesSassAfter",
+	"emmetPreferencesSassBetween",
+	"emmetPreferencesStylusAfter",
+	"emmetPreferencesStylusBetween",
+	"emmetShowAbbreviationSuggestions",
+	"emmetShowExpandedAbbreviation",
+	"emmetShowSuggestionsAsSnippets",
+	"emmetSyntaxProfiles",
+	"emmetTriggerExpansionOnTab",
+	"emmetUseInlineCompletions",
+	"emmetVariables",
+	"format.enable",
+	"format.indentSwitchCase",
+	"format.insertSpaceAfterCommaDelimiter",
+	"format.insertSpaceAfterConstructor",
+	"format.insertSpaceAfterFunctionKeywordForAnonymousFunctions",
+	"format.insertSpaceAfterKeywordsInControlFlowStatements",
+	"format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces",
+	"format.insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces",
+	"format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBraces",
+	"format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets",
+	"format.insertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis",
+	"format.insertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces",
+	"format.insertSpaceAfterSemicolonInForStatements",
+	"format.insertSpaceAfterTypeAssertion",
+	"format.insertSpaceBeforeAndAfterBinaryOperators",
+	"format.insertSpaceBeforeFunctionParenthesis",
+	"format.placeOpenBraceOnNewLineForControlBlocks",
+	"format.placeOpenBraceOnNewLineForFunctions",
+	"format.semicolons",
+	"format.semicolons.ignore",
+	"format.semicolons.insert",
+	"format.semicolons.remove",
+	"github.copilot.badge.signUp",
+	"github.copilot.badge.star",
+	"github.copilot.badge.twitter",
+	"github.copilot.badge.youtube",
+	"github.copilot.chat.attachFile",
+	"github.copilot.chat.attachSelection",
+	"github.copilot.chat.completionContext.typescript.mode",
+	"github.copilot.chat.copilotDebugCommand.enabled",
+	"github.copilot.chat.languageContext.fix.typescript.enabled",
+	"github.copilot.chat.languageContext.inline.typescript.enabled",
+	"github.copilot.chat.languageContext.typescript.cacheTimeout",
+	"github.copilot.chat.languageContext.typescript.enabled",
+	"github.copilot.chat.languageContext.typescript.includeDocumentation",
+	"github.copilot.chat.languageContext.typescript.items",
+	"github.copilot.chat.languageContext.typescript7.enabled",
+	"github.copilot.chat.tools.grepSearch.defaultMaxResults",
+	"github.copilot.chat.tools.grepSearch.maxResultsCap",
+	"github.copilot.chat.tools.grepSearch.outputFormat",
+	"github.copilot.chat.tools.readFile.allowLineAdjustments",
+	"github.copilot.command.applyReviewSuggestion",
+	"github.copilot.command.applyReviewSuggestionAndNext",
+	"github.copilot.command.applySuggestionWithCopilot",
+	"github.copilot.command.buildRemoteWorkspaceIndex",
+	"github.copilot.command.chat.copilotCLI.acceptDiff",
+	"github.copilot.command.chat.copilotCLI.addFileReference",
+	"github.copilot.command.chat.copilotCLI.addSelection",
+	"github.copilot.command.chat.copilotCLI.rejectDiff",
+	"github.copilot.command.checkoutPullRequestReroute.title",
+	"github.copilot.command.chronicle.reindex",
+	"github.copilot.command.clearMemories",
+	"github.copilot.command.cli.newSession",
+	"github.copilot.command.cli.newSessionToSide",
+	"github.copilot.command.cli.openInCopilotCLI",
+	"github.copilot.command.closeChatSessionPullRequest.title",
+	"github.copilot.command.cloudSessions.clearCaches.title",
+	"github.copilot.command.cloudSessions.createPullRequestForTask.title",
+	"github.copilot.command.cloudSessions.openPullRequestForTask.title",
+	"github.copilot.command.cloudSessions.openRepository.title",
+	"github.copilot.command.codeReviewRun",
+	"github.copilot.command.collectDiagnostics",
+	"github.copilot.command.collectWorkspaceIndexDiagnostics",
+	"github.copilot.command.compactConversation",
+	"github.copilot.command.continueReviewInChat",
+	"github.copilot.command.continueReviewInInlineChat",
+	"github.copilot.command.deleteExternalIngestWorkspaceIndex",
+	"github.copilot.command.discardAllReviewSuggestion",
+	"github.copilot.command.discardReviewSuggestion",
+	"github.copilot.command.discardReviewSuggestionAndNext",
+	"github.copilot.command.explainTerminalLastCommand",
+	"github.copilot.command.explainThis",
+	"github.copilot.command.extensionState",
+	"github.copilot.command.fixTestFailure",
+	"github.copilot.command.fixThis",
+	"github.copilot.command.generateConfiguration",
+	"github.copilot.command.generateSTest",
+	"github.copilot.command.generateThis",
+	"github.copilot.command.gotoNextReviewSuggestion",
+	"github.copilot.command.gotoPreviousReviewSuggestion",
+	"github.copilot.command.helpfulReviewSuggestion",
+	"github.copilot.command.inlineEdit.clearCache",
+	"github.copilot.command.inlineEdit.reportNotebookNESIssue",
+	"github.copilot.command.installPRExtension.title",
+	"github.copilot.command.logTypeScriptContainers",
+	"github.copilot.command.openCopilotAgentSessionsInBrowser",
+	"github.copilot.command.openMemoryFolder",
+	"github.copilot.command.openUserPreferences",
+	"github.copilot.command.openWalkthrough",
+	"github.copilot.command.rerunWithCopilotDebug",
+	"github.copilot.command.resetCloudAgentWorkspaceConfirmations",
+	"github.copilot.command.resetVirtualToolGroups",
+	"github.copilot.command.reviewAndComment",
+	"github.copilot.command.reviewChanges",
+	"github.copilot.command.reviewFileChange",
+	"github.copilot.command.reviewStagedChanges",
+	"github.copilot.command.reviewUnstagedChanges",
+	"github.copilot.command.sendChatFeedback",
+	"github.copilot.command.sessionSync.deleteSessions",
+	"github.copilot.command.showChatLogView",
+	"github.copilot.command.showContextInspectorView",
+	"github.copilot.command.showMemories",
+	"github.copilot.command.showNotebookLog",
+	"github.copilot.command.showOutputChannel",
+	"github.copilot.command.togglePowerSaveBlocker",
+	"github.copilot.command.triggerPermissiveSignIn",
+	"github.copilot.command.unhelpfulReviewSuggestion",
+	"github.copilot.command.validateNesRename",
+	"github.copilot.completions.chat.enabled",
+	"github.copilot.config.additionalReadAccessPaths",
+	"github.copilot.config.agent.backgroundTodoAgent.enabled",
+	"github.copilot.config.agent.currentEditorContext.enabled",
+	"github.copilot.config.agent.largeToolResultsToDisk.enabled",
+	"github.copilot.config.agent.largeToolResultsToDisk.thresholdBytes",
+	"github.copilot.config.agent.longToolCallCachePreservation.enabled",
+	"github.copilot.config.agent.longToolCallCachePreservation.maxProbes",
+	"github.copilot.config.agent.omitFileAttachmentContents",
+	"github.copilot.config.agent.temperature",
+	"github.copilot.config.agentHistorySummarizationMode",
+	"github.copilot.config.alternateGeminiModelFPrompt.enabled",
+	"github.copilot.config.alternateGptPrompt.enabled",
+	"github.copilot.config.anthropic.contextEditing.mode",
+	"github.copilot.config.anthropic.promptCaching.extendedTtl",
+	"github.copilot.config.anthropic.promptCaching.extendedTtlMessages",
+	"github.copilot.config.anthropic.tools.websearch.allowedDomains",
+	"github.copilot.config.anthropic.tools.websearch.blockedDomains",
+	"github.copilot.config.anthropic.tools.websearch.enabled",
+	"github.copilot.config.anthropic.tools.websearch.maxUses",
+	"github.copilot.config.anthropic.tools.websearch.userLocation",
+	"github.copilot.config.askAgent.additionalTools",
+	"github.copilot.config.askAgent.model",
+	"github.copilot.config.autoFix",
+	"github.copilot.config.backgroundAgent.enabled",
+	"github.copilot.config.backgroundAgent.enabled.deprecationMessage",
+	"github.copilot.config.chat.agentDebugLog.fileLogging.enabled",
+	"github.copilot.config.chat.agentDebugLog.fileLogging.flushIntervalMs",
+	"github.copilot.config.chat.agentDebugLog.fileLogging.maxRetainedSessionLogs",
+	"github.copilot.config.chat.agentDebugLog.fileLogging.maxSessionLogSizeMB",
+	"github.copilot.config.chatCompletionsTokenParameter",
+	"github.copilot.config.chatCompletionsTokenParameter.maxCompletionTokens",
+	"github.copilot.config.chatCompletionsTokenParameter.maxTokens",
+	"github.copilot.config.claudeOpus5Prompt.enabled",
+	"github.copilot.config.claudeSonnet5Prompt.enabled",
+	"github.copilot.config.cli.terminalLinks.enabled",
+	"github.copilot.config.cloudAgent.enabled",
+	"github.copilot.config.codeGeneration.instruction.file",
+	"github.copilot.config.codeGeneration.instruction.text",
+	"github.copilot.config.codeGeneration.instructions",
+	"github.copilot.config.codeGeneration.instructions.deprecated",
+	"github.copilot.config.codeGeneration.useInstructionFiles",
+	"github.copilot.config.codesearch.agent.enabled",
+	"github.copilot.config.codesearch.enabled",
+	"github.copilot.config.commitMessageGeneration.instruction.file",
+	"github.copilot.config.commitMessageGeneration.instruction.text",
+	"github.copilot.config.commitMessageGeneration.instructions",
+	"github.copilot.config.completionsFetcher",
+	"github.copilot.config.customInstructionsInSystemMessage",
+	"github.copilot.config.debug.overrideChatEngine",
+	"github.copilot.config.debug.requestLogger.maxEntries",
+	"github.copilot.config.debugTerminalCommandPatterns",
+	"github.copilot.config.debugTerminalCommands",
+	"github.copilot.config.editRecording.enabled",
+	"github.copilot.config.edits.enabled",
+	"github.copilot.config.editsNewNotebook.enabled",
+	"github.copilot.config.enableAskAgent",
+	"github.copilot.config.enableCodeActions",
+	"github.copilot.config.enableReadFileV2",
+	"github.copilot.config.enableUserPreferences",
+	"github.copilot.config.executionSubagent.enabled",
+	"github.copilot.config.executionSubagent.model",
+	"github.copilot.config.executionSubagent.toolCallLimit",
+	"github.copilot.config.executionSubagent.turnWisePrompting",
+	"github.copilot.config.executionSubagent.useAgenticProxy",
+	"github.copilot.config.experimental.testGeneration.instruction.file",
+	"github.copilot.config.experimental.testGeneration.instruction.text",
+	"github.copilot.config.exploreAgent.enabled",
+	"github.copilot.config.exploreAgent.model",
+	"github.copilot.config.feedback.onChange",
+	"github.copilot.config.gemini35FlashReducedToolUsePrompt.enabled",
+	"github.copilot.config.gemini3GetChangedFilesTool.enabled",
+	"github.copilot.config.geminiFlashPromptAdditions.enabled",
+	"github.copilot.config.getChangedFilesTool.enabled",
+	"github.copilot.config.githubMcpServer.channel",
+	"github.copilot.config.githubMcpServer.channel.insiders",
+	"github.copilot.config.githubMcpServer.channel.stable",
+	"github.copilot.config.githubMcpServer.enabled",
+	"github.copilot.config.githubMcpServer.lockdown",
+	"github.copilot.config.githubMcpServer.readonly",
+	"github.copilot.config.githubMcpServer.toolsets",
+	"github.copilot.config.gpt55GetChangedFilesTool.enabled",
+	"github.copilot.config.gpt55ReadFileTool.enabled",
+	"github.copilot.config.gpt56Verbosity.enabled",
+	"github.copilot.config.gpt5AlternativePatch",
+	"github.copilot.config.gpt5CodexAlternatePrompt",
+	"github.copilot.config.imageUpload.enabled",
+	"github.copilot.config.implementAgent.model",
+	"github.copilot.config.inlineChat.enableThinking",
+	"github.copilot.config.inlineEdits.chatSessionContextProvider.enabled",
+	"github.copilot.config.inlineEdits.diagnosticsContextProvider.enabled",
+	"github.copilot.config.inlineEdits.nextCursorPrediction.currentFileMaxTokens",
+	"github.copilot.config.inlineEdits.renameSymbolSuggestions",
+	"github.copilot.config.inlineEdits.triggerOnEditorChangeAfterSeconds",
+	"github.copilot.config.inlineEdits.xtabProvider.modelConfiguration",
+	"github.copilot.config.instantApply.shortContextLimit",
+	"github.copilot.config.instantApply.shortContextModelName",
+	"github.copilot.config.localIndex.enabled",
+	"github.copilot.config.localWorkspaceRecording.enabled",
+	"github.copilot.config.localeOverride",
+	"github.copilot.config.modelCapabilityOverrides",
+	"github.copilot.config.nesFetcher",
+	"github.copilot.config.nextEditSuggestions.eagerness",
+	"github.copilot.config.nextEditSuggestions.eagerness.auto",
+	"github.copilot.config.nextEditSuggestions.eagerness.auto.label",
+	"github.copilot.config.nextEditSuggestions.eagerness.high",
+	"github.copilot.config.nextEditSuggestions.eagerness.high.label",
+	"github.copilot.config.nextEditSuggestions.eagerness.low",
+	"github.copilot.config.nextEditSuggestions.eagerness.low.label",
+	"github.copilot.config.nextEditSuggestions.eagerness.medium",
+	"github.copilot.config.nextEditSuggestions.eagerness.medium.label",
+	"github.copilot.config.nextEditSuggestions.preferredModel",
+	"github.copilot.config.notebook.alternativeFormat",
+	"github.copilot.config.notebook.alternativeNESFormat.enabled",
+	"github.copilot.config.notebook.enhancedNextEditSuggestions",
+	"github.copilot.config.notebook.followCellExecution",
+	"github.copilot.config.notebook.inlineEditAgent.enabled",
+	"github.copilot.config.notebook.summaryExperimentEnabled",
+	"github.copilot.config.notebook.variableFilteringEnabled",
+	"github.copilot.config.omitBaseAgentInstructions",
+	"github.copilot.config.organizationCustomAgents.enabled",
+	"github.copilot.config.organizationInstructions.enabled",
+	"github.copilot.config.planAgent.additionalTools",
+	"github.copilot.config.projectLabels.chat",
+	"github.copilot.config.projectLabels.expanded",
+	"github.copilot.config.projectLabels.inline",
+	"github.copilot.config.promptFileContextProvider.enabled",
+	"github.copilot.config.pullRequestDescriptionGeneration.instruction.file",
+	"github.copilot.config.pullRequestDescriptionGeneration.instruction.text",
+	"github.copilot.config.pullRequestDescriptionGeneration.instructions",
+	"github.copilot.config.rateLimitAutoSwitchToAuto",
+	"github.copilot.config.recordVideoSkill.enabled",
+	"github.copilot.config.renameSuggestions.triggerAutomatically",
+	"github.copilot.config.responsesApi.promptCacheBreakpoint.enabled",
+	"github.copilot.config.responsesApi.promptCacheKey.enabled",
+	"github.copilot.config.responsesApiContextManagement.enabled",
+	"github.copilot.config.review.intent",
+	"github.copilot.config.reviewAgent.enabled",
+	"github.copilot.config.reviewSelection.enabled",
+	"github.copilot.config.reviewSelection.instruction.file",
+	"github.copilot.config.reviewSelection.instruction.text",
+	"github.copilot.config.reviewSelection.instructions",
+	"github.copilot.config.scopeSelection",
+	"github.copilot.config.searchSubagent.enabled",
+	"github.copilot.config.searchSubagent.model",
+	"github.copilot.config.searchSubagent.subagentSemanticSearchEnabled",
+	"github.copilot.config.searchSubagent.thoroughnessEnabled",
+	"github.copilot.config.searchSubagent.toolCallLimit",
+	"github.copilot.config.searchSubagent.useAgenticProxy",
+	"github.copilot.config.sessionSearch.cloudSync.enabled",
+	"github.copilot.config.sessionSearch.cloudSync.excludeRepositories",
+	"github.copilot.config.sessionSearch.enabled",
+	"github.copilot.config.sessionSearch.localIndex.enabled",
+	"github.copilot.config.setupTests.enabled",
+	"github.copilot.config.skill.enabled",
+	"github.copilot.config.summarizeAgentConversationHistory.enabled",
+	"github.copilot.config.summarizeAgentConversationHistoryThreshold",
+	"github.copilot.config.switchAgent.enabled",
+	"github.copilot.config.terminalChatLocation",
+	"github.copilot.config.terminalChatLocation.chatView",
+	"github.copilot.config.terminalChatLocation.quickChat",
+	"github.copilot.config.terminalChatLocation.terminal",
+	"github.copilot.config.testGeneration.instructions",
+	"github.copilot.config.testGeneration.instructions.deprecated",
+	"github.copilot.config.thinkingInHistory",
+	"github.copilot.config.tools.defaultToolsGrouped",
+	"github.copilot.config.tools.viewImage.enabled",
+	"github.copilot.config.updated53CodexPrompt.enabled",
+	"github.copilot.config.useMessagesApi",
+	"github.copilot.config.useResponsesApi",
+	"github.copilot.config.useResponsesApiTruncation",
+	"github.copilot.config.virtualTools.threshold",
+	"github.copilot.config.workspace.codeSearchExternalIngest.enabled",
+	"github.copilot.config.workspace.enableCodeSearch",
+	"github.copilot.config.workspace.maxLocalIndexSize",
+	"github.copilot.config.workspace.preferredEmbeddingsModel",
+	"github.copilot.devcontainer.generateDevContainerConfig",
+	"github.copilot.git.generateCommitMessage",
+	"github.copilot.git.resolveMergeConflicts",
+	"github.copilot.icon",
+	"github.copilot.nextEditSuggestions.allowWhitespaceOnlyChanges",
+	"github.copilot.nextEditSuggestions.enabled",
+	"github.copilot.nextEditSuggestions.extendedRange",
+	"github.copilot.nextEditSuggestions.fixes",
+	"github.copilot.resetAutomaticCommandExecutionPrompt",
+	"github.copilot.session.providerDescription.cloud",
+	"github.copilot.submenu.copilot.label",
+	"github.copilot.submenu.reviewComment.applyAndNext.label",
+	"github.copilot.submenu.reviewComment.discard.label",
+	"github.copilot.submenu.reviewComment.discardAndNext.label",
+	"github.copilot.tools.createAndRunTask.description",
+	"github.copilot.tools.createAndRunTask.name",
+	"github.copilot.tools.createAndRunTask.userDescription",
+	"github.copilot.tools.githubRepo.name",
+	"github.copilot.tools.githubRepo.userDescription",
+	"github.copilot.tools.githubTextSearch.name",
+	"github.copilot.tools.githubTextSearch.userDescription",
+	"github.copilot.tools.openEmptyFolder.name",
+	"github.copilot.viewsWelcome.chatDisabled",
+	"github.copilot.viewsWelcome.contactSupport",
+	"github.copilot.viewsWelcome.debug",
+	"github.copilot.viewsWelcome.enterprise",
+	"github.copilot.viewsWelcome.gitHubLoginFailed",
+	"github.copilot.viewsWelcome.individual.expired",
+	"github.copilot.viewsWelcome.invalidToken",
+	"github.copilot.viewsWelcome.offline",
+	"github.copilot.viewsWelcome.rateLimited",
+	"github.copilot.viewsWelcome.switchToReleaseChannel",
+	"github.copilot.walkthrough.description",
+	"github.copilot.walkthrough.edits.description",
+	"github.copilot.walkthrough.edits.media.altText",
+	"github.copilot.walkthrough.edits.title",
+	"github.copilot.walkthrough.firstSuggest.description",
+	"github.copilot.walkthrough.firstSuggest.media.altText",
+	"github.copilot.walkthrough.firstSuggest.title",
+	"github.copilot.walkthrough.inlineChatMac.description",
+	"github.copilot.walkthrough.inlineChatMac.media.altText",
+	"github.copilot.walkthrough.inlineChatMac.title",
+	"github.copilot.walkthrough.inlineChatNotMac.description",
+	"github.copilot.walkthrough.inlineChatNotMac.media.altText",
+	"github.copilot.walkthrough.inlineChatNotMac.title",
+	"github.copilot.walkthrough.panelChat.description",
+	"github.copilot.walkthrough.panelChat.media.altText",
+	"github.copilot.walkthrough.panelChat.title",
+	"github.copilot.walkthrough.setup.noAction.description",
+	"github.copilot.walkthrough.setup.signIn.description",
+	"github.copilot.walkthrough.setup.signIn.title",
+	"github.copilot.walkthrough.setup.signUp.description",
+	"github.copilot.walkthrough.setup.signUp.title",
+	"github.copilot.walkthrough.signIn.description",
+	"github.copilot.walkthrough.signIn.media.altText",
+	"github.copilot.walkthrough.signIn.title",
+	"github.copilot.walkthrough.sparkle.description",
+	"github.copilot.walkthrough.sparkle.media.altText",
+	"github.copilot.walkthrough.sparkle.title",
+	"github.copilot.walkthrough.title",
+	"grunt.taskDefinition.args.description",
+	"grunt.taskDefinition.file.description",
+	"grunt.taskDefinition.type.description",
+	"gulp.taskDefinition.file.description",
+	"gulp.taskDefinition.type.description",
+	"hcColorThemeLabel",
+	"html.autoClosingTags",
+	"html.autoCreateQuotes",
+	"html.completion.attributeDefaultValue",
+	"html.completion.attributeDefaultValue.doublequotes",
+	"html.completion.attributeDefaultValue.empty",
+	"html.completion.attributeDefaultValue.singlequotes",
+	"html.customData.desc",
+	"html.format.contentUnformatted.desc",
+	"html.format.enable.desc",
+	"html.format.extraLiners.desc",
+	"html.format.indentHandlebars.desc",
+	"html.format.indentInnerHtml.desc",
+	"html.format.maxPreserveNewLines.desc",
+	"html.format.preserveNewLines.desc",
+	"html.format.templating.desc",
+	"html.format.unformatted.desc",
+	"html.format.unformattedContentDelimiter.desc",
+	"html.format.wrapAttributes.alignedmultiple",
+	"html.format.wrapAttributes.auto",
+	"html.format.wrapAttributes.desc",
+	"html.format.wrapAttributes.force",
+	"html.format.wrapAttributes.forcealign",
+	"html.format.wrapAttributes.forcemultiline",
+	"html.format.wrapAttributes.preserve",
+	"html.format.wrapAttributes.preservealigned",
+	"html.format.wrapAttributesIndentSize.desc",
+	"html.format.wrapLineLength.desc",
+	"html.hover.documentation",
+	"html.hover.references",
+	"html.suggest.hideEndTagSuggestions.desc",
+	"html.suggest.html5.desc",
+	"html.trace.server.desc",
+	"html.validate.scripts",
+	"html.validate.styles",
+	"inlayHints.parameterNames.all",
+	"inlayHints.parameterNames.literals",
+	"inlayHints.parameterNames.none",
+	"ipynb.experimental.serialization",
+	"ipynb.pasteImagesAsAttachments.enabled",
+	"jake.taskDefinition.file.description",
+	"jake.taskDefinition.type.description",
+	"javascript.format.enable",
+	"javascript.goToProjectConfig.title",
+	"javascript.preferences.jsxAttributeCompletionStyle.auto",
+	"javascript.preferences.organizeImports",
+	"javascript.suggestionActions.enabled",
+	"javascript.validate.enable",
+	"json.clickToRetry",
+	"json.colorDecorators.enable.deprecationMessage",
+	"json.colorDecorators.enable.desc",
+	"json.command.clearCache",
+	"json.command.sort",
+	"json.enableSchemaDownload.desc",
+	"json.format.enable.desc",
+	"json.format.keepLines.desc",
+	"json.maxItemsComputed.desc",
+	"json.maxItemsExceededInformation.desc",
+	"json.schemaDownload.trustedDomains.desc",
+	"json.schemaResolutionErrorMessage",
+	"json.schemas.desc",
+	"json.schemas.fileMatch.desc",
+	"json.schemas.fileMatch.item.desc",
+	"json.schemas.schema.desc",
+	"json.schemas.url.desc",
+	"json.tracing.desc",
+	"json.validate.enable.desc",
+	"json.workspaceTrust",
+	"less.colorDecorators.enable.deprecationMessage",
+	"less.completion.completePropertyWithSemicolon.desc",
+	"less.completion.triggerPropertyValueCompletion.desc",
+	"less.format.braceStyle.desc",
+	"less.format.enable.desc",
+	"less.format.maxPreserveNewLines.desc",
+	"less.format.newlineBetweenRules.desc",
+	"less.format.newlineBetweenSelectors.desc",
+	"less.format.preserveNewLines.desc",
+	"less.format.spaceAroundSelectorSeparator.desc",
+	"less.hover.documentation",
+	"less.hover.references",
+	"less.lint.argumentsInColorFunction.desc",
+	"less.lint.boxModel.desc",
+	"less.lint.compatibleVendorPrefixes.desc",
+	"less.lint.duplicateProperties.desc",
+	"less.lint.emptyRules.desc",
+	"less.lint.float.desc",
+	"less.lint.fontFaceProperties.desc",
+	"less.lint.hexColorLength.desc",
+	"less.lint.idSelector.desc",
+	"less.lint.ieHack.desc",
+	"less.lint.importStatement.desc",
+	"less.lint.important.desc",
+	"less.lint.propertyIgnoredDueToDisplay.desc",
+	"less.lint.universalSelector.desc",
+	"less.lint.unknownAtRules.desc",
+	"less.lint.unknownProperties.desc",
+	"less.lint.unknownVendorSpecificProperties.desc",
+	"less.lint.validProperties.desc",
+	"less.lint.vendorPrefix.desc",
+	"less.lint.zeroUnits.desc",
+	"less.title",
+	"less.validate.desc",
+	"less.validate.title",
+	"light2026ThemeLabel",
+	"lightColorThemeLabel",
+	"lightHcColorThemeLabel",
+	"lightModernThemeLabel",
+	"lightPlusColorThemeLabel",
+	"markdown.copyImage.title",
+	"markdown.editor.copyLinesDown.title",
+	"markdown.editor.copyLinesUp.title",
+	"markdown.editor.cursorDocumentEnd.title",
+	"markdown.editor.cursorDocumentEndSelect.title",
+	"markdown.editor.cursorDocumentStart.title",
+	"markdown.editor.cursorDocumentStartSelect.title",
+	"markdown.editor.cursorDown.title",
+	"markdown.editor.cursorDownSelect.title",
+	"markdown.editor.cursorLeft.title",
+	"markdown.editor.cursorLeftSelect.title",
+	"markdown.editor.cursorLogicalLineEnd.title",
+	"markdown.editor.cursorLogicalLineEndSelect.title",
+	"markdown.editor.cursorLogicalLineStart.title",
+	"markdown.editor.cursorLogicalLineStartSelect.title",
+	"markdown.editor.cursorRight.title",
+	"markdown.editor.cursorRightSelect.title",
+	"markdown.editor.cursorUp.title",
+	"markdown.editor.cursorUpSelect.title",
+	"markdown.editor.cursorVisualLineEnd.title",
+	"markdown.editor.cursorVisualLineEndSelect.title",
+	"markdown.editor.cursorVisualLineStart.title",
+	"markdown.editor.cursorVisualLineStartSelect.title",
+	"markdown.editor.cursorWordLeft.title",
+	"markdown.editor.cursorWordLeftSelect.title",
+	"markdown.editor.cursorWordRight.title",
+	"markdown.editor.cursorWordRightSelect.title",
+	"markdown.editor.deleteLeft.title",
+	"markdown.editor.deleteLineLeft.title",
+	"markdown.editor.deleteLineRight.title",
+	"markdown.editor.deleteLines.title",
+	"markdown.editor.deleteRight.title",
+	"markdown.editor.deleteWordLeft.title",
+	"markdown.editor.deleteWordRight.title",
+	"markdown.editor.insertHardLineBreak.title",
+	"markdown.editor.insertImageFromWorkspace",
+	"markdown.editor.insertLinkFromWorkspace",
+	"markdown.editor.insertParagraph.title",
+	"markdown.editor.insertTab.title",
+	"markdown.editor.insertTable.title",
+	"markdown.editor.joinLines.title",
+	"markdown.editor.moveLinesDown.title",
+	"markdown.editor.moveLinesUp.title",
+	"markdown.editor.openInsertMenu.title",
+	"markdown.editor.outdent.title",
+	"markdown.editor.redo.title",
+	"markdown.editor.rename",
+	"markdown.editor.resetZoom",
+	"markdown.editor.selectAll.title",
+	"markdown.editor.smartEnter.title",
+	"markdown.editor.table.alignColumnCenter.title",
+	"markdown.editor.table.alignColumnLeft.title",
+	"markdown.editor.table.alignColumnNone.title",
+	"markdown.editor.table.alignColumnRight.title",
+	"markdown.editor.table.deleteColumn.title",
+	"markdown.editor.table.deleteRow.title",
+	"markdown.editor.table.insertColumnLeft.title",
+	"markdown.editor.table.insertColumnRight.title",
+	"markdown.editor.table.insertRowAbove.title",
+	"markdown.editor.table.insertRowBelow.title",
+	"markdown.editor.toggleBold.title",
+	"markdown.editor.toggleInlineCode.title",
+	"markdown.editor.toggleItalic.title",
+	"markdown.editor.toggleLink.title",
+	"markdown.editor.toggleLocked.title",
+	"markdown.editor.toggleTabFocus.title",
+	"markdown.editor.triggerSuggest",
+	"markdown.editor.undo.title",
+	"markdown.editor.zoomIn",
+	"markdown.editor.zoomOut",
+	"markdown.findAllFileReferences",
+	"markdown.openFrontMatterSettings.title",
+	"markdown.openImage.title",
+	"markdown.preview.breaks.desc",
+	"markdown.preview.doubleClickToSwitchToEditor.desc",
+	"markdown.preview.fontFamily.desc",
+	"markdown.preview.fontSize.desc",
+	"markdown.preview.lineHeight.desc",
+	"markdown.preview.linkify",
+	"markdown.preview.markEditorSelection.desc",
+	"markdown.preview.refresh.title",
+	"markdown.preview.scrollEditorWithPreview.desc",
+	"markdown.preview.scrollPreviewWithEditor.desc",
+	"markdown.preview.title",
+	"markdown.preview.toggleLock.title",
+	"markdown.preview.typographer",
+	"markdown.previewSide.title",
+	"markdown.reopenAsPreview.title",
+	"markdown.reopenAsSource.title",
+	"markdown.server.log.desc",
+	"markdown.showLockedPreviewToSide.title",
+	"markdown.showPreviewSecuritySelector.title",
+	"markdown.showSource.title",
+	"markdown.styles.dec",
+	"markdown.togglePreview.title",
+	"markdown.trace.extension.desc",
+	"markdown.trace.server.desc",
+	"markdownAttachmentRenderer.displayName",
+	"microsoft-authentication.implementation.description",
+	"microsoft-authentication.implementation.enumDescriptions.msal",
+	"microsoft-authentication.implementation.enumDescriptions.msal-no-broker",
+	"microsoft-sovereign-cloud.customEnvironment.activeDirectoryEndpointUrl.description",
+	"microsoft-sovereign-cloud.customEnvironment.activeDirectoryResourceId.description",
+	"microsoft-sovereign-cloud.customEnvironment.description",
+	"microsoft-sovereign-cloud.customEnvironment.managementEndpointUrl.description",
+	"microsoft-sovereign-cloud.customEnvironment.name.description",
+	"microsoft-sovereign-cloud.customEnvironment.portalUrl.description",
+	"microsoft-sovereign-cloud.customEnvironment.resourceManagerEndpointUrl.description",
+	"microsoft-sovereign-cloud.environment.description",
+	"microsoft-sovereign-cloud.environment.enumDescriptions.AzureChinaCloud",
+	"microsoft-sovereign-cloud.environment.enumDescriptions.AzureUSGovernment",
+	"microsoft-sovereign-cloud.environment.enumDescriptions.custom",
+	"minimalIconThemeLabel",
+	"newUntitledIpynb.shortTitle",
+	"newUntitledIpynb.title",
+	"npm.parseError",
+	"openCellOutput.title",
+	"openIpynbInNotebookEditor.title",
+	"reloadProjects.title",
+	"scss.colorDecorators.enable.deprecationMessage",
+	"scss.completion.completePropertyWithSemicolon.desc",
+	"scss.completion.triggerPropertyValueCompletion.desc",
+	"scss.format.braceStyle.desc",
+	"scss.format.enable.desc",
+	"scss.format.maxPreserveNewLines.desc",
+	"scss.format.newlineBetweenRules.desc",
+	"scss.format.newlineBetweenSelectors.desc",
+	"scss.format.preserveNewLines.desc",
+	"scss.format.spaceAroundSelectorSeparator.desc",
+	"scss.hover.documentation",
+	"scss.hover.references",
+	"scss.lint.argumentsInColorFunction.desc",
+	"scss.lint.boxModel.desc",
+	"scss.lint.compatibleVendorPrefixes.desc",
+	"scss.lint.duplicateProperties.desc",
+	"scss.lint.emptyRules.desc",
+	"scss.lint.float.desc",
+	"scss.lint.fontFaceProperties.desc",
+	"scss.lint.hexColorLength.desc",
+	"scss.lint.idSelector.desc",
+	"scss.lint.ieHack.desc",
+	"scss.lint.importStatement.desc",
+	"scss.lint.important.desc",
+	"scss.lint.propertyIgnoredDueToDisplay.desc",
+	"scss.lint.universalSelector.desc",
+	"scss.lint.unknownAtRules.desc",
+	"scss.lint.unknownProperties.desc",
+	"scss.lint.unknownVendorSpecificProperties.desc",
+	"scss.lint.validProperties.desc",
+	"scss.lint.vendorPrefix.desc",
+	"scss.lint.zeroUnits.desc",
+	"scss.title",
+	"scss.validate.desc",
+	"scss.validate.title",
+	"signIn",
+	"signOut",
+	"submenu.branch",
+	"submenu.changes",
+	"submenu.commit",
+	"submenu.commit.amend",
+	"submenu.commit.signoff",
+	"submenu.explorer",
+	"submenu.pullpush",
+	"submenu.remotes",
+	"submenu.stash",
+	"submenu.tags",
+	"submenu.worktrees",
+	"taskDefinition.tsconfig.description",
+	"taskdef.path",
+	"taskdef.script",
+	"terminal.integrated.suggest.clearCachedGlobals",
+	"themeLabel",
+	"toggle.auto.attach",
+	"typescript.autoClosingTags",
+	"typescript.check.npmIsInstalled",
+	"typescript.check.npmIsInstalled.unifiedDeprecationMessage",
+	"typescript.disableAutomaticTypeAcquisition",
+	"typescript.disableAutomaticTypeAcquisition.unifiedDeprecationMessage",
+	"typescript.enablePromptUseWorkspaceTsdk",
+	"typescript.enablePromptUseWorkspaceTsdk.unifiedDeprecationMessage",
+	"typescript.findAllFileReferences",
+	"typescript.format.enable",
+	"typescript.goToProjectConfig.title",
+	"typescript.goToSourceDefinition",
+	"typescript.locale",
+	"typescript.locale.auto",
+	"typescript.locale.unifiedDeprecationMessage",
+	"typescript.npm",
+	"typescript.npm.unifiedDeprecationMessage",
+	"typescript.openTsServerLog.title",
+	"typescript.preferences.autoImportFileExcludePatterns",
+	"typescript.preferences.autoImportSpecifierExcludeRegexes",
+	"typescript.preferences.importModuleSpecifier",
+	"typescript.preferences.importModuleSpecifier.nonRelative",
+	"typescript.preferences.importModuleSpecifier.projectRelative",
+	"typescript.preferences.importModuleSpecifier.relative",
+	"typescript.preferences.importModuleSpecifier.shortest",
+	"typescript.preferences.importModuleSpecifierEnding",
+	"typescript.preferences.importModuleSpecifierEnding.auto",
+	"typescript.preferences.importModuleSpecifierEnding.index",
+	"typescript.preferences.importModuleSpecifierEnding.js",
+	"typescript.preferences.importModuleSpecifierEnding.label.js",
+	"typescript.preferences.importModuleSpecifierEnding.minimal",
+	"typescript.preferences.includePackageJsonAutoImports",
+	"typescript.preferences.includePackageJsonAutoImports.auto",
+	"typescript.preferences.includePackageJsonAutoImports.off",
+	"typescript.preferences.includePackageJsonAutoImports.on",
+	"typescript.preferences.jsxAttributeCompletionStyle",
+	"typescript.preferences.jsxAttributeCompletionStyle.auto",
+	"typescript.preferences.jsxAttributeCompletionStyle.braces",
+	"typescript.preferences.jsxAttributeCompletionStyle.none",
+	"typescript.preferences.organizeImports",
+	"typescript.preferences.organizeImports.accentCollation",
+	"typescript.preferences.organizeImports.caseFirst",
+	"typescript.preferences.organizeImports.caseFirst.default",
+	"typescript.preferences.organizeImports.caseFirst.lower",
+	"typescript.preferences.organizeImports.caseFirst.upper",
+	"typescript.preferences.organizeImports.caseSensitivity",
+	"typescript.preferences.organizeImports.caseSensitivity.auto",
+	"typescript.preferences.organizeImports.caseSensitivity.insensitive",
+	"typescript.preferences.organizeImports.caseSensitivity.sensitive",
+	"typescript.preferences.organizeImports.locale",
+	"typescript.preferences.organizeImports.numericCollation",
+	"typescript.preferences.organizeImports.typeOrder",
+	"typescript.preferences.organizeImports.typeOrder.auto",
+	"typescript.preferences.organizeImports.typeOrder.first",
+	"typescript.preferences.organizeImports.typeOrder.inline",
+	"typescript.preferences.organizeImports.typeOrder.last",
+	"typescript.preferences.organizeImports.unicodeCollation",
+	"typescript.preferences.organizeImports.unicodeCollation.ordinal",
+	"typescript.preferences.organizeImports.unicodeCollation.unicode",
+	"typescript.preferences.preferTypeOnlyAutoImports",
+	"typescript.preferences.quoteStyle",
+	"typescript.preferences.quoteStyle.auto",
+	"typescript.preferences.quoteStyle.double",
+	"typescript.preferences.quoteStyle.single",
+	"typescript.preferences.renameMatchingJsxTags",
+	"typescript.preferences.useAliasesForRenames",
+	"typescript.problemMatchers.tsc.label",
+	"typescript.problemMatchers.tscWatch.label",
+	"typescript.problemMatchers.tsgo-watch.label",
+	"typescript.removeUnusedImports",
+	"typescript.reportStyleChecksAsWarnings",
+	"typescript.restartTsServer",
+	"typescript.selectTypeScriptVersion.title",
+	"typescript.sortImports",
+	"typescript.suggest.enabled",
+	"typescript.suggestionActions.enabled",
+	"typescript.tsc.autoDetect",
+	"typescript.tsc.autoDetect.build",
+	"typescript.tsc.autoDetect.off",
+	"typescript.tsc.autoDetect.on",
+	"typescript.tsc.autoDetect.unifiedDeprecationMessage",
+	"typescript.tsc.autoDetect.watch",
+	"typescript.tsdk.desc",
+	"typescript.tsdk.unifiedDeprecationMessage",
+	"typescript.tsserver.enableTracing",
+	"typescript.tsserver.enableTracing.unifiedDeprecationMessage",
+	"typescript.tsserver.log",
+	"typescript.tsserver.log.unifiedDeprecationMessage",
+	"typescript.tsserver.pluginPaths",
+	"typescript.tsserver.pluginPaths.item",
+	"typescript.tsserver.pluginPaths.unifiedDeprecationMessage",
+	"typescript.tsserver.trace",
+	"typescript.updateImportsOnFileMove.enabled",
+	"typescript.updateImportsOnFileMove.enabled.always",
+	"typescript.updateImportsOnFileMove.enabled.never",
+	"typescript.updateImportsOnFileMove.enabled.prompt",
+	"typescript.useTsgo",
+	"typescript.useTsgo.unifiedDeprecationMessage",
+	"typescript.validate.enable",
+	"typescript.workspaceSymbols.excludeLibrarySymbols",
+	"typescript.workspaceSymbols.scope",
+	"typescript.workspaceSymbols.scope.allOpenProjects",
+	"typescript.workspaceSymbols.scope.currentProject",
+	"view.name",
+	"view.title",
+	"view.workbench.cloneRepository",
+	"view.workbench.learnMore",
+	"view.workbench.scm.closedRepositories",
+	"view.workbench.scm.closedRepository",
+	"view.workbench.scm.disabled",
+	"view.workbench.scm.empty",
+	"view.workbench.scm.emptyWorkspace",
+	"view.workbench.scm.folder",
+	"view.workbench.scm.missing",
+	"view.workbench.scm.missing.linux",
+	"view.workbench.scm.missing.mac",
+	"view.workbench.scm.missing.windows",
+	"view.workbench.scm.openingLocation",
+	"view.workbench.scm.repositoriesInParentFolders",
+	"view.workbench.scm.repositoryInParentFolders",
+	"view.workbench.scm.scanFolderForRepositories",
+	"view.workbench.scm.scanWorkspaceForRepositories",
+	"view.workbench.scm.unsafeRepositories",
+	"view.workbench.scm.unsafeRepository",
+	"view.workbench.scm.workspace",
+	"virtualWorkspaces",
+	"walkthroughs.nodejsWelcome.debugJsFile.altText",
+	"walkthroughs.nodejsWelcome.debugJsFile.description",
+	"walkthroughs.nodejsWelcome.debugJsFile.title",
+	"walkthroughs.nodejsWelcome.description",
+	"walkthroughs.nodejsWelcome.downloadNode.forLinux.description",
+	"walkthroughs.nodejsWelcome.downloadNode.forLinux.title",
+	"walkthroughs.nodejsWelcome.downloadNode.forMacOrWindows.description",
+	"walkthroughs.nodejsWelcome.downloadNode.forMacOrWindows.title",
+	"walkthroughs.nodejsWelcome.learnMoreAboutJs.altText",
+	"walkthroughs.nodejsWelcome.learnMoreAboutJs.description",
+	"walkthroughs.nodejsWelcome.learnMoreAboutJs.title",
+	"walkthroughs.nodejsWelcome.makeJsFile.description",
+	"walkthroughs.nodejsWelcome.makeJsFile.title",
+	"walkthroughs.nodejsWelcome.title",
+	"welcome.publishFolder",
+	"welcome.publishWorkspaceFolder",
+	"workspaceTrust",
+];
+
+/** The typed key for one key text, or `undefined` when no pinned bundle uses it. */
+export function FindPackageNLSKey(Text: string): PackageNLSKey | undefined {
+	return PACKAGE_NLS_KEYS.find((Key) => Key === Text);
+}
+
+/** The default-locale message for one extension directory and typed key. */
 export function FindDefaultPackageMessage(
 	Extension: string,
-	Key: string,
+	Key: PackageNLSKey,
 ): string | undefined {
 	return PACKAGE_NLS_ROWS.find(
 		(Row) =>
@@ -1920,11 +5281,11 @@ export function FindDefaultPackageMessage(
 	)?.Message;
 }
 
-/** The message for one extension directory, locale (or `default`) and key. */
+/** The message for one extension directory, locale (or `default`) and typed key. */
 export function FindPackageMessage(
 	Extension: string,
 	Locale: string,
-	Key: string,
+	Key: PackageNLSKey,
 ): string | undefined {
 	return PACKAGE_NLS_ROWS.find(
 		(Row) =>

@@ -5,7 +5,7 @@
  *
  * - `CelDispatchTracking(<Invoke>) -> { HasConsumer, Log }`: patches `document.addEventListener` once (guarded by `globalThis.__Track`) to record every `cel:`-prefixed event type, and returns the two readers.
  * - `HasConsumer(<DOMEvent>) -> boolean`: whether a `cel:*` listener was registered for that event type.
- * - `Log(<DOMEvent>, <HasConsumer>)`: when `globalThis.__LAND_TRACE_CEL_DISPATCH__` is set and a DOM exists, calls `Invoke("RenderDevLog", ...)` with `consumer-present=<true|false|?>`, where `?` means tracking is inactive; the `Invoke` rejection is swallowed.
+ * - `Log(<DOMEvent>, <HasConsumer>)`: when `globalThis.__LAND_TRACE_CEL_DISPATCH__` is set and a DOM exists, calls `Invoke("RenderDevLog", ...)` with `consumer-present=<true|false|?>`, where `?` means tracking is inactive; an `Invoke` rejection or throw is recorded through `RecordDiagnostic` as `sky.bridge.diagnostic-delivery-failed`.
  * - Refuses to track without a DOM: the patch is skipped and `Log` returns early (mechanism: `typeof document` check).
  *
  * ## Limits
@@ -14,6 +14,10 @@
  * - If defining `addEventListener` throws (WebKit/Safari can make it non-writable), tracking stays inactive and `Log` reports `?` instead of failing.
  * - `Log` is silent unless `__LAND_TRACE_CEL_DISPATCH__` is truthy.
  */
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "../../../../../Common/TypeScript/Function/RecordDiagnostic.js";
+
 /** The invoke shape this tracker uses to report a dispatch line. */
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 
@@ -88,9 +92,31 @@ export default (
 					Tag: "cel-dispatch",
 					message: `[CelDispatch] event=${DOMEvent} consumer-present=${Flag}`,
 					tag: "cel-dispatch",
-				}).catch(() => {});
-			} catch {
-				/* swallow */
+				}).catch((Failure: unknown) => {
+					RecordDiagnostic(
+						DiagnosticEvent.BridgeDiagnosticDeliveryFailed,
+						"[CelDispatch] RenderDevLog delivery failed",
+						{
+							Error:
+								Failure instanceof Error
+									? Failure.message
+									: String(Failure),
+							Tag: "cel-dispatch",
+						},
+					);
+				});
+			} catch (Failure) {
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeDiagnosticDeliveryFailed,
+					`[CelDispatch] RenderDevLog failed: ${String(Failure)}`,
+					{
+						Error:
+							Failure instanceof Error
+								? Failure.message
+								: String(Failure),
+						Tag: "cel-dispatch",
+					},
+				);
 			}
 		},
 	};

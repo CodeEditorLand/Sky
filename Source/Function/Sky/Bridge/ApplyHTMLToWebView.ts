@@ -30,7 +30,7 @@ export default (
 			return "method";
 		}
 	} catch {
-		/* fall through to setter */
+		/* swallow-policy: justified expected setter probe fallback */
 	}
 
 	try {

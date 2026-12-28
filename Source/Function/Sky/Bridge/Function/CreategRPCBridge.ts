@@ -73,6 +73,7 @@ function ResolvegRPCClientOptions(): Record<string, unknown> | undefined {
 
 		return Object.keys(Options).length > 0 ? Options : undefined;
 	} catch {
+		/* swallow-policy: justified expected host probe fallback */
 		return undefined;
 	}
 }

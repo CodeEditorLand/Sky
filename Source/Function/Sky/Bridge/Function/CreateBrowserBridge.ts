@@ -27,6 +27,7 @@ function ResolveBrowserHost():
 
 		return Host && typeof Host === "object" ? Host : undefined;
 	} catch {
+		/* swallow-policy: justified expected host probe fallback */
 		return undefined;
 	}
 }

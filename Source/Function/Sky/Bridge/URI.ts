@@ -90,7 +90,7 @@ export const ReviveURI = (Value: any, Services?: any): any => {
 			return URI.parse(Value);
 		}
 	} catch {
-		/* fall back to undefined below */
+		/* swallow-policy: justified expected URI parse fallback */
 	}
 
 	return undefined;
@@ -113,7 +113,7 @@ export const ReviveURIOrValue = (Value: any, Services?: any): any => {
 			if (typeof URI?.from === "function") return URI.from(Value);
 		}
 	} catch {
-		/* fall back to the raw value below */
+		/* swallow-policy: justified expected URI parse fallback */
 	}
 
 	return Value;
@@ -159,7 +159,7 @@ export const ExtractURIComponents = (Value: any, Services?: any): any => {
 			return ExtractURIComponents(URI.parse(Value), Services);
 		}
 	} catch {
-		/* fall back to undefined below */
+		/* swallow-policy: justified expected URI parse fallback */
 	}
 
 	return undefined;

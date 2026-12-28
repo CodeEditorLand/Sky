@@ -2,17 +2,19 @@
 // Run: Maintain Codegen SkyBridgeAdapters
 // Check: Maintain Codegen SkyBridgeAdapters --Check
 //
-// Source facts: Element/Rest/Generated/Fact/vscode-protocol.json (protocol.shapes)
+// Source facts: Target/Knowledge.redb#Upstream.VSCodeProtocol (protocol.shapes)
 // Ownership rows: Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts
 // Authored policy: Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json
 // Schema: Land.SkyBridgeAdapters/1
-// Shapes: MainThreadDiagnosticsShape, MainThreadSCMShape, MainThreadLanguageFeaturesShape
-// Methods: 67; registration rows: 40
+// Shapes: MainThreadDiagnosticsShape, MainThreadSCMShape, MainThreadLanguageFeaturesShape, MainThreadCommandsShape, MainThreadDiaglogsShape, MainThreadMessageServiceShape, MainThreadDecorationsShape, MainThreadTextEditorsShape, MainThreadBulkEditsShape, MainThreadDocumentsShape, MainThreadEditorTabsShape, MainThreadWorkspaceShape, MainThreadDebugServiceShape, MainThreadTestingShape, MainThreadTaskShape, MainThreadTerminalServiceShape, MainThreadWebviewPanelsShape, MainThreadWebviewsShape, MainThreadWebviewViewsShape, MainThreadCustomEditorsShape
+// Methods: 219; registration rows: 80
 //
 // Every method row (parameters, return type, register/event flags, wire name,
 // owner) is derived from the Rest facts and the generated MainThreadProtocol
 // rows; the authored policy only names Sky channels, DOM relays, registry keys
 // and payload field paths. Do not add hand rows here.
+
+import { IsNativeExtensionHostRPC } from "../../Function/Sky/Bridge/NativeExtensionHostRPC.js";
 
 export type SkyBridgeOwner = "StockRenderer" | "Mountain" | "Split";
 
@@ -55,11 +57,11 @@ export interface SkyBridgeAdaptersProvenance {
 export const SkyBridgeAdaptersProvenance: SkyBridgeAdaptersProvenance = {
 	"Schema": "Land.SkyBridgeAdapters/1",
 	"Producer": "Maintain Codegen SkyBridgeAdapters",
-	"FactsPath": "Element/Rest/Generated/Fact/vscode-protocol.json",
+	"FactsPath": "Target/Knowledge.redb#Upstream.VSCodeProtocol",
 	"ProtocolRowsPath": "Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 	"PolicyPath": "Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json",
-	"MethodCount": 67,
-	"RegistrationCount": 40
+	"MethodCount": 219,
+	"RegistrationCount": 80
 };
 
 export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> = {
@@ -92,7 +94,7 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Shape": "MainThreadSCMShape",
 		"Method": "$onDidChangeArtifacts",
 		"Wire": "$scm:onDidChangeArtifacts",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": false,
 		"Event": true,
 		"Parameters": [
@@ -105,7 +107,7 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Shape": "MainThreadSCMShape",
 		"Method": "$onDidChangeHistoryProviderCurrentHistoryItemRefs",
 		"Wire": "$scm:onDidChangeHistoryProviderCurrentHistoryItemRefs",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": false,
 		"Event": true,
 		"Parameters": [
@@ -120,7 +122,7 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Shape": "MainThreadSCMShape",
 		"Method": "$onDidChangeHistoryProviderHistoryItemRefs",
 		"Wire": "$scm:onDidChangeHistoryProviderHistoryItemRefs",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": false,
 		"Event": true,
 		"Parameters": [
@@ -133,7 +135,7 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Shape": "MainThreadSCMShape",
 		"Method": "$registerGroups",
 		"Wire": "$scm:registerGroups",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -147,7 +149,7 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Shape": "MainThreadSCMShape",
 		"Method": "$registerSourceControl",
 		"Wire": "$scm:registerSourceControl",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -165,7 +167,7 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Shape": "MainThreadSCMShape",
 		"Method": "$setInputBoxEnablement",
 		"Wire": "$scm:setInputBoxEnablement",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -178,7 +180,7 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Shape": "MainThreadSCMShape",
 		"Method": "$setInputBoxPlaceholder",
 		"Wire": "$scm:setInputBoxPlaceholder",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -191,7 +193,7 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Shape": "MainThreadSCMShape",
 		"Method": "$setInputBoxValue",
 		"Wire": "$scm:setInputBoxValue",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -204,7 +206,7 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Shape": "MainThreadSCMShape",
 		"Method": "$setInputBoxVisibility",
 		"Wire": "$scm:setInputBoxVisibility",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -217,7 +219,7 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Shape": "MainThreadSCMShape",
 		"Method": "$setValidationProviderIsEnabled",
 		"Wire": "$scm:setValidationProviderIsEnabled",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -230,7 +232,7 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Shape": "MainThreadSCMShape",
 		"Method": "$showValidationMessage",
 		"Wire": "$scm:showValidationMessage",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -244,7 +246,7 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Shape": "MainThreadSCMShape",
 		"Method": "$spliceResourceStates",
 		"Wire": "$scm:spliceResourceStates",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -257,7 +259,7 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Shape": "MainThreadSCMShape",
 		"Method": "$unregisterGroup",
 		"Wire": "$scm:unregisterGroup",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -270,7 +272,7 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Shape": "MainThreadSCMShape",
 		"Method": "$unregisterSourceControl",
 		"Wire": "$scm:unregisterSourceControl",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -282,7 +284,7 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Shape": "MainThreadSCMShape",
 		"Method": "$updateGroup",
 		"Wire": "$scm:updateGroup",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -296,7 +298,7 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Shape": "MainThreadSCMShape",
 		"Method": "$updateGroupLabel",
 		"Wire": "$scm:updateGroupLabel",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -310,7 +312,7 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Shape": "MainThreadSCMShape",
 		"Method": "$updateSourceControl",
 		"Wire": "$scm:updateSourceControl",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -938,7 +940,7 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Shape": "MainThreadLanguageFeaturesShape",
 		"Method": "$resolveDocumentOnDropFileData",
 		"Wire": "resolveDocumentOnDropFileData",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -952,7 +954,7 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 		"Shape": "MainThreadLanguageFeaturesShape",
 		"Method": "$resolvePasteFileData",
 		"Wire": "resolvePasteFileData",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -987,6 +989,1973 @@ export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> =
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
 		],
 		"ReturnType": "void"
+	},
+	"MainThreadCommandsShape/$executeCommand": {
+		"Shape": "MainThreadCommandsShape",
+		"Method": "$executeCommand",
+		"Wire": "executeCommand",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "args", "Type": "unknown[] | SerializableObjectWithBuffers<unknown[]>", "Optional": false, "Rest": false },
+			{ "Name": "retry", "Type": "boolean", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<unknown | undefined>"
+	},
+	"MainThreadCommandsShape/$fireCommandActivationEvent": {
+		"Shape": "MainThreadCommandsShape",
+		"Method": "$fireCommandActivationEvent",
+		"Wire": "fireCommandActivationEvent",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadCommandsShape/$getCommands": {
+		"Shape": "MainThreadCommandsShape",
+		"Method": "$getCommands",
+		"Wire": "getCommands",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [],
+		"ReturnType": "Promise<string[]>"
+	},
+	"MainThreadCommandsShape/$registerCommand": {
+		"Shape": "MainThreadCommandsShape",
+		"Method": "$registerCommand",
+		"Wire": "registerCommand",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadCommandsShape/$unregisterCommand": {
+		"Shape": "MainThreadCommandsShape",
+		"Method": "$unregisterCommand",
+		"Wire": "unregisterCommand",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadDiaglogsShape/$showOpenDialog": {
+		"Shape": "MainThreadDiaglogsShape",
+		"Method": "$showOpenDialog",
+		"Wire": "UserInterface.ShowOpenDialog",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "options", "Type": "MainThreadDialogOpenOptions", "Optional": true, "Rest": false }
+		],
+		"ReturnType": "Promise<UriComponents[] | undefined>"
+	},
+	"MainThreadDiaglogsShape/$showSaveDialog": {
+		"Shape": "MainThreadDiaglogsShape",
+		"Method": "$showSaveDialog",
+		"Wire": "UserInterface.ShowSaveDialog",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "options", "Type": "MainThreadDialogSaveOptions", "Optional": true, "Rest": false }
+		],
+		"ReturnType": "Promise<UriComponents | undefined>"
+	},
+	"MainThreadMessageServiceShape/$showMessage": {
+		"Shape": "MainThreadMessageServiceShape",
+		"Method": "$showMessage",
+		"Wire": "showMessage",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "severity", "Type": "Severity", "Optional": false, "Rest": false },
+			{ "Name": "message", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "MainThreadMessageOptions", "Optional": false, "Rest": false },
+			{ "Name": "commands", "Type": "{ title: string; isCloseAffordance: boolean; handle: number }[]", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<number | undefined>"
+	},
+	"MainThreadDecorationsShape/$onDidChange": {
+		"Shape": "MainThreadDecorationsShape",
+		"Method": "$onDidChange",
+		"Wire": "onDidChange",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": true,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "resources", "Type": "UriComponents[] | null", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadDecorationsShape/$registerDecorationProvider": {
+		"Shape": "MainThreadDecorationsShape",
+		"Method": "$registerDecorationProvider",
+		"Wire": "registerDecorationProvider",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "label", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadDecorationsShape/$unregisterDecorationProvider": {
+		"Shape": "MainThreadDecorationsShape",
+		"Method": "$unregisterDecorationProvider",
+		"Wire": "unregisterDecorationProvider",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTextEditorsShape/$getDiffInformation": {
+		"Shape": "MainThreadTextEditorsShape",
+		"Method": "$getDiffInformation",
+		"Wire": "getDiffInformation",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<IChange[]>"
+	},
+	"MainThreadTextEditorsShape/$registerTextEditorDecorationType": {
+		"Shape": "MainThreadTextEditorsShape",
+		"Method": "$registerTextEditorDecorationType",
+		"Wire": "registerTextEditorDecorationType",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "extensionId", "Type": "ExtensionIdentifier", "Optional": false, "Rest": false },
+			{ "Name": "key", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "editorCommon.IDecorationRenderOptions", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTextEditorsShape/$removeTextEditorDecorationType": {
+		"Shape": "MainThreadTextEditorsShape",
+		"Method": "$removeTextEditorDecorationType",
+		"Wire": "removeTextEditorDecorationType",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "key", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTextEditorsShape/$tryApplyEdits": {
+		"Shape": "MainThreadTextEditorsShape",
+		"Method": "$tryApplyEdits",
+		"Wire": "tryApplyEdits",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "modelVersionId", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "edits", "Type": "ISingleEditOperation[]", "Optional": false, "Rest": false },
+			{ "Name": "opts", "Type": "IApplyEditsOptions", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<boolean>"
+	},
+	"MainThreadTextEditorsShape/$tryHideEditor": {
+		"Shape": "MainThreadTextEditorsShape",
+		"Method": "$tryHideEditor",
+		"Wire": "tryHideEditor",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadTextEditorsShape/$tryInsertSnippet": {
+		"Shape": "MainThreadTextEditorsShape",
+		"Method": "$tryInsertSnippet",
+		"Wire": "tryInsertSnippet",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "modelVersionId", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "template", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "selections", "Type": "readonly IRange[]", "Optional": false, "Rest": false },
+			{ "Name": "opts", "Type": "IUndoStopOptions", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<boolean>"
+	},
+	"MainThreadTextEditorsShape/$tryRevealRange": {
+		"Shape": "MainThreadTextEditorsShape",
+		"Method": "$tryRevealRange",
+		"Wire": "tryRevealRange",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "range", "Type": "IRange", "Optional": false, "Rest": false },
+			{ "Name": "revealType", "Type": "TextEditorRevealType", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadTextEditorsShape/$trySetDecorations": {
+		"Shape": "MainThreadTextEditorsShape",
+		"Method": "$trySetDecorations",
+		"Wire": "trySetDecorations",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "key", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "ranges", "Type": "editorCommon.IDecorationOptions[]", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadTextEditorsShape/$trySetDecorationsFast": {
+		"Shape": "MainThreadTextEditorsShape",
+		"Method": "$trySetDecorationsFast",
+		"Wire": "trySetDecorationsFast",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "key", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "ranges", "Type": "number[]", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadTextEditorsShape/$trySetOptions": {
+		"Shape": "MainThreadTextEditorsShape",
+		"Method": "$trySetOptions",
+		"Wire": "trySetOptions",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "ITextEditorConfigurationUpdate", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadTextEditorsShape/$trySetSelections": {
+		"Shape": "MainThreadTextEditorsShape",
+		"Method": "$trySetSelections",
+		"Wire": "trySetSelections",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "selections", "Type": "ISelection[]", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadTextEditorsShape/$tryShowEditor": {
+		"Shape": "MainThreadTextEditorsShape",
+		"Method": "$tryShowEditor",
+		"Wire": "tryShowEditor",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "position", "Type": "EditorGroupColumn", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadTextEditorsShape/$tryShowTextDocument": {
+		"Shape": "MainThreadTextEditorsShape",
+		"Method": "$tryShowTextDocument",
+		"Wire": "showTextDocument",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "resource", "Type": "UriComponents", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "ITextDocumentShowOptions", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<string | undefined>"
+	},
+	"MainThreadBulkEditsShape/$tryApplyWorkspaceEdit": {
+		"Shape": "MainThreadBulkEditsShape",
+		"Method": "$tryApplyWorkspaceEdit",
+		"Wire": "tryApplyWorkspaceEdit",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "workspaceEditDto", "Type": "SerializableObjectWithBuffers<IWorkspaceEditDto>", "Optional": false, "Rest": false },
+			{ "Name": "undoRedoGroupId", "Type": "number", "Optional": true, "Rest": false },
+			{ "Name": "isRefactoring", "Type": "boolean", "Optional": true, "Rest": false },
+			{ "Name": "undoStopBefore", "Type": "boolean", "Optional": true, "Rest": false },
+			{ "Name": "undoStopAfter", "Type": "boolean", "Optional": true, "Rest": false }
+		],
+		"ReturnType": "Promise<boolean>"
+	},
+	"MainThreadBulkEditsShape/$tryApplyWorkspaceEditSequence": {
+		"Shape": "MainThreadBulkEditsShape",
+		"Method": "$tryApplyWorkspaceEditSequence",
+		"Wire": "tryApplyWorkspaceEditSequence",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "stepsDto", "Type": "SerializableObjectWithBuffers<IWorkspaceEditStepDto[]>", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<boolean>"
+	},
+	"MainThreadDocumentsShape/$tryCreateDocument": {
+		"Shape": "MainThreadDocumentsShape",
+		"Method": "$tryCreateDocument",
+		"Wire": "tryCreateDocument",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "options", "Type": "{ language?: string; content?: string; encoding?: string }", "Optional": true, "Rest": false }
+		],
+		"ReturnType": "Promise<UriComponents>"
+	},
+	"MainThreadDocumentsShape/$tryOpenDocument": {
+		"Shape": "MainThreadDocumentsShape",
+		"Method": "$tryOpenDocument",
+		"Wire": "tryOpenDocument",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "uri", "Type": "UriComponents", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "{ encoding?: string }", "Optional": true, "Rest": false }
+		],
+		"ReturnType": "Promise<UriComponents>"
+	},
+	"MainThreadDocumentsShape/$trySaveDocument": {
+		"Shape": "MainThreadDocumentsShape",
+		"Method": "$trySaveDocument",
+		"Wire": "trySaveDocument",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "uri", "Type": "UriComponents", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<boolean>"
+	},
+	"MainThreadEditorTabsShape/$closeGroup": {
+		"Shape": "MainThreadEditorTabsShape",
+		"Method": "$closeGroup",
+		"Wire": "closeGroup",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "groupIds", "Type": "number[]", "Optional": false, "Rest": false },
+			{ "Name": "preservceFocus", "Type": "boolean", "Optional": true, "Rest": false }
+		],
+		"ReturnType": "Promise<boolean>"
+	},
+	"MainThreadEditorTabsShape/$closeTab": {
+		"Shape": "MainThreadEditorTabsShape",
+		"Method": "$closeTab",
+		"Wire": "closeTab",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "tabIds", "Type": "string[]", "Optional": false, "Rest": false },
+			{ "Name": "preserveFocus", "Type": "boolean", "Optional": true, "Rest": false }
+		],
+		"ReturnType": "Promise<boolean>"
+	},
+	"MainThreadEditorTabsShape/$moveTab": {
+		"Shape": "MainThreadEditorTabsShape",
+		"Method": "$moveTab",
+		"Wire": "moveTab",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "tabId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "index", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "viewColumn", "Type": "EditorGroupColumn", "Optional": false, "Rest": false },
+			{ "Name": "preserveFocus", "Type": "boolean", "Optional": true, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadWorkspaceShape/$checkExists": {
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$checkExists",
+		"Wire": "checkExists",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "folders", "Type": "readonly UriComponents[]", "Optional": false, "Rest": false },
+			{ "Name": "includes", "Type": "string[]", "Optional": false, "Rest": false },
+			{ "Name": "token", "Type": "CancellationToken", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<boolean>"
+	},
+	"MainThreadWorkspaceShape/$getWorkspaceFolderLocations": {
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$getWorkspaceFolderLocations",
+		"Wire": "getWorkspaceFolderLocations",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [],
+		"ReturnType": "void"
+	},
+	"MainThreadWorkspaceShape/$isResourceTrusted": {
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$isResourceTrusted",
+		"Wire": "Workspace.IsResourceTrusted",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "resource", "Type": "UriComponents", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<boolean>"
+	},
+	"MainThreadWorkspaceShape/$loadCertificates": {
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$loadCertificates",
+		"Wire": "loadCertificates",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [],
+		"ReturnType": "Promise<string[]>"
+	},
+	"MainThreadWorkspaceShape/$lookupAuthorization": {
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$lookupAuthorization",
+		"Wire": "lookupAuthorization",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "authInfo", "Type": "AuthInfo", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<Credentials | undefined>"
+	},
+	"MainThreadWorkspaceShape/$lookupKerberosAuthorization": {
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$lookupKerberosAuthorization",
+		"Wire": "lookupKerberosAuthorization",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "url", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<string | undefined>"
+	},
+	"MainThreadWorkspaceShape/$registerCanonicalUriProvider": {
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$registerCanonicalUriProvider",
+		"Wire": "registerCanonicalUriProvider",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "scheme", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadWorkspaceShape/$registerEditSessionIdentityProvider": {
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$registerEditSessionIdentityProvider",
+		"Wire": "registerEditSessionIdentityProvider",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "scheme", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadWorkspaceShape/$requestResourceTrust": {
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$requestResourceTrust",
+		"Wire": "Workspace.RequestResourceTrust",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "options", "Type": "ResourceTrustRequestOptionsDto", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<boolean | undefined>"
+	},
+	"MainThreadWorkspaceShape/$requestWorkspaceTrust": {
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$requestWorkspaceTrust",
+		"Wire": "requestWorkspaceTrust",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "options", "Type": "WorkspaceTrustRequestOptions", "Optional": true, "Rest": false }
+		],
+		"ReturnType": "Promise<boolean | undefined>"
+	},
+	"MainThreadWorkspaceShape/$resolveDecoding": {
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$resolveDecoding",
+		"Wire": "resolveDecoding",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "resource", "Type": "UriComponents | undefined", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "{ encoding?: string }", "Optional": true, "Rest": false }
+		],
+		"ReturnType": "Promise<{ preferredEncoding: string; guessEncoding: boolean; candidateGuessEncodings: string[] }>"
+	},
+	"MainThreadWorkspaceShape/$resolveEncoding": {
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$resolveEncoding",
+		"Wire": "resolveEncoding",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "resource", "Type": "UriComponents | undefined", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "{ encoding?: string }", "Optional": true, "Rest": false }
+		],
+		"ReturnType": "Promise<{ encoding: string; addBOM: boolean }>"
+	},
+	"MainThreadWorkspaceShape/$resolveProxy": {
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$resolveProxy",
+		"Wire": "resolveProxy",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "url", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<string | undefined>"
+	},
+	"MainThreadWorkspaceShape/$save": {
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$save",
+		"Wire": "Workspace.Save",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "uri", "Type": "UriComponents", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "{ saveAs: boolean }", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<UriComponents | undefined>"
+	},
+	"MainThreadWorkspaceShape/$saveAll": {
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$saveAll",
+		"Wire": "saveAll",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "includeUntitled", "Type": "boolean", "Optional": true, "Rest": false }
+		],
+		"ReturnType": "Promise<boolean>"
+	},
+	"MainThreadWorkspaceShape/$startFileSearch": {
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$startFileSearch",
+		"Wire": "findFiles",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "includeFolder", "Type": "UriComponents | null", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "IFileQueryBuilderOptions", "Optional": false, "Rest": false },
+			{ "Name": "token", "Type": "CancellationToken", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<UriComponents[] | null>"
+	},
+	"MainThreadWorkspaceShape/$startTextSearch": {
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$startTextSearch",
+		"Wire": "findTextInFiles",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "query", "Type": "search.IPatternInfo", "Optional": false, "Rest": false },
+			{ "Name": "folder", "Type": "UriComponents | null", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "ITextQueryBuilderOptions", "Optional": false, "Rest": false },
+			{ "Name": "requestId", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "token", "Type": "CancellationToken", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<ITextSearchComplete | null>"
+	},
+	"MainThreadWorkspaceShape/$unregisterCanonicalUriProvider": {
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$unregisterCanonicalUriProvider",
+		"Wire": "unregisterCanonicalUriProvider",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadWorkspaceShape/$unregisterEditSessionIdentityProvider": {
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$unregisterEditSessionIdentityProvider",
+		"Wire": "unregisterEditSessionIdentityProvider",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadWorkspaceShape/$updateWorkspaceFolders": {
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$updateWorkspaceFolders",
+		"Wire": "$updateWorkspaceFolders",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "extensionName", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "index", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "deleteCount", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "workspaceFoldersToAdd", "Type": "{ uri: UriComponents; name?: string }[]", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadWorkspaceShape/$validateDetectedEncoding": {
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$validateDetectedEncoding",
+		"Wire": "validateDetectedEncoding",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "resource", "Type": "UriComponents | undefined", "Optional": false, "Rest": false },
+			{ "Name": "detectedEncoding", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "{ encoding?: string }", "Optional": true, "Rest": false }
+		],
+		"ReturnType": "Promise<string>"
+	},
+	"MainThreadDebugServiceShape/$acceptDAError": {
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$acceptDAError",
+		"Wire": "acceptDAError",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "name", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "message", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "stack", "Type": "string | undefined", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadDebugServiceShape/$acceptDAExit": {
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$acceptDAExit",
+		"Wire": "acceptDAExit",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "code", "Type": "number | undefined", "Optional": false, "Rest": false },
+			{ "Name": "signal", "Type": "string | undefined", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadDebugServiceShape/$acceptDAMessage": {
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$acceptDAMessage",
+		"Wire": "acceptDAMessage",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "message", "Type": "DebugProtocol.ProtocolMessage", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadDebugServiceShape/$appendDebugConsole": {
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$appendDebugConsole",
+		"Wire": "appendDebugConsole",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "value", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadDebugServiceShape/$customDebugAdapterRequest": {
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$customDebugAdapterRequest",
+		"Wire": "customDebugAdapterRequest",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "DebugSessionUUID", "Optional": false, "Rest": false },
+			{ "Name": "command", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "args", "Type": "any", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<any>"
+	},
+	"MainThreadDebugServiceShape/$getDebugProtocolBreakpoint": {
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$getDebugProtocolBreakpoint",
+		"Wire": "getDebugProtocolBreakpoint",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "DebugSessionUUID", "Optional": false, "Rest": false },
+			{ "Name": "breakpoinId", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<DebugProtocol.Breakpoint | undefined>"
+	},
+	"MainThreadDebugServiceShape/$registerBreakpoints": {
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$registerBreakpoints",
+		"Wire": "registerBreakpoints",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "breakpoints", "Type": "Array<ISourceMultiBreakpointDto | IFunctionBreakpointDto | IDataBreakpointDto>", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadDebugServiceShape/$registerDebugAdapterDescriptorFactory": {
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$registerDebugAdapterDescriptorFactory",
+		"Wire": "registerDebugAdapterDescriptorFactory",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "type", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadDebugServiceShape/$registerDebugConfigurationProvider": {
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$registerDebugConfigurationProvider",
+		"Wire": "registerDebugConfigurationProvider",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "type", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "triggerKind", "Type": "DebugConfigurationProviderTriggerKind", "Optional": false, "Rest": false },
+			{ "Name": "hasProvideMethod", "Type": "boolean", "Optional": false, "Rest": false },
+			{ "Name": "hasResolveMethod", "Type": "boolean", "Optional": false, "Rest": false },
+			{ "Name": "hasResolve2Method", "Type": "boolean", "Optional": false, "Rest": false },
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "extensionId", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadDebugServiceShape/$registerDebugTypes": {
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$registerDebugTypes",
+		"Wire": "registerDebugTypes",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "debugTypes", "Type": "string[]", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadDebugServiceShape/$registerDebugVisualizer": {
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$registerDebugVisualizer",
+		"Wire": "registerDebugVisualizer",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "extensionId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadDebugServiceShape/$registerDebugVisualizerTree": {
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$registerDebugVisualizerTree",
+		"Wire": "registerDebugVisualizerTree",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "treeId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "canEdit", "Type": "boolean", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadDebugServiceShape/$sessionCached": {
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$sessionCached",
+		"Wire": "sessionCached",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "sessionID", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadDebugServiceShape/$setDebugSessionName": {
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$setDebugSessionName",
+		"Wire": "setDebugSessionName",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "DebugSessionUUID", "Optional": false, "Rest": false },
+			{ "Name": "name", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadDebugServiceShape/$startDebugging": {
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$startDebugging",
+		"Wire": "startDebugging",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "folder", "Type": "UriComponents | undefined", "Optional": false, "Rest": false },
+			{ "Name": "nameOrConfig", "Type": "string | IDebugConfiguration", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "IStartDebuggingOptions", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<boolean>"
+	},
+	"MainThreadDebugServiceShape/$stopDebugging": {
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$stopDebugging",
+		"Wire": "stopDebugging",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "sessionId", "Type": "DebugSessionUUID | undefined", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadDebugServiceShape/$unregisterBreakpoints": {
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$unregisterBreakpoints",
+		"Wire": "unregisterBreakpoints",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "breakpointIds", "Type": "string[]", "Optional": false, "Rest": false },
+			{ "Name": "functionBreakpointIds", "Type": "string[]", "Optional": false, "Rest": false },
+			{ "Name": "dataBreakpointIds", "Type": "string[]", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadDebugServiceShape/$unregisterDebugAdapterDescriptorFactory": {
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$unregisterDebugAdapterDescriptorFactory",
+		"Wire": "unregisterDebugAdapterDescriptorFactory",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadDebugServiceShape/$unregisterDebugConfigurationProvider": {
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$unregisterDebugConfigurationProvider",
+		"Wire": "unregisterDebugConfigurationProvider",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadDebugServiceShape/$unregisterDebugVisualizer": {
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$unregisterDebugVisualizer",
+		"Wire": "unregisterDebugVisualizer",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "extensionId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadDebugServiceShape/$unregisterDebugVisualizerTree": {
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$unregisterDebugVisualizerTree",
+		"Wire": "unregisterDebugVisualizerTree",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "treeId", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTestingShape/$addTestsToRun": {
+		"Shape": "MainThreadTestingShape",
+		"Method": "$addTestsToRun",
+		"Wire": "addTestsToRun",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "controllerId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "runId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "tests", "Type": "ITestItem.Serialized[]", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTestingShape/$appendCoverage": {
+		"Shape": "MainThreadTestingShape",
+		"Method": "$appendCoverage",
+		"Wire": "appendCoverage",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "runId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "taskId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "coverage", "Type": "IFileCoverage.Serialized", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTestingShape/$appendOutputToRun": {
+		"Shape": "MainThreadTestingShape",
+		"Method": "$appendOutputToRun",
+		"Wire": "appendOutputToRun",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "runId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "taskId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "output", "Type": "VSBuffer", "Optional": false, "Rest": false },
+			{ "Name": "location", "Type": "ILocationDto", "Optional": true, "Rest": false },
+			{ "Name": "testId", "Type": "string", "Optional": true, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTestingShape/$appendTestMessagesInRun": {
+		"Shape": "MainThreadTestingShape",
+		"Method": "$appendTestMessagesInRun",
+		"Wire": "appendTestMessagesInRun",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "runId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "taskId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "testId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "messages", "Type": "ITestMessage.Serialized[]", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTestingShape/$applyTestRunUpdates": {
+		"Shape": "MainThreadTestingShape",
+		"Method": "$applyTestRunUpdates",
+		"Wire": "applyTestRunUpdates",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "controllerId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "runId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "updates", "Type": "SerializableObjectWithBuffers<TestRunUpdate[]>", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTestingShape/$finishedExtensionTestRun": {
+		"Shape": "MainThreadTestingShape",
+		"Method": "$finishedExtensionTestRun",
+		"Wire": "finishedExtensionTestRun",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "runId", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTestingShape/$finishedTestRunTask": {
+		"Shape": "MainThreadTestingShape",
+		"Method": "$finishedTestRunTask",
+		"Wire": "finishedTestRunTask",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "runId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "taskId", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTestingShape/$getCoverageDetails": {
+		"Shape": "MainThreadTestingShape",
+		"Method": "$getCoverageDetails",
+		"Wire": "getCoverageDetails",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "resultId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "taskIndex", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "uri", "Type": "UriComponents", "Optional": false, "Rest": false },
+			{ "Name": "token", "Type": "CancellationToken", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<CoverageDetails.Serialized[]>"
+	},
+	"MainThreadTestingShape/$markTestRetired": {
+		"Shape": "MainThreadTestingShape",
+		"Method": "$markTestRetired",
+		"Wire": "markTestRetired",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "testIds", "Type": "string[] | undefined", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTestingShape/$publishDiff": {
+		"Shape": "MainThreadTestingShape",
+		"Method": "$publishDiff",
+		"Wire": "publishDiff",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "controllerId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "diff", "Type": "TestsDiffOp.Serialized[]", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTestingShape/$publishTestRunProfile": {
+		"Shape": "MainThreadTestingShape",
+		"Method": "$publishTestRunProfile",
+		"Wire": "publishTestRunProfile",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "config", "Type": "ITestRunProfile", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTestingShape/$registerTestController": {
+		"Shape": "MainThreadTestingShape",
+		"Method": "$registerTestController",
+		"Wire": "registerTestController",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "controllerId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "label", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "capability", "Type": "TestControllerCapability", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTestingShape/$removeTestProfile": {
+		"Shape": "MainThreadTestingShape",
+		"Method": "$removeTestProfile",
+		"Wire": "removeTestProfile",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "controllerId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "configId", "Type": "number", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTestingShape/$runTests": {
+		"Shape": "MainThreadTestingShape",
+		"Method": "$runTests",
+		"Wire": "runTests",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "req", "Type": "ResolvedTestRunRequest", "Optional": false, "Rest": false },
+			{ "Name": "token", "Type": "CancellationToken", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<string>"
+	},
+	"MainThreadTestingShape/$startedExtensionTestRun": {
+		"Shape": "MainThreadTestingShape",
+		"Method": "$startedExtensionTestRun",
+		"Wire": "startedExtensionTestRun",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "req", "Type": "ExtensionRunTestsRequest", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTestingShape/$startedTestRunTask": {
+		"Shape": "MainThreadTestingShape",
+		"Method": "$startedTestRunTask",
+		"Wire": "startedTestRunTask",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "runId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "task", "Type": "ITestRunTask", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTestingShape/$subscribeToDiffs": {
+		"Shape": "MainThreadTestingShape",
+		"Method": "$subscribeToDiffs",
+		"Wire": "subscribeToDiffs",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [],
+		"ReturnType": "void"
+	},
+	"MainThreadTestingShape/$unregisterTestController": {
+		"Shape": "MainThreadTestingShape",
+		"Method": "$unregisterTestController",
+		"Wire": "unregisterTestController",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "controllerId", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTestingShape/$unsubscribeFromDiffs": {
+		"Shape": "MainThreadTestingShape",
+		"Method": "$unsubscribeFromDiffs",
+		"Wire": "unsubscribeFromDiffs",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [],
+		"ReturnType": "void"
+	},
+	"MainThreadTestingShape/$updateController": {
+		"Shape": "MainThreadTestingShape",
+		"Method": "$updateController",
+		"Wire": "updateController",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "controllerId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "patch", "Type": "ITestControllerPatch", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTestingShape/$updateTestRunConfig": {
+		"Shape": "MainThreadTestingShape",
+		"Method": "$updateTestRunConfig",
+		"Wire": "updateTestRunConfig",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "controllerId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "configId", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "update", "Type": "Partial<ITestRunProfile>", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTestingShape/$updateTestStateInRun": {
+		"Shape": "MainThreadTestingShape",
+		"Method": "$updateTestStateInRun",
+		"Wire": "updateTestStateInRun",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "runId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "taskId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "testId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "state", "Type": "TestResultState", "Optional": false, "Rest": false },
+			{ "Name": "duration", "Type": "number", "Optional": true, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTaskShape/$createTaskId": {
+		"Shape": "MainThreadTaskShape",
+		"Method": "$createTaskId",
+		"Wire": "createTaskId",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "task", "Type": "tasks.ITaskDTO", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<string>"
+	},
+	"MainThreadTaskShape/$customExecutionComplete": {
+		"Shape": "MainThreadTaskShape",
+		"Method": "$customExecutionComplete",
+		"Wire": "customExecutionComplete",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "result", "Type": "number", "Optional": true, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadTaskShape/$executeTask": {
+		"Shape": "MainThreadTaskShape",
+		"Method": "$executeTask",
+		"Wire": "executeTask",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "task", "Type": "tasks.ITaskHandleDTO | tasks.ITaskDTO", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<tasks.ITaskExecutionDTO>"
+	},
+	"MainThreadTaskShape/$fetchTasks": {
+		"Shape": "MainThreadTaskShape",
+		"Method": "$fetchTasks",
+		"Wire": "fetchTasks",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "filter", "Type": "tasks.ITaskFilterDTO", "Optional": true, "Rest": false }
+		],
+		"ReturnType": "Promise<tasks.ITaskDTO[]>"
+	},
+	"MainThreadTaskShape/$getTaskExecution": {
+		"Shape": "MainThreadTaskShape",
+		"Method": "$getTaskExecution",
+		"Wire": "getTaskExecution",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "value", "Type": "tasks.ITaskHandleDTO | tasks.ITaskDTO", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<tasks.ITaskExecutionDTO>"
+	},
+	"MainThreadTaskShape/$registerSupportedExecutions": {
+		"Shape": "MainThreadTaskShape",
+		"Method": "$registerSupportedExecutions",
+		"Wire": "registerSupportedExecutions",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "custom", "Type": "boolean", "Optional": true, "Rest": false },
+			{ "Name": "shell", "Type": "boolean", "Optional": true, "Rest": false },
+			{ "Name": "process", "Type": "boolean", "Optional": true, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadTaskShape/$registerTaskProvider": {
+		"Shape": "MainThreadTaskShape",
+		"Method": "$registerTaskProvider",
+		"Wire": "registerTaskProvider",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "type", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadTaskShape/$registerTaskSystem": {
+		"Shape": "MainThreadTaskShape",
+		"Method": "$registerTaskSystem",
+		"Wire": "registerTaskSystem",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "scheme", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "info", "Type": "tasks.ITaskSystemInfoDTO", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTaskShape/$terminateTask": {
+		"Shape": "MainThreadTaskShape",
+		"Method": "$terminateTask",
+		"Wire": "terminateTask",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadTaskShape/$unregisterTaskProvider": {
+		"Shape": "MainThreadTaskShape",
+		"Method": "$unregisterTaskProvider",
+		"Wire": "unregisterTaskProvider",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadTerminalServiceShape/$createTerminal": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$createTerminal",
+		"Wire": "$terminal:create",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "extHostTerminalId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "config", "Type": "TerminalLaunchConfig", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	"MainThreadTerminalServiceShape/$dispose": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$dispose",
+		"Wire": "$terminal:dispose",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "ExtHostTerminalIdentifier", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTerminalServiceShape/$hide": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$hide",
+		"Wire": "Terminal.Hide",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "ExtHostTerminalIdentifier", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTerminalServiceShape/$registerCompletionProvider": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$registerCompletionProvider",
+		"Wire": "registerCompletionProvider",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "extensionIdentifier", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "triggerCharacters", "Type": "string[]", "Optional": true, "Rest": true }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTerminalServiceShape/$registerProcessSupport": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$registerProcessSupport",
+		"Wire": "registerProcessSupport",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "isSupported", "Type": "boolean", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTerminalServiceShape/$registerProfileProvider": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$registerProfileProvider",
+		"Wire": "Terminal.RegisterProfileProvider",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "extensionIdentifier", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTerminalServiceShape/$registerQuickFixProvider": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$registerQuickFixProvider",
+		"Wire": "registerQuickFixProvider",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "extensionIdentifier", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTerminalServiceShape/$sendProcessData": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$sendProcessData",
+		"Wire": "sendProcessData",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "terminalId", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "data", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTerminalServiceShape/$sendProcessExit": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$sendProcessExit",
+		"Wire": "sendProcessExit",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "terminalId", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "exitCode", "Type": "number | undefined", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTerminalServiceShape/$sendProcessProperty": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$sendProcessProperty",
+		"Wire": "sendProcessProperty",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "terminalId", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "property", "Type": "IProcessProperty<any>", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTerminalServiceShape/$sendProcessReady": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$sendProcessReady",
+		"Wire": "sendProcessReady",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "terminalId", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "pid", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "cwd", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "windowsPty", "Type": "IProcessReadyWindowsPty | undefined", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTerminalServiceShape/$sendText": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$sendText",
+		"Wire": "$terminal:sendText",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "ExtHostTerminalIdentifier", "Optional": false, "Rest": false },
+			{ "Name": "text", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "shouldExecute", "Type": "boolean", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTerminalServiceShape/$setEnvironmentVariableCollection": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$setEnvironmentVariableCollection",
+		"Wire": "$terminal:setEnvironmentVariableCollection",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "extensionIdentifier", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "persistent", "Type": "boolean", "Optional": false, "Rest": false },
+			{ "Name": "collection", "Type": "ISerializableEnvironmentVariableCollection | undefined", "Optional": false, "Rest": false },
+			{ "Name": "descriptionMap", "Type": "ISerializableEnvironmentDescriptionMap", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTerminalServiceShape/$show": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$show",
+		"Wire": "Terminal.Show",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "ExtHostTerminalIdentifier", "Optional": false, "Rest": false },
+			{ "Name": "preserveFocus", "Type": "boolean", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTerminalServiceShape/$startLinkProvider": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$startLinkProvider",
+		"Wire": "startLinkProvider",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [],
+		"ReturnType": "void"
+	},
+	"MainThreadTerminalServiceShape/$startSendingCommandEvents": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$startSendingCommandEvents",
+		"Wire": "startSendingCommandEvents",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [],
+		"ReturnType": "void"
+	},
+	"MainThreadTerminalServiceShape/$startSendingDataEvents": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$startSendingDataEvents",
+		"Wire": "startSendingDataEvents",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [],
+		"ReturnType": "void"
+	},
+	"MainThreadTerminalServiceShape/$stopLinkProvider": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$stopLinkProvider",
+		"Wire": "stopLinkProvider",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [],
+		"ReturnType": "void"
+	},
+	"MainThreadTerminalServiceShape/$stopSendingCommandEvents": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$stopSendingCommandEvents",
+		"Wire": "stopSendingCommandEvents",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [],
+		"ReturnType": "void"
+	},
+	"MainThreadTerminalServiceShape/$stopSendingDataEvents": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$stopSendingDataEvents",
+		"Wire": "stopSendingDataEvents",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [],
+		"ReturnType": "void"
+	},
+	"MainThreadTerminalServiceShape/$unregisterCompletionProvider": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$unregisterCompletionProvider",
+		"Wire": "unregisterCompletionProvider",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTerminalServiceShape/$unregisterProfileProvider": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$unregisterProfileProvider",
+		"Wire": "Terminal.UnregisterProfileProvider",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadTerminalServiceShape/$unregisterQuickFixProvider": {
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$unregisterQuickFixProvider",
+		"Wire": "unregisterQuickFixProvider",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadWebviewPanelsShape/$createWebviewPanel": {
+		"Shape": "MainThreadWebviewPanelsShape",
+		"Method": "$createWebviewPanel",
+		"Wire": "$webview:create",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "extension", "Type": "WebviewExtensionDescription", "Optional": false, "Rest": false },
+			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
+			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "initData", "Type": "IWebviewInitData", "Optional": false, "Rest": false },
+			{ "Name": "showOptions", "Type": "WebviewPanelShowOptions", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadWebviewPanelsShape/$disposeWebview": {
+		"Shape": "MainThreadWebviewPanelsShape",
+		"Method": "$disposeWebview",
+		"Wire": "webview.dispose",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadWebviewPanelsShape/$registerSerializer": {
+		"Shape": "MainThreadWebviewPanelsShape",
+		"Method": "$registerSerializer",
+		"Wire": "registerSerializer",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "{ serializeBuffersForPostMessage: boolean }", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadWebviewPanelsShape/$reveal": {
+		"Shape": "MainThreadWebviewPanelsShape",
+		"Method": "$reveal",
+		"Wire": "webview.reveal",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
+			{ "Name": "showOptions", "Type": "WebviewPanelShowOptions", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadWebviewPanelsShape/$setIconPath": {
+		"Shape": "MainThreadWebviewPanelsShape",
+		"Method": "$setIconPath",
+		"Wire": "webview.setIconPath",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
+			{ "Name": "value", "Type": "IWebviewIconPath | undefined", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadWebviewPanelsShape/$setTitle": {
+		"Shape": "MainThreadWebviewPanelsShape",
+		"Method": "$setTitle",
+		"Wire": "webview.setTitle",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
+			{ "Name": "value", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadWebviewPanelsShape/$unregisterSerializer": {
+		"Shape": "MainThreadWebviewPanelsShape",
+		"Method": "$unregisterSerializer",
+		"Wire": "unregisterSerializer",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadWebviewsShape/$postMessage": {
+		"Shape": "MainThreadWebviewsShape",
+		"Method": "$postMessage",
+		"Wire": "webview.postMessage",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
+			{ "Name": "value", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "buffers", "Type": "VSBuffer[]", "Optional": true, "Rest": true }
+		],
+		"ReturnType": "Promise<boolean>"
+	},
+	"MainThreadWebviewsShape/$setHtml": {
+		"Shape": "MainThreadWebviewsShape",
+		"Method": "$setHtml",
+		"Wire": "webview.setHtml",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
+			{ "Name": "value", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadWebviewsShape/$setOptions": {
+		"Shape": "MainThreadWebviewsShape",
+		"Method": "$setOptions",
+		"Wire": "webview.setOptions",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "IWebviewContentOptions", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadWebviewViewsShape/$registerWebviewViewProvider": {
+		"Shape": "MainThreadWebviewViewsShape",
+		"Method": "$registerWebviewViewProvider",
+		"Wire": "webview.registerView",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "extension", "Type": "WebviewExtensionDescription", "Optional": false, "Rest": false },
+			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "{ retainContextWhenHidden?: boolean; serializeBuffersForPostMessage: boolean }", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadWebviewViewsShape/$setWebviewViewBadge": {
+		"Shape": "MainThreadWebviewViewsShape",
+		"Method": "$setWebviewViewBadge",
+		"Wire": "webview.setViewBadge",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
+			{ "Name": "badge", "Type": "IViewBadge | undefined", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadWebviewViewsShape/$setWebviewViewDescription": {
+		"Shape": "MainThreadWebviewViewsShape",
+		"Method": "$setWebviewViewDescription",
+		"Wire": "webview.setViewDescription",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
+			{ "Name": "value", "Type": "string | undefined", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadWebviewViewsShape/$setWebviewViewTitle": {
+		"Shape": "MainThreadWebviewViewsShape",
+		"Method": "$setWebviewViewTitle",
+		"Wire": "webview.setViewTitle",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
+			{ "Name": "value", "Type": "string | undefined", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadWebviewViewsShape/$show": {
+		"Shape": "MainThreadWebviewViewsShape",
+		"Method": "$show",
+		"Wire": "webview.show",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
+			{ "Name": "preserveFocus", "Type": "boolean", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadWebviewViewsShape/$unregisterWebviewViewProvider": {
+		"Shape": "MainThreadWebviewViewsShape",
+		"Method": "$unregisterWebviewViewProvider",
+		"Wire": "webview.unregisterView",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadCustomEditorsShape/$onContentChange": {
+		"Shape": "MainThreadCustomEditorsShape",
+		"Method": "$onContentChange",
+		"Wire": "onContentChange",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": true,
+		"Parameters": [
+			{ "Name": "resource", "Type": "UriComponents", "Optional": false, "Rest": false },
+			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadCustomEditorsShape/$onDidChangeCustomEditorOutline": {
+		"Shape": "MainThreadCustomEditorsShape",
+		"Method": "$onDidChangeCustomEditorOutline",
+		"Wire": "onDidChangeCustomEditorOutline",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": true,
+		"Parameters": [
+			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
+			{ "Name": "version", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "symbols", "Type": "ICustomEditorOutlineSymbol[] | undefined", "Optional": false, "Rest": false },
+			{ "Name": "activeSymbol", "Type": "number", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadCustomEditorsShape/$onDidChangeCustomTextEditorSelection": {
+		"Shape": "MainThreadCustomEditorsShape",
+		"Method": "$onDidChangeCustomTextEditorSelection",
+		"Wire": "onDidChangeCustomTextEditorSelection",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": true,
+		"Parameters": [
+			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
+			{ "Name": "selection", "Type": "ISelection | undefined", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadCustomEditorsShape/$onDidEdit": {
+		"Shape": "MainThreadCustomEditorsShape",
+		"Method": "$onDidEdit",
+		"Wire": "onDidEdit",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": true,
+		"Parameters": [
+			{ "Name": "resource", "Type": "UriComponents", "Optional": false, "Rest": false },
+			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "editId", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "label", "Type": "string | undefined", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadCustomEditorsShape/$registerCustomEditorProvider": {
+		"Shape": "MainThreadCustomEditorsShape",
+		"Method": "$registerCustomEditorProvider",
+		"Wire": "registerCustomEditorProvider",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "extension", "Type": "WebviewExtensionDescription", "Optional": false, "Rest": false },
+			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "IWebviewPanelOptions", "Optional": false, "Rest": false },
+			{ "Name": "capabilities", "Type": "CustomEditorProviderCapabilities", "Optional": false, "Rest": false },
+			{ "Name": "supportsMultipleEditorsPerDocument", "Type": "boolean", "Optional": false, "Rest": false },
+			{ "Name": "serializeBuffersForPostMessage", "Type": "boolean", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadCustomEditorsShape/$registerTextEditorProvider": {
+		"Shape": "MainThreadCustomEditorsShape",
+		"Method": "$registerTextEditorProvider",
+		"Wire": "registerTextEditorProvider",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "extension", "Type": "WebviewExtensionDescription", "Optional": false, "Rest": false },
+			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "IWebviewPanelOptions", "Optional": false, "Rest": false },
+			{ "Name": "capabilities", "Type": "CustomEditorProviderCapabilities", "Optional": false, "Rest": false },
+			{ "Name": "serializeBuffersForPostMessage", "Type": "boolean", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	"MainThreadCustomEditorsShape/$unregisterEditorProvider": {
+		"Shape": "MainThreadCustomEditorsShape",
+		"Method": "$unregisterEditorProvider",
+		"Wire": "unregisterEditorProvider",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
 	}
 };
 
@@ -995,7 +2964,7 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Shape": "MainThreadSCMShape",
 		"Method": "$registerGroups",
 		"Wire": "$scm:registerGroups",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -1009,7 +2978,7 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Shape": "MainThreadSCMShape",
 		"Method": "$registerSourceControl",
 		"Wire": "$scm:registerSourceControl",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": true,
 		"Event": false,
 		"Parameters": [
@@ -1027,7 +2996,7 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Shape": "MainThreadSCMShape",
 		"Method": "$unregisterGroup",
 		"Wire": "$scm:unregisterGroup",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1040,7 +3009,7 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 		"Shape": "MainThreadSCMShape",
 		"Method": "$unregisterSourceControl",
 		"Wire": "$scm:unregisterSourceControl",
-		"Owner": "Split",
+		"Owner": "StockRenderer",
 		"Register": false,
 		"Event": false,
 		"Parameters": [
@@ -1560,6 +3529,525 @@ export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
 			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
 		],
 		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadCommandsShape",
+		"Method": "$registerCommand",
+		"Wire": "registerCommand",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadCommandsShape",
+		"Method": "$unregisterCommand",
+		"Wire": "unregisterCommand",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadDecorationsShape",
+		"Method": "$registerDecorationProvider",
+		"Wire": "registerDecorationProvider",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "label", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadDecorationsShape",
+		"Method": "$unregisterDecorationProvider",
+		"Wire": "unregisterDecorationProvider",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadTextEditorsShape",
+		"Method": "$registerTextEditorDecorationType",
+		"Wire": "registerTextEditorDecorationType",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "extensionId", "Type": "ExtensionIdentifier", "Optional": false, "Rest": false },
+			{ "Name": "key", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "editorCommon.IDecorationRenderOptions", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$registerCanonicalUriProvider",
+		"Wire": "registerCanonicalUriProvider",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "scheme", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$registerEditSessionIdentityProvider",
+		"Wire": "registerEditSessionIdentityProvider",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "scheme", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$unregisterCanonicalUriProvider",
+		"Wire": "unregisterCanonicalUriProvider",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadWorkspaceShape",
+		"Method": "$unregisterEditSessionIdentityProvider",
+		"Wire": "unregisterEditSessionIdentityProvider",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$registerBreakpoints",
+		"Wire": "registerBreakpoints",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "breakpoints", "Type": "Array<ISourceMultiBreakpointDto | IFunctionBreakpointDto | IDataBreakpointDto>", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	{
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$registerDebugAdapterDescriptorFactory",
+		"Wire": "registerDebugAdapterDescriptorFactory",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "type", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	{
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$registerDebugConfigurationProvider",
+		"Wire": "registerDebugConfigurationProvider",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "type", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "triggerKind", "Type": "DebugConfigurationProviderTriggerKind", "Optional": false, "Rest": false },
+			{ "Name": "hasProvideMethod", "Type": "boolean", "Optional": false, "Rest": false },
+			{ "Name": "hasResolveMethod", "Type": "boolean", "Optional": false, "Rest": false },
+			{ "Name": "hasResolve2Method", "Type": "boolean", "Optional": false, "Rest": false },
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "extensionId", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	{
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$registerDebugTypes",
+		"Wire": "registerDebugTypes",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "debugTypes", "Type": "string[]", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$registerDebugVisualizer",
+		"Wire": "registerDebugVisualizer",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "extensionId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$registerDebugVisualizerTree",
+		"Wire": "registerDebugVisualizerTree",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "treeId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "canEdit", "Type": "boolean", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$unregisterBreakpoints",
+		"Wire": "unregisterBreakpoints",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "breakpointIds", "Type": "string[]", "Optional": false, "Rest": false },
+			{ "Name": "functionBreakpointIds", "Type": "string[]", "Optional": false, "Rest": false },
+			{ "Name": "dataBreakpointIds", "Type": "string[]", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	{
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$unregisterDebugAdapterDescriptorFactory",
+		"Wire": "unregisterDebugAdapterDescriptorFactory",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$unregisterDebugConfigurationProvider",
+		"Wire": "unregisterDebugConfigurationProvider",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$unregisterDebugVisualizer",
+		"Wire": "unregisterDebugVisualizer",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "extensionId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadDebugServiceShape",
+		"Method": "$unregisterDebugVisualizerTree",
+		"Wire": "unregisterDebugVisualizerTree",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "treeId", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadTestingShape",
+		"Method": "$registerTestController",
+		"Wire": "registerTestController",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "controllerId", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "label", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "capability", "Type": "TestControllerCapability", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadTestingShape",
+		"Method": "$unregisterTestController",
+		"Wire": "unregisterTestController",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "controllerId", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadTaskShape",
+		"Method": "$registerSupportedExecutions",
+		"Wire": "registerSupportedExecutions",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "custom", "Type": "boolean", "Optional": true, "Rest": false },
+			{ "Name": "shell", "Type": "boolean", "Optional": true, "Rest": false },
+			{ "Name": "process", "Type": "boolean", "Optional": true, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	{
+		"Shape": "MainThreadTaskShape",
+		"Method": "$registerTaskProvider",
+		"Wire": "registerTaskProvider",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
+			{ "Name": "type", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	{
+		"Shape": "MainThreadTaskShape",
+		"Method": "$registerTaskSystem",
+		"Wire": "registerTaskSystem",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "scheme", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "info", "Type": "tasks.ITaskSystemInfoDTO", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadTaskShape",
+		"Method": "$unregisterTaskProvider",
+		"Wire": "unregisterTaskProvider",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "Promise<void>"
+	},
+	{
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$registerCompletionProvider",
+		"Wire": "registerCompletionProvider",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "extensionIdentifier", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "triggerCharacters", "Type": "string[]", "Optional": true, "Rest": true }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$registerProcessSupport",
+		"Wire": "registerProcessSupport",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "isSupported", "Type": "boolean", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$registerProfileProvider",
+		"Wire": "Terminal.RegisterProfileProvider",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "extensionIdentifier", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$registerQuickFixProvider",
+		"Wire": "registerQuickFixProvider",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "extensionIdentifier", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$unregisterCompletionProvider",
+		"Wire": "unregisterCompletionProvider",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$unregisterProfileProvider",
+		"Wire": "Terminal.UnregisterProfileProvider",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadTerminalServiceShape",
+		"Method": "$unregisterQuickFixProvider",
+		"Wire": "unregisterQuickFixProvider",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadWebviewPanelsShape",
+		"Method": "$registerSerializer",
+		"Wire": "registerSerializer",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "{ serializeBuffersForPostMessage: boolean }", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadWebviewPanelsShape",
+		"Method": "$unregisterSerializer",
+		"Wire": "unregisterSerializer",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadWebviewViewsShape",
+		"Method": "$registerWebviewViewProvider",
+		"Wire": "webview.registerView",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "extension", "Type": "WebviewExtensionDescription", "Optional": false, "Rest": false },
+			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "{ retainContextWhenHidden?: boolean; serializeBuffersForPostMessage: boolean }", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadWebviewViewsShape",
+		"Method": "$unregisterWebviewViewProvider",
+		"Wire": "webview.unregisterView",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadCustomEditorsShape",
+		"Method": "$registerCustomEditorProvider",
+		"Wire": "registerCustomEditorProvider",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "extension", "Type": "WebviewExtensionDescription", "Optional": false, "Rest": false },
+			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "IWebviewPanelOptions", "Optional": false, "Rest": false },
+			{ "Name": "capabilities", "Type": "CustomEditorProviderCapabilities", "Optional": false, "Rest": false },
+			{ "Name": "supportsMultipleEditorsPerDocument", "Type": "boolean", "Optional": false, "Rest": false },
+			{ "Name": "serializeBuffersForPostMessage", "Type": "boolean", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadCustomEditorsShape",
+		"Method": "$registerTextEditorProvider",
+		"Wire": "registerTextEditorProvider",
+		"Owner": "StockRenderer",
+		"Register": true,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "extension", "Type": "WebviewExtensionDescription", "Optional": false, "Rest": false },
+			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false },
+			{ "Name": "options", "Type": "IWebviewPanelOptions", "Optional": false, "Rest": false },
+			{ "Name": "capabilities", "Type": "CustomEditorProviderCapabilities", "Optional": false, "Rest": false },
+			{ "Name": "serializeBuffersForPostMessage", "Type": "boolean", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
+	},
+	{
+		"Shape": "MainThreadCustomEditorsShape",
+		"Method": "$unregisterEditorProvider",
+		"Wire": "unregisterEditorProvider",
+		"Owner": "StockRenderer",
+		"Register": false,
+		"Event": false,
+		"Parameters": [
+			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false }
+		],
+		"ReturnType": "void"
 	}
 ];
 
@@ -1682,9 +4170,16 @@ export const SkyDiagnosticsShouldProject = (Owner: string, NativeExtensionHostOw
 	return true;
 };
 
+export const SkyDiagnosticsStockOwnsExtHost: boolean = true;
+
+export const SkyDiagnosticsNativeExtensionHostOwns = (): boolean => SkyDiagnosticsStockOwnsExtHost && IsNativeExtensionHostRPC();
+
 export const SkyDiagnosticsAdapter = {
 	Shape: "MainThreadDiagnosticsShape",
+	Shapes: ["MainThreadDiagnosticsShape"],
 	Owner: "StockRenderer",
+	StockOwnsExtHost: SkyDiagnosticsStockOwnsExtHost,
+	NativeExtensionHostOwns: SkyDiagnosticsNativeExtensionHostOwns,
 	Channels: SkyDiagnosticsChannels,
 	ChangedChannel: SkyDiagnosticsChannels[0].Channel,
 	DecodeChanged: DecodeSkyDiagnosticsChanged,
@@ -1766,9 +4261,16 @@ export const SkySCMShouldProject = (Owner: string, NativeExtensionHostOwns: bool
 	return true;
 };
 
+export const SkySCMStockOwnsExtHost: boolean = true;
+
+export const SkySCMNativeExtensionHostOwns = (): boolean => SkySCMStockOwnsExtHost && IsNativeExtensionHostRPC();
+
 export const SkySCMAdapter = {
 	Shape: "MainThreadSCMShape",
-	Owner: "Split",
+	Shapes: ["MainThreadSCMShape"],
+	Owner: "StockRenderer",
+	StockOwnsExtHost: SkySCMStockOwnsExtHost,
+	NativeExtensionHostOwns: SkySCMNativeExtensionHostOwns,
 	Channels: SkySCMChannels,
 	RegisterChannel: SkySCMChannels[0].Channel,
 	RegisterGroupChannel: SkySCMChannels[1].Channel,
@@ -1801,6 +4303,10 @@ export const SkyLanguageFeaturesShouldProject = (Owner: string, NativeExtensionH
 
 	return true;
 };
+
+export const SkyLanguageFeaturesStockOwnsExtHost: boolean = true;
+
+export const SkyLanguageFeaturesNativeExtensionHostOwns = (): boolean => SkyLanguageFeaturesStockOwnsExtHost && IsNativeExtensionHostRPC();
 
 export type SkyLanguageFeatureRegistryKey = "hoverProvider" | "completionProvider" | "definitionProvider" | "typeDefinitionProvider" | "declarationProvider" | "implementationProvider" | "referenceProvider" | "documentSymbolProvider" | "codeActionProvider" | "codeLensProvider" | "documentFormattingEditProvider" | "documentRangeFormattingEditProvider" | "onTypeFormattingEditProvider" | "renameProvider" | "inlayHintsProvider" | "foldingRangeProvider" | "documentSemanticTokensProvider" | "documentRangeSemanticTokensProvider" | "signatureHelpProvider" | "selectionRangeProvider" | "linkedEditingRangeProvider" | "documentHighlightProvider" | "multiDocumentHighlightProvider" | "linkProvider" | "colorProvider" | "documentDropEditProvider" | "documentPasteEditProvider" | "inlineValuesProvider" | "evaluatableExpressionProvider" | "newSymbolNamesProvider" | "structuralDiffProvider" | "callHierarchyProvider" | "typeHierarchyProvider";
 
@@ -2212,11 +4718,275 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 
 export const SkyLanguageFeaturesAdapter = {
 	Shape: "MainThreadLanguageFeaturesShape",
+	Shapes: ["MainThreadLanguageFeaturesShape"],
+	Owner: "StockRenderer",
+	StockOwnsExtHost: SkyLanguageFeaturesStockOwnsExtHost,
+	NativeExtensionHostOwns: SkyLanguageFeaturesNativeExtensionHostOwns,
 	Channels: SkyLanguageFeaturesChannels,
 	CancelRequestChannel: SkyLanguageFeaturesChannels[0].Channel,
 	GetRegistrationMetadataChannel: SkyLanguageFeaturesChannels[1].Channel,
 	ProviderRows: SkyLanguageFeatureProviderRows,
 	DecodeProviderHandle: DecodeSkyProviderHandle,
 	ShouldProject: SkyLanguageFeaturesShouldProject
+} as const;
+
+export const SkyCommandsChannels: readonly SkyBridgeChannelRow[] = [
+
+];
+
+export const SkyCommandsShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
+	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+
+	return true;
+};
+
+export const SkyCommandsStockOwnsExtHost: boolean = true;
+
+export const SkyCommandsNativeExtensionHostOwns = (): boolean => SkyCommandsStockOwnsExtHost && IsNativeExtensionHostRPC();
+
+export const SkyCommandsAdapter = {
+	Shape: "MainThreadCommandsShape",
+	Shapes: ["MainThreadCommandsShape"],
+	Owner: "StockRenderer",
+	StockOwnsExtHost: SkyCommandsStockOwnsExtHost,
+	NativeExtensionHostOwns: SkyCommandsNativeExtensionHostOwns,
+	Channels: SkyCommandsChannels,
+	ShouldProject: SkyCommandsShouldProject
+} as const;
+
+export const SkyDialogsChannels: readonly SkyBridgeChannelRow[] = [
+
+];
+
+export const SkyDialogsShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
+	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+
+	return true;
+};
+
+export const SkyDialogsStockOwnsExtHost: boolean = true;
+
+export const SkyDialogsNativeExtensionHostOwns = (): boolean => SkyDialogsStockOwnsExtHost && IsNativeExtensionHostRPC();
+
+export const SkyDialogsAdapter = {
+	Shape: "MainThreadDiaglogsShape",
+	Shapes: ["MainThreadDiaglogsShape"],
+	Owner: "StockRenderer",
+	StockOwnsExtHost: SkyDialogsStockOwnsExtHost,
+	NativeExtensionHostOwns: SkyDialogsNativeExtensionHostOwns,
+	Channels: SkyDialogsChannels,
+	ShouldProject: SkyDialogsShouldProject
+} as const;
+
+export const SkyMessagesChannels: readonly SkyBridgeChannelRow[] = [
+
+];
+
+export const SkyMessagesShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
+	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+
+	return true;
+};
+
+export const SkyMessagesStockOwnsExtHost: boolean = true;
+
+export const SkyMessagesNativeExtensionHostOwns = (): boolean => SkyMessagesStockOwnsExtHost && IsNativeExtensionHostRPC();
+
+export const SkyMessagesAdapter = {
+	Shape: "MainThreadMessageServiceShape",
+	Shapes: ["MainThreadMessageServiceShape"],
+	Owner: "StockRenderer",
+	StockOwnsExtHost: SkyMessagesStockOwnsExtHost,
+	NativeExtensionHostOwns: SkyMessagesNativeExtensionHostOwns,
+	Channels: SkyMessagesChannels,
+	ShouldProject: SkyMessagesShouldProject
+} as const;
+
+export const SkyDecorationsChannels: readonly SkyBridgeChannelRow[] = [
+
+];
+
+export const SkyDecorationsShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
+	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+
+	return true;
+};
+
+export const SkyDecorationsStockOwnsExtHost: boolean = true;
+
+export const SkyDecorationsNativeExtensionHostOwns = (): boolean => SkyDecorationsStockOwnsExtHost && IsNativeExtensionHostRPC();
+
+export const SkyDecorationsAdapter = {
+	Shapes: ["MainThreadDecorationsShape", "MainThreadTextEditorsShape"],
+	Owner: "StockRenderer",
+	StockOwnsExtHost: SkyDecorationsStockOwnsExtHost,
+	NativeExtensionHostOwns: SkyDecorationsNativeExtensionHostOwns,
+	Channels: SkyDecorationsChannels,
+	ShouldProject: SkyDecorationsShouldProject
+} as const;
+
+export const SkyEditorAndOutputChannels: readonly SkyBridgeChannelRow[] = [
+
+];
+
+export const SkyEditorAndOutputShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
+	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+
+	return true;
+};
+
+export const SkyEditorAndOutputStockOwnsExtHost: boolean = true;
+
+export const SkyEditorAndOutputNativeExtensionHostOwns = (): boolean => SkyEditorAndOutputStockOwnsExtHost && IsNativeExtensionHostRPC();
+
+export const SkyEditorAndOutputAdapter = {
+	Shapes: ["MainThreadTextEditorsShape", "MainThreadBulkEditsShape", "MainThreadDocumentsShape"],
+	Owner: "StockRenderer",
+	StockOwnsExtHost: SkyEditorAndOutputStockOwnsExtHost,
+	NativeExtensionHostOwns: SkyEditorAndOutputNativeExtensionHostOwns,
+	Channels: SkyEditorAndOutputChannels,
+	ShouldProject: SkyEditorAndOutputShouldProject
+} as const;
+
+export const SkyEditorOperationsChannels: readonly SkyBridgeChannelRow[] = [
+
+];
+
+export const SkyEditorOperationsShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
+	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+
+	return true;
+};
+
+export const SkyEditorOperationsStockOwnsExtHost: boolean = true;
+
+export const SkyEditorOperationsNativeExtensionHostOwns = (): boolean => SkyEditorOperationsStockOwnsExtHost && IsNativeExtensionHostRPC();
+
+export const SkyEditorOperationsAdapter = {
+	Shapes: ["MainThreadTextEditorsShape", "MainThreadDocumentsShape", "MainThreadEditorTabsShape", "MainThreadWorkspaceShape"],
+	Owner: "StockRenderer",
+	StockOwnsExtHost: SkyEditorOperationsStockOwnsExtHost,
+	NativeExtensionHostOwns: SkyEditorOperationsNativeExtensionHostOwns,
+	Channels: SkyEditorOperationsChannels,
+	ShouldProject: SkyEditorOperationsShouldProject
+} as const;
+
+export const SkyDebugChannels: readonly SkyBridgeChannelRow[] = [
+
+];
+
+export const SkyDebugShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
+	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+
+	return true;
+};
+
+export const SkyDebugStockOwnsExtHost: boolean = true;
+
+export const SkyDebugNativeExtensionHostOwns = (): boolean => SkyDebugStockOwnsExtHost && IsNativeExtensionHostRPC();
+
+export const SkyDebugAdapter = {
+	Shape: "MainThreadDebugServiceShape",
+	Shapes: ["MainThreadDebugServiceShape"],
+	Owner: "StockRenderer",
+	StockOwnsExtHost: SkyDebugStockOwnsExtHost,
+	NativeExtensionHostOwns: SkyDebugNativeExtensionHostOwns,
+	Channels: SkyDebugChannels,
+	ShouldProject: SkyDebugShouldProject
+} as const;
+
+export const SkyTestingChannels: readonly SkyBridgeChannelRow[] = [
+
+];
+
+export const SkyTestingShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
+	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+
+	return true;
+};
+
+export const SkyTestingStockOwnsExtHost: boolean = true;
+
+export const SkyTestingNativeExtensionHostOwns = (): boolean => SkyTestingStockOwnsExtHost && IsNativeExtensionHostRPC();
+
+export const SkyTestingAdapter = {
+	Shape: "MainThreadTestingShape",
+	Shapes: ["MainThreadTestingShape"],
+	Owner: "StockRenderer",
+	StockOwnsExtHost: SkyTestingStockOwnsExtHost,
+	NativeExtensionHostOwns: SkyTestingNativeExtensionHostOwns,
+	Channels: SkyTestingChannels,
+	ShouldProject: SkyTestingShouldProject
+} as const;
+
+export const SkyTaskChannels: readonly SkyBridgeChannelRow[] = [
+
+];
+
+export const SkyTaskShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
+	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+
+	return true;
+};
+
+export const SkyTaskStockOwnsExtHost: boolean = true;
+
+export const SkyTaskNativeExtensionHostOwns = (): boolean => SkyTaskStockOwnsExtHost && IsNativeExtensionHostRPC();
+
+export const SkyTaskAdapter = {
+	Shape: "MainThreadTaskShape",
+	Shapes: ["MainThreadTaskShape"],
+	Owner: "StockRenderer",
+	StockOwnsExtHost: SkyTaskStockOwnsExtHost,
+	NativeExtensionHostOwns: SkyTaskNativeExtensionHostOwns,
+	Channels: SkyTaskChannels,
+	ShouldProject: SkyTaskShouldProject
+} as const;
+
+export const SkyTerminalChannels: readonly SkyBridgeChannelRow[] = [
+
+];
+
+export const SkyTerminalShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
+	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+
+	return true;
+};
+
+export const SkyTerminalStockOwnsExtHost: boolean = true;
+
+export const SkyTerminalNativeExtensionHostOwns = (): boolean => SkyTerminalStockOwnsExtHost && IsNativeExtensionHostRPC();
+
+export const SkyTerminalAdapter = {
+	Shape: "MainThreadTerminalServiceShape",
+	Shapes: ["MainThreadTerminalServiceShape"],
+	Owner: "StockRenderer",
+	StockOwnsExtHost: SkyTerminalStockOwnsExtHost,
+	NativeExtensionHostOwns: SkyTerminalNativeExtensionHostOwns,
+	Channels: SkyTerminalChannels,
+	ShouldProject: SkyTerminalShouldProject
+} as const;
+
+export const SkyWebViewChannels: readonly SkyBridgeChannelRow[] = [
+
+];
+
+export const SkyWebViewShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {
+	if (NativeExtensionHostOwns && !Owner.startsWith("$")) return false;
+
+	return true;
+};
+
+export const SkyWebViewStockOwnsExtHost: boolean = true;
+
+export const SkyWebViewNativeExtensionHostOwns = (): boolean => SkyWebViewStockOwnsExtHost && IsNativeExtensionHostRPC();
+
+export const SkyWebViewAdapter = {
+	Shapes: ["MainThreadWebviewPanelsShape", "MainThreadWebviewsShape", "MainThreadWebviewViewsShape", "MainThreadCustomEditorsShape"],
+	Owner: "StockRenderer",
+	StockOwnsExtHost: SkyWebViewStockOwnsExtHost,
+	NativeExtensionHostOwns: SkyWebViewNativeExtensionHostOwns,
+	Channels: SkyWebViewChannels,
+	ShouldProject: SkyWebViewShouldProject
 } as const;
 

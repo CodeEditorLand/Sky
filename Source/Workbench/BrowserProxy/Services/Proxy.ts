@@ -24,6 +24,8 @@
 
 import { HostInvoke } from "../../../Function/Polyfill/Host.js";
 
+import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+
 /** Structural shape of the installed proxy. */
 interface MountainProxy {
 	readonly available: boolean;
@@ -93,7 +95,7 @@ try {
 	) {
 		(window as any).__MOUNTAIN_PROXY__ = BuildProxy();
 
-		performance.mark("land:browserproxy:proxy:installed");
+		performance.mark(TelemetryEvents.MarkBrowserProxyProxyInstalled);
 	}
 } catch {
 	/* the workbench may run without performance or a writable window */

@@ -5,12 +5,18 @@
  *
  * ## Contract
  *
- * - `InstallLanguageFeatures({ GetServices, Invoke })` registers a wildcard
+ * - In a non-native shell, `InstallLanguageFeatures({ GetServices, Invoke })`
+ *   registers a wildcard
  *   (`{ exclusive: false, language: "*" }`) provider on the 31
  *   `LanguageFeatures` registries it owns (the 32nd,
  *   `inlineCompletionsProvider`, is registered by `InstallInlineCompletions`),
  *   the provider-only `WorkspaceSymbolProviderRegistry` (`register(provider)`
  *   one argument) and the call/type hierarchy registries.
+ * - Under native extension-host RPC (`__LAND_EXTHOST_NATIVE_RPC__ = true`)
+ *   both language installers register nothing: stock
+ *   `MainThreadLanguageFeatures` owns every extension provider and every
+ *   `$emit*` refresh event through Cocoon's raw relay. The wildcard providers
+ *   exist only as the explicit non-native fallback.
  * - Hover forwards `language:provideHover` with zero-based
  *   `{ line, character }`, the URI text, the hover context and a `requestId`;
  *   a cancelled token sends `language:cancelRequest` with the same id.
@@ -23,7 +29,8 @@
  *   revive `$mid` URIs and stamp `_providerHandle`.
  * - When no registry is exposed the installer retries once on
  *   `cel:services-ready`.
- * - `InstallInlineCompletions` registers the inline-completions provider,
+ * - In a non-native shell, `InstallInlineCompletions` registers the
+ *   inline-completions provider,
  *   forwards `language:provideInlineCompletions` with 0-based position and
  *   the request id, preserves `pid`/`idx`/`_providerHandle` and the list
  *   flags, wraps `insertText` as `{ snippet }` only for `isSnippet`, forwards
@@ -50,6 +57,11 @@ import { describe, expect, it, vi } from "vitest";
 import InstallLanguageFeatures from "../Source/Function/Sky/Bridge/InstallLanguageFeatures.js";
 
 import InstallInlineCompletions from "../Source/Function/Sky/Bridge/InstallInlineCompletions.js";
+
+import {
+	SkyBridgeMethodRows,
+	SkyLanguageFeatureProviderRows,
+} from "../Source/Generated/Bridge/SkyBridgeAdapters.js";
 
 import {
 	CreateFakeURI,
@@ -1032,7 +1044,7 @@ describe("inline completions installer behavior", () => {
 		).toHaveLength(3);
 	});
 
-	it("registers language-feature and inline-completion providers under native extension-host RPC", async () => {
+	it("registers no language-feature or inline-completion provider under native extension-host RPC", async () => {
 		const Global = globalThis as unknown as {
 			__LAND_EXTHOST_NATIVE_RPC__?: unknown;
 		};
@@ -1062,6 +1074,9 @@ describe("inline completions installer behavior", () => {
 				Invoke,
 			});
 
+			// Stock MainThreadLanguageFeatures owns all 35 registrations and all
+			// nine emit* refresh events through Cocoon's raw relay. The wildcard
+			// providers are an explicit non-native fallback only.
 			for (const Field of [
 				"hoverProvider",
 
@@ -1077,14 +1092,120 @@ describe("inline completions installer behavior", () => {
 					Registries[Field]!.register,
 
 					Field,
-				).toHaveBeenCalledTimes(1);
-
-				expect(
-					Registries[Field]!.register.mock.calls[0]![0],
-
-					Field,
-				).toEqual({ exclusive: false, language: "*" });
+				).not.toHaveBeenCalled();
 			}
+
+			expect(Services.WorkspaceSymbolProviderRegistry).toBeDefined();
+
+			expect(
+				(Services.WorkspaceSymbolProviderRegistry as any).register,
+			).not.toHaveBeenCalled();
+
+			expect(
+				(Services.CallHierarchyProviderRegistry as any).register,
+			).not.toHaveBeenCalled();
+
+			expect(
+				(Services.TypeHierarchyProviderRegistry as any).register,
+			).not.toHaveBeenCalled();
+		} finally {
+			if (Original === undefined)
+				delete Global.__LAND_EXTHOST_NATIVE_RPC__;
+			else Global.__LAND_EXTHOST_NATIVE_RPC__ = Original;
+		}
+	});
+
+	it("makes stock MainThreadLanguageFeatures the single owner of every provider and refresh event", () => {
+		// All 35 registration rows are StockRenderer: under native RPC Cocoon
+		// raw-relays them to the stock MainThreadLanguageFeatures, so the Sky
+		// wildcard providers are a non-native fallback only.
+		expect(SkyLanguageFeatureProviderRows.length).toBe(33);
+
+		for (const Row of SkyLanguageFeatureProviderRows) {
+			expect(Row.Owner, Row.Wire).toBe("StockRenderer");
+		}
+
+		// Inline completions live outside ProviderRows but are the same stock
+		// registration family.
+		expect(
+			SkyBridgeMethodRows[
+				"MainThreadLanguageFeaturesShape/$registerInlineCompletionsSupport"
+			]?.Owner,
+		).toBe("StockRenderer");
+
+		// All nine provider-refresh events are StockRenderer void rows, so the
+		// raw relay refreshes the stock providers directly. No Mountain or Sky
+		// emit arm is needed (and none exists); a second Sky provider would be
+		// stale, which is why the native gate skips it.
+		for (const Method of [
+			"emitCodeLensEvent",
+
+			"emitDocumentRangeSemanticTokensEvent",
+
+			"emitDocumentSemanticTokensEvent",
+
+			"emitFoldingRangeEvent",
+
+			"emitInlayHintsEvent",
+
+			"emitInlineCompletionModelInfoChange",
+
+			"emitInlineCompletionProviderOptionsChange",
+
+			"emitInlineCompletionsChange",
+
+			"emitInlineValuesEvent",
+		]) {
+			const Row =
+				SkyBridgeMethodRows[
+					`MainThreadLanguageFeaturesShape/$${Method}`
+				];
+
+			expect(Row, Method).toBeDefined();
+
+			expect(Row!.Owner, Method).toBe("StockRenderer");
+
+			expect(Row!.ReturnType, Method).toBe("void");
+		}
+	});
+
+	it("keeps the wildcard providers as the explicit non-native fallback", async () => {
+		const Global = globalThis as unknown as {
+			__LAND_EXTHOST_NATIVE_RPC__?: unknown;
+		};
+
+		const Original = Global.__LAND_EXTHOST_NATIVE_RPC__;
+
+		Global.__LAND_EXTHOST_NATIVE_RPC__ = false;
+
+		try {
+			InstallFakeDOM();
+
+			const { Registries, Services } = BuildServices();
+
+			InstallFakeServices(Services);
+
+			const Invoke = vi.fn(async () => ({}));
+
+			await InstallLanguageFeatures({
+				GetServices: () => Services,
+
+				Invoke,
+			});
+
+			await InstallInlineCompletions({
+				GetServices: () => Services,
+
+				Invoke,
+			});
+
+			expect(Registries["hoverProvider"]!.register).toHaveBeenCalledTimes(
+				1,
+			);
+
+			expect(
+				Registries["inlineCompletionsProvider"]!.register,
+			).toHaveBeenCalledTimes(1);
 		} finally {
 			if (Original === undefined)
 				delete Global.__LAND_EXTHOST_NATIVE_RPC__;
@@ -1094,7 +1215,7 @@ describe("inline completions installer behavior", () => {
 });
 
 describe("native extension-host RPC bridge install", () => {
-	it("runs the language-feature and inline-completion installers from InstallSkyBridge", async () => {
+	it("runs the language-feature and inline-completion installers from InstallSkyBridge without registering wildcard providers", async () => {
 		const Global = globalThis as unknown as {
 			__LAND_EXTHOST_NATIVE_RPC__?: unknown;
 		};
@@ -1117,19 +1238,8 @@ describe("native extension-host RPC bridge install", () => {
 
 			await InstallSkyBridge();
 
-			await vi.waitFor(
-				() => {
-					expect(
-						Registries["hoverProvider"]!.register,
-					).toHaveBeenCalledTimes(1);
-
-					expect(
-						Registries["inlineCompletionsProvider"]!.register,
-					).toHaveBeenCalledTimes(1);
-				},
-
-				{ timeout: 4000 },
-			);
+			// Give the fire-and-forget language installers a turn to settle.
+			await new Promise((Resolve) => setTimeout(Resolve, 50));
 
 			for (const Field of [
 				"hoverProvider",
@@ -1146,13 +1256,7 @@ describe("native extension-host RPC bridge install", () => {
 					Registries[Field]!.register,
 
 					Field,
-				).toHaveBeenCalledTimes(1);
-
-				expect(
-					Registries[Field]!.register.mock.calls[0]![0],
-
-					Field,
-				).toEqual({ exclusive: false, language: "*" });
+				).not.toHaveBeenCalled();
 			}
 		} finally {
 			(Window as any).__CEL_SKY_BRIDGE_CLEANUP__?.();

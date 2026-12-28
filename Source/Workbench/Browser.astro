@@ -1,6 +1,7 @@
 ---
 import NLS from "./NLS.astro";
 import TelemetryBridge from "./TelemetryBridge.astro";
+import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
 ---
 
 <Fragment>
@@ -14,13 +15,20 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 		InstallHost();
 	</script>
 
-	<script is:inline type="module">
+	<script
+		is:inline
+		type="module"
+		define:vars={{
+			WorkbenchStart: TelemetryEvents.MarkBrowserWorkbenchStart,
+			WorkbenchLoaded: TelemetryEvents.MarkBrowserWorkbenchLoaded,
+			WorkbenchError: TelemetryEvents.MarkBrowserWorkbenchError,
+		}}>
 		try {
-			performance.mark("land:browser:workbench:start");
+			performance.mark(WorkbenchStart);
 			await import("/vs/code/browser/workbench/workbench.js");
-			performance.mark("land:browser:workbench:loaded");
+			performance.mark(WorkbenchLoaded);
 		} catch {
-			performance.mark("land:browser:workbench:error");
+			performance.mark(WorkbenchError);
 		}
 	</script>
 </Fragment>

@@ -53,6 +53,37 @@ describe("BuildOpenArg", () => {
 		});
 	});
 
+	it("decodes Windows drive letters and percent-encoded segments through the shared URI converter", () => {
+		expect(
+			BuildOpenArg(
+				() => null,
+
+				"file:///D%3A/Developer/work/a%20b.ts?x=1#L2",
+			),
+		).toEqual({
+			$mid: 1,
+
+			authority: "",
+
+			fragment: "L2",
+
+			path: "/D:/Developer/work/a b.ts",
+
+			query: "x=1",
+
+			scheme: "file",
+		});
+	});
+
+	it("keeps an unparseable URL or malformed percent escape as the original source", () => {
+		for (const Source of [
+			"file:///D:/bad%ZZ.ts",
+			"http://[invalid",
+		]) {
+			expect(BuildOpenArg(() => null, Source)).toBe(Source);
+		}
+	});
+
 	it("accepts a URI-like object and a WorkspaceFolder wrapper", () => {
 		expect(
 			BuildOpenArg(() => null, { path: "/a/b", scheme: "file" }),

@@ -1,13 +1,15 @@
 /**
- * # Sky/Source/Function/Sky/Bridge/Correlation/Function/EmitCancel.ts: sends a fire-and-forget `Cancel` envelope.
+ * # Sky/Source/Function/Sky/Bridge/Correlation/Function/EmitCancel.ts: sends a fire-and-forget `Cancel` envelope on Sky's channel.
  *
  * @module Bridge/Correlation/Function/EmitCancel
+ *
+ * The shared envelope owner is `Common/TypeScript/Function/EmitCancel.ts`; this
+ * file only binds Sky's `sky` channel.
  */
 
-import type InvokeFn from "../Type/InvokeFn.js";
+import { EmitCancel as EmitCancelEnvelope } from "@codeeditorland/common/Target/Function/EmitCancel.js";
 
-/** Tauri command that carries an envelope, including a cancel. */
-const CANCEL_COMMAND = "MountainIPCReceiveMessage";
+import type InvokeFn from "../Type/InvokeFn.js";
 
 /** Channel stamped on a cancel envelope - scopes Mountain's tombstone registry. */
 const CANCEL_CHANNEL = "sky";
@@ -25,26 +27,4 @@ export default (
 	CorrelationID: string,
 
 	Reason: string,
-): void => {
-	try {
-		void Invoke(CANCEL_COMMAND, {
-			message: {
-				channel: CANCEL_CHANNEL,
-
-				data: {
-					CorrelationID: CorrelationID,
-
-					Kind: "Cancel",
-
-					Reason,
-
-					Type: "cancel",
-				},
-
-				sender: CANCEL_CHANNEL,
-
-				timestamp: Date.now(),
-			},
-		}).catch(() => {});
-	} catch {}
-};
+): void => EmitCancelEnvelope(Invoke, CANCEL_CHANNEL, CorrelationID, Reason);

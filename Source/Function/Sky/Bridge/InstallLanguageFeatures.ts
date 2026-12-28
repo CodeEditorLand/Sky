@@ -172,6 +172,11 @@
 
 import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
 
+import {
+	SkyLanguageFeaturesAdapter,
+	type SkyLanguageFeatureRegistryKey,
+} from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+
 import { OnServicesReady } from "./ServiceReadiness.js";
 
 /**
@@ -379,15 +384,7 @@ export default async (Dependencies: {
 	};
 
 	/** Reads the provider handle Mountain annotated on a reply or item. */
-	const ProviderHandleOf = (Value: any): number | undefined => {
-		const Raw = Value?._providerHandle ?? Value?.providerHandle;
-
-		if (typeof Raw === "number" && Number.isFinite(Raw)) return Raw;
-
-		if (typeof Raw === "string" && /^\d+$/.test(Raw)) return Number(Raw);
-
-		return undefined;
-	};
+	const ProviderHandleOf = SkyLanguageFeaturesAdapter.DecodeProviderHandle;
 
 	/** Copies defined fields from `Source` onto `Target` (VS Code `mixin`). */
 	const MergeDefined = (Target: any, Source: any): any => {
@@ -1408,7 +1405,7 @@ export default async (Dependencies: {
 		});
 
 	/** The list of wildcard providers registered against `LanguageFeatures`. */
-	const Providers: Array<[string, any]> = [
+	const Providers: Array<[SkyLanguageFeatureRegistryKey, any]> = [
 		[
 			"hoverProvider",
 
@@ -3777,8 +3774,14 @@ export default async (Dependencies: {
 			}
 		};
 
-		for (const [Key, Provider] of Providers) {
-			Register(LanguageFeatures?.[Key], Provider);
+		const ProvidersByKey = new Map<SkyLanguageFeatureRegistryKey, any>(
+			Providers,
+		);
+
+		for (const Row of SkyLanguageFeaturesAdapter.ProviderRows) {
+			const Provider = ProvidersByKey.get(Row.RegistryKey);
+
+			if (Provider) Register(LanguageFeatures?.[Row.RegistryKey], Provider);
 		}
 
 		RegisterProvider(

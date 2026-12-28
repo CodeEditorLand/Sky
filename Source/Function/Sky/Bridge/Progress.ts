@@ -29,7 +29,9 @@ import { HostInvoke } from "../../Polyfill/Host.js";
 import RecordDiagnostic, {
 	type DiagnosticEventCode,
 	DiagnosticEvent,
-} from "../../../../../Common/TypeScript/Function/RecordDiagnostic.js";
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 /** Normalize one swallowed progress failure into a bounded Common diagnostic record. */
 const RecordProgressFailure = (
@@ -79,7 +81,7 @@ export default (): {
 
 	const ResolveProgressService = (): any => {
 		try {
-			return (globalThis as any).__CEL_SERVICES__?.Progress ?? null;
+			return ReadCelService(CelServiceKey.Progress) ?? null;
 		} catch (Failure) {
 			RecordProgressFailure(
 				Failure,

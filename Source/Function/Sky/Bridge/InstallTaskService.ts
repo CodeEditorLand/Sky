@@ -32,6 +32,10 @@ import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { TauriInvoke } from "../../Polyfill/Tauri.js";
 
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+
 import { Relay } from "./Relay.js";
 
 import { CreateKeyedRetryQueue } from "./ServiceReadiness.js";
@@ -65,7 +69,18 @@ const CocoonRequest = async (
 
 			params: [Method, Payload],
 		});
-	} catch {
+	} catch (Failure) {
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
+			Failure instanceof Error ? Failure.message : String(Failure),
+			{
+				FailureName:
+					Failure instanceof Error ? Failure.name : typeof Failure,
+				Method,
+				Source: "InstallTaskService.ts:CocoonRequest",
+			},
+		);
+
 		return undefined;
 	}
 };
@@ -81,11 +96,35 @@ const CocoonNotify = (Method: string, Payload: unknown): void => {
 			method: "cocoon:notify",
 
 			params: [Method, Payload],
-		}) as { catch?: (Handler: () => unknown) => unknown } | undefined;
+		}) as
+			| { catch?: (Handler: (Failure?: unknown) => unknown) => unknown }
+			| undefined;
 
-		Result?.catch?.(() => undefined);
-	} catch {
-		/* swallow */
+		Result?.catch?.((Failure?: unknown) => {
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
+				Failure instanceof Error ? Failure.message : String(Failure),
+				{
+					FailureName:
+						Failure instanceof Error
+							? Failure.name
+							: typeof Failure,
+					Method,
+					Source: "InstallTaskService.ts:CocoonNotify",
+				},
+			);
+		});
+	} catch (Failure) {
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
+			Failure instanceof Error ? Failure.message : String(Failure),
+			{
+				FailureName:
+					Failure instanceof Error ? Failure.name : typeof Failure,
+				Method,
+				Source: "InstallTaskService.ts:CocoonNotify",
+			},
+		);
 	}
 };
 

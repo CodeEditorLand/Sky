@@ -11,7 +11,8 @@
  *   `method`/`params`; an existing non-empty string `correlationID` is kept,
  *   and any other command passes through untouched.
  * - `NextCorrelationID() -> string` (from
- *   `Correlation/Function/NextCorrelationID.ts`): mints `sky-<salt>-<counter>`,
+ *   `Correlation/Function/NextCorrelationID.ts`): mints `sky-<salt>-<counter>`
+ *   through the shared Common `Identity` owner (`CreateCorrelationIDMint`),
  *   monotonic within the document and salted per document.
  * - `RequestWithCorrelation(<Invoke>, <Method>, <Params>, <Options>?) ->
  *   Promise<T>` (from `Correlation/Function/RequestWithCorrelation.ts`): sends
@@ -21,7 +22,8 @@
  * - `EmitCancel(<Invoke>, <CorrelationID>, <Reason>) -> void` (from
  *   `Correlation/Function/EmitCancel.ts`): fire-and-forget
  *   `MountainIPCReceiveMessage` carrying `{ channel: "sky", data: {
- *   CorrelationID, Kind: "Cancel", Type: "cancel", Reason } }`.
+ *   CorrelationID, Kind: "Cancel", Type: "cancel", Reason } }` through the
+ *   shared Common `EmitCancel` owner.
  * - MUST NOT put `correlationID` inside `params`: handlers read the positional
  *   array and must never see it.
  * - MUST send nothing when the caller is already cancelled; the promise

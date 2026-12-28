@@ -14,6 +14,9 @@
  *
  * Because: `vscode.env.openExternal(uri)` requires a real `URI`; a plain POJO surfaces as `is not a function` deep inside `_openExternal`.
  */
+
+import { NormalizeURIComponents } from "@codeeditorland/common/Target/Function/NormalizeURIKey.js";
+
 // Minimal structural shape - the helper only needs `URI?.from(parts)`,
 // not the full `CelServices` surface. Keeping the type local avoids a
 // circular `import type` from Bridge.ts which still evaluates at
@@ -65,18 +68,22 @@ export default (
 
 			if (Trimmed.includes("://")) {
 				try {
-					const Parsed = new URL(Trimmed);
+					// Shared URI converter: keeps the URL parse, percent decode
+					// and query/fragment split in one owner. Strict mode preserves
+					// this helper's contract of returning the source unchanged for
+					// an unparseable URL or a malformed percent escape.
+					const Parts = NormalizeURIComponents(Trimmed, true);
 
 					return {
-						Authority: Parsed.host,
+						Authority: Parts.authority,
 
-						Fragment: Parsed.hash.replace(/^#/, ""),
+						Fragment: Parts.fragment,
 
-						Path: decodeURIComponent(Parsed.pathname),
+						Path: Parts.path,
 
-						Query: Parsed.search.replace(/^\?/, ""),
+						Query: Parts.query,
 
-						Scheme: Parsed.protocol.replace(/:$/, ""),
+						Scheme: Parts.scheme,
 					};
 				} catch {
 					return null;

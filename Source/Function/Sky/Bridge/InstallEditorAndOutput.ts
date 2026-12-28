@@ -13,8 +13,8 @@
  * - `WorkspaceSave` accepts a URI payload (a string, `{ uri }`/`{ external }`, a URIComponents object or a URI instance) and a notebook save payload `{ uri, bytes, versionId, viewType }` from Mountain's `MainThreadNotebooks` (`trySaveNotebook` serializes through `ExtHostNotebook$notebookToData`): when `bytes` is a base64 string it decodes them and writes through `IFileService.writeFile(URI.revive(uri), VSBuffer.wrap(bytes))`; otherwise it saves the requested resource through `ITextFileService.save(URI)` looked up as `TextFileService`, `textFileService` or `TextFile`. State machine: `SaveRequested` (payload URI) -> `TargetResolved` (workbench `URI`) -> `Saved` (`ITextFileService.save(URI)` result); the active-editor `workbench.action.files.save` fallback runs only when the payload carries no URI.
  * - `ApplyEntriesToModels(Entries) -> { Bulk, Applied }` normalizes grouped (`{ resource|uri, edits|textEdits }`), flat upstream (`{ resource, textEdit, versionId, metadata }` / `{ oldResource, newResource, options, metadata }`) and extHostTypes (`_type: 2`/`_type: 1`) entries into the flat upstream `ResourceTextEdit` / `ResourceFileEdit` shapes that `IBulkEditService.apply` accepts (preserving `versionId` and `metadata`, and file-operation `overwrite`/`ignoreIf*`/`recursive`/`copy`/`folder`/`skipTrashBin`/`maxSize` options), converting 0-based VS Code ranges (`_start._line`/`_start._character`) to 1-based Monaco ranges and expanding one grouped entry into one flat edit per text edit. Each incoming resource is hydrated through `__CEL_SERVICES__.URI` and resolved to the actual open model URI (exact string match first, then a canonical comparison that decodes the path and folds Windows drive-letter case) so the workbench's `toString()`-keyed model lookup hits; the fallback direct Monaco path uses the same resolved model and applies `Model.applyEdits`. `Applied` is `true` only when `BulkEdit.apply` reported `isApplied` (or resolved without a false result) or every fallback text entry applied to a model; a rejected `BulkEdit.apply`, a missing model, a version mismatch or an `isApplied: false` result yields `false`.
  * - `WorkSpaceApplyEdit` resolves `true` when every text edit was applied (or there were no text edits) and every workbench file operation succeeded, and `false` when a text edit or file operation failed; a malformed file-op entry with no URI is skipped. It applies through `ApplyEntriesToModels` in every mode, including native extension-host RPC: Cocoon relays `MainThreadBulkEdits` to Mountain, which emits `sky://workspace/applyEdit`, so resolving `true` before applying would lose extension edits.
- * - `OutputAppend` appends to the in-memory `OutputChannels` map and forwards to `__CEL_SERVICES__.Output.getChannel(channel).append(text)`; `OutputReplace` and `OutputClear` update the map and call `replace`/`clear` when available; `OutputShow` prefers `Output.showChannel(channel, preserveFocus)` and falls back to `workbench.action.output.show`.
- * - `OutputHide` resolves the channel from `channel`/`name`/`handle`; when it is the active output channel and the Output view is visible, it closes the view through `IViewsService.closeView("workbench.panel.output")` (the same effect as upstream `MainThreadOutputService.$close`), then relays `cel:output:hide`.
+ * - `OutputCreate`, `OutputAppend`, `OutputReplace`, `OutputClear`, `OutputShow`, `OutputHide` and `OutputDispose` decode their payloads through the generated `OutputCreate`/`OutputAppend`/`OutputReplace`/`OutputClear`/`OutputShow`/`OutputHide`/`OutputDispose` DTO codecs from `@codeeditorland/common/Generated/Contract/CrossLanguage.js` (`Element/Common/TypeScript/Generated/Contract/CrossLanguage.ts`; canonical `{ channel, value }` and generated aliases for `text`/`name`/`handle`/`label`/`id`); the generated `OutputShowDTO` carries optional `preserveFocus`/`visible`. `OutputAppend` appends to the in-memory `OutputChannels` map and forwards to `__CEL_SERVICES__.Output.getChannel(channel).append(text)`; `OutputReplace` and `OutputClear` update the map and call `replace`/`clear` when available; `OutputShow` prefers `Output.showChannel(channel, preserveFocus)` and falls back to `workbench.action.output.show`.
+ * - `OutputHide` resolves the channel through the generated `OutputHideDTOCodec`; when it is the active output channel and the Output view is visible, it closes the view through `IViewsService.closeView("workbench.panel.output")` (the same effect as upstream `MainThreadOutputService.$close`), then relays `cel:output:hide`.
  * - `OutputHide` intentionally does not call a channel-hide API: upstream `MainThreadOutputService.$close` only closes the Output view when the hidden channel is active and visible, and `IOutputService` exposes no `hideChannel`; the channel and its buffer stay alive for a later reveal.
  *
  * ## Limits
@@ -36,6 +36,17 @@ import {
 } from "@codeeditorland/common/Target/Function/Origin.js";
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
+import {
+	OutputAppendDTOCodec,
+	OutputClearDTOCodec,
+	OutputCreateDTOCodec,
+	OutputDisposeDTOCodec,
+	OutputHideDTOCodec,
+	OutputReplaceDTOCodec,
+	OutputShowDTOCodec,
+	type OutputShowDTO,
+} from "@codeeditorland/common/Generated/Contract/CrossLanguage.js";
 
 import ToMountain from "./Diagnostic.js";
 
@@ -2246,19 +2257,11 @@ export default async (Dependencies: {
 	});
 
 	await Register(SkyEvent.OutputCreate, (Payload: any) => {
-		// Producers send either `{id, name}` (Mountain `output:create` arm)
-		// or `{handle, name}` (Cocoon `outputChannel.create`). Normalise so
-		// the channel registry keys match what `sky://output/append` looks
-		// up below.
-		const ID = String(
-			Payload?.id ??
-				Payload?.channel ??
-				Payload?.handle ??
-				Payload?.name ??
-				"",
-		);
+		const Decoded = OutputCreateDTOCodec.decode(Payload);
 
-		const Name = String(Payload?.name ?? Payload?.label ?? ID);
+		const ID = Decoded.id;
+
+		const Name = Decoded.name || ID;
 
 		if (!ID) return;
 
@@ -2280,16 +2283,11 @@ export default async (Dependencies: {
 	// and swallow errors so an extension that races channel creation
 	// can't crash the bridge.
 	await Register(SkyEvent.OutputAppend, (Payload: any) => {
-		// Mountain's emit shape varies across paths: the coalescer flushes
-		// `{channel, value}`, the legacy per-append emit forwards Cocoon's
-		// raw `{handle, name, value}` verbatim, and a small minority of
-		// callers send `{channel, text}`. Read every field shape so the
-		// Output panel populates regardless of which producer is active.
-		const Channel = String(
-			Payload?.channel ?? Payload?.name ?? Payload?.handle ?? "",
-		);
+		const Decoded = OutputAppendDTOCodec.decode(Payload);
 
-		const Text = String(Payload?.text ?? Payload?.value ?? "");
+		const Channel = Decoded.channel;
+
+		const Text = Decoded.value;
 
 		GetOrCreateChannel(Channel).push(Text);
 
@@ -2312,9 +2310,7 @@ export default async (Dependencies: {
 	});
 
 	await Register(SkyEvent.OutputClear, (Payload: any) => {
-		const Channel = String(
-			Payload?.channel ?? Payload?.name ?? Payload?.handle ?? "",
-		);
+		const Channel = OutputClearDTOCodec.decode(Payload).channel;
 
 		if (!Channel) return;
 
@@ -2336,11 +2332,11 @@ export default async (Dependencies: {
 	// `IOutputChannel.replace()` directly and updating the in-memory
 	// snapshot in one step.
 	await Register(SkyEvent.OutputReplace, (Payload: any) => {
-		const Channel = String(
-			Payload?.channel ?? Payload?.name ?? Payload?.handle ?? "",
-		);
+		const Decoded = OutputReplaceDTOCodec.decode(Payload);
 
-		const Text = String(Payload?.value ?? Payload?.text ?? "");
+		const Channel = Decoded.channel;
+
+		const Text = Decoded.value;
 
 		if (!Channel) return;
 
@@ -2357,12 +2353,10 @@ export default async (Dependencies: {
 		});
 	});
 
-	const ShowOutput = (Payload: any): void => {
-		if (Payload?.visible === false) return;
+	const ShowOutput = (Payload: OutputShowDTO): void => {
+		if (Payload.visible === false) return;
 
-		const Channel = String(
-			Payload?.channel ?? Payload?.id ?? Payload?.handle ?? "",
-		);
+		const Channel = Payload.channel;
 
 		// Prefer the live IOutputService - `showChannel(id, preserveFocus)`
 		// reveals the panel AND switches to the requested channel, which
@@ -2378,7 +2372,7 @@ export default async (Dependencies: {
 				const Result = Services.Output.showChannel(
 					Channel,
 
-					Payload?.preserveFocus === true,
+					Payload.preserveFocus === true,
 				);
 
 				if (Result && typeof Result.catch === "function") {
@@ -2401,15 +2395,15 @@ export default async (Dependencies: {
 	};
 
 	await Register(SkyEvent.OutputShow, (Payload: any) => {
-		if (Payload?.visible === false) return;
+		const Decoded = OutputShowDTOCodec.decode(Payload);
 
-		OutputGate.WhenReady(() => ShowOutput(Payload));
+		if (Decoded.visible === false) return;
+
+		OutputGate.WhenReady(() => ShowOutput(Decoded));
 	});
 
 	await Register(SkyEvent.OutputDispose, (Payload: any) => {
-		const Channel = String(
-			Payload?.channel ?? Payload?.name ?? Payload?.handle ?? "",
-		);
+		const Channel = OutputDisposeDTOCodec.decode(Payload).channel;
 
 		if (!Channel) return;
 
@@ -2432,9 +2426,7 @@ export default async (Dependencies: {
 	// `IOutputService` and `IViewsService`. The DOM relay stays as the
 	// observable fallback when either service is unavailable.
 	await Register(SkyEvent.OutputHide, (Payload: any) => {
-		const Channel = String(
-			Payload?.channel ?? Payload?.name ?? Payload?.handle ?? "",
-		);
+		const Channel = OutputHideDTOCodec.decode(Payload).channel;
 
 		try {
 			const Services: any = (globalThis as any).__CEL_SERVICES__;

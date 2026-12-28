@@ -25,6 +25,11 @@ import {
 	WaitForServices,
 } from "../Source/Function/Sky/Bridge/ServiceReadiness.js";
 
+import {
+	ReadDiagnostic,
+	ResetDiagnostic,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+
 import { InstallFakeDOM, InstallFakeServices } from "./FakeBridge.js";
 
 afterEach(() => {
@@ -324,6 +329,65 @@ describe("shared ready-event subscription", () => {
 		expect(Window.Listeners.has("cel:services-ready")).toBe(false);
 
 		expect(Window.Listeners.has("cel:workbench-ready")).toBe(false);
+	});
+
+	it("records a throwing readiness callback instead of swallowing it", () => {
+		ResetDiagnostic();
+
+		const { Window } = InstallFakeDOM();
+
+		OnServicesReady(
+			() => {
+				throw new Error("readiness listener failed");
+			},
+			{ Once: false },
+		);
+
+		Window.Dispatch("cel:services-ready");
+
+		const Snapshot = ReadDiagnostic("sky.bridge.handler-failed");
+
+		expect(Snapshot.Counters["sky.bridge.handler-failed"]).toBe(1);
+
+		expect(Snapshot.Recent[0]?.Fields.Source).toBe(
+			"ServiceReadiness.ts:OnServicesReady.Callback",
+		);
+
+		ResetDiagnostic();
+	});
+
+	it("records a failing GetServices read and leaves the gate pending", () => {
+		ResetDiagnostic();
+
+		InstallFakeDOM();
+
+		const Gate = CreateServiceGate({
+			GetServices: () => {
+				throw new Error("services bag unavailable");
+			},
+
+			Requires: ["Commands"],
+		});
+
+		const Applied = vi.fn();
+
+		Gate.WhenReady(Applied);
+
+		expect(Applied).not.toHaveBeenCalled();
+
+		const Snapshot = ReadDiagnostic("sky.bridge.service-call-failed");
+
+		expect(
+			Snapshot.Counters["sky.bridge.service-call-failed"],
+		).toBeGreaterThanOrEqual(1);
+
+		expect(Snapshot.Recent[0]?.Fields.Source).toBe(
+			"ServiceReadiness.ts:CreateServiceGate.GetServices",
+		);
+
+		Gate.Dispose();
+
+		ResetDiagnostic();
 	});
 });
 

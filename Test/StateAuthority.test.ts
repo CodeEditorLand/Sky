@@ -6,8 +6,9 @@
  * ## Contract
  *
  * - `typed projection is Rust-owned`: the generated
- *   `Source/Generated/StateAuthority/StateAuthority.ts` projection carries
- *   `Maintain.StateAuthority` provenance and digest; the retired `.mjs`
+ *   `@codeeditorland/common/Generated/StateAuthority/StateAuthority.js`
+ *   projection (owned under `Element/Common/TypeScript/Generated/StateAuthority/`)
+ *   carries `Maintain.StateAuthority` provenance and digest; the retired `.mjs`
  *   generator pair and `Matrix.json` are absent.
  * - `statusbar bridge owns messages only`: the accessor map, readiness gate and
  *   entry builders are absent; the four entry channels stay registered with
@@ -37,7 +38,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { StateAuthorityMatrix as Matrix } from "../Source/Generated/StateAuthority/StateAuthority.js";
+import { StateAuthorityMatrix as Matrix } from "@codeeditorland/common/Generated/StateAuthority/StateAuthority.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -101,8 +102,10 @@ describe("state authority matrix", () => {
 
 		const Projection = fs.readFileSync(
 			path.join(
-				SkyRoot,
-				"Source",
+				LandRoot,
+				"Element",
+				"Common",
+				"TypeScript",
 				"Generated",
 				"StateAuthority",
 				"StateAuthority.ts",
@@ -201,13 +204,15 @@ describe("state authority matrix", () => {
 			"const NativeExtensionHostOwnsDiagnostics = IsNativeExtensionHostRPC();",
 		);
 
-		expect(Source).toContain("const IsMountainTaskOwner");
+		expect(Source).toContain("SkyDiagnosticsAdapter.ChangedChannel");
 
-		expect(Source).toContain('Owner.startsWith("$")');
+		expect(Source).toContain("SkyDiagnosticsAdapter.DecodeChanged");
 
 		expect(Source).toContain(
-			"if (NativeExtensionHostOwnsDiagnostics && !IsMountainTaskOwner(Owner))",
+			"!SkyDiagnosticsAdapter.ShouldProject(",
 		);
+
+		expect(Source).not.toContain("IsMountainTaskOwner");
 
 		const Diagnostics = Domain("diagnostics.markers");
 
@@ -235,14 +240,14 @@ describe("state authority matrix", () => {
 	it("SCM provider and quick-diff registration stay diagnostic-only", () => {
 		const Source = ReadBridge("InstallSCM.ts");
 
-		expect(Source).toContain(
-			"const NativeSCMProviderOwnsRepository = true;",
-		);
+		expect(Source).not.toContain("registerSCMProvider");
 
-		expect(Source).toContain("if (NativeSCMProviderOwnsRepository) return;");
+		expect(Source).not.toContain("SCMShimRegistry");
+
+		expect(Source).not.toContain("TryRegisterSCMProvider");
 
 		expect(Source).toContain(
-			"const NativeExtensionHostOwnsQuickDiff = IsNativeExtensionHostRPC();",
+			"SkySCMAdapter.NativeExtensionHostOwnsQuickDiff",
 		);
 
 		expect(Domain("scm.repositories").Projections[0].Gate).toMatchObject({

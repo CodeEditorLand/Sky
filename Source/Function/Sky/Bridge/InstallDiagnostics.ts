@@ -19,7 +19,7 @@
  * - In native-RPC mode ext-host-shaped owners are intentionally not written here; the `cel:diagnostics:changed` DOM relay still fires from `InstallSkyBridge.Register` after this handler returns.
  */
 
-import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+import { SkyDiagnosticsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
 
 import { IsNativeExtensionHostRPC } from "./NativeExtensionHostRPC.js";
 
@@ -57,14 +57,6 @@ export default async (Dependencies: {
 
 	/** Stock `MainThreadDiagnostics` owns ext-host marker updates under native RPC. */
 	const NativeExtensionHostOwnsDiagnostics = IsNativeExtensionHostRPC();
-
-	/**
-	 * Mountain's own task problem-matcher owners are `$`-prefixed (`$tsc`,
-	 * `$eslint`, ...). They have no ext-host collection, so their markers
-	 * still need this Mountain-origin projection even when stock owns
-	 * extension diagnostics.
-	 */
-	const IsMountainTaskOwner = (Owner: string): boolean => Owner.startsWith("$");
 
 	/**
 	 * Revive each `relatedInformation[].resource` into a real URI; an entry
@@ -122,14 +114,14 @@ export default async (Dependencies: {
 			return;
 		}
 
-		const Owner = String(Payload?.owner ?? "");
+		const Decoded = SkyDiagnosticsAdapter.DecodeChanged(Payload);
 
-		const Changed = Array.isArray(Payload?.changedURIs)
-			? Payload.changedURIs
-			: [];
+		const Owner = Decoded.Owner ?? "";
 
-		for (const Entry of Changed) {
+		for (const RawEntry of Decoded.ChangedURIs) {
 			try {
+				const Entry: any = RawEntry;
+
 				const URI = Entry?.uri;
 
 				const RawMarkers: unknown[] = Array.isArray(Entry?.markers)
@@ -172,10 +164,15 @@ export default async (Dependencies: {
 		}
 	};
 
-	await Register(SkyEvent.DiagnosticsChanged, (Payload: any) => {
-		const Owner = String(Payload?.owner ?? Payload?.Owner ?? "");
+	await Register(SkyDiagnosticsAdapter.ChangedChannel, (Payload: any) => {
+		const Decoded = SkyDiagnosticsAdapter.DecodeChanged(Payload);
 
-		if (NativeExtensionHostOwnsDiagnostics && !IsMountainTaskOwner(Owner)) {
+		if (
+			!SkyDiagnosticsAdapter.ShouldProject(
+				Decoded.Owner ?? "",
+				NativeExtensionHostOwnsDiagnostics,
+			)
+		) {
 			return;
 		}
 

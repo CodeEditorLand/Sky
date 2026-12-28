@@ -21,6 +21,10 @@ import {
 	WaitForReadiness,
 } from "@codeeditorland/common/Target/Function/CoordinateReadiness.js";
 
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+
 /** Minimal event target the readiness helpers subscribe to (`window` or `globalThis`). */
 export type ReadyEventTarget = {
 	addEventListener: (
@@ -232,7 +236,17 @@ export const CreateServiceGate = <T = any>(
 		Read: () => {
 			try {
 				return Options.GetServices();
-			} catch {
+			} catch (Failure) {
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
+					Failure instanceof Error ? Failure.message : String(Failure),
+					{
+						FailureName:
+							Failure instanceof Error ? Failure.name : typeof Failure,
+						Source: "ServiceReadiness.ts:CreateServiceGate.GetServices",
+					},
+				);
+
 				return undefined;
 			}
 		},
@@ -327,7 +341,17 @@ export const WaitForServices = async <T = any, R = T>(
 		Read: () => {
 			try {
 				return Options.GetServices();
-			} catch {
+			} catch (Failure) {
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
+					Failure instanceof Error ? Failure.message : String(Failure),
+					{
+						FailureName:
+							Failure instanceof Error ? Failure.name : typeof Failure,
+						Source: "ServiceReadiness.ts:WaitForServices.GetServices",
+					},
+				);
+
 				return undefined;
 			}
 		},
@@ -718,8 +742,18 @@ export const OnServicesReady = (
 
 		try {
 			Callback();
-		} catch {
-			/* a readiness listener must not break its peers */
+		} catch (Failure) {
+			// A readiness listener must not break its peers, but its failure
+			// is recorded through the shared structured diagnostic registry.
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeHandlerFailed,
+				Failure instanceof Error ? Failure.message : String(Failure),
+				{
+					FailureName:
+						Failure instanceof Error ? Failure.name : typeof Failure,
+					Source: "ServiceReadiness.ts:OnServicesReady.Callback",
+				},
+			);
 		}
 	};
 

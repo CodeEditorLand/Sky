@@ -23,7 +23,7 @@
 
 import "./Toast.css";
 
-import { ProductNameLong } from "../../Generated/ProductIdentity.js";
+import { ProductNameLong } from "@codeeditorland/common/Generated/ProductIdentity.js";
 
 /** Fallback body when a notification or dialog has neither a message nor a detail. */
 export const FALLBACK_MESSAGE = `${ProductNameLong} needs your attention.`;

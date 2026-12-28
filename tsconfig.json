@@ -13,6 +13,9 @@
 			"@codeeditorland/common/Target/Function/*": [
 				"../Common/Target/Function/*"
 			],
+			"@codeeditorland/common/Generated/*.js": [
+				"../Common/TypeScript/Generated/*.ts"
+			],
 			"@Function/*": ["../Common/TypeScript/Function/*"],
 			"@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/base/common/platform.js": [
 				"./Source/Types/Upstream/Platform.d.ts"

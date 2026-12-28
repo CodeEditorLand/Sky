@@ -16,7 +16,7 @@
 
 import RecordDiagnostic, {
 	DiagnosticEvent,
-} from "../../../../../Common/TypeScript/Function/RecordDiagnostic.js";
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { InvokeMountain } from "../../Polyfill/Tauri.js";
 

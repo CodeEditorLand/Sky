@@ -21,7 +21,7 @@
 import {
 	ProductApplicationName,
 	ProductVersion,
-} from "../../Function/Generated/ProductIdentity";
+} from "@codeeditorland/common/Generated/ProductIdentity.js";
 
 /** `service.name` attribute reported on every exported span. */
 const ServiceName = ProductApplicationName;

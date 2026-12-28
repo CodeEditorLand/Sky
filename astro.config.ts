@@ -36,36 +36,36 @@ import { fileURLToPath } from "node:url";
 // `BundledEntryStubInactive` (Sky's own bundled routes).
 import { defineConfig } from "astro/config";
 
-import { ResolveDefines } from "../Wind/Source/Configuration/Defines";
+import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
 
 // Wind's single route record is a pure function of the build environment.
 // Resolve it once here and hand it to the client bundle as a literal define
 // (`__LAND_ROUTE__`), so production bundles never run `ResolveRoute`, the
 // profile/overlay/catalog tables it reads, or the route validator at startup.
-import ResolveRoute from "../Wind/Source/Configuration/Route/Resolve/ResolveRoute";
+import ResolveRoute from "@codeeditorland/wind/Configuration/Route/Resolve/ResolveRoute.js";
 
 // Wind's transport selection for the resolved route; paired with Sky's pure
 // renderer-bridge mapping below so the bridge kind is baked, not re-derived
 // at runtime in every page chunk.
-import SelectTransport from "../Wind/Source/Configuration/Route/Plan/SelectTransport";
+import SelectTransport from "@codeeditorland/wind/Configuration/Route/Plan/SelectTransport.js";
 
 // Pure route → renderer bridge kind mapping shared with the runtime selector.
 import { RendererBridgeKindOf } from "./Source/Function/Sky/Bridge/Function/RendererBridgeKind";
 
 // Generated prefix → tier-capability mirror; projected against the resolved
 // route tiers into the static `__LAND_ROUTE_TIER__` table.
-import { ChannelRouteTier } from "../Wind/Source/IPC/ChannelRouteMap";
+import { ChannelRouteTier } from "@codeeditorland/wind/Target/IPC/ChannelRouteMap.js";
 
 // Generated complete prefix → tier dispatch helper (capability projection plus
 // the Mountain-owned pins), shared with the Rust knowledge DCE machine
 // (`Maintain`'s `KnowledgeDCE` in `Element/Maintain/Configuration/Source/
 // KnowledgeDCE/`) so `__LAND_ROUTE_DISPATCH__` and the machine's
 // `RouteDispatch` plan cannot drift.
-import { RouteDispatchOf } from "../Wind/Source/Service/TauriMainProcessService/Tier/Generated/RouteDispatch";
+import { RouteDispatchOf } from "@codeeditorland/wind/Target/Service/TauriMainProcessService/Tier/Generated/RouteDispatch.js";
 
 // Generated channel registry; its wire values own the route-prefix list
 // projected into the static `__LAND_ROUTE_PREFIXES__` define.
-import Channel from "../Wind/Source/IPC/Channel";
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 // -----------------------------------------------------------------------------
 // IMPORT CONTEXT & TRIGGER DEBUG LOGGING
@@ -1405,6 +1405,9 @@ export default defineConfig({
 			alias: {
 				"@codeeditorland/common/Target/Function": fileURLToPath(
 					new URL("../Common/TypeScript/Function", import.meta.url),
+				),
+				"@codeeditorland/common/Generated": fileURLToPath(
+					new URL("../Common/TypeScript/Generated", import.meta.url),
 				),
 			},
 

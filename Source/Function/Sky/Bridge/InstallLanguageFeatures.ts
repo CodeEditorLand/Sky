@@ -191,10 +191,16 @@
 
 import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
 
+import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
+
+import { GlobalProviderRegistrationBroker } from "@codeeditorland/common/Generated/ProviderRegistration/ProviderRegistration.js";
+
 import {
 	SkyLanguageFeaturesAdapter,
 	type SkyLanguageFeatureRegistryKey,
 } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+
+import ToMountain from "./Diagnostic.js";
 
 import { OnServicesReady } from "./ServiceReadiness.js";
 
@@ -3763,8 +3769,28 @@ export default async (Dependencies: {
 		let Registered = 0;
 
 		/** Registers on a selector-keyed `LanguageFeatureRegistry`. */
-		const Register = (Registry: any, Provider: any): void => {
+		const Register = (
+			Registry: any,
+			Provider: any,
+			RegistryKey: string,
+		): void => {
 			if (!Registry || typeof Registry.register !== "function") return;
+
+			const Accepted =
+				GlobalProviderRegistrationBroker.RegisterLanguageFeature(
+					`registry:${RegistryKey}`,
+					"Sky/Bridge",
+				);
+
+			if (!Accepted.Ok) {
+				ToMountain(
+					"language-features",
+
+					`provider registration refused key=${RegistryKey} code=${Accepted.Refusal.Code} message=${Accepted.Refusal.Message}`,
+				);
+
+				return;
+			}
 
 			try {
 				const Registration = Registry.register(Selector, Provider);
@@ -3772,8 +3798,29 @@ export default async (Dependencies: {
 				if (Registration && typeof Registration.dispose === "function")
 					Registrations.push(Registration);
 
+				// Runtime effect ledger: one ProviderRegistered effect per
+				// accepted registration, correlated by the provider handle
+				// (else a sequence key).
+				const Handle =
+					Provider?._providerHandle ??
+					Provider?.providerHandle ??
+					Provider?.handle ??
+					Provider?.id;
+
+				const ProviderID = String(Handle ?? `language-features:${Registered}`);
+
+				RecordEffect("ProviderRegistered", {
+					requestId: ProviderID,
+
+					id: ProviderID,
+				});
+
 				Registered += 1;
 			} catch {
+				GlobalProviderRegistrationBroker.ReleaseLanguageFeature(
+					`registry:${RegistryKey}`,
+				);
+
 				/* registration may throw if the service is torn down */
 			}
 		};
@@ -3784,8 +3831,28 @@ export default async (Dependencies: {
 		 * selector-keyed `Register` above would register the selector object
 		 * instead of the provider.
 		 */
-		const RegisterProvider = (Registry: any, Provider: any): void => {
+		const RegisterProvider = (
+			Registry: any,
+			Provider: any,
+			RegistryKey: string,
+		): void => {
 			if (!Registry || typeof Registry.register !== "function") return;
+
+			const Accepted =
+				GlobalProviderRegistrationBroker.RegisterLanguageFeature(
+					`registry:${RegistryKey}`,
+					"Sky/Bridge",
+				);
+
+			if (!Accepted.Ok) {
+				ToMountain(
+					"language-features",
+
+					`provider registration refused key=${RegistryKey} code=${Accepted.Refusal.Code} message=${Accepted.Refusal.Message}`,
+				);
+
+				return;
+			}
 
 			try {
 				const Registration = Registry.register(Provider);
@@ -3793,8 +3860,28 @@ export default async (Dependencies: {
 				if (Registration && typeof Registration.dispose === "function")
 					Registrations.push(Registration);
 
+				const Handle =
+					Provider?._providerHandle ??
+					Provider?.providerHandle ??
+					Provider?.handle ??
+					Provider?.id;
+
+				const ProviderID = String(
+					Handle ?? `language-features-provider:${Registered}`,
+				);
+
+				RecordEffect("ProviderRegistered", {
+					requestId: ProviderID,
+
+					id: ProviderID,
+				});
+
 				Registered += 1;
 			} catch {
+				GlobalProviderRegistrationBroker.ReleaseLanguageFeature(
+					`registry:${RegistryKey}`,
+				);
+
 				/* registration may throw if the service is torn down */
 			}
 		};
@@ -3807,18 +3894,32 @@ export default async (Dependencies: {
 			const Provider = ProvidersByKey.get(Row.RegistryKey);
 
 			if (Provider)
-				Register(LanguageFeatures?.[Row.RegistryKey], Provider);
+				Register(
+					LanguageFeatures?.[Row.RegistryKey],
+					Provider,
+					Row.RegistryKey,
+				);
 		}
 
 		RegisterProvider(
 			Services.WorkspaceSymbolProviderRegistry,
 
 			WorkspaceSymbolProvider,
+
+			"workspaceSymbolProvider",
 		);
 
-		Register(CallHierarchyRegistry, CallHierarchyProvider);
+		Register(
+			CallHierarchyRegistry,
+			CallHierarchyProvider,
+			"callHierarchyProvider",
+		);
 
-		Register(TypeHierarchyRegistry, TypeHierarchyProvider);
+		Register(
+			TypeHierarchyRegistry,
+			TypeHierarchyProvider,
+			"typeHierarchyProvider",
+		);
 
 		return Registered > 0;
 	};

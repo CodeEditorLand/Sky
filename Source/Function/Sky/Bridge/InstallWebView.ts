@@ -36,6 +36,8 @@ import BufferBytes from "@codeeditorland/common/Target/Function/BufferBytes.js";
 
 import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
 
+import { GlobalProviderRegistrationBroker } from "@codeeditorland/common/Generated/ProviderRegistration/ProviderRegistration.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
@@ -1449,6 +1451,21 @@ export default async (Dependencies: {
 				return;
 			}
 
+			const Accepted = GlobalProviderRegistrationBroker.ReplaceWebview(
+				ViewID,
+				"Sky/Bridge",
+			);
+
+			if (!Accepted.Ok) {
+				ToMountain(
+					"webview-bridge",
+
+					`registerView refused viewId=${ViewID} code=${Accepted.Refusal.Code} message=${Accepted.Refusal.Message}`,
+				);
+
+				return;
+			}
+
 			// Probe the workbench's `_resolvers` map straight after the
 			// register call. If it doesn't contain our viewType the
 			// `_resolvers` reference is on a different instance than the
@@ -1818,15 +1835,11 @@ export default async (Dependencies: {
 				}
 			}
 		} catch (RegisterError) {
-			// `IWebviewViewService.register` throws on duplicate viewId -
-			// stock VS Code's `webviewViewService.ts:108` does
-			// `throw new Error("View resolver already registered for ...")`
-			// when a viewId is registered twice. That happens when the
-			// extension host re-registers after a hot-reload or when our
-			// SkyBridge reentrancy guard didn't engage in time. Mirror
-			// every failure into Mountain.dev.log via the diagnostic IPC
-			// so we can triage from the file sink (console.warn lands in
-			// the renderer devtools but never reaches the dev-log file).
+			// The typed registration broker owns duplicate refusal; a throw
+			// from the workbench service is a service failure, so release the
+			// accepted key and report the error for triage.
+			GlobalProviderRegistrationBroker.ReleaseWebview(ViewID);
+
 			try {
 				const Message =
 					(RegisterError as any)?.message ?? String(RegisterError);
@@ -1834,11 +1847,7 @@ export default async (Dependencies: {
 				ToMountain(
 					"webview-bridge",
 
-					`registerView ${
-						String(Message).includes("already registered")
-							? "dup"
-							: "error"
-					} viewId=${ViewID} message=${String(Message).slice(0, 200)}`,
+					`registerView error viewId=${ViewID} message=${String(Message).slice(0, 200)}`,
 				);
 			} catch {
 				/* invoke may be unavailable mid-teardown */
@@ -1864,6 +1873,8 @@ export default async (Dependencies: {
 
 		if (ViewID) {
 			WebviewViewResolvers.delete(ViewID);
+
+			GlobalProviderRegistrationBroker.ReleaseWebview(ViewID);
 
 			try {
 				WebviewViewResolverDisposables.get(ViewID)?.dispose?.();
@@ -3589,6 +3600,21 @@ export default async (Dependencies: {
 
 		if (!ViewType) return;
 
+		const Accepted = GlobalProviderRegistrationBroker.ReplaceWebview(
+			`serializer:${ViewType}`,
+			"Sky/Bridge",
+		);
+
+		if (!Accepted.Ok) {
+			ToMountain(
+				"webview-bridge",
+
+				`registerSerializer refused viewType=${ViewType} code=${Accepted.Refusal.Code} message=${Accepted.Refusal.Message}`,
+			);
+
+			return;
+		}
+
 		try {
 			SerializerResolvers.get(ViewType)?.dispose?.();
 		} catch {
@@ -3830,6 +3856,10 @@ export default async (Dependencies: {
 		const ViewType = String(Payload?.viewType ?? "");
 
 		if (!ViewType) return;
+
+		GlobalProviderRegistrationBroker.ReleaseWebview(
+			`serializer:${ViewType}`,
+		);
 
 		try {
 			SerializerResolvers.get(ViewType)?.dispose?.();

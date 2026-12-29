@@ -8,8 +8,8 @@
  * - `InstallEditorAndOutput.ts` imports the generated Output family module
  *   (`@codeeditorland/common/Generated/Contract/CrossLanguage/Output.js`) and
  *   never the full compatibility barrel, so installing the bridge evaluates
- *   only the Output DTO codecs plus the tiny shared `Codec`/`JSONValue`
- *   module.
+ *   only the Output DTO codecs plus the compact shared `CodecRuntime` helper
+ *   module (`Codec`/`JSONValue` imports are type-only).
  * - The compatibility barrel `CrossLanguage.ts` re-exports the shared module
  *   and every contract family module so existing consumers keep their imports.
  *
@@ -80,6 +80,26 @@ describe("CrossLanguage split layout", () => {
 		expect(Installer).not.toContain(
 			'from "@codeeditorland/common/Generated/Contract/CrossLanguage.js"',
 		);
+
+		const Output = Read(
+			"Element",
+
+			"Common",
+
+			"TypeScript",
+
+			"Generated",
+
+			"Contract",
+
+			"CrossLanguage",
+
+			"Output.ts",
+		);
+
+		expect(Output).toContain('} from "./CodecRuntime.js";');
+
+		expect(Output).not.toContain('from "../../../Function/Boundary.js";');
 	});
 
 	it("re-exports the shared module and every family module from the compatibility barrel", () => {
@@ -106,5 +126,9 @@ describe("CrossLanguage split layout", () => {
 				`export * from "./CrossLanguage/${Family}.js";`,
 			);
 		}
+
+		expect(Barrel).not.toContain("CodecRuntime.js");
+
+		expect(Barrel).not.toContain("Define_Codec");
 	});
 });

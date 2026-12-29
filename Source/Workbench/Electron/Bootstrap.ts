@@ -18,7 +18,7 @@
  * Because: Vite inlines `import.meta.env.Render` at build time, so the skipped branch tree-shakes the startup code out of production builds.
  */
 
-import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema/Constants.js";
 
 import ResolveHost from "../../Function/Sky/Bridge/Function/ResolveHost.js";
 

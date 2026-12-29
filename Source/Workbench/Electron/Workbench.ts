@@ -15,7 +15,7 @@
  * - Does not install webview polyfills: `requestIdleCallback`, `cancelIdleCallback`, `queryLocalFonts` and the Blob worker URL rewrite are prepended to `workbench.js` by Rest's `Rewrite::Payload` (`Payload/WebViewPolyfills.ts`), and the page-level `__name` shim comes from `Function/Markup/Base.astro`.
  */
 
-import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema/Constants.js";
 
 declare const __DEV__: boolean | undefined;
 

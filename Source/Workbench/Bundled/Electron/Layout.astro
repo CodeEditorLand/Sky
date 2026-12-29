@@ -60,7 +60,7 @@ const Disable = import.meta.env.Disable === "true";
 	     is Land lifecycle bookkeeping, not a workbench feature. Mountain
 	     uses it to flip the window from `visible(false)` to visible. -->
 	<script type="module">
-		import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+		import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema/Constants.js";
 
 		import {
 			ScheduleTimeout,
@@ -169,7 +169,7 @@ const Disable = import.meta.env.Disable === "true";
 	  Rest payloads prepended to the workbench entry.
 	 -->
 	<script type="module">
-		import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+		import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema/Constants.js";
 
 		await import("../../Electron/Wind/Preload.js");
 		const { default: InstallHost } =

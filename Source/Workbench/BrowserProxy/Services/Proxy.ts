@@ -22,7 +22,7 @@
  *   keeps the existing object.
  */
 
-import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema/Constants.js";
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 

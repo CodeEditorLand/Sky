@@ -37,7 +37,7 @@ import {
 	type OutputShowDTO,
 } from "@codeeditorland/common/Generated/Contract/CrossLanguage/Output.js";
 
-import { IsExternalOpenScheme } from "@codeeditorland/common/Generated/URISchemeRegistry.js";
+import { IsExternalOpenScheme } from "@codeeditorland/common/Generated/URISchemeRegistry/Constants.js";
 
 import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
 

@@ -22,7 +22,7 @@
  * Because: `workbench.js`'s `load()` sets the loader globals, NLS and configuration before importing `workbench.desktop.main.js`, so pre-importing `desktop.main.js` made it evaluate before the Electron service registrations were live.
  */
 
-import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema/Constants.js";
 
 import {
 	ScheduleTimeout,

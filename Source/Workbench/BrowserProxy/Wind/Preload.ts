@@ -13,7 +13,7 @@
  * - Does not check that `Install` completed any specific setup.
  */
 
-import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema/Constants.js";
 
 import Install from "@codeeditorland/wind/Target/Function/Install/Function/Install";
 

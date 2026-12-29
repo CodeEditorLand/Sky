@@ -170,7 +170,7 @@
  *   request commenting ranges (upstream `MainThreadCommentController` does
  *   not either).
  */
-import { VSCodeNotebookCell } from "@codeeditorland/common/Generated/URISchemeRegistry.js";
+import { VSCodeNotebookCell } from "@codeeditorland/common/Generated/URISchemeRegistry/Constants.js";
 
 import { SystemClock } from "@codeeditorland/common/Target/Function/Clock.js";
 

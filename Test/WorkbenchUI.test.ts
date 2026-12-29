@@ -411,7 +411,9 @@ describe("Sky workbench UI wiring", () => {
 			"TelemetryEvents.MarkBrowserProxyProxyInstalled",
 		);
 
-		expect(ProxySource).toContain("Generated/TelemetrySchema.js");
+		expect(ProxySource).toContain(
+			"Generated/TelemetrySchema/Constants.js",
+		);
 
 		expect(ProxySource).toContain("MountainIPCInvoke");
 

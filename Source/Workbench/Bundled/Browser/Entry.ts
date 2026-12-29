@@ -14,7 +14,7 @@
  * - Does not define `globalThis.__name`: the page-level shim in `Function/Markup/Base.astro` owns it.
  */
 
-import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema/Constants.js";
 
 (globalThis as never as { _VSCODE_FILE_ROOT?: string })._VSCODE_FILE_ROOT ??=
 	new URL("./", import.meta.url).href;

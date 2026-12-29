@@ -30,7 +30,7 @@ import TelemetryBridge from "../TelemetryBridge.astro";
 
 	<!-- Sequential: Preload → Bootstrap → Workbench → SkyBridge -->
 	<script type="module">
-		import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+		import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema/Constants.js";
 
 		// Install the route-selected host seam before the preload/workbench boot
 		// so Wind's config/IPC calls use Tauri, gRPC or the browser host per route.

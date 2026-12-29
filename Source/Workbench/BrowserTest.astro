@@ -4,7 +4,7 @@
  * Diagnostic: tests browser workbench in Tauri without Electron polyfills.
  */
 
-import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema/Constants.js";
 
 import NLS from "./NLS.astro";
 import TelemetryBridge from "./TelemetryBridge.astro";
@@ -15,7 +15,7 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 	<TelemetryBridge />
 
 	<script type="module">
-		import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+		import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema/Constants.js";
 
 		performance.mark(TelemetryEvents.MarkBrowserTestPreloadStart);
 		try {

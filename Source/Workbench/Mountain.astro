@@ -30,7 +30,7 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 	     masks real issues and pushes everything gated on phase 3 /
 	     4 out by seconds. -->
 	<script type="module">
-		import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+		import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema/Constants.js";
 
 		import {
 			ScheduleTimeout,
@@ -155,7 +155,7 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 
 	<!-- Wind Preload -->
 	<script type="module">
-		import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+		import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema/Constants.js";
 
 		performance.mark(TelemetryEvents.MarkMountainPreloadStart);
 		try {
@@ -179,7 +179,7 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 
 	<!-- Browser Workbench -->
 	<script type="module">
-		import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+		import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema/Constants.js";
 
 		performance.mark(TelemetryEvents.MarkMountainWorkbenchStart);
 		try {

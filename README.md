@@ -688,7 +688,7 @@ Sky/
 │   └── env.d.ts                    # TypeScript environment declarations
 ├── Public/                         # Favicon/, Manifest.json, product.json
 ├── Target/                         # Build output (outDir)
-├── Model/                          # Changes.md, Commands.md, Services.json
+├── Model/                          # Changes.md, Commands.md
 ├── Test/                           # vitest suite + FakeBridge/ helpers
 ├── Documentation/
 │   └── GitHub/                     # Architecture.md, DeepDive.md, README.md

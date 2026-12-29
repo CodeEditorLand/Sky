@@ -18,8 +18,6 @@
  * - `MUST` fail on any violation; no silent skip.
  */
 
-import { afterEach, describe, expect, it, vi } from "vitest";
-
 import {
 	CreateOriginEnvelope,
 	LegacyOriginOf,
@@ -28,6 +26,7 @@ import {
 	ResolveOrigin,
 	StampOrigin,
 } from "@codeeditorland/common/Target/Function/Origin.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
 	CreateFakeBridge,
@@ -72,13 +71,15 @@ describe("shared Origin provenance helper", () => {
 
 		expect(ReadOrigin({ Origin: "bogus" })).toBeUndefined();
 
-		expect(CreateOriginEnvelope(
-			Origin.ExtHost,
+		expect(
+			CreateOriginEnvelope(
+				Origin.ExtHost,
 
-			"req-1",
+				"req-1",
 
-			{ id: "x" },
-		)).toEqual({
+				{ id: "x" },
+			),
+		).toEqual({
 			Origin: "extHost",
 			Payload: { id: "x" },
 			RequestIdentifier: "req-1",

@@ -24,17 +24,16 @@
  */
 
 import type RendererBridge from "../Interface/RendererBridge.js";
-
 import CreateBrowserBridge from "./CreateBrowserBridge.js";
-
 import CreategRPCBridge from "./CreategRPCBridge.js";
-
 import CreateTauriBridge from "./CreateTauriBridge.js";
-
 import SelectRendererBridge from "./SelectRendererBridge.js";
 
 declare const __LAND_RENDERER_BRIDGE__:
-	"TauriBridge" | "gRPCBridge" | "BrowserBridge" | undefined;
+	| "TauriBridge"
+	| "gRPCBridge"
+	| "BrowserBridge"
+	| undefined;
 
 /** Select the renderer bridge using the baked define when present, else the route at runtime. */
 export default function SelectBakedRendererBridge(): RendererBridge {

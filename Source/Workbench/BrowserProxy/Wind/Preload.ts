@@ -13,9 +13,8 @@
  * - Does not check that `Install` completed any specific setup.
  */
 
-import Install from "@codeeditorland/wind/Target/Function/Install/Function/Install";
-
 import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+import Install from "@codeeditorland/wind/Target/Function/Install/Function/Install";
 
 try {
 	performance.mark(TelemetryEvents.MarkBrowserProxyPreloadStart);

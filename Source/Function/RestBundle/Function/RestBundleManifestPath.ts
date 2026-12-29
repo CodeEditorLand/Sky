@@ -5,7 +5,6 @@
  */
 
 import { existsSync } from "node:fs";
-
 import { isAbsolute, resolve } from "node:path";
 
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";

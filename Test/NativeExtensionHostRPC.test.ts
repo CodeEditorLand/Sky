@@ -32,9 +32,7 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, it } from "vitest";
@@ -91,21 +89,23 @@ describe("native extension-host RPC accessor", () => {
 	});
 
 	it("is the only reader of the runtime flag; generated adapters consume the accessor", () => {
-		expect(fs.readFileSync(
-			path.join(
-				SkyRoot,
+		expect(
+			fs.readFileSync(
+				path.join(
+					SkyRoot,
 
-				"Source",
+					"Source",
 
-				"Generated",
+					"Generated",
 
-				"Bridge",
+					"Bridge",
 
-				"SkyBridgeAdapters.ts",
+					"SkyBridgeAdapters.ts",
+				),
+
+				"utf8",
 			),
-
-			"utf8",
-		)).toContain(
+		).toContain(
 			'import { IsNativeExtensionHostRPC } from "../../Function/Sky/Bridge/NativeExtensionHostRPC.js";',
 		);
 

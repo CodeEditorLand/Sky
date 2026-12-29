@@ -18,9 +18,9 @@
  * Because: Vite inlines `import.meta.env.Render` at build time, so the skipped branch tree-shakes the startup code out of production builds.
  */
 
-import ResolveHost from "../../Function/Sky/Bridge/Function/ResolveHost.js";
-
 import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+
+import ResolveHost from "../../Function/Sky/Bridge/Function/ResolveHost.js";
 
 if (import.meta.env.Render === "false") {
 	performance.mark(TelemetryEvents.MarkBootstrapSkippedWindDisabled);

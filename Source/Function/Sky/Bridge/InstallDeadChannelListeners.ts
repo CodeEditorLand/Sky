@@ -1,13 +1,10 @@
-import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { ApplyTreeViewUIState } from "./InstallTreeView.js";
-
 import { Relay, SimpleRelay } from "./Relay.js";
-
 import { CreateServiceGate, SERVICES_READY_EVENT } from "./ServiceReadiness.js";
 
 /**
@@ -116,7 +113,8 @@ export default async (Dependencies: {
 				if (typeof Reload !== "function") return false;
 
 				const Result = Reload.call(Config) as
-					{ catch?: (Handler: () => void) => unknown } | undefined;
+					| { catch?: (Handler: () => void) => unknown }
+					| undefined;
 
 				if (Result && typeof Result.catch === "function") {
 					Result.catch(() => {});

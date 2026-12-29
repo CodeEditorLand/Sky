@@ -87,19 +87,14 @@
  *
  * Because: each channel has one handler and grouping them here avoids sprawling across eleven tiny files.
  */
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
-
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
-
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { HostInvoke } from "../../Polyfill/Host.js";
-
 import { SkyTerminalAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
-
+import { HostInvoke } from "../../Polyfill/Host.js";
 import { Relay } from "./Relay.js";
-
 import { OnServicesReady } from "./ServiceReadiness.js";
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 /** Result of `executeCommand` as seen here: only an optional `catch` is used. */
 type ExecResult = { catch?: (handler: () => unknown) => unknown };
@@ -705,7 +700,10 @@ export default async (Dependencies: {
 
 	/** Terminal provider callback lifecycle phases. */
 	type TerminalProviderPhase =
-		"ProviderRegistered" | "Requested" | "Reply" | "Activated";
+		| "ProviderRegistered"
+		| "Requested"
+		| "Reply"
+		| "Activated";
 
 	/**
 	 * Per-provider callback state keyed by `link`, `completion:<id>`,
@@ -962,7 +960,8 @@ export default async (Dependencies: {
 
 		try {
 			const Service = ReadCelService(CelServiceKey.TerminalCompletion) as
-				TerminalCompletionServiceLike | undefined;
+				| TerminalCompletionServiceLike
+				| undefined;
 
 			if (
 				!Service ||
@@ -1135,7 +1134,8 @@ export default async (Dependencies: {
 
 		try {
 			const Service = ReadCelService(CelServiceKey.TerminalQuickFix) as
-				TerminalQuickFixServiceLike | undefined;
+				| TerminalQuickFixServiceLike
+				| undefined;
 
 			if (
 				!Service ||
@@ -1297,7 +1297,8 @@ export default async (Dependencies: {
 
 		try {
 			const Service = ReadCelService(CelServiceKey.TerminalProfile) as
-				TerminalProfileServiceLike | undefined;
+				| TerminalProfileServiceLike
+				| undefined;
 
 			if (
 				!Service ||
@@ -1445,7 +1446,8 @@ export default async (Dependencies: {
 
 		try {
 			const Service = ReadCelService(CelServiceKey.TerminalProfile) as
-				TerminalProfileServiceLike | undefined;
+				| TerminalProfileServiceLike
+				| undefined;
 
 			if (
 				!Service ||
@@ -1815,7 +1817,8 @@ export default async (Dependencies: {
 			if (Mapped) return Mapped;
 
 			const TerminalSvc = ReadCelService(CelServiceKey.Terminal) as
-				TerminalServiceLike | undefined;
+				| TerminalServiceLike
+				| undefined;
 
 			return (
 				(Array.isArray(TerminalSvc?.instances)
@@ -2198,7 +2201,8 @@ export default async (Dependencies: {
 
 		try {
 			const TerminalSvc = ReadCelService(CelServiceKey.Terminal) as
-				TerminalServiceLike | undefined;
+				| TerminalServiceLike
+				| undefined;
 
 			if (!TerminalSvc) {
 				// Services may not be exposed yet; retry once the workbench
@@ -2938,7 +2942,8 @@ export default async (Dependencies: {
 	const WireTerminalInstanceTracking = (): void => {
 		try {
 			const TerminalSvc = ReadCelService(CelServiceKey.Terminal) as
-				TerminalServiceLike | undefined;
+				| TerminalServiceLike
+				| undefined;
 
 			if (!TerminalSvc) return;
 
@@ -3155,7 +3160,9 @@ export default async (Dependencies: {
 		ScheduleTerminalProviderRefresh();
 
 		try {
-			ReadCelService(CelServiceKey.TerminalProfile)?.onDidChangeAvailableProfiles?.(() => {
+			ReadCelService(
+				CelServiceKey.TerminalProfile,
+			)?.onDidChangeAvailableProfiles?.(() => {
 				ScheduleTerminalProviderRefresh();
 			});
 		} catch {

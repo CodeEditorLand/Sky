@@ -5,7 +5,6 @@
  */
 
 import type RestBundleManifest from "./Manifest.js";
-
 import type RestBundleRuntimeInfo from "./RuntimeInfo.js";
 
 /** Validated manifest plus its resolved runtime facts. */

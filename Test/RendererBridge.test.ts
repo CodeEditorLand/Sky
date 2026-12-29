@@ -39,6 +39,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { HostInvoke } from "../Source/Function/Polyfill/Host.js";
 import {
 	CreateBrowserBridge,
 	CreategRPCBridge,
@@ -48,8 +49,6 @@ import {
 	SelectRendererBridge,
 	type gRPCRendererClient,
 } from "../Source/Function/Sky/Bridge.js";
-
-import { HostInvoke } from "../Source/Function/Polyfill/Host.js";
 
 function RouteOf(Transport: string) {
 	return {

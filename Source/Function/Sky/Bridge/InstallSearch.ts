@@ -25,24 +25,20 @@
  * - AI settings-search provider state is tracked by count only; a providerRegistered event that arrives before `__CEL_SERVICES__.AISettingsSearch` is retried on workbench readiness events (`cel:services-ready` / `cel:workbench-ready`). Cancellation stops Mountain's provider fan-out between providers and aborts the in-flight provider call: the `{ cancel: true, searchID }` dispatch wakes a per-search watch signal that Mountain's `StartAISettingsSearch` passes to Vine's `SendRequest::Cancellable`, which sends `CancelOperation` for the request id; the `token` passed to Cocoon's `ExtHostAiSettingsSearch$startSearch` is the request-scoped `CancellationTokenStub`, so the ext-host token fires and the provider search stops. Results already streaming are still fed to `handleSearchResult`.
  */
 
-import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import {
 	RequestWithCorrelation,
 	type CancellationTokenLike,
 } from "./Correlation.js";
-
-import RecordDiagnostic, {
-	DiagnosticEvent,
-} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
-
+import { OnServicesReady } from "./ServiceReadiness.js";
 import NormalizeBridgeError, {
 	type StructuredBridgeError,
 } from "./StructuredError.js";
-
-import { OnServicesReady } from "./ServiceReadiness.js";
 
 /** Minimal URI shape used by the provider. */
 interface CelURI {
@@ -489,7 +485,8 @@ export default async (Dependencies: {
 
 									{
 										Token: Token as
-											CancellationTokenLike | undefined,
+											| CancellationTokenLike
+											| undefined,
 									},
 								)) as string[];
 

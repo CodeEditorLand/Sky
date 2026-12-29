@@ -32,9 +32,7 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -49,8 +47,8 @@ import {
 	SkyCommandsAdapter,
 	SkyDebugAdapter,
 	SkyDecorationsAdapter,
-	SkyDialogsAdapter,
 	SkyDiagnosticsAdapter,
+	SkyDialogsAdapter,
 	SkyEditorAndOutputAdapter,
 	SkyEditorOperationsAdapter,
 	SkyLanguageFeaturesAdapter,
@@ -144,7 +142,9 @@ const Shapes = [
 
 /** Read the generated MainThreadProtocol method-row object. */
 const ParseProtocolObjects = (): Record<string, any> => {
-	const Start = ProtocolText.indexOf("export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>> = ");
+	const Start = ProtocolText.indexOf(
+		"export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>> = ",
+	);
 
 	expect(Start).toBeGreaterThanOrEqual(0);
 
@@ -378,17 +378,17 @@ describe("Sky bridge adapter generation", () => {
 			"InstallLanguageFeatures.ts",
 		);
 
-		const HandKeys = [...Installer.slice(
-			Installer.indexOf("const Providers: Array<"),
-
-			Installer.indexOf(
-				"\t];",
-
+		const HandKeys = [
+			...Installer.slice(
 				Installer.indexOf("const Providers: Array<"),
-			),
-		).matchAll(/^\t\t\t"([A-Za-z]+)",?$/gm)].map(
-			(Match) => Match[1],
-		);
+
+				Installer.indexOf(
+					"\t];",
+
+					Installer.indexOf("const Providers: Array<"),
+				),
+			).matchAll(/^\t\t\t"([A-Za-z]+)",?$/gm),
+		].map((Match) => Match[1]);
 
 		const HandRows = SkyLanguageFeaturesAdapter.ProviderRows.filter(
 			(Row) =>
@@ -554,51 +554,57 @@ describe("Sky bridge adapter generation", () => {
 	});
 
 	it("is wired into Maintain codegen and consumed by the migrated installers", () => {
-		expect(Read(
-			"Element",
+		expect(
+			Read(
+				"Element",
 
-			"Maintain",
+				"Maintain",
 
-			"Configuration",
+				"Configuration",
 
-			"Source",
+				"Source",
 
-			"Codegen",
+				"Codegen",
 
-			"Generator.rs",
-		)).toContain("pub mod SkyBridgeAdapters;");
+				"Generator.rs",
+			),
+		).toContain("pub mod SkyBridgeAdapters;");
 
-		expect(Read(
-			"Element",
+		expect(
+			Read(
+				"Element",
 
-			"Maintain",
+				"Maintain",
 
-			"Configuration",
+				"Configuration",
 
-			"Source",
+				"Source",
 
-			"Codegen",
+				"Codegen",
 
-			"Engine",
+				"Engine",
 
-			"Verb.rs",
-		)).toContain('name = "SkyBridgeAdapters"');
+				"Verb.rs",
+			),
+		).toContain('name = "SkyBridgeAdapters"');
 
-		expect(Read(
-			"Element",
+		expect(
+			Read(
+				"Element",
 
-			"Maintain",
+				"Maintain",
 
-			"Configuration",
+				"Configuration",
 
-			"Source",
+				"Source",
 
-			"Codegen",
+				"Codegen",
 
-			"Engine",
+				"Engine",
 
-			"Run.rs",
-		)).toContain("Registry::Find_Codegen");
+				"Run.rs",
+			),
+		).toContain("Registry::Find_Codegen");
 
 		const Registry = Read(
 			"Element",
@@ -620,25 +626,25 @@ describe("Sky bridge adapter generation", () => {
 			"crate::Codegen::Generator::SkyBridgeAdapters::Fn(Root, DryRun)",
 		);
 
-		expect(Read(
-			"Element",
+		expect(
+			Read(
+				"Element",
 
-			"Maintain",
+				"Maintain",
 
-			"Configuration",
+				"Configuration",
 
-			"Source",
+				"Source",
 
-			"Codegen",
+				"Codegen",
 
-			"Engine",
+				"Engine",
 
-			"All",
+				"All",
 
-			"Operations.rs",
-		)).toContain(
-			'("SkyBridgeAdapters", Verb::Enum::SkyBridgeAdapters)',
-		);
+				"Operations.rs",
+			),
+		).toContain('("SkyBridgeAdapters", Verb::Enum::SkyBridgeAdapters)');
 
 		const Diagnostics = Read(
 			"Element",

@@ -28,33 +28,23 @@
  * - `getWorkspaceTasks()` keeps the vanilla VS Code `Map<string, IWorkspaceFolderTaskResult>` shape: keys are workspace-folder URI strings plus `USER_TASKS_GROUP_KEY` (`settings` for user tasks), and each value is `{ workspaceFolder, set: { tasks }, configurations: { byIdentifier }, hasErrors }`. Labels live on `value.set.tasks[i]._label` / `configurationProperties.name` (and on `value.configurations.byIdentifier` entries), never on the map value itself; `tasks()` / `getKnownTasks()` return the flattened labeled `Task[]`.
  */
 
-import { ReadCelService } from "./Services.Registry.js";
-
-import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
-
-import { HostInvoke } from "../../Polyfill/Host.js";
-
-import { TauriInvoke } from "../../Polyfill/Tauri.js";
-
-import RecordDiagnostic, {
-	DiagnosticEvent,
-} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
-
-import { MintUUID } from "@codeeditorland/common/Target/Function/Identity.js";
-
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
 import {
 	ScheduleTimeout,
 	SystemClock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
-
-import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+import { MintUUID } from "@codeeditorland/common/Target/Function/Identity.js";
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import { SkyTaskAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
-
+import { HostInvoke } from "../../Polyfill/Host.js";
+import { TauriInvoke } from "../../Polyfill/Tauri.js";
 import { Relay } from "./Relay.js";
-
 import { CreateKeyedRetryQueue } from "./ServiceReadiness.js";
-
+import { ReadCelService } from "./Services.Registry.js";
 import { ExtractURIComponents } from "./URI.js";
 
 /** Workbench services bag shape used by this installer. */

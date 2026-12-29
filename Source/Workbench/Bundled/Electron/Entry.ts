@@ -22,11 +22,10 @@
  * Because: `workbench.js`'s `load()` sets the loader globals, NLS and configuration before importing `workbench.desktop.main.js`, so pre-importing `desktop.main.js` made it evaluate before the Electron service registrations were live.
  */
 
-import ResolveHost from "../../../Function/Sky/Bridge/Function/ResolveHost.js";
-
-import { ReadCelService } from "../../../Function/Sky/Bridge/Services.Registry.js";
-
 import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+
+import ResolveHost from "../../../Function/Sky/Bridge/Function/ResolveHost.js";
+import { ReadCelService } from "../../../Function/Sky/Bridge/Services.Registry.js";
 
 // The `__name` shim, WKWebView polyfills (requestIdleCallback, cancelIdleCallback,
 // queryLocalFonts) and Blob worker URL rewrite now come from Rest's

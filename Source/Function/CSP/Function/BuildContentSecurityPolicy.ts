@@ -4,9 +4,8 @@
  * @module Function/CSP/Function/BuildContentSecurityPolicy
  */
 
-import ContentSecurityPolicyConfiguration from "../Value/ContentSecurityPolicyConfiguration.js";
-
 import type ContentSecurityPolicyTable from "../Type/ContentSecurityPolicyTable.js";
+import ContentSecurityPolicyConfiguration from "../Value/ContentSecurityPolicyConfiguration.js";
 
 /** Serialise one directive table into a CSP header value. */
 export default (

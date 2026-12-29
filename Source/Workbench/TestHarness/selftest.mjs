@@ -14,15 +14,15 @@
 // Limits: the DOM path of bridge.js (iframe creation) and the browser Mocha
 // build are exercised by `Script/Test/test/browser-lane.test.mjs` with a real
 // headless browser when one is installed; this file is the Node-only baseline.
-
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+
 import Mocha from "mocha";
 
-import { run, layerOf, normaliseModule, moduleURL } from "./runner.js";
+import { layerOf, moduleURL, normaliseModule, run } from "./runner.js";
 
 // Mocha's Node runner attaches process-level uncaught listeners per instance;
 // this self-test creates many short-lived Mocha instances sequentially.
@@ -348,11 +348,11 @@ await check("include_tests emits per-test outcomes", async () => {
 		report.tests.filter((each) => each.state === "pending").length,
 		2,
 	);
-	const failedEntry = (await runFixture(failing.id, {
-		include_tests: true,
-	})).tests.find(
-		(each) => each.state === "failed",
-	);
+	const failedEntry = (
+		await runFixture(failing.id, {
+			include_tests: true,
+		})
+	).tests.find((each) => each.state === "failed");
 	assert.ok(failedEntry);
 	assert.match(failedEntry.title, /fails/);
 });
@@ -673,7 +673,10 @@ await check(
 				`${name} is not a runtime dependency`,
 			);
 		}
-		assert.equal(/TestHarness|land-test/i.test(JSON.stringify(root.scripts ?? {})), false);
+		assert.equal(
+			/TestHarness|land-test/i.test(JSON.stringify(root.scripts ?? {})),
+			false,
+		);
 		for (const hook of [
 			"prepare",
 			"prepublishOnly",
@@ -745,9 +748,11 @@ await check(
 			fs.readFileSync(path.join(sky, ".npmignore"), "utf8"),
 			/^Source\/$/m,
 		);
-		assert.equal(JSON.parse(
-			fs.readFileSync(path.join(sky, "tsconfig.json"), "utf8"),
-		).compilerOptions?.checkJs, false);
+		assert.equal(
+			JSON.parse(fs.readFileSync(path.join(sky, "tsconfig.json"), "utf8"))
+				.compilerOptions?.checkJs,
+			false,
+		);
 	},
 );
 
@@ -765,7 +770,11 @@ await check(
 					}
 					walk(full);
 				} else if (/\.(?:ts|tsx|js|mjs|astro|json)$/.test(entry.name)) {
-					if (/TestHarness|land-test|vendor\/mocha/.test(fs.readFileSync(full, "utf8"))) {
+					if (
+						/TestHarness|land-test|vendor\/mocha/.test(
+							fs.readFileSync(full, "utf8"),
+						)
+					) {
 						hits.push(path.relative(sky, full));
 					}
 				}
@@ -793,7 +802,10 @@ await check(
 		assert.ok(HARNESS_FILES.includes("vendor/sinon-test-es.js"));
 		assert.equal(HARNESS_FILES.includes("selftest.mjs"), false);
 		assert.equal(HARNESS_FILES.includes("README.md"), false);
-		assert.equal(missingHarnessFiles(path.join(tmp, "vs")).length, HARNESS_FILES.length);
+		assert.equal(
+			missingHarnessFiles(path.join(tmp, "vs")).length,
+			HARNESS_FILES.length,
+		);
 	},
 );
 

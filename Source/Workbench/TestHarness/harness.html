@@ -19,7 +19,7 @@
   vendor/sinon-test-es.js, vendor/xterm.mjs, vendor/iconv-lite-umd.js,
   vendor/jschardet.min.js and assert.js (upstream test/unit/assert.js verbatim).
 -->
-		<link rel="stylesheet" href="./vendor/mocha.css" />
+		<link href="./vendor/mocha.css" rel="stylesheet" />
 		<!-- Mocha browser build (UMD): defines window.Mocha and window.mocha. -->
 		<script src="./vendor/mocha.js"></script>
 		<script>
@@ -252,6 +252,6 @@
 		<!-- runner.js is an ES module: module scripts execute in document order,
      after the classic scripts above, so Mocha and the host globals exist
      before runner.js defines __LAND_TEST_RUN__. -->
-		<script type="module" src="./runner.js"></script>
+		<script src="./runner.js" type="module"></script>
 	</body>
 </html>

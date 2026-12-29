@@ -14,13 +14,12 @@
  * - A missing `ViewRegistrySnapshot` or a throwing snapshot is reported under `view-registry` and not retried.
  * - Does nothing when `window` is undefined (SSR).
  */
-import { ReadCelService } from "./Services.Registry.js";
-
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { OnServicesReady } from "./ServiceReadiness.js";
+import { ReadCelService } from "./Services.Registry.js";
 
 /** Service keys reported in the shape line. */
 const ServiceKeys = [

@@ -16,6 +16,10 @@
  * - Uses fake timers and the in-test event-target fake; no real workbench services are exercised.
  */
 
+import {
+	ReadDiagnostic,
+	ResetDiagnostic,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -24,12 +28,6 @@ import {
 	OnServicesReady,
 	WaitForServices,
 } from "../Source/Function/Sky/Bridge/ServiceReadiness.js";
-
-import {
-	ReadDiagnostic,
-	ResetDiagnostic,
-} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
-
 import { InstallFakeDOM, InstallFakeServices } from "./FakeBridge.js";
 
 afterEach(() => {

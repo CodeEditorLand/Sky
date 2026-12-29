@@ -32,7 +32,8 @@ declare global {
 
 	/** Telemetry hook installed by Rest's `Rewrite::Payload` (`Polyfill/Telemetry.ts`). */
 	var __LAND_POLYFILL_TELEMETRY__:
-		{ On: (Name: string, ...Args: unknown[]) => void } | undefined;
+		| { On: (Name: string, ...Args: unknown[]) => void }
+		| undefined;
 
 	/**
 	 * Build-baked Wind defines read through `import.meta.env` (single source of

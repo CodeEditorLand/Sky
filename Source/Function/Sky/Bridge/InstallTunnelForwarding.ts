@@ -20,7 +20,6 @@
  */
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
-
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { OnServicesReady } from "./ServiceReadiness.js";
@@ -83,9 +82,11 @@ const LocalAddressOf = (Raw: any): string | undefined => {
 		const Port = Number(Raw.port);
 
 		if (Number.isFinite(Port) && Port > 0) {
-			return `${typeof Raw.host === "string" && Raw.host.length > 0
+			return `${
+				typeof Raw.host === "string" && Raw.host.length > 0
 					? Raw.host
-					: "127.0.0.1"}:${Port}`;
+					: "127.0.0.1"
+			}:${Port}`;
 		}
 	}
 

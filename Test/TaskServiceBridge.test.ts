@@ -51,10 +51,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import InstallTaskService, {
 	InstallTaskServiceBootstrap,
 } from "../Source/Function/Sky/Bridge/InstallTaskService.js";
-
 import {
-	InstallFakeDOM,
 	Flush,
+	InstallFakeDOM,
 	InstallFakeServices,
 	InstallFakeTauri,
 } from "./FakeBridge.js";

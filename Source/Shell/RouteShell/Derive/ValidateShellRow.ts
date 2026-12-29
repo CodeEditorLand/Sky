@@ -5,7 +5,6 @@
  */
 
 import { ValidateRoute } from "@codeeditorland/wind/Target/Configuration/Route.js";
-
 import { RouteCatalog } from "@codeeditorland/wind/Target/Configuration/RouteCatalog.js";
 
 import type ShellRow from "../Type/ShellRow.js";

@@ -4,9 +4,9 @@
  * @module Function/Debug/Value/Host
  */
 
-import On from "../../Shared/Value/On.js";
-
 import { ReadHost } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
+import On from "../../Shared/Value/On.js";
 
 /** Host for the site URL and dev server; `HOST` env or localhost in development. */
 const Host = ReadHost() ?? (On ? "http://localhost:9999" : undefined);

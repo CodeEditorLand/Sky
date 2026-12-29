@@ -415,15 +415,17 @@ describe("chat agents bridge", () => {
 
 		const Progress = vi.fn();
 
-		expect(await Impl.invoke(
-			Request,
+		expect(
+			await Impl.invoke(
+				Request,
 
-			Progress,
+				Progress,
 
-			History,
+				History,
 
-			CreateToken().Token,
-		)).toEqual({
+				CreateToken().Token,
+			),
+		).toEqual({
 			details: "details",
 
 			errorDetails: { message: "boom" },
@@ -482,15 +484,17 @@ describe("chat agents bridge", () => {
 			metadata: {},
 		});
 
-		expect(await Implementations.get("test.participant").invoke(
-			Request,
+		expect(
+			await Implementations.get("test.participant").invoke(
+				Request,
 
-			vi.fn(),
+				vi.fn(),
 
-			[],
+				[],
 
-			CreateToken().Token,
-		)).toEqual({
+				CreateToken().Token,
+			),
+		).toEqual({
 			errorDetails: {
 				message: "cocoon disconnected",
 				responseIsIncomplete: true,
@@ -776,9 +780,11 @@ describe("chat agents bridge", () => {
 
 		Impl.setYieldRequested("request-1", true);
 
-		expect(Invoke.mock.calls.filter(
-			([, Args]: any[]) => Args?.method === "cocoon:notify",
-		).map(([, Args]: any[]) => Args.params)).toEqual([
+		expect(
+			Invoke.mock.calls
+				.filter(([, Args]: any[]) => Args?.method === "cocoon:notify")
+				.map(([, Args]: any[]) => Args.params),
+		).toEqual([
 			[
 				"ExtHostChatAgents2$setRequestTools",
 

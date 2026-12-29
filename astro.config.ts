@@ -20,13 +20,36 @@
  */
 
 import { existsSync, readdirSync } from "node:fs";
-
 import { readFile, writeFile } from "node:fs/promises";
-
 import { join, resolve } from "node:path";
-
 import { fileURLToPath } from "node:url";
 
+import {
+	ReadEnvironment,
+	ReadEnvironmentText,
+} from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
+// Wind's transport selection for the resolved route; paired with Sky's pure
+// renderer-bridge mapping below so the bridge kind is baked, not re-derived
+// at runtime in every page chunk.
+import SelectTransport from "@codeeditorland/wind/Configuration/Route/Plan/SelectTransport.js";
+// Wind's single route record is a pure function of the build environment.
+// Resolve it once here and hand it to the client bundle as a literal define
+// (`__LAND_ROUTE__`), so production bundles never run `ResolveRoute`, the
+// profile/overlay/catalog tables it reads, or the route validator at startup.
+import ResolveRoute from "@codeeditorland/wind/Configuration/Route/Resolve/ResolveRoute.js";
+// Generated channel registry; its wire values own the route-prefix list
+// projected into the static `__LAND_ROUTE_PREFIXES__` define.
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+// Generated prefix → tier-capability mirror; projected against the resolved
+// route tiers into the static `__LAND_ROUTE_TIER__` table.
+import { ChannelRouteTier } from "@codeeditorland/wind/Target/IPC/ChannelRouteMap.js";
+// Generated complete prefix → tier dispatch helper (capability projection plus
+// the Mountain-owned pins), shared with the Rust knowledge DCE machine
+// (`Maintain`'s `KnowledgeDCE` in `Element/Maintain/Configuration/Source/
+// KnowledgeDCE/`) so `__LAND_ROUTE_DISPATCH__` and the machine's
+// `RouteDispatch` plan cannot drift.
+import { RouteDispatchOf } from "@codeeditorland/wind/Target/Service/TauriMainProcessService/Tier/Generated/RouteDispatch.js";
 // -----------------------------------------------------------------------------
 // BUILD PIPELINE NOTES
 // -----------------------------------------------------------------------------
@@ -36,51 +59,17 @@ import { fileURLToPath } from "node:url";
 // `BundledEntryStubInactive` (Sky's own bundled routes).
 import { defineConfig } from "astro/config";
 
-import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
-
-import {
-	ReadEnvironment,
-	ReadEnvironmentText,
-} from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
-
-// Wind's single route record is a pure function of the build environment.
-// Resolve it once here and hand it to the client bundle as a literal define
-// (`__LAND_ROUTE__`), so production bundles never run `ResolveRoute`, the
-// profile/overlay/catalog tables it reads, or the route validator at startup.
-import ResolveRoute from "@codeeditorland/wind/Configuration/Route/Resolve/ResolveRoute.js";
-
-// Wind's transport selection for the resolved route; paired with Sky's pure
-// renderer-bridge mapping below so the bridge kind is baked, not re-derived
-// at runtime in every page chunk.
-import SelectTransport from "@codeeditorland/wind/Configuration/Route/Plan/SelectTransport.js";
-
-// Pure route → renderer bridge kind mapping shared with the runtime selector.
-import { RendererBridgeKindOf } from "./Source/Function/Sky/Bridge/Function/RendererBridgeKind";
-
-// Generated prefix → tier-capability mirror; projected against the resolved
-// route tiers into the static `__LAND_ROUTE_TIER__` table.
-import { ChannelRouteTier } from "@codeeditorland/wind/Target/IPC/ChannelRouteMap.js";
-
-// Generated complete prefix → tier dispatch helper (capability projection plus
-// the Mountain-owned pins), shared with the Rust knowledge DCE machine
-// (`Maintain`'s `KnowledgeDCE` in `Element/Maintain/Configuration/Source/
-// KnowledgeDCE/`) so `__LAND_ROUTE_DISPATCH__` and the machine's
-// `RouteDispatch` plan cannot drift.
-import { RouteDispatchOf } from "@codeeditorland/wind/Target/Service/TauriMainProcessService/Tier/Generated/RouteDispatch.js";
-
-// Generated channel registry; its wire values own the route-prefix list
-// projected into the static `__LAND_ROUTE_PREFIXES__` define.
-import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
-
 // -----------------------------------------------------------------------------
 // IMPORT CONTEXT & TRIGGER DEBUG LOGGING
 // -----------------------------------------------------------------------------
 import { Host, Link, On } from "./Source/Function/Debug";
-
+import { CopyRestBundle, ReadRestBundle } from "./Source/Function/RestBundle";
+// Pure route → renderer bridge kind mapping shared with the runtime selector.
+import { RendererBridgeKindOf } from "./Source/Function/Sky/Bridge/Function/RendererBridgeKind";
 import {
 	Active,
-	BundledVariantFor,
 	BundledPages,
+	BundledVariantFor,
 	BundleOn,
 	Canonical,
 	PackForRoute,
@@ -88,8 +77,6 @@ import {
 	PagesFor,
 	WorkbenchTypeOf,
 } from "./Source/Shell/RouteShell";
-
-import { CopyRestBundle, ReadRestBundle } from "./Source/Function/RestBundle";
 
 // A Rest workbench bundle manifest (`LAND_REST_BUNDLE_MANIFEST`) switches Sky
 // into manifest mode: Sky bundles only its own shell/Wind/Worker/overlay code
@@ -1265,11 +1252,12 @@ export default defineConfig({
 									const BaseName = Each.fileName
 										.replace(/\\/g, "/")
 										.split("/")
-										.pop()!.replace(
-										/\.[A-Za-z0-9_-]{8}\.css$/,
+										.pop()!
+										.replace(
+											/\.[A-Za-z0-9_-]{8}\.css$/,
 
-										".css",
-									);
+											".css",
+										);
 
 									let Changed = CSS;
 

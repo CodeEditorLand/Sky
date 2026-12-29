@@ -26,12 +26,10 @@ import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 import "./Toast.css";
 
 import { ProductNameLong } from "@codeeditorland/common/Generated/ProductIdentity.js";
-
+import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
-
-import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
 
 import { SkyMessagesAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
 
@@ -345,14 +343,17 @@ export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
 		NestedOptions?.["useCustom"] ??
 		(IsRequest ? false : (Inner["useCustom"] ?? false));
 
-	const NotificationID = TrimmedText(OptionsRecord["notificationId"] ??
-		OptionsRecord["NotificationID"] ??
-		OptionsRecord["NotificationId"] ??
-		NestedOptions?.["notificationId"] ??
-		NestedOptions?.["notificationID"] ??
-		(IsRequest
-			? undefined
-			: (Inner["notificationId"] ?? Inner["NotificationID"]))) || undefined;
+	const NotificationID =
+		TrimmedText(
+			OptionsRecord["notificationId"] ??
+				OptionsRecord["NotificationID"] ??
+				OptionsRecord["NotificationId"] ??
+				NestedOptions?.["notificationId"] ??
+				NestedOptions?.["notificationID"] ??
+				(IsRequest
+					? undefined
+					: (Inner["notificationId"] ?? Inner["NotificationID"])),
+		) || undefined;
 
 	// Ext-host `MainThreadMessageOptions.source` is `{ identifier, label }`;
 	// the workbench `INotification.source` accepts a string or `{ id, label }`.
@@ -506,9 +507,11 @@ export const PromptNotificationDialog = (
 		if (Options.OnResult || Options.OnError) {
 			Result.then(
 				(Value: any) => {
-					Options.OnResult?.(Value && typeof Value === "object"
+					Options.OnResult?.(
+						Value && typeof Value === "object"
 							? Value.result
-							: Value);
+							: Value,
+					);
 				},
 
 				() => {
@@ -899,11 +902,13 @@ export const DispatchNotificationShow = (Raw: unknown): void => {
 				})
 			: undefined;
 
-	if (!NotifyWorkbench(Message, {
-		Actions,
+	if (
+		!NotifyWorkbench(Message, {
+			Actions,
 
-		PassiveFlags: true,
-	}).Handled) {
+			PassiveFlags: true,
+		}).Handled
+	) {
 		ShowFallbackToast(
 			Message,
 
@@ -1016,31 +1021,34 @@ export const DispatchMessageRequest = (
 			run: () => Action.title,
 		}));
 
-		if (PromptNotificationDialog(Message, {
-			Buttons,
+		if (
+			PromptNotificationDialog(Message, {
+				Buttons,
 
-			CancelButton: Close
-				? {
-						label: ResolveActionLabel(Close.title, 0, "Cancel"),
+				CancelButton: Close
+					? {
+							label: ResolveActionLabel(Close.title, 0, "Cancel"),
 
-						run: () => null,
-					}
-				: Buttons.length > 0
-					? true
-					: undefined,
+							run: () => null,
+						}
+					: Buttons.length > 0
+						? true
+						: undefined,
 
-			OnError: () => {
-				void ResolveUIRequest(String(Raw.RequestIdentifier), null);
-			},
+				OnError: () => {
+					void ResolveUIRequest(String(Raw.RequestIdentifier), null);
+				},
 
-			OnResult: (Selected) => {
-				void ResolveUIRequest(
-					String(Raw.RequestIdentifier),
+				OnResult: (Selected) => {
+					void ResolveUIRequest(
+						String(Raw.RequestIdentifier),
 
-					typeof Selected === "string" ? Selected : null,
-				);
-			},
-		})) return;
+						typeof Selected === "string" ? Selected : null,
+					);
+				},
+			})
+		)
+			return;
 	}
 
 	if (Actions.length === 0) {

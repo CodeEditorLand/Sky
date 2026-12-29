@@ -26,9 +26,11 @@ const BundledWorkbenchLayout =
 ---
 
 <Layout>
-	{RestBundlePresent ? (
-		<ManifestWorkbench />
-	) : BundledWorkbenchLayout ? (
-		<BundledWorkbenchLayout />
-	) : null}
+	{
+		RestBundlePresent ? (
+			<ManifestWorkbench />
+		) : BundledWorkbenchLayout ? (
+			<BundledWorkbenchLayout />
+		) : null
+	}
 </Layout>

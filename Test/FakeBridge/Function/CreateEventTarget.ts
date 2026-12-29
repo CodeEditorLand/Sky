@@ -5,7 +5,6 @@
  */
 
 import type FakeDispatchedEvent from "../Type/FakeDispatchedEvent.js";
-
 import type FakeEventTarget from "../Type/FakeEventTarget.js";
 
 /** Build a fake event target recording dispatches into `Dispatched`. */

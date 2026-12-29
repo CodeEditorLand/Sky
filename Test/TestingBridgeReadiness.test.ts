@@ -17,18 +17,17 @@
 
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-vi.mock("@tauri-apps/api/core", () => ({
-	invoke: vi.fn(async () => undefined),
-}));
-
 import InstallTests from "../Source/Function/Sky/Bridge/InstallTests.js";
-
 import {
 	CreateFakeBridge,
 	Flush,
 	InstallFakeDOM,
 	InstallFakeServices,
 } from "./FakeBridge.js";
+
+vi.mock("@tauri-apps/api/core", () => ({
+	invoke: vi.fn(async () => undefined),
+}));
 
 const PendingPolls: Array<(Value: any) => void> = [];
 

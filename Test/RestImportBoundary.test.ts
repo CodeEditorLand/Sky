@@ -28,9 +28,7 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -127,9 +125,12 @@ describe("Sky browser bridge Rest import boundary", () => {
 
 			"Source/Function/Sky/Bridge/InstallTaskService.ts",
 		]) {
-			expect(StripComments(
-				fs.readFileSync(path.join(Root, RelativeFile), "utf8"),
-			), RelativeFile).not.toContain(RestPrefix);
+			expect(
+				StripComments(
+					fs.readFileSync(path.join(Root, RelativeFile), "utf8"),
+				),
+				RelativeFile,
+			).not.toContain(RestPrefix);
 		}
 	});
 });

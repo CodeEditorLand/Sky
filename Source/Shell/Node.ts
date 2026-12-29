@@ -22,9 +22,8 @@
  * - Does not define server behaviour; Rest's `webClientServer.js` owns it.
  */
 
-import NodeShellValue from "./Node/Value/NodeShell.js";
-
 import type NodeShellType from "./Node/Type/NodeShell.js";
+import NodeShellValue from "./Node/Value/NodeShell.js";
 
 export { NodeShellValue as NodeShell };
 

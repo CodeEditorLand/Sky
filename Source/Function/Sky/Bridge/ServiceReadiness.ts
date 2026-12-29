@@ -17,17 +17,15 @@
  */
 
 import {
-	CreateReadinessGate,
-	WaitForReadiness,
-} from "@codeeditorland/common/Target/Function/CoordinateReadiness.js";
-
-import {
 	ScheduleTimeout,
 	SystemClock,
 	type Clock,
 	type Timer,
 } from "@codeeditorland/common/Target/Function/Clock.js";
-
+import {
+	CreateReadinessGate,
+	WaitForReadiness,
+} from "@codeeditorland/common/Target/Function/CoordinateReadiness.js";
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";

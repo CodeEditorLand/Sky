@@ -19,9 +19,8 @@
  * - Collector availability is never re-probed, so one failed POST disables export permanently.
  */
 
-import { ProductApplicationName } from "@codeeditorland/common/Generated/ProductIdentity.js";
-
 import { BuildInfo } from "@codeeditorland/common/Generated/BuildInfo.js";
+import { ProductApplicationName } from "@codeeditorland/common/Generated/ProductIdentity.js";
 
 /** `service.name` attribute reported on every exported span. */
 const ServiceName = ProductApplicationName;
@@ -166,7 +165,8 @@ const Flush = (): void => {
 									const IsError = S.Name.includes("error");
 
 									const DetailObj = S.Detail as
-										Record<string, unknown> | undefined;
+										| Record<string, unknown>
+										| undefined;
 
 									const Attributes = S.Detail
 										? Object.entries(S.Detail).map(

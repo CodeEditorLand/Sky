@@ -7,9 +7,7 @@
 import { RouteCatalog } from "@codeeditorland/wind/Target/Configuration/RouteCatalog.js";
 
 import type PackName from "../Type/PackName.js";
-
 import type ShellRow from "../Type/ShellRow.js";
-
 import type Variant from "../Type/Variant.js";
 
 /** Build one shell row and verify the Wind route id exists. */

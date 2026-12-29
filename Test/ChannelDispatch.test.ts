@@ -13,13 +13,12 @@
 
 import { describe, expect, it } from "vitest";
 
+import { SkyChannels } from "../Source/Function/Generated/SkyChannels.js";
 import {
 	HasSkyChannelDispatchRow,
 	MissingSkyChannelDispatchRows,
 	SkyChannelDispatchRows,
 } from "../Source/Function/Sky/Bridge/ChannelDispatch.js";
-
-import { SkyChannels } from "../Source/Function/Generated/SkyChannels.js";
 
 describe("SkyChannels DispatchGraph consumption", () => {
 	it("resolves every SkyChannels row to a generated dispatch row", () => {

@@ -26,36 +26,27 @@
  * - A hide/dispose payload for an unknown session id is ignored; the workbench widget's own `onDidHide` still reports `quickInput.onDidHide` to Cocoon.
  */
 
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
-
-import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
-
-import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
 import {
 	Sleep,
 	SystemClock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
-
-import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import {
 	SkyDialogsAdapter,
 	SkyMessagesAdapter,
 } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
-
 import { HostInvoke } from "../../Polyfill/Host.js";
-
-import { Relay } from "./Relay.js";
-
-import { ReviveURIOrValue } from "./URI.js";
-
 import {
 	DispatchLegacyNotification,
 	DispatchMessageRequest,
 } from "./Notification.js";
-
+import { Relay } from "./Relay.js";
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 import { ShouldYieldToStockRenderer } from "./StockEffect.js";
+import { ReviveURIOrValue } from "./URI.js";
 
 type InputBoxOptionsLike = InputBoxOptions & { placeholder?: string };
 
@@ -1484,9 +1475,11 @@ export default async (Dependencies: {
 					};
 
 					Picker.onDidAccept(() => {
-						Resolve(Picker.canSelectMany
-							? Picker.selectedItems
-							: (Picker.selectedItems[0] ?? null));
+						Resolve(
+							Picker.canSelectMany
+								? Picker.selectedItems
+								: (Picker.selectedItems[0] ?? null),
+						);
 					});
 
 					Picker.onDidHide(() => Resolve(null));
@@ -1515,9 +1508,12 @@ export default async (Dependencies: {
 						)
 					: [];
 
-				void ResolveUIRequest(RequestIdentifier, Options?.canPickMany
-					? PickedLabels
-					: (PickedLabels[0] ?? null));
+				void ResolveUIRequest(
+					RequestIdentifier,
+					Options?.canPickMany
+						? PickedLabels
+						: (PickedLabels[0] ?? null),
+				);
 			}, 30_000);
 
 			document.addEventListener(

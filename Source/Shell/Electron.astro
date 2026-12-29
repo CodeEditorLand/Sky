@@ -91,7 +91,8 @@ const Worker = "/Worker.js";
 		is:inline
 		type="module"
 		define:vars={{ Worker: Bust(Worker) }}
-		slot="Head">
+		slot="Head"
+	>
 		// @ts-expect-error
 		const Separator = Worker.includes("?") ? "&" : "?";
 
@@ -104,15 +105,29 @@ const Worker = "/Worker.js";
 		globalThis.__BOOTSTRAP_DEBUG__ = On;
 	</script>
 
-	{Bundle ? (
-		<WorkerBundleImports />
-	) : (
-		<Fragment>
-			<script is:inline type="module" src={Bust("/Worker/CSS/Load.js")} />
-			<script is:inline type="module" src={Bust("/Worker/Policy.js")} />
-			<script is:inline type="module" src={Bust("/Worker/Register.js")} />
-		</Fragment>
-	)}
+	{
+		Bundle ? (
+			<WorkerBundleImports />
+		) : (
+			<Fragment>
+				<script
+					is:inline
+					type="module"
+					src={Bust("/Worker/CSS/Load.js")}
+				/>
+				<script
+					is:inline
+					type="module"
+					src={Bust("/Worker/Policy.js")}
+				/>
+				<script
+					is:inline
+					type="module"
+					src={Bust("/Worker/Register.js")}
+				/>
+			</Fragment>
+		)
+	}
 
 	<Workbench />
 </Layout>

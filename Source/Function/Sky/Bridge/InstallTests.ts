@@ -1,34 +1,24 @@
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
-
-import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
-
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
 import {
 	Sleep,
 	SystemClock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
-
-import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
-
-import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
-
-import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-
-import { HostInvoke } from "../../Polyfill/Host.js";
-
-import { SkyTestingAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
-
+import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { Relay } from "./Relay.js";
-
-import { OnServicesReady } from "./ServiceReadiness.js";
-
+import { SkyTestingAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+import { HostInvoke } from "../../Polyfill/Host.js";
 import {
 	RequestWithCorrelation,
 	type CancellationTokenLike,
 } from "./Correlation.js";
+import { Relay } from "./Relay.js";
+import { OnServicesReady } from "./ServiceReadiness.js";
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 /**
  * # Sky/Source/Function/Sky/Bridge/InstallTests.ts: test-controller lifecycle bridge from Mountain to the workbench Testing panel
@@ -391,7 +381,9 @@ const ReviveInternalTestItem = (Value: any): any => {
 
 	return {
 		controllerID: String(
-			Value?.controllerId ?? Value?.controllerID ?? (Delimiter === -1 ? ExtID : ExtID.slice(0, Delimiter)),
+			Value?.controllerId ??
+				Value?.controllerID ??
+				(Delimiter === -1 ? ExtID : ExtID.slice(0, Delimiter)),
 		),
 
 		expand: typeof Value?.expand === "number" ? Value.expand : 0,
@@ -857,9 +849,11 @@ const UpdateTestProfile = (
 	if (!Profiles || typeof Profiles.updateProfile !== "function") return;
 
 	try {
-		Profiles.updateProfile(ControllerID, Number.isFinite(Number(ProfileID))
-		? Number(ProfileID)
-		: ProfileID, Update ?? {});
+		Profiles.updateProfile(
+			ControllerID,
+			Number.isFinite(Number(ProfileID)) ? Number(ProfileID) : ProfileID,
+			Update ?? {},
+		);
 	} catch {
 		/* profile service may not know the profile */
 	}

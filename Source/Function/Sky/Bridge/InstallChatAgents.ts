@@ -21,16 +21,14 @@
  * - A progress chunk that arrives after the renderer cleared its pending request is dropped. The inline-reference anchor is resolved only when `IChatService` is exposed and the session/response model still exists.
  */
 
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 import {
 	CancelledError,
 	RequestWithCorrelation,
 	type CancellationTokenLike,
 } from "./Correlation.js";
-
-import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
-
-import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-
 import { OnServicesReady } from "./ServiceReadiness.js";
 
 /** One registered extension chat agent mirrored from Mountain. */
@@ -239,15 +237,17 @@ export default async (Dependencies: {
 
 		Token?: CancellationTokenLike,
 	): Promise<T> => {
-		return UnwrapReply(await RequestWithCorrelation<T>(
-			Invoke,
+		return UnwrapReply(
+			await RequestWithCorrelation<T>(
+				Invoke,
 
-			Channel.CocoonRequest,
+				Channel.CocoonRequest,
 
-			[Method, Payload],
+				[Method, Payload],
 
-			Token ? { Token } : {},
-		));
+				Token ? { Token } : {},
+			),
+		);
 	};
 
 	/** Maps renderer history entries onto the ext-host DTO shape. */
@@ -370,19 +370,21 @@ export default async (Dependencies: {
 			PendingRequests.set(RequestID, Pending);
 
 			try {
-				return ResultOf(await SendRequest<any>(
-					"ExtHostChatAgents2$invokeAgent",
+				return ResultOf(
+					await SendRequest<any>(
+						"ExtHostChatAgents2$invokeAgent",
 
-					{
-						context: { history: HistoryDTOOf(History) },
+						{
+							context: { history: HistoryDTOOf(History) },
 
-						handle: Record.handle,
+							handle: Record.handle,
 
-						request: Request,
-					},
+							request: Request,
+						},
 
-					Token,
-				));
+						Token,
+					),
+				);
 			} catch (Failure: any) {
 				if (
 					Failure instanceof CancelledError ||
@@ -856,9 +858,9 @@ export default async (Dependencies: {
 		}
 
 		try {
-			const Response = ChatService.getSession(Pending.sessionResource)?.getRequests?.()?.find(
-				(Entry: any) => Entry?.id === RequestID,
-			)?.response;
+			const Response = ChatService.getSession(Pending.sessionResource)
+				?.getRequests?.()
+				?.find((Entry: any) => Entry?.id === RequestID)?.response;
 
 			const Anchor = ReviveValue(Payload?.anchor, URITypeOf());
 

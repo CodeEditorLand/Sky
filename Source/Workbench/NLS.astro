@@ -20,8 +20,8 @@
  * static stub at `Public/Static/Application/nls.messages.js` so the 404
  * → HTML failure mode is gone in both dev and prod.
  */
-import { Bust } from "../Function/Shared";
 import { ReadRestBundle } from "../Function/RestBundle";
+import { Bust } from "../Function/Shared";
 
 // Manifest mode: use the manifest's NLS runtime asset when it is a JS module
 // (a JSON table cannot be loaded as `<script type="module">`); otherwise keep

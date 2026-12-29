@@ -54,10 +54,8 @@
  */
 
 import { THEME_ROWS } from "../../../Generated/Asset/Themes.js";
-
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
-
 import { WaitForServices } from "./ServiceReadiness.js";
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 /** One `contributes.iconThemes` / `contributes.productIconThemes` row. */
 type ThemeContribution = {

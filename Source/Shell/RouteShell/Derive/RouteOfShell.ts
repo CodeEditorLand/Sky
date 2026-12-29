@@ -5,7 +5,6 @@
  */
 
 import type Variant from "../Type/Variant.js";
-
 import ShellTable from "../Value/ShellTable.js";
 
 /** Representative Wind route id of a shell variant (`ShellTable[Variant].RouteID`). */

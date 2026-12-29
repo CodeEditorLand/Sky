@@ -5,13 +5,10 @@
  */
 
 import { createHash } from "node:crypto";
-
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-
 import { dirname, join, resolve } from "node:path";
 
 import type RestBundleState from "../Type/State.js";
-
 import Fail from "./Fail.js";
 
 /**

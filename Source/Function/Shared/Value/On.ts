@@ -1,3 +1,5 @@
+import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+
 /**
  * # Sky/Source/Function/Shared/Value/On.ts: development/debug flag from the build's `__DEV__` define.
  *
@@ -16,8 +18,6 @@
  */
 
 declare const __DEV__: boolean | undefined;
-
-import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
 
 /** Development/debug flag from the build's `__DEV__` define. */
 const On: boolean =

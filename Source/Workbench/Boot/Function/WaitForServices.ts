@@ -4,8 +4,7 @@
  * @module Workbench/Boot/Function/WaitForServices
  */
 
-import { ReadCelService } from "../../../Function/Sky/Bridge/Services.Registry.js";
-
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
 import {
 	ScheduleTimeout,
 	SystemClock,
@@ -13,7 +12,7 @@ import {
 	type Timer,
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
-import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+import { ReadCelService } from "../../../Function/Sky/Bridge/Services.Registry.js";
 
 /**
  * Wait until the workbench services are exposed (`__CEL_SERVICES__` or the

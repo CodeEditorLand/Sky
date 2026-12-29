@@ -18,9 +18,8 @@
  *   exercised here.
  */
 
-import { describe, expect, it } from "vitest";
-
 import CancelledError from "@codeeditorland/wind/Target/Service/Correlation/Class/CancelledError.js";
+import { describe, expect, it } from "vitest";
 
 import RequestWithCorrelation from "../Source/Function/Sky/Bridge/Correlation/Function/RequestWithCorrelation.js";
 

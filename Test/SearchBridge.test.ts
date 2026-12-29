@@ -20,7 +20,6 @@
 import { describe, expect, it, vi } from "vitest";
 
 import InstallSearch from "../Source/Function/Sky/Bridge/InstallSearch.js";
-
 import {
 	CreateFakeBridge,
 	InstallFakeDOM,

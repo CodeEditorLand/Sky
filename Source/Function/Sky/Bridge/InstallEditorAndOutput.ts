@@ -26,18 +26,6 @@
  * - Handler errors are logged through `RecordDiagnostic` and swallowed; output service calls are wrapped in `try`/`catch`.
  * - `EditorOpenDocument` resolves after dispatching `_workbench.open` (or its `vscode.open` fallback), so a workbench command failure is not reflected in the resolved value; the external route awaits `nativeHost:openExternal` and resolves `false` on rejection.
  */
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
-
-import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
-
-import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
-
-import { IsExternalOpenScheme } from "@codeeditorland/common/Generated/URISchemeRegistry.js";
-
-import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
-
-import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-
 import {
 	OutputAppendDTOCodec,
 	OutputClearDTOCodec,
@@ -48,17 +36,19 @@ import {
 	OutputShowDTOCodec,
 	type OutputShowDTO,
 } from "@codeeditorland/common/Generated/Contract/CrossLanguage.js";
-
+import { IsExternalOpenScheme } from "@codeeditorland/common/Generated/URISchemeRegistry.js";
+import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
+import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { SkyEditorAndOutputAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
-
 import { Relay } from "./Relay.js";
-
 import { CreateServiceGate } from "./ServiceReadiness.js";
-
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 import { ShouldYieldToStockRenderer } from "./StockEffect.js";
 
 /** Invokes a Mountain IPC command. */
@@ -180,7 +170,10 @@ export default async (Dependencies: {
 
 				if (!Text) return null;
 
-				if (!/^[a-zA-Z]:[\\/]/.test(Text) && /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(Text)) {
+				if (
+					!/^[a-zA-Z]:[\\/]/.test(Text) &&
+					/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(Text)
+				) {
 					if (typeof URI?.parse === "function") {
 						try {
 							const Parsed = URI.parse(Text);
@@ -259,13 +252,14 @@ export default async (Dependencies: {
 
 				fragment: Raw.fragment ?? Raw._fragment ?? "",
 
-				path: typeof PathValue === "string" && PathValue
-					? PathValue
-					: FileSystemPath
-						? FileSystemPath.startsWith("/")
-							? FileSystemPath.replace(/\\/g, "/")
-							: `/${FileSystemPath.replace(/\\/g, "/")}`
-						: "",
+				path:
+					typeof PathValue === "string" && PathValue
+						? PathValue
+						: FileSystemPath
+							? FileSystemPath.startsWith("/")
+								? FileSystemPath.replace(/\\/g, "/")
+								: `/${FileSystemPath.replace(/\\/g, "/")}`
+							: "",
 
 				query: Raw.query ?? Raw._query ?? "",
 
@@ -555,11 +549,12 @@ export default async (Dependencies: {
 						: 0;
 
 			return {
-				endColumn: (typeof End._character === "number"
-					? End._character
-					: typeof End.character === "number"
-						? End.character
-						: 0) + 1,
+				endColumn:
+					(typeof End._character === "number"
+						? End._character
+						: typeof End.character === "number"
+							? End.character
+							: 0) + 1,
 
 				endLineNumber: EndLine + 1,
 
@@ -667,10 +662,12 @@ export default async (Dependencies: {
 				OldRaw =
 					Entry.oldUri ??
 					Entry.from ??
-					((DeclaredType === "delete" ||
+					(DeclaredType === "delete" ||
 					DeclaredType === "rename" ||
 					DeclaredType === "move" ||
-					DeclaredType === "copy") ? Entry.uri : undefined);
+					DeclaredType === "copy"
+						? Entry.uri
+						: undefined);
 
 				NewRaw =
 					Entry.newUri ??
@@ -2346,7 +2343,8 @@ export default async (Dependencies: {
 		for (const Entry of RawEdits) {
 			if (!Entry || typeof Entry !== "object") continue;
 
-			if ((Entry.resource === undefined &&
+			if (
+				Entry.resource === undefined &&
 				Entry.uri === undefined &&
 				Entry.edits === undefined &&
 				Entry.textEdits === undefined &&
@@ -2355,7 +2353,9 @@ export default async (Dependencies: {
 				Entry.newResource === undefined &&
 				Entry._type === undefined &&
 				Entry.type === undefined &&
-				(Entry.range !== undefined || Entry._range !== undefined)) && SharedResource) {
+				(Entry.range !== undefined || Entry._range !== undefined) &&
+				SharedResource
+			) {
 				RawBatch.push(Entry);
 			} else {
 				FlushRawBatch();

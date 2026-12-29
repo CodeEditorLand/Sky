@@ -13,11 +13,10 @@
  * - Entry payloads are intentionally dropped by the workbench path; they remain observable only as `cel:statusbar:*` DOM events.
  * - `$(icon)` markers in message text are passed through unchanged; the workbench paints them through `renderLabelWithIcons`.
  */
-import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 /** One statusbar entry in workbench shape. */
 type StatusbarEntry = {

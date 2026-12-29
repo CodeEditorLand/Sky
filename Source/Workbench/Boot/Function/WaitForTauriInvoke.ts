@@ -4,16 +4,14 @@
  * @module Workbench/Boot/Function/WaitForTauriInvoke
  */
 
-import TauriInvoke from "../../../Function/Polyfill/Tauri/Function/TauriInvoke.js";
-
+import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
 import {
 	Sleep,
 	SystemClock,
 	type Clock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
-import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
-
+import TauriInvoke from "../../../Function/Polyfill/Tauri/Function/TauriInvoke.js";
 import type InvokeFn from "../Type/InvokeFn.js";
 
 declare const __LAND_TAURI__: boolean | undefined;

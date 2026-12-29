@@ -5,7 +5,6 @@
  */
 
 import type Handler from "../Type/Handler.js";
-
 import Relay from "./Relay.js";
 
 /** Build a `Handler` that relays each payload through `Relay(DOMEventName, Payload)`. */

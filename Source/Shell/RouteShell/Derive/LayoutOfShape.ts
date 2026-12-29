@@ -5,7 +5,6 @@
  */
 
 import type ShellRow from "../Type/ShellRow.js";
-
 import type WorkbenchType from "../Type/WorkbenchType.js";
 
 /** Workbench layout kind for a shell variant, derived from its Wind route shape. */

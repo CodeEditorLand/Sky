@@ -38,12 +38,20 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it, vi } from "vitest";
+
+import InstallNotebooks from "../Source/Function/Sky/Bridge/InstallNotebooks.js";
+import {
+	CreateFakeBridge,
+	CreateFakeURI,
+	Flush,
+	InstallFakeDOM,
+	InstallFakeServices,
+	InstallFakeTauri,
+} from "./FakeBridge.js";
 
 vi.mock("@codeeditorland/wind/Target/IPC/SkyEvent.js", () => ({
 	default: {
@@ -54,17 +62,6 @@ vi.mock("@codeeditorland/wind/Target/IPC/SkyEvent.js", () => ({
 		NotebookOpened: "sky://notebook/opened",
 	},
 }));
-
-import InstallNotebooks from "../Source/Function/Sky/Bridge/InstallNotebooks.js";
-
-import {
-	CreateFakeBridge,
-	CreateFakeURI,
-	Flush,
-	InstallFakeDOM,
-	InstallFakeServices,
-	InstallFakeTauri,
-} from "./FakeBridge.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 

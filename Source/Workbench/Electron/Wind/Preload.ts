@@ -16,9 +16,8 @@
  * Because: the bundler emits a module with top-level `await` as a zero-byte chunk, which skipped `Install()` and left `window.vscode` undefined so the workbench never mounted.
  */
 
-import Install from "@codeeditorland/wind/Target/Function/Install/Function/Install";
-
 import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+import Install from "@codeeditorland/wind/Target/Function/Install/Function/Install";
 
 performance.mark(TelemetryEvents.MarkPreloadStart);
 

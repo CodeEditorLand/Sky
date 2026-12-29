@@ -376,7 +376,7 @@ describe("AccessibilityParity", () => {
 			HandleAccessibilityKeyDown(
 				Event as unknown as KeyboardEvent,
 
-				({ activeElement: Tab }) as unknown as Document,
+				{ activeElement: Tab } as unknown as Document,
 			),
 		).toBe(true);
 
@@ -444,16 +444,18 @@ describe("AccessibilityParity", () => {
 
 		expect(
 			HandleAccessibilityKeyDown(
-				({
-			altKey: false,
-			ctrlKey: false,
-			key: "Tab",
-			metaKey: false,
-			preventDefault: () => {},
-			shiftKey: true,
-		}) as unknown as KeyboardEvent,
+				{
+					altKey: false,
+					ctrlKey: false,
+					key: "Tab",
+					metaKey: false,
+					preventDefault: () => {},
+					shiftKey: true,
+				} as unknown as KeyboardEvent,
 
-				({ activeElement: CreateTab(["tab", "active"]) }) as unknown as Document,
+				{
+					activeElement: CreateTab(["tab", "active"]),
+				} as unknown as Document,
 			),
 		).toBe(false);
 

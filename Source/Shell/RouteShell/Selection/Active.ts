@@ -4,14 +4,11 @@
  * @module Shell/RouteShell/Selection/Active
  */
 
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
 import { ResolveRoute } from "@codeeditorland/wind/Target/Configuration/Route.js";
 
-import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
-
 import ShellForRoute from "../Derive/ShellForRoute.js";
-
 import type Variant from "../Type/Variant.js";
-
 import Canonical from "./Canonical.js";
 
 /**

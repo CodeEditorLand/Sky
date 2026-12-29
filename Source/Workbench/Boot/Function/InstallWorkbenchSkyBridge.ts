@@ -4,16 +4,12 @@
  * @module Workbench/Boot/Function/InstallWorkbenchSkyBridge
  */
 
-import InstallWorkbenchHost from "./InstallWorkbenchHost.js";
-
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
 
+import InstallWorkbenchHost from "./InstallWorkbenchHost.js";
 import Mark from "./Mark.js";
-
 import ResolveInstalledHost from "./ResolveInstalledHost.js";
-
 import WaitForServices from "./WaitForServices.js";
-
 import WaitForTauriInvoke from "./WaitForTauriInvoke.js";
 
 /**

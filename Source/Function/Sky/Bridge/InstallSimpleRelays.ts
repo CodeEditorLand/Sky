@@ -1,7 +1,9 @@
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { SkyDialogsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
-
 /**
  * # Sky/Source/Function/Sky/Bridge/InstallSimpleRelays.ts: one-line DOM relays for the long tail of Mountain → Sky channels
  *
@@ -29,17 +31,9 @@ import { SkyDialogsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.j
  * Because: each channel is a thin relay with no routing logic; splitting them into separate modules would multiply trivial files.
  */
 import { Invoke, InvokeMountain } from "../../Polyfill/Tauri.js";
-
-import RecordDiagnostic, {
-	DiagnosticEvent,
-} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
-
 import { DispatchNotificationShow } from "./Notification.js";
-
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
-
 import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
-
 import { ShouldYieldToStockRenderer } from "./StockEffect.js";
 
 // Stock renderer `MainThreadDiaglogsShape` already opens the workbench file

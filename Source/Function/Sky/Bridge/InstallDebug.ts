@@ -17,15 +17,11 @@
  * - The DAP relay forwards `{ sessionId, message }` unchanged; it does not decode or frame DAP.
  */
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
-
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { HostInvoke } from "../../Polyfill/Host.js";
-
 import { SkyDebugAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
-
+import { HostInvoke } from "../../Polyfill/Host.js";
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
-
 import { ReviveURI } from "./URI.js";
 
 /** Pure DOM-event relays registered before the dedicated breakpoint handlers. */

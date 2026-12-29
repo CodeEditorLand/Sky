@@ -189,21 +189,17 @@
  *   omits `fileData.data` and makes the extHost resolver fail explicitly.
  */
 
-import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
-
-import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
-
 import { GlobalProviderRegistrationBroker } from "@codeeditorland/common/Generated/ProviderRegistration/ProviderRegistration.js";
+import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
+import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import {
 	SkyLanguageFeaturesAdapter,
 	type SkyLanguageFeatureRegistryKey,
 } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
-
-import RecordDiagnostic, {
-	DiagnosticEvent,
-} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
-
 import { OnServicesReady } from "./ServiceReadiness.js";
 
 /**
@@ -1770,13 +1766,16 @@ export default async (Dependencies: {
 
 						if (Token?.isCancellationRequested) return [];
 
-						Symbols = ArrayOf(await InvokeFeature(
-							"language:provideDocumentSymbols",
+						Symbols = ArrayOf(
+							await InvokeFeature(
+								"language:provideDocumentSymbols",
 
-							{ uri: URI },
+								{ uri: URI },
 
-							Token,
-						), "symbols");
+								Token,
+							),
+							"symbols",
+						);
 
 						if (Symbols.length > 0) return Symbols;
 					}
@@ -3879,10 +3878,11 @@ export default async (Dependencies: {
 					Registrations.push(Registration);
 
 				const ProviderID = String(
-					(Provider?._providerHandle ??
-					Provider?.providerHandle ??
-					Provider?.handle ??
-					Provider?.id) ?? `language-features-provider:${Registered}`,
+					Provider?._providerHandle ??
+						Provider?.providerHandle ??
+						Provider?.handle ??
+						Provider?.id ??
+						`language-features-provider:${Registered}`,
 				);
 
 				RecordEffect("ProviderRegistered", {

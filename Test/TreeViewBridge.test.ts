@@ -31,14 +31,13 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it, vi } from "vitest";
 
-import {
+import { InstallTreeViewDOM } from "../Source/Function/Sky/Bridge/Function/InstallSkyBridge.js";
+import InstallTreeView, {
 	ApplyTreeViewExpanded,
 	ApplyTreeViewUIState,
 	FindTreeItemByHandle,
@@ -48,11 +47,6 @@ import {
 	SetTreeViewSelection,
 	TreeItemHandles,
 } from "../Source/Function/Sky/Bridge/InstallTreeView.js";
-
-import InstallTreeView from "../Source/Function/Sky/Bridge/InstallTreeView.js";
-
-import { InstallTreeViewDOM } from "../Source/Function/Sky/Bridge/Function/InstallSkyBridge.js";
-
 import {
 	CreateFakeURI,
 	Flush,

@@ -5,7 +5,6 @@
  */
 
 import type RendererBridge from "../Interface/RendererBridge.js";
-
 import Host_Global from "../Value/HostGlobal.js";
 
 /** Resolve the bridge-provided host installed on `globalThis`, or `undefined` before install. */

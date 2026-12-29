@@ -25,20 +25,15 @@
  * - Close intent is best-effort and not awaited: without an exposed `EditorGroups`/`Editor` service, or without a matching tab/group, the request is dropped and the next `sky:editor:tabsChanged` snapshot restores Mountain's mirror (a closed tab re-opens); a dirty-editor veto likewise re-opens the tab on the next snapshot. Only the main editor part's groups (`EditorGroups.groups`) are resolved.
  */
 
-import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
-
-import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-
-import { SkyEditorOperationsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
-
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
+import { SkyEditorOperationsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
 import { OnServicesReady } from "./ServiceReadiness.js";
-
 import { ShouldYieldToStockRenderer } from "./StockEffect.js";
-
 import { ReviveURIOrValue } from "./URI.js";
 
 /**
@@ -912,30 +907,32 @@ export default async (Dependencies: {
 
 					if (!Ed) return;
 
-					KeepDisposable(Ed.onDidChangeCursorSelection?.((E: any) => {
-						try {
-							const URI = Ed.getModel?.()?.uri?.toString?.();
+					KeepDisposable(
+						Ed.onDidChangeCursorSelection?.((E: any) => {
+							try {
+								const URI = Ed.getModel?.()?.uri?.toString?.();
 
-							if (!URI) return;
+								if (!URI) return;
 
-							Invoke("MountainIPCInvoke", {
-								method: "sky:editor:selectionChanged",
-								params: [
-									{
-										selections: E?.selection
-											? [
-													E.selection,
-													...(E.secondarySelections ??
-														[]),
-												]
-											: [],
-										uri: URI,
-										viewColumn: GetViewColumn(),
-									},
-								],
-							}).catch(() => {});
-						} catch {}
-					}));
+								Invoke("MountainIPCInvoke", {
+									method: "sky:editor:selectionChanged",
+									params: [
+										{
+											selections: E?.selection
+												? [
+														E.selection,
+														...(E.secondarySelections ??
+															[]),
+													]
+												: [],
+											uri: URI,
+											viewColumn: GetViewColumn(),
+										},
+									],
+								}).catch(() => {});
+							} catch {}
+						}),
+					);
 
 					// Scroll / visible-ranges change. Monaco's
 					// `onDidScrollChange` fires per frame while the user

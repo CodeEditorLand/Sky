@@ -72,15 +72,11 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { ResolveRoute } from "@codeeditorland/wind/Target/Configuration/Route.js";
-
 import { RouteCatalog } from "@codeeditorland/wind/Target/Configuration/RouteCatalog.js";
-
 import { describe, expect, it } from "vitest";
 
 import {
@@ -645,13 +641,15 @@ describe("Sky RouteShell", () => {
 
 		expect(Preset).toMatch(/Shell_Routes\(\)\.iter\(\)\.find\(/);
 
-		const Table = fs.readFileSync(
-			path.join(Resolution, "Route/Shell/AUTHORED_ROUTES.rs"),
+		const Table = fs
+			.readFileSync(
+				path.join(Resolution, "Route/Shell/AUTHORED_ROUTES.rs"),
 
-			"utf8",
-		).match(
-			/pub\(crate\) const Const:&\[\(&str, &str\)\] = &\[([\s\S]*?)\n\];/,
-		)?.[1];
+				"utf8",
+			)
+			.match(
+				/pub\(crate\) const Const:&\[\(&str, &str\)\] = &\[([\s\S]*?)\n\];/,
+			)?.[1];
 
 		expect(Table, "AUTHORED_ROUTES table").toBeDefined();
 
@@ -675,11 +673,13 @@ describe("Sky RouteShell", () => {
 			).toBe(Route);
 		}
 
-		expect(fs.readFileSync(
-			path.join(Resolution, "Variant/Shell/Apply_Shell.rs"),
+		expect(
+			fs.readFileSync(
+				path.join(Resolution, "Variant/Shell/Apply_Shell.rs"),
 
-			"utf8",
-		)).toMatch(
+				"utf8",
+			),
+		).toMatch(
 			/Environment\.insert\("LandRoute"\.to_string\(\), Route_Of\(Shell\)\.to_string\(\)\);/,
 		);
 
@@ -790,13 +790,15 @@ describe("Sky RouteShell", () => {
 		);
 
 		const Shells = Array.from(
-			fs.readFileSync(
-			path.join(Root, "Source/pages/[...Variant].astro"),
+			fs
+				.readFileSync(
+					path.join(Root, "Source/pages/[...Variant].astro"),
 
-			"utf8",
-		).matchAll(
-				/Variant === "([^"]+)" &&\s*__LAND_PAGE_([A-Z0-9_]+)__\s*\)\s*\{\s*Shell = \(await import\("\.\.\/Shell\/([^"]+)\.astro"\)\)\.default;/g,
-			),
+					"utf8",
+				)
+				.matchAll(
+					/Variant === "([^"]+)" &&\s*__LAND_PAGE_([A-Z0-9_]+)__\s*\)\s*\{\s*Shell = \(await import\("\.\.\/Shell\/([^"]+)\.astro"\)\)\.default;/g,
+				),
 		).map((Match) => ({
 			Guard: Match[2]!,
 

@@ -1,7 +1,8 @@
 ---
+import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+
 import NLS from "./NLS.astro";
 import TelemetryBridge from "./TelemetryBridge.astro";
-import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
 ---
 
 <Fragment>
@@ -22,7 +23,8 @@ import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchem
 			WorkbenchStart: TelemetryEvents.MarkBrowserWorkbenchStart,
 			WorkbenchLoaded: TelemetryEvents.MarkBrowserWorkbenchLoaded,
 			WorkbenchError: TelemetryEvents.MarkBrowserWorkbenchError,
-		}}>
+		}}
+	>
 		try {
 			performance.mark(WorkbenchStart);
 			await import("/vs/code/browser/workbench/workbench.js");

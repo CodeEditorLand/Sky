@@ -4,23 +4,17 @@
  * @module Bridge/InstallTreeView/Function/InstallTreeView
  */
 
-import { CelServiceKey, ReadCelService } from "../../Services.Registry.js";
-
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import Relay from "../../Relay/Function/Relay.js";
-
 import {
 	CreateKeyedRetryQueue,
 	SERVICES_READY_EVENT,
 } from "../../ServiceReadiness.js";
-
+import { CelServiceKey, ReadCelService } from "../../Services.Registry.js";
 import type CelTreeViewDescriptor from "../Interface/CelTreeViewDescriptor.js";
-
 import type CelServices from "../Type/CelServices.js";
-
 import RevealTreeViewItem from "./RevealTreeViewItem.js";
-
 import TreeItemHandles from "./TreeItemHandles.js";
 
 /** Installs the tree-view bridge listeners. */
@@ -191,7 +185,8 @@ export default async (Dependencies: {
 		// keep the color so the workbench can tint the codicon (it reads
 		// `node.themeIcon.color.id` from the workbench color theme).
 		const WireThemeIcon = Wire["themeIcon"] as
-			{ color?: { id?: unknown } } | undefined;
+			| { color?: { id?: unknown } }
+			| undefined;
 
 		const ThemeColorID = WireThemeIcon?.color?.id;
 
@@ -658,7 +653,8 @@ export default async (Dependencies: {
 	// (ViewsRegistry keeps it) - dispose only detaches the provider.
 	document.addEventListener("cel:tree-view:dispose", (Event: Event) => {
 		const Detail = (Event as CustomEvent).detail as
-			{ viewId?: string; handle?: string | number } | undefined;
+			| { viewId?: string; handle?: string | number }
+			| undefined;
 
 		const ViewID = Detail?.viewId ?? "";
 

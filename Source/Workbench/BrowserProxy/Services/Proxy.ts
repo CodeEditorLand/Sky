@@ -22,13 +22,11 @@
  *   keeps the existing object.
  */
 
-import { ReadCelService } from "../../../Function/Sky/Bridge/Services.Registry.js";
-
-import { HostInvoke } from "../../../Function/Polyfill/Host.js";
-
+import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
-import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+import { HostInvoke } from "../../../Function/Polyfill/Host.js";
+import { ReadCelService } from "../../../Function/Sky/Bridge/Services.Registry.js";
 
 /** Structural shape of the installed proxy. */
 interface MountainProxy {

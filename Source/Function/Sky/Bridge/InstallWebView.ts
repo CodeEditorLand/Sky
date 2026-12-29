@@ -30,29 +30,20 @@
  * - Most handler failures are swallowed; diagnostic output goes through `RecordDiagnostic`.
  */
 
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
-
-import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
-
-import BufferBytes from "@codeeditorland/common/Target/Function/BufferBytes.js";
-
-import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
-
 import { GlobalProviderRegistrationBroker } from "@codeeditorland/common/Generated/ProviderRegistration/ProviderRegistration.js";
-
-import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
-
-import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-
-import { HostInvoke } from "../../Polyfill/Host.js";
-
-import { SkyWebViewAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
-
+import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
+import BufferBytes from "@codeeditorland/common/Target/Function/BufferBytes.js";
+import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
+import { SkyWebViewAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+import { HostInvoke } from "../../Polyfill/Host.js";
 import { Relay } from "./Relay.js";
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 // ---- Webview binary message codec ----
 //
@@ -1083,8 +1074,8 @@ export default async (Dependencies: {
 
 		const Entry = (
 			(globalThis as any).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ as
-				Map<string | number, any> | undefined satisfies
-				Map<string | number, any> | undefined
+				| Map<string | number, any>
+				| undefined satisfies Map<string | number, any> | undefined
 		)?.get(Handle);
 
 		if (!Entry) return;
@@ -1118,7 +1109,8 @@ export default async (Dependencies: {
 
 		const Entry = (
 			(globalThis as any).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ as
-				Map<string | number, any> | undefined
+				| Map<string | number, any>
+				| undefined
 		)?.get(Handle);
 
 		if (!Entry) return;
@@ -1207,7 +1199,8 @@ export default async (Dependencies: {
 		const HandleRegistry: Map<string | number, any> | undefined = (
 			globalThis as any
 		).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ as
-			Map<string | number, any> | undefined;
+			| Map<string | number, any>
+			| undefined;
 
 		const Entry =
 			(typeof Handle === "string" && Registry?.get(Handle)) ||
@@ -1322,7 +1315,8 @@ export default async (Dependencies: {
 
 		const Target = (
 			(globalThis as any).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ satisfies
-				Map<string | number, any> | undefined
+				| Map<string | number, any>
+				| undefined
 		)?.get(Handle);
 
 		const Webview = Target?.webview ?? Target;
@@ -1602,14 +1596,14 @@ export default async (Dependencies: {
 								// is dropped and the panel sits at the spinner
 								// even though the chain is wired correctly.
 								const PendingByViewID:
-									Map<string, string> | undefined = (
-									globalThis as any
-								).__CEL_WEBVIEW_PENDING_HTML__;
+									| Map<string, string>
+									| undefined = (globalThis as any)
+									.__CEL_WEBVIEW_PENDING_HTML__;
 
 								const PendingByHandle:
-									Map<string | number, string> | undefined = (
-									globalThis as any
-								).__CEL_WEBVIEW_PENDING_HTML_BY_HANDLE__;
+									| Map<string | number, string>
+									| undefined = (globalThis as any)
+									.__CEL_WEBVIEW_PENDING_HTML_BY_HANDLE__;
 
 								const ApplyHTML = (globalThis as any)
 									.__CEL_WEBVIEW_APPLY_HTML__ as
@@ -1742,7 +1736,8 @@ export default async (Dependencies: {
 									(
 										(globalThis as any)
 											.__CEL_WEBVIEW_VIEWS__ satisfies
-											Map<string, any> | undefined
+											| Map<string, any>
+											| undefined
 									)?.delete(ViewID);
 								});
 							} catch (_e) {
@@ -2000,8 +1995,10 @@ export default async (Dependencies: {
 			} else {
 				const Entry = (
 					(globalThis as any).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ as
-						Map<string | number, any> | undefined satisfies
-						Map<string | number, any> | undefined
+						| Map<string | number, any>
+						| undefined satisfies
+						| Map<string | number, any>
+						| undefined
 				)?.get(Handle);
 
 				if (Entry?.input) {

@@ -5,9 +5,7 @@
  */
 
 import Row from "../Internal/Row.js";
-
 import type ShellRow from "../Type/ShellRow.js";
-
 import type Variant from "../Type/Variant.js";
 
 /** The Sky shell table: every shell preserved as a mapping onto Wind's Route catalog. */

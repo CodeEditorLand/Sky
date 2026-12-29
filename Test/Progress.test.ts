@@ -29,7 +29,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import CreateProgress from "../Source/Function/Sky/Bridge/Progress.js";
-
 import { Flush, InstallFakeServices } from "./FakeBridge.js";
 
 type ReportLike = {

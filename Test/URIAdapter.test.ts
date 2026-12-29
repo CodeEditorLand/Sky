@@ -16,9 +16,8 @@
  *   fallbacks instead of throwing.
  */
 
-import { beforeEach, describe, expect, it } from "vitest";
-
 import { URI as UpstreamURI } from "@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/base/common/uri.js";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import {
 	ExtractURIComponents,
@@ -89,9 +88,13 @@ describe("Sky shared URI adapter", () => {
 	});
 
 	it("PrefersExplicitServicesURIOverTheGlobalServicesBag", () => {
-		expect(ReviveURI("custom:value", { URI: {
-			parse: (Text: string) => ({ scheme: "stub", text: Text }),
-		} })).toEqual({
+		expect(
+			ReviveURI("custom:value", {
+				URI: {
+					parse: (Text: string) => ({ scheme: "stub", text: Text }),
+				},
+			}),
+		).toEqual({
 			scheme: "stub",
 
 			text: "custom:value",

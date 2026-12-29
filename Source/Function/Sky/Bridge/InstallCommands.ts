@@ -22,21 +22,15 @@ import {
 	DecodeBoundaryJSON,
 	FailBoundary,
 } from "@codeeditorland/common/Target/Function/Boundary.js";
-
 import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
-
-import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-
-import { SkyCommandsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
-
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { CelServiceKey } from "./Services.Registry.js";
-
+import { SkyCommandsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
 import { CreateServiceGate } from "./ServiceReadiness.js";
-
+import { CelServiceKey } from "./Services.Registry.js";
 import { IsStampedExtHostEffect } from "./StockEffect.js";
 
 /** The invoke shape this installer uses. */
@@ -256,11 +250,11 @@ export default async (Dependencies: {
 			try {
 				const Result = await Services.Commands.executeCommand(
 					ID,
-					...Array.isArray(Payload?.args)
-				? Payload.args
-				: Payload?.args === undefined || Payload?.args === null
-					? []
-					: [Payload.args],
+					...(Array.isArray(Payload?.args)
+						? Payload.args
+						: Payload?.args === undefined || Payload?.args === null
+							? []
+							: [Payload.args]),
 				);
 
 				// Runtime effect ledger: one CommandExecuted effect per command

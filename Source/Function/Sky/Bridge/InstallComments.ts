@@ -170,27 +170,20 @@
  *   request commenting ranges (upstream `MainThreadCommentController` does
  *   not either).
  */
-import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
-
-import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-
 import { VSCodeNotebookCell } from "@codeeditorland/common/Generated/URISchemeRegistry.js";
-
-import { HostInvoke } from "../../Polyfill/Host.js";
-
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
-
+import { HostInvoke } from "../../Polyfill/Host.js";
 import { OnServicesReady } from "./ServiceReadiness.js";
-
-import { ExtractURIComponents, ReviveURI } from "./URI.js";
-
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 import NormalizeBridgeError, {
 	type StructuredBridgeError,
 } from "./StructuredError.js";
+import { ExtractURIComponents, ReviveURI } from "./URI.js";
 
 /** Minimal `ICommentService` subset the bridge writes to. */
 interface CommentServiceLike {
@@ -312,9 +305,11 @@ const CommentServiceOf = (): CommentServiceLike | undefined => {
 	try {
 		return (
 			(ReadCelService(CelServiceKey.Comment) as
-				CommentServiceLike | undefined) ??
+				| CommentServiceLike
+				| undefined) ??
 			(ReadCelService(CelServiceKey.CommentService) as
-				CommentServiceLike | undefined)
+				| CommentServiceLike
+				| undefined)
 		);
 	} catch {
 		return undefined;

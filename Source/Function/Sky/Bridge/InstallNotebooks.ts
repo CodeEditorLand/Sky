@@ -1,24 +1,16 @@
-import { ReadCelService } from "./Services.Registry.js";
-
 import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
-
 import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
-
 import LooksBase64 from "@codeeditorland/common/Target/Function/LooksBase64.js";
-
-import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
-
-import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-
-import { HostInvoke } from "../../Polyfill/Host.js";
-
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
+import { HostInvoke } from "../../Polyfill/Host.js";
 import { Relay } from "./Relay.js";
-
 import { OnServicesReady } from "./ServiceReadiness.js";
+import { ReadCelService } from "./Services.Registry.js";
 
 /**
  * # Sky/Source/Function/Sky/Bridge/InstallNotebooks.ts: notebook lifecycle bridge from Mountain to Sky

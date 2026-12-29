@@ -6,6 +6,9 @@
 
 /** One directive value: bare flag, source list, or omitted. */
 type ContentSecurityPolicyDirective =
-	readonly string[] | boolean | null | undefined;
+	| readonly string[]
+	| boolean
+	| null
+	| undefined;
 
 export type { ContentSecurityPolicyDirective as default };

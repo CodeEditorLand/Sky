@@ -5,7 +5,6 @@
  */
 
 import CurrentContext from "../State/CurrentContext.js";
-
 import Parse from "./Parse.js";
 
 /**

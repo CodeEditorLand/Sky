@@ -456,21 +456,24 @@ export async function run(moduleID, opts = {}, deps = {}) {
 	};
 
 	const saved = (() => {
-	const saved = {};
+		const saved = {};
 
-	for (const name of TDD_NAMES) {
-		saved[name] = Object.getOwnPropertyDescriptor(globalThis, name);
-	}
+		for (const name of TDD_NAMES) {
+			saved[name] = Object.getOwnPropertyDescriptor(globalThis, name);
+		}
 
-	return saved;
-})();
+		return saved;
+	})();
 
 	const uncaught = [];
 
 	const onWindowError = (event) => {
 		const error = event && (event.error ?? event.reason ?? event.message);
 
-		if ((error && typeof error === "object" ? error.name : "") === "Canceled") {
+		if (
+			(error && typeof error === "object" ? error.name : "") ===
+			"Canceled"
+		) {
 			return;
 		}
 
@@ -480,7 +483,10 @@ export async function run(moduleID, opts = {}, deps = {}) {
 	const onUnhandledRejection = (event) => {
 		const reason = event && event.reason;
 
-		if ((reason && typeof reason === "object" ? reason.name : "") === "Canceled") {
+		if (
+			(reason && typeof reason === "object" ? reason.name : "") ===
+			"Canceled"
+		) {
 			return;
 		}
 
@@ -513,11 +519,12 @@ export async function run(moduleID, opts = {}, deps = {}) {
 
 		await loadHostEnvironment(opts, deps);
 
-		const timeout = ((value) => {
-	const number = Number(value);
+		const timeout =
+			((value) => {
+				const number = Number(value);
 
-	return Number.isFinite(number) && number > 0 ? number : null;
-})(opts.case_timeout_ms ?? opts.timeout) ?? 5000;
+				return Number.isFinite(number) && number > 0 ? number : null;
+			})(opts.case_timeout_ms ?? opts.timeout) ?? 5000;
 
 		collector = createCollector(report, opts);
 
@@ -575,7 +582,12 @@ export async function run(moduleID, opts = {}, deps = {}) {
 			mocha,
 		);
 
-		mocha.suite.emit(constants.EVENT_FILE_REQUIRE, await importModule(moduleURL(module, opts), module), module, mocha);
+		mocha.suite.emit(
+			constants.EVENT_FILE_REQUIRE,
+			await importModule(moduleURL(module, opts), module),
+			module,
+			mocha,
+		);
 
 		mocha.suite.emit(
 			constants.EVENT_FILE_POST_REQUIRE,
@@ -637,30 +649,30 @@ export async function run(moduleID, opts = {}, deps = {}) {
 		}
 
 		report.filtered = ((suite, grep) => {
-	if (!(grep instanceof RegExp)) {
-		return 0;
-	}
-
-	let filtered = 0;
-
-	const visit = (current) => {
-		for (const test of current.tests ?? []) {
-			grep.lastIndex = 0;
-
-			if (!grep.test(test.fullTitle())) {
-				filtered += 1;
+			if (!(grep instanceof RegExp)) {
+				return 0;
 			}
-		}
 
-		for (const child of current.suites ?? []) {
-			visit(child);
-		}
-	};
+			let filtered = 0;
 
-	visit(suite);
+			const visit = (current) => {
+				for (const test of current.tests ?? []) {
+					grep.lastIndex = 0;
 
-	return filtered;
-})(mocha.suite, mocha.options.grep);
+					if (!grep.test(test.fullTitle())) {
+						filtered += 1;
+					}
+				}
+
+				for (const child of current.suites ?? []) {
+					visit(child);
+				}
+			};
+
+			visit(suite);
+
+			return filtered;
+		})(mocha.suite, mocha.options.grep);
 
 		report.state = report.failed > 0 ? "failed" : "passed";
 

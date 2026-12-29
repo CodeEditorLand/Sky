@@ -24,15 +24,13 @@
 
 import "./Toast.css";
 
-import { HostInvoke } from "../../Polyfill/Host.js";
-
+import RecordDiagnostic, {
+	DiagnosticEvent,
+	type DiagnosticEventCode,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
-import RecordDiagnostic, {
-	type DiagnosticEventCode,
-	DiagnosticEvent,
-} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
-
+import { HostInvoke } from "../../Polyfill/Host.js";
 import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 /** Normalize one swallowed progress failure into a bounded Common diagnostic record. */

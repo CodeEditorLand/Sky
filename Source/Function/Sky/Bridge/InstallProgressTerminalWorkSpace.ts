@@ -1922,7 +1922,7 @@ export default async (Dependencies: {
 
 		PendingShellEnvTrusted.delete(ID);
 
-		PendingOsc633.delete(ID);
+		PendingOSC633.delete(ID);
 
 		ExtensionTerminalIDs.delete(ID);
 
@@ -2399,28 +2399,28 @@ export default async (Dependencies: {
 	//   OSC 633 ; E ; <commandLine> = explicit command-line capture
 	//   OSC 633 ; P ; cwd=<path>  = current working directory update
 	/** Match OSC 633 `P` with `cwd=`; group 1 is the path. */
-	const OscCWDPattern = /\x1b\]633;P;cwd=([^\x07\x1b]*)\x07/g;
+	const OSCCWDPattern = /\x1b\]633;P;cwd=([^\x07\x1b]*)\x07/g;
 
 	/** Match OSC 633 `D` with an optional exit code; group 1 is the code when present. */
-	const OscEndPattern = /\x1b\]633;D(?:;(-?\d+))?\x07/g;
+	const OSCEndPattern = /\x1b\]633;D(?:;(-?\d+))?\x07/g;
 
 	/** Match OSC 633 `E` with the command line; group 1 is the percent-encoded command. */
-	const OscCmdLinePattern = /\x1b\]633;E;([^\x07\x1b]*)\x07/g;
+	const OSCCmdLinePattern = /\x1b\]633;E;([^\x07\x1b]*)\x07/g;
 
 	/** Match OSC 633 `EnvJSON`; group 1 is the escaped JSON object, group 2 the nonce. */
-	const OscEnvJSONPattern =
+	const OSCEnvJSONPattern =
 		/\x1b\]633;EnvJSON;([^\x07\x1b]*);([^\x07\x1b]*)\x07/g;
 
 	/** Match one OSC 633 `EnvSingleEntry`; groups 1/2 are key/value, group 3 the nonce. */
-	const OscEnvEntryPattern =
+	const OSCEnvEntryPattern =
 		/\x1b\]633;EnvSingleEntry;([^;\x07\x1b]*);([^;\x07\x1b]*);([^\x07\x1b]*)\x07/g;
 
 	/** Match OSC 633 `EnvSingleStart`; group 1 is the clear flag, group 2 the nonce. */
-	const OscEnvStartPattern =
+	const OSCEnvStartPattern =
 		/\x1b\]633;EnvSingleStart;([^;\x07\x1b]*);([^\x07\x1b]*)\x07/g;
 
 	/** Match OSC 633 `EnvSingleEnd`; group 1 is the nonce. */
-	const OscEnvEndPattern = /\x1b\]633;EnvSingleEnd;([^\x07\x1b]*)\x07/;
+	const OSCEnvEndPattern = /\x1b\]633;EnvSingleEnd;([^\x07\x1b]*)\x07/;
 
 	/** Returns the nonce Mountain injected for terminal `ID`, when known. */
 	const NonceOf = (ID: number): string =>
@@ -2459,41 +2459,41 @@ export default async (Dependencies: {
 	const InteractedTerminals = new globalThis.Set<number>();
 
 	/** Trailing unterminated OSC 633 sequence per terminal, carried to the next chunk. */
-	const PendingOsc633 = new globalThis.Map<number, string>();
+	const PendingOSC633 = new globalThis.Map<number, string>();
 
 	/** The largest OSC 633 tail carried across chunks. */
-	const MaxOsc633Tail = 8192;
+	const MaxOSC633Tail = 8192;
 
 	/**
 	 * Prepends a pending unterminated OSC 633 sequence and holds a new
 	 * trailing partial sequence for the next chunk; returns the parseable part.
 	 */
-	const MergeOsc633 = (ID: number, Data: string): string => {
-		const Combined = (PendingOsc633.get(ID) ?? "") + Data;
+	const MergeOSC633 = (ID: number, Data: string): string => {
+		const Combined = (PendingOSC633.get(ID) ?? "") + Data;
 
 		const Start = Combined.lastIndexOf("\x1b]");
 
 		if (Start >= 0 && Combined.indexOf("\x07", Start) === -1) {
 			const Tail = Combined.slice(Start);
 
-			if (Tail.length <= MaxOsc633Tail) {
-				PendingOsc633.set(ID, Tail);
+			if (Tail.length <= MaxOSC633Tail) {
+				PendingOSC633.set(ID, Tail);
 
 				return Combined.slice(0, Start);
 			}
 
-			PendingOsc633.delete(ID);
+			PendingOSC633.delete(ID);
 
 			return Combined;
 		}
 
-		PendingOsc633.delete(ID);
+		PendingOSC633.delete(ID);
 
 		return Combined;
 	};
 
 	/** Decodes OSC 633 `\xNN` hex escapes and `\\` backslash escapes. */
-	const UnescapeOsc633 = (Text: string): string => {
+	const UnescapeOSC633 = (Text: string): string => {
 		try {
 			return Text.replace(
 				/\\(\\|x([0-9a-fA-F]{2}))/g,
@@ -2507,7 +2507,7 @@ export default async (Dependencies: {
 	};
 
 	/** Parse OSC 633 sequences in one terminal data chunk and report them to Mountain; never throws. */
-	const NotifyShellOsc = (ID: number, Data: string): void => {
+	const NotifyShellOSC = (ID: number, Data: string): void => {
 		try {
 			// OSC 633 ; A = prompt start → shell integration is active.
 			if (
@@ -2524,11 +2524,11 @@ export default async (Dependencies: {
 			}
 
 			// OSC 633 ; P ; cwd=<path> = CWD update.
-			OscCWDPattern.lastIndex = 0;
+			OSCCWDPattern.lastIndex = 0;
 
 			let Match: RegExpExecArray | null;
 
-			while ((Match = OscCWDPattern.exec(Data)) !== null) {
+			while ((Match = OSCCWDPattern.exec(Data)) !== null) {
 				const CWD = decodeURIComponent(Match[1] ?? "");
 
 				if (!CWD) continue;
@@ -2552,9 +2552,9 @@ export default async (Dependencies: {
 			// which command is about to execute (zsh / bash with the
 			// VS Code shell integration script send this right before
 			// the C marker). Stash for the start/end events.
-			OscCmdLinePattern.lastIndex = 0;
+			OSCCmdLinePattern.lastIndex = 0;
 
-			while ((Match = OscCmdLinePattern.exec(Data)) !== null) {
+			while ((Match = OSCCmdLinePattern.exec(Data)) !== null) {
 				const CommandLine = decodeURIComponent(Match[1] ?? "");
 
 				const Inflight = InflightExecution.get(ID) ?? {
@@ -2612,9 +2612,9 @@ export default async (Dependencies: {
 			// OSC 633 ; D[;<exitCode>] = command finished. Fire
 			// `terminalShellExecutionEnd` carrying the captured
 			// commandLine + cwd + exit code (negative when unknown).
-			OscEndPattern.lastIndex = 0;
+			OSCEndPattern.lastIndex = 0;
 
-			while ((Match = OscEndPattern.exec(Data)) !== null) {
+			while ((Match = OSCEndPattern.exec(Data)) !== null) {
 				const ExitCode =
 					Match[1] !== undefined ? Number.parseInt(Match[1], 10) : -1;
 
@@ -2645,11 +2645,11 @@ export default async (Dependencies: {
 
 			// OSC 633 ; EnvJSON ; <escaped json> ; <nonce> = full environment
 			// snapshot (PowerShell). Forwarded to Cocoon as `$shellEnvChange`.
-			OscEnvJSONPattern.lastIndex = 0;
+			OSCEnvJSONPattern.lastIndex = 0;
 
-			while ((Match = OscEnvJSONPattern.exec(Data)) !== null) {
+			while ((Match = OSCEnvJSONPattern.exec(Data)) !== null) {
 				try {
-					const Parsed = JSON.parse(UnescapeOsc633(Match[1] ?? ""));
+					const Parsed = JSON.parse(UnescapeOSC633(Match[1] ?? ""));
 
 					if (
 						Parsed &&
@@ -2679,9 +2679,9 @@ export default async (Dependencies: {
 			}
 
 			// OSC 633 ; EnvSingleStart ; <clear> ; <nonce>.
-			OscEnvStartPattern.lastIndex = 0;
+			OSCEnvStartPattern.lastIndex = 0;
 
-			while ((Match = OscEnvStartPattern.exec(Data)) !== null) {
+			while ((Match = OSCEnvStartPattern.exec(Data)) !== null) {
 				if ((Match[1] ?? "0") !== "0") PendingShellEnv.delete(ID);
 
 				PendingShellEnvTrusted.set(
@@ -2692,17 +2692,17 @@ export default async (Dependencies: {
 			}
 
 			// OSC 633 ; EnvSingleEntry ; <key> ; <value> ; <nonce>.
-			OscEnvEntryPattern.lastIndex = 0;
+			OSCEnvEntryPattern.lastIndex = 0;
 
-			while ((Match = OscEnvEntryPattern.exec(Data)) !== null) {
+			while ((Match = OSCEnvEntryPattern.exec(Data)) !== null) {
 				const Pending =
 					PendingShellEnv.get(ID) ??
 					new globalThis.Map<string, string>();
 
 				Pending.set(
-					UnescapeOsc633(Match[1] ?? ""),
+					UnescapeOSC633(Match[1] ?? ""),
 
-					UnescapeOsc633(Match[2] ?? ""),
+					UnescapeOSC633(Match[2] ?? ""),
 				);
 
 				PendingShellEnv.set(ID, Pending);
@@ -2716,7 +2716,7 @@ export default async (Dependencies: {
 			}
 
 			// OSC 633 ; EnvSingleEnd ; <nonce> = flush the accumulated env.
-			const EndMatch = OscEnvEndPattern.exec(Data);
+			const EndMatch = OSCEnvEndPattern.exec(Data);
 
 			if (EndMatch) {
 				const Pending = PendingShellEnv.get(ID);
@@ -2761,12 +2761,12 @@ export default async (Dependencies: {
 
 		if (
 			typeof data === "string" &&
-			(data.includes("\x1b]633;") || PendingOsc633.has(NumericID))
+			(data.includes("\x1b]633;") || PendingOSC633.has(NumericID))
 		) {
-			const Combined = MergeOsc633(NumericID, data);
+			const Combined = MergeOSC633(NumericID, data);
 
 			if (Combined.includes("\x1b]633;")) {
-				NotifyShellOsc(NumericID, Combined);
+				NotifyShellOSC(NumericID, Combined);
 			}
 		}
 

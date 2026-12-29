@@ -436,13 +436,13 @@ describe("legacy generic notification routing contracts", () => {
 
 		const Decorations = "sky://decorations/changed";
 
-		expect(SkyChannels).toContain(`"Name": "${OutputWire}"`);
+		expect(SkyChannels).toContain(`"${OutputWire}",`);
 
 		expect(WindEvent).toContain(`OutputHide: "${OutputWire}"`);
 
 		expect(CommonEvent).toMatch(/OutputHide\s+=>\s+"sky:\/\/output\/hide"/);
 
-		expect(SkyChannels).toContain(`"Name": "${Decorations}"`);
+		expect(SkyChannels).toContain(`"${Decorations}",`);
 
 		expect(WindEvent).toContain(`DecorationsChanged: "${Decorations}"`);
 

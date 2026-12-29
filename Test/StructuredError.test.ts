@@ -91,7 +91,7 @@ describe("Sky structured bridge errors", () => {
 
 					Route: "Unavailable",
 
-					WaterGap: "none",
+					GeneratedGap: "none",
 
 					_tag: "CoverageUnavailableError",
 
@@ -122,7 +122,7 @@ describe("Sky structured bridge errors", () => {
 
 				Route: "Unavailable",
 
-				WaterGap: "none",
+				GeneratedGap: "none",
 			},
 
 			message: "coverage gap",
@@ -134,7 +134,7 @@ describe("Sky structured bridge errors", () => {
 	it("parses a raw coverage-unavailable rejection string", () => {
 		expect(
 			NormalizeBridgeError(
-				"IPC coverage unavailable: method='file:stat' route=Unavailable requested=Native fell_back=true reason='missing capability' confidence=Exact channel=known:file claim=FileSystem water_gap=none priority=Normal flags=0x1 gap_total=2",
+				"IPC coverage unavailable: method='file:stat' route=Unavailable requested=Native fell_back=true reason='missing capability' confidence=Exact channel=known:file claim=FileSystem generated_gap=none priority=Normal flags=0x1 gap_total=2",
 			),
 		).toEqual({
 			coverage: {
@@ -160,11 +160,11 @@ describe("Sky structured bridge errors", () => {
 
 				Route: "Unavailable",
 
-				WaterGap: "none",
+				GeneratedGap: "none",
 			},
 
 			message:
-				"IPC coverage unavailable: method='file:stat' route=Unavailable requested=Native fell_back=true reason='missing capability' confidence=Exact channel=known:file claim=FileSystem water_gap=none priority=Normal flags=0x1 gap_total=2",
+				"IPC coverage unavailable: method='file:stat' route=Unavailable requested=Native fell_back=true reason='missing capability' confidence=Exact channel=known:file claim=FileSystem generated_gap=none priority=Normal flags=0x1 gap_total=2",
 
 			name: "Error",
 		});

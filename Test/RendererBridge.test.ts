@@ -424,7 +424,7 @@ describe("Sky RendererBridge", () => {
 	it("CreateTauriBridge and CreateBrowserBridge preserve structured coverage errors", async () => {
 		const Coverage = Object.assign(
 			new Error(
-				"IPC coverage unavailable: method='cocoon:request' route=Unavailable requested=Native fell_back=true reason='missing capability' confidence=Exact channel=known:ExtHostComments claim=Comments water_gap=none priority=Normal flags=0x1 gap_total=2",
+				"IPC coverage unavailable: method='cocoon:request' route=Unavailable requested=Native fell_back=true reason='missing capability' confidence=Exact channel=known:ExtHostComments claim=Comments generated_gap=none priority=Normal flags=0x1 gap_total=2",
 			),
 
 			{
@@ -450,7 +450,7 @@ describe("Sky RendererBridge", () => {
 
 				Route: "Unavailable",
 
-				WaterGap: "none",
+				GeneratedGap: "none",
 
 				_tag: "CoverageUnavailableError",
 

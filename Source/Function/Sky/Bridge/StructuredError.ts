@@ -12,7 +12,7 @@
  *   `IPC coverage unavailable: ...` rejection.
  * - Recognizes Wind's `RendererRPCError` (`Code`/`Message`/`DataJSON`/`Detail`/
  *   `Method`) and `CoverageUnavailableError` (`_tag`/`Route`/`Requested`/
- *   `FellBack`/`Reason`/`Confidence`/`Channel`/`Claim`/`WaterGap`/`Priority`/
+ *   `FellBack`/`Reason`/`Confidence`/`Channel`/`Claim`/`GeneratedGap`/`Priority`/
  *   `Flags`/`GapTotal`), plain `Error`s, and raw rejection strings.
  * - `IsStructuredBridgeError(Value) -> boolean` guards a value already
  *   normalized so re-reporting it is idempotent.
@@ -43,7 +43,7 @@ export interface StructuredCoverageReport {
 
 	readonly Claim: string;
 
-	readonly WaterGap: string;
+	readonly GeneratedGap: string;
 
 	readonly Priority: string;
 
@@ -78,7 +78,7 @@ const AsRecord = (Value: unknown): Record<string, any> | undefined =>
 /** Parse Mountain's structured coverage-gap rejection text. */
 const ParseCoverage = (Message: string): StructuredCoverageReport | null => {
 	const Match =
-		/^IPC coverage unavailable: method='(?<Method>.*?)' route=(?<Route>\S+) requested=(?<Requested>\S+) fell_back=(?<FellBack>true|false) reason='(?<Reason>.*)' confidence=(?<Confidence>\S+) channel=(?<Channel>\S+) claim=(?<Claim>\S+) water_gap=(?<WaterGap>\S+) priority=(?<Priority>\S+) flags=0x(?<Flags>[0-9A-Fa-f]+) gap_total=(?<GapTotal>\d+)$/.exec(
+		/^IPC coverage unavailable: method='(?<Method>.*?)' route=(?<Route>\S+) requested=(?<Requested>\S+) fell_back=(?<FellBack>true|false) reason='(?<Reason>.*)' confidence=(?<Confidence>\S+) channel=(?<Channel>\S+) claim=(?<Claim>\S+) generated_gap=(?<GeneratedGap>\S+) priority=(?<Priority>\S+) flags=0x(?<Flags>[0-9A-Fa-f]+) gap_total=(?<GapTotal>\d+)$/.exec(
 			Message,
 		);
 
@@ -109,7 +109,7 @@ const ParseCoverage = (Message: string): StructuredCoverageReport | null => {
 
 		Route: Groups["Route"] ?? "",
 
-		WaterGap: Groups["WaterGap"] ?? "",
+		GeneratedGap: Groups["GeneratedGap"] ?? "",
 	};
 };
 
@@ -152,8 +152,10 @@ const CoverageFieldsOf = (
 
 		Route: Record["Route"],
 
-		WaterGap:
-			typeof Record["WaterGap"] === "string" ? Record["WaterGap"] : "",
+		GeneratedGap:
+			typeof Record["GeneratedGap"] === "string"
+				? Record["GeneratedGap"]
+				: "",
 	};
 };
 

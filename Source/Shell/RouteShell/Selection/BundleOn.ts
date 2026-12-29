@@ -4,7 +4,7 @@
  * @module Shell/RouteShell/Selection/BundleOn
  */
 
-import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 /** Worker-bundle flag: `Bundle=true` or `Variant=bundled`. */
 export default (Env: NodeJS.ProcessEnv = ReadEnvironment()): boolean => {

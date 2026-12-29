@@ -30,7 +30,7 @@ import { fileURLToPath } from "node:url";
 import {
 	ReadEnvironment,
 	ReadEnvironmentText,
-} from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+} from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 import { ResolveDefines } from "@codeeditorland/wind/Configuration/Defines.js";
 

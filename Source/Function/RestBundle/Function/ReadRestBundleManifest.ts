@@ -6,7 +6,7 @@
 
 import { readFileSync } from "node:fs";
 
-import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
 

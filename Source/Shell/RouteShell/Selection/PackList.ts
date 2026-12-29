@@ -4,7 +4,7 @@
  * @module Shell/RouteShell/Selection/PackList
  */
 
-import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 /** Parse the `Pack` env value into lower-case pack names. */
 export default (Env: NodeJS.ProcessEnv = ReadEnvironment()): string[] => {

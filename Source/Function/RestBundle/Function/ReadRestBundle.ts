@@ -4,7 +4,7 @@
  * @module Function/RestBundle/Function/ReadRestBundle
  */
 
-import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 import type RestBundleState from "../Type/State.js";
 

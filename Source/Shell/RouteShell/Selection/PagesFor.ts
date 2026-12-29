@@ -4,7 +4,7 @@
  * @module Shell/RouteShell/Selection/PagesFor
  */
 
-import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 import { ResolveRoute } from "@codeeditorland/wind/Target/Configuration/Route.js";
 

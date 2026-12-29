@@ -1,4 +1,4 @@
-import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironmentText } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 /**
  * # Sky/Source/Function/Shared/Value/On.ts: development/debug flag from the build's `__DEV__` define.

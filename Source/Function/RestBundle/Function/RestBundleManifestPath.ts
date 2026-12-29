@@ -8,7 +8,7 @@ import { existsSync } from "node:fs";
 
 import { isAbsolute, resolve } from "node:path";
 
-import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 /**
  * Read the manifest path from the environment, or `null` when unset. A

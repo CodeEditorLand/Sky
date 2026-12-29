@@ -4,7 +4,7 @@
  * @module Shell/RouteShell/Selection/RestBundleOn
  */
 
-import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
 
 /**
  * Whether a Rest workbench bundle manifest is supplied

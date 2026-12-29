@@ -4,7 +4,7 @@ import RecordDiagnostic, {
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { SkyDialogsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+import { SkyDialogsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/Dialogs.js";
 
 /**
  * # Sky/Source/Function/Sky/Bridge/InstallSimpleRelays.ts: one-line DOM relays for the long tail of Mountain → Sky channels

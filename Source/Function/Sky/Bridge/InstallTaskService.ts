@@ -43,7 +43,7 @@ import RecordDiagnostic, {
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
-import { SkyTaskAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+import { SkyTaskAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/Task.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
 

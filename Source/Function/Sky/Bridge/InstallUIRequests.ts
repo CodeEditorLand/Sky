@@ -38,10 +38,9 @@ import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import {
-	SkyDialogsAdapter,
-	SkyMessagesAdapter,
-} from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+import { SkyDialogsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/Dialogs.js";
+
+import { SkyMessagesAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/Messages.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
 

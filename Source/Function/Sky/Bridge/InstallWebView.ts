@@ -54,7 +54,7 @@ import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { SkyWebViewAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+import { SkyWebViewAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/WebView.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
 

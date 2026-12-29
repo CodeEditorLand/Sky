@@ -39,7 +39,7 @@ import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
-import { SkyMessagesAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+import { SkyMessagesAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/Messages.js";
 
 /** Fallback body when a notification or dialog has neither a message nor a detail. */
 export const FALLBACK_MESSAGE = `${ProductNameLong} needs your attention.`;

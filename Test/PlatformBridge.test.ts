@@ -513,9 +513,13 @@ describe("Sky platform bridge wiring", () => {
 
 	it("HostMisc uses notify-send", () => {
 		for (const Marker of [
-			'crate::ProcessManagement::HiddenCommand::Std("notify-send")',
+			'Hosted::Process::Specification::New("notify-send")',
 
-			'Command.args(["--app-name", "Land", "--", Title]);',
+			'"--app-name",',
+
+			'"Land",',
+
+			"Hosted::Process::Run::Block(",
 		]) {
 			expect(HostMisc, Marker).toContain(Marker);
 		}

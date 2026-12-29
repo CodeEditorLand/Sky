@@ -19,7 +19,7 @@
  * - In native-RPC mode ext-host-shaped owners are intentionally not written here; the `cel:diagnostics:changed` DOM relay still fires from `InstallSkyBridge.Register` after this handler returns.
  */
 
-import { SkyDiagnosticsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+import { SkyDiagnosticsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/Diagnostics.js";
 
 import { CreateServiceGate } from "./ServiceReadiness.js";
 

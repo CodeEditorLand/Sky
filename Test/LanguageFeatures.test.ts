@@ -58,10 +58,9 @@ import InstallInlineCompletions from "../Source/Function/Sky/Bridge/InstallInlin
 
 import InstallLanguageFeatures from "../Source/Function/Sky/Bridge/InstallLanguageFeatures.js";
 
-import {
-	SkyBridgeMethodRows,
-	SkyLanguageFeatureProviderRows,
-} from "../Source/Generated/Bridge/SkyBridgeAdapters.js";
+import { SkyLanguageFeatureProviderRows } from "../Source/Generated/Bridge/SkyBridgeAdapters/LanguageFeatures.js";
+
+import { SkyBridgeMethodRows } from "../Source/Generated/Bridge/SkyBridgeAdapters/MethodRows.js";
 
 import {
 	CreateFakeURI,

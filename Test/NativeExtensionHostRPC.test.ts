@@ -91,6 +91,39 @@ describe("native extension-host RPC accessor", () => {
 	});
 
 	it("is the only reader of the runtime flag; generated adapters consume the accessor", () => {
+		const GeneratedDirectory = path.join(
+			SkyRoot,
+
+			"Source",
+
+			"Generated",
+
+			"Bridge",
+
+			"SkyBridgeAdapters",
+		);
+
+		const FamilyModules = fs
+			.readdirSync(GeneratedDirectory)
+			.filter((Entry) => Entry.endsWith(".ts"))
+			.sort();
+
+		expect(FamilyModules.length).toBeGreaterThanOrEqual(14);
+
+		for (const Family of FamilyModules) {
+			const Source = fs.readFileSync(
+				path.join(GeneratedDirectory, Family),
+
+				"utf8",
+			);
+
+			if (Family === "Shared.ts" || Family === "MethodRows.ts") continue;
+
+			expect(Source, Family).toContain(
+				'import { IsNativeExtensionHostRPC } from "../../../Function/Sky/Bridge/NativeExtensionHostRPC.js";',
+			);
+		}
+
 		expect(
 			fs.readFileSync(
 				path.join(
@@ -107,9 +140,7 @@ describe("native extension-host RPC accessor", () => {
 
 				"utf8",
 			),
-		).toContain(
-			'import { IsNativeExtensionHostRPC } from "../../Function/Sky/Bridge/NativeExtensionHostRPC.js";',
-		);
+		).not.toContain("IsNativeExtensionHostRPC");
 
 		for (const Relative of [
 			"InstallCommands.ts",

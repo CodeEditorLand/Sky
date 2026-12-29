@@ -41,7 +41,7 @@ import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { SkyEditorOperationsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+import { SkyEditorOperationsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/EditorOperations.js";
 
 import { OnServicesReady } from "./ServiceReadiness.js";
 
@@ -1415,7 +1415,7 @@ export default async (Dependencies: {
 						let Pending = PendingChanges.get(URI);
 
 						if (Pending === undefined) {
-							Pending = CreateDebounce(
+							Pending = CreateDebounce<[]>(
 								SystemClock,
 
 								() => {

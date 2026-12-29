@@ -20,7 +20,7 @@ import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { SkyDebugAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+import { SkyDebugAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/Debug.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
 

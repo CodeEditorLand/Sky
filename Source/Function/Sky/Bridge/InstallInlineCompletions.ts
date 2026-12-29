@@ -29,7 +29,7 @@ import { MintRequestID } from "@codeeditorland/common/Target/Function/Identity.j
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
-import { SkyLanguageFeaturesAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+import { SkyLanguageFeaturesAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/LanguageFeatures.js";
 
 import { OnServicesReady } from "./ServiceReadiness.js";
 

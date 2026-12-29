@@ -31,7 +31,7 @@ import RecordDiagnostic, {
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import { SkyCommandsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+import { SkyCommandsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/Commands.js";
 
 import { CreateServiceGate } from "./ServiceReadiness.js";
 

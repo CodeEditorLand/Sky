@@ -642,11 +642,18 @@ export default defineConfig({
 			// array above), so only Sky-authored chunks are touched.
 			rollupOptions: {
 				// Persistent Rolldown scan cache for resolve/load/transform
-				// results. Native Vite plugins opt in with `cache: true`; a
-				// module that passes through a non-cacheable JS/Astro hook is
-				// simply not saved. The options hash covers defines, inputs and
-				// resolver options; buildDependencies covers the config,
-				// tsconfig and lockfile that shape plugin options.
+				// results. Native Vite plugins opt in with `cache: true`; Sky's
+				// own BundledEntryStubInactive hooks opt in below only because
+				// they are pure functions of the specifier/importer and the
+				// build-time BundledList. A module that passes through a
+				// non-cacheable JS/Astro hook is simply not saved: Astro's
+				// .astro compile, Vite's CSS/asset/HTML/worker hooks, the
+				// server-side astro:vite-plugin-env transform for private env,
+				// and import.meta.glob modules remain non-cacheable.
+				// `assumeCacheableHooks` is never set. The options hash covers
+				// defines, inputs and resolver options; buildDependencies covers
+				// the config, tsconfig, lockfile and pinned Astro patch that
+				// shape plugin options and hooks.
 				experimental: {
 					cache: {
 						dir: "./.turbo/rolldown",
@@ -657,6 +664,8 @@ export default defineConfig({
 							"tsconfig.json",
 							"tsconfig.check.json",
 							"../../pnpm-lock.yaml",
+							"../../pnpm-workspace.yaml",
+							"../../patches/astro@7.5.3.patch",
 						],
 					},
 				},
@@ -1372,55 +1381,71 @@ export default defineConfig({
 			{
 				name: "BundledEntryStubInactive",
 				enforce: "pre",
-				resolveId(Source: string, Importer: string | undefined) {
-					if (!Importer) return null;
+				// Both hooks are pure functions of their arguments and the
+				// build-time BundledList, and each filter narrows the hook to
+				// the specifiers/ids its handler can act on. They opt into
+				// Rolldown's persistent cache explicitly (`cache: true`); no
+				// `assumeCacheableHooks` is used. The cache key covers
+				// BundledList through options, inputs and buildDependencies.
+				resolveId: {
+					cache: true,
+					filter: { id: /\/Entry(?:\.(?:js|ts))?$/ },
+					handler(Source: string, Importer: string | undefined) {
+						if (!Importer) return null;
 
-					if (
-						!Source.endsWith("/Entry.js") &&
-						!Source.endsWith("/Entry.ts") &&
-						!Source.endsWith("/Entry") &&
-						Source !== "./Entry.js" &&
-						Source !== "./Entry.ts" &&
-						Source !== "./Entry"
-					) {
-						return null;
-					}
+						if (
+							!Source.endsWith("/Entry.js") &&
+							!Source.endsWith("/Entry.ts") &&
+							!Source.endsWith("/Entry") &&
+							Source !== "./Entry.js" &&
+							Source !== "./Entry.ts" &&
+							Source !== "./Entry"
+						) {
+							return null;
+						}
 
-					const Match = Importer.replace(/\\/g, "/").match(
-						/\/Workbench\/Bundled\/(\w+)\/Layout\.astro/,
-					);
+						const Match = Importer.replace(/\\/g, "/").match(
+							/\/Workbench\/Bundled\/(\w+)\/Layout\.astro/,
+						);
 
-					if (!Match) return null;
+						if (!Match) return null;
 
-					if (BundledList.includes(Match[1]!.toLowerCase())) {
-						return null;
-					}
+						if (BundledList.includes(Match[1]!.toLowerCase())) {
+							return null;
+						}
 
-					return `\0BundledEntryStub:${Match[1]!.toLowerCase()}`;
+						return `\0BundledEntryStub:${Match[1]!.toLowerCase()}`;
+					},
 				},
-				load(Identifier: string) {
-					if (Identifier.startsWith("\0BundledEntryStub:")) {
+				load: {
+					cache: true,
+					filter: {
+						id: /(?:^|\/)(?:\0BundledEntryStub:.*|Source\/Workbench\/Bundled\/\w+\/Entry\.(?:ts|js))$/,
+					},
+					handler(Identifier: string) {
+						if (Identifier.startsWith("\0BundledEntryStub:")) {
+							return "export default {};";
+						}
+
+						// Belt-and-suspenders: if Astro/Vite somehow resolves the
+						// real Entry.ts path before our `resolveId` runs (e.g.,
+						// through the page input map for a future profile, or a
+						// hoisted-script virtual ID we did not anticipate), still
+						// stub the file when its variant is inactive. The default
+						// `resolveId` chain produces an absolute on-disk path so
+						// the regex matches with or without a leading slash.
+						const Match = Identifier.replace(/\\/g, "/").match(
+							/(?:^|\/)Source\/Workbench\/Bundled\/(\w+)\/Entry\.(?:ts|js)$/,
+						);
+
+						if (!Match) return null;
+
+						if (BundledList.includes(Match[1]!.toLowerCase())) {
+							return null;
+						}
+
 						return "export default {};";
-					}
-
-					// Belt-and-suspenders: if Astro/Vite somehow resolves the
-					// real Entry.ts path before our `resolveId` runs (e.g.,
-					// through the page input map for a future profile, or a
-					// hoisted-script virtual ID we did not anticipate), still
-					// stub the file when its variant is inactive. The default
-					// `resolveId` chain produces an absolute on-disk path so
-					// the regex matches with or without a leading slash.
-					const Match = Identifier.replace(/\\/g, "/").match(
-						/(?:^|\/)Source\/Workbench\/Bundled\/(\w+)\/Entry\.(?:ts|js)$/,
-					);
-
-					if (!Match) return null;
-
-					if (BundledList.includes(Match[1]!.toLowerCase())) {
-						return null;
-					}
-
-					return "export default {};";
+					},
 				},
 			},
 		] as any,

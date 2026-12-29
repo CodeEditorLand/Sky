@@ -209,7 +209,7 @@ import RecordDiagnostic, {
 import {
 	SkyLanguageFeaturesAdapter,
 	type SkyLanguageFeatureRegistryKey,
-} from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+} from "../../../Generated/Bridge/SkyBridgeAdapters/LanguageFeatures.js";
 
 import { OnServicesReady } from "./ServiceReadiness.js";
 
@@ -3273,7 +3273,7 @@ export default async (Dependencies: {
 		ProviderLookup[Key] = Provider;
 	}
 
-	let LastMetadataRefresh = 0;
+	let LastMetadataRefresh = Number.NEGATIVE_INFINITY;
 
 	let MetadataRefresh: Promise<void> | undefined;
 

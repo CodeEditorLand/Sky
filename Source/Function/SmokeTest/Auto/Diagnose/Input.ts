@@ -20,6 +20,11 @@
  * - Does not run unless `Disable` is set, so a normal boot installs nothing.
  */
 
+import {
+	ScheduleTimeout,
+	SystemClock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 /** One snapshot of the focused input target and its typing prediction. */
 interface InputDiagnostic {
 	/** Lowercase tag name of the focused element. */
@@ -279,9 +284,9 @@ export default (): void => {
 	};
 
 	// Initial report after the workbench had a chance to focus something.
-	setTimeout(() => Tick("initial"), 1500);
+	ScheduleTimeout(SystemClock, () => Tick("initial"), 1500);
 
-	setTimeout(() => Tick("post-mount"), 4000);
+	ScheduleTimeout(SystemClock, () => Tick("post-mount"), 4000);
 
 	// Focus changes.
 	document.addEventListener("focusin", () => Tick("focusin"), true);

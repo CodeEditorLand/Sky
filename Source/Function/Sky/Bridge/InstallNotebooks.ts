@@ -2,6 +2,8 @@ import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js
 
 import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
 
+import { MintRequestID } from "@codeeditorland/common/Target/Function/Identity.js";
+
 import LooksBase64 from "@codeeditorland/common/Target/Function/LooksBase64.js";
 
 import RecordDiagnostic, {
@@ -1358,7 +1360,7 @@ const BuildKernelObject = (
 
 			Start: number,
 		): any => {
-			const RequestID = `sky-notebook-variables-${Handle}-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
+			const RequestID = `sky-notebook-variables-${Handle}-${MintRequestID()}`;
 
 			const KindText = Kind === "indexed" ? "indexed" : "named";
 
@@ -2231,7 +2233,7 @@ export default async (Dependencies: {
 					typeof Detail?.requestId === "string" &&
 					Detail.requestId.length > 0
 						? Detail.requestId
-						: `sky-notebook-variables-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
+						: `sky-notebook-variables-${MintRequestID()}`;
 
 				void InvokeMountain("sky:notebook:provideVariables", [
 					Handle,

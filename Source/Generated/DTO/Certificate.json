@@ -4,8 +4,8 @@
   "Domain": "Maintain.Codegen.DTO",
   "Generator": "Maintain Codegen DTO",
   "Version": "dto/5",
-  "Input": "6260af2cf5dbe3ea8652485523afae38d177bfdf9125a014e009b21977905730",
-  "Key": "6260af2cf5dbe3ea8652485523afae38d177bfdf9125a014e009b21977905730",
+  "Input": "aae21caa080bb391ebe6fa450e8c38508e37c034b22a2ea76e4ff5eb1e90e3fd",
+  "Key": "aae21caa080bb391ebe6fa450e8c38508e37c034b22a2ea76e4ff5eb1e90e3fd",
   "Dependencies": [],
   "Stages": [],
   "Inputs": [
@@ -1974,8 +1974,8 @@
     {
       "Path": "Element/Maintain/Configuration/Source/Derive/DTO/Manifest/Mapped.rs",
       "Kind": "File",
-      "SHA256": "449303efacd7dcaa9f1fcb809ef94a395220d704b169e45a5aa2135031a77b84",
-      "Bytes": 5446
+      "SHA256": "384251fb1d827ed01fcb538031b23553ee315c0a492b539a7d553cc0d3e42265",
+      "Bytes": 5253
     },
     {
       "Path": "Element/Maintain/Configuration/Source/Derive/DTO/Manifest/Outputs.rs",
@@ -2070,8 +2070,8 @@
     {
       "Path": "Element/Mountain/Configuration/Generated/DTO/Diagnostic.rs",
       "Kind": "File",
-      "SHA256": "fc394c57390bd0964d307065647baf4e78ad8c0a1f7803da00b0c2b50e38b753",
-      "Bytes": 1042,
+      "SHA256": "27e231292186f96cc46e5a15116746b16bdce478a55e410deef811460dbe06b4",
+      "Bytes": 825,
       "Policy": "CheckedIn"
     },
     {

@@ -193,7 +193,14 @@ import { GlobalProviderRegistrationBroker } from "@codeeditorland/common/Generat
 
 import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
 
+import {
+	Sleep,
+	SystemClock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
+
+import { MintRequestID } from "@codeeditorland/common/Target/Function/Identity.js";
 
 import RecordDiagnostic, {
 	DiagnosticEvent,
@@ -354,14 +361,8 @@ export default async (Dependencies: {
 		}
 	};
 
-	let RequestSequence = 0;
-
 	/** A unique request id for `language:cancelRequest`. */
-	const NextRequestID = (): string => {
-		RequestSequence += 1;
-
-		return `sky-language-${Date.now().toString(36)}-${RequestSequence.toString(36)}`;
-	};
+	const NextRequestID = (): string => `sky-language-${MintRequestID()}`;
 
 	/** Invoke one language-feature channel with cancellation wiring. */
 	const InvokeFeature = async (
@@ -1763,9 +1764,7 @@ export default async (Dependencies: {
 
 					for (const Delay of RetryDelays) {
 						if (Delay > 0) {
-							await new Promise<void>((Resolve) =>
-								setTimeout(Resolve, Delay),
-							);
+							await Sleep(SystemClock, Delay);
 						}
 
 						if (Token?.isCancellationRequested) return [];
@@ -3446,7 +3445,7 @@ export default async (Dependencies: {
 
 	/** Refreshes metadata at most once per second while providers are used. */
 	const RefreshMetadataThrottled = (): void => {
-		const Now = Date.now();
+		const Now = SystemClock.Uptime();
 
 		if (Now - LastMetadataRefresh < 1000) return;
 

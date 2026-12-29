@@ -87,6 +87,12 @@
  *
  * Because: each channel has one handler and grouping them here avoids sprawling across eleven tiny files.
  */
+import {
+	ScheduleTimeout,
+	Sleep,
+	SystemClock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
@@ -693,9 +699,7 @@ export default async (Dependencies: {
 				return true;
 			} catch {
 				if (Attempt + 1 < Attempts) {
-					await new Promise<void>((Resolve) => {
-						setTimeout(Resolve, 200 * (Attempt + 1));
-					});
+					await Sleep(SystemClock, 200 * (Attempt + 1));
 				}
 			}
 		}
@@ -822,9 +826,7 @@ export default async (Dependencies: {
 				};
 			} catch {
 				if (Attempt === 0) {
-					await new Promise<void>((Resolve) => {
-						setTimeout(Resolve, 250);
-					});
+					await Sleep(SystemClock, 250);
 				}
 			}
 		}
@@ -1875,7 +1877,7 @@ export default async (Dependencies: {
 
 		PendingOutputRetries.set(ID, Retries + 1);
 
-		setTimeout(() => {
+		ScheduleTimeout(SystemClock, () => {
 			if (!FlushPendingOutput(ID)) SchedulePendingOutputFlush(ID);
 		}, 50);
 	};
@@ -2164,7 +2166,7 @@ export default async (Dependencies: {
 				// The ext host's Pseudoterminal.open already ran from Mountain's
 				// `$startExtensionTerminal`; report readiness so the workbench
 				// process manager leaves the Launching state.
-				setTimeout(() => {
+				ScheduleTimeout(SystemClock, () => {
 					OnProcessReady.Fire({
 						cwd: "",
 						pid: 0,

@@ -25,6 +25,8 @@
  * - The unification-state relay is best-effort: a missing service is retried on workbench readiness events, a failed `cocoon:notify` is ignored, and a state that is not an object is skipped.
  */
 
+import { MintRequestID } from "@codeeditorland/common/Target/Function/Identity.js";
+
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import { SkyLanguageFeaturesAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
@@ -69,8 +71,6 @@ export default async (Dependencies: {
 		Registration = undefined;
 	};
 
-	let RequestSequence = 0;
-
 	let LastProviderHandle: number | undefined;
 
 	/** The most recently issued provide request; older responses cannot update the handle. */
@@ -109,11 +109,7 @@ export default async (Dependencies: {
 	};
 
 	/** A unique request id for `language:cancelRequest`. */
-	const NextRequestID = (): string => {
-		RequestSequence += 1;
-
-		return `sky-inline-${Date.now().toString(36)}-${RequestSequence.toString(36)}`;
-	};
+	const NextRequestID = (): string => `sky-inline-${MintRequestID()}`;
 
 	/** Reads the provider handle Mountain annotated on a reply or item. */
 	const ProviderHandleOf = (Value: any): number | undefined => {

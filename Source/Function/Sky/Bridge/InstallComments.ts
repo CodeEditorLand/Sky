@@ -172,6 +172,8 @@
  */
 import { VSCodeNotebookCell } from "@codeeditorland/common/Generated/URISchemeRegistry.js";
 
+import { SystemClock } from "@codeeditorland/common/Target/Function/Clock.js";
+
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
@@ -891,7 +893,7 @@ const CommentingRangesOf = async (
 
 		state: "RangesRequested",
 
-		updatedAt: Date.now(),
+		updatedAt: SystemClock.WallMillis(),
 
 		version: Version,
 	};
@@ -913,7 +915,7 @@ const CommentingRangesOf = async (
 
 			Entry.ranges = Snapshot.ranges;
 
-			Entry.updatedAt = Date.now();
+			Entry.updatedAt = SystemClock.WallMillis();
 
 			Entry.inflight = undefined;
 

@@ -9,6 +9,7 @@
 		"module": "esnext",
 		"moduleResolution": "Bundler",
 		"outDir": "Target",
+		"tsBuildInfoFile": "./.turbo/TypeScript/tsconfig.tsbuildinfo",
 		"paths": {
 			"@codeeditorland/common/Target/Function/*": [
 				"../Common/Target/Function/*"
@@ -40,6 +41,9 @@
 	"extends": "@playform/build/tsconfig.json",
 	"include": [".astro/types.d.ts", "Source"],
 	"references": [
+		{
+			"path": "../Common"
+		},
 		{
 			"path": "../Wind"
 		}

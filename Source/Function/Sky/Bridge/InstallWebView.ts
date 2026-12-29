@@ -36,7 +36,15 @@ import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Bound
 
 import BufferBytes from "@codeeditorland/common/Target/Function/BufferBytes.js";
 
+import {
+	ScheduleTimeout,
+	SystemClock,
+	type Timer,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
+
+import { MintRequestID } from "@codeeditorland/common/Target/Function/Identity.js";
 
 import RecordDiagnostic, {
 	DiagnosticEvent,
@@ -1048,7 +1056,7 @@ export default async (Dependencies: {
 				htmlLen: HTMLString.length,
 				parkedViewFound: !!ParkedView,
 				scriptSrc: ScriptMatch?.[1] ?? "<none>",
-				ts: Date.now(),
+				ts: SystemClock.WallMillis(),
 				viewId: ViewID,
 			};
 		}
@@ -1062,7 +1070,7 @@ export default async (Dependencies: {
 			htmlLen: HTMLString.length,
 			parkedViewFound: !!ParkedView,
 			scriptSrc: "<none> (not in scope)",
-			ts: Date.now(),
+			ts: SystemClock.WallMillis(),
 			viewId: ViewID,
 		};
 	});
@@ -1534,7 +1542,7 @@ export default async (Dependencies: {
 							const ViewHandle =
 								Handle != null && Handle !== ""
 									? Handle
-									: `cel-view-${ViewID}-${Date.now().toString(36)}`;
+									: `cel-view-${ViewID}-${MintRequestID()}`;
 
 							// Unconditional entry trace - fires the moment the
 							// workbench's WebviewViewService.register / resolve
@@ -1764,7 +1772,7 @@ export default async (Dependencies: {
 								const Inv = HostInvoke();
 
 								if (typeof Inv === "function") {
-									let ResolveViewTimeout: number | undefined;
+									let ResolveViewTimeout: Timer | undefined;
 
 									await Promise.race([
 										Inv("MountainIPCInvoke", {
@@ -1785,7 +1793,9 @@ export default async (Dependencies: {
 
 										new Promise<void>((TimeoutResolve) => {
 											ResolveViewTimeout =
-												window.setTimeout(
+												ScheduleTimeout(
+													SystemClock,
+
 													() => {
 														RecordDiagnostic(
 															DiagnosticEvent.BridgeServiceCallFailed,
@@ -1806,9 +1816,7 @@ export default async (Dependencies: {
 										}),
 									]);
 
-									if (ResolveViewTimeout !== undefined) {
-										window.clearTimeout(ResolveViewTimeout);
-									}
+									ResolveViewTimeout?.Cancel();
 								}
 							} catch (_e) {
 								/* swallow */
@@ -2144,8 +2152,6 @@ export default async (Dependencies: {
 	const CustomEditorResolvers = new Map<string, any>();
 
 	/** Monotonic suffix for custom-editor panel handles minted by Sky. */
-	let CustomEditorPanelCounter = 0;
-
 	// ---- Custom-editor working-copy bridge ----
 	// The workbench's `CustomEditorInput` expects an `ICustomEditorModel` in
 	// `ICustomEditorService.models`: save, revert, undo/redo and the dirty
@@ -3077,11 +3083,9 @@ export default async (Dependencies: {
 
 							if (!ResourceURI) return;
 
-							CustomEditorPanelCounter += 1;
-
 							const Handle =
 								WebviewInput?.handle ??
-								`cel-custom-${ViewType}-${Date.now().toString(36)}-${CustomEditorPanelCounter}`;
+								`cel-custom-${ViewType}-${MintRequestID()}`;
 
 							const HandleRegistry: Map<string | number, any> = ((
 								globalThis as any
@@ -3654,8 +3658,6 @@ export default async (Dependencies: {
 	const SerializerResolvers = new Map<string, any>();
 
 	/** Monotonic suffix for restored panel handles. */
-	let RestoredPanelCounter = 0;
-
 	await Register("sky://webview/registerSerializer", (Payload: any) => {
 		Relay("cel:webview:registerSerializer", Payload);
 
@@ -3742,9 +3744,7 @@ export default async (Dependencies: {
 						? RawViewType.slice("mainThreadWebview-".length)
 						: RawViewType || ViewType;
 
-					RestoredPanelCounter += 1;
-
-					const Handle = `cel-panel-${ExternalViewType}-${Date.now().toString(36)}-${RestoredPanelCounter}`;
+					const Handle = `cel-panel-${ExternalViewType}-${MintRequestID()}`;
 
 					const HandleRegistry: Map<string | number, any> = ((
 						globalThis as any

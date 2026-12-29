@@ -23,6 +23,12 @@ import { BuildInfo } from "@codeeditorland/common/Generated/BuildInfo.js";
 
 import { ProductApplicationName } from "@codeeditorland/common/Generated/ProductIdentity.js";
 
+import {
+	ScheduleTimeout,
+	SystemClock,
+	type Timer,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 /** `service.name` attribute reported on every exported span. */
 const ServiceName = ProductApplicationName;
 
@@ -85,7 +91,7 @@ interface PendingSpan {
 const Batch: PendingSpan[] = [];
 
 /** Pending flush timer handle, or `null` when no flush is scheduled. */
-let FlushTimer: ReturnType<typeof setTimeout> | null = null;
+let FlushTimer: Timer | null = null;
 
 /** `null` until the first POST settles; `false` once a send fails, after which flushes stop. */
 let CollectorAvailable: boolean | null = null;
@@ -108,7 +114,7 @@ const ScheduleFlush = (): void => {
 	// 2-second fetch/SubresourceLoader allocation loop in the profiler.
 	if (CollectorAvailable === false) return;
 
-	FlushTimer = setTimeout(Flush, BatchIntervalMs);
+	FlushTimer = ScheduleTimeout(SystemClock, Flush, BatchIntervalMs);
 };
 
 /** Drain `Batch` into one OTLP `resourceSpans` POST; drops the batch when the collector is known down. */

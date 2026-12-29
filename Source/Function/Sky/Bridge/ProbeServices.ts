@@ -14,6 +14,11 @@
  * - A missing `ViewRegistrySnapshot` or a throwing snapshot is reported under `view-registry` and not retried.
  * - Does nothing when `window` is undefined (SSR).
  */
+import {
+	ScheduleTimeout,
+	SystemClock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
@@ -175,7 +180,7 @@ export default (GetServices: () => Record<string, unknown> | null): void => {
 			},
 		);
 
-		setTimeout(() => {
+		ScheduleTimeout(SystemClock, () => {
 			try {
 				const Snapshot = (S as any)?.ViewRegistrySnapshot?.();
 

@@ -29,6 +29,11 @@ import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
+import {
+	MintCorrelationID,
+	MintRequestID,
+} from "@codeeditorland/common/Target/Function/Identity.js";
+
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
@@ -591,9 +596,7 @@ export default async (Dependencies: {
 
 			const MaxResults = Number(Query?.maxResults ?? 1000);
 
-			const ClientID = `search-${Date.now()}-${Math.random()
-				.toString(36)
-				.slice(2)}`;
+			const ClientID = `search-${MintRequestID()}`;
 
 			// Files already fed to the workbench through a progress batch;
 			// the final loop skips them so a file is never reported twice.
@@ -847,9 +850,7 @@ export default async (Dependencies: {
 			) => {
 				if (Token?.isCancellationRequested) return;
 
-				const SearchID = `ai-${Date.now()}-${Math.random()
-					.toString(36)
-					.slice(2)}`;
+				const SearchID = `ai-${MintCorrelationID()}`;
 
 				let Subscription: { dispose?: () => void } | undefined;
 

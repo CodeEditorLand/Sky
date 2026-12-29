@@ -1368,7 +1368,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		if (typeof requestIdleCallback === "function") {
 			requestIdleCallback(() => InstallDiagnosticsProbes());
 		} else {
-			setTimeout(InstallDiagnosticsProbes, 0);
+			ScheduleTimeout(SystemClock, InstallDiagnosticsProbes, 0);
 		}
 	}
 

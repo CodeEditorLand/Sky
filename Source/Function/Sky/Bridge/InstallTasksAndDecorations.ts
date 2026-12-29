@@ -1,3 +1,9 @@
+import {
+	ScheduleTimeout,
+	SystemClock,
+	type Timer,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
@@ -107,7 +113,7 @@ export default async (Dependencies: {
 
 	let DecorationNextID = 1;
 
-	let DecorationFlushTimer: ReturnType<typeof setTimeout> | undefined;
+	let DecorationFlushTimer: Timer | undefined;
 
 	const SerializeURI = (URI: any): any => {
 		if (!URI) return undefined;
@@ -270,7 +276,9 @@ export default async (Dependencies: {
 						DecorationBatch.push({ ID, Resolve, URI });
 
 						if (DecorationFlushTimer === undefined) {
-							DecorationFlushTimer = setTimeout(
+							DecorationFlushTimer = ScheduleTimeout(
+								SystemClock,
+
 								FlushDecorations,
 
 								0,
@@ -331,7 +339,9 @@ export default async (Dependencies: {
 		if (RegisterDecorationsProvider()) return;
 
 		if (Attempt < 10) {
-			setTimeout(
+			ScheduleTimeout(
+				SystemClock,
+
 				() => TryRegisterDecorationsProvider(Attempt + 1),
 
 				500,

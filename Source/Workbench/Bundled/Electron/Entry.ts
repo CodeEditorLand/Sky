@@ -24,6 +24,11 @@
 
 import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
 
+import {
+	ScheduleTimeout,
+	SystemClock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 import ResolveHost from "../../../Function/Sky/Bridge/Function/ResolveHost.js";
 
 import { ReadCelService } from "../../../Function/Sky/Bridge/Services.Registry.js";
@@ -201,7 +206,9 @@ if (Release) {
 		const { default: RunCommandCatalogSmokeTest } =
 			await import("../../../Function/SmokeTest/Run/Command/Catalog/Smoke/Test.js");
 
-		await new Promise<void>((Resolve) => setTimeout(Resolve, 0));
+		await new Promise<void>((Resolve) => {
+			ScheduleTimeout(SystemClock, () => Resolve(), 0);
+		});
 
 		await RunCommandCatalogSmokeTest();
 	})();

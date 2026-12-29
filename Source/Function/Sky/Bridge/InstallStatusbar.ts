@@ -13,6 +13,12 @@
  * - Entry payloads are intentionally dropped by the workbench path; they remain observable only as `cel:statusbar:*` DOM events.
  * - `$(icon)` markers in message text are passed through unchanged; the workbench paints them through `renderLabelWithIcons`.
  */
+import {
+	ScheduleTimeout,
+	SystemClock,
+	type Timer,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
@@ -93,7 +99,7 @@ export default async (Dependencies: {
 		{
 			Accessor: StatusbarAccessor;
 
-			Timer?: ReturnType<typeof setTimeout>;
+			Timer?: Timer;
 		}
 	>();
 
@@ -109,7 +115,7 @@ export default async (Dependencies: {
 
 		if (!Entry) return;
 
-		if (Entry.Timer !== undefined) clearTimeout(Entry.Timer);
+		Entry.Timer?.Cancel();
 
 		try {
 			Entry.Accessor.dispose();
@@ -179,7 +185,7 @@ export default async (Dependencies: {
 				);
 			}
 
-			if (Existing.Timer !== undefined) clearTimeout(Existing.Timer);
+			Existing.Timer?.Cancel();
 
 			Existing.Timer = undefined;
 		} else {
@@ -226,7 +232,9 @@ export default async (Dependencies: {
 			const Tracked = MessageAccessors.get(ID);
 
 			if (Tracked) {
-				Tracked.Timer = setTimeout(
+				Tracked.Timer = ScheduleTimeout(
+					SystemClock,
+
 					() => DisposeMessage(Payload),
 
 					HideAfter,

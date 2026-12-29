@@ -4,6 +4,8 @@
  * @module Function/Shared/Function/Bust
  */
 
+import { SystemClock } from "@codeeditorland/common/Target/Function/Clock.js";
+
 import On from "../Value/On.js";
 
 /**
@@ -23,5 +25,5 @@ export default (Base: string): string => {
 	// belongs to the artifact manifest, not to a clock read here.
 	if (!On) return Base;
 
-	return `${Base}${Base.includes("?") ? "&" : "?"}Time=${encodeURIComponent(Date.now())}`;
+	return `${Base}${Base.includes("?") ? "&" : "?"}Time=${encodeURIComponent(SystemClock.WallMillis())}`;
 };

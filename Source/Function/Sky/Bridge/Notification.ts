@@ -27,6 +27,12 @@ import "./Toast.css";
 
 import { ProductNameLong } from "@codeeditorland/common/Generated/ProductIdentity.js";
 
+import {
+	ScheduleTimeout,
+	SystemClock,
+	type Timer,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
 
 import RecordDiagnostic, {
@@ -750,7 +756,7 @@ export const ShowToast = (
 
 	document.body.appendChild(Toast);
 
-	setTimeout(() => {
+	ScheduleTimeout(SystemClock, () => {
 		Toast.remove();
 
 		// If the toast auto-dismissed without a button click, resolve
@@ -1078,7 +1084,7 @@ export const DispatchMessageRequest = (
 	// passed here.
 	let Resolved = false;
 
-	let FallbackTimer: number | undefined;
+	let FallbackTimer: Timer | undefined;
 
 	// Disposable returned by `INotificationHandle.onDidClose`. Upstream dev
 	// builds track disposables with `GCBasedDisposableTracker`; dropping this
@@ -1091,9 +1097,9 @@ export const DispatchMessageRequest = (
 
 		Resolved = true;
 
-		if (FallbackTimer !== undefined) {
-			window.clearTimeout(FallbackTimer);
-		}
+		FallbackTimer?.Cancel();
+
+		FallbackTimer = undefined;
 
 		CloseSubscription?.dispose?.();
 
@@ -1131,7 +1137,13 @@ export const DispatchMessageRequest = (
 		// Timeout fallback - if the toast is dismissed without clicking a
 		// button, resolve null after 60 s so Mountain doesn't hang. Cleared
 		// inside ResolveOnce when a button click resolves first.
-		FallbackTimer = window.setTimeout(() => ResolveOnce(null), 60_000);
+		FallbackTimer = ScheduleTimeout(
+			SystemClock,
+
+			() => ResolveOnce(null),
+
+			60_000,
+		);
 
 		// Closing the toast without clicking an action is a dismiss: resolve
 		// null immediately instead of waiting for the fallback timer.

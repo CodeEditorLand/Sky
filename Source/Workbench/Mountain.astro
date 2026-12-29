@@ -32,6 +32,11 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 	<script type="module">
 		import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
 
+		import {
+			ScheduleTimeout,
+			SystemClock,
+		} from "@codeeditorland/common/Target/Function/Clock.js";
+
 		import { TauriInvoke } from "../Function/Polyfill/Tauri.js";
 		import InstallHost from "../Function/Sky/Bridge/Function/InstallHost.js";
 		import ResolveHost from "../Function/Sky/Bridge/Function/ResolveHost.js";
@@ -139,7 +144,7 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 			// start. Delayed so Mountain sees a monotonic 3 → 4
 			// progression even if both invokes enqueue near-
 			// simultaneously.
-			setTimeout(() => {
+			ScheduleTimeout(SystemClock, () => {
 				Advance(4).then((Succeeded) => {
 					if (Succeeded)
 						Mark(TelemetryEvents.MarkMountainPhaseEventually);

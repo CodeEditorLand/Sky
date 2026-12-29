@@ -29,6 +29,7 @@
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
 
 import {
+	ScheduleTimeout,
 	Sleep,
 	SystemClock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
@@ -1504,7 +1505,7 @@ export default async (Dependencies: {
 			// CustomEvent path when IQuickInputService is unavailable.
 			Relay("cel:quickpick:show", { Items, Options, RequestIdentifier });
 
-			const FallbackTimer = window.setTimeout(() => {
+			const FallbackTimer = ScheduleTimeout(SystemClock, () => {
 				const PickedLabels = Array.isArray(Items)
 					? Items.filter(
 							(Item) =>
@@ -1536,7 +1537,7 @@ export default async (Dependencies: {
 
 					if (Detail?.RequestIdentifier !== RequestIdentifier) return;
 
-					window.clearTimeout(FallbackTimer);
+					FallbackTimer.Cancel();
 
 					void ResolveUIRequest(
 						RequestIdentifier,

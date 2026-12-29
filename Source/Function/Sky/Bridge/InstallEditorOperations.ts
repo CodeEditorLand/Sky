@@ -25,6 +25,14 @@
  * - Close intent is best-effort and not awaited: without an exposed `EditorGroups`/`Editor` service, or without a matching tab/group, the request is dropped and the next `sky:editor:tabsChanged` snapshot restores Mountain's mirror (a closed tab re-opens); a dirty-editor veto likewise re-opens the tab on the next snapshot. Only the main editor part's groups (`EditorGroups.groups`) are resolved.
  */
 
+import {
+	CreateDebounce,
+	ScheduleTimeout,
+	SystemClock,
+	type Debounce,
+	type Timer,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
@@ -877,8 +885,7 @@ export default async (Dependencies: {
 
 				// Shared across editor switches so the teardown below can
 				// clear a flush still pending from the previous editor.
-				let ScrollFlushTimer: ReturnType<typeof setTimeout> | null =
-					null;
+				let ScrollFlushTimer: Timer | undefined;
 
 				CodeEditorService.onDidChangeActiveCodeEditor((Ed: any) => {
 					// Fire active-editor IPC (was the first standalone subscription).
@@ -904,11 +911,9 @@ export default async (Dependencies: {
 					// switch) and to release their disposables.
 					ReleaseActiveEditorDisposables();
 
-					if (ScrollFlushTimer !== null) {
-						clearTimeout(ScrollFlushTimer);
+					ScrollFlushTimer?.Cancel();
 
-						ScrollFlushTimer = null;
-					}
+					ScrollFlushTimer = undefined;
 
 					if (!Ed) return;
 
@@ -948,35 +953,43 @@ export default async (Dependencies: {
 					// providers, "Open Reference in Peek View", `vscode.git`'s
 					// minimap) consume this to lazy-load decorations.
 					const ScrollDisposable = Ed.onDidScrollChange?.(() => {
-						if (ScrollFlushTimer !== null) return;
+						if (ScrollFlushTimer !== undefined) return;
 
-						ScrollFlushTimer = setTimeout(() => {
-							ScrollFlushTimer = null;
+						ScrollFlushTimer = ScheduleTimeout(
+							SystemClock,
 
-							try {
-								const URI = Ed.getModel?.()?.uri?.toString?.();
+							() => {
+								ScrollFlushTimer = undefined;
 
-								if (!URI) return;
+								try {
+									const URI =
+										Ed.getModel?.()?.uri?.toString?.();
 
-								const VisibleRanges =
-									typeof Ed.getVisibleRanges === "function"
-										? Ed.getVisibleRanges()
-										: [];
+									if (!URI) return;
 
-								Invoke("MountainIPCInvoke", {
-									method: "sky:editor:visibleRangesChanged",
-									params: [
-										{
-											uri: URI,
-											viewColumn: GetViewColumn(),
-											visibleRanges: VisibleRanges,
-										},
-									],
-								}).catch(() => {});
-							} catch {
-								/* swallow */
-							}
-						}, 60);
+									const VisibleRanges =
+										typeof Ed.getVisibleRanges ===
+										"function"
+											? Ed.getVisibleRanges()
+											: [];
+
+									Invoke("MountainIPCInvoke", {
+										method: "sky:editor:visibleRangesChanged",
+										params: [
+											{
+												uri: URI,
+												viewColumn: GetViewColumn(),
+												visibleRanges: VisibleRanges,
+											},
+										],
+									}).catch(() => {});
+								} catch {
+									/* swallow */
+								}
+							},
+
+							60,
+						);
 					});
 
 					KeepDisposable(ScrollDisposable);
@@ -1071,7 +1084,7 @@ export default async (Dependencies: {
 			{
 				const PendingChanges = new Map<
 					string,
-					ReturnType<typeof setTimeout>
+					Debounce<[]>
 				>();
 
 				// Last version id shipped per URI - undo coalescing and no-op
@@ -1399,18 +1412,25 @@ export default async (Dependencies: {
 							PendingBatches.set(URI, Queued);
 						}
 
-						if (PendingChanges.has(URI))
-							clearTimeout(PendingChanges.get(URI)!);
+						let Pending = PendingChanges.get(URI);
 
-						PendingChanges.set(
-							URI,
+						if (Pending === undefined) {
+							Pending = CreateDebounce(
+								SystemClock,
 
-							setTimeout(() => {
-								PendingChanges.delete(URI);
+								() => {
+									PendingChanges.delete(URI);
 
-								FlushChanges(Ed);
-							}, 300),
-						);
+									FlushChanges(Ed);
+								},
+
+								300,
+							);
+
+							PendingChanges.set(URI, Pending);
+						}
+
+						Pending.Trigger();
 					});
 
 					// IDisposable from Monaco is either { dispose() } or a function.
@@ -1448,7 +1468,7 @@ export default async (Dependencies: {
 						if (URI) {
 							const Pending = PendingChanges.get(URI);
 
-							if (Pending !== undefined) clearTimeout(Pending);
+							Pending?.Dispose();
 
 							PendingChanges.delete(URI);
 
@@ -1795,8 +1815,6 @@ export default async (Dependencies: {
 				// snapshot to the last one we shipped and bail when they match.
 				let LastTabsSerialized = "";
 
-				let TabsFlushTimer: ReturnType<typeof setTimeout> | null = null;
-
 				/** Builds and sends the current tab-group snapshot if it differs from the last sent one. */
 				const FlushTabsNow = () => {
 					try {
@@ -1931,14 +1949,16 @@ export default async (Dependencies: {
 				// succession - coalesce them into a single flush per frame;
 				// the snapshot dedupe above stays as the second guard.
 				/** Coalesces tab-change events into one `FlushTabsNow` call 16 ms later. */
-				const FlushTabs = () => {
-					if (TabsFlushTimer !== null) clearTimeout(TabsFlushTimer);
+				const TabsDebounce = CreateDebounce(
+					SystemClock,
 
-					TabsFlushTimer = setTimeout(() => {
-						TabsFlushTimer = null;
+					FlushTabsNow,
 
-						FlushTabsNow();
-					}, 16);
+					16,
+				);
+
+				const FlushTabs = (): void => {
+					TabsDebounce.Trigger();
 				};
 
 				/** Converts an event subscription (IDisposable or cleanup function) into a disposer. */

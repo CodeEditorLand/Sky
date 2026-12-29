@@ -760,9 +760,7 @@ describe("InstallUIRequests message fallbacks", () => {
 
 		InstallFakeServices({ Notification: { notify: Notify } });
 
-		(globalThis as any).window.setTimeout = vi.fn(() => 1);
-
-		(globalThis as any).window.clearTimeout = vi.fn();
+		vi.useFakeTimers();
 
 		const Resolve = vi.fn(async () => undefined);
 

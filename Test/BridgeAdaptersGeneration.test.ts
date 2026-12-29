@@ -61,6 +61,8 @@ import {
 	SkyWebViewAdapter,
 } from "../Source/Generated/Bridge/SkyBridgeAdapters.js";
 
+import { MainThreadMethodRows as ProtocolObjects } from "../../Cocoon/Source/Protocol/Generated/MainThreadProtocol.js";
+
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
 const SkyRoot = path.resolve(Here, "..");
@@ -83,20 +85,6 @@ const Policy = JSON.parse(
 		"SkyBridgeAdaptersPolicy.json",
 	),
 ) as any;
-
-const ProtocolText = Read(
-	"Element",
-
-	"Cocoon",
-
-	"Source",
-
-	"Protocol",
-
-	"Generated",
-
-	"MainThreadProtocol.ts",
-);
 
 const Shapes = [
 	"MainThreadDiagnosticsShape",
@@ -141,55 +129,6 @@ const Shapes = [
 
 	"MainThreadCustomEditorsShape",
 ] as const;
-
-/** Read the generated MainThreadProtocol method-row object. */
-const ParseProtocolObjects = (): Record<string, any> => {
-	const Start = ProtocolText.indexOf(
-		"export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>> = ",
-	);
-
-	expect(Start).toBeGreaterThanOrEqual(0);
-
-	const Open = ProtocolText.indexOf("{", Start);
-
-	let Depth = 0;
-
-	let End = -1;
-
-	let InString = false;
-
-	let Escaped = false;
-
-	for (let Index = Open; Index < ProtocolText.length; Index += 1) {
-		const Character = ProtocolText[Index];
-
-		if (InString) {
-			if (Escaped) Escaped = false;
-			else if (Character === "\\") Escaped = true;
-			else if (Character === '"') InString = false;
-
-			continue;
-		}
-
-		if (Character === '"') InString = true;
-		else if (Character === "{") Depth += 1;
-		else if (Character === "}") {
-			Depth -= 1;
-
-			if (Depth === 0) {
-				End = Index;
-
-				break;
-			}
-		}
-	}
-
-	expect(End).toBeGreaterThan(Open);
-
-	return JSON.parse(ProtocolText.slice(Open, End + 1)) as Record<string, any>;
-};
-
-const ProtocolObjects = ParseProtocolObjects();
 
 const ProtocolRows = new Map<string, [string, string]>(
 	Object.entries(ProtocolObjects).map(([Key, Row]) => [

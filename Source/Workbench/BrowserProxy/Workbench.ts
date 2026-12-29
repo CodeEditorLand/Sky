@@ -18,6 +18,11 @@ import {
 	TelemetryEvents,
 } from "@codeeditorland/common/Generated/TelemetrySchema.js";
 
+import {
+	ScheduleTimeout,
+	SystemClock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
+
 /** `Window` widened with the optional Mountain proxy handle read after load. */
 interface MountainProxyWindow extends Window {
 	__MOUNTAIN_PROXY__?: unknown;
@@ -34,7 +39,7 @@ try {
 
 	performance.mark(TelemetryEvents.MarkBrowserProxyWorkbenchLoaded);
 
-	setTimeout(() => {
+	ScheduleTimeout(SystemClock, () => {
 		try {
 			performance.mark(TelemetryEvents.MarkBrowserProxyProxyProbe, {
 				detail: {

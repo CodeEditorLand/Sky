@@ -27,15 +27,17 @@
  * - `MUST` keep the upstream result shapes unchanged (mechanism: pass-through
  *   of the awaited delegate result).
  * - This installer registers no Monaco provider and implements no tokenizer:
- *   it only answers Mountain's Split `MainThreadLanguages` round-trips by
- *   delegating to the stock `MainThreadLanguages` delegate. Under native RPC
- *   Cocoon raw-relays `$computeFullSyntaxHighlighting`/`$tokensAtPosition` to
- *   the stock `MainThreadLanguages` as well, so the stock tokenizer is invoked
- *   twice (once by the raw relay, once by Mountain's Split forwarding through
- *   this round-trip). That duplicate invocation is owned by Cocoon's
- *   `MainThreadLanguages` ownership rows; it is not a duplicate provider
- *   registration. The handlers stay installed until those two rows stop being
- *   forwarded to Mountain, so an awaited Mountain request never hangs.
+ *   it only answers Mountain's `MainThreadLanguages` round-trips by
+ *   delegating to the stock `MainThreadLanguages` delegate. The generated
+ *   ownership contract marks `$computeFullSyntaxHighlighting` and
+ *   `$tokensAtPosition` as `StockRenderer` with `MountainForward=false`, so
+ *   under native RPC with an ext-host renderer sink Cocoon raw-relays them to
+ *   the stock `MainThreadLanguages` and never forwards them to Mountain. The
+ *   handlers remain installed for the explicit fallback path where no
+ *   renderer relay sink is attached (Cocoon's `CreateRelay` keeps Mountain
+ *   forwarding for an `AwaitRenderer` row in that case), so an awaited
+ *   fallback request never hangs. They do not duplicate provider
+ *   registration.
  *
  * ## Limits
  *
@@ -45,11 +47,10 @@
  * - Does not tokenize, merge or post-process tokens; color conversion and
  *   grammar selection stay inside the upstream workbench implementation.
  * - `MainThreadLanguages` `$computeFullSyntaxHighlighting` and
- *   `$tokensAtPosition` are generated as Split rows today: stock raw relay and
- *   Mountain forwarding both execute. Mountain's `Track/Effect/Languages.rs`
- *   already retired its tokenization claims, so once the generated ownership
- *   contract marks those rows raw-only, Mountain stops forwarding them and
- *   this installer is a non-native fallback only.
+ *   `$tokensAtPosition` are `StockRenderer` rows today: the stock renderer
+ *   owns them and Mountain forwarding does not run while a renderer relay
+ *   sink is attached. This installer is the non-native/fallback round-trip
+ *   only.
  */
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";

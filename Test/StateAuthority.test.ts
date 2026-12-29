@@ -73,7 +73,7 @@ describe("state authority matrix", () => {
 		expect(Matrix.Digest).toMatch(/^[0-9a-f]{64}$/);
 
 		expect(Matrix.DerivedFrom.CocoonOwnershipPolicy).toBe(
-			"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
+			"Target/Knowledge.redb#DerivedMainThreadProtocol",
 		);
 
 		for (const Retired of [

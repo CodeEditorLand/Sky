@@ -191,11 +191,11 @@ const ContributionsOf = (Rows: readonly ThemeRow[]): ThemeContribution[] =>
 				},
 	);
 
-/** Whether the registry already holds a contribution from `ExtensionId`. */
-const HasExtension = (Registry: any, ExtensionId: string): boolean =>
+/** Whether the registry already holds a contribution from `ExtensionID`. */
+const HasExtension = (Registry: any, ExtensionID: string): boolean =>
 	Array.isArray(Registry?.extensionThemes) &&
 	Registry.extensionThemes.some(
-		(Theme: any) => Theme?.extensionData?.extensionId === ExtensionId,
+		(Theme: any) => Theme?.extensionData?.extensionId === ExtensionID,
 	);
 
 /**
@@ -335,7 +335,7 @@ export default async (Dependencies: {
 
 			const ExtensionData = ExtensionDataFor(First);
 
-			const ExtensionId = First.ExtensionID;
+			const ExtensionID = First.ExtensionID;
 
 			const Location = URI.file(`${Root}/${Directory}`);
 
@@ -353,7 +353,7 @@ export default async (Dependencies: {
 
 			if (
 				ColorThemes.length > 0 &&
-				!HasExtension(ColorRegistry, ExtensionId)
+				!HasExtension(ColorRegistry, ExtensionID)
 			) {
 				Registered.push(
 					...AddThemes(
@@ -370,7 +370,7 @@ export default async (Dependencies: {
 
 			if (
 				IconThemes.length > 0 &&
-				!HasExtension(FileRegistry, ExtensionId)
+				!HasExtension(FileRegistry, ExtensionID)
 			) {
 				Registered.push(
 					...AddThemes(
@@ -387,7 +387,7 @@ export default async (Dependencies: {
 
 			if (
 				ProductThemes.length > 0 &&
-				!HasExtension(ProductRegistry, ExtensionId)
+				!HasExtension(ProductRegistry, ExtensionID)
 			) {
 				Registered.push(
 					...AddThemes(

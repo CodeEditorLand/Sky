@@ -22,7 +22,7 @@
 
 import { DispatchGraph } from "@codeeditorland/wind/Target/Transport/Generated/DispatchGraph.js";
 
-import { SkyChannels } from "../Generated/SkyChannels.js";
+import { SkyChannels } from "../../Generated/SkyChannels.js";
 
 /** Sky channels emitted through dynamic helpers with no `SkyEvent` variant. */
 const NonDispatchChannels: ReadonlySet<string> = new Set([

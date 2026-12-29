@@ -776,9 +776,11 @@ export default async (Dependencies: {
 								undefined,
 						},
 						extension: undefined,
-						// `disableServiceWorker: true` matches the
-						// `Patch/Webview/Iframe/Service/Worker.ts` transform
-						// that strips SW registration from `pre/index.html`.
+						// `disableServiceWorker: true` matches the Rest
+						// `Rewrite::Shapes::Webview::ServiceWorker::Patch_Service_Worker`
+						// transform (applied by `Rewrite::Shapes::Webview::Apply`
+						// to the `vs/workbench/contrib/webview/browser/pre/index.html`
+						// suffix) that strips SW registration from `pre/index.html`.
 						// WKWebView in Tauri refuses to register SWs on
 						// `vscode-webview://` so leaving SW enabled stalls
 						// the iframe handshake forever.

@@ -8,7 +8,7 @@
  * - `InstallEditorAndOutput.ts` imports the generated Output family module
  *   (`@codeeditorland/common/Generated/Contract/CrossLanguage/Output.js`) and
  *   never the full compatibility barrel, so installing the bridge evaluates
- *   only the Output DTO codecs plus the tiny shared `Codec`/`JsonValue`
+ *   only the Output DTO codecs plus the tiny shared `Codec`/`JSONValue`
  *   module.
  * - The compatibility barrel `CrossLanguage.ts` re-exports the shared module
  *   and every contract family module so existing consumers keep their imports.

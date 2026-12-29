@@ -21,7 +21,7 @@
 
 import { BuildInfo } from "@codeeditorland/common/Generated/BuildInfo.js";
 
-import { ProductApplicationName } from "@codeeditorland/common/Generated/ProductIdentity.js";
+import { ProductApplicationName } from "@codeeditorland/common/Generated/ProductIdentity/Constants.js";
 
 import {
 	ScheduleTimeout,

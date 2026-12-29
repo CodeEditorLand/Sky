@@ -25,7 +25,7 @@ import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 import "./Toast.css";
 
-import { ProductNameLong } from "@codeeditorland/common/Generated/ProductIdentity.js";
+import { ProductNameLong } from "@codeeditorland/common/Generated/ProductIdentity/Constants.js";
 
 import {
 	ScheduleTimeout,

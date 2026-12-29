@@ -5,6 +5,7 @@
  */
 
 import type PackName from "../Type/PackName.js";
+
 import type Variant from "../Type/Variant.js";
 
 /** Bundled pack names preserved as a mapping onto bundled shell pages. */

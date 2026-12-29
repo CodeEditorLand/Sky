@@ -26,6 +26,7 @@ import {
 	ResolveOrigin,
 	StampOrigin,
 } from "@codeeditorland/common/Target/Function/Origin.js";
+
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {

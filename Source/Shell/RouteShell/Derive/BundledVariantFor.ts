@@ -7,11 +7,17 @@
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
 
 import Active from "../Selection/Active.js";
+
 import PackList from "../Selection/PackList.js";
+
 import RestBundleOn from "../Selection/RestBundleOn.js";
+
 import type PackName from "../Type/PackName.js";
+
 import type Variant from "../Type/Variant.js";
+
 import ShellTable from "../Value/ShellTable.js";
+
 import WorkbenchTypeOf from "./WorkbenchTypeOf.js";
 
 /**

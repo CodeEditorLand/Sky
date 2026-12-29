@@ -28,12 +28,17 @@
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { SkyEditorOperationsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+
 import { OnServicesReady } from "./ServiceReadiness.js";
+
 import { ShouldYieldToStockRenderer } from "./StockEffect.js";
+
 import { ReviveURIOrValue } from "./URI.js";
 
 /**

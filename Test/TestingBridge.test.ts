@@ -26,6 +26,7 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import InstallTests from "../Source/Function/Sky/Bridge/InstallTests.js";
+
 import {
 	CreateFakeBridge,
 	Flush,

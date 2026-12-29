@@ -5,7 +5,9 @@
  */
 
 import type Embedder from "../Type/Embedder.js";
+
 import type Variant from "../Type/Variant.js";
+
 import ShellTable from "../Value/ShellTable.js";
 
 /** Embedder identifier of a shell variant (`desktop` for Electron/Tauri shells). */

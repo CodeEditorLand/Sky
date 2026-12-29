@@ -5,6 +5,7 @@
  */
 
 import type Variant from "../Type/Variant.js";
+
 import ShellTable from "../Value/ShellTable.js";
 
 /** Route ids whose pages include the given shell variant. */

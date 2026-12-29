@@ -7,6 +7,7 @@
 import type { RouteCatalog } from "@codeeditorland/wind/Target/Configuration/RouteCatalog.js";
 
 import type PackName from "./PackName.js";
+
 import type Variant from "./Variant.js";
 
 /** One Sky shell row mapped onto Wind's Route manifest. */

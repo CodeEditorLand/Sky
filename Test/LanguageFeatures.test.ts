@@ -47,17 +47,22 @@
  */
 
 import fs from "node:fs";
+
 import path from "node:path";
+
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it, vi } from "vitest";
 
 import InstallInlineCompletions from "../Source/Function/Sky/Bridge/InstallInlineCompletions.js";
+
 import InstallLanguageFeatures from "../Source/Function/Sky/Bridge/InstallLanguageFeatures.js";
+
 import {
 	SkyBridgeMethodRows,
 	SkyLanguageFeatureProviderRows,
 } from "../Source/Generated/Bridge/SkyBridgeAdapters.js";
+
 import {
 	CreateFakeURI,
 	InstallFakeDOM,

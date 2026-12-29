@@ -26,7 +26,9 @@ import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 import "./Toast.css";
 
 import { ProductNameLong } from "@codeeditorland/common/Generated/ProductIdentity.js";
+
 import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
+
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";

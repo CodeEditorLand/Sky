@@ -5,6 +5,7 @@
  */
 
 import type CelTreeViewDescriptor from "../Interface/CelTreeViewDescriptor.js";
+
 import FindTreeItemByHandle from "./FindTreeItemByHandle.js";
 
 /** Reveal a loaded item, expanding ancestors and honouring select/focus/expand. */

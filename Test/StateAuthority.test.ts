@@ -30,10 +30,13 @@
  */
 
 import fs from "node:fs";
+
 import path from "node:path";
+
 import { fileURLToPath } from "node:url";
 
 import { StateAuthorityMatrix as Matrix } from "@codeeditorland/common/Generated/StateAuthority/StateAuthority.js";
+
 import { describe, expect, it } from "vitest";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));

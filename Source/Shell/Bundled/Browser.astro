@@ -25,11 +25,9 @@ const BundledBrowserLayout =
 ---
 
 <Layout>
-	{
-		RestBundlePresent ? (
-			<ManifestWorkbench />
-		) : BundledBrowserLayout ? (
-			<BundledBrowserLayout />
-		) : null
-	}
+	{RestBundlePresent ? (
+		<ManifestWorkbench />
+	) : BundledBrowserLayout ? (
+		<BundledBrowserLayout />
+	) : null}
 </Layout>

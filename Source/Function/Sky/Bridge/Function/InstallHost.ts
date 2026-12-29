@@ -5,8 +5,11 @@
  */
 
 import type RendererBridge from "../Interface/RendererBridge.js";
+
 import Host_Global from "../Value/HostGlobal.js";
+
 import Host_Invoke_Global from "../Value/HostInvokeGlobal.js";
+
 import Renderer from "../Value/Renderer.js";
 
 /**

@@ -36,19 +36,29 @@ import {
 	OutputShowDTOCodec,
 	type OutputShowDTO,
 } from "@codeeditorland/common/Generated/Contract/CrossLanguage.js";
+
 import { IsExternalOpenScheme } from "@codeeditorland/common/Generated/URISchemeRegistry.js";
+
 import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
+
 import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
+
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { SkyEditorAndOutputAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+
 import { Relay } from "./Relay.js";
+
 import { CreateServiceGate } from "./ServiceReadiness.js";
+
 import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
+
 import { ShouldYieldToStockRenderer } from "./StockEffect.js";
 
 /** Invokes a Mountain IPC command. */

@@ -1,8 +1,11 @@
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { SkyDecorationsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+
 import { HostInvoke } from "../../Polyfill/Host.js";
+
 /**
  * # Sky/Source/Function/Sky/Bridge/InstallTasksAndDecorations.ts: relays for decoration and output-channel events
  *
@@ -30,8 +33,11 @@ import { HostInvoke } from "../../Polyfill/Host.js";
  * Because: these channel groups share the same "Mountain emits, Sky fans out via CustomEvent" shape.
  */
 import InstallTaskService from "./InstallTaskService.js";
+
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
+
 import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
+
 import { ReviveURIOrValue } from "./URI.js";
 
 /** Relay each entry of a `{ batch }` payload separately, or the payload itself. */

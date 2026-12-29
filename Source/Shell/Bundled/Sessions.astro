@@ -26,11 +26,9 @@ const BundledSessionsLayout =
 ---
 
 <Layout>
-	{
-		RestBundlePresent ? (
-			<ManifestWorkbench />
-		) : BundledSessionsLayout ? (
-			<BundledSessionsLayout />
-		) : null
-	}
+	{RestBundlePresent ? (
+		<ManifestWorkbench />
+	) : BundledSessionsLayout ? (
+		<BundledSessionsLayout />
+	) : null}
 </Layout>

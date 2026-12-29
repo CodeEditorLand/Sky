@@ -5,6 +5,7 @@
  */
 
 import type CelTreeViewDescriptor from "../Interface/CelTreeViewDescriptor.js";
+
 import FindTreeItemByHandle from "./FindTreeItemByHandle.js";
 
 /** Select the loaded items matching `Handles`, returning whether any matched. */

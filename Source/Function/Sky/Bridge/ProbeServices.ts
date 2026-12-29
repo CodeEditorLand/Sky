@@ -19,6 +19,7 @@ import RecordDiagnostic, {
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { OnServicesReady } from "./ServiceReadiness.js";
+
 import { ReadCelService } from "./Services.Registry.js";
 
 /** Service keys reported in the shape line. */

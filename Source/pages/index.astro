@@ -212,8 +212,7 @@ if (__LAND_REST_BUNDLE__) {
 		is:inline
 		type="module"
 		define:vars={{ Worker: Bust(Worker) }}
-		slot="Head"
-	>
+		slot="Head">
 		// `BASE_REMOTE` is the origin the worker must fetch the application
 		// from. It used to be baked from `Astro.url.origin` at build time,
 		// which records the port the site was built with (9999) - not the port
@@ -239,71 +238,63 @@ if (__LAND_REST_BUNDLE__) {
 	</script>
 
 	<!-- Worker Scripts + the one workbench layout this build renders -->
-	{
-		RestBundle ? (
-			<Fragment>
-				{Bundle ? (
-					<script>
-						import
-						"@codeeditorland/worker/Target/Worker/CSS/Load.js";
-						import "@codeeditorland/worker/Target/Worker/Policy.js";
-						import
-						"@codeeditorland/worker/Target/Worker/Register.js";
-					</script>
-				) : (
-					<Fragment>
-						<script
-							is:inline
-							type="module"
-							src={Bust("/Worker/CSS/Load.js")}
-							defer
-						/>
-						<script
-							is:inline
-							type="module"
-							src={Bust("/Worker/Policy.js")}
-						/>
-						<script
-							is:inline
-							type="module"
-							src={Bust("/Worker/Register.js")}
-							defer
-						/>
-					</Fragment>
-				)}
-				<Workbench />
-			</Fragment>
-		) : Bundle ? (
-			<Fragment>
+	{RestBundle ? (
+		<Fragment>
+			{Bundle ? (
 				<script>
 					import "@codeeditorland/worker/Target/Worker/CSS/Load.js";
 					import "@codeeditorland/worker/Target/Worker/Policy.js";
 					import "@codeeditorland/worker/Target/Worker/Register.js";
 				</script>
+			) : (
+				<Fragment>
+					<script
+						is:inline
+						type="module"
+						src={Bust("/Worker/CSS/Load.js")}
+						defer
+					/>
+					<script
+						is:inline
+						type="module"
+						src={Bust("/Worker/Policy.js")}
+					/>
+					<script
+						is:inline
+						type="module"
+						src={Bust("/Worker/Register.js")}
+						defer
+					/>
+				</Fragment>
+			)}
+			<Workbench />
+		</Fragment>
+	) : Bundle ? (
+		<Fragment>
+			<script>
+				import "@codeeditorland/worker/Target/Worker/CSS/Load.js";
+				import "@codeeditorland/worker/Target/Worker/Policy.js";
+				import "@codeeditorland/worker/Target/Worker/Register.js";
+			</script>
 
-				<Workbench />
-			</Fragment>
-		) : (
-			<Fragment>
-				<script
-					is:inline
-					type="module"
-					src={Bust("/Worker/CSS/Load.js")}
-					defer
-				/>
-				<script
-					is:inline
-					type="module"
-					src={Bust("/Worker/Policy.js")}
-				/>
-				<script
-					is:inline
-					type="module"
-					src={Bust("/Worker/Register.js")}
-					defer
-				/>
-				<Workbench />
-			</Fragment>
-		)
-	}
+			<Workbench />
+		</Fragment>
+	) : (
+		<Fragment>
+			<script
+				is:inline
+				type="module"
+				src={Bust("/Worker/CSS/Load.js")}
+				defer
+			/>
+			<script is:inline type="module" src={Bust("/Worker/Policy.js")} />
+			<script
+				is:inline
+				type="module"
+				src={Bust("/Worker/Register.js")}
+				defer
+			/>
+			<Workbench />
+		</Fragment>
+	)}
 </Layout>

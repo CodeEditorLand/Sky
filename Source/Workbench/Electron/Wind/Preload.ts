@@ -17,6 +17,7 @@
  */
 
 import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema.js";
+
 import Install from "@codeeditorland/wind/Target/Function/Install/Function/Install";
 
 performance.mark(TelemetryEvents.MarkPreloadStart);

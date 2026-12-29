@@ -5,8 +5,11 @@
  */
 
 import type RestBundleFile from "./File.js";
+
 import type RestBundleMode from "./Mode.js";
+
 import type RestBundleRuntimeDeclaration from "./RuntimeDeclaration.js";
+
 import type RestBundleVariant from "./Variant.js";
 
 /** Parsed and validated manifest document. */

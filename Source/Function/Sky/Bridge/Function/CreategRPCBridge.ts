@@ -7,7 +7,9 @@
 import { WindRoute } from "@codeeditorland/wind/Target/Configuration/Route.js";
 
 import type gRPCRendererClient from "../Interface/gRPCRendererClient.js";
+
 import type RendererBridge from "../Interface/RendererBridge.js";
+
 import ResolveTauriInvoke from "./ResolveTauriInvoke.js";
 
 /**
@@ -103,8 +105,7 @@ export default function CreategRPCBridge(
 	let Pending: Promise<gRPCRendererClient> | undefined;
 
 	let Stream:
-		| ReturnType<NonNullable<gRPCRendererClient["OpenStream"]>>
-		| undefined;
+		ReturnType<NonNullable<gRPCRendererClient["OpenStream"]>> | undefined;
 
 	const GetClient = async (): Promise<gRPCRendererClient> => {
 		if (Resolved) return Resolved;

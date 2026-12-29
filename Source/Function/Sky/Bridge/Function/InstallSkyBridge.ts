@@ -56,27 +56,37 @@
  */
 
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+
 import {
 	ScheduleTimeout,
 	SystemClock,
 	type Timer,
 } from "@codeeditorland/common/Target/Function/Clock.js";
+
 import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
+
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { ConsumeFromPayload as ConsumeTraceparent } from "../../../../Workbench/Electron/Traceparent/Bridge.js";
+
 import CorrelateInvoke from "../Correlation/Function/CorrelateInvoke.js";
+
 import Relay from "../Relay/Function/Relay.js";
+
 import {
 	CreateKeyedRetryQueue,
 	DisposeServiceGates,
 	SERVICES_READY_EVENT,
 } from "../ServiceReadiness.js";
+
 import { ReadCelService } from "../Services.Registry.js";
+
 import Renderer from "../Value/Renderer.js";
 
 // Every bridge module below receives this function as its `Invoke`
@@ -1055,8 +1065,7 @@ export const InstallTreeViewDOM = (): (() => void) => {
 	const OnDispose = (Event: Event): void => {
 		try {
 			const Detail = (Event as CustomEvent).detail as
-				| { viewId?: string }
-				| undefined;
+				{ viewId?: string } | undefined;
 
 			const ViewID = String(Detail?.viewId ?? "");
 

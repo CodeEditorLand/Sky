@@ -22,6 +22,7 @@
  */
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import {
@@ -29,6 +30,7 @@ import {
 	RequestWithCorrelation,
 	type CancellationTokenLike,
 } from "./Correlation.js";
+
 import { OnServicesReady } from "./ServiceReadiness.js";
 
 /** One registered extension chat agent mirrored from Mountain. */

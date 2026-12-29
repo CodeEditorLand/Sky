@@ -35,8 +35,7 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 			WorkbenchStart: TelemetryEvents.MarkBrowserTestWorkbenchStart,
 			WorkbenchLoaded: TelemetryEvents.MarkBrowserTestWorkbenchLoaded,
 			WorkbenchError: TelemetryEvents.MarkBrowserTestWorkbenchError,
-		}}
-	>
+		}}>
 		try {
 			performance.mark(WorkbenchStart);
 			await import("/vs/code/browser/workbench/workbench.js");

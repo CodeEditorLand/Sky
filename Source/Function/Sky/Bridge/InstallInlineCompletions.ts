@@ -28,6 +28,7 @@
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import { SkyLanguageFeaturesAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters.js";
+
 import { OnServicesReady } from "./ServiceReadiness.js";
 
 /** Register the non-native fallback wildcard inline-completions provider. */

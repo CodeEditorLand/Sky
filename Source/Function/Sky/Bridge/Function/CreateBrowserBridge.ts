@@ -7,8 +7,11 @@
 import { listen as TauriEventListen } from "@tauri-apps/api/event";
 
 import type RendererBridge from "../Interface/RendererBridge.js";
+
 import type RendererBridgeInvoke from "../Type/RendererBridgeInvoke.js";
+
 import type RendererBridgeListen from "../Type/RendererBridgeListen.js";
+
 import ResolveTauriInvoke from "./ResolveTauriInvoke.js";
 
 /** Resolve a browser-provided invoke/listen hook installed by a browser proxy. */

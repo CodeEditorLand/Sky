@@ -37,9 +37,13 @@
  */
 
 import Build from "./Bridge/Function/Build.js";
+
 import Clear from "./Bridge/Function/Clear.js";
+
 import ConsumeFromPayload from "./Bridge/Function/ConsumeFromPayload.js";
+
 import Current from "./Bridge/Function/Current.js";
+
 import Parse from "./Bridge/Function/Parse.js";
 
 export { Build, Clear, ConsumeFromPayload, Current, Parse };

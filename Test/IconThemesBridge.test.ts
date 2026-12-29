@@ -29,6 +29,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import InstallIconThemes from "../Source/Function/Sky/Bridge/InstallIconThemes.js";
+
 import { CreateFakeURI } from "./FakeBridge.js";
 
 const Root = "C:/App/Static/extensions";

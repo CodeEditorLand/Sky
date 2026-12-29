@@ -28,14 +28,18 @@
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import {
 	RequestWithCorrelation,
 	type CancellationTokenLike,
 } from "./Correlation.js";
+
 import { OnServicesReady } from "./ServiceReadiness.js";
+
 import NormalizeBridgeError, {
 	type StructuredBridgeError,
 } from "./StructuredError.js";
@@ -485,8 +489,7 @@ export default async (Dependencies: {
 
 									{
 										Token: Token as
-											| CancellationTokenLike
-											| undefined,
+											CancellationTokenLike | undefined,
 									},
 								)) as string[];
 

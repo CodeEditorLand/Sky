@@ -5,6 +5,7 @@
  */
 
 import type CelTreeViewDescriptor from "../Interface/CelTreeViewDescriptor.js";
+
 import FindTreeItemByHandle from "./FindTreeItemByHandle.js";
 
 /** Expand or collapse a loaded tree item, returning whether it was found. */

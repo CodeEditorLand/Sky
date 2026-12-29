@@ -584,8 +584,11 @@ export async function run(moduleID, opts = {}, deps = {}) {
 
 		mocha.suite.emit(
 			constants.EVENT_FILE_REQUIRE,
+
 			await importModule(moduleURL(module, opts), module),
+
 			module,
+
 			mocha,
 		);
 

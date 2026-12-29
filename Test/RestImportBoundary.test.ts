@@ -129,6 +129,7 @@ describe("Sky browser bridge Rest import boundary", () => {
 				StripComments(
 					fs.readFileSync(path.join(Root, RelativeFile), "utf8"),
 				),
+
 				RelativeFile,
 			).not.toContain(RestPrefix);
 		}

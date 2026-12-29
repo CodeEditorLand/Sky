@@ -851,7 +851,9 @@ const UpdateTestProfile = (
 	try {
 		Profiles.updateProfile(
 			ControllerID,
+
 			Number.isFinite(Number(ProfileID)) ? Number(ProfileID) : ProfileID,
+
 			Update ?? {},
 		);
 	} catch {

@@ -1774,6 +1774,7 @@ export default async (Dependencies: {
 
 								Token,
 							),
+
 							"symbols",
 						);
 

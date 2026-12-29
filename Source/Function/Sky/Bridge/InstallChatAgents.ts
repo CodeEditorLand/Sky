@@ -859,7 +859,9 @@ export default async (Dependencies: {
 
 		try {
 			const Response = ChatService.getSession(Pending.sessionResource)
+
 				?.getRequests?.()
+
 				?.find((Entry: any) => Entry?.id === RequestID)?.response;
 
 			const Anchor = ReviveValue(Payload?.anchor, URITypeOf());

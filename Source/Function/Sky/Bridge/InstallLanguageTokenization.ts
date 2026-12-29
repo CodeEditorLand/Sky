@@ -121,6 +121,7 @@ export default async ({
 
 					await ResolveUIRequest(
 						RequestIdentifier,
+
 						await Delegate.$computeFullSyntaxHighlighting(
 							Source,
 

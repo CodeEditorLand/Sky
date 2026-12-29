@@ -1510,6 +1510,7 @@ export default async (Dependencies: {
 
 				void ResolveUIRequest(
 					RequestIdentifier,
+
 					Options?.canPickMany
 						? PickedLabels
 						: (PickedLabels[0] ?? null),

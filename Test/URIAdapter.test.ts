@@ -89,11 +89,9 @@ describe("Sky shared URI adapter", () => {
 	});
 
 	it("PrefersExplicitServicesURIOverTheGlobalServicesBag", () => {
-		const Stub = {
+		expect(ReviveURI("custom:value", { URI: {
 			parse: (Text: string) => ({ scheme: "stub", text: Text }),
-		};
-
-		expect(ReviveURI("custom:value", { URI: Stub })).toEqual({
+		} })).toEqual({
 			scheme: "stub",
 
 			text: "custom:value",

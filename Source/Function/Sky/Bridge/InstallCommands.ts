@@ -253,16 +253,14 @@ export default async (Dependencies: {
 				return;
 			}
 
-			const Args = Array.isArray(Payload?.args)
-				? Payload.args
-				: Payload?.args === undefined || Payload?.args === null
-					? []
-					: [Payload.args];
-
 			try {
 				const Result = await Services.Commands.executeCommand(
 					ID,
-					...Args,
+					...Array.isArray(Payload?.args)
+				? Payload.args
+				: Payload?.args === undefined || Payload?.args === null
+					? []
+					: [Payload.args],
 				);
 
 				// Runtime effect ledger: one CommandExecuted effect per command

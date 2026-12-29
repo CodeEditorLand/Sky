@@ -645,13 +645,11 @@ describe("Sky RouteShell", () => {
 
 		expect(Preset).toMatch(/Shell_Routes\(\)\.iter\(\)\.find\(/);
 
-		const Authored = fs.readFileSync(
+		const Table = fs.readFileSync(
 			path.join(Resolution, "Route/Shell/AUTHORED_ROUTES.rs"),
 
 			"utf8",
-		);
-
-		const Table = Authored.match(
+		).match(
 			/pub\(crate\) const Const:&\[\(&str, &str\)\] = &\[([\s\S]*?)\n\];/,
 		)?.[1];
 
@@ -677,13 +675,11 @@ describe("Sky RouteShell", () => {
 			).toBe(Route);
 		}
 
-		const ApplyShell = fs.readFileSync(
+		expect(fs.readFileSync(
 			path.join(Resolution, "Variant/Shell/Apply_Shell.rs"),
 
 			"utf8",
-		);
-
-		expect(ApplyShell).toMatch(
+		)).toMatch(
 			/Environment\.insert\("LandRoute"\.to_string\(\), Route_Of\(Shell\)\.to_string\(\)\);/,
 		);
 
@@ -793,14 +789,12 @@ describe("Sky RouteShell", () => {
 			/@codeeditorland\/wind\/Target\/Configuration\/RouteCatalog\.js/,
 		);
 
-		const Page = fs.readFileSync(
+		const Shells = Array.from(
+			fs.readFileSync(
 			path.join(Root, "Source/pages/[...Variant].astro"),
 
 			"utf8",
-		);
-
-		const Shells = Array.from(
-			Page.matchAll(
+		).matchAll(
 				/Variant === "([^"]+)" &&\s*__LAND_PAGE_([A-Z0-9_]+)__\s*\)\s*\{\s*Shell = \(await import\("\.\.\/Shell\/([^"]+)\.astro"\)\)\.default;/g,
 			),
 		).map((Match) => ({

@@ -91,7 +91,7 @@ describe("native extension-host RPC accessor", () => {
 	});
 
 	it("is the only reader of the runtime flag; generated adapters consume the accessor", () => {
-		const Generated = fs.readFileSync(
+		expect(fs.readFileSync(
 			path.join(
 				SkyRoot,
 
@@ -105,9 +105,7 @@ describe("native extension-host RPC accessor", () => {
 			),
 
 			"utf8",
-		);
-
-		expect(Generated).toContain(
+		)).toContain(
 			'import { IsNativeExtensionHostRPC } from "../../Function/Sky/Bridge/NativeExtensionHostRPC.js";',
 		);
 
@@ -143,9 +141,7 @@ describe("native extension-host RPC accessor", () => {
 			);
 		}
 
-		const Helper = Read("NativeExtensionHostRPC.ts");
-
-		expect(Helper).toContain(
+		expect(Read("NativeExtensionHostRPC.ts")).toContain(
 			'typeof __LAND_EXTHOST_NATIVE_RPC__ !== "undefined"',
 		);
 	});

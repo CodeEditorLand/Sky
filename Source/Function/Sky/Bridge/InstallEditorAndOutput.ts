@@ -180,9 +180,7 @@ export default async (Dependencies: {
 
 				if (!Text) return null;
 
-				const IsWindowsPath = /^[a-zA-Z]:[\\/]/.test(Text);
-
-				if (!IsWindowsPath && /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(Text)) {
+				if (!/^[a-zA-Z]:[\\/]/.test(Text) && /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(Text)) {
 					if (typeof URI?.parse === "function") {
 						try {
 							const Parsed = URI.parse(Text);
@@ -256,21 +254,18 @@ export default async (Dependencies: {
 				return null;
 			}
 
-			const NormalizedPath =
-				typeof PathValue === "string" && PathValue
-					? PathValue
-					: FileSystemPath
-						? FileSystemPath.startsWith("/")
-							? FileSystemPath.replace(/\\/g, "/")
-							: `/${FileSystemPath.replace(/\\/g, "/")}`
-						: "";
-
 			const Components = {
 				authority: Raw.authority ?? Raw._authority ?? "",
 
 				fragment: Raw.fragment ?? Raw._fragment ?? "",
 
-				path: NormalizedPath,
+				path: typeof PathValue === "string" && PathValue
+					? PathValue
+					: FileSystemPath
+						? FileSystemPath.startsWith("/")
+							? FileSystemPath.replace(/\\/g, "/")
+							: `/${FileSystemPath.replace(/\\/g, "/")}`
+						: "",
 
 				query: Raw.query ?? Raw._query ?? "",
 
@@ -559,15 +554,12 @@ export default async (Dependencies: {
 						? End.line
 						: 0;
 
-			const EndCharacter =
-				typeof End._character === "number"
+			return {
+				endColumn: (typeof End._character === "number"
 					? End._character
 					: typeof End.character === "number"
 						? End.character
-						: 0;
-
-			return {
-				endColumn: EndCharacter + 1,
+						: 0) + 1,
 
 				endLineNumber: EndLine + 1,
 
@@ -672,16 +664,13 @@ export default async (Dependencies: {
 
 				NewRaw = Entry.to ?? Entry.newResource;
 			} else {
-				const TargetsSource =
-					DeclaredType === "delete" ||
-					DeclaredType === "rename" ||
-					DeclaredType === "move" ||
-					DeclaredType === "copy";
-
 				OldRaw =
 					Entry.oldUri ??
 					Entry.from ??
-					(TargetsSource ? Entry.uri : undefined);
+					((DeclaredType === "delete" ||
+					DeclaredType === "rename" ||
+					DeclaredType === "move" ||
+					DeclaredType === "copy") ? Entry.uri : undefined);
 
 				NewRaw =
 					Entry.newUri ??
@@ -881,9 +870,7 @@ export default async (Dependencies: {
 			if (!Operations.length) continue;
 
 			try {
-				const Result = Model.applyEdits(Operations);
-
-				if (Result === null) {
+				if (Model.applyEdits(Operations) === null) {
 					FailedAny = true;
 
 					continue;
@@ -2359,8 +2346,7 @@ export default async (Dependencies: {
 		for (const Entry of RawEdits) {
 			if (!Entry || typeof Entry !== "object") continue;
 
-			const IsRawTextEdit =
-				Entry.resource === undefined &&
+			if ((Entry.resource === undefined &&
 				Entry.uri === undefined &&
 				Entry.edits === undefined &&
 				Entry.textEdits === undefined &&
@@ -2369,9 +2355,7 @@ export default async (Dependencies: {
 				Entry.newResource === undefined &&
 				Entry._type === undefined &&
 				Entry.type === undefined &&
-				(Entry.range !== undefined || Entry._range !== undefined);
-
-			if (IsRawTextEdit && SharedResource) {
+				(Entry.range !== undefined || Entry._range !== undefined)) && SharedResource) {
 				RawBatch.push(Entry);
 			} else {
 				FlushRawBatch();
@@ -2384,12 +2368,10 @@ export default async (Dependencies: {
 
 		if (Entries.length === 0) return;
 
-		const Applied = await ApplyEntriesToModels(Entries);
-
 		// Runtime effect ledger: one EditApplied effect per fire-and-forget
 		// apply that applied, correlated by the frame's correlation id when
 		// present, else by the target resource URI.
-		if (Applied.Applied) {
+		if ((await ApplyEntriesToModels(Entries)).Applied) {
 			const Correlation =
 				Payload?.correlationID ??
 				Payload?.CorrelationID ??

@@ -1770,15 +1770,13 @@ export default async (Dependencies: {
 
 						if (Token?.isCancellationRequested) return [];
 
-						const Response = await InvokeFeature(
+						Symbols = ArrayOf(await InvokeFeature(
 							"language:provideDocumentSymbols",
 
 							{ uri: URI },
 
 							Token,
-						);
-
-						Symbols = ArrayOf(Response, "symbols");
+						), "symbols");
 
 						if (Symbols.length > 0) return Symbols;
 					}
@@ -3880,14 +3878,11 @@ export default async (Dependencies: {
 				if (Registration && typeof Registration.dispose === "function")
 					Registrations.push(Registration);
 
-				const Handle =
-					Provider?._providerHandle ??
+				const ProviderID = String(
+					(Provider?._providerHandle ??
 					Provider?.providerHandle ??
 					Provider?.handle ??
-					Provider?.id;
-
-				const ProviderID = String(
-					Handle ?? `language-features-provider:${Registered}`,
+					Provider?.id) ?? `language-features-provider:${Registered}`,
 				);
 
 				RecordEffect("ProviderRegistered", {

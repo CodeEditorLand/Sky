@@ -389,12 +389,9 @@ const ReviveInternalTestItem = (Value: any): any => {
 
 	const Delimiter = ExtID.indexOf("\u0000");
 
-	const DerivedControllerID =
-		Delimiter === -1 ? ExtID : ExtID.slice(0, Delimiter);
-
 	return {
 		controllerID: String(
-			Value?.controllerId ?? Value?.controllerID ?? DerivedControllerID,
+			Value?.controllerId ?? Value?.controllerID ?? (Delimiter === -1 ? ExtID : ExtID.slice(0, Delimiter)),
 		),
 
 		expand: typeof Value?.expand === "number" ? Value.expand : 0,
@@ -859,12 +856,10 @@ const UpdateTestProfile = (
 
 	if (!Profiles || typeof Profiles.updateProfile !== "function") return;
 
-	const NormalizedProfileID = Number.isFinite(Number(ProfileID))
-		? Number(ProfileID)
-		: ProfileID;
-
 	try {
-		Profiles.updateProfile(ControllerID, NormalizedProfileID, Update ?? {});
+		Profiles.updateProfile(ControllerID, Number.isFinite(Number(ProfileID))
+		? Number(ProfileID)
+		: ProfileID, Update ?? {});
 	} catch {
 		/* profile service may not know the profile */
 	}

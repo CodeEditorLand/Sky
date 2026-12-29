@@ -131,12 +131,6 @@ export function moduleURL(module, opts = {}) {
 	)}`;
 }
 
-function positive(value) {
-	const number = Number(value);
-
-	return Number.isFinite(number) && number > 0 ? number : null;
-}
-
 function now() {
 	return typeof performance !== "undefined" &&
 		typeof performance.now === "function"
@@ -177,16 +171,6 @@ function describe(error) {
 	}
 
 	return String(error);
-}
-
-function saveTdd() {
-	const saved = {};
-
-	for (const name of TDD_NAMES) {
-		saved[name] = Object.getOwnPropertyDescriptor(globalThis, name);
-	}
-
-	return saved;
 }
 
 function restoreTdd(saved) {
@@ -367,7 +351,7 @@ function createCollector(report, opts) {
 				this.failedTests += 1;
 			}
 
-			const failure = {
+			report.failures.push({
 				full_title: fullTitle,
 
 				message: parts.message,
@@ -379,9 +363,7 @@ function createCollector(report, opts) {
 				title: String((runnable && runnable.title) ?? fullTitle),
 
 				type: isHook ? "hook" : "test",
-			};
-
-			report.failures.push(failure);
+			});
 
 			if (!isHook) {
 				recordTest(runnable, "failed");
@@ -440,32 +422,6 @@ function countTests(suite) {
 	return count;
 }
 
-function countFiltered(suite, grep) {
-	if (!(grep instanceof RegExp)) {
-		return 0;
-	}
-
-	let filtered = 0;
-
-	const visit = (current) => {
-		for (const test of current.tests ?? []) {
-			grep.lastIndex = 0;
-
-			if (!grep.test(test.fullTitle())) {
-				filtered += 1;
-			}
-		}
-
-		for (const child of current.suites ?? []) {
-			visit(child);
-		}
-	};
-
-	visit(suite);
-
-	return filtered;
-}
-
 /**
  * Runs one compiled upstream test module with real Mocha and returns its
  * report. Never rejects for a failing test or a load error.
@@ -499,16 +455,22 @@ export async function run(moduleID, opts = {}, deps = {}) {
 		state: "passed",
 	};
 
-	const saved = saveTdd();
+	const saved = (() => {
+	const saved = {};
+
+	for (const name of TDD_NAMES) {
+		saved[name] = Object.getOwnPropertyDescriptor(globalThis, name);
+	}
+
+	return saved;
+})();
 
 	const uncaught = [];
 
 	const onWindowError = (event) => {
 		const error = event && (event.error ?? event.reason ?? event.message);
 
-		const name = error && typeof error === "object" ? error.name : "";
-
-		if (name === "Canceled") {
+		if ((error && typeof error === "object" ? error.name : "") === "Canceled") {
 			return;
 		}
 
@@ -518,9 +480,7 @@ export async function run(moduleID, opts = {}, deps = {}) {
 	const onUnhandledRejection = (event) => {
 		const reason = event && event.reason;
 
-		const name = reason && typeof reason === "object" ? reason.name : "";
-
-		if (name === "Canceled") {
+		if ((reason && typeof reason === "object" ? reason.name : "") === "Canceled") {
 			return;
 		}
 
@@ -553,7 +513,11 @@ export async function run(moduleID, opts = {}, deps = {}) {
 
 		await loadHostEnvironment(opts, deps);
 
-		const timeout = positive(opts.case_timeout_ms ?? opts.timeout) ?? 5000;
+		const timeout = ((value) => {
+	const number = Number(value);
+
+	return Number.isFinite(number) && number > 0 ? number : null;
+})(opts.case_timeout_ms ?? opts.timeout) ?? 5000;
 
 		collector = createCollector(report, opts);
 
@@ -611,9 +575,7 @@ export async function run(moduleID, opts = {}, deps = {}) {
 			mocha,
 		);
 
-		const loaded = await importModule(moduleURL(module, opts), module);
-
-		mocha.suite.emit(constants.EVENT_FILE_REQUIRE, loaded, module, mocha);
+		mocha.suite.emit(constants.EVENT_FILE_REQUIRE, await importModule(moduleURL(module, opts), module), module, mocha);
 
 		mocha.suite.emit(
 			constants.EVENT_FILE_POST_REQUIRE,
@@ -674,7 +636,31 @@ export async function run(moduleID, opts = {}, deps = {}) {
 			report.uncaught = uncaught;
 		}
 
-		report.filtered = countFiltered(mocha.suite, mocha.options.grep);
+		report.filtered = ((suite, grep) => {
+	if (!(grep instanceof RegExp)) {
+		return 0;
+	}
+
+	let filtered = 0;
+
+	const visit = (current) => {
+		for (const test of current.tests ?? []) {
+			grep.lastIndex = 0;
+
+			if (!grep.test(test.fullTitle())) {
+				filtered += 1;
+			}
+		}
+
+		for (const child of current.suites ?? []) {
+			visit(child);
+		}
+	};
+
+	visit(suite);
+
+	return filtered;
+})(mocha.suite, mocha.options.grep);
 
 		report.state = report.failed > 0 ? "failed" : "passed";
 

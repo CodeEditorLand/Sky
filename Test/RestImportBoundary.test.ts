@@ -127,11 +127,9 @@ describe("Sky browser bridge Rest import boundary", () => {
 
 			"Source/Function/Sky/Bridge/InstallTaskService.ts",
 		]) {
-			const Code = StripComments(
+			expect(StripComments(
 				fs.readFileSync(path.join(Root, RelativeFile), "utf8"),
-			);
-
-			expect(Code, RelativeFile).not.toContain(RestPrefix);
+			), RelativeFile).not.toContain(RestPrefix);
 		}
 	});
 });

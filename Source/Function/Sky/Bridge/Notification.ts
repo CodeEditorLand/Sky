@@ -147,9 +147,7 @@ export const NormalizeNotificationSource = (
 	Value: unknown,
 ): NotificationSource | undefined => {
 	if (typeof Value === "string") {
-		const Text = Value.trim();
-
-		return Text || undefined;
+		return Value.trim() || undefined;
 	}
 
 	if (!Value || typeof Value !== "object") return undefined;
@@ -347,17 +345,14 @@ export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
 		NestedOptions?.["useCustom"] ??
 		(IsRequest ? false : (Inner["useCustom"] ?? false));
 
-	const RawNotificationID =
-		OptionsRecord["notificationId"] ??
+	const NotificationID = TrimmedText(OptionsRecord["notificationId"] ??
 		OptionsRecord["NotificationID"] ??
 		OptionsRecord["NotificationId"] ??
 		NestedOptions?.["notificationId"] ??
 		NestedOptions?.["notificationID"] ??
 		(IsRequest
 			? undefined
-			: (Inner["notificationId"] ?? Inner["NotificationID"]));
-
-	const NotificationID = TrimmedText(RawNotificationID) || undefined;
+			: (Inner["notificationId"] ?? Inner["NotificationID"]))) || undefined;
 
 	// Ext-host `MainThreadMessageOptions.source` is `{ identifier, label }`;
 	// the workbench `INotification.source` accepts a string or `{ id, label }`.
@@ -511,12 +506,9 @@ export const PromptNotificationDialog = (
 		if (Options.OnResult || Options.OnError) {
 			Result.then(
 				(Value: any) => {
-					const Selected =
-						Value && typeof Value === "object"
+					Options.OnResult?.(Value && typeof Value === "object"
 							? Value.result
-							: Value;
-
-					Options.OnResult?.(Selected);
+							: Value);
 				},
 
 				() => {
@@ -907,13 +899,11 @@ export const DispatchNotificationShow = (Raw: unknown): void => {
 				})
 			: undefined;
 
-	const Result = NotifyWorkbench(Message, {
+	if (!NotifyWorkbench(Message, {
 		Actions,
 
 		PassiveFlags: true,
-	});
-
-	if (!Result.Handled) {
+	}).Handled) {
 		ShowFallbackToast(
 			Message,
 
@@ -1026,7 +1016,7 @@ export const DispatchMessageRequest = (
 			run: () => Action.title,
 		}));
 
-		const Handled = PromptNotificationDialog(Message, {
+		if (PromptNotificationDialog(Message, {
 			Buttons,
 
 			CancelButton: Close
@@ -1050,9 +1040,7 @@ export const DispatchMessageRequest = (
 					typeof Selected === "string" ? Selected : null,
 				);
 			},
-		});
-
-		if (Handled) return;
+		})) return;
 	}
 
 	if (Actions.length === 0) {

@@ -1304,10 +1304,7 @@ describe("document symbol outline readiness", () => {
 			Invoke,
 		});
 
-		const SymbolsProvider =
-			Registries["documentSymbolProvider"]!.register.mock.calls[0]![1];
-
-		const Result = await SymbolsProvider.provideDocumentSymbols(
+		const Result = await Registries["documentSymbolProvider"]!.register.mock.calls[0]![1].provideDocumentSymbols(
 			{ uri: { toString: () => "file:///style.css" } },
 
 			TokenOf(),
@@ -1349,10 +1346,7 @@ describe("document symbol outline readiness", () => {
 			Invoke,
 		});
 
-		const SymbolsProvider =
-			Registries["documentSymbolProvider"]!.register.mock.calls[0]![1];
-
-		const Result = await SymbolsProvider.provideDocumentSymbols(
+		const Result = await Registries["documentSymbolProvider"]!.register.mock.calls[0]![1].provideDocumentSymbols(
 			{ uri: { toString: () => "file:///style.css" } },
 
 			Token,

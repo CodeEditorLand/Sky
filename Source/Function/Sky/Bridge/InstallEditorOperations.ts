@@ -711,9 +711,7 @@ export default async (Dependencies: {
 
 				if (typeof Ed.executeEdits !== "function") continue;
 
-				const Result = Ed.executeEdits("extension-host", Operations);
-
-				if (Result !== false) {
+				if (Ed.executeEdits("extension-host", Operations) !== false) {
 					Applied = true;
 
 					break;
@@ -914,7 +912,7 @@ export default async (Dependencies: {
 
 					if (!Ed) return;
 
-					const D = Ed.onDidChangeCursorSelection?.((E: any) => {
+					KeepDisposable(Ed.onDidChangeCursorSelection?.((E: any) => {
 						try {
 							const URI = Ed.getModel?.()?.uri?.toString?.();
 
@@ -937,9 +935,7 @@ export default async (Dependencies: {
 								],
 							}).catch(() => {});
 						} catch {}
-					});
-
-					KeepDisposable(D);
+					}));
 
 					// Scroll / visible-ranges change. Monaco's
 					// `onDidScrollChange` fires per frame while the user

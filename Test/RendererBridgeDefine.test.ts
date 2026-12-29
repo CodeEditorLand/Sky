@@ -165,9 +165,7 @@ describe("baked renderer bridge kind", () => {
 
 		expect(Baked).toContain("return SelectRendererBridge();");
 
-		const Runtime = Read("Function/SelectRendererBridge.ts");
-
-		expect(Runtime).toContain(
+		expect(Read("Function/SelectRendererBridge.ts")).toContain(
 			"RendererBridgeKindOf(SelectTransport(SelectedRoute))",
 		);
 

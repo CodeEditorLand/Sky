@@ -119,14 +119,11 @@ export default async ({
 						);
 					}
 
-					const Result =
-						await Delegate.$computeFullSyntaxHighlighting(
+					await ResolveUIRequest(RequestIdentifier, await Delegate.$computeFullSyntaxHighlighting(
 							Source,
 
 							LanguageID,
-						);
-
-					await ResolveUIRequest(RequestIdentifier, Result);
+						));
 				} catch (Failure) {
 					await ResolveUIRequest(
 						RequestIdentifier,

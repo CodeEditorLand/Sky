@@ -219,9 +219,7 @@ describe("AccessibilityParity", () => {
 		const List = {
 			children: [Button, Footer, Existing],
 			insertBefore(Item: FakeElement, Before: FakeElement) {
-				const Index = this.children.indexOf(Before);
-
-				this.children.splice(Index, 0, Item);
+				this.children.splice(this.children.indexOf(Before), 0, Item);
 
 				Item.parentElement = this as unknown as FakeElement;
 			},
@@ -374,13 +372,11 @@ describe("AccessibilityParity", () => {
 
 		ActionFocused = false;
 
-		const Doc = { activeElement: Tab };
-
 		expect(
 			HandleAccessibilityKeyDown(
 				Event as unknown as KeyboardEvent,
 
-				Doc as unknown as Document,
+				({ activeElement: Tab }) as unknown as Document,
 			),
 		).toBe(true);
 
@@ -446,22 +442,18 @@ describe("AccessibilityParity", () => {
 
 		Actions.querySelectorAll = () => [Action];
 
-		const Event = {
+		expect(
+			HandleAccessibilityKeyDown(
+				({
 			altKey: false,
 			ctrlKey: false,
 			key: "Tab",
 			metaKey: false,
 			preventDefault: () => {},
 			shiftKey: true,
-		};
+		}) as unknown as KeyboardEvent,
 
-		const Doc = { activeElement: CreateTab(["tab", "active"]) };
-
-		expect(
-			HandleAccessibilityKeyDown(
-				Event as unknown as KeyboardEvent,
-
-				Doc as unknown as Document,
+				({ activeElement: CreateTab(["tab", "active"]) }) as unknown as Document,
 			),
 		).toBe(false);
 

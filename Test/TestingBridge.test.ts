@@ -166,9 +166,7 @@ const Invoke = vi.fn((Command: string, Args: any) => {
 	Calls.push({ Args, Command });
 
 	if (Command === "MountainIPCInvoke" && Args?.method === "cocoon:request") {
-		const Method = Args.params?.[0];
-
-		if (Method === "test.poll") {
+		if (Args.params?.[0] === "test.poll") {
 			return new Promise((Resolve) => {
 				PendingPolls.push(Resolve);
 			});

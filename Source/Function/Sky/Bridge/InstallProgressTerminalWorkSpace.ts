@@ -3155,9 +3155,7 @@ export default async (Dependencies: {
 		ScheduleTerminalProviderRefresh();
 
 		try {
-			const ProfileSvc = ReadCelService(CelServiceKey.TerminalProfile);
-
-			ProfileSvc?.onDidChangeAvailableProfiles?.(() => {
+			ReadCelService(CelServiceKey.TerminalProfile)?.onDidChangeAvailableProfiles?.(() => {
 				ScheduleTerminalProviderRefresh();
 			});
 		} catch {

@@ -57,8 +57,6 @@ interface PendingChatRequest {
 	sessionResource: any;
 }
 
-const SNAPSHOT_METHOD = "sky:chat:agents";
-
 /** Unwraps a possible `{ value }` reverse-request envelope. */
 const UnwrapReply = (Raw: any): any => {
 	if (
@@ -241,7 +239,7 @@ export default async (Dependencies: {
 
 		Token?: CancellationTokenLike,
 	): Promise<T> => {
-		const Reply = await RequestWithCorrelation<T>(
+		return UnwrapReply(await RequestWithCorrelation<T>(
 			Invoke,
 
 			Channel.CocoonRequest,
@@ -249,9 +247,7 @@ export default async (Dependencies: {
 			[Method, Payload],
 
 			Token ? { Token } : {},
-		);
-
-		return UnwrapReply(Reply);
+		));
 	};
 
 	/** Maps renderer history entries onto the ext-host DTO shape. */
@@ -374,7 +370,7 @@ export default async (Dependencies: {
 			PendingRequests.set(RequestID, Pending);
 
 			try {
-				const Reply = await SendRequest<any>(
+				return ResultOf(await SendRequest<any>(
 					"ExtHostChatAgents2$invokeAgent",
 
 					{
@@ -386,9 +382,7 @@ export default async (Dependencies: {
 					},
 
 					Token,
-				);
-
-				return ResultOf(Reply);
+				));
 			} catch (Failure: any) {
 				if (
 					Failure instanceof CancelledError ||
@@ -716,9 +710,7 @@ export default async (Dependencies: {
 
 	/** Applies one `sky://chat/agent-updated` payload. */
 	const ApplyUpdated = (Payload: any): void => {
-		const Handle = String(Payload?.handle ?? "");
-
-		const Record = Agents.get(Handle);
+		const Record = Agents.get(String(Payload?.handle ?? ""));
 
 		if (!Record) return;
 
@@ -864,9 +856,7 @@ export default async (Dependencies: {
 		}
 
 		try {
-			const Session = ChatService.getSession(Pending.sessionResource);
-
-			const Response = Session?.getRequests?.()?.find(
+			const Response = ChatService.getSession(Pending.sessionResource)?.getRequests?.()?.find(
 				(Entry: any) => Entry?.id === RequestID,
 			)?.response;
 
@@ -904,7 +894,7 @@ export default async (Dependencies: {
 		try {
 			const Reply = UnwrapReply(
 				await Invoke("MountainIPCInvoke", {
-					method: SNAPSHOT_METHOD,
+					method: "sky:chat:agents",
 					params: [],
 				}),
 			);

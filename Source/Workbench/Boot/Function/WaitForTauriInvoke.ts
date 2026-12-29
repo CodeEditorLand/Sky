@@ -42,9 +42,7 @@ export default async (
 	while (!Call) {
 		if (Clock.Uptime() - Start >= TimeoutMs) break;
 
-		const Slept = await Sleep(Clock, IntervalMs);
-
-		if (Slept !== "Elapsed") break;
+		if ((await Sleep(Clock, IntervalMs)) !== "Elapsed") break;
 
 		Call = TauriInvoke();
 	}

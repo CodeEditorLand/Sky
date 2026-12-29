@@ -144,10 +144,7 @@ const Shapes = [
 
 /** Read the generated MainThreadProtocol method-row object. */
 const ParseProtocolObjects = (): Record<string, any> => {
-	const Declaration =
-		"export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>> = ";
-
-	const Start = ProtocolText.indexOf(Declaration);
+	const Start = ProtocolText.indexOf("export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>> = ");
 
 	expect(Start).toBeGreaterThanOrEqual(0);
 
@@ -381,7 +378,7 @@ describe("Sky bridge adapter generation", () => {
 			"InstallLanguageFeatures.ts",
 		);
 
-		const Block = Installer.slice(
+		const HandKeys = [...Installer.slice(
 			Installer.indexOf("const Providers: Array<"),
 
 			Installer.indexOf(
@@ -389,9 +386,7 @@ describe("Sky bridge adapter generation", () => {
 
 				Installer.indexOf("const Providers: Array<"),
 			),
-		);
-
-		const HandKeys = [...Block.matchAll(/^\t\t\t"([A-Za-z]+)",?$/gm)].map(
+		).matchAll(/^\t\t\t"([A-Za-z]+)",?$/gm)].map(
 			(Match) => Match[1],
 		);
 
@@ -559,7 +554,7 @@ describe("Sky bridge adapter generation", () => {
 	});
 
 	it("is wired into Maintain codegen and consumed by the migrated installers", () => {
-		const Generator = Read(
+		expect(Read(
 			"Element",
 
 			"Maintain",
@@ -571,11 +566,9 @@ describe("Sky bridge adapter generation", () => {
 			"Codegen",
 
 			"Generator.rs",
-		);
+		)).toContain("pub mod SkyBridgeAdapters;");
 
-		expect(Generator).toContain("pub mod SkyBridgeAdapters;");
-
-		const Verb = Read(
+		expect(Read(
 			"Element",
 
 			"Maintain",
@@ -589,11 +582,9 @@ describe("Sky bridge adapter generation", () => {
 			"Engine",
 
 			"Verb.rs",
-		);
+		)).toContain('name = "SkyBridgeAdapters"');
 
-		expect(Verb).toContain('name = "SkyBridgeAdapters"');
-
-		const Run = Read(
+		expect(Read(
 			"Element",
 
 			"Maintain",
@@ -607,9 +598,7 @@ describe("Sky bridge adapter generation", () => {
 			"Engine",
 
 			"Run.rs",
-		);
-
-		expect(Run).toContain("Registry::Find_Codegen");
+		)).toContain("Registry::Find_Codegen");
 
 		const Registry = Read(
 			"Element",
@@ -631,7 +620,7 @@ describe("Sky bridge adapter generation", () => {
 			"crate::Codegen::Generator::SkyBridgeAdapters::Fn(Root, DryRun)",
 		);
 
-		const Operations = Read(
+		expect(Read(
 			"Element",
 
 			"Maintain",
@@ -647,9 +636,7 @@ describe("Sky bridge adapter generation", () => {
 			"All",
 
 			"Operations.rs",
-		);
-
-		expect(Operations).toContain(
+		)).toContain(
 			'("SkyBridgeAdapters", Verb::Enum::SkyBridgeAdapters)',
 		);
 

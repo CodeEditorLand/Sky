@@ -1399,14 +1399,12 @@ export default async (_Dependencies?: {
 
 	if (TryInstall()) return;
 
-	const RetryQueue = CreateKeyedRetryQueue<boolean>({
+	CreateKeyedRetryQueue<boolean>({
 		MaxRetries: 20,
 
 		RetryMs: ResolveOperationClass("Bridge.ServiceReadiness.Retry")
 			.RetryMilliseconds,
 
 		TryApply: () => TryInstall(),
-	});
-
-	RetryQueue.Set("task-service-bootstrap", true);
+	}).Set("task-service-bootstrap", true);
 };

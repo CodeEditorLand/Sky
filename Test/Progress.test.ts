@@ -138,9 +138,7 @@ describe("Sky native progress helper", () => {
 	it("resolves a native progress task when its cancel callback runs", async () => {
 		const { OnDidCancel, Task } = CreateDeferredProgressService();
 
-		const Progress = CreateProgress();
-
-		Progress.Show("p-cancel", "Cancel me", true);
+		CreateProgress().Show("p-cancel", "Cancel me", true);
 
 		let Settled = false;
 

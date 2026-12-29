@@ -1262,12 +1262,10 @@ export default defineConfig({
 									if (!/url\(\s*["']?\.{1,2}\//.test(CSS))
 										continue;
 
-									const FileName = Each.fileName
+									const BaseName = Each.fileName
 										.replace(/\\/g, "/")
 										.split("/")
-										.pop()!;
-
-									const BaseName = FileName.replace(
+										.pop()!.replace(
 										/\.[A-Za-z0-9_-]{8}\.css$/,
 
 										".css",

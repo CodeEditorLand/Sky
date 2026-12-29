@@ -1484,11 +1484,9 @@ export default async (Dependencies: {
 					};
 
 					Picker.onDidAccept(() => {
-						const Sel = Picker.canSelectMany
+						Resolve(Picker.canSelectMany
 							? Picker.selectedItems
-							: (Picker.selectedItems[0] ?? null);
-
-						Resolve(Sel);
+							: (Picker.selectedItems[0] ?? null));
 					});
 
 					Picker.onDidHide(() => Resolve(null));
@@ -1517,11 +1515,9 @@ export default async (Dependencies: {
 						)
 					: [];
 
-				const Fallback = Options?.canPickMany
+				void ResolveUIRequest(RequestIdentifier, Options?.canPickMany
 					? PickedLabels
-					: (PickedLabels[0] ?? null);
-
-				void ResolveUIRequest(RequestIdentifier, Fallback);
+					: (PickedLabels[0] ?? null));
 			}, 30_000);
 
 			document.addEventListener(

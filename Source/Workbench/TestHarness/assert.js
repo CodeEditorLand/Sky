@@ -185,15 +185,21 @@ assert.AssertionError = function AssertionError(options) {
 
 		this.generatedMessage = false;
 	} else {
-		this.message = getMessage(this);
+		this.message = ((self) => {
+	return (
+		truncate(JSON.stringify(self.actual, replacer), 128) +
+		" " +
+		self.operator +
+		" " +
+		truncate(JSON.stringify(self.expected, replacer), 128)
+	);
+})(this);
 
 		this.generatedMessage = true;
 	}
 
-	const stackStartFunction = options.stackStartFunction || fail;
-
 	if (Error.captureStackTrace) {
-		Error.captureStackTrace(this, stackStartFunction);
+		Error.captureStackTrace(this, options.stackStartFunction || fail);
 	} else {
 		// try to throw an error now, and from the stack property
 		// work out the line that called in to assert.js.
@@ -228,16 +234,6 @@ function truncate(s, n) {
 	} else {
 		return s;
 	}
-}
-
-function getMessage(self) {
-	return (
-		truncate(JSON.stringify(self.actual, replacer), 128) +
-		" " +
-		self.operator +
-		" " +
-		truncate(JSON.stringify(self.expected, replacer), 128)
-	);
 }
 
 // At present only the three keys mentioned above are used and

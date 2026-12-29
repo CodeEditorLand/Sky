@@ -36,8 +36,6 @@ type AccessibilityDependencies = {
 	RegisterCleanup?: (Cleanup: () => void) => void;
 };
 
-const ProgressAccessibleName = "Walkthrough progress";
-
 const AllowedListChildTags = new Set(["LI", "SCRIPT", "TEMPLATE"]);
 
 /** Move progressbar semantics onto the element that carries the ARIA values. */
@@ -61,7 +59,7 @@ export const PatchProgressBar = (Element: HTMLElement): void => {
 	}
 
 	if (!Inner.getAttribute("aria-label")) {
-		Inner.setAttribute("aria-label", ProgressAccessibleName);
+		Inner.setAttribute("aria-label", "Walkthrough progress");
 	}
 
 	if (!Inner.hasAttribute("aria-valuemin")) {
@@ -97,9 +95,7 @@ export const ApplyProgressBarSemantics = (Root: ParentNode): void => {
 /** Wrap non-list-item children of one getting-started list in `li`. */
 export const WrapListItems = (List: HTMLElement, Doc: Document): void => {
 	for (const Child of Array.from(List.children)) {
-		const Tag = Child.tagName.toUpperCase();
-
-		if (AllowedListChildTags.has(Tag)) continue;
+		if (AllowedListChildTags.has(Child.tagName.toUpperCase())) continue;
 
 		const Item = Doc.createElement("li");
 
@@ -242,7 +238,7 @@ const InstallAccessibility = async ({
 		Doc.querySelector<HTMLElement>(".monaco-workbench") ??
 		Doc.documentElement;
 
-	const ApplyAll = (): void => {
+	((): void => {
 		const Root = ResolveRoot();
 
 		ApplyProgressBarSemantics(Root);
@@ -250,9 +246,7 @@ const InstallAccessibility = async ({
 		ApplyGettingStartedListMarkup(Root, Doc);
 
 		StripTabActionTabIndex(Root, Doc);
-	};
-
-	ApplyAll();
+	})();
 
 	const Observer =
 		typeof MutationObserver === "undefined"

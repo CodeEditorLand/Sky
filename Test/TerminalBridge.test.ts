@@ -400,9 +400,7 @@ describe("progress/terminal bridge behavior", () => {
 
 		let Settled = false;
 
-		const TaskPromise = Task()!({ report: vi.fn() });
-
-		void TaskPromise.then(() => {
+		void Task()!({ report: vi.fn() }).then(() => {
 			Settled = true;
 		});
 

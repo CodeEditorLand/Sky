@@ -83,12 +83,9 @@ const LocalAddressOf = (Raw: any): string | undefined => {
 		const Port = Number(Raw.port);
 
 		if (Number.isFinite(Port) && Port > 0) {
-			const Host =
-				typeof Raw.host === "string" && Raw.host.length > 0
+			return `${typeof Raw.host === "string" && Raw.host.length > 0
 					? Raw.host
-					: "127.0.0.1";
-
-			return `${Host}:${Port}`;
+					: "127.0.0.1"}:${Port}`;
 		}
 	}
 

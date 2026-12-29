@@ -72,15 +72,13 @@ describe("shared Origin provenance helper", () => {
 
 		expect(ReadOrigin({ Origin: "bogus" })).toBeUndefined();
 
-		const Envelope = CreateOriginEnvelope(
+		expect(CreateOriginEnvelope(
 			Origin.ExtHost,
 
 			"req-1",
 
 			{ id: "x" },
-		);
-
-		expect(Envelope).toEqual({
+		)).toEqual({
 			Origin: "extHost",
 			Payload: { id: "x" },
 			RequestIdentifier: "req-1",

@@ -348,10 +348,9 @@ await check("include_tests emits per-test outcomes", async () => {
 		report.tests.filter((each) => each.state === "pending").length,
 		2,
 	);
-	const failingReport = await runFixture(failing.id, {
+	const failedEntry = (await runFixture(failing.id, {
 		include_tests: true,
-	});
-	const failedEntry = failingReport.tests.find(
+	})).tests.find(
 		(each) => each.state === "failed",
 	);
 	assert.ok(failedEntry);
@@ -674,8 +673,7 @@ await check(
 				`${name} is not a runtime dependency`,
 			);
 		}
-		const scripts = JSON.stringify(root.scripts ?? {});
-		assert.equal(/TestHarness|land-test/i.test(scripts), false);
+		assert.equal(/TestHarness|land-test/i.test(JSON.stringify(root.scripts ?? {})), false);
 		for (const hook of [
 			"prepare",
 			"prepublishOnly",
@@ -747,10 +745,9 @@ await check(
 			fs.readFileSync(path.join(sky, ".npmignore"), "utf8"),
 			/^Source\/$/m,
 		);
-		const tsconfig = JSON.parse(
+		assert.equal(JSON.parse(
 			fs.readFileSync(path.join(sky, "tsconfig.json"), "utf8"),
-		);
-		assert.equal(tsconfig.compilerOptions?.checkJs, false);
+		).compilerOptions?.checkJs, false);
 	},
 );
 
@@ -768,8 +765,7 @@ await check(
 					}
 					walk(full);
 				} else if (/\.(?:ts|tsx|js|mjs|astro|json)$/.test(entry.name)) {
-					const text = fs.readFileSync(full, "utf8");
-					if (/TestHarness|land-test|vendor\/mocha/.test(text)) {
+					if (/TestHarness|land-test|vendor\/mocha/.test(fs.readFileSync(full, "utf8"))) {
 						hits.push(path.relative(sky, full));
 					}
 				}
@@ -797,8 +793,7 @@ await check(
 		assert.ok(HARNESS_FILES.includes("vendor/sinon-test-es.js"));
 		assert.equal(HARNESS_FILES.includes("selftest.mjs"), false);
 		assert.equal(HARNESS_FILES.includes("README.md"), false);
-		const missing = missingHarnessFiles(path.join(tmp, "vs"));
-		assert.equal(missing.length, HARNESS_FILES.length);
+		assert.equal(missingHarnessFiles(path.join(tmp, "vs")).length, HARNESS_FILES.length);
 	},
 );
 

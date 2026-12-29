@@ -4,7 +4,7 @@
  * @module Function/Debug/Value/Host
  */
 
-import { ReadHost } from "@codeeditorland/common/Generated/EnvironmentRegistry.js";
+import { ReadHost } from "@codeeditorland/common/Generated/EnvironmentRegistry/OS.js";
 
 import On from "../../Shared/Value/On.js";
 

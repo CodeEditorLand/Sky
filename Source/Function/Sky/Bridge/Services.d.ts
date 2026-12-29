@@ -258,7 +258,7 @@ interface CelQuickDiffRegistration {
 	/** Unregister the provider; absent on a host that returns a bare handle. */
 	dispose?: () => void;
 }
-/** The quick-diff provider shape the stock `MainThreadQuickDiff` owns; retained for typed service declarations. */
+/** The quick-diff provider shape registered with `IQuickDiffService`. */
 interface CelQuickDiffProviderRegistration {
 	id: string;
 	label: string;

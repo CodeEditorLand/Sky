@@ -2457,6 +2457,7 @@ export default async (Dependencies: {
 			try {
 				ReadCelService(CelServiceKey.Output)
 					?.getChannel?.(Channel)
+
 					?.append?.(Text);
 			} catch {
 				/* swallow - never throw out of an append; the in-memory
@@ -2487,6 +2488,7 @@ export default async (Dependencies: {
 			try {
 				ReadCelService(CelServiceKey.Output)
 					?.getChannel?.(Channel)
+
 					?.clear?.();
 			} catch {
 				/* swallow */
@@ -2513,6 +2515,7 @@ export default async (Dependencies: {
 			try {
 				ReadCelService(CelServiceKey.Output)
 					?.getChannel?.(Channel)
+
 					?.replace?.(Text);
 			} catch {
 				/* swallow */
@@ -2580,6 +2583,7 @@ export default async (Dependencies: {
 			try {
 				ReadCelService(CelServiceKey.Output)
 					?.getChannel?.(Channel)
+
 					?.dispose?.();
 			} catch {
 				/* swallow - channel may already be disposed */

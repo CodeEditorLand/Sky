@@ -1877,9 +1877,13 @@ export default async (Dependencies: {
 
 		PendingOutputRetries.set(ID, Retries + 1);
 
-		ScheduleTimeout(SystemClock, () => {
-			if (!FlushPendingOutput(ID)) SchedulePendingOutputFlush(ID);
-		}, 50);
+		ScheduleTimeout(
+			SystemClock,
+			() => {
+				if (!FlushPendingOutput(ID)) SchedulePendingOutputFlush(ID);
+			},
+			50,
+		);
 	};
 
 	/** Buffers one custom-PTY output chunk and flushes as soon as `xterm.raw` accepts it. */
@@ -2166,13 +2170,17 @@ export default async (Dependencies: {
 				// The ext host's Pseudoterminal.open already ran from Mountain's
 				// `$startExtensionTerminal`; report readiness so the workbench
 				// process manager leaves the Launching state.
-				ScheduleTimeout(SystemClock, () => {
-					OnProcessReady.Fire({
-						cwd: "",
-						pid: 0,
-						windowsPty: undefined,
-					});
-				}, 0);
+				ScheduleTimeout(
+					SystemClock,
+					() => {
+						OnProcessReady.Fire({
+							cwd: "",
+							pid: 0,
+							windowsPty: undefined,
+						});
+					},
+					0,
+				);
 
 				return undefined;
 			},

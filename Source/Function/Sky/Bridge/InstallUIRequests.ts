@@ -1504,27 +1504,31 @@ export default async (Dependencies: {
 			// CustomEvent path when IQuickInputService is unavailable.
 			Relay("cel:quickpick:show", { Items, Options, RequestIdentifier });
 
-			const FallbackTimer = ScheduleTimeout(SystemClock, () => {
-				const PickedLabels = Array.isArray(Items)
-					? Items.filter(
-							(Item) =>
-								!!(Item as { picked?: unknown } | undefined)
-									?.picked,
-						).map(
-							(Item) =>
-								(Item as { label?: unknown } | undefined)
-									?.label ?? null,
-						)
-					: [];
+			const FallbackTimer = ScheduleTimeout(
+				SystemClock,
+				() => {
+					const PickedLabels = Array.isArray(Items)
+						? Items.filter(
+								(Item) =>
+									!!(Item as { picked?: unknown } | undefined)
+										?.picked,
+							).map(
+								(Item) =>
+									(Item as { label?: unknown } | undefined)
+										?.label ?? null,
+							)
+						: [];
 
-				void ResolveUIRequest(
-					RequestIdentifier,
+					void ResolveUIRequest(
+						RequestIdentifier,
 
-					Options?.canPickMany
-						? PickedLabels
-						: (PickedLabels[0] ?? null),
-				);
-			}, 30_000);
+						Options?.canPickMany
+							? PickedLabels
+							: (PickedLabels[0] ?? null),
+					);
+				},
+				30_000,
+			);
 
 			document.addEventListener(
 				"cel:quickpick:resolve",

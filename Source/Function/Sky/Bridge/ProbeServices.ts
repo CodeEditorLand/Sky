@@ -180,48 +180,52 @@ export default (GetServices: () => Record<string, unknown> | null): void => {
 			},
 		);
 
-		ScheduleTimeout(SystemClock, () => {
-			try {
-				const Snapshot = (S as any)?.ViewRegistrySnapshot?.();
+		ScheduleTimeout(
+			SystemClock,
+			() => {
+				try {
+					const Snapshot = (S as any)?.ViewRegistrySnapshot?.();
 
-				if (!Snapshot) {
+					if (!Snapshot) {
+						RecordDiagnostic(
+							DiagnosticEvent.BridgeServiceCallFailed,
+
+							"snapshot accessor missing on __CEL_SERVICES__",
+
+							{
+								Source: "ProbeServices.ts:144",
+								Tag: "view-registry",
+							},
+						);
+
+						return;
+					}
+
 					RecordDiagnostic(
 						DiagnosticEvent.BridgeServiceCallFailed,
 
-						"snapshot accessor missing on __CEL_SERVICES__",
+						`containers=${Snapshot.containers} views=${Snapshot.views} containerSample=${(Snapshot.containerSample ?? []).join(",")} viewSample=${(Snapshot.viewSample ?? []).join(",")}`,
 
 						{
-							Source: "ProbeServices.ts:144",
+							Source: "ProbeServices.ts:153",
 							Tag: "view-registry",
 						},
 					);
+				} catch (Error) {
+					RecordDiagnostic(
+						DiagnosticEvent.BridgeServiceCallFailed,
 
-					return;
+						`probe failed: ${(Error as Error)?.message ?? String(Error)}`,
+
+						{
+							Source: "ProbeServices.ts:159",
+							Tag: "view-registry",
+						},
+					);
 				}
-
-				RecordDiagnostic(
-					DiagnosticEvent.BridgeServiceCallFailed,
-
-					`containers=${Snapshot.containers} views=${Snapshot.views} containerSample=${(Snapshot.containerSample ?? []).join(",")} viewSample=${(Snapshot.viewSample ?? []).join(",")}`,
-
-					{
-						Source: "ProbeServices.ts:153",
-						Tag: "view-registry",
-					},
-				);
-			} catch (Error) {
-				RecordDiagnostic(
-					DiagnosticEvent.BridgeServiceCallFailed,
-
-					`probe failed: ${(Error as Error)?.message ?? String(Error)}`,
-
-					{
-						Source: "ProbeServices.ts:159",
-						Tag: "view-registry",
-					},
-				);
-			}
-		}, 5000);
+			},
+			5000,
+		);
 	};
 
 	if (typeof window !== "undefined") {

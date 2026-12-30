@@ -440,6 +440,8 @@ describe("Sky RendererBridge", () => {
 
 				GapTotal: 2,
 
+				GeneratedGap: "none",
+
 				Method: "cocoon:request",
 
 				Priority: "Normal",
@@ -449,8 +451,6 @@ describe("Sky RendererBridge", () => {
 				Requested: "Native",
 
 				Route: "Unavailable",
-
-				GeneratedGap: "none",
 
 				_tag: "CoverageUnavailableError",
 

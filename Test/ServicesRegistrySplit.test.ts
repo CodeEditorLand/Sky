@@ -58,9 +58,7 @@ describe("Services registry split layout", () => {
 			),
 		).toBe(Bag.Notification);
 
-		expect(
-			ServicesRegistry.ReadCelService(undefined, Bag),
-		).toBe(Bag);
+		expect(ServicesRegistry.ReadCelService(undefined, Bag)).toBe(Bag);
 	});
 
 	it("keeps the service row table and lookup in Services.Table.ts", () => {
@@ -74,7 +72,8 @@ describe("Services registry split layout", () => {
 			),
 		).toEqual(
 			ServicesTable.CelServiceRegistry.find(
-				(Each) => Each.Key === ServicesRegistry.CelServiceKey.Notification,
+				(Each) =>
+					Each.Key === ServicesRegistry.CelServiceKey.Notification,
 			),
 		);
 
@@ -86,12 +85,19 @@ describe("Services registry split layout", () => {
 	it("imports only the compact registry from startup entries", () => {
 		const Installer = Read(
 			"Element",
+
 			"Sky",
+
 			"Source",
+
 			"Function",
+
 			"Sky",
+
 			"Bridge",
+
 			"Function",
+
 			"InstallSkyBridge.ts",
 		);
 
@@ -101,11 +107,17 @@ describe("Services registry split layout", () => {
 
 		const Entry = Read(
 			"Element",
+
 			"Sky",
+
 			"Source",
+
 			"Workbench",
+
 			"Bundled",
+
 			"Electron",
+
 			"Entry.ts",
 		);
 

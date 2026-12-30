@@ -38,13 +38,20 @@ describe("Sky FeatureCore defines projection", () => {
 		const Source = fs.readFileSync(
 			path.join(
 				LandRoot,
+
 				"Element",
+
 				"Sky",
+
 				"Source",
+
 				"Generated",
+
 				"FeatureCore",
+
 				"Defines.ts",
 			),
+
 			"utf8",
 		);
 
@@ -70,7 +77,9 @@ describe("Sky FeatureCore defines projection", () => {
 
 		expect(Defines.IsCapabilityName).toBe(Capability.IsCapabilityName);
 
-		expect(Defines.CapabilityDefaultOf).toBe(Capability.CapabilityDefaultOf);
+		expect(Defines.CapabilityDefaultOf).toBe(
+			Capability.CapabilityDefaultOf,
+		);
 
 		expect(Defines.CapabilityValuesOf).toBe(Capability.CapabilityValuesOf);
 

@@ -144,12 +144,16 @@ import TelemetryBridge from "./TelemetryBridge.astro";
 			// start. Delayed so Mountain sees a monotonic 3 → 4
 			// progression even if both invokes enqueue near-
 			// simultaneously.
-			ScheduleTimeout(SystemClock, () => {
-				Advance(4).then((Succeeded) => {
-					if (Succeeded)
-						Mark(TelemetryEvents.MarkMountainPhaseEventually);
-				});
-			}, 1500);
+			ScheduleTimeout(
+				SystemClock,
+				() => {
+					Advance(4).then((Succeeded) => {
+						if (Succeeded)
+							Mark(TelemetryEvents.MarkMountainPhaseEventually);
+					});
+				},
+				1500,
+			);
 		}
 	</script>
 

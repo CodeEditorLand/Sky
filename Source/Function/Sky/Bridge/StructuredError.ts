@@ -99,6 +99,8 @@ const ParseCoverage = (Message: string): StructuredCoverageReport | null => {
 
 		GapTotal: Number.parseInt(Groups["GapTotal"] ?? "0", 10),
 
+		GeneratedGap: Groups["GeneratedGap"] ?? "",
+
 		Method: Groups["Method"] ?? "",
 
 		Priority: Groups["Priority"] ?? "",
@@ -108,8 +110,6 @@ const ParseCoverage = (Message: string): StructuredCoverageReport | null => {
 		Requested: Groups["Requested"] ?? "",
 
 		Route: Groups["Route"] ?? "",
-
-		GeneratedGap: Groups["GeneratedGap"] ?? "",
 	};
 };
 
@@ -140,6 +140,11 @@ const CoverageFieldsOf = (
 
 		GapTotal: Record["GapTotal"],
 
+		GeneratedGap:
+			typeof Record["GeneratedGap"] === "string"
+				? Record["GeneratedGap"]
+				: "",
+
 		Method: typeof Record["Method"] === "string" ? Record["Method"] : "",
 
 		Priority:
@@ -151,11 +156,6 @@ const CoverageFieldsOf = (
 			typeof Record["Requested"] === "string" ? Record["Requested"] : "",
 
 		Route: Record["Route"],
-
-		GeneratedGap:
-			typeof Record["GeneratedGap"] === "string"
-				? Record["GeneratedGap"]
-				: "",
 	};
 };
 

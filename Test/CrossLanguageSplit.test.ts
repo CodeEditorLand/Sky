@@ -37,21 +37,37 @@ const Read = (...Parts: string[]): string =>
 
 const Families = [
 	"StatusBar",
+
 	"SourceControl",
+
 	"Storage",
+
 	"Terminal",
+
 	"Task",
+
 	"Debug",
+
 	"Notebook",
+
 	"Comments",
+
 	"Webview",
+
 	"Authentication",
+
 	"Telemetry",
+
 	"TreeView",
+
 	"Output",
+
 	"Configuration",
+
 	"Workspace",
+
 	"Chat",
+
 	"Testing",
 ];
 
@@ -117,9 +133,7 @@ describe("CrossLanguage split layout", () => {
 			"CrossLanguage.ts",
 		);
 
-		expect(Barrel).toContain(
-			'export * from "./CrossLanguage/Shared.js";',
-		);
+		expect(Barrel).toContain('export * from "./CrossLanguage/Shared.js";');
 
 		for (const Family of Families) {
 			expect(Barrel).toContain(

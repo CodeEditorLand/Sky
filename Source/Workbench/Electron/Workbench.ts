@@ -41,21 +41,24 @@ try {
 	// Development-only: the `__DEV__` define is `false` in release builds, so
 	// the bundler drops the timers and DOM queries entirely.
 	if (typeof __DEV__ !== "undefined" && __DEV__) {
-		const { ScheduleTimeout, SystemClock } = await import(
-			"@codeeditorland/common/Target/Function/Clock.js"
-		);
+		const { ScheduleTimeout, SystemClock } =
+			await import("@codeeditorland/common/Target/Function/Clock.js");
 
 		const CheckIntervals = [2000, 5000, 10000, 20000];
 
 		for (const Delay of CheckIntervals) {
-			ScheduleTimeout(SystemClock, () => {
-				const HasWorkbench =
-					!!document.querySelector(".monaco-workbench");
+			ScheduleTimeout(
+				SystemClock,
+				() => {
+					const HasWorkbench =
+						!!document.querySelector(".monaco-workbench");
 
-				performance.mark(`land:workbench:check:${Delay}ms`, {
-					detail: { rendered: HasWorkbench },
-				});
-			}, Delay);
+					performance.mark(`land:workbench:check:${Delay}ms`, {
+						detail: { rendered: HasWorkbench },
+					});
+				},
+				Delay,
+			);
 		}
 	}
 } catch {

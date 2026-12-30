@@ -1082,10 +1082,7 @@ export default async (Dependencies: {
 			// ship them incrementally instead; full text is only sent when a delta
 			// cannot be trusted (first flush, empty/oversized delta, invoke error).
 			{
-				const PendingChanges = new Map<
-					string,
-					Debounce<[]>
-				>();
+				const PendingChanges = new Map<string, Debounce<[]>>();
 
 				// Last version id shipped per URI - undo coalescing and no-op
 				// edits leave the version unchanged, so the resend can be skipped.

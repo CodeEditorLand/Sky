@@ -756,34 +756,38 @@ export const ShowToast = (
 
 	document.body.appendChild(Toast);
 
-	ScheduleTimeout(SystemClock, () => {
-		Toast.remove();
+	ScheduleTimeout(
+		SystemClock,
+		() => {
+			Toast.remove();
 
-		// If the toast auto-dismissed without a button click, resolve
-		// with null so Mountain's oneshot doesn't hang for 300 s.
-		if (!ActionTaken) {
-			try {
-				OnAction?.(null);
-			} catch (Failure) {
-				RecordDiagnostic(
-					DiagnosticEvent.BridgeHandlerFailed,
+			// If the toast auto-dismissed without a button click, resolve
+			// with null so Mountain's oneshot doesn't hang for 300 s.
+			if (!ActionTaken) {
+				try {
+					OnAction?.(null);
+				} catch (Failure) {
+					RecordDiagnostic(
+						DiagnosticEvent.BridgeHandlerFailed,
 
-					Failure instanceof Error
-						? Failure.message
-						: String(Failure),
+						Failure instanceof Error
+							? Failure.message
+							: String(Failure),
 
-					{
-						FailureName:
-							Failure instanceof Error
-								? Failure.name
-								: typeof Failure,
+						{
+							FailureName:
+								Failure instanceof Error
+									? Failure.name
+									: typeof Failure,
 
-						Source: "Notification.ts:OnActionAutoDismiss",
-					},
-				);
+							Source: "Notification.ts:OnActionAutoDismiss",
+						},
+					);
+				}
 			}
-		}
-	}, 6000);
+		},
+		6000,
+	);
 };
 
 /** Read the workbench global for the passive toast fallback. */

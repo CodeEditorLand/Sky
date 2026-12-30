@@ -39,20 +39,24 @@ try {
 
 	performance.mark(TelemetryEvents.MarkBrowserProxyWorkbenchLoaded);
 
-	ScheduleTimeout(SystemClock, () => {
-		try {
-			performance.mark(TelemetryEvents.MarkBrowserProxyProxyProbe, {
-				detail: {
-					[TelemetryAttributes.Available]:
-						(window as MountainProxyWindow)[
-							"__MOUNTAIN_PROXY__"
-						] !== undefined,
-				},
-			});
-		} catch {
-			/* probing is best-effort */
-		}
-	}, 2000);
+	ScheduleTimeout(
+		SystemClock,
+		() => {
+			try {
+				performance.mark(TelemetryEvents.MarkBrowserProxyProxyProbe, {
+					detail: {
+						[TelemetryAttributes.Available]:
+							(window as MountainProxyWindow)[
+								"__MOUNTAIN_PROXY__"
+							] !== undefined,
+					},
+				});
+			} catch {
+				/* probing is best-effort */
+			}
+		},
+		2000,
+	);
 } catch (error: unknown) {
 	performance.mark(TelemetryEvents.MarkBrowserProxyWorkbenchError);
 

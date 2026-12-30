@@ -81,6 +81,8 @@ describe("Sky structured bridge errors", () => {
 
 					GapTotal: 2,
 
+					GeneratedGap: "none",
+
 					Method: "cocoon:request",
 
 					Priority: "Normal",
@@ -90,8 +92,6 @@ describe("Sky structured bridge errors", () => {
 					Requested: "Native",
 
 					Route: "Unavailable",
-
-					GeneratedGap: "none",
 
 					_tag: "CoverageUnavailableError",
 
@@ -112,6 +112,8 @@ describe("Sky structured bridge errors", () => {
 
 				GapTotal: 2,
 
+				GeneratedGap: "none",
+
 				Method: "cocoon:request",
 
 				Priority: "Normal",
@@ -121,8 +123,6 @@ describe("Sky structured bridge errors", () => {
 				Requested: "Native",
 
 				Route: "Unavailable",
-
-				GeneratedGap: "none",
 			},
 
 			message: "coverage gap",
@@ -150,6 +150,8 @@ describe("Sky structured bridge errors", () => {
 
 				GapTotal: 2,
 
+				GeneratedGap: "none",
+
 				Method: "file:stat",
 
 				Priority: "Normal",
@@ -159,8 +161,6 @@ describe("Sky structured bridge errors", () => {
 				Requested: "Native",
 
 				Route: "Unavailable",
-
-				GeneratedGap: "none",
 			},
 
 			message:

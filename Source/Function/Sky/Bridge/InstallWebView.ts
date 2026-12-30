@@ -6,27 +6,27 @@
  * ## Contract
  *
  * - Registers handlers for `WebviewCreate`, `WebviewSetHTML`, `WebviewSetTitle`, `WebviewSetIconPath`, `WebviewUpdateView`, `WebviewSetOptions`, `WebviewPostMessage`, `WebviewMessage`, `WebviewRegisterView`, `WebviewUnregisterView`, `WebviewReveal`, `WebviewDispose`, `WebviewRegisterCustomEditor` and `WebviewUnregisterCustomEditor`.
- * - `WebviewCreate` reads `{ handle, viewType, title, options, iconPath, viewColumn, preserveFocus }` or positional `args`, tries `__CEL_SERVICES__.WebviewPanels.openWebview` with origin `webview-panel-${ViewType}`, the payload icon as its fourth argument and `{ group, preserveFocus }` from the payload's 0-based `viewColumn` (`-2` = beside) and `preserveFocus` as its fifth argument, stores `{ input, webview }` in `__CEL_WEBVIEW_VIEWS_BY_HANDLE__`, wires `onMessage` → `cocoon:notify` `webview.message` with the serialized message and base64 `buffers`, `onWillDispose` → `webview.dispose`, active-editor changes → `webview.viewState`, and replays pending HTML; on failure stores a placeholder `{ _isPlaceholder: true, _pendingHTML }` with `html` getter/setter.
+ * - `WebviewCreate` reads `{ handle, viewType, title, options, iconPath, viewColumn, preserveFocus }` or positional `args` and, unless stock `MainThreadWebviewPanels` owns the native extension-host flow, tries `__CEL_SERVICES__.WebviewPanels.openWebview` with origin `webview-panel-${ViewType}`, the payload icon as its fourth argument and `{ group, preserveFocus }` from the payload's 0-based `viewColumn` (`-2` = beside) and `preserveFocus` as its fifth argument, stores `{ input, webview }` in `__CEL_WEBVIEW_VIEWS_BY_HANDLE__`, wires `onMessage` → `cocoon:notify` `webview.message` with the serialized message and base64 `buffers`, `onWillDispose` → `webview.dispose`, active-editor changes → `webview.viewState`, and replays pending HTML; when `openWebview` is unavailable or throws the create descriptor stays pending keyed by handle (no fake webview is parked) and a later set-html/reveal retries materialisation.
  * - `WebviewSetHTML` relays `cel:webview:set-html`, caches HTML by viewId and handle in `__CEL_WEBVIEW_PENDING_HTML__`/`__CEL_WEBVIEW_PENDING_HTML_BY_HANDLE__`, and applies it through `ApplyHTMLToWebView` to a parked view; the first set-html logs a snapshot to `RecordDiagnostic` and `__CEL_LAST_SET_HTML_INFO__`.
  * - `WebviewSetTitle` calls `WebviewInput.setWebviewTitle` when the parked entry has an input, else `webview.setTitle`; `WebviewSetIconPath` revives `{light,dark}` URIs and assigns `WebviewInput.iconPath`; `WebviewUpdateView` resolves the parked view by viewId or handle and applies `title`/`description`/`badge`; `WebviewSetOptions` applies `contentOptions` to the parked overlay webview.
  * - `WebviewPostMessage` and `WebviewMessage` resolve the target by viewId or handle, decode base64 `buffers` into ArrayBuffers, revive `$$vscode_array_buffer_reference$$` placeholders (the ext-host `serializeWebviewMessage` shape), and post the message with its transfer list into the workbench overlay webview; a JSON-string message without buffers keeps the plain `JSON.parse` fast path. `WebviewMessage` also dispatches the `cel:webview:message` DOM mirror for the legacy `{ method, panelID, params }` shape (this installer is the sole owner of the channel).
  * - `WebviewRegisterView` normalises `[handle, viewId]` and `[extensionData, viewType, options]`, registers a resolver with `__CEL_SERVICES__.WebviewViews.register(ViewID, { resolve })`, stores the resolver disposable keyed by viewId, parks the resolved `WebviewView` by viewId and handle, replays pending HTML, subscribes to the workbench `onMessage` event (falling back to `onDidReceiveMessage`) and forwards message/viewState/dispose notifications to Cocoon with base64 `buffers`, and sends `cocoon:request` `webview.resolveView` with a 10 s timeout that always resolves; `WebviewUnregisterView` disposes that resolver.
- * - `WebviewRegisterCustomEditor` registers capabilities with `CustomEditor.registerCustomEditorCapabilities`, registers a `WebviewPanels.registerResolver` reviver for the view type (excluded from the serializer reviver), and, when a selector and priority exist, registers glob patterns with `EditorResolver.registerEditor` using `priority.option` and a `createEditorInput` that throws to defer to the built-in factory. The reviver calls Mountain's `webview.customEditor.create` and `webview.customEditor.resolve` effects through `DispatchFrontendCommand` (so `CustomEditorProvider` state and the provider registry stay in sync), parks the resolved `{ input, webview }` by handle, forwards message/dispose/viewState to Cocoon, and on dispose calls `webview.customEditor.dispose`. When the provider advertises `capabilities.supportsOutline` (custom editors) the reviver installs a workbench-compatible `CustomEditorOutline` on `WebviewInput.outline` and asks Cocoon's `ExtHostCustomEditors$resolveCustomEditorOutline` route to start outline resolution; when it advertises `capabilities.supportsNavigation` (custom text editors) the reviver awaits `ExtHostCustomEditors$resolveCustomTextEditorNavigation`, installs a workbench-compatible `ICustomTextEditorNavigation` on `WebviewInput.navigation` (selection, reveal range, view-state capture/restore) and releases/disposes the ext-host controller on dispose. Mountain's outline/selection snapshots on `sky://editor/apply-text-edits` (mirrored to `cel:editor:applyEdits`) update the installed surfaces through `ApplyCustomEditorSurfaceSnapshot`.
- * - The custom-editor reviver also registers a lightweight `ICustomEditorModel` in `ICustomEditorService.models` before resolving: its `saveCustomEditor` / `saveCustomEditorAs` / `revert` call Mountain's `webview.customEditor.save` / `.saveAs` / `.revert` effects, and edits observed on the `cel:editor:applyEdits` DOM mirror push undo/redo elements (`webview.customEditor.undo` / `.redo` / `.disposeEdits`) so the workbench's save, revert, undo and redo commands reach the extension host while the dirty state reflects Mountain's `Edited`/`Saved`/`Reverted`/`Undone`/`Redone` phases.
+ * - `WebviewRegisterCustomEditor` registers capabilities with `CustomEditor.registerCustomEditorCapabilities`, registers a `WebviewPanels.registerResolver` reviver for the view type (excluded from the serializer reviver), and, when a selector and priority exist, registers glob patterns with `EditorResolver.registerEditor` using `priority.option` and a `createEditorInput` that throws to defer to the built-in factory; under native extension-host RPC stock `MainThreadCustomEditors` owns `$registerCustomEditorProvider`, so the handler relays the DOM mirror and returns before any registration. The reviver calls Mountain's `webview.customEditor.create` and `webview.customEditor.resolve` effects through `DispatchFrontendCommand` (so `CustomEditorProvider` state and the provider registry stay in sync), parks the resolved `{ input, webview }` by handle, forwards message/dispose/viewState to Cocoon, and on dispose calls `webview.customEditor.dispose`. When the provider advertises `capabilities.supportsOutline` (custom editors) the reviver installs a workbench-compatible `CustomEditorOutline` on `WebviewInput.outline` and resolves it through Mountain's `webview.customEditor.resolveOutline` effect; when it advertises `capabilities.supportsNavigation` (custom text editors) the reviver awaits Mountain's `webview.customEditor.resolveNavigation` effect, installs a workbench-compatible `ICustomTextEditorNavigation` on `WebviewInput.navigation` (selection, reveal range, view-state capture/restore) and releases/disposes the ext-host controller on dispose through `webview.customEditor.*` effects. Mountain's outline/selection snapshots on `sky://editor/apply-text-edits` (mirrored to `cel:editor:applyEdits`) update the installed surfaces through `ApplyCustomEditorSurfaceSnapshot`.
+ * - The custom-editor reviver also registers a lightweight `ICustomEditorModel` in `ICustomEditorService.models` before resolving: its `saveCustomEditor` / `saveCustomEditorAs` / `revert` call Mountain's `webview.customEditor.save` / `.saveAs` / `.revert` effects, edits observed on the `cel:editor:applyEdits` DOM mirror push undo/redo elements (`webview.customEditor.undo` / `.redo` / `.disposeEdits`) so the workbench's save, revert, undo and redo commands reach the extension host while the dirty state reflects Mountain's `Edited`/`Saved`/`Reverted`/`Undone`/`Redone` phases. When the document becomes dirty the model takes a custom-document backup through Cocoon's `ExtHostCustomEditors$backup` reverse route (single-flight, re-run once after an edit that arrived in flight), records the returned backup id as `backupId`, and reports `canHotExit` once a backup succeeded, so the workbench's editor serializer persists the id and `webview.customEditor.create` passes it back to `$createCustomDocument` on hot-exit restore.
  * - `sky://webview/registerSerializer` registers a `WebviewPanels.registerResolver` reviver for the view type: on restore it mints a panel handle, parks `{ input, webview }` in `__CEL_WEBVIEW_VIEWS_BY_HANDLE__`, forwards message/dispose notifications to Cocoon (message buffers base64-encoded), and sends `cocoon:request` `webview.deserialize` with `{ handle, viewType, initData, position }`, where `initData.state` is the parsed `Webview.state` saved by the webview; `sky://webview/unregisterSerializer` disposes the reviver.
  * - `WebviewReveal` reveals panels through `WebviewPanels.revealWebview` (or `Editor.openEditor`) in the group selected by the payload's 0-based `viewColumn` (`-2` = beside) with `preserveFocus`, and views through `show`/`Views.openView`; `WebviewDispose` disposes the parked panel input before dropping the registry entries.
  * - `MUST` resolve panel/view handles from the payload or positional `args` so Cocoon and Mountain payload shapes both work.
  *
  * ## Limits
  *
- * - When `openWebview` is unavailable or throws, `WebviewCreate` falls back to a non-painting placeholder `{ _isPlaceholder: true, _pendingHTML }` instead of failing the channel; the handle stays parked so later set-html/title/postMessage calls do not throw, HTML is only cached (`_pendingHTML` and the global pending-HTML maps) for a later real overlay to replay, and only the first-create `RecordDiagnostic` diagnostic reports `backedBy=placeholder`.
+ * - `WebviewCreate` never parks a fake webview: when `openWebview` is unavailable or throws, the create descriptor stays pending keyed by handle (`__CEL_WEBVIEW_PENDING_CREATES__`), a structured `RecordDiagnostic` reports the reason, and a later set-html or reveal retries materialisation and replays the cached HTML (`__CEL_WEBVIEW_PENDING_HTML__`/`__CEL_WEBVIEW_PENDING_HTML_BY_HANDLE__`) once the workbench service is available. Under native extension-host RPC stock `MainThreadWebviewPanels` owns `$createWebviewPanel`, so the handler returns before parking anything.
  * - The serializer reviver restores panels only when `__CEL_SERVICES__.WebviewPanels.registerResolver` is exposed; the panel title/options come from the revived `WebviewInput` and the ext host still needs a registered serializer for the view type.
- * - Binary payloads rely on the base64 codec (`Buffer` when present, else `btoa`/`atob`); without either codec the binary buffers are dropped and the message still crosses as plain JSON. Webview→ext messages are serialized on the Sky side with the same `$$vscode_array_buffer_reference$$` placeholders the ext host produces, so Cocoon's `$onMessage` receives a JSON string plus real `VSBuffer` entries.
+ * - Binary payloads encode and decode through Common's `EncodeBytesBase64`/`BufferBytes` codec, which uses Node `Buffer`/`btoa`/`atob` when present and a built-in pure-JS RFC 4648 codec otherwise, so binary buffers are never dropped for lack of an ambient codec. Webview→ext messages are serialized on the Sky side with the same `$$vscode_array_buffer_reference$$` placeholders the ext host produces, so Cocoon's `$onMessage` receives a JSON string plus real `VSBuffer` entries.
  * - `WebviewUnregisterCustomEditor` disposes every registered capability when the payload carries no view type.
  * - The reverse RPC `cocoon:request webview.resolveView` depends on a Cocoon-side handler; without it the resolver still resolves after its 10 s timeout and a later set-html repaints the view.
- * - The custom-editor model is a lightweight Sky-side working copy, not vanilla's `MainThreadCustomEditorModel`: it mirrors edit ids and dirty/save state from Mountain's `sky://editor/apply-text-edits` metadata but does not persist backups (`canHotExit` is false), and untitled save-as depends on the workbench's own dialog before `saveCustomEditorAs` is called. When `ICustomEditorService.models` or `IUndoRedoService` is not exposed, the model/undo wiring is skipped and the corresponding workbench command has no target; the ext-host relays still carry no document text, so the `edits` array in `sky://editor/apply-text-edits` stays empty for custom editors and the extension updates its webview content over the webview channels.
- * - For custom editors, `webview.message`, `webview.viewState` and `webview.dispose` still travel through `cocoon:notify` directly (Mountain's custom-editor mirror does not track per-message traffic); only create/resolve/dispose-document/save/save-as/undo/redo/revert/dispose-edits go through Mountain's `webview.customEditor.*` effects.
- * - Custom-editor navigation/outline is duck-typed on the workbench `CustomEditorInput` (`input.outline` / `input.navigation`), because the workbench `ICustomTextEditorNavigation`/`CustomEditorOutline` classes are not exposed in `__CEL_SERVICES__` (the navigation surface is a proposed API). The reviver therefore calls the mapped Cocoon reverse routes directly through `cocoon:request` (`ExtHostCustomEditors$resolveCustomEditorOutline`, `$resolveCustomTextEditorNavigation`, `$revealCustomEditorOutlineSymbol`, `$revealCustomTextEditorRange`, `$captureCustomTextEditorViewState`, `$restoreCustomTextEditorViewState`) and `cocoon:notify` (`$releaseCustomTextEditorViewState`, `$disposeCustomTextEditorNavigation`), rather than Mountain's internal `ResolveCustomEditorOutline`/`ResolveCustomTextEditorNavigation` helpers. Mountain's `ResolveCustomEditorDetailed` still does not itself trigger outline/navigation resolution and no `webview.customEditor.*` effect/accessor exists for them; a Mountain effect (or exposing the workbench outline/navigation classes) would let those calls go through the effect dispatcher instead of the generic `cocoon:request` bridge. `captureViewState`/`restoreViewState`/`revealRange` are best-effort (the `CancellationToken` is not forwarded to Cocoon; the reverse route uses its cancellation stub) and the outline is installed only when the registration payload carries `capabilities.supportsOutline`; without that flag (or without the workbench `CustomEditorOutlineCreator` contribution) the Outline view/breadcrumbs stay empty. `input.outline`/`input.navigation` are plain properties on the workbench input, so a workbench build that freezes the input silently drops the install.
+ * - The custom-editor model is a lightweight Sky-side working copy, not vanilla's `MainThreadCustomEditorModel`: it mirrors edit ids and dirty/save state from Mountain's `sky://editor/apply-text-edits` metadata, takes a custom-document backup through Cocoon's `ExtHostCustomEditors$backup` reverse route whenever the document is dirty (single-flight, re-run once after an edit that arrived in flight; there is no `webview.customEditor.backup` Mountain effect claim yet), reports the returned id as `backupId` and `canHotExit` once a backup succeeded, and treats a document restored from a `backupId` as dirty until saved or reverted. Untitled save-as depends on the workbench's own dialog before `saveCustomEditorAs` is called. When `ICustomEditorService.models` or `IUndoRedoService` is not exposed, the model/undo wiring is skipped and the corresponding workbench command has no target; the ext-host relays still carry no document text, so the `edits` array in `sky://editor/apply-text-edits` stays empty for custom editors and the extension updates its webview content over the webview channels.
+ * - For custom editors, `webview.message`, `webview.viewState` and `webview.dispose` still travel through `cocoon:notify` directly (Mountain's custom-editor mirror does not track per-message traffic); create/resolve/dispose-document/save/save-as/undo/redo/revert/dispose-edits and every outline/navigation operation go through Mountain's `webview.customEditor.*` effects.
+ * - Custom-editor navigation/outline is duck-typed on the workbench `CustomEditorInput` (`input.outline` / `input.navigation`) because the workbench `CustomEditorOutline` and `ICustomTextEditorNavigation` classes are not exposed in `__CEL_SERVICES__`; the installed shapes are structurally compatible with `customEditorOutline.ts` and `customTextEditorNavigation.ts` (the workbench reads properties/events and never `instanceof`). Resolution and every follow-up (reveal symbol/range, capture/restore/release view state, dispose navigation) go through the mapped `webview.customEditor.*` Mountain effects, which proxy the ext-host reverse routes and record Mountain's navigation state; the reviver calls `resolveOutline` only for providers advertising `capabilities.supportsOutline` and `resolveNavigation` only for `capabilities.supportsNavigation`. `revealRange` checks the caller's `CancellationToken` before and after the effect call but cannot forward cancellation over the Tauri invoke boundary (the effect proxy times out after 30 s; Cocoon's reverse route uses its per-request cancellation stub). `ICustomTextEditorNavigation.model` is not exposed because the custom text editor's text lives in the extension's webview, not a workbench text model. `input.outline`/`input.navigation` are plain properties on the workbench input, so a workbench build that freezes the input silently drops the install.
  * - Most handler failures are swallowed; diagnostic output goes through `RecordDiagnostic`.
  */
 
@@ -498,11 +498,15 @@ function WebviewBuffersField(Payload: any): unknown {
  * Stock `MainThreadWebview*`/`MainThreadCustomEditors` receive raw ext-host
  * frames and own webview panels, views, serializers and custom-editor
  * providers in the workbench. Sky keeps `cel:webview:*` DOM relays and the
- * Mountain-native panel map, but does not open/register a second workbench
- * object for ext-host-originated flows. The yield decision is the generated
+ * Mountain-origin panel map, but does not open/register a second workbench
+ * object for ext-host-originated flows: `WebviewCreate`,
+ * `WebviewRegisterView`, `WebviewRegisterCustomEditor`,
+ * `WebviewUnregisterCustomEditor`, `registerSerializer` and
+ * `unregisterSerializer` relay the DOM mirror and return before touching
+ * workbench services or parking state. The yield decision is the generated
  * `SkyWebViewAdapter.NativeExtensionHostOwns()` policy consequence of the
  * ownership rows (runtime native-RPC gate; non-native shells keep the Sky
- * webview/custom-editor path).
+ * webview/custom-editor fallback).
  */
 
 export default async (Dependencies: {
@@ -645,7 +649,305 @@ export default async (Dependencies: {
 		return Groups[Math.trunc(ViewColumn)]?.id;
 	};
 
+	// Sends one `cocoon:notify` webview event to the extension host, ignoring failures.
+	const NotifyForPanel = (Method: string, NotifyPayload: any): void => {
+		try {
+			const Inv = HostInvoke();
+
+			if (typeof Inv !== "function") return;
+
+			Inv("MountainIPCInvoke", {
+				method: Channel.CocoonNotify,
+				params: [Method, NotifyPayload],
+			}).catch(() => null);
+		} catch {
+			/* swallow */
+		}
+	};
+
+	/** One panel create descriptor kept while the workbench `openWebview` service is unavailable. */
+	interface PendingWebViewCreate {
+		Handle: string | number;
+
+		ViewType: string;
+
+		Title: string;
+
+		IconPath: unknown;
+
+		ExtensionOptions: Record<string, unknown>;
+
+		PreserveFocus: boolean;
+
+		ViewColumn: unknown;
+
+		Origin: string;
+	}
+
+	/** Panel create descriptors awaiting a workbench `openWebview` service, keyed by handle. */
+	const PendingWebViewCreates = new Map<string | number, PendingWebViewCreate>();
+
+	(globalThis as any).__CEL_WEBVIEW_PENDING_CREATES__ = PendingWebViewCreates;
+
+	/**
+	 * Materialises one parked panel create through the workbench
+	 * `IWebviewWorkbenchService.openWebview` and wires its events. Returns the
+	 * failure reason when the panel cannot be created yet so the caller keeps
+	 * the descriptor pending and reports the cause.
+	 */
+	const MaterializeWebViewPanel = (
+		Descriptor: PendingWebViewCreate,
+	): { Materialized: boolean; Reason: string } => {
+		if (SkyWebViewAdapter.NativeExtensionHostOwns()) {
+			return { Materialized: false, Reason: "native-stock-owner" };
+		}
+
+		if (!Descriptor.ViewType) {
+			return { Materialized: false, Reason: "missing-view-type" };
+		}
+
+		let WebviewPanels: any;
+
+		try {
+			WebviewPanels = ReadCelService(CelServiceKey.WebviewPanels);
+		} catch {
+			WebviewPanels = undefined;
+		}
+
+		if (
+			!WebviewPanels ||
+			typeof WebviewPanels.openWebview !== "function"
+		) {
+			return { Materialized: false, Reason: "openWebview-unavailable" };
+		}
+
+		const ShowOptions: Record<string, unknown> = {
+			preserveFocus: Descriptor.PreserveFocus === true,
+		};
+
+		const ShowGroup = ResolveShowGroup(Descriptor.ViewColumn);
+
+		if (ShowGroup !== undefined) ShowOptions["group"] = ShowGroup;
+
+		let RealWebviewInput: any = null;
+
+		let RealOverlayWebview: any = null;
+
+		try {
+			const WebviewInput = WebviewPanels.openWebview(
+				{
+					contentOptions: {
+						allowForms:
+							Descriptor.ExtensionOptions["enableForms"] !== false,
+						allowScripts:
+							Descriptor.ExtensionOptions["enableScripts"] !==
+							false,
+						// localResourceRoots default = no restrictions;
+						// extensions populate this via webview.setOptions
+						// once they've activated. Leaving it undefined
+						// (= unrestricted in upstream) prevents the
+						// "blocked extension resource" failure mode on
+						// first paint.
+						localResourceRoots:
+							(Descriptor.ExtensionOptions as any)
+								.localResourceRoots ?? undefined,
+					},
+					extension: undefined,
+					// `disableServiceWorker: true` matches the Rest
+					// `Rewrite::Shapes::Webview::ServiceWorker::Patch_Service_Worker`
+					// transform (applied by `Rewrite::Shapes::Webview::Apply`
+					// to the `vs/workbench/contrib/webview/browser/pre/index.html`
+					// suffix) that strips SW registration from `pre/index.html`.
+					// WKWebView in Tauri refuses to register SWs on
+					// `vscode-webview://` so leaving SW enabled stalls
+					// the iframe handshake forever.
+					options: {
+						disableServiceWorker: true,
+						// `enableFindWidget` defaults to false in upstream VS Code.
+						// Extensions that want the find widget in their webview
+						// can pass `enableFindWidget: true` in options.
+						enableFindWidget: Boolean(
+							Descriptor.ExtensionOptions["enableFindWidget"],
+						),
+						// Default to retaining DOM when hidden (matches upstream
+						// behaviour for most panels). Extensions can override via
+						// `options.retainContextWhenHidden: false`.
+						retainContextWhenHidden:
+							Descriptor.ExtensionOptions[
+								"retainContextWhenHidden"
+							] !== false,
+					},
+					origin: Descriptor.Origin,
+					providedViewType: Descriptor.ViewType,
+					title: Descriptor.Title,
+				},
+
+				Descriptor.ViewType,
+
+				Descriptor.Title,
+
+				Descriptor.IconPath,
+
+				ShowOptions,
+			);
+
+			RealWebviewInput = WebviewInput ?? null;
+
+			RealOverlayWebview = WebviewInput?.webview ?? null;
+		} catch (Error) {
+			return {
+				Materialized: false,
+				Reason: `openWebview-failed: ${Error instanceof Error ? Error.message : String(Error)}`,
+			};
+		}
+
+		if (
+			!RealOverlayWebview ||
+			typeof RealOverlayWebview.setHtml !== "function"
+		) {
+			return {
+				Materialized: false,
+				Reason: "openWebview-returned-no-webview",
+			};
+		}
+
+		const Handle = Descriptor.Handle;
+
+		const HandleRegistry: Map<string | number, any> = ((
+			globalThis as any
+		).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ ??= new Map());
+
+		HandleRegistry.set(Handle, {
+			input: RealWebviewInput,
+			webview: RealOverlayWebview,
+		});
+
+		// Subscribe to the panel webview's events and forward them to
+		// the extension via Cocoon's emitter. Without these subscriptions
+		// extensions get a non-functional panel: postMessage from the
+		// iframe never reaches their `webview.onDidReceiveMessage`
+		// listener, `panel.onDidDispose` never fires when the user
+		// closes the editor tab, and `panel.onDidChangeViewState`
+		// stays silent through every group-change.
+		try {
+			RealOverlayWebview.onMessage?.((Message: unknown) => {
+				const Encoded = EncodeWebviewReceivedMessage(Message);
+
+				NotifyForPanel("webview.message", {
+					buffers: Encoded.buffers,
+					handle: Handle,
+					message: Encoded.message,
+				});
+			});
+		} catch {
+			/* swallow */
+		}
+
+		// IEditorService-driven viewState pushes. The WebviewInput
+		// extends EditorInput, so `onWillDispose` fires when the user
+		// closes the tab (or the editor is replaced).
+		try {
+			RealWebviewInput?.onWillDispose?.(() => {
+				NotifyForPanel("webview.dispose", { handle: Handle });
+
+				HandleRegistry.delete(Handle);
+			});
+		} catch {
+			/* swallow */
+		}
+
+		// Active / visible tracking: hook IEditorService.onDidActiveEditorChange
+		// once globally and route per-handle. We don't have a per-input
+		// visibility event; the active-change emitter is the closest
+		// approximation upstream's MainThreadWebviewPanels uses too.
+		try {
+			const EditorService = ReadCelService(CelServiceKey.Editor);
+
+			if (
+				EditorService &&
+				typeof EditorService.onDidActiveEditorChange === "function"
+			) {
+				const Subscription = EditorService.onDidActiveEditorChange(
+					() => {
+						const IsActive =
+							EditorService.activeEditor === RealWebviewInput;
+
+						NotifyForPanel("webview.viewState", {
+							active: IsActive,
+							handle: Handle,
+							viewColumn: 1,
+							visible: IsActive,
+						});
+					},
+				);
+
+				RealWebviewInput?.onWillDispose?.(() => {
+					try {
+						Subscription?.dispose?.();
+					} catch {
+						/* swallow */
+					}
+				});
+			}
+		} catch {
+			/* swallow */
+		}
+
+		// If any HTML arrived BEFORE openWebview returned (race against
+		// the extension's `panel.webview.html = "..."` setter that runs
+		// inside `createWebviewPanel`), replay it now so first paint
+		// doesn't miss.
+		try {
+			const Pending = PendingWebViewHTMLByHandle.get(Handle);
+
+			if (Pending) {
+				RealOverlayWebview.setHtml(Pending);
+			}
+		} catch {
+			/* swallow */
+		}
+
+		return { Materialized: true, Reason: "WebviewInput" };
+	};
+
+	/** Retries one pending panel create after the workbench service may have appeared. */
+	const RetryPendingWebViewCreate = (Handle: string | number): boolean => {
+		let Key: string | number | undefined;
+
+		if (PendingWebViewCreates.has(Handle)) {
+			Key = Handle;
+		} else if (
+			typeof Handle === "string" &&
+			Handle !== "" &&
+			Number.isFinite(Number(Handle)) &&
+			PendingWebViewCreates.has(Number(Handle))
+		) {
+			Key = Number(Handle);
+		} else if (
+			typeof Handle === "number" &&
+			PendingWebViewCreates.has(String(Handle))
+		) {
+			Key = String(Handle);
+		}
+
+		if (Key === undefined) return false;
+
+		const Descriptor = PendingWebViewCreates.get(Key)!;
+
+		const Outcome = MaterializeWebViewPanel(Descriptor);
+
+		if (!Outcome.Materialized) return false;
+
+		PendingWebViewCreates.delete(Key);
+
+		return true;
+	};
+
 	await Register(SkyEvent.WebviewCreate, (Payload: any) => {
+		// Stock `MainThreadWebviewPanels` owns `$createWebviewPanel` under
+		// native extension-host RPC; Sky never parks a second panel for it.
+		if (SkyWebViewAdapter.NativeExtensionHostOwns()) return;
+
 		const Handle =
 			Payload?.handle != null
 				? Payload.handle
@@ -655,49 +957,11 @@ export default async (Dependencies: {
 
 		if (Handle == null) return;
 
-		const HandleRegistry: Map<string | number, any> = ((
-			globalThis as any
-		).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ ??= new Map());
-
 		const ViewType = String(Payload?.viewType ?? Payload?.args?.[1] ?? "");
 
 		const Title = String(
 			Payload?.title ?? Payload?.args?.[2] ?? ViewType ?? "",
 		);
-
-		// Try to materialise a REAL workbench webview-panel via
-		// `IWebviewWorkbenchService.openWebview`. When the workbench-side
-		// service is wired (see CELExposeAccessor's `WebviewPanels` slot)
-		// this gives us a fully-functional `WebviewInput.webview` whose
-		// `setHtml(html)` actually paints; the iframe goes through the
-		// stock workbench message-port plumbing the same way native
-		// `vscode.window.createWebviewPanel` does. If anything in the
-		// service chain is missing (decorator unresolved, init-info
-		// shape mismatch, or the Layout part not ready yet) we fall back
-		// to the historical no-op placeholder so the set-html listener
-		// at least doesn't throw on `webview.html = X` assignment.
-		// Forward panel-mode webview events back to the extension via Cocoon's
-		// notification stream. Stock VS Code's MainThreadWebviewPanels owns
-		// this lifecycle directly; in Land that path is replaced by the
-		// Cocoon proxy in CreateWebviewPanel.ts, so we push the workbench
-		// events back through `cocoon:notify` with method `webview.message`,
-		// `webview.dispose` or `webview.viewState` and a payload carrying
-		// the panel `handle`.
-		/** Sends a `cocoon:notify` webview event to the extension host, ignoring failures. */
-		const NotifyForPanel = (Method: string, NotifyPayload: any) => {
-			try {
-				const Inv = HostInvoke();
-
-				if (typeof Inv !== "function") return;
-
-				Inv("MountainIPCInvoke", {
-					method: Channel.CocoonNotify,
-					params: [Method, NotifyPayload],
-				}).catch(() => null);
-			} catch {
-				/* swallow */
-			}
-		};
 
 		// Extension-provided options from `createWebviewPanel(viewType, title, showOptions, options)`.
 		// Cocoon's CreateWebviewPanel.ts forwards them as `Payload.options`. These override
@@ -710,11 +974,6 @@ export default async (Dependencies: {
 			!Array.isArray(Payload.options)
 				? (Payload.options as Record<string, unknown>)
 				: {};
-
-		// `$createWebviewPanel` may carry an initial icon; the workbench's
-		// `openWebview(init, viewType, title, iconPath, showOptions)` takes it
-		// as the fourth argument.
-		const IconPath = Payload?.iconPath ?? undefined;
 
 		// `showOptions` from `createWebviewPanel(viewType, title, showOptions,
 		// options)`: Mountain sends the 0-based `viewColumn` and `preserveFocus`
@@ -730,208 +989,38 @@ export default async (Dependencies: {
 					? Payload.args[4]
 					: {};
 
-		const ShowOptions: Record<string, unknown> = {
-			preserveFocus: ShowSource?.preserveFocus === true,
+		// Origin must be stable per (viewType, extensionId) for
+		// session storage / cookies to stick. Use the viewType as a
+		// best-effort stable seed - real extension identity isn't
+		// available on the Sky side, so this approximates upstream's
+		// `ExtensionKeyedWebviewOriginStore`.
+		const Descriptor: PendingWebViewCreate = {
+			ExtensionOptions,
+
+			Handle,
+
+			IconPath: Payload?.iconPath ?? undefined,
+
+			Origin: `webview-panel-${ViewType}`,
+
+			PreserveFocus: ShowSource?.preserveFocus === true,
+
+			Title,
+
+			ViewColumn: ShowSource?.viewColumn,
+
+			ViewType,
 		};
 
-		const ShowGroup = ResolveShowGroup(ShowSource?.viewColumn);
+		const Outcome = MaterializeWebViewPanel(Descriptor);
 
-		if (ShowGroup !== undefined) ShowOptions["group"] = ShowGroup;
-
-		let RealOverlayWebview: any = null;
-
-		let RealWebviewInput: any = null;
-
-		try {
-			const WebviewPanels = ReadCelService(CelServiceKey.WebviewPanels);
-
-			if (
-				!SkyWebViewAdapter.NativeExtensionHostOwns() &&
-				ViewType &&
-				WebviewPanels &&
-				typeof WebviewPanels.openWebview === "function"
-			) {
-				// Origin must be stable per (viewType, extensionId) for
-				// session storage / cookies to stick. Use the viewType as a
-				// best-effort stable seed - real extension identity isn't
-				// available on the Sky side, so this approximates upstream's
-				// `ExtensionKeyedWebviewOriginStore`.
-				const Origin = `webview-panel-${ViewType}`;
-
-				const WebviewInput = WebviewPanels.openWebview(
-					{
-						contentOptions: {
-							allowForms:
-								ExtensionOptions["enableForms"] !== false,
-							allowScripts:
-								ExtensionOptions["enableScripts"] !== false,
-							// localResourceRoots default = no restrictions;
-							// extensions populate this via webview.setOptions
-							// once they've activated. Leaving it undefined
-							// (= unrestricted in upstream) prevents the
-							// "blocked extension resource" failure mode on
-							// first paint.
-							localResourceRoots:
-								(ExtensionOptions as any).localResourceRoots ??
-								undefined,
-						},
-						extension: undefined,
-						// `disableServiceWorker: true` matches the Rest
-						// `Rewrite::Shapes::Webview::ServiceWorker::Patch_Service_Worker`
-						// transform (applied by `Rewrite::Shapes::Webview::Apply`
-						// to the `vs/workbench/contrib/webview/browser/pre/index.html`
-						// suffix) that strips SW registration from `pre/index.html`.
-						// WKWebView in Tauri refuses to register SWs on
-						// `vscode-webview://` so leaving SW enabled stalls
-						// the iframe handshake forever.
-						options: {
-							disableServiceWorker: true,
-							// `enableFindWidget` defaults to false in upstream VS Code.
-							// Extensions that want the find widget in their webview
-							// can pass `enableFindWidget: true` in options.
-							enableFindWidget: Boolean(
-								ExtensionOptions["enableFindWidget"],
-							),
-							// Default to retaining DOM when hidden (matches upstream
-							// behaviour for most panels). Extensions can override via
-							// `options.retainContextWhenHidden: false`.
-							retainContextWhenHidden:
-								ExtensionOptions["retainContextWhenHidden"] !==
-								false,
-						},
-						origin: Origin,
-						providedViewType: ViewType,
-						title: Title,
-					},
-
-					ViewType,
-
-					Title,
-
-					IconPath,
-
-					ShowOptions,
-				);
-
-				RealWebviewInput = WebviewInput ?? null;
-
-				RealOverlayWebview = WebviewInput?.webview ?? null;
-			}
-		} catch {
-			/* swallow - fall back to placeholder */
-		}
-
-		if (
-			RealOverlayWebview &&
-			typeof RealOverlayWebview.setHtml === "function"
-		) {
-			HandleRegistry.set(Handle, {
-				input: RealWebviewInput,
-				webview: RealOverlayWebview,
-			});
-
-			// Subscribe to the panel webview's events and forward them to
-			// the extension via Cocoon's emitter. Without these subscriptions
-			// extensions get a non-functional panel: postMessage from the
-			// iframe never reaches their `webview.onDidReceiveMessage`
-			// listener, `panel.onDidDispose` never fires when the user
-			// closes the editor tab, and `panel.onDidChangeViewState`
-			// stays silent through every group-change.
-			try {
-				RealOverlayWebview.onMessage?.((Message: unknown) => {
-					const Encoded = EncodeWebviewReceivedMessage(Message);
-
-					NotifyForPanel("webview.message", {
-						buffers: Encoded.buffers,
-						handle: Handle,
-						message: Encoded.message,
-					});
-				});
-			} catch {
-				/* swallow */
-			}
-
-			// IEditorService-driven viewState pushes. The WebviewInput
-			// extends EditorInput, so `onWillDispose` fires when the user
-			// closes the tab (or the editor is replaced).
-			try {
-				RealWebviewInput?.onWillDispose?.(() => {
-					NotifyForPanel("webview.dispose", { handle: Handle });
-
-					HandleRegistry.delete(Handle);
-				});
-			} catch {
-				/* swallow */
-			}
-
-			// Active / visible tracking: hook IEditorService.onDidActiveEditorChange
-			// once globally and route per-handle. We don't have a per-input
-			// visibility event; the active-change emitter is the closest
-			// approximation upstream's MainThreadWebviewPanels uses too.
-			try {
-				const EditorService = ReadCelService(CelServiceKey.Editor);
-
-				if (
-					EditorService &&
-					typeof EditorService.onDidActiveEditorChange === "function"
-				) {
-					const Subscription = EditorService.onDidActiveEditorChange(
-						() => {
-							const IsActive =
-								EditorService.activeEditor === RealWebviewInput;
-
-							NotifyForPanel("webview.viewState", {
-								active: IsActive,
-								handle: Handle,
-								viewColumn: 1,
-								visible: IsActive,
-							});
-						},
-					);
-
-					RealWebviewInput?.onWillDispose?.(() => {
-						try {
-							Subscription?.dispose?.();
-						} catch {
-							/* swallow */
-						}
-					});
-				}
-			} catch {
-				/* swallow */
-			}
-
-			// If any HTML arrived BEFORE openWebview returned (race against
-			// the extension's `panel.webview.html = "..."` setter that runs
-			// inside `createWebviewPanel`), replay it now so first paint
-			// doesn't miss.
-			try {
-				const Pending = PendingWebViewHTMLByHandle.get(Handle);
-
-				if (Pending) {
-					RealOverlayWebview.setHtml(Pending);
-				}
-			} catch {
-				/* swallow */
-			}
+		if (Outcome.Materialized) {
+			PendingWebViewCreates.delete(Handle);
 		} else {
-			// Fallback placeholder used when openWebview is unavailable.
-			// The set-html listener writes to `_pendingHTML` via the html
-			// setter; cached HTML in `__CEL_WEBVIEW_PENDING_HTML_BY_HANDLE__`
-			// can be replayed onto a real overlay's `setHtml(html)` if one
-			// is created later.
-			HandleRegistry.set(Handle, {
-				webview: {
-					_isPlaceholder: true,
-					_pendingHTML: "",
-					set html(Value: string) {
-						this._pendingHTML = Value;
-					},
-					get html() {
-						return this._pendingHTML;
-					},
-				},
-			});
+			// Keep the descriptor so a later set-html/reveal retries once the
+			// workbench `openWebview` service is available; no fake webview is
+			// parked and the pending HTML maps still cache content by handle.
+			PendingWebViewCreates.set(Handle, Descriptor);
 		}
 
 		if (!WebViewCreateFirstLogged) {
@@ -940,7 +1029,7 @@ export default async (Dependencies: {
 			RecordDiagnostic(
 				DiagnosticEvent.BridgeServiceCallFailed,
 
-				`first-create handle=${String(Handle)} viewType=${ViewType} title=${Title} backedBy=${RealOverlayWebview ? "WebviewInput" : "placeholder"}`,
+				`first-create handle=${String(Handle)} viewType=${ViewType} title=${Title} backedBy=${Outcome.Materialized ? "WebviewInput" : `pending(${Outcome.Reason})`}`,
 
 				{
 					Source: "InstallWebView.ts:923",
@@ -988,17 +1077,6 @@ export default async (Dependencies: {
 
 		Relay("cel:webview:set-html", Payload);
 
-		const Registry: Map<string, any> | undefined = (globalThis as any)
-			.__CEL_WEBVIEW_VIEWS__;
-
-		const HandleRegistry: Map<string | number, any> | undefined = (
-			globalThis as any
-		).__CEL_WEBVIEW_VIEWS_BY_HANDLE__;
-
-		const ParkedView =
-			(ViewID && Registry?.get(ViewID)) ||
-			(Handle !== "" && HandleRegistry?.get(Handle));
-
 		// Always cache so a late resolve can replay - even if a parked
 		// view was found, the resolver may build a fresh proxy on
 		// re-attach and we want the latest html available.
@@ -1009,6 +1087,22 @@ export default async (Dependencies: {
 		if (Handle !== "") {
 			PendingWebViewHTMLByHandle.set(Handle, HTMLString);
 		}
+
+		// A panel create parked while `openWebview` was unavailable is retried
+		// now that the workbench service may have appeared; the freshly parked
+		// overlay then receives the HTML below.
+		if (Handle !== "") RetryPendingWebViewCreate(Handle);
+
+		const Registry: Map<string, any> | undefined = (globalThis as any)
+			.__CEL_WEBVIEW_VIEWS__;
+
+		const HandleRegistry: Map<string | number, any> | undefined = (
+			globalThis as any
+		).__CEL_WEBVIEW_VIEWS_BY_HANDLE__;
+
+		const ParkedView =
+			(ViewID && Registry?.get(ViewID)) ||
+			(Handle !== "" && HandleRegistry?.get(Handle));
 
 		const Applied = ApplyHTMLToWebView(ParkedView, HTMLString);
 
@@ -1415,41 +1509,12 @@ export default async (Dependencies: {
 				(typeof Args[1] === "string" ? Args[1] : ""),
 		);
 
-		if (!WebViewRegisterViewFirstLogged) {
-			WebViewRegisterViewFirstLogged = true;
-
-			RecordDiagnostic(
-				DiagnosticEvent.BridgeServiceCallFailed,
-
-				`first-registerView viewId=${ViewID} handle=${String(Handle)} hasArgs=${Array.isArray(Payload?.args)} hasViewIDKey=${typeof Payload?.viewId !== "undefined"} hasServices=${typeof ReadCelService() === "object"} hasRegister=${typeof ReadCelService(CelServiceKey.WebviewViews)?.register === "function"}`,
-
-				{
-					Source: "InstallWebView.ts:1394",
-					Tag: "webview-bridge",
-				},
-			);
-		}
-
 		if (!ViewID) return;
 
-		// Defensive: a malformed payload (Mountain emit shape drift,
-		// missing handle, etc.) shouldn't kill the rest of the
-		// listener pipeline. Track + DOM-dispatch are best-effort;
-		// the WebviewViewService.register call below is what actually
-		// makes the panel work, so isolate failures so one doesn't
-		// cascade into the other.
-		try {
-			WebviewViewResolvers.set(
-				ViewID,
-
-				Handle == null ? Number.NaN : Number(Handle),
-			);
-		} catch {
-			/* Map.set on a non-string viewId is unreachable since we
-			 * String()-coerced above, but keep the guard so a future
-			 * payload-shape change can't poison the registry */
-		}
-
+		// The DOM mirror stays live in every mode so Sky-side observers see
+		// every registration; stock `MainThreadWebviewViews` owns the provider
+		// registration under native extension-host RPC, so the fallback resolver,
+		// broker claim, openView nudge and probes below stay non-native only.
 		try {
 			Relay("cel:webview:registerView", {
 				handle: Handle,
@@ -1467,6 +1532,41 @@ export default async (Dependencies: {
 					Tag: "sky-bridge",
 				},
 			);
+		}
+
+		if (SkyWebViewAdapter.NativeExtensionHostOwns()) return;
+
+		if (!WebViewRegisterViewFirstLogged) {
+			WebViewRegisterViewFirstLogged = true;
+
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
+
+				`first-registerView viewId=${ViewID} handle=${String(Handle)} hasArgs=${Array.isArray(Payload?.args)} hasViewIDKey=${typeof Payload?.viewId !== "undefined"} hasServices=${typeof ReadCelService() === "object"} hasRegister=${typeof ReadCelService(CelServiceKey.WebviewViews)?.register === "function"}`,
+
+				{
+					Source: "InstallWebView.ts:1394",
+					Tag: "webview-bridge",
+				},
+			);
+		}
+
+		// Defensive: a malformed payload (Mountain emit shape drift,
+		// missing handle, etc.) shouldn't kill the rest of the
+		// listener pipeline. Track + DOM-dispatch are best-effort;
+		// the WebviewViewService.register call below is what actually
+		// makes the panel work, so isolate failures so one doesn't
+		// cascade into the other.
+		try {
+			WebviewViewResolvers.set(
+				ViewID,
+
+				Handle == null ? Number.NaN : Number(Handle),
+			);
+		} catch {
+			/* Map.set on a non-string viewId is unreachable since we
+			 * String()-coerced above, but keep the guard so a future
+			 * payload-shape change can't poison the registry */
 		}
 
 		// Failure-only trace - the original log fired on every
@@ -2002,6 +2102,8 @@ export default async (Dependencies: {
 
 		const ShowGroup = ResolveShowGroup(Payload?.viewColumn);
 
+		if (Handle !== "") RetryPendingWebViewCreate(Handle);
+
 		try {
 			const Services: any = ReadCelService();
 
@@ -2113,6 +2215,8 @@ export default async (Dependencies: {
 		try {
 			for (const Key of HandleKeys) {
 				PendingWebViewHTMLByHandle.delete(Key);
+
+				PendingWebViewCreates.delete(Key);
 			}
 
 			const ViewID = String(Payload?.viewId ?? "");
@@ -2320,8 +2424,8 @@ export default async (Dependencies: {
 					/* focus failure must not block reveal */
 				}
 
-				await CocoonRequest(
-					"ExtHostCustomEditors$revealCustomEditorOutlineSymbol",
+				await MountainEffect(
+					"webview.customEditor.revealSymbol",
 
 					{
 						handle: Handle,
@@ -2375,8 +2479,9 @@ export default async (Dependencies: {
 	 * Builds a workbench-compatible `ICustomTextEditorNavigation` for one custom
 	 * text editor (the shape `CustomEditorInput.navigation` consumes:
 	 * `selection`, `onDidChangeSelection`, `onDidDispose`, `revealRange`,
-	 * `captureViewState`, `dispose`). Each operation is forwarded to Cocoon's
-	 * mapped `ExtHostCustomEditors$*` reverse routes; the ext host owns the
+	 * `captureViewState`, `dispose`). Each operation is forwarded through
+	 * Mountain's `webview.customEditor.*` effects, which proxy the ext-host
+	 * reverse routes and record the navigation state; the ext host owns the
 	 * extension's navigation controller.
 	 */
 	const CreateCustomTextEditorNavigation = (
@@ -2410,8 +2515,8 @@ export default async (Dependencies: {
 
 				States.add(StateID);
 
-				void CocoonRequest(
-					"ExtHostCustomEditors$captureCustomTextEditorViewState",
+				void MountainEffect(
+					"webview.customEditor.captureViewState",
 
 					{
 						handle: Handle,
@@ -2421,14 +2526,24 @@ export default async (Dependencies: {
 						viewType: ViewType,
 					},
 				).then((Captured: any) => {
-					// The ext host did not capture a state for this id (the
-					// controller is gone or the request failed): drop it so a
-					// later dispose does not ask to restore nothing.
-					if (
-						(Captured === undefined || Captured === null) &&
-						!Disposed
-					) {
+					// `MountainEffect` resolves `undefined` when the effect failed
+					// (the controller is gone or the request failed): drop the
+					// state and release it like upstream's catch arm so a later
+					// dispose does not ask to restore nothing.
+					if (Captured === undefined && !Disposed) {
 						States.delete(StateID);
+
+						void MountainEffect(
+							"webview.customEditor.releaseViewState",
+
+							{
+								handle: Handle,
+
+								stateID: StateID,
+
+								viewType: ViewType,
+							},
+						);
 					}
 				});
 
@@ -2436,8 +2551,8 @@ export default async (Dependencies: {
 					dispose: () => {
 						if (!States.delete(StateID) || Disposed) return;
 
-						void CocoonRequest(
-							"ExtHostCustomEditors$restoreCustomTextEditorViewState",
+						void MountainEffect(
+							"webview.customEditor.restoreViewState",
 
 							{
 								handle: Handle,
@@ -2458,11 +2573,11 @@ export default async (Dependencies: {
 
 				States.clear();
 
-				NotifyCocoon(
-					"ExtHostCustomEditors$disposeCustomTextEditorNavigation",
+				void MountainEffect("webview.customEditor.disposeNavigation", {
+					handle: Handle,
 
-					{ handle: Handle, viewType: ViewType },
-				);
+					viewType: ViewType,
+				});
 
 				for (const Listener of [...DisposeListeners]) {
 					try {
@@ -2507,15 +2622,17 @@ export default async (Dependencies: {
 				NextSelection: any,
 
 				PreserveFocus: boolean,
+
+				Token?: any,
 			) => {
-				if (Disposed) return;
+				if (Disposed || Token?.isCancellationRequested) return;
 
 				if (NextSelection) {
 					for (const StateID of [...States]) {
 						States.delete(StateID);
 
-						NotifyCocoon(
-							"ExtHostCustomEditors$releaseCustomTextEditorViewState",
+						void MountainEffect(
+							"webview.customEditor.releaseViewState",
 
 							{
 								handle: Handle,
@@ -2528,8 +2645,8 @@ export default async (Dependencies: {
 					}
 				}
 
-				await CocoonRequest(
-					"ExtHostCustomEditors$revealCustomTextEditorRange",
+				await MountainEffect(
+					"webview.customEditor.revealRange",
 
 					{
 						handle: Handle,
@@ -2544,7 +2661,11 @@ export default async (Dependencies: {
 					},
 				);
 
-				if (!PreserveFocus && !Disposed) {
+				if (
+					!PreserveFocus &&
+					!Disposed &&
+					!Token?.isCancellationRequested
+				) {
 					try {
 						(Input?.group !== undefined
 							? ReadCelService(
@@ -2597,11 +2718,17 @@ export default async (Dependencies: {
 
 			CurrentEditIndex: -1,
 
+			Disposed: false,
+
 			Dirty: false,
 
 			Editable,
 
 			Edits: [] as number[],
+
+			FromBackup: Boolean(BackupID),
+
+			HotExit: "Allowed",
 
 			Resource,
 
@@ -2622,12 +2749,81 @@ export default async (Dependencies: {
 			}
 		};
 
-		const SetDirty = (Next: boolean): void => {
-			if (Record.Dirty === Next) return;
+		/** Whether a custom-document backup request is in flight for this model. */
+		let BackupInFlight = false;
+
+		/** Whether another backup was requested while one was in flight. */
+		let BackupQueued = false;
+
+		/**
+		 * Takes one custom-document backup through Cocoon's
+		 * `ExtHostCustomEditors$backup` reverse route, single-flight per model.
+		 * An edit arriving while a backup is in flight queues exactly one
+		 * follow-up backup so the stored backup id covers the latest dirty
+		 * content; the ext host owns the backup payload and returns its id.
+		 */
+		const ScheduleBackup = (): void => {
+			if (!Record.Editable || Record.Disposed) return;
+
+			if (BackupInFlight) {
+				BackupQueued = true;
+
+				return;
+			}
+
+			BackupInFlight = true;
+
+			Record.HotExit = "Pending";
+
+			void CocoonRequest("ExtHostCustomEditors$backup", {
+				resource: Record.ResourceURI,
+
+				viewType: Record.ViewType,
+			})
+				.then((Reply: any) => {
+					if (Record.Disposed) return;
+
+					const BackupID =
+						typeof Reply === "string"
+							? Reply
+							: typeof Reply?.backupId === "string"
+								? Reply.backupId
+								: undefined;
+
+					if (BackupID) {
+						Record.BackupID = BackupID;
+
+						Record.HotExit = "Allowed";
+					} else {
+						Record.HotExit = "NotAllowed";
+					}
+				})
+				.catch(() => {
+					if (!Record.Disposed) Record.HotExit = "NotAllowed";
+				})
+				.finally(() => {
+					BackupInFlight = false;
+
+					if (BackupQueued && !Record.Disposed) {
+						BackupQueued = false;
+
+						ScheduleBackup();
+					}
+				});
+		};
+
+		const SetDirty = (Next: boolean, ClearFromBackup = false): void => {
+			const Was = Record.Dirty || Record.FromBackup;
+
+			if (ClearFromBackup) Record.FromBackup = false;
 
 			Record.Dirty = Next;
 
-			Fire(DirtyListeners);
+			if (Next) ScheduleBackup();
+
+			if (Was !== (Record.Dirty || Record.FromBackup)) {
+				Fire(DirtyListeners);
+			}
 		};
 
 		const ResetEdits = (): void => {
@@ -2640,14 +2836,21 @@ export default async (Dependencies: {
 
 		const Model: any = {
 			get backupId() {
-				return Record.BackupId ?? undefined;
+				return Record.BackupID ?? undefined;
 			},
 
 			get canHotExit() {
-				return false;
+				return (
+					typeof Record.BackupID === "string" &&
+					Record.HotExit === "Allowed"
+				);
 			},
 
 			dispose: () => {
+				Record.Disposed = true;
+
+				BackupQueued = false;
+
 				DirtyListeners.clear();
 
 				ReadonlyListeners.clear();
@@ -2663,7 +2866,7 @@ export default async (Dependencies: {
 				);
 			},
 
-			isDirty: () => Record.Dirty,
+			isDirty: () => Record.Dirty || Record.FromBackup,
 
 			isOrphaned: () => false,
 
@@ -2721,7 +2924,7 @@ export default async (Dependencies: {
 
 				ResetEdits();
 
-				SetDirty(false);
+				SetDirty(false, true);
 			},
 
 			saveCustomEditor: async () => {
@@ -2740,7 +2943,7 @@ export default async (Dependencies: {
 
 				Record.SavePoint = Record.CurrentEditIndex;
 
-				SetDirty(false);
+				SetDirty(false, true);
 
 				return Record.Resource;
 			},
@@ -2770,7 +2973,7 @@ export default async (Dependencies: {
 
 				Record.SavePoint = Record.CurrentEditIndex;
 
-				SetDirty(false);
+				SetDirty(false, true);
 
 				return true;
 			},
@@ -2902,7 +3105,7 @@ export default async (Dependencies: {
 			if (Phase === "Saved") {
 				Record.SavePoint = Record.CurrentEditIndex;
 
-				SetDirty(false);
+				SetDirty(false, true);
 
 				return;
 			}
@@ -2910,7 +3113,7 @@ export default async (Dependencies: {
 			if (Phase === "Reverted") {
 				ResetEdits();
 
-				SetDirty(false);
+				SetDirty(false, true);
 
 				return;
 			}
@@ -2955,6 +3158,10 @@ export default async (Dependencies: {
 		);
 
 		(globalThis as any).__CEL_CUSTOM_EDITOR_MODELS__ = CustomEditorModels;
+
+		// A document restored from a backup is dirty until saved or reverted;
+		// take a fresh backup so the hot-exit id reflects the restored state.
+		if (Record.FromBackup) ScheduleBackup();
 
 		return Model;
 	};
@@ -3272,8 +3479,8 @@ export default async (Dependencies: {
 									Surface,
 								);
 
-								void CocoonRequest(
-									"ExtHostCustomEditors$resolveCustomEditorOutline",
+								void MountainEffect(
+									"webview.customEditor.resolveOutline",
 
 									{
 										handle: Handle,
@@ -3283,10 +3490,11 @@ export default async (Dependencies: {
 										viewType: ViewType,
 									},
 								).then((Resolved: any) => {
-									if (Resolved !== false) return;
+									if (Resolved) return;
 
-									// The ext host refused (provider is not a
-									// custom editor or the panel is gone):
+									// The ext host refused or the effect failed
+									// (provider is not a custom editor, the
+									// panel is gone, or the call errored):
 									// remove the outline like upstream's
 									// `cleanup.dispose()` does.
 									UnregisterCustomEditorSurface(
@@ -3318,14 +3526,13 @@ export default async (Dependencies: {
 							// `ICustomTextEditorNavigation` on
 							// `CustomEditorInput.navigation`: selection updates,
 							// range reveal and view-state capture/restore travel
-							// through the mapped `ExtHostCustomEditors$*` Cocoon
-							// reverse routes (the ext host owns the extension's
-							// controller). Skipped for custom (non-text) editors
-							// and when the provider does not advertise
-							// `supportsNavigation`.
+							// through the mapped `webview.customEditor.*` Mountain
+							// effects (the ext host owns the extension's controller).
+							// Skipped for custom (non-text) editors and when the
+							// provider does not advertise `supportsNavigation`.
 							if (SupportsNavigation) {
-								const Resolved = await CocoonRequest(
-									"ExtHostCustomEditors$resolveCustomTextEditorNavigation",
+								const Resolved = await MountainEffect(
+									"webview.customEditor.resolveNavigation",
 
 									{
 										handle: Handle,
@@ -3599,6 +3806,8 @@ export default async (Dependencies: {
 
 	await Register(SkyEvent.WebviewUnregisterCustomEditor, (Payload: any) => {
 		Relay("cel:webview:unregisterCustomEditor", Payload);
+
+		if (SkyWebViewAdapter.NativeExtensionHostOwns()) return;
 
 		try {
 			const Args: unknown[] = Array.isArray(Payload?.args)
@@ -3940,6 +4149,8 @@ export default async (Dependencies: {
 
 	await Register("sky://webview/unregisterSerializer", (Payload: any) => {
 		Relay("cel:webview:unregisterSerializer", Payload);
+
+		if (SkyWebViewAdapter.NativeExtensionHostOwns()) return;
 
 		const ViewType = String(Payload?.viewType ?? "");
 

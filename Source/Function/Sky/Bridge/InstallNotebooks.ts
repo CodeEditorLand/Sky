@@ -1,10 +1,119 @@
-import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
+/**
+ * # Sky/Source/Function/Sky/Bridge/InstallNotebooks.ts: notebook lifecycle bridge from Mountain to Sky
+ *
+ * @module Sky/Bridge/InstallNotebooks
+ *
+ * ## Contract
+ *
+ * - `default(<Dependencies>) -> Promise<void>`: registers the three live
+ *   Mountain-origin notebook lifecycle channels `sky://notebook/opened`,
+ *   `sky://notebook/closed` and `sky://notebook/cell-status-bar`, relays each
+ *   payload as a `cel:notebook:*` DOM `CustomEvent`, and awaits each `Register`
+ *   call.
+ * - Stock ownership: every `MainThreadNotebook*` row in the generated
+ *   `MainThreadProtocol.ts` is `StockRenderer` (`RawRelay=true`,
+ *   `MountainForward=false`), and Mountain's `MainThread` ownership gate
+ *   refuses forwarding before dispatch. Under native extension-host RPC
+ *   (`IsNativeExtensionHostRPC()` true) stock `MainThreadNotebookDocuments`,
+ *   `MainThreadNotebookEditors`, `MainThreadNotebookKernels`,
+ *   `MainThreadNotebookRenderers` and `MainThreadNotebooks` are the single
+ *   owner of ext-host notebook flows (open/create/save/show, serializer and
+ *   cell-status-bar registration, versioned model changes including output
+ *   events, editor selection/view-column properties, kernel registration,
+ *   selection and execution, renderer messages). This installer yields to
+ *   them: it registers no ext-host relay, no kernel mirror and no workbench
+ *   model listener under native RPC.
+ * - `MUST` relay `sky://notebook/opened` as `cel:notebook:opened`,
+ *   `sky://notebook/closed` as `cel:notebook:closed` and
+ *   `sky://notebook/cell-status-bar` as `cel:notebook:cell-status-bar` so
+ *   Sky-side views can mirror document, close and per-cell status-bar state.
+ * - `MUST` drive the workbench notebook services exposed on
+ *   `__CEL_SERVICES__` (`Notebook`/`NotebookService` = `INotebookService`,
+ *   `NotebookEditor`/`NotebookEditorService` = `INotebookEditorService`): on
+ *   `sky://notebook/opened` (and on `cel:services-ready` for notebooks opened
+ *   before the services bag was populated) it resolves the live notebook text
+ *   model and matching editor ids and dispatches `cel:notebook:bound` with
+ *   `{ uri, viewType, model, editorIDs }`. `INotebookEditor`
+ *   `onDidChangeSelection`/`onDidChangeVisibleRanges` listeners are attached on
+ *   bind and dispatch `cel:notebook:editor-properties-changed` DOM events; the
+ *   Cocoon `ExtHostNotebookEditors$acceptEditorPropertiesChanged`/
+ *   `$acceptEditorViewColumns` forwards run only in the non-native fallback.
+ * - `MUST NOT` throw when a DOM event, service or Tauri invoke is unavailable.
+ * - Non-native fallback (`IsNativeExtensionHostRPC()` false) only:
+ *   - DOM `cel:notebook:close` forwards `{ uri }` to Mountain's
+ *     `sky:notebook:closed` IPC command (`Kernel::CloseNotebook::Fn`); a failed
+ *     command is reported through `RecordDiagnostic` and swallowed.
+ *   - DOM `cel:notebook:kernel-source-actions` ->
+ *     `sky:notebook:provideKernelSourceActions`, `cel:notebook:variables` ->
+ *     `sky:notebook:provideVariables` and
+ *     `cel:notebook:post-renderer-message` ->
+ *     `sky:notebook:postRendererMessage` call Mountain's kernel helpers, and
+ *     `INotebookRendererMessagingService.onShouldPostMessage` forwards renderer
+ *     messages through the same `sky:notebook:postRendererMessage` command.
+ *   - Workbench `INotebookService` models (`onDidAddNotebookDocument` plus a
+ *     scan of `getNotebookTextModels()` at install and on `cel:services-ready`)
+ *     get an `onDidChangeContent` listener that converts raw events exactly
+ *     like stock `MainThreadNotebookDocuments` and sends `cocoon:notify`
+ *     `ExtHostNotebookDocuments$acceptModelChanged` with `[uri, { value:
+ *     { rawEvents, versionId } }, dirty, metadata?]`. Kind 1 (`ModelChange`)
+ *     maps cells to `NotebookCellDto`; kind 2 (`Move`) forwards `index`/
+ *     `length`/`newIdx`; kind 5 (`ChangeCellLanguage`), 7
+ *     (`ChangeCellMetadata`), 10 (`ChangeCellContent`) and 12
+ *     (`ChangeCellInternalMetadata`) forward their fields; kind 8 (`Output`)
+ *     forwards `{ kind, index, outputs: [{ outputId, metadata, items: [{ mime,
+ *     valueBytes }] }] }` and kind 9 (`OutputItem`) forwards `{ kind, index,
+ *     outputId, outputItems: [{ mime, valueBytes }], append }` (base64
+ *     `valueBytes` that Cocoon's `Reverse` revives into `VSBuffer`); kind 11
+ *     (`ChangeDocumentMetadata`) becomes the trailing `metadata` argument;
+ *     kinds 6 (`Initialize`), 13 (`ChangeCellMime`) and 100 (`Unknown`) are
+ *     skipped, matching stock. `versionId` is the workbench model version and
+ *     `dirty` comes from `NotebookModelResolver.isDirty(uri)` (falling back to
+ *     `true`); resolver `onDidChangeDirty`/`onDidSaveNotebook` mirror
+ *     `$acceptDirtyStateChanged`/`$acceptModelSaved` for bound URIs. State
+ *     machine per model: `Opened` -> `Edited` -> `ChangedNotified`; invariant:
+ *     no lost edits (listener attached at model add, and every content event
+ *     of a model bound with `versionId > 0` resynchronizes the full cell list
+ *     until the ext host knows the document, then normal incremental forwarding
+ *     resumes; any conversion failure falls back to the same full-state
+ *     resync).
+ *
+ * ## Limits
+ *
+ * - The workbench notebook services are resolved lazily from
+ *   `__CEL_SERVICES__`; before `Rest`'s `CELExposeAccessor` has populated the
+ *   bag (or in a host without notebook contributions) `cel:notebook:bound`
+ *   reports `model: false` and `editorIDs: []`, and the DOM mirror is the only
+ *   notebook surface.
+ * - Kernel registration, selection, execution, renderer messaging, save and
+ *   cell-status-bar provider pulls are stock-renderer-owned in native RPC; the
+ *   Mountain/Sky kernel mirror and the `sky://notebook/kernel-*`,
+ *   `sky://notebook/editor-properties-changed` and
+ *   `sky://notebook/document-changed` channels were emitted only by refused
+ *   MainThread notebook arms and are removed. Mountain keeps the
+ *   `sky:notebook:closed`/`provideKernelSourceActions`/`provideVariables`/
+ *   `postRendererMessage` IPC helpers for the non-native fallback and
+ *   Mountain-origin callers.
+ * - `cel:notebook:close`/`kernel-source-actions`/`variables`/
+ *   `post-renderer-message` are fallback-only: the stock workbench notebook UI
+ *   drives notebook close, kernels and renderer messages directly through
+ *   stock `MainThreadNotebook*`, so these DOM events are not registered under
+ *   native RPC. `cel:notebook:save` is removed: `trySaveNotebook` is owned by
+ *   stock `MainThreadNotebookDocuments` and refused by the Mountain ownership
+ *   gate, so the old `DispatchFrontendCommand` fallback could never succeed.
+ * - A workbench model created without an observed `sky://notebook/opened`
+ *   event keeps resynchronizing on every content event (full-cell
+ *   `ModelChange`) until an opened event or `NotebookOpenedHas` confirms the
+ *   ext host knows the document; the ext host ignores a resync for an unknown
+ *   document, so pre-bind edits are never dropped.
+ * - The fallback mirrors stock `MainThreadNotebookDocuments` only; it does not
+ *   synthesize Mountain-stored document versions (Mountain's stored `version`
+ *   is 1-based and belongs to the Mountain-origin `Notebook::Trait` state, not
+ *   to the ext-host document).
+ */
 
 import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
 
 import { MintRequestID } from "@codeeditorland/common/Target/Function/Identity.js";
-
-import LooksBase64 from "@codeeditorland/common/Target/Function/LooksBase64.js";
 
 import RecordDiagnostic, {
 	DiagnosticEvent,
@@ -16,180 +125,13 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
 
+import { IsNativeExtensionHostRPC } from "./NativeExtensionHostRPC.js";
+
 import { Relay } from "./Relay.js";
 
 import { OnServicesReady } from "./ServiceReadiness.js";
 
 import { ReadCelService } from "./Services.Registry.js";
-
-/**
- * # Sky/Source/Function/Sky/Bridge/InstallNotebooks.ts: notebook lifecycle bridge from Mountain to Sky
- *
- * @module Sky/Bridge/InstallNotebooks
- *
- * ## Contract
- *
- * - `default(<Dependencies>) -> Promise<void>`: registers handlers for
- *   `sky://notebook/opened`, `sky://notebook/closed`,
- *   `sky://notebook/cell-status-bar`,
- *   `sky://notebook/editor-properties-changed` and
- *   `sky://notebook/document-changed`, plus the kernel lifecycle channels
- *   `sky://notebook/kernel-registered`, `sky://notebook/kernel-updated`,
- *   `sky://notebook/kernel-removed` and `sky://notebook/kernel-affinity`,
- *   and awaits each `Register` call.
- * - `MUST` relay each payload as a `cel:notebook:*` DOM `CustomEvent`
- *   (`cel:notebook:opened`, `cel:notebook:closed`,
- *   `cel:notebook:cell-status-bar`) so Sky-side views can mirror notebook
- *   document, close and per-cell status-bar state.
- * - `MUST` install one `cel:notebook:close` DOM listener that forwards
- *   `{ uri }` to Mountain's `sky:notebook:closed` IPC command (the
- *   `MainThreadNotebooks` close effect evicts the document, its editors and
- *   its executions and emits `sky://notebook/closed` back). A missing Tauri
- *   invoke or a failed command is reported through `RecordDiagnostic` and swallowed.
- * - `MUST` drive the workbench notebook service exposed on
- *   `__CEL_SERVICES__` (`Notebook`/`NotebookService` = `INotebookService`,
- *   `NotebookEditor`/`NotebookEditorService` = `INotebookEditorService`,
- *   `NotebookModelResolver`/`NotebookEditorModelResolverService` =
- *   `INotebookEditorModelResolverService`, `NotebookRendererMessaging`/
- *   `NotebookRendererMessagingService` = `INotebookRendererMessagingService`):
- *   on `sky://notebook/opened` it resolves the live notebook text model and
- *   matching editor ids and dispatches `cel:notebook:bound` with `{ uri,
- *   viewType, model, editorIDs }`; `onShouldPostMessage` from the renderer
- *   messaging service forwards `{ editorId, rendererId, message }` through the
- *   same `sky:notebook:postRendererMessage` command as the DOM event.
- * - `MUST` forward notebook editor properties and document changes to Cocoon:
- *   `sky://notebook/editor-properties-changed` (and workbench
- *   `INotebookEditor.onDidChangeSelection`/`onDidChangeVisibleRanges`
- *   listeners attached on bind) becomes `cocoon:notify`
- *   `ExtHostNotebookEditors$acceptEditorPropertiesChanged` with `[editorId,
- *   { selections?: { selections }, visibleRanges?: { ranges } }]` and, when a
- *   numeric `viewColumn` is present, `ExtHostNotebookEditors$acceptEditorViewColumns`
- *   with `[{ [editorId]: viewColumn }]`; `sky://notebook/document-changed`
- *   becomes `cocoon:notify` `ExtHostNotebookDocuments$acceptModelChanged`
- *   with `[uri, { value: { rawEvents, versionId } }, dirty, metadata]`.
- *   State machine: `NotebookEditorOpened` -> `PropertiesChanged` ->
- *   `Notified`; both channels also relay as
- *   `cel:notebook:editor-properties-changed`/`cel:notebook:document-changed`
- *   DOM events.
- * - `MUST` drive notebook kernels through the workbench
- *   `INotebookKernelService` exposed as
- *   `__CEL_SERVICES__.NotebookKernel`/`NotebookKernelService`:
- *   `sky://notebook/kernel-registered` registers a kernel (metadata: id,
- *   notebookType/viewType, label, description, detail, supportedLanguages,
- *   supportsInterrupt, supportsExecutionOrder, hasVariableProvider,
- *   extensionId, extensionLocation, preloads), `kernel-updated` merges the
- *   changed fields and fires `onDidChange`, `kernel-removed` disposes the
- *   registration, and `kernel-affinity` applies
- *   `updateKernelNotebookAffinity`. The kernel's
- *   `executeNotebookCellsRequest`/`cancelNotebookCellExecution` call
- *   `cocoon:request` `ExtHostNotebookKernels$executeCells`/`$cancelCells`
- *   with `[handle, uri, handles]`; workbench selection from
- *   `onDidChangeSelectedNotebooks` is forwarded as `cocoon:notify`
- *   `ExtHostNotebookKernels$acceptNotebookAssociation`. State machine:
- *   `KernelRegistered` -> `Selected` -> `ExecuteRequested` ->
- *   `OutputApplied` -> `Cancelled` (`cel:notebook:kernel-state`).
- * - `MUST` project kind 8 (`Output`) and kind 9 (`OutputItem`) raw events
- *   from `sky://notebook/document-changed` onto the live workbench notebook
- *   model (`INotebookService.getNotebookTextModel`, `applyEdits` with
- *   `editType: 2`/`7` and `VSBuffer` output data) before forwarding the same
- *   change to Cocoon.
- * - `MUST` forward workbench notebook model edits to Cocoon: workbench
- *   `INotebookService` models (`onDidAddNotebookDocument` plus a scan of
- *   `getNotebookTextModels()` at install and on `cel:services-ready`) get an
- *   `onDidChangeContent` listener that converts raw events to the ext-host
- *   `NotebookCellsChangedEventDto` shapes and sends `cocoon:notify`
- *   `ExtHostNotebookDocuments$acceptModelChanged` with `[uri, { value:
- *   { rawEvents, versionId } }, dirty, metadata?]`. Kinds 1 (`ModelChange`,
- *   cells mapped to `NotebookCellDto`), 2 (`Move`), 5
- *   (`ChangeCellLanguage`), 7 (`ChangeCellMetadata`), 10
- *   (`ChangeCellContent`), 12 (`ChangeCellInternalMetadata`) and 13
- *   (`ChangeCellMime`) are forwarded; kind 11 (`ChangeDocumentMetadata`)
- *   becomes the trailing `metadata` argument; kinds 6 (`Initialize`), 8/9
- *   (outputs owned by Mountain's `sky://notebook/document-changed`) and 100
- *   (`Unknown`) are skipped. `versionId` is the workbench model version and
- *   `dirty` comes from `NotebookModelResolver.isDirty(uri)` (falling back to
- *   `true`); resolver `onDidChangeDirty`/`onDidSaveNotebook` mirror
- *   `$acceptDirtyStateChanged`/`$acceptModelSaved` for bound URIs. State
- *   machine per model: `Opened` -> `Edited` -> `ChangedNotified`; invariant:
- *   no lost edits (attach at model add, full-cell `ModelChange` resync when a
- *   model is bound at `versionId > 0`, and on any conversion failure).
- * - `MUST` forward notebook UI requests through the Mountain IPC commands
- *   (which call the Cocoon reverse routes): `cel:notebook:save` ->
- *   `DispatchFrontendCommand` `trySaveNotebook` with `[uri]` (Mountain
- *   serializes the stored document through `ExtHostNotebook$notebookToData`
- *   and sends the real bytes to `sky://workspace/save`);
- *   `cel:notebook:kernel-source-actions` -> `sky:notebook:provideKernelSourceActions`
- *   (`ExtHostNotebookKernels$provideKernelSourceActions`), answering with
- *   `cel:notebook:kernel-source-actions-result` `{ handle, actions }`;
- *   `cel:notebook:variables` -> `sky:notebook:provideVariables`
- *   (`ExtHostNotebookKernels$provideVariables`), answering with
- *   `cel:notebook:variables-result` `{ handle, notebookURI, requestId,
- *   variables }`; `cel:notebook:post-renderer-message` ->
- *   `sky:notebook:postRendererMessage`
- *   (`ExtHostNotebookRenderers$postRendererMessage`); and
- *   `cel:notebook:kernel-message` -> `cocoon:notify`
- *   `ExtHostNotebookKernels$acceptKernelMessageFromRenderer`.
- * - `MUST NOT` throw when a DOM event or Tauri invoke is unavailable.
- *
- * ## Limits
- *
- * - The workbench notebook services are resolved lazily from
- *   `__CEL_SERVICES__`; before `Rest`'s `CELExposeAccessor` has populated the
- *   bag (or in a host without notebook contributions) `cel:notebook:bound`
- *   reports `model: false` and `editorIDs: []`, and the DOM mirror is the only
- *   notebook surface.
- * - Save/close requests carry a notebook URI as `detail.uri` (string or URI
- *   components); an empty URI is ignored. `cel:notebook:save` only logs a
- *   failure when the `trySaveNotebook` effect explicitly answers `false`.
- * - Kernel source actions/variables pulls are keyed by the extension-host
- *   kernel/provider handle; Sky must obtain the handle from the notebook
- *   opened/bound payload or `cocoon:request` first. Variables arrive in the
- *   Mountain reply only after the ext host streams them through
- *   `receiveVariable`; a missing/unknown handle answers `[]`.
- * - Serializer bytes, cell status-bar provider pulls and output normalization
- *   live in Mountain (`MainThreadNotebooks`) and Cocoon (`Reverse`); this
- *   module never reads files or calls the extension host directly.
- * - Mountain emits editor properties only when an editor opens
- *   (`tryShowNotebookDocument`); workbench selection/visible-range changes are
- *   sent by the `INotebookEditor` listeners attached here.
- *   `ExtHostNotebookEditors$acceptEditorPropertiesChanged` accepts only
- *   `selections`/`visibleRanges`; `options` has no ext-host properties-changed
- *   field and `viewColumn` is forwarded through `$acceptEditorViewColumns`.
- * - Kernel registration and selection are workbench-owned: Mountain stores
- *   only kernel DTOs and affinity, so `sky://notebook/kernel-*` carries
- *   metadata rather than a selected handle. Without `INotebookKernelService`
- *   (or before `cel:services-ready`) the kernel mirror stays in memory and
- *   registers later; output projection needs `__CEL_SERVICES__.VSBuffer` and
- *   skips when the model is absent or `applyEdits` throws (the Cocoon forward
- *   still runs).
- * - Workbench cell edits are forwarded from the `onDidChangeContent` listener
- *   attached to each workbench notebook model; raw events of kinds 8/9
- *   (outputs) are not forwarded here because Mountain's
- *   `sky://notebook/document-changed` projection and the kernel bridge own
- *   them. Edits made before the listener attaches are resynchronized with a
- *   full-cell `ModelChange` only when the ext host already knows the document
- *   (`sky://notebook/opened` was observed); a workbench model created without
- *   an opened event forwards only edits seen after attach. The workbench
- *   model `versionId` is 0-based while Mountain's stored document starts at
- *   version 1, so the ext-host document version may not advance on the first
- *   forwarded edit; `versionId` is passed through unchanged.
- * - `sky://notebook/editor-properties-changed`,
- *   `sky://notebook/document-changed` and the four
- *   `sky://notebook/kernel-*` channels register with their literal wire names
- *   (the Common/Wind `SkyEvent` mirrors and `SkyChannels` rows carry the same
- *   wires); literals keep listener registration working before Wind's
- *   generated `Target/IPC/SkyEvent.js` is rebuilt and stay visible to the
- *   Maintain SkyChannel extractor.
- * - The runtime constants come from Wind's built `Target/IPC/SkyEvent.js`,
- *   which must be regenerated from `Source/IPC/SkyEvent.ts` (Maintain codegen)
- *   before the `Notebook*` constants exist in a shipped bundle; the checked-in
- *   Target artifact is not edited here.
- *
- * Because: Mountain emits notebook open/close/status-bar state and Sky owns
- * the DOM and workbench notebook surface; one small installer keeps the
- * lifecycle channels, the workbench-service binding and the save/pull/message
- * requests in one place.
- */
 
 /** Resolves the live `__CEL_SERVICES__` bag, or `undefined` when absent. */
 const Services = (): any => {
@@ -228,7 +170,7 @@ const CloseNotebook = async (URI: unknown): Promise<void> => {
 			`[Sky:Notebooks] close request failed for ${String(URIValue)}: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 
 			{
-				Source: "InstallNotebooks.ts:221",
+				Source: "InstallNotebooks.ts:CloseNotebook",
 				Tag: "sky-bridge",
 			},
 		);
@@ -274,31 +216,6 @@ const NotifyCocoon = async (
 		});
 	} catch {
 		/* best-effort reverse notification */
-	}
-};
-
-/** Runs one Mountain Track effect through `DispatchFrontendCommand`. */
-const DispatchEffect = async (
-	Command: string,
-
-	Argument: unknown,
-): Promise<any> => {
-	try {
-		const Call = HostInvoke();
-
-		if (typeof Call !== "function") return undefined;
-
-		return await Call("DispatchFrontendCommand", {
-			Argument,
-
-			Command,
-
-			argument: Argument,
-
-			command: Command,
-		});
-	} catch {
-		return undefined;
 	}
 };
 
@@ -358,7 +275,7 @@ const PropertiesDataOf = (Payload: any): any => {
 	return Data;
 };
 
-/** Forwards one editor-properties snapshot to Cocoon. */
+/** Forwards one editor-properties snapshot to Cocoon (non-native fallback). */
 const ForwardEditorProperties = (
 	Payload: any,
 
@@ -397,7 +314,7 @@ const ForwardEditorProperties = (
 			`[Sky:Notebooks] editor properties forward failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 
 			{
-				Source: "InstallNotebooks.ts:385",
+				Source: "InstallNotebooks.ts:ForwardEditorProperties",
 				Tag: "sky-bridge",
 			},
 		);
@@ -406,9 +323,16 @@ const ForwardEditorProperties = (
 
 /**
  * Attaches selection/visible-range senders to one workbench notebook editor so
- * workbench changes reach the extension host without a Mountain round-trip.
+ * workbench changes reach the Sky DOM mirror and, in the non-native fallback,
+ * the extension host.
  */
-const BindEditor = (Editor: any, EditorID: string): void => {
+const BindEditor = (
+	Editor: any,
+
+	EditorID: string,
+
+	NativeExtensionHostOwnsNotebooks: boolean,
+): void => {
 	try {
 		if (!Editor || typeof Editor !== "object" || BoundEditors.has(Editor)) {
 			return;
@@ -431,7 +355,9 @@ const BindEditor = (Editor: any, EditorID: string): void => {
 						: [];
 				}
 
-				ForwardEditorProperties(Payload);
+				if (!NativeExtensionHostOwnsNotebooks) {
+					ForwardEditorProperties(Payload);
+				}
 
 				DispatchDOM("cel:notebook:editor-properties-changed", Payload);
 			} catch {
@@ -501,6 +427,8 @@ const ReviveURI = (URI: unknown): unknown => {
  */
 const ResolveNotebookContext = (
 	URI: unknown,
+
+	NativeExtensionHostOwnsNotebooks: boolean,
 ): { editorIDs: string[]; model: boolean } => {
 	const Bag = Services();
 
@@ -533,7 +461,11 @@ const ResolveNotebookContext = (
 					if (typeof ID === "string" && ID.length > 0) {
 						EditorIDs.push(ID);
 
-						BindEditor(Editor, ID);
+						BindEditor(
+							Editor,
+							ID,
+							NativeExtensionHostOwnsNotebooks,
+						);
 					}
 				}
 			}
@@ -553,1962 +485,13 @@ const ResolveNotebookContext = (
 	return { editorIDs: EditorIDs, model: Model };
 };
 
-// ===== Notebook kernel channels and execution bridge =====
+// ===== Workbench notebook model edits forwarded to the ext host (fallback) =====
 //
-// ## Contract
-//
-// - `MUST` consume `sky://notebook/kernel-registered`,
-//   `sky://notebook/kernel-updated`, `sky://notebook/kernel-removed` and
-//   `sky://notebook/kernel-affinity`, mirror each Mountain kernel by its
-//   handle, and register a workbench kernel through
-//   `INotebookKernelService.registerKernel` (exposed as
-//   `__CEL_SERVICES__.NotebookKernel`/`NotebookKernelService`).
-// - `MUST` build the kernel metadata from the Mountain payload: `id`,
-//   `viewType` (`notebookType`), `label`, `description`, `detail`,
-//   `supportedLanguages` (falling back to `ILanguageService`'s registered
-//   ids), `implementsInterrupt` (`supportsInterrupt`), `implementsExecutionOrder`
-//   (`supportsExecutionOrder`), `hasVariableProvider`, `extension`,
-//   `localResourceRoot` (`extensionLocation`), `preloadUris`/`preloadProvides`
-//   (`preloads`) and `onDidChange` (fired with the changed-field flags on
-//   `kernel-updated`).
-// - `MUST` make `executeNotebookCellsRequest(uri, handles)` call
-//   `cocoon:request` `ExtHostNotebookKernels$executeCells` and
-//   `cancelNotebookCellExecution(uri, handles)` call
-//   `ExtHostNotebookKernels$cancelCells` with `[handle, uri, handles]`.
-// - `MUST` forward workbench kernel selection from
-//   `INotebookKernelService.onDidChangeSelectedNotebooks` to Cocoon's
-//   `ExtHostNotebookKernels$acceptNotebookAssociation` notification and apply
-//   `kernel-affinity` through `updateKernelNotebookAffinity`; a
-//   `cel:notebook:select-kernel` DOM event and
-//   `window.__CEL_NOTEBOOK_KERNELS__.select` select a kernel for a notebook.
-// - `MUST` apply kind 8 (`Output`) and kind 9 (`OutputItem`) `rawEvents` from
-//   `sky://notebook/document-changed` to the workbench notebook text model
-//   (`INotebookService.getNotebookTextModel`, `applyEdits` with
-//   `editType: 2`/`7`) before forwarding the change to Cocoon.
-// - State machine: `KernelRegistered` (kernel registered) -> `Selected`
-//   (workbench selection) -> `ExecuteRequested` (execute call) ->
-//   `OutputApplied` (kind 8/9 rawEvents applied) -> `Cancelled` (cancel call);
-//   every transition dispatches `cel:notebook:kernel-state`.
-//
-// ## Limits
-//
-// - Kernel registration and selection are workbench-owned; Mountain keeps
-//   only the kernel DTOs and their affinity map, so `sky://notebook/kernel-*`
-//   carries metadata rather than a selected handle. Without
-//   `INotebookKernelService` (or before `cel:services-ready` populates
-//   `__CEL_SERVICES__`) the mirror stays in memory and is registered on the
-//   next `cel:services-ready`.
-// - Output application only handles `rawEvents` kinds 8/9 and needs
-//   `__CEL_SERVICES__.VSBuffer`; other raw-event kinds are left to Cocoon's
-//   `ExtHostNotebookDocuments$acceptModelChanged` forwarding (and the
-//   workbench-to-ext-host model listeners in this installer). When the model
-//   is missing or `applyEdits` throws, the failure is logged and the Cocoon
-//   forward still runs.
-// - The kernel channels register with their literal wire names (matching the
-//   Common/Wind `SkyEvent` variants and `SkyChannels` rows) so listeners work
-//   before Wind's generated `Target/IPC/SkyEvent.js` is rebuilt.
-
-/** Mountain kernel handles mirrored from the `sky://notebook/kernel-*` channels. */
-interface NotebookKernelMirror {
-	handle: string;
-
-	data: any;
-
-	kernel?: any;
-
-	registration?: { dispose?: () => void };
-
-	emitter?: {
-		event: (Listener: (Event: any) => void) => { dispose: () => void };
-
-		fire: (Event: any) => void;
-	};
-
-	state?: string;
-
-	affinityUris?: Map<string, unknown>;
-}
-
-/** Registered kernels keyed by Mountain handle. */
-const NotebookKernels = new Map<string, NotebookKernelMirror>();
-
-/** Selected kernel handle keyed by notebook URI text. */
-const SelectedNotebookKernels = new Map<string, string>();
-
-/** Current state-machine value keyed by kernel handle. */
-const NotebookKernelStates = new Map<string, string>();
-
-/** Resolves the workbench `INotebookKernelService`, or `undefined`. */
-const KernelService = (): any =>
-	Services()?.NotebookKernel ?? Services()?.NotebookKernelService;
-
-/** Revives a URI string or component record into a workbench `URI`. */
-const ReviveNotebookURI = (URI: unknown): unknown => {
-	if (typeof URI === "string") {
-		const URIService = Services()?.URI;
-
-		if (URIService && typeof URIService.parse === "function") {
-			try {
-				return URIService.parse(URI);
-			} catch {
-				return URI;
-			}
-		}
-
-		return URI;
-	}
-
-	return ReviveURI(URI);
-};
-
-/** Converts a Mountain handle string into the numeric handle the ext host expects. */
-const KernelHandleValue = (Handle: string): number | string => {
-	const Text = String(Handle ?? "");
-
-	return /^\d+$/.test(Text) ? Number(Text) : Text;
-};
-
-/** Reads the kernel handle from a flat or `{ kernel }` payload. */
-const KernelHandleOf = (Payload: any): string => {
-	const Source =
-		Payload?.kernel && typeof Payload.kernel === "object"
-			? Payload.kernel
-			: Payload;
-
-	const Handle =
-		Payload?.handle ??
-		Payload?.kernelHandle ??
-		Source?.handle ??
-		Source?.kernelHandle;
-
-	return Handle === undefined || Handle === null ? "" : String(Handle);
-};
-
-/** Normalizes a kernel payload into the mirrored DTO. */
-const KernelDataOf = (Payload: any, Handle: string): any => {
-	const Source =
-		Payload?.kernel && typeof Payload.kernel === "object"
-			? Payload.kernel
-			: Payload;
-
-	const Data: any =
-		Source && typeof Source === "object" && !Array.isArray(Source)
-			? { ...Source }
-			: {};
-
-	if (Data.handle === undefined) Data.handle = Handle;
-
-	return Data;
-};
-
-/** Returns the workbench kernel id for a mirrored DTO. */
-const KernelIDOf = (Data: any, Handle: string): string => {
-	const ID = Data?.id ?? Data?.controllerID ?? Data?.kernelId;
-
-	return ID === undefined || ID === null || ID === ""
-		? `sky-notebook-kernel-${Handle}`
-		: String(ID);
-};
-
-/** Normalizes an extension id (string or identifier record) for kernel metadata. */
-const KernelExtensionOf = (Value: any): any => {
-	if (typeof Value === "string") {
-		return { _lower: Value.toLowerCase(), value: Value };
-	}
-
-	if (
-		Value &&
-		typeof Value === "object" &&
-		typeof Value.value === "string" &&
-		Value._lower === undefined
-	) {
-		return { ...Value, _lower: Value.value.toLowerCase() };
-	}
-
-	return Value;
-};
-
-/** Reads the registered language ids from the exposed `ILanguageService`. */
-const KernelLanguages = (): string[] => {
-	try {
-		const Languages = Services()?.Languages as any;
-
-		if (
-			Languages &&
-			typeof Languages.getRegisteredLanguageIds === "function"
-		) {
-			const IDs = Languages.getRegisteredLanguageIds();
-
-			if (Array.isArray(IDs)) {
-				const Filtered = IDs.filter(
-					(Each: any) => typeof Each === "string" && Each.length > 0,
-				);
-
-				if (Filtered.length > 0) return Filtered;
-			}
-		}
-	} catch {
-		/* fall through to the wildcard language */
-	}
-
-	return ["*"];
-};
-
-/** Resolves `supportedLanguages`, defaulting to the workbench language ids. */
-const KernelSupportedLanguages = (Data: any): string[] => {
-	const Declared = Array.isArray(Data?.supportedLanguages)
-		? Data.supportedLanguages.filter(
-				(Each: any) => typeof Each === "string" && Each.length > 0,
-			)
-		: [];
-
-	return Declared.length > 0 ? Declared : KernelLanguages();
-};
-
-/** Sends one `cocoon:request` and resolves `undefined` when unavailable. */
-const CocoonRequest = async (
-	Method: string,
-
-	Payload: unknown,
-): Promise<unknown> => {
-	try {
-		const Call = HostInvoke();
-
-		if (typeof Call !== "function") return undefined;
-
-		return await Call("MountainIPCInvoke", {
-			method: Channel.CocoonRequest,
-
-			params: [Method, Payload],
-		});
-	} catch {
-		return undefined;
-	}
-};
-
-/** Creates the minimal `Emitter`-like `onDidChange` source for one kernel. */
-const CreateKernelEmitter = (): {
-	event: (Listener: (Event: any) => void) => { dispose: () => void };
-
-	fire: (Event: any) => void;
-} => {
-	const Listeners = new Set<(Event: any) => void>();
-
-	return {
-		event: (Listener) => {
-			Listeners.add(Listener);
-
-			return {
-				dispose: () => {
-					Listeners.delete(Listener);
-				},
-			};
-		},
-
-		fire: (Event) => {
-			for (const Listener of Array.from(Listeners)) {
-				try {
-					Listener(Event);
-				} catch {
-					/* one bad listener must not break the kernel */
-				}
-			}
-		},
-	};
-};
-
-/** Extracts bytes from a base64 string, byte array, numeric map or buffer envelope. */
-const BytesOf = (Value: any, Depth = 0): Uint8Array | undefined => {
-	if (Value === undefined || Value === null || Depth > 5) return undefined;
-
-	if (typeof Value === "string") {
-		if (LooksBase64(Value)) {
-			const Decoded = DecodeBase64(Value);
-
-			if (Decoded) return Decoded;
-		}
-
-		try {
-			return new TextEncoder().encode(Value);
-		} catch {
-			return undefined;
-		}
-	}
-
-	if (Value instanceof Uint8Array) return Value;
-
-	if (Value instanceof ArrayBuffer) return new Uint8Array(Value);
-
-	if (Array.isArray(Value)) {
-		if (
-			Value.length > 0 &&
-			Value.every((Each: any) => typeof Each === "number")
-		) {
-			return Uint8Array.from(Value.map((Each: number) => Each & 0xff));
-		}
-
-		return undefined;
-	}
-
-	if (typeof Value === "object") {
-		if (Value.buffer instanceof ArrayBuffer) {
-			const Offset =
-				typeof Value.byteOffset === "number" ? Value.byteOffset : 0;
-
-			const Length =
-				typeof Value.byteLength === "number"
-					? Value.byteLength
-					: Value.buffer.byteLength - Offset;
-
-			return new Uint8Array(Value.buffer, Offset, Length);
-		}
-
-		if (Value.buffer instanceof Uint8Array) return Value.buffer;
-
-		const Keys = Object.keys(Value);
-
-		if (Keys.length > 0 && Keys.every((Key) => /^\d+$/.test(Key))) {
-			const Bytes = new Uint8Array(
-				Math.max(...Keys.map((Key) => Number(Key))) + 1,
-			);
-
-			for (const Key of Keys) {
-				Bytes[Number(Key)] = Number(Value[Key]) & 0xff;
-			}
-
-			return Bytes;
-		}
-
-		for (const Key of [
-			"valueBytes",
-
-			"ValueBytes",
-
-			"bytes",
-
-			"base64",
-
-			"data",
-
-			"value",
-
-			"Value",
-
-			"buffer",
-		]) {
-			if (Value[Key] !== undefined) {
-				const Inner = BytesOf(Value[Key], Depth + 1);
-
-				if (Inner) return Inner;
-			}
-		}
-	}
-
-	return undefined;
-};
-
-/** Wraps bytes in the workbench `VSBuffer` class, or `undefined`. */
-const BufferOf = (Value: any): any => {
-	const VSBuffer = Services()?.VSBuffer;
-
-	if (!VSBuffer) return undefined;
-
-	const Bytes = BytesOf(Value);
-
-	if (!Bytes) return undefined;
-
-	try {
-		if (typeof VSBuffer.wrap === "function") {
-			return VSBuffer.wrap(Bytes);
-		}
-
-		if (typeof VSBuffer.fromString === "function") {
-			return VSBuffer.fromString(new TextDecoder().decode(Bytes));
-		}
-	} catch {
-		/* fall through to no buffer */
-	}
-
-	return undefined;
-};
-
-/** Normalizes one output item into the workbench `{ mime, data }` shape. */
-const NormalizeOutputItemOf = (Item: any): any => {
-	if (!Item || typeof Item !== "object") return undefined;
-
-	const Data = BufferOf(
-		Item.valueBytes ??
-			Item.ValueBytes ??
-			Item.value ??
-			Item.Value ??
-			Item.data,
-	);
-
-	if (!Data) return undefined;
-
-	const MIME = Item.mime ?? Item.mimeType ?? "";
-
-	return {
-		data: Data,
-
-		mime: typeof MIME === "string" ? MIME : String(MIME ?? ""),
-	};
-};
-
-/** Normalizes one output DTO into the workbench `{ outputId, metadata, outputs }` shape. */
-const NormalizeOutputOf = (Output: any): any => {
-	if (!Output || typeof Output !== "object") return undefined;
-
-	const Normalized: any = {
-		outputs: (Array.isArray(Output.items)
-			? Output.items
-			: Array.isArray(Output.outputs)
-				? Output.outputs
-				: []
-		)
-			.map(NormalizeOutputItemOf)
-			.filter(Boolean),
-	};
-
-	const OutputID = Output.outputId ?? Output.id;
-
-	if (OutputID !== undefined && OutputID !== null) {
-		Normalized.outputId = OutputID;
-	}
-
-	if (Output.metadata !== undefined) {
-		Normalized.metadata = Output.metadata;
-	}
-
-	return Normalized;
-};
-
-/** Resolves the live workbench notebook text model for `URI`. */
-const NotebookModelFor = (URI: unknown): any => {
-	const Bag = Services();
-
-	const Notebook = Bag?.Notebook ?? Bag?.NotebookService;
-
-	const Target = URIText(URI);
-
-	try {
-		const Model = Notebook?.getNotebookTextModel?.(ReviveNotebookURI(URI));
-
-		if (Model) return Model;
-	} catch {
-		/* fall through to the registry scan */
-	}
-
-	try {
-		const Models = Notebook?.getNotebookTextModels?.();
-
-		if (Array.isArray(Models) && Target) {
-			for (const Model of Models) {
-				const Text = URIText(Model?.uri);
-
-				if (
-					Text &&
-					(Text === Target ||
-						Text.endsWith(Target) ||
-						Target.endsWith(Text))
-				) {
-					return Model;
-				}
-			}
-		}
-	} catch {
-		/* the notebook service may not be populated yet */
-	}
-
-	return undefined;
-};
-
-/** Resolves the selected kernel handle for `URI`, tolerating URI shape drift. */
-const SelectedKernelFor = (URI: unknown): string | undefined => {
-	const Target = URIText(URI);
-
-	if (!Target) return undefined;
-
-	const Direct = SelectedNotebookKernels.get(Target);
-
-	if (Direct) return Direct;
-
-	for (const [Key, Handle] of SelectedNotebookKernels) {
-		if (
-			Key &&
-			(Key === Target || Key.endsWith(Target) || Target.endsWith(Key))
-		) {
-			return Handle;
-		}
-	}
-
-	return undefined;
-};
-
-/**
- * Applies kind 8 (`Output`) and kind 9 (`OutputItem`) raw events from
- * `sky://notebook/document-changed` to the workbench notebook model.
- */
-const ApplyNotebookOutputEvents = (URI: unknown, RawEvents: any[]): boolean => {
-	if (!Array.isArray(RawEvents) || RawEvents.length === 0) return false;
-
-	if (!Services()?.VSBuffer) return false;
-
-	const Edits: any[] = [];
-
-	for (const Event of RawEvents) {
-		if (!Event || typeof Event !== "object") continue;
-
-		const Kind = Event.kind;
-
-		if (Kind === 8) {
-			if (!Array.isArray(Event.outputs)) continue;
-
-			const Index =
-				typeof Event.index === "number" ? Event.index : undefined;
-
-			if (Index === undefined) continue;
-
-			const Outputs = Event.outputs
-				.map(NormalizeOutputOf)
-				.filter(Boolean);
-
-			if (
-				Event.outputs.length > 0 &&
-				!Outputs.some(
-					(Each: any) =>
-						Array.isArray(Each?.outputs) && Each.outputs.length > 0,
-				)
-			) {
-				continue;
-			}
-
-			Edits.push({
-				append: Boolean(Event.append),
-
-				editType: 2,
-
-				index: Index,
-
-				outputs: Outputs,
-			});
-		} else if (Kind === 9) {
-			const RawItems = Array.isArray(Event.outputItems)
-				? Event.outputItems
-				: Array.isArray(Event.items)
-					? Event.items
-					: undefined;
-
-			const OutputID = Event.outputId ?? Event.id;
-
-			if (!RawItems || OutputID === undefined || OutputID === null) {
-				continue;
-			}
-
-			const Items = RawItems.map(NormalizeOutputItemOf).filter(Boolean);
-
-			if (RawItems.length > 0 && Items.length === 0) continue;
-
-			Edits.push({
-				append: Boolean(Event.append),
-
-				editType: 7,
-
-				items: Items,
-
-				outputId: OutputID,
-			});
-		}
-	}
-
-	if (Edits.length === 0) return false;
-
-	const Model = NotebookModelFor(URI);
-
-	if (!Model || typeof Model.applyEdits !== "function") return false;
-
-	try {
-		Model.applyEdits(
-			Edits,
-
-			true,
-
-			undefined,
-
-			() => undefined,
-
-			undefined,
-
-			false,
-		);
-
-		const Handle = SelectedKernelFor(URI);
-
-		if (Handle)
-			SetKernelState(Handle, "OutputApplied", { uri: URIText(URI) });
-
-		return true;
-	} catch (Caught) {
-		RecordDiagnostic(
-			DiagnosticEvent.BridgeServiceCallFailed,
-
-			`[Sky:Notebooks] applying output rawEvents failed for ${URIText(URI)}: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
-
-			{
-				Source: "InstallNotebooks.ts:1138",
-				Tag: "sky-bridge",
-			},
-		);
-
-		return false;
-	}
-};
-
-/** Records a state-machine transition and dispatches `cel:notebook:kernel-state`. */
-const SetKernelState = (
-	Handle: string,
-
-	State: string,
-
-	Detail?: Record<string, unknown>,
-): void => {
-	const Entry = NotebookKernels.get(Handle);
-
-	if (Entry) Entry.state = State;
-
-	NotebookKernelStates.set(Handle, State);
-
-	DispatchDOM("cel:notebook:kernel-state", {
-		...(Detail ?? {}),
-
-		handle: Handle,
-
-		state: State,
-	});
-};
-
-/** Applies a partial kernel DTO to the live workbench kernel object. */
-const UpdateKernelMetadata = (Kernel: any, Data: any, Emitter: any): void => {
-	const Changed: Record<string, boolean> = {};
-
-	if (Data?.label !== undefined) {
-		Kernel.label = String(Data.label);
-
-		Changed["label"] = true;
-	}
-
-	if (Data?.description !== undefined) {
-		Kernel.description = Data.description;
-
-		Changed["description"] = true;
-	}
-
-	if (Data?.detail !== undefined) {
-		Kernel.detail = Data.detail;
-
-		Changed["detail"] = true;
-	}
-
-	if (Data?.supportedLanguages !== undefined) {
-		Kernel.supportedLanguages = KernelSupportedLanguages(Data);
-
-		Changed["supportedLanguages"] = true;
-	}
-
-	if (Data?.supportsExecutionOrder !== undefined) {
-		Kernel.implementsExecutionOrder = Boolean(Data.supportsExecutionOrder);
-
-		Changed["hasExecutionOrder"] = true;
-	}
-
-	if (Data?.supportsInterrupt !== undefined) {
-		Kernel.implementsInterrupt = Boolean(Data.supportsInterrupt);
-
-		Changed["hasInterruptHandler"] = true;
-	}
-
-	if (Data?.hasVariableProvider !== undefined) {
-		Kernel.hasVariableProvider = Boolean(Data.hasVariableProvider);
-
-		Changed["hasVariableProvider"] = true;
-	}
-
-	if (Data?.notebookType !== undefined) {
-		Kernel.viewType = String(Data.notebookType);
-	}
-
-	if (Data?.extensionLocation !== undefined) {
-		Kernel.localResourceRoot = ReviveNotebookURI(Data.extensionLocation);
-	}
-
-	if (Data?.preloads !== undefined) {
-		const Preloads = Array.isArray(Data.preloads) ? Data.preloads : [];
-
-		Kernel.preloadUris = Preloads.map((Each: any) =>
-			ReviveNotebookURI(Each?.uri ?? Each),
-		).filter((Each: any) => Each !== undefined && Each !== null);
-
-		Kernel.preloadProvides = Preloads.flatMap((Each: any) =>
-			Array.isArray(Each?.provides) ? Each.provides : [],
-		);
-	}
-
-	if (Emitter && typeof Emitter.fire === "function") {
-		Emitter.fire(Changed);
-	}
-};
-
-/** Builds the workbench `INotebookKernel` object and its `onDidChange` emitter. */
-const BuildKernelObject = (
-	Handle: string,
-
-	Data: any,
-): { emitter: any; kernel: any } => {
-	const Emitter = CreateKernelEmitter();
-
-	const HandleValue = KernelHandleValue(Handle);
-
-	const Preloads = Array.isArray(Data?.preloads) ? Data.preloads : [];
-
-	const Kernel: any = {
-		cancelNotebookCellExecution: async (
-			URI: unknown,
-
-			CellHandles: number[],
-		): Promise<void> => {
-			const Handles = Array.isArray(CellHandles) ? CellHandles : [];
-
-			SetKernelState(Handle, "Cancelled", {
-				cells: Handles,
-
-				uri: URIText(URI),
-			});
-
-			await CocoonRequest("ExtHostNotebookKernels$cancelCells", [
-				HandleValue,
-
-				URIText(URI),
-
-				Handles,
-			]);
-		},
-
-		description: Data?.description,
-
-		detail: Data?.detail,
-
-		executeNotebookCellsRequest: async (
-			URI: unknown,
-
-			CellHandles: number[],
-		): Promise<void> => {
-			const Handles = Array.isArray(CellHandles) ? CellHandles : [];
-
-			SetKernelState(Handle, "ExecuteRequested", {
-				cells: Handles,
-
-				uri: URIText(URI),
-			});
-
-			await CocoonRequest("ExtHostNotebookKernels$executeCells", [
-				HandleValue,
-
-				URIText(URI),
-
-				Handles,
-			]);
-		},
-
-		extension: KernelExtensionOf(Data?.extensionId),
-
-		hasVariableProvider: Boolean(Data?.hasVariableProvider ?? false),
-
-		id: KernelIDOf(Data, Handle),
-
-		implementsExecutionOrder: Boolean(
-			Data?.supportsExecutionOrder ??
-			Data?.implementsExecutionOrder ??
-			false,
-		),
-
-		implementsInterrupt: Boolean(
-			Data?.supportsInterrupt ?? Data?.implementsInterrupt ?? false,
-		),
-
-		label: String(Data?.label ?? Data?.id ?? `Notebook Kernel ${Handle}`),
-
-		localResourceRoot: ReviveNotebookURI(
-			Data?.extensionLocation ?? Data?.localResourceRoot,
-		),
-
-		onDidChange: Emitter.event,
-
-		preloadProvides: Preloads.flatMap((Each: any) =>
-			Array.isArray(Each?.provides) ? Each.provides : [],
-		),
-
-		preloadUris: Preloads.map((Each: any) =>
-			ReviveNotebookURI(Each?.uri ?? Each),
-		).filter((Each: any) => Each !== undefined && Each !== null),
-
-		provideVariables: (
-			NotebookURI: unknown,
-
-			ParentID: unknown,
-
-			Kind: string,
-
-			Start: number,
-		): any => {
-			const RequestID = `sky-notebook-variables-${Handle}-${MintRequestID()}`;
-
-			const KindText = Kind === "indexed" ? "indexed" : "named";
-
-			const StartNumber = typeof Start === "number" ? Start : 0;
-
-			return (async function* () {
-				const Result = await InvokeMountain(
-					"sky:notebook:provideVariables",
-
-					[
-						Handle,
-
-						RequestID,
-
-						URIText(NotebookURI),
-
-						ParentID ?? null,
-
-						KindText,
-
-						StartNumber,
-					],
-				);
-
-				const Variables = Array.isArray(Result)
-					? Result
-					: Array.isArray(Result?.value)
-						? Result.value
-						: [];
-
-				for (const Each of Variables) yield Each;
-			})();
-		},
-
-		supportedLanguages: KernelSupportedLanguages(Data),
-
-		viewType: String(Data?.notebookType ?? Data?.viewType ?? "*"),
-	};
-
-	return { emitter: Emitter, kernel: Kernel };
-};
-
-/** Registers a mirrored kernel with `INotebookKernelService` when possible. */
-const RegisterKernelMirror = (Handle: string): void => {
-	const Entry = NotebookKernels.get(Handle);
-
-	if (!Entry || Entry.kernel) return;
-
-	const Service = KernelService();
-
-	if (!Service || typeof Service.registerKernel !== "function") return;
-
-	try {
-		const Built = BuildKernelObject(Handle, Entry.data);
-
-		const Registration = Service.registerKernel(Built.kernel) ?? {
-			dispose: () => {},
-		};
-
-		Entry.emitter = Built.emitter;
-
-		Entry.kernel = Built.kernel;
-
-		Entry.registration = Registration;
-
-		SetKernelState(Handle, "KernelRegistered", {
-			kernelId: Built.kernel.id,
-		});
-
-		const Stored =
-			Entry.data?.affinities && typeof Entry.data.affinities === "object"
-				? Entry.data.affinities
-				: {};
-
-		const Known = Entry.affinityUris ?? new Map<string, unknown>();
-
-		const Keys = new Set<string>([
-			...Object.keys(Stored),
-			...Array.from(Known.keys()),
-		]);
-
-		if (
-			typeof Service.updateKernelNotebookAffinity === "function" &&
-			Keys.size > 0
-		) {
-			for (const Key of Keys) {
-				const Priority = Stored[Key];
-
-				if (typeof Priority !== "number") continue;
-
-				try {
-					Service.updateKernelNotebookAffinity(
-						Built.kernel,
-
-						ReviveNotebookURI(Known.get(Key) ?? Key),
-
-						Priority,
-					);
-				} catch {
-					/* affinity is best-effort */
-				}
-			}
-		}
-	} catch (Caught) {
-		RecordDiagnostic(
-			DiagnosticEvent.BridgeServiceCallFailed,
-
-			`[Sky:Notebooks] kernel ${Handle} registration failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
-
-			{
-				Source: "InstallNotebooks.ts:1449",
-				Tag: "sky-bridge",
-			},
-		);
-	}
-};
-
-/** Updates a mirrored kernel's metadata, registering it when needed. */
-const UpdateKernelMirror = (Handle: string): void => {
-	const Entry = NotebookKernels.get(Handle);
-
-	if (!Entry) return;
-
-	if (!Entry.kernel) {
-		RegisterKernelMirror(Handle);
-
-		return;
-	}
-
-	try {
-		UpdateKernelMetadata(Entry.kernel, Entry.data, Entry.emitter);
-	} catch (Caught) {
-		RecordDiagnostic(
-			DiagnosticEvent.BridgeServiceCallFailed,
-
-			`[Sky:Notebooks] kernel ${Handle} update failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
-
-			{
-				Source: "InstallNotebooks.ts:1472",
-				Tag: "sky-bridge",
-			},
-		);
-	}
-};
-
-/** Disposes one mirrored kernel registration and forgets its state. */
-const RemoveKernelMirror = (Handle: string): void => {
-	const Entry = NotebookKernels.get(Handle);
-
-	if (!Entry) return;
-
-	try {
-		Entry.registration?.dispose?.();
-	} catch {
-		/* registration disposal is best-effort */
-	}
-
-	for (const [URI, Selected] of Array.from(
-		SelectedNotebookKernels.entries(),
-	)) {
-		if (Selected === Handle) SelectedNotebookKernels.delete(URI);
-	}
-
-	NotebookKernels.delete(Handle);
-
-	NotebookKernelStates.delete(Handle);
-};
-
-/** Whether the workbench kernel-selection listener is attached. */
-let KernelSelectionBound = false;
-
-/** Subscribes once to `INotebookKernelService.onDidChangeSelectedNotebooks`. */
-const BindKernelSelection = (): void => {
-	if (KernelSelectionBound) return;
-
-	const Service = KernelService();
-
-	if (
-		!Service ||
-		typeof Service.onDidChangeSelectedNotebooks !== "function"
-	) {
-		return;
-	}
-
-	KernelSelectionBound = true;
-
-	try {
-		Service.onDidChangeSelectedNotebooks((Event: any): void => {
-			try {
-				const URI = Event?.notebook;
-
-				const URIKey = URIText(URI);
-
-				const URIValue = URIKey || URI;
-
-				const OldID = Event?.oldKernel;
-
-				const NewID = Event?.newKernel;
-
-				for (const [Handle, Entry] of NotebookKernels) {
-					const ID =
-						Entry.kernel?.id ?? KernelIDOf(Entry.data, Handle);
-
-					if (OldID !== undefined && OldID !== null && ID === OldID) {
-						void NotifyCocoon(
-							"ExtHostNotebookKernels$acceptNotebookAssociation",
-
-							[KernelHandleValue(Handle), URIValue, false],
-						);
-
-						if (
-							URIKey &&
-							SelectedNotebookKernels.get(URIKey) === Handle
-						) {
-							SelectedNotebookKernels.delete(URIKey);
-						}
-
-						SetKernelState(Handle, "KernelRegistered", {
-							uri: URIKey,
-						});
-					} else if (
-						NewID !== undefined &&
-						NewID !== null &&
-						ID === NewID
-					) {
-						void NotifyCocoon(
-							"ExtHostNotebookKernels$acceptNotebookAssociation",
-
-							[KernelHandleValue(Handle), URIValue, true],
-						);
-
-						if (URIKey) {
-							SelectedNotebookKernels.set(URIKey, Handle);
-						}
-
-						SetKernelState(Handle, "Selected", { uri: URIKey });
-					}
-				}
-
-				DispatchDOM("cel:notebook:kernel-selected", {
-					newKernel: NewID,
-
-					oldKernel: OldID,
-
-					uri: URIValue,
-				});
-			} catch (Caught) {
-				RecordDiagnostic(
-					DiagnosticEvent.BridgeServiceCallFailed,
-
-					`[Sky:Notebooks] kernel selection forward failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
-
-					{
-						Source: "InstallNotebooks.ts:1582",
-						Tag: "sky-bridge",
-					},
-				);
-			}
-		});
-	} catch (Caught) {
-		KernelSelectionBound = false;
-
-		RecordDiagnostic(
-			DiagnosticEvent.BridgeServiceCallFailed,
-
-			`[Sky:Notebooks] kernel selection listener failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
-
-			{
-				Source: "InstallNotebooks.ts:1592",
-				Tag: "sky-bridge",
-			},
-		);
-	}
-};
-
-/** Attaches the kernel service listeners and registers any pending mirrors. */
-const BindKernelService = (): void => {
-	BindKernelSelection();
-
-	for (const Handle of Array.from(NotebookKernels.keys())) {
-		RegisterKernelMirror(Handle);
-	}
-};
-
-/** Selects a mirrored kernel for `URI` through the workbench kernel service. */
-const SelectKernel = (Handle: string, URI: unknown): boolean => {
-	const Entry = NotebookKernels.get(Handle);
-
-	const Service = KernelService();
-
-	if (
-		!Entry?.kernel ||
-		!Service ||
-		typeof Service.selectKernelForNotebook !== "function"
-	) {
-		return false;
-	}
-
-	try {
-		const Target = NotebookModelFor(URI) ?? {
-			notebookType:
-				OpenedNotebooks.get(URIText(URI))?.viewType ||
-				Entry.kernel.viewType ||
-				"*",
-
-			uri: ReviveNotebookURI(URI),
-		};
-
-		Service.selectKernelForNotebook(Entry.kernel, Target);
-
-		return true;
-	} catch (Caught) {
-		RecordDiagnostic(
-			DiagnosticEvent.BridgeServiceCallFailed,
-
-			`[Sky:Notebooks] kernel select failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
-
-			{
-				Source: "InstallNotebooks.ts:1637",
-				Tag: "sky-bridge",
-			},
-		);
-
-		return false;
-	}
-};
-
-try {
-	if (typeof window !== "undefined") {
-		(window as any).__CEL_NOTEBOOK_KERNELS__ = {
-			get: (Handle: unknown) => NotebookKernels.get(String(Handle ?? "")),
-
-			list: () => Array.from(NotebookKernels.values()),
-
-			select: SelectKernel,
-
-			states: NotebookKernelStates,
-		};
-	}
-} catch {
-	/* diagnostics only */
-}
-
-/**
- * Register the notebook lifecycle channels, the workbench-service binding and
- * the DOM save/pull/message bridges.
- */
-export default async (Dependencies: {
-	Register: (
-		Channel: string,
-
-		Handler: (Payload: any) => void,
-	) => Promise<void>;
-
-	RegisterCleanup?: (Cleanup: () => void) => void;
-}): Promise<void> => {
-	const { Register, RegisterCleanup } = Dependencies;
-
-	const Cleanup = (): void => ResetNotebooksSession();
-
-	if (typeof RegisterCleanup === "function") {
-		RegisterCleanup(Cleanup);
-	} else if (
-		typeof window !== "undefined" &&
-		typeof window.addEventListener === "function"
-	) {
-		window.addEventListener("pagehide", Cleanup, { once: true });
-	}
-
-	await Register(SkyEvent.NotebookOpened, (Payload: any): void => {
-		Relay("cel:notebook:opened", Payload);
-
-		try {
-			const URI = Payload?.uri ?? Payload;
-
-			OpenedNotebooks.set(URIText(URI), {
-				uri: URI,
-				viewType: Payload?.viewType ?? "",
-			});
-
-			const Context = ResolveNotebookContext(URI);
-
-			DispatchDOM("cel:notebook:bound", {
-				editorIDs: Context.editorIDs,
-
-				model: Context.model,
-
-				uri: URI,
-
-				viewType: Payload?.viewType ?? "",
-			});
-		} catch {
-			/* binding to the workbench service is best-effort */
-		}
-	});
-
-	await Register(SkyEvent.NotebookClosed, (Payload: any): void => {
-		Relay("cel:notebook:closed", Payload);
-
-		try {
-			OpenedNotebooks.delete(URIText(Payload?.uri ?? Payload));
-		} catch {
-			/* swallow */
-		}
-	});
-
-	await Register(SkyEvent.NotebookCellStatusBar, (Payload: any): void => {
-		Relay("cel:notebook:cell-status-bar", Payload);
-	});
-
-	await Register(
-		"sky://notebook/editor-properties-changed",
-
-		(Payload: any): void => {
-			Relay("cel:notebook:editor-properties-changed", Payload);
-
-			ForwardEditorProperties(Payload);
-		},
-	);
-
-	await Register(
-		"sky://notebook/document-changed",
-
-		(Payload: any): void => {
-			Relay("cel:notebook:document-changed", Payload);
-
-			try {
-				const URI = Payload?.uri ?? Payload?.documentUri;
-
-				if (!URI) return;
-
-				const RawEvents = Array.isArray(Payload?.rawEvents)
-					? Payload.rawEvents
-					: [];
-
-				if (RawEvents.length === 0) return;
-
-				const VersionID =
-					typeof Payload?.versionId === "number"
-						? Payload.versionId
-						: 0;
-
-				// Project output rawEvents onto the live workbench
-				// notebook model before forwarding the change to Cocoon.
-				try {
-					ApplyNotebookOutputEvents(URI, RawEvents);
-				} catch {
-					/* model projection is best-effort */
-				}
-
-				const Args: any[] = [
-					URI,
-					{ value: { rawEvents: RawEvents, versionId: VersionID } },
-					Payload?.dirty !== false,
-				];
-
-				if (Payload?.metadata !== undefined) {
-					Args.push(Payload.metadata);
-				}
-
-				void NotifyCocoon(
-					"ExtHostNotebookDocuments$acceptModelChanged",
-
-					Args,
-				);
-			} catch (Caught) {
-				RecordDiagnostic(
-					DiagnosticEvent.BridgeServiceCallFailed,
-
-					`[Sky:Notebooks] document change forward failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
-
-					{
-						Source: "InstallNotebooks.ts:1786",
-						Tag: "sky-bridge",
-					},
-				);
-			}
-		},
-	);
-
-	// ===== Notebook kernel channels =====
-	// Literal wire names match the Common/Wind `SkyEvent` variants and
-	// `SkyChannels` rows and keep registration working before Wind's generated
-	// `Target/IPC/SkyEvent.js` is rebuilt.
-	await Register(
-		"sky://notebook/kernel-registered",
-
-		(Payload: any): void => {
-			Relay("cel:notebook:kernel-registered", Payload);
-
-			try {
-				const Handle = KernelHandleOf(Payload);
-
-				if (!Handle) return;
-
-				const Data = KernelDataOf(Payload, Handle);
-
-				const Existing = NotebookKernels.get(Handle);
-
-				const Entry: NotebookKernelMirror = Existing ?? {
-					data: {},
-
-					handle: Handle,
-				};
-
-				Entry.handle = Handle;
-
-				Entry.data = { ...(Existing?.data ?? {}), ...Data };
-
-				if (Data.affinities && typeof Data.affinities === "object") {
-					const AffinityUris =
-						Entry.affinityUris ?? new Map<string, unknown>();
-
-					for (const Key of Object.keys(Data.affinities)) {
-						if (!AffinityUris.has(Key)) {
-							AffinityUris.set(Key, Key);
-						}
-					}
-
-					Entry.affinityUris = AffinityUris;
-				}
-
-				NotebookKernels.set(Handle, Entry);
-
-				if (Entry.kernel) {
-					UpdateKernelMirror(Handle);
-				} else {
-					RegisterKernelMirror(Handle);
-				}
-			} catch (Caught) {
-				RecordDiagnostic(
-					DiagnosticEvent.BridgeServiceCallFailed,
-
-					`[Sky:Notebooks] kernel-registered handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
-
-					{
-						Source: "InstallNotebooks.ts:1845",
-						Tag: "sky-bridge",
-					},
-				);
-			}
-		},
-	);
-
-	await Register(
-		"sky://notebook/kernel-updated",
-
-		(Payload: any): void => {
-			Relay("cel:notebook:kernel-updated", Payload);
-
-			try {
-				const Handle = KernelHandleOf(Payload);
-
-				if (!Handle) return;
-
-				const Data = KernelDataOf(Payload, Handle);
-
-				const Existing = NotebookKernels.get(Handle);
-
-				const Entry: NotebookKernelMirror = Existing ?? {
-					data: {},
-
-					handle: Handle,
-				};
-
-				Entry.handle = Handle;
-
-				Entry.data = { ...(Existing?.data ?? {}), ...Data };
-
-				NotebookKernels.set(Handle, Entry);
-
-				UpdateKernelMirror(Handle);
-			} catch (Caught) {
-				RecordDiagnostic(
-					DiagnosticEvent.BridgeServiceCallFailed,
-
-					`[Sky:Notebooks] kernel-updated handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
-
-					{
-						Source: "InstallNotebooks.ts:1883",
-						Tag: "sky-bridge",
-					},
-				);
-			}
-		},
-	);
-
-	await Register(
-		"sky://notebook/kernel-removed",
-
-		(Payload: any): void => {
-			Relay("cel:notebook:kernel-removed", Payload);
-
-			try {
-				const Handle = KernelHandleOf(Payload);
-
-				if (Handle) RemoveKernelMirror(Handle);
-			} catch (Caught) {
-				RecordDiagnostic(
-					DiagnosticEvent.BridgeServiceCallFailed,
-
-					`[Sky:Notebooks] kernel-removed handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
-
-					{
-						Source: "InstallNotebooks.ts:1903",
-						Tag: "sky-bridge",
-					},
-				);
-			}
-		},
-	);
-
-	await Register(
-		"sky://notebook/kernel-affinity",
-
-		(Payload: any): void => {
-			Relay("cel:notebook:kernel-affinity", Payload);
-
-			try {
-				const Handle = KernelHandleOf(Payload);
-
-				if (!Handle) return;
-
-				const URI = Payload?.uri ?? Payload?.notebookURI;
-
-				const RawPriority = Payload?.priority ?? Payload?.value;
-
-				const Preference =
-					typeof RawPriority === "number" ? RawPriority : undefined;
-
-				const Entry = NotebookKernels.get(Handle);
-
-				if (Entry && URI !== undefined && URI !== null) {
-					const Key = URIText(URI);
-
-					const AffinityUris =
-						Entry.affinityUris ?? new Map<string, unknown>();
-
-					AffinityUris.set(Key, URI);
-
-					Entry.affinityUris = AffinityUris;
-
-					const Affinities = {
-						...(Entry.data?.affinities &&
-						typeof Entry.data.affinities === "object"
-							? Entry.data.affinities
-							: {}),
-					};
-
-					if (Preference === undefined) {
-						delete Affinities[Key];
-					} else {
-						Affinities[Key] = Preference;
-					}
-
-					Entry.data.affinities = Affinities;
-				}
-
-				const Service = KernelService();
-
-				const Kernel = Entry?.kernel;
-
-				if (
-					Kernel &&
-					Service &&
-					typeof Service.updateKernelNotebookAffinity ===
-						"function" &&
-					URI !== undefined &&
-					URI !== null
-				) {
-					Service.updateKernelNotebookAffinity(
-						Kernel,
-
-						ReviveNotebookURI(URI),
-
-						Preference,
-					);
-				}
-			} catch (Caught) {
-				RecordDiagnostic(
-					DiagnosticEvent.BridgeServiceCallFailed,
-
-					`[Sky:Notebooks] kernel-affinity handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
-
-					{
-						Source: "InstallNotebooks.ts:1979",
-						Tag: "sky-bridge",
-					},
-				);
-			}
-		},
-	);
-
-	// Bind the workbench kernel service once it is available; kernels that
-	// arrived before `cel:services-ready` register from the mirror.
-	OnServicesReady(
-		() => {
-			try {
-				BindKernelService();
-			} catch {
-				/* kernel binding is best-effort */
-			}
-		},
-
-		{ Once: false },
-	);
-
-	try {
-		BindKernelService();
-	} catch {
-		/* the kernel service may not be exposed yet */
-	}
-
-	if (typeof document !== "undefined") {
-		document.addEventListener(
-			"cel:notebook:select-kernel",
-
-			(Event: Event): void => {
-				try {
-					const Detail = (Event as CustomEvent).detail as any;
-
-					const Handle =
-						Detail?.handle ??
-						Detail?.kernelHandle ??
-						Detail?.id ??
-						"";
-
-					const URI =
-						Detail?.uri ??
-						Detail?.notebookURI ??
-						Detail?.notebook ??
-						Detail;
-
-					if (!Handle || !URI) return;
-
-					SelectKernel(String(Handle), URI);
-				} catch (Caught) {
-					RecordDiagnostic(
-						DiagnosticEvent.BridgeServiceCallFailed,
-
-						`[Sky:Notebooks] cel:notebook:select-kernel handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
-
-						{
-							Source: "InstallNotebooks.ts:2032",
-							Tag: "sky-bridge",
-						},
-					);
-				}
-			},
-		);
-	}
-
-	if (typeof document !== "undefined") {
-		const OnClose = (Event: Event): void => {
-			try {
-				const Detail = (Event as CustomEvent).detail as any;
-
-				void CloseNotebook(
-					Detail?.uri ?? Detail?.documentUri ?? Detail?.URI ?? Detail,
-				);
-			} catch (Caught) {
-				RecordDiagnostic(
-					DiagnosticEvent.BridgeServiceCallFailed,
-
-					`[Sky:Notebooks] cel:notebook:close handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
-
-					{
-						Source: "InstallNotebooks.ts:2051",
-						Tag: "sky-bridge",
-					},
-				);
-			}
-		};
-
-		const OnSave = (Event: Event): void => {
-			try {
-				const Detail = (Event as CustomEvent).detail as any;
-
-				const URI =
-					Detail?.uri ?? Detail?.documentUri ?? Detail?.URI ?? Detail;
-
-				if (!URIText(URI)) return;
-
-				void DispatchEffect("trySaveNotebook", [URI]).then((Result) => {
-					if (Result === false) {
-						RecordDiagnostic(
-							DiagnosticEvent.BridgeServiceCallFailed,
-
-							`[Sky:Notebooks] save failed for ${URIText(URI)}`,
-
-							{
-								Source: "InstallNotebooks.ts:2070",
-								Tag: "sky-bridge",
-							},
-						);
-					}
-				});
-			} catch (Caught) {
-				RecordDiagnostic(
-					DiagnosticEvent.BridgeServiceCallFailed,
-
-					`[Sky:Notebooks] cel:notebook:save handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
-
-					{
-						Source: "InstallNotebooks.ts:2078",
-						Tag: "sky-bridge",
-					},
-				);
-			}
-		};
-
-		const OnKernelSourceActions = (Event: Event): void => {
-			try {
-				const Detail = (Event as CustomEvent).detail as any;
-
-				const Handle =
-					Detail?.handle ?? Detail?.providerHandle ?? Detail;
-
-				if (Handle === undefined || Handle === null || Handle === "") {
-					return;
-				}
-
-				void InvokeMountain(
-					"sky:notebook:provideKernelSourceActions",
-
-					[Handle],
-				).then((Result) => {
-					DispatchDOM("cel:notebook:kernel-source-actions-result", {
-						actions: Array.isArray(Result)
-							? Result
-							: Array.isArray(Result?.value)
-								? Result.value
-								: [],
-
-						handle: Handle,
-					});
-				});
-			} catch (Caught) {
-				RecordDiagnostic(
-					DiagnosticEvent.BridgeServiceCallFailed,
-
-					`[Sky:Notebooks] cel:notebook:kernel-source-actions handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
-
-					{
-						Source: "InstallNotebooks.ts:2113",
-						Tag: "sky-bridge",
-					},
-				);
-			}
-		};
-
-		const OnVariables = (Event: Event): void => {
-			try {
-				const Detail = (Event as CustomEvent).detail as any;
-
-				const Handle = Detail?.handle ?? Detail?.kernelHandle;
-
-				const NotebookURI = Detail?.uri ?? Detail?.notebookURI;
-
-				if (
-					Handle === undefined ||
-					Handle === null ||
-					Handle === "" ||
-					!NotebookURI
-				) {
-					return;
-				}
-
-				const RequestID =
-					typeof Detail?.requestId === "string" &&
-					Detail.requestId.length > 0
-						? Detail.requestId
-						: `sky-notebook-variables-${MintRequestID()}`;
-
-				void InvokeMountain("sky:notebook:provideVariables", [
-					Handle,
-
-					RequestID,
-
-					NotebookURI,
-
-					Detail?.parentId ?? null,
-
-					Detail?.kind === "indexed" ? "indexed" : "named",
-
-					typeof Detail?.start === "number" ? Detail.start : 0,
-				]).then((Result) => {
-					DispatchDOM("cel:notebook:variables-result", {
-						handle: Handle,
-
-						notebookURI: NotebookURI,
-
-						requestId: RequestID,
-
-						variables: Array.isArray(Result)
-							? Result
-							: Array.isArray(Result?.value)
-								? Result.value
-								: [],
-					});
-				});
-			} catch (Caught) {
-				RecordDiagnostic(
-					DiagnosticEvent.BridgeServiceCallFailed,
-
-					`[Sky:Notebooks] cel:notebook:variables handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
-
-					{
-						Source: "InstallNotebooks.ts:2172",
-						Tag: "sky-bridge",
-					},
-				);
-			}
-		};
-
-		const OnPostRendererMessage = (Event: Event): void => {
-			try {
-				const Detail = (Event as CustomEvent).detail as any;
-
-				const EditorID = Detail?.editorId ?? Detail?.editor ?? "";
-
-				const RendererID = Detail?.rendererId ?? Detail?.renderer ?? "";
-
-				const Message = Detail?.message ?? null;
-
-				if (!EditorID && !RendererID) return;
-
-				void InvokeMountain("sky:notebook:postRendererMessage", [
-					EditorID,
-
-					RendererID,
-
-					Message,
-				]);
-			} catch (Caught) {
-				RecordDiagnostic(
-					DiagnosticEvent.BridgeServiceCallFailed,
-
-					`[Sky:Notebooks] cel:notebook:post-renderer-message handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
-
-					{
-						Source: "InstallNotebooks.ts:2200",
-						Tag: "sky-bridge",
-					},
-				);
-			}
-		};
-
-		const OnKernelMessage = (Event: Event): void => {
-			try {
-				const Detail = (Event as CustomEvent).detail as any;
-
-				const Handle = Detail?.handle ?? Detail?.kernelHandle ?? "";
-
-				const EditorID = Detail?.editorId ?? Detail?.editor ?? "";
-
-				const Message = Detail?.message ?? null;
-
-				if (Handle === "" || Handle === undefined || Handle === null) {
-					return;
-				}
-
-				void NotifyCocoon(
-					"ExtHostNotebookKernels$acceptKernelMessageFromRenderer",
-
-					[Handle, EditorID, Message],
-				);
-			} catch (Caught) {
-				RecordDiagnostic(
-					DiagnosticEvent.BridgeServiceCallFailed,
-
-					`[Sky:Notebooks] cel:notebook:kernel-message handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
-
-					{
-						Source: "InstallNotebooks.ts:2228",
-						Tag: "sky-bridge",
-					},
-				);
-			}
-		};
-
-		document.addEventListener("cel:notebook:close", OnClose);
-
-		document.addEventListener("cel:notebook:save", OnSave);
-
-		document.addEventListener(
-			"cel:notebook:kernel-source-actions",
-
-			OnKernelSourceActions,
-		);
-
-		document.addEventListener("cel:notebook:variables", OnVariables);
-
-		document.addEventListener(
-			"cel:notebook:post-renderer-message",
-
-			OnPostRendererMessage,
-		);
-
-		document.addEventListener(
-			"cel:notebook:kernel-message",
-
-			OnKernelMessage,
-		);
-	}
-
-	// Re-bind opened notebooks when the workbench services appear late: the
-	// `sky://notebook/opened` event can arrive before `__CEL_SERVICES__` is
-	// populated, so the editor property listeners are attached here too.
-	OnServicesReady(
-		() => {
-			try {
-				for (const Entry of OpenedNotebooks.values()) {
-					const Context = ResolveNotebookContext(Entry.uri);
-
-					DispatchDOM("cel:notebook:bound", {
-						editorIDs: Context.editorIDs,
-
-						model: Context.model,
-
-						uri: Entry.uri,
-
-						viewType: Entry.viewType,
-					});
-				}
-			} catch {
-				/* swallow - binding is best-effort */
-			}
-		},
-
-		{ Once: false },
-	);
-
-	// Workbench-native renderer messaging: `INotebookRendererMessagingService`
-	// fires `onShouldPostMessage` when a notebook renderer posts to its
-	// extension; forward it through Mountain's `sky:notebook:postRendererMessage`
-	// command (which sends `ExtHostNotebookRenderers$postRendererMessage`).
-	try {
-		const Bag = Services();
-
-		const Messaging =
-			Bag?.NotebookRendererMessaging ??
-			Bag?.NotebookRendererMessagingService;
-
-		if (Messaging && typeof Messaging.onShouldPostMessage === "function") {
-			Messaging.onShouldPostMessage((Event: any): void => {
-				try {
-					const EditorID = Event?.editorId ?? Event?.editor ?? "";
-
-					const RendererID =
-						Event?.rendererId ?? Event?.renderer ?? "";
-
-					if (!EditorID && !RendererID) return;
-
-					void InvokeMountain("sky:notebook:postRendererMessage", [
-						EditorID,
-
-						RendererID,
-
-						Event?.message ?? null,
-					]);
-				} catch (Caught) {
-					RecordDiagnostic(
-						DiagnosticEvent.BridgeServiceCallFailed,
-
-						`[Sky:Notebooks] renderer onShouldPostMessage failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
-
-						{
-							Source: "InstallNotebooks.ts:2317",
-							Tag: "sky-bridge",
-						},
-					);
-				}
-			});
-		}
-	} catch {
-		/* the renderer messaging service may not be populated yet */
-	}
-
-	// Attach the workbench notebook model listeners so cell edits,
-	// moves, language/mime/metadata changes reach the ext host.
-	BindNotebookModels();
-};
-
-// ===== Workbench notebook model edits forwarded to the ext host =====
-//
-// ## Contract
-//
-// - `BindNotebookModels()` scans `INotebookService.getNotebookTextModels()`
-//   and subscribes to `onDidAddNotebookDocument`/`onDidRemoveNotebookDocument`
-//   at install and again on every `cel:services-ready`; each workbench
-//   notebook text model gets one `onDidChangeContent` listener. The binding
-//   state machine is `Opened` (listener attached, baseline `versionId`
-//   recorded) -> `Edited` (a workbench content event was observed) ->
-//   `ChangedNotified` (`ExtHostNotebookDocuments$acceptModelChanged` was sent
-//   through `cocoon:notify`).
-// - `MUST` convert the workbench `NotebookTextModel` raw events into the
-//   compiled ext-host `NotebookCellsChangedEventDto` shapes and send
-//   `ExtHostNotebookDocuments$acceptModelChanged` with `[uri, { value:
-//   { rawEvents, versionId } }, dirty, metadata?]`:
-//   kind 1 `ModelChange` becomes `{ kind, changes: [[index, deleteCount,
-//   NotebookCellDto[]]] }` (cells mapped to `handle`, `uri`, `source` lines,
-//   `eol`, `language`, `cellKind`, `outputs` (`{ outputId, metadata, items:
-//   [{ mime, valueBytes }] }`), `metadata`, `internalMetadata`); kind 2
-//   `Move` becomes `{ kind, index, length, newIdx }`; kind 5
-//   `ChangeCellLanguage` becomes `{ kind, index, language }`; kind 7
-//   `ChangeCellMetadata` becomes `{ kind, index, metadata }`; kind 10
-//   `ChangeCellContent` becomes `{ kind, index }`; kind 12
-//   `ChangeCellInternalMetadata` becomes `{ kind, index, internalMetadata }`;
-//   kind 13 `ChangeCellMime` becomes `{ kind, index, mime }`; kind 11
-//   `ChangeDocumentMetadata` is not a raw event but the trailing `metadata`
-//   argument (`model.metadata`). Output bytes are base64-encoded
-//   `valueBytes` strings that Cocoon's `Reverse` revives into `VSBuffer`.
-// - `MUST NOT` forward kinds 6 (`Initialize`), 8 (`Output`), 9 (`OutputItem`)
-//   or 100 (`Unknown`): outputs are owned by Mountain's
-//   `sky://notebook/document-changed` projection and the kernel bridge's
-//   `ApplyNotebookOutputEvents`, and echoing them back would duplicate the
-//   ext-host change; `Initialize`/`Unknown` carry no ext-host change.
-// - `MUST` preserve the no-lost-edits invariant: listeners attach at model
-//   creation (`onDidAddNotebookDocument`) and via the install/services-ready
-//   scan; a model bound at `versionId > 0` while the ext host already knows
-//   the document (`sky://notebook/opened` observed) is resynchronized with
-//   one full-cell `ModelChange` (`[[0, 1000000000, cells]]`, plus
-//   `model.metadata`), and any conversion failure falls back to the same
-//   full-state resync instead of dropping the event.
-// - `MUST` send `dirty` from `NotebookModelResolver.isDirty(model.uri)`
-//   (falling back to `true` when the resolver is absent) and mirror resolver
-//   `onDidChangeDirty`/`onDidSaveNotebook` to
-//   `ExtHostNotebookDocuments$acceptDirtyStateChanged(uri, dirty)` and
-//   `$acceptModelSaved(uri)` for URIs the ext host knows.
-// - Workbench content changes also relay as `cel:notebook:document-changed`
-//   DOM events; dirty changes relay as `cel:notebook:dirty-changed`.
-//
-// ## Limits
-//
-// - Raw events of kinds 8/9 are not forwarded from the workbench model;
-//   workbench-side output edits (for example a user clearing outputs) reach
-//   the ext host only through Mountain's `updateExecution` projection.
-// - The workbench `NotebookTextModel.versionId` is 0-based while Mountain's
-//   stored document starts at version 1, so the ext-host document version may
-//   not advance on the first forwarded edit; `versionId` is passed through
-//   unchanged.
-// - A workbench model created without an observed `sky://notebook/opened`
-//   event is bound without a catch-up resync: edits before the listener
-//   attached cannot be reconstructed and only later edits are forwarded.
-// - The workbench model and Mountain's stored document can diverge for cell
-//   edits (Mountain stores only its own cells and output projections); this
-//   module only mirrors the workbench model to the ext host.
+// Non-native fallback only: stock `MainThreadNotebookDocuments` owns these
+// model-change notifications in native RPC. The converter below mirrors stock
+// exactly (raw event kinds 1, 2, 5, 7, 8, 9, 10, 12; kind 11 as the trailing
+// metadata argument; 6/13/100 skipped) and passes the workbench model versionId
+// through unchanged.
 
 /** `NotebookCellsChangeType` values from the compiled workbench enum. */
 const NotebookCellsChangeKind = {
@@ -2637,7 +620,7 @@ const NotebookBytesBase64 = (Bytes: Uint8Array): string | undefined => {
 	}
 };
 
-/** Extracts bytes from a VSBuffer-like, view, array or base64/text value. */
+/** Extracts bytes from a VSBuffer-like, view, array or text value. */
 const NotebookValueBytes = (Value: unknown): Uint8Array | undefined => {
 	if (Value === null || Value === undefined) return undefined;
 
@@ -2733,7 +716,7 @@ const NotebookOutputItemDto = (Item: any): any => {
 	}
 
 	// Without a base64 codec, send the raw byte array: Cocoon's
-	// `BytesOf` decodes numeric arrays as well.
+	// `VSBufferOf` decodes numeric arrays as well.
 	return Bytes
 		? { mime: MIME, valueBytes: Array.from(Bytes) }
 		: { mime: MIME };
@@ -2848,7 +831,10 @@ const NotebookModelCellsDto = (Model: any): any[] => {
 	);
 };
 
-/** Converts workbench raw events to the ext-host raw event shapes. */
+/**
+ * Converts workbench raw events to the ext-host raw event shapes exactly like
+ * stock `MainThreadNotebookDocuments`.
+ */
 const ConvertNotebookRawEvents = (
 	RawEvents: any[],
 ): {
@@ -2871,19 +857,16 @@ const ConvertNotebookRawEvents = (
 
 		if (Kind === NotebookCellsChangeKind.ModelChange) {
 			Out.push({
-				changes: (Array.isArray(Event.changes)
-					? Event.changes
-					: []
-				).map((Change: any) => {
-					return [
+				changes: (Array.isArray(Event.changes) ? Event.changes : []).map(
+					(Change: any) => [
 						Array.isArray(Change) ? Change[0] : 0,
 						Array.isArray(Change) ? Change[1] : 0,
 						(Array.isArray(Change) && Array.isArray(Change[2])
 							? Change[2]
 							: []
 						).map(NotebookCellDto),
-					];
-				}),
+					],
+				),
 
 				kind: Kind,
 			});
@@ -2896,6 +879,34 @@ const ConvertNotebookRawEvents = (
 				length: Event.length,
 
 				newIdx: Event.newIdx,
+			});
+		} else if (Kind === NotebookCellsChangeKind.Output) {
+			Out.push({
+				index: Event.index,
+
+				kind: Kind,
+
+				outputs: (Array.isArray(Event.outputs) ? Event.outputs : []).map(
+					NotebookOutputDto,
+				),
+			});
+		} else if (Kind === NotebookCellsChangeKind.OutputItem) {
+			const RawItems = Array.isArray(Event.outputItems)
+				? Event.outputItems
+				: Array.isArray(Event.items)
+					? Event.items
+					: [];
+
+			Out.push({
+				append: Boolean(Event.append),
+
+				index: Event.index,
+
+				kind: Kind,
+
+				outputId: Event.outputId ?? Event.id,
+
+				outputItems: RawItems.map(NotebookOutputItemDto),
 			});
 		} else if (Kind === NotebookCellsChangeKind.ChangeCellLanguage) {
 			Out.push({
@@ -2923,22 +934,14 @@ const ConvertNotebookRawEvents = (
 
 				kind: Kind,
 			});
-		} else if (Kind === NotebookCellsChangeKind.ChangeCellMime) {
-			Out.push({
-				index: Event.index,
-				kind: Kind,
-				mime: Event.mime ?? null,
-			});
 		} else if (Kind === NotebookCellsChangeKind.ChangeDocumentMetadata) {
 			MetadataChanged = true;
 
 			if (Event.metadata !== undefined) Metadata = Event.metadata;
 		}
 
-		// Kinds 6 (Initialize), 8/9 (Output/OutputItem) and 100 (Unknown) are
-		// intentionally skipped: outputs are owned by Mountain's projection
-		// and the kernel bridge, and Initialize/Unknown carry no ext-host
-		// change.
+		// Kinds 6 (Initialize), 13 (ChangeCellMime) and 100 (Unknown) are
+		// intentionally skipped, matching stock MainThreadNotebookDocuments.
 	}
 
 	return {
@@ -3078,12 +1081,16 @@ const OnNotebookModelContentChanged = (
 					? Binding.model.versionId
 					: Binding.lastVersionId;
 
-		// Defer the catch-up until the ext host knows the document; the resync
-		// already includes the edit that triggered this event.
-		if (Binding.needsCatchUp && NotebookOpenedHas(Binding.uri)) {
-			Binding.needsCatchUp = false;
-
+		// Edits made before the listener attached (model bound at versionId >
+		// 0) are resynchronized on every event until the ext host knows the
+		// document; the resync already includes the edit that triggered this
+		// event. The ext host ignores a resync for a document it does not know
+		// yet, so clearing only after `NotebookOpenedHas` never drops pre-bind
+		// edits.
+		if (Binding.needsCatchUp) {
 			ResyncNotebookModel(Binding, VersionID);
+
+			if (NotebookOpenedHas(Binding.uri)) Binding.needsCatchUp = false;
 
 			return;
 		}
@@ -3116,7 +1123,7 @@ const OnNotebookModelContentChanged = (
 			`[Sky:Notebooks] workbench model change forward failed for ${Binding.key}: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 
 			{
-				Source: "InstallNotebooks.ts:2999",
+				Source: "InstallNotebooks.ts:OnNotebookModelContentChanged",
 				Tag: "sky-bridge",
 			},
 		);
@@ -3183,7 +1190,8 @@ const AttachNotebookModel = (Model: any): void => {
 		if (Key) NotebookModelBindings.set(Key, Binding);
 
 		// Catch up edits made before the listener attached when the ext host
-		// already knows the document.
+		// already knows the document; otherwise the first content event or the
+		// opened event resynchronizes.
 		if (Binding.needsCatchUp && Key && NotebookOpenedHas(URI)) {
 			Binding.needsCatchUp = false;
 
@@ -3196,7 +1204,7 @@ const AttachNotebookModel = (Model: any): void => {
 			`[Sky:Notebooks] workbench model bind failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 
 			{
-				Source: "InstallNotebooks.ts:3074",
+				Source: "InstallNotebooks.ts:AttachNotebookModel",
 				Tag: "sky-bridge",
 			},
 		);
@@ -3224,7 +1232,7 @@ const DetachNotebookModel = (Model: any): void => {
 
 /**
  * Mirrors workbench dirty/save state from `INotebookEditorModelResolverService`
- * for URIs the ext host already knows.
+ * for URIs the ext host already knows (non-native fallback).
  */
 const HookNotebookModelResolver = (): void => {
 	if (NotebookModelResolverHooked) return;
@@ -3310,7 +1318,7 @@ const HookNotebookModelResolver = (): void => {
 
 /**
  * Binds every workbench notebook model and hooks model add/remove and
- * services-ready rebinding (idempotent).
+ * services-ready rebinding (idempotent; non-native fallback only).
  */
 const BindNotebookModels = (): void => {
 	try {
@@ -3435,7 +1443,7 @@ const BindNotebookModels = (): void => {
 			`[Sky:Notebooks] workbench model scan failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
 
 			{
-				Source: "InstallNotebooks.ts:3308",
+				Source: "InstallNotebooks.ts:BindNotebookModels",
 				Tag: "sky-bridge",
 			},
 		);
@@ -3443,24 +1451,344 @@ const BindNotebookModels = (): void => {
 };
 
 /**
- * Dispose every notebook kernel registration and workbench model listener and
- * clear the mirror so a later bridge session starts from empty notebook state.
+ * Register the notebook lifecycle channels, the workbench-service binding and
+ * the non-native fallback DOM/save/pull/message bridges.
  */
-export const ResetNotebooksSession = (): void => {
-	for (const Entry of NotebookKernels.values()) {
-		try {
-			Entry.registration?.dispose?.();
-		} catch {
-			/* swallow - the workbench kernel service may already be torn down */
-		}
+export default async (Dependencies: {
+	Register: (
+		Channel: string,
+
+		Handler: (Payload: any) => void,
+	) => Promise<void>;
+
+	RegisterCleanup?: (Cleanup: () => void) => void;
+}): Promise<void> => {
+	const { Register, RegisterCleanup } = Dependencies;
+
+	/** Stock `MainThreadNotebook*` owns every ext-host notebook flow under native RPC. */
+	const NativeExtensionHostOwnsNotebooks = IsNativeExtensionHostRPC();
+
+	const Cleanup = (): void => ResetNotebooksSession();
+
+	if (typeof RegisterCleanup === "function") {
+		RegisterCleanup(Cleanup);
+	} else if (
+		typeof window !== "undefined" &&
+		typeof window.addEventListener === "function"
+	) {
+		window.addEventListener("pagehide", Cleanup, { once: true });
 	}
 
-	NotebookKernels.clear();
+	await Register(SkyEvent.NotebookOpened, (Payload: any): void => {
+		Relay("cel:notebook:opened", Payload);
 
-	SelectedNotebookKernels.clear();
+		try {
+			const URI = Payload?.uri ?? Payload;
 
-	NotebookKernelStates.clear();
+			OpenedNotebooks.set(URIText(URI), {
+				uri: URI,
+				viewType: Payload?.viewType ?? "",
+			});
 
+			const Context = ResolveNotebookContext(
+				URI,
+				NativeExtensionHostOwnsNotebooks,
+			);
+
+			DispatchDOM("cel:notebook:bound", {
+				editorIDs: Context.editorIDs,
+
+				model: Context.model,
+
+				uri: URI,
+
+				viewType: Payload?.viewType ?? "",
+			});
+		} catch {
+			/* binding to the workbench service is best-effort */
+		}
+	});
+
+	await Register(SkyEvent.NotebookClosed, (Payload: any): void => {
+		Relay("cel:notebook:closed", Payload);
+
+		try {
+			OpenedNotebooks.delete(URIText(Payload?.uri ?? Payload));
+		} catch {
+			/* swallow */
+		}
+	});
+
+	await Register(SkyEvent.NotebookCellStatusBar, (Payload: any): void => {
+		Relay("cel:notebook:cell-status-bar", Payload);
+	});
+
+	// Re-bind opened notebooks when the workbench services appear late: the
+	// `sky://notebook/opened` event can arrive before `__CEL_SERVICES__` is
+	// populated, so the editor property listeners are attached here too.
+	OnServicesReady(
+		() => {
+			try {
+				for (const Entry of OpenedNotebooks.values()) {
+					const Context = ResolveNotebookContext(
+						Entry.uri,
+						NativeExtensionHostOwnsNotebooks,
+					);
+
+					DispatchDOM("cel:notebook:bound", {
+						editorIDs: Context.editorIDs,
+
+						model: Context.model,
+
+						uri: Entry.uri,
+
+						viewType: Entry.viewType,
+					});
+				}
+			} catch {
+				/* swallow - binding is best-effort */
+			}
+		},
+
+		{ Once: false },
+	);
+
+	if (NativeExtensionHostOwnsNotebooks) return;
+
+	// ===== Non-native fallback: Mountain/Sky own the ext-host notebook relay =====
+
+	if (typeof document !== "undefined") {
+		const OnClose = (Event: Event): void => {
+			try {
+				const Detail = (Event as CustomEvent).detail as any;
+
+				void CloseNotebook(
+					Detail?.uri ?? Detail?.documentUri ?? Detail?.URI ?? Detail,
+				);
+			} catch (Caught) {
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
+
+					`[Sky:Notebooks] cel:notebook:close handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+					{
+						Source: "InstallNotebooks.ts:OnClose",
+						Tag: "sky-bridge",
+					},
+				);
+			}
+		};
+
+		const OnKernelSourceActions = (Event: Event): void => {
+			try {
+				const Detail = (Event as CustomEvent).detail as any;
+
+				const Handle =
+					Detail?.handle ?? Detail?.providerHandle ?? Detail;
+
+				if (Handle === undefined || Handle === null || Handle === "") {
+					return;
+				}
+
+				void InvokeMountain(
+					"sky:notebook:provideKernelSourceActions",
+
+					[Handle],
+				).then((Result) => {
+					DispatchDOM("cel:notebook:kernel-source-actions-result", {
+						actions: Array.isArray(Result)
+							? Result
+							: Array.isArray(Result?.value)
+								? Result.value
+								: [],
+
+						handle: Handle,
+					});
+				});
+			} catch (Caught) {
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
+
+					`[Sky:Notebooks] cel:notebook:kernel-source-actions handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+					{
+						Source: "InstallNotebooks.ts:OnKernelSourceActions",
+						Tag: "sky-bridge",
+					},
+				);
+			}
+		};
+
+		const OnVariables = (Event: Event): void => {
+			try {
+				const Detail = (Event as CustomEvent).detail as any;
+
+				const Handle = Detail?.handle ?? Detail?.kernelHandle;
+
+				const NotebookURI = Detail?.uri ?? Detail?.notebookURI;
+
+				if (
+					Handle === undefined ||
+					Handle === null ||
+					Handle === "" ||
+					!NotebookURI
+				) {
+					return;
+				}
+
+				const RequestID =
+					typeof Detail?.requestId === "string" &&
+					Detail.requestId.length > 0
+						? Detail.requestId
+						: `sky-notebook-variables-${MintRequestID()}`;
+
+				void InvokeMountain("sky:notebook:provideVariables", [
+					Handle,
+
+					RequestID,
+
+					NotebookURI,
+
+					Detail?.parentId ?? null,
+
+					Detail?.kind === "indexed" ? "indexed" : "named",
+
+					typeof Detail?.start === "number" ? Detail.start : 0,
+				]).then((Result) => {
+					DispatchDOM("cel:notebook:variables-result", {
+						handle: Handle,
+
+						notebookURI: NotebookURI,
+
+						requestId: RequestID,
+
+						variables: Array.isArray(Result)
+							? Result
+							: Array.isArray(Result?.value)
+								? Result.value
+								: [],
+					});
+				});
+			} catch (Caught) {
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
+
+					`[Sky:Notebooks] cel:notebook:variables handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+					{
+						Source: "InstallNotebooks.ts:OnVariables",
+						Tag: "sky-bridge",
+					},
+				);
+			}
+		};
+
+		const OnPostRendererMessage = (Event: Event): void => {
+			try {
+				const Detail = (Event as CustomEvent).detail as any;
+
+				const EditorID = Detail?.editorId ?? Detail?.editor ?? "";
+
+				const RendererID = Detail?.rendererId ?? Detail?.renderer ?? "";
+
+				const Message = Detail?.message ?? null;
+
+				if (!EditorID && !RendererID) return;
+
+				void InvokeMountain("sky:notebook:postRendererMessage", [
+					EditorID,
+
+					RendererID,
+
+					Message,
+				]);
+			} catch (Caught) {
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
+
+					`[Sky:Notebooks] cel:notebook:post-renderer-message handler failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+					{
+						Source: "InstallNotebooks.ts:OnPostRendererMessage",
+						Tag: "sky-bridge",
+					},
+				);
+			}
+		};
+
+		document.addEventListener("cel:notebook:close", OnClose);
+
+		document.addEventListener(
+			"cel:notebook:kernel-source-actions",
+
+			OnKernelSourceActions,
+		);
+
+		document.addEventListener("cel:notebook:variables", OnVariables);
+
+		document.addEventListener(
+			"cel:notebook:post-renderer-message",
+
+			OnPostRendererMessage,
+		);
+	}
+
+	// Workbench-native renderer messaging: `INotebookRendererMessagingService`
+	// fires `onShouldPostMessage` when a notebook renderer posts to its
+	// extension; forward it through Mountain's `sky:notebook:postRendererMessage`
+	// command (which sends `ExtHostNotebookRenderers$postRendererMessage`).
+	try {
+		const Bag = Services();
+
+		const Messaging =
+			Bag?.NotebookRendererMessaging ??
+			Bag?.NotebookRendererMessagingService;
+
+		if (Messaging && typeof Messaging.onShouldPostMessage === "function") {
+			Messaging.onShouldPostMessage((Event: any): void => {
+				try {
+					const EditorID = Event?.editorId ?? Event?.editor ?? "";
+
+					const RendererID =
+						Event?.rendererId ?? Event?.renderer ?? "";
+
+					if (!EditorID && !RendererID) return;
+
+					void InvokeMountain("sky:notebook:postRendererMessage", [
+						EditorID,
+
+						RendererID,
+
+						Event?.message ?? null,
+					]);
+				} catch (Caught) {
+					RecordDiagnostic(
+						DiagnosticEvent.BridgeServiceCallFailed,
+
+						`[Sky:Notebooks] renderer onShouldPostMessage failed: ${Caught instanceof Error ? Caught.message : String(Caught)}`,
+
+						{
+							Source: "InstallNotebooks.ts:onShouldPostMessage",
+							Tag: "sky-bridge",
+						},
+					);
+				}
+			});
+		}
+	} catch {
+		/* the renderer messaging service may not be populated yet */
+	}
+
+	// Attach the workbench notebook model listeners so cell edits, moves,
+	// language/mime/metadata changes and output events reach the ext host.
+	BindNotebookModels();
+};
+
+/**
+ * Dispose every bound workbench model listener and clear the mirror so a later
+ * bridge session starts from empty notebook state.
+ */
+export const ResetNotebooksSession = (): void => {
 	for (const Binding of NotebookModelBindings.values()) {
 		try {
 			Binding.dispose();
@@ -3480,6 +1808,8 @@ export const ResetNotebooksSession = (): void => {
 	NotebookModelEventsHooked = false;
 
 	NotebookModelResolverHooked = false;
-};
 
-// ===== End workbench notebook model edits forwarded to the ext host =====
+	NotebookModelServicesReadyHooked = false;
+
+	NotebookModelOpenedHooked = false;
+};

@@ -6,11 +6,11 @@
  * - Default export `(Dependencies) -> Promise<void>` taking `Register`, `GetWorkbench`, `ShowProgress`, `UpdateProgress`, `DismissProgress`; awaits `Register` for seventeen `SkyEvent` channels: `ProgressStart`, `ProgressBegin`, `ProgressUpdate`, `ProgressReport`, `ProgressComplete`, `ProgressEnd`, `NotificationProgressBegin`, `NotificationProgressUpdate`, `NotificationProgressEnd`, `TerminalShow`, `TerminalHide`, `TerminalResize`, `TerminalCreate`, `TerminalData`, `TerminalExit`, `TerminalPropertyChanged` and `WorkSpacesChanged`.
  * - Progress: payload ids are read from `id` or fall back to `handle` (Mountain's `ShowProgress`/`ReportProgress` and Vine's relayed `progress.complete` send `handle`, while `SkyEmit` sends `id`). `ProgressStart` and `ProgressBegin` share one handler, `ProgressUpdate` and `ProgressReport` share one handler, and `ProgressComplete`, `ProgressEnd` and `NotificationProgressEnd` share one handler; `NotificationProgressBegin` and `NotificationProgressUpdate` route into the same start/update handlers, so Mountain's `sky://notification/progress-*` channels drive the workbench progress instead of only a DOM relay. A start with `cancellable === true` goes through `__CEL_SERVICES__.Progress.withProgress({ location: 15, cancellable: true, title })` when available, whose cancel callback sends `cocoon:notify` `progress.cancel` with `{ handle: ID }`; otherwise `ShowProgress` is called. Updates report through the tracked `Report` or fall back to `UpdateProgress`; complete/end resolve the tracked entry or fall back to `DismissProgress`.
  * - Terminal: `TerminalShow` and `TerminalHide` execute `workbench.action.terminal.focus` and `workbench.action.closePanel`; `TerminalResize`, `TerminalCreate`, `TerminalData` and `TerminalExit` relay `cel:terminal:resize` (`{ cols, id, rows }`), `cel:terminal:create` (`{ extHostTerminalId, id, isExtensionTerminal, name, pid }`), `cel:terminal:data` (`{ data, id }`) and `cel:terminal:exit` (`{ id }`). Extension terminal ids announced on `TerminalCreate` are remembered so the instance listeners below can forward extension-PTY state.
- * - Because the workbench `MainThreadTerminalService` is an ext-host shim with dead RPC, the bridge is the terminal UI consumer of `cel:terminal:create`: when `__CEL_SERVICES__.Terminal.createTerminal` exists and the payload is an extension terminal (`isExtensionTerminal === true` or an `extHostTerminalId` string), it creates the workbench instance with `extHostTerminalId` (and `isExtensionCustomPtyTerminal: true` plus a `customPtyImplementation` for extension PTYs), so the extension-PTY path activates instead of spawning a local PTY; native extension terminals keep the `localPty` path (their `extHostTerminalId` lets Mountain reuse the already-spawned PTY). The host terminal id is mapped to the workbench instance id for the event forwarding below; an existing instance carrying the same `extHostTerminalId` is reused instead of duplicated.
+ * - Ownership: under native RPC (`SkyTerminalAdapter.NativeExtensionHostOwns()`) the stock renderer's `MainThreadTerminalService` owns terminal creation, lifecycle, provider registration and instance notifications; Sky keeps only the DOM relays and yields those paths. The non-native fallback below is the terminal UI consumer of `cel:terminal:create`: when `__CEL_SERVICES__.Terminal.createTerminal` exists and the payload is an extension terminal (`isExtensionTerminal === true` or an `extHostTerminalId` string), it creates the workbench instance with `extHostTerminalId` (and `isExtensionCustomPtyTerminal: true` plus a `customPtyImplementation` for extension PTYs), so the extension-PTY path activates instead of spawning a local PTY; native extension terminals keep the `localPty` path (their `extHostTerminalId` lets Mountain reuse the already-spawned PTY). The host terminal id is mapped to the workbench instance id (by ext-host id or by the OS process id announced on `TerminalCreate`) for the event forwarding below; an existing instance carrying the same `extHostTerminalId` is reused instead of duplicated.
  * - When `__CEL_SERVICES__.Terminal` exposes instances/events, the bridge subscribes to `onAnyInstanceSelectionChange` (sends `cocoon:notify` `$acceptTerminalSelection` `{ id, selection }` for every terminal) and, per terminal instance, to `onDidInputData`, `onDimensionsChanged`, `onMaximumDimensionsChanged`, `onTitleChanged` and `onDidChangeShellType`. For extension terminals whose workbench instance uses a `customPtyImplementation`, input and resize are sent directly to Cocoon as `$acceptProcessInput` and `$acceptProcessResize`/`$acceptTerminalDimensions`; instances backed by `localPty` stay on Mountain's native/extension-forwarding path. Title and shell-type changes are forwarded only for extension instances.
  * - The `customPtyImplementation` child process drives the extension-PTY lifecycle: `start()` emits `onProcessReady` (`pid: 0`), `input(data)` sends `$acceptProcessInput` (every workbench write — typing, `sendText`, `runCommand`, the pre-launch queue — reaches the child process, so the instance `onDidInputData` listener skips bridge-created instances to avoid a double send), `shutdown(immediate)` sends `$acceptProcessShutdown` unless the instance is being disposed after exit, `getCwd()` / `getInitialCwd()` send `$acceptProcessRequestCwd` / `$acceptProcessRequestInitialCwd` and resolve from the `sky://terminal/property-changed` `cwd`/`initialCwd` property; `resize` stays a no-op because the instance `onDimensionsChanged` listener forwards `$acceptProcessResize`/`$acceptTerminalDimensions`; `acknowledgeDataEvent(charCount)` forwards `$acceptProcessAckDataEvent` for extension PTYs, and `$acceptProcessRequestLatency` has no workbench caller in the compiled workbench and is not sent.
- * - Terminal provider callbacks: when `__CEL_SERVICES__` exposes `ITerminalLinkProviderService`/`ITerminalCompletionService`/`ITerminalQuickFixService`/`ITerminalProfileService` (Rest `CELExposeAccessor` publishes `TerminalLinkProvider`, `TerminalCompletion`, `TerminalQuickFix`, `TerminalProfile` and their `*Service` aliases), the bridge registers matching workbench providers and sends `cocoon:request` `$provideLinks`, `$provideTerminalCompletions`, `$provideTerminalQuickFixes` and `$createContributedProfileTerminal`, plus `cocoon:notify` `$activateLink`. The link provider is registered eagerly; completion/quick-fix/profile providers are refreshed from Mountain's `Terminal.GetProviders` snapshot at services-ready, terminal create, instance/active changes and `ITerminalProfileService.onDidChangeAvailableProfiles`; there is no polling timer (the coalesced catch-up after terminal create is a microtask). Each profile provider also creates a workbench contributed-profile entry through `ITerminalProfileService.registerInternalContributedProfile` (`{ extensionIdentifier, id, title }`, title defaulting to the provider id) and disposes it when the provider leaves the snapshot. `__CEL_TERMINAL_PROVIDER_STATE__` publishes `{ states, errors, refresh }`; each family tracks `ProviderRegistered -> Requested -> Reply -> Activated` (completion and quick-fix end at `Reply`). A missing service or a failed request records an explicit error in `errors` and logs `[Sky][terminal-provider] ...` instead of throwing.
- * - Default terminal profile provider: the snapshot's `defaultProfile` (`{ name, path, args, automationProfile }`, resolved by Mountain from `terminal.integrated.*` and platform defaults) registers a built-in `land.default` profile provider plus an internal contributed-profile entry titled with the resolved profile name. `createContributedTerminalProfile` calls Mountain's `Terminal.CreateContributedProfileTerminal` effect (`{ providerId: "land.default", options }`) through `DispatchFrontendCommand` — not Cocoon, because `land.default` has no extension-host provider — and Mountain spawns a native terminal from the resolved shell. `ITerminalProfileService.overrideDefaultProfile("", "land.default")` is called once so the workbench's programmatic default resolves to the same provider; an unchanged snapshot re-registers nothing and a failed service access records `profile:land.default` in `errors`.
+ * - Terminal provider callbacks (non-native fallback only; stock `MainThreadTerminalService` registers link/completion/quick-fix/profile providers directly under native RPC): when `__CEL_SERVICES__` exposes `ITerminalLinkProviderService`/`ITerminalCompletionService`/`ITerminalQuickFixService`/`ITerminalProfileService` (Rest `CELExposeAccessor` publishes `TerminalLinkProvider`, `TerminalCompletion`, `TerminalQuickFix`, `TerminalProfile` and their `*Service` aliases), the bridge registers matching workbench providers and sends `cocoon:request` `$provideLinks`, `$provideTerminalCompletions`, `$provideTerminalQuickFixes` and `$createContributedProfileTerminal`, plus `cocoon:notify` `$activateLink`. The link provider is registered eagerly; completion/quick-fix/profile providers are refreshed from Mountain's `Terminal.GetProviders` snapshot at services-ready, terminal create, instance/active changes and `ITerminalProfileService.onDidChangeAvailableProfiles`; there is no polling timer (the coalesced catch-up after terminal create is a microtask). Each profile provider also creates a workbench contributed-profile entry through `ITerminalProfileService.registerInternalContributedProfile` (`{ extensionIdentifier, id, title }`, title defaulting to the provider id) and disposes it when the provider leaves the snapshot. `__CEL_TERMINAL_PROVIDER_STATE__` publishes `{ states, errors, refresh }`; each family tracks `ProviderRegistered -> Requested -> Reply -> Activated` (completion and quick-fix end at `Reply`). A missing service or a failed request records an explicit error in `errors` and logs `[Sky][terminal-provider] ...` instead of throwing.
+ * - Default terminal profile provider (non-native fallback only): the snapshot's `defaultProfile` (`{ name, path, args, automationProfile }`, resolved by Mountain from `terminal.integrated.*` and platform defaults) registers a built-in `land.default` profile provider plus an internal contributed-profile entry titled with the resolved profile name. `createContributedTerminalProfile` calls Mountain's `Terminal.CreateContributedProfileTerminal` effect (`{ providerId: "land.default", options }`) through `DispatchFrontendCommand` — not Cocoon, because `land.default` has no extension-host provider — and Mountain spawns a native terminal from the resolved shell. `ITerminalProfileService.overrideDefaultProfile("", "land.default")` is called once so the workbench's programmatic default resolves to the same provider; an unchanged snapshot re-registers nothing and a failed service access records `profile:land.default` in `errors`. Under native RPC the workbench's own `ITerminalProfileResolverService` resolves the default profile (including contributed profiles) and stock `MainThreadTerminalService` sends `$acceptDefaultProfile`, so `RefreshTerminalProviders` and `RegisterDefaultTerminalProfile` return without touching the snapshot or the override.
  * - `TerminalData` for an extension instance with a `customPtyImplementation` is also written directly to `instance.xterm.raw` (such instances have no `LocalTerminalBackend._ptys` entry); output that arrives before `xterm.raw.write` exists is buffered per terminal and flushed by a bounded 50 ms retry (and on instance wiring). `TerminalExit` disposes that instance and drops its buffer; `localPty`-backed instances keep the existing channel path.
  * - Shell integration data during an in-flight execution (between OSC 633 `C` and `D`) is forwarded to Cocoon as `$shellExecutionData` `{ id, data }`; `EnvJSON` and `EnvSingleStart`/`EnvSingleEntry`/`EnvSingleEnd` sequences are parsed into `$shellEnvChange` `{ id, shellEnvKeys, shellEnvValues, isTrusted }`. The native terminal create payload carries `shellIntegrationNonce` (Mountain generates it and passes `VSCODE_NONCE` to the shell); the bridge remembers it per terminal and sets `isTrusted: true` only when the sequence's nonce matches, otherwise `false`. Env sequence parsing strips the nonce argument from the key/value pairs.
  * - `TerminalData` whose string contains `\x1b]633;` is scanned for OSC 633 `A`/`B`/`C`/`D`/`E`/`P` sequences and reported through `MountainIPCInvoke` methods `localPty:setShellIntegrationActive`, `localPty:setInteracted`, `localPty:setCwd`, `localPty:shellExecutionStart` and `localPty:shellExecutionEnd`.
@@ -70,16 +70,21 @@
  *   activation during the same `createContributedTerminalProfile` call) is
  *   picked up only on the next refresh; the workbench may report "No terminal
  *   profile provider registered" for that call.
- * - Provider registration is best effort; a missing service records an error
- *   in `__CEL_TERMINAL_PROVIDER_STATE__.errors` and disables that family.
- * - Link/completion callbacks rely on `HostIDOfInstance`; a native terminal
- *   the workbench created without an `extHostTerminalId` falls back to the
- *   workbench instance id, which Cocoon may not know, so `$provideLinks` can
- *   answer `UnknownTerminalID` for those terminals.
- * - `$shellEnvChange` is trusted only when the OSC 633 sequence carries the
- *   nonce Mountain injected for that terminal; a terminal whose create payload
- *   predates the nonce (or a shell whose script does not emit it) stays
- *   untrusted.
+ * - Provider registration is best effort in the non-native fallback; a missing
+ *   service records an error in `__CEL_TERMINAL_PROVIDER_STATE__.errors` and
+ *   disables that family. Under native RPC stock `MainThreadTerminalService`
+ *   owns link/completion/quick-fix/profile providers, and the bridge's
+ *   provider/profile/instance-notification paths are skipped.
+ * - Fallback link/completion callbacks rely on `HostIDOfInstance`: it resolves
+ *   the Mountain host id by ext-host terminal id or by the OS process id
+ *   announced on `TerminalCreate`; only a terminal whose process id is not yet
+ *   known falls back to the workbench instance id.
+ * - Under native RPC the stock renderer's shell integration addon forwards
+ *   `$shellEnvChange` (trusted when the OSC 633 nonce matches the workbench
+ *   nonce Mountain reused as `VSCODE_NONCE`). The fallback Sky parser trusts a
+ *   sequence only when it carries the nonce Mountain injected for that
+ *   terminal; a terminal whose create payload predates the nonce (or a shell
+ *   whose script does not emit it) stays untrusted.
  * - Selection is forwarded for every terminal with a numeric instance id; the
  *   workbench may emit it before Cocoon has processed `$acceptTerminalOpened`,
  *   in which case the reverse route answers `UnknownTerminalID` and the bridge
@@ -133,6 +138,8 @@ interface TerminalInstanceLike {
 	maxCols?: number;
 
 	maxRows?: number;
+
+	processId?: number;
 
 	shellLaunchConfig?: {
 		customPtyImplementation?: unknown;
@@ -621,6 +628,9 @@ export default async (Dependencies: {
 
 	/** Mountain host terminal id for a workbench instance id. */
 	const HostIDByInstanceID = new globalThis.Map<number, number>();
+
+	/** Mountain host terminal id for an OS process id announced on `TerminalCreate`. */
+	const HostIDByProcessID = new globalThis.Map<number, number>();
 
 	/** Mountain host terminal id for an extension host terminal id. */
 	const HostIDByExtHostTerminalID = new globalThis.Map<string, number>();
@@ -1441,6 +1451,8 @@ export default async (Dependencies: {
 
 		path?: string;
 	}): void => {
+		if (SkyTerminalAdapter.NativeExtensionHostOwns()) return;
+
 		const ProviderID = "land.default";
 
 		const Key = `profile:${ProviderID}`;
@@ -1592,6 +1604,12 @@ export default async (Dependencies: {
 	 * throwing.
 	 */
 	const RefreshTerminalProviders = async (): Promise<void> => {
+		// Under native RPC the stock `MainThreadTerminalService` owns terminal
+		// provider registration and the workbench's default-profile resolution;
+		// the provider snapshot and `land.default` override are non-native
+		// fallback only.
+		if (SkyTerminalAdapter.NativeExtensionHostOwns()) return;
+
 		// The link provider is registered unconditionally when the service
 		// exists: `$provideLinks` with zero Cocoon providers answers `[]`, and
 		// link callbacks do not depend on the registration snapshot.
@@ -1758,6 +1776,8 @@ export default async (Dependencies: {
 	/** Schedules one coalesced provider refresh after registration churn. */
 	const ScheduleTerminalProviderRefresh = (): void => {
 		try {
+			if (SkyTerminalAdapter.NativeExtensionHostOwns()) return;
+
 			if (ProviderRefreshScheduled) return;
 
 			ProviderRefreshScheduled = true;
@@ -1804,6 +1824,25 @@ export default async (Dependencies: {
 			const HostID = HostIDByExtHostTerminalID.get(ExtHostID);
 
 			if (typeof HostID === "number") return HostID;
+		}
+
+		// A native terminal the workbench created itself has no ext-host id;
+		// `sky://terminal/create` announces Mountain's host terminal id with its
+		// OS process id. Matching the instance's `processId` against that map
+		// resolves the id Cocoon recorded from `$acceptTerminalOpened` instead
+		// of falling back to the workbench instance id Cocoon may not know.
+		const ProcessID = Instance?.processId;
+
+		if (typeof ProcessID === "number") {
+			const HostID = HostIDByProcessID.get(ProcessID);
+
+			if (typeof HostID === "number") {
+				if (InstanceID !== null) {
+					HostIDByInstanceID.set(InstanceID, HostID);
+				}
+
+				return HostID;
+			}
 		}
 
 		return InstanceID ?? 0;
@@ -1955,6 +1994,14 @@ export default async (Dependencies: {
 		]) {
 			if (HostID === ID) {
 				HostIDByExtHostTerminalID.delete(ExtHostID);
+			}
+		}
+
+		for (const [ProcessID, HostID] of [
+			...HostIDByProcessID.entries(),
+		]) {
+			if (HostID === ID) {
+				HostIDByProcessID.delete(ProcessID);
 			}
 		}
 	};
@@ -2358,6 +2405,15 @@ export default async (Dependencies: {
 		}
 
 		if (
+			typeof pid === "number" &&
+			Number.isFinite(pid) &&
+			pid > 0 &&
+			Number.isFinite(NumericID)
+		) {
+			HostIDByProcessID.set(pid, NumericID);
+		}
+
+		if (
 			Number.isFinite(NumericID) &&
 			(isExtensionTerminal === true ||
 				typeof extHostTerminalId === "string")
@@ -2408,20 +2464,22 @@ export default async (Dependencies: {
 	//   OSC 633 ; A  = prompt start (integration active signal)
 	//   OSC 633 ; C  = command output begins (execution started)
 	//   OSC 633 ; D[;<exitCode>] = command finished
-	//   OSC 633 ; E ; <commandLine> = explicit command-line capture
-	//   OSC 633 ; P ; cwd=<path>  = current working directory update
-	/** Match OSC 633 `P` with `cwd=`; group 1 is the path. */
-	const OSCCWDPattern = /\x1b\]633;P;cwd=([^\x07\x1b]*)\x07/g;
+	//   OSC 633 ; E ; <commandLine>[;<nonce>] = explicit command-line capture
+	//   OSC 633 ; P ; Cwd=<path>[;<nonce>] = current working directory update
+	/** Match OSC 633 `P` with `Cwd=`/`cwd=`; group 1 is the path, group 2 the optional nonce. */
+	const OSCCWDPattern =
+		/\x1b\]633;P;(?:Cwd|cwd)=([^;\x07\x1b]*)(?:;([^\x07\x1b]*))?\x07/g;
 
 	/** Match OSC 633 `D` with an optional exit code; group 1 is the code when present. */
 	const OSCEndPattern = /\x1b\]633;D(?:;(-?\d+))?\x07/g;
 
-	/** Match OSC 633 `E` with the command line; group 1 is the percent-encoded command. */
-	const OSCCmdLinePattern = /\x1b\]633;E;([^\x07\x1b]*)\x07/g;
+	/** Match OSC 633 `E` with the command line; group 1 is the escaped command, group 2 the optional nonce. */
+	const OSCCmdLinePattern =
+		/\x1b\]633;E;([^;\x07\x1b]*)(?:;([^\x07\x1b]*))?\x07/g;
 
-	/** Match OSC 633 `EnvJSON`; group 1 is the escaped JSON object, group 2 the nonce. */
+	/** Match OSC 633 `EnvJson`/`EnvJSON`; group 1 is the escaped JSON object, group 2 the nonce. */
 	const OSCEnvJSONPattern =
-		/\x1b\]633;EnvJSON;([^\x07\x1b]*);([^\x07\x1b]*)\x07/g;
+		/\x1b\]633;Env(?:JSON|Json);([^\x07\x1b]*);([^\x07\x1b]*)\x07/g;
 
 	/** Match one OSC 633 `EnvSingleEntry`; groups 1/2 are key/value, group 3 the nonce. */
 	const OSCEnvEntryPattern =
@@ -2535,13 +2593,13 @@ export default async (Dependencies: {
 				);
 			}
 
-			// OSC 633 ; P ; cwd=<path> = CWD update.
+			// OSC 633 ; P ; Cwd=<path>[;<nonce>] = CWD update.
 			OSCCWDPattern.lastIndex = 0;
 
 			let Match: RegExpExecArray | null;
 
 			while ((Match = OSCCWDPattern.exec(Data)) !== null) {
-				const CWD = decodeURIComponent(Match[1] ?? "");
+				const CWD = UnescapeOSC633(Match[1] ?? "");
 
 				if (!CWD) continue;
 
@@ -2567,7 +2625,7 @@ export default async (Dependencies: {
 			OSCCmdLinePattern.lastIndex = 0;
 
 			while ((Match = OSCCmdLinePattern.exec(Data)) !== null) {
-				const CommandLine = decodeURIComponent(Match[1] ?? "");
+				const CommandLine = UnescapeOSC633(Match[1] ?? "");
 
 				const Inflight = InflightExecution.get(ID) ?? {
 					commandLine: "",
@@ -2918,6 +2976,10 @@ export default async (Dependencies: {
 	// the user switches between terminal tabs in the UI.
 	/** Subscribe to active-terminal changes so `localPty:setActive` follows tab switches; swallows every error. */
 	const WireActiveTerminalTracking = (): void => {
+		// Stock `MainThreadTerminalService` owns `$acceptActiveTerminalChanged`
+		// on the native path; Sky's `localPty:setActive` relay is fallback only.
+		if (SkyTerminalAdapter.NativeExtensionHostOwns()) return;
+
 		try {
 			const TerminalSvc = ReadCelService(CelServiceKey.Terminal);
 
@@ -2950,6 +3012,11 @@ export default async (Dependencies: {
 	// only sent here when the instance uses a `customPtyImplementation`.
 	/** Subscribe to terminal instance events for extension-PTY forwarding; swallows every error. */
 	const WireTerminalInstanceTracking = (): void => {
+		// Stock `MainThreadTerminalService` forwards instance input, dimensions,
+		// title, shell type and selection on the native path; Sky's reverse
+		// notifications here are fallback only.
+		if (SkyTerminalAdapter.NativeExtensionHostOwns()) return;
+
 		try {
 			const TerminalSvc = ReadCelService(CelServiceKey.Terminal) as
 				TerminalServiceLike | undefined;

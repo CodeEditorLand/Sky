@@ -1,34 +1,29 @@
 /**
- * # Sky/Source/Function/Sky/Bridge/InstallSearch.ts: registers a Land-native search result provider backed by Mountain search IPC.
+ * # Sky/Source/Function/Sky/Bridge/InstallSearch.ts: fallback-only search result provider backed by Mountain search IPC for shells without the stock extension host.
  *
  * @module Bridge/InstallSearch
  *
  * ## Contract
  *
  * - Default export `(Dependencies) -> Promise<void>` registers `Provider` for the `file` scheme under search types `0` (file) and `1` (text) via `__CEL_SERVICES__.Search.registerSearchResultProvider`, then returns.
+ * - Fallback-only under native extension-host RPC (`IsNativeExtensionHostRPC()` true): the generated `MainThreadProtocol` rows give `MainThreadSearchShape` (`$registerFileSearchProvider`/`$registerTextSearchProvider`/`$registerAISettingsSearchProvider`/`$handleFileMatch`/`$handleTextMatch`/`$handleKeywordResult`/`$unregisterProvider`) and `MainThreadAiSettingsSearchShape` (`$registerAiSettingsSearchProvider`/`$unregisterAiSettingsSearchProvider`/`$handleSearchResult`) to the stock renderer, and the stock node extension host (`NativeExtHostSearch`) registers the `file` scheme file/text providers with the workbench `ISearchService` (ripgrep via `@vscode/ripgrep-universal`). The installer returns before registering the Mountain-backed provider or the `sky://search/progress` listener, so the stock search service is the single owner and `registerSearchResultProvider` is not overwritten by the fallback.
  * - `fileSearch` calls `Channel.SearchFindFiles` with `[Include, null, MaxResults]` through `RequestWithCorrelation` once per (folder query, include glob) pair (where `Include` is a `{ pattern, base }` `RelativePattern` carrying that folder root, else the glob string), merges and deduplicates the URI lists, and returns `{ limitHit, messages, results }`; `textSearch` calls `Channel.SearchFindInFiles` with `[Pattern, IsRegex, IsCaseSensitive, IsWordMatch, Include, Exclude, MaxResults, null, ClientID]` where `Include`/`Exclude` are arrays of every pattern key and returns file matches shaped as `{ resource, results: [{ previewText, rangeLocations }] }`.
  * - `textSearch` subscribes to `sky://search/progress` batches keyed by `ClientID`, forwards undelivered files to `OnProgress`, and removes the handler in `finally`.
  * - `MatchFromHit` accepts Mountain's per-file `{ resource, matches: [{ preview, line_number, columns?, contextBefore?, contextAfter? }] }` shape and maps ranges as 0-based line/column for both `source` and `preview`.
  * - `MatchFromHit` also accepts per-match `captures` (`[{ index, start, end }]`) and appends them after the full-match `columns` in `rangeLocations`, so regex capture groups are available to the search view; absent `captures` behaves as before.
  * - `MUST` return real `URI` objects (via `__CEL_SERVICES__.URI.file`) so workbench dedup can call `.with()` and `.toString()`.
- * - Mirrors `sky://aiSettingsSearch/providerRegistered`/`providerUnregistered` into one bridge `IAiSettingsSearchService` provider (registered while at least one extension provider is announced), dispatches Mountain's `startAISettingsSearch` effect through `DispatchFrontendCommand`, and feeds `sky://aiSettingsSearch/result` into `handleSearchResult`.
- * - The bridge provider's `searchSettings(query, option, token)` forwards the workbench cancellation token. A token that is already cancelled suppresses the dispatch; a cancellation while the dispatch is in flight sends a second `startAISettingsSearch` effect with `{ cancel: true, searchID }` (the same Track method, so no new effect claim is needed) so Mountain stops fanning out to further settings-search providers and aborts the provider call already in flight through Vine's cancellable send. Each dispatch carries a fresh `searchID`.
- * - A failed `startAISettingsSearch` dispatch rejects `searchSettings` with the original structured error (preserving Wind's `RendererRPCError`/coverage fields) and dispatches `cel:ai-settings:error` with `{ error, method, outcome: "Degraded", searchID }`; a cancellation is not reported as a provider error.
+ * - AI settings search is not bridged here: the stock renderer's `MainThreadAiSettingsSearch` customer (`$registerAiSettingsSearchProvider`/`$unregisterAiSettingsSearchProvider`/`$handleSearchResult`, StockRenderer rows) and the stock ext host's `ExtHostAiSettingsSearch` own the ext-host flow, and the Mountain `startAISettingsSearch` bridge was removed together with the refused MainThreadLanguageModels provider arms it depended on.
  *
  * ## Limits
  *
- * - Registration is attempted at install and, when `__CEL_SERVICES__.Search` is not populated yet, retried once on the next workbench readiness event (`cel:services-ready` / `cel:workbench-ready`); a successful registration is never repeated.
+ * - Registration is attempted at install and, when `__CEL_SERVICES__.Search` is not populated yet, retried once on the next workbench readiness event (`cel:services-ready` / `cel:workbench-ready`); a successful registration is never repeated. Under native extension-host RPC the installer is a no-op: stock `MainThreadSearch`/`MainThreadAiSettingsSearch` own the ext-host frames and the stock ext host owns the `file` scheme providers, so the Mountain fallback is never registered.
  * - `FoldersFromQuery` extracts every folder query; a multi-root query fans out one `search:findFiles` call per folder and merges the results. A single query with no folder query walks every workspace folder. A query with more than one folder is not atomic: one folder's failure is logged and the other folders' results still return.
  * - `fileSearch` sends one `search:findFiles` call per include glob per folder: a typed `filePattern` becomes one recursive glob (`**` root plus `*<pattern>*`), while an empty `filePattern` fans out over every `includePattern` key (or `**` when there are none). Mountain accepts one glob per call, so a multi-glob query is N×M calls and is not atomic: a failed call is logged and the other calls' results still return; `textSearch` forwards every include/exclude pattern key as an array.
  * - When `URI` is unavailable, `MakeFileURI` returns a POJO without `.with()`, which the workbench dedup path will reject.
  * - IPC errors are reported through `RecordDiagnostic` and return empty results rather than throwing.
- * - AI settings-search provider state is tracked by count only; a providerRegistered event that arrives before `__CEL_SERVICES__.AISettingsSearch` is retried on workbench readiness events (`cel:services-ready` / `cel:workbench-ready`). Cancellation stops Mountain's provider fan-out between providers and aborts the in-flight provider call: the `{ cancel: true, searchID }` dispatch wakes a per-search watch signal that Mountain's `StartAISettingsSearch` passes to Vine's `SendRequest::Cancellable`, which sends `CancelOperation` for the request id; the `token` passed to Cocoon's `ExtHostAiSettingsSearch$startSearch` is the request-scoped `CancellationTokenStub`, so the ext-host token fires and the provider search stops. Results already streaming are still fed to `handleSearchResult`.
  */
 
-import {
-	MintCorrelationID,
-	MintRequestID,
-} from "@codeeditorland/common/Target/Function/Identity.js";
+import { MintRequestID } from "@codeeditorland/common/Target/Function/Identity.js";
 
 import RecordDiagnostic, {
 	DiagnosticEvent,
@@ -43,11 +38,9 @@ import {
 	type CancellationTokenLike,
 } from "./Correlation.js";
 
-import { OnServicesReady } from "./ServiceReadiness.js";
+import { IsNativeExtensionHostRPC } from "./NativeExtensionHostRPC.js";
 
-import NormalizeBridgeError, {
-	type StructuredBridgeError,
-} from "./StructuredError.js";
+import { OnServicesReady } from "./ServiceReadiness.js";
 
 /** Minimal URI shape used by the provider. */
 interface CelURI {
@@ -103,54 +96,6 @@ interface CelSearchService {
 	): { dispose(): void };
 }
 
-/**
- * Reports one failed AI settings-search dispatch as a structured outcome:
- * logs the normalized error and dispatches `cel:ai-settings:error` so the
- * workbench sees the provider gap instead of only a resolved `undefined`.
- */
-const ReportAISettingsError = (
-	SearchID: string,
-
-	Error: unknown,
-
-	Method: string = "ExtHostAiSettingsSearch$startSearch",
-): StructuredBridgeError => {
-	const Structured = NormalizeBridgeError(Error, Method);
-
-	RecordDiagnostic(
-		DiagnosticEvent.BridgeServiceCallFailed,
-
-		`[SkyBridge] ${Method} failed: ${Structured.message}`,
-
-		{
-			Source: "InstallSearch.ts:113",
-			Tag: "sky-bridge",
-		},
-	);
-
-	try {
-		if (typeof window !== "undefined" && window.dispatchEvent) {
-			window.dispatchEvent(
-				new CustomEvent("cel:ai-settings:error", {
-					detail: {
-						error: Structured,
-
-						method: Method,
-
-						outcome: "Degraded",
-
-						searchID: SearchID,
-					},
-				}),
-			);
-		}
-	} catch {
-		/* DOM relay is best-effort */
-	}
-
-	return Structured;
-};
-
 /** Installs the search provider once; retries nothing when workbench services are not ready. */
 export default async (Dependencies: {
 	GetServices: () => {
@@ -170,6 +115,16 @@ export default async (Dependencies: {
 	) => Promise<void>;
 }): Promise<void> => {
 	const { GetServices, Invoke, Register } = Dependencies;
+
+	// Native extension-host RPC: the stock renderer's `MainThreadSearch` and
+	// `MainThreadAiSettingsSearch` customers own the ext-host search rows, and
+	// the stock node extension host (`NativeExtHostSearch`) registers the
+	// `file` scheme file/text providers with the workbench search service.
+	// `SearchService.registerSearchResultProvider` keeps one provider per
+	// scheme/type (last registration wins), so registering the Mountain-backed
+	// provider here would replace the stock provider. The fallback below stays
+	// for shells without the Cocoon ext-host port.
+	if (IsNativeExtensionHostRPC()) return;
 
 	// Progressive search results: Mountain emits `sky://search/progress`
 	// batches keyed by the clientID the caller passed; the handler feeds
@@ -506,7 +461,7 @@ export default async (Dependencies: {
 									`fileSearch failed: ${Error instanceof globalThis.Error ? Error.message : String(Error)}`,
 
 									{
-										Source: "InstallSearch.ts:491",
+										Source: "InstallSearch.ts:458",
 										Tag: "sky-bridge",
 									},
 								);
@@ -555,7 +510,7 @@ export default async (Dependencies: {
 					`fileSearch failed: ${Error instanceof globalThis.Error ? Error.message : String(Error)}`,
 
 					{
-						Source: "InstallSearch.ts:535",
+						Source: "InstallSearch.ts:507",
 						Tag: "sky-bridge",
 					},
 				);
@@ -616,7 +571,7 @@ export default async (Dependencies: {
 								`OnProgress threw on progress file ${Hit?.resource}: ${ProgressErr instanceof Error ? ProgressErr.message : String(ProgressErr)}`,
 
 								{
-									Source: "InstallSearch.ts:593",
+									Source: "InstallSearch.ts:568",
 									Tag: "sky-bridge",
 								},
 							);
@@ -685,7 +640,7 @@ export default async (Dependencies: {
 								`OnProgress threw on file ${(Hit as any)?.resource}: ${ProgressErr instanceof Error ? ProgressErr.message : String(ProgressErr)}`,
 
 								{
-									Source: "InstallSearch.ts:657",
+									Source: "InstallSearch.ts:637",
 									Tag: "sky-bridge",
 								},
 							);
@@ -713,7 +668,7 @@ export default async (Dependencies: {
 					`textSearch failed: ${Error instanceof globalThis.Error ? Error.message : String(Error)}`,
 
 					{
-						Source: "InstallSearch.ts:680",
+						Source: "InstallSearch.ts:665",
 						Tag: "sky-bridge",
 					},
 				);
@@ -774,248 +729,4 @@ export default async (Dependencies: {
 			TryRegisterProvider();
 		});
 	}
-
-	// ===== AI settings search dispatcher =====
-	//
-	// Contract:
-	// - When `__CEL_SERVICES__.AISettingsSearch` (`IAiSettingsSearchService`)
-	//   is exposed, the bridge mirrors extension settings-search providers:
-	//   `sky://aiSettingsSearch/providerRegistered` increments the provider
-	//   count and registers one bridge provider with
-	//   `registerSettingsSearchProvider` when the count goes 0 -> 1;
-	//   `sky://aiSettingsSearch/providerUnregistered` decrements and disposes
-	//   the bridge provider when the count returns to 0.
-	// - The bridge provider's `searchSettings(query, option, token)` dispatches
-	//   Mountain's `startAISettingsSearch` Track effect through
-	//   `DispatchFrontendCommand` with `{ query, option }` (Mountain fans out
-	//   to every registered `ExtHostAiSettingsSearch` provider). A failed
-	//   dispatch rejects `searchSettings` with the original error and
-	//   dispatches `cel:ai-settings:error` with the normalized structured
-	//   outcome; a cancellation is not reported as an error.
-	// - `searchSettings` forwards the cancellation token. A token that
-	//   is already cancelled sends nothing; cancellation while the dispatch is
-	//   in flight dispatches `startAISettingsSearch` with
-	//   `{ cancel: true, searchID }`, which marks the search cancelled in
-	//   Mountain so `StartAISettingsSearch` stops before the next provider.
-	// - `sky://aiSettingsSearch/result` `{ handle, result }` feeds
-	//   `AISettingsSearch.handleSearchResult(result)` so the workbench's pending
-	//   `getEmbeddingsResults`/`getLLMRankedResults` promises resolve.
-	// - `sky://aiSettingsSearch/started` is mirrored as
-	//   `cel:ai-settings:started`.
-	//
-	// Limits: provider handles are tracked by count only; a duplicate
-	// registration is ignored, and an unregistration without a prior
-	// registration does not go negative. Cancellation stops further provider
-	// fan-out and aborts the in-flight provider request: Mountain's
-	// `StartAISettingsSearch` links the `searchID` cancel dispatch to the
-	// in-flight `$startSearch` call through Vine's `SendRequest::Cancellable`
-	// (`CancelOperation`), and Cocoon passes the request-scoped
-	// `CancellationTokenStub` to the ext host, so the provider token fires.
-	// Streamed results already emitted before the cancel are still delivered.
-	// The dispatcher relies on
-	// `DispatchFrontendCommand` being available; no direct `cocoon:request`
-	// fallback is attempted because Sky does not know the ext-host provider
-	// handles. A providerRegistered event that arrives before the workbench
-	// service is exposed is retried on `cel:services-ready`.
-
-	/** Number of extension settings-search providers announced by Mountain. */
-	let AIProviderCount = 0;
-
-	/** The single bridge provider registered with the workbench service. */
-	let AIBridgeProvider: any = null;
-
-	/** Disposable returned by `registerSettingsSearchProvider`. */
-	let AIBridgeDisposable: any = null;
-
-	/** Registers the bridge provider once the workbench service is exposed. */
-	const RegisterAIBridgeProvider = (): void => {
-		if (AIBridgeProvider) return;
-
-		const AISettingsSearch = (GetServices() as any)?.AISettingsSearch;
-
-		if (
-			typeof AISettingsSearch?.registerSettingsSearchProvider !==
-			"function"
-		) {
-			return;
-		}
-
-		AIBridgeProvider = {
-			searchSettings: (
-				Query: string,
-
-				Option: any,
-
-				Token?: CancellationTokenLike,
-			) => {
-				if (Token?.isCancellationRequested) return;
-
-				const SearchID = `ai-${MintCorrelationID()}`;
-
-				let Subscription: { dispose?: () => void } | undefined;
-
-				let Settled = false;
-
-				let Cancelled = false;
-
-				const DispatchCancel = (): void => {
-					if (Settled) return;
-
-					Settled = true;
-
-					Cancelled = true;
-
-					try {
-						Subscription?.dispose?.();
-					} catch {
-						/* swallow */
-					}
-
-					Invoke("DispatchFrontendCommand", {
-						Argument: { cancel: true, searchID: SearchID },
-						Command: "startAISettingsSearch",
-					}).catch((Error) => {
-						ReportAISettingsError(
-							SearchID,
-
-							Error,
-
-							"cancelAISettingsSearch",
-						);
-					});
-				};
-
-				if (
-					Token &&
-					typeof Token.onCancellationRequested === "function"
-				) {
-					try {
-						Subscription = Token.onCancellationRequested(() =>
-							DispatchCancel(),
-						);
-					} catch {
-						Subscription = undefined;
-					}
-				}
-
-				return Invoke("DispatchFrontendCommand", {
-					Argument: {
-						option: Option ?? {
-							embeddingsOnly: false,
-							limit: 5,
-						},
-						query: Query,
-						searchID: SearchID,
-					},
-					Command: "startAISettingsSearch",
-				})
-					.then(() => {
-						Settled = true;
-
-						try {
-							Subscription?.dispose?.();
-						} catch {
-							/* swallow */
-						}
-					})
-					.catch((Error) => {
-						Settled = true;
-
-						try {
-							Subscription?.dispose?.();
-						} catch {
-							/* swallow */
-						}
-
-						if (Cancelled) return;
-
-						ReportAISettingsError(SearchID, Error);
-
-						throw Error;
-					});
-			},
-		};
-
-		try {
-			AIBridgeDisposable =
-				AISettingsSearch.registerSettingsSearchProvider(
-					AIBridgeProvider,
-				);
-		} catch {
-			AIBridgeProvider = null;
-
-			AIBridgeDisposable = null;
-		}
-	};
-
-	/** Disposes the bridge provider when the last extension provider goes away. */
-	const UnregisterAIBridgeProvider = (): void => {
-		try {
-			AIBridgeDisposable?.dispose?.();
-		} catch {
-			/* swallow */
-		}
-
-		AIBridgeProvider = null;
-
-		AIBridgeDisposable = null;
-	};
-
-	if (Register) {
-		await Register(
-			SkyEvent.AISettingsSearchProviderRegistered,
-
-			() => {
-				AIProviderCount += 1;
-
-				RegisterAIBridgeProvider();
-			},
-		);
-
-		await Register(
-			SkyEvent.AISettingsSearchProviderUnregistered,
-
-			() => {
-				AIProviderCount = Math.max(0, AIProviderCount - 1);
-
-				if (AIProviderCount === 0) {
-					UnregisterAIBridgeProvider();
-				}
-			},
-		);
-
-		await Register(SkyEvent.AISettingsSearchResult, (Payload: any) => {
-			try {
-				(GetServices() as any)?.AISettingsSearch?.handleSearchResult?.(
-					Payload?.result,
-				);
-			} catch {
-				/* result payload is malformed or service is absent */
-			}
-		});
-
-		await Register(SkyEvent.AISettingsSearchStarted, (Payload: any) => {
-			try {
-				if (typeof window !== "undefined" && window.dispatchEvent) {
-					window.dispatchEvent(
-						new CustomEvent("cel:ai-settings:started", {
-							detail: Payload,
-						}),
-					);
-				}
-			} catch {
-				/* DOM relay is best-effort */
-			}
-		});
-	}
-
-	OnServicesReady(
-		() => {
-			if (AIProviderCount > 0) {
-				RegisterAIBridgeProvider();
-			}
-		},
-
-		{ Once: false },
-	);
 };

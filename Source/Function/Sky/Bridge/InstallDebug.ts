@@ -3,18 +3,19 @@
  *
  * ## Contract
  *
- * - `InstallDebug({ Register, GetServices }) -> Promise<void>`: registers `Relays` (extension-host debug reload/close, debug session start/end, console append, DAP message, custom-editor saved) as `SimpleRelay` DOM-event re-dispatchers, then registers the two breakpoint channels.
+ * - `InstallDebug({ Register, GetServices }) -> Promise<void>`: registers `AlwaysRelays` (extension-host debug reload/close, custom-editor saved) in every shell, registers `NativeFallbackRelays` (debug session start/end, console append, DAP message) only when `SkyDebugAdapter.NativeExtensionHostOwns()` is false, then registers the two breakpoint channels.
  * - `sky://debug/addBreakpoints`: dispatches `cel:debug:addBreakpoints` and feeds the workbench `IDebugService`: source records are grouped per URI and passed to `addBreakpoints(uri, rawBreakpoints)` with the record `id` preserved and 1-based `lineNumber`/`column`; `function` records go to `addFunctionBreakpoint(opts, id)`; `data` records go to `addDataBreakpoint(opts, id)` (the compiled service generates the model id for data breakpoints). Payloads may be an array, `{ breakpoints }`, `{ added }` or `{ delta }`; `sourceMulti` DTOs are expanded; source records whose URI cannot be parsed are dropped.
  * - `sky://debug/removeBreakpoints`: dispatches `cel:debug:removeBreakpoints` and removes only the matching workbench model breakpoints: by preserved `id` when the payload record carries one (source and function breakpoints keep the ext-host id), otherwise by URI + line + column for source records, function name (+ condition/hitCondition) for function records, and data id/label for data records. Calls `removeBreakpoints(ids)`, `removeFunctionBreakpoints(id)` and `removeDataBreakpoints(id)`.
- * - MUST NOT add the breakpoint channels to `Relays`: they have dedicated handlers, and registering both would dispatch the DOM event twice.
+ * - MUST NOT add the breakpoint channels to `AlwaysRelays` or `NativeFallbackRelays`: they have dedicated handlers, and registering both would dispatch the DOM event twice.
  * - Emitter provenance: `addBreakpoints`/`removeBreakpoints` are emitted by Track's `CreateEffectForRequest/Debug/CreateEffect.rs` (`registerBreakpoints`/`unregisterBreakpoints`, with `id`, `type`, `uri`, `line`/`character`, `lineNumber`/`column` and function/data fields) and by the raw-notification paths in Vine's `Server/Notification/DebugLifecycle.rs` (dynamic `format!("sky://debug/{}", ...)`, dispatched by `MountainVinegRPCService::send_cocoon_notification`) and Mountain's `RPC/CocoonService/GenericNotification/SkyEmit/DebugLifecycle.rs` (generic-notification dispatcher with a fixed suffix allowlist). `consoleAppend` is emitted by the same raw-notification paths and the DAP readers/effects. Generated `SkyChannels.ts` lists all emitters in `EmittedFrom`. Mountain's `sky://debug/breakpointsChanged` is a separate channel relayed in `InstallDeadChannelListeners.ts`, not a replacement for the add/remove listeners.
  * - When `GetServices().Debug` exposes `getViewModel()`, subscribes to `onDidFocusStackFrame` and `onDidFocusThread` and sends `cocoon:request` `debug.focusStackFrame` with the focused `{ kind, threadId, frameId, sessionId }` DTO (or `null` when focus clears), feeding `ExtHostDebugService.$acceptStackFrameFocus`.
+ * - Native extension-host RPC ownership: under `SkyDebugAdapter.NativeExtensionHostOwns()` stock `MainThreadDebugService` receives the raw ext-host frames and owns `IDebugService` breakpoint mutations, DAP sessions and `$acceptStackFrameFocus` focus forwarding. Sky keeps the always-live DOM relays and the breakpoint DOM mirror but does not register the breakpoint model mirror, the focus forwarder, or the DOM-only `cel:debug:sessionStart`/`sessionEnd`/`consoleAppend`/`dap-message` DAP/session relays in native mode (Mountain-native debug sessions are refused there); non-native shells keep the full fallback.
  *
  * ## Limits
  *
- * - A missing `Debug` service, missing method or empty breakpoint list is a silent no-op; failures are swallowed.
+ * - A missing `Debug` service, missing method or empty breakpoint list is a silent no-op; failures are swallowed in the non-native fallback paths.
  * - A remove record without `id` is matched by URI + line + column (source), function name (+ condition/hitCondition), or data id/label, and only when exactly one model breakpoint matches; a record with neither `id` nor a position removes nothing.
- * - The DAP relay forwards `{ sessionId, message }` unchanged; it does not decode or frame DAP.
+ * - The DAP relay forwards `{ sessionId, message }` unchanged; it does not decode or frame DAP. It is the non-native DOM mirror for Mountain-native adapter sessions (Grove `debug.startDebugging` / inline adapters) and is not registered under native extension-host RPC; ext-host debug sessions are owned by stock `MainThreadDebugService` through the raw ext-host relay and Mountain-native sessions are refused there (`DebugProvider::IsStockDebugOwner`).
  */
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
@@ -28,24 +29,32 @@ import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
 import { ReviveURI } from "./URI.js";
 
-/** Pure DOM-event relays registered before the dedicated breakpoint handlers. */
-const Relays: Array<readonly [string, Handler]> = [
+/**
+ * Pure DOM-event relays registered in every shell: ext-host debug service
+ * reload/close phases (Mountain extension-management handlers) and custom
+ * editor saves (custom-editor provider).
+ */
+const AlwaysRelays: Array<readonly [string, Handler]> = [
 	[SkyEvent.ExtHostDebugReload, SimpleRelay("cel:exthost:debug-reload")],
 
 	[SkyEvent.ExtHostDebugClose, SimpleRelay("cel:exthost:debug-close")],
 
+	[SkyEvent.CustomEditorSaved, SimpleRelay("cel:customEditor:saved")],
+];
+
+/**
+ * Mountain-native debug session/DAP DOM relays, registered only when the stock
+ * renderer does not own the native debug path. Under
+ * `SkyDebugAdapter.NativeExtensionHostOwns()` stock `MainThreadDebugService`
+ * owns ext-host DAP sessions and Mountain-native sessions are refused, so the
+ * DOM-only `cel:debug:sessionStart`/`sessionEnd`/`consoleAppend`/`dap-message`
+ * mirror is retired on that path; non-native shells keep it for Mountain-native
+ * / Grove-API adapter sessions.
+ */
+const NativeFallbackRelays: Array<readonly [string, Handler]> = [
 	[SkyEvent.DebugSessionStart, SimpleRelay("cel:debug:sessionStart")],
 
 	[SkyEvent.DebugSessionEnd, SimpleRelay("cel:debug:sessionEnd")],
-
-	// sky://debug/addBreakpoints and removeBreakpoints are NOT in the Relays
-	// array: they have dedicated handlers below that wire IDebugService too.
-	// Keeping them here caused double-registration: the DOM relay fired AND
-	// the real handler fired, double-dispatching cel:debug:addBreakpoints on
-	// every emit. The channels are emitted by Track's breakpoint RPC handlers
-	// and by Vine's DebugLifecycle (Cocoon debug.* notifications), distinct
-	// from Mountain's sky://debug/breakpointsChanged relayed in
-	// InstallDeadChannelListeners.
 
 	// Emitted by Vine's DebugLifecycle from Cocoon's debug.consoleAppend
 	// notification; Mountain's DebugProvider forwards raw DAP messages
@@ -53,9 +62,16 @@ const Relays: Array<readonly [string, Handler]> = [
 	[SkyEvent.DebugConsoleAppend, SimpleRelay("cel:debug:consoleAppend")],
 
 	[SkyEvent.DebugDAPMessage, SimpleRelay("cel:debug:dap-message")],
-
-	[SkyEvent.CustomEditorSaved, SimpleRelay("cel:customEditor:saved")],
 ];
+
+// sky://debug/addBreakpoints and removeBreakpoints are NOT in either relay
+// array: they have dedicated handlers below that wire IDebugService too.
+// Keeping them in a relay array caused double-registration: the DOM relay
+// fired AND the real handler fired, double-dispatching cel:debug:addBreakpoints
+// on every emit. The channels are emitted by Track's breakpoint RPC handlers
+// and by Vine's DebugLifecycle (Cocoon debug.* notifications), distinct from
+// Mountain's sky://debug/breakpointsChanged relayed in
+// InstallDeadChannelListeners.
 
 /** One breakpoint record accepted from a Sky debug channel. */
 interface BreakpointRecord {
@@ -364,8 +380,14 @@ export default async (Dependencies: {
 }): Promise<void> => {
 	const { Register, GetServices } = Dependencies;
 
-	for (const [Channel, Handle] of Relays) {
+	for (const [Channel, Handle] of AlwaysRelays) {
 		await Register(Channel, Handle);
+	}
+
+	if (!SkyDebugAdapter.NativeExtensionHostOwns()) {
+		for (const [Channel, Handle] of NativeFallbackRelays) {
+			await Register(Channel, Handle);
+		}
 	}
 
 	// Wire breakpoint changes to the workbench's IDebugService so breakpoint
@@ -711,7 +733,12 @@ export default async (Dependencies: {
 	// ---- Active stack item ----
 	// The workbench debug view model owns stack-frame focus. Forward each focus
 	// change to the ext host's `$acceptStackFrameFocus` so
-	// `vscode.debug.onDidChangeActiveStackItem` fires for extensions.
+	// `vscode.debug.onDidChangeActiveStackItem` fires for extensions. Under
+	// native extension-host RPC stock `MainThreadDebugService` subscribes the
+	// same view-model events and sends `$acceptStackFrameFocus` itself, so Sky
+	// forwards focus only in non-native shells.
+	if (SkyDebugAdapter.NativeExtensionHostOwns()) return;
+
 	try {
 		const ViewModel = (
 			(GetServices() as any)?.Debug satisfies any

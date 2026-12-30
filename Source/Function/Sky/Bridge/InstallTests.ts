@@ -47,13 +47,14 @@ import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
  * - `sky://test/registered` stays a `cel:test:registered` DOM relay in `InstallFanOut`; this installer does not register it a second time.
  * - Ext-host testing callbacks: when `ITestService.registerExtHost` exists, the installer registers one workbench ext-host controller whose `provideTestFollowups`/`executeTestFollowup`/`disposeTestFollowups`/`getTestsRelatedToCode` relay to the new Cocoon routes `ExtHostTesting$provideTestFollowups` (`cocoon:request`), `ExtHostTesting$executeTestFollowup` (`cocoon:request`), `ExtHostTesting$disposeTestFollowups` (`cocoon:notify`) and `ExtHostTesting$getTestsRelatedToCode` (`cocoon:request`, URI serialized through `toJSON` and position normalized to `{ lineNumber, column }`), returning the real `{ title, id }` followup list and test-id strings. `ITestService.onDidCancelTestRun` is subscribed once and forwards `{ runId, taskId }` (absent ids as `null`, mapped to `undefined` by Cocoon) through Mountain's standalone `cancelExtensionTestRun` Track effect (`DispatchFrontendCommand`), falling back to `cocoon:notify` `ExtHostTesting$cancelExtensionTestRun` when the effect route is unavailable; the effect sends the Cocoon notification and finalizes Mountain's run record (`Cancelled` -> `ResultsPublished`). Registration is idempotent and runs at install and on controller registration.
  * - Result/profile forwarding: `ITestResultService.onResultsChanged` mirrors vanilla `MainThreadTesting`: a `completed` result that Sky did not create from `sky://tests/run-started` is serialized with `toJSONWithMessages()` and sent as `cocoon:notify` `ExtHostTesting$publishTestResults` (so the extension host's `vscode.tests.onDidChangeTestResults` fires with the real workbench result state), and a `removed` result is sent as `ExtHostTesting$disposeRun`. `ITestProfileService.onDidChange` sends `ExtHostTesting$setDefaultRunProfiles` with the `getGroupDefaultProfiles` map for the Run (2), Debug (4) and Coverage (8) bitsets. Sky-created results (Mountain's `sky://tests/run-started`) are skipped because Mountain publishes/disposes them from its own run registry. Rest's `CELExposeAccessor` now exposes the workbench `LiveTestResult` class as `__CEL_SERVICES__.LiveTestResult`/`TestLiveTestResult`.
+ * - Native extension-host RPC ownership: when `SkyTestingAdapter.NativeExtensionHostOwns()` is true, stock `MainThreadTesting` receives the raw ext-host frames and owns the workbench ext-host testing controller (`registerExtHost`), the `onDidCancelTestRun` forwarder, the result/profile forwarders, controller/diff registration and profile publication/update/removal. Sky keeps the DOM relays and the Mountain `TestProvider` run mirroring (`sky://tests/*`, `sky://test/*`) but does not register the ext-host callbacks, cancel listener, forwarders, controller/diff or profile mutations, and does not start the legacy `test.poll` loop.
  * - `MUST NOT` throw when the service or a method is missing; failures are swallowed and the gap is logged once through `RecordDiagnostic`.
  *
  * ## Limits
  *
  * - Does not render a Testing panel by itself; without `TestService` the events are DOM-only.
  * - Does not create or persist test controllers or runs in Mountain; it mirrors Cocoon's notifications and registers a controller adapter with the workbench.
- * - The ext-host callback relays are best-effort: a missing Tauri invoke, a failed `cocoon:request` or an unknown route yields `[]`/no-op for followups and related tests; the workbench cancel listener is only attached when `ITestService.onDidCancelTestRun` is a function. When `DispatchFrontendCommand` is unavailable the cancel falls back to the direct `$cancelExtensionTestRun` notification and Mountain's run record is finalized only when the ext host reports `$finishedExtensionTestRun`.
+ * - The ext-host followup callbacks (`provideTestFollowups`, `executeTestFollowup`, `getTestsRelatedToCode`) reject with an explicit Error when the host invoke is unavailable or the `cocoon:request` fails instead of returning an empty result; `disposeTestFollowups` is a fire-and-forget notification whose transport failure is recorded through `RecordDiagnostic`. The workbench cancel listener is only attached when `ITestService.onDidCancelTestRun` is a function. When `DispatchFrontendCommand` is unavailable the non-native cancel path records a `BridgeServiceCallFailed` diagnostic and falls back to the direct `$cancelExtensionTestRun` notification; Mountain's run record is then finalized only when the ext host reports `$finishedExtensionTestRun`.
  * - Result/profile forwarding is best-effort and listener-scoped: a result without `toJSONWithMessages` (non-persisted) is skipped, `SkyCreatedRuns` membership remains the ownership test even though `LiveTestResult` is exposed (both workbench- and Sky-created live results are `LiveTestResult` instances, so the class cannot distinguish them), and the profile listener relies on `getGroupDefaultProfiles` existing. Duplicate `setDefaultRunProfiles` frames from Mountain and Sky are idempotent in the ext host; duplicate `$publishTestResults`/`$disposeRun` for one run are avoided by the `SkyCreatedRuns` split.
  * - Per-test states, messages and output are applied from `sky://tests/run-updated`; `sky://tests/result` is also relayed and applies its state when the test already exists (idempotent with `run-updated`). `sky://tests/coverage` applies the serialized file coverage to the live run task through `__CEL_SERVICES__.ApplyTestCoverage(Run, TaskID, Coverage)` (which constructs the workbench `TestCoverage` on first append); the serialized coverage's `id` (the ext-host coverage id, also accepted as `payload.coverageID`) is preserved so the workbench `TestCoverage.getCoverageDetails` callback can relay `test.getCoverageDetails` to Cocoon's `ExtHostTesting.$getCoverageDetails` and return real per-line details. The payload is still relayed as `cel:tests:coverage`, and a host without `ApplyTestCoverage` keeps the relay-only fallback.
  * - `ReviveRange` uses the workbench `Range` class exposed as `__CEL_SERVICES__.Range` (Rest `CELExposeAccessor`) when available; the local `RevivedRange` class is only a fallback for a host without that service and implements `getStartPosition`/`getEndPosition`/`isEmpty`/`setStartPosition`/`setEndPosition`/`toJSON`, which covers test decorations and diff revival but not the full workbench `Range` surface.
@@ -147,6 +148,40 @@ const CocoonRequest = async (
 	}
 };
 
+/**
+ * Strict `cocoon:request` used by the ext-host testing callbacks: carries the
+ * transport failure to the caller instead of collapsing it into `undefined`.
+ */
+const CocoonRequestStrict = async (
+	Method: string,
+
+	Payload: unknown,
+): Promise<{ ok: true; value: any } | { ok: false; error: string }> => {
+	try {
+		const Call = HostInvoke();
+
+		if (typeof Call !== "function") {
+			return { error: "host invoke unavailable", ok: false };
+		}
+
+		return {
+			ok: true,
+
+			value: await Call("MountainIPCInvoke", {
+				method: Channel.CocoonRequest,
+
+				params: [Method, Payload],
+			}),
+		};
+	} catch (Failure) {
+		return {
+			error: Failure instanceof Error ? Failure.message : String(Failure),
+
+			ok: false,
+		};
+	}
+};
+
 /** Sends one `MountainIPCInvoke` command to Mountain (no Cocoon hop). */
 const MountainRequest = async (
 	Method: string,
@@ -209,13 +244,35 @@ const CocoonNotify = (Method: string, Payload: unknown): void => {
 
 		if (typeof Tauri !== "function") return;
 
-		Tauri("MountainIPCInvoke", {
+		const Result = Tauri("MountainIPCInvoke", {
 			method: Channel.CocoonNotify,
 
 			params: [Method, Payload],
-		}).catch(() => {});
-	} catch {
-		/* swallow */
+		}) as
+			| { catch?: (Handler: (Failure?: unknown) => unknown) => unknown }
+			| undefined;
+
+		Result?.catch?.((Failure?: unknown) => {
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
+
+				`[Sky:Tests] ${Method} notify failed: ${
+					Failure instanceof Error ? Failure.message : String(Failure)
+				}`,
+
+				{ Source: "InstallTests.ts:CocoonNotify", Tag: "sky-bridge" },
+			);
+		});
+	} catch (Failure) {
+		RecordDiagnostic(
+			DiagnosticEvent.BridgeServiceCallFailed,
+
+			`[Sky:Tests] ${Method} notify failed: ${
+				Failure instanceof Error ? Failure.message : String(Failure)
+			}`,
+
+			{ Source: "InstallTests.ts:CocoonNotify", Tag: "sky-bridge" },
+		);
 	}
 };
 
@@ -701,6 +758,8 @@ const RegisterController = (
 
 /** Register one ext-host test run profile with the workbench profile service. */
 const RegisterTestProfile = (Profile: any): void => {
+	if (SkyTestingAdapter.NativeExtensionHostOwns()) return;
+
 	if (!Profile || typeof Profile !== "object") return;
 
 	const Profiles = GetTestProfileService();
@@ -806,6 +865,8 @@ const RemoveTestProfile = (
 
 	ProfileID?: string | number,
 ): void => {
+	if (SkyTestingAdapter.NativeExtensionHostOwns()) return;
+
 	const Profiles = GetTestProfileService();
 
 	if (!Profiles || typeof Profiles.removeProfile !== "function") return;
@@ -854,6 +915,8 @@ const UpdateTestProfile = (
 
 	Update: any,
 ): void => {
+	if (SkyTestingAdapter.NativeExtensionHostOwns()) return;
+
 	const Profiles = GetTestProfileService();
 
 	if (!Profiles || typeof Profiles.updateProfile !== "function") return;
@@ -1123,6 +1186,8 @@ const UpdateController = (ID: string, Patch: any): void => {
  * `ExtHostTesting$*` routes instead of no-oping.
  */
 const RegisterExtHostTesting = (Svc: any): void => {
+	if (SkyTestingAdapter.NativeExtensionHostOwns()) return;
+
 	if (
 		ExtHostTestingRegistration ||
 		!Svc ||
@@ -1140,7 +1205,17 @@ const RegisterExtHostTesting = (Svc: any): void => {
 			},
 
 			executeTestFollowup: async (ID: number) => {
-				await CocoonRequest("ExtHostTesting$executeTestFollowup", [ID]);
+				const Outcome = await CocoonRequestStrict(
+					"ExtHostTesting$executeTestFollowup",
+
+					[ID],
+				);
+
+				if (!Outcome.ok) {
+					throw new Error(
+						`[Sky:Tests] executeTestFollowup failed: ${Outcome.error}`,
+					);
+				}
 			},
 
 			getTestsRelatedToCode: async (
@@ -1150,7 +1225,7 @@ const RegisterExtHostTesting = (Svc: any): void => {
 
 				_Token: unknown,
 			) => {
-				const Result = await CocoonRequest(
+				const Outcome = await CocoonRequestStrict(
 					"ExtHostTesting$getTestsRelatedToCode",
 
 					[
@@ -1178,25 +1253,41 @@ const RegisterExtHostTesting = (Svc: any): void => {
 					],
 				);
 
-				return Array.isArray(Result)
-					? Result.filter((Each: any) => typeof Each === "string")
+				if (!Outcome.ok) {
+					throw new Error(
+						`[Sky:Tests] getTestsRelatedToCode failed: ${Outcome.error}`,
+					);
+				}
+
+				return Array.isArray(Outcome.value)
+					? Outcome.value.filter(
+							(Each: any) => typeof Each === "string",
+						)
 					: [];
 			},
 
 			provideTestFollowups: async (Req: any, _Token: unknown) => {
-				const Result = await CocoonRequest(
+				const Outcome = await CocoonRequestStrict(
 					"ExtHostTesting$provideTestFollowups",
 
 					[Req ?? {}],
 				);
 
-				if (!Array.isArray(Result)) return [];
+				if (!Outcome.ok) {
+					throw new Error(
+						`[Sky:Tests] provideTestFollowups failed: ${Outcome.error}`,
+					);
+				}
 
-				return Result.map((Each: any) => ({
-					id: Number(Each?.id),
+				if (!Array.isArray(Outcome.value)) return [];
 
-					title: String(Each?.title ?? ""),
-				})).filter((Each: any) => Number.isFinite(Each.id));
+				return Outcome.value
+					.map((Each: any) => ({
+						id: Number(Each?.id),
+
+						title: String(Each?.title ?? ""),
+					}))
+					.filter((Each: any) => Number.isFinite(Each.id));
 			},
 		});
 	} catch (Error) {
@@ -1220,6 +1311,8 @@ const RegisterExtHostTesting = (Svc: any): void => {
  * `cocoon:notify` when the effect route is unavailable.
  */
 const RegisterCancelForwarder = (Svc: any): void => {
+	if (SkyTestingAdapter.NativeExtensionHostOwns()) return;
+
 	if (
 		CancelForwarderRegistered ||
 		!Svc ||
@@ -1257,6 +1350,14 @@ const RegisterCancelForwarder = (Svc: any): void => {
 				taskId: Payload[1],
 			}).then((Result) => {
 				if (Result.ok) return;
+
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
+
+					"[Sky:Tests] cancelExtensionTestRun effect unavailable; using direct Cocoon notification",
+
+					{ Source: "InstallTests.ts:RegisterCancelForwarder", Tag: "sky-bridge" },
+				);
 
 				CocoonNotify("ExtHostTesting$cancelExtensionTestRun", Payload);
 			});
@@ -1332,6 +1433,8 @@ const GetTestResultService = (): any => {
  * disposes those itself from its run registry.
  */
 const RegisterWorkbenchForwarders = (_Svc: any): void => {
+	if (SkyTestingAdapter.NativeExtensionHostOwns()) return;
+
 	if (WorkbenchForwardersRegistered) return;
 
 	const Results = GetTestResultService();
@@ -2694,7 +2797,10 @@ export default async (Dependencies: {
 		})();
 	};
 
-	if (typeof HostInvoke() === "function") {
+	if (
+		!SkyTestingAdapter.NativeExtensionHostOwns() &&
+		typeof HostInvoke() === "function"
+	) {
 		let PollingStarted = false;
 
 		const StartPollingWhenReady = (): void => {

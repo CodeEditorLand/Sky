@@ -881,11 +881,11 @@ interface CelNotebookRendererMessagingServiceLike {
 	prepare?: (RendererId: string) => void;
 }
 /**
-* Minimal `INotebookKernel` shape: one registered kernel controller. Sky
-* builds this object from Mountain's `sky://notebook/kernel-*` payloads and
-* registers it with `INotebookKernelService.registerKernel`; the workbench
-* calls `executeNotebookCellsRequest`/`cancelNotebookCellExecution` when a
-* cell run or cancellation is requested.
+ * Minimal `INotebookKernel` shape: one registered kernel controller. Sky
+ * builds this object from Mountain's `sky://notebook/kernel-*` payloads and
+ * registers it with `INotebookKernelService.registerKernel`; the workbench
+ * calls `executeNotebookCellsRequest`/`cancelNotebookCellExecution` when a
+ * cell run or cancellation is requested.
 */
 interface CelNotebookKernelLike {
 	id: string;

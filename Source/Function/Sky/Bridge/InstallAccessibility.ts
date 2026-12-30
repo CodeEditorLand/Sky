@@ -1,5 +1,5 @@
 /**
- * # Element/Sky/Source/Function/Sky/Bridge/InstallAccessibility.ts: runtime accessibility shim for pinned upstream VS Code 1.152 defaults.
+ * # Element/Sky/Source/Function/Sky/Bridge/InstallAccessibility.ts: runtime accessibility gap filler for pinned upstream VS Code 1.152 defaults.
  *
  * @module Bridge/InstallAccessibility
  *
@@ -8,10 +8,21 @@
  * - `InstallAccessibility({ RegisterCleanup? })`: runs in the workbench renderer
  *   and patches the stock DOM after mount and on subsequent mutations. It does
  *   not import or edit upstream VS Code sources.
+ * - Platform accessibility is owned by Mountain and Wind, not this module:
+ *   Mountain's `SandboxAccessibilitySupport` probes the OS screen reader
+ *   (Windows `SPI_GETSCREENREADER`, macOS VoiceOver preference, Linux
+ *   Chromium environment/`org.a11y.Status`/`gsettings`, plus the
+ *   `LAND_ACCESSIBILITY_SUPPORT` override) into the sandbox configuration
+ *   `accessibilitySupport`, Wind adopts that boolean in
+ *   `ResolveConfiguration`, and the stock workbench `AccessibilityService`
+ *   turns it into screen-reader optimized mode. This module only fills the
+ *   pinned upstream 1.152 DOM gaps stock does not cover; it is not a parallel
+ *   accessibility service.
  * - Getting-started progressbar: moves `role="progressbar"` from the outer
  *   track to `.progress-bar-inner` (the element that already owns
- *   `aria-valuemin/now/max`), adds an accessible name and mirrors the tooltip
- *   into `aria-valuetext`.
+ *   `aria-valuemin/now/max`), adds an accessible name derived from the
+ *   stock-localized walkthrough DOM, and mirrors the tooltip into
+ *   `aria-valuetext`.
  * - Getting-started index lists: wraps non-`li` direct children of the
  *   getting-started `ul` lists in `li` so `ul` owns only list items.
  * - Editor tabs: strips `tabindex` from descendants of `.tab[role="tab"]` at
@@ -25,8 +36,12 @@
  *
  * - The shim only runs in a browser-like DOM with `document`, `window` and
  *   `MutationObserver`; under SSR/Node it returns without touching anything.
- * - The progressbar accessible name is the English label
- *   `Walkthrough progress` (the workbench is English in this profile).
+ * - The progressbar accessible name is not hardcoded English:
+ *   `ResolveProgressAccessibleName` reads the stock-localized walkthrough
+ *   category title (`h3.category-title` text) and falls back to the
+ *   stock-localized progress tooltip (`title`), so it follows the workbench
+ *   NLS language. When neither exists the upstream ARIA state is left without
+ *   a fabricated name.
  * - The keyboard bridge only redirects plain Tab from the focused tab when its
  *   action bar is visible (`!close-action-off && !sticky-compact`); Shift+Tab,
  *   Ctrl+W and Shift+F10 context menu keep upstream behaviour.
@@ -37,6 +52,22 @@ type AccessibilityDependencies = {
 };
 
 const AllowedListChildTags = new Set(["LI", "SCRIPT", "TEMPLATE"]);
+
+/**
+ * Resolve the progressbar accessible name from stock-localized DOM text: the
+ * walkthrough category title first, then the localized progress tooltip.
+ */
+export const ResolveProgressAccessibleName = (Inner: HTMLElement): string => {
+	const Category = Inner.closest?.<HTMLElement>(".getting-started-category");
+
+	const Title = Category?.querySelector?.<HTMLElement>(".category-title");
+
+	const TitleText = Title?.textContent?.trim();
+
+	if (TitleText) return TitleText;
+
+	return Inner.getAttribute("title")?.trim() ?? "";
+};
 
 /** Move progressbar semantics onto the element that carries the ARIA values. */
 export const PatchProgressBar = (Element: HTMLElement): void => {
@@ -59,7 +90,9 @@ export const PatchProgressBar = (Element: HTMLElement): void => {
 	}
 
 	if (!Inner.getAttribute("aria-label")) {
-		Inner.setAttribute("aria-label", "Walkthrough progress");
+		const Name = ResolveProgressAccessibleName(Inner);
+
+		if (Name) Inner.setAttribute("aria-label", Name);
 	}
 
 	if (!Inner.hasAttribute("aria-valuemin")) {
@@ -224,7 +257,7 @@ const ClearFocusedTabActions = (
 	}
 };
 
-/** Install the runtime accessibility shim in the current workbench document. */
+/** Install the runtime accessibility gap filler in the current workbench document. */
 const InstallAccessibility = async ({
 	RegisterCleanup,
 }: AccessibilityDependencies = {}): Promise<void> => {

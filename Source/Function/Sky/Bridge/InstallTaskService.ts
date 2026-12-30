@@ -6,14 +6,14 @@
  * ## Contract
  *
  * - `default(<Dependencies>) -> Promise<void>`: installs the workbench task-service bootstrap and returns immediately; `Dependencies.Register` is accepted for signature parity with the other bridge installers.
- * - The workbench `ITaskService` resolved by Rest `CELExposeAccessor` is the real VS Code task service, but its extension-host bootstrap never reaches it: Cocoon's `ExtHostTask` calls `MainThreadTask.$registerTaskSystem("file", ...)` and `$registerSupportedExecutions(true, true, true)`, and Mountain's `Track/Effect/CreateEffectForRequest/Task/CreateEffect.rs` stores those values in `ApplicationState.Feature.MainThread.Services` without forwarding them to the workbench. Without them `hasTaskSystemInfo` stays false (`getWorkspaceTasks()` waits forever on `_whenTaskSystemReady`, so `Tasks: Run Task` closes the palette without a picker), `shellExecutionSupported`/`processExecutionSupported` stay false (`_jsonTasksSupported` is false, so `.vscode/tasks.json` custom tasks are dropped; `TaskExecutionSupportedContext` is false, so `Tasks: Run Test Task`/build/test commands are not listed in the palette). The bootstrap therefore runs in every mode, including native extension-host RPC: Cocoon relays the ext host's `MainThreadTask` calls to Mountain, so the stock renderer `MainThreadTask` never receives them and this installer is the sole feeder of the workbench task service.
+ * - The workbench `ITaskService` resolved by Rest `CELExposeAccessor` is the real VS Code task service. In non-native shells (`SkyTaskAdapter.NativeExtensionHostOwns()` false) the ext host's `$registerTaskSystem("file", ...)` / `$registerSupportedExecutions(true, true, true)` calls are captured by Cocoon and stored in `ApplicationState.Feature.MainThread.Services` without reaching the workbench, so the bootstrap registers them itself, making `hasTaskSystemInfo` / `shellExecutionSupported` / `processExecutionSupported` true so `.vscode/tasks.json` tasks and `Tasks: Run Task` / `Run Test Task` work. In native extension-host RPC mode stock `MainThreadTask` receives the raw ext-host frames through the raw relay and registers them with the workbench task service itself; the bootstrap therefore registers them only in non-native shells while keeping the terminal launch adapter and the problem-matcher ready release in every mode.
  * - `InstallTaskServiceBootstrap()` therefore calls `TaskService.registerSupportedExecutions(true, true, true)` and `TaskService.registerTaskSystem("file", { platform, uriProvider, resolveVariables, findExecutable, context })` once per service instance. `platform` is the numeric `Platform` enum value (`win32` -> 3 Windows, `darwin` -> 1 Mac, else 2 Linux) because `ITaskSystemInfo.platform` is `Platform`, not the string `process.platform`. The numeric values are kept local instead of statically importing upstream `vs/base/common/platform.js`: Sky's non-bundled Vite build externalizes `@codeeditorland/rest/` specifiers, so a static Rest import would remain a bare browser specifier and fail this whole installer chunk at module evaluation (taking the task bootstrap and decorations down with it). `resolveVariables` and `findExecutable` forward through the existing `cocoon:request` reverse routes `$resolveVariables` / `$findExecutable` (Cocoon `LowFrequencyCallbackRequestRoutes` -> `ExtHostTask`), falling back to the exposed `IConfigurationResolverService.resolveWithInteraction` for variables when Cocoon is unavailable; a failed lookup returns `undefined` instead of throwing.
- * - `TaskService._runTaskCommand` returns immediately while `_tasksReconnected` is false. That flag is normally set from `Terminal.whenConnected`; when the terminal service never completes its reconnect (the blank-terminal condition) the command is a silent no-op. The bootstrap schedules a 1500 ms fallback that sets `_tasksReconnected = true` and fires `_onDidReconnectToTasks` only if the flag is still false, so a normal terminal reconnect is unaffected and the picker opens either way.
+ * - `TaskService._runTaskCommand` returns immediately while `_tasksReconnected` is false. Stock `AbstractTaskService` owns that flag: it sets `_tasksReconnected` and fires `_onDidReconnectToTasks` when `Terminal.whenConnected` settles, which Mountain's `localPty:getTerminalLayoutInfo` / `localPty:getPerformanceMarks` handlers complete. The installer does not mutate `_tasksReconnected` or fire `_onDidReconnectToTasks`.
  * - Problem-matcher ready gate: `AbstractTaskService` awaits `ProblemMatcherRegistry.onReady()` in `getWorkspaceTasks()` (`_computeWorkspaceFolderTasks`), `_executeTask()` and `_reRunTaskCommand()`. In Land the workbench never invokes the `problemMatchers` / `problemPatterns` extension-point handlers (`ExtensionsRegistry` users stay `null`), so `readyPromise` stays pending forever and all three paths hang even after `hasTaskSystemInfo` / `_jsonTasksSupported` / `_tasksReconnected` are fixed. `ReleaseProblemMatcherReady` replaces `readyPromise` with a race of the original promise and a 1500 ms timeout, so task listing, picker and execution proceed with the built-in matchers; if extension-point processing starts working the original promise still wins when it settles first. Because `getWorkspaceTasks()` caches `_workspaceTasksPromise`, the bootstrap also clears `TaskService._workspaceTasksPromise` when it releases the gate so a promise cached against the old pending `readyPromise` is recomputed. The registry comes from `__CEL_SERVICES__.ProblemMatcherRegistry` (exposed by `CELExposeAccessor`) or, when the packaged accessor predates that exposure, from a runtime `import()` of the already-loaded workbench module at `<origin>/Static/Application/vs/workbench/contrib/tasks/common/problemMatcher.js`; `__CEL_TASK_MATCHER_STATE__` records `{ source: "exposed"|"imported"|"missing", released, cacheCleared }`.
  * - `Terminal.createTerminal` is wrapped once: VS Code's `IShellLaunchConfig` carries `executable` / `args` / `cwd` / `env`, while Mountain's `localPty:createProcess` -> `TerminalStateDTO::Create` reads `shellPath` / `shellArgs` / `cwd` / `env`. Without translation Mountain ignores the executable and argument list and spawns the default shell with no command, so a task terminal would never run its command line. The wrapper copies `executable` -> `shellPath`, `args` -> `shellArgs` (arrays copied; a Windows joined string is split quote-aware into argv tokens), normalizes a URI `cwd` to its `fsPath` string and normalizes `env` to a string map (`null`/`undefined` entries dropped) so the task command, working directory and environment reach Mountain's create payload, leaving `customPtyImplementation`, extension terminals and already-adapted configs untouched. It never mutates the caller's object. Because `__CEL_SERVICES__.Terminal` is VS Code's delayed-service `Proxy` (`InstantiationService`), whose `get` caches `obj[key].bind(obj)` on its target and whose `set` writes the underlying instance, the wrapper first deletes the cached `createTerminal` entry from the proxy target and then assigns the wrapper through `set`; without that, reads keep returning the cached bound original and the adapter is inert.
  * - Task lifecycle: `ITaskService.onDidStateChange` is subscribed once. `Start` sends `cocoon:notify` `ExtHostTaskService$onDidStartTask` with `[executionDTO, terminalId, definitionDTO]` (three elements so Cocoon's `startId` defaults to the execution id), `ProcessStarted` -> `$onDidStartTaskProcess` `{ id, processId }`, `ProcessEnded` -> `$onDidEndTaskProcess` `{ id, exitCode }`, `End`/`Terminated` (deduplicated per task+terminal) -> `$onDidEndTask` `[executionDTO]` plus a `sky://task/completed` Tauri event (`plugin:event|emit` `{ exitCode, id: 0, name, state: "ended", taskId }`), and `ProblemMatcherStarted`/`ProblemMatcherEnded`/`ProblemMatcherFoundErrors` -> `$onDidStartTaskProblemMatchers` / `$onDidEndTaskProblemMatchers`. The execution/task DTOs mirror vanilla `MainThreadTask` (`TaskDTO.from`: `_id`, `name`, `definition`, `source`, runtime `execution`, `presentationOptions`, `isBackground`, `problemMatchers`, `hasDefinedMatchers`, `runOptions`, `group`, `detail`) so Cocoon's `ExtHostTask.$onDidStartTask` revives a valid `vscode.Task` and fires `vscode.tasks.onDidStartTask` / `onDidEndTask` / process and problem-matcher events. `sky://task/completed` is emitted from the renderer through Tauri's event plugin (the capability grants `core:event:allow-emit`), so Sky's own `sky://task/completed` listener (`InstallDeadChannelListeners`) relays `cel:task:completed` exactly once; when Tauri emit is unavailable or rejects, the bridge relays `cel:task:completed` directly instead.
  * - Custom-execution provider tasks mirror vanilla `MainThreadTask`: `CustomExecutionAccepted` (or `Start` for a task whose runtime is `CustomExecution`) reserves one start per workbench task, sends `ExtHostTaskService$onWillStartTask` with `[taskId, startId]`, and passes that `startId` as the fourth `$onDidStartTask` argument; `CustomExecutionFinished`/`End`/`Terminated` ends the reservation through `$onDidEndTask` `[executionDTO, startId]` (once per run). JSON shell/process tasks keep the three-argument start and execution-id end shape.
- * - Re-runs are idempotent: flags live on the service / terminal instances (`__CEL_TASK_BOOTSTRAP__`, `__CEL_TASK_LAUNCH_ADAPTED__`, `__CEL_TASK_RECONNECT_SCHEDULED__`), and installation retries through the shared keyed retry queue until `__CEL_SERVICES__` is published (immediate, ready events, and a bounded 500 ms timer).
+ * - Re-runs are idempotent: flags live on the service / terminal instances (`__CEL_TASK_BOOTSTRAP__`, `__CEL_TASK_LAUNCH_ADAPTED__`), and installation retries through the shared keyed retry queue until `__CEL_SERVICES__` is published (immediate, ready events, and a bounded 500 ms timer).
  * - `MUST NOT` throw: every service access, wrapper and reverse request is guarded; a missing service leaves the bridge untouched for the next retry.
  *
  * ## Limits
@@ -23,7 +23,7 @@
  * - The `terminalId` forwarded to Cocoon is the workbench terminal instance id; the task terminal is created by the workbench rather than through the ext host's `createTerminal`, so Cocoon's `vscode.tasks.onDidStartTask` event carries `execution.terminal === undefined` (the ext host's terminal map does not know the instance id).
  * - Task-specific `env` is normalized and included in the adapted launch config, but Mountain's `TerminalStateDTO::Create` currently leaves `EnvironmentVariables: None` and `ImplTerminalProvider` never applies `TerminalState.EnvironmentVariables` to `MergedEnvironment`, so the map only takes effect once Mountain parses/applies `OptionsValue.env` (a Mountain-side change outside Sky's scope).
  * - The quote-aware string splitter is best-effort for Windows command lines; array args pass through unchanged. Configs that already carry `shellPath` / `shellArgs` keep their explicit values.
- * - The reconnect fallback assumes the task service's `_tasksReconnected` / `_onDidReconnectToTasks` fields exist on the built `AbstractTaskService`; when renamed they are absent and the fallback is a no-op.
+ * - The bootstrap's `registerSupportedExecutions` / `registerTaskSystem` calls are skipped under native extension-host RPC because stock `MainThreadTask` receives the ext host's own registration frames; non-native shells still rely on the Sky bootstrap.
  * - Extension-contributed problem matchers/patterns stay unavailable until Land's workbench processes extension-point contributions; only the built-in defaults in `ProblemMatcherRegistry` / `ProblemPatternRegistry` are present. Releasing `readyPromise` does not fabricate contributions.
  * - `getWorkspaceTasks()` keeps the vanilla VS Code `Map<string, IWorkspaceFolderTaskResult>` shape: keys are workspace-folder URI strings plus `USER_TASKS_GROUP_KEY` (`settings` for user tasks), and each value is `{ workspaceFolder, set: { tasks }, configurations: { byIdentifier }, hasErrors }`. Labels live on `value.set.tasks[i]._label` / `configurationProperties.name` (and on `value.configurations.byIdentifier` entries), never on the map value itself; `tasks()` / `getKnownTasks()` return the flattened labeled `Task[]`.
  */
@@ -1097,6 +1097,8 @@ const ForwardTaskEvent = (
 
 /** Subscribes the task lifecycle forwarder once per task service. */
 const SubscribeTaskLifecycle = (TaskSvc: any): void => {
+	if (SkyTaskAdapter.NativeExtensionHostOwns()) return;
+
 	try {
 		if (!TaskSvc || TaskSvc.__CEL_TASK_LIFECYCLE_SUBSCRIBED__) return;
 
@@ -1295,47 +1297,6 @@ const ReleaseProblemMatcherReady = (
 	}
 };
 
-/** Sets `_tasksReconnected` when the terminal service never completed its reconnect. */
-const ForceTaskReconnected = (TaskSvc: any): void => {
-	try {
-		if (
-			TaskSvc?.isReconnected === true ||
-			TaskSvc?._tasksReconnected === true
-		) {
-			return;
-		}
-
-		TaskSvc._tasksReconnected = true;
-
-		try {
-			TaskSvc._onDidReconnectToTasks?.fire?.();
-		} catch {
-			/* swallow */
-		}
-	} catch {
-		/* swallow */
-	}
-};
-
-/** Schedules the bounded `_tasksReconnected` fallback once per task service. */
-const ScheduleTaskReconnectFallback = (TaskSvc: any): void => {
-	try {
-		if (!TaskSvc || TaskSvc.__CEL_TASK_RECONNECT_SCHEDULED__) return;
-
-		TaskSvc.__CEL_TASK_RECONNECT_SCHEDULED__ = true;
-
-		ScheduleTimeout(
-			SystemClock,
-
-			() => ForceTaskReconnected(TaskSvc),
-
-			ResolveOperationClass("ProblemMatcher.Ready").TimeoutMilliseconds,
-		);
-	} catch {
-		/* swallow */
-	}
-};
-
 /** Installs the task-service bootstrap and terminal launch adapter; returns whether the services were present. */
 export const InstallTaskServiceBootstrap = (): boolean => {
 	try {
@@ -1352,26 +1313,26 @@ export const InstallTaskServiceBootstrap = (): boolean => {
 		if (!TaskSvc.__CEL_TASK_BOOTSTRAP__) {
 			TaskSvc.__CEL_TASK_BOOTSTRAP__ = true;
 
-			try {
-				TaskSvc.registerSupportedExecutions?.(true, true, true);
-			} catch {
-				/* swallow */
-			}
+			if (!SkyTaskAdapter.NativeExtensionHostOwns()) {
+				try {
+					TaskSvc.registerSupportedExecutions?.(true, true, true);
+				} catch {
+					/* swallow */
+				}
 
-			try {
-				TaskSvc.registerTaskSystem?.(
-					"file",
+				try {
+					TaskSvc.registerTaskSystem?.(
+						"file",
 
-					BuildTaskSystemInfo(Services),
-				);
-			} catch {
-				/* swallow */
+						BuildTaskSystemInfo(Services),
+					);
+				} catch {
+					/* swallow */
+				}
 			}
 		}
 
 		SubscribeTaskLifecycle(TaskSvc);
-
-		ScheduleTaskReconnectFallback(TaskSvc);
 
 		return true;
 	} catch {

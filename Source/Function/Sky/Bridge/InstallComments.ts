@@ -95,8 +95,12 @@
  * - Notebook comments: `getNotebookComments(resource)` mirrors
  *   `MainThreadCommentController`: only a `vscode-notebook-cell` resource
  *   yields threads, and only threads whose resource matches the cell and that
- *   are not document threads (snapshot `isDocumentCommentThread === false` or
- *   a non-`IRange` `range`). Any other resource returns an empty thread list.
+ *   are not document threads (`isDocumentCommentThread() === false`: the
+ *   range is present and not an `IRange`, including the null-field range
+ *   produced when a `NotebookRange`-shaped range is JSON-serialized through
+ *   the ext-host RPC, or a snapshot `isDocumentCommentThread: false`). Any
+ *   other resource returns an empty thread list. A plain `IRange` on a cell
+ *   resource is a document thread, exactly like upstream.
  * - `ResetCommentsSession()` unregisters every bridge comment controller from
  *   the workbench `ICommentService` and clears the controller/thread mirror.
  *   The installer registers it through `RegisterCleanup` (or a one-shot
@@ -161,14 +165,20 @@
  *   `$updateCommentingRanges` when a provider is installed (or its resource
  *   hints change) arrives as Mountain's `updateCommentingRanges` event and
  *   clears the cache, so the next workbench request refreshes.
- * - Notebook cell threads are only recognized as non-document when Mountain's
- *   snapshot carries `isDocumentCommentThread: false` or a non-`IRange`
- *   `range`; Mountain's `createCommentThread` arm stores the ext-host `range`
- *   verbatim, so cell threads created through the plain comments API (which
- *   always sends an `IRange`) are indistinguishable from document threads and
- *   are not returned by `getNotebookComments`. `getNotebookComments` does not
- *   request commenting ranges (upstream `MainThreadCommentController` does
- *   not either).
+ * - Notebook cell-thread identity matches upstream
+ *   `MainThreadCommentThread.isDocumentCommentThread()` exactly: a thread is
+ *   a document thread when `range === undefined` or the range is an `IRange`
+ *   (`startLineNumber`/`startColumn`/`endLineNumber`/`endColumn` numbers);
+ *   every other range (a `NotebookRange`/`ICellRange` `{ start, end }` record,
+ *   the JSON-serialized `{ startLineNumber: null, ... }` record, or `null`) is
+ *   a notebook cell thread. `getNotebookComments` returns only non-document
+ *   threads on a `vscode-notebook-cell` resource and never requests commenting
+ *   ranges (upstream `MainThreadCommentController` does not either);
+ *   `getDocumentComments` returns no threads and empty commenting ranges for
+ *   cell resources, matching upstream. Mountain's snapshot is a pass-through
+ *   of the stored ext-host `range`; in native extension-host RPC stock
+ *   `MainThreadComments` owns comment threads and cell-thread identity, and
+ *   this mirror is the non-native/Mountain-origin fallback.
  */
 import { VSCodeNotebookCell } from "@codeeditorland/common/Generated/URISchemeRegistry/Constants.js";
 
@@ -600,9 +610,10 @@ const IsDocumentThread = (Snapshot: any): boolean => {
 
 	const Range = Snapshot?.range;
 
-	if (Range === undefined || Range === null) return true;
+	if (Range === undefined) return true;
 
 	return (
+		!!Range &&
 		typeof Range === "object" &&
 		typeof Range.startLineNumber === "number" &&
 		typeof Range.startColumn === "number" &&

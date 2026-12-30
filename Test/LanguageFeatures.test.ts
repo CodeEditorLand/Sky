@@ -1371,3 +1371,68 @@ describe("document symbol outline readiness", () => {
 		expect(Result).toEqual([]);
 	});
 });
+
+describe("Mountain language-feature bridge ownership", () => {
+	it("routes every language channel through the generated key table and reads requestId for cancellation", () => {
+		const InvokeSource = Read(
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
+		);
+
+		const RouteSource = Read(
+			"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs",
+		);
+
+		const KeysSource = Read(
+			"Element/Mountain/Configuration/Generated/Fact/Keys.rs",
+		);
+
+		// The LanguageFeatures route is the only owner of language:* provider
+		// channels; no duplicate hierarchy/linked-editing Cocoon forward arm
+		// remains after it (the tier-gate arm above is the only other one).
+		const Matches = InvokeSource.indexOf(
+			"LanguageFeatures::Routing::Matches::Fn(command)",
+		);
+
+		expect(Matches).toBeGreaterThan(-1);
+
+		expect(
+			InvokeSource.slice(Matches).includes('forward_to_cocoon!("language"'),
+		).toBe(false);
+
+		// language:cancelRequest reads the exact key Sky sends and the
+		// LanguageFeatures payload binder reads.
+		const Cancel = InvokeSource.indexOf(
+			"Vocabulary::IPC::Language_Cancel_Request",
+		);
+
+		expect(Cancel).toBeGreaterThan(-1);
+
+		const CancelArm = InvokeSource.slice(Cancel, Cancel + 1200);
+
+		expect(CancelArm).toContain('Child("requestId")');
+
+		expect(CancelArm).not.toContain('Child("requestID")');
+
+		// The generated key table equals the channels Route.rs handles.
+		const RouteChannels = [
+			...new Set(RouteSource.match(/"language:[A-Za-z0-9]+"/g) ?? []),
+		].sort();
+
+		const KeyStart = KeysSource.indexOf("pub mod LanguageFeatureChannels");
+
+		const KeyEnd = KeysSource.indexOf("\npub mod ", KeyStart + 1);
+
+		const KeySection = KeysSource.slice(
+			KeyStart,
+			KeyEnd === -1 ? undefined : KeyEnd,
+		);
+
+		const KeyChannels = [
+			...new Set(KeySection.match(/"language:[A-Za-z0-9]+"/g) ?? []),
+		].sort();
+
+		expect(RouteChannels.length).toBeGreaterThan(0);
+
+		expect(KeyChannels).toEqual(RouteChannels);
+	});
+});

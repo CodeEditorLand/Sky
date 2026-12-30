@@ -349,6 +349,8 @@ describe("custom editor effect family contracts", () => {
 
 			"disposeEdits",
 
+			"backup",
+
 			"resolveOutline",
 
 			"resolveNavigation",
@@ -394,7 +396,7 @@ describe("custom editor effect family contracts", () => {
 const InstallCustomEditorHarness = async (
 	Capabilities: Record<string, boolean>,
 
-	Options?: { BackupID?: string; BackupReply?: string },
+	Options?: { BackupID?: string; BackupReply?: string; WorkingCopy?: boolean },
 ) => {
 	const { Document } = InstallFakeDOM();
 
@@ -402,7 +404,21 @@ const InstallCustomEditorHarness = async (
 
 	const Focus = vi.fn();
 
+	const RegisteredWorkingCopies: any[] = [];
+
+	const WorkingCopyDispose = vi.fn();
+
+	const RegisterWorkingCopy = vi.fn((WorkingCopy: any) => {
+		RegisteredWorkingCopies.push(WorkingCopy);
+
+		return { dispose: WorkingCopyDispose };
+	});
+
 	InstallFakeServices({
+		...(Options?.WorkingCopy
+			? { WorkingCopy: { registerWorkingCopy: RegisterWorkingCopy } }
+			: {}),
+
 		CustomEditor: {
 			models: { add: vi.fn(async () => ({ dispose: vi.fn() })) },
 
@@ -461,6 +477,8 @@ const InstallCustomEditorHarness = async (
 						startLineNumber: 1,
 					},
 				};
+
+			if (Effect === "webview.customEditor.backup") return BackupReply;
 
 			if (Effect === "webview.customEditor.create")
 				return { editable: true };
@@ -559,6 +577,12 @@ const InstallCustomEditorHarness = async (
 		BackupReply,
 
 		Bridge,
+
+		RegisterWorkingCopy,
+
+		RegisteredWorkingCopies,
+
+		WorkingCopyDispose,
 
 		Calls,
 
@@ -962,7 +986,7 @@ describe("custom editor backup and hot-exit", () => {
 
 		await Flush();
 
-		expect(Requests("ExtHostCustomEditors$backup")).toEqual([
+		expect(Effects("webview.customEditor.backup")).toEqual([
 			{
 				resource: "file:///workspace/sample.custom",
 
@@ -1026,7 +1050,7 @@ describe("custom editor backup and hot-exit", () => {
 
 		expect(Model.isDirty()).toBe(true);
 
-		expect(Requests("ExtHostCustomEditors$backup")).toHaveLength(1);
+		expect(Effects("webview.customEditor.backup")).toHaveLength(1);
 
 		expect(Model.backupId).toBe("backup-2");
 
@@ -1045,6 +1069,108 @@ describe("custom editor backup and hot-exit", () => {
 		});
 
 		expect(Model.isDirty()).toBe(false);
+	});
+
+	it("registers as IWorkingCopy when WorkingCopy is exposed and serves backup meta from the Mountain effect", async () => {
+		const {
+			Document,
+			Effects,
+			MakeInput,
+			RegisterWorkingCopy,
+			RegisteredWorkingCopies,
+			Resolvers,
+			ViewType,
+			WorkingCopyDispose,
+		} = await InstallCustomEditorHarness(
+			{},
+			{ BackupReply: "tracked-1", WorkingCopy: true },
+		);
+
+		const Input = MakeInput();
+
+		await Resolvers[0]!.resolveWebview(Input);
+
+		await Flush();
+
+		expect(RegisterWorkingCopy).toHaveBeenCalledTimes(1);
+
+		const Model = RegisteredWorkingCopies[0];
+
+		expect(Model.typeId).toBe("");
+
+		expect(Model.resource.scheme).toBe("vscode-custom-editor");
+
+		expect(Model.resource.authority).toBe("test-customeditor");
+
+		expect(JSON.parse(Model.resource.query)).toEqual({
+			authority: "",
+
+			fragment: "",
+
+			path: "file:///workspace/sample.custom",
+
+			query: "",
+
+			scheme: "file",
+		});
+
+		expect(Model.isModified()).toBe(false);
+
+		// The tracker owns scheduling: an edit fires onDidChangeContent but does
+		// not call the backup effect by itself.
+		let ContentChanges = 0;
+
+		Model.onDidChangeContent(() => {
+			ContentChanges += 1;
+		});
+
+		Document.Dispatch("cel:editor:applyEdits", {
+			dirty: true,
+
+			editID: 1,
+
+			edits: [],
+
+			label: "Edit",
+
+			phase: "Edited",
+
+			uri: "file:///workspace/sample.custom",
+
+			viewType: ViewType,
+		});
+
+		await Flush();
+
+		expect(ContentChanges).toBe(1);
+
+		expect(Effects("webview.customEditor.backup")).toHaveLength(0);
+
+		const Backup = await Model.backup({ isCancellationRequested: false });
+
+		expect(Effects("webview.customEditor.backup")).toEqual([
+			{
+				resource: "file:///workspace/sample.custom",
+
+				viewType: ViewType,
+			},
+		]);
+
+		expect(Backup.meta.backupId).toBe("tracked-1");
+
+		expect(Backup.meta.viewType).toBe(ViewType);
+
+		expect(Backup.meta.editorResource.scheme).toBe("file");
+
+		expect(Backup.meta.webview.options).toEqual({});
+
+		expect(Model.backupId).toBe("tracked-1");
+
+		expect(Model.canHotExit).toBe(true);
+
+		Model.dispose();
+
+		expect(WorkingCopyDispose).toHaveBeenCalledTimes(1);
 	});
 });
 

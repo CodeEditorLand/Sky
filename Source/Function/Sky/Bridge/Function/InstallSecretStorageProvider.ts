@@ -28,7 +28,7 @@ const Call = <T>(Host: RendererBridge, Params: unknown[]): Promise<T> =>
  * - `keys`: resolves the workbench secret key strings.
  * - `type`: `persisted`, because the keyring survives restart.
  *
- * A host refusal rejects the call; no localStorage fallback exists.
+ * A host refusal rejects the call; no web-storage fallback exists.
  */
 export default function InstallSecretStorageProvider(Host: RendererBridge): void {
 	const Provider = {

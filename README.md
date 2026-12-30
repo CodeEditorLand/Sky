@@ -44,7 +44,7 @@
 **Plane / Owner** - Product plane, owner [`Sky`][Sky] 🌌: consumes
 observed/classified `RouteState` rows and generated contracts; never reads
 `Research/Keys`, driver crates or `Research/` artifacts; boundary audited by
-`Maintain::Boundary` (`MaintainBoundary` / `ElementBoundary` gates).
+`Boundary` (`MaintainBoundary` / `ElementBoundary` gates).
 
 > **[`Sky`][Sky] 🌌 renders `VS Code`'s core `workbench` inside a `Tauri`
 > WebView, surrounded by `Astro` pages and a bi-directional event bridge to

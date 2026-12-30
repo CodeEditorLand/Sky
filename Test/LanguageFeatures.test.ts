@@ -52,11 +52,13 @@ import path from "node:path";
 
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import InstallInlineCompletions from "../Source/Function/Sky/Bridge/InstallInlineCompletions.js";
 
 import InstallLanguageFeatures from "../Source/Function/Sky/Bridge/InstallLanguageFeatures.js";
+
+import { GlobalProviderRegistrationBroker } from "@codeeditorland/common/Generated/ProviderRegistration/ProviderRegistration.js";
 
 import { SkyLanguageFeatureProviderRows } from "../Source/Generated/Bridge/SkyBridgeAdapters/LanguageFeatures.js";
 
@@ -199,6 +201,10 @@ const MethodCalls = (Invoke: ReturnType<typeof vi.fn>, Method: string): any[] =>
 		.map(([, Args]) => Args);
 
 describe("wildcard Monaco language-feature install", () => {
+	beforeEach(() => {
+		GlobalProviderRegistrationBroker.Clear();
+	});
+
 	it("registers the wildcard selector on every exposed registry", async () => {
 		InstallFakeDOM();
 
@@ -1369,6 +1375,56 @@ describe("document symbol outline readiness", () => {
 		expect(SymbolCalls).toBe(1);
 
 		expect(Result).toEqual([]);
+	});
+
+	it("registers wildcard providers through the unified ownership ledger and reinstalls idempotently", async () => {
+		InstallFakeDOM();
+
+		const First = BuildServices();
+
+		InstallFakeServices(First.Services);
+
+		await InstallLanguageFeatures({
+			GetServices: () => First.Services,
+
+			Invoke: vi.fn(async () => ({})),
+		});
+
+		expect(
+			GlobalProviderRegistrationBroker.Contains(
+				"language-provider",
+
+				"identifier:registry:hoverProvider",
+			),
+		).toBe(true);
+
+		expect(
+			GlobalProviderRegistrationBroker.Owner(
+				"language-provider",
+
+				"identifier:registry:hoverProvider",
+			),
+		).toBe("Sky/Bridge");
+
+		const Second = BuildServices();
+
+		InstallFakeServices(Second.Services);
+
+		await InstallLanguageFeatures({
+			GetServices: () => Second.Services,
+
+			Invoke: vi.fn(async () => ({})),
+		});
+
+		// Same-owner Replace keeps a bridge re-install idempotent: the fresh
+		// registries still receive their providers.
+		expect(Second.Registries["hoverProvider"]!.register).toHaveBeenCalledTimes(
+			1,
+		);
+
+		expect(
+			GlobalProviderRegistrationBroker.CurrentGeneration(),
+		).toBeGreaterThan(1);
 	});
 });
 

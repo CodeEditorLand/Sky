@@ -38,6 +38,14 @@
  *   an explicit non-native fallback only; registering them under native RPC
  *   would duplicate every provider and leave them stale because those emit
  *   frames never reach Mountain.
+ * - Every wildcard registration goes through the unified ownership ledger:
+ *   `GlobalProviderRegistrationBroker.ReplaceLanguageFeature` (the generated
+ *   adapter over `ObjectOwnershipRegistry`, mirroring Rust
+ *   `Hosted::Registration::Broker`) keys `registry:<RegistryKey>` under the
+ *   `language-provider` family with owner `Sky/Bridge`. Same-owner replace
+ *   keeps a bridge re-install idempotent while a different owner is refused;
+ *   a refused registration records `BridgeServiceCallFailed` and skips the
+ *   workbench register call.
  * - Each provider calls `MountainIPCInvoke` with one positional payload
  *   `{ uri, position: { line, character }, requestId, ... }` where `line` and
  *   `character` are zero-based (converted from Monaco's one-based position).
@@ -3782,7 +3790,7 @@ export default async (Dependencies: {
 			if (!Registry || typeof Registry.register !== "function") return;
 
 			const Accepted =
-				GlobalProviderRegistrationBroker.RegisterLanguageFeature(
+				GlobalProviderRegistrationBroker.ReplaceLanguageFeature(
 					`registry:${RegistryKey}`,
 
 					"Sky/Bridge",
@@ -3854,7 +3862,7 @@ export default async (Dependencies: {
 			if (!Registry || typeof Registry.register !== "function") return;
 
 			const Accepted =
-				GlobalProviderRegistrationBroker.RegisterLanguageFeature(
+				GlobalProviderRegistrationBroker.ReplaceLanguageFeature(
 					`registry:${RegistryKey}`,
 
 					"Sky/Bridge",

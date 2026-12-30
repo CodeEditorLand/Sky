@@ -6,6 +6,7 @@
 
 /** Structural RendererService client used by `gRPCBridge` (Wind's `gRPCChannelClient`). */
 export default interface gRPCRendererClient {
+
 	Call<T = unknown>(
 		Method: string,
 

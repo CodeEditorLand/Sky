@@ -17,6 +17,7 @@ import Parse from "./Parse.js";
 export default <Payload extends Record<string, unknown>>(
 	Payload: Payload | undefined,
 ): Payload | undefined => {
+
 	if (!import.meta.env.DEV) return Payload;
 
 	if (!Payload || typeof Payload !== "object") return Payload;

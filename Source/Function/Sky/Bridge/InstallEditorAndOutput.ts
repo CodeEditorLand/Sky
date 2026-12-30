@@ -69,6 +69,7 @@ type ResolveUIRequest = (RequestID: string, Result: unknown) => unknown;
 
 /** Workbench surface used by the editor bridge. */
 interface Workbench {
+
 	/** Workbench command service. */
 	commands: { executeCommand: (id: string, ...args: unknown[]) => any };
 
@@ -96,6 +97,7 @@ export default async (Dependencies: {
 
 	OutputChannels: Map<string, string[]>;
 }): Promise<void> => {
+
 	const {
 		Register,
 
@@ -267,8 +269,11 @@ export default async (Dependencies: {
 						? PathValue
 						: FileSystemPath
 							? FileSystemPath.startsWith("/")
+
 								? FileSystemPath.replace(/\\/g, "/")
+
 								: `/${FileSystemPath.replace(/\\/g, "/")}`
+
 							: "",
 
 				query: Raw.query ?? Raw._query ?? "",
@@ -421,6 +426,7 @@ export default async (Dependencies: {
 					const Text = Hydrated.toString();
 
 					if (Text && Text !== "[object Object]")
+
 						ExactTexts.add(Text);
 				} catch {
 					/* ignore non-printing URI */
@@ -633,9 +639,11 @@ export default async (Dependencies: {
 				Entry.oldResource !== undefined ||
 				Entry.newResource !== undefined
 			)
+
 				return true;
 
 			if (Entry._type !== undefined && Number(Entry._type) === 1)
+
 				return true;
 
 			return (
@@ -692,11 +700,13 @@ export default async (Dependencies: {
 			const OldResolved =
 				OldRaw !== undefined && OldRaw !== null
 					? ResolveEditResource(OldRaw)
+
 					: null;
 
 			const NewResolved =
 				NewRaw !== undefined && NewRaw !== null
 					? ResolveEditResource(NewRaw)
+
 					: null;
 
 			const FlatEdit: any = { options: Options };
@@ -708,6 +718,7 @@ export default async (Dependencies: {
 			if (!FlatEdit.oldResource && !FlatEdit.newResource) return null;
 
 			if (Entry.metadata !== undefined)
+
 				FlatEdit.metadata = Entry.metadata;
 
 			return FlatEdit;
@@ -741,14 +752,17 @@ export default async (Dependencies: {
 			const RawResource = Entry.resource ?? Entry.uri;
 
 			const GroupEdits: any[] = Array.isArray(Entry.edits)
+
 				? Entry.edits
 				: Array.isArray(Entry.textEdits)
+
 					? Entry.textEdits
 					: Entry.textEdit && typeof Entry.textEdit === "object"
 						? [Entry.textEdit]
 						: Entry._type !== undefined &&
 							  Number(Entry._type) === 2 &&
 							  (Entry.edit ?? Entry.textEdit)
+
 							? [Entry.edit ?? Entry.textEdit]
 							: [];
 
@@ -786,11 +800,13 @@ export default async (Dependencies: {
 						: VersionID;
 
 				if (typeof EditVersionID === "number")
+
 					FlatEdit.versionId = EditVersionID;
 
 				const EditMetadata = Edit.metadata ?? Metadata;
 
 				if (EditMetadata !== undefined)
+
 					FlatEdit.metadata = EditMetadata;
 
 				FlatEdits.push(FlatEdit);
@@ -832,6 +848,7 @@ export default async (Dependencies: {
 			let Model = Entry.Resolved?.Model ?? null;
 
 			if (!Model)
+
 				Model = FindOpenModel(
 					Entry.Resolved?.URI ?? null,
 
@@ -1073,13 +1090,16 @@ export default async (Dependencies: {
 		const Payload = RawPayload?.Payload ?? RawPayload;
 
 		const URIValue = Array.isArray(Payload)
+
 			? Payload[0]
 			: typeof Payload === "string"
 				? Payload
 				: (Payload?.uri ?? Payload?.[0] ?? null);
 
 		const ViewColumn = Array.isArray(Payload)
+
 			? (Payload[1]?.viewColumn ?? Payload[1] ?? null)
+
 			: typeof Payload === "string"
 				? null
 				: (Payload?.viewColumn ?? Payload?.[1]?.viewColumn ?? null);
@@ -1274,7 +1294,9 @@ export default async (Dependencies: {
 				if (typeof URI.parse === "function") {
 					return !/^[a-zA-Z]:[\\/]/.test(Raw) &&
 						/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(Raw)
+
 						? URI.parse(Raw)
+
 						: (URI.file?.(Raw) ?? URI.parse(Raw));
 				}
 
@@ -1342,6 +1364,7 @@ export default async (Dependencies: {
 			const NotebookBytes =
 				Payload && typeof Payload === "object"
 					? (Payload.bytes ?? Payload.notebookBytes)
+
 					: undefined;
 
 			let Resolved: unknown = URIArg ?? null;
@@ -1402,6 +1425,7 @@ export default async (Dependencies: {
 						Resolved =
 							typeof Saved.toString === "function"
 								? Saved.toString()
+
 								: String(Saved);
 					}
 				} else if (!URIArg) {
@@ -1520,6 +1544,7 @@ export default async (Dependencies: {
 						Resolved =
 							typeof Saved?.toString === "function"
 								? Saved.toString()
+
 								: String(Saved);
 					}
 				} else if (!URIArg) {
@@ -1592,6 +1617,7 @@ export default async (Dependencies: {
 
 				type WorkspaceOperation =
 					| { kind: "text"; entries: TextEntry[] }
+
 					| { kind: "file"; op: any };
 
 				const Operations: WorkspaceOperation[] = [];
@@ -1609,6 +1635,7 @@ export default async (Dependencies: {
 						typeof Edit === "object" &&
 						(Details?.metadata !== undefined ||
 							Details?.versionId !== undefined)
+
 							? {
 									...(Edit as Record<string, unknown>),
 
@@ -1622,6 +1649,7 @@ export default async (Dependencies: {
 										? { versionId: Details.versionId }
 										: {}),
 								}
+
 							: Edit;
 
 					const Last =
@@ -1661,12 +1689,14 @@ export default async (Dependencies: {
 							Existing.metadata === undefined &&
 							Details?.metadata !== undefined
 						)
+
 							Existing.metadata = Details.metadata;
 
 						if (
 							Existing.versionId === undefined &&
 							Details?.versionId !== undefined
 						)
+
 							Existing.versionId = Details.versionId;
 					} else {
 						const Entry: TextEntry = {
@@ -1675,9 +1705,11 @@ export default async (Dependencies: {
 						};
 
 						if (Details?.metadata !== undefined)
+
 							Entry.metadata = Details.metadata;
 
 						if (Details?.versionId !== undefined)
+
 							Entry.versionId = Details.versionId;
 
 						Batch.push(Entry);
@@ -1694,10 +1726,13 @@ export default async (Dependencies: {
 				};
 
 				const RawEditsSource: any[] = Array.isArray(Payload?.edits)
+
 					? Payload.edits
 					: Array.isArray(Payload?._edits)
+
 						? Payload._edits
 						: Array.isArray(Payload)
+
 							? Payload
 							: [];
 
@@ -1755,8 +1790,10 @@ export default async (Dependencies: {
 						const Resource = E.resource ?? E.uri;
 
 						const Edits = Array.isArray(E.edits)
+
 							? E.edits
 							: Array.isArray(E.textEdits)
+
 								? E.textEdits
 								: E.textEdit && typeof E.textEdit === "object"
 									? [E.textEdit]
@@ -1774,9 +1811,11 @@ export default async (Dependencies: {
 							};
 
 							if (E.metadata !== undefined)
+
 								Entry.metadata = E.metadata;
 
 							if (typeof E.versionId === "number")
+
 								Entry.versionId = E.versionId;
 
 							(Last?.kind === "text"
@@ -1923,6 +1962,7 @@ export default async (Dependencies: {
 							!(await ApplyEntriesToModels(Operation.entries))
 								.Applied
 						)
+
 							AppliedAll = false;
 					} else if (!(await ApplyFileOp(Operation.op))) {
 						AppliedAll = false;
@@ -1972,15 +2012,19 @@ export default async (Dependencies: {
 		const Payload = RawPayload?.Payload ?? RawPayload;
 
 		const URIValue = Array.isArray(Payload)
+
 			? (Payload[0]?.uri ?? Payload[0] ?? null)
+
 			: typeof Payload === "string"
 				? Payload
 				: (Payload?.uri ?? null);
 
 		const Options = Array.isArray(Payload)
+
 			? Payload[1] && typeof Payload[1] === "object"
 				? Payload[1]
 				: {}
+
 			: Payload && typeof Payload === "object"
 				? Payload
 				: {};
@@ -2059,6 +2103,7 @@ export default async (Dependencies: {
 			const Services: any = ReadCelService();
 
 			const Groups: any[] = Array.isArray(Services?.EditorGroups?.groups)
+
 				? Services.EditorGroups.groups
 				: [];
 
@@ -2070,6 +2115,7 @@ export default async (Dependencies: {
 				const BuiltText =
 					typeof Built?.toString === "function"
 						? Built.toString()
+
 						: "";
 
 				if (BuiltText && BuiltText !== "[object Object]") {
@@ -2083,6 +2129,7 @@ export default async (Dependencies: {
 				const Group = Groups[GroupIndex];
 
 				const Editors: any[] = Array.isArray(Group?.editors)
+
 					? Group.editors
 					: [];
 
@@ -2245,8 +2292,10 @@ export default async (Dependencies: {
 		// Mountain wraps it: { RequestIdentifier, Payload: [left, right, title?, opts?] }
 		// but may also arrive unwrapped as a bare array for fire-and-forget paths.
 		const Args: unknown[] = Array.isArray(Payload)
+
 			? Payload
 			: Array.isArray(Payload?.args)
+
 				? Payload.args
 				: [];
 
@@ -2259,6 +2308,7 @@ export default async (Dependencies: {
 		const Options =
 			Args[3] != null && typeof Args[3] === "object"
 				? (Args[3] as Record<string, unknown>)
+
 				: {};
 
 		const ViewColumn = (Options as any)?.viewColumn ?? null;
@@ -2326,8 +2376,10 @@ export default async (Dependencies: {
 		}
 
 		const RawEdits: any[] = Array.isArray(Payload)
+
 			? Payload
 			: Array.isArray(Payload?.edits)
+
 				? Payload.edits
 				: [];
 
@@ -2335,7 +2387,9 @@ export default async (Dependencies: {
 
 		const SharedResource =
 			Payload && !Array.isArray(Payload)
+
 				? (Payload.resource ?? Payload.uri ?? null)
+
 				: null;
 
 		const Entries: any[] = [];
@@ -2448,6 +2502,7 @@ export default async (Dependencies: {
 		OutputGate.WhenReady(() => {
 			try {
 				ReadCelService(CelServiceKey.Output)
+
 					?.getChannel?.(Channel)
 
 					?.append?.(Text);
@@ -2479,6 +2534,7 @@ export default async (Dependencies: {
 		OutputGate.WhenReady(() => {
 			try {
 				ReadCelService(CelServiceKey.Output)
+
 					?.getChannel?.(Channel)
 
 					?.clear?.();
@@ -2506,6 +2562,7 @@ export default async (Dependencies: {
 		OutputGate.WhenReady(() => {
 			try {
 				ReadCelService(CelServiceKey.Output)
+
 					?.getChannel?.(Channel)
 
 					?.replace?.(Text);
@@ -2574,6 +2631,7 @@ export default async (Dependencies: {
 		OutputGate.WhenReady(() => {
 			try {
 				ReadCelService(CelServiceKey.Output)
+
 					?.getChannel?.(Channel)
 
 					?.dispose?.();

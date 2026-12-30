@@ -35,6 +35,7 @@ import { OnServicesReady } from "./ServiceReadiness.js";
 
 /** One registered extension chat agent mirrored from Mountain. */
 interface ChatAgentRegistration {
+
 	handle: string;
 
 	extensionId: string;
@@ -52,6 +53,7 @@ interface ChatAgentRegistration {
 
 /** One in-flight agent invocation awaiting progress/anchor events. */
 interface PendingChatRequest {
+
 	progress: (parts: any[]) => void;
 
 	sessionResource: any;
@@ -59,6 +61,7 @@ interface PendingChatRequest {
 
 /** Unwraps a possible `{ value }` reverse-request envelope. */
 const UnwrapReply = (Raw: any): any => {
+
 	if (
 		Raw &&
 		typeof Raw === "object" &&
@@ -74,6 +77,7 @@ const UnwrapReply = (Raw: any): any => {
 
 /** Reads the extension identifier text from a string or `{ value }` object. */
 const ExtensionIDOf = (Raw: any): string => {
+
 	if (typeof Raw === "string") return Raw;
 
 	if (Raw && typeof Raw === "object") {
@@ -87,6 +91,7 @@ const ExtensionIDOf = (Raw: any): string => {
 
 /** Revives `$mid: 1` URI markers with the workbench `URI` class. */
 const ReviveValue = (Raw: any, URI: any): any => {
+
 	if (!Raw || typeof Raw !== "object") return Raw;
 
 	if (Array.isArray(Raw)) {
@@ -116,6 +121,7 @@ const ReviveValue = (Raw: any, URI: any): any => {
 
 /** Workbench-shaped `IChatTask` for one `[progressTask, handle]` stream chunk. */
 class ChatTask {
+
 	public readonly kind = "progressTask";
 
 	public readonly progress: any[] = [];
@@ -194,6 +200,7 @@ export default async (Dependencies: {
 
 	RegisterCleanup?: (Cleanup: () => void) => void;
 }): Promise<void> => {
+
 	const { GetServices, Invoke, Register, RegisterCleanup } = Dependencies;
 
 	/** The live workbench `IChatAgentService`, when the chat contribution loaded. */
@@ -573,6 +580,7 @@ export default async (Dependencies: {
 			Existing =
 				typeof Service.getAgent === "function"
 					? Service.getAgent(Record.id, true)
+
 					: undefined;
 		} catch {
 			Existing = undefined;
@@ -770,6 +778,7 @@ export default async (Dependencies: {
 		if (!Pending) return;
 
 		const Chunks: any[] = Array.isArray(Payload?.chunks)
+
 			? Payload.chunks
 			: [];
 
@@ -906,6 +915,7 @@ export default async (Dependencies: {
 			);
 
 			const Rows = Array.isArray((Reply as any)?.agents)
+
 				? (Reply as any).agents
 				: [];
 

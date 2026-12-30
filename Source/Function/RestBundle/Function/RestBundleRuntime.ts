@@ -7,9 +7,7 @@
 import { dirname, resolve } from "node:path";
 
 import type RestBundleManifest from "../Type/Manifest.js";
-
 import type RestBundleRuntimeInfo from "../Type/RuntimeInfo.js";
-
 import AbsoluteURL from "./AbsoluteURL.js";
 
 /** Resolve the runtime URLs for a validated manifest. */

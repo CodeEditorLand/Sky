@@ -295,6 +295,7 @@ const CanonicalTokenModifiers = [
 
 /** The legend returned by both wildcard semantic-token providers. */
 const SemanticTokenLegend = {
+
 	tokenModifiers: [...CanonicalTokenModifiers],
 
 	tokenTypes: [...CanonicalTokenTypes],
@@ -305,6 +306,7 @@ type SemanticTokenPhase = "TokensRequested" | "Provided" | "Cached";
 
 /** One cached semantic-token result for a document (full) or range. */
 interface SemanticTokenState {
+
 	/** Current phase of the request/cache state machine. */
 	phase: SemanticTokenPhase;
 
@@ -332,6 +334,7 @@ export default async (Dependencies: {
 
 	RegisterCleanup?: (Cleanup: () => void) => void;
 }): Promise<void> => {
+
 	const { GetServices, Invoke, RegisterCleanup } = Dependencies;
 
 	/** Stock `MainThreadLanguageFeatures` owns every provider under native RPC. */
@@ -485,6 +488,7 @@ export default async (Dependencies: {
 		Token: any,
 	): Promise<any> => {
 		if (Handle === undefined || ID === undefined || ID === null)
+
 			return null;
 
 		return InvokeFeature(Method, { handle: Handle, [Field]: ID }, Token);
@@ -577,6 +581,7 @@ export default async (Dependencies: {
 		const ReviveOne = (Candidate: any): any => {
 			try {
 				if (typeof URI?.revive === "function")
+
 					return URI.revive(Candidate);
 
 				if (typeof URI?.from === "function") return URI.from(Candidate);
@@ -709,6 +714,7 @@ export default async (Dependencies: {
 
 						title: "",
 					}
+
 				: undefined;
 
 			return {
@@ -784,10 +790,13 @@ export default async (Dependencies: {
 		const ProviderHandle = ProviderHandleOf(Response);
 
 		const RawItems = Array.isArray(Response.suggestions)
+
 			? Response.suggestions
 			: Array.isArray(Response.b)
+
 				? Response.b
 				: Array.isArray(Response.items)
+
 					? Response.items
 					: [];
 
@@ -810,6 +819,7 @@ export default async (Dependencies: {
 
 								Response.x,
 							)
+
 					: undefined,
 
 			incomplete: Incomplete,
@@ -875,6 +885,7 @@ export default async (Dependencies: {
 				resultId:
 					Response.id !== undefined
 						? String(Response.id)
+
 						: Response.resultId,
 			};
 		}
@@ -889,6 +900,7 @@ export default async (Dependencies: {
 			resultId:
 				Response.id !== undefined
 					? String(Response.id)
+
 					: Response.resultId,
 		};
 	};
@@ -1007,6 +1019,7 @@ export default async (Dependencies: {
 
 		return Raw === null
 			? { raw: null }
+
 			: { handle: State.handle, raw: Raw };
 	};
 
@@ -1193,6 +1206,7 @@ export default async (Dependencies: {
 					AsString =
 						typeof Item.asString === "function"
 							? String(await Item.asString())
+
 							: String(Item.value ?? "");
 				} catch {
 					AsString = "";
@@ -1204,6 +1218,7 @@ export default async (Dependencies: {
 					const File =
 						typeof Item.asFile === "function"
 							? Item.asFile()
+
 							: undefined;
 
 					if (File) {
@@ -1213,6 +1228,7 @@ export default async (Dependencies: {
 							Data =
 								typeof File.data === "function"
 									? Base64Of(await File.data())
+
 									: undefined;
 						} catch {
 							/* file bytes unavailable - resolver fails explicitly */
@@ -1356,6 +1372,7 @@ export default async (Dependencies: {
 			const Key = URIKeyOf(Entry?.uri);
 
 			const Highlights = Array.isArray(Entry?.highlights)
+
 				? Entry.highlights
 				: [];
 
@@ -1412,19 +1429,23 @@ export default async (Dependencies: {
 				Edit?.kind === undefined || Edit?.kind === null
 					? DefaultKind
 						? KindOf("")
+
 						: undefined
 					: KindOf(Edit.kind);
 
 			const YieldTo = Array.isArray(Edit?.yieldTo)
+
 				? Edit.yieldTo.map((Each: any) => ({
 						kind: KindOf(Each),
 					}))
+
 				: undefined;
 
 			const AdditionalEdit =
 				Edit?.additionalEdit !== undefined &&
 				Edit?.additionalEdit !== null
 					? ReviveUris(Edit.additionalEdit)
+
 					: undefined;
 
 			return {
@@ -1745,6 +1766,7 @@ export default async (Dependencies: {
 					const Language =
 						typeof Model?.getLanguageId === "function"
 							? String(Model.getLanguageId())
+
 							: "";
 
 					// A real language extension may still be activating (the
@@ -1816,6 +1838,7 @@ export default async (Dependencies: {
 					// vanilla `languages.CodeActionContext` keys (`trigger`,
 					// not `triggerKind`).
 					const Diagnostics = Array.isArray(Context?.diagnostics)
+
 						? Context.diagnostics
 						: [];
 
@@ -1898,6 +1921,7 @@ export default async (Dependencies: {
 						edit:
 							Response.edit !== undefined
 								? ReviveUris(Response.edit)
+
 								: Action.edit,
 					});
 				},
@@ -2283,6 +2307,7 @@ export default async (Dependencies: {
 						label:
 							Response.label !== undefined
 								? ReviveUris(Response.label)
+
 								: Hint.label,
 
 						textEdits:
@@ -2381,6 +2406,7 @@ export default async (Dependencies: {
 						Normalized.resultId !== undefined &&
 						Normalized.resultId !== null
 							? String(Normalized.resultId)
+
 							: null;
 
 					let ResultID: string | null = RawResultID;
@@ -2444,7 +2470,9 @@ export default async (Dependencies: {
 						ProviderHandle = Number(Scoped[1]);
 
 						ReleaseID = /^\d+$/.test(Scoped[2]!)
+
 							? Number(Scoped[2])
+
 							: Scoped[2];
 					}
 
@@ -2489,6 +2517,7 @@ export default async (Dependencies: {
 					const PreviousRaw =
 						Previous && Previous.phase !== "TokensRequested"
 							? SemanticResultIDOf(Previous.rawResultId)
+
 							: null;
 
 					RequestSemanticTokens(
@@ -2526,6 +2555,7 @@ export default async (Dependencies: {
 						Normalized.resultId !== undefined &&
 						Normalized.resultId !== null
 							? String(Normalized.resultId)
+
 							: null;
 
 					CacheSemanticTokens(
@@ -2971,6 +3001,7 @@ export default async (Dependencies: {
 						additionalEdit:
 							Response.additionalEdit !== undefined
 								? ReviveUris(Response.additionalEdit)
+
 								: Edit.additionalEdit,
 					});
 				},
@@ -3106,6 +3137,7 @@ export default async (Dependencies: {
 						additionalEdit:
 							Response.additionalEdit !== undefined
 								? ReviveUris(Response.additionalEdit)
+
 								: Edit.additionalEdit,
 
 						insertText:
@@ -3613,6 +3645,7 @@ export default async (Dependencies: {
 				from: WithHandle(ReviveUris(Call?.from), Handle),
 
 				fromRanges: Array.isArray(Call?.fromRanges)
+
 					? Call.fromRanges
 					: [],
 			}));
@@ -3643,6 +3676,7 @@ export default async (Dependencies: {
 				),
 			).map((Call: any) => ({
 				fromRanges: Array.isArray(Call?.fromRanges)
+
 					? Call.fromRanges
 					: [],
 
@@ -3807,6 +3841,7 @@ export default async (Dependencies: {
 				const Registration = Registry.register(Selector, Provider);
 
 				if (Registration && typeof Registration.dispose === "function")
+
 					Registrations.push(Registration);
 
 				// Runtime effect ledger: one ProviderRegistered effect per
@@ -3879,6 +3914,7 @@ export default async (Dependencies: {
 				const Registration = Registry.register(Provider);
 
 				if (Registration && typeof Registration.dispose === "function")
+
 					Registrations.push(Registration);
 
 				const ProviderID = String(
@@ -3913,6 +3949,7 @@ export default async (Dependencies: {
 			const Provider = ProvidersByKey.get(Row.RegistryKey);
 
 			if (Provider)
+
 				Register(
 					LanguageFeatures?.[Row.RegistryKey],
 

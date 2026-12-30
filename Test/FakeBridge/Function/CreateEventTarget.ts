@@ -14,6 +14,7 @@ export default (
 
 	Dispatched: FakeDispatchedEvent[],
 ): FakeEventTarget => {
+
 	const Listeners: FakeEventTarget["Listeners"] = new Map();
 
 	const addEventListener = (
@@ -49,6 +50,7 @@ export default (
 		const Remaining = Entries.filter((Entry) => Entry.Handler !== Handler);
 
 		if (Remaining.length === 0) Listeners.delete(Type);
+
 		else Listeners.set(Type, Remaining);
 	};
 

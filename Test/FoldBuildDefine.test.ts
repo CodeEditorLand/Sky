@@ -38,11 +38,14 @@ const Read = (Relative: string): string =>
 	fs.readFileSync(path.join(SourceRoot, Relative), "utf8");
 
 const Collect = (Directory: string, Out: string[] = []): string[] => {
+
 	for (const Entry of fs.readdirSync(Directory, { withFileTypes: true })) {
 		const Full = path.join(Directory, Entry.name);
 
 		if (Entry.isDirectory()) Collect(Full, Out);
+
 		else if (Entry.name.endsWith(".ts") || Entry.name.endsWith(".astro"))
+
 			Out.push(Full);
 	}
 

@@ -153,16 +153,19 @@ const RegistryFields = [
 
 /** Build the exposed service bag with one fake registry per field. */
 const BuildServices = (): {
+
 	Registries: Record<string, { register: ReturnType<typeof vi.fn> }>;
 
 	Services: Record<string, unknown>;
 
 	Workspace: { register: ReturnType<typeof vi.fn> };
 } => {
+
 	const Registries: Record<string, { register: ReturnType<typeof vi.fn> }> =
 		{};
 
 	for (const Field of RegistryFields)
+
 		Registries[Field] = { register: vi.fn() };
 
 	const Workspace = { register: vi.fn() };
@@ -1109,7 +1112,9 @@ describe("inline completions installer behavior", () => {
 			).not.toHaveBeenCalled();
 		} finally {
 			if (Original === undefined)
+
 				delete Global.__LAND_EXTHOST_NATIVE_RPC__;
+
 			else Global.__LAND_EXTHOST_NATIVE_RPC__ = Original;
 		}
 	});
@@ -1207,7 +1212,9 @@ describe("inline completions installer behavior", () => {
 			).toHaveBeenCalledTimes(1);
 		} finally {
 			if (Original === undefined)
+
 				delete Global.__LAND_EXTHOST_NATIVE_RPC__;
+
 			else Global.__LAND_EXTHOST_NATIVE_RPC__ = Original;
 		}
 	});
@@ -1261,7 +1268,9 @@ describe("native extension-host RPC bridge install", () => {
 			(Window as any).__CEL_SKY_BRIDGE_CLEANUP__?.();
 
 			if (Original === undefined)
+
 				delete Global.__LAND_EXTHOST_NATIVE_RPC__;
+
 			else Global.__LAND_EXTHOST_NATIVE_RPC__ = Original;
 
 			InstallFakeServices(null);

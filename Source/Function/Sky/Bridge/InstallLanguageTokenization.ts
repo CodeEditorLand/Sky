@@ -84,6 +84,7 @@ export default async ({
 
 	ResolveUIRequest: ResolveUIRequest;
 }): Promise<void> => {
+
 	/** Live upstream delegate; `null` until the workbench services exist. */
 	const DelegateOf = (): any =>
 		ReadCelService(CelServiceKey.MainThreadLanguages);

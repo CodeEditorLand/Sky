@@ -112,12 +112,14 @@ type ExecResult = { catch?: (handler: () => unknown) => unknown };
 
 /** Minimal workbench shape needed to run a command by id. */
 interface Workbench {
+
 	/** Command service; `executeCommand` is the only method used. */
 	commands: { executeCommand: (id: string, ...args: unknown[]) => unknown };
 }
 
 /** Minimal terminal instance shape used by the extension-PTY forwarding. */
 interface TerminalInstanceLike {
+
 	instanceId?: number;
 
 	selection?: string;
@@ -161,6 +163,7 @@ interface TerminalInstanceLike {
 
 /** Minimal `ITerminalChildProcess` shape the workbench consumes for a custom PTY. */
 interface TerminalChildProcessLike {
+
 	acknowledgeDataEvent: (CharCount: number) => void;
 
 	clearBuffer: () => void;
@@ -228,6 +231,7 @@ interface TerminalChildProcessLike {
 
 /** Minimal terminal service shape used by the extension-PTY forwarding. */
 interface TerminalServiceLike {
+
 	instances?: TerminalInstanceLike[];
 
 	onDidChangeInstances?: (Callback: () => void) => unknown;
@@ -241,11 +245,13 @@ interface TerminalServiceLike {
 
 /** Minimal `ITerminalLinkProviderService` shape exposed by `CELExposeAccessor`. */
 interface TerminalLinkProviderServiceLike {
+
 	registerLinkProvider: (Provider: unknown) => { dispose?: () => void };
 }
 
 /** Minimal `ITerminalCompletionService` shape exposed by `CELExposeAccessor`. */
 interface TerminalCompletionServiceLike {
+
 	registerTerminalCompletionProvider: (
 		ExtensionIdentifier: string,
 
@@ -258,6 +264,7 @@ interface TerminalCompletionServiceLike {
 
 /** Minimal `ITerminalQuickFixService` shape exposed by `CELExposeAccessor`. */
 interface TerminalQuickFixServiceLike {
+
 	registerQuickFixProvider: (
 		ID: string,
 
@@ -267,6 +274,7 @@ interface TerminalQuickFixServiceLike {
 
 /** Minimal `ITerminalProfileService` shape exposed by `CELExposeAccessor`. */
 interface TerminalProfileServiceLike {
+
 	registerTerminalProfileProvider: (
 		ExtensionIdentifier: string,
 
@@ -317,6 +325,7 @@ export default async (Dependencies: {
 
 	DismissProgress: (ID: string) => void;
 }): Promise<void> => {
+
 	const {
 		Register,
 
@@ -637,12 +646,14 @@ export default async (Dependencies: {
 	/** Pending cwd resolvers from the custom-PTY child process, keyed by host id. */
 	const PendingCWDResolvers = new globalThis.Map<
 		number,
+
 		Array<(Value: string) => void>
 	>();
 
 	/** Pending initial-cwd resolvers from the custom-PTY child process. */
 	const PendingInitialCWDResolvers = new globalThis.Map<
 		number,
+
 		Array<(Value: string) => void>
 	>();
 
@@ -655,6 +666,7 @@ export default async (Dependencies: {
 	/** Per-terminal env map accumulated from OSC 633 `EnvSingleEntry` sequences. */
 	const PendingShellEnv = new globalThis.Map<
 		number,
+
 		globalThis.Map<string, string>
 	>();
 
@@ -719,19 +731,25 @@ export default async (Dependencies: {
 	 */
 	const ProviderStates = new globalThis.Map<
 		string,
+
 		{ phase: TerminalProviderPhase; error?: string }
+
 	>();
 
 	/** Disposables for the providers registered into the workbench services. */
 	const ProviderDisposables = new globalThis.Map<
 		string,
+
 		{ dispose?: () => void }
+
 	>();
 
 	/** Disposables for contributed-profile entries created from the snapshot. */
 	const ProfileEntries = new globalThis.Map<
 		string,
+
 		{ dispose?: () => void }
+
 	>();
 
 	/** Explicit provider registration/callback errors, keyed like ProviderStates. */
@@ -1054,9 +1072,11 @@ export default async (Dependencies: {
 			};
 
 			const TriggerCharacters = Array.isArray(Entry.triggerCharacters)
+
 				? (Entry.triggerCharacters.filter(
 						(Each: unknown) => typeof Each === "string",
 					) as string[])
+
 				: [];
 
 			ProviderDisposables.set(
@@ -1400,6 +1420,7 @@ export default async (Dependencies: {
 							title: string;
 						}) => { dispose?: () => void };
 				  }
+
 				| undefined;
 
 			const Register = Service?.registerInternalContributedProfile;
@@ -1625,18 +1646,21 @@ export default async (Dependencies: {
 			ProviderErrors.delete("snapshot");
 
 			const Profiles = Array.isArray((Snapshot as any).profiles)
+
 				? (Snapshot as any).profiles
 				: [];
 
 			const HasProfiles = Array.isArray((Snapshot as any).profiles);
 
 			const Completions = Array.isArray((Snapshot as any).completions)
+
 				? (Snapshot as any).completions
 				: [];
 
 			const HasCompletions = Array.isArray((Snapshot as any).completions);
 
 			const QuickFixes = Array.isArray((Snapshot as any).quickFixes)
+
 				? (Snapshot as any).quickFixes
 				: [];
 
@@ -1879,9 +1903,11 @@ export default async (Dependencies: {
 
 		ScheduleTimeout(
 			SystemClock,
+
 			() => {
 				if (!FlushPendingOutput(ID)) SchedulePendingOutputFlush(ID);
 			},
+
 			50,
 		);
 	};
@@ -2172,6 +2198,7 @@ export default async (Dependencies: {
 				// process manager leaves the Launching state.
 				ScheduleTimeout(
 					SystemClock,
+
 					() => {
 						OnProcessReady.Fire({
 							cwd: "",
@@ -2179,6 +2206,7 @@ export default async (Dependencies: {
 							windowsPty: undefined,
 						});
 					},
+
 					0,
 				);
 
@@ -2455,7 +2483,9 @@ export default async (Dependencies: {
 	/** Most recent command line and cwd per terminal, until the next `D` event. */
 	const InflightExecution = new globalThis.Map<
 		number,
+
 		{ commandLine: string; cwd: string }
+
 	>();
 
 	// Terminals for which `interactedWith=true` has been notified. Stock
@@ -2834,7 +2864,9 @@ export default async (Dependencies: {
 		const NumericID = Number(id);
 
 		const Instance = Number.isFinite(NumericID)
+
 			? FindTerminalInstance(NumericID)
+
 			: null;
 
 		if (Number.isFinite(NumericID)) {
@@ -3132,6 +3164,7 @@ export default async (Dependencies: {
 						typeof Instance?.instanceId === "number"
 							? (HostIDByInstanceID.get(Instance.instanceId) ??
 								Instance.instanceId)
+
 							: null;
 
 					if (ID === null) return;

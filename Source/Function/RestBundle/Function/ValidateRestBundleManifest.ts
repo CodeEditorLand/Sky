@@ -5,23 +5,14 @@
  */
 
 import type RestBundleFile from "../Type/File.js";
-
 import type RestBundleManifest from "../Type/Manifest.js";
-
 import type RestBundleMode from "../Type/Mode.js";
-
 import type RestBundleRuntimeDeclaration from "../Type/RuntimeDeclaration.js";
-
 import type RestBundleVariant from "../Type/Variant.js";
-
 import RestBundleModes from "../Value/Modes.js";
-
 import RestBundleSchema from "../Value/Schema.js";
-
 import RestBundleVariants from "../Value/Variants.js";
-
 import AbsoluteURL from "./AbsoluteURL.js";
-
 import Fail from "./Fail.js";
 
 const FileKinds = new Set([

@@ -53,6 +53,7 @@ let ResultChangeListener: ((Event: any) => void) | undefined;
 let GroupDefaults: any[] = [];
 
 const TestService = {
+
 	onDidCancelTestRun: vi.fn(() => ({ dispose: vi.fn() })),
 
 	publishDiff: vi.fn(),
@@ -67,6 +68,7 @@ const TestService = {
 };
 
 const TestProfileService = {
+
 	addProfile: vi.fn(),
 
 	getControllerProfiles: vi.fn(() => []),
@@ -87,6 +89,7 @@ const TestProfileService = {
 };
 
 const TestResultService = {
+
 	createLiveResult: vi.fn((Request: any) => {
 		const Result: any = {
 			addTask: vi.fn((Task: any) => {
@@ -103,7 +106,9 @@ const TestResultService = {
 
 			getStateById: vi.fn((ID: string) => {
 				return ID.includes("testA")
+
 					? { item: { extId: ID } }
+
 					: undefined;
 			}),
 
@@ -131,6 +136,7 @@ const TestResultService = {
 };
 
 const Services: Record<string, unknown> = {
+
 	Range: class FakeRange {
 		constructor(
 			public startLineNumber: number,
@@ -183,6 +189,7 @@ const Invoke = vi.fn((Command: string, Args: any) => {
 });
 
 const PushPoll = async (Events: any[]) => {
+
 	const Resolve = PendingPolls.shift();
 
 	if (!Resolve) throw new Error("no pending test.poll request");
@@ -200,6 +207,7 @@ const Notifications = () =>
 	).map((Call) => Call.Args.params);
 
 const RegisterController = async (ID: string, Label = ID) => {
+
 	await Bridge.Emit("sky://tests/controller-created", {
 		capabilities: 6,
 		controllerID: ID,

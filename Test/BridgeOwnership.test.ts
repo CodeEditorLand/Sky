@@ -75,6 +75,7 @@ const ServicesSource = fs.readFileSync(
 
 /** Extract the `Channels: [ ... ]` block from the InstallFanOut thunk. */
 const FanOutChannels = (): string[] => {
+
 	const Start = BridgeSource.indexOf('RunInstaller("InstallFanOut"');
 
 	expect(Start).toBeGreaterThanOrEqual(0);

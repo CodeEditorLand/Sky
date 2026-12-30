@@ -32,6 +32,7 @@ const ResolveURI = (Services?: any): any =>
 
 /** Read a URI-shaped value into its string form. */
 export const ReadURIText = (Value: any): string => {
+
 	if (typeof Value === "string") return Value;
 
 	if (Value && typeof Value === "object") {
@@ -53,6 +54,7 @@ export const ReadURIText = (Value: any): string => {
 
 /** Revive a URI string or component record, or return `undefined`. */
 export const ReviveURI = (Value: any, Services?: any): any => {
+
 	const URI = ResolveURI(Services);
 
 	try {
@@ -79,6 +81,7 @@ export const ReviveURI = (Value: any, Services?: any): any => {
 			const Text = ReadURIText(Candidate);
 
 			if (Text && typeof URI?.parse === "function")
+
 				return URI.parse(Text);
 		}
 
@@ -98,6 +101,7 @@ export const ReviveURI = (Value: any, Services?: any): any => {
 
 /** Revive a URI string or component record, returning the input on failure. */
 export const ReviveURIOrValue = (Value: any, Services?: any): any => {
+
 	if (!Value) return undefined;
 
 	const URI = ResolveURI(Services);
@@ -121,6 +125,7 @@ export const ReviveURIOrValue = (Value: any, Services?: any): any => {
 
 /** Serialize a URI-like value into URI components the ext host can `URI.revive`. */
 export const ExtractURIComponents = (Value: any, Services?: any): any => {
+
 	const URI = ResolveURI(Services);
 
 	try {

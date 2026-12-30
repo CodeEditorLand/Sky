@@ -77,6 +77,7 @@ const CocoonRequest = async (
 
 	Payload: unknown,
 ): Promise<any> => {
+
 	try {
 		const Call = HostInvoke();
 
@@ -107,6 +108,7 @@ const CocoonRequest = async (
 
 /** Sends one `cocoon:notify` through Mountain's generic reverse bridge; fire-and-forget. */
 const CocoonNotify = (Method: string, Payload: unknown): void => {
+
 	try {
 		const Call = HostInvoke();
 
@@ -118,6 +120,7 @@ const CocoonNotify = (Method: string, Payload: unknown): void => {
 			params: [Method, Payload],
 		}) as
 			| { catch?: (Handler: (Failure?: unknown) => unknown) => unknown }
+
 			| undefined;
 
 		Result?.catch?.((Failure?: unknown) => {
@@ -160,6 +163,7 @@ const CocoonNotify = (Method: string, Payload: unknown): void => {
  * survives as a bare browser specifier, so this chunk would never evaluate.
  */
 const PlatformOf = (): number => {
+
 	try {
 		const Proc = (globalThis as any).process;
 
@@ -191,6 +195,7 @@ const PlatformOf = (): number => {
 
 /** Splits a Windows joined shell-argument string into argv tokens, keeping quoted spans intact. */
 const SplitCommandLine = (Line: string): string[] => {
+
 	const Args: string[] = [];
 
 	let Current = "";
@@ -255,6 +260,7 @@ const SplitCommandLine = (Line: string): string[] => {
 
 /** Normalizes a `IShellLaunchConfig.env` map to string values, dropping unset entries. */
 const NormalizeEnvironment = (Env: any): Record<string, string> | undefined => {
+
 	if (!Env || typeof Env !== "object" || Array.isArray(Env)) return undefined;
 
 	const Result: Record<string, string> = {};
@@ -276,6 +282,7 @@ const NormalizeEnvironment = (Env: any): Record<string, string> | undefined => {
  * original object when nothing needs adapting.
  */
 const AdaptShellLaunchConfig = (Config: any): any => {
+
 	if (!Config || typeof Config !== "object" || Array.isArray(Config)) {
 		return Config;
 	}
@@ -337,6 +344,7 @@ const AdaptShellLaunchConfig = (Config: any): any => {
 
 /** Wraps `ITerminalService.createTerminal` once so workbench launch configs reach Mountain's PTY create. */
 const WrapTerminalCreate = (TerminalSvc: any): void => {
+
 	try {
 		if (!TerminalSvc || typeof TerminalSvc.createTerminal !== "function") {
 			return;
@@ -423,6 +431,7 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 		Target?: unknown,
 	): Promise<
 		| { process?: string; variables: globalThis.Map<string, string> }
+
 		| undefined
 	> => {
 		try {
@@ -457,7 +466,9 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 					// variable names without the `${...}` wrapper.
 					const Name =
 						Key.startsWith("${") && Key.endsWith("}")
+
 							? Key.slice(2, -1)
+
 							: Key;
 
 					Resolved.set(Name, String(Raw[Key] ?? ""));
@@ -581,12 +592,14 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 
 /** Mirrors `TaskDefinitionDTO.from`: the task identifier without `_key`, always carrying `type`. */
 const TaskDefinitionOf = (Task: any): any => {
+
 	const Definition: any = {};
 
 	try {
 		const Raw =
 			typeof Task?.getDefinition === "function"
 				? Task.getDefinition(true)
+
 				: undefined;
 
 		if (Raw && typeof Raw === "object") {
@@ -616,6 +629,7 @@ const TaskDefinitionOf = (Task: any): any => {
 
 /** Mirrors `TaskSourceDTO.from`; workspace/user JSON tasks resolve to a scope the ext host accepts. */
 const TaskSourceOf = (Task: any): any => {
+
 	const Source = Task?._source ?? {};
 
 	const Result: any = {
@@ -630,6 +644,7 @@ const TaskSourceOf = (Task: any): any => {
 
 			const Scope = Folder?.uri
 				? ExtractURIComponents(Folder.uri)
+
 				: Source.scope;
 
 			if (Scope !== undefined) Result.scope = Scope;
@@ -647,6 +662,7 @@ const TaskSourceOf = (Task: any): any => {
 
 			const Scope = Folder?.uri
 				? ExtractURIComponents(Folder.uri)
+
 				: ExtractURIComponents(Source.config?.workspace?.configuration);
 
 			Result.scope = Scope !== undefined ? Scope : 2;
@@ -663,12 +679,15 @@ const TaskSourceOf = (Task: any): any => {
 
 /** Mirrors `ShellExecutionDTO.from` / `ProcessExecutionDTO.from` / `CustomExecutionDTO.from`. */
 const TaskExecutionCommandOf = (Command: any): any => {
+
 	const Name = Command?.name;
 
 	const Args = Array.isArray(Command?.args)
+
 		? Command.args.map((Each: any) =>
 				typeof Each === "string" ? Each : String(Each?.value ?? ""),
 			)
+
 		: undefined;
 
 	if (Command?.runtime === 2) {
@@ -699,7 +718,9 @@ const TaskExecutionCommandOf = (Command: any): any => {
 	// RuntimeType.Shell (or a task without an explicit runtime).
 	const Result: any =
 		typeof Name === "string" && (Args === undefined || Args.length === 0)
+
 			? { commandLine: Name }
+
 			: {
 					args: Args ?? [],
 
@@ -732,6 +753,7 @@ const TaskExecutionCommandOf = (Command: any): any => {
 
 /** Mirrors `TaskDTO.from` for a workbench `Task` so Cocoon's `TaskDTO.to` revives it. */
 const TaskDTOOf = (Task: any): any => {
+
 	const Properties = Task?.configurationProperties ?? {};
 
 	const Command = Task?.command ?? {};
@@ -750,9 +772,11 @@ const TaskDTOOf = (Task: any): any => {
 		name: String(Properties.name ?? Task?._label ?? ""),
 
 		problemMatchers: Array.isArray(Properties.problemMatchers)
+
 			? Properties.problemMatchers.filter(
 					(Each: any) => typeof Each === "string",
 				)
+
 			: [],
 
 		runOptions: Task?.runOptions ?? { reevaluateOnRerun: true },
@@ -784,6 +808,7 @@ const TaskDTOOf = (Task: any): any => {
 
 /** One reserved custom-execution start, keyed by the workbench Task object. */
 interface TaskStart {
+
 	id: string;
 
 	execution: any;
@@ -791,6 +816,7 @@ interface TaskStart {
 
 /** Per-task-service dedupe state for `End`/`Terminated` forwarding. */
 interface TaskLifecycleState {
+
 	ended: globalThis.Set<string>;
 
 	exitCodes: globalThis.Map<string, number | undefined>;
@@ -800,6 +826,7 @@ interface TaskLifecycleState {
 
 /** Whether a workbench task runs an extension-provided `CustomExecution`. */
 const IsCustomExecutionTask = (Task: any): boolean => {
+
 	try {
 		if (Task?.command?.runtime === 3) return true;
 
@@ -823,6 +850,7 @@ const ReserveCustomExecution = (
 
 	Execution: () => any,
 ): TaskStart => {
+
 	if (SkyTaskAdapter.NativeExtensionHostOwns()) {
 		return { execution: Execution(), id: MintUUID() };
 	}
@@ -853,6 +881,7 @@ const EndCustomExecution = (
 
 	State: TaskLifecycleState,
 ): boolean => {
+
 	if (SkyTaskAdapter.NativeExtensionHostOwns()) return false;
 
 	const Starting = State.taskStarts.get(Task);
@@ -876,6 +905,7 @@ const EndCustomExecution = (
  * Falls back to the DOM relay when Tauri's event plugin is unavailable.
  */
 const EmitTaskCompleted = (Payload: any): void => {
+
 	const Fallback = (): void => {
 		try {
 			Relay("cel:task:completed", Payload);
@@ -914,6 +944,7 @@ const ForwardTaskEvent = (
 
 	State: TaskLifecycleState,
 ): void => {
+
 	if (SkyTaskAdapter.NativeExtensionHostOwns()) return;
 
 	try {
@@ -1097,6 +1128,7 @@ const ForwardTaskEvent = (
 
 /** Subscribes the task lifecycle forwarder once per task service. */
 const SubscribeTaskLifecycle = (TaskSvc: any): void => {
+
 	try {
 		if (!TaskSvc || TaskSvc.__CEL_TASK_LIFECYCLE_SUBSCRIBED__) return;
 
@@ -1129,6 +1161,7 @@ const ProblemMatcherReadyTimeoutMs = ResolveOperationClass(
 
 /** Imports a runtime module URL without letting the Sky bundler resolve it at build time. */
 const ImportRuntimeModule = async (URL: string): Promise<any> => {
+
 	try {
 		return await import(/* @vite-ignore */ URL);
 	} catch {
@@ -1144,6 +1177,7 @@ const ImportRuntimeModule = async (URL: string): Promise<any> => {
 const ResolveProblemMatcherRegistry = async (
 	Services: ServicesBag,
 ): Promise<any> => {
+
 	try {
 		const Exposed = Services?.["ProblemMatcherRegistry"];
 
@@ -1182,6 +1216,7 @@ const ResolveProblemMatcherRegistry = async (
 		const Module = await ImportRuntimeModule(URL);
 
 		if (Module?.ProblemMatcherRegistry)
+
 			return Module.ProblemMatcherRegistry;
 	}
 
@@ -1190,6 +1225,7 @@ const ResolveProblemMatcherRegistry = async (
 
 /** Replaces one registry's ready gate with a bounded race; returns whether it was released. */
 const ReleaseRegistryReady = (Registry: any, TaskSvc?: any): boolean => {
+
 	const State: any = ((globalThis as any).__CEL_TASK_MATCHER_STATE__ ??= {});
 
 	try {
@@ -1258,6 +1294,7 @@ const ReleaseProblemMatcherReady = (
 
 	TaskSvc?: any,
 ): void => {
+
 	const State: any = ((globalThis as any).__CEL_TASK_MATCHER_STATE__ ??= {});
 
 	try {
@@ -1297,6 +1334,7 @@ const ReleaseProblemMatcherReady = (
 
 /** Sets `_tasksReconnected` when the terminal service never completed its reconnect. */
 const ForceTaskReconnected = (TaskSvc: any): void => {
+
 	try {
 		if (
 			TaskSvc?.isReconnected === true ||
@@ -1319,6 +1357,7 @@ const ForceTaskReconnected = (TaskSvc: any): void => {
 
 /** Schedules the bounded `_tasksReconnected` fallback once per task service. */
 const ScheduleTaskReconnectFallback = (TaskSvc: any): void => {
+
 	try {
 		if (!TaskSvc || TaskSvc.__CEL_TASK_RECONNECT_SCHEDULED__) return;
 
@@ -1338,6 +1377,7 @@ const ScheduleTaskReconnectFallback = (TaskSvc: any): void => {
 
 /** Installs the task-service bootstrap and terminal launch adapter; returns whether the services were present. */
 export const InstallTaskServiceBootstrap = (): boolean => {
+
 	try {
 		const Services: any = ReadCelService();
 
@@ -1383,6 +1423,7 @@ export const InstallTaskServiceBootstrap = (): boolean => {
 export default async (_Dependencies?: {
 	Register?: unknown;
 }): Promise<void> => {
+
 	let Installed = false;
 
 	const TryInstall = (): boolean => {

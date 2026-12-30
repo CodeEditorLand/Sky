@@ -13,6 +13,7 @@ import type Variant from "../Type/Variant.js";
 
 /** Sky shell for a Wind route (or route id). */
 export default (Input: Route | string): Variant => {
+
 	const Route =
 		typeof Input === "string" ? ResolveRoute({ LandRoute: Input }) : Input;
 

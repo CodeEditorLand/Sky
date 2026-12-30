@@ -59,6 +59,7 @@ const Read = (Relative: string): string =>
 
 /** Reads `<Relative>.rs` plus every `.rs` file under `<Relative>/` in sorted order. */
 const ReadTree = (Relative: string): string => {
+
 	const Files: string[] = [];
 
 	const File = path.join(LandRoot, `${Relative}.rs`);
@@ -200,12 +201,14 @@ const WithEnv = async (
 
 	Body: () => void | Promise<void>,
 ): Promise<void> => {
+
 	const Saved: Record<string, string | undefined> = {};
 
 	for (const Key of Object.keys(Values)) {
 		Saved[Key] = process.env[Key];
 
 		if (Values[Key] === undefined) delete process.env[Key];
+
 		else process.env[Key] = Values[Key];
 	}
 
@@ -214,6 +217,7 @@ const WithEnv = async (
 	} finally {
 		for (const Key of Object.keys(Values)) {
 			if (Saved[Key] === undefined) delete process.env[Key];
+
 			else process.env[Key] = Saved[Key];
 		}
 	}

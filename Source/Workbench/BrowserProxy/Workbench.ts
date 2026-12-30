@@ -25,10 +25,12 @@ import {
 
 /** `Window` widened with the optional Mountain proxy handle read after load. */
 interface MountainProxyWindow extends Window {
+
 	__MOUNTAIN_PROXY__?: unknown;
 }
 
 try {
+
 	performance.mark(TelemetryEvents.MarkBrowserProxyWorkbenchStart);
 
 	// Variable URL: Rollup only analyzes string literals - an identifier
@@ -41,6 +43,7 @@ try {
 
 	ScheduleTimeout(
 		SystemClock,
+
 		() => {
 			try {
 				performance.mark(TelemetryEvents.MarkBrowserProxyProxyProbe, {
@@ -55,9 +58,11 @@ try {
 				/* probing is best-effort */
 			}
 		},
+
 		2000,
 	);
 } catch (error: unknown) {
+
 	performance.mark(TelemetryEvents.MarkBrowserProxyWorkbenchError);
 
 	try {

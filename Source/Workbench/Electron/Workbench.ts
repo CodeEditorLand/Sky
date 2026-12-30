@@ -20,6 +20,7 @@ import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchem
 declare const __DEV__: boolean | undefined;
 
 try {
+
 	performance.mark(TelemetryEvents.MarkWorkbenchStart);
 
 	const WorkbenchURL =
@@ -49,6 +50,7 @@ try {
 		for (const Delay of CheckIntervals) {
 			ScheduleTimeout(
 				SystemClock,
+
 				() => {
 					const HasWorkbench =
 						!!document.querySelector(".monaco-workbench");
@@ -57,11 +59,13 @@ try {
 						detail: { rendered: HasWorkbench },
 					});
 				},
+
 				Delay,
 			);
 		}
 	}
 } catch {
+
 	performance.mark(TelemetryEvents.MarkWorkbenchError);
 }
 

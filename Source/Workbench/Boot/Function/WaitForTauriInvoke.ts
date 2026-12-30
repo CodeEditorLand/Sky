@@ -27,6 +27,7 @@ export default async (
 
 	Clock: Clock = SystemClock,
 ): Promise<InvokeFn | undefined> => {
+
 	// Non-Tauri builds have no bridge to wait for: resolve immediately instead
 	// of polling for the whole timeout budget.
 	if (typeof __LAND_TAURI__ !== "undefined" && !__LAND_TAURI__) {

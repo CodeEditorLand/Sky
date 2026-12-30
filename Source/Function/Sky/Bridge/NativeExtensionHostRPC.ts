@@ -40,6 +40,7 @@ declare const __LAND_EXTHOST_NATIVE_RPC__: boolean | undefined;
 
 /** Whether the native Cocoon-backed extension-host RPC is active in this page. */
 export const IsNativeExtensionHostRPC = (): boolean => {
+
 	if (typeof __LAND_EXTHOST_NATIVE_RPC__ !== "undefined") {
 		return __LAND_EXTHOST_NATIVE_RPC__ === true;
 	}

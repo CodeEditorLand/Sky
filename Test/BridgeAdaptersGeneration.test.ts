@@ -146,6 +146,7 @@ const ShapeRows = (Shape: string): any[] =>
 	Object.values(ProtocolObjects).filter((Row) => Row.Shape === Shape);
 
 const IsRegistration = (Method: string): boolean => {
+
 	const Bare = Method.replace(/^\$/, "").toLowerCase();
 
 	return Bare.startsWith("register") || Bare.startsWith("unregister");
@@ -493,7 +494,9 @@ describe("Sky bridge adapter generation", () => {
 			}
 		} finally {
 			if (Original === undefined)
+
 				delete Global.__LAND_EXTHOST_NATIVE_RPC__;
+
 			else Global.__LAND_EXTHOST_NATIVE_RPC__ = Original;
 		}
 	});

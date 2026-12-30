@@ -67,6 +67,7 @@ const Read = (Relative: string): string =>
 
 /** Reads `<Relative>.rs` plus every `.rs` file under `<Relative>/` in sorted order. */
 const ReadTree = (Relative: string): string => {
+
 	const Files: string[] = [];
 
 	const File = path.join(LandRoot, `${Relative}.rs`);
@@ -1502,7 +1503,9 @@ describe("editor open/show behavior", () => {
 
 		afterEach(() => {
 			if (Original === undefined)
+
 				delete Global.__LAND_EXTHOST_NATIVE_RPC__;
+
 			else Global.__LAND_EXTHOST_NATIVE_RPC__ = Original;
 		});
 

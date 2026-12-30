@@ -43,12 +43,14 @@ const BASE = new URL("./", import.meta.url).href; // .../Static/Application/vs/l
 const state = { inventory: null, last: null, seq: 0 };
 
 function timeoutOf(opts) {
+
 	const number = Number(opts && opts.timeout_ms);
 
 	return Number.isFinite(number) && number > 0 ? number : 60000;
 }
 
 function withTimeout(promise, ms, message) {
+
 	let timer = null;
 
 	const timeout = new Promise((_, reject) => {
@@ -63,6 +65,7 @@ function withTimeout(promise, ms, message) {
 }
 
 function errorReport(module, error, started) {
+
 	return {
 		duration_ms: Math.max(0, Date.now() - started),
 
@@ -111,6 +114,7 @@ function errorReport(module, error, started) {
  * Never rejects for a failing test, a harness error or a timeout.
  */
 export async function run(module, opts = {}) {
+
 	const started = Date.now();
 
 	const limit = timeoutOf(opts);
@@ -238,6 +242,7 @@ export async function run(module, opts = {}) {
  * Reads the staged manifest written by Rest's test stage.
  */
 export async function inventory() {
+
 	if (state.inventory) {
 		return state.inventory;
 	}
@@ -257,6 +262,7 @@ export async function inventory() {
 
 /** The last report produced by run(), or null. */
 export function last() {
+
 	return state.last;
 }
 

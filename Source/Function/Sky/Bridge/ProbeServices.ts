@@ -114,6 +114,7 @@ const ServiceKeys = [
 
 /** Probe the services shape once services are ready. */
 export default (GetServices: () => Record<string, unknown> | null): void => {
+
 	const Probe = (): void => {
 		const S = GetServices();
 
@@ -182,6 +183,7 @@ export default (GetServices: () => Record<string, unknown> | null): void => {
 
 		ScheduleTimeout(
 			SystemClock,
+
 			() => {
 				try {
 					const Snapshot = (S as any)?.ViewRegistrySnapshot?.();
@@ -224,6 +226,7 @@ export default (GetServices: () => Record<string, unknown> | null): void => {
 					);
 				}
 			},
+
 			5000,
 		);
 	};

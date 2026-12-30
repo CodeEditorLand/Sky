@@ -29,6 +29,7 @@ export default async (Dependencies: {
 
 	Invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 }): Promise<void> => {
+
 	const { GetServices, Invoke } = Dependencies;
 
 	// Map Cocoon's `{handle, label: string, isCollapsed, icon: string, iconDark?: string}` wire shape (from `RequestRoutingHandler.$provideTreeChildren`) into the workbench's `ITreeItem` shape. The fields the tree renderer reads are `handle`, `collapsibleState`, `label: { label: string }`, `icon` (light URI components), `iconDark` (dark URI components) and `themeIcon`; the raw icon strings stay exposed as `iconName`/`iconDarkName` for side-panel observers. The workbench's `treeView.js` selects `node.icon` for light themes and `node.iconDark` for dark themes and runs the selected half through `URI.revive`, so both halves are single URI component objects (never a `{ light, dark }` pair) and each falls back to the other half when the extension supplied only one icon.
@@ -48,8 +49,10 @@ export default async (Dependencies: {
 		const Label =
 			typeof Wire["label"] === "string"
 				? { label: Wire["label"] }
+
 				: (Wire["label"] as { label?: string } | undefined)?.label
 					? (Wire["label"] as { label: string })
+
 					: { label: "" };
 
 		const CollapsibleState =
@@ -85,6 +88,7 @@ export default async (Dependencies: {
 
 							supportThemeIcons?: boolean;
 						})
+
 					: undefined;
 
 		const ContextValue =
@@ -102,6 +106,7 @@ export default async (Dependencies: {
 			CheckboxRaw &&
 			typeof CheckboxRaw === "object" &&
 			!Array.isArray(CheckboxRaw)
+
 				? (() => {
 						const Raw = CheckboxRaw as {
 							isChecked?: unknown;
@@ -122,6 +127,7 @@ export default async (Dependencies: {
 										Raw.checked === true,
 						};
 					})()
+
 				: undefined;
 
 		const IconName =
@@ -151,12 +157,15 @@ export default async (Dependencies: {
 						ReadCelService(CelServiceKey.URI);
 
 					const Resolved = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(Name)
+
 						? URI?.parse?.(Name)
+
 						: URI?.file?.(Name);
 
 					const Components =
 						typeof Resolved?.toJSON === "function"
 							? Resolved.toJSON()
+
 							: undefined;
 
 					return { Components };
@@ -231,6 +240,7 @@ export default async (Dependencies: {
 								? { color: { id: ThemeColorID } }
 								: {}),
 						}
+
 					: undefined,
 
 			tooltip: Tooltip,
@@ -255,6 +265,7 @@ export default async (Dependencies: {
 			})) as { items?: unknown[] };
 
 			const RawItems = Array.isArray(Response?.items)
+
 				? Response.items
 				: [];
 
@@ -406,8 +417,10 @@ export default async (Dependencies: {
 		// the Mountain `tree:checkboxChanged` update list.
 		Subscribe("onDidChangeCheckboxState", (Event: any) => {
 			const Items = Array.isArray(Event)
+
 				? Event
 				: Array.isArray(Event?.items)
+
 					? Event.items
 					: [];
 
@@ -574,6 +587,7 @@ export default async (Dependencies: {
 						extensionId?: string;
 					}>;
 			  }
+
 			| undefined;
 
 		// Mountain may deliver a single tree-view registration or a
@@ -607,6 +621,7 @@ export default async (Dependencies: {
 
 					options?: unknown;
 			  }
+
 			| undefined;
 
 		const ViewID = Detail?.viewId ?? "";

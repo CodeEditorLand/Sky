@@ -48,8 +48,11 @@ export const FALLBACK_MESSAGE = `${ProductNameLong} needs your attention.`;
 const TrimmedText = (Value: unknown): string =>
 	typeof Value === "string"
 		? Value.trim()
+
 		: typeof Value === "number" && Number.isFinite(Value)
+
 			? String(Value)
+
 			: "";
 
 /** True for a non-array object record. */
@@ -65,6 +68,7 @@ export const ResolveMessageText = (
 
 	Detail?: unknown,
 ): string => {
+
 	const RawMessage = TrimmedText(Message);
 
 	if (RawMessage) return RawMessage;
@@ -81,6 +85,7 @@ export const ResolveMessageDetail = (
 
 	Detail: unknown,
 ): string | undefined => {
+
 	const RawMessage = TrimmedText(Message);
 
 	const RawDetail = TrimmedText(Detail);
@@ -99,6 +104,7 @@ export const ResolveActionLabel = (
 
 	Fallback = "OK",
 ): string => {
+
 	const Text = TrimmedText(Label);
 
 	if (Text) return Text;
@@ -108,6 +114,7 @@ export const ResolveActionLabel = (
 
 /** Static text-to-level table for wire severity strings (`Error=3`, `Warning=2`, `Info=1`). */
 const SEVERITY_LEVELS: { [Key: string]: number } = {
+
 	error: 3,
 
 	warn: 2,
@@ -122,6 +129,7 @@ const SEVERITY_LEVELS: { [Key: string]: number } = {
  * the workbench fall back to `Info` and drops the error/warning styling.
  */
 export const SeverityLevelOf = (Value: unknown): number => {
+
 	if (typeof Value === "number" && Number.isFinite(Value)) return Value;
 
 	return SEVERITY_LEVELS[String(Value ?? "").toLowerCase()] ?? 1;
@@ -129,6 +137,7 @@ export const SeverityLevelOf = (Value: unknown): number => {
 
 /** Static level-to-dialog-type table (`IDialogService.prompt.type`). */
 const SEVERITY_NAMES: { [Key: number]: "error" | "warning" | "info" } = {
+
 	2: "warning",
 
 	3: "error",
@@ -152,6 +161,7 @@ export type NotificationSource = string | { id: string; label: string };
 export const NormalizeNotificationSource = (
 	Value: unknown,
 ): NotificationSource | undefined => {
+
 	if (typeof Value === "string") {
 		return Value.trim() || undefined;
 	}
@@ -171,6 +181,7 @@ export const NormalizeNotificationSource = (
 	const Identifier =
 		typeof Source.identifier === "object" && Source.identifier !== null
 			? (Source.identifier as { id?: unknown; value?: unknown })
+
 			: undefined;
 
 	const ID =
@@ -201,6 +212,7 @@ export const NormalizeNotificationSource = (
 export const FirstNotificationSource = (
 	...Values: unknown[]
 ): NotificationSource | undefined => {
+
 	for (const Value of Values) {
 		const Source = NormalizeNotificationSource(Value);
 
@@ -212,6 +224,7 @@ export const FirstNotificationSource = (
 
 /** One offered message action after wire normalization. */
 export interface NotificationAction {
+
 	/** Original action title (blank titles stay blank for resolve parity). */
 	title: string;
 
@@ -221,6 +234,7 @@ export interface NotificationAction {
 
 /** Normalized notification request shared by passive and round-trip channels. */
 export interface NotificationMessage {
+
 	/** Non-empty body: trimmed message, else trimmed detail, else `FALLBACK_MESSAGE`. */
 	Message: string;
 
@@ -264,6 +278,7 @@ export interface NotificationMessage {
  * casings (`severity`/`Severity`, `message`/`Message`, `options`/`Options`).
  */
 export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
+
 	const Envelope: Record<string, any> = IsRecord(Raw) ? Raw : {};
 
 	const IsRequest =
@@ -271,14 +286,17 @@ export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
 
 	const Inner: Record<string, any> = IsRequest
 		? (Envelope["Payload"] as Record<string, any>)
+
 		: Envelope;
 
 	const RawSeverity = IsRequest
 		? (Inner["Severity"] ?? Inner["severity"] ?? "info")
+
 		: (Inner["severity"] ?? Inner["Severity"]);
 
 	const RawMessage = IsRequest
 		? (Inner["Message"] ?? Inner["message"] ?? "")
+
 		: (Inner["message"] ?? Inner["Message"] ?? Inner["text"] ?? "");
 
 	let Options: any;
@@ -290,26 +308,33 @@ export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
 
 		Options =
 			IsRecord(ExtraOptions) && IsRecord(BaseOptions)
+
 				? { ...ExtraOptions, ...BaseOptions }
+
 				: BaseOptions;
 	} else {
 		Options = Inner["options"] ?? Inner["Options"] ?? Inner ?? {};
 	}
 
 	const OptionsRecord: Record<string, any> = IsRecord(Options)
+
 		? (Options as Record<string, any>)
+
 		: {};
 
 	const NestedOptions: Record<string, any> | undefined = IsRecord(
 		OptionsRecord["options"],
 	)
+
 		? (OptionsRecord["options"] as Record<string, any>)
+
 		: undefined;
 
 	const Detail = IsRequest
 		? (OptionsRecord["detail"] ??
 			OptionsRecord["Detail"] ??
 			NestedOptions?.["detail"])
+
 		: (OptionsRecord["detail"] ??
 			OptionsRecord["Detail"] ??
 			NestedOptions?.["detail"] ??
@@ -321,6 +346,7 @@ export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
 			OptionsRecord["Modal"] ??
 			NestedOptions?.["modal"] ??
 			false)
+
 		: (OptionsRecord["modal"] ??
 			OptionsRecord["Modal"] ??
 			NestedOptions?.["modal"] ??
@@ -332,6 +358,7 @@ export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
 		? (OptionsRecord["title"] ??
 			OptionsRecord["Title"] ??
 			NestedOptions?.["title"])
+
 		: (OptionsRecord["title"] ??
 			OptionsRecord["Title"] ??
 			NestedOptions?.["title"] ??
@@ -373,6 +400,7 @@ export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
 
 				NestedOptions?.["source"],
 			)
+
 		: FirstNotificationSource(
 				Inner["source"],
 
@@ -391,6 +419,7 @@ export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
 		? (Options?.Actions ??
 			Options?.actions ??
 			(Array.isArray(Options) ? Options : undefined))
+
 		: (Inner["actions"] ??
 			Inner["Actions"] ??
 			Inner["commands"] ??
@@ -398,6 +427,7 @@ export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
 			OptionsRecord["Actions"]);
 
 	const Actions: NotificationAction[] = Array.isArray(RawActions)
+
 		? (RawActions as Array<any>)
 				.map((Entry) =>
 					typeof Entry === "string" ? { title: Entry } : Entry,
@@ -406,6 +436,7 @@ export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
 					(Entry): Entry is NotificationAction =>
 						typeof Entry?.title === "string",
 				)
+
 		: [];
 
 	const TrimmedTitle = TrimmedText(Title);
@@ -439,6 +470,7 @@ export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
 
 /** One button offered to a modal prompt. */
 export interface DialogButton {
+
 	/** Display label. */
 	label: string;
 
@@ -448,6 +480,7 @@ export interface DialogButton {
 
 /** Options for `PromptNotificationDialog`. */
 export interface DialogPromptOptions {
+
 	/** Offered buttons; omitted for a passive modal prompt. */
 	Buttons?: DialogButton[];
 
@@ -471,6 +504,7 @@ export const PromptNotificationDialog = (
 
 	Options: DialogPromptOptions = {},
 ): boolean => {
+
 	const Services = ReadCelService();
 
 	const DialogSvc = Services?.Dialog ?? Services?.DialogService;
@@ -553,6 +587,7 @@ export const PromptNotificationDialog = (
 
 /** One primary action handed to `INotificationService.notify`. */
 export interface NotifyAction {
+
 	/** Display label (non-empty). */
 	label: string;
 
@@ -565,6 +600,7 @@ export interface NotifyAction {
 
 /** Options for `NotifyWorkbench`. */
 export interface NotifyOptions {
+
 	/** Primary actions; omitted for a message-only notification. */
 	Actions?: NotifyAction[];
 
@@ -574,6 +610,7 @@ export interface NotifyOptions {
 
 /** Result of calling `INotificationService.notify`. */
 export interface NotifyResult {
+
 	/** True when the notification service accepted the call. */
 	Handled: boolean;
 
@@ -590,6 +627,7 @@ export const NotifyWorkbench = (
 
 	Options: NotifyOptions = {},
 ): NotifyResult => {
+
 	const NotificationSvc = ReadCelService(CelServiceKey.Notification);
 
 	if (!NotificationSvc || typeof NotificationSvc.notify !== "function") {
@@ -652,6 +690,7 @@ export const NotifyWorkbench = (
 
 /** Workbench shape needed by the DOM toast fallback. */
 export type ToastWorkbench = {
+
 	commands: { executeCommand: (id: string) => unknown };
 } | null;
 
@@ -669,6 +708,7 @@ export const ShowToast = (
 
 	RequestID?: string,
 ): void => {
+
 	const Wb = GetWorkbench();
 
 	if (Wb) {
@@ -758,6 +798,7 @@ export const ShowToast = (
 
 	ScheduleTimeout(
 		SystemClock,
+
 		() => {
 			Toast.remove();
 
@@ -786,12 +827,14 @@ export const ShowToast = (
 				}
 			}
 		},
+
 		6000,
 	);
 };
 
 /** Read the workbench global for the passive toast fallback. */
 const DefaultToastWorkbench = (): ToastWorkbench => {
+
 	try {
 		return typeof window === "undefined"
 			? null
@@ -809,6 +852,7 @@ export const ShowFallbackToast = (
 
 	OnAction?: (Label: string | null) => void,
 ): void => {
+
 	try {
 		if (
 			typeof document === "undefined" ||
@@ -854,6 +898,7 @@ export const ShowFallbackToast = (
  * the shared DOM toast fallback.
  */
 export const DispatchNotificationShow = (Raw: unknown): void => {
+
 	const Message = ReadNotificationMessage(Raw);
 
 	// Runtime effect ledger: one Toast or Dialog effect per notification
@@ -912,6 +957,7 @@ export const DispatchNotificationShow = (Raw: unknown): void => {
 						tooltip: Label,
 					};
 				})
+
 			: undefined;
 
 	if (
@@ -937,6 +983,7 @@ const EmitNotificationAction = (
 
 	Index: number,
 ): void => {
+
 	try {
 		if (
 			typeof document === "undefined" ||
@@ -996,6 +1043,7 @@ export const DispatchMessageRequest = (
 		ShowNotification: ShowNotification;
 	},
 ): void => {
+
 	const { ResolveUIRequest, ShowNotification } = Dependencies;
 
 	const Message = ReadNotificationMessage(Raw);
@@ -1043,6 +1091,7 @@ export const DispatchMessageRequest = (
 
 							run: () => null,
 						}
+
 					: Buttons.length > 0
 						? true
 						: undefined,
@@ -1060,6 +1109,7 @@ export const DispatchMessageRequest = (
 				},
 			})
 		)
+
 			return;
 	}
 
@@ -1136,6 +1186,7 @@ export const DispatchMessageRequest = (
 						Listener: () => void,
 					) => { dispose?: () => void } | undefined;
 			  }
+
 			| undefined;
 
 		// Timeout fallback - if the toast is dismissed without clicking a
@@ -1212,6 +1263,7 @@ Choose: ${Choices.map((Each) => Each.Display).join(" / ")}`,
 					(Each) =>
 						Each.Display === Choice || Each.Action.title === Choice,
 				)
+
 			: undefined;
 
 		if (Chosen) {
@@ -1231,6 +1283,7 @@ export const DispatchLegacyNotification = (
 
 	ShowNotification: ShowNotification,
 ): void => {
+
 	const LegacyMessage = ResolveMessageText(
 		Raw?.message ?? Raw?.Message,
 
@@ -1252,6 +1305,7 @@ export default (
 
 	OnAction?: (Label: string | null) => void,
 ) => void) => {
+
 	return (
 		Severity: string,
 

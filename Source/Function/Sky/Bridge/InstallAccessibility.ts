@@ -33,6 +33,7 @@
  */
 
 type AccessibilityDependencies = {
+
 	RegisterCleanup?: (Cleanup: () => void) => void;
 };
 
@@ -40,11 +41,14 @@ const AllowedListChildTags = new Set(["LI", "SCRIPT", "TEMPLATE"]);
 
 /** Move progressbar semantics onto the element that carries the ARIA values. */
 export const PatchProgressBar = (Element: HTMLElement): void => {
+
 	const Outer = Element.closest<HTMLElement>(".progress-bar-outer");
 
 	const Inner = Outer
 		? Outer.querySelector<HTMLElement>(".progress-bar-inner")
+
 		: Element.classList.contains("progress-bar-inner")
+
 			? Element
 			: null;
 
@@ -83,6 +87,7 @@ export const PatchProgressBar = (Element: HTMLElement): void => {
 
 /** Patch every getting-started progressbar under `Root`. */
 export const ApplyProgressBarSemantics = (Root: ParentNode): void => {
+
 	for (const Element of Array.from(
 		Root.querySelectorAll<HTMLElement>(
 			".progress-bar-outer, .progress-bar-inner",
@@ -94,6 +99,7 @@ export const ApplyProgressBarSemantics = (Root: ParentNode): void => {
 
 /** Wrap non-list-item children of one getting-started list in `li`. */
 export const WrapListItems = (List: HTMLElement, Doc: Document): void => {
+
 	for (const Child of Array.from(List.children)) {
 		if (AllowedListChildTags.has(Child.tagName.toUpperCase())) continue;
 
@@ -111,6 +117,7 @@ export const ApplyGettingStartedListMarkup = (
 
 	Doc: Document,
 ): void => {
+
 	for (const List of Array.from(
 		Root.querySelectorAll<HTMLElement>(
 			".gettingStartedContainer .index-list ul, .gettingStartedContainer .gettingStartedSlideCategories ul",
@@ -126,6 +133,7 @@ export const StripTabActionTabIndex = (
 
 	Doc: Document,
 ): void => {
+
 	const Active = Doc.activeElement;
 
 	for (const Element of Array.from(
@@ -139,6 +147,7 @@ export const StripTabActionTabIndex = (
 
 /** Remove every tab-action `tabindex`, including the focused action. */
 export const ClearTabActionTabIndex = (Root: ParentNode): void => {
+
 	for (const Element of Array.from(
 		Root.querySelectorAll<HTMLElement>('.tab[role="tab"] [tabindex]'),
 	)) {
@@ -148,6 +157,7 @@ export const ClearTabActionTabIndex = (Root: ParentNode): void => {
 
 /** Move focus from one focused tab into its visible action bar. */
 export const FocusTabAction = (Tab: HTMLElement): boolean => {
+
 	if (!Tab.matches('.tab[role="tab"]')) return false;
 
 	if (
@@ -184,6 +194,7 @@ export const HandleAccessibilityKeyDown = (
 
 	Doc: Document,
 ): boolean => {
+
 	if (
 		Event.key !== "Tab" ||
 		Event.shiftKey ||
@@ -211,6 +222,7 @@ const ClearFocusedTabActions = (
 
 	Doc: Document,
 ): void => {
+
 	const Element = Target as HTMLElement | null;
 
 	const Actions = Element?.closest?.<HTMLElement>(".tab-actions");
@@ -228,6 +240,7 @@ const ClearFocusedTabActions = (
 const InstallAccessibility = async ({
 	RegisterCleanup,
 }: AccessibilityDependencies = {}): Promise<void> => {
+
 	if (typeof document === "undefined" || typeof window === "undefined") {
 		return;
 	}

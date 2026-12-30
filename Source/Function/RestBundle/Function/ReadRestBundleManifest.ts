@@ -7,15 +7,11 @@
 import { readFileSync } from "node:fs";
 
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
-
 import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
 
 import type RestBundleManifest from "../Type/Manifest.js";
-
 import Fail from "./Fail.js";
-
 import RestBundleManifestPath from "./RestBundleManifestPath.js";
-
 import ValidateRestBundleManifest from "./ValidateRestBundleManifest.js";
 
 /** Read and validate the manifest; returns `null` in modules mode (env unset). */

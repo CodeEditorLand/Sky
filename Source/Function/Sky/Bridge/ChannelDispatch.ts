@@ -8,9 +8,9 @@
  * - `SkyChannelDispatchRows` maps every `SkyEvent` family SurfaceDescriptor
  *   row's `Member` wire to its generated row.
  * - `HasSkyChannelDispatchRow(Channel)` is true when the wire is a generated
- *   SkyEvent descriptor row or one of the two test-only diagnostics channels
- *   that are emitted through dynamic helpers and therefore have no `SkyEvent`
- *   variant.
+ *   SkyEvent descriptor row or a generated `SkyEvent` wire (the descriptor rows
+ *   derive from that enum, so a wire present in the mirror always has a row
+ *   after `Maintain Codegen Transport`).
  * - `MissingSkyChannelDispatchRows()` lists `SkyChannels` rows without a
  *   generated descriptor row; the expected result is empty.
  *
@@ -23,14 +23,14 @@
 
 import { SurfaceDescriptorRows } from "@codeeditorland/wind/Target/Transport/Generated/SurfaceDescriptor.js";
 
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 import { SkyChannels } from "../../Generated/SkyChannels.js";
 
-/** Sky channels emitted through dynamic helpers with no `SkyEvent` variant. */
-const NonDispatchChannels: ReadonlySet<string> = new Set([
-	"sky://test/emit-failure-diagnostics",
-
-	"sky://test/emit-success-diagnostics",
-]);
+/** Every generated `SkyEvent` wire from the Wind mirror. */
+const SkyEventWires: ReadonlySet<string> = new Set(
+	Object.values(SkyEvent as Record<string, string>),
+);
 
 /** Every generated SkyEvent descriptor row keyed by its channel wire. */
 export const SkyChannelDispatchRows = new Map(
@@ -41,9 +41,9 @@ export const SkyChannelDispatchRows = new Map(
 
 /** Whether a SkyChannels row has a generated dispatch row. */
 export const HasSkyChannelDispatchRow = (Channel: string): boolean =>
-	SkyChannelDispatchRows.has(Channel) || NonDispatchChannels.has(Channel);
+	SkyChannelDispatchRows.has(Channel) || SkyEventWires.has(Channel);
 
-/** SkyChannels rows that have no generated DispatchGraph row. */
+/** SkyChannels rows that have no generated SkyEvent descriptor row. */
 export const MissingSkyChannelDispatchRows = (): string[] =>
 	SkyChannels.map((Row) => Row.Name).filter(
 		(Name) => !HasSkyChannelDispatchRow(Name),

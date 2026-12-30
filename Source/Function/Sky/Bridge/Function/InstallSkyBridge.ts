@@ -17,10 +17,10 @@
  * - Retains every `asFile()` entry of a `tree.handleDrop` transfer under its `requestId` and `fileData.id` until the drop request settles, and answers `sky://tree-view/resolveDropFileData` UI requests with `{ buffer: base64 }` (or `null` when the request, view or file is unknown) through `ResolveUIRequest`.
  * - `GetServices()` exposes the workbench service bag under canonical aliases (`ViewsService`, `QuickInputService`, `ProgressService`, `EditorService`, `CommandService`, `SCMService`, `Tests`, `DecorationsService`, `OutputService`) without overwriting an exposed key, and `GetOrCreateChannel` registers the descriptor with `IOutputChannelRegistry` when that service is exposed before creating the live channel.
  * - Also invokes `Bridge/InstallLanguageFeatures.ts` and `Bridge/InstallInlineCompletions.ts` in every mode; both installers remain invoked but become no-ops for provider registration under native extension-host RPC (`__LAND_EXTHOST_NATIVE_RPC__` true), where Cocoon raw-relays the stock `MainThreadLanguageFeatures` `$register*`/`$emit*` rows to the stock renderer and the stock renderer is the single owner. In non-native shells only, Sky registers the wildcard Monaco providers as an explicit fallback. The inline-completions unification-state relay stays active in both modes; both installers are non-fatal.
- * - Mirrors extension tunnel providers onto the workbench `ITunnelService` through `Bridge/InstallTunnelForwarding.ts`: Mountain emits `sky://tunnel/provider-changed` from the ext-host `$setTunnelProvider` call, and the installer registers/disposes an `ITunnelProvider` on `Services.TunnelService` whose `forwardPort` sends `cocoon:request` `tunnel.forwardPort` to Cocoon's `ExtHostTunnelService.$forwardPort` and whose `dispose` sends `ExtHostTunnelService$closeTunnel`. No provider extension means no workbench provider (honest unavailable state); a provider error string is passed through.
- * - Registers extension chat participants onto the workbench `IChatAgentService` through `Bridge/InstallChatAgents.ts`: Mountain emits `sky://chat/agent-registered`/`agent-updated`/`agent-unregistered` from the ext-host `MainThreadChatAgents2.$registerAgent`/`$updateAgent`/`$unregisterAgent` calls and `sky://chat/progress`/`anchor-resolve`/`progress-complete` from the ext-host progress callbacks. The installer calls `registerAgentImplementation` (static participant) or `registerDynamicAgent` (derived data), forwards `invoke`/`provideFollowups`/`provideChatTitle`/`provideChatSummary` through `cocoon:request` `ExtHostChatAgents2$*` and `setRequestTools`/`setYieldRequested` through `cocoon:notify`; cancelling the renderer token sends the correlated `Cancel` envelope so Cocoon cancels the ext-host token. `sky:chat:agents` replays registrations after a renderer reload; unregister and cleanup dispose the workbench registration. No participant extension means the service stays empty (honest no-provider state).
+ * - Extension tunnel providers are owned by the stock renderer's `MainThreadTunnelService` (`api/browser/mainThreadTunnelService.ts`, registered by `api/browser/extensionHost.contribution.ts` in the web workbench graph): it installs the provider on the workbench `ITunnelService` (`workbench/services/tunnel/browser/tunnelService.ts`) and calls `ExtHostTunnelService.$forwardPort`/`$closeTunnel` over the Cocoon-backed ext-host RPC port. Sky installs no tunnel bridge; the `remoteTunnel:*` IPC channels and the built-in `tunnel-forwarding` extension's proposed API are disabled (no tunnel service, CLI or GitHub credentials are shipped).
+ * - Chat and language models are owned by the stock renderer, not a Sky bridge: Cocoon raw-relays `MainThreadChatAgents2` and `MainThreadLanguageModels` frames to the stock workbench customers (`api/browser/mainThreadChatAgents2.ts` and `mainThreadLanguageModels.ts`), which own participant registration, completion providers, participant detection, session customization, feedback/action events, question-carousel answers and `$releaseSession` directly. The product declares no `defaultChatAgent` and Land ships no chat model backend, so the chat view stays hidden unless an installed extension contributes a participant with its own language-model provider.
  * - Installs the comment-state mirror and viewlet bridge through `Bridge/InstallComments.ts`: `sky://comments/threads-changed` updates an in-memory controller/thread mirror, fans out `cel:comments:threads-changed`, and (when `__CEL_SERVICES__.Comment`/`CommentService` exposes `ICommentService`) registers bridge controllers and applies `updateComments` so the workbench Comments viewlet paints the mirrored threads. `revealThread` becomes the active/current thread; pre-install state is replayed by fetching Mountain's `sky:comments:snapshot` command on install and `cel:services-ready` (`CommentLoaded` -> `Synced`), and a local `__CEL_COMMENTS_SEED__`/`cel:comments:seed` seed remains supported.
- * - Installs the notebook lifecycle mirror through `Bridge/InstallNotebooks.ts`: `sky://notebook/opened`, `sky://notebook/closed` and `sky://notebook/cell-status-bar` fan out as `cel:notebook:*` DOM events, a `cel:notebook:close` DOM event forwards `{ uri }` to Mountain's `sky:notebook:closed` IPC command, and the installer binds opened notebooks to the workbench notebook services exposed on `__CEL_SERVICES__` and drives save/kernel-source-action/variable/renderer-message requests through Mountain's `sky:notebook:*` IPC commands. `sky://notebook/editor-properties-changed` and `sky://notebook/document-changed` are forwarded to Cocoon (`ExtHostNotebookEditors$acceptEditorPropertiesChanged`/`$acceptEditorViewColumns`, `ExtHostNotebookDocuments$acceptModelChanged`), and workbench `INotebookEditor` selection/visible-range listeners forward directly. The kernel channels `sky://notebook/kernel-registered`/`kernel-updated`/`kernel-removed`/`kernel-affinity` register and update workbench kernels through `INotebookKernelService` (`NotebookKernel`/`NotebookKernelService`), forward execute/cancel to `ExtHostNotebookKernels$executeCells`/`$cancelCells`, mirror selection through `$acceptNotebookAssociation`, and apply kind 8/9 output `rawEvents` to the workbench notebook model.
+ * - Installs the notebook lifecycle mirror through `Bridge/InstallNotebooks.ts`: `sky://notebook/opened`, `sky://notebook/closed` and `sky://notebook/cell-status-bar` fan out as `cel:notebook:*` DOM events and the installer binds opened notebooks to the workbench notebook services exposed on `__CEL_SERVICES__` (`cel:notebook:bound`). Under native extension-host RPC the installer yields every ext-host notebook flow to the stock renderer (`MainThreadNotebookDocuments`/`Editors`/`Kernels`/`Renderers`/`Notebooks`; all `MainThreadNotebook*` rows are `StockRenderer`, `MountainForward=false`); only in the non-native fallback does it forward editor properties and workbench model edits to Cocoon (raw events converted exactly like stock `MainThreadNotebookDocuments`, including kinds 8/9 outputs and the workbench `versionId`), forward `cel:notebook:close` to Mountain's `sky:notebook:closed` IPC command, and drive kernel source-action/variable pulls and renderer messages through Mountain's `sky:notebook:*` IPC commands. The dead kernel and document/editor-property channels were removed.
  * - Also runs the shipped icon-theme fallback through `Bridge/InstallIconThemes.ts`: when the workbench `fileIconThemeRegistry` / `productIconThemeRegistry` have no contributions, it locates the shipped extensions root with one existence probe and appends the compile-time color/file-icon/product-icon theme rows from the generated `Generated/Asset/Themes.ts` table (`Maintain.AssetTables`; labels already resolved from `package.nls.json`) through the registry's own `onThemes`, then restores the configured theme. No `package.json` or `package.nls.json` is read or parsed at runtime. Non-fatal and skipped when the extension registry already registered that extension.
  * - Sets `window.__CEL_SKY_BRIDGE_CLEANUP__`, which unlistens every registered channel, and calls it on `pagehide` (`unload` is blocked by the Permissions Policy). The cleanup pass sets `window.__LAND_FORCE_POSTMESSAGE_IPC__ = true` so Tauri's IPC script routes the synchronous unlisten burst through the postMessage transport instead of starting fetches that the navigation aborts.
  * - `RendererBridge` (`TauriBridge` default, `gRPCBridge` for
@@ -1859,6 +1859,10 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		// `cel:webview:*` DOM mirrors. `InstallTasksAndDecorations` no longer
 		// registers those channels, so the first-owner-wins dedupe guard has
 		// nothing to skip and install order cannot drop the webview handler.
+		// Under native extension-host RPC the installer is fallback-only:
+		// stock `MainThreadWebview*`/`MainThreadCustomEditors` own panel, view,
+		// custom-editor and serializer registration, and the installer's
+		// registration handlers return after their DOM relay.
 		RunInstaller("InstallWebView", async () =>
 			(await import("../InstallWebView.js")).default({
 				ApplyHTMLToWebView,
@@ -1889,14 +1893,13 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 
 		// ---- Tests bridge ----
 		// Cocoon's `vscode.tests.createTestController(id, label)` keeps
-		// controller state in `Context.ExtensionRegistry`. When test runs
-		// start/end/produce results, Mountain forwards the data via
-		// `sky://tests/*` channels. This bridge dispatches `cel:tests:*`
-		// DOM CustomEvents and probes `ITestService` in `__CEL_SERVICES__`.
-		// If `ITestService` is not exposed (e.g. an older workbench), the
-		// bridge logs the gap and only dispatches DOM events. With
-		// `TestService`/`Tests` exposed by `CELExposeAccessor`, the Testing
-		// panel renders from the forwarded test state.
+		// controller state in `Context.ExtensionRegistry`. Mountain's
+		// TestProvider emits `sky://tests/*` / `sky://test/*` events; this
+		// bridge mirrors them into `ITestService`/`ITestResultService` and
+		// dispatches `cel:tests:*` DOM CustomEvents. Under native
+		// extension-host RPC stock `MainThreadTesting` owns the ext-host
+		// controller, diff, callback, cancel and profile paths and Sky only
+		// keeps the DOM relays and the Mountain TestProvider run mirror.
 		// Implementation in `Bridge/InstallTests.ts`.
 		RunInstaller("InstallTests", async () =>
 			(await import("../InstallTests.js")).default({
@@ -2024,10 +2027,11 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		}),
 
 		// Debug + custom-editor channel relays - implementation in
-		// `Bridge/InstallDebug.ts`. All nine channels are pure DOM-event
-		// re-dispatchers; the workbench's own IDebugService /
-		// ICustomEditorService handle the underlying flows through stock
-		// VS Code internals.
+		// `Bridge/InstallDebug.ts`. The channels are DOM-event mirrors; the
+		// breakpoint model mirror and stack-frame focus forwarder are
+		// non-native fallbacks because stock `MainThreadDebugService` owns the
+		// native ext-host debug path, and the workbench ICustomEditorService
+		// handles custom-editor flows through stock VS Code internals.
 		RunInstaller("InstallDebug", async () =>
 			(await import("../InstallDebug.js")).default({
 				GetServices,
@@ -2078,13 +2082,12 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		// Implementation in `Bridge/InstallNotebooks.ts`. Mirrors Mountain's
 		// `sky://notebook/opened`, `sky://notebook/closed` and
 		// `sky://notebook/cell-status-bar` channels as `cel:notebook:*` DOM
-		// events, binds opened notebooks to the workbench notebook services
-		// (`Notebook`/`NotebookEditor`/`NotebookModelResolver` on
-		// `__CEL_SERVICES__`), forwards `cel:notebook:close` to Mountain's
-		// `sky:notebook:closed` close effect, and drives save
-		// (`cel:notebook:save` -> `trySaveNotebook`), kernel source-action and
-		// variable pulls, and renderer/kernel messages through Mountain's
-		// `sky:notebook:*` IPC commands.
+		// events and binds opened notebooks to the workbench notebook services
+		// (`Notebook`/`NotebookEditor` on `__CEL_SERVICES__`). Stock
+		// `MainThreadNotebook*` owns every ext-host notebook flow under native
+		// extension-host RPC; the Mountain close/kernel-source-action/variable/
+		// renderer-message fallback and workbench model forwarding run only in
+		// the non-native fallback.
 		RunInstaller("InstallNotebooks", async () =>
 			(await import("../InstallNotebooks.js")).default({
 				Register,
@@ -2093,11 +2096,16 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			}),
 		),
 
-		// ---- Accessibility parity shim ----
+		// ---- Accessibility parity gap filler ----
 		// Implementation in `Bridge/InstallAccessibility.ts`. Patches the
-		// pinned upstream workbench DOM after mount: progressbar role/name,
+		// pinned upstream workbench DOM after mount: progressbar role/name
+		// (name derived from the stock-localized walkthrough title/tooltip),
 		// getting-started list item wrappers and editor-tab action tab stops.
-		// Styling overrides live in the Rest-owned workbench interactivity CSS.
+		// Platform screen-reader support is wired separately: Mountain's
+		// `SandboxAccessibilitySupport` publishes `accessibilitySupport` and
+		// Wind adopts it into the configuration the stock workbench
+		// `AccessibilityService` reads. Styling overrides live in the
+		// Rest-owned workbench interactivity CSS.
 		RunInstaller("InstallAccessibility", async () =>
 			(await import("../InstallAccessibility.js")).default({
 				RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup),
@@ -2143,56 +2151,6 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			});
 		} catch {
 			/* non-fatal: inline ghost text won't work but boot is unaffected */
-		}
-	})();
-
-	// ---- Forwarded ports (extension tunnel providers) ----
-	// Mirrors Mountain's `sky://tunnel/provider-changed` state onto the
-	// workbench `ITunnelService` (`TunnelService`/`Tunnel` on
-	// `__CEL_SERVICES__`). `forwardPort` forwards to Cocoon's
-	// `ExtHostTunnelService.$forwardPort` through `cocoon:request`
-	// `tunnel.forwardPort`, and tunnel disposal forwards
-	// `ExtHostTunnelService$closeTunnel` through `cocoon:notify`. With no
-	// extension tunnel provider active the workbench has no provider
-	// (honest unavailable state). Non-fatal: a failure leaves forwarded
-	// ports unavailable and boot unaffected.
-	void (async () => {
-		try {
-			await (
-				await import("../InstallTunnelForwarding.js")
-			).default({
-				GetServices,
-				Invoke: invoke,
-				Register,
-				RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup),
-			});
-		} catch {
-			/* non-fatal: forwarded ports won't work but boot is unaffected */
-		}
-	})();
-
-	// ---- Chat agents (extension chat participants) ----
-	// Mirrors Mountain's `MainThread.Chat` agent registrations onto the
-	// workbench `IChatAgentService` (`ChatAgentService`/`ChatAgent` on
-	// `__CEL_SERVICES__`). `invoke` forwards `cocoon:request`
-	// `ExtHostChatAgents2$invokeAgent`, routes `sky://chat/progress` chunks to
-	// the renderer progress callback and sends the correlated `Cancel`
-	// envelope when the token cancels; unregister disposes the registration.
-	// With no extension chat participant the service stays empty (honest
-	// no-provider state). Non-fatal: a failure leaves chat unavailable and
-	// boot unaffected.
-	void (async () => {
-		try {
-			await (
-				await import("../InstallChatAgents.js")
-			).default({
-				GetServices,
-				Invoke: invoke,
-				Register,
-				RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup),
-			});
-		} catch {
-			/* non-fatal: chat stays unavailable but boot is unaffected */
 		}
 	})();
 

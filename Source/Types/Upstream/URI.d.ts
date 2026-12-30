@@ -4,7 +4,6 @@
  */
 
 export interface URIComponents {
-
 	scheme: string;
 
 	authority?: string;
@@ -17,7 +16,6 @@ export interface URIComponents {
 }
 
 export declare class URI {
-
 	readonly scheme: string;
 
 	readonly authority: string;

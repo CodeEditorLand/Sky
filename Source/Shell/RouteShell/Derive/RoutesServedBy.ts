@@ -10,6 +10,5 @@ import ShellTable from "../Value/ShellTable.js";
 
 /** Route ids whose pages include the given shell variant. */
 export default (Variant: Variant): readonly string[] => {
-
 	return ShellTable[Variant].Routes;
 };

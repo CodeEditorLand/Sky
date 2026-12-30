@@ -10,7 +10,6 @@ import type Variant from "../Type/Variant.js";
 
 /** Bundled pack names preserved as a mapping onto bundled shell pages. */
 const BundledPages: Readonly<Record<PackName, Variant>> = {
-
 	browser: "Bundled/Browser",
 
 	electron: "Bundled/Electron",

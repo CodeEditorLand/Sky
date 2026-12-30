@@ -36,7 +36,6 @@ import { InstallFakeServices } from "./FakeBridge.js";
 
 /** Drain the async handler's awaited upstream call and resolve microtasks. */
 const Flush = async (): Promise<void> => {
-
 	for (let Turn = 0; Turn < 4; Turn++) {
 		await new Promise((Resolve) => setTimeout(Resolve, 0));
 	}
@@ -44,7 +43,6 @@ const Flush = async (): Promise<void> => {
 
 /** Recording bridge: captures registered channels and resolved UI requests. */
 const CreateBridge = () => {
-
 	const Channels = new Map<string, (Payload: any) => void>();
 
 	const Resolved: Array<{ RequestID: string; Result: unknown }> = [];
@@ -74,7 +72,6 @@ const CreateBridge = () => {
 
 /** Install the bridge with a recording `ResolveUIRequest`. */
 const InstallBridge = async () => {
-
 	const Bridge = CreateBridge();
 
 	await InstallLanguageTokenization({

@@ -61,7 +61,6 @@ import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 /** One `contributes.iconThemes` / `contributes.productIconThemes` row. */
 type ThemeContribution = {
-
 	/** Theme id as used in settings. */
 	id?: string;
 
@@ -98,7 +97,6 @@ const Dirname = (Path: string): string => Path.replace(/\/[^/]*$/, "");
 
 /** The candidate on-disk built-in extensions roots for one environment. */
 const CandidateRoots = (Environment: any): string[] => {
-
 	const Args = Environment?._args ?? {};
 
 	const Roots: string[] = [];
@@ -150,7 +148,6 @@ const Exists = async (
 
 	Path: string,
 ): Promise<boolean> => {
-
 	try {
 		return !!(await File.exists(URI.file(Path)));
 	} catch {
@@ -214,11 +211,9 @@ const AddThemes = (
 
 	Contributions: ThemeContribution[],
 ): string[] => {
-
 	if (!Registry || typeof Registry.onThemes !== "function") return [];
 
 	const Existing: any[] = Array.isArray(Registry.extensionThemes)
-
 		? Registry.extensionThemes
 		: [];
 
@@ -251,7 +246,6 @@ const AddThemes = (
 
 /** The workbench services this installer needs once they are exposed. */
 type ReadyServices = {
-
 	/** The live `__CEL_SERVICES__` bag. */
 	Services: any;
 
@@ -275,7 +269,6 @@ export default async (Dependencies: {
 	/** Override the service-wait budget (default 30000 ms). */
 	TimeoutMs?: number;
 }): Promise<string[]> => {
-
 	const Registered: string[] = [];
 
 	try {
@@ -295,7 +288,6 @@ export default async (Dependencies: {
 
 				return Theme && URI && File
 					? { File, Services, Theme, URI }
-
 					: undefined;
 			},
 

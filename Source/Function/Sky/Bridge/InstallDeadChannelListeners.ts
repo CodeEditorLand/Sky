@@ -36,13 +36,11 @@ import { CreateServiceGate, SERVICES_READY_EVENT } from "./ServiceReadiness.js";
 // so we stay decoupled from Bridge.ts's internal type without
 // re-importing it.
 declare global {
-
 	var __CEL_TERMINAL_PIDS__: Map<string, number> | undefined;
 }
 
 /** Structural view of the workbench services this bridge probes. */
 interface ServicesProbe {
-
 	Configuration?: { reloadConfiguration?: () => unknown };
 
 	Notification?: {
@@ -72,7 +70,6 @@ export default async (Dependencies: {
 
 	SetOrUpdateEntry: (Payload: unknown) => void;
 }): Promise<void> => {
-
 	const { Register, GetServices, SetOrUpdateEntry } = Dependencies;
 
 	// Per-channel readiness is decided by each `Run` returning false while its

@@ -23,10 +23,8 @@ import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchem
 import ResolveHost from "../../Function/Sky/Bridge/Function/ResolveHost.js";
 
 if (import.meta.env.Render === "false") {
-
 	performance.mark(TelemetryEvents.MarkBootstrapSkippedWindDisabled);
 } else {
-
 	try {
 		performance.mark(TelemetryEvents.MarkBootstrapStart);
 

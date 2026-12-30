@@ -12,7 +12,6 @@ import type Variant from "./Variant.js";
 
 /** One Sky shell row mapped onto Wind's Route manifest. */
 export default interface ShellRow {
-
 	readonly Variant: Variant;
 
 	/** Route URL the shell page is served at. */

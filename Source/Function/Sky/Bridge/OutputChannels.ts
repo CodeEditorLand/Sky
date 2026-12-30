@@ -13,12 +13,10 @@
  */
 /** Create the channel mirror and its factory. */
 export default (): {
-
 	Channels: Map<string, string[]>;
 
 	GetOrCreate: (ID: string, Name?: string) => string[];
 } => {
-
 	/** Channel buffers by id. */
 	const Channels = new Map<string, string[]>();
 

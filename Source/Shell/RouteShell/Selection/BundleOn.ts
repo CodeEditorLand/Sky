@@ -8,7 +8,6 @@ import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentReg
 
 /** Worker-bundle flag: `Bundle=true` or `Variant=bundled`. */
 export default (Env: NodeJS.ProcessEnv = ReadEnvironment()): boolean => {
-
 	return (
 		Env["Bundle"] === "true" ||
 		(Env["Variant"] ?? "").trim().toLowerCase() === "bundled"

@@ -5,7 +5,9 @@
  */
 
 import type RestBundleManifest from "./Manifest.js";
+
 import type RestBundleMode from "./Mode.js";
+
 import type RestBundleVariant from "./Variant.js";
 
 /** Resolved build-time and runtime facts for one manifest. */

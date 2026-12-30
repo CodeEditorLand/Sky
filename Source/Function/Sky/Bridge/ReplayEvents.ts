@@ -25,7 +25,6 @@ type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 
 /** Counts returned by the `sky:replay-events` command; each field is absent when nothing was replayed. */
 interface ReplaySummary {
-
 	treeViews?: number;
 
 	scmProviders?: number;
@@ -46,7 +45,6 @@ interface ReplaySummary {
 }
 
 export default async (Invoke: Invoke): Promise<void> => {
-
 	try {
 		const Replay = (await Invoke("MountainIPCInvoke", {
 			method: "sky:replay-events",

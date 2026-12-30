@@ -54,7 +54,6 @@ const ReadBridge = (Name: string): string =>
 	fs.readFileSync(path.join(BridgeRoot, Name), "utf8");
 
 const Domain = (Name: string): any => {
-
 	const Found = Matrix.Domains.find((Entry: any) => Entry.Domain === Name);
 
 	expect(Found, Name).toBeDefined();

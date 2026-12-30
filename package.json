@@ -44,7 +44,6 @@
 		"vite": "8.4.6"
 	},
 	"devDependencies": {
-		"@astrojs/compiler-rs": "0.6.0",
 		"@astrojs/ts-plugin": "1.11.1",
 		"typescript": "7.1.2"
 	},

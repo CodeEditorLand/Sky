@@ -5,6 +5,7 @@
  */
 
 import TauriInvoke from "../../Tauri/Function/TauriInvoke.js";
+
 import type HostInvokeFn from "../Type/HostInvokeFn.js";
 
 /** The bridge-installed host invoke, or the Tauri invoke outside the host seam. */

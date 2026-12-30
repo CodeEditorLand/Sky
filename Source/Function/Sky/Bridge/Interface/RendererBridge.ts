@@ -6,7 +6,6 @@
 
 /** One renderer bridge/host: Tauri invoke/listen, `Vine.RendererService` or the browser host. */
 export default interface RendererBridge {
-
 	/** `TauriBridge` (default), `gRPCBridge` (`Transport=VinegRPC|VinegRPCWeb`) or `BrowserBridge`. */
 	readonly Kind: "TauriBridge" | "gRPCBridge" | "BrowserBridge";
 

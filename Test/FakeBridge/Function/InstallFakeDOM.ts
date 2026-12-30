@@ -12,14 +12,12 @@ import CreateEventTarget from "./CreateEventTarget.js";
 
 /** Install fake `document`/`window` event targets on `globalThis`. */
 export default (): {
-
 	Dispatched: FakeDispatchedEvent[];
 
 	Document: FakeEventTarget;
 
 	Window: FakeEventTarget;
 } => {
-
 	if (typeof (globalThis as any).CustomEvent !== "function") {
 		(globalThis as any).CustomEvent = class CustomEvent {
 			type: string;

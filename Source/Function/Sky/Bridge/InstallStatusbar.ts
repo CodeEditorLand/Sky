@@ -27,7 +27,6 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 /** One statusbar entry in workbench shape. */
 type StatusbarEntry = {
-
 	/** Accessible name. */
 	name: string;
 
@@ -55,7 +54,6 @@ type StatusbarEntry = {
 
 /** The accessor returned by `IStatusbarService.addEntry`. */
 interface StatusbarAccessor {
-
 	/** Replace the entry. */
 	update(Entry: StatusbarEntry): void;
 
@@ -65,7 +63,6 @@ interface StatusbarAccessor {
 
 /** The subset of `IStatusbarService` this installer writes to. */
 interface StatusbarService {
-
 	/** Add an entry under `<ID>` and return its accessor. */
 	addEntry(
 		Entry: StatusbarEntry,
@@ -80,7 +77,6 @@ interface StatusbarService {
 
 /** Service handles this installer reads from `__CEL_SERVICES__`. */
 interface ServicesProbe {
-
 	/** Statusbar service. */
 	Statusbar?: StatusbarService;
 }
@@ -95,19 +91,16 @@ export default async (Dependencies: {
 
 	GetServices: () => ServicesProbe | null;
 }): Promise<{ SetOrUpdateEntry: (Payload: any) => void }> => {
-
 	const { Register, GetServices } = Dependencies;
 
 	/** Transient message accessors and their optional auto-hide timers. */
 	const MessageAccessors = new Map<
 		string,
-
 		{
 			Accessor: StatusbarAccessor;
 
 			Timer?: Timer;
 		}
-
 	>();
 
 	/** Resolve the message id from the Mountain or Vine payload shape. */

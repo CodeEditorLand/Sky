@@ -6,7 +6,6 @@
 
 /** Record one `land:<Tag>:<Suffix>` performance mark, ignoring failures. */
 export default (Tag: string, Suffix: string): void => {
-
 	try {
 		performance.mark(`land:${Tag}:${Suffix}`);
 	} catch {

@@ -43,6 +43,8 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
+import { MainThreadMethodRows as ProtocolObjects } from "../../Cocoon/Source/Protocol/Generated/MainThreadProtocol.js";
+
 import {
 	DecodeBridgeEnvelope,
 	DecodeSkyProviderHandle,
@@ -64,8 +66,6 @@ import {
 	SkyTestingAdapter,
 	SkyWebViewAdapter,
 } from "../Source/Generated/Bridge/SkyBridgeAdapters.js";
-
-import { MainThreadMethodRows as ProtocolObjects } from "../../Cocoon/Source/Protocol/Generated/MainThreadProtocol.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -146,7 +146,6 @@ const ShapeRows = (Shape: string): any[] =>
 	Object.values(ProtocolObjects).filter((Row) => Row.Shape === Shape);
 
 const IsRegistration = (Method: string): boolean => {
-
 	const Bare = Method.replace(/^\$/, "").toLowerCase();
 
 	return Bare.startsWith("register") || Bare.startsWith("unregister");
@@ -494,9 +493,7 @@ describe("Sky bridge adapter generation", () => {
 			}
 		} finally {
 			if (Original === undefined)
-
 				delete Global.__LAND_EXTHOST_NATIVE_RPC__;
-
 			else Global.__LAND_EXTHOST_NATIVE_RPC__ = Original;
 		}
 	});

@@ -73,7 +73,6 @@ const TreeItemOf = fs.readFileSync(
 );
 
 const BuildTree = (): any => {
-
 	const TreeView: any = {
 		expand: vi.fn(async () => undefined),
 

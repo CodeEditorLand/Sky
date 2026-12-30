@@ -71,7 +71,6 @@ const TDD_NAMES = [
 
 /** The upstream layer of a module id: common | browser | node | electron | unknown. */
 export function layerOf(moduleID) {
-
 	const segments = String(moduleID).split("/");
 
 	const index = segments.indexOf("test");
@@ -91,7 +90,6 @@ export function layerOf(moduleID) {
 
 /** Validates a module id and returns it without a trailing `.js`. */
 export function normaliseModule(moduleID) {
-
 	if (typeof moduleID !== "string") {
 		throw new TypeError("module must be a string");
 	}
@@ -118,7 +116,6 @@ export function normaliseModule(moduleID) {
 
 /** The base URL the compiled `vs` tree is served from. */
 function defaultBase() {
-
 	try {
 		return new URL("../../", import.meta.url).href;
 	} catch {
@@ -128,7 +125,6 @@ function defaultBase() {
 
 /** The URL a compiled test module is imported from, cache-busted by nonce. */
 export function moduleURL(module, opts = {}) {
-
 	return `${opts.base || defaultBase()}${module}.js?run=${encodeURIComponent(
 		opts.nonce ||
 			`${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
@@ -136,16 +132,13 @@ export function moduleURL(module, opts = {}) {
 }
 
 function now() {
-
 	return typeof performance !== "undefined" &&
 		typeof performance.now === "function"
 		? performance.now()
-
 		: Date.now();
 }
 
 function describeParts(error) {
-
 	if (error instanceof Error) {
 		return {
 			message: error.message,
@@ -169,7 +162,6 @@ function describeParts(error) {
 }
 
 function describe(error) {
-
 	if (error instanceof Error) {
 		return error.stack || `${error.name}: ${error.message}`;
 	}
@@ -182,7 +174,6 @@ function describe(error) {
 }
 
 function restoreTdd(saved) {
-
 	for (const name of TDD_NAMES) {
 		if (saved[name]) {
 			Object.defineProperty(globalThis, name, saved[name]);
@@ -195,7 +186,6 @@ function restoreTdd(saved) {
 const environment = { applied: false, promise: null };
 
 function applyEnvironment(env) {
-
 	const source = env && typeof env === "object" ? env : {};
 
 	globalThis._VSCODE_PRODUCT_JSON =
@@ -220,7 +210,6 @@ function applyEnvironment(env) {
 }
 
 async function fetchJSON(url) {
-
 	try {
 		const response = await fetch(url, { cache: "no-store" });
 
@@ -239,7 +228,6 @@ async function fetchJSON(url) {
  * product code. See the file header for the source order.
  */
 export async function loadHostEnvironment(opts = {}, deps = {}) {
-
 	if (opts.env && typeof opts.env === "object") {
 		applyEnvironment(opts.env);
 
@@ -285,7 +273,6 @@ export async function loadHostEnvironment(opts = {}, deps = {}) {
 let activeCollector = null;
 
 function createCollector(report, opts) {
-
 	const includeTests = Boolean(opts.include_tests ?? opts.includeTests);
 
 	const tests = [];
@@ -309,7 +296,6 @@ function createCollector(report, opts) {
 			title:
 				typeof test.fullTitle === "function"
 					? test.fullTitle()
-
 					: String(test.title ?? ""),
 		};
 
@@ -343,7 +329,6 @@ function createCollector(report, opts) {
 			const fullTitle =
 				runnable && typeof runnable.fullTitle === "function"
 					? runnable.fullTitle()
-
 					: String((runnable && runnable.title) ?? "unknown");
 
 			const parent = runnable && runnable.parent;
@@ -351,7 +336,6 @@ function createCollector(report, opts) {
 			const suiteTitle =
 				parent && typeof parent.fullTitle === "function"
 					? parent.fullTitle()
-
 					: "";
 
 			if (!isHook && passedTests.has(runnable)) {
@@ -415,7 +399,6 @@ function createCollector(report, opts) {
  * synchronously inside `mocha.run`, before any test event fires.
  */
 function LandReporter(runner) {
-
 	const collector = activeCollector;
 
 	if (!collector) {
@@ -430,7 +413,6 @@ function LandReporter(runner) {
 }
 
 function countTests(suite) {
-
 	let count = Array.isArray(suite.tests) ? suite.tests.length : 0;
 
 	for (const child of suite.suites ?? []) {
@@ -445,7 +427,6 @@ function countTests(suite) {
  * report. Never rejects for a failing test or a load error.
  */
 export async function run(moduleID, opts = {}, deps = {}) {
-
 	const started = now();
 
 	const report = {
@@ -731,6 +712,5 @@ export async function run(moduleID, opts = {}, deps = {}) {
 }
 
 if (typeof globalThis !== "undefined") {
-
 	globalThis.__LAND_TEST_RUN__ = (moduleID, opts) => run(moduleID, opts);
 }

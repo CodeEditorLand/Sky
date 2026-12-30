@@ -36,7 +36,6 @@ const Root = "C:/App/Static/extensions";
 
 /** Build a recording theme registry whose `onThemes` mirrors the real one. */
 const CreateRegistry = () => {
-
 	return {
 		extensionThemes: [] as any[],
 
@@ -98,7 +97,6 @@ const CreateFileService = (Files: Record<string, string>) => ({
  * file service carries no readable manifest content.
  */
 const Sentinel: Record<string, string> = {
-
 	"theme-seti/package.json": "{}",
 };
 
@@ -118,7 +116,6 @@ const CreateServices = (
 
 	Options: { ExistingFileExtensionId?: string } = {},
 ) => {
-
 	const FileRegistry = CreateRegistry();
 
 	const ProductRegistry = CreateRegistry();

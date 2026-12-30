@@ -52,7 +52,6 @@ const DispatchDecorationBatch = (
 
 	Payload: { batch?: unknown[] } | unknown,
 ): void => {
-
 	const Maybe = (Payload as { batch?: unknown[] } | undefined)?.batch;
 
 	if (Array.isArray(Maybe)) {
@@ -70,7 +69,6 @@ const DispatchDecorationBatch = (
 export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;
 }): Promise<void> => {
-
 	const { Register } = Dependencies;
 
 	/**
@@ -364,7 +362,6 @@ export default async (Dependencies: {
 				Payload &&
 				typeof Payload === "object" &&
 				Object.prototype.hasOwnProperty.call(Payload, "resources")
-
 					? Payload.resources
 					: (Payload?.uris ??
 						Payload?.URIs ??
@@ -430,7 +427,6 @@ export default async (Dependencies: {
 
 			// Batch may carry many decoration registrations in one tick.
 			const Entries: any[] = Array.isArray(Payload?.batch)
-
 				? Payload.batch
 				: [Payload];
 
@@ -475,7 +471,6 @@ export default async (Dependencies: {
 			}
 
 			const Entries: any[] = Array.isArray(Payload?.batch)
-
 				? Payload.batch
 				: [Payload];
 

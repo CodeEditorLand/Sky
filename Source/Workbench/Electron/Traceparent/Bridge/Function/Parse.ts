@@ -10,7 +10,6 @@ import Version from "../Value/Version.js";
 
 /** Parse a traceparent header; returns `undefined` for any shape other than `00-<32 hex>-<16 hex>-<flags>`. */
 export default (Header: string): TraceContext | undefined => {
-
 	const Parts = Header.split("-");
 
 	if (Parts.length !== 4) return undefined;

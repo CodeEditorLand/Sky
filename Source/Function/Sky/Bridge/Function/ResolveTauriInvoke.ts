@@ -13,7 +13,6 @@ import type RendererBridgeInvoke from "../Type/RendererBridgeInvoke.js";
  * (`Polyfill/Tauri.ts`), or `undefined` outside Tauri.
  */
 export default (): RendererBridgeInvoke | undefined => {
-
 	try {
 		const Invoke = TauriInvoke();
 

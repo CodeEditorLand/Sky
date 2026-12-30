@@ -80,6 +80,14 @@ describe("Services registry split layout", () => {
 		for (const Row of ServicesTable.CelServiceRegistry) {
 			expect(Row.Key in ServicesRegistry.CelServiceKey).toBe(true);
 		}
+
+		for (const Key of Object.values(ServicesRegistry.CelServiceKey)) {
+			expect(ServicesTable.LookupCelService(Key)).toEqual(
+				ServicesTable.CelServiceRegistry.find(
+					(Each) => Each.Key === Key,
+				),
+			);
+		}
 	});
 
 	it("imports only the compact registry from startup entries", () => {

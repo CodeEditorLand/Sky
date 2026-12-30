@@ -12,6 +12,5 @@ import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentReg
  * `Pack`/`Boot`/`Bundle`, authoritative for the workbench entry.
  */
 export default (Env: NodeJS.ProcessEnv = ReadEnvironment()): boolean => {
-
 	return (Env["LAND_REST_BUNDLE_MANIFEST"] ?? "").trim().length > 0;
 };

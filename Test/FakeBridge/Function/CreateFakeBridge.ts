@@ -8,7 +8,6 @@ import type FakeBridge from "../Interface/FakeBridge.js";
 
 /** Build a fake bridge whose `Register` captures handlers per channel. */
 export default (): FakeBridge => {
-
 	const Channels = new Map<string, (Payload: any) => unknown>();
 
 	const Order: string[] = [];

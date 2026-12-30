@@ -886,7 +886,6 @@ pnpm run type-check
 | `@playform/build`        | `0.3.6`  | Build pipeline integration                                                             |
 | `@playform/compress`     | `0.2.6`  | Post-build HTML/CSS/JS compression                                                     |
 | `@playform/inline`       | `0.1.4`  | Inline critical assets                                                                 |
-| `@astrojs/compiler-rs`   | `0.6.0`  | Rust Astro compiler (dev)                                                              |
 | `@astrojs/ts-plugin`     | `1.11.1` | Astro TypeScript plugin (dev)                                                          |
 
 ---

@@ -6,7 +6,6 @@
 
 /** Build URI-shaped objects with the workbench `URI` methods the bridge calls. */
 export default () => {
-
 	const Build = (Components: any): any => {
 		const Scheme = Components?.scheme ?? "file";
 

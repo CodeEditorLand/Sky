@@ -14,7 +14,6 @@ import type CelTreeViewDescriptor from "../Interface/CelTreeViewDescriptor.js";
  * children are not fetched; reveal/selection of an unloaded item is a no-op.
  */
 export default (TreeView: CelTreeViewDescriptor, Handle: string): any => {
-
 	if (!Handle) return undefined;
 
 	const Seen = new Set<unknown>();

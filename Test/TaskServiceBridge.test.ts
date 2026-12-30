@@ -60,7 +60,6 @@ import {
 } from "./FakeBridge.js";
 
 const CreateFakeTaskService = () => {
-
 	const ReconnectEvents: number[] = [];
 
 	const Listeners: Array<(Event: any) => void> = [];
@@ -105,7 +104,6 @@ const CreateFakeTaskService = () => {
 };
 
 const CreateFakeTask = () => {
-
 	const Folder: any = {
 		index: 0,
 
@@ -218,7 +216,6 @@ const MakeTaskEvent = (
 });
 
 const CreateFakeTerminalService = () => {
-
 	return {
 		createTerminal: vi.fn(async (Options: any) => Options),
 
@@ -350,9 +347,7 @@ describe("InstallTaskService bootstrap", () => {
 			expect(TaskService.registerTaskSystem).toHaveBeenCalledTimes(1);
 		} finally {
 			if (Original === undefined)
-
 				delete Global.__LAND_EXTHOST_NATIVE_RPC__;
-
 			else Global.__LAND_EXTHOST_NATIVE_RPC__ = Original;
 		}
 	});

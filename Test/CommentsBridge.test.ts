@@ -68,7 +68,6 @@ const DispatchMatch = Read(
 );
 
 const BuildInstall = async () => {
-
 	const { Dispatched, Window } = InstallFakeDOM();
 
 	const Snapshot = {

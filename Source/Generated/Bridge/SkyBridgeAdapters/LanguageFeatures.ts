@@ -50,633 +50,244 @@ export interface SkyLanguageFeatureProviderRow {
 	readonly Parameters: readonly SkyBridgeParameter[];
 }
 
-export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProviderRow[] = [
-	{
-		"RegistryKey": "hoverProvider",
-		"Provide": "language:provideHover",
-		"UpstreamRegister": "$registerHoverProvider",
-		"Wire": "registerHoverProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "completionProvider",
-		"Provide": "language:provideCompletions",
-		"UpstreamRegister": "$registerCompletionsProvider",
-		"Wire": "registerCompletionsProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "triggerCharacters", "Type": "string[]", "Optional": false, "Rest": false },
-			{ "Name": "supportsResolveDetails", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "extensionId", "Type": "ExtensionIdentifier", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "definitionProvider",
-		"Provide": "language:provideDefinition",
-		"UpstreamRegister": "$registerDefinitionSupport",
-		"Wire": "registerDefinitionSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "typeDefinitionProvider",
-		"Provide": "language:provideTypeDefinition",
-		"UpstreamRegister": "$registerTypeDefinitionSupport",
-		"Wire": "registerTypeDefinitionSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "declarationProvider",
-		"Provide": "language:provideDeclaration",
-		"UpstreamRegister": "$registerDeclarationSupport",
-		"Wire": "registerDeclarationSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "implementationProvider",
-		"Provide": "language:provideImplementation",
-		"UpstreamRegister": "$registerImplementationSupport",
-		"Wire": "registerImplementationSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "referenceProvider",
-		"Provide": "language:provideReferences",
-		"UpstreamRegister": "$registerReferenceSupport",
-		"Wire": "registerReferenceSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "documentSymbolProvider",
-		"Provide": "language:provideDocumentSymbols",
-		"UpstreamRegister": "$registerDocumentSymbolProvider",
-		"Wire": "registerDocumentSymbolProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "label", "Type": "string", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "codeActionProvider",
-		"Provide": "language:provideCodeActions",
-		"UpstreamRegister": "$registerCodeActionSupport",
-		"Wire": "registerCodeActionSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "metadata", "Type": "ICodeActionProviderMetadataDto", "Optional": false, "Rest": false },
-			{ "Name": "displayName", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "extensionID", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "supportsResolve", "Type": "boolean", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "codeLensProvider",
-		"Provide": "language:provideCodeLenses",
-		"UpstreamRegister": "$registerCodeLensSupport",
-		"Wire": "registerCodeLensSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "eventHandle", "Type": "number | undefined", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "documentFormattingEditProvider",
-		"Provide": "language:provideDocumentFormattingEdits",
-		"UpstreamRegister": "$registerDocumentFormattingSupport",
-		"Wire": "registerDocumentFormattingSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "extensionId", "Type": "ExtensionIdentifier", "Optional": false, "Rest": false },
-			{ "Name": "displayName", "Type": "string", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "documentRangeFormattingEditProvider",
-		"Provide": "language:provideDocumentRangeFormattingEdits",
-		"UpstreamRegister": "$registerRangeFormattingSupport",
-		"Wire": "registerRangeFormattingSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "extensionId", "Type": "ExtensionIdentifier", "Optional": false, "Rest": false },
-			{ "Name": "displayName", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "supportRanges", "Type": "boolean", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "onTypeFormattingEditProvider",
-		"Provide": "language:provideOnTypeFormattingEdits",
-		"UpstreamRegister": "$registerOnTypeFormattingSupport",
-		"Wire": "registerOnTypeFormattingSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "autoFormatTriggerCharacters", "Type": "string[]", "Optional": false, "Rest": false },
-			{ "Name": "extensionId", "Type": "ExtensionIdentifier", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "renameProvider",
-		"Provide": "language:provideRenameEdits",
-		"UpstreamRegister": "$registerRenameSupport",
-		"Wire": "registerRenameSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "supportsResolveInitialValues", "Type": "boolean", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "inlayHintsProvider",
-		"Provide": "language:provideInlayHints",
-		"UpstreamRegister": "$registerInlayHintsProvider",
-		"Wire": "registerInlayHintsProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "supportsResolve", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "eventHandle", "Type": "number | undefined", "Optional": false, "Rest": false },
-			{ "Name": "displayName", "Type": "string | undefined", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "foldingRangeProvider",
-		"Provide": "language:provideFoldingRanges",
-		"UpstreamRegister": "$registerFoldingRangeProvider",
-		"Wire": "registerFoldingRangeProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "extensionId", "Type": "ExtensionIdentifier", "Optional": false, "Rest": false },
-			{ "Name": "eventHandle", "Type": "number | undefined", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "documentSemanticTokensProvider",
-		"Provide": "language:provideSemanticTokens",
-		"UpstreamRegister": "$registerDocumentSemanticTokensProvider",
-		"Wire": "registerDocumentSemanticTokensProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "legend", "Type": "languages.SemanticTokensLegend", "Optional": false, "Rest": false },
-			{ "Name": "eventHandle", "Type": "number | undefined", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "documentRangeSemanticTokensProvider",
-		"Provide": "language:provideDocumentRangeSemanticTokens",
-		"UpstreamRegister": "$registerDocumentRangeSemanticTokensProvider",
-		"Wire": "registerDocumentRangeSemanticTokensProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "legend", "Type": "languages.SemanticTokensLegend", "Optional": false, "Rest": false },
-			{ "Name": "eventHandle", "Type": "number | undefined", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "signatureHelpProvider",
-		"Provide": "language:provideSignatureHelp",
-		"UpstreamRegister": "$registerSignatureHelpProvider",
-		"Wire": "registerSignatureHelpProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "metadata", "Type": "ISignatureHelpProviderMetadataDto", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "selectionRangeProvider",
-		"Provide": "language:provideSelectionRanges",
-		"UpstreamRegister": "$registerSelectionRangeProvider",
-		"Wire": "registerSelectionRangeProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "linkedEditingRangeProvider",
-		"Provide": "language:provideLinkedEditingRanges",
-		"UpstreamRegister": "$registerLinkedEditingRangeProvider",
-		"Wire": "registerLinkedEditingRangeProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "documentHighlightProvider",
-		"Provide": "language:provideDocumentHighlights",
-		"UpstreamRegister": "$registerDocumentHighlightProvider",
-		"Wire": "registerDocumentHighlightProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "multiDocumentHighlightProvider",
-		"Provide": "language:provideMultiDocumentHighlights",
-		"UpstreamRegister": "$registerMultiDocumentHighlightProvider",
-		"Wire": "registerMultiDocumentHighlightProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "linkProvider",
-		"Provide": "language:provideDocumentLinks",
-		"UpstreamRegister": "$registerDocumentLinkProvider",
-		"Wire": "registerDocumentLinkProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "supportsResolve", "Type": "boolean", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "colorProvider",
-		"Provide": "language:provideDocumentColors",
-		"UpstreamRegister": "$registerDocumentColorProvider",
-		"Wire": "registerDocumentColorProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "documentDropEditProvider",
-		"Provide": "language:provideDocumentOnDropEdits",
-		"UpstreamRegister": "$registerDocumentOnDropEditProvider",
-		"Wire": "registerDocumentOnDropEditProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "metadata", "Type": "IDocumentDropEditProviderMetadata", "Optional": true, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "documentPasteEditProvider",
-		"Provide": "language:providePasteEdits",
-		"UpstreamRegister": "$registerPasteEditProvider",
-		"Wire": "registerPasteEditProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "metadata", "Type": "IPasteEditProviderMetadataDto", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "inlineValuesProvider",
-		"Provide": "language:provideInlineValues",
-		"UpstreamRegister": "$registerInlineValuesProvider",
-		"Wire": "registerInlineValuesProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "eventHandle", "Type": "number | undefined", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "evaluatableExpressionProvider",
-		"Provide": "language:provideEvaluatableExpression",
-		"UpstreamRegister": "$registerEvaluatableExpressionProvider",
-		"Wire": "registerEvaluatableExpressionProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "newSymbolNamesProvider",
-		"Provide": "language:provideNewSymbolNames",
-		"UpstreamRegister": "$registerNewSymbolNamesProvider",
-		"Wire": "registerNewSymbolNamesProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "structuralDiffProvider",
-		"Provide": "language:provideStructuralDiff",
-		"UpstreamRegister": "$registerStructuralDiffProvider",
-		"Wire": "registerStructuralDiffProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "callHierarchyProvider",
-		"Provide": "language:prepareCallHierarchy",
-		"UpstreamRegister": "$registerCallHierarchyProvider",
-		"Wire": "registerCallHierarchyProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		]
-	},
-	{
-		"RegistryKey": "typeHierarchyProvider",
-		"Provide": "language:prepareTypeHierarchy",
-		"UpstreamRegister": "$registerTypeHierarchyProvider",
-		"Wire": "registerTypeHierarchyProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		]
-	}
+const SkyLanguageFeatureStrings: readonly string[] = [
+	"",
+	"hoverProvider",
+	"language:provideHover",
+	"$registerHoverProvider",
+	"registerHoverProvider",
+	"StockRenderer",
+	"NativeExtensionHostRPC",
+	"Stock",
+	"ExtHost",
+	"handle",
+	"number",
+	"selector",
+	"IDocumentFilterDto[]",
+	"completionProvider",
+	"language:provideCompletions",
+	"$registerCompletionsProvider",
+	"registerCompletionsProvider",
+	"triggerCharacters",
+	"string[]",
+	"supportsResolveDetails",
+	"boolean",
+	"extensionId",
+	"ExtensionIdentifier",
+	"definitionProvider",
+	"language:provideDefinition",
+	"$registerDefinitionSupport",
+	"registerDefinitionSupport",
+	"typeDefinitionProvider",
+	"language:provideTypeDefinition",
+	"$registerTypeDefinitionSupport",
+	"registerTypeDefinitionSupport",
+	"declarationProvider",
+	"language:provideDeclaration",
+	"$registerDeclarationSupport",
+	"registerDeclarationSupport",
+	"implementationProvider",
+	"language:provideImplementation",
+	"$registerImplementationSupport",
+	"registerImplementationSupport",
+	"referenceProvider",
+	"language:provideReferences",
+	"$registerReferenceSupport",
+	"registerReferenceSupport",
+	"documentSymbolProvider",
+	"language:provideDocumentSymbols",
+	"$registerDocumentSymbolProvider",
+	"registerDocumentSymbolProvider",
+	"label",
+	"string",
+	"codeActionProvider",
+	"language:provideCodeActions",
+	"$registerCodeActionSupport",
+	"registerCodeActionSupport",
+	"metadata",
+	"ICodeActionProviderMetadataDto",
+	"displayName",
+	"extensionID",
+	"supportsResolve",
+	"codeLensProvider",
+	"language:provideCodeLenses",
+	"$registerCodeLensSupport",
+	"registerCodeLensSupport",
+	"eventHandle",
+	"number | undefined",
+	"documentFormattingEditProvider",
+	"language:provideDocumentFormattingEdits",
+	"$registerDocumentFormattingSupport",
+	"registerDocumentFormattingSupport",
+	"documentRangeFormattingEditProvider",
+	"language:provideDocumentRangeFormattingEdits",
+	"$registerRangeFormattingSupport",
+	"registerRangeFormattingSupport",
+	"supportRanges",
+	"onTypeFormattingEditProvider",
+	"language:provideOnTypeFormattingEdits",
+	"$registerOnTypeFormattingSupport",
+	"registerOnTypeFormattingSupport",
+	"autoFormatTriggerCharacters",
+	"renameProvider",
+	"language:provideRenameEdits",
+	"$registerRenameSupport",
+	"registerRenameSupport",
+	"supportsResolveInitialValues",
+	"inlayHintsProvider",
+	"language:provideInlayHints",
+	"$registerInlayHintsProvider",
+	"registerInlayHintsProvider",
+	"string | undefined",
+	"foldingRangeProvider",
+	"language:provideFoldingRanges",
+	"$registerFoldingRangeProvider",
+	"registerFoldingRangeProvider",
+	"documentSemanticTokensProvider",
+	"language:provideSemanticTokens",
+	"$registerDocumentSemanticTokensProvider",
+	"registerDocumentSemanticTokensProvider",
+	"legend",
+	"languages.SemanticTokensLegend",
+	"documentRangeSemanticTokensProvider",
+	"language:provideDocumentRangeSemanticTokens",
+	"$registerDocumentRangeSemanticTokensProvider",
+	"registerDocumentRangeSemanticTokensProvider",
+	"signatureHelpProvider",
+	"language:provideSignatureHelp",
+	"$registerSignatureHelpProvider",
+	"registerSignatureHelpProvider",
+	"ISignatureHelpProviderMetadataDto",
+	"selectionRangeProvider",
+	"language:provideSelectionRanges",
+	"$registerSelectionRangeProvider",
+	"registerSelectionRangeProvider",
+	"linkedEditingRangeProvider",
+	"language:provideLinkedEditingRanges",
+	"$registerLinkedEditingRangeProvider",
+	"registerLinkedEditingRangeProvider",
+	"documentHighlightProvider",
+	"language:provideDocumentHighlights",
+	"$registerDocumentHighlightProvider",
+	"registerDocumentHighlightProvider",
+	"multiDocumentHighlightProvider",
+	"language:provideMultiDocumentHighlights",
+	"$registerMultiDocumentHighlightProvider",
+	"registerMultiDocumentHighlightProvider",
+	"linkProvider",
+	"language:provideDocumentLinks",
+	"$registerDocumentLinkProvider",
+	"registerDocumentLinkProvider",
+	"colorProvider",
+	"language:provideDocumentColors",
+	"$registerDocumentColorProvider",
+	"registerDocumentColorProvider",
+	"documentDropEditProvider",
+	"language:provideDocumentOnDropEdits",
+	"$registerDocumentOnDropEditProvider",
+	"registerDocumentOnDropEditProvider",
+	"IDocumentDropEditProviderMetadata",
+	"documentPasteEditProvider",
+	"language:providePasteEdits",
+	"$registerPasteEditProvider",
+	"registerPasteEditProvider",
+	"IPasteEditProviderMetadataDto",
+	"inlineValuesProvider",
+	"language:provideInlineValues",
+	"$registerInlineValuesProvider",
+	"registerInlineValuesProvider",
+	"evaluatableExpressionProvider",
+	"language:provideEvaluatableExpression",
+	"$registerEvaluatableExpressionProvider",
+	"registerEvaluatableExpressionProvider",
+	"newSymbolNamesProvider",
+	"language:provideNewSymbolNames",
+	"$registerNewSymbolNamesProvider",
+	"registerNewSymbolNamesProvider",
+	"structuralDiffProvider",
+	"language:provideStructuralDiff",
+	"$registerStructuralDiffProvider",
+	"registerStructuralDiffProvider",
+	"callHierarchyProvider",
+	"language:prepareCallHierarchy",
+	"$registerCallHierarchyProvider",
+	"registerCallHierarchyProvider",
+	"typeHierarchyProvider",
+	"language:prepareTypeHierarchy",
+	"$registerTypeHierarchyProvider",
+	"registerTypeHierarchyProvider",
 ];
+
+type SkyLanguageFeatureProviderRowValues = readonly [
+	RegistryKey: number,
+	Provide: number,
+	UpstreamRegister: number,
+	Wire: number,
+	Owner: number,
+	RawRelay: 0 | 1,
+	MountainForward: 0 | 1,
+	Guard: readonly [Condition: number, YieldTo: number] | null,
+	Origin: number,
+	Parameters: readonly (readonly [Name: number, Type: number, Optional: 0 | 1, Rest: 0 | 1])[],
+];
+
+const SkyLanguageFeatureProviderRowValues: readonly SkyLanguageFeatureProviderRowValues[] = [
+	[1, 2, 3, 4, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0]]],
+	[13, 14, 15, 16, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0], [17, 18, 0, 0], [19, 20, 0, 0], [21, 22, 0, 0]]],
+	[23, 24, 25, 26, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0]]],
+	[27, 28, 29, 30, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0]]],
+	[31, 32, 33, 34, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0]]],
+	[35, 36, 37, 38, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0]]],
+	[39, 40, 41, 42, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0]]],
+	[43, 44, 45, 46, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0], [47, 48, 0, 0]]],
+	[49, 50, 51, 52, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0], [53, 54, 0, 0], [55, 48, 0, 0], [56, 48, 0, 0], [57, 20, 0, 0]]],
+	[58, 59, 60, 61, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0], [62, 63, 0, 0]]],
+	[64, 65, 66, 67, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0], [21, 22, 0, 0], [55, 48, 0, 0]]],
+	[68, 69, 70, 71, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0], [21, 22, 0, 0], [55, 48, 0, 0], [72, 20, 0, 0]]],
+	[73, 74, 75, 76, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0], [77, 18, 0, 0], [21, 22, 0, 0]]],
+	[78, 79, 80, 81, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0], [82, 20, 0, 0]]],
+	[83, 84, 85, 86, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0], [57, 20, 0, 0], [62, 63, 0, 0], [55, 87, 0, 0]]],
+	[88, 89, 90, 91, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0], [21, 22, 0, 0], [62, 63, 0, 0]]],
+	[92, 93, 94, 95, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0], [96, 97, 0, 0], [62, 63, 0, 0]]],
+	[98, 99, 100, 101, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0], [96, 97, 0, 0], [62, 63, 0, 0]]],
+	[102, 103, 104, 105, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0], [53, 106, 0, 0]]],
+	[107, 108, 109, 110, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0]]],
+	[111, 112, 113, 114, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0]]],
+	[115, 116, 117, 118, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0]]],
+	[119, 120, 121, 122, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0]]],
+	[123, 124, 125, 126, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0], [57, 20, 0, 0]]],
+	[127, 128, 129, 130, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0]]],
+	[131, 132, 133, 134, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0], [53, 135, 1, 0]]],
+	[136, 137, 138, 139, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0], [53, 140, 0, 0]]],
+	[141, 142, 143, 144, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0], [62, 63, 0, 0]]],
+	[145, 146, 147, 148, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0]]],
+	[149, 150, 151, 152, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0]]],
+	[153, 154, 155, 156, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0]]],
+	[157, 158, 159, 160, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0]]],
+	[161, 162, 163, 164, 5, 1, 0, [6, 7], 8, [[9, 10, 0, 0], [11, 12, 0, 0]]],
+];
+
+const DecodeSkyLanguageFeatureProviderRow = (Values: SkyLanguageFeatureProviderRowValues): SkyLanguageFeatureProviderRow => {
+	const [RegistryKey, Provide, UpstreamRegister, Wire, Owner, RawRelay, MountainForward, Guard, Origin, Parameters] = Values;
+
+	return {
+		RegistryKey: SkyLanguageFeatureStrings[RegistryKey]! as SkyLanguageFeatureRegistryKey,
+		Provide: SkyLanguageFeatureStrings[Provide]!,
+		UpstreamRegister: SkyLanguageFeatureStrings[UpstreamRegister]!,
+		Wire: SkyLanguageFeatureStrings[Wire]!,
+		Owner: SkyLanguageFeatureStrings[Owner]! as SkyBridgeOwner,
+		RawRelay: RawRelay === 1,
+		MountainForward: MountainForward === 1,
+		Guard: Guard === null ? null : {
+			Condition: SkyLanguageFeatureStrings[Guard[0]]! as NonNullable<SkyLanguageFeatureProviderRow["Guard"]>["Condition"],
+			YieldTo: SkyLanguageFeatureStrings[Guard[1]]! as NonNullable<SkyLanguageFeatureProviderRow["Guard"]>["YieldTo"],
+		},
+		Origin: SkyLanguageFeatureStrings[Origin]! as SkyBridgeOrigin,
+		Parameters: Parameters.map(([Name, Type, Optional, Rest]) => ({ Name: SkyLanguageFeatureStrings[Name]!, Type: SkyLanguageFeatureStrings[Type]!, Optional: Optional === 1, Rest: Rest === 1 })),
+	};
+};
+
+export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProviderRow[] = SkyLanguageFeatureProviderRowValues.map(DecodeSkyLanguageFeatureProviderRow);
 
 export const SkyLanguageFeaturesAdapter = {
 	Shape: "MainThreadLanguageFeaturesShape",

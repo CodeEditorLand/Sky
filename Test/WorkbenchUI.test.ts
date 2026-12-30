@@ -31,26 +31,27 @@
  *   invoke, mountain, request, notify), marks
  *   `land:browserproxy:proxy:installed`, loads the workbench bundle, and
  *   probes the proxy after load.
- * - Installer depth: `InstallSearch` fans out one `search:findFiles`
- *   call per include glob per folder, and `InstallEditorAndOutput.OutputHide`
- *   closes the Output view via `IViewsService.closeView("workbench.panel.output")`.
+ * - Installer depth: `InstallEditorAndOutput.OutputHide` closes the Output
+ *   view via `IViewsService.closeView("workbench.panel.output")`. Search is not
+ *   a Sky bridge: Mountain's Rust search host boundary owns `file`-scheme
+ *   file/text search through the Rest `MountainSearchService` provider owner
+ *   gate (`Element/Rest/Configuration/Source/Rewrite/Search/Service.ts`).
  * - `InstallDeadChannelListeners` defers service-dependent calls made before
  *   `__CEL_SERVICES__` is populated through the shared readiness gate and
  *   retries them on `cel:services-ready`.
  * - Installer depth: `InstallEditorOperations` mirrors the five
  *   `sky://editor/inset-*` channels into `cel:editor:inset-*` DOM events and
  *   relays inset messages/dispose plus data-channel and link-presentation
- *   rules to Cocoon; `InstallSearch` registers the bridge
- *   `IAiSettingsSearchService` provider, dispatches `startAISettingsSearch`
- *   and forwards `sky://aiSettingsSearch/result` to `handleSearchResult`.
+ *   rules to Cocoon; AI settings search is not bridged in Sky (stock
+ *   `MainThreadAiSettingsSearch` and `ExtHostAiSettingsSearch` own the
+ *   ext-host flow).
  * - Bridge depth: `InstallComments` registers one bridge comment controller
  *   per Mountain controller through the exposed `ICommentService`
  *   (`Comment`/`CommentService` in `CELExposeAccessor`), feeds snapshots
  *   through `updateComments`, seeds from `__CEL_COMMENTS_SEED__`/
  *   `cel:comments:seed` and forwards the active thread; `InstallEditorOperations`
  *   paints editor inset view zones through the exposed `IWebviewService`
- *   (`Webview`/`WebviewService`); `InstallSearch` forwards AI settings-search
- *   cancellation; `InstallUIRequests` handles `sky://quickpick/hide` and
+ *   (`Webview`/`WebviewService`); `InstallUIRequests` handles `sky://quickpick/hide` and
  *   `sky://input-box/hide` (`hide()` keeps the session, `dispose()` removes it)
  *   with the dead forward-compat alias listeners removed.
  * - Message actions: `ShowMessage` keeps the offered action order, `WindowUI`
@@ -132,8 +133,6 @@ const TasksAndDecorations = Read(
 );
 
 const Tests = Read("Element/Sky/Source/Function/Sky/Bridge/InstallTests.ts");
-
-const Search = Read("Element/Sky/Source/Function/Sky/Bridge/InstallSearch.ts");
 
 const EditorAndOutput = Read(
 	"Element/Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput.ts",
@@ -448,17 +447,7 @@ describe("Sky workbench UI wiring", () => {
 		expect(WorkbenchSource).toContain("TelemetryAttributes.Available");
 	});
 
-	it("installer depth covers multi-glob search and OutputHide", () => {
-		for (const Token of [
-			"search:findFiles",
-
-			"IncludePatterns",
-
-			"Globs.map",
-		]) {
-			expect(Search, Token).toContain(Token);
-		}
-
+	it("installer depth covers OutputHide", () => {
 		for (const Token of [
 			"OutputHide",
 
@@ -488,7 +477,7 @@ describe("Sky workbench UI wiring", () => {
 		}
 	});
 
-	it("installer depth covers insets, data channels and AI settings search", () => {
+	it("installer depth covers insets and data channels", () => {
 		for (const Channel of [
 			"sky://editor/inset-created",
 
@@ -525,29 +514,6 @@ describe("Sky workbench UI wiring", () => {
 			expect(EditorOperations, Token).toContain(Token);
 		}
 
-		for (const Channel of [
-			"sky://aiSettingsSearch/providerRegistered",
-
-			"sky://aiSettingsSearch/providerUnregistered",
-
-			"sky://aiSettingsSearch/result",
-
-			"sky://aiSettingsSearch/started",
-		]) {
-			expect(Search, Channel).toContain(`"${Channel}"`);
-		}
-
-		for (const Token of [
-			"registerSettingsSearchProvider",
-
-			"startAISettingsSearch",
-
-			"handleSearchResult",
-
-			"cel:ai-settings:started",
-		]) {
-			expect(Search, Token).toContain(Token);
-		}
 	});
 
 	it("comments viewlet is exposed, seeded and forwards the active thread", () => {
@@ -615,24 +581,6 @@ describe("Sky workbench UI wiring", () => {
 			"ExtHostEditorInsets$onDidReceiveMessage",
 		]) {
 			expect(EditorOperations, Token).toContain(Token);
-		}
-	});
-
-	it("AI settings search forwards cancellation", () => {
-		for (const Token of [
-			"isCancellationRequested",
-
-			"onCancellationRequested",
-
-			"cancel: true",
-
-			"searchID: SearchID",
-
-			"startAISettingsSearch",
-
-			"DispatchCancel",
-		]) {
-			expect(Search, Token).toContain(Token);
 		}
 	});
 

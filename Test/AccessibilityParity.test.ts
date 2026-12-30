@@ -1,13 +1,17 @@
 /**
- * # Sky/Test/AccessibilityParity.test.ts: unit contract for the Land-owned accessibility shim.
+ * # Sky/Test/AccessibilityParity.test.ts: unit contract for the renderer-local accessibility gap filler.
  *
  * @module Test/AccessibilityParity
  *
  * ## Contract
  *
  * - `PatchProgressBar` moves `role="progressbar"` from the outer track to the
- *   inner bar, adds the accessible name, preserves upstream ARIA values and
- *   mirrors the tooltip into `aria-valuetext`.
+ *   inner bar, preserves upstream ARIA values and mirrors the tooltip into
+ *   `aria-valuetext`.
+ * - The accessible name is derived from stock-localized DOM text:
+ *   `ResolveProgressAccessibleName` reads the walkthrough category title
+ *   (`h3.category-title`) first, falls back to the localized progress tooltip
+ *   (`title`), and never fabricates a hardcoded English label.
  * - `WrapListItems` wraps non-`li` children in `li` and leaves existing `li`
  *   children (start/recent lists) untouched.
  * - `StripTabActionTabIndex` removes `tabindex` from tab-action descendants at
@@ -30,6 +34,7 @@ import {
 	FocusTabAction,
 	HandleAccessibilityKeyDown,
 	PatchProgressBar,
+	ResolveProgressAccessibleName,
 	StripTabActionTabIndex,
 	WrapListItems,
 } from "../Source/Function/Sky/Bridge/InstallAccessibility.js";
@@ -42,6 +47,8 @@ type FakeElement = {
 	children: FakeElement[];
 
 	parentElement: FakeElement | null;
+
+	textContent?: string;
 
 	classList: { contains: (name: string) => boolean };
 
@@ -75,6 +82,8 @@ const CreateElement = (
 		attributes?: Record<string, string>;
 
 		focus?: () => void;
+
+		textContent?: string;
 	} = {},
 ): FakeElement => {
 	const Attributes = new Map<string, string>(
@@ -128,13 +137,25 @@ const CreateElement = (
 		},
 
 		tagName: options.tagName ?? "DIV",
+
+		textContent: options.textContent,
 	};
 
 	return Element;
 };
 
 describe("AccessibilityParity", () => {
-	it("moves progressbar semantics onto the inner bar and mirrors the tooltip", () => {
+	it("moves progressbar semantics onto the inner bar and derives the name from the localized category title", () => {
+		const Title = CreateElement({
+			tagName: "H3",
+			textContent: "Get Started with VS Code",
+		});
+
+		const Category = CreateElement({ classes: ["getting-started-category"] });
+
+		Category.querySelector = (selector) =>
+			selector === ".category-title" ? Title : null;
+
 		const Inner = CreateElement({
 			attributes: {
 				"aria-valuemax": "5",
@@ -156,7 +177,11 @@ describe("AccessibilityParity", () => {
 		Outer.closest = () => Outer;
 
 		Inner.closest = (selector) =>
-			selector === ".progress-bar-outer" ? Outer : null;
+			selector === ".progress-bar-outer"
+				? Outer
+				: selector === ".getting-started-category"
+					? Category
+					: null;
 
 		PatchProgressBar(Outer as unknown as HTMLElement);
 
@@ -164,7 +189,9 @@ describe("AccessibilityParity", () => {
 
 		expect(Inner.getAttribute("role")).toBe("progressbar");
 
-		expect(Inner.getAttribute("aria-label")).toBe("Walkthrough progress");
+		expect(Inner.getAttribute("aria-label")).toBe(
+			"Get Started with VS Code",
+		);
 
 		expect(Inner.getAttribute("aria-valuemin")).toBe("0");
 
@@ -179,9 +206,32 @@ describe("AccessibilityParity", () => {
 		// Idempotent: a later observer pass does not overwrite the name or values.
 		PatchProgressBar(Inner as unknown as HTMLElement);
 
-		expect(Inner.getAttribute("aria-label")).toBe("Walkthrough progress");
+		expect(Inner.getAttribute("aria-label")).toBe(
+			"Get Started with VS Code",
+		);
 
 		expect(Inner.getAttribute("aria-valuenow")).toBe("1");
+	});
+
+	it("falls back to the localized progress tooltip and never hardcodes an English label", () => {
+		const Inner = CreateElement({
+			attributes: { title: "0 of 4 steps complete" },
+			classes: ["progress-bar-inner"],
+		});
+
+		Inner.closest = () => null;
+
+		expect(
+			ResolveProgressAccessibleName(Inner as unknown as HTMLElement),
+		).toBe("0 of 4 steps complete");
+
+		const Bare = CreateElement({ classes: ["progress-bar-inner"] });
+
+		Bare.closest = () => null;
+
+		expect(
+			ResolveProgressAccessibleName(Bare as unknown as HTMLElement),
+		).toBe("");
 	});
 
 	it("fills initial value range when the inner bar has no ARIA values yet", () => {
@@ -207,6 +257,8 @@ describe("AccessibilityParity", () => {
 		expect(Inner.getAttribute("aria-valuemax")).toBe("0");
 
 		expect(Inner.hasAttribute("aria-valuetext")).toBe(false);
+
+		expect(Inner.hasAttribute("aria-label")).toBe(false);
 	});
 
 	it("wraps non-li list children in li and leaves existing li items alone", () => {

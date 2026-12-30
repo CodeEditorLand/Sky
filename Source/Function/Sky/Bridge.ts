@@ -62,13 +62,19 @@ export {
 	type StructuredCoverageReport,
 } from "./Bridge/StructuredError.js";
 
-export { Host_Global, Host_Invoke_Global, Renderer } from "./Bridge/Value.js";
+export {
+	Host_Global,
+	Host_Invoke_Global,
+	Renderer,
+	SecretStorageProviderGlobal,
+} from "./Bridge/Value.js";
 
 export {
 	CreateBrowserBridge,
 	CreategRPCBridge,
 	CreateTauriBridge,
 	InstallHost,
+	InstallSecretStorageProvider,
 	InstallSkyBridge,
 	ResolveHost,
 	SelectBakedRendererBridge,

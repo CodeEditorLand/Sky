@@ -24,4 +24,6 @@ export { default as ResolveHost } from "./Function/ResolveHost.js";
 
 export { default as InstallHost } from "./Function/InstallHost.js";
 
+export { default as InstallSecretStorageProvider } from "./Function/InstallSecretStorageProvider.js";
+
 export { default as InstallSkyBridge } from "./Function/InstallSkyBridge.js";

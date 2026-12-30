@@ -196,6 +196,7 @@ interface CelServicesProbe {
 	Title?: unknown;
 	UndoRedo?: unknown;
 	observableValue?: unknown;
+	WorkingCopy?: Record<string, unknown>;
 }
 /** The subset of `ITextFileService` the Sky bridge calls to save by URI. */
 interface CelTextFileServiceLike {

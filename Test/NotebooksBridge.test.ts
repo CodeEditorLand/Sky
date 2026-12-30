@@ -5,36 +5,41 @@
  *
  * ## Contract
  *
- * - `InstallNotebooks` registers the nine notebook channels (lifecycle,
- *   editor-properties/document-changed and the four kernel channels).
- * - `sky://notebook/document-changed` relays `cel:notebook:document-changed`
- *   and forwards `cocoon:notify`
- *   `ExtHostNotebookDocuments$acceptModelChanged` with
- *   `[uri, { value: { rawEvents, versionId } }, dirty, metadata]`.
- * - `sky://notebook/editor-properties-changed` relays its DOM mirror and
- *   forwards `ExtHostNotebookEditors$acceptEditorPropertiesChanged` plus
- *   `$acceptEditorViewColumns` when a numeric viewColumn is present.
- * - `sky://notebook/kernel-registered` registers a kernel with
- *   `INotebookKernelService.registerKernel`; the kernel's
- *   `executeNotebookCellsRequest`/`cancelNotebookCellExecution` forward
- *   `cocoon:request` `ExtHostNotebookKernels$executeCells`/`$cancelCells`;
- *   `kernel-affinity` calls `updateKernelNotebookAffinity`; `kernel-removed`
- *   disposes the registration; workbench selection is forwarded as
- *   `$acceptNotebookAssociation`.
- * - DOM `cel:notebook:close`/`save`/`kernel-source-actions`/`post-renderer-message`
- *   forward to Mountain's `sky:notebook:closed`, `trySaveNotebook`,
- *   `sky:notebook:provideKernelSourceActions` and
- *   `sky:notebook:postRendererMessage`.
- * - Mountain's `MainThreadNotebooks` emits both notebook document channels
- *   and the four kernel channels; Cocoon's `Reverse` normalizes notebook
- *   change events (cross-package source contract checks; Mountain and Cocoon
- *   are not executed from Sky's test runner).
+ * - `InstallNotebooks` registers only the three live Mountain-origin lifecycle
+ *   channels (`sky://notebook/opened`, `sky://notebook/closed`,
+ *   `sky://notebook/cell-status-bar`); the dead document-changed,
+ *   editor-properties-changed and kernel channels are never registered.
+ * - Under native extension-host RPC (`__LAND_EXTHOST_NATIVE_RPC__ === true`)
+ *   stock `MainThreadNotebook*` owns every ext-host notebook flow: no Cocoon
+ *   notification, no Mountain fallback command and no workbench model forward
+ *   runs, while the DOM mirror and `cel:notebook:bound` still dispatch.
+ * - In the non-native fallback, workbench model edits forward
+ *   `ExtHostNotebookDocuments$acceptModelChanged` with the workbench
+ *   `versionId` passed through unchanged and raw events converted exactly like
+ *   stock `MainThreadNotebookDocuments`: kinds 1, 2, 5, 7, 8 (outputs), 9
+ *   (outputItems), 10 and 12 forward; kind 11 becomes the trailing metadata
+ *   argument; kinds 6, 13 and 100 are skipped. Output bytes are base64
+ *   `valueBytes`.
+ * - Edits made before the listener attached (model bound at `versionId > 0`)
+ *   resynchronize the full cell list on every content event until the ext host
+ *   knows the document, then incremental forwarding resumes.
+ * - Editor selection/visible-range listeners forward
+ *   `ExtHostNotebookEditors$acceptEditorPropertiesChanged` and
+ *   `$acceptEditorViewColumns` only in the fallback; DOM
+ *   `cel:notebook:close`/`kernel-source-actions`/`variables`/
+ *   `post-renderer-message` forward to Mountain's `sky:notebook:*` commands
+ *   only in the fallback, and `cel:notebook:save` never dispatches
+ *   `trySaveNotebook` (stock owns save; the Mountain gate refuses it).
+ * - Mountain's `MainThreadNotebooks` helpers no longer emit the removed
+ *   channels; `NotebookProvider::OpenNotebookDocument` announces
+ *   `addedDocuments` through `ExtHostNotebook$acceptDocumentAndEditorsDelta`;
+ *   Cocoon's `Reverse` still revives kind 8/9 output buffers.
  * - `MUST` fail on any violation; no silent skip.
  *
  * ## Limits
  *
- * - The fake workbench kernel service captures the kernel object; the real
- *   notebook editor and model are not executed.
+ * - The fakes cover the bridge surfaces only; the real workbench notebook
+ *   editor/model and the Mountain runtime are not executed.
  */
 
 import fs from "node:fs";
@@ -43,9 +48,11 @@ import path from "node:path";
 
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import InstallNotebooks from "../Source/Function/Sky/Bridge/InstallNotebooks.js";
+import InstallNotebooks, {
+	ResetNotebooksSession,
+} from "../Source/Function/Sky/Bridge/InstallNotebooks.js";
 
 import {
 	CreateFakeBridge,
@@ -86,9 +93,9 @@ const ReadTree = (Relative: string): string => {
 	const Tree = path.join(LandRoot, Relative);
 
 	if (fs.existsSync(Tree) && fs.statSync(Tree).isDirectory()) {
-		const Walk = (Dir: string): void => {
-			for (const Entry of fs.readdirSync(Dir, { withFileTypes: true })) {
-				const At = path.join(Dir, Entry.name);
+		const Walk = (Directory: string): void => {
+			for (const Entry of fs.readdirSync(Directory, { withFileTypes: true })) {
+				const At = path.join(Directory, Entry.name);
 
 				if (Entry.isDirectory()) {
 					Walk(At);
@@ -110,6 +117,18 @@ const MainThreadNotebooks = ReadTree(
 	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks",
 );
 
+const NotebookProvider = Read(
+	"Element/Mountain/Configuration/Source/Environment/Core/NotebookProvider.rs",
+);
+
+const InstallNotebooksSource = Read(
+	"Element/Sky/Source/Function/Sky/Bridge/InstallNotebooks.ts",
+);
+
+const CommonSkyEvent = Read(
+	"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
+);
+
 const ReverseNotebook = [
 	Read(
 		"Element/Cocoon/Source/Protocol/Reverse/Notebook/Function/NormalizeNotebookChangeEvents.ts",
@@ -126,31 +145,38 @@ const ReverseNotebook = [
 	Read(
 		"Element/Cocoon/Source/Protocol/Reverse/Notebook/Route/NotebookModelChangeRoute.ts",
 	),
-
-	Read(
-		"Element/Cocoon/Source/Protocol/Reverse/Route/Value/ReverseNotifications.ts",
-	),
 ].join("\n");
 
-const NotebookChannels = [
+const LifecycleChannels = [
 	"sky://notebook/opened",
 
 	"sky://notebook/closed",
 
 	"sky://notebook/cell-status-bar",
-
-	"sky://notebook/editor-properties-changed",
-
-	"sky://notebook/document-changed",
-
-	"sky://notebook/kernel-registered",
-
-	"sky://notebook/kernel-updated",
-
-	"sky://notebook/kernel-removed",
-
-	"sky://notebook/kernel-affinity",
 ];
+
+const Global = globalThis as unknown as {
+	__LAND_EXTHOST_NATIVE_RPC__?: unknown;
+};
+
+const OriginalNativeRPC = Global.__LAND_EXTHOST_NATIVE_RPC__;
+
+const SetNativeRPC = (Enabled: boolean): void => {
+	if (Enabled) Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
+	else delete Global.__LAND_EXTHOST_NATIVE_RPC__;
+};
+
+afterEach(() => {
+	ResetNotebooksSession();
+
+	if (OriginalNativeRPC === undefined) {
+		delete Global.__LAND_EXTHOST_NATIVE_RPC__;
+	} else {
+		Global.__LAND_EXTHOST_NATIVE_RPC__ = OriginalNativeRPC;
+	}
+
+	InstallFakeServices(null);
+});
 
 const MethodCalls = (Calls: any[], Method: string): any[] =>
 	Calls.filter(
@@ -164,11 +190,104 @@ const CocoonNotify = (Calls: any[], Method: string): any[] =>
 		(Call) => Call.params?.[0] === Method,
 	);
 
+/** Builds one workbench notebook model fake with content listeners. */
+const CreateModel = (
+	VersionID: number,
+
+	URI = "file:///a.ipynb",
+): {
+	Emit: (Event: any) => void;
+
+	Model: any;
+} => {
+	const Listeners: Array<(Event: any) => void> = [];
+
+	const [Scheme, ...Rest] = URI.split(":");
+
+	const PathText = Rest.join(":");
+
+	const Cell = {
+		cellKind: 2,
+
+		handle: 3,
+
+		internalMetadata: { executionOrder: 1 },
+
+		language: "python",
+
+		metadata: { tags: ["t"] },
+
+		outputs: [],
+
+		textBuffer: {
+			getEOL: () => "\n",
+
+			getLinesContent: () => ["print(1)"],
+		},
+
+		uri: URI,
+	};
+
+	const Model: any = {
+		cells: [Cell],
+
+		metadata: { custom: 1 },
+
+		onDidChangeContent: (Handler: (Event: any) => void) => {
+			Listeners.push(Handler);
+
+			return { dispose: vi.fn() };
+		},
+
+		uri: {
+			authority: "",
+
+			fragment: "",
+
+			path: PathText,
+
+			query: "",
+
+			scheme: Scheme,
+
+			toString: () => URI,
+		},
+
+		versionId: VersionID,
+	};
+
+	return {
+		Emit: (Event: any) => {
+			for (const Listener of [...Listeners]) Listener(Event);
+		},
+
+		Model,
+	};
+};
+
+const URIComponents = (URI = "file:///a.ipynb"): any => {
+	const [Scheme, ...Rest] = URI.split(":");
+
+	return {
+		authority: "",
+
+		fragment: "",
+
+		path: Rest.join(":"),
+
+		query: "",
+
+		scheme: Scheme,
+	};
+};
+
 describe("notebook bridge installer behavior", () => {
-	it("registers the notebook channels and forwards document/editor changes to Cocoon", async () => {
+	it("registers only the live lifecycle channels and mirrors them as DOM events", async () => {
+		SetNativeRPC(false);
+
 		const { Dispatched } = InstallFakeDOM();
 
-		const { Calls } = InstallFakeTauri();
+		InstallFakeTauri();
 
 		InstallFakeServices({ URI: CreateFakeURI() });
 
@@ -176,103 +295,9 @@ describe("notebook bridge installer behavior", () => {
 
 		await InstallNotebooks({ Register: Bridge.Register });
 
-		for (const Channel of NotebookChannels) {
-			expect(Bridge.Channels.has(Channel), Channel).toBe(true);
-		}
+		expect(Array.from(Bridge.Channels.keys())).toEqual(LifecycleChannels);
 
-		const RawEvents = [{ changes: [], kind: 1 }];
-
-		await Bridge.Emit("sky://notebook/document-changed", {
-			dirty: true,
-
-			metadata: { custom: 1 },
-
-			rawEvents: RawEvents,
-
-			uri: "file:///a.ipynb",
-
-			versionId: 2,
-		});
-
-		await Flush();
-
-		const ModelChanged = CocoonNotify(
-			Calls,
-
-			"ExtHostNotebookDocuments$acceptModelChanged",
-		);
-
-		expect(ModelChanged).toHaveLength(1);
-
-		expect(ModelChanged[0].params[1]).toEqual([
-			"file:///a.ipynb",
-
-			{ value: { rawEvents: RawEvents, versionId: 2 } },
-
-			true,
-
-			{ custom: 1 },
-		]);
-
-		expect(
-			Dispatched.some(
-				(Event) =>
-					Event.Target === "document" &&
-					Event.Type === "cel:notebook:document-changed",
-			),
-		).toBe(true);
-
-		await Bridge.Emit("sky://notebook/editor-properties-changed", {
-			editorId: "ed1",
-
-			selections: [
-				{ end: 4, start: 1 },
-				{ end: 8, start: 5 },
-			],
-
-			viewColumn: 2,
-		});
-
-		await Flush();
-
-		const Properties = CocoonNotify(
-			Calls,
-
-			"ExtHostNotebookEditors$acceptEditorPropertiesChanged",
-		);
-
-		expect(Properties).toHaveLength(1);
-
-		expect(Properties[0].params[1]).toEqual([
-			"ed1",
-
-			{
-				selections: {
-					selections: [
-						{ end: 4, start: 1 },
-						{ end: 8, start: 5 },
-					],
-				},
-			},
-		]);
-
-		const ViewColumns = CocoonNotify(
-			Calls,
-
-			"ExtHostNotebookEditors$acceptEditorViewColumns",
-		);
-
-		expect(ViewColumns).toHaveLength(1);
-
-		expect(ViewColumns[0].params[1]).toEqual([{ ed1: 2 }]);
-
-		expect(
-			Dispatched.some(
-				(Event) =>
-					Event.Target === "document" &&
-					Event.Type === "cel:notebook:editor-properties-changed",
-			),
-		).toBe(true);
+		expect(Bridge.Order).toEqual(LifecycleChannels);
 
 		await Bridge.Emit("sky://notebook/opened", {
 			uri: "file:///b.ipynb",
@@ -295,44 +320,44 @@ describe("notebook bridge installer behavior", () => {
 					Event.Type === "cel:notebook:bound",
 			),
 		).toBe(true);
-	});
 
-	it("registers kernels, forwards execute/cancel/selection and applies affinity", async () => {
-		InstallFakeDOM();
+		await Bridge.Emit("sky://notebook/cell-status-bar", {
+			index: 0,
 
-		const { Calls } = InstallFakeTauri((Command, Args) => {
-			if (
-				Command === "MountainIPCInvoke" &&
-				Args?.method === "cocoon:request"
-			) {
-				return true;
-			}
-
-			return undefined;
+			items: [],
 		});
 
-		let OnSelection: ((Event: any) => void) | undefined;
+		await Bridge.Emit("sky://notebook/closed", {
+			uri: "file:///b.ipynb",
+		});
 
-		const Registration = { dispose: vi.fn() };
+		for (const Type of [
+			"cel:notebook:cell-status-bar",
+			"cel:notebook:closed",
+		]) {
+			expect(
+				Dispatched.some(
+					(Event) =>
+						Event.Target === "document" && Event.Type === Type,
+				),
+				Type,
+			).toBe(true);
+		}
+	});
 
-		const KernelService = {
-			onDidChangeSelectedNotebooks: vi.fn(
-				(Handler: (Event: any) => void) => {
-					OnSelection = Handler;
+	it("forwards workbench model edits like stock MainThreadNotebookDocuments in the fallback", async () => {
+		SetNativeRPC(false);
 
-					return { dispose: vi.fn() };
-				},
-			),
+		const { Dispatched } = InstallFakeDOM();
 
-			registerKernel: vi.fn(() => Registration),
+		const { Calls } = InstallFakeTauri();
 
-			selectKernelForNotebook: vi.fn(),
-
-			updateKernelNotebookAffinity: vi.fn(),
-		};
+		const { Emit, Model } = CreateModel(0);
 
 		InstallFakeServices({
-			NotebookKernel: KernelService,
+			Notebook: {
+				getNotebookTextModels: () => [Model],
+			},
 
 			URI: CreateFakeURI(),
 		});
@@ -341,103 +366,250 @@ describe("notebook bridge installer behavior", () => {
 
 		await InstallNotebooks({ Register: Bridge.Register });
 
-		await Bridge.Emit("sky://notebook/kernel-registered", {
-			extensionId: "ext.one",
+		const OutputItem = {
+			data: { buffer: new TextEncoder().encode("hi") },
 
-			handle: "k1",
+			mime: "text/plain",
+		};
 
-			id: "kernel-1",
+		Emit({
+			rawEvents: [
+				{
+					changes: [[0, 1, [Model.cells[0]]]],
 
-			label: "Kernel One",
+					kind: 1,
+				},
 
-			notebookType: "jupyter",
+				{ index: 0, kind: 2, length: 1, newIdx: 2 },
 
-			supportedLanguages: ["python"],
-		});
+				{ index: 0, kind: 5, language: "python" },
 
-		expect(KernelService.registerKernel).toHaveBeenCalledTimes(1);
+				{ index: 0, kind: 7, metadata: { m: 1 } },
 
-		const Kernel = KernelService.registerKernel.mock.calls[0]![0];
+				{ index: 0, kind: 10 },
 
-		expect(Kernel).toMatchObject({
-			id: "kernel-1",
+				{ index: 0, internalMetadata: { x: 1 }, kind: 12 },
 
-			label: "Kernel One",
+				{
+					index: 0,
 
-			viewType: "jupyter",
-		});
+					kind: 8,
 
-		await Kernel.executeNotebookCellsRequest("file:///a.ipynb", [1, 2]);
+					outputs: [
+						{
+							metadata: {},
 
-		expect(
-			MethodCalls(Calls, "cocoon:request").some(
-				(Call) =>
-					Call.params[0] === "ExtHostNotebookKernels$executeCells" &&
-					Call.params[1][0] === "k1" &&
-					Call.params[1][1] === "file:///a.ipynb" &&
-					Call.params[1][2].length === 2,
-			),
-		).toBe(true);
+							outputId: "o1",
 
-		await Kernel.cancelNotebookCellExecution("file:///a.ipynb", [3]);
+							outputs: [OutputItem],
+						},
+					],
+				},
 
-		expect(
-			MethodCalls(Calls, "cocoon:request").some(
-				(Call) =>
-					Call.params[0] === "ExtHostNotebookKernels$cancelCells" &&
-					Call.params[1][0] === "k1" &&
-					Call.params[1][2][0] === 3,
-			),
-		).toBe(true);
+				{
+					append: false,
 
-		await Bridge.Emit("sky://notebook/kernel-affinity", {
-			handle: "k1",
+					index: 0,
 
-			priority: 2,
+					kind: 9,
 
-			uri: "file:///a.ipynb",
-		});
+					outputId: "o1",
 
-		expect(KernelService.updateKernelNotebookAffinity).toHaveBeenCalledWith(
-			Kernel,
+					outputItems: [OutputItem],
+				},
 
-			expect.objectContaining({ path: "/a.ipynb" }),
+				{ kind: 11, metadata: { custom: 2 } },
 
-			2,
-		);
+				{ index: 0, kind: 13, mime: "text/x" },
 
-		OnSelection?.({
-			newKernel: undefined,
+				{ kind: 6 },
+			],
 
-			notebook: { toString: () => "file:///a.ipynb" },
-
-			oldKernel: "kernel-1",
+			versionId: 7,
 		});
 
 		await Flush();
 
-		const Associations = CocoonNotify(
+		const Changed = CocoonNotify(
 			Calls,
 
-			"ExtHostNotebookKernels$acceptNotebookAssociation",
+			"ExtHostNotebookDocuments$acceptModelChanged",
 		);
 
-		expect(Associations.length).toBeGreaterThanOrEqual(1);
+		expect(Changed).toHaveLength(1);
 
-		expect(Associations[0].params[1]).toEqual([
-			"k1",
+		const [URIArg, EventArg, DirtyArg, MetadataArg] = Changed[0].params[1];
 
-			"file:///a.ipynb",
+		expect(URIArg).toEqual(URIComponents());
 
-			false,
+		expect(DirtyArg).toBe(true);
+
+		expect(MetadataArg).toEqual({ custom: 2 });
+
+		expect(EventArg.value.versionId).toBe(7);
+
+		const Kinds = EventArg.value.rawEvents.map((Event: any) => Event.kind);
+
+		expect(Kinds).toEqual([1, 2, 5, 7, 10, 12, 8, 9]);
+
+		expect(EventArg.value.rawEvents[0].changes).toEqual([
+			[
+				0,
+
+				1,
+
+				[
+					{
+						cellKind: 2,
+
+						eol: "\n",
+
+						handle: 3,
+
+						internalMetadata: { executionOrder: 1 },
+
+						language: "python",
+
+						metadata: { tags: ["t"] },
+
+						outputs: [],
+
+						source: ["print(1)"],
+
+						uri: "file:///a.ipynb",
+					},
+				],
+			],
 		]);
 
-		await Bridge.Emit("sky://notebook/kernel-removed", { handle: "k1" });
+		expect(EventArg.value.rawEvents[6]).toEqual({
+			index: 0,
 
-		expect(Registration.dispose).toHaveBeenCalledTimes(1);
+			kind: 8,
+
+			outputs: [
+				{
+					items: [{ mime: "text/plain", valueBytes: "aGk=" }],
+
+					metadata: {},
+
+					outputId: "o1",
+				},
+			],
+		});
+
+		expect(EventArg.value.rawEvents[7]).toEqual({
+			append: false,
+
+			index: 0,
+
+			kind: 9,
+
+			outputId: "o1",
+
+			outputItems: [{ mime: "text/plain", valueBytes: "aGk=" }],
+		});
+
+		expect(
+			Dispatched.some(
+				(Event) =>
+					Event.Target === "document" &&
+					Event.Type === "cel:notebook:document-changed",
+			),
+		).toBe(true);
 	});
 
-	it("forwards DOM notebook close/save/pull/message events to Mountain", async () => {
+	it("resynchronizes edits made before attach until the ext host knows the document", async () => {
+		SetNativeRPC(false);
+
+		InstallFakeDOM();
+
+		const { Calls } = InstallFakeTauri();
+
+		const { Emit, Model } = CreateModel(3);
+
+		InstallFakeServices({
+			Notebook: {
+				getNotebookTextModels: () => [Model],
+			},
+
+			URI: CreateFakeURI(),
+		});
+
+		const Bridge = CreateFakeBridge();
+
+		await InstallNotebooks({ Register: Bridge.Register });
+
+		await Flush();
+
+		expect(
+			CocoonNotify(Calls, "ExtHostNotebookDocuments$acceptModelChanged"),
+		).toHaveLength(0);
+
+		Emit({ rawEvents: [{ index: 0, kind: 10 }], versionId: 4 });
+
+		await Flush();
+
+		Emit({ rawEvents: [{ index: 0, kind: 10 }], versionId: 5 });
+
+		await Flush();
+
+		await Bridge.Emit("sky://notebook/opened", {
+			uri: "file:///a.ipynb",
+
+			viewType: "jupyter",
+		});
+
+		await Flush();
+
+		Emit({ rawEvents: [{ index: 0, kind: 10 }], versionId: 6 });
+
+		await Flush();
+
+		const Changed = CocoonNotify(
+			Calls,
+
+			"ExtHostNotebookDocuments$acceptModelChanged",
+		);
+
+		expect(Changed).toHaveLength(4);
+
+		for (const Index of [0, 1, 2]) {
+			const EventArg = Changed[Index].params[1][1];
+
+			expect(EventArg.value.rawEvents).toHaveLength(1);
+
+			expect(EventArg.value.rawEvents[0].kind).toBe(1);
+
+			expect(EventArg.value.rawEvents[0].changes[0][0]).toBe(0);
+
+			expect(EventArg.value.rawEvents[0].changes[0][1]).toBe(
+				1000000000,
+			);
+
+			expect(EventArg.value.rawEvents[0].changes[0][2]).toHaveLength(
+				1,
+			);
+		}
+
+		expect(Changed[0].params[1][1].value.versionId).toBe(4);
+
+		expect(Changed[1].params[1][1].value.versionId).toBe(5);
+
+		expect(Changed[2].params[1][1].value.versionId).toBe(5);
+
+		const Incremental = Changed[3].params[1][1];
+
+		expect(Incremental.value.versionId).toBe(6);
+
+		expect(Incremental.value.rawEvents).toEqual([
+			{ index: 0, kind: 10 },
+		]);
+	});
+
+	it("forwards editor properties and DOM fallback commands only in the fallback", async () => {
+		SetNativeRPC(false);
+
 		const { Dispatched, Document } = InstallFakeDOM();
 
 		const { Calls } = InstallFakeTauri((Command, Args) => {
@@ -451,11 +623,103 @@ describe("notebook bridge installer behavior", () => {
 			return undefined;
 		});
 
-		InstallFakeServices({ URI: CreateFakeURI() });
+		let SelectionListener: (() => void) | undefined;
 
-		await InstallNotebooks({ Register: CreateFakeBridge().Register });
+		const Editor = {
+			getId: () => "ed1",
+
+			getSelections: () => [{ end: 4, start: 1 }],
+
+			getViewModel: () => ({
+				notebookDocument: { uri: { toString: () => "file:///a.ipynb" } },
+			}),
+
+			onDidChangeSelection: (Handler: () => void) => {
+				SelectionListener = Handler;
+
+				return { dispose: vi.fn() };
+			},
+
+			onDidChangeVisibleRanges: () => ({ dispose: vi.fn() }),
+
+			visibleRanges: [{ end: 2, start: 0 }],
+		};
+
+		InstallFakeServices({
+			Notebook: {
+				getNotebookTextModel: () => undefined,
+
+				getNotebookTextModels: () => [],
+			},
+
+			NotebookEditor: {
+				listNotebookEditors: () => [Editor],
+			},
+
+			URI: CreateFakeURI(),
+		});
+
+		const Bridge = CreateFakeBridge();
+
+		await InstallNotebooks({ Register: Bridge.Register });
+
+		await Bridge.Emit("sky://notebook/opened", {
+			uri: "file:///a.ipynb",
+
+			viewType: "jupyter",
+		});
+
+		SelectionListener?.();
+
+		await Flush();
+
+		const Properties = CocoonNotify(
+			Calls,
+
+			"ExtHostNotebookEditors$acceptEditorPropertiesChanged",
+		);
+
+		expect(Properties).toHaveLength(1);
+
+		expect(Properties[0].params[1]).toEqual([
+			"ed1",
+
+			{
+				selections: {
+					selections: [{ end: 4, start: 1 }],
+				},
+			},
+		]);
+
+		expect(
+			Dispatched.some(
+				(Event) =>
+					Event.Target === "document" &&
+					Event.Type === "cel:notebook:editor-properties-changed",
+			),
+		).toBe(true);
 
 		Document.Dispatch("cel:notebook:close", { uri: "file:///a.ipynb" });
+
+		Document.Dispatch("cel:notebook:kernel-source-actions", {
+			handle: "k1",
+		});
+
+		Document.Dispatch("cel:notebook:variables", {
+			handle: "k1",
+
+			uri: "file:///a.ipynb",
+		});
+
+		Document.Dispatch("cel:notebook:post-renderer-message", {
+			editorId: "ed1",
+
+			message: { text: "hi" },
+
+			rendererId: "r1",
+		});
+
+		Document.Dispatch("cel:notebook:save", { uri: "file:///a.ipynb" });
 
 		await Flush();
 
@@ -465,28 +729,26 @@ describe("notebook bridge installer behavior", () => {
 			),
 		).toBe(true);
 
-		Document.Dispatch("cel:notebook:save", { uri: "file:///a.ipynb" });
-
-		await Flush();
-
-		expect(
-			Calls.some(
-				(Call) =>
-					Call.Command === "DispatchFrontendCommand" &&
-					Call.Args.Command === "trySaveNotebook" &&
-					Call.Args.Argument[0] === "file:///a.ipynb",
-			),
-		).toBe(true);
-
-		Document.Dispatch("cel:notebook:kernel-source-actions", {
-			handle: "k1",
-		});
-
-		await Flush();
-
 		expect(
 			MethodCalls(Calls, "sky:notebook:provideKernelSourceActions").some(
 				(Call) => Call.params[0] === "k1",
+			),
+		).toBe(true);
+
+		expect(
+			MethodCalls(Calls, "sky:notebook:provideVariables").some(
+				(Call) =>
+					Call.params[0] === "k1" &&
+					Call.params[2] === "file:///a.ipynb",
+			),
+		).toBe(true);
+
+		expect(
+			MethodCalls(Calls, "sky:notebook:postRendererMessage").some(
+				(Call) =>
+					Call.params[0] === "ed1" &&
+					Call.params[1] === "r1" &&
+					Call.params[2].text === "hi",
 			),
 		).toBe(true);
 
@@ -498,10 +760,90 @@ describe("notebook bridge installer behavior", () => {
 			),
 		).toBe(true);
 
+		expect(
+			Calls.some(
+				(Call) =>
+					Call.Command === "DispatchFrontendCommand" &&
+					Call.Args.Command === "trySaveNotebook",
+			),
+		).toBe(false);
+	});
+
+	it("yields every ext-host notebook relay to stock under native extension-host RPC", async () => {
+		SetNativeRPC(true);
+
+		const { Dispatched, Document } = InstallFakeDOM();
+
+		const { Calls } = InstallFakeTauri();
+
+		let SelectionListener: (() => void) | undefined;
+
+		const { Emit, Model } = CreateModel(0);
+
+		const Editor = {
+			getId: () => "ed1",
+
+			getSelections: () => [{ end: 4, start: 1 }],
+
+			getViewModel: () => ({
+				notebookDocument: { uri: { toString: () => "file:///a.ipynb" } },
+			}),
+
+			onDidChangeSelection: (Handler: () => void) => {
+				SelectionListener = Handler;
+
+				return { dispose: vi.fn() };
+			},
+
+			onDidChangeVisibleRanges: () => ({ dispose: vi.fn() }),
+
+			visibleRanges: [],
+		};
+
+		InstallFakeServices({
+			Notebook: {
+				getNotebookTextModel: () => Model,
+
+				getNotebookTextModels: () => [Model],
+			},
+
+			NotebookEditor: {
+				listNotebookEditors: () => [Editor],
+			},
+
+			URI: CreateFakeURI(),
+		});
+
+		const Bridge = CreateFakeBridge();
+
+		await InstallNotebooks({ Register: Bridge.Register });
+
+		expect(Array.from(Bridge.Channels.keys())).toEqual(LifecycleChannels);
+
+		await Bridge.Emit("sky://notebook/opened", {
+			uri: "file:///a.ipynb",
+
+			viewType: "jupyter",
+		});
+
+		SelectionListener?.();
+
+		Emit({ rawEvents: [{ index: 0, kind: 10 }], versionId: 1 });
+
+		Document.Dispatch("cel:notebook:close", { uri: "file:///a.ipynb" });
+
+		Document.Dispatch("cel:notebook:kernel-source-actions", {
+			handle: "k1",
+		});
+
+		Document.Dispatch("cel:notebook:variables", {
+			handle: "k1",
+
+			uri: "file:///a.ipynb",
+		});
+
 		Document.Dispatch("cel:notebook:post-renderer-message", {
 			editorId: "ed1",
-
-			message: { text: "hi" },
 
 			rendererId: "r1",
 		});
@@ -509,76 +851,158 @@ describe("notebook bridge installer behavior", () => {
 		await Flush();
 
 		expect(
-			MethodCalls(Calls, "sky:notebook:postRendererMessage").some(
-				(Call) =>
-					Call.params[0] === "ed1" &&
-					Call.params[1] === "r1" &&
-					Call.params[2].text === "hi",
+			Dispatched.some(
+				(Event) =>
+					Event.Target === "document" &&
+					Event.Type === "cel:notebook:opened",
 			),
 		).toBe(true);
+
+		expect(
+			Dispatched.some(
+				(Event) =>
+					Event.Target === "window" &&
+					Event.Type === "cel:notebook:bound",
+			),
+		).toBe(true);
+
+		expect(
+			Dispatched.some(
+				(Event) =>
+					Event.Target === "document" &&
+					Event.Type === "cel:notebook:editor-properties-changed",
+			),
+		).toBe(true);
+
+		expect(Calls).toHaveLength(0);
 	});
 });
 
 describe("notebook bridge cross-package contracts", () => {
-	it("Mountain emits the notebook document and kernel channels", () => {
+	it("Mountain helpers keep only the live Mountain-origin notebook owners", () => {
 		for (const Token of [
-			"Transport::EmitNotebookEditorProperties: notebook editor properties emit",
-
-			'"sky://notebook/editor-properties-changed"',
-
-			"Transport::EmitNotebookDocumentChanged: notebook document change emit",
-
-			'"sky://notebook/document-changed"',
-
-			'"rawEvents": RawEvents',
-
-			'"versionId"',
+			"CloseNotebook::Fn",
+			"PostRendererMessage::Fn",
+			"ProvideKernelSourceActions::Fn",
+			"ProvideVariables::Fn",
+			"HydrateNotebookFromEnvironment::Fn",
+			"SaveNotebook::Fn",
+			"NotebookModelAddData::Fn",
+			"NotifyExtHost::Fn",
 		]) {
 			expect(MainThreadNotebooks, Token).toContain(Token);
 		}
 
-		for (const Marker of [
-			"SkyEvent::Enum::NotebookKernelRegistered.AsStr(),",
+		for (const Removed of [
+			"EmitNotebookEditorProperties",
 
-			"SkyEvent::Enum::NotebookKernelUpdated",
+			"EmitNotebookDocumentChanged",
 
-			"SkyEvent::Enum::NotebookKernelRemoved.AsStr(),",
+			'"sky://notebook/editor-properties-changed"',
 
-			"SkyEvent::Enum::NotebookKernelAffinity",
+			'"sky://notebook/document-changed"',
+
+			"NotebookKernelRegistered",
+
+			"ProjectExecution",
+
+			"CellIndexForHandle",
 		]) {
-			expect(MainThreadNotebooks, Marker).toContain(Marker);
+			expect(MainThreadNotebooks, Removed).not.toContain(Removed);
+		}
+
+		for (const Token of [
+			"ExtHostNotebook$acceptDocumentAndEditorsDelta",
+			"NotebookModelAddData::Fn",
+			"NotifyExtHost::Fn",
+			'"addedDocuments"',
+			"sky://notebook/opened",
+		]) {
+			expect(NotebookProvider, Token).toContain(Token);
+		}
+
+		for (const Token of [
+			"IsNativeExtensionHostRPC()",
+
+			"NativeExtensionHostOwnsNotebooks",
+
+			"ExtHostNotebookDocuments$acceptModelChanged",
+
+			"ExtHostNotebookEditors$acceptEditorPropertiesChanged",
+
+			"NotebookCellsChangeKind.Output",
+
+			"NotebookCellsChangeKind.OutputItem",
+
+			"outputItems",
+
+			"versionId: VersionID",
+
+			"NotebookOpenedHas",
+		]) {
+			expect(InstallNotebooksSource, Token).toContain(Token);
+		}
+
+		for (const Removed of [
+			"__CEL_NOTEBOOK_KERNELS__",
+
+			"BuildKernelObject",
+
+			"ApplyNotebookOutputEvents",
+
+			"BindKernelService",
+
+			"DispatchEffect",
+
+			"trySaveNotebook",
+		]) {
+			expect(InstallNotebooksSource, Removed).not.toContain(Removed);
+		}
+
+		for (const Live of [
+			"NotebookOpened",
+
+			"NotebookClosed",
+
+			"NotebookCellStatusBar",
+		]) {
+			expect(CommonSkyEvent, Live).toContain(Live);
+		}
+
+		for (const Removed of [
+			"NotebookEditorPropertiesChanged",
+
+			"NotebookDocumentChanged",
+
+			"NotebookKernelRegistered",
+
+			"NotebookKernelUpdated",
+
+			"NotebookKernelRemoved",
+
+			"NotebookKernelAffinity",
+		]) {
+			expect(CommonSkyEvent, Removed).not.toContain(Removed);
 		}
 	});
 
-	it("Cocoon normalizes notebook model changes and revives kind-1 output bytes", () => {
+	it("Cocoon normalizes notebook output buffers for kinds 8/9 and kind-1 cells", () => {
 		for (const Marker of [
-			"NormalizeNotebookChangeEvents",
+			"Copy.kind === 8",
 
-			"NotebookDocumentChangeRoute",
+			"Copy.kind === 9",
 
-			'Proxy: "$acceptModelChanged"',
+			"Copy.outputItems",
 
 			"NormalizeNotebookItem(Item)",
-
-			"WrapSerializable({",
-
-			"versionId:",
-
-			"NewMetadata",
 		]) {
 			expect(ReverseNotebook, Marker).toContain(Marker);
 		}
 
 		for (const Marker of [
-			"// ===== Notebook ModelChange cell-output buffer revival (append-only) =====",
-
-			"NormalizeNotebookModelChangeEvents",
-
 			"Event.kind !== 1",
 
 			"await NormalizeNotebookItem(Item)",
-
-			"NotebookModelChangeRoute",
 
 			'ProxyOf(State, "ExtHostNotebookDocuments").$acceptModelChanged(',
 		]) {

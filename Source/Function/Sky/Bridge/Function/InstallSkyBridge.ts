@@ -1879,18 +1879,6 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			}),
 		),
 
-		// ---- Search result provider (Land-native) ----
-		// Implementation in `Bridge/InstallSearch.ts`. Routes Mountain's
-		// `search:findFiles` / `search:findInFiles` IPC handlers into the
-		// workbench's `ISearchService` so the Search viewlet shows results.
-		RunInstaller("InstallSearch", async () =>
-			(await import("../InstallSearch.js")).default({
-				GetServices,
-				Invoke: invoke,
-				Register,
-			}),
-		),
-
 		// ---- Tests bridge ----
 		// Cocoon's `vscode.tests.createTestController(id, label)` keeps
 		// controller state in `Context.ExtensionRegistry`. Mountain's

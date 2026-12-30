@@ -12,6 +12,10 @@
  * - `InstallHost installs the one host seam`: `globalThis.__LAND_HOST__` is the
  *   installed host, `globalThis.__LAND_HOST_INVOKE__` is its `Invoke` port and
  *   `ResolveHost()` returns the host.
+ * - `InstallHost installs the native workbench secret provider`: the installed
+ *   `globalThis.__LAND_SECRET_STORAGE_PROVIDER__` has `type: "persisted"` and
+ *   maps `get`/`set`/`delete`/`keys` onto `MountainIPCInvoke`
+ *   `secrets:workbench` calls; no secret value is logged.
  * - `A Tauri VinegRPC host does not call Tauri IPC for workbench calls`: the
  *   installed gRPC host routes `MountainIPCInvoke` to `RendererService.Call`
  *   even when a Tauri invoke is present.
@@ -165,6 +169,8 @@ describe("Sky RendererBridge", () => {
 
 		delete Root.__LAND_HOST_INVOKE__;
 
+		delete Root.__LAND_SECRET_STORAGE_PROVIDER__;
+
 		delete Root.__TAURI_INTERNALS__;
 
 		delete Root.__TAURI__;
@@ -213,6 +219,46 @@ describe("Sky RendererBridge", () => {
 		});
 
 		expect(Fake.Calls[0]?.Method).toBe("commands:execute");
+	});
+
+	it("InstallHost installs the native workbench secret provider", async () => {
+		const Fake = CreateFakegRPCClient();
+
+		const Host = CreategRPCBridge(Fake.Client);
+
+		Host.Invoke = (async (Command: string, Args?: Record<string, unknown>) => {
+			const Method = String(Args?.method ?? "");
+
+			if (Command === "MountainIPCInvoke" && Method === "secrets:workbench") {
+				const Params = (Args?.params ?? []) as unknown[];
+
+				if (Params[0] === "get" && Params[1] === "github.auth") return "token";
+
+				if (Params[0] === "get") return null;
+
+				if (Params[0] === "keys") return ["github.auth"];
+
+				return null;
+			}
+
+			return { method: Method, params: Args?.params };
+		}) as typeof Host.Invoke;
+
+		InstallHost(Host);
+
+		const Provider = (globalThis as any).__LAND_SECRET_STORAGE_PROVIDER__;
+
+		expect(Provider.type).toBe("persisted");
+
+		expect(await Provider.get("github.auth")).toBe("token");
+
+		expect(await Provider.get("missing")).toBeUndefined();
+
+		expect(await Provider.keys()).toEqual(["github.auth"]);
+
+		expect(await Provider.set("github.auth", "token")).toBeUndefined();
+
+		expect(await Provider.delete("github.auth")).toBeUndefined();
 	});
 
 	it("HostInvoke resolves the installed host before Tauri", async () => {

@@ -42,7 +42,7 @@ import path from "node:path";
 
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import InstallProgressTerminalWorkSpace from "../Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.js";
 
@@ -113,7 +113,61 @@ const OrphanProvider = Read(
 	"Element/Mountain/Configuration/Source/Environment/Core/OrphanProvider/Reconnect/Clear_On_Reconnect.rs",
 );
 
-const BuildInstall = async () => {
+const LocalPTYCreateProcess = Read(
+	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/LocalPTY/LocalPTYCreateProcess.rs",
+);
+
+const SkyTerminalBridge = Read(
+	"Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
+);
+
+const NativeExtensionHostRPC = Read(
+	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Cocoon/NativeExtensionHostRPC.rs",
+);
+
+const ExtensionHostMessage = Read(
+	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Cocoon/ExtensionHostMessage.rs",
+);
+
+const SendCocoonNotification = Read(
+	"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Profiles/Default/SendCocoonNotification.rs",
+);
+
+const StartExtensionTerminal = Read(
+	"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Profiles/Launch/StartExtensionTerminal.rs",
+);
+
+const TerminalRouter = Read(
+	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs",
+);
+
+const ShellIntegrationScripts = [
+	Read("Element/Mountain/scripts/shell-integration/bash.rc"),
+
+	Read("Element/Mountain/scripts/shell-integration/zsh.zsh"),
+
+	Read("Element/Mountain/scripts/shell-integration/fish.fish"),
+
+	Read("Element/Mountain/scripts/shell-integration/powershell.ps1"),
+].join("\n");
+
+const Global = globalThis as unknown as {
+	__LAND_EXTHOST_NATIVE_RPC__?: unknown;
+};
+
+const OriginalNativeRPC = Global.__LAND_EXTHOST_NATIVE_RPC__;
+
+afterEach(() => {
+	if (OriginalNativeRPC === undefined) {
+		delete Global.__LAND_EXTHOST_NATIVE_RPC__;
+	} else {
+		Global.__LAND_EXTHOST_NATIVE_RPC__ = OriginalNativeRPC;
+	}
+});
+
+const BuildInstall = async (
+	ExtraServices: Record<string, unknown> = {},
+) => {
 	const { Dispatched } = InstallFakeDOM();
 
 	const { Calls } = InstallFakeTauri();
@@ -140,7 +194,7 @@ const BuildInstall = async () => {
 		),
 	};
 
-	InstallFakeServices({ Progress });
+	InstallFakeServices({ Progress, ...ExtraServices });
 
 	const Workbench = {
 		commands: { executeCommand: vi.fn(async () => true) },
@@ -528,6 +582,63 @@ describe("progress/terminal bridge behavior", () => {
 			),
 		).toBe(true);
 	});
+
+	it("yields terminal providers and instance notifications to stock under native RPC", async () => {
+		Global.__LAND_EXTHOST_NATIVE_RPC__ = true;
+
+		const TerminalService = {
+			instances: [],
+
+			onAnyInstanceSelectionChange: () => ({ dispose: () => {} }),
+
+			onDidChangeActiveInstance: () => ({ dispose: () => {} }),
+
+			onDidChangeInstances: () => ({ dispose: () => {} }),
+		};
+
+		const ProfileService = {
+			onDidChangeAvailableProfiles: () => ({ dispose: () => {} }),
+		};
+
+		const { Bridge, Calls } = await BuildInstall({
+			Terminal: TerminalService,
+
+			TerminalProfile: ProfileService,
+		});
+
+		await Bridge.Emit("sky://terminal/create", {
+			extHostTerminalId: "ext-1",
+
+			id: "1",
+
+			name: "native",
+
+			pid: 1234,
+		});
+
+		await Bridge.Emit("sky://terminal/data", { data: "hello", id: 1 });
+
+		await Flush();
+
+		expect(
+			Calls.some(
+				(Call) =>
+					Call.Command === "MountainIPCInvoke" &&
+					(Call.Args?.method === "Terminal.GetProviders" ||
+						Call.Args?.method ===
+							"Terminal.CreateContributedProfileTerminal" ||
+						Call.Args?.method === "localPty:setActive"),
+			),
+		).toBe(false);
+
+		expect(
+			Calls.some(
+				(Call) =>
+					Call.Args?.method === "cocoon:notify" &&
+					Call.Args.params?.[0] === "$acceptTerminalSelection",
+			),
+		).toBe(false);
+	});
 });
 
 describe("terminal bridge cross-package contracts", () => {
@@ -583,5 +694,121 @@ describe("terminal bridge cross-package contracts", () => {
 		}
 
 		expect(TerminalScripts).toContain("pub fn Fn(");
+	});
+
+	it("reuses the workbench shell-integration nonce and enabled flag from localPty:createProcess", () => {
+		for (const Marker of [
+			"shellIntegrationNonce",
+
+			"shellIntegrationEnabled",
+
+			"ProvidedNonce",
+		]) {
+			expect(TerminalProvider, Marker).toContain(Marker);
+		}
+
+		for (const Marker of [
+			'"shellIntegrationNonce".to_string()',
+
+			'"shellIntegrationEnabled".to_string()',
+
+			'Workbench.get("shellIntegration")',
+		]) {
+			expect(LocalPTYCreateProcess, Marker).toContain(Marker);
+		}
+	});
+
+	it("guards terminal provider, profile and instance tracking under native RPC", () => {
+		for (const Function of [
+			"RefreshTerminalProviders",
+
+			"RegisterDefaultTerminalProfile",
+
+			"ScheduleTerminalProviderRefresh",
+
+			"WireActiveTerminalTracking",
+
+			"WireTerminalInstanceTracking",
+		]) {
+			const Start = SkyTerminalBridge.indexOf(`const ${Function} =`);
+
+			expect(Start, Function).toBeGreaterThan(-1);
+
+			const End = SkyTerminalBridge.indexOf("\n\tconst ", Start + 1);
+
+			const Body = SkyTerminalBridge.slice(
+				Start,
+				End === -1 ? undefined : End,
+			);
+
+			expect(
+				Body.includes("SkyTerminalAdapter.NativeExtensionHostOwns()"),
+				Function,
+			).toBe(true);
+		}
+
+		expect(SkyTerminalBridge).toContain("HostIDByProcessID");
+	});
+
+	it("suppresses Mountain terminal notifications under the native extension-host RPC signal", () => {
+		for (const Marker of [
+			"pub(crate) static Const:AtomicBool",
+
+			"pub(crate) fn MarkActive()",
+
+			"pub(crate) fn IsActive() -> bool",
+		]) {
+			expect(NativeExtensionHostRPC, Marker).toContain(Marker);
+		}
+
+		expect(ExtensionHostMessage).toContain(
+			"super::NativeExtensionHostRPC::MarkActive();",
+		);
+
+		for (const Source of [
+			SendCocoonNotification,
+
+			StartExtensionTerminal,
+
+			TerminalRouter,
+		]) {
+			expect(Source).toContain(
+				"Cocoon::NativeExtensionHostRPC::IsActive()",
+			);
+		}
+
+		for (const Marker of [
+			"fn IsStockTerminalOwner() -> bool",
+
+			"if !IsStockTerminalOwner() {",
+
+			"$acceptTerminalProcessData",
+
+			"$acceptTerminalProcessExit",
+
+			"$acceptTerminalClosed",
+		]) {
+			expect(TerminalProvider, Marker).toContain(Marker);
+		}
+	});
+
+	it("emits trusted OSC 633 command and cwd sequences from the bundled shell scripts", () => {
+		for (const Marker of [
+			"E;",
+
+			"Cwd=",
+
+			"633;C",
+
+			"633;D",
+
+			"VSCODE_NONCE",
+		]) {
+			expect(ShellIntegrationScripts, Marker).toContain(Marker);
+		}
+
+		expect(
+			Read("Element/Mountain/scripts/shell-integration/powershell.ps1"),
+		).toContain("PSConsoleHostReadLine");
 	});
 });

@@ -310,6 +310,60 @@ describe("native extension-host RPC accessor", () => {
 		);
 	});
 
+	it("yields testing callbacks, cancel, profile, task bootstrap and debug focus to stock under native RPC", () => {
+		const Testing = Read("InstallTests.ts");
+
+		expect(
+			Testing.split("SkyTestingAdapter.NativeExtensionHostOwns()").length - 1,
+		).toBeGreaterThanOrEqual(7);
+
+		for (const Marker of [
+			"CocoonRequestStrict",
+
+			"provideTestFollowups failed",
+
+			"executeTestFollowup failed",
+
+			"getTestsRelatedToCode failed",
+
+			"cancelExtensionTestRun effect unavailable",
+
+			"!SkyTestingAdapter.NativeExtensionHostOwns() &&",
+		]) {
+			expect(Testing, Marker).toContain(Marker);
+		}
+
+		const TaskService = Read("InstallTaskService.ts");
+
+		expect(TaskService).toContain(
+			"if (!SkyTaskAdapter.NativeExtensionHostOwns()) {",
+		);
+
+		expect(TaskService).not.toContain("_tasksReconnected = true");
+
+		expect(TaskService).not.toContain("ForceTaskReconnected");
+
+		expect(TaskService).not.toContain("__CEL_TASK_RECONNECT_SCHEDULED__");
+
+		const Debug = Read("InstallDebug.ts");
+
+		expect(
+			Debug.split("SkyDebugAdapter.NativeExtensionHostOwns()").length - 1,
+		).toBeGreaterThanOrEqual(4);
+
+		expect(Debug).toContain(
+			"if (SkyDebugAdapter.NativeExtensionHostOwns()) return;",
+		);
+
+		expect(Debug).toContain("const AlwaysRelays");
+
+		expect(Debug).toContain("const NativeFallbackRelays");
+
+		expect(Debug).toContain(
+			"if (!SkyDebugAdapter.NativeExtensionHostOwns()) {",
+		);
+	});
+
 	it("bakes the flag false only when no emitted page can load Wind's preload", () => {
 		const Config = fs.readFileSync(
 			path.join(SkyRoot, "astro.config.ts"),

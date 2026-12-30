@@ -7,29 +7,25 @@
  *
  * - The knowledge-extraction test lives in the consuming package (Sky):
  *   - `SkyChannelCount` equals the number of `SkyChannels` rows;
- *   - the mirror holds 193 rows: the 182 `SkyEvent` wires plus eleven
- *     non-`SkyEvent` rows — the two language rows
- *     (`sky://language/computeFullSyntaxHighlighting`,
- *     `sky://language/tokensAtPosition`), the six `sky://chat/*` rows emitted
- *     by `MainThreadChat` and listened by Sky's `InstallChatAgents` bridge,
- *     the `sky://tunnel/provider-changed` row emitted by `MainThreadServices`
- *     and listened by `InstallTunnelForwarding`, and the two unlistened
- *     emit-diagnostic test channels (`sky://test/emit-failure-diagnostics`,
- *     `sky://test/emit-success-diagnostics`) — including the nine `sky://notebook/*` rows
- *     (five earlier rows plus the four kernel rows
- *     `sky://notebook/kernel-registered`, `sky://notebook/kernel-updated`,
- *     `sky://notebook/kernel-removed` and `sky://notebook/kernel-affinity`),
- *     the nine editor-inset and AI-settings-search rows, the two
- *     quick-input hide rows (`sky://quickpick/hide`,
- *     `sky://input-box/hide`) and the two tab-close rows
- *     (`sky://editor/tab-close`, `sky://editor/tab-group-close`), all emitted
- *     by Mountain and listened from Sky;
- *   - both `SkyEvent` mirrors (Common Rust and Wind TypeScript) hold 182 wires;
+ *   - the mirror holds 172 rows: the 170 `SkyEvent` wires plus the two
+ *     unlistened emit-diagnostic test channels
+ *     (`sky://test/emit-failure-diagnostics`,
+ *     `sky://test/emit-success-diagnostics`). The three live
+ *     `sky://notebook/*` rows (`sky://notebook/opened`,
+ *     `sky://notebook/closed`, `sky://notebook/cell-status-bar`) are part of
+ *     the 170 wires; the dead kernel and
+ *     editor-properties/document-changed rows were removed with the refused
+ *     MainThread notebook arms. The nine editor-inset and
+ *     AI-settings-search rows, the two quick-input hide rows
+ *     (`sky://quickpick/hide`, `sky://input-box/hide`) and the two tab-close
+ *     rows (`sky://editor/tab-close`, `sky://editor/tab-group-close`) are
+ *     also emitted by Mountain and listened from Sky;
+ *   - both `SkyEvent` mirrors (Common Rust and Wind TypeScript) hold 170 wires;
  *   - the two dead task channels (`sky://task/execute`,
  *     `sky://task/terminate`) and the two dead terminal channels
  *     (`sky://terminal/closed`, `sky://terminal/opened`) are absent from the
  *     mirror and both wire tables.
- *   - Common's `Channel` registry holds 586 entries (582 colon wires),
+ *   - Common's `Channel` registry holds 581 entries (577 colon wires),
  *     including the `model:revert` / `model:setEncoding` /
  *     `model:setReadonly` wires;
  *   - every `Name` starts with `sky://`, is unique and the list is sorted;
@@ -89,9 +85,9 @@ describe("knowledge extraction environment (Sky)", () => {
 	it("channel mirror count matches its rows", () => {
 		expect(SkyChannels.length).toBe(SkyChannelCount);
 
-		expect(SkyChannels.length).toBe(193);
+		expect(SkyChannels.length).toBe(172);
 
-		expect(SkyChannelCount).toBe(193);
+		expect(SkyChannelCount).toBe(172);
 
 		expect(SkyChannels.length).toBeGreaterThan(50);
 	});
@@ -120,63 +116,23 @@ describe("knowledge extraction environment (Sky)", () => {
 		}
 	});
 
-	it("includes the chat-agent and tunnel-provider rows", () => {
-		const ChatRows = SkyChannels.filter((Each) =>
-			Each.Name.startsWith("sky://chat/"),
-		);
+	it("omits the removed chat and tunnel rows", () => {
+		expect(
+			SkyChannels.filter((Each) => Each.Name.startsWith("sky://chat/")),
+		).toEqual([]);
 
-		expect(ChatRows.map((Each) => Each.Name)).toEqual([
-			"sky://chat/agent-registered",
-
-			"sky://chat/agent-unregistered",
-
-			"sky://chat/agent-updated",
-
-			"sky://chat/anchor-resolve",
-
-			"sky://chat/progress",
-
-			"sky://chat/progress-complete",
-		]);
-
-		const MainThreadChat = TrackTree("MainThread/MainThreadChat");
-
-		const MainThreadRoot = `${TrackTree("MainThread")}/CreateEffect.rs`;
-
-		for (const Each of ChatRows) {
-			expect(Each.ListenedFromSky, Each.Name).toBe(true);
-
-			expect(Each.EmittedFrom, Each.Name).toEqual([
-				`${MainThreadChat}/CreateEffect.rs`,
-
-				MainThreadRoot,
-			]);
-
-			for (const Mirror of [CommonSkyEvent, WindSkyEvent]) {
-				expect(Mirror, Each.Name).not.toContain(`"${Each.Name}"`);
-			}
-		}
-
-		const Tunnel = SkyChannels.filter(
-			(Each) => Each.Name === "sky://tunnel/provider-changed",
-		);
-
-		expect(Tunnel.length).toBe(1);
-
-		expect(Tunnel[0].ListenedFromSky).toBe(true);
-
-		expect(Tunnel[0].EmittedFrom).toEqual([
-			"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/CreateEffect.rs",
-
-			MainThreadRoot,
-		]);
+		expect(
+			SkyChannels.filter(
+				(Each) => Each.Name === "sky://tunnel/provider-changed",
+			),
+		).toEqual([]);
 
 		for (const Mirror of [CommonSkyEvent, WindSkyEvent]) {
 			expect(Mirror).not.toContain('"sky://tunnel/provider-changed"');
 		}
 	});
 
-	it("includes the notebook sky:// rows", () => {
+	it("includes the live notebook sky:// rows", () => {
 		const Notebook = SkyChannels.filter((Each) =>
 			Each.Name.startsWith("sky://notebook/"),
 		);
@@ -186,38 +142,18 @@ describe("knowledge extraction environment (Sky)", () => {
 
 			"sky://notebook/closed",
 
-			"sky://notebook/document-changed",
-
-			"sky://notebook/editor-properties-changed",
-
-			"sky://notebook/kernel-affinity",
-
-			"sky://notebook/kernel-registered",
-
-			"sky://notebook/kernel-removed",
-
-			"sky://notebook/kernel-updated",
-
 			"sky://notebook/opened",
 		]);
 
 		const MainThread = TrackTree("MainThread/MainThreadNotebooks");
 
-		const MainThreadRoot = `${TrackTree("MainThread")}/CreateEffect.rs`;
-
 		for (const Each of Notebook) {
 			expect(Each.ListenedFromSky).toBe(true);
-
-			expect(
-				Each.EmittedFrom.some((Path) => InTree(Path, MainThread)),
-			).toBe(true);
 
 			expect(
 				Each.EmittedFrom.every(
 					(Path) =>
 						InTree(Path, MainThread) ||
-						Path === MainThreadRoot ||
-						Path.endsWith("/MountainIPCInvoke.rs") ||
 						Path ===
 							"Element/Mountain/Configuration/Source/Environment/Core/NotebookProvider.rs",
 				),
@@ -228,26 +164,25 @@ describe("knowledge extraction environment (Sky)", () => {
 			Notebook.find((Each) => Each.Name === "sky://notebook/opened")
 				?.EmittedFrom ?? [];
 
-		expect(Opened[0]).toBe(
+		expect(Opened).toContain(
 			"Element/Mountain/Configuration/Source/Environment/Core/NotebookProvider.rs",
 		);
 
 		expect(
-			Opened.slice(1).every(
-				(Path) => InTree(Path, MainThread) || Path === MainThreadRoot,
-			),
-		).toBe(true);
+			Notebook.find((Each) => Each.Name === "sky://notebook/closed")
+				?.EmittedFrom,
+		).toContain(`${MainThread}/Kernel/CloseNotebook.rs`);
+
+		expect(
+			Notebook.find(
+				(Each) => Each.Name === "sky://notebook/cell-status-bar",
+			)?.EmittedFrom,
+		).toContain(`${MainThread}/Document/ProvideCellStatusBar.rs`);
 
 		for (const Mirror of [CommonSkyEvent, WindSkyEvent]) {
-			expect(Mirror).toContain("NotebookDocumentChanged");
+			expect(Mirror).not.toContain("NotebookDocumentChanged");
 
-			expect(Mirror).toContain('"sky://notebook/document-changed"');
-
-			expect(Mirror).toContain("NotebookEditorPropertiesChanged");
-
-			expect(Mirror).toContain(
-				'"sky://notebook/editor-properties-changed"',
-			);
+			expect(Mirror).not.toContain("NotebookEditorPropertiesChanged");
 
 			for (const Kernel of [
 				"NotebookKernelRegistered",
@@ -258,16 +193,8 @@ describe("knowledge extraction environment (Sky)", () => {
 
 				"NotebookKernelAffinity",
 			]) {
-				expect(Mirror).toContain(Kernel);
+				expect(Mirror).not.toContain(Kernel);
 			}
-
-			expect(Mirror).toContain('"sky://notebook/kernel-registered"');
-
-			expect(Mirror).toContain('"sky://notebook/kernel-updated"');
-
-			expect(Mirror).toContain('"sky://notebook/kernel-removed"');
-
-			expect(Mirror).toContain('"sky://notebook/kernel-affinity"');
 		}
 	});
 
@@ -397,14 +324,14 @@ describe("knowledge extraction environment (Sky)", () => {
 		}
 	});
 
-	it("both SkyEvent mirrors hold 182 wires", () => {
+	it("both SkyEvent mirrors hold 170 wires", () => {
 		const CommonWires = CommonSkyEvent.match(/=>\s*"sky:\/\/[^"]+"/g) ?? [];
 
 		const WindWires = WindSkyEvent.match(/:\s*"sky:\/\/[^"]+"/g) ?? [];
 
-		expect(CommonWires.length).toBe(182);
+		expect(CommonWires.length).toBe(170);
 
-		expect(WindWires.length).toBe(182);
+		expect(WindWires.length).toBe(170);
 	});
 
 	it("omits the removed dead task and terminal channels", () => {
@@ -427,14 +354,14 @@ describe("knowledge extraction environment (Sky)", () => {
 		}
 	});
 
-	it("Common's Channel registry holds 586 entries and 582 colon wires", () => {
+	it("Common's Channel registry holds 581 entries and 577 colon wires", () => {
 		const Rows = CommonChannel.match(/=>\s*"[^"]+"/g) ?? [];
 
 		const Colon = CommonChannel.match(/=>\s*"[^"]*:[^"]*"/g) ?? [];
 
-		expect(Rows.length).toBe(586);
+		expect(Rows.length).toBe(581);
 
-		expect(Colon.length).toBe(582);
+		expect(Colon.length).toBe(577);
 
 		for (const Wire of [
 			"model:revert",

@@ -273,14 +273,13 @@ graph LR
 | `Source/Function/Sky/Bridge/InstallLanguageFeatures.ts`          | Registers Monaco language-feature providers that forward `language:provide*` and `language:prepare*` requests to [Mountain][Mountain] ⛰️ IPC                                                                                                                                                |
 | `Source/Function/Sky/Bridge/InstallNotebooks.ts`                 | Notebook lifecycle and kernel channels: opens/closes notebooks, mirrors cell status and editor properties, forwards save/kernel/output requests to [Mountain][Mountain] ⛰️ and [Cocoon][Cocoon] 🦋                                                                                          |
 | `Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts` | `sky://progress/*`, `sky://terminal/*` and `sky://workspace/*` handlers                                                                                                                                                                                                                     |
-| `Source/Function/Sky/Bridge/InstallSearch.ts`                    | Registers a Land-native search result provider backed by [Mountain][Mountain] ⛰️ search IPC                                                                                                                                                                                                 |
 | `Source/Function/Sky/Bridge/InstallSimpleRelays.ts`              | One-line DOM relays for the long tail of Mountain-to-Sky channels, including notification, language configuration and file-dialog handling                                                                                                                                                  |
 | `Source/Function/Sky/Bridge/InstallStatusbar.ts`                 | Routes the five `sky://statusbar/*` channels into the workbench `IStatusbarService`                                                                                                                                                                                                         |
 | `Source/Function/Sky/Bridge/InstallTasksAndDecorations.ts`       | Registers editor decoration create/dispose handlers and the six `sky://output-channel/*` relays                                                                                                                                                                                             |
 | `Source/Function/Sky/Bridge/InstallTests.ts`                     | Test-controller lifecycle bridge into `ITestService`, `ITestProfileService` and `ITestResultService`, plus the `sky://test/*` lifecycle relays                                                                                                                                              |
 | `Source/Function/Sky/Bridge/InstallTreeView.ts`                  | Two-way tree-view bridge: data provider, selection, expand/collapse, UI state and `sky://tree-view/reveal`                                                                                                                                                                                  |
 | `Source/Function/Sky/Bridge/InstallUIRequests.ts`                | Message, QuickPick and InputBox round-trips resolved back over `ResolveUIRequest`                                                                                                                                                                                                           |
-| `Source/Function/Sky/Bridge/InstallWebView.ts`                   | Webview panel/view/custom-editor channels, `sky://webview/message`, `sky://webview/dispose` and the serializer channels (`sky://webview/registerSerializer` / `unregisterSerializer`)                                                                                                       |
+| `Source/Function/Sky/Bridge/InstallWebView.ts`                   | Webview panel/view/custom-editor fallback channels (yield to stock `MainThreadWebview*`/`MainThreadCustomEditors` under native RPC), `sky://webview/message`, `sky://webview/dispose`, the serializer channels (`sky://webview/registerSerializer` / `unregisterSerializer`), custom-editor backup/hot-exit (`ExtHostCustomEditors$backup`), and the `webview.customEditor.*` outline/navigation effect wiring |
 
     `InstallSkyBridge` also handles tree-view reveal/refresh and
     `resolveDropFileData` and `NativeOpenExternal` directly, then runs the
@@ -307,12 +306,17 @@ graph LR
     `kernel-affinity` - and `sky://editor/tab-close` /
     `sky://editor/tab-group-close` are also in the catalog. Chat and
     language-model state is intentionally not in the catalog: [Sky][Sky] 🌌 has
-    no chat or language-model bridge (`InstallChat`/`InstallLanguageModels` do
-    not exist), so no `sky://chat/*` or `sky://languageModel/*` channel exists;
-    the workbench chat/LM services read their own state and the extension-host
-    callbacks go through [Cocoon][Cocoon] 🦋 reverse routes.
-    `sky://aiSettingsSearch/*` is the one language-model family with a live
-    [Sky][Sky] 🌌 listener (`InstallSearch`). `EmittedFrom` is a syntactic scan
+    no chat or language-model bridge (`InstallChatAgents`/`InstallLanguageModels`
+    do not exist), so no `sky://chat/*` or `sky://languageModel/*` channel
+    exists; the stock renderer owns `MainThreadChatAgents2`/
+    `MainThreadChatSessions`/`MainThreadLanguageModels`, the workbench chat/LM
+    services read their own state and the extension-host callbacks go through
+    [Cocoon][Cocoon] 🦋 reverse routes. Land ships no chat model backend or
+    `defaultChatAgent`, so chat stays hidden unless an installed extension
+    contributes a participant with its own model provider.
+    `sky://aiSettingsSearch/*` is owned by the stock renderer
+    (`MainThreadAiSettingsSearch`) and the stock extension host; Sky keeps no
+    search bridge. `EmittedFrom` is a syntactic scan
     of [Mountain][Mountain] ⛰️ emit sites, including `Emit*` helpers whose
     channel is argument 1 (`EmitSky(handle, channel, payload)`,
     `EmitEvent(handle, channel, payload)`) and `LogSkyEmit` channels bound by

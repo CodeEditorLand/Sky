@@ -138,6 +138,7 @@ const CelServiceKeyNames = [
 	"Title",
 	"UndoRedo",
 	"observableValue",
+	"WorkingCopy",
 ] as const;
 
 export const CelServiceKey = Object.fromEntries(

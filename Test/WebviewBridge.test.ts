@@ -15,20 +15,32 @@
  *   the parked panel and relays `cel:webview:message`.
  * - `WebviewCreate` / `WebviewReveal` honor the payload's 0-based `viewColumn`
  *   (mapped to the workbench editor group) and `preserveFocus`.
+ * - `WebviewCreate` parks the create descriptor (never a fake webview) when
+ *   `openWebview` is unavailable or throws; a later set-html/reveal retries
+ *   materialisation and replays the cached HTML. Under native extension-host
+ *   RPC the panel/view/custom-editor/serializer registration handlers return
+ *   after their DOM relay and never register a second workbench object.
  * - Custom editors dispatch the `webview.customEditor.*` effect family
  *   (`create`, `resolve`, `dispose`, `save`, `saveAs`, `undo`, `redo`,
- *   `revert`, `disposeEdits`) through `DispatchFrontendCommand` and keep a
- *   lightweight `ICustomEditorModel` (`canHotExit` false); Mountain's
- *   `Webview` effect routes the same family and `CustomEditorProvider` emits
+ *   `revert`, `disposeEdits`, `resolveOutline`, `resolveNavigation`,
+ *   `revealSymbol`, `revealRange`, `captureViewState`, `restoreViewState`,
+ *   `releaseViewState`, `disposeNavigation`) through `DispatchFrontendCommand`
+ *   and keep a lightweight `ICustomEditorModel`; Mountain's `Webview` effect
+ *   routes the same family and `CustomEditorProvider` emits
  *   `sky://editor/apply-text-edits` (cross-package source contract checks;
  *   the workbench custom-editor service is not executed).
+ * - The lightweight `ICustomEditorModel` takes a custom-document backup
+ *   through `ExtHostCustomEditors$backup` whenever the document is dirty,
+ *   exposes the returned id as `backupId`, reports `canHotExit` once a backup
+ *   succeeded and treats a document restored from a `backupId` as dirty
+ *   until saved or reverted.
  * - Providers advertising `capabilities.supportsOutline` get a
  *   workbench-compatible `outline` on the resolved input, resolved through
- *   `ExtHostCustomEditors$resolveCustomEditorOutline` and updated from
- *   Mountain's `outline` snapshots; providers advertising
+ *   `webview.customEditor.resolveOutline` and updated from Mountain's
+ *   `outline` snapshots; providers advertising
  *   `capabilities.supportsNavigation` get an `ICustomTextEditorNavigation`
- *   installed after `ExtHostCustomEditors$resolveCustomTextEditorNavigation`
- *   and forward reveal/view-state/dispose to the mapped Cocoon routes.
+ *   installed after `webview.customEditor.resolveNavigation` and forward
+ *   reveal/view-state/dispose through `webview.customEditor.*` effects.
  * - `MUST` fail on any violation; no silent skip.
  *
  * ## Limits
@@ -336,6 +348,22 @@ describe("custom editor effect family contracts", () => {
 			"revert",
 
 			"disposeEdits",
+
+			"resolveOutline",
+
+			"resolveNavigation",
+
+			"revealSymbol",
+
+			"revealRange",
+
+			"captureViewState",
+
+			"restoreViewState",
+
+			"releaseViewState",
+
+			"disposeNavigation",
 		]) {
 			expect(Webview, Effect).toContain(`webview.customEditor.${Effect}`);
 
@@ -348,7 +376,11 @@ describe("custom editor effect family contracts", () => {
 
 		expect(Webview).toContain("canHotExit");
 
+		expect(Webview).toContain("ExtHostCustomEditors$backup");
+
 		expect(Webview).toContain("DispatchFrontendCommand");
+
+		expect(CustomEditorProvider).toContain("BackupIdentifier");
 
 		expect(CustomEditorProvider).toContain("sky://editor/apply-text-edits");
 	});
@@ -361,6 +393,8 @@ describe("custom editor effect family contracts", () => {
  */
 const InstallCustomEditorHarness = async (
 	Capabilities: Record<string, boolean>,
+
+	Options?: { BackupID?: string; BackupReply?: string },
 ) => {
 	const { Document } = InstallFakeDOM();
 
@@ -396,6 +430,8 @@ const InstallCustomEditorHarness = async (
 
 	const Calls: Array<{ Args: any; Command: string }> = [];
 
+	const BackupReply = Options?.BackupReply ?? "backup-1";
+
 	const Invoke = vi.fn(async (Command: string, Args?: any) => {
 		Calls.push({ Args, Command });
 
@@ -405,13 +441,15 @@ const InstallCustomEditorHarness = async (
 		) {
 			const [Method] = Args.params ?? [];
 
-			if (Method === "ExtHostCustomEditors$resolveCustomEditorOutline")
-				return true;
+			if (Method === "ExtHostCustomEditors$backup") return BackupReply;
+		}
 
-			if (
-				Method ===
-				"ExtHostCustomEditors$resolveCustomTextEditorNavigation"
-			)
+		if (Command === "DispatchFrontendCommand") {
+			const Effect = Args?.Command ?? Args?.command;
+
+			if (Effect === "webview.customEditor.resolveOutline") return true;
+
+			if (Effect === "webview.customEditor.resolveNavigation")
 				return {
 					selection: {
 						endColumn: 4,
@@ -424,14 +462,20 @@ const InstallCustomEditorHarness = async (
 					},
 				};
 
-			if (
-				Method ===
-				"ExtHostCustomEditors$captureCustomTextEditorViewState"
-			)
-				return true;
-		}
+			if (Effect === "webview.customEditor.create")
+				return { editable: true };
 
-		if (Command === "DispatchFrontendCommand") return { editable: true };
+			if (
+				Effect === "webview.customEditor.captureViewState" ||
+				Effect === "webview.customEditor.revealRange" ||
+				Effect === "webview.customEditor.resolve" ||
+				Effect === "webview.customEditor.revealSymbol" ||
+				Effect === "webview.customEditor.restoreViewState" ||
+				Effect === "webview.customEditor.releaseViewState" ||
+				Effect === "webview.customEditor.disposeNavigation"
+			)
+				return null;
+		}
 
 		return undefined;
 	});
@@ -461,6 +505,8 @@ const InstallCustomEditorHarness = async (
 	});
 
 	const MakeInput = (): any => ({
+		backupId: Options?.BackupID,
+
 		getTitle: () => "Custom Editor",
 
 		group: 1,
@@ -486,6 +532,13 @@ const InstallCustomEditorHarness = async (
 		},
 	});
 
+	const Effects = (Effect: string): any[] =>
+		Calls.filter(
+			(Call) =>
+				Call.Command === "DispatchFrontendCommand" &&
+				(Call.Args?.Command ?? Call.Args?.command) === Effect,
+		).map((Call) => Call.Args?.Argument ?? Call.Args?.argument);
+
 	const Requests = (Method: string): any[] =>
 		Calls.filter(
 			(Call) =>
@@ -503,11 +556,15 @@ const InstallCustomEditorHarness = async (
 		).map((Call) => Call.Args.params[1]);
 
 	return {
+		BackupReply,
+
 		Bridge,
 
 		Calls,
 
 		Document,
+
+		Effects,
 
 		Focus,
 
@@ -526,8 +583,8 @@ const InstallCustomEditorHarness = async (
 };
 
 describe("custom editor outline and navigation wiring", () => {
-	it("installs a workbench-compatible outline, resolves it through Cocoon, and applies Mountain snapshots", async () => {
-		const { Document, MakeInput, Requests, Resolvers } =
+	it("installs a workbench-compatible outline, resolves it through Mountain, and applies Mountain snapshots", async () => {
+		const { Document, Effects, MakeInput, Resolvers } =
 			await InstallCustomEditorHarness({ supportsOutline: true });
 
 		expect(Resolvers).toHaveLength(1);
@@ -548,9 +605,7 @@ describe("custom editor outline and navigation wiring", () => {
 
 		expect(typeof Input.outline.revealSymbol).toBe("function");
 
-		expect(
-			Requests("ExtHostCustomEditors$resolveCustomEditorOutline"),
-		).toEqual([
+		expect(Effects("webview.customEditor.resolveOutline")).toEqual([
 			{
 				handle: expect.any(String),
 
@@ -618,9 +673,7 @@ describe("custom editor outline and navigation wiring", () => {
 
 		expect(BeforeReveal).toHaveBeenCalledTimes(1);
 
-		expect(
-			Requests("ExtHostCustomEditors$revealCustomEditorOutlineSymbol"),
-		).toEqual([
+		expect(Effects("webview.customEditor.revealSymbol")).toEqual([
 			{
 				handle: expect.any(String),
 
@@ -635,8 +688,8 @@ describe("custom editor outline and navigation wiring", () => {
 		]);
 
 		// A symbol from an earlier version is ignored (no reveal request).
-		const BeforeSecond = Requests(
-			"ExtHostCustomEditors$revealCustomEditorOutlineSymbol",
+		const BeforeSecond = Effects(
+			"webview.customEditor.revealSymbol",
 		).length;
 
 		await Input.outline.revealSymbol(
@@ -647,22 +700,16 @@ describe("custom editor outline and navigation wiring", () => {
 			BeforeReveal,
 		);
 
-		expect(
-			Requests("ExtHostCustomEditors$revealCustomEditorOutlineSymbol"),
-		).toHaveLength(BeforeSecond);
+		expect(Effects("webview.customEditor.revealSymbol")).toHaveLength(
+			BeforeSecond,
+		);
 
 		Subscription.dispose();
 	});
 
-	it("installs ICustomTextEditorNavigation for text providers and forwards reveal/view-state/dispose", async () => {
-		const {
-			Document,
-			Focus,
-			MakeInput,
-			Notifications,
-			Requests,
-			Resolvers,
-		} = await InstallCustomEditorHarness({ supportsNavigation: true });
+	it("installs ICustomTextEditorNavigation for text providers and forwards reveal/view-state/dispose through Mountain effects", async () => {
+		const { Document, Effects, Focus, MakeInput, Resolvers } =
+			await InstallCustomEditorHarness({ supportsNavigation: true });
 
 		const Input = MakeInput();
 
@@ -686,9 +733,7 @@ describe("custom editor outline and navigation wiring", () => {
 			startLineNumber: 1,
 		});
 
-		expect(
-			Requests("ExtHostCustomEditors$resolveCustomTextEditorNavigation"),
-		).toEqual([
+		expect(Effects("webview.customEditor.resolveNavigation")).toEqual([
 			{
 				handle: expect.any(String),
 
@@ -738,9 +783,15 @@ describe("custom editor outline and navigation wiring", () => {
 
 		const State = Input.navigation.captureViewState();
 
-		expect(
-			Requests("ExtHostCustomEditors$captureCustomTextEditorViewState"),
-		).toHaveLength(1);
+		expect(Effects("webview.customEditor.captureViewState")).toEqual([
+			{
+				handle: expect.any(String),
+
+				stateID: 0,
+
+				viewType: "test.customEditor",
+			},
+		]);
 
 		await Flush();
 
@@ -748,9 +799,15 @@ describe("custom editor outline and navigation wiring", () => {
 
 		await Flush();
 
-		expect(
-			Requests("ExtHostCustomEditors$restoreCustomTextEditorViewState"),
-		).toHaveLength(1);
+		expect(Effects("webview.customEditor.restoreViewState")).toEqual([
+			{
+				handle: expect.any(String),
+
+				stateID: 0,
+
+				viewType: "test.customEditor",
+			},
+		]);
 
 		await Input.navigation.revealRange(
 			{
@@ -776,9 +833,7 @@ describe("custom editor outline and navigation wiring", () => {
 			false,
 		);
 
-		expect(
-			Requests("ExtHostCustomEditors$revealCustomTextEditorRange"),
-		).toEqual([
+		expect(Effects("webview.customEditor.revealRange")).toEqual([
 			{
 				handle: expect.any(String),
 
@@ -810,17 +865,42 @@ describe("custom editor outline and navigation wiring", () => {
 
 		expect(Focus).toHaveBeenCalledTimes(1);
 
+		// A cancelled reveal token skips the effect call and the focus.
+		await Input.navigation.revealRange(
+			{
+				endColumn: 5,
+
+				endLineNumber: 4,
+
+				startColumn: 1,
+
+				startLineNumber: 4,
+			},
+
+			undefined,
+
+			false,
+
+			{ isCancellationRequested: true },
+		);
+
+		expect(Effects("webview.customEditor.revealRange")).toHaveLength(1);
+
+		expect(Focus).toHaveBeenCalledTimes(1);
+
 		Input.navigation.dispose();
 
-		expect(
-			Notifications(
-				"ExtHostCustomEditors$disposeCustomTextEditorNavigation",
-			),
-		).toHaveLength(1);
+		expect(Effects("webview.customEditor.disposeNavigation")).toEqual([
+			{
+				handle: expect.any(String),
+
+				viewType: "test.customEditor",
+			},
+		]);
 	});
 
 	it("does not install outline or navigation when the provider lacks the capabilities", async () => {
-		const { MakeInput, Requests, Resolvers } =
+		const { Effects, MakeInput, Resolvers } =
 			await InstallCustomEditorHarness({});
 
 		const Input = MakeInput();
@@ -833,12 +913,396 @@ describe("custom editor outline and navigation wiring", () => {
 
 		expect(Input.navigation).toBeUndefined();
 
-		expect(
-			Requests("ExtHostCustomEditors$resolveCustomEditorOutline"),
-		).toHaveLength(0);
+		expect(Effects("webview.customEditor.resolveOutline")).toHaveLength(0);
+
+		expect(Effects("webview.customEditor.resolveNavigation")).toHaveLength(
+			0,
+		);
+	});
+});
+
+describe("custom editor backup and hot-exit", () => {
+	it("takes a backup when dirty and exposes backupId/canHotExit", async () => {
+		const { Document, Effects, MakeInput, Requests, Resolvers, ViewType } =
+			await InstallCustomEditorHarness({});
+
+		const Input = MakeInput();
+
+		await Resolvers[0]!.resolveWebview(Input);
+
+		await Flush();
+
+		const Model = (globalThis as any).__CEL_CUSTOM_EDITOR_MODELS__.get(
+			"file:///workspace/sample.custom@@@" + ViewType,
+		);
+
+		expect(Model).toBeDefined();
+
+		expect(Model.isDirty()).toBe(false);
+
+		expect(Model.backupId).toBeUndefined();
+
+		expect(Model.canHotExit).toBe(false);
+
+		Document.Dispatch("cel:editor:applyEdits", {
+			dirty: true,
+
+			editID: 1,
+
+			edits: [],
+
+			label: "Edit",
+
+			phase: "Edited",
+
+			uri: "file:///workspace/sample.custom",
+
+			viewType: ViewType,
+		});
+
+		await Flush();
+
+		expect(Requests("ExtHostCustomEditors$backup")).toEqual([
+			{
+				resource: "file:///workspace/sample.custom",
+
+				viewType: ViewType,
+			},
+		]);
+
+		expect(Model.isDirty()).toBe(true);
+
+		expect(Model.backupId).toBe("backup-1");
+
+		expect(Model.canHotExit).toBe(true);
+
+		expect(Effects("webview.customEditor.save")).toHaveLength(0);
+
+		Document.Dispatch("cel:editor:applyEdits", {
+			dirty: false,
+
+			edits: [],
+
+			phase: "Saved",
+
+			uri: "file:///workspace/sample.custom",
+
+			viewType: ViewType,
+		});
+
+		expect(Model.isDirty()).toBe(false);
+
+		expect(Model.canHotExit).toBe(true);
+	});
+
+	it("passes a restored backupId back to $createCustomDocument and stays dirty until saved", async () => {
+		const { Document, Effects, MakeInput, Requests, Resolvers, ViewType } =
+			await InstallCustomEditorHarness(
+				{},
+				{ BackupID: "restored-1", BackupReply: "backup-2" },
+			);
+
+		const Input = MakeInput();
+
+		await Resolvers[0]!.resolveWebview(Input);
+
+		await Flush();
+
+		expect(Effects("webview.customEditor.create")).toEqual([
+			{
+				backupId: "restored-1",
+
+				resource: "file:///workspace/sample.custom",
+
+				untitledDocumentData: null,
+
+				viewType: ViewType,
+			},
+		]);
+
+		const Model = (globalThis as any).__CEL_CUSTOM_EDITOR_MODELS__.get(
+			"file:///workspace/sample.custom@@@" + ViewType,
+		);
+
+		expect(Model.isDirty()).toBe(true);
+
+		expect(Requests("ExtHostCustomEditors$backup")).toHaveLength(1);
+
+		expect(Model.backupId).toBe("backup-2");
+
+		expect(Model.canHotExit).toBe(true);
+
+		Document.Dispatch("cel:editor:applyEdits", {
+			dirty: false,
+
+			edits: [],
+
+			phase: "Saved",
+
+			uri: "file:///workspace/sample.custom",
+
+			viewType: ViewType,
+		});
+
+		expect(Model.isDirty()).toBe(false);
+	});
+});
+
+describe("webview panel create fallback and native ownership", () => {
+	it("keeps a pending create when openWebview is unavailable and materialises on a later set-html", async () => {
+		const { Dispatched } = InstallFakeDOM();
+
+		(globalThis as any).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ = new Map();
+
+		InstallFakeServices({});
+
+		const Bridge = CreateFakeBridge();
+
+		await InstallWebView({
+			ApplyHTMLToWebView: (_View: any, HTML: string) => HTML,
+
+			Invoke: vi.fn(async () => undefined),
+
+			Register: Bridge.Register,
+		});
+
+		const Handle = "panel-pending";
+
+		await Bridge.Emit("sky://webview/create", {
+			handle: Handle,
+
+			options: {},
+
+			title: "Pending",
+
+			viewType: "test.pending",
+		});
+
+		const HandleRegistry = (globalThis as any).__CEL_WEBVIEW_VIEWS_BY_HANDLE__;
+
+		expect(HandleRegistry.has(Handle)).toBe(false);
 
 		expect(
-			Requests("ExtHostCustomEditors$resolveCustomTextEditorNavigation"),
-		).toHaveLength(0);
+			(globalThis as any).__CEL_WEBVIEW_PENDING_CREATES__.has(Handle),
+		).toBe(true);
+
+		await Bridge.Emit("sky://webview/set-html", {
+			handle: Handle,
+
+			html: "<html>pending</html>",
+		});
+
+		expect(HandleRegistry.has(Handle)).toBe(false);
+
+		const SetHtml = vi.fn();
+
+		const OpenWebview = vi.fn(() => ({
+			onWillDispose: vi.fn(),
+
+			webview: { onMessage: vi.fn(), setHtml: SetHtml },
+		}));
+
+		InstallFakeServices({
+			EditorGroups: { getGroups: vi.fn(() => []) },
+
+			WebviewPanels: { openWebview: OpenWebview },
+		});
+
+		await Bridge.Emit("sky://webview/set-html", {
+			handle: Handle,
+
+			html: "<html>materialised</html>",
+		});
+
+		expect(OpenWebview).toHaveBeenCalledTimes(1);
+
+		expect(SetHtml).toHaveBeenCalledWith("<html>materialised</html>");
+
+		expect(HandleRegistry.has(Handle)).toBe(true);
+
+		expect(
+			(globalThis as any).__CEL_WEBVIEW_PENDING_CREATES__.has(Handle),
+		).toBe(false);
+
+		expect(
+			Dispatched.some(
+				(Event) =>
+					Event.Target === "document" &&
+					Event.Type === "cel:webview:set-html",
+			),
+		).toBe(true);
+
+		InstallFakeServices(null);
+	});
+
+	it("parks no placeholder webview when openWebview throws", async () => {
+		InstallFakeDOM();
+
+		(globalThis as any).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ = new Map();
+
+		InstallFakeServices({
+			WebviewPanels: {
+				openWebview: vi.fn(() => {
+					throw new Error("boom");
+				}),
+			},
+		});
+
+		const Bridge = CreateFakeBridge();
+
+		await InstallWebView({
+			ApplyHTMLToWebView: (_View: any, HTML: string) => HTML,
+
+			Invoke: vi.fn(async () => undefined),
+
+			Register: Bridge.Register,
+		});
+
+		await Bridge.Emit("sky://webview/create", {
+			handle: "panel-throws",
+
+			options: {},
+
+			title: "Throws",
+
+			viewType: "test.throws",
+		});
+
+		expect(
+			(globalThis as any).__CEL_WEBVIEW_VIEWS_BY_HANDLE__.has("panel-throws"),
+		).toBe(false);
+
+		expect(
+			(globalThis as any).__CEL_WEBVIEW_PENDING_CREATES__.get("panel-throws")
+				?.ViewType,
+		).toBe("test.throws");
+
+		InstallFakeServices(null);
+	});
+
+	it("yields panel, view, custom-editor and serializer registration under native extension-host RPC", async () => {
+		const { Dispatched } = InstallFakeDOM();
+
+		(globalThis as any).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ = new Map();
+
+		(globalThis as any).__LAND_EXTHOST_NATIVE_RPC__ = true;
+
+		try {
+			const OpenWebview = vi.fn();
+
+			const RegisterView = vi.fn();
+
+			const RegisterResolver = vi.fn();
+
+			const RegisterCapabilities = vi.fn();
+
+			InstallFakeServices({
+				CustomEditor: {
+					registerCustomEditorCapabilities: RegisterCapabilities,
+				},
+
+				Editor: {
+					activeEditor: null,
+
+					onDidActiveEditorChange: vi.fn(() => ({ dispose: vi.fn() })),
+				},
+
+				EditorGroups: {
+					getGroup: vi.fn(() => ({ focus: vi.fn() })),
+
+					getGroups: vi.fn(() => []),
+				},
+
+				WebviewPanels: {
+					openWebview: OpenWebview,
+
+					registerResolver: RegisterResolver,
+				},
+
+				WebviewViews: { register: RegisterView },
+			});
+
+			const Bridge = CreateFakeBridge();
+
+			await InstallWebView({
+				ApplyHTMLToWebView: (_View: any, HTML: string) => HTML,
+
+				Invoke: vi.fn(async () => undefined),
+
+				Register: Bridge.Register,
+			});
+
+			await Bridge.Emit("sky://webview/create", {
+				handle: "panel-native",
+
+				options: {},
+
+				title: "Native",
+
+				viewType: "test.native",
+			});
+
+			await Bridge.Emit("sky://webview/registerView", {
+				handle: 11,
+
+				viewId: "view.native",
+			});
+
+			await Bridge.Emit("sky://webview/registerCustomEditor", {
+				capabilities: { supportsOutline: true },
+
+				handle: "editor.native",
+
+				options: {},
+
+				selector: [],
+
+				viewType: "editor.native",
+			});
+
+			await Bridge.Emit("sky://webview/registerSerializer", {
+				viewType: "serializer.native",
+			});
+
+			expect(OpenWebview).not.toHaveBeenCalled();
+
+			expect(RegisterView).not.toHaveBeenCalled();
+
+			expect(RegisterResolver).not.toHaveBeenCalled();
+
+			expect(RegisterCapabilities).not.toHaveBeenCalled();
+
+			expect(
+				(globalThis as any).__CEL_WEBVIEW_VIEWS_BY_HANDLE__.has(
+					"panel-native",
+				),
+			).toBe(false);
+
+			expect(
+				(globalThis as any).__CEL_WEBVIEW_PENDING_CREATES__.has(
+					"panel-native",
+				),
+			).toBe(false);
+
+			for (const Type of [
+				"cel:webview:registerView",
+
+				"cel:webview:registerCustomEditor",
+
+				"cel:webview:registerSerializer",
+			]) {
+				expect(
+					Dispatched.some(
+						(Event) =>
+							Event.Target === "document" && Event.Type === Type,
+					),
+					Type,
+				).toBe(true);
+			}
+		} finally {
+			delete (globalThis as any).__LAND_EXTHOST_NATIVE_RPC__;
+
+			InstallFakeServices(null);
+		}
 	});
 });

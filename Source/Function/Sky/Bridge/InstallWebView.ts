@@ -12,7 +12,7 @@
  * - `WebviewPostMessage` and `WebviewMessage` resolve the target by viewId or handle, decode base64 `buffers` into ArrayBuffers, revive `$$vscode_array_buffer_reference$$` placeholders (the ext-host `serializeWebviewMessage` shape), and post the message with its transfer list into the workbench overlay webview; a JSON-string message without buffers keeps the plain `JSON.parse` fast path. `WebviewMessage` also dispatches the `cel:webview:message` DOM mirror for the legacy `{ method, panelID, params }` shape (this installer is the sole owner of the channel).
  * - `WebviewRegisterView` normalises `[handle, viewId]` and `[extensionData, viewType, options]`, registers a resolver with `__CEL_SERVICES__.WebviewViews.register(ViewID, { resolve })`, stores the resolver disposable keyed by viewId, parks the resolved `WebviewView` by viewId and handle, replays pending HTML, subscribes to the workbench `onMessage` event (falling back to `onDidReceiveMessage`) and forwards message/viewState/dispose notifications to Cocoon with base64 `buffers`, and sends `cocoon:request` `webview.resolveView` with a 10 s timeout that always resolves; `WebviewUnregisterView` disposes that resolver.
  * - `WebviewRegisterCustomEditor` registers capabilities with `CustomEditor.registerCustomEditorCapabilities`, registers a `WebviewPanels.registerResolver` reviver for the view type (excluded from the serializer reviver), and, when a selector and priority exist, registers glob patterns with `EditorResolver.registerEditor` using `priority.option` and a `createEditorInput` that throws to defer to the built-in factory; under native extension-host RPC stock `MainThreadCustomEditors` owns `$registerCustomEditorProvider`, so the handler relays the DOM mirror and returns before any registration. The reviver calls Mountain's `webview.customEditor.create` and `webview.customEditor.resolve` effects through `DispatchFrontendCommand` (so `CustomEditorProvider` state and the provider registry stay in sync), parks the resolved `{ input, webview }` by handle, forwards message/dispose/viewState to Cocoon, and on dispose calls `webview.customEditor.dispose`. When the provider advertises `capabilities.supportsOutline` (custom editors) the reviver installs a workbench-compatible `CustomEditorOutline` on `WebviewInput.outline` and resolves it through Mountain's `webview.customEditor.resolveOutline` effect; when it advertises `capabilities.supportsNavigation` (custom text editors) the reviver awaits Mountain's `webview.customEditor.resolveNavigation` effect, installs a workbench-compatible `ICustomTextEditorNavigation` on `WebviewInput.navigation` (selection, reveal range, view-state capture/restore) and releases/disposes the ext-host controller on dispose through `webview.customEditor.*` effects. Mountain's outline/selection snapshots on `sky://editor/apply-text-edits` (mirrored to `cel:editor:applyEdits`) update the installed surfaces through `ApplyCustomEditorSurfaceSnapshot`.
- * - The custom-editor reviver also registers a lightweight `ICustomEditorModel` in `ICustomEditorService.models` before resolving: its `saveCustomEditor` / `saveCustomEditorAs` / `revert` call Mountain's `webview.customEditor.save` / `.saveAs` / `.revert` effects, edits observed on the `cel:editor:applyEdits` DOM mirror push undo/redo elements (`webview.customEditor.undo` / `.redo` / `.disposeEdits`) so the workbench's save, revert, undo and redo commands reach the extension host while the dirty state reflects Mountain's `Edited`/`Saved`/`Reverted`/`Undone`/`Redone` phases. When the document becomes dirty the model takes a custom-document backup through Cocoon's `ExtHostCustomEditors$backup` reverse route (single-flight, re-run once after an edit that arrived in flight), records the returned backup id as `backupId`, and reports `canHotExit` once a backup succeeded, so the workbench's editor serializer persists the id and `webview.customEditor.create` passes it back to `$createCustomDocument` on hot-exit restore.
+ * - The custom-editor reviver also registers a lightweight `ICustomEditorModel` in `ICustomEditorService.models` before resolving: its `saveCustomEditor` / `saveCustomEditorAs` / `revert` call Mountain's `webview.customEditor.save` / `.saveAs` / `.revert` effects, edits observed on the `cel:editor:applyEdits` DOM mirror push undo/redo elements (`webview.customEditor.undo` / `.redo` / `.disposeEdits`) so the workbench's save, revert, undo and redo commands reach the extension host while the dirty state reflects Mountain's `Edited`/`Saved`/`Reverted`/`Undone`/`Redone` phases. The model also registers as a workbench `IWorkingCopy` with `__CEL_SERVICES__.WorkingCopy` (`IWorkingCopyService`) when exposed, so the stock `WorkingCopyBackupTracker` owns backup scheduling/shutdown flush and `IWorkingCopyBackupService` persists `CustomDocumentBackupData` meta; its `backup(token)` calls Mountain's `webview.customEditor.backup` effect, records the returned id as `backupId`, and reports `canHotExit` once a backup succeeded, so the workbench's editor serializer persists the id and `webview.customEditor.create` passes it back to `$createCustomDocument` on hot-exit restore. Without `WorkingCopy` the model-side scheduler remains the single fallback scheduler.
  * - `sky://webview/registerSerializer` registers a `WebviewPanels.registerResolver` reviver for the view type: on restore it mints a panel handle, parks `{ input, webview }` in `__CEL_WEBVIEW_VIEWS_BY_HANDLE__`, forwards message/dispose notifications to Cocoon (message buffers base64-encoded), and sends `cocoon:request` `webview.deserialize` with `{ handle, viewType, initData, position }`, where `initData.state` is the parsed `Webview.state` saved by the webview; `sky://webview/unregisterSerializer` disposes the reviver.
  * - `WebviewReveal` reveals panels through `WebviewPanels.revealWebview` (or `Editor.openEditor`) in the group selected by the payload's 0-based `viewColumn` (`-2` = beside) with `preserveFocus`, and views through `show`/`Views.openView`; `WebviewDispose` disposes the parked panel input before dropping the registry entries.
  * - `MUST` resolve panel/view handles from the payload or positional `args` so Cocoon and Mountain payload shapes both work.
@@ -24,7 +24,7 @@
  * - Binary payloads encode and decode through Common's `EncodeBytesBase64`/`BufferBytes` codec, which uses Node `Buffer`/`btoa`/`atob` when present and a built-in pure-JS RFC 4648 codec otherwise, so binary buffers are never dropped for lack of an ambient codec. Webview→ext messages are serialized on the Sky side with the same `$$vscode_array_buffer_reference$$` placeholders the ext host produces, so Cocoon's `$onMessage` receives a JSON string plus real `VSBuffer` entries.
  * - `WebviewUnregisterCustomEditor` disposes every registered capability when the payload carries no view type.
  * - The reverse RPC `cocoon:request webview.resolveView` depends on a Cocoon-side handler; without it the resolver still resolves after its 10 s timeout and a later set-html repaints the view.
- * - The custom-editor model is a lightweight Sky-side working copy, not vanilla's `MainThreadCustomEditorModel`: it mirrors edit ids and dirty/save state from Mountain's `sky://editor/apply-text-edits` metadata, takes a custom-document backup through Cocoon's `ExtHostCustomEditors$backup` reverse route whenever the document is dirty (single-flight, re-run once after an edit that arrived in flight; there is no `webview.customEditor.backup` Mountain effect claim yet), reports the returned id as `backupId` and `canHotExit` once a backup succeeded, and treats a document restored from a `backupId` as dirty until saved or reverted. Untitled save-as depends on the workbench's own dialog before `saveCustomEditorAs` is called. When `ICustomEditorService.models` or `IUndoRedoService` is not exposed, the model/undo wiring is skipped and the corresponding workbench command has no target; the ext-host relays still carry no document text, so the `edits` array in `sky://editor/apply-text-edits` stays empty for custom editors and the extension updates its webview content over the webview channels.
+ * - The custom-editor model is a lightweight Sky-side working copy, not vanilla's `MainThreadCustomEditorModel`: it mirrors edit ids and dirty/save state from Mountain's `sky://editor/apply-text-edits` metadata, registers as an `IWorkingCopy` when `__CEL_SERVICES__.WorkingCopy` is exposed so the stock `WorkingCopyBackupTracker` schedules backups and persists `CustomDocumentBackupData` meta, and otherwise schedules them itself (single-flight, re-run once after an edit that arrived in flight); both paths call Mountain's `webview.customEditor.backup` effect, reports the returned id as `backupId` and `canHotExit` once a backup succeeded, and treats a document restored from a `backupId` as dirty until saved or reverted. Untitled save-as depends on the workbench's own dialog before `saveCustomEditorAs` is called. When `ICustomEditorService.models` or `IUndoRedoService` is not exposed, the model/undo wiring is skipped and the corresponding workbench command has no target; the ext-host relays still carry no document text, so the `edits` array in `sky://editor/apply-text-edits` stays empty for custom editors and the extension updates its webview content over the webview channels.
  * - For custom editors, `webview.message`, `webview.viewState` and `webview.dispose` still travel through `cocoon:notify` directly (Mountain's custom-editor mirror does not track per-message traffic); create/resolve/dispose-document/save/save-as/undo/redo/revert/dispose-edits and every outline/navigation operation go through Mountain's `webview.customEditor.*` effects.
  * - Custom-editor navigation/outline is duck-typed on the workbench `CustomEditorInput` (`input.outline` / `input.navigation`) because the workbench `CustomEditorOutline` and `ICustomTextEditorNavigation` classes are not exposed in `__CEL_SERVICES__`; the installed shapes are structurally compatible with `customEditorOutline.ts` and `customTextEditorNavigation.ts` (the workbench reads properties/events and never `instanceof`). Resolution and every follow-up (reveal symbol/range, capture/restore/release view state, dispose navigation) go through the mapped `webview.customEditor.*` Mountain effects, which proxy the ext-host reverse routes and record Mountain's navigation state; the reviver calls `resolveOutline` only for providers advertising `capabilities.supportsOutline` and `resolveNavigation` only for `capabilities.supportsNavigation`. `revealRange` checks the caller's `CancellationToken` before and after the effect call but cannot forward cancellation over the Tauri invoke boundary (the effect proxy times out after 30 s; Cocoon's reverse route uses its per-request cancellation stub). `ICustomTextEditorNavigation.model` is not exposed because the custom text editor's text lives in the extension's webview, not a workbench text model. `input.outline`/`input.navigation` are plain properties on the workbench input, so a workbench build that freezes the input silently drops the install.
  * - Most handler failures are swallowed; diagnostic output goes through `RecordDiagnostic`.
@@ -2706,12 +2706,18 @@ export default async (Dependencies: {
 		Editable: boolean,
 
 		BackupID: string | null,
+
+		Input?: any,
 	): any => {
 		const DirtyListeners = new Set<() => void>();
 
 		const ReadonlyListeners = new Set<() => void>();
 
 		const OrphanedListeners = new Set<() => void>();
+
+		const ContentListeners = new Set<(Event?: any) => void>();
+
+		const SaveListeners = new Set<(Event?: any) => void>();
 
 		const Record: any = {
 			BackupID,
@@ -2749,20 +2755,79 @@ export default async (Dependencies: {
 			}
 		};
 
+		const FireEvent = (
+			Listeners: Set<(Event?: any) => void>,
+
+			Event?: any,
+		): void => {
+			for (const Listener of [...Listeners]) {
+				try {
+					Listener(Event);
+				} catch {
+					/* a listener failure must not break the model */
+				}
+			}
+		};
+
 		/** Whether a custom-document backup request is in flight for this model. */
 		let BackupInFlight = false;
 
 		/** Whether another backup was requested while one was in flight. */
 		let BackupQueued = false;
 
+		/** Whether the workbench `WorkingCopyBackupTracker` owns backup scheduling. */
+		let TrackerOwnsBackups = false;
+
+		/** Disposable returned by `IWorkingCopyService.registerWorkingCopy`. */
+		let WorkingCopyRegistration: any;
+
 		/**
-		 * Takes one custom-document backup through Cocoon's
-		 * `ExtHostCustomEditors$backup` reverse route, single-flight per model.
-		 * An edit arriving while a backup is in flight queues exactly one
-		 * follow-up backup so the stored backup id covers the latest dirty
-		 * content; the ext host owns the backup payload and returns its id.
+		 * Takes one custom-document backup through Mountain's
+		 * `webview.customEditor.backup` effect (which proxies the ext-host
+		 * `$backup` and records the returned id in `CustomEditorProvider`) and
+		 * records the returned id on this model.
+		 */
+		const RequestBackup = async (): Promise<string | undefined> => {
+			if (!Record.Editable || Record.Disposed) return undefined;
+
+			Record.HotExit = "Pending";
+
+			const Reply = await MountainEffect("webview.customEditor.backup", {
+				resource: Record.ResourceURI,
+
+				viewType: Record.ViewType,
+			});
+
+			if (Record.Disposed) return undefined;
+
+			const BackupID =
+				typeof Reply === "string"
+					? Reply
+					: typeof Reply?.backupId === "string"
+						? Reply.backupId
+						: undefined;
+
+			if (BackupID) {
+				Record.BackupID = BackupID;
+
+				Record.HotExit = "Allowed";
+			} else {
+				Record.HotExit = "NotAllowed";
+			}
+
+			return BackupID;
+		};
+
+		/**
+		 * Fallback backup scheduler used only when the workbench
+		 * `IWorkingCopyService` is unavailable: the stock
+		 * `WorkingCopyBackupTracker` owns scheduling whenever the model is
+		 * registered as an `IWorkingCopy`. An edit arriving while a backup is in
+		 * flight queues exactly one follow-up backup.
 		 */
 		const ScheduleBackup = (): void => {
+			if (TrackerOwnsBackups) return;
+
 			if (!Record.Editable || Record.Disposed) return;
 
 			if (BackupInFlight) {
@@ -2773,43 +2838,15 @@ export default async (Dependencies: {
 
 			BackupInFlight = true;
 
-			Record.HotExit = "Pending";
+			void RequestBackup().finally(() => {
+				BackupInFlight = false;
 
-			void CocoonRequest("ExtHostCustomEditors$backup", {
-				resource: Record.ResourceURI,
+				if (BackupQueued && !Record.Disposed) {
+					BackupQueued = false;
 
-				viewType: Record.ViewType,
-			})
-				.then((Reply: any) => {
-					if (Record.Disposed) return;
-
-					const BackupID =
-						typeof Reply === "string"
-							? Reply
-							: typeof Reply?.backupId === "string"
-								? Reply.backupId
-								: undefined;
-
-					if (BackupID) {
-						Record.BackupID = BackupID;
-
-						Record.HotExit = "Allowed";
-					} else {
-						Record.HotExit = "NotAllowed";
-					}
-				})
-				.catch(() => {
-					if (!Record.Disposed) Record.HotExit = "NotAllowed";
-				})
-				.finally(() => {
-					BackupInFlight = false;
-
-					if (BackupQueued && !Record.Disposed) {
-						BackupQueued = false;
-
-						ScheduleBackup();
-					}
-				});
+					ScheduleBackup();
+				}
+			});
 		};
 
 		const SetDirty = (Next: boolean, ClearFromBackup = false): void => {
@@ -2819,7 +2856,11 @@ export default async (Dependencies: {
 
 			Record.Dirty = Next;
 
-			if (Next) ScheduleBackup();
+			if (Next) {
+				FireEvent(ContentListeners);
+
+				ScheduleBackup();
+			}
 
 			if (Was !== (Record.Dirty || Record.FromBackup)) {
 				Fire(DirtyListeners);
@@ -2834,10 +2875,175 @@ export default async (Dependencies: {
 			Record.SavePoint = -1;
 		};
 
+		/** Builds the `vscode-custom-editor:` working-copy resource the workbench backup handler expects. */
+		const WorkingCopyResource = (() => {
+			const Authority = ViewType.replace(/[^a-z0-9\-_]/gi, "-").toLowerCase();
+
+			let Encoded = ResourceURI;
+
+			try {
+				const Bytes =
+					typeof TextEncoder === "function"
+						? new TextEncoder().encode(ResourceURI)
+						: Uint8Array.from(ResourceURI, (Char) =>
+								Char.charCodeAt(0),
+							);
+
+				Encoded = EncodeBytesBase64(Bytes);
+			} catch {
+				/* keep the raw URI when no byte encoder exists */
+			}
+
+			let Components: any = undefined;
+
+			try {
+				if (typeof Resource?.toJSON === "function") {
+					Components = Resource.toJSON();
+				} else {
+					const URI = ReadCelService(CelServiceKey.URI);
+
+					const Parsed = URI?.parse?.(ResourceURI);
+
+					if (typeof Parsed?.toJSON === "function") {
+						Components = Parsed.toJSON();
+					}
+				}
+			} catch {
+				/* fall through to the minimal components */
+			}
+
+			if (!Components) {
+				Components = {
+					authority: "",
+					fragment: "",
+					path: ResourceURI,
+					query: "",
+					scheme: "file",
+				};
+			}
+
+			const Descriptor = {
+				authority: Authority,
+				fragment: "",
+				path: `/${Encoded}`,
+				query: JSON.stringify(Components),
+				scheme: "vscode-custom-editor",
+			};
+
+			try {
+				const URI = ReadCelService(CelServiceKey.URI);
+
+				if (URI && typeof URI.from === "function") {
+					return URI.from(Descriptor);
+				}
+			} catch {
+				/* fall through to the plain components */
+			}
+
+			return Descriptor;
+		})();
+
+		/** Builds the `CustomDocumentBackupData` meta the workbench backup service persists. */
+		const BuildBackupMeta = (BackupID: string | undefined): any => {
+			let Components: any = undefined;
+
+			try {
+				Components =
+					typeof WorkingCopyResource?.toJSON === "function"
+						? WorkingCopyResource.toJSON()
+						: undefined;
+
+				if (Components && typeof Components.query === "string") {
+					Components = JSON.parse(Components.query);
+				}
+			} catch {
+				Components = undefined;
+			}
+
+			if (!Components) {
+				Components = {
+					authority: "",
+					fragment: "",
+					path: Record.ResourceURI,
+					query: "",
+					scheme: "file",
+				};
+			}
+
+			const Webview = Input?.webview;
+
+			return {
+				backupId: BackupID ?? "",
+
+				customTitle:
+					typeof Input?.getTitle === "function"
+						? Input.getTitle()
+						: undefined,
+
+				editorResource: Components,
+
+				extension: undefined,
+
+				iconPath: Input?.iconPath,
+
+				viewType: Record.ViewType,
+
+				webview: {
+					options: Webview?.options ?? {},
+
+					origin: Webview?.origin,
+
+					state: Webview?.state,
+				},
+			};
+		};
+
 		const Model: any = {
 			get backupId() {
 				return Record.BackupID ?? undefined;
 			},
+
+			backup: async (_Token?: any) => {
+				const BackupID = await RequestBackup();
+
+				return { meta: BuildBackupMeta(BackupID) };
+			},
+
+			capabilities: 0,
+
+			get name() {
+				const Parts = Record.ResourceURI.split("/").filter(Boolean);
+
+				return Parts[Parts.length - 1] ?? Record.ResourceURI;
+			},
+
+			onDidChangeContent: (Listener: (Event?: any) => void) => {
+				ContentListeners.add(Listener);
+
+				return {
+					dispose: () => {
+						ContentListeners.delete(Listener);
+					},
+				};
+			},
+
+			onDidSave: (Listener: (Event?: any) => void) => {
+				SaveListeners.add(Listener);
+
+				return {
+					dispose: () => {
+						SaveListeners.delete(Listener);
+					},
+				};
+			},
+
+			save: async (_Options?: any) => {
+				const Target = await Model.saveCustomEditor();
+
+				return !!Target;
+			},
+
+			typeId: "",
 
 			get canHotExit() {
 				return (
@@ -2851,7 +3057,17 @@ export default async (Dependencies: {
 
 				BackupQueued = false;
 
+				try {
+					WorkingCopyRegistration?.dispose?.();
+				} catch {
+					/* already unregistered */
+				}
+
 				DirtyListeners.clear();
+
+				ContentListeners.clear();
+
+				SaveListeners.clear();
 
 				ReadonlyListeners.clear();
 
@@ -2903,7 +3119,7 @@ export default async (Dependencies: {
 			},
 
 			get resource() {
-				return Record.Resource;
+				return WorkingCopyResource;
 			},
 
 			revert: async (Options?: any) => {
@@ -2923,6 +3139,8 @@ export default async (Dependencies: {
 				}
 
 				ResetEdits();
+
+				FireEvent(ContentListeners);
 
 				SetDirty(false, true);
 			},
@@ -2944,6 +3162,8 @@ export default async (Dependencies: {
 				Record.SavePoint = Record.CurrentEditIndex;
 
 				SetDirty(false, true);
+
+				FireEvent(SaveListeners, {});
 
 				return Record.Resource;
 			},
@@ -2974,6 +3194,8 @@ export default async (Dependencies: {
 				Record.SavePoint = Record.CurrentEditIndex;
 
 				SetDirty(false, true);
+
+				FireEvent(SaveListeners, {});
 
 				return true;
 			},
@@ -3107,6 +3329,8 @@ export default async (Dependencies: {
 
 				SetDirty(false, true);
 
+				FireEvent(SaveListeners, {});
+
 				return;
 			}
 
@@ -3151,6 +3375,28 @@ export default async (Dependencies: {
 			/* non-DOM host */
 		}
 
+		// Register the model as a workbench `IWorkingCopy` when the service is
+		// exposed so the stock `WorkingCopyBackupTracker` owns backup
+		// scheduling/shutdown flush and `IWorkingCopyBackupService` persists
+		// the `CustomDocumentBackupData` meta; without the service the
+		// model-side `ScheduleBackup` fallback stays the single scheduler.
+		const WorkingCopyService = ReadCelService(CelServiceKey.WorkingCopy);
+
+		if (
+			Record.Editable &&
+			typeof WorkingCopyService?.registerWorkingCopy === "function"
+		) {
+			try {
+				WorkingCopyRegistration = WorkingCopyService.registerWorkingCopy(
+					Model,
+				);
+
+				TrackerOwnsBackups = Boolean(WorkingCopyRegistration);
+			} catch {
+				/* already registered for this resource/typeId */
+			}
+		}
+
 		CustomEditorModels.set(
 			CustomEditorModelKey(ResourceURI, ViewType),
 
@@ -3160,7 +3406,8 @@ export default async (Dependencies: {
 		(globalThis as any).__CEL_CUSTOM_EDITOR_MODELS__ = CustomEditorModels;
 
 		// A document restored from a backup is dirty until saved or reverted;
-		// take a fresh backup so the hot-exit id reflects the restored state.
+		// take a fresh backup so the hot-exit id reflects the restored state
+		// (a no-op when the workbench tracker already owns scheduling).
 		if (Record.FromBackup) ScheduleBackup();
 
 		return Model;
@@ -3387,6 +3634,8 @@ export default async (Dependencies: {
 								Editable,
 
 								BackupID,
+
+								WebviewInput,
 							);
 
 							let CustomEditorModelReference: any;

@@ -236,6 +236,9 @@ const CelServiceStrings = [
 	"undoRedoService",
 	"IUndoRedoService",
 	"vs/platform/undoRedo/common/undoRedo.ts",
+	"workingCopyService",
+	"IWorkingCopyService",
+	"vs/workbench/services/workingCopy/common/workingCopyService.ts",
 ] as const;
 
 const CelServiceColumns: readonly (readonly [CelServiceKeyName, number, number, number])[] = [
@@ -374,6 +377,7 @@ const CelServiceColumns: readonly (readonly [CelServiceKeyName, number, number, 
 	[CelServiceKey.Title, 218, 219, 220],
 	[CelServiceKey.UndoRedo, 221, 222, 223],
 	[CelServiceKey.observableValue, 31, 31, 31],
+	[CelServiceKey.WorkingCopy, 224, 225, 226],
 ];
 
 export const CelServiceRegistry: readonly CelServiceEntry[] = CelServiceColumns.map(([Key, ServiceID, Symbol, Module]) => ({
@@ -512,6 +516,7 @@ const CelServiceOrder: readonly number[] = [
 	79,
 	77,
 	92,
+	135,
 	94,
 	48,
 	95,

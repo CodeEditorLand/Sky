@@ -16,9 +16,9 @@
  *   / `args` become Mountain's `shellPath` / `shellArgs` (arrays copied, Windows
  *   joined strings split into argv tokens), without mutating the caller's object and
  *   without touching custom-PTY / extension launch configs.
- * - When `Terminal.whenConnected` never resolves, `_tasksReconnected` is forced to
- *   `true` after 1500 ms and `_onDidReconnectToTasks` fires, so `Tasks: Run Task` is
- *   no longer a silent no-op.
+ * - `_tasksReconnected` / `_onDidReconnectToTasks` stay owned by stock
+ *   `AbstractTaskService` (driven by `Terminal.whenConnected`): the bootstrap
+ *   neither forces the flag nor fires the reconnect event.
  * - `ITaskService.onDidStateChange` is subscribed once: `Start` sends
  *   `cocoon:notify` `ExtHostTaskService$onDidStartTask` with
  *   `[executionDTO, terminalId, definitionDTO]` (three elements so Cocoon's
@@ -723,38 +723,11 @@ describe("InstallTaskService bootstrap", () => {
 		expect(Raw.mock.calls[1][0].config.shellPath).toBe(Config.executable);
 	});
 
-	it("forces _tasksReconnected when Terminal.whenConnected never resolves", () => {
+	it("leaves _tasksReconnected and onDidReconnectToTasks to stock AbstractTaskService", () => {
 		vi.useFakeTimers();
 
 		const { ReconnectEvents, Service: TaskService } =
 			CreateFakeTaskService();
-
-		const Terminal = CreateFakeTerminalService();
-
-		InstallFakeServices({ TaskService, Terminal });
-
-		InstallTaskServiceBootstrap();
-
-		expect(TaskService._tasksReconnected).toBe(false);
-
-		vi.advanceTimersByTime(1499);
-
-		expect(TaskService._tasksReconnected).toBe(false);
-
-		vi.advanceTimersByTime(1);
-
-		expect(TaskService._tasksReconnected).toBe(true);
-
-		expect(ReconnectEvents.length).toBe(1);
-	});
-
-	it("leaves an already-reconnected task service untouched", () => {
-		vi.useFakeTimers();
-
-		const { ReconnectEvents, Service: TaskService } =
-			CreateFakeTaskService();
-
-		TaskService._tasksReconnected = true;
 
 		const Terminal = CreateFakeTerminalService();
 
@@ -764,7 +737,7 @@ describe("InstallTaskService bootstrap", () => {
 
 		vi.advanceTimersByTime(5000);
 
-		expect(TaskService._tasksReconnected).toBe(true);
+		expect(TaskService._tasksReconnected).toBe(false);
 
 		expect(ReconnectEvents.length).toBe(0);
 	});

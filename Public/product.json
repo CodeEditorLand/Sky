@@ -95,6 +95,12 @@
 			"chatOutputRenderer",
 			"chatParticipantPrivate"
 		],
+		"vscode.microsoft-authentication": [
+			"authIssuers",
+			"authSessionExpiration",
+			"authenticationChallenges",
+			"nativeWindowHandle"
+		],
 		"ms-vscode.js-debug": [
 			"browser",
 			"portsAttributes",

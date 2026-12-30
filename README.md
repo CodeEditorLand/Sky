@@ -879,13 +879,15 @@ pnpm run type-check
 | `astro`                  | `7.5.3`  | UI framework                                                                           |
 | `vite`                   | `8.4.6`  | Module bundler                                                                         |
 | `typescript`             | `7.1.2`  | Type checking                                                                          |
+| `vitest`                 | `5.1.2`  | Test runner (dev)                                                                      |
 | `@codeeditorland/wind`   | `0.0.1`  | [`Wind`][Wind] 🍃 `Electron`→`Tauri` compatibility layer, route catalog and `SkyEvent` |
 | `@codeeditorland/rest`   | `0.0.1`  | [`Rest`][Rest] ⛱️ `VS Code` workbench tree                                             |
-| `@codeeditorland/common` | `0.0.1`  | Shared IPC type definitions                                                            |
+| `@codeeditorland/common` | `0.0.6`  | Shared IPC type definitions                                                            |
 | `@codeeditorland/worker` | `0.0.1`  | [`Worker`][Worker] 🍩 web worker implementations                                       |
 | `@playform/build`        | `0.3.6`  | Build pipeline integration                                                             |
 | `@playform/compress`     | `0.2.6`  | Post-build HTML/CSS/JS compression                                                     |
 | `@playform/inline`       | `0.1.4`  | Inline critical assets                                                                 |
+| `@tauri-apps/api`        | `2.13.0` | Tauri bridge invoke/listen API                                                         |
 | `@astrojs/ts-plugin`     | `1.11.1` | Astro TypeScript plugin (dev)                                                          |
 
 ---

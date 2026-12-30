@@ -1122,6 +1122,17 @@ describe("inline completions installer behavior", () => {
 
 		for (const Row of SkyLanguageFeatureProviderRows) {
 			expect(Row.Owner, Row.Wire).toBe("StockRenderer");
+
+			expect(Row.RegistryKey.length, Row.Wire).toBeGreaterThan(0);
+
+			expect(Row.Provide.length, Row.Wire).toBeGreaterThan(0);
+
+			expect(Array.isArray(Row.Parameters), Row.Wire).toBe(true);
+
+			expect(
+				Row.Guard === null || typeof Row.Guard.Condition === "string",
+				Row.Wire,
+			).toBe(true);
 		}
 
 		// Inline completions live outside ProviderRows but are the same stock

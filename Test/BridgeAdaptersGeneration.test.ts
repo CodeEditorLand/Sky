@@ -505,11 +505,11 @@ describe("Sky bridge adapter generation", () => {
 
 				"Maintain",
 
-				"Codegen",
+				"CodegenSkyBridgeAdapters",
 
 				"Source",
 
-				"Generator.rs",
+				"Library.rs",
 			),
 		).toContain("pub mod SkyBridgeAdapters;");
 
@@ -549,6 +549,22 @@ describe("Sky bridge adapter generation", () => {
 			),
 		).toContain("Registry::Find_Codegen");
 
+		const GeneratorRegistry = Read(
+			"Element",
+
+			"Maintain",
+
+			"GeneratorRegistry",
+
+			"Source",
+
+			"Library.rs",
+		);
+
+		expect(GeneratorRegistry).toContain(
+			'ID:"Maintain.Codegen.SkyBridgeAdapters"',
+		);
+
 		const Registry = Read(
 			"Element",
 
@@ -561,12 +577,10 @@ describe("Sky bridge adapter generation", () => {
 			"Registry.rs",
 		);
 
-		expect(Registry).toContain('ID:"Maintain.Codegen.SkyBridgeAdapters"');
-
 		expect(Registry).toContain("Run_SkyBridgeAdapters");
 
 		expect(Registry).toContain(
-			"::Codegen::Generator::SkyBridgeAdapters::Fn(Root, DryRun)",
+			"::CodegenSkyBridgeAdapters::SkyBridgeAdapters::Fn(Root, DryRun)",
 		);
 
 		expect(
@@ -967,11 +981,9 @@ describe("Sky bridge adapter generation", () => {
 
 			"Maintain",
 
-			"Codegen",
+			"CodegenSkyBridgeAdapters",
 
 			"Source",
-
-			"Generator",
 
 			"SkyBridgeAdapters.rs",
 		);
@@ -989,11 +1001,11 @@ describe("Sky bridge adapter generation", () => {
 
 			"Maintain",
 
-			"Generator",
+			"GeneratorRegistry",
 
 			"Source",
 
-			"Registry.rs",
+			"Library.rs",
 		);
 
 		expect(Registry).toContain(

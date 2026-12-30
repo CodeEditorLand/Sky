@@ -40,12 +40,14 @@
 		"@playform/build": "0.3.6",
 		"@playform/compress": "0.2.6",
 		"@playform/inline": "0.1.4",
+		"@tauri-apps/api": "2.13.0",
 		"astro": "7.5.3",
 		"vite": "8.4.6"
 	},
 	"devDependencies": {
 		"@astrojs/ts-plugin": "1.11.1",
-		"typescript": "7.1.2"
+		"typescript": "7.1.2",
+		"vitest": "5.1.2"
 	},
 	"publishConfig": {
 		"access": "restricted",

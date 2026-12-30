@@ -3,9 +3,9 @@
   "Machine": "land-derivation/1",
   "Domain": "Maintain.Codegen.DTO",
   "Generator": "Maintain Codegen DTO",
-  "Version": "dto/5",
-  "Input": "aae21caa080bb391ebe6fa450e8c38508e37c034b22a2ea76e4ff5eb1e90e3fd",
-  "Key": "aae21caa080bb391ebe6fa450e8c38508e37c034b22a2ea76e4ff5eb1e90e3fd",
+  "Version": "dto/7",
+  "Input": "c2a595281c05d43fadf471affc6901c95b6f570eb14b0c5b4c6d512baabf68e1",
+  "Key": "c2a595281c05d43fadf471affc6901c95b6f570eb14b0c5b4c6d512baabf68e1",
   "Dependencies": [],
   "Stages": [],
   "Inputs": [
@@ -534,8 +534,8 @@
     {
       "Path": "Element/Common/Configuration/Source/Contract/Diagnostic/DTO/MarkerData.rs",
       "Kind": "File",
-      "SHA256": "03f3ef8c1255f2cf995655c294cee9ff73b2dc2c6b813272ed1bdd0a56fdbcc7",
-      "Bytes": 5211
+      "SHA256": "91c663b5c00822ea5cac4cd1ed8d1d07af8ceb222ca8e93063acd4b550ac2a94",
+      "Bytes": 5242
     },
     {
       "Path": "Element/Common/Configuration/Source/Contract/Diagnostic/DTO/MarkerData/Test.rs",
@@ -846,7 +846,7 @@
     {
       "Path": "Element/Common/Configuration/Source/Services/Project/Workspace/DTO/Match/TextSearchRequestOptions.rs",
       "Kind": "File",
-      "SHA256": "499f1f91aac0c913824427bc96b4a4fe6a375480e08ca901f5e4cbc6911d6cd9",
+      "SHA256": "c2a3c3f2a92ad2735314e57344b211c0939e3fbbcb381bdb1eaa2d24b7ed4694",
       "Bytes": 2743
     },
     {
@@ -1876,146 +1876,279 @@
       "Bytes": 582
     },
     {
-      "Path": "Element/Maintain/Configuration/Source/Contract.rs",
+      "Path": "Element/Maintain/Codegen/Source/Contract.rs",
       "Kind": "File",
-      "SHA256": "6ca4e442dab02b162bdac3034716d31d1af3b7e47032d8511e547a7386031f65",
-      "Bytes": 2009
+      "SHA256": "bc07ade95542110dc27666ba5cf8e30f934aa8ae4b102bf6f70bc40817bbb66c",
+      "Bytes": 2704
     },
     {
-      "Path": "Element/Maintain/Configuration/Source/Contract/Derive.rs",
+      "Path": "Element/Maintain/Codegen/Source/Contract/Derive.rs",
       "Kind": "File",
-      "SHA256": "dff95fb57d80c38fc99c8b3a6f513be4253868a7aa5c5083fdf9b81abcf7f6e5",
-      "Bytes": 2506
+      "SHA256": "4a723eb4a74fe78b1d5f72d6f8eeb42a84cf3af6e0450adccd482177ada5f2bc",
+      "Bytes": 2509
     },
     {
-      "Path": "Element/Maintain/Configuration/Source/Contract/Derived.rs",
+      "Path": "Element/Maintain/Codegen/Source/Contract/Derived.rs",
       "Kind": "File",
       "SHA256": "f2bb93f01ef548b2f924dbd5798ac7b765882c2bfc20f60e05d55f07580fd59d",
       "Bytes": 4363
     },
     {
-      "Path": "Element/Maintain/Configuration/Source/Contract/Facts.rs",
+      "Path": "Element/Maintain/Codegen/Source/Contract/Facts.rs",
       "Kind": "File",
-      "SHA256": "9dea6a426ff414ad5b5d964a19449565a54049b72935d970848a04ceeb7412a6",
-      "Bytes": 29168
+      "SHA256": "b64e97a3645eeeda0edf41c68c32b28141edc4a697e34fa40ed9cf29e0fcdae6",
+      "Bytes": 29193
     },
     {
-      "Path": "Element/Maintain/Configuration/Source/Contract/Families.rs",
+      "Path": "Element/Maintain/Codegen/Source/Contract/Families.rs",
       "Kind": "File",
-      "SHA256": "199583b6ee2407e8c72f11fb729adadbfd99144a678997a39e6a255aadb75e60",
+      "SHA256": "4a0df44d7906ab02b0a408b83175bab3c6b121b2a9710647cbdbb98c41086e16",
       "Bytes": 2303
     },
     {
-      "Path": "Element/Maintain/Configuration/Source/Contract/Families/Definition.rs",
+      "Path": "Element/Maintain/Codegen/Source/Contract/Families/Definition.rs",
       "Kind": "File",
       "SHA256": "9f54bc6414ef52fbd00b7c94544936d848b36707dc7711d338e2add91452b7cc",
       "Bytes": 29429
     },
     {
-      "Path": "Element/Maintain/Configuration/Source/Contract/Families/Fold.rs",
+      "Path": "Element/Maintain/Codegen/Source/Contract/Families/Fold.rs",
       "Kind": "File",
-      "SHA256": "a22f93b7babeb899c14d64ca10959f2d268a10c6f4711b3a15b5fd1c4a647cea",
-      "Bytes": 2176
+      "SHA256": "c47891a50647c1130529753a0288630c08272361fef31e2b3b37c480790b9c5a",
+      "Bytes": 2178
     },
     {
-      "Path": "Element/Maintain/Configuration/Source/Contract/Families/Tests.rs",
+      "Path": "Element/Maintain/Codegen/Source/Contract/Families/Tests.rs",
       "Kind": "File",
-      "SHA256": "76c569ed025ea95d82eab2fcdef7b0cf2fcc5304ddd5d1560654dae956879f59",
-      "Bytes": 3460
+      "SHA256": "dbdb3ed6136f5c30996436f525195d7103177a47299ae5ef9d55d254823ae53d",
+      "Bytes": 3473
     },
     {
-      "Path": "Element/Maintain/Configuration/Source/Contract/Model.rs",
+      "Path": "Element/Maintain/Codegen/Source/Contract/Model.rs",
       "Kind": "File",
-      "SHA256": "6f3165f4784949414298ae56206ba19d55ee12a9ede0abb4587a5a8cc5091046",
-      "Bytes": 4511
+      "SHA256": "572c4d6a05b6044a21a85d8cc1777b461bf7f0a70af3a5c7462ef7ae4a11a83a",
+      "Bytes": 4512
     },
     {
-      "Path": "Element/Maintain/Configuration/Source/Contract/Render.rs",
+      "Path": "Element/Maintain/Codegen/Source/Contract/Render.rs",
       "Kind": "File",
-      "SHA256": "1baefa40c7882c98eb6a3959b6752ccb068f086dbb43ec3c457f966cb53ecc55",
-      "Bytes": 25275
+      "SHA256": "74319f6b8b7e7ba3f70f493abc84d51094d340ad8d8a1ac6984ede8c509efa9d",
+      "Bytes": 34120
     },
     {
-      "Path": "Element/Maintain/Configuration/Source/Contract/Tests.rs",
+      "Path": "Element/Maintain/Codegen/Source/Contract/Tests.rs",
       "Kind": "File",
-      "SHA256": "00abd6ee4b15acb00f0d73037d4633d93d1447f00b5d0317aba110d583a17e05",
-      "Bytes": 11953
+      "SHA256": "222a15b6605ad21bbb5578d52056b414f5a34087780966b4af03b183adab5f49",
+      "Bytes": 18471
     },
     {
-      "Path": "Element/Maintain/Configuration/Source/Derive/DTO/Manifest.rs",
+      "Path": "Element/Maintain/Derive/Source/DTO/Manifest.rs",
       "Kind": "File",
       "SHA256": "4d82a769c38f46e77b607f86c30f0800ba417515d82174af99ebb864d99ca5f9",
       "Bytes": 678
     },
     {
-      "Path": "Element/Maintain/Configuration/Source/Derive/DTO/Manifest/Allow.rs",
+      "Path": "Element/Maintain/Derive/Source/DTO/Manifest/Allow.rs",
       "Kind": "File",
       "SHA256": "d81de7f4a79838ba8f544e1f8f1d0970522b028839d019b15ffd15e77aeef6dc",
       "Bytes": 6252
     },
     {
-      "Path": "Element/Maintain/Configuration/Source/Derive/DTO/Manifest/Classification.rs",
+      "Path": "Element/Maintain/Derive/Source/DTO/Manifest/Classification.rs",
       "Kind": "File",
-      "SHA256": "482e9a93735345d2380826c8aed83eb65518a9a1f748279263f429e0dc2a9467",
-      "Bytes": 916
+      "SHA256": "861e20ed0ed98fa66cd0bb0c2e95beadeb725138fbfccf2c8bc2f715e671583d",
+      "Bytes": 908
     },
     {
-      "Path": "Element/Maintain/Configuration/Source/Derive/DTO/Manifest/Family.rs",
+      "Path": "Element/Maintain/Derive/Source/DTO/Manifest/Family.rs",
       "Kind": "File",
-      "SHA256": "5c860587e48022e387202a39b3122c32c69ab8464c5216d60d8f185d773cb883",
-      "Bytes": 16102
+      "SHA256": "d07b6bc52d69687299952b4da157e13346bae83ac989d4a78d3bbc7afd732408",
+      "Bytes": 16094
     },
     {
-      "Path": "Element/Maintain/Configuration/Source/Derive/DTO/Manifest/Family_Manifest.rs",
+      "Path": "Element/Maintain/Derive/Source/DTO/Manifest/Family_Manifest.rs",
       "Kind": "File",
-      "SHA256": "8552ae3f51ea54767425e0ef08ff9bfeb3add375265fadcc73e61083d53dc3bb",
-      "Bytes": 645
+      "SHA256": "cf31773ee864ea4fc6e128a987a478146c8cb2868a0bc6c0608c2e6e667dff58",
+      "Bytes": 637
     },
     {
-      "Path": "Element/Maintain/Configuration/Source/Derive/DTO/Manifest/Mapped.rs",
+      "Path": "Element/Maintain/Derive/Source/DTO/Manifest/Mapped.rs",
       "Kind": "File",
       "SHA256": "384251fb1d827ed01fcb538031b23553ee315c0a492b539a7d553cc0d3e42265",
       "Bytes": 5253
     },
     {
-      "Path": "Element/Maintain/Configuration/Source/Derive/DTO/Manifest/Outputs.rs",
+      "Path": "Element/Maintain/Derive/Source/DTO/Manifest/Outputs.rs",
       "Kind": "File",
       "SHA256": "1586ae7650f1d3993b2943993918c65560cf27d99a5b51794eec08ce2ba13c80",
       "Bytes": 498
     },
     {
-      "Path": "Element/Maintain/Configuration/Source/Derive/DTO/Manifest/Pending.rs",
+      "Path": "Element/Maintain/Derive/Source/DTO/Manifest/Pending.rs",
       "Kind": "File",
-      "SHA256": "b4c89fed26d4f333d04349ea73fffcd685d37f9284baa03d6067f15aec87157a",
-      "Bytes": 15048
+      "SHA256": "f26a0f6acdc8cf2a19f5ea39f0a55622cfaa71cb4c7274d833a84966291eb2ce",
+      "Bytes": 15947
     },
     {
       "Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/Fn.rs",
       "Kind": "File",
-      "SHA256": "b0e899941f4b6a6a7cde1006b84eb13d1a01750464248bee577e0cf67ac3aa1e",
-      "Bytes": 13272
+      "SHA256": "490653c43a4474e813ceaed98204b9dd453a84e9764286c283460109a8481398",
+      "Bytes": 13505
     }
   ],
   "Outputs": [
     {
       "Path": "Element/Common/Configuration/Source/Generated/Contract.rs",
       "Kind": "File",
-      "SHA256": "e64a461bebb2b61d86170d5c87091a30d75c3a1ffe5e7618504691dc93df6a45",
-      "Bytes": 724,
+      "SHA256": "ce29f579950313da4a4a58cf879c491a2999e2554a02db39aef089697aa4f130",
+      "Bytes": 718,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Common/Configuration/Source/Generated/Contract/CrossLanguage.rs",
       "Kind": "File",
-      "SHA256": "fe16baa1c14bb34f67ae4e177c7c472e2c3d813ecb28a1d587d7ba5da9bc781d",
-      "Bytes": 40918,
+      "SHA256": "f94da9a6a0b2cbf9a2da45dde92b16a72252b57465fa1b506263bba286c2bf2a",
+      "Bytes": 40912,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Common/TypeScript/Generated/Contract/CrossLanguage.ts",
       "Kind": "File",
-      "SHA256": "05b5636e03c2e5d391fb9c620341772fd45f5021701413d05a2b185e1aad3bbb",
-      "Bytes": 187356,
+      "SHA256": "93540399afc20daa659dd340d20aaa11db02afb954d9e6a2dcc179a257bc96ca",
+      "Bytes": 1510,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Common/TypeScript/Generated/Contract/CrossLanguage/Authentication.ts",
+      "Kind": "File",
+      "SHA256": "cb42dd01b026ff63c80b650c9e4f7bfdc11dff3534acf239f90a23b0da366460",
+      "Bytes": 2776,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Common/TypeScript/Generated/Contract/CrossLanguage/Chat.ts",
+      "Kind": "File",
+      "SHA256": "b3abae5905a8e85a174ef36c12ed08a06d1ca1b7a1aec2dbf71d642e5a7418ad",
+      "Bytes": 3999,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Common/TypeScript/Generated/Contract/CrossLanguage/CodecRuntime.ts",
+      "Kind": "File",
+      "SHA256": "aedfd3e31770d3f866fad76535937a2c05b241e4529469aca51d87ea8d928d6b",
+      "Bytes": 6047,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Common/TypeScript/Generated/Contract/CrossLanguage/Comments.ts",
+      "Kind": "File",
+      "SHA256": "24fbdebc217d0bc3195e0078173449cae68ebf485a65d66f8b37ea3bca6137d6",
+      "Bytes": 1465,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Common/TypeScript/Generated/Contract/CrossLanguage/Configuration.ts",
+      "Kind": "File",
+      "SHA256": "472b20fab5ab9351b716b4364e37a3e50a42497d0ec6d835ae680c65d5561be9",
+      "Bytes": 1554,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Common/TypeScript/Generated/Contract/CrossLanguage/Debug.ts",
+      "Kind": "File",
+      "SHA256": "b84778d2c07ad24ffa8a8c00d11854b56d788e73db9db809167acc9bb8bd71c0",
+      "Bytes": 2082,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Common/TypeScript/Generated/Contract/CrossLanguage/Notebook.ts",
+      "Kind": "File",
+      "SHA256": "4304672daba5eb3da0c68b2d22bb1a2e81af0a57dd0a2f32f4c6f919ca9db80d",
+      "Bytes": 2695,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Common/TypeScript/Generated/Contract/CrossLanguage/Output.ts",
+      "Kind": "File",
+      "SHA256": "4a41c8e07c77de8539dd830ccb63ec7548191087ba6fb3822b49608c10b058e6",
+      "Bytes": 2877,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Common/TypeScript/Generated/Contract/CrossLanguage/Shared.ts",
+      "Kind": "File",
+      "SHA256": "4952758edc6b3c6963800d033d879a8546bf0b0a4c7cfae908dfa27265768025",
+      "Bytes": 644,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Common/TypeScript/Generated/Contract/CrossLanguage/SourceControl.ts",
+      "Kind": "File",
+      "SHA256": "da7466fa4e984414ef24ebcba42ffc93a6b5c08a74604e20f336cfcada680f68",
+      "Bytes": 2651,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Common/TypeScript/Generated/Contract/CrossLanguage/StatusBar.ts",
+      "Kind": "File",
+      "SHA256": "3da672b0e6243541a6fdcd69e45c4ff7724c399b136eeb62eb527b05694be8ee",
+      "Bytes": 2518,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Common/TypeScript/Generated/Contract/CrossLanguage/Storage.ts",
+      "Kind": "File",
+      "SHA256": "b7bbf6dcdc3dd0b1294ba8c045818d93f871c83c95b81130ae3dba14f33aa8b9",
+      "Bytes": 1125,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Common/TypeScript/Generated/Contract/CrossLanguage/Task.ts",
+      "Kind": "File",
+      "SHA256": "63068e187208fcde1581c8ef8fb825f35d8eabfb22daa461cfadb25611a6f4b0",
+      "Bytes": 2990,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Common/TypeScript/Generated/Contract/CrossLanguage/Telemetry.ts",
+      "Kind": "File",
+      "SHA256": "7d0ccda850490192f866f6fda2415279499d8554c961ba2231d5078965f67742",
+      "Bytes": 790,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Common/TypeScript/Generated/Contract/CrossLanguage/Terminal.ts",
+      "Kind": "File",
+      "SHA256": "b2e183575ddd96845ae9a016e90d15eec0124e0500738961b439473ae1fae05b",
+      "Bytes": 3849,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Common/TypeScript/Generated/Contract/CrossLanguage/Testing.ts",
+      "Kind": "File",
+      "SHA256": "1628773f550d81056ce2550e0dd19a216f2dc8ae505ffebea8d890b8caab9eef",
+      "Bytes": 2328,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Common/TypeScript/Generated/Contract/CrossLanguage/TreeView.ts",
+      "Kind": "File",
+      "SHA256": "f4b666a2dad17841746d36b119e29733ab5e5985fe692bd95cf575f5b94871eb",
+      "Bytes": 1847,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Common/TypeScript/Generated/Contract/CrossLanguage/Webview.ts",
+      "Kind": "File",
+      "SHA256": "de874cf9c7ba6f2f13548154bcf5dd5c16a7d429b0cc77f0a46c4b4a6860d79c",
+      "Bytes": 4980,
+      "Policy": "CheckedIn"
+    },
+    {
+      "Path": "Element/Common/TypeScript/Generated/Contract/CrossLanguage/Workspace.ts",
+      "Kind": "File",
+      "SHA256": "c290e7253b84fa32c68fb01310d520e80a6d1a900a34f4c2a86640ffe4666aea",
+      "Bytes": 1661,
       "Policy": "CheckedIn"
     },
     {
@@ -2203,183 +2336,183 @@
     {
       "Path": "Element/Sky/Source/Generated/DTO/Authentication.d.ts",
       "Kind": "File",
-      "SHA256": "e58610207c6687dfb8e9d846d13c6bfced656d0fc22708419812468629ca9d13",
-      "Bytes": 987,
+      "SHA256": "4579f5b3c5e49aeac95cd78892a4b6c61021e9c3551259c1a3caf913b81204de",
+      "Bytes": 973,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/Chat.d.ts",
       "Kind": "File",
-      "SHA256": "ce559c986e25e3f6b36db2ec41b3c120e490a8f656a42426b5fe5ea78d9e8261",
-      "Bytes": 4159,
+      "SHA256": "2204bd2794aba3e2cdd8fdd0de09c2071b7cf8c452efd6afda60442792a8bb9b",
+      "Bytes": 4145,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/Comments.d.ts",
       "Kind": "File",
-      "SHA256": "aa28b0f5a97b046be895010836837626cd65be4b20dacf7ece0aa517d33e4f30",
-      "Bytes": 1711,
+      "SHA256": "8ca085dfe82ed37eb0f514b5bec871f7a41e32c675431e3b3c713c0a46387a47",
+      "Bytes": 1697,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/Configuration.d.ts",
       "Kind": "File",
-      "SHA256": "899117faec0a4d7ffdd4b6507d61323edba61bc48e59d6bc11d195e3391f4005",
-      "Bytes": 1599,
+      "SHA256": "c2e0afe954ec867425b37abb64cf171dcd55f77a2c0f1bd571a8b91f32b1c0a6",
+      "Bytes": 1585,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/DTO.d.ts",
       "Kind": "File",
-      "SHA256": "415a98d607e1287fa02649b2816e6ab120469f47d5114de2c4941cab0ab78e70",
-      "Bytes": 264,
+      "SHA256": "45335a62dab99d702c8d1b2cf94331670732cea8b128da9079bd2f9d23c1dfea",
+      "Bytes": 250,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/Debug.d.ts",
       "Kind": "File",
-      "SHA256": "b6b889c5b7dfcb27438414d5b88ba7b8f406f575533dc1de922619909b1d50a9",
-      "Bytes": 2520,
+      "SHA256": "30131a835991f3870406d31321935f6935a2f0e6e935b7e4c4f7620eecdd2781",
+      "Bytes": 2506,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/Decoration.d.ts",
       "Kind": "File",
-      "SHA256": "39bcaa85f174834d76c3e5b09bf65c51e03e12a15b65c12a6678deebd9c96af4",
-      "Bytes": 339,
+      "SHA256": "ddd7a09b2f408d0ef2264f029abf973c271a070e0d1b9aae547f8fa0efa5b9c1",
+      "Bytes": 325,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/Diagnostic.d.ts",
       "Kind": "File",
-      "SHA256": "7bd5f2a33069a4a36a56dd5c99faf1a45256daa4e393175d4201a7a0fc02c3b3",
-      "Bytes": 749,
+      "SHA256": "aaa5a71a4623beb40b962554cd8d6967ff724b19cb2c3c3db81fe4921d0f55d8",
+      "Bytes": 735,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/Document.d.ts",
       "Kind": "File",
-      "SHA256": "8c688fdafcbb925e06c150bab6aab15a8c6360a73070566b555431ff8cd64549",
-      "Bytes": 450,
+      "SHA256": "f9cfb1f15364db789672ccf73d8162c16fb40f8894e9c0e53f507bc09594441e",
+      "Bytes": 436,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/FileSystem.d.ts",
       "Kind": "File",
-      "SHA256": "5debc6f26b95ee9ea6c566b0705a26714fdf3bf77ad85adf0976f81377fd9cec",
-      "Bytes": 655,
+      "SHA256": "162bc64f602f9313bbfcd5206f29c2c163f9db9562ac3afd78b1ea8e34b7857e",
+      "Bytes": 641,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/IPC.d.ts",
       "Kind": "File",
-      "SHA256": "0e5b71dc10949f753f7b4b4baeac10d0cd8619c99047117bca724b282dec0a5e",
-      "Bytes": 1750,
+      "SHA256": "28717ad56f6f1d1c386f0e18e3ebbc1d71f64c06f1ee6e6b1d5aca22c22de514",
+      "Bytes": 1736,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/LanguageFeature.d.ts",
       "Kind": "File",
-      "SHA256": "bc9854dd4e8e3af73993f5d5226b4f593e57308c23da522291e4e3faac7857ae",
-      "Bytes": 3403,
+      "SHA256": "03b7ff96ccba5969cd4d63d5c415a15d5c72de60e8c01c87de0c2ea0e93b8964",
+      "Bytes": 3389,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/LanguageModel.d.ts",
       "Kind": "File",
-      "SHA256": "788a4e2ab7aab19de5a5f2f8ac0adf98844f20c110084a802086bda9424abbce",
-      "Bytes": 1631,
+      "SHA256": "dcdc580d5b28f6cd922083b8d0a5cc237fd0feb7bbfc8c0677f2bba131c1c5d5",
+      "Bytes": 1617,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/Localization.d.ts",
       "Kind": "File",
-      "SHA256": "e219339c8fe2fd3d79f57e7581eb3efa8f9105c137e2b2c69d7e9cafc108de6a",
-      "Bytes": 344,
+      "SHA256": "f69a61e1df0b3ec730e8217249bb887d9203e5a34cdc2195357299906118da85",
+      "Bytes": 330,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/Notebook.d.ts",
       "Kind": "File",
-      "SHA256": "cd1545a7345191c19a7f68af85ca10f0dae157f0ccbf9e9ee01d8d015e5d5a6e",
-      "Bytes": 1434,
+      "SHA256": "1b0b3cbe70bdba8419748ddb724b5ca74303beb59a3eb21c29dd1b025b44646d",
+      "Bytes": 1420,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/Progress.d.ts",
       "Kind": "File",
-      "SHA256": "c47f4f944ad141fc2281ff14ec509fdafd2cf1dc883fdde9275eecc30bcc0a32",
-      "Bytes": 457,
+      "SHA256": "939629e41bd60cfb9fe05a922fe92f422db8f9c35e14804d8ef9b09a87aa7551",
+      "Bytes": 443,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/SourceControlManagement.d.ts",
       "Kind": "File",
-      "SHA256": "4f91a56a2b0be7390439cf0a9ed690e8225784943c4200e994fe154d820c2a13",
-      "Bytes": 1579,
+      "SHA256": "72d497e1ea43731cd59d8aa557a31dab335ddb4be16715c7354c8e9c4a972e28",
+      "Bytes": 1565,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/StatusBar.d.ts",
       "Kind": "File",
-      "SHA256": "20c307b0b8c226726c0a0828717c2c033e28fb4d37cbe31db1a2689845e2f2b8",
-      "Bytes": 542,
+      "SHA256": "e7ea33a01bd3f3772f159a3d38d17586ddeb8123edecda1d2fb0a6c4a7a28f7e",
+      "Bytes": 528,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/Storage.d.ts",
       "Kind": "File",
-      "SHA256": "6335fcb1e0336b7b47da847e968aadba1bd6eeb0a840b2077822eea980995c96",
-      "Bytes": 365,
+      "SHA256": "dd3930a4bad4d6f5e1cb0cda4baf4c474f5206e419493fcc3efa294c2b0912b1",
+      "Bytes": 351,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/Tasks.d.ts",
       "Kind": "File",
-      "SHA256": "907a586ab78cfd4973aba642747da4fbd932eb49779d70283612430d4795aabc",
-      "Bytes": 1370,
+      "SHA256": "bf2791e5c8d5dbdcd3f33d0499c416514aeaa76f1df5de11dbe5ea0e316f4950",
+      "Bytes": 1356,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/Testing.d.ts",
       "Kind": "File",
-      "SHA256": "76af76e20258e2f9897a136ea30b6ef2867531cad7d1c6575a0798c594edb7b9",
-      "Bytes": 1418,
+      "SHA256": "dd9ec0b49596fad22615fa874003aee1c6e0ad34211536aa0b624f796e5af594",
+      "Bytes": 1404,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/TreeView.d.ts",
       "Kind": "File",
-      "SHA256": "903063a98288d79faae7bbf3fea0296d0e141c756f929f166deb244770128617",
-      "Bytes": 610,
+      "SHA256": "197ad3918faf13f887daa33c2585daad3ec39561dbdee891ce3a8e76846fbf05",
+      "Bytes": 596,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/UserInterface.d.ts",
       "Kind": "File",
-      "SHA256": "58a3349ad0daa4fab200c8587b44507c46da9864de34611b40356ef02d351728",
-      "Bytes": 1731,
+      "SHA256": "c4a896b4cdd586ecb1877ea57d2bbf50b3141fa668be43c54b92c56d171e3170",
+      "Bytes": 1717,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/Webview.d.ts",
       "Kind": "File",
-      "SHA256": "03d54335ab825cf0dd96a19868ee953bbb07c12a627eb17ce1e015a2ea1d5f04",
-      "Bytes": 385,
+      "SHA256": "e29b858967799fe7353ba916c398690fca105f847f1a5605700d08cf89f57807",
+      "Bytes": 371,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/Window.d.ts",
       "Kind": "File",
-      "SHA256": "246af7ddf2374d28d3816a272bb04935991434cbae2c0d4c69421d683e9fa308",
-      "Bytes": 3513,
+      "SHA256": "f4acdf0bcfa411bce3f46ef083161f46c2deb493b250d256aedd78556b4c9fe6",
+      "Bytes": 3499,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Sky/Source/Generated/DTO/Workspace.d.ts",
       "Kind": "File",
-      "SHA256": "8f447302005dbb1a28e8b74e7c765be87ae3282a100b689d6a5f08b50566478c",
-      "Bytes": 4462,
+      "SHA256": "0383c1e1ae4b2a01a959657431df7e6fab46bbb2b58eb401bef3469d109370fe",
+      "Bytes": 4448,
       "Policy": "CheckedIn"
     }
   ],
@@ -2388,7 +2521,7 @@
     {
       "ID": "Artifacts",
       "Ok": true,
-      "Detail": "55 rendered artifacts for 26 families plus the cross-language TypeScript/Rust modules and contract module index"
+      "Detail": "74 rendered artifacts for 26 families plus 17 cross-language family modules, the shared module, compact codec runtime module, compatibility barrel, Rust module and contract module index"
     },
     {
       "ID": "Checks",
@@ -2419,7 +2552,7 @@
   "Regen": "cargo run -q -p Maintain -- Codegen DTO",
   "Policy": "CheckedIn",
   "Metadata": {
-    "Artifacts": 55,
+    "Artifacts": 74,
     "ContractChecks": 70,
     "ContractContracts": 17,
     "ContractErrors": 0,

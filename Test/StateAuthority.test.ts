@@ -14,13 +14,16 @@
  *   entry builders are absent; the four entry channels stay registered with
  *   `IgnoreOwnedEntry`; their `cel:statusbar:*` DOM mirrors are still derived.
  * - `diagnostics yields ext-host owners to stock MainThreadDiagnostics`: the
- *   native-RPC gate and `$`-prefixed Mountain task-owner predicate exist, and
- *   Cocoon's `StockRendererDiagnosticsMethods` set carries `changeMany`/`clear`.
+ *   native-RPC gate, generated `SkyDiagnosticsAdapter.ChangedChannel` /
+ *   `DecodeChanged` / `ShouldProject` policy, `cel:diagnostics:changed` DOM
+ *   mirror and Cocoon's `StockRendererDiagnosticsMethods` set carrying
+ *   `changeMany`/`clear` are recorded.
  * - `decorations and terminal gates are present`: the decoration/terminal
- *   ownership gates remain recorded in the matrix.
- * - `language providers are still pending`: the generated ownership rows for
- *   `MainThreadLanguageFeaturesShape` are recorded while Sky's wildcard
- *   providers have no native gate yet, so the matrix reports them as pending.
+ *   generated adapter ownership gates remain recorded in the matrix.
+ * - `language providers are gated against Cocoon ownership`: the generated
+ *   ownership rows for `MainThreadLanguageFeaturesShape` are recorded and
+ *   Sky's wildcard providers carry the native-RPC gate, so the matrix reports
+ *   them as gated.
  * - `MUST` fail on any violation; no silent skip.
  *
  * ## Limits

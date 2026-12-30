@@ -505,11 +505,9 @@ describe("Sky bridge adapter generation", () => {
 
 				"Maintain",
 
-				"Configuration",
+				"Codegen",
 
 				"Source",
-
-				"Codegen",
 
 				"Generator.rs",
 			),
@@ -568,7 +566,7 @@ describe("Sky bridge adapter generation", () => {
 		expect(Registry).toContain("Run_SkyBridgeAdapters");
 
 		expect(Registry).toContain(
-			"crate::Codegen::Generator::SkyBridgeAdapters::Fn(Root, DryRun)",
+			"::Codegen::Generator::SkyBridgeAdapters::Fn(Root, DryRun)",
 		);
 
 		expect(
@@ -969,11 +967,9 @@ describe("Sky bridge adapter generation", () => {
 
 			"Maintain",
 
-			"Configuration",
+			"Codegen",
 
 			"Source",
-
-			"Codegen",
 
 			"Generator",
 
@@ -993,7 +989,7 @@ describe("Sky bridge adapter generation", () => {
 
 			"Maintain",
 
-			"Configuration",
+			"Generator",
 
 			"Source",
 

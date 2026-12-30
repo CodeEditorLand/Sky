@@ -20,8 +20,12 @@
 		"trustedSignerSHA256": []
 	},
 	"extensionEnabledApiProposals": {
-		"vscode.configuration-editing": ["profileContentHandlers"],
-		"vscode.debug-server-ready": ["terminalDataWriteEvent"],
+		"vscode.configuration-editing": [
+			"profileContentHandlers"
+		],
+		"vscode.debug-server-ready": [
+			"terminalDataWriteEvent"
+		],
 		"vscode.git": [
 			"agentsWindowConfiguration",
 			"canonicalUriProvider",
@@ -74,9 +78,15 @@
 			"authSessionExpiration",
 			"notificationTelemetry"
 		],
-		"vscode.html-language-features": ["extensionsAny"],
-		"vscode.ipynb": ["diffContentOptions"],
-		"vscode.json-language-features": ["extensionsAny"],
+		"vscode.html-language-features": [
+			"extensionsAny"
+		],
+		"vscode.ipynb": [
+			"diffContentOptions"
+		],
+		"vscode.json-language-features": [
+			"extensionsAny"
+		],
 		"vscode.markdown-language-features": [
 			"commentThreadsView",
 			"customEditorDiffs",
@@ -100,18 +110,27 @@
 			"tunnels",
 			"workspaceTrust"
 		],
-		"vscode.npm": ["terminalQuickFixProvider"],
+		"vscode.npm": [
+			"terminalQuickFixProvider"
+		],
 		"vscode.pdf-preview": [
 			"contribAccessibilityHelpContent",
 			"customEditorOutline"
 		],
-		"vscode.search-result": ["documentFiltersExclusive"],
-		"vscode.simple-browser": ["externalUriOpener"],
+		"vscode.search-result": [
+			"documentFiltersExclusive"
+		],
+		"vscode.simple-browser": [
+			"externalUriOpener"
+		],
 		"vscode.terminal-suggest": [
 			"terminalCompletionProvider",
 			"terminalShellEnv"
 		],
-		"vscode.tunnel-forwarding": ["resolvers", "tunnelFactory"],
+		"vscode.tunnel-forwarding": [
+			"resolvers",
+			"tunnelFactory"
+		],
 		"vscode.typescript-language-features": [
 			"codeActionAI",
 			"codeActionRanges",
@@ -120,6 +139,9 @@
 			"notificationTelemetry",
 			"workspaceTrust"
 		],
-		"vscode.vscode-test-resolver": ["resolvers", "tunnels"]
+		"vscode.vscode-test-resolver": [
+			"resolvers",
+			"tunnels"
+		]
 	}
 }

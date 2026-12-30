@@ -6,6203 +6,1077 @@
 
 import type { SkyBridgeMethodRow } from "./Shared.js";
 
-export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> = {
-	"MainThreadDiagnosticsShape/$changeMany": {
-		"Shape": "MainThreadDiagnosticsShape",
-		"Method": "$changeMany",
-		"Wire": "changeMany",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "owner", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "entries", "Type": "IMarkerChange[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadDiagnosticsShape/$clear": {
-		"Shape": "MainThreadDiagnosticsShape",
-		"Method": "$clear",
-		"Wire": "MainThreadDiagnosticsShape.clear",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "owner", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadSCMShape/$registerSourceControl": {
-		"Shape": "MainThreadSCMShape",
-		"Method": "$registerSourceControl",
-		"Wire": "$scm:registerSourceControl",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "parentHandle", "Type": "number | undefined", "Optional": false, "Rest": false },
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "label", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "rootUri", "Type": "UriComponents | undefined", "Optional": false, "Rest": false },
-			{ "Name": "iconPath", "Type": "IconPathDto | undefined", "Optional": false, "Rest": false },
-			{ "Name": "inputBoxDocumentUri", "Type": "UriComponents", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadSCMShape/$updateSourceControl": {
-		"Shape": "MainThreadSCMShape",
-		"Method": "$updateSourceControl",
-		"Wire": "$scm:updateSourceControl",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "features", "Type": "SCMProviderFeatures", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadSCMShape/$unregisterSourceControl": {
-		"Shape": "MainThreadSCMShape",
-		"Method": "$unregisterSourceControl",
-		"Wire": "$scm:unregisterSourceControl",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadSCMShape/$registerGroups": {
-		"Shape": "MainThreadSCMShape",
-		"Method": "$registerGroups",
-		"Wire": "$scm:registerGroups",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "sourceControlHandle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "groups", "Type": "[number /*handle*/, string /*id*/, string /*label*/, SCMGroupFeatures, /* multiDiffEditorEnableViewChanges */ boolean][]", "Optional": false, "Rest": false },
-			{ "Name": "splices", "Type": "SCMRawResourceSplices[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadSCMShape/$updateGroup": {
-		"Shape": "MainThreadSCMShape",
-		"Method": "$updateGroup",
-		"Wire": "$scm:updateGroup",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "sourceControlHandle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "features", "Type": "SCMGroupFeatures", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadSCMShape/$updateGroupLabel": {
-		"Shape": "MainThreadSCMShape",
-		"Method": "$updateGroupLabel",
-		"Wire": "$scm:updateGroupLabel",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "sourceControlHandle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "label", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadSCMShape/$unregisterGroup": {
-		"Shape": "MainThreadSCMShape",
-		"Method": "$unregisterGroup",
-		"Wire": "$scm:unregisterGroup",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "sourceControlHandle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadSCMShape/$spliceResourceStates": {
-		"Shape": "MainThreadSCMShape",
-		"Method": "$spliceResourceStates",
-		"Wire": "$scm:spliceResourceStates",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "sourceControlHandle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "splices", "Type": "SCMRawResourceSplices[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadSCMShape/$setInputBoxValue": {
-		"Shape": "MainThreadSCMShape",
-		"Method": "$setInputBoxValue",
-		"Wire": "$scm:setInputBoxValue",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "sourceControlHandle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "value", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadSCMShape/$setInputBoxPlaceholder": {
-		"Shape": "MainThreadSCMShape",
-		"Method": "$setInputBoxPlaceholder",
-		"Wire": "$scm:setInputBoxPlaceholder",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "sourceControlHandle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "placeholder", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadSCMShape/$setInputBoxEnablement": {
-		"Shape": "MainThreadSCMShape",
-		"Method": "$setInputBoxEnablement",
-		"Wire": "$scm:setInputBoxEnablement",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "sourceControlHandle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "enabled", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadSCMShape/$setInputBoxVisibility": {
-		"Shape": "MainThreadSCMShape",
-		"Method": "$setInputBoxVisibility",
-		"Wire": "$scm:setInputBoxVisibility",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "sourceControlHandle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "visible", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadSCMShape/$showValidationMessage": {
-		"Shape": "MainThreadSCMShape",
-		"Method": "$showValidationMessage",
-		"Wire": "$scm:showValidationMessage",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "sourceControlHandle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "message", "Type": "string | IMarkdownString", "Optional": false, "Rest": false },
-			{ "Name": "type", "Type": "InputValidationType", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadSCMShape/$setValidationProviderIsEnabled": {
-		"Shape": "MainThreadSCMShape",
-		"Method": "$setValidationProviderIsEnabled",
-		"Wire": "$scm:setValidationProviderIsEnabled",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "sourceControlHandle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "enabled", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadSCMShape/$onDidChangeHistoryProviderCurrentHistoryItemRefs": {
-		"Shape": "MainThreadSCMShape",
-		"Method": "$onDidChangeHistoryProviderCurrentHistoryItemRefs",
-		"Wire": "$scm:onDidChangeHistoryProviderCurrentHistoryItemRefs",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": true,
-		"Parameters": [
-			{ "Name": "sourceControlHandle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "historyItemRef", "Type": "SCMHistoryItemRefDto", "Optional": true, "Rest": false },
-			{ "Name": "historyItemRemoteRef", "Type": "SCMHistoryItemRefDto", "Optional": true, "Rest": false },
-			{ "Name": "historyItemBaseRef", "Type": "SCMHistoryItemRefDto", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadSCMShape/$onDidChangeHistoryProviderHistoryItemRefs": {
-		"Shape": "MainThreadSCMShape",
-		"Method": "$onDidChangeHistoryProviderHistoryItemRefs",
-		"Wire": "$scm:onDidChangeHistoryProviderHistoryItemRefs",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": true,
-		"Parameters": [
-			{ "Name": "sourceControlHandle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "historyItemRefs", "Type": "SCMHistoryItemRefsChangeEventDto", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadSCMShape/$onDidChangeArtifacts": {
-		"Shape": "MainThreadSCMShape",
-		"Method": "$onDidChangeArtifacts",
-		"Wire": "$scm:onDidChangeArtifacts",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": true,
-		"Parameters": [
-			{ "Name": "sourceControlHandle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "groups", "Type": "string[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadLanguageFeaturesShape/$unregister": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$unregister",
-		"Wire": "unregister",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerDocumentSymbolProvider": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerDocumentSymbolProvider",
-		"Wire": "registerDocumentSymbolProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "label", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerStructuralDiffProvider": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerStructuralDiffProvider",
-		"Wire": "registerStructuralDiffProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerCodeLensSupport": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerCodeLensSupport",
-		"Wire": "registerCodeLensSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "eventHandle", "Type": "number | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$emitCodeLensEvent": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$emitCodeLensEvent",
-		"Wire": "emitCodeLensEvent",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "eventHandle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "event", "Type": "any", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerDefinitionSupport": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerDefinitionSupport",
-		"Wire": "registerDefinitionSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerDeclarationSupport": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerDeclarationSupport",
-		"Wire": "registerDeclarationSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerImplementationSupport": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerImplementationSupport",
-		"Wire": "registerImplementationSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerTypeDefinitionSupport": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerTypeDefinitionSupport",
-		"Wire": "registerTypeDefinitionSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerHoverProvider": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerHoverProvider",
-		"Wire": "registerHoverProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerEvaluatableExpressionProvider": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerEvaluatableExpressionProvider",
-		"Wire": "registerEvaluatableExpressionProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerInlineValuesProvider": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerInlineValuesProvider",
-		"Wire": "registerInlineValuesProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "eventHandle", "Type": "number | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$emitInlineValuesEvent": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$emitInlineValuesEvent",
-		"Wire": "emitInlineValuesEvent",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "eventHandle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "event", "Type": "any", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerDocumentHighlightProvider": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerDocumentHighlightProvider",
-		"Wire": "registerDocumentHighlightProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerMultiDocumentHighlightProvider": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerMultiDocumentHighlightProvider",
-		"Wire": "registerMultiDocumentHighlightProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerLinkedEditingRangeProvider": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerLinkedEditingRangeProvider",
-		"Wire": "registerLinkedEditingRangeProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerReferenceSupport": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerReferenceSupport",
-		"Wire": "registerReferenceSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerCodeActionSupport": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerCodeActionSupport",
-		"Wire": "registerCodeActionSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "metadata", "Type": "ICodeActionProviderMetadataDto", "Optional": false, "Rest": false },
-			{ "Name": "displayName", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "extensionID", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "supportsResolve", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerPasteEditProvider": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerPasteEditProvider",
-		"Wire": "registerPasteEditProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "metadata", "Type": "IPasteEditProviderMetadataDto", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerDocumentFormattingSupport": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerDocumentFormattingSupport",
-		"Wire": "registerDocumentFormattingSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "extensionId", "Type": "ExtensionIdentifier", "Optional": false, "Rest": false },
-			{ "Name": "displayName", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerRangeFormattingSupport": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerRangeFormattingSupport",
-		"Wire": "registerRangeFormattingSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "extensionId", "Type": "ExtensionIdentifier", "Optional": false, "Rest": false },
-			{ "Name": "displayName", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "supportRanges", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerOnTypeFormattingSupport": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerOnTypeFormattingSupport",
-		"Wire": "registerOnTypeFormattingSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "autoFormatTriggerCharacters", "Type": "string[]", "Optional": false, "Rest": false },
-			{ "Name": "extensionId", "Type": "ExtensionIdentifier", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerNavigateTypeSupport": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerNavigateTypeSupport",
-		"Wire": "registerNavigateTypeSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "supportsResolve", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerRenameSupport": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerRenameSupport",
-		"Wire": "registerRenameSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "supportsResolveInitialValues", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerNewSymbolNamesProvider": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerNewSymbolNamesProvider",
-		"Wire": "registerNewSymbolNamesProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerDocumentSemanticTokensProvider": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerDocumentSemanticTokensProvider",
-		"Wire": "registerDocumentSemanticTokensProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "legend", "Type": "languages.SemanticTokensLegend", "Optional": false, "Rest": false },
-			{ "Name": "eventHandle", "Type": "number | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$emitDocumentSemanticTokensEvent": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$emitDocumentSemanticTokensEvent",
-		"Wire": "emitDocumentSemanticTokensEvent",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "eventHandle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerDocumentRangeSemanticTokensProvider": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerDocumentRangeSemanticTokensProvider",
-		"Wire": "registerDocumentRangeSemanticTokensProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "legend", "Type": "languages.SemanticTokensLegend", "Optional": false, "Rest": false },
-			{ "Name": "eventHandle", "Type": "number | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$emitDocumentRangeSemanticTokensEvent": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$emitDocumentRangeSemanticTokensEvent",
-		"Wire": "emitDocumentRangeSemanticTokensEvent",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "eventHandle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerCompletionsProvider": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerCompletionsProvider",
-		"Wire": "registerCompletionsProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "triggerCharacters", "Type": "string[]", "Optional": false, "Rest": false },
-			{ "Name": "supportsResolveDetails", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "extensionId", "Type": "ExtensionIdentifier", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerInlineCompletionsSupport": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerInlineCompletionsSupport",
-		"Wire": "registerInlineCompletionsSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "supportsHandleEvents", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "extensionId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "extensionVersion", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "groupId", "Type": "string | undefined", "Optional": false, "Rest": false },
-			{ "Name": "yieldsToExtensionIds", "Type": "string[]", "Optional": false, "Rest": false },
-			{ "Name": "displayName", "Type": "string | undefined", "Optional": false, "Rest": false },
-			{ "Name": "debounceDelayMs", "Type": "number | undefined", "Optional": false, "Rest": false },
-			{ "Name": "excludesExtensionIds", "Type": "string[]", "Optional": false, "Rest": false },
-			{ "Name": "supportsSetModelId", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "supportsOnDidChange", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "initialModelInfo", "Type": "IInlineCompletionModelInfoDto | undefined", "Optional": false, "Rest": false },
-			{ "Name": "supportsOnDidChangeModelInfo", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "supportsSetProviderOption", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "initialProviderOptions", "Type": "readonly IInlineCompletionProviderOptionDto[] | undefined", "Optional": false, "Rest": false },
-			{ "Name": "supportsOnDidChangeProviderOptions", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$emitInlineCompletionsChange": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$emitInlineCompletionsChange",
-		"Wire": "emitInlineCompletionsChange",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "changeHint", "Type": "IInlineCompletionChangeHintDto | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$emitInlineCompletionModelInfoChange": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$emitInlineCompletionModelInfoChange",
-		"Wire": "emitInlineCompletionModelInfoChange",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "data", "Type": "IInlineCompletionModelInfoDto | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$emitInlineCompletionProviderOptionsChange": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$emitInlineCompletionProviderOptionsChange",
-		"Wire": "emitInlineCompletionProviderOptionsChange",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "data", "Type": "readonly IInlineCompletionProviderOptionDto[] | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerSignatureHelpProvider": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerSignatureHelpProvider",
-		"Wire": "registerSignatureHelpProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "metadata", "Type": "ISignatureHelpProviderMetadataDto", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerInlayHintsProvider": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerInlayHintsProvider",
-		"Wire": "registerInlayHintsProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "supportsResolve", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "eventHandle", "Type": "number | undefined", "Optional": false, "Rest": false },
-			{ "Name": "displayName", "Type": "string | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$emitInlayHintsEvent": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$emitInlayHintsEvent",
-		"Wire": "emitInlayHintsEvent",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "eventHandle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerDocumentLinkProvider": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerDocumentLinkProvider",
-		"Wire": "registerDocumentLinkProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "supportsResolve", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerDocumentColorProvider": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerDocumentColorProvider",
-		"Wire": "registerDocumentColorProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerFoldingRangeProvider": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerFoldingRangeProvider",
-		"Wire": "registerFoldingRangeProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "extensionId", "Type": "ExtensionIdentifier", "Optional": false, "Rest": false },
-			{ "Name": "eventHandle", "Type": "number | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$emitFoldingRangeEvent": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$emitFoldingRangeEvent",
-		"Wire": "emitFoldingRangeEvent",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "eventHandle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "event", "Type": "any", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerSelectionRangeProvider": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerSelectionRangeProvider",
-		"Wire": "registerSelectionRangeProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerCallHierarchyProvider": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerCallHierarchyProvider",
-		"Wire": "registerCallHierarchyProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerTypeHierarchyProvider": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerTypeHierarchyProvider",
-		"Wire": "registerTypeHierarchyProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$registerDocumentOnDropEditProvider": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerDocumentOnDropEditProvider",
-		"Wire": "registerDocumentOnDropEditProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "metadata", "Type": "IDocumentDropEditProviderMetadata", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadLanguageFeaturesShape/$resolvePasteFileData": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$resolvePasteFileData",
-		"Wire": "resolvePasteFileData",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "requestId", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "dataId", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<VSBuffer>"
-	},
-	"MainThreadLanguageFeaturesShape/$resolveDocumentOnDropFileData": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$resolveDocumentOnDropFileData",
-		"Wire": "resolveDocumentOnDropFileData",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "requestId", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "dataId", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<VSBuffer>"
-	},
-	"MainThreadLanguageFeaturesShape/$setLanguageConfiguration": {
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$setLanguageConfiguration",
-		"Wire": "setLanguageConfiguration",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "languageId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "configuration", "Type": "ILanguageConfigurationDto", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadCommandsShape/$registerCommand": {
-		"Shape": "MainThreadCommandsShape",
-		"Method": "$registerCommand",
-		"Wire": "registerCommand",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadCommandsShape/$unregisterCommand": {
-		"Shape": "MainThreadCommandsShape",
-		"Method": "$unregisterCommand",
-		"Wire": "unregisterCommand",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadCommandsShape/$fireCommandActivationEvent": {
-		"Shape": "MainThreadCommandsShape",
-		"Method": "$fireCommandActivationEvent",
-		"Wire": "fireCommandActivationEvent",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadCommandsShape/$executeCommand": {
-		"Shape": "MainThreadCommandsShape",
-		"Method": "$executeCommand",
-		"Wire": "executeCommand",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "args", "Type": "unknown[] | SerializableObjectWithBuffers<unknown[]>", "Optional": false, "Rest": false },
-			{ "Name": "retry", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<unknown | undefined>"
-	},
-	"MainThreadCommandsShape/$getCommands": {
-		"Shape": "MainThreadCommandsShape",
-		"Method": "$getCommands",
-		"Wire": "getCommands",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [],
-		"ReturnType": "Promise<string[]>"
-	},
-	"MainThreadDiaglogsShape/$showOpenDialog": {
-		"Shape": "MainThreadDiaglogsShape",
-		"Method": "$showOpenDialog",
-		"Wire": "UserInterface.ShowOpenDialog",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "options", "Type": "MainThreadDialogOpenOptions", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "Promise<UriComponents[] | undefined>"
-	},
-	"MainThreadDiaglogsShape/$showSaveDialog": {
-		"Shape": "MainThreadDiaglogsShape",
-		"Method": "$showSaveDialog",
-		"Wire": "UserInterface.ShowSaveDialog",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "options", "Type": "MainThreadDialogSaveOptions", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "Promise<UriComponents | undefined>"
-	},
-	"MainThreadQuickOpenShape/$show": {
-		"Shape": "MainThreadQuickOpenShape",
-		"Method": "$show",
-		"Wire": "MainThreadQuickOpenShape.show",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "instance", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "quickInput.IPickOptions<TransferQuickPickItem>", "Optional": false, "Rest": false },
-			{ "Name": "token", "Type": "CancellationToken", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<number | number[] | undefined>"
-	},
-	"MainThreadQuickOpenShape/$setItems": {
-		"Shape": "MainThreadQuickOpenShape",
-		"Method": "$setItems",
-		"Wire": "setItems",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "instance", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "items", "Type": "TransferQuickPickItemOrSeparator[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadQuickOpenShape/$setError": {
-		"Shape": "MainThreadQuickOpenShape",
-		"Method": "$setError",
-		"Wire": "setError",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "instance", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "error", "Type": "Error", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadQuickOpenShape/$input": {
-		"Shape": "MainThreadQuickOpenShape",
-		"Method": "$input",
-		"Wire": "input",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "options", "Type": "IInputBoxOptions | undefined", "Optional": false, "Rest": false },
-			{ "Name": "validateInput", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "token", "Type": "CancellationToken", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<string | undefined>"
-	},
-	"MainThreadQuickOpenShape/$createOrUpdate": {
-		"Shape": "MainThreadQuickOpenShape",
-		"Method": "$createOrUpdate",
-		"Wire": "createOrUpdate",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "params", "Type": "TransferQuickInput", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadQuickOpenShape/$dispose": {
-		"Shape": "MainThreadQuickOpenShape",
-		"Method": "$dispose",
-		"Wire": "MainThreadQuickOpenShape.dispose",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadMessageServiceShape/$showMessage": {
-		"Shape": "MainThreadMessageServiceShape",
-		"Method": "$showMessage",
-		"Wire": "showMessage",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "severity", "Type": "Severity", "Optional": false, "Rest": false },
-			{ "Name": "message", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "MainThreadMessageOptions", "Optional": false, "Rest": false },
-			{ "Name": "commands", "Type": "{ title: string; isCloseAffordance: boolean; handle: number }[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<number | undefined>"
-	},
-	"MainThreadDecorationsShape/$registerDecorationProvider": {
-		"Shape": "MainThreadDecorationsShape",
-		"Method": "$registerDecorationProvider",
-		"Wire": "registerDecorationProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "label", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadDecorationsShape/$unregisterDecorationProvider": {
-		"Shape": "MainThreadDecorationsShape",
-		"Method": "$unregisterDecorationProvider",
-		"Wire": "unregisterDecorationProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadDecorationsShape/$onDidChange": {
-		"Shape": "MainThreadDecorationsShape",
-		"Method": "$onDidChange",
-		"Wire": "onDidChange",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": true,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "resources", "Type": "UriComponents[] | null", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTextEditorsShape/$tryShowTextDocument": {
-		"Shape": "MainThreadTextEditorsShape",
-		"Method": "$tryShowTextDocument",
-		"Wire": "showTextDocument",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "resource", "Type": "UriComponents", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "ITextDocumentShowOptions", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<string | undefined>"
-	},
-	"MainThreadTextEditorsShape/$registerTextEditorDecorationType": {
-		"Shape": "MainThreadTextEditorsShape",
-		"Method": "$registerTextEditorDecorationType",
-		"Wire": "registerTextEditorDecorationType",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "extensionId", "Type": "ExtensionIdentifier", "Optional": false, "Rest": false },
-			{ "Name": "key", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "editorCommon.IDecorationRenderOptions", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTextEditorsShape/$removeTextEditorDecorationType": {
-		"Shape": "MainThreadTextEditorsShape",
-		"Method": "$removeTextEditorDecorationType",
-		"Wire": "removeTextEditorDecorationType",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "key", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTextEditorsShape/$tryShowEditor": {
-		"Shape": "MainThreadTextEditorsShape",
-		"Method": "$tryShowEditor",
-		"Wire": "tryShowEditor",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "position", "Type": "EditorGroupColumn", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadTextEditorsShape/$tryHideEditor": {
-		"Shape": "MainThreadTextEditorsShape",
-		"Method": "$tryHideEditor",
-		"Wire": "tryHideEditor",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadTextEditorsShape/$trySetOptions": {
-		"Shape": "MainThreadTextEditorsShape",
-		"Method": "$trySetOptions",
-		"Wire": "trySetOptions",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "ITextEditorConfigurationUpdate", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadTextEditorsShape/$trySetDecorations": {
-		"Shape": "MainThreadTextEditorsShape",
-		"Method": "$trySetDecorations",
-		"Wire": "trySetDecorations",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "key", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "ranges", "Type": "editorCommon.IDecorationOptions[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadTextEditorsShape/$trySetDecorationsFast": {
-		"Shape": "MainThreadTextEditorsShape",
-		"Method": "$trySetDecorationsFast",
-		"Wire": "trySetDecorationsFast",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "key", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "ranges", "Type": "number[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadTextEditorsShape/$tryRevealRange": {
-		"Shape": "MainThreadTextEditorsShape",
-		"Method": "$tryRevealRange",
-		"Wire": "tryRevealRange",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "range", "Type": "IRange", "Optional": false, "Rest": false },
-			{ "Name": "revealType", "Type": "TextEditorRevealType", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadTextEditorsShape/$trySetSelections": {
-		"Shape": "MainThreadTextEditorsShape",
-		"Method": "$trySetSelections",
-		"Wire": "trySetSelections",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "selections", "Type": "ISelection[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadTextEditorsShape/$tryApplyEdits": {
-		"Shape": "MainThreadTextEditorsShape",
-		"Method": "$tryApplyEdits",
-		"Wire": "tryApplyEdits",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "modelVersionId", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "edits", "Type": "ISingleEditOperation[]", "Optional": false, "Rest": false },
-			{ "Name": "opts", "Type": "IApplyEditsOptions", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<boolean>"
-	},
-	"MainThreadTextEditorsShape/$tryInsertSnippet": {
-		"Shape": "MainThreadTextEditorsShape",
-		"Method": "$tryInsertSnippet",
-		"Wire": "tryInsertSnippet",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "modelVersionId", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "template", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "selections", "Type": "readonly IRange[]", "Optional": false, "Rest": false },
-			{ "Name": "opts", "Type": "IUndoStopOptions", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<boolean>"
-	},
-	"MainThreadTextEditorsShape/$getDiffInformation": {
-		"Shape": "MainThreadTextEditorsShape",
-		"Method": "$getDiffInformation",
-		"Wire": "getDiffInformation",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<IChange[]>"
-	},
-	"MainThreadBulkEditsShape/$tryApplyWorkspaceEdit": {
-		"Shape": "MainThreadBulkEditsShape",
-		"Method": "$tryApplyWorkspaceEdit",
-		"Wire": "tryApplyWorkspaceEdit",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "workspaceEditDto", "Type": "SerializableObjectWithBuffers<IWorkspaceEditDto>", "Optional": false, "Rest": false },
-			{ "Name": "undoRedoGroupId", "Type": "number", "Optional": true, "Rest": false },
-			{ "Name": "isRefactoring", "Type": "boolean", "Optional": true, "Rest": false },
-			{ "Name": "undoStopBefore", "Type": "boolean", "Optional": true, "Rest": false },
-			{ "Name": "undoStopAfter", "Type": "boolean", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "Promise<boolean>"
-	},
-	"MainThreadBulkEditsShape/$tryApplyWorkspaceEditSequence": {
-		"Shape": "MainThreadBulkEditsShape",
-		"Method": "$tryApplyWorkspaceEditSequence",
-		"Wire": "tryApplyWorkspaceEditSequence",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "stepsDto", "Type": "SerializableObjectWithBuffers<IWorkspaceEditStepDto[]>", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<boolean>"
-	},
-	"MainThreadDocumentsShape/$tryCreateDocument": {
-		"Shape": "MainThreadDocumentsShape",
-		"Method": "$tryCreateDocument",
-		"Wire": "tryCreateDocument",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "options", "Type": "{ language?: string; content?: string; encoding?: string }", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "Promise<UriComponents>"
-	},
-	"MainThreadDocumentsShape/$tryOpenDocument": {
-		"Shape": "MainThreadDocumentsShape",
-		"Method": "$tryOpenDocument",
-		"Wire": "tryOpenDocument",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "uri", "Type": "UriComponents", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "{ encoding?: string }", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "Promise<UriComponents>"
-	},
-	"MainThreadDocumentsShape/$trySaveDocument": {
-		"Shape": "MainThreadDocumentsShape",
-		"Method": "$trySaveDocument",
-		"Wire": "trySaveDocument",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "uri", "Type": "UriComponents", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<boolean>"
-	},
-	"MainThreadEditorTabsShape/$moveTab": {
-		"Shape": "MainThreadEditorTabsShape",
-		"Method": "$moveTab",
-		"Wire": "moveTab",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "tabId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "index", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "viewColumn", "Type": "EditorGroupColumn", "Optional": false, "Rest": false },
-			{ "Name": "preserveFocus", "Type": "boolean", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadEditorTabsShape/$closeTab": {
-		"Shape": "MainThreadEditorTabsShape",
-		"Method": "$closeTab",
-		"Wire": "closeTab",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "tabIds", "Type": "string[]", "Optional": false, "Rest": false },
-			{ "Name": "preserveFocus", "Type": "boolean", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "Promise<boolean>"
-	},
-	"MainThreadEditorTabsShape/$closeGroup": {
-		"Shape": "MainThreadEditorTabsShape",
-		"Method": "$closeGroup",
-		"Wire": "closeGroup",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "groupIds", "Type": "number[]", "Optional": false, "Rest": false },
-			{ "Name": "preservceFocus", "Type": "boolean", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "Promise<boolean>"
-	},
-	"MainThreadWorkspaceShape/$getWorkspaceFolderLocations": {
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$getWorkspaceFolderLocations",
-		"Wire": "getWorkspaceFolderLocations",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [],
-		"ReturnType": "void"
-	},
-	"MainThreadWorkspaceShape/$startFileSearch": {
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$startFileSearch",
-		"Wire": "findFiles",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "includeFolder", "Type": "UriComponents | null", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "IFileQueryBuilderOptions", "Optional": false, "Rest": false },
-			{ "Name": "token", "Type": "CancellationToken", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<UriComponents[] | null>"
-	},
-	"MainThreadWorkspaceShape/$startTextSearch": {
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$startTextSearch",
-		"Wire": "findTextInFiles",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "query", "Type": "search.IPatternInfo", "Optional": false, "Rest": false },
-			{ "Name": "folder", "Type": "UriComponents | null", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "ITextQueryBuilderOptions", "Optional": false, "Rest": false },
-			{ "Name": "requestId", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "token", "Type": "CancellationToken", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<ITextSearchComplete | null>"
-	},
-	"MainThreadWorkspaceShape/$checkExists": {
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$checkExists",
-		"Wire": "checkExists",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "folders", "Type": "readonly UriComponents[]", "Optional": false, "Rest": false },
-			{ "Name": "includes", "Type": "string[]", "Optional": false, "Rest": false },
-			{ "Name": "token", "Type": "CancellationToken", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<boolean>"
-	},
-	"MainThreadWorkspaceShape/$save": {
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$save",
-		"Wire": "Workspace.Save",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "uri", "Type": "UriComponents", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "{ saveAs: boolean }", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<UriComponents | undefined>"
-	},
-	"MainThreadWorkspaceShape/$saveAll": {
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$saveAll",
-		"Wire": "saveAll",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "includeUntitled", "Type": "boolean", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "Promise<boolean>"
-	},
-	"MainThreadWorkspaceShape/$updateWorkspaceFolders": {
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$updateWorkspaceFolders",
-		"Wire": "$updateWorkspaceFolders",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "extensionName", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "index", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "deleteCount", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "workspaceFoldersToAdd", "Type": "{ uri: UriComponents; name?: string }[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadWorkspaceShape/$resolveProxy": {
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$resolveProxy",
-		"Wire": "resolveProxy",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "url", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<string | undefined>"
-	},
-	"MainThreadWorkspaceShape/$lookupAuthorization": {
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$lookupAuthorization",
-		"Wire": "lookupAuthorization",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "authInfo", "Type": "AuthInfo", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<Credentials | undefined>"
-	},
-	"MainThreadWorkspaceShape/$lookupKerberosAuthorization": {
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$lookupKerberosAuthorization",
-		"Wire": "lookupKerberosAuthorization",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "url", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<string | undefined>"
-	},
-	"MainThreadWorkspaceShape/$loadCertificates": {
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$loadCertificates",
-		"Wire": "loadCertificates",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [],
-		"ReturnType": "Promise<string[]>"
-	},
-	"MainThreadWorkspaceShape/$requestResourceTrust": {
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$requestResourceTrust",
-		"Wire": "Workspace.RequestResourceTrust",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "options", "Type": "ResourceTrustRequestOptionsDto", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<boolean | undefined>"
-	},
-	"MainThreadWorkspaceShape/$requestWorkspaceTrust": {
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$requestWorkspaceTrust",
-		"Wire": "requestWorkspaceTrust",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "options", "Type": "WorkspaceTrustRequestOptions", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "Promise<boolean | undefined>"
-	},
-	"MainThreadWorkspaceShape/$isResourceTrusted": {
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$isResourceTrusted",
-		"Wire": "Workspace.IsResourceTrusted",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "resource", "Type": "UriComponents", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<boolean>"
-	},
-	"MainThreadWorkspaceShape/$registerEditSessionIdentityProvider": {
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$registerEditSessionIdentityProvider",
-		"Wire": "registerEditSessionIdentityProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "scheme", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadWorkspaceShape/$unregisterEditSessionIdentityProvider": {
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$unregisterEditSessionIdentityProvider",
-		"Wire": "unregisterEditSessionIdentityProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadWorkspaceShape/$registerCanonicalUriProvider": {
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$registerCanonicalUriProvider",
-		"Wire": "registerCanonicalUriProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "scheme", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadWorkspaceShape/$unregisterCanonicalUriProvider": {
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$unregisterCanonicalUriProvider",
-		"Wire": "unregisterCanonicalUriProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadWorkspaceShape/$resolveDecoding": {
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$resolveDecoding",
-		"Wire": "resolveDecoding",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "resource", "Type": "UriComponents | undefined", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "{ encoding?: string }", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "Promise<{ preferredEncoding: string; guessEncoding: boolean; candidateGuessEncodings: string[] }>"
-	},
-	"MainThreadWorkspaceShape/$validateDetectedEncoding": {
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$validateDetectedEncoding",
-		"Wire": "validateDetectedEncoding",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "resource", "Type": "UriComponents | undefined", "Optional": false, "Rest": false },
-			{ "Name": "detectedEncoding", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "{ encoding?: string }", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "Promise<string>"
-	},
-	"MainThreadWorkspaceShape/$resolveEncoding": {
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$resolveEncoding",
-		"Wire": "resolveEncoding",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "resource", "Type": "UriComponents | undefined", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "{ encoding?: string }", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "Promise<{ encoding: string; addBOM: boolean }>"
-	},
-	"MainThreadDebugServiceShape/$registerDebugTypes": {
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$registerDebugTypes",
-		"Wire": "registerDebugTypes",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "debugTypes", "Type": "string[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadDebugServiceShape/$sessionCached": {
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$sessionCached",
-		"Wire": "sessionCached",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "sessionID", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadDebugServiceShape/$acceptDAMessage": {
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$acceptDAMessage",
-		"Wire": "acceptDAMessage",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "message", "Type": "DebugProtocol.ProtocolMessage", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadDebugServiceShape/$acceptDAError": {
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$acceptDAError",
-		"Wire": "acceptDAError",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "name", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "message", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "stack", "Type": "string | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadDebugServiceShape/$acceptDAExit": {
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$acceptDAExit",
-		"Wire": "acceptDAExit",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "code", "Type": "number | undefined", "Optional": false, "Rest": false },
-			{ "Name": "signal", "Type": "string | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadDebugServiceShape/$registerDebugConfigurationProvider": {
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$registerDebugConfigurationProvider",
-		"Wire": "registerDebugConfigurationProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "type", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "triggerKind", "Type": "DebugConfigurationProviderTriggerKind", "Optional": false, "Rest": false },
-			{ "Name": "hasProvideMethod", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "hasResolveMethod", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "hasResolve2Method", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "extensionId", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadDebugServiceShape/$registerDebugAdapterDescriptorFactory": {
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$registerDebugAdapterDescriptorFactory",
-		"Wire": "registerDebugAdapterDescriptorFactory",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "type", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadDebugServiceShape/$unregisterDebugConfigurationProvider": {
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$unregisterDebugConfigurationProvider",
-		"Wire": "unregisterDebugConfigurationProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadDebugServiceShape/$unregisterDebugAdapterDescriptorFactory": {
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$unregisterDebugAdapterDescriptorFactory",
-		"Wire": "unregisterDebugAdapterDescriptorFactory",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadDebugServiceShape/$startDebugging": {
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$startDebugging",
-		"Wire": "startDebugging",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "folder", "Type": "UriComponents | undefined", "Optional": false, "Rest": false },
-			{ "Name": "nameOrConfig", "Type": "string | IDebugConfiguration", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "IStartDebuggingOptions", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<boolean>"
-	},
-	"MainThreadDebugServiceShape/$stopDebugging": {
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$stopDebugging",
-		"Wire": "stopDebugging",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "sessionId", "Type": "DebugSessionUUID | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadDebugServiceShape/$setDebugSessionName": {
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$setDebugSessionName",
-		"Wire": "setDebugSessionName",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "DebugSessionUUID", "Optional": false, "Rest": false },
-			{ "Name": "name", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadDebugServiceShape/$customDebugAdapterRequest": {
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$customDebugAdapterRequest",
-		"Wire": "customDebugAdapterRequest",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "DebugSessionUUID", "Optional": false, "Rest": false },
-			{ "Name": "command", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "args", "Type": "any", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<any>"
-	},
-	"MainThreadDebugServiceShape/$getDebugProtocolBreakpoint": {
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$getDebugProtocolBreakpoint",
-		"Wire": "getDebugProtocolBreakpoint",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "DebugSessionUUID", "Optional": false, "Rest": false },
-			{ "Name": "breakpoinId", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<DebugProtocol.Breakpoint | undefined>"
-	},
-	"MainThreadDebugServiceShape/$appendDebugConsole": {
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$appendDebugConsole",
-		"Wire": "appendDebugConsole",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "value", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadDebugServiceShape/$registerBreakpoints": {
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$registerBreakpoints",
-		"Wire": "registerBreakpoints",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "breakpoints", "Type": "Array<ISourceMultiBreakpointDto | IFunctionBreakpointDto | IDataBreakpointDto>", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadDebugServiceShape/$unregisterBreakpoints": {
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$unregisterBreakpoints",
-		"Wire": "unregisterBreakpoints",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "breakpointIds", "Type": "string[]", "Optional": false, "Rest": false },
-			{ "Name": "functionBreakpointIds", "Type": "string[]", "Optional": false, "Rest": false },
-			{ "Name": "dataBreakpointIds", "Type": "string[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadDebugServiceShape/$registerDebugVisualizer": {
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$registerDebugVisualizer",
-		"Wire": "registerDebugVisualizer",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "extensionId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadDebugServiceShape/$unregisterDebugVisualizer": {
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$unregisterDebugVisualizer",
-		"Wire": "unregisterDebugVisualizer",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "extensionId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadDebugServiceShape/$registerDebugVisualizerTree": {
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$registerDebugVisualizerTree",
-		"Wire": "registerDebugVisualizerTree",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "treeId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "canEdit", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadDebugServiceShape/$unregisterDebugVisualizerTree": {
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$unregisterDebugVisualizerTree",
-		"Wire": "unregisterDebugVisualizerTree",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "treeId", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTestingShape/$registerTestController": {
-		"Shape": "MainThreadTestingShape",
-		"Method": "$registerTestController",
-		"Wire": "registerTestController",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "controllerId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "label", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "capability", "Type": "TestControllerCapability", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTestingShape/$updateController": {
-		"Shape": "MainThreadTestingShape",
-		"Method": "$updateController",
-		"Wire": "updateController",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "controllerId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "patch", "Type": "ITestControllerPatch", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTestingShape/$unregisterTestController": {
-		"Shape": "MainThreadTestingShape",
-		"Method": "$unregisterTestController",
-		"Wire": "unregisterTestController",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "controllerId", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTestingShape/$subscribeToDiffs": {
-		"Shape": "MainThreadTestingShape",
-		"Method": "$subscribeToDiffs",
-		"Wire": "subscribeToDiffs",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [],
-		"ReturnType": "void"
-	},
-	"MainThreadTestingShape/$unsubscribeFromDiffs": {
-		"Shape": "MainThreadTestingShape",
-		"Method": "$unsubscribeFromDiffs",
-		"Wire": "unsubscribeFromDiffs",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [],
-		"ReturnType": "void"
-	},
-	"MainThreadTestingShape/$publishDiff": {
-		"Shape": "MainThreadTestingShape",
-		"Method": "$publishDiff",
-		"Wire": "publishDiff",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "controllerId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "diff", "Type": "TestsDiffOp.Serialized[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTestingShape/$getCoverageDetails": {
-		"Shape": "MainThreadTestingShape",
-		"Method": "$getCoverageDetails",
-		"Wire": "getCoverageDetails",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "resultId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "taskIndex", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "uri", "Type": "UriComponents", "Optional": false, "Rest": false },
-			{ "Name": "token", "Type": "CancellationToken", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<CoverageDetails.Serialized[]>"
-	},
-	"MainThreadTestingShape/$publishTestRunProfile": {
-		"Shape": "MainThreadTestingShape",
-		"Method": "$publishTestRunProfile",
-		"Wire": "publishTestRunProfile",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "config", "Type": "ITestRunProfile", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTestingShape/$updateTestRunConfig": {
-		"Shape": "MainThreadTestingShape",
-		"Method": "$updateTestRunConfig",
-		"Wire": "updateTestRunConfig",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "controllerId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "configId", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "update", "Type": "Partial<ITestRunProfile>", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTestingShape/$removeTestProfile": {
-		"Shape": "MainThreadTestingShape",
-		"Method": "$removeTestProfile",
-		"Wire": "removeTestProfile",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "controllerId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "configId", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTestingShape/$applyTestRunUpdates": {
-		"Shape": "MainThreadTestingShape",
-		"Method": "$applyTestRunUpdates",
-		"Wire": "applyTestRunUpdates",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "controllerId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "runId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "updates", "Type": "SerializableObjectWithBuffers<TestRunUpdate[]>", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTestingShape/$runTests": {
-		"Shape": "MainThreadTestingShape",
-		"Method": "$runTests",
-		"Wire": "runTests",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "req", "Type": "ResolvedTestRunRequest", "Optional": false, "Rest": false },
-			{ "Name": "token", "Type": "CancellationToken", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<string>"
-	},
-	"MainThreadTestingShape/$addTestsToRun": {
-		"Shape": "MainThreadTestingShape",
-		"Method": "$addTestsToRun",
-		"Wire": "addTestsToRun",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "controllerId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "runId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "tests", "Type": "ITestItem.Serialized[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTestingShape/$updateTestStateInRun": {
-		"Shape": "MainThreadTestingShape",
-		"Method": "$updateTestStateInRun",
-		"Wire": "updateTestStateInRun",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "runId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "taskId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "testId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "state", "Type": "TestResultState", "Optional": false, "Rest": false },
-			{ "Name": "duration", "Type": "number", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTestingShape/$appendTestMessagesInRun": {
-		"Shape": "MainThreadTestingShape",
-		"Method": "$appendTestMessagesInRun",
-		"Wire": "appendTestMessagesInRun",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "runId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "taskId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "testId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "messages", "Type": "ITestMessage.Serialized[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTestingShape/$appendOutputToRun": {
-		"Shape": "MainThreadTestingShape",
-		"Method": "$appendOutputToRun",
-		"Wire": "appendOutputToRun",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "runId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "taskId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "output", "Type": "VSBuffer", "Optional": false, "Rest": false },
-			{ "Name": "location", "Type": "ILocationDto", "Optional": true, "Rest": false },
-			{ "Name": "testId", "Type": "string", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTestingShape/$appendCoverage": {
-		"Shape": "MainThreadTestingShape",
-		"Method": "$appendCoverage",
-		"Wire": "appendCoverage",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "runId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "taskId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "coverage", "Type": "IFileCoverage.Serialized", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTestingShape/$startedTestRunTask": {
-		"Shape": "MainThreadTestingShape",
-		"Method": "$startedTestRunTask",
-		"Wire": "startedTestRunTask",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "runId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "task", "Type": "ITestRunTask", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTestingShape/$finishedTestRunTask": {
-		"Shape": "MainThreadTestingShape",
-		"Method": "$finishedTestRunTask",
-		"Wire": "finishedTestRunTask",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "runId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "taskId", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTestingShape/$startedExtensionTestRun": {
-		"Shape": "MainThreadTestingShape",
-		"Method": "$startedExtensionTestRun",
-		"Wire": "startedExtensionTestRun",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "req", "Type": "ExtensionRunTestsRequest", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTestingShape/$finishedExtensionTestRun": {
-		"Shape": "MainThreadTestingShape",
-		"Method": "$finishedExtensionTestRun",
-		"Wire": "finishedExtensionTestRun",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "runId", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTestingShape/$markTestRetired": {
-		"Shape": "MainThreadTestingShape",
-		"Method": "$markTestRetired",
-		"Wire": "markTestRetired",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "testIds", "Type": "string[] | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTaskShape/$createTaskId": {
-		"Shape": "MainThreadTaskShape",
-		"Method": "$createTaskId",
-		"Wire": "createTaskId",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "task", "Type": "tasks.ITaskDTO", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<string>"
-	},
-	"MainThreadTaskShape/$registerTaskProvider": {
-		"Shape": "MainThreadTaskShape",
-		"Method": "$registerTaskProvider",
-		"Wire": "registerTaskProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "type", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadTaskShape/$unregisterTaskProvider": {
-		"Shape": "MainThreadTaskShape",
-		"Method": "$unregisterTaskProvider",
-		"Wire": "unregisterTaskProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadTaskShape/$fetchTasks": {
-		"Shape": "MainThreadTaskShape",
-		"Method": "$fetchTasks",
-		"Wire": "fetchTasks",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "filter", "Type": "tasks.ITaskFilterDTO", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "Promise<tasks.ITaskDTO[]>"
-	},
-	"MainThreadTaskShape/$getTaskExecution": {
-		"Shape": "MainThreadTaskShape",
-		"Method": "$getTaskExecution",
-		"Wire": "getTaskExecution",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "value", "Type": "tasks.ITaskHandleDTO | tasks.ITaskDTO", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<tasks.ITaskExecutionDTO>"
-	},
-	"MainThreadTaskShape/$executeTask": {
-		"Shape": "MainThreadTaskShape",
-		"Method": "$executeTask",
-		"Wire": "executeTask",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "task", "Type": "tasks.ITaskHandleDTO | tasks.ITaskDTO", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<tasks.ITaskExecutionDTO>"
-	},
-	"MainThreadTaskShape/$terminateTask": {
-		"Shape": "MainThreadTaskShape",
-		"Method": "$terminateTask",
-		"Wire": "terminateTask",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadTaskShape/$registerTaskSystem": {
-		"Shape": "MainThreadTaskShape",
-		"Method": "$registerTaskSystem",
-		"Wire": "registerTaskSystem",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "scheme", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "info", "Type": "tasks.ITaskSystemInfoDTO", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTaskShape/$customExecutionComplete": {
-		"Shape": "MainThreadTaskShape",
-		"Method": "$customExecutionComplete",
-		"Wire": "customExecutionComplete",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "result", "Type": "number", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadTaskShape/$registerSupportedExecutions": {
-		"Shape": "MainThreadTaskShape",
-		"Method": "$registerSupportedExecutions",
-		"Wire": "registerSupportedExecutions",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "custom", "Type": "boolean", "Optional": true, "Rest": false },
-			{ "Name": "shell", "Type": "boolean", "Optional": true, "Rest": false },
-			{ "Name": "process", "Type": "boolean", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadTerminalServiceShape/$createTerminal": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$createTerminal",
-		"Wire": "$terminal:create",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "extHostTerminalId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "config", "Type": "TerminalLaunchConfig", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	"MainThreadTerminalServiceShape/$dispose": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$dispose",
-		"Wire": "$terminal:dispose",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "ExtHostTerminalIdentifier", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTerminalServiceShape/$hide": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$hide",
-		"Wire": "Terminal.Hide",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "ExtHostTerminalIdentifier", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTerminalServiceShape/$sendText": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$sendText",
-		"Wire": "$terminal:sendText",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "ExtHostTerminalIdentifier", "Optional": false, "Rest": false },
-			{ "Name": "text", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "shouldExecute", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTerminalServiceShape/$show": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$show",
-		"Wire": "Terminal.Show",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "ExtHostTerminalIdentifier", "Optional": false, "Rest": false },
-			{ "Name": "preserveFocus", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTerminalServiceShape/$registerProcessSupport": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$registerProcessSupport",
-		"Wire": "registerProcessSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "isSupported", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTerminalServiceShape/$registerProfileProvider": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$registerProfileProvider",
-		"Wire": "Terminal.RegisterProfileProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "extensionIdentifier", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTerminalServiceShape/$unregisterProfileProvider": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$unregisterProfileProvider",
-		"Wire": "Terminal.UnregisterProfileProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTerminalServiceShape/$registerCompletionProvider": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$registerCompletionProvider",
-		"Wire": "registerCompletionProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "extensionIdentifier", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "triggerCharacters", "Type": "string[]", "Optional": true, "Rest": true }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTerminalServiceShape/$unregisterCompletionProvider": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$unregisterCompletionProvider",
-		"Wire": "unregisterCompletionProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTerminalServiceShape/$registerQuickFixProvider": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$registerQuickFixProvider",
-		"Wire": "registerQuickFixProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "extensionIdentifier", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTerminalServiceShape/$unregisterQuickFixProvider": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$unregisterQuickFixProvider",
-		"Wire": "unregisterQuickFixProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTerminalServiceShape/$setEnvironmentVariableCollection": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$setEnvironmentVariableCollection",
-		"Wire": "$terminal:setEnvironmentVariableCollection",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "extensionIdentifier", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "persistent", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "collection", "Type": "ISerializableEnvironmentVariableCollection | undefined", "Optional": false, "Rest": false },
-			{ "Name": "descriptionMap", "Type": "ISerializableEnvironmentDescriptionMap", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTerminalServiceShape/$startSendingDataEvents": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$startSendingDataEvents",
-		"Wire": "startSendingDataEvents",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [],
-		"ReturnType": "void"
-	},
-	"MainThreadTerminalServiceShape/$stopSendingDataEvents": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$stopSendingDataEvents",
-		"Wire": "stopSendingDataEvents",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [],
-		"ReturnType": "void"
-	},
-	"MainThreadTerminalServiceShape/$startSendingCommandEvents": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$startSendingCommandEvents",
-		"Wire": "startSendingCommandEvents",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [],
-		"ReturnType": "void"
-	},
-	"MainThreadTerminalServiceShape/$stopSendingCommandEvents": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$stopSendingCommandEvents",
-		"Wire": "stopSendingCommandEvents",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [],
-		"ReturnType": "void"
-	},
-	"MainThreadTerminalServiceShape/$startLinkProvider": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$startLinkProvider",
-		"Wire": "startLinkProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [],
-		"ReturnType": "void"
-	},
-	"MainThreadTerminalServiceShape/$stopLinkProvider": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$stopLinkProvider",
-		"Wire": "stopLinkProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [],
-		"ReturnType": "void"
-	},
-	"MainThreadTerminalServiceShape/$sendProcessData": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$sendProcessData",
-		"Wire": "sendProcessData",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "terminalId", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "data", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTerminalServiceShape/$sendProcessReady": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$sendProcessReady",
-		"Wire": "sendProcessReady",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "terminalId", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "pid", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "cwd", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "windowsPty", "Type": "IProcessReadyWindowsPty | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTerminalServiceShape/$sendProcessProperty": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$sendProcessProperty",
-		"Wire": "sendProcessProperty",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "terminalId", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "property", "Type": "IProcessProperty<any>", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadTerminalServiceShape/$sendProcessExit": {
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$sendProcessExit",
-		"Wire": "sendProcessExit",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "terminalId", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "exitCode", "Type": "number | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadWebviewPanelsShape/$createWebviewPanel": {
-		"Shape": "MainThreadWebviewPanelsShape",
-		"Method": "$createWebviewPanel",
-		"Wire": "$webview:create",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "extension", "Type": "WebviewExtensionDescription", "Optional": false, "Rest": false },
-			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
-			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "initData", "Type": "IWebviewInitData", "Optional": false, "Rest": false },
-			{ "Name": "showOptions", "Type": "WebviewPanelShowOptions", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadWebviewPanelsShape/$disposeWebview": {
-		"Shape": "MainThreadWebviewPanelsShape",
-		"Method": "$disposeWebview",
-		"Wire": "webview.dispose",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadWebviewPanelsShape/$reveal": {
-		"Shape": "MainThreadWebviewPanelsShape",
-		"Method": "$reveal",
-		"Wire": "webview.reveal",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
-			{ "Name": "showOptions", "Type": "WebviewPanelShowOptions", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadWebviewPanelsShape/$setTitle": {
-		"Shape": "MainThreadWebviewPanelsShape",
-		"Method": "$setTitle",
-		"Wire": "webview.setTitle",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
-			{ "Name": "value", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadWebviewPanelsShape/$setIconPath": {
-		"Shape": "MainThreadWebviewPanelsShape",
-		"Method": "$setIconPath",
-		"Wire": "webview.setIconPath",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
-			{ "Name": "value", "Type": "IWebviewIconPath | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadWebviewPanelsShape/$registerSerializer": {
-		"Shape": "MainThreadWebviewPanelsShape",
-		"Method": "$registerSerializer",
-		"Wire": "registerSerializer",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "{ serializeBuffersForPostMessage: boolean }", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadWebviewPanelsShape/$unregisterSerializer": {
-		"Shape": "MainThreadWebviewPanelsShape",
-		"Method": "$unregisterSerializer",
-		"Wire": "unregisterSerializer",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadWebviewsShape/$setHtml": {
-		"Shape": "MainThreadWebviewsShape",
-		"Method": "$setHtml",
-		"Wire": "webview.setHtml",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
-			{ "Name": "value", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadWebviewsShape/$setOptions": {
-		"Shape": "MainThreadWebviewsShape",
-		"Method": "$setOptions",
-		"Wire": "webview.setOptions",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "IWebviewContentOptions", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadWebviewsShape/$postMessage": {
-		"Shape": "MainThreadWebviewsShape",
-		"Method": "$postMessage",
-		"Wire": "webview.postMessage",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
-			{ "Name": "value", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "buffers", "Type": "VSBuffer[]", "Optional": true, "Rest": true }
-		],
-		"ReturnType": "Promise<boolean>"
-	},
-	"MainThreadWebviewViewsShape/$registerWebviewViewProvider": {
-		"Shape": "MainThreadWebviewViewsShape",
-		"Method": "$registerWebviewViewProvider",
-		"Wire": "webview.registerView",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "extension", "Type": "WebviewExtensionDescription", "Optional": false, "Rest": false },
-			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "{ retainContextWhenHidden?: boolean; serializeBuffersForPostMessage: boolean }", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadWebviewViewsShape/$unregisterWebviewViewProvider": {
-		"Shape": "MainThreadWebviewViewsShape",
-		"Method": "$unregisterWebviewViewProvider",
-		"Wire": "webview.unregisterView",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadWebviewViewsShape/$setWebviewViewTitle": {
-		"Shape": "MainThreadWebviewViewsShape",
-		"Method": "$setWebviewViewTitle",
-		"Wire": "webview.setViewTitle",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
-			{ "Name": "value", "Type": "string | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadWebviewViewsShape/$setWebviewViewDescription": {
-		"Shape": "MainThreadWebviewViewsShape",
-		"Method": "$setWebviewViewDescription",
-		"Wire": "webview.setViewDescription",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
-			{ "Name": "value", "Type": "string | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadWebviewViewsShape/$setWebviewViewBadge": {
-		"Shape": "MainThreadWebviewViewsShape",
-		"Method": "$setWebviewViewBadge",
-		"Wire": "webview.setViewBadge",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
-			{ "Name": "badge", "Type": "IViewBadge | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadWebviewViewsShape/$show": {
-		"Shape": "MainThreadWebviewViewsShape",
-		"Method": "$show",
-		"Wire": "webview.show",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
-			{ "Name": "preserveFocus", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadCustomEditorsShape/$onDidChangeCustomTextEditorSelection": {
-		"Shape": "MainThreadCustomEditorsShape",
-		"Method": "$onDidChangeCustomTextEditorSelection",
-		"Wire": "onDidChangeCustomTextEditorSelection",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": true,
-		"Parameters": [
-			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
-			{ "Name": "selection", "Type": "ISelection | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadCustomEditorsShape/$onDidChangeCustomEditorOutline": {
-		"Shape": "MainThreadCustomEditorsShape",
-		"Method": "$onDidChangeCustomEditorOutline",
-		"Wire": "onDidChangeCustomEditorOutline",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": true,
-		"Parameters": [
-			{ "Name": "handle", "Type": "WebviewHandle", "Optional": false, "Rest": false },
-			{ "Name": "version", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "symbols", "Type": "ICustomEditorOutlineSymbol[] | undefined", "Optional": false, "Rest": false },
-			{ "Name": "activeSymbol", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadCustomEditorsShape/$registerTextEditorProvider": {
-		"Shape": "MainThreadCustomEditorsShape",
-		"Method": "$registerTextEditorProvider",
-		"Wire": "registerTextEditorProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "extension", "Type": "WebviewExtensionDescription", "Optional": false, "Rest": false },
-			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "IWebviewPanelOptions", "Optional": false, "Rest": false },
-			{ "Name": "capabilities", "Type": "CustomEditorProviderCapabilities", "Optional": false, "Rest": false },
-			{ "Name": "serializeBuffersForPostMessage", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadCustomEditorsShape/$registerCustomEditorProvider": {
-		"Shape": "MainThreadCustomEditorsShape",
-		"Method": "$registerCustomEditorProvider",
-		"Wire": "registerCustomEditorProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "extension", "Type": "WebviewExtensionDescription", "Optional": false, "Rest": false },
-			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "IWebviewPanelOptions", "Optional": false, "Rest": false },
-			{ "Name": "capabilities", "Type": "CustomEditorProviderCapabilities", "Optional": false, "Rest": false },
-			{ "Name": "supportsMultipleEditorsPerDocument", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "serializeBuffersForPostMessage", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadCustomEditorsShape/$unregisterEditorProvider": {
-		"Shape": "MainThreadCustomEditorsShape",
-		"Method": "$unregisterEditorProvider",
-		"Wire": "unregisterEditorProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadCustomEditorsShape/$onDidEdit": {
-		"Shape": "MainThreadCustomEditorsShape",
-		"Method": "$onDidEdit",
-		"Wire": "onDidEdit",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": true,
-		"Parameters": [
-			{ "Name": "resource", "Type": "UriComponents", "Optional": false, "Rest": false },
-			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "editId", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "label", "Type": "string | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	"MainThreadCustomEditorsShape/$onContentChange": {
-		"Shape": "MainThreadCustomEditorsShape",
-		"Method": "$onContentChange",
-		"Wire": "onContentChange",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": true,
-		"Parameters": [
-			{ "Name": "resource", "Type": "UriComponents", "Optional": false, "Rest": false },
-			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	}
+const SkyBridgeMethodStrings: readonly string[] = [
+	"",
+	"MainThreadDiagnosticsShape",
+	"$changeMany",
+	"changeMany",
+	"StockRenderer",
+	"NativeExtensionHostRPC",
+	"Stock",
+	"ExtHost",
+	"owner",
+	"string",
+	"entries",
+	"IMarkerChange[]",
+	"void",
+	"$clear",
+	"MainThreadDiagnosticsShape.clear",
+	"MainThreadSCMShape",
+	"$registerSourceControl",
+	"$scm:registerSourceControl",
+	"handle",
+	"number",
+	"parentHandle",
+	"number | undefined",
+	"id",
+	"label",
+	"rootUri",
+	"UriComponents | undefined",
+	"iconPath",
+	"IconPathDto | undefined",
+	"inputBoxDocumentUri",
+	"UriComponents",
+	"Promise<void>",
+	"$updateSourceControl",
+	"$scm:updateSourceControl",
+	"features",
+	"SCMProviderFeatures",
+	"$unregisterSourceControl",
+	"$scm:unregisterSourceControl",
+	"$registerGroups",
+	"$scm:registerGroups",
+	"sourceControlHandle",
+	"groups",
+	"[number /*handle*/, string /*id*/, string /*label*/, SCMGroupFeatures, /* multiDiffEditorEnableViewChanges */ boolean][]",
+	"splices",
+	"SCMRawResourceSplices[]",
+	"$updateGroup",
+	"$scm:updateGroup",
+	"SCMGroupFeatures",
+	"$updateGroupLabel",
+	"$scm:updateGroupLabel",
+	"$unregisterGroup",
+	"$scm:unregisterGroup",
+	"$spliceResourceStates",
+	"$scm:spliceResourceStates",
+	"$setInputBoxValue",
+	"$scm:setInputBoxValue",
+	"value",
+	"$setInputBoxPlaceholder",
+	"$scm:setInputBoxPlaceholder",
+	"placeholder",
+	"$setInputBoxEnablement",
+	"$scm:setInputBoxEnablement",
+	"enabled",
+	"boolean",
+	"$setInputBoxVisibility",
+	"$scm:setInputBoxVisibility",
+	"visible",
+	"$showValidationMessage",
+	"$scm:showValidationMessage",
+	"message",
+	"string | IMarkdownString",
+	"type",
+	"InputValidationType",
+	"$setValidationProviderIsEnabled",
+	"$scm:setValidationProviderIsEnabled",
+	"$onDidChangeHistoryProviderCurrentHistoryItemRefs",
+	"$scm:onDidChangeHistoryProviderCurrentHistoryItemRefs",
+	"historyItemRef",
+	"SCMHistoryItemRefDto",
+	"historyItemRemoteRef",
+	"historyItemBaseRef",
+	"$onDidChangeHistoryProviderHistoryItemRefs",
+	"$scm:onDidChangeHistoryProviderHistoryItemRefs",
+	"historyItemRefs",
+	"SCMHistoryItemRefsChangeEventDto",
+	"$onDidChangeArtifacts",
+	"$scm:onDidChangeArtifacts",
+	"string[]",
+	"MainThreadLanguageFeaturesShape",
+	"$unregister",
+	"unregister",
+	"$registerDocumentSymbolProvider",
+	"registerDocumentSymbolProvider",
+	"selector",
+	"IDocumentFilterDto[]",
+	"$registerStructuralDiffProvider",
+	"registerStructuralDiffProvider",
+	"$registerCodeLensSupport",
+	"registerCodeLensSupport",
+	"eventHandle",
+	"$emitCodeLensEvent",
+	"emitCodeLensEvent",
+	"event",
+	"any",
+	"$registerDefinitionSupport",
+	"registerDefinitionSupport",
+	"$registerDeclarationSupport",
+	"registerDeclarationSupport",
+	"$registerImplementationSupport",
+	"registerImplementationSupport",
+	"$registerTypeDefinitionSupport",
+	"registerTypeDefinitionSupport",
+	"$registerHoverProvider",
+	"registerHoverProvider",
+	"$registerEvaluatableExpressionProvider",
+	"registerEvaluatableExpressionProvider",
+	"$registerInlineValuesProvider",
+	"registerInlineValuesProvider",
+	"$emitInlineValuesEvent",
+	"emitInlineValuesEvent",
+	"$registerDocumentHighlightProvider",
+	"registerDocumentHighlightProvider",
+	"$registerMultiDocumentHighlightProvider",
+	"registerMultiDocumentHighlightProvider",
+	"$registerLinkedEditingRangeProvider",
+	"registerLinkedEditingRangeProvider",
+	"$registerReferenceSupport",
+	"registerReferenceSupport",
+	"$registerCodeActionSupport",
+	"registerCodeActionSupport",
+	"metadata",
+	"ICodeActionProviderMetadataDto",
+	"displayName",
+	"extensionID",
+	"supportsResolve",
+	"$registerPasteEditProvider",
+	"registerPasteEditProvider",
+	"IPasteEditProviderMetadataDto",
+	"$registerDocumentFormattingSupport",
+	"registerDocumentFormattingSupport",
+	"extensionId",
+	"ExtensionIdentifier",
+	"$registerRangeFormattingSupport",
+	"registerRangeFormattingSupport",
+	"supportRanges",
+	"$registerOnTypeFormattingSupport",
+	"registerOnTypeFormattingSupport",
+	"autoFormatTriggerCharacters",
+	"$registerNavigateTypeSupport",
+	"registerNavigateTypeSupport",
+	"$registerRenameSupport",
+	"registerRenameSupport",
+	"supportsResolveInitialValues",
+	"$registerNewSymbolNamesProvider",
+	"registerNewSymbolNamesProvider",
+	"$registerDocumentSemanticTokensProvider",
+	"registerDocumentSemanticTokensProvider",
+	"legend",
+	"languages.SemanticTokensLegend",
+	"$emitDocumentSemanticTokensEvent",
+	"emitDocumentSemanticTokensEvent",
+	"$registerDocumentRangeSemanticTokensProvider",
+	"registerDocumentRangeSemanticTokensProvider",
+	"$emitDocumentRangeSemanticTokensEvent",
+	"emitDocumentRangeSemanticTokensEvent",
+	"$registerCompletionsProvider",
+	"registerCompletionsProvider",
+	"triggerCharacters",
+	"supportsResolveDetails",
+	"$registerInlineCompletionsSupport",
+	"registerInlineCompletionsSupport",
+	"supportsHandleEvents",
+	"extensionVersion",
+	"groupId",
+	"string | undefined",
+	"yieldsToExtensionIds",
+	"debounceDelayMs",
+	"excludesExtensionIds",
+	"supportsSetModelId",
+	"supportsOnDidChange",
+	"initialModelInfo",
+	"IInlineCompletionModelInfoDto | undefined",
+	"supportsOnDidChangeModelInfo",
+	"supportsSetProviderOption",
+	"initialProviderOptions",
+	"readonly IInlineCompletionProviderOptionDto[] | undefined",
+	"supportsOnDidChangeProviderOptions",
+	"$emitInlineCompletionsChange",
+	"emitInlineCompletionsChange",
+	"changeHint",
+	"IInlineCompletionChangeHintDto | undefined",
+	"$emitInlineCompletionModelInfoChange",
+	"emitInlineCompletionModelInfoChange",
+	"data",
+	"$emitInlineCompletionProviderOptionsChange",
+	"emitInlineCompletionProviderOptionsChange",
+	"$registerSignatureHelpProvider",
+	"registerSignatureHelpProvider",
+	"ISignatureHelpProviderMetadataDto",
+	"$registerInlayHintsProvider",
+	"registerInlayHintsProvider",
+	"$emitInlayHintsEvent",
+	"emitInlayHintsEvent",
+	"$registerDocumentLinkProvider",
+	"registerDocumentLinkProvider",
+	"$registerDocumentColorProvider",
+	"registerDocumentColorProvider",
+	"$registerFoldingRangeProvider",
+	"registerFoldingRangeProvider",
+	"$emitFoldingRangeEvent",
+	"emitFoldingRangeEvent",
+	"$registerSelectionRangeProvider",
+	"registerSelectionRangeProvider",
+	"$registerCallHierarchyProvider",
+	"registerCallHierarchyProvider",
+	"$registerTypeHierarchyProvider",
+	"registerTypeHierarchyProvider",
+	"$registerDocumentOnDropEditProvider",
+	"registerDocumentOnDropEditProvider",
+	"IDocumentDropEditProviderMetadata",
+	"$resolvePasteFileData",
+	"resolvePasteFileData",
+	"requestId",
+	"dataId",
+	"Promise<VSBuffer>",
+	"$resolveDocumentOnDropFileData",
+	"resolveDocumentOnDropFileData",
+	"$setLanguageConfiguration",
+	"setLanguageConfiguration",
+	"languageId",
+	"configuration",
+	"ILanguageConfigurationDto",
+	"MainThreadCommandsShape",
+	"$registerCommand",
+	"registerCommand",
+	"$unregisterCommand",
+	"unregisterCommand",
+	"$fireCommandActivationEvent",
+	"fireCommandActivationEvent",
+	"$executeCommand",
+	"executeCommand",
+	"args",
+	"unknown[] | SerializableObjectWithBuffers<unknown[]>",
+	"retry",
+	"Promise<unknown | undefined>",
+	"$getCommands",
+	"getCommands",
+	"Promise<string[]>",
+	"MainThreadDiaglogsShape",
+	"$showOpenDialog",
+	"UserInterface.ShowOpenDialog",
+	"options",
+	"MainThreadDialogOpenOptions",
+	"Promise<UriComponents[] | undefined>",
+	"$showSaveDialog",
+	"UserInterface.ShowSaveDialog",
+	"MainThreadDialogSaveOptions",
+	"Promise<UriComponents | undefined>",
+	"MainThreadQuickOpenShape",
+	"$show",
+	"MainThreadQuickOpenShape.show",
+	"instance",
+	"quickInput.IPickOptions<TransferQuickPickItem>",
+	"token",
+	"CancellationToken",
+	"Promise<number | number[] | undefined>",
+	"$setItems",
+	"setItems",
+	"items",
+	"TransferQuickPickItemOrSeparator[]",
+	"$setError",
+	"setError",
+	"error",
+	"Error",
+	"$input",
+	"input",
+	"IInputBoxOptions | undefined",
+	"validateInput",
+	"Promise<string | undefined>",
+	"$createOrUpdate",
+	"createOrUpdate",
+	"params",
+	"TransferQuickInput",
+	"$dispose",
+	"MainThreadQuickOpenShape.dispose",
+	"MainThreadMessageServiceShape",
+	"$showMessage",
+	"showMessage",
+	"severity",
+	"Severity",
+	"MainThreadMessageOptions",
+	"commands",
+	"{ title: string; isCloseAffordance: boolean; handle: number }[]",
+	"Promise<number | undefined>",
+	"MainThreadDecorationsShape",
+	"$registerDecorationProvider",
+	"registerDecorationProvider",
+	"$unregisterDecorationProvider",
+	"unregisterDecorationProvider",
+	"$onDidChange",
+	"onDidChange",
+	"resources",
+	"UriComponents[] | null",
+	"MainThreadTextEditorsShape",
+	"$tryShowTextDocument",
+	"showTextDocument",
+	"resource",
+	"ITextDocumentShowOptions",
+	"$registerTextEditorDecorationType",
+	"registerTextEditorDecorationType",
+	"key",
+	"editorCommon.IDecorationRenderOptions",
+	"$removeTextEditorDecorationType",
+	"removeTextEditorDecorationType",
+	"$tryShowEditor",
+	"tryShowEditor",
+	"position",
+	"EditorGroupColumn",
+	"$tryHideEditor",
+	"tryHideEditor",
+	"$trySetOptions",
+	"trySetOptions",
+	"ITextEditorConfigurationUpdate",
+	"$trySetDecorations",
+	"trySetDecorations",
+	"ranges",
+	"editorCommon.IDecorationOptions[]",
+	"$trySetDecorationsFast",
+	"trySetDecorationsFast",
+	"number[]",
+	"$tryRevealRange",
+	"tryRevealRange",
+	"range",
+	"IRange",
+	"revealType",
+	"TextEditorRevealType",
+	"$trySetSelections",
+	"trySetSelections",
+	"selections",
+	"ISelection[]",
+	"$tryApplyEdits",
+	"tryApplyEdits",
+	"modelVersionId",
+	"edits",
+	"ISingleEditOperation[]",
+	"opts",
+	"IApplyEditsOptions",
+	"Promise<boolean>",
+	"$tryInsertSnippet",
+	"tryInsertSnippet",
+	"template",
+	"readonly IRange[]",
+	"IUndoStopOptions",
+	"$getDiffInformation",
+	"getDiffInformation",
+	"Promise<IChange[]>",
+	"MainThreadBulkEditsShape",
+	"$tryApplyWorkspaceEdit",
+	"tryApplyWorkspaceEdit",
+	"workspaceEditDto",
+	"SerializableObjectWithBuffers<IWorkspaceEditDto>",
+	"undoRedoGroupId",
+	"isRefactoring",
+	"undoStopBefore",
+	"undoStopAfter",
+	"$tryApplyWorkspaceEditSequence",
+	"tryApplyWorkspaceEditSequence",
+	"stepsDto",
+	"SerializableObjectWithBuffers<IWorkspaceEditStepDto[]>",
+	"MainThreadDocumentsShape",
+	"$tryCreateDocument",
+	"tryCreateDocument",
+	"{ language?: string; content?: string; encoding?: string }",
+	"Promise<UriComponents>",
+	"$tryOpenDocument",
+	"tryOpenDocument",
+	"uri",
+	"{ encoding?: string }",
+	"$trySaveDocument",
+	"trySaveDocument",
+	"MainThreadEditorTabsShape",
+	"$moveTab",
+	"moveTab",
+	"tabId",
+	"index",
+	"viewColumn",
+	"preserveFocus",
+	"$closeTab",
+	"closeTab",
+	"tabIds",
+	"$closeGroup",
+	"closeGroup",
+	"groupIds",
+	"preservceFocus",
+	"MainThreadWorkspaceShape",
+	"$getWorkspaceFolderLocations",
+	"getWorkspaceFolderLocations",
+	"$startFileSearch",
+	"findFiles",
+	"includeFolder",
+	"UriComponents | null",
+	"IFileQueryBuilderOptions",
+	"Promise<UriComponents[] | null>",
+	"$startTextSearch",
+	"findTextInFiles",
+	"query",
+	"search.IPatternInfo",
+	"folder",
+	"ITextQueryBuilderOptions",
+	"Promise<ITextSearchComplete | null>",
+	"$checkExists",
+	"checkExists",
+	"folders",
+	"readonly UriComponents[]",
+	"includes",
+	"$save",
+	"Workspace.Save",
+	"{ saveAs: boolean }",
+	"$saveAll",
+	"saveAll",
+	"includeUntitled",
+	"$updateWorkspaceFolders",
+	"extensionName",
+	"deleteCount",
+	"workspaceFoldersToAdd",
+	"{ uri: UriComponents; name?: string }[]",
+	"$resolveProxy",
+	"resolveProxy",
+	"url",
+	"$lookupAuthorization",
+	"lookupAuthorization",
+	"authInfo",
+	"AuthInfo",
+	"Promise<Credentials | undefined>",
+	"$lookupKerberosAuthorization",
+	"lookupKerberosAuthorization",
+	"$loadCertificates",
+	"loadCertificates",
+	"$requestResourceTrust",
+	"Workspace.RequestResourceTrust",
+	"ResourceTrustRequestOptionsDto",
+	"Promise<boolean | undefined>",
+	"$requestWorkspaceTrust",
+	"requestWorkspaceTrust",
+	"WorkspaceTrustRequestOptions",
+	"$isResourceTrusted",
+	"Workspace.IsResourceTrusted",
+	"$registerEditSessionIdentityProvider",
+	"registerEditSessionIdentityProvider",
+	"scheme",
+	"$unregisterEditSessionIdentityProvider",
+	"unregisterEditSessionIdentityProvider",
+	"$registerCanonicalUriProvider",
+	"registerCanonicalUriProvider",
+	"$unregisterCanonicalUriProvider",
+	"unregisterCanonicalUriProvider",
+	"$resolveDecoding",
+	"resolveDecoding",
+	"Promise<{ preferredEncoding: string; guessEncoding: boolean; candidateGuessEncodings: string[] }>",
+	"$validateDetectedEncoding",
+	"validateDetectedEncoding",
+	"detectedEncoding",
+	"Promise<string>",
+	"$resolveEncoding",
+	"resolveEncoding",
+	"Promise<{ encoding: string; addBOM: boolean }>",
+	"MainThreadDebugServiceShape",
+	"$registerDebugTypes",
+	"registerDebugTypes",
+	"debugTypes",
+	"$sessionCached",
+	"sessionCached",
+	"sessionID",
+	"$acceptDAMessage",
+	"acceptDAMessage",
+	"DebugProtocol.ProtocolMessage",
+	"$acceptDAError",
+	"acceptDAError",
+	"name",
+	"stack",
+	"$acceptDAExit",
+	"acceptDAExit",
+	"code",
+	"signal",
+	"$registerDebugConfigurationProvider",
+	"registerDebugConfigurationProvider",
+	"triggerKind",
+	"DebugConfigurationProviderTriggerKind",
+	"hasProvideMethod",
+	"hasResolveMethod",
+	"hasResolve2Method",
+	"$registerDebugAdapterDescriptorFactory",
+	"registerDebugAdapterDescriptorFactory",
+	"$unregisterDebugConfigurationProvider",
+	"unregisterDebugConfigurationProvider",
+	"$unregisterDebugAdapterDescriptorFactory",
+	"unregisterDebugAdapterDescriptorFactory",
+	"$startDebugging",
+	"startDebugging",
+	"nameOrConfig",
+	"string | IDebugConfiguration",
+	"IStartDebuggingOptions",
+	"$stopDebugging",
+	"stopDebugging",
+	"sessionId",
+	"DebugSessionUUID | undefined",
+	"$setDebugSessionName",
+	"setDebugSessionName",
+	"DebugSessionUUID",
+	"$customDebugAdapterRequest",
+	"customDebugAdapterRequest",
+	"command",
+	"Promise<any>",
+	"$getDebugProtocolBreakpoint",
+	"getDebugProtocolBreakpoint",
+	"breakpoinId",
+	"Promise<DebugProtocol.Breakpoint | undefined>",
+	"$appendDebugConsole",
+	"appendDebugConsole",
+	"$registerBreakpoints",
+	"registerBreakpoints",
+	"breakpoints",
+	"Array<ISourceMultiBreakpointDto | IFunctionBreakpointDto | IDataBreakpointDto>",
+	"$unregisterBreakpoints",
+	"unregisterBreakpoints",
+	"breakpointIds",
+	"functionBreakpointIds",
+	"dataBreakpointIds",
+	"$registerDebugVisualizer",
+	"registerDebugVisualizer",
+	"$unregisterDebugVisualizer",
+	"unregisterDebugVisualizer",
+	"$registerDebugVisualizerTree",
+	"registerDebugVisualizerTree",
+	"treeId",
+	"canEdit",
+	"$unregisterDebugVisualizerTree",
+	"unregisterDebugVisualizerTree",
+	"MainThreadTestingShape",
+	"$registerTestController",
+	"registerTestController",
+	"controllerId",
+	"capability",
+	"TestControllerCapability",
+	"$updateController",
+	"updateController",
+	"patch",
+	"ITestControllerPatch",
+	"$unregisterTestController",
+	"unregisterTestController",
+	"$subscribeToDiffs",
+	"subscribeToDiffs",
+	"$unsubscribeFromDiffs",
+	"unsubscribeFromDiffs",
+	"$publishDiff",
+	"publishDiff",
+	"diff",
+	"TestsDiffOp.Serialized[]",
+	"$getCoverageDetails",
+	"getCoverageDetails",
+	"resultId",
+	"taskIndex",
+	"Promise<CoverageDetails.Serialized[]>",
+	"$publishTestRunProfile",
+	"publishTestRunProfile",
+	"config",
+	"ITestRunProfile",
+	"$updateTestRunConfig",
+	"updateTestRunConfig",
+	"configId",
+	"update",
+	"Partial<ITestRunProfile>",
+	"$removeTestProfile",
+	"removeTestProfile",
+	"$applyTestRunUpdates",
+	"applyTestRunUpdates",
+	"runId",
+	"updates",
+	"SerializableObjectWithBuffers<TestRunUpdate[]>",
+	"$runTests",
+	"runTests",
+	"req",
+	"ResolvedTestRunRequest",
+	"$addTestsToRun",
+	"addTestsToRun",
+	"tests",
+	"ITestItem.Serialized[]",
+	"$updateTestStateInRun",
+	"updateTestStateInRun",
+	"taskId",
+	"testId",
+	"state",
+	"TestResultState",
+	"duration",
+	"$appendTestMessagesInRun",
+	"appendTestMessagesInRun",
+	"messages",
+	"ITestMessage.Serialized[]",
+	"$appendOutputToRun",
+	"appendOutputToRun",
+	"output",
+	"VSBuffer",
+	"location",
+	"ILocationDto",
+	"$appendCoverage",
+	"appendCoverage",
+	"coverage",
+	"IFileCoverage.Serialized",
+	"$startedTestRunTask",
+	"startedTestRunTask",
+	"task",
+	"ITestRunTask",
+	"$finishedTestRunTask",
+	"finishedTestRunTask",
+	"$startedExtensionTestRun",
+	"startedExtensionTestRun",
+	"ExtensionRunTestsRequest",
+	"$finishedExtensionTestRun",
+	"finishedExtensionTestRun",
+	"$markTestRetired",
+	"markTestRetired",
+	"testIds",
+	"string[] | undefined",
+	"MainThreadTaskShape",
+	"$createTaskId",
+	"createTaskId",
+	"tasks.ITaskDTO",
+	"$registerTaskProvider",
+	"registerTaskProvider",
+	"$unregisterTaskProvider",
+	"unregisterTaskProvider",
+	"$fetchTasks",
+	"fetchTasks",
+	"filter",
+	"tasks.ITaskFilterDTO",
+	"Promise<tasks.ITaskDTO[]>",
+	"$getTaskExecution",
+	"getTaskExecution",
+	"tasks.ITaskHandleDTO | tasks.ITaskDTO",
+	"Promise<tasks.ITaskExecutionDTO>",
+	"$executeTask",
+	"executeTask",
+	"$terminateTask",
+	"terminateTask",
+	"$registerTaskSystem",
+	"registerTaskSystem",
+	"info",
+	"tasks.ITaskSystemInfoDTO",
+	"$customExecutionComplete",
+	"customExecutionComplete",
+	"result",
+	"$registerSupportedExecutions",
+	"registerSupportedExecutions",
+	"custom",
+	"shell",
+	"process",
+	"MainThreadTerminalServiceShape",
+	"$createTerminal",
+	"$terminal:create",
+	"extHostTerminalId",
+	"TerminalLaunchConfig",
+	"$terminal:dispose",
+	"ExtHostTerminalIdentifier",
+	"$hide",
+	"Terminal.Hide",
+	"$sendText",
+	"$terminal:sendText",
+	"text",
+	"shouldExecute",
+	"Terminal.Show",
+	"$registerProcessSupport",
+	"registerProcessSupport",
+	"isSupported",
+	"$registerProfileProvider",
+	"Terminal.RegisterProfileProvider",
+	"extensionIdentifier",
+	"$unregisterProfileProvider",
+	"Terminal.UnregisterProfileProvider",
+	"$registerCompletionProvider",
+	"registerCompletionProvider",
+	"$unregisterCompletionProvider",
+	"unregisterCompletionProvider",
+	"$registerQuickFixProvider",
+	"registerQuickFixProvider",
+	"$unregisterQuickFixProvider",
+	"unregisterQuickFixProvider",
+	"$setEnvironmentVariableCollection",
+	"$terminal:setEnvironmentVariableCollection",
+	"persistent",
+	"collection",
+	"ISerializableEnvironmentVariableCollection | undefined",
+	"descriptionMap",
+	"ISerializableEnvironmentDescriptionMap",
+	"$startSendingDataEvents",
+	"startSendingDataEvents",
+	"$stopSendingDataEvents",
+	"stopSendingDataEvents",
+	"$startSendingCommandEvents",
+	"startSendingCommandEvents",
+	"$stopSendingCommandEvents",
+	"stopSendingCommandEvents",
+	"$startLinkProvider",
+	"startLinkProvider",
+	"$stopLinkProvider",
+	"stopLinkProvider",
+	"$sendProcessData",
+	"sendProcessData",
+	"terminalId",
+	"$sendProcessReady",
+	"sendProcessReady",
+	"pid",
+	"cwd",
+	"windowsPty",
+	"IProcessReadyWindowsPty | undefined",
+	"$sendProcessProperty",
+	"sendProcessProperty",
+	"property",
+	"IProcessProperty<any>",
+	"$sendProcessExit",
+	"sendProcessExit",
+	"exitCode",
+	"MainThreadWebviewPanelsShape",
+	"$createWebviewPanel",
+	"$webview:create",
+	"extension",
+	"WebviewExtensionDescription",
+	"WebviewHandle",
+	"viewType",
+	"initData",
+	"IWebviewInitData",
+	"showOptions",
+	"WebviewPanelShowOptions",
+	"$disposeWebview",
+	"webview.dispose",
+	"$reveal",
+	"webview.reveal",
+	"$setTitle",
+	"webview.setTitle",
+	"$setIconPath",
+	"webview.setIconPath",
+	"IWebviewIconPath | undefined",
+	"$registerSerializer",
+	"registerSerializer",
+	"{ serializeBuffersForPostMessage: boolean }",
+	"$unregisterSerializer",
+	"unregisterSerializer",
+	"MainThreadWebviewsShape",
+	"$setHtml",
+	"webview.setHtml",
+	"$setOptions",
+	"webview.setOptions",
+	"IWebviewContentOptions",
+	"$postMessage",
+	"webview.postMessage",
+	"buffers",
+	"VSBuffer[]",
+	"MainThreadWebviewViewsShape",
+	"$registerWebviewViewProvider",
+	"webview.registerView",
+	"{ retainContextWhenHidden?: boolean; serializeBuffersForPostMessage: boolean }",
+	"$unregisterWebviewViewProvider",
+	"webview.unregisterView",
+	"$setWebviewViewTitle",
+	"webview.setViewTitle",
+	"$setWebviewViewDescription",
+	"webview.setViewDescription",
+	"$setWebviewViewBadge",
+	"webview.setViewBadge",
+	"badge",
+	"IViewBadge | undefined",
+	"webview.show",
+	"MainThreadCustomEditorsShape",
+	"$onDidChangeCustomTextEditorSelection",
+	"onDidChangeCustomTextEditorSelection",
+	"selection",
+	"ISelection | undefined",
+	"$onDidChangeCustomEditorOutline",
+	"onDidChangeCustomEditorOutline",
+	"version",
+	"symbols",
+	"ICustomEditorOutlineSymbol[] | undefined",
+	"activeSymbol",
+	"$registerTextEditorProvider",
+	"registerTextEditorProvider",
+	"IWebviewPanelOptions",
+	"capabilities",
+	"CustomEditorProviderCapabilities",
+	"serializeBuffersForPostMessage",
+	"$registerCustomEditorProvider",
+	"registerCustomEditorProvider",
+	"supportsMultipleEditorsPerDocument",
+	"$unregisterEditorProvider",
+	"unregisterEditorProvider",
+	"$onDidEdit",
+	"onDidEdit",
+	"editId",
+	"$onContentChange",
+	"onContentChange",
+];
+
+type SkyBridgeMethodRowValues = readonly [
+	Shape: number,
+	Method: number,
+	Wire: number,
+	Owner: number,
+	RawRelay: 0 | 1,
+	MountainForward: 0 | 1,
+	Guard: readonly [Condition: number, YieldTo: number] | null,
+	Origin: number,
+	Register: 0 | 1,
+	Event: 0 | 1,
+	Parameters: readonly (readonly [Name: number, Type: number, Optional: 0 | 1, Rest: 0 | 1])[],
+	ReturnType: number,
+];
+
+const SkyBridgeMethodRowValues: readonly SkyBridgeMethodRowValues[] = [
+	[1, 2, 3, 4, 1, 0, [5, 6], 7, 0, 0, [[8, 9, 0, 0], [10, 11, 0, 0]], 12],
+	[1, 13, 14, 4, 1, 0, [5, 6], 7, 0, 0, [[8, 9, 0, 0]], 12],
+	[15, 16, 17, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [20, 21, 0, 0], [22, 9, 0, 0], [23, 9, 0, 0], [24, 25, 0, 0], [26, 27, 0, 0], [28, 29, 0, 0]], 30],
+	[15, 31, 32, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 19, 0, 0], [33, 34, 0, 0]], 30],
+	[15, 35, 36, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 19, 0, 0]], 30],
+	[15, 37, 38, 4, 1, 0, [5, 6], 7, 1, 0, [[39, 19, 0, 0], [40, 41, 0, 0], [42, 43, 0, 0]], 30],
+	[15, 44, 45, 4, 1, 0, [5, 6], 7, 0, 0, [[39, 19, 0, 0], [18, 19, 0, 0], [33, 46, 0, 0]], 30],
+	[15, 47, 48, 4, 1, 0, [5, 6], 7, 0, 0, [[39, 19, 0, 0], [18, 19, 0, 0], [23, 9, 0, 0]], 30],
+	[15, 49, 50, 4, 1, 0, [5, 6], 7, 0, 0, [[39, 19, 0, 0], [18, 19, 0, 0]], 30],
+	[15, 51, 52, 4, 1, 0, [5, 6], 7, 0, 0, [[39, 19, 0, 0], [42, 43, 0, 0]], 30],
+	[15, 53, 54, 4, 1, 0, [5, 6], 7, 0, 0, [[39, 19, 0, 0], [55, 9, 0, 0]], 30],
+	[15, 56, 57, 4, 1, 0, [5, 6], 7, 0, 0, [[39, 19, 0, 0], [58, 9, 0, 0]], 30],
+	[15, 59, 60, 4, 1, 0, [5, 6], 7, 0, 0, [[39, 19, 0, 0], [61, 62, 0, 0]], 30],
+	[15, 63, 64, 4, 1, 0, [5, 6], 7, 0, 0, [[39, 19, 0, 0], [65, 62, 0, 0]], 30],
+	[15, 66, 67, 4, 1, 0, [5, 6], 7, 0, 0, [[39, 19, 0, 0], [68, 69, 0, 0], [70, 71, 0, 0]], 30],
+	[15, 72, 73, 4, 1, 0, [5, 6], 7, 0, 0, [[39, 19, 0, 0], [61, 62, 0, 0]], 30],
+	[15, 74, 75, 4, 1, 0, [5, 6], 7, 0, 1, [[39, 19, 0, 0], [76, 77, 1, 0], [78, 77, 1, 0], [79, 77, 1, 0]], 30],
+	[15, 80, 81, 4, 1, 0, [5, 6], 7, 0, 1, [[39, 19, 0, 0], [82, 83, 0, 0]], 30],
+	[15, 84, 85, 4, 1, 0, [5, 6], 7, 0, 1, [[39, 19, 0, 0], [40, 86, 0, 0]], 30],
+	[87, 88, 89, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 19, 0, 0]], 12],
+	[87, 90, 91, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0], [23, 9, 0, 0]], 12],
+	[87, 94, 95, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0]], 12],
+	[87, 96, 97, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0], [98, 21, 0, 0]], 12],
+	[87, 99, 100, 4, 1, 0, [5, 6], 7, 0, 0, [[98, 19, 0, 0], [101, 102, 1, 0]], 12],
+	[87, 103, 104, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0]], 12],
+	[87, 105, 106, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0]], 12],
+	[87, 107, 108, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0]], 12],
+	[87, 109, 110, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0]], 12],
+	[87, 111, 112, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0]], 12],
+	[87, 113, 114, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0]], 12],
+	[87, 115, 116, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0], [98, 21, 0, 0]], 12],
+	[87, 117, 118, 4, 1, 0, [5, 6], 7, 0, 0, [[98, 19, 0, 0], [101, 102, 1, 0]], 12],
+	[87, 119, 120, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0]], 12],
+	[87, 121, 122, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0]], 12],
+	[87, 123, 124, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0]], 12],
+	[87, 125, 126, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0]], 12],
+	[87, 127, 128, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0], [129, 130, 0, 0], [131, 9, 0, 0], [132, 9, 0, 0], [133, 62, 0, 0]], 12],
+	[87, 134, 135, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0], [129, 136, 0, 0]], 12],
+	[87, 137, 138, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0], [139, 140, 0, 0], [131, 9, 0, 0]], 12],
+	[87, 141, 142, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0], [139, 140, 0, 0], [131, 9, 0, 0], [143, 62, 0, 0]], 12],
+	[87, 144, 145, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0], [146, 86, 0, 0], [139, 140, 0, 0]], 12],
+	[87, 147, 148, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [133, 62, 0, 0]], 12],
+	[87, 149, 150, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0], [151, 62, 0, 0]], 12],
+	[87, 152, 153, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0]], 12],
+	[87, 154, 155, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0], [156, 157, 0, 0], [98, 21, 0, 0]], 12],
+	[87, 158, 159, 4, 1, 0, [5, 6], 7, 0, 0, [[98, 19, 0, 0]], 12],
+	[87, 160, 161, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0], [156, 157, 0, 0], [98, 21, 0, 0]], 12],
+	[87, 162, 163, 4, 1, 0, [5, 6], 7, 0, 0, [[98, 19, 0, 0]], 12],
+	[87, 164, 165, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0], [166, 86, 0, 0], [167, 62, 0, 0], [139, 140, 0, 0]], 12],
+	[87, 168, 169, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0], [170, 62, 0, 0], [139, 9, 0, 0], [171, 9, 0, 0], [172, 173, 0, 0], [174, 86, 0, 0], [131, 173, 0, 0], [175, 21, 0, 0], [176, 86, 0, 0], [177, 62, 0, 0], [178, 62, 0, 0], [179, 180, 0, 0], [181, 62, 0, 0], [182, 62, 0, 0], [183, 184, 0, 0], [185, 62, 0, 0]], 12],
+	[87, 186, 187, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 19, 0, 0], [188, 189, 0, 0]], 12],
+	[87, 190, 191, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 19, 0, 0], [192, 180, 0, 0]], 12],
+	[87, 193, 194, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 19, 0, 0], [192, 184, 0, 0]], 12],
+	[87, 195, 196, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0], [129, 197, 0, 0]], 12],
+	[87, 198, 199, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0], [133, 62, 0, 0], [98, 21, 0, 0], [131, 173, 0, 0]], 12],
+	[87, 200, 201, 4, 1, 0, [5, 6], 7, 0, 0, [[98, 19, 0, 0]], 12],
+	[87, 202, 203, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0], [133, 62, 0, 0]], 12],
+	[87, 204, 205, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0]], 12],
+	[87, 206, 207, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0], [139, 140, 0, 0], [98, 21, 0, 0]], 12],
+	[87, 208, 209, 4, 1, 0, [5, 6], 7, 0, 0, [[98, 19, 0, 0], [101, 102, 1, 0]], 12],
+	[87, 210, 211, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0]], 12],
+	[87, 212, 213, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0]], 12],
+	[87, 214, 215, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0]], 12],
+	[87, 216, 217, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [92, 93, 0, 0], [129, 218, 1, 0]], 12],
+	[87, 219, 220, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 19, 0, 0], [221, 19, 0, 0], [222, 9, 0, 0]], 223],
+	[87, 224, 225, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 19, 0, 0], [221, 19, 0, 0], [222, 9, 0, 0]], 223],
+	[87, 226, 227, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 19, 0, 0], [228, 9, 0, 0], [229, 230, 0, 0]], 12],
+	[231, 232, 233, 4, 1, 0, [5, 6], 7, 1, 0, [[22, 9, 0, 0]], 12],
+	[231, 234, 235, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 9, 0, 0]], 12],
+	[231, 236, 237, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 9, 0, 0]], 12],
+	[231, 238, 239, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 9, 0, 0], [240, 241, 0, 0], [242, 62, 0, 0]], 243],
+	[231, 244, 245, 4, 1, 0, [5, 6], 7, 0, 0, [], 246],
+	[247, 248, 249, 4, 1, 0, [5, 6], 7, 0, 0, [[250, 251, 1, 0]], 252],
+	[247, 253, 254, 4, 1, 0, [5, 6], 7, 0, 0, [[250, 255, 1, 0]], 256],
+	[257, 258, 259, 4, 1, 0, [5, 6], 7, 0, 0, [[260, 19, 0, 0], [250, 261, 0, 0], [262, 263, 0, 0]], 264],
+	[257, 265, 266, 4, 1, 0, [5, 6], 7, 0, 0, [[260, 19, 0, 0], [267, 268, 0, 0]], 30],
+	[257, 269, 270, 4, 1, 0, [5, 6], 7, 0, 0, [[260, 19, 0, 0], [271, 272, 0, 0]], 30],
+	[257, 273, 274, 4, 1, 0, [5, 6], 7, 0, 0, [[250, 275, 0, 0], [276, 62, 0, 0], [262, 263, 0, 0]], 277],
+	[257, 278, 279, 4, 1, 0, [5, 6], 7, 0, 0, [[280, 281, 0, 0]], 30],
+	[257, 282, 283, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 19, 0, 0]], 30],
+	[284, 285, 286, 4, 1, 0, [5, 6], 7, 0, 0, [[287, 288, 0, 0], [68, 9, 0, 0], [250, 289, 0, 0], [290, 291, 0, 0]], 292],
+	[293, 294, 295, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [23, 9, 0, 0]], 12],
+	[293, 296, 297, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 19, 0, 0]], 12],
+	[293, 298, 299, 4, 1, 0, [5, 6], 7, 0, 1, [[18, 19, 0, 0], [300, 301, 0, 0]], 12],
+	[302, 303, 304, 4, 1, 0, [5, 6], 7, 0, 0, [[305, 29, 0, 0], [250, 306, 0, 0]], 277],
+	[302, 307, 308, 4, 1, 0, [5, 6], 7, 1, 0, [[139, 140, 0, 0], [309, 9, 0, 0], [250, 310, 0, 0]], 12],
+	[302, 311, 312, 4, 1, 0, [5, 6], 7, 0, 0, [[309, 9, 0, 0]], 12],
+	[302, 313, 314, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 9, 0, 0], [315, 316, 0, 0]], 30],
+	[302, 317, 318, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 9, 0, 0]], 30],
+	[302, 319, 320, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 9, 0, 0], [250, 321, 0, 0]], 30],
+	[302, 322, 323, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 9, 0, 0], [309, 9, 0, 0], [324, 325, 0, 0]], 30],
+	[302, 326, 327, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 9, 0, 0], [309, 9, 0, 0], [324, 328, 0, 0]], 30],
+	[302, 329, 330, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 9, 0, 0], [331, 332, 0, 0], [333, 334, 0, 0]], 30],
+	[302, 335, 336, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 9, 0, 0], [337, 338, 0, 0]], 30],
+	[302, 339, 340, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 9, 0, 0], [341, 19, 0, 0], [342, 343, 0, 0], [344, 345, 0, 0]], 346],
+	[302, 347, 348, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 9, 0, 0], [341, 19, 0, 0], [349, 9, 0, 0], [337, 350, 0, 0], [344, 351, 0, 0]], 346],
+	[302, 352, 353, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 9, 0, 0]], 354],
+	[355, 356, 357, 4, 1, 0, [5, 6], 7, 0, 0, [[358, 359, 0, 0], [360, 19, 1, 0], [361, 62, 1, 0], [362, 62, 1, 0], [363, 62, 1, 0]], 346],
+	[355, 364, 365, 4, 1, 0, [5, 6], 7, 0, 0, [[366, 367, 0, 0]], 346],
+	[368, 369, 370, 4, 1, 0, [5, 6], 7, 0, 0, [[250, 371, 1, 0]], 372],
+	[368, 373, 374, 4, 1, 0, [5, 6], 7, 0, 0, [[375, 29, 0, 0], [250, 376, 1, 0]], 372],
+	[368, 377, 378, 4, 1, 0, [5, 6], 7, 0, 0, [[375, 29, 0, 0]], 346],
+	[379, 380, 381, 4, 1, 0, [5, 6], 7, 0, 0, [[382, 9, 0, 0], [383, 19, 0, 0], [384, 316, 0, 0], [385, 62, 1, 0]], 12],
+	[379, 386, 387, 4, 1, 0, [5, 6], 7, 0, 0, [[388, 86, 0, 0], [385, 62, 1, 0]], 346],
+	[379, 389, 390, 4, 1, 0, [5, 6], 7, 0, 0, [[391, 328, 0, 0], [392, 62, 1, 0]], 346],
+	[393, 394, 395, 4, 1, 0, [5, 6], 7, 0, 0, [], 12],
+	[393, 396, 397, 4, 1, 0, [5, 6], 7, 0, 0, [[398, 399, 0, 0], [250, 400, 0, 0], [262, 263, 0, 0]], 401],
+	[393, 402, 403, 4, 1, 0, [5, 6], 7, 0, 0, [[404, 405, 0, 0], [406, 399, 0, 0], [250, 407, 0, 0], [221, 19, 0, 0], [262, 263, 0, 0]], 408],
+	[393, 409, 410, 4, 1, 0, [5, 6], 7, 0, 0, [[411, 412, 0, 0], [413, 86, 0, 0], [262, 263, 0, 0]], 346],
+	[393, 414, 415, 4, 1, 0, [5, 6], 7, 0, 0, [[375, 29, 0, 0], [250, 416, 0, 0]], 256],
+	[393, 417, 418, 4, 1, 0, [5, 6], 7, 0, 0, [[419, 62, 1, 0]], 346],
+	[393, 420, 420, 4, 1, 0, [5, 6], 7, 0, 0, [[421, 9, 0, 0], [383, 19, 0, 0], [422, 19, 0, 0], [423, 424, 0, 0]], 30],
+	[393, 425, 426, 4, 1, 0, [5, 6], 7, 0, 0, [[427, 9, 0, 0]], 277],
+	[393, 428, 429, 4, 1, 0, [5, 6], 7, 0, 0, [[430, 431, 0, 0]], 432],
+	[393, 433, 434, 4, 1, 0, [5, 6], 7, 0, 0, [[427, 9, 0, 0]], 277],
+	[393, 435, 436, 4, 1, 0, [5, 6], 7, 0, 0, [], 246],
+	[393, 437, 438, 4, 1, 0, [5, 6], 7, 0, 0, [[250, 439, 0, 0]], 440],
+	[393, 441, 442, 4, 1, 0, [5, 6], 7, 0, 0, [[250, 443, 1, 0]], 440],
+	[393, 444, 445, 4, 1, 0, [5, 6], 7, 0, 0, [[305, 29, 0, 0]], 346],
+	[393, 446, 447, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [448, 9, 0, 0]], 12],
+	[393, 449, 450, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 19, 0, 0]], 12],
+	[393, 451, 452, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [448, 9, 0, 0]], 12],
+	[393, 453, 454, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 19, 0, 0]], 12],
+	[393, 455, 456, 4, 1, 0, [5, 6], 7, 0, 0, [[305, 25, 0, 0], [250, 376, 1, 0]], 457],
+	[393, 458, 459, 4, 1, 0, [5, 6], 7, 0, 0, [[305, 25, 0, 0], [460, 9, 0, 0], [250, 376, 1, 0]], 461],
+	[393, 462, 463, 4, 1, 0, [5, 6], 7, 0, 0, [[305, 25, 0, 0], [250, 376, 1, 0]], 464],
+	[465, 466, 467, 4, 1, 0, [5, 6], 7, 1, 0, [[468, 86, 0, 0]], 12],
+	[465, 469, 470, 4, 1, 0, [5, 6], 7, 0, 0, [[471, 9, 0, 0]], 12],
+	[465, 472, 473, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 19, 0, 0], [68, 474, 0, 0]], 12],
+	[465, 475, 476, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 19, 0, 0], [477, 9, 0, 0], [68, 9, 0, 0], [478, 173, 0, 0]], 12],
+	[465, 479, 480, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 19, 0, 0], [481, 21, 0, 0], [482, 173, 0, 0]], 12],
+	[465, 483, 484, 4, 1, 0, [5, 6], 7, 1, 0, [[70, 9, 0, 0], [485, 486, 0, 0], [487, 62, 0, 0], [488, 62, 0, 0], [489, 62, 0, 0], [18, 19, 0, 0], [139, 9, 0, 0]], 30],
+	[465, 490, 491, 4, 1, 0, [5, 6], 7, 1, 0, [[70, 9, 0, 0], [18, 19, 0, 0]], 30],
+	[465, 492, 493, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 19, 0, 0]], 12],
+	[465, 494, 495, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 19, 0, 0]], 12],
+	[465, 496, 497, 4, 1, 0, [5, 6], 7, 0, 0, [[406, 25, 0, 0], [498, 499, 0, 0], [250, 500, 0, 0]], 346],
+	[465, 501, 502, 4, 1, 0, [5, 6], 7, 0, 0, [[503, 504, 0, 0]], 30],
+	[465, 505, 506, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 507, 0, 0], [477, 9, 0, 0]], 12],
+	[465, 508, 509, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 507, 0, 0], [510, 9, 0, 0], [240, 102, 0, 0]], 511],
+	[465, 512, 513, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 507, 0, 0], [514, 9, 0, 0]], 515],
+	[465, 516, 517, 4, 1, 0, [5, 6], 7, 0, 0, [[55, 9, 0, 0]], 12],
+	[465, 518, 519, 4, 1, 0, [5, 6], 7, 1, 0, [[520, 521, 0, 0]], 30],
+	[465, 522, 523, 4, 1, 0, [5, 6], 7, 0, 0, [[524, 86, 0, 0], [525, 86, 0, 0], [526, 86, 0, 0]], 30],
+	[465, 527, 528, 4, 1, 0, [5, 6], 7, 1, 0, [[139, 9, 0, 0], [22, 9, 0, 0]], 12],
+	[465, 529, 530, 4, 1, 0, [5, 6], 7, 0, 0, [[139, 9, 0, 0], [22, 9, 0, 0]], 12],
+	[465, 531, 532, 4, 1, 0, [5, 6], 7, 1, 0, [[533, 9, 0, 0], [534, 62, 0, 0]], 12],
+	[465, 535, 536, 4, 1, 0, [5, 6], 7, 0, 0, [[533, 9, 0, 0]], 12],
+	[537, 538, 539, 4, 1, 0, [5, 6], 7, 1, 0, [[540, 9, 0, 0], [23, 9, 0, 0], [541, 542, 0, 0]], 12],
+	[537, 543, 544, 4, 1, 0, [5, 6], 7, 0, 0, [[540, 9, 0, 0], [545, 546, 0, 0]], 12],
+	[537, 547, 548, 4, 1, 0, [5, 6], 7, 0, 0, [[540, 9, 0, 0]], 12],
+	[537, 549, 550, 4, 1, 0, [5, 6], 7, 0, 0, [], 12],
+	[537, 551, 552, 4, 1, 0, [5, 6], 7, 0, 0, [], 12],
+	[537, 553, 554, 4, 1, 0, [5, 6], 7, 0, 0, [[540, 9, 0, 0], [555, 556, 0, 0]], 12],
+	[537, 557, 558, 4, 1, 0, [5, 6], 7, 0, 0, [[559, 9, 0, 0], [560, 19, 0, 0], [375, 29, 0, 0], [262, 263, 0, 0]], 561],
+	[537, 562, 563, 4, 1, 0, [5, 6], 7, 0, 0, [[564, 565, 0, 0]], 12],
+	[537, 566, 567, 4, 1, 0, [5, 6], 7, 0, 0, [[540, 9, 0, 0], [568, 19, 0, 0], [569, 570, 0, 0]], 12],
+	[537, 571, 572, 4, 1, 0, [5, 6], 7, 0, 0, [[540, 9, 0, 0], [568, 19, 0, 0]], 12],
+	[537, 573, 574, 4, 1, 0, [5, 6], 7, 0, 0, [[540, 9, 0, 0], [575, 9, 0, 0], [576, 577, 0, 0]], 12],
+	[537, 578, 579, 4, 1, 0, [5, 6], 7, 0, 0, [[580, 581, 0, 0], [262, 263, 0, 0]], 461],
+	[537, 582, 583, 4, 1, 0, [5, 6], 7, 0, 0, [[540, 9, 0, 0], [575, 9, 0, 0], [584, 585, 0, 0]], 12],
+	[537, 586, 587, 4, 1, 0, [5, 6], 7, 0, 0, [[575, 9, 0, 0], [588, 9, 0, 0], [589, 9, 0, 0], [590, 591, 0, 0], [592, 19, 1, 0]], 12],
+	[537, 593, 594, 4, 1, 0, [5, 6], 7, 0, 0, [[575, 9, 0, 0], [588, 9, 0, 0], [589, 9, 0, 0], [595, 596, 0, 0]], 12],
+	[537, 597, 598, 4, 1, 0, [5, 6], 7, 0, 0, [[575, 9, 0, 0], [588, 9, 0, 0], [599, 600, 0, 0], [601, 602, 1, 0], [589, 9, 1, 0]], 12],
+	[537, 603, 604, 4, 1, 0, [5, 6], 7, 0, 0, [[575, 9, 0, 0], [588, 9, 0, 0], [605, 606, 0, 0]], 12],
+	[537, 607, 608, 4, 1, 0, [5, 6], 7, 0, 0, [[575, 9, 0, 0], [609, 610, 0, 0]], 12],
+	[537, 611, 612, 4, 1, 0, [5, 6], 7, 0, 0, [[575, 9, 0, 0], [588, 9, 0, 0]], 12],
+	[537, 613, 614, 4, 1, 0, [5, 6], 7, 0, 0, [[580, 615, 0, 0]], 12],
+	[537, 616, 617, 4, 1, 0, [5, 6], 7, 0, 0, [[575, 9, 0, 0]], 12],
+	[537, 618, 619, 4, 1, 0, [5, 6], 7, 0, 0, [[620, 621, 0, 0]], 12],
+	[622, 623, 624, 4, 1, 0, [5, 6], 7, 0, 0, [[609, 625, 0, 0]], 461],
+	[622, 626, 627, 4, 1, 0, [5, 6], 7, 1, 0, [[18, 19, 0, 0], [70, 9, 0, 0]], 30],
+	[622, 628, 629, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 19, 0, 0]], 30],
+	[622, 630, 631, 4, 1, 0, [5, 6], 7, 0, 0, [[632, 633, 1, 0]], 634],
+	[622, 635, 636, 4, 1, 0, [5, 6], 7, 0, 0, [[55, 637, 0, 0]], 638],
+	[622, 639, 640, 4, 1, 0, [5, 6], 7, 0, 0, [[609, 637, 0, 0]], 638],
+	[622, 641, 642, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 9, 0, 0]], 30],
+	[622, 643, 644, 4, 1, 0, [5, 6], 7, 1, 0, [[448, 9, 0, 0], [645, 646, 0, 0]], 12],
+	[622, 647, 648, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 9, 0, 0], [649, 19, 1, 0]], 30],
+	[622, 650, 651, 4, 1, 0, [5, 6], 7, 1, 0, [[652, 62, 1, 0], [653, 62, 1, 0], [654, 62, 1, 0]], 30],
+	[655, 656, 657, 4, 1, 0, [5, 6], 7, 0, 0, [[658, 9, 0, 0], [564, 659, 0, 0]], 30],
+	[655, 282, 660, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 661, 0, 0]], 12],
+	[655, 662, 663, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 661, 0, 0]], 12],
+	[655, 664, 665, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 661, 0, 0], [666, 9, 0, 0], [667, 62, 0, 0]], 12],
+	[655, 258, 668, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 661, 0, 0], [385, 62, 0, 0]], 12],
+	[655, 669, 670, 4, 1, 0, [5, 6], 7, 1, 0, [[671, 62, 0, 0]], 12],
+	[655, 672, 673, 4, 1, 0, [5, 6], 7, 1, 0, [[22, 9, 0, 0], [674, 9, 0, 0]], 12],
+	[655, 675, 676, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 9, 0, 0]], 12],
+	[655, 677, 678, 4, 1, 0, [5, 6], 7, 1, 0, [[22, 9, 0, 0], [674, 9, 0, 0], [166, 86, 1, 1]], 12],
+	[655, 679, 680, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 9, 0, 0]], 12],
+	[655, 681, 682, 4, 1, 0, [5, 6], 7, 1, 0, [[22, 9, 0, 0], [674, 9, 0, 0]], 12],
+	[655, 683, 684, 4, 1, 0, [5, 6], 7, 0, 0, [[22, 9, 0, 0]], 12],
+	[655, 685, 686, 4, 1, 0, [5, 6], 7, 0, 0, [[674, 9, 0, 0], [687, 62, 0, 0], [688, 689, 0, 0], [690, 691, 0, 0]], 12],
+	[655, 692, 693, 4, 1, 0, [5, 6], 7, 0, 0, [], 12],
+	[655, 694, 695, 4, 1, 0, [5, 6], 7, 0, 0, [], 12],
+	[655, 696, 697, 4, 1, 0, [5, 6], 7, 0, 0, [], 12],
+	[655, 698, 699, 4, 1, 0, [5, 6], 7, 0, 0, [], 12],
+	[655, 700, 701, 4, 1, 0, [5, 6], 7, 0, 0, [], 12],
+	[655, 702, 703, 4, 1, 0, [5, 6], 7, 0, 0, [], 12],
+	[655, 704, 705, 4, 1, 0, [5, 6], 7, 0, 0, [[706, 19, 0, 0], [192, 9, 0, 0]], 12],
+	[655, 707, 708, 4, 1, 0, [5, 6], 7, 0, 0, [[706, 19, 0, 0], [709, 19, 0, 0], [710, 9, 0, 0], [711, 712, 0, 0]], 12],
+	[655, 713, 714, 4, 1, 0, [5, 6], 7, 0, 0, [[706, 19, 0, 0], [715, 716, 0, 0]], 12],
+	[655, 717, 718, 4, 1, 0, [5, 6], 7, 0, 0, [[706, 19, 0, 0], [719, 21, 0, 0]], 12],
+	[720, 721, 722, 4, 1, 0, [5, 6], 7, 0, 0, [[723, 724, 0, 0], [18, 725, 0, 0], [726, 9, 0, 0], [727, 728, 0, 0], [729, 730, 0, 0]], 12],
+	[720, 731, 732, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 725, 0, 0]], 12],
+	[720, 733, 734, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 725, 0, 0], [729, 730, 0, 0]], 12],
+	[720, 735, 736, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 725, 0, 0], [55, 9, 0, 0]], 12],
+	[720, 737, 738, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 725, 0, 0], [55, 739, 0, 0]], 12],
+	[720, 740, 741, 4, 1, 0, [5, 6], 7, 1, 0, [[726, 9, 0, 0], [250, 742, 0, 0]], 12],
+	[720, 743, 744, 4, 1, 0, [5, 6], 7, 0, 0, [[726, 9, 0, 0]], 12],
+	[745, 746, 747, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 725, 0, 0], [55, 9, 0, 0]], 12],
+	[745, 748, 749, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 725, 0, 0], [250, 750, 0, 0]], 12],
+	[745, 751, 752, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 725, 0, 0], [55, 9, 0, 0], [753, 754, 1, 1]], 346],
+	[755, 756, 757, 4, 1, 0, [5, 6], 7, 1, 0, [[723, 724, 0, 0], [726, 9, 0, 0], [250, 758, 0, 0]], 12],
+	[755, 759, 760, 4, 1, 0, [5, 6], 7, 0, 0, [[726, 9, 0, 0]], 12],
+	[755, 761, 762, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 725, 0, 0], [55, 173, 0, 0]], 12],
+	[755, 763, 764, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 725, 0, 0], [55, 173, 0, 0]], 12],
+	[755, 765, 766, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 725, 0, 0], [767, 768, 0, 0]], 12],
+	[755, 258, 769, 4, 1, 0, [5, 6], 7, 0, 0, [[18, 725, 0, 0], [385, 62, 0, 0]], 12],
+	[770, 771, 772, 4, 1, 0, [5, 6], 7, 0, 1, [[18, 725, 0, 0], [773, 774, 0, 0]], 12],
+	[770, 775, 776, 4, 1, 0, [5, 6], 7, 0, 1, [[18, 725, 0, 0], [777, 19, 0, 0], [778, 779, 0, 0], [780, 19, 0, 0]], 12],
+	[770, 781, 782, 4, 1, 0, [5, 6], 7, 1, 0, [[723, 724, 0, 0], [726, 9, 0, 0], [250, 783, 0, 0], [784, 785, 0, 0], [786, 62, 0, 0]], 12],
+	[770, 787, 788, 4, 1, 0, [5, 6], 7, 1, 0, [[723, 724, 0, 0], [726, 9, 0, 0], [250, 783, 0, 0], [784, 785, 0, 0], [789, 62, 0, 0], [786, 62, 0, 0]], 12],
+	[770, 790, 791, 4, 1, 0, [5, 6], 7, 0, 0, [[726, 9, 0, 0]], 12],
+	[770, 792, 793, 4, 1, 0, [5, 6], 7, 0, 1, [[305, 29, 0, 0], [726, 9, 0, 0], [794, 19, 0, 0], [23, 173, 0, 0]], 12],
+	[770, 795, 796, 4, 1, 0, [5, 6], 7, 0, 1, [[305, 29, 0, 0], [726, 9, 0, 0]], 12],
+];
+
+const DecodeSkyBridgeMethodRow = (Values: SkyBridgeMethodRowValues): SkyBridgeMethodRow => {
+	const [Shape, Method, Wire, Owner, RawRelay, MountainForward, Guard, Origin, Register, Event, Parameters, ReturnType] = Values;
+
+	return {
+		Shape: SkyBridgeMethodStrings[Shape]!,
+		Method: SkyBridgeMethodStrings[Method]!,
+		Wire: SkyBridgeMethodStrings[Wire]!,
+		Owner: SkyBridgeMethodStrings[Owner]! as SkyBridgeMethodRow["Owner"],
+		RawRelay: RawRelay === 1,
+		MountainForward: MountainForward === 1,
+		Guard: Guard === null ? null : {
+			Condition: SkyBridgeMethodStrings[Guard[0]]! as NonNullable<SkyBridgeMethodRow["Guard"]>["Condition"],
+			YieldTo: SkyBridgeMethodStrings[Guard[1]]! as NonNullable<SkyBridgeMethodRow["Guard"]>["YieldTo"],
+		},
+		Origin: SkyBridgeMethodStrings[Origin]! as SkyBridgeMethodRow["Origin"],
+		Register: Register === 1,
+		Event: Event === 1,
+		Parameters: Parameters.map(([Name, Type, Optional, Rest]) => ({ Name: SkyBridgeMethodStrings[Name]!, Type: SkyBridgeMethodStrings[Type]!, Optional: Optional === 1, Rest: Rest === 1 })),
+		ReturnType: SkyBridgeMethodStrings[ReturnType]!,
+	};
 };
 
-export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [
-	{
-		"Shape": "MainThreadSCMShape",
-		"Method": "$registerSourceControl",
-		"Wire": "$scm:registerSourceControl",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "parentHandle", "Type": "number | undefined", "Optional": false, "Rest": false },
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "label", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "rootUri", "Type": "UriComponents | undefined", "Optional": false, "Rest": false },
-			{ "Name": "iconPath", "Type": "IconPathDto | undefined", "Optional": false, "Rest": false },
-			{ "Name": "inputBoxDocumentUri", "Type": "UriComponents", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	{
-		"Shape": "MainThreadSCMShape",
-		"Method": "$unregisterSourceControl",
-		"Wire": "$scm:unregisterSourceControl",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	{
-		"Shape": "MainThreadSCMShape",
-		"Method": "$registerGroups",
-		"Wire": "$scm:registerGroups",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "sourceControlHandle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "groups", "Type": "[number /*handle*/, string /*id*/, string /*label*/, SCMGroupFeatures, /* multiDiffEditorEnableViewChanges */ boolean][]", "Optional": false, "Rest": false },
-			{ "Name": "splices", "Type": "SCMRawResourceSplices[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	{
-		"Shape": "MainThreadSCMShape",
-		"Method": "$unregisterGroup",
-		"Wire": "$scm:unregisterGroup",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "sourceControlHandle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$unregister",
-		"Wire": "unregister",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerDocumentSymbolProvider",
-		"Wire": "registerDocumentSymbolProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "label", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerStructuralDiffProvider",
-		"Wire": "registerStructuralDiffProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerCodeLensSupport",
-		"Wire": "registerCodeLensSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "eventHandle", "Type": "number | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerDefinitionSupport",
-		"Wire": "registerDefinitionSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerDeclarationSupport",
-		"Wire": "registerDeclarationSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerImplementationSupport",
-		"Wire": "registerImplementationSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerTypeDefinitionSupport",
-		"Wire": "registerTypeDefinitionSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerHoverProvider",
-		"Wire": "registerHoverProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerEvaluatableExpressionProvider",
-		"Wire": "registerEvaluatableExpressionProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerInlineValuesProvider",
-		"Wire": "registerInlineValuesProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "eventHandle", "Type": "number | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerDocumentHighlightProvider",
-		"Wire": "registerDocumentHighlightProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerMultiDocumentHighlightProvider",
-		"Wire": "registerMultiDocumentHighlightProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerLinkedEditingRangeProvider",
-		"Wire": "registerLinkedEditingRangeProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerReferenceSupport",
-		"Wire": "registerReferenceSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerCodeActionSupport",
-		"Wire": "registerCodeActionSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "metadata", "Type": "ICodeActionProviderMetadataDto", "Optional": false, "Rest": false },
-			{ "Name": "displayName", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "extensionID", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "supportsResolve", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerPasteEditProvider",
-		"Wire": "registerPasteEditProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "metadata", "Type": "IPasteEditProviderMetadataDto", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerDocumentFormattingSupport",
-		"Wire": "registerDocumentFormattingSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "extensionId", "Type": "ExtensionIdentifier", "Optional": false, "Rest": false },
-			{ "Name": "displayName", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerRangeFormattingSupport",
-		"Wire": "registerRangeFormattingSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "extensionId", "Type": "ExtensionIdentifier", "Optional": false, "Rest": false },
-			{ "Name": "displayName", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "supportRanges", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerOnTypeFormattingSupport",
-		"Wire": "registerOnTypeFormattingSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "autoFormatTriggerCharacters", "Type": "string[]", "Optional": false, "Rest": false },
-			{ "Name": "extensionId", "Type": "ExtensionIdentifier", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerNavigateTypeSupport",
-		"Wire": "registerNavigateTypeSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "supportsResolve", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerRenameSupport",
-		"Wire": "registerRenameSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "supportsResolveInitialValues", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerNewSymbolNamesProvider",
-		"Wire": "registerNewSymbolNamesProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerDocumentSemanticTokensProvider",
-		"Wire": "registerDocumentSemanticTokensProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "legend", "Type": "languages.SemanticTokensLegend", "Optional": false, "Rest": false },
-			{ "Name": "eventHandle", "Type": "number | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerDocumentRangeSemanticTokensProvider",
-		"Wire": "registerDocumentRangeSemanticTokensProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "legend", "Type": "languages.SemanticTokensLegend", "Optional": false, "Rest": false },
-			{ "Name": "eventHandle", "Type": "number | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerCompletionsProvider",
-		"Wire": "registerCompletionsProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "triggerCharacters", "Type": "string[]", "Optional": false, "Rest": false },
-			{ "Name": "supportsResolveDetails", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "extensionId", "Type": "ExtensionIdentifier", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerInlineCompletionsSupport",
-		"Wire": "registerInlineCompletionsSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "supportsHandleEvents", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "extensionId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "extensionVersion", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "groupId", "Type": "string | undefined", "Optional": false, "Rest": false },
-			{ "Name": "yieldsToExtensionIds", "Type": "string[]", "Optional": false, "Rest": false },
-			{ "Name": "displayName", "Type": "string | undefined", "Optional": false, "Rest": false },
-			{ "Name": "debounceDelayMs", "Type": "number | undefined", "Optional": false, "Rest": false },
-			{ "Name": "excludesExtensionIds", "Type": "string[]", "Optional": false, "Rest": false },
-			{ "Name": "supportsSetModelId", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "supportsOnDidChange", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "initialModelInfo", "Type": "IInlineCompletionModelInfoDto | undefined", "Optional": false, "Rest": false },
-			{ "Name": "supportsOnDidChangeModelInfo", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "supportsSetProviderOption", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "initialProviderOptions", "Type": "readonly IInlineCompletionProviderOptionDto[] | undefined", "Optional": false, "Rest": false },
-			{ "Name": "supportsOnDidChangeProviderOptions", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerSignatureHelpProvider",
-		"Wire": "registerSignatureHelpProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "metadata", "Type": "ISignatureHelpProviderMetadataDto", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerInlayHintsProvider",
-		"Wire": "registerInlayHintsProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "supportsResolve", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "eventHandle", "Type": "number | undefined", "Optional": false, "Rest": false },
-			{ "Name": "displayName", "Type": "string | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerDocumentLinkProvider",
-		"Wire": "registerDocumentLinkProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "supportsResolve", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerDocumentColorProvider",
-		"Wire": "registerDocumentColorProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerFoldingRangeProvider",
-		"Wire": "registerFoldingRangeProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "extensionId", "Type": "ExtensionIdentifier", "Optional": false, "Rest": false },
-			{ "Name": "eventHandle", "Type": "number | undefined", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerSelectionRangeProvider",
-		"Wire": "registerSelectionRangeProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerCallHierarchyProvider",
-		"Wire": "registerCallHierarchyProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerTypeHierarchyProvider",
-		"Wire": "registerTypeHierarchyProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadLanguageFeaturesShape",
-		"Method": "$registerDocumentOnDropEditProvider",
-		"Wire": "registerDocumentOnDropEditProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "selector", "Type": "IDocumentFilterDto[]", "Optional": false, "Rest": false },
-			{ "Name": "metadata", "Type": "IDocumentDropEditProviderMetadata", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadCommandsShape",
-		"Method": "$registerCommand",
-		"Wire": "registerCommand",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadCommandsShape",
-		"Method": "$unregisterCommand",
-		"Wire": "unregisterCommand",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadDecorationsShape",
-		"Method": "$registerDecorationProvider",
-		"Wire": "registerDecorationProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "label", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadDecorationsShape",
-		"Method": "$unregisterDecorationProvider",
-		"Wire": "unregisterDecorationProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadTextEditorsShape",
-		"Method": "$registerTextEditorDecorationType",
-		"Wire": "registerTextEditorDecorationType",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "extensionId", "Type": "ExtensionIdentifier", "Optional": false, "Rest": false },
-			{ "Name": "key", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "editorCommon.IDecorationRenderOptions", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$registerEditSessionIdentityProvider",
-		"Wire": "registerEditSessionIdentityProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "scheme", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$unregisterEditSessionIdentityProvider",
-		"Wire": "unregisterEditSessionIdentityProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$registerCanonicalUriProvider",
-		"Wire": "registerCanonicalUriProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "scheme", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadWorkspaceShape",
-		"Method": "$unregisterCanonicalUriProvider",
-		"Wire": "unregisterCanonicalUriProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$registerDebugTypes",
-		"Wire": "registerDebugTypes",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "debugTypes", "Type": "string[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$registerDebugConfigurationProvider",
-		"Wire": "registerDebugConfigurationProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "type", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "triggerKind", "Type": "DebugConfigurationProviderTriggerKind", "Optional": false, "Rest": false },
-			{ "Name": "hasProvideMethod", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "hasResolveMethod", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "hasResolve2Method", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "extensionId", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	{
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$registerDebugAdapterDescriptorFactory",
-		"Wire": "registerDebugAdapterDescriptorFactory",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "type", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	{
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$unregisterDebugConfigurationProvider",
-		"Wire": "unregisterDebugConfigurationProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$unregisterDebugAdapterDescriptorFactory",
-		"Wire": "unregisterDebugAdapterDescriptorFactory",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$registerBreakpoints",
-		"Wire": "registerBreakpoints",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "breakpoints", "Type": "Array<ISourceMultiBreakpointDto | IFunctionBreakpointDto | IDataBreakpointDto>", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	{
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$unregisterBreakpoints",
-		"Wire": "unregisterBreakpoints",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "breakpointIds", "Type": "string[]", "Optional": false, "Rest": false },
-			{ "Name": "functionBreakpointIds", "Type": "string[]", "Optional": false, "Rest": false },
-			{ "Name": "dataBreakpointIds", "Type": "string[]", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	{
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$registerDebugVisualizer",
-		"Wire": "registerDebugVisualizer",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "extensionId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$unregisterDebugVisualizer",
-		"Wire": "unregisterDebugVisualizer",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "extensionId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$registerDebugVisualizerTree",
-		"Wire": "registerDebugVisualizerTree",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "treeId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "canEdit", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadDebugServiceShape",
-		"Method": "$unregisterDebugVisualizerTree",
-		"Wire": "unregisterDebugVisualizerTree",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "treeId", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadTestingShape",
-		"Method": "$registerTestController",
-		"Wire": "registerTestController",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "controllerId", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "label", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "capability", "Type": "TestControllerCapability", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadTestingShape",
-		"Method": "$unregisterTestController",
-		"Wire": "unregisterTestController",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "controllerId", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadTaskShape",
-		"Method": "$registerTaskProvider",
-		"Wire": "registerTaskProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false },
-			{ "Name": "type", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	{
-		"Shape": "MainThreadTaskShape",
-		"Method": "$unregisterTaskProvider",
-		"Wire": "unregisterTaskProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "handle", "Type": "number", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	{
-		"Shape": "MainThreadTaskShape",
-		"Method": "$registerTaskSystem",
-		"Wire": "registerTaskSystem",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "scheme", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "info", "Type": "tasks.ITaskSystemInfoDTO", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadTaskShape",
-		"Method": "$registerSupportedExecutions",
-		"Wire": "registerSupportedExecutions",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "custom", "Type": "boolean", "Optional": true, "Rest": false },
-			{ "Name": "shell", "Type": "boolean", "Optional": true, "Rest": false },
-			{ "Name": "process", "Type": "boolean", "Optional": true, "Rest": false }
-		],
-		"ReturnType": "Promise<void>"
-	},
-	{
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$registerProcessSupport",
-		"Wire": "registerProcessSupport",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "isSupported", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$registerProfileProvider",
-		"Wire": "Terminal.RegisterProfileProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "extensionIdentifier", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$unregisterProfileProvider",
-		"Wire": "Terminal.UnregisterProfileProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$registerCompletionProvider",
-		"Wire": "registerCompletionProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "extensionIdentifier", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "triggerCharacters", "Type": "string[]", "Optional": true, "Rest": true }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$unregisterCompletionProvider",
-		"Wire": "unregisterCompletionProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$registerQuickFixProvider",
-		"Wire": "registerQuickFixProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "extensionIdentifier", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadTerminalServiceShape",
-		"Method": "$unregisterQuickFixProvider",
-		"Wire": "unregisterQuickFixProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "id", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadWebviewPanelsShape",
-		"Method": "$registerSerializer",
-		"Wire": "registerSerializer",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "{ serializeBuffersForPostMessage: boolean }", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadWebviewPanelsShape",
-		"Method": "$unregisterSerializer",
-		"Wire": "unregisterSerializer",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadWebviewViewsShape",
-		"Method": "$registerWebviewViewProvider",
-		"Wire": "webview.registerView",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "extension", "Type": "WebviewExtensionDescription", "Optional": false, "Rest": false },
-			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "{ retainContextWhenHidden?: boolean; serializeBuffersForPostMessage: boolean }", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadWebviewViewsShape",
-		"Method": "$unregisterWebviewViewProvider",
-		"Wire": "webview.unregisterView",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadCustomEditorsShape",
-		"Method": "$registerTextEditorProvider",
-		"Wire": "registerTextEditorProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "extension", "Type": "WebviewExtensionDescription", "Optional": false, "Rest": false },
-			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "IWebviewPanelOptions", "Optional": false, "Rest": false },
-			{ "Name": "capabilities", "Type": "CustomEditorProviderCapabilities", "Optional": false, "Rest": false },
-			{ "Name": "serializeBuffersForPostMessage", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadCustomEditorsShape",
-		"Method": "$registerCustomEditorProvider",
-		"Wire": "registerCustomEditorProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": true,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "extension", "Type": "WebviewExtensionDescription", "Optional": false, "Rest": false },
-			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false },
-			{ "Name": "options", "Type": "IWebviewPanelOptions", "Optional": false, "Rest": false },
-			{ "Name": "capabilities", "Type": "CustomEditorProviderCapabilities", "Optional": false, "Rest": false },
-			{ "Name": "supportsMultipleEditorsPerDocument", "Type": "boolean", "Optional": false, "Rest": false },
-			{ "Name": "serializeBuffersForPostMessage", "Type": "boolean", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	},
-	{
-		"Shape": "MainThreadCustomEditorsShape",
-		"Method": "$unregisterEditorProvider",
-		"Wire": "unregisterEditorProvider",
-		"Owner": "StockRenderer",
-		"RawRelay": true,
-		"MountainForward": false,
-		"Guard": {
-			"Condition": "NativeExtensionHostRPC",
-			"YieldTo": "Stock"
-		},
-		"Origin": "ExtHost",
-		"Register": false,
-		"Event": false,
-		"Parameters": [
-			{ "Name": "viewType", "Type": "string", "Optional": false, "Rest": false }
-		],
-		"ReturnType": "void"
-	}
-];
+const SkyBridgeMethodEntries: readonly SkyBridgeMethodRow[] = SkyBridgeMethodRowValues.map(DecodeSkyBridgeMethodRow);
+
+export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> = Object.fromEntries(SkyBridgeMethodEntries.map((Row): [string, SkyBridgeMethodRow] => [`${Row.Shape}/${Row.Method}`, Row]));
+
+export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = SkyBridgeMethodEntries.filter((Row) => {
+	const Bare = Row.Method.replace(/^\$+/, "").toLowerCase();
+	return Row.Register || Bare.startsWith("register") || Bare.startsWith("unregister");
+});
 

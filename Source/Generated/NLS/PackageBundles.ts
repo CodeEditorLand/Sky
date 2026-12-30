@@ -31,3563 +31,1903 @@ export type PackageNLSRow = {
 	readonly Comment: string;
 };
 
-/** Every upstream extension manifest NLS message, sorted by extension, locale and key. */
-export const PACKAGE_NLS_ROWS: readonly PackageNLSRow[] = [
-	{ Extension: "bat", Locale: "default", Key: "description", Message: "Provides snippets, syntax highlighting, bracket matching and folding in Windows batch files.", Comment: "" },
-	{ Extension: "bat", Locale: "default", Key: "displayName", Message: "Windows Bat Language Basics", Comment: "" },
-	{ Extension: "clojure", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching in Clojure files.", Comment: "" },
-	{ Extension: "clojure", Locale: "default", Key: "displayName", Message: "Clojure Language Basics", Comment: "" },
-	{ Extension: "coffeescript", Locale: "default", Key: "description", Message: "Provides snippets, syntax highlighting, bracket matching and folding in CoffeeScript files.", Comment: "" },
-	{ Extension: "coffeescript", Locale: "default", Key: "displayName", Message: "CoffeeScript Language Basics", Comment: "" },
-	{ Extension: "configuration-editing", Locale: "default", Key: "description", Message: "Provides capabilities (advanced IntelliSense, auto-fixing) in configuration files like settings, launch, and extension recommendation files.", Comment: "" },
-	{ Extension: "configuration-editing", Locale: "default", Key: "displayName", Message: "Configuration Editing", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.agent.compact.description", Message: "Free up context by compacting the conversation history. Optionally include extra instructions for compaction.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.agent.description", Message: "Edit files in your workspace in agent mode", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.codebase.tool.description", Message: "Find relevant file chunks, symbols, and other information via semantic search", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.description", Message: "Ask or edit in context", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.edits.description", Message: "Edit files in your workspace", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.terminal.description", Message: "Ask about commands", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.terminal.explain.description", Message: "Explain something in the terminal", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.terminal.explain.sampleRequest", Message: "Explain the last command", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.terminal.sampleRequest", Message: "How do I view all files within a directory including sub-directories?", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.terminalPanel.description", Message: "Ask how to do something in the terminal", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.title", Message: "Build with Agent", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.toolSet.editing.description", Message: "Edit files in your workspace", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.toolSet.read.description", Message: "Read files in your workspace", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.toolSet.search.description", Message: "Search files in your workspace", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.toolSet.web.description", Message: "Fetch information from the web", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.applyPatch.description", Message: "Edit text files in the workspace", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.applyPatch.name", Message: "Apply Patch", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.changes.description", Message: "Get diffs of changed files", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.createDirectory.description", Message: "Create new directories in your workspace", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.createDirectory.name", Message: "Create Directory", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.createFile.description", Message: "Create new files", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.createFile.name", Message: "Create File", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.editNotebook.description", Message: "Edit a notebook file in the workspace", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.editNotebook.name", Message: "Edit Notebook", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.editNotebook.userDescription", Message: "Edit a notebook file in the workspace", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.errors.description", Message: "Check errors for a particular file", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.executionSubagent.description", Message: "Launch an execution-focused subagent that runs one or more terminal commands to accomplish a task. This subagent is powered by Google's Gemini-3-Flash model. It is designed to select an efficient summary of the terminal outputs to return to the main agent context.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.executionSubagent.name", Message: "Execution Subagent", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.fetchWebPage.description", Message: "Fetch the main content from a web page. You should include the URL of the page you want to fetch.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.fetchWebPage.name", Message: "Fetch Web Page", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.findFiles.name", Message: "Find Files", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.findFiles.userDescription", Message: "Find files by name using a glob pattern", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.findTestFiles.description", Message: "For a source code file, find the file that contains the tests. For a test file, find the file that contains the code under test", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.findTestFiles.name", Message: "Find Test Files", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.findTextInFiles.name", Message: "Find Text In Files", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.findTextInFiles.userDescription", Message: "Search for text in files by regular expression", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.getChangedFiles.name", Message: "Git Changes", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.getErrors.name", Message: "Get Problems", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.getNotebookCellOutput.description", Message: "Read the output of a previously executed cell", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.getNotebookCellOutput.name", Message: "Get Notebook Cell Output", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.getTaskOutput.name", Message: "Get Task Output", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.getVSCodeAPI.name", Message: "Get VS Code API References", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.insertEdit.name", Message: "Edit File", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.listDirectory.name", Message: "List Dir", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.listDirectory.userDescription", Message: "List the contents of a directory", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.memory.description", Message: "Store facts about the codebase so they can be recalled in future conversations", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.memory.name", Message: "Memory", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.multiReplaceString.name", Message: "Multi-Replace String in Files", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.newJupyterNotebook.description", Message: "Create a new Jupyter Notebook", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.readFile.name", Message: "Read File", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.readFile.userDescription", Message: "Read the contents of a file", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.readProjectStructure.name", Message: "Project Structure", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.replaceString.name", Message: "Replace String in File", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.runNotebookCell.description", Message: "Trigger the execution of a cell in a notebook file", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.runNotebookCell.name", Message: "Run Notebook Cell", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.runSubagent.description", Message: "Runs a task within an isolated subagent context. Enables efficient organization of tasks and context window management.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.runSubagent.name", Message: "Run Subagent", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.searchCodebase.name", Message: "Codebase", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.searchSubagent.description", Message: "Launch an iterative search-focused subagent to find relevant code in your workspace.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.searchSubagent.name", Message: "Search Subagent", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.searchWorkspaceSymbols.name", Message: "Workspace Symbols", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.skill.description", Message: "Execute a skill by name. Skills provide specialized capabilities, domain knowledge, and refined workflows.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.skill.name", Message: "Skill", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.switchAgent.description", Message: "Switch to a different agent mode. Currently only the Plan agent is supported.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.switchAgent.name", Message: "Switch Agent", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.viewImage.name", Message: "View Image", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.tools.viewImage.userDescription", Message: "View the contents of an image file", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.vscode.api.description", Message: "Ask about VS Code extension development", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.vscode.api.sampleRequest", Message: "How do I add text to the status bar?", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.vscode.description", Message: "Ask questions about VS Code", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.vscode.sampleRequest", Message: "What is the command to open the integrated terminal?", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.vscode.search.description", Message: "Generate query parameters for workspace search", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.vscode.search.sampleRequest", Message: "Search for 'foo' in all files under my 'src' directory", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.vscode.setupTests.description", Message: "Set up tests in your project (Experimental)", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.vscode.setupTests.sampleRequest", Message: "add playwright tests to my project", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.vscode.tool.description", Message: "Use VS Code API references to answer questions about VS Code extension development.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.workspace.edit.description", Message: "Edit files in your workspace", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.workspace.edit.inline.description", Message: "Edit the selected code in your active editor", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.workspace.explain.description", Message: "Explain how the code in your active editor works", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.workspace.fix.description", Message: "Propose a fix for the problems in the selected code", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.workspace.fix.sampleRequest", Message: "There is a problem in this code. Rewrite the code to show it with the bug fixed.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.workspace.generate.description", Message: "Generate new code", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.workspace.newNotebook.description", Message: "Create a new Jupyter Notebook", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.workspace.newNotebook.sampleRequest", Message: "How do I create a notebook to load data from a csv file?", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.workspace.review.description", Message: "Review the selected code in your active editor", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.workspace.semanticSearch.description", Message: "Find relevant code to your query", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.workspace.semanticSearch.sampleRequest", Message: "Where is the toolbar code?", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.workspace.tests.description", Message: "Generate unit tests for the selected code", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "copilot.workspaceSymbols.tool.description", Message: "Search for workspace symbols using language services.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.badge.signUp", Message: "Sign up for GitHub Copilot", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.badge.star", Message: "Star Copilot on GitHub", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.badge.twitter", Message: "Follow GitHub on Twitter", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.badge.youtube", Message: "Check out GitHub on Youtube", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.chat.attachFile", Message: "Add File to Chat", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.chat.attachSelection", Message: "Add Selection to Chat", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.chat.completionContext.typescript.mode", Message: "The execution mode of the TypeScript Copilot context provider.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.chat.copilotDebugCommand.enabled", Message: "Whether the `copilot-debug` command is enabled in the terminal.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.chat.languageContext.fix.typescript.enabled", Message: "Enables the TypeScript language context provider for /fix commands", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.chat.languageContext.inline.typescript.enabled", Message: "Enables the TypeScript language context provider for inline chats (both generate and edit)", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.chat.languageContext.typescript.cacheTimeout", Message: "The cache population timeout for the TypeScript language context provider in milliseconds. The default is 500 milliseconds.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.chat.languageContext.typescript.enabled", Message: "Enables the TypeScript language context provider for inline suggestions", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.chat.languageContext.typescript.includeDocumentation", Message: "Controls whether to include documentation comments in the generated code snippets.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.chat.languageContext.typescript.items", Message: "Controls which kind of items are included in the TypeScript language context provider.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.chat.languageContext.typescript7.enabled", Message: "Enables the TypeScript language context provider for inline suggestions when using TS7 language services", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.chat.tools.grepSearch.defaultMaxResults", Message: "The default maximum number of results to return from the grep search tool. The default is 100.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.chat.tools.grepSearch.maxResultsCap", Message: "The maximum number of results that can be returned from the grep search tool. The default is 200.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.chat.tools.grepSearch.outputFormat", Message: "The output format for the grep search tool. Can be either 'grep' or 'tag'. The default is 'grep'.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.chat.tools.readFile.allowLineAdjustments", Message: "Allow line adjustments at the beginning or the end of the read region. The default is false.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.applyReviewSuggestion", Message: "Apply", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.applyReviewSuggestionAndNext", Message: "Apply and Go to Next", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.applySuggestionWithCopilot", Message: "Apply Suggestion", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.buildRemoteWorkspaceIndex", Message: "Build Codebase Semantic Index", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.chat.copilotCLI.acceptDiff", Message: "Accept Changes", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.chat.copilotCLI.addFileReference", Message: "Add File to Copilot CLI", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.chat.copilotCLI.addSelection", Message: "Add Selection to Copilot CLI", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.chat.copilotCLI.rejectDiff", Message: "Reject Changes", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.checkoutPullRequestReroute.title", Message: "Checkout", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.chronicle.reindex", Message: "Reindex Sessions", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.clearMemories", Message: "Clear All Memory Files", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.cli.newSession", Message: "New Copilot CLI Session", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.cli.newSessionToSide", Message: "New Copilot CLI Session to the Side", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.cli.openInCopilotCLI", Message: "Open in GitHub Copilot CLI", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.closeChatSessionPullRequest.title", Message: "Close Pull Request", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.cloudSessions.clearCaches.title", Message: "Clear Cloud Agent Caches", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.cloudSessions.createPullRequestForTask.title", Message: "Create Pull Request", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.cloudSessions.openPullRequestForTask.title", Message: "Open Pull Request", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.cloudSessions.openRepository.title", Message: "Browse repositories...", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.codeReviewRun", Message: "Run Code Review", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.collectDiagnostics", Message: "Chat Diagnostics", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.collectWorkspaceIndexDiagnostics", Message: "Collect Workspace Index Diagnostics", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.compactConversation", Message: "Compact Conversation", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.continueReviewInChat", Message: "View in Chat Panel", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.continueReviewInInlineChat", Message: "Discard and Copy to Inline Chat", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.deleteExternalIngestWorkspaceIndex", Message: "Delete External Ingest Codebase Index", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.discardAllReviewSuggestion", Message: "Discard All", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.discardReviewSuggestion", Message: "Discard", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.discardReviewSuggestionAndNext", Message: "Discard and Go to Next", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.explainTerminalLastCommand", Message: "Explain Last Terminal Command", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.explainThis", Message: "Explain", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.extensionState", Message: "Log Extension State", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.fixTestFailure", Message: "Fix Test Failure", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.fixThis", Message: "Fix", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.generateConfiguration", Message: "Generate Debug Configuration", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.generateSTest", Message: "Generate STest From Last Chat Request", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.generateThis", Message: "Generate This", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.gotoNextReviewSuggestion", Message: "Next Suggestion", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.gotoPreviousReviewSuggestion", Message: "Previous Suggestion", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.helpfulReviewSuggestion", Message: "Helpful", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.inlineEdit.clearCache", Message: "Clear Inline Suggestion Cache", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.inlineEdit.reportNotebookNESIssue", Message: "Report Notebook Inline Suggestion Issue", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.installPRExtension.title", Message: "Install GitHub Pull Request Extension", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.logTypeScriptContainers", Message: "Log TypeScript Containers", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.openCopilotAgentSessionsInBrowser", Message: "Open in Browser", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.openMemoryFolder", Message: "Open Memory Folder", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.openUserPreferences", Message: "Open User Preferences", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.openWalkthrough", Message: "Open Walkthrough", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.rerunWithCopilotDebug", Message: "Debug Last Terminal Command", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.resetCloudAgentWorkspaceConfirmations", Message: "Reset Cloud Agent Workspace Confirmations", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.resetVirtualToolGroups", Message: "Reset Virtual Tool Groups", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.reviewAndComment", Message: "Review", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.reviewChanges", Message: "Code Review - Uncommitted Changes", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.reviewFileChange", Message: "Review Changes", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.reviewStagedChanges", Message: "Code Review - Staged Changes", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.reviewUnstagedChanges", Message: "Code Review - Unstaged Changes", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.sendChatFeedback", Message: "Send Chat Feedback", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.sessionSync.deleteSessions", Message: "Delete Session Sync Data", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.showChatLogView", Message: "Show Chat Debug View", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.showContextInspectorView", Message: "Inspect Language Context", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.showMemories", Message: "Show Memory Files", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.showNotebookLog", Message: "Show Chat Log Notebook", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.showOutputChannel", Message: "Show Output Channel", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.togglePowerSaveBlocker", Message: "Toggle Power Save Blocker", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.triggerPermissiveSignIn", Message: "Login to GitHub with Full Permissions", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.unhelpfulReviewSuggestion", Message: "Unhelpful", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.command.validateNesRename", Message: "Validate NES Rename", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.completions.chat.enabled", Message: "Whether to enable inline completions in chat.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.additionalReadAccessPaths", Message: "A list of absolute folder paths outside of the workspace that Copilot Chat is allowed to read from without requiring confirmation. Edit operations remain restricted to the workspace.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.agent.backgroundTodoAgent.enabled", Message: "Enable background todo agent that automatically maintains a todo list during agent sessions.\n\n**Note**: This is an advanced experimental setting.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.agent.currentEditorContext.enabled", Message: "When enabled, Copilot will include the name of the current active editor in the context for agent mode.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.agent.largeToolResultsToDisk.enabled", Message: "When enabled, large tool results are written to disk instead of being included directly in the context, helping manage context window usage.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.agent.largeToolResultsToDisk.thresholdBytes", Message: "The size threshold in bytes above which tool results are written to disk. Only applies when largeToolResultsToDisk.enabled is true.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.agent.longToolCallCachePreservation.enabled", Message: "When enabled, periodic keep-alive probes are sent during long-running tool calls to keep the server-side prompt cache warm.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.agent.longToolCallCachePreservation.maxProbes", Message: "Maximum number of keep-alive probes to send during long-running tool calls before giving up.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.agent.omitFileAttachmentContents", Message: "Omit summarized file contents from file attachments in agent mode, to encourage the agent to properly read and explore.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.agent.temperature", Message: "Temperature setting for agent mode requests.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.agentHistorySummarizationMode", Message: "Mode for agent history summarization.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.alternateGeminiModelFPrompt.enabled", Message: "Enables an experimental alternate prompt for Gemini Model F instead of the default prompt.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.alternateGptPrompt.enabled", Message: "Enables an experimental alternate prompt for GPT models instead of the default prompt.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.anthropic.contextEditing.mode", Message: "Select the context editing mode for Anthropic models. Automatically manages conversation context as it grows, helping optimize costs and stay within context window limits.\n\n- `off`: Context editing is disabled.\n- `clear-thinking`: Clears thinking blocks while preserving tool uses.\n- `clear-tooluse`: Clears tool uses while preserving thinking blocks.\n- `clear-both`: Clears both thinking blocks and tool uses.\n\n**Note**: This is an experimental feature. Context editing may cause additional cache rewrites. Enable with caution.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.anthropic.promptCaching.extendedTtl", Message: "Use the extended (1 hour) prompt cache TTL on tools and system blocks for the Anthropic Messages API. Applied to Claude Opus 4.5/4.6/4.7 and Sonnet 4.5/4.6 variants; other models keep the default 5 minute TTL even when this setting is enabled.\n\n**Note**: This is an experimental feature. Only the main agent conversation is eligible — inline chat, terminal chat, notebook chat, and subagent requests are excluded.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.anthropic.promptCaching.extendedTtlMessages", Message: "Also extend the 1 hour prompt cache TTL to message-level breakpoints. Requires `chat.anthropic.promptCaching.extendedTtl` to be enabled; has no effect on its own.\n\n**Note**: This is an experimental feature.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.anthropic.tools.websearch.allowedDomains", Message: "List of domains to restrict web search results to (e.g., `[\"example.com\", \"docs.example.com\"]`). Domains should not include the HTTP/HTTPS scheme. Subdomains are automatically included. Cannot be used together with `#github.copilot.chat.anthropic.tools.websearch.blockedDomains#`; configuring both will cause web search requests to fail.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.anthropic.tools.websearch.blockedDomains", Message: "List of domains to exclude from web search results (e.g., `[\"untrustedsource.com\"]`). Domains should not include the HTTP/HTTPS scheme. Subdomains are automatically excluded. Cannot be used together with `#github.copilot.chat.anthropic.tools.websearch.allowedDomains#`; configuring both will cause web search requests to fail.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.anthropic.tools.websearch.enabled", Message: "Enable Anthropic's native web search tool for BYOK Claude models. When enabled, allows Claude to search the web for current information. \n\n**Note**: This is an experimental feature only available for BYOK Anthropic Claude models.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.anthropic.tools.websearch.maxUses", Message: "Maximum number of web searches allowed per request. Valid range is 1 to 20. Prevents excessive API calls within a single interaction. If Claude exceeds this limit, the response returns an error.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.anthropic.tools.websearch.userLocation", Message: "User location for personalizing web search results based on geographic context. All fields (city, region, country, timezone) are optional. Example: `{\"city\": \"San Francisco\", \"region\": \"California\", \"country\": \"US\", \"timezone\": \"America/Los_Angeles\"}`", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.askAgent.additionalTools", Message: "Additional tools to enable for the Ask agent, on top of built-in read-only tools. Use fully-qualified tool names (e.g., `github/issue_read`, `mcp_server/tool_name`).", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.askAgent.model", Message: "Override the language model used by the Ask agent. Leave empty to use the default model.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.autoFix", Message: "Automatically fix diagnostics for edited files.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.backgroundAgent.enabled", Message: "Enable the Copilot CLI. When disabled, the Copilot CLI will not be available in 'Continue In' context menus.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.backgroundAgent.enabled.deprecationMessage", Message: "This setting is deprecated and will be removed eventually. It continues to control the availability of legacy Copilot CLI sessions in 'Continue In' menus. It does not affect regular Copilot Chat or Copilot harness (Agent Host) sessions.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.chat.agentDebugLog.fileLogging.enabled", Message: "Enable agent debug logging: write chat debug events (tool calls, LLM requests, token usage, errors) to JSONL files for the debug panel and troubleshoot skill. Requires window reload to take effect.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.chat.agentDebugLog.fileLogging.flushIntervalMs", Message: "How often (in milliseconds) buffered debug log entries are flushed to disk. Lower values provide more up-to-date logs at the cost of more frequent disk writes.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.chat.agentDebugLog.fileLogging.maxRetainedSessionLogs", Message: "Maximum number of chat debug session log directories to retain on disk. Each chat session produces one directory. Older session logs are automatically deleted when this limit is exceeded.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.chat.agentDebugLog.fileLogging.maxSessionLogSizeMB", Message: "Maximum size in megabytes for a single chat debug session log file. When the log exceeds this size, older entries are truncated to retain the most recent data. Defaults to 100 MB.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.chatCompletionsTokenParameter", Message: "Controls the output token limit parameter sent to custom Chat Completions APIs. Use `max_completion_tokens` for endpoints that do not support `max_tokens`.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.chatCompletionsTokenParameter.maxCompletionTokens", Message: "Send `max_completion_tokens`.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.chatCompletionsTokenParameter.maxTokens", Message: "Send the legacy `max_tokens` parameter for compatibility.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.claudeOpus5Prompt.enabled", Message: "Enables the updated system prompt tuned for the Claude Opus 5 model.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.claudeSonnet5Prompt.enabled", Message: "Enables the updated system prompt tuned for the Claude Sonnet 5 model.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.cli.terminalLinks.enabled", Message: "Enable advanced clickable file links in Copilot CLI terminals. Resolves relative paths against session state directories. Requires VS Code reload.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.cloudAgent.enabled", Message: "Enable the Cloud Agent. When disabled, the Cloud Agent will not be available in 'Continue In' context menus.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.codeGeneration.instruction.file", Message: "A path to a file that will be added to Copilot requests that generate code. Optionally, you can specify a language for the instruction.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.codeGeneration.instruction.text", Message: "A text instruction that will be added to Copilot requests that generate code. Optionally, you can specify a language for the instruction.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.codeGeneration.instructions", Message: "A set of instructions that will be added to Copilot requests that generate code.\nInstructions can come from: \n- a file in the workspace: `{ \"file\": \"fileName\" }`\n- text in natural language: `{ \"text\": \"Use underscore for field names.\" }`\n\nNote: Keep your instructions short and precise. Poor instructions can degrade Copilot's quality and performance.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.codeGeneration.instructions.deprecated", Message: "Use instructions files instead. See https://aka.ms/vscode-ghcp-custom-instructions for more information.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.codeGeneration.useInstructionFiles", Message: "Controls whether code instructions from `.github/copilot-instructions.md` are added to Copilot requests.\n\nNote: Keep your instructions short and precise. Poor instructions can degrade Copilot's quality and performance. [Learn more](https://aka.ms/github-copilot-custom-instructions) about customizing Copilot.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.codesearch.agent.enabled", Message: "Enable code search capabilities in agent mode.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.codesearch.enabled", Message: "Whether to enable agentic codesearch when using `#codebase`.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.commitMessageGeneration.instruction.file", Message: "A path to a file with instructions that will be added to Copilot requests that generate commit messages.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.commitMessageGeneration.instruction.text", Message: "Text instructions that will be added to Copilot requests that generate commit messages.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.commitMessageGeneration.instructions", Message: "A set of instructions that will be added to Copilot requests that generate commit messages.\nInstructions can come from: \n- a file in the workspace: `{ \"file\": \"fileName\" }`\n- text in natural language: `{ \"text\": \"Use conventional commit message format.\" }`\n\nNote: Keep your instructions short and precise. Poor instructions can degrade Copilot's quality and performance.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.completionsFetcher", Message: "Sets the fetcher used for the inline completions.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.customInstructionsInSystemMessage", Message: "When enabled, custom instructions and mode instructions will be appended to the system message instead of a user message.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.debug.overrideChatEngine", Message: "Override the chat model. This allows you to test with different models.\n\n**Note**: This is an advanced debugging setting and should not be used while self-hosting as it may lead to a different experience compared to end-users.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.debug.requestLogger.maxEntries", Message: "Maximum number of entries to keep in the request logger for debugging purposes.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.debugTerminalCommandPatterns", Message: "A list of commands for which the \"Debug Command\" quick fix action should be shown in the debug terminal.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.debugTerminalCommands", Message: "Whether to quick fix hints in the debug terminal and the `copilot-debug` command.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.editRecording.enabled", Message: "Enable edit recording for analysis.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.edits.enabled", Message: "Whether to enable the Copilot Edits feature.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.editsNewNotebook.enabled", Message: "Whether to enable the new notebook tool in Copilot Edits.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.enableAskAgent", Message: "Enable the Ask agent for answering questions.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.enableCodeActions", Message: "Controls if Copilot commands are shown as Code Actions when available", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.enableReadFileV2", Message: "Enable version 2 of the read file tool.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.enableUserPreferences", Message: "Enable remembering user preferences in agent mode.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.executionSubagent.enabled", Message: "Enable the extension-native Execution Subagent tool in Copilot Chat. The Execution Subagent is designed to run terminal commands to accomplish an execution-based task. It is powered by Google's Gemini-3-Flash model. The separate Copilot runtime implementation in Agent Host sessions is controlled by `#chat.agentHost.copilot.executionSubagent.enabled#`.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.executionSubagent.model", Message: "The model to use for the Execution Subagent tool in Copilot Chat. When useAgenticProxy is enabled, defaults to 'exec-subagent-router-a'. Otherwise defaults to gemini-3-flash.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.executionSubagent.toolCallLimit", Message: "Maximum number of tool calls the Execution Subagent can make during execution.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.executionSubagent.turnWisePrompting", Message: "Show the Execution Subagent its remaining iterations on every turn.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.executionSubagent.useAgenticProxy", Message: "Use the agentic proxy endpoint for the execution subagent.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.experimental.testGeneration.instruction.file", Message: "A path to a file that will be added to Copilot requests that generate tests. Optionally, you can specify a language for the instruction.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.experimental.testGeneration.instruction.text", Message: "A text instruction that will be added to Copilot requests that generate tests. Optionally, you can specify a language for the instruction.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.exploreAgent.enabled", Message: "Enable the Explore (Code Research) subagent.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.exploreAgent.model", Message: "Override the language model used by the Explore subagent. Defaults to a fast, small model. Leave empty to use the built-in fallback list.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.feedback.onChange", Message: "Enable feedback collection on configuration changes.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.gemini35FlashReducedToolUsePrompt.enabled", Message: "Enables an experimental prompt for Gemini 3.5 Flash that instructs the model to minimize tool calls to reduce token usage.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.gemini3GetChangedFilesTool.enabled", Message: "Enables the Get Changed Files tool for gemini-3 models.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.geminiFlashPromptAdditions.enabled", Message: "Enables experimental additional prompt guidance for Gemini Flash 3.6 and 3.7 models.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.getChangedFilesTool.enabled", Message: "Enable the Get Changed Files tool in Copilot Chat. When enabled, the agent can retrieve git diffs of current changes via a dedicated tool.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.githubMcpServer.channel", Message: "Select the channel for the GitHub MCP Server. When set to Insiders, enables access to experimental features that may change or be removed based on community feedback. [Learn more](https://aka.ms/vscode-gh-mcp-channel).", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.githubMcpServer.channel.insiders", Message: "Connect to the Insiders version of the GitHub MCP Server with experimental features.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.githubMcpServer.channel.stable", Message: "Use the stable version of the GitHub MCP Server.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.githubMcpServer.enabled", Message: "Enable built-in support for the GitHub MCP Server.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.githubMcpServer.lockdown", Message: "Enable lockdown mode for the GitHub MCP Server. When enabled, hides public issue details created by users without push access. [Learn more](https://aka.ms/vscode-gh-mcp-lockdown).", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.githubMcpServer.readonly", Message: "Enable read-only mode for the GitHub MCP Server. When enabled, only read tools are available. [Learn more](https://aka.ms/vscode-gh-mcp-readonly).", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.githubMcpServer.toolsets", Message: "Specify toolsets to use from the GitHub MCP Server. [Learn more](https://aka.ms/vscode-gh-mcp-toolsets).", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.gpt55GetChangedFilesTool.enabled", Message: "Enables the Get Changed Files tool for gpt-5.5 models.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.gpt55ReadFileTool.enabled", Message: "Enables the Read File tool for gpt-5.5 models.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.gpt56Verbosity.enabled", Message: "Sets the response verbosity to low for gpt-5.6 models.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.gpt5AlternativePatch", Message: "Enable GPT-5 alternative patch format.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.gpt5CodexAlternatePrompt", Message: "Specifies an experimental alternate prompt to use for the GPT-5-Codex model.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.imageUpload.enabled", Message: "Enables the use of image upload URLs in chat requests instead of raw base64 strings.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.implementAgent.model", Message: "Override the language model used when starting implementation from the Plan agent's handoff. Use the format `Model Name (vendor)` (e.g., `GPT-5 (copilot)`). Leave empty to use the default model.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.inlineChat.enableThinking", Message: "Controls whether thinking/reasoning is enabled for inline chat requests. When disabled, reasoning summaries are suppressed for faster responses.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.inlineEdits.chatSessionContextProvider.enabled", Message: "Enable chat session context provider for next edit suggestions.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.inlineEdits.diagnosticsContextProvider.enabled", Message: "Enable diagnostics context provider for next edit suggestions.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.inlineEdits.nextCursorPrediction.currentFileMaxTokens", Message: "Maximum tokens for current file in next cursor prediction.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.inlineEdits.renameSymbolSuggestions", Message: "Enable rename symbol suggestions in inline edits.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.inlineEdits.triggerOnEditorChangeAfterSeconds", Message: "Trigger inline edits after editor has been idle for this many seconds.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.inlineEdits.xtabProvider.modelConfiguration", Message: "Advanced model configuration for the next edit suggestions xtab provider. Optional `reasoningEffort` sends `reasoning_effort` and accepts `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, or `max`; supported levels depend on the model. Optional `maxCompletionTokens` is a positive integer budget for completion tokens, including reasoning tokens, and sends `max_completion_tokens` instead of `max_tokens`. When `github.copilot.chat.advanced.inlineEdits.xtabProvider.usePrediction` is true, both `useMaxTokens` and `maxCompletionTokens` are ignored and neither token limit is sent. Otherwise, setting `github.copilot.chat.advanced.inlineEdits.xtabProvider.useMaxTokens` to false suppresses both token limits. Omitting these fields preserves existing request behavior. For example: `{ \"modelName\": \"your-model\", \"includeTagsInCurrentFile\": false, \"reasoningEffort\": \"low\", \"maxCompletionTokens\": 8192 }`. The same fields are supported in the experiment-driven `modelConfigurationString` and `defaultModelConfigurationString` JSON strings.\n\n**Note**: This is an advanced setting.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.instantApply.shortContextLimit", Message: "Token limit for short context instant apply.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.instantApply.shortContextModelName", Message: "Model name for short context instant apply.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.localIndex.enabled", Message: "Enable local session tracking. When enabled, session data is tracked locally for /chronicle commands.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.localWorkspaceRecording.enabled", Message: "Enable local workspace recording for analysis.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.localeOverride", Message: "Specify a locale that Copilot should respond in, e.g. `en` or `fr`. By default, Copilot will respond using VS Code's configured display language locale.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.modelCapabilityOverrides", Message: "Per-model capability overrides keyed by model id, intended for evaluating preview and tenanted models against an existing model's capability profile. For each model id, declare an aliased `family` or set `thinkingInHistory` to control replay of thinking from earlier user turns for Chat Completions models. Setting `family` to a known production family (e.g. `\"claude-opus-4.7\"`) makes the model receive that family's full capability profile — Anthropic family detection, latest Opus prompt, multi-replace tools, tool search, context editing, extended cache TTL — without a code change.\n\n**Note**: This is an advanced setting for evaluation use; it is not intended for regular end-user configuration.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.nesFetcher", Message: "Sets the fetcher used for the next edit suggestions.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.nextEditSuggestions.eagerness", Message: "Controls how eagerly next edit suggestions are shown. Higher values show more suggestions with less delay.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.nextEditSuggestions.eagerness.auto", Message: "Automatically determine the eagerness level.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.nextEditSuggestions.eagerness.auto.label", Message: "Auto", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.nextEditSuggestions.eagerness.high", Message: "Show more suggestions with minimal delay.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.nextEditSuggestions.eagerness.high.label", Message: "High", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.nextEditSuggestions.eagerness.low", Message: "Show fewer suggestions with longer delays.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.nextEditSuggestions.eagerness.low.label", Message: "Low", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.nextEditSuggestions.eagerness.medium", Message: "Balanced suggestion frequency and delay.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.nextEditSuggestions.eagerness.medium.label", Message: "Medium", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.nextEditSuggestions.preferredModel", Message: "Preferred model for next edit suggestions.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.notebook.alternativeFormat", Message: "Alternative document format for notebooks.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.notebook.alternativeNESFormat.enabled", Message: "Enable alternative format for Next Edit Suggestions in notebooks.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.notebook.enhancedNextEditSuggestions", Message: "Controls whether to use an enhanced approach for generating next edit suggestions in notebook cells.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.notebook.followCellExecution", Message: "Controls whether the currently executing cell is revealed into the viewport upon execution from Copilot.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.notebook.inlineEditAgent.enabled", Message: "Enable agent-like behavior from the notebook inline chat widget.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.notebook.summaryExperimentEnabled", Message: "Enable the notebook summary experiment.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.notebook.variableFilteringEnabled", Message: "Enable filtering variables by cell document symbols.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.omitBaseAgentInstructions", Message: "Omit base agent instructions from prompts.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.organizationCustomAgents.enabled", Message: "When enabled, Copilot will load custom agents defined by your GitHub Organization.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.organizationInstructions.enabled", Message: "When enabled, Copilot will load custom instructions defined by your GitHub Organization.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.planAgent.additionalTools", Message: "Additional tools to enable for the Plan agent, on top of built-in tools. Use fully-qualified tool names (e.g., `github/issue_read`, `mcp_server/tool_name`).", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.projectLabels.chat", Message: "Add project labels in chat requests.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.projectLabels.expanded", Message: "Use the expanded format for project labels in prompts.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.projectLabels.inline", Message: "Add project labels in inline edit requests.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.promptFileContextProvider.enabled", Message: "Enable prompt file context provider.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.pullRequestDescriptionGeneration.instruction.file", Message: "A path to a file with instructions that will be added to Copilot requests that generate pull request titles and descriptions.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.pullRequestDescriptionGeneration.instruction.text", Message: "Text instructions that will be added to Copilot requests that generate pull request titles and descriptions.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.pullRequestDescriptionGeneration.instructions", Message: "A set of instructions that will be added to Copilot requests that generate pull request titles and descriptions.\nInstructions can come from: \n- a file in the workspace: `{ \"file\": \"fileName\" }`\n- text in natural language: `{ \"text\": \"Always include a list of key changes.\" }`\n\nNote: Keep your instructions short and precise. Poor instructions can degrade Copilot's quality and performance.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.rateLimitAutoSwitchToAuto", Message: "Automatically switch to the Auto model and retry when you hit a per-model rate limit.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.recordVideoSkill.enabled", Message: "Make the `/record-video` skill available to Copilot CLI sessions. It records short WebM demo videos of web pages and web-based apps with Playwright, for example in the Integrated Browser. Start a new session after changing this setting.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.renameSuggestions.triggerAutomatically", Message: "Controls whether Copilot generates suggestions for renaming", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.responsesApi.promptCacheBreakpoint.enabled", Message: "Enables explicit prompt caching for supported OpenAI models using the Responses API. Agent requests retain up to 20 conversation breakpoints in addition to two prefix anchors for system instructions and global context.\n\n**Note**: For bring-your-own-key models, explicit prompt caching is only used when this setting is explicitly enabled, because some gateways do not forward the cache breakpoint markers.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.responsesApi.promptCacheKey.enabled", Message: "Enables prompt cache key being set for the Responses API.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.responsesApiContextManagement.enabled", Message: "Enables context management for the Responses API. Requires `#github.copilot.chat.useResponsesApi#`.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.review.intent", Message: "Enable intent detection for code review.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.reviewAgent.enabled", Message: "Enables the code review agent.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.reviewSelection.enabled", Message: "Enables code review on current selection.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.reviewSelection.instruction.file", Message: "A path to a file that will be added to Copilot requests that provide code review for the current selection. Optionally, you can specify a language for the instruction.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.reviewSelection.instruction.text", Message: "A text instruction that will be added to Copilot requests that provide code review for the current selection. Optionally, you can specify a language for the instruction.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.reviewSelection.instructions", Message: "A set of instructions that will be added to Copilot requests that provide code review for the current selection.\nInstructions can come from: \n- a file in the workspace: `{ \"file\": \"fileName\" }`\n- text in natural language: `{ \"text\": \"Use underscore for field names.\" }`\n\nNote: Keep your instructions short and precise. Poor instructions can degrade Copilot's effectiveness.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.scopeSelection", Message: "Whether to prompt the user to select a specific symbol scope if the user uses `/explain` and the active editor has no selection.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.searchSubagent.enabled", Message: "Enable the search subagent tool for iterative code exploration in the workspace.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.searchSubagent.model", Message: "Model to use for the search subagent. When useAgenticProxy is enabled, defaults to 'vscode-agentic-search-router-a'. Otherwise defaults to the main agent model.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.searchSubagent.subagentSemanticSearchEnabled", Message: "Enable the semantic search tool for the search subagent.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.searchSubagent.thoroughnessEnabled", Message: "Enable the thoroughness parameter on the search subagent tool. When enabled, the caller can pass 'normal' or 'deep' to adjust the number of allowed tool-call turns (1× or 2× the base toolCallLimit respectively).", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.searchSubagent.toolCallLimit", Message: "Maximum number of tool calls the search subagent can make during exploration.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.searchSubagent.useAgenticProxy", Message: "Use the agentic proxy for the search subagent tool.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.sessionSearch.cloudSync.enabled", Message: "Enable cloud sync for session data. When enabled, session data is synced to your Copilot account for cross-device access.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.sessionSearch.cloudSync.excludeRepositories", Message: "Repository patterns to exclude from cloud sync. Use exact `owner/repo` names or glob patterns like `my-org/*`. Sessions from matching repos will only be stored locally.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.sessionSearch.enabled", Message: "Enable session search and /chronicle commands. This is a team-internal setting.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.sessionSearch.localIndex.enabled", Message: "Enable local session tracking. When enabled, Copilot tracks session data locally for /chronicle commands.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.setupTests.enabled", Message: "Enables the `/setupTests` intent and prompting in `/tests` generation.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.skill.enabled", Message: "Enable the skill tool in Copilot Chat. When enabled, skills are invoked via a dedicated skill tool instead of readFile.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.summarizeAgentConversationHistory.enabled", Message: "Whether to auto-compact agent conversation history once the context window is filled.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.summarizeAgentConversationHistoryThreshold", Message: "Threshold at which agent conversation history is compacted. Specify either a ratio of the model's context window (a value greater than `0` and at most `1`, e.g. `0.8` to compact at 80%) or an absolute token count (a value of `100` or greater, e.g. `60000`). Leave unset to use the model's full context window.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.switchAgent.enabled", Message: "Allow agent to switch to the Plan agent for research, exploration, and planning tasks.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.terminalChatLocation", Message: "Controls where chat queries from the terminal should be opened.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.terminalChatLocation.chatView", Message: "Open the chat view.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.terminalChatLocation.quickChat", Message: "Open quick chat.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.terminalChatLocation.terminal", Message: "Open terminal inline chat", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.testGeneration.instructions", Message: "A set of instructions that will be added to Copilot requests that generate tests.\nInstructions can come from: \n- a file in the workspace: `{ \"file\": \"fileName\" }`\n- text in natural language: `{ \"text\": \"Use underscore for field names.\" }`\n\nNote: Keep your instructions short and precise. Poor instructions can degrade Copilot's quality and performance.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.testGeneration.instructions.deprecated", Message: "Use instructions files instead. See https://aka.ms/vscode-ghcp-custom-instructions for more information.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.thinkingInHistory", Message: "Whether the Chat Completions model accepts thinking replayed from earlier user turns. Enabled by default for Kimi K3 and newer. Enable only for models that support preserved thinking.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.tools.defaultToolsGrouped", Message: "Group default tools in prompts.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.tools.viewImage.enabled", Message: "Enable the view image tool, which allows the agent to view image files such as png, jpg, jpeg, gif, and webp.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.updated53CodexPrompt.enabled", Message: "Enables the updated prompt for gpt-5.3-codex model.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.useMessagesApi", Message: "Use the Messages API instead of the Chat Completions API when supported.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.useResponsesApi", Message: "Use the Responses API instead of the Chat Completions API when supported. Enables reasoning and reasoning summaries.\n\n**Note**: This is an experimental feature that is not yet activated for all users.\n\n**Important**: For Custom Endpoint models, the API type is independent of this setting and is determined per-model via the `apiType` property, or inferred from the `url` path when omitted.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.useResponsesApiTruncation", Message: "Use Responses API for truncation.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.virtualTools.threshold", Message: "This setting defines the tool count over which virtual tools should be used. Virtual tools group similar sets of tools together and they allow the model to activate them on-demand. Certain tool groups will optimistically be pre-activated. We are actively developing this feature and you experience degraded tool calling once the threshold is hit.\n\nMay be set to `0` to disable virtual tools.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.workspace.codeSearchExternalIngest.enabled", Message: "Enable external ingest for semantic codebase search in this workspace. This setting can be used to enable/disable external ingest, but your Copilot Enterprise or Copilot subscription policies ultimately control availability. [Learn more about external ingest policies](https://aka.ms/vscode-external-ingest-policy).", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.workspace.enableCodeSearch", Message: "Enable code search in workspace context.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.workspace.maxLocalIndexSize", Message: "Maximum size of the local workspace index.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.config.workspace.preferredEmbeddingsModel", Message: "Preferred embeddings model for semantic search.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.devcontainer.generateDevContainerConfig", Message: "Generate Dev Container Configuration", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.git.generateCommitMessage", Message: "Generate Commit Message", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.git.resolveMergeConflicts", Message: "Resolve Conflicts with AI", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.icon", Message: "GitHub Copilot icon", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.nextEditSuggestions.allowWhitespaceOnlyChanges", Message: "Whether to allow whitespace-only changes be proposed by next edit suggestions (NES).", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.nextEditSuggestions.enabled", Message: "Whether to enable next edit suggestions (NES).\n\nNES can propose a next edit based on your recent changes. [Learn more](https://aka.ms/vscode-nes) about next edit suggestions.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.nextEditSuggestions.extendedRange", Message: "Whether to allow next edit suggestions (NES) to modify code farther away from the cursor position.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.nextEditSuggestions.fixes", Message: "Whether to offer fixes for diagnostics via next edit suggestions (NES).", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.resetAutomaticCommandExecutionPrompt", Message: "Reset Automatic Command Execution Prompt", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.session.providerDescription.cloud", Message: "Delegate tasks to the GitHub Copilot coding agent. The agent iterates via chat and works asynchronously in the cloud to implement changes and pull requests as needed.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.submenu.copilot.label", Message: "Copilot", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.submenu.reviewComment.applyAndNext.label", Message: "Apply and Go to Next", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.submenu.reviewComment.discard.label", Message: "Discard", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.submenu.reviewComment.discardAndNext.label", Message: "Discard and Go to Next", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.tools.createAndRunTask.description", Message: "Create and run a task in the workspace", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.tools.createAndRunTask.name", Message: "Create and Run Task", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.tools.createAndRunTask.userDescription", Message: "Create and run a task in the workspace", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.tools.githubRepo.name", Message: "Semantic Search GitHub Repository", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.tools.githubRepo.userDescription", Message: "Semantic Search a GitHub repository for relevant source code snippets. You can specify a repository using `owner/repo`", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.tools.githubTextSearch.name", Message: "GitHub Text Search", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.tools.githubTextSearch.userDescription", Message: "Text search a GitHub repository or organization for files containing specific keywords or code patterns.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.tools.openEmptyFolder.name", Message: "Open an empty folder as VS Code workspace", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.viewsWelcome.chatDisabled", Message: "GitHub Copilot Chat is currently disabled for your account by an organization administrator. Contact an organization administrator to enable chat.\n\n[Learn More](https://docs.github.com/en/copilot/managing-copilot/managing-github-copilot-in-your-organization/managing-github-copilot-features-in-your-organization/managing-policies-for-copilot-in-your-organization)", Comment: "{Locked='['}\n{Locked='](https://docs.github.com/en/copilot/managing-copilot/managing-github-copilot-in-your-organization/managing-github-copilot-features-in-your-organization/managing-policies-for-copilot-in-your-organization)'}" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.viewsWelcome.contactSupport", Message: "There seems to be a problem with your account. Please contact GitHub support.\n\n[Contact Support](https://support.github.com/?editor=vscode)", Comment: "{Locked='['}\n{Locked='](https://support.github.com/?editor=vscode)'}" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.viewsWelcome.debug", Message: "Debug using a [terminal command](command:github.copilot.chat.startCopilotDebugCommand) or in an [interactive chat](command:workbench.action.chat.open?%7B%22query%22%3A%22%40vscode%20%2FstartDebugging%20%22%2C%22isPartialQuery%22%3Atrue%7D).", Comment: "{Locked='['}\n{Locked='](command:github.copilot.chat.startCopilotDebugCommand)'}\n{Locked='](command:workbench.action.chat.open?%7B%22query%22%3A%22%40vscode%20%2FstartDebugging%20%22%2C%22isPartialQuery%22%3Atrue%7D)'}" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.viewsWelcome.enterprise", Message: "Contact your GitHub organization administrator to enable Copilot.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.viewsWelcome.gitHubLoginFailed", Message: "GitHub login failed. Please sign in to your GitHub account to use Copilot.\n\n[Sign In](command:workbench.action.chat.triggerSetupForceSignIn)\n\nSee also [Copilot log](command:github.copilot.debug.showOutputChannel.internal) and [run diagnostics](command:github.copilot.debug.collectDiagnostics.internal).", Comment: "{Locked='['}\n{Locked='](command:workbench.action.chat.triggerSetupForceSignIn)'}\n{Locked='](command:github.copilot.debug.showOutputChannel.internal)'}\n{Locked='](command:github.copilot.debug.collectDiagnostics.internal)'}" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.viewsWelcome.individual.expired", Message: "Your Copilot subscription has expired.\n\n[Review Copilot Settings](https://github.com/settings/copilot?editor=vscode)", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.viewsWelcome.invalidToken", Message: "Your GitHub token is invalid. Please sign in again to refresh your authentication.\n\n[Sign In](command:workbench.action.chat.triggerSetupForceSignIn)\n\nSee also [Copilot log](command:github.copilot.debug.showOutputChannel.internal) and [run diagnostics](command:github.copilot.debug.collectDiagnostics.internal).", Comment: "{Locked='['}\n{Locked='](command:workbench.action.chat.triggerSetupForceSignIn)'}\n{Locked='](command:github.copilot.debug.showOutputChannel.internal)'}\n{Locked='](command:github.copilot.debug.collectDiagnostics.internal)'}" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.viewsWelcome.offline", Message: "GitHub Copilot servers could not be reached. Please check your internet connection and try again.\n\n[Retry Connection](command:github.copilot.refreshToken)\n\nSee also [Copilot log](command:github.copilot.debug.showOutputChannel.internal) and [run diagnostics](command:github.copilot.debug.collectDiagnostics.internal).", Comment: "{Locked='['}\n{Locked='](command:github.copilot.refreshToken)'}\n{Locked='](command:github.copilot.debug.showOutputChannel.internal)'}\n{Locked='](command:github.copilot.debug.collectDiagnostics.internal)'}" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.viewsWelcome.rateLimited", Message: "Your account has exceeded GitHub's API rate limit. Please wait a few minutes and try again.\n\n[Retry](command:github.copilot.refreshToken)\n\nSee also [Copilot log](command:github.copilot.debug.showOutputChannel.internal) and [run diagnostics](command:github.copilot.debug.collectDiagnostics.internal).", Comment: "{Locked='['}\n{Locked='](command:github.copilot.refreshToken)'}\n{Locked='](command:github.copilot.debug.showOutputChannel.internal)'}\n{Locked='](command:github.copilot.debug.collectDiagnostics.internal)'}" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.viewsWelcome.switchToReleaseChannel", Message: "The Pre-Release version of the GitHub Copilot Chat extension is not currently supported in the stable version of VS Code. Please switch to the release version for GitHub Copilot Chat or try VS Code Insiders.\n\n[Switch to Release Version and Reload](command:runCommands?%7B%22commands%22%3A%5B%7B%22command%22%3A%22workbench.extensions.action.switchToRelease%22%2C%22args%22%3A%5B%22GitHub.copilot-chat%22%5D%7D%2C%22workbench.action.reloadWindow%22%5D%7D)\n\n[Switch to VS Code Insiders](https://aka.ms/vscode-insiders)", Comment: "{Locked='['}\n{Locked='](command:runCommands?%7B%22commands%22%3A%5B%7B%22command%22%3A%22workbench.extensions.action.switchToRelease%22%2C%22args%22%3A%5B%22GitHub.copilot-chat%22%5D%7D%2C%22workbench.action.reloadWindow%22%5D%7D)'}\n{Locked='](https://aka.ms/vscode-insiders)'}" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.description", Message: "Your AI pair programmer to write code faster and smarter", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.edits.description", Message: "Use **Copilot Edits** to select files you want to work with and describe changes you want to make. Copilot applies them directly to your files.\n[Edit with Copilot](command:workbench.action.chat.open?%7B%22mode%22%3A%22edit%22%7D)", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.edits.media.altText", Message: "The video shows the user dragging and dropping files into the Copilot Edits input box located in the secondary sidebar. Copilot then updates the file according to the user’s request", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.edits.title", Message: "Make changes using natural language", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.firstSuggest.description", Message: "As you type in the editor, Copilot suggests code to help you complete what you started.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.firstSuggest.media.altText", Message: "The video shows different Copilot inline suggestions, where Copilot suggests code to help the user complete their code", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.firstSuggest.title", Message: "AI-suggested inline suggestions", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.inlineChatMac.description", Message: "Sometimes, it's easier to describe the code you want to write directly within a file.\nPlace your cursor or make a selection and use **``Cmd+I``** to open **Inline Chat**.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.inlineChatMac.media.altText", Message: "The video shows the user invoking the inline chat widget and asking Copilot to make a change in the file using natural language. Copilot then makes the requested change", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.inlineChatMac.title", Message: "Use natural language in your files", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.inlineChatNotMac.description", Message: "Sometimes, it's easier to describe the code you want to write directly within a file.\nPlace your cursor or make a selection and use **``Ctrl+I``** to open **Inline Chat**.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.inlineChatNotMac.media.altText", Message: "Inline Chat view in the editor. The video shows the user invoking the inline chat widget and asking Copilot to make a change in the file using natural language. Copilot then makes the requested change", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.inlineChatNotMac.title", Message: "Use natural language in your files", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.panelChat.description", Message: "Ask Copilot programming questions or get help with your code using **@workspace**.\n Type **@** to see all available chat participants that you can chat with directly, each with their own expertise.\n[Chat with Copilot](command:workbench.action.chat.open?%7B%22mode%22%3A%22ask%22%7D)", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.panelChat.media.altText", Message: "The user invokes @workspace in the Chat panel in the secondary sidebar to understand the code base. Copilot retrieves the relevant information and provides a response with links to the files", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.panelChat.title", Message: "Chat about your code", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.setup.noAction.description", Message: "You can use Copilot to generate code across multiple files, fix errors, ask questions about your code and much more using natural language.\n We now offer [Copilot for free](https://github.com/features/copilot/plans) with your GitHub account.", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.setup.signIn.description", Message: "You can use Copilot to generate code across multiple files, fix errors, ask questions about your code and much more using natural language.\n We now offer [Copilot for free](https://github.com/features/copilot/plans) with your GitHub account.\n\n[Use Copilot for Free](command:workbench.action.chat.triggerSetupForceSignIn)", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.setup.signIn.title", Message: "Sign in to use Copilot for free", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.setup.signUp.description", Message: "You can use Copilot to generate code across multiple files, fix errors, ask questions about your code and much more using natural language.\n We now offer [Copilot for free](https://github.com/features/copilot/plans) with your GitHub account.\n\n[Use Copilot for Free](command:workbench.action.chat.triggerSetupForceSignIn)", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.setup.signUp.title", Message: "Get started with Copilot for free", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.signIn.description", Message: "To get started with Copilot, sign in with your GitHub account.\nMake sure you're using the correct GitHub account. You can also sign in later using the account menu.\n\n[Sign In](command:workbench.action.chat.triggerSetupForceSignIn)", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.signIn.media.altText", Message: "Sign in to GitHub via this walkthrough or VS Code's account menu", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.signIn.title", Message: "Sign in with GitHub", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.sparkle.description", Message: "Copilot enhances your coding experience with AI-powered smart actions throughout the VS Code interface.\nLook for $(sparkle) icons, such as in the [Source Control view](command:workbench.view.scm), where Copilot generates commit messages and PR descriptions based on code changes.\n\n[Discover Tips and Tricks](https://code.visualstudio.com/docs/copilot/copilot-vscode-features)", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.sparkle.media.altText", Message: "The video shows the sparkle icon in the source control input box being clicked, triggering GitHub Copilot to generate a commit message automatically", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.sparkle.title", Message: "Look out for smart actions", Comment: "" },
-	{ Extension: "copilot", Locale: "default", Key: "github.copilot.walkthrough.title", Message: "GitHub Copilot", Comment: "" },
-	{ Extension: "cpp", Locale: "default", Key: "description", Message: "Provides snippets, syntax highlighting, bracket matching and folding in C/C++ files.", Comment: "" },
-	{ Extension: "cpp", Locale: "default", Key: "displayName", Message: "C/C++ Language Basics", Comment: "" },
-	{ Extension: "csharp", Locale: "default", Key: "description", Message: "Provides snippets, syntax highlighting, bracket matching and folding in C# files.", Comment: "" },
-	{ Extension: "csharp", Locale: "default", Key: "displayName", Message: "C# Language Basics", Comment: "" },
-	{ Extension: "css", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching for CSS, LESS and SCSS files.", Comment: "" },
-	{ Extension: "css", Locale: "default", Key: "displayName", Message: "CSS Language Basics", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.colorDecorators.enable.deprecationMessage", Message: "The setting `css.colorDecorators.enable` has been deprecated in favor of `editor.colorDecorators`.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.completion.completePropertyWithSemicolon.desc", Message: "Insert semicolon at end of line when completing CSS properties.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.completion.triggerPropertyValueCompletion.desc", Message: "By default, VS Code triggers property value completion after selecting a CSS property. Use this setting to disable this behavior.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.customData.desc", Message: "A list of relative file paths pointing to JSON files following the [custom data format](https://github.com/microsoft/vscode-css-languageservice/blob/master/docs/customData.md).\n\nVS Code loads custom data on startup to enhance its CSS support for CSS custom properties (variables), at-rules, pseudo-classes, and pseudo-elements you specify in the JSON files.\n\nThe file paths are relative to workspace and only workspace folder settings are considered.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.format.braceStyle.desc", Message: "Put braces on the same line as rules (`collapse`) or put braces on own line (`expand`).", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.format.enable.desc", Message: "Enable/disable default CSS formatter.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.format.maxPreserveNewLines.desc", Message: "Maximum number of line breaks to be preserved in one chunk, when `#css.format.preserveNewLines#` is enabled.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.format.newlineBetweenRules.desc", Message: "Separate rulesets by a blank line.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.format.newlineBetweenSelectors.desc", Message: "Separate selectors with a new line.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.format.preserveNewLines.desc", Message: "Whether existing line breaks before rules and declarations should be preserved.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.format.spaceAroundSelectorSeparator.desc", Message: "Ensure a space character around selector separators `>`, `+`, `~` (e.g. `a > b`).", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.hover.documentation", Message: "Show property and value documentation in CSS hovers.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.hover.references", Message: "Show references to MDN in CSS hovers.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.lint.argumentsInColorFunction.desc", Message: "Invalid number of parameters.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.lint.boxModel.desc", Message: "Do not use `width` or `height` when using `padding` or `border`.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.lint.compatibleVendorPrefixes.desc", Message: "When using a vendor-specific prefix make sure to also include all other vendor-specific properties.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.lint.duplicateProperties.desc", Message: "Do not use duplicate style definitions.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.lint.emptyRules.desc", Message: "Do not use empty rulesets.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.lint.float.desc", Message: "Avoid using `float`. Floats lead to fragile CSS that is easy to break if one aspect of the layout changes.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.lint.fontFaceProperties.desc", Message: "`@font-face` rule must define `src` and `font-family` properties.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.lint.hexColorLength.desc", Message: "Hex colors must consist of 3, 4, 6 or 8 hex numbers.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.lint.idSelector.desc", Message: "Selectors should not contain IDs because these rules are too tightly coupled with the HTML.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.lint.ieHack.desc", Message: "IE hacks are only necessary when supporting IE7 and older.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.lint.importStatement.desc", Message: "Import statements do not load in parallel.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.lint.important.desc", Message: "Avoid using `!important`. It is an indication that the specificity of the entire CSS has gotten out of control and needs to be refactored.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.lint.propertyIgnoredDueToDisplay.desc", Message: "Property is ignored due to the display. E.g. with `display: inline`, the `width`, `height`, `margin-top`, `margin-bottom`, and `float` properties have no effect.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.lint.universalSelector.desc", Message: "The universal selector (`*`) is known to be slow.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.lint.unknownAtRules.desc", Message: "Unknown at-rule.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.lint.unknownProperties.desc", Message: "Unknown property.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.lint.unknownVendorSpecificProperties.desc", Message: "Unknown vendor specific property.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.lint.validProperties.desc", Message: "A list of properties that are not validated against the `unknownProperties` rule.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.lint.vendorPrefix.desc", Message: "When using a vendor-specific prefix, also include the standard property.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.lint.zeroUnits.desc", Message: "No unit for zero needed.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.title", Message: "CSS", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.trace.server.desc", Message: "Traces the communication between VS Code and the CSS language server.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.validate.desc", Message: "Enables or disables all validations.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "css.validate.title", Message: "Controls CSS validation and problem severities.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "description", Message: "Provides rich language support for CSS, LESS and SCSS files.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "displayName", Message: "CSS Language Features", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.colorDecorators.enable.deprecationMessage", Message: "The setting `less.colorDecorators.enable` has been deprecated in favor of `editor.colorDecorators`.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.completion.completePropertyWithSemicolon.desc", Message: "Insert semicolon at end of line when completing CSS properties.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.completion.triggerPropertyValueCompletion.desc", Message: "By default, VS Code triggers property value completion after selecting a CSS property. Use this setting to disable this behavior.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.format.braceStyle.desc", Message: "Put braces on the same line as rules (`collapse`) or put braces on own line (`expand`).", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.format.enable.desc", Message: "Enable/disable default LESS formatter.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.format.maxPreserveNewLines.desc", Message: "Maximum number of line breaks to be preserved in one chunk, when `#less.format.preserveNewLines#` is enabled.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.format.newlineBetweenRules.desc", Message: "Separate rulesets by a blank line.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.format.newlineBetweenSelectors.desc", Message: "Separate selectors with a new line.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.format.preserveNewLines.desc", Message: "Whether existing line breaks before rules and declarations should be preserved.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.format.spaceAroundSelectorSeparator.desc", Message: "Ensure a space character around selector separators `>`, `+`, `~` (e.g. `a > b`).", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.hover.documentation", Message: "Show property and value documentation in LESS hovers.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.hover.references", Message: "Show references to MDN in LESS hovers.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.lint.argumentsInColorFunction.desc", Message: "Invalid number of parameters.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.lint.boxModel.desc", Message: "Do not use `width` or `height` when using `padding` or `border`.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.lint.compatibleVendorPrefixes.desc", Message: "When using a vendor-specific prefix make sure to also include all other vendor-specific properties.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.lint.duplicateProperties.desc", Message: "Do not use duplicate style definitions.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.lint.emptyRules.desc", Message: "Do not use empty rulesets.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.lint.float.desc", Message: "Avoid using `float`. Floats lead to fragile CSS that is easy to break if one aspect of the layout changes.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.lint.fontFaceProperties.desc", Message: "`@font-face` rule must define `src` and `font-family` properties.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.lint.hexColorLength.desc", Message: "Hex colors must consist of 3, 4, 6 or 8 hex numbers.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.lint.idSelector.desc", Message: "Selectors should not contain IDs because these rules are too tightly coupled with the HTML.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.lint.ieHack.desc", Message: "IE hacks are only necessary when supporting IE7 and older.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.lint.importStatement.desc", Message: "Import statements do not load in parallel.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.lint.important.desc", Message: "Avoid using `!important`. It is an indication that the specificity of the entire CSS has gotten out of control and needs to be refactored.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.lint.propertyIgnoredDueToDisplay.desc", Message: "Property is ignored due to the display. E.g. with `display: inline`, the `width`, `height`, `margin-top`, `margin-bottom`, and `float` properties have no effect.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.lint.universalSelector.desc", Message: "The universal selector (`*`) is known to be slow.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.lint.unknownAtRules.desc", Message: "Unknown at-rule.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.lint.unknownProperties.desc", Message: "Unknown property.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.lint.unknownVendorSpecificProperties.desc", Message: "Unknown vendor specific property.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.lint.validProperties.desc", Message: "A list of properties that are not validated against the `unknownProperties` rule.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.lint.vendorPrefix.desc", Message: "When using a vendor-specific prefix, also include the standard property.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.lint.zeroUnits.desc", Message: "No unit for zero needed.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.title", Message: "LESS", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.validate.desc", Message: "Enables or disables all validations.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "less.validate.title", Message: "Controls LESS validation and problem severities.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.colorDecorators.enable.deprecationMessage", Message: "The setting `scss.colorDecorators.enable` has been deprecated in favor of `editor.colorDecorators`.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.completion.completePropertyWithSemicolon.desc", Message: "Insert semicolon at end of line when completing CSS properties.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.completion.triggerPropertyValueCompletion.desc", Message: "By default, VS Code triggers property value completion after selecting a CSS property. Use this setting to disable this behavior.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.format.braceStyle.desc", Message: "Put braces on the same line as rules (`collapse`) or put braces on own line (`expand`).", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.format.enable.desc", Message: "Enable/disable default SCSS formatter.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.format.maxPreserveNewLines.desc", Message: "Maximum number of line breaks to be preserved in one chunk, when `#scss.format.preserveNewLines#` is enabled.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.format.newlineBetweenRules.desc", Message: "Separate rulesets by a blank line.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.format.newlineBetweenSelectors.desc", Message: "Separate selectors with a new line.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.format.preserveNewLines.desc", Message: "Whether existing line breaks before rules and declarations should be preserved.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.format.spaceAroundSelectorSeparator.desc", Message: "Ensure a space character around selector separators `>`, `+`, `~` (e.g. `a > b`).", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.hover.documentation", Message: "Show property and value documentation in SCSS hovers.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.hover.references", Message: "Show references to MDN in SCSS hovers.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.lint.argumentsInColorFunction.desc", Message: "Invalid number of parameters.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.lint.boxModel.desc", Message: "Do not use `width` or `height` when using `padding` or `border`.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.lint.compatibleVendorPrefixes.desc", Message: "When using a vendor-specific prefix make sure to also include all other vendor-specific properties.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.lint.duplicateProperties.desc", Message: "Do not use duplicate style definitions.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.lint.emptyRules.desc", Message: "Do not use empty rulesets.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.lint.float.desc", Message: "Avoid using `float`. Floats lead to fragile CSS that is easy to break if one aspect of the layout changes.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.lint.fontFaceProperties.desc", Message: "`@font-face` rule must define `src` and `font-family` properties.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.lint.hexColorLength.desc", Message: "Hex colors must consist of 3, 4, 6 or 8 hex numbers.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.lint.idSelector.desc", Message: "Selectors should not contain IDs because these rules are too tightly coupled with the HTML.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.lint.ieHack.desc", Message: "IE hacks are only necessary when supporting IE7 and older.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.lint.importStatement.desc", Message: "Import statements do not load in parallel.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.lint.important.desc", Message: "Avoid using `!important`. It is an indication that the specificity of the entire CSS has gotten out of control and needs to be refactored.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.lint.propertyIgnoredDueToDisplay.desc", Message: "Property is ignored due to the display. E.g. with `display: inline`, the `width`, `height`, `margin-top`, `margin-bottom`, and `float` properties have no effect.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.lint.universalSelector.desc", Message: "The universal selector (`*`) is known to be slow.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.lint.unknownAtRules.desc", Message: "Unknown at-rule.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.lint.unknownProperties.desc", Message: "Unknown property.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.lint.unknownVendorSpecificProperties.desc", Message: "Unknown vendor specific property.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.lint.validProperties.desc", Message: "A list of properties that are not validated against the `unknownProperties` rule.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.lint.vendorPrefix.desc", Message: "When using a vendor-specific prefix, also include the standard property.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.lint.zeroUnits.desc", Message: "No unit for zero needed.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.title", Message: "SCSS (Sass)", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.validate.desc", Message: "Enables or disables all validations.", Comment: "" },
-	{ Extension: "css-language-features", Locale: "default", Key: "scss.validate.title", Message: "Controls SCSS validation and problem severities.", Comment: "" },
-	{ Extension: "dart", Locale: "default", Key: "description", Message: "Provides syntax highlighting & bracket matching in Dart files.", Comment: "" },
-	{ Extension: "dart", Locale: "default", Key: "displayName", Message: "Dart Language Basics", Comment: "" },
-	{ Extension: "debug-auto-launch", Locale: "default", Key: "description", Message: "Helper for auto-attach feature when node-debug extensions are not active.", Comment: "" },
-	{ Extension: "debug-auto-launch", Locale: "default", Key: "displayName", Message: "Node Debug Auto-attach", Comment: "" },
-	{ Extension: "debug-auto-launch", Locale: "default", Key: "toggle.auto.attach", Message: "Toggle Auto Attach", Comment: "" },
-	{ Extension: "debug-server-ready", Locale: "default", Key: "debug.server.ready.action.debugWithChrome.description", Message: "Start debugging with the 'Debugger for Chrome'.", Comment: "" },
-	{ Extension: "debug-server-ready", Locale: "default", Key: "debug.server.ready.action.description", Message: "What to do with the URI when the server is ready.", Comment: "" },
-	{ Extension: "debug-server-ready", Locale: "default", Key: "debug.server.ready.action.openExternally.description", Message: "Open URI externally with the default application.", Comment: "" },
-	{ Extension: "debug-server-ready", Locale: "default", Key: "debug.server.ready.action.openIntegratedBrowser.description", Message: "Open URI in the integrated browser.", Comment: "" },
-	{ Extension: "debug-server-ready", Locale: "default", Key: "debug.server.ready.action.startDebugging.description", Message: "Run another launch configuration.", Comment: "" },
-	{ Extension: "debug-server-ready", Locale: "default", Key: "debug.server.ready.debugConfig.description", Message: "The debug configuration to run.", Comment: "" },
-	{ Extension: "debug-server-ready", Locale: "default", Key: "debug.server.ready.debugConfigName.description", Message: "Name of the launch configuration to run.", Comment: "" },
-	{ Extension: "debug-server-ready", Locale: "default", Key: "debug.server.ready.killOnServerStop.description", Message: "Stop the child session when the parent session stopped.", Comment: "" },
-	{ Extension: "debug-server-ready", Locale: "default", Key: "debug.server.ready.pattern.description", Message: "Server is ready if this pattern appears on the debug console. The first capture group must include a URI or a port number.", Comment: "" },
-	{ Extension: "debug-server-ready", Locale: "default", Key: "debug.server.ready.serverReadyAction.description", Message: "Act upon a URI when a server program under debugging is ready (indicated by sending output of the form 'listening on port 3000' or 'Now listening on: https://localhost:5001' to the debug console.)", Comment: "" },
-	{ Extension: "debug-server-ready", Locale: "default", Key: "debug.server.ready.uriFormat.description", Message: "A format string used when constructing the URI from a port number. The first '%s' is substituted with the port number.", Comment: "" },
-	{ Extension: "debug-server-ready", Locale: "default", Key: "debug.server.ready.webRoot.description", Message: "Value passed to the debug configuration for the 'Debugger for Chrome'.", Comment: "" },
-	{ Extension: "debug-server-ready", Locale: "default", Key: "description", Message: "Open URI in browser if server under debugging is ready.", Comment: "" },
-	{ Extension: "debug-server-ready", Locale: "default", Key: "displayName", Message: "Server Ready Action", Comment: "" },
-	{ Extension: "diff", Locale: "default", Key: "description", Message: "Provides syntax highlighting & bracket matching in Diff files.", Comment: "" },
-	{ Extension: "diff", Locale: "default", Key: "displayName", Message: "Diff Language Basics", Comment: "" },
-	{ Extension: "docker", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching in Docker files.", Comment: "" },
-	{ Extension: "docker", Locale: "default", Key: "displayName", Message: "Docker Language Basics", Comment: "" },
-	{ Extension: "dotenv", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching in dotenv files.", Comment: "" },
-	{ Extension: "dotenv", Locale: "default", Key: "displayName", Message: "Dotenv Language Basics", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.balanceIn", Message: "Balance (inward)", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.balanceOut", Message: "Balance (outward)", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.decrementNumberByOne", Message: "Decrement by 1", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.decrementNumberByOneTenth", Message: "Decrement by 0.1", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.decrementNumberByTen", Message: "Decrement by 10", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.evaluateMathExpression", Message: "Evaluate Math Expression", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.incrementNumberByOne", Message: "Increment by 1", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.incrementNumberByOneTenth", Message: "Increment by 0.1", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.incrementNumberByTen", Message: "Increment by 10", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.matchTag", Message: "Go to Matching Pair", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.mergeLines", Message: "Merge Lines", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.nextEditPoint", Message: "Go to Next Edit Point", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.prevEditPoint", Message: "Go to Previous Edit Point", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.reflectCSSValue", Message: "Reflect CSS Value", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.removeTag", Message: "Remove Tag", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.selectNextItem", Message: "Select Next Item", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.selectPrevItem", Message: "Select Previous Item", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.showEmmetCommands", Message: "Show Emmet Commands", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.splitJoinTag", Message: "Split/Join Tag", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.toggleComment", Message: "Toggle Comment", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.updateImageSize", Message: "Update Image Size", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.updateTag", Message: "Update Tag", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "command.wrapWithAbbreviation", Message: "Wrap with Abbreviation", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "description", Message: "Emmet support for VS Code", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetExclude", Message: "An array of languages where Emmet abbreviations should not be expanded.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetExtensionsPath", Message: "An array of paths, where each path can contain Emmet syntaxProfiles and/or snippet files.\nIn case of conflicts, the profiles/snippets of later paths will override those of earlier paths.\nSee https://code.visualstudio.com/docs/editor/emmet for more information and an example snippet file.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetExtensionsPathItem", Message: "A path containing Emmet syntaxProfiles and/or snippets.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetIncludeLanguages", Message: "Enable Emmet abbreviations in languages that are not supported by default. Add a mapping here between the language and Emmet supported language.\n For example: `{\"vue-html\": \"html\", \"javascript\": \"javascriptreact\"}`", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetOptimizeStylesheetParsing", Message: "When set to `false`, the whole file is parsed to determine if current position is valid for expanding Emmet abbreviations. When set to `true`, only the content around the current position in CSS/SCSS/Less files is parsed.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferences", Message: "Preferences used to modify behavior of some actions and resolvers of Emmet.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesAllowCompactBoolean", Message: "If `true`, compact notation of boolean attributes are produced.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesBemElementSeparator", Message: "Element separator used for classes when using the BEM filter.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesBemModifierSeparator", Message: "Modifier separator used for classes when using the BEM filter.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesCssAfter", Message: "Symbol to be placed at the end of CSS property when expanding CSS abbreviations.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesCssBetween", Message: "Symbol to be placed at the between CSS property and value when expanding CSS abbreviations.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesCssColorShort", Message: "If `true`, color values like `#f` will be expanded to `#fff` instead of `#ffffff`.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesCssFuzzySearchMinScore", Message: "The minimum score (from 0 to 1) that fuzzy-matched abbreviation should achieve. Lower values may produce many false-positive matches, higher values may reduce possible matches.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesCssMozProperties", Message: "Comma separated CSS properties that get the `moz` vendor prefix when used in Emmet abbreviation that starts with `-`. Set to empty string to always avoid the `moz` prefix.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesCssMsProperties", Message: "Comma separated CSS properties that get the `ms` vendor prefix when used in Emmet abbreviation that starts with `-`. Set to empty string to always avoid the `ms` prefix.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesCssOProperties", Message: "Comma separated CSS properties that get the `o` vendor prefix when used in Emmet abbreviation that starts with `-`. Set to empty string to always avoid the `o` prefix.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesCssWebkitProperties", Message: "Comma separated CSS properties that get the `webkit` vendor prefix when used in Emmet abbreviation that starts with `-`. Set to empty string to always avoid the `webkit` prefix.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesFilterCommentAfter", Message: "A definition of comment that should be placed after matched element when comment filter is applied.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesFilterCommentBefore", Message: "A definition of comment that should be placed before matched element when comment filter is applied.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesFilterCommentTrigger", Message: "A comma-separated list of attribute names that should exist in the abbreviation for the comment filter to be applied.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesFloatUnit", Message: "Default unit for float values.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesFormatForceIndentTags", Message: "An array of tag names that should always get inner indentation.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesFormatNoIndentTags", Message: "An array of tag names that should never get inner indentation.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesIntUnit", Message: "Default unit for integer values.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesOutputInlineBreak", Message: "The number of sibling inline elements needed for line breaks to be placed between those elements. If `0`, inline elements are always expanded onto a single line.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesOutputReverseAttributes", Message: "If `true`, reverses attribute merging directions when resolving snippets.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesOutputSelfClosingStyle", Message: "Style of self-closing tags: html (`<br>`), xml (`<br/>`) or xhtml (`<br />`).", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesSassAfter", Message: "Symbol to be placed at the end of CSS property when expanding CSS abbreviations in Sass files.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesSassBetween", Message: "Symbol to be placed at the between CSS property and value when expanding CSS abbreviations in Sass files.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesStylusAfter", Message: "Symbol to be placed at the end of CSS property when expanding CSS abbreviations in Stylus files.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetPreferencesStylusBetween", Message: "Symbol to be placed at the between CSS property and value when expanding CSS abbreviations in Stylus files.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetShowAbbreviationSuggestions", Message: "Shows possible Emmet abbreviations as suggestions. Not applicable in stylesheets or when emmet.showExpandedAbbreviation is set to `\"never\"`.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetShowExpandedAbbreviation", Message: "Shows expanded Emmet abbreviations as suggestions.\nThe option `\"inMarkupAndStylesheetFilesOnly\"` applies to html, haml, jade, slim, xml, xsl, css, scss, sass, less and stylus.\nThe option `\"always\"` applies to all parts of the file regardless of markup/css.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetShowSuggestionsAsSnippets", Message: "If `true`, then Emmet suggestions will show up as snippets allowing you to order them as per `#editor.snippetSuggestions#` setting.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetSyntaxProfiles", Message: "Define profile for specified syntax or use your own profile with specific rules.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetTriggerExpansionOnTab", Message: "When enabled, Emmet abbreviations are expanded when pressing TAB, even when completions do not show up. When disabled, completions that show up can still be accepted by pressing TAB.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetUseInlineCompletions", Message: "If `true`, Emmet will use inline completions to suggest expansions. To prevent the non-inline completion item provider from showing up as often while this setting is `true`, turn `#editor.quickSuggestions#` to `inline` or `off` for the `other` item.", Comment: "" },
-	{ Extension: "emmet", Locale: "default", Key: "emmetVariables", Message: "Variables to be used in Emmet snippets.", Comment: "" },
-	{ Extension: "extension-editing", Locale: "default", Key: "description", Message: "Provides linting capabilities for authoring extensions.", Comment: "" },
-	{ Extension: "extension-editing", Locale: "default", Key: "displayName", Message: "Extension Authoring", Comment: "" },
-	{ Extension: "fsharp", Locale: "default", Key: "description", Message: "Provides snippets, syntax highlighting, bracket matching and folding in F# files.", Comment: "" },
-	{ Extension: "fsharp", Locale: "default", Key: "displayName", Message: "F# Language Basics", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "colors.added", Message: "Color for added resources.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "colors.blameEditorDecoration", Message: "Color for the blame editor decoration.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "colors.conflict", Message: "Color for resources with conflicts.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "colors.deleted", Message: "Color for deleted resources.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "colors.ignored", Message: "Color for ignored resources.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "colors.incomingAdded", Message: "Color for added incoming resource.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "colors.incomingDeleted", Message: "Color for deleted incoming resource.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "colors.incomingModified", Message: "Color for modified incoming resource.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "colors.incomingRenamed", Message: "Color for renamed incoming resource.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "colors.modified", Message: "Color for modified resources.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "colors.renamed", Message: "Color for renamed or copied resources.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "colors.stageDeleted", Message: "Color for deleted resources which have been staged.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "colors.stageModified", Message: "Color for modified resources which have been staged.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "colors.submodule", Message: "Color for submodule resources.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "colors.untracked", Message: "Color for untracked resources.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.addRemote", Message: "Add Remote...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.api.getRemoteSources", Message: "Get Remote Sources", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.api.getRepositories", Message: "Get Repositories", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.api.getRepositoryState", Message: "Get Repository State", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.artifactCopyBranchName", Message: "Copy Branch Name", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.artifactCopyCommitHash", Message: "Copy Commit Hash", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.artifactCopyStashName", Message: "Copy Stash Name", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.artifactCopyTagName", Message: "Copy Tag Name", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.artifactCopyWorktreePath", Message: "Copy Worktree Path", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.blameToggleEditorDecoration", Message: "Toggle Git Blame Editor Decoration", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.blameToggleStatusBarItem", Message: "Toggle Git Blame Status Bar Item", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.branch", Message: "Create Branch...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.branchFrom", Message: "Create Branch From...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.checkout", Message: "Checkout to...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.checkoutDetached", Message: "Checkout to (Detached)...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.cherryPick", Message: "Cherry Pick...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.cherryPickAbort", Message: "Abort Cherry Pick", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.clean", Message: "Discard Changes", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.cleanAll", Message: "Discard All Changes", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.cleanAllTracked", Message: "Discard All Tracked Changes", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.cleanAllUntracked", Message: "Discard All Untracked Changes", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.clone", Message: "Clone", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.cloneRecursive", Message: "Clone (Recursive)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.close", Message: "Close Repository", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.closeAllDiffEditors", Message: "Close All Diff Editors", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.closeAllUnmodifiedEditors", Message: "Close All Unmodified Editors", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.closeOtherRepositories", Message: "Close Other Repositories", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.commit", Message: "Commit", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.commitAll", Message: "Commit All", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.commitAllAmend", Message: "Commit All (Amend)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.commitAllAmendNoVerify", Message: "Commit All (Amend, No Verify)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.commitAllNoVerify", Message: "Commit All (No Verify)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.commitAllSigned", Message: "Commit All (Signed Off)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.commitAllSignedNoVerify", Message: "Commit All (Signed Off, No Verify)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.commitAmend", Message: "Commit (Amend)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.commitAmendNoVerify", Message: "Commit (Amend, No Verify)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.commitEmpty", Message: "Commit Empty", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.commitEmptyNoVerify", Message: "Commit Empty (No Verify)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.commitMessageAccept", Message: "Commit", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.commitMessageDiscard", Message: "Cancel", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.commitNoVerify", Message: "Commit (No Verify)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.commitSigned", Message: "Commit (Signed Off)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.commitSignedNoVerify", Message: "Commit (Signed Off, No Verify)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.commitStaged", Message: "Commit Staged", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.commitStagedAmend", Message: "Commit Staged (Amend)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.commitStagedAmendNoVerify", Message: "Commit Staged (Amend, No Verify)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.commitStagedNoVerify", Message: "Commit Staged (No Verify)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.commitStagedSigned", Message: "Commit Staged (Signed Off)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.commitStagedSignedNoVerify", Message: "Commit Staged (Signed Off, No Verify)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.compareWithWorkspace", Message: "Compare with Workspace", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.continueInLocalClone", Message: "Clone Repository Locally and Open on Desktop...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.continueInLocalClone.qualifiedName", Message: "Continue Working in New Local Clone", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.createFrom", Message: "Create from...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.createTag", Message: "Create Tag...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.createWorktree", Message: "Create Worktree...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.delete", Message: "Delete", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.deleteBranch", Message: "Delete Branch...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.deleteRef", Message: "Delete", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.deleteRemoteBranch", Message: "Delete Remote Branch...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.deleteRemoteTag", Message: "Delete Remote Tag...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.deleteTag", Message: "Delete Tag...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.deleteWorktree", Message: "Delete Worktree...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.deleteWorktree2", Message: "Delete Worktree", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.fetch", Message: "Fetch", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.fetchAll", Message: "Fetch From All Remotes", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.fetchPrune", Message: "Fetch (Prune)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.git.acceptMerge", Message: "Complete Merge", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.git.openMergeEditor", Message: "Resolve in Merge Editor", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.git.runGitMerge", Message: "Compute Conflicts With Git", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.git.runGitMergeDiff3", Message: "Compute Conflicts With Git (Diff3)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.graphCheckout", Message: "Checkout", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.graphCheckoutDetached", Message: "Checkout (Detached)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.graphCherryPick", Message: "Cherry Pick", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.graphCompareRef", Message: "Compare with...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.graphCompareWithMergeBase", Message: "Compare with Merge Base", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.graphCompareWithRemote", Message: "Compare with Remote", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.graphDeleteBranch", Message: "Delete Branch", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.graphDeleteTag", Message: "Delete Tag", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.ignore", Message: "Add to .gitignore", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.init", Message: "Initialize Repository", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.manageUnsafeRepositories", Message: "Manage Unsafe Repositories", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.merge", Message: "Merge...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.merge2", Message: "Merge", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.mergeAbort", Message: "Abort Merge", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.migrateWorktreeChanges", Message: "Migrate Worktree Changes...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.openAllChanges", Message: "Open All Changes", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.openChange", Message: "Open Changes", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.openFile", Message: "Open File", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.openHEADFile", Message: "Open File (HEAD)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.openRepositoriesInParentFolders", Message: "Open Repositories In Parent Folders", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.openRepository", Message: "Open Repository", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.openWorktree", Message: "Open Worktree in Current Window", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.openWorktreeInNewWindow", Message: "Open Worktree in New Window", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.publish", Message: "Publish Branch...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.pull", Message: "Pull", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.pullFrom", Message: "Pull from...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.pullRebase", Message: "Pull (Rebase)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.push", Message: "Push", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.pushFollowTags", Message: "Push (Follow Tags)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.pushFollowTagsForce", Message: "Push (Follow Tags, Force)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.pushForce", Message: "Push (Force)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.pushTags", Message: "Push Tags", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.pushTo", Message: "Push to...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.pushToForce", Message: "Push to... (Force)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.rebase", Message: "Rebase Branch...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.rebase2", Message: "Rebase", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.rebaseAbort", Message: "Abort Rebase", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.refresh", Message: "Refresh", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.removeRemote", Message: "Remove Remote", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.rename", Message: "Rename", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.renameBranch", Message: "Rename Branch...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.reopenClosedRepositories", Message: "Reopen Closed Repositories...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.restoreCommitTemplate", Message: "Restore Commit Template", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.revealFileInOS.linux", Message: "Open Containing Folder", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.revealFileInOS.mac", Message: "Reveal in Finder", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.revealFileInOS.windows", Message: "Reveal in File Explorer", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.revealInExplorer", Message: "Reveal in Explorer View", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.revertChange", Message: "Revert Change", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.revertSelectedRanges", Message: "Revert Selected Ranges", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.showOutput", Message: "Show Git Output", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stage", Message: "Stage Changes", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stageAll", Message: "Stage All Changes", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stageAllMerge", Message: "Stage All Merge Changes", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stageAllTracked", Message: "Stage All Tracked Changes", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stageAllUntracked", Message: "Stage All Untracked Changes", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stageBlock", Message: "Stage Block", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stageChange", Message: "Stage Change", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stageSelectedRanges", Message: "Stage Selected Ranges", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stageSelection", Message: "Stage Selection", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stash", Message: "Stash", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stashApply", Message: "Apply Stash...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stashApplyEditor", Message: "Apply Stash", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stashApplyLatest", Message: "Apply Latest Stash", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stashDrop", Message: "Drop Stash...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stashDropAll", Message: "Drop All Stashes...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stashDropEditor", Message: "Drop Stash", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stashIncludeUntracked", Message: "Stash (Include Untracked)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stashPop", Message: "Pop Stash...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stashPopEditor", Message: "Pop Stash", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stashPopLatest", Message: "Pop Latest Stash", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stashStaged", Message: "Stash Staged", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stashView", Message: "View Stash...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.stashView2", Message: "View Stash", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.sync", Message: "Sync", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.syncRebase", Message: "Sync (Rebase)", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.timelineCompareWithSelected", Message: "Compare with Selected", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.timelineCopyCommitId", Message: "Copy Commit Hash", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.timelineCopyCommitMessage", Message: "Copy Commit Message", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.timelineOpenDiff", Message: "Open Changes", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.timelineSelectForCompare", Message: "Select for Compare", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.undoCommit", Message: "Undo Last Commit", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.unstage", Message: "Unstage Changes", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.unstageAll", Message: "Unstage All Changes", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.unstageChange", Message: "Unstage Change", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.unstageSelectedRanges", Message: "Unstage Selected Ranges", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.viewChanges", Message: "Open Changes", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.viewCommit", Message: "Open Commit", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.viewStagedChanges", Message: "Open Staged Changes", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "command.viewUntrackedChanges", Message: "Open Untracked Changes", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.addAICoAuthor", Message: "Controls whether a 'Co-authored-by' trailer is automatically added to the commit message when AI-generated code is included in the commit.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.addAICoAuthor.all", Message: "Add the AI co-author trailer when any AI-generated code is included, such as inline completions, chat, or agent edits.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.addAICoAuthor.chatAndAgent", Message: "Add the AI co-author trailer when code from chat or agent edits is included.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.addAICoAuthor.off", Message: "Never add the AI co-author trailer.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.allowForcePush", Message: "Controls whether force push (with or without lease) is enabled.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.allowNoVerifyCommit", Message: "Controls whether commits without running pre-commit and commit-msg hooks are allowed.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.alwaysShowStagedChangesResourceGroup", Message: "Always show the Staged Changes resource group.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.alwaysSignOff", Message: "Controls the signoff flag for all commits.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.autoRepositoryDetection", Message: "Configures when repositories should be automatically detected.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.autoRepositoryDetection.false", Message: "Disable automatic repository scanning.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.autoRepositoryDetection.openEditors", Message: "Scan for parent folders of open files.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.autoRepositoryDetection.subFolders", Message: "Scan for subfolders of the currently opened folder.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.autoRepositoryDetection.true", Message: "Scan for both subfolders of the current opened folder and parent folders of open files.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.autoStash", Message: "Stash any changes before pulling and restore them after successful pull.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.autofetch", Message: "When set to true, commits will automatically be fetched from the default remote of the current Git repository. Setting to `all` will fetch from all remotes.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.autofetchPeriod", Message: "Duration in seconds between each automatic git fetch, when `#git.autofetch#` is enabled.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.autorefresh", Message: "Whether auto refreshing is enabled.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.blameEditorDecoration.disableHover", Message: "Controls whether to disable the blame information editor decoration hover.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.blameEditorDecoration.enabled", Message: "Controls whether to show blame information in the editor using editor decorations.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.blameEditorDecoration.template", Message: "Template for the blame information editor decoration. Supported variables:\n\n* `hash`: Commit hash\n\n* `hashShort`: First N characters of the commit hash according to `#git.commitShortHashLength#`\n\n* `subject`: First line of the commit message\n\n* `authorName`: Author name\n\n* `authorEmail`: Author email\n\n* `authorDate`: Author date\n\n* `authorDateAgo`: Time difference between now and the author date\n\n* `committerDate`: Committer date\n\n* `committerDateAgo`: Time difference between now and the committer date\n\n", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.blameIgnoreWhitespace", Message: "Controls whether to ignore whitespace changes when computing blame information.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.blameStatusBarItem.enabled", Message: "Controls whether to show blame information in the status bar.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.blameStatusBarItem.template", Message: "Template for the blame information status bar item. Supported variables:\n\n* `hash`: Commit hash\n\n* `hashShort`: First N characters of the commit hash according to `#git.commitShortHashLength#`\n\n* `subject`: First line of the commit message\n\n* `authorName`: Author name\n\n* `authorEmail`: Author email\n\n* `authorDate`: Author date\n\n* `authorDateAgo`: Time difference between now and the author date\n\n* `committerDate`: Committer date\n\n* `committerDateAgo`: Time difference between now and the committer date\n\n", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.branchPrefix", Message: "Prefix used when creating a new branch.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.branchProtection", Message: "List of protected branches. By default, a prompt is shown before changes are committed to a protected branch. The prompt can be controlled using the `#git.branchProtectionPrompt#`  setting.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.branchProtectionPrompt", Message: "Controls whether a prompt is being shown before changes are committed to a protected branch.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.branchProtectionPrompt.alwaysCommit", Message: "Always commit changes to the protected branch.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.branchProtectionPrompt.alwaysCommitToNewBranch", Message: "Always commit changes to a new branch.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.branchProtectionPrompt.alwaysPrompt", Message: "Always prompt before changes are committed to a protected branch.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.branchRandomNameDictionary", Message: "List of dictionaries used for the randomly generated branch name. Each value represents the dictionary used to generate the segment of the branch name. Supported dictionaries: `adjectives`, `animals`, `colors` and `numbers`.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.branchRandomNameDictionary.adjectives", Message: "A random adjective", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.branchRandomNameDictionary.animals", Message: "A random animal name", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.branchRandomNameDictionary.colors", Message: "A random color name", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.branchRandomNameDictionary.numbers", Message: "A random number between 100 and 999", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.branchRandomNameEnable", Message: "Controls whether a random name is generated when creating a new branch.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.branchSortOrder", Message: "Controls the sort order for branches.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.branchValidationRegex", Message: "A regular expression to validate new branch names.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.branchWhitespaceChar", Message: "The character to replace whitespace in new branch names, and to separate segments of a randomly generated branch name.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.checkoutType", Message: "Controls what type of Git refs are listed when running `Checkout to...`.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.checkoutType.local", Message: "Local branches", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.checkoutType.remote", Message: "Remote branches", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.checkoutType.tags", Message: "Tags", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.closeDiffOnOperation", Message: "Controls whether the diff editor should be automatically closed when changes are stashed, committed, discarded, staged, or unstaged.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.commandsToLog", Message: "List of git commands (ex: commit, push) that would have their `stdout` logged to the [git output](command:git.showOutput). If the git command has a client-side hook configured, the client-side hook's `stdout` will also be logged to the [git output](command:git.showOutput).", Comment: "{Locked='](command:git.showOutput'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links" },
-	{ Extension: "git", Locale: "default", Key: "config.commitShortHashLength", Message: "Controls the length of the commit short hash.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.confirmCommittedDelete", Message: "Confirm before deleting committed files with Git.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.confirmEmptyCommits", Message: "Always confirm the creation of empty commits for the 'Git: Commit Empty' command.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.confirmForcePush", Message: "Controls whether to ask for confirmation before force-pushing.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.confirmNoVerifyCommit", Message: "Controls whether to ask for confirmation before committing without verification.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.confirmSync", Message: "Confirm before synchronizing Git repositories.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.countBadge", Message: "Controls the Git count badge.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.countBadge.all", Message: "Count all changes.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.countBadge.off", Message: "Turn off counter.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.countBadge.tracked", Message: "Count only tracked changes.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.decorations.enabled", Message: "Controls whether Git contributes colors and badges to the Explorer and the Open Editors view.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.defaultBranchName", Message: "The name of the default branch (example: main, trunk, development) when initializing a new Git repository. When set to empty, the default branch name configured in Git will be used. **Note:** Requires Git version `2.28.0` or later.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.defaultCloneDirectory", Message: "The default location to clone a Git repository. Also used as the root folder for repositories cloned by remote clients when this machine is shared as a GitHub environment, unless chat.agentHost.defaultCloneDirectory is set. Remote clones are placed in <root>/<owner>/<repository>.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.detectSubmodules", Message: "Controls whether to automatically detect Git submodules.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.detectSubmodulesLimit", Message: "Controls the limit of Git submodules detected.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.detectWorktrees", Message: "Controls whether to automatically detect Git worktrees.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.detectWorktreesLimit", Message: "Controls the limit of Git worktrees detected.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.diagnosticsCommitHook.enabled", Message: "Controls whether to check for unresolved diagnostics before committing.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.diagnosticsCommitHook.sources", Message: "Controls which diagnostics to check before committing. For **Item**, use the exact source name shown in the Problems view, not a file extension or glob pattern. Use `*` for all sources. For **Value**, select the minimum severity or `none` to ignore the source. For example, `{\"ts\": \"warning\"}` checks TypeScript warnings and errors.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.discardAllScope", Message: "Controls what changes are discarded by the `Discard all changes` command. `all` discards all changes. `tracked` discards only tracked files. `prompt` shows a prompt dialog every time the action is run.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.discardUntrackedChangesToTrash", Message: "Controls whether discarding untracked changes moves the file(s) to the Recycle Bin (Windows), Trash (macOS, Linux) instead of deleting them permanently. **Note:** This setting has no effect when connected to a remote or when running in Linux as a snap package.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.enableCommitSigning", Message: "Enables commit signing with GPG, X.509, or SSH.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.enableSmartCommit", Message: "Commit all changes when there are no staged changes.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.enableStatusBarSync", Message: "Controls whether the Git Sync command appears in the status bar.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.enabled", Message: "Whether Git is enabled.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.experimental.installGuide", Message: "Experimental improvements for the Git setup flow.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.fetchOnPull", Message: "When enabled, fetch all branches when pulling. Otherwise, fetch just the current one.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.followTagsWhenSync", Message: "Push all annotated tags when running the sync command.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.ignoreLegacyWarning", Message: "Ignores the legacy Git warning.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.ignoreLimitWarning", Message: "Ignores the warning when there are too many changes in a repository.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.ignoreMissingGitWarning", Message: "Ignores the warning when Git is missing.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.ignoreRebaseWarning", Message: "Ignores the warning when it looks like the branch might have been rebased when pulling.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.ignoreSubmodules", Message: "Ignore modifications to submodules in the file tree.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.ignoreWindowsGit27Warning", Message: "Ignores the warning when Git 2.25 - 2.26 is installed on Windows.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.ignoredRepositories", Message: "List of Git repositories to ignore.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.inputValidation", Message: "Controls whether to show commit message input validation diagnostics.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.inputValidationLength", Message: "Controls the commit message length threshold for showing a warning.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.inputValidationSubjectLength", Message: "Controls the commit message subject length threshold for showing a warning. Unset it to inherit the value of `#git.inputValidationLength#`.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.mergeEditor", Message: "Open the merge editor for files that are currently under conflict.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.openAfterClone", Message: "Controls whether to open a repository automatically after cloning.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.openAfterClone.always", Message: "Always open in current window.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.openAfterClone.alwaysNewWindow", Message: "Always open in a new window.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.openAfterClone.prompt", Message: "Always prompt for action.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.openAfterClone.whenNoFolderOpen", Message: "Only open in current window when no folder is opened.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.openDiffOnClick", Message: "Controls whether the diff editor should be opened when clicking a change. Otherwise the regular editor will be opened.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.openRepositoryInParentFolders", Message: "Control whether a repository in parent folders of workspaces or open files should be opened.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.openRepositoryInParentFolders.always", Message: "Always open a repository in parent folders of workspaces or open files.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.openRepositoryInParentFolders.never", Message: "Never open a repository in parent folders of workspaces or open files.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.openRepositoryInParentFolders.prompt", Message: "Prompt before opening a repository the parent folders of workspaces or open files.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.optimisticUpdate", Message: "Controls whether to optimistically update the state of the Source Control view after running git commands.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.path", Message: "Path and filename of the git executable, e.g. `C:\\Program Files\\Git\\bin\\git.exe` (Windows). This can also be an array of string values containing multiple paths to look up.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.postCommitCommand", Message: "Run a git command after a successful commit.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.postCommitCommand.none", Message: "Don't run any command after a commit.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.postCommitCommand.push", Message: "Run 'git push' after a successful commit.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.postCommitCommand.sync", Message: "Run 'git pull' and 'git push' after a successful commit.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.promptToSaveFilesBeforeCommit", Message: "Controls whether Git should check for unsaved files before committing.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.promptToSaveFilesBeforeCommit.always", Message: "Check for any unsaved files.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.promptToSaveFilesBeforeCommit.never", Message: "Disable this check.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.promptToSaveFilesBeforeCommit.staged", Message: "Check only for unsaved staged files.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.promptToSaveFilesBeforeStash", Message: "Controls whether Git should check for unsaved files before stashing changes.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.promptToSaveFilesBeforeStash.always", Message: "Check for any unsaved files.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.promptToSaveFilesBeforeStash.never", Message: "Disable this check.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.promptToSaveFilesBeforeStash.staged", Message: "Check only for unsaved staged files.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.pruneOnFetch", Message: "Prune when fetching.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.publishBeforeContinueOn", Message: "Controls whether to publish unpublished Git state when using Continue Working On from a Git repository.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.publishBeforeContinueOn.always", Message: "Always publish unpublished Git state when using Continue Working On from a Git repository", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.publishBeforeContinueOn.never", Message: "Never publish unpublished Git state when using Continue Working On from a Git repository", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.publishBeforeContinueOn.prompt", Message: "Prompt to publish unpublished Git state when using Continue Working On from a Git repository", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.pullBeforeCheckout", Message: "Controls whether a branch that does not have outgoing commits is fast-forwarded before it is checked out.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.pullTags", Message: "Fetch all tags when pulling.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.rebaseWhenSync", Message: "Force Git to use rebase when running the sync command.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.rememberPostCommitCommand", Message: "Remember the last git command that ran after a commit.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.replaceTagsWhenPull", Message: "Automatically replace the local tags with the remote tags in case of a conflict when running the pull command.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.repositoryScanIgnoredFolders", Message: "List of folders that are ignored while scanning for Git repositories when `#git.autoRepositoryDetection#` is set to `true` or `subFolders`.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.repositoryScanMaxDepth", Message: "Controls the depth used when scanning workspace folders for Git repositories when `#git.autoRepositoryDetection#` is set to `true` or `subFolders`. Can be set to `-1` for no limit.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.requireGitUserConfig", Message: "Controls whether to require explicit Git user configuration or allow Git to guess if missing.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.scanRepositories", Message: "List of paths to search for Git repositories in.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.showActionButton", Message: "Controls whether an action button is shown in the Source Control view.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.showActionButton.commit", Message: "Show an action button to commit changes when the local branch has modified files ready to be committed.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.showActionButton.publish", Message: "Show an action button to publish the local branch when it does not have a tracking remote branch.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.showActionButton.sync", Message: "Show an action button to synchronize changes when the local branch is either ahead or behind the remote branch.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.showCommitInput", Message: "Controls whether to show the commit input in the Git source control panel.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.showInlineOpenFileAction", Message: "Controls whether to show an inline Open File action in the Git changes view.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.showProgress", Message: "Controls whether Git actions should show progress.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.showPushSuccessNotification", Message: "Controls whether to show a notification when a push is successful.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.showReferenceDetails", Message: "Controls whether to show the details of the last commit for Git refs in the checkout, branch, and tag pickers.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.similarityThreshold", Message: "Controls the threshold of the similarity index (the amount of additions/deletions compared to the file's size) for changes in a pair of added/deleted files to be considered a rename. **Note:** Requires Git version `2.18.0` or later.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.smartCommitChanges", Message: "Control which changes are automatically staged by Smart Commit.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.smartCommitChanges.all", Message: "Automatically stage all changes.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.smartCommitChanges.tracked", Message: "Automatically stage tracked changes only.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.statusLimit", Message: "Controls how to limit the number of changes that can be parsed from Git status command. Can be set to 0 for no limit.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.suggestSmartCommit", Message: "Suggests to enable smart commit (commit all changes when there are no staged changes).", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.supportCancellation", Message: "Controls whether a notification comes up when running the Sync action, which allows the user to cancel the operation.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.terminalAuthentication", Message: "Controls whether to enable VS Code to be the authentication handler for Git processes spawned in the Integrated Terminal. Note: Terminals need to be restarted to pick up a change in this setting.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.terminalGitEditor", Message: "Controls whether to enable VS Code to be the Git editor for Git processes spawned in the integrated terminal. Note: Terminals need to be restarted to pick up a change in this setting.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.timeline.date", Message: "Controls which date to use for items in the Timeline view.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.timeline.date.authored", Message: "Use the authored date", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.timeline.date.committed", Message: "Use the committed date", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.timeline.showAuthor", Message: "Controls whether to show the commit author in the Timeline view.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.timeline.showUncommitted", Message: "Controls whether to show uncommitted changes in the Timeline view.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.untrackedChanges", Message: "Controls how untracked changes behave.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.untrackedChanges.hidden", Message: "Untracked changes are hidden and excluded from several actions.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.untrackedChanges.mixed", Message: "All changes, tracked and untracked, appear together and behave equally.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.untrackedChanges.separate", Message: "Untracked changes appear separately in the Source Control view. They are also excluded from several actions.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.useCommitInputAsStashMessage", Message: "Controls whether to use the message from the commit input box as the default stash message.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.useEditorAsCommitInput", Message: "Controls whether a full text editor will be used to author commit messages, whenever no message is provided in the commit input box.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.useForcePushIfIncludes", Message: "Controls whether force pushing uses the safer force-if-includes variant. Note: This setting requires the `#git.useForcePushWithLease#` setting to be enabled, and Git version `2.30.0` or later.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.useForcePushWithLease", Message: "Controls whether force pushing uses the safer force-with-lease variant.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.useIntegratedAskPass", Message: "Controls whether GIT_ASKPASS should be overwritten to use the integrated version.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.verboseCommit", Message: "Enable verbose output when `#git.useEditorAsCommitInput#` is enabled.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.worktreeIncludeFiles", Message: "Configure patterns, using `.gitignore` syntax, for files and folders that are included when creating a new worktree. Only files and folders that match the patterns and are ignored by git (for example, listed in `.gitignore`) will be copied to the newly created worktree.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "config.worktreeSymlinkFolders", Message: "Configure patterns, using `.gitignore` syntax, for folders to symlink from the current checkout into newly created worktrees. Only folders that match the patterns and are ignored by git (for example, listed in `.gitignore`) will be symlinked. Changes made through a symlink affect the folder in the current checkout.", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "description", Message: "Git SCM Integration", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "displayName", Message: "Git", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "submenu.branch", Message: "Branch", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "submenu.changes", Message: "Changes", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "submenu.commit", Message: "Commit", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "submenu.commit.amend", Message: "Amend", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "submenu.commit.signoff", Message: "Sign Off", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "submenu.explorer", Message: "Git", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "submenu.pullpush", Message: "Pull, Push", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "submenu.remotes", Message: "Remote", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "submenu.stash", Message: "Stash", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "submenu.tags", Message: "Tags", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "submenu.worktrees", Message: "Worktrees", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "view.workbench.cloneRepository", Message: "You can clone a repository locally.\n[Clone Repository](command:git.clone 'Clone a repository once the Git extension has activated')", Comment: "{Locked='](command:git.clone'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links" },
-	{ Extension: "git", Locale: "default", Key: "view.workbench.learnMore", Message: "To learn more about how to use Git and source control in VS Code [read our docs](https://aka.ms/vscode-scm).", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "view.workbench.scm.closedRepositories", Message: "Git repositories were found that were previously closed.\n[Reopen Closed Repositories](command:git.reopenClosedRepositories)\nTo learn more about how to use Git and source control in VS Code [read our docs](https://aka.ms/vscode-scm).", Comment: "{Locked='](command:git.reopenClosedRepositories'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links" },
-	{ Extension: "git", Locale: "default", Key: "view.workbench.scm.closedRepository", Message: "A Git repository was found that was previously closed.\n[Reopen Closed Repository](command:git.reopenClosedRepositories)\nTo learn more about how to use Git and source control in VS Code [read our docs](https://aka.ms/vscode-scm).", Comment: "{Locked='](command:git.reopenClosedRepositories'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links" },
-	{ Extension: "git", Locale: "default", Key: "view.workbench.scm.disabled", Message: "If you would like to use Git features, please enable Git in your [settings](command:workbench.action.openSettings?%5B%22git.enabled%22%5D).\nTo learn more about how to use Git and source control in VS Code [read our docs](https://aka.ms/vscode-scm).", Comment: "{Locked='](command:workbench.action.openSettings?%5B%22git.enabled%22%5D'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links" },
-	{ Extension: "git", Locale: "default", Key: "view.workbench.scm.empty", Message: "In order to use Git features, you can open a folder containing a Git repository or clone from a URL.\n[Open Folder](command:vscode.openFolder)\n[Clone Repository](command:git.cloneRecursive)\nTo learn more about how to use Git and source control in VS Code [read our docs](https://aka.ms/vscode-scm).", Comment: "{Locked='](command:vscode.openFolder'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links" },
-	{ Extension: "git", Locale: "default", Key: "view.workbench.scm.emptyWorkspace", Message: "The workspace currently open doesn't have any folders containing Git repositories.\n[Add Folder to Workspace](command:workbench.action.addRootFolder)\nTo learn more about how to use Git and source control in VS Code [read our docs](https://aka.ms/vscode-scm).", Comment: "{Locked='](command:workbench.action.addRootFolder'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links" },
-	{ Extension: "git", Locale: "default", Key: "view.workbench.scm.folder", Message: "The folder currently open doesn't have a Git repository. You can initialize a repository which will enable source control features powered by Git.\n[Initialize Repository](command:git.init?%5Btrue%5D)\nTo learn more about how to use Git and source control in VS Code [read our docs](https://aka.ms/vscode-scm).", Comment: "{Locked='](command:git.init?%5Btrue%5D'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links" },
-	{ Extension: "git", Locale: "default", Key: "view.workbench.scm.missing", Message: "Install Git, a popular source control system, to track code changes and collaborate with others. Learn more in our [Git guides](https://aka.ms/vscode-scm).", Comment: "{Locked='](https://aka.ms/vscode-scm'}\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links" },
-	{ Extension: "git", Locale: "default", Key: "view.workbench.scm.missing.linux", Message: "Source control depends on Git being installed.\n[Download Git for Linux](https://git-scm.com/download/linux)\nAfter installing, please [reload](command:workbench.action.reloadWindow) (or [troubleshoot](command:git.showOutput)). Additional source control providers can be installed [from the Marketplace](command:workbench.extensions.search?%22%40category%3A%5C%22scm%20providers%5C%22%22).", Comment: "{Locked='](command:workbench.action.reloadWindow'}\n{Locked='](command:git.showOutput'}\n{Locked='](command:workbench.extensions.search?%22%40category%3A%5C%22scm%20providers%5C%22%22'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links" },
-	{ Extension: "git", Locale: "default", Key: "view.workbench.scm.missing.mac", Message: "[Download Git for macOS](https://git-scm.com/download/mac)\nAfter installing, please [reload](command:workbench.action.reloadWindow) (or [troubleshoot](command:git.showOutput)). Additional source control providers can be installed [from the Marketplace](command:workbench.extensions.search?%22%40category%3A%5C%22scm%20providers%5C%22%22).", Comment: "{Locked='](command:workbench.action.reloadWindow'}\n{Locked='](command:git.showOutput'}\n{Locked='](command:workbench.extensions.search?%22%40category%3A%5C%22scm%20providers%5C%22%22'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links" },
-	{ Extension: "git", Locale: "default", Key: "view.workbench.scm.missing.windows", Message: "[Download Git for Windows](https://git-scm.com/download/win)\nAfter installing, please [reload](command:workbench.action.reloadWindow) (or [troubleshoot](command:git.showOutput)). Additional source control providers can be installed [from the Marketplace](command:workbench.extensions.search?%22%40category%3A%5C%22scm%20providers%5C%22%22).", Comment: "{Locked='](command:workbench.action.reloadWindow'}\n{Locked='](command:git.showOutput'}\n{Locked='](command:workbench.extensions.search?%22%40category%3A%5C%22scm%20providers%5C%22%22'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links" },
-	{ Extension: "git", Locale: "default", Key: "view.workbench.scm.openingLocation", Message: "Opening the Git repository...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "view.workbench.scm.repositoriesInParentFolders", Message: "Git repositories were found in the parent folders of the workspace or the open file(s).\n[Open Repository](command:git.openRepositoriesInParentFolders)\nUse the [git.openRepositoryInParentFolders](command:workbench.action.openSettings?%5B%22git.openRepositoryInParentFolders%22%5D) setting to control whether Git repositories in parent folders of workspace or open files are opened. To learn more [read our docs](https://aka.ms/vscode-git-repository-in-parent-folders).", Comment: "{Locked='](command:git.openRepositoriesInParentFolders'}\n{Locked='](command:workbench.action.openSettings?%5B%22git.openRepositoryInParentFolders%22%5D'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links" },
-	{ Extension: "git", Locale: "default", Key: "view.workbench.scm.repositoryInParentFolders", Message: "A Git repository was found in the parent folders of the workspace or the open file(s).\n[Open Repository](command:git.openRepositoriesInParentFolders)\nUse the [git.openRepositoryInParentFolders](command:workbench.action.openSettings?%5B%22git.openRepositoryInParentFolders%22%5D) setting to control whether Git repositories in parent folders of workspaces or open files are opened. To learn more [read our docs](https://aka.ms/vscode-git-repository-in-parent-folders).", Comment: "{Locked='](command:git.openRepositoriesInParentFolders'}\n{Locked='](command:workbench.action.openSettings?%5B%22git.openRepositoryInParentFolders%22%5D'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links" },
-	{ Extension: "git", Locale: "default", Key: "view.workbench.scm.scanFolderForRepositories", Message: "Scanning folder for Git repositories...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "view.workbench.scm.scanWorkspaceForRepositories", Message: "Scanning workspace for Git repositories...", Comment: "" },
-	{ Extension: "git", Locale: "default", Key: "view.workbench.scm.unsafeRepositories", Message: "The detected Git repositories are potentially unsafe as the folders are owned by someone other than the current user.\n[Manage Unsafe Repositories](command:git.manageUnsafeRepositories)\nTo learn more about unsafe repositories [read our docs](https://aka.ms/vscode-git-unsafe-repository).", Comment: "{Locked='](command:git.manageUnsafeRepositories'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links" },
-	{ Extension: "git", Locale: "default", Key: "view.workbench.scm.unsafeRepository", Message: "The detected Git repository is potentially unsafe as the folder is owned by someone other than the current user.\n[Manage Unsafe Repositories](command:git.manageUnsafeRepositories)\nTo learn more about unsafe repositories [read our docs](https://aka.ms/vscode-git-unsafe-repository).", Comment: "{Locked='](command:git.manageUnsafeRepositories'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links" },
-	{ Extension: "git", Locale: "default", Key: "view.workbench.scm.workspace", Message: "The workspace currently open doesn't have any folders containing Git repositories. You can initialize a repository on a folder which will enable source control features powered by Git.\n[Initialize Repository](command:git.init)\nTo learn more about how to use Git and source control in VS Code [read our docs](https://aka.ms/vscode-scm).", Comment: "{Locked='](command:git.init'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links" },
-	{ Extension: "git-base", Locale: "default", Key: "command.api.getRemoteSources", Message: "Get Remote Sources", Comment: "" },
-	{ Extension: "git-base", Locale: "default", Key: "description", Message: "Git static contributions and pickers.", Comment: "" },
-	{ Extension: "git-base", Locale: "default", Key: "displayName", Message: "Git Base", Comment: "" },
-	{ Extension: "github", Locale: "default", Key: "command.copyVscodeDevLink", Message: "Copy vscode.dev Link", Comment: "" },
-	{ Extension: "github", Locale: "default", Key: "command.createPullRequest", Message: "Create PR", Comment: "" },
-	{ Extension: "github", Locale: "default", Key: "command.openOnGitHub", Message: "Open on GitHub", Comment: "" },
-	{ Extension: "github", Locale: "default", Key: "command.openOnVscodeDev", Message: "Open in vscode.dev", Comment: "" },
-	{ Extension: "github", Locale: "default", Key: "command.openPullRequest", Message: "Open PR", Comment: "" },
-	{ Extension: "github", Locale: "default", Key: "command.publish", Message: "Publish to GitHub", Comment: "" },
-	{ Extension: "github", Locale: "default", Key: "config.branchProtection", Message: "Controls whether to query repository rules for GitHub repositories", Comment: "" },
-	{ Extension: "github", Locale: "default", Key: "config.gitAuthentication", Message: "Controls whether to enable automatic GitHub authentication for git commands within VS Code.", Comment: "" },
-	{ Extension: "github", Locale: "default", Key: "config.gitProtocol", Message: "Controls which protocol is used to clone a GitHub repository", Comment: "" },
-	{ Extension: "github", Locale: "default", Key: "config.showAvatar", Message: "Controls whether to show the GitHub avatar of the commit author in various hovers (ex: Git blame, Timeline, Source Control Graph, etc.)", Comment: "" },
-	{ Extension: "github", Locale: "default", Key: "description", Message: "GitHub features for VS Code", Comment: "" },
-	{ Extension: "github", Locale: "default", Key: "displayName", Message: "GitHub", Comment: "" },
-	{ Extension: "github", Locale: "default", Key: "welcome.publishFolder", Message: "You can directly publish this folder to a GitHub repository. Once published, you'll have access to source control features powered by Git and GitHub.\n[$(github) Publish to GitHub](command:github.publish)", Comment: "{Locked='$(github)'}\nDo not translate '$(github)'. It will be rendered as an icon\n{Locked='](command:github.publish'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links" },
-	{ Extension: "github", Locale: "default", Key: "welcome.publishWorkspaceFolder", Message: "You can directly publish a workspace folder to a GitHub repository. Once published, you'll have access to source control features powered by Git and GitHub.\n[$(github) Publish to GitHub](command:github.publish)", Comment: "{Locked='$(github)'}\nDo not translate '$(github)'. It will be rendered as an icon\n{Locked='](command:github.publish'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links" },
-	{ Extension: "github-authentication", Locale: "default", Key: "config.github-authentication.preferDeviceCodeFlow.description", Message: "When true, prioritize the device code flow for authentication instead of other available flows. This is useful for environments like WSL where the local server or URL handler flows may not work as expected.", Comment: "" },
-	{ Extension: "github-authentication", Locale: "default", Key: "config.github-authentication.useElectronFetch.description", Message: "When true, uses Electron's built-in fetch function for HTTP requests. When false, uses the Node.js global fetch function. This setting only applies when running in the Electron environment. **Note:** A restart is required for this setting to take effect.", Comment: "" },
-	{ Extension: "github-authentication", Locale: "default", Key: "config.github-enterprise.title", Message: "GHE.com & GitHub Enterprise Server Authentication", Comment: "" },
-	{ Extension: "github-authentication", Locale: "default", Key: "config.github-enterprise.uri.deprecation", Message: "Use `#github-enterprise.uris#` instead. This setting is used only when that setting is not configured.", Comment: "" },
-	{ Extension: "github-authentication", Locale: "default", Key: "config.github-enterprise.uri.description", Message: "The URI for your GHE.com or GitHub Enterprise Server instance.\n\nExamples:\n* GHE.com: `https://octocat.ghe.com`\n* GitHub Enterprise Server: `https://github.octocat.com`\n\n> **Note:** This should _not_ be set to a GitHub.com URI. If your account exists on GitHub.com or is a GitHub Enterprise Managed User, you do not need any additional configuration and can simply log in to GitHub.", Comment: "" },
-	{ Extension: "github-authentication", Locale: "default", Key: "config.github-enterprise.uris.description", Message: "The URIs of your GHE.com or GitHub Enterprise Server instances, such as `https://octocat.ghe.com` or `https://github.octocat.com`. Order does not select a default instance. When signing in, choose an instance if more than one is configured.\n\nThis setting takes precedence over `#github-enterprise.uri#`. An explicitly configured empty array disables enterprise instances, even if the deprecated setting is set.\n\nGitHub.com accounts do not need this setting and use the GitHub authentication provider.", Comment: "" },
-	{ Extension: "github-authentication", Locale: "default", Key: "description", Message: "GitHub Authentication Provider", Comment: "" },
-	{ Extension: "github-authentication", Locale: "default", Key: "displayName", Message: "GitHub Authentication", Comment: "" },
-	{ Extension: "go", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching in Go files.", Comment: "" },
-	{ Extension: "go", Locale: "default", Key: "displayName", Message: "Go Language Basics", Comment: "" },
-	{ Extension: "groovy", Locale: "default", Key: "description", Message: "Provides snippets, syntax highlighting and bracket matching in Groovy files.", Comment: "" },
-	{ Extension: "groovy", Locale: "default", Key: "displayName", Message: "Groovy Language Basics", Comment: "" },
-	{ Extension: "grunt", Locale: "default", Key: "config.grunt.autoDetect", Message: "Controls enablement of Grunt task detection. Grunt task detection can cause files in any open workspace to be executed.", Comment: "" },
-	{ Extension: "grunt", Locale: "default", Key: "description", Message: "Extension to add Grunt capabilities to VS Code.", Comment: "" },
-	{ Extension: "grunt", Locale: "default", Key: "displayName", Message: "Grunt support for VS Code", Comment: "" },
-	{ Extension: "grunt", Locale: "default", Key: "grunt.taskDefinition.args.description", Message: "Command line arguments to pass to the grunt task", Comment: "" },
-	{ Extension: "grunt", Locale: "default", Key: "grunt.taskDefinition.file.description", Message: "The Grunt file that provides the task. Can be omitted.", Comment: "" },
-	{ Extension: "grunt", Locale: "default", Key: "grunt.taskDefinition.type.description", Message: "The Grunt task to customize.", Comment: "" },
-	{ Extension: "gulp", Locale: "default", Key: "config.gulp.autoDetect", Message: "Controls enablement of Gulp task detection. Gulp task detection can cause files in any open workspace to be executed.", Comment: "" },
-	{ Extension: "gulp", Locale: "default", Key: "description", Message: "Extension to add Gulp capabilities to VSCode.", Comment: "" },
-	{ Extension: "gulp", Locale: "default", Key: "displayName", Message: "Gulp support for VSCode", Comment: "" },
-	{ Extension: "gulp", Locale: "default", Key: "gulp.taskDefinition.file.description", Message: "The Gulp file that provides the task. Can be omitted.", Comment: "" },
-	{ Extension: "gulp", Locale: "default", Key: "gulp.taskDefinition.type.description", Message: "The Gulp task to customize.", Comment: "" },
-	{ Extension: "handlebars", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching in Handlebars files.", Comment: "" },
-	{ Extension: "handlebars", Locale: "default", Key: "displayName", Message: "Handlebars Language Basics", Comment: "" },
-	{ Extension: "hlsl", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching in HLSL files.", Comment: "" },
-	{ Extension: "hlsl", Locale: "default", Key: "displayName", Message: "HLSL Language Basics", Comment: "" },
-	{ Extension: "html", Locale: "default", Key: "description", Message: "Provides syntax highlighting, bracket matching & snippets in HTML files.", Comment: "" },
-	{ Extension: "html", Locale: "default", Key: "displayName", Message: "HTML Language Basics", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "description", Message: "Provides rich language support for HTML and Handlebar files", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "displayName", Message: "HTML Language Features", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.autoClosingTags", Message: "Enable/disable autoclosing of HTML tags.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.autoCreateQuotes", Message: "Enable/disable auto creation of quotes for HTML attribute assignment. The type of quotes can be configured by `#html.completion.attributeDefaultValue#`.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.completion.attributeDefaultValue", Message: "Controls the default value for attributes when completion is accepted.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.completion.attributeDefaultValue.doublequotes", Message: "Attribute value is set to \"\".", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.completion.attributeDefaultValue.empty", Message: "Attribute value is not set.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.completion.attributeDefaultValue.singlequotes", Message: "Attribute value is set to ''.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.customData.desc", Message: "A list of relative file paths pointing to JSON files following the [custom data format](https://github.com/microsoft/vscode-html-languageservice/blob/master/docs/customData.md).\n\nVS Code loads custom data on startup to enhance its HTML support for the custom HTML tags, attributes and attribute values you specify in the JSON files.\n\nThe file paths are relative to workspace and only workspace folder settings are considered.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.format.contentUnformatted.desc", Message: "List of tags, comma separated, where the content shouldn't be reformatted. `null` defaults to the `pre` tag.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.format.enable.desc", Message: "Enable/disable default HTML formatter.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.format.extraLiners.desc", Message: "List of tags, comma separated, that should have an extra newline before them. `null` defaults to `\"head, body, /html\"`.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.format.indentHandlebars.desc", Message: "Format and indent `{{#foo}}` and `{{/foo}}`.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.format.indentInnerHtml.desc", Message: "Indent `<head>` and `<body>` sections.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.format.maxPreserveNewLines.desc", Message: "Maximum number of line breaks to be preserved in one chunk. Use `null` for unlimited.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.format.preserveNewLines.desc", Message: "Controls whether existing line breaks before elements should be preserved. Only works before elements, not inside tags or for text.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.format.templating.desc", Message: "Honor django, erb, handlebars and php templating language tags.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.format.unformatted.desc", Message: "List of tags, comma separated, that shouldn't be reformatted. `null` defaults to all tags listed at https://www.w3.org/TR/html5/dom.html#phrasing-content.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.format.unformattedContentDelimiter.desc", Message: "Keep text content together between this string.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.format.wrapAttributes.alignedmultiple", Message: "Wrap when line length is exceeded, align attributes vertically.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.format.wrapAttributes.auto", Message: "Wrap attributes only when line length is exceeded.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.format.wrapAttributes.desc", Message: "Wrap attributes.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.format.wrapAttributes.force", Message: "Wrap each attribute except first.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.format.wrapAttributes.forcealign", Message: "Wrap each attribute except first and keep aligned.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.format.wrapAttributes.forcemultiline", Message: "Wrap each attribute.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.format.wrapAttributes.preserve", Message: "Preserve wrapping of attributes.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.format.wrapAttributes.preservealigned", Message: "Preserve wrapping of attributes but align.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.format.wrapAttributesIndentSize.desc", Message: "Indent wrapped attributes to after N characters. Use `null` to use the default indent size. Ignored if `#html.format.wrapAttributes#` is set to `aligned`.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.format.wrapLineLength.desc", Message: "Maximum amount of characters per line (0 = disable).", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.hover.documentation", Message: "Show tag and attribute documentation in hover.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.hover.references", Message: "Show references to MDN in hover.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.suggest.hideEndTagSuggestions.desc", Message: "Controls whether the built-in HTML language support suggests closing tags. When disabled, end tag completions like `</div>` will not be shown.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.suggest.html5.desc", Message: "Controls whether the built-in HTML language support suggests HTML5 tags, properties and values.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.trace.server.desc", Message: "Traces the communication between VS Code and the HTML language server.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.validate.scripts", Message: "Controls whether the built-in HTML language support validates embedded scripts.", Comment: "" },
-	{ Extension: "html-language-features", Locale: "default", Key: "html.validate.styles", Message: "Controls whether the built-in HTML language support validates embedded styles.", Comment: "" },
-	{ Extension: "ini", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching in Ini files.", Comment: "" },
-	{ Extension: "ini", Locale: "default", Key: "displayName", Message: "Ini Language Basics", Comment: "" },
-	{ Extension: "ipynb", Locale: "default", Key: "addCellOutputToChat.title", Message: "Add Cell Output to Chat", Comment: "" },
-	{ Extension: "ipynb", Locale: "default", Key: "cleanInvalidImageAttachment.title", Message: "Clean Invalid Image Attachment Reference", Comment: "" },
-	{ Extension: "ipynb", Locale: "default", Key: "copyCellOutput.title", Message: "Copy Cell Output", Comment: "" },
-	{ Extension: "ipynb", Locale: "default", Key: "description", Message: "Provides basic support for opening and reading Jupyter's .ipynb notebook files", Comment: "" },
-	{ Extension: "ipynb", Locale: "default", Key: "displayName", Message: ".ipynb Support", Comment: "" },
-	{ Extension: "ipynb", Locale: "default", Key: "ipynb.experimental.serialization", Message: "Experimental feature to serialize the Jupyter notebook in a worker thread.", Comment: "" },
-	{ Extension: "ipynb", Locale: "default", Key: "ipynb.pasteImagesAsAttachments.enabled", Message: "Enable/disable pasting of images into Markdown cells in ipynb notebook files. Pasted images are inserted as attachments to the cell.", Comment: "" },
-	{ Extension: "ipynb", Locale: "default", Key: "markdownAttachmentRenderer.displayName", Message: "Markdown-It ipynb Cell Attachment renderer", Comment: "Markdown-It is a product name and should not be translated" },
-	{ Extension: "ipynb", Locale: "default", Key: "newUntitledIpynb.shortTitle", Message: "Jupyter Notebook", Comment: "" },
-	{ Extension: "ipynb", Locale: "default", Key: "newUntitledIpynb.title", Message: "New Jupyter Notebook", Comment: "" },
-	{ Extension: "ipynb", Locale: "default", Key: "openCellOutput.title", Message: "Open Cell Output in Text Editor", Comment: "" },
-	{ Extension: "ipynb", Locale: "default", Key: "openIpynbInNotebookEditor.title", Message: "Open IPYNB File In Notebook Editor", Comment: "" },
-	{ Extension: "jake", Locale: "default", Key: "config.jake.autoDetect", Message: "Controls enablement of Jake task detection. Jake task detection can cause files in any open workspace to be executed.", Comment: "" },
-	{ Extension: "jake", Locale: "default", Key: "description", Message: "Extension to add Jake capabilities to VS Code.", Comment: "" },
-	{ Extension: "jake", Locale: "default", Key: "displayName", Message: "Jake support for VS Code", Comment: "" },
-	{ Extension: "jake", Locale: "default", Key: "jake.taskDefinition.file.description", Message: "The Jake file that provides the task. Can be omitted.", Comment: "" },
-	{ Extension: "jake", Locale: "default", Key: "jake.taskDefinition.type.description", Message: "The Jake task to customize.", Comment: "" },
-	{ Extension: "java", Locale: "default", Key: "description", Message: "Provides snippets, syntax highlighting, bracket matching and folding in Java files.", Comment: "" },
-	{ Extension: "java", Locale: "default", Key: "displayName", Message: "Java Language Basics", Comment: "" },
-	{ Extension: "javascript", Locale: "default", Key: "description", Message: "Provides snippets, syntax highlighting, bracket matching and folding in JavaScript files.", Comment: "" },
-	{ Extension: "javascript", Locale: "default", Key: "displayName", Message: "JavaScript Language Basics", Comment: "" },
-	{ Extension: "json", Locale: "default", Key: "description", Message: "Provides syntax highlighting & bracket matching in JSON files.", Comment: "" },
-	{ Extension: "json", Locale: "default", Key: "displayName", Message: "JSON Language Basics", Comment: "" },
-	{ Extension: "json-language-features", Locale: "default", Key: "description", Message: "Provides rich language support for JSON files.", Comment: "" },
-	{ Extension: "json-language-features", Locale: "default", Key: "displayName", Message: "JSON Language Features", Comment: "" },
-	{ Extension: "json-language-features", Locale: "default", Key: "json.clickToRetry", Message: "Click to retry.", Comment: "" },
-	{ Extension: "json-language-features", Locale: "default", Key: "json.colorDecorators.enable.deprecationMessage", Message: "The setting `json.colorDecorators.enable` has been deprecated in favor of `editor.colorDecorators`.", Comment: "" },
-	{ Extension: "json-language-features", Locale: "default", Key: "json.colorDecorators.enable.desc", Message: "Enables or disables color decorators", Comment: "" },
-	{ Extension: "json-language-features", Locale: "default", Key: "json.command.clearCache", Message: "Clear Schema Cache", Comment: "" },
-	{ Extension: "json-language-features", Locale: "default", Key: "json.command.sort", Message: "Sort Document", Comment: "" },
-	{ Extension: "json-language-features", Locale: "default", Key: "json.enableSchemaDownload.desc", Message: "When enabled, JSON schemas can be fetched from http and https locations.", Comment: "" },
-	{ Extension: "json-language-features", Locale: "default", Key: "json.format.enable.desc", Message: "Enable/disable default JSON formatter", Comment: "" },
-	{ Extension: "json-language-features", Locale: "default", Key: "json.format.keepLines.desc", Message: "Keep all existing new lines when formatting.", Comment: "" },
-	{ Extension: "json-language-features", Locale: "default", Key: "json.maxItemsComputed.desc", Message: "The maximum number of outline symbols and folding regions computed (limited for performance reasons).", Comment: "" },
-	{ Extension: "json-language-features", Locale: "default", Key: "json.maxItemsExceededInformation.desc", Message: "Show notification when exceeding the maximum number of outline symbols and folding regions.", Comment: "" },
-	{ Extension: "json-language-features", Locale: "default", Key: "json.schemaDownload.trustedDomains.desc", Message: "List of trusted domains for downloading JSON schemas over http(s). Use `*` to trust all domains. `*` can also be used as a wildcard in domain names.", Comment: "" },
-	{ Extension: "json-language-features", Locale: "default", Key: "json.schemaResolutionErrorMessage", Message: "Unable to resolve schema.", Comment: "" },
-	{ Extension: "json-language-features", Locale: "default", Key: "json.schemas.desc", Message: "Associate schemas to JSON files in the current project.", Comment: "" },
-	{ Extension: "json-language-features", Locale: "default", Key: "json.schemas.fileMatch.desc", Message: "An array of file patterns to match against when resolving JSON files to schemas. `*` and `**` can be used as a wildcard. Exclusion patterns can also be defined and start with `!`. A file matches when there is at least one matching pattern and the last matching pattern is not an exclusion pattern. In workspace folder settings and single folder workspace settings, `${workspaceFolder}` at the beginning of a pattern expands to the workspace folder, allowing patterns anchored to the workspace folder root (for example `${workspaceFolder}/*.json`).", Comment: "" },
-	{ Extension: "json-language-features", Locale: "default", Key: "json.schemas.fileMatch.item.desc", Message: "A file pattern that can contain `*` and `**` to match against when resolving JSON files to schemas. When beginning with `!`, it defines an exclusion pattern. In workspace folder settings and single folder workspace settings, a leading `${workspaceFolder}` expands to the workspace folder.", Comment: "" },
-	{ Extension: "json-language-features", Locale: "default", Key: "json.schemas.schema.desc", Message: "The schema definition for the given URL. The schema only needs to be provided to avoid accesses to the schema URL.", Comment: "" },
-	{ Extension: "json-language-features", Locale: "default", Key: "json.schemas.url.desc", Message: "A URL or absolute file path to a schema. Can be a relative path (starting with `./`) in workspace and workspace folder settings.", Comment: "" },
-	{ Extension: "json-language-features", Locale: "default", Key: "json.tracing.desc", Message: "Traces the communication between VS Code and the JSON language server.", Comment: "" },
-	{ Extension: "json-language-features", Locale: "default", Key: "json.validate.enable.desc", Message: "Enable/disable JSON validation.", Comment: "" },
-	{ Extension: "json-language-features", Locale: "default", Key: "json.workspaceTrust", Message: "The extension requires workspace trust to load schemas from http and https.", Comment: "" },
-	{ Extension: "julia", Locale: "default", Key: "description", Message: "Provides syntax highlighting & bracket matching in Julia files.", Comment: "" },
-	{ Extension: "julia", Locale: "default", Key: "displayName", Message: "Julia Language Basics", Comment: "" },
-	{ Extension: "latex", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching for TeX, LaTeX and BibTeX.", Comment: "" },
-	{ Extension: "latex", Locale: "default", Key: "displayName", Message: "LaTeX Language Basics", Comment: "" },
-	{ Extension: "less", Locale: "default", Key: "description", Message: "Provides syntax highlighting, bracket matching and folding in Less files.", Comment: "" },
-	{ Extension: "less", Locale: "default", Key: "displayName", Message: "Less Language Basics", Comment: "" },
-	{ Extension: "log", Locale: "default", Key: "description", Message: "Provides syntax highlighting for files with .log extension.", Comment: "" },
-	{ Extension: "log", Locale: "default", Key: "displayName", Message: "Log", Comment: "" },
-	{ Extension: "lua", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching in Lua files.", Comment: "" },
-	{ Extension: "lua", Locale: "default", Key: "displayName", Message: "Lua Language Basics", Comment: "" },
-	{ Extension: "make", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching in Make files.", Comment: "" },
-	{ Extension: "make", Locale: "default", Key: "displayName", Message: "Make Language Basics", Comment: "" },
-	{ Extension: "markdown-basics", Locale: "default", Key: "description", Message: "Provides snippets and syntax highlighting for Markdown.", Comment: "" },
-	{ Extension: "markdown-basics", Locale: "default", Key: "displayName", Message: "Markdown Language Basics", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.advanced", Message: "Advanced", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.copyIntoWorkspace.mediaFiles", Message: "Try to copy external image and video files into the workspace.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.copyIntoWorkspace.never", Message: "Do not copy external files into the workspace.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.editor", Message: "Language Features", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.copyFiles.destination", Message: "Configures the path and file name of files created by copy/paste or drag and drop. This is a map of globs that match against a Markdown document path to the destination path where the new file should be created.\n\nThe destination path may use the following variables:\n\n- `${documentDirName}` — Absolute parent directory path of the Markdown document, e.g. `/Users/me/myProject/docs`.\n- `${documentRelativeDirName}` — Relative parent directory path of the Markdown document, e.g. `docs`. This is the same as `${documentDirName}` if the file is not part of a workspace.\n- `${documentFileName}` — The full filename of the Markdown document, e.g. `README.md`.\n- `${documentBaseName}` — The basename of the Markdown document, e.g. `README`.\n- `${documentExtName}` — The extension of the Markdown document, e.g. `md`.\n- `${documentFilePath}` — Absolute path of the Markdown document, e.g. `/Users/me/myProject/docs/README.md`.\n- `${documentRelativeFilePath}` — Relative path of the Markdown document, e.g. `docs/README.md`. This is the same as `${documentFilePath}` if the file is not part of a workspace.\n- `${documentWorkspaceFolder}` — The workspace folder for the Markdown document, e.g. `/Users/me/myProject`. This is the same as `${documentDirName}` if the file is not part of a workspace.\n- `${fileName}` — The file name of the dropped file, e.g. `image.png`.\n- `${fileExtName}` — The extension of the dropped file, e.g. `png`.\n- `${unixTime}` — The current Unix timestamp in milliseconds.\n- `${isoTime}` — The current time in ISO 8601 format, e.g. '2025-06-06T08:40:32.123Z'.", Comment: "This setting is use the user drops or pastes image data into the editor. In this case, VS Code automatically creates a new image file in the workspace containing the dropped/pasted image.\nIt's easier to explain this setting with an example. For example, let's say the setting value was:\n\n{ 'docs/*.md': '${documentDirName}/images/${fileName}' }\n\nHere the setting is an object mapping from a set of globs to a set of file destinations.\nThe left hand side ('docs/*.md') is a glob that matches against a markdown document. If the glob, matches then we use the right hand side to compute the new file's path and name. The right hand side can also use the special variables document in this setting description." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.copyFiles.overwriteBehavior", Message: "Controls if files created by drop or paste should overwrite existing files.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.copyFiles.overwriteBehavior.nameIncrementally", Message: "If a file with the same name already exists, append a number to the file name, for example: `image.png` becomes `image-1.png`.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.copyFiles.overwriteBehavior.overwrite", Message: "If a file with the same name already exists, overwrite it.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.editor.drop.copyIntoWorkspace", Message: "Controls if files outside of the workspace that are dropped into a Markdown editor should be copied into the workspace.\n\nUse `#markdown.copyFiles.destination#` to configure where copied dropped files should be created", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.editor.drop.enabled", Message: "Controls whether dropping files into a Markdown editor while holding Shift inserts Markdown links. Requires enabling `#editor.dropIntoEditor.enabled#`.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.editor.drop.enabled.always", Message: "Always insert Markdown links.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.editor.drop.enabled.never", Message: "Never create Markdown links.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.editor.drop.enabled.smart", Message: "Smartly create Markdown links by default when not dropping into a code block or other special element. Use the drop widget to switch between pasting as plain text or as Markdown links.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.editor.filePaste.audioSnippet", Message: "Snippet used when adding audio to Markdown. This snippet can use the following variables:\n- `${src}` — The resolved path of the audio  file.\n- `${title}` — The title used for the audio. A snippet placeholder will automatically be created for this variable.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.editor.filePaste.copyIntoWorkspace", Message: "Controls if files outside of the workspace that are pasted into a Markdown editor should be copied into the workspace.\n\nUse `#markdown.copyFiles.destination#` to configure where copied files should be created.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.editor.filePaste.enabled", Message: "Controls whether pasting files into a Markdown editor creates Markdown links. Requires enabling `#editor.pasteAs.enabled#`.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.editor.filePaste.enabled.always", Message: "Always insert Markdown links.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.editor.filePaste.enabled.never", Message: "Never create Markdown links.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.editor.filePaste.enabled.smart", Message: "Smartly create Markdown links by default when not pasting into a code block or other special element. Use the paste widget to switch between pasting as plain text or as Markdown links.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.editor.filePaste.videoSnippet", Message: "Snippet used when adding videos to Markdown. This snippet can use the following variables:\n- `${src}` — The resolved path of the video file.\n- `${title}` — The title used for the video. A snippet placeholder will automatically be created for this variable.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.editor.highlightActiveBlock", Message: "Controls whether the active block in the rich Markdown editor is highlighted. Does not affect source markers or editing behavior.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.editor.initialMode", Message: "Controls whether the Markdown Editor opens files in read or edit mode until you switch modes yourself. After that, the editor remembers your last mode. Empty and untitled files always open in edit mode.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.editor.initialMode.edit", Message: "Open files in edit mode.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.editor.initialMode.read", Message: "Open files in read mode.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.editor.insertActions.enabled", Message: "Controls whether the rich Markdown editor shows a gutter insert menu on empty lines, available using the + button or Alt+Insert.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.editor.pasteUrlAsFormattedLink.enabled", Message: "Controls if Markdown links are created when URLs are pasted into a Markdown editor. Requires enabling `#editor.pasteAs.enabled#`.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.editor.quickSuggestions", Message: "Controls whether typing automatically requests suggestions in the rich Markdown editor. Also requires `#editor.quickSuggestions#` to be enabled for Markdown. Does not affect manually invoking Trigger Suggest or suggestions in the Markdown code editor.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.editor.renderWhitespace", Message: "Controls whether the rich Markdown editor shows space and tab indicators where Markdown syntax is revealed.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.editor.updateLinksOnPaste.enabled", Message: "Enable/disable a paste option that updates links and reference in text that is copied and pasted between Markdown editors.\n\nTo use this feature, after pasting text that contains updatable links, just click on the Paste Widget and select `Paste and update pasted links`.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.editor.zoom", Message: "Controls the default zoom percentage (25–400) for the rich Markdown editor.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.experimental.richLinks.enabled", Message: "Controls whether supported links in the Markdown editor are rendered as rich links with live metadata. Enabling this may make authenticated requests to services such as GitHub.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.links.openLocation.beside", Message: "Open links beside the active editor.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.links.openLocation.currentGroup", Message: "Open links in the active editor group.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.links.openLocation.description", Message: "Controls where links in Markdown files should be opened.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.occurrencesHighlight.enabled", Message: "Controls whether link occurrences in the current document are highlighted.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.preferredMdPathExtensionStyle", Message: "Controls if file extensions (for example `.md`) are added or not for links to Markdown files. This setting is used when file paths are added by tooling such as path completions or file renames.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.preferredMdPathExtensionStyle.auto", Message: "For existing paths, try to maintain the file extension style. For new paths, add file extensions.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.preferredMdPathExtensionStyle.includeExtension", Message: "Prefer including the file extension. For example, path completions to a file named `file.md` will insert `file.md`.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.preferredMdPathExtensionStyle.removeExtension", Message: "Prefer removing the file extension. For example, path completions to a file named `file.md` will insert `file` without the `.md`.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.preview.frontMatter.codeBlock", Message: "Render frontmatter as a code block.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.preview.frontMatter.description", Message: "Controls how YAML frontmatter (delimited by `---`) at the start of a Markdown file is rendered in the preview.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.preview.frontMatter.hide", Message: "Do not render frontmatter.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.preview.frontMatter.table", Message: "Render frontmatter as a table of keys and values.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.preview.openMarkdownLinks.description", Message: "Controls how links to other Markdown files in the Markdown preview should be opened.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.preview.openMarkdownLinks.inEditor", Message: "Try to open links in the editor.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.preview.openMarkdownLinks.inPreview", Message: "Try to open links in the Markdown preview.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.suggest.paths.enabled.description", Message: "Controls whether path suggestions are shown while writing links in Markdown files.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.suggest.paths.includeWorkspaceHeaderCompletions", Message: "Enable suggestions for headers in other Markdown files in the current workspace. Accepting one of these suggestions inserts the full path to header in that file, for example: `[link text](/path/to/file.md#header)`.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.suggest.paths.includeWorkspaceHeaderCompletions.never", Message: "Disable workspace header suggestions.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.suggest.paths.includeWorkspaceHeaderCompletions.onDoubleHash", Message: "Enable workspace header suggestions after typing `##` in a path, for example: `[link text](##`.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.suggest.paths.includeWorkspaceHeaderCompletions.onSingleOrDoubleHash", Message: "Enable workspace header suggestions after typing either `##` or `#` in a path, for example: `[link text](#` or `[link text](##`.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.updateLinksOnFileMove.enableForDirectories", Message: "Enable updating links when a directory is moved or renamed in the workspace.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.updateLinksOnFileMove.enabled", Message: "Try to update links in Markdown files when a file is renamed/moved in the workspace. Use `#markdown.updateLinksOnFileMove.include#` to configure which files trigger link updates.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.updateLinksOnFileMove.enabled.always", Message: "Always update links automatically.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.updateLinksOnFileMove.enabled.never", Message: "Never try to update link and don't prompt.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.updateLinksOnFileMove.enabled.prompt", Message: "Prompt on each file move.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.updateLinksOnFileMove.include", Message: "Glob patterns that specifies files that trigger automatic link updates. See `#markdown.updateLinksOnFileMove.enabled#` for details about this feature.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.updateLinksOnFileMove.include.property", Message: "The glob pattern to match file paths against. Set to true to enable the pattern.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.validate.duplicateLinkDefinitions.description", Message: "Validate duplicated definitions in the current file.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.validate.enabled.description", Message: "Controls whether error reporting is enabled in Markdown files.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.validate.fileLinks.enabled.description", Message: "Controls whether links to other files in Markdown files are validated, for example `[link](/path/to/file.md)`. This checks that the target files exist. Requires enabling `#markdown.validate.enabled#`.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.validate.fileLinks.markdownFragmentLinks.description", Message: "Validate the fragment part of links to headers in other files in Markdown files, for example: `[link](/path/to/file.md#header)`. Inherits the setting value from `#markdown.validate.fragmentLinks.enabled#` by default.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.validate.fragmentLinks.enabled.description", Message: "Controls whether fragment links to headers in the current Markdown file are validated, for example: `[link](#header)`. Requires enabling `#markdown.validate.enabled#`.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.validate.ignoredLinks.description", Message: "Configure links that should not be validated. For example adding `/about` would not validate the link `[about](/about)`, while the glob `/assets/**/*.svg` would let you skip validation for any link to `.svg` files under the `assets` directory.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.validate.referenceLinks.enabled.description", Message: "Controls whether reference links in Markdown files are validated, for example: `[link][ref]`. Requires enabling `#markdown.validate.enabled#`.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.markdown.validate.unusedLinkDefinitions.description", Message: "Validate link definitions that are unused in the current file.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.pasteUrlAsFormattedLink.always", Message: "Always insert Markdown links.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.pasteUrlAsFormattedLink.never", Message: "Never create Markdown links.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.pasteUrlAsFormattedLink.smart", Message: "Smartly create Markdown links by default when not pasting into a code block or other special element. Use the paste widget to switch between pasting as plain text or as Markdown links.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.pasteUrlAsFormattedLink.smartWithSelection", Message: "Smartly create Markdown links by default when you have selected text and are not pasting into a code block or other special element. Use the paste widget to switch between pasting as plain text or as Markdown links.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.preview", Message: "Preview", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "configuration.validation", Message: "Validation", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "description", Message: "Provides rich language support for Markdown.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "displayName", Message: "Markdown Language Features", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.copyImage.title", Message: "Copy Image", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.copyLinesDown.title", Message: "Copy Line Down", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.copyLinesUp.title", Message: "Copy Line Up", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorDocumentEnd.title", Message: "Move Cursor to Document End", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorDocumentEndSelect.title", Message: "Select to Document End", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorDocumentStart.title", Message: "Move Cursor to Document Start", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorDocumentStartSelect.title", Message: "Select to Document Start", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorDown.title", Message: "Move Cursor Down", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorDownSelect.title", Message: "Select Down", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorLeft.title", Message: "Move Cursor Left", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorLeftSelect.title", Message: "Select Left", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorLogicalLineEnd.title", Message: "Move Cursor to Logical Line End", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorLogicalLineEndSelect.title", Message: "Select to Logical Line End", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorLogicalLineStart.title", Message: "Move Cursor to Logical Line Start", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorLogicalLineStartSelect.title", Message: "Select to Logical Line Start", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorRight.title", Message: "Move Cursor Right", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorRightSelect.title", Message: "Select Right", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorUp.title", Message: "Move Cursor Up", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorUpSelect.title", Message: "Select Up", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorVisualLineEnd.title", Message: "Move Cursor to Visual Line End", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorVisualLineEndSelect.title", Message: "Select to Visual Line End", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorVisualLineStart.title", Message: "Move Cursor to Visual Line Start", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorVisualLineStartSelect.title", Message: "Select to Visual Line Start", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorWordLeft.title", Message: "Move Cursor Word Left", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorWordLeftSelect.title", Message: "Select Word Left", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorWordRight.title", Message: "Move Cursor Word Right", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.cursorWordRightSelect.title", Message: "Select Word Right", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.deleteLeft.title", Message: "Delete Left", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.deleteLineLeft.title", Message: "Delete All Left", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.deleteLineRight.title", Message: "Delete All Right", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.deleteLines.title", Message: "Delete Line", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.deleteRight.title", Message: "Delete Right", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.deleteWordLeft.title", Message: "Delete Word Left", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.deleteWordRight.title", Message: "Delete Word Right", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.insertHardLineBreak.title", Message: "Insert Hard Line Break", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.insertImageFromWorkspace", Message: "Insert Image from Workspace", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.insertLinkFromWorkspace", Message: "Insert Link to File in Workspace", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.insertParagraph.title", Message: "Insert Paragraph Without Continuing Markup", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.insertTab.title", Message: "Insert Tab", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.insertTable.title", Message: "Insert Table", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.joinLines.title", Message: "Join Lines", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.moveLinesDown.title", Message: "Move Line Down", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.moveLinesUp.title", Message: "Move Line Up", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.openInsertMenu.title", Message: "Insert Block", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.outdent.title", Message: "Outdent", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.redo.title", Message: "Redo", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.rename", Message: "Rename Symbol", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.resetZoom", Message: "Reset Zoom", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.selectAll.title", Message: "Select All", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.smartEnter.title", Message: "Insert Paragraph", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.table.alignColumnCenter.title", Message: "Table: Align Column Center", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.table.alignColumnLeft.title", Message: "Table: Align Column Left", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.table.alignColumnNone.title", Message: "Table: Remove Column Alignment", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.table.alignColumnRight.title", Message: "Table: Align Column Right", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.table.deleteColumn.title", Message: "Table: Delete Column", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.table.deleteRow.title", Message: "Table: Delete Row", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.table.insertColumnLeft.title", Message: "Table: Insert Column Left", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.table.insertColumnRight.title", Message: "Table: Insert Column Right", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.table.insertRowAbove.title", Message: "Table: Insert Row Above", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.table.insertRowBelow.title", Message: "Table: Insert Row Below", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.toggleBold.title", Message: "Toggle Bold", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.toggleInlineCode.title", Message: "Toggle Inline Code", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.toggleItalic.title", Message: "Toggle Italic", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.toggleLink.title", Message: "Toggle Link", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.toggleLocked.title", Message: "Toggle Markdown Read-only", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.toggleTabFocus.title", Message: "Toggle Tab Key Moves Focus", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.triggerSuggest", Message: "Trigger Suggest", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.undo.title", Message: "Undo", Comment: "Generated from @vscode/markdown-editor/commands. Do not edit manually." },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.zoomIn", Message: "Zoom In", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.editor.zoomOut", Message: "Zoom Out", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.findAllFileReferences", Message: "Find File References", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.openFrontMatterSettings.title", Message: "Configure Frontmatter Visibility", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.openImage.title", Message: "Open Image", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.preview.breaks.desc", Message: "Sets how line-breaks are rendered in the Markdown preview. Setting it to `true` creates a `<br>` for newlines inside paragraphs.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.preview.doubleClickToSwitchToEditor.desc", Message: "Double-click in the Markdown preview to switch to the editor.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.preview.fontFamily.desc", Message: "Controls the font family used in the Markdown preview and Markdown editor.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.preview.fontSize.desc", Message: "Controls the font size in pixels used in the Markdown preview and Markdown editor.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.preview.lineHeight.desc", Message: "Controls the line height used in the Markdown preview and Markdown editor. This number is relative to the font size.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.preview.linkify", Message: "Convert URL-like text to links in the Markdown preview.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.preview.markEditorSelection.desc", Message: "Mark the current editor selection in the Markdown preview.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.preview.refresh.title", Message: "Refresh Preview", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.preview.scrollEditorWithPreview.desc", Message: "When a Markdown preview is scrolled, update the view of the editor.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.preview.scrollPreviewWithEditor.desc", Message: "When a Markdown editor is scrolled, update the view of the preview.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.preview.title", Message: "Open Preview", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.preview.toggleLock.title", Message: "Toggle Preview Locking", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.preview.typographer", Message: "Enable some language-neutral replacement and quotes beautification in the Markdown preview.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.previewSide.title", Message: "Open Preview to the Side", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.reopenAsPreview.title", Message: "Open as Preview", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.reopenAsSource.title", Message: "Reopen as source file", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.server.log.desc", Message: "Controls the logging level of the Markdown language server.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.showLockedPreviewToSide.title", Message: "Open Locked Preview to the Side", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.showPreviewSecuritySelector.title", Message: "Change Preview Security Settings", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.showSource.title", Message: "Open Source File", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.styles.dec", Message: "A list of URLs or local paths to CSS style sheets to use from the Markdown preview. Relative paths are interpreted relative to the folder open in the Explorer. If there is no open folder, they are interpreted relative to the location of the Markdown file. All `\\` need to be written as `\\\\`.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.togglePreview.title", Message: "Toggle Preview", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.trace.extension.desc", Message: "Enable debug logging for the Markdown extension.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "markdown.trace.server.desc", Message: "Traces the communication between VS Code and the Markdown language server.", Comment: "" },
-	{ Extension: "markdown-language-features", Locale: "default", Key: "workspaceTrust", Message: "Required for loading styles configured in the workspace.", Comment: "" },
-	{ Extension: "markdown-math", Locale: "default", Key: "config.markdown.math.enabled", Message: "Enable/disable rendering math in the built-in Markdown preview.", Comment: "" },
-	{ Extension: "markdown-math", Locale: "default", Key: "config.markdown.math.macros", Message: "A collection of custom macros. Each macro is a key-value pair where the key is a new command name and the value is the expansion of the macro.", Comment: "" },
-	{ Extension: "markdown-math", Locale: "default", Key: "description", Message: "Adds math support to Markdown in notebooks.", Comment: "" },
-	{ Extension: "markdown-math", Locale: "default", Key: "displayName", Message: "Markdown Math", Comment: "" },
-	{ Extension: "merge-conflict", Locale: "default", Key: "command.accept.all-both", Message: "Accept All Both", Comment: "" },
-	{ Extension: "merge-conflict", Locale: "default", Key: "command.accept.all-current", Message: "Accept All Current", Comment: "" },
-	{ Extension: "merge-conflict", Locale: "default", Key: "command.accept.all-incoming", Message: "Accept All Incoming", Comment: "" },
-	{ Extension: "merge-conflict", Locale: "default", Key: "command.accept.both", Message: "Accept Both", Comment: "" },
-	{ Extension: "merge-conflict", Locale: "default", Key: "command.accept.current", Message: "Accept Current", Comment: "" },
-	{ Extension: "merge-conflict", Locale: "default", Key: "command.accept.incoming", Message: "Accept Incoming", Comment: "" },
-	{ Extension: "merge-conflict", Locale: "default", Key: "command.accept.selection", Message: "Accept Selection", Comment: "" },
-	{ Extension: "merge-conflict", Locale: "default", Key: "command.category", Message: "Merge Conflict", Comment: "" },
-	{ Extension: "merge-conflict", Locale: "default", Key: "command.compare", Message: "Compare Current Conflict", Comment: "" },
-	{ Extension: "merge-conflict", Locale: "default", Key: "command.next", Message: "Next Conflict", Comment: "" },
-	{ Extension: "merge-conflict", Locale: "default", Key: "command.previous", Message: "Previous Conflict", Comment: "" },
-	{ Extension: "merge-conflict", Locale: "default", Key: "config.autoNavigateNextConflictEnabled", Message: "Whether to automatically navigate to the next merge conflict after resolving a merge conflict.", Comment: "" },
-	{ Extension: "merge-conflict", Locale: "default", Key: "config.codeLensEnabled", Message: "Create a CodeLens for merge conflict blocks within editor.", Comment: "" },
-	{ Extension: "merge-conflict", Locale: "default", Key: "config.decoratorsEnabled", Message: "Create decorators for merge conflict blocks within editor.", Comment: "" },
-	{ Extension: "merge-conflict", Locale: "default", Key: "config.diffViewPosition", Message: "Controls where the diff view should be opened when comparing changes in merge conflicts.", Comment: "" },
-	{ Extension: "merge-conflict", Locale: "default", Key: "config.diffViewPosition.below", Message: "Open the diff view below the current editor group.", Comment: "" },
-	{ Extension: "merge-conflict", Locale: "default", Key: "config.diffViewPosition.beside", Message: "Open the diff view next to the current editor group.", Comment: "" },
-	{ Extension: "merge-conflict", Locale: "default", Key: "config.diffViewPosition.current", Message: "Open the diff view in the current editor group.", Comment: "" },
-	{ Extension: "merge-conflict", Locale: "default", Key: "config.title", Message: "Merge Conflict", Comment: "" },
-	{ Extension: "merge-conflict", Locale: "default", Key: "description", Message: "Highlighting and commands for inline merge conflicts.", Comment: "" },
-	{ Extension: "merge-conflict", Locale: "default", Key: "displayName", Message: "Merge Conflict", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "command.copySource.title", Message: "Copy Diagram Source", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "command.openInEditor.title", Message: "Open Diagram in Editor", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "command.resetPanZoom.title", Message: "Reset Pan and Zoom", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "config.markdown-mermaid.controls.show.always", Message: "Always show zoom controls.", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "config.markdown-mermaid.controls.show.description", Message: "Controls showing UI controls on Mermaid diagrams.", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "config.markdown-mermaid.controls.show.never", Message: "Never show controls.", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "config.markdown-mermaid.controls.show.onHoverOrFocus", Message: "Show zoom controls when hovering over or focusing a diagram.", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "config.markdown-mermaid.darkModeTheme.description", Message: "Default Mermaid theme for dark mode.", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "config.markdown-mermaid.interactiveEditing.enabled.description", Message: "Enable interactive visual editing for Mermaid flowchart diagrams in the Markdown editor.", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "config.markdown-mermaid.languages.description", Message: "Default languages in Markdown.", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "config.markdown-mermaid.lightModeTheme.description", Message: "Default Mermaid theme for light mode.", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "config.markdown-mermaid.maxHeight.markdownDescription", Message: "Maximum height for diagrams. Must be a CSS value with units such as `80vh` or `400px`. Leave empty to try to automatically size diagrams based on their content. In the Markdown editor, a pixel value only limits the initial height of a diagram: it can still be resized beyond it.", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "config.markdown-mermaid.maxTextSize.description", Message: "The maximum allowed size of the user's text diagram.", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "config.markdown-mermaid.mouseNavigation.enabled.alt", Message: "Only enable mouse navigation when holding down Alt (Option on macOS). Gestures such as pinch-to-zoom will still work without Alt.", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "config.markdown-mermaid.mouseNavigation.enabled.always", Message: "Always enable mouse navigation on Mermaid diagrams.", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "config.markdown-mermaid.mouseNavigation.enabled.description", Message: "Controls when mouse-based navigation is enabled on Mermaid diagrams.", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "config.markdown-mermaid.mouseNavigation.enabled.never", Message: "Disable mouse navigation.", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "config.markdown-mermaid.resizable.description", Message: "Allow diagrams to be resized vertically by dragging the bottom edge.", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "config.markdown-mermaid.theme.base.description", Message: "Built-in Mermaid theme. The only Mermaid theme that can be customized with theme variables.", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "config.markdown-mermaid.theme.dark.description", Message: "Built-in Mermaid theme for dark backgrounds.", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "config.markdown-mermaid.theme.default.description", Message: "The default built-in Mermaid theme. Works well with light backgrounds.", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "config.markdown-mermaid.theme.forest.description", Message: "Built-in Mermaid theme using shades of green.", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "config.markdown-mermaid.theme.neutral.description", Message: "Built-in Mermaid theme using a neutral grayscale palette. Suitable for black and white prints.", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "config.markdown-mermaid.theme.vscode.description", Message: "Mermaid theme derived from the current VS Code color theme.", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "config.title", Message: "Mermaid", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "description", Message: "Adds Mermaid diagram support to built-in chats, Markdown previews, and notebooks.", Comment: "" },
-	{ Extension: "mermaid-markdown-features", Locale: "default", Key: "displayName", Message: "Mermaid Markdown Features", Comment: "" },
-	{ Extension: "microsoft-authentication", Locale: "default", Key: "description", Message: "Microsoft authentication provider", Comment: "" },
-	{ Extension: "microsoft-authentication", Locale: "default", Key: "displayName", Message: "Microsoft Account", Comment: "" },
-	{ Extension: "microsoft-authentication", Locale: "default", Key: "microsoft-authentication.implementation.description", Message: "The authentication implementation to use for signing in with a Microsoft account.", Comment: "" },
-	{ Extension: "microsoft-authentication", Locale: "default", Key: "microsoft-authentication.implementation.enumDescriptions.msal", Message: "Use the Microsoft Authentication Library (MSAL) to sign in with a Microsoft account.", Comment: "" },
-	{ Extension: "microsoft-authentication", Locale: "default", Key: "microsoft-authentication.implementation.enumDescriptions.msal-no-broker", Message: "Use the Microsoft Authentication Library (MSAL) to sign in with a Microsoft account using a browser. This is useful if you are having issues with the native broker.", Comment: "" },
-	{ Extension: "microsoft-authentication", Locale: "default", Key: "microsoft-sovereign-cloud.customEnvironment.activeDirectoryEndpointUrl.description", Message: "The Active Directory endpoint for the custom Sovereign Cloud.", Comment: "" },
-	{ Extension: "microsoft-authentication", Locale: "default", Key: "microsoft-sovereign-cloud.customEnvironment.activeDirectoryResourceId.description", Message: "The Active Directory resource ID for the custom Sovereign Cloud.", Comment: "" },
-	{ Extension: "microsoft-authentication", Locale: "default", Key: "microsoft-sovereign-cloud.customEnvironment.description", Message: "The custom configuration for the Sovereign Cloud to use with the Microsoft Sovereign Cloud authentication provider. This along with setting `#microsoft-sovereign-cloud.environment#` to `custom` is required to use this feature.", Comment: "{Locked='`#microsoft-sovereign-cloud.environment#`'}\nThe `#microsoft-sovereign-cloud.environment#` syntax will turn into a link. Do not translate it." },
-	{ Extension: "microsoft-authentication", Locale: "default", Key: "microsoft-sovereign-cloud.customEnvironment.managementEndpointUrl.description", Message: "The management endpoint for the custom Sovereign Cloud.", Comment: "" },
-	{ Extension: "microsoft-authentication", Locale: "default", Key: "microsoft-sovereign-cloud.customEnvironment.name.description", Message: "The name of the custom Sovereign Cloud.", Comment: "" },
-	{ Extension: "microsoft-authentication", Locale: "default", Key: "microsoft-sovereign-cloud.customEnvironment.portalUrl.description", Message: "The portal URL for the custom Sovereign Cloud.", Comment: "" },
-	{ Extension: "microsoft-authentication", Locale: "default", Key: "microsoft-sovereign-cloud.customEnvironment.resourceManagerEndpointUrl.description", Message: "The resource manager endpoint for the custom Sovereign Cloud.", Comment: "" },
-	{ Extension: "microsoft-authentication", Locale: "default", Key: "microsoft-sovereign-cloud.environment.description", Message: "The Sovereign Cloud to use for authentication. If you select `custom`, you must also set the `#microsoft-sovereign-cloud.customEnvironment#` setting.", Comment: "{Locked='`#microsoft-sovereign-cloud.customEnvironment#`'}\nThe `#microsoft-sovereign-cloud.customEnvironment#` syntax will turn into a link. Do not translate it." },
-	{ Extension: "microsoft-authentication", Locale: "default", Key: "microsoft-sovereign-cloud.environment.enumDescriptions.AzureChinaCloud", Message: "Azure China", Comment: "" },
-	{ Extension: "microsoft-authentication", Locale: "default", Key: "microsoft-sovereign-cloud.environment.enumDescriptions.AzureUSGovernment", Message: "Azure US Government", Comment: "" },
-	{ Extension: "microsoft-authentication", Locale: "default", Key: "microsoft-sovereign-cloud.environment.enumDescriptions.custom", Message: "A custom Microsoft Sovereign Cloud", Comment: "" },
-	{ Extension: "microsoft-authentication", Locale: "default", Key: "signIn", Message: "Sign In", Comment: "" },
-	{ Extension: "microsoft-authentication", Locale: "default", Key: "signOut", Message: "Sign Out", Comment: "" },
-	{ Extension: "notebook-renderers", Locale: "default", Key: "description", Message: "Provides basic output renderers for notebooks", Comment: "" },
-	{ Extension: "notebook-renderers", Locale: "default", Key: "displayName", Message: "Builtin Notebook Output Renderers", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "command.debug", Message: "Debug", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "command.openScript", Message: "Open", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "command.packageManager", Message: "Get Configured Package Manager", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "command.refresh", Message: "Refresh", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "command.run", Message: "Run", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "command.runInstall", Message: "Run Install", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "command.runScriptFromFolder", Message: "Run NPM Script in Folder...", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "command.runSelectedScript", Message: "Run Script", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "config.npm.autoDetect", Message: "Controls whether npm scripts should be automatically detected.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "config.npm.enableRunFromFolder", Message: "Enable running npm scripts contained in a folder from the Explorer context menu.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "config.npm.exclude", Message: "Configure glob patterns for folders that should be excluded from automatic script detection.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "config.npm.fetchOnlinePackageInfo", Message: "Fetch data from https://registry.npmjs.org and https://registry.bower.io to provide auto-completion and information on hover features on npm dependencies.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "config.npm.packageManager", Message: "The package manager used to install dependencies.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "config.npm.packageManager.auto", Message: "Auto-detect which package manager to use based on lock files and installed package managers.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "config.npm.packageManager.bun", Message: "Use bun as the package manager.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "config.npm.packageManager.npm", Message: "Use npm as the package manager.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "config.npm.packageManager.pnpm", Message: "Use pnpm as the package manager.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "config.npm.packageManager.yarn", Message: "Use yarn as the package manager.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "config.npm.runSilent", Message: "Run npm commands with the `--silent` option.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "config.npm.scriptExplorerAction", Message: "The default click action used in the NPM Scripts Explorer: `open` or `run`, the default is `open`.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "config.npm.scriptExplorerExclude", Message: "An array of regular expressions that indicate which scripts should be excluded from the NPM Scripts view.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "config.npm.scriptHover", Message: "Display hover with `Run` and `Debug` commands for scripts.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "config.npm.scriptRunner", Message: "The script runner used to run scripts.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "config.npm.scriptRunner.auto", Message: "Auto-detect which script runner to use based on lock files and installed package managers.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "config.npm.scriptRunner.bun", Message: "Use bun as the script runner.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "config.npm.scriptRunner.node", Message: "Use Node.js as the script runner.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "config.npm.scriptRunner.npm", Message: "Use npm as the script runner.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "config.npm.scriptRunner.pnpm", Message: "Use pnpm as the script runner.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "config.npm.scriptRunner.vp", Message: "Use Vite+ (vp) as the script runner.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "config.npm.scriptRunner.yarn", Message: "Use yarn as the script runner.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "description", Message: "Extension to add task support for npm scripts.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "displayName", Message: "NPM support for VS Code", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "npm.parseError", Message: "Npm task detection: failed to parse the file {0}", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "taskdef.path", Message: "The path to the folder of the package.json file that provides the script. Can be omitted.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "taskdef.script", Message: "The npm script to customize.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "view.name", Message: "NPM Scripts", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "virtualWorkspaces", Message: "Functionality that requires running the 'npm' command is not available in virtual workspaces.", Comment: "" },
-	{ Extension: "npm", Locale: "default", Key: "workspaceTrust", Message: "This extension executes tasks, which require trust to run.", Comment: "" },
-	{ Extension: "objective-c", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching in Objective-C files.", Comment: "" },
-	{ Extension: "objective-c", Locale: "default", Key: "displayName", Message: "Objective-C Language Basics", Comment: "" },
-	{ Extension: "pdf-preview", Locale: "default", Key: "command.category", Message: "PDF", Comment: "" },
-	{ Extension: "pdf-preview", Locale: "default", Key: "command.find", Message: "Find", Comment: "" },
-	{ Extension: "pdf-preview", Locale: "default", Key: "command.findNext", Message: "Find Next", Comment: "" },
-	{ Extension: "pdf-preview", Locale: "default", Key: "command.findPrevious", Message: "Find Previous", Comment: "" },
-	{ Extension: "pdf-preview", Locale: "default", Key: "command.goToPage", Message: "Go to Page...", Comment: "" },
-	{ Extension: "pdf-preview", Locale: "default", Key: "command.goToSection", Message: "Go to Section...", Comment: "" },
-	{ Extension: "pdf-preview", Locale: "default", Key: "command.selectZoom", Message: "Select Zoom Level...", Comment: "" },
-	{ Extension: "pdf-preview", Locale: "default", Key: "command.zoomIn", Message: "Zoom In", Comment: "" },
-	{ Extension: "pdf-preview", Locale: "default", Key: "command.zoomOut", Message: "Zoom Out", Comment: "" },
-	{ Extension: "pdf-preview", Locale: "default", Key: "customEditor.accessibilityHelpContent", Message: "The PDF preview shows the pages of a PDF file. You can read and select their text and follow links. The commands of the preview are in the status bar, in the editor title, in the toolbar at the bottom of the preview and in the Command Palette:\n- Find<keybinding:pdfPreview.find> opens the find widget at the top of the preview. It searches the whole document and shows the number of matches. Press Enter for the next match, Shift+Enter for the previous one and Escape to close the find widget.\n- Find Next<keybinding:pdfPreview.findNext> and Find Previous<keybinding:pdfPreview.findPrevious> continue the last search.\n- Go to Page<keybinding:pdfPreview.goToPage> moves the focus to the page number in the toolbar. Type the number or the label of a page and press Enter to go there, or press Escape to return to the document.\n- Go to Symbol in Editor<keybinding:workbench.action.gotoSymbol> lists the sections of the document's outline and moves to the one you pick. Go to Section in the editor title does the same. The Outline view and the breadcrumbs show the sections too, with the section of the current page.\n- Select Zoom Level<keybinding:pdfPreview.selectZoom>, Zoom In<keybinding:pdfPreview.zoomIn> and Zoom Out<keybinding:pdfPreview.zoomOut> change the size of the pages. The toolbar has them too: press Tab from the page number to reach them.\n- Save As<keybinding:workbench.action.files.saveAs> saves a copy of the file.", Comment: "" },
-	{ Extension: "pdf-preview", Locale: "default", Key: "description", Message: "Provides a built-in preview for PDF files.", Comment: "" },
-	{ Extension: "pdf-preview", Locale: "default", Key: "displayName", Message: "PDF Preview", Comment: "" },
-	{ Extension: "perl", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching in Perl files.", Comment: "" },
-	{ Extension: "perl", Locale: "default", Key: "displayName", Message: "Perl Language Basics", Comment: "" },
-	{ Extension: "php", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching for PHP files.", Comment: "" },
-	{ Extension: "php", Locale: "default", Key: "displayName", Message: "PHP Language Basics", Comment: "" },
-	{ Extension: "php-language-features", Locale: "default", Key: "command.untrustValidationExecutable", Message: "Disallow PHP validation executable (defined as workspace setting)", Comment: "" },
-	{ Extension: "php-language-features", Locale: "default", Key: "commands.categroy.php", Message: "PHP", Comment: "" },
-	{ Extension: "php-language-features", Locale: "default", Key: "configuration.suggest.basic", Message: "Controls whether the built-in PHP language suggestions are enabled. The support suggests PHP globals and variables.", Comment: "" },
-	{ Extension: "php-language-features", Locale: "default", Key: "configuration.title", Message: "PHP", Comment: "" },
-	{ Extension: "php-language-features", Locale: "default", Key: "configuration.validate.enable", Message: "Enable/disable built-in PHP validation.", Comment: "" },
-	{ Extension: "php-language-features", Locale: "default", Key: "configuration.validate.executablePath", Message: "Points to the PHP executable.", Comment: "" },
-	{ Extension: "php-language-features", Locale: "default", Key: "configuration.validate.run", Message: "Whether the linter is run on save or on type.", Comment: "" },
-	{ Extension: "php-language-features", Locale: "default", Key: "description", Message: "Provides rich language support for PHP files.", Comment: "" },
-	{ Extension: "php-language-features", Locale: "default", Key: "displayName", Message: "PHP Language Features", Comment: "" },
-	{ Extension: "php-language-features", Locale: "default", Key: "workspaceTrust", Message: "The extension requires workspace trust when the `php.validate.executablePath` setting will load a version of PHP in the workspace.", Comment: "" },
-	{ Extension: "powershell", Locale: "default", Key: "description", Message: "Provides snippets, syntax highlighting, bracket matching and folding in PowerShell files.", Comment: "" },
-	{ Extension: "powershell", Locale: "default", Key: "displayName", Message: "PowerShell Language Basics", Comment: "" },
-	{ Extension: "prompt-basics", Locale: "default", Key: "description", Message: "Syntax highlighting for Prompt and Instructions documents.", Comment: "" },
-	{ Extension: "prompt-basics", Locale: "default", Key: "displayName", Message: "Prompt Language Basics", Comment: "" },
-	{ Extension: "pug", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching in Pug files.", Comment: "" },
-	{ Extension: "pug", Locale: "default", Key: "displayName", Message: "Pug Language Basics", Comment: "" },
-	{ Extension: "python", Locale: "default", Key: "description", Message: "Provides syntax highlighting, bracket matching and folding in Python files.", Comment: "" },
-	{ Extension: "python", Locale: "default", Key: "displayName", Message: "Python Language Basics", Comment: "" },
-	{ Extension: "r", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching in R files.", Comment: "" },
-	{ Extension: "r", Locale: "default", Key: "displayName", Message: "R Language Basics", Comment: "" },
-	{ Extension: "razor", Locale: "default", Key: "description", Message: "Provides syntax highlighting, bracket matching and folding in Razor files.", Comment: "" },
-	{ Extension: "razor", Locale: "default", Key: "displayName", Message: "Razor Language Basics", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "cmd.category.references", Message: "References", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "cmd.references-view.clear", Message: "Clear", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "cmd.references-view.clearHistory", Message: "Clear History", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "cmd.references-view.copy", Message: "Copy", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "cmd.references-view.copyAll", Message: "Copy All", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "cmd.references-view.copyPath", Message: "Copy Path", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "cmd.references-view.findImplementations", Message: "Find All Implementations", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "cmd.references-view.findReferences", Message: "Find All References", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "cmd.references-view.next", Message: "Go to Next Reference", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "cmd.references-view.pickFromHistory", Message: "Show History", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "cmd.references-view.prev", Message: "Go to Previous Reference", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "cmd.references-view.refind", Message: "Rerun", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "cmd.references-view.refresh", Message: "Refresh", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "cmd.references-view.removeCallItem", Message: "Dismiss", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "cmd.references-view.removeReferenceItem", Message: "Dismiss", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "cmd.references-view.removeTypeItem", Message: "Dismiss", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "cmd.references-view.showCallHierarchy", Message: "Show Call Hierarchy", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "cmd.references-view.showIncomingCalls", Message: "Show Incoming Calls", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "cmd.references-view.showOutgoingCalls", Message: "Show Outgoing Calls", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "cmd.references-view.showSubtypes", Message: "Show Subtypes", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "cmd.references-view.showSupertypes", Message: "Show Supertypes", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "cmd.references-view.showTypeHierarchy", Message: "Show Type Hierarchy", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "config.references.preferredLocation", Message: "Controls whether 'Peek References' or 'Find References' is invoked when selecting CodeLens references.", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "config.references.preferredLocation.peek", Message: "Show references in peek editor.", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "config.references.preferredLocation.view", Message: "Show references in separate view.", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "container.title", Message: "References", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "description", Message: "Reference Search results as separate, stable view in the sidebar", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "displayName", Message: "Reference Search View", Comment: "" },
-	{ Extension: "references-view", Locale: "default", Key: "view.title", Message: "Reference Search Results", Comment: "" },
-	{ Extension: "restructuredtext", Locale: "default", Key: "description", Message: "Provides syntax highlighting in reStructuredText files.", Comment: "" },
-	{ Extension: "restructuredtext", Locale: "default", Key: "displayName", Message: "reStructuredText Language Basics", Comment: "" },
-	{ Extension: "ruby", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching in Ruby files.", Comment: "" },
-	{ Extension: "ruby", Locale: "default", Key: "displayName", Message: "Ruby Language Basics", Comment: "" },
-	{ Extension: "rust", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching in Rust files.", Comment: "" },
-	{ Extension: "rust", Locale: "default", Key: "displayName", Message: "Rust Language Basics", Comment: "" },
-	{ Extension: "scss", Locale: "default", Key: "description", Message: "Provides syntax highlighting, bracket matching and folding in SCSS files.", Comment: "" },
-	{ Extension: "scss", Locale: "default", Key: "displayName", Message: "SCSS Language Basics", Comment: "" },
-	{ Extension: "search-result", Locale: "default", Key: "description", Message: "Provides syntax highlighting and language features for tabbed search results.", Comment: "" },
-	{ Extension: "search-result", Locale: "default", Key: "displayName", Message: "Search Result", Comment: "" },
-	{ Extension: "shaderlab", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching in Shaderlab files.", Comment: "" },
-	{ Extension: "shaderlab", Locale: "default", Key: "displayName", Message: "Shaderlab Language Basics", Comment: "" },
-	{ Extension: "shellscript", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching in Shell Script files.", Comment: "" },
-	{ Extension: "shellscript", Locale: "default", Key: "displayName", Message: "Shell Script Language Basics", Comment: "" },
-	{ Extension: "simple-browser", Locale: "default", Key: "configuration.focusLockIndicator.enabled.description", Message: "Enable/disable the floating indicator that shows when focused in the simple browser.", Comment: "" },
-	{ Extension: "simple-browser", Locale: "default", Key: "description", Message: "A very basic built-in webview for displaying web content.", Comment: "" },
-	{ Extension: "simple-browser", Locale: "default", Key: "displayName", Message: "Simple Browser", Comment: "" },
-	{ Extension: "sql", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching in SQL files.", Comment: "" },
-	{ Extension: "sql", Locale: "default", Key: "displayName", Message: "SQL Language Basics", Comment: "" },
-	{ Extension: "swift", Locale: "default", Key: "description", Message: "Provides snippets, syntax highlighting and bracket matching in Swift files.", Comment: "" },
-	{ Extension: "swift", Locale: "default", Key: "displayName", Message: "Swift Language Basics", Comment: "" },
-	{ Extension: "terminal-suggest", Locale: "default", Key: "description", Message: "Extension to add terminal completions for zsh, bash, and fish terminals.", Comment: "" },
-	{ Extension: "terminal-suggest", Locale: "default", Key: "displayName", Message: "Terminal Suggest for VS Code", Comment: "" },
-	{ Extension: "terminal-suggest", Locale: "default", Key: "terminal.integrated.suggest.clearCachedGlobals", Message: "Clear Suggest Cached Globals", Comment: "" },
-	{ Extension: "terminal-suggest", Locale: "default", Key: "view.name", Message: "Terminal Suggest", Comment: "" },
-	{ Extension: "theme-abyss", Locale: "default", Key: "description", Message: "Abyss theme for Visual Studio Code", Comment: "" },
-	{ Extension: "theme-abyss", Locale: "default", Key: "displayName", Message: "Abyss Theme", Comment: "" },
-	{ Extension: "theme-abyss", Locale: "default", Key: "themeLabel", Message: "Abyss", Comment: "" },
-	{ Extension: "theme-defaults", Locale: "default", Key: "dark2026ThemeLabel", Message: "Dark 2026", Comment: "" },
-	{ Extension: "theme-defaults", Locale: "default", Key: "darkColorThemeLabel", Message: "Dark (Visual Studio)", Comment: "" },
-	{ Extension: "theme-defaults", Locale: "default", Key: "darkModernThemeLabel", Message: "Dark Modern", Comment: "" },
-	{ Extension: "theme-defaults", Locale: "default", Key: "darkPlusColorThemeLabel", Message: "Dark+", Comment: "" },
-	{ Extension: "theme-defaults", Locale: "default", Key: "description", Message: "The default Visual Studio light and dark themes", Comment: "" },
-	{ Extension: "theme-defaults", Locale: "default", Key: "displayName", Message: "Default Themes", Comment: "" },
-	{ Extension: "theme-defaults", Locale: "default", Key: "hcColorThemeLabel", Message: "Dark High Contrast", Comment: "" },
-	{ Extension: "theme-defaults", Locale: "default", Key: "light2026ThemeLabel", Message: "Light 2026", Comment: "" },
-	{ Extension: "theme-defaults", Locale: "default", Key: "lightColorThemeLabel", Message: "Light (Visual Studio)", Comment: "" },
-	{ Extension: "theme-defaults", Locale: "default", Key: "lightHcColorThemeLabel", Message: "Light High Contrast", Comment: "" },
-	{ Extension: "theme-defaults", Locale: "default", Key: "lightModernThemeLabel", Message: "Light Modern", Comment: "" },
-	{ Extension: "theme-defaults", Locale: "default", Key: "lightPlusColorThemeLabel", Message: "Light+", Comment: "" },
-	{ Extension: "theme-defaults", Locale: "default", Key: "minimalIconThemeLabel", Message: "Minimal (Visual Studio Code)", Comment: "" },
-	{ Extension: "theme-kimbie-dark", Locale: "default", Key: "description", Message: "Kimbie dark theme for Visual Studio Code", Comment: "" },
-	{ Extension: "theme-kimbie-dark", Locale: "default", Key: "displayName", Message: "Kimbie Dark Theme", Comment: "" },
-	{ Extension: "theme-kimbie-dark", Locale: "default", Key: "themeLabel", Message: "Kimbie Dark", Comment: "" },
-	{ Extension: "theme-modern-icons", Locale: "default", Key: "colorThemeLabel", Message: "VS Code Modern Color Icons", Comment: "" },
-	{ Extension: "theme-modern-icons", Locale: "default", Key: "description", Message: "Modern monochrome and color file icon themes for Visual Studio Code", Comment: "" },
-	{ Extension: "theme-modern-icons", Locale: "default", Key: "displayName", Message: "VS Code Modern File Icons", Comment: "" },
-	{ Extension: "theme-modern-icons", Locale: "default", Key: "themeLabel", Message: "VS Code Modern Icons", Comment: "" },
-	{ Extension: "theme-monokai", Locale: "default", Key: "description", Message: "Monokai theme for Visual Studio Code", Comment: "" },
-	{ Extension: "theme-monokai", Locale: "default", Key: "displayName", Message: "Monokai Theme", Comment: "" },
-	{ Extension: "theme-monokai", Locale: "default", Key: "themeLabel", Message: "Monokai", Comment: "" },
-	{ Extension: "theme-monokai-dimmed", Locale: "default", Key: "description", Message: "Monokai dimmed theme for Visual Studio Code", Comment: "" },
-	{ Extension: "theme-monokai-dimmed", Locale: "default", Key: "displayName", Message: "Monokai Dimmed Theme", Comment: "" },
-	{ Extension: "theme-monokai-dimmed", Locale: "default", Key: "themeLabel", Message: "Monokai Dimmed", Comment: "" },
-	{ Extension: "theme-quietlight", Locale: "default", Key: "description", Message: "Quiet light theme for Visual Studio Code", Comment: "" },
-	{ Extension: "theme-quietlight", Locale: "default", Key: "displayName", Message: "Quiet Light Theme", Comment: "" },
-	{ Extension: "theme-quietlight", Locale: "default", Key: "themeLabel", Message: "Quiet Light", Comment: "" },
-	{ Extension: "theme-red", Locale: "default", Key: "description", Message: "Red theme for Visual Studio Code", Comment: "" },
-	{ Extension: "theme-red", Locale: "default", Key: "displayName", Message: "Red Theme", Comment: "" },
-	{ Extension: "theme-red", Locale: "default", Key: "themeLabel", Message: "Red", Comment: "" },
-	{ Extension: "theme-seti", Locale: "default", Key: "description", Message: "A file icon theme made out of the Seti UI file icons", Comment: "" },
-	{ Extension: "theme-seti", Locale: "default", Key: "displayName", Message: "Seti File Icon Theme", Comment: "" },
-	{ Extension: "theme-seti", Locale: "default", Key: "themeLabel", Message: "Seti (Visual Studio Code)", Comment: "" },
-	{ Extension: "theme-solarized-dark", Locale: "default", Key: "description", Message: "Solarized dark theme for Visual Studio Code", Comment: "" },
-	{ Extension: "theme-solarized-dark", Locale: "default", Key: "displayName", Message: "Solarized Dark Theme", Comment: "" },
-	{ Extension: "theme-solarized-dark", Locale: "default", Key: "themeLabel", Message: "Solarized Dark", Comment: "" },
-	{ Extension: "theme-solarized-light", Locale: "default", Key: "description", Message: "Solarized light theme for Visual Studio Code", Comment: "" },
-	{ Extension: "theme-solarized-light", Locale: "default", Key: "displayName", Message: "Solarized Light Theme", Comment: "" },
-	{ Extension: "theme-solarized-light", Locale: "default", Key: "themeLabel", Message: "Solarized Light", Comment: "" },
-	{ Extension: "theme-tomorrow-night-blue", Locale: "default", Key: "description", Message: "Tomorrow night blue theme for Visual Studio Code", Comment: "" },
-	{ Extension: "theme-tomorrow-night-blue", Locale: "default", Key: "displayName", Message: "Tomorrow Night Blue Theme", Comment: "" },
-	{ Extension: "theme-tomorrow-night-blue", Locale: "default", Key: "themeLabel", Message: "Tomorrow Night Blue", Comment: "" },
-	{ Extension: "tunnel-forwarding", Locale: "default", Key: "category", Message: "Port Forwarding", Comment: "" },
-	{ Extension: "tunnel-forwarding", Locale: "default", Key: "command.restart", Message: "Restart Forwarding System", Comment: "" },
-	{ Extension: "tunnel-forwarding", Locale: "default", Key: "command.showLog", Message: "Show Log", Comment: "" },
-	{ Extension: "tunnel-forwarding", Locale: "default", Key: "description", Message: "Allows forwarding local ports to be accessible over the internet.", Comment: "" },
-	{ Extension: "tunnel-forwarding", Locale: "default", Key: "displayName", Message: "Local Tunnel Port Forwarding", Comment: "" },
-	{ Extension: "typescript-basics", Locale: "default", Key: "description", Message: "Provides snippets, syntax highlighting, bracket matching and folding in TypeScript files.", Comment: "" },
-	{ Extension: "typescript-basics", Locale: "default", Key: "displayName", Message: "TypeScript Language Basics", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.autoClosingTags.enabled.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.autoClosingTags.enabled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.automaticTypeAcquisition.enabled", Message: "Enable [automatic type acquisition](https://code.visualstudio.com/docs/nodejs/working-with-javascript#_typings-and-automatic-type-acquisition). Automatic type acquisition fetches `@types` packages from npm to improve IntelliSense for external libraries.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.codeLens", Message: "CodeLens", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.format", Message: "Formatting", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.format.enable.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.format.enabled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.format.indentSwitchCase.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.format.indentSwitchCase#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.format.insertSpaceAfterCommaDelimiter.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterCommaDelimiter#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.format.insertSpaceAfterConstructor.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterConstructor#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.format.insertSpaceAfterFunctionKeywordForAnonymousFunctions.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterFunctionKeywordForAnonymousFunctions#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.format.insertSpaceAfterKeywordsInControlFlowStatements.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterKeywordsInControlFlowStatements#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.format.insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBraces.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBraces#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.format.insertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.format.insertSpaceAfterSemicolonInForStatements.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterSemicolonInForStatements#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.format.insertSpaceAfterTypeAssertion.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterTypeAssertion#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.format.insertSpaceBeforeAndAfterBinaryOperators.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.format.insertSpaceBeforeAndAfterBinaryOperators#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.format.insertSpaceBeforeFunctionParenthesis.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.format.insertSpaceBeforeFunctionParenthesis#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.format.placeOpenBraceOnNewLineForControlBlocks.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.format.placeOpenBraceOnNewLineForControlBlocks#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.format.placeOpenBraceOnNewLineForFunctions.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.format.placeOpenBraceOnNewLineForFunctions#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.format.semicolons.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.format.semicolons#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.hover.maximumLength", Message: "The maximum number of characters in a hover. If the hover is longer than this, it will be truncated. Requires TypeScript 5.9+.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.implementationsCodeLens.enabled", Message: "Enable/disable implementations CodeLens in TypeScript files. This CodeLens shows the implementers of TypeScript interfaces.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.implementationsCodeLens.enabled.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.implementationsCodeLens.enabled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.implementationsCodeLens.showOnAllClassMethods", Message: "Enable/disable showing [implementations CodeLens](#js/ts.implementationsCodeLens.enabled) above all TypeScript class methods instead of only on abstract methods.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.implementationsCodeLens.showOnAllClassMethods.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.implementationsCodeLens.showOnAllClassMethods#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.implementationsCodeLens.showOnInterfaceMethods", Message: "Enable/disable [implementations CodeLens](#js/ts.implementationsCodeLens.enabled) on TypeScript interface methods.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.implementationsCodeLens.showOnInterfaceMethods.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.implementationsCodeLens.showOnInterfaceMethods#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.implicitProjectConfig", Message: "Implicit Project Config", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.implicitProjectConfig.checkJs", Message: "Enable/disable semantic checking of JavaScript files. Existing `jsconfig.json` or `tsconfig.json` files override this setting.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.implicitProjectConfig.experimentalDecorators", Message: "Enable/disable `experimentalDecorators` in JavaScript files that are not part of a project. Existing `jsconfig.json` or `tsconfig.json` files override this setting.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.implicitProjectConfig.module", Message: "Sets the module system for the program. See more: https://www.typescriptlang.org/tsconfig#module.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.implicitProjectConfig.strict", Message: "Enable/disable [strict mode](https://www.typescriptlang.org/tsconfig#strict) in JavaScript and TypeScript files that are not part of a project. Existing `jsconfig.json` or `tsconfig.json` files override this setting.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.implicitProjectConfig.strictFunctionTypes", Message: "Enable/disable [strict function types](https://www.typescriptlang.org/tsconfig#strictFunctionTypes) in JavaScript and TypeScript files that are not part of a project. Existing `jsconfig.json` or `tsconfig.json` files override this setting.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.implicitProjectConfig.strictNullChecks", Message: "Enable/disable [strict null checks](https://www.typescriptlang.org/tsconfig#strictNullChecks) in JavaScript and TypeScript files that are not part of a project. Existing `jsconfig.json` or `tsconfig.json` files override this setting.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.implicitProjectConfig.target", Message: "Set target JavaScript language version for emitted JavaScript and include library declarations. See more: https://www.typescriptlang.org/tsconfig#target.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.inlayHints", Message: "Inlay Hints", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.inlayHints.enumMemberValues.enabled", Message: "Enable/disable inlay hints for member values in enum declarations:\n```typescript\n\nenum MyValue {\n\tA /* = 0 */;\n\tB /* = 1 */;\n}\n \n```", Comment: "The text inside the ``` block is code and should not be localized." },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.inlayHints.enumMemberValues.enabled.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.inlayHints.enumMemberValues.enabled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.inlayHints.functionLikeReturnTypes.enabled", Message: "Enable/disable inlay hints for implicit return types on function signatures:\n```typescript\n\nfunction foo() /* :number */ {\n\treturn Date.now();\n} \n \n```", Comment: "The text inside the ``` block is code and should not be localized." },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.inlayHints.functionLikeReturnTypes.enabled.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.inlayHints.functionLikeReturnTypes.enabled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.inlayHints.parameterNames.enabled", Message: "Enable/disable inlay hints for parameter names:\n```typescript\n\nparseInt(/* str: */ '123', /* radix: */ 8)\n \n```", Comment: "The text inside the ``` block is code and should not be localized." },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.inlayHints.parameterNames.enabled.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.inlayHints.parameterNames.enabled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.inlayHints.parameterNames.suppressWhenArgumentMatchesName", Message: "Suppress parameter name hints on arguments whose text is identical to the parameter name.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.inlayHints.parameterNames.suppressWhenArgumentMatchesName.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.inlayHints.parameterNames.suppressWhenArgumentMatchesName#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.inlayHints.parameterTypes.enabled", Message: "Enable/disable inlay hints for implicit parameter types:\n```typescript\n\nel.addEventListener('click', e /* :MouseEvent */ => ...)\n \n```", Comment: "The text inside the ``` block is code and should not be localized." },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.inlayHints.parameterTypes.enabled.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.inlayHints.parameterTypes.enabled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.inlayHints.propertyDeclarationTypes.enabled", Message: "Enable/disable inlay hints for implicit types on property declarations:\n```typescript\n\nclass Foo {\n\tprop /* :number */ = Date.now();\n}\n \n```", Comment: "The text inside the ``` block is code and should not be localized." },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.inlayHints.propertyDeclarationTypes.enabled.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.inlayHints.propertyDeclarationTypes.enabled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.inlayHints.variableTypes.enabled", Message: "Enable/disable inlay hints for implicit variable types:\n```typescript\n\nconst foo /* :number */ = Date.now();\n \n```", Comment: "The text inside the ``` block is code and should not be localized." },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.inlayHints.variableTypes.enabled.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.inlayHints.variableTypes.enabled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.inlayHints.variableTypes.suppressWhenTypeMatchesName", Message: "Suppress type hints on variables whose name is identical to the type name.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.inlayHints.variableTypes.suppressWhenTypeMatchesName.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.inlayHints.variableTypes.suppressWhenTypeMatchesName#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.languageFeatures", Message: "Language Features", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.preferGoToSourceDefinition", Message: "Makes `Go to Definition` avoid type declaration files when possible by triggering `Go to Source Definition` instead. This allows `Go to Source Definition` to be triggered with the mouse gesture.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.preferGoToSourceDefinition.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.preferGoToSourceDefinition#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.preferences", Message: "Preferences", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.preferences.autoImportFileExcludePatterns.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.preferences.autoImportFileExcludePatterns#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.preferences.autoImportSpecifierExcludeRegexes.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.preferences.autoImportSpecifierExcludeRegexes#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.preferences.importModuleSpecifier.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.preferences.importModuleSpecifier#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.preferences.importModuleSpecifierEnding.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.preferences.importModuleSpecifierEnding#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.preferences.includePackageJsonAutoImports.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.preferences.includePackageJsonAutoImports#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.preferences.jsxAttributeCompletionStyle.auto", Message: "Insert `={}` or `=\"\"` after attribute names based on the prop type. See `#js/ts.preferences.quoteStyle#` to control the type of quotes used for string attributes.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.preferences.jsxAttributeCompletionStyle.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.preferences.jsxAttributeCompletionStyle#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.preferences.organizeImports.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.preferences.organizeImports#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.preferences.preferTypeOnlyAutoImports.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.preferences.preferTypeOnlyAutoImports#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.preferences.quoteStyle.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.preferences.quoteStyle#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.preferences.renameMatchingJsxTags.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.preferences.renameMatchingJsxTags#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.preferences.useAliasesForRenames.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.preferences.useAliasesForRenames#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.referencesCodeLens.enabled", Message: "Enable/disable references CodeLens in JavaScript and TypeScript files. This CodeLens shows the number of references for classes and exported functions and allows you to peek or navigate to them.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.referencesCodeLens.enabled.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.referencesCodeLens.enabled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.referencesCodeLens.showOnAllFunctions", Message: "Enable/disable the [references CodeLens](#js/ts.referencesCodeLens.enabled) on all functions in JavaScript and TypeScript files.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.referencesCodeLens.showOnAllFunctions.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.referencesCodeLens.showOnAllFunctions#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.reportStyleChecksAsWarnings.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.reportStyleChecksAsWarnings#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.serverAdvanced", Message: "TS Server Advanced Settings", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggest", Message: "Suggestions", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggest.autoImports", Message: "Enable/disable auto import suggestions.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggest.autoImports.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.suggest.autoImports#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggest.classMemberSnippets.enabled", Message: "Enable/disable snippet completions for class members.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggest.classMemberSnippets.enabled.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.suggest.classMemberSnippets.enabled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggest.completeFunctionCalls", Message: "Complete functions with their parameter signature.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggest.completeFunctionCalls.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.suggest.completeFunctionCalls#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggest.completeJSDocs.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.suggest.jsdoc.enabled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggest.enabled.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.suggest.enabled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggest.includeAutomaticOptionalChainCompletions", Message: "Enable/disable showing completions on potentially undefined values that insert an optional chain call. Requires strict null checks to be enabled.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggest.includeAutomaticOptionalChainCompletions.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.suggest.includeAutomaticOptionalChainCompletions#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggest.includeCompletionsForImportStatements", Message: "Enable/disable auto-import-style completions on partially-typed import statements.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggest.includeCompletionsForImportStatements.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.suggest.includeCompletionsForImportStatements#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggest.jsdoc.enabled", Message: "Enable/disable suggestion to complete JSDoc comments.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggest.jsdoc.generateReturns", Message: "Enable/disable generating `@returns` annotations for JSDoc templates.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggest.jsdoc.generateReturns.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.suggest.jsdoc.generateReturns#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggest.names", Message: "Enable/disable including unique names from the file in JavaScript suggestions. Note that name suggestions are always disabled in JavaScript code that is semantically checked using `@ts-check` or `checkJs`.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggest.names.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.suggest.names#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggest.objectLiteralMethodSnippets.enabled", Message: "Enable/disable snippet completions for methods in object literals.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggest.objectLiteralMethodSnippets.enabled.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.suggest.objectLiteralMethodSnippets.enabled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggest.paths", Message: "Enable/disable suggestions for paths in import statements and require calls.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggest.paths.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.suggest.paths#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggestionActions.enabled", Message: "Enable/disable suggestion diagnostics for JavaScript and TypeScript files in the editor.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.suggestionActions.enabled.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.suggestionActions.enabled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.diagnosticDir", Message: "Directory where TypeScript server writes Node diagnostic output by passing `--diagnostic-dir`.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.experimental.enableProjectDiagnostics", Message: "Enables project wide error reporting.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.experimental.enableProjectDiagnostics.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.tsserver.experimental.enableProjectDiagnostics#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.heapProfile", Message: "Configures heap profiling for TypeScript server.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.heapProfile.dir", Message: "Directory where TypeScript server writes heap profiles by passing `--heap-prof-dir`.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.heapProfile.enabled", Message: "Enable heap profiling for TypeScript server by passing `--heap-prof`.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.heapProfile.interval", Message: "Sampling interval in bytes for TypeScript server heap profiling by passing `--heap-prof-interval`.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.heapSnapshot", Message: "Controls how many near-heap-limit snapshots TypeScript server writes by passing `--heapsnapshot-near-heap-limit`. Set to `0` to disable.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.maxMemory", Message: "The maximum amount of memory (in MB) to allocate to the TypeScript server process. To use a memory limit greater than 4 GB, use `#js/ts.tsserver.node.path#` to run TS Server with a custom Node installation.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.maxTsServerMemory", Message: "The maximum amount of memory (in MB) to allocate to the TypeScript server process. To use a memory limit greater than 4 GB, use `#js/ts.tsserver.node.path#` to run TS Server with a custom Node installation.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.maxTsServerMemory.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.tsserver.maxMemory#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.nodePath", Message: "Run TS Server on a custom Node installation. This can be a path to a Node executable, or `node` if you want VS Code to detect a Node installation.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.nodePath.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.tsserver.node.path#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.useSeparateSyntaxServer", Message: "Enable/disable spawning a separate TypeScript server that can more quickly respond to syntax related operations, such as calculating folding or computing document symbols.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.useSyntaxServer", Message: "Controls if TypeScript launches a dedicated server to more quickly handle syntax related operations, such as computing code folding.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.useSyntaxServer.always", Message: "Use a lighter weight syntax server to handle all IntelliSense operations. This disables project-wide features including auto-imports, cross-file completions, and go to definition for symbols in other files. Only use this for very large projects where performance is critical.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.useSyntaxServer.auto", Message: "Spawn both a full server and a lighter weight server dedicated to syntax operations. The syntax server is used to speed up syntax operations and provide IntelliSense while projects are loading.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.useSyntaxServer.never", Message: "Don't use a dedicated syntax server. Use a single server to handle all IntelliSense operations.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.useSyntaxServer.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.tsserver.useSyntaxServer#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.useVsCodeWatcher", Message: "Use VS Code's file watchers instead of TypeScript's. Requires using TypeScript 5.4+ in the workspace.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.watchOptions", Message: "Configure which watching strategies should be used to keep track of files and directories.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.watchOptions.fallbackPolling", Message: "When using file system events, this option specifies the polling strategy that gets used when the system runs out of native file watchers and/or doesn't support native file watchers.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.watchOptions.fallbackPolling.dynamicPriorityPolling ", Message: "Use a dynamic queue where less-frequently modified files will be checked less often.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.watchOptions.fallbackPolling.fixedPollingInterval", Message: "Check every file for changes several times a second at a fixed interval.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.watchOptions.fallbackPolling.priorityPollingInterval", Message: "Check every file for changes several times a second, but use heuristics to check certain types of files less frequently than others.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.watchOptions.synchronousWatchDirectory", Message: "Disable deferred watching on directories. Deferred watching is useful when lots of file changes might occur at once (e.g. a change in node_modules from running npm install), but you might want to disable it with this flag for some less-common setups.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.watchOptions.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.tsserver.watchOptions#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.watchOptions.vscode", Message: "Use VS Code's file watchers instead of TypeScript's. Requires using TypeScript 5.4+ in the workspace.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.watchOptions.watchDirectory", Message: "Strategy for how entire directory trees are watched under systems that lack recursive file-watching functionality.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.watchOptions.watchDirectory.dynamicPriorityPolling", Message: "Use a dynamic queue where less-frequently modified directories will be checked less often.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.watchOptions.watchDirectory.fixedChunkSizePolling", Message: "Polls directories in chunks at regular interval.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.watchOptions.watchDirectory.fixedPollingInterval", Message: "Check every directory for changes several times a second at a fixed interval.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.watchOptions.watchDirectory.useFsEvents", Message: "Attempt to use the operating system/file system's native events for directory changes.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.watchOptions.watchFile", Message: "Strategy for how individual files are watched.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.watchOptions.watchFile.dynamicPriorityPolling", Message: "Use a dynamic queue where less-frequently modified files will be checked less often.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.watchOptions.watchFile.fixedChunkSizePolling", Message: "Polls files in chunks at regular interval.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.watchOptions.watchFile.fixedPollingInterval", Message: "Check every file for changes several times a second at a fixed interval.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.watchOptions.watchFile.priorityPollingInterval", Message: "Check every file for changes several times a second, but use heuristics to check certain types of files less frequently than others.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.watchOptions.watchFile.useFsEvents", Message: "Attempt to use the operating system/file system's native events for file changes.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.watchOptions.watchFile.useFsEventsOnParentDirectory", Message: "Attempt to use the operating system/file system's native events to listen for changes on a file's containing directories. This can use fewer file watchers, but might be less accurate.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.web.projectWideIntellisense.enabled", Message: "Enable/disable project-wide IntelliSense on web. Requires that VS Code is running in a trusted context.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.web.projectWideIntellisense.enabled.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.tsserver.web.projectWideIntellisense.enabled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.web.projectWideIntellisense.suppressSemanticErrors", Message: "Suppresses semantic errors on web even when project wide IntelliSense is enabled. This is always on when project wide IntelliSense is not enabled or available. See `#js/ts.tsserver.web.projectWideIntellisense.enabled#`", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.web.projectWideIntellisense.suppressSemanticErrors.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.tsserver.web.projectWideIntellisense.suppressSemanticErrors#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.web.typeAcquisition.enabled", Message: "Enable/disable package acquisition on the web. This enables IntelliSense for imported packages. Requires `#js/ts.tsserver.web.projectWideIntellisense.enabled#`. Currently not supported for Safari.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.tsserver.web.typeAcquisition.enabled.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.tsserver.web.typeAcquisition.enabled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.updateImportsOnFileMove.enabled.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.updateImportsOnFileMove.enabled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.updateImportsOnPaste", Message: "Automatically update imports when pasting code. Requires TypeScript 5.6+.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.updateImportsOnPaste.enabled.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.updateImportsOnPaste.enabled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.validate.enable", Message: "Enable/disable JavaScript and TypeScript validation.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.validate.enable.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.validate.enabled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.validation", Message: "Validation", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.workspaceSymbols.excludeLibrarySymbols.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.workspaceSymbols.excludeLibrarySymbols#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "configuration.workspaceSymbols.scope.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.workspaceSymbols.scope#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "description", Message: "Provides rich language support for JavaScript and TypeScript.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "displayName", Message: "JavaScript and TypeScript Language Features", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "format.enable", Message: "Enable/disable the default JavaScript and TypeScript formatter.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "format.indentSwitchCase", Message: "Indent case clauses in switch statements. Requires using TypeScript 5.1+ in the workspace.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "format.insertSpaceAfterCommaDelimiter", Message: "Defines space handling after a comma delimiter.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "format.insertSpaceAfterConstructor", Message: "Defines space handling after the constructor keyword.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "format.insertSpaceAfterFunctionKeywordForAnonymousFunctions", Message: "Defines space handling after function keyword for anonymous functions.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "format.insertSpaceAfterKeywordsInControlFlowStatements", Message: "Defines space handling after keywords in a control flow statement.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces", Message: "Defines space handling after opening and before closing empty braces.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "format.insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces", Message: "Defines space handling after opening and before closing JSX expression braces.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBraces", Message: "Defines space handling after opening and before closing non-empty braces.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets", Message: "Defines space handling after opening and before closing non-empty brackets.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "format.insertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis", Message: "Defines space handling after opening and before closing non-empty parenthesis.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "format.insertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces", Message: "Defines space handling after opening and before closing template string braces.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "format.insertSpaceAfterSemicolonInForStatements", Message: "Defines space handling after a semicolon in a for statement.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "format.insertSpaceAfterTypeAssertion", Message: "Defines space handling after type assertions in TypeScript.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "format.insertSpaceBeforeAndAfterBinaryOperators", Message: "Defines space handling after a binary operator.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "format.insertSpaceBeforeFunctionParenthesis", Message: "Defines space handling before function argument parentheses.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "format.placeOpenBraceOnNewLineForControlBlocks", Message: "Defines whether an open brace is put onto a new line for control blocks or not.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "format.placeOpenBraceOnNewLineForFunctions", Message: "Defines whether an open brace is put onto a new line for functions or not.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "format.semicolons", Message: "Defines handling of optional semicolons.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "format.semicolons.ignore", Message: "Don't insert or remove any semicolons.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "format.semicolons.insert", Message: "Insert semicolons at statement ends.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "format.semicolons.remove", Message: "Remove unnecessary semicolons.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "inlayHints.parameterNames.all", Message: "Enable parameter name hints for literal and non-literal arguments.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "inlayHints.parameterNames.literals", Message: "Enable parameter name hints only for literal arguments.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "inlayHints.parameterNames.none", Message: "Disable parameter name hints.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "javascript.format.enable", Message: "Enable/disable default JavaScript formatter.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "javascript.goToProjectConfig.title", Message: "Go to Project Configuration (jsconfig / tsconfig)", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "javascript.preferences.jsxAttributeCompletionStyle.auto", Message: "Insert `={}` or `=\"\"` after attribute names based on the prop type. See `#javascript.preferences.quoteStyle#` to control the type of quotes used for string attributes.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "javascript.preferences.organizeImports", Message: "Advanced preferences that control how imports are ordered.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "javascript.suggestionActions.enabled", Message: "Enable/disable suggestion diagnostics for JavaScript files in the editor.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "javascript.validate.enable", Message: "Enable/disable JavaScript validation.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "reloadProjects.title", Message: "Reload Project", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "taskDefinition.tsconfig.description", Message: "The tsconfig file that defines the TS build.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.autoClosingTags", Message: "Enable/disable automatic closing of JSX tags.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.check.npmIsInstalled", Message: "Check if npm is installed for [Automatic Type Acquisition](https://code.visualstudio.com/docs/nodejs/working-with-javascript#_typings-and-automatic-type-acquisition).", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.check.npmIsInstalled.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.tsserver.checkNpmIsInstalled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.disableAutomaticTypeAcquisition", Message: "Disables [automatic type acquisition](https://code.visualstudio.com/docs/nodejs/working-with-javascript#_typings-and-automatic-type-acquisition). Automatic type acquisition fetches `@types` packages from npm to improve IntelliSense for external libraries.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.disableAutomaticTypeAcquisition.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.tsserver.automaticTypeAcquisition.enabled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.enablePromptUseWorkspaceTsdk", Message: "Enables prompting of users to use the TypeScript version configured in the workspace for Intellisense.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.enablePromptUseWorkspaceTsdk.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.tsdk.promptToUseWorkspaceVersion#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.findAllFileReferences", Message: "Find File References", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.format.enable", Message: "Enable/disable default TypeScript formatter.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.goToProjectConfig.title", Message: "Go to Project Configuration (tsconfig)", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.goToSourceDefinition", Message: "Go to Source Definition", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.locale", Message: "Sets the locale used to report JavaScript and TypeScript errors. Defaults to use VS Code's locale.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.locale.auto", Message: "Use VS Code's configured display language.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.locale.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.locale#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.npm", Message: "Specifies the path to the npm executable used for [Automatic Type Acquisition](https://code.visualstudio.com/docs/nodejs/working-with-javascript#_typings-and-automatic-type-acquisition).", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.npm.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.tsserver.npm.path#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.openTsServerLog.title", Message: "Open TS Server log", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.autoImportFileExcludePatterns", Message: "Specify glob patterns of files to exclude from auto imports. Relative paths are resolved relative to the workspace root. Patterns are evaluated using tsconfig.json [`exclude`](https://www.typescriptlang.org/tsconfig#exclude) semantics.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.autoImportSpecifierExcludeRegexes", Message: "Specify regular expressions to exclude auto imports with matching import specifiers. Examples:\n\n- `^node:`\n- `lib/internal` (slashes don't need to be escaped...)\n- `/lib\\/internal/i` (...unless including surrounding slashes for `i` or `u` flags)\n- `^lodash$` (only allow subpath imports from lodash)", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.importModuleSpecifier", Message: "Preferred path style for auto imports.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.importModuleSpecifier.nonRelative", Message: "Prefers a non-relative import based on the `baseUrl` or `paths` configured in your `jsconfig.json` / `tsconfig.json`.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.importModuleSpecifier.projectRelative", Message: "Prefers a non-relative import only if the relative import path would leave the package or project directory.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.importModuleSpecifier.relative", Message: "Prefers a relative path to the imported file location.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.importModuleSpecifier.shortest", Message: "Prefers a non-relative import only if one is available that has fewer path segments than a relative import.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.importModuleSpecifierEnding", Message: "Preferred path ending for auto imports.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.importModuleSpecifierEnding.auto", Message: "Use project settings to select a default.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.importModuleSpecifierEnding.index", Message: "Shorten `./component/index.js` to `./component/index`.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.importModuleSpecifierEnding.js", Message: "Do not shorten path endings; include the `.js` or `.ts` extension.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.importModuleSpecifierEnding.label.js", Message: ".js / .ts", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.importModuleSpecifierEnding.minimal", Message: "Shorten `./component/index.js` to `./component`.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.includePackageJsonAutoImports", Message: "Enable/disable searching `package.json` dependencies for available auto imports.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.includePackageJsonAutoImports.auto", Message: "Search dependencies based on estimated performance impact.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.includePackageJsonAutoImports.off", Message: "Never search dependencies.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.includePackageJsonAutoImports.on", Message: "Always search dependencies.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.jsxAttributeCompletionStyle", Message: "Preferred style for JSX attribute completions.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.jsxAttributeCompletionStyle.auto", Message: "Insert `={}` or `=\"\"` after attribute names based on the prop type. See `#typescript.preferences.quoteStyle#` to control the type of quotes used for string attributes.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.jsxAttributeCompletionStyle.braces", Message: "Insert `={}` after attribute names.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.jsxAttributeCompletionStyle.none", Message: "Only insert attribute names.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.organizeImports", Message: "Advanced preferences that control how imports are ordered.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.organizeImports.accentCollation", Message: "Requires `organizeImports.unicodeCollation: 'unicode'`. Compare characters with diacritical marks as unequal to base character.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.organizeImports.caseFirst", Message: "Requires `organizeImports.unicodeCollation: 'unicode'`, and `organizeImports.caseSensitivity` is not `caseInsensitive`. Indicates whether upper-case will sort before lower-case.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.organizeImports.caseFirst.default", Message: "Default order given by `locale`.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.organizeImports.caseFirst.lower", Message: "Lower-case comes before upper-case. E.g.` a, A, z, Z`.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.organizeImports.caseFirst.upper", Message: "Upper-case comes before lower-case. E.g. ` A, a, B, b`.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.organizeImports.caseSensitivity", Message: "Specifies how imports should be sorted with regards to case-sensitivity. If `auto` or unspecified, we will detect the case-sensitivity per file", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.organizeImports.caseSensitivity.auto", Message: "Detect case-sensitivity for import sorting.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.organizeImports.caseSensitivity.insensitive", Message: "Sort imports case-insensitively.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.organizeImports.caseSensitivity.sensitive", Message: "Sort imports case-sensitively.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.organizeImports.locale", Message: "Requires `organizeImports.unicodeCollation: 'unicode'`. Overrides the locale used for collation. Specify `auto` to use the UI locale.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.organizeImports.numericCollation", Message: "Requires `organizeImports.unicodeCollation: 'unicode'`. Sort numeric strings by integer value.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.organizeImports.typeOrder", Message: "Specify how type-only named imports should be sorted.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.organizeImports.typeOrder.auto", Message: "Detect where type-only named imports should be sorted.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.organizeImports.typeOrder.first", Message: "Type only named imports are sorted to the beginning of the import list. E.g. `import { type A, type Y, B, Z } from 'module';`", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.organizeImports.typeOrder.inline", Message: "Named imports are sorted by name only. E.g. `import { type A, B, type Y, Z } from 'module';`", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.organizeImports.typeOrder.last", Message: "Type only named imports are sorted to the end of the import list. E.g. `import { B, Z, type A, type Y } from 'module';`", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.organizeImports.unicodeCollation", Message: "Specify whether to sort imports using Unicode or Ordinal collation.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.organizeImports.unicodeCollation.ordinal", Message: "Sort imports using the numeric value of each code point.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.organizeImports.unicodeCollation.unicode", Message: "Sort imports using the Unicode code collation.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.preferTypeOnlyAutoImports", Message: "Include the `type` keyword in auto-imports whenever possible. Requires using TypeScript 5.3+ in the workspace.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.quoteStyle", Message: "Preferred quote style to use for Quick Fixes.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.quoteStyle.auto", Message: "Infer quote type from existing code", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.quoteStyle.double", Message: "Always use double quotes: `\"`", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.quoteStyle.single", Message: "Always use single quotes: `'`", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.renameMatchingJsxTags", Message: "When on a JSX tag, try to rename the matching tag instead of renaming the symbol. Requires using TypeScript 5.1+ in the workspace.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.preferences.useAliasesForRenames", Message: "Enable/disable introducing aliases for object shorthand properties during renames.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.problemMatchers.tsc.label", Message: "TypeScript problems", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.problemMatchers.tscWatch.label", Message: "TypeScript problems (watch mode)", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.problemMatchers.tsgo-watch.label", Message: "TypeScript problems (watch mode)", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.removeUnusedImports", Message: "Remove Unused Imports", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.reportStyleChecksAsWarnings", Message: "Report style checks as warnings.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.restartTsServer", Message: "Restart TS Server", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.selectTypeScriptVersion.title", Message: "Select TypeScript Version...", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.sortImports", Message: "Sort Imports", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.suggest.enabled", Message: "Enable/disable autocomplete suggestions.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.suggestionActions.enabled", Message: "Enable/disable suggestion diagnostics for TypeScript files in the editor.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.tsc.autoDetect", Message: "Controls auto detection of tsc tasks.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.tsc.autoDetect.build", Message: "Only create single run compile tasks.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.tsc.autoDetect.off", Message: "Disable this feature.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.tsc.autoDetect.on", Message: "Create both build and watch tasks.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.tsc.autoDetect.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.tsc.autoDetect#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.tsc.autoDetect.watch", Message: "Only create compile and watch tasks.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.tsdk.desc", Message: "Specifies the folder path to the tsserver and `lib*.d.ts` files under a TypeScript install to use for IntelliSense, for example: `./node_modules/typescript/lib`.\n\n- When specified as a user setting, the TypeScript version from `js/ts.tsdk.path` automatically replaces the built-in TypeScript version.\n- When specified as a workspace setting, `js/ts.tsdk.path` allows you to switch to use that workspace version of TypeScript for IntelliSense with the `TypeScript: Select TypeScript version` command.\n\nSee the [TypeScript documentation](https://code.visualstudio.com/docs/typescript/typescript-compiling#_using-newer-typescript-versions) for more detail about managing TypeScript versions.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.tsdk.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.tsdk.path#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.tsserver.enableTracing", Message: "Enables tracing TS server performance to a directory. These trace files can be used to diagnose TS Server performance issues. The log may contain file paths, source code, and other potentially sensitive information from your project.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.tsserver.enableTracing.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.tsserver.tracing.enabled#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.tsserver.log", Message: "Enables logging of the TS server to a file. This log can be used to diagnose TS Server issues. The log may contain file paths, source code, and other potentially sensitive information from your project.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.tsserver.log.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.tsserver.log#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.tsserver.pluginPaths", Message: "Additional paths to discover TypeScript Language Service plugins.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.tsserver.pluginPaths.item", Message: "Either an absolute or relative path. Relative path will be resolved against workspace folder(s).", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.tsserver.pluginPaths.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.tsserver.pluginPaths#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.tsserver.trace", Message: "Enables tracing of messages sent to the TS server. This trace can be used to diagnose TS Server issues. The trace may contain file paths, source code, and other potentially sensitive information from your project.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.updateImportsOnFileMove.enabled", Message: "Enable/disable automatic updating of import paths when you rename or move a file in VS Code.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.updateImportsOnFileMove.enabled.always", Message: "Always update paths automatically.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.updateImportsOnFileMove.enabled.never", Message: "Never rename paths and don't prompt.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.updateImportsOnFileMove.enabled.prompt", Message: "Prompt on each rename.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.useTsgo", Message: "Disables TypeScript and JavaScript language features to allow usage of the TypeScript Go experimental extension. Requires TypeScript Go to be installed and configured. Requires reloading extensions after changing this setting.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.useTsgo.unifiedDeprecationMessage", Message: "This setting is deprecated. Use `#js/ts.experimental.useTsgo#` instead.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.validate.enable", Message: "Enable/disable TypeScript validation.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.workspaceSymbols.excludeLibrarySymbols", Message: "Exclude symbols that come from library files in `Go to Symbol in Workspace` results. Requires using TypeScript 5.3+ in the workspace.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.workspaceSymbols.scope", Message: "Controls which files are searched by [Go to Symbol in Workspace](https://code.visualstudio.com/docs/editor/editingevolved#_open-symbol-by-name).", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.workspaceSymbols.scope.allOpenProjects", Message: "Search all open JavaScript or TypeScript projects for symbols.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "typescript.workspaceSymbols.scope.currentProject", Message: "Only search for symbols in the current JavaScript or TypeScript project.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "virtualWorkspaces", Message: "In virtual workspaces, resolving and finding references across files is not supported.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "walkthroughs.nodejsWelcome.debugJsFile.altText", Message: "Debug and run your JavaScript code in Node.js with Visual Studio Code.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "walkthroughs.nodejsWelcome.debugJsFile.description", Message: "Once you've installed Node.js, you can run JavaScript programs at a terminal by entering ``node your-file-name.js``\nAnother easy way to run Node.js programs is by using VS Code's debugger which lets you run your code, pause at different points, and help you understand what's going on step-by-step.\n[Start Debugging](command:javascript-walkthrough.commands.debugJsFile)", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "walkthroughs.nodejsWelcome.debugJsFile.title", Message: "Run and Debug your JavaScript", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "walkthroughs.nodejsWelcome.description", Message: "Make the most of Visual Studio Code's first-class JavaScript experience.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "walkthroughs.nodejsWelcome.downloadNode.forLinux.description", Message: "Node.js is an easy way to run JavaScript code. You can use it to quickly build command-line apps and servers. It also comes with npm, a package manager which makes reusing and sharing JavaScript code easy.\n[Install Node.js](https://nodejs.org/en/download/package-manager/)", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "walkthroughs.nodejsWelcome.downloadNode.forLinux.title", Message: "Install Node.js", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "walkthroughs.nodejsWelcome.downloadNode.forMacOrWindows.description", Message: "Node.js is an easy way to run JavaScript code. You can use it to quickly build command-line apps and servers. It also comes with npm, a package manager which makes reusing and sharing JavaScript code easy.\n[Install Node.js](https://nodejs.org/en/download/)", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "walkthroughs.nodejsWelcome.downloadNode.forMacOrWindows.title", Message: "Install Node.js", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "walkthroughs.nodejsWelcome.learnMoreAboutJs.altText", Message: "Learn more about JavaScript and Node.js in Visual Studio Code.", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "walkthroughs.nodejsWelcome.learnMoreAboutJs.description", Message: "Want to get more comfortable with JavaScript, Node.js, and VS Code? Be sure to check out our docs!\nWe've got lots of resources for learning [JavaScript](https://code.visualstudio.com/docs/nodejs/working-with-javascript) and [Node.js](https://code.visualstudio.com/docs/nodejs/nodejs-tutorial).\n\n[Learn More](https://code.visualstudio.com/docs/nodejs/nodejs-tutorial)", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "walkthroughs.nodejsWelcome.learnMoreAboutJs.title", Message: "Explore More", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "walkthroughs.nodejsWelcome.makeJsFile.description", Message: "Let's write our first JavaScript file. We'll have to create a new file and save it with the ``.js`` extension at the end of the file name.\n[Create a JavaScript File](command:javascript-walkthrough.commands.createJsFile)", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "walkthroughs.nodejsWelcome.makeJsFile.title", Message: "Create a JavaScript File", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "walkthroughs.nodejsWelcome.title", Message: "Get started with JavaScript and Node.js", Comment: "" },
-	{ Extension: "typescript-language-features", Locale: "default", Key: "workspaceTrust", Message: "The extension requires workspace trust when the workspace version is used because it executes code specified by the workspace.", Comment: "" },
-	{ Extension: "vb", Locale: "default", Key: "description", Message: "Provides snippets, syntax highlighting, bracket matching and folding in Visual Basic files.", Comment: "" },
-	{ Extension: "vb", Locale: "default", Key: "displayName", Message: "Visual Basic Language Basics", Comment: "" },
-	{ Extension: "xml", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching in XML files.", Comment: "" },
-	{ Extension: "xml", Locale: "default", Key: "displayName", Message: "XML Language Basics", Comment: "" },
-	{ Extension: "yaml", Locale: "default", Key: "description", Message: "Provides syntax highlighting and bracket matching in YAML files.", Comment: "" },
-	{ Extension: "yaml", Locale: "default", Key: "displayName", Message: "YAML Language Basics", Comment: "" },
+type PackageNLSRowValues = readonly [
+	Extension: string,
+	Locale: string,
+	Key: string,
+	Message: string,
+	Comment: string,
 ];
 
-/** One validated extension manifest NLS message key. */
-export type PackageNLSKey =
-	| "addCellOutputToChat.title"
-	| "category"
-	| "cleanInvalidImageAttachment.title"
-	| "cmd.category.references"
-	| "cmd.references-view.clear"
-	| "cmd.references-view.clearHistory"
-	| "cmd.references-view.copy"
-	| "cmd.references-view.copyAll"
-	| "cmd.references-view.copyPath"
-	| "cmd.references-view.findImplementations"
-	| "cmd.references-view.findReferences"
-	| "cmd.references-view.next"
-	| "cmd.references-view.pickFromHistory"
-	| "cmd.references-view.prev"
-	| "cmd.references-view.refind"
-	| "cmd.references-view.refresh"
-	| "cmd.references-view.removeCallItem"
-	| "cmd.references-view.removeReferenceItem"
-	| "cmd.references-view.removeTypeItem"
-	| "cmd.references-view.showCallHierarchy"
-	| "cmd.references-view.showIncomingCalls"
-	| "cmd.references-view.showOutgoingCalls"
-	| "cmd.references-view.showSubtypes"
-	| "cmd.references-view.showSupertypes"
-	| "cmd.references-view.showTypeHierarchy"
-	| "colorThemeLabel"
-	| "colors.added"
-	| "colors.blameEditorDecoration"
-	| "colors.conflict"
-	| "colors.deleted"
-	| "colors.ignored"
-	| "colors.incomingAdded"
-	| "colors.incomingDeleted"
-	| "colors.incomingModified"
-	| "colors.incomingRenamed"
-	| "colors.modified"
-	| "colors.renamed"
-	| "colors.stageDeleted"
-	| "colors.stageModified"
-	| "colors.submodule"
-	| "colors.untracked"
-	| "command.accept.all-both"
-	| "command.accept.all-current"
-	| "command.accept.all-incoming"
-	| "command.accept.both"
-	| "command.accept.current"
-	| "command.accept.incoming"
-	| "command.accept.selection"
-	| "command.addRemote"
-	| "command.api.getRemoteSources"
-	| "command.api.getRepositories"
-	| "command.api.getRepositoryState"
-	| "command.artifactCopyBranchName"
-	| "command.artifactCopyCommitHash"
-	| "command.artifactCopyStashName"
-	| "command.artifactCopyTagName"
-	| "command.artifactCopyWorktreePath"
-	| "command.balanceIn"
-	| "command.balanceOut"
-	| "command.blameToggleEditorDecoration"
-	| "command.blameToggleStatusBarItem"
-	| "command.branch"
-	| "command.branchFrom"
-	| "command.category"
-	| "command.checkout"
-	| "command.checkoutDetached"
-	| "command.cherryPick"
-	| "command.cherryPickAbort"
-	| "command.clean"
-	| "command.cleanAll"
-	| "command.cleanAllTracked"
-	| "command.cleanAllUntracked"
-	| "command.clone"
-	| "command.cloneRecursive"
-	| "command.close"
-	| "command.closeAllDiffEditors"
-	| "command.closeAllUnmodifiedEditors"
-	| "command.closeOtherRepositories"
-	| "command.commit"
-	| "command.commitAll"
-	| "command.commitAllAmend"
-	| "command.commitAllAmendNoVerify"
-	| "command.commitAllNoVerify"
-	| "command.commitAllSigned"
-	| "command.commitAllSignedNoVerify"
-	| "command.commitAmend"
-	| "command.commitAmendNoVerify"
-	| "command.commitEmpty"
-	| "command.commitEmptyNoVerify"
-	| "command.commitMessageAccept"
-	| "command.commitMessageDiscard"
-	| "command.commitNoVerify"
-	| "command.commitSigned"
-	| "command.commitSignedNoVerify"
-	| "command.commitStaged"
-	| "command.commitStagedAmend"
-	| "command.commitStagedAmendNoVerify"
-	| "command.commitStagedNoVerify"
-	| "command.commitStagedSigned"
-	| "command.commitStagedSignedNoVerify"
-	| "command.compare"
-	| "command.compareWithWorkspace"
-	| "command.continueInLocalClone"
-	| "command.continueInLocalClone.qualifiedName"
-	| "command.copySource.title"
-	| "command.copyVscodeDevLink"
-	| "command.createFrom"
-	| "command.createPullRequest"
-	| "command.createTag"
-	| "command.createWorktree"
-	| "command.debug"
-	| "command.decrementNumberByOne"
-	| "command.decrementNumberByOneTenth"
-	| "command.decrementNumberByTen"
-	| "command.delete"
-	| "command.deleteBranch"
-	| "command.deleteRef"
-	| "command.deleteRemoteBranch"
-	| "command.deleteRemoteTag"
-	| "command.deleteTag"
-	| "command.deleteWorktree"
-	| "command.deleteWorktree2"
-	| "command.evaluateMathExpression"
-	| "command.fetch"
-	| "command.fetchAll"
-	| "command.fetchPrune"
-	| "command.find"
-	| "command.findNext"
-	| "command.findPrevious"
-	| "command.git.acceptMerge"
-	| "command.git.openMergeEditor"
-	| "command.git.runGitMerge"
-	| "command.git.runGitMergeDiff3"
-	| "command.goToPage"
-	| "command.goToSection"
-	| "command.graphCheckout"
-	| "command.graphCheckoutDetached"
-	| "command.graphCherryPick"
-	| "command.graphCompareRef"
-	| "command.graphCompareWithMergeBase"
-	| "command.graphCompareWithRemote"
-	| "command.graphDeleteBranch"
-	| "command.graphDeleteTag"
-	| "command.ignore"
-	| "command.incrementNumberByOne"
-	| "command.incrementNumberByOneTenth"
-	| "command.incrementNumberByTen"
-	| "command.init"
-	| "command.manageUnsafeRepositories"
-	| "command.matchTag"
-	| "command.merge"
-	| "command.merge2"
-	| "command.mergeAbort"
-	| "command.mergeLines"
-	| "command.migrateWorktreeChanges"
-	| "command.next"
-	| "command.nextEditPoint"
-	| "command.openAllChanges"
-	| "command.openChange"
-	| "command.openFile"
-	| "command.openHEADFile"
-	| "command.openInEditor.title"
-	| "command.openOnGitHub"
-	| "command.openOnVscodeDev"
-	| "command.openPullRequest"
-	| "command.openRepositoriesInParentFolders"
-	| "command.openRepository"
-	| "command.openScript"
-	| "command.openWorktree"
-	| "command.openWorktreeInNewWindow"
-	| "command.packageManager"
-	| "command.prevEditPoint"
-	| "command.previous"
-	| "command.publish"
-	| "command.pull"
-	| "command.pullFrom"
-	| "command.pullRebase"
-	| "command.push"
-	| "command.pushFollowTags"
-	| "command.pushFollowTagsForce"
-	| "command.pushForce"
-	| "command.pushTags"
-	| "command.pushTo"
-	| "command.pushToForce"
-	| "command.rebase"
-	| "command.rebase2"
-	| "command.rebaseAbort"
-	| "command.reflectCSSValue"
-	| "command.refresh"
-	| "command.removeRemote"
-	| "command.removeTag"
-	| "command.rename"
-	| "command.renameBranch"
-	| "command.reopenClosedRepositories"
-	| "command.resetPanZoom.title"
-	| "command.restart"
-	| "command.restoreCommitTemplate"
-	| "command.revealFileInOS.linux"
-	| "command.revealFileInOS.mac"
-	| "command.revealFileInOS.windows"
-	| "command.revealInExplorer"
-	| "command.revertChange"
-	| "command.revertSelectedRanges"
-	| "command.run"
-	| "command.runInstall"
-	| "command.runScriptFromFolder"
-	| "command.runSelectedScript"
-	| "command.selectNextItem"
-	| "command.selectPrevItem"
-	| "command.selectZoom"
-	| "command.showEmmetCommands"
-	| "command.showLog"
-	| "command.showOutput"
-	| "command.splitJoinTag"
-	| "command.stage"
-	| "command.stageAll"
-	| "command.stageAllMerge"
-	| "command.stageAllTracked"
-	| "command.stageAllUntracked"
-	| "command.stageBlock"
-	| "command.stageChange"
-	| "command.stageSelectedRanges"
-	| "command.stageSelection"
-	| "command.stash"
-	| "command.stashApply"
-	| "command.stashApplyEditor"
-	| "command.stashApplyLatest"
-	| "command.stashDrop"
-	| "command.stashDropAll"
-	| "command.stashDropEditor"
-	| "command.stashIncludeUntracked"
-	| "command.stashPop"
-	| "command.stashPopEditor"
-	| "command.stashPopLatest"
-	| "command.stashStaged"
-	| "command.stashView"
-	| "command.stashView2"
-	| "command.sync"
-	| "command.syncRebase"
-	| "command.timelineCompareWithSelected"
-	| "command.timelineCopyCommitId"
-	| "command.timelineCopyCommitMessage"
-	| "command.timelineOpenDiff"
-	| "command.timelineSelectForCompare"
-	| "command.toggleComment"
-	| "command.undoCommit"
-	| "command.unstage"
-	| "command.unstageAll"
-	| "command.unstageChange"
-	| "command.unstageSelectedRanges"
-	| "command.untrustValidationExecutable"
-	| "command.updateImageSize"
-	| "command.updateTag"
-	| "command.viewChanges"
-	| "command.viewCommit"
-	| "command.viewStagedChanges"
-	| "command.viewUntrackedChanges"
-	| "command.wrapWithAbbreviation"
-	| "command.zoomIn"
-	| "command.zoomOut"
-	| "commands.categroy.php"
-	| "config.addAICoAuthor"
-	| "config.addAICoAuthor.all"
-	| "config.addAICoAuthor.chatAndAgent"
-	| "config.addAICoAuthor.off"
-	| "config.allowForcePush"
-	| "config.allowNoVerifyCommit"
-	| "config.alwaysShowStagedChangesResourceGroup"
-	| "config.alwaysSignOff"
-	| "config.autoNavigateNextConflictEnabled"
-	| "config.autoRepositoryDetection"
-	| "config.autoRepositoryDetection.false"
-	| "config.autoRepositoryDetection.openEditors"
-	| "config.autoRepositoryDetection.subFolders"
-	| "config.autoRepositoryDetection.true"
-	| "config.autoStash"
-	| "config.autofetch"
-	| "config.autofetchPeriod"
-	| "config.autorefresh"
-	| "config.blameEditorDecoration.disableHover"
-	| "config.blameEditorDecoration.enabled"
-	| "config.blameEditorDecoration.template"
-	| "config.blameIgnoreWhitespace"
-	| "config.blameStatusBarItem.enabled"
-	| "config.blameStatusBarItem.template"
-	| "config.branchPrefix"
-	| "config.branchProtection"
-	| "config.branchProtectionPrompt"
-	| "config.branchProtectionPrompt.alwaysCommit"
-	| "config.branchProtectionPrompt.alwaysCommitToNewBranch"
-	| "config.branchProtectionPrompt.alwaysPrompt"
-	| "config.branchRandomNameDictionary"
-	| "config.branchRandomNameDictionary.adjectives"
-	| "config.branchRandomNameDictionary.animals"
-	| "config.branchRandomNameDictionary.colors"
-	| "config.branchRandomNameDictionary.numbers"
-	| "config.branchRandomNameEnable"
-	| "config.branchSortOrder"
-	| "config.branchValidationRegex"
-	| "config.branchWhitespaceChar"
-	| "config.checkoutType"
-	| "config.checkoutType.local"
-	| "config.checkoutType.remote"
-	| "config.checkoutType.tags"
-	| "config.closeDiffOnOperation"
-	| "config.codeLensEnabled"
-	| "config.commandsToLog"
-	| "config.commitShortHashLength"
-	| "config.confirmCommittedDelete"
-	| "config.confirmEmptyCommits"
-	| "config.confirmForcePush"
-	| "config.confirmNoVerifyCommit"
-	| "config.confirmSync"
-	| "config.countBadge"
-	| "config.countBadge.all"
-	| "config.countBadge.off"
-	| "config.countBadge.tracked"
-	| "config.decorations.enabled"
-	| "config.decoratorsEnabled"
-	| "config.defaultBranchName"
-	| "config.defaultCloneDirectory"
-	| "config.detectSubmodules"
-	| "config.detectSubmodulesLimit"
-	| "config.detectWorktrees"
-	| "config.detectWorktreesLimit"
-	| "config.diagnosticsCommitHook.enabled"
-	| "config.diagnosticsCommitHook.sources"
-	| "config.diffViewPosition"
-	| "config.diffViewPosition.below"
-	| "config.diffViewPosition.beside"
-	| "config.diffViewPosition.current"
-	| "config.discardAllScope"
-	| "config.discardUntrackedChangesToTrash"
-	| "config.enableCommitSigning"
-	| "config.enableSmartCommit"
-	| "config.enableStatusBarSync"
-	| "config.enabled"
-	| "config.experimental.installGuide"
-	| "config.fetchOnPull"
-	| "config.followTagsWhenSync"
-	| "config.gitAuthentication"
-	| "config.gitProtocol"
-	| "config.github-authentication.preferDeviceCodeFlow.description"
-	| "config.github-authentication.useElectronFetch.description"
-	| "config.github-enterprise.title"
-	| "config.github-enterprise.uri.deprecation"
-	| "config.github-enterprise.uri.description"
-	| "config.github-enterprise.uris.description"
-	| "config.grunt.autoDetect"
-	| "config.gulp.autoDetect"
-	| "config.ignoreLegacyWarning"
-	| "config.ignoreLimitWarning"
-	| "config.ignoreMissingGitWarning"
-	| "config.ignoreRebaseWarning"
-	| "config.ignoreSubmodules"
-	| "config.ignoreWindowsGit27Warning"
-	| "config.ignoredRepositories"
-	| "config.inputValidation"
-	| "config.inputValidationLength"
-	| "config.inputValidationSubjectLength"
-	| "config.jake.autoDetect"
-	| "config.markdown-mermaid.controls.show.always"
-	| "config.markdown-mermaid.controls.show.description"
-	| "config.markdown-mermaid.controls.show.never"
-	| "config.markdown-mermaid.controls.show.onHoverOrFocus"
-	| "config.markdown-mermaid.darkModeTheme.description"
-	| "config.markdown-mermaid.interactiveEditing.enabled.description"
-	| "config.markdown-mermaid.languages.description"
-	| "config.markdown-mermaid.lightModeTheme.description"
-	| "config.markdown-mermaid.maxHeight.markdownDescription"
-	| "config.markdown-mermaid.maxTextSize.description"
-	| "config.markdown-mermaid.mouseNavigation.enabled.alt"
-	| "config.markdown-mermaid.mouseNavigation.enabled.always"
-	| "config.markdown-mermaid.mouseNavigation.enabled.description"
-	| "config.markdown-mermaid.mouseNavigation.enabled.never"
-	| "config.markdown-mermaid.resizable.description"
-	| "config.markdown-mermaid.theme.base.description"
-	| "config.markdown-mermaid.theme.dark.description"
-	| "config.markdown-mermaid.theme.default.description"
-	| "config.markdown-mermaid.theme.forest.description"
-	| "config.markdown-mermaid.theme.neutral.description"
-	| "config.markdown-mermaid.theme.vscode.description"
-	| "config.markdown.math.enabled"
-	| "config.markdown.math.macros"
-	| "config.mergeEditor"
-	| "config.npm.autoDetect"
-	| "config.npm.enableRunFromFolder"
-	| "config.npm.exclude"
-	| "config.npm.fetchOnlinePackageInfo"
-	| "config.npm.packageManager"
-	| "config.npm.packageManager.auto"
-	| "config.npm.packageManager.bun"
-	| "config.npm.packageManager.npm"
-	| "config.npm.packageManager.pnpm"
-	| "config.npm.packageManager.yarn"
-	| "config.npm.runSilent"
-	| "config.npm.scriptExplorerAction"
-	| "config.npm.scriptExplorerExclude"
-	| "config.npm.scriptHover"
-	| "config.npm.scriptRunner"
-	| "config.npm.scriptRunner.auto"
-	| "config.npm.scriptRunner.bun"
-	| "config.npm.scriptRunner.node"
-	| "config.npm.scriptRunner.npm"
-	| "config.npm.scriptRunner.pnpm"
-	| "config.npm.scriptRunner.vp"
-	| "config.npm.scriptRunner.yarn"
-	| "config.openAfterClone"
-	| "config.openAfterClone.always"
-	| "config.openAfterClone.alwaysNewWindow"
-	| "config.openAfterClone.prompt"
-	| "config.openAfterClone.whenNoFolderOpen"
-	| "config.openDiffOnClick"
-	| "config.openRepositoryInParentFolders"
-	| "config.openRepositoryInParentFolders.always"
-	| "config.openRepositoryInParentFolders.never"
-	| "config.openRepositoryInParentFolders.prompt"
-	| "config.optimisticUpdate"
-	| "config.path"
-	| "config.postCommitCommand"
-	| "config.postCommitCommand.none"
-	| "config.postCommitCommand.push"
-	| "config.postCommitCommand.sync"
-	| "config.promptToSaveFilesBeforeCommit"
-	| "config.promptToSaveFilesBeforeCommit.always"
-	| "config.promptToSaveFilesBeforeCommit.never"
-	| "config.promptToSaveFilesBeforeCommit.staged"
-	| "config.promptToSaveFilesBeforeStash"
-	| "config.promptToSaveFilesBeforeStash.always"
-	| "config.promptToSaveFilesBeforeStash.never"
-	| "config.promptToSaveFilesBeforeStash.staged"
-	| "config.pruneOnFetch"
-	| "config.publishBeforeContinueOn"
-	| "config.publishBeforeContinueOn.always"
-	| "config.publishBeforeContinueOn.never"
-	| "config.publishBeforeContinueOn.prompt"
-	| "config.pullBeforeCheckout"
-	| "config.pullTags"
-	| "config.rebaseWhenSync"
-	| "config.references.preferredLocation"
-	| "config.references.preferredLocation.peek"
-	| "config.references.preferredLocation.view"
-	| "config.rememberPostCommitCommand"
-	| "config.replaceTagsWhenPull"
-	| "config.repositoryScanIgnoredFolders"
-	| "config.repositoryScanMaxDepth"
-	| "config.requireGitUserConfig"
-	| "config.scanRepositories"
-	| "config.showActionButton"
-	| "config.showActionButton.commit"
-	| "config.showActionButton.publish"
-	| "config.showActionButton.sync"
-	| "config.showAvatar"
-	| "config.showCommitInput"
-	| "config.showInlineOpenFileAction"
-	| "config.showProgress"
-	| "config.showPushSuccessNotification"
-	| "config.showReferenceDetails"
-	| "config.similarityThreshold"
-	| "config.smartCommitChanges"
-	| "config.smartCommitChanges.all"
-	| "config.smartCommitChanges.tracked"
-	| "config.statusLimit"
-	| "config.suggestSmartCommit"
-	| "config.supportCancellation"
-	| "config.terminalAuthentication"
-	| "config.terminalGitEditor"
-	| "config.timeline.date"
-	| "config.timeline.date.authored"
-	| "config.timeline.date.committed"
-	| "config.timeline.showAuthor"
-	| "config.timeline.showUncommitted"
-	| "config.title"
-	| "config.untrackedChanges"
-	| "config.untrackedChanges.hidden"
-	| "config.untrackedChanges.mixed"
-	| "config.untrackedChanges.separate"
-	| "config.useCommitInputAsStashMessage"
-	| "config.useEditorAsCommitInput"
-	| "config.useForcePushIfIncludes"
-	| "config.useForcePushWithLease"
-	| "config.useIntegratedAskPass"
-	| "config.verboseCommit"
-	| "config.worktreeIncludeFiles"
-	| "config.worktreeSymlinkFolders"
-	| "configuration.advanced"
-	| "configuration.autoClosingTags.enabled.unifiedDeprecationMessage"
-	| "configuration.automaticTypeAcquisition.enabled"
-	| "configuration.codeLens"
-	| "configuration.copyIntoWorkspace.mediaFiles"
-	| "configuration.copyIntoWorkspace.never"
-	| "configuration.editor"
-	| "configuration.focusLockIndicator.enabled.description"
-	| "configuration.format"
-	| "configuration.format.enable.unifiedDeprecationMessage"
-	| "configuration.format.indentSwitchCase.unifiedDeprecationMessage"
-	| "configuration.format.insertSpaceAfterCommaDelimiter.unifiedDeprecationMessage"
-	| "configuration.format.insertSpaceAfterConstructor.unifiedDeprecationMessage"
-	| "configuration.format.insertSpaceAfterFunctionKeywordForAnonymousFunctions.unifiedDeprecationMessage"
-	| "configuration.format.insertSpaceAfterKeywordsInControlFlowStatements.unifiedDeprecationMessage"
-	| "configuration.format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces.unifiedDeprecationMessage"
-	| "configuration.format.insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces.unifiedDeprecationMessage"
-	| "configuration.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBraces.unifiedDeprecationMessage"
-	| "configuration.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets.unifiedDeprecationMessage"
-	| "configuration.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis.unifiedDeprecationMessage"
-	| "configuration.format.insertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces.unifiedDeprecationMessage"
-	| "configuration.format.insertSpaceAfterSemicolonInForStatements.unifiedDeprecationMessage"
-	| "configuration.format.insertSpaceAfterTypeAssertion.unifiedDeprecationMessage"
-	| "configuration.format.insertSpaceBeforeAndAfterBinaryOperators.unifiedDeprecationMessage"
-	| "configuration.format.insertSpaceBeforeFunctionParenthesis.unifiedDeprecationMessage"
-	| "configuration.format.placeOpenBraceOnNewLineForControlBlocks.unifiedDeprecationMessage"
-	| "configuration.format.placeOpenBraceOnNewLineForFunctions.unifiedDeprecationMessage"
-	| "configuration.format.semicolons.unifiedDeprecationMessage"
-	| "configuration.hover.maximumLength"
-	| "configuration.implementationsCodeLens.enabled"
-	| "configuration.implementationsCodeLens.enabled.unifiedDeprecationMessage"
-	| "configuration.implementationsCodeLens.showOnAllClassMethods"
-	| "configuration.implementationsCodeLens.showOnAllClassMethods.unifiedDeprecationMessage"
-	| "configuration.implementationsCodeLens.showOnInterfaceMethods"
-	| "configuration.implementationsCodeLens.showOnInterfaceMethods.unifiedDeprecationMessage"
-	| "configuration.implicitProjectConfig"
-	| "configuration.implicitProjectConfig.checkJs"
-	| "configuration.implicitProjectConfig.experimentalDecorators"
-	| "configuration.implicitProjectConfig.module"
-	| "configuration.implicitProjectConfig.strict"
-	| "configuration.implicitProjectConfig.strictFunctionTypes"
-	| "configuration.implicitProjectConfig.strictNullChecks"
-	| "configuration.implicitProjectConfig.target"
-	| "configuration.inlayHints"
-	| "configuration.inlayHints.enumMemberValues.enabled"
-	| "configuration.inlayHints.enumMemberValues.enabled.unifiedDeprecationMessage"
-	| "configuration.inlayHints.functionLikeReturnTypes.enabled"
-	| "configuration.inlayHints.functionLikeReturnTypes.enabled.unifiedDeprecationMessage"
-	| "configuration.inlayHints.parameterNames.enabled"
-	| "configuration.inlayHints.parameterNames.enabled.unifiedDeprecationMessage"
-	| "configuration.inlayHints.parameterNames.suppressWhenArgumentMatchesName"
-	| "configuration.inlayHints.parameterNames.suppressWhenArgumentMatchesName.unifiedDeprecationMessage"
-	| "configuration.inlayHints.parameterTypes.enabled"
-	| "configuration.inlayHints.parameterTypes.enabled.unifiedDeprecationMessage"
-	| "configuration.inlayHints.propertyDeclarationTypes.enabled"
-	| "configuration.inlayHints.propertyDeclarationTypes.enabled.unifiedDeprecationMessage"
-	| "configuration.inlayHints.variableTypes.enabled"
-	| "configuration.inlayHints.variableTypes.enabled.unifiedDeprecationMessage"
-	| "configuration.inlayHints.variableTypes.suppressWhenTypeMatchesName"
-	| "configuration.inlayHints.variableTypes.suppressWhenTypeMatchesName.unifiedDeprecationMessage"
-	| "configuration.languageFeatures"
-	| "configuration.markdown.copyFiles.destination"
-	| "configuration.markdown.copyFiles.overwriteBehavior"
-	| "configuration.markdown.copyFiles.overwriteBehavior.nameIncrementally"
-	| "configuration.markdown.copyFiles.overwriteBehavior.overwrite"
-	| "configuration.markdown.editor.drop.copyIntoWorkspace"
-	| "configuration.markdown.editor.drop.enabled"
-	| "configuration.markdown.editor.drop.enabled.always"
-	| "configuration.markdown.editor.drop.enabled.never"
-	| "configuration.markdown.editor.drop.enabled.smart"
-	| "configuration.markdown.editor.filePaste.audioSnippet"
-	| "configuration.markdown.editor.filePaste.copyIntoWorkspace"
-	| "configuration.markdown.editor.filePaste.enabled"
-	| "configuration.markdown.editor.filePaste.enabled.always"
-	| "configuration.markdown.editor.filePaste.enabled.never"
-	| "configuration.markdown.editor.filePaste.enabled.smart"
-	| "configuration.markdown.editor.filePaste.videoSnippet"
-	| "configuration.markdown.editor.highlightActiveBlock"
-	| "configuration.markdown.editor.initialMode"
-	| "configuration.markdown.editor.initialMode.edit"
-	| "configuration.markdown.editor.initialMode.read"
-	| "configuration.markdown.editor.insertActions.enabled"
-	| "configuration.markdown.editor.pasteUrlAsFormattedLink.enabled"
-	| "configuration.markdown.editor.quickSuggestions"
-	| "configuration.markdown.editor.renderWhitespace"
-	| "configuration.markdown.editor.updateLinksOnPaste.enabled"
-	| "configuration.markdown.editor.zoom"
-	| "configuration.markdown.experimental.richLinks.enabled"
-	| "configuration.markdown.links.openLocation.beside"
-	| "configuration.markdown.links.openLocation.currentGroup"
-	| "configuration.markdown.links.openLocation.description"
-	| "configuration.markdown.occurrencesHighlight.enabled"
-	| "configuration.markdown.preferredMdPathExtensionStyle"
-	| "configuration.markdown.preferredMdPathExtensionStyle.auto"
-	| "configuration.markdown.preferredMdPathExtensionStyle.includeExtension"
-	| "configuration.markdown.preferredMdPathExtensionStyle.removeExtension"
-	| "configuration.markdown.preview.frontMatter.codeBlock"
-	| "configuration.markdown.preview.frontMatter.description"
-	| "configuration.markdown.preview.frontMatter.hide"
-	| "configuration.markdown.preview.frontMatter.table"
-	| "configuration.markdown.preview.openMarkdownLinks.description"
-	| "configuration.markdown.preview.openMarkdownLinks.inEditor"
-	| "configuration.markdown.preview.openMarkdownLinks.inPreview"
-	| "configuration.markdown.suggest.paths.enabled.description"
-	| "configuration.markdown.suggest.paths.includeWorkspaceHeaderCompletions"
-	| "configuration.markdown.suggest.paths.includeWorkspaceHeaderCompletions.never"
-	| "configuration.markdown.suggest.paths.includeWorkspaceHeaderCompletions.onDoubleHash"
-	| "configuration.markdown.suggest.paths.includeWorkspaceHeaderCompletions.onSingleOrDoubleHash"
-	| "configuration.markdown.updateLinksOnFileMove.enableForDirectories"
-	| "configuration.markdown.updateLinksOnFileMove.enabled"
-	| "configuration.markdown.updateLinksOnFileMove.enabled.always"
-	| "configuration.markdown.updateLinksOnFileMove.enabled.never"
-	| "configuration.markdown.updateLinksOnFileMove.enabled.prompt"
-	| "configuration.markdown.updateLinksOnFileMove.include"
-	| "configuration.markdown.updateLinksOnFileMove.include.property"
-	| "configuration.markdown.validate.duplicateLinkDefinitions.description"
-	| "configuration.markdown.validate.enabled.description"
-	| "configuration.markdown.validate.fileLinks.enabled.description"
-	| "configuration.markdown.validate.fileLinks.markdownFragmentLinks.description"
-	| "configuration.markdown.validate.fragmentLinks.enabled.description"
-	| "configuration.markdown.validate.ignoredLinks.description"
-	| "configuration.markdown.validate.referenceLinks.enabled.description"
-	| "configuration.markdown.validate.unusedLinkDefinitions.description"
-	| "configuration.pasteUrlAsFormattedLink.always"
-	| "configuration.pasteUrlAsFormattedLink.never"
-	| "configuration.pasteUrlAsFormattedLink.smart"
-	| "configuration.pasteUrlAsFormattedLink.smartWithSelection"
-	| "configuration.preferGoToSourceDefinition"
-	| "configuration.preferGoToSourceDefinition.unifiedDeprecationMessage"
-	| "configuration.preferences"
-	| "configuration.preferences.autoImportFileExcludePatterns.unifiedDeprecationMessage"
-	| "configuration.preferences.autoImportSpecifierExcludeRegexes.unifiedDeprecationMessage"
-	| "configuration.preferences.importModuleSpecifier.unifiedDeprecationMessage"
-	| "configuration.preferences.importModuleSpecifierEnding.unifiedDeprecationMessage"
-	| "configuration.preferences.includePackageJsonAutoImports.unifiedDeprecationMessage"
-	| "configuration.preferences.jsxAttributeCompletionStyle.auto"
-	| "configuration.preferences.jsxAttributeCompletionStyle.unifiedDeprecationMessage"
-	| "configuration.preferences.organizeImports.unifiedDeprecationMessage"
-	| "configuration.preferences.preferTypeOnlyAutoImports.unifiedDeprecationMessage"
-	| "configuration.preferences.quoteStyle.unifiedDeprecationMessage"
-	| "configuration.preferences.renameMatchingJsxTags.unifiedDeprecationMessage"
-	| "configuration.preferences.useAliasesForRenames.unifiedDeprecationMessage"
-	| "configuration.preview"
-	| "configuration.referencesCodeLens.enabled"
-	| "configuration.referencesCodeLens.enabled.unifiedDeprecationMessage"
-	| "configuration.referencesCodeLens.showOnAllFunctions"
-	| "configuration.referencesCodeLens.showOnAllFunctions.unifiedDeprecationMessage"
-	| "configuration.reportStyleChecksAsWarnings.unifiedDeprecationMessage"
-	| "configuration.serverAdvanced"
-	| "configuration.suggest"
-	| "configuration.suggest.autoImports"
-	| "configuration.suggest.autoImports.unifiedDeprecationMessage"
-	| "configuration.suggest.basic"
-	| "configuration.suggest.classMemberSnippets.enabled"
-	| "configuration.suggest.classMemberSnippets.enabled.unifiedDeprecationMessage"
-	| "configuration.suggest.completeFunctionCalls"
-	| "configuration.suggest.completeFunctionCalls.unifiedDeprecationMessage"
-	| "configuration.suggest.completeJSDocs.unifiedDeprecationMessage"
-	| "configuration.suggest.enabled.unifiedDeprecationMessage"
-	| "configuration.suggest.includeAutomaticOptionalChainCompletions"
-	| "configuration.suggest.includeAutomaticOptionalChainCompletions.unifiedDeprecationMessage"
-	| "configuration.suggest.includeCompletionsForImportStatements"
-	| "configuration.suggest.includeCompletionsForImportStatements.unifiedDeprecationMessage"
-	| "configuration.suggest.jsdoc.enabled"
-	| "configuration.suggest.jsdoc.generateReturns"
-	| "configuration.suggest.jsdoc.generateReturns.unifiedDeprecationMessage"
-	| "configuration.suggest.names"
-	| "configuration.suggest.names.unifiedDeprecationMessage"
-	| "configuration.suggest.objectLiteralMethodSnippets.enabled"
-	| "configuration.suggest.objectLiteralMethodSnippets.enabled.unifiedDeprecationMessage"
-	| "configuration.suggest.paths"
-	| "configuration.suggest.paths.unifiedDeprecationMessage"
-	| "configuration.suggestionActions.enabled"
-	| "configuration.suggestionActions.enabled.unifiedDeprecationMessage"
-	| "configuration.title"
-	| "configuration.tsserver.diagnosticDir"
-	| "configuration.tsserver.experimental.enableProjectDiagnostics"
-	| "configuration.tsserver.experimental.enableProjectDiagnostics.unifiedDeprecationMessage"
-	| "configuration.tsserver.heapProfile"
-	| "configuration.tsserver.heapProfile.dir"
-	| "configuration.tsserver.heapProfile.enabled"
-	| "configuration.tsserver.heapProfile.interval"
-	| "configuration.tsserver.heapSnapshot"
-	| "configuration.tsserver.maxMemory"
-	| "configuration.tsserver.maxTsServerMemory"
-	| "configuration.tsserver.maxTsServerMemory.unifiedDeprecationMessage"
-	| "configuration.tsserver.nodePath"
-	| "configuration.tsserver.nodePath.unifiedDeprecationMessage"
-	| "configuration.tsserver.useSeparateSyntaxServer"
-	| "configuration.tsserver.useSyntaxServer"
-	| "configuration.tsserver.useSyntaxServer.always"
-	| "configuration.tsserver.useSyntaxServer.auto"
-	| "configuration.tsserver.useSyntaxServer.never"
-	| "configuration.tsserver.useSyntaxServer.unifiedDeprecationMessage"
-	| "configuration.tsserver.useVsCodeWatcher"
-	| "configuration.tsserver.watchOptions"
-	| "configuration.tsserver.watchOptions.fallbackPolling"
-	| "configuration.tsserver.watchOptions.fallbackPolling.dynamicPriorityPolling "
-	| "configuration.tsserver.watchOptions.fallbackPolling.fixedPollingInterval"
-	| "configuration.tsserver.watchOptions.fallbackPolling.priorityPollingInterval"
-	| "configuration.tsserver.watchOptions.synchronousWatchDirectory"
-	| "configuration.tsserver.watchOptions.unifiedDeprecationMessage"
-	| "configuration.tsserver.watchOptions.vscode"
-	| "configuration.tsserver.watchOptions.watchDirectory"
-	| "configuration.tsserver.watchOptions.watchDirectory.dynamicPriorityPolling"
-	| "configuration.tsserver.watchOptions.watchDirectory.fixedChunkSizePolling"
-	| "configuration.tsserver.watchOptions.watchDirectory.fixedPollingInterval"
-	| "configuration.tsserver.watchOptions.watchDirectory.useFsEvents"
-	| "configuration.tsserver.watchOptions.watchFile"
-	| "configuration.tsserver.watchOptions.watchFile.dynamicPriorityPolling"
-	| "configuration.tsserver.watchOptions.watchFile.fixedChunkSizePolling"
-	| "configuration.tsserver.watchOptions.watchFile.fixedPollingInterval"
-	| "configuration.tsserver.watchOptions.watchFile.priorityPollingInterval"
-	| "configuration.tsserver.watchOptions.watchFile.useFsEvents"
-	| "configuration.tsserver.watchOptions.watchFile.useFsEventsOnParentDirectory"
-	| "configuration.tsserver.web.projectWideIntellisense.enabled"
-	| "configuration.tsserver.web.projectWideIntellisense.enabled.unifiedDeprecationMessage"
-	| "configuration.tsserver.web.projectWideIntellisense.suppressSemanticErrors"
-	| "configuration.tsserver.web.projectWideIntellisense.suppressSemanticErrors.unifiedDeprecationMessage"
-	| "configuration.tsserver.web.typeAcquisition.enabled"
-	| "configuration.tsserver.web.typeAcquisition.enabled.unifiedDeprecationMessage"
-	| "configuration.updateImportsOnFileMove.enabled.unifiedDeprecationMessage"
-	| "configuration.updateImportsOnPaste"
-	| "configuration.updateImportsOnPaste.enabled.unifiedDeprecationMessage"
-	| "configuration.validate.enable"
-	| "configuration.validate.enable.unifiedDeprecationMessage"
-	| "configuration.validate.executablePath"
-	| "configuration.validate.run"
-	| "configuration.validation"
-	| "configuration.workspaceSymbols.excludeLibrarySymbols.unifiedDeprecationMessage"
-	| "configuration.workspaceSymbols.scope.unifiedDeprecationMessage"
-	| "container.title"
-	| "copilot.agent.compact.description"
-	| "copilot.agent.description"
-	| "copilot.codebase.tool.description"
-	| "copilot.description"
-	| "copilot.edits.description"
-	| "copilot.terminal.description"
-	| "copilot.terminal.explain.description"
-	| "copilot.terminal.explain.sampleRequest"
-	| "copilot.terminal.sampleRequest"
-	| "copilot.terminalPanel.description"
-	| "copilot.title"
-	| "copilot.toolSet.editing.description"
-	| "copilot.toolSet.read.description"
-	| "copilot.toolSet.search.description"
-	| "copilot.toolSet.web.description"
-	| "copilot.tools.applyPatch.description"
-	| "copilot.tools.applyPatch.name"
-	| "copilot.tools.changes.description"
-	| "copilot.tools.createDirectory.description"
-	| "copilot.tools.createDirectory.name"
-	| "copilot.tools.createFile.description"
-	| "copilot.tools.createFile.name"
-	| "copilot.tools.editNotebook.description"
-	| "copilot.tools.editNotebook.name"
-	| "copilot.tools.editNotebook.userDescription"
-	| "copilot.tools.errors.description"
-	| "copilot.tools.executionSubagent.description"
-	| "copilot.tools.executionSubagent.name"
-	| "copilot.tools.fetchWebPage.description"
-	| "copilot.tools.fetchWebPage.name"
-	| "copilot.tools.findFiles.name"
-	| "copilot.tools.findFiles.userDescription"
-	| "copilot.tools.findTestFiles.description"
-	| "copilot.tools.findTestFiles.name"
-	| "copilot.tools.findTextInFiles.name"
-	| "copilot.tools.findTextInFiles.userDescription"
-	| "copilot.tools.getChangedFiles.name"
-	| "copilot.tools.getErrors.name"
-	| "copilot.tools.getNotebookCellOutput.description"
-	| "copilot.tools.getNotebookCellOutput.name"
-	| "copilot.tools.getTaskOutput.name"
-	| "copilot.tools.getVSCodeAPI.name"
-	| "copilot.tools.insertEdit.name"
-	| "copilot.tools.listDirectory.name"
-	| "copilot.tools.listDirectory.userDescription"
-	| "copilot.tools.memory.description"
-	| "copilot.tools.memory.name"
-	| "copilot.tools.multiReplaceString.name"
-	| "copilot.tools.newJupyterNotebook.description"
-	| "copilot.tools.readFile.name"
-	| "copilot.tools.readFile.userDescription"
-	| "copilot.tools.readProjectStructure.name"
-	| "copilot.tools.replaceString.name"
-	| "copilot.tools.runNotebookCell.description"
-	| "copilot.tools.runNotebookCell.name"
-	| "copilot.tools.runSubagent.description"
-	| "copilot.tools.runSubagent.name"
-	| "copilot.tools.searchCodebase.name"
-	| "copilot.tools.searchSubagent.description"
-	| "copilot.tools.searchSubagent.name"
-	| "copilot.tools.searchWorkspaceSymbols.name"
-	| "copilot.tools.skill.description"
-	| "copilot.tools.skill.name"
-	| "copilot.tools.switchAgent.description"
-	| "copilot.tools.switchAgent.name"
-	| "copilot.tools.viewImage.name"
-	| "copilot.tools.viewImage.userDescription"
-	| "copilot.vscode.api.description"
-	| "copilot.vscode.api.sampleRequest"
-	| "copilot.vscode.description"
-	| "copilot.vscode.sampleRequest"
-	| "copilot.vscode.search.description"
-	| "copilot.vscode.search.sampleRequest"
-	| "copilot.vscode.setupTests.description"
-	| "copilot.vscode.setupTests.sampleRequest"
-	| "copilot.vscode.tool.description"
-	| "copilot.workspace.edit.description"
-	| "copilot.workspace.edit.inline.description"
-	| "copilot.workspace.explain.description"
-	| "copilot.workspace.fix.description"
-	| "copilot.workspace.fix.sampleRequest"
-	| "copilot.workspace.generate.description"
-	| "copilot.workspace.newNotebook.description"
-	| "copilot.workspace.newNotebook.sampleRequest"
-	| "copilot.workspace.review.description"
-	| "copilot.workspace.semanticSearch.description"
-	| "copilot.workspace.semanticSearch.sampleRequest"
-	| "copilot.workspace.tests.description"
-	| "copilot.workspaceSymbols.tool.description"
-	| "copyCellOutput.title"
-	| "css.colorDecorators.enable.deprecationMessage"
-	| "css.completion.completePropertyWithSemicolon.desc"
-	| "css.completion.triggerPropertyValueCompletion.desc"
-	| "css.customData.desc"
-	| "css.format.braceStyle.desc"
-	| "css.format.enable.desc"
-	| "css.format.maxPreserveNewLines.desc"
-	| "css.format.newlineBetweenRules.desc"
-	| "css.format.newlineBetweenSelectors.desc"
-	| "css.format.preserveNewLines.desc"
-	| "css.format.spaceAroundSelectorSeparator.desc"
-	| "css.hover.documentation"
-	| "css.hover.references"
-	| "css.lint.argumentsInColorFunction.desc"
-	| "css.lint.boxModel.desc"
-	| "css.lint.compatibleVendorPrefixes.desc"
-	| "css.lint.duplicateProperties.desc"
-	| "css.lint.emptyRules.desc"
-	| "css.lint.float.desc"
-	| "css.lint.fontFaceProperties.desc"
-	| "css.lint.hexColorLength.desc"
-	| "css.lint.idSelector.desc"
-	| "css.lint.ieHack.desc"
-	| "css.lint.importStatement.desc"
-	| "css.lint.important.desc"
-	| "css.lint.propertyIgnoredDueToDisplay.desc"
-	| "css.lint.universalSelector.desc"
-	| "css.lint.unknownAtRules.desc"
-	| "css.lint.unknownProperties.desc"
-	| "css.lint.unknownVendorSpecificProperties.desc"
-	| "css.lint.validProperties.desc"
-	| "css.lint.vendorPrefix.desc"
-	| "css.lint.zeroUnits.desc"
-	| "css.title"
-	| "css.trace.server.desc"
-	| "css.validate.desc"
-	| "css.validate.title"
-	| "customEditor.accessibilityHelpContent"
-	| "dark2026ThemeLabel"
-	| "darkColorThemeLabel"
-	| "darkModernThemeLabel"
-	| "darkPlusColorThemeLabel"
-	| "debug.server.ready.action.debugWithChrome.description"
-	| "debug.server.ready.action.description"
-	| "debug.server.ready.action.openExternally.description"
-	| "debug.server.ready.action.openIntegratedBrowser.description"
-	| "debug.server.ready.action.startDebugging.description"
-	| "debug.server.ready.debugConfig.description"
-	| "debug.server.ready.debugConfigName.description"
-	| "debug.server.ready.killOnServerStop.description"
-	| "debug.server.ready.pattern.description"
-	| "debug.server.ready.serverReadyAction.description"
-	| "debug.server.ready.uriFormat.description"
-	| "debug.server.ready.webRoot.description"
-	| "description"
-	| "displayName"
-	| "emmetExclude"
-	| "emmetExtensionsPath"
-	| "emmetExtensionsPathItem"
-	| "emmetIncludeLanguages"
-	| "emmetOptimizeStylesheetParsing"
-	| "emmetPreferences"
-	| "emmetPreferencesAllowCompactBoolean"
-	| "emmetPreferencesBemElementSeparator"
-	| "emmetPreferencesBemModifierSeparator"
-	| "emmetPreferencesCssAfter"
-	| "emmetPreferencesCssBetween"
-	| "emmetPreferencesCssColorShort"
-	| "emmetPreferencesCssFuzzySearchMinScore"
-	| "emmetPreferencesCssMozProperties"
-	| "emmetPreferencesCssMsProperties"
-	| "emmetPreferencesCssOProperties"
-	| "emmetPreferencesCssWebkitProperties"
-	| "emmetPreferencesFilterCommentAfter"
-	| "emmetPreferencesFilterCommentBefore"
-	| "emmetPreferencesFilterCommentTrigger"
-	| "emmetPreferencesFloatUnit"
-	| "emmetPreferencesFormatForceIndentTags"
-	| "emmetPreferencesFormatNoIndentTags"
-	| "emmetPreferencesIntUnit"
-	| "emmetPreferencesOutputInlineBreak"
-	| "emmetPreferencesOutputReverseAttributes"
-	| "emmetPreferencesOutputSelfClosingStyle"
-	| "emmetPreferencesSassAfter"
-	| "emmetPreferencesSassBetween"
-	| "emmetPreferencesStylusAfter"
-	| "emmetPreferencesStylusBetween"
-	| "emmetShowAbbreviationSuggestions"
-	| "emmetShowExpandedAbbreviation"
-	| "emmetShowSuggestionsAsSnippets"
-	| "emmetSyntaxProfiles"
-	| "emmetTriggerExpansionOnTab"
-	| "emmetUseInlineCompletions"
-	| "emmetVariables"
-	| "format.enable"
-	| "format.indentSwitchCase"
-	| "format.insertSpaceAfterCommaDelimiter"
-	| "format.insertSpaceAfterConstructor"
-	| "format.insertSpaceAfterFunctionKeywordForAnonymousFunctions"
-	| "format.insertSpaceAfterKeywordsInControlFlowStatements"
-	| "format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces"
-	| "format.insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces"
-	| "format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBraces"
-	| "format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets"
-	| "format.insertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis"
-	| "format.insertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces"
-	| "format.insertSpaceAfterSemicolonInForStatements"
-	| "format.insertSpaceAfterTypeAssertion"
-	| "format.insertSpaceBeforeAndAfterBinaryOperators"
-	| "format.insertSpaceBeforeFunctionParenthesis"
-	| "format.placeOpenBraceOnNewLineForControlBlocks"
-	| "format.placeOpenBraceOnNewLineForFunctions"
-	| "format.semicolons"
-	| "format.semicolons.ignore"
-	| "format.semicolons.insert"
-	| "format.semicolons.remove"
-	| "github.copilot.badge.signUp"
-	| "github.copilot.badge.star"
-	| "github.copilot.badge.twitter"
-	| "github.copilot.badge.youtube"
-	| "github.copilot.chat.attachFile"
-	| "github.copilot.chat.attachSelection"
-	| "github.copilot.chat.completionContext.typescript.mode"
-	| "github.copilot.chat.copilotDebugCommand.enabled"
-	| "github.copilot.chat.languageContext.fix.typescript.enabled"
-	| "github.copilot.chat.languageContext.inline.typescript.enabled"
-	| "github.copilot.chat.languageContext.typescript.cacheTimeout"
-	| "github.copilot.chat.languageContext.typescript.enabled"
-	| "github.copilot.chat.languageContext.typescript.includeDocumentation"
-	| "github.copilot.chat.languageContext.typescript.items"
-	| "github.copilot.chat.languageContext.typescript7.enabled"
-	| "github.copilot.chat.tools.grepSearch.defaultMaxResults"
-	| "github.copilot.chat.tools.grepSearch.maxResultsCap"
-	| "github.copilot.chat.tools.grepSearch.outputFormat"
-	| "github.copilot.chat.tools.readFile.allowLineAdjustments"
-	| "github.copilot.command.applyReviewSuggestion"
-	| "github.copilot.command.applyReviewSuggestionAndNext"
-	| "github.copilot.command.applySuggestionWithCopilot"
-	| "github.copilot.command.buildRemoteWorkspaceIndex"
-	| "github.copilot.command.chat.copilotCLI.acceptDiff"
-	| "github.copilot.command.chat.copilotCLI.addFileReference"
-	| "github.copilot.command.chat.copilotCLI.addSelection"
-	| "github.copilot.command.chat.copilotCLI.rejectDiff"
-	| "github.copilot.command.checkoutPullRequestReroute.title"
-	| "github.copilot.command.chronicle.reindex"
-	| "github.copilot.command.clearMemories"
-	| "github.copilot.command.cli.newSession"
-	| "github.copilot.command.cli.newSessionToSide"
-	| "github.copilot.command.cli.openInCopilotCLI"
-	| "github.copilot.command.closeChatSessionPullRequest.title"
-	| "github.copilot.command.cloudSessions.clearCaches.title"
-	| "github.copilot.command.cloudSessions.createPullRequestForTask.title"
-	| "github.copilot.command.cloudSessions.openPullRequestForTask.title"
-	| "github.copilot.command.cloudSessions.openRepository.title"
-	| "github.copilot.command.codeReviewRun"
-	| "github.copilot.command.collectDiagnostics"
-	| "github.copilot.command.collectWorkspaceIndexDiagnostics"
-	| "github.copilot.command.compactConversation"
-	| "github.copilot.command.continueReviewInChat"
-	| "github.copilot.command.continueReviewInInlineChat"
-	| "github.copilot.command.deleteExternalIngestWorkspaceIndex"
-	| "github.copilot.command.discardAllReviewSuggestion"
-	| "github.copilot.command.discardReviewSuggestion"
-	| "github.copilot.command.discardReviewSuggestionAndNext"
-	| "github.copilot.command.explainTerminalLastCommand"
-	| "github.copilot.command.explainThis"
-	| "github.copilot.command.extensionState"
-	| "github.copilot.command.fixTestFailure"
-	| "github.copilot.command.fixThis"
-	| "github.copilot.command.generateConfiguration"
-	| "github.copilot.command.generateSTest"
-	| "github.copilot.command.generateThis"
-	| "github.copilot.command.gotoNextReviewSuggestion"
-	| "github.copilot.command.gotoPreviousReviewSuggestion"
-	| "github.copilot.command.helpfulReviewSuggestion"
-	| "github.copilot.command.inlineEdit.clearCache"
-	| "github.copilot.command.inlineEdit.reportNotebookNESIssue"
-	| "github.copilot.command.installPRExtension.title"
-	| "github.copilot.command.logTypeScriptContainers"
-	| "github.copilot.command.openCopilotAgentSessionsInBrowser"
-	| "github.copilot.command.openMemoryFolder"
-	| "github.copilot.command.openUserPreferences"
-	| "github.copilot.command.openWalkthrough"
-	| "github.copilot.command.rerunWithCopilotDebug"
-	| "github.copilot.command.resetCloudAgentWorkspaceConfirmations"
-	| "github.copilot.command.resetVirtualToolGroups"
-	| "github.copilot.command.reviewAndComment"
-	| "github.copilot.command.reviewChanges"
-	| "github.copilot.command.reviewFileChange"
-	| "github.copilot.command.reviewStagedChanges"
-	| "github.copilot.command.reviewUnstagedChanges"
-	| "github.copilot.command.sendChatFeedback"
-	| "github.copilot.command.sessionSync.deleteSessions"
-	| "github.copilot.command.showChatLogView"
-	| "github.copilot.command.showContextInspectorView"
-	| "github.copilot.command.showMemories"
-	| "github.copilot.command.showNotebookLog"
-	| "github.copilot.command.showOutputChannel"
-	| "github.copilot.command.togglePowerSaveBlocker"
-	| "github.copilot.command.triggerPermissiveSignIn"
-	| "github.copilot.command.unhelpfulReviewSuggestion"
-	| "github.copilot.command.validateNesRename"
-	| "github.copilot.completions.chat.enabled"
-	| "github.copilot.config.additionalReadAccessPaths"
-	| "github.copilot.config.agent.backgroundTodoAgent.enabled"
-	| "github.copilot.config.agent.currentEditorContext.enabled"
-	| "github.copilot.config.agent.largeToolResultsToDisk.enabled"
-	| "github.copilot.config.agent.largeToolResultsToDisk.thresholdBytes"
-	| "github.copilot.config.agent.longToolCallCachePreservation.enabled"
-	| "github.copilot.config.agent.longToolCallCachePreservation.maxProbes"
-	| "github.copilot.config.agent.omitFileAttachmentContents"
-	| "github.copilot.config.agent.temperature"
-	| "github.copilot.config.agentHistorySummarizationMode"
-	| "github.copilot.config.alternateGeminiModelFPrompt.enabled"
-	| "github.copilot.config.alternateGptPrompt.enabled"
-	| "github.copilot.config.anthropic.contextEditing.mode"
-	| "github.copilot.config.anthropic.promptCaching.extendedTtl"
-	| "github.copilot.config.anthropic.promptCaching.extendedTtlMessages"
-	| "github.copilot.config.anthropic.tools.websearch.allowedDomains"
-	| "github.copilot.config.anthropic.tools.websearch.blockedDomains"
-	| "github.copilot.config.anthropic.tools.websearch.enabled"
-	| "github.copilot.config.anthropic.tools.websearch.maxUses"
-	| "github.copilot.config.anthropic.tools.websearch.userLocation"
-	| "github.copilot.config.askAgent.additionalTools"
-	| "github.copilot.config.askAgent.model"
-	| "github.copilot.config.autoFix"
-	| "github.copilot.config.backgroundAgent.enabled"
-	| "github.copilot.config.backgroundAgent.enabled.deprecationMessage"
-	| "github.copilot.config.chat.agentDebugLog.fileLogging.enabled"
-	| "github.copilot.config.chat.agentDebugLog.fileLogging.flushIntervalMs"
-	| "github.copilot.config.chat.agentDebugLog.fileLogging.maxRetainedSessionLogs"
-	| "github.copilot.config.chat.agentDebugLog.fileLogging.maxSessionLogSizeMB"
-	| "github.copilot.config.chatCompletionsTokenParameter"
-	| "github.copilot.config.chatCompletionsTokenParameter.maxCompletionTokens"
-	| "github.copilot.config.chatCompletionsTokenParameter.maxTokens"
-	| "github.copilot.config.claudeOpus5Prompt.enabled"
-	| "github.copilot.config.claudeSonnet5Prompt.enabled"
-	| "github.copilot.config.cli.terminalLinks.enabled"
-	| "github.copilot.config.cloudAgent.enabled"
-	| "github.copilot.config.codeGeneration.instruction.file"
-	| "github.copilot.config.codeGeneration.instruction.text"
-	| "github.copilot.config.codeGeneration.instructions"
-	| "github.copilot.config.codeGeneration.instructions.deprecated"
-	| "github.copilot.config.codeGeneration.useInstructionFiles"
-	| "github.copilot.config.codesearch.agent.enabled"
-	| "github.copilot.config.codesearch.enabled"
-	| "github.copilot.config.commitMessageGeneration.instruction.file"
-	| "github.copilot.config.commitMessageGeneration.instruction.text"
-	| "github.copilot.config.commitMessageGeneration.instructions"
-	| "github.copilot.config.completionsFetcher"
-	| "github.copilot.config.customInstructionsInSystemMessage"
-	| "github.copilot.config.debug.overrideChatEngine"
-	| "github.copilot.config.debug.requestLogger.maxEntries"
-	| "github.copilot.config.debugTerminalCommandPatterns"
-	| "github.copilot.config.debugTerminalCommands"
-	| "github.copilot.config.editRecording.enabled"
-	| "github.copilot.config.edits.enabled"
-	| "github.copilot.config.editsNewNotebook.enabled"
-	| "github.copilot.config.enableAskAgent"
-	| "github.copilot.config.enableCodeActions"
-	| "github.copilot.config.enableReadFileV2"
-	| "github.copilot.config.enableUserPreferences"
-	| "github.copilot.config.executionSubagent.enabled"
-	| "github.copilot.config.executionSubagent.model"
-	| "github.copilot.config.executionSubagent.toolCallLimit"
-	| "github.copilot.config.executionSubagent.turnWisePrompting"
-	| "github.copilot.config.executionSubagent.useAgenticProxy"
-	| "github.copilot.config.experimental.testGeneration.instruction.file"
-	| "github.copilot.config.experimental.testGeneration.instruction.text"
-	| "github.copilot.config.exploreAgent.enabled"
-	| "github.copilot.config.exploreAgent.model"
-	| "github.copilot.config.feedback.onChange"
-	| "github.copilot.config.gemini35FlashReducedToolUsePrompt.enabled"
-	| "github.copilot.config.gemini3GetChangedFilesTool.enabled"
-	| "github.copilot.config.geminiFlashPromptAdditions.enabled"
-	| "github.copilot.config.getChangedFilesTool.enabled"
-	| "github.copilot.config.githubMcpServer.channel"
-	| "github.copilot.config.githubMcpServer.channel.insiders"
-	| "github.copilot.config.githubMcpServer.channel.stable"
-	| "github.copilot.config.githubMcpServer.enabled"
-	| "github.copilot.config.githubMcpServer.lockdown"
-	| "github.copilot.config.githubMcpServer.readonly"
-	| "github.copilot.config.githubMcpServer.toolsets"
-	| "github.copilot.config.gpt55GetChangedFilesTool.enabled"
-	| "github.copilot.config.gpt55ReadFileTool.enabled"
-	| "github.copilot.config.gpt56Verbosity.enabled"
-	| "github.copilot.config.gpt5AlternativePatch"
-	| "github.copilot.config.gpt5CodexAlternatePrompt"
-	| "github.copilot.config.imageUpload.enabled"
-	| "github.copilot.config.implementAgent.model"
-	| "github.copilot.config.inlineChat.enableThinking"
-	| "github.copilot.config.inlineEdits.chatSessionContextProvider.enabled"
-	| "github.copilot.config.inlineEdits.diagnosticsContextProvider.enabled"
-	| "github.copilot.config.inlineEdits.nextCursorPrediction.currentFileMaxTokens"
-	| "github.copilot.config.inlineEdits.renameSymbolSuggestions"
-	| "github.copilot.config.inlineEdits.triggerOnEditorChangeAfterSeconds"
-	| "github.copilot.config.inlineEdits.xtabProvider.modelConfiguration"
-	| "github.copilot.config.instantApply.shortContextLimit"
-	| "github.copilot.config.instantApply.shortContextModelName"
-	| "github.copilot.config.localIndex.enabled"
-	| "github.copilot.config.localWorkspaceRecording.enabled"
-	| "github.copilot.config.localeOverride"
-	| "github.copilot.config.modelCapabilityOverrides"
-	| "github.copilot.config.nesFetcher"
-	| "github.copilot.config.nextEditSuggestions.eagerness"
-	| "github.copilot.config.nextEditSuggestions.eagerness.auto"
-	| "github.copilot.config.nextEditSuggestions.eagerness.auto.label"
-	| "github.copilot.config.nextEditSuggestions.eagerness.high"
-	| "github.copilot.config.nextEditSuggestions.eagerness.high.label"
-	| "github.copilot.config.nextEditSuggestions.eagerness.low"
-	| "github.copilot.config.nextEditSuggestions.eagerness.low.label"
-	| "github.copilot.config.nextEditSuggestions.eagerness.medium"
-	| "github.copilot.config.nextEditSuggestions.eagerness.medium.label"
-	| "github.copilot.config.nextEditSuggestions.preferredModel"
-	| "github.copilot.config.notebook.alternativeFormat"
-	| "github.copilot.config.notebook.alternativeNESFormat.enabled"
-	| "github.copilot.config.notebook.enhancedNextEditSuggestions"
-	| "github.copilot.config.notebook.followCellExecution"
-	| "github.copilot.config.notebook.inlineEditAgent.enabled"
-	| "github.copilot.config.notebook.summaryExperimentEnabled"
-	| "github.copilot.config.notebook.variableFilteringEnabled"
-	| "github.copilot.config.omitBaseAgentInstructions"
-	| "github.copilot.config.organizationCustomAgents.enabled"
-	| "github.copilot.config.organizationInstructions.enabled"
-	| "github.copilot.config.planAgent.additionalTools"
-	| "github.copilot.config.projectLabels.chat"
-	| "github.copilot.config.projectLabels.expanded"
-	| "github.copilot.config.projectLabels.inline"
-	| "github.copilot.config.promptFileContextProvider.enabled"
-	| "github.copilot.config.pullRequestDescriptionGeneration.instruction.file"
-	| "github.copilot.config.pullRequestDescriptionGeneration.instruction.text"
-	| "github.copilot.config.pullRequestDescriptionGeneration.instructions"
-	| "github.copilot.config.rateLimitAutoSwitchToAuto"
-	| "github.copilot.config.recordVideoSkill.enabled"
-	| "github.copilot.config.renameSuggestions.triggerAutomatically"
-	| "github.copilot.config.responsesApi.promptCacheBreakpoint.enabled"
-	| "github.copilot.config.responsesApi.promptCacheKey.enabled"
-	| "github.copilot.config.responsesApiContextManagement.enabled"
-	| "github.copilot.config.review.intent"
-	| "github.copilot.config.reviewAgent.enabled"
-	| "github.copilot.config.reviewSelection.enabled"
-	| "github.copilot.config.reviewSelection.instruction.file"
-	| "github.copilot.config.reviewSelection.instruction.text"
-	| "github.copilot.config.reviewSelection.instructions"
-	| "github.copilot.config.scopeSelection"
-	| "github.copilot.config.searchSubagent.enabled"
-	| "github.copilot.config.searchSubagent.model"
-	| "github.copilot.config.searchSubagent.subagentSemanticSearchEnabled"
-	| "github.copilot.config.searchSubagent.thoroughnessEnabled"
-	| "github.copilot.config.searchSubagent.toolCallLimit"
-	| "github.copilot.config.searchSubagent.useAgenticProxy"
-	| "github.copilot.config.sessionSearch.cloudSync.enabled"
-	| "github.copilot.config.sessionSearch.cloudSync.excludeRepositories"
-	| "github.copilot.config.sessionSearch.enabled"
-	| "github.copilot.config.sessionSearch.localIndex.enabled"
-	| "github.copilot.config.setupTests.enabled"
-	| "github.copilot.config.skill.enabled"
-	| "github.copilot.config.summarizeAgentConversationHistory.enabled"
-	| "github.copilot.config.summarizeAgentConversationHistoryThreshold"
-	| "github.copilot.config.switchAgent.enabled"
-	| "github.copilot.config.terminalChatLocation"
-	| "github.copilot.config.terminalChatLocation.chatView"
-	| "github.copilot.config.terminalChatLocation.quickChat"
-	| "github.copilot.config.terminalChatLocation.terminal"
-	| "github.copilot.config.testGeneration.instructions"
-	| "github.copilot.config.testGeneration.instructions.deprecated"
-	| "github.copilot.config.thinkingInHistory"
-	| "github.copilot.config.tools.defaultToolsGrouped"
-	| "github.copilot.config.tools.viewImage.enabled"
-	| "github.copilot.config.updated53CodexPrompt.enabled"
-	| "github.copilot.config.useMessagesApi"
-	| "github.copilot.config.useResponsesApi"
-	| "github.copilot.config.useResponsesApiTruncation"
-	| "github.copilot.config.virtualTools.threshold"
-	| "github.copilot.config.workspace.codeSearchExternalIngest.enabled"
-	| "github.copilot.config.workspace.enableCodeSearch"
-	| "github.copilot.config.workspace.maxLocalIndexSize"
-	| "github.copilot.config.workspace.preferredEmbeddingsModel"
-	| "github.copilot.devcontainer.generateDevContainerConfig"
-	| "github.copilot.git.generateCommitMessage"
-	| "github.copilot.git.resolveMergeConflicts"
-	| "github.copilot.icon"
-	| "github.copilot.nextEditSuggestions.allowWhitespaceOnlyChanges"
-	| "github.copilot.nextEditSuggestions.enabled"
-	| "github.copilot.nextEditSuggestions.extendedRange"
-	| "github.copilot.nextEditSuggestions.fixes"
-	| "github.copilot.resetAutomaticCommandExecutionPrompt"
-	| "github.copilot.session.providerDescription.cloud"
-	| "github.copilot.submenu.copilot.label"
-	| "github.copilot.submenu.reviewComment.applyAndNext.label"
-	| "github.copilot.submenu.reviewComment.discard.label"
-	| "github.copilot.submenu.reviewComment.discardAndNext.label"
-	| "github.copilot.tools.createAndRunTask.description"
-	| "github.copilot.tools.createAndRunTask.name"
-	| "github.copilot.tools.createAndRunTask.userDescription"
-	| "github.copilot.tools.githubRepo.name"
-	| "github.copilot.tools.githubRepo.userDescription"
-	| "github.copilot.tools.githubTextSearch.name"
-	| "github.copilot.tools.githubTextSearch.userDescription"
-	| "github.copilot.tools.openEmptyFolder.name"
-	| "github.copilot.viewsWelcome.chatDisabled"
-	| "github.copilot.viewsWelcome.contactSupport"
-	| "github.copilot.viewsWelcome.debug"
-	| "github.copilot.viewsWelcome.enterprise"
-	| "github.copilot.viewsWelcome.gitHubLoginFailed"
-	| "github.copilot.viewsWelcome.individual.expired"
-	| "github.copilot.viewsWelcome.invalidToken"
-	| "github.copilot.viewsWelcome.offline"
-	| "github.copilot.viewsWelcome.rateLimited"
-	| "github.copilot.viewsWelcome.switchToReleaseChannel"
-	| "github.copilot.walkthrough.description"
-	| "github.copilot.walkthrough.edits.description"
-	| "github.copilot.walkthrough.edits.media.altText"
-	| "github.copilot.walkthrough.edits.title"
-	| "github.copilot.walkthrough.firstSuggest.description"
-	| "github.copilot.walkthrough.firstSuggest.media.altText"
-	| "github.copilot.walkthrough.firstSuggest.title"
-	| "github.copilot.walkthrough.inlineChatMac.description"
-	| "github.copilot.walkthrough.inlineChatMac.media.altText"
-	| "github.copilot.walkthrough.inlineChatMac.title"
-	| "github.copilot.walkthrough.inlineChatNotMac.description"
-	| "github.copilot.walkthrough.inlineChatNotMac.media.altText"
-	| "github.copilot.walkthrough.inlineChatNotMac.title"
-	| "github.copilot.walkthrough.panelChat.description"
-	| "github.copilot.walkthrough.panelChat.media.altText"
-	| "github.copilot.walkthrough.panelChat.title"
-	| "github.copilot.walkthrough.setup.noAction.description"
-	| "github.copilot.walkthrough.setup.signIn.description"
-	| "github.copilot.walkthrough.setup.signIn.title"
-	| "github.copilot.walkthrough.setup.signUp.description"
-	| "github.copilot.walkthrough.setup.signUp.title"
-	| "github.copilot.walkthrough.signIn.description"
-	| "github.copilot.walkthrough.signIn.media.altText"
-	| "github.copilot.walkthrough.signIn.title"
-	| "github.copilot.walkthrough.sparkle.description"
-	| "github.copilot.walkthrough.sparkle.media.altText"
-	| "github.copilot.walkthrough.sparkle.title"
-	| "github.copilot.walkthrough.title"
-	| "grunt.taskDefinition.args.description"
-	| "grunt.taskDefinition.file.description"
-	| "grunt.taskDefinition.type.description"
-	| "gulp.taskDefinition.file.description"
-	| "gulp.taskDefinition.type.description"
-	| "hcColorThemeLabel"
-	| "html.autoClosingTags"
-	| "html.autoCreateQuotes"
-	| "html.completion.attributeDefaultValue"
-	| "html.completion.attributeDefaultValue.doublequotes"
-	| "html.completion.attributeDefaultValue.empty"
-	| "html.completion.attributeDefaultValue.singlequotes"
-	| "html.customData.desc"
-	| "html.format.contentUnformatted.desc"
-	| "html.format.enable.desc"
-	| "html.format.extraLiners.desc"
-	| "html.format.indentHandlebars.desc"
-	| "html.format.indentInnerHtml.desc"
-	| "html.format.maxPreserveNewLines.desc"
-	| "html.format.preserveNewLines.desc"
-	| "html.format.templating.desc"
-	| "html.format.unformatted.desc"
-	| "html.format.unformattedContentDelimiter.desc"
-	| "html.format.wrapAttributes.alignedmultiple"
-	| "html.format.wrapAttributes.auto"
-	| "html.format.wrapAttributes.desc"
-	| "html.format.wrapAttributes.force"
-	| "html.format.wrapAttributes.forcealign"
-	| "html.format.wrapAttributes.forcemultiline"
-	| "html.format.wrapAttributes.preserve"
-	| "html.format.wrapAttributes.preservealigned"
-	| "html.format.wrapAttributesIndentSize.desc"
-	| "html.format.wrapLineLength.desc"
-	| "html.hover.documentation"
-	| "html.hover.references"
-	| "html.suggest.hideEndTagSuggestions.desc"
-	| "html.suggest.html5.desc"
-	| "html.trace.server.desc"
-	| "html.validate.scripts"
-	| "html.validate.styles"
-	| "inlayHints.parameterNames.all"
-	| "inlayHints.parameterNames.literals"
-	| "inlayHints.parameterNames.none"
-	| "ipynb.experimental.serialization"
-	| "ipynb.pasteImagesAsAttachments.enabled"
-	| "jake.taskDefinition.file.description"
-	| "jake.taskDefinition.type.description"
-	| "javascript.format.enable"
-	| "javascript.goToProjectConfig.title"
-	| "javascript.preferences.jsxAttributeCompletionStyle.auto"
-	| "javascript.preferences.organizeImports"
-	| "javascript.suggestionActions.enabled"
-	| "javascript.validate.enable"
-	| "json.clickToRetry"
-	| "json.colorDecorators.enable.deprecationMessage"
-	| "json.colorDecorators.enable.desc"
-	| "json.command.clearCache"
-	| "json.command.sort"
-	| "json.enableSchemaDownload.desc"
-	| "json.format.enable.desc"
-	| "json.format.keepLines.desc"
-	| "json.maxItemsComputed.desc"
-	| "json.maxItemsExceededInformation.desc"
-	| "json.schemaDownload.trustedDomains.desc"
-	| "json.schemaResolutionErrorMessage"
-	| "json.schemas.desc"
-	| "json.schemas.fileMatch.desc"
-	| "json.schemas.fileMatch.item.desc"
-	| "json.schemas.schema.desc"
-	| "json.schemas.url.desc"
-	| "json.tracing.desc"
-	| "json.validate.enable.desc"
-	| "json.workspaceTrust"
-	| "less.colorDecorators.enable.deprecationMessage"
-	| "less.completion.completePropertyWithSemicolon.desc"
-	| "less.completion.triggerPropertyValueCompletion.desc"
-	| "less.format.braceStyle.desc"
-	| "less.format.enable.desc"
-	| "less.format.maxPreserveNewLines.desc"
-	| "less.format.newlineBetweenRules.desc"
-	| "less.format.newlineBetweenSelectors.desc"
-	| "less.format.preserveNewLines.desc"
-	| "less.format.spaceAroundSelectorSeparator.desc"
-	| "less.hover.documentation"
-	| "less.hover.references"
-	| "less.lint.argumentsInColorFunction.desc"
-	| "less.lint.boxModel.desc"
-	| "less.lint.compatibleVendorPrefixes.desc"
-	| "less.lint.duplicateProperties.desc"
-	| "less.lint.emptyRules.desc"
-	| "less.lint.float.desc"
-	| "less.lint.fontFaceProperties.desc"
-	| "less.lint.hexColorLength.desc"
-	| "less.lint.idSelector.desc"
-	| "less.lint.ieHack.desc"
-	| "less.lint.importStatement.desc"
-	| "less.lint.important.desc"
-	| "less.lint.propertyIgnoredDueToDisplay.desc"
-	| "less.lint.universalSelector.desc"
-	| "less.lint.unknownAtRules.desc"
-	| "less.lint.unknownProperties.desc"
-	| "less.lint.unknownVendorSpecificProperties.desc"
-	| "less.lint.validProperties.desc"
-	| "less.lint.vendorPrefix.desc"
-	| "less.lint.zeroUnits.desc"
-	| "less.title"
-	| "less.validate.desc"
-	| "less.validate.title"
-	| "light2026ThemeLabel"
-	| "lightColorThemeLabel"
-	| "lightHcColorThemeLabel"
-	| "lightModernThemeLabel"
-	| "lightPlusColorThemeLabel"
-	| "markdown.copyImage.title"
-	| "markdown.editor.copyLinesDown.title"
-	| "markdown.editor.copyLinesUp.title"
-	| "markdown.editor.cursorDocumentEnd.title"
-	| "markdown.editor.cursorDocumentEndSelect.title"
-	| "markdown.editor.cursorDocumentStart.title"
-	| "markdown.editor.cursorDocumentStartSelect.title"
-	| "markdown.editor.cursorDown.title"
-	| "markdown.editor.cursorDownSelect.title"
-	| "markdown.editor.cursorLeft.title"
-	| "markdown.editor.cursorLeftSelect.title"
-	| "markdown.editor.cursorLogicalLineEnd.title"
-	| "markdown.editor.cursorLogicalLineEndSelect.title"
-	| "markdown.editor.cursorLogicalLineStart.title"
-	| "markdown.editor.cursorLogicalLineStartSelect.title"
-	| "markdown.editor.cursorRight.title"
-	| "markdown.editor.cursorRightSelect.title"
-	| "markdown.editor.cursorUp.title"
-	| "markdown.editor.cursorUpSelect.title"
-	| "markdown.editor.cursorVisualLineEnd.title"
-	| "markdown.editor.cursorVisualLineEndSelect.title"
-	| "markdown.editor.cursorVisualLineStart.title"
-	| "markdown.editor.cursorVisualLineStartSelect.title"
-	| "markdown.editor.cursorWordLeft.title"
-	| "markdown.editor.cursorWordLeftSelect.title"
-	| "markdown.editor.cursorWordRight.title"
-	| "markdown.editor.cursorWordRightSelect.title"
-	| "markdown.editor.deleteLeft.title"
-	| "markdown.editor.deleteLineLeft.title"
-	| "markdown.editor.deleteLineRight.title"
-	| "markdown.editor.deleteLines.title"
-	| "markdown.editor.deleteRight.title"
-	| "markdown.editor.deleteWordLeft.title"
-	| "markdown.editor.deleteWordRight.title"
-	| "markdown.editor.insertHardLineBreak.title"
-	| "markdown.editor.insertImageFromWorkspace"
-	| "markdown.editor.insertLinkFromWorkspace"
-	| "markdown.editor.insertParagraph.title"
-	| "markdown.editor.insertTab.title"
-	| "markdown.editor.insertTable.title"
-	| "markdown.editor.joinLines.title"
-	| "markdown.editor.moveLinesDown.title"
-	| "markdown.editor.moveLinesUp.title"
-	| "markdown.editor.openInsertMenu.title"
-	| "markdown.editor.outdent.title"
-	| "markdown.editor.redo.title"
-	| "markdown.editor.rename"
-	| "markdown.editor.resetZoom"
-	| "markdown.editor.selectAll.title"
-	| "markdown.editor.smartEnter.title"
-	| "markdown.editor.table.alignColumnCenter.title"
-	| "markdown.editor.table.alignColumnLeft.title"
-	| "markdown.editor.table.alignColumnNone.title"
-	| "markdown.editor.table.alignColumnRight.title"
-	| "markdown.editor.table.deleteColumn.title"
-	| "markdown.editor.table.deleteRow.title"
-	| "markdown.editor.table.insertColumnLeft.title"
-	| "markdown.editor.table.insertColumnRight.title"
-	| "markdown.editor.table.insertRowAbove.title"
-	| "markdown.editor.table.insertRowBelow.title"
-	| "markdown.editor.toggleBold.title"
-	| "markdown.editor.toggleInlineCode.title"
-	| "markdown.editor.toggleItalic.title"
-	| "markdown.editor.toggleLink.title"
-	| "markdown.editor.toggleLocked.title"
-	| "markdown.editor.toggleTabFocus.title"
-	| "markdown.editor.triggerSuggest"
-	| "markdown.editor.undo.title"
-	| "markdown.editor.zoomIn"
-	| "markdown.editor.zoomOut"
-	| "markdown.findAllFileReferences"
-	| "markdown.openFrontMatterSettings.title"
-	| "markdown.openImage.title"
-	| "markdown.preview.breaks.desc"
-	| "markdown.preview.doubleClickToSwitchToEditor.desc"
-	| "markdown.preview.fontFamily.desc"
-	| "markdown.preview.fontSize.desc"
-	| "markdown.preview.lineHeight.desc"
-	| "markdown.preview.linkify"
-	| "markdown.preview.markEditorSelection.desc"
-	| "markdown.preview.refresh.title"
-	| "markdown.preview.scrollEditorWithPreview.desc"
-	| "markdown.preview.scrollPreviewWithEditor.desc"
-	| "markdown.preview.title"
-	| "markdown.preview.toggleLock.title"
-	| "markdown.preview.typographer"
-	| "markdown.previewSide.title"
-	| "markdown.reopenAsPreview.title"
-	| "markdown.reopenAsSource.title"
-	| "markdown.server.log.desc"
-	| "markdown.showLockedPreviewToSide.title"
-	| "markdown.showPreviewSecuritySelector.title"
-	| "markdown.showSource.title"
-	| "markdown.styles.dec"
-	| "markdown.togglePreview.title"
-	| "markdown.trace.extension.desc"
-	| "markdown.trace.server.desc"
-	| "markdownAttachmentRenderer.displayName"
-	| "microsoft-authentication.implementation.description"
-	| "microsoft-authentication.implementation.enumDescriptions.msal"
-	| "microsoft-authentication.implementation.enumDescriptions.msal-no-broker"
-	| "microsoft-sovereign-cloud.customEnvironment.activeDirectoryEndpointUrl.description"
-	| "microsoft-sovereign-cloud.customEnvironment.activeDirectoryResourceId.description"
-	| "microsoft-sovereign-cloud.customEnvironment.description"
-	| "microsoft-sovereign-cloud.customEnvironment.managementEndpointUrl.description"
-	| "microsoft-sovereign-cloud.customEnvironment.name.description"
-	| "microsoft-sovereign-cloud.customEnvironment.portalUrl.description"
-	| "microsoft-sovereign-cloud.customEnvironment.resourceManagerEndpointUrl.description"
-	| "microsoft-sovereign-cloud.environment.description"
-	| "microsoft-sovereign-cloud.environment.enumDescriptions.AzureChinaCloud"
-	| "microsoft-sovereign-cloud.environment.enumDescriptions.AzureUSGovernment"
-	| "microsoft-sovereign-cloud.environment.enumDescriptions.custom"
-	| "minimalIconThemeLabel"
-	| "newUntitledIpynb.shortTitle"
-	| "newUntitledIpynb.title"
-	| "npm.parseError"
-	| "openCellOutput.title"
-	| "openIpynbInNotebookEditor.title"
-	| "reloadProjects.title"
-	| "scss.colorDecorators.enable.deprecationMessage"
-	| "scss.completion.completePropertyWithSemicolon.desc"
-	| "scss.completion.triggerPropertyValueCompletion.desc"
-	| "scss.format.braceStyle.desc"
-	| "scss.format.enable.desc"
-	| "scss.format.maxPreserveNewLines.desc"
-	| "scss.format.newlineBetweenRules.desc"
-	| "scss.format.newlineBetweenSelectors.desc"
-	| "scss.format.preserveNewLines.desc"
-	| "scss.format.spaceAroundSelectorSeparator.desc"
-	| "scss.hover.documentation"
-	| "scss.hover.references"
-	| "scss.lint.argumentsInColorFunction.desc"
-	| "scss.lint.boxModel.desc"
-	| "scss.lint.compatibleVendorPrefixes.desc"
-	| "scss.lint.duplicateProperties.desc"
-	| "scss.lint.emptyRules.desc"
-	| "scss.lint.float.desc"
-	| "scss.lint.fontFaceProperties.desc"
-	| "scss.lint.hexColorLength.desc"
-	| "scss.lint.idSelector.desc"
-	| "scss.lint.ieHack.desc"
-	| "scss.lint.importStatement.desc"
-	| "scss.lint.important.desc"
-	| "scss.lint.propertyIgnoredDueToDisplay.desc"
-	| "scss.lint.universalSelector.desc"
-	| "scss.lint.unknownAtRules.desc"
-	| "scss.lint.unknownProperties.desc"
-	| "scss.lint.unknownVendorSpecificProperties.desc"
-	| "scss.lint.validProperties.desc"
-	| "scss.lint.vendorPrefix.desc"
-	| "scss.lint.zeroUnits.desc"
-	| "scss.title"
-	| "scss.validate.desc"
-	| "scss.validate.title"
-	| "signIn"
-	| "signOut"
-	| "submenu.branch"
-	| "submenu.changes"
-	| "submenu.commit"
-	| "submenu.commit.amend"
-	| "submenu.commit.signoff"
-	| "submenu.explorer"
-	| "submenu.pullpush"
-	| "submenu.remotes"
-	| "submenu.stash"
-	| "submenu.tags"
-	| "submenu.worktrees"
-	| "taskDefinition.tsconfig.description"
-	| "taskdef.path"
-	| "taskdef.script"
-	| "terminal.integrated.suggest.clearCachedGlobals"
-	| "themeLabel"
-	| "toggle.auto.attach"
-	| "typescript.autoClosingTags"
-	| "typescript.check.npmIsInstalled"
-	| "typescript.check.npmIsInstalled.unifiedDeprecationMessage"
-	| "typescript.disableAutomaticTypeAcquisition"
-	| "typescript.disableAutomaticTypeAcquisition.unifiedDeprecationMessage"
-	| "typescript.enablePromptUseWorkspaceTsdk"
-	| "typescript.enablePromptUseWorkspaceTsdk.unifiedDeprecationMessage"
-	| "typescript.findAllFileReferences"
-	| "typescript.format.enable"
-	| "typescript.goToProjectConfig.title"
-	| "typescript.goToSourceDefinition"
-	| "typescript.locale"
-	| "typescript.locale.auto"
-	| "typescript.locale.unifiedDeprecationMessage"
-	| "typescript.npm"
-	| "typescript.npm.unifiedDeprecationMessage"
-	| "typescript.openTsServerLog.title"
-	| "typescript.preferences.autoImportFileExcludePatterns"
-	| "typescript.preferences.autoImportSpecifierExcludeRegexes"
-	| "typescript.preferences.importModuleSpecifier"
-	| "typescript.preferences.importModuleSpecifier.nonRelative"
-	| "typescript.preferences.importModuleSpecifier.projectRelative"
-	| "typescript.preferences.importModuleSpecifier.relative"
-	| "typescript.preferences.importModuleSpecifier.shortest"
-	| "typescript.preferences.importModuleSpecifierEnding"
-	| "typescript.preferences.importModuleSpecifierEnding.auto"
-	| "typescript.preferences.importModuleSpecifierEnding.index"
-	| "typescript.preferences.importModuleSpecifierEnding.js"
-	| "typescript.preferences.importModuleSpecifierEnding.label.js"
-	| "typescript.preferences.importModuleSpecifierEnding.minimal"
-	| "typescript.preferences.includePackageJsonAutoImports"
-	| "typescript.preferences.includePackageJsonAutoImports.auto"
-	| "typescript.preferences.includePackageJsonAutoImports.off"
-	| "typescript.preferences.includePackageJsonAutoImports.on"
-	| "typescript.preferences.jsxAttributeCompletionStyle"
-	| "typescript.preferences.jsxAttributeCompletionStyle.auto"
-	| "typescript.preferences.jsxAttributeCompletionStyle.braces"
-	| "typescript.preferences.jsxAttributeCompletionStyle.none"
-	| "typescript.preferences.organizeImports"
-	| "typescript.preferences.organizeImports.accentCollation"
-	| "typescript.preferences.organizeImports.caseFirst"
-	| "typescript.preferences.organizeImports.caseFirst.default"
-	| "typescript.preferences.organizeImports.caseFirst.lower"
-	| "typescript.preferences.organizeImports.caseFirst.upper"
-	| "typescript.preferences.organizeImports.caseSensitivity"
-	| "typescript.preferences.organizeImports.caseSensitivity.auto"
-	| "typescript.preferences.organizeImports.caseSensitivity.insensitive"
-	| "typescript.preferences.organizeImports.caseSensitivity.sensitive"
-	| "typescript.preferences.organizeImports.locale"
-	| "typescript.preferences.organizeImports.numericCollation"
-	| "typescript.preferences.organizeImports.typeOrder"
-	| "typescript.preferences.organizeImports.typeOrder.auto"
-	| "typescript.preferences.organizeImports.typeOrder.first"
-	| "typescript.preferences.organizeImports.typeOrder.inline"
-	| "typescript.preferences.organizeImports.typeOrder.last"
-	| "typescript.preferences.organizeImports.unicodeCollation"
-	| "typescript.preferences.organizeImports.unicodeCollation.ordinal"
-	| "typescript.preferences.organizeImports.unicodeCollation.unicode"
-	| "typescript.preferences.preferTypeOnlyAutoImports"
-	| "typescript.preferences.quoteStyle"
-	| "typescript.preferences.quoteStyle.auto"
-	| "typescript.preferences.quoteStyle.double"
-	| "typescript.preferences.quoteStyle.single"
-	| "typescript.preferences.renameMatchingJsxTags"
-	| "typescript.preferences.useAliasesForRenames"
-	| "typescript.problemMatchers.tsc.label"
-	| "typescript.problemMatchers.tscWatch.label"
-	| "typescript.problemMatchers.tsgo-watch.label"
-	| "typescript.removeUnusedImports"
-	| "typescript.reportStyleChecksAsWarnings"
-	| "typescript.restartTsServer"
-	| "typescript.selectTypeScriptVersion.title"
-	| "typescript.sortImports"
-	| "typescript.suggest.enabled"
-	| "typescript.suggestionActions.enabled"
-	| "typescript.tsc.autoDetect"
-	| "typescript.tsc.autoDetect.build"
-	| "typescript.tsc.autoDetect.off"
-	| "typescript.tsc.autoDetect.on"
-	| "typescript.tsc.autoDetect.unifiedDeprecationMessage"
-	| "typescript.tsc.autoDetect.watch"
-	| "typescript.tsdk.desc"
-	| "typescript.tsdk.unifiedDeprecationMessage"
-	| "typescript.tsserver.enableTracing"
-	| "typescript.tsserver.enableTracing.unifiedDeprecationMessage"
-	| "typescript.tsserver.log"
-	| "typescript.tsserver.log.unifiedDeprecationMessage"
-	| "typescript.tsserver.pluginPaths"
-	| "typescript.tsserver.pluginPaths.item"
-	| "typescript.tsserver.pluginPaths.unifiedDeprecationMessage"
-	| "typescript.tsserver.trace"
-	| "typescript.updateImportsOnFileMove.enabled"
-	| "typescript.updateImportsOnFileMove.enabled.always"
-	| "typescript.updateImportsOnFileMove.enabled.never"
-	| "typescript.updateImportsOnFileMove.enabled.prompt"
-	| "typescript.useTsgo"
-	| "typescript.useTsgo.unifiedDeprecationMessage"
-	| "typescript.validate.enable"
-	| "typescript.workspaceSymbols.excludeLibrarySymbols"
-	| "typescript.workspaceSymbols.scope"
-	| "typescript.workspaceSymbols.scope.allOpenProjects"
-	| "typescript.workspaceSymbols.scope.currentProject"
-	| "view.name"
-	| "view.title"
-	| "view.workbench.cloneRepository"
-	| "view.workbench.learnMore"
-	| "view.workbench.scm.closedRepositories"
-	| "view.workbench.scm.closedRepository"
-	| "view.workbench.scm.disabled"
-	| "view.workbench.scm.empty"
-	| "view.workbench.scm.emptyWorkspace"
-	| "view.workbench.scm.folder"
-	| "view.workbench.scm.missing"
-	| "view.workbench.scm.missing.linux"
-	| "view.workbench.scm.missing.mac"
-	| "view.workbench.scm.missing.windows"
-	| "view.workbench.scm.openingLocation"
-	| "view.workbench.scm.repositoriesInParentFolders"
-	| "view.workbench.scm.repositoryInParentFolders"
-	| "view.workbench.scm.scanFolderForRepositories"
-	| "view.workbench.scm.scanWorkspaceForRepositories"
-	| "view.workbench.scm.unsafeRepositories"
-	| "view.workbench.scm.unsafeRepository"
-	| "view.workbench.scm.workspace"
-	| "virtualWorkspaces"
-	| "walkthroughs.nodejsWelcome.debugJsFile.altText"
-	| "walkthroughs.nodejsWelcome.debugJsFile.description"
-	| "walkthroughs.nodejsWelcome.debugJsFile.title"
-	| "walkthroughs.nodejsWelcome.description"
-	| "walkthroughs.nodejsWelcome.downloadNode.forLinux.description"
-	| "walkthroughs.nodejsWelcome.downloadNode.forLinux.title"
-	| "walkthroughs.nodejsWelcome.downloadNode.forMacOrWindows.description"
-	| "walkthroughs.nodejsWelcome.downloadNode.forMacOrWindows.title"
-	| "walkthroughs.nodejsWelcome.learnMoreAboutJs.altText"
-	| "walkthroughs.nodejsWelcome.learnMoreAboutJs.description"
-	| "walkthroughs.nodejsWelcome.learnMoreAboutJs.title"
-	| "walkthroughs.nodejsWelcome.makeJsFile.description"
-	| "walkthroughs.nodejsWelcome.makeJsFile.title"
-	| "walkthroughs.nodejsWelcome.title"
-	| "welcome.publishFolder"
-	| "welcome.publishWorkspaceFolder"
-	| "workspaceTrust";
+const PackageNLSRowValues: readonly PackageNLSRowValues[] = [
+	["bat", "default", "description", "Provides snippets, syntax highlighting, bracket matching and folding in Windows batch files.", ""],
+	["bat", "default", "displayName", "Windows Bat Language Basics", ""],
+	["clojure", "default", "description", "Provides syntax highlighting and bracket matching in Clojure files.", ""],
+	["clojure", "default", "displayName", "Clojure Language Basics", ""],
+	["coffeescript", "default", "description", "Provides snippets, syntax highlighting, bracket matching and folding in CoffeeScript files.", ""],
+	["coffeescript", "default", "displayName", "CoffeeScript Language Basics", ""],
+	["configuration-editing", "default", "description", "Provides capabilities (advanced IntelliSense, auto-fixing) in configuration files like settings, launch, and extension recommendation files.", ""],
+	["configuration-editing", "default", "displayName", "Configuration Editing", ""],
+	["copilot", "default", "copilot.agent.compact.description", "Free up context by compacting the conversation history. Optionally include extra instructions for compaction.", ""],
+	["copilot", "default", "copilot.agent.description", "Edit files in your workspace in agent mode", ""],
+	["copilot", "default", "copilot.codebase.tool.description", "Find relevant file chunks, symbols, and other information via semantic search", ""],
+	["copilot", "default", "copilot.description", "Ask or edit in context", ""],
+	["copilot", "default", "copilot.edits.description", "Edit files in your workspace", ""],
+	["copilot", "default", "copilot.terminal.description", "Ask about commands", ""],
+	["copilot", "default", "copilot.terminal.explain.description", "Explain something in the terminal", ""],
+	["copilot", "default", "copilot.terminal.explain.sampleRequest", "Explain the last command", ""],
+	["copilot", "default", "copilot.terminal.sampleRequest", "How do I view all files within a directory including sub-directories?", ""],
+	["copilot", "default", "copilot.terminalPanel.description", "Ask how to do something in the terminal", ""],
+	["copilot", "default", "copilot.title", "Build with Agent", ""],
+	["copilot", "default", "copilot.toolSet.editing.description", "Edit files in your workspace", ""],
+	["copilot", "default", "copilot.toolSet.read.description", "Read files in your workspace", ""],
+	["copilot", "default", "copilot.toolSet.search.description", "Search files in your workspace", ""],
+	["copilot", "default", "copilot.toolSet.web.description", "Fetch information from the web", ""],
+	["copilot", "default", "copilot.tools.applyPatch.description", "Edit text files in the workspace", ""],
+	["copilot", "default", "copilot.tools.applyPatch.name", "Apply Patch", ""],
+	["copilot", "default", "copilot.tools.changes.description", "Get diffs of changed files", ""],
+	["copilot", "default", "copilot.tools.createDirectory.description", "Create new directories in your workspace", ""],
+	["copilot", "default", "copilot.tools.createDirectory.name", "Create Directory", ""],
+	["copilot", "default", "copilot.tools.createFile.description", "Create new files", ""],
+	["copilot", "default", "copilot.tools.createFile.name", "Create File", ""],
+	["copilot", "default", "copilot.tools.editNotebook.description", "Edit a notebook file in the workspace", ""],
+	["copilot", "default", "copilot.tools.editNotebook.name", "Edit Notebook", ""],
+	["copilot", "default", "copilot.tools.editNotebook.userDescription", "Edit a notebook file in the workspace", ""],
+	["copilot", "default", "copilot.tools.errors.description", "Check errors for a particular file", ""],
+	["copilot", "default", "copilot.tools.executionSubagent.description", "Launch an execution-focused subagent that runs one or more terminal commands to accomplish a task. This subagent is powered by Google's Gemini-3-Flash model. It is designed to select an efficient summary of the terminal outputs to return to the main agent context.", ""],
+	["copilot", "default", "copilot.tools.executionSubagent.name", "Execution Subagent", ""],
+	["copilot", "default", "copilot.tools.fetchWebPage.description", "Fetch the main content from a web page. You should include the URL of the page you want to fetch.", ""],
+	["copilot", "default", "copilot.tools.fetchWebPage.name", "Fetch Web Page", ""],
+	["copilot", "default", "copilot.tools.findFiles.name", "Find Files", ""],
+	["copilot", "default", "copilot.tools.findFiles.userDescription", "Find files by name using a glob pattern", ""],
+	["copilot", "default", "copilot.tools.findTestFiles.description", "For a source code file, find the file that contains the tests. For a test file, find the file that contains the code under test", ""],
+	["copilot", "default", "copilot.tools.findTestFiles.name", "Find Test Files", ""],
+	["copilot", "default", "copilot.tools.findTextInFiles.name", "Find Text In Files", ""],
+	["copilot", "default", "copilot.tools.findTextInFiles.userDescription", "Search for text in files by regular expression", ""],
+	["copilot", "default", "copilot.tools.getChangedFiles.name", "Git Changes", ""],
+	["copilot", "default", "copilot.tools.getErrors.name", "Get Problems", ""],
+	["copilot", "default", "copilot.tools.getNotebookCellOutput.description", "Read the output of a previously executed cell", ""],
+	["copilot", "default", "copilot.tools.getNotebookCellOutput.name", "Get Notebook Cell Output", ""],
+	["copilot", "default", "copilot.tools.getTaskOutput.name", "Get Task Output", ""],
+	["copilot", "default", "copilot.tools.getVSCodeAPI.name", "Get VS Code API References", ""],
+	["copilot", "default", "copilot.tools.insertEdit.name", "Edit File", ""],
+	["copilot", "default", "copilot.tools.listDirectory.name", "List Dir", ""],
+	["copilot", "default", "copilot.tools.listDirectory.userDescription", "List the contents of a directory", ""],
+	["copilot", "default", "copilot.tools.memory.description", "Store facts about the codebase so they can be recalled in future conversations", ""],
+	["copilot", "default", "copilot.tools.memory.name", "Memory", ""],
+	["copilot", "default", "copilot.tools.multiReplaceString.name", "Multi-Replace String in Files", ""],
+	["copilot", "default", "copilot.tools.newJupyterNotebook.description", "Create a new Jupyter Notebook", ""],
+	["copilot", "default", "copilot.tools.readFile.name", "Read File", ""],
+	["copilot", "default", "copilot.tools.readFile.userDescription", "Read the contents of a file", ""],
+	["copilot", "default", "copilot.tools.readProjectStructure.name", "Project Structure", ""],
+	["copilot", "default", "copilot.tools.replaceString.name", "Replace String in File", ""],
+	["copilot", "default", "copilot.tools.runNotebookCell.description", "Trigger the execution of a cell in a notebook file", ""],
+	["copilot", "default", "copilot.tools.runNotebookCell.name", "Run Notebook Cell", ""],
+	["copilot", "default", "copilot.tools.runSubagent.description", "Runs a task within an isolated subagent context. Enables efficient organization of tasks and context window management.", ""],
+	["copilot", "default", "copilot.tools.runSubagent.name", "Run Subagent", ""],
+	["copilot", "default", "copilot.tools.searchCodebase.name", "Codebase", ""],
+	["copilot", "default", "copilot.tools.searchSubagent.description", "Launch an iterative search-focused subagent to find relevant code in your workspace.", ""],
+	["copilot", "default", "copilot.tools.searchSubagent.name", "Search Subagent", ""],
+	["copilot", "default", "copilot.tools.searchWorkspaceSymbols.name", "Workspace Symbols", ""],
+	["copilot", "default", "copilot.tools.skill.description", "Execute a skill by name. Skills provide specialized capabilities, domain knowledge, and refined workflows.", ""],
+	["copilot", "default", "copilot.tools.skill.name", "Skill", ""],
+	["copilot", "default", "copilot.tools.switchAgent.description", "Switch to a different agent mode. Currently only the Plan agent is supported.", ""],
+	["copilot", "default", "copilot.tools.switchAgent.name", "Switch Agent", ""],
+	["copilot", "default", "copilot.tools.viewImage.name", "View Image", ""],
+	["copilot", "default", "copilot.tools.viewImage.userDescription", "View the contents of an image file", ""],
+	["copilot", "default", "copilot.vscode.api.description", "Ask about VS Code extension development", ""],
+	["copilot", "default", "copilot.vscode.api.sampleRequest", "How do I add text to the status bar?", ""],
+	["copilot", "default", "copilot.vscode.description", "Ask questions about VS Code", ""],
+	["copilot", "default", "copilot.vscode.sampleRequest", "What is the command to open the integrated terminal?", ""],
+	["copilot", "default", "copilot.vscode.search.description", "Generate query parameters for workspace search", ""],
+	["copilot", "default", "copilot.vscode.search.sampleRequest", "Search for 'foo' in all files under my 'src' directory", ""],
+	["copilot", "default", "copilot.vscode.setupTests.description", "Set up tests in your project (Experimental)", ""],
+	["copilot", "default", "copilot.vscode.setupTests.sampleRequest", "add playwright tests to my project", ""],
+	["copilot", "default", "copilot.vscode.tool.description", "Use VS Code API references to answer questions about VS Code extension development.", ""],
+	["copilot", "default", "copilot.workspace.edit.description", "Edit files in your workspace", ""],
+	["copilot", "default", "copilot.workspace.edit.inline.description", "Edit the selected code in your active editor", ""],
+	["copilot", "default", "copilot.workspace.explain.description", "Explain how the code in your active editor works", ""],
+	["copilot", "default", "copilot.workspace.fix.description", "Propose a fix for the problems in the selected code", ""],
+	["copilot", "default", "copilot.workspace.fix.sampleRequest", "There is a problem in this code. Rewrite the code to show it with the bug fixed.", ""],
+	["copilot", "default", "copilot.workspace.generate.description", "Generate new code", ""],
+	["copilot", "default", "copilot.workspace.newNotebook.description", "Create a new Jupyter Notebook", ""],
+	["copilot", "default", "copilot.workspace.newNotebook.sampleRequest", "How do I create a notebook to load data from a csv file?", ""],
+	["copilot", "default", "copilot.workspace.review.description", "Review the selected code in your active editor", ""],
+	["copilot", "default", "copilot.workspace.semanticSearch.description", "Find relevant code to your query", ""],
+	["copilot", "default", "copilot.workspace.semanticSearch.sampleRequest", "Where is the toolbar code?", ""],
+	["copilot", "default", "copilot.workspace.tests.description", "Generate unit tests for the selected code", ""],
+	["copilot", "default", "copilot.workspaceSymbols.tool.description", "Search for workspace symbols using language services.", ""],
+	["copilot", "default", "github.copilot.badge.signUp", "Sign up for GitHub Copilot", ""],
+	["copilot", "default", "github.copilot.badge.star", "Star Copilot on GitHub", ""],
+	["copilot", "default", "github.copilot.badge.twitter", "Follow GitHub on Twitter", ""],
+	["copilot", "default", "github.copilot.badge.youtube", "Check out GitHub on Youtube", ""],
+	["copilot", "default", "github.copilot.chat.attachFile", "Add File to Chat", ""],
+	["copilot", "default", "github.copilot.chat.attachSelection", "Add Selection to Chat", ""],
+	["copilot", "default", "github.copilot.chat.completionContext.typescript.mode", "The execution mode of the TypeScript Copilot context provider.", ""],
+	["copilot", "default", "github.copilot.chat.copilotDebugCommand.enabled", "Whether the `copilot-debug` command is enabled in the terminal.", ""],
+	["copilot", "default", "github.copilot.chat.languageContext.fix.typescript.enabled", "Enables the TypeScript language context provider for /fix commands", ""],
+	["copilot", "default", "github.copilot.chat.languageContext.inline.typescript.enabled", "Enables the TypeScript language context provider for inline chats (both generate and edit)", ""],
+	["copilot", "default", "github.copilot.chat.languageContext.typescript.cacheTimeout", "The cache population timeout for the TypeScript language context provider in milliseconds. The default is 500 milliseconds.", ""],
+	["copilot", "default", "github.copilot.chat.languageContext.typescript.enabled", "Enables the TypeScript language context provider for inline suggestions", ""],
+	["copilot", "default", "github.copilot.chat.languageContext.typescript.includeDocumentation", "Controls whether to include documentation comments in the generated code snippets.", ""],
+	["copilot", "default", "github.copilot.chat.languageContext.typescript.items", "Controls which kind of items are included in the TypeScript language context provider.", ""],
+	["copilot", "default", "github.copilot.chat.languageContext.typescript7.enabled", "Enables the TypeScript language context provider for inline suggestions when using TS7 language services", ""],
+	["copilot", "default", "github.copilot.chat.tools.grepSearch.defaultMaxResults", "The default maximum number of results to return from the grep search tool. The default is 100.", ""],
+	["copilot", "default", "github.copilot.chat.tools.grepSearch.maxResultsCap", "The maximum number of results that can be returned from the grep search tool. The default is 200.", ""],
+	["copilot", "default", "github.copilot.chat.tools.grepSearch.outputFormat", "The output format for the grep search tool. Can be either 'grep' or 'tag'. The default is 'grep'.", ""],
+	["copilot", "default", "github.copilot.chat.tools.readFile.allowLineAdjustments", "Allow line adjustments at the beginning or the end of the read region. The default is false.", ""],
+	["copilot", "default", "github.copilot.command.applyReviewSuggestion", "Apply", ""],
+	["copilot", "default", "github.copilot.command.applyReviewSuggestionAndNext", "Apply and Go to Next", ""],
+	["copilot", "default", "github.copilot.command.applySuggestionWithCopilot", "Apply Suggestion", ""],
+	["copilot", "default", "github.copilot.command.buildRemoteWorkspaceIndex", "Build Codebase Semantic Index", ""],
+	["copilot", "default", "github.copilot.command.chat.copilotCLI.acceptDiff", "Accept Changes", ""],
+	["copilot", "default", "github.copilot.command.chat.copilotCLI.addFileReference", "Add File to Copilot CLI", ""],
+	["copilot", "default", "github.copilot.command.chat.copilotCLI.addSelection", "Add Selection to Copilot CLI", ""],
+	["copilot", "default", "github.copilot.command.chat.copilotCLI.rejectDiff", "Reject Changes", ""],
+	["copilot", "default", "github.copilot.command.checkoutPullRequestReroute.title", "Checkout", ""],
+	["copilot", "default", "github.copilot.command.chronicle.reindex", "Reindex Sessions", ""],
+	["copilot", "default", "github.copilot.command.clearMemories", "Clear All Memory Files", ""],
+	["copilot", "default", "github.copilot.command.cli.newSession", "New Copilot CLI Session", ""],
+	["copilot", "default", "github.copilot.command.cli.newSessionToSide", "New Copilot CLI Session to the Side", ""],
+	["copilot", "default", "github.copilot.command.cli.openInCopilotCLI", "Open in GitHub Copilot CLI", ""],
+	["copilot", "default", "github.copilot.command.closeChatSessionPullRequest.title", "Close Pull Request", ""],
+	["copilot", "default", "github.copilot.command.cloudSessions.clearCaches.title", "Clear Cloud Agent Caches", ""],
+	["copilot", "default", "github.copilot.command.cloudSessions.createPullRequestForTask.title", "Create Pull Request", ""],
+	["copilot", "default", "github.copilot.command.cloudSessions.openPullRequestForTask.title", "Open Pull Request", ""],
+	["copilot", "default", "github.copilot.command.cloudSessions.openRepository.title", "Browse repositories...", ""],
+	["copilot", "default", "github.copilot.command.codeReviewRun", "Run Code Review", ""],
+	["copilot", "default", "github.copilot.command.collectDiagnostics", "Chat Diagnostics", ""],
+	["copilot", "default", "github.copilot.command.collectWorkspaceIndexDiagnostics", "Collect Workspace Index Diagnostics", ""],
+	["copilot", "default", "github.copilot.command.compactConversation", "Compact Conversation", ""],
+	["copilot", "default", "github.copilot.command.continueReviewInChat", "View in Chat Panel", ""],
+	["copilot", "default", "github.copilot.command.continueReviewInInlineChat", "Discard and Copy to Inline Chat", ""],
+	["copilot", "default", "github.copilot.command.deleteExternalIngestWorkspaceIndex", "Delete External Ingest Codebase Index", ""],
+	["copilot", "default", "github.copilot.command.discardAllReviewSuggestion", "Discard All", ""],
+	["copilot", "default", "github.copilot.command.discardReviewSuggestion", "Discard", ""],
+	["copilot", "default", "github.copilot.command.discardReviewSuggestionAndNext", "Discard and Go to Next", ""],
+	["copilot", "default", "github.copilot.command.explainTerminalLastCommand", "Explain Last Terminal Command", ""],
+	["copilot", "default", "github.copilot.command.explainThis", "Explain", ""],
+	["copilot", "default", "github.copilot.command.extensionState", "Log Extension State", ""],
+	["copilot", "default", "github.copilot.command.fixTestFailure", "Fix Test Failure", ""],
+	["copilot", "default", "github.copilot.command.fixThis", "Fix", ""],
+	["copilot", "default", "github.copilot.command.generateConfiguration", "Generate Debug Configuration", ""],
+	["copilot", "default", "github.copilot.command.generateSTest", "Generate STest From Last Chat Request", ""],
+	["copilot", "default", "github.copilot.command.generateThis", "Generate This", ""],
+	["copilot", "default", "github.copilot.command.gotoNextReviewSuggestion", "Next Suggestion", ""],
+	["copilot", "default", "github.copilot.command.gotoPreviousReviewSuggestion", "Previous Suggestion", ""],
+	["copilot", "default", "github.copilot.command.helpfulReviewSuggestion", "Helpful", ""],
+	["copilot", "default", "github.copilot.command.inlineEdit.clearCache", "Clear Inline Suggestion Cache", ""],
+	["copilot", "default", "github.copilot.command.inlineEdit.reportNotebookNESIssue", "Report Notebook Inline Suggestion Issue", ""],
+	["copilot", "default", "github.copilot.command.installPRExtension.title", "Install GitHub Pull Request Extension", ""],
+	["copilot", "default", "github.copilot.command.logTypeScriptContainers", "Log TypeScript Containers", ""],
+	["copilot", "default", "github.copilot.command.openCopilotAgentSessionsInBrowser", "Open in Browser", ""],
+	["copilot", "default", "github.copilot.command.openMemoryFolder", "Open Memory Folder", ""],
+	["copilot", "default", "github.copilot.command.openUserPreferences", "Open User Preferences", ""],
+	["copilot", "default", "github.copilot.command.openWalkthrough", "Open Walkthrough", ""],
+	["copilot", "default", "github.copilot.command.rerunWithCopilotDebug", "Debug Last Terminal Command", ""],
+	["copilot", "default", "github.copilot.command.resetCloudAgentWorkspaceConfirmations", "Reset Cloud Agent Workspace Confirmations", ""],
+	["copilot", "default", "github.copilot.command.resetVirtualToolGroups", "Reset Virtual Tool Groups", ""],
+	["copilot", "default", "github.copilot.command.reviewAndComment", "Review", ""],
+	["copilot", "default", "github.copilot.command.reviewChanges", "Code Review - Uncommitted Changes", ""],
+	["copilot", "default", "github.copilot.command.reviewFileChange", "Review Changes", ""],
+	["copilot", "default", "github.copilot.command.reviewStagedChanges", "Code Review - Staged Changes", ""],
+	["copilot", "default", "github.copilot.command.reviewUnstagedChanges", "Code Review - Unstaged Changes", ""],
+	["copilot", "default", "github.copilot.command.sendChatFeedback", "Send Chat Feedback", ""],
+	["copilot", "default", "github.copilot.command.sessionSync.deleteSessions", "Delete Session Sync Data", ""],
+	["copilot", "default", "github.copilot.command.showChatLogView", "Show Chat Debug View", ""],
+	["copilot", "default", "github.copilot.command.showContextInspectorView", "Inspect Language Context", ""],
+	["copilot", "default", "github.copilot.command.showMemories", "Show Memory Files", ""],
+	["copilot", "default", "github.copilot.command.showNotebookLog", "Show Chat Log Notebook", ""],
+	["copilot", "default", "github.copilot.command.showOutputChannel", "Show Output Channel", ""],
+	["copilot", "default", "github.copilot.command.togglePowerSaveBlocker", "Toggle Power Save Blocker", ""],
+	["copilot", "default", "github.copilot.command.triggerPermissiveSignIn", "Login to GitHub with Full Permissions", ""],
+	["copilot", "default", "github.copilot.command.unhelpfulReviewSuggestion", "Unhelpful", ""],
+	["copilot", "default", "github.copilot.command.validateNesRename", "Validate NES Rename", ""],
+	["copilot", "default", "github.copilot.completions.chat.enabled", "Whether to enable inline completions in chat.", ""],
+	["copilot", "default", "github.copilot.config.additionalReadAccessPaths", "A list of absolute folder paths outside of the workspace that Copilot Chat is allowed to read from without requiring confirmation. Edit operations remain restricted to the workspace.", ""],
+	["copilot", "default", "github.copilot.config.agent.backgroundTodoAgent.enabled", "Enable background todo agent that automatically maintains a todo list during agent sessions.\n\n**Note**: This is an advanced experimental setting.", ""],
+	["copilot", "default", "github.copilot.config.agent.currentEditorContext.enabled", "When enabled, Copilot will include the name of the current active editor in the context for agent mode.", ""],
+	["copilot", "default", "github.copilot.config.agent.largeToolResultsToDisk.enabled", "When enabled, large tool results are written to disk instead of being included directly in the context, helping manage context window usage.", ""],
+	["copilot", "default", "github.copilot.config.agent.largeToolResultsToDisk.thresholdBytes", "The size threshold in bytes above which tool results are written to disk. Only applies when largeToolResultsToDisk.enabled is true.", ""],
+	["copilot", "default", "github.copilot.config.agent.longToolCallCachePreservation.enabled", "When enabled, periodic keep-alive probes are sent during long-running tool calls to keep the server-side prompt cache warm.", ""],
+	["copilot", "default", "github.copilot.config.agent.longToolCallCachePreservation.maxProbes", "Maximum number of keep-alive probes to send during long-running tool calls before giving up.", ""],
+	["copilot", "default", "github.copilot.config.agent.omitFileAttachmentContents", "Omit summarized file contents from file attachments in agent mode, to encourage the agent to properly read and explore.", ""],
+	["copilot", "default", "github.copilot.config.agent.temperature", "Temperature setting for agent mode requests.", ""],
+	["copilot", "default", "github.copilot.config.agentHistorySummarizationMode", "Mode for agent history summarization.", ""],
+	["copilot", "default", "github.copilot.config.alternateGeminiModelFPrompt.enabled", "Enables an experimental alternate prompt for Gemini Model F instead of the default prompt.", ""],
+	["copilot", "default", "github.copilot.config.alternateGptPrompt.enabled", "Enables an experimental alternate prompt for GPT models instead of the default prompt.", ""],
+	["copilot", "default", "github.copilot.config.anthropic.contextEditing.mode", "Select the context editing mode for Anthropic models. Automatically manages conversation context as it grows, helping optimize costs and stay within context window limits.\n\n- `off`: Context editing is disabled.\n- `clear-thinking`: Clears thinking blocks while preserving tool uses.\n- `clear-tooluse`: Clears tool uses while preserving thinking blocks.\n- `clear-both`: Clears both thinking blocks and tool uses.\n\n**Note**: This is an experimental feature. Context editing may cause additional cache rewrites. Enable with caution.", ""],
+	["copilot", "default", "github.copilot.config.anthropic.promptCaching.extendedTtl", "Use the extended (1 hour) prompt cache TTL on tools and system blocks for the Anthropic Messages API. Applied to Claude Opus 4.5/4.6/4.7 and Sonnet 4.5/4.6 variants; other models keep the default 5 minute TTL even when this setting is enabled.\n\n**Note**: This is an experimental feature. Only the main agent conversation is eligible — inline chat, terminal chat, notebook chat, and subagent requests are excluded.", ""],
+	["copilot", "default", "github.copilot.config.anthropic.promptCaching.extendedTtlMessages", "Also extend the 1 hour prompt cache TTL to message-level breakpoints. Requires `chat.anthropic.promptCaching.extendedTtl` to be enabled; has no effect on its own.\n\n**Note**: This is an experimental feature.", ""],
+	["copilot", "default", "github.copilot.config.anthropic.tools.websearch.allowedDomains", "List of domains to restrict web search results to (e.g., `[\"example.com\", \"docs.example.com\"]`). Domains should not include the HTTP/HTTPS scheme. Subdomains are automatically included. Cannot be used together with `#github.copilot.chat.anthropic.tools.websearch.blockedDomains#`; configuring both will cause web search requests to fail.", ""],
+	["copilot", "default", "github.copilot.config.anthropic.tools.websearch.blockedDomains", "List of domains to exclude from web search results (e.g., `[\"untrustedsource.com\"]`). Domains should not include the HTTP/HTTPS scheme. Subdomains are automatically excluded. Cannot be used together with `#github.copilot.chat.anthropic.tools.websearch.allowedDomains#`; configuring both will cause web search requests to fail.", ""],
+	["copilot", "default", "github.copilot.config.anthropic.tools.websearch.enabled", "Enable Anthropic's native web search tool for BYOK Claude models. When enabled, allows Claude to search the web for current information. \n\n**Note**: This is an experimental feature only available for BYOK Anthropic Claude models.", ""],
+	["copilot", "default", "github.copilot.config.anthropic.tools.websearch.maxUses", "Maximum number of web searches allowed per request. Valid range is 1 to 20. Prevents excessive API calls within a single interaction. If Claude exceeds this limit, the response returns an error.", ""],
+	["copilot", "default", "github.copilot.config.anthropic.tools.websearch.userLocation", "User location for personalizing web search results based on geographic context. All fields (city, region, country, timezone) are optional. Example: `{\"city\": \"San Francisco\", \"region\": \"California\", \"country\": \"US\", \"timezone\": \"America/Los_Angeles\"}`", ""],
+	["copilot", "default", "github.copilot.config.askAgent.additionalTools", "Additional tools to enable for the Ask agent, on top of built-in read-only tools. Use fully-qualified tool names (e.g., `github/issue_read`, `mcp_server/tool_name`).", ""],
+	["copilot", "default", "github.copilot.config.askAgent.model", "Override the language model used by the Ask agent. Leave empty to use the default model.", ""],
+	["copilot", "default", "github.copilot.config.autoFix", "Automatically fix diagnostics for edited files.", ""],
+	["copilot", "default", "github.copilot.config.backgroundAgent.enabled", "Enable the Copilot CLI. When disabled, the Copilot CLI will not be available in 'Continue In' context menus.", ""],
+	["copilot", "default", "github.copilot.config.backgroundAgent.enabled.deprecationMessage", "This setting is deprecated and will be removed eventually. It continues to control the availability of legacy Copilot CLI sessions in 'Continue In' menus. It does not affect regular Copilot Chat or Copilot harness (Agent Host) sessions.", ""],
+	["copilot", "default", "github.copilot.config.chat.agentDebugLog.fileLogging.enabled", "Enable agent debug logging: write chat debug events (tool calls, LLM requests, token usage, errors) to JSONL files for the debug panel and troubleshoot skill. Requires window reload to take effect.", ""],
+	["copilot", "default", "github.copilot.config.chat.agentDebugLog.fileLogging.flushIntervalMs", "How often (in milliseconds) buffered debug log entries are flushed to disk. Lower values provide more up-to-date logs at the cost of more frequent disk writes.", ""],
+	["copilot", "default", "github.copilot.config.chat.agentDebugLog.fileLogging.maxRetainedSessionLogs", "Maximum number of chat debug session log directories to retain on disk. Each chat session produces one directory. Older session logs are automatically deleted when this limit is exceeded.", ""],
+	["copilot", "default", "github.copilot.config.chat.agentDebugLog.fileLogging.maxSessionLogSizeMB", "Maximum size in megabytes for a single chat debug session log file. When the log exceeds this size, older entries are truncated to retain the most recent data. Defaults to 100 MB.", ""],
+	["copilot", "default", "github.copilot.config.chatCompletionsTokenParameter", "Controls the output token limit parameter sent to custom Chat Completions APIs. Use `max_completion_tokens` for endpoints that do not support `max_tokens`.", ""],
+	["copilot", "default", "github.copilot.config.chatCompletionsTokenParameter.maxCompletionTokens", "Send `max_completion_tokens`.", ""],
+	["copilot", "default", "github.copilot.config.chatCompletionsTokenParameter.maxTokens", "Send the legacy `max_tokens` parameter for compatibility.", ""],
+	["copilot", "default", "github.copilot.config.claudeOpus5Prompt.enabled", "Enables the updated system prompt tuned for the Claude Opus 5 model.", ""],
+	["copilot", "default", "github.copilot.config.claudeSonnet5Prompt.enabled", "Enables the updated system prompt tuned for the Claude Sonnet 5 model.", ""],
+	["copilot", "default", "github.copilot.config.cli.terminalLinks.enabled", "Enable advanced clickable file links in Copilot CLI terminals. Resolves relative paths against session state directories. Requires VS Code reload.", ""],
+	["copilot", "default", "github.copilot.config.cloudAgent.enabled", "Enable the Cloud Agent. When disabled, the Cloud Agent will not be available in 'Continue In' context menus.", ""],
+	["copilot", "default", "github.copilot.config.codeGeneration.instruction.file", "A path to a file that will be added to Copilot requests that generate code. Optionally, you can specify a language for the instruction.", ""],
+	["copilot", "default", "github.copilot.config.codeGeneration.instruction.text", "A text instruction that will be added to Copilot requests that generate code. Optionally, you can specify a language for the instruction.", ""],
+	["copilot", "default", "github.copilot.config.codeGeneration.instructions", "A set of instructions that will be added to Copilot requests that generate code.\nInstructions can come from: \n- a file in the workspace: `{ \"file\": \"fileName\" }`\n- text in natural language: `{ \"text\": \"Use underscore for field names.\" }`\n\nNote: Keep your instructions short and precise. Poor instructions can degrade Copilot's quality and performance.", ""],
+	["copilot", "default", "github.copilot.config.codeGeneration.instructions.deprecated", "Use instructions files instead. See https://aka.ms/vscode-ghcp-custom-instructions for more information.", ""],
+	["copilot", "default", "github.copilot.config.codeGeneration.useInstructionFiles", "Controls whether code instructions from `.github/copilot-instructions.md` are added to Copilot requests.\n\nNote: Keep your instructions short and precise. Poor instructions can degrade Copilot's quality and performance. [Learn more](https://aka.ms/github-copilot-custom-instructions) about customizing Copilot.", ""],
+	["copilot", "default", "github.copilot.config.codesearch.agent.enabled", "Enable code search capabilities in agent mode.", ""],
+	["copilot", "default", "github.copilot.config.codesearch.enabled", "Whether to enable agentic codesearch when using `#codebase`.", ""],
+	["copilot", "default", "github.copilot.config.commitMessageGeneration.instruction.file", "A path to a file with instructions that will be added to Copilot requests that generate commit messages.", ""],
+	["copilot", "default", "github.copilot.config.commitMessageGeneration.instruction.text", "Text instructions that will be added to Copilot requests that generate commit messages.", ""],
+	["copilot", "default", "github.copilot.config.commitMessageGeneration.instructions", "A set of instructions that will be added to Copilot requests that generate commit messages.\nInstructions can come from: \n- a file in the workspace: `{ \"file\": \"fileName\" }`\n- text in natural language: `{ \"text\": \"Use conventional commit message format.\" }`\n\nNote: Keep your instructions short and precise. Poor instructions can degrade Copilot's quality and performance.", ""],
+	["copilot", "default", "github.copilot.config.completionsFetcher", "Sets the fetcher used for the inline completions.", ""],
+	["copilot", "default", "github.copilot.config.customInstructionsInSystemMessage", "When enabled, custom instructions and mode instructions will be appended to the system message instead of a user message.", ""],
+	["copilot", "default", "github.copilot.config.debug.overrideChatEngine", "Override the chat model. This allows you to test with different models.\n\n**Note**: This is an advanced debugging setting and should not be used while self-hosting as it may lead to a different experience compared to end-users.", ""],
+	["copilot", "default", "github.copilot.config.debug.requestLogger.maxEntries", "Maximum number of entries to keep in the request logger for debugging purposes.", ""],
+	["copilot", "default", "github.copilot.config.debugTerminalCommandPatterns", "A list of commands for which the \"Debug Command\" quick fix action should be shown in the debug terminal.", ""],
+	["copilot", "default", "github.copilot.config.debugTerminalCommands", "Whether to quick fix hints in the debug terminal and the `copilot-debug` command.", ""],
+	["copilot", "default", "github.copilot.config.editRecording.enabled", "Enable edit recording for analysis.", ""],
+	["copilot", "default", "github.copilot.config.edits.enabled", "Whether to enable the Copilot Edits feature.", ""],
+	["copilot", "default", "github.copilot.config.editsNewNotebook.enabled", "Whether to enable the new notebook tool in Copilot Edits.", ""],
+	["copilot", "default", "github.copilot.config.enableAskAgent", "Enable the Ask agent for answering questions.", ""],
+	["copilot", "default", "github.copilot.config.enableCodeActions", "Controls if Copilot commands are shown as Code Actions when available", ""],
+	["copilot", "default", "github.copilot.config.enableReadFileV2", "Enable version 2 of the read file tool.", ""],
+	["copilot", "default", "github.copilot.config.enableUserPreferences", "Enable remembering user preferences in agent mode.", ""],
+	["copilot", "default", "github.copilot.config.executionSubagent.enabled", "Enable the extension-native Execution Subagent tool in Copilot Chat. The Execution Subagent is designed to run terminal commands to accomplish an execution-based task. It is powered by Google's Gemini-3-Flash model. The separate Copilot runtime implementation in Agent Host sessions is controlled by `#chat.agentHost.copilot.executionSubagent.enabled#`.", ""],
+	["copilot", "default", "github.copilot.config.executionSubagent.model", "The model to use for the Execution Subagent tool in Copilot Chat. When useAgenticProxy is enabled, defaults to 'exec-subagent-router-a'. Otherwise defaults to gemini-3-flash.", ""],
+	["copilot", "default", "github.copilot.config.executionSubagent.toolCallLimit", "Maximum number of tool calls the Execution Subagent can make during execution.", ""],
+	["copilot", "default", "github.copilot.config.executionSubagent.turnWisePrompting", "Show the Execution Subagent its remaining iterations on every turn.", ""],
+	["copilot", "default", "github.copilot.config.executionSubagent.useAgenticProxy", "Use the agentic proxy endpoint for the execution subagent.", ""],
+	["copilot", "default", "github.copilot.config.experimental.testGeneration.instruction.file", "A path to a file that will be added to Copilot requests that generate tests. Optionally, you can specify a language for the instruction.", ""],
+	["copilot", "default", "github.copilot.config.experimental.testGeneration.instruction.text", "A text instruction that will be added to Copilot requests that generate tests. Optionally, you can specify a language for the instruction.", ""],
+	["copilot", "default", "github.copilot.config.exploreAgent.enabled", "Enable the Explore (Code Research) subagent.", ""],
+	["copilot", "default", "github.copilot.config.exploreAgent.model", "Override the language model used by the Explore subagent. Defaults to a fast, small model. Leave empty to use the built-in fallback list.", ""],
+	["copilot", "default", "github.copilot.config.feedback.onChange", "Enable feedback collection on configuration changes.", ""],
+	["copilot", "default", "github.copilot.config.gemini35FlashReducedToolUsePrompt.enabled", "Enables an experimental prompt for Gemini 3.5 Flash that instructs the model to minimize tool calls to reduce token usage.", ""],
+	["copilot", "default", "github.copilot.config.gemini3GetChangedFilesTool.enabled", "Enables the Get Changed Files tool for gemini-3 models.", ""],
+	["copilot", "default", "github.copilot.config.geminiFlashPromptAdditions.enabled", "Enables experimental additional prompt guidance for Gemini Flash 3.6 and 3.7 models.", ""],
+	["copilot", "default", "github.copilot.config.getChangedFilesTool.enabled", "Enable the Get Changed Files tool in Copilot Chat. When enabled, the agent can retrieve git diffs of current changes via a dedicated tool.", ""],
+	["copilot", "default", "github.copilot.config.githubMcpServer.channel", "Select the channel for the GitHub MCP Server. When set to Insiders, enables access to experimental features that may change or be removed based on community feedback. [Learn more](https://aka.ms/vscode-gh-mcp-channel).", ""],
+	["copilot", "default", "github.copilot.config.githubMcpServer.channel.insiders", "Connect to the Insiders version of the GitHub MCP Server with experimental features.", ""],
+	["copilot", "default", "github.copilot.config.githubMcpServer.channel.stable", "Use the stable version of the GitHub MCP Server.", ""],
+	["copilot", "default", "github.copilot.config.githubMcpServer.enabled", "Enable built-in support for the GitHub MCP Server.", ""],
+	["copilot", "default", "github.copilot.config.githubMcpServer.lockdown", "Enable lockdown mode for the GitHub MCP Server. When enabled, hides public issue details created by users without push access. [Learn more](https://aka.ms/vscode-gh-mcp-lockdown).", ""],
+	["copilot", "default", "github.copilot.config.githubMcpServer.readonly", "Enable read-only mode for the GitHub MCP Server. When enabled, only read tools are available. [Learn more](https://aka.ms/vscode-gh-mcp-readonly).", ""],
+	["copilot", "default", "github.copilot.config.githubMcpServer.toolsets", "Specify toolsets to use from the GitHub MCP Server. [Learn more](https://aka.ms/vscode-gh-mcp-toolsets).", ""],
+	["copilot", "default", "github.copilot.config.gpt55GetChangedFilesTool.enabled", "Enables the Get Changed Files tool for gpt-5.5 models.", ""],
+	["copilot", "default", "github.copilot.config.gpt55ReadFileTool.enabled", "Enables the Read File tool for gpt-5.5 models.", ""],
+	["copilot", "default", "github.copilot.config.gpt56Verbosity.enabled", "Sets the response verbosity to low for gpt-5.6 models.", ""],
+	["copilot", "default", "github.copilot.config.gpt5AlternativePatch", "Enable GPT-5 alternative patch format.", ""],
+	["copilot", "default", "github.copilot.config.gpt5CodexAlternatePrompt", "Specifies an experimental alternate prompt to use for the GPT-5-Codex model.", ""],
+	["copilot", "default", "github.copilot.config.imageUpload.enabled", "Enables the use of image upload URLs in chat requests instead of raw base64 strings.", ""],
+	["copilot", "default", "github.copilot.config.implementAgent.model", "Override the language model used when starting implementation from the Plan agent's handoff. Use the format `Model Name (vendor)` (e.g., `GPT-5 (copilot)`). Leave empty to use the default model.", ""],
+	["copilot", "default", "github.copilot.config.inlineChat.enableThinking", "Controls whether thinking/reasoning is enabled for inline chat requests. When disabled, reasoning summaries are suppressed for faster responses.", ""],
+	["copilot", "default", "github.copilot.config.inlineEdits.chatSessionContextProvider.enabled", "Enable chat session context provider for next edit suggestions.", ""],
+	["copilot", "default", "github.copilot.config.inlineEdits.diagnosticsContextProvider.enabled", "Enable diagnostics context provider for next edit suggestions.", ""],
+	["copilot", "default", "github.copilot.config.inlineEdits.nextCursorPrediction.currentFileMaxTokens", "Maximum tokens for current file in next cursor prediction.", ""],
+	["copilot", "default", "github.copilot.config.inlineEdits.renameSymbolSuggestions", "Enable rename symbol suggestions in inline edits.", ""],
+	["copilot", "default", "github.copilot.config.inlineEdits.triggerOnEditorChangeAfterSeconds", "Trigger inline edits after editor has been idle for this many seconds.", ""],
+	["copilot", "default", "github.copilot.config.inlineEdits.xtabProvider.modelConfiguration", "Advanced model configuration for the next edit suggestions xtab provider. Optional `reasoningEffort` sends `reasoning_effort` and accepts `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, or `max`; supported levels depend on the model. Optional `maxCompletionTokens` is a positive integer budget for completion tokens, including reasoning tokens, and sends `max_completion_tokens` instead of `max_tokens`. When `github.copilot.chat.advanced.inlineEdits.xtabProvider.usePrediction` is true, both `useMaxTokens` and `maxCompletionTokens` are ignored and neither token limit is sent. Otherwise, setting `github.copilot.chat.advanced.inlineEdits.xtabProvider.useMaxTokens` to false suppresses both token limits. Omitting these fields preserves existing request behavior. For example: `{ \"modelName\": \"your-model\", \"includeTagsInCurrentFile\": false, \"reasoningEffort\": \"low\", \"maxCompletionTokens\": 8192 }`. The same fields are supported in the experiment-driven `modelConfigurationString` and `defaultModelConfigurationString` JSON strings.\n\n**Note**: This is an advanced setting.", ""],
+	["copilot", "default", "github.copilot.config.instantApply.shortContextLimit", "Token limit for short context instant apply.", ""],
+	["copilot", "default", "github.copilot.config.instantApply.shortContextModelName", "Model name for short context instant apply.", ""],
+	["copilot", "default", "github.copilot.config.localIndex.enabled", "Enable local session tracking. When enabled, session data is tracked locally for /chronicle commands.", ""],
+	["copilot", "default", "github.copilot.config.localWorkspaceRecording.enabled", "Enable local workspace recording for analysis.", ""],
+	["copilot", "default", "github.copilot.config.localeOverride", "Specify a locale that Copilot should respond in, e.g. `en` or `fr`. By default, Copilot will respond using VS Code's configured display language locale.", ""],
+	["copilot", "default", "github.copilot.config.modelCapabilityOverrides", "Per-model capability overrides keyed by model id, intended for evaluating preview and tenanted models against an existing model's capability profile. For each model id, declare an aliased `family` or set `thinkingInHistory` to control replay of thinking from earlier user turns for Chat Completions models. Setting `family` to a known production family (e.g. `\"claude-opus-4.7\"`) makes the model receive that family's full capability profile — Anthropic family detection, latest Opus prompt, multi-replace tools, tool search, context editing, extended cache TTL — without a code change.\n\n**Note**: This is an advanced setting for evaluation use; it is not intended for regular end-user configuration.", ""],
+	["copilot", "default", "github.copilot.config.nesFetcher", "Sets the fetcher used for the next edit suggestions.", ""],
+	["copilot", "default", "github.copilot.config.nextEditSuggestions.eagerness", "Controls how eagerly next edit suggestions are shown. Higher values show more suggestions with less delay.", ""],
+	["copilot", "default", "github.copilot.config.nextEditSuggestions.eagerness.auto", "Automatically determine the eagerness level.", ""],
+	["copilot", "default", "github.copilot.config.nextEditSuggestions.eagerness.auto.label", "Auto", ""],
+	["copilot", "default", "github.copilot.config.nextEditSuggestions.eagerness.high", "Show more suggestions with minimal delay.", ""],
+	["copilot", "default", "github.copilot.config.nextEditSuggestions.eagerness.high.label", "High", ""],
+	["copilot", "default", "github.copilot.config.nextEditSuggestions.eagerness.low", "Show fewer suggestions with longer delays.", ""],
+	["copilot", "default", "github.copilot.config.nextEditSuggestions.eagerness.low.label", "Low", ""],
+	["copilot", "default", "github.copilot.config.nextEditSuggestions.eagerness.medium", "Balanced suggestion frequency and delay.", ""],
+	["copilot", "default", "github.copilot.config.nextEditSuggestions.eagerness.medium.label", "Medium", ""],
+	["copilot", "default", "github.copilot.config.nextEditSuggestions.preferredModel", "Preferred model for next edit suggestions.", ""],
+	["copilot", "default", "github.copilot.config.notebook.alternativeFormat", "Alternative document format for notebooks.", ""],
+	["copilot", "default", "github.copilot.config.notebook.alternativeNESFormat.enabled", "Enable alternative format for Next Edit Suggestions in notebooks.", ""],
+	["copilot", "default", "github.copilot.config.notebook.enhancedNextEditSuggestions", "Controls whether to use an enhanced approach for generating next edit suggestions in notebook cells.", ""],
+	["copilot", "default", "github.copilot.config.notebook.followCellExecution", "Controls whether the currently executing cell is revealed into the viewport upon execution from Copilot.", ""],
+	["copilot", "default", "github.copilot.config.notebook.inlineEditAgent.enabled", "Enable agent-like behavior from the notebook inline chat widget.", ""],
+	["copilot", "default", "github.copilot.config.notebook.summaryExperimentEnabled", "Enable the notebook summary experiment.", ""],
+	["copilot", "default", "github.copilot.config.notebook.variableFilteringEnabled", "Enable filtering variables by cell document symbols.", ""],
+	["copilot", "default", "github.copilot.config.omitBaseAgentInstructions", "Omit base agent instructions from prompts.", ""],
+	["copilot", "default", "github.copilot.config.organizationCustomAgents.enabled", "When enabled, Copilot will load custom agents defined by your GitHub Organization.", ""],
+	["copilot", "default", "github.copilot.config.organizationInstructions.enabled", "When enabled, Copilot will load custom instructions defined by your GitHub Organization.", ""],
+	["copilot", "default", "github.copilot.config.planAgent.additionalTools", "Additional tools to enable for the Plan agent, on top of built-in tools. Use fully-qualified tool names (e.g., `github/issue_read`, `mcp_server/tool_name`).", ""],
+	["copilot", "default", "github.copilot.config.projectLabels.chat", "Add project labels in chat requests.", ""],
+	["copilot", "default", "github.copilot.config.projectLabels.expanded", "Use the expanded format for project labels in prompts.", ""],
+	["copilot", "default", "github.copilot.config.projectLabels.inline", "Add project labels in inline edit requests.", ""],
+	["copilot", "default", "github.copilot.config.promptFileContextProvider.enabled", "Enable prompt file context provider.", ""],
+	["copilot", "default", "github.copilot.config.pullRequestDescriptionGeneration.instruction.file", "A path to a file with instructions that will be added to Copilot requests that generate pull request titles and descriptions.", ""],
+	["copilot", "default", "github.copilot.config.pullRequestDescriptionGeneration.instruction.text", "Text instructions that will be added to Copilot requests that generate pull request titles and descriptions.", ""],
+	["copilot", "default", "github.copilot.config.pullRequestDescriptionGeneration.instructions", "A set of instructions that will be added to Copilot requests that generate pull request titles and descriptions.\nInstructions can come from: \n- a file in the workspace: `{ \"file\": \"fileName\" }`\n- text in natural language: `{ \"text\": \"Always include a list of key changes.\" }`\n\nNote: Keep your instructions short and precise. Poor instructions can degrade Copilot's quality and performance.", ""],
+	["copilot", "default", "github.copilot.config.rateLimitAutoSwitchToAuto", "Automatically switch to the Auto model and retry when you hit a per-model rate limit.", ""],
+	["copilot", "default", "github.copilot.config.recordVideoSkill.enabled", "Make the `/record-video` skill available to Copilot CLI sessions. It records short WebM demo videos of web pages and web-based apps with Playwright, for example in the Integrated Browser. Start a new session after changing this setting.", ""],
+	["copilot", "default", "github.copilot.config.renameSuggestions.triggerAutomatically", "Controls whether Copilot generates suggestions for renaming", ""],
+	["copilot", "default", "github.copilot.config.responsesApi.promptCacheBreakpoint.enabled", "Enables explicit prompt caching for supported OpenAI models using the Responses API. Agent requests retain up to 20 conversation breakpoints in addition to two prefix anchors for system instructions and global context.\n\n**Note**: For bring-your-own-key models, explicit prompt caching is only used when this setting is explicitly enabled, because some gateways do not forward the cache breakpoint markers.", ""],
+	["copilot", "default", "github.copilot.config.responsesApi.promptCacheKey.enabled", "Enables prompt cache key being set for the Responses API.", ""],
+	["copilot", "default", "github.copilot.config.responsesApiContextManagement.enabled", "Enables context management for the Responses API. Requires `#github.copilot.chat.useResponsesApi#`.", ""],
+	["copilot", "default", "github.copilot.config.review.intent", "Enable intent detection for code review.", ""],
+	["copilot", "default", "github.copilot.config.reviewAgent.enabled", "Enables the code review agent.", ""],
+	["copilot", "default", "github.copilot.config.reviewSelection.enabled", "Enables code review on current selection.", ""],
+	["copilot", "default", "github.copilot.config.reviewSelection.instruction.file", "A path to a file that will be added to Copilot requests that provide code review for the current selection. Optionally, you can specify a language for the instruction.", ""],
+	["copilot", "default", "github.copilot.config.reviewSelection.instruction.text", "A text instruction that will be added to Copilot requests that provide code review for the current selection. Optionally, you can specify a language for the instruction.", ""],
+	["copilot", "default", "github.copilot.config.reviewSelection.instructions", "A set of instructions that will be added to Copilot requests that provide code review for the current selection.\nInstructions can come from: \n- a file in the workspace: `{ \"file\": \"fileName\" }`\n- text in natural language: `{ \"text\": \"Use underscore for field names.\" }`\n\nNote: Keep your instructions short and precise. Poor instructions can degrade Copilot's effectiveness.", ""],
+	["copilot", "default", "github.copilot.config.scopeSelection", "Whether to prompt the user to select a specific symbol scope if the user uses `/explain` and the active editor has no selection.", ""],
+	["copilot", "default", "github.copilot.config.searchSubagent.enabled", "Enable the search subagent tool for iterative code exploration in the workspace.", ""],
+	["copilot", "default", "github.copilot.config.searchSubagent.model", "Model to use for the search subagent. When useAgenticProxy is enabled, defaults to 'vscode-agentic-search-router-a'. Otherwise defaults to the main agent model.", ""],
+	["copilot", "default", "github.copilot.config.searchSubagent.subagentSemanticSearchEnabled", "Enable the semantic search tool for the search subagent.", ""],
+	["copilot", "default", "github.copilot.config.searchSubagent.thoroughnessEnabled", "Enable the thoroughness parameter on the search subagent tool. When enabled, the caller can pass 'normal' or 'deep' to adjust the number of allowed tool-call turns (1× or 2× the base toolCallLimit respectively).", ""],
+	["copilot", "default", "github.copilot.config.searchSubagent.toolCallLimit", "Maximum number of tool calls the search subagent can make during exploration.", ""],
+	["copilot", "default", "github.copilot.config.searchSubagent.useAgenticProxy", "Use the agentic proxy for the search subagent tool.", ""],
+	["copilot", "default", "github.copilot.config.sessionSearch.cloudSync.enabled", "Enable cloud sync for session data. When enabled, session data is synced to your Copilot account for cross-device access.", ""],
+	["copilot", "default", "github.copilot.config.sessionSearch.cloudSync.excludeRepositories", "Repository patterns to exclude from cloud sync. Use exact `owner/repo` names or glob patterns like `my-org/*`. Sessions from matching repos will only be stored locally.", ""],
+	["copilot", "default", "github.copilot.config.sessionSearch.enabled", "Enable session search and /chronicle commands. This is a team-internal setting.", ""],
+	["copilot", "default", "github.copilot.config.sessionSearch.localIndex.enabled", "Enable local session tracking. When enabled, Copilot tracks session data locally for /chronicle commands.", ""],
+	["copilot", "default", "github.copilot.config.setupTests.enabled", "Enables the `/setupTests` intent and prompting in `/tests` generation.", ""],
+	["copilot", "default", "github.copilot.config.skill.enabled", "Enable the skill tool in Copilot Chat. When enabled, skills are invoked via a dedicated skill tool instead of readFile.", ""],
+	["copilot", "default", "github.copilot.config.summarizeAgentConversationHistory.enabled", "Whether to auto-compact agent conversation history once the context window is filled.", ""],
+	["copilot", "default", "github.copilot.config.summarizeAgentConversationHistoryThreshold", "Threshold at which agent conversation history is compacted. Specify either a ratio of the model's context window (a value greater than `0` and at most `1`, e.g. `0.8` to compact at 80%) or an absolute token count (a value of `100` or greater, e.g. `60000`). Leave unset to use the model's full context window.", ""],
+	["copilot", "default", "github.copilot.config.switchAgent.enabled", "Allow agent to switch to the Plan agent for research, exploration, and planning tasks.", ""],
+	["copilot", "default", "github.copilot.config.terminalChatLocation", "Controls where chat queries from the terminal should be opened.", ""],
+	["copilot", "default", "github.copilot.config.terminalChatLocation.chatView", "Open the chat view.", ""],
+	["copilot", "default", "github.copilot.config.terminalChatLocation.quickChat", "Open quick chat.", ""],
+	["copilot", "default", "github.copilot.config.terminalChatLocation.terminal", "Open terminal inline chat", ""],
+	["copilot", "default", "github.copilot.config.testGeneration.instructions", "A set of instructions that will be added to Copilot requests that generate tests.\nInstructions can come from: \n- a file in the workspace: `{ \"file\": \"fileName\" }`\n- text in natural language: `{ \"text\": \"Use underscore for field names.\" }`\n\nNote: Keep your instructions short and precise. Poor instructions can degrade Copilot's quality and performance.", ""],
+	["copilot", "default", "github.copilot.config.testGeneration.instructions.deprecated", "Use instructions files instead. See https://aka.ms/vscode-ghcp-custom-instructions for more information.", ""],
+	["copilot", "default", "github.copilot.config.thinkingInHistory", "Whether the Chat Completions model accepts thinking replayed from earlier user turns. Enabled by default for Kimi K3 and newer. Enable only for models that support preserved thinking.", ""],
+	["copilot", "default", "github.copilot.config.tools.defaultToolsGrouped", "Group default tools in prompts.", ""],
+	["copilot", "default", "github.copilot.config.tools.viewImage.enabled", "Enable the view image tool, which allows the agent to view image files such as png, jpg, jpeg, gif, and webp.", ""],
+	["copilot", "default", "github.copilot.config.updated53CodexPrompt.enabled", "Enables the updated prompt for gpt-5.3-codex model.", ""],
+	["copilot", "default", "github.copilot.config.useMessagesApi", "Use the Messages API instead of the Chat Completions API when supported.", ""],
+	["copilot", "default", "github.copilot.config.useResponsesApi", "Use the Responses API instead of the Chat Completions API when supported. Enables reasoning and reasoning summaries.\n\n**Note**: This is an experimental feature that is not yet activated for all users.\n\n**Important**: For Custom Endpoint models, the API type is independent of this setting and is determined per-model via the `apiType` property, or inferred from the `url` path when omitted.", ""],
+	["copilot", "default", "github.copilot.config.useResponsesApiTruncation", "Use Responses API for truncation.", ""],
+	["copilot", "default", "github.copilot.config.virtualTools.threshold", "This setting defines the tool count over which virtual tools should be used. Virtual tools group similar sets of tools together and they allow the model to activate them on-demand. Certain tool groups will optimistically be pre-activated. We are actively developing this feature and you experience degraded tool calling once the threshold is hit.\n\nMay be set to `0` to disable virtual tools.", ""],
+	["copilot", "default", "github.copilot.config.workspace.codeSearchExternalIngest.enabled", "Enable external ingest for semantic codebase search in this workspace. This setting can be used to enable/disable external ingest, but your Copilot Enterprise or Copilot subscription policies ultimately control availability. [Learn more about external ingest policies](https://aka.ms/vscode-external-ingest-policy).", ""],
+	["copilot", "default", "github.copilot.config.workspace.enableCodeSearch", "Enable code search in workspace context.", ""],
+	["copilot", "default", "github.copilot.config.workspace.maxLocalIndexSize", "Maximum size of the local workspace index.", ""],
+	["copilot", "default", "github.copilot.config.workspace.preferredEmbeddingsModel", "Preferred embeddings model for semantic search.", ""],
+	["copilot", "default", "github.copilot.devcontainer.generateDevContainerConfig", "Generate Dev Container Configuration", ""],
+	["copilot", "default", "github.copilot.git.generateCommitMessage", "Generate Commit Message", ""],
+	["copilot", "default", "github.copilot.git.resolveMergeConflicts", "Resolve Conflicts with AI", ""],
+	["copilot", "default", "github.copilot.icon", "GitHub Copilot icon", ""],
+	["copilot", "default", "github.copilot.nextEditSuggestions.allowWhitespaceOnlyChanges", "Whether to allow whitespace-only changes be proposed by next edit suggestions (NES).", ""],
+	["copilot", "default", "github.copilot.nextEditSuggestions.enabled", "Whether to enable next edit suggestions (NES).\n\nNES can propose a next edit based on your recent changes. [Learn more](https://aka.ms/vscode-nes) about next edit suggestions.", ""],
+	["copilot", "default", "github.copilot.nextEditSuggestions.extendedRange", "Whether to allow next edit suggestions (NES) to modify code farther away from the cursor position.", ""],
+	["copilot", "default", "github.copilot.nextEditSuggestions.fixes", "Whether to offer fixes for diagnostics via next edit suggestions (NES).", ""],
+	["copilot", "default", "github.copilot.resetAutomaticCommandExecutionPrompt", "Reset Automatic Command Execution Prompt", ""],
+	["copilot", "default", "github.copilot.session.providerDescription.cloud", "Delegate tasks to the GitHub Copilot coding agent. The agent iterates via chat and works asynchronously in the cloud to implement changes and pull requests as needed.", ""],
+	["copilot", "default", "github.copilot.submenu.copilot.label", "Copilot", ""],
+	["copilot", "default", "github.copilot.submenu.reviewComment.applyAndNext.label", "Apply and Go to Next", ""],
+	["copilot", "default", "github.copilot.submenu.reviewComment.discard.label", "Discard", ""],
+	["copilot", "default", "github.copilot.submenu.reviewComment.discardAndNext.label", "Discard and Go to Next", ""],
+	["copilot", "default", "github.copilot.tools.createAndRunTask.description", "Create and run a task in the workspace", ""],
+	["copilot", "default", "github.copilot.tools.createAndRunTask.name", "Create and Run Task", ""],
+	["copilot", "default", "github.copilot.tools.createAndRunTask.userDescription", "Create and run a task in the workspace", ""],
+	["copilot", "default", "github.copilot.tools.githubRepo.name", "Semantic Search GitHub Repository", ""],
+	["copilot", "default", "github.copilot.tools.githubRepo.userDescription", "Semantic Search a GitHub repository for relevant source code snippets. You can specify a repository using `owner/repo`", ""],
+	["copilot", "default", "github.copilot.tools.githubTextSearch.name", "GitHub Text Search", ""],
+	["copilot", "default", "github.copilot.tools.githubTextSearch.userDescription", "Text search a GitHub repository or organization for files containing specific keywords or code patterns.", ""],
+	["copilot", "default", "github.copilot.tools.openEmptyFolder.name", "Open an empty folder as VS Code workspace", ""],
+	["copilot", "default", "github.copilot.viewsWelcome.chatDisabled", "GitHub Copilot Chat is currently disabled for your account by an organization administrator. Contact an organization administrator to enable chat.\n\n[Learn More](https://docs.github.com/en/copilot/managing-copilot/managing-github-copilot-in-your-organization/managing-github-copilot-features-in-your-organization/managing-policies-for-copilot-in-your-organization)", "{Locked='['}\n{Locked='](https://docs.github.com/en/copilot/managing-copilot/managing-github-copilot-in-your-organization/managing-github-copilot-features-in-your-organization/managing-policies-for-copilot-in-your-organization)'}"],
+	["copilot", "default", "github.copilot.viewsWelcome.contactSupport", "There seems to be a problem with your account. Please contact GitHub support.\n\n[Contact Support](https://support.github.com/?editor=vscode)", "{Locked='['}\n{Locked='](https://support.github.com/?editor=vscode)'}"],
+	["copilot", "default", "github.copilot.viewsWelcome.debug", "Debug using a [terminal command](command:github.copilot.chat.startCopilotDebugCommand) or in an [interactive chat](command:workbench.action.chat.open?%7B%22query%22%3A%22%40vscode%20%2FstartDebugging%20%22%2C%22isPartialQuery%22%3Atrue%7D).", "{Locked='['}\n{Locked='](command:github.copilot.chat.startCopilotDebugCommand)'}\n{Locked='](command:workbench.action.chat.open?%7B%22query%22%3A%22%40vscode%20%2FstartDebugging%20%22%2C%22isPartialQuery%22%3Atrue%7D)'}"],
+	["copilot", "default", "github.copilot.viewsWelcome.enterprise", "Contact your GitHub organization administrator to enable Copilot.", ""],
+	["copilot", "default", "github.copilot.viewsWelcome.gitHubLoginFailed", "GitHub login failed. Please sign in to your GitHub account to use Copilot.\n\n[Sign In](command:workbench.action.chat.triggerSetupForceSignIn)\n\nSee also [Copilot log](command:github.copilot.debug.showOutputChannel.internal) and [run diagnostics](command:github.copilot.debug.collectDiagnostics.internal).", "{Locked='['}\n{Locked='](command:workbench.action.chat.triggerSetupForceSignIn)'}\n{Locked='](command:github.copilot.debug.showOutputChannel.internal)'}\n{Locked='](command:github.copilot.debug.collectDiagnostics.internal)'}"],
+	["copilot", "default", "github.copilot.viewsWelcome.individual.expired", "Your Copilot subscription has expired.\n\n[Review Copilot Settings](https://github.com/settings/copilot?editor=vscode)", ""],
+	["copilot", "default", "github.copilot.viewsWelcome.invalidToken", "Your GitHub token is invalid. Please sign in again to refresh your authentication.\n\n[Sign In](command:workbench.action.chat.triggerSetupForceSignIn)\n\nSee also [Copilot log](command:github.copilot.debug.showOutputChannel.internal) and [run diagnostics](command:github.copilot.debug.collectDiagnostics.internal).", "{Locked='['}\n{Locked='](command:workbench.action.chat.triggerSetupForceSignIn)'}\n{Locked='](command:github.copilot.debug.showOutputChannel.internal)'}\n{Locked='](command:github.copilot.debug.collectDiagnostics.internal)'}"],
+	["copilot", "default", "github.copilot.viewsWelcome.offline", "GitHub Copilot servers could not be reached. Please check your internet connection and try again.\n\n[Retry Connection](command:github.copilot.refreshToken)\n\nSee also [Copilot log](command:github.copilot.debug.showOutputChannel.internal) and [run diagnostics](command:github.copilot.debug.collectDiagnostics.internal).", "{Locked='['}\n{Locked='](command:github.copilot.refreshToken)'}\n{Locked='](command:github.copilot.debug.showOutputChannel.internal)'}\n{Locked='](command:github.copilot.debug.collectDiagnostics.internal)'}"],
+	["copilot", "default", "github.copilot.viewsWelcome.rateLimited", "Your account has exceeded GitHub's API rate limit. Please wait a few minutes and try again.\n\n[Retry](command:github.copilot.refreshToken)\n\nSee also [Copilot log](command:github.copilot.debug.showOutputChannel.internal) and [run diagnostics](command:github.copilot.debug.collectDiagnostics.internal).", "{Locked='['}\n{Locked='](command:github.copilot.refreshToken)'}\n{Locked='](command:github.copilot.debug.showOutputChannel.internal)'}\n{Locked='](command:github.copilot.debug.collectDiagnostics.internal)'}"],
+	["copilot", "default", "github.copilot.viewsWelcome.switchToReleaseChannel", "The Pre-Release version of the GitHub Copilot Chat extension is not currently supported in the stable version of VS Code. Please switch to the release version for GitHub Copilot Chat or try VS Code Insiders.\n\n[Switch to Release Version and Reload](command:runCommands?%7B%22commands%22%3A%5B%7B%22command%22%3A%22workbench.extensions.action.switchToRelease%22%2C%22args%22%3A%5B%22GitHub.copilot-chat%22%5D%7D%2C%22workbench.action.reloadWindow%22%5D%7D)\n\n[Switch to VS Code Insiders](https://aka.ms/vscode-insiders)", "{Locked='['}\n{Locked='](command:runCommands?%7B%22commands%22%3A%5B%7B%22command%22%3A%22workbench.extensions.action.switchToRelease%22%2C%22args%22%3A%5B%22GitHub.copilot-chat%22%5D%7D%2C%22workbench.action.reloadWindow%22%5D%7D)'}\n{Locked='](https://aka.ms/vscode-insiders)'}"],
+	["copilot", "default", "github.copilot.walkthrough.description", "Your AI pair programmer to write code faster and smarter", ""],
+	["copilot", "default", "github.copilot.walkthrough.edits.description", "Use **Copilot Edits** to select files you want to work with and describe changes you want to make. Copilot applies them directly to your files.\n[Edit with Copilot](command:workbench.action.chat.open?%7B%22mode%22%3A%22edit%22%7D)", ""],
+	["copilot", "default", "github.copilot.walkthrough.edits.media.altText", "The video shows the user dragging and dropping files into the Copilot Edits input box located in the secondary sidebar. Copilot then updates the file according to the user’s request", ""],
+	["copilot", "default", "github.copilot.walkthrough.edits.title", "Make changes using natural language", ""],
+	["copilot", "default", "github.copilot.walkthrough.firstSuggest.description", "As you type in the editor, Copilot suggests code to help you complete what you started.", ""],
+	["copilot", "default", "github.copilot.walkthrough.firstSuggest.media.altText", "The video shows different Copilot inline suggestions, where Copilot suggests code to help the user complete their code", ""],
+	["copilot", "default", "github.copilot.walkthrough.firstSuggest.title", "AI-suggested inline suggestions", ""],
+	["copilot", "default", "github.copilot.walkthrough.inlineChatMac.description", "Sometimes, it's easier to describe the code you want to write directly within a file.\nPlace your cursor or make a selection and use **``Cmd+I``** to open **Inline Chat**.", ""],
+	["copilot", "default", "github.copilot.walkthrough.inlineChatMac.media.altText", "The video shows the user invoking the inline chat widget and asking Copilot to make a change in the file using natural language. Copilot then makes the requested change", ""],
+	["copilot", "default", "github.copilot.walkthrough.inlineChatMac.title", "Use natural language in your files", ""],
+	["copilot", "default", "github.copilot.walkthrough.inlineChatNotMac.description", "Sometimes, it's easier to describe the code you want to write directly within a file.\nPlace your cursor or make a selection and use **``Ctrl+I``** to open **Inline Chat**.", ""],
+	["copilot", "default", "github.copilot.walkthrough.inlineChatNotMac.media.altText", "Inline Chat view in the editor. The video shows the user invoking the inline chat widget and asking Copilot to make a change in the file using natural language. Copilot then makes the requested change", ""],
+	["copilot", "default", "github.copilot.walkthrough.inlineChatNotMac.title", "Use natural language in your files", ""],
+	["copilot", "default", "github.copilot.walkthrough.panelChat.description", "Ask Copilot programming questions or get help with your code using **@workspace**.\n Type **@** to see all available chat participants that you can chat with directly, each with their own expertise.\n[Chat with Copilot](command:workbench.action.chat.open?%7B%22mode%22%3A%22ask%22%7D)", ""],
+	["copilot", "default", "github.copilot.walkthrough.panelChat.media.altText", "The user invokes @workspace in the Chat panel in the secondary sidebar to understand the code base. Copilot retrieves the relevant information and provides a response with links to the files", ""],
+	["copilot", "default", "github.copilot.walkthrough.panelChat.title", "Chat about your code", ""],
+	["copilot", "default", "github.copilot.walkthrough.setup.noAction.description", "You can use Copilot to generate code across multiple files, fix errors, ask questions about your code and much more using natural language.\n We now offer [Copilot for free](https://github.com/features/copilot/plans) with your GitHub account.", ""],
+	["copilot", "default", "github.copilot.walkthrough.setup.signIn.description", "You can use Copilot to generate code across multiple files, fix errors, ask questions about your code and much more using natural language.\n We now offer [Copilot for free](https://github.com/features/copilot/plans) with your GitHub account.\n\n[Use Copilot for Free](command:workbench.action.chat.triggerSetupForceSignIn)", ""],
+	["copilot", "default", "github.copilot.walkthrough.setup.signIn.title", "Sign in to use Copilot for free", ""],
+	["copilot", "default", "github.copilot.walkthrough.setup.signUp.description", "You can use Copilot to generate code across multiple files, fix errors, ask questions about your code and much more using natural language.\n We now offer [Copilot for free](https://github.com/features/copilot/plans) with your GitHub account.\n\n[Use Copilot for Free](command:workbench.action.chat.triggerSetupForceSignIn)", ""],
+	["copilot", "default", "github.copilot.walkthrough.setup.signUp.title", "Get started with Copilot for free", ""],
+	["copilot", "default", "github.copilot.walkthrough.signIn.description", "To get started with Copilot, sign in with your GitHub account.\nMake sure you're using the correct GitHub account. You can also sign in later using the account menu.\n\n[Sign In](command:workbench.action.chat.triggerSetupForceSignIn)", ""],
+	["copilot", "default", "github.copilot.walkthrough.signIn.media.altText", "Sign in to GitHub via this walkthrough or VS Code's account menu", ""],
+	["copilot", "default", "github.copilot.walkthrough.signIn.title", "Sign in with GitHub", ""],
+	["copilot", "default", "github.copilot.walkthrough.sparkle.description", "Copilot enhances your coding experience with AI-powered smart actions throughout the VS Code interface.\nLook for $(sparkle) icons, such as in the [Source Control view](command:workbench.view.scm), where Copilot generates commit messages and PR descriptions based on code changes.\n\n[Discover Tips and Tricks](https://code.visualstudio.com/docs/copilot/copilot-vscode-features)", ""],
+	["copilot", "default", "github.copilot.walkthrough.sparkle.media.altText", "The video shows the sparkle icon in the source control input box being clicked, triggering GitHub Copilot to generate a commit message automatically", ""],
+	["copilot", "default", "github.copilot.walkthrough.sparkle.title", "Look out for smart actions", ""],
+	["copilot", "default", "github.copilot.walkthrough.title", "GitHub Copilot", ""],
+	["cpp", "default", "description", "Provides snippets, syntax highlighting, bracket matching and folding in C/C++ files.", ""],
+	["cpp", "default", "displayName", "C/C++ Language Basics", ""],
+	["csharp", "default", "description", "Provides snippets, syntax highlighting, bracket matching and folding in C# files.", ""],
+	["csharp", "default", "displayName", "C# Language Basics", ""],
+	["css", "default", "description", "Provides syntax highlighting and bracket matching for CSS, LESS and SCSS files.", ""],
+	["css", "default", "displayName", "CSS Language Basics", ""],
+	["css-language-features", "default", "css.colorDecorators.enable.deprecationMessage", "The setting `css.colorDecorators.enable` has been deprecated in favor of `editor.colorDecorators`.", ""],
+	["css-language-features", "default", "css.completion.completePropertyWithSemicolon.desc", "Insert semicolon at end of line when completing CSS properties.", ""],
+	["css-language-features", "default", "css.completion.triggerPropertyValueCompletion.desc", "By default, VS Code triggers property value completion after selecting a CSS property. Use this setting to disable this behavior.", ""],
+	["css-language-features", "default", "css.customData.desc", "A list of relative file paths pointing to JSON files following the [custom data format](https://github.com/microsoft/vscode-css-languageservice/blob/master/docs/customData.md).\n\nVS Code loads custom data on startup to enhance its CSS support for CSS custom properties (variables), at-rules, pseudo-classes, and pseudo-elements you specify in the JSON files.\n\nThe file paths are relative to workspace and only workspace folder settings are considered.", ""],
+	["css-language-features", "default", "css.format.braceStyle.desc", "Put braces on the same line as rules (`collapse`) or put braces on own line (`expand`).", ""],
+	["css-language-features", "default", "css.format.enable.desc", "Enable/disable default CSS formatter.", ""],
+	["css-language-features", "default", "css.format.maxPreserveNewLines.desc", "Maximum number of line breaks to be preserved in one chunk, when `#css.format.preserveNewLines#` is enabled.", ""],
+	["css-language-features", "default", "css.format.newlineBetweenRules.desc", "Separate rulesets by a blank line.", ""],
+	["css-language-features", "default", "css.format.newlineBetweenSelectors.desc", "Separate selectors with a new line.", ""],
+	["css-language-features", "default", "css.format.preserveNewLines.desc", "Whether existing line breaks before rules and declarations should be preserved.", ""],
+	["css-language-features", "default", "css.format.spaceAroundSelectorSeparator.desc", "Ensure a space character around selector separators `>`, `+`, `~` (e.g. `a > b`).", ""],
+	["css-language-features", "default", "css.hover.documentation", "Show property and value documentation in CSS hovers.", ""],
+	["css-language-features", "default", "css.hover.references", "Show references to MDN in CSS hovers.", ""],
+	["css-language-features", "default", "css.lint.argumentsInColorFunction.desc", "Invalid number of parameters.", ""],
+	["css-language-features", "default", "css.lint.boxModel.desc", "Do not use `width` or `height` when using `padding` or `border`.", ""],
+	["css-language-features", "default", "css.lint.compatibleVendorPrefixes.desc", "When using a vendor-specific prefix make sure to also include all other vendor-specific properties.", ""],
+	["css-language-features", "default", "css.lint.duplicateProperties.desc", "Do not use duplicate style definitions.", ""],
+	["css-language-features", "default", "css.lint.emptyRules.desc", "Do not use empty rulesets.", ""],
+	["css-language-features", "default", "css.lint.float.desc", "Avoid using `float`. Floats lead to fragile CSS that is easy to break if one aspect of the layout changes.", ""],
+	["css-language-features", "default", "css.lint.fontFaceProperties.desc", "`@font-face` rule must define `src` and `font-family` properties.", ""],
+	["css-language-features", "default", "css.lint.hexColorLength.desc", "Hex colors must consist of 3, 4, 6 or 8 hex numbers.", ""],
+	["css-language-features", "default", "css.lint.idSelector.desc", "Selectors should not contain IDs because these rules are too tightly coupled with the HTML.", ""],
+	["css-language-features", "default", "css.lint.ieHack.desc", "IE hacks are only necessary when supporting IE7 and older.", ""],
+	["css-language-features", "default", "css.lint.importStatement.desc", "Import statements do not load in parallel.", ""],
+	["css-language-features", "default", "css.lint.important.desc", "Avoid using `!important`. It is an indication that the specificity of the entire CSS has gotten out of control and needs to be refactored.", ""],
+	["css-language-features", "default", "css.lint.propertyIgnoredDueToDisplay.desc", "Property is ignored due to the display. E.g. with `display: inline`, the `width`, `height`, `margin-top`, `margin-bottom`, and `float` properties have no effect.", ""],
+	["css-language-features", "default", "css.lint.universalSelector.desc", "The universal selector (`*`) is known to be slow.", ""],
+	["css-language-features", "default", "css.lint.unknownAtRules.desc", "Unknown at-rule.", ""],
+	["css-language-features", "default", "css.lint.unknownProperties.desc", "Unknown property.", ""],
+	["css-language-features", "default", "css.lint.unknownVendorSpecificProperties.desc", "Unknown vendor specific property.", ""],
+	["css-language-features", "default", "css.lint.validProperties.desc", "A list of properties that are not validated against the `unknownProperties` rule.", ""],
+	["css-language-features", "default", "css.lint.vendorPrefix.desc", "When using a vendor-specific prefix, also include the standard property.", ""],
+	["css-language-features", "default", "css.lint.zeroUnits.desc", "No unit for zero needed.", ""],
+	["css-language-features", "default", "css.title", "CSS", ""],
+	["css-language-features", "default", "css.trace.server.desc", "Traces the communication between VS Code and the CSS language server.", ""],
+	["css-language-features", "default", "css.validate.desc", "Enables or disables all validations.", ""],
+	["css-language-features", "default", "css.validate.title", "Controls CSS validation and problem severities.", ""],
+	["css-language-features", "default", "description", "Provides rich language support for CSS, LESS and SCSS files.", ""],
+	["css-language-features", "default", "displayName", "CSS Language Features", ""],
+	["css-language-features", "default", "less.colorDecorators.enable.deprecationMessage", "The setting `less.colorDecorators.enable` has been deprecated in favor of `editor.colorDecorators`.", ""],
+	["css-language-features", "default", "less.completion.completePropertyWithSemicolon.desc", "Insert semicolon at end of line when completing CSS properties.", ""],
+	["css-language-features", "default", "less.completion.triggerPropertyValueCompletion.desc", "By default, VS Code triggers property value completion after selecting a CSS property. Use this setting to disable this behavior.", ""],
+	["css-language-features", "default", "less.format.braceStyle.desc", "Put braces on the same line as rules (`collapse`) or put braces on own line (`expand`).", ""],
+	["css-language-features", "default", "less.format.enable.desc", "Enable/disable default LESS formatter.", ""],
+	["css-language-features", "default", "less.format.maxPreserveNewLines.desc", "Maximum number of line breaks to be preserved in one chunk, when `#less.format.preserveNewLines#` is enabled.", ""],
+	["css-language-features", "default", "less.format.newlineBetweenRules.desc", "Separate rulesets by a blank line.", ""],
+	["css-language-features", "default", "less.format.newlineBetweenSelectors.desc", "Separate selectors with a new line.", ""],
+	["css-language-features", "default", "less.format.preserveNewLines.desc", "Whether existing line breaks before rules and declarations should be preserved.", ""],
+	["css-language-features", "default", "less.format.spaceAroundSelectorSeparator.desc", "Ensure a space character around selector separators `>`, `+`, `~` (e.g. `a > b`).", ""],
+	["css-language-features", "default", "less.hover.documentation", "Show property and value documentation in LESS hovers.", ""],
+	["css-language-features", "default", "less.hover.references", "Show references to MDN in LESS hovers.", ""],
+	["css-language-features", "default", "less.lint.argumentsInColorFunction.desc", "Invalid number of parameters.", ""],
+	["css-language-features", "default", "less.lint.boxModel.desc", "Do not use `width` or `height` when using `padding` or `border`.", ""],
+	["css-language-features", "default", "less.lint.compatibleVendorPrefixes.desc", "When using a vendor-specific prefix make sure to also include all other vendor-specific properties.", ""],
+	["css-language-features", "default", "less.lint.duplicateProperties.desc", "Do not use duplicate style definitions.", ""],
+	["css-language-features", "default", "less.lint.emptyRules.desc", "Do not use empty rulesets.", ""],
+	["css-language-features", "default", "less.lint.float.desc", "Avoid using `float`. Floats lead to fragile CSS that is easy to break if one aspect of the layout changes.", ""],
+	["css-language-features", "default", "less.lint.fontFaceProperties.desc", "`@font-face` rule must define `src` and `font-family` properties.", ""],
+	["css-language-features", "default", "less.lint.hexColorLength.desc", "Hex colors must consist of 3, 4, 6 or 8 hex numbers.", ""],
+	["css-language-features", "default", "less.lint.idSelector.desc", "Selectors should not contain IDs because these rules are too tightly coupled with the HTML.", ""],
+	["css-language-features", "default", "less.lint.ieHack.desc", "IE hacks are only necessary when supporting IE7 and older.", ""],
+	["css-language-features", "default", "less.lint.importStatement.desc", "Import statements do not load in parallel.", ""],
+	["css-language-features", "default", "less.lint.important.desc", "Avoid using `!important`. It is an indication that the specificity of the entire CSS has gotten out of control and needs to be refactored.", ""],
+	["css-language-features", "default", "less.lint.propertyIgnoredDueToDisplay.desc", "Property is ignored due to the display. E.g. with `display: inline`, the `width`, `height`, `margin-top`, `margin-bottom`, and `float` properties have no effect.", ""],
+	["css-language-features", "default", "less.lint.universalSelector.desc", "The universal selector (`*`) is known to be slow.", ""],
+	["css-language-features", "default", "less.lint.unknownAtRules.desc", "Unknown at-rule.", ""],
+	["css-language-features", "default", "less.lint.unknownProperties.desc", "Unknown property.", ""],
+	["css-language-features", "default", "less.lint.unknownVendorSpecificProperties.desc", "Unknown vendor specific property.", ""],
+	["css-language-features", "default", "less.lint.validProperties.desc", "A list of properties that are not validated against the `unknownProperties` rule.", ""],
+	["css-language-features", "default", "less.lint.vendorPrefix.desc", "When using a vendor-specific prefix, also include the standard property.", ""],
+	["css-language-features", "default", "less.lint.zeroUnits.desc", "No unit for zero needed.", ""],
+	["css-language-features", "default", "less.title", "LESS", ""],
+	["css-language-features", "default", "less.validate.desc", "Enables or disables all validations.", ""],
+	["css-language-features", "default", "less.validate.title", "Controls LESS validation and problem severities.", ""],
+	["css-language-features", "default", "scss.colorDecorators.enable.deprecationMessage", "The setting `scss.colorDecorators.enable` has been deprecated in favor of `editor.colorDecorators`.", ""],
+	["css-language-features", "default", "scss.completion.completePropertyWithSemicolon.desc", "Insert semicolon at end of line when completing CSS properties.", ""],
+	["css-language-features", "default", "scss.completion.triggerPropertyValueCompletion.desc", "By default, VS Code triggers property value completion after selecting a CSS property. Use this setting to disable this behavior.", ""],
+	["css-language-features", "default", "scss.format.braceStyle.desc", "Put braces on the same line as rules (`collapse`) or put braces on own line (`expand`).", ""],
+	["css-language-features", "default", "scss.format.enable.desc", "Enable/disable default SCSS formatter.", ""],
+	["css-language-features", "default", "scss.format.maxPreserveNewLines.desc", "Maximum number of line breaks to be preserved in one chunk, when `#scss.format.preserveNewLines#` is enabled.", ""],
+	["css-language-features", "default", "scss.format.newlineBetweenRules.desc", "Separate rulesets by a blank line.", ""],
+	["css-language-features", "default", "scss.format.newlineBetweenSelectors.desc", "Separate selectors with a new line.", ""],
+	["css-language-features", "default", "scss.format.preserveNewLines.desc", "Whether existing line breaks before rules and declarations should be preserved.", ""],
+	["css-language-features", "default", "scss.format.spaceAroundSelectorSeparator.desc", "Ensure a space character around selector separators `>`, `+`, `~` (e.g. `a > b`).", ""],
+	["css-language-features", "default", "scss.hover.documentation", "Show property and value documentation in SCSS hovers.", ""],
+	["css-language-features", "default", "scss.hover.references", "Show references to MDN in SCSS hovers.", ""],
+	["css-language-features", "default", "scss.lint.argumentsInColorFunction.desc", "Invalid number of parameters.", ""],
+	["css-language-features", "default", "scss.lint.boxModel.desc", "Do not use `width` or `height` when using `padding` or `border`.", ""],
+	["css-language-features", "default", "scss.lint.compatibleVendorPrefixes.desc", "When using a vendor-specific prefix make sure to also include all other vendor-specific properties.", ""],
+	["css-language-features", "default", "scss.lint.duplicateProperties.desc", "Do not use duplicate style definitions.", ""],
+	["css-language-features", "default", "scss.lint.emptyRules.desc", "Do not use empty rulesets.", ""],
+	["css-language-features", "default", "scss.lint.float.desc", "Avoid using `float`. Floats lead to fragile CSS that is easy to break if one aspect of the layout changes.", ""],
+	["css-language-features", "default", "scss.lint.fontFaceProperties.desc", "`@font-face` rule must define `src` and `font-family` properties.", ""],
+	["css-language-features", "default", "scss.lint.hexColorLength.desc", "Hex colors must consist of 3, 4, 6 or 8 hex numbers.", ""],
+	["css-language-features", "default", "scss.lint.idSelector.desc", "Selectors should not contain IDs because these rules are too tightly coupled with the HTML.", ""],
+	["css-language-features", "default", "scss.lint.ieHack.desc", "IE hacks are only necessary when supporting IE7 and older.", ""],
+	["css-language-features", "default", "scss.lint.importStatement.desc", "Import statements do not load in parallel.", ""],
+	["css-language-features", "default", "scss.lint.important.desc", "Avoid using `!important`. It is an indication that the specificity of the entire CSS has gotten out of control and needs to be refactored.", ""],
+	["css-language-features", "default", "scss.lint.propertyIgnoredDueToDisplay.desc", "Property is ignored due to the display. E.g. with `display: inline`, the `width`, `height`, `margin-top`, `margin-bottom`, and `float` properties have no effect.", ""],
+	["css-language-features", "default", "scss.lint.universalSelector.desc", "The universal selector (`*`) is known to be slow.", ""],
+	["css-language-features", "default", "scss.lint.unknownAtRules.desc", "Unknown at-rule.", ""],
+	["css-language-features", "default", "scss.lint.unknownProperties.desc", "Unknown property.", ""],
+	["css-language-features", "default", "scss.lint.unknownVendorSpecificProperties.desc", "Unknown vendor specific property.", ""],
+	["css-language-features", "default", "scss.lint.validProperties.desc", "A list of properties that are not validated against the `unknownProperties` rule.", ""],
+	["css-language-features", "default", "scss.lint.vendorPrefix.desc", "When using a vendor-specific prefix, also include the standard property.", ""],
+	["css-language-features", "default", "scss.lint.zeroUnits.desc", "No unit for zero needed.", ""],
+	["css-language-features", "default", "scss.title", "SCSS (Sass)", ""],
+	["css-language-features", "default", "scss.validate.desc", "Enables or disables all validations.", ""],
+	["css-language-features", "default", "scss.validate.title", "Controls SCSS validation and problem severities.", ""],
+	["dart", "default", "description", "Provides syntax highlighting & bracket matching in Dart files.", ""],
+	["dart", "default", "displayName", "Dart Language Basics", ""],
+	["debug-auto-launch", "default", "description", "Helper for auto-attach feature when node-debug extensions are not active.", ""],
+	["debug-auto-launch", "default", "displayName", "Node Debug Auto-attach", ""],
+	["debug-auto-launch", "default", "toggle.auto.attach", "Toggle Auto Attach", ""],
+	["debug-server-ready", "default", "debug.server.ready.action.debugWithChrome.description", "Start debugging with the 'Debugger for Chrome'.", ""],
+	["debug-server-ready", "default", "debug.server.ready.action.description", "What to do with the URI when the server is ready.", ""],
+	["debug-server-ready", "default", "debug.server.ready.action.openExternally.description", "Open URI externally with the default application.", ""],
+	["debug-server-ready", "default", "debug.server.ready.action.openIntegratedBrowser.description", "Open URI in the integrated browser.", ""],
+	["debug-server-ready", "default", "debug.server.ready.action.startDebugging.description", "Run another launch configuration.", ""],
+	["debug-server-ready", "default", "debug.server.ready.debugConfig.description", "The debug configuration to run.", ""],
+	["debug-server-ready", "default", "debug.server.ready.debugConfigName.description", "Name of the launch configuration to run.", ""],
+	["debug-server-ready", "default", "debug.server.ready.killOnServerStop.description", "Stop the child session when the parent session stopped.", ""],
+	["debug-server-ready", "default", "debug.server.ready.pattern.description", "Server is ready if this pattern appears on the debug console. The first capture group must include a URI or a port number.", ""],
+	["debug-server-ready", "default", "debug.server.ready.serverReadyAction.description", "Act upon a URI when a server program under debugging is ready (indicated by sending output of the form 'listening on port 3000' or 'Now listening on: https://localhost:5001' to the debug console.)", ""],
+	["debug-server-ready", "default", "debug.server.ready.uriFormat.description", "A format string used when constructing the URI from a port number. The first '%s' is substituted with the port number.", ""],
+	["debug-server-ready", "default", "debug.server.ready.webRoot.description", "Value passed to the debug configuration for the 'Debugger for Chrome'.", ""],
+	["debug-server-ready", "default", "description", "Open URI in browser if server under debugging is ready.", ""],
+	["debug-server-ready", "default", "displayName", "Server Ready Action", ""],
+	["diff", "default", "description", "Provides syntax highlighting & bracket matching in Diff files.", ""],
+	["diff", "default", "displayName", "Diff Language Basics", ""],
+	["docker", "default", "description", "Provides syntax highlighting and bracket matching in Docker files.", ""],
+	["docker", "default", "displayName", "Docker Language Basics", ""],
+	["dotenv", "default", "description", "Provides syntax highlighting and bracket matching in dotenv files.", ""],
+	["dotenv", "default", "displayName", "Dotenv Language Basics", ""],
+	["emmet", "default", "command.balanceIn", "Balance (inward)", ""],
+	["emmet", "default", "command.balanceOut", "Balance (outward)", ""],
+	["emmet", "default", "command.decrementNumberByOne", "Decrement by 1", ""],
+	["emmet", "default", "command.decrementNumberByOneTenth", "Decrement by 0.1", ""],
+	["emmet", "default", "command.decrementNumberByTen", "Decrement by 10", ""],
+	["emmet", "default", "command.evaluateMathExpression", "Evaluate Math Expression", ""],
+	["emmet", "default", "command.incrementNumberByOne", "Increment by 1", ""],
+	["emmet", "default", "command.incrementNumberByOneTenth", "Increment by 0.1", ""],
+	["emmet", "default", "command.incrementNumberByTen", "Increment by 10", ""],
+	["emmet", "default", "command.matchTag", "Go to Matching Pair", ""],
+	["emmet", "default", "command.mergeLines", "Merge Lines", ""],
+	["emmet", "default", "command.nextEditPoint", "Go to Next Edit Point", ""],
+	["emmet", "default", "command.prevEditPoint", "Go to Previous Edit Point", ""],
+	["emmet", "default", "command.reflectCSSValue", "Reflect CSS Value", ""],
+	["emmet", "default", "command.removeTag", "Remove Tag", ""],
+	["emmet", "default", "command.selectNextItem", "Select Next Item", ""],
+	["emmet", "default", "command.selectPrevItem", "Select Previous Item", ""],
+	["emmet", "default", "command.showEmmetCommands", "Show Emmet Commands", ""],
+	["emmet", "default", "command.splitJoinTag", "Split/Join Tag", ""],
+	["emmet", "default", "command.toggleComment", "Toggle Comment", ""],
+	["emmet", "default", "command.updateImageSize", "Update Image Size", ""],
+	["emmet", "default", "command.updateTag", "Update Tag", ""],
+	["emmet", "default", "command.wrapWithAbbreviation", "Wrap with Abbreviation", ""],
+	["emmet", "default", "description", "Emmet support for VS Code", ""],
+	["emmet", "default", "emmetExclude", "An array of languages where Emmet abbreviations should not be expanded.", ""],
+	["emmet", "default", "emmetExtensionsPath", "An array of paths, where each path can contain Emmet syntaxProfiles and/or snippet files.\nIn case of conflicts, the profiles/snippets of later paths will override those of earlier paths.\nSee https://code.visualstudio.com/docs/editor/emmet for more information and an example snippet file.", ""],
+	["emmet", "default", "emmetExtensionsPathItem", "A path containing Emmet syntaxProfiles and/or snippets.", ""],
+	["emmet", "default", "emmetIncludeLanguages", "Enable Emmet abbreviations in languages that are not supported by default. Add a mapping here between the language and Emmet supported language.\n For example: `{\"vue-html\": \"html\", \"javascript\": \"javascriptreact\"}`", ""],
+	["emmet", "default", "emmetOptimizeStylesheetParsing", "When set to `false`, the whole file is parsed to determine if current position is valid for expanding Emmet abbreviations. When set to `true`, only the content around the current position in CSS/SCSS/Less files is parsed.", ""],
+	["emmet", "default", "emmetPreferences", "Preferences used to modify behavior of some actions and resolvers of Emmet.", ""],
+	["emmet", "default", "emmetPreferencesAllowCompactBoolean", "If `true`, compact notation of boolean attributes are produced.", ""],
+	["emmet", "default", "emmetPreferencesBemElementSeparator", "Element separator used for classes when using the BEM filter.", ""],
+	["emmet", "default", "emmetPreferencesBemModifierSeparator", "Modifier separator used for classes when using the BEM filter.", ""],
+	["emmet", "default", "emmetPreferencesCssAfter", "Symbol to be placed at the end of CSS property when expanding CSS abbreviations.", ""],
+	["emmet", "default", "emmetPreferencesCssBetween", "Symbol to be placed at the between CSS property and value when expanding CSS abbreviations.", ""],
+	["emmet", "default", "emmetPreferencesCssColorShort", "If `true`, color values like `#f` will be expanded to `#fff` instead of `#ffffff`.", ""],
+	["emmet", "default", "emmetPreferencesCssFuzzySearchMinScore", "The minimum score (from 0 to 1) that fuzzy-matched abbreviation should achieve. Lower values may produce many false-positive matches, higher values may reduce possible matches.", ""],
+	["emmet", "default", "emmetPreferencesCssMozProperties", "Comma separated CSS properties that get the `moz` vendor prefix when used in Emmet abbreviation that starts with `-`. Set to empty string to always avoid the `moz` prefix.", ""],
+	["emmet", "default", "emmetPreferencesCssMsProperties", "Comma separated CSS properties that get the `ms` vendor prefix when used in Emmet abbreviation that starts with `-`. Set to empty string to always avoid the `ms` prefix.", ""],
+	["emmet", "default", "emmetPreferencesCssOProperties", "Comma separated CSS properties that get the `o` vendor prefix when used in Emmet abbreviation that starts with `-`. Set to empty string to always avoid the `o` prefix.", ""],
+	["emmet", "default", "emmetPreferencesCssWebkitProperties", "Comma separated CSS properties that get the `webkit` vendor prefix when used in Emmet abbreviation that starts with `-`. Set to empty string to always avoid the `webkit` prefix.", ""],
+	["emmet", "default", "emmetPreferencesFilterCommentAfter", "A definition of comment that should be placed after matched element when comment filter is applied.", ""],
+	["emmet", "default", "emmetPreferencesFilterCommentBefore", "A definition of comment that should be placed before matched element when comment filter is applied.", ""],
+	["emmet", "default", "emmetPreferencesFilterCommentTrigger", "A comma-separated list of attribute names that should exist in the abbreviation for the comment filter to be applied.", ""],
+	["emmet", "default", "emmetPreferencesFloatUnit", "Default unit for float values.", ""],
+	["emmet", "default", "emmetPreferencesFormatForceIndentTags", "An array of tag names that should always get inner indentation.", ""],
+	["emmet", "default", "emmetPreferencesFormatNoIndentTags", "An array of tag names that should never get inner indentation.", ""],
+	["emmet", "default", "emmetPreferencesIntUnit", "Default unit for integer values.", ""],
+	["emmet", "default", "emmetPreferencesOutputInlineBreak", "The number of sibling inline elements needed for line breaks to be placed between those elements. If `0`, inline elements are always expanded onto a single line.", ""],
+	["emmet", "default", "emmetPreferencesOutputReverseAttributes", "If `true`, reverses attribute merging directions when resolving snippets.", ""],
+	["emmet", "default", "emmetPreferencesOutputSelfClosingStyle", "Style of self-closing tags: html (`<br>`), xml (`<br/>`) or xhtml (`<br />`).", ""],
+	["emmet", "default", "emmetPreferencesSassAfter", "Symbol to be placed at the end of CSS property when expanding CSS abbreviations in Sass files.", ""],
+	["emmet", "default", "emmetPreferencesSassBetween", "Symbol to be placed at the between CSS property and value when expanding CSS abbreviations in Sass files.", ""],
+	["emmet", "default", "emmetPreferencesStylusAfter", "Symbol to be placed at the end of CSS property when expanding CSS abbreviations in Stylus files.", ""],
+	["emmet", "default", "emmetPreferencesStylusBetween", "Symbol to be placed at the between CSS property and value when expanding CSS abbreviations in Stylus files.", ""],
+	["emmet", "default", "emmetShowAbbreviationSuggestions", "Shows possible Emmet abbreviations as suggestions. Not applicable in stylesheets or when emmet.showExpandedAbbreviation is set to `\"never\"`.", ""],
+	["emmet", "default", "emmetShowExpandedAbbreviation", "Shows expanded Emmet abbreviations as suggestions.\nThe option `\"inMarkupAndStylesheetFilesOnly\"` applies to html, haml, jade, slim, xml, xsl, css, scss, sass, less and stylus.\nThe option `\"always\"` applies to all parts of the file regardless of markup/css.", ""],
+	["emmet", "default", "emmetShowSuggestionsAsSnippets", "If `true`, then Emmet suggestions will show up as snippets allowing you to order them as per `#editor.snippetSuggestions#` setting.", ""],
+	["emmet", "default", "emmetSyntaxProfiles", "Define profile for specified syntax or use your own profile with specific rules.", ""],
+	["emmet", "default", "emmetTriggerExpansionOnTab", "When enabled, Emmet abbreviations are expanded when pressing TAB, even when completions do not show up. When disabled, completions that show up can still be accepted by pressing TAB.", ""],
+	["emmet", "default", "emmetUseInlineCompletions", "If `true`, Emmet will use inline completions to suggest expansions. To prevent the non-inline completion item provider from showing up as often while this setting is `true`, turn `#editor.quickSuggestions#` to `inline` or `off` for the `other` item.", ""],
+	["emmet", "default", "emmetVariables", "Variables to be used in Emmet snippets.", ""],
+	["extension-editing", "default", "description", "Provides linting capabilities for authoring extensions.", ""],
+	["extension-editing", "default", "displayName", "Extension Authoring", ""],
+	["fsharp", "default", "description", "Provides snippets, syntax highlighting, bracket matching and folding in F# files.", ""],
+	["fsharp", "default", "displayName", "F# Language Basics", ""],
+	["git", "default", "colors.added", "Color for added resources.", ""],
+	["git", "default", "colors.blameEditorDecoration", "Color for the blame editor decoration.", ""],
+	["git", "default", "colors.conflict", "Color for resources with conflicts.", ""],
+	["git", "default", "colors.deleted", "Color for deleted resources.", ""],
+	["git", "default", "colors.ignored", "Color for ignored resources.", ""],
+	["git", "default", "colors.incomingAdded", "Color for added incoming resource.", ""],
+	["git", "default", "colors.incomingDeleted", "Color for deleted incoming resource.", ""],
+	["git", "default", "colors.incomingModified", "Color for modified incoming resource.", ""],
+	["git", "default", "colors.incomingRenamed", "Color for renamed incoming resource.", ""],
+	["git", "default", "colors.modified", "Color for modified resources.", ""],
+	["git", "default", "colors.renamed", "Color for renamed or copied resources.", ""],
+	["git", "default", "colors.stageDeleted", "Color for deleted resources which have been staged.", ""],
+	["git", "default", "colors.stageModified", "Color for modified resources which have been staged.", ""],
+	["git", "default", "colors.submodule", "Color for submodule resources.", ""],
+	["git", "default", "colors.untracked", "Color for untracked resources.", ""],
+	["git", "default", "command.addRemote", "Add Remote...", ""],
+	["git", "default", "command.api.getRemoteSources", "Get Remote Sources", ""],
+	["git", "default", "command.api.getRepositories", "Get Repositories", ""],
+	["git", "default", "command.api.getRepositoryState", "Get Repository State", ""],
+	["git", "default", "command.artifactCopyBranchName", "Copy Branch Name", ""],
+	["git", "default", "command.artifactCopyCommitHash", "Copy Commit Hash", ""],
+	["git", "default", "command.artifactCopyStashName", "Copy Stash Name", ""],
+	["git", "default", "command.artifactCopyTagName", "Copy Tag Name", ""],
+	["git", "default", "command.artifactCopyWorktreePath", "Copy Worktree Path", ""],
+	["git", "default", "command.blameToggleEditorDecoration", "Toggle Git Blame Editor Decoration", ""],
+	["git", "default", "command.blameToggleStatusBarItem", "Toggle Git Blame Status Bar Item", ""],
+	["git", "default", "command.branch", "Create Branch...", ""],
+	["git", "default", "command.branchFrom", "Create Branch From...", ""],
+	["git", "default", "command.checkout", "Checkout to...", ""],
+	["git", "default", "command.checkoutDetached", "Checkout to (Detached)...", ""],
+	["git", "default", "command.cherryPick", "Cherry Pick...", ""],
+	["git", "default", "command.cherryPickAbort", "Abort Cherry Pick", ""],
+	["git", "default", "command.clean", "Discard Changes", ""],
+	["git", "default", "command.cleanAll", "Discard All Changes", ""],
+	["git", "default", "command.cleanAllTracked", "Discard All Tracked Changes", ""],
+	["git", "default", "command.cleanAllUntracked", "Discard All Untracked Changes", ""],
+	["git", "default", "command.clone", "Clone", ""],
+	["git", "default", "command.cloneRecursive", "Clone (Recursive)", ""],
+	["git", "default", "command.close", "Close Repository", ""],
+	["git", "default", "command.closeAllDiffEditors", "Close All Diff Editors", ""],
+	["git", "default", "command.closeAllUnmodifiedEditors", "Close All Unmodified Editors", ""],
+	["git", "default", "command.closeOtherRepositories", "Close Other Repositories", ""],
+	["git", "default", "command.commit", "Commit", ""],
+	["git", "default", "command.commitAll", "Commit All", ""],
+	["git", "default", "command.commitAllAmend", "Commit All (Amend)", ""],
+	["git", "default", "command.commitAllAmendNoVerify", "Commit All (Amend, No Verify)", ""],
+	["git", "default", "command.commitAllNoVerify", "Commit All (No Verify)", ""],
+	["git", "default", "command.commitAllSigned", "Commit All (Signed Off)", ""],
+	["git", "default", "command.commitAllSignedNoVerify", "Commit All (Signed Off, No Verify)", ""],
+	["git", "default", "command.commitAmend", "Commit (Amend)", ""],
+	["git", "default", "command.commitAmendNoVerify", "Commit (Amend, No Verify)", ""],
+	["git", "default", "command.commitEmpty", "Commit Empty", ""],
+	["git", "default", "command.commitEmptyNoVerify", "Commit Empty (No Verify)", ""],
+	["git", "default", "command.commitMessageAccept", "Commit", ""],
+	["git", "default", "command.commitMessageDiscard", "Cancel", ""],
+	["git", "default", "command.commitNoVerify", "Commit (No Verify)", ""],
+	["git", "default", "command.commitSigned", "Commit (Signed Off)", ""],
+	["git", "default", "command.commitSignedNoVerify", "Commit (Signed Off, No Verify)", ""],
+	["git", "default", "command.commitStaged", "Commit Staged", ""],
+	["git", "default", "command.commitStagedAmend", "Commit Staged (Amend)", ""],
+	["git", "default", "command.commitStagedAmendNoVerify", "Commit Staged (Amend, No Verify)", ""],
+	["git", "default", "command.commitStagedNoVerify", "Commit Staged (No Verify)", ""],
+	["git", "default", "command.commitStagedSigned", "Commit Staged (Signed Off)", ""],
+	["git", "default", "command.commitStagedSignedNoVerify", "Commit Staged (Signed Off, No Verify)", ""],
+	["git", "default", "command.compareWithWorkspace", "Compare with Workspace", ""],
+	["git", "default", "command.continueInLocalClone", "Clone Repository Locally and Open on Desktop...", ""],
+	["git", "default", "command.continueInLocalClone.qualifiedName", "Continue Working in New Local Clone", ""],
+	["git", "default", "command.createFrom", "Create from...", ""],
+	["git", "default", "command.createTag", "Create Tag...", ""],
+	["git", "default", "command.createWorktree", "Create Worktree...", ""],
+	["git", "default", "command.delete", "Delete", ""],
+	["git", "default", "command.deleteBranch", "Delete Branch...", ""],
+	["git", "default", "command.deleteRef", "Delete", ""],
+	["git", "default", "command.deleteRemoteBranch", "Delete Remote Branch...", ""],
+	["git", "default", "command.deleteRemoteTag", "Delete Remote Tag...", ""],
+	["git", "default", "command.deleteTag", "Delete Tag...", ""],
+	["git", "default", "command.deleteWorktree", "Delete Worktree...", ""],
+	["git", "default", "command.deleteWorktree2", "Delete Worktree", ""],
+	["git", "default", "command.fetch", "Fetch", ""],
+	["git", "default", "command.fetchAll", "Fetch From All Remotes", ""],
+	["git", "default", "command.fetchPrune", "Fetch (Prune)", ""],
+	["git", "default", "command.git.acceptMerge", "Complete Merge", ""],
+	["git", "default", "command.git.openMergeEditor", "Resolve in Merge Editor", ""],
+	["git", "default", "command.git.runGitMerge", "Compute Conflicts With Git", ""],
+	["git", "default", "command.git.runGitMergeDiff3", "Compute Conflicts With Git (Diff3)", ""],
+	["git", "default", "command.graphCheckout", "Checkout", ""],
+	["git", "default", "command.graphCheckoutDetached", "Checkout (Detached)", ""],
+	["git", "default", "command.graphCherryPick", "Cherry Pick", ""],
+	["git", "default", "command.graphCompareRef", "Compare with...", ""],
+	["git", "default", "command.graphCompareWithMergeBase", "Compare with Merge Base", ""],
+	["git", "default", "command.graphCompareWithRemote", "Compare with Remote", ""],
+	["git", "default", "command.graphDeleteBranch", "Delete Branch", ""],
+	["git", "default", "command.graphDeleteTag", "Delete Tag", ""],
+	["git", "default", "command.ignore", "Add to .gitignore", ""],
+	["git", "default", "command.init", "Initialize Repository", ""],
+	["git", "default", "command.manageUnsafeRepositories", "Manage Unsafe Repositories", ""],
+	["git", "default", "command.merge", "Merge...", ""],
+	["git", "default", "command.merge2", "Merge", ""],
+	["git", "default", "command.mergeAbort", "Abort Merge", ""],
+	["git", "default", "command.migrateWorktreeChanges", "Migrate Worktree Changes...", ""],
+	["git", "default", "command.openAllChanges", "Open All Changes", ""],
+	["git", "default", "command.openChange", "Open Changes", ""],
+	["git", "default", "command.openFile", "Open File", ""],
+	["git", "default", "command.openHEADFile", "Open File (HEAD)", ""],
+	["git", "default", "command.openRepositoriesInParentFolders", "Open Repositories In Parent Folders", ""],
+	["git", "default", "command.openRepository", "Open Repository", ""],
+	["git", "default", "command.openWorktree", "Open Worktree in Current Window", ""],
+	["git", "default", "command.openWorktreeInNewWindow", "Open Worktree in New Window", ""],
+	["git", "default", "command.publish", "Publish Branch...", ""],
+	["git", "default", "command.pull", "Pull", ""],
+	["git", "default", "command.pullFrom", "Pull from...", ""],
+	["git", "default", "command.pullRebase", "Pull (Rebase)", ""],
+	["git", "default", "command.push", "Push", ""],
+	["git", "default", "command.pushFollowTags", "Push (Follow Tags)", ""],
+	["git", "default", "command.pushFollowTagsForce", "Push (Follow Tags, Force)", ""],
+	["git", "default", "command.pushForce", "Push (Force)", ""],
+	["git", "default", "command.pushTags", "Push Tags", ""],
+	["git", "default", "command.pushTo", "Push to...", ""],
+	["git", "default", "command.pushToForce", "Push to... (Force)", ""],
+	["git", "default", "command.rebase", "Rebase Branch...", ""],
+	["git", "default", "command.rebase2", "Rebase", ""],
+	["git", "default", "command.rebaseAbort", "Abort Rebase", ""],
+	["git", "default", "command.refresh", "Refresh", ""],
+	["git", "default", "command.removeRemote", "Remove Remote", ""],
+	["git", "default", "command.rename", "Rename", ""],
+	["git", "default", "command.renameBranch", "Rename Branch...", ""],
+	["git", "default", "command.reopenClosedRepositories", "Reopen Closed Repositories...", ""],
+	["git", "default", "command.restoreCommitTemplate", "Restore Commit Template", ""],
+	["git", "default", "command.revealFileInOS.linux", "Open Containing Folder", ""],
+	["git", "default", "command.revealFileInOS.mac", "Reveal in Finder", ""],
+	["git", "default", "command.revealFileInOS.windows", "Reveal in File Explorer", ""],
+	["git", "default", "command.revealInExplorer", "Reveal in Explorer View", ""],
+	["git", "default", "command.revertChange", "Revert Change", ""],
+	["git", "default", "command.revertSelectedRanges", "Revert Selected Ranges", ""],
+	["git", "default", "command.showOutput", "Show Git Output", ""],
+	["git", "default", "command.stage", "Stage Changes", ""],
+	["git", "default", "command.stageAll", "Stage All Changes", ""],
+	["git", "default", "command.stageAllMerge", "Stage All Merge Changes", ""],
+	["git", "default", "command.stageAllTracked", "Stage All Tracked Changes", ""],
+	["git", "default", "command.stageAllUntracked", "Stage All Untracked Changes", ""],
+	["git", "default", "command.stageBlock", "Stage Block", ""],
+	["git", "default", "command.stageChange", "Stage Change", ""],
+	["git", "default", "command.stageSelectedRanges", "Stage Selected Ranges", ""],
+	["git", "default", "command.stageSelection", "Stage Selection", ""],
+	["git", "default", "command.stash", "Stash", ""],
+	["git", "default", "command.stashApply", "Apply Stash...", ""],
+	["git", "default", "command.stashApplyEditor", "Apply Stash", ""],
+	["git", "default", "command.stashApplyLatest", "Apply Latest Stash", ""],
+	["git", "default", "command.stashDrop", "Drop Stash...", ""],
+	["git", "default", "command.stashDropAll", "Drop All Stashes...", ""],
+	["git", "default", "command.stashDropEditor", "Drop Stash", ""],
+	["git", "default", "command.stashIncludeUntracked", "Stash (Include Untracked)", ""],
+	["git", "default", "command.stashPop", "Pop Stash...", ""],
+	["git", "default", "command.stashPopEditor", "Pop Stash", ""],
+	["git", "default", "command.stashPopLatest", "Pop Latest Stash", ""],
+	["git", "default", "command.stashStaged", "Stash Staged", ""],
+	["git", "default", "command.stashView", "View Stash...", ""],
+	["git", "default", "command.stashView2", "View Stash", ""],
+	["git", "default", "command.sync", "Sync", ""],
+	["git", "default", "command.syncRebase", "Sync (Rebase)", ""],
+	["git", "default", "command.timelineCompareWithSelected", "Compare with Selected", ""],
+	["git", "default", "command.timelineCopyCommitId", "Copy Commit Hash", ""],
+	["git", "default", "command.timelineCopyCommitMessage", "Copy Commit Message", ""],
+	["git", "default", "command.timelineOpenDiff", "Open Changes", ""],
+	["git", "default", "command.timelineSelectForCompare", "Select for Compare", ""],
+	["git", "default", "command.undoCommit", "Undo Last Commit", ""],
+	["git", "default", "command.unstage", "Unstage Changes", ""],
+	["git", "default", "command.unstageAll", "Unstage All Changes", ""],
+	["git", "default", "command.unstageChange", "Unstage Change", ""],
+	["git", "default", "command.unstageSelectedRanges", "Unstage Selected Ranges", ""],
+	["git", "default", "command.viewChanges", "Open Changes", ""],
+	["git", "default", "command.viewCommit", "Open Commit", ""],
+	["git", "default", "command.viewStagedChanges", "Open Staged Changes", ""],
+	["git", "default", "command.viewUntrackedChanges", "Open Untracked Changes", ""],
+	["git", "default", "config.addAICoAuthor", "Controls whether a 'Co-authored-by' trailer is automatically added to the commit message when AI-generated code is included in the commit.", ""],
+	["git", "default", "config.addAICoAuthor.all", "Add the AI co-author trailer when any AI-generated code is included, such as inline completions, chat, or agent edits.", ""],
+	["git", "default", "config.addAICoAuthor.chatAndAgent", "Add the AI co-author trailer when code from chat or agent edits is included.", ""],
+	["git", "default", "config.addAICoAuthor.off", "Never add the AI co-author trailer.", ""],
+	["git", "default", "config.allowForcePush", "Controls whether force push (with or without lease) is enabled.", ""],
+	["git", "default", "config.allowNoVerifyCommit", "Controls whether commits without running pre-commit and commit-msg hooks are allowed.", ""],
+	["git", "default", "config.alwaysShowStagedChangesResourceGroup", "Always show the Staged Changes resource group.", ""],
+	["git", "default", "config.alwaysSignOff", "Controls the signoff flag for all commits.", ""],
+	["git", "default", "config.autoRepositoryDetection", "Configures when repositories should be automatically detected.", ""],
+	["git", "default", "config.autoRepositoryDetection.false", "Disable automatic repository scanning.", ""],
+	["git", "default", "config.autoRepositoryDetection.openEditors", "Scan for parent folders of open files.", ""],
+	["git", "default", "config.autoRepositoryDetection.subFolders", "Scan for subfolders of the currently opened folder.", ""],
+	["git", "default", "config.autoRepositoryDetection.true", "Scan for both subfolders of the current opened folder and parent folders of open files.", ""],
+	["git", "default", "config.autoStash", "Stash any changes before pulling and restore them after successful pull.", ""],
+	["git", "default", "config.autofetch", "When set to true, commits will automatically be fetched from the default remote of the current Git repository. Setting to `all` will fetch from all remotes.", ""],
+	["git", "default", "config.autofetchPeriod", "Duration in seconds between each automatic git fetch, when `#git.autofetch#` is enabled.", ""],
+	["git", "default", "config.autorefresh", "Whether auto refreshing is enabled.", ""],
+	["git", "default", "config.blameEditorDecoration.disableHover", "Controls whether to disable the blame information editor decoration hover.", ""],
+	["git", "default", "config.blameEditorDecoration.enabled", "Controls whether to show blame information in the editor using editor decorations.", ""],
+	["git", "default", "config.blameEditorDecoration.template", "Template for the blame information editor decoration. Supported variables:\n\n* `hash`: Commit hash\n\n* `hashShort`: First N characters of the commit hash according to `#git.commitShortHashLength#`\n\n* `subject`: First line of the commit message\n\n* `authorName`: Author name\n\n* `authorEmail`: Author email\n\n* `authorDate`: Author date\n\n* `authorDateAgo`: Time difference between now and the author date\n\n* `committerDate`: Committer date\n\n* `committerDateAgo`: Time difference between now and the committer date\n\n", ""],
+	["git", "default", "config.blameIgnoreWhitespace", "Controls whether to ignore whitespace changes when computing blame information.", ""],
+	["git", "default", "config.blameStatusBarItem.enabled", "Controls whether to show blame information in the status bar.", ""],
+	["git", "default", "config.blameStatusBarItem.template", "Template for the blame information status bar item. Supported variables:\n\n* `hash`: Commit hash\n\n* `hashShort`: First N characters of the commit hash according to `#git.commitShortHashLength#`\n\n* `subject`: First line of the commit message\n\n* `authorName`: Author name\n\n* `authorEmail`: Author email\n\n* `authorDate`: Author date\n\n* `authorDateAgo`: Time difference between now and the author date\n\n* `committerDate`: Committer date\n\n* `committerDateAgo`: Time difference between now and the committer date\n\n", ""],
+	["git", "default", "config.branchPrefix", "Prefix used when creating a new branch.", ""],
+	["git", "default", "config.branchProtection", "List of protected branches. By default, a prompt is shown before changes are committed to a protected branch. The prompt can be controlled using the `#git.branchProtectionPrompt#`  setting.", ""],
+	["git", "default", "config.branchProtectionPrompt", "Controls whether a prompt is being shown before changes are committed to a protected branch.", ""],
+	["git", "default", "config.branchProtectionPrompt.alwaysCommit", "Always commit changes to the protected branch.", ""],
+	["git", "default", "config.branchProtectionPrompt.alwaysCommitToNewBranch", "Always commit changes to a new branch.", ""],
+	["git", "default", "config.branchProtectionPrompt.alwaysPrompt", "Always prompt before changes are committed to a protected branch.", ""],
+	["git", "default", "config.branchRandomNameDictionary", "List of dictionaries used for the randomly generated branch name. Each value represents the dictionary used to generate the segment of the branch name. Supported dictionaries: `adjectives`, `animals`, `colors` and `numbers`.", ""],
+	["git", "default", "config.branchRandomNameDictionary.adjectives", "A random adjective", ""],
+	["git", "default", "config.branchRandomNameDictionary.animals", "A random animal name", ""],
+	["git", "default", "config.branchRandomNameDictionary.colors", "A random color name", ""],
+	["git", "default", "config.branchRandomNameDictionary.numbers", "A random number between 100 and 999", ""],
+	["git", "default", "config.branchRandomNameEnable", "Controls whether a random name is generated when creating a new branch.", ""],
+	["git", "default", "config.branchSortOrder", "Controls the sort order for branches.", ""],
+	["git", "default", "config.branchValidationRegex", "A regular expression to validate new branch names.", ""],
+	["git", "default", "config.branchWhitespaceChar", "The character to replace whitespace in new branch names, and to separate segments of a randomly generated branch name.", ""],
+	["git", "default", "config.checkoutType", "Controls what type of Git refs are listed when running `Checkout to...`.", ""],
+	["git", "default", "config.checkoutType.local", "Local branches", ""],
+	["git", "default", "config.checkoutType.remote", "Remote branches", ""],
+	["git", "default", "config.checkoutType.tags", "Tags", ""],
+	["git", "default", "config.closeDiffOnOperation", "Controls whether the diff editor should be automatically closed when changes are stashed, committed, discarded, staged, or unstaged.", ""],
+	["git", "default", "config.commandsToLog", "List of git commands (ex: commit, push) that would have their `stdout` logged to the [git output](command:git.showOutput). If the git command has a client-side hook configured, the client-side hook's `stdout` will also be logged to the [git output](command:git.showOutput).", "{Locked='](command:git.showOutput'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"],
+	["git", "default", "config.commitShortHashLength", "Controls the length of the commit short hash.", ""],
+	["git", "default", "config.confirmCommittedDelete", "Confirm before deleting committed files with Git.", ""],
+	["git", "default", "config.confirmEmptyCommits", "Always confirm the creation of empty commits for the 'Git: Commit Empty' command.", ""],
+	["git", "default", "config.confirmForcePush", "Controls whether to ask for confirmation before force-pushing.", ""],
+	["git", "default", "config.confirmNoVerifyCommit", "Controls whether to ask for confirmation before committing without verification.", ""],
+	["git", "default", "config.confirmSync", "Confirm before synchronizing Git repositories.", ""],
+	["git", "default", "config.countBadge", "Controls the Git count badge.", ""],
+	["git", "default", "config.countBadge.all", "Count all changes.", ""],
+	["git", "default", "config.countBadge.off", "Turn off counter.", ""],
+	["git", "default", "config.countBadge.tracked", "Count only tracked changes.", ""],
+	["git", "default", "config.decorations.enabled", "Controls whether Git contributes colors and badges to the Explorer and the Open Editors view.", ""],
+	["git", "default", "config.defaultBranchName", "The name of the default branch (example: main, trunk, development) when initializing a new Git repository. When set to empty, the default branch name configured in Git will be used. **Note:** Requires Git version `2.28.0` or later.", ""],
+	["git", "default", "config.defaultCloneDirectory", "The default location to clone a Git repository. Also used as the root folder for repositories cloned by remote clients when this machine is shared as a GitHub environment, unless chat.agentHost.defaultCloneDirectory is set. Remote clones are placed in <root>/<owner>/<repository>.", ""],
+	["git", "default", "config.detectSubmodules", "Controls whether to automatically detect Git submodules.", ""],
+	["git", "default", "config.detectSubmodulesLimit", "Controls the limit of Git submodules detected.", ""],
+	["git", "default", "config.detectWorktrees", "Controls whether to automatically detect Git worktrees.", ""],
+	["git", "default", "config.detectWorktreesLimit", "Controls the limit of Git worktrees detected.", ""],
+	["git", "default", "config.diagnosticsCommitHook.enabled", "Controls whether to check for unresolved diagnostics before committing.", ""],
+	["git", "default", "config.diagnosticsCommitHook.sources", "Controls which diagnostics to check before committing. For **Item**, use the exact source name shown in the Problems view, not a file extension or glob pattern. Use `*` for all sources. For **Value**, select the minimum severity or `none` to ignore the source. For example, `{\"ts\": \"warning\"}` checks TypeScript warnings and errors.", ""],
+	["git", "default", "config.discardAllScope", "Controls what changes are discarded by the `Discard all changes` command. `all` discards all changes. `tracked` discards only tracked files. `prompt` shows a prompt dialog every time the action is run.", ""],
+	["git", "default", "config.discardUntrackedChangesToTrash", "Controls whether discarding untracked changes moves the file(s) to the Recycle Bin (Windows), Trash (macOS, Linux) instead of deleting them permanently. **Note:** This setting has no effect when connected to a remote or when running in Linux as a snap package.", ""],
+	["git", "default", "config.enableCommitSigning", "Enables commit signing with GPG, X.509, or SSH.", ""],
+	["git", "default", "config.enableSmartCommit", "Commit all changes when there are no staged changes.", ""],
+	["git", "default", "config.enableStatusBarSync", "Controls whether the Git Sync command appears in the status bar.", ""],
+	["git", "default", "config.enabled", "Whether Git is enabled.", ""],
+	["git", "default", "config.experimental.installGuide", "Experimental improvements for the Git setup flow.", ""],
+	["git", "default", "config.fetchOnPull", "When enabled, fetch all branches when pulling. Otherwise, fetch just the current one.", ""],
+	["git", "default", "config.followTagsWhenSync", "Push all annotated tags when running the sync command.", ""],
+	["git", "default", "config.ignoreLegacyWarning", "Ignores the legacy Git warning.", ""],
+	["git", "default", "config.ignoreLimitWarning", "Ignores the warning when there are too many changes in a repository.", ""],
+	["git", "default", "config.ignoreMissingGitWarning", "Ignores the warning when Git is missing.", ""],
+	["git", "default", "config.ignoreRebaseWarning", "Ignores the warning when it looks like the branch might have been rebased when pulling.", ""],
+	["git", "default", "config.ignoreSubmodules", "Ignore modifications to submodules in the file tree.", ""],
+	["git", "default", "config.ignoreWindowsGit27Warning", "Ignores the warning when Git 2.25 - 2.26 is installed on Windows.", ""],
+	["git", "default", "config.ignoredRepositories", "List of Git repositories to ignore.", ""],
+	["git", "default", "config.inputValidation", "Controls whether to show commit message input validation diagnostics.", ""],
+	["git", "default", "config.inputValidationLength", "Controls the commit message length threshold for showing a warning.", ""],
+	["git", "default", "config.inputValidationSubjectLength", "Controls the commit message subject length threshold for showing a warning. Unset it to inherit the value of `#git.inputValidationLength#`.", ""],
+	["git", "default", "config.mergeEditor", "Open the merge editor for files that are currently under conflict.", ""],
+	["git", "default", "config.openAfterClone", "Controls whether to open a repository automatically after cloning.", ""],
+	["git", "default", "config.openAfterClone.always", "Always open in current window.", ""],
+	["git", "default", "config.openAfterClone.alwaysNewWindow", "Always open in a new window.", ""],
+	["git", "default", "config.openAfterClone.prompt", "Always prompt for action.", ""],
+	["git", "default", "config.openAfterClone.whenNoFolderOpen", "Only open in current window when no folder is opened.", ""],
+	["git", "default", "config.openDiffOnClick", "Controls whether the diff editor should be opened when clicking a change. Otherwise the regular editor will be opened.", ""],
+	["git", "default", "config.openRepositoryInParentFolders", "Control whether a repository in parent folders of workspaces or open files should be opened.", ""],
+	["git", "default", "config.openRepositoryInParentFolders.always", "Always open a repository in parent folders of workspaces or open files.", ""],
+	["git", "default", "config.openRepositoryInParentFolders.never", "Never open a repository in parent folders of workspaces or open files.", ""],
+	["git", "default", "config.openRepositoryInParentFolders.prompt", "Prompt before opening a repository the parent folders of workspaces or open files.", ""],
+	["git", "default", "config.optimisticUpdate", "Controls whether to optimistically update the state of the Source Control view after running git commands.", ""],
+	["git", "default", "config.path", "Path and filename of the git executable, e.g. `C:\\Program Files\\Git\\bin\\git.exe` (Windows). This can also be an array of string values containing multiple paths to look up.", ""],
+	["git", "default", "config.postCommitCommand", "Run a git command after a successful commit.", ""],
+	["git", "default", "config.postCommitCommand.none", "Don't run any command after a commit.", ""],
+	["git", "default", "config.postCommitCommand.push", "Run 'git push' after a successful commit.", ""],
+	["git", "default", "config.postCommitCommand.sync", "Run 'git pull' and 'git push' after a successful commit.", ""],
+	["git", "default", "config.promptToSaveFilesBeforeCommit", "Controls whether Git should check for unsaved files before committing.", ""],
+	["git", "default", "config.promptToSaveFilesBeforeCommit.always", "Check for any unsaved files.", ""],
+	["git", "default", "config.promptToSaveFilesBeforeCommit.never", "Disable this check.", ""],
+	["git", "default", "config.promptToSaveFilesBeforeCommit.staged", "Check only for unsaved staged files.", ""],
+	["git", "default", "config.promptToSaveFilesBeforeStash", "Controls whether Git should check for unsaved files before stashing changes.", ""],
+	["git", "default", "config.promptToSaveFilesBeforeStash.always", "Check for any unsaved files.", ""],
+	["git", "default", "config.promptToSaveFilesBeforeStash.never", "Disable this check.", ""],
+	["git", "default", "config.promptToSaveFilesBeforeStash.staged", "Check only for unsaved staged files.", ""],
+	["git", "default", "config.pruneOnFetch", "Prune when fetching.", ""],
+	["git", "default", "config.publishBeforeContinueOn", "Controls whether to publish unpublished Git state when using Continue Working On from a Git repository.", ""],
+	["git", "default", "config.publishBeforeContinueOn.always", "Always publish unpublished Git state when using Continue Working On from a Git repository", ""],
+	["git", "default", "config.publishBeforeContinueOn.never", "Never publish unpublished Git state when using Continue Working On from a Git repository", ""],
+	["git", "default", "config.publishBeforeContinueOn.prompt", "Prompt to publish unpublished Git state when using Continue Working On from a Git repository", ""],
+	["git", "default", "config.pullBeforeCheckout", "Controls whether a branch that does not have outgoing commits is fast-forwarded before it is checked out.", ""],
+	["git", "default", "config.pullTags", "Fetch all tags when pulling.", ""],
+	["git", "default", "config.rebaseWhenSync", "Force Git to use rebase when running the sync command.", ""],
+	["git", "default", "config.rememberPostCommitCommand", "Remember the last git command that ran after a commit.", ""],
+	["git", "default", "config.replaceTagsWhenPull", "Automatically replace the local tags with the remote tags in case of a conflict when running the pull command.", ""],
+	["git", "default", "config.repositoryScanIgnoredFolders", "List of folders that are ignored while scanning for Git repositories when `#git.autoRepositoryDetection#` is set to `true` or `subFolders`.", ""],
+	["git", "default", "config.repositoryScanMaxDepth", "Controls the depth used when scanning workspace folders for Git repositories when `#git.autoRepositoryDetection#` is set to `true` or `subFolders`. Can be set to `-1` for no limit.", ""],
+	["git", "default", "config.requireGitUserConfig", "Controls whether to require explicit Git user configuration or allow Git to guess if missing.", ""],
+	["git", "default", "config.scanRepositories", "List of paths to search for Git repositories in.", ""],
+	["git", "default", "config.showActionButton", "Controls whether an action button is shown in the Source Control view.", ""],
+	["git", "default", "config.showActionButton.commit", "Show an action button to commit changes when the local branch has modified files ready to be committed.", ""],
+	["git", "default", "config.showActionButton.publish", "Show an action button to publish the local branch when it does not have a tracking remote branch.", ""],
+	["git", "default", "config.showActionButton.sync", "Show an action button to synchronize changes when the local branch is either ahead or behind the remote branch.", ""],
+	["git", "default", "config.showCommitInput", "Controls whether to show the commit input in the Git source control panel.", ""],
+	["git", "default", "config.showInlineOpenFileAction", "Controls whether to show an inline Open File action in the Git changes view.", ""],
+	["git", "default", "config.showProgress", "Controls whether Git actions should show progress.", ""],
+	["git", "default", "config.showPushSuccessNotification", "Controls whether to show a notification when a push is successful.", ""],
+	["git", "default", "config.showReferenceDetails", "Controls whether to show the details of the last commit for Git refs in the checkout, branch, and tag pickers.", ""],
+	["git", "default", "config.similarityThreshold", "Controls the threshold of the similarity index (the amount of additions/deletions compared to the file's size) for changes in a pair of added/deleted files to be considered a rename. **Note:** Requires Git version `2.18.0` or later.", ""],
+	["git", "default", "config.smartCommitChanges", "Control which changes are automatically staged by Smart Commit.", ""],
+	["git", "default", "config.smartCommitChanges.all", "Automatically stage all changes.", ""],
+	["git", "default", "config.smartCommitChanges.tracked", "Automatically stage tracked changes only.", ""],
+	["git", "default", "config.statusLimit", "Controls how to limit the number of changes that can be parsed from Git status command. Can be set to 0 for no limit.", ""],
+	["git", "default", "config.suggestSmartCommit", "Suggests to enable smart commit (commit all changes when there are no staged changes).", ""],
+	["git", "default", "config.supportCancellation", "Controls whether a notification comes up when running the Sync action, which allows the user to cancel the operation.", ""],
+	["git", "default", "config.terminalAuthentication", "Controls whether to enable VS Code to be the authentication handler for Git processes spawned in the Integrated Terminal. Note: Terminals need to be restarted to pick up a change in this setting.", ""],
+	["git", "default", "config.terminalGitEditor", "Controls whether to enable VS Code to be the Git editor for Git processes spawned in the integrated terminal. Note: Terminals need to be restarted to pick up a change in this setting.", ""],
+	["git", "default", "config.timeline.date", "Controls which date to use for items in the Timeline view.", ""],
+	["git", "default", "config.timeline.date.authored", "Use the authored date", ""],
+	["git", "default", "config.timeline.date.committed", "Use the committed date", ""],
+	["git", "default", "config.timeline.showAuthor", "Controls whether to show the commit author in the Timeline view.", ""],
+	["git", "default", "config.timeline.showUncommitted", "Controls whether to show uncommitted changes in the Timeline view.", ""],
+	["git", "default", "config.untrackedChanges", "Controls how untracked changes behave.", ""],
+	["git", "default", "config.untrackedChanges.hidden", "Untracked changes are hidden and excluded from several actions.", ""],
+	["git", "default", "config.untrackedChanges.mixed", "All changes, tracked and untracked, appear together and behave equally.", ""],
+	["git", "default", "config.untrackedChanges.separate", "Untracked changes appear separately in the Source Control view. They are also excluded from several actions.", ""],
+	["git", "default", "config.useCommitInputAsStashMessage", "Controls whether to use the message from the commit input box as the default stash message.", ""],
+	["git", "default", "config.useEditorAsCommitInput", "Controls whether a full text editor will be used to author commit messages, whenever no message is provided in the commit input box.", ""],
+	["git", "default", "config.useForcePushIfIncludes", "Controls whether force pushing uses the safer force-if-includes variant. Note: This setting requires the `#git.useForcePushWithLease#` setting to be enabled, and Git version `2.30.0` or later.", ""],
+	["git", "default", "config.useForcePushWithLease", "Controls whether force pushing uses the safer force-with-lease variant.", ""],
+	["git", "default", "config.useIntegratedAskPass", "Controls whether GIT_ASKPASS should be overwritten to use the integrated version.", ""],
+	["git", "default", "config.verboseCommit", "Enable verbose output when `#git.useEditorAsCommitInput#` is enabled.", ""],
+	["git", "default", "config.worktreeIncludeFiles", "Configure patterns, using `.gitignore` syntax, for files and folders that are included when creating a new worktree. Only files and folders that match the patterns and are ignored by git (for example, listed in `.gitignore`) will be copied to the newly created worktree.", ""],
+	["git", "default", "config.worktreeSymlinkFolders", "Configure patterns, using `.gitignore` syntax, for folders to symlink from the current checkout into newly created worktrees. Only folders that match the patterns and are ignored by git (for example, listed in `.gitignore`) will be symlinked. Changes made through a symlink affect the folder in the current checkout.", ""],
+	["git", "default", "description", "Git SCM Integration", ""],
+	["git", "default", "displayName", "Git", ""],
+	["git", "default", "submenu.branch", "Branch", ""],
+	["git", "default", "submenu.changes", "Changes", ""],
+	["git", "default", "submenu.commit", "Commit", ""],
+	["git", "default", "submenu.commit.amend", "Amend", ""],
+	["git", "default", "submenu.commit.signoff", "Sign Off", ""],
+	["git", "default", "submenu.explorer", "Git", ""],
+	["git", "default", "submenu.pullpush", "Pull, Push", ""],
+	["git", "default", "submenu.remotes", "Remote", ""],
+	["git", "default", "submenu.stash", "Stash", ""],
+	["git", "default", "submenu.tags", "Tags", ""],
+	["git", "default", "submenu.worktrees", "Worktrees", ""],
+	["git", "default", "view.workbench.cloneRepository", "You can clone a repository locally.\n[Clone Repository](command:git.clone 'Clone a repository once the Git extension has activated')", "{Locked='](command:git.clone'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"],
+	["git", "default", "view.workbench.learnMore", "To learn more about how to use Git and source control in VS Code [read our docs](https://aka.ms/vscode-scm).", ""],
+	["git", "default", "view.workbench.scm.closedRepositories", "Git repositories were found that were previously closed.\n[Reopen Closed Repositories](command:git.reopenClosedRepositories)\nTo learn more about how to use Git and source control in VS Code [read our docs](https://aka.ms/vscode-scm).", "{Locked='](command:git.reopenClosedRepositories'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"],
+	["git", "default", "view.workbench.scm.closedRepository", "A Git repository was found that was previously closed.\n[Reopen Closed Repository](command:git.reopenClosedRepositories)\nTo learn more about how to use Git and source control in VS Code [read our docs](https://aka.ms/vscode-scm).", "{Locked='](command:git.reopenClosedRepositories'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"],
+	["git", "default", "view.workbench.scm.disabled", "If you would like to use Git features, please enable Git in your [settings](command:workbench.action.openSettings?%5B%22git.enabled%22%5D).\nTo learn more about how to use Git and source control in VS Code [read our docs](https://aka.ms/vscode-scm).", "{Locked='](command:workbench.action.openSettings?%5B%22git.enabled%22%5D'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"],
+	["git", "default", "view.workbench.scm.empty", "In order to use Git features, you can open a folder containing a Git repository or clone from a URL.\n[Open Folder](command:vscode.openFolder)\n[Clone Repository](command:git.cloneRecursive)\nTo learn more about how to use Git and source control in VS Code [read our docs](https://aka.ms/vscode-scm).", "{Locked='](command:vscode.openFolder'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"],
+	["git", "default", "view.workbench.scm.emptyWorkspace", "The workspace currently open doesn't have any folders containing Git repositories.\n[Add Folder to Workspace](command:workbench.action.addRootFolder)\nTo learn more about how to use Git and source control in VS Code [read our docs](https://aka.ms/vscode-scm).", "{Locked='](command:workbench.action.addRootFolder'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"],
+	["git", "default", "view.workbench.scm.folder", "The folder currently open doesn't have a Git repository. You can initialize a repository which will enable source control features powered by Git.\n[Initialize Repository](command:git.init?%5Btrue%5D)\nTo learn more about how to use Git and source control in VS Code [read our docs](https://aka.ms/vscode-scm).", "{Locked='](command:git.init?%5Btrue%5D'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"],
+	["git", "default", "view.workbench.scm.missing", "Install Git, a popular source control system, to track code changes and collaborate with others. Learn more in our [Git guides](https://aka.ms/vscode-scm).", "{Locked='](https://aka.ms/vscode-scm'}\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"],
+	["git", "default", "view.workbench.scm.missing.linux", "Source control depends on Git being installed.\n[Download Git for Linux](https://git-scm.com/download/linux)\nAfter installing, please [reload](command:workbench.action.reloadWindow) (or [troubleshoot](command:git.showOutput)). Additional source control providers can be installed [from the Marketplace](command:workbench.extensions.search?%22%40category%3A%5C%22scm%20providers%5C%22%22).", "{Locked='](command:workbench.action.reloadWindow'}\n{Locked='](command:git.showOutput'}\n{Locked='](command:workbench.extensions.search?%22%40category%3A%5C%22scm%20providers%5C%22%22'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"],
+	["git", "default", "view.workbench.scm.missing.mac", "[Download Git for macOS](https://git-scm.com/download/mac)\nAfter installing, please [reload](command:workbench.action.reloadWindow) (or [troubleshoot](command:git.showOutput)). Additional source control providers can be installed [from the Marketplace](command:workbench.extensions.search?%22%40category%3A%5C%22scm%20providers%5C%22%22).", "{Locked='](command:workbench.action.reloadWindow'}\n{Locked='](command:git.showOutput'}\n{Locked='](command:workbench.extensions.search?%22%40category%3A%5C%22scm%20providers%5C%22%22'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"],
+	["git", "default", "view.workbench.scm.missing.windows", "[Download Git for Windows](https://git-scm.com/download/win)\nAfter installing, please [reload](command:workbench.action.reloadWindow) (or [troubleshoot](command:git.showOutput)). Additional source control providers can be installed [from the Marketplace](command:workbench.extensions.search?%22%40category%3A%5C%22scm%20providers%5C%22%22).", "{Locked='](command:workbench.action.reloadWindow'}\n{Locked='](command:git.showOutput'}\n{Locked='](command:workbench.extensions.search?%22%40category%3A%5C%22scm%20providers%5C%22%22'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"],
+	["git", "default", "view.workbench.scm.openingLocation", "Opening the Git repository...", ""],
+	["git", "default", "view.workbench.scm.repositoriesInParentFolders", "Git repositories were found in the parent folders of the workspace or the open file(s).\n[Open Repository](command:git.openRepositoriesInParentFolders)\nUse the [git.openRepositoryInParentFolders](command:workbench.action.openSettings?%5B%22git.openRepositoryInParentFolders%22%5D) setting to control whether Git repositories in parent folders of workspace or open files are opened. To learn more [read our docs](https://aka.ms/vscode-git-repository-in-parent-folders).", "{Locked='](command:git.openRepositoriesInParentFolders'}\n{Locked='](command:workbench.action.openSettings?%5B%22git.openRepositoryInParentFolders%22%5D'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"],
+	["git", "default", "view.workbench.scm.repositoryInParentFolders", "A Git repository was found in the parent folders of the workspace or the open file(s).\n[Open Repository](command:git.openRepositoriesInParentFolders)\nUse the [git.openRepositoryInParentFolders](command:workbench.action.openSettings?%5B%22git.openRepositoryInParentFolders%22%5D) setting to control whether Git repositories in parent folders of workspaces or open files are opened. To learn more [read our docs](https://aka.ms/vscode-git-repository-in-parent-folders).", "{Locked='](command:git.openRepositoriesInParentFolders'}\n{Locked='](command:workbench.action.openSettings?%5B%22git.openRepositoryInParentFolders%22%5D'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"],
+	["git", "default", "view.workbench.scm.scanFolderForRepositories", "Scanning folder for Git repositories...", ""],
+	["git", "default", "view.workbench.scm.scanWorkspaceForRepositories", "Scanning workspace for Git repositories...", ""],
+	["git", "default", "view.workbench.scm.unsafeRepositories", "The detected Git repositories are potentially unsafe as the folders are owned by someone other than the current user.\n[Manage Unsafe Repositories](command:git.manageUnsafeRepositories)\nTo learn more about unsafe repositories [read our docs](https://aka.ms/vscode-git-unsafe-repository).", "{Locked='](command:git.manageUnsafeRepositories'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"],
+	["git", "default", "view.workbench.scm.unsafeRepository", "The detected Git repository is potentially unsafe as the folder is owned by someone other than the current user.\n[Manage Unsafe Repositories](command:git.manageUnsafeRepositories)\nTo learn more about unsafe repositories [read our docs](https://aka.ms/vscode-git-unsafe-repository).", "{Locked='](command:git.manageUnsafeRepositories'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"],
+	["git", "default", "view.workbench.scm.workspace", "The workspace currently open doesn't have any folders containing Git repositories. You can initialize a repository on a folder which will enable source control features powered by Git.\n[Initialize Repository](command:git.init)\nTo learn more about how to use Git and source control in VS Code [read our docs](https://aka.ms/vscode-scm).", "{Locked='](command:git.init'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"],
+	["git-base", "default", "command.api.getRemoteSources", "Get Remote Sources", ""],
+	["git-base", "default", "description", "Git static contributions and pickers.", ""],
+	["git-base", "default", "displayName", "Git Base", ""],
+	["github", "default", "command.copyVscodeDevLink", "Copy vscode.dev Link", ""],
+	["github", "default", "command.createPullRequest", "Create PR", ""],
+	["github", "default", "command.openOnGitHub", "Open on GitHub", ""],
+	["github", "default", "command.openOnVscodeDev", "Open in vscode.dev", ""],
+	["github", "default", "command.openPullRequest", "Open PR", ""],
+	["github", "default", "command.publish", "Publish to GitHub", ""],
+	["github", "default", "config.branchProtection", "Controls whether to query repository rules for GitHub repositories", ""],
+	["github", "default", "config.gitAuthentication", "Controls whether to enable automatic GitHub authentication for git commands within VS Code.", ""],
+	["github", "default", "config.gitProtocol", "Controls which protocol is used to clone a GitHub repository", ""],
+	["github", "default", "config.showAvatar", "Controls whether to show the GitHub avatar of the commit author in various hovers (ex: Git blame, Timeline, Source Control Graph, etc.)", ""],
+	["github", "default", "description", "GitHub features for VS Code", ""],
+	["github", "default", "displayName", "GitHub", ""],
+	["github", "default", "welcome.publishFolder", "You can directly publish this folder to a GitHub repository. Once published, you'll have access to source control features powered by Git and GitHub.\n[$(github) Publish to GitHub](command:github.publish)", "{Locked='$(github)'}\nDo not translate '$(github)'. It will be rendered as an icon\n{Locked='](command:github.publish'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"],
+	["github", "default", "welcome.publishWorkspaceFolder", "You can directly publish a workspace folder to a GitHub repository. Once published, you'll have access to source control features powered by Git and GitHub.\n[$(github) Publish to GitHub](command:github.publish)", "{Locked='$(github)'}\nDo not translate '$(github)'. It will be rendered as an icon\n{Locked='](command:github.publish'}\nDo not translate the 'command:*' part inside of the '(..)'. It is an internal command syntax for VS Code\nPlease make sure there is no space between the right bracket and left parenthesis:  ]( this is an internal syntax for links"],
+	["github-authentication", "default", "config.github-authentication.preferDeviceCodeFlow.description", "When true, prioritize the device code flow for authentication instead of other available flows. This is useful for environments like WSL where the local server or URL handler flows may not work as expected.", ""],
+	["github-authentication", "default", "config.github-authentication.useElectronFetch.description", "When true, uses Electron's built-in fetch function for HTTP requests. When false, uses the Node.js global fetch function. This setting only applies when running in the Electron environment. **Note:** A restart is required for this setting to take effect.", ""],
+	["github-authentication", "default", "config.github-enterprise.title", "GHE.com & GitHub Enterprise Server Authentication", ""],
+	["github-authentication", "default", "config.github-enterprise.uri.deprecation", "Use `#github-enterprise.uris#` instead. This setting is used only when that setting is not configured.", ""],
+	["github-authentication", "default", "config.github-enterprise.uri.description", "The URI for your GHE.com or GitHub Enterprise Server instance.\n\nExamples:\n* GHE.com: `https://octocat.ghe.com`\n* GitHub Enterprise Server: `https://github.octocat.com`\n\n> **Note:** This should _not_ be set to a GitHub.com URI. If your account exists on GitHub.com or is a GitHub Enterprise Managed User, you do not need any additional configuration and can simply log in to GitHub.", ""],
+	["github-authentication", "default", "config.github-enterprise.uris.description", "The URIs of your GHE.com or GitHub Enterprise Server instances, such as `https://octocat.ghe.com` or `https://github.octocat.com`. Order does not select a default instance. When signing in, choose an instance if more than one is configured.\n\nThis setting takes precedence over `#github-enterprise.uri#`. An explicitly configured empty array disables enterprise instances, even if the deprecated setting is set.\n\nGitHub.com accounts do not need this setting and use the GitHub authentication provider.", ""],
+	["github-authentication", "default", "description", "GitHub Authentication Provider", ""],
+	["github-authentication", "default", "displayName", "GitHub Authentication", ""],
+	["go", "default", "description", "Provides syntax highlighting and bracket matching in Go files.", ""],
+	["go", "default", "displayName", "Go Language Basics", ""],
+	["groovy", "default", "description", "Provides snippets, syntax highlighting and bracket matching in Groovy files.", ""],
+	["groovy", "default", "displayName", "Groovy Language Basics", ""],
+	["grunt", "default", "config.grunt.autoDetect", "Controls enablement of Grunt task detection. Grunt task detection can cause files in any open workspace to be executed.", ""],
+	["grunt", "default", "description", "Extension to add Grunt capabilities to VS Code.", ""],
+	["grunt", "default", "displayName", "Grunt support for VS Code", ""],
+	["grunt", "default", "grunt.taskDefinition.args.description", "Command line arguments to pass to the grunt task", ""],
+	["grunt", "default", "grunt.taskDefinition.file.description", "The Grunt file that provides the task. Can be omitted.", ""],
+	["grunt", "default", "grunt.taskDefinition.type.description", "The Grunt task to customize.", ""],
+	["gulp", "default", "config.gulp.autoDetect", "Controls enablement of Gulp task detection. Gulp task detection can cause files in any open workspace to be executed.", ""],
+	["gulp", "default", "description", "Extension to add Gulp capabilities to VSCode.", ""],
+	["gulp", "default", "displayName", "Gulp support for VSCode", ""],
+	["gulp", "default", "gulp.taskDefinition.file.description", "The Gulp file that provides the task. Can be omitted.", ""],
+	["gulp", "default", "gulp.taskDefinition.type.description", "The Gulp task to customize.", ""],
+	["handlebars", "default", "description", "Provides syntax highlighting and bracket matching in Handlebars files.", ""],
+	["handlebars", "default", "displayName", "Handlebars Language Basics", ""],
+	["hlsl", "default", "description", "Provides syntax highlighting and bracket matching in HLSL files.", ""],
+	["hlsl", "default", "displayName", "HLSL Language Basics", ""],
+	["html", "default", "description", "Provides syntax highlighting, bracket matching & snippets in HTML files.", ""],
+	["html", "default", "displayName", "HTML Language Basics", ""],
+	["html-language-features", "default", "description", "Provides rich language support for HTML and Handlebar files", ""],
+	["html-language-features", "default", "displayName", "HTML Language Features", ""],
+	["html-language-features", "default", "html.autoClosingTags", "Enable/disable autoclosing of HTML tags.", ""],
+	["html-language-features", "default", "html.autoCreateQuotes", "Enable/disable auto creation of quotes for HTML attribute assignment. The type of quotes can be configured by `#html.completion.attributeDefaultValue#`.", ""],
+	["html-language-features", "default", "html.completion.attributeDefaultValue", "Controls the default value for attributes when completion is accepted.", ""],
+	["html-language-features", "default", "html.completion.attributeDefaultValue.doublequotes", "Attribute value is set to \"\".", ""],
+	["html-language-features", "default", "html.completion.attributeDefaultValue.empty", "Attribute value is not set.", ""],
+	["html-language-features", "default", "html.completion.attributeDefaultValue.singlequotes", "Attribute value is set to ''.", ""],
+	["html-language-features", "default", "html.customData.desc", "A list of relative file paths pointing to JSON files following the [custom data format](https://github.com/microsoft/vscode-html-languageservice/blob/master/docs/customData.md).\n\nVS Code loads custom data on startup to enhance its HTML support for the custom HTML tags, attributes and attribute values you specify in the JSON files.\n\nThe file paths are relative to workspace and only workspace folder settings are considered.", ""],
+	["html-language-features", "default", "html.format.contentUnformatted.desc", "List of tags, comma separated, where the content shouldn't be reformatted. `null` defaults to the `pre` tag.", ""],
+	["html-language-features", "default", "html.format.enable.desc", "Enable/disable default HTML formatter.", ""],
+	["html-language-features", "default", "html.format.extraLiners.desc", "List of tags, comma separated, that should have an extra newline before them. `null` defaults to `\"head, body, /html\"`.", ""],
+	["html-language-features", "default", "html.format.indentHandlebars.desc", "Format and indent `{{#foo}}` and `{{/foo}}`.", ""],
+	["html-language-features", "default", "html.format.indentInnerHtml.desc", "Indent `<head>` and `<body>` sections.", ""],
+	["html-language-features", "default", "html.format.maxPreserveNewLines.desc", "Maximum number of line breaks to be preserved in one chunk. Use `null` for unlimited.", ""],
+	["html-language-features", "default", "html.format.preserveNewLines.desc", "Controls whether existing line breaks before elements should be preserved. Only works before elements, not inside tags or for text.", ""],
+	["html-language-features", "default", "html.format.templating.desc", "Honor django, erb, handlebars and php templating language tags.", ""],
+	["html-language-features", "default", "html.format.unformatted.desc", "List of tags, comma separated, that shouldn't be reformatted. `null` defaults to all tags listed at https://www.w3.org/TR/html5/dom.html#phrasing-content.", ""],
+	["html-language-features", "default", "html.format.unformattedContentDelimiter.desc", "Keep text content together between this string.", ""],
+	["html-language-features", "default", "html.format.wrapAttributes.alignedmultiple", "Wrap when line length is exceeded, align attributes vertically.", ""],
+	["html-language-features", "default", "html.format.wrapAttributes.auto", "Wrap attributes only when line length is exceeded.", ""],
+	["html-language-features", "default", "html.format.wrapAttributes.desc", "Wrap attributes.", ""],
+	["html-language-features", "default", "html.format.wrapAttributes.force", "Wrap each attribute except first.", ""],
+	["html-language-features", "default", "html.format.wrapAttributes.forcealign", "Wrap each attribute except first and keep aligned.", ""],
+	["html-language-features", "default", "html.format.wrapAttributes.forcemultiline", "Wrap each attribute.", ""],
+	["html-language-features", "default", "html.format.wrapAttributes.preserve", "Preserve wrapping of attributes.", ""],
+	["html-language-features", "default", "html.format.wrapAttributes.preservealigned", "Preserve wrapping of attributes but align.", ""],
+	["html-language-features", "default", "html.format.wrapAttributesIndentSize.desc", "Indent wrapped attributes to after N characters. Use `null` to use the default indent size. Ignored if `#html.format.wrapAttributes#` is set to `aligned`.", ""],
+	["html-language-features", "default", "html.format.wrapLineLength.desc", "Maximum amount of characters per line (0 = disable).", ""],
+	["html-language-features", "default", "html.hover.documentation", "Show tag and attribute documentation in hover.", ""],
+	["html-language-features", "default", "html.hover.references", "Show references to MDN in hover.", ""],
+	["html-language-features", "default", "html.suggest.hideEndTagSuggestions.desc", "Controls whether the built-in HTML language support suggests closing tags. When disabled, end tag completions like `</div>` will not be shown.", ""],
+	["html-language-features", "default", "html.suggest.html5.desc", "Controls whether the built-in HTML language support suggests HTML5 tags, properties and values.", ""],
+	["html-language-features", "default", "html.trace.server.desc", "Traces the communication between VS Code and the HTML language server.", ""],
+	["html-language-features", "default", "html.validate.scripts", "Controls whether the built-in HTML language support validates embedded scripts.", ""],
+	["html-language-features", "default", "html.validate.styles", "Controls whether the built-in HTML language support validates embedded styles.", ""],
+	["ini", "default", "description", "Provides syntax highlighting and bracket matching in Ini files.", ""],
+	["ini", "default", "displayName", "Ini Language Basics", ""],
+	["ipynb", "default", "addCellOutputToChat.title", "Add Cell Output to Chat", ""],
+	["ipynb", "default", "cleanInvalidImageAttachment.title", "Clean Invalid Image Attachment Reference", ""],
+	["ipynb", "default", "copyCellOutput.title", "Copy Cell Output", ""],
+	["ipynb", "default", "description", "Provides basic support for opening and reading Jupyter's .ipynb notebook files", ""],
+	["ipynb", "default", "displayName", ".ipynb Support", ""],
+	["ipynb", "default", "ipynb.experimental.serialization", "Experimental feature to serialize the Jupyter notebook in a worker thread.", ""],
+	["ipynb", "default", "ipynb.pasteImagesAsAttachments.enabled", "Enable/disable pasting of images into Markdown cells in ipynb notebook files. Pasted images are inserted as attachments to the cell.", ""],
+	["ipynb", "default", "markdownAttachmentRenderer.displayName", "Markdown-It ipynb Cell Attachment renderer", "Markdown-It is a product name and should not be translated"],
+	["ipynb", "default", "newUntitledIpynb.shortTitle", "Jupyter Notebook", ""],
+	["ipynb", "default", "newUntitledIpynb.title", "New Jupyter Notebook", ""],
+	["ipynb", "default", "openCellOutput.title", "Open Cell Output in Text Editor", ""],
+	["ipynb", "default", "openIpynbInNotebookEditor.title", "Open IPYNB File In Notebook Editor", ""],
+	["jake", "default", "config.jake.autoDetect", "Controls enablement of Jake task detection. Jake task detection can cause files in any open workspace to be executed.", ""],
+	["jake", "default", "description", "Extension to add Jake capabilities to VS Code.", ""],
+	["jake", "default", "displayName", "Jake support for VS Code", ""],
+	["jake", "default", "jake.taskDefinition.file.description", "The Jake file that provides the task. Can be omitted.", ""],
+	["jake", "default", "jake.taskDefinition.type.description", "The Jake task to customize.", ""],
+	["java", "default", "description", "Provides snippets, syntax highlighting, bracket matching and folding in Java files.", ""],
+	["java", "default", "displayName", "Java Language Basics", ""],
+	["javascript", "default", "description", "Provides snippets, syntax highlighting, bracket matching and folding in JavaScript files.", ""],
+	["javascript", "default", "displayName", "JavaScript Language Basics", ""],
+	["json", "default", "description", "Provides syntax highlighting & bracket matching in JSON files.", ""],
+	["json", "default", "displayName", "JSON Language Basics", ""],
+	["json-language-features", "default", "description", "Provides rich language support for JSON files.", ""],
+	["json-language-features", "default", "displayName", "JSON Language Features", ""],
+	["json-language-features", "default", "json.clickToRetry", "Click to retry.", ""],
+	["json-language-features", "default", "json.colorDecorators.enable.deprecationMessage", "The setting `json.colorDecorators.enable` has been deprecated in favor of `editor.colorDecorators`.", ""],
+	["json-language-features", "default", "json.colorDecorators.enable.desc", "Enables or disables color decorators", ""],
+	["json-language-features", "default", "json.command.clearCache", "Clear Schema Cache", ""],
+	["json-language-features", "default", "json.command.sort", "Sort Document", ""],
+	["json-language-features", "default", "json.enableSchemaDownload.desc", "When enabled, JSON schemas can be fetched from http and https locations.", ""],
+	["json-language-features", "default", "json.format.enable.desc", "Enable/disable default JSON formatter", ""],
+	["json-language-features", "default", "json.format.keepLines.desc", "Keep all existing new lines when formatting.", ""],
+	["json-language-features", "default", "json.maxItemsComputed.desc", "The maximum number of outline symbols and folding regions computed (limited for performance reasons).", ""],
+	["json-language-features", "default", "json.maxItemsExceededInformation.desc", "Show notification when exceeding the maximum number of outline symbols and folding regions.", ""],
+	["json-language-features", "default", "json.schemaDownload.trustedDomains.desc", "List of trusted domains for downloading JSON schemas over http(s). Use `*` to trust all domains. `*` can also be used as a wildcard in domain names.", ""],
+	["json-language-features", "default", "json.schemaResolutionErrorMessage", "Unable to resolve schema.", ""],
+	["json-language-features", "default", "json.schemas.desc", "Associate schemas to JSON files in the current project.", ""],
+	["json-language-features", "default", "json.schemas.fileMatch.desc", "An array of file patterns to match against when resolving JSON files to schemas. `*` and `**` can be used as a wildcard. Exclusion patterns can also be defined and start with `!`. A file matches when there is at least one matching pattern and the last matching pattern is not an exclusion pattern. In workspace folder settings and single folder workspace settings, `${workspaceFolder}` at the beginning of a pattern expands to the workspace folder, allowing patterns anchored to the workspace folder root (for example `${workspaceFolder}/*.json`).", ""],
+	["json-language-features", "default", "json.schemas.fileMatch.item.desc", "A file pattern that can contain `*` and `**` to match against when resolving JSON files to schemas. When beginning with `!`, it defines an exclusion pattern. In workspace folder settings and single folder workspace settings, a leading `${workspaceFolder}` expands to the workspace folder.", ""],
+	["json-language-features", "default", "json.schemas.schema.desc", "The schema definition for the given URL. The schema only needs to be provided to avoid accesses to the schema URL.", ""],
+	["json-language-features", "default", "json.schemas.url.desc", "A URL or absolute file path to a schema. Can be a relative path (starting with `./`) in workspace and workspace folder settings.", ""],
+	["json-language-features", "default", "json.tracing.desc", "Traces the communication between VS Code and the JSON language server.", ""],
+	["json-language-features", "default", "json.validate.enable.desc", "Enable/disable JSON validation.", ""],
+	["json-language-features", "default", "json.workspaceTrust", "The extension requires workspace trust to load schemas from http and https.", ""],
+	["julia", "default", "description", "Provides syntax highlighting & bracket matching in Julia files.", ""],
+	["julia", "default", "displayName", "Julia Language Basics", ""],
+	["latex", "default", "description", "Provides syntax highlighting and bracket matching for TeX, LaTeX and BibTeX.", ""],
+	["latex", "default", "displayName", "LaTeX Language Basics", ""],
+	["less", "default", "description", "Provides syntax highlighting, bracket matching and folding in Less files.", ""],
+	["less", "default", "displayName", "Less Language Basics", ""],
+	["log", "default", "description", "Provides syntax highlighting for files with .log extension.", ""],
+	["log", "default", "displayName", "Log", ""],
+	["lua", "default", "description", "Provides syntax highlighting and bracket matching in Lua files.", ""],
+	["lua", "default", "displayName", "Lua Language Basics", ""],
+	["make", "default", "description", "Provides syntax highlighting and bracket matching in Make files.", ""],
+	["make", "default", "displayName", "Make Language Basics", ""],
+	["markdown-basics", "default", "description", "Provides snippets and syntax highlighting for Markdown.", ""],
+	["markdown-basics", "default", "displayName", "Markdown Language Basics", ""],
+	["markdown-language-features", "default", "configuration.advanced", "Advanced", ""],
+	["markdown-language-features", "default", "configuration.copyIntoWorkspace.mediaFiles", "Try to copy external image and video files into the workspace.", ""],
+	["markdown-language-features", "default", "configuration.copyIntoWorkspace.never", "Do not copy external files into the workspace.", ""],
+	["markdown-language-features", "default", "configuration.editor", "Language Features", ""],
+	["markdown-language-features", "default", "configuration.markdown.copyFiles.destination", "Configures the path and file name of files created by copy/paste or drag and drop. This is a map of globs that match against a Markdown document path to the destination path where the new file should be created.\n\nThe destination path may use the following variables:\n\n- `${documentDirName}` — Absolute parent directory path of the Markdown document, e.g. `/Users/me/myProject/docs`.\n- `${documentRelativeDirName}` — Relative parent directory path of the Markdown document, e.g. `docs`. This is the same as `${documentDirName}` if the file is not part of a workspace.\n- `${documentFileName}` — The full filename of the Markdown document, e.g. `README.md`.\n- `${documentBaseName}` — The basename of the Markdown document, e.g. `README`.\n- `${documentExtName}` — The extension of the Markdown document, e.g. `md`.\n- `${documentFilePath}` — Absolute path of the Markdown document, e.g. `/Users/me/myProject/docs/README.md`.\n- `${documentRelativeFilePath}` — Relative path of the Markdown document, e.g. `docs/README.md`. This is the same as `${documentFilePath}` if the file is not part of a workspace.\n- `${documentWorkspaceFolder}` — The workspace folder for the Markdown document, e.g. `/Users/me/myProject`. This is the same as `${documentDirName}` if the file is not part of a workspace.\n- `${fileName}` — The file name of the dropped file, e.g. `image.png`.\n- `${fileExtName}` — The extension of the dropped file, e.g. `png`.\n- `${unixTime}` — The current Unix timestamp in milliseconds.\n- `${isoTime}` — The current time in ISO 8601 format, e.g. '2025-06-06T08:40:32.123Z'.", "This setting is use the user drops or pastes image data into the editor. In this case, VS Code automatically creates a new image file in the workspace containing the dropped/pasted image.\nIt's easier to explain this setting with an example. For example, let's say the setting value was:\n\n{ 'docs/*.md': '${documentDirName}/images/${fileName}' }\n\nHere the setting is an object mapping from a set of globs to a set of file destinations.\nThe left hand side ('docs/*.md') is a glob that matches against a markdown document. If the glob, matches then we use the right hand side to compute the new file's path and name. The right hand side can also use the special variables document in this setting description."],
+	["markdown-language-features", "default", "configuration.markdown.copyFiles.overwriteBehavior", "Controls if files created by drop or paste should overwrite existing files.", ""],
+	["markdown-language-features", "default", "configuration.markdown.copyFiles.overwriteBehavior.nameIncrementally", "If a file with the same name already exists, append a number to the file name, for example: `image.png` becomes `image-1.png`.", ""],
+	["markdown-language-features", "default", "configuration.markdown.copyFiles.overwriteBehavior.overwrite", "If a file with the same name already exists, overwrite it.", ""],
+	["markdown-language-features", "default", "configuration.markdown.editor.drop.copyIntoWorkspace", "Controls if files outside of the workspace that are dropped into a Markdown editor should be copied into the workspace.\n\nUse `#markdown.copyFiles.destination#` to configure where copied dropped files should be created", ""],
+	["markdown-language-features", "default", "configuration.markdown.editor.drop.enabled", "Controls whether dropping files into a Markdown editor while holding Shift inserts Markdown links. Requires enabling `#editor.dropIntoEditor.enabled#`.", ""],
+	["markdown-language-features", "default", "configuration.markdown.editor.drop.enabled.always", "Always insert Markdown links.", ""],
+	["markdown-language-features", "default", "configuration.markdown.editor.drop.enabled.never", "Never create Markdown links.", ""],
+	["markdown-language-features", "default", "configuration.markdown.editor.drop.enabled.smart", "Smartly create Markdown links by default when not dropping into a code block or other special element. Use the drop widget to switch between pasting as plain text or as Markdown links.", ""],
+	["markdown-language-features", "default", "configuration.markdown.editor.filePaste.audioSnippet", "Snippet used when adding audio to Markdown. This snippet can use the following variables:\n- `${src}` — The resolved path of the audio  file.\n- `${title}` — The title used for the audio. A snippet placeholder will automatically be created for this variable.", ""],
+	["markdown-language-features", "default", "configuration.markdown.editor.filePaste.copyIntoWorkspace", "Controls if files outside of the workspace that are pasted into a Markdown editor should be copied into the workspace.\n\nUse `#markdown.copyFiles.destination#` to configure where copied files should be created.", ""],
+	["markdown-language-features", "default", "configuration.markdown.editor.filePaste.enabled", "Controls whether pasting files into a Markdown editor creates Markdown links. Requires enabling `#editor.pasteAs.enabled#`.", ""],
+	["markdown-language-features", "default", "configuration.markdown.editor.filePaste.enabled.always", "Always insert Markdown links.", ""],
+	["markdown-language-features", "default", "configuration.markdown.editor.filePaste.enabled.never", "Never create Markdown links.", ""],
+	["markdown-language-features", "default", "configuration.markdown.editor.filePaste.enabled.smart", "Smartly create Markdown links by default when not pasting into a code block or other special element. Use the paste widget to switch between pasting as plain text or as Markdown links.", ""],
+	["markdown-language-features", "default", "configuration.markdown.editor.filePaste.videoSnippet", "Snippet used when adding videos to Markdown. This snippet can use the following variables:\n- `${src}` — The resolved path of the video file.\n- `${title}` — The title used for the video. A snippet placeholder will automatically be created for this variable.", ""],
+	["markdown-language-features", "default", "configuration.markdown.editor.highlightActiveBlock", "Controls whether the active block in the rich Markdown editor is highlighted. Does not affect source markers or editing behavior.", ""],
+	["markdown-language-features", "default", "configuration.markdown.editor.initialMode", "Controls whether the Markdown Editor opens files in read or edit mode until you switch modes yourself. After that, the editor remembers your last mode. Empty and untitled files always open in edit mode.", ""],
+	["markdown-language-features", "default", "configuration.markdown.editor.initialMode.edit", "Open files in edit mode.", ""],
+	["markdown-language-features", "default", "configuration.markdown.editor.initialMode.read", "Open files in read mode.", ""],
+	["markdown-language-features", "default", "configuration.markdown.editor.insertActions.enabled", "Controls whether the rich Markdown editor shows a gutter insert menu on empty lines, available using the + button or Alt+Insert.", ""],
+	["markdown-language-features", "default", "configuration.markdown.editor.pasteUrlAsFormattedLink.enabled", "Controls if Markdown links are created when URLs are pasted into a Markdown editor. Requires enabling `#editor.pasteAs.enabled#`.", ""],
+	["markdown-language-features", "default", "configuration.markdown.editor.quickSuggestions", "Controls whether typing automatically requests suggestions in the rich Markdown editor. Also requires `#editor.quickSuggestions#` to be enabled for Markdown. Does not affect manually invoking Trigger Suggest or suggestions in the Markdown code editor.", ""],
+	["markdown-language-features", "default", "configuration.markdown.editor.renderWhitespace", "Controls whether the rich Markdown editor shows space and tab indicators where Markdown syntax is revealed.", ""],
+	["markdown-language-features", "default", "configuration.markdown.editor.updateLinksOnPaste.enabled", "Enable/disable a paste option that updates links and reference in text that is copied and pasted between Markdown editors.\n\nTo use this feature, after pasting text that contains updatable links, just click on the Paste Widget and select `Paste and update pasted links`.", ""],
+	["markdown-language-features", "default", "configuration.markdown.editor.zoom", "Controls the default zoom percentage (25–400) for the rich Markdown editor.", ""],
+	["markdown-language-features", "default", "configuration.markdown.experimental.richLinks.enabled", "Controls whether supported links in the Markdown editor are rendered as rich links with live metadata. Enabling this may make authenticated requests to services such as GitHub.", ""],
+	["markdown-language-features", "default", "configuration.markdown.links.openLocation.beside", "Open links beside the active editor.", ""],
+	["markdown-language-features", "default", "configuration.markdown.links.openLocation.currentGroup", "Open links in the active editor group.", ""],
+	["markdown-language-features", "default", "configuration.markdown.links.openLocation.description", "Controls where links in Markdown files should be opened.", ""],
+	["markdown-language-features", "default", "configuration.markdown.occurrencesHighlight.enabled", "Controls whether link occurrences in the current document are highlighted.", ""],
+	["markdown-language-features", "default", "configuration.markdown.preferredMdPathExtensionStyle", "Controls if file extensions (for example `.md`) are added or not for links to Markdown files. This setting is used when file paths are added by tooling such as path completions or file renames.", ""],
+	["markdown-language-features", "default", "configuration.markdown.preferredMdPathExtensionStyle.auto", "For existing paths, try to maintain the file extension style. For new paths, add file extensions.", ""],
+	["markdown-language-features", "default", "configuration.markdown.preferredMdPathExtensionStyle.includeExtension", "Prefer including the file extension. For example, path completions to a file named `file.md` will insert `file.md`.", ""],
+	["markdown-language-features", "default", "configuration.markdown.preferredMdPathExtensionStyle.removeExtension", "Prefer removing the file extension. For example, path completions to a file named `file.md` will insert `file` without the `.md`.", ""],
+	["markdown-language-features", "default", "configuration.markdown.preview.frontMatter.codeBlock", "Render frontmatter as a code block.", ""],
+	["markdown-language-features", "default", "configuration.markdown.preview.frontMatter.description", "Controls how YAML frontmatter (delimited by `---`) at the start of a Markdown file is rendered in the preview.", ""],
+	["markdown-language-features", "default", "configuration.markdown.preview.frontMatter.hide", "Do not render frontmatter.", ""],
+	["markdown-language-features", "default", "configuration.markdown.preview.frontMatter.table", "Render frontmatter as a table of keys and values.", ""],
+	["markdown-language-features", "default", "configuration.markdown.preview.openMarkdownLinks.description", "Controls how links to other Markdown files in the Markdown preview should be opened.", ""],
+	["markdown-language-features", "default", "configuration.markdown.preview.openMarkdownLinks.inEditor", "Try to open links in the editor.", ""],
+	["markdown-language-features", "default", "configuration.markdown.preview.openMarkdownLinks.inPreview", "Try to open links in the Markdown preview.", ""],
+	["markdown-language-features", "default", "configuration.markdown.suggest.paths.enabled.description", "Controls whether path suggestions are shown while writing links in Markdown files.", ""],
+	["markdown-language-features", "default", "configuration.markdown.suggest.paths.includeWorkspaceHeaderCompletions", "Enable suggestions for headers in other Markdown files in the current workspace. Accepting one of these suggestions inserts the full path to header in that file, for example: `[link text](/path/to/file.md#header)`.", ""],
+	["markdown-language-features", "default", "configuration.markdown.suggest.paths.includeWorkspaceHeaderCompletions.never", "Disable workspace header suggestions.", ""],
+	["markdown-language-features", "default", "configuration.markdown.suggest.paths.includeWorkspaceHeaderCompletions.onDoubleHash", "Enable workspace header suggestions after typing `##` in a path, for example: `[link text](##`.", ""],
+	["markdown-language-features", "default", "configuration.markdown.suggest.paths.includeWorkspaceHeaderCompletions.onSingleOrDoubleHash", "Enable workspace header suggestions after typing either `##` or `#` in a path, for example: `[link text](#` or `[link text](##`.", ""],
+	["markdown-language-features", "default", "configuration.markdown.updateLinksOnFileMove.enableForDirectories", "Enable updating links when a directory is moved or renamed in the workspace.", ""],
+	["markdown-language-features", "default", "configuration.markdown.updateLinksOnFileMove.enabled", "Try to update links in Markdown files when a file is renamed/moved in the workspace. Use `#markdown.updateLinksOnFileMove.include#` to configure which files trigger link updates.", ""],
+	["markdown-language-features", "default", "configuration.markdown.updateLinksOnFileMove.enabled.always", "Always update links automatically.", ""],
+	["markdown-language-features", "default", "configuration.markdown.updateLinksOnFileMove.enabled.never", "Never try to update link and don't prompt.", ""],
+	["markdown-language-features", "default", "configuration.markdown.updateLinksOnFileMove.enabled.prompt", "Prompt on each file move.", ""],
+	["markdown-language-features", "default", "configuration.markdown.updateLinksOnFileMove.include", "Glob patterns that specifies files that trigger automatic link updates. See `#markdown.updateLinksOnFileMove.enabled#` for details about this feature.", ""],
+	["markdown-language-features", "default", "configuration.markdown.updateLinksOnFileMove.include.property", "The glob pattern to match file paths against. Set to true to enable the pattern.", ""],
+	["markdown-language-features", "default", "configuration.markdown.validate.duplicateLinkDefinitions.description", "Validate duplicated definitions in the current file.", ""],
+	["markdown-language-features", "default", "configuration.markdown.validate.enabled.description", "Controls whether error reporting is enabled in Markdown files.", ""],
+	["markdown-language-features", "default", "configuration.markdown.validate.fileLinks.enabled.description", "Controls whether links to other files in Markdown files are validated, for example `[link](/path/to/file.md)`. This checks that the target files exist. Requires enabling `#markdown.validate.enabled#`.", ""],
+	["markdown-language-features", "default", "configuration.markdown.validate.fileLinks.markdownFragmentLinks.description", "Validate the fragment part of links to headers in other files in Markdown files, for example: `[link](/path/to/file.md#header)`. Inherits the setting value from `#markdown.validate.fragmentLinks.enabled#` by default.", ""],
+	["markdown-language-features", "default", "configuration.markdown.validate.fragmentLinks.enabled.description", "Controls whether fragment links to headers in the current Markdown file are validated, for example: `[link](#header)`. Requires enabling `#markdown.validate.enabled#`.", ""],
+	["markdown-language-features", "default", "configuration.markdown.validate.ignoredLinks.description", "Configure links that should not be validated. For example adding `/about` would not validate the link `[about](/about)`, while the glob `/assets/**/*.svg` would let you skip validation for any link to `.svg` files under the `assets` directory.", ""],
+	["markdown-language-features", "default", "configuration.markdown.validate.referenceLinks.enabled.description", "Controls whether reference links in Markdown files are validated, for example: `[link][ref]`. Requires enabling `#markdown.validate.enabled#`.", ""],
+	["markdown-language-features", "default", "configuration.markdown.validate.unusedLinkDefinitions.description", "Validate link definitions that are unused in the current file.", ""],
+	["markdown-language-features", "default", "configuration.pasteUrlAsFormattedLink.always", "Always insert Markdown links.", ""],
+	["markdown-language-features", "default", "configuration.pasteUrlAsFormattedLink.never", "Never create Markdown links.", ""],
+	["markdown-language-features", "default", "configuration.pasteUrlAsFormattedLink.smart", "Smartly create Markdown links by default when not pasting into a code block or other special element. Use the paste widget to switch between pasting as plain text or as Markdown links.", ""],
+	["markdown-language-features", "default", "configuration.pasteUrlAsFormattedLink.smartWithSelection", "Smartly create Markdown links by default when you have selected text and are not pasting into a code block or other special element. Use the paste widget to switch between pasting as plain text or as Markdown links.", ""],
+	["markdown-language-features", "default", "configuration.preview", "Preview", ""],
+	["markdown-language-features", "default", "configuration.validation", "Validation", ""],
+	["markdown-language-features", "default", "description", "Provides rich language support for Markdown.", ""],
+	["markdown-language-features", "default", "displayName", "Markdown Language Features", ""],
+	["markdown-language-features", "default", "markdown.copyImage.title", "Copy Image", ""],
+	["markdown-language-features", "default", "markdown.editor.copyLinesDown.title", "Copy Line Down", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.copyLinesUp.title", "Copy Line Up", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorDocumentEnd.title", "Move Cursor to Document End", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorDocumentEndSelect.title", "Select to Document End", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorDocumentStart.title", "Move Cursor to Document Start", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorDocumentStartSelect.title", "Select to Document Start", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorDown.title", "Move Cursor Down", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorDownSelect.title", "Select Down", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorLeft.title", "Move Cursor Left", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorLeftSelect.title", "Select Left", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorLogicalLineEnd.title", "Move Cursor to Logical Line End", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorLogicalLineEndSelect.title", "Select to Logical Line End", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorLogicalLineStart.title", "Move Cursor to Logical Line Start", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorLogicalLineStartSelect.title", "Select to Logical Line Start", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorRight.title", "Move Cursor Right", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorRightSelect.title", "Select Right", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorUp.title", "Move Cursor Up", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorUpSelect.title", "Select Up", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorVisualLineEnd.title", "Move Cursor to Visual Line End", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorVisualLineEndSelect.title", "Select to Visual Line End", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorVisualLineStart.title", "Move Cursor to Visual Line Start", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorVisualLineStartSelect.title", "Select to Visual Line Start", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorWordLeft.title", "Move Cursor Word Left", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorWordLeftSelect.title", "Select Word Left", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorWordRight.title", "Move Cursor Word Right", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.cursorWordRightSelect.title", "Select Word Right", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.deleteLeft.title", "Delete Left", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.deleteLineLeft.title", "Delete All Left", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.deleteLineRight.title", "Delete All Right", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.deleteLines.title", "Delete Line", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.deleteRight.title", "Delete Right", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.deleteWordLeft.title", "Delete Word Left", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.deleteWordRight.title", "Delete Word Right", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.insertHardLineBreak.title", "Insert Hard Line Break", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.insertImageFromWorkspace", "Insert Image from Workspace", ""],
+	["markdown-language-features", "default", "markdown.editor.insertLinkFromWorkspace", "Insert Link to File in Workspace", ""],
+	["markdown-language-features", "default", "markdown.editor.insertParagraph.title", "Insert Paragraph Without Continuing Markup", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.insertTab.title", "Insert Tab", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.insertTable.title", "Insert Table", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.joinLines.title", "Join Lines", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.moveLinesDown.title", "Move Line Down", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.moveLinesUp.title", "Move Line Up", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.openInsertMenu.title", "Insert Block", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.outdent.title", "Outdent", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.redo.title", "Redo", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.rename", "Rename Symbol", ""],
+	["markdown-language-features", "default", "markdown.editor.resetZoom", "Reset Zoom", ""],
+	["markdown-language-features", "default", "markdown.editor.selectAll.title", "Select All", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.smartEnter.title", "Insert Paragraph", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.table.alignColumnCenter.title", "Table: Align Column Center", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.table.alignColumnLeft.title", "Table: Align Column Left", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.table.alignColumnNone.title", "Table: Remove Column Alignment", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.table.alignColumnRight.title", "Table: Align Column Right", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.table.deleteColumn.title", "Table: Delete Column", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.table.deleteRow.title", "Table: Delete Row", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.table.insertColumnLeft.title", "Table: Insert Column Left", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.table.insertColumnRight.title", "Table: Insert Column Right", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.table.insertRowAbove.title", "Table: Insert Row Above", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.table.insertRowBelow.title", "Table: Insert Row Below", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.toggleBold.title", "Toggle Bold", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.toggleInlineCode.title", "Toggle Inline Code", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.toggleItalic.title", "Toggle Italic", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.toggleLink.title", "Toggle Link", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.toggleLocked.title", "Toggle Markdown Read-only", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.toggleTabFocus.title", "Toggle Tab Key Moves Focus", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.triggerSuggest", "Trigger Suggest", ""],
+	["markdown-language-features", "default", "markdown.editor.undo.title", "Undo", "Generated from @vscode/markdown-editor/commands. Do not edit manually."],
+	["markdown-language-features", "default", "markdown.editor.zoomIn", "Zoom In", ""],
+	["markdown-language-features", "default", "markdown.editor.zoomOut", "Zoom Out", ""],
+	["markdown-language-features", "default", "markdown.findAllFileReferences", "Find File References", ""],
+	["markdown-language-features", "default", "markdown.openFrontMatterSettings.title", "Configure Frontmatter Visibility", ""],
+	["markdown-language-features", "default", "markdown.openImage.title", "Open Image", ""],
+	["markdown-language-features", "default", "markdown.preview.breaks.desc", "Sets how line-breaks are rendered in the Markdown preview. Setting it to `true` creates a `<br>` for newlines inside paragraphs.", ""],
+	["markdown-language-features", "default", "markdown.preview.doubleClickToSwitchToEditor.desc", "Double-click in the Markdown preview to switch to the editor.", ""],
+	["markdown-language-features", "default", "markdown.preview.fontFamily.desc", "Controls the font family used in the Markdown preview and Markdown editor.", ""],
+	["markdown-language-features", "default", "markdown.preview.fontSize.desc", "Controls the font size in pixels used in the Markdown preview and Markdown editor.", ""],
+	["markdown-language-features", "default", "markdown.preview.lineHeight.desc", "Controls the line height used in the Markdown preview and Markdown editor. This number is relative to the font size.", ""],
+	["markdown-language-features", "default", "markdown.preview.linkify", "Convert URL-like text to links in the Markdown preview.", ""],
+	["markdown-language-features", "default", "markdown.preview.markEditorSelection.desc", "Mark the current editor selection in the Markdown preview.", ""],
+	["markdown-language-features", "default", "markdown.preview.refresh.title", "Refresh Preview", ""],
+	["markdown-language-features", "default", "markdown.preview.scrollEditorWithPreview.desc", "When a Markdown preview is scrolled, update the view of the editor.", ""],
+	["markdown-language-features", "default", "markdown.preview.scrollPreviewWithEditor.desc", "When a Markdown editor is scrolled, update the view of the preview.", ""],
+	["markdown-language-features", "default", "markdown.preview.title", "Open Preview", ""],
+	["markdown-language-features", "default", "markdown.preview.toggleLock.title", "Toggle Preview Locking", ""],
+	["markdown-language-features", "default", "markdown.preview.typographer", "Enable some language-neutral replacement and quotes beautification in the Markdown preview.", ""],
+	["markdown-language-features", "default", "markdown.previewSide.title", "Open Preview to the Side", ""],
+	["markdown-language-features", "default", "markdown.reopenAsPreview.title", "Open as Preview", ""],
+	["markdown-language-features", "default", "markdown.reopenAsSource.title", "Reopen as source file", ""],
+	["markdown-language-features", "default", "markdown.server.log.desc", "Controls the logging level of the Markdown language server.", ""],
+	["markdown-language-features", "default", "markdown.showLockedPreviewToSide.title", "Open Locked Preview to the Side", ""],
+	["markdown-language-features", "default", "markdown.showPreviewSecuritySelector.title", "Change Preview Security Settings", ""],
+	["markdown-language-features", "default", "markdown.showSource.title", "Open Source File", ""],
+	["markdown-language-features", "default", "markdown.styles.dec", "A list of URLs or local paths to CSS style sheets to use from the Markdown preview. Relative paths are interpreted relative to the folder open in the Explorer. If there is no open folder, they are interpreted relative to the location of the Markdown file. All `\\` need to be written as `\\\\`.", ""],
+	["markdown-language-features", "default", "markdown.togglePreview.title", "Toggle Preview", ""],
+	["markdown-language-features", "default", "markdown.trace.extension.desc", "Enable debug logging for the Markdown extension.", ""],
+	["markdown-language-features", "default", "markdown.trace.server.desc", "Traces the communication between VS Code and the Markdown language server.", ""],
+	["markdown-language-features", "default", "workspaceTrust", "Required for loading styles configured in the workspace.", ""],
+	["markdown-math", "default", "config.markdown.math.enabled", "Enable/disable rendering math in the built-in Markdown preview.", ""],
+	["markdown-math", "default", "config.markdown.math.macros", "A collection of custom macros. Each macro is a key-value pair where the key is a new command name and the value is the expansion of the macro.", ""],
+	["markdown-math", "default", "description", "Adds math support to Markdown in notebooks.", ""],
+	["markdown-math", "default", "displayName", "Markdown Math", ""],
+	["merge-conflict", "default", "command.accept.all-both", "Accept All Both", ""],
+	["merge-conflict", "default", "command.accept.all-current", "Accept All Current", ""],
+	["merge-conflict", "default", "command.accept.all-incoming", "Accept All Incoming", ""],
+	["merge-conflict", "default", "command.accept.both", "Accept Both", ""],
+	["merge-conflict", "default", "command.accept.current", "Accept Current", ""],
+	["merge-conflict", "default", "command.accept.incoming", "Accept Incoming", ""],
+	["merge-conflict", "default", "command.accept.selection", "Accept Selection", ""],
+	["merge-conflict", "default", "command.category", "Merge Conflict", ""],
+	["merge-conflict", "default", "command.compare", "Compare Current Conflict", ""],
+	["merge-conflict", "default", "command.next", "Next Conflict", ""],
+	["merge-conflict", "default", "command.previous", "Previous Conflict", ""],
+	["merge-conflict", "default", "config.autoNavigateNextConflictEnabled", "Whether to automatically navigate to the next merge conflict after resolving a merge conflict.", ""],
+	["merge-conflict", "default", "config.codeLensEnabled", "Create a CodeLens for merge conflict blocks within editor.", ""],
+	["merge-conflict", "default", "config.decoratorsEnabled", "Create decorators for merge conflict blocks within editor.", ""],
+	["merge-conflict", "default", "config.diffViewPosition", "Controls where the diff view should be opened when comparing changes in merge conflicts.", ""],
+	["merge-conflict", "default", "config.diffViewPosition.below", "Open the diff view below the current editor group.", ""],
+	["merge-conflict", "default", "config.diffViewPosition.beside", "Open the diff view next to the current editor group.", ""],
+	["merge-conflict", "default", "config.diffViewPosition.current", "Open the diff view in the current editor group.", ""],
+	["merge-conflict", "default", "config.title", "Merge Conflict", ""],
+	["merge-conflict", "default", "description", "Highlighting and commands for inline merge conflicts.", ""],
+	["merge-conflict", "default", "displayName", "Merge Conflict", ""],
+	["mermaid-markdown-features", "default", "command.copySource.title", "Copy Diagram Source", ""],
+	["mermaid-markdown-features", "default", "command.openInEditor.title", "Open Diagram in Editor", ""],
+	["mermaid-markdown-features", "default", "command.resetPanZoom.title", "Reset Pan and Zoom", ""],
+	["mermaid-markdown-features", "default", "config.markdown-mermaid.controls.show.always", "Always show zoom controls.", ""],
+	["mermaid-markdown-features", "default", "config.markdown-mermaid.controls.show.description", "Controls showing UI controls on Mermaid diagrams.", ""],
+	["mermaid-markdown-features", "default", "config.markdown-mermaid.controls.show.never", "Never show controls.", ""],
+	["mermaid-markdown-features", "default", "config.markdown-mermaid.controls.show.onHoverOrFocus", "Show zoom controls when hovering over or focusing a diagram.", ""],
+	["mermaid-markdown-features", "default", "config.markdown-mermaid.darkModeTheme.description", "Default Mermaid theme for dark mode.", ""],
+	["mermaid-markdown-features", "default", "config.markdown-mermaid.interactiveEditing.enabled.description", "Enable interactive visual editing for Mermaid flowchart diagrams in the Markdown editor.", ""],
+	["mermaid-markdown-features", "default", "config.markdown-mermaid.languages.description", "Default languages in Markdown.", ""],
+	["mermaid-markdown-features", "default", "config.markdown-mermaid.lightModeTheme.description", "Default Mermaid theme for light mode.", ""],
+	["mermaid-markdown-features", "default", "config.markdown-mermaid.maxHeight.markdownDescription", "Maximum height for diagrams. Must be a CSS value with units such as `80vh` or `400px`. Leave empty to try to automatically size diagrams based on their content. In the Markdown editor, a pixel value only limits the initial height of a diagram: it can still be resized beyond it.", ""],
+	["mermaid-markdown-features", "default", "config.markdown-mermaid.maxTextSize.description", "The maximum allowed size of the user's text diagram.", ""],
+	["mermaid-markdown-features", "default", "config.markdown-mermaid.mouseNavigation.enabled.alt", "Only enable mouse navigation when holding down Alt (Option on macOS). Gestures such as pinch-to-zoom will still work without Alt.", ""],
+	["mermaid-markdown-features", "default", "config.markdown-mermaid.mouseNavigation.enabled.always", "Always enable mouse navigation on Mermaid diagrams.", ""],
+	["mermaid-markdown-features", "default", "config.markdown-mermaid.mouseNavigation.enabled.description", "Controls when mouse-based navigation is enabled on Mermaid diagrams.", ""],
+	["mermaid-markdown-features", "default", "config.markdown-mermaid.mouseNavigation.enabled.never", "Disable mouse navigation.", ""],
+	["mermaid-markdown-features", "default", "config.markdown-mermaid.resizable.description", "Allow diagrams to be resized vertically by dragging the bottom edge.", ""],
+	["mermaid-markdown-features", "default", "config.markdown-mermaid.theme.base.description", "Built-in Mermaid theme. The only Mermaid theme that can be customized with theme variables.", ""],
+	["mermaid-markdown-features", "default", "config.markdown-mermaid.theme.dark.description", "Built-in Mermaid theme for dark backgrounds.", ""],
+	["mermaid-markdown-features", "default", "config.markdown-mermaid.theme.default.description", "The default built-in Mermaid theme. Works well with light backgrounds.", ""],
+	["mermaid-markdown-features", "default", "config.markdown-mermaid.theme.forest.description", "Built-in Mermaid theme using shades of green.", ""],
+	["mermaid-markdown-features", "default", "config.markdown-mermaid.theme.neutral.description", "Built-in Mermaid theme using a neutral grayscale palette. Suitable for black and white prints.", ""],
+	["mermaid-markdown-features", "default", "config.markdown-mermaid.theme.vscode.description", "Mermaid theme derived from the current VS Code color theme.", ""],
+	["mermaid-markdown-features", "default", "config.title", "Mermaid", ""],
+	["mermaid-markdown-features", "default", "description", "Adds Mermaid diagram support to built-in chats, Markdown previews, and notebooks.", ""],
+	["mermaid-markdown-features", "default", "displayName", "Mermaid Markdown Features", ""],
+	["microsoft-authentication", "default", "description", "Microsoft authentication provider", ""],
+	["microsoft-authentication", "default", "displayName", "Microsoft Account", ""],
+	["microsoft-authentication", "default", "microsoft-authentication.implementation.description", "The authentication implementation to use for signing in with a Microsoft account.", ""],
+	["microsoft-authentication", "default", "microsoft-authentication.implementation.enumDescriptions.msal", "Use the Microsoft Authentication Library (MSAL) to sign in with a Microsoft account.", ""],
+	["microsoft-authentication", "default", "microsoft-authentication.implementation.enumDescriptions.msal-no-broker", "Use the Microsoft Authentication Library (MSAL) to sign in with a Microsoft account using a browser. This is useful if you are having issues with the native broker.", ""],
+	["microsoft-authentication", "default", "microsoft-sovereign-cloud.customEnvironment.activeDirectoryEndpointUrl.description", "The Active Directory endpoint for the custom Sovereign Cloud.", ""],
+	["microsoft-authentication", "default", "microsoft-sovereign-cloud.customEnvironment.activeDirectoryResourceId.description", "The Active Directory resource ID for the custom Sovereign Cloud.", ""],
+	["microsoft-authentication", "default", "microsoft-sovereign-cloud.customEnvironment.description", "The custom configuration for the Sovereign Cloud to use with the Microsoft Sovereign Cloud authentication provider. This along with setting `#microsoft-sovereign-cloud.environment#` to `custom` is required to use this feature.", "{Locked='`#microsoft-sovereign-cloud.environment#`'}\nThe `#microsoft-sovereign-cloud.environment#` syntax will turn into a link. Do not translate it."],
+	["microsoft-authentication", "default", "microsoft-sovereign-cloud.customEnvironment.managementEndpointUrl.description", "The management endpoint for the custom Sovereign Cloud.", ""],
+	["microsoft-authentication", "default", "microsoft-sovereign-cloud.customEnvironment.name.description", "The name of the custom Sovereign Cloud.", ""],
+	["microsoft-authentication", "default", "microsoft-sovereign-cloud.customEnvironment.portalUrl.description", "The portal URL for the custom Sovereign Cloud.", ""],
+	["microsoft-authentication", "default", "microsoft-sovereign-cloud.customEnvironment.resourceManagerEndpointUrl.description", "The resource manager endpoint for the custom Sovereign Cloud.", ""],
+	["microsoft-authentication", "default", "microsoft-sovereign-cloud.environment.description", "The Sovereign Cloud to use for authentication. If you select `custom`, you must also set the `#microsoft-sovereign-cloud.customEnvironment#` setting.", "{Locked='`#microsoft-sovereign-cloud.customEnvironment#`'}\nThe `#microsoft-sovereign-cloud.customEnvironment#` syntax will turn into a link. Do not translate it."],
+	["microsoft-authentication", "default", "microsoft-sovereign-cloud.environment.enumDescriptions.AzureChinaCloud", "Azure China", ""],
+	["microsoft-authentication", "default", "microsoft-sovereign-cloud.environment.enumDescriptions.AzureUSGovernment", "Azure US Government", ""],
+	["microsoft-authentication", "default", "microsoft-sovereign-cloud.environment.enumDescriptions.custom", "A custom Microsoft Sovereign Cloud", ""],
+	["microsoft-authentication", "default", "signIn", "Sign In", ""],
+	["microsoft-authentication", "default", "signOut", "Sign Out", ""],
+	["notebook-renderers", "default", "description", "Provides basic output renderers for notebooks", ""],
+	["notebook-renderers", "default", "displayName", "Builtin Notebook Output Renderers", ""],
+	["npm", "default", "command.debug", "Debug", ""],
+	["npm", "default", "command.openScript", "Open", ""],
+	["npm", "default", "command.packageManager", "Get Configured Package Manager", ""],
+	["npm", "default", "command.refresh", "Refresh", ""],
+	["npm", "default", "command.run", "Run", ""],
+	["npm", "default", "command.runInstall", "Run Install", ""],
+	["npm", "default", "command.runScriptFromFolder", "Run NPM Script in Folder...", ""],
+	["npm", "default", "command.runSelectedScript", "Run Script", ""],
+	["npm", "default", "config.npm.autoDetect", "Controls whether npm scripts should be automatically detected.", ""],
+	["npm", "default", "config.npm.enableRunFromFolder", "Enable running npm scripts contained in a folder from the Explorer context menu.", ""],
+	["npm", "default", "config.npm.exclude", "Configure glob patterns for folders that should be excluded from automatic script detection.", ""],
+	["npm", "default", "config.npm.fetchOnlinePackageInfo", "Fetch data from https://registry.npmjs.org and https://registry.bower.io to provide auto-completion and information on hover features on npm dependencies.", ""],
+	["npm", "default", "config.npm.packageManager", "The package manager used to install dependencies.", ""],
+	["npm", "default", "config.npm.packageManager.auto", "Auto-detect which package manager to use based on lock files and installed package managers.", ""],
+	["npm", "default", "config.npm.packageManager.bun", "Use bun as the package manager.", ""],
+	["npm", "default", "config.npm.packageManager.npm", "Use npm as the package manager.", ""],
+	["npm", "default", "config.npm.packageManager.pnpm", "Use pnpm as the package manager.", ""],
+	["npm", "default", "config.npm.packageManager.yarn", "Use yarn as the package manager.", ""],
+	["npm", "default", "config.npm.runSilent", "Run npm commands with the `--silent` option.", ""],
+	["npm", "default", "config.npm.scriptExplorerAction", "The default click action used in the NPM Scripts Explorer: `open` or `run`, the default is `open`.", ""],
+	["npm", "default", "config.npm.scriptExplorerExclude", "An array of regular expressions that indicate which scripts should be excluded from the NPM Scripts view.", ""],
+	["npm", "default", "config.npm.scriptHover", "Display hover with `Run` and `Debug` commands for scripts.", ""],
+	["npm", "default", "config.npm.scriptRunner", "The script runner used to run scripts.", ""],
+	["npm", "default", "config.npm.scriptRunner.auto", "Auto-detect which script runner to use based on lock files and installed package managers.", ""],
+	["npm", "default", "config.npm.scriptRunner.bun", "Use bun as the script runner.", ""],
+	["npm", "default", "config.npm.scriptRunner.node", "Use Node.js as the script runner.", ""],
+	["npm", "default", "config.npm.scriptRunner.npm", "Use npm as the script runner.", ""],
+	["npm", "default", "config.npm.scriptRunner.pnpm", "Use pnpm as the script runner.", ""],
+	["npm", "default", "config.npm.scriptRunner.vp", "Use Vite+ (vp) as the script runner.", ""],
+	["npm", "default", "config.npm.scriptRunner.yarn", "Use yarn as the script runner.", ""],
+	["npm", "default", "description", "Extension to add task support for npm scripts.", ""],
+	["npm", "default", "displayName", "NPM support for VS Code", ""],
+	["npm", "default", "npm.parseError", "Npm task detection: failed to parse the file {0}", ""],
+	["npm", "default", "taskdef.path", "The path to the folder of the package.json file that provides the script. Can be omitted.", ""],
+	["npm", "default", "taskdef.script", "The npm script to customize.", ""],
+	["npm", "default", "view.name", "NPM Scripts", ""],
+	["npm", "default", "virtualWorkspaces", "Functionality that requires running the 'npm' command is not available in virtual workspaces.", ""],
+	["npm", "default", "workspaceTrust", "This extension executes tasks, which require trust to run.", ""],
+	["objective-c", "default", "description", "Provides syntax highlighting and bracket matching in Objective-C files.", ""],
+	["objective-c", "default", "displayName", "Objective-C Language Basics", ""],
+	["pdf-preview", "default", "command.category", "PDF", ""],
+	["pdf-preview", "default", "command.find", "Find", ""],
+	["pdf-preview", "default", "command.findNext", "Find Next", ""],
+	["pdf-preview", "default", "command.findPrevious", "Find Previous", ""],
+	["pdf-preview", "default", "command.goToPage", "Go to Page...", ""],
+	["pdf-preview", "default", "command.goToSection", "Go to Section...", ""],
+	["pdf-preview", "default", "command.selectZoom", "Select Zoom Level...", ""],
+	["pdf-preview", "default", "command.zoomIn", "Zoom In", ""],
+	["pdf-preview", "default", "command.zoomOut", "Zoom Out", ""],
+	["pdf-preview", "default", "customEditor.accessibilityHelpContent", "The PDF preview shows the pages of a PDF file. You can read and select their text and follow links. The commands of the preview are in the status bar, in the editor title, in the toolbar at the bottom of the preview and in the Command Palette:\n- Find<keybinding:pdfPreview.find> opens the find widget at the top of the preview. It searches the whole document and shows the number of matches. Press Enter for the next match, Shift+Enter for the previous one and Escape to close the find widget.\n- Find Next<keybinding:pdfPreview.findNext> and Find Previous<keybinding:pdfPreview.findPrevious> continue the last search.\n- Go to Page<keybinding:pdfPreview.goToPage> moves the focus to the page number in the toolbar. Type the number or the label of a page and press Enter to go there, or press Escape to return to the document.\n- Go to Symbol in Editor<keybinding:workbench.action.gotoSymbol> lists the sections of the document's outline and moves to the one you pick. Go to Section in the editor title does the same. The Outline view and the breadcrumbs show the sections too, with the section of the current page.\n- Select Zoom Level<keybinding:pdfPreview.selectZoom>, Zoom In<keybinding:pdfPreview.zoomIn> and Zoom Out<keybinding:pdfPreview.zoomOut> change the size of the pages. The toolbar has them too: press Tab from the page number to reach them.\n- Save As<keybinding:workbench.action.files.saveAs> saves a copy of the file.", ""],
+	["pdf-preview", "default", "description", "Provides a built-in preview for PDF files.", ""],
+	["pdf-preview", "default", "displayName", "PDF Preview", ""],
+	["perl", "default", "description", "Provides syntax highlighting and bracket matching in Perl files.", ""],
+	["perl", "default", "displayName", "Perl Language Basics", ""],
+	["php", "default", "description", "Provides syntax highlighting and bracket matching for PHP files.", ""],
+	["php", "default", "displayName", "PHP Language Basics", ""],
+	["php-language-features", "default", "command.untrustValidationExecutable", "Disallow PHP validation executable (defined as workspace setting)", ""],
+	["php-language-features", "default", "commands.categroy.php", "PHP", ""],
+	["php-language-features", "default", "configuration.suggest.basic", "Controls whether the built-in PHP language suggestions are enabled. The support suggests PHP globals and variables.", ""],
+	["php-language-features", "default", "configuration.title", "PHP", ""],
+	["php-language-features", "default", "configuration.validate.enable", "Enable/disable built-in PHP validation.", ""],
+	["php-language-features", "default", "configuration.validate.executablePath", "Points to the PHP executable.", ""],
+	["php-language-features", "default", "configuration.validate.run", "Whether the linter is run on save or on type.", ""],
+	["php-language-features", "default", "description", "Provides rich language support for PHP files.", ""],
+	["php-language-features", "default", "displayName", "PHP Language Features", ""],
+	["php-language-features", "default", "workspaceTrust", "The extension requires workspace trust when the `php.validate.executablePath` setting will load a version of PHP in the workspace.", ""],
+	["powershell", "default", "description", "Provides snippets, syntax highlighting, bracket matching and folding in PowerShell files.", ""],
+	["powershell", "default", "displayName", "PowerShell Language Basics", ""],
+	["prompt-basics", "default", "description", "Syntax highlighting for Prompt and Instructions documents.", ""],
+	["prompt-basics", "default", "displayName", "Prompt Language Basics", ""],
+	["pug", "default", "description", "Provides syntax highlighting and bracket matching in Pug files.", ""],
+	["pug", "default", "displayName", "Pug Language Basics", ""],
+	["python", "default", "description", "Provides syntax highlighting, bracket matching and folding in Python files.", ""],
+	["python", "default", "displayName", "Python Language Basics", ""],
+	["r", "default", "description", "Provides syntax highlighting and bracket matching in R files.", ""],
+	["r", "default", "displayName", "R Language Basics", ""],
+	["razor", "default", "description", "Provides syntax highlighting, bracket matching and folding in Razor files.", ""],
+	["razor", "default", "displayName", "Razor Language Basics", ""],
+	["references-view", "default", "cmd.category.references", "References", ""],
+	["references-view", "default", "cmd.references-view.clear", "Clear", ""],
+	["references-view", "default", "cmd.references-view.clearHistory", "Clear History", ""],
+	["references-view", "default", "cmd.references-view.copy", "Copy", ""],
+	["references-view", "default", "cmd.references-view.copyAll", "Copy All", ""],
+	["references-view", "default", "cmd.references-view.copyPath", "Copy Path", ""],
+	["references-view", "default", "cmd.references-view.findImplementations", "Find All Implementations", ""],
+	["references-view", "default", "cmd.references-view.findReferences", "Find All References", ""],
+	["references-view", "default", "cmd.references-view.next", "Go to Next Reference", ""],
+	["references-view", "default", "cmd.references-view.pickFromHistory", "Show History", ""],
+	["references-view", "default", "cmd.references-view.prev", "Go to Previous Reference", ""],
+	["references-view", "default", "cmd.references-view.refind", "Rerun", ""],
+	["references-view", "default", "cmd.references-view.refresh", "Refresh", ""],
+	["references-view", "default", "cmd.references-view.removeCallItem", "Dismiss", ""],
+	["references-view", "default", "cmd.references-view.removeReferenceItem", "Dismiss", ""],
+	["references-view", "default", "cmd.references-view.removeTypeItem", "Dismiss", ""],
+	["references-view", "default", "cmd.references-view.showCallHierarchy", "Show Call Hierarchy", ""],
+	["references-view", "default", "cmd.references-view.showIncomingCalls", "Show Incoming Calls", ""],
+	["references-view", "default", "cmd.references-view.showOutgoingCalls", "Show Outgoing Calls", ""],
+	["references-view", "default", "cmd.references-view.showSubtypes", "Show Subtypes", ""],
+	["references-view", "default", "cmd.references-view.showSupertypes", "Show Supertypes", ""],
+	["references-view", "default", "cmd.references-view.showTypeHierarchy", "Show Type Hierarchy", ""],
+	["references-view", "default", "config.references.preferredLocation", "Controls whether 'Peek References' or 'Find References' is invoked when selecting CodeLens references.", ""],
+	["references-view", "default", "config.references.preferredLocation.peek", "Show references in peek editor.", ""],
+	["references-view", "default", "config.references.preferredLocation.view", "Show references in separate view.", ""],
+	["references-view", "default", "container.title", "References", ""],
+	["references-view", "default", "description", "Reference Search results as separate, stable view in the sidebar", ""],
+	["references-view", "default", "displayName", "Reference Search View", ""],
+	["references-view", "default", "view.title", "Reference Search Results", ""],
+	["restructuredtext", "default", "description", "Provides syntax highlighting in reStructuredText files.", ""],
+	["restructuredtext", "default", "displayName", "reStructuredText Language Basics", ""],
+	["ruby", "default", "description", "Provides syntax highlighting and bracket matching in Ruby files.", ""],
+	["ruby", "default", "displayName", "Ruby Language Basics", ""],
+	["rust", "default", "description", "Provides syntax highlighting and bracket matching in Rust files.", ""],
+	["rust", "default", "displayName", "Rust Language Basics", ""],
+	["scss", "default", "description", "Provides syntax highlighting, bracket matching and folding in SCSS files.", ""],
+	["scss", "default", "displayName", "SCSS Language Basics", ""],
+	["search-result", "default", "description", "Provides syntax highlighting and language features for tabbed search results.", ""],
+	["search-result", "default", "displayName", "Search Result", ""],
+	["shaderlab", "default", "description", "Provides syntax highlighting and bracket matching in Shaderlab files.", ""],
+	["shaderlab", "default", "displayName", "Shaderlab Language Basics", ""],
+	["shellscript", "default", "description", "Provides syntax highlighting and bracket matching in Shell Script files.", ""],
+	["shellscript", "default", "displayName", "Shell Script Language Basics", ""],
+	["simple-browser", "default", "configuration.focusLockIndicator.enabled.description", "Enable/disable the floating indicator that shows when focused in the simple browser.", ""],
+	["simple-browser", "default", "description", "A very basic built-in webview for displaying web content.", ""],
+	["simple-browser", "default", "displayName", "Simple Browser", ""],
+	["sql", "default", "description", "Provides syntax highlighting and bracket matching in SQL files.", ""],
+	["sql", "default", "displayName", "SQL Language Basics", ""],
+	["swift", "default", "description", "Provides snippets, syntax highlighting and bracket matching in Swift files.", ""],
+	["swift", "default", "displayName", "Swift Language Basics", ""],
+	["terminal-suggest", "default", "description", "Extension to add terminal completions for zsh, bash, and fish terminals.", ""],
+	["terminal-suggest", "default", "displayName", "Terminal Suggest for VS Code", ""],
+	["terminal-suggest", "default", "terminal.integrated.suggest.clearCachedGlobals", "Clear Suggest Cached Globals", ""],
+	["terminal-suggest", "default", "view.name", "Terminal Suggest", ""],
+	["theme-abyss", "default", "description", "Abyss theme for Visual Studio Code", ""],
+	["theme-abyss", "default", "displayName", "Abyss Theme", ""],
+	["theme-abyss", "default", "themeLabel", "Abyss", ""],
+	["theme-defaults", "default", "dark2026ThemeLabel", "Dark 2026", ""],
+	["theme-defaults", "default", "darkColorThemeLabel", "Dark (Visual Studio)", ""],
+	["theme-defaults", "default", "darkModernThemeLabel", "Dark Modern", ""],
+	["theme-defaults", "default", "darkPlusColorThemeLabel", "Dark+", ""],
+	["theme-defaults", "default", "description", "The default Visual Studio light and dark themes", ""],
+	["theme-defaults", "default", "displayName", "Default Themes", ""],
+	["theme-defaults", "default", "hcColorThemeLabel", "Dark High Contrast", ""],
+	["theme-defaults", "default", "light2026ThemeLabel", "Light 2026", ""],
+	["theme-defaults", "default", "lightColorThemeLabel", "Light (Visual Studio)", ""],
+	["theme-defaults", "default", "lightHcColorThemeLabel", "Light High Contrast", ""],
+	["theme-defaults", "default", "lightModernThemeLabel", "Light Modern", ""],
+	["theme-defaults", "default", "lightPlusColorThemeLabel", "Light+", ""],
+	["theme-defaults", "default", "minimalIconThemeLabel", "Minimal (Visual Studio Code)", ""],
+	["theme-kimbie-dark", "default", "description", "Kimbie dark theme for Visual Studio Code", ""],
+	["theme-kimbie-dark", "default", "displayName", "Kimbie Dark Theme", ""],
+	["theme-kimbie-dark", "default", "themeLabel", "Kimbie Dark", ""],
+	["theme-modern-icons", "default", "colorThemeLabel", "VS Code Modern Color Icons", ""],
+	["theme-modern-icons", "default", "description", "Modern monochrome and color file icon themes for Visual Studio Code", ""],
+	["theme-modern-icons", "default", "displayName", "VS Code Modern File Icons", ""],
+	["theme-modern-icons", "default", "themeLabel", "VS Code Modern Icons", ""],
+	["theme-monokai", "default", "description", "Monokai theme for Visual Studio Code", ""],
+	["theme-monokai", "default", "displayName", "Monokai Theme", ""],
+	["theme-monokai", "default", "themeLabel", "Monokai", ""],
+	["theme-monokai-dimmed", "default", "description", "Monokai dimmed theme for Visual Studio Code", ""],
+	["theme-monokai-dimmed", "default", "displayName", "Monokai Dimmed Theme", ""],
+	["theme-monokai-dimmed", "default", "themeLabel", "Monokai Dimmed", ""],
+	["theme-quietlight", "default", "description", "Quiet light theme for Visual Studio Code", ""],
+	["theme-quietlight", "default", "displayName", "Quiet Light Theme", ""],
+	["theme-quietlight", "default", "themeLabel", "Quiet Light", ""],
+	["theme-red", "default", "description", "Red theme for Visual Studio Code", ""],
+	["theme-red", "default", "displayName", "Red Theme", ""],
+	["theme-red", "default", "themeLabel", "Red", ""],
+	["theme-seti", "default", "description", "A file icon theme made out of the Seti UI file icons", ""],
+	["theme-seti", "default", "displayName", "Seti File Icon Theme", ""],
+	["theme-seti", "default", "themeLabel", "Seti (Visual Studio Code)", ""],
+	["theme-solarized-dark", "default", "description", "Solarized dark theme for Visual Studio Code", ""],
+	["theme-solarized-dark", "default", "displayName", "Solarized Dark Theme", ""],
+	["theme-solarized-dark", "default", "themeLabel", "Solarized Dark", ""],
+	["theme-solarized-light", "default", "description", "Solarized light theme for Visual Studio Code", ""],
+	["theme-solarized-light", "default", "displayName", "Solarized Light Theme", ""],
+	["theme-solarized-light", "default", "themeLabel", "Solarized Light", ""],
+	["theme-tomorrow-night-blue", "default", "description", "Tomorrow night blue theme for Visual Studio Code", ""],
+	["theme-tomorrow-night-blue", "default", "displayName", "Tomorrow Night Blue Theme", ""],
+	["theme-tomorrow-night-blue", "default", "themeLabel", "Tomorrow Night Blue", ""],
+	["tunnel-forwarding", "default", "category", "Port Forwarding", ""],
+	["tunnel-forwarding", "default", "command.restart", "Restart Forwarding System", ""],
+	["tunnel-forwarding", "default", "command.showLog", "Show Log", ""],
+	["tunnel-forwarding", "default", "description", "Allows forwarding local ports to be accessible over the internet.", ""],
+	["tunnel-forwarding", "default", "displayName", "Local Tunnel Port Forwarding", ""],
+	["typescript-basics", "default", "description", "Provides snippets, syntax highlighting, bracket matching and folding in TypeScript files.", ""],
+	["typescript-basics", "default", "displayName", "TypeScript Language Basics", ""],
+	["typescript-language-features", "default", "configuration.autoClosingTags.enabled.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.autoClosingTags.enabled#` instead.", ""],
+	["typescript-language-features", "default", "configuration.automaticTypeAcquisition.enabled", "Enable [automatic type acquisition](https://code.visualstudio.com/docs/nodejs/working-with-javascript#_typings-and-automatic-type-acquisition). Automatic type acquisition fetches `@types` packages from npm to improve IntelliSense for external libraries.", ""],
+	["typescript-language-features", "default", "configuration.codeLens", "CodeLens", ""],
+	["typescript-language-features", "default", "configuration.format", "Formatting", ""],
+	["typescript-language-features", "default", "configuration.format.enable.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.format.enabled#` instead.", ""],
+	["typescript-language-features", "default", "configuration.format.indentSwitchCase.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.format.indentSwitchCase#` instead.", ""],
+	["typescript-language-features", "default", "configuration.format.insertSpaceAfterCommaDelimiter.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterCommaDelimiter#` instead.", ""],
+	["typescript-language-features", "default", "configuration.format.insertSpaceAfterConstructor.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterConstructor#` instead.", ""],
+	["typescript-language-features", "default", "configuration.format.insertSpaceAfterFunctionKeywordForAnonymousFunctions.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterFunctionKeywordForAnonymousFunctions#` instead.", ""],
+	["typescript-language-features", "default", "configuration.format.insertSpaceAfterKeywordsInControlFlowStatements.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterKeywordsInControlFlowStatements#` instead.", ""],
+	["typescript-language-features", "default", "configuration.format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces#` instead.", ""],
+	["typescript-language-features", "default", "configuration.format.insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces#` instead.", ""],
+	["typescript-language-features", "default", "configuration.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBraces.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBraces#` instead.", ""],
+	["typescript-language-features", "default", "configuration.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets#` instead.", ""],
+	["typescript-language-features", "default", "configuration.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis#` instead.", ""],
+	["typescript-language-features", "default", "configuration.format.insertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces#` instead.", ""],
+	["typescript-language-features", "default", "configuration.format.insertSpaceAfterSemicolonInForStatements.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterSemicolonInForStatements#` instead.", ""],
+	["typescript-language-features", "default", "configuration.format.insertSpaceAfterTypeAssertion.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.format.insertSpaceAfterTypeAssertion#` instead.", ""],
+	["typescript-language-features", "default", "configuration.format.insertSpaceBeforeAndAfterBinaryOperators.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.format.insertSpaceBeforeAndAfterBinaryOperators#` instead.", ""],
+	["typescript-language-features", "default", "configuration.format.insertSpaceBeforeFunctionParenthesis.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.format.insertSpaceBeforeFunctionParenthesis#` instead.", ""],
+	["typescript-language-features", "default", "configuration.format.placeOpenBraceOnNewLineForControlBlocks.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.format.placeOpenBraceOnNewLineForControlBlocks#` instead.", ""],
+	["typescript-language-features", "default", "configuration.format.placeOpenBraceOnNewLineForFunctions.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.format.placeOpenBraceOnNewLineForFunctions#` instead.", ""],
+	["typescript-language-features", "default", "configuration.format.semicolons.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.format.semicolons#` instead.", ""],
+	["typescript-language-features", "default", "configuration.hover.maximumLength", "The maximum number of characters in a hover. If the hover is longer than this, it will be truncated. Requires TypeScript 5.9+.", ""],
+	["typescript-language-features", "default", "configuration.implementationsCodeLens.enabled", "Enable/disable implementations CodeLens in TypeScript files. This CodeLens shows the implementers of TypeScript interfaces.", ""],
+	["typescript-language-features", "default", "configuration.implementationsCodeLens.enabled.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.implementationsCodeLens.enabled#` instead.", ""],
+	["typescript-language-features", "default", "configuration.implementationsCodeLens.showOnAllClassMethods", "Enable/disable showing [implementations CodeLens](#js/ts.implementationsCodeLens.enabled) above all TypeScript class methods instead of only on abstract methods.", ""],
+	["typescript-language-features", "default", "configuration.implementationsCodeLens.showOnAllClassMethods.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.implementationsCodeLens.showOnAllClassMethods#` instead.", ""],
+	["typescript-language-features", "default", "configuration.implementationsCodeLens.showOnInterfaceMethods", "Enable/disable [implementations CodeLens](#js/ts.implementationsCodeLens.enabled) on TypeScript interface methods.", ""],
+	["typescript-language-features", "default", "configuration.implementationsCodeLens.showOnInterfaceMethods.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.implementationsCodeLens.showOnInterfaceMethods#` instead.", ""],
+	["typescript-language-features", "default", "configuration.implicitProjectConfig", "Implicit Project Config", ""],
+	["typescript-language-features", "default", "configuration.implicitProjectConfig.checkJs", "Enable/disable semantic checking of JavaScript files. Existing `jsconfig.json` or `tsconfig.json` files override this setting.", ""],
+	["typescript-language-features", "default", "configuration.implicitProjectConfig.experimentalDecorators", "Enable/disable `experimentalDecorators` in JavaScript files that are not part of a project. Existing `jsconfig.json` or `tsconfig.json` files override this setting.", ""],
+	["typescript-language-features", "default", "configuration.implicitProjectConfig.module", "Sets the module system for the program. See more: https://www.typescriptlang.org/tsconfig#module.", ""],
+	["typescript-language-features", "default", "configuration.implicitProjectConfig.strict", "Enable/disable [strict mode](https://www.typescriptlang.org/tsconfig#strict) in JavaScript and TypeScript files that are not part of a project. Existing `jsconfig.json` or `tsconfig.json` files override this setting.", ""],
+	["typescript-language-features", "default", "configuration.implicitProjectConfig.strictFunctionTypes", "Enable/disable [strict function types](https://www.typescriptlang.org/tsconfig#strictFunctionTypes) in JavaScript and TypeScript files that are not part of a project. Existing `jsconfig.json` or `tsconfig.json` files override this setting.", ""],
+	["typescript-language-features", "default", "configuration.implicitProjectConfig.strictNullChecks", "Enable/disable [strict null checks](https://www.typescriptlang.org/tsconfig#strictNullChecks) in JavaScript and TypeScript files that are not part of a project. Existing `jsconfig.json` or `tsconfig.json` files override this setting.", ""],
+	["typescript-language-features", "default", "configuration.implicitProjectConfig.target", "Set target JavaScript language version for emitted JavaScript and include library declarations. See more: https://www.typescriptlang.org/tsconfig#target.", ""],
+	["typescript-language-features", "default", "configuration.inlayHints", "Inlay Hints", ""],
+	["typescript-language-features", "default", "configuration.inlayHints.enumMemberValues.enabled", "Enable/disable inlay hints for member values in enum declarations:\n```typescript\n\nenum MyValue {\n\tA /* = 0 */;\n\tB /* = 1 */;\n}\n \n```", "The text inside the ``` block is code and should not be localized."],
+	["typescript-language-features", "default", "configuration.inlayHints.enumMemberValues.enabled.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.inlayHints.enumMemberValues.enabled#` instead.", ""],
+	["typescript-language-features", "default", "configuration.inlayHints.functionLikeReturnTypes.enabled", "Enable/disable inlay hints for implicit return types on function signatures:\n```typescript\n\nfunction foo() /* :number */ {\n\treturn Date.now();\n} \n \n```", "The text inside the ``` block is code and should not be localized."],
+	["typescript-language-features", "default", "configuration.inlayHints.functionLikeReturnTypes.enabled.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.inlayHints.functionLikeReturnTypes.enabled#` instead.", ""],
+	["typescript-language-features", "default", "configuration.inlayHints.parameterNames.enabled", "Enable/disable inlay hints for parameter names:\n```typescript\n\nparseInt(/* str: */ '123', /* radix: */ 8)\n \n```", "The text inside the ``` block is code and should not be localized."],
+	["typescript-language-features", "default", "configuration.inlayHints.parameterNames.enabled.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.inlayHints.parameterNames.enabled#` instead.", ""],
+	["typescript-language-features", "default", "configuration.inlayHints.parameterNames.suppressWhenArgumentMatchesName", "Suppress parameter name hints on arguments whose text is identical to the parameter name.", ""],
+	["typescript-language-features", "default", "configuration.inlayHints.parameterNames.suppressWhenArgumentMatchesName.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.inlayHints.parameterNames.suppressWhenArgumentMatchesName#` instead.", ""],
+	["typescript-language-features", "default", "configuration.inlayHints.parameterTypes.enabled", "Enable/disable inlay hints for implicit parameter types:\n```typescript\n\nel.addEventListener('click', e /* :MouseEvent */ => ...)\n \n```", "The text inside the ``` block is code and should not be localized."],
+	["typescript-language-features", "default", "configuration.inlayHints.parameterTypes.enabled.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.inlayHints.parameterTypes.enabled#` instead.", ""],
+	["typescript-language-features", "default", "configuration.inlayHints.propertyDeclarationTypes.enabled", "Enable/disable inlay hints for implicit types on property declarations:\n```typescript\n\nclass Foo {\n\tprop /* :number */ = Date.now();\n}\n \n```", "The text inside the ``` block is code and should not be localized."],
+	["typescript-language-features", "default", "configuration.inlayHints.propertyDeclarationTypes.enabled.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.inlayHints.propertyDeclarationTypes.enabled#` instead.", ""],
+	["typescript-language-features", "default", "configuration.inlayHints.variableTypes.enabled", "Enable/disable inlay hints for implicit variable types:\n```typescript\n\nconst foo /* :number */ = Date.now();\n \n```", "The text inside the ``` block is code and should not be localized."],
+	["typescript-language-features", "default", "configuration.inlayHints.variableTypes.enabled.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.inlayHints.variableTypes.enabled#` instead.", ""],
+	["typescript-language-features", "default", "configuration.inlayHints.variableTypes.suppressWhenTypeMatchesName", "Suppress type hints on variables whose name is identical to the type name.", ""],
+	["typescript-language-features", "default", "configuration.inlayHints.variableTypes.suppressWhenTypeMatchesName.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.inlayHints.variableTypes.suppressWhenTypeMatchesName#` instead.", ""],
+	["typescript-language-features", "default", "configuration.languageFeatures", "Language Features", ""],
+	["typescript-language-features", "default", "configuration.preferGoToSourceDefinition", "Makes `Go to Definition` avoid type declaration files when possible by triggering `Go to Source Definition` instead. This allows `Go to Source Definition` to be triggered with the mouse gesture.", ""],
+	["typescript-language-features", "default", "configuration.preferGoToSourceDefinition.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.preferGoToSourceDefinition#` instead.", ""],
+	["typescript-language-features", "default", "configuration.preferences", "Preferences", ""],
+	["typescript-language-features", "default", "configuration.preferences.autoImportFileExcludePatterns.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.preferences.autoImportFileExcludePatterns#` instead.", ""],
+	["typescript-language-features", "default", "configuration.preferences.autoImportSpecifierExcludeRegexes.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.preferences.autoImportSpecifierExcludeRegexes#` instead.", ""],
+	["typescript-language-features", "default", "configuration.preferences.importModuleSpecifier.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.preferences.importModuleSpecifier#` instead.", ""],
+	["typescript-language-features", "default", "configuration.preferences.importModuleSpecifierEnding.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.preferences.importModuleSpecifierEnding#` instead.", ""],
+	["typescript-language-features", "default", "configuration.preferences.includePackageJsonAutoImports.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.preferences.includePackageJsonAutoImports#` instead.", ""],
+	["typescript-language-features", "default", "configuration.preferences.jsxAttributeCompletionStyle.auto", "Insert `={}` or `=\"\"` after attribute names based on the prop type. See `#js/ts.preferences.quoteStyle#` to control the type of quotes used for string attributes.", ""],
+	["typescript-language-features", "default", "configuration.preferences.jsxAttributeCompletionStyle.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.preferences.jsxAttributeCompletionStyle#` instead.", ""],
+	["typescript-language-features", "default", "configuration.preferences.organizeImports.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.preferences.organizeImports#` instead.", ""],
+	["typescript-language-features", "default", "configuration.preferences.preferTypeOnlyAutoImports.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.preferences.preferTypeOnlyAutoImports#` instead.", ""],
+	["typescript-language-features", "default", "configuration.preferences.quoteStyle.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.preferences.quoteStyle#` instead.", ""],
+	["typescript-language-features", "default", "configuration.preferences.renameMatchingJsxTags.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.preferences.renameMatchingJsxTags#` instead.", ""],
+	["typescript-language-features", "default", "configuration.preferences.useAliasesForRenames.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.preferences.useAliasesForRenames#` instead.", ""],
+	["typescript-language-features", "default", "configuration.referencesCodeLens.enabled", "Enable/disable references CodeLens in JavaScript and TypeScript files. This CodeLens shows the number of references for classes and exported functions and allows you to peek or navigate to them.", ""],
+	["typescript-language-features", "default", "configuration.referencesCodeLens.enabled.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.referencesCodeLens.enabled#` instead.", ""],
+	["typescript-language-features", "default", "configuration.referencesCodeLens.showOnAllFunctions", "Enable/disable the [references CodeLens](#js/ts.referencesCodeLens.enabled) on all functions in JavaScript and TypeScript files.", ""],
+	["typescript-language-features", "default", "configuration.referencesCodeLens.showOnAllFunctions.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.referencesCodeLens.showOnAllFunctions#` instead.", ""],
+	["typescript-language-features", "default", "configuration.reportStyleChecksAsWarnings.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.reportStyleChecksAsWarnings#` instead.", ""],
+	["typescript-language-features", "default", "configuration.serverAdvanced", "TS Server Advanced Settings", ""],
+	["typescript-language-features", "default", "configuration.suggest", "Suggestions", ""],
+	["typescript-language-features", "default", "configuration.suggest.autoImports", "Enable/disable auto import suggestions.", ""],
+	["typescript-language-features", "default", "configuration.suggest.autoImports.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.suggest.autoImports#` instead.", ""],
+	["typescript-language-features", "default", "configuration.suggest.classMemberSnippets.enabled", "Enable/disable snippet completions for class members.", ""],
+	["typescript-language-features", "default", "configuration.suggest.classMemberSnippets.enabled.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.suggest.classMemberSnippets.enabled#` instead.", ""],
+	["typescript-language-features", "default", "configuration.suggest.completeFunctionCalls", "Complete functions with their parameter signature.", ""],
+	["typescript-language-features", "default", "configuration.suggest.completeFunctionCalls.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.suggest.completeFunctionCalls#` instead.", ""],
+	["typescript-language-features", "default", "configuration.suggest.completeJSDocs.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.suggest.jsdoc.enabled#` instead.", ""],
+	["typescript-language-features", "default", "configuration.suggest.enabled.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.suggest.enabled#` instead.", ""],
+	["typescript-language-features", "default", "configuration.suggest.includeAutomaticOptionalChainCompletions", "Enable/disable showing completions on potentially undefined values that insert an optional chain call. Requires strict null checks to be enabled.", ""],
+	["typescript-language-features", "default", "configuration.suggest.includeAutomaticOptionalChainCompletions.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.suggest.includeAutomaticOptionalChainCompletions#` instead.", ""],
+	["typescript-language-features", "default", "configuration.suggest.includeCompletionsForImportStatements", "Enable/disable auto-import-style completions on partially-typed import statements.", ""],
+	["typescript-language-features", "default", "configuration.suggest.includeCompletionsForImportStatements.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.suggest.includeCompletionsForImportStatements#` instead.", ""],
+	["typescript-language-features", "default", "configuration.suggest.jsdoc.enabled", "Enable/disable suggestion to complete JSDoc comments.", ""],
+	["typescript-language-features", "default", "configuration.suggest.jsdoc.generateReturns", "Enable/disable generating `@returns` annotations for JSDoc templates.", ""],
+	["typescript-language-features", "default", "configuration.suggest.jsdoc.generateReturns.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.suggest.jsdoc.generateReturns#` instead.", ""],
+	["typescript-language-features", "default", "configuration.suggest.names", "Enable/disable including unique names from the file in JavaScript suggestions. Note that name suggestions are always disabled in JavaScript code that is semantically checked using `@ts-check` or `checkJs`.", ""],
+	["typescript-language-features", "default", "configuration.suggest.names.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.suggest.names#` instead.", ""],
+	["typescript-language-features", "default", "configuration.suggest.objectLiteralMethodSnippets.enabled", "Enable/disable snippet completions for methods in object literals.", ""],
+	["typescript-language-features", "default", "configuration.suggest.objectLiteralMethodSnippets.enabled.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.suggest.objectLiteralMethodSnippets.enabled#` instead.", ""],
+	["typescript-language-features", "default", "configuration.suggest.paths", "Enable/disable suggestions for paths in import statements and require calls.", ""],
+	["typescript-language-features", "default", "configuration.suggest.paths.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.suggest.paths#` instead.", ""],
+	["typescript-language-features", "default", "configuration.suggestionActions.enabled", "Enable/disable suggestion diagnostics for JavaScript and TypeScript files in the editor.", ""],
+	["typescript-language-features", "default", "configuration.suggestionActions.enabled.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.suggestionActions.enabled#` instead.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.diagnosticDir", "Directory where TypeScript server writes Node diagnostic output by passing `--diagnostic-dir`.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.experimental.enableProjectDiagnostics", "Enables project wide error reporting.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.experimental.enableProjectDiagnostics.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.tsserver.experimental.enableProjectDiagnostics#` instead.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.heapProfile", "Configures heap profiling for TypeScript server.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.heapProfile.dir", "Directory where TypeScript server writes heap profiles by passing `--heap-prof-dir`.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.heapProfile.enabled", "Enable heap profiling for TypeScript server by passing `--heap-prof`.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.heapProfile.interval", "Sampling interval in bytes for TypeScript server heap profiling by passing `--heap-prof-interval`.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.heapSnapshot", "Controls how many near-heap-limit snapshots TypeScript server writes by passing `--heapsnapshot-near-heap-limit`. Set to `0` to disable.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.maxMemory", "The maximum amount of memory (in MB) to allocate to the TypeScript server process. To use a memory limit greater than 4 GB, use `#js/ts.tsserver.node.path#` to run TS Server with a custom Node installation.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.maxTsServerMemory", "The maximum amount of memory (in MB) to allocate to the TypeScript server process. To use a memory limit greater than 4 GB, use `#js/ts.tsserver.node.path#` to run TS Server with a custom Node installation.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.maxTsServerMemory.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.tsserver.maxMemory#` instead.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.nodePath", "Run TS Server on a custom Node installation. This can be a path to a Node executable, or `node` if you want VS Code to detect a Node installation.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.nodePath.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.tsserver.node.path#` instead.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.useSeparateSyntaxServer", "Enable/disable spawning a separate TypeScript server that can more quickly respond to syntax related operations, such as calculating folding or computing document symbols.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.useSyntaxServer", "Controls if TypeScript launches a dedicated server to more quickly handle syntax related operations, such as computing code folding.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.useSyntaxServer.always", "Use a lighter weight syntax server to handle all IntelliSense operations. This disables project-wide features including auto-imports, cross-file completions, and go to definition for symbols in other files. Only use this for very large projects where performance is critical.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.useSyntaxServer.auto", "Spawn both a full server and a lighter weight server dedicated to syntax operations. The syntax server is used to speed up syntax operations and provide IntelliSense while projects are loading.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.useSyntaxServer.never", "Don't use a dedicated syntax server. Use a single server to handle all IntelliSense operations.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.useSyntaxServer.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.tsserver.useSyntaxServer#` instead.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.useVsCodeWatcher", "Use VS Code's file watchers instead of TypeScript's. Requires using TypeScript 5.4+ in the workspace.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.watchOptions", "Configure which watching strategies should be used to keep track of files and directories.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.watchOptions.fallbackPolling", "When using file system events, this option specifies the polling strategy that gets used when the system runs out of native file watchers and/or doesn't support native file watchers.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.watchOptions.fallbackPolling.dynamicPriorityPolling ", "Use a dynamic queue where less-frequently modified files will be checked less often.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.watchOptions.fallbackPolling.fixedPollingInterval", "Check every file for changes several times a second at a fixed interval.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.watchOptions.fallbackPolling.priorityPollingInterval", "Check every file for changes several times a second, but use heuristics to check certain types of files less frequently than others.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.watchOptions.synchronousWatchDirectory", "Disable deferred watching on directories. Deferred watching is useful when lots of file changes might occur at once (e.g. a change in node_modules from running npm install), but you might want to disable it with this flag for some less-common setups.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.watchOptions.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.tsserver.watchOptions#` instead.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.watchOptions.vscode", "Use VS Code's file watchers instead of TypeScript's. Requires using TypeScript 5.4+ in the workspace.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.watchOptions.watchDirectory", "Strategy for how entire directory trees are watched under systems that lack recursive file-watching functionality.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.watchOptions.watchDirectory.dynamicPriorityPolling", "Use a dynamic queue where less-frequently modified directories will be checked less often.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.watchOptions.watchDirectory.fixedChunkSizePolling", "Polls directories in chunks at regular interval.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.watchOptions.watchDirectory.fixedPollingInterval", "Check every directory for changes several times a second at a fixed interval.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.watchOptions.watchDirectory.useFsEvents", "Attempt to use the operating system/file system's native events for directory changes.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.watchOptions.watchFile", "Strategy for how individual files are watched.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.watchOptions.watchFile.dynamicPriorityPolling", "Use a dynamic queue where less-frequently modified files will be checked less often.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.watchOptions.watchFile.fixedChunkSizePolling", "Polls files in chunks at regular interval.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.watchOptions.watchFile.fixedPollingInterval", "Check every file for changes several times a second at a fixed interval.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.watchOptions.watchFile.priorityPollingInterval", "Check every file for changes several times a second, but use heuristics to check certain types of files less frequently than others.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.watchOptions.watchFile.useFsEvents", "Attempt to use the operating system/file system's native events for file changes.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.watchOptions.watchFile.useFsEventsOnParentDirectory", "Attempt to use the operating system/file system's native events to listen for changes on a file's containing directories. This can use fewer file watchers, but might be less accurate.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.web.projectWideIntellisense.enabled", "Enable/disable project-wide IntelliSense on web. Requires that VS Code is running in a trusted context.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.web.projectWideIntellisense.enabled.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.tsserver.web.projectWideIntellisense.enabled#` instead.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.web.projectWideIntellisense.suppressSemanticErrors", "Suppresses semantic errors on web even when project wide IntelliSense is enabled. This is always on when project wide IntelliSense is not enabled or available. See `#js/ts.tsserver.web.projectWideIntellisense.enabled#`", ""],
+	["typescript-language-features", "default", "configuration.tsserver.web.projectWideIntellisense.suppressSemanticErrors.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.tsserver.web.projectWideIntellisense.suppressSemanticErrors#` instead.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.web.typeAcquisition.enabled", "Enable/disable package acquisition on the web. This enables IntelliSense for imported packages. Requires `#js/ts.tsserver.web.projectWideIntellisense.enabled#`. Currently not supported for Safari.", ""],
+	["typescript-language-features", "default", "configuration.tsserver.web.typeAcquisition.enabled.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.tsserver.web.typeAcquisition.enabled#` instead.", ""],
+	["typescript-language-features", "default", "configuration.updateImportsOnFileMove.enabled.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.updateImportsOnFileMove.enabled#` instead.", ""],
+	["typescript-language-features", "default", "configuration.updateImportsOnPaste", "Automatically update imports when pasting code. Requires TypeScript 5.6+.", ""],
+	["typescript-language-features", "default", "configuration.updateImportsOnPaste.enabled.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.updateImportsOnPaste.enabled#` instead.", ""],
+	["typescript-language-features", "default", "configuration.validate.enable", "Enable/disable JavaScript and TypeScript validation.", ""],
+	["typescript-language-features", "default", "configuration.validate.enable.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.validate.enabled#` instead.", ""],
+	["typescript-language-features", "default", "configuration.validation", "Validation", ""],
+	["typescript-language-features", "default", "configuration.workspaceSymbols.excludeLibrarySymbols.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.workspaceSymbols.excludeLibrarySymbols#` instead.", ""],
+	["typescript-language-features", "default", "configuration.workspaceSymbols.scope.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.workspaceSymbols.scope#` instead.", ""],
+	["typescript-language-features", "default", "description", "Provides rich language support for JavaScript and TypeScript.", ""],
+	["typescript-language-features", "default", "displayName", "JavaScript and TypeScript Language Features", ""],
+	["typescript-language-features", "default", "format.enable", "Enable/disable the default JavaScript and TypeScript formatter.", ""],
+	["typescript-language-features", "default", "format.indentSwitchCase", "Indent case clauses in switch statements. Requires using TypeScript 5.1+ in the workspace.", ""],
+	["typescript-language-features", "default", "format.insertSpaceAfterCommaDelimiter", "Defines space handling after a comma delimiter.", ""],
+	["typescript-language-features", "default", "format.insertSpaceAfterConstructor", "Defines space handling after the constructor keyword.", ""],
+	["typescript-language-features", "default", "format.insertSpaceAfterFunctionKeywordForAnonymousFunctions", "Defines space handling after function keyword for anonymous functions.", ""],
+	["typescript-language-features", "default", "format.insertSpaceAfterKeywordsInControlFlowStatements", "Defines space handling after keywords in a control flow statement.", ""],
+	["typescript-language-features", "default", "format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces", "Defines space handling after opening and before closing empty braces.", ""],
+	["typescript-language-features", "default", "format.insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces", "Defines space handling after opening and before closing JSX expression braces.", ""],
+	["typescript-language-features", "default", "format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBraces", "Defines space handling after opening and before closing non-empty braces.", ""],
+	["typescript-language-features", "default", "format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets", "Defines space handling after opening and before closing non-empty brackets.", ""],
+	["typescript-language-features", "default", "format.insertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis", "Defines space handling after opening and before closing non-empty parenthesis.", ""],
+	["typescript-language-features", "default", "format.insertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces", "Defines space handling after opening and before closing template string braces.", ""],
+	["typescript-language-features", "default", "format.insertSpaceAfterSemicolonInForStatements", "Defines space handling after a semicolon in a for statement.", ""],
+	["typescript-language-features", "default", "format.insertSpaceAfterTypeAssertion", "Defines space handling after type assertions in TypeScript.", ""],
+	["typescript-language-features", "default", "format.insertSpaceBeforeAndAfterBinaryOperators", "Defines space handling after a binary operator.", ""],
+	["typescript-language-features", "default", "format.insertSpaceBeforeFunctionParenthesis", "Defines space handling before function argument parentheses.", ""],
+	["typescript-language-features", "default", "format.placeOpenBraceOnNewLineForControlBlocks", "Defines whether an open brace is put onto a new line for control blocks or not.", ""],
+	["typescript-language-features", "default", "format.placeOpenBraceOnNewLineForFunctions", "Defines whether an open brace is put onto a new line for functions or not.", ""],
+	["typescript-language-features", "default", "format.semicolons", "Defines handling of optional semicolons.", ""],
+	["typescript-language-features", "default", "format.semicolons.ignore", "Don't insert or remove any semicolons.", ""],
+	["typescript-language-features", "default", "format.semicolons.insert", "Insert semicolons at statement ends.", ""],
+	["typescript-language-features", "default", "format.semicolons.remove", "Remove unnecessary semicolons.", ""],
+	["typescript-language-features", "default", "inlayHints.parameterNames.all", "Enable parameter name hints for literal and non-literal arguments.", ""],
+	["typescript-language-features", "default", "inlayHints.parameterNames.literals", "Enable parameter name hints only for literal arguments.", ""],
+	["typescript-language-features", "default", "inlayHints.parameterNames.none", "Disable parameter name hints.", ""],
+	["typescript-language-features", "default", "javascript.format.enable", "Enable/disable default JavaScript formatter.", ""],
+	["typescript-language-features", "default", "javascript.goToProjectConfig.title", "Go to Project Configuration (jsconfig / tsconfig)", ""],
+	["typescript-language-features", "default", "javascript.preferences.jsxAttributeCompletionStyle.auto", "Insert `={}` or `=\"\"` after attribute names based on the prop type. See `#javascript.preferences.quoteStyle#` to control the type of quotes used for string attributes.", ""],
+	["typescript-language-features", "default", "javascript.preferences.organizeImports", "Advanced preferences that control how imports are ordered.", ""],
+	["typescript-language-features", "default", "javascript.suggestionActions.enabled", "Enable/disable suggestion diagnostics for JavaScript files in the editor.", ""],
+	["typescript-language-features", "default", "javascript.validate.enable", "Enable/disable JavaScript validation.", ""],
+	["typescript-language-features", "default", "reloadProjects.title", "Reload Project", ""],
+	["typescript-language-features", "default", "taskDefinition.tsconfig.description", "The tsconfig file that defines the TS build.", ""],
+	["typescript-language-features", "default", "typescript.autoClosingTags", "Enable/disable automatic closing of JSX tags.", ""],
+	["typescript-language-features", "default", "typescript.check.npmIsInstalled", "Check if npm is installed for [Automatic Type Acquisition](https://code.visualstudio.com/docs/nodejs/working-with-javascript#_typings-and-automatic-type-acquisition).", ""],
+	["typescript-language-features", "default", "typescript.check.npmIsInstalled.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.tsserver.checkNpmIsInstalled#` instead.", ""],
+	["typescript-language-features", "default", "typescript.disableAutomaticTypeAcquisition", "Disables [automatic type acquisition](https://code.visualstudio.com/docs/nodejs/working-with-javascript#_typings-and-automatic-type-acquisition). Automatic type acquisition fetches `@types` packages from npm to improve IntelliSense for external libraries.", ""],
+	["typescript-language-features", "default", "typescript.disableAutomaticTypeAcquisition.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.tsserver.automaticTypeAcquisition.enabled#` instead.", ""],
+	["typescript-language-features", "default", "typescript.enablePromptUseWorkspaceTsdk", "Enables prompting of users to use the TypeScript version configured in the workspace for Intellisense.", ""],
+	["typescript-language-features", "default", "typescript.enablePromptUseWorkspaceTsdk.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.tsdk.promptToUseWorkspaceVersion#` instead.", ""],
+	["typescript-language-features", "default", "typescript.findAllFileReferences", "Find File References", ""],
+	["typescript-language-features", "default", "typescript.format.enable", "Enable/disable default TypeScript formatter.", ""],
+	["typescript-language-features", "default", "typescript.goToProjectConfig.title", "Go to Project Configuration (tsconfig)", ""],
+	["typescript-language-features", "default", "typescript.goToSourceDefinition", "Go to Source Definition", ""],
+	["typescript-language-features", "default", "typescript.locale", "Sets the locale used to report JavaScript and TypeScript errors. Defaults to use VS Code's locale.", ""],
+	["typescript-language-features", "default", "typescript.locale.auto", "Use VS Code's configured display language.", ""],
+	["typescript-language-features", "default", "typescript.locale.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.locale#` instead.", ""],
+	["typescript-language-features", "default", "typescript.npm", "Specifies the path to the npm executable used for [Automatic Type Acquisition](https://code.visualstudio.com/docs/nodejs/working-with-javascript#_typings-and-automatic-type-acquisition).", ""],
+	["typescript-language-features", "default", "typescript.npm.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.tsserver.npm.path#` instead.", ""],
+	["typescript-language-features", "default", "typescript.openTsServerLog.title", "Open TS Server log", ""],
+	["typescript-language-features", "default", "typescript.preferences.autoImportFileExcludePatterns", "Specify glob patterns of files to exclude from auto imports. Relative paths are resolved relative to the workspace root. Patterns are evaluated using tsconfig.json [`exclude`](https://www.typescriptlang.org/tsconfig#exclude) semantics.", ""],
+	["typescript-language-features", "default", "typescript.preferences.autoImportSpecifierExcludeRegexes", "Specify regular expressions to exclude auto imports with matching import specifiers. Examples:\n\n- `^node:`\n- `lib/internal` (slashes don't need to be escaped...)\n- `/lib\\/internal/i` (...unless including surrounding slashes for `i` or `u` flags)\n- `^lodash$` (only allow subpath imports from lodash)", ""],
+	["typescript-language-features", "default", "typescript.preferences.importModuleSpecifier", "Preferred path style for auto imports.", ""],
+	["typescript-language-features", "default", "typescript.preferences.importModuleSpecifier.nonRelative", "Prefers a non-relative import based on the `baseUrl` or `paths` configured in your `jsconfig.json` / `tsconfig.json`.", ""],
+	["typescript-language-features", "default", "typescript.preferences.importModuleSpecifier.projectRelative", "Prefers a non-relative import only if the relative import path would leave the package or project directory.", ""],
+	["typescript-language-features", "default", "typescript.preferences.importModuleSpecifier.relative", "Prefers a relative path to the imported file location.", ""],
+	["typescript-language-features", "default", "typescript.preferences.importModuleSpecifier.shortest", "Prefers a non-relative import only if one is available that has fewer path segments than a relative import.", ""],
+	["typescript-language-features", "default", "typescript.preferences.importModuleSpecifierEnding", "Preferred path ending for auto imports.", ""],
+	["typescript-language-features", "default", "typescript.preferences.importModuleSpecifierEnding.auto", "Use project settings to select a default.", ""],
+	["typescript-language-features", "default", "typescript.preferences.importModuleSpecifierEnding.index", "Shorten `./component/index.js` to `./component/index`.", ""],
+	["typescript-language-features", "default", "typescript.preferences.importModuleSpecifierEnding.js", "Do not shorten path endings; include the `.js` or `.ts` extension.", ""],
+	["typescript-language-features", "default", "typescript.preferences.importModuleSpecifierEnding.label.js", ".js / .ts", ""],
+	["typescript-language-features", "default", "typescript.preferences.importModuleSpecifierEnding.minimal", "Shorten `./component/index.js` to `./component`.", ""],
+	["typescript-language-features", "default", "typescript.preferences.includePackageJsonAutoImports", "Enable/disable searching `package.json` dependencies for available auto imports.", ""],
+	["typescript-language-features", "default", "typescript.preferences.includePackageJsonAutoImports.auto", "Search dependencies based on estimated performance impact.", ""],
+	["typescript-language-features", "default", "typescript.preferences.includePackageJsonAutoImports.off", "Never search dependencies.", ""],
+	["typescript-language-features", "default", "typescript.preferences.includePackageJsonAutoImports.on", "Always search dependencies.", ""],
+	["typescript-language-features", "default", "typescript.preferences.jsxAttributeCompletionStyle", "Preferred style for JSX attribute completions.", ""],
+	["typescript-language-features", "default", "typescript.preferences.jsxAttributeCompletionStyle.auto", "Insert `={}` or `=\"\"` after attribute names based on the prop type. See `#typescript.preferences.quoteStyle#` to control the type of quotes used for string attributes.", ""],
+	["typescript-language-features", "default", "typescript.preferences.jsxAttributeCompletionStyle.braces", "Insert `={}` after attribute names.", ""],
+	["typescript-language-features", "default", "typescript.preferences.jsxAttributeCompletionStyle.none", "Only insert attribute names.", ""],
+	["typescript-language-features", "default", "typescript.preferences.organizeImports", "Advanced preferences that control how imports are ordered.", ""],
+	["typescript-language-features", "default", "typescript.preferences.organizeImports.accentCollation", "Requires `organizeImports.unicodeCollation: 'unicode'`. Compare characters with diacritical marks as unequal to base character.", ""],
+	["typescript-language-features", "default", "typescript.preferences.organizeImports.caseFirst", "Requires `organizeImports.unicodeCollation: 'unicode'`, and `organizeImports.caseSensitivity` is not `caseInsensitive`. Indicates whether upper-case will sort before lower-case.", ""],
+	["typescript-language-features", "default", "typescript.preferences.organizeImports.caseFirst.default", "Default order given by `locale`.", ""],
+	["typescript-language-features", "default", "typescript.preferences.organizeImports.caseFirst.lower", "Lower-case comes before upper-case. E.g.` a, A, z, Z`.", ""],
+	["typescript-language-features", "default", "typescript.preferences.organizeImports.caseFirst.upper", "Upper-case comes before lower-case. E.g. ` A, a, B, b`.", ""],
+	["typescript-language-features", "default", "typescript.preferences.organizeImports.caseSensitivity", "Specifies how imports should be sorted with regards to case-sensitivity. If `auto` or unspecified, we will detect the case-sensitivity per file", ""],
+	["typescript-language-features", "default", "typescript.preferences.organizeImports.caseSensitivity.auto", "Detect case-sensitivity for import sorting.", ""],
+	["typescript-language-features", "default", "typescript.preferences.organizeImports.caseSensitivity.insensitive", "Sort imports case-insensitively.", ""],
+	["typescript-language-features", "default", "typescript.preferences.organizeImports.caseSensitivity.sensitive", "Sort imports case-sensitively.", ""],
+	["typescript-language-features", "default", "typescript.preferences.organizeImports.locale", "Requires `organizeImports.unicodeCollation: 'unicode'`. Overrides the locale used for collation. Specify `auto` to use the UI locale.", ""],
+	["typescript-language-features", "default", "typescript.preferences.organizeImports.numericCollation", "Requires `organizeImports.unicodeCollation: 'unicode'`. Sort numeric strings by integer value.", ""],
+	["typescript-language-features", "default", "typescript.preferences.organizeImports.typeOrder", "Specify how type-only named imports should be sorted.", ""],
+	["typescript-language-features", "default", "typescript.preferences.organizeImports.typeOrder.auto", "Detect where type-only named imports should be sorted.", ""],
+	["typescript-language-features", "default", "typescript.preferences.organizeImports.typeOrder.first", "Type only named imports are sorted to the beginning of the import list. E.g. `import { type A, type Y, B, Z } from 'module';`", ""],
+	["typescript-language-features", "default", "typescript.preferences.organizeImports.typeOrder.inline", "Named imports are sorted by name only. E.g. `import { type A, B, type Y, Z } from 'module';`", ""],
+	["typescript-language-features", "default", "typescript.preferences.organizeImports.typeOrder.last", "Type only named imports are sorted to the end of the import list. E.g. `import { B, Z, type A, type Y } from 'module';`", ""],
+	["typescript-language-features", "default", "typescript.preferences.organizeImports.unicodeCollation", "Specify whether to sort imports using Unicode or Ordinal collation.", ""],
+	["typescript-language-features", "default", "typescript.preferences.organizeImports.unicodeCollation.ordinal", "Sort imports using the numeric value of each code point.", ""],
+	["typescript-language-features", "default", "typescript.preferences.organizeImports.unicodeCollation.unicode", "Sort imports using the Unicode code collation.", ""],
+	["typescript-language-features", "default", "typescript.preferences.preferTypeOnlyAutoImports", "Include the `type` keyword in auto-imports whenever possible. Requires using TypeScript 5.3+ in the workspace.", ""],
+	["typescript-language-features", "default", "typescript.preferences.quoteStyle", "Preferred quote style to use for Quick Fixes.", ""],
+	["typescript-language-features", "default", "typescript.preferences.quoteStyle.auto", "Infer quote type from existing code", ""],
+	["typescript-language-features", "default", "typescript.preferences.quoteStyle.double", "Always use double quotes: `\"`", ""],
+	["typescript-language-features", "default", "typescript.preferences.quoteStyle.single", "Always use single quotes: `'`", ""],
+	["typescript-language-features", "default", "typescript.preferences.renameMatchingJsxTags", "When on a JSX tag, try to rename the matching tag instead of renaming the symbol. Requires using TypeScript 5.1+ in the workspace.", ""],
+	["typescript-language-features", "default", "typescript.preferences.useAliasesForRenames", "Enable/disable introducing aliases for object shorthand properties during renames.", ""],
+	["typescript-language-features", "default", "typescript.problemMatchers.tsc.label", "TypeScript problems", ""],
+	["typescript-language-features", "default", "typescript.problemMatchers.tscWatch.label", "TypeScript problems (watch mode)", ""],
+	["typescript-language-features", "default", "typescript.problemMatchers.tsgo-watch.label", "TypeScript problems (watch mode)", ""],
+	["typescript-language-features", "default", "typescript.removeUnusedImports", "Remove Unused Imports", ""],
+	["typescript-language-features", "default", "typescript.reportStyleChecksAsWarnings", "Report style checks as warnings.", ""],
+	["typescript-language-features", "default", "typescript.restartTsServer", "Restart TS Server", ""],
+	["typescript-language-features", "default", "typescript.selectTypeScriptVersion.title", "Select TypeScript Version...", ""],
+	["typescript-language-features", "default", "typescript.sortImports", "Sort Imports", ""],
+	["typescript-language-features", "default", "typescript.suggest.enabled", "Enable/disable autocomplete suggestions.", ""],
+	["typescript-language-features", "default", "typescript.suggestionActions.enabled", "Enable/disable suggestion diagnostics for TypeScript files in the editor.", ""],
+	["typescript-language-features", "default", "typescript.tsc.autoDetect", "Controls auto detection of tsc tasks.", ""],
+	["typescript-language-features", "default", "typescript.tsc.autoDetect.build", "Only create single run compile tasks.", ""],
+	["typescript-language-features", "default", "typescript.tsc.autoDetect.off", "Disable this feature.", ""],
+	["typescript-language-features", "default", "typescript.tsc.autoDetect.on", "Create both build and watch tasks.", ""],
+	["typescript-language-features", "default", "typescript.tsc.autoDetect.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.tsc.autoDetect#` instead.", ""],
+	["typescript-language-features", "default", "typescript.tsc.autoDetect.watch", "Only create compile and watch tasks.", ""],
+	["typescript-language-features", "default", "typescript.tsdk.desc", "Specifies the folder path to the tsserver and `lib*.d.ts` files under a TypeScript install to use for IntelliSense, for example: `./node_modules/typescript/lib`.\n\n- When specified as a user setting, the TypeScript version from `js/ts.tsdk.path` automatically replaces the built-in TypeScript version.\n- When specified as a workspace setting, `js/ts.tsdk.path` allows you to switch to use that workspace version of TypeScript for IntelliSense with the `TypeScript: Select TypeScript version` command.\n\nSee the [TypeScript documentation](https://code.visualstudio.com/docs/typescript/typescript-compiling#_using-newer-typescript-versions) for more detail about managing TypeScript versions.", ""],
+	["typescript-language-features", "default", "typescript.tsdk.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.tsdk.path#` instead.", ""],
+	["typescript-language-features", "default", "typescript.tsserver.enableTracing", "Enables tracing TS server performance to a directory. These trace files can be used to diagnose TS Server performance issues. The log may contain file paths, source code, and other potentially sensitive information from your project.", ""],
+	["typescript-language-features", "default", "typescript.tsserver.enableTracing.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.tsserver.tracing.enabled#` instead.", ""],
+	["typescript-language-features", "default", "typescript.tsserver.log", "Enables logging of the TS server to a file. This log can be used to diagnose TS Server issues. The log may contain file paths, source code, and other potentially sensitive information from your project.", ""],
+	["typescript-language-features", "default", "typescript.tsserver.log.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.tsserver.log#` instead.", ""],
+	["typescript-language-features", "default", "typescript.tsserver.pluginPaths", "Additional paths to discover TypeScript Language Service plugins.", ""],
+	["typescript-language-features", "default", "typescript.tsserver.pluginPaths.item", "Either an absolute or relative path. Relative path will be resolved against workspace folder(s).", ""],
+	["typescript-language-features", "default", "typescript.tsserver.pluginPaths.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.tsserver.pluginPaths#` instead.", ""],
+	["typescript-language-features", "default", "typescript.tsserver.trace", "Enables tracing of messages sent to the TS server. This trace can be used to diagnose TS Server issues. The trace may contain file paths, source code, and other potentially sensitive information from your project.", ""],
+	["typescript-language-features", "default", "typescript.updateImportsOnFileMove.enabled", "Enable/disable automatic updating of import paths when you rename or move a file in VS Code.", ""],
+	["typescript-language-features", "default", "typescript.updateImportsOnFileMove.enabled.always", "Always update paths automatically.", ""],
+	["typescript-language-features", "default", "typescript.updateImportsOnFileMove.enabled.never", "Never rename paths and don't prompt.", ""],
+	["typescript-language-features", "default", "typescript.updateImportsOnFileMove.enabled.prompt", "Prompt on each rename.", ""],
+	["typescript-language-features", "default", "typescript.useTsgo", "Disables TypeScript and JavaScript language features to allow usage of the TypeScript Go experimental extension. Requires TypeScript Go to be installed and configured. Requires reloading extensions after changing this setting.", ""],
+	["typescript-language-features", "default", "typescript.useTsgo.unifiedDeprecationMessage", "This setting is deprecated. Use `#js/ts.experimental.useTsgo#` instead.", ""],
+	["typescript-language-features", "default", "typescript.validate.enable", "Enable/disable TypeScript validation.", ""],
+	["typescript-language-features", "default", "typescript.workspaceSymbols.excludeLibrarySymbols", "Exclude symbols that come from library files in `Go to Symbol in Workspace` results. Requires using TypeScript 5.3+ in the workspace.", ""],
+	["typescript-language-features", "default", "typescript.workspaceSymbols.scope", "Controls which files are searched by [Go to Symbol in Workspace](https://code.visualstudio.com/docs/editor/editingevolved#_open-symbol-by-name).", ""],
+	["typescript-language-features", "default", "typescript.workspaceSymbols.scope.allOpenProjects", "Search all open JavaScript or TypeScript projects for symbols.", ""],
+	["typescript-language-features", "default", "typescript.workspaceSymbols.scope.currentProject", "Only search for symbols in the current JavaScript or TypeScript project.", ""],
+	["typescript-language-features", "default", "virtualWorkspaces", "In virtual workspaces, resolving and finding references across files is not supported.", ""],
+	["typescript-language-features", "default", "walkthroughs.nodejsWelcome.debugJsFile.altText", "Debug and run your JavaScript code in Node.js with Visual Studio Code.", ""],
+	["typescript-language-features", "default", "walkthroughs.nodejsWelcome.debugJsFile.description", "Once you've installed Node.js, you can run JavaScript programs at a terminal by entering ``node your-file-name.js``\nAnother easy way to run Node.js programs is by using VS Code's debugger which lets you run your code, pause at different points, and help you understand what's going on step-by-step.\n[Start Debugging](command:javascript-walkthrough.commands.debugJsFile)", ""],
+	["typescript-language-features", "default", "walkthroughs.nodejsWelcome.debugJsFile.title", "Run and Debug your JavaScript", ""],
+	["typescript-language-features", "default", "walkthroughs.nodejsWelcome.description", "Make the most of Visual Studio Code's first-class JavaScript experience.", ""],
+	["typescript-language-features", "default", "walkthroughs.nodejsWelcome.downloadNode.forLinux.description", "Node.js is an easy way to run JavaScript code. You can use it to quickly build command-line apps and servers. It also comes with npm, a package manager which makes reusing and sharing JavaScript code easy.\n[Install Node.js](https://nodejs.org/en/download/package-manager/)", ""],
+	["typescript-language-features", "default", "walkthroughs.nodejsWelcome.downloadNode.forLinux.title", "Install Node.js", ""],
+	["typescript-language-features", "default", "walkthroughs.nodejsWelcome.downloadNode.forMacOrWindows.description", "Node.js is an easy way to run JavaScript code. You can use it to quickly build command-line apps and servers. It also comes with npm, a package manager which makes reusing and sharing JavaScript code easy.\n[Install Node.js](https://nodejs.org/en/download/)", ""],
+	["typescript-language-features", "default", "walkthroughs.nodejsWelcome.downloadNode.forMacOrWindows.title", "Install Node.js", ""],
+	["typescript-language-features", "default", "walkthroughs.nodejsWelcome.learnMoreAboutJs.altText", "Learn more about JavaScript and Node.js in Visual Studio Code.", ""],
+	["typescript-language-features", "default", "walkthroughs.nodejsWelcome.learnMoreAboutJs.description", "Want to get more comfortable with JavaScript, Node.js, and VS Code? Be sure to check out our docs!\nWe've got lots of resources for learning [JavaScript](https://code.visualstudio.com/docs/nodejs/working-with-javascript) and [Node.js](https://code.visualstudio.com/docs/nodejs/nodejs-tutorial).\n\n[Learn More](https://code.visualstudio.com/docs/nodejs/nodejs-tutorial)", ""],
+	["typescript-language-features", "default", "walkthroughs.nodejsWelcome.learnMoreAboutJs.title", "Explore More", ""],
+	["typescript-language-features", "default", "walkthroughs.nodejsWelcome.makeJsFile.description", "Let's write our first JavaScript file. We'll have to create a new file and save it with the ``.js`` extension at the end of the file name.\n[Create a JavaScript File](command:javascript-walkthrough.commands.createJsFile)", ""],
+	["typescript-language-features", "default", "walkthroughs.nodejsWelcome.makeJsFile.title", "Create a JavaScript File", ""],
+	["typescript-language-features", "default", "walkthroughs.nodejsWelcome.title", "Get started with JavaScript and Node.js", ""],
+	["typescript-language-features", "default", "workspaceTrust", "The extension requires workspace trust when the workspace version is used because it executes code specified by the workspace.", ""],
+	["vb", "default", "description", "Provides snippets, syntax highlighting, bracket matching and folding in Visual Basic files.", ""],
+	["vb", "default", "displayName", "Visual Basic Language Basics", ""],
+	["xml", "default", "description", "Provides syntax highlighting and bracket matching in XML files.", ""],
+	["xml", "default", "displayName", "XML Language Basics", ""],
+	["yaml", "default", "description", "Provides syntax highlighting and bracket matching in YAML files.", ""],
+	["yaml", "default", "displayName", "YAML Language Basics", ""],
+];
+
+const DecodePackageNLSRow = (Values: PackageNLSRowValues): PackageNLSRow => {
+	const [Extension, Locale, Key, Message, Comment] = Values;
+
+	return { Extension, Locale, Key, Message, Comment };
+};
+
+/** Every upstream extension manifest NLS message, sorted by extension, locale and key. */
+export const PACKAGE_NLS_ROWS: readonly PackageNLSRow[] = PackageNLSRowValues.map(DecodePackageNLSRow);
 
 /** Every distinct message key across the pinned extension bundles, sorted. */
-export const PACKAGE_NLS_KEYS: readonly PackageNLSKey[] = [
+export const PACKAGE_NLS_KEYS = [
 	"addCellOutputToChat.title",
 	"category",
 	"cleanInvalidImageAttachment.title",
@@ -5261,7 +3601,10 @@ export const PACKAGE_NLS_KEYS: readonly PackageNLSKey[] = [
 	"welcome.publishFolder",
 	"welcome.publishWorkspaceFolder",
 	"workspaceTrust",
-];
+] as const;
+
+/** One validated extension manifest NLS message key. */
+export type PackageNLSKey = (typeof PACKAGE_NLS_KEYS)[number];
 
 /** The typed key for one key text, or `undefined` when no pinned bundle uses it. */
 export function FindPackageNLSKey(Text: string): PackageNLSKey | undefined {

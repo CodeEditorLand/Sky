@@ -42,7 +42,7 @@ describe("Services registry split layout", () => {
 	it("keeps keys and the live-bag reader in the compact registry", () => {
 		expect(typeof ServicesRegistry.ReadCelService).toBe("function");
 
-		expect(Object.keys(ServicesRegistry.CelServiceKey).length).toBe(127);
+		expect(Object.keys(ServicesRegistry.CelServiceKey).length).toBe(135);
 
 		expect("CelServiceRegistry" in ServicesRegistry).toBe(false);
 

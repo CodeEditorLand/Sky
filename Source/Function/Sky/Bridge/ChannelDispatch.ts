@@ -1,17 +1,18 @@
 /**
- * # Sky/Source/Function/Sky/Bridge/ChannelDispatch.ts: DispatchGraph-backed lookup for the SkyChannels mirror
+ * # Sky/Source/Function/Sky/Bridge/ChannelDispatch.ts: SurfaceDescriptor-backed lookup for the SkyChannels mirror
  *
  * @module Sky/Bridge/ChannelDispatch
  *
  * ## Contract
  *
- * - `SkyChannelDispatchRows` maps every `SkyEvent/` dispatch row's `Method`
- *   wire to its generated `DispatchGraph` row.
+ * - `SkyChannelDispatchRows` maps every `SkyEvent` family SurfaceDescriptor
+ *   row's `Member` wire to its generated row.
  * - `HasSkyChannelDispatchRow(Channel)` is true when the wire is a generated
- *   `SkyEvent/` row or one of the two test-only diagnostics channels that are
- *   emitted through dynamic helpers and therefore have no `SkyEvent` variant.
+ *   SkyEvent descriptor row or one of the two test-only diagnostics channels
+ *   that are emitted through dynamic helpers and therefore have no `SkyEvent`
+ *   variant.
  * - `MissingSkyChannelDispatchRows()` lists `SkyChannels` rows without a
- *   generated dispatch row; the expected result is empty.
+ *   generated descriptor row; the expected result is empty.
  *
  * ## Limits
  *
@@ -20,7 +21,7 @@
  *   `SkyEvent` variant to derive a dispatch row from.
  */
 
-import { DispatchGraph } from "@codeeditorland/wind/Target/Transport/Generated/DispatchGraph.js";
+import { SurfaceDescriptorRows } from "@codeeditorland/wind/Target/Transport/Generated/SurfaceDescriptor.js";
 
 import { SkyChannels } from "../../Generated/SkyChannels.js";
 
@@ -31,11 +32,11 @@ const NonDispatchChannels: ReadonlySet<string> = new Set([
 	"sky://test/emit-success-diagnostics",
 ]);
 
-/** Every generated `SkyEvent/` dispatch row keyed by its channel wire. */
+/** Every generated SkyEvent descriptor row keyed by its channel wire. */
 export const SkyChannelDispatchRows = new Map(
-	DispatchGraph.filter((Row) => Row.Key.startsWith("SkyEvent/")).map(
-		(Row) => [Row.Method, Row] as const,
-	),
+	SurfaceDescriptorRows.filter(
+		(Row) => Row.Family === "SkyEvent" && Row.Shape === "SkyEvent",
+	).map((Row) => [Row.Member, Row] as const),
 );
 
 /** Whether a SkyChannels row has a generated dispatch row. */

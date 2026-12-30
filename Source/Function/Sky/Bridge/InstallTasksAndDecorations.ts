@@ -351,7 +351,7 @@ export default async (Dependencies: {
 
 	TryRegisterDecorationsProvider(0);
 
-	await Register("sky://decorations/changed", (Payload: any) => {
+	await Register(SkyEvent.DecorationsChanged, (Payload: any) => {
 		try {
 			const Provider: any = (globalThis as any)
 				.__CEL_DECORATION_PROVIDER__;

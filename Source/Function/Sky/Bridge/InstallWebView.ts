@@ -4118,7 +4118,7 @@ export default async (Dependencies: {
 	const SerializerResolvers = new Map<string, any>();
 
 	/** Monotonic suffix for restored panel handles. */
-	await Register("sky://webview/registerSerializer", (Payload: any) => {
+	await Register(SkyEvent.WebviewRegisterSerializer, (Payload: any) => {
 		Relay("cel:webview:registerSerializer", Payload);
 
 		if (SkyWebViewAdapter.NativeExtensionHostOwns()) return;
@@ -4396,7 +4396,7 @@ export default async (Dependencies: {
 		}
 	});
 
-	await Register("sky://webview/unregisterSerializer", (Payload: any) => {
+	await Register(SkyEvent.WebviewUnregisterSerializer, (Payload: any) => {
 		Relay("cel:webview:unregisterSerializer", Payload);
 
 		if (SkyWebViewAdapter.NativeExtensionHostOwns()) return;

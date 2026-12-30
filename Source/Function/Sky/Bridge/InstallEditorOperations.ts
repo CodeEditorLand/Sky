@@ -2535,7 +2535,7 @@ export default async (Dependencies: {
 	};
 
 	/** Handles `sky://editor/inset-created`. */
-	await Register("sky://editor/inset-created", (Payload: any) => {
+	await Register(SkyEvent.EditorInsetCreated, (Payload: any) => {
 		const Handle = String(Payload?.handle ?? "");
 
 		if (!Handle) return;
@@ -2561,7 +2561,7 @@ export default async (Dependencies: {
 	});
 
 	/** Handles `sky://editor/inset-disposed`. */
-	await Register("sky://editor/inset-disposed", (Payload: any) => {
+	await Register(SkyEvent.EditorInsetDisposed, (Payload: any) => {
 		const Handle = String(Payload?.handle ?? "");
 
 		if (Handle) {
@@ -2576,7 +2576,7 @@ export default async (Dependencies: {
 	});
 
 	/** Handles `sky://editor/inset-message`. */
-	await Register("sky://editor/inset-message", (Payload: any) => {
+	await Register(SkyEvent.EditorInsetMessage, (Payload: any) => {
 		const Handle = String(Payload?.handle ?? "");
 
 		const Record = InsetRecords.get(Handle);
@@ -2595,7 +2595,7 @@ export default async (Dependencies: {
 	});
 
 	/** Handles `sky://editor/inset-set-html`. */
-	await Register("sky://editor/inset-set-html", (Payload: any) => {
+	await Register(SkyEvent.EditorInsetSetHTML, (Payload: any) => {
 		const Handle = String(Payload?.handle ?? "");
 
 		const Record = InsetRecords.get(Handle);
@@ -2614,7 +2614,7 @@ export default async (Dependencies: {
 	});
 
 	/** Handles `sky://editor/inset-set-options`. */
-	await Register("sky://editor/inset-set-options", (Payload: any) => {
+	await Register(SkyEvent.EditorInsetSetOptions, (Payload: any) => {
 		const Handle = String(Payload?.handle ?? "");
 
 		const Record = InsetRecords.get(Handle);
@@ -3166,7 +3166,7 @@ export default async (Dependencies: {
 		if (Closed) void Closed.then(RemoveIfEmpty);
 	};
 
-	await Register("sky://editor/tab-close", (Payload: any) => {
+	await Register(SkyEvent.EditorTabClose, (Payload: any) => {
 		try {
 			const EditorGroups = ResolveEditorGroups();
 
@@ -3232,7 +3232,7 @@ export default async (Dependencies: {
 		}
 	});
 
-	await Register("sky://editor/tab-group-close", (Payload: any) => {
+	await Register(SkyEvent.EditorTabGroupClose, (Payload: any) => {
 		try {
 			const EditorGroups = ResolveEditorGroups();
 

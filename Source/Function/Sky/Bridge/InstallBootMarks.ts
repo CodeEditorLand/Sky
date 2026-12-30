@@ -5,7 +5,7 @@
  *
  * ## Contract
  *
- * - `InstallBootMarks({ Register, Invoke? }) -> Promise<void>`: registers `sky://diagnostic/get-boot-marks`; for a payload with a `requestID`, replies with `Invoke("MountainIPCInvoke", { method: "diagnostic:bootMarksResponse", params: [<RequestID>, <Marks>] })` when the bridge passes its correlated `Invoke`, else `InvokeMountain("diagnostic:bootMarksResponse", [<RequestID>, <Marks>])`.
+ * - `InstallBootMarks({ Register, Invoke? }) -> Promise<void>`: registers `SkyEvent.DiagnosticGetBootMarks` (`sky://diagnostic/get-boot-marks`); for a payload with a `requestID`, replies with `Invoke("MountainIPCInvoke", { method: "diagnostic:bootMarksResponse", params: [<RequestID>, <Marks>] })` when the bridge passes its correlated `Invoke`, else `InvokeMountain("diagnostic:bootMarksResponse", [<RequestID>, <Marks>])`.
  * - Refuses to answer a payload without `requestID`: returns without sending (mechanism: `if (!RequestID) return`).
  *
  * ## Limits
@@ -13,6 +13,8 @@
  * - Marks are collected once per request from `performance.getEntriesByType("mark")`; a missing `performance` or a throw yields `[]`.
  * - A failed reply is swallowed; the request times out on the Mountain side.
  */
+
+import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { InvokeMountain } from "../../Polyfill/Tauri.js";
 
@@ -73,7 +75,7 @@ export default async ({
 		Args?: Record<string, unknown>,
 	) => Promise<unknown>;
 }): Promise<void> => {
-	await Register("sky://diagnostic/get-boot-marks", (Payload: any) => {
+	await Register(SkyEvent.DiagnosticGetBootMarks, (Payload: any) => {
 		const RequestID = String(Payload?.requestID ?? "");
 
 		if (!RequestID) return;

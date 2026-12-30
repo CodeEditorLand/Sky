@@ -55,9 +55,11 @@ import path from "node:path";
 
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import InstallWebView from "../Source/Function/Sky/Bridge/InstallWebView.js";
+
+import { GlobalProviderRegistrationBroker } from "@codeeditorland/common/Generated/ProviderRegistration/ProviderRegistration.js";
 
 import {
 	CreateFakeBridge,
@@ -143,6 +145,10 @@ const Install = async () => {
 
 	return { Bridge, Dispatched, Invoke, PostMessage, WebviewHandle };
 };
+
+beforeEach(() => {
+	GlobalProviderRegistrationBroker.Clear();
+});
 
 describe("webview bridge behavior", () => {
 	it("registers the webview channels", async () => {

@@ -13,6 +13,7 @@
 	"commit": "dev",
 	"quality": "development",
 	"builtInExtensionsEnabledWithAutoUpdates": [],
+	"configurationSync.store": null,
 	"extensionsGallery": {
 		"serviceUrl": "https://open-vsx.org/api",
 		"itemUrl": "https://open-vsx.org/extension/{publisher}/{name}",
@@ -111,7 +112,6 @@
 			"terminalCompletionProvider",
 			"terminalShellEnv"
 		],
-		"vscode.tunnel-forwarding": ["resolvers", "tunnelFactory"],
 		"vscode.typescript-language-features": [
 			"codeActionAI",
 			"codeActionRanges",

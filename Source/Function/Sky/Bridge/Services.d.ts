@@ -47,6 +47,8 @@ interface CelServicesProbe {
 	/** `ITerminalProfileService` from `vs/workbench/contrib/terminal/common/terminal.js`. */
 	TerminalProfile?: CelTerminalProfileServiceLike;
 	TerminalProfileService?: CelTerminalProfileServiceLike;
+	Tunnel?: Record<string, unknown>;
+	TunnelService?: Record<string, unknown>;
 	Statusbar?: CelStatusbarServiceLike;
 	Commands?: CelCommandServiceLike;
 	CommandService?: CelCommandServiceLike;
@@ -132,15 +134,20 @@ interface CelServicesProbe {
 	/** `ICommentService`: registers bridge controllers and paints mirrored threads in the Comments viewlet. */
 	Comment?: CelCommentServiceLike;
 	CommentService?: CelCommentServiceLike;
+	ChatAgent?: Record<string, unknown>;
+	ChatAgentService?: Record<string, unknown>;
+	Chat?: Record<string, unknown>;
+	ChatService?: Record<string, unknown>;
 	Emitter?: new () => unknown;
 	Disposable?: unknown;
 	ToDisposable?: unknown;
 	ResourceTree?: new (...args: unknown[]) => unknown;
-	UriIdentity?: Record<string, unknown>;
+	URIIdentity?: Record<string, unknown>;
 	VSBuffer?: unknown;
 	WorkbenchTheme?: Record<string, unknown>;
 	Theme?: Record<string, unknown>;
 	Workspace?: Record<string, unknown>;
+	WorkspaceTrust?: Record<string, unknown>;
 	Lifecycle?: Record<string, unknown>;
 	Layout?: Record<string, unknown>;
 	Storage?: Record<string, unknown>;
@@ -174,6 +181,7 @@ interface CelServicesProbe {
 	DataChannel?: unknown;
 	DataChannelService?: unknown;
 	EditorResolver?: unknown;
+	RegisteredEditorPriority?: Record<string, unknown>;
 	IFileCoverage?: unknown;
 	InlineCompletionsUnification?: unknown;
 	InlineCompletionsUnificationService?: unknown;

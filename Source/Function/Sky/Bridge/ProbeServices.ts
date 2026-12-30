@@ -105,7 +105,7 @@ const ServiceKeys = [
 
 	"ResourceTree",
 
-	"UriIdentity",
+	"URIIdentity",
 
 	"WebviewViews",
 

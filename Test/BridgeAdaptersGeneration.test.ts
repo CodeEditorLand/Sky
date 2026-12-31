@@ -16,7 +16,8 @@
  * - `authored policy stays an overlay`: every policy channel, provider key and
  *   payload path is present in the generated module; every provider's
  *   `UpstreamRegister` exists in the facts and matches the hand-authored
- *   `Providers` keys in `InstallLanguageFeatures.ts`.
+ *   implementation keys in `InstallLanguageFeatures.ts` (the `Providers` list is
+ *   derived from generated `ProviderRows`).
  * - `generated decoders, handle map and guards behave`: runtime checks of
  *   `SkyDiagnosticsAdapter`, `SkyBridgeHandleMap`,
  *   `DecodeBridgeEnvelope` and `DecodeSkyProviderHandle`.
@@ -244,17 +245,13 @@ describe("Sky bridge adapter generation", () => {
 	});
 
 	it("keeps the authored policy an overlay on protocol facts", () => {
-		const DiagnosticsChannels = Policy.Families.Diagnostics.Channels.map(
-			(Row: any) => Row.Channel,
-		);
+		const DiagnosticsChannels = (
+			Policy.Families.Diagnostics.Channels ?? []
+		).map((Row: any) => Row.Channel);
 
 		expect(
 			SkyDiagnosticsAdapter.Channels.map((Row) => Row.Channel),
 		).toEqual(DiagnosticsChannels);
-
-		expect(SkyDiagnosticsAdapter.ChangedChannel).toBe(
-			"sky://diagnostics/changed",
-		);
 
 		expect(SkyDiagnosticsAdapter.Owner).toBe("StockRenderer");
 
@@ -325,12 +322,14 @@ describe("Sky bridge adapter generation", () => {
 
 		const HandKeys = [
 			...Installer.slice(
-				Installer.indexOf("const Providers: Array<"),
+				Installer.indexOf("const ProviderImplementations: Array<"),
 
 				Installer.indexOf(
 					"\t];",
 
-					Installer.indexOf("const Providers: Array<"),
+					Installer.indexOf(
+						"const ProviderImplementations: Array<",
+					),
 				),
 			).matchAll(/^\t\t\t"([A-Za-z]+)",?$/gm),
 		].map((Match) => Match[1]);
@@ -619,7 +618,7 @@ describe("Sky bridge adapter generation", () => {
 			"InstallDiagnostics.ts",
 		);
 
-		expect(Diagnostics).toContain("SkyDiagnosticsAdapter.ChangedChannel");
+		expect(Diagnostics).toContain("DescriptorChannelsByPrefix");
 
 		expect(Diagnostics).toContain("SkyDiagnosticsAdapter.DecodeChanged");
 

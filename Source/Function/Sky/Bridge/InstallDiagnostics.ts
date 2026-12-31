@@ -21,7 +21,11 @@
 
 import { SkyDiagnosticsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/Diagnostics.js";
 
+import { CelServiceKey, ReadCelServiceValue } from "./Services.Registry.js";
+
 import { CreateServiceGate } from "./ServiceReadiness.js";
+
+import { DescriptorChannelsByPrefix } from "./SurfaceDescriptorBridge.js";
 
 /** Register the diagnostics listener that writes markers through `IMarkerService.changeOne`. */
 export default async (Dependencies: {
@@ -56,6 +60,15 @@ export default async (Dependencies: {
 	/** Stock `MainThreadDiagnostics` owns ext-host marker updates by generated policy. */
 	const NativeExtensionHostOwnsDiagnostics =
 		SkyDiagnosticsAdapter.NativeExtensionHostOwns();
+
+	/** Descriptor-derived diagnostics channel (no hand channel constant). */
+	const DiagnosticsChannel = DescriptorChannelsByPrefix("sky://diagnostics/")[0];
+
+	if (!DiagnosticsChannel) {
+		throw new Error(
+			"sky://diagnostics/ channel has no generated SurfaceDescriptor SkyEvent row",
+		);
+	}
 
 	/**
 	 * Revive each `relatedInformation[].resource` into a real URI; an entry
@@ -103,9 +116,9 @@ export default async (Dependencies: {
 	const HandleDiagnostics = (Payload: any): void => {
 		const Services = GetServices();
 
-		const Markers = (Services as any)?.Markers;
+		const Markers = ReadCelServiceValue<any>(CelServiceKey.Markers, Services);
 
-		const URICtor = (Services as any)?.URI;
+		const URICtor = ReadCelServiceValue<any>(CelServiceKey.URI, Services);
 
 		if (!Markers?.changeOne || !URICtor) {
 			MarkersGate.WhenReady(() => HandleDiagnostics(Payload));
@@ -163,7 +176,7 @@ export default async (Dependencies: {
 		}
 	};
 
-	await Register(SkyDiagnosticsAdapter.ChangedChannel, (Payload: any) => {
+	await Register(DiagnosticsChannel, (Payload: any) => {
 		const Decoded = SkyDiagnosticsAdapter.DecodeChanged(Payload);
 
 		if (

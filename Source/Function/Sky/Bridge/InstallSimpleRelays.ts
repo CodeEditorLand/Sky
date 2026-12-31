@@ -2,8 +2,6 @@ import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
-import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-
 import { SkyDialogsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/Dialogs.js";
 
 /**
@@ -37,6 +35,8 @@ import { Invoke, InvokeMountain } from "../../Polyfill/Tauri.js";
 import { DispatchNotificationShow } from "./Notification.js";
 
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
+
+import { DescriptorChannel } from "./SurfaceDescriptorBridge.js";
 
 import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
@@ -684,15 +684,15 @@ const DialogSaveHandler: Handler = (Payload: any): void => {
 
 /** Channel-to-handler table for the simple relays. */
 const Relays: Array<readonly [string, Handler]> = [
-	[SkyEvent.NotificationShow, NotificationShowHandler],
+	[DescriptorChannel("sky://notification/show"), NotificationShowHandler],
 
-	[SkyEvent.DialogOpen, DialogOpenHandler],
+	[DescriptorChannel("sky://dialog/open"), DialogOpenHandler],
 
-	[SkyEvent.DialogSave, DialogSaveHandler],
+	[DescriptorChannel("sky://dialog/save"), DialogSaveHandler],
 
-	[SkyEvent.LifecycleWillShutdown, SimpleRelay("cel:lifecycle:willShutdown")],
+	[DescriptorChannel("sky://lifecycle/willShutdown"), SimpleRelay("cel:lifecycle:willShutdown")],
 
-	[SkyEvent.LifecyclePhaseChanged, PhaseRelay],
+	[DescriptorChannel("sky://lifecycle/phaseChanged"), PhaseRelay],
 
 	// `sky://languages/setDocumentLanguage` - Cocoon called
 	// `vscode.languages.setTextDocumentLanguage(doc, lang)`. Relay as a
@@ -700,7 +700,7 @@ const Relays: Array<readonly [string, Handler]> = [
 	// language directly so highlighting / tokenisation switch in place
 	// without re-opening the file.
 	[
-		SkyEvent.LanguagesSetDocumentLanguage,
+		DescriptorChannel("sky://languages/setDocumentLanguage"),
 
 		(Payload: any): void => {
 			Relay("cel:languages:setDocumentLanguage", Payload);
@@ -754,7 +754,7 @@ const Relays: Array<readonly [string, Handler]> = [
 	// `sky://tree-view/reveal` - extension called `treeView.reveal(element)`.
 	// Opens and focuses the specified tree view panel in the workbench.
 	[
-		SkyEvent.TreeViewReveal,
+		DescriptorChannel("sky://tree-view/reveal"),
 
 		(Payload: any): void => {
 			if (!Payload?.viewId) return;
@@ -767,7 +767,7 @@ const Relays: Array<readonly [string, Handler]> = [
 	// Relay as DOM event AND directly call Monaco's API so bracket-matching,
 	// auto-indent, and comment-toggling work for the configured language.
 	[
-		SkyEvent.LanguageConfigure,
+		DescriptorChannel("sky://language/configure"),
 
 		(Payload: any): void => {
 			Relay("cel:language:configure", Payload);

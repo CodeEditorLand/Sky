@@ -95,6 +95,8 @@ import { ReadCelService } from "../Services.Registry.js";
 
 import Renderer from "../Value/Renderer.js";
 
+import { SkyBridgeInstallers } from "../../../../Generated/Bridge/SkyBridgeAdapters/InstallerOrder.js";
+
 // Every bridge module below receives this function as its `Invoke`
 // dependency, so wrapping it here puts a correlation id on every
 // `MountainIPCInvoke` the Sky tier sends - one place instead of twenty call
@@ -1763,328 +1765,124 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	});
 
 	// The sub-installers are independent of one another - install them
-	// concurrently instead of awaiting each in sequence. The one real
-	// ordering dependency (InstallStatusbar's returned `SetOrUpdateEntry`
-	// feeds InstallDeadChannelListeners) stays chained inside a single
-	// thunk; the replay drain at the end of this function stays LAST so
-	// every listener is registered before buffered events re-emit.
-	await Promise.all([
-		// Editor + Output bridges - implementation in
-		// `Bridge/InstallEditorAndOutput.ts`. Covers the close-window
-		// short-circuit, file-open / save-all / applyEdit /
-		// showTextDocument round-trips, and the five output channel
-		// lifecycle channels.
-		RunInstaller("InstallEditorAndOutput", async () =>
-			(await import("../InstallEditorAndOutput.js")).default({
-				BuildOpenArg,
-				GetOrCreateChannel,
-				GetWorkbench,
-				Invoke: invoke,
-				OutputChannels,
-				Register,
-				ResolveUIRequest,
-			}),
-		),
+	// concurrently instead of awaiting each in sequence. Generated
+	// `SkyBridgeInstallers` rows own the registration order and channel
+	// ownership (Maintain Codegen SkyBridgeAdapters -> InstallerOrder.ts); the
+	// thunk dispatch below only wires each installer's dependencies. The one
+	// real ordering dependency (InstallStatusbar's returned `SetOrUpdateEntry`
+	// feeds InstallDeadChannelListeners) stays chained inside a single thunk;
+	// the replay drain at the end of this function stays LAST so every listener
+	// is registered before buffered events re-emit.
+	const InstallerThunk = (Name: string): (() => Promise<unknown>) | undefined => {
+		switch (Name) {
+			case "InstallEditorAndOutput":
+				return async () =>
+					(await import("../InstallEditorAndOutput.js")).default({ BuildOpenArg, GetOrCreateChannel, GetWorkbench, Invoke: invoke, OutputChannels, Register, ResolveUIRequest });
+			case "InstallStatusbar+InstallDeadChannelListeners":
+				return async () => {
+					const { SetOrUpdateEntry } = await (await import("../InstallStatusbar.js")).default({ GetServices, Register });
 
-		// ---- Status Bar ----
-		// Cocoon's `vscode.window.createStatusBarItem(...)` fans via
-		// `statusBar.{update,dispose}` through Mountain's StatusBarLifecycle
-		// notification onto `sky://statusbar/{update,dispose}`, and
-		// `setStatusBarMessage` / direct `StatusBarItem.text =` writes onto
-		// `sky://statusbar/set-entry` via SetStatusBarText. Wire all three
-		// into the native `IStatusbarService` exposed by the workbench
-		// accessor transform, so extension-contributed items render in the
-		// same `.statusbar` DOM as stock items. The DOM CustomEvent fan-out
-		// (`cel:statusbar:*`) remains for any Sky-side component that
-		// wants to mirror the state in a side panel.
-		//
-		// Statusbar bridge - implementation in `Bridge/InstallStatusbar.ts`.
-		// Returns the `SetOrUpdateEntry` helper so the dead-channel
-		// `sky://statusbar/create` listener (in
-		// `Bridge/InstallDeadChannelListeners.ts`) can route through the
-		// same `IStatusbarService.addEntry` path - which is why the two
-		// installs stay ordered inside this one thunk.
-		RunInstaller(
-			"InstallStatusbar+InstallDeadChannelListeners",
+					await (await import("../InstallDeadChannelListeners.js")).default({ GetServices, Register, SetOrUpdateEntry });
+				};
+			case "InstallCommands":
+				return async () => {
+					await (await import("../InstallCommands.js")).default({ GetServices, Invoke: invoke, Register, ResolveUIRequest });
+				};
+			case "InstallWebView":
+				return async () =>
+					(await import("../InstallWebView.js")).default({ ApplyHTMLToWebView, Invoke: invoke, Register });
+			case "InstallTasksAndDecorations":
+				return async () =>
+					(await import("../InstallTasksAndDecorations.js")).default({ Register });
+			case "InstallTests":
+				return async () =>
+					(await import("../InstallTests.js")).default({ Register, RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup) });
+			case "InstallProgressTerminalWorkSpace":
+				return async () =>
+					(await import("../InstallProgressTerminalWorkSpace.js")).default({ DismissProgress, GetWorkbench, Register, ShowProgress, UpdateProgress });
+			case "InstallSimpleRelays":
+				return async () =>
+					(await import("../InstallSimpleRelays.js")).default({ Register });
+			case "InstallLanguageTokenization":
+				return async () =>
+					(await import("../InstallLanguageTokenization.js")).default({ Register, ResolveUIRequest });
+			case "InstallDiagnostics":
+				return async () =>
+					(await import("../InstallDiagnostics.js")).default({ GetServices, Invoke: invoke, Register });
+			case "InstallBootMarks":
+				return async () =>
+					(await import("../InstallBootMarks.js")).default({ Invoke: invoke, Register });
+			case "InstallTreeView":
+				return async () => {
+					if (typeof document === "undefined") return;
 
-			async () => {
-				const { SetOrUpdateEntry } = await (
-					await import("../InstallStatusbar.js")
-				).default({ GetServices, Register });
+					await (await import("../InstallTreeView.js")).default({ GetServices, Invoke: invoke });
+				};
+			case "InstallDebug":
+				return async () =>
+					(await import("../InstallDebug.js")).default({ Claim: (Channel: string) => DescriptorBridge.Claim(Channel), GetServices, Register });
+			case "InstallEditorOperations":
+				return async () =>
+					(await import("../InstallEditorOperations.js")).default({ GetServices, Invoke: invoke, Register });
+			case "InstallUIRequests":
+				return async () =>
+					(await import("../InstallUIRequests.js")).default({ Register, ResolveUIRequest, ShowNotification });
+			case "InstallComments":
+				return async () =>
+					(await import("../InstallComments.js")).default({ Register, RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup) });
+			case "InstallNotebooks":
+				return async () =>
+					(await import("../InstallNotebooks.js")).default({ Register, RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup) });
+			case "InstallAccessibility":
+				return async () =>
+					(await import("../InstallAccessibility.js")).default({ RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup) });
+			case "InstallFanOut":
+				return async () =>
+					(await import("../InstallFanOut.js")).default({
+						Channels: DescriptorBridge.UnclaimedSkyChannels(),
+						Register,
+						Tracking: {
+							HasConsumer: (DOMEvent: string) => _CelConsumers.has(DOMEvent),
+							Log: (DOMEvent: string, HasConsumer: boolean) => _CelDispatchLog(DOMEvent, HasConsumer),
+						},
+					});
+			default:
+				return undefined;
+		}
+	};
 
-				// Dead-channel listeners (tree-view, configuration, extensions,
-				// security, statusbar, terminal-pid, debug start + register).
-				// Implementation lives in
-				// `Bridge/InstallDeadChannelListeners.ts`; passing the
-				// install-time `Register` + `SetOrUpdateEntry` closures + the
-				// module-level `GetServices` keeps the helper decoupled from
-				// Bridge.ts's install-state while still wiring into the same
-				// Tauri listener registry.
-				await (
-					await import("../InstallDeadChannelListeners.js")
-				).default({
-					GetServices,
-					Register,
-					SetOrUpdateEntry,
-				});
-			},
-		),
+	const ParallelInstallers: Promise<void>[] = [];
 
-		// Commands bridge - implementation in `Bridge/InstallCommands.ts`.
-		// Under `__LAND_EXTHOST_NATIVE_RPC__` the installer still registers
-		// `sky://command/register` / `unregister` (Mountain's command registry
-		// emits them so the workbench palette sees extension commands); the
-		// installer leaves fire-and-forget `sky://command/execute` payloads to
-		// Rest's IPCRenderer bridge (which forwards them to `vscode:runAction`)
-		// and owns the round-trip payloads (`RequestIdentifier`) itself, so
-		// each request executes exactly once and awaited commands get the real
-		// serialized result.
-		RunInstaller("InstallCommands", async () => {
-			await (
-				await import("../InstallCommands.js")
-			).default({
-				GetServices,
-				Invoke: invoke,
-				Register,
-				ResolveUIRequest,
-			});
-		}),
+	for (const Row of SkyBridgeInstallers) {
+		if (Row.Phase !== "Parallel") continue;
 
-		// ---- Webview extensions ----
-		// Implementation in `Bridge/InstallWebView.ts`. Covers
-		// `sky://webview/create`, `sky://webview/set-html`,
-		// `sky://webview/updateView`, `sky://webview/postMessage`,
-		// `sky://webview/registerView`, `sky://webview/unregisterView`,
-		// `sky://webview/registerCustomEditor`,
-		// `sky://webview/unregisterCustomEditor`.
-		//
-		// This installer is the sole owner of `sky://webview/message`,
-		// `sky://webview/post-message` and `sky://webview/dispose`: it posts
-		// into the parked workbench webview and dispatches the
-		// `cel:webview:*` DOM mirrors. `InstallTasksAndDecorations` no longer
-		// registers those channels, so the first-owner-wins dedupe guard has
-		// nothing to skip and install order cannot drop the webview handler.
-		// Under native extension-host RPC the installer is fallback-only:
-		// stock `MainThreadWebview*`/`MainThreadCustomEditors` own panel, view,
-		// custom-editor and serializer registration, and the installer's
-		// registration handlers return after their DOM relay.
-		RunInstaller("InstallWebView", async () =>
-			(await import("../InstallWebView.js")).default({
-				ApplyHTMLToWebView,
-				Invoke: invoke,
-				Register,
-			}),
-		),
+		const Thunk = InstallerThunk(Row.Name);
 
-		// Tasks, decorations, workspace edits and output-channel lifecycle.
-		// Webview message/post-message/dispose relays live in InstallWebView.
-		RunInstaller("InstallTasksAndDecorations", async () =>
-			(await import("../InstallTasksAndDecorations.js")).default({
-				Register,
-			}),
-		),
+		if (!Thunk) {
+			RecordDiagnostic(DiagnosticEvent.BridgeServiceCallFailed, `installer ${Row.Name}: generated ownership row has no Sky thunk`, { Source: "Function/InstallSkyBridge.ts", Tag: "sky-bridge" });
 
-		// ---- Tests bridge ----
-		// Cocoon's `vscode.tests.createTestController(id, label)` keeps
-		// controller state in `Context.ExtensionRegistry`. Mountain's
-		// TestProvider emits `sky://tests/*` / `sky://test/*` events; this
-		// bridge mirrors them into `ITestService`/`ITestResultService` and
-		// dispatches `cel:tests:*` DOM CustomEvents. Under native
-		// extension-host RPC stock `MainThreadTesting` owns the ext-host
-		// controller, diff, callback, cancel and profile paths and Sky only
-		// keeps the DOM relays and the Mountain TestProvider run mirror.
-		// Implementation in `Bridge/InstallTests.ts`.
-		RunInstaller("InstallTests", async () =>
-			(await import("../InstallTests.js")).default({
-				Register,
+			continue;
+		}
 
-				RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup),
-			}),
-		),
+		ParallelInstallers.push(RunInstaller(Row.Name, Thunk));
+	}
 
-		// Progress + Terminal + Workspaces relays - implementation in
-		// `Bridge/InstallProgressTerminalWorkSpace.ts`. Most of these are
-		// thin DOM-event re-dispatchers keyed by Mountain's emit channel.
-		RunInstaller("InstallProgressTerminalWorkSpace", async () =>
-			(await import("../InstallProgressTerminalWorkSpace.js")).default({
-				DismissProgress,
-				GetWorkbench,
-				Register,
-				ShowProgress,
-				UpdateProgress,
-			}),
-		),
+	await Promise.all(ParallelInstallers);
 
-		// ---- Notifications ----
-		// Cocoon's `vscode.window.show{Information,Warning,Error}Message` routes
-		// through Mountain's `Window.ShowMessage` effect which emits this event.
-		// Sky re-dispatches it as `cel:notification:show` so any notification UI
-		// (toast stack, status bar banner) can subscribe without needing a
-		// direct Tauri listener.
-		// Notification + Dialog + Lifecycle + StatusBarMessage +
-		// Languages relays - implementation in `Bridge/InstallSimpleRelays.ts`.
-		// All channels in this group are 1:1 DOM-event re-dispatchers; the
-		// workbench's own MainThreadStatusBar already paints ephemeral
-		// messages through its native path when extensions call
-		// `$setStatusBarMessage`, so we don't dual-route there.
-		RunInstaller("InstallSimpleRelays", async () =>
-			(await import("../InstallSimpleRelays.js")).default({
-				Register,
-			}),
-		),
+	for (const Row of SkyBridgeInstallers) {
+		if (Row.Phase !== "After") continue;
 
-		// ---- Language tokenization round-trips ----
-		// Implementation in `Bridge/InstallLanguageTokenization.ts`. Forwards
-		// Mountain's `sky://language/computeFullSyntaxHighlighting` and
-		// `sky://language/tokensAtPosition` requests to the upstream workbench
-		// `MainThreadLanguages` delegate exposed on `__CEL_SERVICES__`.
-		RunInstaller("InstallLanguageTokenization", async () =>
-			(await import("../InstallLanguageTokenization.js")).default({
-				Register,
-				ResolveUIRequest,
-			}),
-		),
+		const Thunk = InstallerThunk(Row.Name);
 
+		if (!Thunk) {
+			RecordDiagnostic(DiagnosticEvent.BridgeServiceCallFailed, `installer ${Row.Name}: generated ownership row has no Sky thunk`, { Source: "Function/InstallSkyBridge.ts", Tag: "sky-bridge" });
 
-		// ---- Diagnostics → IMarkerService bridge ----
-		// Implementation in `Bridge/InstallDiagnostics.ts`. Translates
-		// Mountain's `sky://diagnostics/changed` payload into
-		// `IMarkerService.changeOne` calls so the editor paints squiggles
-		// and the Problems panel is populated.
-		RunInstaller("InstallDiagnostics", async () =>
-			(await import("../InstallDiagnostics.js")).default({
-				GetServices,
-				Invoke: invoke,
-				Register,
-			}),
-		),
+			continue;
+		}
 
-		// ---- Boot marks request/answer bridge ----
-		// Implementation in `Bridge/InstallBootMarks.ts`. Answers Mountain's
-		// `sky://diagnostic/get-boot-marks` request with the webview's
-		// `performance.mark` entries via `diagnostic:bootMarksResponse`.
-		RunInstaller("InstallBootMarks", async () =>
-			(await import("../InstallBootMarks.js")).default({
-				Invoke: invoke,
-				Register,
-			}),
-		),
+		await RunInstaller(Row.Name, Thunk);
+	}
 
-		// ---- Tree-view data bridge ----
-		// Implementation in `Bridge/InstallTreeView.ts`. Attaches a
-		// `ITreeView.dataProvider` that calls `tree:getChildren` via
-		// `MountainIPCInvoke`, so extension-registered tree views render
-		// in the workbench's native panel. Also wires `cel:tree-view:*`
-		// DOM event listeners for refresh and dispose.
-		RunInstaller("InstallTreeView", async () => {
-			if (typeof document === "undefined") return;
-
-			await (
-				await import("../InstallTreeView.js")
-			).default({ GetServices, Invoke: invoke });
-		}),
-
-		// Debug + custom-editor channel relays - implementation in
-		// `Bridge/InstallDebug.ts`. The channels are DOM-event mirrors; the
-		// breakpoint model mirror and stack-frame focus forwarder are
-		// non-native fallbacks because stock `MainThreadDebugService` owns the
-		// native ext-host debug path, and the workbench ICustomEditorService
-		// handles custom-editor flows through stock VS Code internals.
-		RunInstaller("InstallDebug", async () =>
-			(await import("../InstallDebug.js")).default({
-				Claim: (Channel: string) => DescriptorBridge.Claim(Channel),
-				GetServices,
-				Register,
-			}),
-		),
-
-		// ---- Editor operations ----
-		// Implementation in `Bridge/InstallEditorOperations.ts`. Covers
-		// `sky://decoration/set-ranges`, `sky://editor/apply-text-edits`,
-		// active-editor/selection push, and `sky://editor/revealRange`.
-		RunInstaller("InstallEditorOperations", async () =>
-			(await import("../InstallEditorOperations.js")).default({
-				GetServices,
-				Invoke: invoke,
-				Register,
-			}),
-		),
-
-		// ---- UI dialogs / notifications ----
-		// Implementation in `Bridge/InstallUIRequests.ts`. Handles
-		// `sky://ui/show-message-request`, `sky://input-box/show` and
-		// `sky://quickpick/show`; the input-box and quick-pick channels
-		// replace the dead `sky://ui/show-*-request` listeners.
-		RunInstaller("InstallUIRequests", async () =>
-			(await import("../InstallUIRequests.js")).default({
-				Register,
-				ResolveUIRequest,
-				ShowNotification,
-			}),
-		),
-
-		// ---- Comments mirror ----
-		// Implementation in `Bridge/InstallComments.ts`. Mirrors Mountain's
-		// `sky://comments/threads-changed` snapshots, fans out
-		// `cel:comments:threads-changed`, and paints the workbench Comments
-		// viewlet through the exposed `ICommentService` (`Comment`/
-		// `CommentService`); `revealThread` is forwarded as the active thread.
-		RunInstaller("InstallComments", async () =>
-			(await import("../InstallComments.js")).default({
-				Register,
-
-				RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup),
-			}),
-		),
-
-		// ---- Notebook lifecycle mirror ----
-		// Implementation in `Bridge/InstallNotebooks.ts`. Mirrors Mountain's
-		// `sky://notebook/opened`, `sky://notebook/closed` and
-		// `sky://notebook/cell-status-bar` channels as `cel:notebook:*` DOM
-		// events and binds opened notebooks to the workbench notebook services
-		// (`Notebook`/`NotebookEditor` on `__CEL_SERVICES__`). Stock
-		// `MainThreadNotebook*` owns every ext-host notebook flow under native
-		// extension-host RPC; the Mountain close/kernel-source-action/variable/
-		// renderer-message fallback and workbench model forwarding run only in
-		// the non-native fallback.
-		RunInstaller("InstallNotebooks", async () =>
-			(await import("../InstallNotebooks.js")).default({
-				Register,
-
-				RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup),
-			}),
-		),
-
-		// ---- Accessibility parity gap filler ----
-		// Implementation in `Bridge/InstallAccessibility.ts`. Patches the
-		// pinned upstream workbench DOM after mount: progressbar role/name
-		// (name derived from the stock-localized walkthrough title/tooltip),
-		// getting-started list item wrappers and editor-tab action tab stops.
-		// Platform screen-reader support is wired separately: Mountain's
-		// `SandboxAccessibilitySupport` publishes `accessibilitySupport` and
-		// Wind adopts it into the configuration the stock workbench
-		// `AccessibilityService` reads. Styling overrides live in the
-		// Rest-owned workbench interactivity CSS.
-		RunInstaller("InstallAccessibility", async () =>
-			(await import("../InstallAccessibility.js")).default({
-				RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup),
-			}),
-		),
-	]);
-
-	// Descriptor-driven fan-out: every generated sky:// channel not owned by a
-	// dedicated installer or claimed in this mode is registered here.
-	await RunInstaller("InstallFanOut", async () =>
-		(await import("../InstallFanOut.js")).default({
-			Channels: DescriptorBridge.UnclaimedSkyChannels(),
-			Register,
-			Tracking: {
-				HasConsumer: (DOMEvent: string) => _CelConsumers.has(DOMEvent),
-				Log: (DOMEvent: string, HasConsumer: boolean) =>
-					_CelDispatchLog(DOMEvent, HasConsumer),
-			},
-		}),
-	);
 
 	// ---- Shipped icon themes ----
 	// Implementation in `Bridge/InstallIconThemes.ts`. Registers the built-in

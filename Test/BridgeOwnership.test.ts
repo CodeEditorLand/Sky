@@ -43,6 +43,18 @@ const Here = path.dirname(fileURLToPath(import.meta.url));
 
 const SkyRoot = path.resolve(Here, "..");
 
+const BridgeRoot = path.join(
+	SkyRoot,
+
+	"Source",
+
+	"Function",
+
+	"Sky",
+
+	"Bridge",
+);
+
 const BridgeSource = fs.readFileSync(
 	path.join(
 		SkyRoot,
@@ -112,6 +124,31 @@ describe("Sky bridge channel ownership and wiring", () => {
 		expect(BridgeSource).not.toContain("Channels: [");
 
 		expect(BridgeSource).not.toContain("SkyEvent.ThemeChange");
+	});
+
+	it("derives remaining per-domain Sky channel tables from descriptor rows", () => {
+		const ReadBridge = (Relative: string): string =>
+			fs.readFileSync(path.join(BridgeRoot, Relative), "utf8");
+
+		const DeadChannels = ReadBridge("InstallDeadChannelListeners.ts");
+
+		expect(DeadChannels).toContain("DescriptorChannelsByPrefix");
+
+		expect(DeadChannels).toContain('DescriptorChannel("sky://debug/start")');
+
+		expect(DeadChannels).toContain("DescriptorDOMEvent");
+
+		const SimpleRelays = ReadBridge("InstallSimpleRelays.ts");
+
+		expect(SimpleRelays).toContain("DescriptorChannel");
+
+		expect(SimpleRelays).not.toContain("SkyEvent.");
+
+		const Diagnostics = ReadBridge("InstallDiagnostics.ts");
+
+		expect(Diagnostics).toContain("DescriptorChannelsByPrefix");
+
+		expect(Diagnostics).not.toContain("ChangedChannel");
 	});
 
 	it("Bridge registers one listener per channel", () => {

@@ -1446,8 +1446,8 @@ export default async (Dependencies: {
 			};
 		});
 
-	/** The list of wildcard providers registered against `LanguageFeatures`. */
-	const Providers: Array<[SkyLanguageFeatureRegistryKey, any]> = [
+	/** Inline wildcard provider implementations keyed by registry name. */
+	const ProviderImplementations: Array<[SkyLanguageFeatureRegistryKey, any]> = [
 		[
 			"hoverProvider",
 
@@ -3273,6 +3273,23 @@ export default async (Dependencies: {
 			},
 		],
 	];
+
+	// The provider list itself derives from the generated adapter rows; inline
+	// implementations are attached by RegistryKey so a policy row without an
+	// implementation is not registered.
+	const ImplementationByKey = new Map<
+		SkyLanguageFeatureRegistryKey,
+		any
+	>(ProviderImplementations);
+
+	const Providers: Array<readonly [SkyLanguageFeatureRegistryKey, any]> =
+		SkyLanguageFeaturesAdapter.ProviderRows.flatMap((Row) => {
+			const Implementation = ImplementationByKey.get(Row.RegistryKey);
+
+			return Implementation === undefined
+				? []
+				: [[Row.RegistryKey, Implementation] as const];
+		});
 
 	/** Provider instances keyed by registry name, for metadata refresh. */
 	const ProviderLookup: Record<string, any> = {};

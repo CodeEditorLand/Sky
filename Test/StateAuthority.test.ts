@@ -14,7 +14,7 @@
  *   entry builders are absent; the four entry channels stay registered with
  *   `IgnoreOwnedEntry`; their `cel:statusbar:*` DOM mirrors are still derived.
  * - `diagnostics yields ext-host owners to stock MainThreadDiagnostics`: the
- *   native-RPC gate, generated `SkyDiagnosticsAdapter.ChangedChannel` /
+ *   native-RPC gate, descriptor-derived diagnostics channel /
  *   `DecodeChanged` / `ShouldProject` policy, `cel:diagnostics:changed` DOM
  *   mirror and Cocoon's `StockRendererDiagnosticsMethods` set carrying
  *   `changeMany`/`clear` are recorded.
@@ -247,7 +247,7 @@ describe("state authority matrix", () => {
 			"SkyDiagnosticsAdapter.NativeExtensionHostOwns()",
 		);
 
-		expect(Source).toContain("SkyDiagnosticsAdapter.ChangedChannel");
+		expect(Source).toContain("DescriptorChannelsByPrefix");
 
 		expect(Source).toContain("SkyDiagnosticsAdapter.DecodeChanged");
 

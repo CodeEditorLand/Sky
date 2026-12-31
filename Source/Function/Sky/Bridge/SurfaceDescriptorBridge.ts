@@ -63,6 +63,17 @@ export const DescriptorForChannel = (
 	Channel: string,
 ): SurfaceDescriptorRow | undefined => SkyEventByChannel.get(Channel);
 
+/** Validates and returns one sky:// wire that must have a generated descriptor row. */
+export const DescriptorChannel = (Channel: string): string => {
+	if (!SkyEventByChannel.has(Channel)) {
+		throw new Error(
+			`Sky channel ${Channel} has no generated SurfaceDescriptor SkyEvent row`,
+		);
+	}
+
+	return Channel;
+};
+
 /** Every generated sky:// wire derived from the descriptor rows. */
 export const SkyEventChannels: readonly string[] = SkyEventRows.map(
 	(Row) => Row.Member,

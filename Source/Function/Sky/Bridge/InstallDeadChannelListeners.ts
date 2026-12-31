@@ -12,6 +12,12 @@ import { Relay, SimpleRelay } from "./Relay.js";
 
 import { CreateServiceGate, SERVICES_READY_EVENT } from "./ServiceReadiness.js";
 
+import {
+	DescriptorChannel,
+	DescriptorChannelsByPrefix,
+	DescriptorDOMEvent,
+} from "./SurfaceDescriptorBridge.js";
+
 /**
  * # Sky/Source/Function/Sky/Bridge/InstallDeadChannelListeners.ts: install Sky listeners for Mountain channels that had no handler
  *
@@ -294,19 +300,17 @@ export default async (Dependencies: {
 	// or reports expansion/selection. Apply them to the live workbench
 	// tree view (the workbench-side `MainThreadTreeViews` behaviour) and
 	// fan out a DOM event for Sky-side mirrors.
-	const TreeViewStateChannels: ReadonlyArray<readonly [string, string]> = [
-		[SkyEvent.TreeViewSetBadge, "cel:tree-view:set-badge"],
-
-		[SkyEvent.TreeViewSetMessage, "cel:tree-view:set-message"],
-
-		[SkyEvent.TreeViewSetTitle, "cel:tree-view:set-title"],
-
-		[SkyEvent.TreeViewRestoreState, "cel:tree-view:restore-state"],
-
-		[SkyEvent.TreeViewNodeExpanded, "cel:tree-view:node-expanded"],
-
-		[SkyEvent.TreeViewSelectionChanged, "cel:tree-view:selection-changed"],
-	];
+	const TreeViewStateChannels: ReadonlyArray<readonly [string, string]> =
+		DescriptorChannelsByPrefix("sky://tree-view/")
+			.filter((Channel) =>
+				/(set-badge|set-message|set-title|restore-state|node-expanded|selection-changed)$/.test(
+					Channel,
+				),
+			)
+			.map(
+				(Channel) =>
+					[Channel, DescriptorDOMEvent(Channel)] as const,
+			);
 
 	for (const [Channel, EventName] of TreeViewStateChannels) {
 		await Register(Channel, (Payload: unknown) => {
@@ -331,15 +335,15 @@ export default async (Dependencies: {
 	// is the workbench API but registering an adapter from Sky
 	// requires a real factory descriptor we don't currently mint.
 	await Register(
-		SkyEvent.DebugStart,
+		DescriptorChannel("sky://debug/start"),
 
-		SimpleRelay("cel:debug:start"),
+		SimpleRelay(DescriptorDOMEvent("sky://debug/start")),
 	);
 
 	await Register(
-		SkyEvent.DebugRegister,
+		DescriptorChannel("sky://debug/register"),
 
-		SimpleRelay("cel:debug:register"),
+		SimpleRelay(DescriptorDOMEvent("sky://debug/register")),
 	);
 
 	// Workspace trust: Mountain's `WorkspaceProvider.RequestWorkSpaceTrust`

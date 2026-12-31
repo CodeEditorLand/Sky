@@ -1612,3 +1612,345 @@ export default async (Dependencies: {
 									...(Edit as Record<string, unknown>),
 
 									...(Details.metadata !== undefined &&
+										{ metadata: Details.metadata }),
+
+									...(Details.versionId !== undefined &&
+										{ versionId: Details.versionId }),
+								}
+							: Edit;
+
+				if (CurrentBatch && CurrentBatch.resource === Resource) {
+					CurrentBatch.entries.push(StoredEdit);
+
+					return;
+				}
+
+				CurrentBatch = { resource: Resource, entries: [StoredEdit] };
+
+				Operations.push({ kind: "text", entries: [CurrentBatch] });
+			};
+
+			let CurrentBatch: { resource: unknown; entries: unknown[] } | null = null;
+
+			for (const Entry of Array.isArray(Payload?.edits)
+				? Payload.edits
+				: Array.isArray(Payload)
+					? Payload
+					: []) {
+				if (!Entry || typeof Entry !== "object") continue;
+
+				if (IsFileEditEntry(Entry)) {
+					const FileEdit = BuildResourceFileEdit(Entry);
+
+					if (FileEdit) {
+						Operations.push({ kind: "file", op: FileEdit });
+
+						CurrentBatch = null;
+
+						continue;
+					}
+
+					continue;
+				}
+
+				const RawResource = Entry.resource ?? Entry.uri;
+
+				const GroupEdits: any[] = Array.isArray(Entry.edits)
+					? Entry.edits
+					: Array.isArray(Entry.textEdits)
+						? Entry.textEdits
+						: Entry.textEdit && typeof Entry.textEdit === "object"
+							? [Entry.textEdit]
+							: Entry._type !== undefined &&
+								  Number(Entry._type) === 2 &&
+								  (Entry.edit ?? Entry.textEdit)
+								? [Entry.edit ?? Entry.textEdit]
+								: [];
+
+				if (!RawResource || GroupEdits.length === 0) continue;
+
+				PushTextEdit(RawResource, GroupEdits, {
+					metadata: Entry.metadata,
+
+					versionId: Entry.versionId,
+				});
+			}
+
+			// File operations are executed in ext-host order, interleaved with
+			// text batches. For each text batch, collect its flat edits and
+			// apply through BulkEdit. For each file op, invoke the Mountain
+			// file channel and stop on failure.
+			let AllSucceeded = true;
+
+			for (const Op of Operations) {
+				if (Op.kind === "text") {
+					const BatchEdits: any[] = [];
+
+					for (const Batch of Op.entries) {
+						const Resolved = ResolveEditResource(Batch.resource);
+
+						for (const Edit of Batch.entries) {
+							const FlatEdit: any = {
+								resource: Resolved?.URI ?? Batch.resource,
+
+								textEdit: BuildTextEdit(Edit),
+							};
+
+							const BatchMeta = Edit.metadata ?? Batch.metadata;
+
+							if (BatchMeta !== undefined)
+								FlatEdit.metadata = BatchMeta;
+
+							const BatchVersion =
+								typeof Edit.versionId === "number"
+									? Edit.versionId
+									: typeof Batch.versionId === "number"
+										? Batch.versionId
+										: undefined;
+
+							if (typeof BatchVersion === "number")
+								FlatEdit.versionId = BatchVersion;
+
+							BatchEdits.push(FlatEdit);
+						}
+					}
+
+					const { Applied } = await ApplyEntriesToModels(BatchEdits);
+
+					if (!Applied) AllSucceeded = false;
+				} else {
+					const FileOp = Op.op;
+
+					if (!FileOp.oldResource && !FileOp.newResource) continue;
+
+					try {
+						if (FileOp.oldResource && FileOp.newResource) {
+							if (FileOp.options?.copy) {
+								const { Applied } = await ApplyEntriesToModels([FileOp]);
+
+								if (!Applied) AllSucceeded = false;
+							} else {
+								await Invoke("MountainIPCInvoke", {
+									method: "file:rename",
+
+									params: [
+										FileOp.oldResource,
+
+										FileOp.newResource,
+
+										{ overwrite: FileOp.options?.overwrite ?? false },
+									],
+								});
+							}
+						} else if (FileOp.newResource) {
+							await Invoke("MountainIPCInvoke", {
+								method: "file:write",
+
+								params: [FileOp.newResource, ""],
+							});
+						} else if (FileOp.oldResource) {
+							await Invoke("MountainIPCInvoke", {
+								method: "file:delete",
+
+								params: [
+									FileOp.oldResource,
+
+									{
+										recursive: FileOp.options?.recursive ?? false,
+
+										skipTrashBin: FileOp.options?.skipTrashBin ?? false,
+									},
+								],
+							});
+						}
+					} catch {
+						AllSucceeded = false;
+					}
+				}
+			}
+
+			void ResolveUIRequest(RequestIdentifier, AllSucceeded);
+		} catch (Error) {
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
+
+				"[SkyBridge] WorkSpaceApplyEdit failed",
+
+				{
+					Detail:
+						Error instanceof Error ? Error.message : String(Error),
+
+					Source: "InstallEditorAndOutput.ts:1575",
+
+					Tag: "sky-bridge",
+				},
+			);
+
+			void ResolveUIRequest(RequestIdentifier, false);
+		}
+	);
+
+	// `editor.applyEdits` fire-and-forget - Mountain emits this when an
+	// extension calls `editor.edit(cb)` through the Mountain round trip.
+	// Payload: `{ uri, edits: [{ range, text }] }` (raw Mountain shape) or
+	// `{ edits: [{ resource|uri, edits|textEdits }] }` (grouped shape).
+	await Register(
+		SkyEvent.EditorApplyEdits,
+
+		async (RawPayload: any) => {
+			// Ext-host duplicate of the stock `$tryApplyEdits` mutation:
+			// drop it without fabricating a result. The stock renderer owns the
+			// real applied result. Mountain/Wind requests apply here.
+			if (
+				ShouldYieldToStockRenderer(
+					RawPayload,
+
+					SkyEditorAndOutputAdapter.EffectPolicy,
+
+					SkyEditorAndOutputAdapter.NativeExtensionHostOwns(),
+				)
+			) {
+				return;
+			}
+
+			const Payload = RawPayload?.Payload ?? RawPayload;
+
+			// Accept both grouped { edits: [...] } and Mountain's raw { uri, edits: [...] }
+			const HasRequestId =
+				typeof RawPayload?.RequestIdentifier === "string";
+
+			const RequestIdentifier = HasRequestId
+				? RawPayload.RequestIdentifier
+				: undefined;
+
+			const Uri = Payload?.uri;
+			const Edits = Array.isArray(Payload?.edits) ? Payload.edits : [];
+
+			if (!Edits.length) {
+				if (RequestIdentifier) {
+					void ResolveUIRequest(RequestIdentifier, true);
+				}
+
+				return;
+			}
+
+			// Normalize to the format ApplyEntriesToModels expects
+			const Entries = Uri
+				? [{ resource: Uri, edits: Edits }]
+				: Edits;
+
+			try {
+				const { Applied } = await ApplyEntriesToModels(Entries);
+
+				if (RequestIdentifier) {
+					void ResolveUIRequest(RequestIdentifier, Applied);
+				}
+			} catch (Error) {
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
+
+					"[SkyBridge] EditorApplyEdits failed",
+
+					{
+						Detail:
+							Error instanceof Error ? Error.message : String(Error),
+
+						Source: "InstallEditorAndOutput.ts",
+
+						Tag: "sky-bridge",
+					},
+				);
+
+				if (RequestIdentifier) {
+					void ResolveUIRequest(RequestIdentifier, false);
+				}
+			}
+		},
+	);
+
+	// `editor.diff` - shows a diff editor for the given resources.
+	await Register(
+		SkyEvent.EditorDiff,
+
+		async (RawPayload: any) => {
+			const RequestIdentifier =
+				typeof RawPayload?.RequestIdentifier === "string"
+					? RawPayload.RequestIdentifier
+					: undefined;
+
+			const Payload = RawPayload?.Payload ?? RawPayload;
+
+			if (!RequestIdentifier) return;
+
+			if (
+				ShouldYieldToStockRenderer(
+					RawPayload,
+
+					SkyEditorAndOutputAdapter.EffectPolicy,
+
+					SkyEditorAndOutputAdapter.NativeExtensionHostOwns(),
+				)
+			) {
+				return;
+			}
+
+			try {
+				const Wb = GetWorkbench();
+
+				if (!Wb) {
+					void ResolveUIRequest(RequestIdentifier, null);
+
+					return;
+				}
+
+				const Original = Payload?.original ?? Payload?.originalResource;
+
+				const Modified = Payload?.modified ?? Payload?.modifiedResource;
+
+				const OriginalLabel = Payload?.originalLabel;
+
+				const ModifiedLabel = Payload?.modifiedLabel;
+
+				const Options = {
+					original: Original,
+
+					modified: Modified,
+
+					originalLabel: OriginalLabel,
+
+					modifiedLabel: ModifiedLabel,
+				};
+
+				await Wb.commands.executeCommand(
+					"vscode.diff",
+
+					Original,
+
+					Modified,
+
+					Payload?.title ?? "Diff",
+
+					Options,
+				);
+
+				void ResolveUIRequest(RequestIdentifier, { viewColumn: -1 });
+			} catch (Error) {
+				RecordDiagnostic(
+					DiagnosticEvent.BridgeServiceCallFailed,
+
+					"[SkyBridge] EditorDiff failed",
+
+					{
+						Detail:
+							Error instanceof Error ? Error.message : String(Error),
+
+						Source: "InstallEditorAndOutput.ts",
+
+						Tag: "sky-bridge",
+					},
+				);
+
+				void ResolveUIRequest(RequestIdentifier, null);
+			}
+		},
+	);

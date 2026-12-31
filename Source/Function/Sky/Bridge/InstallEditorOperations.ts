@@ -1696,3 +1696,5 @@ export default async (Dependencies: {
 	// ---- onDidChangeVisibleTextEditors ----
 	// Subscribe to IEditorService.onDidVisibleEditorsChange and forward
 	// every change as a single Mountain IPC call. Mountain then fans out
+};
+

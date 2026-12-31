@@ -1,4 +1,4 @@
-#!/usr/bin/env sh
+#!/usr/bin/env bash
 set -e
 
 # Sky's dev server gets the Rust provider defines before Astro loads its config.

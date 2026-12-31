@@ -14,7 +14,7 @@
  * - `$(icon)` markers in message text are passed through unchanged; the workbench paints them through `renderLabelWithIcons`.
  */
 import {
-import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 	ScheduleTimeout,
 	SystemClock,
 	type Timer,
@@ -131,7 +131,7 @@ export default async (Dependencies: {
 	const SetMessage = (Payload: any): void => {
 		const Services = GetServices();
 
-		if (!ReadCelServiceValue<any>(CelServiceKey.Statusbar, Services)) return;
+		if (!ReadCelService<any>(CelServiceKey.Statusbar, Services)) return;
 
 		const ID = MessageID(Payload);
 

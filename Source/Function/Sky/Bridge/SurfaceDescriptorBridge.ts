@@ -34,28 +34,28 @@ import {
 export const SkyEventRows: readonly SurfaceDescriptorRow[] =
 	SurfaceDescriptorRows.filter(
 		(Row) =>
-			Row.Kind === "Effect" &&
-			Row.Pattern === "Event" &&
-			Row.Shape === "SkyEvent" &&
-			Row.Member.startsWith("sky://"),
+			Row.Body.Kind === "Effect" &&
+			Row.Body.Pattern === "Event" &&
+			Row.Body.Shape === "SkyEvent" &&
+			Row.Body.Member.startsWith("sky://"),
 	);
 
 /** Descriptor rows for the derived MainThread protocol members. */
 export const MainThreadDescriptorRows: readonly SurfaceDescriptorRow[] =
 	SurfaceDescriptorRows.filter(
 		(Row) =>
-			Row.Kind === "MainThreadProtocol" &&
-			Row.Family === "MainThreadProtocol",
+			Row.Body.Kind === "MainThreadProtocol" &&
+			Row.Body.Family === "MainThreadProtocol",
 	);
 
 const SkyEventByChannel = new Map<string, SurfaceDescriptorRow>();
 
-for (const Row of SkyEventRows) SkyEventByChannel.set(Row.Member, Row);
+for (const Row of SkyEventRows) SkyEventByChannel.set(Row.Body.Member, Row);
 
 const MainThreadByKey = new Map<string, SurfaceDescriptorRow>();
 
 for (const Row of MainThreadDescriptorRows) {
-	MainThreadByKey.set(`${Row.Shape}/${Row.Member}`, Row);
+	MainThreadByKey.set(`${Row.Body.Shape}/${Row.Body.Member}`, Row);
 }
 
 /** The descriptor row for one sky:// wire, when generated. */
@@ -76,7 +76,7 @@ export const DescriptorChannel = (Channel: string): string => {
 
 /** Every generated sky:// wire derived from the descriptor rows. */
 export const SkyEventChannels: readonly string[] = SkyEventRows.map(
-	(Row) => Row.Member,
+	(Row) => Row.Body.Member,
 );
 
 /** Generated sky:// wires matching one of the prefix filters. */
@@ -104,10 +104,10 @@ export const DescriptorDOMMirrorChannels = (): Readonly<
 	for (const Row of SkyEventRows) {
 		if (
 			/^sky:\/\/(diagnostics\/changed|editor\/(applyEdits|openDocument|saveAll)|output\/replace|statusbar\/(dispose|dispose-entry|set-entry))$/.test(
-				Row.Member,
+				Row.Body.Member,
 			)
 		) {
-			Mirrors[Row.Member] = DescriptorDOMEvent(Row.Member);
+			Mirrors[Row.Body.Member] = DescriptorDOMEvent(Row.Body.Member);
 		}
 	}
 
@@ -136,9 +136,9 @@ export const ResolveDescriptorReplyDisposition = (
 		return Shape.startsWith("MainThread") ? "Answer" : "ForwardMountain";
 	}
 
-	if (Row.Owner !== "StockRenderer") return "ForwardMountain";
+	if (Row.Body.Owner !== "StockRenderer") return "ForwardMountain";
 
-	if (Row.ReplyPolicy === "AwaitRenderer" && !RendererAvailable) {
+	if (Row.Body.ReplyPolicy === "AwaitRenderer" && !RendererAvailable) {
 		return "RefuseNoRenderer";
 	}
 

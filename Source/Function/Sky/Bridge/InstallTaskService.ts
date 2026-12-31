@@ -29,7 +29,7 @@
  */
 
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
-import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 import {
 	ScheduleTimeout,
@@ -54,7 +54,6 @@ import { Relay } from "./Relay.js";
 
 import { CreateKeyedRetryQueue } from "./ServiceReadiness.js";
 
-import { ReadCelService } from "./Services.Registry.js";
 
 import { ExtractURIComponents } from "./URI.js";
 
@@ -478,7 +477,7 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 
 				if (Unresolved.length > 0) {
 					try {
-						const Resolver = ReadCelServiceValue<any>(CelServiceKey.ConfigurationResolver, Services);
+						const Resolver = ReadCelService<any>(CelServiceKey.ConfigurationResolver, Services);
 
 						if (
 							typeof Resolver?.resolveWithInteraction ===
@@ -522,7 +521,7 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 		}
 
 		try {
-			const Resolver = ReadCelServiceValue<any>(CelServiceKey.ConfigurationResolver, Services);
+			const Resolver = ReadCelService<any>(CelServiceKey.ConfigurationResolver, Services);
 
 			if (
 				typeof Resolver?.resolveWithInteraction === "function" &&
@@ -565,7 +564,7 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 
 	uriProvider: (Path: string) => {
 		try {
-			const URI = ReadCelServiceValue<any>(CelServiceKey.URI, Services);
+			const URI = ReadCelService<any>(CelServiceKey.URI, Services);
 
 			if (typeof URI?.file === "function") return URI.file(Path);
 
@@ -1148,7 +1147,7 @@ const ResolveProblemMatcherRegistry = async (
 	Services: ServicesBag,
 ): Promise<any> => {
 	try {
-		const Exposed = ReadCelServiceValue<any>(CelServiceKey.ProblemMatcherRegistry, Services);
+		const Exposed = ReadCelService<any>(CelServiceKey.ProblemMatcherRegistry, Services);
 
 		if (Exposed) return Exposed;
 	} catch {
@@ -1264,7 +1263,7 @@ const ReleaseProblemMatcherReady = (
 	const State: any = ((globalThis as any).__CEL_TASK_MATCHER_STATE__ ??= {});
 
 	try {
-		const Exposed = ReadCelServiceValue<any>(CelServiceKey.ProblemMatcherRegistry, Services);
+		const Exposed = ReadCelService<any>(CelServiceKey.ProblemMatcherRegistry, Services);
 
 		if (Exposed) {
 			State.source = "exposed";
@@ -1303,11 +1302,11 @@ export const InstallTaskServiceBootstrap = (): boolean => {
 	try {
 		const Services: any = ReadCelService();
 
-		const TaskSvc = ReadCelServiceValue<any>(CelServiceKey.TaskService, Services) ?? ReadCelServiceValue<any>(CelServiceKey.Tasks, Services);
+		const TaskSvc = ReadCelService<any>(CelServiceKey.TaskService, Services) ?? ReadCelService<any>(CelServiceKey.Tasks, Services);
 
 		if (!TaskSvc) return false;
 
-		WrapTerminalCreate(ReadCelServiceValue<any>(CelServiceKey.Terminal, Services));
+		WrapTerminalCreate(ReadCelService<any>(CelServiceKey.Terminal, Services));
 
 		ReleaseProblemMatcherReady(Services, TaskSvc);
 

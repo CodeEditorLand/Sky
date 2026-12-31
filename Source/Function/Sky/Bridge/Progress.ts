@@ -23,7 +23,7 @@
  */
 
 import "./Toast.css";
-import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 import RecordDiagnostic, {
 	DiagnosticEvent,
@@ -34,7 +34,6 @@ import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
 
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 /** Normalize one swallowed progress failure into a bounded Common diagnostic record. */
 const RecordProgressFailure = (
@@ -94,7 +93,7 @@ export default (): {
 
 	const ResolveProgressService = (): any => {
 		try {
-			return ReadCelServiceValue<any>(CelServiceKey.Progress) ?? null;
+			return ReadCelService<any>(CelServiceKey.Progress) ?? null;
 		} catch (Failure) {
 			RecordProgressFailure(
 				Failure,

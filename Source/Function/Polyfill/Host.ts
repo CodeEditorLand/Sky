@@ -5,7 +5,7 @@
  *
  * ## Contract
  *
- * - `HostInvoke() -> HostInvokeFn | undefined` (from
+ * - `HostInvoke() -> HostInvokeFunction | undefined` (from
  *   `Host/Function/HostInvoke.ts`): returns the bridge-installed host's
  *   `Invoke` port (`globalThis.__LAND_HOST__?.Invoke`) when present,
  *   otherwise the Tauri invoke accessor (`Tauri/Function/TauriInvoke.ts`).
@@ -20,6 +20,6 @@
  *   `Renderer.Listen` in `Sky/Bridge/Function/InstallSkyBridge.ts`.
  */
 
-export type { default as HostInvokeFn } from "./Host/Type/HostInvokeFn.js";
+export type { default as HostInvokeFunction } from "./Host/Type/HostInvokeFn.js";
 
 export { default as HostInvoke } from "./Host/Function/HostInvoke.js";

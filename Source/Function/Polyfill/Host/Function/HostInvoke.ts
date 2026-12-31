@@ -6,14 +6,14 @@
 
 import TauriInvoke from "../../Tauri/Function/TauriInvoke.js";
 
-import type HostInvokeFn from "../Type/HostInvokeFn.js";
+import type HostInvokeFunction from "../Type/HostInvokeFn.js";
 
 /** The bridge-installed host invoke, or the Tauri invoke outside the host seam. */
-export default (): HostInvokeFn | undefined => {
+export default (): HostInvokeFunction | undefined => {
 	try {
 		const Host = (
 			globalThis as unknown as {
-				__LAND_HOST__?: { Invoke?: HostInvokeFn };
+				__LAND_HOST__?: { Invoke?: HostInvokeFunction };
 			}
 		).__LAND_HOST__;
 
@@ -28,5 +28,5 @@ export default (): HostInvokeFn | undefined => {
 		/* swallow-policy: justified expected host probe fallback to Tauri */
 	}
 
-	return TauriInvoke() as HostInvokeFn | undefined;
+	return TauriInvoke() as HostInvokeFunction | undefined;
 };

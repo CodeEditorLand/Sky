@@ -68,11 +68,13 @@ describe("service gate actor bounds and counters", () => {
 		expect(Gate.PendingCount()).toBe(2);
 
 		expect(Gate.Stats()).toMatchObject({
-			Applied: 0,
-			Coalesced: 0,
-			Dropped: 1,
-			Enqueued: 3,
-			Pending: 2,
+			Body: {
+				Applied: 0,
+				Coalesced: 0,
+				Dropped: 1,
+				Enqueued: 3,
+				Pending: 2,
+			},
 		});
 
 		Services["Ready"] = true;
@@ -82,9 +84,11 @@ describe("service gate actor bounds and counters", () => {
 		expect(Order).toEqual(["two", "three"]);
 
 		expect(Gate.Stats()).toMatchObject({
-			Applied: 2,
-			Dropped: 1,
-			Pending: 0,
+			Body: {
+				Applied: 2,
+				Dropped: 1,
+				Pending: 0,
+			},
 		});
 
 		Gate.Dispose();
@@ -118,9 +122,11 @@ describe("service gate actor bounds and counters", () => {
 		expect(Gate.PendingCount()).toBe(1);
 
 		expect(Gate.Stats()).toMatchObject({
-			Dropped: 1,
-			Enqueued: 1,
-			Pending: 1,
+			Body: {
+				Dropped: 1,
+				Enqueued: 1,
+				Pending: 1,
+			},
 		});
 
 		Services["Ready"] = true;
@@ -161,9 +167,11 @@ describe("service gate actor bounds and counters", () => {
 		expect(Gate.PendingCount()).toBe(1);
 
 		expect(Gate.Stats()).toMatchObject({
-			Coalesced: 1,
-			Enqueued: 1,
-			Pending: 1,
+			Body: {
+				Coalesced: 1,
+				Enqueued: 1,
+				Pending: 1,
+			},
 		});
 
 		Gate.WhenReady(() => {}, "x");
@@ -171,8 +179,10 @@ describe("service gate actor bounds and counters", () => {
 		Gate.Cancel("x");
 
 		expect(Gate.Stats()).toMatchObject({
-			Cancelled: 1,
-			Pending: 1,
+			Body: {
+				Cancelled: 1,
+				Pending: 1,
+			},
 		});
 
 		Services["Ready"] = true;
@@ -188,19 +198,23 @@ describe("service gate actor bounds and counters", () => {
 		Window.Dispatch("cel:services-ready");
 
 		expect(Gate.Stats()).toMatchObject({
-			Applied: 0,
-			Failed: 1,
-			Pending: 1,
-			Retained: 2,
+			Body: {
+				Applied: 0,
+				Failed: 1,
+				Pending: 1,
+				Retained: 2,
+			},
 		});
 
 		// A ready keyed call runs now and supersedes the older pending call.
 		Gate.WhenReady(() => {}, "k");
 
 		expect(Gate.Stats()).toMatchObject({
-			Applied: 1,
-			Coalesced: 2,
-			Pending: 0,
+			Body: {
+				Applied: 1,
+				Coalesced: 2,
+				Pending: 0,
+			},
 		});
 
 		Gate.Dispose();
@@ -226,8 +240,10 @@ describe("service gate actor bounds and counters", () => {
 		vi.advanceTimersByTime(1000);
 
 		expect(Gate.Stats()).toMatchObject({
-			Pending: 1,
-			PollAttempts: 3,
+			Body: {
+				Pending: 1,
+				PollAttempts: 3,
+			},
 		});
 
 		Gate.Dispose();
@@ -235,8 +251,10 @@ describe("service gate actor bounds and counters", () => {
 		expect(Gate.PendingCount()).toBe(0);
 
 		expect(Gate.Stats()).toMatchObject({
-			Cancelled: 1,
-			Pending: 0,
+			Body: {
+				Cancelled: 1,
+				Pending: 0,
+			},
 		});
 	});
 });
@@ -274,17 +292,21 @@ describe("keyed retry queue actor bounds and counters", () => {
 		expect(Queue.Size()).toBe(2);
 
 		expect(Queue.Stats()).toMatchObject({
-			Dropped: 1,
-			Pending: 2,
-			Replaced: 0,
-			Submitted: 3,
+			Body: {
+				Dropped: 1,
+				Pending: 2,
+				Replaced: 0,
+				Submitted: 3,
+			},
 		});
 
 		Queue.Set("b", "2");
 
 		expect(Queue.Stats()).toMatchObject({
-			Pending: 2,
-			Replaced: 1,
+			Body: {
+				Pending: 2,
+				Replaced: 1,
+			},
 		});
 
 		Resolved.add("b");
@@ -294,31 +316,39 @@ describe("keyed retry queue actor bounds and counters", () => {
 		expect(Queue.Size()).toBe(1);
 
 		expect(Queue.Stats()).toMatchObject({
-			Applied: 1,
-			Pending: 1,
+			Body: {
+				Applied: 1,
+				Pending: 1,
+			},
 		});
 
 		Queue.Set("bad", "1");
 
 		expect(Queue.Stats()).toMatchObject({
-			Dropped: 1,
-			Failed: 1,
-			Pending: 2,
-			Submitted: 4,
+			Body: {
+				Dropped: 1,
+				Failed: 1,
+				Pending: 2,
+				Submitted: 4,
+			},
 		});
 
 		Queue.Delete("bad");
 
 		expect(Queue.Stats()).toMatchObject({
-			Deleted: 1,
-			Pending: 1,
+			Body: {
+				Deleted: 1,
+				Pending: 1,
+			},
 		});
 
 		Queue.Clear();
 
 		expect(Queue.Stats()).toMatchObject({
-			Cleared: 1,
-			Pending: 0,
+			Body: {
+				Cleared: 1,
+				Pending: 0,
+			},
 		});
 
 		Queue.Dispose();
@@ -348,10 +378,12 @@ describe("keyed retry queue actor bounds and counters", () => {
 		expect(Queue.Size()).toBe(1);
 
 		expect(Queue.Stats()).toMatchObject({
-			Dropped: 1,
-			Pending: 1,
-			Replaced: 0,
-			Submitted: 1,
+			Body: {
+				Dropped: 1,
+				Pending: 1,
+				Replaced: 0,
+				Submitted: 1,
+			},
 		});
 
 		Queue.Dispose();

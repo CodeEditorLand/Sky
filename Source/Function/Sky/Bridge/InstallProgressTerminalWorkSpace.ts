@@ -92,7 +92,7 @@
  *
  * Because: each channel has one handler and grouping them here avoids sprawling across eleven tiny files.
  */
-import { import { CelServiceKey, ReadCelServiceValue, CelServiceKey } from "../../../../../../Services.Registry.js";
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 	ScheduleTimeout,
 	Sleep,
 	SystemClock,
@@ -110,7 +110,6 @@ import { Relay } from "./Relay.js";
 
 import { OnServicesReady } from "./ServiceReadiness.js";
 
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 /** Result of `executeCommand` as seen here: only an optional `catch` is used. */
 type ExecResult = { catch?: (handler: () => unknown) => unknown };
@@ -374,7 +373,7 @@ export default async (Dependencies: {
 
 	/** Open a cancellable workbench notification; `false` when `IProgressService` is unavailable. */
 	const StartCancellableProgress = (ID: string, Title?: string): boolean => {
-		const Svc = ReadCelServiceValue<any>(CelServiceKey.Progress);
+		const Svc = ReadCelService<any>(CelServiceKey.Progress);
 
 		if (typeof Svc?.withProgress !== "function") return false;
 
@@ -854,7 +853,7 @@ export default async (Dependencies: {
 		if (SkyTerminalAdapter.NativeExtensionHostOwns()) return;
 
 		try {
-			const Service = ReadCelServiceValue<any>(CelServiceKey.TerminalLinkProvider) as TerminalLinkProviderServiceLike | undefined;
+			const Service = ReadCelService<any>(CelServiceKey.TerminalLinkProvider) as TerminalLinkProviderServiceLike | undefined;
 
 			if (
 				!Service ||
@@ -971,7 +970,7 @@ export default async (Dependencies: {
 		const Key = `completion:${Entry.providerId}`;
 
 		try {
-			const Service = ReadCelServiceValue<any>(CelServiceKey.TerminalCompletion) as
+			const Service = ReadCelService<any>(CelServiceKey.TerminalCompletion) as
 				TerminalCompletionServiceLike | undefined;
 
 			if (
@@ -1110,7 +1109,7 @@ export default async (Dependencies: {
 
 		if (FixCopy.uri) {
 			try {
-				const URIType = ReadCelServiceValue<any>(CelServiceKey.URI);
+				const URIType = ReadCelService<any>(CelServiceKey.URI);
 
 				if (typeof URIType?.revive === "function") {
 					FixCopy.uri = URIType.revive(FixCopy.uri);
@@ -1144,7 +1143,7 @@ export default async (Dependencies: {
 		const Key = `quickFix:${Entry.providerId}`;
 
 		try {
-			const Service = ReadCelServiceValue<any>(CelServiceKey.TerminalQuickFix) as
+			const Service = ReadCelService<any>(CelServiceKey.TerminalQuickFix) as
 				TerminalQuickFixServiceLike | undefined;
 
 			if (
@@ -1306,7 +1305,7 @@ export default async (Dependencies: {
 		const Key = `profile:${Entry.providerId}`;
 
 		try {
-			const Service = ReadCelServiceValue<any>(CelServiceKey.TerminalProfile) as
+			const Service = ReadCelService<any>(CelServiceKey.TerminalProfile) as
 				TerminalProfileServiceLike | undefined;
 
 			if (
@@ -1398,7 +1397,7 @@ export default async (Dependencies: {
 		if (ProfileEntries.has(Key)) return;
 
 		try {
-			const Service = ReadCelServiceValue<any>(CelServiceKey.TerminalProfile) as
+			const Service = ReadCelService<any>(CelServiceKey.TerminalProfile) as
 				| {
 						registerInternalContributedProfile?: (Profile: {
 							extensionIdentifier: string;
@@ -1456,7 +1455,7 @@ export default async (Dependencies: {
 		const Key = `profile:${ProviderID}`;
 
 		try {
-			const Service = ReadCelServiceValue<any>(CelServiceKey.TerminalProfile) as
+			const Service = ReadCelService<any>(CelServiceKey.TerminalProfile) as
 				TerminalProfileServiceLike | undefined;
 
 			if (

@@ -21,8 +21,17 @@
  * - No toast is deduplicated; each call appends a new element.
  */
 
+import {
+	CreateContainer,
+} from "@codeeditorland/common/Target/Function/Container.js";
+
+import type {
+	Container,
+	Kind,
+	NoFacets,
+} from "@codeeditorland/common/Target/Function/Container.js";
+
 import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
-import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
 
 import "./Toast.css";
 
@@ -211,8 +220,8 @@ export const FirstNotificationSource = (
 	return undefined;
 };
 
-/** One offered message action after wire normalization. */
-export interface NotificationAction {
+/** Typed body of one offered message action Container row after wire normalization. */
+export interface NotificationActionBody {
 	/** Original action title (blank titles stay blank for resolve parity). */
 	title: string;
 
@@ -220,8 +229,27 @@ export interface NotificationAction {
 	isCloseAffordance?: boolean;
 }
 
-/** Normalized notification request shared by passive and round-trip channels. */
-export interface NotificationMessage {
+export interface NotificationActionKind extends Kind {
+	readonly Body: NotificationActionBody;
+
+	readonly Name: "NotificationAction";
+
+	readonly Facets: NoFacets;
+}
+
+/** One offered message action after wire normalization. */
+export type NotificationAction = Container<NotificationActionKind>;
+
+const CreateNotificationAction = (
+	Body: NotificationActionBody,
+): NotificationAction =>
+	CreateContainer<NotificationActionKind>(
+		`NotificationAction:${Body.title}:${Body.isCloseAffordance === true ? "Close" : "Action"}`,
+		Body,
+	);
+
+/** Typed body of one normalized notification request Container row. */
+export interface NotificationMessageBody {
 	/** Non-empty body: trimmed message, else trimmed detail, else `FALLBACK_MESSAGE`. */
 	Message: string;
 
@@ -258,6 +286,25 @@ export interface NotificationMessage {
 	/** `notificationId` hint read for forward-compatibility (telemetry-only upstream). */
 	NotificationID?: string;
 }
+
+export interface NotificationMessageKind extends Kind {
+	readonly Body: NotificationMessageBody;
+
+	readonly Name: "NotificationMessage";
+
+	readonly Facets: NoFacets;
+}
+
+/** Normalized notification request Container row shared by passive and round-trip channels. */
+export type NotificationMessage = Container<NotificationMessageKind>;
+
+const CreateNotificationMessage = (
+	Body: NotificationMessageBody,
+): NotificationMessage =>
+	CreateContainer<NotificationMessageKind>(
+		`NotificationMessage:${Body.NotificationID ?? Body.Message}`,
+		Body,
+	);
 
 /**
  * Read one notification payload from either wire channel into the normalized
@@ -400,18 +447,32 @@ export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
 
 	const Actions: NotificationAction[] = Array.isArray(RawActions)
 		? (RawActions as Array<any>)
-				.map((Entry) =>
-					typeof Entry === "string" ? { title: Entry } : Entry,
+				.map((Entry): NotificationAction | undefined =>
+					typeof Entry === "string"
+						? CreateNotificationAction({ title: Entry })
+						: Entry &&
+							  typeof Entry === "object" &&
+							  typeof Entry.title === "string"
+							? CreateNotificationAction({
+									title: Entry.title,
+									...(typeof Entry.isCloseAffordance === "boolean"
+										? {
+												isCloseAffordance:
+													Entry.isCloseAffordance,
+											}
+										: {}),
+								})
+							: undefined,
 				)
 				.filter(
 					(Entry): Entry is NotificationAction =>
-						typeof Entry?.title === "string",
+						Entry !== undefined,
 				)
 		: [];
 
 	const TrimmedTitle = TrimmedText(Title);
 
-	return {
+	return CreateNotificationMessage({
 		Actions,
 
 		Detail: ResolveMessageDetail(RawMessage, Detail),
@@ -435,7 +496,7 @@ export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
 		Title: TrimmedTitle ? TrimmedTitle : undefined,
 
 		UseCustom: UseCustom === true,
-	};
+	});
 };
 
 /** One button offered to a modal prompt. */
@@ -474,10 +535,10 @@ export const PromptNotificationDialog = (
 ): boolean => {
 	const Services = ReadCelService();
 
-	const DialogSvc = ReadCelServiceValue<any>(CelServiceKey.Dialog, Services) ?? ReadCelServiceValue<any>(CelServiceKey.DialogService, Services);
+	const DialogSvc = ReadCelService<any>(CelServiceKey.Dialog, Services) ?? ReadCelService<any>(CelServiceKey.DialogService, Services);
 
 	if (
-		Message.Modal !== true ||
+		Message.Body.Modal !== true ||
 		!DialogSvc ||
 		typeof DialogSvc.prompt !== "function"
 	) {
@@ -485,20 +546,20 @@ export const PromptNotificationDialog = (
 	}
 
 	const Prompt: Record<string, unknown> = {
-		message: Message.Message,
+		message: Message.Body.Message,
 
-		type: Message.SeverityName,
+		type: Message.Body.SeverityName,
 	};
 
-	if (Message.Detail !== undefined) {
-		Prompt["detail"] = Message.Detail;
+	if (Message.Body.Detail !== undefined) {
+		Prompt["detail"] = Message.Body.Detail;
 	}
 
-	if (Message.Title !== undefined) {
-		Prompt["title"] = Message.Title;
+	if (Message.Body.Title !== undefined) {
+		Prompt["title"] = Message.Body.Title;
 	}
 
-	if (Message.UseCustom === true) {
+	if (Message.Body.UseCustom === true) {
 		Prompt["custom"] = true;
 	}
 
@@ -573,14 +634,31 @@ export interface NotifyOptions {
 	PassiveFlags?: boolean;
 }
 
-/** Result of calling `INotificationService.notify`. */
-export interface NotifyResult {
+/** Typed body of one notification-service call outcome Container row. */
+export interface NotifyResultBody {
 	/** True when the notification service accepted the call. */
 	Handled: boolean;
 
 	/** Handle returned by `notify` (may be undefined with a fake/partial service). */
 	Handle?: any;
 }
+
+export interface NotifyResultKind extends Kind {
+	readonly Body: NotifyResultBody;
+
+	readonly Name: "NotifyResult";
+
+	readonly Facets: NoFacets;
+}
+
+/** Result of calling `INotificationService.notify`. */
+export type NotifyResult = Container<NotifyResultKind>;
+
+const CreateNotifyResult = (Body: NotifyResultBody): NotifyResult =>
+	CreateContainer<NotifyResultKind>(
+		`NotifyResult:${Body.Handled ? "Handled" : "Unhandled"}`,
+		Body,
+	);
 
 /**
  * Show a notification through the workbench `INotificationService`; never
@@ -591,25 +669,25 @@ export const NotifyWorkbench = (
 
 	Options: NotifyOptions = {},
 ): NotifyResult => {
-	const NotificationSvc = ReadCelServiceValue<any>(CelServiceKey.Notification);
+	const NotificationSvc = ReadCelService<any>(CelServiceKey.Notification);
 
 	if (!NotificationSvc || typeof NotificationSvc.notify !== "function") {
-		return { Handled: false };
+		return CreateNotifyResult({ Handled: false });
 	}
 
 	const Payload: Record<string, unknown> = {
-		message: Message.Message,
+		message: Message.Body.Message,
 
-		severity: Message.Severity,
+		severity: Message.Body.Severity,
 
-		source: Message.Source,
+		source: Message.Body.Source,
 	};
 
 	// `INotification.id`: upstream `NotificationsModel.findNotification`
 	// compares ids and closes the older same-id notification, so forwarding the
 	// ext-host `notificationId` gives deduplication/replacement parity.
-	if (Message.NotificationID !== undefined) {
-		Payload["id"] = Message.NotificationID;
+	if (Message.Body.NotificationID !== undefined) {
+		Payload["id"] = Message.Body.NotificationID;
 	}
 
 	if (Options.Actions && Options.Actions.length > 0) {
@@ -633,21 +711,21 @@ export const NotifyWorkbench = (
 	}
 
 	if (Options.PassiveFlags === true) {
-		Payload["silent"] = Message.Silent;
+		Payload["silent"] = Message.Body.Silent;
 
-		Payload["sticky"] = Message.Sticky;
+		Payload["sticky"] = Message.Body.Sticky;
 	} else {
-		if (Message.Silent === true) Payload["silent"] = true;
+		if (Message.Body.Silent === true) Payload["silent"] = true;
 
-		if (Message.Sticky === true) Payload["sticky"] = true;
+		if (Message.Body.Sticky === true) Payload["sticky"] = true;
 	}
 
 	try {
 		const Handle = NotificationSvc.notify(Payload);
 
-		return { Handle, Handled: true };
+		return CreateNotifyResult({ Handle, Handled: true });
 	} catch {
-		return { Handled: false };
+		return CreateNotifyResult({ Handled: false });
 	}
 };
 
@@ -824,15 +902,15 @@ export const ShowFallbackToast = (
 		ShowToast(
 			DefaultToastWorkbench,
 
-			Message.SeverityName,
+			Message.Body.SeverityName,
 
-			Message.Message,
+			Message.Body.Message,
 
 			Actions,
 
 			OnAction,
 
-			Message.NotificationID,
+			Message.Body.NotificationID,
 		);
 	} catch (Failure) {
 		/* toast fallback is best-effort; record the failure without throwing */
@@ -866,18 +944,18 @@ export const DispatchNotificationShow = (Raw: unknown): void => {
 	// message is still this request's one user-visible effect.
 	const RequestID = String(
 		(Raw as any)?.RequestIdentifier ??
-			Message.NotificationID ??
-			Message.Message,
+			Message.Body.NotificationID ??
+			Message.Body.Message,
 	);
 
-	RecordEffect(Message.Modal === true ? "Dialog" : "Toast", {
-		id: Message.NotificationID ?? RequestID,
+	RecordEffect(Message.Body.Modal === true ? "Dialog" : "Toast", {
+		id: Message.Body.NotificationID ?? RequestID,
 
-		message: Message.Message,
+		message: Message.Body.Message,
 
 		requestId: RequestID,
 
-		title: Message.Title,
+		title: Message.Body.Title,
 	});
 
 	// Stock renderer `MainThreadMessageService` owns ext-host messages from the
@@ -894,20 +972,20 @@ export const DispatchNotificationShow = (Raw: unknown): void => {
 	// the `cel:notification:action` DOM event (round-trip requests use
 	// `sky://ui/show-message-request` and resolve through `ResolveUIRequest`).
 	const Actions: NotifyAction[] | undefined =
-		Message.Actions.length > 0
-			? Message.Actions.map((Action, Index) => {
-					const Label = ResolveActionLabel(Action.title, Index, "OK");
+		Message.Body.Actions.length > 0
+			? Message.Body.Actions.map((Action, Index) => {
+					const Label = ResolveActionLabel(Action.Body.title, Index, "OK");
 
 					return {
 						label: Label,
 
 						run: () =>
 							EmitNotificationAction(
-								Message.NotificationID,
+								Message.Body.NotificationID,
 
-								Action.isCloseAffordance === true
+								Action.Body.isCloseAffordance === true
 									? null
-									: Action.title,
+									: Action.Body.title,
 
 								Index,
 							),
@@ -922,12 +1000,12 @@ export const DispatchNotificationShow = (Raw: unknown): void => {
 			Actions,
 
 			PassiveFlags: true,
-		}).Handled
+		}).Body.Handled
 	) {
 		ShowFallbackToast(
 			Message,
 
-			Actions ? Message.Actions.map((Action) => Action.title) : undefined,
+			Actions ? Message.Body.Actions.map((Action) => Action.Body.title) : undefined,
 		);
 	}
 };
@@ -1008,32 +1086,32 @@ export const DispatchMessageRequest = (
 	// `sky://notification/show` path records in `DispatchNotificationShow`;
 	// both paths firing for the same request produce a duplicate count.
 	const RequestID = String(
-		Raw?.RequestIdentifier ?? Message.NotificationID ?? Message.Message,
+		Raw?.RequestIdentifier ?? Message.Body.NotificationID ?? Message.Body.Message,
 	);
 
-	RecordEffect(Message.Modal === true ? "Dialog" : "Toast", {
-		id: Message.NotificationID ?? RequestID,
+	RecordEffect(Message.Body.Modal === true ? "Dialog" : "Toast", {
+		id: Message.Body.NotificationID ?? RequestID,
 
-		message: Message.Message,
+		message: Message.Body.Message,
 
 		requestId: RequestID,
 
-		title: Message.Title,
+		title: Message.Body.Title,
 	});
 
-	const Actions = Message.Actions;
+	const Actions = Message.Body.Actions;
 
-	if (Message.Modal === true) {
+	if (Message.Body.Modal === true) {
 		const Close = Actions.find(
-			(Action) => Action.isCloseAffordance === true,
+			(Action) => Action.Body.isCloseAffordance === true,
 		);
 
 		const Buttons: DialogButton[] = Actions.filter(
-			(Action) => Action.isCloseAffordance !== true,
+			(Action) => Action.Body.isCloseAffordance !== true,
 		).map((Action, Index) => ({
-			label: ResolveActionLabel(Action.title, Index, "OK"),
+			label: ResolveActionLabel(Action.Body.title, Index, "OK"),
 
-			run: () => Action.title,
+			run: () => Action.Body.title,
 		}));
 
 		if (
@@ -1074,8 +1152,8 @@ export const DispatchMessageRequest = (
 		// DOM toast is only a fallback when the service is unavailable.
 		const Result = NotifyWorkbench(Message);
 
-		if (!Result.Handled) {
-			ShowNotification(Message.SeverityName, Message.Message, []);
+		if (!Result.Body.Handled) {
+			ShowNotification(Message.Body.SeverityName, Message.Body.Message, []);
 		}
 
 		void ResolveUIRequest(Raw.RequestIdentifier, null);
@@ -1117,14 +1195,14 @@ export const DispatchMessageRequest = (
 
 	const Result = NotifyWorkbench(Message, {
 		Actions: Actions.map((Action, Index) => {
-			const Label = ResolveActionLabel(Action.title, Index, "OK");
+			const Label = ResolveActionLabel(Action.Body.title, Index, "OK");
 
 			return {
 				label: Label,
 
 				run: () =>
 					ResolveOnce(
-						Action.isCloseAffordance === true ? null : Action.title,
+						Action.Body.isCloseAffordance === true ? null : Action.Body.title,
 					),
 
 				tooltip: Label,
@@ -1132,8 +1210,8 @@ export const DispatchMessageRequest = (
 		}),
 	});
 
-	if (Result.Handled) {
-		const NotificationHandle = Result.Handle as
+	if (Result.Body.Handled) {
+		const NotificationHandle = Result.Body.Handle as
 			| {
 					onDidClose?: (
 						Listener: () => void,
@@ -1188,7 +1266,7 @@ export const DispatchMessageRequest = (
 
 	if (Actions.length === 1) {
 		if (
-			window.confirm(`${Message.Message}
+			window.confirm(`${Message.Body.Message}
 
 (${FirstLabel})`)
 		) {
@@ -1199,11 +1277,11 @@ export const DispatchMessageRequest = (
 		const Choices = Actions.map((Action, Index) => ({
 			Action,
 
-			Display: ResolveActionLabel(Action.title, Index, "OK"),
+			Display: ResolveActionLabel(Action.Body.title, Index, "OK"),
 		}));
 
 		const Choice = window.prompt(
-			`${Message.Message}
+			`${Message.Body.Message}
 
 Choose: ${Choices.map((Each) => Each.Display).join(" / ")}`,
 
@@ -1213,15 +1291,15 @@ Choose: ${Choices.map((Each) => Each.Display).join(" / ")}`,
 		const Chosen = Choice
 			? Choices.find(
 					(Each) =>
-						Each.Display === Choice || Each.Action.title === Choice,
+						Each.Display === Choice || Each.Action.Body.title === Choice,
 				)
 			: undefined;
 
 		if (Chosen) {
 			Picked =
-				Chosen.Action.isCloseAffordance === true
+				Chosen.Action.Body.isCloseAffordance === true
 					? null
-					: Chosen.Action.title;
+					: Chosen.Action.Body.title;
 		}
 	}
 

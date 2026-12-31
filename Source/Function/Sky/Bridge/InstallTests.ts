@@ -1,5 +1,5 @@
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
-import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 import {
 	Sleep,
@@ -29,7 +29,6 @@ import { Relay } from "./Relay.js";
 
 import { OnServicesReady } from "./ServiceReadiness.js";
 
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 /**
  * # Sky/Source/Function/Sky/Bridge/InstallTests.ts: test-controller lifecycle bridge from Mountain to the workbench Testing panel
@@ -281,7 +280,7 @@ const CocoonNotify = (Method: string, Payload: unknown): void => {
 const ReviveURI = (Value: any): any => {
 	if (!Value) return undefined;
 
-	const URI = ReadCelServiceValue<any>(CelServiceKey.URI);
+	const URI = ReadCelService<any>(CelServiceKey.URI);
 
 	try {
 		if (typeof Value === "string") {
@@ -379,7 +378,7 @@ const ReviveRange = (Value: any): any => {
 		return null;
 	}
 
-	const RangeCtor = ReadCelServiceValue<any>(CelServiceKey.Range);
+	const RangeCtor = ReadCelService<any>(CelServiceKey.Range);
 
 	if (typeof RangeCtor === "function") {
 		try {
@@ -507,7 +506,7 @@ const ReviveTestItemUpdate = (Value: any): any => {
 const ReviveBuffer = (Value: any): any => {
 	if (Value === undefined || Value === null) return null;
 
-	const VSBuffer = ReadCelServiceValue<any>(CelServiceKey.VSBuffer);
+	const VSBuffer = ReadCelService<any>(CelServiceKey.VSBuffer);
 
 	if (!VSBuffer) return null;
 
@@ -1385,7 +1384,7 @@ const RegisterCancelForwarder = (Svc: any): void => {
  */
 const GetTestService = (): any => {
 	try {
-		return ReadCelServiceValue<any>(CelServiceKey.TestService) ?? null;
+		return ReadCelService<any>(CelServiceKey.TestService) ?? null;
 	} catch {
 		return null;
 	}
@@ -1400,9 +1399,9 @@ const GetTestProfileService = (): any => {
 		const Services = ReadCelService();
 
 		return (
-			ReadCelServiceValue<any>(CelServiceKey.TestProfileService, Services) ??
-			ReadCelServiceValue<any>(CelServiceKey.TestProfiles, Services) ??
-			ReadCelServiceValue<any>(CelServiceKey.TestService, Services)?.testProfiles ??
+			ReadCelService<any>(CelServiceKey.TestProfileService, Services) ??
+			ReadCelService<any>(CelServiceKey.TestProfiles, Services) ??
+			ReadCelService<any>(CelServiceKey.TestService, Services)?.testProfiles ??
 			null
 		);
 	} catch {
@@ -1418,7 +1417,7 @@ const GetTestResultService = (): any => {
 	try {
 		const Services = ReadCelService();
 
-		return ReadCelServiceValue<any>(CelServiceKey.TestResultService, Services) ?? ReadCelServiceValue<any>(CelServiceKey.TestResults, Services) ?? null;
+		return ReadCelService<any>(CelServiceKey.TestResultService, Services) ?? ReadCelService<any>(CelServiceKey.TestResults, Services) ?? null;
 	} catch {
 		return null;
 	}

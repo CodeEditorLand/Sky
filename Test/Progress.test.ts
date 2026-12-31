@@ -36,16 +36,16 @@ type ReportLike = {
 	report(Value: { message?: string; increment?: number }): void;
 };
 
-type TaskFn = (Report: ReportLike) => Promise<void>;
+type TaskFunction = (Report: ReportLike) => Promise<void>;
 
 const CreateDeferredProgressService = () => {
-	let Task: TaskFn | undefined;
+	let Task: TaskFunction | undefined;
 
 	let OnDidCancel: (() => void) | undefined;
 
 	const WithProgress = vi.fn(
-		(_Options: unknown, TaskFn: TaskFn, CancelFn?: () => void) => {
-			Task = TaskFn;
+		(_Options: unknown, TaskFunction: TaskFunction, CancelFn?: () => void) => {
+			Task = TaskFunction;
 
 			OnDidCancel = CancelFn;
 

@@ -26,7 +26,7 @@
  */
 
 import { MintRequestID } from "@codeeditorland/common/Target/Function/Identity.js";
-import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
@@ -577,7 +577,7 @@ export default async (Dependencies: {
 
 	/** Register the provider once; returns `false` when the service is not ready. */
 	const TryRegisterProvider = (): boolean => {
-		const LanguageFeatures = ReadCelServiceValue<any>(CelServiceKey.LanguageFeatures, GetServices());
+		const LanguageFeatures = ReadCelService<any>(CelServiceKey.LanguageFeatures, GetServices());
 
 		if (!LanguageFeatures?.inlineCompletionsProvider?.register) {
 			return false;
@@ -651,8 +651,8 @@ export default async (Dependencies: {
 		if (UnificationAttached) return;
 
 		const Service =
-			ReadCelServiceValue<any>(CelServiceKey.InlineCompletionsUnification, GetServices()) ??
-			ReadCelServiceValue<any>(CelServiceKey.InlineCompletionsUnificationService, GetServices());
+			ReadCelService<any>(CelServiceKey.InlineCompletionsUnification, GetServices()) ??
+			ReadCelService<any>(CelServiceKey.InlineCompletionsUnificationService, GetServices());
 
 		if (!Service) return;
 

@@ -181,7 +181,7 @@
  *   this mirror is the non-native/Mountain-origin fallback.
  */
 import { VSCodeNotebookCell } from "@codeeditorland/common/Generated/URISchemeRegistry/Constants.js";
-import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 import { SystemClock } from "@codeeditorland/common/Target/Function/Clock.js";
 
@@ -197,7 +197,6 @@ import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { OnServicesReady } from "./ServiceReadiness.js";
 
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 import NormalizeBridgeError, {
 	type StructuredBridgeError,
@@ -324,9 +323,9 @@ export const ResetCommentsSession = (): void => {
 const CommentServiceOf = (): CommentServiceLike | undefined => {
 	try {
 		return (
-			(ReadCelServiceValue<any>(CelServiceKey.Comment) as
+			(ReadCelService<any>(CelServiceKey.Comment) as
 				CommentServiceLike | undefined) ??
-			(ReadCelServiceValue<any>(CelServiceKey.CommentService) as
+			(ReadCelService<any>(CelServiceKey.CommentService) as
 				CommentServiceLike | undefined)
 		);
 	} catch {
@@ -565,17 +564,17 @@ const SchemeOf = (Value: unknown): string => {
 /** Returns a document version fingerprint, or `""` when unavailable. */
 const DocumentVersionOf = (Resource: unknown): string => {
 	try {
-		const Models = ReadCelServiceValue<any>(CelServiceKey.Models);
+		const Models = ReadCelService<any>(CelServiceKey.Models);
 
 		let Model = Models?.getModel?.(Resource);
 
 		if (
 			!Model &&
 			typeof Resource === "string" &&
-			typeof ReadCelServiceValue<any>(CelServiceKey.URI)?.parse === "function"
+			typeof ReadCelService<any>(CelServiceKey.URI)?.parse === "function"
 		) {
 			Model = Models?.getModel?.(
-				ReadCelServiceValue<any>(CelServiceKey.URI).parse(Resource),
+				ReadCelService<any>(CelServiceKey.URI).parse(Resource),
 			);
 		}
 
@@ -638,7 +637,7 @@ const ReviveRange = (Value: unknown): any => {
 		return null;
 	}
 
-	const RangeCtor = ReadCelServiceValue<any>(CelServiceKey.Range);
+	const RangeCtor = ReadCelService<any>(CelServiceKey.Range);
 
 	if (typeof RangeCtor === "function") {
 		try {

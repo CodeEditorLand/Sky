@@ -14,11 +14,10 @@
  * - The tracking log runs only when the injected `Tracking` is active; a missing consumer is reported, not filtered.
  */
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 import { Relay } from "./Relay.js";
 
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 import { DescriptorDOMEvent } from "./SurfaceDescriptorBridge.js";
 
@@ -46,8 +45,8 @@ const WorkbenchHandlers: Readonly<Record<string, (Payload: any) => void>> = {
 			if (!ThemeID) return;
 
 			const Theme =
-				ReadCelServiceValue<any>(CelServiceKey.WorkbenchTheme) ??
-				ReadCelServiceValue<any>(CelServiceKey.Theme);
+				ReadCelService<any>(CelServiceKey.WorkbenchTheme) ??
+				ReadCelService<any>(CelServiceKey.Theme);
 
 			if (typeof Theme?.setColorTheme !== "function") return;
 
@@ -68,8 +67,8 @@ const WorkbenchHandlers: Readonly<Record<string, (Payload: any) => void>> = {
 			if (!Channel) return;
 
 			const Output =
-				ReadCelServiceValue<any>(CelServiceKey.Output) ??
-				ReadCelServiceValue<any>(CelServiceKey.OutputService);
+				ReadCelService<any>(CelServiceKey.Output) ??
+				ReadCelService<any>(CelServiceKey.OutputService);
 
 			if (!Output) return;
 
@@ -84,10 +83,10 @@ const WorkbenchHandlers: Readonly<Record<string, (Payload: any) => void>> = {
 
 					if (
 						(!Active || Active?.id === Channel) &&
-						typeof ReadCelServiceValue<any>(CelServiceKey.Views)
+						typeof ReadCelService<any>(CelServiceKey.Views)
 							?.closeView === "function"
 					) {
-						const Result = ReadCelServiceValue<any>(CelServiceKey.Views).closeView("workbench.panel.output");
+						const Result = ReadCelService<any>(CelServiceKey.Views).closeView("workbench.panel.output");
 
 						if (Result && typeof Result.catch === "function") {
 							Result.catch(() => {});

@@ -5,7 +5,7 @@
  */
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
-import { CelServiceKey, ReadCelServiceValue } from "../../../../../../../../Services.Registry.js";
+import { CelServiceKey, ReadCelService } from "../../Services.Registry.js";
 
 import Relay from "../../Relay/Function/Relay.js";
 
@@ -14,7 +14,6 @@ import {
 	SERVICES_READY_EVENT,
 } from "../../ServiceReadiness.js";
 
-import { CelServiceKey, ReadCelService } from "../../Services.Registry.js";
 
 import type CelTreeViewDescriptor from "../Interface/CelTreeViewDescriptor.js";
 
@@ -148,8 +147,8 @@ export default async (Dependencies: {
 			) {
 				try {
 					const URI =
-						ReadCelServiceValue<any>(CelServiceKey.URI, GetServices()) ??
-						ReadCelServiceValue<any>(CelServiceKey.URI);
+						ReadCelService<any>(CelServiceKey.URI, GetServices()) ??
+						ReadCelService<any>(CelServiceKey.URI);
 
 					const Resolved = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(Name)
 						? URI?.parse?.(Name)
@@ -527,7 +526,7 @@ export default async (Dependencies: {
 
 		const Services = GetServices() as any;
 
-		const Views = ReadCelServiceValue<any>(CelServiceKey.Views, Services) ?? ReadCelServiceValue<any>(CelServiceKey.ViewsService, Services);
+		const Views = ReadCelService<any>(CelServiceKey.Views, Services) ?? ReadCelService<any>(CelServiceKey.ViewsService, Services);
 
 		if (typeof Views?.onDidChangeViewVisibility !== "function") return;
 

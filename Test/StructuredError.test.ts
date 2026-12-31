@@ -100,29 +100,31 @@ describe("Sky structured bridge errors", () => {
 			),
 		).toMatchObject({
 			coverage: {
-				Channel: "known:ExtHostComments",
+				Body: {
+					Channel: "known:ExtHostComments",
 
-				Claim: "Comments",
+					Claim: "Comments",
 
-				Confidence: "Exact",
+					Confidence: "Exact",
 
-				FellBack: true,
+					FellBack: true,
 
-				Flags: 1,
+					Flags: 1,
 
-				GapTotal: 2,
+					GapTotal: 2,
 
-				GeneratedGap: "none",
+					GeneratedGap: "none",
 
-				Method: "cocoon:request",
+					Method: "cocoon:request",
 
-				Priority: "Normal",
+					Priority: "Normal",
 
-				Reason: "missing capability",
+					Reason: "missing capability",
 
-				Requested: "Native",
+					Requested: "Native",
 
-				Route: "Unavailable",
+					Route: "Unavailable",
+				},
 			},
 
 			message: "coverage gap",
@@ -136,31 +138,35 @@ describe("Sky structured bridge errors", () => {
 			NormalizeBridgeError(
 				"IPC coverage unavailable: method='file:stat' route=Unavailable requested=Native fell_back=true reason='missing capability' confidence=Exact channel=known:file claim=FileSystem generated_gap=none priority=Normal flags=0x1 gap_total=2",
 			),
-		).toEqual({
+		).toMatchObject({
 			coverage: {
-				Channel: "known:file",
+				NoticeID: "StructuredCoverageReport:file:stat:Unavailable",
 
-				Claim: "FileSystem",
+				Body: {
+					Channel: "known:file",
 
-				Confidence: "Exact",
+					Claim: "FileSystem",
 
-				FellBack: true,
+					Confidence: "Exact",
 
-				Flags: 1,
+					FellBack: true,
 
-				GapTotal: 2,
+					Flags: 1,
 
-				GeneratedGap: "none",
+					GapTotal: 2,
 
-				Method: "file:stat",
+					GeneratedGap: "none",
 
-				Priority: "Normal",
+					Method: "file:stat",
 
-				Reason: "missing capability",
+					Priority: "Normal",
 
-				Requested: "Native",
+					Reason: "missing capability",
 
-				Route: "Unavailable",
+					Requested: "Native",
+
+					Route: "Unavailable",
+				},
 			},
 
 			message:

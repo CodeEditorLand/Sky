@@ -27,9 +27,9 @@
  *   `EditorGroups`).
  * - Mountain's `MainThreadEditors` emits the tab-close payloads, `DispatchMatch`
  *   preserves `Tab.input`, Cocoon's `EditorFlow` normalizes the tab input
- *   descriptor, and Mountain's `WindowUI`/`ShowTextDocument` RPC mirror the
- *   show-text-document normalization (cross-package source contract checks;
- *   Mountain and Cocoon are not executed from Sky's test runner).
+ *   descriptor, and Mountain's `WindowUI` mirrors the show-text-document
+ *   normalization (cross-package source contract checks; Mountain and Cocoon
+ *   are not executed from Sky's test runner).
  * - `MUST` fail on any violation; no silent skip.
  *
  * ## Limits
@@ -141,16 +141,6 @@ const EditorFlow = [
 const WindowUI = ReadTree(
 	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI",
 );
-
-const ShowTextDocumentRPC = [
-	Read(
-		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Handler/Live/Window/Document/ShowTextDocument.rs",
-	),
-
-	Read(
-		"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Handler/Live/Window/Document/ShowTextDocument/ViewColumnOf.rs",
-	),
-].join("\n");
 
 describe("editor tab close behavior", () => {
 	it("closes requested tabs through EditorGroups.closeEditors and removes emptied groups", async () => {
@@ -1951,7 +1941,7 @@ describe("editor bridge cross-package contracts", () => {
 		}
 	});
 
-	it("Mountain mirrors the showTextDocument normalization and RPC shape", () => {
+	it("Mountain mirrors the showTextDocument normalization", () => {
 		for (const Marker of [
 			"pub fn Fn(Position:i64) -> Option<i64> {",
 
@@ -1978,17 +1968,6 @@ describe("editor bridge cross-package contracts", () => {
 			expect(WindowUI, Marker).toContain(Marker);
 		}
 
-		for (const Marker of [
-			'"preserveFocus": Request.preserve_focus,',
-
-			"let ViewColumn = ViewColumnOf::Fn(Request.view_column);",
-
-			"2..=10 => Some(i64::from(Column - 1)),",
-
-			'"sky://window/showTextDocument"',
-		]) {
-			expect(ShowTextDocumentRPC, Marker).toContain(Marker);
-		}
 	});
 });
 

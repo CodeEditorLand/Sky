@@ -198,7 +198,7 @@
  */
 
 import { GlobalProviderRegistrationBroker } from "@codeeditorland/common/Generated/ProviderRegistration/ProviderRegistration.js";
-import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 import {
 	Sleep,
@@ -581,7 +581,7 @@ export default async (Dependencies: {
 
 	/** Revive `$mid` URI components anywhere in a result tree. */
 	const ReviveUris = (Value: any): any => {
-		const URI = ReadCelServiceValue<any>(CelServiceKey.URI, GetServices());
+		const URI = ReadCelService<any>(CelServiceKey.URI, GetServices());
 
 		const ReviveOne = (Candidate: any): any => {
 			try {

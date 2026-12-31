@@ -1,4 +1,4 @@
-import { import { CelServiceKey, ReadCelServiceValue, CelServiceKey } from "../../../../../../Services.Registry.js";
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 	ScheduleTimeout,
 	SystemClock,
 	type Timer,
@@ -42,7 +42,6 @@ import InstallTaskService from "./InstallTaskService.js";
 
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 import { ReviveURIOrValue } from "./URI.js";
 
@@ -243,7 +242,7 @@ export default async (Dependencies: {
 			const Services: any = ReadCelService();
 
 			const Decorations =
-				ReadCelServiceValue<any>(CelServiceKey.Decorations, Services) ?? ReadCelServiceValue<any>(CelServiceKey.DecorationsService, Services);
+				ReadCelService<any>(CelServiceKey.Decorations, Services) ?? ReadCelService<any>(CelServiceKey.DecorationsService, Services);
 
 			if (
 				!Decorations ||
@@ -430,7 +429,7 @@ export default async (Dependencies: {
 				? Payload.batch
 				: [Payload];
 
-			const CodeEditor = ReadCelServiceValue<any>(CelServiceKey.CodeEditor);
+			const CodeEditor = ReadCelService<any>(CelServiceKey.CodeEditor);
 
 			if (!CodeEditor?.registerDecorationType) {
 				DispatchDecorationBatch("cel:decoration:create", Payload);
@@ -474,7 +473,7 @@ export default async (Dependencies: {
 				? Payload.batch
 				: [Payload];
 
-			const CodeEditor = ReadCelServiceValue<any>(CelServiceKey.CodeEditor);
+			const CodeEditor = ReadCelService<any>(CelServiceKey.CodeEditor);
 
 			if (CodeEditor?.removeDecorationType) {
 				for (const Entry of Entries) {

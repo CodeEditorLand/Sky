@@ -31,7 +31,7 @@
  */
 
 import { GlobalProviderRegistrationBroker } from "@codeeditorland/common/Generated/ProviderRegistration/ProviderRegistration.js";
-import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
 
@@ -61,7 +61,6 @@ import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { Relay } from "./Relay.js";
 
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 // ---- Webview binary message codec ----
 //
@@ -632,7 +631,7 @@ export default async (Dependencies: {
 
 		if (ViewColumn < 0) return undefined;
 
-		const EditorGroups: any = ReadCelServiceValue<any>(CelServiceKey.EditorGroups);
+		const EditorGroups: any = ReadCelService<any>(CelServiceKey.EditorGroups);
 
 		let Groups: any[] = [];
 
@@ -710,7 +709,7 @@ export default async (Dependencies: {
 		let WebviewPanels: any;
 
 		try {
-			WebviewPanels = ReadCelServiceValue<any>(CelServiceKey.WebviewPanels);
+			WebviewPanels = ReadCelService<any>(CelServiceKey.WebviewPanels);
 		} catch {
 			WebviewPanels = undefined;
 		}
@@ -862,7 +861,7 @@ export default async (Dependencies: {
 		// visibility event; the active-change emitter is the closest
 		// approximation upstream's MainThreadWebviewPanels uses too.
 		try {
-			const EditorService = ReadCelServiceValue<any>(CelServiceKey.Editor);
+			const EditorService = ReadCelService<any>(CelServiceKey.Editor);
 
 			if (
 				EditorService &&
@@ -1229,7 +1228,7 @@ export default async (Dependencies: {
 		if (!Entry) return;
 
 		try {
-			const URI = ReadCelServiceValue<any>(CelServiceKey.URI);
+			const URI = ReadCelService<any>(CelServiceKey.URI);
 
 			// The ext host sends serialized URIs (`{ scheme, path, ... }`);
 			// `WebviewInput.iconPath` expects revived `URI` instances (or a

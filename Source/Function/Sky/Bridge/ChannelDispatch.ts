@@ -35,8 +35,8 @@ const SkyEventWires: ReadonlySet<string> = new Set(
 /** Every generated SkyEvent descriptor row keyed by its channel wire. */
 export const SkyChannelDispatchRows = new Map(
 	SurfaceDescriptorRows.filter(
-		(Row) => Row.Family === "SkyEvent" && Row.Shape === "SkyEvent",
-	).map((Row) => [Row.Member, Row] as const),
+		(Row) => Row.Body.Family === "SkyEvent" && Row.Body.Shape === "SkyEvent",
+	).map((Row) => [Row.Body.Member, Row] as const),
 );
 
 /** Whether a SkyChannels row has a generated dispatch row. */

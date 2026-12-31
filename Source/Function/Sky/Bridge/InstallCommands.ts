@@ -19,7 +19,7 @@
  * Because: batch registration avoids saturating Tauri's shared WKWebView IPC channel, where a per-command emit queued behind 1000+ register events.
  */
 import {
-import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 	DecodeBoundaryJSON,
 	FailBoundary,
 } from "@codeeditorland/common/Target/Function/Boundary.js";
@@ -36,7 +36,6 @@ import { SkyCommandsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/
 
 import { CreateServiceGate } from "./ServiceReadiness.js";
 
-import { CelServiceKey } from "./Services.Registry.js";
 
 import { ShouldYieldToStockRenderer } from "./StockEffect.js";
 
@@ -99,11 +98,11 @@ const SerializeCommandResult = (ID: string, Value: unknown): unknown => {
 
 		if (!Decoded.Accept) {
 			return FailBoundary(
-				Decoded.Diagnostic.Path,
+				Decoded.Diagnostic.Body.Path,
 
-				Decoded.Diagnostic.Message,
+				Decoded.Diagnostic.Body.Message,
 
-				Decoded.Diagnostic.Code,
+				Decoded.Diagnostic.Body.Code,
 			);
 		}
 
@@ -241,7 +240,7 @@ export default async (Dependencies: {
 				return;
 			}
 
-			if (!ReadCelServiceValue<any>(CelServiceKey.Commands, Services)) {
+			if (!ReadCelService<any>(CelServiceKey.Commands, Services)) {
 				RecordDiagnostic(
 					DiagnosticEvent.BridgeServiceCallFailed,
 
@@ -321,7 +320,7 @@ export default async (Dependencies: {
 
 		const Services = GetServices();
 
-		if (!ReadCelServiceValue<any>(CelServiceKey.CommandRegistry, Services)) {
+		if (!ReadCelService<any>(CelServiceKey.CommandRegistry, Services)) {
 			RecordDiagnostic(
 				DiagnosticEvent.BridgeServiceCallFailed,
 

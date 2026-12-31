@@ -1,10 +1,10 @@
 /**
- * # Sky/Source/Workbench/Boot/Type/InvokeFn.ts: a Tauri invoke function.
+ * # Sky/Source/Workbench/Boot/Type/InvokeFunction.ts: a Tauri invoke function.
  *
- * @module Workbench/Boot/Type/InvokeFn
+ * @module Workbench/Boot/Type/InvokeFunction
  */
 
 /** A Tauri invoke function: command name plus optional arguments. */
-type InvokeFn = (Command: string, Args?: unknown) => Promise<unknown>;
+type InvokeFunction = (Command: string, Args?: unknown) => Promise<unknown>;
 
-export type { InvokeFn as default };
+export type { InvokeFunction as default };

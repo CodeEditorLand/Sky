@@ -1,14 +1,14 @@
 /**
- * # Sky/Source/Function/Polyfill/Host/Type/HostInvokeFn.ts: a command-shaped host invoke.
+ * # Sky/Source/Function/Polyfill/Host/Type/HostInvokeFunction.ts: a command-shaped host invoke.
  *
- * @module Function/Polyfill/Host/Type/HostInvokeFn
+ * @module Function/Polyfill/Host/Type/HostInvokeFunction
  */
 
 /** A command-shaped host invoke. */
-type HostInvokeFn = <T = unknown>(
+type HostInvokeFunction = <T = unknown>(
 	Command: string,
 
 	Args?: Record<string, unknown>,
 ) => Promise<T>;
 
-export type { HostInvokeFn as default };
+export type { HostInvokeFunction as default };

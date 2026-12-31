@@ -397,7 +397,7 @@ describe("message option hints", () => {
 
 			"INotificationService.notify",
 
-			'Payload["id"] = Message.NotificationID;',
+			'Payload["id"] = Message.Body.NotificationID;',
 		]) {
 			expect(Source, Marker).toContain(Marker);
 		}

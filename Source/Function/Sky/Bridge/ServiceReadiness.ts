@@ -26,7 +26,20 @@ import {
 import {
 	CreateReadinessGate,
 	WaitForReadiness,
+	type ReadinessGateStats,
 } from "@codeeditorland/common/Target/Function/CoordinateReadiness.js";
+
+import {
+	CreateContainer,
+	ToContainerCount,
+} from "@codeeditorland/common/Target/Function/Container.js";
+
+import type {
+	Container,
+	ContainerCount,
+	Kind,
+	NoFacets,
+} from "@codeeditorland/common/Target/Function/Container.js";
 
 import RecordDiagnostic, {
 	DiagnosticEvent,
@@ -105,36 +118,6 @@ export type GateApply = () => boolean | void;
 /** Overflow policy once a bounded pending queue reaches its capacity. */
 export type QueueOverflow = "DropOldest" | "DropNewest";
 
-/** Typed counter snapshot for one service gate (monotonic except `Pending`). */
-export interface ServiceGateStats {
-	/** Calls currently waiting in the queue. */
-	readonly Pending: number;
-
-	/** Calls admitted to the pending queue. */
-	readonly Enqueued: number;
-
-	/** Keyed calls that replaced a queued/older call for the same key. */
-	readonly Coalesced: number;
-
-	/** Apply runs that returned `void`/`true`. */
-	readonly Applied: number;
-
-	/** Apply runs that returned `false` and were retained for a retry. */
-	readonly Retained: number;
-
-	/** Apply runs that threw (dropped after the failure is isolated). */
-	readonly Failed: number;
-
-	/** Pending calls dropped through `Cancel`, a keyed supersede or `Dispose`. */
-	readonly Cancelled: number;
-
-	/** Pending calls evicted/refused by the bounded queue. */
-	readonly Dropped: number;
-
-	/** Optional legacy fallback timer ticks run by this gate (0 when event-only). */
-	readonly PollAttempts: number;
-}
-
 /** Options for `CreateServiceGate`. */
 export interface ServiceGateOptions<T = any> {
 	/** Read the live services bag at readiness-check time. */
@@ -191,8 +174,8 @@ export interface ServiceGate<T = any> {
 	/** Number of queued calls. */
 	PendingCount(): number;
 
-	/** Typed snapshot of the gate's queue and outcome counters. */
-	Stats(): ServiceGateStats;
+	/** Typed snapshot of the gate's queue and outcome counters (canonical ReadinessGateStats Container row). */
+	Stats(): ReadinessGateStats;
 }
 
 /** Gates created by `CreateServiceGate`, disposed together on bridge cleanup. */
@@ -433,35 +416,46 @@ export interface KeyedRetryQueueOptions<Value = any> {
 	Clock?: Clock;
 }
 
-/** Typed counter snapshot for one keyed retry queue (monotonic except `Pending`). */
-export interface KeyedRetryQueueStats {
+/** Typed body of the keyed retry queue counter snapshot Container row. */
+export interface KeyedRetryQueueStatsBody {
 	/** Values currently waiting in the queue. */
-	readonly Pending: number;
+	readonly Pending: ContainerCount;
 
 	/** `Set` calls that stored a new key. */
-	readonly Submitted: number;
+	readonly Submitted: ContainerCount;
 
 	/** `Set` calls that replaced an existing key (latest value wins). */
-	readonly Replaced: number;
+	readonly Replaced: ContainerCount;
 
 	/** Retry runs whose `TryApply` returned `true` and dropped the entry. */
-	readonly Applied: number;
+	readonly Applied: ContainerCount;
 
 	/** Retry runs whose `TryApply` threw. */
-	readonly Failed: number;
+	readonly Failed: ContainerCount;
 
 	/** Entries removed through `Delete`. */
-	readonly Deleted: number;
+	readonly Deleted: ContainerCount;
 
 	/** Entries evicted/refused by the bounded queue. */
-	readonly Dropped: number;
+	readonly Dropped: ContainerCount;
 
 	/** Entries removed through `Clear` or `Dispose`. */
-	readonly Cleared: number;
+	readonly Cleared: ContainerCount;
 
 	/** Retry sweeps run while work was pending. */
-	readonly Retries: number;
+	readonly Retries: ContainerCount;
 }
+
+export interface KeyedRetryQueueStatsKind extends Kind {
+	readonly Body: KeyedRetryQueueStatsBody;
+
+	readonly Name: "KeyedRetryQueueStats";
+
+	readonly Facets: NoFacets;
+}
+
+/** Typed counter snapshot Container row for one keyed retry queue. */
+export type KeyedRetryQueueStats = Container<KeyedRetryQueueStatsKind>;
 
 /** Handle returned by `CreateKeyedRetryQueue`. */
 export interface KeyedRetryQueue<Value = any> {
@@ -726,11 +720,26 @@ export const CreateKeyedRetryQueue = <Value = any>(
 
 		Size: () => Pending.size,
 
-		Stats: () => ({
-			...Counters,
+		Stats: () =>
+			CreateContainer<KeyedRetryQueueStatsKind>("KeyedRetryQueueStats", {
+				Applied: ToContainerCount(Counters.Applied),
 
-			Pending: Pending.size,
-		}),
+				Cleared: ToContainerCount(Counters.Cleared),
+
+				Deleted: ToContainerCount(Counters.Deleted),
+
+				Dropped: ToContainerCount(Counters.Dropped),
+
+				Failed: ToContainerCount(Counters.Failed),
+
+				Pending: ToContainerCount(Pending.size),
+
+				Replaced: ToContainerCount(Counters.Replaced),
+
+				Retries: ToContainerCount(Counters.Retries),
+
+				Submitted: ToContainerCount(Counters.Submitted),
+			}),
 	};
 };
 

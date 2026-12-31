@@ -25,8 +25,20 @@
  *   arbitrary non-JSON payloads are not serialized further.
  */
 
-/** Parsed fields of Mountain's structured `IPC coverage unavailable` rejection. */
-export interface StructuredCoverageReport {
+import {
+	CreateContainer,
+	ToContainerCount,
+} from "@codeeditorland/common/Target/Function/Container.js";
+
+import type {
+	Container,
+	ContainerCount,
+	Kind,
+	NoFacets,
+} from "@codeeditorland/common/Target/Function/Container.js";
+
+/** Typed body of one parsed structured coverage report Container row. */
+export interface StructuredCoverageReportBody {
 	readonly Method: string;
 
 	readonly Route: string;
@@ -47,10 +59,30 @@ export interface StructuredCoverageReport {
 
 	readonly Priority: string;
 
-	readonly Flags: number;
+	readonly Flags: ContainerCount;
 
-	readonly GapTotal: number;
+	readonly GapTotal: ContainerCount;
 }
+
+export interface StructuredCoverageReportKind extends Kind {
+	readonly Body: StructuredCoverageReportBody;
+
+	readonly Name: "StructuredCoverageReport";
+
+	readonly Facets: NoFacets;
+}
+
+/** Parsed fields of Mountain's structured `IPC coverage unavailable` rejection. */
+export type StructuredCoverageReport = Container<StructuredCoverageReportKind>;
+
+const CreateStructuredCoverageReport = (
+	Body: StructuredCoverageReportBody,
+): StructuredCoverageReport =>
+	CreateContainer<StructuredCoverageReportKind>(
+		`StructuredCoverageReport:${Body.Method}:${Body.Route}`,
+
+		Body,
+	);
 
 /** Serializable outcome for a failed bridge operation. */
 export interface StructuredBridgeError {
@@ -86,7 +118,7 @@ const ParseCoverage = (Message: string): StructuredCoverageReport | null => {
 
 	const Groups = Match.groups;
 
-	return {
+	return CreateStructuredCoverageReport({
 		Channel: Groups["Channel"] ?? "",
 
 		Claim: Groups["Claim"] ?? "",
@@ -95,9 +127,9 @@ const ParseCoverage = (Message: string): StructuredCoverageReport | null => {
 
 		FellBack: Groups["FellBack"] === "true",
 
-		Flags: Number.parseInt(Groups["Flags"] ?? "0", 16),
+		Flags: ToContainerCount(Number.parseInt(Groups["Flags"] ?? "0", 16)),
 
-		GapTotal: Number.parseInt(Groups["GapTotal"] ?? "0", 10),
+		GapTotal: ToContainerCount(Number.parseInt(Groups["GapTotal"] ?? "0", 10)),
 
 		GeneratedGap: Groups["GeneratedGap"] ?? "",
 
@@ -110,7 +142,7 @@ const ParseCoverage = (Message: string): StructuredCoverageReport | null => {
 		Requested: Groups["Requested"] ?? "",
 
 		Route: Groups["Route"] ?? "",
-	};
+	});
 };
 
 /** Read a coverage report carried as typed fields on `CoverageUnavailableError`. */
@@ -124,7 +156,7 @@ const CoverageFieldsOf = (
 		return null;
 	}
 
-	return {
+	return CreateStructuredCoverageReport({
 		Channel: typeof Record["Channel"] === "string" ? Record["Channel"] : "",
 
 		Claim: typeof Record["Claim"] === "string" ? Record["Claim"] : "",
@@ -136,9 +168,11 @@ const CoverageFieldsOf = (
 
 		FellBack: Record["FellBack"] === true,
 
-		Flags: typeof Record["Flags"] === "number" ? Record["Flags"] : 0,
+		Flags: ToContainerCount(
+			typeof Record["Flags"] === "number" ? Record["Flags"] : 0,
+		),
 
-		GapTotal: Record["GapTotal"],
+		GapTotal: ToContainerCount(Record["GapTotal"]),
 
 		GeneratedGap:
 			typeof Record["GeneratedGap"] === "string"
@@ -156,7 +190,7 @@ const CoverageFieldsOf = (
 			typeof Record["Requested"] === "string" ? Record["Requested"] : "",
 
 		Route: Record["Route"],
-	};
+	});
 };
 
 /** Whether `Value` already has the normalized structured-error shape. */

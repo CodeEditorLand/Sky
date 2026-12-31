@@ -53,19 +53,19 @@ describe("shared notification normalization", () => {
 			RequestIdentifier: "req-1",
 		});
 
-		expect(Message.Message).toBe("Save failed");
+		expect(Message.Body.Message).toBe("Save failed");
 
-		expect(Message.Detail).toBe("Disk is full");
+		expect(Message.Body.Detail).toBe("Disk is full");
 
-		expect(Message.Severity).toBe(2);
+		expect(Message.Body.Severity).toBe(2);
 
-		expect(Message.SeverityName).toBe("warning");
+		expect(Message.Body.SeverityName).toBe("warning");
 
-		expect(Message.Source).toEqual({ id: "pub.ext", label: "My Ext" });
+		expect(Message.Body.Source).toEqual({ id: "pub.ext", label: "My Ext" });
 
-		expect(Message.UseCustom).toBe(true);
+		expect(Message.Body.UseCustom).toBe(true);
 
-		expect(Message.Actions).toEqual([
+		expect(Message.Body.Actions.map((Action) => Action.Body)).toEqual([
 			{ title: "Retry" },
 
 			{ isCloseAffordance: true, title: "Cancel" },
@@ -89,17 +89,17 @@ describe("shared notification normalization", () => {
 			},
 		});
 
-		expect(Message.Message).toBe("Disk is full");
+		expect(Message.Body.Message).toBe("Disk is full");
 
-		expect(Message.Detail).toBeUndefined();
+		expect(Message.Body.Detail).toBeUndefined();
 
-		expect(Message.Severity).toBe(3);
+		expect(Message.Body.Severity).toBe(3);
 
-		expect(Message.SeverityName).toBe("error");
+		expect(Message.Body.SeverityName).toBe("error");
 
-		expect(Message.Modal).toBe(true);
+		expect(Message.Body.Modal).toBe(true);
 
-		expect(Message.Source).toBeUndefined();
+		expect(Message.Body.Source).toBeUndefined();
 	});
 
 	it("maps severity strings and numeric levels consistently", () => {

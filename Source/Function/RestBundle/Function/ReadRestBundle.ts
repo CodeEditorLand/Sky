@@ -47,7 +47,7 @@ export const ReadRestBundleManifest = (
 
 	if (!Decoded.Accept) {
 		return Fail(
-			`cannot parse manifest ${ManifestPath}: ${Decoded.Diagnostic.Path}: ${Decoded.Diagnostic.Message}`,
+			`cannot parse manifest ${ManifestPath}: ${Decoded.Diagnostic.Body.Path}: ${Decoded.Diagnostic.Body.Message}`,
 		);
 	}
 

@@ -1,5 +1,5 @@
 import RecordDiagnostic, {
-import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
@@ -159,7 +159,7 @@ export default async (Dependencies: {
 	// layer or React component can also listen at the DOM level.
 	const RefreshExtensionsView = (Services: ServicesProbe | null): boolean => {
 		try {
-			const Execute = ReadCelServiceValue<any>(CelServiceKey.Commands, Services)?.executeCommand;
+			const Execute = ReadCelService<any>(CelServiceKey.Commands, Services)?.executeCommand;
 
 			if (typeof Execute !== "function") return false;
 

@@ -54,9 +54,8 @@
  */
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
-
 import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
+
 
 /** Resolve one pending Mountain UI request (`ResolveUIRequest` Tauri command). */
 type ResolveUIRequest = (RequestID: string, Result: unknown) => unknown;
@@ -87,7 +86,7 @@ export default async ({
 }): Promise<void> => {
 	/** Live upstream delegate; `null` until the workbench services exist. */
 	const DelegateOf = (): any =>
-		ReadCelServiceValue<any>(CelServiceKey.MainThreadLanguages);
+		ReadCelService<any>(CelServiceKey.MainThreadLanguages);
 
 	await Register(
 		SkyEvent.LanguageComputeFullSyntaxHighlighting,

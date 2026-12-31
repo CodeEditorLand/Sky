@@ -1,5 +1,5 @@
 import RecordDiagnostic, {
-import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
@@ -39,7 +39,6 @@ import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
 import { DescriptorChannel } from "./SurfaceDescriptorBridge.js";
 
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 import { ShouldYieldToStockRenderer } from "./StockEffect.js";
 
@@ -224,7 +223,7 @@ const DialogOptions = (Payload: any): Record<string, any> => {
 const DialogURI = (Value: any): any => {
 	if (!Value) return undefined;
 
-	const URI = ReadCelServiceValue<any>(CelServiceKey.URI);
+	const URI = ReadCelService<any>(CelServiceKey.URI);
 
 	try {
 		if (typeof Value === "string") {
@@ -398,8 +397,8 @@ const WorkbenchOpenDialog = async (
 	Options: any,
 ): Promise<string[] | undefined> => {
 	const FileDialog =
-		ReadCelServiceValue<any>(CelServiceKey.FileDialog) ??
-		ReadCelServiceValue<any>(CelServiceKey.FileDialogService);
+		ReadCelService<any>(CelServiceKey.FileDialog) ??
+		ReadCelService<any>(CelServiceKey.FileDialogService);
 
 	if (!FileDialog || typeof FileDialog.showOpenDialog !== "function") {
 		return undefined;
@@ -447,8 +446,8 @@ const WorkbenchSaveDialog = async (
 	Options: any,
 ): Promise<string | null | undefined> => {
 	const FileDialog =
-		ReadCelServiceValue<any>(CelServiceKey.FileDialog) ??
-		ReadCelServiceValue<any>(CelServiceKey.FileDialogService);
+		ReadCelService<any>(CelServiceKey.FileDialog) ??
+		ReadCelService<any>(CelServiceKey.FileDialogService);
 
 	if (!FileDialog || typeof FileDialog.showSaveDialog !== "function") {
 		return undefined;
@@ -719,20 +718,20 @@ const Relays: Array<readonly [string, Handler]> = [
 				if (!URI || !Language) return;
 
 				const ParsedURI =
-					ReadCelServiceValue<any>(CelServiceKey.URI) &&
-					typeof ReadCelServiceValue<any>(CelServiceKey.URI).parse ===
+					ReadCelService<any>(CelServiceKey.URI) &&
+					typeof ReadCelService<any>(CelServiceKey.URI).parse ===
 						"function"
-						? ReadCelServiceValue<any>(CelServiceKey.URI).parse(URI)
+						? ReadCelService<any>(CelServiceKey.URI).parse(URI)
 						: null;
 
 				const Model = (() => {
 					try {
 						if (
 							ParsedURI &&
-							typeof ReadCelServiceValue<any>(CelServiceKey.Models)
+							typeof ReadCelService<any>(CelServiceKey.Models)
 								?.getModel === "function"
 						)
-							return ReadCelServiceValue<any>(CelServiceKey.Models).getModel(ParsedURI);
+							return ReadCelService<any>(CelServiceKey.Models).getModel(ParsedURI);
 
 						if (Monaco?.editor?.getModel && ParsedURI)
 							return Monaco.editor.getModel(ParsedURI);

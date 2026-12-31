@@ -56,7 +56,7 @@
  */
 
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
-import { CelServiceKey, ReadCelServiceValue } from "../../../../../../../Services.Registry.js";
+import { CelServiceKey, ReadCelService } from "../Services.Registry.js";
 
 import {
 	ScheduleTimeout,
@@ -92,7 +92,6 @@ import {
 	SERVICES_READY_EVENT,
 } from "../ServiceReadiness.js";
 
-import { ReadCelService } from "../Services.Registry.js";
 
 import Renderer from "../Value/Renderer.js";
 
@@ -1127,7 +1126,7 @@ const EnsureOutputChannel = (ID: string, Name?: string): void => {
 
 	const Services = GetServices();
 
-	const Registry = ReadCelServiceValue<any>(CelServiceKey.OutputChannelRegistry, Services);
+	const Registry = ReadCelService<any>(CelServiceKey.OutputChannelRegistry, Services);
 
 	if (Registry?.registerChannel && !RegisteredOutputChannels.has(ID)) {
 		try {
@@ -1146,7 +1145,7 @@ const EnsureOutputChannel = (ID: string, Name?: string): void => {
 	}
 
 	try {
-		ReadCelServiceValue<any>(CelServiceKey.Output, Services)?.getChannel?.(ID);
+		ReadCelService<any>(CelServiceKey.Output, Services)?.getChannel?.(ID);
 	} catch {
 		/* output service may not be live yet */
 	}

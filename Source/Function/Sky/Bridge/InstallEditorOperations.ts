@@ -25,7 +25,7 @@
  * - Close intent is best-effort and not awaited: without an exposed `EditorGroups`/`Editor` service, or without a matching tab/group, the request is dropped and the next `sky:editor:tabsChanged` snapshot restores Mountain's mirror (a closed tab re-opens); a dirty-editor veto likewise re-opens the tab on the next snapshot. Only the main editor part's groups (`EditorGroups.groups`) are resolved.
  */
 
-import {
+import { import { CelServiceKey, ReadCelServiceValue, CelServiceKey } from "../../../../../../Services.Registry.js";
 	CreateDebounce,
 	ScheduleTimeout,
 	SystemClock,
@@ -400,7 +400,7 @@ export default async (Dependencies: {
 		// shells only.
 		if (SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;
 
-		const CodeEditorService = (GetServices() as any)?.CodeEditorService;
+		const CodeEditorService = ReadCelServiceValue<any>(CelServiceKey.CodeEditorService, GetServices());
 
 		const Entries: any[] = Array.isArray(Payload?.batch)
 			? Payload.batch
@@ -502,7 +502,7 @@ export default async (Dependencies: {
 		const Services: any = GetServices() as any;
 
 		const CodeEditorService =
-			Services?.CodeEditorService ?? Services?.CodeEditor;
+			ReadCelServiceValue<any>(CelServiceKey.CodeEditorService, Services) ?? ReadCelServiceValue<any>(CelServiceKey.CodeEditor, Services);
 
 		const URI = Payload?.uri;
 
@@ -609,7 +609,7 @@ export default async (Dependencies: {
 
 			try {
 				const Parsed =
-					typeof Services?.URI?.parse === "function"
+					typeof ReadCelServiceValue<any>(CelServiceKey.URI, Services)?.parse === "function"
 						? Services.URI.parse(Text)
 						: null;
 
@@ -676,7 +676,7 @@ export default async (Dependencies: {
 		let Models: any[] = [];
 
 		try {
-			Models = Services?.Models?.getModels?.() ?? [];
+			Models = ReadCelServiceValue<any>(CelServiceKey.Models, Services)?.getModels?.() ?? [];
 		} catch {
 			Models = [];
 		}
@@ -738,7 +738,7 @@ export default async (Dependencies: {
 
 		if (!Resource) {
 			try {
-				if (typeof Services?.URI?.revive === "function") {
+				if (typeof ReadCelServiceValue<any>(CelServiceKey.URI, Services)?.revive === "function") {
 					Resource = Services.URI.revive({
 						authority: URI?.authority ?? URI?._authority ?? "",
 
@@ -759,7 +759,7 @@ export default async (Dependencies: {
 		if (
 			!Applied &&
 			Resource &&
-			typeof Services?.BulkEdit?.apply === "function"
+			typeof ReadCelServiceValue<any>(CelServiceKey.BulkEdit, Services)?.apply === "function"
 		) {
 			try {
 				const Result = await Services.BulkEdit.apply(
@@ -830,7 +830,7 @@ export default async (Dependencies: {
 			return;
 
 		try {
-			const CodeEditorService = (GetServices() as any)?.CodeEditorService;
+			const CodeEditorService = ReadCelServiceValue<any>(CelServiceKey.CodeEditorService, GetServices());
 
 			if (
 				typeof CodeEditorService?.onDidChangeActiveCodeEditor !==
@@ -846,7 +846,7 @@ export default async (Dependencies: {
 			/** Resolves the active group's 1-based view column, defaulting to `1`. */
 			const GetViewColumn = (): number => {
 				try {
-					const Index = (GetServices() as any)?.EditorGroups
+					const Index = ReadCelServiceValue<any>(CelServiceKey.EditorGroups, GetServices())
 						?.activeGroup?.index;
 
 					return typeof Index === "number" ? Index + 1 : 1;
@@ -1064,7 +1064,7 @@ export default async (Dependencies: {
 		if (ModelContentAttached) return;
 
 		try {
-			const CodeEditorService = (GetServices() as any)?.CodeEditorService;
+			const CodeEditorService = ReadCelServiceValue<any>(CelServiceKey.CodeEditorService, GetServices());
 
 			if (
 				!CodeEditorService ||
@@ -1515,7 +1515,7 @@ export default async (Dependencies: {
 			return;
 
 		try {
-			const TextFile = (GetServices() as any)?.TextFile;
+			const TextFile = ReadCelServiceValue<any>(CelServiceKey.TextFile, GetServices());
 
 			const OnDidSave = TextFile?.files?.onDidSave ?? TextFile?.onDidSave;
 
@@ -1578,7 +1578,7 @@ export default async (Dependencies: {
 		if (DiffAttached) return;
 
 		try {
-			const EditorService = (GetServices() as any)?.Editor;
+			const EditorService = ReadCelServiceValue<any>(CelServiceKey.Editor, GetServices());
 
 			if (typeof EditorService?.onDidActiveEditorChange !== "function")
 				return;
@@ -1694,8 +1694,3 @@ export default async (Dependencies: {
 	// ---- onDidChangeVisibleTextEditors ----
 	// Subscribe to IEditorService.onDidVisibleEditorsChange and forward
 	// every change as a single Mountain IPC call. Mountain then fans out
-	// to Cocoon as `$acceptVisibleEditorsChanged` so extensions hooking
-	// `vscode.window.onDidChangeVisibleTextEditors` (linters, lazy code
-	// lens, diagnostic clearers) react when the user opens / closes /
-	// switches tabs. Without this, those subscribers never fire and
-	// stale diagnostics accumulate against closed files.

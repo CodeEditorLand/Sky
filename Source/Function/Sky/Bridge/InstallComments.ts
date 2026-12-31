@@ -181,6 +181,7 @@
  *   this mirror is the non-native/Mountain-origin fallback.
  */
 import { VSCodeNotebookCell } from "@codeeditorland/common/Generated/URISchemeRegistry/Constants.js";
+import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
 
 import { SystemClock } from "@codeeditorland/common/Target/Function/Clock.js";
 
@@ -323,9 +324,9 @@ export const ResetCommentsSession = (): void => {
 const CommentServiceOf = (): CommentServiceLike | undefined => {
 	try {
 		return (
-			(ReadCelService(CelServiceKey.Comment) as
+			(ReadCelServiceValue<any>(CelServiceKey.Comment) as
 				CommentServiceLike | undefined) ??
-			(ReadCelService(CelServiceKey.CommentService) as
+			(ReadCelServiceValue<any>(CelServiceKey.CommentService) as
 				CommentServiceLike | undefined)
 		);
 	} catch {
@@ -564,17 +565,17 @@ const SchemeOf = (Value: unknown): string => {
 /** Returns a document version fingerprint, or `""` when unavailable. */
 const DocumentVersionOf = (Resource: unknown): string => {
 	try {
-		const Models = ReadCelService(CelServiceKey.Models);
+		const Models = ReadCelServiceValue<any>(CelServiceKey.Models);
 
 		let Model = Models?.getModel?.(Resource);
 
 		if (
 			!Model &&
 			typeof Resource === "string" &&
-			typeof ReadCelService(CelServiceKey.URI)?.parse === "function"
+			typeof ReadCelServiceValue<any>(CelServiceKey.URI)?.parse === "function"
 		) {
 			Model = Models?.getModel?.(
-				ReadCelService(CelServiceKey.URI).parse(Resource),
+				ReadCelServiceValue<any>(CelServiceKey.URI).parse(Resource),
 			);
 		}
 
@@ -637,7 +638,7 @@ const ReviveRange = (Value: unknown): any => {
 		return null;
 	}
 
-	const RangeCtor = ReadCelService(CelServiceKey.Range);
+	const RangeCtor = ReadCelServiceValue<any>(CelServiceKey.Range);
 
 	if (typeof RangeCtor === "function") {
 		try {

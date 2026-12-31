@@ -23,6 +23,7 @@
  */
 
 import "./Toast.css";
+import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
 
 import RecordDiagnostic, {
 	DiagnosticEvent,
@@ -93,7 +94,7 @@ export default (): {
 
 	const ResolveProgressService = (): any => {
 		try {
-			return ReadCelService(CelServiceKey.Progress) ?? null;
+			return ReadCelServiceValue<any>(CelServiceKey.Progress) ?? null;
 		} catch (Failure) {
 			RecordProgressFailure(
 				Failure,

@@ -22,6 +22,7 @@
  */
 
 import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
+import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
 
 import "./Toast.css";
 
@@ -473,7 +474,7 @@ export const PromptNotificationDialog = (
 ): boolean => {
 	const Services = ReadCelService();
 
-	const DialogSvc = Services?.Dialog ?? Services?.DialogService;
+	const DialogSvc = ReadCelServiceValue<any>(CelServiceKey.Dialog, Services) ?? ReadCelServiceValue<any>(CelServiceKey.DialogService, Services);
 
 	if (
 		Message.Modal !== true ||
@@ -590,7 +591,7 @@ export const NotifyWorkbench = (
 
 	Options: NotifyOptions = {},
 ): NotifyResult => {
-	const NotificationSvc = ReadCelService(CelServiceKey.Notification);
+	const NotificationSvc = ReadCelServiceValue<any>(CelServiceKey.Notification);
 
 	if (!NotificationSvc || typeof NotificationSvc.notify !== "function") {
 		return { Handled: false };

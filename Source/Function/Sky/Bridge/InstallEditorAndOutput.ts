@@ -27,6 +27,7 @@
  * - `EditorOpenDocument` resolves after dispatching `_workbench.open` (or its `vscode.open` fallback), so a workbench command failure is not reflected in the resolved value; the external route awaits `nativeHost:openExternal` and resolves `false` on rejection.
  */
 import {
+import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
 	OutputAppendDTOCodec,
 	OutputClearDTOCodec,
 	OutputCreateDTOCodec,
@@ -165,11 +166,11 @@ export default async (Dependencies: {
 	): Promise<{ Bulk: boolean; Applied: boolean }> => {
 		const Services: any = ReadCelService();
 
-		const BulkEdit = Services?.BulkEdit ?? Services?.bulkEditService;
+		const BulkEdit = ReadCelServiceValue<any>(CelServiceKey.BulkEdit, Services) ?? Services?.bulkEditService;
 
-		const ModelService = Services?.Models ?? Services?.ModelService;
+		const ModelService = ReadCelServiceValue<any>(CelServiceKey.Models, Services) ?? Services?.ModelService;
 
-		const URI = Services?.URI ?? (globalThis as any).__cel_URI;
+		const URI = ReadCelServiceValue<any>(CelServiceKey.URI, Services) ?? (globalThis as any).__cel_URI;
 
 		/** Builds a real workbench URI from a URI string, URI instance or serialized URI components. */
 		const HydrateEditURI = (Raw: any): any => {
@@ -901,7 +902,7 @@ export default async (Dependencies: {
 			Workbench &&
 			(() => {
 				try {
-					const Editor = Services?.Editor;
+					const Editor = ReadCelServiceValue<any>(CelServiceKey.Editor, Services);
 
 					const Snapshot = Editor?.snapshot?.() ?? Editor;
 
@@ -1342,16 +1343,16 @@ export default async (Dependencies: {
 			try {
 				const Services: any = ReadCelService();
 
-				const FileService = Services?.File ?? Services?.FileService;
+				const FileService = ReadCelServiceValue<any>(CelServiceKey.File, Services) ?? Services?.FileService;
 
-				const URI = Services?.URI ?? (globalThis as any).__cel_URI;
+				const URI = ReadCelServiceValue<any>(CelServiceKey.URI, Services) ?? (globalThis as any).__cel_URI;
 
-				const VSBuffer = Services?.VSBuffer;
+				const VSBuffer = ReadCelServiceValue<any>(CelServiceKey.VSBuffer, Services);
 
 				const TextFileService =
-					Services?.TextFileService ??
-					Services?.textFileService ??
-					Services?.TextFile;
+					ReadCelServiceValue<any>(CelServiceKey.TextFileService, Services) ??
+					ReadCelServiceValue<any>(CelServiceKey.textFileService, Services) ??
+					ReadCelServiceValue<any>(CelServiceKey.TextFile, Services);
 
 				const Resource = ResolveSaveResource(URIArg, URI);
 
@@ -1494,14 +1495,14 @@ export default async (Dependencies: {
 				const Services: any = ReadCelService();
 
 				const TextFileService =
-					Services?.TextFileService ??
-					Services?.textFileService ??
-					Services?.TextFile;
+					ReadCelServiceValue<any>(CelServiceKey.TextFileService, Services) ??
+					ReadCelServiceValue<any>(CelServiceKey.textFileService, Services) ??
+					ReadCelServiceValue<any>(CelServiceKey.TextFile, Services);
 
 				const Resource = ResolveSaveResource(
 					URIArg,
 
-					Services?.URI ?? (globalThis as any).__cel_URI,
+					ReadCelServiceValue<any>(CelServiceKey.URI, Services) ?? (globalThis as any).__cel_URI,
 				);
 
 				if (

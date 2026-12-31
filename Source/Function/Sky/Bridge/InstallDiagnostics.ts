@@ -20,6 +20,7 @@
  */
 
 import { SkyDiagnosticsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/Diagnostics.js";
+import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
 
 import { CelServiceKey, ReadCelServiceValue } from "./Services.Registry.js";
 
@@ -110,7 +111,7 @@ export default async (Dependencies: {
 	const MarkersGate = CreateServiceGate<any>({
 		GetServices,
 
-		Ready: (Services) => !!(Services?.Markers?.changeOne && Services?.URI),
+		Ready: (Services) => !!(ReadCelServiceValue<any>(CelServiceKey.Markers, Services)?.changeOne && ReadCelServiceValue<any>(CelServiceKey.URI, Services)),
 	});
 
 	const HandleDiagnostics = (Payload: any): void => {

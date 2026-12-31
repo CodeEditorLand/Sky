@@ -27,6 +27,7 @@
  */
 
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
 
 import {
 	ScheduleTimeout,
@@ -1300,7 +1301,7 @@ export default async (Dependencies: {
 			// Prefer IQuickInputService.createInputBox() for a native VS Code
 			// input box experience. Falls back to window.prompt() when the
 			// workbench service isn't available yet.
-			const QI = ReadCelService(CelServiceKey.QuickInput);
+			const QI = ReadCelServiceValue<any>(CelServiceKey.QuickInput);
 
 			if (QI && typeof QI.createInputBox === "function") {
 				try {
@@ -1431,7 +1432,7 @@ export default async (Dependencies: {
 			// Prefer IQuickInputService.createQuickPick() so the native VS Code
 			// quick-pick widget renders (keyboard nav, fuzzy-match, theming).
 			// Fall back to the existing CustomEvent+DOM path when unavailable.
-			const QI = ReadCelService(CelServiceKey.QuickInput);
+			const QI = ReadCelServiceValue<any>(CelServiceKey.QuickInput);
 
 			if (QI && typeof QI.createQuickPick === "function") {
 				try {

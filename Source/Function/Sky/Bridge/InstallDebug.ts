@@ -18,6 +18,7 @@
  * - The DAP relay forwards `{ sessionId, message }` unchanged; it does not decode or frame DAP. It is the non-native DOM mirror for Mountain-native adapter sessions (Grove `debug.startDebugging` / inline adapters) and is not registered under native extension-host RPC; ext-host debug sessions are owned by stock `MainThreadDebugService` through the raw ext-host relay and Mountain-native sessions are refused there (`DebugProvider::IsStockDebugOwner`).
  */
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
@@ -418,7 +419,7 @@ export default async (Dependencies: {
 		try {
 			const Services = GetServices();
 
-			const DebugService = (Services as any)?.Debug;
+			const DebugService = ReadCelServiceValue<any>(CelServiceKey.Debug, Services);
 
 			if (!DebugService) return;
 
@@ -564,7 +565,7 @@ export default async (Dependencies: {
 		try {
 			const Services = GetServices();
 
-			const DebugService = (Services as any)?.Debug;
+			const DebugService = ReadCelServiceValue<any>(CelServiceKey.Debug, Services);
 
 			if (!DebugService) return;
 
@@ -758,7 +759,7 @@ export default async (Dependencies: {
 
 	try {
 		const ViewModel = (
-			(GetServices() as any)?.Debug satisfies any
+			ReadCelServiceValue<any>(CelServiceKey.Debug, GetServices()) satisfies any
 		)?.getViewModel?.();
 
 		if (

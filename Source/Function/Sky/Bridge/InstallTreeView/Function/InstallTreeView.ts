@@ -5,6 +5,7 @@
  */
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+import { CelServiceKey, ReadCelServiceValue } from "../../../../../../../../Services.Registry.js";
 
 import Relay from "../../Relay/Function/Relay.js";
 
@@ -147,8 +148,8 @@ export default async (Dependencies: {
 			) {
 				try {
 					const URI =
-						(GetServices() as any)?.URI ??
-						ReadCelService(CelServiceKey.URI);
+						ReadCelServiceValue<any>(CelServiceKey.URI, GetServices()) ??
+						ReadCelServiceValue<any>(CelServiceKey.URI);
 
 					const Resolved = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(Name)
 						? URI?.parse?.(Name)
@@ -526,7 +527,7 @@ export default async (Dependencies: {
 
 		const Services = GetServices() as any;
 
-		const Views = Services?.Views ?? Services?.ViewsService;
+		const Views = ReadCelServiceValue<any>(CelServiceKey.Views, Services) ?? ReadCelServiceValue<any>(CelServiceKey.ViewsService, Services);
 
 		if (typeof Views?.onDidChangeViewVisibility !== "function") return;
 

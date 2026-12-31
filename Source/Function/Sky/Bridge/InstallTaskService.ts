@@ -29,6 +29,7 @@
  */
 
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
+import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
 
 import {
 	ScheduleTimeout,
@@ -477,7 +478,7 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 
 				if (Unresolved.length > 0) {
 					try {
-						const Resolver = Services?.["ConfigurationResolver"];
+						const Resolver = ReadCelServiceValue<any>(CelServiceKey.ConfigurationResolver, Services);
 
 						if (
 							typeof Resolver?.resolveWithInteraction ===
@@ -521,7 +522,7 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 		}
 
 		try {
-			const Resolver = Services?.["ConfigurationResolver"];
+			const Resolver = ReadCelServiceValue<any>(CelServiceKey.ConfigurationResolver, Services);
 
 			if (
 				typeof Resolver?.resolveWithInteraction === "function" &&
@@ -564,7 +565,7 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 
 	uriProvider: (Path: string) => {
 		try {
-			const URI = Services?.["URI"];
+			const URI = ReadCelServiceValue<any>(CelServiceKey.URI, Services);
 
 			if (typeof URI?.file === "function") return URI.file(Path);
 
@@ -1147,7 +1148,7 @@ const ResolveProblemMatcherRegistry = async (
 	Services: ServicesBag,
 ): Promise<any> => {
 	try {
-		const Exposed = Services?.["ProblemMatcherRegistry"];
+		const Exposed = ReadCelServiceValue<any>(CelServiceKey.ProblemMatcherRegistry, Services);
 
 		if (Exposed) return Exposed;
 	} catch {
@@ -1263,7 +1264,7 @@ const ReleaseProblemMatcherReady = (
 	const State: any = ((globalThis as any).__CEL_TASK_MATCHER_STATE__ ??= {});
 
 	try {
-		const Exposed = Services?.["ProblemMatcherRegistry"];
+		const Exposed = ReadCelServiceValue<any>(CelServiceKey.ProblemMatcherRegistry, Services);
 
 		if (Exposed) {
 			State.source = "exposed";
@@ -1302,11 +1303,11 @@ export const InstallTaskServiceBootstrap = (): boolean => {
 	try {
 		const Services: any = ReadCelService();
 
-		const TaskSvc = Services?.TaskService ?? Services?.Tasks;
+		const TaskSvc = ReadCelServiceValue<any>(CelServiceKey.TaskService, Services) ?? ReadCelServiceValue<any>(CelServiceKey.Tasks, Services);
 
 		if (!TaskSvc) return false;
 
-		WrapTerminalCreate(Services?.Terminal);
+		WrapTerminalCreate(ReadCelServiceValue<any>(CelServiceKey.Terminal, Services));
 
 		ReleaseProblemMatcherReady(Services, TaskSvc);
 

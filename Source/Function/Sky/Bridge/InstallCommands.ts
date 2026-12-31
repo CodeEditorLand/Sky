@@ -19,6 +19,7 @@
  * Because: batch registration avoids saturating Tauri's shared WKWebView IPC channel, where a per-command emit queued behind 1000+ register events.
  */
 import {
+import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
 	DecodeBoundaryJSON,
 	FailBoundary,
 } from "@codeeditorland/common/Target/Function/Boundary.js";
@@ -240,7 +241,7 @@ export default async (Dependencies: {
 				return;
 			}
 
-			if (!Services?.Commands) {
+			if (!ReadCelServiceValue<any>(CelServiceKey.Commands, Services)) {
 				RecordDiagnostic(
 					DiagnosticEvent.BridgeServiceCallFailed,
 
@@ -320,7 +321,7 @@ export default async (Dependencies: {
 
 		const Services = GetServices();
 
-		if (!Services?.CommandRegistry) {
+		if (!ReadCelServiceValue<any>(CelServiceKey.CommandRegistry, Services)) {
 			RecordDiagnostic(
 				DiagnosticEvent.BridgeServiceCallFailed,
 

@@ -5,6 +5,7 @@
  */
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+import { CelServiceKey, ReadCelServiceValue } from "../../Services.Registry.js";
 
 import type CelTreeViewDescriptor from "../Interface/CelTreeViewDescriptor.js";
 
@@ -37,7 +38,7 @@ export default (
 	let TreeView: CelTreeViewDescriptor | null | undefined;
 
 	try {
-		TreeView = GetServices?.()?.TreeViewByViewID?.(ViewID);
+		TreeView = ReadCelServiceValue<any>(CelServiceKey.TreeViewByViewID, GetServices?.())?.(ViewID);
 	} catch {
 		return false;
 	}

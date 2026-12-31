@@ -1,4 +1,4 @@
-import {
+import { import { CelServiceKey, ReadCelServiceValue, CelServiceKey } from "../../../../../../Services.Registry.js";
 	ScheduleTimeout,
 	SystemClock,
 	type Timer,
@@ -243,7 +243,7 @@ export default async (Dependencies: {
 			const Services: any = ReadCelService();
 
 			const Decorations =
-				Services?.Decorations ?? Services?.DecorationsService;
+				ReadCelServiceValue<any>(CelServiceKey.Decorations, Services) ?? ReadCelServiceValue<any>(CelServiceKey.DecorationsService, Services);
 
 			if (
 				!Decorations ||
@@ -430,7 +430,7 @@ export default async (Dependencies: {
 				? Payload.batch
 				: [Payload];
 
-			const CodeEditor = ReadCelService(CelServiceKey.CodeEditor);
+			const CodeEditor = ReadCelServiceValue<any>(CelServiceKey.CodeEditor);
 
 			if (!CodeEditor?.registerDecorationType) {
 				DispatchDecorationBatch("cel:decoration:create", Payload);
@@ -474,7 +474,7 @@ export default async (Dependencies: {
 				? Payload.batch
 				: [Payload];
 
-			const CodeEditor = ReadCelService(CelServiceKey.CodeEditor);
+			const CodeEditor = ReadCelServiceValue<any>(CelServiceKey.CodeEditor);
 
 			if (CodeEditor?.removeDecorationType) {
 				for (const Entry of Entries) {

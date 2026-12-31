@@ -14,6 +14,7 @@
  * - The tracking log runs only when the injected `Tracking` is active; a missing consumer is reported, not filtered.
  */
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
 
 import { Relay } from "./Relay.js";
 
@@ -45,8 +46,8 @@ const WorkbenchHandlers: Readonly<Record<string, (Payload: any) => void>> = {
 			if (!ThemeID) return;
 
 			const Theme =
-				ReadCelService(CelServiceKey.WorkbenchTheme) ??
-				ReadCelService(CelServiceKey.Theme);
+				ReadCelServiceValue<any>(CelServiceKey.WorkbenchTheme) ??
+				ReadCelServiceValue<any>(CelServiceKey.Theme);
 
 			if (typeof Theme?.setColorTheme !== "function") return;
 
@@ -67,8 +68,8 @@ const WorkbenchHandlers: Readonly<Record<string, (Payload: any) => void>> = {
 			if (!Channel) return;
 
 			const Output =
-				ReadCelService(CelServiceKey.Output) ??
-				ReadCelService(CelServiceKey.OutputService);
+				ReadCelServiceValue<any>(CelServiceKey.Output) ??
+				ReadCelServiceValue<any>(CelServiceKey.OutputService);
 
 			if (!Output) return;
 
@@ -83,12 +84,10 @@ const WorkbenchHandlers: Readonly<Record<string, (Payload: any) => void>> = {
 
 					if (
 						(!Active || Active?.id === Channel) &&
-						typeof ReadCelService(CelServiceKey.Views)
+						typeof ReadCelServiceValue<any>(CelServiceKey.Views)
 							?.closeView === "function"
 					) {
-						const Result = ReadCelService(
-							CelServiceKey.Views,
-						).closeView("workbench.panel.output");
+						const Result = ReadCelServiceValue<any>(CelServiceKey.Views).closeView("workbench.panel.output");
 
 						if (Result && typeof Result.catch === "function") {
 							Result.catch(() => {});

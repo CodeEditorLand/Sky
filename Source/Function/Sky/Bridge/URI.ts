@@ -25,10 +25,11 @@
  */
 
 import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
+import { CelServiceKey, ReadCelServiceValue } from "../../../../../../Services.Registry.js";
 
 /** Resolve the upstream URI constructor from the exposed workbench services. */
 const ResolveURI = (Services?: any): any =>
-	ReadCelService(CelServiceKey.URI, Services) ?? undefined;
+	ReadCelServiceValue<any>(CelServiceKey.URI, Services) ?? undefined;
 
 /** Read a URI-shaped value into its string form. */
 export const ReadURIText = (Value: any): string => {

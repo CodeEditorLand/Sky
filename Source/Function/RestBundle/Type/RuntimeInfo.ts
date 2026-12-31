@@ -4,11 +4,11 @@
  * @module Function/RestBundle/Type/RuntimeInfo
  */
 
-import type RestBundleManifest from "./Manifest.js";
-
-import type RestBundleMode from "./Mode.js";
-
-import type RestBundleVariant from "./Variant.js";
+import type {
+	RestBundleManifest,
+	RestBundleMode,
+	RestBundleVariant,
+} from "@codeeditorland/common/Generated/RestBundle.js";
 
 /** Resolved build-time and runtime facts for one manifest. */
 export default interface RestBundleRuntimeInfo {

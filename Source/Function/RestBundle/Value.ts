@@ -4,8 +4,8 @@
  * @module Function/RestBundle/Value
  */
 
-export { default as RestBundleSchema } from "./Value/Schema.js";
-
-export { default as RestBundleVariants } from "./Value/Variants.js";
-
-export { default as RestBundleModes } from "./Value/Modes.js";
+export {
+	RestBundleModes,
+	RestBundleSchema,
+	RestBundleVariants,
+} from "@codeeditorland/common/Generated/RestBundle.js";

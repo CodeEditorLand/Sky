@@ -1140,6 +1140,8 @@ export default async (Dependencies: {
 				ShouldYieldToStockRenderer(
 					Raw,
 
+					SkyMessagesAdapter.EffectPolicy,
+
 					SkyMessagesAdapter.NativeExtensionHostOwns(),
 				)
 			) {
@@ -1186,6 +1188,8 @@ export default async (Dependencies: {
 				RequestIdentifier &&
 				ShouldYieldToStockRenderer(
 					Raw,
+
+					SkyDialogsAdapter.EffectPolicy,
 
 					SkyDialogsAdapter.NativeExtensionHostOwns(),
 				)
@@ -1386,6 +1390,8 @@ export default async (Dependencies: {
 				RequestIdentifier &&
 				ShouldYieldToStockRenderer(
 					Raw,
+
+					SkyDialogsAdapter.EffectPolicy,
 
 					SkyDialogsAdapter.NativeExtensionHostOwns(),
 				)

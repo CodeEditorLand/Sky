@@ -554,6 +554,8 @@ const DialogOpenHandler: Handler = (Payload: any): void => {
 		ShouldYieldToStockRenderer(
 			Payload,
 
+			SkyDialogsAdapter.EffectPolicy,
+
 			SkyDialogsAdapter.NativeExtensionHostOwns(),
 		)
 	) {
@@ -624,6 +626,8 @@ const DialogSaveHandler: Handler = (Payload: any): void => {
 	if (
 		ShouldYieldToStockRenderer(
 			Payload,
+
+			SkyDialogsAdapter.EffectPolicy,
 
 			SkyDialogsAdapter.NativeExtensionHostOwns(),
 		)

@@ -80,6 +80,12 @@ import CorrelateInvoke from "../Correlation/Function/CorrelateInvoke.js";
 import Relay from "../Relay/Function/Relay.js";
 
 import {
+	CreateDescriptorBridge,
+	DescriptorDOMMirrorChannels,
+	DescriptorForChannel,
+} from "../SurfaceDescriptorBridge.js";
+
+import {
 	CreateKeyedRetryQueue,
 	DisposeServiceGates,
 	SERVICES_READY_EVENT,
@@ -1221,29 +1227,11 @@ let _SkyBridgeInstalled = false;
 let _SkyBridgeInstallPromise: Promise<void> | null = null;
 
 /**
- * DOM mirrors for channels whose dedicated installer does not dispatch a
- * `cel:*` CustomEvent itself. These were previously double-registered in
- * `InstallFanOut`; the dedicated installer owns the Tauri listener now and
- * `Register` dispatches the mirror beside it so the one-owner rule keeps the
- * DOM event without a second listener.
+ * DOM mirrors derived from the generated SurfaceDescriptor rows; the mirror
+ * event name comes from the descriptor wire by convention.
  */
-const DOMMirrorChannels: Readonly<Record<string, string>> = {
-	[SkyEvent.DiagnosticsChanged]: "cel:diagnostics:changed",
-
-	[SkyEvent.EditorApplyEdits]: "cel:editor:applyEdits",
-
-	[SkyEvent.EditorOpenDocument]: "cel:editor:openDocument",
-
-	[SkyEvent.EditorSaveAll]: "cel:editor:saveAll",
-
-	[SkyEvent.OutputReplace]: "cel:output:replace",
-
-	[SkyEvent.StatusBarDispose]: "cel:statusbar:dispose",
-
-	[SkyEvent.StatusBarDisposeEntry]: "cel:statusbar:dispose-entry",
-
-	[SkyEvent.StatusBarSetEntry]: "cel:statusbar:set-entry",
-};
+const DOMMirrorChannels: Readonly<Record<string, string>> =
+	DescriptorDOMMirrorChannels();
 
 /**
  * Whether Land's customisations are disabled. True when `Disable` is
@@ -1448,6 +1436,8 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 	// so a payload is never handled twice.
 	const RegisteredChannels = new Set<string>();
 
+	const DescriptorBridge = CreateDescriptorBridge();
+
 	const Register = async (
 		Channel: string,
 
@@ -1518,6 +1508,21 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 						SafeHandler(Event.payload),
 					),
 				);
+
+				if (Channel.startsWith("sky://") && !DescriptorForChannel(Channel)) {
+					RecordDiagnostic(
+						DiagnosticEvent.BridgeServiceCallFailed,
+
+						`descriptor-less sky channel registered: ${Channel}`,
+
+						{
+							Source: "Function/InstallSkyBridge.ts:descriptor",
+							Tag: "sky-bridge",
+						},
+					);
+				}
+
+				DescriptorBridge.MarkRegistered(Channel);
 
 				const FailedAt = FailedChannels.indexOf(Channel);
 
@@ -1940,41 +1945,6 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			}),
 		),
 
-		// Generic `sky://*` → `cel:*` fan-out for the long tail of channels
-		// that need only a DOM CustomEvent dispatch + consumer-presence
-		// log. Implementation in `Bridge/InstallFanOut.ts`. Channel set
-		// is sourced from Wind's `SkyEvent` table (single source of truth
-		// mirroring Mountain's Rust enum).
-		//
-		// Only channels whose sole owner is the fan-out stay here. Channels
-		// with a dedicated installer are registered there and MUST NOT be
-		// listed again (the dedupe guard in `Register` also refuses a
-		// second listener for the same channel):
-		//   - DiagnosticsChanged -> InstallDiagnostics
-		//   - TreeViewCreate, StatusBarCreate -> InstallDeadChannelListeners
-		//   - TreeViewRefresh, TreeViewReveal, NativeOpenExternal -> Bridge.ts
-		//   - EditorApplyEdits/OpenDocument/SaveAll, OutputReplace
-		//     -> InstallEditorAndOutput
-		//   - StatusBarDispose/DisposeEntry/SetEntry -> InstallStatusbar
-		//   - WebviewSetHTML -> InstallWebView
-		RunInstaller("InstallFanOut", async () =>
-			(await import("../InstallFanOut.js")).default({
-				Channels: [
-					SkyEvent.ThemeChange,
-					SkyEvent.TreeViewDispose,
-					SkyEvent.TestRegistered,
-					SkyEvent.DocumentsOpen,
-					SkyEvent.DocumentsSaved,
-					SkyEvent.OutputReveal,
-				],
-				Register,
-				Tracking: {
-					HasConsumer: (DOMEvent) => _CelConsumers.has(DOMEvent),
-					Log: (DOMEvent, HasConsumer) =>
-						_CelDispatchLog(DOMEvent, HasConsumer),
-				},
-			}),
-		),
 
 		// ---- Diagnostics → IMarkerService bridge ----
 		// Implementation in `Bridge/InstallDiagnostics.ts`. Translates
@@ -2022,6 +1992,7 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 		// handles custom-editor flows through stock VS Code internals.
 		RunInstaller("InstallDebug", async () =>
 			(await import("../InstallDebug.js")).default({
+				Claim: (Channel: string) => DescriptorBridge.Claim(Channel),
 				GetServices,
 				Register,
 			}),
@@ -2100,6 +2071,20 @@ async function _InstallSkyBridgeOnce(): Promise<void> {
 			}),
 		),
 	]);
+
+	// Descriptor-driven fan-out: every generated sky:// channel not owned by a
+	// dedicated installer or claimed in this mode is registered here.
+	await RunInstaller("InstallFanOut", async () =>
+		(await import("../InstallFanOut.js")).default({
+			Channels: DescriptorBridge.UnclaimedSkyChannels(),
+			Register,
+			Tracking: {
+				HasConsumer: (DOMEvent: string) => _CelConsumers.has(DOMEvent),
+				Log: (DOMEvent: string, HasConsumer: boolean) =>
+					_CelDispatchLog(DOMEvent, HasConsumer),
+			},
+		}),
+	);
 
 	// ---- Shipped icon themes ----
 	// Implementation in `Bridge/InstallIconThemes.ts`. Registers the built-in

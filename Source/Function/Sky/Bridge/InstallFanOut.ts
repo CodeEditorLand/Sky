@@ -10,7 +10,7 @@
  *
  * ## Limits
  *
- * - Channel names come from Wind's `SkyEvent` table, the TypeScript mirror of Mountain's Rust enum; this installer adds no channel of its own.
+ * - Channel names are passed by `InstallSkyBridge` from the generated SurfaceDescriptor SkyEvent rows (unclaimed descriptor channels); this installer adds no channel of its own.
  * - The tracking log runs only when the injected `Tracking` is active; a missing consumer is reported, not filtered.
  */
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
@@ -18,6 +18,8 @@ import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 import { Relay } from "./Relay.js";
 
 import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
+
+import { DescriptorDOMEvent } from "./SurfaceDescriptorBridge.js";
 
 /** The payload handler this installer registers. */
 type Handler = (Payload: any) => void;
@@ -31,9 +33,8 @@ type Tracking = {
 	Log: (DOMEvent: string, HasConsumer: boolean) => void;
 };
 
-/** Map `sky://a/b` to `cel:a:b`. */
-const ChannelToDOMEvent = (Channel: string): string =>
-	Channel.replace(/^sky:\/\//, "cel:").replace(/\//g, ":");
+/** Descriptor-derived DOM event name for `sky://a/b` (`cel:a:b`). */
+const ChannelToDOMEvent = DescriptorDOMEvent;
 
 /** Workbench-side handling for fan-out channels that have a live target. */
 const WorkbenchHandlers: Readonly<Record<string, (Payload: any) => void>> = {

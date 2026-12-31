@@ -5,8 +5,10 @@
  *
  * ## Contract
  *
- * - `Origin` / `StampOrigin` / `ReadOrigin` / `ResolveOrigin` keep the legacy
- *   shape guess only for unstamped frames; a stamped origin always wins.
+ * - `Origin` / `StampOrigin` / `ReadOrigin` / `ResolveOrigin` are stamp-first:
+ *   a stamped origin always wins; an unstamped legacy frame takes the explicit
+ *   descriptor compatibility origin (`Origin.Mountain` default) and never a
+ *   frame-shape guess.
  * - Under native extension-host RPC, a stamped `extHost` round-trip command,
  *   dialog or editor open is a duplicate of the raw ext-host frame the stock
  *   renderer already handled: Sky drops it without fabricating a result and
@@ -14,13 +16,14 @@
  *   result and settles the request.
  * - A stamped `wind` (or `mountain`/`test`/`native`) round trip is owned and
  *   executed exactly once by Sky with the real result.
- * - Unstamped legacy frames keep the historical shape-based behavior.
+ * - Unstamped legacy frames are Mountain-compatible through the descriptor
+ *   policy (`LegacyCompatibleOrigin: "MountainNative"`,
+ *   `LegacyYieldsToStock: false`) and execute in Sky.
  * - `MUST` fail on any violation; no silent skip.
  */
 
 import {
 	CreateOriginEnvelope,
-	LegacyOriginOf,
 	Origin,
 	ReadOrigin,
 	ResolveOrigin,
@@ -87,7 +90,7 @@ describe("shared Origin provenance helper", () => {
 		});
 	});
 
-	it("prefers a stamp over shape and falls back only when unstamped", () => {
+	it("prefers a stamp over shape and uses only the compatibility origin when unstamped", () => {
 		// Wind frame that happens to look like a wrapped ext-host request.
 		expect(
 			ResolveOrigin({
@@ -109,21 +112,21 @@ describe("shared Origin provenance helper", () => {
 			}),
 		).toMatchObject({ Origin: Origin.ExtHost, Provenance: "stamped" });
 
-		// Legacy shape fallback stays for unstamped frames.
+		// Unstamped legacy frames take the explicit descriptor compatibility
+		// origin; wrapped or preserveFocus shapes never imply extHost.
 		expect(
-			LegacyOriginOf({
+			ResolveOrigin({
 				Payload: { id: "x" },
 				RequestIdentifier: "req-l",
 			}),
-		).toBe(Origin.ExtHost);
+		).toMatchObject({ Origin: Origin.Mountain, Provenance: "legacy" });
 
-		expect(LegacyOriginOf({ preserveFocus: false })).toBe(Origin.ExtHost);
+		expect(ResolveOrigin({ preserveFocus: false })).toMatchObject({
+			Origin: Origin.Mountain,
+			Provenance: "legacy",
+		});
 
-		expect(LegacyOriginOf({ id: "x" }, Origin.Mountain)).toBe(
-			Origin.Mountain,
-		);
-
-		expect(ResolveOrigin({ id: "x" })).toMatchObject({
+		expect(ResolveOrigin({ id: "x" }, Origin.Wind)).toMatchObject({
 			Origin: Origin.Wind,
 			Provenance: "legacy",
 		});
@@ -221,7 +224,7 @@ describe("command origin guard", () => {
 		);
 	});
 
-	it("keeps the legacy fallback for unstamped round trips", async () => {
+	it("executes unstamped legacy command round trips as Mountain-compatible", async () => {
 		const { Bridge, Execute, ResolveUIRequest } =
 			await InstallCommands(true);
 
@@ -401,7 +404,7 @@ describe("editor open origin guard", () => {
 		expect(Open).toHaveBeenCalledTimes(1);
 	});
 
-	it("keeps the legacy preserveFocus fallback for unstamped frames", async () => {
+	it("executes unstamped legacy frames as Mountain-compatible without shape sniffing", async () => {
 		const { Bridge, Open } = await InstallEditor();
 
 		await Bridge.Emit("sky://editor/openDocument", {
@@ -411,7 +414,9 @@ describe("editor open origin guard", () => {
 
 		await Flush(8);
 
-		expect(Open).not.toHaveBeenCalled();
+		// Descriptor compatibility: unstamped legacy frames are Mountain-origin
+		// relays (LegacyYieldsToStock false), so Sky opens them once.
+		expect(Open).toHaveBeenCalledTimes(1);
 	});
 
 	it("opens a stamped Mountain showTextDocument and resolves the real editor result", async () => {
@@ -488,13 +493,24 @@ describe("editor open origin guard", () => {
 });
 
 describe("shared stock-effect yield decision", () => {
-	it("yields only ext-host frames when the generated guard is on", async () => {
-		const { ShouldYieldToStockRenderer } =
+	it("yields only stamped ext-host frames under the generated descriptor effect policy", async () => {
+		const { IsStampedExtHostEffect, ShouldYieldToStockRenderer } =
 			await import("../Source/Function/Sky/Bridge/StockEffect.js");
+
+		const Policy = {
+			Family: "Test",
+			Guard: { Condition: "NativeExtensionHostRPC" as const, YieldTo: "Stock" as const },
+			Origin: "ExtHost" as const,
+			YieldToStock: true,
+			LegacyCompatibleOrigin: "MountainNative" as const,
+			LegacyYieldsToStock: false,
+		};
 
 		expect(
 			ShouldYieldToStockRenderer(
 				{ Origin: "extHost", Payload: {}, RequestIdentifier: "r" },
+
+				Policy,
 
 				true,
 			),
@@ -504,6 +520,8 @@ describe("shared stock-effect yield decision", () => {
 			ShouldYieldToStockRenderer(
 				{ Origin: "mountain", Payload: {}, RequestIdentifier: "r" },
 
+				Policy,
+
 				true,
 			),
 		).toBe(false);
@@ -511,6 +529,8 @@ describe("shared stock-effect yield decision", () => {
 		expect(
 			ShouldYieldToStockRenderer(
 				{ Origin: "wind", Payload: {}, RequestIdentifier: "r" },
+
+				Policy,
 
 				true,
 			),
@@ -520,16 +540,46 @@ describe("shared stock-effect yield decision", () => {
 			ShouldYieldToStockRenderer(
 				{ Origin: "extHost", Payload: {}, RequestIdentifier: "r" },
 
+				Policy,
+
 				false,
 			),
 		).toBe(false);
 
-		expect(ShouldYieldToStockRenderer({ preserveFocus: true }, true)).toBe(
+		// Legacy unstamped frames are Mountain-compatible: never yielded, no shape sniffing.
+		expect(ShouldYieldToStockRenderer({ preserveFocus: true }, Policy, true)).toBe(
 			false,
 		);
 
-		expect(ShouldYieldToStockRenderer({ uri: "file:///a" }, true)).toBe(
+		expect(ShouldYieldToStockRenderer({ uri: "file:///a" }, Policy, true)).toBe(
 			false,
 		);
+
+		expect(
+			ShouldYieldToStockRenderer(
+				{ Origin: "extHost", Payload: {}, RequestIdentifier: "r" },
+
+				{ ...Policy, YieldToStock: false },
+
+				true,
+			),
+		).toBe(false);
+
+		expect(IsStampedExtHostEffect({ Origin: "extHost" })).toBe(true);
+
+		expect(IsStampedExtHostEffect({ preserveFocus: true })).toBe(false);
+	});
+
+	it("exposes descriptor-derived effect policy rows on the generated adapters", async () => {
+		const { SkyCommandsAdapter } =
+			await import("../Source/Generated/Bridge/SkyBridgeAdapters/Commands.js");
+
+		expect(SkyCommandsAdapter.EffectPolicy.YieldToStock).toBe(true);
+
+		expect(SkyCommandsAdapter.EffectPolicy.LegacyCompatibleOrigin).toBe(
+			"MountainNative",
+		);
+
+		expect(SkyCommandsAdapter.EffectPolicy.LegacyYieldsToStock).toBe(false);
 	});
 });

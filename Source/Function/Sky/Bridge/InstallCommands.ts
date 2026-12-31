@@ -37,7 +37,7 @@ import { CreateServiceGate } from "./ServiceReadiness.js";
 
 import { CelServiceKey } from "./Services.Registry.js";
 
-import { IsStampedExtHostEffect } from "./StockEffect.js";
+import { ShouldYieldToStockRenderer } from "./StockEffect.js";
 
 /** The invoke shape this installer uses. */
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
@@ -216,11 +216,17 @@ export default async (Dependencies: {
 			// native MessagePort relay. Drop it without fabricating a result:
 			// the stock renderer owns the real command result and settles the
 			// request through the shared reply routing. Stamped Wind / Mountain /
-			// Test / Native frames (and unstamped legacy frames, which keep the
-			// historical behavior) are executed here exactly once.
+			// Test / Native frames (and unstamped legacy frames, which are
+			// Mountain-compatible through the descriptor policy) are executed
+			// here exactly once.
 			if (
-				SkyCommandsAdapter.NativeExtensionHostOwns() &&
-				IsStampedExtHostEffect(RawPayload)
+				ShouldYieldToStockRenderer(
+					RawPayload,
+
+					SkyCommandsAdapter.EffectPolicy,
+
+					SkyCommandsAdapter.NativeExtensionHostOwns(),
+				)
 			) {
 				return;
 			}

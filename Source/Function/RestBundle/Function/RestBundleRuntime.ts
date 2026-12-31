@@ -6,7 +6,7 @@
 
 import { dirname, resolve } from "node:path";
 
-import type RestBundleManifest from "../Type/Manifest.js";
+import type { RestBundleManifest } from "@codeeditorland/common/Generated/RestBundle.js";
 
 import type RestBundleRuntimeInfo from "../Type/RuntimeInfo.js";
 

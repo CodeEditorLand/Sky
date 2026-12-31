@@ -4,7 +4,7 @@
  * @module Function/RestBundle/Type/State
  */
 
-import type RestBundleManifest from "./Manifest.js";
+import type { RestBundleManifest } from "@codeeditorland/common/Generated/RestBundle.js";
 
 import type RestBundleRuntimeInfo from "./RuntimeInfo.js";
 

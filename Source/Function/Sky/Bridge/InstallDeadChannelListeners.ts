@@ -4,6 +4,8 @@ import RecordDiagnostic, {
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
+import { SkyChannels } from "../../Generated/SkyChannels.js";
+
 import { ApplyTreeViewUIState } from "./InstallTreeView.js";
 
 import { Relay, SimpleRelay } from "./Relay.js";
@@ -17,7 +19,7 @@ import { CreateServiceGate, SERVICES_READY_EVENT } from "./ServiceReadiness.js";
  *
  * ## Contract
  *
- * - `default(<Dependencies>) -> Promise<void>`: registers a handler for every Mountain → Sky channel owned by this module (tree-view create/UI state, configuration, extension lifecycle, security, statusbar, terminal pid, debug start/register, workspace trust, window maximize and the extra DOM relays).
+ * - `default(<Dependencies>) -> Promise<void>`: registers a handler for every Mountain → Sky channel owned by this module (tree-view create/UI state, configuration, extension lifecycle, security, statusbar, terminal pid, debug start/register, workspace trust, window maximize and every generated SkyChannels row with a non-empty DomMirror DOM event name).
  * - `MUST` re-dispatch every payload as a DOM `CustomEvent` on its `cel:<channel>` name.
  * - Workspace trust changes store the boolean in `globalThis.__CEL_WORKSPACE_TRUSTED__`, mirror it on `<html data-workspace-trusted>`, and call `WorkspaceTrust.setWorkspaceTrust(trusted)` (or `setTrust`) when the workbench exposes that service; window maximize changes store `globalThis.__CEL_WINDOW_MAXIMIZED__` and mirror it on `<html data-window-maximized>`.
  * - Configuration changes call `IConfigurationService.reloadConfiguration`; extension install/uninstall executes `workbench.extensions.action.refreshExtension`; security incidents call `INotificationService.error`/`warn`/`info`; statusbar create calls `SetOrUpdateEntry`; terminal pids are stored in `globalThis.__CEL_TERMINAL_PIDS__`.
@@ -441,70 +443,12 @@ export default async (Dependencies: {
 		Relay("cel:window:maximize-changed", Payload);
 	});
 
-	// Remaining Mountain-emitted channels that had no Sky listener (the
-	// generated `SkyChannels.ts` listed them as emitted-but-unlistened).
-	// Each fans out as a DOM CustomEvent so any shell component or Wind
-	// layer can subscribe; no workbench service call is required.
-	const ExtraRelays: ReadonlyArray<readonly [string, string]> = [
-		[SkyEvent.CommandsExecuted, "cel:commands:executed"],
+	// Generated SkyChannels rows with a DOM mirror event name fan out as a DOM
+	// CustomEvent so any shell component or Wind layer can subscribe; no hand
+	// DOM-name table lives in Sky.
+	for (const Row of SkyChannels) {
+		if (!Row.DomMirror) continue;
 
-		[SkyEvent.DebugBreakpointsChanged, "cel:debug:breakpoints-changed"],
-
-		[SkyEvent.DebugStopped, "cel:debug:stopped"],
-
-		[SkyEvent.EditorActiveChanged, "cel:editor:active-changed"],
-
-		[SkyEvent.LanguageServerStatus, "cel:language:server-status"],
-
-		[SkyEvent.StorageChanged, "cel:storage:changed"],
-
-		[SkyEvent.TaskCompleted, "cel:task:completed"],
-
-		[SkyEvent.TestPayload, "cel:test:payload"],
-
-		[
-			SkyEvent.WebviewConfigurationUpdate,
-
-			"cel:webview:configuration-update",
-		],
-
-		[SkyEvent.WebviewKeybindingsUpdate, "cel:webview:keybindings-update"],
-
-		[SkyEvent.WebviewReady, "cel:webview:ready"],
-
-		[SkyEvent.WebviewThemeUpdate, "cel:webview:theme-update"],
-
-		[SkyEvent.WorkspaceEnter, "cel:workspace:enter"],
-
-		// Mountain-emitted channels without a dedicated workbench service
-		// handler. This generic DOM relay is their Sky listener, so generated
-		// SkyChannels.ts reports ListenedFromSky=true for them; relay them so
-		// Wind/Sky consumers can observe the event instead of dropping it.
-		[SkyEvent.DebugStop, "cel:debug:stop"],
-
-		[SkyEvent.DocumentsRenamed, "cel:documents:renamed"],
-
-		// `sky://terminal/property-changed` is owned by
-		// `InstallProgressTerminalWorkSpace` (it resolves pending cwd requests
-		// and renames the custom-PTY instance before relaying
-		// `cel:terminal:property-changed`), so it is not listed here.
-
-		[SkyEvent.VFSFileChange, "cel:vfs:fileChange"],
-
-		[SkyEvent.WebviewCreated, "cel:webview:created"],
-
-		[SkyEvent.WebviewDisposed, "cel:webview:disposed"],
-
-		[SkyEvent.WebviewFindInFrame, "cel:webview:findInFrame"],
-
-		[SkyEvent.WebviewOptionsChanged, "cel:webview:options-changed"],
-
-		[SkyEvent.WebviewRevealed, "cel:webview:revealed"],
-
-		[SkyEvent.WebviewStopFindInFrame, "cel:webview:stopFindInFrame"],
-	];
-
-	for (const [Channel, EventName] of ExtraRelays) {
-		await Register(Channel, SimpleRelay(EventName));
+		await Register(Row.Name, SimpleRelay(Row.DomMirror));
 	}
 };

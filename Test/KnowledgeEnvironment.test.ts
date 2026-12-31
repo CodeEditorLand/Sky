@@ -92,6 +92,22 @@ describe("knowledge extraction environment (Sky)", () => {
 		expect(SkyChannels.length).toBeGreaterThan(50);
 	});
 
+	it("carries the generated DomMirror column on every SkyChannels row", () => {
+		let WithMirror = 0;
+
+		for (const Each of SkyChannels) {
+			expect(typeof Each.DomMirror, Each.Name).toBe("string");
+
+			if (Each.DomMirror.length > 0) {
+				WithMirror += 1;
+
+				expect(Each.DomMirror.startsWith("cel:"), Each.Name).toBe(true);
+			}
+		}
+
+		expect(WithMirror).toBeGreaterThan(0);
+	});
+
 	it("includes the two unlistened emit-diagnostic test rows", () => {
 		const Diagnostics = SkyChannels.filter((Each) =>
 			Each.Name.startsWith("sky://test/emit-"),

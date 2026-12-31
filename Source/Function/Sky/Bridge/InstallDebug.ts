@@ -27,42 +27,53 @@ import { HostInvoke } from "../../Polyfill/Host.js";
 
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
 
+import {
+	DescriptorChannelsByPrefix,
+	DescriptorDOMEvent,
+	DescriptorForChannel,
+} from "./SurfaceDescriptorBridge.js";
+
 import { ReviveURI } from "./URI.js";
 
 /**
- * Pure DOM-event relays registered in every shell: ext-host debug service
- * reload/close phases (Mountain extension-management handlers) and custom
- * editor saves (custom-editor provider).
+ * Pure DOM-event relays derived from the generated SkyEvent descriptor rows:
+ * ext-host debug service reload/close phases and custom-editor saves.
  */
-const AlwaysRelays: Array<readonly [string, Handler]> = [
-	[SkyEvent.ExtHostDebugReload, SimpleRelay("cel:exthost:debug-reload")],
+const AlwaysChannels = DescriptorChannelsByPrefix(
+	"sky://exthost/debug-",
 
-	[SkyEvent.ExtHostDebugClose, SimpleRelay("cel:exthost:debug-close")],
+	"sky://customEditor/",
+);
 
-	[SkyEvent.CustomEditorSaved, SimpleRelay("cel:customEditor:saved")],
-];
+const AlwaysRelays: Array<readonly [string, Handler]> = AlwaysChannels.map(
+	(Channel) => [Channel, SimpleRelay(DescriptorDOMEvent(Channel))] as const,
+);
 
 /**
- * Mountain-native debug session/DAP DOM relays, registered only when the stock
- * renderer does not own the native debug path. Under
- * `SkyDebugAdapter.NativeExtensionHostOwns()` stock `MainThreadDebugService`
- * owns ext-host DAP sessions and Mountain-native sessions are refused, so the
- * DOM-only `cel:debug:sessionStart`/`sessionEnd`/`consoleAppend`/`dap-message`
- * mirror is retired on that path; non-native shells keep it for Mountain-native
- * / Grove-API adapter sessions.
+ * Descriptor debug channels owned by dedicated breakpoint handlers or effect
+ * claims; the remaining descriptor channels are the DOM-only DAP/session
+ * mirror retired under native extension-host RPC.
  */
-const NativeFallbackRelays: Array<readonly [string, Handler]> = [
-	[SkyEvent.DebugSessionStart, SimpleRelay("cel:debug:sessionStart")],
+const DedicatedDebugChannels = new Set(
+	DescriptorChannelsByPrefix("sky://debug/").filter(
+		(Channel) =>
+			Channel.endsWith("/addBreakpoints") ||
+			Channel.endsWith("/removeBreakpoints") ||
+			DescriptorForChannel(Channel)?.EffectPolicy === "EffectClaims",
+	),
+);
 
-	[SkyEvent.DebugSessionEnd, SimpleRelay("cel:debug:sessionEnd")],
+const NativeFallbackChannels = DescriptorChannelsByPrefix("sky://debug/").filter(
+	(Channel) =>
+		!DedicatedDebugChannels.has(Channel) &&
+		/(sessionStart|sessionEnd|consoleAppend|dap-message)$/.test(Channel),
+);
 
-	// Emitted by Vine's DebugLifecycle from Cocoon's debug.consoleAppend
-	// notification; Mountain's DebugProvider forwards raw DAP messages
-	// (including output events) on sky://debug/dap-message instead.
-	[SkyEvent.DebugConsoleAppend, SimpleRelay("cel:debug:consoleAppend")],
-
-	[SkyEvent.DebugDAPMessage, SimpleRelay("cel:debug:dap-message")],
-];
+const NativeFallbackRelays: Array<readonly [string, Handler]> =
+	NativeFallbackChannels.map(
+		(Channel) =>
+			[Channel, SimpleRelay(DescriptorDOMEvent(Channel))] as const,
+	);
 
 // sky://debug/addBreakpoints and removeBreakpoints are NOT in either relay
 // array: they have dedicated handlers below that wire IDebugService too.
@@ -377,8 +388,10 @@ export default async (Dependencies: {
 	Register: (Channel: string, Handler: Handler) => Promise<void>;
 
 	GetServices: () => Record<string, unknown> | null;
+
+	Claim?: (Channel: string) => void;
 }): Promise<void> => {
-	const { Register, GetServices } = Dependencies;
+	const { Claim, Register, GetServices } = Dependencies;
 
 	for (const [Channel, Handle] of AlwaysRelays) {
 		await Register(Channel, Handle);
@@ -388,6 +401,10 @@ export default async (Dependencies: {
 		for (const [Channel, Handle] of NativeFallbackRelays) {
 			await Register(Channel, Handle);
 		}
+	} else {
+		// Reserve the descriptor channels intentionally retired under native RPC
+		// so the descriptor fan-out does not register them as DOM relays.
+		for (const Channel of NativeFallbackChannels) Claim?.(Channel);
 	}
 
 	// Wire breakpoint changes to the workbench's IDebugService so breakpoint

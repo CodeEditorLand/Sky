@@ -5,19 +5,15 @@
  *
  * ## Contract
  *
- * - `FanOut owns only channels without a dedicated installer`: the `Channels`
- *   list in `InstallSkyBridge.ts` excludes `DiagnosticsChanged`, `TreeViewCreate`,
- *   `TreeViewRefresh`, `NativeOpenExternal`, `EditorApplyEdits`,
- *   `EditorOpenDocument`, `EditorSaveAll`, `OutputReplace`,
- *   `StatusBarCreate`, `StatusBarDispose`, `StatusBarDisposeEntry`,
- *   `StatusBarSetEntry` and `WebviewSetHTML`, and keeps `ThemeChange`,
- *   `TreeViewDispose`, `TestRegistered`, `DocumentsOpen`, `DocumentsSaved`
- *   and `OutputReveal`.
+ * - `descriptor-driven bridge registry owns every sky:// channel`:
+ *   `InstallSkyBridge.ts` derives fan-out channels from
+ *   `SurfaceDescriptorBridge.UnclaimedSkyChannels()` (generated
+ *   `SurfaceDescriptorRows`, no hand channel list), and derives DOM mirrors
+ *   from `DescriptorDOMMirrorChannels()`; the direct tree-view/native handlers
+ *   relay `cel:tree-view:refresh` and `cel:native:openExternal`.
  * - `Bridge registers one listener per channel`: `InstallSkyBridge.ts` carries the
- *   `RegisteredChannels` dedupe guard and reports duplicates; the DOM mirrors
- *   of pruned fan-out channels live in `DOMMirrorChannels` and the direct
- *   tree-view/native handlers relay `cel:tree-view:refresh` and
- *   `cel:native:openExternal`.
+ *   `RegisteredChannels` dedupe guard, reports duplicates, and marks
+ *   descriptor ownership through `DescriptorBridge.MarkRegistered`.
  * - `Tree-view drag/drop is wired on the Sky side`: `InstallSkyBridge.ts` attaches
  *   `dragAndDropController`, reads `hasHandleDrag`/`hasHandleDrop`/mime types
  *   from the create payload and calls `tree.handleDrag`, `tree.handleDrop` and
@@ -73,76 +69,49 @@ const ServicesSource = fs.readFileSync(
 	"utf8",
 );
 
-/** Extract the `Channels: [ ... ]` block from the InstallFanOut thunk. */
-const FanOutChannels = (): string[] => {
-	const Start = BridgeSource.indexOf('RunInstaller("InstallFanOut"');
+const DescriptorBridgeSource = fs.readFileSync(
+	path.join(
+		SkyRoot,
 
-	expect(Start).toBeGreaterThanOrEqual(0);
+		"Source",
 
-	const ChannelsStart = BridgeSource.indexOf("Channels: [", Start);
+		"Function",
 
-	expect(ChannelsStart).toBeGreaterThanOrEqual(0);
+		"Sky",
 
-	const ChannelsEnd = BridgeSource.indexOf("]", ChannelsStart);
+		"Bridge",
 
-	expect(ChannelsEnd).toBeGreaterThan(ChannelsStart);
+		"SurfaceDescriptorBridge.ts",
+	),
 
-	return Array.from(
-		BridgeSource.slice(ChannelsStart, ChannelsEnd).matchAll(
-			/SkyEvent\.([A-Za-z0-9_]+)/g,
-		),
-	).map((Match) => Match[1]!);
-};
+	"utf8",
+);
 
 describe("Sky bridge channel ownership and wiring", () => {
-	it("FanOut owns only channels without a dedicated installer", () => {
-		const Channels = FanOutChannels();
+	it("derives every sky:// channel and reply decision from generated SurfaceDescriptor rows", () => {
+		expect(DescriptorBridgeSource).toContain("SurfaceDescriptorRows");
 
-		for (const Pruned of [
-			"DiagnosticsChanged",
+		expect(DescriptorBridgeSource).toContain("SkyEventRows");
 
-			"TreeViewCreate",
+		expect(DescriptorBridgeSource).toContain("CreateDescriptorBridge");
 
-			"TreeViewRefresh",
+		expect(DescriptorBridgeSource).toContain(
+			"ResolveDescriptorReplyDisposition",
+		);
 
-			"NativeOpenExternal",
+		expect(DescriptorBridgeSource).toContain("UnclaimedSkyChannels");
 
-			"EditorApplyEdits",
+		expect(BridgeSource).toContain("CreateDescriptorBridge");
 
-			"EditorOpenDocument",
+		expect(BridgeSource).toContain("DescriptorDOMMirrorChannels");
 
-			"EditorSaveAll",
+		expect(BridgeSource).toContain("UnclaimedSkyChannels");
 
-			"OutputReplace",
+		expect(BridgeSource).toContain("DescriptorBridge.MarkRegistered");
 
-			"StatusBarCreate",
+		expect(BridgeSource).not.toContain("Channels: [");
 
-			"StatusBarDispose",
-
-			"StatusBarDisposeEntry",
-
-			"StatusBarSetEntry",
-
-			"WebviewSetHTML",
-		]) {
-			expect(Channels, Pruned).not.toContain(Pruned);
-		}
-
-		for (const Kept of [
-			"ThemeChange",
-
-			"TreeViewDispose",
-
-			"TestRegistered",
-
-			"DocumentsOpen",
-
-			"DocumentsSaved",
-
-			"OutputReveal",
-		]) {
-			expect(Channels, Kept).toContain(Kept);
-		}
+		expect(BridgeSource).not.toContain("SkyEvent.ThemeChange");
 	});
 
 	it("Bridge registers one listener per channel", () => {
@@ -151,6 +120,8 @@ describe("Sky bridge channel ownership and wiring", () => {
 		expect(BridgeSource).toContain("duplicate registration ignored");
 
 		expect(BridgeSource).toContain("RegisteredChannels.delete(Channel)");
+
+		expect(BridgeSource).toContain("DescriptorBridge.MarkRegistered");
 
 		expect(BridgeSource).toContain("DOMMirrorChannels");
 

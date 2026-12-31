@@ -26,8 +26,9 @@
  * - Handler errors are logged through `RecordDiagnostic` and swallowed; output service calls are wrapped in `try`/`catch`.
  * - `EditorOpenDocument` resolves after dispatching `_workbench.open` (or its `vscode.open` fallback), so a workbench command failure is not reflected in the resolved value; the external route awaits `nativeHost:openExternal` and resolves `false` on rejection.
  */
-import {
 import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
+
+import {
 	OutputAppendDTOCodec,
 	OutputClearDTOCodec,
 	OutputCreateDTOCodec,
@@ -1788,6 +1789,7 @@ export default async (Dependencies: {
 
 			void ResolveUIRequest(RequestIdentifier, false);
 		}
+	}
 	);
 
 	// `editor.applyEdits` fire-and-forget - Mountain emits this when an
@@ -1954,3 +1956,4 @@ export default async (Dependencies: {
 			}
 		},
 	);
+};

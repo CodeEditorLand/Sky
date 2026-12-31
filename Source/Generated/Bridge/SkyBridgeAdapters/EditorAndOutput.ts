@@ -6,7 +6,7 @@
 
 import { IsNativeExtensionHostRPC } from "../../../Function/Sky/Bridge/NativeExtensionHostRPC.js";
 
-import { SkyBridgeProviderMintedOwnerPrefix, type SkyBridgeChannelRow } from "./Shared.js";
+import { SkyBridgeProviderMintedOwnerPrefix, type SkyBridgeChannelRow, type SkyBridgeEffectPolicyRow } from "./Shared.js";
 
 export const SkyEditorAndOutputChannels: readonly SkyBridgeChannelRow[] = [
 
@@ -26,12 +26,22 @@ export const SkyEditorAndOutputStockOwnsExtHost: boolean = true;
 
 export const SkyEditorAndOutputNativeExtensionHostOwns = (): boolean => SkyEditorAndOutputStockOwnsExtHost && IsNativeExtensionHostRPC();
 
+export const SkyEditorAndOutputEffectPolicy: SkyBridgeEffectPolicyRow = {
+	Family: "EditorAndOutput",
+	Guard: null,
+	Origin: "Any",
+	YieldToStock: true,
+	LegacyCompatibleOrigin: "MountainNative",
+	LegacyYieldsToStock: false
+};
+
 export const SkyEditorAndOutputAdapter = {
 	Shapes: ["MainThreadTextEditorsShape", "MainThreadBulkEditsShape", "MainThreadDocumentsShape"],
 	Owner: "StockRenderer",
 	StockOwnsExtHost: SkyEditorAndOutputStockOwnsExtHost,
 	NativeExtensionHostOwns: SkyEditorAndOutputNativeExtensionHostOwns,
 	NativeYieldToStock: SkyEditorAndOutputNativeYieldToStock,
+	EffectPolicy: SkyEditorAndOutputEffectPolicy,
 	Channels: SkyEditorAndOutputChannels,
 	ShouldProject: SkyEditorAndOutputShouldProject
 } as const;

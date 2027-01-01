@@ -38,6 +38,7 @@ import {
 	Active,
 	BundleOn,
 	EmbedderOf,
+ 	WorkbenchCapabilityOf,
 	WorkbenchTypeOf,
 } from "../Shell/RouteShell";
 
@@ -48,6 +49,10 @@ import {
 const Variant = Active();
 const Bundle = BundleOn();
 const WorkbenchType = WorkbenchTypeOf(Variant);
+
+// Per-variant workbench feature cells (trust enabled through the stock flow;
+// Settings Sync stays a truthful Disabled cell until a store backend exists).
+const Capability = WorkbenchCapabilityOf(Variant);
 
 // Build-time defines (literals after Vite's define substitution).
 const RestBundle = __LAND_REST_BUNDLE__;
@@ -131,8 +136,8 @@ if (__LAND_REST_BUNDLE__) {
 			remoteAuthority: "",
 			serverBasePath: "/",
 			connectionToken: "dummy-token",
-			enableWorkspaceTrust: false,
-			settingsSyncOptions: { enabled: false },
+ 			enableWorkspaceTrust: Capability.WorkspaceTrust === "Stock",
+ 			settingsSyncOptions: { enabled: Capability.SettingsSync === "Stock" },
 			productConfiguration: {
 				embedderIdentifier: EmbedderID,
 				nameShort: "FIDDEE",

@@ -312,9 +312,18 @@ graph LR
     exists; the stock renderer owns `MainThreadChatAgents2`/
     `MainThreadChatSessions`/`MainThreadLanguageModels`, the workbench chat/LM
     services read their own state and the extension-host callbacks go through
-    [Cocoon][Cocoon] 🦋 reverse routes. Land ships no chat model backend or
-    `defaultChatAgent`, so chat stays hidden unless an installed extension
-    contributes a participant with its own model provider.
+    [Cocoon][Cocoon] 🦋 reverse routes. Chat and language models are stock
+    capabilities: Land ships no model backend, no `defaultChatAgent` and no
+    Copilot extension, and does not inject `chat.disableAIFeatures`; the stock
+    workbench activates chat when an installed extension registers a default
+    chat participant with a language-model provider pointed at the configured
+    model endpoint, and keeps its own honest unavailable state when none is
+    configured. The stock main-process agent-host channels (`agentHost*`,
+    `sshRemoteAgentHost`, `wslRemoteAgentHost`, `devContainerAgentHost`,
+    `tunnelAgentHost`, `appleContainerInstaller`, `cloudSandboxPortRelay`) are
+    Electron shared-process services Land does not ship, so they stay explicit
+    typed disabled rows (`StockChannel`, reason `AgentHostAbsent`) reported
+    through [Mountain][Mountain] ⛰️'s `KnownUnserved` projection.
     `sky://aiSettingsSearch/*` is owned by the stock renderer
     (`MainThreadAiSettingsSearch`) and the stock extension host; Sky keeps no
     search bridge. `EmittedFrom` is a syntactic scan

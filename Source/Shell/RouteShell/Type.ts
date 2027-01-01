@@ -13,3 +13,5 @@ export type { default as WorkbenchType } from "./Type/WorkbenchType.js";
 export type { default as Embedder } from "./Type/Embedder.js";
 
 export type { default as ShellRow } from "./Type/ShellRow.js";
+
+export type { default as WorkbenchCapability } from "./Type/WorkbenchCapability.js";

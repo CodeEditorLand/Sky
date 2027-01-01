@@ -13,7 +13,7 @@ import { ContentSecurityPolicy } from "../Function/CSP";
 import Layout from "../Function/Markup/Base.astro";
 import { ReadRestBundle } from "../Function/RestBundle";
 import { Bust, On } from "../Function/Shared";
-import { BundleOn } from "./RouteShell";
+import { BundleOn, WorkbenchCapabilityOf } from "./RouteShell";
 
 // Worker-bundle flag from the shell manifest (`RouteShell.BundleOn`).
 const Bundle = BundleOn();
@@ -29,6 +29,10 @@ const Workbench = __LAND_REST_BUNDLE__
 
 const EmbedderID =
 	BundleState?.Manifest.variant === "electron" ? "desktop" : "browser";
+
+// Per-variant workbench feature cells (trust enabled through the stock flow;
+// Settings Sync stays a truthful Disabled cell until a store backend exists).
+const Capability = WorkbenchCapabilityOf("BrowserProxy");
 
 const FileRoot = BundleState?.Runtime.VSCodeFileRoot ?? "/Static/Application/";
 
@@ -53,8 +57,8 @@ const Worker = "/Worker.js";
 			remoteAuthority: "",
 			serverBasePath: "/",
 			connectionToken: "dummy-token",
-			enableWorkspaceTrust: false,
-			settingsSyncOptions: { enabled: false },
+ 			enableWorkspaceTrust: Capability.WorkspaceTrust === "Stock",
+ 			settingsSyncOptions: { enabled: Capability.SettingsSync === "Stock" },
 			productConfiguration: {
 				embedderIdentifier: EmbedderID,
 				nameShort: "FIDDEE",

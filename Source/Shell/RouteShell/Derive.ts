@@ -23,3 +23,5 @@ export { default as ValidateShellRow } from "./Derive/ValidateShellRow.js";
 export { default as RoutesServedBy } from "./Derive/RoutesServedBy.js";
 
 export { default as BridgeOf } from "./Derive/BridgeOf.js";
+
+export { default as WorkbenchCapabilityOf } from "./Derive/WorkbenchCapabilityOf.js";

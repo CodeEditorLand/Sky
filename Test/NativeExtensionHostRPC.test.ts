@@ -250,7 +250,9 @@ describe("native extension-host RPC accessor", () => {
 			'await import("../InstallLanguageFeatures.js")',
 		);
 
-		const LanguageFeatures = Read("InstallLanguageFeatures.ts");
+		const LanguageFeatures = Read(
+			"InstallLanguageFeatures/Function/InstallLanguageFeatures.ts",
+		);
 
 		expect(LanguageFeatures).toContain(
 			"SkyLanguageFeaturesAdapter.NativeExtensionHostOwns();",

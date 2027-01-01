@@ -16,8 +16,9 @@
  * - `authored policy stays an overlay`: every policy channel, provider key and
  *   payload path is present in the generated module; every provider's
  *   `UpstreamRegister` exists in the facts and matches the hand-authored
- *   implementation keys in `InstallLanguageFeatures.ts` (the `Providers` list is
- *   derived from generated `ProviderRows`).
+ *   implementation keys in
+ *   `InstallLanguageFeatures/Value/ProviderImplementations.ts` (the `Providers`
+ *   list is derived from generated `ProviderRows`).
  * - `generated decoders, handle map and guards behave`: runtime checks of
  *   `SkyDiagnosticsAdapter`, `SkyBridgeHandleMap`,
  *   `DecodeBridgeEnvelope` and `DecodeSkyProviderHandle`.
@@ -73,6 +74,30 @@ const LandRoot = path.resolve(SkyRoot, "..", "..");
 
 const Read = (...Parts: string[]): string =>
 	fs.readFileSync(path.join(LandRoot, ...Parts), "utf8");
+
+/** Concatenated source of the decomposed `InstallLanguageFeatures` leaves. */
+const ReadLanguageFeatures = (): string => {
+	const Directory = path.join(
+		LandRoot,
+		"Element",
+		"Sky",
+		"Source",
+		"Function",
+		"Sky",
+		"Bridge",
+		"InstallLanguageFeatures",
+	);
+	const ReadTree = (Current: string): string =>
+		fs
+			.readdirSync(Current, { withFileTypes: true })
+			.map((Entry) =>
+				Entry.isDirectory()
+					? ReadTree(path.join(Current, Entry.name))
+					: fs.readFileSync(path.join(Current, Entry.name), "utf8"),
+			)
+			.join("\n");
+	return ReadTree(Directory);
+};
 
 const Policy = JSON.parse(
 	Read(
@@ -301,7 +326,7 @@ describe("Sky bridge adapter generation", () => {
 			expect(Row!.Origin).toBe(ProtocolRow.Origin);
 		}
 
-		const Installer = Read(
+		const ProviderTable = Read(
 			"Element",
 
 			"Sky",
@@ -314,19 +339,15 @@ describe("Sky bridge adapter generation", () => {
 
 			"Bridge",
 
-			"InstallLanguageFeatures.ts",
+			"InstallLanguageFeatures",
+
+			"Value",
+
+			"ProviderImplementations.ts",
 		);
 
 		const HandKeys = [
-			...Installer.slice(
-				Installer.indexOf("const ProviderImplementations: Array<"),
-
-				Installer.indexOf(
-					"\t];",
-
-					Installer.indexOf("const ProviderImplementations: Array<"),
-				),
-			).matchAll(/^\t\t\t"([A-Za-z]+)",?$/gm),
+			...ProviderTable.matchAll(/^\t\["([A-Za-z]+)",/gm),
 		].map((Match) => Match[1]);
 
 		const HandRows = SkyLanguageFeaturesAdapter.ProviderRows.filter(
@@ -629,21 +650,7 @@ describe("Sky bridge adapter generation", () => {
 
 		expect(Diagnostics).not.toContain("SkyEvent");
 
-		const LanguageFeatures = Read(
-			"Element",
-
-			"Sky",
-
-			"Source",
-
-			"Function",
-
-			"Sky",
-
-			"Bridge",
-
-			"InstallLanguageFeatures.ts",
-		);
+		const LanguageFeatures = ReadLanguageFeatures();
 
 		expect(LanguageFeatures).toContain(
 			"SkyLanguageFeaturesAdapter.ProviderRows",
@@ -910,7 +917,10 @@ describe("Sky bridge adapter generation", () => {
 			["InstallEditorAndOutput.ts", "EditorAndOutput"],
 			["InstallEditorOperations.ts", "EditorOperations"],
 			["InstallInlineCompletions.ts", "LanguageFeatures"],
-			["InstallLanguageFeatures.ts", "LanguageFeatures"],
+			[
+				"InstallLanguageFeatures/Function/InstallLanguageFeatures.ts",
+				"LanguageFeatures",
+			],
 			["InstallProgressTerminalWorkSpace.ts", "Terminal"],
 			["InstallSimpleRelays.ts", "Dialogs"],
 			["InstallTasksAndDecorations.ts", "Decorations"],

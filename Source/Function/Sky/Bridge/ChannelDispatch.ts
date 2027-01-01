@@ -21,7 +21,10 @@
  *   `SkyEvent` variant to derive a dispatch row from.
  */
 
-import { SurfaceDescriptorRows } from "@codeeditorland/wind/Target/Transport/Generated/SurfaceDescriptor.js";
+import {
+	SurfaceDescriptorRows,
+	type SurfaceDescriptor,
+} from "@codeeditorland/wind/Target/Transport/Generated/SurfaceDescriptor.js";
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
@@ -33,7 +36,7 @@ const SkyEventWires: ReadonlySet<string> = new Set(
 );
 
 /** Every generated SkyEvent descriptor row keyed by its channel wire. */
-export const SkyChannelDispatchRows = new Map(
+export const SkyChannelDispatchRows = new Map<string, SurfaceDescriptor>(
 	SurfaceDescriptorRows.filter(
 		(Row) => Row.Body.Family === "SkyEvent" && Row.Body.Shape === "SkyEvent",
 	).map((Row) => [Row.Body.Member, Row] as const),

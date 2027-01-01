@@ -101,6 +101,8 @@ const DescriptorBridgeSource = fs.readFileSync(
 
 describe("Sky bridge channel ownership and wiring", () => {
 	it("derives every sky:// channel and reply decision from generated SurfaceDescriptor rows", () => {
+		expect(DescriptorBridgeSource).toContain("type SurfaceDescriptor");
+
 		expect(DescriptorBridgeSource).toContain("SurfaceDescriptorRows");
 
 		expect(DescriptorBridgeSource).toContain("SkyEventRows");

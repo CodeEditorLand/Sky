@@ -5,11 +5,13 @@
  *
  * ## Contract
  *
- * - Consumes `SurfaceDescriptorRows` from the Maintain-generated
- *   `Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts` projection.
+ * - Consumes the Maintain-generated
+ *   `Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts` Notice
+ *   projection: canonical `SurfaceDescriptor` rows (`Container<SurfaceKind>`
+ *   carrying `NoticeID` + `Body`, exported as `SurfaceDescriptorRows`).
  * - `SkyEventRows` are the `Kind=Effect`, `Pattern=Event`, `Shape=SkyEvent`
  *   rows; their `Member` is the `sky://` wire.
- * - `MainThreadRows` are the `Kind=MainThreadProtocol`,
+ * - `MainThreadDescriptorRows` are the `Kind=MainThreadProtocol`,
  *   `Family=MainThreadProtocol` rows; `Owner`, `ReplyPolicy`, `EffectPolicy`,
  *   `Guard` and `Codec` carry the ownership policy.
  * - `CreateDescriptorBridge()` owns one install pass: `Register` records a
@@ -27,11 +29,11 @@
 
 import {
 	SurfaceDescriptorRows,
-	type SurfaceDescriptorRow,
+	type SurfaceDescriptor,
 } from "@codeeditorland/wind/Target/Transport/Generated/SurfaceDescriptor.js";
 
 /** Sky event descriptor rows (Shape=SkyEvent, Kind=Effect, Pattern=Event). */
-export const SkyEventRows: readonly SurfaceDescriptorRow[] =
+export const SkyEventRows: readonly SurfaceDescriptor[] =
 	SurfaceDescriptorRows.filter(
 		(Row) =>
 			Row.Body.Kind === "Effect" &&
@@ -41,18 +43,18 @@ export const SkyEventRows: readonly SurfaceDescriptorRow[] =
 	);
 
 /** Descriptor rows for the derived MainThread protocol members. */
-export const MainThreadDescriptorRows: readonly SurfaceDescriptorRow[] =
+export const MainThreadDescriptorRows: readonly SurfaceDescriptor[] =
 	SurfaceDescriptorRows.filter(
 		(Row) =>
 			Row.Body.Kind === "MainThreadProtocol" &&
 			Row.Body.Family === "MainThreadProtocol",
 	);
 
-const SkyEventByChannel = new Map<string, SurfaceDescriptorRow>();
+const SkyEventByChannel = new Map<string, SurfaceDescriptor>();
 
 for (const Row of SkyEventRows) SkyEventByChannel.set(Row.Body.Member, Row);
 
-const MainThreadByKey = new Map<string, SurfaceDescriptorRow>();
+const MainThreadByKey = new Map<string, SurfaceDescriptor>();
 
 for (const Row of MainThreadDescriptorRows) {
 	MainThreadByKey.set(`${Row.Body.Shape}/${Row.Body.Member}`, Row);
@@ -61,7 +63,7 @@ for (const Row of MainThreadDescriptorRows) {
 /** The descriptor row for one sky:// wire, when generated. */
 export const DescriptorForChannel = (
 	Channel: string,
-): SurfaceDescriptorRow | undefined => SkyEventByChannel.get(Channel);
+): SurfaceDescriptor | undefined => SkyEventByChannel.get(Channel);
 
 /** Validates and returns one sky:// wire that must have a generated descriptor row. */
 export const DescriptorChannel = (Channel: string): string => {

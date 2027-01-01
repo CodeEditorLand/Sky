@@ -3,7 +3,7 @@
 [`Sky`][Sky] 🌌 is the browser-side UI shell and bridge Element of CodeEditorLand.
 It composes the editor webview pages with Astro, renders the workbench from the
 compiled tree provided by [`Rest`][Rest] ⛱️, and routes `sky://` events from
-[`Wind`][Wind] 🍃 and [Mountain][Mountain] ⛰️ to the workbench.
+[`Wind`][Wind] 🍃 and [`Mountain`][Mountain] ⛰️ to the workbench.
 
 Refer to [Architecture.md][Architecture] for the layer map and
 [DeepDive.md][DeepDive] for module-level details.
@@ -36,7 +36,7 @@ Refer to [Architecture.md][Architecture] for the layer map and
   `sky://` channels (`SkyChannelCount`).
 - **Route-selected host.**
   `Source/Function/Sky/Bridge/Function/SelectRendererBridge.ts` selects
-  `TauriBridge`, `gRPCBridge` ([Vine][Vine] 🌿 gRPC) or `BrowserBridge` from
+  `TauriBridge`, `gRPCBridge` ([`Vine`][Vine] 🌿 gRPC) or `BrowserBridge` from
   [`Wind`][Wind] 🍃's route transport; `InstallHost()` installs the host seam as
   `globalThis.__LAND_HOST__`.
 - **[`Rest`][Rest] ⛱️ owns the compiled tree.** [`Sky`][Sky] 🌌 loads the workbench
@@ -48,7 +48,7 @@ Refer to [Architecture.md][Architecture] for the layer map and
   `Source/Workbench/Electron/OTelBridge.ts` only in development.
 - **Build scripts.** [`Sky`][Sky] 🌌 keeps `Source/Run.sh` (dev server) and
   `Source/prepublishOnly.sh` (`Maintain Pages --Variant`);
-  [Maintain][Maintain] 💪🏻 owns the build/update/format CLI.
+  [`Maintain`][Maintain] 💪🏻 owns the build/update/format CLI.
 
 ## Source map 🗺️
 
@@ -74,16 +74,16 @@ Refer to [Architecture.md][Architecture] for the layer map and
 - [`Rest`][Rest] ⛱️ owns the compiled VS Code tree and the workbench bundle
   manifest; [`Sky`][Sky] 🌌 copies only the manifest-declared files in manifest
   mode.
-- [Mountain][Mountain] ⛰️ owns the native host, lifecycle phases and `sky://`
+- [`Mountain`][Mountain] ⛰️ owns the native host, lifecycle phases and `sky://`
   event emission; [`Sky`][Sky] 🌌's bridge translates events into workbench
   actions.
 - [`Cocoon`][Cocoon] 🦋 is the single-process Node extension host; [`Sky`][Sky] 🌌
-  reaches it through [Mountain][Mountain] ⛰️'s relay over [Vine][Vine] 🌿 gRPC
+  reaches it through [`Mountain`][Mountain] ⛰️'s relay over [`Vine`][Vine] 🌿 gRPC
   (loopback, token-authenticated, optionally TLS).
-- [Worker][Worker] 🍩 owns the service worker; [`Sky`][Sky] 🌌 loads the Worker's
+- [`Worker`][Worker] 🍩 owns the service worker; [`Sky`][Sky] 🌌 loads the Worker's
   CSS loader, Trusted Types policy and registration scripts in that order.
 - `Source/Function/Generated/SkyChannels.ts` is generated from
-  [Mountain][Mountain] ⛰️ emit sites and is excluded from CI for now.
+  [`Mountain`][Mountain] ⛰️ emit sites and is excluded from CI for now.
 
 ## Documentation 📖
 

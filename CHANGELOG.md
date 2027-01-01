@@ -15,9 +15,9 @@ listeners.
 ### Added
 
 - **`sky:replay-events` invoke at the end of `InstallSkyBridge`**. The renderer
-  asks [Mountain][Mountain] ⛰️ to drain tree-view registrations, SCM providers,
+  asks [`Mountain`][Mountain] ⛰️ to drain tree-view registrations, SCM providers,
   extension-registered commands, and per-terminal output-buffer state into our
-  newly-installed listeners, so events [Mountain][Mountain] ⛰️ emitted during
+  newly-installed listeners, so events [`Mountain`][Mountain] ⛰️ emitted during
   the ~600 ms [`Cocoon`][Cocoon] 🦋 activation cascade still reach the workbench.
 - **Channel-event bridge** in our Tauri IPC proxy. We taught
   `TauriChannel.listen` how to translate `<channel>.<event>` subscriptions into

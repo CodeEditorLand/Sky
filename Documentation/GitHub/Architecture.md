@@ -133,7 +133,7 @@ astro.config.ts                    Astro/Vite build config
 | `Source/Shell/RouteShell/Selection/Active.ts` | Resolves `Variant`, then `LandRoute`, then profile flags, else `Browser`                              |
 | `Source/Function/CSP.ts`                      | Re-exports the single CSP table, builder and prebuilt policy                                          |
 | `Source/Function/Sky/Bridge.ts`               | Installs `sky://` listeners and exposes the route-selected renderer bridge                            |
-| `Source/Function/Generated/SkyChannels.ts`    | Generated mirror of every [Mountain][Mountain] ⛰️ `sky://` emit site (185 channels)                   |
+| `Source/Function/Generated/SkyChannels.ts`    | Generated mirror of every [`Mountain`][Mountain] ⛰️ `sky://` emit site (185 channels)                   |
 | `Source/Function/RestBundle.ts`               | Build-time reader and verifier for the `land.rest.bundle.v1` manifest                                 |
 | `Source/Function/Polyfill/Host.ts`            | Host invoke accessor (`__LAND_HOST__`, falling back to Tauri)                                         |
 | `Source/Function/Polyfill/Tauri.ts`           | Tauri invoke accessors and `MountainIPCInvoke` helpers                                                |
@@ -152,7 +152,7 @@ astro.config.ts                    Astro/Vite build config
 | Variant                   | Page                  | [`Wind`][Wind] 🍃 route | Notes                                                                      |
 | ------------------------- | --------------------- | ----------------------- | -------------------------------------------------------------------------- |
 | `Browser`                 | /Browser              | `R1`                    | Browser workbench                                                          |
-| `BrowserProxy`            | /BrowserProxy         | `R8`                    | Browser workbench with [Mountain][Mountain] ⛰️ services proxy              |
+| `BrowserProxy`            | /BrowserProxy         | `R8`                    | Browser workbench with [`Mountain`][Mountain] ⛰️ services proxy              |
 | `Electron`                | /Electron             | `R7`                    | Electron workbench with polyfills                                          |
 | [`Mountain`][Mountain] ⛰️ | /Mountain             | `R3`                    | Tauri workbench                                                            |
 | `Node`                    | /Node                 | `R33`                   | Node-served workbench template                                             |
@@ -179,7 +179,7 @@ the Tauri isolation hook.
 - `Source/Workbench/Default.astro` is the base entry;
   `Source/Workbench/Browser.astro`, `Source/Workbench/Mountain.astro` and
   `Source/Workbench/Electron/Layout.astro` are the browser,
-  [Mountain][Mountain] ⛰️ and Electron compositions;
+  [`Mountain`][Mountain] ⛰️ and Electron compositions;
   `Source/Workbench/BrowserProxy/Layout.astro` is the services-proxy
   composition.
 - `Source/Workbench/Manifest.astro` loads the prebuilt [`Rest`][Rest] ⛱️ workbench
@@ -214,7 +214,7 @@ in `localStorage`.
   `SkyBridgeAdapters` `InstallerOrder`. A channel has one owner, and duplicate
   registrations are reported and skipped.
 - `Source/Function/Generated/SkyChannels.ts` mirrors every
-  [Mountain][Mountain] ⛰️ `sky://` emit site (185 channels; excluded from CI for
+  [`Mountain`][Mountain] ⛰️ `sky://` emit site (185 channels; excluded from CI for
   now).
 - `RendererBridge` is selected from [`Wind`][Wind] 🍃's route transport:
   `TauriBridge` by default, `gRPCBridge` for `VinegRPC`/`VinegRPCWeb` routes,
@@ -222,11 +222,11 @@ in `localStorage`.
   installs the selected host once as `globalThis.__LAND_HOST__` and
   `globalThis.__LAND_HOST_INVOKE__` before workbench boot.
 - The gRPC bridge reads the renderer endpoint, token and shell injected by
-  [Mountain][Mountain] ⛰️'s `WindowBuild` (`window.__LAND_GRPC_ENDPOINT__`,
+  [`Mountain`][Mountain] ⛰️'s `WindowBuild` (`window.__LAND_GRPC_ENDPOINT__`,
   `window.__LAND_GRPC_TOKEN__`, `window.__LAND_GRPC_SHELL__`); the token never
-  comes from the page URL. [Vine][Vine] 🌿 gRPC is loopback-only,
+  comes from the page URL. [`Vine`][Vine] 🌿 gRPC is loopback-only,
   token-authenticated and optionally TLS-wrapped.
-- Every [Mountain][Mountain] ⛰️ call from the bridge carries a correlation id
+- Every [`Mountain`][Mountain] ⛰️ call from the bridge carries a correlation id
   through `CorrelateInvoke`.
 
 Installer groups: boot marks, commands, comments, dead-channel listeners, debug,
@@ -237,9 +237,9 @@ webviews including the serializer channels.
 
 > [!NOTE]
 >
-> [Mountain][Mountain] ⛰️ relays [`Cocoon`][Cocoon] 🦋 communication.
-> [`Sky`][Sky] 🌌 emits a `sky://` Tauri event; [Mountain][Mountain] ⛰️ forwards
-> it to the single-process [`Cocoon`][Cocoon] 🦋 host over [Vine][Vine] 🌿 gRPC.
+> [`Mountain`][Mountain] ⛰️ relays [`Cocoon`][Cocoon] 🦋 communication.
+> [`Sky`][Sky] 🌌 emits a `sky://` Tauri event; [`Mountain`][Mountain] ⛰️ forwards
+> it to the single-process [`Cocoon`][Cocoon] 🦋 host over [`Vine`][Vine] 🌿 gRPC.
 
 ---
 
@@ -290,7 +290,7 @@ copies it.
   `.exe` suffix, with `MaintainBinary` overriding) and invokes
   `Maintain Pages --Variant "${Variant:-}"`.
 - `Source/Run.sh` and `Source/prepublishOnly.sh` are [`Sky`][Sky] 🌌's own
-  scripts; [Maintain][Maintain] 💪🏻 owns the build/update/format CLI.
+  scripts; [`Maintain`][Maintain] 💪🏻 owns the build/update/format CLI.
 - `astro.config.ts` builds to `Target` as a static site on port 9999, resolves
   the `Variant`/`Pack`/`LandRoute` inputs, and switches to manifest mode when
   `LAND_REST_BUNDLE_MANIFEST` is set.

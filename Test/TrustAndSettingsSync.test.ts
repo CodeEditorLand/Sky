@@ -34,9 +34,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import WorkbenchCapabilityOf from "../Source/Shell/RouteShell/Derive/WorkbenchCapabilityOf.js";
-
-import Variants from "../Source/Shell/RouteShell/Value/Variants.js";
+import { Variants, WorkbenchCapabilityOf } from "../Source/Shell/RouteShell.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 

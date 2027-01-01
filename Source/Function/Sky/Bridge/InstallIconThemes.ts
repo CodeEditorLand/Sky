@@ -279,6 +279,7 @@ export default async (Dependencies: {
 				const Theme =
 					ReadCelService<any>(
 						CelServiceKey.WorkbenchTheme,
+
 						Services,
 					) ?? ReadCelService<any>(CelServiceKey.Theme, Services);
 

@@ -317,6 +317,7 @@ describe("Sky command bridge behavior", () => {
 
 		expect(ResolveUIRequest).toHaveBeenCalledWith(
 			"req-policy-refused",
+
 			null,
 		);
 	});

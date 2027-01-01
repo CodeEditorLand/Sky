@@ -469,6 +469,7 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 					try {
 						const Resolver = ReadCelService<any>(
 							CelServiceKey.ConfigurationResolver,
+
 							Services,
 						);
 
@@ -516,6 +517,7 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 		try {
 			const Resolver = ReadCelService<any>(
 				CelServiceKey.ConfigurationResolver,
+
 				Services,
 			);
 
@@ -1150,6 +1152,7 @@ const ResolveProblemMatcherRegistry = async (
 	try {
 		const Exposed = ReadCelService<any>(
 			CelServiceKey.ProblemMatcherRegistry,
+
 			Services,
 		);
 
@@ -1274,6 +1277,7 @@ const ReleaseProblemMatcherReady = (
 	try {
 		const Exposed = ReadCelService<any>(
 			CelServiceKey.ProblemMatcherRegistry,
+
 			Services,
 		);
 

@@ -686,6 +686,7 @@ const Relays: Array<readonly [string, Handler]> = [
 
 	[
 		DescriptorChannel("sky://lifecycle/willShutdown"),
+
 		SimpleRelay("cel:lifecycle:willShutdown"),
 	],
 

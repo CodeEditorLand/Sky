@@ -45,7 +45,9 @@ const CreateDeferredProgressService = () => {
 	const WithProgress = vi.fn(
 		(
 			_Options: unknown,
+
 			TaskFunction: TaskFunction,
+
 			CancelFn?: () => void,
 		) => {
 			Task = TaskFunction;

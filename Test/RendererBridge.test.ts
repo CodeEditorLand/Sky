@@ -227,6 +227,7 @@ describe("Sky RendererBridge", () => {
 
 		Host.Invoke = (async (
 			Command: string,
+
 			Args?: Record<string, unknown>,
 		) => {
 			const Method = String(Args?.method ?? "");

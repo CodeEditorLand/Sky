@@ -1,9 +1,10 @@
 # [`Sky`][Sky] 🌌 - UI Shell and Bridge Element
 
-[`Sky`][Sky] 🌌 is the browser-side UI shell and bridge Element of CodeEditorLand.
-It composes the editor webview pages with Astro, renders the workbench from the
-compiled tree provided by [`Rest`][Rest] ⛱️, and routes `sky://` events from
-[`Wind`][Wind] 🍃 and [`Mountain`][Mountain] ⛰️ to the workbench.
+[`Sky`][Sky] 🌌 is the browser-side UI shell and bridge Element of
+CodeEditorLand. It composes the editor webview pages with Astro, renders the
+workbench from the compiled tree provided by [`Rest`][Rest] ⛱️, and routes
+`sky://` events from [`Wind`][Wind] 🍃 and [`Mountain`][Mountain] ⛰️ to the
+workbench.
 
 Refer to [Architecture.md][Architecture] for the layer map and
 [DeepDive.md][DeepDive] for module-level details.
@@ -39,10 +40,10 @@ Refer to [Architecture.md][Architecture] for the layer map and
   `TauriBridge`, `gRPCBridge` ([`Vine`][Vine] 🌿 gRPC) or `BrowserBridge` from
   [`Wind`][Wind] 🍃's route transport; `InstallHost()` installs the host seam as
   `globalThis.__LAND_HOST__`.
-- **[`Rest`][Rest] ⛱️ owns the compiled tree.** [`Sky`][Sky] 🌌 loads the workbench
-  from [`Rest`][Rest] ⛱️'s package; with `LAND_REST_BUNDLE_MANIFEST` set,
-  `Source/Workbench/Manifest.astro` loads the prebuilt `land.rest.bundle.v1`
-  bundle.
+- **[`Rest`][Rest] ⛱️ owns the compiled tree.** [`Sky`][Sky] 🌌 loads the
+  workbench from [`Rest`][Rest] ⛱️'s package; with `LAND_REST_BUNDLE_MANIFEST`
+  set, `Source/Workbench/Manifest.astro` loads the prebuilt
+  `land.rest.bundle.v1` bundle.
 - **Telemetry.** OTLP only, development-opt-in;
   `Source/Workbench/TelemetryBridge.astro` loads
   `Source/Workbench/Electron/OTelBridge.ts` only in development.
@@ -77,11 +78,12 @@ Refer to [Architecture.md][Architecture] for the layer map and
 - [`Mountain`][Mountain] ⛰️ owns the native host, lifecycle phases and `sky://`
   event emission; [`Sky`][Sky] 🌌's bridge translates events into workbench
   actions.
-- [`Cocoon`][Cocoon] 🦋 is the single-process Node extension host; [`Sky`][Sky] 🌌
-  reaches it through [`Mountain`][Mountain] ⛰️'s relay over [`Vine`][Vine] 🌿 gRPC
-  (loopback, token-authenticated, optionally TLS).
-- [`Worker`][Worker] 🍩 owns the service worker; [`Sky`][Sky] 🌌 loads the Worker's
-  CSS loader, Trusted Types policy and registration scripts in that order.
+- [`Cocoon`][Cocoon] 🦋 is the single-process Node extension host;
+  [`Sky`][Sky] 🌌 reaches it through [`Mountain`][Mountain] ⛰️'s relay over
+  [`Vine`][Vine] 🌿 gRPC (loopback, token-authenticated, optionally TLS).
+- [`Worker`][Worker] 🍩 owns the service worker; [`Sky`][Sky] 🌌 loads the
+  Worker's CSS loader, Trusted Types policy and registration scripts in that
+  order.
 - `Source/Function/Generated/SkyChannels.ts` is generated from
   [`Mountain`][Mountain] ⛰️ emit sites and is excluded from CI for now.
 

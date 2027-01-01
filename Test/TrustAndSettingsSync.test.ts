@@ -66,6 +66,7 @@ describe("Sky workbench trust and Settings Sync capability", () => {
 		const Store = Product["configurationSync.store"] as
 			| {
 					url?: string;
+
 					authenticationProviders?: Record<string, unknown>;
 			  }
 			| null

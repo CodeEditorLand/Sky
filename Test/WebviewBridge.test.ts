@@ -400,7 +400,9 @@ const InstallCustomEditorHarness = async (
 
 	Options?: {
 		BackupID?: string;
+
 		BackupReply?: string;
+
 		WorkingCopy?: boolean;
 	},
 ) => {

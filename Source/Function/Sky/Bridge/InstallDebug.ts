@@ -418,6 +418,7 @@ export default async (Dependencies: {
 
 			const DebugService = ReadCelService<any>(
 				CelServiceKey.Debug,
+
 				Services,
 			);
 
@@ -567,6 +568,7 @@ export default async (Dependencies: {
 
 			const DebugService = ReadCelService<any>(
 				CelServiceKey.Debug,
+
 				Services,
 			);
 
@@ -764,6 +766,7 @@ export default async (Dependencies: {
 		const ViewModel = (
 			ReadCelService<any>(
 				CelServiceKey.Debug,
+
 				GetServices(),
 			) satisfies any
 		)?.getViewModel?.();

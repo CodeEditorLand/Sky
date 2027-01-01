@@ -577,6 +577,7 @@ export default async (Dependencies: {
 	const TryRegisterProvider = (): boolean => {
 		const LanguageFeatures = ReadCelService<any>(
 			CelServiceKey.LanguageFeatures,
+
 			GetServices(),
 		);
 
@@ -654,10 +655,12 @@ export default async (Dependencies: {
 		const Service =
 			ReadCelService<any>(
 				CelServiceKey.InlineCompletionsUnification,
+
 				GetServices(),
 			) ??
 			ReadCelService<any>(
 				CelServiceKey.InlineCompletionsUnificationService,
+
 				GetServices(),
 			);
 

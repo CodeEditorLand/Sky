@@ -9,16 +9,17 @@ voice, version by version. Format adapted from
 
 We brought the [`Sky`][Sky] 🌌 bundle to parity with the bundled-electron
 workbench profile and added the bridge calls that close the event-race window
-between [`Cocoon`][Cocoon] 🦋's extension activation cascade and our renderer-side
-listeners.
+between [`Cocoon`][Cocoon] 🦋's extension activation cascade and our
+renderer-side listeners.
 
 ### Added
 
 - **`sky:replay-events` invoke at the end of `InstallSkyBridge`**. The renderer
-  asks [`Mountain`][Mountain] ⛰️ to drain tree-view registrations, SCM providers,
-  extension-registered commands, and per-terminal output-buffer state into our
-  newly-installed listeners, so events [`Mountain`][Mountain] ⛰️ emitted during
-  the ~600 ms [`Cocoon`][Cocoon] 🦋 activation cascade still reach the workbench.
+  asks [`Mountain`][Mountain] ⛰️ to drain tree-view registrations, SCM
+  providers, extension-registered commands, and per-terminal output-buffer state
+  into our newly-installed listeners, so events [`Mountain`][Mountain] ⛰️
+  emitted during the ~600 ms [`Cocoon`][Cocoon] 🦋 activation cascade still
+  reach the workbench.
 - **Channel-event bridge** in our Tauri IPC proxy. We taught
   `TauriChannel.listen` how to translate `<channel>.<event>` subscriptions into
   real `sky://` Tauri event listeners with payload-shape remappers. Without

@@ -1,9 +1,9 @@
 # [`Sky`][Sky] 🌌 - Deep Dive
 
-[`Sky`][Sky] 🌌 is the UI shell and bridge layer of the Land ecosystem. It renders
-the editor interface inside the Tauri webview with Astro, consumes
-[`Wind`][Wind] 🍃's services and route catalog, loads [`Rest`][Rest] ⛱️'s compiled
-workbench tree, and routes `sky://` events through `SkyBridge`.
+[`Sky`][Sky] 🌌 is the UI shell and bridge layer of the Land ecosystem. It
+renders the editor interface inside the Tauri webview with Astro, consumes
+[`Wind`][Wind] 🍃's services and route catalog, loads [`Rest`][Rest] ⛱️'s
+compiled workbench tree, and routes `sky://` events through `SkyBridge`.
 
 ---
 
@@ -103,7 +103,7 @@ graph TB
 | `Source/Shell/Mountain/WebviewHost.astro`                                                                        | Tauri webview-host shell                                                                        |
 | `Source/Workbench/Browser.astro`                                                                                 | Browser workbench component                                                                     |
 | `Source/Workbench/Default.astro`                                                                                 | Base workbench entry                                                                            |
-| `Source/Workbench/Mountain.astro`                                                                                | [`Mountain`][Mountain] ⛰️ workbench component                                                     |
+| `Source/Workbench/Mountain.astro`                                                                                | [`Mountain`][Mountain] ⛰️ workbench component                                                   |
 | `Source/Workbench/Manifest.astro`                                                                                | Manifest-mode workbench shell                                                                   |
 | `Source/Workbench/NLS.astro`                                                                                     | NLS preload                                                                                     |
 | `Source/Workbench/TelemetryBridge.astro`                                                                         | Development-only OTLP loader                                                                    |
@@ -111,7 +111,7 @@ graph TB
 | `Source/Workbench/Boot.ts`                                                                                       | Shared boot helpers for the workbench layouts                                                   |
 | `Source/Workbench/BrowserProxy/Layout.astro`                                                                     | Proxy layout                                                                                    |
 | `Source/Workbench/BrowserProxy/Workbench.ts`                                                                     | Proxy workbench bootstrap                                                                       |
-| `Source/Workbench/BrowserProxy/Services/Proxy.ts`                                                                | [`Mountain`][Mountain] ⛰️ services proxy                                                          |
+| `Source/Workbench/BrowserProxy/Services/Proxy.ts`                                                                | [`Mountain`][Mountain] ⛰️ services proxy                                                        |
 | `Source/Workbench/Electron/Layout.astro`                                                                         | Electron layout                                                                                 |
 | `Source/Workbench/Electron/Bootstrap.ts`                                                                         | Electron startup bootstrap                                                                      |
 | `Source/Workbench/Electron/Workbench.ts`                                                                         | Electron workbench loader                                                                       |
@@ -141,8 +141,9 @@ in `localStorage`.
 The bridge has one owner per channel: a channel already registered in an install
 pass is reported and skipped. Each handler is wrapped in a try/catch and
 reported to [`Mountain`][Mountain] ⛰️ on failure, and
-`Source/Function/Generated/SkyChannels.ts` mirrors every [`Mountain`][Mountain] ⛰️
-`sky://` emit site (185 channels; excluded from CI for now).
+`Source/Function/Generated/SkyChannels.ts` mirrors every
+[`Mountain`][Mountain] ⛰️ `sky://` emit site (185 channels; excluded from CI for
+now).
 
 `RendererBridge` is selected from [`Wind`][Wind] 🍃's route transport:
 `TauriBridge` by default, `gRPCBridge` for `VinegRPC`/`VinegRPCWeb` routes, and
@@ -157,9 +158,9 @@ token-authenticated and optionally TLS-wrapped. Every [`Mountain`][Mountain] �
 call from the bridge carries a correlation id through `CorrelateInvoke`.
 
 > [`Mountain`][Mountain] ⛰️ relays [Cocoon][Cocoon] 🦋 communication.
-> [`Sky`][Sky] 🌌 emits a `sky://` Tauri event; [`Mountain`][Mountain] ⛰️ forwards
-> it to [Cocoon][Cocoon] 🦋 over [`Vine`][Vine] 🌿 gRPC. [Cocoon][Cocoon] 🦋 hosts
-> the vanilla VS Code extension host in one process.
+> [`Sky`][Sky] 🌌 emits a `sky://` Tauri event; [`Mountain`][Mountain] ⛰️
+> forwards it to [Cocoon][Cocoon] 🦋 over [`Vine`][Vine] 🌿 gRPC.
+> [Cocoon][Cocoon] 🦋 hosts the vanilla VS Code extension host in one process.
 
 ### Bridge Modules
 
@@ -172,12 +173,12 @@ call from the bridge carries a correlation id through `CorrelateInvoke`.
 | `Source/Function/Sky/Bridge/InstallDebug.ts`                     | Relays debug and custom-editor channels to `cel:*` DOM events and wires breakpoints to `IDebugService`                                                                                                                                                                                      |
 | `Source/Function/Sky/Bridge/InstallDiagnostics.ts`               | Translates `sky://diagnostics/changed` payloads into `IMarkerService.changeOne` calls                                                                                                                                                                                                       |
 | `Source/Function/Sky/Bridge/InstallEditorAndOutput.ts`           | Bridges editor, workspace, window and output channels to workbench commands and output channels                                                                                                                                                                                             |
-| `Source/Function/Sky/Bridge/InstallEditorOperations.ts`          | Bridges editor decorations, edits, reveals and editor-state events to [`Mountain`][Mountain] ⛰️ IPC; paints editor insets through the exposed `IWebviewService`                                                                                                                               |
+| `Source/Function/Sky/Bridge/InstallEditorOperations.ts`          | Bridges editor decorations, edits, reveals and editor-state events to [`Mountain`][Mountain] ⛰️ IPC; paints editor insets through the exposed `IWebviewService`                                                                                                                             |
 | `Source/Function/Sky/Bridge/InstallFanOut.ts`                    | Generic fan-out for `sky://*` channels that map to a `cel:<prefix>:<action>` DOM `CustomEvent`                                                                                                                                                                                              |
-| `Source/Function/Sky/Bridge/InstallInlineCompletions.ts`         | Registers the Monaco inline-completions provider that forwards ghost-text requests and their lifecycle to [`Mountain`][Mountain] ⛰️                                                                                                                                                           |
+| `Source/Function/Sky/Bridge/InstallInlineCompletions.ts`         | Registers the Monaco inline-completions provider that forwards ghost-text requests and their lifecycle to [`Mountain`][Mountain] ⛰️                                                                                                                                                         |
 | `Source/Function/Sky/Bridge/InstallIconThemes.ts`                | Registers the shipped file/product icon theme contributions from the on-disk built-in extensions root when the extension registry contributed none                                                                                                                                          |
-| `Source/Function/Sky/Bridge/InstallLanguageFeatures.ts`          | Registers Monaco language-feature providers that forward `language:provide*` and `language:prepare*` requests to [`Mountain`][Mountain] ⛰️ IPC                                                                                                                                                |
-| `Source/Function/Sky/Bridge/InstallNotebooks.ts`                 | Notebook lifecycle and kernel channels: opens/closes notebooks, mirrors cell status and editor properties, forwards save/kernel/output requests to [`Mountain`][Mountain] ⛰️ and [Cocoon][Cocoon] 🦋                                                                                          |
+| `Source/Function/Sky/Bridge/InstallLanguageFeatures.ts`          | Registers Monaco language-feature providers that forward `language:provide*` and `language:prepare*` requests to [`Mountain`][Mountain] ⛰️ IPC                                                                                                                                              |
+| `Source/Function/Sky/Bridge/InstallNotebooks.ts`                 | Notebook lifecycle and kernel channels: opens/closes notebooks, mirrors cell status and editor properties, forwards save/kernel/output requests to [`Mountain`][Mountain] ⛰️ and [Cocoon][Cocoon] 🦋                                                                                        |
 | `Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts` | `sky://progress/*`, `sky://terminal/*` and `sky://workspace/*` handlers                                                                                                                                                                                                                     |
 | `Source/Function/Sky/Bridge/InstallSimpleRelays.ts`              | One-line DOM relays for the long tail of Mountain-to-Sky channels, including notification, language configuration and file-dialog handling                                                                                                                                                  |
 | `Source/Function/Sky/Bridge/InstallStatusbar.ts`                 | Routes the five `sky://statusbar/*` channels into the workbench `IStatusbarService`                                                                                                                                                                                                         |
@@ -350,13 +351,13 @@ true.
 
 ## Integration Points 🔌
 
-| Connecting Element          | Direction                   | Mechanism                   | Description                                                                                   |
-| :-------------------------- | :-------------------------- | :-------------------------- | :-------------------------------------------------------------------------------------------- |
-| [**Wind**][Wind] 🍃         | Inbound                     | Direct import               | [`Sky`][Sky] 🌌 consumes [`Wind`][Wind]'s route catalog, transport selection and route services |
-| [**Mountain**][Mountain] ⛰️ | Bidirectional               | Tauri IPC/events or gRPC    | Commands via `MountainIPCInvoke`; updates as `sky://` events; gRPC on `VinegRPC` routes       |
-| [**Rest**][Rest] ⛱️         | Inbound                     | Compiled package + manifest | Workbench tree loaded from `@codeeditorland/rest`; manifest mode uses `land.rest.bundle.v1`   |
-| [**Cocoon**][Cocoon] 🦋     | Via [`Mountain`][Mountain] ⛰️ | [`Vine`][Vine] 🌿 gRPC relay  | Single-process Node extension host                                                            |
-| [**Worker**][Worker] 🍩     | Inbound                     | Web Worker API              | Service worker scripts from `@codeeditorland/worker`                                          |
+| Connecting Element          | Direction                     | Mechanism                    | Description                                                                                     |
+| :-------------------------- | :---------------------------- | :--------------------------- | :---------------------------------------------------------------------------------------------- |
+| [**Wind**][Wind] 🍃         | Inbound                       | Direct import                | [`Sky`][Sky] 🌌 consumes [`Wind`][Wind]'s route catalog, transport selection and route services |
+| [**Mountain**][Mountain] ⛰️ | Bidirectional                 | Tauri IPC/events or gRPC     | Commands via `MountainIPCInvoke`; updates as `sky://` events; gRPC on `VinegRPC` routes         |
+| [**Rest**][Rest] ⛱️         | Inbound                       | Compiled package + manifest  | Workbench tree loaded from `@codeeditorland/rest`; manifest mode uses `land.rest.bundle.v1`     |
+| [**Cocoon**][Cocoon] 🦋     | Via [`Mountain`][Mountain] ⛰️ | [`Vine`][Vine] 🌿 gRPC relay | Single-process Node extension host                                                              |
+| [**Worker**][Worker] 🍩     | Inbound                       | Web Worker API               | Service worker scripts from `@codeeditorland/worker`                                            |
 
 ---
 
@@ -366,13 +367,13 @@ true.
 | :-------------------------- | :---------------------- | :------------------------------------------------------------------------------------------ |
 | `Variant`                   | unset                   | Explicit shell variant (canonical name or alias)                                            |
 | `LandRoute`                 | unset                   | [`Wind`][Wind] 🍃 route id (`R30`) or preset                                                |
-| [`Mountain`][Mountain] ⛰️   | unset                   | `true` selects the [`Mountain`][Mountain] shell                                               |
+| [`Mountain`][Mountain] ⛰️   | unset                   | `true` selects the [`Mountain`][Mountain] shell                                             |
 | `Electron`                  | unset                   | `true` selects the Electron shell                                                           |
 | `BrowserProxy`              | unset                   | `true` selects the BrowserProxy shell                                                       |
 | `Pack`                      | empty                   | Space-separated bundled-workbench packs (`browser`, `electron`, `sessions`, `workbench`)    |
 | `Boot`                      | unset                   | `true` emits every `Bundled/*` page                                                         |
 | `Bundle`                    | unset                   | `true` imports worker scripts from the package instead of `/Worker/*.js`                    |
-| `LAND_REST_BUNDLE_MANIFEST` | unset                   | Path to the [`Rest`][Rest] ⛱️ workbench bundle manifest; switches to manifest mode            |
+| `LAND_REST_BUNDLE_MANIFEST` | unset                   | Path to the [`Rest`][Rest] ⛱️ workbench bundle manifest; switches to manifest mode          |
 | `Disable`                   | unset                   | `true`/`1` skips `SkyBridge` and Land customisations                                        |
 | `Capture`                   | `false`                 | Master telemetry switch; the OTLP bridge requires `"true"`                                  |
 | `Emit`                      | `false`                 | OTLP emit switch; requires `"true"`                                                         |

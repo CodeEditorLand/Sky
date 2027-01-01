@@ -975,7 +975,9 @@ export const DispatchNotificationShow = (Raw: unknown): void => {
 			? Message.Body.Actions.map((Action, Index) => {
 					const Label = ResolveActionLabel(
 						Action.Body.title,
+
 						Index,
+
 						"OK",
 					);
 
@@ -1162,7 +1164,9 @@ export const DispatchMessageRequest = (
 		if (!Result.Body.Handled) {
 			ShowNotification(
 				Message.Body.SeverityName,
+
 				Message.Body.Message,
+
 				[],
 			);
 		}

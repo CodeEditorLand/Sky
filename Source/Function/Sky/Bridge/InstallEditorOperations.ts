@@ -397,6 +397,7 @@ export default async (Dependencies: {
 
 		const CodeEditorService = ReadCelService<any>(
 			CelServiceKey.CodeEditorService,
+
 			GetServices(),
 		);
 
@@ -679,6 +680,7 @@ export default async (Dependencies: {
 			Models =
 				ReadCelService<any>(
 					CelServiceKey.Models,
+
 					Services,
 				)?.getModels?.() ?? [];
 		} catch {
@@ -840,6 +842,7 @@ export default async (Dependencies: {
 		try {
 			const CodeEditorService = ReadCelService<any>(
 				CelServiceKey.CodeEditorService,
+
 				GetServices(),
 			);
 
@@ -859,6 +862,7 @@ export default async (Dependencies: {
 				try {
 					const Index = ReadCelService<any>(
 						CelServiceKey.EditorGroups,
+
 						GetServices(),
 					)?.activeGroup?.index;
 
@@ -1079,6 +1083,7 @@ export default async (Dependencies: {
 		try {
 			const CodeEditorService = ReadCelService<any>(
 				CelServiceKey.CodeEditorService,
+
 				GetServices(),
 			);
 
@@ -1533,6 +1538,7 @@ export default async (Dependencies: {
 		try {
 			const TextFile = ReadCelService<any>(
 				CelServiceKey.TextFile,
+
 				GetServices(),
 			);
 
@@ -1599,6 +1605,7 @@ export default async (Dependencies: {
 		try {
 			const EditorService = ReadCelService<any>(
 				CelServiceKey.Editor,
+
 				GetServices(),
 			);
 

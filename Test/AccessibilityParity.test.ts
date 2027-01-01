@@ -151,7 +151,9 @@ describe("AccessibilityParity", () => {
 			textContent: "Get Started with VS Code",
 		});
 
-		const Category = CreateElement({ classes: ["getting-started-category"] });
+		const Category = CreateElement({
+			classes: ["getting-started-category"],
+		});
 
 		Category.querySelector = (selector) =>
 			selector === ".category-title" ? Title : null;

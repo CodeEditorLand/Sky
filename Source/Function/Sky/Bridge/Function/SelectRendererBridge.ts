@@ -11,13 +11,9 @@ import {
 } from "@codeeditorland/wind/Target/Configuration/Route.js";
 
 import type RendererBridge from "../Interface/RendererBridge.js";
-
 import CreateBrowserBridge from "./CreateBrowserBridge.js";
-
 import CreategRPCBridge from "./CreategRPCBridge.js";
-
 import CreateTauriBridge from "./CreateTauriBridge.js";
-
 import { RendererBridgeKindOf } from "./RendererBridgeKind.js";
 
 /**

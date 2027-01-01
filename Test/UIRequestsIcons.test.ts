@@ -21,7 +21,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import InstallUIRequests from "../Source/Function/Sky/Bridge/InstallUIRequests.js";
-
 import {
 	CreateFakeBridge,
 	CreateFakeURI,

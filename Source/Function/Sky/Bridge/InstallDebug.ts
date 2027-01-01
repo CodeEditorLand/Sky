@@ -18,22 +18,17 @@
  * - The DAP relay forwards `{ sessionId, message }` unchanged; it does not decode or frame DAP. It is the non-native DOM mirror for Mountain-native adapter sessions (Grove `debug.startDebugging` / inline adapters) and is not registered under native extension-host RPC; ext-host debug sessions are owned by stock `MainThreadDebugService` through the raw ext-host relay and Mountain-native sessions are refused there (`DebugProvider::IsStockDebugOwner`).
  */
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
-
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { SkyDebugAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/Debug.js";
-
 import { HostInvoke } from "../../Polyfill/Host.js";
-
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
-
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 import {
 	DescriptorChannelsByPrefix,
 	DescriptorDOMEvent,
 	DescriptorForChannel,
 } from "./SurfaceDescriptorBridge.js";
-
 import { ReviveURI } from "./URI.js";
 
 /**
@@ -64,7 +59,9 @@ const DedicatedDebugChannels = new Set(
 	),
 );
 
-const NativeFallbackChannels = DescriptorChannelsByPrefix("sky://debug/").filter(
+const NativeFallbackChannels = DescriptorChannelsByPrefix(
+	"sky://debug/",
+).filter(
 	(Channel) =>
 		!DedicatedDebugChannels.has(Channel) &&
 		/(sessionStart|sessionEnd|consoleAppend|dap-message)$/.test(Channel),
@@ -419,7 +416,10 @@ export default async (Dependencies: {
 		try {
 			const Services = GetServices();
 
-			const DebugService = ReadCelService<any>(CelServiceKey.Debug, Services);
+			const DebugService = ReadCelService<any>(
+				CelServiceKey.Debug,
+				Services,
+			);
 
 			if (!DebugService) return;
 
@@ -565,7 +565,10 @@ export default async (Dependencies: {
 		try {
 			const Services = GetServices();
 
-			const DebugService = ReadCelService<any>(CelServiceKey.Debug, Services);
+			const DebugService = ReadCelService<any>(
+				CelServiceKey.Debug,
+				Services,
+			);
 
 			if (!DebugService) return;
 
@@ -759,7 +762,10 @@ export default async (Dependencies: {
 
 	try {
 		const ViewModel = (
-			ReadCelService<any>(CelServiceKey.Debug, GetServices()) satisfies any
+			ReadCelService<any>(
+				CelServiceKey.Debug,
+				GetServices(),
+			) satisfies any
 		)?.getViewModel?.();
 
 		if (

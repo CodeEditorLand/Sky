@@ -30,7 +30,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import InstallCommands from "../Source/Function/Sky/Bridge/InstallCommands.js";
-
 import { CreateFakeBridge, Flush, InstallFakeServices } from "./FakeBridge.js";
 
 const Global = globalThis as unknown as {
@@ -316,6 +315,9 @@ describe("Sky command bridge behavior", () => {
 
 		expect(ResolveUIRequest).toHaveBeenCalledTimes(1);
 
-		expect(ResolveUIRequest).toHaveBeenCalledWith("req-policy-refused", null);
+		expect(ResolveUIRequest).toHaveBeenCalledWith(
+			"req-policy-refused",
+			null,
+		);
 	});
 });

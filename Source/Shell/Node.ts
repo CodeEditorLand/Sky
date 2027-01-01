@@ -23,7 +23,6 @@
  */
 
 import type NodeShellType from "./Node/Type/NodeShell.js";
-
 import NodeShellValue from "./Node/Value/NodeShell.js";
 
 export { NodeShellValue as NodeShell };

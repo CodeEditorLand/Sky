@@ -23,12 +23,9 @@
 
 import {
 	CreateContainer,
-} from "@codeeditorland/common/Target/Function/Container.js";
-
-import type {
-	Container,
-	Kind,
-	NoFacets,
+	type Container,
+	type Kind,
+	type NoFacets,
 } from "@codeeditorland/common/Target/Function/Container.js";
 
 import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
@@ -36,15 +33,12 @@ import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 import "./Toast.css";
 
 import { ProductNameLong } from "@codeeditorland/common/Generated/ProductIdentity/Constants.js";
-
 import {
 	ScheduleTimeout,
 	SystemClock,
 	type Timer,
 } from "@codeeditorland/common/Target/Function/Clock.js";
-
 import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
-
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
@@ -245,6 +239,7 @@ const CreateNotificationAction = (
 ): NotificationAction =>
 	CreateContainer<NotificationActionKind>(
 		`NotificationAction:${Body.title}:${Body.isCloseAffordance === true ? "Close" : "Action"}`,
+
 		Body,
 	);
 
@@ -303,6 +298,7 @@ const CreateNotificationMessage = (
 ): NotificationMessage =>
 	CreateContainer<NotificationMessageKind>(
 		`NotificationMessage:${Body.NotificationID ?? Body.Message}`,
+
 		Body,
 	);
 
@@ -455,7 +451,8 @@ export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
 							  typeof Entry.title === "string"
 							? CreateNotificationAction({
 									title: Entry.title,
-									...(typeof Entry.isCloseAffordance === "boolean"
+									...(typeof Entry.isCloseAffordance ===
+									"boolean"
 										? {
 												isCloseAffordance:
 													Entry.isCloseAffordance,
@@ -465,8 +462,7 @@ export const ReadNotificationMessage = (Raw: unknown): NotificationMessage => {
 							: undefined,
 				)
 				.filter(
-					(Entry): Entry is NotificationAction =>
-						Entry !== undefined,
+					(Entry): Entry is NotificationAction => Entry !== undefined,
 				)
 		: [];
 
@@ -535,7 +531,9 @@ export const PromptNotificationDialog = (
 ): boolean => {
 	const Services = ReadCelService();
 
-	const DialogSvc = ReadCelService<any>(CelServiceKey.Dialog, Services) ?? ReadCelService<any>(CelServiceKey.DialogService, Services);
+	const DialogSvc =
+		ReadCelService<any>(CelServiceKey.Dialog, Services) ??
+		ReadCelService<any>(CelServiceKey.DialogService, Services);
 
 	if (
 		Message.Body.Modal !== true ||
@@ -657,6 +655,7 @@ export type NotifyResult = Container<NotifyResultKind>;
 const CreateNotifyResult = (Body: NotifyResultBody): NotifyResult =>
 	CreateContainer<NotifyResultKind>(
 		`NotifyResult:${Body.Handled ? "Handled" : "Unhandled"}`,
+
 		Body,
 	);
 
@@ -974,7 +973,11 @@ export const DispatchNotificationShow = (Raw: unknown): void => {
 	const Actions: NotifyAction[] | undefined =
 		Message.Body.Actions.length > 0
 			? Message.Body.Actions.map((Action, Index) => {
-					const Label = ResolveActionLabel(Action.Body.title, Index, "OK");
+					const Label = ResolveActionLabel(
+						Action.Body.title,
+						Index,
+						"OK",
+					);
 
 					return {
 						label: Label,
@@ -1005,7 +1008,9 @@ export const DispatchNotificationShow = (Raw: unknown): void => {
 		ShowFallbackToast(
 			Message,
 
-			Actions ? Message.Body.Actions.map((Action) => Action.Body.title) : undefined,
+			Actions
+				? Message.Body.Actions.map((Action) => Action.Body.title)
+				: undefined,
 		);
 	}
 };
@@ -1086,7 +1091,9 @@ export const DispatchMessageRequest = (
 	// `sky://notification/show` path records in `DispatchNotificationShow`;
 	// both paths firing for the same request produce a duplicate count.
 	const RequestID = String(
-		Raw?.RequestIdentifier ?? Message.Body.NotificationID ?? Message.Body.Message,
+		Raw?.RequestIdentifier ??
+			Message.Body.NotificationID ??
+			Message.Body.Message,
 	);
 
 	RecordEffect(Message.Body.Modal === true ? "Dialog" : "Toast", {
@@ -1153,7 +1160,11 @@ export const DispatchMessageRequest = (
 		const Result = NotifyWorkbench(Message);
 
 		if (!Result.Body.Handled) {
-			ShowNotification(Message.Body.SeverityName, Message.Body.Message, []);
+			ShowNotification(
+				Message.Body.SeverityName,
+				Message.Body.Message,
+				[],
+			);
 		}
 
 		void ResolveUIRequest(Raw.RequestIdentifier, null);
@@ -1202,7 +1213,9 @@ export const DispatchMessageRequest = (
 
 				run: () =>
 					ResolveOnce(
-						Action.Body.isCloseAffordance === true ? null : Action.Body.title,
+						Action.Body.isCloseAffordance === true
+							? null
+							: Action.Body.title,
 					),
 
 				tooltip: Label,
@@ -1291,7 +1304,8 @@ Choose: ${Choices.map((Each) => Each.Display).join(" / ")}`,
 		const Chosen = Choice
 			? Choices.find(
 					(Each) =>
-						Each.Display === Choice || Each.Action.Body.title === Choice,
+						Each.Display === Choice ||
+						Each.Action.Body.title === Choice,
 				)
 			: undefined;
 

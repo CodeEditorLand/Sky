@@ -140,8 +140,6 @@ describe("Sky structured bridge errors", () => {
 			),
 		).toMatchObject({
 			coverage: {
-				NoticeID: "StructuredCoverageReport:file:stat:Unavailable",
-
 				Body: {
 					Channel: "known:file",
 
@@ -167,6 +165,8 @@ describe("Sky structured bridge errors", () => {
 
 					Route: "Unavailable",
 				},
+
+				NoticeID: "StructuredCoverageReport:file:stat:Unavailable",
 			},
 
 			message:

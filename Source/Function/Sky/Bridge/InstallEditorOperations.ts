@@ -25,8 +25,6 @@
  * - Close intent is best-effort and not awaited: without an exposed `EditorGroups`/`Editor` service, or without a matching tab/group, the request is dropped and the next `sky:editor:tabsChanged` snapshot restores Mountain's mirror (a closed tab re-opens); a dirty-editor veto likewise re-opens the tab on the next snapshot. Only the main editor part's groups (`EditorGroups.groups`) are resolved.
  */
 
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
-
 import {
 	CreateDebounce,
 	ScheduleTimeout,
@@ -34,21 +32,16 @@ import {
 	type Debounce,
 	type Timer,
 } from "@codeeditorland/common/Target/Function/Clock.js";
-
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
-
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
-
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { SkyEditorOperationsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/EditorOperations.js";
-
 import { OnServicesReady } from "./ServiceReadiness.js";
-
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 import { ShouldYieldToStockRenderer } from "./StockEffect.js";
-
 import { ReviveURIOrValue } from "./URI.js";
 
 /**
@@ -402,7 +395,10 @@ export default async (Dependencies: {
 		// shells only.
 		if (SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;
 
-		const CodeEditorService = ReadCelService<any>(CelServiceKey.CodeEditorService, GetServices());
+		const CodeEditorService = ReadCelService<any>(
+			CelServiceKey.CodeEditorService,
+			GetServices(),
+		);
 
 		const Entries: any[] = Array.isArray(Payload?.batch)
 			? Payload.batch
@@ -504,7 +500,8 @@ export default async (Dependencies: {
 		const Services: any = GetServices() as any;
 
 		const CodeEditorService =
-			ReadCelService<any>(CelServiceKey.CodeEditorService, Services) ?? ReadCelService<any>(CelServiceKey.CodeEditor, Services);
+			ReadCelService<any>(CelServiceKey.CodeEditorService, Services) ??
+			ReadCelService<any>(CelServiceKey.CodeEditor, Services);
 
 		const URI = Payload?.uri;
 
@@ -611,7 +608,8 @@ export default async (Dependencies: {
 
 			try {
 				const Parsed =
-					typeof ReadCelService<any>(CelServiceKey.URI, Services)?.parse === "function"
+					typeof ReadCelService<any>(CelServiceKey.URI, Services)
+						?.parse === "function"
 						? Services.URI.parse(Text)
 						: null;
 
@@ -678,7 +676,11 @@ export default async (Dependencies: {
 		let Models: any[] = [];
 
 		try {
-			Models = ReadCelService<any>(CelServiceKey.Models, Services)?.getModels?.() ?? [];
+			Models =
+				ReadCelService<any>(
+					CelServiceKey.Models,
+					Services,
+				)?.getModels?.() ?? [];
 		} catch {
 			Models = [];
 		}
@@ -740,7 +742,10 @@ export default async (Dependencies: {
 
 		if (!Resource) {
 			try {
-				if (typeof ReadCelService<any>(CelServiceKey.URI, Services)?.revive === "function") {
+				if (
+					typeof ReadCelService<any>(CelServiceKey.URI, Services)
+						?.revive === "function"
+				) {
 					Resource = Services.URI.revive({
 						authority: URI?.authority ?? URI?._authority ?? "",
 
@@ -761,7 +766,8 @@ export default async (Dependencies: {
 		if (
 			!Applied &&
 			Resource &&
-			typeof ReadCelService<any>(CelServiceKey.BulkEdit, Services)?.apply === "function"
+			typeof ReadCelService<any>(CelServiceKey.BulkEdit, Services)
+				?.apply === "function"
 		) {
 			try {
 				const Result = await Services.BulkEdit.apply(
@@ -832,7 +838,10 @@ export default async (Dependencies: {
 			return;
 
 		try {
-			const CodeEditorService = ReadCelService<any>(CelServiceKey.CodeEditorService, GetServices());
+			const CodeEditorService = ReadCelService<any>(
+				CelServiceKey.CodeEditorService,
+				GetServices(),
+			);
 
 			if (
 				typeof CodeEditorService?.onDidChangeActiveCodeEditor !==
@@ -848,8 +857,10 @@ export default async (Dependencies: {
 			/** Resolves the active group's 1-based view column, defaulting to `1`. */
 			const GetViewColumn = (): number => {
 				try {
-					const Index = ReadCelService<any>(CelServiceKey.EditorGroups, GetServices())
-						?.activeGroup?.index;
+					const Index = ReadCelService<any>(
+						CelServiceKey.EditorGroups,
+						GetServices(),
+					)?.activeGroup?.index;
 
 					return typeof Index === "number" ? Index + 1 : 1;
 				} catch {
@@ -1066,7 +1077,10 @@ export default async (Dependencies: {
 		if (ModelContentAttached) return;
 
 		try {
-			const CodeEditorService = ReadCelService<any>(CelServiceKey.CodeEditorService, GetServices());
+			const CodeEditorService = ReadCelService<any>(
+				CelServiceKey.CodeEditorService,
+				GetServices(),
+			);
 
 			if (
 				!CodeEditorService ||
@@ -1517,7 +1531,10 @@ export default async (Dependencies: {
 			return;
 
 		try {
-			const TextFile = ReadCelService<any>(CelServiceKey.TextFile, GetServices());
+			const TextFile = ReadCelService<any>(
+				CelServiceKey.TextFile,
+				GetServices(),
+			);
 
 			const OnDidSave = TextFile?.files?.onDidSave ?? TextFile?.onDidSave;
 
@@ -1580,7 +1597,10 @@ export default async (Dependencies: {
 		if (DiffAttached) return;
 
 		try {
-			const EditorService = ReadCelService<any>(CelServiceKey.Editor, GetServices());
+			const EditorService = ReadCelService<any>(
+				CelServiceKey.Editor,
+				GetServices(),
+			);
 
 			if (typeof EditorService?.onDidActiveEditorChange !== "function")
 				return;
@@ -1697,4 +1717,3 @@ export default async (Dependencies: {
 	// Subscribe to IEditorService.onDidVisibleEditorsChange and forward
 	// every change as a single Mountain IPC call. Mountain then fans out
 };
-

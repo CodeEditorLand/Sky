@@ -7,9 +7,7 @@
 import { WindRoute } from "@codeeditorland/wind/Target/Configuration/Route.js";
 
 import type gRPCRendererClient from "../Interface/gRPCRendererClient.js";
-
 import type RendererBridge from "../Interface/RendererBridge.js";
-
 import ResolveTauriInvoke from "./ResolveTauriInvoke.js";
 
 /**

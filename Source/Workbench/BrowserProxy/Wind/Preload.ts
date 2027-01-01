@@ -14,7 +14,6 @@
  */
 
 import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema/Constants.js";
-
 import Install from "@codeeditorland/wind/Target/Function/Install/Function/Install";
 
 try {

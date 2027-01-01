@@ -28,13 +28,10 @@
 import {
 	CreateContainer,
 	ToContainerCount,
-} from "@codeeditorland/common/Target/Function/Container.js";
-
-import type {
-	Container,
-	ContainerCount,
-	Kind,
-	NoFacets,
+	type Container,
+	type ContainerCount,
+	type Kind,
+	type NoFacets,
 } from "@codeeditorland/common/Target/Function/Container.js";
 
 /** Typed body of one parsed structured coverage report Container row. */
@@ -129,7 +126,9 @@ const ParseCoverage = (Message: string): StructuredCoverageReport | null => {
 
 		Flags: ToContainerCount(Number.parseInt(Groups["Flags"] ?? "0", 16)),
 
-		GapTotal: ToContainerCount(Number.parseInt(Groups["GapTotal"] ?? "0", 10)),
+		GapTotal: ToContainerCount(
+			Number.parseInt(Groups["GapTotal"] ?? "0", 10),
+		),
 
 		GeneratedGap: Groups["GeneratedGap"] ?? "",
 

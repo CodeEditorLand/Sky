@@ -23,17 +23,15 @@
  */
 
 import "./Toast.css";
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 import RecordDiagnostic, {
 	DiagnosticEvent,
 	type DiagnosticEventCode,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
-
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
-
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 /** Normalize one swallowed progress failure into a bounded Common diagnostic record. */
 const RecordProgressFailure = (

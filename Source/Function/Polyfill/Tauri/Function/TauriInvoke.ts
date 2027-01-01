@@ -39,5 +39,7 @@ export default (): InvokeFunction | undefined => {
 		window.__TAURI__?.invoke ??
 		window.TAURI?.invoke;
 
-	return typeof Invoke === "function" ? (Invoke as InvokeFunction) : undefined;
+	return typeof Invoke === "function"
+		? (Invoke as InvokeFunction)
+		: undefined;
 };

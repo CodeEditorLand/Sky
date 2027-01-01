@@ -7,7 +7,6 @@
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import type RendererBridge from "../Interface/RendererBridge.js";
-
 import SecretStorageProviderGlobal from "../Value/SecretStorageProviderGlobal.js";
 
 /** One `secrets:workbench` call through the installed host seam. */
@@ -30,9 +29,13 @@ const Call = <T>(Host: RendererBridge, Params: unknown[]): Promise<T> =>
  *
  * A host refusal rejects the call; no web-storage fallback exists.
  */
-export default function InstallSecretStorageProvider(Host: RendererBridge): void {
+export default function InstallSecretStorageProvider(
+	Host: RendererBridge,
+): void {
 	const Provider = {
-		type: "persisted",
+		delete: async (Key: string): Promise<void> => {
+			await Call<unknown>(Host, ["delete", Key]);
+		},
 
 		get: async (Key: string): Promise<string | undefined> => {
 			const Result = await Call<string | null>(Host, ["get", Key]);
@@ -40,22 +43,23 @@ export default function InstallSecretStorageProvider(Host: RendererBridge): void
 			return Result === null ? undefined : Result;
 		},
 
-		set: async (Key: string, Value: string): Promise<void> => {
-			await Call<unknown>(Host, ["set", Key, Value]);
-		},
-
-		delete: async (Key: string): Promise<void> => {
-			await Call<unknown>(Host, ["delete", Key]);
-		},
-
 		keys: async (): Promise<string[]> => {
 			const Result = await Call<unknown>(Host, ["keys"]);
 
 			return Array.isArray(Result)
-				? Result.filter((Each): Each is string => typeof Each === "string")
+				? Result.filter(
+						(Each): Each is string => typeof Each === "string",
+					)
 				: [];
 		},
+
+		set: async (Key: string, Value: string): Promise<void> => {
+			await Call<unknown>(Host, ["set", Key, Value]);
+		},
+
+		type: "persisted",
 	};
 
-	(globalThis as Record<string, unknown>)[SecretStorageProviderGlobal] = Provider;
+	(globalThis as Record<string, unknown>)[SecretStorageProviderGlobal] =
+		Provider;
 }

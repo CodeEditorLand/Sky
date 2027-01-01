@@ -30,7 +30,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import InstallIconThemes from "../Source/Function/Sky/Bridge/InstallIconThemes.js";
-
 import { CreateFakeURI } from "./FakeBridge.js";
 
 const Root = "C:/App/Static/extensions";
@@ -261,7 +260,9 @@ describe("shipped icon theme fallback", () => {
 		// vscode-colorize-tests carries the table's one product icon theme.
 		expect(ProductRegistry.extensionThemes).toHaveLength(1);
 
-		expect(ProductRegistry.onDidChangeEmitter.fire).toHaveBeenCalledTimes(1);
+		expect(ProductRegistry.onDidChangeEmitter.fire).toHaveBeenCalledTimes(
+			1,
+		);
 
 		expect(ProductRegistry.extensionThemes[0]).toMatchObject({
 			id: "vscode.vscode-colorize-tests-Test Product Icons",

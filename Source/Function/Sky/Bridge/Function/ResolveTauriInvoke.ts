@@ -5,7 +5,6 @@
  */
 
 import TauriInvoke from "../../../Polyfill/Tauri/Function/TauriInvoke.js";
-
 import type RendererBridgeInvoke from "../Type/RendererBridgeInvoke.js";
 
 /**

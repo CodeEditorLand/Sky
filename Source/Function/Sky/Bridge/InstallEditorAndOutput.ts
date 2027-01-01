@@ -882,6 +882,7 @@ export default async (Dependencies: {
 				try {
 					const Editor = ReadCelService<any>(
 						CelServiceKey.Editor,
+
 						Services,
 					);
 
@@ -1333,16 +1334,19 @@ export default async (Dependencies: {
 
 				const VSBuffer = ReadCelService<any>(
 					CelServiceKey.VSBuffer,
+
 					Services,
 				);
 
 				const TextFileService =
 					ReadCelService<any>(
 						CelServiceKey.TextFileService,
+
 						Services,
 					) ??
 					ReadCelService<any>(
 						CelServiceKey.textFileService,
+
 						Services,
 					) ??
 					ReadCelService<any>(CelServiceKey.TextFile, Services);
@@ -1490,10 +1494,12 @@ export default async (Dependencies: {
 				const TextFileService =
 					ReadCelService<any>(
 						CelServiceKey.TextFileService,
+
 						Services,
 					) ??
 					ReadCelService<any>(
 						CelServiceKey.textFileService,
+
 						Services,
 					) ??
 					ReadCelService<any>(CelServiceKey.TextFile, Services);
@@ -1629,15 +1635,16 @@ export default async (Dependencies: {
 					}
 
 					CurrentBatch = {
-						resource: Resource,
 						entries: [StoredEdit],
+						resource: Resource,
 					};
 
-					Operations.push({ kind: "text", entries: [CurrentBatch] });
+					Operations.push({ entries: [CurrentBatch], kind: "text" });
 				};
 
 				let CurrentBatch: {
 					resource: unknown;
+
 					entries: unknown[];
 				} | null = null;
 
@@ -1849,6 +1856,7 @@ export default async (Dependencies: {
 				: undefined;
 
 			const Uri = Payload?.uri;
+
 			const Edits = Array.isArray(Payload?.edits) ? Payload.edits : [];
 
 			if (!Edits.length) {
@@ -1860,7 +1868,7 @@ export default async (Dependencies: {
 			}
 
 			// Normalize to the format ApplyEntriesToModels expects
-			const Entries = Uri ? [{ resource: Uri, edits: Edits }] : Edits;
+			const Entries = Uri ? [{ edits: Edits, resource: Uri }] : Edits;
 
 			try {
 				const { Applied } = await ApplyEntriesToModels(Entries);
@@ -1935,13 +1943,13 @@ export default async (Dependencies: {
 				const ModifiedLabel = Payload?.modifiedLabel;
 
 				const Options = {
-					original: Original,
-
 					modified: Modified,
 
-					originalLabel: OriginalLabel,
-
 					modifiedLabel: ModifiedLabel,
+
+					original: Original,
+
+					originalLabel: OriginalLabel,
 				};
 
 				await Wb.commands.executeCommand(
@@ -1981,6 +1989,7 @@ export default async (Dependencies: {
 	// Output channel handlers
 	await Register(SkyEvent.OutputCreate, (RawPayload: any) => {
 		const Payload = RawPayload?.Payload ?? RawPayload;
+
 		const ChannelName =
 			Payload?.channel ??
 			Payload?.name ??
@@ -1988,57 +1997,85 @@ export default async (Dependencies: {
 			Payload?.label ??
 			Payload?.id ??
 			"";
+
 		if (!ChannelName) return;
+
 		const Channel = OutputChannels.get(ChannelName) ?? [];
+
 		OutputChannels.set(ChannelName, Channel);
 	});
 
 	await Register(SkyEvent.OutputAppend, (RawPayload: any) => {
 		const Payload = RawPayload?.Payload ?? RawPayload;
+
 		const ChannelName = Payload?.channel ?? "";
+
 		const Value = Payload?.value ?? Payload?.text ?? "";
+
 		if (!ChannelName || !Value) return;
+
 		const Channel = OutputChannels.get(ChannelName) ?? [];
+
 		Channel.push(Value);
+
 		OutputChannels.set(ChannelName, Channel);
 	});
 
 	await Register(SkyEvent.OutputReplace, (RawPayload: any) => {
 		const Payload = RawPayload?.Payload ?? RawPayload;
+
 		const ChannelName = Payload?.channel ?? "";
+
 		const Value = Payload?.value ?? Payload?.text ?? "";
+
 		if (!ChannelName) return;
+
 		const Channel = OutputChannels.get(ChannelName) ?? [];
+
 		Channel.length = 0;
+
 		Channel.push(Value);
+
 		OutputChannels.set(ChannelName, Channel);
 	});
 
 	await Register(SkyEvent.OutputClear, (RawPayload: any) => {
 		const Payload = RawPayload?.Payload ?? RawPayload;
+
 		const ChannelName = Payload?.channel ?? "";
+
 		if (!ChannelName) return;
+
 		const Channel = OutputChannels.get(ChannelName) ?? [];
+
 		Channel.length = 0;
+
 		OutputChannels.set(ChannelName, Channel);
 	});
 
 	await Register(SkyEvent.OutputShow, (RawPayload: any) => {
 		const Payload = RawPayload?.Payload ?? RawPayload;
+
 		const ChannelName = Payload?.channel ?? "";
+
 		if (!ChannelName) return;
 	});
 
 	await Register(SkyEvent.OutputHide, (RawPayload: any) => {
 		const Payload = RawPayload?.Payload ?? RawPayload;
+
 		const ChannelName = Payload?.channel ?? "";
+
 		if (!ChannelName) return;
 	});
 
 	await Register(SkyEvent.OutputDispose, (RawPayload: any) => {
 		const Payload = RawPayload?.Payload ?? RawPayload;
+
 		const ChannelName = Payload?.channel ?? "";
+
 		if (!ChannelName) return;
+
 		OutputChannels.delete(ChannelName);
 	});
 };

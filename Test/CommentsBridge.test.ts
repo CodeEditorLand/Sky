@@ -28,15 +28,12 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it, vi } from "vitest";
 
 import InstallComments from "../Source/Function/Sky/Bridge/InstallComments.js";
-
 import {
 	CreateFakeBridge,
 	CreateFakeURI,

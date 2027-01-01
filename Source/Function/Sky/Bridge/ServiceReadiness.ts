@@ -22,25 +22,19 @@ import {
 	type Clock,
 	type Timer,
 } from "@codeeditorland/common/Target/Function/Clock.js";
-
+import {
+	CreateContainer,
+	ToContainerCount,
+	type Container,
+	type ContainerCount,
+	type Kind,
+	type NoFacets,
+} from "@codeeditorland/common/Target/Function/Container.js";
 import {
 	CreateReadinessGate,
 	WaitForReadiness,
 	type ReadinessGateStats,
 } from "@codeeditorland/common/Target/Function/CoordinateReadiness.js";
-
-import {
-	CreateContainer,
-	ToContainerCount,
-} from "@codeeditorland/common/Target/Function/Container.js";
-
-import type {
-	Container,
-	ContainerCount,
-	Kind,
-	NoFacets,
-} from "@codeeditorland/common/Target/Function/Container.js";
-
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";

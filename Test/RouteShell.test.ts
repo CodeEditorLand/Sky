@@ -72,15 +72,11 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { ResolveRoute } from "@codeeditorland/wind/Target/Configuration/Route.js";
-
 import { RouteCatalog } from "@codeeditorland/wind/Target/Configuration/RouteCatalog.js";
-
 import { describe, expect, it } from "vitest";
 
 import {
@@ -101,7 +97,6 @@ import {
 	Variants,
 	WorkbenchTypeOf,
 } from "../Source/Shell/RouteShell.js";
-
 import DecodeShellRow from "../Source/Shell/RouteShell/Internal/Row.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
@@ -148,13 +143,18 @@ describe("Sky RouteShell", () => {
 
 			const Entry = RouteCatalog[Row.Body.RouteID];
 
-			expect(Entry, `${Variant} RouteID ${Row.Body.RouteID}`).toBeDefined();
+			expect(
+				Entry,
+				`${Variant} RouteID ${Row.Body.RouteID}`,
+			).toBeDefined();
 
 			expect(Entry!.Body.Shape, `${Variant} Shape`).toEqual(
 				DecodeShellRow(Row).Shape,
 			);
 
-			expect(Row.Body.Routes.length, `${Variant} Routes`).toBeGreaterThan(0);
+			expect(Row.Body.Routes.length, `${Variant} Routes`).toBeGreaterThan(
+				0,
+			);
 
 			for (const ID of Row.Body.Routes) {
 				expect(

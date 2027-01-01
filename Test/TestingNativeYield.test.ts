@@ -25,7 +25,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import InstallTests, {
 	ResetTestsSession,
 } from "../Source/Function/Sky/Bridge/InstallTests.js";
-
 import {
 	CreateFakeBridge,
 	Flush,
@@ -239,7 +238,9 @@ describe("Sky testing bridge native yield", () => {
 		await expect(
 			Proxy.getTestsRelatedToCode(
 				{ toJSON: () => ({ path: "/a.ts", scheme: "file" }) },
+
 				{ column: 1, lineNumber: 1 },
+
 				{},
 			),
 		).rejects.toThrow(/getTestsRelatedToCode failed/);

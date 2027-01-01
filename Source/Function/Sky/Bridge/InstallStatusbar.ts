@@ -18,14 +18,12 @@ import {
 	SystemClock,
 	type Timer,
 } from "@codeeditorland/common/Target/Function/Clock.js";
-
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
-
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
-
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 /** One statusbar entry in workbench shape. */
 type StatusbarEntry = {

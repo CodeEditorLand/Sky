@@ -47,23 +47,16 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
+import { GlobalProviderRegistrationBroker } from "@codeeditorland/common/Generated/ProviderRegistration/ProviderRegistration.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import InstallInlineCompletions from "../Source/Function/Sky/Bridge/InstallInlineCompletions.js";
-
 import InstallLanguageFeatures from "../Source/Function/Sky/Bridge/InstallLanguageFeatures.js";
-
-import { GlobalProviderRegistrationBroker } from "@codeeditorland/common/Generated/ProviderRegistration/ProviderRegistration.js";
-
 import { SkyLanguageFeatureProviderRows } from "../Source/Generated/Bridge/SkyBridgeAdapters/LanguageFeatures.js";
-
 import { SkyBridgeMethodRows } from "../Source/Generated/Bridge/SkyBridgeAdapters/MethodRows.js";
-
 import {
 	CreateFakeURI,
 	InstallFakeDOM,
@@ -1137,6 +1130,7 @@ describe("inline completions installer behavior", () => {
 
 			expect(
 				Row.Guard === null || typeof Row.Guard.Condition === "string",
+
 				Row.Wire,
 			).toBe(true);
 		}
@@ -1418,9 +1412,9 @@ describe("document symbol outline readiness", () => {
 
 		// Same-owner Replace keeps a bridge re-install idempotent: the fresh
 		// registries still receive their providers.
-		expect(Second.Registries["hoverProvider"]!.register).toHaveBeenCalledTimes(
-			1,
-		);
+		expect(
+			Second.Registries["hoverProvider"]!.register,
+		).toHaveBeenCalledTimes(1);
 
 		expect(
 			GlobalProviderRegistrationBroker.CurrentGeneration(),
@@ -1452,7 +1446,9 @@ describe("Mountain language-feature bridge ownership", () => {
 		expect(Matches).toBeGreaterThan(-1);
 
 		expect(
-			InvokeSource.slice(Matches).includes('forward_to_cocoon!("language"'),
+			InvokeSource.slice(Matches).includes(
+				'forward_to_cocoon!("language"',
+			),
 		).toBe(false);
 
 		// language:cancelRequest reads the exact key Sky sends and the
@@ -1480,6 +1476,7 @@ describe("Mountain language-feature bridge ownership", () => {
 
 		const KeySection = KeysSource.slice(
 			KeyStart,
+
 			KeyEnd === -1 ? undefined : KeyEnd,
 		);
 

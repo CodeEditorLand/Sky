@@ -44,7 +44,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { HostInvoke } from "../Source/Function/Polyfill/Host.js";
-
 import {
 	CreateBrowserBridge,
 	CreategRPCBridge,
@@ -226,13 +225,20 @@ describe("Sky RendererBridge", () => {
 
 		const Host = CreategRPCBridge(Fake.Client);
 
-		Host.Invoke = (async (Command: string, Args?: Record<string, unknown>) => {
+		Host.Invoke = (async (
+			Command: string,
+			Args?: Record<string, unknown>,
+		) => {
 			const Method = String(Args?.method ?? "");
 
-			if (Command === "MountainIPCInvoke" && Method === "secrets:workbench") {
+			if (
+				Command === "MountainIPCInvoke" &&
+				Method === "secrets:workbench"
+			) {
 				const Params = (Args?.params ?? []) as unknown[];
 
-				if (Params[0] === "get" && Params[1] === "github.auth") return "token";
+				if (Params[0] === "get" && Params[1] === "github.auth")
+					return "token";
 
 				if (Params[0] === "get") return null;
 

@@ -29,7 +29,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import CreateProgress from "../Source/Function/Sky/Bridge/Progress.js";
-
 import { Flush, InstallFakeServices } from "./FakeBridge.js";
 
 type ReportLike = {
@@ -44,7 +43,11 @@ const CreateDeferredProgressService = () => {
 	let OnDidCancel: (() => void) | undefined;
 
 	const WithProgress = vi.fn(
-		(_Options: unknown, TaskFunction: TaskFunction, CancelFn?: () => void) => {
+		(
+			_Options: unknown,
+			TaskFunction: TaskFunction,
+			CancelFn?: () => void,
+		) => {
 			Task = TaskFunction;
 
 			OnDidCancel = CancelFn;

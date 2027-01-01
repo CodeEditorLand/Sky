@@ -22,24 +22,16 @@ import {
 	DecodeBoundaryJSON,
 	FailBoundary,
 } from "@codeeditorland/common/Target/Function/Boundary.js";
-
 import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
-
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
-
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
-
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { SkyCommandsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/Commands.js";
-
 import ResolveCommandRoutePolicy from "./CommandDispatch.js";
-
 import { CreateServiceGate } from "./ServiceReadiness.js";
-
-
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 import { ShouldYieldToStockRenderer } from "./StockEffect.js";
 
 /** The invoke shape this installer uses. */
@@ -245,6 +237,7 @@ export default async (Dependencies: {
 
 			const CommandsService = ReadCelService<any>(
 				CelServiceKey.Commands,
+
 				Services,
 			);
 
@@ -346,6 +339,7 @@ export default async (Dependencies: {
 
 		const RegistryService = ReadCelService<any>(
 			CelServiceKey.CommandRegistry,
+
 			Services,
 		);
 

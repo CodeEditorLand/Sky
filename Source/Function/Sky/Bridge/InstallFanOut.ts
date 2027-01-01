@@ -14,11 +14,9 @@
  * - The tracking log runs only when the injected `Tracking` is active; a missing consumer is reported, not filtered.
  */
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 import { Relay } from "./Relay.js";
-
-
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 import { DescriptorDOMEvent } from "./SurfaceDescriptorBridge.js";
 
 /** The payload handler this installer registers. */
@@ -86,7 +84,9 @@ const WorkbenchHandlers: Readonly<Record<string, (Payload: any) => void>> = {
 						typeof ReadCelService<any>(CelServiceKey.Views)
 							?.closeView === "function"
 					) {
-						const Result = ReadCelService<any>(CelServiceKey.Views).closeView("workbench.panel.output");
+						const Result = ReadCelService<any>(
+							CelServiceKey.Views,
+						).closeView("workbench.panel.output");
 
 						if (Result && typeof Result.catch === "function") {
 							Result.catch(() => {});

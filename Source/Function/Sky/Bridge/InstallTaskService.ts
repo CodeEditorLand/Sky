@@ -29,32 +29,22 @@
  */
 
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
-
 import {
 	ScheduleTimeout,
 	SystemClock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
-
 import { MintUUID } from "@codeeditorland/common/Target/Function/Identity.js";
-
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
-
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import { SkyTaskAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/Task.js";
-
 import { HostInvoke } from "../../Polyfill/Host.js";
-
 import { TauriInvoke } from "../../Polyfill/Tauri.js";
-
 import { Relay } from "./Relay.js";
-
 import { CreateKeyedRetryQueue } from "./ServiceReadiness.js";
-
-
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 import { ExtractURIComponents } from "./URI.js";
 
 /** Workbench services bag shape used by this installer. */
@@ -477,7 +467,10 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 
 				if (Unresolved.length > 0) {
 					try {
-						const Resolver = ReadCelService<any>(CelServiceKey.ConfigurationResolver, Services);
+						const Resolver = ReadCelService<any>(
+							CelServiceKey.ConfigurationResolver,
+							Services,
+						);
 
 						if (
 							typeof Resolver?.resolveWithInteraction ===
@@ -521,7 +514,10 @@ const BuildTaskSystemInfo = (Services: ServicesBag): any => ({
 		}
 
 		try {
-			const Resolver = ReadCelService<any>(CelServiceKey.ConfigurationResolver, Services);
+			const Resolver = ReadCelService<any>(
+				CelServiceKey.ConfigurationResolver,
+				Services,
+			);
 
 			if (
 				typeof Resolver?.resolveWithInteraction === "function" &&
@@ -1152,7 +1148,10 @@ const ResolveProblemMatcherRegistry = async (
 	Services: ServicesBag,
 ): Promise<any> => {
 	try {
-		const Exposed = ReadCelService<any>(CelServiceKey.ProblemMatcherRegistry, Services);
+		const Exposed = ReadCelService<any>(
+			CelServiceKey.ProblemMatcherRegistry,
+			Services,
+		);
 
 		if (Exposed) return Exposed;
 	} catch {
@@ -1273,7 +1272,10 @@ const ReleaseProblemMatcherReady = (
 	const State: any = ((globalThis as any).__CEL_TASK_MATCHER_STATE__ ??= {});
 
 	try {
-		const Exposed = ReadCelService<any>(CelServiceKey.ProblemMatcherRegistry, Services);
+		const Exposed = ReadCelService<any>(
+			CelServiceKey.ProblemMatcherRegistry,
+			Services,
+		);
 
 		if (Exposed) {
 			State.source = "exposed";
@@ -1312,11 +1314,15 @@ export const InstallTaskServiceBootstrap = (): boolean => {
 	try {
 		const Services: any = ReadCelService();
 
-		const TaskSvc = ReadCelService<any>(CelServiceKey.TaskService, Services) ?? ReadCelService<any>(CelServiceKey.Tasks, Services);
+		const TaskSvc =
+			ReadCelService<any>(CelServiceKey.TaskService, Services) ??
+			ReadCelService<any>(CelServiceKey.Tasks, Services);
 
 		if (!TaskSvc) return false;
 
-		WrapTerminalCreate(ReadCelService<any>(CelServiceKey.Terminal, Services));
+		WrapTerminalCreate(
+			ReadCelService<any>(CelServiceKey.Terminal, Services),
+		);
 
 		ReleaseProblemMatcherReady(Services, TaskSvc);
 

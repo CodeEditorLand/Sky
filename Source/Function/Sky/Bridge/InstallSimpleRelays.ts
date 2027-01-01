@@ -2,10 +2,7 @@ import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
-
 import { SkyDialogsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/Dialogs.js";
-
 /**
  * # Sky/Source/Function/Sky/Bridge/InstallSimpleRelays.ts: one-line DOM relays for the long tail of Mountain → Sky channels
  *
@@ -33,15 +30,11 @@ import { SkyDialogsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/D
  * Because: each channel is a thin relay with no routing logic; splitting them into separate modules would multiply trivial files.
  */
 import { Invoke, InvokeMountain } from "../../Polyfill/Tauri.js";
-
 import { DispatchNotificationShow } from "./Notification.js";
-
 import { Relay, SimpleRelay, type Handler } from "./Relay.js";
-
-import { DescriptorChannel } from "./SurfaceDescriptorBridge.js";
-
-
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 import { ShouldYieldToStockRenderer } from "./StockEffect.js";
+import { DescriptorChannel } from "./SurfaceDescriptorBridge.js";
 
 // Stock renderer `MainThreadDiaglogsShape` already opens the workbench file
 // dialog for the raw ext-host `$showOpenDialog` / `$showSaveDialog` frames
@@ -691,7 +684,10 @@ const Relays: Array<readonly [string, Handler]> = [
 
 	[DescriptorChannel("sky://dialog/save"), DialogSaveHandler],
 
-	[DescriptorChannel("sky://lifecycle/willShutdown"), SimpleRelay("cel:lifecycle:willShutdown")],
+	[
+		DescriptorChannel("sky://lifecycle/willShutdown"),
+		SimpleRelay("cel:lifecycle:willShutdown"),
+	],
 
 	[DescriptorChannel("sky://lifecycle/phaseChanged"), PhaseRelay],
 
@@ -732,7 +728,9 @@ const Relays: Array<readonly [string, Handler]> = [
 							typeof ReadCelService<any>(CelServiceKey.Models)
 								?.getModel === "function"
 						)
-							return ReadCelService<any>(CelServiceKey.Models).getModel(ParsedURI);
+							return ReadCelService<any>(
+								CelServiceKey.Models,
+							).getModel(ParsedURI);
 
 						if (Monaco?.editor?.getModel && ParsedURI)
 							return Monaco.editor.getModel(ParsedURI);

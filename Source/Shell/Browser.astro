@@ -56,7 +56,9 @@ const Worker = "/Worker.js";
 			serverBasePath: "/",
 			connectionToken: "dummy-token",
 			enableWorkspaceTrust: Capability.WorkspaceTrust === "Stock",
-			settingsSyncOptions: { enabled: Capability.SettingsSync === "Stock" },
+			settingsSyncOptions: {
+				enabled: Capability.SettingsSync === "Stock",
+			},
 			productConfiguration: {
 				embedderIdentifier: EmbedderID,
 				nameShort: "FIDDEE",

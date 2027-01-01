@@ -37,11 +37,11 @@
  *   `workbench`) when `Pack` is not set; `RouteOfShell(Variant)` (from
  *   `RouteShell/Derive/RouteOfShell.ts`) returns the shell's representative
  *   Wind route id.
-* - `WorkbenchTypeOf`, `EmbedderOf`, `BundledVariantFor`, `BundleOn`,
-*   `PackList` derive the page-level selections (`WorkbenchType`, embedder,
-*   bundled pack, worker-bundle flag) from `ShellTable` and the Wind shape;
-*   `LegacyEnvMapping`/`BundledPages` preserve the old env-flag and pack-name
-*   mappings.
+ * - `WorkbenchTypeOf`, `EmbedderOf`, `BundledVariantFor`, `BundleOn`,
+ *   `PackList` derive the page-level selections (`WorkbenchType`, embedder,
+ *   bundled pack, worker-bundle flag) from `ShellTable` and the Wind shape;
+ *   `LegacyEnvMapping`/`BundledPages` preserve the old env-flag and pack-name
+ *   mappings.
  * - `WorkbenchCapabilityOf(Variant)` (from `RouteShell/Derive/
  *   WorkbenchCapabilityOf.ts`) returns the per-variant workbench feature cells
  *   (`WorkspaceTrust` is `Stock` and `SettingsSync` is `Stock` on every shell:

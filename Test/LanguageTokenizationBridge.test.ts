@@ -25,13 +25,11 @@
  */
 
 import { readFileSync } from "node:fs";
-
 import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import InstallLanguageTokenization from "../Source/Function/Sky/Bridge/InstallLanguageTokenization.js";
-
 import { InstallFakeServices } from "./FakeBridge.js";
 
 /** Drain the async handler's awaited upstream call and resolve microtasks. */

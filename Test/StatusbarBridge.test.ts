@@ -27,7 +27,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import InstallStatusbar from "../Source/Function/Sky/Bridge/InstallStatusbar.js";
-
 import { CreateFakeBridge } from "./FakeBridge.js";
 
 /** Install the bridge over a recording statusbar service. */

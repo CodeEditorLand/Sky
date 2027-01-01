@@ -43,9 +43,7 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -53,7 +51,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import InstallNotebooks, {
 	ResetNotebooksSession,
 } from "../Source/Function/Sky/Bridge/InstallNotebooks.js";
-
 import {
 	CreateFakeBridge,
 	CreateFakeURI,
@@ -94,7 +91,9 @@ const ReadTree = (Relative: string): string => {
 
 	if (fs.existsSync(Tree) && fs.statSync(Tree).isDirectory()) {
 		const Walk = (Directory: string): void => {
-			for (const Entry of fs.readdirSync(Directory, { withFileTypes: true })) {
+			for (const Entry of fs.readdirSync(Directory, {
+				withFileTypes: true,
+			})) {
 				const At = path.join(Directory, Entry.name);
 
 				if (Entry.isDirectory()) {
@@ -333,6 +332,7 @@ describe("notebook bridge installer behavior", () => {
 
 		for (const Type of [
 			"cel:notebook:cell-status-bar",
+
 			"cel:notebook:closed",
 		]) {
 			expect(
@@ -340,6 +340,7 @@ describe("notebook bridge installer behavior", () => {
 					(Event) =>
 						Event.Target === "document" && Event.Type === Type,
 				),
+
 				Type,
 			).toBe(true);
 		}
@@ -583,13 +584,9 @@ describe("notebook bridge installer behavior", () => {
 
 			expect(EventArg.value.rawEvents[0].changes[0][0]).toBe(0);
 
-			expect(EventArg.value.rawEvents[0].changes[0][1]).toBe(
-				1000000000,
-			);
+			expect(EventArg.value.rawEvents[0].changes[0][1]).toBe(1000000000);
 
-			expect(EventArg.value.rawEvents[0].changes[0][2]).toHaveLength(
-				1,
-			);
+			expect(EventArg.value.rawEvents[0].changes[0][2]).toHaveLength(1);
 		}
 
 		expect(Changed[0].params[1][1].value.versionId).toBe(4);
@@ -602,9 +599,7 @@ describe("notebook bridge installer behavior", () => {
 
 		expect(Incremental.value.versionId).toBe(6);
 
-		expect(Incremental.value.rawEvents).toEqual([
-			{ index: 0, kind: 10 },
-		]);
+		expect(Incremental.value.rawEvents).toEqual([{ index: 0, kind: 10 }]);
 	});
 
 	it("forwards editor properties and DOM fallback commands only in the fallback", async () => {
@@ -631,7 +626,9 @@ describe("notebook bridge installer behavior", () => {
 			getSelections: () => [{ end: 4, start: 1 }],
 
 			getViewModel: () => ({
-				notebookDocument: { uri: { toString: () => "file:///a.ipynb" } },
+				notebookDocument: {
+					uri: { toString: () => "file:///a.ipynb" },
+				},
 			}),
 
 			onDidChangeSelection: (Handler: () => void) => {
@@ -786,7 +783,9 @@ describe("notebook bridge installer behavior", () => {
 			getSelections: () => [{ end: 4, start: 1 }],
 
 			getViewModel: () => ({
-				notebookDocument: { uri: { toString: () => "file:///a.ipynb" } },
+				notebookDocument: {
+					uri: { toString: () => "file:///a.ipynb" },
+				},
 			}),
 
 			onDidChangeSelection: (Handler: () => void) => {
@@ -882,12 +881,19 @@ describe("notebook bridge cross-package contracts", () => {
 	it("Mountain helpers keep only the live Mountain-origin notebook owners", () => {
 		for (const Token of [
 			"CloseNotebook::Fn",
+
 			"PostRendererMessage::Fn",
+
 			"ProvideKernelSourceActions::Fn",
+
 			"ProvideVariables::Fn",
+
 			"HydrateNotebookFromEnvironment::Fn",
+
 			"SaveNotebook::Fn",
+
 			"NotebookModelAddData::Fn",
+
 			"NotifyExtHost::Fn",
 		]) {
 			expect(MainThreadNotebooks, Token).toContain(Token);
@@ -913,9 +919,13 @@ describe("notebook bridge cross-package contracts", () => {
 
 		for (const Token of [
 			"ExtHostNotebook$acceptDocumentAndEditorsDelta",
+
 			"NotebookModelAddData::Fn",
+
 			"NotifyExtHost::Fn",
+
 			'"addedDocuments"',
+
 			"sky://notebook/opened",
 		]) {
 			expect(NotebookProvider, Token).toContain(Token);

@@ -37,15 +37,12 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
 import { MainThreadMethodRows as ProtocolObjects } from "../../Cocoon/Source/Protocol/Generated/MainThreadProtocol.js";
-
 import {
 	DecodeBridgeEnvelope,
 	DecodeSkyProviderHandle,
@@ -327,9 +324,7 @@ describe("Sky bridge adapter generation", () => {
 				Installer.indexOf(
 					"\t];",
 
-					Installer.indexOf(
-						"const ProviderImplementations: Array<",
-					),
+					Installer.indexOf("const ProviderImplementations: Array<"),
 				),
 			).matchAll(/^\t\t\t"([A-Za-z]+)",?$/gm),
 		].map((Match) => Match[1]);

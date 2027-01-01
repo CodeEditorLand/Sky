@@ -112,25 +112,17 @@
  */
 
 import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
-
 import { MintRequestID } from "@codeeditorland/common/Target/Function/Identity.js";
-
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
-
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
-
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { HostInvoke } from "../../Polyfill/Host.js";
-
 import { IsNativeExtensionHostRPC } from "./NativeExtensionHostRPC.js";
-
 import { Relay } from "./Relay.js";
-
 import { OnServicesReady } from "./ServiceReadiness.js";
-
 import { ReadCelService } from "./Services.Registry.js";
 
 /** Resolves the live `__CEL_SERVICES__` bag, or `undefined` when absent. */
@@ -463,7 +455,9 @@ const ResolveNotebookContext = (
 
 						BindEditor(
 							Editor,
+
 							ID,
+
 							NativeExtensionHostOwnsNotebooks,
 						);
 					}
@@ -857,16 +851,19 @@ const ConvertNotebookRawEvents = (
 
 		if (Kind === NotebookCellsChangeKind.ModelChange) {
 			Out.push({
-				changes: (Array.isArray(Event.changes) ? Event.changes : []).map(
-					(Change: any) => [
-						Array.isArray(Change) ? Change[0] : 0,
-						Array.isArray(Change) ? Change[1] : 0,
-						(Array.isArray(Change) && Array.isArray(Change[2])
-							? Change[2]
-							: []
-						).map(NotebookCellDto),
-					],
-				),
+				changes: (Array.isArray(Event.changes)
+					? Event.changes
+					: []
+				).map((Change: any) => [
+					Array.isArray(Change) ? Change[0] : 0,
+
+					Array.isArray(Change) ? Change[1] : 0,
+
+					(Array.isArray(Change) && Array.isArray(Change[2])
+						? Change[2]
+						: []
+					).map(NotebookCellDto),
+				]),
 
 				kind: Kind,
 			});
@@ -886,9 +883,10 @@ const ConvertNotebookRawEvents = (
 
 				kind: Kind,
 
-				outputs: (Array.isArray(Event.outputs) ? Event.outputs : []).map(
-					NotebookOutputDto,
-				),
+				outputs: (Array.isArray(Event.outputs)
+					? Event.outputs
+					: []
+				).map(NotebookOutputDto),
 			});
 		} else if (Kind === NotebookCellsChangeKind.OutputItem) {
 			const RawItems = Array.isArray(Event.outputItems)
@@ -1492,6 +1490,7 @@ export default async (Dependencies: {
 
 			const Context = ResolveNotebookContext(
 				URI,
+
 				NativeExtensionHostOwnsNotebooks,
 			);
 
@@ -1532,6 +1531,7 @@ export default async (Dependencies: {
 				for (const Entry of OpenedNotebooks.values()) {
 					const Context = ResolveNotebookContext(
 						Entry.uri,
+
 						NativeExtensionHostOwnsNotebooks,
 					);
 

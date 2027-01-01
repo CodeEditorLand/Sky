@@ -23,14 +23,12 @@
  */
 
 import { TelemetryEvents } from "@codeeditorland/common/Generated/TelemetrySchema/Constants.js";
-
 import {
 	ScheduleTimeout,
 	SystemClock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
 import ResolveHost from "../../../Function/Sky/Bridge/Function/ResolveHost.js";
-
 import { ReadCelService } from "../../../Function/Sky/Bridge/Services.Registry.js";
 
 // The `__name` shim, WKWebView polyfills (requestIdleCallback, cancelIdleCallback,

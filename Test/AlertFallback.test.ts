@@ -27,16 +27,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import InstallSimpleRelays from "../Source/Function/Sky/Bridge/InstallSimpleRelays.js";
-
 import InstallUIRequests from "../Source/Function/Sky/Bridge/InstallUIRequests.js";
-
 import Notification, {
 	FALLBACK_MESSAGE,
 	ResolveActionLabel,
 	ResolveMessageDetail,
 	ResolveMessageText,
 } from "../Source/Function/Sky/Bridge/Notification.js";
-
 import { Flush, InstallFakeDOM, InstallFakeServices } from "./FakeBridge.js";
 
 type FakeElement = {

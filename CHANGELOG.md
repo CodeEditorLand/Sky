@@ -1,13 +1,13 @@
-# Changelog - [Sky][Sky] 🌌
+# Changelog - [`Sky`][Sky] 🌌
 
-[Sky][Sky] 🌌 is our UI component layer - the Astro-driven renderer that hosts
+[`Sky`][Sky] 🌌 is our UI component layer - the Astro-driven renderer that hosts
 the workbench inside our Tauri webview. This file records what we built in our
 voice, version by version. Format adapted from
 [Keep a Changelog](https://keepachangelog.com/).
 
 ## [v2.2] - Bundled-Electron Profile: Correctness Pass
 
-We brought the [Sky][Sky] 🌌 bundle to parity with the bundled-electron
+We brought the [`Sky`][Sky] 🌌 bundle to parity with the bundled-electron
 workbench profile and added the bridge calls that close the event-race window
 between [Cocoon][Cocoon] 🦋's extension activation cascade and our renderer-side
 listeners.
@@ -65,7 +65,7 @@ path to our local OTLP collector and PostHog.
   it with a Tauri-native flow elsewhere.
 - **Workbench loading instrumentation** moved from `console.log` to
   `performance.mark()` so OTel captures it without a parser pass.
-- **[Wind][Wind] 🍃 import path** corrected to
+- **[`Wind`][Wind] 🍃 import path** corrected to
   `@codeeditorland/wind/Target/Function/Install`.
 - **`astro.config.ts`** extended with 83+ lines for telemetry and a Vite OTLP
   proxy so dev-server traces go to localhost without CORS.
@@ -77,7 +77,7 @@ path to our local OTLP collector and PostHog.
 
 ## [v2.0] - Editor Launch (Astro 6 + Vite 8)
 
-We brought the [Sky][Sky] 🌌 bundle onto the next generation of our build
+We brought the [`Sky`][Sky] 🌌 bundle onto the next generation of our build
 substrate.
 
 ### Added

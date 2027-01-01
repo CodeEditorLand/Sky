@@ -1,19 +1,13 @@
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
-
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
-
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { SkyChannels } from "../../Generated/SkyChannels.js";
-
 import { ApplyTreeViewUIState } from "./InstallTreeView.js";
-
 import { Relay, SimpleRelay } from "./Relay.js";
-
 import { CreateServiceGate, SERVICES_READY_EVENT } from "./ServiceReadiness.js";
-
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 import {
 	DescriptorChannel,
 	DescriptorChannelsByPrefix,
@@ -160,7 +154,10 @@ export default async (Dependencies: {
 	// layer or React component can also listen at the DOM level.
 	const RefreshExtensionsView = (Services: ServicesProbe | null): boolean => {
 		try {
-			const Execute = ReadCelService<any>(CelServiceKey.Commands, Services)?.executeCommand;
+			const Execute = ReadCelService<any>(
+				CelServiceKey.Commands,
+				Services,
+			)?.executeCommand;
 
 			if (typeof Execute !== "function") return false;
 
@@ -309,10 +306,7 @@ export default async (Dependencies: {
 					Channel,
 				),
 			)
-			.map(
-				(Channel) =>
-					[Channel, DescriptorDOMEvent(Channel)] as const,
-			);
+			.map((Channel) => [Channel, DescriptorDOMEvent(Channel)] as const);
 
 	for (const [Channel, EventName] of TreeViewStateChannels) {
 		await Register(Channel, (Payload: unknown) => {

@@ -37,15 +37,12 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import InstallProgressTerminalWorkSpace from "../Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.js";
-
 import {
 	CreateFakeBridge,
 	Flush,
@@ -165,9 +162,7 @@ afterEach(() => {
 	}
 });
 
-const BuildInstall = async (
-	ExtraServices: Record<string, unknown> = {},
-) => {
+const BuildInstall = async (ExtraServices: Record<string, unknown> = {}) => {
 	const { Dispatched } = InstallFakeDOM();
 
 	const { Calls } = InstallFakeTauri();
@@ -738,11 +733,13 @@ describe("terminal bridge cross-package contracts", () => {
 
 			const Body = SkyTerminalBridge.slice(
 				Start,
+
 				End === -1 ? undefined : End,
 			);
 
 			expect(
 				Body.includes("SkyTerminalAdapter.NativeExtensionHostOwns()"),
+
 				Function,
 			).toBe(true);
 		}
@@ -793,17 +790,7 @@ describe("terminal bridge cross-package contracts", () => {
 	});
 
 	it("emits trusted OSC 633 command and cwd sequences from the bundled shell scripts", () => {
-		for (const Marker of [
-			"E;",
-
-			"Cwd=",
-
-			"633;C",
-
-			"633;D",
-
-			"VSCODE_NONCE",
-		]) {
+		for (const Marker of ["E;", "Cwd=", "633;C", "633;D", "VSCODE_NONCE"]) {
 			expect(ShellIntegrationScripts, Marker).toContain(Marker);
 		}
 

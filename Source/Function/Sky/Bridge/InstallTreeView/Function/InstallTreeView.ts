@@ -5,22 +5,16 @@
  */
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
-import { CelServiceKey, ReadCelService } from "../../Services.Registry.js";
 
 import Relay from "../../Relay/Function/Relay.js";
-
 import {
 	CreateKeyedRetryQueue,
 	SERVICES_READY_EVENT,
 } from "../../ServiceReadiness.js";
-
-
+import { CelServiceKey, ReadCelService } from "../../Services.Registry.js";
 import type CelTreeViewDescriptor from "../Interface/CelTreeViewDescriptor.js";
-
 import type CelServices from "../Type/CelServices.js";
-
 import RevealTreeViewItem from "./RevealTreeViewItem.js";
-
 import TreeItemHandles from "./TreeItemHandles.js";
 
 /** Installs the tree-view bridge listeners. */
@@ -526,7 +520,9 @@ export default async (Dependencies: {
 
 		const Services = GetServices() as any;
 
-		const Views = ReadCelService<any>(CelServiceKey.Views, Services) ?? ReadCelService<any>(CelServiceKey.ViewsService, Services);
+		const Views =
+			ReadCelService<any>(CelServiceKey.Views, Services) ??
+			ReadCelService<any>(CelServiceKey.ViewsService, Services);
 
 		if (typeof Views?.onDidChangeViewVisibility !== "function") return;
 

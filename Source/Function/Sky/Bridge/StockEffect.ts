@@ -15,7 +15,10 @@
  * - Origin is a cooperative stamp; an unstamped legacy frame is compatible with Mountain-origin relays, never inferred from frame shape.
  */
 
-import { Origin, ReadOrigin } from "@codeeditorland/common/Target/Function/Origin.js";
+import {
+	Origin,
+	ReadOrigin,
+} from "@codeeditorland/common/Target/Function/Origin.js";
 
 import type { SkyBridgeEffectPolicyRow } from "../../../Generated/Bridge/SkyBridgeAdapters/Shared.js";
 

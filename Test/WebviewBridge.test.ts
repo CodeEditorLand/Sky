@@ -50,17 +50,13 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
+import { GlobalProviderRegistrationBroker } from "@codeeditorland/common/Generated/ProviderRegistration/ProviderRegistration.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import InstallWebView from "../Source/Function/Sky/Bridge/InstallWebView.js";
-
-import { GlobalProviderRegistrationBroker } from "@codeeditorland/common/Generated/ProviderRegistration/ProviderRegistration.js";
-
 import {
 	CreateFakeBridge,
 	Flush,
@@ -402,7 +398,11 @@ describe("custom editor effect family contracts", () => {
 const InstallCustomEditorHarness = async (
 	Capabilities: Record<string, boolean>,
 
-	Options?: { BackupID?: string; BackupReply?: string; WorkingCopy?: boolean },
+	Options?: {
+		BackupID?: string;
+		BackupReply?: string;
+		WorkingCopy?: boolean;
+	},
 ) => {
 	const { Document } = InstallFakeDOM();
 
@@ -584,12 +584,6 @@ const InstallCustomEditorHarness = async (
 
 		Bridge,
 
-		RegisterWorkingCopy,
-
-		RegisteredWorkingCopies,
-
-		WorkingCopyDispose,
-
 		Calls,
 
 		Document,
@@ -604,11 +598,17 @@ const InstallCustomEditorHarness = async (
 
 		Notifications,
 
+		RegisterWorkingCopy,
+
+		RegisteredWorkingCopies,
+
 		Requests,
 
 		Resolvers,
 
 		ViewType,
+
+		WorkingCopyDispose,
 	};
 };
 
@@ -1029,6 +1029,7 @@ describe("custom editor backup and hot-exit", () => {
 		const { Document, Effects, MakeInput, Requests, Resolvers, ViewType } =
 			await InstallCustomEditorHarness(
 				{},
+
 				{ BackupID: "restored-1", BackupReply: "backup-2" },
 			);
 
@@ -1210,7 +1211,8 @@ describe("webview panel create fallback and native ownership", () => {
 			viewType: "test.pending",
 		});
 
-		const HandleRegistry = (globalThis as any).__CEL_WEBVIEW_VIEWS_BY_HANDLE__;
+		const HandleRegistry = (globalThis as any)
+			.__CEL_WEBVIEW_VIEWS_BY_HANDLE__;
 
 		expect(HandleRegistry.has(Handle)).toBe(false);
 
@@ -1301,12 +1303,15 @@ describe("webview panel create fallback and native ownership", () => {
 		});
 
 		expect(
-			(globalThis as any).__CEL_WEBVIEW_VIEWS_BY_HANDLE__.has("panel-throws"),
+			(globalThis as any).__CEL_WEBVIEW_VIEWS_BY_HANDLE__.has(
+				"panel-throws",
+			),
 		).toBe(false);
 
 		expect(
-			(globalThis as any).__CEL_WEBVIEW_PENDING_CREATES__.get("panel-throws")
-				?.ViewType,
+			(globalThis as any).__CEL_WEBVIEW_PENDING_CREATES__.get(
+				"panel-throws",
+			)?.ViewType,
 		).toBe("test.throws");
 
 		InstallFakeServices(null);
@@ -1336,7 +1341,9 @@ describe("webview panel create fallback and native ownership", () => {
 				Editor: {
 					activeEditor: null,
 
-					onDidActiveEditorChange: vi.fn(() => ({ dispose: vi.fn() })),
+					onDidActiveEditorChange: vi.fn(() => ({
+						dispose: vi.fn(),
+					})),
 				},
 
 				EditorGroups: {
@@ -1428,6 +1435,7 @@ describe("webview panel create fallback and native ownership", () => {
 						(Event) =>
 							Event.Target === "document" && Event.Type === Type,
 					),
+
 					Type,
 				).toBe(true);
 			}

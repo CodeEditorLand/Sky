@@ -18,16 +18,12 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, it } from "vitest";
-
 import * as Capability from "@codeeditorland/common/Generated/FeatureCore/Capability.js";
-
 import * as Runtime from "@codeeditorland/common/Generated/FeatureCore/Runtime.js";
+import { describe, expect, it } from "vitest";
 
 import * as Defines from "../Source/Generated/FeatureCore/Defines.js";
 

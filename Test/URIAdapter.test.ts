@@ -17,7 +17,6 @@
  */
 
 import { URI as UpstreamURI } from "@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/base/common/uri.js";
-
 import { beforeEach, describe, expect, it } from "vitest";
 
 import {

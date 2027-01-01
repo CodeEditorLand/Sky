@@ -5,7 +5,6 @@
  */
 
 import type Variant from "../Type/Variant.js";
-
 import Variants from "../Value/Variants.js";
 
 const Aliases: Readonly<Record<string, Variant>> = {

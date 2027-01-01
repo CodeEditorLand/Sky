@@ -5,9 +5,7 @@
  */
 
 import type FakeDispatchedEvent from "../Type/FakeDispatchedEvent.js";
-
 import type FakeEventTarget from "../Type/FakeEventTarget.js";
-
 import CreateEventTarget from "./CreateEventTarget.js";
 
 /** Install fake `document`/`window` event targets on `globalThis`. */

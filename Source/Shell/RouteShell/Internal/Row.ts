@@ -7,7 +7,6 @@
 import { RouteCatalog } from "@codeeditorland/wind/Target/Configuration/RouteCatalog.js";
 
 import type ShellRow from "../Type/ShellRow.js";
-
 import type { RouteRow } from "../Value/ShellTable.js";
 
 /** Decode one canonical ShellTable Container row; `Shape` resolves through Wind's RouteCatalog. */

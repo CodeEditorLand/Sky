@@ -28,9 +28,7 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -66,7 +64,10 @@ describe("Sky workbench trust and Settings Sync capability", () => {
 		) as Record<string, unknown>;
 
 		const Store = Product["configurationSync.store"] as
-			| { url?: string; authenticationProviders?: Record<string, unknown> }
+			| {
+					url?: string;
+					authenticationProviders?: Record<string, unknown>;
+			  }
 			| null
 			| undefined;
 
@@ -101,7 +102,9 @@ describe("Sky workbench trust and Settings Sync capability", () => {
 
 			expect(Source).not.toMatch(/enableWorkspaceTrust:\s*false/);
 
-			expect(Source).not.toMatch(/settingsSyncOptions:\s*\{\s*enabled:\s*false/);
+			expect(Source).not.toMatch(
+				/settingsSyncOptions:\s*\{\s*enabled:\s*false/,
+			);
 		}
 	});
 });

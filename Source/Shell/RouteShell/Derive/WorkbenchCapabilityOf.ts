@@ -36,7 +36,6 @@
  */
 
 import type Variant from "../Type/Variant.js";
-
 import type WorkbenchCapability from "../Type/WorkbenchCapability.js";
 
 const SettingsSyncReasonOf = (Variant: Variant): string => {
@@ -51,9 +50,9 @@ const SettingsSyncReasonOf = (Variant: Variant): string => {
 };
 
 export default (Variant: Variant): WorkbenchCapability => ({
-	WorkspaceTrust: "Stock",
-
 	SettingsSync: "Stock",
 
 	SettingsSyncReason: SettingsSyncReasonOf(Variant),
+
+	WorkspaceTrust: "Stock",
 });

@@ -17,7 +17,6 @@ import {
 	TelemetryAttributes,
 	TelemetryEvents,
 } from "@codeeditorland/common/Generated/TelemetrySchema/Constants.js";
-
 import {
 	ScheduleTimeout,
 	SystemClock,

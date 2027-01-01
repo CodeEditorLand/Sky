@@ -5,18 +5,13 @@
  */
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
+
 import { CelServiceKey, ReadCelService } from "../../Services.Registry.js";
-
 import type CelTreeViewDescriptor from "../Interface/CelTreeViewDescriptor.js";
-
 import ApplyTreeViewExpanded from "./ApplyTreeViewExpanded.js";
-
 import NormalizeTreeViewBadge from "./NormalizeTreeViewBadge.js";
-
 import NormalizeTreeViewMessage from "./NormalizeTreeViewMessage.js";
-
 import SetTreeViewSelection from "./SetTreeViewSelection.js";
-
 import TreeItemHandles from "./TreeItemHandles.js";
 
 /**
@@ -38,7 +33,10 @@ export default (
 	let TreeView: CelTreeViewDescriptor | null | undefined;
 
 	try {
-		TreeView = ReadCelService<any>(CelServiceKey.TreeViewByViewID, GetServices?.())?.(ViewID);
+		TreeView = ReadCelService<any>(
+			CelServiceKey.TreeViewByViewID,
+			GetServices?.(),
+		)?.(ViewID);
 	} catch {
 		return false;
 	}

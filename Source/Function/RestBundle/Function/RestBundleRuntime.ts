@@ -9,7 +9,6 @@ import { dirname, resolve } from "node:path";
 import type { RestBundleManifest } from "@codeeditorland/common/Generated/RestBundle.js";
 
 import type RestBundleRuntimeInfo from "../Type/RuntimeInfo.js";
-
 import AbsoluteURL from "./AbsoluteURL.js";
 
 /** Resolve the runtime URLs for a validated manifest. */

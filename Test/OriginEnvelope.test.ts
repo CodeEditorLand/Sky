@@ -29,7 +29,6 @@ import {
 	ResolveOrigin,
 	StampOrigin,
 } from "@codeeditorland/common/Target/Function/Origin.js";
-
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -499,11 +498,14 @@ describe("shared stock-effect yield decision", () => {
 
 		const Policy = {
 			Family: "Test",
-			Guard: { Condition: "NativeExtensionHostRPC" as const, YieldTo: "Stock" as const },
-			Origin: "ExtHost" as const,
-			YieldToStock: true,
+			Guard: {
+				Condition: "NativeExtensionHostRPC" as const,
+				YieldTo: "Stock" as const,
+			},
 			LegacyCompatibleOrigin: "MountainNative" as const,
 			LegacyYieldsToStock: false,
+			Origin: "ExtHost" as const,
+			YieldToStock: true,
 		};
 
 		expect(
@@ -547,13 +549,13 @@ describe("shared stock-effect yield decision", () => {
 		).toBe(false);
 
 		// Legacy unstamped frames are Mountain-compatible: never yielded, no shape sniffing.
-		expect(ShouldYieldToStockRenderer({ preserveFocus: true }, Policy, true)).toBe(
-			false,
-		);
+		expect(
+			ShouldYieldToStockRenderer({ preserveFocus: true }, Policy, true),
+		).toBe(false);
 
-		expect(ShouldYieldToStockRenderer({ uri: "file:///a" }, Policy, true)).toBe(
-			false,
-		);
+		expect(
+			ShouldYieldToStockRenderer({ uri: "file:///a" }, Policy, true),
+		).toBe(false);
 
 		expect(
 			ShouldYieldToStockRenderer(

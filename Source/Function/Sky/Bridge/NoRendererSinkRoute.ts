@@ -25,12 +25,11 @@
  * - Reads generated rows only; it does not probe runtime sink attachment.
  */
 
+import WindRoute from "@codeeditorland/wind/Target/Configuration/Route.js";
 import {
 	SurfaceDescriptorRows,
 	type SurfaceDescriptor,
 } from "@codeeditorland/wind/Target/Transport/Generated/SurfaceDescriptor.js";
-
-import WindRoute from "@codeeditorland/wind/Target/Configuration/Route.js";
 
 /** Generated route/preset no-renderer-sink policy rows (`Common::Surface::Policy::NoSink_Routes`). */
 export const NoRendererSinkRouteRows: readonly SurfaceDescriptor[] =

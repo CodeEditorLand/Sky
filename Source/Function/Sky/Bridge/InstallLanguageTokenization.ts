@@ -54,8 +54,8 @@
  */
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 /** Resolve one pending Mountain UI request (`ResolveUIRequest` Tauri command). */
 type ResolveUIRequest = (RequestID: string, Result: unknown) => unknown;

@@ -32,9 +32,7 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -136,7 +134,9 @@ describe("Sky bridge channel ownership and wiring", () => {
 
 		expect(DeadChannels).toContain("DescriptorChannelsByPrefix");
 
-		expect(DeadChannels).toContain('DescriptorChannel("sky://debug/start")');
+		expect(DeadChannels).toContain(
+			'DescriptorChannel("sky://debug/start")',
+		);
 
 		expect(DeadChannels).toContain("DescriptorDOMEvent");
 

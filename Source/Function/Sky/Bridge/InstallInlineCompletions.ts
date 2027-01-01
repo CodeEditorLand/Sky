@@ -26,13 +26,11 @@
  */
 
 import { MintRequestID } from "@codeeditorland/common/Target/Function/Identity.js";
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
-
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import { SkyLanguageFeaturesAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/LanguageFeatures.js";
-
 import { OnServicesReady } from "./ServiceReadiness.js";
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 /** Register the non-native fallback wildcard inline-completions provider. */
 export default async (Dependencies: {
@@ -577,7 +575,10 @@ export default async (Dependencies: {
 
 	/** Register the provider once; returns `false` when the service is not ready. */
 	const TryRegisterProvider = (): boolean => {
-		const LanguageFeatures = ReadCelService<any>(CelServiceKey.LanguageFeatures, GetServices());
+		const LanguageFeatures = ReadCelService<any>(
+			CelServiceKey.LanguageFeatures,
+			GetServices(),
+		);
 
 		if (!LanguageFeatures?.inlineCompletionsProvider?.register) {
 			return false;
@@ -651,8 +652,14 @@ export default async (Dependencies: {
 		if (UnificationAttached) return;
 
 		const Service =
-			ReadCelService<any>(CelServiceKey.InlineCompletionsUnification, GetServices()) ??
-			ReadCelService<any>(CelServiceKey.InlineCompletionsUnificationService, GetServices());
+			ReadCelService<any>(
+				CelServiceKey.InlineCompletionsUnification,
+				GetServices(),
+			) ??
+			ReadCelService<any>(
+				CelServiceKey.InlineCompletionsUnificationService,
+				GetServices(),
+			);
 
 		if (!Service) return;
 

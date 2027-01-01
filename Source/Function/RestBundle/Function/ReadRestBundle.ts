@@ -7,20 +7,15 @@
 import { readFileSync } from "node:fs";
 
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
-
 import {
 	ValidateRestBundleManifest,
 	type RestBundleManifest,
 } from "@codeeditorland/common/Generated/RestBundle.js";
-
 import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
 
 import type RestBundleState from "../Type/State.js";
-
 import Fail from "./Fail.js";
-
 import RestBundleManifestPath from "./RestBundleManifestPath.js";
-
 import RestBundleRuntime from "./RestBundleRuntime.js";
 
 let CachedPath: string | null | undefined;
@@ -62,7 +57,9 @@ export default (
 
 	if (ManifestPath === null) {
 		CachedPath = null;
+
 		CachedState = null;
+
 		return null;
 	}
 
@@ -76,11 +73,14 @@ export default (
 
 	const State: RestBundleState = {
 		Manifest,
+
 		ManifestPath,
+
 		Runtime: RestBundleRuntime(Manifest, ManifestPath),
 	};
 
 	CachedPath = ManifestPath;
+
 	CachedState = State;
 
 	return State;

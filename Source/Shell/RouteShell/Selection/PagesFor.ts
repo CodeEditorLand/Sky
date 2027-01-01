@@ -5,21 +5,14 @@
  */
 
 import { ReadEnvironment } from "@codeeditorland/common/Generated/EnvironmentRegistry/Reader.js";
-
 import { ResolveRoute } from "@codeeditorland/wind/Target/Configuration/Route.js";
 
 import ShellForRoute from "../Derive/ShellForRoute.js";
-
 import type Variant from "../Type/Variant.js";
-
 import ShellTable from "../Value/ShellTable.js";
-
 import Variants from "../Value/Variants.js";
-
 import Active from "./Active.js";
-
 import Canonical from "./Canonical.js";
-
 import RestBundleOn from "./RestBundleOn.js";
 
 /**

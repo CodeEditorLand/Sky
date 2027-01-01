@@ -39,14 +39,12 @@
  *   ids.
  */
 
-import { CreateContainer } from "@codeeditorland/common/Target/Function/Container.js";
-
-import type {
-	Container,
-	Kind,
-	NoFacets,
+import {
+	CreateContainer,
+	type Container,
+	type Kind,
+	type NoFacets,
 } from "@codeeditorland/common/Target/Function/Container.js";
-
 import WindRoute from "@codeeditorland/wind/Target/Configuration/Route.js";
 
 import {
@@ -56,11 +54,11 @@ import {
 	type ContributionCommandOwner,
 	type ContributionCommandSource,
 } from "../../../Generated/ContributionRegistry.js";
-
 import { NoRendererSinkRouteOf } from "./NoRendererSinkRoute.js";
 
 /** Typed outcome of one command dispatch on one route. */
-export type CommandRouteOutcome = "Allow" | "Discard" | "RefuseNoRenderer" | "RefuseDisabled";
+export type CommandRouteOutcome =
+	"Allow" | "Discard" | "RefuseNoRenderer" | "RefuseDisabled";
 
 /** Policy source that decided one command route outcome. */
 export type CommandRoutePolicySource =
@@ -118,7 +116,8 @@ export default (
 
 	let Outcome: CommandRouteOutcome = "Allow";
 
-	let Policy: CommandRoutePolicySource = Row === undefined ? "StockFallback" : "ContributionDispatch";
+	let Policy: CommandRoutePolicySource =
+		Row === undefined ? "StockFallback" : "ContributionDispatch";
 
 	let Reason = `Sky:CommandRoute:Allow:${RouteName}/${Command}`;
 

@@ -197,8 +197,7 @@ export const CreateDescriptorBridge = (): DescriptorBridge => {
 
 		UnclaimedSkyChannels(): string[] {
 			return SkyEventChannels.filter(
-				(Channel) =>
-					!Registered.has(Channel) && !Claimed.has(Channel),
+				(Channel) => !Registered.has(Channel) && !Claimed.has(Channel),
 			);
 		},
 	};

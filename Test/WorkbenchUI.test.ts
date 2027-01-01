@@ -77,9 +77,7 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -513,7 +511,6 @@ describe("Sky workbench UI wiring", () => {
 		]) {
 			expect(EditorOperations, Token).toContain(Token);
 		}
-
 	});
 
 	it("comments viewlet is exposed, seeded and forwards the active thread", () => {

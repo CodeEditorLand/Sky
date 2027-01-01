@@ -32,9 +32,7 @@
  */
 
 import fs from "node:fs";
-
 import path from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, it } from "vitest";
@@ -314,7 +312,8 @@ describe("native extension-host RPC accessor", () => {
 		const Testing = Read("InstallTests.ts");
 
 		expect(
-			Testing.split("SkyTestingAdapter.NativeExtensionHostOwns()").length - 1,
+			Testing.split("SkyTestingAdapter.NativeExtensionHostOwns()")
+				.length - 1,
 		).toBeGreaterThanOrEqual(7);
 
 		for (const Marker of [

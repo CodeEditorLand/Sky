@@ -28,15 +28,13 @@
 import { describe, expect, it } from "vitest";
 
 import ResolveCommandRoutePolicy from "../Source/Function/Sky/Bridge/CommandDispatch.js";
-
 import {
 	HasNoRendererSinkPolicy,
 	NoRendererSinkRouteRows,
 } from "../Source/Function/Sky/Bridge/NoRendererSinkRoute.js";
-
 import {
-	CONTRIBUTION_COMMANDS,
 	CONTRIBUTION_COMMAND_COUNT,
+	CONTRIBUTION_COMMANDS,
 	ContributionCommandOf,
 } from "../Source/Generated/ContributionRegistry.js";
 
@@ -54,7 +52,9 @@ describe("Sky command dispatch route policy", () => {
 			Previous = Row.ID;
 		}
 
-		expect(ContributionCommandOf("workbench.action.files.save")).toBeDefined();
+		expect(
+			ContributionCommandOf("workbench.action.files.save"),
+		).toBeDefined();
 	});
 
 	it("refuses a command on a generated no-sink route with the typed route policy", () => {

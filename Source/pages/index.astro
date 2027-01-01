@@ -137,7 +137,9 @@ if (__LAND_REST_BUNDLE__) {
 			serverBasePath: "/",
 			connectionToken: "dummy-token",
 			enableWorkspaceTrust: Capability.WorkspaceTrust === "Stock",
-			settingsSyncOptions: { enabled: Capability.SettingsSync === "Stock" },
+			settingsSyncOptions: {
+				enabled: Capability.SettingsSync === "Stock",
+			},
 			productConfiguration: {
 				embedderIdentifier: EmbedderID,
 				nameShort: "FIDDEE",

@@ -20,11 +20,8 @@
  */
 
 import { SkyDiagnosticsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/Diagnostics.js";
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
-
-
 import { CreateServiceGate } from "./ServiceReadiness.js";
-
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 import { DescriptorChannelsByPrefix } from "./SurfaceDescriptorBridge.js";
 
 /** Register the diagnostics listener that writes markers through `IMarkerService.changeOne`. */
@@ -62,7 +59,8 @@ export default async (Dependencies: {
 		SkyDiagnosticsAdapter.NativeExtensionHostOwns();
 
 	/** Descriptor-derived diagnostics channel (no hand channel constant). */
-	const DiagnosticsChannel = DescriptorChannelsByPrefix("sky://diagnostics/")[0];
+	const DiagnosticsChannel =
+		DescriptorChannelsByPrefix("sky://diagnostics/")[0];
 
 	if (!DiagnosticsChannel) {
 		throw new Error(
@@ -110,7 +108,12 @@ export default async (Dependencies: {
 	const MarkersGate = CreateServiceGate<any>({
 		GetServices,
 
-		Ready: (Services) => !!(ReadCelService<any>(CelServiceKey.Markers, Services)?.changeOne && ReadCelService<any>(CelServiceKey.URI, Services)),
+		Ready: (Services) =>
+			!!(
+				ReadCelService<any>(CelServiceKey.Markers, Services)
+					?.changeOne &&
+				ReadCelService<any>(CelServiceKey.URI, Services)
+			),
 	});
 
 	const HandleDiagnostics = (Payload: any): void => {

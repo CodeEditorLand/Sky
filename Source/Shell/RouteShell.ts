@@ -70,7 +70,7 @@ export type {
 	PackName,
 	ShellRow,
 	Variant,
- 	WorkbenchCapability,
+	WorkbenchCapability,
 	WorkbenchType,
 } from "./RouteShell/Type.js";
 
@@ -93,6 +93,6 @@ export {
 	RoutesServedBy,
 	ShellForRoute,
 	ValidateShellRow,
- 	WorkbenchCapabilityOf,
+	WorkbenchCapabilityOf,
 	WorkbenchTypeOf,
 } from "./RouteShell/Derive.js";

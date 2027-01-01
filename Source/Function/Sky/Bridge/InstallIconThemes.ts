@@ -9,10 +9,11 @@
  *   (`cel:services-ready` / `cel:workbench-ready` plus a 50 ms poll, bounded
  *   by `TimeoutMs` = 30000 ms) because bundled layouts can
  *   install the bridge before `ExposeAccessor` runs, locates the shipped
- *   extensions root on disk, then appends the compile-time theme rows for
- *   `theme-seti`, `theme-defaults` and `theme-modern-icons` from the generated
- *   `Generated/Asset/Themes.ts` table (`Maintain.AssetTables`, projected from
- *   the Rest contribution fact and the pinned extensions' `package.nls.json`)
+ *   extensions root on disk, then appends every compile-time theme row from the
+ *   generated `Generated/Asset/Themes.ts` table (`Maintain.AssetTables`,
+ *   projected from the Rest contribution fact and the pinned extensions'
+ *   `package.nls.json`), grouped by the table's own `Directory` values (no hand
+ *   directory list),
  *   to the live `WorkbenchTheme.colorThemeRegistry` /
  *   `fileIconThemeRegistry` / `productIconThemeRegistry` through the registry's
  *   own `onThemes(...)`, then fires the registry's change event and calls
@@ -33,8 +34,8 @@
  *   `_args.execPath`, `builtinExtensionsPath`, `appRoot` plus the
  *   `Static/extensions`, `Static/Application/extensions`,
  *   `resources/app/extensions` and `extensions` layouts) with
- *   `IFileService.exists`; the first root that holds
- *   `theme-seti/package.json` wins. The probe only anchors the theme file
+ *   `IFileService.exists`; the first root that holds any generated theme
+ *   directory's `package.json` wins. The probe only anchors the theme file
  *   locations (`URI.file(<root>/<directory>)`); no file is read.
  * - Non-fatal: every failure is swallowed and the result is the list of theme
  *   ids actually added (empty on no-op/failure). Idempotent through the
@@ -43,9 +44,10 @@
  * ## Limits
  *
  * - The generated table carries every built-in extension with theme
- *   contributions; `ShippedThemeExtensions` selects the three directories this
- *   fallback registers. Marketplace and user-extension themes still arrive
- *   through the extension registry.
+ *   contributions; the fallback registers every directory the table names, so
+ *   adding or removing a shipped theme extension needs no source change here.
+ *   Marketplace and user-extension themes still arrive through the extension
+ *   registry.
  * - Registers color, file icon and product icon themes from those rows;
  *   language contributions and other extension points are untouched.
  * - When no candidate root exists on disk (for example a Node server whose
@@ -74,14 +76,10 @@ type ThemeContribution = {
 	uiTheme?: string;
 };
 
-/** The built-in extensions that ship icon themes, by directory name. */
-const ShippedThemeExtensions: readonly string[] = [
-	"theme-seti",
-
-	"theme-defaults",
-
-	"theme-modern-icons",
-];
+/** Every built-in extension directory the generated theme table names, sorted. */
+const ThemeDirectories: readonly string[] = Array.from(
+	new Set(THEME_ROWS.map((Row) => Row.Directory)),
+).sort();
 
 /** Global flag proving the fallback already ran against a real root. */
 const BootstrapFlag = "__LAND_SHIPPED_ICON_THEMES__";
@@ -311,9 +309,13 @@ export default async (Dependencies: {
 		let Root: string | undefined;
 
 		for (const Candidate of CandidateRoots(Environment)) {
-			if (
-				await Exists(File, URI, `${Candidate}/theme-seti/package.json`)
-			) {
+			const Found = await Promise.all(
+				ThemeDirectories.map((Directory) =>
+					Exists(File, URI, `${Candidate}/${Directory}/package.json`),
+				),
+			);
+
+			if (Found.some(Boolean)) {
 				Root = Candidate;
 
 				break;
@@ -324,7 +326,7 @@ export default async (Dependencies: {
 
 		Global[BootstrapFlag] = true;
 
-		for (const Directory of ShippedThemeExtensions) {
+		for (const Directory of ThemeDirectories) {
 			const Rows = THEME_ROWS.filter(
 				(Row) => Row.Directory === Directory,
 			);

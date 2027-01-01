@@ -14,11 +14,12 @@
  * - `$(icon)` markers in message text are passed through unchanged; the workbench paints them through `renderLabelWithIcons`.
  */
 import {
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 	ScheduleTimeout,
 	SystemClock,
 	type Timer,
 } from "@codeeditorland/common/Target/Function/Clock.js";
+
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 import RecordDiagnostic, {
 	DiagnosticEvent,

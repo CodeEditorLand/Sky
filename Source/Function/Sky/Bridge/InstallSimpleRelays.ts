@@ -1,7 +1,8 @@
 import RecordDiagnostic, {
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 import { SkyDialogsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/Dialogs.js";
 

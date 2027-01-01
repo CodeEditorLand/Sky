@@ -1347,3 +1347,5 @@ export default async (Dependencies: {
 
 		// Stock `$postMessage(handle, jsonMessage, ...buffers)` sends the
 		// message serialized as a JSON string plus base64 `buffers`; legacy
+	});
+}

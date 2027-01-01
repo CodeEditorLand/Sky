@@ -93,6 +93,7 @@
  * Because: each channel has one handler and grouping them here avoids sprawling across eleven tiny files.
  */
 import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
+import {
 	ScheduleTimeout,
 	Sleep,
 	SystemClock,
@@ -1489,3 +1490,16 @@ export default async (Dependencies: {
 							{
 								options: Options ?? {},
 								providerId: ProviderID,
+							}
+						);
+					}
+				}
+			}
+		} catch (Error) {
+			ReportProviderError(
+				Key,
+				`createContributedTerminalProfile failed: ${String((Error as any)?.message ?? Error)}`,
+			);
+		}
+	};
+};

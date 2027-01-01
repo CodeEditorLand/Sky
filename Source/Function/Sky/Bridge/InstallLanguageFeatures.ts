@@ -1984,9 +1984,5 @@ export default async (Dependencies: {
 				},
 			},
 		],
-
-		[
-			"documentFormattingEditProvider",
-
-			{
-				provideDocumentFormattingEdits: async (
+	];
+};

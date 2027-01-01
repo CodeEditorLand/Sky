@@ -439,7 +439,7 @@ describe("LSP Hover fix: end-to-end relay ordering", () => {
     const Token = {
       isCancellationRequested: false,
       onCancellationRequested: vi.fn(() => ({ dispose: vi.fn() })),
-    });
+    };
 
     // Simulate the complete flow:
     // 1. Wind queues document delta (one-in-flight)

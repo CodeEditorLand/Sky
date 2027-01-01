@@ -107,7 +107,7 @@
  *   document, so pre-bind edits are never dropped.
  * - The fallback mirrors stock `MainThreadNotebookDocuments` only; it does not
  *   synthesize Mountain-stored document versions (Mountain's stored `version`
- *   is 1-based and belongs to the Mountain-origin `Notebook::Trait` state, not
+ *   is 1-based and belongs to the Mountain-origin `Notebook::WorkbenchNotebook` state, not
  *   to the ext-host document).
  */
 

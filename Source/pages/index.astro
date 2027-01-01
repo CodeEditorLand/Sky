@@ -50,8 +50,8 @@ const Variant = Active();
 const Bundle = BundleOn();
 const WorkbenchType = WorkbenchTypeOf(Variant);
 
-// Per-variant workbench feature cells (trust enabled through the stock flow;
-// Settings Sync stays a truthful Disabled cell until a store backend exists).
+// Per-variant workbench feature cells (trust and Settings Sync run through the
+// stock flow: product.json configurationSync.store names the Land sync store).
 const Capability = WorkbenchCapabilityOf(Variant);
 
 // Build-time defines (literals after Vite's define substitution).

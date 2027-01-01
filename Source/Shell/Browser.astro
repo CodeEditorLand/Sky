@@ -30,8 +30,8 @@ const Workbench = __LAND_REST_BUNDLE__
 const EmbedderID =
 	BundleState?.Manifest.variant === "electron" ? "desktop" : "browser";
 
-// Per-variant workbench feature cells (trust enabled through the stock flow;
-// Settings Sync stays a truthful Disabled cell until a store backend exists).
+// Per-variant workbench feature cells (trust and Settings Sync run through the
+// stock flow: product.json configurationSync.store names the Land sync store).
 const Capability = WorkbenchCapabilityOf("Browser");
 
 // The worker path only. `BASE_REMOTE` is added at runtime, because

@@ -44,10 +44,11 @@
 *   mappings.
  * - `WorkbenchCapabilityOf(Variant)` (from `RouteShell/Derive/
  *   WorkbenchCapabilityOf.ts`) returns the per-variant workbench feature cells
- *   (`WorkspaceTrust` is `Stock` on every shell; `SettingsSync` is `Disabled`
- *   with a reason until a Land sync store backend and the desktop shared-process
- *   engine host exist). Shell pages bake `enableWorkspaceTrust` and
- *   `settingsSyncOptions` from that row.
+ *   (`WorkspaceTrust` is `Stock` and `SettingsSync` is `Stock` on every shell:
+ *   `Public/product.json` declares the Land sync store
+ *   `fiddee://sync-store`, answered by Mountain's
+ *   `IPC::WindServiceHandlers::UserData::UserDataSync`). Shell pages bake
+ *   `enableWorkspaceTrust` and `settingsSyncOptions` from that row.
  * - `MUST` be the only Sky module reading the shell/variant env flags; the
  *   pages and `Shell/*.astro` import these helpers instead of the process environment directly.
  *

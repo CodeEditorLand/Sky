@@ -740,11 +740,11 @@ describe("Sky workbench UI wiring", () => {
 		for (const Marker of [
 			"pub(crate) fn Fn(Params:&Value) -> &Value {",
 
-			"pub(crate) fn Fn(Options:&Value) -> Option<Vec<FileFilter::Struct>> {",
+			"pub(crate) fn Fn(Options:&Value) -> Option<Vec<FileFilter::DTOFileFilter>> {",
 
 			'.get("properties")',
 
-			"OpenDialog::Struct",
+			"OpenDialog::DTOOpenDialog",
 
 			"crate::VSCode::base::common::uri::URI::file::Fn(",
 		]) {
@@ -752,7 +752,7 @@ describe("Sky workbench UI wiring", () => {
 		}
 
 		for (const Marker of [
-			"SaveDialog::Struct",
+			"SaveDialog::DTOSaveDialog",
 
 			"crate::VSCode::base::common::uri::URI::file::Fn(",
 

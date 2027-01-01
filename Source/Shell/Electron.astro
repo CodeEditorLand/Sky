@@ -41,8 +41,8 @@ const EmbedderID = BundleState
 
 const FileRoot = BundleState?.Runtime.VSCodeFileRoot ?? "/Static/Application/";
 
-// Per-variant workbench feature cells (trust enabled through the stock flow;
-// Settings Sync stays a truthful Disabled cell until a store backend exists).
+// Per-variant workbench feature cells (trust and Settings Sync run through the
+// stock flow: product.json configurationSync.store names the Land sync store).
 const Capability = WorkbenchCapabilityOf("Electron");
 
 // The worker path only. `BASE_REMOTE` is added at runtime, because

@@ -20,7 +20,7 @@ const Call = <T>(Host: RendererBridge, Params: unknown[]): Promise<T> =>
 /**
  * Installs the workbench `ISecretStorageProvider` over the one
  * `secrets:workbench` channel: the Mountain handler delegates every operation
- * to the OS keyring owner (`Common::Secret::Provider::Trait`) under the
+ * to the OS keyring owner (`Common::Secret::Provider::SecretProviderTrait`) under the
  * workbench namespace. The provider never logs or echoes a secret value.
  *
  * - `get`: resolves the stored string or `undefined` when absent.

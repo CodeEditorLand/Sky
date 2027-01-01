@@ -1570,10 +1570,10 @@ export default async (Dependencies: {
 		}
 	};
 
-	// The Wind `Target` artifact is generated from `Source`; fall back to the
-	// wire literal when the generated table has not been rebuilt yet.
+	// The wire comes from the generated SkyEvent table (single owner); never a
+	// hand wire literal here.
 	await Register(
-		SkyEvent.CommentsThreadsChanged ?? "sky://comments/threads-changed",
+		SkyEvent.CommentsThreadsChanged,
 
 		HandleCommentsChanged,
 	);

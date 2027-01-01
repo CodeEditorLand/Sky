@@ -8,14 +8,14 @@ import { ValidateRoute } from "@codeeditorland/wind/Target/Configuration/Route.j
 
 import { RouteCatalog } from "@codeeditorland/wind/Target/Configuration/RouteCatalog.js";
 
-import type ShellRow from "../Type/ShellRow.js";
+import type { RouteRow } from "../Value/ShellTable.js";
 
-/** Whether a shell row's shape validates against Wind's route invariants. */
-export default (Row: ShellRow): string[] => {
-	const Entry = RouteCatalog[Row.RouteID];
+/** Whether a shell row's route shape validates against Wind's route invariants. */
+export default (Row: RouteRow): string[] => {
+	const Entry = RouteCatalog[Row.Body.RouteID];
 
 	if (Entry === undefined)
-		return [`RouteShell: unknown RouteID ${Row.RouteID}`];
+		return [`RouteShell: unknown RouteID ${Row.Body.RouteID}`];
 
 	const Axes = {
 		Hosts: "Single",
@@ -26,8 +26,8 @@ export default (Row: ShellRow): string[] => {
 
 		Workspace: "Single",
 
-		...(Entry.Axes ?? {}),
+		...(Entry.Body.Axes ?? {}),
 	} as const;
 
-	return ValidateRoute({ ...Row.Shape, Axes });
+	return ValidateRoute({ ...Entry.Body.Shape, Axes });
 };

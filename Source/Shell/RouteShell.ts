@@ -8,10 +8,12 @@
  * - `ShellTable` (from `RouteShell/Value/ShellTable.ts`) maps every existing
  *   Sky shell variant (`Browser`, `BrowserProxy`, `Electron`, `Mountain`,
  *   `Node`, `Bundled/Browser`, `Bundled/Electron`, `Bundled/Sessions`,
- *   `Bundled/Workbench`, `Mountain/WebviewHost`) to one row: `Variant`, `Page`,
- *   representative Wind `RouteID` plus every `Routes` id the shell serves,
- *   `Shape` (read from Wind's `RouteCatalog[RouteID].Shape` - never copied),
- *   `Boot`/`PackName` for bundled pages, and `Desktop` (embedder).
+ *   `Bundled/Workbench`, `Mountain/WebviewHost`) to one canonical
+ *   `Container<RouteRowKind>` row (`RouteShell:<Variant>`): `Body.Variant`,
+ *   `Body.Page`, representative Wind `Body.RouteID` plus every `Body.Routes` id
+ *   the shell serves, and `Body.Boot`/`Body.PackName` for bundled pages; its
+ *   `ShellRow.Shape` is decoded from Wind's `RouteCatalog[RouteID].Body.Shape`
+ *   (`RouteShell/Internal/Row.ts` - never copied) and `Desktop` is the embedder.
  * - `Variants`/`Variant` (from `RouteShell/Value/Variants.ts` and
  *   `RouteShell/Type/Variant.ts`) keep the shell variant names in the original
  *   order; `Active(Env?)` (from `RouteShell/Selection/Active.ts`) resolves the

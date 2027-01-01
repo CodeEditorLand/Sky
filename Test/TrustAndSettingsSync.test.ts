@@ -12,10 +12,11 @@
  *   upstream `security.workspace.trust.enabled` default `true`). No shell keeps
  *   a literal `enableWorkspaceTrust: false`.
  * - `every shell derives settings sync`: `settingsSyncOptions.enabled` is the
- *   `SettingsSync` capability cell; while `Public/product.json` declares
- *   `configurationSync.store: null` and the stock desktop shared-process engine
- *   is not hosted, the cell is `Disabled` with a reason naming the missing store
- *   backend - never a silent `false`.
+ *   `SettingsSync` capability cell. `Public/product.json` declares the Land
+ *   sync store (`configurationSync.store.url: fiddee://sync-store`, provider
+ *   `fiddee-account`), so every shell variant reports `SettingsSync: Stock`;
+ *   the Node shell carries a reason only for the upstream webClientServer's
+ *   `--enable-sync` flag. Never a silent `false`.
  * - `MUST` fail if a shell hardcodes a disabled flag, if any shell variant
  *   reports workspace trust as disabled, or if the product store and the
  *   capability cell disagree.
@@ -64,28 +65,23 @@ describe("Sky workbench trust and Settings Sync capability", () => {
 			fs.readFileSync(path.join(Root, "Public/product.json"), "utf8"),
 		) as Record<string, unknown>;
 
-		const StoreConfigured =
-			Product["configurationSync.store"] !== null &&
-			Product["configurationSync.store"] !== undefined;
+		const Store = Product["configurationSync.store"] as
+			| { url?: string; authenticationProviders?: Record<string, unknown> }
+			| null
+			| undefined;
+
+		expect(Store?.url).toBe("fiddee://sync-store");
+
+		expect(Store?.authenticationProviders?.["fiddee-account"]).toBeTruthy();
 
 		for (const Variant of Variants) {
 			const Capability = WorkbenchCapabilityOf(Variant);
 
-			if (StoreConfigured && Capability.SettingsSync === "Disabled") {
-				expect(Capability.SettingsSyncReason).not.toContain(
-					"configurationSync.store is null",
-				);
-			}
+			expect(Capability.SettingsSync).toBe("Stock");
 
-			if (!StoreConfigured) {
-				expect(Capability.SettingsSync).toBe("Disabled");
-
-				expect(Capability.SettingsSyncReason).toContain(
-					"configurationSync.store is null",
-				);
-			}
-
-			expect(Capability.SettingsSyncReason.length).toBeGreaterThan(0);
+			expect(Capability.SettingsSyncReason).not.toContain(
+				"configurationSync.store is null",
+			);
 		}
 	});
 

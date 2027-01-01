@@ -36,14 +36,14 @@
  *   over R1-R43 covers all ten shell variants.
  * - `PackForRoute derives pack names from the Route record`: R30/R31/R5 ->
  *   `workbench`, R7 -> `electron`, R40/R18 -> `browser`, R3/R1/R33/R41 -> none;
- *   `RouteOfShell` equals `ShellTable[Variant].RouteID`.
+ *   `RouteOfShell` equals `ShellTable[Variant].Body.RouteID`.
  * - `astro.config consumes RouteShell`: the config imports `BundledPages`,
  *   `Canonical`, `PackForRoute`, `PackList` from `./Source/Shell/RouteShell`
  *   and carries no hardcoded bundled-variant list or `Pack` env parse.
  * - `Maintain Pages and Build consume the Route record`: the authored
  *   `AUTHORED_ROUTES` fallback in
  *   `Maintain/Configuration/Source/Build/Resolution/Route/Shell/AUTHORED_ROUTES.rs`
- *   matches `ShellTable[Variant].RouteID` for every shell; `Route_Of`
+ *   matches `ShellTable[Variant].Body.RouteID` for every shell; `Route_Of`
  *   delegates to `Route::Preset::Route_Of::Fn` (which reads the reflected
  *   `routeShell.json` fact first); `Apply_Shell` writes `LandRoute`;
  *   `Knowledge/Pages/Fn.rs` resolves `--Variant` through `Route_Env::Fn`
@@ -102,6 +102,8 @@ import {
 	WorkbenchTypeOf,
 } from "../Source/Shell/RouteShell.js";
 
+import DecodeShellRow from "../Source/Shell/RouteShell/Internal/Row.js";
+
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
 const Root = path.resolve(Here, "..");
@@ -140,19 +142,21 @@ describe("Sky RouteShell", () => {
 		for (const Variant of Variants) {
 			const Row = ShellTable[Variant];
 
-			expect(Row.Variant, Variant).toBe(Variant);
+			expect(Row.Body.Variant, Variant).toBe(Variant);
 
-			expect(Row.Page.startsWith("/"), Variant).toBe(true);
+			expect(Row.Body.Page.startsWith("/"), Variant).toBe(true);
 
-			const Entry = RouteCatalog[Row.RouteID];
+			const Entry = RouteCatalog[Row.Body.RouteID];
 
-			expect(Entry, `${Variant} RouteID ${Row.RouteID}`).toBeDefined();
+			expect(Entry, `${Variant} RouteID ${Row.Body.RouteID}`).toBeDefined();
 
-			expect(Row.Shape, `${Variant} Shape`).toEqual(Entry!.Shape);
+			expect(Entry!.Body.Shape, `${Variant} Shape`).toEqual(
+				DecodeShellRow(Row).Shape,
+			);
 
-			expect(Row.Routes.length, `${Variant} Routes`).toBeGreaterThan(0);
+			expect(Row.Body.Routes.length, `${Variant} Routes`).toBeGreaterThan(0);
 
-			for (const ID of Row.Routes) {
+			for (const ID of Row.Body.Routes) {
 				expect(
 					RouteCatalog[ID],
 
@@ -163,13 +167,13 @@ describe("Sky RouteShell", () => {
 			expect(ValidateShellRow(Row), Variant).toEqual([]);
 
 			if (Variant.startsWith("Bundled/")) {
-				expect(Row.Boot, Variant).toBe(true);
+				expect(Row.Body.Boot, Variant).toBe(true);
 
-				expect(Row.PackName, Variant).toBeDefined();
+				expect(Row.Body.PackName, Variant).toBeDefined();
 			} else {
-				expect(Row.Boot, Variant).toBe(false);
+				expect(Row.Body.Boot, Variant).toBe(false);
 
-				expect(Row.PackName, Variant).toBeUndefined();
+				expect(Row.Body.PackName, Variant).toBeUndefined();
 			}
 		}
 	});
@@ -589,7 +593,7 @@ describe("Sky RouteShell", () => {
 
 		for (const Variant of Variants) {
 			expect(RouteOfShell(Variant), Variant).toBe(
-				ShellTable[Variant].RouteID,
+				ShellTable[Variant].Body.RouteID,
 			);
 		}
 	});
@@ -671,7 +675,7 @@ describe("Sky RouteShell", () => {
 			).toBeDefined();
 
 			expect(
-				ShellTable[Shell as keyof typeof ShellTable].RouteID,
+				ShellTable[Shell as keyof typeof ShellTable].Body.RouteID,
 
 				Shell,
 			).toBe(Route);

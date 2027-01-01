@@ -1,50 +1,40 @@
 /**
- * # Sky/Source/Shell/RouteShell/Internal/Row.ts: builds one `ShellRow` from a Wind route id.
+ * # Sky/Source/Shell/RouteShell/Internal/Row.ts: decodes one generated ShellTable Container row into a ShellRow.
  *
  * @module Shell/RouteShell/Internal/Row
  */
 
 import { RouteCatalog } from "@codeeditorland/wind/Target/Configuration/RouteCatalog.js";
 
-import type PackName from "../Type/PackName.js";
-
 import type ShellRow from "../Type/ShellRow.js";
 
-import type Variant from "../Type/Variant.js";
+import type { RouteRow } from "../Value/ShellTable.js";
 
-/** Build one shell row and verify the Wind route id exists. */
-export default (
-	Variant: Variant,
-
-	Page: string,
-
-	RouteID: string,
-
-	Routes: readonly string[],
-
-	Extra: { readonly Boot?: boolean; readonly PackName?: PackName } = {},
-): ShellRow => {
-	const Entry = RouteCatalog[RouteID];
+/** Decode one canonical ShellTable Container row; `Shape` resolves through Wind's RouteCatalog. */
+export default (Row: RouteRow): ShellRow => {
+	const Entry = RouteCatalog[Row.Body.RouteID];
 
 	if (Entry === undefined) {
 		throw new Error(
-			`RouteShell: unknown Wind route id "${RouteID}" for ${Variant}`,
+			`RouteShell: unknown Wind route id "${Row.Body.RouteID}" for ${Row.Body.Variant}`,
 		);
 	}
 
 	return {
-		Boot: Extra.Boot ?? false,
+		Boot: Row.Body.Boot,
 
-		...(Extra.PackName === undefined ? {} : { PackName: Extra.PackName }),
+		...(Row.Body.PackName === undefined
+			? {}
+			: { PackName: Row.Body.PackName }),
 
-		Page,
+		Page: Row.Body.Page,
 
-		RouteID,
+		RouteID: Row.Body.RouteID,
 
-		Routes,
+		Routes: Row.Body.Routes,
 
-		Shape: Entry.Shape,
+		Shape: Entry.Body.Shape,
 
-		Variant,
+		Variant: Row.Body.Variant,
 	};
 };

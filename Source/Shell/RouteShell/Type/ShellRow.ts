@@ -24,7 +24,7 @@ export default interface ShellRow {
 	readonly Routes: readonly string[];
 
 	/** Wind catalog shape of `RouteID` (single manifest, never copied). */
-	readonly Shape: (typeof RouteCatalog)[string]["Shape"];
+	readonly Shape: (typeof RouteCatalog)[string]["Body"]["Shape"];
 
 	/** Whether the page is a bundled route (emitted only with `Boot=true` and its pack). */
 	readonly Boot: boolean;

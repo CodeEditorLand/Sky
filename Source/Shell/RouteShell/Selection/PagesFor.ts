@@ -33,7 +33,7 @@ export default (Env: NodeJS.ProcessEnv = ReadEnvironment()): Variant[] => {
 
 	const Bundled = RestBundleOn(Env)
 		? []
-		: Variants.filter((Each) => ShellTable[Each].Boot);
+		: Variants.filter((Each) => ShellTable[Each].Body.Boot);
 
 	const Explicit = (Env["Variant"] ?? "").trim();
 

@@ -13,7 +13,15 @@
 	"commit": "dev",
 	"quality": "development",
 	"builtInExtensionsEnabledWithAutoUpdates": [],
-	"configurationSync.store": null,
+	"configurationSync.store": {
+		"url": "fiddee://sync-store",
+		"stableUrl": "fiddee://sync-store",
+		"insidersUrl": "fiddee://sync-store",
+		"canSwitch": false,
+		"authenticationProviders": {
+			"fiddee-account": { "scopes": [] }
+		}
+	},
 	"extensionsGallery": {
 		"serviceUrl": "https://open-vsx.org/api",
 		"itemUrl": "https://open-vsx.org/extension/{publisher}/{name}",

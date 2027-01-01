@@ -40,7 +40,7 @@ export default (
 	// lookup below derives from the shell shape and cannot distinguish the
 	// four bundled pages from each other.
 	if (Variant.startsWith("Bundled/")) {
-		const OwnPack = ShellTable[Variant].PackName;
+		const OwnPack = ShellTable[Variant].Body.PackName;
 
 		return OwnPack !== undefined && Packs.includes(OwnPack)
 			? OwnPack

@@ -77,7 +77,7 @@ Refer to [Architecture.md][Architecture] for the layer map and
 - [Mountain][Mountain] ⛰️ owns the native host, lifecycle phases and `sky://`
   event emission; [`Sky`][Sky] 🌌's bridge translates events into workbench
   actions.
-- [Cocoon][Cocoon] 🦋 is the single-process Node extension host; [`Sky`][Sky] 🌌
+- [`Cocoon`][Cocoon] 🦋 is the single-process Node extension host; [`Sky`][Sky] 🌌
   reaches it through [Mountain][Mountain] ⛰️'s relay over [Vine][Vine] 🌿 gRPC
   (loopback, token-authenticated, optionally TLS).
 - [Worker][Worker] 🍩 owns the service worker; [`Sky`][Sky] 🌌 loads the Worker's

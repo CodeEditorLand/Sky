@@ -237,9 +237,9 @@ webviews including the serializer channels.
 
 > [!NOTE]
 >
-> [Mountain][Mountain] ⛰️ relays [Cocoon][Cocoon] 🦋 communication.
+> [Mountain][Mountain] ⛰️ relays [`Cocoon`][Cocoon] 🦋 communication.
 > [`Sky`][Sky] 🌌 emits a `sky://` Tauri event; [Mountain][Mountain] ⛰️ forwards
-> it to the single-process [Cocoon][Cocoon] 🦋 host over [Vine][Vine] 🌿 gRPC.
+> it to the single-process [`Cocoon`][Cocoon] 🦋 host over [Vine][Vine] 🌿 gRPC.
 
 ---
 

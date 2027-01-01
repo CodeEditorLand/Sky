@@ -271,7 +271,7 @@ graph LR
 | `Source/Function/Sky/Bridge/InstallInlineCompletions.ts`         | Registers the Monaco inline-completions provider that forwards ghost-text requests and their lifecycle to [Mountain][Mountain] ⛰️                                                                                                                                                                                                                                                                              |
 | `Source/Function/Sky/Bridge/InstallIconThemes.ts`                | Registers the shipped file/product icon theme contributions from the on-disk built-in extensions root when the extension registry contributed none                                                                                                                                                                                                                                                             |
 | `Source/Function/Sky/Bridge/InstallLanguageFeatures.ts`          | Registers Monaco language-feature providers that forward `language:provide*` and `language:prepare*` requests to [Mountain][Mountain] ⛰️ IPC                                                                                                                                                                                                                                                                   |
-| `Source/Function/Sky/Bridge/InstallNotebooks.ts`                 | Notebook lifecycle and kernel channels: opens/closes notebooks, mirrors cell status and editor properties, forwards save/kernel/output requests to [Mountain][Mountain] ⛰️ and [Cocoon][Cocoon] 🦋                                                                                                                                                                                                             |
+| `Source/Function/Sky/Bridge/InstallNotebooks.ts`                 | Notebook lifecycle and kernel channels: opens/closes notebooks, mirrors cell status and editor properties, forwards save/kernel/output requests to [Mountain][Mountain] ⛰️ and [`Cocoon`][Cocoon] 🦋                                                                                                                                                                                                             |
 | `Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts` | `sky://progress/*`, `sky://terminal/*` and `sky://workspace/*` handlers                                                                                                                                                                                                                                                                                                                                        |
 | `Source/Function/Sky/Bridge/InstallSimpleRelays.ts`              | One-line DOM relays for the long tail of Mountain-to-Sky channels, including notification, language configuration and file-dialog handling                                                                                                                                                                                                                                                                     |
 | `Source/Function/Sky/Bridge/InstallStatusbar.ts`                 | Routes the five `sky://statusbar/*` channels into the workbench `IStatusbarService`                                                                                                                                                                                                                                                                                                                            |
@@ -290,8 +290,8 @@ graph LR
 
     > [!NOTE]
     >
-    > [Mountain][Mountain] ⛰️ relays [Cocoon][Cocoon] 🦋 communication. [`Sky`][Sky] 🌌 emits a `sky://` Tauri event;
-    > [Mountain][Mountain] ⛰️ forwards it to the single-process [Cocoon][Cocoon] 🦋 host over [Vine][Vine] 🌿 gRPC.
+    > [Mountain][Mountain] ⛰️ relays [`Cocoon`][Cocoon] 🦋 communication. [`Sky`][Sky] 🌌 emits a `sky://` Tauri event;
+    > [Mountain][Mountain] ⛰️ forwards it to the single-process [`Cocoon`][Cocoon] 🦋 host over [Vine][Vine] 🌿 gRPC.
 
 - **Generated Channel Inventory.**
 
@@ -313,7 +313,7 @@ graph LR
     owns `MainThreadChatAgents2`/
     `MainThreadChatSessions`/`MainThreadLanguageModels`, the workbench chat/LM
     services read their own state and the extension-host callbacks go through
-    [Cocoon][Cocoon] 🦋 reverse routes. Chat and language models are stock
+    [`Cocoon`][Cocoon] 🦋 reverse routes. Chat and language models are stock
     capabilities: Land ships no model backend, no `defaultChatAgent` and no
     Copilot extension, and does not inject `chat.disableAIFeatures`; the stock
     workbench activates chat when an installed extension registers a default
@@ -971,7 +971,7 @@ pnpm run type-check
 - [`Wind`][Wind] 🍃 - `Electron`→`Tauri` compatibility layer and route catalog
   that [`Sky`][Sky] 🌌 consumes
 - [`Rest`][Rest] ⛱️ - Compiled `VS Code` workbench tree that [`Sky`][Sky] 🌌 loads
-- [Cocoon][Cocoon] 🦋 - Single-process Node extension host (correlated frontend
+- [`Cocoon`][Cocoon] 🦋 - Single-process Node extension host (correlated frontend
   element)
 - [Worker][Worker] 🍩 - Service worker for caching and offline support
 - [Mountain][Mountain] ⛰️ - Native desktop shell and backend

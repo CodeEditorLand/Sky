@@ -13,7 +13,9 @@
  *   rows; their `Member` is the `sky://` wire.
  * - `MainThreadDescriptorRows` are the `Kind=MainThreadProtocol`,
  *   `Family=MainThreadProtocol` rows; `Owner`, `ReplyPolicy`, `EffectPolicy`,
- *   `Guard` and `Codec` carry the ownership policy.
+ *   `Guard` and `Codec` carry the ownership policy. Renderer-reply rows carry
+ *   the generated `ReplyPolicy=RefuseNoRenderer` label (the stock renderer owns
+ *   the reply and a route with no renderer relay sink gets a typed refusal).
  * - `CreateDescriptorBridge()` owns one install pass: `Register` records a
  *   channel as owned by a dedicated handler, `Claim` reserves a descriptor
  *   channel that is intentionally not registered in this mode (for example the
@@ -21,16 +23,22 @@
  *   derived fan-out set.
  * - `DescriptorDOMEvent(Channel)` derives the `cel:*` DOM mirror name from the
  *   descriptor wire by convention (`sky://` -> `cel:`, `/` -> `:`).
- * - `ResolveDescriptorReplyDisposition(Surface, Method, RendererAvailable)`
+ * - `ResolveDescriptorReplyDisposition(Surface, Method, RendererAvailable, RouteName?)`
  *   derives `Answer` | `RefuseNoRenderer` | `ForwardMountain` from the
- *   descriptor row's `Owner` and `ReplyPolicy`; no hand ownership table is
- *   maintained in Sky or Cocoon.
+ *   descriptor row's `Owner` and `ReplyPolicy`: a stock-owned
+ *   `AwaitRenderer`/`RefuseNoRenderer` row refuses with `RefuseNoRenderer` when
+ *   no renderer relay sink is attached or when the generated route/preset
+ *   no-sink policy row (`Family=NoRendererSink`) marks the route
+ *   (`NoRendererSinkRoute.ts`, `WindRoute.Name` by default); no hand ownership
+ *   table is maintained in Sky or Cocoon.
  */
 
 import {
 	SurfaceDescriptorRows,
 	type SurfaceDescriptor,
 } from "@codeeditorland/wind/Target/Transport/Generated/SurfaceDescriptor.js";
+
+import { HasNoRendererSinkPolicy } from "./NoRendererSinkRoute.js";
 
 /** Sky event descriptor rows (Shape=SkyEvent, Kind=Effect, Pattern=Event). */
 export const SkyEventRows: readonly SurfaceDescriptor[] =
@@ -123,6 +131,8 @@ export const ResolveDescriptorReplyDisposition = (
 	Method: string,
 
 	RendererAvailable: boolean,
+
+	RouteName?: string,
 ): "Answer" | "RefuseNoRenderer" | "ForwardMountain" => {
 	const Shape = Surface?.startsWith("ExtHostRPC/")
 		? Surface.slice("ExtHostRPC/".length)
@@ -140,7 +150,11 @@ export const ResolveDescriptorReplyDisposition = (
 
 	if (Row.Body.Owner !== "StockRenderer") return "ForwardMountain";
 
-	if (Row.Body.ReplyPolicy === "AwaitRenderer" && !RendererAvailable) {
+	if (
+		(Row.Body.ReplyPolicy === "AwaitRenderer" ||
+			Row.Body.ReplyPolicy === "RefuseNoRenderer") &&
+		(!RendererAvailable || HasNoRendererSinkPolicy(RouteName))
+	) {
 		return "RefuseNoRenderer";
 	}
 

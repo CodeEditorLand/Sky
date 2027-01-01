@@ -4,27 +4,28 @@
  * ## Contract
  *
  * - `InstallCommands({ Register, GetServices, Invoke, ResolveUIRequest }) -> Promise<void>`: registers the three command channels.
- * - `execute`: runs `Services.Commands.executeCommand(<ID>, ...<Args>)` and, when the payload carried a `RequestIdentifier`, answers it with the JSON-serialized result (`null` when the result is `undefined` or not JSON-serializable, or on failure); a missing `Commands` service resolves `null` for round-trip requests and drops fire-and-forget ones. Under `__LAND_EXTHOST_NATIVE_RPC__` the installer leaves fire-and-forget payloads to Rest's `IPCRenderer` listener and owns only the round-trip payloads, so every request executes exactly once. `args` may be an array (spread as positional arguments) or a single value (wrapped in one).
- * - `register`: accepts `{ commands: [...] }` or a single `{ id | commandID }` entry; registers each id once through `Services.CommandRegistry.registerCommand`, dropping the leading `ServicesAccessor` argument and forwarding the remaining arguments to Mountain's `commands:execute` IPC (`params: [id, ...args]`) so an extension-contributed command runs when the workbench invokes it.
+ * - `execute`: resolves the command through the generated `ContributionRegistry` dispatch row and the generated route/preset no-sink policy row (`CommandDispatch.ResolveCommandRoutePolicy`): an allowed command runs `Services.Commands.executeCommand(<ID>, ...<Args>)` and, when the payload carried a `RequestIdentifier`, answers it with the JSON-serialized result (`null` when the result is `undefined` or not JSON-serializable, or on failure). A typed refusal or typed discard (dispatch or owner `Disabled`, explicit `Discard`, no-sink route, missing `Commands` service, or an `ExtHost` command on a route without an extension host) records `RecordDiagnostic` with the typed policy and reason and answers a round-trip request with `null`; a fire-and-forget refusal is recorded, never a silent drop. Under `__LAND_EXTHOST_NATIVE_RPC__` the installer leaves fire-and-forget payloads to Rest's `IPCRenderer` listener and owns only the round-trip payloads, so every request executes exactly once. `args` may be an array (spread as positional arguments) or a single value (wrapped in one).
+ * - `register`: accepts `{ commands: [...] }` or a single `{ id | commandID }` entry; registers each id once through `Services.CommandRegistry.registerCommand` only when the generated dispatch/route policy allows it, dropping the leading `ServicesAccessor` argument and forwarding the remaining arguments to Mountain's `commands:execute` IPC (`params: [id, ...args]`) so an extension-contributed command runs when the workbench invokes it. A refused registration records `RecordDiagnostic` with the typed policy and reason.
  * - `unregister`: disposes and forgets the registered disposable for `<ID>`.
  * - MUST ignore a command id that is already registered.
  * - Command payloads are gated through the shared `ServiceReadiness` gate: `execute` runs immediately once `__CEL_SERVICES__.Commands` exists, `register`/`unregister` once `__CEL_SERVICES__.CommandRegistry` exists; otherwise they queue in arrival order and drain on `cel:services-ready` / `cel:workbench-ready` or the shared bounded poll.
  *
  * ## Limits
  *
- * - A missing `CommandRegistry` or empty id skips registration; failures are reported with `RecordDiagnostic` and do not throw.
- * - A fire-and-forget execute has no completion channel; failures are reported with `RecordDiagnostic` only. A round-trip command failure is reported with `RecordDiagnostic` and resolves `null`, because `ResolveUIRequest` carries only a result value.
+ * - A refused registration (dispatch/route refusal, missing `CommandRegistry` service) or empty id skips registration; failures are reported with `RecordDiagnostic` and do not throw.
+ * - A fire-and-forget execute has no completion channel; failures and typed refusals are reported with `RecordDiagnostic` only. A round-trip command failure or refusal is reported with `RecordDiagnostic` and resolves `null`, because `ResolveUIRequest` carries only a result value.
  * - `RegisteredCommands` is per-install state; a second install starts empty.
  *
  * Because: batch registration avoids saturating Tauri's shared WKWebView IPC channel, where a per-command emit queued behind 1000+ register events.
  */
 import {
-import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 	DecodeBoundaryJSON,
 	FailBoundary,
 } from "@codeeditorland/common/Target/Function/Boundary.js";
 
 import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
+
+import { CelServiceKey, ReadCelService } from "./Services.Registry.js";
 
 import RecordDiagnostic, {
 	DiagnosticEvent,
@@ -33,6 +34,8 @@ import RecordDiagnostic, {
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import { SkyCommandsAdapter } from "../../../Generated/Bridge/SkyBridgeAdapters/Commands.js";
+
+import ResolveCommandRoutePolicy from "./CommandDispatch.js";
 
 import { CreateServiceGate } from "./ServiceReadiness.js";
 
@@ -240,14 +243,31 @@ export default async (Dependencies: {
 				return;
 			}
 
-			if (!ReadCelService<any>(CelServiceKey.Commands, Services)) {
+			const CommandsService = ReadCelService<any>(
+				CelServiceKey.Commands,
+				Services,
+			);
+
+			const RoutePolicy = ResolveCommandRoutePolicy(
+				ID,
+
+				CommandsService !== undefined,
+			);
+
+			if (RoutePolicy.Body.Outcome !== "Allow") {
 				RecordDiagnostic(
 					DiagnosticEvent.BridgeServiceCallFailed,
 
-					"[SkyBridge] command execute: Commands service unavailable",
+					RoutePolicy.Body.Outcome === "Discard"
+						? "[SkyBridge] command execute discarded"
+						: "[SkyBridge] command execute refused",
 
 					{
-						Detail: ID instanceof Error ? ID.message : String(ID),
+						Detail: RoutePolicy.Body.Reason,
+						Dispatch: RoutePolicy.Body.Dispatch,
+						Owner: RoutePolicy.Body.Owner,
+						Policy: RoutePolicy.Body.Policy,
+						Route: RoutePolicy.Body.Route,
 						Source: "InstallCommands.ts:230",
 						Tag: "sky-bridge",
 					},
@@ -260,7 +280,7 @@ export default async (Dependencies: {
 			}
 
 			try {
-				const Result = await Services.Commands.executeCommand(
+				const Result = await CommandsService.executeCommand(
 					ID,
 					...(Array.isArray(Payload?.args)
 						? Payload.args
@@ -320,21 +340,33 @@ export default async (Dependencies: {
 
 		const Services = GetServices();
 
-		if (!ReadCelService<any>(CelServiceKey.CommandRegistry, Services)) {
+		const ID = String(Entry?.id ?? Entry?.commandID ?? "");
+
+		if (!ID) return;
+
+		const RegistryService = ReadCelService<any>(
+			CelServiceKey.CommandRegistry,
+			Services,
+		);
+
+		const RoutePolicy = ResolveCommandRoutePolicy(
+			ID,
+
+			RegistryService !== undefined,
+		);
+
+		if (RoutePolicy.Body.Outcome !== "Allow") {
 			RecordDiagnostic(
 				DiagnosticEvent.BridgeServiceCallFailed,
 
-				"[SkyBridge] command register: CommandRegistry service unavailable",
+				"[SkyBridge] command register refused",
 
 				{
-					Detail:
-						String(Entry?.id ?? Entry?.commandID ?? "") instanceof
-						Error
-							? String(Entry?.id ?? Entry?.commandID ?? "")
-									.message
-							: String(
-									String(Entry?.id ?? Entry?.commandID ?? ""),
-								),
+					Detail: RoutePolicy.Body.Reason,
+					Dispatch: RoutePolicy.Body.Dispatch,
+					Owner: RoutePolicy.Body.Owner,
+					Policy: RoutePolicy.Body.Policy,
+					Route: RoutePolicy.Body.Route,
 					Source: "InstallCommands.ts:300",
 					Tag: "sky-bridge",
 				},
@@ -343,14 +375,10 @@ export default async (Dependencies: {
 			return;
 		}
 
-		const ID = String(Entry?.id ?? Entry?.commandID ?? "");
-
-		if (!ID) return;
-
 		if (RegisteredCommands.has(ID)) return;
 
 		try {
-			const Disposable = Services.CommandRegistry.registerCommand(
+			const Disposable = RegistryService.registerCommand(
 				ID,
 
 				(...AllArguments: unknown[]) => {

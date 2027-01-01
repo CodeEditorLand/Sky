@@ -303,4 +303,19 @@ describe("Sky command bridge behavior", () => {
 
 		expect(Dispose).toHaveBeenCalledTimes(1);
 	});
+
+	it("answers a round-trip command refused by the generated command route policy instead of dropping it", async () => {
+		const { Bridge, ResolveUIRequest } = await Install({});
+
+		await Bridge.Emit("sky://command/execute", {
+			Payload: { id: "workbench.action.files.save" },
+			RequestIdentifier: "req-policy-refused",
+		});
+
+		await Flush();
+
+		expect(ResolveUIRequest).toHaveBeenCalledTimes(1);
+
+		expect(ResolveUIRequest).toHaveBeenCalledWith("req-policy-refused", null);
+	});
 });

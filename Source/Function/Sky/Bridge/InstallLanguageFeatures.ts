@@ -16,8 +16,8 @@
  *   editing, document + multi-document highlights, document links, document
  *   colors + color presentations, document drop edits, document paste edits
  *   (prepare + paste edits), inline values, evaluatable expressions, new
- *   symbol names, structural diff, workspace symbols and — when the workbench
- *   exposes the module registries — call hierarchy and type hierarchy).
+ *   symbol names, structural diff, workspace symbols and - when the workbench
+ *   exposes the module registries - call hierarchy and type hierarchy).
  *   Workspace symbols register on the separate provider-only
  *   `__CEL_SERVICES__.WorkspaceSymbolProviderRegistry` via
  *   `register(provider)` (one argument), not on `ILanguageFeaturesService`;

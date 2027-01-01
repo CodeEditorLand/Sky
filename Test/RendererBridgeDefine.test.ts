@@ -10,7 +10,7 @@
  *   main-process service → `TauriBridge`; every other transport →
  *   `BrowserBridge`.
  * - `astro.config.ts` bakes `__LAND_RENDERER_BRIDGE__` from
- *   `RendererBridgeKindOf(SelectTransport(BakedRoute))` — the same pure mapping
+ *   `RendererBridgeKindOf(SelectTransport(BakedRoute))` - the same pure mapping
  *   the runtime selector uses.
  * - `Renderer.ts` (the module-load value) imports `SelectBakedRendererBridge`,
  *   which reads the define with a `typeof` guard, folds to one factory call

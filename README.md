@@ -411,7 +411,7 @@ graph LR
     `Source/Workbench/BrowserProxy/Wind/Preload.ts` preloads call
     [`Wind`][Wind] 🍃's `Install()` to set up the `window.vscode` namespace and
     the `ipcRenderer` bridge before the `workbench` loads. [`Wind`][Wind] 🍃
-    owns the route catalog (`R1`-`R43`), transport selection and the
+    owns the route catalog (`R1`-`R50`), transport selection and the
     `window.vscode` preload; [`Sky`][Sky] 🌌 consumes them through
     `@codeeditorland/wind`.
 

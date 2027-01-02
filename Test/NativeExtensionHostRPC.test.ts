@@ -158,8 +158,6 @@ describe("native extension-host RPC accessor", () => {
 
 			"InstallDiagnostics.ts",
 
-			"InstallEditorOperations.ts",
-
 			"InstallDebug.ts",
 
 			"InstallTaskService.ts",
@@ -181,6 +179,16 @@ describe("native extension-host RPC accessor", () => {
 		expect(EditorAndOutput).not.toContain("IsNativeExtensionHostRPC");
 
 		expect(EditorAndOutput).not.toContain(
+			"(globalThis as any).__LAND_EXTHOST_NATIVE_RPC__",
+		);
+
+		const EditorOperations = ReadSkyBridge(
+			path.join(BridgeRoot, "InstallEditorOperations"),
+		);
+
+		expect(EditorOperations).not.toContain("IsNativeExtensionHostRPC");
+
+		expect(EditorOperations).not.toContain(
 			"(globalThis as any).__LAND_EXTHOST_NATIVE_RPC__",
 		);
 
@@ -328,7 +336,9 @@ describe("native extension-host RPC accessor", () => {
 			"if (!NativeExtensionHostOwnsInlineCompletions) {",
 		);
 
-		const Operations = Read("InstallEditorOperations.ts");
+		const Operations = ReadSkyBridge(
+			path.join(BridgeRoot, "InstallEditorOperations"),
+		);
 
 		const CompactOperations = Operations.replace(/\s+/g, " ")
 			.replace(/\( /g, "(")
@@ -347,22 +357,22 @@ describe("native extension-host RPC accessor", () => {
 		);
 
 		expect(CompactOperations).toContain(
-			"if (SaveAttached || SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;",
+			"if (Runtime.SaveAttached || SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;",
 		);
 
 		// The legacy editor-state forwarders are also skipped: the stock
 		// renderer MainThread* notifications over the native MessagePort are
 		// the single writer of ext-host documents/editors/tabs.
 		expect(CompactOperations).toContain(
-			"if (CodeEditorEventsAttached || SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;",
+			"if (Runtime.CodeEditorEventsAttached || SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;",
 		);
 
 		expect(CompactOperations).toContain(
-			"if (VisibleEditorsAttached || SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;",
+			"if (Runtime.VisibleEditorsAttached || SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;",
 		);
 
 		expect(CompactOperations).toContain(
-			"if (TabsAttached || SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;",
+			"if (Runtime.TabsAttached || SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;",
 		);
 	});
 

@@ -701,7 +701,7 @@ describe("Sky bridge adapter generation", () => {
 				"SkyEditorAndOutputAdapter.NativeExtensionHostOwns()",
 			],
 			[
-				"InstallEditorOperations.ts",
+				"InstallEditorOperations/Function/Decoration/HandleDecorationSetRanges.ts",
 				"SkyEditorOperationsAdapter.NativeExtensionHostOwns()",
 			],
 			[
@@ -921,7 +921,10 @@ describe("Sky bridge adapter generation", () => {
 				"InstallEditorAndOutput/Function/OpenDocument/HandleEditorOpenDocument.ts",
 				"EditorAndOutput",
 			],
-			["InstallEditorOperations.ts", "EditorOperations"],
+			[
+				"InstallEditorOperations/Function/Decoration/HandleDecorationSetRanges.ts",
+				"EditorOperations",
+			],
 			["InstallInlineCompletions.ts", "LanguageFeatures"],
 			[
 				"InstallLanguageFeatures/Function/InstallLanguageFeatures.ts",

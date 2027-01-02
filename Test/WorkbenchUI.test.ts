@@ -165,8 +165,8 @@ const EditorAndOutput = ReadTypeScriptTree(
 	"Element/Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput",
 );
 
-const EditorOperations = Read(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallEditorOperations.ts",
+const EditorOperations = ReadTypeScriptTree(
+	"Element/Sky/Source/Function/Sky/Bridge/InstallEditorOperations",
 );
 
 const Comments = Read(
@@ -505,18 +505,18 @@ describe("Sky workbench UI wiring", () => {
 	});
 
 	it("installer depth covers insets and data channels", () => {
-		for (const Channel of [
-			"sky://editor/inset-created",
+		for (const Event of [
+			"SkyEvent.EditorInsetCreated",
 
-			"sky://editor/inset-disposed",
+			"SkyEvent.EditorInsetDisposed",
 
-			"sky://editor/inset-message",
+			"SkyEvent.EditorInsetMessage",
 
-			"sky://editor/inset-set-html",
+			"SkyEvent.EditorInsetSetHTML",
 
-			"sky://editor/inset-set-options",
+			"SkyEvent.EditorInsetSetOptions",
 		]) {
-			expect(EditorOperations, Channel).toContain(`"${Channel}"`);
+			expect(EditorOperations, Event).toContain(Event);
 		}
 
 		for (const Token of [

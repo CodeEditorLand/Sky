@@ -11,10 +11,11 @@ import {
 	WaitForRelayedDocument,
 } from "../../../../Cocoon/Source/Protocol/Server/Function/ExtHost/DocumentRelayReadiness.js";
 import MarkExtHostReady from "../../../../Cocoon/Source/Protocol/Server/Function/ExtHost/MarkExtHostReady.js";
-import SendToExtHost from "../../../../Cocoon/Source/Protocol/Server/Function/ExtHost/SendToExtHost.js";
 import InstallLanguageFeatures from "../../../Source/Function/Sky/Bridge/InstallLanguageFeatures.js";
 import { InstallFakeDOM, InstallFakeServices } from "../../FakeBridge.js";
+import AttachFakeExtHost from "./AttachFakeExtHost.js";
 import BuildServices from "./BuildServices.js";
+import CreateHoverInvoke from "./CreateHoverInvoke.js";
 import DocumentDeltaFrame from "./DocumentDeltaFrame.js";
 import FileURI from "./FileURI.js";
 import TaggedFileURI from "./TaggedFileURI.js";
@@ -27,33 +28,19 @@ export default async (): Promise<void> => {
 
 	InstallFakeServices(Services);
 
-	let ResolveHover: (Value: any) => void;
+	const Frames = AttachFakeExtHost();
 
-	const HoverPromise = new Promise((Resolve) => {
-		ResolveHover = Resolve;
-	});
+	let ProviderCalls = 0;
 
-	const Invoke = vi.fn(async (Command: string, Args?: any) => {
-		if (Command !== "MountainIPCInvoke") return undefined;
+	const Invoke = CreateHoverInvoke(async () => {
+		ProviderCalls++;
 
-		if (Args?.method === "language:provideHover") {
-			// Mountain awaits Vine notification (fix #2)
-			const Result = await HoverPromise;
-
-			return Result;
-		}
-
-		if (Args?.method === "cocoon:extensionHostMessage") {
-			// Wind's ordered forward queue (fix #1) - Mountain acknowledges
-			// the frame before the next one is sent
-			return { success: true };
-		}
-
-		return undefined;
+		return { contents: [{ value: "complete flow hover" }] };
 	});
 
 	await InstallLanguageFeatures({
 		GetServices: () => Services,
+
 		Invoke,
 	});
 
@@ -66,17 +53,36 @@ export default async (): Promise<void> => {
 	};
 
 	// Simulate the complete flow:
-	// 1. Wind queues document delta (one-in-flight)
+	// 1. Wind forwards the document delta (one-in-flight) through Mountain; the
+	//    fake Invoke boundary runs Cocoon's DecodeExtensionHostMessage +
+	//    SendToExtHost owners.
 	const DeltaFrame = DocumentDeltaFrame([FileURI("/flow.ts")]);
 
-	expect(SendToExtHost(DeltaFrame)).toBe(true);
+	expect(
+		await Invoke("MountainIPCInvoke", {
+			Origin: "wind",
 
-	// 2. Ext-host not ready yet - frame queued
+			method: "cocoon:extensionHostMessage",
+
+			params: [
+				{
+					data: Array.from(DeltaFrame),
+
+					responseChannel: "lsp-hover-fix",
+				},
+			],
+		}),
+	).toEqual({ success: true });
+
+	// 2. Ext-host attached but not ready yet: the frame is queued.
 	const Key = KeyOfRelayedDocument(TaggedFileURI("file:///flow.ts"))!;
 
 	expect(await WaitForRelayedDocument(Key, 10)).toBe("Unknown");
 
-	// 3. Start hover request (arrives at Cocoon while document still queued)
+	expect(Frames).toEqual([]);
+
+	// 3. Start hover while the document delta is still queued. Sky forwards
+	//    immediately and the real Cocoon route waits for Delivered.
 	const HoverTask = Hover.provideHover(
 		{ uri: { toString: () => "file:///flow.ts" } },
 
@@ -87,22 +93,31 @@ export default async (): Promise<void> => {
 		{ includeDeclaration: true },
 	);
 
-	// 4. Mark ext-host ready - Cocoon flushes queued frames IN ORDER (fix #3)
-	// Document delta is delivered FIRST, then hover request can proceed
+	expect(Invoke).toHaveBeenCalledWith(
+		"MountainIPCInvoke",
+
+		expect.objectContaining({ method: "language:provideHover" }),
+	);
+
+	expect(ProviderCalls).toBe(0);
+
+	// 4. Mark ext-host ready: Cocoon flushes queued frames IN ORDER, waking the
+	//    route so the provider runs and returns the hover result.
 	MarkExtHostReady();
 
 	expect(await WaitForRelayedDocument(Key, 30)).toBe("Delivered");
 
-	// 5. LanguageFeatureRoutes sees document is delivered, invokes provider
-	// Mountain awaits Vine notification (fix #2) before returning
-	ResolveHover!({ contents: [{ value: "complete flow hover" }] });
+	expect(Frames).toHaveLength(1);
 
-	// 6. Hover returns provider result (NOT null!)
+	// 5. Hover returns the provider result (NOT null).
 	const Result = await HoverTask;
 
 	expect(Result).toEqual({ contents: [{ value: "complete flow hover" }] });
 
-	// Verify the call sequence: extensionHostMessage (delta) then provideHover
+	expect(ProviderCalls).toBe(1);
+
+	// 6. Verify the call sequence: extensionHostMessage (delta) before
+	//    provideHover.
 	const Calls = Invoke.mock.calls.filter(
 		([Cmd]) => Cmd === "MountainIPCInvoke",
 	);
@@ -112,4 +127,8 @@ export default async (): Promise<void> => {
 	expect(Methods).toContain("cocoon:extensionHostMessage");
 
 	expect(Methods).toContain("language:provideHover");
+
+	expect(Methods.indexOf("cocoon:extensionHostMessage")).toBeLessThan(
+		Methods.indexOf("language:provideHover"),
+	);
 };

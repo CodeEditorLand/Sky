@@ -10,6 +10,7 @@ import { ConfirmDeliveredRelayedFrame } from "../../../../Cocoon/Source/Protocol
 import InstallLanguageFeatures from "../../../Source/Function/Sky/Bridge/InstallLanguageFeatures.js";
 import { InstallFakeDOM, InstallFakeServices } from "../../FakeBridge.js";
 import BuildServices from "./BuildServices.js";
+import CreateHoverInvoke from "./CreateHoverInvoke.js";
 import DocumentDeltaFrame from "./DocumentDeltaFrame.js";
 import FileURI from "./FileURI.js";
 
@@ -23,27 +24,18 @@ export default async (): Promise<void> => {
 
 	let FailureCount = 0;
 
-	const Invoke = vi.fn(async (Command: string, Args?: any) => {
-		if (Command !== "MountainIPCInvoke") return undefined;
+	const Invoke = CreateHoverInvoke(async () => {
+		FailureCount++;
 
-		if (Args?.method === "language:provideHover") {
-			FailureCount++;
-
-			if (FailureCount <= 13) {
-				// Simulate the original failure mode
-				throw new Error(
-					"Unable to retrieve document from URI 'file:///regression.ts'",
-				);
-			}
-
-			return { contents: [{ value: "hover succeeds after fix" }] };
-		}
-
-		return undefined;
+		// Simulate the original repeated missing-document failure mode.
+		throw new Error(
+			"Unable to retrieve document from URI 'file:///regression.ts'",
+		);
 	});
 
 	await InstallLanguageFeatures({
 		GetServices: () => Services,
+
 		Invoke,
 	});
 
@@ -55,7 +47,8 @@ export default async (): Promise<void> => {
 		onCancellationRequested: vi.fn(() => ({ dispose: vi.fn() })),
 	};
 
-	// Pre-deliver document delta (the fix ensures this happens before provider call)
+	// Pre-deliver the document delta so the route reaches RetryMissingDocument
+	// rather than skipping the provider as an unknown document.
 	ConfirmDeliveredRelayedFrame(
 		DocumentDeltaFrame([FileURI("/regression.ts")]),
 	);
@@ -70,13 +63,14 @@ export default async (): Promise<void> => {
 		{ includeDeclaration: false },
 	);
 
-	// With the fix, RetryMissingDocument retries and eventually succeeds
-	// without the fix, it would fail 13 times and return null
-	expect(Result).toEqual({
-		contents: [{ value: "hover succeeds after fix" }],
-	});
+	// Document.MissingRetry is 400 ms / 80 ms: MaxAttempts derives as
+	// floor(400 / 80) + 1 = 6, and the 0/80/240/560 ms schedule exhausts the
+	// 400 ms deadline after four provider attempts. The route rethrows and
+	// Sky's fallback provider returns null; unlike the original failure mode,
+	// the call count stays bounded well below 13.
+	expect(Result).toBeNull();
 
 	expect(FailureCount).toBeGreaterThan(1); // Retries happened
 
-	expect(FailureCount).toBeLessThanOrEqual(14); // But capped by retry budget
+	expect(FailureCount).toBeLessThanOrEqual(4); // Capped by the retry budget
 };

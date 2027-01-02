@@ -1,25 +1,41 @@
 /**
- * # Sky/Test/LspHoverFix.test.ts: LSP Hover end-to-end test demonstrating the relay fix.
+ * # Sky/Test/LspHoverFix.test.ts: combined Sky-provider and Cocoon hover route end-to-end test.
  *
  * @module Test/LspHoverFix
  *
  * ## Contract
  *
- * This test demonstrates that the LSP hover fix works end-to-end by simulating
- * the complete hover request flow through all four fixed components:
+ * This test demonstrates the combined hover flow across the Sky legacy
+ * provider and Cocoon's real language-feature route/relay/retry owners. The
+ * unit-level matrices stay in their owning suites:
  *
- * 1. **Wind**: Ordered one-in-flight forward queue ensures renderer RPC frames
- *    are relayed to Mountain in order (document deltas before provider requests).
+ * 1. **Sky** (`LanguageFeatures.test.ts` owns the provider forwarding matrix):
+ *    `InstallLanguageFeatures` registers wildcard providers and forwards
+ *    `language:provideHover` with a zero-based position, URI text, hover
+ *    context and requestId; a cancelled token sends `language:cancelRequest`.
  *
- * 2. **Mountain**: Awaits Vine notification before returning, so the caller's
- *    MountainIPCInvoke settles only after Cocoon accepted the frame.
+ * 2. **Mountain IPC boundary** (simulated in
+ *    `LspHoverFix/Function/CreateHoverInvoke.ts`): `language:provideHover` is
+ *    translated to the one-based reverse payload and run through the real
+ *    Cocoon `LanguageFeatureRequests` `$provideHover` route; renderer
+ *    `cocoon:extensionHostMessage` frames are decoded by Cocoon's
+ *    `DecodeExtensionHostMessage` and written by `SendToExtHost`. The
+ *    Wind/Mountain transport itself is covered by
+ *    `Element/Wind/Test/ExtensionHostPort.test.ts`.
  *
- * 3. **Cocoon**: Bounded pre-ready queue holds renderer frames until the ext-host
- *    RPC handshake completes, then flushes them in order. Language-feature routes
- *    wait for the document delta before invoking the provider.
+ * 3. **Cocoon** (`LanguageFeatureMissingDocumentRetry.test.ts` owns the
+ *    route/retry unit matrix): the `$provideHover` route waits for
+ *    `DocumentRelayReadiness`, retries transient `Unable to retrieve document
+ *    from URI` failures through `RetryMissingDocument` within the
+ *    `Document.MissingRetry` policy (400 ms budget / 80 ms delay), and skips a
+ *    removed document. Tests attach a fake `ExtHostSink` via `AttachExtHost`
+ *    before `MarkExtHostReady` so pre-ready document deltas are queued and
+ *    flushed in order.
  *
- * 4. **Sky**: Native-RPC single writer ensures only one owner (stock renderer or
- *    Sky bridge) writes editor state, preventing duplicate implementations.
+ * 4. **Sky native-RPC negative control**: under `__LAND_EXTHOST_NATIVE_RPC__`
+ *    the installer registers no wildcard providers; the stock renderer is the
+ *    single writer (`EditorStateSingleWriter.test.ts` owns the raw-relay
+ *    ownership check).
  *
  * The original failure: LSP Hover returned {ok:true, result:null} with
  * hoverVisible:false, hovers:[] and 13× "Unable to retrieve document from URI"
@@ -29,11 +45,13 @@
  * (Wind per-frame fire-and-forget, Mountain per-frame tokio::spawn, Cocoon no
  * ready queue), and duplicate Sky editor-state writers under native RPC.
  *
- * Fix verification: this test confirms hover returns the provider result
- * (not null) when the document delta arrives before the provider request.
+ * Fix verification: hover returns the provider result when the document delta
+ * is delivered before the provider call, transient missing-document failures
+ * are retried within the retry budget, a removed document skips the provider,
+ * and the original 13× storm is bounded to the retry cap.
  *
- * The test bodies, helpers and fixtures live under `Test/LspHoverFix/`: the
- * six test bodies, the fixture builders and the hook resets in `Function/`,
+ * The test bodies and fixtures live under `Test/LspHoverFix/`: the six test
+ * bodies plus the fake `MountainIPCInvoke`/fake-sink/builders in `Function/`,
  * and the captured native-RPC global in `Value/`; this module is the thin
  * Vitest router that registers them.
  */

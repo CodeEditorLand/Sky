@@ -10,6 +10,7 @@ import { ConfirmDeliveredRelayedFrame } from "../../../../Cocoon/Source/Protocol
 import InstallLanguageFeatures from "../../../Source/Function/Sky/Bridge/InstallLanguageFeatures.js";
 import { InstallFakeDOM, InstallFakeServices } from "../../FakeBridge.js";
 import BuildServices from "./BuildServices.js";
+import CreateHoverInvoke from "./CreateHoverInvoke.js";
 import DocumentDeltaFrame from "./DocumentDeltaFrame.js";
 import FileURI from "./FileURI.js";
 
@@ -26,24 +27,17 @@ export default async (): Promise<void> => {
 	const MissingDocumentError = () =>
 		new Error("Unable to retrieve document from URI 'file:///retry.ts'");
 
-	const Invoke = vi.fn(async (Command: string, Args?: any) => {
-		if (Command !== "MountainIPCInvoke") return undefined;
+	const Invoke = CreateHoverInvoke(async () => {
+		ProviderCalls++;
 
-		if (Args?.method === "language:provideHover") {
-			ProviderCalls++;
+		if (ProviderCalls < 3) throw MissingDocumentError();
 
-			if (ProviderCalls < 3) {
-				throw MissingDocumentError();
-			}
-
-			return { contents: [{ value: "hover after retry" }] };
-		}
-
-		return undefined;
+		return { contents: [{ value: "hover after retry" }] };
 	});
 
 	await InstallLanguageFeatures({
 		GetServices: () => Services,
+
 		Invoke,
 	});
 
@@ -55,7 +49,9 @@ export default async (): Promise<void> => {
 		onCancellationRequested: vi.fn(() => ({ dispose: vi.fn() })),
 	};
 
-	// Pre-deliver the document delta
+	// Pre-deliver the document delta so the real Cocoon route reaches
+	// RetryMissingDocument. Two retries fit Document.MissingRetry (400 ms
+	// budget / 80 ms initial delay, doubling to 160 ms; derived MaxAttempts 6).
 	ConfirmDeliveredRelayedFrame(DocumentDeltaFrame([FileURI("/retry.ts")]));
 
 	const Result = await Hover.provideHover(
@@ -68,7 +64,8 @@ export default async (): Promise<void> => {
 		{ includeDeclaration: false },
 	);
 
-	// Should succeed after retries (Cocoon's RetryMissingDocument fix)
+	// Should succeed after the transient failures are retried (Cocoon's
+	// RetryMissingDocument fix).
 	expect(Result).toEqual({ contents: [{ value: "hover after retry" }] });
 
 	expect(ProviderCalls).toBe(3);

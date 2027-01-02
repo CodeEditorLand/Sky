@@ -10,6 +10,7 @@ import { ConfirmDeliveredRelayedFrame } from "../../../../Cocoon/Source/Protocol
 import InstallLanguageFeatures from "../../../Source/Function/Sky/Bridge/InstallLanguageFeatures.js";
 import { InstallFakeDOM, InstallFakeServices } from "../../FakeBridge.js";
 import BuildServices from "./BuildServices.js";
+import CreateHoverInvoke from "./CreateHoverInvoke.js";
 import DocumentDeltaFrame from "./DocumentDeltaFrame.js";
 import FileURI from "./FileURI.js";
 
@@ -23,22 +24,17 @@ export default async (): Promise<void> => {
 
 	let ProviderCalls = 0;
 
-	const Invoke = vi.fn(async (Command: string, Args?: any) => {
-		if (Command !== "MountainIPCInvoke") return undefined;
+	const Invoke = CreateHoverInvoke(async () => {
+		ProviderCalls++;
 
-		if (Args?.method === "language:provideHover") {
-			ProviderCalls++;
-
-			throw new Error(
-				"Unable to retrieve document from URI 'file:///removed.ts'",
-			);
-		}
-
-		return undefined;
+		throw new Error(
+			"Unable to retrieve document from URI 'file:///removed.ts'",
+		);
 	});
 
 	await InstallLanguageFeatures({
 		GetServices: () => Services,
+
 		Invoke,
 	});
 
@@ -50,7 +46,7 @@ export default async (): Promise<void> => {
 		onCancellationRequested: vi.fn(() => ({ dispose: vi.fn() })),
 	};
 
-	// Deliver then remove the document
+	// Deliver then remove the document.
 	ConfirmDeliveredRelayedFrame(DocumentDeltaFrame([FileURI("/removed.ts")]));
 
 	ConfirmDeliveredRelayedFrame(
@@ -67,8 +63,9 @@ export default async (): Promise<void> => {
 		{ includeDeclaration: false },
 	);
 
-	// Should return undefined (skipped) without invoking provider
-	expect(Result).toBeUndefined();
+	// Cocoon's language-feature route skips a Removed document and returns
+	// undefined; Sky's HoverProvider converts a falsy reply to null.
+	expect(Result).toBeNull();
 
 	expect(ProviderCalls).toBe(0);
 };

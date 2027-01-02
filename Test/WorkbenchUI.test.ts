@@ -17,7 +17,7 @@
  *   `decorations.provide`, maps the reply to `{ weight, bubble, tooltip,
  *   letter, color }`, refreshes on `sky://decorations/changed`, and forwards
  *   editor decoration create/dispose to `registerDecorationType` /
- *   `removeDecorationType`.
+ *   `removeDecorationType` (behavior-tested through the installer leaves).
  * - `InstallTests` registers each controller with
  *   `ITestService.registerTestController`, resolves `ITestProfileService`
  *   (`TestProfileService`/`TestProfiles`) and `ITestResultService`
@@ -72,13 +72,14 @@
  *
  * ## Limits
  *
- * - The quick-input hide/dispose test drives the real `InstallUIRequests`
- *   installer over the in-memory fake bridge; the remaining suites keep
- *   targeted negative source controls and cross-package wiring assertions for
- *   flows owned by tests elsewhere: test adapters (`TestingBridge*.test.ts`),
- *   progress cancellation (`Progress.test.ts`, `TerminalBridge.test.ts`),
- *   comments (`CommentsBridge.test.ts`) and test sidecars
- *   (`TestingNativeYield.test.ts`).
+ * - The quick-input hide/dispose, decoration provider/channel, dead-channel
+ *   readiness and dialog mapping tests drive the real Sky installers over the
+ *   in-memory fake bridge and fake services; the remaining suites keep targeted
+ *   negative source controls and
+ *   cross-package wiring assertions for flows owned by tests elsewhere: test
+ *   adapters (`TestingBridge*.test.ts`), progress cancellation
+ *   (`Progress.test.ts`, `TerminalBridge.test.ts`), comments
+ *   (`CommentsBridge.test.ts`) and test sidecars (`TestingNativeYield.test.ts`).
  */
 
 import fs from "node:fs";
@@ -88,11 +89,18 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import InstallUIRequests from "../Source/Function/Sky/Bridge/InstallUIRequests.js";
+import CreateDecorationRuntime from "../Source/Function/Sky/Bridge/InstallTasksAndDecorations/Function/CreateDecorationRuntime.js";
+import RegisterDecorationChannels from "../Source/Function/Sky/Bridge/InstallTasksAndDecorations/Function/Register/RegisterDecorationChannels.js";
+import RegisterDecorationsProvider from "../Source/Function/Sky/Bridge/InstallTasksAndDecorations/Function/Decoration/RegisterDecorationsProvider.js";
+import InstallDeadChannelListeners from "../Source/Function/Sky/Bridge/InstallDeadChannelListeners.js";
+import InstallSimpleRelays from "../Source/Function/Sky/Bridge/InstallSimpleRelays.js";
 import {
 	CreateFakeBridge,
 	CreateFakeURI,
+	Flush,
 	InstallFakeDOM,
 	InstallFakeServices,
+	InstallFakeTauri,
 } from "./FakeBridge.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
@@ -166,10 +174,6 @@ const ReadTypeScriptTree = (Relative: string): string => {
 	return Files.map((At) => fs.readFileSync(At, "utf8")).join("\n");
 };
 
-const TasksAndDecorations = ReadTypeScriptTree(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallTasksAndDecorations",
-);
-
 const EditorAndOutput = ReadTypeScriptTree(
 	"Element/Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput",
 );
@@ -180,10 +184,6 @@ const EditorOperations = ReadTypeScriptTree(
 
 const ExposeAccessor = Read(
 	"Element/Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts",
-);
-
-const ProxySource = Read(
-	"Element/Sky/Source/Workbench/BrowserProxy/Services/Proxy.ts",
 );
 
 const WorkbenchSource = Read(
@@ -202,14 +202,6 @@ const ShowMessage = [
 
 const WindowUI = ReadTree(
 	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/WindowUI",
-);
-
-const SimpleRelays = Read(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallSimpleRelays.ts",
-);
-
-const NotificationSource = Read(
-	"Element/Sky/Source/Function/Sky/Bridge/Notification.ts",
 );
 
 const UserInterfaceProvider = [
@@ -258,6 +250,8 @@ const ShowOpenDialogAck = Read(
 
 afterEach(() => {
 	InstallFakeServices(null);
+
+	delete (globalThis as any).__CEL_DECORATION_PROVIDER__;
 });
 
 describe("Sky workbench UI wiring", () => {
@@ -285,47 +279,167 @@ describe("Sky workbench UI wiring", () => {
 		}
 	});
 
-	it("decorations register a provider and forward editor decoration types", () => {
-		expect(TasksAndDecorations).toContain("registerDecorationsProvider");
+	it("registers one Extensions decoration provider and forwards decoration channels", async () => {
+		InstallFakeDOM();
 
-		expect(TasksAndDecorations).toContain("DecorationsService");
+		let Provider: any;
 
-		expect(TasksAndDecorations).toContain("decorations.provide");
+		const CodeEditor = {
+			registerDecorationType: vi.fn(),
 
-		expect(TasksAndDecorations).toContain("SkyEvent.DecorationsChanged");
+			removeDecorationType: vi.fn(),
+		};
 
-		expect(TasksAndDecorations).toContain("onDidChange");
+		const Tauri = InstallFakeTauri((Command: string, Args: any) => {
+			if (
+				Command === "MountainIPCInvoke" &&
+				Args?.params?.[0] === "decorations.provide"
+			) {
+				return { "1": [true, "changed", "M", { id: "charts.blue" }] };
+			}
 
-		expect(TasksAndDecorations).toContain("provideDecorations");
+			return undefined;
+		});
 
-		expect(TasksAndDecorations).toContain("weight: 10");
+		InstallFakeServices({
+			CodeEditor,
 
-		expect(TasksAndDecorations).toContain("registerDecorationType");
+			Decorations: {
+				registerDecorationsProvider: vi.fn((Next: any) => {
+					Provider = Next;
 
-		expect(TasksAndDecorations).toContain("removeDecorationType");
-	});
+					return { dispose: vi.fn() };
+				}),
+			},
 
-	it("BrowserProxy installs the Mountain proxy and loads the workbench", () => {
-		expect(ProxySource).toContain("__MOUNTAIN_PROXY__");
+			URI: CreateFakeURI(),
+		});
 
-		expect(ProxySource).toContain(
-			"TelemetryEvents.MarkBrowserProxyProxyInstalled",
+		const Runtime = CreateDecorationRuntime(false);
+
+		expect(RegisterDecorationsProvider(Runtime)).toBe(true);
+
+		expect(Provider?.label).toBe("Extensions");
+
+		const Decoration = await Provider.provideDecorations(
+			(CreateFakeURI().parse as any)("file:///a.ts"),
+
+			undefined,
 		);
 
-		expect(ProxySource).toContain("Generated/TelemetrySchema/Constants.js");
+		expect(Decoration).toEqual({
+			bubble: true,
 
-		expect(ProxySource).toContain("MountainIPCInvoke");
+			color: "charts.blue",
 
-		expect(ProxySource).toContain('"cocoon:request"');
+			letter: "M",
 
-		expect(ProxySource).toContain('"cocoon:notify"');
+			tooltip: "changed",
 
-		expect(ProxySource).toContain("available:");
+			weight: 10,
+		});
 
-		expect(ProxySource).toContain("services:");
+		expect(
+			Tauri.Calls.some(
+				(Call: any) =>
+					Call.Command === "MountainIPCInvoke" &&
+					Call.Args?.params?.[0] === "decorations.provide",
+			),
+		).toBe(true);
 
-		expect(ProxySource).toContain("HostInvoke");
+		const { Emit, Register } = CreateFakeBridge();
 
+		await RegisterDecorationChannels(Register, Runtime);
+
+		await Emit("sky://decoration/createTextEditorDecorationType", {
+			key: "ext-1",
+
+			options: { color: "red" },
+		});
+
+		expect(CodeEditor.registerDecorationType).toHaveBeenCalledWith(
+			"ext",
+
+			"ext-1",
+
+			{ color: "red" },
+		);
+
+		await Emit("sky://decoration/disposeTextEditorDecorationType", {
+			key: "ext-1",
+		});
+
+		expect(CodeEditor.removeDecorationType).toHaveBeenCalledWith("ext-1");
+
+		const Listener = vi.fn();
+
+		Provider.onDidChange(Listener);
+
+		await Emit("sky://decorations/changed", { resources: ["file:///a"] });
+
+		expect(Listener).toHaveBeenCalledTimes(1);
+
+		expect(Listener.mock.calls[0]![0]).toHaveLength(1);
+	});
+
+	it("installs the Mountain proxy over the host invoke seam and maps request/notify", async () => {
+		InstallFakeDOM();
+
+		const Tauri = InstallFakeTauri((_Command: string, _Args: any) => ({
+			ok: true,
+		}));
+
+		const Bag = { Probe: true };
+
+		InstallFakeServices(Bag);
+
+		vi.resetModules();
+
+		await import("../Source/Workbench/BrowserProxy/Services/Proxy.js");
+
+		const Proxy = (globalThis as any).window.__MOUNTAIN_PROXY__;
+
+		expect(Proxy).toBeDefined();
+
+		expect(Proxy.available).toBe(true);
+
+		expect(Proxy.services()).toBe(Bag);
+
+		expect(await Proxy.invoke("host:command", { a: 1 })).toEqual({
+			ok: true,
+		});
+
+		expect(Tauri.Calls).toContainEqual({
+			Args: { a: 1 },
+
+			Command: "host:command",
+		});
+
+		await Proxy.mountain("M", [1]);
+
+		expect(Tauri.Calls.at(-1)).toEqual({
+			Args: { method: "M", params: [1] },
+
+			Command: "MountainIPCInvoke",
+		});
+
+		await Proxy.request("cocoon.method", { q: 1 });
+
+		expect(Tauri.Calls.at(-1)?.Command).toBe("MountainIPCInvoke");
+
+		expect(Tauri.Calls.at(-1)?.Args?.params?.[0]).toBe("cocoon.method");
+
+		await Proxy.notify("cocoon.notify", { n: 1 });
+
+		expect(Tauri.Calls.at(-1)?.Args?.params?.[0]).toBe("cocoon.notify");
+
+		// CallHost resolves undefined rather than throwing when no host invoke exists.
+		delete (globalThis as any).window.__TAURI_INTERNALS__;
+
+		expect(await Proxy.invoke("missing:host", {})).toBeUndefined();
+	});
+
+	it("keeps the BrowserProxy workbench bundle URL and telemetry marks", () => {
 		expect(WorkbenchSource).toContain(
 			'const WorkbenchURL = "/vs/code/browser/workbench/workbench.js";',
 		);
@@ -361,22 +475,38 @@ describe("Sky workbench UI wiring", () => {
 		}
 	});
 
-	it("dead-channel listeners defer service-dependent calls on cel:services-ready", () => {
-		const DeadChannel = Read(
-			"Element/Sky/Source/Function/Sky/Bridge/InstallDeadChannelListeners.ts",
-		);
+	it("defers workspace trust updates until cel:services-ready and applies them when services appear", async () => {
+		const { Window } = InstallFakeDOM();
 
-		for (const Token of [
-			"WhenService",
+		const Services: Record<string, any> = {};
 
-			"cel:services-ready",
+		InstallFakeServices(Services);
 
-			"WhenReady",
+		const { Emit, Register } = CreateFakeBridge();
 
-			"workspace-trust",
-		]) {
-			expect(DeadChannel, Token).toContain(Token);
-		}
+		await InstallDeadChannelListeners({
+			GetServices: () => Services,
+
+			Register,
+
+			SetOrUpdateEntry: vi.fn(),
+		});
+
+		await Emit("sky://workspace/trustChanged", { trusted: true });
+
+		expect((globalThis as any).__CEL_WORKSPACE_TRUSTED__).toBe(true);
+
+		const Trust = { setWorkspaceTrust: vi.fn() };
+
+		expect(Trust.setWorkspaceTrust).not.toHaveBeenCalled();
+
+		Services["WorkspaceTrust"] = Trust;
+
+		Window.Dispatch("cel:services-ready");
+
+		expect(Trust.setWorkspaceTrust).toHaveBeenCalledWith(true);
+
+		delete (globalThis as any).__CEL_WORKSPACE_TRUSTED__;
 	});
 
 	it("installer depth covers insets and data channels", () => {
@@ -609,7 +739,7 @@ describe("Sky workbench UI wiring", () => {
 		expect(Picker.hide).toHaveBeenCalledTimes(1);
 	});
 
-	it("message actions return the numeric handle in offered order", () => {
+	it("keeps Mountain message action handle ordering wired", () => {
 		for (const Marker of [
 			"pub(crate) fn Fn(Items:&[Value], Selected:&str) -> Option<u64> {",
 
@@ -642,72 +772,83 @@ describe("Sky workbench UI wiring", () => {
 			expect(WindowUI, Marker).toContain(Marker);
 		}
 
-		expect(UIRequests, "Raw?.RequestIdentifier").toContain(
-			"Raw?.RequestIdentifier",
-		);
-
-		for (const Marker of [
-			"Options?.Actions ??",
-
-			"(Array.isArray(Options) ? Options : undefined)",
-
-			"isCloseAffordance",
-
-			"void ResolveUIRequest(Raw.RequestIdentifier, null);",
-
-			"NotificationSvc.notify",
-
-			"const ResolveOnce = (Title: string | null) => {",
-
-			"FallbackTimer",
-		]) {
-			expect(NotificationSource, Marker).toContain(Marker);
-		}
+		// The Sky side of message options and action normalization is behavior-tested
+		// in `UIRequestsLive.test.ts` and `AlertFallback.test.ts`.
 	});
 
-	it("dialog options map end-to-end with URIComponents replies", () => {
-		for (const Marker of [
-			"const DialogFilters = (",
+	it("maps dialog options onto the workbench file dialog and resolves the request", async () => {
+		InstallFakeDOM();
 
-			"Options?.filterList ??",
+		const FileDialog = {
+			showOpenDialog: vi.fn(async () => [
+				(CreateFakeURI().file as any)("/a.ts"),
+			]),
 
-			"const DialogFields = (Options: any) => {",
+			showSaveDialog: vi.fn(async () =>
+				(CreateFakeURI().file as any)("/b.ts"),
+			),
+		};
 
-			'HasProperty("multiSelections")',
+		InstallFakeServices({ FileDialog, URI: CreateFakeURI() });
 
-			'Request["filters"] = Fields.Filters;',
+		const Tauri = InstallFakeTauri(() => undefined);
 
-			'"dialog:showOpenDialog",',
+		const { Emit, Register } = CreateFakeBridge();
 
-			'"dialog:showSaveDialog",',
+		await InstallSimpleRelays({ Register });
 
-			"const DialogOpenHandler: Handler = (Payload: any): void => {",
+		await Emit("sky://dialog/open", {
+			Payload: {
+				args: [
+					{
+						filters: { Files: ["ts"] },
 
-			"const DialogSaveHandler: Handler = (Payload: any): void => {",
+						properties: ["multiSelections"],
 
-			// The workbench file dialogs are the canonical owner for
-			// open/save; the prompt owner lives in Notification.ts.
-			'typeof FileDialog.showOpenDialog !== "function"',
+						title: "Open",
+					},
+				],
+			},
 
-			'typeof FileDialog.showSaveDialog !== "function"',
+			RequestIdentifier: "req-open",
+		});
 
-			"FileDialog.showOpenDialog(Request)",
+		await Flush(16);
 
-			"FileDialog.showSaveDialog(Request)",
+		expect(FileDialog.showOpenDialog).toHaveBeenCalledTimes(1);
 
-			"ResolveDialogRequest(RequestID, Workbench);",
-		]) {
-			expect(SimpleRelays, Marker).toContain(Marker);
-		}
+		const Open = FileDialog.showOpenDialog.mock.calls[0]![0] as any;
 
-		for (const Marker of [
-			'typeof DialogSvc.prompt !== "function"',
+		expect(Open.title).toBe("Open");
 
-			"Promise.resolve(DialogSvc.prompt(Prompt))",
-		]) {
-			expect(NotificationSource, Marker).toContain(Marker);
-		}
+		expect(Open.filters).toEqual([{ extensions: ["ts"], name: "Files" }]);
 
+		expect(Open.canSelectMany).toBe(true);
+
+		expect(Tauri.Calls).toContainEqual({
+			Args: { RequestID: "req-open", Result: ["/a.ts"] },
+
+			Command: "ResolveUIRequest",
+		});
+
+		await Emit("sky://dialog/save", {
+			args: [{ title: "Save" }],
+
+			nonce: "req-save",
+		});
+
+		await Flush(16);
+
+		expect(FileDialog.showSaveDialog).toHaveBeenCalledTimes(1);
+
+		expect(Tauri.Calls).toContainEqual({
+			Args: { RequestID: "req-save", Result: "/b.ts" },
+
+			Command: "ResolveUIRequest",
+		});
+	});
+
+	it("keeps the Mountain dialog DTO mapping and message options wired", () => {
 		for (const Marker of [
 			'"Window.ShowOpenDialog" => "sky://dialog/open",',
 
@@ -753,6 +894,7 @@ describe("Sky workbench UI wiring", () => {
 		]) {
 			expect(ShowSaveDialog, Marker).toContain(Marker);
 		}
+
 	});
 
 	it("save-all and open-dialog acks keep their shapes", () => {

@@ -33,6 +33,10 @@
  *   run-action listener; no bundler build is run here, so the define-folded
  *   branch is verified by the config contract. Owner behaviour for the yielded
  *   flows lives in the tests named above.
+ * - Decision (task-158): the installer negative source scans and the
+ *   astro.config define literal stay in this test as explicit negative/build
+ *   contracts; moving them to a Maintain import/build gate is deferred until
+ *   that gate also covers generated SkyBridgeAdapters family imports.
  */
 
 import fs from "node:fs";

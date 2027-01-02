@@ -58,15 +58,15 @@ export const MainThreadDescriptorRows: readonly SurfaceDescriptor[] =
 			Row.Body.Family === "MainThreadProtocol",
 	);
 
-const SkyEventByChannel = new Map<string, SurfaceDescriptor>();
+const SkyEventByChannel: ReadonlyMap<string, SurfaceDescriptor> = new Map<string, SurfaceDescriptor>(
+	SkyEventRows.map((Row) => [Row.Body.Member, Row] as const),
+);
 
-for (const Row of SkyEventRows) SkyEventByChannel.set(Row.Body.Member, Row);
-
-const MainThreadByKey = new Map<string, SurfaceDescriptor>();
-
-for (const Row of MainThreadDescriptorRows) {
-	MainThreadByKey.set(`${Row.Body.Shape}/${Row.Body.Member}`, Row);
-}
+const MainThreadByKey: ReadonlyMap<string, SurfaceDescriptor> = new Map<string, SurfaceDescriptor>(
+	MainThreadDescriptorRows.map(
+		(Row) => [`${Row.Body.Shape}/${Row.Body.Member}`, Row] as const,
+	),
+);
 
 /** The descriptor row for one sky:// wire, when generated. */
 export const DescriptorForChannel = (

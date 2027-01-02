@@ -50,7 +50,7 @@ const AlwaysRelays: Array<readonly [string, Handler]> = AlwaysChannels.map(
  * claims; the remaining descriptor channels are the DOM-only DAP/session
  * mirror retired under native extension-host RPC.
  */
-const DedicatedDebugChannels = new Set(
+const DedicatedDebugChannels: ReadonlySet<string> = new Set(
 	DescriptorChannelsByPrefix("sky://debug/").filter(
 		(Channel) =>
 			Channel.endsWith("/addBreakpoints") ||

@@ -49,11 +49,11 @@ export const NoRendererSinkRouteNameOf = (Row: SurfaceDescriptor): string =>
 		? Row.Body.Member.slice(MemberPrefix.length)
 		: Row.Body.Member;
 
-const NoRendererSinkRoutes = new Map<string, SurfaceDescriptor>();
-
-for (const Row of NoRendererSinkRouteRows) {
-	NoRendererSinkRoutes.set(NoRendererSinkRouteNameOf(Row), Row);
-}
+const NoRendererSinkRoutes: ReadonlyMap<string, SurfaceDescriptor> = new Map<string, SurfaceDescriptor>(
+	NoRendererSinkRouteRows.map(
+		(Row) => [NoRendererSinkRouteNameOf(Row), Row] as const,
+	),
+);
 
 /** Generated no-sink route policy row for one route, preset or alias name. */
 export const NoRendererSinkRouteOf = (

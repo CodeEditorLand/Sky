@@ -275,7 +275,7 @@ derives:
 - the bundled pack (`BundledVariantFor`, `PackForRoute`),
 - the pages a build emits (`PagesFor`).
 
-[`Wind`][Wind] 🍃's Route catalog is the single source of route ids (`R1`-`R43`)
+[`Wind`][Wind] 🍃's Route catalog is the single source of route ids (`R1`-`R50`)
 and presets; [`Sky`][Sky] 🌌 reads it through `@codeeditorland/wind` and never
 copies it.
 

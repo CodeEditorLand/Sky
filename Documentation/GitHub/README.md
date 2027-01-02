@@ -69,7 +69,7 @@ Refer to [Architecture.md][Architecture] for the layer map and
 
 ## Boundaries 🚧
 
-- [`Wind`][Wind] 🍃 owns the route catalog (`R1`-`R43`), transport selection and
+- [`Wind`][Wind] 🍃 owns the route catalog (`R1`-`R50`), transport selection and
   the `window.vscode` preload; [`Sky`][Sky] 🌌 consumes them through
   `@codeeditorland/wind`.
 - [`Rest`][Rest] ⛱️ owns the compiled VS Code tree and the workbench bundle

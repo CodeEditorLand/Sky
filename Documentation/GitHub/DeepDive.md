@@ -225,12 +225,12 @@ embedder:
 
 | Variant                   | Page                  | [`Wind`][Wind] 🍃 route | Routes served                                                                                 |
 | ------------------------- | --------------------- | ----------------------- | --------------------------------------------------------------------------------------------- |
-| `Browser`                 | /Browser              | `R1`                    | `R1`, `R15`, `R23`, `R40`                                                                     |
+| `Browser`                 | /Browser              | `R1`                    | `R1`, `R15`, `R18`, `R23`, `R40`                                                                     |
 | `BrowserProxy`            | /BrowserProxy         | `R8`                    | `R8`                                                                                          |
 | `Electron`                | /Electron             | `R7`                    | `R7`                                                                                          |
-| [`Mountain`][Mountain] ⛰️ | /Mountain             | `R3`                    | `R2`-`R6`, `R9`-`R12`, `R14`, `R16`-`R18`, `R20`-`R22`, `R24`-`R32`, `R35`-`R39`, `R41`-`R43` |
+| [`Mountain`][Mountain] ⛰️ | /Mountain             | `R3`                    | `R2`-`R6`, `R9`-`R12`, `R14`, `R16`-`R17`, `R19`-`R22`, `R24`-`R32`, `R35`-`R50` |
 | `Node`                    | /Node                 | `R33`                   | `R13`, `R33`, `R34`                                                                           |
-| `Bundled/Browser`         | /Bundled/Browser      | `R40`                   | `R23`, `R40`                                                                                  |
+| `Bundled/Browser`         | /Bundled/Browser      | `R40`                   | `R18`, `R23`, `R40`                                                                                  |
 | `Bundled/Electron`        | /Bundled/Electron     | `R7`                    | `R7`                                                                                          |
 | `Bundled/Sessions`        | /Bundled/Sessions     | `R40`                   | `R40`                                                                                         |
 | `Bundled/Workbench`       | /Bundled/Workbench    | `R30`                   | `R5`, `R14`, `R30`, `R31`, `R32`, `R39`                                                       |
@@ -287,7 +287,7 @@ derives:
   `Electron` for an Electron route, [`Mountain`][Mountain] ⛰️ for a Tauri route,
   `BrowserProxy` when `Workbench` is [`Sky`][Sky] 🌌, else `Browser`).
 
-[`Wind`][Wind] 🍃's Route catalog is the single source of route ids (`R1`-`R43`)
+[`Wind`][Wind] 🍃's Route catalog is the single source of route ids (`R1`-`R50`)
 and presets; [`Sky`][Sky] 🌌 reads it through `@codeeditorland/wind` and never
 copies it. `Source/Function/RestBundle.ts` is the build-time reader for the
 `land.rest.bundle.v1` manifest: `schema` must be `land.rest.bundle.v1`, `mode`

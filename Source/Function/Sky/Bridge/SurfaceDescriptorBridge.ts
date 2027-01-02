@@ -23,6 +23,9 @@
  *   derived fan-out set.
  * - `DescriptorDOMEvent(Channel)` derives the `cel:*` DOM mirror name from the
  *   descriptor wire by convention (`sky://` -> `cel:`, `/` -> `:`).
+ * - `DescriptorDOMMirrorChannels()` returns the generated Wind `SkyEvent.ts`
+ *   `DOMMirrorChannels` export, projected from the single Common Descriptor
+ *   `DomMirrorChannels` typed selector (no Sky regex or local wire list).
  * - `ResolveDescriptorReplyDisposition(Surface, Method, RendererAvailable, RouteName?)`
  *   derives `Answer` | `RefuseNoRenderer` | `ForwardMountain` from the
  *   descriptor row's `Owner` and `ReplyPolicy`: a stock-owned
@@ -32,6 +35,8 @@
  *   (`NoRendererSinkRoute.ts`, `WindRoute.Name` by default); no hand ownership
  *   table is maintained in Sky or Cocoon.
  */
+
+import { DOMMirrorChannels } from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import {
 	SurfaceDescriptorRows,
@@ -102,27 +107,15 @@ export const DescriptorDOMEvent = (Channel: string): string =>
 	Channel.replace(/^sky:\/\//, "cel:").replace(/\//g, ":");
 
 /**
- * DOM mirror channels derived from descriptor rows whose effect policy marks a
- * dedicated handler that relies on the shared mirror instead of dispatching it
- * itself. The mirror event name is derived from the descriptor wire.
+ * DOM mirror channels projected from the Common Descriptor
+ * `DomMirrorChannels` selector through the generated Wind `SkyEvent.ts`
+ * `DOMMirrorChannels` export. The selector owns the 8 mirror wires, their order
+ * and the descriptor-wire-to-DOM-event mapping; no Sky regex or local wire list
+ * is maintained here.
  */
 export const DescriptorDOMMirrorChannels = (): Readonly<
 	Record<string, string>
-> => {
-	const Mirrors: Record<string, string> = {};
-
-	for (const Row of SkyEventRows) {
-		if (
-			/^sky:\/\/(diagnostics\/changed|editor\/(applyEdits|openDocument|saveAll)|output\/replace|statusbar\/(dispose|dispose-entry|set-entry))$/.test(
-				Row.Body.Member,
-			)
-		) {
-			Mirrors[Row.Body.Member] = DescriptorDOMEvent(Row.Body.Member);
-		}
-	}
-
-	return Mirrors;
-};
+> => ({ ...DOMMirrorChannels });
 
 /** Descriptor-derived reply disposition for one MainThread call. */
 export const ResolveDescriptorReplyDisposition = (

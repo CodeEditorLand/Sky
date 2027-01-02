@@ -25,4 +25,3 @@ export default (): NotebooksBridgeState => ({
 
 	NotebookModelOpenedHooked: false,
 });
-

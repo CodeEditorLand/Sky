@@ -159,4 +159,3 @@ const BindNotebookModels = (): void => {
 };
 
 export default BindNotebookModels;
-

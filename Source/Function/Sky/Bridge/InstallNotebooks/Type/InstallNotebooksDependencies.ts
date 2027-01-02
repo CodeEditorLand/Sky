@@ -14,4 +14,3 @@ export default interface InstallNotebooksDependencies {
 	/** Register one cleanup callback to run when the bridge is torn down. */
 	RegisterCleanup?: (Cleanup: () => void) => void;
 }
-

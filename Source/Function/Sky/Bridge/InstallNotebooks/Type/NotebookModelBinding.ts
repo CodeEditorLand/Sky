@@ -22,4 +22,3 @@ export default interface NotebookModelBinding {
 
 	dispose: () => void;
 }
-

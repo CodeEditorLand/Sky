@@ -8,4 +8,3 @@ import CreateNotebooksBridgeState from "../Function/CreateNotebooksBridgeState.j
 
 /** Module-level mutable notebook bridge state shared by the install pass and listeners. */
 export default CreateNotebooksBridgeState();
-

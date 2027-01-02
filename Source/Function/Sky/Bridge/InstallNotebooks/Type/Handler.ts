@@ -8,4 +8,3 @@
 type Handler = (Payload: any) => void;
 
 export type { Handler as default };
-

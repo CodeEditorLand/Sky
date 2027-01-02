@@ -28,4 +28,3 @@ export default interface NotebooksBridgeState {
 
 	NotebookModelOpenedHooked: boolean;
 }
-

@@ -70,4 +70,3 @@ export default async (
 	// language/mime/metadata changes and output events reach the ext host.
 	BindNotebookModels();
 };
-

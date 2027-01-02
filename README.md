@@ -159,8 +159,11 @@ graph LR
 
 - **Shell Variants, Routed Once.**
 
-    Ten variants are declared in `Source/Shell/RouteShell/Value/Variants.ts` as
-    `Variants`. `Source/Shell/RouteShell/Value/ShellTable.ts` maps each variant
+    Ten variants are generated into `Source/Shell/RouteShell/Value/Variants.ts`
+    as `Variants` in canonical `Common::Domain::RouteShell::Table` order
+    (`Type/PackName.ts` and `Value/BundledPages.ts` are rendered from the same
+    Table rows by `Maintain Codegen Route`; regenerate rather than editing).
+    `Source/Shell/RouteShell/Value/ShellTable.ts` maps each variant
     to one row: `Variant`, `Page`, representative [`Wind`][Wind] 🍃 `RouteID`
     plus every `Routes` id the shell serves, `Shape` (read from
     [`Wind`][Wind] 🍃's `RouteCatalog[RouteID].Shape` -

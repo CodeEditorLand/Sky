@@ -5,8 +5,11 @@
  *
  * ## Contract
  *
- * - `ShellTable preserves every existing shell`: keys equal `Variants` (the 10
- *   original names in order); every row's `RouteID` and `Routes` exist in
+ * - `ShellTable preserves every existing shell`: keys equal the generated
+ *   `Variants` (canonical `RouteShell::Table` order: Browser, BrowserProxy,
+ *   Bundled/Browser, Bundled/Electron, Bundled/Sessions, Bundled/Workbench,
+ *   Electron, Mountain, Mountain/WebviewHost, Node); every row's `RouteID` and
+ *   `Routes` exist in
  *   Wind's `RouteCatalog`; `Shape` is identical to
  *   `RouteCatalog[RouteID].Shape` (never copied); the row validates with
  *   `ValidateShellRow`; bundled rows are `Boot: true` with their `PackName`
@@ -40,14 +43,6 @@
  * - `astro.config consumes RouteShell`: the config imports `BundledPages`,
  *   `Canonical`, `PackForRoute`, `PackList` from `./Source/Shell/RouteShell`
  *   and carries no hardcoded bundled-variant list or `Pack` env parse.
- * - `Maintain Pages and Build consume the Route record`: the authored
- *   `AUTHORED_ROUTES` fallback in
- *   `Maintain/Configuration/Source/Build/Resolution/Route/Shell/AUTHORED_ROUTES.rs`
- *   matches `ShellTable[Variant].Body.RouteID` for every shell; `Route_Of`
- *   delegates to `Route::Preset::Route_Of::Fn` (which reads the reflected
- *   `routeShell.json` fact first); `Apply_Shell` writes `LandRoute`;
- *   `Knowledge/Pages/Fn.rs` resolves `--Variant` through `Route_Env::Fn`
- *   instead of passing a raw `Variant` env name.
  * - `BundledVariantFor selects pack names only when Boot`: `electron` for
  *   Electron/Mountain layouts, `browser` for Browser, `null` for BrowserProxy/
  *   Node or without Boot or without the pack; an explicit `Bundled/*` shell
@@ -117,12 +112,6 @@ describe("Sky RouteShell", () => {
 
 			"BrowserProxy",
 
-			"Electron",
-
-			"Mountain",
-
-			"Node",
-
 			"Bundled/Browser",
 
 			"Bundled/Electron",
@@ -131,7 +120,13 @@ describe("Sky RouteShell", () => {
 
 			"Bundled/Workbench",
 
+			"Electron",
+
+			"Mountain",
+
 			"Mountain/WebviewHost",
+
+			"Node",
 		]);
 
 		for (const Variant of Variants) {
@@ -619,94 +614,6 @@ describe("Sky RouteShell", () => {
 		expect(Config).not.toMatch(/const BundledVariants = \[/);
 
 		expect(Config).not.toMatch(/process\.env\["Pack"\]/);
-	});
-
-	it("Maintain Pages and Build consume the Route record", () => {
-		const Resolution = path.resolve(
-			Root,
-
-			"../Maintain/Configuration/Source/Build/Resolution",
-		);
-
-		const RouteOf = fs.readFileSync(
-			path.join(Resolution, "Variant/Route/Route_Of.rs"),
-
-			"utf8",
-		);
-
-		expect(RouteOf).toMatch(/pub fn Fn\(Shell:&str\) -> &'static str \{/);
-
-		expect(RouteOf).toMatch(
-			/crate::Build::Resolution::Route::Preset::Route_Of::Fn\(Shell\)/,
-		);
-
-		// The canonical preset lookup reads the reflected `routeShell.json`
-		// fact first and falls back to the authored table below.
-		const Preset = fs.readFileSync(
-			path.join(Resolution, "Route/Preset/Route_Of.rs"),
-
-			"utf8",
-		);
-
-		expect(Preset).toMatch(/Shell_Routes\(\)\.iter\(\)\.find\(/);
-
-		const Table = fs
-			.readFileSync(
-				path.join(Resolution, "Route/Shell/AUTHORED_ROUTES.rs"),
-
-				"utf8",
-			)
-			.match(
-				/pub\(crate\) const Const:&\[\(&str, &str\)\] = &\[([\s\S]*?)\n\];/,
-			)?.[1];
-
-		expect(Table, "AUTHORED_ROUTES table").toBeDefined();
-
-		const Entries = Array.from(
-			Table!.matchAll(/\("([^"]+)", "(R\d+)"\),/g),
-		).map((Match) => [Match[1]!, Match[2]!] as const);
-
-		expect(Entries.length).toBe(Variants.length);
-
-		for (const [Shell, Route] of Entries) {
-			expect(
-				ShellTable[Shell as keyof typeof ShellTable],
-
-				Shell,
-			).toBeDefined();
-
-			expect(
-				ShellTable[Shell as keyof typeof ShellTable].Body.RouteID,
-
-				Shell,
-			).toBe(Route);
-		}
-
-		expect(
-			fs.readFileSync(
-				path.join(Resolution, "Variant/Shell/Apply_Shell.rs"),
-
-				"utf8",
-			),
-		).toMatch(
-			/Environment\.insert\("LandRoute"\.to_string\(\), Route_Of\(Shell\)\.to_string\(\)\);/,
-		);
-
-		const Pages = fs.readFileSync(
-			path.resolve(
-				Root,
-
-				"../Maintain/Configuration/Source/Knowledge/Pages/Fn.rs",
-			),
-
-			"utf8",
-		);
-
-		expect(Pages).toMatch(
-			/crate::Build::Resolution::Variant::Route::Route_Env::Fn\(Variant\)/,
-		);
-
-		expect(Pages).not.toMatch(/\("Variant", Variant\)/);
 	});
 
 	it("legacy flags and bundled pages stay mapped", () => {

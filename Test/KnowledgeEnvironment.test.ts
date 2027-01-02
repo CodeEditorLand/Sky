@@ -24,14 +24,15 @@
  *     renderer owns the flow), while the AI-settings-search rows stay emitted
  *     by `MainThreadLanguageModels` and the quick-input hide rows by
  *     `WindowProvider`;
- *   - both `SkyEvent` mirrors (Common Rust and Wind TypeScript) hold 172 wires;
+ *   - both `SkyEvent` mirrors (Common Rust and Wind TypeScript) hold 172 wires
+ *    (the Common rows are generated from the canonical `IPC::Descriptor` table);
  *   - the two dead task channels (`sky://task/execute`,
  *     `sky://task/terminate`) and the two dead terminal channels
  *     (`sky://terminal/closed`, `sky://terminal/opened`) are absent from the
  *     mirror and both wire tables.
- *   - Common's `Channel` registry holds 582 entries (578 colon wires),
- *     including the `model:revert` / `model:setEncoding` /
- *     `model:setReadonly` wires;
+ *   - Common's `Channel` registry holds 597 entries (593 colon wires),
+ *     derived from the canonical `IPC::Descriptor` table and including the
+ *     `model:revert` / `model:setEncoding` / `model:setReadonly` wires;
  *   - every `Name` starts with `sky://`, is unique and the list is sorted;
  *   - every `EmittedFrom` path resolves to a real file under the Land root
  *     (the provenance of the mirror);
@@ -73,6 +74,12 @@ const WindSkyEvent = readFileSync(
 
 const CommonChannel = readFileSync(
 	`${LandRoot}/Element/Common/Configuration/Source/Workbench/IPC/Channel.rs`,
+
+	"utf8",
+);
+
+const DescriptorTable = readFileSync(
+	`${LandRoot}/Element/Common/Configuration/Source/IPC/Descriptor/Table.rs`,
 
 	"utf8",
 );
@@ -368,14 +375,22 @@ describe("knowledge extraction environment (Sky)", () => {
 		}
 	});
 
-	it("Common's Channel registry holds 582 entries and 578 colon wires", () => {
+	it("Common's Channel registry matches the Descriptor table rows and colon wires", () => {
 		const Rows = CommonChannel.match(/=>\s*"[^"]+"/g) ?? [];
 
 		const Colon = CommonChannel.match(/=>\s*"[^"]*:[^"]*"/g) ?? [];
 
-		expect(Rows.length).toBe(582);
+		const ExpectedRows = DescriptorTable.match(/Row::Channel_Owned\(/g) ?? [];
 
-		expect(Colon.length).toBe(578);
+		const ExpectedColon = DescriptorTable.match(/Row::Channel_Owned\("[^"]+", "[^"]*:[^"]*"/g) ?? [];
+
+		expect(ExpectedRows.length).toBe(597);
+
+		expect(Rows.length).toBe(ExpectedRows.length);
+
+		expect(Colon.length).toBe(ExpectedColon.length);
+
+		expect(ExpectedColon.length).toBe(593);
 
 		for (const Wire of [
 			"model:revert",

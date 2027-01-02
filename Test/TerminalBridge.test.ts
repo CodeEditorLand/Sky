@@ -90,7 +90,13 @@ const ReadLeaves = (Directory: string): string =>
 const TerminalProvider = [
 	Read(
 		"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider.rs",
-	),
+	) +
+		ReadLeaves(
+			path.join(
+				LandRoot,
+				"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider",
+			),
+		),
 
 	Read(
 		"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Providers/Phase/MarkTerminalProviderPhase.rs",

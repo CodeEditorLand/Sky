@@ -3,11 +3,11 @@
  *
  * ## Contract
  *
- * - `PerformanceObserver` listens for buffered `mark` and `measure` entries whose name starts with `land:`; each becomes a pending span with a random 16-hex-character `spanId` and one per-module random 32-hex-character `traceId`.
+ * - `PerformanceObserver` listens for buffered `mark` and `measure` entries whose name starts with `land:`; each becomes a pending span with a random 16-hex-character `spanId` and one per-module random 32-hex-character `traceId` (both minted through the shared Common `OTLP` helpers from the local `crypto` random-hex source).
  * - First-party Sky marks are emitted through generated `TelemetryEvents`/`TelemetryAttributes` constants from `@codeeditorland/common/Generated/TelemetrySchema/Constants.js`. The observer also sees Rest/Wind/dynamic diagnostic marks (`land:wb:*`, `land:desktop:*`, `land:install:*`, `land:<Tag>:<Message>`, render-check marks) that are outside the closed 102-row schema; it keeps exporting those entries unchanged until their rows/templates are added to the schema owner.
- * - `Flush() -> void`: POSTs one `resourceSpans` payload to `Pipe`; status code is `2` when the span name contains `error`, else `1`.
- * - `Pipe` is `${Pipe env}/v1/traces` under Tauri (`__TAURI_INTERNALS__` defined) and `/v1/traces` otherwise; the env fallback is `http://127.0.0.1:4318`.
- * - `MUST` observe and flush only when `import.meta.env.DEV` is true and both `Capture` and `Emit` env values equal `"true"` (default `"false"`).
+ * - `Flush() -> void`: POSTs one `resourceSpans` payload (built by the shared Common `OTLP` helper) to `Pipe`; status code is `2` when the span name contains `error`, else `1`.
+ * - `Pipe` is `${Pipe env}/v1/traces` under Tauri (`__TAURI_INTERNALS__` defined) and `/v1/traces` otherwise; the env fallback is Common `DefaultPipe` (`http://127.0.0.1:4318`).
+ * - `MUST` observe and flush only when `import.meta.env.DEV` is true and both `Capture` and `Emit` env values equal `"true"` (default `"false"`); the switch policy is parsed by the shared Common `TelemetryConfiguration` helper with `StrictOptInPolicy`, while the DEV gate stays local.
  * - `MUST NOT` re-arm the flush timer once the collector is known unreachable (`CollectorAvailable = false`); `ScheduleFlush` and `Flush` both return early.
  * - Default-exports `{}`.
  *
@@ -17,6 +17,7 @@
  * - Does not flush on unload unconditionally: only on `visibilitychange` to `hidden`, and only while observing is enabled.
  * - Does not truncate attribute keys; only values are cut to 500 characters.
  * - Collector availability is never re-probed, so one failed POST disables export permanently.
+ * - Keeps its own `PerformanceObserver`, batching, flush timer, Tauri URL selection and collector-availability policy local; only the shared config parsing, payload shape, timestamp/status conversion and identifier lengths come from Common.
  */
 
 import { BuildInfo } from "@codeeditorland/common/Generated/BuildInfo.js";
@@ -26,6 +27,21 @@ import {
 	SystemClock,
 	type Timer,
 } from "@codeeditorland/common/Target/Function/Clock.js";
+
+import {
+	BuildOTLPPayload,
+	NewSpanIdentifier,
+	NewTraceIdentifier,
+	OtlpSpanStatus,
+	UnixNanoStringFromMilliseconds,
+	type OtlpEvent,
+	type OtlpSpanInput,
+} from "@codeeditorland/common/Target/Function/OTLP.js";
+
+import {
+	ResolveTelemetryConfiguration,
+	StrictOptInPolicy,
+} from "@codeeditorland/common/Target/Function/TelemetryConfiguration.js";
 
 /** `service.name` attribute reported on every exported span. */
 const ServiceName = ProductApplicationName;
@@ -38,20 +54,27 @@ const ServiceVersion = BuildInfo.Version;
 // Default is "false" so telemetry is completely disabled unless
 // explicitly opted in.
 
-/** True only when the `Capture` env value is exactly `"true"`; defaults to false. */
-const TelemetryCaptureEnabled = (import.meta.env.Capture ?? "false") === "true";
+/** Strict opt-in config through the shared Common policy; DEV stays local. */
+const Telemetry = ResolveTelemetryConfiguration(
+	{
+		Capture: import.meta.env.Capture,
+		Emit: import.meta.env.Emit,
+		Pipe: import.meta.env.Pipe,
+	},
 
-/** True when `Capture` is enabled and the `Emit` env value is exactly `"true"`; defaults to false. */
-const OTLPPipeEnabled =
-	TelemetryCaptureEnabled && (import.meta.env.Emit ?? "false") === "true";
+	StrictOptInPolicy,
+);
+
+/** True when the shared strict opt-in policy enables Capture and Emit; defaults to false. */
+const OTLPPipeEnabled = Telemetry.Emit;
 
 // Build-baked endpoint from `import.meta.env.Pipe`
-// (`astro.config.ts` Vite define). Falls back to the docker-compose
-// default if the env var is missing. In the Vite dev server, `/v1/traces`
+// (`astro.config.ts` Vite define). Falls back to Common `DefaultPipe`
+// if the env var is missing. In the Vite dev server, `/v1/traces`
 // is proxied; in Tauri desktop it must be the real collector URL.
 
-/** Raw `Pipe` env value or `http://127.0.0.1:4318` when unset. */
-const ConfiguredPipe = import.meta.env.Pipe ?? "http://127.0.0.1:4318";
+/** Raw `Pipe` env value or Common `DefaultPipe` when unset. */
+const ConfiguredPipe = Telemetry.Pipe;
 
 /** OTLP/HTTP traces URL: absolute under Tauri, root-relative `/v1/traces` in a plain browser. */
 const Pipe =
@@ -62,10 +85,14 @@ const Pipe =
 /** Delay between a scheduled flush and the POST, in milliseconds. */
 const BatchIntervalMs = 2000;
 
+/** Local crypto random-hex source passed to the shared Common identifier helpers. */
+const RandomHex = (Bytes: number): string =>
+	Array.from(crypto.getRandomValues(new Uint8Array(Bytes)))
+		.map((B) => B.toString(16).padStart(2, "0"))
+		.join("");
+
 /** One random 32-hex-character trace ID per page, shared by every exported span. */
-const TraceID = Array.from(crypto.getRandomValues(new Uint8Array(16)))
-	.map((B) => B.toString(16).padStart(2, "0"))
-	.join("");
+const TraceID = NewTraceIdentifier(RandomHex);
 
 /** One buffered span awaiting the next flush. */
 interface PendingSpan {
@@ -94,15 +121,8 @@ let FlushTimer: Timer | null = null;
 /** `null` until the first POST settles; `false` once a send fails, after which flushes stop. */
 let CollectorAvailable: boolean | null = null;
 
-/** Generate one random 16-hex-character span ID. */
-const MakeSpanID = (): string =>
-	Array.from(crypto.getRandomValues(new Uint8Array(8)))
-		.map((B) => B.toString(16).padStart(2, "0"))
-		.join("");
-
-/** Convert epoch milliseconds to decimal nanoseconds, truncating the fractional millisecond. */
-const HrTimeNano = (Ms: number): string =>
-	(BigInt(Math.floor(Ms)) * 1000000n).toString();
+/** Generate one random 16-hex-character span ID through the shared Common helper. */
+const MakeSpanID = (): string => NewSpanIdentifier(RandomHex);
 
 /** Arm the flush timer once, unless a timer is pending or the collector is known down. */
 const ScheduleFlush = (): void => {
@@ -133,127 +153,87 @@ const Flush = (): void => {
 	//     -e COLLECTOR_OTLP_HTTP_CORS_ALLOWED_HEADERS='Content-Type' \
 	//     -p 4318:4318 -p 16686:16686 jaegertracing/jaeger:2
 	try {
-		fetch(Pipe, {
-			body: JSON.stringify({
-				resourceSpans: [
-					{
-						resource: {
+		const SpansPayload: ReadonlyArray<OtlpSpanInput> = Spans.map((S) => {
+			const IsError = S.Name.includes("error");
+
+			const DetailObj = S.Detail as Record<string, unknown> | undefined;
+
+			const Attributes: ReadonlyArray<readonly [string, string]> = S.Detail
+				? Object.entries(S.Detail).map(
+						([K, V]) =>
+							[K, String(V).slice(0, 500)] as const,
+					)
+				: [];
+
+			const Events: ReadonlyArray<OtlpEvent> = IsError
+				? [
+						{
 							attributes: [
 								{
-									key: "service.name",
-
-									value: { stringValue: ServiceName },
+									key: "exception.type",
+									value: { stringValue: S.Name },
 								},
-
 								{
-									key: "service.version",
-
-									value: { stringValue: ServiceVersion },
-								},
-
-								{
-									key: "browser.user_agent",
-
-									value: { stringValue: navigator.userAgent },
+									key: "exception.message",
+									value: {
+										stringValue: String(
+											DetailObj?.["message"] || S.Name,
+										).slice(0, 500),
+									},
 								},
 							],
+							name: "exception",
+							timeUnixNano: S.StartTimeUnixNano,
 						},
+					]
+				: [];
 
-						scopeSpans: [
-							{
-								scope: {
-									name: "land.otel.bridge",
-									version: "1.0.0",
-								},
+			return {
+				Attributes,
 
-								spans: Spans.map((S) => {
-									const IsError = S.Name.includes("error");
+				EndNano: S.EndTimeUnixNano,
 
-									const DetailObj = S.Detail as
-										Record<string, unknown> | undefined;
+				Events,
 
-									const Attributes = S.Detail
-										? Object.entries(S.Detail).map(
-												([K, V]) => ({
-													key: K,
-													value: {
-														stringValue: String(
-															V,
-														).slice(
-															0,
+				Name: S.Name,
 
-															500,
-														),
-													},
-												}),
-											)
-										: [];
+				SpanID: S.SpanID,
 
-									const Events = IsError
-										? [
-												{
-													attributes: [
-														{
-															key: "exception.type",
-															value: {
-																stringValue:
-																	S.Name,
-															},
-														},
-														{
-															key: "exception.message",
-															value: {
-																stringValue:
-																	String(
-																		DetailObj?.[
-																			"message"
-																		] ||
-																			S.Name,
-																	).slice(
-																		0,
+				StartNano: S.StartTimeUnixNano,
 
-																		500,
-																	),
-															},
-														},
-													],
-													name: "exception",
-													timeUnixNano:
-														S.StartTimeUnixNano,
-												},
-											]
-										: [];
+				Status: IsError
+					? OtlpSpanStatus(
+							true,
+							String(DetailObj?.["message"] || "").slice(
+								0,
 
-									return {
-										attributes: Attributes,
-										endTimeUnixNano: S.EndTimeUnixNano,
-										events: Events,
-										kind: 1,
-										name: S.Name,
-										spanId: S.SpanID,
-										startTimeUnixNano: S.StartTimeUnixNano,
-										status: IsError
-											? {
-													code: 2,
-													message: String(
-														DetailObj?.[
-															"message"
-														] || "",
-													).slice(
-														0,
+								200,
+							),
+						)
+					: OtlpSpanStatus(false),
 
-														200,
-													),
-												}
-											: { code: 1 },
-										traceId: TraceID,
-									};
-								}),
-							},
-						],
-					},
-				],
-			}),
+				TraceID,
+			};
+		});
+
+		const ResourceAttributes: ReadonlyArray<readonly [string, string]> = [
+			["service.name", ServiceName],
+			["service.version", ServiceVersion],
+			["browser.user_agent", navigator.userAgent],
+		];
+
+		fetch(Pipe, {
+			body: JSON.stringify(
+				BuildOTLPPayload({
+					ResourceAttributes,
+
+					ScopeName: "land.otel.bridge",
+
+					ScopeVersion: "1.0.0",
+
+					Spans: SpansPayload,
+				}),
+			),
 			headers: { "Content-Type": "application/json" },
 			method: "POST",
 		}).catch(() => {
@@ -284,10 +264,10 @@ const Observer = new PerformanceObserver((List) => {
 				typeof (Entry as any).detail === "object"
 					? (Entry as any).detail
 					: undefined,
-			EndTimeUnixNano: HrTimeNano(Now + Duration),
+			EndTimeUnixNano: UnixNanoStringFromMilliseconds(Now + Duration),
 			Name: Entry.name,
 			SpanID: MakeSpanID(),
-			StartTimeUnixNano: HrTimeNano(Now),
+			StartTimeUnixNano: UnixNanoStringFromMilliseconds(Now),
 		});
 
 		ScheduleFlush();

@@ -16,7 +16,7 @@ export default interface ShellRow {
 	/** Route URL the shell page is served at. */
 	readonly Page: string;
 
-	/** Representative Wind route id (`R1`..`R43`). */
+	/** Representative Wind route id (`R1`..`R50`). */
 	readonly RouteID: string;
 
 	/** Every Wind route id this shell serves. */

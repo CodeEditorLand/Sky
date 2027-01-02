@@ -1,5 +1,5 @@
 /**
- * # Sky/Test/WorkbenchUI.test.ts: static wiring gate for quick input, decorations, test adapters and BrowserProxy
+ * # Sky/Test/WorkbenchUI.test.ts: behavior and remaining wiring gate for quick input, decorations, insets, dialogs and BrowserProxy
  *
  * @module Test/WorkbenchUI
  *
@@ -72,14 +72,19 @@
  *
  * ## Limits
  *
- * - The quick-input hide/dispose, decoration provider/channel, dead-channel
- *   readiness and dialog mapping tests drive the real Sky installers over the
- *   in-memory fake bridge and fake services; the remaining suites keep targeted
- *   negative source controls and
- *   cross-package wiring assertions for flows owned by tests elsewhere: test
- *   adapters (`TestingBridge*.test.ts`), progress cancellation
+ * - Behavior tests drive the real Sky installers/leaves over the in-memory fake
+ *   bridge, fake DOM and fake services: quick-input polling + one-shot
+ *   picker/input validation, quick-input hide/dispose, decoration
+ *   provider/channels, BrowserProxy proxy install, OutputHide, dead-channel
+ *   readiness, editor inset painting + data channels, and dialog mapping.
+ * - Remaining source assertions: Mountain ShowMessage/ActionHandle + WindowUI
+ *   ordering, Mountain WindowDialogs DTO mapping, SaveAll/ShowOpenDialog ack
+ *   shapes (owners have no behavior tests reachable from Sky's runner yet), and
+ *   the BrowserProxy Workbench.ts bundle URL/telemetry asset contract.
+ *   Test adapters (`TestingBridge*.test.ts`), progress cancellation
  *   (`Progress.test.ts`, `TerminalBridge.test.ts`), comments
- *   (`CommentsBridge.test.ts`) and test sidecars (`TestingNativeYield.test.ts`).
+ *   (`CommentsBridge.test.ts`) and test sidecars (`TestingNativeYield.test.ts`)
+ *   are covered by their own behavior suites.
  */
 
 import fs from "node:fs";
@@ -94,6 +99,12 @@ import RegisterDecorationChannels from "../Source/Function/Sky/Bridge/InstallTas
 import RegisterDecorationsProvider from "../Source/Function/Sky/Bridge/InstallTasksAndDecorations/Function/Decoration/RegisterDecorationsProvider.js";
 import InstallDeadChannelListeners from "../Source/Function/Sky/Bridge/InstallDeadChannelListeners.js";
 import InstallSimpleRelays from "../Source/Function/Sky/Bridge/InstallSimpleRelays.js";
+import HandleOutputHide from "../Source/Function/Sky/Bridge/InstallEditorAndOutput/Function/Output/HandleOutputHide.js";
+import CreateEditorOperationsRuntime from "../Source/Function/Sky/Bridge/InstallEditorOperations/Function/CreateEditorOperationsRuntime.js";
+import RegisterInsetHandlers from "../Source/Function/Sky/Bridge/InstallEditorOperations/Function/Inset/RegisterInsetHandlers.js";
+import RelayInsetFromWebview from "../Source/Function/Sky/Bridge/InstallEditorOperations/Function/Inset/RelayInsetFromWebview.js";
+import AttachDataChannelServices from "../Source/Function/Sky/Bridge/InstallEditorOperations/Function/DataChannel/AttachDataChannelServices.js";
+import RelayDataChannelSend from "../Source/Function/Sky/Bridge/InstallEditorOperations/Function/DataChannel/RelayDataChannelSend.js";
 import {
 	CreateFakeBridge,
 	CreateFakeURI,
@@ -142,49 +153,6 @@ const ReadTree = (Relative: string): string => {
 
 	return Files.map((At) => fs.readFileSync(At, "utf8")).join("\n");
 };
-
-const UIRequests = Read(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallUIRequests.ts",
-);
-
-/** Concatenated source of the decomposed installers' leaves under `<Relative>/`. */
-const ReadTypeScriptTree = (Relative: string): string => {
-	const Files: string[] = [];
-
-	const Tree = path.join(LandRoot, Relative);
-
-	if (fs.existsSync(Tree) && fs.statSync(Tree).isDirectory()) {
-		const Walk = (Dir: string): void => {
-			for (const Entry of fs.readdirSync(Dir, { withFileTypes: true })) {
-				const At = path.join(Dir, Entry.name);
-
-				if (Entry.isDirectory()) {
-					Walk(At);
-				} else if (Entry.isFile() && Entry.name.endsWith(".ts")) {
-					Files.push(At);
-				}
-			}
-		};
-
-		Walk(Tree);
-	}
-
-	Files.sort();
-
-	return Files.map((At) => fs.readFileSync(At, "utf8")).join("\n");
-};
-
-const EditorAndOutput = ReadTypeScriptTree(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput",
-);
-
-const EditorOperations = ReadTypeScriptTree(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallEditorOperations",
-);
-
-const ExposeAccessor = Read(
-	"Element/Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts",
-);
 
 const WorkbenchSource = Read(
 	"Element/Sky/Source/Workbench/BrowserProxy/Workbench.ts",
@@ -255,28 +223,230 @@ afterEach(() => {
 });
 
 describe("Sky workbench UI wiring", () => {
-	it("quick input polls Cocoon and drives QuickInput sessions", () => {
-		expect(UIRequests).toContain('"quickInput.poll"');
+	it("polls Cocoon quick-input events and drives one-shot pickers and input boxes", async () => {
+		InstallFakeDOM();
 
-		expect(UIRequests).toContain('"quickInput.resolveShow"');
+		let AcceptPicker: (() => void) | undefined;
 
-		expect(UIRequests).toContain('"quickInput.resolveInput"');
+		let AcceptInput: (() => void) | undefined;
 
-		expect(UIRequests).toContain('"quickInput.validate"');
+		let ChangeInput: ((Value: string) => void) | undefined;
 
-		expect(UIRequests).toContain('"cocoon:request"');
+		const Picker = {
+			activeItems: [] as any[],
 
-		expect(UIRequests).toContain('"cocoon:notify"');
+			busy: false,
 
-		expect(UIRequests).toContain("QuickInputService");
+			buttons: [] as any[],
 
-		expect(UIRequests).toContain("createQuickPick");
+			canSelectMany: false,
 
-		expect(UIRequests).toContain("createInputBox");
+			dispose: vi.fn(),
 
-		for (const Hide of ["sky://quickpick/hide", "sky://input-box/hide"]) {
-			expect(UIRequests, Hide).toContain(`"${Hide}"`);
-		}
+			hide: vi.fn(),
+
+			items: [] as any[],
+
+			onDidAccept: vi.fn((Callback: () => void) => {
+				AcceptPicker = Callback;
+			}),
+
+			onDidChangeActive: vi.fn(),
+
+			onDidChangeSelection: vi.fn(),
+
+			onDidChangeValue: vi.fn(),
+
+			onDidHide: vi.fn(),
+
+			onDidTriggerButton: vi.fn(),
+
+			onDidTriggerItemButton: vi.fn(),
+
+			placeholder: "",
+
+			prompt: undefined as string | undefined,
+
+			selectedItems: [] as any[],
+
+			show: vi.fn(),
+
+			title: "",
+
+			value: "",
+		};
+
+		const Box = {
+			busy: false,
+
+			dispose: vi.fn(),
+
+			hide: vi.fn(),
+
+			ignoreFocusOut: false,
+
+			onDidAccept: vi.fn((Callback: () => void) => {
+				AcceptInput = Callback;
+			}),
+
+			onDidChangeValue: vi.fn((Callback: (Value: string) => void) => {
+				ChangeInput = Callback;
+			}),
+
+			onDidHide: vi.fn(),
+
+			onDidTriggerButton: vi.fn(),
+
+			password: false,
+
+			placeholder: "",
+
+			prompt: "",
+
+			severity: 0,
+
+			show: vi.fn(),
+
+			title: "",
+
+			validationMessage: undefined as string | undefined,
+
+			value: "",
+
+			valueSelection: undefined as [number, number] | undefined,
+		};
+
+		InstallFakeServices({
+			QuickInput: {
+				createInputBox: vi.fn(() => Box),
+
+				createQuickPick: vi.fn(() => Picker),
+			},
+
+			URI: CreateFakeURI(),
+		});
+
+		let Polls = 0;
+
+		const Tauri = InstallFakeTauri((Command: string, Args: any) => {
+			if (Command !== "MountainIPCInvoke") return undefined;
+
+			const Method = Args?.params?.[0];
+
+			const Payload = Args?.params?.[1];
+
+			if (Method === "quickInput.poll") {
+				Polls += 1;
+
+				if (Polls === 1) {
+					return {
+						events: [
+							{
+								instance: 7,
+
+								kind: "show",
+
+								options: { canPickMany: false, title: "Pick" },
+							},
+
+							{
+								kind: "input",
+
+								options: { prompt: "Enter", title: "Name", value: "abc" },
+
+								requestID: 9,
+
+								validateInput: true,
+							},
+						],
+					};
+				}
+
+				return new Promise(() => {});
+			}
+
+			if (Method === "quickInput.validate") {
+				return Payload?.value === "bad"
+					? { content: "Too short", severity: 3 }
+					: { content: "", severity: 0 };
+			}
+
+			return undefined;
+		});
+
+		const { Register } = CreateFakeBridge();
+
+		await InstallUIRequests({
+			Register,
+
+			ResolveUIRequest: vi.fn(async () => undefined),
+
+			ShowNotification: vi.fn(),
+		});
+
+		await Flush(20);
+
+		expect(Polls).toBeGreaterThan(0);
+
+		expect(Picker.title).toBe("Pick");
+
+		expect(Picker.busy).toBe(true);
+
+		expect(Picker.show).toHaveBeenCalledTimes(1);
+
+		Picker.selectedItems = [{ handle: 5 }];
+
+		AcceptPicker?.();
+
+		await Flush(10);
+
+		expect(Picker.hide).toHaveBeenCalled();
+
+		expect(Picker.dispose).toHaveBeenCalled();
+
+		expect(Tauri.Calls).toContainEqual(
+			expect.objectContaining({
+				Args: expect.objectContaining({
+					params: [
+						"quickInput.resolveShow",
+
+						expect.objectContaining({ instance: 7, result: 5 }),
+					],
+				}),
+			}),
+		);
+
+		expect(Box.title).toBe("Name");
+
+		expect(Box.show).toHaveBeenCalledTimes(1);
+
+		ChangeInput?.("bad");
+
+		await Flush(10);
+
+		expect(Box.validationMessage).toBe("Too short");
+
+		expect(Box.severity).toBe(3);
+
+		Box.value = "ok";
+
+		AcceptInput?.();
+
+		await Flush(10);
+
+		expect(Box.dispose).toHaveBeenCalled();
+
+		expect(Tauri.Calls).toContainEqual(
+			expect.objectContaining({
+				Args: expect.objectContaining({
+					params: [
+						"quickInput.resolveInput",
+
+						expect.objectContaining({ requestID: 9, value: "ok" }),
+					],
+				}),
+			}),
+		);
 	});
 
 	it("registers one Extensions decoration provider and forwards decoration channels", async () => {
@@ -463,16 +633,44 @@ describe("Sky workbench UI wiring", () => {
 		expect(WorkbenchSource).toContain("TelemetryAttributes.Available");
 	});
 
-	it("installer depth covers OutputHide", () => {
-		for (const Token of [
-			"OutputHide",
+	it("closes the Output view when the active channel is hidden and relays the DOM event", () => {
+		const { Dispatched } = InstallFakeDOM();
 
-			"workbench.panel.output",
+		const CloseView = vi.fn();
 
-			"closeView",
-		]) {
-			expect(EditorAndOutput, Token).toContain(Token);
-		}
+		let Active = "chan-1";
+
+		InstallFakeServices({
+			Output: {
+				getActiveChannel: () => ({ id: Active }),
+			},
+
+			Views: {
+				closeView: CloseView,
+
+				isViewVisible: () => true,
+			},
+		});
+
+		HandleOutputHide({ channel: "chan-1" });
+
+		expect(CloseView).toHaveBeenCalledWith("workbench.panel.output");
+
+		expect(Dispatched.some((Event) => Event.Type === "cel:output:hide")).toBe(
+			true,
+		);
+
+		// A hidden channel that is not active leaves the Output view open.
+		Active = "chan-2";
+
+		CloseView.mockClear();
+
+		HandleOutputHide({ channel: "chan-1" });
+
+		expect(CloseView).not.toHaveBeenCalled();
+
+		expect(Dispatched.filter((Event) => Event.Type === "cel:output:hide"))
+			.toHaveLength(2);
 	});
 
 	it("defers workspace trust updates until cel:services-ready and applies them when services appear", async () => {
@@ -509,78 +707,308 @@ describe("Sky workbench UI wiring", () => {
 		delete (globalThis as any).__CEL_WORKSPACE_TRUSTED__;
 	});
 
-	it("installer depth covers insets and data channels", () => {
-		for (const Event of [
-			"SkyEvent.EditorInsetCreated",
+	it("registers editor inset handlers and paints insets through the exposed IWebviewService", async () => {
+		const { Dispatched, Document, Window } = InstallFakeDOM();
 
-			"SkyEvent.EditorInsetDisposed",
+		(Document as any).createElement = vi.fn(() => ({ style: {} }));
 
-			"SkyEvent.EditorInsetMessage",
+		let WebviewOnMessage: ((Event: any) => void) | undefined;
 
-			"SkyEvent.EditorInsetSetHTML",
+		let AddedZone: any;
 
-			"SkyEvent.EditorInsetSetOptions",
-		]) {
-			expect(EditorOperations, Event).toContain(Event);
-		}
+		const Webview = {
+			contentOptions: undefined as any,
 
-		for (const Token of [
-			"cel:editor:inset-created",
+			dispose: vi.fn(),
 
-			"cel:editor:inset-from-webview",
+			mountTo: vi.fn(),
 
-			"ExtHostEditorInsets$onDidReceiveMessage",
+			onMessage: vi.fn((Callback: (Event: any) => void) => {
+				WebviewOnMessage = Callback;
 
-			"ExtHostEditorInsets$onDidDispose",
+				return { dispose: vi.fn() };
+			}),
 
-			"ExtHostDataChannels$onDidReceiveData",
+			postMessage: vi.fn(),
 
-			"ExtHostDataChannels$acceptLinkPresentationRules",
+			setHtml: vi.fn(),
+		};
 
-			"DataChannelService",
+		const Editor = {
+			changeViewZones: vi.fn((Apply: (Accessor: any) => void) => {
+				Apply({
+					addZone: vi.fn((Zone: any) => {
+						AddedZone = Zone;
 
-			"LinkPresentationService",
+						return "zone-1";
+					}),
 
-			"cel:data-channel:send",
-		]) {
-			expect(EditorOperations, Token).toContain(Token);
-		}
+					removeZone: vi.fn(),
+				});
+			}),
+
+			getDomNode: () => undefined,
+
+			getId: () => "editor-1,1",
+
+			getModel: () => ({
+				uri: { toString: () => "file:///a.ts" },
+			}),
+		};
+
+		const CreateWebviewElement = vi.fn(() => Webview);
+
+		const Services: any = {
+			CodeEditorService: { listCodeEditors: () => [Editor] },
+
+			URI: CreateFakeURI(),
+
+			WebviewService: { createWebviewElement: CreateWebviewElement },
+		};
+
+		InstallFakeServices(Services);
+
+		const Invoke = vi.fn(async () => undefined);
+
+		const { Emit, Register } = CreateFakeBridge();
+
+		const Runtime = CreateEditorOperationsRuntime({
+			GetServices: () => Services,
+
+			Invoke,
+
+			Register,
+		});
+
+		await RegisterInsetHandlers(Runtime);
+
+		RelayInsetFromWebview(Runtime);
+
+		await Emit("sky://editor/inset-created", {
+			editorId: "editor-1",
+
+			handle: 3,
+
+			height: 2,
+
+			html: "<p>hi</p>",
+
+			line: 4,
+
+			options: {},
+
+			uri: "file:///a.ts",
+		});
+
+		expect(CreateWebviewElement).toHaveBeenCalledWith(
+			expect.objectContaining({ options: { enableFindWidget: false } }),
+		);
+
+		expect(Editor.changeViewZones).toHaveBeenCalledTimes(1);
+
+		expect(AddedZone).toMatchObject({
+			afterColumn: 1,
+
+			afterLineNumber: 4,
+
+			heightInLines: 2,
+		});
+
+		expect(Webview.setHtml).toHaveBeenCalledWith("<p>hi</p>");
+
+		expect(Webview.mountTo).toHaveBeenCalled();
+
+		expect(Webview.onMessage).toHaveBeenCalled();
+
+		expect(Dispatched.some((Event) => Event.Type === "cel:editor:inset-created"))
+			.toBe(true);
+
+		await Emit("sky://editor/inset-set-html", {
+			handle: 3,
+
+			html: "<p>next</p>",
+		});
+
+		expect(Webview.setHtml).toHaveBeenCalledWith("<p>next</p>");
+
+		await Emit("sky://editor/inset-set-options", {
+			handle: 3,
+
+			options: { enableScripts: true },
+		});
+
+		expect(Webview.contentOptions.allowScripts).toBe(true);
+
+		await Emit("sky://editor/inset-message", {
+			handle: 3,
+
+			message: { alpha: 1 },
+		});
+
+		expect(Webview.postMessage).toHaveBeenCalledWith({ alpha: 1 });
+
+		WebviewOnMessage?.({ message: { beta: 2 } });
+
+		expect(Invoke).toHaveBeenCalledWith(
+			"MountainIPCInvoke",
+
+			expect.objectContaining({
+				params: [
+					"ExtHostEditorInsets$onDidReceiveMessage",
+
+					expect.objectContaining({
+						handle: "3",
+
+						message: { beta: 2 },
+
+						shape: "ExtHostEditorInsets",
+					}),
+				],
+			}),
+		);
+
+		Window.Dispatch("cel:editor:inset-from-webview", {
+			handle: "3",
+
+			message: { gamma: 3 },
+		});
+
+		expect(Invoke).toHaveBeenCalledWith(
+			"MountainIPCInvoke",
+
+			expect.objectContaining({
+				params: [
+					"ExtHostEditorInsets$onDidReceiveMessage",
+
+					expect.objectContaining({
+						handle: "3",
+
+						message: { gamma: 3 },
+					}),
+				],
+			}),
+		);
+
+		await Emit("sky://editor/inset-disposed", { handle: 3 });
+
+		expect(Webview.dispose).toHaveBeenCalled();
+
+		expect(Dispatched.some((Event) => Event.Type === "cel:editor:inset-disposed"))
+			.toBe(true);
 	});
 
-	it("insets paint through the exposed IWebviewService", () => {
-		for (const Token of [
-			"Webview: Resolve(InstantiationService, IWebviewService)",
+	it("attaches data-channel and link-presentation services and relays send routes", () => {
+		const { Window } = InstallFakeDOM();
 
-			"WebviewService: Resolve(InstantiationService, IWebviewService)",
-		]) {
-			expect(ExposeAccessor, Token).toContain(Token);
-		}
+		let SendCallback: ((Event: any) => void) | undefined;
 
-		for (const Token of [
-			"WebviewService",
+		let RulesChanged: (() => void) | undefined;
 
-			"createWebviewElement",
+		const Services: any = {
+			DataChannelService: {
+				onDidSendData: vi.fn((Callback: (Event: any) => void) => {
+					SendCallback = Callback;
+				}),
+			},
 
-			"changeViewZones",
+			LinkPresentationService: {
+				linkPresentationRules: [
+					{ id: "r1", kind: 1, uriPattern: { flags: "", source: "**/*.ts" } },
+				],
 
-			"addZone",
+				onDidChangeLinkPresentationRules: vi.fn((Callback: () => void) => {
+					RulesChanged = Callback;
+				}),
+			},
+		};
 
-			"removeZone",
+		InstallFakeServices(Services);
 
-			"afterLineNumber",
+		const Invoke = vi.fn(async () => undefined);
 
-			"heightInLines",
+		const { Register } = CreateFakeBridge();
 
-			"enableFindWidget: false",
+		const Runtime = CreateEditorOperationsRuntime({
+			GetServices: () => Services,
 
-			"setHtml",
+			Invoke,
 
-			"postMessage",
+			Register,
+		});
 
-			"ExtHostEditorInsets$onDidReceiveMessage",
-		]) {
-			expect(EditorOperations, Token).toContain(Token);
-		}
+		AttachDataChannelServices(Runtime);
+
+		RelayDataChannelSend(Runtime);
+
+		expect(Invoke).toHaveBeenCalledWith(
+			"MountainIPCInvoke",
+
+			expect.objectContaining({
+				params: [
+					"ExtHostDataChannels$acceptLinkPresentationRules",
+
+					{
+						rules: [
+							{ flags: "", id: "r1", kind: 1, source: "**/*.ts" },
+						],
+					},
+				],
+			}),
+		);
+
+		SendCallback?.({ channelId: "c1", data: 5 });
+
+		expect(Invoke).toHaveBeenCalledWith(
+			"MountainIPCInvoke",
+
+			expect.objectContaining({
+				params: [
+					"ExtHostDataChannels$onDidReceiveData",
+
+					{ channelId: "c1", data: 5 },
+				],
+			}),
+		);
+
+		Window.Dispatch("cel:data-channel:send", {
+			channelId: "c2",
+
+			data: 7,
+		});
+
+		expect(Invoke).toHaveBeenCalledWith(
+			"MountainIPCInvoke",
+
+			expect.objectContaining({
+				params: [
+					"ExtHostDataChannels$onDidReceiveData",
+
+					{ channelId: "c2", data: 7 },
+				],
+			}),
+		);
+
+		Services.LinkPresentationService.linkPresentationRules = [
+			{ id: "r2", kind: 2, uriPattern: { flags: "i", source: "**/*.js" } },
+		];
+
+		RulesChanged?.();
+
+		expect(Invoke).toHaveBeenCalledWith(
+			"MountainIPCInvoke",
+
+			expect.objectContaining({
+				params: [
+					"ExtHostDataChannels$acceptLinkPresentationRules",
+
+					{
+						rules: [
+							{ flags: "i", id: "r2", kind: 2, source: "**/*.js" },
+						],
+					},
+				],
+			}),
+		);
 	});
 
 	it("hides live quick-input sessions and disposes removed ones through the hide channels", async () => {

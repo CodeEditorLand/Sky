@@ -29,11 +29,11 @@
  *   `Mountain/WebviewHost` for Tauri routes, and `Boot=true` appends every
  *   bundled page on every selection path; profile/default selection follows
  *   the same bundled rule.
- * - `every R1-R43 family emits valid Sky pages and covers every shell`: for
+ * - `every R1-R50 family emits valid Sky pages and covers every shell`: for
  *   each route id, `PagesFor({ LandRoute: id })` is non-empty, duplicate-free,
  *   contains the shell page from `ShellForRoute` and `Mountain/WebviewHost` for
  *   Tauri routes; with `Boot=true` it contains every bundled page; the union
- *   over R1-R43 covers all ten shell variants.
+ *   over R1-R50 covers all ten shell variants.
  * - `PackForRoute derives pack names from the Route record`: R30/R31/R5 ->
  *   `workbench`, R7 -> `electron`, R40/R18 -> `browser`, R3/R1/R33/R41 -> none;
  *   `RouteOfShell` equals `ShellTable[Variant].Body.RouteID`.
@@ -515,10 +515,10 @@ describe("Sky RouteShell", () => {
 		).toBeNull();
 	});
 
-	it("every R1-R43 family emits valid Sky pages and covers every shell", () => {
+	it("every R1-R50 family emits valid Sky pages and covers every shell", () => {
 		const Covered = new Set<string>();
 
-		for (let Index = 1; Index <= 43; Index += 1) {
+		for (let Index = 1; Index <= 50; Index += 1) {
 			const ID = `R${Index}`;
 
 			if (ID === "R17") {

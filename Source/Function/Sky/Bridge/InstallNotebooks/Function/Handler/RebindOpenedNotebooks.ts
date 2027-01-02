@@ -11,7 +11,7 @@ import DispatchDOM from "../Bridge/DispatchDOM.js";
 import ResolveNotebookContext from "../Editor/ResolveNotebookContext.js";
 
 /** Re-dispatches `cel:notebook:bound` for every opened notebook after a late service start. */
-const RebindOpenedNotebooks = (
+export default (
 	NativeExtensionHostOwnsNotebooks: boolean,
 ): void => {
 	try {
@@ -35,6 +35,3 @@ const RebindOpenedNotebooks = (
 		/* swallow - binding is best-effort */
 	}
 };
-
-export default RebindOpenedNotebooks;
-

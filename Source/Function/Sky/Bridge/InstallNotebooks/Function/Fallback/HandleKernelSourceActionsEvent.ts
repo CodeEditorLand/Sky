@@ -13,7 +13,7 @@ import DispatchDOM from "../Bridge/DispatchDOM.js";
 import InvokeMountain from "../Bridge/InvokeMountain.js";
 
 /** Handles the fallback `cel:notebook:kernel-source-actions` DOM event. */
-const HandleKernelSourceActionsEvent = (Event: Event): void => {
+export default (Event: Event): void => {
 	try {
 		const Detail = (Event as CustomEvent).detail as any;
 
@@ -52,6 +52,3 @@ const HandleKernelSourceActionsEvent = (Event: Event): void => {
 		);
 	}
 };
-
-export default HandleKernelSourceActionsEvent;
-

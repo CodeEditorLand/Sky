@@ -9,7 +9,7 @@ import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 import { HostInvoke } from "../../../../../Polyfill/Host.js";
 
 /** Sends one `cocoon:notify` fire-and-forget reverse notification. */
-const NotifyCocoon = async (
+export default async (
 	Method: string,
 
 	Payload: unknown,
@@ -28,6 +28,3 @@ const NotifyCocoon = async (
 		/* best-effort reverse notification */
 	}
 };
-
-export default NotifyCocoon;
-

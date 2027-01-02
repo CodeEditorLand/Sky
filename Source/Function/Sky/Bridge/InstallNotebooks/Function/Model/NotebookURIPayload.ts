@@ -7,7 +7,7 @@
 import URIText from "../URI/URIText.js";
 
 /** JSON-safe URI components (`NormalizeURI` accepts this shape). */
-const NotebookURIPayload = (URI: unknown): unknown => {
+export default (URI: unknown): unknown => {
 	const Value = URI as any;
 
 	if (
@@ -32,6 +32,3 @@ const NotebookURIPayload = (URI: unknown): unknown => {
 
 	return URIText(URI);
 };
-
-export default NotebookURIPayload;
-

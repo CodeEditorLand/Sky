@@ -11,7 +11,7 @@ import RecordDiagnostic, {
 import CloseNotebook from "../Bridge/CloseNotebook.js";
 
 /** Handles the fallback `cel:notebook:close` DOM event. */
-const HandleCloseEvent = (Event: Event): void => {
+export default (Event: Event): void => {
 	try {
 		const Detail = (Event as CustomEvent).detail as any;
 
@@ -31,6 +31,3 @@ const HandleCloseEvent = (Event: Event): void => {
 		);
 	}
 };
-
-export default HandleCloseEvent;
-

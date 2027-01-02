@@ -5,7 +5,7 @@
  */
 
 /** Reads a URI string/component/`URI` value into its text form. */
-const URIText = (URI: unknown): string => {
+export default (URI: unknown): string => {
 	if (typeof URI === "string") return URI;
 
 	if (!URI || typeof URI !== "object") return "";
@@ -25,6 +25,3 @@ const URIText = (URI: unknown): string => {
 
 	return String(Value.path ?? Value.fsPath ?? Value.external ?? "");
 };
-
-export default URIText;
-

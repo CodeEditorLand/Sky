@@ -22,7 +22,7 @@ import NotebookURIPayload from "./NotebookURIPayload.js";
  * Mirrors workbench dirty/save state from `INotebookEditorModelResolverService`
  * for URIs the ext host already knows (non-native fallback).
  */
-const HookNotebookModelResolver = (): void => {
+export default (): void => {
 	if (NotebooksBridgeState.NotebookModelResolverHooked) return;
 
 	try {
@@ -103,6 +103,3 @@ const HookNotebookModelResolver = (): void => {
 		/* optional service events */
 	}
 };
-
-export default HookNotebookModelResolver;
-

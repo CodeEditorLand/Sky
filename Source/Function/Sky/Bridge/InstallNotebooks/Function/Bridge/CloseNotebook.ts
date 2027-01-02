@@ -11,7 +11,7 @@ import RecordDiagnostic, {
 import { HostInvoke } from "../../../../../Polyfill/Host.js";
 
 /** Sends one `{ uri }` close request to Mountain's notebook close effect. */
-const CloseNotebook = async (URI: unknown): Promise<void> => {
+export default async (URI: unknown): Promise<void> => {
 	const URIValue =
 		typeof URI === "string"
 			? URI
@@ -44,6 +44,3 @@ const CloseNotebook = async (URI: unknown): Promise<void> => {
 		);
 	}
 };
-
-export default CloseNotebook;
-

@@ -12,7 +12,7 @@ import NotebooksBridgeState from "../Value/NotebooksBridgeState.js";
  * Dispose every bound workbench model listener and clear the mirror so a later
  * bridge session starts from empty notebook state.
  */
-const ResetNotebooksSession = (): void => {
+export default (): void => {
 	for (const Binding of NotebooksBridgeState.NotebookModelBindings.values()) {
 		try {
 			Binding.dispose();
@@ -38,6 +38,3 @@ const ResetNotebooksSession = (): void => {
 
 	NotebooksBridgeState.NotebookModelOpenedHooked = false;
 };
-
-export default ResetNotebooksSession;
-

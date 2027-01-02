@@ -14,7 +14,7 @@ import URIText from "../URI/URIText.js";
  * workbench model URI stringifies to the full `scheme:path`, so both forms are
  * matched by suffix, the same way `ResolveNotebookContext` pairs editors.
  */
-const NotebookOpenedHas = (URI: unknown): boolean => {
+export default (URI: unknown): boolean => {
 	const Target = URIText(URI);
 
 	if (!Target) return false;
@@ -35,6 +35,3 @@ const NotebookOpenedHas = (URI: unknown): boolean => {
 
 	return false;
 };
-
-export default NotebookOpenedHas;
-

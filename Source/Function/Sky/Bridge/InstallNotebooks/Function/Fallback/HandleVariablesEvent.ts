@@ -15,7 +15,7 @@ import DispatchDOM from "../Bridge/DispatchDOM.js";
 import InvokeMountain from "../Bridge/InvokeMountain.js";
 
 /** Handles the fallback `cel:notebook:variables` DOM event. */
-const HandleVariablesEvent = (Event: Event): void => {
+export default (Event: Event): void => {
 	try {
 		const Detail = (Event as CustomEvent).detail as any;
 
@@ -78,6 +78,3 @@ const HandleVariablesEvent = (Event: Event): void => {
 		);
 	}
 };
-
-export default HandleVariablesEvent;
-

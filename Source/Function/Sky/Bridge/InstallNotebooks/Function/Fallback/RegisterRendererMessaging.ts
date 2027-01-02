@@ -18,7 +18,7 @@ import ReadServices from "../Bridge/ReadServices.js";
  * extension; forward it through Mountain's `sky:notebook:postRendererMessage`
  * command (which sends `ExtHostNotebookRenderers$postRendererMessage`).
  */
-const RegisterRendererMessaging = (): void => {
+export default (): void => {
 	try {
 		const Bag = ReadServices();
 
@@ -61,6 +61,3 @@ const RegisterRendererMessaging = (): void => {
 		/* the renderer messaging service may not be populated yet */
 	}
 };
-
-export default RegisterRendererMessaging;
-

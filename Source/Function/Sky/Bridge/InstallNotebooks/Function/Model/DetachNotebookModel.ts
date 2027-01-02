@@ -7,7 +7,7 @@
 import NotebooksBridgeState from "../../Value/NotebooksBridgeState.js";
 
 /** Disposes one bound model's listener when the workbench removes it. */
-const DetachNotebookModel = (Model: any): void => {
+export default (Model: any): void => {
 	try {
 		const Binding = NotebooksBridgeState.BoundNotebookModels.get(Model);
 
@@ -24,6 +24,3 @@ const DetachNotebookModel = (Model: any): void => {
 		/* best-effort detach */
 	}
 };
-
-export default DetachNotebookModel;
-

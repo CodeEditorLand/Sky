@@ -5,7 +5,7 @@
  */
 
 /** Dispatches one custom DOM event when a window is available. */
-const DispatchDOM = (Name: string, Detail: unknown): void => {
+export default (Name: string, Detail: unknown): void => {
 	try {
 		if (typeof window !== "undefined" && window.dispatchEvent) {
 			window.dispatchEvent(new CustomEvent(Name, { detail: Detail }));
@@ -14,6 +14,3 @@ const DispatchDOM = (Name: string, Detail: unknown): void => {
 		/* DOM mirror is best-effort */
 	}
 };
-
-export default DispatchDOM;
-

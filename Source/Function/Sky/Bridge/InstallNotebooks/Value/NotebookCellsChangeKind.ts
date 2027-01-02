@@ -5,7 +5,7 @@
  */
 
 /** `NotebookCellsChangeType` values from the compiled workbench enum. */
-const NotebookCellsChangeKind = {
+export default {
 	ChangeCellContent: 10,
 
 	ChangeCellInternalMetadata: 12,
@@ -30,6 +30,3 @@ const NotebookCellsChangeKind = {
 
 	Unknown: 100,
 } as const;
-
-export default NotebookCellsChangeKind;
-

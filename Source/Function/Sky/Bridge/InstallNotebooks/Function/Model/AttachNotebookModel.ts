@@ -23,7 +23,7 @@ import OnNotebookModelContentChanged from "./OnNotebookModelContentChanged.js";
 import ResyncNotebookModel from "./ResyncNotebookModel.js";
 
 /** Attaches one `onDidChangeContent` listener to a workbench notebook model. */
-const AttachNotebookModel = (Model: any): void => {
+export default (Model: any): void => {
 	try {
 		if (!Model || typeof Model !== "object") return;
 
@@ -95,6 +95,3 @@ const AttachNotebookModel = (Model: any): void => {
 		);
 	}
 };
-
-export default AttachNotebookModel;
-

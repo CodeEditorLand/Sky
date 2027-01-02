@@ -11,7 +11,7 @@ import RecordDiagnostic, {
 import InvokeMountain from "../Bridge/InvokeMountain.js";
 
 /** Handles the fallback `cel:notebook:post-renderer-message` DOM event. */
-const HandlePostRendererMessageEvent = (Event: Event): void => {
+export default (Event: Event): void => {
 	try {
 		const Detail = (Event as CustomEvent).detail as any;
 
@@ -43,6 +43,3 @@ const HandlePostRendererMessageEvent = (Event: Event): void => {
 		);
 	}
 };
-
-export default HandlePostRendererMessageEvent;
-

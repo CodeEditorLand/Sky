@@ -7,7 +7,7 @@
 import RangeListOf from "./RangeListOf.js";
 
 /** Builds `INotebookEditorPropertiesChangeData` from a Mountain/DOM payload. */
-const PropertiesDataOf = (Payload: any): any => {
+export default (Payload: any): any => {
 	const Data: any = {};
 
 	if (Payload?.selections !== undefined) {
@@ -20,6 +20,3 @@ const PropertiesDataOf = (Payload: any): any => {
 
 	return Data;
 };
-
-export default PropertiesDataOf;
-

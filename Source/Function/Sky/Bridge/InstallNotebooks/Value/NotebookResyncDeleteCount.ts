@@ -5,7 +5,4 @@
  */
 
 /** Delete count used by a catch-up `ModelChange` (clears every ext-host cell). */
-const NotebookResyncDeleteCount = 1000000000;
-
-export default NotebookResyncDeleteCount;
-
+export default 1000000000;

@@ -5,7 +5,7 @@
  */
 
 /** Normalizes cell-range lists (`{ start, end }`) from arrays or envelopes. */
-const RangeListOf = (Value: unknown): any[] => {
+export default (Value: unknown): any[] => {
 	return (
 		Array.isArray(Value)
 			? Value
@@ -27,6 +27,3 @@ const RangeListOf = (Value: unknown): any[] => {
 		return Each;
 	});
 };
-
-export default RangeListOf;
-

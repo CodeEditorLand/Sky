@@ -15,7 +15,7 @@ import ResolveNotebookContext from "../Editor/ResolveNotebookContext.js";
 import URIText from "../URI/URIText.js";
 
 /** Handles `sky://notebook/opened`; binding to the workbench service is best-effort. */
-const HandleNotebookOpened = (
+export default (
 	Payload: any,
 
 	NativeExtensionHostOwnsNotebooks: boolean,
@@ -49,6 +49,3 @@ const HandleNotebookOpened = (
 		/* binding to the workbench service is best-effort */
 	}
 };
-
-export default HandleNotebookOpened;
-

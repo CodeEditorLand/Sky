@@ -24,7 +24,7 @@ import NotebookOutputItemDto from "./NotebookOutputItemDto.js";
  * Converts workbench raw events to the ext-host raw event shapes exactly like
  * stock `MainThreadNotebookDocuments`.
  */
-const ConvertNotebookRawEvents = (
+export default (
 	RawEvents: any[],
 ): {
 	metadata: any | undefined;
@@ -145,6 +145,3 @@ const ConvertNotebookRawEvents = (
 		rawEvents: Out,
 	};
 };
-
-export default ConvertNotebookRawEvents;
-

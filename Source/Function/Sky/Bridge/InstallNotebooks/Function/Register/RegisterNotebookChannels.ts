@@ -15,7 +15,7 @@ import HandleNotebookClosed from "../Handler/HandleNotebookClosed.js";
 import HandleNotebookOpened from "../Handler/HandleNotebookOpened.js";
 
 /** Registers the three live Mountain-origin notebook lifecycle channels. */
-const RegisterNotebookChannels = async (
+export default async (
 	Register: (Channel: string, Handler: Handler) => Promise<void>,
 
 	NativeExtensionHostOwnsNotebooks: boolean,
@@ -28,6 +28,3 @@ const RegisterNotebookChannels = async (
 
 	await Register(SkyEvent.NotebookCellStatusBar, HandleNotebookCellStatusBar);
 };
-
-export default RegisterNotebookChannels;
-

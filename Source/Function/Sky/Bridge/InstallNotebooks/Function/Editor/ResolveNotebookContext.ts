@@ -16,7 +16,7 @@ import BindEditor from "./BindEditor.js";
  * Resolves the workbench notebook model/editor state for one opened notebook
  * URI through the exposed `INotebookService` and `INotebookEditorService`.
  */
-const ResolveNotebookContext = (
+export default (
 	URI: unknown,
 
 	NativeExtensionHostOwnsNotebooks: boolean,
@@ -77,6 +77,3 @@ const ResolveNotebookContext = (
 
 	return { editorIDs: EditorIDs, model: Model };
 };
-
-export default ResolveNotebookContext;
-

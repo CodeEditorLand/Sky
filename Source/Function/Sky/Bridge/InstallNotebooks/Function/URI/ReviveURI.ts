@@ -9,7 +9,7 @@ import ReadServices from "../Bridge/ReadServices.js";
 import URIText from "./URIText.js";
 
 /** Revives a URI payload through the workbench `URI` class when exposed. */
-const ReviveURI = (URI: unknown): unknown => {
+export default (URI: unknown): unknown => {
 	const URIService = ReadServices()?.URI;
 
 	if (!URIService) return URI;
@@ -29,6 +29,3 @@ const ReviveURI = (URI: unknown): unknown => {
 
 	return URI;
 };
-
-export default ReviveURI;
-

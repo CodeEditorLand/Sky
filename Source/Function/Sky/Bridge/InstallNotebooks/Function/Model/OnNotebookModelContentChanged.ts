@@ -19,7 +19,7 @@ import ResyncNotebookModel from "./ResyncNotebookModel.js";
 import SendNotebookModelChanged from "./SendNotebookModelChanged.js";
 
 /** Handles one workbench notebook model content event. */
-const OnNotebookModelContentChanged = (
+export default (
 	Binding: NotebookModelBinding,
 
 	Event: any,
@@ -91,6 +91,3 @@ const OnNotebookModelContentChanged = (
 		}
 	}
 };
-
-export default OnNotebookModelContentChanged;
-

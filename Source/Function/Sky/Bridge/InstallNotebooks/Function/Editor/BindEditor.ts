@@ -15,7 +15,7 @@ import ForwardEditorProperties from "./ForwardEditorProperties.js";
  * workbench changes reach the Sky DOM mirror and, in the non-native fallback,
  * the extension host.
  */
-const BindEditor = (
+export default (
 	Editor: any,
 
 	EditorID: string,
@@ -65,6 +65,3 @@ const BindEditor = (
 		/* swallow - editor service shapes vary */
 	}
 };
-
-export default BindEditor;
-

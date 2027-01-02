@@ -13,7 +13,7 @@ import HandlePostRendererMessageEvent from "./HandlePostRendererMessageEvent.js"
 import HandleVariablesEvent from "./HandleVariablesEvent.js";
 
 /** Registers the non-native fallback DOM event listeners. */
-const RegisterFallbackListeners = (): void => {
+export default (): void => {
 	if (typeof document === "undefined") return;
 
 	document.addEventListener("cel:notebook:close", HandleCloseEvent);
@@ -32,6 +32,3 @@ const RegisterFallbackListeners = (): void => {
 		HandlePostRendererMessageEvent,
 	);
 };
-
-export default RegisterFallbackListeners;
-

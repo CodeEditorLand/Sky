@@ -13,7 +13,7 @@ import NotebookOutputDto from "./NotebookOutputDto.js";
 import NotebookURIPayload from "./NotebookURIPayload.js";
 
 /** Maps one workbench cell to the ext-host `NotebookCellDto` shape. */
-const NotebookCellDto = (Cell: any): any => {
+export default (Cell: any): any => {
 	const Kind =
 		typeof Cell?.cellKind === "number"
 			? Cell.cellKind
@@ -53,6 +53,3 @@ const NotebookCellDto = (Cell: any): any => {
 		),
 	};
 };
-
-export default NotebookCellDto;
-

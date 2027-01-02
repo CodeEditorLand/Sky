@@ -19,7 +19,7 @@ import SendNotebookModelChanged from "./SendNotebookModelChanged.js";
  * workbench model's current cells (used when edits predate the listener or a
  * conversion fails).
  */
-const ResyncNotebookModel = (
+export default (
 	Binding: NotebookModelBinding,
 
 	VersionID?: number,
@@ -51,6 +51,3 @@ const ResyncNotebookModel = (
 		Binding.model?.metadata ?? {},
 	);
 };
-
-export default ResyncNotebookModel;
-

@@ -5,7 +5,7 @@
  */
 
 /** Reads one cell's source as the ext-host line array. */
-const NotebookCellSourceLines = (Cell: any): string[] => {
+export default (Cell: any): string[] => {
 	try {
 		if (
 			Cell?.textBuffer &&
@@ -32,6 +32,3 @@ const NotebookCellSourceLines = (Cell: any): string[] => {
 
 	return [];
 };
-
-export default NotebookCellSourceLines;
-

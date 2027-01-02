@@ -5,7 +5,7 @@
  */
 
 /** Reads one cell's EOL from its text buffer. */
-const NotebookCellEol = (Cell: any): string => {
+export default (Cell: any): string => {
 	try {
 		if (Cell?.textBuffer && typeof Cell.textBuffer.getEOL === "function") {
 			const Eol = Cell.textBuffer.getEOL();
@@ -18,6 +18,3 @@ const NotebookCellEol = (Cell: any): string => {
 
 	return "\n";
 };
-
-export default NotebookCellEol;
-

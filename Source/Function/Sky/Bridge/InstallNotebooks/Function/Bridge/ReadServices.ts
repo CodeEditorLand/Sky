@@ -7,13 +7,10 @@
 import { ReadCelService } from "../../../Services.Registry.js";
 
 /** Resolves the live `__CEL_SERVICES__` bag, or `undefined` when absent. */
-const ReadServices = (): any => {
+export default (): any => {
 	try {
 		return ReadCelService();
 	} catch {
 		return undefined;
 	}
 };
-
-export default ReadServices;
-

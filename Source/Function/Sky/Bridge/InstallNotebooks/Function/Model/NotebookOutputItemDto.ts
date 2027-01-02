@@ -9,7 +9,7 @@ import NotebookBytesBase64 from "./NotebookBytesBase64.js";
 import NotebookValueBytes from "./NotebookValueBytes.js";
 
 /** Maps one workbench output item to `{ mime, valueBytes: "<base64>" }`. */
-const NotebookOutputItemDto = (Item: any): any => {
+export default (Item: any): any => {
 	const MIME = typeof Item?.mime === "string" ? Item.mime : "";
 
 	const Bytes = NotebookValueBytes(
@@ -32,6 +32,3 @@ const NotebookOutputItemDto = (Item: any): any => {
 		? { mime: MIME, valueBytes: Array.from(Bytes) }
 		: { mime: MIME };
 };
-
-export default NotebookOutputItemDto;
-

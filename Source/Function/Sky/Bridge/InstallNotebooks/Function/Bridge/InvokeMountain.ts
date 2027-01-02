@@ -7,7 +7,7 @@
 import { HostInvoke } from "../../../../../Polyfill/Host.js";
 
 /** Sends one `MountainIPCInvoke` call and resolves `undefined` on failure. */
-const InvokeMountain = async (
+export default async (
 	Method: string,
 
 	Params: unknown[],
@@ -26,6 +26,3 @@ const InvokeMountain = async (
 		return undefined;
 	}
 };
-
-export default InvokeMountain;
-

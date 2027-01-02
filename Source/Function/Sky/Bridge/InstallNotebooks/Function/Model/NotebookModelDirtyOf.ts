@@ -9,7 +9,7 @@ import type NotebookModelBinding from "../../Type/NotebookModelBinding.js";
 import ReadServices from "../Bridge/ReadServices.js";
 
 /** Reads the current dirty flag of one bound workbench notebook model. */
-const NotebookModelDirtyOf = (Binding: NotebookModelBinding): boolean => {
+export default (Binding: NotebookModelBinding): boolean => {
 	try {
 		const Bag = ReadServices();
 
@@ -28,6 +28,3 @@ const NotebookModelDirtyOf = (Binding: NotebookModelBinding): boolean => {
 
 	return true;
 };
-
-export default NotebookModelDirtyOf;
-

@@ -11,7 +11,7 @@ import NotebooksBridgeState from "../../Value/NotebooksBridgeState.js";
 import URIText from "../URI/URIText.js";
 
 /** Handles `sky://notebook/closed`: relay and drop the opened-notebook entry. */
-const HandleNotebookClosed = (Payload: any): void => {
+export default (Payload: any): void => {
 	Relay("cel:notebook:closed", Payload);
 
 	try {
@@ -22,6 +22,3 @@ const HandleNotebookClosed = (Payload: any): void => {
 		/* swallow */
 	}
 };
-
-export default HandleNotebookClosed;
-

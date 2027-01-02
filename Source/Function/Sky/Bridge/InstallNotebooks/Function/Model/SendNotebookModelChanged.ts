@@ -13,7 +13,7 @@ import NotifyCocoon from "../Bridge/NotifyCocoon.js";
 import NotebookModelDirtyOf from "./NotebookModelDirtyOf.js";
 
 /** Sends one converted change batch to Cocoon and mirrors it as a DOM event. */
-const SendNotebookModelChanged = (
+export default (
 	Binding: NotebookModelBinding,
 
 	RawEvents: any[],
@@ -62,6 +62,3 @@ const SendNotebookModelChanged = (
 		versionId: VersionID,
 	});
 };
-
-export default SendNotebookModelChanged;
-

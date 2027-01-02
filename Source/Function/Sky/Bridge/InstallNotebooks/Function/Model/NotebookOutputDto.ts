@@ -7,7 +7,7 @@
 import NotebookOutputItemDto from "./NotebookOutputItemDto.js";
 
 /** Maps one workbench output (DTO or model) to the ext-host output DTO. */
-const NotebookOutputDto = (Output: any): any => {
+export default (Output: any): any => {
 	return {
 		items: (Array.isArray(Output?.outputs)
 			? Output.outputs
@@ -21,6 +21,3 @@ const NotebookOutputDto = (Output: any): any => {
 		outputId: Output?.outputId ?? Output?.id ?? "",
 	};
 };
-
-export default NotebookOutputDto;
-

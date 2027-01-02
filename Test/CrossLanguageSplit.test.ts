@@ -26,6 +26,8 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
+import { ReadTree as ReadSourceTree } from "../../../Script/Test/lib/source-tree.mjs";
+
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
 const LandRoot = path.resolve(Here, "..", "..", "..");
@@ -34,31 +36,11 @@ const Read = (...Parts: string[]): string =>
 	fs.readFileSync(path.join(LandRoot, ...Parts), "utf8");
 
 /** Concatenated TypeScript source of the decomposed installer leaves under `<Parts>/`. */
-const ReadTree = (...Parts: string[]): string => {
-	const Root = path.join(LandRoot, ...Parts);
-
-	const Files: string[] = [];
-
-	const Walk = (Directory: string): void => {
-		for (const Entry of fs.readdirSync(Directory, {
-			withFileTypes: true,
-		})) {
-			const At = path.join(Directory, Entry.name);
-
-			if (Entry.isDirectory()) {
-				Walk(At);
-			} else if (Entry.isFile() && Entry.name.endsWith(".ts")) {
-				Files.push(At);
-			}
-		}
-	};
-
-	Walk(Root);
-
-	Files.sort();
-
-	return Files.map((At) => fs.readFileSync(At, "utf8")).join("\n");
-};
+const ReadTree = (...Parts: string[]): string =>
+	ReadSourceTree(LandRoot, path.join(...Parts), {
+		Extension: ".ts",
+		Router: false,
+	});
 
 const Families = [
 	"StatusBar",

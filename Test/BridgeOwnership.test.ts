@@ -37,6 +37,8 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
+import { ReadTree as ReadSourceTree } from "../../../Script/Test/lib/source-tree.mjs";
+
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
 const SkyRoot = path.resolve(Here, "..");
@@ -55,14 +57,10 @@ const BridgeRoot = path.join(
 
 /** Concatenated source of the decomposed `InstallSkyBridge` leaves. */
 const ReadSkyBridge = (Directory: string): string =>
-	fs
-		.readdirSync(Directory, { withFileTypes: true })
-		.map((Entry) =>
-			Entry.isDirectory()
-				? ReadSkyBridge(path.join(Directory, Entry.name))
-				: fs.readFileSync(path.join(Directory, Entry.name), "utf8"),
-		)
-		.join("\n");
+	ReadSourceTree(path.dirname(Directory), path.basename(Directory), {
+		Extension: "",
+		Router: false,
+	});
 
 const BridgeSource = ReadSkyBridge(
 	path.join(

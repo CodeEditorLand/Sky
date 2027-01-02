@@ -93,6 +93,8 @@ import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ReadTree as ReadSourceTree } from "../../../Script/Test/lib/source-tree.mjs";
+
 import InstallUIRequests from "../Source/Function/Sky/Bridge/InstallUIRequests.js";
 import CreateDecorationRuntime from "../Source/Function/Sky/Bridge/InstallTasksAndDecorations/Function/CreateDecorationRuntime.js";
 import RegisterDecorationChannels from "../Source/Function/Sky/Bridge/InstallTasksAndDecorations/Function/Register/RegisterDecorationChannels.js";
@@ -122,37 +124,7 @@ const Read = (Relative: string): string =>
 	fs.readFileSync(path.join(LandRoot, Relative), "utf8");
 
 /** Reads `<Relative>.rs` plus every `.rs` file under `<Relative>/` in sorted order. */
-const ReadTree = (Relative: string): string => {
-	const Files: string[] = [];
-
-	const File = path.join(LandRoot, `${Relative}.rs`);
-
-	if (fs.existsSync(File)) {
-		Files.push(File);
-	}
-
-	const Tree = path.join(LandRoot, Relative);
-
-	if (fs.existsSync(Tree) && fs.statSync(Tree).isDirectory()) {
-		const Walk = (Dir: string): void => {
-			for (const Entry of fs.readdirSync(Dir, { withFileTypes: true })) {
-				const At = path.join(Dir, Entry.name);
-
-				if (Entry.isDirectory()) {
-					Walk(At);
-				} else if (Entry.isFile() && Entry.name.endsWith(".rs")) {
-					Files.push(At);
-				}
-			}
-		};
-
-		Walk(Tree);
-	}
-
-	Files.sort();
-
-	return Files.map((At) => fs.readFileSync(At, "utf8")).join("\n");
-};
+const ReadTree = (Relative: string): string => ReadSourceTree(LandRoot, Relative);
 
 const WorkbenchSource = Read(
 	"Element/Sky/Source/Workbench/BrowserProxy/Workbench.ts",

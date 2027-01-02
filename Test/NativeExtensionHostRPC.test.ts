@@ -45,6 +45,8 @@ import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, it } from "vitest";
 
+import { ReadTree as ReadSourceTree } from "../../../Script/Test/lib/source-tree.mjs";
+
 import IPCRendererClass from "../../Rest/Configuration/Source/Rewrite/Polyfill/IPCRenderer/Class/IPCRendererImpl.js";
 import { IsNativeExtensionHostRPC } from "../Source/Function/Sky/Bridge/NativeExtensionHostRPC.js";
 import { Flush } from "./FakeBridge.js";
@@ -70,14 +72,10 @@ const Read = (Relative: string): string =>
 
 /** Concatenated source of the decomposed `InstallSkyBridge` leaves. */
 const ReadSkyBridge = (Directory: string): string =>
-	fs
-		.readdirSync(Directory, { withFileTypes: true })
-		.map((Entry) =>
-			Entry.isDirectory()
-				? ReadSkyBridge(path.join(Directory, Entry.name))
-				: fs.readFileSync(path.join(Directory, Entry.name), "utf8"),
-		)
-		.join("\n");
+	ReadSourceTree(path.dirname(Directory), path.basename(Directory), {
+		Extension: "",
+		Router: false,
+	});
 
 const Global = globalThis as unknown as {
 	__LAND_EXTHOST_NATIVE_RPC__?: unknown;

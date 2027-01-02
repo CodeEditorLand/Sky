@@ -35,6 +35,8 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
+import { Walk as WalkShared } from "../../../Script/Test/lib/source-tree.mjs";
+
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
 const Root = path.resolve(Here, "..");
@@ -74,25 +76,11 @@ const ForbiddenFiles = [
 ];
 
 function Walk(Dir: string, Extensions: string[]): string[] {
-	if (!fs.existsSync(Dir)) return [];
+	return WalkShared(Dir, {
+		Extensions,
 
-	const Out: string[] = [];
-
-	for (const Entry of fs.readdirSync(Dir, { withFileTypes: true })) {
-		if (Entry.name === "node_modules" || Entry.name === "Target") continue;
-
-		const Full = path.join(Dir, Entry.name);
-
-		if (Entry.isDirectory()) {
-			Out.push(...Walk(Full, Extensions));
-		} else if (
-			Extensions.some((Extension) => Entry.name.endsWith(Extension))
-		) {
-			Out.push(Full);
-		}
-	}
-
-	return Out;
+		Exclude: ["node_modules", "Target"],
+	});
 }
 
 function Relative(File: string): string {

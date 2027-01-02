@@ -32,6 +32,8 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it, vi } from "vitest";
 
+import { ReadTree as ReadSourceTree } from "../../../Script/Test/lib/source-tree.mjs";
+
 import InstallEditorAndOutput from "../Source/Function/Sky/Bridge/InstallEditorAndOutput.js";
 import {
 	CreateFakeBridge,
@@ -48,37 +50,7 @@ const Read = (Relative: string): string =>
 	fs.readFileSync(path.join(LandRoot, Relative), "utf8");
 
 /** Reads `<Relative>.rs` plus every `.rs` file under `<Relative>/` in sorted order. */
-const ReadTree = (Relative: string): string => {
-	const Files: string[] = [];
-
-	const File = path.join(LandRoot, `${Relative}.rs`);
-
-	if (fs.existsSync(File)) {
-		Files.push(File);
-	}
-
-	const Tree = path.join(LandRoot, Relative);
-
-	if (fs.existsSync(Tree) && fs.statSync(Tree).isDirectory()) {
-		const Walk = (Dir: string): void => {
-			for (const Entry of fs.readdirSync(Dir, { withFileTypes: true })) {
-				const At = path.join(Dir, Entry.name);
-
-				if (Entry.isDirectory()) {
-					Walk(At);
-				} else if (Entry.isFile() && Entry.name.endsWith(".rs")) {
-					Files.push(At);
-				}
-			}
-		};
-
-		Walk(Tree);
-	}
-
-	Files.sort();
-
-	return Files.map((At) => fs.readFileSync(At, "utf8")).join("\n");
-};
+const ReadTree = (Relative: string): string => ReadSourceTree(LandRoot, Relative);
 
 const ExposeSource = Read(
 	"Element/Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts",

@@ -25,6 +25,8 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
+import { ReadTree as ReadSourceTree } from "../../../Script/Test/lib/source-tree.mjs";
+
 import * as ServicesRegistry from "../Source/Function/Sky/Bridge/Services.Registry.js";
 import * as ServicesTable from "../Source/Function/Sky/Bridge/Services.Table.js";
 
@@ -89,16 +91,10 @@ describe("Services registry split layout", () => {
 
 	it("imports only the compact registry from startup entries", () => {
 		const ReadSkyBridge = (Directory: string): string =>
-			fs
-				.readdirSync(Directory, { withFileTypes: true })
-				.map((Entry) => {
-					const Full = path.join(Directory, Entry.name);
-
-					return Entry.isDirectory()
-						? ReadSkyBridge(Full)
-						: fs.readFileSync(Full, "utf8");
-				})
-				.join("\n");
+			ReadSourceTree(path.dirname(Directory), path.basename(Directory), {
+				Extension: "",
+				Router: false,
+			});
 
 		const Installer = ReadSkyBridge(
 			path.join(

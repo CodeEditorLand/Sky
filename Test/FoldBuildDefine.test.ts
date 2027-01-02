@@ -28,6 +28,8 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
+import { Walk as WalkSource } from "../../../Script/Test/lib/source-tree.mjs";
+
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
 const SourceRoot = path.resolve(Here, "..", "Source");
@@ -35,17 +37,10 @@ const SourceRoot = path.resolve(Here, "..", "Source");
 const Read = (Relative: string): string =>
 	fs.readFileSync(path.join(SourceRoot, Relative), "utf8");
 
-const Collect = (Directory: string, Out: string[] = []): string[] => {
-	for (const Entry of fs.readdirSync(Directory, { withFileTypes: true })) {
-		const Full = path.join(Directory, Entry.name);
-
-		if (Entry.isDirectory()) Collect(Full, Out);
-		else if (Entry.name.endsWith(".ts") || Entry.name.endsWith(".astro"))
-			Out.push(Full);
-	}
-
-	return Out;
-};
+const Collect = (Directory: string, Out: string[] = []): string[] => [
+	...Out,
+	...WalkSource(Directory, { Extensions: [".ts", ".astro"] }),
+];
 
 const Readers: ReadonlyArray<readonly [string, string]> = [
 	[

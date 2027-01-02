@@ -1,14 +1,12 @@
 /**
- * # Sky/Test/EditorBridge/Function/ReadSource.ts: reads one file from the Land root as UTF-8 text.
+ * # Sky/Test/EditorBridge/Function/ReadSource.ts: reads one file from the Land root as UTF-8 text through the shared source-tree reader.
  *
  * @module Test/EditorBridge/Function/ReadSource
  */
 
-import fs from "node:fs";
-import path from "node:path";
+import { Read as ReadSource_Shared } from "../../../../../Script/Test/lib/source-tree.mjs";
 
 import LandRoot from "../Value/LandRoot.js";
 
 /** Reads `<Relative>` from the Land root as UTF-8 text. */
-export default (Relative: string): string =>
-	fs.readFileSync(path.join(LandRoot, Relative), "utf8");
+export default (Relative: string): string => ReadSource_Shared(LandRoot, Relative);

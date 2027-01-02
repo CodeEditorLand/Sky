@@ -33,6 +33,8 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
+import { Walk as WalkShared } from "../../../Script/Test/lib/source-tree.mjs";
+
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
 const Root = path.resolve(Here, "..");
@@ -40,25 +42,11 @@ const Root = path.resolve(Here, "..");
 const RestPrefix = "@codeeditorland/rest/";
 
 function Walk(Directory: string, Extensions: string[]): string[] {
-	if (!fs.existsSync(Directory)) return [];
+	return WalkShared(Directory, {
+		Extensions,
 
-	const Out: string[] = [];
-
-	for (const Entry of fs.readdirSync(Directory, { withFileTypes: true })) {
-		if (Entry.name === "node_modules" || Entry.name === "Target") continue;
-
-		const Full = path.join(Directory, Entry.name);
-
-		if (Entry.isDirectory()) {
-			Out.push(...Walk(Full, Extensions));
-		} else if (
-			Extensions.some((Extension) => Entry.name.endsWith(Extension))
-		) {
-			Out.push(Full);
-		}
-	}
-
-	return Out;
+		Exclude: ["node_modules", "Target"],
+	});
 }
 
 function StripComments(Text: string): string {

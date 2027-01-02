@@ -57,6 +57,8 @@ import { fileURLToPath } from "node:url";
 import { GlobalProviderRegistrationBroker } from "@codeeditorland/common/Generated/ProviderRegistration/ProviderRegistration.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ReadTree as ReadSourceTree } from "../../../Script/Test/lib/source-tree.mjs";
+
 import InstallWebView from "../Source/Function/Sky/Bridge/InstallWebView.js";
 import {
 	CreateFakeBridge,
@@ -73,37 +75,7 @@ const Read = (Relative: string): string =>
 	fs.readFileSync(path.join(LandRoot, Relative), "utf8");
 
 /** Reads `<Relative>.rs` plus every `.rs` file under `<Relative>/` in sorted order. */
-const ReadTree = (Relative: string): string => {
-	const Files: string[] = [];
-
-	const File = path.join(LandRoot, `${Relative}.rs`);
-
-	if (fs.existsSync(File)) {
-		Files.push(File);
-	}
-
-	const Tree = path.join(LandRoot, Relative);
-
-	if (fs.existsSync(Tree) && fs.statSync(Tree).isDirectory()) {
-		const Walk = (Dir: string): void => {
-			for (const Entry of fs.readdirSync(Dir, { withFileTypes: true })) {
-				const At = path.join(Dir, Entry.name);
-
-				if (Entry.isDirectory()) {
-					Walk(At);
-				} else if (Entry.isFile() && Entry.name.endsWith(".rs")) {
-					Files.push(At);
-				}
-			}
-		};
-
-		Walk(Tree);
-	}
-
-	Files.sort();
-
-	return Files.map((At) => fs.readFileSync(At, "utf8")).join("\n");
-};
+const ReadTree = (Relative: string): string => ReadSourceTree(LandRoot, Relative);
 
 const WebViewRoot = path.join(
 	LandRoot,
@@ -125,14 +97,10 @@ const WebViewRoot = path.join(
 
 /** Concatenated source of the decomposed `InstallWebView` leaves. */
 const ReadWebViewLeaves = (Directory: string): string =>
-	fs
-		.readdirSync(Directory, { withFileTypes: true })
-		.map((Entry) =>
-			Entry.isDirectory()
-				? ReadWebViewLeaves(path.join(Directory, Entry.name))
-				: fs.readFileSync(path.join(Directory, Entry.name), "utf8"),
-		)
-		.join("\n");
+	ReadSourceTree(path.dirname(Directory), path.basename(Directory), {
+		Extension: "",
+		Router: false,
+	});
 
 const Webview = ReadWebViewLeaves(WebViewRoot);
 

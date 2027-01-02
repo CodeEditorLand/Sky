@@ -17,8 +17,13 @@
  *     the refused MainThread notebook arms. The nine editor-inset and
  *     AI-settings-search rows, the two quick-input hide rows
  *     (`sky://quickpick/hide`, `sky://input-box/hide`) and the two tab-close
- *     rows (`sky://editor/tab-close`, `sky://editor/tab-group-close`) are
- *     also emitted by Mountain and listened from Sky;
+ *     rows (`sky://editor/tab-close`, `sky://editor/tab-group-close`) stay in
+ *     the mirror and are listened from Sky; the five editor-inset and two
+ *     tab-close rows have no Mountain emitter because the generated MainThread
+ *     ownership gate refused those `MainThreadEditors` wire methods (the stock
+ *     renderer owns the flow), while the AI-settings-search rows stay emitted
+ *     by `MainThreadLanguageModels` and the quick-input hide rows by
+ *     `WindowProvider`;
  *   - both `SkyEvent` mirrors (Common Rust and Wind TypeScript) hold 172 wires;
  *   - the two dead task channels (`sky://task/execute`,
  *     `sky://task/terminate`) and the two dead terminal channels
@@ -242,19 +247,26 @@ describe("knowledge extraction environment (Sky)", () => {
 
 		for (const Each of EditorInsetAndAISearchRows) {
 			expect(Each.ListenedFromSky).toBe(true);
+		}
 
-			const Emitter = Each.Name.startsWith("sky://editor/inset-")
-				? TrackTree("MainThread/MainThreadEditors")
-				: TrackTree("MainThread/MainThreadLanguageModels");
+		for (const Each of EditorInsetAndAISearchRows.filter((Row) =>
+			Row.Name.startsWith("sky://editor/inset-"),
+		)) {
+			expect(Each.EmittedFrom).toEqual([]);
+		}
 
-			expect(Each.EmittedFrom.some((Path) => InTree(Path, Emitter))).toBe(
-				true,
-			);
+		for (const Each of EditorInsetAndAISearchRows.filter((Row) =>
+			Row.Name.startsWith("sky://aiSettingsSearch/"),
+		)) {
+			expect(Each.EmittedFrom.length).toBeGreaterThan(0);
 
 			expect(
 				Each.EmittedFrom.every(
 					(Path) =>
-						InTree(Path, Emitter) ||
+						InTree(
+							Path,
+							TrackTree("MainThread/MainThreadLanguageModels"),
+						) ||
 						Path === `${TrackTree("MainThread")}/CreateEffect.rs`,
 				),
 			).toBe(true);
@@ -308,24 +320,10 @@ describe("knowledge extraction environment (Sky)", () => {
 			"sky://editor/tab-group-close",
 		]);
 
-		const MainThreadEditors = TrackTree("MainThread/MainThreadEditors");
-
 		for (const Each of EditorTabCloseRows) {
 			expect(Each.ListenedFromSky).toBe(true);
 
-			expect(
-				Each.EmittedFrom.some((Path) =>
-					InTree(Path, MainThreadEditors),
-				),
-			).toBe(true);
-
-			expect(
-				Each.EmittedFrom.every(
-					(Path) =>
-						InTree(Path, MainThreadEditors) ||
-						Path === `${TrackTree("MainThread")}/CreateEffect.rs`,
-				),
-			).toBe(true);
+			expect(Each.EmittedFrom).toEqual([]);
 		}
 
 		for (const Mirror of [CommonSkyEvent, WindSkyEvent]) {

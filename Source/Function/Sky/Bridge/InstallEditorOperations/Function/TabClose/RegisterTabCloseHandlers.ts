@@ -15,9 +15,12 @@ import HandleEditorTabGroupClose from "./HandleEditorTabGroupClose.js";
 //
 // Contract:
 // - `SkyEvent.EditorTabClose` (`sky://editor/tab-close`) payload
-//   `{ preserveFocus, tabIDs, tabs: [{ id, groupId, index, uri }] }` is
-//   emitted by Mountain's `MainThreadEditors` `closeTab`. Each requested
-//   tab is resolved against `__CEL_SERVICES__.EditorGroups`
+//   `{ preserveFocus, tabIDs, tabs: [{ id, groupId, index, uri }] }`. No
+//   Mountain `MainThreadEditors` arm emits it: the generated MainThread
+//   ownership gate refused every editor/tab/inset wire method and the stock
+//   renderer owns the tab close flow, so the listener stays registered as the
+//   inbound channel contract for any emitter on the wire. Each requested tab
+//   is resolved against `__CEL_SERVICES__.EditorGroups`
 //   (`IEditorGroupsService`) and closed through the workbench tab close
 //   service: `group.closeEditors([editor], { preserveFocus })`, falling
 //   back to `IEditorService.closeEditors`/`closeEditor` when the group has
@@ -26,8 +29,9 @@ import HandleEditorTabGroupClose from "./HandleEditorTabGroupClose.js";
 //   and falls back to the payload's `groupId`+`index` and full `uri`
 //   equality.
 // - `SkyEvent.EditorTabGroupClose` (`sky://editor/tab-group-close`) payload
-//   `{ preserveFocus, groupIDs, groups: [{ id, index }] }` is emitted by
-//   `closeGroup`. Each group is resolved by id (string/number equal) and
+//   `{ preserveFocus, groupIDs, groups: [{ id, index }] }`. No Mountain
+//   `MainThreadEditors` `closeGroup` arm emits it (same refused MainThread
+//   ownership gate). Each group is resolved by id (string/number equal) and
 //   every tab is closed through `group.closeAllEditors()` (fallback
 //   `group.closeEditors(group.editors, { preserveFocus })`); when the group
 //   is empty afterwards and still present, `EditorGroups.removeGroup(group)`

@@ -6,7 +6,10 @@
  * ## Contract
  *
  * - `InstallEditorOperations` registers `sky://editor/tab-close` and
- *   `sky://editor/tab-group-close`, resolves tabs/groups against
+ *   `sky://editor/tab-group-close` as the shared inbound close channels (no
+ *   Mountain `MainThreadEditors` arm emits them: the generated MainThread
+ *   ownership gate refused the wire methods and the stock renderer owns the
+ *   tab close flow), resolves tabs/groups against
  *   `__CEL_SERVICES__.EditorGroups`, closes editors through
  *   `group.closeEditors(editors, { preserveFocus })`, closes groups through
  *   `group.closeAllEditors()` and removes an emptied group with
@@ -25,11 +28,12 @@
  *   `preserveFocus`/`selection`/`pinned`, opens `_workbench.open` and replies
  *   with `{ editorId, uri, viewColumn, preserveFocus }` (computed from
  *   `EditorGroups`).
- * - Mountain's `MainThreadEditors` emits the tab-close payloads, `DispatchMatch`
- *   preserves `Tab.input`, Cocoon's `EditorFlow` normalizes the tab input
- *   descriptor, and Mountain's `WindowUI` mirrors the show-text-document
- *   normalization (cross-package source contract checks; Mountain and Cocoon
- *   are not executed from Sky's test runner).
+ * - Mountain's `MainThreadEditors` emits no tab-close payloads (the refused
+ *   `MainThreadEditors` wire arms are gone and the stock renderer owns the tab
+ *   close flow), `DispatchMatch` preserves `Tab.input`, Cocoon's `EditorFlow`
+ *   normalizes the tab input descriptor, and Mountain's `WindowUI` mirrors the
+ *   show-text-document normalization (cross-package source contract checks;
+ *   Mountain and Cocoon are not executed from Sky's test runner).
  * - `MUST` fail on any violation; no silent skip.
  *
  * The test bodies, helper builders and captured workbench source fixtures live
@@ -258,7 +262,7 @@ describe("editor open/show behavior", () => {
 
 describe("editor bridge cross-package contracts", () => {
 	it(
-		"Mountain emits the tab-close payloads the installer reads",
+		"Mountain MainThreadEditors emits no tab-close payloads; the stock renderer owns the close flow",
 
 		MountainTabClosePayloadsTest,
 	);

@@ -19,8 +19,12 @@ import HandleInsetSetOptions from "./HandleInsetSetOptions.js";
 // Contract:
 // - Inset state mirror: handles `sky://editor/inset-created`,
 //   `sky://editor/inset-disposed`, `sky://editor/inset-message`,
-//   `sky://editor/inset-set-html` and `sky://editor/inset-set-options`
-//   emitted by Mountain's `MainThreadEditors`. Keeps a per-handle record
+//   `sky://editor/inset-set-html` and `sky://editor/inset-set-options`,
+//   the shared inbound inset channels: no Mountain `MainThreadEditors` arm
+//   emits them (the generated MainThread ownership gate refused every
+//   editor/tab/inset wire method and the stock renderer owns the flow), so
+//   the listeners stay registered for any emitter on those wires. Keeps a
+//   per-handle record
 //   (`editorId`, `uri`, `line`, `height`, `html`, `options`, `messages`)
 //   and fans out `cel:editor:inset-*` DOM events. A
 //   `cel:editor:inset-from-webview` DOM event `{ handle, message }` is

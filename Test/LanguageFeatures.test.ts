@@ -1454,7 +1454,7 @@ describe("Mountain language-feature bridge ownership", () => {
 		// language:cancelRequest reads the exact key Sky sends and the
 		// LanguageFeatures payload binder reads.
 		const Cancel = InvokeSource.indexOf(
-			"Vocabulary::IPC::Language_Cancel_Request",
+			"Vocabulary::IPC::Language::Cancel_Request::Const",
 		);
 
 		expect(Cancel).toBeGreaterThan(-1);

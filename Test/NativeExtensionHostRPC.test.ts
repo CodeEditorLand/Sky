@@ -158,8 +158,6 @@ describe("native extension-host RPC accessor", () => {
 
 			"InstallDiagnostics.ts",
 
-			"InstallEditorAndOutput.ts",
-
 			"InstallEditorOperations.ts",
 
 			"InstallDebug.ts",
@@ -175,6 +173,16 @@ describe("native extension-host RPC accessor", () => {
 				"(globalThis as any).__LAND_EXTHOST_NATIVE_RPC__",
 			);
 		}
+
+		const EditorAndOutput = ReadSkyBridge(
+			path.join(BridgeRoot, "InstallEditorAndOutput"),
+		);
+
+		expect(EditorAndOutput).not.toContain("IsNativeExtensionHostRPC");
+
+		expect(EditorAndOutput).not.toContain(
+			"(globalThis as any).__LAND_EXTHOST_NATIVE_RPC__",
+		);
 
 		const ProgressTerminalWorkSpace = ReadSkyBridge(
 			path.join(BridgeRoot, "InstallProgressTerminalWorkSpace"),
@@ -264,11 +272,15 @@ describe("native extension-host RPC accessor", () => {
 	});
 
 	it("does not skip applyEdit, editor edits or task bootstrap; language providers yield to stock under native RPC", () => {
-		for (const Relative of [
-			"InstallEditorAndOutput.ts",
+		const EditorAndOutput = ReadSkyBridge(
+			path.join(BridgeRoot, "InstallEditorAndOutput"),
+		);
 
-			"InstallTaskService.ts",
-		]) {
+		expect(EditorAndOutput).not.toContain("IsNativeExtensionHostRPC");
+
+		expect(EditorAndOutput).not.toContain("__LAND_EXTHOST_NATIVE_RPC__");
+
+		for (const Relative of ["InstallTaskService.ts"]) {
 			const Source = Read(Relative);
 
 			expect(Source, Relative).not.toContain("IsNativeExtensionHostRPC");

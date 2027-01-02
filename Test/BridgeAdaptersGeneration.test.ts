@@ -697,7 +697,7 @@ describe("Sky bridge adapter generation", () => {
 				"SkyDiagnosticsAdapter.NativeExtensionHostOwns()",
 			],
 			[
-				"InstallEditorAndOutput.ts",
+				"InstallEditorAndOutput/Function/OpenDocument/HandleEditorOpenDocument.ts",
 				"SkyEditorAndOutputAdapter.NativeExtensionHostOwns()",
 			],
 			[
@@ -917,7 +917,10 @@ describe("Sky bridge adapter generation", () => {
 			["InstallCommands.ts", "Commands"],
 			["InstallDebug.ts", "Debug"],
 			["InstallDiagnostics.ts", "Diagnostics"],
-			["InstallEditorAndOutput.ts", "EditorAndOutput"],
+			[
+				"InstallEditorAndOutput/Function/OpenDocument/HandleEditorOpenDocument.ts",
+				"EditorAndOutput",
+			],
 			["InstallEditorOperations.ts", "EditorOperations"],
 			["InstallInlineCompletions.ts", "LanguageFeatures"],
 			[

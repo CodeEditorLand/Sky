@@ -161,8 +161,8 @@ const Tests = ReadTypeScriptTree(
 	"Element/Sky/Source/Function/Sky/Bridge/InstallTests",
 );
 
-const EditorAndOutput = Read(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput.ts",
+const EditorAndOutput = ReadTypeScriptTree(
+	"Element/Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput",
 );
 
 const EditorOperations = Read(

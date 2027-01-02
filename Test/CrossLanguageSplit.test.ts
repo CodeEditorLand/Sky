@@ -5,7 +5,7 @@
  *
  * ## Contract
  *
- * - `InstallEditorAndOutput.ts` imports the generated Output family module
+ * - the decomposed `InstallEditorAndOutput/` leaves import the generated Output family module
  *   (`@codeeditorland/common/Generated/Contract/CrossLanguage/Output.js`) and
  *   never the full compatibility barrel, so installing the bridge evaluates
  *   only the Output DTO codecs plus the compact shared `CodecRuntime` helper
@@ -32,6 +32,33 @@ const LandRoot = path.resolve(Here, "..", "..", "..");
 
 const Read = (...Parts: string[]): string =>
 	fs.readFileSync(path.join(LandRoot, ...Parts), "utf8");
+
+/** Concatenated TypeScript source of the decomposed installer leaves under `<Parts>/`. */
+const ReadTree = (...Parts: string[]): string => {
+	const Root = path.join(LandRoot, ...Parts);
+
+	const Files: string[] = [];
+
+	const Walk = (Directory: string): void => {
+		for (const Entry of fs.readdirSync(Directory, {
+			withFileTypes: true,
+		})) {
+			const At = path.join(Directory, Entry.name);
+
+			if (Entry.isDirectory()) {
+				Walk(At);
+			} else if (Entry.isFile() && Entry.name.endsWith(".ts")) {
+				Files.push(At);
+			}
+		}
+	};
+
+	Walk(Root);
+
+	Files.sort();
+
+	return Files.map((At) => fs.readFileSync(At, "utf8")).join("\n");
+};
 
 const Families = [
 	"StatusBar",
@@ -71,7 +98,7 @@ const Families = [
 
 describe("CrossLanguage split layout", () => {
 	it("loads only the Output DTO family module from the Sky bridge installer", () => {
-		const Installer = Read(
+		const Installer = ReadTree(
 			"Element",
 
 			"Sky",
@@ -84,7 +111,7 @@ describe("CrossLanguage split layout", () => {
 
 			"Bridge",
 
-			"InstallEditorAndOutput.ts",
+			"InstallEditorAndOutput",
 		);
 
 		expect(Installer).toContain(

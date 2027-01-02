@@ -50,6 +50,11 @@ import {
 	ResolveURIScheme,
 } from "../../Cocoon/Source/Protocol/InitData.js";
 
+import {
+	RestoreEnvironment,
+	SetEnvironment,
+} from "../../Cocoon/Test/Support/Environment.js";
+
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
 const LandRoot = path.resolve(Here, "../../..");
@@ -170,22 +175,14 @@ const WithEnv = async (
 
 	Body: () => void | Promise<void>,
 ): Promise<void> => {
-	const Saved: Record<string, string | undefined> = {};
-
-	for (const Key of Object.keys(Values)) {
-		Saved[Key] = process.env[Key];
-
-		if (Values[Key] === undefined) delete process.env[Key];
-		else process.env[Key] = Values[Key];
-	}
-
 	try {
+		for (const Key of Object.keys(Values)) {
+			SetEnvironment(Key, Values[Key]);
+		}
+
 		await Body();
 	} finally {
-		for (const Key of Object.keys(Values)) {
-			if (Saved[Key] === undefined) delete process.env[Key];
-			else process.env[Key] = Saved[Key];
-		}
+		RestoreEnvironment();
 	}
 };
 

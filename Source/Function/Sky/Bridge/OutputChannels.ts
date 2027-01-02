@@ -1,5 +1,5 @@
 /**
- * # Element/Sky/Source/Function/Sky/Bridge/OutputChannels.ts: local mirror of Mountain's output-channel registry.
+ * # Element/Sky/Source/Function/Sky/Bridge/OutputChannels.ts: in-memory output-channel buffer map for Sky bridges and tests.
  *
  * ## Contract
  *
@@ -8,10 +8,10 @@
  *
  * ## Limits
  *
- * - The map is a snapshot for bridges and tests; painting the Output panel is done by `InstallEditorAndOutput.ts` through `__CEL_SERVICES__.Output.getChannel(id).append(text)`.
+ * - The map is a snapshot for bridges and tests; the live output-channel registry is owned by Mountain and reached through `__CEL_SERVICES__.Output` (`InstallEditorAndOutput.ts` paints the panel through `__CEL_SERVICES__.Output.getChannel(id).append(text)`).
  * - `GetOrCreate` ignores `<Name>` (the live channel label is registered by `EnsureOutputChannel` in `InstallSkyBridge.ts`); a missing channel id is the caller's responsibility.
  */
-/** Create the channel mirror and its factory. */
+/** Create the output-channel buffer map and its factory. */
 export default (): {
 	Channels: Map<string, string[]>;
 

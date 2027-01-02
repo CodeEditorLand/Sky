@@ -23,91 +23,54 @@ import RecordDiagnostic, {
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { OnServicesReady } from "./ServiceReadiness.js";
-import { ReadCelService } from "./Services.Registry.js";
+import {
+	CelServiceKey,
+	ReadCelService,
+} from "./Services.Registry.js";
 
 /** Service keys reported in the shape line. */
 const ServiceKeys = [
-	"Statusbar",
-
-	"Commands",
-
-	"CommandService",
-
-	"CommandRegistry",
-
-	"Search",
-
-	"Views",
-
-	"ViewsService",
-
-	"Output",
-
-	"OutputService",
-
-	"OutputChannelRegistry",
-
-	"Decorations",
-
-	"DecorationsService",
-
-	"Editor",
-
-	"EditorService",
-
-	"EditorGroups",
-
-	"QuickInput",
-
-	"QuickInputService",
-
-	"Progress",
-
-	"ProgressService",
-
-	"Notification",
-
-	"Configuration",
-
-	"Terminal",
-
-	"TextFile",
-
-	"TestService",
-
-	"Tests",
-
-	"SCM",
-
-	"SCMService",
-
-	"BulkEdit",
-
-	"URI",
-
-	"TreeViewByViewID",
-
-	"Debug",
-
-	"CustomEditor",
-
-	"Emitter",
-
-	"Disposable",
-
-	"ToDisposable",
-
-	"Models",
-
-	"Languages",
-
-	"ResourceTree",
-
-	"URIIdentity",
-
-	"WebviewViews",
-
-	"Markers",
+	CelServiceKey.Statusbar,
+	CelServiceKey.Commands,
+	CelServiceKey.CommandService,
+	CelServiceKey.CommandRegistry,
+	CelServiceKey.Search,
+	CelServiceKey.Views,
+	CelServiceKey.ViewsService,
+	CelServiceKey.Output,
+	CelServiceKey.OutputService,
+	CelServiceKey.OutputChannelRegistry,
+	CelServiceKey.Decorations,
+	CelServiceKey.DecorationsService,
+	CelServiceKey.Editor,
+	CelServiceKey.EditorService,
+	CelServiceKey.EditorGroups,
+	CelServiceKey.QuickInput,
+	CelServiceKey.QuickInputService,
+	CelServiceKey.Progress,
+	CelServiceKey.ProgressService,
+	CelServiceKey.Notification,
+	CelServiceKey.Configuration,
+	CelServiceKey.Terminal,
+	CelServiceKey.TextFile,
+	CelServiceKey.TestService,
+	CelServiceKey.Tests,
+	CelServiceKey.SCM,
+	CelServiceKey.SCMService,
+	CelServiceKey.BulkEdit,
+	CelServiceKey.URI,
+	CelServiceKey.TreeViewByViewID,
+	CelServiceKey.Debug,
+	CelServiceKey.CustomEditor,
+	CelServiceKey.Emitter,
+	CelServiceKey.Disposable,
+	CelServiceKey.ToDisposable,
+	CelServiceKey.Models,
+	CelServiceKey.Languages,
+	CelServiceKey.ResourceTree,
+	CelServiceKey.URIIdentity,
+	CelServiceKey.WebviewViews,
+	CelServiceKey.Markers,
 ] as const;
 
 /** Probe the services shape once services are ready. */

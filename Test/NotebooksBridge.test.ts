@@ -120,8 +120,37 @@ const NotebookProvider = Read(
 	"Element/Mountain/Configuration/Source/Environment/Core/NotebookProvider.rs",
 );
 
-const InstallNotebooksSource = Read(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallNotebooks.ts",
+/** Reads the decomposed `InstallNotebooks/` leaves in sorted order. */
+const ReadTypeScriptTree = (Relative: string): string => {
+	const Files: string[] = [];
+
+	const Tree = path.join(LandRoot, Relative);
+
+	if (fs.existsSync(Tree) && fs.statSync(Tree).isDirectory()) {
+		const Walk = (Directory: string): void => {
+			for (const Entry of fs.readdirSync(Directory, {
+				withFileTypes: true,
+			})) {
+				const At = path.join(Directory, Entry.name);
+
+				if (Entry.isDirectory()) {
+					Walk(At);
+				} else if (Entry.isFile() && Entry.name.endsWith(".ts")) {
+					Files.push(At);
+				}
+			}
+		};
+
+		Walk(Tree);
+	}
+
+	Files.sort();
+
+	return Files.map((At) => fs.readFileSync(At, "utf8")).join("\n");
+};
+
+const InstallNotebooksSource = ReadTypeScriptTree(
+	"Element/Sky/Source/Function/Sky/Bridge/InstallNotebooks",
 );
 
 const CommonSkyEvent = Read(

@@ -20,7 +20,7 @@ export default async (Runtime: EditorAndOutputRuntime): Promise<void> => {
 		Workbench &&
 		(() => {
 			try {
-		const Editor = ReadCelService<any>(CelServiceKey.Editor, Services);
+				const Editor = ReadCelService<any>(CelServiceKey.Editor, Services);
 
 				const Snapshot = Editor?.snapshot?.() ?? Editor;
 

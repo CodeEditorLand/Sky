@@ -1,21 +1,21 @@
-	/**
-	 * # Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput/Function/InstallEditorAndOutput.ts: installs the editor, workspace, window and output channel handlers.
-	 *
-	 * @module Bridge/InstallEditorAndOutput/Function/InstallEditorAndOutput
-	 */
+/**
+ * # Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput/Function/InstallEditorAndOutput.ts: installs the editor, workspace, window and output channel handlers.
+ *
+ * @module Bridge/InstallEditorAndOutput/Function/InstallEditorAndOutput
+ */
 
-	import type InstallEditorAndOutputDependencies from "../Type/InstallEditorAndOutputDependencies.js";
+import type InstallEditorAndOutputDependencies from "../Type/InstallEditorAndOutputDependencies.js";
 
-	import CreateEditorAndOutputRuntime from "./CreateEditorAndOutputRuntime.js";
+import CreateEditorAndOutputRuntime from "./CreateEditorAndOutputRuntime.js";
 
-	import RegisterEditorHandlers from "./Register/RegisterEditorHandlers.js";
+import RegisterEditorHandlers from "./Register/RegisterEditorHandlers.js";
 
-	import RegisterOutputHandlers from "./Register/RegisterOutputHandlers.js";
+import RegisterOutputHandlers from "./Register/RegisterOutputHandlers.js";
 
-	/** Installs the editor, workspace, window and output channel handlers. */
-	export default async (
-		Dependencies: InstallEditorAndOutputDependencies,
-	): Promise<void> => {
+/** Installs the editor, workspace, window and output channel handlers. */
+export default async (
+	Dependencies: InstallEditorAndOutputDependencies,
+): Promise<void> => {
 	/**
 	 * Stock renderer `MainThreadTextEditors` / `MainThreadNotebooks` already
 	 * receives the raw ext-host editor-open frames when native RPC is active.

@@ -72,15 +72,28 @@
  *
  * ## Limits
  *
- * - Static source inspection only; it does not execute the bridge or the
- *   workbench.
+ * - The quick-input hide/dispose test drives the real `InstallUIRequests`
+ *   installer over the in-memory fake bridge; the remaining suites keep
+ *   targeted negative source controls and cross-package wiring assertions for
+ *   flows owned by tests elsewhere: test adapters (`TestingBridge*.test.ts`),
+ *   progress cancellation (`Progress.test.ts`, `TerminalBridge.test.ts`),
+ *   comments (`CommentsBridge.test.ts`) and test sidecars
+ *   (`TestingNativeYield.test.ts`).
  */
 
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import InstallUIRequests from "../Source/Function/Sky/Bridge/InstallUIRequests.js";
+import {
+	CreateFakeBridge,
+	CreateFakeURI,
+	InstallFakeDOM,
+	InstallFakeServices,
+} from "./FakeBridge.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -157,20 +170,12 @@ const TasksAndDecorations = ReadTypeScriptTree(
 	"Element/Sky/Source/Function/Sky/Bridge/InstallTasksAndDecorations",
 );
 
-const Tests = ReadTypeScriptTree(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallTests",
-);
-
 const EditorAndOutput = ReadTypeScriptTree(
 	"Element/Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput",
 );
 
 const EditorOperations = ReadTypeScriptTree(
 	"Element/Sky/Source/Function/Sky/Bridge/InstallEditorOperations",
-);
-
-const Comments = Read(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallComments.ts",
 );
 
 const ExposeAccessor = Read(
@@ -251,6 +256,10 @@ const ShowOpenDialogAck = Read(
 	"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/WindowDialogs/Dialog/ShowOpenDialog.rs",
 );
 
+afterEach(() => {
+	InstallFakeServices(null);
+});
+
 describe("Sky workbench UI wiring", () => {
 	it("quick input polls Cocoon and drives QuickInput sessions", () => {
 		expect(UIRequests).toContain('"quickInput.poll"');
@@ -294,140 +303,6 @@ describe("Sky workbench UI wiring", () => {
 		expect(TasksAndDecorations).toContain("registerDecorationType");
 
 		expect(TasksAndDecorations).toContain("removeDecorationType");
-	});
-
-	it("test adapters forward every run/refresh/profile route", () => {
-		expect(Tests).toContain("registerTestController");
-
-		expect(Tests).toContain("BuildTestController");
-
-		for (const Route of [
-			"test.runTests",
-
-			"test.startContinuousRun",
-
-			"test.refreshTests",
-
-			"test.syncTests",
-
-			"test.configureRunProfile",
-
-			"test.expandTest",
-
-			"test.getRelatedCode",
-
-			"test.poll",
-		]) {
-			expect(Tests, Route).toContain(`"${Route}"`);
-		}
-
-		for (const Event of [
-			"onTestRunStarted",
-
-			"onTestRunEnded",
-
-			"onTestResult",
-		]) {
-			expect(Tests, Event).toContain(`ForwardToWorkbench("${Event}"`);
-		}
-
-		expect(Tests).toContain("TestService");
-
-		for (const Service of [
-			"TestProfileService",
-
-			"TestProfiles",
-
-			"TestResultService",
-
-			"TestResults",
-		]) {
-			expect(Tests, Service).toContain(Service);
-		}
-
-		for (const Method of [
-			"createLiveResult",
-
-			"getResult",
-
-			"addProfile",
-
-			"updateProfile",
-
-			"removeProfile",
-
-			"publishDiff",
-		]) {
-			expect(Tests, Method).toContain(Method);
-		}
-
-		for (const Token of [
-			"ReviveDiffOp",
-
-			"onDidCancelTestRun",
-
-			"cancelExtensionTestRun",
-
-			"ExtHostTesting$cancelExtensionTestRun",
-
-			"RequestWithCorrelation",
-		]) {
-			expect(Tests, Token).toContain(Token);
-		}
-
-		// Continuous and one-shot test runs forward the workbench cancellation
-		// token so a cancelled token emits the Mountain Cancel envelope.
-		expect(Tests).toContain(
-			"startContinuousRun: async (Requests: unknown, Token: unknown)",
-		);
-
-		expect(Tests).toContain(
-			"runTests: async (Requests: unknown, Token: unknown)",
-		);
-
-		expect(Tests).toContain("Token: Token as CancellationTokenLike");
-
-		for (const Channel of [
-			"TestsControllerCreated",
-
-			"TestsCoverage",
-
-			"TestsDiff",
-
-			"TestsProfile",
-
-			"TestsProfileRemoved",
-
-			"TestsProfileUpdated",
-
-			"TestsResult",
-
-			"TestsRunEnded",
-
-			"TestsRunStarted",
-
-			"TestsRunUpdated",
-
-			"TestsTaskFinished",
-
-			"TestsTaskStarted",
-		]) {
-			expect(Tests, Channel).toContain(`SkyEvent.${Channel}`);
-		}
-
-		expect(Tests).not.toContain('Register("sky://tests/');
-	});
-
-	it("progress cancellation forwards progress.cancel from native and DOM paths", () => {
-		const Progress = Read(
-			"Element/Sky/Source/Function/Sky/Bridge/Progress.ts",
-		);
-
-		expect(Progress).toContain('"progress.cancel"');
-
-		expect(Progress).toContain("NotifyProgressCancel(ID)");
-
-		expect(Progress).toContain("Cancellable === true");
 	});
 
 	it("BrowserProxy installs the Mountain proxy and loads the workbench", () => {
@@ -542,38 +417,6 @@ describe("Sky workbench UI wiring", () => {
 		}
 	});
 
-	it("comments viewlet is exposed, seeded and forwards the active thread", () => {
-		for (const Token of [
-			"Comment: Resolve(InstantiationService, ICommentService)",
-
-			"CommentService: Resolve(InstantiationService, ICommentService)",
-		]) {
-			expect(ExposeAccessor, Token).toContain(Token);
-		}
-
-		for (const Token of [
-			"CommentServiceOf",
-
-			"registerCommentController",
-
-			"updateComments",
-
-			"__CEL_COMMENTS_SEED__",
-
-			"cel:comments:seed",
-
-			"setCurrentCommentThread",
-
-			"setActiveCommentAndThread",
-
-			"cel:comments:active-thread",
-
-			"cel:services-ready",
-		]) {
-			expect(Comments, Token).toContain(Token);
-		}
-	});
-
 	it("insets paint through the exposed IWebviewService", () => {
 		for (const Token of [
 			"Webview: Resolve(InstantiationService, IWebviewService)",
@@ -610,36 +453,160 @@ describe("Sky workbench UI wiring", () => {
 		}
 	});
 
-	it("quick-input hide channels keep live sessions and drop dead aliases", () => {
-		for (const Token of [
-			"sky://quickpick/hide",
+	it("hides live quick-input sessions and disposes removed ones through the hide channels", async () => {
+		InstallFakeDOM();
 
-			"sky://input-box/hide",
+		const Picker = {
+			activeItems: [] as any[],
 
-			"HandleHide",
+			busy: false,
 
-			"CloseLiveSession",
+			buttons: [] as any[],
 
-			"HideSessionIDFrom",
+			dispose: vi.fn(),
 
-			"LiveSessions.delete",
+			hide: vi.fn(),
 
-			"Target?.hide?.",
+			items: [] as any[],
 
-			"Target?.dispose?.",
-		]) {
-			expect(UIRequests, Token).toContain(Token);
-		}
+			onDidAccept: vi.fn(),
 
-		for (const Dead of [
-			'Register("sky://ui/',
+			onDidChangeActive: vi.fn(),
 
-			'Register("sky://quickpick/createOrUpdate"',
+			onDidChangeSelection: vi.fn(),
 
-			'Register("sky://input-box/createOrUpdate"',
-		]) {
-			expect(UIRequests, Dead).not.toContain(Dead);
-		}
+			onDidChangeValue: vi.fn(),
+
+			onDidHide: vi.fn(),
+
+			onDidTriggerButton: vi.fn(),
+
+			onDidTriggerItemButton: vi.fn(),
+
+			placeholder: "",
+
+			selectedItems: [] as any[],
+
+			show: vi.fn(),
+
+			title: "",
+
+			value: "",
+		};
+
+		const Box = {
+			busy: false,
+
+			dispose: vi.fn(),
+
+			hide: vi.fn(),
+
+			onDidAccept: vi.fn(),
+
+			onDidChangeValue: vi.fn(),
+
+			onDidHide: vi.fn(),
+
+			onDidTriggerButton: vi.fn(),
+
+			password: false,
+
+			placeholder: "",
+
+			prompt: "",
+
+			show: vi.fn(),
+
+			title: "",
+
+			value: "",
+		};
+
+		InstallFakeServices({
+			QuickInput: {
+				createInputBox: vi.fn(() => Box),
+
+				createQuickPick: vi.fn(() => Picker),
+			},
+
+			URI: CreateFakeURI(),
+		});
+
+		const { Emit, Register } = CreateFakeBridge();
+
+		await InstallUIRequests({
+			Register,
+
+			ResolveUIRequest: vi.fn(async () => undefined),
+
+			ShowNotification: vi.fn(),
+		});
+
+		await Emit("sky://quickpick/show", {
+			id: 21,
+
+			title: "Pick",
+
+			type: "quickPick",
+
+			visible: false,
+		});
+
+		// Hide keeps the live session so a later update can show it again.
+		await Emit("sky://quickpick/hide", {
+			dispose: false,
+
+			id: 21,
+
+			type: "quickPick",
+
+			visible: false,
+		});
+
+		expect(Picker.hide).toHaveBeenCalledTimes(1);
+
+		expect(Picker.dispose).not.toHaveBeenCalled();
+
+		// Dispose removes the session after calling dispose on the widget.
+		await Emit("sky://quickpick/hide", {
+			dispose: true,
+
+			id: 21,
+
+			type: "quickPick",
+
+			visible: false,
+		});
+
+		expect(Picker.dispose).toHaveBeenCalledTimes(1);
+
+		// Input boxes share the hide/dispose handler and accept a wrapped payload.
+		await Emit("sky://input-box/show", {
+			id: 22,
+
+			title: "Name",
+
+			type: "inputBox",
+
+			visible: false,
+		});
+
+		await Emit("sky://input-box/hide", {
+			Payload: { dispose: false, id: 22 },
+		});
+
+		expect(Box.hide).toHaveBeenCalledTimes(1);
+
+		expect(Box.dispose).not.toHaveBeenCalled();
+
+		await Emit("sky://input-box/hide", { dispose: true, sessionID: 22 });
+
+		expect(Box.dispose).toHaveBeenCalledTimes(1);
+
+		// A disposed session no longer receives hide calls.
+		await Emit("sky://quickpick/hide", { id: 21, type: "quickPick" });
+
+		expect(Picker.hide).toHaveBeenCalledTimes(1);
 	});
 
 	it("message actions return the numeric handle in offered order", () => {
@@ -785,24 +752,6 @@ describe("Sky workbench UI wiring", () => {
 			"URIComponents",
 		]) {
 			expect(ShowSaveDialog, Marker).toContain(Marker);
-		}
-	});
-
-	it("test provider sidecar runs are handled", () => {
-		for (const Marker of [
-			"const RangeCtor = ReadCelService<any>(CelServiceKey.Range);",
-
-			"const HandleTestProviderRunStarted: Handler = (Payload: any): void => {",
-
-			"const HandleTestProviderRunStatusChanged: Handler = (Payload: any): void => {",
-
-			"SkyEvent.TestRunStarted",
-
-			"SkyEvent.TestRunStatusChanged",
-
-			"ExtHostTesting$provideTestFollowups",
-		]) {
-			expect(Tests, Marker).toContain(Marker);
 		}
 	});
 

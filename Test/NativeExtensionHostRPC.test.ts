@@ -10,16 +10,17 @@
  *   boolean `true` as active.
  * - The generated `SkyBridgeAdapters.ts` policy guards consume the accessor:
  *   each family adapter exposes `NativeExtensionHostOwns()` (ownership rows AND
- *   native-RPC mode) and `StockOwnsExtHost` (ownership rows only). Migrated
- *   installers no longer import `IsNativeExtensionHostRPC` directly.
- *   `InstallCommands` keeps the round-trip-only `sky://command/execute`
- *   ownership behind `SkyCommandsAdapter.NativeExtensionHostOwns()`, so each
- *   request executes exactly once and awaited commands return the real
- *   serialized result. `InstallEditorOperations` keeps the stock-renderer
- *   duplicate-forward skips (`AttachModelContent`, `AttachSaveEvents`, and the
- *   legacy `AttachCodeEditorEvents`/`AttachVisibleEditorsEvents`/`AttachTabEvents`
- *   editor-state forwarders) behind
- *   `SkyEditorOperationsAdapter.NativeExtensionHostOwns()`.
+ *   native-RPC mode) and `StockOwnsExtHost` (ownership rows only); the typed
+ *   adapter guard behaviour is covered in `BridgeAdaptersGeneration.test.ts`.
+ *   Migrated installers no longer import `IsNativeExtensionHostRPC` directly;
+ *   this file keeps the negative source scan of the installers (no direct
+ *   runtime flag reads) plus the runtime accessor check. The generated policy
+ *   behaviour they delegate to is covered by the owner tests:
+ *   `CommandsBridge.test.ts` (round-trip ownership), `EditorBridge.test.ts`
+ *   (apply paths active under native RPC), `LanguageFeatures.test.ts`,
+ *   `TestingNativeYield.test.ts` and `DebugNativeYield.test.ts` (family yield),
+ *   `TaskServiceBridge.test.ts` (task bootstrap) and
+ *   `BridgeAdaptersGeneration.test.ts` (generated guard rows).
  * - `astro.config.ts` bakes `__LAND_EXTHOST_NATIVE_RPC__` as `false` only when
  *   no emitted page can load Wind's preload (the pages that do are
  *   Electron, Mountain, BrowserProxy, Bundled/Electron and an electron manifest).
@@ -27,8 +28,11 @@
  *
  * ## Limits
  *
- * - Static source inspection plus the runtime fallback path; no bundler build is
- *   run here, so the define-folded branch is verified by the config contract.
+ * - Negative source inspection of the installers, the astro.config build-define
+ *   contract, plus runtime behaviour for the accessor and the Rest IPCRenderer
+ *   run-action listener; no bundler build is run here, so the define-folded
+ *   branch is verified by the config contract. Owner behaviour for the yielded
+ *   flows lives in the tests named above.
  */
 
 import fs from "node:fs";
@@ -37,7 +41,9 @@ import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, it } from "vitest";
 
+import IPCRendererClass from "../../Rest/Configuration/Source/Rewrite/Polyfill/IPCRenderer/Class/IPCRendererImpl.js";
 import { IsNativeExtensionHostRPC } from "../Source/Function/Sky/Bridge/NativeExtensionHostRPC.js";
+import { Flush } from "./FakeBridge.js";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -99,58 +105,7 @@ describe("native extension-host RPC accessor", () => {
 		expect(IsNativeExtensionHostRPC()).toBe(false);
 	});
 
-	it("is the only reader of the runtime flag; generated adapters consume the accessor", () => {
-		const GeneratedDirectory = path.join(
-			SkyRoot,
-
-			"Source",
-
-			"Generated",
-
-			"Bridge",
-
-			"SkyBridgeAdapters",
-		);
-
-		const FamilyModules = fs
-			.readdirSync(GeneratedDirectory)
-			.filter((Entry) => Entry.endsWith(".ts"))
-			.sort();
-
-		expect(FamilyModules.length).toBeGreaterThanOrEqual(14);
-
-		for (const Family of FamilyModules) {
-			const Source = fs.readFileSync(
-				path.join(GeneratedDirectory, Family),
-
-				"utf8",
-			);
-
-			if (Family === "Shared.ts" || Family === "MethodRows.ts") continue;
-
-			expect(Source, Family).toContain(
-				'import { IsNativeExtensionHostRPC } from "../../../Function/Sky/Bridge/NativeExtensionHostRPC.js";',
-			);
-		}
-
-		expect(
-			fs.readFileSync(
-				path.join(
-					SkyRoot,
-
-					"Source",
-
-					"Generated",
-
-					"Bridge",
-
-					"SkyBridgeAdapters.ts",
-				),
-
-				"utf8",
-			),
-		).not.toContain("IsNativeExtensionHostRPC");
-
+	it("installers use generated policy guards instead of reading the runtime flag directly", () => {
 		for (const Relative of [
 			"InstallCommands.ts",
 
@@ -236,200 +191,104 @@ describe("native extension-host RPC accessor", () => {
 		);
 	});
 
-	it("splits sky://command/execute ownership so round-trip replies are answered once", () => {
-		const Commands = Read("InstallCommands.ts");
+	it("leaves round-trip command payloads to Sky's command bridge", async () => {
+		const Calls: Array<{ Args?: unknown; Command: string }> = [];
 
-		expect(Commands).not.toContain("if (!NativeRPC) {");
+		const Callbacks: Array<(Raw: unknown) => void> = [];
 
-		expect(Commands).toContain(
-			"!SkyCommandsAdapter.NativeExtensionHostOwns() ||",
-		);
+		let Next = 1;
 
-		expect(Commands).toContain(
-			"ReadRequestIdentifier(RawPayload) !== undefined",
-		);
+		const Invoke = async (Command: string, Args?: unknown) => {
+			Calls.push({ Args, Command });
 
-		expect(Commands).toContain("SerializeCommandResult(ID, Result)");
+			return Command === "plugin:event|listen" ? Next++ : undefined;
+		};
 
-		const RestPolyfill = path.join(
-			SkyRoot,
+		const Host = globalThis as unknown as { window?: unknown };
 
-			"..",
+		const OriginalWindow = Host.window;
 
-			"Rest",
+		Host.window = {
+			__TAURI_INTERNALS__: {
+				invoke: Invoke,
 
-			"Configuration",
+				transformCallback: (Callback: (Raw: unknown) => void) => {
+					const ID = Next++;
 
-			"Source",
+					Callbacks.push(Callback);
 
-			"Rewrite",
+					return ID;
+				},
+			},
+		};
 
-			"Polyfill",
-		);
+		try {
+			const Renderer = new IPCRendererClass();
 
-		const RestRenderer = [
-			fs.readFileSync(path.join(RestPolyfill, "IPCRenderer.ts"), "utf8"),
+			let Delivered = 0;
 
-			ReadSkyBridge(path.join(RestPolyfill, "IPCRenderer")),
-		].join("\n");
+			let Received: unknown;
 
-		// Rest's listener must leave reply-bearing payloads to Sky and must
-		// never resolve Mountain's pending request with a hard-coded null.
-		expect(RestRenderer).not.toContain("Result: null");
+			const Listener = (_Event: unknown, Payload: unknown): void => {
+				Delivered += 1;
 
-		expect(RestRenderer).toContain("if (RequestIdentifier) return;");
-	});
+				Received = Payload;
+			};
 
-	it("does not skip applyEdit, editor edits or task bootstrap; language providers yield to stock under native RPC", () => {
-		const EditorAndOutput = ReadSkyBridge(
-			path.join(BridgeRoot, "InstallEditorAndOutput"),
-		);
+			Renderer.on("vscode:runAction", Listener as any);
 
-		expect(EditorAndOutput).not.toContain("IsNativeExtensionHostRPC");
+			await Flush();
 
-		expect(EditorAndOutput).not.toContain("__LAND_EXTHOST_NATIVE_RPC__");
+			expect(Calls).toContainEqual(
+				expect.objectContaining({
+					Args: expect.objectContaining({
+						event: "sky://command/execute",
+					}),
 
-		for (const Relative of ["InstallTaskService.ts"]) {
-			const Source = Read(Relative);
-
-			expect(Source, Relative).not.toContain("IsNativeExtensionHostRPC");
-
-			expect(Source, Relative).not.toContain(
-				"__LAND_EXTHOST_NATIVE_RPC__",
+					Command: "plugin:event|listen",
+				}),
 			);
+
+			const Callback = Callbacks[0];
+
+			expect(Callback).toBeTypeOf("function");
+
+			// A round-trip payload carries RequestIdentifier; Sky's command bridge
+			// owns it, so the Rest listener must not deliver it to the workbench.
+			Callback!({
+				payload: {
+					Payload: { args: [], id: "workbench.action.files.save" },
+
+					RequestIdentifier: "req-1",
+				},
+			});
+
+			expect(Delivered).toBe(0);
+
+			// Fire-and-forget payloads are mapped and delivered to the listener.
+			Callback!({
+				payload: {
+					args: ["one"],
+
+					id: "workbench.action.files.save",
+				},
+			});
+
+			expect(Delivered).toBe(1);
+
+			expect(Received).toEqual({
+				args: ["one"],
+
+				from: "api",
+
+				id: "workbench.action.files.save",
+			});
+
+			Renderer.cleanup();
+		} finally {
+			if (OriginalWindow === undefined) delete Host.window;
+			else Host.window = OriginalWindow;
 		}
-
-		const Bridge = ReadSkyBridge(
-			path.join(BridgeRoot, "Function", "InstallSkyBridge"),
-		);
-
-		expect(Bridge).not.toContain("IsNativeExtensionHostRPC");
-
-		expect(Bridge).not.toContain("if (!IsNativeExtensionHostRPC())");
-
-		expect(Bridge).toContain(
-			'await import("../../../../InstallInlineCompletions.js")',
-		);
-
-		expect(Bridge).toContain(
-			'await import("../../../../InstallLanguageFeatures.js")',
-		);
-
-		const LanguageFeatures = Read(
-			"InstallLanguageFeatures/Function/InstallLanguageFeatures.ts",
-		);
-
-		expect(LanguageFeatures).toContain(
-			"SkyLanguageFeaturesAdapter.NativeExtensionHostOwns();",
-		);
-
-		expect(LanguageFeatures).toContain(
-			"if (NativeExtensionHostOwnsLanguageFeatures) return;",
-		);
-
-		const InlineCompletions = Read("InstallInlineCompletions.ts");
-
-		expect(InlineCompletions).toContain(
-			"SkyLanguageFeaturesAdapter.NativeExtensionHostOwns();",
-		);
-
-		expect(InlineCompletions).toContain(
-			"if (!NativeExtensionHostOwnsInlineCompletions) {",
-		);
-
-		const Operations = ReadSkyBridge(
-			path.join(BridgeRoot, "InstallEditorOperations"),
-		);
-
-		const CompactOperations = Operations.replace(/\s+/g, " ")
-			.replace(/\( /g, "(")
-			.replace(/ \)/g, ")");
-
-		// The editor.edit / $tryApplyEdits handler must not return early.
-		expect(Operations).not.toContain("if (NativeRPC) return;");
-
-		expect(Operations).not.toContain("const NativeRPC =");
-
-		expect(Operations).not.toContain("IsNativeExtensionHostRPC");
-
-		// The stock-renderer duplicate-forward skips use the generated policy.
-		expect(CompactOperations).toContain(
-			"if (!CodeEditorService || SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;",
-		);
-
-		expect(CompactOperations).toContain(
-			"if (Runtime.SaveAttached || SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;",
-		);
-
-		// The legacy editor-state forwarders are also skipped: the stock
-		// renderer MainThread* notifications over the native MessagePort are
-		// the single writer of ext-host documents/editors/tabs.
-		expect(CompactOperations).toContain(
-			"if (Runtime.CodeEditorEventsAttached || SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;",
-		);
-
-		expect(CompactOperations).toContain(
-			"if (Runtime.VisibleEditorsAttached || SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;",
-		);
-
-		expect(CompactOperations).toContain(
-			"if (Runtime.TabsAttached || SkyEditorOperationsAdapter.NativeExtensionHostOwns()) return;",
-		);
-	});
-
-	it("yields testing callbacks, cancel, profile, task bootstrap and debug focus to stock under native RPC", () => {
-		const Testing = ReadSkyBridge(path.join(BridgeRoot, "InstallTests"));
-
-		expect(
-			Testing.split("SkyTestingAdapter.NativeExtensionHostOwns()")
-				.length - 1,
-		).toBeGreaterThanOrEqual(7);
-
-		for (const Marker of [
-			"CocoonRequestStrict",
-
-			"provideTestFollowups failed",
-
-			"executeTestFollowup failed",
-
-			"getTestsRelatedToCode failed",
-
-			"cancelExtensionTestRun effect unavailable",
-
-			"!SkyTestingAdapter.NativeExtensionHostOwns() &&",
-		]) {
-			expect(Testing, Marker).toContain(Marker);
-		}
-
-		const TaskService = Read("InstallTaskService.ts");
-
-		expect(TaskService).toContain(
-			"if (!SkyTaskAdapter.NativeExtensionHostOwns()) {",
-		);
-
-		expect(TaskService).not.toContain("_tasksReconnected = true");
-
-		expect(TaskService).not.toContain("ForceTaskReconnected");
-
-		expect(TaskService).not.toContain("__CEL_TASK_RECONNECT_SCHEDULED__");
-
-		const Debug = Read("InstallDebug.ts");
-
-		expect(
-			Debug.split("SkyDebugAdapter.NativeExtensionHostOwns()").length - 1,
-		).toBeGreaterThanOrEqual(4);
-
-		expect(Debug).toContain(
-			"if (SkyDebugAdapter.NativeExtensionHostOwns()) return;",
-		);
-
-		expect(Debug).toContain("const AlwaysRelays");
-
-		expect(Debug).toContain("const NativeFallbackRelays");
-
-		expect(Debug).toContain(
-			"if (!SkyDebugAdapter.NativeExtensionHostOwns()) {",
-		);
 	});
 
 	it("bakes the flag false only when no emitted page can load Wind's preload", () => {

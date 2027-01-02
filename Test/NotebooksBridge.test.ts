@@ -30,10 +30,10 @@
  *   `post-renderer-message` forward to Mountain's `sky:notebook:*` commands
  *   only in the fallback, and `cel:notebook:save` never dispatches
  *   `trySaveNotebook` (stock owns save; the Mountain gate refuses it).
- * - Mountain's `MainThreadNotebooks` helpers no longer emit the removed
- *   channels; `NotebookProvider::OpenNotebookDocument` announces
- *   `addedDocuments` through `ExtHostNotebook$acceptDocumentAndEditorsDelta`;
- *   Cocoon's `Reverse` still revives kind 8/9 output buffers.
+ * - Mountain's removed-channel and NotebookProvider announce contracts are
+ *   owned by Mountain tests, and Cocoon's Reverse kind 8/9 output revival is
+ *   covered by `Element/Cocoon/Test/Reverse/Function/ReviveNotebookModelChangeOutputs.ts`
+ *   and `ReviveNotebookOutputBuffers.ts`.
  * - `MUST` fail on any violation; no silent skip.
  *
  * ## Limits
@@ -41,10 +41,6 @@
  * - The fakes cover the bridge surfaces only; the real workbench notebook
  *   editor/model and the Mountain runtime are not executed.
  */
-
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -69,111 +65,6 @@ vi.mock("@codeeditorland/wind/Target/IPC/SkyEvent.js", () => ({
 		NotebookOpened: "sky://notebook/opened",
 	},
 }));
-
-const Here = path.dirname(fileURLToPath(import.meta.url));
-
-const LandRoot = path.resolve(Here, "../../..");
-
-const Read = (Relative: string): string =>
-	fs.readFileSync(path.join(LandRoot, Relative), "utf8");
-
-/** Reads `<Relative>.rs` plus every `.rs` file under `<Relative>/` in sorted order. */
-const ReadTree = (Relative: string): string => {
-	const Files: string[] = [];
-
-	const File = path.join(LandRoot, `${Relative}.rs`);
-
-	if (fs.existsSync(File)) {
-		Files.push(File);
-	}
-
-	const Tree = path.join(LandRoot, Relative);
-
-	if (fs.existsSync(Tree) && fs.statSync(Tree).isDirectory()) {
-		const Walk = (Directory: string): void => {
-			for (const Entry of fs.readdirSync(Directory, {
-				withFileTypes: true,
-			})) {
-				const At = path.join(Directory, Entry.name);
-
-				if (Entry.isDirectory()) {
-					Walk(At);
-				} else if (Entry.isFile() && Entry.name.endsWith(".rs")) {
-					Files.push(At);
-				}
-			}
-		};
-
-		Walk(Tree);
-	}
-
-	Files.sort();
-
-	return Files.map((At) => fs.readFileSync(At, "utf8")).join("\n");
-};
-
-const MainThreadNotebooks = ReadTree(
-	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks",
-);
-
-const NotebookProvider = Read(
-	"Element/Mountain/Configuration/Source/Environment/Core/NotebookProvider.rs",
-);
-
-/** Reads the decomposed `InstallNotebooks/` leaves in sorted order. */
-const ReadTypeScriptTree = (Relative: string): string => {
-	const Files: string[] = [];
-
-	const Tree = path.join(LandRoot, Relative);
-
-	if (fs.existsSync(Tree) && fs.statSync(Tree).isDirectory()) {
-		const Walk = (Directory: string): void => {
-			for (const Entry of fs.readdirSync(Directory, {
-				withFileTypes: true,
-			})) {
-				const At = path.join(Directory, Entry.name);
-
-				if (Entry.isDirectory()) {
-					Walk(At);
-				} else if (Entry.isFile() && Entry.name.endsWith(".ts")) {
-					Files.push(At);
-				}
-			}
-		};
-
-		Walk(Tree);
-	}
-
-	Files.sort();
-
-	return Files.map((At) => fs.readFileSync(At, "utf8")).join("\n");
-};
-
-const InstallNotebooksSource = ReadTypeScriptTree(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallNotebooks",
-);
-
-const CommonSkyEvent = Read(
-	"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
-);
-
-const ReverseNotebook = [
-	Read(
-		"Element/Cocoon/Source/Protocol/Reverse/Notebook/Function/NormalizeNotebookChangeEvents.ts",
-	),
-
-	Read(
-		"Element/Cocoon/Source/Protocol/Reverse/Notebook/Function/NormalizeNotebookModelChangeEvents.ts",
-	),
-
-	Read(
-		"Element/Cocoon/Source/Protocol/Reverse/Notebook/Route/NotebookDocumentChangeRoute.ts",
-	),
-
-	Read(
-		"Element/Cocoon/Source/Protocol/Reverse/Notebook/Route/NotebookModelChangeRoute.ts",
-	),
-].join("\n");
 
 const LifecycleChannels = [
 	"sky://notebook/opened",
@@ -903,149 +794,5 @@ describe("notebook bridge installer behavior", () => {
 		).toBe(true);
 
 		expect(Calls).toHaveLength(0);
-	});
-});
-
-describe("notebook bridge cross-package contracts", () => {
-	it("Mountain helpers keep only the live Mountain-origin notebook owners", () => {
-		for (const Token of [
-			"CloseNotebook::Fn",
-
-			"PostRendererMessage::Fn",
-
-			"ProvideKernelSourceActions::Fn",
-
-			"ProvideVariables::Fn",
-
-			"HydrateNotebookFromEnvironment::Fn",
-
-			"SaveNotebook::Fn",
-
-			"NotebookModelAddData::Fn",
-
-			"NotifyExtHost::Fn",
-		]) {
-			expect(MainThreadNotebooks, Token).toContain(Token);
-		}
-
-		for (const Removed of [
-			"EmitNotebookEditorProperties",
-
-			"EmitNotebookDocumentChanged",
-
-			'"sky://notebook/editor-properties-changed"',
-
-			'"sky://notebook/document-changed"',
-
-			"NotebookKernelRegistered",
-
-			"ProjectExecution",
-
-			"CellIndexForHandle",
-		]) {
-			expect(MainThreadNotebooks, Removed).not.toContain(Removed);
-		}
-
-		for (const Token of [
-			"ExtHostNotebook$acceptDocumentAndEditorsDelta",
-
-			"NotebookModelAddData::Fn",
-
-			"NotifyExtHost::Fn",
-
-			'"addedDocuments"',
-
-			"sky://notebook/opened",
-		]) {
-			expect(NotebookProvider, Token).toContain(Token);
-		}
-
-		for (const Token of [
-			"IsNativeExtensionHostRPC()",
-
-			"NativeExtensionHostOwnsNotebooks",
-
-			"ExtHostNotebookDocuments$acceptModelChanged",
-
-			"ExtHostNotebookEditors$acceptEditorPropertiesChanged",
-
-			"NotebookCellsChangeKind.Output",
-
-			"NotebookCellsChangeKind.OutputItem",
-
-			"outputItems",
-
-			"versionId: VersionID",
-
-			"NotebookOpenedHas",
-		]) {
-			expect(InstallNotebooksSource, Token).toContain(Token);
-		}
-
-		for (const Removed of [
-			"__CEL_NOTEBOOK_KERNELS__",
-
-			"BuildKernelObject",
-
-			"ApplyNotebookOutputEvents",
-
-			"BindKernelService",
-
-			"DispatchEffect",
-
-			"trySaveNotebook",
-		]) {
-			expect(InstallNotebooksSource, Removed).not.toContain(Removed);
-		}
-
-		for (const Live of [
-			"NotebookOpened",
-
-			"NotebookClosed",
-
-			"NotebookCellStatusBar",
-		]) {
-			expect(CommonSkyEvent, Live).toContain(Live);
-		}
-
-		for (const Removed of [
-			"NotebookEditorPropertiesChanged",
-
-			"NotebookDocumentChanged",
-
-			"NotebookKernelRegistered",
-
-			"NotebookKernelUpdated",
-
-			"NotebookKernelRemoved",
-
-			"NotebookKernelAffinity",
-		]) {
-			expect(CommonSkyEvent, Removed).not.toContain(Removed);
-		}
-	});
-
-	it("Cocoon normalizes notebook output buffers for kinds 8/9 and kind-1 cells", () => {
-		for (const Marker of [
-			"Copy.kind === 8",
-
-			"Copy.kind === 9",
-
-			"Copy.outputItems",
-
-			"NormalizeNotebookItem(Item)",
-		]) {
-			expect(ReverseNotebook, Marker).toContain(Marker);
-		}
-
-		for (const Marker of [
-			"Event.kind !== 1",
-
-			"await NormalizeNotebookItem(Item)",
-
-			'ProxyOf(State, "ExtHostNotebookDocuments").$acceptModelChanged(',
-		]) {
-			expect(ReverseNotebook, Marker).toContain(Marker);
-		}
 	});
 });

@@ -22,19 +22,19 @@
  * - `generated decoders, handle map and guards behave`: runtime checks of
  *   `SkyDiagnosticsAdapter`, `SkyBridgeHandleMap`,
  *   `DecodeBridgeEnvelope` and `DecodeSkyProviderHandle`.
- * - `installers consume generated adapters`: the migrated installers import the
- *   generated family module directly (never the compatibility barrel) and no
- *   longer carry the deleted hand-written plumbing, and the Maintain codegen
- *   registration names `SkyBridgeAdapters` and its split outputs.
- * - `split layout stays per family`: the barrel re-exports Shared, MethodRows
- *   and every family module; each installer imports only its family module so
- *   the method-row table and unrelated families are not evaluated.
+ * - `installers consume generated adapters`: generated family modules are
+ *   imported directly by the owner behavior tests; the Maintain codegen
+ *   registration names `SkyBridgeAdapters` and its split outputs. The
+ *   installer-side wiring/import behaviour is covered by the owner behavior
+ *   tests (CommandsBridge, EditorBridge, LanguageFeatures, TestingBridge,
+ *   TestingNativeYield, DebugNativeYield, TaskServiceBridge, NotificationRouting)
+ *   and the NativeExtensionHostRPC negative scan, not by source reads here.
  * - `MUST` fail on any violation; no silent skip.
  *
  * ## Limits
  *
- * - Static inspection plus generated-module runtime checks; does not execute
- *   the full workbench bridge.
+ * - Fixture/policy data reads plus generated-module runtime checks; does not
+ *   execute the full workbench bridge.
  */
 
 import fs from "node:fs";
@@ -44,6 +44,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { MainThreadMethodRows as ProtocolObjects } from "../../Cocoon/Source/Protocol/Generated/MainThreadProtocol.js";
+import ProviderImplementations from "../Source/Function/Sky/Bridge/InstallLanguageFeatures/Value/ProviderImplementations.js";
 import {
 	DecodeBridgeEnvelope,
 	DecodeSkyProviderHandle,
@@ -74,39 +75,6 @@ const LandRoot = path.resolve(SkyRoot, "..", "..");
 
 const Read = (...Parts: string[]): string =>
 	fs.readFileSync(path.join(LandRoot, ...Parts), "utf8");
-
-/** Concatenated source of the decomposed `InstallLanguageFeatures` leaves. */
-const ReadLanguageFeatures = (): string => {
-	const Directory = path.join(
-		LandRoot,
-
-		"Element",
-
-		"Sky",
-
-		"Source",
-
-		"Function",
-
-		"Sky",
-
-		"Bridge",
-
-		"InstallLanguageFeatures",
-	);
-
-	const ReadTree = (Current: string): string =>
-		fs
-			.readdirSync(Current, { withFileTypes: true })
-			.map((Entry) =>
-				Entry.isDirectory()
-					? ReadTree(path.join(Current, Entry.name))
-					: fs.readFileSync(path.join(Current, Entry.name), "utf8"),
-			)
-			.join("\n");
-
-	return ReadTree(Directory);
-};
 
 const Policy = JSON.parse(
 	Read(
@@ -335,29 +303,9 @@ describe("Sky bridge adapter generation", () => {
 			expect(Row!.Origin).toBe(ProtocolRow.Origin);
 		}
 
-		const ProviderTable = Read(
-			"Element",
-
-			"Sky",
-
-			"Source",
-
-			"Function",
-
-			"Sky",
-
-			"Bridge",
-
-			"InstallLanguageFeatures",
-
-			"Value",
-
-			"ProviderImplementations.ts",
+		const HandKeys = ProviderImplementations({} as any).map(
+			([Key]) => Key,
 		);
-
-		const HandKeys = [
-			...ProviderTable.matchAll(/^\t\["([A-Za-z]+)",/gm),
-		].map((Match) => Match[1]);
 
 		const HandRows = SkyLanguageFeaturesAdapter.ProviderRows.filter(
 			(Row) =>
@@ -522,253 +470,6 @@ describe("Sky bridge adapter generation", () => {
 		}
 	});
 
-	it("is wired into Maintain codegen and consumed by the migrated installers", () => {
-		expect(
-			Read(
-				"Element",
-
-				"Maintain",
-
-				"CodegenSkyBridgeAdapters",
-
-				"Source",
-
-				"Library.rs",
-			),
-		).toContain("pub mod SkyBridgeAdapters;");
-
-		expect(
-			Read(
-				"Element",
-
-				"Maintain",
-
-				"Configuration",
-
-				"Source",
-
-				"Codegen",
-
-				"Engine",
-
-				"Verb.rs",
-			),
-		).toContain('name = "SkyBridgeAdapters"');
-
-		expect(
-			Read(
-				"Element",
-
-				"Maintain",
-
-				"Configuration",
-
-				"Source",
-
-				"Codegen",
-
-				"Engine",
-
-				"Run.rs",
-			),
-		).toContain("Registry::Find_Codegen");
-
-		const GeneratorRegistry = Read(
-			"Element",
-
-			"Maintain",
-
-			"GeneratorRegistry",
-
-			"Source",
-
-			"Library.rs",
-		);
-
-		expect(GeneratorRegistry).toContain(
-			'ID:"Maintain.Codegen.SkyBridgeAdapters"',
-		);
-
-		const Registry = Read(
-			"Element",
-
-			"Maintain",
-
-			"Configuration",
-
-			"Source",
-
-			"Registry.rs",
-		);
-
-		expect(Registry).toContain("Run_SkyBridgeAdapters");
-
-		expect(Registry).toContain(
-			"::CodegenSkyBridgeAdapters::SkyBridgeAdapters::Fn(Root, DryRun)",
-		);
-
-		expect(
-			Read(
-				"Element",
-
-				"Maintain",
-
-				"Configuration",
-
-				"Source",
-
-				"Codegen",
-
-				"Engine",
-
-				"All",
-
-				"Operations.rs",
-			),
-		).toContain('("SkyBridgeAdapters", Verb::Enum::SkyBridgeAdapters)');
-
-		const Diagnostics = Read(
-			"Element",
-
-			"Sky",
-
-			"Source",
-
-			"Function",
-
-			"Sky",
-
-			"Bridge",
-
-			"InstallDiagnostics.ts",
-		);
-
-		expect(Diagnostics).toContain("DescriptorChannelsByPrefix");
-
-		expect(Diagnostics).toContain("SkyDiagnosticsAdapter.DecodeChanged");
-
-		expect(Diagnostics).toContain("SkyDiagnosticsAdapter.ShouldProject");
-
-		expect(Diagnostics).toContain(
-			"SkyDiagnosticsAdapter.NativeExtensionHostOwns()",
-		);
-
-		expect(Diagnostics).not.toContain("IsNativeExtensionHostRPC");
-
-		expect(Diagnostics).not.toContain("IsMountainTaskOwner");
-
-		expect(Diagnostics).not.toContain("SkyEvent");
-
-		const LanguageFeatures = ReadLanguageFeatures();
-
-		expect(LanguageFeatures).toContain(
-			"SkyLanguageFeaturesAdapter.ProviderRows",
-		);
-
-		expect(LanguageFeatures).toContain(
-			"SkyLanguageFeaturesAdapter.DecodeProviderHandle",
-		);
-
-		expect(LanguageFeatures).not.toContain("Value?._providerHandle");
-
-		const Migrated: Array<[string, string]> = [
-			[
-				"InstallProgressTerminalWorkSpace/Function/Provider/Refresh/RefreshTerminalProviders.ts",
-				"SkyTerminalAdapter.NativeExtensionHostOwns()",
-			],
-			["InstallDebug.ts", "SkyDebugAdapter.NativeExtensionHostOwns()"],
-			[
-				"InstallTaskService.ts",
-				"SkyTaskAdapter.NativeExtensionHostOwns()",
-			],
-			[
-				"InstallTests/Function/InstallTests.ts",
-				"SkyTestingAdapter.NativeExtensionHostOwns()",
-			],
-			[
-				"InstallWebView/Function/Panel/MaterializeWebViewPanel.ts",
-				"SkyWebViewAdapter.NativeExtensionHostOwns()",
-			],
-			[
-				"InstallCommands.ts",
-				"SkyCommandsAdapter.NativeExtensionHostOwns()",
-			],
-			[
-				"InstallSimpleRelays.ts",
-				"SkyDialogsAdapter.NativeExtensionHostOwns()",
-			],
-			[
-				"InstallTasksAndDecorations/Function/InstallTasksAndDecorations.ts",
-				"SkyDecorationsAdapter.NativeExtensionHostOwns()",
-			],
-			[
-				"InstallDiagnostics.ts",
-				"SkyDiagnosticsAdapter.NativeExtensionHostOwns()",
-			],
-			[
-				"InstallEditorAndOutput/Function/OpenDocument/HandleEditorOpenDocument.ts",
-				"SkyEditorAndOutputAdapter.NativeExtensionHostOwns()",
-			],
-			[
-				"InstallEditorOperations/Function/Decoration/HandleDecorationSetRanges.ts",
-				"SkyEditorOperationsAdapter.NativeExtensionHostOwns()",
-			],
-			[
-				"InstallUIRequests.ts",
-				"SkyMessagesAdapter.NativeExtensionHostOwns()",
-			],
-			["Notification.ts", "SkyMessagesAdapter.NativeExtensionHostOwns()"],
-		];
-
-		for (const [File, Generated] of Migrated) {
-			const Source = Read(
-				"Element",
-
-				"Sky",
-
-				"Source",
-
-				"Function",
-
-				"Sky",
-
-				"Bridge",
-
-				File,
-			);
-
-			expect(Source, File).toContain(Generated);
-
-			expect(Source, File).not.toContain("IsNativeExtensionHostRPC");
-
-			expect(Source, File).not.toContain(
-				"(globalThis as any).__LAND_EXTHOST_NATIVE_RPC__",
-			);
-
-			for (const Removed of [
-				"NativeDebugStockOwnsBreakpoints",
-
-				"NativeTaskStockOwnsExtHost",
-
-				"NativeTestStockOwnsExtHost",
-
-				"NativeWebviewStockOwnsExtHost",
-
-				"NativeExtensionHostOwnsCommandRegistry",
-			]) {
-				expect(Source, `${File} ${Removed}`).not.toContain(Removed);
-			}
-
-			expect(Source, File).not.toMatch(/const Native\w+\s*=\s*true;/);
-
-			expect(Source, File).not.toMatch(
-				/const Native\w+\s*=\s*IsNativeExtensionHostRPC\(\);/,
-			);
-
-			expect(Source, File).not.toContain("__CEL_NATIVE_MESSAGE_OWNER__");
-		}
-	});
-
 	it("keeps every generated ownership guard derived from explicit protocol fields", () => {
 		const Rows = Object.values(ProtocolObjects);
 
@@ -849,202 +550,6 @@ describe("Sky bridge adapter generation", () => {
 
 		expect(SkyBridgeAdaptersProvenance.MethodCount).toBe(
 			Object.keys(SkyBridgeMethodRows).length,
-		);
-	});
-
-	it("splits generated adapters per family behind the compatibility barrel", () => {
-		const Barrel = Read(
-			"Element",
-
-			"Sky",
-
-			"Source",
-
-			"Generated",
-
-			"Bridge",
-
-			"SkyBridgeAdapters.ts",
-		);
-
-		expect(Barrel).toContain(
-			'export * from "./SkyBridgeAdapters/Shared.js";',
-		);
-
-		expect(Barrel).toContain(
-			'export * from "./SkyBridgeAdapters/MethodRows.js";',
-		);
-
-		const Families = [
-			"Diagnostics",
-			"SCM",
-			"LanguageFeatures",
-			"Commands",
-			"Dialogs",
-			"Messages",
-			"Decorations",
-			"EditorAndOutput",
-			"EditorOperations",
-			"Debug",
-			"Testing",
-			"Task",
-			"Terminal",
-			"WebView",
-		];
-
-		for (const Family of Families) {
-			expect(Barrel, Family).toContain(
-				`export * from "./SkyBridgeAdapters/${Family}.js";`,
-			);
-
-			expect(
-				fs.existsSync(
-					path.join(
-						LandRoot,
-
-						"Element",
-
-						"Sky",
-
-						"Source",
-
-						"Generated",
-
-						"Bridge",
-
-						"SkyBridgeAdapters",
-
-						`${Family}.ts`,
-					),
-				),
-
-				Family,
-			).toBe(true);
-		}
-
-		const InstallerFamilies: Array<[string, string]> = [
-			["InstallCommands.ts", "Commands"],
-			["InstallDebug.ts", "Debug"],
-			["InstallDiagnostics.ts", "Diagnostics"],
-			[
-				"InstallEditorAndOutput/Function/OpenDocument/HandleEditorOpenDocument.ts",
-				"EditorAndOutput",
-			],
-			[
-				"InstallEditorOperations/Function/Decoration/HandleDecorationSetRanges.ts",
-				"EditorOperations",
-			],
-			["InstallInlineCompletions.ts", "LanguageFeatures"],
-			[
-				"InstallLanguageFeatures/Function/InstallLanguageFeatures.ts",
-				"LanguageFeatures",
-			],
-			[
-				"InstallProgressTerminalWorkSpace/Function/Provider/Refresh/RefreshTerminalProviders.ts",
-				"Terminal",
-			],
-			["InstallSimpleRelays.ts", "Dialogs"],
-			[
-				"InstallTasksAndDecorations/Function/InstallTasksAndDecorations.ts",
-				"Decorations",
-			],
-			["InstallTaskService.ts", "Task"],
-			["InstallTests/Function/InstallTests.ts", "Testing"],
-			[
-				"InstallWebView/Function/Panel/MaterializeWebViewPanel.ts",
-				"WebView",
-			],
-			["Notification.ts", "Messages"],
-		];
-
-		for (const [File, Family] of InstallerFamilies) {
-			const Source = Read(
-				"Element",
-
-				"Sky",
-
-				"Source",
-
-				"Function",
-
-				"Sky",
-
-				"Bridge",
-
-				File,
-			);
-
-			expect(Source, File).toContain(
-				`Generated/Bridge/SkyBridgeAdapters/${Family}.js`,
-			);
-
-			expect(Source, File).not.toContain(
-				'from "../../../Generated/Bridge/SkyBridgeAdapters.js"',
-			);
-		}
-
-		const UIRequests = Read(
-			"Element",
-
-			"Sky",
-
-			"Source",
-
-			"Function",
-
-			"Sky",
-
-			"Bridge",
-
-			"InstallUIRequests.ts",
-		);
-
-		expect(UIRequests).toContain(
-			"Generated/Bridge/SkyBridgeAdapters/Dialogs.js",
-		);
-
-		expect(UIRequests).toContain(
-			"Generated/Bridge/SkyBridgeAdapters/Messages.js",
-		);
-
-		const Generator = Read(
-			"Element",
-
-			"Maintain",
-
-			"CodegenSkyBridgeAdapters",
-
-			"Source",
-
-			"SkyBridgeAdapters.rs",
-		);
-
-		expect(Generator).toContain("SkyBridgeAdapters/Shared.ts");
-
-		expect(Generator).toContain("SkyBridgeAdapters/MethodRows.ts");
-
-		expect(Generator).toContain('format!("SkyBridgeAdapters/{Family}.ts")');
-
-		expect(Generator).toContain("Constants::Directory");
-
-		const Registry = Read(
-			"Element",
-
-			"Maintain",
-
-			"GeneratorRegistry",
-
-			"Source",
-
-			"Library.rs",
-		);
-
-		expect(Registry).toContain(
-			"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/EditorAndOutput.ts",
-		);
-
-		expect(Registry).toContain(
-			"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/Shared.ts",
 		);
 	});
 });

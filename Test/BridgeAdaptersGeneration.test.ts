@@ -664,7 +664,7 @@ describe("Sky bridge adapter generation", () => {
 
 		const Migrated: Array<[string, string]> = [
 			[
-				"InstallProgressTerminalWorkSpace.ts",
+				"InstallProgressTerminalWorkSpace/Function/Provider/Refresh/RefreshTerminalProviders.ts",
 				"SkyTerminalAdapter.NativeExtensionHostOwns()",
 			],
 			["InstallDebug.ts", "SkyDebugAdapter.NativeExtensionHostOwns()"],
@@ -672,9 +672,12 @@ describe("Sky bridge adapter generation", () => {
 				"InstallTaskService.ts",
 				"SkyTaskAdapter.NativeExtensionHostOwns()",
 			],
-			["InstallTests.ts", "SkyTestingAdapter.NativeExtensionHostOwns()"],
 			[
-				"InstallWebView.ts",
+				"InstallTests/Function/InstallTests.ts",
+				"SkyTestingAdapter.NativeExtensionHostOwns()",
+			],
+			[
+				"InstallWebView/Function/Panel/MaterializeWebViewPanel.ts",
 				"SkyWebViewAdapter.NativeExtensionHostOwns()",
 			],
 			[
@@ -686,7 +689,7 @@ describe("Sky bridge adapter generation", () => {
 				"SkyDialogsAdapter.NativeExtensionHostOwns()",
 			],
 			[
-				"InstallTasksAndDecorations.ts",
+				"InstallTasksAndDecorations/Function/InstallTasksAndDecorations.ts",
 				"SkyDecorationsAdapter.NativeExtensionHostOwns()",
 			],
 			[
@@ -921,12 +924,21 @@ describe("Sky bridge adapter generation", () => {
 				"InstallLanguageFeatures/Function/InstallLanguageFeatures.ts",
 				"LanguageFeatures",
 			],
-			["InstallProgressTerminalWorkSpace.ts", "Terminal"],
+			[
+				"InstallProgressTerminalWorkSpace/Function/Provider/Refresh/RefreshTerminalProviders.ts",
+				"Terminal",
+			],
 			["InstallSimpleRelays.ts", "Dialogs"],
-			["InstallTasksAndDecorations.ts", "Decorations"],
+			[
+				"InstallTasksAndDecorations/Function/InstallTasksAndDecorations.ts",
+				"Decorations",
+			],
 			["InstallTaskService.ts", "Task"],
-			["InstallTests.ts", "Testing"],
-			["InstallWebView.ts", "WebView"],
+			["InstallTests/Function/InstallTests.ts", "Testing"],
+			[
+				"InstallWebView/Function/Panel/MaterializeWebViewPanel.ts",
+				"WebView",
+			],
 			["Notification.ts", "Messages"],
 		];
 

@@ -6,19 +6,19 @@
  * ## Contract
  *
  * - `descriptor-driven bridge registry owns every sky:// channel`:
- *   `InstallSkyBridge.ts` derives fan-out channels from
+ *   the decomposed `InstallSkyBridge/` leaves derive fan-out channels from
  *   `SurfaceDescriptorBridge.UnclaimedSkyChannels()` (generated
  *   `SurfaceDescriptorRows`, no hand channel list), and derives DOM mirrors
  *   from `DescriptorDOMMirrorChannels()`; the direct tree-view/native handlers
  *   relay `cel:tree-view:refresh` and `cel:native:openExternal`.
- * - `Bridge registers one listener per channel`: `InstallSkyBridge.ts` carries the
+ * - `Bridge registers one listener per channel`: `InstallSkyBridge/` carries the
  *   `RegisteredChannels` dedupe guard, reports duplicates, and marks
  *   descriptor ownership through `DescriptorBridge.MarkRegistered`.
- * - `Tree-view drag/drop is wired on the Sky side`: `InstallSkyBridge.ts` attaches
+ * - `Tree-view drag/drop is wired on the Sky side`: `InstallSkyBridge/` attaches
  *   `dragAndDropController`, reads `hasHandleDrag`/`hasHandleDrop`/mime types
  *   from the create payload and calls `tree.handleDrag`, `tree.handleDrop` and
  *   `tree.releaseDragOperation`.
- * - `Output channel creation is live when the registry is exposed`: `InstallSkyBridge.ts`
+ * - `Output channel creation is live when the registry is exposed`: `InstallSkyBridge/`
  *   calls `OutputChannelRegistry.registerChannel` through `EnsureOutputChannel`.
  * - `Services.d.ts declares the workbench service bag`: the output registry,
  *   decorations, views, quick input, progress, editor, command, test
@@ -53,7 +53,18 @@ const BridgeRoot = path.join(
 	"Bridge",
 );
 
-const BridgeSource = fs.readFileSync(
+/** Concatenated source of the decomposed `InstallSkyBridge` leaves. */
+const ReadSkyBridge = (Directory: string): string =>
+	fs
+		.readdirSync(Directory, { withFileTypes: true })
+		.map((Entry) =>
+			Entry.isDirectory()
+				? ReadSkyBridge(path.join(Directory, Entry.name))
+				: fs.readFileSync(path.join(Directory, Entry.name), "utf8"),
+		)
+		.join("\n");
+
+const BridgeSource = ReadSkyBridge(
 	path.join(
 		SkyRoot,
 
@@ -67,10 +78,8 @@ const BridgeSource = fs.readFileSync(
 
 		"Function",
 
-		"InstallSkyBridge.ts",
+		"InstallSkyBridge",
 	),
-
-	"utf8",
 );
 
 const ServicesSource = fs.readFileSync(
@@ -121,7 +130,7 @@ describe("Sky bridge channel ownership and wiring", () => {
 
 		expect(BridgeSource).toContain("DescriptorBridge.MarkRegistered");
 
-		expect(BridgeSource).not.toContain("Channels: [");
+		expect(BridgeSource).not.toMatch(/Channels:\s*\[\s*["']/);
 
 		expect(BridgeSource).not.toContain("SkyEvent.ThemeChange");
 	});
@@ -174,7 +183,7 @@ describe("Sky bridge channel ownership and wiring", () => {
 
 		expect(BridgeSource).toContain("InstallerRuns");
 
-		expect(BridgeSource).toContain("WIRING_RETRY_DELAY_MS = 250");
+		expect(BridgeSource).toContain('ResolveOperationClass("Bridge.WiringRetry")');
 
 		expect(BridgeSource).toContain("MAX_WIRING_RETRIES = 40");
 

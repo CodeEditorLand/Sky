@@ -58,6 +58,28 @@ const LandRoot = path.resolve(Here, "../../..");
 const Read = (Relative: string): string =>
 	fs.readFileSync(path.join(LandRoot, Relative), "utf8");
 
+const ProgressTerminalWorkSpaceRoot = path.join(
+	LandRoot,
+	"Element",
+	"Sky",
+	"Source",
+	"Function",
+	"Sky",
+	"Bridge",
+	"InstallProgressTerminalWorkSpace",
+);
+
+/** Concatenated source of the decomposed `InstallProgressTerminalWorkSpace` leaves. */
+const ReadLeaves = (Directory: string): string =>
+	fs
+		.readdirSync(Directory, { withFileTypes: true })
+		.map((Entry) =>
+			Entry.isDirectory()
+				? ReadLeaves(path.join(Directory, Entry.name))
+				: fs.readFileSync(path.join(Directory, Entry.name), "utf8"),
+		)
+		.join("\n");
+
 const TerminalProvider = [
 	Read(
 		"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider.rs",
@@ -114,9 +136,7 @@ const LocalPTYCreateProcess = Read(
 	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/LocalPTY/LocalPTYCreateProcess.rs",
 );
 
-const SkyTerminalBridge = Read(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
-);
+const SkyTerminalBridge = ReadLeaves(ProgressTerminalWorkSpaceRoot);
 
 const NativeExtensionHostRPC = Read(
 	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Cocoon/NativeExtensionHostRPC.rs",
@@ -714,34 +734,46 @@ describe("terminal bridge cross-package contracts", () => {
 	});
 
 	it("guards terminal provider, profile and instance tracking under native RPC", () => {
-		for (const Function of [
-			"RefreshTerminalProviders",
+		for (const [Leaf, Function] of [
+			[
+				"Function/Provider/Refresh/RefreshTerminalProviders.ts",
 
-			"RegisterDefaultTerminalProfile",
+				"RefreshTerminalProviders",
+			],
 
-			"ScheduleTerminalProviderRefresh",
+			[
+				"Function/Provider/Profile/RegisterDefaultTerminalProfile.ts",
 
-			"WireActiveTerminalTracking",
+				"RegisterDefaultTerminalProfile",
+			],
 
-			"WireTerminalInstanceTracking",
-		]) {
-			const Start = SkyTerminalBridge.indexOf(`const ${Function} =`);
+			[
+				"Function/Provider/Refresh/ScheduleTerminalProviderRefresh.ts",
 
-			expect(Start, Function).toBeGreaterThan(-1);
+				"ScheduleTerminalProviderRefresh",
+			],
 
-			const End = SkyTerminalBridge.indexOf("\n\tconst ", Start + 1);
+			[
+				"Function/Terminal/Tracking/WireActiveTerminalTracking.ts",
 
-			const Body = SkyTerminalBridge.slice(
-				Start,
+				"WireActiveTerminalTracking",
+			],
 
-				End === -1 ? undefined : End,
-			);
+			[
+				"Function/Terminal/Tracking/WireTerminalInstanceTracking.ts",
 
+				"WireTerminalInstanceTracking",
+			],
+		] as Array<[string, string]>) {
 			expect(
-				Body.includes("SkyTerminalAdapter.NativeExtensionHostOwns()"),
+				fs.readFileSync(
+					path.join(ProgressTerminalWorkSpaceRoot, Leaf),
+
+					"utf8",
+				),
 
 				Function,
-			).toBe(true);
+			).toContain("SkyTerminalAdapter.NativeExtensionHostOwns()");
 		}
 
 		expect(SkyTerminalBridge).toContain("HostIDByProcessID");

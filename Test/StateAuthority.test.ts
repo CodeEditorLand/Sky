@@ -276,13 +276,17 @@ describe("state authority matrix", () => {
 	});
 
 	it("decorations and terminal mirrors are gated to stock ownership", () => {
-		expect(ReadBridge("InstallTasksAndDecorations.ts")).toContain(
-			"SkyDecorationsAdapter.NativeExtensionHostOwns()",
-		);
+		expect(
+			ReadBridge(
+				"InstallTasksAndDecorations/Function/InstallTasksAndDecorations.ts",
+			),
+		).toContain("SkyDecorationsAdapter.NativeExtensionHostOwns()");
 
-		expect(ReadBridge("InstallProgressTerminalWorkSpace.ts")).toContain(
-			"SkyTerminalAdapter.NativeExtensionHostOwns()",
-		);
+		expect(
+			ReadBridge(
+				"InstallProgressTerminalWorkSpace/Function/Provider/Refresh/RefreshTerminalProviders.ts",
+			),
+		).toContain("SkyTerminalAdapter.NativeExtensionHostOwns()");
 
 		expect(
 			Domain("decorations.providers").Projections[0].Gate,

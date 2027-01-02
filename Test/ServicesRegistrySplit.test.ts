@@ -88,25 +88,41 @@ describe("Services registry split layout", () => {
 	});
 
 	it("imports only the compact registry from startup entries", () => {
-		const Installer = Read(
-			"Element",
+		const ReadSkyBridge = (Directory: string): string =>
+			fs
+				.readdirSync(Directory, { withFileTypes: true })
+				.map((Entry) => {
+					const Full = path.join(Directory, Entry.name);
 
-			"Sky",
+					return Entry.isDirectory()
+						? ReadSkyBridge(Full)
+						: fs.readFileSync(Full, "utf8");
+				})
+				.join("\n");
 
-			"Source",
+		const Installer = ReadSkyBridge(
+			path.join(
+				LandRoot,
 
-			"Function",
+				"Element",
 
-			"Sky",
+				"Sky",
 
-			"Bridge",
+				"Source",
 
-			"Function",
+				"Function",
 
-			"InstallSkyBridge.ts",
+				"Sky",
+
+				"Bridge",
+
+				"Function",
+
+				"InstallSkyBridge",
+			),
 		);
 
-		expect(Installer).toContain('from "../Services.Registry.js"');
+		expect(Installer).toContain('from "../../../Services.Registry.js"');
 
 		expect(Installer).not.toContain("Services.Table.js");
 

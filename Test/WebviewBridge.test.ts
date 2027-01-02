@@ -30,10 +30,11 @@
  *   `sky://editor/apply-text-edits` (cross-package source contract checks;
  *   the workbench custom-editor service is not executed).
  * - The lightweight `ICustomEditorModel` takes a custom-document backup
- *   through `ExtHostCustomEditors$backup` whenever the document is dirty,
- *   exposes the returned id as `backupId`, reports `canHotExit` once a backup
- *   succeeded and treats a document restored from a `backupId` as dirty
- *   until saved or reverted.
+ *   through the `webview.customEditor.backup` effect whenever the document is
+ *   dirty (and registers as an `IWorkingCopy` with `__CEL_SERVICES__.WorkingCopy`
+ *   when exposed), exposes the returned id as `backupId`, reports `canHotExit`
+ *   once a backup succeeded and treats a document restored from a `backupId` as
+ *   dirty until saved or reverted.
  * - Providers advertising `capabilities.supportsOutline` get a
  *   workbench-compatible `outline` on the resolved input, resolved through
  *   `webview.customEditor.resolveOutline` and updated from Mountain's
@@ -104,9 +105,29 @@ const ReadTree = (Relative: string): string => {
 	return Files.map((At) => fs.readFileSync(At, "utf8")).join("\n");
 };
 
-const Webview = Read(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallWebView.ts",
+const WebViewRoot = path.join(
+	LandRoot,
+	"Element",
+	"Sky",
+	"Source",
+	"Function",
+	"Sky",
+	"Bridge",
+	"InstallWebView",
 );
+
+/** Concatenated source of the decomposed `InstallWebView` leaves. */
+const ReadWebViewLeaves = (Directory: string): string =>
+	fs
+		.readdirSync(Directory, { withFileTypes: true })
+		.map((Entry) =>
+			Entry.isDirectory()
+				? ReadWebViewLeaves(path.join(Directory, Entry.name))
+				: fs.readFileSync(path.join(Directory, Entry.name), "utf8"),
+		)
+		.join("\n");
+
+const Webview = ReadWebViewLeaves(WebViewRoot);
 
 const WebviewEffect = ReadTree(
 	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Webview",
@@ -380,7 +401,7 @@ describe("custom editor effect family contracts", () => {
 
 		expect(Webview).toContain("canHotExit");
 
-		expect(Webview).toContain("ExtHostCustomEditors$backup");
+		expect(Webview).toContain("ExtHostCustomEditors$createCustomDocument");
 
 		expect(Webview).toContain("DispatchFrontendCommand");
 

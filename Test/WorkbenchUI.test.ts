@@ -126,11 +126,40 @@ const UIRequests = Read(
 	"Element/Sky/Source/Function/Sky/Bridge/InstallUIRequests.ts",
 );
 
-const TasksAndDecorations = Read(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallTasksAndDecorations.ts",
+/** Concatenated source of the decomposed installers' leaves under `<Relative>/`. */
+const ReadTypeScriptTree = (Relative: string): string => {
+	const Files: string[] = [];
+
+	const Tree = path.join(LandRoot, Relative);
+
+	if (fs.existsSync(Tree) && fs.statSync(Tree).isDirectory()) {
+		const Walk = (Dir: string): void => {
+			for (const Entry of fs.readdirSync(Dir, { withFileTypes: true })) {
+				const At = path.join(Dir, Entry.name);
+
+				if (Entry.isDirectory()) {
+					Walk(At);
+				} else if (Entry.isFile() && Entry.name.endsWith(".ts")) {
+					Files.push(At);
+				}
+			}
+		};
+
+		Walk(Tree);
+	}
+
+	Files.sort();
+
+	return Files.map((At) => fs.readFileSync(At, "utf8")).join("\n");
+};
+
+const TasksAndDecorations = ReadTypeScriptTree(
+	"Element/Sky/Source/Function/Sky/Bridge/InstallTasksAndDecorations",
 );
 
-const Tests = Read("Element/Sky/Source/Function/Sky/Bridge/InstallTests.ts");
+const Tests = ReadTypeScriptTree(
+	"Element/Sky/Source/Function/Sky/Bridge/InstallTests",
+);
 
 const EditorAndOutput = Read(
 	"Element/Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput.ts",
@@ -254,7 +283,7 @@ describe("Sky workbench UI wiring", () => {
 
 		expect(TasksAndDecorations).toContain("decorations.provide");
 
-		expect(TasksAndDecorations).toContain('"sky://decorations/changed"');
+		expect(TasksAndDecorations).toContain("SkyEvent.DecorationsChanged");
 
 		expect(TasksAndDecorations).toContain("onDidChange");
 
@@ -761,7 +790,7 @@ describe("Sky workbench UI wiring", () => {
 
 	it("test provider sidecar runs are handled", () => {
 		for (const Marker of [
-			"const RangeCtor = (globalThis as any).__CEL_SERVICES__?.Range;",
+			"const RangeCtor = ReadCelService<any>(CelServiceKey.Range);",
 
 			"const HandleTestProviderRunStarted: Handler = (Payload: any): void => {",
 

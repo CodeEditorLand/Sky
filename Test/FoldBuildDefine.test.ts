@@ -48,9 +48,9 @@ const Collect = (Directory: string, Out: string[] = []): string[] => {
 };
 
 const Readers: ReadonlyArray<readonly [string, string]> = [
-	["Function/Sky/Bridge/Function/InstallSkyBridge.ts", "Disable"],
+	["Function/Sky/Bridge/Function/InstallSkyBridge/Function/ResolveLandDisabled.ts", "Disable"],
 
-	["Function/Sky/Bridge/Function/InstallSkyBridge.ts", "PROD"],
+	["Function/Sky/Bridge/Function/InstallSkyBridge/Function/Diagnostics/InstallCelDispatchTracking.ts", "PROD"],
 
 	["Workbench/Bundled/Electron/Entry.ts", "Disable"],
 

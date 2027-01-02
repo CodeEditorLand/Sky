@@ -58,6 +58,17 @@ const BridgeRoot = path.join(
 const Read = (Relative: string): string =>
 	fs.readFileSync(path.join(BridgeRoot, Relative), "utf8");
 
+/** Concatenated source of the decomposed `InstallSkyBridge` leaves. */
+const ReadSkyBridge = (Directory: string): string =>
+	fs
+		.readdirSync(Directory, { withFileTypes: true })
+		.map((Entry) =>
+			Entry.isDirectory()
+				? ReadSkyBridge(path.join(Directory, Entry.name))
+				: fs.readFileSync(path.join(Directory, Entry.name), "utf8"),
+		)
+		.join("\n");
+
 const Global = globalThis as unknown as {
 	__LAND_EXTHOST_NATIVE_RPC__?: unknown;
 };
@@ -145,8 +156,6 @@ describe("native extension-host RPC accessor", () => {
 
 			"InstallSimpleRelays.ts",
 
-			"InstallTasksAndDecorations.ts",
-
 			"InstallDiagnostics.ts",
 
 			"InstallEditorAndOutput.ts",
@@ -155,13 +164,8 @@ describe("native extension-host RPC accessor", () => {
 
 			"InstallDebug.ts",
 
-			"InstallTests.ts",
-
 			"InstallTaskService.ts",
 
-			"InstallProgressTerminalWorkSpace.ts",
-
-			"InstallWebView.ts",
 		]) {
 			const Source = Read(Relative);
 
@@ -171,6 +175,44 @@ describe("native extension-host RPC accessor", () => {
 				"(globalThis as any).__LAND_EXTHOST_NATIVE_RPC__",
 			);
 		}
+
+		const ProgressTerminalWorkSpace = ReadSkyBridge(
+			path.join(BridgeRoot, "InstallProgressTerminalWorkSpace"),
+		);
+
+		expect(ProgressTerminalWorkSpace).not.toContain(
+			"IsNativeExtensionHostRPC",
+		);
+
+		expect(ProgressTerminalWorkSpace).not.toContain(
+			"(globalThis as any).__LAND_EXTHOST_NATIVE_RPC__",
+		);
+
+		const WebView = ReadSkyBridge(path.join(BridgeRoot, "InstallWebView"));
+
+		expect(WebView).not.toContain("IsNativeExtensionHostRPC");
+
+		expect(WebView).not.toContain(
+			"(globalThis as any).__LAND_EXTHOST_NATIVE_RPC__",
+		);
+
+		const TestingBridge = ReadSkyBridge(path.join(BridgeRoot, "InstallTests"));
+
+		expect(TestingBridge).not.toContain("IsNativeExtensionHostRPC");
+
+		expect(TestingBridge).not.toContain(
+			"(globalThis as any).__LAND_EXTHOST_NATIVE_RPC__",
+		);
+
+		const TasksAndDecorations = ReadSkyBridge(
+			path.join(BridgeRoot, "InstallTasksAndDecorations"),
+		);
+
+		expect(TasksAndDecorations).not.toContain("IsNativeExtensionHostRPC");
+
+		expect(TasksAndDecorations).not.toContain(
+			"(globalThis as any).__LAND_EXTHOST_NATIVE_RPC__",
+		);
 
 		expect(Read("NativeExtensionHostRPC.ts")).toContain(
 			'typeof __LAND_EXTHOST_NATIVE_RPC__ !== "undefined"',
@@ -236,18 +278,20 @@ describe("native extension-host RPC accessor", () => {
 			);
 		}
 
-		const Bridge = Read("Function/InstallSkyBridge.ts");
+		const Bridge = ReadSkyBridge(
+			path.join(BridgeRoot, "Function", "InstallSkyBridge"),
+		);
 
 		expect(Bridge).not.toContain("IsNativeExtensionHostRPC");
 
 		expect(Bridge).not.toContain("if (!IsNativeExtensionHostRPC())");
 
 		expect(Bridge).toContain(
-			'await import("../InstallInlineCompletions.js")',
+			'await import("../../../../InstallInlineCompletions.js")',
 		);
 
 		expect(Bridge).toContain(
-			'await import("../InstallLanguageFeatures.js")',
+			'await import("../../../../InstallLanguageFeatures.js")',
 		);
 
 		const LanguageFeatures = Read(
@@ -311,7 +355,7 @@ describe("native extension-host RPC accessor", () => {
 	});
 
 	it("yields testing callbacks, cancel, profile, task bootstrap and debug focus to stock under native RPC", () => {
-		const Testing = Read("InstallTests.ts");
+		const Testing = ReadSkyBridge(path.join(BridgeRoot, "InstallTests"));
 
 		expect(
 			Testing.split("SkyTestingAdapter.NativeExtensionHostOwns()")

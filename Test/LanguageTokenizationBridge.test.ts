@@ -15,7 +15,8 @@
  *   missing delegate or a thrown upstream call resolves `{ Error: <message> }`
  *   so Mountain answers an error frame instead of waiting for the timeout.
  * - A payload without a `RequestIdentifier` is ignored (no resolve call).
- * - `InstallSkyBridge.ts` wires the installer through `RunInstaller`.
+ * - `InstallSkyBridge/Function/Installers/InstallerThunk.ts` wires the installer
+ *   through its generated ownership row (run by `RunGeneratedInstallers.ts`).
  * - `MUST` fail on any lost result, wrong argument or unanswered request.
  *
  * ## Limits
@@ -320,7 +321,7 @@ describe("language tokenization bridge", () => {
 		const BridgeSource = readFileSync(
 			fileURLToPath(
 				new URL(
-					"../Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
+					"../Source/Function/Sky/Bridge/Function/InstallSkyBridge/Function/Installers/InstallerThunk.ts",
 
 					import.meta.url,
 				),
@@ -330,11 +331,11 @@ describe("language tokenization bridge", () => {
 		);
 
 		expect(BridgeSource).toContain(
-			'RunInstaller("InstallLanguageTokenization"',
+			'case "InstallLanguageTokenization":',
 		);
 
-		expect(BridgeSource).toContain("../InstallLanguageTokenization.js");
+		expect(BridgeSource).toContain("InstallLanguageTokenization.js");
 
-		expect(BridgeSource).toContain("ResolveUIRequest,");
+		expect(BridgeSource).toContain("ResolveUIRequest");
 	});
 });

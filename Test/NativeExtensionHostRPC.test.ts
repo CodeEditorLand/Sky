@@ -251,27 +251,27 @@ describe("native extension-host RPC accessor", () => {
 
 		expect(Commands).toContain("SerializeCommandResult(ID, Result)");
 
-		const RestRenderer = fs.readFileSync(
-			path.join(
-				SkyRoot,
+		const RestPolyfill = path.join(
+			SkyRoot,
 
-				"..",
+			"..",
 
-				"Rest",
+			"Rest",
 
-				"Configuration",
+			"Configuration",
 
-				"Source",
+			"Source",
 
-				"Rewrite",
+			"Rewrite",
 
-				"Polyfill",
-
-				"IPCRenderer.ts",
-			),
-
-			"utf8",
+			"Polyfill",
 		);
+
+		const RestRenderer = [
+			fs.readFileSync(path.join(RestPolyfill, "IPCRenderer.ts"), "utf8"),
+
+			ReadSkyBridge(path.join(RestPolyfill, "IPCRenderer")),
+		].join("\n");
 
 		// Rest's listener must leave reply-bearing payloads to Sky and must
 		// never resolve Mountain's pending request with a hard-coded null.

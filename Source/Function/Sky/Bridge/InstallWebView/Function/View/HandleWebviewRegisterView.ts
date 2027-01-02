@@ -4,29 +4,25 @@
  * @module Bridge/InstallWebView/Function/View/HandleWebviewRegisterView
  */
 
-import { SkyWebViewAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/WebView.js";
-
-import RecordDiagnostic, { DiagnosticEvent } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
-
 import { GlobalProviderRegistrationBroker } from "@codeeditorland/common/Generated/ProviderRegistration/ProviderRegistration.js";
-
+import {
+	ScheduleTimeout,
+	SystemClock,
+	type Timer,
+} from "@codeeditorland/common/Target/Function/Clock.js";
 import { MintRequestID } from "@codeeditorland/common/Target/Function/Identity.js";
-
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
+import { SkyWebViewAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/WebView.js";
 import { HostInvoke } from "../../../../../Polyfill/Host.js";
-
-import { ScheduleTimeout, SystemClock, type Timer } from "@codeeditorland/common/Target/Function/Clock.js";
-
 import { Relay } from "../../../Relay.js";
-
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import type WebViewRuntime from "../../Type/WebViewRuntime.js";
-
-import EncodeWebviewReceivedMessage from "../Codec/EncodeWebviewReceivedMessage.js";
-
 import NotifyForPanel from "../Bridge/NotifyForPanel.js";
+import EncodeWebviewReceivedMessage from "../Codec/EncodeWebviewReceivedMessage.js";
 
 export default (Runtime: WebViewRuntime, Payload: any): void => {
 	const Args = Array.isArray(Payload?.args) ? Payload.args : [];
@@ -124,7 +120,9 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 	try {
 		const Services: any = ReadCelService();
 
-		if (!ReadCelService<any>(CelServiceKey.WebviewViews, Services)?.register) {
+		if (
+			!ReadCelService<any>(CelServiceKey.WebviewViews, Services)?.register
+		) {
 			RecordDiagnostic(
 				DiagnosticEvent.BridgeServiceCallFailed,
 
@@ -229,22 +227,16 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 						// downstream applies the html to this parked view.
 						try {
 							(
-								((
-									globalThis as any
-								).__CEL_WEBVIEW_VIEWS__ ??=
+								((globalThis as any).__CEL_WEBVIEW_VIEWS__ ??=
 									new Map()) satisfies Map<string, any>
 							).set(ViewID, WebviewView);
 
 							// Also register by handle so the set-html listener
 							// can fall back to a handle lookup for payloads that
 							// don't carry viewId (panel-mode webviews).
-							const HandleRegistry: Map<
-								string | number,
-								any
-							> = ((
+							const HandleRegistry: Map<string | number, any> = ((
 								globalThis as any
-							).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ ??=
-								new Map());
+							).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ ??= new Map());
 
 							if (ViewHandle != null && ViewHandle !== "") {
 								HandleRegistry.set(ViewHandle, WebviewView);
@@ -322,9 +314,7 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 								? Webview.onMessage.bind(Webview)
 								: typeof Webview?.onDidReceiveMessage ===
 									  "function"
-									? Webview.onDidReceiveMessage.bind(
-											Webview,
-										)
+									? Webview.onDidReceiveMessage.bind(Webview)
 									: undefined)?.((Message: unknown) => {
 								const Encoded =
 									EncodeWebviewReceivedMessage(Message);
@@ -423,27 +413,26 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 									}).catch(() => null),
 
 									new Promise<void>((TimeoutResolve) => {
-										ResolveViewTimeout =
-											ScheduleTimeout(
-												SystemClock,
+										ResolveViewTimeout = ScheduleTimeout(
+											SystemClock,
 
-												() => {
-													RecordDiagnostic(
-														DiagnosticEvent.BridgeServiceCallFailed,
+											() => {
+												RecordDiagnostic(
+													DiagnosticEvent.BridgeServiceCallFailed,
 
-														`resolveView timeout viewId=${ViewID} handle=${String(ViewHandle)} - resolving anyway; set-html will repaint`,
+													`resolveView timeout viewId=${ViewID} handle=${String(ViewHandle)} - resolving anyway; set-html will repaint`,
 
-														{
-															Source: "InstallWebView.ts:1742",
-															Tag: "webview-bridge",
-														},
-													);
+													{
+														Source: "InstallWebView.ts:1742",
+														Tag: "webview-bridge",
+													},
+												);
 
-													TimeoutResolve();
-												},
+												TimeoutResolve();
+											},
 
-												10_000,
-											);
+											10_000,
+										);
 									}),
 								]);
 
@@ -473,8 +462,12 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 		// visible so we don't force-open every collapsed sidebar.
 		try {
 			if (
-				ReadCelService<any>(CelServiceKey.Views, Services)?.isViewVisible?.(ViewID) &&
-				typeof ReadCelService<any>(CelServiceKey.Views, Services)?.openView === "function"
+				ReadCelService<any>(
+					CelServiceKey.Views,
+					Services,
+				)?.isViewVisible?.(ViewID) &&
+				typeof ReadCelService<any>(CelServiceKey.Views, Services)
+					?.openView === "function"
 			) {
 				Services.Views.openView(ViewID, false)?.catch?.(() => null);
 			}
@@ -500,8 +493,7 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 						? Resolvers.has(ViewID)
 						: undefined;
 
-				const AwaitingRevival =
-					Services.WebviewViews?._awaitingRevival;
+				const AwaitingRevival = Services.WebviewViews?._awaitingRevival;
 
 				const HasPending =
 					typeof AwaitingRevival?.has === "function"

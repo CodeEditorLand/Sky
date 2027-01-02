@@ -5,7 +5,6 @@
  */
 
 import type InstallEditorOperationsDependencies from "../Type/InstallEditorOperationsDependencies.js";
-
 import AttachCodeEditorEvents from "./ActiveEditor/AttachCodeEditorEvents.js";
 import RegisterEditorApplyTextEdits from "./ApplyTextEdits/RegisterEditorApplyTextEdits.js";
 import CreateEditorOperationsRuntime from "./CreateEditorOperationsRuntime.js";
@@ -19,11 +18,11 @@ import InstallInsetRepaint from "./Inset/InstallInsetRepaint.js";
 import RegisterInsetHandlers from "./Inset/RegisterInsetHandlers.js";
 import RelayInsetFromWebview from "./Inset/RelayInsetFromWebview.js";
 import AttachModelContent from "./ModelContent/AttachModelContent.js";
-import RegisterEditorRevealRange from "./RevealRange/RegisterEditorRevealRange.js";
 import RetryWorkbenchWiring from "./Retry/RetryWorkbenchWiring.js";
+import RegisterEditorRevealRange from "./RevealRange/RegisterEditorRevealRange.js";
 import AttachSaveEvents from "./Save/AttachSaveEvents.js";
-import AttachTabEvents from "./Tabs/AttachTabEvents.js";
 import RegisterTabCloseHandlers from "./TabClose/RegisterTabCloseHandlers.js";
+import AttachTabEvents from "./Tabs/AttachTabEvents.js";
 import AttachVisibleEditorsEvents from "./VisibleEditors/AttachVisibleEditorsEvents.js";
 
 /** Installs the editor operations handlers and workbench event subscriptions. */

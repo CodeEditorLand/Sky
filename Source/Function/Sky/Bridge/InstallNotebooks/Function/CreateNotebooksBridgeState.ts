@@ -11,17 +11,17 @@ import type NotebooksBridgeState from "../Type/NotebooksBridgeState.js";
 export default (): NotebooksBridgeState => ({
 	BoundEditors: new WeakSet<object>(),
 
-	OpenedNotebooks: new Map<string, { uri: unknown; viewType: string }>(),
-
 	BoundNotebookModels: new WeakMap<object, NotebookModelBinding>(),
 
 	NotebookModelBindings: new Map<string, NotebookModelBinding>(),
 
 	NotebookModelEventsHooked: false,
 
+	NotebookModelOpenedHooked: false,
+
 	NotebookModelResolverHooked: false,
 
 	NotebookModelServicesReadyHooked: false,
 
-	NotebookModelOpenedHooked: false,
+	OpenedNotebooks: new Map<string, { uri: unknown; viewType: string }>(),
 });

@@ -9,4 +9,5 @@ import type SkyBridgeInstallSession from "../../Type/SkyBridgeInstallSession.js"
 /** Summarises the failed channels and installers for replay diagnostics. */
 const IncompleteSummary = (Session: SkyBridgeInstallSession): string =>
 	`channels: ${Session.FailedChannels.join(", ") || "none"}; installers: ${Session.FailedInstallers.join(", ") || "none"}`;
+
 export default IncompleteSummary;

@@ -4,15 +4,11 @@
  * @module Bridge/InstallWebView/Function/Lifecycle/HandleWebviewReveal
  */
 
-import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import { Relay } from "../../../Relay.js";
-
+import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
 import type WebViewRuntime from "../../Type/WebViewRuntime.js";
-
-import RetryPendingWebViewCreate from "../Panel/RetryPendingWebViewCreate.js";
-
 import ResolveShowGroup from "../Panel/ResolveShowGroup.js";
+import RetryPendingWebViewCreate from "../Panel/RetryPendingWebViewCreate.js";
 
 export default (Runtime: WebViewRuntime, Payload: any): void => {
 	Relay("cel:webview:reveal", Payload);
@@ -45,8 +41,10 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 				// workbench's own webview service (falling back to the
 				// editor service when the service is unavailable).
 				if (
-					typeof ReadCelService<any>(CelServiceKey.WebviewPanels, Services)?.revealWebview ===
-					"function"
+					typeof ReadCelService<any>(
+						CelServiceKey.WebviewPanels,
+						Services,
+					)?.revealWebview === "function"
 				) {
 					Services.WebviewPanels.revealWebview(
 						Entry.input,
@@ -56,7 +54,8 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 						PreserveFocus,
 					);
 				} else if (
-					typeof ReadCelService<any>(CelServiceKey.Editor, Services)?.openEditor === "function"
+					typeof ReadCelService<any>(CelServiceKey.Editor, Services)
+						?.openEditor === "function"
 				) {
 					void Services.Editor.openEditor(
 						Entry.input,

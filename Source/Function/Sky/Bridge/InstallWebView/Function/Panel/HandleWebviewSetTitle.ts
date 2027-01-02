@@ -9,8 +9,7 @@ import { Relay } from "../../../Relay.js";
 export default (Payload: any): void => {
 	Relay("cel:webview:setTitle", Payload);
 
-	const Handle: string | number =
-		Payload?.handle ?? Payload?.viewId ?? "";
+	const Handle: string | number = Payload?.handle ?? Payload?.viewId ?? "";
 
 	const Title: string = String(Payload?.title ?? Payload?.value ?? "");
 

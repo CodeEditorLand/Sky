@@ -4,10 +4,11 @@
  * @module Bridge/InstallEditorOperations/Function/RevealRange/HandleEditorRevealRange
  */
 
-import RecordDiagnostic, { DiagnosticEvent } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
 
 // ---- editor.revealRange - scroll Monaco to a range ----
@@ -20,10 +21,12 @@ import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js"
 // 3=NearTop, 4=NearTopIfOutsideViewport
 export default (Runtime: EditorOperationsRuntime, Payload: any): void => {
 	const { GetServices } = Runtime.Dependencies;
+
 	const Services = GetServices();
 
 	const CodeEditorService = ReadCelService<any>(
 		CelServiceKey.CodeEditorService,
+
 		Services,
 	);
 
@@ -57,9 +60,11 @@ export default (Runtime: EditorOperationsRuntime, Payload: any): void => {
 			// is converted by adding 1.
 			const MonacoRange = {
 				endColumn: R?.endColumn ?? (R?.end?.character ?? 0) + 1,
+
 				endLineNumber: R?.endLineNumber ?? (R?.end?.line ?? 0) + 1,
-				startColumn:
-					R?.startColumn ?? (R?.start?.character ?? 0) + 1,
+
+				startColumn: R?.startColumn ?? (R?.start?.character ?? 0) + 1,
+
 				startLineNumber:
 					R?.startLineNumber ?? (R?.start?.line ?? 0) + 1,
 			};

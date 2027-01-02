@@ -5,7 +5,6 @@
  */
 
 import Global from "../Value/Global.js";
-
 import OriginalNativeRPC from "../Value/OriginalNativeRPC.js";
 
 /** Restore the native-RPC global to the value captured at module load. */

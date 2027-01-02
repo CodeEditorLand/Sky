@@ -7,5 +7,7 @@
 import type ProgressTerminalWorkSpaceRuntime from "../../Type/ProgressTerminalWorkSpaceRuntime.js";
 
 /** Returns the nonce Mountain injected for terminal `ID`, when known. */
-export default (Runtime: ProgressTerminalWorkSpaceRuntime, ID: number): string =>
-	Runtime.ShellIntegrationNonces.get(ID) ?? "";
+export default (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	ID: number,
+): string => Runtime.ShellIntegrationNonces.get(ID) ?? "";

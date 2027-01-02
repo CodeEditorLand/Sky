@@ -5,9 +5,7 @@
  */
 
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import CloseInsetForEditor from "./CloseInsetForEditor.js";
 
 /**
@@ -23,11 +21,13 @@ export default (Runtime: EditorOperationsRuntime): void => {
 
 		const EditorService = ReadCelService<any>(
 			CelServiceKey.Editor,
+
 			Services,
 		);
 
 		const EditorGroupsService = ReadCelService<any>(
 			CelServiceKey.EditorGroups,
+
 			Services,
 		);
 
@@ -37,7 +37,9 @@ export default (Runtime: EditorOperationsRuntime): void => {
 		) {
 			Runtime.InsetEditorCloseAttached = true;
 
-			EditorService.onDidCloseEditor((Closed: any) => CloseInsetForEditor(Runtime, Closed));
+			EditorService.onDidCloseEditor((Closed: any) =>
+				CloseInsetForEditor(Runtime, Closed),
+			);
 		}
 
 		if (
@@ -46,7 +48,9 @@ export default (Runtime: EditorOperationsRuntime): void => {
 		) {
 			Runtime.InsetGroupCloseAttached = true;
 
-			EditorGroupsService.onDidCloseEditor((Closed: any) => CloseInsetForEditor(Runtime, Closed));
+			EditorGroupsService.onDidCloseEditor((Closed: any) =>
+				CloseInsetForEditor(Runtime, Closed),
+			);
 		}
 	} catch {
 		/* editor close events unavailable */

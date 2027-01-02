@@ -11,17 +11,13 @@ import ResolveEditResource from "./ResolveEditResource.js";
 export default (URI: any, ModelService: any, Entry: any): any | null => {
 	const Options = NormalizeFileOptions(Entry.options);
 
-	const DeclaredType =
-		typeof Entry.type === "string" ? Entry.type : "";
+	const DeclaredType = typeof Entry.type === "string" ? Entry.type : "";
 
 	let OldRaw: any;
 
 	let NewRaw: any;
 
-	if (
-		Entry.oldResource !== undefined ||
-		Entry.newResource !== undefined
-	) {
+	if (Entry.oldResource !== undefined || Entry.newResource !== undefined) {
 		OldRaw = Entry.oldResource;
 
 		NewRaw = Entry.newResource;
@@ -68,8 +64,7 @@ export default (URI: any, ModelService: any, Entry: any): any | null => {
 
 	if (!FlatEdit.oldResource && !FlatEdit.newResource) return null;
 
-	if (Entry.metadata !== undefined)
-		FlatEdit.metadata = Entry.metadata;
+	if (Entry.metadata !== undefined) FlatEdit.metadata = Entry.metadata;
 
 	return FlatEdit;
 };

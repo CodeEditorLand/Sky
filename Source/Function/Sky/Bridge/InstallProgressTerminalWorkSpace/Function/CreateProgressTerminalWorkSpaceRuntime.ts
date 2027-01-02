@@ -5,66 +5,65 @@
  */
 
 import type InstallProgressTerminalWorkSpaceDependencies from "../Type/InstallProgressTerminalWorkSpaceDependencies.js";
-
 import type ProgressTerminalWorkSpaceRuntime from "../Type/ProgressTerminalWorkSpaceRuntime.js";
 
 /** Creates the per-install runtime state and dependency ports shared by the progress, terminal and workspace leaves. */
 export default (
 	Dependencies: InstallProgressTerminalWorkSpaceDependencies,
 ): ProgressTerminalWorkSpaceRuntime => ({
-	Dependencies,
-
-	CancellableProgress: new Map(),
-
-	ExtensionTerminalIDs: new Set(),
-
-	ShellIntegrationNonces: new Map(),
-
-	ExtensionPTYIDs: new Set(),
-
-	ClosingTerminals: new Set(),
+	ActiveExecutions: new Set(),
 
 	BridgeCreatedInstances: new WeakSet(),
 
-	HostInstances: new Map(),
+	CancellableProgress: new Map(),
+
+	ClosingTerminals: new Set(),
+
+	Dependencies,
+
+	EarlyOutput: new Map(),
+
+	ExtensionPTYIDs: new Set(),
+
+	ExtensionTerminalIDs: new Set(),
+
+	HostIDByExtHostTerminalID: new Map(),
 
 	HostIDByInstanceID: new Map(),
 
 	HostIDByProcessID: new Map(),
 
-	HostIDByExtHostTerminalID: new Map(),
+	HostInstances: new Map(),
 
-	PendingOutput: new Map(),
+	InflightExecution: new Map(),
 
-	EarlyOutput: new Map(),
+	IntegrationActivated: new Set(),
 
-	PendingOutputRetries: new Map(),
+	InteractedTerminals: new Set(),
 
 	PendingCWDResolvers: new Map(),
 
 	PendingInitialCWDResolvers: new Map(),
 
-	PendingShellEnvTrusted: new Map(),
+	PendingOSC633: new Map(),
 
-	ActiveExecutions: new Set(),
+	PendingOutput: new Map(),
+
+	PendingOutputRetries: new Map(),
 
 	PendingShellEnv: new Map(),
 
-	ProviderStates: new Map(),
-
-	ProviderDisposables: new Map(),
+	PendingShellEnvTrusted: new Map(),
 
 	ProfileEntries: new Map(),
+
+	ProviderDisposables: new Map(),
 
 	ProviderErrors: new Map(),
 
 	ProviderRefreshScheduled: false,
 
-	IntegrationActivated: new Set(),
+	ProviderStates: new Map(),
 
-	InflightExecution: new Map(),
-
-	InteractedTerminals: new Set(),
-
-	PendingOSC633: new Map(),
+	ShellIntegrationNonces: new Map(),
 });

@@ -6,9 +6,8 @@
 
 import { OutputClearDTOCodec } from "@codeeditorland/common/Generated/Contract/CrossLanguage/Output.js";
 
-import type OutputRuntime from "../../Type/OutputRuntime.js";
-
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
+import type OutputRuntime from "../../Type/OutputRuntime.js";
 
 /** Handles one `sky://output/clear` payload. */
 export default (Runtime: OutputRuntime, Payload: any): void => {

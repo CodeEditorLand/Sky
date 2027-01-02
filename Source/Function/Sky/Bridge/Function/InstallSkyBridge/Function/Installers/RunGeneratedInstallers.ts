@@ -9,14 +9,10 @@ import RecordDiagnostic, {
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { SkyBridgeInstallers } from "../../../../../../../Generated/Bridge/SkyBridgeAdapters/InstallerOrder.js";
-
-import InstallerThunk from "./InstallerThunk.js";
-
-import RunInstaller from "./RunInstaller.js";
-
 import type SkyBridgeHydratedModules from "../../Type/SkyBridgeHydratedModules.js";
-
 import type SkyBridgeInstallSession from "../../Type/SkyBridgeInstallSession.js";
+import InstallerThunk from "./InstallerThunk.js";
+import RunInstaller from "./RunInstaller.js";
 
 // The sub-installers are independent of one another - install them
 // concurrently instead of awaiting each in sequence. Generated
@@ -41,7 +37,11 @@ const RunGeneratedInstallers = async (
 		const Thunk = InstallerThunk(Session, Modules, Row.Name);
 
 		if (!Thunk) {
-			RecordDiagnostic(DiagnosticEvent.BridgeServiceCallFailed, `installer ${Row.Name}: generated ownership row has no Sky thunk`, { Source: "Function/InstallSkyBridge.ts", Tag: "sky-bridge" });
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
+				`installer ${Row.Name}: generated ownership row has no Sky thunk`,
+				{ Source: "Function/InstallSkyBridge.ts", Tag: "sky-bridge" },
+			);
 
 			continue;
 		}
@@ -57,7 +57,11 @@ const RunGeneratedInstallers = async (
 		const Thunk = InstallerThunk(Session, Modules, Row.Name);
 
 		if (!Thunk) {
-			RecordDiagnostic(DiagnosticEvent.BridgeServiceCallFailed, `installer ${Row.Name}: generated ownership row has no Sky thunk`, { Source: "Function/InstallSkyBridge.ts", Tag: "sky-bridge" });
+			RecordDiagnostic(
+				DiagnosticEvent.BridgeServiceCallFailed,
+				`installer ${Row.Name}: generated ownership row has no Sky thunk`,
+				{ Source: "Function/InstallSkyBridge.ts", Tag: "sky-bridge" },
+			);
 
 			continue;
 		}

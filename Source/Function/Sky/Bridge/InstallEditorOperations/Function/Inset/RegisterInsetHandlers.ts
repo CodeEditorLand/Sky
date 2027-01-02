@@ -7,7 +7,6 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import HandleInsetCreated from "./HandleInsetCreated.js";
 import HandleInsetDisposed from "./HandleInsetDisposed.js";
 import HandleInsetMessage from "./HandleInsetMessage.js";

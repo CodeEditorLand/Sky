@@ -5,7 +5,6 @@
  */
 
 import { SkyTestingAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/Testing.js";
-
 import GetTestProfileService from "../Service/GetTestProfileService.js";
 
 /** Update one test run profile configuration. */

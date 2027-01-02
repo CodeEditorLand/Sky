@@ -5,12 +5,9 @@
  */
 
 import { DisposeServiceGates } from "../../../../ServiceReadiness.js";
-
-import InstallTreeViewDOM from "../TreeView/InstallTreeViewDOM.js";
-
 import type SkyBridgeInstallSession from "../../Type/SkyBridgeInstallSession.js";
-
 import SkyBridgeState from "../../Value/SkyBridgeState.js";
+import InstallTreeViewDOM from "../TreeView/InstallTreeViewDOM.js";
 
 /** Registers the tree-view, output-channel and service-gate cleanup hooks. */
 export default (Session: SkyBridgeInstallSession): void => {

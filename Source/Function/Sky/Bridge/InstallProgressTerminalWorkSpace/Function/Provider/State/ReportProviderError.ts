@@ -7,7 +7,11 @@
 import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
 
 /** Records an explicit provider error and logs it; never throws. */
-export default (Runtime: ProgressTerminalWorkSpaceRuntime, Key: string, Message: string): void => {
+export default (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	Key: string,
+	Message: string,
+): void => {
 	try {
 		Runtime.ProviderErrors.set(Key, Message);
 

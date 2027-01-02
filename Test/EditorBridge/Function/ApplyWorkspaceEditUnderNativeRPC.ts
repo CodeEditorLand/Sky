@@ -7,9 +7,7 @@
 import { expect, vi } from "vitest";
 
 import { Flush } from "../../FakeBridge.js";
-
 import Global from "../Value/NativeExtensionHostRPCGlobal.js";
-
 import BuildInstall from "./BuildInstall.js";
 
 /** Assert WorkspaceEdit applies through BulkEdit.apply under native RPC and resolves only after it. */

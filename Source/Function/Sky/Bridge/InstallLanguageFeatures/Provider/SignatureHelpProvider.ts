@@ -5,15 +5,10 @@
  */
 
 import { SkyLanguageFeaturesAdapter } from "../../../../../Generated/Bridge/SkyBridgeAdapters/LanguageFeatures.js";
-
-import ModelURI from "../Function/Normalize/ModelURI.js";
-
-import Position0 from "../Function/Normalize/Position0.js";
-
 import InvokeFeature from "../Function/Invoke/InvokeFeature.js";
-
 import ReleaseItem from "../Function/Invoke/ReleaseItem.js";
-
+import ModelURI from "../Function/Normalize/ModelURI.js";
+import Position0 from "../Function/Normalize/Position0.js";
 import type LanguageFeatureRuntime from "../Type/LanguageFeatureRuntime.js";
 
 /** Wildcard signature-help provider forwarding `language:provideSignatureHelp`. */
@@ -31,7 +26,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		if (!URI) return undefined;
 
-		const Response = await InvokeFeature(Runtime,
+		const Response = await InvokeFeature(
+			Runtime,
+
 			"language:provideSignatureHelp",
 
 			{
@@ -47,11 +44,14 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		if (!Response) return undefined;
 
-		const ProviderHandle = SkyLanguageFeaturesAdapter.DecodeProviderHandle(Response);
+		const ProviderHandle =
+			SkyLanguageFeaturesAdapter.DecodeProviderHandle(Response);
 
 		return {
 			dispose: () => {
-				ReleaseItem(Runtime,
+				ReleaseItem(
+					Runtime,
+
 					"language:releaseSignatureHelp",
 
 					ProviderHandle,

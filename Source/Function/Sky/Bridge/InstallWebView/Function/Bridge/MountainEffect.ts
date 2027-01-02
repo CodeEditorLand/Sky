@@ -4,7 +4,9 @@
  * @module Bridge/InstallWebView/Function/Bridge/MountainEffect
  */
 
-import RecordDiagnostic, { DiagnosticEvent } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import type WebViewRuntime from "../../Type/WebViewRuntime.js";
 
@@ -14,7 +16,11 @@ import type WebViewRuntime from "../../Type/WebViewRuntime.js";
 // `CustomEditorProvider` state (provider registry, document phase, edit
 // list, dirty/save flags) is updated on the same path that proxies to the
 // extension host. Returns `undefined` on failure.
-export default async (Runtime: WebViewRuntime, Method: string, Argument: unknown): Promise<any> => {
+export default async (
+	Runtime: WebViewRuntime,
+	Method: string,
+	Argument: unknown,
+): Promise<any> => {
 	const { Invoke } = Runtime.Dependencies;
 
 	try {
@@ -34,8 +40,7 @@ export default async (Runtime: WebViewRuntime, Method: string, Argument: unknown
 			`[SkyBridge] ${Method} failed`,
 
 			{
-				Detail:
-					Error instanceof Error ? Error.message : String(Error),
+				Detail: Error instanceof Error ? Error.message : String(Error),
 				Source: "InstallWebView.ts:564",
 				Tag: "sky-bridge",
 			},

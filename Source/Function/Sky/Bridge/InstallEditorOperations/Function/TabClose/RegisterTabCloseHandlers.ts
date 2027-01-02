@@ -7,7 +7,6 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import HandleEditorTabClose from "./HandleEditorTabClose.js";
 import HandleEditorTabGroupClose from "./HandleEditorTabGroupClose.js";
 

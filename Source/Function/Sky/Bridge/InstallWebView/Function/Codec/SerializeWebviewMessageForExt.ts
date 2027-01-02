@@ -27,7 +27,9 @@ import WebviewArrayBufferViewTypes from "../../Value/WebviewArrayBufferViewTypes
  * ArrayBuffer/typed-array payloads into base64 `buffers` and replacing them
  * with `$$vscode_array_buffer_reference$$` placeholders.
  */
-export default (Message: unknown): {
+export default (
+	Message: unknown,
+): {
 	message: unknown;
 
 	buffers: string[];

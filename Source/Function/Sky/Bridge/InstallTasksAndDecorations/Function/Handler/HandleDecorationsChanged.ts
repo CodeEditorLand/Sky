@@ -4,17 +4,14 @@
  * @module Bridge/InstallTasksAndDecorations/Function/Handler/HandleDecorationsChanged
  */
 
-import { ReadCelService } from "../../../Services.Registry.js";
-
-import { ReviveURIOrValue } from "../../../URI.js";
-
 import type { Handler } from "../../../Relay.js";
+import { ReadCelService } from "../../../Services.Registry.js";
+import { ReviveURIOrValue } from "../../../URI.js";
 
 /** Refresh the registered decoration provider with the reported resources (or all). */
 const HandleDecorationsChanged: Handler = (Payload: any): void => {
 	try {
-		const Provider: any = (globalThis as any)
-			.__CEL_DECORATION_PROVIDER__;
+		const Provider: any = (globalThis as any).__CEL_DECORATION_PROVIDER__;
 
 		if (!Provider || typeof Provider.Fire !== "function") return;
 

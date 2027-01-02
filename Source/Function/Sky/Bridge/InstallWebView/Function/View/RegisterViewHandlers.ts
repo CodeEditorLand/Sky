@@ -7,9 +7,7 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import type WebViewRuntime from "../../Type/WebViewRuntime.js";
-
 import HandleWebviewRegisterView from "./HandleWebviewRegisterView.js";
-
 import HandleWebviewUnregisterView from "./HandleWebviewUnregisterView.js";
 
 export default async (Runtime: WebViewRuntime): Promise<void> => {

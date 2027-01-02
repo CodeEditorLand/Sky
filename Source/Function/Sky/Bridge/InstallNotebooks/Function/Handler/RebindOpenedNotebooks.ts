@@ -5,19 +5,16 @@
  */
 
 import NotebooksBridgeState from "../../Value/NotebooksBridgeState.js";
-
 import DispatchDOM from "../Bridge/DispatchDOM.js";
-
 import ResolveNotebookContext from "../Editor/ResolveNotebookContext.js";
 
 /** Re-dispatches `cel:notebook:bound` for every opened notebook after a late service start. */
-export default (
-	NativeExtensionHostOwnsNotebooks: boolean,
-): void => {
+export default (NativeExtensionHostOwnsNotebooks: boolean): void => {
 	try {
 		for (const Entry of NotebooksBridgeState.OpenedNotebooks.values()) {
 			const Context = ResolveNotebookContext(
 				Entry.uri,
+
 				NativeExtensionHostOwnsNotebooks,
 			);
 

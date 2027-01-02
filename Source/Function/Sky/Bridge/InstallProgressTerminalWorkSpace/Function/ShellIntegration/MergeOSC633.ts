@@ -5,14 +5,17 @@
  */
 
 import type ProgressTerminalWorkSpaceRuntime from "../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import MaxOSC633Tail from "../../Value/MaxOSC633Tail.js";
 
 /**
  * Prepends a pending unterminated OSC 633 sequence and holds a new
  * trailing partial sequence for the next chunk; returns the parseable part.
  */
-export default (Runtime: ProgressTerminalWorkSpaceRuntime, ID: number, Data: string): string => {
+export default (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	ID: number,
+	Data: string,
+): string => {
 	const Combined = (Runtime.PendingOSC633.get(ID) ?? "") + Data;
 
 	const Start = Combined.lastIndexOf("\x1b]");

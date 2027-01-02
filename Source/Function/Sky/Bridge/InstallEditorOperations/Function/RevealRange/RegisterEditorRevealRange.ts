@@ -7,7 +7,6 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import HandleEditorRevealRange from "./HandleEditorRevealRange.js";
 
 export default async (Runtime: EditorOperationsRuntime): Promise<void> => {

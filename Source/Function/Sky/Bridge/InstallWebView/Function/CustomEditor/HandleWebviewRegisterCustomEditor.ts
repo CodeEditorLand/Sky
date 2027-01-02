@@ -4,30 +4,19 @@
  * @module Bridge/InstallWebView/Function/CustomEditor/HandleWebviewRegisterCustomEditor
  */
 
-import { SkyWebViewAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/WebView.js";
-
 import { MintRequestID } from "@codeeditorland/common/Target/Function/Identity.js";
 
-import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
-import type WebViewRuntime from "../../Type/WebViewRuntime.js";
-
+import { SkyWebViewAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/WebView.js";
 import { Relay } from "../../../Relay.js";
-
-import EncodeWebviewReceivedMessage from "../Codec/EncodeWebviewReceivedMessage.js";
-
-import NotifyCocoon from "../Bridge/NotifyCocoon.js";
-
+import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
+import type WebViewRuntime from "../../Type/WebViewRuntime.js";
 import MountainEffect from "../Bridge/MountainEffect.js";
-
+import NotifyCocoon from "../Bridge/NotifyCocoon.js";
+import EncodeWebviewReceivedMessage from "../Codec/EncodeWebviewReceivedMessage.js";
 import CreateCustomEditorModel from "./CreateCustomEditorModel.js";
-
 import CreateCustomEditorOutline from "./CreateCustomEditorOutline.js";
-
 import CreateCustomTextEditorNavigation from "./CreateCustomTextEditorNavigation.js";
-
 import RegisterCustomEditorSurface from "./RegisterCustomEditorSurface.js";
-
 import UnregisterCustomEditorSurface from "./UnregisterCustomEditorSurface.js";
 
 export default (Runtime: WebViewRuntime, Payload: any): void => {
@@ -38,7 +27,10 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 	try {
 		const Services: any = ReadCelService();
 
-		if (!ReadCelService<any>(CelServiceKey.CustomEditor, Services)?.registerCustomEditorCapabilities)
+		if (
+			!ReadCelService<any>(CelServiceKey.CustomEditor, Services)
+				?.registerCustomEditorCapabilities
+		)
 			return;
 
 		// Resolve viewType from either payload format defensively.
@@ -60,8 +52,7 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 
 		// Options: prefer named-key payload.options, fall back to Args[2].
 		const Options: Record<string, unknown> =
-			Payload?.options !== null &&
-			typeof Payload?.options === "object"
+			Payload?.options !== null && typeof Payload?.options === "object"
 				? (Payload.options as Record<string, unknown>)
 				: Args[2] !== null && typeof Args[2] === "object"
 					? (Args[2] as Record<string, unknown>)
@@ -87,9 +78,7 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 
 		const SupportsOutline = Boolean(Capabilities["supportsOutline"]);
 
-		const SupportsNavigation = Boolean(
-			Capabilities["supportsNavigation"],
-		);
+		const SupportsNavigation = Boolean(Capabilities["supportsNavigation"]);
 
 		if (!ViewType || Runtime.CustomEditorCapabilityHandles.has(ViewType))
 			return;
@@ -118,7 +107,10 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 		// stock VS Code registers in `MainThreadCustomEditors` and keeps the
 		// Mountain/Cocoon reverse routes in `Protocol/Reverse.ts` wired to
 		// the workbench webview panel.
-		const WebviewPanels = ReadCelService<any>(CelServiceKey.WebviewPanels, Services);
+		const WebviewPanels = ReadCelService<any>(
+			CelServiceKey.WebviewPanels,
+			Services,
+		);
 
 		if (
 			typeof WebviewPanels?.registerResolver === "function" &&
@@ -176,7 +168,9 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 						// document and the registered provider handle. The
 						// effect proxies to Cocoon's
 						// `ExtHostCustomEditors$createCustomDocument`.
-						const Created = await MountainEffect(Runtime, 
+						const Created = await MountainEffect(
+							Runtime,
+
 							"webview.customEditor.create",
 
 							{
@@ -194,8 +188,10 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 
 						const InitData = {
 							active:
-								ReadCelService<any>(CelServiceKey.Editor, Services)?.activeEditor ===
-								WebviewInput,
+								ReadCelService<any>(
+									CelServiceKey.Editor,
+									Services,
+								)?.activeEditor === WebviewInput,
 
 							contentOptions: Webview?.contentOptions ?? {},
 
@@ -217,8 +213,10 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 
 							if (
 								typeof Group === "number" &&
-								typeof ReadCelService<any>(CelServiceKey.EditorGroups, Services)?.getGroups ===
-									"function"
+								typeof ReadCelService<any>(
+									CelServiceKey.EditorGroups,
+									Services,
+								)?.getGroups === "function"
 							) {
 								const Groups =
 									Services.EditorGroups.getGroups(2);
@@ -241,7 +239,9 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 						// `ICustomEditorService.models.tryRetain` right after
 						// `super.resolve()` returns and asserts the model
 						// exists.
-						const Model = CreateCustomEditorModel(Runtime, 
+						const Model = CreateCustomEditorModel(
+							Runtime,
+
 							Resource,
 
 							ResourceURI,
@@ -258,7 +258,10 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 						let CustomEditorModelReference: any;
 
 						try {
-							const ModelManager = ReadCelService<any>(CelServiceKey.CustomEditor, Services)?.models;
+							const ModelManager = ReadCelService<any>(
+								CelServiceKey.CustomEditor,
+								Services,
+							)?.models;
 
 							if (typeof ModelManager?.add === "function") {
 								CustomEditorModelReference =
@@ -277,7 +280,9 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 						// Route resolve through Mountain so the document
 						// phase/handle/initData are mirrored and the provider
 						// sidecar receives the vanilla argument order.
-						await MountainEffect(Runtime, 
+						await MountainEffect(
+							Runtime,
+
 							"webview.customEditor.resolve",
 
 							{
@@ -312,7 +317,9 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 						// before asking the extension host to resolve it so
 						// symbols emitted while resolving are not lost.
 						if (SupportsOutline) {
-							const Outline = CreateCustomEditorOutline(Runtime, 
+							const Outline = CreateCustomEditorOutline(
+								Runtime,
+
 								Handle,
 
 								ViewType,
@@ -336,7 +343,9 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 								/* input may be frozen on a host */
 							}
 
-							RegisterCustomEditorSurface(Runtime, 
+							RegisterCustomEditorSurface(
+								Runtime,
+
 								ResourceURI,
 
 								ViewType,
@@ -344,7 +353,9 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 								Surface,
 							);
 
-							void MountainEffect(Runtime, 
+							void MountainEffect(
+								Runtime,
+
 								"webview.customEditor.resolveOutline",
 
 								{
@@ -362,7 +373,9 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 								// panel is gone, or the call errored):
 								// remove the outline like upstream's
 								// `cleanup.dispose()` does.
-								UnregisterCustomEditorSurface(Runtime, 
+								UnregisterCustomEditorSurface(
+									Runtime,
+
 									ResourceURI,
 
 									ViewType,
@@ -396,7 +409,9 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 						// Skipped for custom (non-text) editors and when the
 						// provider does not advertise `supportsNavigation`.
 						if (SupportsNavigation) {
-							const Resolved = await MountainEffect(Runtime, 
+							const Resolved = await MountainEffect(
+								Runtime,
+
 								"webview.customEditor.resolveNavigation",
 
 								{
@@ -414,7 +429,9 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 								!WebviewInput?.isDisposed?.()
 							) {
 								const Navigation =
-									CreateCustomTextEditorNavigation(Runtime, 
+									CreateCustomTextEditorNavigation(
+										Runtime,
+
 										Handle,
 
 										ViewType,
@@ -442,7 +459,9 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 									/* input may be frozen on a host */
 								}
 
-								RegisterCustomEditorSurface(Runtime, 
+								RegisterCustomEditorSurface(
+									Runtime,
+
 									ResourceURI,
 
 									ViewType,
@@ -475,7 +494,9 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 									handle: Handle,
 								});
 
-								void MountainEffect(Runtime, 
+								void MountainEffect(
+									Runtime,
+
 									"webview.customEditor.dispose",
 
 									{
@@ -510,7 +531,9 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 								}
 
 								if (OutlineSurface) {
-									UnregisterCustomEditorSurface(Runtime, 
+									UnregisterCustomEditorSurface(
+										Runtime,
+
 										ResourceURI,
 
 										ViewType,
@@ -520,7 +543,9 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 								}
 
 								if (NavigationSurface) {
-									UnregisterCustomEditorSurface(Runtime, 
+									UnregisterCustomEditorSurface(
+										Runtime,
+
 										ResourceURI,
 
 										ViewType,
@@ -536,7 +561,10 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 						}
 
 						try {
-							const EditorService = ReadCelService<any>(CelServiceKey.Editor, Services);
+							const EditorService = ReadCelService<any>(
+								CelServiceKey.Editor,
+								Services,
+							);
 
 							if (
 								EditorService &&
@@ -550,7 +578,9 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 												EditorService.activeEditor ===
 												WebviewInput;
 
-											NotifyCocoon(Runtime, 
+											NotifyCocoon(
+												Runtime,
+
 												"webview.viewState",
 
 												{
@@ -598,9 +628,15 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 		// hasn't fired yet (e.g. extension activates lazily on first open).
 		// Priority is `option` so VS Code's builtin factory (from the
 		// manifest contribution) takes precedence when both are registered.
-		const EditorResolver = ReadCelService<any>(CelServiceKey.EditorResolver, Services);
+		const EditorResolver = ReadCelService<any>(
+			CelServiceKey.EditorResolver,
+			Services,
+		);
 
-		const Priority = ReadCelService<any>(CelServiceKey.RegisteredEditorPriority, Services);
+		const Priority = ReadCelService<any>(
+			CelServiceKey.RegisteredEditorPriority,
+			Services,
+		);
 
 		if (
 			typeof EditorResolver?.registerEditor === "function" &&

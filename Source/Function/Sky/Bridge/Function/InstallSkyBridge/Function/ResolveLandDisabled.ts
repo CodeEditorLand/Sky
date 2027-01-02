@@ -33,4 +33,5 @@ const ResolveLandDisabled = (): boolean => {
 
 	return false;
 };
+
 export default ResolveLandDisabled;

@@ -37,4 +37,5 @@ const ResolveUIRequest = (
 			},
 		);
 	});
+
 export default ResolveUIRequest;

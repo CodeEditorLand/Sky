@@ -4,18 +4,15 @@
  * @module Bridge/InstallProgressTerminalWorkSpace/Function/Terminal/Instance/CreateExtensionTerminalInstance
  */
 
-import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import { SkyTerminalAdapter } from "../../../../../../../Generated/Bridge/SkyBridgeAdapters/Terminal.js";
-
-import { CelServiceKey, ReadCelService } from "../../../../Services.Registry.js";
-
-import type TerminalServiceLike from "../../../Type/TerminalServiceLike.js";
-
 import { OnServicesReady } from "../../../../ServiceReadiness.js";
-
+import {
+	CelServiceKey,
+	ReadCelService,
+} from "../../../../Services.Registry.js";
+import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
+import type TerminalServiceLike from "../../../Type/TerminalServiceLike.js";
 import CreateExtensionChildProcess from "../ChildProcess/CreateExtensionChildProcess.js";
-
 import FlushPendingOutput from "../Output/FlushPendingOutput.js";
 
 /**
@@ -26,6 +23,7 @@ import FlushPendingOutput from "../Output/FlushPendingOutput.js";
  */
 const CreateExtensionTerminalInstance = (
 	Runtime: ProgressTerminalWorkSpaceRuntime,
+
 	HostID: number,
 
 	ExtHostTerminalID: string | undefined,
@@ -46,6 +44,7 @@ const CreateExtensionTerminalInstance = (
 			OnServicesReady(() => {
 				CreateExtensionTerminalInstance(
 					Runtime,
+
 					HostID,
 
 					ExtHostTerminalID,
@@ -64,9 +63,7 @@ const CreateExtensionTerminalInstance = (
 		if (typeof CreateTerminal !== "function") return;
 
 		const Existing = (
-			Array.isArray(TerminalSvc.instances)
-				? TerminalSvc.instances
-				: []
+			Array.isArray(TerminalSvc.instances) ? TerminalSvc.instances : []
 		).find(
 			(Instance) =>
 				typeof ExtHostTerminalID === "string" &&
@@ -101,9 +98,7 @@ const CreateExtensionTerminalInstance = (
 				CreateExtensionChildProcess(Runtime, HostID);
 		}
 
-		Promise.resolve(
-			CreateTerminal.call(TerminalSvc, { config: Config }),
-		)
+		Promise.resolve(CreateTerminal.call(TerminalSvc, { config: Config }))
 			.then((Instance) => {
 				if (!Instance) return;
 

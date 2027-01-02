@@ -161,7 +161,6 @@ describe("native extension-host RPC accessor", () => {
 			"InstallDebug.ts",
 
 			"InstallTaskService.ts",
-
 		]) {
 			const Source = Read(Relative);
 
@@ -212,7 +211,9 @@ describe("native extension-host RPC accessor", () => {
 			"(globalThis as any).__LAND_EXTHOST_NATIVE_RPC__",
 		);
 
-		const TestingBridge = ReadSkyBridge(path.join(BridgeRoot, "InstallTests"));
+		const TestingBridge = ReadSkyBridge(
+			path.join(BridgeRoot, "InstallTests"),
+		);
 
 		expect(TestingBridge).not.toContain("IsNativeExtensionHostRPC");
 

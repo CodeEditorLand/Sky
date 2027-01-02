@@ -4,7 +4,10 @@
  * @module Bridge/InstallProgressTerminalWorkSpace/Function/Provider/QuickFix/ParseTerminalQuickFix
  */
 
-import { CelServiceKey, ReadCelService } from "../../../../Services.Registry.js";
+import {
+	CelServiceKey,
+	ReadCelService,
+} from "../../../../Services.Registry.js";
 
 /**
  * Converts one ext-host quick-fix DTO into the workbench

@@ -4,11 +4,9 @@
  * @module Bridge/Function/InstallSkyBridge/Function/Installers/LaunchInlineCompletions
  */
 
-import GetServices from "../GetServices.js";
-
-import Invoke from "../../Value/Invoke.js";
-
 import type SkyBridgeInstallSession from "../../Type/SkyBridgeInstallSession.js";
+import Invoke from "../../Value/Invoke.js";
+import GetServices from "../GetServices.js";
 
 // ---- Inline completions (Copilot / Roo ghost text) ----
 // Registers a Land InlineCompletionsProvider with Monaco's

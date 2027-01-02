@@ -4,11 +4,9 @@
  * @module Bridge/InstallWebView/Function/CreateWebViewRuntime
  */
 
-import type WebViewRuntime from "../Type/WebViewRuntime.js";
-
 import type InstallWebViewDependencies from "../Type/InstallWebViewDependencies.js";
-
 import type PendingWebViewCreate from "../Type/PendingWebViewCreate.js";
+import type WebViewRuntime from "../Type/WebViewRuntime.js";
 
 /** Creates the per-install runtime state and dependency ports shared by the webview bridge leaves. */
 export default (Dependencies: InstallWebViewDependencies): WebViewRuntime => {
@@ -36,37 +34,40 @@ export default (Dependencies: InstallWebViewDependencies): WebViewRuntime => {
 
 	(globalThis as any).__CEL_WEBVIEW_APPLY_HTML__ = ApplyHTMLToWebView;
 
-	const PendingWebViewCreates = new Map<string | number, PendingWebViewCreate>();
+	const PendingWebViewCreates = new Map<
+		string | number,
+		PendingWebViewCreate
+	>();
 
 	(globalThis as any).__CEL_WEBVIEW_PENDING_CREATES__ = PendingWebViewCreates;
 
 	return {
+		CustomEditorCapabilityHandles: new Map(),
+
+		CustomEditorModels: new Map(),
+
+		CustomEditorResolvers: new Map(),
+
+		CustomEditorSurfaces: new Map(),
+
 		Dependencies,
+
+		PendingWebViewCreates,
 
 		PendingWebViewHTML,
 
 		PendingWebViewHTMLByHandle,
 
+		SerializerResolvers: new Map(),
+
 		WebViewCreateFirstLogged: false,
-
-		PendingWebViewCreates,
-
-		WebViewSetHTMLFirstLogged: false,
-
-		WebviewViewResolvers: new Map(),
-
-		WebviewViewResolverDisposables: new Map(),
 
 		WebViewRegisterViewFirstLogged: false,
 
-		CustomEditorCapabilityHandles: new Map(),
+		WebViewSetHTMLFirstLogged: false,
 
-		CustomEditorResolvers: new Map(),
+		WebviewViewResolverDisposables: new Map(),
 
-		CustomEditorModels: new Map(),
-
-		CustomEditorSurfaces: new Map(),
-
-		SerializerResolvers: new Map(),
+		WebviewViewResolvers: new Map(),
 	};
 };

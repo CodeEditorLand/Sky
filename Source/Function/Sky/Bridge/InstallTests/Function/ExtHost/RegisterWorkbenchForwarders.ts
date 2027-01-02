@@ -5,14 +5,10 @@
  */
 
 import { SkyTestingAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/Testing.js";
-
-import CocoonNotify from "../Bridge/CocoonNotify.js";
-
-import GetTestProfileService from "../Service/GetTestProfileService.js";
-
-import GetTestResultService from "../Service/GetTestResultService.js";
-
 import TestsBridgeState from "../../Value/TestsBridgeState.js";
+import CocoonNotify from "../Bridge/CocoonNotify.js";
+import GetTestProfileService from "../Service/GetTestProfileService.js";
+import GetTestResultService from "../Service/GetTestResultService.js";
 
 /**
  * Mirror vanilla `MainThreadTesting`'s result/profile forwarding: a completed
@@ -51,7 +47,11 @@ const RegisterWorkbenchForwarders = (_Svc: any): void => {
 
 						const RunID = String(Serialized?.id ?? "");
 
-						if (!RunID || TestsBridgeState.SkyCreatedRuns.has(RunID)) return;
+						if (
+							!RunID ||
+							TestsBridgeState.SkyCreatedRuns.has(RunID)
+						)
+							return;
 
 						CocoonNotify(
 							"ExtHostTesting$publishTestResults",
@@ -62,7 +62,10 @@ const RegisterWorkbenchForwarders = (_Svc: any): void => {
 						for (const Removed of Event.removed ?? []) {
 							const RunID = String(Removed?.id ?? "");
 
-							if (!RunID || TestsBridgeState.SkyCreatedRuns.has(RunID)) {
+							if (
+								!RunID ||
+								TestsBridgeState.SkyCreatedRuns.has(RunID)
+							) {
 								continue;
 							}
 

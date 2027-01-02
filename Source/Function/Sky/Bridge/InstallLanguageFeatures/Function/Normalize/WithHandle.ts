@@ -17,5 +17,9 @@ export default (Item: any, Handle: number | undefined): any => {
 		return Item;
 	}
 
-	return { ...Item, _providerHandle: SkyLanguageFeaturesAdapter.DecodeProviderHandle(Item) ?? Handle };
+	return {
+		...Item,
+		_providerHandle:
+			SkyLanguageFeaturesAdapter.DecodeProviderHandle(Item) ?? Handle,
+	};
 };

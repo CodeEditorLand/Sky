@@ -5,11 +5,15 @@
  */
 
 import type WebViewRuntime from "../../Type/WebViewRuntime.js";
-
 import CustomEditorModelKey from "./CustomEditorModelKey.js";
 
 /** Drops one live outline/navigation surface from the fan-out registry. */
-export default (Runtime: WebViewRuntime, ResourceURI: string, ViewType: string, Surface: any): void => {
+export default (
+	Runtime: WebViewRuntime,
+	ResourceURI: string,
+	ViewType: string,
+	Surface: any,
+): void => {
 	const Key = CustomEditorModelKey(ResourceURI, ViewType);
 
 	const SurfaceSet = Runtime.CustomEditorSurfaces.get(Key);

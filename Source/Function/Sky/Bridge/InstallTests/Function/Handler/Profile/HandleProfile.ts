@@ -5,10 +5,8 @@
  */
 
 import { Relay } from "../../../../Relay.js";
-
-import RegisterTestProfile from "../../Controller/RegisterTestProfile.js";
-
 import type Handler from "../../../Type/Handler.js";
+import RegisterTestProfile from "../../Controller/RegisterTestProfile.js";
 
 /** A run profile was published by an extension host. */
 const HandleProfile: Handler = (Payload: any): void => {

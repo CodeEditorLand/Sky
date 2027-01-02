@@ -41,19 +41,12 @@
 import { afterEach, beforeEach, describe, it } from "vitest";
 
 import HoverCompleteFlowTest from "./LspHoverFix/Function/HoverCompleteFlow.js";
-
 import HoverFailFastRemovedDocumentTest from "./LspHoverFix/Function/HoverFailFastRemovedDocument.js";
-
 import HoverNativeRPCModeTest from "./LspHoverFix/Function/HoverNativeRPCMode.js";
-
 import HoverProviderResultTest from "./LspHoverFix/Function/HoverProviderResult.js";
-
 import HoverRegressionPreventionTest from "./LspHoverFix/Function/HoverRegressionPrevention.js";
-
 import HoverRetryMissingDocumentTest from "./LspHoverFix/Function/HoverRetryMissingDocument.js";
-
 import ResetBeforeEach from "./LspHoverFix/Function/ResetBeforeEach.js";
-
 import RestoreNativeRPC from "./LspHoverFix/Function/RestoreNativeRPC.js";
 
 beforeEach(ResetBeforeEach);

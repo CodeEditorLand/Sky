@@ -9,17 +9,11 @@ import RecordDiagnostic, {
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import type NotebookModelBinding from "../../Type/NotebookModelBinding.js";
-
 import NotebooksBridgeState from "../../Value/NotebooksBridgeState.js";
-
 import URIText from "../URI/URIText.js";
-
 import NotebookOpenedHas from "./NotebookOpenedHas.js";
-
 import NotebookURIPayload from "./NotebookURIPayload.js";
-
 import OnNotebookModelContentChanged from "./OnNotebookModelContentChanged.js";
-
 import ResyncNotebookModel from "./ResyncNotebookModel.js";
 
 /** Attaches one `onDidChangeContent` listener to a workbench notebook model. */

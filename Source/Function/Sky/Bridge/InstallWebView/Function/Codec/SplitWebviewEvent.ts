@@ -5,7 +5,9 @@
  */
 
 /** Splits a workbench `onMessage` event (`{ message, transfer }`) into its message and transfer list. */
-export default (Raw: unknown): {
+export default (
+	Raw: unknown,
+): {
 	message: unknown;
 
 	transfer: unknown;

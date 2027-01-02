@@ -6,10 +6,8 @@
 
 import type { OutputShowDTO } from "@codeeditorland/common/Generated/Contract/CrossLanguage/Output.js";
 
-import type OutputRuntime from "../../Type/OutputRuntime.js";
-
 import { ReadCelService } from "../../../Services.Registry.js";
-
+import type OutputRuntime from "../../Type/OutputRuntime.js";
 import SwallowCatch from "../SwallowCatch.js";
 
 export default (
@@ -30,10 +28,7 @@ export default (
 	try {
 		const Services: any = ReadCelService();
 
-		if (
-			Channel &&
-			typeof Services?.Output?.showChannel === "function"
-		) {
+		if (Channel && typeof Services?.Output?.showChannel === "function") {
 			const Result = Services.Output.showChannel(
 				Channel,
 
@@ -54,7 +49,5 @@ export default (
 
 	if (!Wb) return;
 
-	SwallowCatch(
-		Wb.commands.executeCommand("workbench.action.output.show"),
-	);
+	SwallowCatch(Wb.commands.executeCommand("workbench.action.output.show"));
 };

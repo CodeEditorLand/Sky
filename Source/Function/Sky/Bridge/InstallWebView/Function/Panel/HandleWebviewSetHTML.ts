@@ -5,13 +5,12 @@
  */
 
 import { SystemClock } from "@codeeditorland/common/Target/Function/Clock.js";
-
-import RecordDiagnostic, { DiagnosticEvent } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
-
-import type WebViewRuntime from "../../Type/WebViewRuntime.js";
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { Relay } from "../../../Relay.js";
-
+import type WebViewRuntime from "../../Type/WebViewRuntime.js";
 import RetryPendingWebViewCreate from "./RetryPendingWebViewCreate.js";
 
 export default (Runtime: WebViewRuntime, Payload: any): void => {
@@ -29,9 +28,7 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 	const Handle: string | number =
 		Payload?.handle != null ? Payload.handle : "";
 
-	const HTMLString: string = String(
-		Payload?.html ?? Payload?.value ?? "",
-	);
+	const HTMLString: string = String(Payload?.html ?? Payload?.value ?? "");
 
 	Relay("cel:webview:set-html", Payload);
 
@@ -104,13 +101,21 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 		// Store globally so the debug server /eval can query it
 		(globalThis as any).__CEL_LAST_SET_HTML_INFO__ = {
 			applied: Applied,
+
 			handle: Handle,
+
 			hasHandleRegistry: !!HandleRegistry,
+
 			hasRegistry: !!Registry,
+
 			htmlLen: HTMLString.length,
+
 			parkedViewFound: !!ParkedView,
+
 			scriptSrc: ScriptMatch?.[1] ?? "<none>",
+
 			ts: SystemClock.WallMillis(),
+
 			viewId: ViewID,
 		};
 	}
@@ -118,13 +123,21 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 	// Also store on EVERY set-html (not just first)
 	(globalThis as any).__CEL_LATEST_SET_HTML_INFO__ = {
 		applied: Applied,
+
 		handle: Handle,
+
 		hasHandleRegistry: !!HandleRegistry,
+
 		hasRegistry: !!Registry,
+
 		htmlLen: HTMLString.length,
+
 		parkedViewFound: !!ParkedView,
+
 		scriptSrc: "<none> (not in scope)",
+
 		ts: SystemClock.WallMillis(),
+
 		viewId: ViewID,
 	};
 };

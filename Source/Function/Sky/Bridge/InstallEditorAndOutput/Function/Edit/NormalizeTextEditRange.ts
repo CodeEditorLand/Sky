@@ -26,9 +26,7 @@ export default (Edit: any): any => {
 	) {
 		return {
 			endColumn:
-				typeof Range.endColumn === "number"
-					? Range.endColumn
-					: 1,
+				typeof Range.endColumn === "number" ? Range.endColumn : 1,
 
 			endLineNumber:
 				typeof Range.endLineNumber === "number"
@@ -36,9 +34,7 @@ export default (Edit: any): any => {
 					: 1,
 
 			startColumn:
-				typeof Range.startColumn === "number"
-					? Range.startColumn
-					: 1,
+				typeof Range.startColumn === "number" ? Range.startColumn : 1,
 
 			startLineNumber:
 				typeof Range.startLineNumber === "number"

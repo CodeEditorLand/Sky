@@ -4,14 +4,14 @@
  * @module Bridge/InstallEditorOperations/Function/Tabs/AttachTabEvents
  */
 
-import { CreateDebounce, SystemClock } from "@codeeditorland/common/Target/Function/Clock.js";
+import {
+	CreateDebounce,
+	SystemClock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
 
 import { SkyEditorOperationsAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/EditorOperations.js";
-
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import DescribeTabInput from "../TabInput/DescribeTabInput.js";
 
 // ---- onDidChangeTabs / onDidChangeTabGroups ----
@@ -40,11 +40,11 @@ export default (Runtime: EditorOperationsRuntime): void => {
 	try {
 		const EditorGroups = ReadCelService<any>(
 			CelServiceKey.EditorGroups,
+
 			GetServices(),
 		);
 
-		if (typeof EditorGroups?.onDidChangeActiveGroup !== "function")
-			return;
+		if (typeof EditorGroups?.onDidChangeActiveGroup !== "function") return;
 
 		Runtime.TabsAttached = true;
 
@@ -159,8 +159,7 @@ export default (Runtime: EditorOperationsRuntime): void => {
 
 						return {
 							id: GroupID,
-							isActive:
-								GroupID === EditorGroups.activeGroup?.id,
+							isActive: GroupID === EditorGroups.activeGroup?.id,
 							tabs: Tabs,
 							viewColumn:
 								(typeof G?.index === "number"

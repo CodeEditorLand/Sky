@@ -5,9 +5,7 @@
  */
 
 import { OnServicesReady } from "../../../ServiceReadiness.js";
-
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import AttachDataChannelServices from "./AttachDataChannelServices.js";
 
 export default (Runtime: EditorOperationsRuntime): void => {

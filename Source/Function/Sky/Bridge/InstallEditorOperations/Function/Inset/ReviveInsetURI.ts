@@ -5,7 +5,6 @@
  */
 
 import { ReviveURIOrValue } from "../../../URI.js";
-
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
 
 /** Revives one serialized URI component through the exposed URI service. */

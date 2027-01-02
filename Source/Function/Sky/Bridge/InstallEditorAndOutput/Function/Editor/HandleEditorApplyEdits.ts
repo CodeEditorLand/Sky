@@ -7,9 +7,7 @@
 import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
 
 import { SkyEditorAndOutputAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/EditorAndOutput.js";
-
 import { ShouldYieldToStockRenderer } from "../../../StockEffect.js";
-
 import ApplyEntriesToModels from "../Edit/ApplyEntriesToModels.js";
 
 // Fire-and-forget sibling of `sky://workspace/applyEdit` - same

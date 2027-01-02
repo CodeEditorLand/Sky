@@ -5,17 +5,11 @@
  */
 
 import NotebooksBridgeState from "../../Value/NotebooksBridgeState.js";
-
-import ReadServices from "../Bridge/ReadServices.js";
-
 import DispatchDOM from "../Bridge/DispatchDOM.js";
-
 import NotifyCocoon from "../Bridge/NotifyCocoon.js";
-
+import ReadServices from "../Bridge/ReadServices.js";
 import URIText from "../URI/URIText.js";
-
 import NotebookOpenedHas from "./NotebookOpenedHas.js";
-
 import NotebookURIPayload from "./NotebookURIPayload.js";
 
 /**
@@ -45,7 +39,9 @@ export default (): void => {
 					if (
 						!Key ||
 						(!NotebookOpenedHas(URI) &&
-							!NotebooksBridgeState.NotebookModelBindings.has(Key))
+							!NotebooksBridgeState.NotebookModelBindings.has(
+								Key,
+							))
 					) {
 						return;
 					}
@@ -82,7 +78,9 @@ export default (): void => {
 					if (
 						!Key ||
 						(!NotebookOpenedHas(Resource) &&
-							!NotebooksBridgeState.NotebookModelBindings.has(Key))
+							!NotebooksBridgeState.NotebookModelBindings.has(
+								Key,
+							))
 					) {
 						return;
 					}

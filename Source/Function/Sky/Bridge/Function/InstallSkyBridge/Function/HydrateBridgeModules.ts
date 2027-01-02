@@ -4,15 +4,11 @@
  * @module Bridge/Function/InstallSkyBridge/Function/HydrateBridgeModules
  */
 
-import GetServices from "./GetServices.js";
-
-import GetWorkbench from "./GetWorkbench.js";
-
-import EnsureOutputChannel from "./Output/EnsureOutputChannel.js";
-
 import type SkyBridgeHydratedModules from "../Type/SkyBridgeHydratedModules.js";
-
 import SkyBridgeState from "../Value/SkyBridgeState.js";
+import GetServices from "./GetServices.js";
+import GetWorkbench from "./GetWorkbench.js";
+import EnsureOutputChannel from "./Output/EnsureOutputChannel.js";
 
 // Hydrate the extracted DOM-bridge factories concurrently. Progress
 // returns a closure-bound bag, Notification a single function; the
@@ -27,13 +23,17 @@ export default async (): Promise<SkyBridgeHydratedModules> => {
 			(async () => (await import("../../../Progress.js")).default())(),
 
 			(async () =>
-				(await import("../../../Notification.js")).default(GetWorkbench))(),
+				(await import("../../../Notification.js")).default(
+					GetWorkbench,
+				))(),
 
 			(async () => (await import("../../../BuildOpenArg.js")).default)(),
 
-			(async () => (await import("../../../OutputChannels.js")).default)(),
+			(async () =>
+				(await import("../../../OutputChannels.js")).default)(),
 
-			(async () => (await import("../../../ApplyHTMLToWebView.js")).default)(),
+			(async () =>
+				(await import("../../../ApplyHTMLToWebView.js")).default)(),
 		]);
 
 	const ShowProgress = Progress.Show;
@@ -42,7 +42,8 @@ export default async (): Promise<SkyBridgeHydratedModules> => {
 
 	const DismissProgress = Progress.Dismiss;
 
-	SkyBridgeState.BuildOpenArg = (Source: unknown) => Build(GetServices, Source);
+	SkyBridgeState.BuildOpenArg = (Source: unknown) =>
+		Build(GetServices, Source);
 
 	SkyBridgeState.OutputChannels = Output.Channels;
 
@@ -60,9 +61,13 @@ export default async (): Promise<SkyBridgeHydratedModules> => {
 
 	return {
 		ApplyHTMLToWebView,
+
 		DismissProgress,
+
 		ShowNotification,
+
 		ShowProgress,
+
 		UpdateProgress,
 	};
 };

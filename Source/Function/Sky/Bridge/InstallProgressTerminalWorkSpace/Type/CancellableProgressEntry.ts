@@ -4,7 +4,6 @@
  * @module Bridge/InstallProgressTerminalWorkSpace/Type/CancellableProgressEntry
  */
 
-
 export default interface CancellableProgressEntry {
 	Resolve: () => void;
 

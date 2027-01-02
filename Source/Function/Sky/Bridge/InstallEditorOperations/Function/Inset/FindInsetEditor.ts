@@ -5,13 +5,15 @@
  */
 
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import ReviveInsetURI from "./ReviveInsetURI.js";
 
 /** Finds the live workbench code editor hosting an inset. */
-export default (Runtime: EditorOperationsRuntime, EditorID: string, URI: any): any => {
+export default (
+	Runtime: EditorOperationsRuntime,
+	EditorID: string,
+	URI: any,
+): any => {
 	const { GetServices } = Runtime.Dependencies;
 
 	const Services = GetServices() as any;
@@ -19,10 +21,12 @@ export default (Runtime: EditorOperationsRuntime, EditorID: string, URI: any): a
 	const Editors: any[] =
 		ReadCelService<any>(
 			CelServiceKey.CodeEditorService,
+
 			Services,
 		)?.listCodeEditors?.() ??
 		ReadCelService<any>(
 			CelServiceKey.CodeEditor,
+
 			Services,
 		)?.listCodeEditors?.() ??
 		[];

@@ -4,19 +4,16 @@
  * @module Bridge/InstallProgressTerminalWorkSpace/Function/Provider/Completion/RegisterTerminalCompletionProvider
  */
 
-import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import { SkyTerminalAdapter } from "../../../../../../../Generated/Bridge/SkyBridgeAdapters/Terminal.js";
-
-import { CelServiceKey, ReadCelService } from "../../../../Services.Registry.js";
-
+import {
+	CelServiceKey,
+	ReadCelService,
+} from "../../../../Services.Registry.js";
+import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
 import type TerminalCompletionServiceLike from "../../../Type/TerminalCompletionServiceLike.js";
-
-import ReportProviderError from "../State/ReportProviderError.js";
-
-import MarkProviderState from "../State/MarkProviderState.js";
-
 import CocoonRequest from "../../Bridge/CocoonRequest.js";
+import MarkProviderState from "../State/MarkProviderState.js";
+import ReportProviderError from "../State/ReportProviderError.js";
 
 /**
  * Registers one workbench terminal-completion provider for a Cocoon
@@ -25,13 +22,16 @@ import CocoonRequest from "../../Bridge/CocoonRequest.js";
  * ext-host `TerminalCompletionList` the same way the vanilla main thread
  * does (prefixed `provider`, preserved `resourceOptions`).
  */
-export default (Runtime: ProgressTerminalWorkSpaceRuntime, Entry: {
-	providerId: string;
+export default (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	Entry: {
+		providerId: string;
 
-	extensionId?: string;
+		extensionId?: string;
 
-	triggerCharacters?: unknown;
-}): void => {
+		triggerCharacters?: unknown;
+	},
+): void => {
 	if (SkyTerminalAdapter.NativeExtensionHostOwns()) return;
 
 	const Key = `completion:${Entry.providerId}`;
@@ -46,6 +46,7 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime, Entry: {
 		) {
 			ReportProviderError(
 				Runtime,
+
 				Key,
 
 				"ITerminalCompletionService is not exposed on __CEL_SERVICES__; terminal completion callbacks are disabled",
@@ -89,6 +90,7 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime, Entry: {
 				if (!Result.ok) {
 					ReportProviderError(
 						Runtime,
+
 						Key,
 
 						"$provideTerminalCompletions failed",
@@ -115,8 +117,7 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime, Entry: {
 				}));
 
 				if (Reply.resourceOptions) {
-					const { cwd, globPattern, ...Rest } =
-						Reply.resourceOptions;
+					const { cwd, globPattern, ...Rest } = Reply.resourceOptions;
 
 					return {
 						items: Mapped,
@@ -152,6 +153,7 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime, Entry: {
 	} catch (Error) {
 		ReportProviderError(
 			Runtime,
+
 			Key,
 
 			`registerTerminalCompletionProvider failed: ${String((Error as any)?.message ?? Error)}`,

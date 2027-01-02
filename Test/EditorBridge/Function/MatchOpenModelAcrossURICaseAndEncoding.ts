@@ -7,7 +7,6 @@
 import { expect, vi } from "vitest";
 
 import BuildInstall from "./BuildInstall.js";
-
 import CreateModel from "./CreateModel.js";
 
 /** Assert open models match across URI case and encoding differences and use the model URI. */

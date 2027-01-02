@@ -7,7 +7,6 @@
 import { expect, vi } from "vitest";
 
 import Global from "../Value/NativeExtensionHostRPCGlobal.js";
-
 import BuildInstall from "./BuildInstall.js";
 
 /** Assert fire-and-forget editor/applyEdits applies under native RPC. */

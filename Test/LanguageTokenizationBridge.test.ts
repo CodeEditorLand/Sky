@@ -330,9 +330,7 @@ describe("language tokenization bridge", () => {
 			"utf8",
 		);
 
-		expect(BridgeSource).toContain(
-			'case "InstallLanguageTokenization":',
-		);
+		expect(BridgeSource).toContain('case "InstallLanguageTokenization":');
 
 		expect(BridgeSource).toContain("InstallLanguageTokenization.js");
 

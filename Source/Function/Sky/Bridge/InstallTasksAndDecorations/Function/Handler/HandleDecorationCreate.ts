@@ -5,9 +5,7 @@
  */
 
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import type DecorationRuntime from "../../Type/DecorationRuntime.js";
-
 import DispatchDecorationBatch from "../Decoration/DispatchDecorationBatch.js";
 
 /**
@@ -27,6 +25,7 @@ import DispatchDecorationBatch from "../Decoration/DispatchDecorationBatch.js";
  */
 const HandleDecorationCreate = (
 	Runtime: DecorationRuntime,
+
 	Payload: any,
 ): void => {
 	if (Runtime.NativeExtensionHostOwnsDecorations) {

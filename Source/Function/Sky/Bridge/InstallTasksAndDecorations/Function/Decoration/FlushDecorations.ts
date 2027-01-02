@@ -7,11 +7,8 @@
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import { HostInvoke } from "../../../../../Polyfill/Host.js";
-
 import type DecorationRuntime from "../../Type/DecorationRuntime.js";
-
 import DecodeDecoration from "./DecodeDecoration.js";
-
 import SerializeURI from "./SerializeURI.js";
 
 /** Flush the pending decoration requests and resolve every waiter with the decoded reply. */

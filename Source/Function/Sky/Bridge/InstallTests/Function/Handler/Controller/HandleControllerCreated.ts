@@ -9,12 +9,9 @@ import RecordDiagnostic, {
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { Relay } from "../../../../Relay.js";
-
-import RegisterController from "../../Controller/RegisterController.js";
-
-import GetTestService from "../../Service/GetTestService.js";
-
 import type Handler from "../../../Type/Handler.js";
+import RegisterController from "../../Controller/RegisterController.js";
+import GetTestService from "../../Service/GetTestService.js";
 
 /**
  * A new TestController was created via `vscode.tests.createTestController(id, label)`.

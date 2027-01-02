@@ -22,8 +22,7 @@ export default (
 
 	if (Model?.uri) {
 		return {
-			Key:
-				CanonicalizeResourceKey(URI, Model.uri) ?? String(Model.uri),
+			Key: CanonicalizeResourceKey(URI, Model.uri) ?? String(Model.uri),
 
 			Model,
 

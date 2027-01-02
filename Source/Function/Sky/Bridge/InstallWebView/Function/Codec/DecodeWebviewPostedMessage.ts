@@ -5,9 +5,7 @@
  */
 
 import ArrayBufferReviver from "./ArrayBufferReviver.js";
-
 import WebviewArrayBuffers from "./WebviewArrayBuffers.js";
-
 import WebviewBufferList from "./WebviewBufferList.js";
 
 /**

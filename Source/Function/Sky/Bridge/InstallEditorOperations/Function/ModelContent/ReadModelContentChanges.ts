@@ -19,8 +19,7 @@ export default (
 
 	AfterVersion: number | undefined,
 ): Array<{ changes: any[]; version: number }> | null => {
-	if (typeof Model?.getContentChanges !== "function")
-		return null;
+	if (typeof Model?.getContentChanges !== "function") return null;
 
 	try {
 		const Raw = Model.getContentChanges();
@@ -56,10 +55,7 @@ export default (
 
 		if (!Flat.length) return null;
 
-		if (
-			AfterVersion !== undefined &&
-			FallbackVersion <= AfterVersion
-		)
+		if (AfterVersion !== undefined && FallbackVersion <= AfterVersion)
 			return null;
 
 		return [{ changes: Flat, version: FallbackVersion }];

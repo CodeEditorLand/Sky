@@ -4,14 +4,13 @@
  * @module Bridge/InstallWebView/Function/Panel/HandleWebviewCreate
  */
 
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+
 import { SkyWebViewAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/WebView.js";
-
-import RecordDiagnostic, { DiagnosticEvent } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
-
-import type WebViewRuntime from "../../Type/WebViewRuntime.js";
-
 import type PendingWebViewCreate from "../../Type/PendingWebViewCreate.js";
-
+import type WebViewRuntime from "../../Type/WebViewRuntime.js";
 import MaterializeWebViewPanel from "./MaterializeWebViewPanel.js";
 
 export default (Runtime: WebViewRuntime, Payload: any): void => {
@@ -54,6 +53,7 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 		Payload?.viewColumn !== undefined
 			? {
 					preserveFocus: Payload?.preserveFocus,
+
 					viewColumn: Payload?.viewColumn,
 				}
 			: Payload?.args?.[4] && typeof Payload.args[4] === "object"

@@ -7,36 +7,21 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import type Handler from "../../Type/Handler.js";
-
-import RegisterGuarded from "./RegisterGuarded.js";
-
 import HandleControllerCreated from "../Handler/Controller/HandleControllerCreated.js";
-
-import HandleRunStarted from "../Handler/Run/HandleRunStarted.js";
-
-import HandleRunUpdated from "../Handler/Run/HandleRunUpdated.js";
-
-import HandleRunEnded from "../Handler/Run/HandleRunEnded.js";
-
-import HandleTaskStarted from "../Handler/Task/HandleTaskStarted.js";
-
-import HandleTaskFinished from "../Handler/Task/HandleTaskFinished.js";
-
-import HandleTestResult from "../Handler/Result/HandleTestResult.js";
-
-import HandleCoverage from "../Handler/Result/HandleCoverage.js";
-
-import HandleProfile from "../Handler/Profile/HandleProfile.js";
-
-import HandleProfileUpdated from "../Handler/Profile/HandleProfileUpdated.js";
-
-import HandleProfileRemoved from "../Handler/Profile/HandleProfileRemoved.js";
-
 import HandleDiff from "../Handler/Diff/HandleDiff.js";
-
+import HandleProfile from "../Handler/Profile/HandleProfile.js";
+import HandleProfileRemoved from "../Handler/Profile/HandleProfileRemoved.js";
+import HandleProfileUpdated from "../Handler/Profile/HandleProfileUpdated.js";
+import HandleCoverage from "../Handler/Result/HandleCoverage.js";
+import HandleTestResult from "../Handler/Result/HandleTestResult.js";
+import HandleRunEnded from "../Handler/Run/HandleRunEnded.js";
+import HandleRunStarted from "../Handler/Run/HandleRunStarted.js";
+import HandleRunUpdated from "../Handler/Run/HandleRunUpdated.js";
+import HandleTaskFinished from "../Handler/Task/HandleTaskFinished.js";
+import HandleTaskStarted from "../Handler/Task/HandleTaskStarted.js";
 import HandleTestProviderRunStarted from "../Handler/TestProvider/HandleTestProviderRunStarted.js";
-
 import HandleTestProviderRunStatusChanged from "../Handler/TestProvider/HandleTestProviderRunStatusChanged.js";
+import RegisterGuarded from "./RegisterGuarded.js";
 
 /**
  * Register test-related channel handlers.
@@ -60,75 +45,75 @@ import HandleTestProviderRunStatusChanged from "../Handler/TestProvider/HandleTe
 const RegisterTestChannels = async (
 	Register: (Channel: string, Handler: Handler) => Promise<void>,
 ): Promise<void> => {
-await RegisterGuarded(Register, SkyEvent.TestsDiff, HandleDiff);
+	await RegisterGuarded(Register, SkyEvent.TestsDiff, HandleDiff);
 
-await RegisterGuarded(Register, SkyEvent.TestsRunUpdated, HandleRunUpdated);
+	await RegisterGuarded(Register, SkyEvent.TestsRunUpdated, HandleRunUpdated);
 
-await RegisterGuarded(
-	Register,
+	await RegisterGuarded(
+		Register,
 
-	SkyEvent.TestsTaskStarted,
+		SkyEvent.TestsTaskStarted,
 
-	HandleTaskStarted,
-);
+		HandleTaskStarted,
+	);
 
-await RegisterGuarded(
-	Register,
+	await RegisterGuarded(
+		Register,
 
-	SkyEvent.TestsTaskFinished,
+		SkyEvent.TestsTaskFinished,
 
-	HandleTaskFinished,
-);
+		HandleTaskFinished,
+	);
 
-await RegisterGuarded(Register, SkyEvent.TestsCoverage, HandleCoverage);
+	await RegisterGuarded(Register, SkyEvent.TestsCoverage, HandleCoverage);
 
-await RegisterGuarded(Register, SkyEvent.TestsProfile, HandleProfile);
+	await RegisterGuarded(Register, SkyEvent.TestsProfile, HandleProfile);
 
-await RegisterGuarded(
-	Register,
+	await RegisterGuarded(
+		Register,
 
-	SkyEvent.TestsProfileUpdated,
+		SkyEvent.TestsProfileUpdated,
 
-	HandleProfileUpdated,
-);
+		HandleProfileUpdated,
+	);
 
-await RegisterGuarded(
-	Register,
+	await RegisterGuarded(
+		Register,
 
-	SkyEvent.TestsProfileRemoved,
+		SkyEvent.TestsProfileRemoved,
 
-	HandleProfileRemoved,
-);
+		HandleProfileRemoved,
+	);
 
-await RegisterGuarded(
-	Register,
+	await RegisterGuarded(
+		Register,
 
-	SkyEvent.TestsControllerCreated,
+		SkyEvent.TestsControllerCreated,
 
-	HandleControllerCreated,
-);
+		HandleControllerCreated,
+	);
 
-await RegisterGuarded(Register, SkyEvent.TestsRunStarted, HandleRunStarted);
+	await RegisterGuarded(Register, SkyEvent.TestsRunStarted, HandleRunStarted);
 
-await RegisterGuarded(Register, SkyEvent.TestsRunEnded, HandleRunEnded);
+	await RegisterGuarded(Register, SkyEvent.TestsRunEnded, HandleRunEnded);
 
-await RegisterGuarded(Register, SkyEvent.TestsResult, HandleTestResult);
+	await RegisterGuarded(Register, SkyEvent.TestsResult, HandleTestResult);
 
-await RegisterGuarded(
-	Register,
+	await RegisterGuarded(
+		Register,
 
-	SkyEvent.TestRunStarted,
+		SkyEvent.TestRunStarted,
 
-	HandleTestProviderRunStarted,
-);
+		HandleTestProviderRunStarted,
+	);
 
-await RegisterGuarded(
-	Register,
+	await RegisterGuarded(
+		Register,
 
-	SkyEvent.TestRunStatusChanged,
+		SkyEvent.TestRunStatusChanged,
 
-	HandleTestProviderRunStatusChanged,
-);
+		HandleTestProviderRunStatusChanged,
+	);
 };
 
 export default RegisterTestChannels;

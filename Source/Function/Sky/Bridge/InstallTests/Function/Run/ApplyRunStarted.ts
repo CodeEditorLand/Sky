@@ -8,9 +8,8 @@ import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
-import GetTestResultService from "../Service/GetTestResultService.js";
-
 import TestsBridgeState from "../../Value/TestsBridgeState.js";
+import GetTestResultService from "../Service/GetTestResultService.js";
 
 /**
  * Apply a run-started payload to `ITestResultService` without relaying it, so

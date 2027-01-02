@@ -5,12 +5,9 @@
  */
 
 import { Relay } from "../../../../Relay.js";
-
-import GetTestResultService from "../../Service/GetTestResultService.js";
-
-import EnsureLiveResult from "../../Run/EnsureLiveResult.js";
-
 import type Handler from "../../../Type/Handler.js";
+import EnsureLiveResult from "../../Run/EnsureLiveResult.js";
+import GetTestResultService from "../../Service/GetTestResultService.js";
 
 /** A test run task started; add it to the live result. */
 const HandleTaskStarted: Handler = (Payload: any): void => {

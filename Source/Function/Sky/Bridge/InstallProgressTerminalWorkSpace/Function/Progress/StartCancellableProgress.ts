@@ -5,15 +5,16 @@
  */
 
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import type CancellableProgressEntry from "../../Type/CancellableProgressEntry.js";
-
 import type ProgressTerminalWorkSpaceRuntime from "../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import NotifyProgressCancel from "./NotifyProgressCancel.js";
 
 /** Open a cancellable workbench notification; `false` when `IProgressService` is unavailable. */
-export default (Runtime: ProgressTerminalWorkSpaceRuntime, ID: string, Title?: string): boolean => {
+export default (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	ID: string,
+	Title?: string,
+): boolean => {
 	const Svc = ReadCelService(CelServiceKey.Progress);
 
 	if (typeof Svc?.withProgress !== "function") return false;

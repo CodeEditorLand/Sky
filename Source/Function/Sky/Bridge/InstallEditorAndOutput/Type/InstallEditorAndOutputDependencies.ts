@@ -5,9 +5,7 @@
  */
 
 import type Invoke from "./Invoke.js";
-
 import type ResolveUIRequest from "./ResolveUIRequest.js";
-
 import type Workbench from "./Workbench.js";
 
 /** Install-time dependencies supplied by the Sky bridge installer. */

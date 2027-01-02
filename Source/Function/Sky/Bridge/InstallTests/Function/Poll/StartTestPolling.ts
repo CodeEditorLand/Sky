@@ -5,27 +5,19 @@
  */
 
 import { ResolveOperationClass } from "@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js";
-
 import {
 	Sleep,
 	SystemClock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
-import CocoonRequest from "../Bridge/CocoonRequest.js";
-
-import RegisterController from "../Controller/RegisterController.js";
-
-import UpdateController from "../Controller/UpdateController.js";
-
-import RemoveTestProfile from "../Controller/RemoveTestProfile.js";
-
-import PublishTestDiff from "../Diff/PublishTestDiff.js";
-
-import RegisterTestProfile from "../Controller/RegisterTestProfile.js";
-
-import UpdateTestProfile from "../Controller/UpdateTestProfile.js";
-
 import TestsBridgeState from "../../Value/TestsBridgeState.js";
+import CocoonRequest from "../Bridge/CocoonRequest.js";
+import RegisterController from "../Controller/RegisterController.js";
+import RegisterTestProfile from "../Controller/RegisterTestProfile.js";
+import RemoveTestProfile from "../Controller/RemoveTestProfile.js";
+import UpdateController from "../Controller/UpdateController.js";
+import UpdateTestProfile from "../Controller/UpdateTestProfile.js";
+import PublishTestDiff from "../Diff/PublishTestDiff.js";
 
 // Long-poll Cocoon for test controller/diff events captured from the ext
 // host's `MainThreadTestingShape` calls. A failed poll backs off before
@@ -72,9 +64,7 @@ const StartTestPolling = (): void => {
 							RegisterController(
 								String(Event.controllerID ?? ""),
 
-								String(
-									Event.label ?? Event.controllerID ?? "",
-								),
+								String(Event.label ?? Event.controllerID ?? ""),
 
 								typeof Event.capabilities === "number"
 									? Event.capabilities
@@ -86,9 +76,7 @@ const StartTestPolling = (): void => {
 
 								Event.patch,
 							);
-						} else if (
-							Event?.kind === "unregister-controller"
-						) {
+						} else if (Event?.kind === "unregister-controller") {
 							const ID = String(Event.controllerID ?? "");
 
 							const Disposable =

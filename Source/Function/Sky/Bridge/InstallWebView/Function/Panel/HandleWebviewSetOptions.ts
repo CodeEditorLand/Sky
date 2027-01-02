@@ -7,8 +7,7 @@
 import { Relay } from "../../../Relay.js";
 
 export default (Payload: any): void => {
-	const Handle: string | number =
-		Payload?.handle ?? Payload?.viewId ?? "";
+	const Handle: string | number = Payload?.handle ?? Payload?.viewId ?? "";
 
 	const Options = Payload?.options ?? Payload;
 
@@ -21,8 +20,7 @@ export default (Payload: any): void => {
 
 	const HandleRegistry: Map<string | number, any> | undefined = (
 		globalThis as any
-	).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ as
-		Map<string | number, any> | undefined;
+	).__CEL_WEBVIEW_VIEWS_BY_HANDLE__ as Map<string | number, any> | undefined;
 
 	const Entry =
 		(typeof Handle === "string" && Registry?.get(Handle)) ||

@@ -4,9 +4,8 @@
  * @module Bridge/InstallLanguageFeatures/Function/Invoke/ResolveItem
  */
 
-import InvokeFeature from "./InvokeFeature.js";
-
 import type LanguageFeatureRuntime from "../../Type/LanguageFeatureRuntime.js";
+import InvokeFeature from "./InvokeFeature.js";
 
 /** Invokes a Mountain resolve channel with the provider handle and id. */
 export default async (
@@ -22,8 +21,12 @@ export default async (
 
 	Token: any,
 ): Promise<any> => {
-	if (Handle === undefined || ID === undefined || ID === null)
-		return null;
+	if (Handle === undefined || ID === undefined || ID === null) return null;
 
-	return InvokeFeature(Runtime, Method, { handle: Handle, [Field]: ID }, Token);
+	return InvokeFeature(
+		Runtime,
+		Method,
+		{ handle: Handle, [Field]: ID },
+		Token,
+	);
 };

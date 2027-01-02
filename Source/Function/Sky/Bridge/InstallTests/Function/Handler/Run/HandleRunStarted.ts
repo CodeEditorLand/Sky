@@ -5,12 +5,9 @@
  */
 
 import { Relay } from "../../../../Relay.js";
-
-import ForwardToWorkbench from "../../Bridge/ForwardToWorkbench.js";
-
-import ApplyRunStarted from "../../Run/ApplyRunStarted.js";
-
 import type Handler from "../../../Type/Handler.js";
+import ForwardToWorkbench from "../../Bridge/ForwardToWorkbench.js";
+import ApplyRunStarted from "../../Run/ApplyRunStarted.js";
 
 /**
  * A TestRun has started. Extensions call `controller.createTestRun(request, name)`

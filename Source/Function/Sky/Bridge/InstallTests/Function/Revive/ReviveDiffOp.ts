@@ -4,11 +4,9 @@
  * @module Bridge/InstallTests/Function/Revive/ReviveDiffOp
  */
 
-import ReviveURI from "./ReviveURI.js";
-
 import ReviveInternalTestItem from "./ReviveInternalTestItem.js";
-
 import ReviveTestItemUpdate from "./ReviveTestItemUpdate.js";
+import ReviveURI from "./ReviveURI.js";
 
 /** Revive one serialized `TestsDiffOp`. */
 const ReviveDiffOp = (Value: any): any => {

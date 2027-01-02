@@ -5,7 +5,6 @@
  */
 
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import RevivedRange from "../../Class/RevivedRange.js";
 
 /** Revive one serialized `IRange`. */

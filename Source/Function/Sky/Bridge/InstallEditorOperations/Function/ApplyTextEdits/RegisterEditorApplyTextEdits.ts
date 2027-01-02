@@ -7,7 +7,6 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import HandleEditorApplyTextEdits from "./HandleEditorApplyTextEdits.js";
 
 export default async (Runtime: EditorOperationsRuntime): Promise<void> => {

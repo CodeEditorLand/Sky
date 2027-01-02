@@ -5,21 +5,13 @@
  */
 
 import { SkyLanguageFeaturesAdapter } from "../../../../../Generated/Bridge/SkyBridgeAdapters/LanguageFeatures.js";
-
-import ArrayOf from "../Function/Normalize/ArrayOf.js";
-
-import ModelURI from "../Function/Normalize/ModelURI.js";
-
-import Position0 from "../Function/Normalize/Position0.js";
-
-import ReviveUris from "../Function/Normalize/ReviveUris.js";
-
-import WithHandle from "../Function/Normalize/WithHandle.js";
-
 import InvokeFeature from "../Function/Invoke/InvokeFeature.js";
-
 import ReleaseItem from "../Function/Invoke/ReleaseItem.js";
-
+import ArrayOf from "../Function/Normalize/ArrayOf.js";
+import ModelURI from "../Function/Normalize/ModelURI.js";
+import Position0 from "../Function/Normalize/Position0.js";
+import ReviveUris from "../Function/Normalize/ReviveUris.js";
+import WithHandle from "../Function/Normalize/WithHandle.js";
 import type LanguageFeatureRuntime from "../Type/LanguageFeatureRuntime.js";
 
 /**
@@ -39,7 +31,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		if (!URI) return undefined;
 
-		const Response = await InvokeFeature(Runtime,
+		const Response = await InvokeFeature(
+			Runtime,
+
 			"language:prepareCallHierarchy",
 
 			{ position: Position0(Position), uri: URI },
@@ -52,7 +46,8 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 		if (Items.length === 0) return undefined;
 
 		const ProviderHandle =
-			SkyLanguageFeaturesAdapter.DecodeProviderHandle(Items[0]) ?? SkyLanguageFeaturesAdapter.DecodeProviderHandle(Response);
+			SkyLanguageFeaturesAdapter.DecodeProviderHandle(Items[0]) ??
+			SkyLanguageFeaturesAdapter.DecodeProviderHandle(Response);
 
 		const Roots = Items.map((Item: any) =>
 			WithHandle(ReviveUris(Runtime, Item), ProviderHandle),
@@ -61,7 +56,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 		return {
 			dispose: () => {
 				for (const Item of Items) {
-					ReleaseItem(Runtime,
+					ReleaseItem(
+						Runtime,
+
 						"language:releaseCallHierarchy",
 
 						ProviderHandle,
@@ -91,7 +88,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 		}
 
 		return ArrayOf(
-			await InvokeFeature(Runtime,
+			await InvokeFeature(
+				Runtime,
+
 				"language:provideCallHierarchyIncomingCalls",
 
 				{ handle: Handle, itemId: ItemID, sessionId: SessionID },
@@ -101,9 +100,7 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 		).map((Call: any) => ({
 			from: WithHandle(ReviveUris(Runtime, Call?.from), Handle),
 
-			fromRanges: Array.isArray(Call?.fromRanges)
-				? Call.fromRanges
-				: [],
+			fromRanges: Array.isArray(Call?.fromRanges) ? Call.fromRanges : [],
 		}));
 	},
 
@@ -123,7 +120,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 		}
 
 		return ArrayOf(
-			await InvokeFeature(Runtime,
+			await InvokeFeature(
+				Runtime,
+
 				"language:provideCallHierarchyOutgoingCalls",
 
 				{ handle: Handle, itemId: ItemID, sessionId: SessionID },
@@ -131,9 +130,7 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 				Token,
 			),
 		).map((Call: any) => ({
-			fromRanges: Array.isArray(Call?.fromRanges)
-				? Call.fromRanges
-				: [],
+			fromRanges: Array.isArray(Call?.fromRanges) ? Call.fromRanges : [],
 
 			to: WithHandle(ReviveUris(Runtime, Call?.to), Handle),
 		}));

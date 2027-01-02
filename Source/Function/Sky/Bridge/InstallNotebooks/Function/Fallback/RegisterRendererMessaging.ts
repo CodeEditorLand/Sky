@@ -9,7 +9,6 @@ import RecordDiagnostic, {
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import InvokeMountain from "../Bridge/InvokeMountain.js";
-
 import ReadServices from "../Bridge/ReadServices.js";
 
 /**

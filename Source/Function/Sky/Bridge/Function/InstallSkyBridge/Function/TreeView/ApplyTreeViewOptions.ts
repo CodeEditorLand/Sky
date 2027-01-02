@@ -4,10 +4,8 @@
  * @module Bridge/Function/InstallSkyBridge/Function/TreeView/ApplyTreeViewOptions
  */
 
-import GetServices from "../GetServices.js";
-
 import type CelTreeViewOptions from "../../Type/CelTreeViewOptions.js";
-
+import GetServices from "../GetServices.js";
 import CreateTreeViewDragAndDropController from "./CreateTreeViewDragAndDropController.js";
 
 /**
@@ -58,4 +56,5 @@ const ApplyTreeViewOptions = (
 
 	return true;
 };
+
 export default ApplyTreeViewOptions;

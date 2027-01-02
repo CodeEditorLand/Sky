@@ -7,7 +7,6 @@
 import { expect, vi } from "vitest";
 
 import BuildInstall from "./BuildInstall.js";
-
 import CreateModel from "./CreateModel.js";
 
 /** Assert grouped text edits convert into flat ResourceTextEdit entries for BulkEdit.apply. */

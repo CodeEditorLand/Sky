@@ -5,7 +5,6 @@
  */
 
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import ReviveInsetURI from "./ReviveInsetURI.js";
 
 /** Translates ext-host webview options into the workbench `contentOptions` shape. */
@@ -22,7 +21,9 @@ export default (Runtime: EditorOperationsRuntime, Options: any): any => {
 		forwardUntrustedKeypressEvents: true,
 
 		localResourceRoots: Array.isArray(Source.localResourceRoots)
-			? Source.localResourceRoots.map((Value: any) => ReviveInsetURI(Runtime, Value))
+			? Source.localResourceRoots.map((Value: any) =>
+					ReviveInsetURI(Runtime, Value),
+				)
 			: undefined,
 
 		portMapping: Source.portMapping,

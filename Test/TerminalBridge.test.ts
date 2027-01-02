@@ -60,12 +60,19 @@ const Read = (Relative: string): string =>
 
 const ProgressTerminalWorkSpaceRoot = path.join(
 	LandRoot,
+
 	"Element",
+
 	"Sky",
+
 	"Source",
+
 	"Function",
+
 	"Sky",
+
 	"Bridge",
+
 	"InstallProgressTerminalWorkSpace",
 );
 

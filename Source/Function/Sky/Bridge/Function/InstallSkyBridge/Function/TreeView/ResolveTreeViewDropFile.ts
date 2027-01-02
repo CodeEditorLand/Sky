@@ -4,9 +4,8 @@
  * @module Bridge/Function/InstallSkyBridge/Function/TreeView/ResolveTreeViewDropFile
  */
 
-import EncodeBase64 from "./EncodeBase64.js";
-
 import SkyBridgeState from "../../Value/SkyBridgeState.js";
+import EncodeBase64 from "./EncodeBase64.js";
 
 /**
  * Resolve the bytes of one retained drop file for a
@@ -69,4 +68,5 @@ const ResolveTreeViewDropFile = async (
 
 	return { buffer: EncodeBase64(Bytes) };
 };
+
 export default ResolveTreeViewDropFile;

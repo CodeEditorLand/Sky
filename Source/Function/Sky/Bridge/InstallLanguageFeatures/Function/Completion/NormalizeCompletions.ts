@@ -5,12 +5,9 @@
  */
 
 import { SkyLanguageFeaturesAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/LanguageFeatures.js";
-
-import InflateCompletionItem from "./InflateCompletionItem.js";
-
-import ReleaseItem from "../Invoke/ReleaseItem.js";
-
 import type LanguageFeatureRuntime from "../../Type/LanguageFeatureRuntime.js";
+import ReleaseItem from "../Invoke/ReleaseItem.js";
+import InflateCompletionItem from "./InflateCompletionItem.js";
 
 /** Normalize a completion reply into a Monaco `CompletionList`. */
 export default (Runtime: LanguageFeatureRuntime, Response: any): any => {
@@ -26,7 +23,8 @@ export default (Runtime: LanguageFeatureRuntime, Response: any): any => {
 		};
 	}
 
-	const ProviderHandle = SkyLanguageFeaturesAdapter.DecodeProviderHandle(Response);
+	const ProviderHandle =
+		SkyLanguageFeaturesAdapter.DecodeProviderHandle(Response);
 
 	const RawItems = Array.isArray(Response.suggestions)
 		? Response.suggestions
@@ -36,8 +34,7 @@ export default (Runtime: LanguageFeatureRuntime, Response: any): any => {
 				? Response.items
 				: [];
 
-	const DefaultRange =
-		Response.a ?? Response.defaultRanges ?? Response.range;
+	const DefaultRange = Response.a ?? Response.defaultRanges ?? Response.range;
 
 	const Incomplete =
 		Response.incomplete === true ||
@@ -48,7 +45,9 @@ export default (Runtime: LanguageFeatureRuntime, Response: any): any => {
 		dispose:
 			ProviderHandle !== undefined && typeof Response.x === "number"
 				? () =>
-						ReleaseItem(Runtime,
+						ReleaseItem(
+							Runtime,
+
 							"language:releaseCompletionItems",
 
 							ProviderHandle,

@@ -12,4 +12,5 @@ import { DescriptorDOMMirrorChannels } from "../../../SurfaceDescriptorBridge.js
  */
 const DOMMirrorChannels: Readonly<Record<string, string>> =
 	DescriptorDOMMirrorChannels();
+
 export default DOMMirrorChannels;

@@ -4,10 +4,9 @@
  * @module Bridge/InstallEditorOperations/Function/TabInput/DescribeTabInput
  */
 
-import TabInputKind from "../../Value/TabInputKind.js";
 import NotebookInputTypeIDs from "../../Value/NotebookInputTypeIDs.js";
+import TabInputKind from "../../Value/TabInputKind.js";
 import TextInputTypeIDs from "../../Value/TextInputTypeIDs.js";
-
 import ReadInputResourceText from "./ReadInputResourceText.js";
 import ReadInputTypeID from "./ReadInputTypeID.js";
 import ReadInputURIText from "./ReadInputURIText.js";
@@ -35,7 +34,8 @@ export default (Editor: any, FallbackURI: string): any => {
 			const Input2 = ReadInputURIText(Editor?.input2?.uri);
 
 			const Result =
-				ReadInputURIText(Editor?.resource ?? Editor?.result) || Resource;
+				ReadInputURIText(Editor?.resource ?? Editor?.result) ||
+				Resource;
 
 			return Base && Input1 && Input2 && Result
 				? {

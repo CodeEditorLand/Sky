@@ -80,8 +80,7 @@ export default async (
 
 			if (Type.toLowerCase() === "text/uri-list") {
 				DTO["uriListData"] = AsString.split(/\r?\n/).filter(
-					(Line: string) =>
-						Line.length > 0 && !Line.startsWith("#"),
+					(Line: string) => Line.length > 0 && !Line.startsWith("#"),
 				);
 			}
 

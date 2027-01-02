@@ -5,21 +5,13 @@
  */
 
 import { SkyLanguageFeaturesAdapter } from "../../../../../Generated/Bridge/SkyBridgeAdapters/LanguageFeatures.js";
-
-import ArrayOf from "../Function/Normalize/ArrayOf.js";
-
-import ModelURI from "../Function/Normalize/ModelURI.js";
-
-import Position0 from "../Function/Normalize/Position0.js";
-
-import ReviveUris from "../Function/Normalize/ReviveUris.js";
-
-import WithHandle from "../Function/Normalize/WithHandle.js";
-
 import InvokeFeature from "../Function/Invoke/InvokeFeature.js";
-
 import ReleaseItem from "../Function/Invoke/ReleaseItem.js";
-
+import ArrayOf from "../Function/Normalize/ArrayOf.js";
+import ModelURI from "../Function/Normalize/ModelURI.js";
+import Position0 from "../Function/Normalize/Position0.js";
+import ReviveUris from "../Function/Normalize/ReviveUris.js";
+import WithHandle from "../Function/Normalize/WithHandle.js";
 import type LanguageFeatureRuntime from "../Type/LanguageFeatureRuntime.js";
 
 /** Type-hierarchy provider with the same session/handle stamping. */
@@ -35,7 +27,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		if (!URI) return undefined;
 
-		const Response = await InvokeFeature(Runtime,
+		const Response = await InvokeFeature(
+			Runtime,
+
 			"language:prepareTypeHierarchy",
 
 			{ position: Position0(Position), uri: URI },
@@ -48,7 +42,8 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 		if (Items.length === 0) return undefined;
 
 		const ProviderHandle =
-			SkyLanguageFeaturesAdapter.DecodeProviderHandle(Items[0]) ?? SkyLanguageFeaturesAdapter.DecodeProviderHandle(Response);
+			SkyLanguageFeaturesAdapter.DecodeProviderHandle(Items[0]) ??
+			SkyLanguageFeaturesAdapter.DecodeProviderHandle(Response);
 
 		const Roots = Items.map((Item: any) =>
 			WithHandle(ReviveUris(Runtime, Item), ProviderHandle),
@@ -57,7 +52,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 		return {
 			dispose: () => {
 				for (const Item of Items) {
-					ReleaseItem(Runtime,
+					ReleaseItem(
+						Runtime,
+
 						"language:releaseTypeHierarchy",
 
 						ProviderHandle,
@@ -87,7 +84,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 		}
 
 		return ArrayOf(
-			await InvokeFeature(Runtime,
+			await InvokeFeature(
+				Runtime,
+
 				"language:provideTypeHierarchySubtypes",
 
 				{ handle: Handle, itemId: ItemID, sessionId: SessionID },
@@ -113,7 +112,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 		}
 
 		return ArrayOf(
-			await InvokeFeature(Runtime,
+			await InvokeFeature(
+				Runtime,
+
 				"language:provideTypeHierarchySupertypes",
 
 				{ handle: Handle, itemId: ItemID, sessionId: SessionID },

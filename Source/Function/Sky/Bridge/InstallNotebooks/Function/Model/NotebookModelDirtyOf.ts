@@ -5,7 +5,6 @@
  */
 
 import type NotebookModelBinding from "../../Type/NotebookModelBinding.js";
-
 import ReadServices from "../Bridge/ReadServices.js";
 
 /** Reads the current dirty flag of one bound workbench notebook model. */

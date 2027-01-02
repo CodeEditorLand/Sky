@@ -5,19 +5,12 @@
  */
 
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import BuildResourceFileEdit from "./BuildResourceFileEdit.js";
-
 import BuildTextEdit from "./BuildTextEdit.js";
-
 import FindOpenModel from "./FindOpenModel.js";
-
 import IsFileEditEntry from "./IsFileEditEntry.js";
-
 import NormalizeTextEditRange from "./NormalizeTextEditRange.js";
-
 import NormalizeTextEditText from "./NormalizeTextEditText.js";
-
 import ResolveEditResource from "./ResolveEditResource.js";
 
 /** Applies edit entries via `BulkEdit.apply` when available, else direct Monaco model edits. */
@@ -82,9 +75,7 @@ export default async (
 		const Resolved = ResolveEditResource(URI, ModelService, RawResource);
 
 		const VersionID =
-			typeof Entry.versionId === "number"
-				? Entry.versionId
-				: undefined;
+			typeof Entry.versionId === "number" ? Entry.versionId : undefined;
 
 		const Metadata = Entry.metadata;
 
@@ -106,17 +97,14 @@ export default async (
 			};
 
 			const EditVersionID =
-				typeof Edit.versionId === "number"
-					? Edit.versionId
-					: VersionID;
+				typeof Edit.versionId === "number" ? Edit.versionId : VersionID;
 
 			if (typeof EditVersionID === "number")
 				FlatEdit.versionId = EditVersionID;
 
 			const EditMetadata = Edit.metadata ?? Metadata;
 
-			if (EditMetadata !== undefined)
-				FlatEdit.metadata = EditMetadata;
+			if (EditMetadata !== undefined) FlatEdit.metadata = EditMetadata;
 
 			FlatEdits.push(FlatEdit);
 		}

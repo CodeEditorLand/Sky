@@ -9,9 +9,8 @@ import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
-import type OutputRuntime from "../../Type/OutputRuntime.js";
-
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
+import type OutputRuntime from "../../Type/OutputRuntime.js";
 
 // Re-route through the real `IOutputService` exposed on
 // `__CEL_SERVICES__.Output` (Accessor.ts). Calling

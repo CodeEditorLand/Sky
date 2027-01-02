@@ -4,14 +4,13 @@
  * @module Bridge/InstallProgressTerminalWorkSpace/Function/Terminal/Tracking/WireActiveTerminalTracking
  */
 
-import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import { SkyTerminalAdapter } from "../../../../../../../Generated/Bridge/SkyBridgeAdapters/Terminal.js";
-
-import { CelServiceKey, ReadCelService } from "../../../../Services.Registry.js";
-
+import {
+	CelServiceKey,
+	ReadCelService,
+} from "../../../../Services.Registry.js";
+import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
 import InvokeMountainWithRetry from "../../Bridge/InvokeMountainWithRetry.js";
-
 import RefreshTerminalProviders from "../../Provider/Refresh/RefreshTerminalProviders.js";
 
 /** Subscribe to active-terminal changes so `localPty:setActive` follows tab switches; swallows every error. */
@@ -31,8 +30,9 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime): void => {
 			try {
 				void InvokeMountainWithRetry("localPty:setActive", [
 					typeof Instance?.instanceId === "number"
-						? (Runtime.HostIDByInstanceID.get(Instance.instanceId) ??
-							Instance.instanceId)
+						? (Runtime.HostIDByInstanceID.get(
+								Instance.instanceId,
+							) ?? Instance.instanceId)
 						: (null satisfies number | null),
 				]);
 			} catch {

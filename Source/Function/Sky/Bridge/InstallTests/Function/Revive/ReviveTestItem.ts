@@ -4,9 +4,8 @@
  * @module Bridge/InstallTests/Function/Revive/ReviveTestItem
  */
 
-import ReviveURI from "./ReviveURI.js";
-
 import ReviveRange from "./ReviveRange.js";
+import ReviveURI from "./ReviveURI.js";
 
 /** Revive one serialized `ITestItem`. */
 const ReviveTestItem = (Value: any): any => {

@@ -4,15 +4,11 @@
  * @module Bridge/InstallTests/Function/Register/ReplayPendingEvents
  */
 
-import RegisterExtHostTesting from "../ExtHost/RegisterExtHostTesting.js";
-
-import RegisterCancelForwarder from "../ExtHost/RegisterCancelForwarder.js";
-
-import RegisterWorkbenchForwarders from "../ExtHost/RegisterWorkbenchForwarders.js";
-
-import GetTestService from "../Service/GetTestService.js";
-
 import TestsBridgeState from "../../Value/TestsBridgeState.js";
+import RegisterCancelForwarder from "../ExtHost/RegisterCancelForwarder.js";
+import RegisterExtHostTesting from "../ExtHost/RegisterExtHostTesting.js";
+import RegisterWorkbenchForwarders from "../ExtHost/RegisterWorkbenchForwarders.js";
+import GetTestService from "../Service/GetTestService.js";
 
 const ReplayPendingEvents = (): void => {
 	const Svc = GetTestService();

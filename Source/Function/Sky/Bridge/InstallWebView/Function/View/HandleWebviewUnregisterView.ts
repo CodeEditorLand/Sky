@@ -7,7 +7,6 @@
 import { GlobalProviderRegistrationBroker } from "@codeeditorland/common/Generated/ProviderRegistration/ProviderRegistration.js";
 
 import { Relay } from "../../../Relay.js";
-
 import type WebViewRuntime from "../../Type/WebViewRuntime.js";
 
 export default (Runtime: WebViewRuntime, Payload: any): void => {

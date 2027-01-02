@@ -5,14 +5,10 @@
  */
 
 import { OnServicesReady } from "../../../ServiceReadiness.js";
-
-import GetTestService from "../Service/GetTestService.js";
-
-import ReplayPendingEvents from "./ReplayPendingEvents.js";
-
 import type Handler from "../../Type/Handler.js";
-
 import TestsBridgeState from "../../Value/TestsBridgeState.js";
+import GetTestService from "../Service/GetTestService.js";
+import ReplayPendingEvents from "./ReplayPendingEvents.js";
 
 const RegisterGuarded = async (
 	Register: (Channel: string, Handler: Handler) => Promise<void>,

@@ -5,7 +5,6 @@
  */
 
 import NotebookBytesBase64 from "./NotebookBytesBase64.js";
-
 import NotebookValueBytes from "./NotebookValueBytes.js";
 
 /** Maps one workbench output item to `{ mime, valueBytes: "<base64>" }`. */

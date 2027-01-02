@@ -7,13 +7,15 @@
 import { vi } from "vitest";
 
 import InstallEditorAndOutput from "../../../Source/Function/Sky/Bridge/InstallEditorAndOutput.js";
-
-import { CreateFakeBridge, CreateFakeURI, InstallFakeDOM, InstallFakeServices } from "../../FakeBridge.js";
+import {
+	CreateFakeBridge,
+	CreateFakeURI,
+	InstallFakeDOM,
+	InstallFakeServices,
+} from "../../FakeBridge.js";
 
 /** Install the editor/output bridge with fake workbench, IPC and service doubles. */
-export default async (
-	ExtraServices: Record<string, unknown> = {},
-) => {
+export default async (ExtraServices: Record<string, unknown> = {}) => {
 	InstallFakeDOM();
 
 	InstallFakeServices({

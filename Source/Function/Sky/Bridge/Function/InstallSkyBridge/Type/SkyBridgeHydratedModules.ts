@@ -5,9 +5,7 @@
  */
 
 import type ApplyHTMLToWebView from "../../../ApplyHTMLToWebView.js";
-
 import type Notification from "../../../Notification.js";
-
 import type Progress from "../../../Progress.js";
 
 /** DOM-bridge factories hydrated concurrently by the install pass. */

@@ -9,7 +9,6 @@ import RecordDiagnostic, {
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import DispatchDOM from "../Bridge/DispatchDOM.js";
-
 import InvokeMountain from "../Bridge/InvokeMountain.js";
 
 /** Handles the fallback `cel:notebook:kernel-source-actions` DOM event. */
@@ -17,8 +16,7 @@ export default (Event: Event): void => {
 	try {
 		const Detail = (Event as CustomEvent).detail as any;
 
-		const Handle =
-			Detail?.handle ?? Detail?.providerHandle ?? Detail;
+		const Handle = Detail?.handle ?? Detail?.providerHandle ?? Detail;
 
 		if (Handle === undefined || Handle === null || Handle === "") {
 			return;

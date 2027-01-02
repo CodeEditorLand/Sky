@@ -5,11 +5,13 @@
  */
 
 import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import FindTerminalInstance from "../Instance/FindTerminalInstance.js";
 
 /** Flushes buffered custom-PTY output once `xterm.raw.write` exists; returns whether the buffer drained. */
-export default (Runtime: ProgressTerminalWorkSpaceRuntime, ID: number): boolean => {
+export default (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	ID: number,
+): boolean => {
 	const Buffered = Runtime.PendingOutput.get(ID);
 
 	if (!Buffered || Buffered.length === 0) return true;

@@ -6,25 +6,17 @@
 
 import { expect, vi } from "vitest";
 
-import InstallLanguageFeatures from "../../../Source/Function/Sky/Bridge/InstallLanguageFeatures.js";
-
-import { InstallFakeDOM, InstallFakeServices } from "../../FakeBridge.js";
-
 import {
 	KeyOfRelayedDocument,
 	WaitForRelayedDocument,
 } from "../../../../Cocoon/Source/Protocol/Server/Function/ExtHost/DocumentRelayReadiness.js";
-
 import MarkExtHostReady from "../../../../Cocoon/Source/Protocol/Server/Function/ExtHost/MarkExtHostReady.js";
-
 import SendToExtHost from "../../../../Cocoon/Source/Protocol/Server/Function/ExtHost/SendToExtHost.js";
-
+import InstallLanguageFeatures from "../../../Source/Function/Sky/Bridge/InstallLanguageFeatures.js";
+import { InstallFakeDOM, InstallFakeServices } from "../../FakeBridge.js";
 import BuildServices from "./BuildServices.js";
-
 import DocumentDeltaFrame from "./DocumentDeltaFrame.js";
-
 import FileURI from "./FileURI.js";
-
 import TaggedFileURI from "./TaggedFileURI.js";
 
 /** Assert hover returns the provider result when the document delta arrives before the provider request. */
@@ -32,9 +24,11 @@ export default async (): Promise<void> => {
 	InstallFakeDOM();
 
 	const { Registries, Services } = BuildServices();
+
 	InstallFakeServices(Services);
 
 	let HoverResolve: (Value: any) => void;
+
 	const HoverPromise = new Promise((Resolve) => {
 		HoverResolve = Resolve;
 	});
@@ -46,8 +40,10 @@ export default async (): Promise<void> => {
 			// Simulate Mountain awaiting Vine notification (fix #2)
 			// The notification is awaited before returning
 			const Result = await HoverPromise;
+
 			return Result;
 		}
+
 		return undefined;
 	});
 
@@ -60,6 +56,7 @@ export default async (): Promise<void> => {
 
 	const Token = {
 		isCancellationRequested: false,
+
 		onCancellationRequested: vi.fn(() => ({ dispose: vi.fn() })),
 	};
 
@@ -67,8 +64,11 @@ export default async (): Promise<void> => {
 	// This simulates the race condition that caused the original failure
 	const HoverTask = Hover.provideHover(
 		{ uri: { toString: () => "file:///test.ts" } },
+
 		{ column: 10, lineNumber: 5 },
+
 		Token,
+
 		{ includeDeclaration: true },
 	);
 
@@ -76,7 +76,10 @@ export default async (): Promise<void> => {
 	// because the document hasn't been delivered yet (fix #3: WaitForRelayedDocument)
 
 	// Verify the provider hasn't been called yet (document not ready)
-	expect(Invoke).not.toHaveBeenCalledWith("MountainIPCInvoke", expect.objectContaining({ method: "language:provideHover" }));
+	expect(Invoke).not.toHaveBeenCalledWith(
+		"MountainIPCInvoke",
+		expect.objectContaining({ method: "language:provideHover" }),
+	);
 
 	// Now deliver the document delta through Cocoon's queue (fix #1: ordered forward queue in Wind)
 	// This simulates Wind forwarding the $acceptDocumentsAndEditorsDelta frame
@@ -87,6 +90,7 @@ export default async (): Promise<void> => {
 
 	// Frame is queued because ext-host not ready yet
 	const Key = KeyOfRelayedDocument(TaggedFileURI("file:///test.ts"))!;
+
 	expect(await WaitForRelayedDocument(Key, 10)).toBe("Unknown");
 
 	// Mark ext-host ready (fix #3: flushes queued frames in order)
@@ -101,19 +105,25 @@ export default async (): Promise<void> => {
 	const Result = await HoverTask;
 
 	// Verify hover returns the provider result (NOT null!)
-	expect(Result).toEqual({ contents: [{ value: "hover result for test.ts" }] });
+	expect(Result).toEqual({
+		contents: [{ value: "hover result for test.ts" }],
+	});
 
 	// Verify MountainIPCInvoke was called with correct parameters
 	const Calls = Invoke.mock.calls.filter(
-		([Cmd, Args]) => Cmd === "MountainIPCInvoke" && Args?.method === "language:provideHover"
+		([Cmd, Args]) =>
+			Cmd === "MountainIPCInvoke" &&
+			Args?.method === "language:provideHover",
 	);
+
 	expect(Calls).toHaveLength(1);
+
 	expect(Calls[0][1].params[0]).toEqual(
 		expect.objectContaining({
-			uri: "file:///test.ts",
+			context: { includeDeclaration: true },
 			position: { character: 9, line: 4 }, // zero-based
 			requestId: expect.any(String),
-			context: { includeDeclaration: true },
-		})
+			uri: "file:///test.ts",
+		}),
 	);
 };

@@ -5,28 +5,17 @@
  */
 
 import { SkyTestingAdapter } from "../../../../../Generated/Bridge/SkyBridgeAdapters/Testing.js";
-
 import { HostInvoke } from "../../../../Polyfill/Host.js";
-
 import { OnServicesReady } from "../../ServiceReadiness.js";
-
 import type InstallTestsDependencies from "../Type/InstallTestsDependencies.js";
-
-import ResetTestsSession from "./ResetTestsSession.js";
-
-import ProbeTestService from "./Service/ProbeTestService.js";
-
-import GetTestService from "./Service/GetTestService.js";
-
-import RegisterExtHostTesting from "./ExtHost/RegisterExtHostTesting.js";
-
 import RegisterCancelForwarder from "./ExtHost/RegisterCancelForwarder.js";
-
+import RegisterExtHostTesting from "./ExtHost/RegisterExtHostTesting.js";
 import RegisterWorkbenchForwarders from "./ExtHost/RegisterWorkbenchForwarders.js";
-
-import RegisterTestChannels from "./Register/RegisterTestChannels.js";
-
 import StartTestPolling from "./Poll/StartTestPolling.js";
+import RegisterTestChannels from "./Register/RegisterTestChannels.js";
+import ResetTestsSession from "./ResetTestsSession.js";
+import GetTestService from "./Service/GetTestService.js";
+import ProbeTestService from "./Service/ProbeTestService.js";
 
 /**
  * Stock `MainThreadTesting` receives raw ext-host test frames and owns test
@@ -37,7 +26,9 @@ import StartTestPolling from "./Poll/StartTestPolling.js";
  * consequence of the ownership rows (runtime native-RPC gate; non-native
  * shells keep the Sky controller/diff path).
  */
-export default async (Dependencies: InstallTestsDependencies): Promise<void> => {
+export default async (
+	Dependencies: InstallTestsDependencies,
+): Promise<void> => {
 	const { Register, RegisterCleanup } = Dependencies;
 
 	const Cleanup = (): void => ResetTestsSession();

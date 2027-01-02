@@ -4,11 +4,9 @@
  * @module Bridge/Function/InstallSkyBridge/Function/Installers/LaunchLanguageFeatures
  */
 
-import GetServices from "../GetServices.js";
-
-import Invoke from "../../Value/Invoke.js";
-
 import type SkyBridgeInstallSession from "../../Type/SkyBridgeInstallSession.js";
+import Invoke from "../../Value/Invoke.js";
+import GetServices from "../GetServices.js";
 
 // ---- Language features (hover, completion, definition, ...) ----
 // Registers wildcard Monaco providers with the workbench's

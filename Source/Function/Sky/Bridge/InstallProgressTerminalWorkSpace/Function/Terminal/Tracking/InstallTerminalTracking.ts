@@ -4,12 +4,12 @@
  * @module Bridge/InstallProgressTerminalWorkSpace/Function/Terminal/Tracking/InstallTerminalTracking
  */
 
-import { CelServiceKey, ReadCelService } from "../../../../Services.Registry.js";
-
 import { OnServicesReady } from "../../../../ServiceReadiness.js";
-
+import {
+	CelServiceKey,
+	ReadCelService,
+} from "../../../../Services.Registry.js";
 import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import WireTerminalTracking from "./WireTerminalTracking.js";
 
 /** Wires terminal tracking immediately when the terminal service exists, else once services are ready. */

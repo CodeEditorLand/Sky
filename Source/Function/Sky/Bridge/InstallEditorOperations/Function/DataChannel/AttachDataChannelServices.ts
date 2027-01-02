@@ -5,9 +5,7 @@
  */
 
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import DispatchEditorDOM from "../Bridge/DispatchEditorDOM.js";
 import NotifyCocoon from "../Bridge/NotifyCocoon.js";
 
@@ -26,9 +24,9 @@ export default (Runtime: EditorOperationsRuntime): void => {
 	const LinkPresentationService =
 		ReadCelService<any>(
 			CelServiceKey.LinkPresentationService,
+
 			Services,
-		) ??
-		ReadCelService<any>(CelServiceKey.LinkPresentation, Services);
+		) ?? ReadCelService<any>(CelServiceKey.LinkPresentation, Services);
 
 	if (!DataChannelService && !LinkPresentationService) return;
 
@@ -58,7 +56,9 @@ export default (Runtime: EditorOperationsRuntime): void => {
 				source: Rule?.uriPattern?.source ?? Rule?.source ?? "",
 			}));
 
-			NotifyCocoon(Runtime,
+			NotifyCocoon(
+				Runtime,
+
 				"ExtHostDataChannels$acceptLinkPresentationRules",
 
 				{ rules: Rules },

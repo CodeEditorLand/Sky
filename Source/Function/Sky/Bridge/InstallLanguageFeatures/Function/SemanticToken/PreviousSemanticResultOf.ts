@@ -4,9 +4,8 @@
  * @module Bridge/InstallLanguageFeatures/Function/SemanticToken/PreviousSemanticResultOf
  */
 
-import SemanticResultIDOf from "./SemanticResultIDOf.js";
-
 import type LanguageFeatureRuntime from "../../Type/LanguageFeatureRuntime.js";
+import SemanticResultIDOf from "./SemanticResultIDOf.js";
 
 /**
  * Resolves the previous result id to forward for `Key`: only the last
@@ -39,7 +38,5 @@ export default (
 
 	const Raw = SemanticResultIDOf(State.rawResultId);
 
-	return Raw === null
-		? { raw: null }
-		: { handle: State.handle, raw: Raw };
+	return Raw === null ? { raw: null } : { handle: State.handle, raw: Raw };
 };

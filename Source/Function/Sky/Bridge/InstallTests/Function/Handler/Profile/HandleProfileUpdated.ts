@@ -5,10 +5,8 @@
  */
 
 import { Relay } from "../../../../Relay.js";
-
-import UpdateTestProfile from "../../Controller/UpdateTestProfile.js";
-
 import type Handler from "../../../Type/Handler.js";
+import UpdateTestProfile from "../../Controller/UpdateTestProfile.js";
 
 /** A run profile configuration was updated (`updateTestRunConfig`). */
 const HandleProfileUpdated: Handler = (Payload: any): void => {

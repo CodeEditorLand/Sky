@@ -9,12 +9,9 @@ import RecordDiagnostic, {
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { SkyTestingAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/Testing.js";
-
-import MountainEffect from "../Bridge/MountainEffect.js";
-
-import CocoonNotify from "../Bridge/CocoonNotify.js";
-
 import TestsBridgeState from "../../Value/TestsBridgeState.js";
+import CocoonNotify from "../Bridge/CocoonNotify.js";
+import MountainEffect from "../Bridge/MountainEffect.js";
 
 /**
  * Forward workbench test-run cancellation to the ext host's
@@ -68,7 +65,10 @@ const RegisterCancelForwarder = (Svc: any): void => {
 
 					"[Sky:Tests] cancelExtensionTestRun effect unavailable; using direct Cocoon notification",
 
-					{ Source: "InstallTests.ts:RegisterCancelForwarder", Tag: "sky-bridge" },
+					{
+						Source: "InstallTests.ts:RegisterCancelForwarder",
+						Tag: "sky-bridge",
+					},
 				);
 
 				CocoonNotify("ExtHostTesting$cancelExtensionTestRun", Payload);

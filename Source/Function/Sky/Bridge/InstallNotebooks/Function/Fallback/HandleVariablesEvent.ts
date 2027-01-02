@@ -5,13 +5,11 @@
  */
 
 import { MintRequestID } from "@codeeditorland/common/Target/Function/Identity.js";
-
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import DispatchDOM from "../Bridge/DispatchDOM.js";
-
 import InvokeMountain from "../Bridge/InvokeMountain.js";
 
 /** Handles the fallback `cel:notebook:variables` DOM event. */
@@ -33,8 +31,7 @@ export default (Event: Event): void => {
 		}
 
 		const RequestID =
-			typeof Detail?.requestId === "string" &&
-			Detail.requestId.length > 0
+			typeof Detail?.requestId === "string" && Detail.requestId.length > 0
 				? Detail.requestId
 				: `sky-notebook-variables-${MintRequestID()}`;
 

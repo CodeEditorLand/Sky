@@ -7,7 +7,6 @@
 import { expect, vi } from "vitest";
 
 import BuildInstall from "./BuildInstall.js";
-
 import CreateModel from "./CreateModel.js";
 
 /** Assert BulkEdit rejection falls back to direct model edits with canonical URI matching. */

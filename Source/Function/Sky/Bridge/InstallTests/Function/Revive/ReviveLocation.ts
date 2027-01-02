@@ -4,9 +4,8 @@
  * @module Bridge/InstallTests/Function/Revive/ReviveLocation
  */
 
-import ReviveURI from "./ReviveURI.js";
-
 import ReviveRange from "./ReviveRange.js";
+import ReviveURI from "./ReviveURI.js";
 
 /** Revive one serialized `IRichLocation`. */
 const ReviveLocation = (Value: any): any => {

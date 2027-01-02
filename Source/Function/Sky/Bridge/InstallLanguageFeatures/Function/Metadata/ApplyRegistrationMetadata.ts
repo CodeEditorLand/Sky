@@ -4,13 +4,10 @@
  * @module Bridge/InstallLanguageFeatures/Function/Metadata/ApplyRegistrationMetadata
  */
 
-import KindOf from "../Normalize/KindOf.js";
-
-import KindValueOf from "../Normalize/KindValueOf.js";
-
-import SemanticTokenLegend from "../../Value/SemanticTokenLegend.js";
-
 import type LanguageFeatureRuntime from "../../Type/LanguageFeatureRuntime.js";
+import SemanticTokenLegend from "../../Value/SemanticTokenLegend.js";
+import KindOf from "../Normalize/KindOf.js";
+import KindValueOf from "../Normalize/KindValueOf.js";
 
 /** Applies the aggregated Mountain registration metadata to the wildcard providers. */
 export default (Runtime: LanguageFeatureRuntime, Metadata: any): void => {
@@ -19,10 +16,7 @@ export default (Runtime: LanguageFeatureRuntime, Metadata: any): void => {
 	const Legend = Metadata.legend;
 
 	if (Legend && typeof Legend === "object") {
-		if (
-			Array.isArray(Legend.tokenTypes) &&
-			Legend.tokenTypes.length > 0
-		) {
+		if (Array.isArray(Legend.tokenTypes) && Legend.tokenTypes.length > 0) {
 			SemanticTokenLegend.tokenTypes = Legend.tokenTypes.map(String);
 		}
 

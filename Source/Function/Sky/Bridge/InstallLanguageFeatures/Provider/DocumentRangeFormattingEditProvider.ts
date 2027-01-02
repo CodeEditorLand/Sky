@@ -4,16 +4,11 @@
  * @module Bridge/InstallLanguageFeatures/Provider/DocumentRangeFormattingEditProvider
  */
 
-import ArrayOf from "../Function/Normalize/ArrayOf.js";
-
-import ModelURI from "../Function/Normalize/ModelURI.js";
-
-import OptionsOf from "../Function/Normalize/OptionsOf.js";
-
-import RangeOf from "../Function/Normalize/RangeOf.js";
-
 import InvokeFeature from "../Function/Invoke/InvokeFeature.js";
-
+import ArrayOf from "../Function/Normalize/ArrayOf.js";
+import ModelURI from "../Function/Normalize/ModelURI.js";
+import OptionsOf from "../Function/Normalize/OptionsOf.js";
+import RangeOf from "../Function/Normalize/RangeOf.js";
 import type LanguageFeatureRuntime from "../Type/LanguageFeatureRuntime.js";
 
 /** Wildcard range-formatting provider with the per-range fallback. */
@@ -32,7 +27,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 		if (!URI) return [];
 
 		return ArrayOf(
-			await InvokeFeature(Runtime,
+			await InvokeFeature(
+				Runtime,
+
 				"language:provideDocumentRangeFormattingEdits",
 
 				{
@@ -65,7 +62,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		const RangeList = (Ranges ?? []).map(RangeOf);
 
-		const Response = await InvokeFeature(Runtime,
+		const Response = await InvokeFeature(
+			Runtime,
+
 			"language:provideDocumentRangesFormattingEdits",
 
 			{
@@ -90,7 +89,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 		const Edits: any[] = [];
 
 		for (const Range of RangeList) {
-			const Single = await InvokeFeature(Runtime,
+			const Single = await InvokeFeature(
+				Runtime,
+
 				"language:provideDocumentRangeFormattingEdits",
 
 				{

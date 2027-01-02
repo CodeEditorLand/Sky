@@ -10,11 +10,11 @@ import type DecorationRuntime from "../Type/DecorationRuntime.js";
 export default (
 	NativeExtensionHostOwnsDecorations: boolean,
 ): DecorationRuntime => ({
-	NativeExtensionHostOwnsDecorations,
-
 	Batch: [],
 
-	NextID: 1,
-
 	FlushTimer: undefined,
+
+	NativeExtensionHostOwnsDecorations,
+
+	NextID: 1,
 });

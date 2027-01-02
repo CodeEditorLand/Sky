@@ -5,20 +5,16 @@
  */
 
 import { GlobalProviderRegistrationBroker } from "@codeeditorland/common/Generated/ProviderRegistration/ProviderRegistration.js";
+import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import {
 	SkyLanguageFeaturesAdapter,
 	type SkyLanguageFeatureRegistryKey,
 } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/LanguageFeatures.js";
-
-import RecordDiagnostic, {
-	DiagnosticEvent,
-} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
-
-import { RecordEffect } from "@codeeditorland/common/Target/Function/EffectLedger.js";
-
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import type LanguageFeatureRuntime from "../../Type/LanguageFeatureRuntime.js";
 
 /** Register every provider whose registry is exposed. */
@@ -37,12 +33,14 @@ export default (
 
 	const LanguageFeatures = ReadCelService<any>(
 		CelServiceKey.LanguageFeatures,
+
 		Services,
 	);
 
 	const CallHierarchyRegistry =
 		ReadCelService<any>(
 			CelServiceKey.CallHierarchyProviderRegistry,
+
 			Services,
 		) ??
 		ReadCelService<any>(CelServiceKey.callHierarchyProvider, Services) ??
@@ -51,6 +49,7 @@ export default (
 	const TypeHierarchyRegistry =
 		ReadCelService<any>(
 			CelServiceKey.TypeHierarchyProviderRegistry,
+
 			Services,
 		) ??
 		ReadCelService<any>(CelServiceKey.typeHierarchyProvider, Services) ??
@@ -212,6 +211,7 @@ export default (
 	RegisterProvider(
 		ReadCelService<any>(
 			CelServiceKey.WorkspaceSymbolProviderRegistry,
+
 			Services,
 		),
 

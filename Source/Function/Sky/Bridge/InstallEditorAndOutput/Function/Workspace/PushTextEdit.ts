@@ -5,7 +5,6 @@
  */
 
 import type TextEntry from "../../Type/TextEntry.js";
-
 import type WorkspaceOperation from "../../Type/WorkspaceOperation.js";
 
 /** Appends one text edit to the current contiguous text batch. */
@@ -21,8 +20,7 @@ export default (
 	const StoredEdit =
 		Edit &&
 		typeof Edit === "object" &&
-		(Details?.metadata !== undefined ||
-			Details?.versionId !== undefined)
+		(Details?.metadata !== undefined || Details?.versionId !== undefined)
 			? {
 					...(Edit as Record<string, unknown>),
 
@@ -39,9 +37,7 @@ export default (
 			: Edit;
 
 	const Last =
-		Operations.length > 0
-			? Operations[Operations.length - 1]
-			: undefined;
+		Operations.length > 0 ? Operations[Operations.length - 1] : undefined;
 
 	const Batch =
 		Last?.kind === "text"
@@ -58,23 +54,16 @@ export default (
 				})();
 
 	const KeyOf = (Value: unknown): string =>
-		typeof Value === "string"
-			? Value
-			: JSON.stringify(Value);
+		typeof Value === "string" ? Value : JSON.stringify(Value);
 
 	const Key = KeyOf(Resource);
 
-	const Existing = Batch.find(
-		(Each) => KeyOf(Each.resource) === Key,
-	);
+	const Existing = Batch.find((Each) => KeyOf(Each.resource) === Key);
 
 	if (Existing) {
 		Existing.edits.push(StoredEdit);
 
-		if (
-			Existing.metadata === undefined &&
-			Details?.metadata !== undefined
-		)
+		if (Existing.metadata === undefined && Details?.metadata !== undefined)
 			Existing.metadata = Details.metadata;
 
 		if (
@@ -85,11 +74,11 @@ export default (
 	} else {
 		const Entry: TextEntry = {
 			edits: [StoredEdit],
+
 			resource: Resource,
 		};
 
-		if (Details?.metadata !== undefined)
-			Entry.metadata = Details.metadata;
+		if (Details?.metadata !== undefined) Entry.metadata = Details.metadata;
 
 		if (Details?.versionId !== undefined)
 			Entry.versionId = Details.versionId;

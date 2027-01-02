@@ -5,11 +5,8 @@
  */
 
 import { SkyEditorOperationsAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/EditorOperations.js";
-
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import CreateModelContentState from "./CreateModelContentState.js";
 import SetupEditorListener from "./SetupEditorListener.js";
 
@@ -26,6 +23,7 @@ export default (Runtime: EditorOperationsRuntime): void => {
 	try {
 		const CodeEditorService = ReadCelService<any>(
 			CelServiceKey.CodeEditorService,
+
 			GetServices(),
 		);
 

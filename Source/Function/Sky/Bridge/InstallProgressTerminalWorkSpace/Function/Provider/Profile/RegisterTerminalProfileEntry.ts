@@ -4,12 +4,12 @@
  * @module Bridge/InstallProgressTerminalWorkSpace/Function/Provider/Profile/RegisterTerminalProfileEntry
  */
 
-import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import { SkyTerminalAdapter } from "../../../../../../../Generated/Bridge/SkyBridgeAdapters/Terminal.js";
-
-import { CelServiceKey, ReadCelService } from "../../../../Services.Registry.js";
-
+import {
+	CelServiceKey,
+	ReadCelService,
+} from "../../../../Services.Registry.js";
+import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
 import ReportProviderError from "../State/ReportProviderError.js";
 
 /**
@@ -19,13 +19,16 @@ import ReportProviderError from "../State/ReportProviderError.js";
  * `contributes.terminal` contribution. The snapshot carries no title, so
  * the provider id is used.
  */
-export default (Runtime: ProgressTerminalWorkSpaceRuntime, Entry: {
-	providerId: string;
+export default (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	Entry: {
+		providerId: string;
 
-	extensionId?: string;
+		extensionId?: string;
 
-	title?: string;
-}): void => {
+		title?: string;
+	},
+): void => {
 	if (SkyTerminalAdapter.NativeExtensionHostOwns()) return;
 
 	const Key = `profile:${Entry.providerId}`;
@@ -56,8 +59,7 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime, Entry: {
 				extensionIdentifier: Entry.extensionId || "",
 				id: Entry.providerId,
 				title:
-					typeof Entry.title === "string" &&
-					Entry.title.length > 0
+					typeof Entry.title === "string" && Entry.title.length > 0
 						? Entry.title
 						: Entry.providerId,
 			}) ?? {},
@@ -65,6 +67,7 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime, Entry: {
 	} catch (Error) {
 		ReportProviderError(
 			Runtime,
+
 			Key,
 
 			`registerInternalContributedProfile failed: ${String((Error as any)?.message ?? Error)}`,

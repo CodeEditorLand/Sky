@@ -7,7 +7,11 @@
 import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
 
 /** Appends pre-create output for `ID`, keeping at most the trailing 64 KB. */
-export default (Runtime: ProgressTerminalWorkSpaceRuntime, ID: number, Data: string): void => {
+export default (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	ID: number,
+	Data: string,
+): void => {
 	const Combined = (Runtime.EarlyOutput.get(ID) ?? "") + Data;
 
 	Runtime.EarlyOutput.set(

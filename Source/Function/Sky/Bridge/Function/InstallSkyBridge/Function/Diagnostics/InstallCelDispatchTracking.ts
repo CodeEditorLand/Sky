@@ -5,7 +5,6 @@
  */
 
 import Invoke from "../../Value/Invoke.js";
-
 import SkyBridgeState from "../../Value/SkyBridgeState.js";
 
 // Diagnostics-only chunk - hydrated at idle time from
@@ -24,12 +23,15 @@ const InstallCelDispatchTracking = async (): Promise<void> => {
 	if (typeof import.meta.env === "object" && import.meta.env.PROD === true)
 		return;
 
-	const Tracking = (await import("../../../../CelDispatchTracking.js")).default(
-		Invoke,
-	);
+	const Tracking = (
+		await import("../../../../CelDispatchTracking.js")
+	).default(Invoke);
 
-	SkyBridgeState.CelConsumers = { has: (T: string) => Tracking.HasConsumer(T) };
+	SkyBridgeState.CelConsumers = {
+		has: (T: string) => Tracking.HasConsumer(T),
+	};
 
 	SkyBridgeState.CelDispatchLog = Tracking.Log;
 };
+
 export default InstallCelDispatchTracking;

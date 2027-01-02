@@ -32,8 +32,7 @@ export default async (
 			"[SkyBridge] openExternal failed",
 
 			{
-				Detail:
-					Error instanceof Error ? Error.message : String(Error),
+				Detail: Error instanceof Error ? Error.message : String(Error),
 				Source: "InstallEditorAndOutput.ts:1051",
 				Tag: "sky-bridge",
 			},

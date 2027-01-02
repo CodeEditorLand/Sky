@@ -15,11 +15,7 @@ export default (Raw: any): string => {
 
 		const Path = Raw.path ?? Raw._path;
 
-		if (
-			typeof Scheme === "string" &&
-			typeof Path === "string" &&
-			Path
-		) {
+		if (typeof Scheme === "string" && typeof Path === "string" && Path) {
 			const Authority = Raw.authority ?? Raw._authority ?? "";
 
 			const Query = Raw.query ?? Raw._query ?? "";

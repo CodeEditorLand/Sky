@@ -39,7 +39,9 @@ const AttemptInstaller = async (
 			},
 		);
 
-		if (!Session.FailedInstallers.includes(Name)) Session.FailedInstallers.push(Name);
+		if (!Session.FailedInstallers.includes(Name))
+			Session.FailedInstallers.push(Name);
 	}
 };
+
 export default AttemptInstaller;

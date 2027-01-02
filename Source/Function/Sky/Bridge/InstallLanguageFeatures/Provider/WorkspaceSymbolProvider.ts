@@ -5,21 +5,13 @@
  */
 
 import { SkyLanguageFeaturesAdapter } from "../../../../../Generated/Bridge/SkyBridgeAdapters/LanguageFeatures.js";
-
-import ArrayOf from "../Function/Normalize/ArrayOf.js";
-
-import MergeDefined from "../Function/Normalize/MergeDefined.js";
-
-import ReviveUris from "../Function/Normalize/ReviveUris.js";
-
-import WithHandle from "../Function/Normalize/WithHandle.js";
-
 import InvokeFeature from "../Function/Invoke/InvokeFeature.js";
-
 import ReleaseItem from "../Function/Invoke/ReleaseItem.js";
-
 import ResolveItem from "../Function/Invoke/ResolveItem.js";
-
+import ArrayOf from "../Function/Normalize/ArrayOf.js";
+import MergeDefined from "../Function/Normalize/MergeDefined.js";
+import ReviveUris from "../Function/Normalize/ReviveUris.js";
+import WithHandle from "../Function/Normalize/WithHandle.js";
 import type LanguageFeatureRuntime from "../Type/LanguageFeatureRuntime.js";
 
 /**
@@ -34,7 +26,9 @@ export default (Runtime: LanguageFeatureRuntime) => {
 
 	return {
 		provideWorkspaceSymbols: async (Query: any, Token: any) => {
-			ReleaseItem(Runtime,
+			ReleaseItem(
+				Runtime,
+
 				"language:releaseWorkspaceSymbols",
 
 				LastWorkspaceSymbolHandle,
@@ -46,7 +40,9 @@ export default (Runtime: LanguageFeatureRuntime) => {
 
 			LastWorkspaceSymbolCacheID = undefined;
 
-			const Response = await InvokeFeature(Runtime,
+			const Response = await InvokeFeature(
+				Runtime,
+
 				"language:provideWorkspaceSymbols",
 
 				{
@@ -64,13 +60,16 @@ export default (Runtime: LanguageFeatureRuntime) => {
 			const Symbols = ArrayOf(Response, "symbols");
 
 			const ProviderHandle =
-				SkyLanguageFeaturesAdapter.DecodeProviderHandle(Response) ?? SkyLanguageFeaturesAdapter.DecodeProviderHandle(Symbols[0]);
+				SkyLanguageFeaturesAdapter.DecodeProviderHandle(Response) ??
+				SkyLanguageFeaturesAdapter.DecodeProviderHandle(Symbols[0]);
 
 			LastWorkspaceSymbolHandle = ProviderHandle;
 
 			LastWorkspaceSymbolCacheID = Response.cacheId;
 
-			return ReviveUris(Runtime,
+			return ReviveUris(
+				Runtime,
+
 				Symbols.map((Symbol: any) =>
 					WithHandle(Symbol, ProviderHandle),
 				),
@@ -78,13 +77,16 @@ export default (Runtime: LanguageFeatureRuntime) => {
 		},
 
 		resolveWorkspaceSymbol: async (Symbol: any, Token: any) => {
-			const Handle = SkyLanguageFeaturesAdapter.DecodeProviderHandle(Symbol);
+			const Handle =
+				SkyLanguageFeaturesAdapter.DecodeProviderHandle(Symbol);
 
 			if (Handle === undefined || Symbol?.cacheId === undefined) {
 				return Symbol;
 			}
 
-			const Response = await ResolveItem(Runtime,
+			const Response = await ResolveItem(
+				Runtime,
+
 				"language:resolveWorkspaceSymbol",
 
 				Handle,

@@ -11,7 +11,9 @@ import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js"
 /** Sends one `cocoon:notify` through Mountain's generic reverse bridge. */
 export default (
 	Runtime: EditorOperationsRuntime,
+
 	Method: string,
+
 	Payload: unknown,
 ): void => {
 	try {

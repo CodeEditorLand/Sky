@@ -10,16 +10,11 @@ import RecordDiagnostic, {
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { SkyEditorAndOutputAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/EditorAndOutput.js";
-
 import { ShouldYieldToStockRenderer } from "../../../StockEffect.js";
-
 import type EditorAndOutputRuntime from "../../Type/EditorAndOutputRuntime.js";
-
-import ApplyEntriesToModels from "../Edit/ApplyEntriesToModels.js";
-
 import type TextEntry from "../../Type/TextEntry.js";
 import type WorkspaceOperation from "../../Type/WorkspaceOperation.js";
-
+import ApplyEntriesToModels from "../Edit/ApplyEntriesToModels.js";
 import ApplyFileOperation from "./ApplyFileOperation.js";
 import NormalizeWorkspaceURI from "./NormalizeWorkspaceURI.js";
 import PushTextEdit from "./PushTextEdit.js";
@@ -72,7 +67,6 @@ export default async (
 
 		const Operations: WorkspaceOperation[] = [];
 
-
 		const RawEditsSource: any[] = Array.isArray(Payload?.edits)
 			? Payload.edits
 			: Array.isArray(Payload?._edits)
@@ -88,10 +82,7 @@ export default async (
 			// FileEditType.Text = 2: { _type: 2, uri, edit: TextEdit{_range, _newText}, metadata }
 			// FileEditType.File = 1: { _type: 1, from?, to?, options, metadata }
 			// Legacy format: { resource|uri, edits|textEdits: [] }
-			if (
-				typeof E._type === "number" ||
-				typeof E._type === "string"
-			) {
+			if (typeof E._type === "number" || typeof E._type === "string") {
 				if (Number(E._type) === 2) {
 					// Text edit: keep the raw TextEdit (`_range`/`_newText`
 					// or `range`/`newText`); ApplyEntriesToModels converts
@@ -150,11 +141,11 @@ export default async (
 
 					const Entry: TextEntry = {
 						edits: Edits,
+
 						resource: NormalizeWorkspaceURI(Resource),
 					};
 
-					if (E.metadata !== undefined)
-						Entry.metadata = E.metadata;
+					if (E.metadata !== undefined) Entry.metadata = E.metadata;
 
 					if (typeof E.versionId === "number")
 						Entry.versionId = E.versionId;
@@ -186,15 +177,11 @@ export default async (
 			}
 		}
 
-
 		let AppliedAll = true;
 
 		for (const Operation of Operations) {
 			if (Operation.kind === "text") {
-				if (
-					!(await ApplyEntriesToModels(Operation.entries))
-						.Applied
-				)
+				if (!(await ApplyEntriesToModels(Operation.entries)).Applied)
 					AppliedAll = false;
 			} else if (!(await ApplyFileOperation(Invoke, Operation.op))) {
 				AppliedAll = false;
@@ -221,10 +208,7 @@ export default async (
 			"[SkyBridge] applyEdit failed",
 
 			{
-				Detail:
-					Error instanceof Error
-						? Error.message
-						: String(Error),
+				Detail: Error instanceof Error ? Error.message : String(Error),
 				Source: "InstallEditorAndOutput.ts:1928",
 				Tag: "sky-bridge",
 			},

@@ -4,17 +4,15 @@
  * @module Bridge/InstallProgressTerminalWorkSpace/Function/Terminal/Tracking/WireTerminalTracking
  */
 
+import {
+	CelServiceKey,
+	ReadCelService,
+} from "../../../../Services.Registry.js";
 import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
-import { CelServiceKey, ReadCelService } from "../../../../Services.Registry.js";
-
-import WireActiveTerminalTracking from "./WireActiveTerminalTracking.js";
-
-import WireTerminalInstanceTracking from "./WireTerminalInstanceTracking.js";
-
 import RefreshTerminalProviders from "../../Provider/Refresh/RefreshTerminalProviders.js";
-
 import ScheduleTerminalProviderRefresh from "../../Provider/Refresh/ScheduleTerminalProviderRefresh.js";
+import WireActiveTerminalTracking from "./WireActiveTerminalTracking.js";
+import WireTerminalInstanceTracking from "./WireTerminalInstanceTracking.js";
 
 /** Wire both active-terminal and extension-instance tracking. */
 export default (Runtime: ProgressTerminalWorkSpaceRuntime): void => {

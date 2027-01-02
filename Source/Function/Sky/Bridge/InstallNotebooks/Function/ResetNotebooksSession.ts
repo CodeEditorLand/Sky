@@ -5,7 +5,6 @@
  */
 
 import type NotebookModelBinding from "../Type/NotebookModelBinding.js";
-
 import NotebooksBridgeState from "../Value/NotebooksBridgeState.js";
 
 /**
@@ -25,8 +24,10 @@ export default (): void => {
 
 	NotebooksBridgeState.BoundEditors = new WeakSet<object>();
 
-	NotebooksBridgeState.BoundNotebookModels =
-		new WeakMap<object, NotebookModelBinding>();
+	NotebooksBridgeState.BoundNotebookModels = new WeakMap<
+		object,
+		NotebookModelBinding
+	>();
 
 	NotebooksBridgeState.OpenedNotebooks.clear();
 

@@ -7,7 +7,6 @@
 import { OutputShowDTOCodec } from "@codeeditorland/common/Generated/Contract/CrossLanguage/Output.js";
 
 import type OutputRuntime from "../../Type/OutputRuntime.js";
-
 import ShowOutput from "./ShowOutput.js";
 
 /** Handles one `sky://output/show` payload. */

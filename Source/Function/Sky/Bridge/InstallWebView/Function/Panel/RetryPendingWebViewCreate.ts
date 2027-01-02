@@ -5,7 +5,6 @@
  */
 
 import type WebViewRuntime from "../../Type/WebViewRuntime.js";
-
 import MaterializeWebViewPanel from "./MaterializeWebViewPanel.js";
 
 /** Retries one pending panel create after the workbench service may have appeared. */

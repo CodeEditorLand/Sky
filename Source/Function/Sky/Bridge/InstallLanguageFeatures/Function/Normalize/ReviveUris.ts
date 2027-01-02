@@ -5,7 +5,6 @@
  */
 
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import type LanguageFeatureRuntime from "../../Type/LanguageFeatureRuntime.js";
 
 /** Revive `$mid` URI components anywhere in a result tree. */
@@ -14,8 +13,7 @@ export default (Runtime: LanguageFeatureRuntime, Value: any): any => {
 
 	const ReviveOne = (Candidate: any): any => {
 		try {
-			if (typeof URI?.revive === "function")
-				return URI.revive(Candidate);
+			if (typeof URI?.revive === "function") return URI.revive(Candidate);
 
 			if (typeof URI?.from === "function") return URI.from(Candidate);
 

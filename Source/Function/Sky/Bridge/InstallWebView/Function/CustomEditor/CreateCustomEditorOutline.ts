@@ -5,7 +5,6 @@
  */
 
 import type WebViewRuntime from "../../Type/WebViewRuntime.js";
-
 import MountainEffect from "../Bridge/MountainEffect.js";
 
 /**
@@ -15,7 +14,11 @@ import MountainEffect from "../Bridge/MountainEffect.js";
  * `CustomEditorOutlineCreator` matches `CustomEditorInput && input.outline`
  * and builds the Outline view, breadcrumbs and Go to Symbol model from it.
  */
-export default (Runtime: WebViewRuntime, Handle: string | number, ViewType: string): any => {
+export default (
+	Runtime: WebViewRuntime,
+	Handle: string | number,
+	ViewType: string,
+): any => {
 	const Listeners = new Set<(Event: any) => void>();
 
 	/** Flattens the symbol tree in document order (ids are preorder indices). */
@@ -66,7 +69,9 @@ export default (Runtime: WebViewRuntime, Handle: string | number, ViewType: stri
 				/* focus failure must not block reveal */
 			}
 
-			await MountainEffect(Runtime, 
+			await MountainEffect(
+				Runtime,
+
 				"webview.customEditor.revealSymbol",
 
 				{
@@ -104,9 +109,7 @@ export default (Runtime: WebViewRuntime, Handle: string | number, ViewType: stri
 
 			for (const Listener of [...Listeners]) {
 				try {
-					Listener(
-						Symbols ? {} : { affectOnlyActiveElement: true },
-					);
+					Listener(Symbols ? {} : { affectOnlyActiveElement: true });
 				} catch {
 					/* a listener failure must not break the outline */
 				}

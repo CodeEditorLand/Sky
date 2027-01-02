@@ -10,11 +10,8 @@ import {
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import type DecorationRuntime from "../../Type/DecorationRuntime.js";
-
 import DecorationRefreshEvents from "../../Value/DecorationRefreshEvents.js";
-
 import FlushDecorations from "./FlushDecorations.js";
 
 /**

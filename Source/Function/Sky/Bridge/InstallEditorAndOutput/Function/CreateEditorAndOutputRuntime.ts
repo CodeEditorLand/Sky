@@ -5,7 +5,6 @@
  */
 
 import type EditorAndOutputRuntime from "../Type/EditorAndOutputRuntime.js";
-
 import type InstallEditorAndOutputDependencies from "../Type/InstallEditorAndOutputDependencies.js";
 
 /** Creates the per-install dependency ports shared by the editor/output bridge leaves. */

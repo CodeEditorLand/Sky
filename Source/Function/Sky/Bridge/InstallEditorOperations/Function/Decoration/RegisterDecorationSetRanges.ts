@@ -7,7 +7,6 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import HandleDecorationSetRanges from "./HandleDecorationSetRanges.js";
 
 /** Registers the `sky://decorations/set-ranges` editor decoration handler. */

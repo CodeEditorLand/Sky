@@ -5,12 +5,12 @@
  */
 
 import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import type TerminalProviderPhase from "../../../Type/TerminalProviderPhase.js";
 
 /** Records one provider phase transition, preserving any prior error. */
 export default (
 	Runtime: ProgressTerminalWorkSpaceRuntime,
+
 	Key: string,
 
 	Phase: TerminalProviderPhase,

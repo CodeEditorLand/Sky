@@ -9,9 +9,7 @@ import RecordDiagnostic, {
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { DescriptorForChannel } from "../../../../SurfaceDescriptorBridge.js";
-
 import Renderer from "../../../../Value/Renderer.js";
-
 import type SkyBridgeInstallSession from "../../Type/SkyBridgeInstallSession.js";
 
 /** Attaches one renderer listener and records failure for bounded retry. */
@@ -76,4 +74,5 @@ const AttachChannel = async (
 		throw RegisterError;
 	}
 };
+
 export default AttachChannel;

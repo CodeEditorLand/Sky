@@ -4,13 +4,10 @@
  * @module Bridge/InstallLanguageFeatures/Function/Transfer/DropOrPasteEditsOf
  */
 
-import ArrayOf from "../Normalize/ArrayOf.js";
-
-import KindOf from "../Normalize/KindOf.js";
-
-import ReviveUris from "../Normalize/ReviveUris.js";
-
 import type LanguageFeatureRuntime from "../../Type/LanguageFeatureRuntime.js";
+import ArrayOf from "../Normalize/ArrayOf.js";
+import KindOf from "../Normalize/KindOf.js";
+import ReviveUris from "../Normalize/ReviveUris.js";
 
 /** Normalize ext-host drop/paste edit DTOs for the workbench. */
 export default (
@@ -35,8 +32,7 @@ export default (
 			: undefined;
 
 		const AdditionalEdit =
-			Edit?.additionalEdit !== undefined &&
-			Edit?.additionalEdit !== null
+			Edit?.additionalEdit !== undefined && Edit?.additionalEdit !== null
 				? ReviveUris(Runtime, Edit.additionalEdit)
 				: undefined;
 

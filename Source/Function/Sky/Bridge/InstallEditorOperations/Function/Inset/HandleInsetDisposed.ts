@@ -4,10 +4,8 @@
  * @module Bridge/InstallEditorOperations/Function/Inset/HandleInsetDisposed
  */
 
-import DispatchEditorDOM from "../Bridge/DispatchEditorDOM.js";
-
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
+import DispatchEditorDOM from "../Bridge/DispatchEditorDOM.js";
 import DisposeInsetPaint from "./DisposeInsetPaint.js";
 
 /** Handles `sky://editor/inset-disposed`. */

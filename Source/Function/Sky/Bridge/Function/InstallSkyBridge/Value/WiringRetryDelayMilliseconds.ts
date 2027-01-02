@@ -9,4 +9,5 @@ import { ResolveOperationClass } from "@codeeditorland/common/Generated/Decision
 /** Delay between bounded wiring retry passes, from the generated backoff policy. */
 const WIRING_RETRY_DELAY_MS =
 	ResolveOperationClass("Bridge.WiringRetry").RetryMilliseconds;
+
 export default WIRING_RETRY_DELAY_MS;

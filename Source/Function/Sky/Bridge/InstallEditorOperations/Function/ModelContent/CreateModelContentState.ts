@@ -10,13 +10,16 @@ import type ModelContentState from "../../Type/ModelContentState.js";
 
 /** Creates the per-attach model-content accumulator state. */
 export default (): ModelContentState => ({
-	PendingChanges: new Map<string, Debounce<[]>>(),
-
-	LastFlushedVersion: new Map<string, number>(),
-
-	PendingBatches: new Map<string, Array<{ changes: any[]; version: number }>>(),
+	ContentDisposables: new Map<unknown, () => void>(),
 
 	ForceFull: new Set<string>(),
 
-	ContentDisposables: new Map<unknown, () => void>(),
+	LastFlushedVersion: new Map<string, number>(),
+
+	PendingBatches: new Map<
+		string,
+		Array<{ changes: any[]; version: number }>
+	>(),
+
+	PendingChanges: new Map<string, Debounce<[]>>(),
 });

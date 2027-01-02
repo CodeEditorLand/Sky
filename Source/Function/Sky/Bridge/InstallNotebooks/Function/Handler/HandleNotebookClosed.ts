@@ -5,9 +5,7 @@
  */
 
 import { Relay } from "../../../Relay.js";
-
 import NotebooksBridgeState from "../../Value/NotebooksBridgeState.js";
-
 import URIText from "../URI/URIText.js";
 
 /** Handles `sky://notebook/closed`: relay and drop the opened-notebook entry. */

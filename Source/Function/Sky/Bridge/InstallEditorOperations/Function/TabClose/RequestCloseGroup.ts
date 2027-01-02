@@ -5,7 +5,6 @@
  */
 
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import RequestCloseEditors from "./RequestCloseEditors.js";
 
 /** Requests closing every editor of one group and removing the empty group. */

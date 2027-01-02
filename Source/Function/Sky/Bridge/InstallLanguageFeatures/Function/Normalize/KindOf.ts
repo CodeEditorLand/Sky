@@ -40,4 +40,5 @@ const KindOf = (Value: any): any => {
 		value: Raw,
 	};
 };
+
 export default KindOf;

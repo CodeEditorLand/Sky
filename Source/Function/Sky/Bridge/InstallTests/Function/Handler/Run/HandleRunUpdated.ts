@@ -5,14 +5,10 @@
  */
 
 import { Relay } from "../../../../Relay.js";
-
-import GetTestResultService from "../../Service/GetTestResultService.js";
-
-import EnsureLiveResult from "../../Run/EnsureLiveResult.js";
-
-import ApplyRunUpdate from "../../Run/ApplyRunUpdate.js";
-
 import type Handler from "../../../Type/Handler.js";
+import ApplyRunUpdate from "../../Run/ApplyRunUpdate.js";
+import EnsureLiveResult from "../../Run/EnsureLiveResult.js";
+import GetTestResultService from "../../Service/GetTestResultService.js";
 
 /**
  * Ordered ext-host run updates (`tests`, `state`, `messages`, `output`) from

@@ -4,16 +4,19 @@
  * @module Bridge/InstallProgressTerminalWorkSpace/Function/Terminal/Instance/FindTerminalInstance
  */
 
+import {
+	CelServiceKey,
+	ReadCelService,
+} from "../../../../Services.Registry.js";
 import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
-import { CelServiceKey, ReadCelService } from "../../../../Services.Registry.js";
-
+import type TerminalInstanceLike from "../../../Type/TerminalInstanceLike.js";
 import type TerminalServiceLike from "../../../Type/TerminalServiceLike.js";
 
-import type TerminalInstanceLike from "../../../Type/TerminalInstanceLike.js";
-
 /** Finds the live workbench terminal instance for one numeric terminal id. */
-export default (Runtime: ProgressTerminalWorkSpaceRuntime, ID: number): TerminalInstanceLike | null => {
+export default (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	ID: number,
+): TerminalInstanceLike | null => {
 	try {
 		const Mapped = Runtime.HostInstances.get(ID);
 

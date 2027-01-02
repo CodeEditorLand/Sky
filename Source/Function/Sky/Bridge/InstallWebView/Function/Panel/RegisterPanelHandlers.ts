@@ -7,22 +7,14 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import type WebViewRuntime from "../../Type/WebViewRuntime.js";
-
 import HandleWebviewCreate from "./HandleWebviewCreate.js";
-
-import HandleWebviewSetHTML from "./HandleWebviewSetHTML.js";
-
-import HandleWebviewSetTitle from "./HandleWebviewSetTitle.js";
-
-import HandleWebviewSetIconPath from "./HandleWebviewSetIconPath.js";
-
-import HandleWebviewUpdateView from "./HandleWebviewUpdateView.js";
-
-import HandleWebviewSetOptions from "./HandleWebviewSetOptions.js";
-
-import HandleWebviewPostMessage from "./HandleWebviewPostMessage.js";
-
 import HandleWebviewMessage from "./HandleWebviewMessage.js";
+import HandleWebviewPostMessage from "./HandleWebviewPostMessage.js";
+import HandleWebviewSetHTML from "./HandleWebviewSetHTML.js";
+import HandleWebviewSetIconPath from "./HandleWebviewSetIconPath.js";
+import HandleWebviewSetOptions from "./HandleWebviewSetOptions.js";
+import HandleWebviewSetTitle from "./HandleWebviewSetTitle.js";
+import HandleWebviewUpdateView from "./HandleWebviewUpdateView.js";
 
 export default async (Runtime: WebViewRuntime): Promise<void> => {
 	const Register = Runtime.Dependencies.Register;

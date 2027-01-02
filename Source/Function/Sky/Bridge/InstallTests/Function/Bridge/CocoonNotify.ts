@@ -7,7 +7,6 @@
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
-
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import { HostInvoke } from "../../../../../Polyfill/Host.js";

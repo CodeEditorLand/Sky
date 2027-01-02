@@ -19,7 +19,8 @@ export default (
 	const Compressed =
 		!("label" in Item) && ("a" in Item || "b" in Item || "h" in Item);
 
-	const Handle = SkyLanguageFeaturesAdapter.DecodeProviderHandle(Item) ?? ProviderHandle;
+	const Handle =
+		SkyLanguageFeaturesAdapter.DecodeProviderHandle(Item) ?? ProviderHandle;
 
 	if (Compressed) {
 		const Label = Item.a;
@@ -53,8 +54,7 @@ export default (
 			filterText: Item.f,
 
 			insertText:
-				Item.h ??
-				(typeof Label === "string" ? Label : Label?.label),
+				Item.h ?? (typeof Label === "string" ? Label : Label?.label),
 
 			insertTextRules: Item.i,
 
@@ -74,10 +74,7 @@ export default (
 
 	const Output = { ...Item };
 
-	if (
-		Output.insertText === undefined &&
-		typeof Output.label === "string"
-	) {
+	if (Output.insertText === undefined && typeof Output.label === "string") {
 		Output.insertText = Output.label;
 	}
 

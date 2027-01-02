@@ -5,7 +5,6 @@
  */
 
 import SkyBridgeState from "../../Value/SkyBridgeState.js";
-
 import URIListMIME from "../../Value/URIListMIME.js";
 
 /**
@@ -66,12 +65,16 @@ const ToDataTransferDTO = async (
 					};
 
 					if (DataItemID) {
-						let Bucket = SkyBridgeState.TreeViewDropFiles.get(RequestID);
+						let Bucket =
+							SkyBridgeState.TreeViewDropFiles.get(RequestID);
 
 						if (!Bucket) {
 							Bucket = { Files: new Map(), ViewID };
 
-							SkyBridgeState.TreeViewDropFiles.set(RequestID, Bucket);
+							SkyBridgeState.TreeViewDropFiles.set(
+								RequestID,
+								Bucket,
+							);
 						}
 
 						Bucket.Files.set(DataItemID, File);
@@ -103,4 +106,5 @@ const ToDataTransferDTO = async (
 
 	return { items: Items };
 };
+
 export default ToDataTransferDTO;

@@ -4,12 +4,14 @@
  * @module Bridge/InstallEditorOperations/Function/ActiveEditor/AttachCodeEditorEvents
  */
 
-import { ScheduleTimeout, SystemClock, type Timer } from "@codeeditorland/common/Target/Function/Clock.js";
+import {
+	ScheduleTimeout,
+	SystemClock,
+	type Timer,
+} from "@codeeditorland/common/Target/Function/Clock.js";
 
 import { SkyEditorOperationsAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/EditorOperations.js";
-
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
 
 // ---- Sky → Mountain: push active editor and selection state ----
@@ -34,12 +36,12 @@ export default (Runtime: EditorOperationsRuntime): void => {
 	try {
 		const CodeEditorService = ReadCelService<any>(
 			CelServiceKey.CodeEditorService,
+
 			GetServices(),
 		);
 
 		if (
-			typeof CodeEditorService?.onDidChangeActiveCodeEditor !==
-			"function"
+			typeof CodeEditorService?.onDidChangeActiveCodeEditor !== "function"
 		)
 			return;
 
@@ -53,6 +55,7 @@ export default (Runtime: EditorOperationsRuntime): void => {
 			try {
 				const Index = ReadCelService<any>(
 					CelServiceKey.EditorGroups,
+
 					GetServices(),
 				)?.activeGroup?.index;
 
@@ -171,14 +174,12 @@ export default (Runtime: EditorOperationsRuntime): void => {
 							ScrollFlushTimer = undefined;
 
 							try {
-								const URI =
-									Ed.getModel?.()?.uri?.toString?.();
+								const URI = Ed.getModel?.()?.uri?.toString?.();
 
 								if (!URI) return;
 
 								const VisibleRanges =
-									typeof Ed.getVisibleRanges ===
-									"function"
+									typeof Ed.getVisibleRanges === "function"
 										? Ed.getVisibleRanges()
 										: [];
 
@@ -209,8 +210,8 @@ export default (Runtime: EditorOperationsRuntime): void => {
 				// on Monaco. Forward the resolved options so the
 				// `vscode.window.onDidChangeTextEditorOptions` event
 				// fires for extensions reading active editor options.
-				const ConfigurationDisposable =
-					Ed.onDidChangeConfiguration?.((E: any) => {
+				const ConfigurationDisposable = Ed.onDidChangeConfiguration?.(
+					(E: any) => {
 						try {
 							const URI = Ed.getModel?.()?.uri?.toString?.();
 
@@ -221,8 +222,7 @@ export default (Runtime: EditorOperationsRuntime): void => {
 							);
 
 							const InsertSpaces =
-								Ed.getModel?.()?.getOptions?.()
-									?.insertSpaces;
+								Ed.getModel?.()?.getOptions?.()?.insertSpaces;
 
 							Invoke("MountainIPCInvoke", {
 								method: "sky:editor:optionsChanged",
@@ -248,7 +248,8 @@ export default (Runtime: EditorOperationsRuntime): void => {
 						} catch {
 							/* swallow */
 						}
-					});
+					},
+				);
 
 				KeepDisposable(ConfigurationDisposable);
 			});

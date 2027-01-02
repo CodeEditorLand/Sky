@@ -5,15 +5,15 @@
  */
 
 import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import type TerminalInstanceLike from "../../../Type/TerminalInstanceLike.js";
 
 /** Resolves Mountain's host terminal id for a workbench instance. */
-export default (Runtime: ProgressTerminalWorkSpaceRuntime, Instance: TerminalInstanceLike): number => {
+export default (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	Instance: TerminalInstanceLike,
+): number => {
 	const InstanceID =
-		typeof Instance?.instanceId === "number"
-			? Instance.instanceId
-			: null;
+		typeof Instance?.instanceId === "number" ? Instance.instanceId : null;
 
 	if (InstanceID !== null) {
 		const HostID = Runtime.HostIDByInstanceID.get(InstanceID);

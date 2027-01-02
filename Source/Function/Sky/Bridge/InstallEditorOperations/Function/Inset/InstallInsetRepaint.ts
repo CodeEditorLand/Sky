@@ -5,9 +5,7 @@
  */
 
 import { OnServicesReady } from "../../../ServiceReadiness.js";
-
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import PaintInset from "./PaintInset.js";
 
 export default (Runtime: EditorOperationsRuntime): void => {
@@ -16,7 +14,8 @@ export default (Runtime: EditorOperationsRuntime): void => {
 	// services.
 	OnServicesReady(
 		() => {
-			for (const Record of Runtime.InsetRecords.values()) PaintInset(Runtime, Record);
+			for (const Record of Runtime.InsetRecords.values())
+				PaintInset(Runtime, Record);
 		},
 
 		{ Once: false },

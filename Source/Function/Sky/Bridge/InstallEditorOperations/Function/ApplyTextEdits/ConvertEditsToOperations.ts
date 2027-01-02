@@ -22,29 +22,28 @@ export default (Edits: any[]): any[] => {
 				? Value.character + 1
 				: Fallback;
 
-	const Operations = Edits.filter(
-		(E: any) => E && typeof E === "object",
-	).map((E: any) => {
-		const R = E.range ?? E._range ?? {};
+	const Operations = Edits.filter((E: any) => E && typeof E === "object").map(
+		(E: any) => {
+			const R = E.range ?? E._range ?? {};
 
-		const S = R._start ?? R.start ?? {};
+			const S = R._start ?? R.start ?? {};
 
-		const En = R._end ?? R.end ?? {};
+			const En = R._end ?? R.end ?? {};
 
-		return {
-			forceMoveMarkers: true,
+			return {
+				forceMoveMarkers: true,
 
-			range: {
-				endColumn: R.endColumn ?? ReadColumn(En, 1),
-				endLineNumber: R.endLineNumber ?? ReadLine(En, 1),
-				startColumn: R.startColumn ?? ReadColumn(S, 1),
-				startLineNumber: R.startLineNumber ?? ReadLine(S, 1),
-			},
+				range: {
+					endColumn: R.endColumn ?? ReadColumn(En, 1),
+					endLineNumber: R.endLineNumber ?? ReadLine(En, 1),
+					startColumn: R.startColumn ?? ReadColumn(S, 1),
+					startLineNumber: R.startLineNumber ?? ReadLine(S, 1),
+				},
 
-			text: E.text ?? E._newText ?? E.newText ?? "",
-		};
-	});
-
+				text: E.text ?? E._newText ?? E.newText ?? "",
+			};
+		},
+	);
 
 	return Operations;
 };

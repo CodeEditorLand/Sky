@@ -7,8 +7,12 @@
 import { expect, vi } from "vitest";
 
 import InstallEditorOperations from "../../../Source/Function/Sky/Bridge/InstallEditorOperations.js";
-
-import { CreateFakeBridge, Flush, InstallFakeDOM, InstallFakeServices } from "../../FakeBridge.js";
+import {
+	CreateFakeBridge,
+	Flush,
+	InstallFakeDOM,
+	InstallFakeServices,
+} from "../../FakeBridge.js";
 
 /** Assert requested tabs close through EditorGroups.closeEditors and emptied groups are removed. */
 export default async (): Promise<void> => {

@@ -5,12 +5,9 @@
  */
 
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import DispatchEditorDOM from "../Bridge/DispatchEditorDOM.js";
 import NotifyCocoon from "../Bridge/NotifyCocoon.js";
-
 import FindInsetEditor from "./FindInsetEditor.js";
 import NormalizeInsetExtensionID from "./NormalizeInsetExtensionID.js";
 import ReviveInsetContentOptions from "./ReviveInsetContentOptions.js";
@@ -53,7 +50,10 @@ export default (Runtime: EditorOperationsRuntime, Record: any): void => {
 				? {
 						id: NormalizeInsetExtensionID(ExtensionID),
 
-						location: ReviveInsetURI(Runtime, Record.extensionLocation),
+						location: ReviveInsetURI(
+							Runtime,
+							Record.extensionLocation,
+						),
 					}
 				: undefined,
 
@@ -79,8 +79,7 @@ export default (Runtime: EditorOperationsRuntime, Record: any): void => {
 
 			domNode: DomNode,
 
-			heightInLines:
-				Number.isFinite(Height) && Height > 0 ? Height : 1,
+			heightInLines: Number.isFinite(Height) && Height > 0 ? Height : 1,
 		};
 
 		let ZoneID: string | undefined;
@@ -129,6 +128,7 @@ export default (Runtime: EditorOperationsRuntime, Record: any): void => {
 
 				NotifyCocoon(
 					Runtime,
+
 					"ExtHostEditorInsets$onDidReceiveMessage",
 
 					{

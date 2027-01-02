@@ -5,7 +5,6 @@
  */
 
 import CorrelateInvoke from "../../../Correlation/Function/CorrelateInvoke.js";
-
 import Renderer from "../../../Value/Renderer.js";
 
 // Every bridge module below receives this function as its `Invoke`
@@ -16,4 +15,5 @@ import Renderer from "../../../Value/Renderer.js";
 const Invoke = CorrelateInvoke(
 	Renderer.Invoke as unknown as Parameters<typeof CorrelateInvoke>[0],
 );
+
 export default Invoke;

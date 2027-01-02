@@ -10,7 +10,11 @@ import type WebViewRuntime from "../../Type/WebViewRuntime.js";
 
 // Sends one `cocoon:request` through Mountain's generic reverse bridge and
 // returns the ext-host reply.
-export default async (Runtime: WebViewRuntime, Method: string, Payload: unknown): Promise<any> => {
+export default async (
+	Runtime: WebViewRuntime,
+	Method: string,
+	Payload: unknown,
+): Promise<any> => {
 	const { Invoke } = Runtime.Dependencies;
 
 	try {

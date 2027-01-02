@@ -5,7 +5,6 @@
  */
 
 import type InstallWebViewDependencies from "./InstallWebViewDependencies.js";
-
 import type PendingWebViewCreate from "./PendingWebViewCreate.js";
 
 /** Per-install runtime state and dependency ports shared by the webview bridge leaves. */

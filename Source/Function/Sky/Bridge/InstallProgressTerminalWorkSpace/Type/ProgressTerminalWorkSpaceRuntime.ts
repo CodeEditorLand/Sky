@@ -5,13 +5,9 @@
  */
 
 import type CancellableProgressEntry from "./CancellableProgressEntry.js";
-
 import type InstallProgressTerminalWorkSpaceDependencies from "./InstallProgressTerminalWorkSpaceDependencies.js";
-
 import type ShellExecutionSnapshot from "./ShellExecutionSnapshot.js";
-
 import type TerminalInstanceLike from "./TerminalInstanceLike.js";
-
 import type TerminalProviderState from "./TerminalProviderState.js";
 
 /** Per-install runtime state and dependency ports shared by the progress, terminal and workspace leaves. */

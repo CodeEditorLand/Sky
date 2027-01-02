@@ -5,9 +5,7 @@
  */
 
 import { OnServicesReady } from "../../../ServiceReadiness.js";
-
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import AttachCodeEditorEvents from "../ActiveEditor/AttachCodeEditorEvents.js";
 import AttachDiffEvents from "../Diff/AttachDiffEvents.js";
 import AttachInsetCloseEvents from "../Inset/AttachInsetCloseEvents.js";

@@ -4,10 +4,8 @@
  * @module Bridge/InstallEditorOperations/Function/Inset/HandleInsetCreated
  */
 
-import DispatchEditorDOM from "../Bridge/DispatchEditorDOM.js";
-
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
+import DispatchEditorDOM from "../Bridge/DispatchEditorDOM.js";
 import PaintInset from "./PaintInset.js";
 
 /** Handles `sky://editor/inset-created`. */
@@ -18,14 +16,23 @@ export default (Runtime: EditorOperationsRuntime, Payload: any): void => {
 
 	const Record = {
 		editorId: String(Payload?.editorId ?? ""),
+
 		extensionId: Payload?.extensionId,
+
 		extensionLocation: Payload?.extensionLocation,
+
 		handle: Handle,
+
 		height: Payload?.height,
+
 		html: Payload?.html ?? "",
+
 		line: Payload?.line,
+
 		messages: [],
+
 		options: Payload?.options,
+
 		uri: Payload?.uri,
 	};
 

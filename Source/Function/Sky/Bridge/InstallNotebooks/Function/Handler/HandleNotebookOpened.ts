@@ -5,13 +5,9 @@
  */
 
 import { Relay } from "../../../Relay.js";
-
 import NotebooksBridgeState from "../../Value/NotebooksBridgeState.js";
-
 import DispatchDOM from "../Bridge/DispatchDOM.js";
-
 import ResolveNotebookContext from "../Editor/ResolveNotebookContext.js";
-
 import URIText from "../URI/URIText.js";
 
 /** Handles `sky://notebook/opened`; binding to the workbench service is best-effort. */
@@ -33,6 +29,7 @@ export default (
 
 		const Context = ResolveNotebookContext(
 			URI,
+
 			NativeExtensionHostOwnsNotebooks,
 		);
 

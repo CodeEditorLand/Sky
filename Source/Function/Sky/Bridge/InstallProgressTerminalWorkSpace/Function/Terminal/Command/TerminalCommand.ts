@@ -5,16 +5,16 @@
  */
 
 import type ExecResult from "../../../Type/ExecResult.js";
-
 import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
 
 /** Execute a workbench command by id, discarding its promise and any rejection. */
-export default (Runtime: ProgressTerminalWorkSpaceRuntime, ID: string): void => {
+export default (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	ID: string,
+): void => {
 	const { GetWorkbench } = Runtime.Dependencies;
 
-	const Result = GetWorkbench()?.commands.executeCommand(
-		ID,
-	) as ExecResult;
+	const Result = GetWorkbench()?.commands.executeCommand(ID) as ExecResult;
 
 	Result?.catch?.(() => undefined);
 };

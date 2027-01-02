@@ -7,7 +7,6 @@
 import { expect, vi } from "vitest";
 
 import BuildInstall from "./BuildInstall.js";
-
 import CreateModel from "./CreateModel.js";
 
 /** Assert BulkEdit reporting isApplied false resolves the request false. */

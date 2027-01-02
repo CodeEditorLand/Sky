@@ -4,12 +4,12 @@
  * @module Bridge/InstallEditorOperations/Function/Decoration/HandleDecorationSetRanges
  */
 
-import RecordDiagnostic, { DiagnosticEvent } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { SkyEditorOperationsAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/EditorOperations.js";
-
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
 
 // ---- setDecorations (apply ranges to a decoration type) ----
@@ -20,6 +20,7 @@ import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js"
 // `{ batch: [{ decorationTypeKey, uri, rangesOrOptions }] }`.
 export default (Runtime: EditorOperationsRuntime, Payload: any): void => {
 	const { GetServices } = Runtime.Dependencies;
+
 	// Stock renderer `MainThreadEditors` already applies the raw
 	// `$trySetDecorations` / `$trySetDecorationsFast` ranges under native
 	// RPC. Applying the same ranges here would paint every decoration twice
@@ -29,6 +30,7 @@ export default (Runtime: EditorOperationsRuntime, Payload: any): void => {
 
 	const CodeEditorService = ReadCelService<any>(
 		CelServiceKey.CodeEditorService,
+
 		GetServices(),
 	);
 
@@ -46,8 +48,7 @@ export default (Runtime: EditorOperationsRuntime, Payload: any): void => {
 
 			if (!Key || !URI) continue;
 
-			const Editors: any[] =
-				CodeEditorService?.listCodeEditors?.() ?? [];
+			const Editors: any[] = CodeEditorService?.listCodeEditors?.() ?? [];
 
 			let Matched = false;
 

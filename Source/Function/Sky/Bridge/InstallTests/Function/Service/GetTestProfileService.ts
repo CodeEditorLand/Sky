@@ -17,7 +17,8 @@ const GetTestProfileService = (): any => {
 		return (
 			ReadCelService<any>(CelServiceKey.TestProfileService, Services) ??
 			ReadCelService<any>(CelServiceKey.TestProfiles, Services) ??
-			ReadCelService<any>(CelServiceKey.TestService, Services)?.testProfiles ??
+			ReadCelService<any>(CelServiceKey.TestService, Services)
+				?.testProfiles ??
 			null
 		);
 	} catch {

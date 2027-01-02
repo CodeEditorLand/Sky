@@ -18,4 +18,5 @@ const HandleNativeOpenExternal = (Payload: any): void => {
 		/* DOM mirror is best-effort */
 	}
 };
+
 export default HandleNativeOpenExternal;

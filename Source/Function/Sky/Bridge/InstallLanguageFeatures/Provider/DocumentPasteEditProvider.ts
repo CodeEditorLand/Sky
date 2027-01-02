@@ -5,31 +5,18 @@
  */
 
 import { SkyLanguageFeaturesAdapter } from "../../../../../Generated/Bridge/SkyBridgeAdapters/LanguageFeatures.js";
-
-import DataTransferDTOFrom from "../Function/Transfer/DataTransferDTOFrom.js";
-
-import DataTransferFromDTO from "../Function/Transfer/DataTransferFromDTO.js";
-
-import DropOrPasteEditsOf from "../Function/Transfer/DropOrPasteEditsOf.js";
-
-import KindValueOf from "../Function/Normalize/KindValueOf.js";
-
-import MergeDefined from "../Function/Normalize/MergeDefined.js";
-
-import ModelURI from "../Function/Normalize/ModelURI.js";
-
-import RangeOf from "../Function/Normalize/RangeOf.js";
-
-import ReviveUris from "../Function/Normalize/ReviveUris.js";
-
-import WithHandle from "../Function/Normalize/WithHandle.js";
-
 import InvokeFeature from "../Function/Invoke/InvokeFeature.js";
-
 import ReleaseItem from "../Function/Invoke/ReleaseItem.js";
-
 import ResolveItem from "../Function/Invoke/ResolveItem.js";
-
+import KindValueOf from "../Function/Normalize/KindValueOf.js";
+import MergeDefined from "../Function/Normalize/MergeDefined.js";
+import ModelURI from "../Function/Normalize/ModelURI.js";
+import RangeOf from "../Function/Normalize/RangeOf.js";
+import ReviveUris from "../Function/Normalize/ReviveUris.js";
+import WithHandle from "../Function/Normalize/WithHandle.js";
+import DataTransferDTOFrom from "../Function/Transfer/DataTransferDTOFrom.js";
+import DataTransferFromDTO from "../Function/Transfer/DataTransferFromDTO.js";
+import DropOrPasteEditsOf from "../Function/Transfer/DropOrPasteEditsOf.js";
 import type LanguageFeatureRuntime from "../Type/LanguageFeatureRuntime.js";
 
 /** Wildcard document-paste-edit provider for prepare and provide paste edits. */
@@ -51,12 +38,13 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		if (!URI) return undefined;
 
-		const Response = await InvokeFeature(Runtime,
+		const Response = await InvokeFeature(
+			Runtime,
+
 			"language:prepareDocumentPaste",
 
 			{
-				dataTransfer:
-					await DataTransferDTOFrom(DataTransfer),
+				dataTransfer: await DataTransferDTOFrom(DataTransfer),
 
 				ranges: (Ranges ?? []).map(RangeOf),
 
@@ -88,7 +76,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		const Only = KindValueOf(Context?.only);
 
-		const Response = await InvokeFeature(Runtime,
+		const Response = await InvokeFeature(
+			Runtime,
+
 			"language:providePasteEdits",
 
 			{
@@ -98,8 +88,7 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 					triggerKind: Context?.triggerKind,
 				},
 
-				dataTransfer:
-					await DataTransferDTOFrom(DataTransfer),
+				dataTransfer: await DataTransferDTOFrom(DataTransfer),
 
 				ranges: (Ranges ?? []).map(RangeOf),
 
@@ -113,11 +102,15 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		const Edits = DropOrPasteEditsOf(Runtime, Response, true);
 
-		const ProviderHandle = SkyLanguageFeaturesAdapter.DecodeProviderHandle(Edits[0]);
+		const ProviderHandle = SkyLanguageFeaturesAdapter.DecodeProviderHandle(
+			Edits[0],
+		);
 
 		return {
 			dispose: () => {
-				ReleaseItem(Runtime,
+				ReleaseItem(
+					Runtime,
+
 					"language:releasePasteEdits",
 
 					ProviderHandle,
@@ -126,9 +119,7 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 				);
 			},
 
-			edits: Edits.map((Edit: any) =>
-				WithHandle(Edit, ProviderHandle),
-			),
+			edits: Edits.map((Edit: any) => WithHandle(Edit, ProviderHandle)),
 		};
 	},
 
@@ -141,7 +132,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		if (Handle === undefined || ID === undefined) return Edit;
 
-		const Response = await ResolveItem(Runtime,
+		const Response = await ResolveItem(
+			Runtime,
+
 			"language:resolvePasteEdit",
 
 			Handle,

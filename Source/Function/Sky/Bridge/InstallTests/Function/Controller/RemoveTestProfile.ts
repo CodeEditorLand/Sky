@@ -5,10 +5,8 @@
  */
 
 import { SkyTestingAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/Testing.js";
-
-import GetTestProfileService from "../Service/GetTestProfileService.js";
-
 import TestsBridgeState from "../../Value/TestsBridgeState.js";
+import GetTestProfileService from "../Service/GetTestProfileService.js";
 
 /** Remove one (or every) test run profile for a controller. */
 const RemoveTestProfile = (
@@ -43,7 +41,8 @@ const RemoveTestProfile = (
 		const Prefix = `${ControllerID}\u0000`;
 
 		for (const Key of TestsBridgeState.AppliedProfileKeys) {
-			if (Key.indexOf(Prefix) === 0) TestsBridgeState.AppliedProfileKeys.delete(Key);
+			if (Key.indexOf(Prefix) === 0)
+				TestsBridgeState.AppliedProfileKeys.delete(Key);
 		}
 	} else {
 		TestsBridgeState.AppliedProfileKeys.delete(

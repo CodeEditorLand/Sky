@@ -4,11 +4,12 @@
  * @module Bridge/Function/InstallSkyBridge/Function/Output/EnsureOutputChannel
  */
 
-import { CelServiceKey, ReadCelService } from "../../../../Services.Registry.js";
-
-import GetServices from "../GetServices.js";
-
+import {
+	CelServiceKey,
+	ReadCelService,
+} from "../../../../Services.Registry.js";
 import SkyBridgeState from "../../Value/SkyBridgeState.js";
+import GetServices from "../GetServices.js";
 
 /**
  * Register `<ID>` with `IOutputChannelRegistry` (when exposed) so
@@ -21,9 +22,15 @@ const EnsureOutputChannel = (ID: string, Name?: string): void => {
 
 	const Services = GetServices();
 
-	const Registry = ReadCelService<any>(CelServiceKey.OutputChannelRegistry, Services);
+	const Registry = ReadCelService<any>(
+		CelServiceKey.OutputChannelRegistry,
+		Services,
+	);
 
-	if (Registry?.registerChannel && !SkyBridgeState.RegisteredOutputChannels.has(ID)) {
+	if (
+		Registry?.registerChannel &&
+		!SkyBridgeState.RegisteredOutputChannels.has(ID)
+	) {
 		try {
 			Registry.registerChannel({
 				id: ID,
@@ -45,4 +52,5 @@ const EnsureOutputChannel = (ID: string, Name?: string): void => {
 		/* output service may not be live yet */
 	}
 };
+
 export default EnsureOutputChannel;

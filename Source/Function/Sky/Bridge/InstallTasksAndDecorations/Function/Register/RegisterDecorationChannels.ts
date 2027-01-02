@@ -7,18 +7,15 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import type { Handler } from "../../../Relay.js";
-
 import type DecorationRuntime from "../../Type/DecorationRuntime.js";
-
 import HandleDecorationCreate from "../Handler/HandleDecorationCreate.js";
-
 import HandleDecorationDispose from "../Handler/HandleDecorationDispose.js";
-
 import HandleDecorationsChanged from "../Handler/HandleDecorationsChanged.js";
 
 /** Register the decoration refresh, create-type and dispose-type handlers. */
 const RegisterDecorationChannels = async (
 	Register: (Channel: string, Handler: Handler) => Promise<void>,
+
 	Runtime: DecorationRuntime,
 ): Promise<void> => {
 	await Register(SkyEvent.DecorationsChanged, HandleDecorationsChanged);

@@ -7,9 +7,11 @@
 import { expect, vi } from "vitest";
 
 import InstallEditorOperations from "../../../Source/Function/Sky/Bridge/InstallEditorOperations.js";
-
-import { CreateFakeBridge, InstallFakeDOM, InstallFakeServices } from "../../FakeBridge.js";
-
+import {
+	CreateFakeBridge,
+	InstallFakeDOM,
+	InstallFakeServices,
+} from "../../FakeBridge.js";
 import Global from "../Value/NativeExtensionHostRPCGlobal.js";
 
 /** Assert editor/apply-text-edits applies under native RPC while the stock-renderer forwarders stay skipped. */

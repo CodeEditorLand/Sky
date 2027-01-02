@@ -4,14 +4,10 @@
  * @module Bridge/InstallLanguageFeatures/Provider/ReferenceProvider
  */
 
-import ModelURI from "../Function/Normalize/ModelURI.js";
-
-import Position0 from "../Function/Normalize/Position0.js";
-
-import ReviveUris from "../Function/Normalize/ReviveUris.js";
-
 import InvokeFeature from "../Function/Invoke/InvokeFeature.js";
-
+import ModelURI from "../Function/Normalize/ModelURI.js";
+import Position0 from "../Function/Normalize/Position0.js";
+import ReviveUris from "../Function/Normalize/ReviveUris.js";
 import type LanguageFeatureRuntime from "../Type/LanguageFeatureRuntime.js";
 
 /** Wildcard reference provider forwarding `language:provideReferences`. */
@@ -30,15 +26,18 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 		if (!URI) return null;
 
 		return (
-			ReviveUris(Runtime,
-				await InvokeFeature(Runtime,
+			ReviveUris(
+				Runtime,
+
+				await InvokeFeature(
+					Runtime,
+
 					"language:provideReferences",
 
 					{
 						context: {
 							includeDeclaration:
-								Context?.includeDeclaration !==
-								false,
+								Context?.includeDeclaration !== false,
 						},
 
 						position: Position0(Position),

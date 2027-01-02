@@ -7,7 +7,6 @@
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import { HostInvoke } from "../../../../../Polyfill/Host.js";
-
 import {
 	RequestWithCorrelation,
 	type CancellationTokenLike,

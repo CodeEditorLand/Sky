@@ -4,11 +4,9 @@
  * @module Bridge/InstallLanguageFeatures/Function/Invoke/InvokeFeature
  */
 
-import NextRequestID from "./NextRequestID.js";
-
-import RefreshMetadataThrottled from "../Metadata/RefreshMetadataThrottled.js";
-
 import type LanguageFeatureRuntime from "../../Type/LanguageFeatureRuntime.js";
+import RefreshMetadataThrottled from "../Metadata/RefreshMetadataThrottled.js";
+import NextRequestID from "./NextRequestID.js";
 
 /** Invoke one language-feature channel with cancellation wiring. */
 export default async (
@@ -33,14 +31,12 @@ export default async (
 	try {
 		if (typeof TokenAny?.onCancellationRequested === "function") {
 			try {
-				Subscription = TokenAny.onCancellationRequested(
-					(): void => {
-						void Runtime.Invoke("MountainIPCInvoke", {
-							method: "language:cancelRequest",
-							params: [{ requestId: RequestID }],
-						}).catch(() => {});
-					},
-				);
+				Subscription = TokenAny.onCancellationRequested((): void => {
+					void Runtime.Invoke("MountainIPCInvoke", {
+						method: "language:cancelRequest",
+						params: [{ requestId: RequestID }],
+					}).catch(() => {});
+				});
 			} catch {
 				/* token shape differs - cancellation is best effort */
 			}

@@ -4,16 +4,14 @@
  * @module Bridge/InstallEditorOperations/Function/ApplyTextEdits/HandleEditorApplyTextEdits
  */
 
-import RecordDiagnostic, { DiagnosticEvent } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { SkyEditorOperationsAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/EditorOperations.js";
-
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import { ShouldYieldToStockRenderer } from "../../../StockEffect.js";
-
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import CanonicalResourceKey from "./CanonicalResourceKey.js";
 import ConvertEditsToOperations from "./ConvertEditsToOperations.js";
 import ReadResourceText from "./ReadResourceText.js";
@@ -21,8 +19,12 @@ import ReadResourceText from "./ReadResourceText.js";
 // ---- editor.edit() text mutations ----
 // Mountain emits this when an extension calls `editor.edit(cb)`.
 // Payload: `{ uri, edits: [{range, text}] }`.
-export default async (Runtime: EditorOperationsRuntime, Payload: any): Promise<void> => {
+export default async (
+	Runtime: EditorOperationsRuntime,
+	Payload: any,
+): Promise<void> => {
 	const { GetServices } = Runtime.Dependencies;
+
 	// Stock renderer `MainThreadTextEditors` already applies the raw
 	// `$tryApplyEdits` / `$tryInsertSnippet` mutations under native RPC.
 	// A stamped ext-host duplicate would insert the text twice and corrupt
@@ -65,6 +67,7 @@ export default async (Runtime: EditorOperationsRuntime, Payload: any): Promise<v
 		Models =
 			ReadCelService<any>(
 				CelServiceKey.Models,
+
 				Services,
 			)?.getModels?.() ?? [];
 	} catch {
@@ -77,7 +80,9 @@ export default async (Runtime: EditorOperationsRuntime, Payload: any): Promise<v
 		try {
 			if (
 				String(Candidate?.uri ?? "") === WantedText ||
-				(WantedKey && CanonicalResourceKey(Services, Candidate?.uri) === WantedKey)
+				(WantedKey &&
+					CanonicalResourceKey(Services, Candidate?.uri) ===
+						WantedKey)
 			) {
 				Model = Candidate;
 
@@ -101,13 +106,15 @@ export default async (Runtime: EditorOperationsRuntime, Payload: any): Promise<v
 			try {
 				EditorText = String(Ed?.getModel?.()?.uri ?? "");
 
-				EditorKey = CanonicalResourceKey(Services, Ed?.getModel?.()?.uri);
+				EditorKey = CanonicalResourceKey(
+					Services,
+					Ed?.getModel?.()?.uri,
+				);
 			} catch {
 				continue;
 			}
 
-			if (EditorText !== WantedText && EditorKey !== WantedKey)
-				continue;
+			if (EditorText !== WantedText && EditorKey !== WantedKey) continue;
 
 			if (typeof Ed.executeEdits !== "function") continue;
 
@@ -152,8 +159,8 @@ export default async (Runtime: EditorOperationsRuntime, Payload: any): Promise<v
 	if (
 		!Applied &&
 		Resource &&
-		typeof ReadCelService<any>(CelServiceKey.BulkEdit, Services)
-			?.apply === "function"
+		typeof ReadCelService<any>(CelServiceKey.BulkEdit, Services)?.apply ===
+			"function"
 	) {
 		try {
 			const Result = await Services.BulkEdit.apply(

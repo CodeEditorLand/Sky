@@ -4,10 +4,8 @@
  * @module Bridge/InstallProgressTerminalWorkSpace/Function/Provider/Refresh/ScheduleTerminalProviderRefresh
  */
 
-import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import { SkyTerminalAdapter } from "../../../../../../../Generated/Bridge/SkyBridgeAdapters/Terminal.js";
-
+import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
 import RefreshTerminalProviders from "./RefreshTerminalProviders.js";
 
 /** Schedules one coalesced provider refresh after registration churn. */

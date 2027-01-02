@@ -9,9 +9,7 @@ import RecordDiagnostic, {
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { ConsumeFromPayload as ConsumeTraceparent } from "../../../../../../../Workbench/Electron/Traceparent/Bridge.js";
-
 import Relay from "../../../../Relay/Function/Relay.js";
-
 import DOMMirrorChannels from "../../Value/DOMMirrorChannels.js";
 
 /** Wraps one channel handler in the try/catch boundary and DOM mirror. */
@@ -60,6 +58,8 @@ const CreateSafeHandler = (
 			}
 		}
 	};
+
 	return SafeHandler;
 };
+
 export default CreateSafeHandler;

@@ -47,8 +47,7 @@ export default (DTO: any): any => {
 
 		has: (MIME: string) => Lower.has(String(MIME).toLowerCase()),
 
-		matches: (Pattern: string) =>
-			Lower.has(String(Pattern).toLowerCase()),
+		matches: (Pattern: string) => Lower.has(String(Pattern).toLowerCase()),
 
 		get size() {
 			return Entries.length;

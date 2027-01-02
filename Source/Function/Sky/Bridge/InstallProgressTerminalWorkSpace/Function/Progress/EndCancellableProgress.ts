@@ -7,7 +7,10 @@
 import type ProgressTerminalWorkSpaceRuntime from "../../Type/ProgressTerminalWorkSpaceRuntime.js";
 
 /** Resolve and drop a tracked cancellable entry; `false` when the id is not tracked. */
-export default (Runtime: ProgressTerminalWorkSpaceRuntime, ID: string): boolean => {
+export default (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	ID: string,
+): boolean => {
 	const Entry = Runtime.CancellableProgress.get(ID);
 
 	if (!Entry) return false;

@@ -10,12 +10,12 @@ import {
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
 import type DecorationRuntime from "../../Type/DecorationRuntime.js";
-
 import RegisterDecorationsProvider from "./RegisterDecorationsProvider.js";
 
 /** Attempt to register the decoration provider, retrying up to ten times at 500 ms. */
 const TryRegisterDecorationsProvider = (
 	Runtime: DecorationRuntime,
+
 	Attempt: number,
 ): void => {
 	if (RegisterDecorationsProvider(Runtime)) return;

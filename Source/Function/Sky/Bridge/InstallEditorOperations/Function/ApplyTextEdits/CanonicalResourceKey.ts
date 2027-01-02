@@ -5,7 +5,6 @@
  */
 
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import ReadResourceText from "./ReadResourceText.js";
 
 /** Decoded, drive-case-folded key used to match the open model URI. */
@@ -26,8 +25,8 @@ export default (Services: any, Raw: any): string => {
 
 	try {
 		const Parsed =
-			typeof ReadCelService<any>(CelServiceKey.URI, Services)
-				?.parse === "function"
+			typeof ReadCelService<any>(CelServiceKey.URI, Services)?.parse ===
+			"function"
 				? Services.URI.parse(Text)
 				: null;
 

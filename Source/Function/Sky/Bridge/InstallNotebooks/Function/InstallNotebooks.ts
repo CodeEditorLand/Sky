@@ -5,22 +5,14 @@
  */
 
 import { IsNativeExtensionHostRPC } from "../../NativeExtensionHostRPC.js";
-
 import { OnServicesReady } from "../../ServiceReadiness.js";
-
 import type InstallNotebooksDependencies from "../Type/InstallNotebooksDependencies.js";
-
-import ResetNotebooksSession from "./ResetNotebooksSession.js";
-
-import RegisterNotebookChannels from "./Register/RegisterNotebookChannels.js";
-
-import RebindOpenedNotebooks from "./Handler/RebindOpenedNotebooks.js";
-
 import RegisterFallbackListeners from "./Fallback/RegisterFallbackListeners.js";
-
 import RegisterRendererMessaging from "./Fallback/RegisterRendererMessaging.js";
-
+import RebindOpenedNotebooks from "./Handler/RebindOpenedNotebooks.js";
 import BindNotebookModels from "./Model/BindNotebookModels.js";
+import RegisterNotebookChannels from "./Register/RegisterNotebookChannels.js";
+import ResetNotebooksSession from "./ResetNotebooksSession.js";
 
 /**
  * Register the notebook lifecycle channels, the workbench-service binding and

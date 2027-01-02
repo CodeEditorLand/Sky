@@ -4,7 +4,10 @@
  * @module Bridge/InstallProgressTerminalWorkSpace/Function/Bridge/InvokeMountainWithRetry
  */
 
-import { Sleep, SystemClock } from "@codeeditorland/common/Target/Function/Clock.js";
+import {
+	Sleep,
+	SystemClock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
 
 import HostInvoke from "../../../../../Polyfill/Host.js";
 

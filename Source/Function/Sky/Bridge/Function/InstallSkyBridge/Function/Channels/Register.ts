@@ -8,11 +8,9 @@ import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
-import AttachChannel from "./AttachChannel.js";
-
-import CreateSafeHandler from "./CreateSafeHandler.js";
-
 import type SkyBridgeInstallSession from "../../Type/SkyBridgeInstallSession.js";
+import AttachChannel from "./AttachChannel.js";
+import CreateSafeHandler from "./CreateSafeHandler.js";
 
 // One listener per channel: the first registration in this install pass
 // owns the channel; later duplicates (e.g. a channel also listed in
@@ -54,4 +52,5 @@ const Register = async (
 		/* already logged and recorded for retry */
 	}
 };
+
 export default Register;

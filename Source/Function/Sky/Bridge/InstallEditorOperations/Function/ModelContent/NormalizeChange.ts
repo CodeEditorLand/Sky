@@ -20,16 +20,11 @@ export default (Change: any): any => {
 		},
 
 		rangeLength:
-			typeof Change?.rangeLength === "number"
-				? Change.rangeLength
-				: 0,
+			typeof Change?.rangeLength === "number" ? Change.rangeLength : 0,
 
 		rangeOffset:
-			typeof Change?.rangeOffset === "number"
-				? Change.rangeOffset
-				: 0,
+			typeof Change?.rangeOffset === "number" ? Change.rangeOffset : 0,
 
-		text:
-			typeof Change?.text === "string" ? Change.text : "",
+		text: typeof Change?.text === "string" ? Change.text : "",
 	};
 };

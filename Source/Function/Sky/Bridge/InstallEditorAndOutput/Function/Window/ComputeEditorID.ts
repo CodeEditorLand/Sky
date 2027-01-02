@@ -4,10 +4,8 @@
  * @module Bridge/InstallEditorAndOutput/Function/Window/ComputeEditorID
  */
 
-import type EditorAndOutputRuntime from "../../Type/EditorAndOutputRuntime.js";
-
 import { ReadCelService } from "../../../Services.Registry.js";
-
+import type EditorAndOutputRuntime from "../../Type/EditorAndOutputRuntime.js";
 import OpenDocumentTarget from "../OpenDocument/OpenDocumentTarget.js";
 import OpenDocumentURIText from "../OpenDocument/OpenDocumentURIText.js";
 
@@ -34,9 +32,7 @@ export default (
 		const Built = BuildOpenArg(OpenDocumentTarget(URIValue));
 
 		const BuiltText =
-			typeof Built?.toString === "function"
-				? Built.toString()
-				: "";
+			typeof Built?.toString === "function" ? Built.toString() : "";
 
 		if (BuiltText && BuiltText !== "[object Object]") {
 			Wanted = BuiltText;
@@ -67,9 +63,7 @@ export default (
 			if (Wanted && EditorURI !== Wanted) continue;
 
 			return `${Group?.id ?? GroupIndex}~${
-				typeof Editor?.editorId === "string"
-					? Editor.editorId
-					: ""
+				typeof Editor?.editorId === "string" ? Editor.editorId : ""
 			}-${typeof Editor?.typeId === "string" ? Editor.typeId : ""}-${EditorURI || Wanted}`;
 		}
 	}

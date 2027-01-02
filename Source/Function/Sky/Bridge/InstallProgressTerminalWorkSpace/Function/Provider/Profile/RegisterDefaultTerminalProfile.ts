@@ -4,20 +4,16 @@
  * @module Bridge/InstallProgressTerminalWorkSpace/Function/Provider/Profile/RegisterDefaultTerminalProfile
  */
 
-import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import { SkyTerminalAdapter } from "../../../../../../../Generated/Bridge/SkyBridgeAdapters/Terminal.js";
-
-import { CelServiceKey, ReadCelService } from "../../../../Services.Registry.js";
-
+import {
+	CelServiceKey,
+	ReadCelService,
+} from "../../../../Services.Registry.js";
+import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
 import type TerminalProfileServiceLike from "../../../Type/TerminalProfileServiceLike.js";
-
-import ReportProviderError from "../State/ReportProviderError.js";
-
-import MarkProviderState from "../State/MarkProviderState.js";
-
 import MountainEffect from "../../Bridge/MountainEffect.js";
-
+import MarkProviderState from "../State/MarkProviderState.js";
+import ReportProviderError from "../State/ReportProviderError.js";
 import RegisterTerminalProfileEntry from "./RegisterTerminalProfileEntry.js";
 
 /**
@@ -28,11 +24,14 @@ import RegisterTerminalProfileEntry from "./RegisterTerminalProfileEntry.js";
  * which Mountain answers with a native terminal spawned from the resolved
  * shell. Re-running with the same profile is idempotent.
  */
-export default (Runtime: ProgressTerminalWorkSpaceRuntime, Profile: {
-	name?: string;
+export default (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	Profile: {
+		name?: string;
 
-	path?: string;
-}): void => {
+		path?: string;
+	},
+): void => {
 	if (SkyTerminalAdapter.NativeExtensionHostOwns()) return;
 
 	const ProviderID = "land.default";
@@ -49,6 +48,7 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime, Profile: {
 		) {
 			ReportProviderError(
 				Runtime,
+
 				Key,
 
 				"ITerminalProfileService is not exposed on __CEL_SERVICES__; the default terminal profile provider is disabled",
@@ -64,9 +64,7 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime, Profile: {
 
 		if (!Runtime.ProviderDisposables.has(Key)) {
 			const Provider = {
-				createContributedTerminalProfile: async (
-					Options: unknown,
-				) => {
+				createContributedTerminalProfile: async (Options: unknown) => {
 					MarkProviderState(Runtime, Key, "Requested");
 
 					const Result = await MountainEffect(
@@ -81,6 +79,7 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime, Profile: {
 					if (!Result.ok) {
 						ReportProviderError(
 							Runtime,
+
 							Key,
 
 							"Terminal.CreateContributedProfileTerminal failed for land.default",
@@ -135,6 +134,7 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime, Profile: {
 	} catch (Error) {
 		ReportProviderError(
 			Runtime,
+
 			Key,
 
 			`registerDefaultTerminalProfile failed: ${String((Error as any)?.message ?? Error)}`,

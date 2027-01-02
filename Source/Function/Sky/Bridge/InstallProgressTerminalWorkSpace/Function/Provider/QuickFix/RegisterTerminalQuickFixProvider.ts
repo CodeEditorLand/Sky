@@ -4,20 +4,16 @@
  * @module Bridge/InstallProgressTerminalWorkSpace/Function/Provider/QuickFix/RegisterTerminalQuickFixProvider
  */
 
-import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import { SkyTerminalAdapter } from "../../../../../../../Generated/Bridge/SkyBridgeAdapters/Terminal.js";
-
-import { CelServiceKey, ReadCelService } from "../../../../Services.Registry.js";
-
+import {
+	CelServiceKey,
+	ReadCelService,
+} from "../../../../Services.Registry.js";
+import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
 import type TerminalQuickFixServiceLike from "../../../Type/TerminalQuickFixServiceLike.js";
-
-import ReportProviderError from "../State/ReportProviderError.js";
-
-import MarkProviderState from "../State/MarkProviderState.js";
-
 import CocoonRequest from "../../Bridge/CocoonRequest.js";
-
+import MarkProviderState from "../State/MarkProviderState.js";
+import ReportProviderError from "../State/ReportProviderError.js";
 import ParseTerminalQuickFix from "./ParseTerminalQuickFix.js";
 
 /**
@@ -27,11 +23,14 @@ import ParseTerminalQuickFix from "./ParseTerminalQuickFix.js";
  * vanilla main-thread matching (`commandLineMatcher` + `outputMatcher`)
  * and sends `$provideTerminalQuickFixes` with the match result.
  */
-export default (Runtime: ProgressTerminalWorkSpaceRuntime, Entry: {
-	providerId: string;
+export default (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	Entry: {
+		providerId: string;
 
-	extensionId?: string;
-}): void => {
+		extensionId?: string;
+	},
+): void => {
 	if (SkyTerminalAdapter.NativeExtensionHostOwns()) return;
 
 	const Key = `quickFix:${Entry.providerId}`;
@@ -46,6 +45,7 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime, Entry: {
 		) {
 			ReportProviderError(
 				Runtime,
+
 				Key,
 
 				"ITerminalQuickFixService is not exposed on __CEL_SERVICES__; terminal quick-fix callbacks are disabled",
@@ -130,6 +130,7 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime, Entry: {
 					if (!Result.ok) {
 						ReportProviderError(
 							Runtime,
+
 							Key,
 
 							"$provideTerminalQuickFixes failed",
@@ -177,6 +178,7 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime, Entry: {
 	} catch (Error) {
 		ReportProviderError(
 			Runtime,
+
 			Key,
 
 			`registerQuickFixProvider failed: ${String((Error as any)?.message ?? Error)}`,

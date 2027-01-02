@@ -5,10 +5,8 @@
  */
 
 import { Relay } from "../../../../Relay.js";
-
-import RemoveTestProfile from "../../Controller/RemoveTestProfile.js";
-
 import type Handler from "../../../Type/Handler.js";
+import RemoveTestProfile from "../../Controller/RemoveTestProfile.js";
 
 /** A run profile was removed (`removeTestProfile`). */
 const HandleProfileRemoved: Handler = (Payload: any): void => {

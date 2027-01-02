@@ -5,11 +5,8 @@
  */
 
 import type NotebookModelBinding from "../../Type/NotebookModelBinding.js";
-
 import DispatchDOM from "../Bridge/DispatchDOM.js";
-
 import NotifyCocoon from "../Bridge/NotifyCocoon.js";
-
 import NotebookModelDirtyOf from "./NotebookModelDirtyOf.js";
 
 /** Sends one converted change batch to Cocoon and mirrors it as a DOM event. */

@@ -5,11 +5,8 @@
  */
 
 import { SkyEditorAndOutputAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/EditorAndOutput.js";
-
 import { ShouldYieldToStockRenderer } from "../../../StockEffect.js";
-
 import type EditorAndOutputRuntime from "../../Type/EditorAndOutputRuntime.js";
-
 import SwallowCatch from "../SwallowCatch.js";
 
 /** Handles one `sky://editor/saveAll` payload. */
@@ -36,7 +33,5 @@ export default (
 
 	if (!Wb) return;
 
-	SwallowCatch(
-		Wb.commands.executeCommand("workbench.action.files.saveAll"),
-	);
+	SwallowCatch(Wb.commands.executeCommand("workbench.action.files.saveAll"));
 };

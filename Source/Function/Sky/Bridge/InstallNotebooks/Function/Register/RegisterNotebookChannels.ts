@@ -7,11 +7,8 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import type Handler from "../../Type/Handler.js";
-
 import HandleNotebookCellStatusBar from "../Handler/HandleNotebookCellStatusBar.js";
-
 import HandleNotebookClosed from "../Handler/HandleNotebookClosed.js";
-
 import HandleNotebookOpened from "../Handler/HandleNotebookOpened.js";
 
 /** Registers the three live Mountain-origin notebook lifecycle channels. */

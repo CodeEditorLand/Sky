@@ -8,11 +8,8 @@ import {
 	CreateKeyedRetryQueue,
 	SERVICES_READY_EVENT,
 } from "../../../../ServiceReadiness.js";
-
-import GetServices from "../GetServices.js";
-
 import type CelTreeViewOptions from "../../Type/CelTreeViewOptions.js";
-
+import GetServices from "../GetServices.js";
 import ApplyTreeViewOptions from "./ApplyTreeViewOptions.js";
 
 /**
@@ -96,4 +93,5 @@ const InstallTreeViewDOM = (): (() => void) => {
 		document.removeEventListener("cel:tree-view:dispose", OnDispose);
 	};
 };
+
 export default InstallTreeViewDOM;

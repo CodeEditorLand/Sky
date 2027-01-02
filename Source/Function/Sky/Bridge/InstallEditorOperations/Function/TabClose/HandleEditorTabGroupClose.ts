@@ -5,7 +5,6 @@
  */
 
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import FindEditorGroup from "./FindEditorGroup.js";
 import RequestCloseGroup from "./RequestCloseGroup.js";
 import ResolveEditorGroups from "./ResolveEditorGroups.js";
@@ -47,7 +46,12 @@ export default (Runtime: EditorOperationsRuntime, Payload: any): void => {
 
 			if (!Found) continue;
 
-			RequestCloseGroup(Runtime, EditorGroups, Found.Group, PreserveFocus);
+			RequestCloseGroup(
+				Runtime,
+				EditorGroups,
+				Found.Group,
+				PreserveFocus,
+			);
 		}
 	} catch {
 		/* best-effort: the snapshot keeps the mirror coherent */

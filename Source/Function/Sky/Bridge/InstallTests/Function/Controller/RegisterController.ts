@@ -9,22 +9,14 @@ import RecordDiagnostic, {
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { SkyTestingAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/Testing.js";
-
-import RegisterTestProfile from "./RegisterTestProfile.js";
-
-import BuildTestController from "./BuildTestController.js";
-
-import RegisterExtHostTesting from "../ExtHost/RegisterExtHostTesting.js";
-
-import RegisterCancelForwarder from "../ExtHost/RegisterCancelForwarder.js";
-
-import RegisterWorkbenchForwarders from "../ExtHost/RegisterWorkbenchForwarders.js";
-
-import GetTestService from "../Service/GetTestService.js";
-
-import GetTestProfileService from "../Service/GetTestProfileService.js";
-
 import TestsBridgeState from "../../Value/TestsBridgeState.js";
+import RegisterCancelForwarder from "../ExtHost/RegisterCancelForwarder.js";
+import RegisterExtHostTesting from "../ExtHost/RegisterExtHostTesting.js";
+import RegisterWorkbenchForwarders from "../ExtHost/RegisterWorkbenchForwarders.js";
+import GetTestProfileService from "../Service/GetTestProfileService.js";
+import GetTestService from "../Service/GetTestService.js";
+import BuildTestController from "./BuildTestController.js";
+import RegisterTestProfile from "./RegisterTestProfile.js";
 
 /** Register one controller adapter with the workbench `ITestService`. */
 const RegisterController = (

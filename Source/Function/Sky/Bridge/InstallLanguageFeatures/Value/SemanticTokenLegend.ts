@@ -5,7 +5,6 @@
  */
 
 import CanonicalTokenModifiers from "./CanonicalTokenModifiers.js";
-
 import CanonicalTokenTypes from "./CanonicalTokenTypes.js";
 
 /** The legend returned by both wildcard semantic-token providers. */

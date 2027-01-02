@@ -4,14 +4,10 @@
  * @module Bridge/InstallLanguageFeatures/Provider/InlineValuesProvider
  */
 
-import ArrayOf from "../Function/Normalize/ArrayOf.js";
-
-import ModelURI from "../Function/Normalize/ModelURI.js";
-
-import RangeOf from "../Function/Normalize/RangeOf.js";
-
 import InvokeFeature from "../Function/Invoke/InvokeFeature.js";
-
+import ArrayOf from "../Function/Normalize/ArrayOf.js";
+import ModelURI from "../Function/Normalize/ModelURI.js";
+import RangeOf from "../Function/Normalize/RangeOf.js";
 import type LanguageFeatureRuntime from "../Type/LanguageFeatureRuntime.js";
 
 /** Wildcard inline-values provider forwarding `language:provideInlineValues`. */
@@ -30,7 +26,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 		if (!URI) return [];
 
 		return ArrayOf(
-			await InvokeFeature(Runtime,
+			await InvokeFeature(
+				Runtime,
+
 				"language:provideInlineValues",
 
 				{

@@ -5,7 +5,6 @@
  */
 
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import NotifyCocoon from "../Bridge/NotifyCocoon.js";
 
 export default (Runtime: EditorOperationsRuntime): void => {
@@ -23,11 +22,15 @@ export default (Runtime: EditorOperationsRuntime): void => {
 
 				if (!Handle) return;
 
-				NotifyCocoon(Runtime, "ExtHostEditorInsets$onDidReceiveMessage", {
-					handle: Handle,
-					message: Detail?.message,
-					shape: "ExtHostEditorInsets",
-				});
+				NotifyCocoon(
+					Runtime,
+					"ExtHostEditorInsets$onDidReceiveMessage",
+					{
+						handle: Handle,
+						message: Detail?.message,
+						shape: "ExtHostEditorInsets",
+					},
+				);
 			},
 		);
 	}

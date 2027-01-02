@@ -16,4 +16,5 @@ const InstallProbeServices = async (): Promise<void> => {
 		() => GetServices() as Record<string, unknown> | null,
 	);
 };
+
 export default InstallProbeServices;

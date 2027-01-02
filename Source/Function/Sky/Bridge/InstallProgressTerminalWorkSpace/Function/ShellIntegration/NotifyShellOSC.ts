@@ -5,31 +5,24 @@
  */
 
 import type ProgressTerminalWorkSpaceRuntime from "../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
-import OSCCWDPattern from "../../Value/OSC/OSCCWDPattern.js";
-
-import OSCEndPattern from "../../Value/OSC/OSCEndPattern.js";
-
 import OSCCmdLinePattern from "../../Value/OSC/OSCCmdLinePattern.js";
-
-import OSCEnvJSONPattern from "../../Value/OSC/OSCEnvJSONPattern.js";
-
-import OSCEnvEntryPattern from "../../Value/OSC/OSCEnvEntryPattern.js";
-
-import OSCEnvStartPattern from "../../Value/OSC/OSCEnvStartPattern.js";
-
+import OSCCWDPattern from "../../Value/OSC/OSCCWDPattern.js";
+import OSCEndPattern from "../../Value/OSC/OSCEndPattern.js";
 import OSCEnvEndPattern from "../../Value/OSC/OSCEnvEndPattern.js";
-
+import OSCEnvEntryPattern from "../../Value/OSC/OSCEnvEntryPattern.js";
+import OSCEnvJSONPattern from "../../Value/OSC/OSCEnvJSONPattern.js";
+import OSCEnvStartPattern from "../../Value/OSC/OSCEnvStartPattern.js";
+import CocoonNotify from "../Bridge/CocoonNotify.js";
+import InvokeMountainWithRetry from "../Bridge/InvokeMountainWithRetry.js";
+import IsTrustedNonce from "./IsTrustedNonce.js";
 import UnescapeOSC633 from "./UnescapeOSC633.js";
 
-import IsTrustedNonce from "./IsTrustedNonce.js";
-
-import InvokeMountainWithRetry from "../Bridge/InvokeMountainWithRetry.js";
-
-import CocoonNotify from "../Bridge/CocoonNotify.js";
-
 /** Parse OSC 633 sequences in one terminal data chunk and report them to Mountain; never throws. */
-export default (Runtime: ProgressTerminalWorkSpaceRuntime, ID: number, Data: string): void => {
+export default (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	ID: number,
+	Data: string,
+): void => {
 	try {
 		// OSC 633 ; A = prompt start → shell integration is active.
 		if (
@@ -181,9 +174,7 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime, ID: number, Data: str
 					const Keys = Object.keys(Parsed);
 
 					const Values = Keys.map((Key) =>
-						String(
-							(Parsed as Record<string, unknown>)[Key] ?? "",
-						),
+						String((Parsed as Record<string, unknown>)[Key] ?? ""),
 					);
 
 					if (Keys.length > 0) {
@@ -257,7 +248,8 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime, ID: number, Data: str
 				CocoonNotify("$shellEnvChange", {
 					id: ID,
 					isTrusted:
-						IsTrustedNonce(Runtime, ID, EndMatch[1]) && BatchTrusted,
+						IsTrustedNonce(Runtime, ID, EndMatch[1]) &&
+						BatchTrusted,
 					shellEnvKeys: Keys,
 					shellEnvValues: Values,
 				});

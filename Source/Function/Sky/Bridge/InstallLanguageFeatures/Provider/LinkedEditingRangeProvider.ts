@@ -4,14 +4,10 @@
  * @module Bridge/InstallLanguageFeatures/Provider/LinkedEditingRangeProvider
  */
 
-import ArrayOf from "../Function/Normalize/ArrayOf.js";
-
-import ModelURI from "../Function/Normalize/ModelURI.js";
-
-import Position0 from "../Function/Normalize/Position0.js";
-
 import InvokeFeature from "../Function/Invoke/InvokeFeature.js";
-
+import ArrayOf from "../Function/Normalize/ArrayOf.js";
+import ModelURI from "../Function/Normalize/ModelURI.js";
+import Position0 from "../Function/Normalize/Position0.js";
 import type LanguageFeatureRuntime from "../Type/LanguageFeatureRuntime.js";
 
 /** Wildcard linked-editing-range provider forwarding `language:provideLinkedEditingRanges`. */
@@ -27,7 +23,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		if (!URI) return null;
 
-		const Response = await InvokeFeature(Runtime,
+		const Response = await InvokeFeature(
+			Runtime,
+
 			"language:provideLinkedEditingRanges",
 
 			{ position: Position0(Position), uri: URI },

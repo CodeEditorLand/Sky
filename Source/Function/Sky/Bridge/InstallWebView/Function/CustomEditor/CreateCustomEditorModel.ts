@@ -7,17 +7,21 @@
 import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
 
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import type WebViewRuntime from "../../Type/WebViewRuntime.js";
-
 import MountainEffect from "../Bridge/MountainEffect.js";
-
 import ApplyCustomEditorSurfaceSnapshot from "./ApplyCustomEditorSurfaceSnapshot.js";
-
 import CustomEditorModelKey from "./CustomEditorModelKey.js";
 
 /** Creates and registers one working-copy model for a resolved custom editor. */
-export default (Runtime: WebViewRuntime, Resource: any, ResourceURI: string, ViewType: string, Editable: boolean, BackupID: string | null, Input?: any): any => {
+export default (
+	Runtime: WebViewRuntime,
+	Resource: any,
+	ResourceURI: string,
+	ViewType: string,
+	Editable: boolean,
+	BackupID: string | null,
+	Input?: any,
+): any => {
 	const DirtyListeners = new Set<() => void>();
 
 	const ReadonlyListeners = new Set<() => void>();
@@ -33,9 +37,9 @@ export default (Runtime: WebViewRuntime, Resource: any, ResourceURI: string, Vie
 
 		CurrentEditIndex: -1,
 
-		Disposed: false,
-
 		Dirty: false,
+
+		Disposed: false,
 
 		Editable,
 
@@ -101,11 +105,15 @@ export default (Runtime: WebViewRuntime, Resource: any, ResourceURI: string, Vie
 
 		Record.HotExit = "Pending";
 
-		const Reply = await MountainEffect(Runtime, "webview.customEditor.backup", {
-			resource: Record.ResourceURI,
+		const Reply = await MountainEffect(
+			Runtime,
+			"webview.customEditor.backup",
+			{
+				resource: Record.ResourceURI,
 
-			viewType: Record.ViewType,
-		});
+				viewType: Record.ViewType,
+			},
+		);
 
 		if (Record.Disposed) return undefined;
 
@@ -272,9 +280,13 @@ export default (Runtime: WebViewRuntime, Resource: any, ResourceURI: string, Vie
 		if (!Components) {
 			Components = {
 				authority: "",
+
 				fragment: "",
+
 				path: Record.ResourceURI,
+
 				query: "",
+
 				scheme: "file",
 			};
 		}
@@ -434,7 +446,9 @@ export default (Runtime: WebViewRuntime, Resource: any, ResourceURI: string, Vie
 		revert: async (Options?: any) => {
 			if (!Options?.soft) {
 				if (
-					(await MountainEffect(Runtime, 
+					(await MountainEffect(
+						Runtime,
+
 						"webview.customEditor.revert",
 
 						{
@@ -456,7 +470,9 @@ export default (Runtime: WebViewRuntime, Resource: any, ResourceURI: string, Vie
 
 		saveCustomEditor: async () => {
 			if (
-				(await MountainEffect(Runtime, 
+				(await MountainEffect(
+					Runtime,
+
 					"webview.customEditor.save",
 
 					{
@@ -486,7 +502,9 @@ export default (Runtime: WebViewRuntime, Resource: any, ResourceURI: string, Vie
 			if (!TargetURI) return false;
 
 			if (
-				(await MountainEffect(Runtime, 
+				(await MountainEffect(
+					Runtime,
+
 					"webview.customEditor.saveAs",
 
 					{
@@ -552,8 +570,7 @@ export default (Runtime: WebViewRuntime, Resource: any, ResourceURI: string, Vie
 					if (Record.CurrentEditIndex >= Record.Edits.length - 1)
 						return;
 
-					const Redone =
-						Record.Edits[Record.CurrentEditIndex + 1];
+					const Redone = Record.Edits[Record.CurrentEditIndex + 1];
 
 					Record.CurrentEditIndex += 1;
 
@@ -615,7 +632,9 @@ export default (Runtime: WebViewRuntime, Resource: any, ResourceURI: string, Vie
 		// `sky://editor/apply-text-edits` mirror with edit/save phases.
 		// Fan them to the workbench outline/navigation surfaces before the
 		// phase handling below (which returns early for edit phases).
-		ApplyCustomEditorSurfaceSnapshot(Runtime, 
+		ApplyCustomEditorSurfaceSnapshot(
+			Runtime,
+
 			CustomEditorModelKey(Record.ResourceURI, Record.ViewType),
 
 			Detail,
@@ -696,9 +715,8 @@ export default (Runtime: WebViewRuntime, Resource: any, ResourceURI: string, Vie
 		typeof WorkingCopyService?.registerWorkingCopy === "function"
 	) {
 		try {
-			WorkingCopyRegistration = WorkingCopyService.registerWorkingCopy(
-				Model,
-			);
+			WorkingCopyRegistration =
+				WorkingCopyService.registerWorkingCopy(Model);
 
 			TrackerOwnsBackups = Boolean(WorkingCopyRegistration);
 		} catch {
@@ -712,7 +730,8 @@ export default (Runtime: WebViewRuntime, Resource: any, ResourceURI: string, Vie
 		Model,
 	);
 
-	(globalThis as any).__CEL_CUSTOM_EDITOR_MODELS__ = Runtime.CustomEditorModels;
+	(globalThis as any).__CEL_CUSTOM_EDITOR_MODELS__ =
+		Runtime.CustomEditorModels;
 
 	// A document restored from a backup is dirty until saved or reverted;
 	// take a fresh backup so the hot-exit id reflects the restored state

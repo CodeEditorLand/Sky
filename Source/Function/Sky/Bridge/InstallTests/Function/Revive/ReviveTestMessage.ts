@@ -4,9 +4,8 @@
  * @module Bridge/InstallTests/Function/Revive/ReviveTestMessage
  */
 
-import ReviveURI from "./ReviveURI.js";
-
 import ReviveLocation from "./ReviveLocation.js";
+import ReviveURI from "./ReviveURI.js";
 
 /** Revive one serialized `ITestMessage`. */
 const ReviveTestMessage = (Value: any): any => {

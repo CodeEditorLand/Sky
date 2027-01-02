@@ -7,7 +7,6 @@
 import { expect } from "vitest";
 
 import DispatchMatch from "../Value/DispatchMatch.js";
-
 import EditorFlow from "../Value/EditorFlow.js";
 
 /** Assert Mountain preserves and Cocoon normalizes the tab input descriptor. */

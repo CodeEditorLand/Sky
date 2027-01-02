@@ -5,14 +5,13 @@
  */
 
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import type DecorationRuntime from "../../Type/DecorationRuntime.js";
-
 import DispatchDecorationBatch from "../Decoration/DispatchDecorationBatch.js";
 
 /** Dispose per-entry editor decoration types and relay the DOM mirror. */
 const HandleDecorationDispose = (
 	Runtime: DecorationRuntime,
+
 	Payload: any,
 ): void => {
 	if (Runtime.NativeExtensionHostOwnsDecorations) {

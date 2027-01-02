@@ -51,61 +51,33 @@
 import { afterEach, describe, it } from "vitest";
 
 import ApplyFireAndForgetEditorEditsUnderNativeRPCTest from "./EditorBridge/Function/ApplyFireAndForgetEditorEditsUnderNativeRPC.js";
-
 import ApplyFlatUpstreamFileEditsTest from "./EditorBridge/Function/ApplyFlatUpstreamFileEdits.js";
-
 import ApplyGroupedEditsForMultipleResourcesTest from "./EditorBridge/Function/ApplyGroupedEditsForMultipleResources.js";
-
 import ApplyMixedWorkspaceEditInExtensionHostOrderTest from "./EditorBridge/Function/ApplyMixedWorkspaceEditInExtensionHostOrder.js";
-
 import ApplyRawEditorApplyEditsTest from "./EditorBridge/Function/ApplyRawEditorApplyEdits.js";
-
 import ApplyTextEditsThroughBulkEditWithoutEditorTest from "./EditorBridge/Function/ApplyTextEditsThroughBulkEditWithoutEditor.js";
-
 import ApplyTextEditsUnderNativeRPCTest from "./EditorBridge/Function/ApplyTextEditsUnderNativeRPC.js";
-
 import ApplyWorkspaceEditUnderNativeRPCTest from "./EditorBridge/Function/ApplyWorkspaceEditUnderNativeRPC.js";
-
 import CloseRequestedTabsTest from "./EditorBridge/Function/CloseRequestedTabs.js";
-
 import ConvertExtensionHostTypeTwoToFlatResourceTextEditTest from "./EditorBridge/Function/ConvertExtensionHostTypeTwoToFlatResourceTextEdit.js";
-
 import ConvertFileEditsToFlatResourceFileEditTest from "./EditorBridge/Function/ConvertFileEditsToFlatResourceFileEdit.js";
-
 import ConvertGroupedTextToFlatResourceTextEditTest from "./EditorBridge/Function/ConvertGroupedTextToFlatResourceTextEdit.js";
-
 import FallbackToBulkEditWhenExecuteEditsRefusedTest from "./EditorBridge/Function/FallbackToBulkEditWhenExecuteEditsRefused.js";
-
 import FallbackToDirectModelEditsTest from "./EditorBridge/Function/FallbackToDirectModelEdits.js";
-
 import MatchOpenModelAcrossURICaseAndEncodingTest from "./EditorBridge/Function/MatchOpenModelAcrossURICaseAndEncoding.js";
-
 import MountainAndCocoonTabInputTest from "./EditorBridge/Function/MountainAndCocoonTabInput.js";
-
 import MountainShowTextDocumentNormalizationTest from "./EditorBridge/Function/MountainShowTextDocumentNormalization.js";
-
 import MountainTabClosePayloadsTest from "./EditorBridge/Function/MountainTabClosePayloads.js";
-
 import OpenFileThroughWorkbenchTest from "./EditorBridge/Function/OpenFileThroughWorkbench.js";
-
 import PreserveVersionAndMetadataOnFlatResourceTextEditTest from "./EditorBridge/Function/PreserveVersionAndMetadataOnFlatResourceTextEdit.js";
-
 import ReattachLateServiceListenersTest from "./EditorBridge/Function/ReattachLateServiceListeners.js";
-
 import ResolveFalseUnderNativeRPCWhenBulkEditRejectsTest from "./EditorBridge/Function/ResolveFalseUnderNativeRPCWhenBulkEditRejects.js";
-
 import ResolveFalseWhenBulkEditRejectsWithoutModelTest from "./EditorBridge/Function/ResolveFalseWhenBulkEditRejectsWithoutModel.js";
-
 import ResolveFalseWhenBulkEditReportsNotAppliedTest from "./EditorBridge/Function/ResolveFalseWhenBulkEditReportsNotApplied.js";
-
 import ResolveFalseWhenMixedFileOperationFailsTest from "./EditorBridge/Function/ResolveFalseWhenMixedFileOperationFails.js";
-
 import RestoreNativeExtensionHostRPC from "./EditorBridge/Function/RestoreNativeExtensionHostRPC.js";
-
 import RouteExternalDocumentToOpenExternalTest from "./EditorBridge/Function/RouteExternalDocumentToOpenExternal.js";
-
 import ShowTextDocumentBesideAndExternalTest from "./EditorBridge/Function/ShowTextDocumentBesideAndExternal.js";
-
 import ShowTextDocumentNormalizeAndReplyTest from "./EditorBridge/Function/ShowTextDocumentNormalizeAndReply.js";
 
 describe("editor tab close behavior", () => {

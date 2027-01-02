@@ -5,9 +5,7 @@
  */
 
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import type WebViewRuntime from "../../Type/WebViewRuntime.js";
-
 import MountainEffect from "../Bridge/MountainEffect.js";
 
 /**
@@ -19,7 +17,13 @@ import MountainEffect from "../Bridge/MountainEffect.js";
  * reverse routes and record the navigation state; the ext host owns the
  * extension's navigation controller.
  */
-export default (Runtime: WebViewRuntime, Handle: string | number, ViewType: string, Input: any, InitialSelection: any): any => {
+export default (
+	Runtime: WebViewRuntime,
+	Handle: string | number,
+	ViewType: string,
+	Input: any,
+	InitialSelection: any,
+): any => {
 	const SelectionListeners = new Set<() => void>();
 
 	const DisposeListeners = new Set<() => void>();
@@ -42,7 +46,9 @@ export default (Runtime: WebViewRuntime, Handle: string | number, ViewType: stri
 
 			States.add(StateID);
 
-			void MountainEffect(Runtime, 
+			void MountainEffect(
+				Runtime,
+
 				"webview.customEditor.captureViewState",
 
 				{
@@ -60,7 +66,9 @@ export default (Runtime: WebViewRuntime, Handle: string | number, ViewType: stri
 				if (Captured === undefined && !Disposed) {
 					States.delete(StateID);
 
-					void MountainEffect(Runtime, 
+					void MountainEffect(
+						Runtime,
+
 						"webview.customEditor.releaseViewState",
 
 						{
@@ -78,7 +86,9 @@ export default (Runtime: WebViewRuntime, Handle: string | number, ViewType: stri
 				dispose: () => {
 					if (!States.delete(StateID) || Disposed) return;
 
-					void MountainEffect(Runtime, 
+					void MountainEffect(
+						Runtime,
+
 						"webview.customEditor.restoreViewState",
 
 						{
@@ -100,11 +110,15 @@ export default (Runtime: WebViewRuntime, Handle: string | number, ViewType: stri
 
 			States.clear();
 
-			void MountainEffect(Runtime, "webview.customEditor.disposeNavigation", {
-				handle: Handle,
+			void MountainEffect(
+				Runtime,
+				"webview.customEditor.disposeNavigation",
+				{
+					handle: Handle,
 
-				viewType: ViewType,
-			});
+					viewType: ViewType,
+				},
+			);
 
 			for (const Listener of [...DisposeListeners]) {
 				try {
@@ -158,7 +172,9 @@ export default (Runtime: WebViewRuntime, Handle: string | number, ViewType: stri
 				for (const StateID of [...States]) {
 					States.delete(StateID);
 
-					void MountainEffect(Runtime, 
+					void MountainEffect(
+						Runtime,
+
 						"webview.customEditor.releaseViewState",
 
 						{
@@ -172,7 +188,9 @@ export default (Runtime: WebViewRuntime, Handle: string | number, ViewType: stri
 				}
 			}
 
-			await MountainEffect(Runtime, 
+			await MountainEffect(
+				Runtime,
+
 				"webview.customEditor.revealRange",
 
 				{

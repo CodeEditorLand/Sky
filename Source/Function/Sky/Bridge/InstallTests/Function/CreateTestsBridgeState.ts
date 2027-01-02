@@ -8,29 +8,29 @@ import type TestsBridgeState from "../Type/TestsBridgeState.js";
 
 /** Creates the module-level mutable testing bridge state shared by the decomposed leaves. */
 export default (): TestsBridgeState => ({
-	RegisteredControllers: new Map<string, any>(),
-
-	RegisteredAdapters: new Map<string, any>(),
-
-	SkyCreatedRuns: new Set<string>(),
-
-	PendingProfiles: new Map<string, Map<string, any>>(),
+	AppliedDiffSignatures: new Set<string>(),
 
 	AppliedProfileKeys: new Set<string>(),
 
-	AppliedDiffSignatures: new Set<string>(),
-
-	ExtHostTestingRegistration: null,
-
 	CancelForwarderRegistered: false,
-
-	WorkbenchForwardersRegistered: false,
-
-	TestsSessionGeneration: 0,
-
-	PendingEvents: [],
 
 	EventHandlers: new Map(),
 
+	ExtHostTestingRegistration: null,
+
+	PendingEvents: [],
+
+	PendingProfiles: new Map<string, Map<string, any>>(),
+
 	ReadinessHooked: false,
+
+	RegisteredAdapters: new Map<string, any>(),
+
+	RegisteredControllers: new Map<string, any>(),
+
+	SkyCreatedRuns: new Set<string>(),
+
+	TestsSessionGeneration: 0,
+
+	WorkbenchForwardersRegistered: false,
 });

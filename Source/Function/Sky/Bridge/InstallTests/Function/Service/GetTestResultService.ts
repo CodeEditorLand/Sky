@@ -14,7 +14,11 @@ const GetTestResultService = (): any => {
 	try {
 		const Services = ReadCelService();
 
-		return ReadCelService<any>(CelServiceKey.TestResultService, Services) ?? ReadCelService<any>(CelServiceKey.TestResults, Services) ?? null;
+		return (
+			ReadCelService<any>(CelServiceKey.TestResultService, Services) ??
+			ReadCelService<any>(CelServiceKey.TestResults, Services) ??
+			null
+		);
 	} catch {
 		return null;
 	}

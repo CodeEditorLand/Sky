@@ -9,9 +9,7 @@ import RecordDiagnostic, {
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { SkyEditorAndOutputAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/EditorAndOutput.js";
-
 import { ShouldYieldToStockRenderer } from "../../../StockEffect.js";
-
 import type EditorAndOutputRuntime from "../../Type/EditorAndOutputRuntime.js";
 
 // `sky://editor/diff` - opened by the vscode.diff / $scm:openDiff
@@ -33,7 +31,8 @@ export default async (
 
 	RawPayload: any,
 ): Promise<void> => {
-	const { GetWorkbench, BuildOpenArg, ResolveUIRequest } = Runtime.Dependencies;
+	const { GetWorkbench, BuildOpenArg, ResolveUIRequest } =
+		Runtime.Dependencies;
 
 	const RequestIdentifier = RawPayload?.RequestIdentifier;
 
@@ -104,8 +103,7 @@ export default async (
 			"[SkyBridge] vscode.diff failed",
 
 			{
-				Detail:
-					Error instanceof Error ? Error.message : String(Error),
+				Detail: Error instanceof Error ? Error.message : String(Error),
 				Source: "InstallEditorAndOutput.ts:2259",
 				Tag: "sky-bridge",
 			},

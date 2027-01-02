@@ -4,9 +4,8 @@
  * @module Bridge/InstallEditorOperations/Function/Inset/HandleInsetSetHTML
  */
 
-import DispatchEditorDOM from "../Bridge/DispatchEditorDOM.js";
-
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
+import DispatchEditorDOM from "../Bridge/DispatchEditorDOM.js";
 
 /** Handles `sky://editor/inset-set-html`. */
 export default (Runtime: EditorOperationsRuntime, Payload: any): void => {

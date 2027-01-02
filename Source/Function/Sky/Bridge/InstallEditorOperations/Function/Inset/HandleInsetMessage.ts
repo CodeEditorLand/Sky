@@ -4,9 +4,8 @@
  * @module Bridge/InstallEditorOperations/Function/Inset/HandleInsetMessage
  */
 
-import DispatchEditorDOM from "../Bridge/DispatchEditorDOM.js";
-
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
+import DispatchEditorDOM from "../Bridge/DispatchEditorDOM.js";
 
 /** Handles `sky://editor/inset-message`. */
 export default (Runtime: EditorOperationsRuntime, Payload: any): void => {

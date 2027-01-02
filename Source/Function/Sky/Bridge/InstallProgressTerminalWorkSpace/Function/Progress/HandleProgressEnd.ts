@@ -5,11 +5,13 @@
  */
 
 import type ProgressTerminalWorkSpaceRuntime from "../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import EndCancellableProgress from "./EndCancellableProgress.js";
 
 /** Finish a progress item; shared by `ProgressComplete`, `ProgressEnd` and `NotificationProgressEnd`. */
-export default (Runtime: ProgressTerminalWorkSpaceRuntime, Raw: unknown): void => {
+export default (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	Raw: unknown,
+): void => {
 	const { DismissProgress } = Runtime.Dependencies;
 
 	const { id, handle } = Raw as {

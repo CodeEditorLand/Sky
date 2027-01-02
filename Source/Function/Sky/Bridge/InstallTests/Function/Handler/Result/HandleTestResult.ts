@@ -5,14 +5,10 @@
  */
 
 import { Relay } from "../../../../Relay.js";
-
-import ForwardToWorkbench from "../../Bridge/ForwardToWorkbench.js";
-
-import GetTestResultService from "../../Service/GetTestResultService.js";
-
-import EnsureTask from "../../Run/EnsureTask.js";
-
 import type Handler from "../../../Type/Handler.js";
+import ForwardToWorkbench from "../../Bridge/ForwardToWorkbench.js";
+import EnsureTask from "../../Run/EnsureTask.js";
+import GetTestResultService from "../../Service/GetTestResultService.js";
 
 /**
  * Individual test result state change (passed/failed/errored/skipped/queued/started).

@@ -7,11 +7,8 @@
 import { expect, vi } from "vitest";
 
 import InstallLanguageFeatures from "../../../Source/Function/Sky/Bridge/InstallLanguageFeatures.js";
-
 import { InstallFakeDOM, InstallFakeServices } from "../../FakeBridge.js";
-
 import Global from "../Value/Global.js";
-
 import BuildServices from "./BuildServices.js";
 
 /** Assert InstallLanguageFeatures yields to the stock renderer under native extension-host RPC. */
@@ -22,6 +19,7 @@ export default async (): Promise<void> => {
 	InstallFakeDOM();
 
 	const { Registries, Services } = BuildServices();
+
 	InstallFakeServices(Services);
 
 	const Invoke = vi.fn(async () => undefined);

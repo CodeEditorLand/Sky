@@ -7,7 +7,6 @@
 import { expect, vi } from "vitest";
 
 import BuildInstall from "./BuildInstall.js";
-
 import CreateModel from "./CreateModel.js";
 
 /** Assert extHostTypes _type:2 workspace edit entries convert into flat ResourceTextEdit entries. */

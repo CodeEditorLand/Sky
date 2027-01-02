@@ -7,7 +7,10 @@
 import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
 
 /** Drops every pending buffer/resolver for one terminal id. */
-export default (Runtime: ProgressTerminalWorkSpaceRuntime, ID: number): void => {
+export default (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	ID: number,
+): void => {
 	Runtime.PendingOutput.delete(ID);
 
 	Runtime.EarlyOutput.delete(ID);

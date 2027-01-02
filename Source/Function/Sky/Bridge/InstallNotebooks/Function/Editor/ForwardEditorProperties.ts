@@ -9,7 +9,6 @@ import RecordDiagnostic, {
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import NotifyCocoon from "../Bridge/NotifyCocoon.js";
-
 import PropertiesDataOf from "./PropertiesDataOf.js";
 
 /** Forwards one editor-properties snapshot to Cocoon (non-native fallback). */

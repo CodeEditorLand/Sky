@@ -9,14 +9,10 @@ import RecordDiagnostic, {
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { SkyTestingAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/Testing.js";
-
-import ReviveDiffOp from "../Revive/ReviveDiffOp.js";
-
-import StableJSON from "./StableJSON.js";
-
-import GetTestService from "../Service/GetTestService.js";
-
 import TestsBridgeState from "../../Value/TestsBridgeState.js";
+import ReviveDiffOp from "../Revive/ReviveDiffOp.js";
+import GetTestService from "../Service/GetTestService.js";
+import StableJSON from "./StableJSON.js";
 
 /** Publish one ext-host test diff batch to the workbench `ITestService`. */
 const PublishTestDiff = (ControllerID: string, Diff: unknown): void => {
@@ -38,9 +34,11 @@ const PublishTestDiff = (ControllerID: string, Diff: unknown): void => {
 		TestsBridgeState.AppliedDiffSignatures.add(Signature);
 
 		if (TestsBridgeState.AppliedDiffSignatures.size > 512) {
-			const First = TestsBridgeState.AppliedDiffSignatures.values().next().value;
+			const First =
+				TestsBridgeState.AppliedDiffSignatures.values().next().value;
 
-			if (First !== undefined) TestsBridgeState.AppliedDiffSignatures.delete(First);
+			if (First !== undefined)
+				TestsBridgeState.AppliedDiffSignatures.delete(First);
 		}
 	} catch {
 		/* an unserializable batch still applies below */

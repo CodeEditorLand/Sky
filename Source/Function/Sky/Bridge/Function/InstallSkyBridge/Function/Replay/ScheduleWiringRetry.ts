@@ -8,17 +8,13 @@ import {
 	ScheduleTimeout,
 	SystemClock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
-
 import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import type SkyBridgeInstallSession from "../../Type/SkyBridgeInstallSession.js";
-
 import MaxWiringRetries from "../../Value/MaxWiringRetries.js";
-
 import WiringRetryDelayMilliseconds from "../../Value/WiringRetryDelayMilliseconds.js";
-
 import IncompleteSummary from "./IncompleteSummary.js";
 
 /** Arms the bounded wiring retry timer from the generated backoff policy. */
@@ -29,7 +25,10 @@ const ScheduleWiringRetry = (
 ): void => {
 	if (Session.WiringRetryTimer !== undefined) return;
 
-	if (Session.FailedChannels.length === 0 && Session.FailedInstallers.length === 0) {
+	if (
+		Session.FailedChannels.length === 0 &&
+		Session.FailedInstallers.length === 0
+	) {
 		return;
 	}
 
@@ -73,4 +72,5 @@ const ScheduleWiringRetry = (
 		WiringRetryDelayMilliseconds,
 	);
 };
+
 export default ScheduleWiringRetry;

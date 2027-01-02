@@ -7,11 +7,12 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import type ProgressTerminalWorkSpaceRuntime from "../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import HandleWorkSpacesChanged from "./HandleWorkSpacesChanged.js";
 
 /** Registers the `sky://workspaces/changed` relay handler. */
-export default async (Runtime: ProgressTerminalWorkSpaceRuntime): Promise<void> => {
+export default async (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+): Promise<void> => {
 	const { Register } = Runtime.Dependencies;
 
 	await Register(

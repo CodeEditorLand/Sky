@@ -183,7 +183,9 @@ describe("Sky bridge channel ownership and wiring", () => {
 
 		expect(BridgeSource).toContain("InstallerRuns");
 
-		expect(BridgeSource).toContain('ResolveOperationClass("Bridge.WiringRetry")');
+		expect(BridgeSource).toContain(
+			'ResolveOperationClass("Bridge.WiringRetry")',
+		);
 
 		expect(BridgeSource).toContain("MAX_WIRING_RETRIES = 40");
 

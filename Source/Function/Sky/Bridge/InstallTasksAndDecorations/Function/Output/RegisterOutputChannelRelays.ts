@@ -5,7 +5,6 @@
  */
 
 import { SimpleRelay, type Handler } from "../../../Relay.js";
-
 import OutputChannelActions from "../../Value/OutputChannelActions.js";
 
 /** Register the six `sky://output-channel/<Action>` to `cel:output-channel:<Action>` relays. */

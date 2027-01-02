@@ -4,18 +4,17 @@
  * @module Bridge/InstallProgressTerminalWorkSpace/Function/Terminal/Channel/HandleTerminalExit
  */
 
-import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import { SkyTerminalAdapter } from "../../../../../../../Generated/Bridge/SkyBridgeAdapters/Terminal.js";
-
+import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
 import TerminalDispatch from "../Command/TerminalDispatch.js";
-
 import FindTerminalInstance from "../Instance/FindTerminalInstance.js";
-
 import ForgetTerminalState from "../Instance/ForgetTerminalState.js";
 
 /** Handles `sky://terminal/exit`: forgets terminal state and disposes a custom-PTY instance. */
-export default (Runtime: ProgressTerminalWorkSpaceRuntime, Raw: unknown): void => {
+export default (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	Raw: unknown,
+): void => {
 	const { id } = Raw as { id: number };
 
 	const NumericID = Number(id);

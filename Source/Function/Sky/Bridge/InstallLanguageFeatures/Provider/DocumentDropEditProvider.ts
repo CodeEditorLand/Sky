@@ -5,27 +5,16 @@
  */
 
 import { SkyLanguageFeaturesAdapter } from "../../../../../Generated/Bridge/SkyBridgeAdapters/LanguageFeatures.js";
-
-import DataTransferDTOFrom from "../Function/Transfer/DataTransferDTOFrom.js";
-
-import DropOrPasteEditsOf from "../Function/Transfer/DropOrPasteEditsOf.js";
-
-import MergeDefined from "../Function/Normalize/MergeDefined.js";
-
-import ModelURI from "../Function/Normalize/ModelURI.js";
-
-import Position0 from "../Function/Normalize/Position0.js";
-
-import ReviveUris from "../Function/Normalize/ReviveUris.js";
-
-import WithHandle from "../Function/Normalize/WithHandle.js";
-
 import InvokeFeature from "../Function/Invoke/InvokeFeature.js";
-
 import ReleaseItem from "../Function/Invoke/ReleaseItem.js";
-
 import ResolveItem from "../Function/Invoke/ResolveItem.js";
-
+import MergeDefined from "../Function/Normalize/MergeDefined.js";
+import ModelURI from "../Function/Normalize/ModelURI.js";
+import Position0 from "../Function/Normalize/Position0.js";
+import ReviveUris from "../Function/Normalize/ReviveUris.js";
+import WithHandle from "../Function/Normalize/WithHandle.js";
+import DataTransferDTOFrom from "../Function/Transfer/DataTransferDTOFrom.js";
+import DropOrPasteEditsOf from "../Function/Transfer/DropOrPasteEditsOf.js";
 import type LanguageFeatureRuntime from "../Type/LanguageFeatureRuntime.js";
 
 /** Wildcard document-drop-edit provider forwarding `language:provideDocumentOnDropEdits`. */
@@ -45,12 +34,13 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		if (!URI) return undefined;
 
-		const Response = await InvokeFeature(Runtime,
+		const Response = await InvokeFeature(
+			Runtime,
+
 			"language:provideDocumentOnDropEdits",
 
 			{
-				dataTransfer:
-					await DataTransferDTOFrom(DataTransfer),
+				dataTransfer: await DataTransferDTOFrom(DataTransfer),
 
 				position: Position0(Position),
 
@@ -64,11 +54,15 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		const Edits = DropOrPasteEditsOf(Runtime, Response, false);
 
-		const ProviderHandle = SkyLanguageFeaturesAdapter.DecodeProviderHandle(Edits[0]);
+		const ProviderHandle = SkyLanguageFeaturesAdapter.DecodeProviderHandle(
+			Edits[0],
+		);
 
 		return {
 			dispose: () => {
-				ReleaseItem(Runtime,
+				ReleaseItem(
+					Runtime,
+
 					"language:releaseDocumentOnDropEdits",
 
 					ProviderHandle,
@@ -77,9 +71,7 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 				);
 			},
 
-			edits: Edits.map((Edit: any) =>
-				WithHandle(Edit, ProviderHandle),
-			),
+			edits: Edits.map((Edit: any) => WithHandle(Edit, ProviderHandle)),
 		};
 	},
 
@@ -92,7 +84,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		if (Handle === undefined || ID === undefined) return Edit;
 
-		const Response = await ResolveItem(Runtime,
+		const Response = await ResolveItem(
+			Runtime,
+
 			"language:resolveDropEdit",
 
 			Handle,

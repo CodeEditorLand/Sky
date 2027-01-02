@@ -9,12 +9,9 @@ import RecordDiagnostic, {
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { SkyTestingAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/Testing.js";
-
-import CocoonRequestStrict from "../Bridge/CocoonRequestStrict.js";
-
-import CocoonNotify from "../Bridge/CocoonNotify.js";
-
 import TestsBridgeState from "../../Value/TestsBridgeState.js";
+import CocoonNotify from "../Bridge/CocoonNotify.js";
+import CocoonRequestStrict from "../Bridge/CocoonRequestStrict.js";
 
 /**
  * Register the workbench ext-host testing controller (`ITestService.registerExtHost`)

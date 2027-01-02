@@ -4,13 +4,13 @@
  * @module Bridge/InstallTests/Function/Handler/Result/HandleCoverage
  */
 
-import { CelServiceKey, ReadCelService } from "../../../../Services.Registry.js";
-
 import { Relay } from "../../../../Relay.js";
-
-import GetTestResultService from "../../Service/GetTestResultService.js";
-
+import {
+	CelServiceKey,
+	ReadCelService,
+} from "../../../../Services.Registry.js";
 import type Handler from "../../../Type/Handler.js";
+import GetTestResultService from "../../Service/GetTestResultService.js";
 
 /**
  * Coverage is applied to the live run task through the accessor's

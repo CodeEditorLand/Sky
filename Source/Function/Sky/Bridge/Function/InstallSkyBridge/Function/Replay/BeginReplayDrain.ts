@@ -9,15 +9,10 @@ import RecordDiagnostic, {
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import type SkyBridgeInstallSession from "../../Type/SkyBridgeInstallSession.js";
-
 import MaxWiringRetries from "../../Value/MaxWiringRetries.js";
-
 import CompleteBridge from "./CompleteBridge.js";
-
 import IncompleteSummary from "./IncompleteSummary.js";
-
 import RetryFailedWiring from "./RetryFailedWiring.js";
-
 import ScheduleWiringRetry from "./ScheduleWiringRetry.js";
 
 // Replay drain - implementation in `Bridge/ReplayEvents.ts`.
@@ -39,7 +34,10 @@ const BeginReplayDrain = async (
 		}
 	});
 
-	if (Session.FailedChannels.length > 0 || Session.FailedInstallers.length > 0) {
+	if (
+		Session.FailedChannels.length > 0 ||
+		Session.FailedInstallers.length > 0
+	) {
 		RecordDiagnostic(
 			DiagnosticEvent.BridgeReplayEventsFailed,
 
@@ -56,4 +54,5 @@ const BeginReplayDrain = async (
 		await CompleteBridge(Session);
 	}
 };
+
 export default BeginReplayDrain;

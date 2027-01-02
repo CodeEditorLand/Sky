@@ -5,11 +5,8 @@
  */
 
 import type InstallEditorAndOutputDependencies from "../Type/InstallEditorAndOutputDependencies.js";
-
 import CreateEditorAndOutputRuntime from "./CreateEditorAndOutputRuntime.js";
-
 import RegisterEditorHandlers from "./Register/RegisterEditorHandlers.js";
-
 import RegisterOutputHandlers from "./Register/RegisterOutputHandlers.js";
 
 /** Installs the editor, workspace, window and output channel handlers. */

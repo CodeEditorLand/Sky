@@ -6,4 +6,5 @@
 
 /** Mime type carrying a newline-separated URI list. */
 const URIListMIME = "text/uri-list";
+
 export default URIListMIME;

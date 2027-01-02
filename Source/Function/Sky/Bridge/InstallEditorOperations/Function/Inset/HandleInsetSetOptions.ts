@@ -4,10 +4,8 @@
  * @module Bridge/InstallEditorOperations/Function/Inset/HandleInsetSetOptions
  */
 
-import DispatchEditorDOM from "../Bridge/DispatchEditorDOM.js";
-
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
+import DispatchEditorDOM from "../Bridge/DispatchEditorDOM.js";
 import ReviveInsetContentOptions from "./ReviveInsetContentOptions.js";
 
 /** Handles `sky://editor/inset-set-options`. */
@@ -21,7 +19,9 @@ export default (Runtime: EditorOperationsRuntime, Payload: any): void => {
 
 		try {
 			if (Record.webview) {
-				Record.webview.contentOptions = ReviveInsetContentOptions(Runtime,
+				Record.webview.contentOptions = ReviveInsetContentOptions(
+					Runtime,
+
 					Record.options,
 				);
 			}

@@ -5,17 +5,11 @@
  */
 
 import { SkyDecorationsAdapter } from "../../../../../Generated/Bridge/SkyBridgeAdapters/Decorations.js";
-
 import InstallTaskService from "../../InstallTaskService.js";
-
 import type InstallTasksAndDecorationsDependencies from "../Type/InstallTasksAndDecorationsDependencies.js";
-
 import CreateDecorationRuntime from "./CreateDecorationRuntime.js";
-
 import TryRegisterDecorationsProvider from "./Decoration/TryRegisterDecorationsProvider.js";
-
 import RegisterOutputChannelRelays from "./Output/RegisterOutputChannelRelays.js";
-
 import RegisterDecorationChannels from "./Register/RegisterDecorationChannels.js";
 
 /** Register the task, decoration and output-channel relays. */

@@ -23,8 +23,7 @@ export default (
 			method: "sky:model:contentChanged",
 			params: [
 				{
-					content:
-						Ed?.getModel?.()?.getValue?.() ?? "",
+					content: Ed?.getModel?.()?.getValue?.() ?? "",
 					uri: URI,
 					version: Version,
 				},

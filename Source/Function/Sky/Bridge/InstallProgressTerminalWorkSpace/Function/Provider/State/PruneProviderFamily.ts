@@ -9,11 +9,14 @@ import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTermina
 /** Disposes and forgets workbench providers in one family that are no longer registered by Cocoon. */
 export default (
 	Runtime: ProgressTerminalWorkSpaceRuntime,
+
 	Prefix: string,
 
 	Seen: globalThis.Set<string>,
 ): void => {
-	for (const [Key, Disposable] of [...Runtime.ProviderDisposables.entries()]) {
+	for (const [Key, Disposable] of [
+		...Runtime.ProviderDisposables.entries(),
+	]) {
 		if (!Key.startsWith(Prefix) || Seen.has(Key)) continue;
 
 		try {

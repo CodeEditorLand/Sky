@@ -4,9 +4,8 @@
  * @module Bridge/InstallLanguageFeatures/Function/Invoke/ReleaseItem
  */
 
-import InvokeNotification from "./InvokeNotification.js";
-
 import type LanguageFeatureRuntime from "../../Type/LanguageFeatureRuntime.js";
+import InvokeNotification from "./InvokeNotification.js";
 
 /** Releases a provider cache id through a Mountain release channel. */
 export default (

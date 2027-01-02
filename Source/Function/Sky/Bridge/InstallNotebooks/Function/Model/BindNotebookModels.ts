@@ -9,19 +9,12 @@ import RecordDiagnostic, {
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { OnServicesReady } from "../../../ServiceReadiness.js";
-
 import NotebooksBridgeState from "../../Value/NotebooksBridgeState.js";
-
 import ReadServices from "../Bridge/ReadServices.js";
-
 import URIText from "../URI/URIText.js";
-
 import AttachNotebookModel from "./AttachNotebookModel.js";
-
 import DetachNotebookModel from "./DetachNotebookModel.js";
-
 import HookNotebookModelResolver from "./HookNotebookModelResolver.js";
-
 import ResyncNotebookModel from "./ResyncNotebookModel.js";
 
 /**

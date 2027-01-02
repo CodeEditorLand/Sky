@@ -6,9 +6,8 @@
 
 import { OutputReplaceDTOCodec } from "@codeeditorland/common/Generated/Contract/CrossLanguage/Output.js";
 
-import type OutputRuntime from "../../Type/OutputRuntime.js";
-
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
+import type OutputRuntime from "../../Type/OutputRuntime.js";
 
 // `outputChannel.replace(value)` is atomic in upstream VS Code:
 // clear + append rendered as one paint. We mirror that by calling

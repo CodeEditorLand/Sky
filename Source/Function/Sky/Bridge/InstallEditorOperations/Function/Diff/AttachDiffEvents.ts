@@ -5,7 +5,6 @@
  */
 
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
 
 // ---- onDidChangeTextEditorDiffInformation ----
@@ -34,6 +33,7 @@ export default (Runtime: EditorOperationsRuntime): void => {
 	try {
 		const EditorService = ReadCelService<any>(
 			CelServiceKey.Editor,
+
 			GetServices(),
 		);
 

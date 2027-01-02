@@ -7,7 +7,10 @@
 import type ProgressTerminalWorkSpaceRuntime from "../../Type/ProgressTerminalWorkSpaceRuntime.js";
 
 /** Report progress; shared by `ProgressUpdate`, `ProgressReport` and `NotificationProgressUpdate`. */
-export default (Runtime: ProgressTerminalWorkSpaceRuntime, Raw: unknown): void => {
+export default (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	Raw: unknown,
+): void => {
 	const { UpdateProgress } = Runtime.Dependencies;
 
 	const { id, handle, message, increment } = Raw as {

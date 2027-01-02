@@ -11,25 +11,25 @@ import type InstallEditorOperationsDependencies from "../Type/InstallEditorOpera
 export default (
 	Dependencies: InstallEditorOperationsDependencies,
 ): EditorOperationsRuntime => ({
-	Dependencies,
-
 	CodeEditorEventsAttached: false,
 
-	ModelContentAttached: false,
+	DataChannelAttached: false,
 
-	SaveAttached: false,
+	Dependencies,
 
 	DiffAttached: false,
-
-	VisibleEditorsAttached: false,
-
-	TabsAttached: false,
 
 	InsetEditorCloseAttached: false,
 
 	InsetGroupCloseAttached: false,
 
-	DataChannelAttached: false,
-
 	InsetRecords: new Map<string, any>(),
+
+	ModelContentAttached: false,
+
+	SaveAttached: false,
+
+	TabsAttached: false,
+
+	VisibleEditorsAttached: false,
 });

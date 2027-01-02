@@ -24,4 +24,5 @@ const ServiceAliases: Readonly<Record<string, string>> = {
 
 	ViewsService: "Views",
 };
+
 export default ServiceAliases;

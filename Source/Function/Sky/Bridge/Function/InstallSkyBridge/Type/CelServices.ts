@@ -11,25 +11,16 @@
 // Method surfaces (`addEntry`, `executeCommand`, `registerCommand`) are
 // stable public API and survive the mangler pass.
 
-import type CelStatusbarService from "./CelStatusbarService.js";
-
-import type CelCommandService from "./CelCommandService.js";
-
 import type CelCommandRegistry from "./CelCommandRegistry.js";
-
-import type CelSearchService from "./CelSearchService.js";
-
-import type CelTreeView from "./CelTreeView.js";
-
-import type CelViewsService from "./CelViewsService.js";
-
-import type CelOutputService from "./CelOutputService.js";
-
-import type CelOutputChannelRegistry from "./CelOutputChannelRegistry.js";
-
+import type CelCommandService from "./CelCommandService.js";
 import type CelDecorationsService from "./CelDecorationsService.js";
-
+import type CelOutputChannelRegistry from "./CelOutputChannelRegistry.js";
+import type CelOutputService from "./CelOutputService.js";
+import type CelSearchService from "./CelSearchService.js";
+import type CelStatusbarService from "./CelStatusbarService.js";
+import type CelTreeView from "./CelTreeView.js";
 import type CelURICtor from "./CelURICtor.js";
+import type CelViewsService from "./CelViewsService.js";
 
 /** Service handles written to `globalThis.__CEL_SERVICES__` by the workbench accessor. */
 export default interface CelServices {

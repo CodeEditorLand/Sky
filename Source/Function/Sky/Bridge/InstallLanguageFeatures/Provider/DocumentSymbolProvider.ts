@@ -9,12 +9,9 @@ import {
 	SystemClock,
 } from "@codeeditorland/common/Target/Function/Clock.js";
 
-import ArrayOf from "../Function/Normalize/ArrayOf.js";
-
-import ModelURI from "../Function/Normalize/ModelURI.js";
-
 import InvokeFeature from "../Function/Invoke/InvokeFeature.js";
-
+import ArrayOf from "../Function/Normalize/ArrayOf.js";
+import ModelURI from "../Function/Normalize/ModelURI.js";
 import type LanguageFeatureRuntime from "../Type/LanguageFeatureRuntime.js";
 
 /** Wildcard document-symbol provider with the bounded empty-reply retry. */
@@ -43,8 +40,7 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 		// extension host event loop). Wait up to ~11.8 s for those
 		// languages; plaintext/unknown models keep the short
 		// ~3 s budget so an empty outline settles quickly.
-		const Extended =
-			Language.length > 0 && Language !== "plaintext";
+		const Extended = Language.length > 0 && Language !== "plaintext";
 
 		const RetryDelays = Extended
 			? [0, 400, 600, 800, 1000, 1200, 1500, 1800, 2000, 2500]
@@ -60,7 +56,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 			if (Token?.isCancellationRequested) return [];
 
 			Symbols = ArrayOf(
-				await InvokeFeature(Runtime,
+				await InvokeFeature(
+					Runtime,
+
 					"language:provideDocumentSymbols",
 
 					{ uri: URI },

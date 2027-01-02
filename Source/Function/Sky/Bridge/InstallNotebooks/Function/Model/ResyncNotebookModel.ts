@@ -5,13 +5,9 @@
  */
 
 import type NotebookModelBinding from "../../Type/NotebookModelBinding.js";
-
 import NotebookCellsChangeKind from "../../Value/NotebookCellsChangeKind.js";
-
 import NotebookResyncDeleteCount from "../../Value/NotebookResyncDeleteCount.js";
-
 import NotebookModelCellsDto from "./NotebookModelCellsDto.js";
-
 import SendNotebookModelChanged from "./SendNotebookModelChanged.js";
 
 /**

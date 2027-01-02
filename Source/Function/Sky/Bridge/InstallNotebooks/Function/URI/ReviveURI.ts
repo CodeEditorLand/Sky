@@ -5,7 +5,6 @@
  */
 
 import ReadServices from "../Bridge/ReadServices.js";
-
 import URIText from "./URIText.js";
 
 /** Revives a URI payload through the workbench `URI` class when exposed. */

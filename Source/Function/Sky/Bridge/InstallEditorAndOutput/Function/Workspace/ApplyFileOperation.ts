@@ -6,9 +6,8 @@
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
-import ApplyEntriesToModels from "../Edit/ApplyEntriesToModels.js";
-
 import type Invoke from "../../Type/Invoke.js";
+import ApplyEntriesToModels from "../Edit/ApplyEntriesToModels.js";
 
 /** Applies one workbench file operation; returns false on invoke failure. */
 export default async (Invoke: Invoke, FileOp: any): Promise<boolean> => {
@@ -23,14 +22,11 @@ export default async (Invoke: Invoke, FileOp: any): Promise<boolean> => {
 				? FileOp.options
 				: {};
 
-		const FromURI =
-			FileOp.oldUri ?? FileOp.oldResource ?? FileOp.from;
+		const FromURI = FileOp.oldUri ?? FileOp.oldResource ?? FileOp.from;
 
-		const ToURI =
-			FileOp.newUri ?? FileOp.newResource ?? FileOp.to;
+		const ToURI = FileOp.newUri ?? FileOp.newResource ?? FileOp.to;
 
-		const DeclaredType =
-			typeof FileOp.type === "string" ? FileOp.type : "";
+		const DeclaredType = typeof FileOp.type === "string" ? FileOp.type : "";
 
 		const IsCopy =
 			DeclaredType === "copy" ||
@@ -42,10 +38,7 @@ export default async (Invoke: Invoke, FileOp: any): Promise<boolean> => {
 
 		const IsDelete =
 			DeclaredType === "delete" ||
-			(Boolean(FromURI) &&
-				!ToURI &&
-				!IsCopy &&
-				!IsCreate);
+			(Boolean(FromURI) && !ToURI && !IsCopy && !IsCreate);
 
 		const IsMove =
 			DeclaredType === "rename" ||
@@ -86,18 +79,14 @@ export default async (Invoke: Invoke, FileOp: any): Promise<boolean> => {
 						FromURI,
 						ToURI,
 						{
-							overwrite:
-								Options.overwrite ?? false,
+							overwrite: Options.overwrite ?? false,
 						},
 					],
 				});
 			}
 		} else if (IsDelete) {
 			const TargetURI =
-				FileOp.uri ??
-				FileOp.oldUri ??
-				FromURI ??
-				undefined;
+				FileOp.uri ?? FileOp.oldUri ?? FromURI ?? undefined;
 
 			if (TargetURI) {
 				await Invoke("MountainIPCInvoke", {
@@ -105,8 +94,7 @@ export default async (Invoke: Invoke, FileOp: any): Promise<boolean> => {
 					params: [
 						TargetURI,
 						{
-							recursive:
-								Options.recursive ?? false,
+							recursive: Options.recursive ?? false,
 						},
 					],
 				});

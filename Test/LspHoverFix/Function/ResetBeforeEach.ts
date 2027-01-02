@@ -5,7 +5,6 @@
  */
 
 import ResetExtHostState from "./ResetExtHostState.js";
-
 import RestoreNativeRPC from "./RestoreNativeRPC.js";
 
 /** Reset the native-RPC global and the ext-host relay state before each test. */

@@ -9,8 +9,7 @@ import NormalizeChange from "./NormalizeChange.js";
 /** Normalises a list of Monaco changes, dropping non-objects. */
 export default (Changes: any): any[] =>
 	Array.isArray(Changes)
-		? Changes.filter(
-				(Change) =>
-					Change && typeof Change === "object",
-			).map(NormalizeChange)
+		? Changes.filter((Change) => Change && typeof Change === "object").map(
+				NormalizeChange,
+			)
 		: [];

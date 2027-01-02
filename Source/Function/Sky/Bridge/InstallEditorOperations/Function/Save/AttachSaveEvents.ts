@@ -5,9 +5,7 @@
  */
 
 import { SkyEditorOperationsAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/EditorOperations.js";
-
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
 
 // ---- onDidSaveTextDocument (workbench in-editor saves) ----
@@ -35,6 +33,7 @@ export default (Runtime: EditorOperationsRuntime): void => {
 	try {
 		const TextFile = ReadCelService<any>(
 			CelServiceKey.TextFile,
+
 			GetServices(),
 		);
 

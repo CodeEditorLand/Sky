@@ -6,9 +6,8 @@
 
 import { OutputHideDTOCodec } from "@codeeditorland/common/Generated/Contract/CrossLanguage/Output.js";
 
-import { ReadCelService } from "../../../Services.Registry.js";
-
 import { Relay } from "../../../Relay.js";
+import { ReadCelService } from "../../../Services.Registry.js";
 
 // `outputChannel.hide()` -> Mountain `output:hide` -> `sky://output/hide`.
 // Upstream `MainThreadOutputService.$close` closes the Output view when

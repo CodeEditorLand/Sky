@@ -5,18 +5,12 @@
  */
 
 import type InstallWebViewDependencies from "../Type/InstallWebViewDependencies.js";
-
 import CreateWebViewRuntime from "./CreateWebViewRuntime.js";
-
-import RegisterPanelHandlers from "./Panel/RegisterPanelHandlers.js";
-
-import RegisterViewHandlers from "./View/RegisterViewHandlers.js";
-
-import RegisterRevealDisposeHandlers from "./Lifecycle/RegisterRevealDisposeHandlers.js";
-
 import RegisterCustomEditorHandlers from "./CustomEditor/RegisterCustomEditorHandlers.js";
-
+import RegisterRevealDisposeHandlers from "./Lifecycle/RegisterRevealDisposeHandlers.js";
+import RegisterPanelHandlers from "./Panel/RegisterPanelHandlers.js";
 import RegisterSerializerHandlers from "./Serializer/RegisterSerializerHandlers.js";
+import RegisterViewHandlers from "./View/RegisterViewHandlers.js";
 
 /**
  * Installs the webview panel, webview view and custom-editor handlers.
@@ -34,7 +28,9 @@ import RegisterSerializerHandlers from "./Serializer/RegisterSerializerHandlers.
  * ownership rows (runtime native-RPC gate; non-native shells keep the Sky
  * webview/custom-editor fallback).
  */
-export default async (Dependencies: InstallWebViewDependencies): Promise<void> => {
+export default async (
+	Dependencies: InstallWebViewDependencies,
+): Promise<void> => {
 	const Runtime = CreateWebViewRuntime(Dependencies);
 
 	await RegisterPanelHandlers(Runtime);

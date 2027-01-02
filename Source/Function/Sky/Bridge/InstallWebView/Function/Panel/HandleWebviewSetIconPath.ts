@@ -5,14 +5,12 @@
  */
 
 import { Relay } from "../../../Relay.js";
-
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
 
 export default (Payload: any): void => {
 	Relay("cel:webview:setIconPath", Payload);
 
-	const Handle: string | number =
-		Payload?.handle ?? Payload?.viewId ?? "";
+	const Handle: string | number = Payload?.handle ?? Payload?.viewId ?? "";
 
 	const RawIcon =
 		Payload?.iconPath ?? Payload?.value ?? Payload?.icon ?? undefined;
@@ -39,6 +37,7 @@ export default (Payload: any): void => {
 			typeof URI.revive === "function"
 				? {
 						dark: URI.revive((RawIcon as any).dark),
+
 						light: URI.revive((RawIcon as any).light),
 					}
 				: RawIcon;

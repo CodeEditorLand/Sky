@@ -7,15 +7,14 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import type ProgressTerminalWorkSpaceRuntime from "../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
+import HandleProgressEnd from "./HandleProgressEnd.js";
 import HandleProgressStart from "./HandleProgressStart.js";
-
 import HandleProgressUpdate from "./HandleProgressUpdate.js";
 
-import HandleProgressEnd from "./HandleProgressEnd.js";
-
 /** Registers the nine progress and notification-progress channels. */
-export default async (Runtime: ProgressTerminalWorkSpaceRuntime): Promise<void> => {
+export default async (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+): Promise<void> => {
 	const Register = Runtime.Dependencies.Register;
 
 	await Register(SkyEvent.ProgressStart, (Raw: unknown) =>

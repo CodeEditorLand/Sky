@@ -5,7 +5,6 @@
  */
 
 import Global from "../Value/NativeExtensionHostRPCGlobal.js";
-
 import OriginalNativeExtensionHostRPC from "../Value/OriginalNativeExtensionHostRPC.js";
 
 /** Restore the native extension-host RPC global to the value captured at module load. */

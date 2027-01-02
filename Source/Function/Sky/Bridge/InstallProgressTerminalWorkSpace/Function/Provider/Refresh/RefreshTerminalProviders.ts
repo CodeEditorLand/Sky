@@ -4,27 +4,17 @@
  * @module Bridge/InstallProgressTerminalWorkSpace/Function/Provider/Refresh/RefreshTerminalProviders
  */
 
-import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import { SkyTerminalAdapter } from "../../../../../../../Generated/Bridge/SkyBridgeAdapters/Terminal.js";
-
-import ReportProviderError from "../State/ReportProviderError.js";
-
-import RegisterTerminalLinkProvider from "../Link/RegisterTerminalLinkProvider.js";
-
+import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
 import MountainEffect from "../../Bridge/MountainEffect.js";
-
-import RegisterTerminalProfileProvider from "../Profile/RegisterTerminalProfileProvider.js";
-
-import RegisterTerminalProfileEntry from "../Profile/RegisterTerminalProfileEntry.js";
-
-import RegisterDefaultTerminalProfile from "../Profile/RegisterDefaultTerminalProfile.js";
-
 import RegisterTerminalCompletionProvider from "../Completion/RegisterTerminalCompletionProvider.js";
-
+import RegisterTerminalLinkProvider from "../Link/RegisterTerminalLinkProvider.js";
+import RegisterDefaultTerminalProfile from "../Profile/RegisterDefaultTerminalProfile.js";
+import RegisterTerminalProfileEntry from "../Profile/RegisterTerminalProfileEntry.js";
+import RegisterTerminalProfileProvider from "../Profile/RegisterTerminalProfileProvider.js";
 import RegisterTerminalQuickFixProvider from "../QuickFix/RegisterTerminalQuickFixProvider.js";
-
 import PruneProviderFamily from "../State/PruneProviderFamily.js";
+import ReportProviderError from "../State/ReportProviderError.js";
 
 /**
  * Refreshes the workbench terminal providers from Mountain's
@@ -32,7 +22,9 @@ import PruneProviderFamily from "../State/PruneProviderFamily.js";
  * Missing services produce explicit ProviderErrors entries rather than
  * throwing.
  */
-export default async (Runtime: ProgressTerminalWorkSpaceRuntime): Promise<void> => {
+export default async (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+): Promise<void> => {
 	// Under native RPC the stock `MainThreadTerminalService` owns terminal
 	// provider registration and the workbench's default-profile resolution;
 	// the provider snapshot and `land.default` override are non-native
@@ -50,6 +42,7 @@ export default async (Runtime: ProgressTerminalWorkSpaceRuntime): Promise<void> 
 		if (!Result.ok) {
 			ReportProviderError(
 				Runtime,
+
 				"snapshot",
 
 				"Terminal.GetProviders failed; terminal provider registrations were not refreshed",
@@ -63,6 +56,7 @@ export default async (Runtime: ProgressTerminalWorkSpaceRuntime): Promise<void> 
 		if (!Snapshot || typeof Snapshot !== "object") {
 			ReportProviderError(
 				Runtime,
+
 				"snapshot",
 
 				"Terminal.GetProviders returned no provider snapshot",

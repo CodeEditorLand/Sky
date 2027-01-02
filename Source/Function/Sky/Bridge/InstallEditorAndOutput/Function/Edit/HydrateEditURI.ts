@@ -50,10 +50,7 @@ const HydrateEditURI = (URI: any, Raw: any): any => {
 	const FileSystemPath =
 		typeof Raw.fsPath === "string" ? Raw.fsPath : undefined;
 
-	if (
-		typeof SchemeValue !== "string" &&
-		typeof PathValue !== "string"
-	) {
+	if (typeof SchemeValue !== "string" && typeof PathValue !== "string") {
 		if (FileSystemPath) {
 			if (typeof URI?.file === "function") {
 				try {

@@ -40,15 +40,13 @@ export default (): SkyBridgeState => {
 	// `HydrateBridgeModules`; the local symbols below are install-time
 	// placeholders until hydration replaces them.
 	const State: SkyBridgeState = {
-		/** Whether the bridge has finished installing (or was skipped). */
-		Installed: false,
-
-		/** The in-flight install, shared by concurrent callers. */
-		InstallPromise: null,
-
 		BuildOpenArg: (Source: unknown): unknown => Source,
 
-		OutputChannels: new Map<string, string[]>(),
+		CelConsumers: {
+			has: () => false,
+		},
+
+		CelDispatchLog: () => {},
 
 		/** Return the output channel buffer for `<ID>`, creating it when absent. */
 		GetOrCreateChannel: (ID: string, _Name?: string): string[] => {
@@ -59,20 +57,22 @@ export default (): SkyBridgeState => {
 			return State.OutputChannels.get(ID)!;
 		},
 
-		RegisteredOutputChannels: new Set<string>(),
+		/** The in-flight install, shared by concurrent callers. */
+		InstallPromise: null,
 
-		TreeViewDropRequestID: 0,
+		/** Whether the bridge has finished installing (or was skipped). */
+		Installed: false,
+
+		OutputChannels: new Map<string, string[]>(),
+
+		RegisteredOutputChannels: new Set<string>(),
 
 		TreeViewDropFiles: new Map<
 			number,
 			{ ViewID: string; Files: Map<string, any> }
 		>(),
 
-		CelConsumers: {
-			has: () => false,
-		},
-
-		CelDispatchLog: () => {},
+		TreeViewDropRequestID: 0,
 	};
 
 	return State;

@@ -7,7 +7,6 @@
 import { expect, vi } from "vitest";
 
 import Global from "../Value/NativeExtensionHostRPCGlobal.js";
-
 import BuildInstall from "./BuildInstall.js";
 
 /** Assert BulkEdit.apply rejection with no matching model resolves false under native RPC. */

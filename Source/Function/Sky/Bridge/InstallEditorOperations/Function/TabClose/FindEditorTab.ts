@@ -43,9 +43,7 @@ export default (
 		const Index = typeof Hint?.index === "number" ? Hint.index : -1;
 
 		const ByIndex =
-			Index >= 0 && Index < Editors.length
-				? Editors[Index]
-				: undefined;
+			Index >= 0 && Index < Editors.length ? Editors[Index] : undefined;
 
 		if (
 			ByIndex &&
@@ -66,9 +64,7 @@ export default (
 	// 3. URI-only match across groups (last resort).
 	if (Hint?.uri) {
 		for (const Group of Groups) {
-			const Editors = Array.isArray(Group?.editors)
-				? Group.editors
-				: [];
+			const Editors = Array.isArray(Group?.editors) ? Group.editors : [];
 
 			for (const Editor of Editors) {
 				if (EditorResourceString(Editor) === Hint.uri) {

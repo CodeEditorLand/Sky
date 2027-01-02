@@ -6,4 +6,5 @@
 
 /** Maximum bounded wiring retry attempts before the replay drain is skipped. */
 const MAX_WIRING_RETRIES = 40;
+
 export default MAX_WIRING_RETRIES;

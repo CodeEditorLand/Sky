@@ -4,9 +4,8 @@
  * @module Bridge/InstallLanguageFeatures/Function/SemanticToken/NormalizeSemanticTokens
  */
 
-import Uint32ArrayFrom from "../Normalize/Uint32ArrayFrom.js";
-
 import SemanticTokenLegend from "../../Value/SemanticTokenLegend.js";
+import Uint32ArrayFrom from "../Normalize/Uint32ArrayFrom.js";
 
 /** Normalize full/delta semantic-token replies into Monaco results. */
 export default (Response: any): any => {
@@ -20,8 +19,7 @@ export default (Response: any): any => {
 		Array.isArray(ResponseLegend.tokenTypes) &&
 		Array.isArray(ResponseLegend.tokenModifiers)
 	) {
-		SemanticTokenLegend.tokenTypes =
-			ResponseLegend.tokenTypes.map(String);
+		SemanticTokenLegend.tokenTypes = ResponseLegend.tokenTypes.map(String);
 
 		SemanticTokenLegend.tokenModifiers =
 			ResponseLegend.tokenModifiers.map(String);
@@ -52,8 +50,6 @@ export default (Response: any): any => {
 		data: Uint32ArrayFrom(Data),
 
 		resultId:
-			Response.id !== undefined
-				? String(Response.id)
-				: Response.resultId,
+			Response.id !== undefined ? String(Response.id) : Response.resultId,
 	};
 };

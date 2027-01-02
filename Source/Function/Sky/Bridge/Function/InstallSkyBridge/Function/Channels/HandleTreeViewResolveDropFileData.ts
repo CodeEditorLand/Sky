@@ -5,7 +5,6 @@
  */
 
 import ResolveUIRequest from "../ResolveUIRequest.js";
-
 import ResolveTreeViewDropFile from "../TreeView/ResolveTreeViewDropFile.js";
 
 // ---- Tree view drop-file data ----
@@ -37,4 +36,5 @@ const HandleTreeViewResolveDropFileData = (RawPayload: any): void => {
 		await ResolveUIRequest(RequestIdentifier, Result);
 	})();
 };
+
 export default HandleTreeViewResolveDropFileData;

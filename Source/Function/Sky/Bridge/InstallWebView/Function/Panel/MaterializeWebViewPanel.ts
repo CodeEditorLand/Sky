@@ -5,17 +5,11 @@
  */
 
 import { SkyWebViewAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/WebView.js";
-
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
-import type WebViewRuntime from "../../Type/WebViewRuntime.js";
-
 import type PendingWebViewCreate from "../../Type/PendingWebViewCreate.js";
-
-import EncodeWebviewReceivedMessage from "../Codec/EncodeWebviewReceivedMessage.js";
-
+import type WebViewRuntime from "../../Type/WebViewRuntime.js";
 import NotifyForPanel from "../Bridge/NotifyForPanel.js";
-
+import EncodeWebviewReceivedMessage from "../Codec/EncodeWebviewReceivedMessage.js";
 import ResolveShowGroup from "./ResolveShowGroup.js";
 
 /**
@@ -24,7 +18,10 @@ import ResolveShowGroup from "./ResolveShowGroup.js";
  * failure reason when the panel cannot be created yet so the caller keeps
  * the descriptor pending and reports the cause.
  */
-export default (Runtime: WebViewRuntime, Descriptor: PendingWebViewCreate): { Materialized: boolean; Reason: string } => {
+export default (
+	Runtime: WebViewRuntime,
+	Descriptor: PendingWebViewCreate,
+): { Materialized: boolean; Reason: string } => {
 	if (SkyWebViewAdapter.NativeExtensionHostOwns()) {
 		return { Materialized: false, Reason: "native-stock-owner" };
 	}
@@ -41,10 +38,7 @@ export default (Runtime: WebViewRuntime, Descriptor: PendingWebViewCreate): { Ma
 		WebviewPanels = undefined;
 	}
 
-	if (
-		!WebviewPanels ||
-		typeof WebviewPanels.openWebview !== "function"
-	) {
+	if (!WebviewPanels || typeof WebviewPanels.openWebview !== "function") {
 		return { Materialized: false, Reason: "openWebview-unavailable" };
 	}
 
@@ -67,8 +61,7 @@ export default (Runtime: WebViewRuntime, Descriptor: PendingWebViewCreate): { Ma
 					allowForms:
 						Descriptor.ExtensionOptions["enableForms"] !== false,
 					allowScripts:
-						Descriptor.ExtensionOptions["enableScripts"] !==
-						false,
+						Descriptor.ExtensionOptions["enableScripts"] !== false,
 					// localResourceRoots default = no restrictions;
 					// extensions populate this via webview.setOptions
 					// once they've activated. Leaving it undefined
@@ -124,6 +117,7 @@ export default (Runtime: WebViewRuntime, Descriptor: PendingWebViewCreate): { Ma
 	} catch (Error) {
 		return {
 			Materialized: false,
+
 			Reason: `openWebview-failed: ${Error instanceof Error ? Error.message : String(Error)}`,
 		};
 	}
@@ -134,6 +128,7 @@ export default (Runtime: WebViewRuntime, Descriptor: PendingWebViewCreate): { Ma
 	) {
 		return {
 			Materialized: false,
+
 			Reason: "openWebview-returned-no-webview",
 		};
 	}
@@ -194,19 +189,17 @@ export default (Runtime: WebViewRuntime, Descriptor: PendingWebViewCreate): { Ma
 			EditorService &&
 			typeof EditorService.onDidActiveEditorChange === "function"
 		) {
-			const Subscription = EditorService.onDidActiveEditorChange(
-				() => {
-					const IsActive =
-						EditorService.activeEditor === RealWebviewInput;
+			const Subscription = EditorService.onDidActiveEditorChange(() => {
+				const IsActive =
+					EditorService.activeEditor === RealWebviewInput;
 
-					NotifyForPanel("webview.viewState", {
-						active: IsActive,
-						handle: Handle,
-						viewColumn: 1,
-						visible: IsActive,
-					});
-				},
-			);
+				NotifyForPanel("webview.viewState", {
+					active: IsActive,
+					handle: Handle,
+					viewColumn: 1,
+					visible: IsActive,
+				});
+			});
 
 			RealWebviewInput?.onWillDispose?.(() => {
 				try {

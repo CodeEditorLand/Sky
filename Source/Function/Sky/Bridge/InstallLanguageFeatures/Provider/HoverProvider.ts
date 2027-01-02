@@ -4,14 +4,10 @@
  * @module Bridge/InstallLanguageFeatures/Provider/HoverProvider
  */
 
-import ArrayOf from "../Function/Normalize/ArrayOf.js";
-
-import ModelURI from "../Function/Normalize/ModelURI.js";
-
-import Position0 from "../Function/Normalize/Position0.js";
-
 import InvokeFeature from "../Function/Invoke/InvokeFeature.js";
-
+import ArrayOf from "../Function/Normalize/ArrayOf.js";
+import ModelURI from "../Function/Normalize/ModelURI.js";
+import Position0 from "../Function/Normalize/Position0.js";
 import type LanguageFeatureRuntime from "../Type/LanguageFeatureRuntime.js";
 
 /** Wildcard hover provider forwarding `language:provideHover` with the hover context. */
@@ -29,14 +25,13 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		if (!URI) return null;
 
-		const Response = await InvokeFeature(Runtime,
+		const Response = await InvokeFeature(
+			Runtime,
+
 			"language:provideHover",
 
 			{
-				context:
-					Context && typeof Context === "object"
-						? Context
-						: {},
+				context: Context && typeof Context === "object" ? Context : {},
 				position: Position0(Position),
 				uri: URI,
 			},

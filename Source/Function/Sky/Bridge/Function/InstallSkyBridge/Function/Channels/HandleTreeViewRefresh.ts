@@ -4,9 +4,8 @@
  * @module Bridge/Function/InstallSkyBridge/Function/Channels/HandleTreeViewRefresh
  */
 
-import GetServices from "../GetServices.js";
-
 import Relay from "../../../../Relay/Function/Relay.js";
+import GetServices from "../GetServices.js";
 
 // ---- Tree view refresh ----
 // Extension fired `_onDidChangeTreeData.fire(element)` to invalidate
@@ -48,4 +47,5 @@ const HandleTreeViewRefresh = (Payload: any): void => {
 		/* DOM mirror is best-effort */
 	}
 };
+
 export default HandleTreeViewRefresh;

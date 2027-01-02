@@ -6,17 +6,12 @@
 
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
-import HandleNativeOpenExternal from "./HandleNativeOpenExternal.js";
-
-import HandleTreeViewRefresh from "./HandleTreeViewRefresh.js";
-
-import HandleTreeViewResolveDropFileData from "./HandleTreeViewResolveDropFileData.js";
-
-import HandleTreeViewReveal from "./HandleTreeViewReveal.js";
-
-import Register from "./Register.js";
-
 import type SkyBridgeInstallSession from "../../Type/SkyBridgeInstallSession.js";
+import HandleNativeOpenExternal from "./HandleNativeOpenExternal.js";
+import HandleTreeViewRefresh from "./HandleTreeViewRefresh.js";
+import HandleTreeViewResolveDropFileData from "./HandleTreeViewResolveDropFileData.js";
+import HandleTreeViewReveal from "./HandleTreeViewReveal.js";
+import Register from "./Register.js";
 
 /** Registers the direct tree-view and native channels before the sub-installers run. */
 export default async (Session: SkyBridgeInstallSession): Promise<void> => {
@@ -32,10 +27,16 @@ export default async (Session: SkyBridgeInstallSession): Promise<void> => {
 	// ---- Tree view drop-file data ----
 	await Register(
 		Session,
+
 		SkyEvent.TreeViewResolveDropFileData,
+
 		HandleTreeViewResolveDropFileData,
 	);
 
 	// ---- Native ----
-	await Register(Session, SkyEvent.NativeOpenExternal, HandleNativeOpenExternal);
+	await Register(
+		Session,
+		SkyEvent.NativeOpenExternal,
+		HandleNativeOpenExternal,
+	);
 };

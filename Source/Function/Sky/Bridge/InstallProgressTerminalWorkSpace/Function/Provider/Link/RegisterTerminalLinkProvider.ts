@@ -4,25 +4,19 @@
  * @module Bridge/InstallProgressTerminalWorkSpace/Function/Provider/Link/RegisterTerminalLinkProvider
  */
 
-import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import { SkyTerminalAdapter } from "../../../../../../../Generated/Bridge/SkyBridgeAdapters/Terminal.js";
-
-import { CelServiceKey, ReadCelService } from "../../../../Services.Registry.js";
-
+import {
+	CelServiceKey,
+	ReadCelService,
+} from "../../../../Services.Registry.js";
+import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
 import type TerminalInstanceLike from "../../../Type/TerminalInstanceLike.js";
-
 import type TerminalLinkProviderServiceLike from "../../../Type/TerminalLinkProviderServiceLike.js";
-
-import ReportProviderError from "../State/ReportProviderError.js";
-
-import MarkProviderState from "../State/MarkProviderState.js";
-
-import HostIDOfInstance from "../../Terminal/Instance/HostIDOfInstance.js";
-
-import CocoonRequest from "../../Bridge/CocoonRequest.js";
-
 import CocoonNotify from "../../Bridge/CocoonNotify.js";
+import CocoonRequest from "../../Bridge/CocoonRequest.js";
+import HostIDOfInstance from "../../Terminal/Instance/HostIDOfInstance.js";
+import MarkProviderState from "../State/MarkProviderState.js";
+import ReportProviderError from "../State/ReportProviderError.js";
 
 /**
  * Registers the single workbench terminal-link provider when
@@ -34,16 +28,13 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime): void => {
 	if (SkyTerminalAdapter.NativeExtensionHostOwns()) return;
 
 	try {
-		const Service = ReadCelService(
-			CelServiceKey.TerminalLinkProvider,
-		) as TerminalLinkProviderServiceLike | undefined;
+		const Service = ReadCelService(CelServiceKey.TerminalLinkProvider) as
+			TerminalLinkProviderServiceLike | undefined;
 
-		if (
-			!Service ||
-			typeof Service.registerLinkProvider !== "function"
-		) {
+		if (!Service || typeof Service.registerLinkProvider !== "function") {
 			ReportProviderError(
 				Runtime,
+
 				"link",
 
 				"ITerminalLinkProviderService is not exposed on __CEL_SERVICES__; terminal link callbacks are disabled",
@@ -68,6 +59,7 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime): void => {
 					if (!HostID) {
 						ReportProviderError(
 							Runtime,
+
 							"link",
 
 							"provideLinks called without a Mountain host terminal id",
@@ -84,7 +76,11 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime): void => {
 					});
 
 					if (!Result.ok) {
-						ReportProviderError(Runtime, "link", "$provideLinks failed");
+						ReportProviderError(
+							Runtime,
+							"link",
+							"$provideLinks failed",
+						);
 
 						return [];
 					}
@@ -109,13 +105,10 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime): void => {
 
 						id: DTO?.id,
 
-						label:
-							typeof DTO?.label === "string" ? DTO.label : "",
+						label: typeof DTO?.label === "string" ? DTO.label : "",
 
 						length:
-							typeof DTO?.length === "number"
-								? DTO.length
-								: 0,
+							typeof DTO?.length === "number" ? DTO.length : 0,
 
 						startIndex:
 							typeof DTO?.startIndex === "number"
@@ -130,6 +123,7 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime): void => {
 	} catch (Error) {
 		ReportProviderError(
 			Runtime,
+
 			"link",
 
 			`registerLinkProvider failed: ${String((Error as any)?.message ?? Error)}`,

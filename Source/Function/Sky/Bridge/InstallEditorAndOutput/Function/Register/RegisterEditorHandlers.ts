@@ -7,7 +7,6 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import type EditorAndOutputRuntime from "../../Type/EditorAndOutputRuntime.js";
-
 import HandleEditorApplyEdits from "../Editor/HandleEditorApplyEdits.js";
 import HandleEditorDiff from "../Editor/HandleEditorDiff.js";
 import HandleEditorSaveAll from "../Editor/HandleEditorSaveAll.js";

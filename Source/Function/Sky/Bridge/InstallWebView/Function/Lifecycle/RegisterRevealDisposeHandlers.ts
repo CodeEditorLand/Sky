@@ -7,10 +7,8 @@
 import SkyEvent from "@codeeditorland/wind/Target/IPC/SkyEvent.js";
 
 import type WebViewRuntime from "../../Type/WebViewRuntime.js";
-
-import HandleWebviewReveal from "./HandleWebviewReveal.js";
-
 import HandleWebviewDispose from "./HandleWebviewDispose.js";
+import HandleWebviewReveal from "./HandleWebviewReveal.js";
 
 export default async (Runtime: WebViewRuntime): Promise<void> => {
 	const Register = Runtime.Dependencies.Register;

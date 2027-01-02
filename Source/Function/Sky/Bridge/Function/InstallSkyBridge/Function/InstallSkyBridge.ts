@@ -4,11 +4,9 @@
  * @module Bridge/Function/InstallSkyBridge/Function/InstallSkyBridge
  */
 
-import ResolveLandDisabled from "./ResolveLandDisabled.js";
-
-import InstallSkyBridgeOnce from "./InstallSkyBridgeOnce.js";
-
 import SkyBridgeState from "../Value/SkyBridgeState.js";
+import InstallSkyBridgeOnce from "./InstallSkyBridgeOnce.js";
+import ResolveLandDisabled from "./ResolveLandDisabled.js";
 
 /**
  * Install all `sky://` event listeners. Call this after the VS Code

@@ -14,4 +14,5 @@ const EncodeBase64 = (Bytes: Uint8Array): string => {
 		return "";
 	}
 };
+
 export default EncodeBase64;

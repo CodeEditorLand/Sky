@@ -7,8 +7,12 @@
 import { expect, vi } from "vitest";
 
 import InstallEditorOperations from "../../../Source/Function/Sky/Bridge/InstallEditorOperations.js";
-
-import { CreateFakeBridge, Flush, InstallFakeDOM, InstallFakeServices } from "../../FakeBridge.js";
+import {
+	CreateFakeBridge,
+	Flush,
+	InstallFakeDOM,
+	InstallFakeServices,
+} from "../../FakeBridge.js";
 
 /** Assert late cel:services-ready re-attaches every workbench listener once without double-subscribing. */
 export default async (): Promise<void> => {

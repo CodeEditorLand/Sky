@@ -5,31 +5,22 @@
  */
 
 import { SkyLanguageFeaturesAdapter } from "../../../../../Generated/Bridge/SkyBridgeAdapters/LanguageFeatures.js";
-
 import { OnServicesReady } from "../../ServiceReadiness.js";
-
 import CallHierarchyProvider from "../Provider/CallHierarchyProvider.js";
-
 import TypeHierarchyProvider from "../Provider/TypeHierarchyProvider.js";
-
 import WorkspaceSymbolProvider from "../Provider/WorkspaceSymbolProvider.js";
-
+import type LanguageFeatureDependencies from "../Type/LanguageFeatureDependencies.js";
 import ProviderImplementations from "../Value/ProviderImplementations.js";
-
 import CreateLanguageFeatureRuntime from "./CreateLanguageFeatureRuntime.js";
-
 import RefreshMetadata from "./Metadata/RefreshMetadata.js";
-
 import DisposeRegistrations from "./Register/DisposeRegistrations.js";
-
 import ResolveProviders from "./Register/ResolveProviders.js";
-
 import TryRegisterAll from "./Register/TryRegisterAll.js";
 
-import type LanguageFeatureDependencies from "../Type/LanguageFeatureDependencies.js";
-
 /** Register the non-native fallback wildcard providers; native RPC yields to stock. */
-export default async (Dependencies: LanguageFeatureDependencies): Promise<void> => {
+export default async (
+	Dependencies: LanguageFeatureDependencies,
+): Promise<void> => {
 	const { GetServices, Invoke, RegisterCleanup } = Dependencies;
 
 	/** Stock `MainThreadLanguageFeatures` owns every provider under native RPC. */
@@ -57,18 +48,26 @@ export default async (Dependencies: LanguageFeatureDependencies): Promise<void> 
 	if (
 		!TryRegisterAll(
 			Runtime,
+
 			Providers,
+
 			WorkspaceSymbol,
+
 			CallHierarchy,
+
 			TypeHierarchy,
 		)
 	) {
 		OnServicesReady(() => {
 			TryRegisterAll(
 				Runtime,
+
 				Providers,
+
 				WorkspaceSymbol,
+
 				CallHierarchy,
+
 				TypeHierarchy,
 			);
 

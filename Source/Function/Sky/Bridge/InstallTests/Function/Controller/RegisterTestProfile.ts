@@ -5,10 +5,8 @@
  */
 
 import { SkyTestingAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/Testing.js";
-
-import GetTestProfileService from "../Service/GetTestProfileService.js";
-
 import TestsBridgeState from "../../Value/TestsBridgeState.js";
+import GetTestProfileService from "../Service/GetTestProfileService.js";
 
 /** Register one ext-host test run profile with the workbench profile service. */
 const RegisterTestProfile = (Profile: any): void => {

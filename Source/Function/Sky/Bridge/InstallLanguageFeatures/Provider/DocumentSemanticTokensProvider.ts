@@ -5,26 +5,16 @@
  */
 
 import { SkyLanguageFeaturesAdapter } from "../../../../../Generated/Bridge/SkyBridgeAdapters/LanguageFeatures.js";
-
-import ModelURI from "../Function/Normalize/ModelURI.js";
-
-import NormalizeSemanticTokens from "../Function/SemanticToken/NormalizeSemanticTokens.js";
-
 import InvokeFeature from "../Function/Invoke/InvokeFeature.js";
-
 import ReleaseItem from "../Function/Invoke/ReleaseItem.js";
-
-import PreviousSemanticResultOf from "../Function/SemanticToken/PreviousSemanticResultOf.js";
-
-import RequestSemanticTokens from "../Function/SemanticToken/RequestSemanticTokens.js";
-
+import ModelURI from "../Function/Normalize/ModelURI.js";
 import CacheSemanticTokens from "../Function/SemanticToken/CacheSemanticTokens.js";
-
+import NormalizeSemanticTokens from "../Function/SemanticToken/NormalizeSemanticTokens.js";
+import PreviousSemanticResultOf from "../Function/SemanticToken/PreviousSemanticResultOf.js";
+import RequestSemanticTokens from "../Function/SemanticToken/RequestSemanticTokens.js";
 import SemanticTokenFullKey from "../Function/SemanticToken/SemanticTokenFullKey.js";
-
-import SemanticTokenLegend from "../Value/SemanticTokenLegend.js";
-
 import type LanguageFeatureRuntime from "../Type/LanguageFeatureRuntime.js";
+import SemanticTokenLegend from "../Value/SemanticTokenLegend.js";
 
 /** Wildcard full-document semantic-token provider with cached previous-result state. */
 export default (Runtime: LanguageFeatureRuntime) => ({
@@ -45,13 +35,17 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		// The previous result id is only valid when it equals the
 		// last result id returned to Monaco for this document.
-		const Previous = PreviousSemanticResultOf(Runtime,
+		const Previous = PreviousSemanticResultOf(
+			Runtime,
+
 			Key,
 
 			LastResultID,
 		);
 
-		RequestSemanticTokens(Runtime,
+		RequestSemanticTokens(
+			Runtime,
+
 			Key,
 
 			Previous.raw,
@@ -59,7 +53,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 			Previous.handle,
 		);
 
-		const Response = await InvokeFeature(Runtime,
+		const Response = await InvokeFeature(
+			Runtime,
+
 			"language:provideSemanticTokens",
 
 			Previous.raw !== null
@@ -71,7 +67,8 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		const Normalized = NormalizeSemanticTokens(Response);
 
-		const ProviderHandle = SkyLanguageFeaturesAdapter.DecodeProviderHandle(Response);
+		const ProviderHandle =
+			SkyLanguageFeaturesAdapter.DecodeProviderHandle(Response);
 
 		const RawResultID =
 			Normalized &&
@@ -103,7 +100,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 			ResultID = ScopedResultID;
 		}
 
-		CacheSemanticTokens(Runtime,
+		CacheSemanticTokens(
+			Runtime,
+
 			Key,
 
 			RawResultID,
@@ -149,7 +148,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		Runtime.SemanticTokenHandles.delete(Key);
 
-		ReleaseItem(Runtime,
+		ReleaseItem(
+			Runtime,
+
 			"language:releaseDocumentSemanticTokens",
 
 			ProviderHandle,

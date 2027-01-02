@@ -20,18 +20,14 @@ export default (Payload: any): void => {
 	// Cocoon's `webview.updateView` notification carries the view id. Look
 	// the parked view up through both registries.
 	const ParkedView =
-		(ViewID &&
-			(globalThis as any).__CEL_WEBVIEW_VIEWS__?.get?.(ViewID)) ||
+		(ViewID && (globalThis as any).__CEL_WEBVIEW_VIEWS__?.get?.(ViewID)) ||
 		(Handle !== "" &&
-			(globalThis as any).__CEL_WEBVIEW_VIEWS_BY_HANDLE__?.get?.(
-				Handle,
-			));
+			(globalThis as any).__CEL_WEBVIEW_VIEWS_BY_HANDLE__?.get?.(Handle));
 
 	if (!ParkedView) return;
 
 	try {
-		if (Payload?.title != null)
-			ParkedView.title = String(Payload.title);
+		if (Payload?.title != null) ParkedView.title = String(Payload.title);
 
 		if (Payload?.description != null)
 			ParkedView.description = String(Payload.description);

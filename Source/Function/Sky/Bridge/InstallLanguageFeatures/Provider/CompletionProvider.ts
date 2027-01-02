@@ -5,21 +5,13 @@
  */
 
 import { SkyLanguageFeaturesAdapter } from "../../../../../Generated/Bridge/SkyBridgeAdapters/LanguageFeatures.js";
-
 import InflateCompletionItem from "../Function/Completion/InflateCompletionItem.js";
-
-import MergeDefined from "../Function/Normalize/MergeDefined.js";
-
-import ModelURI from "../Function/Normalize/ModelURI.js";
-
 import NormalizeCompletions from "../Function/Completion/NormalizeCompletions.js";
-
-import Position0 from "../Function/Normalize/Position0.js";
-
 import InvokeFeature from "../Function/Invoke/InvokeFeature.js";
-
 import ResolveItem from "../Function/Invoke/ResolveItem.js";
-
+import MergeDefined from "../Function/Normalize/MergeDefined.js";
+import ModelURI from "../Function/Normalize/ModelURI.js";
+import Position0 from "../Function/Normalize/Position0.js";
 import type LanguageFeatureRuntime from "../Type/LanguageFeatureRuntime.js";
 
 /** Wildcard completion provider forwarding `language:provideCompletions` and resolving compressed suggest items. */
@@ -37,8 +29,12 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		if (!URI) return { incomplete: false, suggestions: [] };
 
-		return NormalizeCompletions(Runtime,
-			await InvokeFeature(Runtime,
+		return NormalizeCompletions(
+			Runtime,
+
+			await InvokeFeature(
+				Runtime,
+
 				"language:provideCompletions",
 
 				{
@@ -67,7 +63,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		if (Handle === undefined || ID === undefined) return Item;
 
-		const Response = await ResolveItem(Runtime,
+		const Response = await ResolveItem(
+			Runtime,
+
 			"language:resolveCompletionItem",
 
 			Handle,

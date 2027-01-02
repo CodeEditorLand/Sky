@@ -49,27 +49,17 @@ export default (URI: any, Resource: any): string | null => {
 
 	if (!Candidate || typeof Candidate !== "object") return null;
 
-	let Scheme = String(
-		Candidate.scheme ?? Candidate._scheme ?? "file",
-	);
+	let Scheme = String(Candidate.scheme ?? Candidate._scheme ?? "file");
 
-	let Authority = String(
-		Candidate.authority ?? Candidate._authority ?? "",
-	);
+	let Authority = String(Candidate.authority ?? Candidate._authority ?? "");
 
 	let Path = String(Candidate.path ?? Candidate._path ?? "");
 
 	const Query = String(Candidate.query ?? Candidate._query ?? "");
 
-	const Fragment = String(
-		Candidate.fragment ?? Candidate._fragment ?? "",
-	);
+	const Fragment = String(Candidate.fragment ?? Candidate._fragment ?? "");
 
-	if (
-		!Path &&
-		typeof Candidate.fsPath === "string" &&
-		Candidate.fsPath
-	) {
+	if (!Path && typeof Candidate.fsPath === "string" && Candidate.fsPath) {
 		Path = Candidate.fsPath.replace(/\\/g, "/");
 
 		if (!Path.startsWith("/")) Path = `/${Path}`;

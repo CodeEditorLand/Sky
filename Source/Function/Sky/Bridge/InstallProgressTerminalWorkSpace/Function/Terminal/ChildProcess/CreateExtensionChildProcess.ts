@@ -4,14 +4,14 @@
  * @module Bridge/InstallProgressTerminalWorkSpace/Function/Terminal/ChildProcess/CreateExtensionChildProcess
  */
 
-import { ScheduleTimeout, SystemClock } from "@codeeditorland/common/Target/Function/Clock.js";
+import {
+	ScheduleTimeout,
+	SystemClock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
 
 import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import type TerminalChildProcessLike from "../../../Type/TerminalChildProcessLike.js";
-
 import CocoonNotify from "../../Bridge/CocoonNotify.js";
-
 import CreateEvent from "./CreateEvent.js";
 
 /**
@@ -21,6 +21,7 @@ import CreateEvent from "./CreateEvent.js";
  */
 export default (
 	Runtime: ProgressTerminalWorkSpaceRuntime,
+
 	HostID: number,
 ): TerminalChildProcessLike => {
 	const OnProcessData = CreateEvent<string>();

@@ -5,10 +5,8 @@
  */
 
 import { Relay } from "../../../../Relay.js";
-
-import ForwardToWorkbench from "../../Bridge/ForwardToWorkbench.js";
-
 import type Handler from "../../../Type/Handler.js";
+import ForwardToWorkbench from "../../Bridge/ForwardToWorkbench.js";
 
 /**
  * Mountain's `sky://test/run-status-changed` carries

@@ -4,18 +4,17 @@
  * @module Bridge/InstallProgressTerminalWorkSpace/Function/Terminal/Channel/HandleTerminalPropertyChanged
  */
 
-import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import { SkyTerminalAdapter } from "../../../../../../../Generated/Bridge/SkyBridgeAdapters/Terminal.js";
-
 import { Relay } from "../../../../Relay.js";
-
+import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
 import ResolvePendingCWD from "../ChildProcess/ResolvePendingCWD.js";
-
 import FindTerminalInstance from "../Instance/FindTerminalInstance.js";
 
 /** Handles `sky://terminal/property-changed`: resolves cwd requests, renames extension terminals and relays the change. */
-export default (Runtime: ProgressTerminalWorkSpaceRuntime, Raw: unknown): void => {
+export default (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	Raw: unknown,
+): void => {
 	try {
 		const { id, property } = Raw as {
 			id?: number;

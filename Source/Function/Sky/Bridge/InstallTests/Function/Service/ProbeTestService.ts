@@ -8,11 +8,9 @@ import RecordDiagnostic, {
 	DiagnosticEvent,
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
-import GetTestService from "./GetTestService.js";
-
 import GetTestProfileService from "./GetTestProfileService.js";
-
 import GetTestResultService from "./GetTestResultService.js";
+import GetTestService from "./GetTestService.js";
 
 /**
  * Probe `ITestService` availability at install time so the one-shot

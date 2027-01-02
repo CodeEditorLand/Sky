@@ -17,7 +17,11 @@ export default (Model: any): void => {
 
 		NotebooksBridgeState.BoundNotebookModels.delete(Model);
 
-		if (Binding.key && NotebooksBridgeState.NotebookModelBindings.get(Binding.key) === Binding) {
+		if (
+			Binding.key &&
+			NotebooksBridgeState.NotebookModelBindings.get(Binding.key) ===
+				Binding
+		) {
 			NotebooksBridgeState.NotebookModelBindings.delete(Binding.key);
 		}
 	} catch {

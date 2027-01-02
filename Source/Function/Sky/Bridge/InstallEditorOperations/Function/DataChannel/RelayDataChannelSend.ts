@@ -5,7 +5,6 @@
  */
 
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import NotifyCocoon from "../Bridge/NotifyCocoon.js";
 
 export default (Runtime: EditorOperationsRuntime): void => {

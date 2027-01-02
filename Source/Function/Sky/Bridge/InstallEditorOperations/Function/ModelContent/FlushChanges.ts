@@ -5,11 +5,8 @@
  */
 
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import type ModelContentState from "../../Type/ModelContentState.js";
-
 import MaxDeltaBytes from "../../Value/MaxDeltaBytes.js";
-
 import ReadModelContentChanges from "./ReadModelContentChanges.js";
 import SendFullContent from "./SendFullContent.js";
 
@@ -68,11 +65,7 @@ export default (
 	const Seen = new Set<number>();
 
 	Batches = Batches.filter((Batch) => {
-		if (
-			!Batch ||
-			!Array.isArray(Batch.changes) ||
-			!Batch.changes.length
-		)
+		if (!Batch || !Array.isArray(Batch.changes) || !Batch.changes.length)
 			return false;
 
 		if (Seen.has(Batch.version)) return false;
@@ -94,9 +87,7 @@ export default (
 			Batch.changes.reduce(
 				(Sum, Change) =>
 					Sum +
-					(typeof Change?.text === "string"
-						? Change.text.length
-						: 0),
+					(typeof Change?.text === "string" ? Change.text.length : 0),
 
 				0,
 			),

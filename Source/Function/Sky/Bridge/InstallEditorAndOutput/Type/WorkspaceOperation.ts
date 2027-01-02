@@ -8,7 +8,6 @@ import type TextEntry from "./TextEntry.js";
 
 /** One ordered text batch or file operation parsed from a workspace edit. */
 type WorkspaceOperation =
-	| { kind: "text"; entries: TextEntry[] }
-	| { kind: "file"; op: any };
+	{ kind: "text"; entries: TextEntry[] } | { kind: "file"; op: any };
 
 export type { WorkspaceOperation as default };

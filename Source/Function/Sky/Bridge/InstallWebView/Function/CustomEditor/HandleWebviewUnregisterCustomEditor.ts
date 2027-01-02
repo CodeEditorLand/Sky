@@ -5,10 +5,8 @@
  */
 
 import { SkyWebViewAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/WebView.js";
-
-import type WebViewRuntime from "../../Type/WebViewRuntime.js";
-
 import { Relay } from "../../../Relay.js";
+import type WebViewRuntime from "../../Type/WebViewRuntime.js";
 
 export default (Runtime: WebViewRuntime, Payload: any): void => {
 	Relay("cel:webview:unregisterCustomEditor", Payload);
@@ -34,7 +32,9 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 
 		if (ViewType) {
 			try {
-				Runtime.CustomEditorCapabilityHandles.get(ViewType)?.dispose?.();
+				Runtime.CustomEditorCapabilityHandles.get(
+					ViewType,
+				)?.dispose?.();
 			} catch {}
 
 			Runtime.CustomEditorCapabilityHandles.delete(ViewType);

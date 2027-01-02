@@ -5,10 +5,8 @@
  */
 
 import { Relay } from "../../../../Relay.js";
-
-import PublishTestDiff from "../../Diff/PublishTestDiff.js";
-
 import type Handler from "../../../Type/Handler.js";
+import PublishTestDiff from "../../Diff/PublishTestDiff.js";
 
 /** A test diff batch was published by Mountain. */
 const HandleDiff: Handler = (Payload: any): void => {

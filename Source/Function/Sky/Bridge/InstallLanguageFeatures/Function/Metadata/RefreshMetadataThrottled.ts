@@ -6,9 +6,8 @@
 
 import { SystemClock } from "@codeeditorland/common/Target/Function/Clock.js";
 
-import RefreshMetadata from "./RefreshMetadata.js";
-
 import type LanguageFeatureRuntime from "../../Type/LanguageFeatureRuntime.js";
+import RefreshMetadata from "./RefreshMetadata.js";
 
 /** Refreshes metadata at most once per second while providers are used. */
 export default (Runtime: LanguageFeatureRuntime): void => {

@@ -4,14 +4,19 @@
  * @module Bridge/InstallProgressTerminalWorkSpace/Function/Terminal/Output/SchedulePendingOutputFlush
  */
 
-import { ScheduleTimeout, SystemClock } from "@codeeditorland/common/Target/Function/Clock.js";
+import {
+	ScheduleTimeout,
+	SystemClock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
 
 import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import FlushPendingOutput from "./FlushPendingOutput.js";
 
 /** Schedules a bounded 50 ms retry until the pending output for `ID` can be written. */
-const SchedulePendingOutputFlush = (Runtime: ProgressTerminalWorkSpaceRuntime, ID: number): void => {
+const SchedulePendingOutputFlush = (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	ID: number,
+): void => {
 	if (!Runtime.PendingOutput.has(ID)) return;
 
 	const Retries = Runtime.PendingOutputRetries.get(ID) ?? 0;
@@ -28,7 +33,8 @@ const SchedulePendingOutputFlush = (Runtime: ProgressTerminalWorkSpaceRuntime, I
 		SystemClock,
 
 		() => {
-			if (!FlushPendingOutput(Runtime, ID)) SchedulePendingOutputFlush(Runtime, ID);
+			if (!FlushPendingOutput(Runtime, ID))
+				SchedulePendingOutputFlush(Runtime, ID);
 		},
 
 		50,

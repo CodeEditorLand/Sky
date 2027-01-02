@@ -4,17 +4,22 @@
  * @module Bridge/InstallEditorOperations/Function/ModelContent/SetupEditorListener
  */
 
-import { CreateDebounce, SystemClock } from "@codeeditorland/common/Target/Function/Clock.js";
+import {
+	CreateDebounce,
+	SystemClock,
+} from "@codeeditorland/common/Target/Function/Clock.js";
 
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import type ModelContentState from "../../Type/ModelContentState.js";
-
 import FlushChanges from "./FlushChanges.js";
 import NormalizeChanges from "./NormalizeChanges.js";
 
 /** Wires a debounced content listener onto `Ed` once and stores its disposable. */
-export default (Runtime: EditorOperationsRuntime, State: ModelContentState, Ed: any): void => {
+export default (
+	Runtime: EditorOperationsRuntime,
+	State: ModelContentState,
+	Ed: any,
+): void => {
 	if (!Ed || (Ed as any).__celContentListened) return;
 
 	(Ed as any).__celContentListened = true;

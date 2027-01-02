@@ -5,25 +5,15 @@
  */
 
 import { SkyLanguageFeaturesAdapter } from "../../../../../Generated/Bridge/SkyBridgeAdapters/LanguageFeatures.js";
-
-import ArrayOf from "../Function/Normalize/ArrayOf.js";
-
-import MergeDefined from "../Function/Normalize/MergeDefined.js";
-
-import ModelURI from "../Function/Normalize/ModelURI.js";
-
-import RangeOf from "../Function/Normalize/RangeOf.js";
-
-import ReviveUris from "../Function/Normalize/ReviveUris.js";
-
-import WithHandle from "../Function/Normalize/WithHandle.js";
-
 import InvokeFeature from "../Function/Invoke/InvokeFeature.js";
-
 import ReleaseItem from "../Function/Invoke/ReleaseItem.js";
-
 import ResolveItem from "../Function/Invoke/ResolveItem.js";
-
+import ArrayOf from "../Function/Normalize/ArrayOf.js";
+import MergeDefined from "../Function/Normalize/MergeDefined.js";
+import ModelURI from "../Function/Normalize/ModelURI.js";
+import RangeOf from "../Function/Normalize/RangeOf.js";
+import ReviveUris from "../Function/Normalize/ReviveUris.js";
+import WithHandle from "../Function/Normalize/WithHandle.js";
 import type LanguageFeatureRuntime from "../Type/LanguageFeatureRuntime.js";
 
 /** Wildcard inlay-hints provider with two-phase resolve. */
@@ -39,7 +29,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		if (!URI) return undefined;
 
-		const Response = await InvokeFeature(Runtime,
+		const Response = await InvokeFeature(
+			Runtime,
+
 			"language:provideInlayHints",
 
 			{ range: RangeOf(Range), uri: URI },
@@ -57,7 +49,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		return {
 			dispose: () => {
-				ReleaseItem(Runtime,
+				ReleaseItem(
+					Runtime,
+
 					"language:releaseInlayHints",
 
 					ProviderHandle,
@@ -66,10 +60,10 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 				);
 			},
 
-			hints: ReviveUris(Runtime,
-				Hints.map((Hint: any) =>
-					WithHandle(Hint, ProviderHandle),
-				),
+			hints: ReviveUris(
+				Runtime,
+
+				Hints.map((Hint: any) => WithHandle(Hint, ProviderHandle)),
 			),
 		};
 	},
@@ -81,7 +75,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		if (Handle === undefined || ID === undefined) return Hint;
 
-		const Response = await ResolveItem(Runtime,
+		const Response = await ResolveItem(
+			Runtime,
+
 			"language:resolveInlayHint",
 
 			Handle,

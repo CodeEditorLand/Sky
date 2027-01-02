@@ -5,7 +5,6 @@
  */
 
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
 
 /** Requests the workbench close of the given editors in one group. */
@@ -26,9 +25,9 @@ export default (
 
 	try {
 		if (typeof Group.closeEditors === "function") {
-			return Promise.resolve(
-				Group.closeEditors(Editors, Options),
-			).catch(() => {});
+			return Promise.resolve(Group.closeEditors(Editors, Options)).catch(
+				() => {},
+			);
 		}
 	} catch {
 		/* fall through to the editor service */
@@ -75,9 +74,9 @@ export default (
 		if (typeof Group.closeEditor === "function") {
 			return Promise.all(
 				Editors.map((Editor) =>
-					Promise.resolve(
-						Group.closeEditor(Editor, Options),
-					).catch(() => {}),
+					Promise.resolve(Group.closeEditor(Editor, Options)).catch(
+						() => {},
+					),
 				),
 			);
 		}

@@ -5,11 +5,8 @@
  */
 
 import NotebookCellEol from "./NotebookCellEol.js";
-
 import NotebookCellSourceLines from "./NotebookCellSourceLines.js";
-
 import NotebookOutputDto from "./NotebookOutputDto.js";
-
 import NotebookURIPayload from "./NotebookURIPayload.js";
 
 /** Maps one workbench cell to the ext-host `NotebookCellDto` shape. */

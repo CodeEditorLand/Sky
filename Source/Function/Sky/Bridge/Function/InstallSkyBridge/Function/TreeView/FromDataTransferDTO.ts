@@ -56,4 +56,5 @@ const FromDataTransferDTO = (DTO: any): any => {
 		[Symbol.iterator]: () => Entries[Symbol.iterator](),
 	};
 };
+
 export default FromDataTransferDTO;

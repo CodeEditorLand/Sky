@@ -5,11 +5,13 @@
  */
 
 import type ProgressTerminalWorkSpaceRuntime from "../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import StartCancellableProgress from "./StartCancellableProgress.js";
 
 /** Start a progress item; shared by `ProgressStart`, `ProgressBegin` and `NotificationProgressBegin`. */
-export default (Runtime: ProgressTerminalWorkSpaceRuntime, Raw: unknown): void => {
+export default (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	Raw: unknown,
+): void => {
 	const { ShowProgress } = Runtime.Dependencies;
 
 	const { id, handle, title, cancellable } = Raw as {
@@ -24,7 +26,8 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime, Raw: unknown): void =
 
 	const ID = String(id ?? handle ?? "");
 
-	if (cancellable === true && StartCancellableProgress(Runtime, ID, title)) return;
+	if (cancellable === true && StartCancellableProgress(Runtime, ID, title))
+		return;
 
 	ShowProgress(ID, title, cancellable);
 };

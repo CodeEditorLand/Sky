@@ -6,11 +6,7 @@
 
 /** Reads a non-negative integer result id as a string, else `null`. */
 export default (Value: any): string | null => {
-	if (
-		typeof Value === "number" &&
-		Number.isInteger(Value) &&
-		Value >= 0
-	) {
+	if (typeof Value === "number" && Number.isInteger(Value) && Value >= 0) {
 		return String(Value);
 	}
 

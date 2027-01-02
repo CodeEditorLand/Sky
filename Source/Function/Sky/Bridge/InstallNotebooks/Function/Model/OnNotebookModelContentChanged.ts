@@ -9,13 +9,9 @@ import RecordDiagnostic, {
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import type NotebookModelBinding from "../../Type/NotebookModelBinding.js";
-
-import NotebookOpenedHas from "./NotebookOpenedHas.js";
-
 import ConvertNotebookRawEvents from "./ConvertNotebookRawEvents.js";
-
+import NotebookOpenedHas from "./NotebookOpenedHas.js";
 import ResyncNotebookModel from "./ResyncNotebookModel.js";
-
 import SendNotebookModelChanged from "./SendNotebookModelChanged.js";
 
 /** Handles one workbench notebook model content event. */

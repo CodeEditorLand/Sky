@@ -4,12 +4,9 @@
  * @module Bridge/InstallLanguageFeatures/Provider/StructuralDiffProvider
  */
 
-import ModelURI from "../Function/Normalize/ModelURI.js";
-
-import ReviveUris from "../Function/Normalize/ReviveUris.js";
-
 import InvokeFeature from "../Function/Invoke/InvokeFeature.js";
-
+import ModelURI from "../Function/Normalize/ModelURI.js";
+import ReviveUris from "../Function/Normalize/ReviveUris.js";
 import type LanguageFeatureRuntime from "../Type/LanguageFeatureRuntime.js";
 
 /** Wildcard structural-diff provider forwarding `language:provideStructuralDiff`. */
@@ -30,8 +27,12 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 		if (!OriginalURI || !ModifiedURI) return null;
 
 		return (
-			ReviveUris(Runtime,
-				await InvokeFeature(Runtime,
+			ReviveUris(
+				Runtime,
+
+				await InvokeFeature(
+					Runtime,
+
 					"language:provideStructuralDiff",
 
 					{
@@ -39,13 +40,11 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 						modifiedUri: ModifiedURI,
 
-						modifiedVersion:
-							ModifiedModel?.getVersionId?.(),
+						modifiedVersion: ModifiedModel?.getVersionId?.(),
 
 						originalUri: OriginalURI,
 
-						originalVersion:
-							OriginalModel?.getVersionId?.(),
+						originalVersion: OriginalModel?.getVersionId?.(),
 					},
 
 					Token,

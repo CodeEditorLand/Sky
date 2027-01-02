@@ -4,12 +4,9 @@
  * @module Bridge/Function/InstallSkyBridge/Function/Replay/RetryFailedWiring
  */
 
-import AttemptInstaller from "../Installers/AttemptInstaller.js";
-
 import type SkyBridgeInstallSession from "../../Type/SkyBridgeInstallSession.js";
-
+import AttemptInstaller from "../Installers/AttemptInstaller.js";
 import CompleteBridge from "./CompleteBridge.js";
-
 import ScheduleWiringRetry from "./ScheduleWiringRetry.js";
 
 /** Retries failed channel attaches and installer thunks, then drains replay or re-arms the timer. */
@@ -36,7 +33,10 @@ const RetryFailedWiring = async (
 		await AttemptInstaller(Session, Name, Run);
 	}
 
-	if (Session.FailedChannels.length === 0 && Session.FailedInstallers.length === 0) {
+	if (
+		Session.FailedChannels.length === 0 &&
+		Session.FailedInstallers.length === 0
+	) {
 		await CompleteBridge(Session);
 
 		return;
@@ -44,4 +44,5 @@ const RetryFailedWiring = async (
 
 	ScheduleWiringRetry(Session, () => RetryFailedWiring(Session));
 };
+
 export default RetryFailedWiring;

@@ -5,11 +5,8 @@
  */
 
 import { Relay } from "../../../Relay.js";
-
 import DecodeWebviewPostedMessage from "../Codec/DecodeWebviewPostedMessage.js";
-
 import UnwrapWebviewMessagePayload from "../Codec/UnwrapWebviewMessagePayload.js";
-
 import WebviewBuffersField from "../Codec/WebviewBuffersField.js";
 
 export default (Payload: any): void => {

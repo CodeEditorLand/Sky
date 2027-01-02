@@ -5,10 +5,8 @@
  */
 
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import DispatchEditorDOM from "../Bridge/DispatchEditorDOM.js";
 import NotifyCocoon from "../Bridge/NotifyCocoon.js";
-
 import DisposeInsetPaint from "./DisposeInsetPaint.js";
 
 /** Notifies the ext host when the editor hosting an inset is closed. */

@@ -79,14 +79,22 @@ const Read = (...Parts: string[]): string =>
 const ReadLanguageFeatures = (): string => {
 	const Directory = path.join(
 		LandRoot,
+
 		"Element",
+
 		"Sky",
+
 		"Source",
+
 		"Function",
+
 		"Sky",
+
 		"Bridge",
+
 		"InstallLanguageFeatures",
 	);
+
 	const ReadTree = (Current: string): string =>
 		fs
 			.readdirSync(Current, { withFileTypes: true })
@@ -96,6 +104,7 @@ const ReadLanguageFeatures = (): string => {
 					: fs.readFileSync(path.join(Current, Entry.name), "utf8"),
 			)
 			.join("\n");
+
 	return ReadTree(Directory);
 };
 

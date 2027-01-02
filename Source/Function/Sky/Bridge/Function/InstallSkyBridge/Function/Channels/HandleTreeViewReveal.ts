@@ -4,9 +4,8 @@
  * @module Bridge/Function/InstallSkyBridge/Function/Channels/HandleTreeViewReveal
  */
 
-import GetServices from "../GetServices.js";
-
 import Relay from "../../../../Relay/Function/Relay.js";
+import GetServices from "../GetServices.js";
 
 // ---- Tree view reveal ----
 // Extension calls `treeView.reveal(element)` → Mountain emits this →
@@ -37,9 +36,9 @@ const HandleTreeViewReveal = (Payload: any): void => {
 				Result !== undefined &&
 				typeof (Result as { catch?: unknown }).catch === "function"
 			) {
-				(
-					Result as { catch: (Handler: () => void) => unknown }
-				).catch(() => {});
+				(Result as { catch: (Handler: () => void) => unknown }).catch(
+					() => {},
+				);
 			}
 		}
 	} catch {
@@ -52,4 +51,5 @@ const HandleTreeViewReveal = (Payload: any): void => {
 		/* DOM relay is best-effort */
 	}
 };
+
 export default HandleTreeViewReveal;

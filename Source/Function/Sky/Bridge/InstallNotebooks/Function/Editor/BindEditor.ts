@@ -5,9 +5,7 @@
  */
 
 import NotebooksBridgeState from "../../Value/NotebooksBridgeState.js";
-
 import DispatchDOM from "../Bridge/DispatchDOM.js";
-
 import ForwardEditorProperties from "./ForwardEditorProperties.js";
 
 /**
@@ -23,7 +21,11 @@ export default (
 	NativeExtensionHostOwnsNotebooks: boolean,
 ): void => {
 	try {
-		if (!Editor || typeof Editor !== "object" || NotebooksBridgeState.BoundEditors.has(Editor)) {
+		if (
+			!Editor ||
+			typeof Editor !== "object" ||
+			NotebooksBridgeState.BoundEditors.has(Editor)
+		) {
 			return;
 		}
 

@@ -6,9 +6,8 @@
 
 import { OutputDisposeDTOCodec } from "@codeeditorland/common/Generated/Contract/CrossLanguage/Output.js";
 
-import type OutputRuntime from "../../Type/OutputRuntime.js";
-
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
+import type OutputRuntime from "../../Type/OutputRuntime.js";
 
 /** Handles one `sky://output/dispose` payload. */
 export default (Runtime: OutputRuntime, Payload: any): void => {

@@ -4,26 +4,21 @@
  * @module Bridge/InstallProgressTerminalWorkSpace/Function/Terminal/Channel/HandleTerminalData
  */
 
-import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import { SkyTerminalAdapter } from "../../../../../../../Generated/Bridge/SkyBridgeAdapters/Terminal.js";
-
-import TerminalDispatch from "../Command/TerminalDispatch.js";
-
-import MergeOSC633 from "../../ShellIntegration/MergeOSC633.js";
-
-import NotifyShellOSC from "../../ShellIntegration/NotifyShellOSC.js";
-
+import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
 import CocoonNotify from "../../Bridge/CocoonNotify.js";
-
+import MergeOSC633 from "../../ShellIntegration/MergeOSC633.js";
+import NotifyShellOSC from "../../ShellIntegration/NotifyShellOSC.js";
+import TerminalDispatch from "../Command/TerminalDispatch.js";
 import FindTerminalInstance from "../Instance/FindTerminalInstance.js";
-
+import AppendEarlyOutput from "../Output/AppendEarlyOutput.js";
 import QueuePendingOutput from "../Output/QueuePendingOutput.js";
 
-import AppendEarlyOutput from "../Output/AppendEarlyOutput.js";
-
 /** Handles `sky://terminal/data`: shell integration, execution output, custom-PTY writes and the DOM relay. */
-export default (Runtime: ProgressTerminalWorkSpaceRuntime, Raw: unknown): void => {
+export default (
+	Runtime: ProgressTerminalWorkSpaceRuntime,
+	Raw: unknown,
+): void => {
 	const { id, data } = Raw as { id: number; data?: string };
 
 	if (SkyTerminalAdapter.NativeExtensionHostOwns()) {

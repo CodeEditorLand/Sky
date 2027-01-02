@@ -5,7 +5,6 @@
  */
 
 import type { ServiceGate } from "../../ServiceReadiness.js";
-
 import type InstallEditorAndOutputDependencies from "./InstallEditorAndOutputDependencies.js";
 
 /** Per-install output-channel runtime state and dependency ports. */

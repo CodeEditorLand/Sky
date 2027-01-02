@@ -5,9 +5,7 @@
  */
 
 import { ReadCelService } from "../../../Services.Registry.js";
-
 import type CelServices from "../Type/CelServices.js";
-
 import ServiceAliases from "../Value/ServiceAliases.js";
 
 /** Read `window.__CEL_SERVICES__`, or `null` when `window` is absent or nothing is exposed. */
@@ -49,4 +47,5 @@ const GetServices = (): CelServices | null => {
 
 	return Bag as CelServices;
 };
+
 export default GetServices;

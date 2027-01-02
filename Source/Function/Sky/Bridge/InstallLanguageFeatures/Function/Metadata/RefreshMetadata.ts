@@ -5,7 +5,6 @@
  */
 
 import type LanguageFeatureRuntime from "../../Type/LanguageFeatureRuntime.js";
-
 import ApplyRegistrationMetadata from "./ApplyRegistrationMetadata.js";
 
 /** Refreshes the wildcard providers' metadata from Mountain (deduplicated). */
@@ -18,6 +17,7 @@ export default (Runtime: LanguageFeatureRuntime): Promise<void> => {
 		try {
 			ApplyRegistrationMetadata(
 				Runtime,
+
 				await Runtime.Invoke("MountainIPCInvoke", {
 					method: "language:getRegistrationMetadata",
 					params: [{}],

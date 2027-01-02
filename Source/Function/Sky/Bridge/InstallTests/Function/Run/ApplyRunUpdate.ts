@@ -4,14 +4,10 @@
  * @module Bridge/InstallTests/Function/Run/ApplyRunUpdate
  */
 
-import ReviveTestItem from "../Revive/ReviveTestItem.js";
-
 import ReviveBuffer from "../Revive/ReviveBuffer.js";
-
 import ReviveLocation from "../Revive/ReviveLocation.js";
-
+import ReviveTestItem from "../Revive/ReviveTestItem.js";
 import ReviveTestMessage from "../Revive/ReviveTestMessage.js";
-
 import EnsureTask from "./EnsureTask.js";
 
 /** Apply one ext-host test run update to the workbench live result. */

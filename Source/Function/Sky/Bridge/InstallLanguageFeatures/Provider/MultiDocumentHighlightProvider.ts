@@ -4,16 +4,11 @@
  * @module Bridge/InstallLanguageFeatures/Provider/MultiDocumentHighlightProvider
  */
 
-import ModelURI from "../Function/Normalize/ModelURI.js";
-
-import MultiDocumentHighlightMapOf from "../Function/Transfer/MultiDocumentHighlightMapOf.js";
-
-import Position0 from "../Function/Normalize/Position0.js";
-
-import ReviveUris from "../Function/Normalize/ReviveUris.js";
-
 import InvokeFeature from "../Function/Invoke/InvokeFeature.js";
-
+import ModelURI from "../Function/Normalize/ModelURI.js";
+import Position0 from "../Function/Normalize/Position0.js";
+import ReviveUris from "../Function/Normalize/ReviveUris.js";
+import MultiDocumentHighlightMapOf from "../Function/Transfer/MultiDocumentHighlightMapOf.js";
 import type LanguageFeatureRuntime from "../Type/LanguageFeatureRuntime.js";
 
 /** Wildcard multi-document-highlight provider forwarding `language:provideMultiDocumentHighlights`. */
@@ -31,7 +26,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		if (!URI) return undefined;
 
-		const Response = await InvokeFeature(Runtime,
+		const Response = await InvokeFeature(
+			Runtime,
+
 			"language:provideMultiDocumentHighlights",
 
 			{

@@ -5,7 +5,6 @@
  */
 
 import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import RefreshTerminalProviders from "../Refresh/RefreshTerminalProviders.js";
 
 /** Publishes the provider state machine and refresh hook for diagnostics. */

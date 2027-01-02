@@ -7,9 +7,7 @@
 import { GlobalProviderRegistrationBroker } from "@codeeditorland/common/Generated/ProviderRegistration/ProviderRegistration.js";
 
 import { SkyWebViewAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/WebView.js";
-
 import { Relay } from "../../../Relay.js";
-
 import type WebViewRuntime from "../../Type/WebViewRuntime.js";
 
 export default (Runtime: WebViewRuntime, Payload: any): void => {
@@ -21,9 +19,7 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 
 	if (!ViewType) return;
 
-	GlobalProviderRegistrationBroker.ReleaseWebview(
-		`serializer:${ViewType}`,
-	);
+	GlobalProviderRegistrationBroker.ReleaseWebview(`serializer:${ViewType}`);
 
 	try {
 		Runtime.SerializerResolvers.get(ViewType)?.dispose?.();

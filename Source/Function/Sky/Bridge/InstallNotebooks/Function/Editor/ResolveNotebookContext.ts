@@ -5,11 +5,8 @@
  */
 
 import ReadServices from "../Bridge/ReadServices.js";
-
 import ReviveURI from "../URI/ReviveURI.js";
-
 import URIText from "../URI/URIText.js";
-
 import BindEditor from "./BindEditor.js";
 
 /**

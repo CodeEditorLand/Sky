@@ -5,7 +5,6 @@
  */
 
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import type EditorAndOutputRuntime from "../../Type/EditorAndOutputRuntime.js";
 
 /** Closes the active editor when one exists, otherwise the native window. */
@@ -20,7 +19,10 @@ export default async (Runtime: EditorAndOutputRuntime): Promise<void> => {
 		Workbench &&
 		(() => {
 			try {
-				const Editor = ReadCelService<any>(CelServiceKey.Editor, Services);
+				const Editor = ReadCelService<any>(
+					CelServiceKey.Editor,
+					Services,
+				);
 
 				const Snapshot = Editor?.snapshot?.() ?? Editor;
 

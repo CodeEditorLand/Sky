@@ -5,7 +5,6 @@
  */
 
 import NotebooksBridgeState from "../../Value/NotebooksBridgeState.js";
-
 import URIText from "../URI/URIText.js";
 
 /**

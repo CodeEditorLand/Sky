@@ -5,7 +5,6 @@
  */
 
 import ArrayOf from "../Normalize/ArrayOf.js";
-
 import URIKeyOf from "./URIKeyOf.js";
 
 /** Build the `ResourceMap`-shaped reply the word highlighter iterates. */

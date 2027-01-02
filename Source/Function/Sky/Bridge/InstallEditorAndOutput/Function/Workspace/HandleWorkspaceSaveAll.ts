@@ -5,9 +5,7 @@
  */
 
 import { SkyEditorAndOutputAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/EditorAndOutput.js";
-
 import { ShouldYieldToStockRenderer } from "../../../StockEffect.js";
-
 import type EditorAndOutputRuntime from "../../Type/EditorAndOutputRuntime.js";
 
 /** Handles one `sky://workspace/saveAll` round-trip payload. */
@@ -39,9 +37,7 @@ export default async (
 		const Wb = GetWorkbench();
 
 		if (Wb) {
-			await Wb.commands.executeCommand(
-				"workbench.action.files.saveAll",
-			);
+			await Wb.commands.executeCommand("workbench.action.files.saveAll");
 		}
 	} catch {
 		/* best-effort */

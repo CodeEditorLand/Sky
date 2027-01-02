@@ -5,26 +5,16 @@
  */
 
 import { SkyLanguageFeaturesAdapter } from "../../../../../Generated/Bridge/SkyBridgeAdapters/LanguageFeatures.js";
-
-import ModelURI from "../Function/Normalize/ModelURI.js";
-
-import NormalizeSemanticTokens from "../Function/SemanticToken/NormalizeSemanticTokens.js";
-
 import InvokeFeature from "../Function/Invoke/InvokeFeature.js";
-
-import RequestSemanticTokens from "../Function/SemanticToken/RequestSemanticTokens.js";
-
+import ModelURI from "../Function/Normalize/ModelURI.js";
 import CacheSemanticTokens from "../Function/SemanticToken/CacheSemanticTokens.js";
-
-import SemanticTokenRangePositions from "../Function/SemanticToken/SemanticTokenRangePositions.js";
-
-import SemanticTokenRangeKey from "../Function/SemanticToken/SemanticTokenRangeKey.js";
-
+import NormalizeSemanticTokens from "../Function/SemanticToken/NormalizeSemanticTokens.js";
+import RequestSemanticTokens from "../Function/SemanticToken/RequestSemanticTokens.js";
 import SemanticResultIDOf from "../Function/SemanticToken/SemanticResultIDOf.js";
-
-import SemanticTokenLegend from "../Value/SemanticTokenLegend.js";
-
+import SemanticTokenRangeKey from "../Function/SemanticToken/SemanticTokenRangeKey.js";
+import SemanticTokenRangePositions from "../Function/SemanticToken/SemanticTokenRangePositions.js";
 import type LanguageFeatureRuntime from "../Type/LanguageFeatureRuntime.js";
+import SemanticTokenLegend from "../Value/SemanticTokenLegend.js";
 
 /** Wildcard range semantic-token provider with cached previous-result state. */
 export default (Runtime: LanguageFeatureRuntime) => ({
@@ -52,7 +42,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 				? SemanticResultIDOf(Previous.rawResultId)
 				: null;
 
-		RequestSemanticTokens(Runtime,
+		RequestSemanticTokens(
+			Runtime,
+
 			Key,
 
 			PreviousRaw,
@@ -70,7 +62,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 			Payload["previousResultId"] = PreviousRaw;
 		}
 
-		const Response = await InvokeFeature(Runtime,
+		const Response = await InvokeFeature(
+			Runtime,
+
 			"language:provideDocumentRangeSemanticTokens",
 
 			Payload,
@@ -80,7 +74,8 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 
 		const Normalized = NormalizeSemanticTokens(Response);
 
-		const ProviderHandle = SkyLanguageFeaturesAdapter.DecodeProviderHandle(Response);
+		const ProviderHandle =
+			SkyLanguageFeaturesAdapter.DecodeProviderHandle(Response);
 
 		const RawResultID =
 			Normalized &&
@@ -89,7 +84,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 				? String(Normalized.resultId)
 				: null;
 
-		CacheSemanticTokens(Runtime,
+		CacheSemanticTokens(
+			Runtime,
+
 			Key,
 
 			RawResultID,

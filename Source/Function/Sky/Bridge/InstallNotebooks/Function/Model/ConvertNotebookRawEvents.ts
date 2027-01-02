@@ -5,11 +5,8 @@
  */
 
 import NotebookCellsChangeKind from "../../Value/NotebookCellsChangeKind.js";
-
 import NotebookCellDto from "./NotebookCellDto.js";
-
 import NotebookOutputDto from "./NotebookOutputDto.js";
-
 import NotebookOutputItemDto from "./NotebookOutputItemDto.js";
 
 // ===== Workbench notebook model edits forwarded to the ext host (fallback) =====

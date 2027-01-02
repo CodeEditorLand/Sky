@@ -5,11 +5,8 @@
  */
 
 import HandleCloseEvent from "./HandleCloseEvent.js";
-
 import HandleKernelSourceActionsEvent from "./HandleKernelSourceActionsEvent.js";
-
 import HandlePostRendererMessageEvent from "./HandlePostRendererMessageEvent.js";
-
 import HandleVariablesEvent from "./HandleVariablesEvent.js";
 
 /** Registers the non-native fallback DOM event listeners. */

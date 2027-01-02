@@ -10,11 +10,8 @@ import RecordDiagnostic, {
 } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { SkyEditorAndOutputAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/EditorAndOutput.js";
-
 import { ShouldYieldToStockRenderer } from "../../../StockEffect.js";
-
 import type EditorAndOutputRuntime from "../../Type/EditorAndOutputRuntime.js";
-
 import OpenDocumentScheme from "../OpenDocument/OpenDocumentScheme.js";
 import OpenDocumentTarget from "../OpenDocument/OpenDocumentTarget.js";
 import OpenDocumentURIText from "../OpenDocument/OpenDocumentURIText.js";
@@ -27,7 +24,8 @@ export default async (
 
 	RawPayload: any,
 ): Promise<void> => {
-	const { GetWorkbench, BuildOpenArg, ResolveUIRequest } = Runtime.Dependencies;
+	const { GetWorkbench, BuildOpenArg, ResolveUIRequest } =
+		Runtime.Dependencies;
 
 	const RequestIdentifier =
 		typeof RawPayload?.RequestIdentifier === "string"
@@ -206,8 +204,7 @@ export default async (
 			"[SkyBridge] showTextDocument failed",
 
 			{
-				Detail:
-					Error instanceof Error ? Error.message : String(Error),
+				Detail: Error instanceof Error ? Error.message : String(Error),
 				Source: "InstallEditorAndOutput.ts:2171",
 				Tag: "sky-bridge",
 			},

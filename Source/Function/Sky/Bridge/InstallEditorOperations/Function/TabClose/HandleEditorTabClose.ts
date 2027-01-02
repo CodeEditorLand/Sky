@@ -5,7 +5,6 @@
  */
 
 import type EditorOperationsRuntime from "../../Type/EditorOperationsRuntime.js";
-
 import FindEditorTab from "./FindEditorTab.js";
 import RequestCloseEditors from "./RequestCloseEditors.js";
 import ResolveEditorGroups from "./ResolveEditorGroups.js";
@@ -20,9 +19,7 @@ export default (Runtime: EditorOperationsRuntime, Payload: any): void => {
 			? Payload.tabIDs.map((ID: any) => String(ID ?? ""))
 			: [];
 
-		const Hints: any[] = Array.isArray(Payload?.tabs)
-			? Payload.tabs
-			: [];
+		const Hints: any[] = Array.isArray(Payload?.tabs) ? Payload.tabs : [];
 
 		const HintByID = new Map<string, any>();
 

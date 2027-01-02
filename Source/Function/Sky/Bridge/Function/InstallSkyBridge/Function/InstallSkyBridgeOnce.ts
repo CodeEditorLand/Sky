@@ -4,27 +4,17 @@
  * @module Bridge/Function/InstallSkyBridge/Function/InstallSkyBridgeOnce
  */
 
-import BeginReplayDrain from "./Replay/BeginReplayDrain.js";
-
-import RegisterBridgeCleanups from "./Cleanup/RegisterBridgeCleanups.js";
-
-import InstallCleanupHook from "./Cleanup/InstallCleanupHook.js";
-
-import ScheduleDiagnosticsProbes from "./Diagnostics/ScheduleDiagnosticsProbes.js";
-
-import CreateSkyBridgeInstallSession from "./CreateSkyBridgeInstallSession.js";
-
-import HydrateBridgeModules from "./HydrateBridgeModules.js";
-
 import RegisterDirectChannels from "./Channels/RegisterDirectChannels.js";
-
-import RunGeneratedInstallers from "./Installers/RunGeneratedInstallers.js";
-
+import InstallCleanupHook from "./Cleanup/InstallCleanupHook.js";
+import RegisterBridgeCleanups from "./Cleanup/RegisterBridgeCleanups.js";
+import CreateSkyBridgeInstallSession from "./CreateSkyBridgeInstallSession.js";
+import ScheduleDiagnosticsProbes from "./Diagnostics/ScheduleDiagnosticsProbes.js";
+import HydrateBridgeModules from "./HydrateBridgeModules.js";
 import LaunchIconThemes from "./Installers/LaunchIconThemes.js";
-
 import LaunchInlineCompletions from "./Installers/LaunchInlineCompletions.js";
-
 import LaunchLanguageFeatures from "./Installers/LaunchLanguageFeatures.js";
+import RunGeneratedInstallers from "./Installers/RunGeneratedInstallers.js";
+import BeginReplayDrain from "./Replay/BeginReplayDrain.js";
 
 /**
  * One install pass: hydrate the extracted bridge modules, run every

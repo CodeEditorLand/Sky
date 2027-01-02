@@ -4,12 +4,9 @@
  * @module Bridge/InstallLanguageFeatures/Provider/FoldingRangeProvider
  */
 
-import ArrayOf from "../Function/Normalize/ArrayOf.js";
-
-import ModelURI from "../Function/Normalize/ModelURI.js";
-
 import InvokeFeature from "../Function/Invoke/InvokeFeature.js";
-
+import ArrayOf from "../Function/Normalize/ArrayOf.js";
+import ModelURI from "../Function/Normalize/ModelURI.js";
 import type LanguageFeatureRuntime from "../Type/LanguageFeatureRuntime.js";
 
 /** Wildcard folding-range provider forwarding `language:provideFoldingRanges`. */
@@ -26,7 +23,9 @@ export default (Runtime: LanguageFeatureRuntime) => ({
 		if (!URI) return [];
 
 		return ArrayOf(
-			await InvokeFeature(Runtime,
+			await InvokeFeature(
+				Runtime,
+
 				"language:provideFoldingRanges",
 
 				{ uri: URI },

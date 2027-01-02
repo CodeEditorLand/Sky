@@ -4,9 +4,8 @@
  * @module Bridge/Function/InstallSkyBridge/Function/Installers/RunInstaller
  */
 
-import AttemptInstaller from "./AttemptInstaller.js";
-
 import type SkyBridgeInstallSession from "../../Type/SkyBridgeInstallSession.js";
+import AttemptInstaller from "./AttemptInstaller.js";
 
 /** Records an installer thunk by name and attempts it through the error-isolating wrapper. */
 const RunInstaller = async (
@@ -20,4 +19,5 @@ const RunInstaller = async (
 
 	await AttemptInstaller(Session, Name, Run);
 };
+
 export default RunInstaller;

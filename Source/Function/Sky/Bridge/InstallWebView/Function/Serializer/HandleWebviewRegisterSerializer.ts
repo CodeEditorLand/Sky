@@ -4,27 +4,20 @@
  * @module Bridge/InstallWebView/Function/Serializer/HandleWebviewRegisterSerializer
  */
 
-import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
-
-import RecordDiagnostic, { DiagnosticEvent } from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
-
 import { GlobalProviderRegistrationBroker } from "@codeeditorland/common/Generated/ProviderRegistration/ProviderRegistration.js";
-
+import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
 import { MintRequestID } from "@codeeditorland/common/Target/Function/Identity.js";
+import RecordDiagnostic, {
+	DiagnosticEvent,
+} from "@codeeditorland/common/Target/Function/RecordDiagnostic.js";
 
 import { SkyWebViewAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/WebView.js";
-
-import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
 import { Relay } from "../../../Relay.js";
-
+import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
 import type WebViewRuntime from "../../Type/WebViewRuntime.js";
-
-import EncodeWebviewReceivedMessage from "../Codec/EncodeWebviewReceivedMessage.js";
-
 import CocoonRequest from "../Bridge/CocoonRequest.js";
-
 import NotifyCocoon from "../Bridge/NotifyCocoon.js";
+import EncodeWebviewReceivedMessage from "../Codec/EncodeWebviewReceivedMessage.js";
 
 export default (Runtime: WebViewRuntime, Payload: any): void => {
 	Relay("cel:webview:registerSerializer", Payload);
@@ -67,7 +60,10 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 	try {
 		const Services: any = ReadCelService();
 
-		const WebviewPanels = ReadCelService<any>(CelServiceKey.WebviewPanels, Services);
+		const WebviewPanels = ReadCelService<any>(
+			CelServiceKey.WebviewPanels,
+			Services,
+		);
 
 		if (
 			!WebviewPanels ||
@@ -112,9 +108,8 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 					? RawViewType.slice("mainThreadWebview-".length)
 					: RawViewType || ViewType;
 
-				
-	/** Monotonic suffix for restored panel handles. */
-	const Handle = `cel-panel-${ExternalViewType}-${MintRequestID()}`;
+				/** Monotonic suffix for restored panel handles. */
+				const Handle = `cel-panel-${ExternalViewType}-${MintRequestID()}`;
 
 				const HandleRegistry: Map<string | number, any> = ((
 					globalThis as any
@@ -127,8 +122,7 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 
 				try {
 					Webview?.onMessage?.((Message: unknown) => {
-						const Encoded =
-							EncodeWebviewReceivedMessage(Message);
+						const Encoded = EncodeWebviewReceivedMessage(Message);
 
 						NotifyCocoon(Runtime, "webview.message", {
 							buffers: Encoded.buffers,
@@ -153,7 +147,10 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 				}
 
 				try {
-					const EditorService = ReadCelService<any>(CelServiceKey.Editor, Services);
+					const EditorService = ReadCelService<any>(
+						CelServiceKey.Editor,
+						Services,
+					);
 
 					if (
 						EditorService &&
@@ -163,8 +160,7 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 						const Subscription =
 							EditorService.onDidActiveEditorChange(() => {
 								const IsActive =
-									EditorService.activeEditor ===
-									WebviewInput;
+									EditorService.activeEditor === WebviewInput;
 
 								NotifyCocoon(Runtime, "webview.viewState", {
 									active: IsActive,
@@ -205,7 +201,10 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 
 				if (
 					typeof Group === "number" &&
-					typeof ReadCelService<any>(CelServiceKey.EditorGroups, Services)?.getGroups === "function"
+					typeof ReadCelService<any>(
+						CelServiceKey.EditorGroups,
+						Services,
+					)?.getGroups === "function"
 				) {
 					try {
 						const Groups = Services.EditorGroups.getGroups(2);
@@ -223,10 +222,13 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 				}
 
 				const Active =
-					ReadCelService<any>(CelServiceKey.Editor, Services)?.activeEditor === WebviewInput;
+					ReadCelService<any>(CelServiceKey.Editor, Services)
+						?.activeEditor === WebviewInput;
 
 				if (
-					(await CocoonRequest(Runtime, 
+					(await CocoonRequest(
+						Runtime,
+
 						"webview.deserialize",
 
 						{
@@ -240,16 +242,13 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 								state: State,
 
 								title:
-									typeof WebviewInput?.getTitle ===
-									"function"
+									typeof WebviewInput?.getTitle === "function"
 										? WebviewInput.getTitle()
 										: String(
-												WebviewInput?.getName?.() ??
-													"",
+												WebviewInput?.getName?.() ?? "",
 											),
 
-								webviewOptions:
-									Webview?.contentOptions ?? {},
+								webviewOptions: Webview?.contentOptions ?? {},
 							},
 
 							position: Position,
@@ -293,8 +292,7 @@ export default (Runtime: WebViewRuntime, Payload: any): void => {
 				DiagnosticEvent.BridgeServiceCallFailed,
 
 				`registerSerializer failed viewType=${ViewType} message=${
-					(Error as { message?: string })?.message ??
-					String(Error)
+					(Error as { message?: string })?.message ?? String(Error)
 				}`,
 
 				{

@@ -38,8 +38,7 @@ export default (URI: any, ModelService: any, Hydrated: any, Raw: any): any => {
 		try {
 			const Text = Hydrated.toString();
 
-			if (Text && Text !== "[object Object]")
-				ExactTexts.add(Text);
+			if (Text && Text !== "[object Object]") ExactTexts.add(Text);
 		} catch {
 			/* ignore non-printing URI */
 		}

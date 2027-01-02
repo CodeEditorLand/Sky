@@ -6,16 +6,11 @@
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
-import Invoke from "../../Value/Invoke.js";
-
-import SkyBridgeState from "../../Value/SkyBridgeState.js";
-
 import type CelTreeViewDragAndDropController from "../../Type/CelTreeViewDragAndDropController.js";
-
 import type CelTreeViewOptions from "../../Type/CelTreeViewOptions.js";
-
+import Invoke from "../../Value/Invoke.js";
+import SkyBridgeState from "../../Value/SkyBridgeState.js";
 import FromDataTransferDTO from "./FromDataTransferDTO.js";
-
 import ToDataTransferDTO from "./ToDataTransferDTO.js";
 
 /** Build the controller that relays workbench drag/drop to Cocoon's `ExtHostTreeViews`. */
@@ -122,9 +117,11 @@ const CreateTreeViewDragAndDropController = (
 			} catch {
 				/* drop failures must not escape into the workbench DnD loop */
 			} finally {
-				if (RequestID > 0) SkyBridgeState.TreeViewDropFiles.delete(RequestID);
+				if (RequestID > 0)
+					SkyBridgeState.TreeViewDropFiles.delete(RequestID);
 			}
 		},
 	};
 };
+
 export default CreateTreeViewDragAndDropController;

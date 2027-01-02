@@ -4,23 +4,18 @@
  * @module Bridge/InstallProgressTerminalWorkSpace/Function/Terminal/Tracking/WireTerminalInstanceTracking
  */
 
-import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
-
 import { SkyTerminalAdapter } from "../../../../../../../Generated/Bridge/SkyBridgeAdapters/Terminal.js";
-
-import { CelServiceKey, ReadCelService } from "../../../../Services.Registry.js";
-
-import type TerminalServiceLike from "../../../Type/TerminalServiceLike.js";
-
+import {
+	CelServiceKey,
+	ReadCelService,
+} from "../../../../Services.Registry.js";
+import type ProgressTerminalWorkSpaceRuntime from "../../../Type/ProgressTerminalWorkSpaceRuntime.js";
 import type TerminalInstanceLike from "../../../Type/TerminalInstanceLike.js";
-
-import HostIDOfInstance from "../Instance/HostIDOfInstance.js";
-
-import FlushPendingOutput from "../Output/FlushPendingOutput.js";
-
-import RefreshTerminalProviders from "../../Provider/Refresh/RefreshTerminalProviders.js";
-
+import type TerminalServiceLike from "../../../Type/TerminalServiceLike.js";
 import CocoonNotify from "../../Bridge/CocoonNotify.js";
+import RefreshTerminalProviders from "../../Provider/Refresh/RefreshTerminalProviders.js";
+import HostIDOfInstance from "../Instance/HostIDOfInstance.js";
+import FlushPendingOutput from "../Output/FlushPendingOutput.js";
 
 /** Subscribe to terminal instance events for extension-PTY forwarding; swallows every error. */
 export default (Runtime: ProgressTerminalWorkSpaceRuntime): void => {
@@ -37,13 +32,9 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime): void => {
 
 		const Wired = new globalThis.WeakSet<object>();
 
-		const IsExtensionInstance = (
-			Instance: TerminalInstanceLike,
-		): boolean =>
-			Instance.shellLaunchConfig?.isExtensionCustomPtyTerminal ===
-				true ||
-			typeof Instance.shellLaunchConfig?.extHostTerminalId ===
-				"string";
+		const IsExtensionInstance = (Instance: TerminalInstanceLike): boolean =>
+			Instance.shellLaunchConfig?.isExtensionCustomPtyTerminal === true ||
+			typeof Instance.shellLaunchConfig?.extHostTerminalId === "string";
 
 		const WireInstance = (Instance: TerminalInstanceLike): void => {
 			try {
@@ -213,8 +204,9 @@ export default (Runtime: ProgressTerminalWorkSpaceRuntime): void => {
 			try {
 				const ID =
 					typeof Instance?.instanceId === "number"
-						? (Runtime.HostIDByInstanceID.get(Instance.instanceId) ??
-							Instance.instanceId)
+						? (Runtime.HostIDByInstanceID.get(
+								Instance.instanceId,
+							) ?? Instance.instanceId)
 						: null;
 
 				if (ID === null) return;

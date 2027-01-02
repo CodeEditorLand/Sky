@@ -7,13 +7,9 @@
 import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
 
 import { SkyEditorAndOutputAdapter } from "../../../../../../Generated/Bridge/SkyBridgeAdapters/EditorAndOutput.js";
-
-import { ShouldYieldToStockRenderer } from "../../../StockEffect.js";
-
-import type EditorAndOutputRuntime from "../../Type/EditorAndOutputRuntime.js";
-
 import { CelServiceKey, ReadCelService } from "../../../Services.Registry.js";
-
+import { ShouldYieldToStockRenderer } from "../../../StockEffect.js";
+import type EditorAndOutputRuntime from "../../Type/EditorAndOutputRuntime.js";
 import ExtractSaveURIArg from "./ExtractSaveURIArg.js";
 import ResolveSaveResource from "./ResolveSaveResource.js";
 
@@ -120,9 +116,7 @@ export default async (
 			const Wb = GetWorkbench();
 
 			if (Wb) {
-				await Wb.commands.executeCommand(
-					"workbench.action.files.save",
-				);
+				await Wb.commands.executeCommand("workbench.action.files.save");
 			}
 		}
 	} catch {
